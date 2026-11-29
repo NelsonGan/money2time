@@ -2,6 +2,7 @@ import { Info, X } from 'lucide-react-native';
 import React from 'react';
 import { Modal, Pressable, View } from 'react-native';
 
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -35,6 +36,7 @@ export function InfoTooltipButton({
 }: InfoTooltipButtonProps) {
   const themeColors = useThemeColors();
   const [visible, setVisible] = React.useState(false);
+  useReportOverlay(visible);
 
   return (
     <>

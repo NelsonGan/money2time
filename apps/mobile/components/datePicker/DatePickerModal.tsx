@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '~/components/ui';
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -56,6 +57,7 @@ export function DatePickerModal({
   onSelect,
   onClose,
 }: DatePickerModalProps) {
+  useReportOverlay(visible);
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const { height: screenHeight } = useWindowDimensions();

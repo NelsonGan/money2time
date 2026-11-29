@@ -4,9 +4,9 @@ import { AppState } from 'react-native';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { useOpenLedgerSharedAndActive } from '~/features/sharedLedgers/hooks/useSharedLedgers';
+import { isScreenFreeForAppLevelPrompt } from '~/services/appLevelPromptGate';
 import { isAutoLogSupported } from '~/services/autoLog';
 import { reportError } from '~/services/errorReporting';
-import { isAnyPromptVisible } from '~/services/globalPromptCoordinator';
 
 import { autoLogAllowance, autoLogBlockedByAccounts } from '../lib/decide';
 import { promptForAutoLogLimit } from '../limitPaywall';
@@ -27,11 +27,12 @@ const PROMPT_DELAY_MS = 1500;
  * waits for the same gate: `allowed` is false behind the biometric lock, over a
  * modal route that is still presenting or dismissing, while another prompt
  * shows (stacking two native modals has frozen the app before) and until the
- * navigator is ready. When the timer fires it also yields to any prompt the
- * global prompt coordinator reports (the review pre-prompt, the Cloud Sync
- * prompt), keeping the record for the next foreground. It also waits for a confirmed Pro status, so the `false`
- * placeholder RevenueCat starts with can never show it to a Pro member. Renders
- * nothing.
+ * navigator is ready. When the timer fires, and again right before the push,
+ * it also needs `isScreenFreeForAppLevelPrompt` (no other prompt, sheet,
+ * picker, system sheet, voice capture or keyboard up, no deep link still
+ * opening), keeping the record for the next foreground otherwise. It also
+ * waits for a confirmed Pro status, so the `false` placeholder RevenueCat
+ * starts with can never show it to a Pro member. Renders nothing.
  */
 export function AutoLogLimitPrompt({ allowed }: { allowed: boolean }) {
   const { accounts, quickEntryPrefs } = useApp();
@@ -51,14 +52,20 @@ export function AutoLogLimitPrompt({ allowed }: { allowed: boolean }) {
   const latest = useRef({ isPro, blockedByAccounts, autoLogsRemaining });
   latest.current = { isPro, blockedByAccounts, autoLogsRemaining };
   const runningRef = useRef(false);
+  // Read when the push is about to happen, not when the timer was set: the
+  // gate can close while the prompt reads storage (a widget link opening the
+  // quick-add sheet), and the effect's cleanup cannot stop a check in flight.
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
   useEffect(() => {
     if (!ready) return undefined;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
     const check = () => {
       if (runningRef.current) return;
       runningRef.current = true;
-      void promptForAutoLogLimit(latest.current)
+      void promptForAutoLogLimit(latest.current, Date.now(), canOpen)
         .catch(reportError)
         .finally(() => {
           runningRef.current = false;
@@ -68,7 +75,7 @@ export function AutoLogLimitPrompt({ allowed }: { allowed: boolean }) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        if (AppState.currentState === 'active' && !isAnyPromptVisible()) check();
+        if (canOpen()) check();
       }, PROMPT_DELAY_MS);
     };
     // Once when the gate opens (launch, a closed modal), then on every

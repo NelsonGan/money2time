@@ -4,6 +4,7 @@ import { Modal, Pressable, View } from 'react-native';
 import { Mascot } from '~/components/feedback/Mascot';
 import { Button, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { I18n } from '~/lib/i18n';
 import { markPromptHidden, markPromptVisible } from '~/services/globalPromptCoordinator';
 import { triggerHaptic } from '~/services/haptics';
@@ -26,6 +27,7 @@ export function GoalCelebrationOverlay({ allowed }: GoalCelebrationOverlayProps)
   // Modal presented during that dismiss freezes the app, so it waits for the
   // root screen to settle.
   const visible = pendingGoalCelebration != null && allowed;
+  useReportOverlay(visible);
 
   // Holds the last celebration's data across the dismiss. `<Modal>` must stay
   // mounted with `visible` going straight to false, not be unmounted while

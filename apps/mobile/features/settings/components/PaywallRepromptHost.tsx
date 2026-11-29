@@ -3,8 +3,8 @@ import { AppState } from 'react-native';
 
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
+import { isScreenFreeForAppLevelPrompt } from '~/services/appLevelPromptGate';
 import { reportError } from '~/services/errorReporting';
-import { isAnyPromptVisible } from '~/services/globalPromptCoordinator';
 
 import { promptPaywallIfDue } from '../paywallReprompt';
 
@@ -21,10 +21,12 @@ const PROMPT_DELAY_MS = 2500;
  * `periodic`; see `features/settings/lib/paywallReprompt.ts`). An app-level
  * prompt like the announcements: `allowed` is false behind the biometric lock,
  * over a modal route, while another prompt shows and until the navigator is
- * ready, and when the timer fires it also yields to any prompt the global
- * prompt coordinator reports. It waits for a confirmed Pro status, so the
- * `false` placeholder RevenueCat starts with can never show it to a Pro member.
- * Renders nothing.
+ * ready. When the timer fires, and again right before the push, it also needs
+ * `isScreenFreeForAppLevelPrompt`: no other prompt, sheet, picker, system sheet,
+ * voice capture or keyboard up and no widget or Back Tap link still opening;
+ * otherwise it waits for the next foreground. It waits for a confirmed Pro
+ * status, so the `false` placeholder RevenueCat starts with can never show it
+ * to a Pro member. Renders nothing.
  */
 export function PaywallRepromptHost({ allowed }: { allowed: boolean }) {
   const { settings } = useApp();
@@ -36,14 +38,20 @@ export function PaywallRepromptHost({ allowed }: { allowed: boolean }) {
   const latest = useRef({ isPro, hasRenewingSubscription, isStatusKnown, onboardingCompleted });
   latest.current = { isPro, hasRenewingSubscription, isStatusKnown, onboardingCompleted };
   const runningRef = useRef(false);
+  // Read when the push is about to happen, not when the timer was set: the
+  // gate can close while the prompt reads storage (a widget link opening the
+  // quick-add sheet), and the effect's cleanup cannot stop a check in flight.
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
   useEffect(() => {
     if (!ready) return undefined;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const canOpen = () => readyRef.current && isScreenFreeForAppLevelPrompt();
     const check = () => {
       if (runningRef.current) return;
       runningRef.current = true;
-      void promptPaywallIfDue(latest.current)
+      void promptPaywallIfDue(latest.current, Date.now(), canOpen)
         .catch(reportError)
         .finally(() => {
           runningRef.current = false;
@@ -53,7 +61,7 @@ export function PaywallRepromptHost({ allowed }: { allowed: boolean }) {
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
         timer = null;
-        if (AppState.currentState === 'active' && !isAnyPromptVisible()) check();
+        if (canOpen()) check();
       }, PROMPT_DELAY_MS);
     };
     // Once when the gate opens (launch, a closed modal), then on every foreground.

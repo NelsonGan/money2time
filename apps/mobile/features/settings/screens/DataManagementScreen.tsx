@@ -27,6 +27,7 @@ import { restoreImportedBackup } from '~/services/autoBackup';
 import { exportDatabase, pickAndImportDatabase } from '~/services/dataManagementService';
 import { exportExcel } from '~/services/excelExportService';
 import { triggerHaptic } from '~/services/haptics';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { cn } from '~/utils';
 
 import { restoreResultMessage } from '../lib/restoreResultMessage';
@@ -216,11 +217,13 @@ export function DataManagementScreen({ onBack, onOpenAutoBackup }: DataManagemen
     if (activeFlow) return;
     setActiveFlow('money_manager');
     try {
-      const result = await DocumentPicker.getDocumentAsync({
-        type: '*/*',
-        copyToCacheDirectory: true,
-        multiple: false,
-      });
+      const result = await withReportedOverlay(() =>
+        DocumentPicker.getDocumentAsync({
+          type: '*/*',
+          copyToCacheDirectory: true,
+          multiple: false,
+        }),
+      );
       if (result.canceled || result.assets.length === 0) return;
 
       const picked = result.assets[0];

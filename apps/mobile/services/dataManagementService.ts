@@ -25,6 +25,7 @@ import {
 import { type BackupPhotoRef, decodeBackupFile, encodeBackupFile } from '~/services/backupFile';
 import { readBackupFile } from '~/services/backupFileRead';
 import { shrinkStoredPhotos } from '~/services/imageShrink';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { resetAutomationCaptureData } from '~/services/resetAutomationCaptureData';
 import { runUserAssetGc } from '~/services/userAssetGc';
 import {
@@ -454,11 +455,13 @@ export async function exportDatabase(): Promise<void> {
   await file.write(bytes);
 
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(file.uri, {
-      mimeType: 'application/gzip',
-      dialogTitle: 'Export Money2Time Backup',
-      UTI: 'org.gnu.gnu-zip-archive',
-    });
+    await withReportedOverlay(() =>
+      Sharing.shareAsync(file.uri, {
+        mimeType: 'application/gzip',
+        dialogTitle: 'Export Money2Time Backup',
+        UTI: 'org.gnu.gnu-zip-archive',
+      }),
+    );
   } else {
     file.delete();
   }
@@ -849,19 +852,21 @@ export async function pickAndImportDatabase(options: {
   onFilePicked?: () => void;
   restore: (backup: BackupData) => Promise<ImportResult>;
 }): Promise<ImportResult> {
-  const result = await DocumentPicker.getDocumentAsync({
-    // Compact backups are gzip files; Android may report them as plain bytes.
-    type: [
-      'application/json',
-      'text/plain',
-      'public.json',
-      'application/gzip',
-      'application/x-gzip',
-      'org.gnu.gnu-zip-archive',
-      'application/octet-stream',
-    ],
-    copyToCacheDirectory: true,
-  });
+  const result = await withReportedOverlay(() =>
+    DocumentPicker.getDocumentAsync({
+      // Compact backups are gzip files; Android may report them as plain bytes.
+      type: [
+        'application/json',
+        'text/plain',
+        'public.json',
+        'application/gzip',
+        'application/x-gzip',
+        'org.gnu.gnu-zip-archive',
+        'application/octet-stream',
+      ],
+      copyToCacheDirectory: true,
+    }),
+  );
 
   if (result.canceled) {
     return { canceled: true };

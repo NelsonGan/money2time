@@ -46,6 +46,16 @@ describe('promptPaywallIfDue', () => {
     expect(mockRequest).not.toHaveBeenCalled();
   });
 
+  it('does not open it when the screen stopped being free during the check', async () => {
+    // A widget link or a sheet opened while the last-shown time was read.
+    await markPaywallShown(NOW - PAYWALL_REPROMPT_INTERVAL_MS);
+    await promptPaywallIfDue(free, NOW, () => false);
+    expect(mockRequest).not.toHaveBeenCalled();
+    // Still due, so the next foreground opens it.
+    await promptPaywallIfDue(free, NOW + 1, () => true);
+    expect(mockRequest).toHaveBeenCalledWith('periodic');
+  });
+
   it('never opens it for Pro', async () => {
     await markPaywallShown(NOW - 10 * PAYWALL_REPROMPT_INTERVAL_MS);
     await promptPaywallIfDue({ ...free, isPro: true }, NOW);

@@ -4,6 +4,7 @@ import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { ClayIcon, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { withReportedOverlay } from '~/services/overlayPresence';
 
 import { StepPager, useStepPager } from '../components/StepPager';
 import { TUTORIAL_IMAGE_SOURCES } from '../content/images.generated';
@@ -32,10 +33,12 @@ export function TutorialDetailScreen({ id, onBack }: TutorialDetailScreenProps) 
   const shareTutorial = useCallback(() => {
     if (!tutorial) return;
     void triggerHaptic('selection');
-    void Share.share({
-      message: `${tutorial.title}\n${tutorialWebUrl(tutorial.id)}`,
-      url: tutorialWebUrl(tutorial.id),
-    }).catch(() => undefined);
+    void withReportedOverlay(() =>
+      Share.share({
+        message: `${tutorial.title}\n${tutorialWebUrl(tutorial.id)}`,
+        url: tutorialWebUrl(tutorial.id),
+      }),
+    ).catch(() => undefined);
   }, [tutorial]);
 
   if (!tutorial || !step) {

@@ -25,7 +25,9 @@ export async function markPaywallShown(now = Date.now()): Promise<void> {
 /**
  * Opens the paywall when the last one was three or more days ago (see
  * `lib/paywallReprompt.ts`). `PaywallRepromptHost` calls it on launch and on
- * every foreground once app-level prompts are allowed.
+ * every foreground once app-level prompts are allowed. `canOpen` is asked
+ * again after the storage read, right before the push: a widget link or a
+ * sheet can open in that moment, and the paywall must not land on top of it.
  */
 export async function promptPaywallIfDue(
   input: {
@@ -35,13 +37,14 @@ export async function promptPaywallIfDue(
     onboardingCompleted: boolean;
   },
   now = Date.now(),
+  canOpen: () => boolean = () => true,
 ): Promise<void> {
   const decision = decidePaywallReprompt({ ...input, lastShownAt: await readLastShownAt(), now });
   if (decision === 'start_clock') {
     await markPaywallShown(now);
     return;
   }
-  if (decision !== 'prompt') return;
+  if (decision !== 'prompt' || !canOpen()) return;
   // The paywall marks itself shown when it opens; nothing to record here.
   requestOpenPaywall(PAYWALL_REPROMPT_SOURCE);
 }

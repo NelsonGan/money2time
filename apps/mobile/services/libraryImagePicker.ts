@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
 import { type PickedImageKind, shrinkPickedImage } from '~/services/imageShrink';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { getErrorMessage } from '~/utils/errorHandling';
 
 interface PickLibraryImageOptions {
@@ -42,12 +43,14 @@ export async function pickLibraryImage(
     return;
   }
   try {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: aspect != null,
-      ...(aspect ? { aspect } : {}),
-      quality: 0.9,
-    });
+    const result = await withReportedOverlay(() =>
+      ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: aspect != null,
+        ...(aspect ? { aspect } : {}),
+        quality: 0.9,
+      }),
+    );
     const picked = result.canceled ? null : result.assets?.[0];
     if (!picked) return;
     onPicked(kind ? await shrinkPickedImage(picked.uri, kind, picked) : picked.uri);
