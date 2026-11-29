@@ -5,6 +5,7 @@ import {
   monthlyEquivalentRate,
 } from '~/features/goals/lib/goalMath';
 import type { RecurringTransactionRule } from '~/types';
+import { formatShortDate } from '~/utils/formatters';
 
 const BASE = {
   balance: 0,
@@ -126,6 +127,23 @@ describe('projection', () => {
     ).toBeNull();
     expect(computeGoalProgress({ ...BASE, balance: 400 }).projectedDate).toBeNull();
     expect(computeGoalProgress({ ...BASE, balance: 400, monthlyRate: 0 }).projectedDate).toBeNull();
+  });
+
+  // A tiny auto-save against a big target projects thousands of years out. The
+  // detail screen formats the projection, and a day key past year 9999 (or
+  // past the Date range, "NaN-NaN-NaN") made it throw "Invalid time value".
+  it('is null when the date would fall past year 9999', () => {
+    const pastDateRange = computeGoalProgress({ ...BASE, target: 100_000_000, monthlyRate: 1 });
+    expect(pastDateRange.projectedDate).toBeNull();
+    const fiveDigitYear = computeGoalProgress({ ...BASE, target: 1_000_000, monthlyRate: 1 });
+    expect(fiveDigitYear.projectedDate).toBeNull();
+  });
+
+  it('still projects a date far ahead that a calendar can show', () => {
+    // 1,000 remaining at 1/month ≈ 83 years out.
+    const p = computeGoalProgress({ ...BASE, monthlyRate: 1 });
+    expect(p.projectedDate).toMatch(/^2109-\d{2}-\d{2}$/);
+    expect(() => formatShortDate(p.projectedDate!, 'en-US')).not.toThrow();
   });
 });
 

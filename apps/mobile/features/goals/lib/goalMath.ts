@@ -31,10 +31,18 @@ function toUtcDayMs(dateIso: string): number {
   return Date.parse(`${dayKey}T00:00:00Z`);
 }
 
-function addDaysAsDayKey(fromMs: number, days: number): string {
+/** Last year a YYYY-MM-DD day key can hold; later dates do not parse back. */
+const MAX_DAY_KEY_YEAR = 9999;
+
+/** The day key `days` after `fromMs`, or null past what a day key can hold. */
+function addDaysAsDayKey(fromMs: number, days: number): string | null {
   // Stay in UTC end-to-end (toUtcDayMs anchors at UTC midnight) so the
   // rendered day never shifts with the device timezone.
   const date = new Date(fromMs + Math.ceil(days) * MS_PER_DAY);
+  // A tiny rate against a big target lands thousands of years out, or past
+  // the Date range altogether. Either key throws "Invalid time value" when the
+  // detail screen formats it, so there is no projection to show.
+  if (Number.isNaN(date.getTime()) || date.getUTCFullYear() > MAX_DAY_KEY_YEAR) return null;
   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
   const day = String(date.getUTCDate()).padStart(2, '0');
   return `${date.getUTCFullYear()}-${month}-${day}`;
