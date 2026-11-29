@@ -483,6 +483,7 @@ it("brings one person's change to the album's categories to the other phone, log
     ['bills', null],
     ['healthcare', null],
     ['shopping', null],
+    ['experiences', null],
     ['other', null],
   ]);
   expect(rows(phones.b, 'album_expenses')[0]).toMatchObject({

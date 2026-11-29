@@ -884,6 +884,7 @@ test("an album's own categories: changed, added, removed and reordered for every
       ['bills', null, null],
       ['healthcare', null, null],
       ['shopping', null, null],
+      ['experiences', null, null],
       ['other', null, null],
       ['c-tickets01', 'Tickets', 'emoji:🎟️'],
     ],
@@ -924,7 +925,17 @@ test("an album's own categories: changed, added, removed and reordered for every
   });
   assert.deepEqual(
     list().map((entry) => entry.key),
-    ['food', 'c-tickets01', 'transport', 'housing', 'bills', 'healthcare', 'shopping', 'other'],
+    [
+      'food',
+      'c-tickets01',
+      'transport',
+      'housing',
+      'bills',
+      'healthcare',
+      'shopping',
+      'experiences',
+      'other',
+    ],
   );
   const logged = rows('album_activity')
     .filter((entry) => entry.kind === 'category_changed')

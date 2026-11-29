@@ -3188,6 +3188,7 @@ const ms = {
       bills: 'Bil',
       healthcare: 'Kesihatan',
       shopping: 'Membeli-belah',
+      experiences: 'Pengalaman',
       other: 'Lain-lain',
     },
     activity: {

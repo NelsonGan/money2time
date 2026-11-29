@@ -3126,6 +3126,7 @@ const ko = {
       bills: '공과금',
       healthcare: '의료',
       shopping: '쇼핑',
+      experiences: '체험',
       other: '기타',
     },
     activity: {

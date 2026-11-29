@@ -3211,6 +3211,7 @@ const fil = {
       bills: 'Mga Bayarin',
       healthcare: 'Kalusugan',
       shopping: 'Shopping',
+      experiences: 'Mga Karanasan',
       other: 'Iba pa',
     },
     activity: {

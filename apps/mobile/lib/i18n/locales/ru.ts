@@ -3175,6 +3175,7 @@ const ru = {
       bills: 'Счета',
       healthcare: 'Здоровье',
       shopping: 'Покупки',
+      experiences: 'Впечатления',
       other: 'Другое',
     },
     activity: {

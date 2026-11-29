@@ -3211,6 +3211,7 @@ const fr = {
       bills: 'Factures',
       healthcare: 'Santé',
       shopping: 'Shopping',
+      experiences: 'Expériences',
       other: 'Autre',
     },
     activity: {

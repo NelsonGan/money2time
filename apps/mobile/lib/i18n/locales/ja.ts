@@ -3150,6 +3150,7 @@ const ja = {
       bills: '公共料金',
       healthcare: '医療',
       shopping: 'ショッピング',
+      experiences: '体験',
       other: 'その他',
     },
     activity: {

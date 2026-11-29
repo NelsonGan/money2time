@@ -1,8 +1,8 @@
 /**
  * A shared album's categories, as the app has them (its
  * `features/albums/lib/groupPlan.ts` `ALBUM_CATEGORIES`, `albumCategoryList`
- * and `albumCategories.ts`): the app's eight default expense categories under
- * keys that never change, as the album changed them (a new name or icon, its
+ * and `albumCategories.ts`): the app's eight default expense categories and
+ * Experiences, under keys that never change, as the album changed them (a new name or icon, its
  * place, removed), and the ones it added (`c-<id>`), the same for everyone in
  * the album. A bill keeps its key and that category's English name and icon
  * (an added one's own), which older apps match against their own categories.
@@ -19,10 +19,24 @@ export const ALBUM_CATEGORIES = [
   { key: "bills", name: "Bills", icon: "light-bulb" },
   { key: "healthcare", name: "Healthcare", icon: "medicine" },
   { key: "shopping", name: "Shopping", icon: "shopping-bag" },
+  { key: "experiences", name: "Experiences", icon: "theme-park" },
   { key: "other", name: "Other", icon: "invoice" },
 ] as const;
 
 export type DefaultAlbumCategoryKey = (typeof ALBUM_CATEGORIES)[number]["key"];
+
+/**
+ * Where a default sits until the album moves it: its place in the list, but
+ * Other keeps 7, its place before Experiences joined, so the categories an
+ * album added since (8 and after) stay after it. Experiences, also 7, comes
+ * before Other by its key. As the app's `defaultAlbumCategoryOrder`.
+ */
+export function defaultAlbumCategoryOrder(key: DefaultAlbumCategoryKey): number {
+  return Math.min(
+    ALBUM_CATEGORIES.findIndex((category) => category.key === key),
+    7,
+  );
+}
 /** A default category's key, or one an album added (`c-<id>`). */
 export type AlbumCategoryKey = string;
 const OTHER: DefaultAlbumCategoryKey = "other";
@@ -45,7 +59,7 @@ export function isAlbumCategoryKey(value: unknown): value is AlbumCategoryKey {
 
 /** A default category (Other for any other key). */
 export function albumCategory(key: AlbumCategoryKey) {
-  return ALBUM_CATEGORIES.find((category) => category.key === key) ?? ALBUM_CATEGORIES[7];
+  return ALBUM_CATEGORIES.find((category) => category.key === key) ?? ALBUM_CATEGORIES[ALBUM_CATEGORIES.length - 1];
 }
 
 /** One of an album's categories, as its row (or a default with none) says. */
@@ -71,7 +85,7 @@ export function categoryRowId(groupId: string, key: AlbumCategoryKey): string {
 type CategoryRow = { key?: unknown; name?: unknown; icon?: unknown; sort_order?: unknown; deleted_at?: unknown };
 
 /**
- * An album's categories, in order: the eight defaults as the album changed
+ * An album's categories, in order: the defaults as the album changed
  * them, and the ones it added. Other is always there, whatever a row says.
  * As the app's `albumCategoryList`.
  */
@@ -79,7 +93,7 @@ export function albumCategoryList(rows: readonly CategoryRow[]): AlbumCategoryDe
   const byKey = new Map<string, CategoryRow>();
   for (const row of rows) if (row && isAlbumCategoryKey(row.key)) byKey.set(row.key, row);
   const defs: AlbumCategoryDef[] = [];
-  const add = (key: AlbumCategoryKey, index: number, isDefault: boolean) => {
+  const add = (key: AlbumCategoryKey, isDefault: boolean) => {
     const row = byKey.get(key);
     if (row && row.deleted_at != null && key !== OTHER) return;
     if (!row && !isDefault) return;
@@ -91,15 +105,15 @@ export function albumCategoryList(rows: readonly CategoryRow[]): AlbumCategoryDe
       key,
       name,
       icon: typeof icon === "string" && ALBUM_CATEGORY_ICON.test(icon) ? icon : null,
-      sortOrder: typeof order === "number" && Number.isFinite(order) ? order : isDefault ? index : 1000,
+      sortOrder: typeof order === "number" && Number.isFinite(order) ? order : isDefault ? defaultAlbumCategoryOrder(key as DefaultAlbumCategoryKey) : 1000,
     });
   };
-  ALBUM_CATEGORIES.forEach((category, index) => add(category.key, index, true));
-  for (const key of byKey.keys()) if (!isDefaultAlbumCategoryKey(key)) add(key, ALBUM_CATEGORIES.length, false);
+  ALBUM_CATEGORIES.forEach((category) => add(category.key, true));
+  for (const key of byKey.keys()) if (!isDefaultAlbumCategoryKey(key)) add(key, false);
   return defs.slice(0, MAX_ALBUM_CATEGORIES + ALBUM_CATEGORIES.length).sort((a, b) => a.sortOrder - b.sortOrder || a.key.localeCompare(b.key));
 }
 
-/** The eight defaults, as every album starts with them (and an older phone's album reads). */
+/** The defaults, as every album starts with them (and an older phone's album reads). */
 export const DEFAULT_ALBUM_CATEGORY_LIST: readonly AlbumCategoryDef[] = albumCategoryList([]);
 
 /** The album's category with this key, else (one it no longer has) its Other. */
@@ -157,7 +171,8 @@ export function albumCategoryForOwn(own: { name?: string | null; icon?: string |
   if (byName) return byName.key;
   const byIcon = own.icon ? changed.find((category) => albumCategoryIconOf(category) === own.icon) : undefined;
   if (byIcon) return byIcon.key;
-  const key = albumCategoryOf({ category_name: own.name, category_icon: own.icon });
+  // The app files Experiences under the user's Entertainment (Quick Entry's bucket by that name).
+  const key = name === "entertainment" ? "experiences" : albumCategoryOf({ category_name: own.name, category_icon: own.icon });
   const fixed = categories.find((category) => category.key === key);
   return fixed && !isChangedAlbumCategory(fixed) ? key : OTHER;
 }
@@ -194,8 +209,8 @@ export function compileKeywords(tables: readonly KeywordTable[]): Compiled[] {
 
 /**
  * The album category a bill's title reads as ("Lunch" → `food`), the longest
- * keyword winning; a title whose keywords are of another kind (a movie) is
- * Other, and one with none, null (keep what is picked). A default the album
+ * keyword winning ("Concert" → `experiences`); a title whose keywords are of
+ * another kind (a course) is Other, and one with none, null (keep what is picked). A default the album
  * renamed, gave another icon or removed is never picked this way: its name no
  * longer says what the keywords mean. As the app's `albumCategoryForText`.
  */

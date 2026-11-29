@@ -18,6 +18,7 @@ test("a bill's category is its key, else its icon, then its English name, else O
   assert.equal(albumCategoryOf({ category_name: "Makan", category_icon: "meal" }), "food");
   assert.equal(albumCategoryOf({ category_name: "housing", category_icon: null }), "housing");
   assert.equal(albumCategoryOf({ category_name: "Coffee", category_icon: "coffee" }), "other");
+  assert.equal(albumCategoryOf({ category_name: "Fun", category_icon: "theme-park" }), "experiences");
   assert.equal(albumCategoryOf({ category_key: "pets" }), "other");
   assert.equal(albumCategoryOf({}), "other");
 });
@@ -25,6 +26,8 @@ test("a bill's category is its key, else its icon, then its English name, else O
 test("a bill is written with its key and that category's English name and icon", () => {
   const { row } = billRow({ id: "b1", date: "2026-11-14", note: "Taxi", currency: "MYR", category: "transport", paidBy: "me", shares: [{ memberId: "me", amount: 5 }] }, null);
   assert.deepEqual([row.category_key, row.category_name, row.category_icon], ["transport", "Transport", "car"]);
+  const tour = billRow({ id: "b2", date: "2026-11-14", note: "Tour", currency: "MYR", category: "experiences", paidBy: "me", shares: [{ memberId: "me", amount: 5 }] }, null).row;
+  assert.deepEqual([tour.category_key, tour.category_name, tour.category_icon], ["experiences", "Experiences", "theme-park"]);
 });
 
 test("a title picks the category as the app's Quick Entry does", () => {
@@ -32,8 +35,11 @@ test("a title picks the category as the app's Quick Entry does", () => {
   assert.equal(albumCategoryForText("lunch with Tess", english), "food");
   assert.equal(albumCategoryForText("Grab to the airport", english), "transport");
   assert.equal(albumCategoryForText("午餐", english), "food");
-  // A keyword of another kind (a movie): Other.
-  assert.equal(albumCategoryForText("Cinema", english), "other");
+  // Entertainment's keywords are Experiences'.
+  assert.equal(albumCategoryForText("Cinema", english), "experiences");
+  assert.equal(albumCategoryForText("Universal Studios", english), "experiences");
+  // A keyword of another kind (a course): Other.
+  assert.equal(albumCategoryForText("Course", english), "other");
   // No keyword: keep what is picked.
   assert.equal(albumCategoryForText("Zxqv", english), null);
   assert.equal(albumCategoryForText("  ", english), null);
@@ -72,7 +78,7 @@ test("the group's bills are read with their album category", () => {
 test("an album's list is the defaults as it changed them, with the ones it added, in order", () => {
   assert.deepEqual(
     DEFAULT_ALBUM_CATEGORY_LIST.map((category) => category.key),
-    ["food", "groceries", "transport", "housing", "bills", "healthcare", "shopping", "other"],
+    ["food", "groceries", "transport", "housing", "bills", "healthcare", "shopping", "experiences", "other"],
   );
   const list = albumCategoryList([
     { key: "food", name: "  Meals  ", icon: "emoji:🍜", sort_order: 5 },
@@ -95,10 +101,18 @@ test("an album's list is the defaults as it changed them, with the ones it added
       ["food", "Meals", "emoji:🍜"],
       ["healthcare", null, null],
       ["shopping", null, null],
+      ["experiences", null, null],
       ["other", "Misc", null],
     ],
   );
   assert.equal(categoryRowId("bali-trip-2026-xyz", "food"), "ac-balitrip2026-food");
+  // One an album added before Experiences joined (after Other, at 8) stays after Other.
+  assert.deepEqual(
+    albumCategoryList([{ key: "c-tickets1", name: "Tickets", sort_order: 8 }])
+      .slice(-3)
+      .map((category) => category.key),
+    ["experiences", "other", "c-tickets1"],
+  );
 });
 
 test("a title picks only a default the album has as it is", () => {
@@ -107,7 +121,9 @@ test("a title picks only a default the album has as it is", () => {
   const removed = albumCategoryList([{ key: "transport", deleted_at: "x" }]);
   assert.equal(albumCategoryForText("Grab to the airport", english, removed), null);
   assert.equal(albumCategoryForText("Lunch", english, removed), "food");
-  assert.equal(albumCategoryForText("Cinema", english, renamed), "other");
+  assert.equal(albumCategoryForText("Cinema", english, renamed), "experiences");
+  assert.equal(albumCategoryForText("Cinema", english, albumCategoryList([{ key: "experiences", name: "Fun" }])), null);
+  assert.equal(albumCategoryForText("Course", english, renamed), "other");
 });
 
 test("a bill of an added category is written with its key, name and icon", () => {
@@ -129,6 +145,8 @@ test("an entry of the user's own reads as the album category of its name, then i
   assert.equal(albumCategoryForOwn({ name: "Food", icon: "meal" }, list), "food");
   assert.equal(albumCategoryForOwn({ name: "Transport", icon: "car" }, list), "transport");
   assert.equal(albumCategoryForOwn({ name: "Coffee", icon: "coffee" }, list), "other");
+  // As in the app, the user's Entertainment stands for Experiences.
+  assert.equal(albumCategoryForOwn({ name: "Entertainment", icon: "popcorn" }, list), "experiences");
   assert.equal(albumCategoryForOwn({ name: "Transport", icon: "car" }, albumCategoryList([{ key: "transport", deleted_at: "x" }])), "other");
 });
 

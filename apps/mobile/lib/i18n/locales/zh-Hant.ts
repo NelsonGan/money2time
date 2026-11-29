@@ -3043,6 +3043,7 @@ const zhHant = {
       bills: '帳單',
       healthcare: '醫療',
       shopping: '購物',
+      experiences: '體驗',
       other: '其他',
     },
     activity: {

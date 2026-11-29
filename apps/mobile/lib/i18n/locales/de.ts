@@ -3215,6 +3215,7 @@ const de = {
       bills: 'Rechnungen',
       healthcare: 'Gesundheit',
       shopping: 'Einkaufen',
+      experiences: 'Erlebnisse',
       other: 'Sonstiges',
     },
     activity: {

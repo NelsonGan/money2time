@@ -3112,6 +3112,7 @@ const th = {
       bills: 'บิล',
       healthcare: 'สุขภาพ',
       shopping: 'ช้อปปิ้ง',
+      experiences: 'ประสบการณ์',
       other: 'อื่น ๆ',
     },
     activity: {

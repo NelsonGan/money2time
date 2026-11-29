@@ -174,6 +174,26 @@ describe('a shared album’s categories', () => {
     expect(personalCategoryFor('food', CATEGORIES, { food: 'coffee' })).toBe('coffee');
   });
 
+  it('file an Experiences bill under the user’s Entertainment, else its icon, else its name', () => {
+    expect(personalCategoryFor('experiences', CATEGORIES)).toBe('other');
+    const fun = [...CATEGORIES, category('fun', 'Entertainment', 'popcorn')];
+    expect(personalCategoryFor('experiences', fun)).toBe('fun');
+    // Quick Entry's pick for Entertainment.
+    expect(personalCategoryFor('experiences', CATEGORIES, { entertainment: 'coffee' })).toBe(
+      'coffee',
+    );
+    expect(
+      personalCategoryFor('experiences', [...CATEGORIES, category('rides', 'Rides', 'theme-park')]),
+    ).toBe('rides');
+    expect(
+      personalCategoryFor('experiences', [...CATEGORIES, category('xp', ' experiences ', 'star')]),
+    ).toBe('xp');
+    // And back.
+    expect(albumCategoryForCategory('fun', fun)).toBe('experiences');
+    // Entertainment filed under the user's Other: their Other stays Other.
+    expect(albumCategoryForCategory('other', CATEGORIES, { entertainment: 'other' })).toBe('other');
+  });
+
   it('read one of the user’s own categories back as the album category it stands for', () => {
     expect(albumCategoryForCategory('food', CATEGORIES)).toBe('food');
     // A subcategory reads as its parent.
@@ -187,8 +207,11 @@ describe('a shared album’s categories', () => {
   it('are picked from a title by Quick Entry’s keywords', () => {
     expect(albumCategoryForText('Lunch')).toBe('food');
     expect(albumCategoryForText('Grab to the airport')).toBe('transport');
-    // A keyword of another kind (a movie): Other.
-    expect(albumCategoryForText('Cinema')).toBe('other');
+    // Entertainment's keywords are Experiences'.
+    expect(albumCategoryForText('Cinema')).toBe('experiences');
+    expect(albumCategoryForText('Universal Studios')).toBe('experiences');
+    // A keyword of another kind (a course): Other.
+    expect(albumCategoryForText('Course')).toBe('other');
     // No keyword: keep what is picked.
     expect(albumCategoryForText('Zxqv')).toBeNull();
     expect(albumCategoryForText('  ')).toBeNull();
@@ -270,6 +293,7 @@ describe('an album’s own categories', () => {
       [albumCategoryId('bills'), 'Bills', 'light-bulb'],
       [albumCategoryId('healthcare'), 'Healthcare', 'medicine'],
       [albumCategoryId('shopping'), 'Shopping', 'shopping-bag'],
+      [albumCategoryId('experiences'), 'Experiences', 'theme-park'],
       [albumCategoryId('other'), 'Misc', 'invoice'],
     ]);
     expect(albumCategoryKeyOfId(albumCategoryId('c-tickets01'))).toBe('c-tickets01');

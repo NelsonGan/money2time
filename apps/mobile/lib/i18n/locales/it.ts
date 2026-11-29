@@ -3185,6 +3185,7 @@ const it = {
       bills: 'Bollette',
       healthcare: 'Salute',
       shopping: 'Shopping',
+      experiences: 'Esperienze',
       other: 'Altro',
     },
     activity: {

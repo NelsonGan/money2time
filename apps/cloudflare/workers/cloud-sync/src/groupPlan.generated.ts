@@ -44,9 +44,11 @@ export const MAX_MEMBER_ROWS = 200;
 
 /**
  * The categories every shared album starts with: the app's eight default
- * expense categories. The key never changes; a bill also keeps its
- * category's English name and icon, which older apps match against their own
- * categories (by name, then icon). An album can change them (`album_categories`).
+ * expense categories, with Experiences (tickets, tours, shows: what a trip
+ * spends on beside food, travel and a bed) before Other. The key never
+ * changes; a bill also keeps its category's English name and icon, which
+ * older apps match against their own categories (by name, then icon). An
+ * album can change them (`album_categories`).
  */
 export const ALBUM_CATEGORIES = [
   { key: 'food', name: 'Food', icon: 'meal' },
@@ -56,9 +58,22 @@ export const ALBUM_CATEGORIES = [
   { key: 'bills', name: 'Bills', icon: 'light-bulb' },
   { key: 'healthcare', name: 'Healthcare', icon: 'medicine' },
   { key: 'shopping', name: 'Shopping', icon: 'shopping-bag' },
+  { key: 'experiences', name: 'Experiences', icon: 'theme-park' },
   { key: 'other', name: 'Other', icon: 'invoice' },
 ] as const;
 export type DefaultAlbumCategoryKey = (typeof ALBUM_CATEGORIES)[number]['key'];
+/**
+ * Where a default sits until the album moves it: its place in the list, but
+ * Other keeps 7, its place before Experiences joined, so the categories an
+ * album added since (8 and after) stay after it. Experiences, also 7, comes
+ * before Other by its key.
+ */
+export function defaultAlbumCategoryOrder(key: DefaultAlbumCategoryKey): number {
+  return Math.min(
+    ALBUM_CATEGORIES.findIndex((category) => category.key === key),
+    7,
+  );
+}
 /** A default category's key, or one an album added (`c-<id>`). */
 export type AlbumCategoryKey = string;
 export const ALBUM_CATEGORY_OTHER: DefaultAlbumCategoryKey = 'other';
@@ -147,7 +162,7 @@ export interface AlbumCategoryDef {
 }
 
 /**
- * An album's categories, in order: the eight defaults, as the album changed
+ * An album's categories, in order: the defaults, as the album changed
  * them, and the ones it added. Rows that are not a category (another album's,
  * a bad key) are passed over; Other is always there, whatever a row says.
  */
@@ -157,7 +172,7 @@ export function albumCategoryList(rows: readonly Row[]): AlbumCategoryDef[] {
     if (isAlbumCategoryKey(row.key)) byKey.set(row.key, row);
   }
   const defs: AlbumCategoryDef[] = [];
-  const add = (key: AlbumCategoryKey, index: number, isDefault: boolean) => {
+  const add = (key: AlbumCategoryKey, isDefault: boolean) => {
     const row = byKey.get(key);
     if (row && row.deleted_at != null && key !== ALBUM_CATEGORY_OTHER) return;
     if (!row && !isDefault) return;
@@ -170,12 +185,16 @@ export function albumCategoryList(rows: readonly Row[]): AlbumCategoryDef[] {
       name,
       icon: isText(icon) && ALBUM_CATEGORY_ICON.test(icon) ? icon : null,
       sortOrder:
-        typeof order === 'number' && Number.isFinite(order) ? order : isDefault ? index : 1000,
+        typeof order === 'number' && Number.isFinite(order)
+          ? order
+          : isDefault
+            ? defaultAlbumCategoryOrder(key as DefaultAlbumCategoryKey)
+            : 1000,
     });
   };
-  ALBUM_CATEGORIES.forEach((category, index) => add(category.key, index, true));
+  ALBUM_CATEGORIES.forEach((category) => add(category.key, true));
   for (const key of byKey.keys()) {
-    if (!isDefaultAlbumCategoryKey(key)) add(key, ALBUM_CATEGORIES.length, false);
+    if (!isDefaultAlbumCategoryKey(key)) add(key, false);
   }
   return defs
     .slice(0, MAX_ALBUM_CATEGORIES + ALBUM_CATEGORIES.length)
@@ -833,14 +852,13 @@ export function planWrite(
         throw new GroupWriteError('bad_row');
       }
       const order = row.sort_order;
-      const defaultIndex = ALBUM_CATEGORIES.findIndex((category) => category.key === key);
       const sortOrder =
         typeof order === 'number' && Number.isInteger(order) && order >= 0 && order <= 1000
           ? order
           : typeof before?.sort_order === 'number'
             ? before.sort_order
-            : defaultIndex >= 0
-              ? defaultIndex
+            : isDefault
+              ? defaultAlbumCategoryOrder(key)
               : 1000;
       const data: Row = {
         id: row.id,
