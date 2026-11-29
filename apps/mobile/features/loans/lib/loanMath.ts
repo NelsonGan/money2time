@@ -6,7 +6,7 @@ import type {
   TransactionType,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
-import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromDateLocal, MAX_DAY_KEY_YEAR, normalizeMoneyAmount } from '~/utils/formatters';
 import { clampStatementDate, DAY_IN_MS, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
 
 export interface LoanMathInput {
@@ -83,9 +83,6 @@ function paymentsToClear(balance: number, payment: number, monthlyRate: number):
  * amortization is still defined but the input is almost certainly a typo.
  */
 export const MAX_LOAN_TERM_MONTHS = 480;
-
-/** Last year a YYYY-MM-DD day key can hold; later dates do not parse back. */
-const MAX_DAY_KEY_YEAR = 9999;
 
 /**
  * How a loan charges interest, with the null a pre-column loan carries read as

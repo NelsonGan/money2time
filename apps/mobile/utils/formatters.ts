@@ -132,6 +132,13 @@ function isSimpleDayKey(dateText: string): boolean {
   );
 }
 
+/**
+ * Last year a `YYYY-MM-DD` day key can hold: a later date (or one past the
+ * `Date` range) does not parse back, and formatting it throws "Invalid time
+ * value". Projections that land later have no date to show.
+ */
+export const MAX_DAY_KEY_YEAR = 9999;
+
 export function dayKeyFromDateLocal(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
