@@ -73,7 +73,8 @@ type GroupTables = {
  * eight defaults when it sent none (an older app).
  */
 export function albumCategoriesOf(tables: Pick<GroupTables, "web_album_categories">, albumId: string): AlbumCategoryDef[] {
-  if (!tables.web_album_categories) return [...DEFAULT_ALBUM_CATEGORY_LIST];
+  // An older app knows only the eight defaults from before Experiences joined.
+  if (!tables.web_album_categories) return DEFAULT_ALBUM_CATEGORY_LIST.filter((category) => category.key !== "experiences");
   const seen = new Set<string>();
   const list: AlbumCategoryDef[] = [];
   for (const row of tables.web_album_categories) {

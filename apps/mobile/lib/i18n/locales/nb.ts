@@ -3171,6 +3171,7 @@ const nb = {
       bills: 'Regninger',
       healthcare: 'Helse',
       shopping: 'Shopping',
+      experiences: 'Opplevelser',
       other: 'Annet',
     },
     activity: {

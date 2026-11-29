@@ -1,8 +1,8 @@
 /**
  * A shared album's categories (README: Album members and shared albums >
- * Categories): the app's eight default expense categories under keys that
- * never change, as the album changed them, and the ones it added, the same
- * for everyone in the album and on the website. A default reads in the
+ * Categories): the app's eight default expense categories and Experiences,
+ * under keys that never change, as the album changed them, and the ones it
+ * added, the same for everyone in the album and on the website. A default reads in the
  * user's language until the album renames it; the user's own entry for a
  * bill is filed under their matching category (`personalCategoryFor`). Pure.
  */
@@ -22,13 +22,14 @@ import {
   type AlbumCategoryDef,
   type AlbumCategoryKey,
   albumCategoryList,
+  type DefaultAlbumCategoryKey,
   isAlbumCategoryKey,
   isDefaultAlbumCategoryKey,
 } from './groupPlan';
 
 export { type AlbumCategoryDef, type AlbumCategoryKey, isAlbumCategoryKey };
 
-/** The eight defaults as every album starts with them. */
+/** The defaults as every album starts with them. */
 export const DEFAULT_ALBUM_CATEGORY_LIST: readonly AlbumCategoryDef[] = albumCategoryList([]);
 
 /** The album's category with this key, else (one it no longer has) its Other. */
@@ -65,7 +66,7 @@ export function keptAlbumCategoryList(entry: {
       DEFAULT_ALBUM_CATEGORY_LIST.find((category) => category.key === key)?.sortOrder ?? 999,
   };
   return [...DEFAULT_ALBUM_CATEGORY_LIST.filter((category) => category.key !== key), own].sort(
-    (a, b) => a.sortOrder - b.sortOrder,
+    (a, b) => a.sortOrder - b.sortOrder || a.key.localeCompare(b.key),
   );
 }
 
@@ -88,6 +89,19 @@ export function albumCategoryIconOf(category: AlbumCategoryDef): string {
 export type CategoryMap = Partial<Record<string, string>>;
 /** One empty map for callers with none, so the per-list cache below still hits. */
 const NO_CATEGORY_MAP: CategoryMap = {};
+
+/**
+ * The Quick Entry keyword bucket each default reads from: its own key, but
+ * Experiences takes Entertainment's (a show, a theme park, a museum).
+ */
+const BUCKET_OF: Partial<Record<DefaultAlbumCategoryKey, KeywordCategoryKey>> = {
+  experiences: 'entertainment',
+};
+const bucketOf = (key: DefaultAlbumCategoryKey): KeywordCategoryKey =>
+  BUCKET_OF[key] ?? (key as KeywordCategoryKey);
+/** The default a keyword bucket files a title under, if any. */
+const defaultOfBucket = (bucket: KeywordCategoryKey): DefaultAlbumCategoryKey | null =>
+  ALBUM_CATEGORIES.find((category) => bucketOf(category.key) === bucket)?.key ?? null;
 
 const ID_PREFIX = 'album-category:';
 
@@ -131,10 +145,11 @@ const rootExpenseCategories = (categories: readonly Category[]) =>
 
 /**
  * Which of the user's categories stands for each of an album's categories.
- * A default as it is: the one Quick Entry files that bucket under (the
- * user's own pick, else the name), else the one with the default's icon. One
- * the album renamed, gave another icon or added: the user's category of that
- * name, else of that icon. Other, and one with no match, is the user's Other.
+ * A default as it is: the one Quick Entry files its bucket under (the
+ * user's own pick, else the name; Experiences reads Entertainment's), else
+ * the one with the default's icon, else of its name. One the album renamed,
+ * gave another icon or added: the user's category of that name, else of that
+ * icon. Other, and one with no match, is the user's Other.
  * Cached per list of the user's categories and the album's list.
  */
 interface PersonalCategories {
@@ -161,15 +176,22 @@ function personalCategories(
   if (cached && cached.map === categoryMap) return cached.personal;
   const roots = rootExpenseCategories(categories);
   const buckets = resolveBucketCategoryIds(roots, categoryMap);
+  const fallback = findFallbackCategory(roots, 'expense');
+  // The user's own Other stands for the album's Other only: a bucket Quick
+  // Entry files under it (Entertainment, with no category of its own) must
+  // not read their Other entries back as that category.
+  const ownOther = fallback && /^other/i.test(fallback.name) ? fallback.id : null;
   const matched = new Map<AlbumCategoryKey, string>();
   for (const category of album) {
     if (category.key === ALBUM_CATEGORY_OTHER) continue;
     let id: string | null;
     if (!isChangedAlbumCategory(category)) {
       const fixed = ALBUM_CATEGORIES.find((entry) => entry.key === category.key);
+      const names = new Set([nameKey(albumCategoryNameOf(category)), nameKey(fixed?.name ?? '')]);
       id =
-        buckets.get(category.key as KeywordCategoryKey) ??
+        (fixed ? buckets.get(bucketOf(fixed.key)) : undefined) ??
         roots.find((root) => root.icon === fixed?.icon)?.id ??
+        roots.find((root) => names.has(nameKey(root.name)))?.id ??
         null;
     } else {
       const name = nameKey(albumCategoryNameOf(category));
@@ -179,9 +201,9 @@ function personalCategories(
         roots.find((root) => root.icon === icon)?.id ??
         null;
     }
-    if (id) matched.set(category.key, id);
+    if (id && id !== ownOther) matched.set(category.key, id);
   }
-  const personal = { matched, fallback: findFallbackCategory(roots, 'expense')?.id ?? null };
+  const personal = { matched, fallback: fallback?.id ?? null };
   if (!byAlbum) {
     byAlbum = new WeakMap();
     personalCache.set(categories, byAlbum);
@@ -225,11 +247,11 @@ export function albumCategoryForCategory(
 }
 
 /**
- * The album category a bill's title reads as ("Lunch" → `food`), by Quick
- * Entry's keywords; a title whose keywords are of another kind (a movie) is
- * Other, and one with none, null (keep what is picked). A default the album
- * renamed, gave another icon or removed is never picked this way: its name
- * no longer says what the keywords mean.
+ * The album category a bill's title reads as ("Lunch" → `food`, "Concert"
+ * → `experiences`), by Quick Entry's keywords; a title whose keywords are of
+ * another kind (a course) is Other, and one with none, null (keep what is
+ * picked). A default the album renamed, gave another icon or removed is never
+ * picked this way: its name no longer says what the keywords mean.
  */
 export function albumCategoryForText(
   text: string,
@@ -237,9 +259,10 @@ export function albumCategoryForText(
 ): AlbumCategoryKey | null {
   const bucket = matchKeywordBucket(text);
   if (!bucket) return null;
-  if (!isDefaultAlbumCategoryKey(bucket)) return ALBUM_CATEGORY_OTHER;
-  const category = album.find((entry) => entry.key === bucket);
-  return category && !isChangedAlbumCategory(category) ? bucket : null;
+  const key = defaultOfBucket(bucket);
+  if (!key) return ALBUM_CATEGORY_OTHER;
+  const category = album.find((entry) => entry.key === key);
+  return category && !isChangedAlbumCategory(category) ? key : null;
 }
 
 /**

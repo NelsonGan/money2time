@@ -3158,6 +3158,7 @@ const en = {
       bills: 'Bills',
       healthcare: 'Healthcare',
       shopping: 'Shopping',
+      experiences: 'Experiences',
       other: 'Other',
     },
     activity: {

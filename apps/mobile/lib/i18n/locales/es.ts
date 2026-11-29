@@ -3189,6 +3189,7 @@ const es = {
       bills: 'Facturas',
       healthcare: 'Salud',
       shopping: 'Compras',
+      experiences: 'Experiencias',
       other: 'Otro',
     },
     activity: {

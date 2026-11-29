@@ -3180,6 +3180,7 @@ const tr = {
       bills: 'Faturalar',
       healthcare: 'Sağlık',
       shopping: 'Alışveriş',
+      experiences: 'Deneyimler',
       other: 'Diğer',
     },
     activity: {

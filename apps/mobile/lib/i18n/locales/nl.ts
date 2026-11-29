@@ -3205,6 +3205,7 @@ const nl = {
       bills: 'Vaste lasten',
       healthcare: 'Zorg',
       shopping: 'Winkelen',
+      experiences: 'Belevenissen',
       other: 'Overig',
     },
     activity: {

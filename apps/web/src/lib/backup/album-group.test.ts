@@ -214,4 +214,5 @@ test("an album's categories come from the phone, and a bill of one it no longer 
   assert.equal(group.bills.get("b3")?.category, "other");
   // An older phone sends none: the eight defaults.
   assert.equal(albumCategoriesOf({}, "bali").length, 8);
+  assert.ok(!albumCategoriesOf({}, "bali").some((category) => category.key === "experiences"));
 });

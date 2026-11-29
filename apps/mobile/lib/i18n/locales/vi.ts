@@ -3149,6 +3149,7 @@ const vi = {
       bills: 'Hóa đơn',
       healthcare: 'Sức khỏe',
       shopping: 'Mua sắm',
+      experiences: 'Trải nghiệm',
       other: 'Khác',
     },
     activity: {

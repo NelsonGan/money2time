@@ -3042,6 +3042,7 @@ const zh = {
       bills: '账单',
       healthcare: '医疗',
       shopping: '购物',
+      experiences: '体验',
       other: '其他',
     },
     activity: {

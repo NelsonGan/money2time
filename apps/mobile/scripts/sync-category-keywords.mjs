@@ -6,9 +6,9 @@
  *   features/transactions/utils/categoryKeywords/<locale>.ts
  *     -> ../web/src/lib/album/keywords/<locale>.json
  *
- * Each file holds a shared album's categories (`ALBUM_CATEGORIES`) and, under
- * `other`, every other bucket's keywords (a title of another kind, a movie
- * say, is filed under Other); `core.json` is the English core every language
+ * Each file holds a shared album's categories (`ALBUM_CATEGORIES`, Experiences
+ * with Entertainment's keywords) and, under `other`, every other bucket's
+ * keywords (a title of another kind, a course say, is filed under Other); `core.json` is the English core every language
  * starts from, the others only what their language adds. Latin keywords are
  * matched whatever their case, so they are kept once, in lower case. The
  * app's files are the source; never edit the website's copy.
@@ -24,25 +24,31 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SOURCE_DIR = path.join(ROOT, 'features/transactions/utils/categoryKeywords');
 export const TARGET_DIR = path.join(ROOT, '../web/src/lib/album/keywords');
-/** The album's categories with keywords of their own, in the app's bucket order. */
-export const ALBUM_BUCKETS = [
-  'food',
-  'groceries',
-  'transport',
-  'housing',
-  'bills',
-  'healthcare',
-  'shopping',
-];
+/**
+ * The album's categories with keywords of their own, in the app's bucket
+ * order, by the Quick Entry bucket each reads (`BUCKET_OF` in
+ * `features/albums/lib/albumCategories.ts`): Experiences takes Entertainment's.
+ */
+export const ALBUM_BUCKETS = {
+  food: 'food',
+  groceries: 'groceries',
+  transport: 'transport',
+  housing: 'housing',
+  bills: 'bills',
+  healthcare: 'healthcare',
+  shopping: 'shopping',
+  entertainment: 'experiences',
+};
+const ALBUM_KEYS = [...Object.values(ALBUM_BUCKETS), 'other'];
 
 const CJK = /[㐀-鿿豈-﫿]/;
 
 /** A bucket → keywords table as the website reads it. */
 export function webKeywords(table) {
-  const out = Object.fromEntries([...ALBUM_BUCKETS, 'other'].map((key) => [key, []]));
-  const seen = Object.fromEntries([...ALBUM_BUCKETS, 'other'].map((key) => [key, new Set()]));
+  const out = Object.fromEntries(ALBUM_KEYS.map((key) => [key, []]));
+  const seen = Object.fromEntries(ALBUM_KEYS.map((key) => [key, new Set()]));
   for (const [bucket, list] of Object.entries(table)) {
-    const key = ALBUM_BUCKETS.includes(bucket) ? bucket : 'other';
+    const key = Object.hasOwn(ALBUM_BUCKETS, bucket) ? ALBUM_BUCKETS[bucket] : 'other';
     for (const raw of list) {
       const keyword = CJK.test(raw) ? raw : raw.toLowerCase();
       if (!keyword || seen[key].has(keyword)) continue;

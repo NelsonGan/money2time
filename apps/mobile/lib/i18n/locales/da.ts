@@ -3172,6 +3172,7 @@ const da = {
       bills: 'Regninger',
       healthcare: 'Sundhed',
       shopping: 'Shopping',
+      experiences: 'Oplevelser',
       other: 'Andet',
     },
     activity: {

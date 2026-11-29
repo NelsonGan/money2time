@@ -3174,6 +3174,7 @@ const uk = {
       bills: 'Рахунки',
       healthcare: 'Здоров’я',
       shopping: 'Покупки',
+      experiences: 'Враження',
       other: 'Інше',
     },
     activity: {

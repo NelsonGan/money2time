@@ -3154,6 +3154,7 @@ const hi = {
       bills: 'बिल',
       healthcare: 'स्वास्थ्य',
       shopping: 'शॉपिंग',
+      experiences: 'अनुभव',
       other: 'अन्य',
     },
     activity: {

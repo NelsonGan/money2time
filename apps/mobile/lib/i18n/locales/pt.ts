@@ -3189,6 +3189,7 @@ const pt = {
       bills: 'Contas',
       healthcare: 'Saúde',
       shopping: 'Compras',
+      experiences: 'Experiências',
       other: 'Outros',
     },
     activity: {

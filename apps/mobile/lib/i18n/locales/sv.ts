@@ -3170,6 +3170,7 @@ const sv = {
       bills: 'Räkningar',
       healthcare: 'Hälsovård',
       shopping: 'Shopping',
+      experiences: 'Upplevelser',
       other: 'Övrigt',
     },
     activity: {

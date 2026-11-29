@@ -3184,6 +3184,7 @@ const pl = {
       bills: 'Rachunki',
       healthcare: 'Zdrowie',
       shopping: 'Zakupy',
+      experiences: 'Atrakcje',
       other: 'Inne',
     },
     activity: {

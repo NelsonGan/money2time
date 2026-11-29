@@ -3184,6 +3184,7 @@ const id = {
       bills: 'Tagihan',
       healthcare: 'Kesehatan',
       shopping: 'Belanja',
+      experiences: 'Pengalaman',
       other: 'Lainnya',
     },
     activity: {

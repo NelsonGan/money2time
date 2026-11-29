@@ -502,7 +502,7 @@ export const albumActivityTable = sqliteTable('album_activity', {
 });
 
 // A shared album's categories (migration 097): a default changed, removed or
-// moved, or one the album added. With none, the album has the eight defaults.
+// moved, or one the album added. With none, the album has the defaults.
 export const albumCategoriesTable = sqliteTable('album_categories', {
   id: text('id').primaryKey(),
   ledgerId: text('ledger_id').notNull(),

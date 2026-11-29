@@ -2881,9 +2881,20 @@ migrations `090` to `094` and `097`.
 - **Categories: the album's own list, the same for everyone**
   (`ALBUM_CATEGORIES` and `albumCategoryList` in `lib/groupPlan.ts`,
   `lib/albumCategories.ts`). Every shared album starts with the app's eight
-  default expense categories (Food, Groceries, Transport, Housing, Bills,
-  Healthcare, Shopping, Other), each under a key that never changes (`food`,
-  `transport`…) and read in each person's language (`albums.categories.*`).
+  default expense categories and Experiences (Food, Groceries, Transport,
+  Housing, Bills, Healthcare, Shopping, Experiences, Other), each under a key
+  that never changes (`food`, `transport`…) and read in each person's
+  language (`albums.categories.*`). Experiences (`experiences`, the
+  `theme-park` icon: tickets, tours, shows) is no category of the app's own:
+  it reads Quick Entry's Entertainment keywords (`BUCKET_OF` in
+  `albumCategories.ts`). It joined after the others, so an album that had
+  none of it gets it in the list: until the album moves it, it shares Other's
+  place 7 and comes first by its key (`defaultAlbumCategoryOrder`), and
+  Other keeps 7, so a category an album added before (8 and after) stays
+  after Other. An app from before shows an Experiences bill under the
+  category it matches by the bill's English name and icon (Other), files
+  the user's entry there, and an edit of that bill on it files the bill
+  under Other for everyone.
   - **A Pro member can change them, for everyone** (`AlbumCategoriesScreen`,
     `AlbumCategoryEditorScreen`): the album's Edit page has a Categories row
     (shared albums only; a free user gets the paywall, source
@@ -2912,7 +2923,7 @@ migrations `090` to `094` and `097`.
     default's own, so an unrenamed default still reads in each person's
     language), its place (`sort_order`) or removes it (`deleted_at`); a row
     with a new key (`c-<12 hex>`, `CUSTOM_ALBUM_CATEGORY_KEY`) adds one, with
-    its name and icon. With no rows the album has the eight defaults. Other
+    its name and icon. With no rows the album has the nine defaults. Other
     can be renamed but is always there. A bill whose category the album no
     longer has (removed, or a key it never had) reads as Other everywhere
     (`albumGroupsRepository.listExpenses`), so removing one changes no bill
@@ -2925,7 +2936,9 @@ migrations `090` to `094` and `097`.
     Entry's keywords ("Lunch" → Food, `albumCategoryForText`,
     `matchKeywordBucket`) until the user picks one, but only a default the
     album left as it is (a renamed or removed Food no longer means food); a
-    title whose keywords are of another kind (a movie) is Other. The website
+    title whose keywords are Entertainment's ("Concert", "Universal
+    Studios") is Experiences, and one whose keywords are of another kind (a
+    course) is Other. The website
     has the same keywords, copied (`npm run sync:category-keywords` in
     `apps/mobile`, `__tests__/scripts/syncCategoryKeywords.test.ts`).
   - **The bill saves the key to the group** (`album_expenses.category_key`,
@@ -2945,8 +2958,9 @@ migrations `090` to `094` and `097`.
   - **The user's own entry gets a category of theirs in the background**
     (`personalCategoryFor`, `GroupEnv.categoryIdFor`): for a default the
     album left as it is, the one Quick Entry files that keyword bucket under
-    (their own pick in Quick Entry settings, else by name), else their
-    category with the default's icon; for one the album renamed, re-iconed
+    (Entertainment's for Experiences; their own pick in Quick Entry
+    settings, else by name), else their category with the default's icon,
+    else of its name; for one the album renamed, re-iconed
     or added, their category of that name, else of that icon; else their
     Other. Worked out again whenever the bill's category or the album's list
     changes (the projection reads the list fresh each pass). Every save path
@@ -2961,7 +2975,7 @@ migrations `090` to `094` and `097`.
     a shared bill under the album category, not the user's own one, and the
     album keeps its categories, names included, after the user is no longer
     in it (the group's rows then leave the phone). There the entry's editor
-    offers the eight defaults and the one the entry has, and saves the key
+    offers the defaults and the one the entry has, and saves the key
     on the entry alone; a bulk edit with one of the user's own categories
     saves the album category it reads as.
   - **Breakdown**: a shared album's is by its categories, in their names,
@@ -3629,7 +3643,7 @@ Bank and wallet notifications (Android listener) and the Log Notification Shortc
 | `ALBUM_BILL_SAVED`              | `Album Bill Saved`              | `m2t_album_bill_saved`              | No      | A split bill is saved in a shared album (the group's bill written on the phone), its album category included (a change of category alone is a save of the group's now); each save from the entry editor.                                                                                                                                                                                                                                                  | `edit`, `paid_by` (`me` when the user is the payer, `friend` when another member is), `people`, `has_payments`                                                                                                                                                                                                                                   | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_PAYMENT_RECORDED`        | `Album Payment Recorded`        | `m2t_album_payment_recorded`        | No      | A payment is recorded on a shared album's bill (Mark paid, a part payment, paying a member back, or each bill of a Settle up), or a debt is settled from the album's Balances, the user's own or between two others; each payment recorded.                                                                                                                                                                                                               | `direction` (`paid`, `received`, `between_others`), `via` (`bill` or `group_debt`)                                                                                                                                                                                                                                                               | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_SIMPLIFY_DEBTS_SET`      | `Album Simplify Debts Set`      | `m2t_album_simplify_debts_set`      | No      | Simplify group debts is turned on or off on a shared album's People page, or off with a shared album made on New Album (it starts on); each change.                                                                                                                                                                                                                                                                                                       | `on`                                                                                                                                                                                                                                                                                                                                             | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
-| `ALBUM_CATEGORY_CHANGED`        | `Album Category Changed`        | `m2t_album_category_changed`        | No      | A Pro user changes a shared album's categories for everyone in it (Album categories page or its editor); each change: one category added, renamed or given another icon, removed, or the list reordered.                                                                                                                                                                                                                                                  | `action` (`added`, `edited`, `removed`, `reordered`), `is_default` (the one category changed is one of the eight defaults)                                                                                                                                                                                                                       | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
+| `ALBUM_CATEGORY_CHANGED`        | `Album Category Changed`        | `m2t_album_category_changed`        | No      | A Pro user changes a shared album's categories for everyone in it (Album categories page or its editor); each change: one category added, renamed or given another icon, removed, or the list reordered.                                                                                                                                                                                                                                                  | `action` (`added`, `edited`, `removed`, `reordered`), `is_default` (the one category changed is one of the defaults, Experiences included)                                                                                                                                                                                                       | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_PAYMENT_UNDONE`          | `Album Payment Undone`          | `m2t_album_payment_undone`          | No      | Someone in a shared album undoes a payment on one of its bills (including its whole simplified batch); each undo made.                                                                                                                                                                                                                                                                                                                                    | None                                                                                                                                                                                                                                                                                                                                             | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_BILL_ACCOUNT_SET`        | `Album Bill Account Set`        | `m2t_album_bill_account_set`        | No      | Shared albums' bills are put on an account with the album's bulk Edit > Account (on the phone only); each bulk change that applied.                                                                                                                                                                                                                                                                                                                       | `count`, `bulk`                                                                                                                                                                                                                                                                                                                                  | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_ACTIVITY_OPENED`         | `Album Activity Opened`         | `m2t_album_activity_opened`         | No      | A shared album's Balances tab, which holds its Activity, is first shown on a visit to the album.                                                                                                                                                                                                                                                                                                                                                          | `entries`                                                                                                                                                                                                                                                                                                                                        | [features/albums/screens/AlbumDetailScreen.tsx](apps/mobile/features/albums/screens/AlbumDetailScreen.tsx)                                                                                                                                                 |
@@ -5642,7 +5656,7 @@ database, no bucket, no account and no secrets. Served at
   `category`, `sort_order`, `created_at`) and `web_album_categories` (the
   album's list in order: `id` `<album>:<key>`, `album_id`, `key`, `name`,
   `icon`, `sort_order`, name and icon null for a default as it is; absent
-  from older apps, when the page uses the eight defaults). Only albums of the open ledger, and no Cloud
+  from older apps, when the page uses the eight defaults they know, without Experiences). Only albums of the open ledger, and no Cloud
   Sync account is named in them. Each row has a unique `id`, so a patch
   carries only what changed. A phone that names it in `meta.features` takes
   `module:albumbill` (below); an older app refuses the module as unknown and
