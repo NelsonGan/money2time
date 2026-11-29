@@ -4,8 +4,8 @@
  * progress figures shown on a loan card. Ported line for line so the web reads
  * the same debt as the phone; see that file for the reasoning behind each rule.
  */
-import { addMonthsToDayKey, clampDate, dayKeyOf, nextOccurrenceOfMonthDay } from "./dates";
-import type { AccountRow } from "./types";
+import { addMonthsToDayKey, clampDate, dayKeyOf, nextOccurrenceOfMonthDay } from "./dates.ts";
+import type { AccountRow } from "./types.ts";
 
 type LoanRateChange = { from: string; annualRatePercent: number };
 export type LoanMovement = { date: string; delta: number };
@@ -260,10 +260,14 @@ export function loanProgress(account: AccountRow, balance: number, today: Date):
   const paymentsRemaining = exact == null ? null : Math.max(1, Math.ceil(exact - slack));
   const paymentDay = account.loan_payment_day;
   const nextDue = paymentDay == null ? null : nextOccurrenceOfMonthDay(paymentDay, today);
-  const projectedPayoffDate =
+  const payoff =
     nextDue && paymentDay != null && paymentsRemaining != null && paymentsRemaining > 0
-      ? dayKeyOf(clampDate(nextDue.getFullYear(), nextDue.getMonth() + paymentsRemaining - 1, paymentDay))
+      ? clampDate(nextDue.getFullYear(), nextDue.getMonth() + paymentsRemaining - 1, paymentDay)
       : null;
+  // As the app: a payment far too small for the balance lands past year 9999
+  // or the Date range, which no day key can hold, so there is only the count.
+  const projectedPayoffDate =
+    payoff && !Number.isNaN(payoff.getTime()) && payoff.getFullYear() <= 9999 ? dayKeyOf(payoff) : null;
   const estimatedInterestRemaining =
     hasRate && exact != null ? money(payment * exact - remaining) : null;
   const remainingWithInterest =

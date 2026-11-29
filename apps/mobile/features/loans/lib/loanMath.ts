@@ -84,6 +84,9 @@ function paymentsToClear(balance: number, payment: number, monthlyRate: number):
  */
 export const MAX_LOAN_TERM_MONTHS = 480;
 
+/** Last year a YYYY-MM-DD day key can hold; later dates do not parse back. */
+const MAX_DAY_KEY_YEAR = 9999;
+
 /**
  * How a loan charges interest, with the null a pre-column loan carries read as
  * `flat`.
@@ -1027,7 +1030,12 @@ export function computeLoanProgress(input: LoanMathInput): LoanProgress {
       nextDue.getMonth() + paymentsRemaining - 1,
       input.paymentDay,
     );
-    projectedPayoffDate = dayKeyFromDateLocal(payoff);
+    // A payment far too small for the balance lands thousands of years out,
+    // or past the Date range altogether. Neither day key formats (the card
+    // threw "Invalid time value"), so there is no date to show, only the count.
+    if (!Number.isNaN(payoff.getTime()) && payoff.getFullYear() <= MAX_DAY_KEY_YEAR) {
+      projectedPayoffDate = dayKeyFromDateLocal(payoff);
+    }
   }
 
   const estimatedInterestRemaining =
