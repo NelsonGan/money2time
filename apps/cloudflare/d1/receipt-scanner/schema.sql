@@ -1,9 +1,11 @@
 -- D1 schema for the receipt-scanner Worker.
 --
--- Concerns:
---   1. scan_usage        — per-user scan counter for the current metering window
---   2. entitlement_cache — short-lived RevenueCat Pro/free cache
---   3. quota_overrides   — a Pro member's own ceiling, set by hand on request
+-- Tables:
+--   1. scan_usage                  — per-user scan counter for the current metering window
+--   2. entitlement_cache           — short-lived RevenueCat Pro/free cache
+--   3. notification_review_usage   — the same counter for AI notification reviews
+--   4. notification_review_charged — notification ids charged in the last day
+--   5. quota_overrides             — a Pro member's own limit, set by hand on request
 --
 -- The metering cadence is configurable per tier (FREE_INTERVAL / PRO_INTERVAL =
 -- day | week | month | year, with an optional count prefix like "100year" for
