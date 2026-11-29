@@ -29,6 +29,7 @@ import {
   cardDesignInk,
 } from '~/features/settings/components/AccountCardDesign';
 import { COLLAPSED_CARD_HEIGHT } from '~/features/settings/components/AccountCardStack';
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { saveCustomCardDesign } from '~/services/userAssets';
@@ -76,6 +77,7 @@ interface PreparedSource extends Size {
  * is not.
  */
 export function CardDesignCropModal(props: CardDesignCropModalProps) {
+  useReportOverlay(props.sourceUri != null);
   return (
     <Modal
       visible={props.sourceUri != null}

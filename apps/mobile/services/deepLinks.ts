@@ -7,6 +7,7 @@ import { clampSessionHours } from '~/features/widgets/lib/liveEarnings';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { requestRunAddAction } from '~/services/addActionNavigation';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
+import { noteDeepLinkNavigation } from '~/services/appLevelPromptGate';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import {
   clearPendingLiveEarningsStart,
@@ -240,6 +241,8 @@ function runDeepLinkNavigation(
   modal: DeepLinkModal | null,
   afterReset?: () => void,
 ) {
+  // Before anything moves, so the periodic paywall cannot push on top of it.
+  noteDeepLinkNavigation();
   Keyboard.dismiss();
   runAfterInteractions(() => {
     const rootState = navigationRef.getRootState();
@@ -261,6 +264,7 @@ function runDeepLinkNavigation(
           )
         : routes,
     } as Parameters<typeof navigationRef.reset>[0]);
+    noteDeepLinkNavigation();
     afterReset?.();
   });
 }
@@ -279,7 +283,11 @@ function runAddActionWhenUnlocked(action: AddButtonAction) {
     if (Date.now() - requestedAt > LOCKED_ADD_ACTION_TTL_MS) return;
     // After the lock overlay's own modal has gone, so two native modals never
     // overlap (that freezes touch input on iOS).
-    runAfterInteractions(() => requestRunAddAction(action));
+    runAfterInteractions(() => {
+      // The sheet, camera or voice capture reports itself a render later.
+      noteDeepLinkNavigation();
+      requestRunAddAction(action);
+    });
   });
 }
 

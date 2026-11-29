@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { downscaleReceiptForStorage } from '~/services/receiptImage';
 import { saveReceiptImage } from '~/services/userAssets';
 
@@ -64,8 +65,10 @@ export async function pickAndSaveReceiptImage(
     if (!(await ensurePickerPermission(source))) return { status: 'denied' };
     const result =
       source === 'camera'
-        ? await ImagePicker.launchCameraAsync({ quality: 0.7 })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+        ? await withReportedOverlay(() => ImagePicker.launchCameraAsync({ quality: 0.7 }))
+        : await withReportedOverlay(() =>
+            ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 }),
+          );
     if (result.canceled || !result.assets?.[0]) return { status: 'cancelled' };
     return { status: 'saved', path: await saveReceiptAsset(result.assets[0]) };
   } catch {
@@ -89,13 +92,15 @@ export type PickReceiptAssetsResult =
 export async function pickReceiptAssets(limit: number): Promise<PickReceiptAssetsResult> {
   try {
     if (!(await ensurePickerPermission('library'))) return { status: 'denied' };
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.7,
-      allowsMultipleSelection: true,
-      selectionLimit: limit,
-      orderedSelection: true,
-    });
+    const result = await withReportedOverlay(() =>
+      ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+        allowsMultipleSelection: true,
+        selectionLimit: limit,
+        orderedSelection: true,
+      }),
+    );
     const assets = result.canceled ? [] : (result.assets ?? []);
     if (assets.length === 0) return { status: 'cancelled' };
     return {

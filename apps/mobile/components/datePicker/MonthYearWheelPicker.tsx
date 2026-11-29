@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, TouchableWithoutFeedback, View } from 're
 
 import { Text } from '~/components/ui';
 import { WheelPicker } from '~/components/ui/WheelPicker';
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -69,6 +70,7 @@ export function MonthYearWheelPicker({
   onSelect,
   onClose,
 }: MonthYearWheelPickerProps) {
+  useReportOverlay(visible);
   const themeColors = useThemeColors();
   const centerYear = baseYear ?? year;
   // Without explicit bounds the range always reaches the current year, so a

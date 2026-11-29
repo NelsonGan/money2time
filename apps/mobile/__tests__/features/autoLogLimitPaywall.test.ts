@@ -93,6 +93,17 @@ describe('promptForAutoLogLimit', () => {
     expect(mockStore.size).toBe(0);
   });
 
+  it('keeps the record when the screen stopped being free during the check', async () => {
+    await promptForAutoLogLimit(
+      { isPro: false, blockedByAccounts: false, autoLogsRemaining: 0 },
+      NOW,
+      () => false,
+    );
+    expect(mockRequest).not.toHaveBeenCalled();
+    expect(mockClear).not.toHaveBeenCalled();
+    expect(mockStore.size).toBe(0);
+  });
+
   it('never shows it to a Pro member, and drops the stale record', async () => {
     await promptForAutoLogLimit(
       { isPro: true, blockedByAccounts: false, autoLogsRemaining: 0 },

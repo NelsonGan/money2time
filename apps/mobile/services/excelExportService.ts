@@ -16,6 +16,7 @@ import {
   RECURRING_COLUMNS,
   TRANSACTION_COLUMNS,
 } from '~/services/excelWorkbookSchema';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import type {
   Account,
   Category,
@@ -193,11 +194,13 @@ export async function exportExcel(labels: ExcelExportLabels = excelExportLabels(
   await file.write(bytes);
 
   if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(file.uri, {
-      mimeType: XLSX_MIME,
-      dialogTitle: 'Export Money2Time Spreadsheet',
-      UTI: 'org.openxmlformats.spreadsheetml.sheet',
-    });
+    await withReportedOverlay(() =>
+      Sharing.shareAsync(file.uri, {
+        mimeType: XLSX_MIME,
+        dialogTitle: 'Export Money2Time Spreadsheet',
+        UTI: 'org.openxmlformats.spreadsheetml.sheet',
+      }),
+    );
   } else {
     file.delete();
   }

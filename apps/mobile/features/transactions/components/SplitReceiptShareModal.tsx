@@ -19,6 +19,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { hasSeenQrPrompt, markQrPromptSeen } from '~/services/settleUpQrPromptState';
 import { getPaymentQrUri } from '~/services/userAssets';
 import { getErrorMessage } from '~/utils/errorHandling';
@@ -63,7 +64,7 @@ export function SplitReceiptShareModal({
         totalText: target.totalText,
         qrNote: qrUri ? I18n.t('transactions.settleUp.receipt_qr_note') : null,
       });
-      await Share.share({ message: text });
+      await withReportedOverlay(() => Share.share({ message: text }));
     },
     [qrUri],
   );
@@ -98,11 +99,13 @@ export function SplitReceiptShareModal({
         tempFile = file;
         if (await Sharing.isAvailableAsync()) {
           nativeShareInvoked = true;
-          await Sharing.shareAsync(file.uri, {
-            mimeType: 'image/png',
-            UTI: 'public.png',
-            dialogTitle: I18n.t('transactions.settleUp.share_receipt'),
-          });
+          await withReportedOverlay(() =>
+            Sharing.shareAsync(file.uri, {
+              mimeType: 'image/png',
+              UTI: 'public.png',
+              dialogTitle: I18n.t('transactions.settleUp.share_receipt'),
+            }),
+          );
           sharedAsImage = true;
         } else {
           // No file share sheet available — RN's Share.share ignores `url` on

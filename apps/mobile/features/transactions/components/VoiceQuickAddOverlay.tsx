@@ -5,6 +5,7 @@ import { Alert, AppState, Linking, Pressable, StyleSheet } from 'react-native';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
+import { useReportOverlay } from '~/hooks/useReportOverlay';
 import { I18n } from '~/lib/i18n';
 import { type CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import { triggerHaptic } from '~/services/haptics';
@@ -76,6 +77,13 @@ export function VoiceQuickAddOverlay({ onEditDetailed, handleRef }: VoiceQuickAd
   const isPro = useIsPro();
 
   const [recording, setRecording] = useState(false);
+  // Set while start() waits (permissions, the settle gap) before listening.
+  const [starting, setStarting] = useState(false);
+  // Full-screen from the start of a session until it stops listening, so a
+  // prompt that pushes a route on its own (the periodic paywall) waits rather
+  // than covering it. What follows reports itself: the preview is a sheet, and
+  // an Alert draws in its own window.
+  useReportOverlay(starting || recording);
   const [tapMode, setTapMode] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [preview, setPreview] = useState<VoicePreviewData | null>(null);
@@ -282,9 +290,7 @@ export function VoiceQuickAddOverlay({ onEditDetailed, handleRef }: VoiceQuickAd
     }
   });
 
-  const start = useCallback(async () => {
-    if (recordingRef.current) return;
-
+  const startSession = useCallback(async () => {
     // Claim a session id up-front. Any wait below re-checks this — if the
     // user released during the wait (stop() bumps the gen) or another start
     // beat us to it, we bail out without flipping the listening overlay on.
@@ -382,6 +388,16 @@ export function VoiceQuickAddOverlay({ onEditDetailed, handleRef }: VoiceQuickAd
       publishVoiceSessionEnded();
     }
   }, [isPro, quickEntryPrefs.voiceUsageCount, settings.locale, updateQuickEntryPrefs]);
+
+  const start = useCallback(async () => {
+    if (recordingRef.current) return;
+    setStarting(true);
+    try {
+      await startSession();
+    } finally {
+      setStarting(false);
+    }
+  }, [startSession]);
 
   /**
    * Tear the session down without recognising anything. `stop` would hand the

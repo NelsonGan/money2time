@@ -64,6 +64,7 @@ export async function promptForAutoLogLimit(
     autoLogsRemaining: number | null;
   },
   now = Date.now(),
+  canOpen: () => boolean = () => true,
 ): Promise<void> {
   const blocked = await readAutoLogLimitBlocked();
   if (!blocked) return;
@@ -86,7 +87,9 @@ export async function promptForAutoLogLimit(
     await clearAutoLogLimitBlocked();
     return;
   }
-  if (decision !== 'prompt') return;
+  // Asked again after the storage reads: the screen may have changed since the
+  // timer fired. The record stays for the next foreground.
+  if (decision !== 'prompt' || !canOpen()) return;
 
   const { source, message } = autoLogLimitPaywall(input.blockedByAccounts);
   if (!requestOpenPaywall(source, message)) return;
