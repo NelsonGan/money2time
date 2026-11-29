@@ -5180,6 +5180,38 @@ November `month` rows do not count toward them. A member who upgrades starts
 on the Pro `month` window, and one whose Pro lapses returns to their lifetime
 count.
 
+**A Pro member can have their own limit** when they ask for more (or less)
+than `PRO_LIMIT` or `NOTIFICATION_PRO_LIMIT`: a `quota_overrides` row
+(`app_user_id`, `meter` = `scan` or `notification`, `pro_limit`) replaces the
+tier's limit for that meter. It is read in the same query as the window's
+count, applies only while the member is Pro (a free member keeps
+`FREE_LIMIT`), counts on the tier's usual window (the month's scans so far
+still count), and lasts until `expires_at` (epoch-ms; `NULL` keeps it until
+removed). The daily cron deletes expired rows. The app needs no change: the
+Worker's answers carry the new `limit`. Set, check and remove one from
+`apps/cloudflare/workers/receipt-scanner` (the App User ID is the member's
+`m2t_…` id, shown in RevenueCat and PostHog):
+
+```bash
+# 1,500 scans a month from now on (add an epoch-ms instead of NULL to end it)
+npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+  INSERT INTO quota_overrides (app_user_id, meter, pro_limit, expires_at, note, created_at)
+  VALUES ('m2t_…', 'scan', 1500, NULL, 'asked by email 2026-11-29', unixepoch() * 1000)
+  ON CONFLICT (app_user_id, meter) DO UPDATE SET pro_limit = excluded.pro_limit,
+    expires_at = excluded.expires_at, note = excluded.note"
+# every override, and where this month's count stands
+npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+  SELECT o.*, u.count AS scans_this_month FROM quota_overrides o
+  LEFT JOIN scan_usage u ON u.app_user_id = o.app_user_id AND o.meter = 'scan'
+    AND u.interval_unit = 'month' AND u.expires_at > unixepoch() * 1000"
+# back to the tier's limit
+npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+  DELETE FROM quota_overrides WHERE app_user_id = 'm2t_…' AND meter = 'scan'"
+```
+
+For a one-off top-up within the current month instead, lower that member's
+`count` in this month's `scan_usage` row.
+
 Switch models by changing `MODEL` — no app change needed. Model IDs use
 OpenRouter's naming. Any multimodal model on OpenRouter that accepts image
 input works.
@@ -5325,8 +5357,8 @@ cost is recorded. See [AI observability](#ai-observability) and
 
 #### Storage (D1)
 
-Two time-bounded concerns, both in the `money2time-d1-receipt-scanner` D1
-database (schema in `apps/cloudflare/d1/receipt-scanner/schema.sql`):
+The usage counters, the entitlement cache and the per-member limits, all in
+the `money2time-d1-receipt-scanner` D1 database (schema in `apps/cloudflare/d1/receipt-scanner/schema.sql`):
 
 | Concern                              | Table                         | Key                                          | Expiry                                    |
 | ------------------------------------ | ----------------------------- | -------------------------------------------- | ----------------------------------------- |
@@ -5334,6 +5366,7 @@ database (schema in `apps/cloudflare/d1/receipt-scanner/schema.sql`):
 | AI notification review counter       | `notification_review_usage`   | `(app_user_id, interval_unit, window_start)` | window end in `expires_at`; cron-pruned   |
 | AI notification ids charged recently | `notification_review_charged` | `(app_user_id, capture_id)`                  | one day in `expires_at`; cron-pruned      |
 | Entitlement cache                    | `entitlement_cache`           | `app_user_id`                                | `expires_at` checked on read; cron-pruned |
+| A Pro member's own limit             | `quota_overrides`             | `(app_user_id, meter)`                       | optional `expires_at`; cron-pruned        |
 
 D1 has no native TTL, so every row carries an `expires_at` (epoch-ms) and the
 daily cron (`scheduled()`) prunes stale rows. `scan_usage` is one row per

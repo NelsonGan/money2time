@@ -3,6 +3,10 @@
 // interval via env; see interval.ts for the window math. A window's counter is
 // shared across a tier change (an upgrading user keeps their count, gains the
 // Pro ceiling). Rows carry expires_at so the daily cron can prune them.
+//
+// A Pro member can be given their own ceiling for one meter (quota_overrides,
+// set by hand when someone asks for more): it replaces the tier's limit while
+// they are Pro and the override has not expired, on the same window.
 
 import type { Env } from './index';
 import { formatInterval, type Interval, toInterval, windowEnd, windowStart } from './interval';
@@ -65,14 +69,22 @@ export async function checkQuota(
   now: Date,
   meter: Meter = 'scan',
 ): Promise<QuotaDecision> {
-  const { limit, interval } = tierConfig(isPro, env, meter);
+  const tier = tierConfig(isPro, env, meter);
+  const { interval } = tier;
+  // One round trip: the window's count and, for Pro, the member's own ceiling.
   const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER
     .prepare(
-      `SELECT count FROM ${TABLES[meter]} WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3`,
+      `SELECT
+         (SELECT count FROM ${TABLES[meter]}
+           WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3) AS used,
+         (SELECT pro_limit FROM quota_overrides
+           WHERE ?6 = 1 AND app_user_id = ?1 AND meter = ?4
+             AND (expires_at IS NULL OR expires_at > ?5)) AS override`,
     )
-    .bind(appUserId, interval.unit, windowStart(interval, now))
-    .first<{ count: number }>();
-  const used = row?.count ?? 0;
+    .bind(appUserId, interval.unit, windowStart(interval, now), meter, now.getTime(), isPro ? 1 : 0)
+    .first<{ used: number | null; override: number | null }>();
+  const used = row?.used ?? 0;
+  const limit = row?.override ?? tier.limit;
   return { allowed: used < limit, used, limit, interval: formatInterval(interval) };
 }
 
