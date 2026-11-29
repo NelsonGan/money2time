@@ -1,5 +1,5 @@
 import type { GoalPace, GoalProgress, RecurringTransactionRule } from '~/types';
-import { dayKeyFromIsoLocal } from '~/utils/formatters';
+import { dayKeyFromIsoLocal, MAX_DAY_KEY_YEAR } from '~/utils/formatters';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 /** Average Gregorian month length, used for fractional month arithmetic. */
@@ -30,9 +30,6 @@ function toUtcDayMs(dateIso: string): number {
   const dayKey = dateIso.length > 10 ? dayKeyFromIsoLocal(dateIso) : dateIso;
   return Date.parse(`${dayKey}T00:00:00Z`);
 }
-
-/** Last year a YYYY-MM-DD day key can hold; later dates do not parse back. */
-const MAX_DAY_KEY_YEAR = 9999;
 
 /** The day key `days` after `fromMs`, or null past what a day key can hold. */
 function addDaysAsDayKey(fromMs: number, days: number): string | null {

@@ -192,6 +192,31 @@ describe('computeLoanProgress: dates', () => {
     expect(loan({ balance: 12500, todayIso: '2026-03-01' }).projectedPayoffDate).toBe('2026-12-15');
   });
 
+  // A payment typed far too small for the balance (one unit against a debt in
+  // the millions) projects a payoff past what a date can hold. Formatting that
+  // threw "Invalid time value" and took the Accounts screen down with it.
+  it('projects no payoff date past the Date range', () => {
+    const p = loan({ balance: 10_000_000, originalPrincipal: 10_000_000, monthlyPayment: 1 });
+    expect(p.paymentsRemaining).toBe(10_000_000);
+    expect(p.projectedPayoffDate).toBeNull();
+  });
+
+  it('projects no payoff date past year 9999', () => {
+    // 200,000 monthly payments from 2026 end in the year 18692.
+    const p = loan({ balance: 200_000, originalPrincipal: 200_000, monthlyPayment: 1 });
+    expect(p.paymentsRemaining).toBe(200_000);
+    expect(p.projectedPayoffDate).toBeNull();
+  });
+
+  it('still projects a payoff late in year 9999', () => {
+    // From the 2026-03-15 instalment, 95,686 payments end in December 9999.
+    const p = loan({ balance: 95_686, originalPrincipal: 95_686, monthlyPayment: 1 });
+    expect(p.projectedPayoffDate).toBe('9999-12-15');
+    expect(
+      loan({ balance: 95_687, originalPrincipal: 95_687, monthlyPayment: 1 }).projectedPayoffDate,
+    ).toBeNull();
+  });
+
   it('clamps the projected payoff day in a short target month', () => {
     // 1 payment left, next due 2026-01-31 -> the payoff is that same payment.
     const p = loan({ balance: 1250, paymentDay: 31, todayIso: '2026-01-01' });

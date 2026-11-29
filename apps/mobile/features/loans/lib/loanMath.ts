@@ -6,7 +6,7 @@ import type {
   TransactionType,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
-import { dayKeyFromDateLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromDateLocal, MAX_DAY_KEY_YEAR, normalizeMoneyAmount } from '~/utils/formatters';
 import { clampStatementDate, DAY_IN_MS, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
 
 export interface LoanMathInput {
@@ -1027,7 +1027,12 @@ export function computeLoanProgress(input: LoanMathInput): LoanProgress {
       nextDue.getMonth() + paymentsRemaining - 1,
       input.paymentDay,
     );
-    projectedPayoffDate = dayKeyFromDateLocal(payoff);
+    // A payment far too small for the balance lands thousands of years out,
+    // or past the Date range altogether. Neither day key formats (the card
+    // threw "Invalid time value"), so there is no date to show, only the count.
+    if (!Number.isNaN(payoff.getTime()) && payoff.getFullYear() <= MAX_DAY_KEY_YEAR) {
+      projectedPayoffDate = dayKeyFromDateLocal(payoff);
+    }
   }
 
   const estimatedInterestRemaining =

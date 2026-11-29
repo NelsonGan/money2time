@@ -9,6 +9,9 @@ export type MonthCycle = { defaultDay: number; overrides: Record<string, number>
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 
+/** Last year a `YYYY-MM-DD` day key can hold, as the app's `MAX_DAY_KEY_YEAR`. */
+export const MAX_DAY_KEY_YEAR = 9999;
+
 export function dayKeyOf(date: Date): string {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
