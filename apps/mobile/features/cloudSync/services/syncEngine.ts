@@ -1579,16 +1579,20 @@ export class SyncEngine {
           }
           changedRows += 1;
           results.push({ table, id, seq: entry.seq, rev });
-          // Only images this edit adds: one the cloud row already pointed at
-          // went up with that row (its phone keeps it queued until it is up),
-          // so editing the amount of a photographed expense, or any setting
-          // beside the profile photo, uploads nothing again.
+          // Only images this edit adds: one the stored row already pointed at
+          // was queued when that row was written (and stays queued until it
+          // is up), so editing the amount of a photographed expense, or any
+          // setting beside the profile photo, uploads nothing again.
           collectAssetRefs(table, local, assets, storedAssetRefs(table, before?.data));
         }
+        // Queued before the replica commits these rows: an app killed in
+        // between must not leave a stored row naming an image that no queue
+        // holds (the next round would find the row unchanged and push it
+        // without its image). If the commit fails instead, the outbox entry
+        // stays and the extra queue entry only uploads the image early.
+        queueMedia(assets, this.channel);
       });
       db.withTransactionSync(() => {
-        // Queued with the outbox change, so an upload that fails is retried.
-        queueMedia(assets, this.channel);
         for (const r of results) {
           // Only clear the entry if the row did not change again meanwhile.
           db.runSync('DELETE FROM sync_outbox WHERE table_name = ? AND row_id = ? AND seq = ?', [
