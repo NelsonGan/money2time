@@ -444,14 +444,31 @@ function writeRowSafely(table: string, row: Row, shared = false): boolean | Erro
   }
 }
 
-function collectAssetRefs(table: string, row: Row | null, into: Set<string>): void {
+function collectAssetRefs(
+  table: string,
+  row: Row | null,
+  into: Set<string>,
+  except?: ReadonlySet<string>,
+): void {
   if (!row || !isSyncTable(table)) return;
   for (const column of ASSET_COLUMNS[table] ?? []) {
     const value = row[column];
     if (typeof value !== 'string') continue;
     const rel = assetRelativePathFromRef(value);
-    if (rel && isUserAssetRelativePath(rel)) into.add(rel);
+    if (rel && isUserAssetRelativePath(rel) && !except?.has(rel)) into.add(rel);
   }
+}
+
+/** The images a cloud row already points at (the phone that wrote it uploaded them). */
+function storedAssetRefs(table: string, data: string | undefined): Set<string> {
+  const refs = new Set<string>();
+  if (!data) return refs;
+  try {
+    collectAssetRefs(table, JSON.parse(data) as Row, refs);
+  } catch {
+    // An unreadable cloud row: queue every image, as for a new row.
+  }
+  return refs;
 }
 
 /** Remembers what this app version syncs, after the phone holds all of it. */
@@ -1562,12 +1579,20 @@ export class SyncEngine {
           }
           changedRows += 1;
           results.push({ table, id, seq: entry.seq, rev });
-          collectAssetRefs(table, local, assets);
+          // Only images this edit adds: one the stored row already pointed at
+          // was queued when that row was written (and stays queued until it
+          // is up), so editing the amount of a photographed expense, or any
+          // setting beside the profile photo, uploads nothing again.
+          collectAssetRefs(table, local, assets, storedAssetRefs(table, before?.data));
         }
+        // Queued before the replica commits these rows: an app killed in
+        // between must not leave a stored row naming an image that no queue
+        // holds (the next round would find the row unchanged and push it
+        // without its image). If the commit fails instead, the outbox entry
+        // stays and the extra queue entry only uploads the image early.
+        queueMedia(assets, this.channel);
       });
       db.withTransactionSync(() => {
-        // Queued with the outbox change, so an upload that fails is retried.
-        queueMedia(assets, this.channel);
         for (const r of results) {
           // Only clear the entry if the row did not change again meanwhile.
           db.runSync('DELETE FROM sync_outbox WHERE table_name = ? AND row_id = ? AND seq = ?', [

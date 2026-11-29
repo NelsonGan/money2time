@@ -1127,6 +1127,104 @@ describe('media and channel routing optimizations', () => {
     expect(apiUploadMedia).toHaveBeenCalledTimes(2);
   });
 
+  it('does not upload an image again when a row that already pointed at it is edited', async () => {
+    await engine.uploadAllReplacingCloud();
+    files.add('user-assets/receipts/lunch.jpg');
+    addTransaction('lunch', 12, { receipt_uri: 'receipts/lunch.jpg' });
+    await engine.syncNow();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'receipts/lunch.jpg',
+    ]);
+    (apiUploadMedia as jest.Mock).mockClear();
+    (apiExistingMedia as jest.Mock).mockClear();
+
+    // A later edit to the same row (the amount, the note) keeps the photo.
+    app.exec(
+      "UPDATE transactions SET amount = 15, updated_at = '2026-11-06T00:00:00Z' WHERE id = 'lunch'",
+    );
+    await engine.syncNow();
+    expect(cloudRow('lunch')?.amount).toBe(15);
+    expect(apiUploadMedia).not.toHaveBeenCalled();
+    expect(apiExistingMedia).not.toHaveBeenCalled();
+    expect(app.prepare('SELECT COUNT(*) AS n FROM sync_media_pending').get()?.n).toBe(0);
+
+    // A new photo on that row goes up.
+    files.add('user-assets/receipts/lunch-2.jpg');
+    app.exec(
+      "UPDATE transactions SET receipt_uri = 'receipts/lunch-2.jpg', updated_at = '2026-11-07T00:00:00Z' WHERE id = 'lunch'",
+    );
+    await engine.syncNow();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'receipts/lunch-2.jpg',
+    ]);
+  });
+
+  it('does not upload the profile photo again on every settings change', async () => {
+    files.add('user-assets/avatars/me.jpg');
+    app.exec("UPDATE settings SET profile_avatar_uri = 'avatars/me.jpg'");
+    await engine.uploadAllReplacingCloud();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'avatars/me.jpg',
+    ]);
+    (apiUploadMedia as jest.Mock).mockClear();
+    for (const [i, locale] of ['fr', 'de', 'ja'].entries()) {
+      app.exec(
+        `UPDATE settings SET locale = '${locale}', updated_at = '2026-11-0${i + 6}T00:00:00Z'`,
+      );
+      await engine.syncNow();
+    }
+    expect(cloudRow('primary')?.locale).toBe('ja');
+    expect(apiUploadMedia).not.toHaveBeenCalled();
+  });
+
+  it('uploads only the image a row adds, not the one it already had', async () => {
+    files.add('user-assets/avatars/me.jpg');
+    app.exec("UPDATE settings SET profile_avatar_uri = 'avatars/me.jpg'");
+    await engine.uploadAllReplacingCloud();
+    (apiUploadMedia as jest.Mock).mockClear();
+    files.add('user-assets/payment-qr/qr.png');
+    app.exec(
+      "UPDATE settings SET payment_qr_uri = 'payment-qr/qr.png', updated_at = '2026-11-06T00:00:00Z'",
+    );
+    await engine.syncNow();
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'payment-qr/qr.png',
+    ]);
+  });
+
+  it('still uploads an image when the app is killed after the replica stored its row', async () => {
+    await engine.uploadAllReplacingCloud();
+    (apiUploadMedia as jest.Mock).mockClear();
+    const replica = (engine as unknown as { replica: { transaction: Function } }).replica;
+    const db = getSQLite() as unknown as { withTransactionSync: (fn: () => void) => void };
+    const commit = replica.transaction;
+    const write = db.withTransactionSync;
+    let killed = false;
+    // The replica commits the row, then the app dies before its own database
+    // records the push.
+    replica.transaction = async (fn: () => Promise<void>) => {
+      await commit(fn);
+      killed = true;
+    };
+    db.withTransactionSync = (fn) => {
+      if (killed) throw new Error('killed');
+      write(fn);
+    };
+    files.add('user-assets/receipts/dinner.jpg');
+    addTransaction('dinner', 30, { receipt_uri: 'receipts/dinner.jpg' });
+    await expect(engine.syncNow()).rejects.toThrow('killed');
+    replica.transaction = commit;
+    db.withTransactionSync = write;
+    expect(apiUploadMedia).not.toHaveBeenCalled();
+
+    // Relaunched: the row is already in the replica, unchanged.
+    await engine.syncNow();
+    expect(cloudRow('dinner')?.receipt_uri).toBe('receipts/dinner.jpg');
+    expect((apiUploadMedia as jest.Mock).mock.calls.map((call) => call[2])).toEqual([
+      'receipts/dinner.jpg',
+    ]);
+  });
+
   it('routes pendingChannels to personal-only or specific shared channels', () => {
     app.exec('DELETE FROM sync_outbox');
     saveSharedLedger({

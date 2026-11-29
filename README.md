@@ -2021,8 +2021,16 @@ updated_at)`, with each row as JSON, plus `sync_info` (the choice screen's
   builds are cleaned from `sync_media_missing`. Images to upload are queued
   in `sync_media_pending` with the outbox flush and uploaded before the push,
   four at a time, so a row never reaches another phone before its image can.
-  A single newly-captured image uploads directly without calling
-  `/v1/media/exists`; multi-image batches still check `/exists` first.
+  A pushed row queues only the images its stored copy did not point at yet:
+  an image the stored row already names was queued when that row was written
+  (and stays queued until it is up), so editing a photographed expense's
+  amount, or any setting beside the profile photo, uploads nothing. The
+  images are queued before the replica commits the rows, so an app killed in
+  between cannot leave a stored row whose image no queue holds. A single
+  queued image uploads directly without calling `/v1/media/exists`;
+  multi-image batches still check `/exists` first. (1.9.1 to 1.9.3 still
+  queued every image a pushed row named alongside that direct upload, so one
+  avatar went up 84 times in a day and R2 writes more than doubled.)
   An upload that breaks on the phone (`network`: a dropped connection, as
   `uploadMedia` reports any rejection of the upload), fails on the server
   (`server` without a 4xx status) or is timed out on the way (a 408, which
