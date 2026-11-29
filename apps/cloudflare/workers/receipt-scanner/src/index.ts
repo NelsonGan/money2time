@@ -578,6 +578,7 @@ async function pruneExpired(env: Env): Promise<void> {
       db.prepare('DELETE FROM entitlement_cache WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM notification_review_usage WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM notification_review_charged WHERE expires_at <= ?1').bind(now),
+      db.prepare('DELETE FROM quota_overrides WHERE expires_at <= ?1').bind(now),
     ]);
     log('prune_expired', { now });
   } catch (err) {

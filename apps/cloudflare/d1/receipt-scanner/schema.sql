@@ -1,8 +1,11 @@
 -- D1 schema for the receipt-scanner Worker.
 --
--- Two concerns, both time-bounded:
---   1. scan_usage        — per-user scan counter for the current metering window
---   2. entitlement_cache — short-lived RevenueCat Pro/free cache
+-- Tables:
+--   1. scan_usage                  — per-user scan counter for the current metering window
+--   2. entitlement_cache           — short-lived RevenueCat Pro/free cache
+--   3. notification_review_usage   — the same counter for AI notification reviews
+--   4. notification_review_charged — notification ids charged in the last day
+--   5. quota_overrides             — a Pro member's own limit, set by hand on request
 --
 -- The metering cadence is configurable per tier (FREE_INTERVAL / PRO_INTERVAL =
 -- day | week | month | year, with an optional count prefix like "100year" for
@@ -85,3 +88,18 @@ CREATE TABLE IF NOT EXISTS notification_review_charged (
 
 CREATE INDEX IF NOT EXISTS idx_notification_review_charged_expires
   ON notification_review_charged (expires_at);
+
+-- A Pro member's own ceiling for one meter, in place of PRO_LIMIT or
+-- NOTIFICATION_PRO_LIMIT, for members who ask for more (support, not code).
+-- It applies only while they are Pro, on the tier's usual window, and until
+-- `expires_at` (epoch-ms; NULL = until removed). `note` says who asked and why.
+-- Set one with an upsert; see the README's receipt-scanner Worker section.
+CREATE TABLE IF NOT EXISTS quota_overrides (
+  app_user_id TEXT    NOT NULL,
+  meter       TEXT    NOT NULL CHECK (meter IN ('scan', 'notification')),
+  pro_limit   INTEGER NOT NULL CHECK (pro_limit >= 0),
+  expires_at  INTEGER,
+  note        TEXT,
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (app_user_id, meter)
+);
