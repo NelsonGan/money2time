@@ -129,7 +129,64 @@ describe('startAppIconSync', () => {
     await flush();
 
     expect(mockSetAlternateAppIcon).not.toHaveBeenCalled();
-    expect(mockAddEventListener).not.toHaveBeenCalled();
+    expect(mockListeners.size).toBe(0);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('reports any other Android failure at once, without waiting', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    const missingAlias = new Error(
+      'Component class com.nelsongan.money2time.MainActivityPurse does not exist',
+    );
+    mockSetAlternateAppIcon.mockRejectedValueOnce(missingAlias);
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+
+    expect(onError).toHaveBeenCalledWith(missingAlias);
+    expect(mockListeners.size).toBe(0);
+    emitAppState('active');
+    await flush();
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries at once when the app came to the front while the first try was failing', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    let rejectFirstTry: (error: Error) => void = () => {};
+    mockSetAlternateAppIcon.mockImplementationOnce(
+      () => new Promise((_resolve, reject) => (rejectFirstTry = reject)),
+    );
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    // The new activity resumes before the rejection reaches JS.
+    mockGetAppIconName.mockReturnValue('Purse');
+    emitAppState('active');
+    rejectFirstTry(noActivityError);
+    await flush();
+
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(1);
+    expect(mockGetAppIconName).toHaveBeenCalledTimes(2);
+    expect(mockListeners.size).toBe(0);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('retries only once, on the first time the app comes to the front', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    mockSetAlternateAppIcon.mockRejectedValueOnce(noActivityError).mockResolvedValue('Purse');
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    emitAppState('active');
+    await flush();
+    emitAppState('background');
+    emitAppState('active');
+    await flush();
+
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
     expect(onError).not.toHaveBeenCalled();
   });
 
