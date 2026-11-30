@@ -150,19 +150,18 @@ export const startAppIconSync = (
     subscription?.remove();
     subscription = null;
   };
-  const report = (error: unknown) => {
-    if (!cancelled) onError(error);
-  };
   const retry = () => {
     phase = 'settled';
     stopListening();
-    syncAppIcon(id).catch(report);
+    syncAppIcon(id).catch(onError);
   };
 
   if (Platform.OS === 'android') {
     subscription = AppState.addEventListener('change', (state) => {
-      if (state !== 'active') return;
-      if (phase === 'waiting') retry();
+      // Only a resume that still holds counts: in front, then gone again,
+      // means no activity once more.
+      if (state !== 'active') resumedDuringFirstTry = false;
+      else if (phase === 'waiting') retry();
       else if (phase === 'first-try') resumedDuringFirstTry = true;
     });
   }
@@ -173,15 +172,16 @@ export const startAppIconSync = (
       stopListening();
     },
     (error: unknown) => {
-      if (cancelled) return;
-      if (subscription && isNoActivityError(error)) {
-        if (resumedDuringFirstTry) retry();
-        else phase = 'waiting';
+      if (!isNoActivityError(error) || Platform.OS !== 'android') {
+        // A real fault is reported even after cleanup, as it always was.
+        phase = 'settled';
+        stopListening();
+        onError(error);
         return;
       }
-      phase = 'settled';
-      stopListening();
-      report(error);
+      if (cancelled) return;
+      if (resumedDuringFirstTry) retry();
+      else phase = 'waiting';
     },
   );
 

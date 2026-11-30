@@ -173,6 +173,57 @@ describe('startAppIconSync', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('keeps waiting when the app came to the front and left again during the first try', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    let rejectFirstTry: (error: Error) => void = () => {};
+    mockSetAlternateAppIcon
+      .mockImplementationOnce(() => new Promise((_resolve, reject) => (rejectFirstTry = reject)))
+      .mockResolvedValue('Purse');
+    const onError = jest.fn();
+
+    startAppIconSync('purse', onError);
+    await flush();
+    emitAppState('active');
+    emitAppState('background');
+    rejectFirstTry(noActivityError);
+    await flush();
+
+    // No retry in the background, where it would fail the same way.
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(1);
+    expect(mockListeners.size).toBe(1);
+
+    emitAppState('active');
+    await flush();
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('still reports a real fault that lands after cleanup, and drops a no-activity one', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    const rejecters: ((error: Error) => void)[] = [];
+    mockSetAlternateAppIcon.mockImplementation(
+      () => new Promise((_resolve, reject) => rejecters.push(reject)),
+    );
+    const onError = jest.fn();
+
+    const stopFirst = startAppIconSync('purse', onError);
+    const stopSecond = startAppIconSync('purse', onError);
+    await flush();
+    stopFirst();
+    stopSecond();
+    const missingAlias = new Error('Component class MainActivityPurse does not exist');
+    rejecters[0](missingAlias);
+    rejecters[1](noActivityError);
+    await flush();
+    emitAppState('active');
+    await flush();
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(missingAlias);
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(2);
+    expect(mockListeners.size).toBe(0);
+  });
+
   it('retries only once, on the first time the app comes to the front', async () => {
     mockGetAppIconName.mockReturnValue(null);
     mockSetAlternateAppIcon.mockRejectedValueOnce(noActivityError).mockResolvedValue('Purse');
