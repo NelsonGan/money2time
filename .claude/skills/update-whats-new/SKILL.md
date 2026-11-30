@@ -125,6 +125,7 @@ repository (2026-11-09):
 
 ```text
 A budget is telling your money where to go instead of wondering where it went.
+A stitch in time saves nine.
 A little planning today saves time and money tomorrow.
 A penny saved is a penny earned.
 An investment in knowledge pays the best interest.
