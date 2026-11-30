@@ -12,7 +12,7 @@
  * Android has no light/dark launcher icons at all; its equivalent is the themed
  * (monochrome) layer, which every variant also ships.
  */
-import { Platform } from 'react-native';
+import { AppState, type NativeEventSubscription, Platform } from 'react-native';
 
 import {
   appIconById,
@@ -113,4 +113,54 @@ export const syncAppIcon = async (id: AppIconId): Promise<void> => {
     return;
   }
   await applyAppIcon(id);
+};
+
+/**
+ * Runs the load-time `syncAppIcon` for the effect that owns it, and returns the
+ * cleanup for that effect. `onError` gets a failure the app should hear about.
+ *
+ * On Android both calls read the icon off the foreground activity, and the JS
+ * side can be up while no activity is in front: a warm process that is starting
+ * a new activity (right after an icon change, which finishes the old one), or
+ * one launched behind the user's back. Then `getAppIconName()` says "default"
+ * whatever is live, so a user on an alternate icon looks out of step, and
+ * `setAlternateAppIcon` dies on the module's `currentActivity!!` with a
+ * NullPointerException (PostHog 01a1886b). Nothing is wrong yet, so a failed
+ * Android sync waits for the app to come to the foreground (the next AppState
+ * change to `active`) and tries once more, and only a second failure is
+ * reported. The wait is a change event, not `AppState.currentState`, because
+ * that can still read `active` from before the activity went away.
+ */
+export const startAppIconSync = (
+  id: AppIconId,
+  onError: (error: unknown) => void,
+): (() => void) => {
+  let cancelled = false;
+  let subscription: NativeEventSubscription | null = null;
+
+  const stopWaiting = () => {
+    subscription?.remove();
+    subscription = null;
+  };
+
+  const run = (retryInForeground: boolean) => {
+    syncAppIcon(id).catch((error: unknown) => {
+      if (cancelled) return;
+      if (!retryInForeground) {
+        onError(error);
+        return;
+      }
+      subscription = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') return;
+        stopWaiting();
+        if (!cancelled) run(false);
+      });
+    });
+  };
+
+  run(Platform.OS === 'android');
+  return () => {
+    cancelled = true;
+    stopWaiting();
+  };
 };

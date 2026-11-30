@@ -265,7 +265,7 @@ import {
   setSuperProperties,
   trackEvent,
 } from '~/services/analytics';
-import { supportsAppIconSwitching, syncAppIcon } from '~/services/appIcon';
+import { startAppIconSync, supportsAppIconSwitching } from '~/services/appIcon';
 import {
   registerBackgroundTask,
   runAutoBackupIfDue,
@@ -7337,11 +7337,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // for, where a guard here would compare *mapped ids* and a retired name maps
   // to the default — reading as "already correct" for the one device that most
   // needs the repair. `syncAppIcon` rather than `applyAppIcon` because the two
-  // differ over exactly that case; its header says why.
+  // differ over exactly that case; its header says why. `startAppIconSync`
+  // wraps it so an Android sync that ran with no activity in front waits for
+  // the foreground instead of failing; its header says why too.
   const chosenAppIcon = settings?.appIcon;
   useEffect(() => {
     if (!chosenAppIcon || !supportsAppIconSwitching) return;
-    void syncAppIcon(chosenAppIcon).catch((error: unknown) => {
+    return startAppIconSync(chosenAppIcon, (error: unknown) => {
       reportError(error, { scope: 'app_icon_sync' });
     });
   }, [chosenAppIcon]);
