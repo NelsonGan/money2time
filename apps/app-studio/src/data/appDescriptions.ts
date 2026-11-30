@@ -26,12 +26,12 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added a free trial timeline with a reminder before the first charge
-- Fixed translations in every language
-- Fixed Google Drive backups stopping while photos upload
-- Fixed album tabs going off screen on narrow phones
+    whatsNew: `- Added an Experiences category to shared albums
+- Fixed a crash when opening some goals and loans
+- Fixed pop-ups covering the camera and voice entry
+- Fixed Cloud Sync uploading the same photo again after edits
 
-Waste not, want not.`,
+A stitch in time saves nine.`,
   },
 
   zh: {
@@ -48,12 +48,12 @@ Waste not, want not.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增了带扣费前提醒的免费试用时间线
-- 修复了所有语言的翻译问题
-- 修复了上传照片时 Google Drive 备份中断的问题
-- 修复了窄屏手机上相册标签超出屏幕的问题
+    whatsNew: `- 共享相册新增了“体验”分类
+- 修复了打开某些目标和贷款时闪退的问题
+- 修复了弹窗遮挡相机和语音记账的问题
+- 修复了 Cloud Sync 在编辑后重复上传同一张照片的问题
 
-常将有日思无日，莫待无时思有时。`,
+小洞不补，大洞吃苦。`,
   },
 
   de: {
@@ -70,12 +70,12 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Zeitplan für die Testphase mit Erinnerung vor der ersten Abbuchung hinzugefügt
-- Übersetzungen in allen Sprachen korrigiert
-- Abbrechende Google Drive-Backups beim Hochladen von Fotos behoben
-- Über den Rand ragende Album-Tabs auf schmalen Handys behoben
+    whatsNew: `- Kategorie „Erlebnisse“ für geteilte Alben hinzugefügt
+- Absturz beim Öffnen mancher Ziele und Kredite behoben
+- Pop-ups über Kamera und Spracheingabe behoben
+- Erneutes Hochladen desselben Fotos durch Cloud Sync nach Änderungen behoben
 
-Spare in der Zeit, so hast du in der Not.`,
+Was du heute kannst besorgen, das verschiebe nicht auf morgen.`,
   },
 
   fr: {
@@ -92,12 +92,12 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout d'un calendrier de l'essai gratuit avec un rappel avant le premier prélèvement
-- Correction des traductions dans toutes les langues
-- Correction des sauvegardes Google Drive interrompues pendant l'envoi de photos
-- Correction des onglets d'album qui débordaient sur les petits écrans
+    whatsNew: `- Ajout d'une catégorie Expériences aux albums partagés
+- Correction d'un plantage à l'ouverture de certains objectifs et prêts
+- Correction des fenêtres qui couvraient l'appareil photo et la saisie vocale
+- Correction de Cloud Sync qui renvoyait la même photo après chaque modification
 
-Il n'y a pas de petites économies.`,
+Un point à temps en vaut cent.`,
   },
 
   es: {
@@ -114,12 +114,12 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió un calendario de la prueba gratuita con aviso antes del primer cobro
-- Se corrigieron las traducciones en todos los idiomas
-- Se corrigieron las copias de seguridad en Google Drive que se detenían al subir fotos
-- Se corrigieron las pestañas de álbumes que se salían en pantallas estrechas
+    whatsNew: `- Se añadió la categoría Experiencias a los álbumes compartidos
+- Se corrigió un cierre inesperado al abrir algunas metas y préstamos
+- Se corrigieron las ventanas que tapaban la cámara y la entrada por voz
+- Se corrigió que Cloud Sync volviera a subir la misma foto tras editar
 
-Quien guarda, siempre tiene.`,
+Más vale prevenir que curar.`,
   },
 
   pt: {
@@ -136,12 +136,12 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionada a linha do tempo do teste grátis com lembrete antes da primeira cobrança
-- Corrigidas as traduções em todos os idiomas
-- Corrigidos os backups no Google Drive que paravam ao enviar fotos
-- Corrigidas as abas de álbuns que saíam da tela em celulares estreitos
+    whatsNew: `- Adicionada a categoria Experiências aos álbuns compartilhados
+- Corrigido um travamento ao abrir algumas metas e empréstimos
+- Corrigidas as janelas que cobriam a câmera e a entrada por voz
+- Corrigido o Cloud Sync enviando a mesma foto de novo após edições
 
-Quem poupa sempre tem.`,
+Mais vale prevenir do que remediar.`,
   },
 
   it: {
@@ -158,12 +158,12 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunta la cronologia della prova gratuita con promemoria prima del primo addebito
-- Corrette le traduzioni in tutte le lingue
-- Risolti i backup su Google Drive che si interrompevano durante il caricamento delle foto
-- Risolte le schede degli album che uscivano dallo schermo sui telefoni stretti
+    whatsNew: `- Aggiunta la categoria Esperienze agli album condivisi
+- Risolto un arresto anomalo all'apertura di alcuni obiettivi e prestiti
+- Risolte le finestre che coprivano la fotocamera e l'inserimento vocale
+- Risolto Cloud Sync che ricaricava la stessa foto dopo ogni modifica
 
-Chi non spreca non resta mai senza.`,
+Un punto in tempo ne salva cento.`,
   },
 
   nl: {
@@ -180,12 +180,12 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Tijdlijn voor de gratis proefperiode met herinnering vóór de eerste afschrijving toegevoegd
-- Vertalingen in alle talen gecorrigeerd
-- Afbrekende Google Drive-back-ups tijdens het uploaden van foto's opgelost
-- Albumtabbladen die op smalle telefoons buiten beeld vielen opgelost
+    whatsNew: `- Categorie Belevenissen toegevoegd aan gedeelde albums
+- Crash bij het openen van sommige doelen en leningen opgelost
+- Pop-ups over de camera en spraakinvoer opgelost
+- Cloud Sync die dezelfde foto na bewerken opnieuw uploadde opgelost
 
-Wie wat bewaart, heeft wat.`,
+Voorkomen is beter dan genezen.`,
   },
 
   ru: {
@@ -202,12 +202,12 @@ Wie wat bewaart, heeft wat.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлена шкала пробного периода с напоминанием до первого списания
-- Исправлены переводы на всех языках
-- Исправлена остановка резервного копирования в Google Drive при загрузке фото
-- Исправлен выход вкладок альбомов за край экрана на узких телефонах
+    whatsNew: `- Добавлена категория «Впечатления» в общие альбомы
+- Исправлен сбой при открытии некоторых целей и кредитов
+- Исправлено перекрытие камеры и голосового ввода всплывающими окнами
+- Исправлена повторная загрузка того же фото в Cloud Sync после правок
 
-Копейка рубль бережёт.`,
+Дорога ложка к обеду.`,
   },
 
   ja: {
@@ -224,12 +224,12 @@ Wie wat bewaart, heeft wat.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 無料トライアルの流れと初回請求前のリマインダーを追加しました
-- すべての言語の翻訳を修正しました
-- 写真のアップロード中にGoogle Driveのバックアップが止まる問題を修正しました
-- 幅の狭い端末でアルバムのタブが画面外にはみ出る問題を修正しました
+    whatsNew: `- 共有アルバムに「体験」カテゴリを追加しました
+- 一部の目標とローンを開くとアプリが落ちる問題を修正しました
+- ポップアップがカメラや音声入力に重なる問題を修正しました
+- 編集後にCloud Syncが同じ写真を再アップロードする問題を修正しました
 
-無駄をなくせば、不足もなくなる。`,
+今日の一針、明日の十針。`,
   },
 
   ko: {
@@ -246,12 +246,12 @@ Wie wat bewaart, heeft wat.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 첫 결제 전 알림이 포함된 무료 체험 타임라인을 추가했습니다
-- 모든 언어의 번역을 수정했습니다
-- 사진 업로드 중 Google Drive 백업이 멈추는 문제를 수정했습니다
-- 좁은 휴대폰에서 앨범 탭이 화면 밖으로 나가는 문제를 수정했습니다
+    whatsNew: `- 공유 앨범에 체험 카테고리를 추가했습니다
+- 일부 목표와 대출을 열 때 앱이 종료되는 문제를 수정했습니다
+- 팝업이 카메라와 음성 입력을 가리는 문제를 수정했습니다
+- 편집 후 Cloud Sync가 같은 사진을 다시 업로드하는 문제를 수정했습니다
 
-아껴 쓰면 모자람이 없다.`,
+호미로 막을 것을 가래로 막지 마라.`,
   },
 
   hi: {
@@ -268,12 +268,12 @@ Wie wat bewaart, heeft wat.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- पहले शुल्क से पहले रिमाइंडर के साथ निःशुल्क ट्रायल टाइमलाइन जोड़ी गई
-- सभी भाषाओं के अनुवाद ठीक किए गए
-- फ़ोटो अपलोड होते समय Google Drive बैकअप रुकने की समस्या ठीक की गई
-- संकरे फ़ोन पर एल्बम टैब स्क्रीन से बाहर जाने की समस्या ठीक की गई
+    whatsNew: `- साझा एल्बम में अनुभव श्रेणी जोड़ी गई
+- कुछ लक्ष्य और लोन खोलने पर ऐप क्रैश होने की समस्या ठीक की गई
+- पॉप-अप के कैमरा और वॉइस एंट्री को ढकने की समस्या ठीक की गई
+- संपादन के बाद Cloud Sync के वही फ़ोटो दोबारा अपलोड करने की समस्या ठीक की गई
 
-बर्बादी नहीं तो कमी नहीं।`,
+समय पर लगा एक टाँका नौ टाँके बचाता है।`,
   },
 
   id: {
@@ -290,12 +290,12 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan linimasa uji coba gratis dengan pengingat sebelum tagihan pertama
-- Memperbaiki terjemahan di semua bahasa
-- Memperbaiki cadangan Google Drive yang berhenti saat mengunggah foto
-- Memperbaiki tab album yang keluar layar di ponsel sempit
+    whatsNew: `- Menambahkan kategori Pengalaman ke album bersama
+- Memperbaiki aplikasi tertutup saat membuka beberapa target dan pinjaman
+- Memperbaiki pop-up yang menutupi kamera dan input suara
+- Memperbaiki Cloud Sync yang mengunggah ulang foto yang sama setelah diedit
 
-Hemat pangkal kaya.`,
+Sedia payung sebelum hujan.`,
   },
 
   tr: {
@@ -312,12 +312,12 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- İlk ödemeden önce hatırlatmalı ücretsiz deneme zaman çizelgesi eklendi
-- Tüm dillerdeki çeviriler düzeltildi
-- Fotoğraf yüklenirken duran Google Drive yedeklemeleri düzeltildi
-- Dar telefonlarda ekrandan taşan albüm sekmeleri düzeltildi
+    whatsNew: `- Paylaşılan albümlere Deneyimler kategorisi eklendi
+- Bazı hedefler ve krediler açılırken oluşan çökme düzeltildi
+- Kamerayı ve sesli girişi kapatan açılır pencereler düzeltildi
+- Cloud Sync'in düzenlemeden sonra aynı fotoğrafı yeniden yüklemesi düzeltildi
 
-Sakla samanı, gelir zamanı.`,
+Bugünün işini yarına bırakma.`,
   },
 
   vi: {
@@ -334,12 +334,12 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm dòng thời gian dùng thử miễn phí kèm nhắc nhở trước lần thu phí đầu tiên
-- Khắc phục lỗi dịch ở mọi ngôn ngữ
-- Khắc phục lỗi sao lưu Google Drive bị dừng khi tải ảnh lên
-- Khắc phục lỗi thẻ album tràn khỏi màn hình trên điện thoại hẹp
+    whatsNew: `- Thêm danh mục Trải nghiệm cho album chung
+- Khắc phục lỗi ứng dụng bị thoát khi mở một số mục tiêu và khoản vay
+- Khắc phục lỗi cửa sổ bật lên che camera và nhập bằng giọng nói
+- Khắc phục lỗi Cloud Sync tải lại cùng một ảnh sau khi chỉnh sửa
 
-Không phung phí thì không thiếu thốn.`,
+Phòng bệnh hơn chữa bệnh.`,
   },
 
   th: {
@@ -356,12 +356,12 @@ Không phung phí thì không thiếu thốn.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มไทม์ไลน์ทดลองใช้ฟรีพร้อมการแจ้งเตือนก่อนเรียกเก็บเงินครั้งแรก
-- แก้ไขคำแปลในทุกภาษา
-- แก้ไขการสำรองข้อมูล Google Drive ที่หยุดระหว่างอัปโหลดรูปภาพ
-- แก้ไขแท็บอัลบั้มที่ล้นหน้าจอบนโทรศัพท์จอแคบ
+    whatsNew: `- เพิ่มหมวดหมู่ประสบการณ์ในอัลบั้มที่แชร์
+- แก้ไขแอปปิดตัวเมื่อเปิดเป้าหมายและเงินกู้บางรายการ
+- แก้ไขป๊อปอัปที่บังกล้องและการป้อนด้วยเสียง
+- แก้ไข Cloud Sync ที่อัปโหลดรูปเดิมซ้ำหลังแก้ไข
 
-ไม่ฟุ่มเฟือยก็ไม่ขัดสน`,
+กันไว้ดีกว่าแก้`,
   },
 
   pl: {
@@ -378,12 +378,12 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano oś czasu bezpłatnego okresu próbnego z przypomnieniem przed pierwszą płatnością
-- Poprawiono tłumaczenia we wszystkich językach
-- Naprawiono kopie zapasowe Google Drive przerywane podczas wysyłania zdjęć
-- Naprawiono karty albumów wychodzące poza ekran na wąskich telefonach
+    whatsNew: `- Dodano kategorię Atrakcje do udostępnionych albumów
+- Naprawiono awarię przy otwieraniu niektórych celów i kredytów
+- Naprawiono okna zasłaniające aparat i wprowadzanie głosowe
+- Naprawiono ponowne wysyłanie tego samego zdjęcia przez Cloud Sync po edycji
 
-Kto oszczędza, ten ma.`,
+Lepiej zapobiegać niż leczyć.`,
   },
 
   uk: {
@@ -400,12 +400,12 @@ Kto oszczędza, ten ma.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано шкалу пробного періоду з нагадуванням до першого списання
-- Виправлено переклади всіма мовами
-- Виправлено зупинку резервного копіювання в Google Drive під час завантаження фото
-- Виправлено вихід вкладок альбомів за край екрана на вузьких телефонах
+    whatsNew: `- Додано категорію «Враження» до спільних альбомів
+- Виправлено збій під час відкриття деяких цілей і кредитів
+- Виправлено перекриття камери та голосового введення спливними вікнами
+- Виправлено повторне завантаження того самого фото в Cloud Sync після змін
 
-Хто не марнує, той не бідує.`,
+Краще запобігти, ніж лікувати.`,
   },
 
   sv: {
@@ -422,12 +422,12 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till en tidslinje för gratisperioden med påminnelse före första debiteringen
-- Rättade översättningar på alla språk
-- Åtgärdade Google Drive-säkerhetskopior som stannade vid fotouppladdning
-- Åtgärdade albumflikar som hamnade utanför skärmen på smala telefoner
+    whatsNew: `- Lade till kategorin Upplevelser i delade album
+- Åtgärdade en krasch när vissa mål och lån öppnades
+- Åtgärdade popup-fönster som täckte kameran och röstinmatningen
+- Åtgärdade att Cloud Sync laddade upp samma foto igen efter ändringar
 
-Den som spar, han har.`,
+Bättre förebygga än bota.`,
   },
 
   nb: {
@@ -444,12 +444,12 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til en tidslinje for gratisperioden med påminnelse før første trekk
-- Rettet oversettelser på alle språk
-- Rettet Google Drive-sikkerhetskopier som stoppet under bildeopplasting
-- Rettet albumfaner som havnet utenfor skjermen på smale telefoner
+    whatsNew: `- La til kategorien Opplevelser i delte album
+- Rettet et krasj ved åpning av enkelte mål og lån
+- Rettet popup-vinduer som dekket kameraet og taleinndata
+- Rettet at Cloud Sync lastet opp samme bilde på nytt etter endringer
 
-Den som sparer, han har.`,
+Bedre føre var enn etter snar.`,
   },
 
   da: {
@@ -466,12 +466,12 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede en tidslinje for prøveperioden med påmindelse før første træk
-- Rettede oversættelser på alle sprog
-- Rettede Google Drive-sikkerhedskopier som stoppede under upload af fotos
-- Rettede albumfaner uden for skærmen på smalle telefoner
+    whatsNew: `- Tilføjede kategorien Oplevelser til delte album
+- Rettede et nedbrud ved åbning af visse mål og lån
+- Rettede pop op-vinduer der dækkede kameraet og stemmeindtastning
+- Rettede at Cloud Sync uploadede samme foto igen efter ændringer
 
-Spar på skillingen, så har du daleren.`,
+Bedre forebygge end helbrede.`,
   },
 
   ms: {
@@ -488,12 +488,12 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah garis masa percubaan percuma dengan peringatan sebelum caj pertama
-- Membaiki terjemahan dalam semua bahasa
-- Membaiki sandaran Google Drive yang terhenti semasa memuat naik foto
-- Membaiki tab album yang terkeluar dari skrin pada telefon sempit
+    whatsNew: `- Menambah kategori Pengalaman pada album kongsi
+- Membaiki aplikasi tertutup semasa membuka sesetengah matlamat dan pinjaman
+- Membaiki tetingkap timbul yang menutup kamera dan input suara
+- Membaiki Cloud Sync yang memuat naik semula foto yang sama selepas disunting
 
-Berjimat cermat, hidup tidak melarat.`,
+Sediakan payung sebelum hujan.`,
   },
 
   fil: {
@@ -510,12 +510,12 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng timeline ng libreng trial na may paalala bago ang unang singil
-- Inayos ang mga salin sa lahat ng wika
-- Inayos ang mga Google Drive backup na humihinto habang nag-a-upload ng larawan
-- Inayos ang mga album tab na lumalampas sa screen sa makikitid na telepono
+    whatsNew: `- Nagdagdag ng kategoryang Mga Karanasan sa mga shared na album
+- Inayos ang pag-crash kapag binubuksan ang ilang goal at loan
+- Inayos ang mga pop-up na tumatakip sa camera at voice input
+- Inayos ang Cloud Sync na muling nag-a-upload ng parehong larawan pagkatapos mag-edit
 
-Kapag may isinuksok, may madudukot.`,
+Nasa huli ang pagsisisi.`,
   },
 
 };
