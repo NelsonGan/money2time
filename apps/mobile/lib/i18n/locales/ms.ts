@@ -3782,7 +3782,9 @@ const ms = {
     test_failed_post_title: 'Pemberitahuan ujian tidak dapat dihantar. Cuba lagi.',
     test_failed_missed_title: 'Ujian tidak sampai ke Money2Time',
     test_failed_missed_body:
-      'Telefon anda memaparkannya tetapi tidak meneruskannya. Money2Time telah disambung semula. Semak tetapan ini, kemudian cuba lagi.',
+      'Telefon anda memaparkannya tetapi tidak meneruskannya. Money2Time sedang menyambung semula. Semak tetapan ini, kemudian cuba lagi.',
+    test_failed_dropped_body:
+      'Money2Time menerimanya tetapi tidak dapat menyimpannya, jadi ia sedang menyambung semula. Cuba lagi, dan semak tetapan ini jika ia terus berlaku.',
     test_failed_no_account_title: 'Pilih akaun untuk apl anda',
     test_failed_no_account_body:
       'Ujian telah sampai, tetapi tiada apl anda yang membayar daripada akaun yang boleh dilog masuk oleh Money2Time.',

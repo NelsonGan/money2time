@@ -59,6 +59,8 @@ interface PaymentAlertsSetupScreenProps {
  * served by being told what to fix than by a spinner.
  */
 const TEST_TIMEOUT_MS = 20000;
+/** Before failing, the queue is read once more and given this long to answer. */
+const FINAL_DRAIN_WAIT_MS = 2000;
 /** How long to wait for a listener asked to reconnect before posting anyway. */
 const RECONNECT_WAIT_MS = 3000;
 
@@ -100,6 +102,8 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
   const testTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** When the current test was requested; results captured earlier belong to an older one. */
   const testStartedAt = useRef<number | null>(null);
+  /** False once the screen closes, so a test still checking access does not post or arm a timer. */
+  const mounted = useRef(true);
   const disclosureTracked = useRef(false);
 
   useEffect(() => {
@@ -155,12 +159,13 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
     });
   }, []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (testTimer.current) clearTimeout(testTimer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const androidSources = useMemo(
     () =>
@@ -269,6 +274,7 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
     setTestFailure(null);
     // Check access before posting: a test with access off can only time out.
     const listener = await getNotificationListenerState();
+    if (!mounted.current) return;
     if (!listener.granted) {
       failTest('access_off');
       return;
@@ -279,6 +285,7 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
         if ((await getNotificationListenerState()).connected) break;
         await delay(250);
       }
+      if (!mounted.current) return;
     }
     const startedAt = Date.now();
     testStartedAt.current = startedAt;
@@ -291,17 +298,22 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
       I18n.t('payment_alerts.test_channel_name'),
     );
     // A result may already have landed while posting resolved.
-    if (testStartedAt.current !== startedAt) return;
+    if (!mounted.current || testStartedAt.current !== startedAt) return;
     if (posted !== 'posted') {
       failTest(posted === 'blocked' ? 'notifications_blocked' : 'post_failed');
       return;
     }
     testTimer.current = setTimeout(() => {
-      void getNotificationListenerState().then((state) => {
-        if (testStartedAt.current !== startedAt) return;
-        failTest(missingTestFailure(startedAt, state));
-      });
-    }, TEST_TIMEOUT_MS);
+      // One last read of the queue: a capture written after the first drain,
+      // whose queued event was missed, would otherwise fail as not_captured.
+      requestPaymentAlertDrain();
+      testTimer.current = setTimeout(() => {
+        void getNotificationListenerState().then((state) => {
+          if (!mounted.current || testStartedAt.current !== startedAt) return;
+          failTest(missingTestFailure(startedAt, state));
+        });
+      }, FINAL_DRAIN_WAIT_MS);
+    }, TEST_TIMEOUT_MS - FINAL_DRAIN_WAIT_MS);
     // The listener writes the capture; drain promptly in case the event is missed.
     setTimeout(() => requestPaymentAlertDrain(), 1500);
   }, [failTest, settings.currencyCode]);

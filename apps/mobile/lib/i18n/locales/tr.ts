@@ -3768,7 +3768,9 @@ const tr = {
     test_failed_post_title: 'Test bildirimi gönderilemedi. Yeniden deneyin.',
     test_failed_missed_title: "Test Money2Time'a ulaşmadı",
     test_failed_missed_body:
-      'Telefonunuz bildirimi gösterdi ama iletmedi. Money2Time yeniden bağlandı. Bu ayarları kontrol edip yeniden deneyin.',
+      'Telefonunuz bildirimi gösterdi ama iletmedi. Money2Time yeniden bağlanıyor. Bu ayarları kontrol edip yeniden deneyin.',
+    test_failed_dropped_body:
+      'Money2Time bildirimi aldı ama kaydedemedi, bu yüzden yeniden bağlanıyor. Yeniden deneyin; sorun sürerse bu ayarları kontrol edin.',
     test_failed_no_account_title: 'Uygulamalarınız için bir hesap seçin',
     test_failed_no_account_body:
       "Test ulaştı ama uygulamalarınızın hiçbiri Money2Time'ın giriş yapabileceği bir hesaptan ödeme yapmıyor.",

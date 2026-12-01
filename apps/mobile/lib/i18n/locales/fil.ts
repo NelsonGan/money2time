@@ -3814,7 +3814,9 @@ const fil = {
     test_failed_post_title: 'Hindi naipadala ang test notification. Subukan ulit.',
     test_failed_missed_title: 'Hindi umabot sa Money2Time ang test',
     test_failed_missed_body:
-      'Ipinakita ito ng phone mo pero hindi ipinasa. Muling nakakonekta ang Money2Time. Tingnan ang mga setting na ito, saka subukan ulit.',
+      'Ipinakita ito ng phone mo pero hindi ipinasa. Muling kumokonekta ang Money2Time. Tingnan ang mga setting na ito, saka subukan ulit.',
+    test_failed_dropped_body:
+      'Natanggap ito ng Money2Time pero hindi nai-save, kaya muli itong kumokonekta. Subukan ulit, at tingnan ang mga setting na ito kung patuloy itong nangyayari.',
     test_failed_no_account_title: 'Pumili ng account para sa mga app mo',
     test_failed_no_account_body:
       'Dumating ang test, pero walang app mo na nagbabayad mula sa account na mapapasukan ng Money2Time.',

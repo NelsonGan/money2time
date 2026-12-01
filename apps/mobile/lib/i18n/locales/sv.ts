@@ -3757,7 +3757,9 @@ const sv = {
     test_failed_post_title: 'Testaviseringen kunde inte skickas. Försök igen.',
     test_failed_missed_title: 'Testet nådde inte Money2Time',
     test_failed_missed_body:
-      'Din telefon visade den men skickade den inte vidare. Money2Time har anslutit igen. Kontrollera de här inställningarna och försök igen.',
+      'Din telefon visade den men skickade den inte vidare. Money2Time ansluter igen. Kontrollera de här inställningarna och försök igen.',
+    test_failed_dropped_body:
+      'Money2Time tog emot den men kunde inte spara den, så den ansluter igen. Försök igen och kontrollera de här inställningarna om det fortsätter.',
     test_failed_no_account_title: 'Välj ett konto för dina appar',
     test_failed_no_account_body:
       'Testet kom fram, men ingen av dina appar betalar från ett konto som Money2Time kan logga in på.',

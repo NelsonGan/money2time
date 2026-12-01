@@ -3779,7 +3779,9 @@ const it = {
     test_failed_post_title: 'Impossibile inviare la notifica di test. Riprova.',
     test_failed_missed_title: 'Il test non è arrivato a Money2Time',
     test_failed_missed_body:
-      "Il telefono l'ha mostrata ma non l'ha inoltrata. Money2Time si è riconnesso. Controlla queste impostazioni e riprova.",
+      "Il telefono l'ha mostrata ma non l'ha inoltrata. Money2Time si sta riconnettendo. Controlla queste impostazioni e riprova.",
+    test_failed_dropped_body:
+      "Money2Time l'ha ricevuta ma non è riuscito a salvarla, quindi si sta riconnettendo. Riprova e, se continua a succedere, controlla queste impostazioni.",
     test_failed_no_account_title: 'Scegli un conto per le tue app',
     test_failed_no_account_body:
       'Il test è arrivato, ma nessuna delle tue app paga da un conto a cui Money2Time possa accedere.',

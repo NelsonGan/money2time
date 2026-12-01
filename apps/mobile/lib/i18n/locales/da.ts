@@ -3757,7 +3757,9 @@ const da = {
     test_failed_post_title: 'Testnotifikationen kunne ikke sendes. Prøv igen.',
     test_failed_missed_title: 'Testen nåede ikke frem til Money2Time',
     test_failed_missed_body:
-      'Din telefon viste den, men sendte den ikke videre. Money2Time har forbundet igen. Tjek disse indstillinger, og prøv igen.',
+      'Din telefon viste den, men sendte den ikke videre. Money2Time forbinder igen. Tjek disse indstillinger, og prøv igen.',
+    test_failed_dropped_body:
+      'Money2Time modtog den, men kunne ikke gemme den, så den forbinder igen. Prøv igen, og tjek disse indstillinger, hvis det bliver ved.',
     test_failed_no_account_title: 'Vælg en konto til dine apps',
     test_failed_no_account_body:
       'Testen nåede frem, men ingen af dine apps betaler fra en konto, som Money2Time kan logge ind på.',

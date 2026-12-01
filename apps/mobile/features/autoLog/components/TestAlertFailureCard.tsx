@@ -84,7 +84,7 @@ export function TestAlertFailureCard({
     notifications_blocked: ['test_failed_blocked_title', 'test_failed_blocked_body'],
     post_failed: ['test_failed_post_title', null],
     not_received: ['test_failed_missed_title', 'test_failed_missed_body'],
-    not_captured: ['test_failed_missed_title', 'test_failed_missed_body'],
+    not_captured: ['test_scan_failed_title', 'test_failed_dropped_body'],
     no_account: ['test_failed_no_account_title', 'test_failed_no_account_body'],
     text_hidden: ['test_failed_hidden_title', 'test_failed_hidden_body'],
     read_failed: ['test_scan_failed_title', 'test_failed_read_body'],

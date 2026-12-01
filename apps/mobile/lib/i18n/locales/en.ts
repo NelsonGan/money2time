@@ -3740,7 +3740,9 @@ const en = {
     test_failed_post_title: 'Could not send the test notification. Try again.',
     test_failed_missed_title: "The test didn't reach Money2Time",
     test_failed_missed_body:
-      "Your phone showed it but didn't pass it on. Money2Time has reconnected. Check these settings, then try again.",
+      "Your phone showed it but didn't pass it on. Money2Time is reconnecting. Check these settings, then try again.",
+    test_failed_dropped_body:
+      "Money2Time received it but couldn't save it, so it is reconnecting. Try again, and check these settings if it keeps happening.",
     test_failed_no_account_title: 'Choose an account for your apps',
     test_failed_no_account_body:
       'The test arrived, but none of your apps pays from an account Money2Time can log into.',

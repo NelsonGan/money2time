@@ -3703,7 +3703,9 @@ const ko = {
     test_failed_post_title: '테스트 알림을 보내지 못했습니다. 다시 시도하세요.',
     test_failed_missed_title: '테스트가 Money2Time에 도착하지 않았습니다',
     test_failed_missed_body:
-      '휴대폰에는 표시됐지만 전달되지 않았습니다. Money2Time이 다시 연결되었습니다. 아래 설정을 확인한 다음 다시 시도하세요.',
+      '휴대폰에는 표시됐지만 전달되지 않았습니다. Money2Time이 다시 연결하는 중입니다. 아래 설정을 확인한 다음 다시 시도하세요.',
+    test_failed_dropped_body:
+      'Money2Time이 알림을 받았지만 저장하지 못해 다시 연결하는 중입니다. 다시 시도하고, 계속 반복되면 아래 설정을 확인하세요.',
     test_failed_no_account_title: '앱에 사용할 계정을 선택하세요',
     test_failed_no_account_body:
       '테스트는 도착했지만, Money2Time이 로그인할 수 있는 계정으로 결제하는 앱이 없습니다.',

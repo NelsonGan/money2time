@@ -3810,7 +3810,9 @@ const de = {
       'Testbenachrichtigung konnte nicht gesendet werden. Versuche es erneut.',
     test_failed_missed_title: 'Der Test ist nicht bei Money2Time angekommen',
     test_failed_missed_body:
-      'Dein Handy hat sie angezeigt, aber nicht weitergegeben. Money2Time hat sich neu verbunden. Prüfe diese Einstellungen und versuche es dann erneut.',
+      'Dein Handy hat sie angezeigt, aber nicht weitergegeben. Money2Time verbindet sich gerade neu. Prüfe diese Einstellungen und versuche es dann erneut.',
+    test_failed_dropped_body:
+      'Money2Time hat sie empfangen, konnte sie aber nicht speichern und verbindet sich deshalb neu. Versuche es erneut und prüfe diese Einstellungen, falls es weiter passiert.',
     test_failed_no_account_title: 'Wähle ein Konto für deine Apps',
     test_failed_no_account_body:
       'Der Test ist angekommen, aber keine deiner Apps zahlt von einem Konto, bei dem Money2Time sich anmelden kann.',

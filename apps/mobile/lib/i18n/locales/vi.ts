@@ -3734,7 +3734,9 @@ const vi = {
     test_failed_post_title: 'Không thể gửi thông báo kiểm tra. Hãy thử lại.',
     test_failed_missed_title: 'Bài kiểm tra không đến được Money2Time',
     test_failed_missed_body:
-      'Điện thoại đã hiển thị thông báo nhưng không chuyển tiếp. Money2Time đã kết nối lại. Hãy kiểm tra các cài đặt này, rồi thử lại.',
+      'Điện thoại đã hiển thị thông báo nhưng không chuyển tiếp. Money2Time đang kết nối lại. Hãy kiểm tra các cài đặt này, rồi thử lại.',
+    test_failed_dropped_body:
+      'Money2Time đã nhận được thông báo nhưng không lưu được nên đang kết nối lại. Hãy thử lại, và kiểm tra các cài đặt này nếu vẫn tiếp tục xảy ra.',
     test_failed_no_account_title: 'Chọn tài khoản cho các ứng dụng của bạn',
     test_failed_no_account_body:
       'Bài kiểm tra đã đến, nhưng không ứng dụng nào của bạn thanh toán từ tài khoản mà Money2Time có thể đăng nhập.',

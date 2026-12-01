@@ -3809,7 +3809,9 @@ const fr = {
     test_failed_post_title: 'Impossible d’envoyer la notification de test. Réessayez.',
     test_failed_missed_title: 'Le test n’est pas arrivé jusqu’à Money2Time',
     test_failed_missed_body:
-      'Votre téléphone l’a affichée sans la transmettre. Money2Time s’est reconnecté. Vérifiez ces réglages, puis réessayez.',
+      'Votre téléphone l’a affichée sans la transmettre. Money2Time se reconnecte. Vérifiez ces réglages, puis réessayez.',
+    test_failed_dropped_body:
+      'Money2Time l’a reçue mais n’a pas pu l’enregistrer, il se reconnecte donc. Réessayez, et vérifiez ces réglages si cela continue.',
     test_failed_no_account_title: 'Choisissez un compte pour vos apps',
     test_failed_no_account_body:
       'Le test est arrivé, mais aucune de vos apps ne paie depuis un compte auquel Money2Time peut se connecter.',

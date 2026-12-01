@@ -271,11 +271,18 @@ async function previewTestAlerts(tests: readonly CaptureInput[], deps: AlertProc
     const current = deps.getCurrent?.() ?? deps;
     const ctx = buildPipelineContext(current);
     const testSource = testAlertSource(ctx.prefs, ctx.accounts);
-    const diagnostics = testAlertDiagnostics(
-      capture,
-      getExpectedTestAlertBody(),
-      current.reportingCurrency,
-    );
+    // Diagnostics only: a throw here must not keep the test queued, which would
+    // abort every later drain before it reaches real captures.
+    let diagnostics: ReturnType<typeof testAlertDiagnostics> | undefined;
+    try {
+      diagnostics = testAlertDiagnostics(
+        capture,
+        getExpectedTestAlertBody(),
+        current.reportingCurrency,
+      );
+    } catch (error) {
+      reportError(error, { scope: 'payment_alerts_test_diagnostics' });
+    }
     try {
       const analysis = await analyzeNotificationCapture(
         { ...capture, extra: [], sourceKey: testSource?.sourceKey ?? capture.sourceKey },

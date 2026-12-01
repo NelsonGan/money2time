@@ -805,7 +805,14 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
     try {
       if (Build.VERSION.SDK_INT >= 26) {
         val channel = NotificationChannel(TEST_CHANNEL, channelName, NotificationManager.IMPORTANCE_DEFAULT)
-        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        val system = context.getSystemService(NotificationManager::class.java)
+        system?.createNotificationChannel(channel)
+        // Turning off just the test's channel (a long press on the test) drops
+        // the notify below silently; the listener would never see it.
+        if (system?.getNotificationChannel(TEST_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) {
+          promise.resolve("blocked")
+          return
+        }
       }
       val notification = NotificationCompat.Builder(context, TEST_CHANNEL)
         .setSmallIcon(context.applicationInfo.icon)

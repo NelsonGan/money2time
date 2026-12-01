@@ -3727,7 +3727,9 @@ const ja = {
     test_failed_post_title: 'テスト通知を送信できませんでした。もう一度お試しください。',
     test_failed_missed_title: 'テストが Money2Time に届きませんでした',
     test_failed_missed_body:
-      '端末には表示されましたが、Money2Time に渡されませんでした。Money2Time は再接続しました。次の設定を確認して、もう一度お試しください。',
+      '端末には表示されましたが、Money2Time に渡されませんでした。Money2Time は再接続中です。次の設定を確認して、もう一度お試しください。',
+    test_failed_dropped_body:
+      'Money2Time は通知を受け取りましたが、保存できなかったため再接続中です。もう一度お試しください。何度も起きる場合は、次の設定を確認してください。',
     test_failed_no_account_title: 'アプリ用の口座を選んでください',
     test_failed_no_account_body:
       'テストは届きましたが、Money2Time がログインできる口座から支払うアプリがありません。',
