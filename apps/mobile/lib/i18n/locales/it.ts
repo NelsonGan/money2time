@@ -3781,7 +3781,7 @@ const it = {
     test_failed_missed_body:
       "Il telefono l'ha mostrata ma non l'ha inoltrata. Money2Time si sta riconnettendo. Controlla queste impostazioni e riprova.",
     test_failed_dropped_body:
-      "Money2Time l'ha ricevuta ma non è riuscito a salvarla, quindi si sta riconnettendo. Riprova e, se continua a succedere, controlla queste impostazioni.",
+      "Money2Time l'ha ricevuta ma non è riuscito a salvarla. Riprova e, se continua a succedere, controlla queste impostazioni.",
     test_failed_no_account_title: 'Scegli un conto per le tue app',
     test_failed_no_account_body:
       'Il test è arrivato, ma nessuna delle tue app paga da un conto a cui Money2Time possa accedere.',

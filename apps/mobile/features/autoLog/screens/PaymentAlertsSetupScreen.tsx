@@ -21,6 +21,7 @@ import {
   openNotificationAccessSettings,
   postNotificationTestAlert,
   rebindNotificationListener,
+  waitForNotificationListener,
   writeListenerConfig,
 } from '~/services/paymentCapture';
 import type { PaymentAlertSource } from '~/types';
@@ -38,6 +39,7 @@ import {
   withoutAlertSource,
 } from '../lib/prefs';
 import {
+  failureMayResolveLate,
   failureNeedsReconnect,
   isColorOsManufacturer,
   missingTestFailure,
@@ -67,10 +69,6 @@ const RECONNECT_WAIT_MS = 3000;
 const colorOs =
   Platform.OS === 'android' &&
   isColorOsManufacturer((Platform.constants as { Manufacturer?: string }).Manufacturer);
-
-function delay(ms: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * A failed test, with what came back when something did: whether its text was
@@ -257,7 +255,9 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
   }, [prefs, updatePrefs]);
 
   const failTest = useCallback((failure: TestAlertFailure) => {
-    testStartedAt.current = null;
+    // A slow phone may still deliver a missing test; keep listening so it
+    // turns the failure into a pass. Any other failure is final.
+    if (!failureMayResolveLate(failure)) testStartedAt.current = null;
     if (testTimer.current) clearTimeout(testTimer.current);
     setTestFailure(failure);
     setTestState('failed');
@@ -281,10 +281,7 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
     }
     if (!listener.connected) {
       await rebindNotificationListener();
-      for (let waited = 0; waited < RECONNECT_WAIT_MS; waited += 250) {
-        if ((await getNotificationListenerState()).connected) break;
-        await delay(250);
-      }
+      await waitForNotificationListener(RECONNECT_WAIT_MS);
       if (!mounted.current) return;
     }
     const startedAt = Date.now();

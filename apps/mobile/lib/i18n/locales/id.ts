@@ -3778,7 +3778,7 @@ const id = {
     test_failed_missed_body:
       'Ponselmu menampilkannya tetapi tidak meneruskannya. Money2Time sedang menyambung ulang. Periksa pengaturan ini, lalu coba lagi.',
     test_failed_dropped_body:
-      'Money2Time menerimanya tetapi tidak bisa menyimpannya, jadi sedang menyambung ulang. Coba lagi, dan periksa pengaturan ini jika terus terjadi.',
+      'Money2Time menerimanya tetapi tidak bisa menyimpannya. Coba lagi, dan periksa pengaturan ini jika terus terjadi.',
     test_failed_no_account_title: 'Pilih akun untuk aplikasimu',
     test_failed_no_account_body:
       'Pengujian sudah sampai, tetapi tidak ada aplikasimu yang membayar dari akun yang bisa dimasuki Money2Time.',

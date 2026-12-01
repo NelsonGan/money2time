@@ -3787,7 +3787,7 @@ const pt = {
     test_failed_missed_body:
       'Seu celular a exibiu, mas não a repassou. O Money2Time está se reconectando. Confira estas configurações e tente de novo.',
     test_failed_dropped_body:
-      'O Money2Time a recebeu, mas não conseguiu salvá-la, então está se reconectando. Tente de novo e confira estas configurações se continuar acontecendo.',
+      'O Money2Time a recebeu, mas não conseguiu salvá-la. Tente de novo e confira estas configurações se continuar acontecendo.',
     test_failed_no_account_title: 'Escolha uma conta para seus apps',
     test_failed_no_account_body:
       'O teste chegou, mas nenhum dos seus apps paga de uma conta em que o Money2Time consiga entrar.',

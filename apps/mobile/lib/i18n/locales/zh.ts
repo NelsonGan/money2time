@@ -3597,7 +3597,7 @@ const zh = {
     test_failed_missed_body:
       '你的手机显示了通知，但没有转交给 Money2Time。Money2Time 正在重新连接。请检查这些设置，然后再试一次。',
     test_failed_dropped_body:
-      'Money2Time 收到了通知，但无法保存，因此正在重新连接。请再试一次；如果问题持续，请检查这些设置。',
+      'Money2Time 收到了通知，但无法保存。请再试一次；如果问题持续，请检查这些设置。',
     test_failed_no_account_title: '请为你的应用选择账户',
     test_failed_no_account_body: '测试已到达，但你的应用都不是从 Money2Time 能登录的账户付款。',
     test_failed_read_body: '通知已到达，但无法读取其中的金额。请再试一次。',

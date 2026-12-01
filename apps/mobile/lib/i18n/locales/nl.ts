@@ -3796,7 +3796,7 @@ const nl = {
     test_failed_missed_body:
       'Je telefoon toonde hem wel, maar gaf hem niet door. Money2Time maakt opnieuw verbinding. Controleer deze instellingen en probeer het opnieuw.',
     test_failed_dropped_body:
-      'Money2Time ontving hem, maar kon hem niet opslaan en maakt daarom opnieuw verbinding. Probeer het opnieuw en controleer deze instellingen als het blijft gebeuren.',
+      'Money2Time ontving hem, maar kon hem niet opslaan. Probeer het opnieuw en controleer deze instellingen als het blijft gebeuren.',
     test_failed_no_account_title: 'Kies een rekening voor je apps',
     test_failed_no_account_body:
       'De test is aangekomen, maar geen van je apps betaalt van een rekening waarop Money2Time kan inloggen.',

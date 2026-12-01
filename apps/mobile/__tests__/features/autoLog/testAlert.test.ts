@@ -1,5 +1,6 @@
 import { paymentAlertSourceKey } from '~/features/autoLog/lib/prefs';
 import {
+  failureMayResolveLate,
   failureNeedsReconnect,
   isColorOsManufacturer,
   missingTestFailure,
@@ -126,10 +127,17 @@ describe('missingTestFailure', () => {
 
   it('reconnects the listener only for delivery failures', () => {
     expect(failureNeedsReconnect('not_received')).toBe(true);
-    expect(failureNeedsReconnect('not_captured')).toBe(true);
+    expect(failureNeedsReconnect('not_captured')).toBe(false);
     expect(failureNeedsReconnect('access_off')).toBe(false);
     expect(failureNeedsReconnect('notifications_blocked')).toBe(false);
     expect(failureNeedsReconnect('no_account')).toBe(false);
+  });
+
+  it('lets only a missing test still pass when it arrives late', () => {
+    expect(failureMayResolveLate('not_received')).toBe(true);
+    expect(failureMayResolveLate('not_captured')).toBe(true);
+    expect(failureMayResolveLate('access_off')).toBe(false);
+    expect(failureMayResolveLate('read_failed')).toBe(false);
   });
 });
 

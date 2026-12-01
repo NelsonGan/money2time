@@ -257,6 +257,26 @@ export async function forceRebindNotificationListener(): Promise<void> {
   }
 }
 
+/**
+ * Wait up to `timeoutMs` for the listener to report itself bound, so a status
+ * read right after a reconnect does not catch the service mid-rebind. After a
+ * forced toggle the old binding can still look connected until Android
+ * unbinds it, so `settleMs` waits before the first read. Resolves whether it
+ * is connected.
+ */
+export async function waitForNotificationListener(
+  timeoutMs: number,
+  settleMs = 0,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  if (settleMs > 0) await new Promise<void>((resolve) => setTimeout(resolve, settleMs));
+  for (;;) {
+    if ((await getNotificationListenerState()).connected) return true;
+    if (Date.now() >= deadline) return false;
+    await new Promise<void>((resolve) => setTimeout(resolve, 250));
+  }
+}
+
 /** money2time's notification settings (to unblock its test alert), else its app info page. */
 export async function openAppNotificationSettings(): Promise<void> {
   try {

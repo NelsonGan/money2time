@@ -3597,7 +3597,7 @@ const zhHant = {
     test_failed_missed_body:
       '你的手機顯示了通知，但沒有轉交給 Money2Time。Money2Time 正在重新連線。請檢查這些設定，然後再試一次。',
     test_failed_dropped_body:
-      'Money2Time 收到了通知，但無法儲存，因此正在重新連線。請再試一次；如果問題持續，請檢查這些設定。',
+      'Money2Time 收到了通知，但無法儲存。請再試一次；如果問題持續，請檢查這些設定。',
     test_failed_no_account_title: '請為你的應用程式選擇帳戶',
     test_failed_no_account_body: '測試已送達，但你的應用程式都不是從 Money2Time 能登入的帳戶付款。',
     test_failed_read_body: '通知已送達，但無法讀取其中的金額。請再試一次。',

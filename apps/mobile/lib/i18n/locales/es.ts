@@ -3788,7 +3788,7 @@ const es = {
     test_failed_missed_body:
       'Tu teléfono la mostró, pero no la reenvió. Money2Time se está reconectando. Revisa estos ajustes y vuelve a intentarlo.',
     test_failed_dropped_body:
-      'Money2Time la recibió, pero no pudo guardarla, así que se está reconectando. Vuelve a intentarlo y revisa estos ajustes si sigue pasando.',
+      'Money2Time la recibió, pero no pudo guardarla. Vuelve a intentarlo y revisa estos ajustes si sigue pasando.',
     test_failed_no_account_title: 'Elige una cuenta para tus apps',
     test_failed_no_account_body:
       'La prueba llegó, pero ninguna de tus apps paga desde una cuenta a la que Money2Time pueda iniciar sesión.',

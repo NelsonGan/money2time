@@ -3771,7 +3771,7 @@ const pl = {
     test_failed_missed_body:
       'Telefon je wyświetlił, ale nie przekazał dalej. Money2Time łączy się ponownie. Sprawdź te ustawienia i spróbuj ponownie.',
     test_failed_dropped_body:
-      'Money2Time je odebrał, ale nie mógł zapisać, więc łączy się ponownie. Spróbuj ponownie, a jeśli to się powtarza, sprawdź te ustawienia.',
+      'Money2Time je odebrał, ale nie mógł zapisać. Spróbuj ponownie, a jeśli to się powtarza, sprawdź te ustawienia.',
     test_failed_no_account_title: 'Wybierz konto dla swoich aplikacji',
     test_failed_no_account_body:
       'Test dotarł, ale żadna z twoich aplikacji nie płaci z konta, do którego Money2Time może się zalogować.',

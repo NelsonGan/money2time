@@ -100,8 +100,18 @@ export function missingTestFailure(
   return state.testSeenAt >= postedAt ? 'not_captured' : 'not_received';
 }
 
-/** Failures the listener's reconnect can fix, so it runs before the user tries again. */
+/**
+ * Failures the listener's reconnect can fix, so it runs before the user tries
+ * again: only a test the system never delivered. One the listener did receive
+ * (`not_captured`) proves the binding works, and toggling it would only cut
+ * off real notifications while it rebinds.
+ */
 export function failureNeedsReconnect(failure: TestAlertFailure): boolean {
+  return failure === 'not_received';
+}
+
+/** Failures after which the test may still arrive late, and should still pass when it does. */
+export function failureMayResolveLate(failure: TestAlertFailure): boolean {
   return failure === 'not_received' || failure === 'not_captured';
 }
 

@@ -3758,7 +3758,7 @@ const nb = {
     test_failed_missed_body:
       'Telefonen din viste det, men sendte det ikke videre. Money2Time kobler til igjen. Sjekk disse innstillingene, og prøv igjen.',
     test_failed_dropped_body:
-      'Money2Time mottok det, men kunne ikke lagre det, så det kobler til igjen. Prøv igjen, og sjekk disse innstillingene hvis det fortsetter.',
+      'Money2Time mottok det, men kunne ikke lagre det. Prøv igjen, og sjekk disse innstillingene hvis det fortsetter.',
     test_failed_no_account_title: 'Velg en konto for appene dine',
     test_failed_no_account_body:
       'Testen kom fram, men ingen av appene dine betaler fra en konto Money2Time kan logge inn på.',
