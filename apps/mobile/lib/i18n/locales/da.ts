@@ -3694,8 +3694,6 @@ const da = {
     history_failed: 'Ikke registreret',
     history_error: 'Notifikationshistorikken kunne ikke indlæses.',
     test_scan_failed_title: 'Testnotifikationen kunne ikke registreres',
-    test_scan_failed:
-      'Notifikationen kom frem, men hverken beløb eller konto kunne læses. Tjek den valgte konto, og prøv igen.',
     account_hint:
       'Notifikationer sendes til gennemgang. Vælg Indtægt, Udgift eller Ignorer for den valgte konto.',
     title: 'Notifikationer',
@@ -3749,9 +3747,34 @@ const da = {
     test_success: 'Det virker. Money2Time kan læse dine betalingsnotifikationer.',
     test_would_log: '%{amount} ville blive lagt frem til gennemgang i %{account}.',
     test_would_log_no_category: '%{amount} ville blive lagt frem til gennemgang i %{account}.',
-    test_timeout_title: 'Ingen notifikation modtaget',
-    test_timeout_body:
-      'Tjek, at notifikationsadgang er slået til, og prøv igen. Nogle telefoner kræver også, at batteriforbruget for Money2Time står på Ubegrænset.',
+    test_try_again: 'Prøv igen',
+    test_failed_access_title: 'Notifikationsadgang er slået fra',
+    test_failed_access_body:
+      'Money2Time kan kun læse dine betalingsnotifikationer med notifikationsadgang. Slå den til, og prøv igen.',
+    test_failed_blocked_title: 'Money2Times notifikationer er slået fra',
+    test_failed_blocked_body:
+      'Testen er en notifikation fra Money2Time, så den kunne ikke vises. Slå notifikationer til for Money2Time, og prøv igen.',
+    test_failed_post_title: 'Testnotifikationen kunne ikke sendes. Prøv igen.',
+    test_failed_missed_title: 'Testen nåede ikke frem til Money2Time',
+    test_failed_missed_body:
+      'Din telefon viste den, men sendte den ikke videre. Money2Time forbinder igen. Tjek disse indstillinger, og prøv igen.',
+    test_failed_dropped_body:
+      'Money2Time modtog den, men kunne ikke gemme den. Prøv igen, og tjek disse indstillinger, hvis det bliver ved.',
+    test_failed_no_account_title: 'Vælg en konto til dine apps',
+    test_failed_no_account_body:
+      'Testen nåede frem, men ingen af dine apps betaler fra en konto, som Money2Time kan logge ind på.',
+    test_failed_read_body: 'Notifikationen nåede frem, men beløbet kunne ikke læses. Prøv igen.',
+    test_failed_hidden_title: 'Din telefon skjulte testteksten',
+    test_failed_hidden_body:
+      'Notifikationen nåede frem til Money2Time med andre ord, så beløbet kunne ikke læses. Din telefon skjuler måske notifikationsindhold for andre apps.',
+    test_fix_access: 'Notifikationsadgang',
+    test_fix_access_on:
+      'Slået til. Hvis testene bliver ved med at fejle, så slå den fra og til igen.',
+    test_fix_notifications: 'Notifikationer for Money2Time',
+    test_fix_battery: 'Batteri og automatisk start',
+    test_fix_battery_detail: 'Sæt batteriforbruget for Money2Time til Ubegrænset.',
+    test_fix_battery_coloros:
+      'Slå Tillad baggrundsaktivitet og Tillad automatisk start til under Batteriforbrug.',
     source_enabled_hint: 'Når den er slået fra, ignoreres dens notifikationer.',
     source_missing: 'Denne kilde er fjernet.',
     source_remove_title: 'Fjern %{app}?',

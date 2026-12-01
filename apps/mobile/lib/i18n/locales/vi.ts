@@ -3669,8 +3669,6 @@ const vi = {
     history_failed: 'Chưa ghi',
     history_error: 'Không thể tải lịch sử thông báo.',
     test_scan_failed_title: 'Không thể ghi lại thông báo thử nghiệm',
-    test_scan_failed:
-      'Thông báo đã đến nhưng không đọc được số tiền hoặc tài khoản. Hãy kiểm tra tài khoản đã chọn rồi thử lại.',
     account_hint:
       'Thông báo sẽ được đưa vào mục xem lại. Chọn Thu nhập, Chi tiêu hoặc Bỏ qua cho tài khoản đã chọn.',
     title: 'Thông báo',
@@ -3726,9 +3724,33 @@ const vi = {
     test_success: 'Thành công. Money2Time đọc được thông báo thanh toán của bạn.',
     test_would_log: 'Ứng dụng sẽ đưa %{amount} vào mục xem lại trong %{account}.',
     test_would_log_no_category: 'Ứng dụng sẽ đưa %{amount} vào mục xem lại trong %{account}.',
-    test_timeout_title: 'Không có thông báo nào',
-    test_timeout_body:
-      'Hãy kiểm tra quyền truy cập thông báo đã bật, rồi thử lại. Một số điện thoại cũng cần đặt mức sử dụng pin của Money2Time thành Không hạn chế.',
+    test_try_again: 'Thử lại',
+    test_failed_access_title: 'Quyền truy cập thông báo đang tắt',
+    test_failed_access_body:
+      'Money2Time chỉ đọc được thông báo thanh toán của bạn khi bật quyền truy cập thông báo. Hãy bật quyền này, rồi thử lại.',
+    test_failed_blocked_title: 'Thông báo của Money2Time đang tắt',
+    test_failed_blocked_body:
+      'Bài kiểm tra là một thông báo từ Money2Time nên không thể hiển thị. Hãy bật thông báo cho Money2Time, rồi thử lại.',
+    test_failed_post_title: 'Không thể gửi thông báo kiểm tra. Hãy thử lại.',
+    test_failed_missed_title: 'Bài kiểm tra không đến được Money2Time',
+    test_failed_missed_body:
+      'Điện thoại đã hiển thị thông báo nhưng không chuyển tiếp. Money2Time đang kết nối lại. Hãy kiểm tra các cài đặt này, rồi thử lại.',
+    test_failed_dropped_body:
+      'Money2Time đã nhận được thông báo nhưng không lưu được. Hãy thử lại, và kiểm tra các cài đặt này nếu vẫn tiếp tục xảy ra.',
+    test_failed_no_account_title: 'Chọn tài khoản cho các ứng dụng của bạn',
+    test_failed_no_account_body:
+      'Bài kiểm tra đã đến, nhưng không ứng dụng nào của bạn thanh toán từ tài khoản mà Money2Time có thể đăng nhập.',
+    test_failed_read_body: 'Thông báo đã đến, nhưng không đọc được số tiền. Hãy thử lại.',
+    test_failed_hidden_title: 'Điện thoại đã ẩn nội dung bài kiểm tra',
+    test_failed_hidden_body:
+      'Thông báo đến Money2Time với nội dung khác nên không đọc được số tiền. Điện thoại của bạn có thể ẩn nội dung thông báo khỏi các ứng dụng khác.',
+    test_fix_access: 'Quyền truy cập thông báo',
+    test_fix_access_on: 'Đang bật. Nếu bài kiểm tra vẫn lỗi, hãy tắt rồi bật lại.',
+    test_fix_notifications: 'Thông báo của Money2Time',
+    test_fix_battery: 'Pin và tự khởi chạy',
+    test_fix_battery_detail: 'Đặt mức sử dụng pin của Money2Time thành Không hạn chế.',
+    test_fix_battery_coloros:
+      'Trong Mức sử dụng pin, hãy bật Cho phép hoạt động nền và Cho phép tự khởi chạy.',
     source_enabled_hint: 'Khi tắt, thông báo của nó sẽ bị bỏ qua.',
     source_missing: 'Nguồn này đã bị xóa.',
     source_remove_title: 'Gỡ %{app}?',

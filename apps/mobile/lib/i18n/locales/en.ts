@@ -3678,8 +3678,6 @@ const en = {
     history_failed: 'Not logged',
     history_error: 'Could not load notification history.',
     test_scan_failed_title: 'Could not log the test notification',
-    test_scan_failed:
-      'The notification arrived, but no amount or account could be read. Check your selected account and try again.',
     account_hint:
       'Notifications go to review. Choose Income, Expense or Ignore for your selected account.',
     title: 'Notifications',
@@ -3732,9 +3730,33 @@ const en = {
     test_success: 'It works. Money2Time can read your payment notifications.',
     test_would_log: 'It would offer %{amount} for review in %{account}.',
     test_would_log_no_category: 'It would offer %{amount} for review in %{account}.',
-    test_timeout_title: 'No notification arrived',
-    test_timeout_body:
-      'Check that notification access is on, then try again. Some phones also need the battery usage for Money2Time set to Unrestricted.',
+    test_try_again: 'Try again',
+    test_failed_access_title: 'Notification access is off',
+    test_failed_access_body:
+      'Money2Time can only read your payment notifications with notification access. Turn it on, then try again.',
+    test_failed_blocked_title: "Money2Time's notifications are off",
+    test_failed_blocked_body:
+      'The test is a notification from Money2Time, so it could not be shown. Turn on notifications for Money2Time, then try again.',
+    test_failed_post_title: 'Could not send the test notification. Try again.',
+    test_failed_missed_title: "The test didn't reach Money2Time",
+    test_failed_missed_body:
+      "Your phone showed it but didn't pass it on. Money2Time is reconnecting. Check these settings, then try again.",
+    test_failed_dropped_body:
+      "Money2Time received it but couldn't save it. Try again, and check these settings if it keeps happening.",
+    test_failed_no_account_title: 'Choose an account for your apps',
+    test_failed_no_account_body:
+      'The test arrived, but none of your apps pays from an account Money2Time can log into.',
+    test_failed_read_body: "The notification arrived, but its amount couldn't be read. Try again.",
+    test_failed_hidden_title: 'Your phone hid the test text',
+    test_failed_hidden_body:
+      'The notification reached Money2Time with different words, so its amount could not be read. Your phone may hide notification content from other apps.',
+    test_fix_access: 'Notification access',
+    test_fix_access_on: 'On. If tests keep failing, turn it off and on again.',
+    test_fix_notifications: 'Notifications for Money2Time',
+    test_fix_battery: 'Battery and auto launch',
+    test_fix_battery_detail: 'Set battery usage for Money2Time to Unrestricted.',
+    test_fix_battery_coloros:
+      'In Battery usage, turn on Allow background activity and Allow auto launch.',
     source_enabled_hint: 'When off, its notifications are ignored.',
     source_missing: 'This source was removed.',
     source_remove_title: 'Remove %{app}?',

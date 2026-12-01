@@ -14,6 +14,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import {
+  forceRebindNotificationListener,
   getNotificationListenerState,
   isNotificationCaptureSupported,
   type NotificationListenerState,
@@ -21,6 +22,7 @@ import {
   readListenerStatus,
   rebindNotificationListener,
   unbindNotificationListener,
+  waitForNotificationListener,
   writeListenerConfig,
 } from '~/services/paymentCapture';
 import type { PaymentAlertSource } from '~/types';
@@ -34,6 +36,8 @@ interface PaymentAlertsSettingsScreenProps {
   onOpenSetup: (step?: 'apps') => void;
 }
 const QUIET_WARNING_MS = 2 * 24 * 60 * 60 * 1000;
+/** How long Reconnect waits for the listener to rebind before showing the status again. */
+const RECONNECT_WAIT_MS = 3000;
 function Divider() {
   return <View className="ml-4 h-px bg-border/40" />;
 }
@@ -176,7 +180,12 @@ export function PaymentAlertsSettingsScreen({
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => void rebindNotificationListener().then(refreshHealth)}
+                      onPress={() =>
+                        // The forced toggle unbinds first: read the state once it is back.
+                        void forceRebindNotificationListener()
+                          .then(() => waitForNotificationListener(RECONNECT_WAIT_MS, 1000))
+                          .then(refreshHealth)
+                      }
                     >
                       <Text variant="caption" tone="primary">
                         {I18n.t('payment_alerts.health_reconnect')}

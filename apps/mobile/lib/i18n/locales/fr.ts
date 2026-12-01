@@ -3743,8 +3743,6 @@ const fr = {
     history_failed: 'Non enregistrée',
     history_error: 'Impossible de charger l’historique des notifications.',
     test_scan_failed_title: 'Impossible d’enregistrer la notification de test',
-    test_scan_failed:
-      'La notification est arrivée, mais aucun montant ni compte n’a pu être lu. Vérifiez le compte sélectionné et réessayez.',
     account_hint:
       'Les notifications passent en vérification. Choisissez Revenus, Dépenses ou Ignorer pour le compte sélectionné.',
     title: 'Notifications',
@@ -3801,9 +3799,35 @@ const fr = {
     test_success: 'Ça marche. Money2Time peut lire vos notifications de paiement.',
     test_would_log: '%{amount} serait proposé à la vérification dans %{account}.',
     test_would_log_no_category: '%{amount} serait proposé à la vérification dans %{account}.',
-    test_timeout_title: 'Aucune notification reçue',
-    test_timeout_body:
-      'Vérifiez que l’accès aux notifications est activé, puis réessayez. Certains téléphones exigent aussi de régler la batterie de Money2Time sur Non restreinte.',
+    test_try_again: 'Réessayer',
+    test_failed_access_title: 'L’accès aux notifications est désactivé',
+    test_failed_access_body:
+      'Money2Time ne peut lire vos notifications de paiement qu’avec l’accès aux notifications. Activez-le, puis réessayez.',
+    test_failed_blocked_title: 'Les notifications de Money2Time sont désactivées',
+    test_failed_blocked_body:
+      'Le test est une notification de Money2Time, elle n’a donc pas pu s’afficher. Activez les notifications pour Money2Time, puis réessayez.',
+    test_failed_post_title: 'Impossible d’envoyer la notification de test. Réessayez.',
+    test_failed_missed_title: 'Le test n’est pas arrivé jusqu’à Money2Time',
+    test_failed_missed_body:
+      'Votre téléphone l’a affichée sans la transmettre. Money2Time se reconnecte. Vérifiez ces réglages, puis réessayez.',
+    test_failed_dropped_body:
+      'Money2Time l’a reçue mais n’a pas pu l’enregistrer. Réessayez, et vérifiez ces réglages si cela continue.',
+    test_failed_no_account_title: 'Choisissez un compte pour vos apps',
+    test_failed_no_account_body:
+      'Le test est arrivé, mais aucune de vos apps ne paie depuis un compte auquel Money2Time peut se connecter.',
+    test_failed_read_body:
+      'La notification est arrivée, mais son montant n’a pas pu être lu. Réessayez.',
+    test_failed_hidden_title: 'Votre téléphone a masqué le texte du test',
+    test_failed_hidden_body:
+      'La notification est arrivée à Money2Time avec des mots différents, son montant n’a donc pas pu être lu. Votre téléphone masque peut-être le contenu des notifications aux autres apps.',
+    test_fix_access: 'Accès aux notifications',
+    test_fix_access_on: 'Activé. Si les tests échouent encore, désactivez-le puis réactivez-le.',
+    test_fix_notifications: 'Notifications de Money2Time',
+    test_fix_battery: 'Batterie et lancement automatique',
+    test_fix_battery_detail:
+      'Réglez l’utilisation de la batterie de Money2Time sur Non restreinte.',
+    test_fix_battery_coloros:
+      'Dans Utilisation de la batterie, activez Autoriser l’activité en arrière-plan et Autoriser le lancement automatique.',
     source_enabled_hint: 'Désactivée, ses notifications sont ignorées.',
     source_missing: 'Cette source a été supprimée.',
     source_remove_title: 'Retirer %{app} ?',

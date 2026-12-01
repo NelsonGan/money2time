@@ -411,7 +411,9 @@ internal object PaymentCaptureStore {
 
       val label = if (own) null else labelOf(context, pkg, appInfo)
       val capture = captureJson(sbn, notification, label, isTest) ?: return
-      if (isRepeat(sbn.key, capture, at)) return
+      // A test is always a new tap: Send again within two minutes reposts the same
+      // key and text, and dropping it as a re-post left the setup screen waiting.
+      if (!isTest && isRepeat(sbn.key, capture, at)) return
       if (writeCapture(context, capture, at)) {
         remember(sbn.key, capture, at)
         noteCapture(context, at)
@@ -419,23 +421,6 @@ internal object PaymentCaptureStore {
       }
     } catch (error: Exception) {
       Log.w(TAG, "Could not capture a notification", error)
-    }
-  }
-
-  /** The setup test without a notification: money2time's own notifications are blocked. */
-  fun writeDirectTest(context: Context, title: String, body: String) {
-    try {
-      val at = System.currentTimeMillis()
-      val capture = JSONObject()
-        .put("v", 1)
-        .put("package", context.packageName)
-        .put("postedAt", at)
-        .put("title", title.take(MAX_TEXT))
-        .put("text", body.take(MAX_TEXT))
-        .put("test", true)
-      if (writeCapture(context, capture, at)) PaymentCaptureModule.emitCaptureQueued()
-    } catch (error: Exception) {
-      Log.w(TAG, "Could not queue the test alert", error)
     }
   }
 
@@ -601,6 +586,10 @@ class PaymentCaptureListener : NotificationListenerService() {
     val posted = sbn ?: return
     val context = applicationContext
     val at = System.currentTimeMillis()
+    // Proof the system delivers to this listener, whatever the capture makes of it.
+    if (posted.packageName == context.packageName && posted.tag == PaymentCaptureStore.TEST_TAG) {
+      testSeenAt = at
+    }
     PaymentCaptureStore.executor.execute { PaymentCaptureStore.handlePosted(context, posted, at) }
   }
 
@@ -610,6 +599,14 @@ class PaymentCaptureListener : NotificationListenerService() {
 
     /** Bound in this process right now (status.json can be stale after a crash). */
     fun isConnected(): Boolean = instance?.get() != null
+
+    /**
+     * When the system last handed this listener the setup screen's test alert.
+     * An OEM can leave the service object alive (so isConnected() is true) while
+     * no longer delivering anything; the test compares this with when it posted.
+     */
+    @Volatile
+    var testSeenAt: Long = 0L
   }
 }
 `;
@@ -623,6 +620,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -663,6 +661,7 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
     val state = Arguments.createMap()
     state.putBoolean("granted", granted)
     state.putBoolean("connected", granted && PaymentCaptureListener.isConnected())
+    state.putDouble("testSeenAt", PaymentCaptureListener.testSeenAt.toDouble())
     promise.resolve(state)
   }
 
@@ -706,11 +705,25 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
    */
   @ReactMethod
   fun requestRebind(promise: Promise) {
+    rebind(force = false, promise)
+  }
+
+  /**
+   * The same reconnect even when the listener looks bound: ColorOS (OPPO,
+   * realme, OnePlus) can keep the service object alive while delivering
+   * nothing, so a test alert that never arrived is the only sign.
+   */
+  @ReactMethod
+  fun forceRebind(promise: Promise) {
+    rebind(force = true, promise)
+  }
+
+  private fun rebind(force: Boolean, promise: Promise) {
     val context = reactApplicationContext
     val component = listenerComponent()
     try {
       val granted = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
-      if (granted && !PaymentCaptureListener.isConnected()) {
+      if (granted && (force || !PaymentCaptureListener.isConnected())) {
         val packageManager = context.packageManager
         packageManager.setComponentEnabledSetting(
           component,
@@ -730,6 +743,36 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
     }
   }
 
+  /** money2time's own notification settings, where a blocked test alert is allowed again. */
+  @ReactMethod
+  fun openAppNotificationSettings(promise: Promise) {
+    val context = reactApplicationContext
+    val intents = ArrayList<Intent>()
+    if (Build.VERSION.SDK_INT >= 26) {
+      intents.add(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+      )
+    }
+    intents.add(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+    val activity = context.currentActivity
+    for (intent in intents) {
+      try {
+        if (activity != null) {
+          activity.startActivity(intent)
+        } else {
+          context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+        promise.resolve(null)
+        return
+      } catch (error: ActivityNotFoundException) {
+        // Try the app's details page.
+      } catch (error: SecurityException) {
+        // Same.
+      }
+    }
+    promise.reject("unavailable", "No notification settings on this device")
+  }
+
   @ReactMethod
   fun requestUnbind(promise: Promise) {
     try {
@@ -743,8 +786,8 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
 
   /**
    * A real notification the listener captures like a bank's, tagged so it is
-   * only previewed. Without permission to post, the test is queued directly so
-   * the preview still runs.
+   * only previewed. Without permission to post it resolves "blocked" and queues
+   * nothing: a test that skipped the listener would pass while capture is broken.
    */
   @ReactMethod
   fun postTestAlert(title: String, body: String, channelName: String, promise: Promise) {
@@ -756,14 +799,20 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
           ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED)
     if (!mayPost) {
-      PaymentCaptureStore.executor.execute { PaymentCaptureStore.writeDirectTest(context, title, body) }
-      promise.resolve("direct")
+      promise.resolve("blocked")
       return
     }
     try {
       if (Build.VERSION.SDK_INT >= 26) {
         val channel = NotificationChannel(TEST_CHANNEL, channelName, NotificationManager.IMPORTANCE_DEFAULT)
-        context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
+        val system = context.getSystemService(NotificationManager::class.java)
+        system?.createNotificationChannel(channel)
+        // Turning off just the test's channel (a long press on the test) drops
+        // the notify below silently; the listener would never see it.
+        if (system?.getNotificationChannel(TEST_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) {
+          promise.resolve("blocked")
+          return
+        }
       }
       val notification = NotificationCompat.Builder(context, TEST_CHANNEL)
         .setSmallIcon(context.applicationInfo.icon)
@@ -784,8 +833,7 @@ class PaymentCaptureModule(reactContext: ReactApplicationContext) : ReactContext
       }, TEST_VISIBLE_MS)
       promise.resolve("posted")
     } catch (error: SecurityException) {
-      PaymentCaptureStore.executor.execute { PaymentCaptureStore.writeDirectTest(context, title, body) }
-      promise.resolve("direct")
+      promise.resolve("blocked")
     } catch (error: Exception) {
       promise.reject("post_failed", error)
     }

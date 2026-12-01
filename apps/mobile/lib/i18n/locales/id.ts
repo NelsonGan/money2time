@@ -3712,8 +3712,6 @@ const id = {
     history_failed: 'Tidak dicatat',
     history_error: 'Tidak dapat memuat riwayat notifikasi.',
     test_scan_failed_title: 'Notifikasi uji tidak dapat dicatat',
-    test_scan_failed:
-      'Notifikasi masuk, tetapi jumlah atau akun tidak terbaca. Periksa akun yang Anda pilih dan coba lagi.',
     account_hint:
       'Notifikasi masuk ke peninjauan. Pilih Pemasukan, Pengeluaran, atau Abaikan untuk akun yang Anda pilih.',
     title: 'Notifikasi',
@@ -3768,9 +3766,34 @@ const id = {
     test_success: 'Berhasil. Money2Time bisa membaca notifikasi pembayaran Anda.',
     test_would_log: '%{amount} akan diajukan untuk ditinjau di %{account}.',
     test_would_log_no_category: '%{amount} akan diajukan untuk ditinjau di %{account}.',
-    test_timeout_title: 'Tidak ada notifikasi masuk',
-    test_timeout_body:
-      'Pastikan akses notifikasi aktif, lalu coba lagi. Beberapa ponsel juga perlu penggunaan baterai Money2Time diatur ke Tidak dibatasi.',
+    test_try_again: 'Coba lagi',
+    test_failed_access_title: 'Akses notifikasi nonaktif',
+    test_failed_access_body:
+      'Money2Time hanya bisa membaca notifikasi pembayaranmu jika akses notifikasi aktif. Aktifkan, lalu coba lagi.',
+    test_failed_blocked_title: 'Notifikasi Money2Time nonaktif',
+    test_failed_blocked_body:
+      'Pengujian ini berupa notifikasi dari Money2Time, jadi tidak bisa ditampilkan. Aktifkan notifikasi untuk Money2Time, lalu coba lagi.',
+    test_failed_post_title: 'Notifikasi pengujian tidak dapat dikirim. Coba lagi.',
+    test_failed_missed_title: 'Pengujian tidak sampai ke Money2Time',
+    test_failed_missed_body:
+      'Ponselmu menampilkannya tetapi tidak meneruskannya. Money2Time sedang menyambung ulang. Periksa pengaturan ini, lalu coba lagi.',
+    test_failed_dropped_body:
+      'Money2Time menerimanya tetapi tidak bisa menyimpannya. Coba lagi, dan periksa pengaturan ini jika terus terjadi.',
+    test_failed_no_account_title: 'Pilih akun untuk aplikasimu',
+    test_failed_no_account_body:
+      'Pengujian sudah sampai, tetapi tidak ada aplikasimu yang membayar dari akun yang bisa dimasuki Money2Time.',
+    test_failed_read_body:
+      'Notifikasi sudah sampai, tetapi jumlahnya tidak bisa dibaca. Coba lagi.',
+    test_failed_hidden_title: 'Ponselmu menyembunyikan teks pengujian',
+    test_failed_hidden_body:
+      'Notifikasi sampai ke Money2Time dengan kata-kata yang berbeda, sehingga jumlahnya tidak bisa dibaca. Ponselmu mungkin menyembunyikan isi notifikasi dari aplikasi lain.',
+    test_fix_access: 'Akses notifikasi',
+    test_fix_access_on: 'Aktif. Jika pengujian terus gagal, matikan lalu aktifkan lagi.',
+    test_fix_notifications: 'Notifikasi untuk Money2Time',
+    test_fix_battery: 'Baterai dan peluncuran otomatis',
+    test_fix_battery_detail: 'Atur penggunaan baterai Money2Time ke Tidak dibatasi.',
+    test_fix_battery_coloros:
+      'Di Penggunaan baterai, aktifkan Izinkan aktivitas latar belakang dan Izinkan peluncuran otomatis.',
     source_enabled_hint: 'Jika nonaktif, notifikasinya diabaikan.',
     source_missing: 'Sumber ini sudah dihapus.',
     source_remove_title: 'Hapus %{app}?',

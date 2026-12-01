@@ -3733,8 +3733,6 @@ const nl = {
     history_failed: 'Niet vastgelegd',
     history_error: 'Kan de meldingsgeschiedenis niet laden.',
     test_scan_failed_title: 'Testmelding kon niet worden vastgelegd',
-    test_scan_failed:
-      'De melding is aangekomen, maar er kon geen bedrag of rekening worden gelezen. Controleer de gekozen rekening en probeer het opnieuw.',
     account_hint:
       'Meldingen gaan eerst naar beoordeling. Kies Inkomsten, Uitgaven of Negeren voor de gekozen rekening.',
     title: 'Meldingen',
@@ -3786,9 +3784,34 @@ const nl = {
     test_success: 'Het werkt. Money2Time kan je betaalmeldingen lezen.',
     test_would_log: 'Het zou %{amount} ter beoordeling aanbieden in %{account}.',
     test_would_log_no_category: 'Het zou %{amount} ter beoordeling aanbieden in %{account}.',
-    test_timeout_title: 'Geen melding ontvangen',
-    test_timeout_body:
-      'Controleer of meldingstoegang aanstaat en probeer het opnieuw. Op sommige telefoons moet het batterijgebruik van Money2Time ook op Onbeperkt staan.',
+    test_try_again: 'Opnieuw proberen',
+    test_failed_access_title: 'Meldingstoegang staat uit',
+    test_failed_access_body:
+      'Money2Time kan je betalingsmeldingen alleen lezen met meldingstoegang. Zet die aan en probeer het opnieuw.',
+    test_failed_blocked_title: 'De meldingen van Money2Time staan uit',
+    test_failed_blocked_body:
+      'De test is een melding van Money2Time en kon dus niet worden getoond. Zet meldingen voor Money2Time aan en probeer het opnieuw.',
+    test_failed_post_title: 'De testmelding kon niet worden verzonden. Probeer het opnieuw.',
+    test_failed_missed_title: 'De test is niet bij Money2Time aangekomen',
+    test_failed_missed_body:
+      'Je telefoon toonde hem wel, maar gaf hem niet door. Money2Time maakt opnieuw verbinding. Controleer deze instellingen en probeer het opnieuw.',
+    test_failed_dropped_body:
+      'Money2Time ontving hem, maar kon hem niet opslaan. Probeer het opnieuw en controleer deze instellingen als het blijft gebeuren.',
+    test_failed_no_account_title: 'Kies een rekening voor je apps',
+    test_failed_no_account_body:
+      'De test is aangekomen, maar geen van je apps betaalt van een rekening waarop Money2Time kan inloggen.',
+    test_failed_read_body:
+      'De melding is aangekomen, maar het bedrag kon niet worden gelezen. Probeer het opnieuw.',
+    test_failed_hidden_title: 'Je telefoon heeft de testtekst verborgen',
+    test_failed_hidden_body:
+      'De melding kwam met andere woorden bij Money2Time aan, dus het bedrag kon niet worden gelezen. Je telefoon verbergt mogelijk de inhoud van meldingen voor andere apps.',
+    test_fix_access: 'Meldingstoegang',
+    test_fix_access_on: 'Aan. Blijven tests mislukken, zet het dan uit en weer aan.',
+    test_fix_notifications: 'Meldingen voor Money2Time',
+    test_fix_battery: 'Batterij en automatisch starten',
+    test_fix_battery_detail: 'Zet het batterijgebruik van Money2Time op Onbeperkt.',
+    test_fix_battery_coloros:
+      'Zet bij Batterijgebruik Achtergrondactiviteit toestaan en Automatisch starten toestaan aan.',
     source_enabled_hint: 'Staat dit uit, dan worden de meldingen genegeerd.',
     source_missing: 'Deze bron is verwijderd.',
     source_remove_title: '%{app} verwijderen?',

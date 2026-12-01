@@ -3665,8 +3665,6 @@ const ja = {
     history_failed: '未記録',
     history_error: '通知の履歴を読み込めませんでした。',
     test_scan_failed_title: 'テスト通知を記録できませんでした',
-    test_scan_failed:
-      '通知は届きましたが、金額や口座を読み取れませんでした。選択した口座を確認して、もう一度お試しください。',
     account_hint:
       '通知はまず確認待ちになります。選択した口座について、収入・支出・無視を選んでください。',
     title: '通知',
@@ -3719,9 +3717,35 @@ const ja = {
     test_success: '成功しました。Money2Time は支払い通知を読み取れます。',
     test_would_log: '%{amount} が %{account} の確認待ちに表示されます。',
     test_would_log_no_category: '%{amount} が %{account} の確認待ちに表示されます。',
-    test_timeout_title: '通知が届きませんでした',
-    test_timeout_body:
-      '通知へのアクセスがオンか確認して、もう一度お試しください。端末によっては Money2Time の電池使用量を「制限なし」にする必要もあります。',
+    test_try_again: '再試行',
+    test_failed_access_title: '通知へのアクセスがオフです',
+    test_failed_access_body:
+      'Money2Time は、通知へのアクセスがオンのときだけ支払い通知を読み取れます。オンにして、もう一度お試しください。',
+    test_failed_blocked_title: 'Money2Time の通知がオフです',
+    test_failed_blocked_body:
+      'テストは Money2Time からの通知なので、表示できませんでした。Money2Time の通知をオンにして、もう一度お試しください。',
+    test_failed_post_title: 'テスト通知を送信できませんでした。もう一度お試しください。',
+    test_failed_missed_title: 'テストが Money2Time に届きませんでした',
+    test_failed_missed_body:
+      '端末には表示されましたが、Money2Time に渡されませんでした。Money2Time は再接続中です。次の設定を確認して、もう一度お試しください。',
+    test_failed_dropped_body:
+      'Money2Time は通知を受け取りましたが、保存できませんでした。もう一度お試しください。何度も起きる場合は、次の設定を確認してください。',
+    test_failed_no_account_title: 'アプリ用の口座を選んでください',
+    test_failed_no_account_body:
+      'テストは届きましたが、Money2Time がログインできる口座から支払うアプリがありません。',
+    test_failed_read_body:
+      '通知は届きましたが、金額を読み取れませんでした。もう一度お試しください。',
+    test_failed_hidden_title: '端末がテストの文面を隠しました',
+    test_failed_hidden_body:
+      '通知は Money2Time に届きましたが、文面が異なっていたため金額を読み取れませんでした。端末が通知の内容を他のアプリから隠している可能性があります。',
+    test_fix_access: '通知へのアクセス',
+    test_fix_access_on:
+      'オン。テストが失敗し続ける場合は、一度オフにして、もう一度オンにしてください。',
+    test_fix_notifications: 'Money2Time の通知',
+    test_fix_battery: '電池と自動起動',
+    test_fix_battery_detail: 'Money2Time の電池使用量を「制限なし」にしてください。',
+    test_fix_battery_coloros:
+      '「電池使用量」で「バックグラウンドでの動作を許可」と「自動起動を許可」をオンにしてください。',
     source_enabled_hint: 'オフにすると、その通知は無視されます。',
     source_missing: 'この送信元は削除されました。',
     source_remove_title: '%{app} を外しますか？',

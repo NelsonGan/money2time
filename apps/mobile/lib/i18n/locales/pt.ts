@@ -3719,8 +3719,6 @@ const pt = {
     history_failed: 'Não registrada',
     history_error: 'Não foi possível carregar o histórico de notificações.',
     test_scan_failed_title: 'Não foi possível registrar a notificação de teste',
-    test_scan_failed:
-      'A notificação chegou, mas não foi possível ler o valor nem a conta. Confira a conta selecionada e tente novamente.',
     account_hint:
       'As notificações vão para revisão. Escolha Receita, Despesa ou Ignorar para a conta selecionada.',
     title: 'Notificações',
@@ -3777,9 +3775,33 @@ const pt = {
     test_success: 'Funcionou. O Money2Time consegue ler suas notificações de pagamento.',
     test_would_log: 'Ofereceria %{amount} para revisão em %{account}.',
     test_would_log_no_category: 'Ofereceria %{amount} para revisão em %{account}.',
-    test_timeout_title: 'Nenhuma notificação chegou',
-    test_timeout_body:
-      'Confira se o acesso a notificações está ativado e tente de novo. Alguns celulares também exigem o uso de bateria do Money2Time como Sem restrições.',
+    test_try_again: 'Tentar novamente',
+    test_failed_access_title: 'O acesso a notificações está desativado',
+    test_failed_access_body:
+      'O Money2Time só consegue ler suas notificações de pagamento com o acesso a notificações. Ative-o e tente de novo.',
+    test_failed_blocked_title: 'As notificações do Money2Time estão desativadas',
+    test_failed_blocked_body:
+      'O teste é uma notificação do Money2Time, então não pôde ser exibido. Ative as notificações do Money2Time e tente de novo.',
+    test_failed_post_title: 'Não foi possível enviar a notificação de teste. Tente de novo.',
+    test_failed_missed_title: 'O teste não chegou ao Money2Time',
+    test_failed_missed_body:
+      'Seu celular a exibiu, mas não a repassou. O Money2Time está se reconectando. Confira estas configurações e tente de novo.',
+    test_failed_dropped_body:
+      'O Money2Time a recebeu, mas não conseguiu salvá-la. Tente de novo e confira estas configurações se continuar acontecendo.',
+    test_failed_no_account_title: 'Escolha uma conta para seus apps',
+    test_failed_no_account_body:
+      'O teste chegou, mas nenhum dos seus apps paga de uma conta em que o Money2Time consiga entrar.',
+    test_failed_read_body: 'A notificação chegou, mas não foi possível ler o valor. Tente de novo.',
+    test_failed_hidden_title: 'Seu celular ocultou o texto do teste',
+    test_failed_hidden_body:
+      'A notificação chegou ao Money2Time com outras palavras, então não foi possível ler o valor. Seu celular pode ocultar o conteúdo das notificações de outros apps.',
+    test_fix_access: 'Acesso a notificações',
+    test_fix_access_on: 'Ativado. Se os testes continuarem falhando, desative e ative de novo.',
+    test_fix_notifications: 'Notificações do Money2Time',
+    test_fix_battery: 'Bateria e inicialização automática',
+    test_fix_battery_detail: 'Defina o uso de bateria do Money2Time como Sem restrições.',
+    test_fix_battery_coloros:
+      'Em Uso de bateria, ative Permitir atividade em segundo plano e Permitir inicialização automática.',
     source_enabled_hint: 'Quando desativado, as notificações dele são ignoradas.',
     source_missing: 'Esta fonte foi removida.',
     source_remove_title: 'Remover %{app}?',
