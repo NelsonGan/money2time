@@ -3642,8 +3642,6 @@ const ko = {
     history_failed: '기록 안 됨',
     history_error: '알림 기록을 불러올 수 없습니다.',
     test_scan_failed_title: '테스트 알림을 기록할 수 없습니다',
-    test_scan_failed:
-      '알림은 도착했지만 금액이나 계좌를 읽을 수 없습니다. 선택한 계좌를 확인하고 다시 시도하세요.',
     account_hint:
       '알림은 검토 대기로 이동합니다. 선택한 계좌에 대해 수입, 지출, 무시 중에서 고르세요.',
     title: '알림',
@@ -3695,9 +3693,30 @@ const ko = {
     test_success: '성공했습니다. Money2Time이 결제 알림을 읽을 수 있습니다.',
     test_would_log: '%{account}의 검토 대기에 %{amount}이(가) 추가됩니다.',
     test_would_log_no_category: '%{account}의 검토 대기에 %{amount}이(가) 추가됩니다.',
-    test_timeout_title: '알림이 도착하지 않았습니다',
-    test_timeout_body:
-      "알림 접근이 켜져 있는지 확인하고 다시 시도하세요. 일부 휴대폰은 Money2Time의 배터리 사용을 '제한 없음'으로 설정해야 합니다.",
+    test_try_again: '다시 시도',
+    test_failed_access_title: '알림 접근이 꺼져 있습니다',
+    test_failed_access_body:
+      'Money2Time은 알림 접근이 켜져 있어야 결제 알림을 읽을 수 있습니다. 켠 다음 다시 시도하세요.',
+    test_failed_blocked_title: 'Money2Time 알림이 꺼져 있습니다',
+    test_failed_blocked_body:
+      '테스트는 Money2Time이 보내는 알림이라 표시할 수 없었습니다. Money2Time의 알림을 켠 다음 다시 시도하세요.',
+    test_failed_post_title: '테스트 알림을 보내지 못했습니다. 다시 시도하세요.',
+    test_failed_missed_title: '테스트가 Money2Time에 도착하지 않았습니다',
+    test_failed_missed_body:
+      '휴대폰에는 표시됐지만 전달되지 않았습니다. Money2Time이 다시 연결되었습니다. 아래 설정을 확인한 다음 다시 시도하세요.',
+    test_failed_no_account_title: '앱에 사용할 계정을 선택하세요',
+    test_failed_no_account_body:
+      '테스트는 도착했지만, Money2Time이 로그인할 수 있는 계정으로 결제하는 앱이 없습니다.',
+    test_failed_read_body: '알림은 도착했지만 금액을 읽지 못했습니다. 다시 시도하세요.',
+    test_failed_hidden_title: '휴대폰이 테스트 문구를 숨겼습니다',
+    test_failed_hidden_body:
+      '알림이 다른 문구로 Money2Time에 도착해서 금액을 읽지 못했습니다. 휴대폰이 알림 내용을 다른 앱에 숨기고 있을 수 있습니다.',
+    test_fix_access: '알림 접근',
+    test_fix_access_on: '켜짐. 테스트가 계속 실패하면 껐다가 다시 켜세요.',
+    test_fix_notifications: 'Money2Time 알림',
+    test_fix_battery: '배터리 및 자동 실행',
+    test_fix_battery_detail: "Money2Time의 배터리 사용을 '제한 없음'으로 설정하세요.",
+    test_fix_battery_coloros: '배터리 사용에서 백그라운드 활동 허용과 자동 실행 허용을 켜세요.',
     source_enabled_hint: '끄면 이 알림은 무시됩니다.',
     source_missing: '이 출처는 삭제되었습니다.',
     source_remove_title: '%{app}을(를) 제거할까요?',

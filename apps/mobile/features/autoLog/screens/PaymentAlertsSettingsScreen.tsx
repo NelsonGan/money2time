@@ -14,6 +14,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import {
+  forceRebindNotificationListener,
   getNotificationListenerState,
   isNotificationCaptureSupported,
   type NotificationListenerState,
@@ -176,7 +177,7 @@ export function PaymentAlertsSettingsScreen({
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
-                      onPress={() => void rebindNotificationListener().then(refreshHealth)}
+                      onPress={() => void forceRebindNotificationListener().then(refreshHealth)}
                     >
                       <Text variant="caption" tone="primary">
                         {I18n.t('payment_alerts.health_reconnect')}

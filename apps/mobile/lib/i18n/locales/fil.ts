@@ -3749,8 +3749,6 @@ const fil = {
     history_failed: 'Hindi naitala',
     history_error: 'Hindi ma-load ang history ng notification.',
     test_scan_failed_title: 'Hindi maitala ang test notification',
-    test_scan_failed:
-      'Dumating ang notification, pero walang halaga o account na nabasa. Suriin ang napili mong account at subukan ulit.',
     account_hint:
       'Mapupunta sa review ang mga notification. Piliin ang Kita, Gastos o Huwag pansinin para sa napili mong account.',
     title: 'Mga notification',
@@ -3806,9 +3804,32 @@ const fil = {
     test_success: 'Gumagana. Nababasa ng Money2Time ang mga notification ng bayad mo.',
     test_would_log: 'Ihahain nito ang %{amount} para i-review sa %{account}.',
     test_would_log_no_category: 'Ihahain nito ang %{amount} para i-review sa %{account}.',
-    test_timeout_title: 'Walang dumating na notification',
-    test_timeout_body:
-      'Tiyaking naka-on ang notification access, saka subukan ulit. May mga phone din na kailangang itakda sa Unrestricted ang paggamit ng baterya ng Money2Time.',
+    test_try_again: 'Subukan ulit',
+    test_failed_access_title: 'Naka-off ang notification access',
+    test_failed_access_body:
+      'Mababasa lang ng Money2Time ang mga notification ng bayad mo kapag naka-on ang notification access. I-on ito, saka subukan ulit.',
+    test_failed_blocked_title: 'Naka-off ang mga notification ng Money2Time',
+    test_failed_blocked_body:
+      'Notification mula sa Money2Time ang test, kaya hindi ito naipakita. I-on ang mga notification para sa Money2Time, saka subukan ulit.',
+    test_failed_post_title: 'Hindi naipadala ang test notification. Subukan ulit.',
+    test_failed_missed_title: 'Hindi umabot sa Money2Time ang test',
+    test_failed_missed_body:
+      'Ipinakita ito ng phone mo pero hindi ipinasa. Muling nakakonekta ang Money2Time. Tingnan ang mga setting na ito, saka subukan ulit.',
+    test_failed_no_account_title: 'Pumili ng account para sa mga app mo',
+    test_failed_no_account_body:
+      'Dumating ang test, pero walang app mo na nagbabayad mula sa account na mapapasukan ng Money2Time.',
+    test_failed_read_body:
+      'Dumating ang notification, pero hindi mabasa ang halaga nito. Subukan ulit.',
+    test_failed_hidden_title: 'Itinago ng phone mo ang text ng test',
+    test_failed_hidden_body:
+      'Dumating sa Money2Time ang notification na iba ang mga salita, kaya hindi nabasa ang halaga. Posibleng itinatago ng phone mo ang laman ng mga notification sa ibang app.',
+    test_fix_access: 'Notification access',
+    test_fix_access_on: 'Naka-on. Kung patuloy na pumapalya ang mga test, i-off ito at i-on ulit.',
+    test_fix_notifications: 'Mga notification para sa Money2Time',
+    test_fix_battery: 'Baterya at auto launch',
+    test_fix_battery_detail: 'Itakda sa Unrestricted ang paggamit ng baterya ng Money2Time.',
+    test_fix_battery_coloros:
+      'Sa Paggamit ng baterya, i-on ang Payagan ang aktibidad sa background at Payagan ang auto launch.',
     source_enabled_hint: 'Kapag naka-off, hindi pinapansin ang mga notification nito.',
     source_missing: 'Inalis na ang pinagmulang ito.',
     source_remove_title: 'Alisin ang %{app}?',

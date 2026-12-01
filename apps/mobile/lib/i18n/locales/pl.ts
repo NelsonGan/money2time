@@ -3706,8 +3706,6 @@ const pl = {
     history_failed: 'Nie zapisano',
     history_error: 'Nie udało się wczytać historii powiadomień.',
     test_scan_failed_title: 'Nie udało się zapisać powiadomienia testowego',
-    test_scan_failed:
-      'Powiadomienie dotarło, ale nie udało się odczytać kwoty ani konta. Sprawdź wybrane konto i spróbuj ponownie.',
     account_hint:
       'Powiadomienia trafiają do sprawdzenia. Wybierz Przychód, Wydatek lub Pomiń dla wybranego konta.',
     title: 'Powiadomienia',
@@ -3761,9 +3759,32 @@ const pl = {
     test_success: 'Działa. Money2Time może odczytywać Twoje powiadomienia o płatnościach.',
     test_would_log: 'Kwota %{amount} trafiłaby do sprawdzenia na koncie %{account}.',
     test_would_log_no_category: 'Kwota %{amount} trafiłaby do sprawdzenia na koncie %{account}.',
-    test_timeout_title: 'Nie dotarło żadne powiadomienie',
-    test_timeout_body:
-      'Sprawdź, czy dostęp do powiadomień jest włączony, i spróbuj ponownie. Niektóre telefony wymagają też ustawienia baterii Money2Time na Bez ograniczeń.',
+    test_try_again: 'Spróbuj ponownie',
+    test_failed_access_title: 'Dostęp do powiadomień jest wyłączony',
+    test_failed_access_body:
+      'Money2Time może odczytywać powiadomienia o płatnościach tylko z włączonym dostępem do powiadomień. Włącz go i spróbuj ponownie.',
+    test_failed_blocked_title: 'Powiadomienia Money2Time są wyłączone',
+    test_failed_blocked_body:
+      'Test to powiadomienie od Money2Time, więc nie mogło się wyświetlić. Włącz powiadomienia dla Money2Time i spróbuj ponownie.',
+    test_failed_post_title: 'Nie udało się wysłać powiadomienia testowego. Spróbuj ponownie.',
+    test_failed_missed_title: 'Test nie dotarł do Money2Time',
+    test_failed_missed_body:
+      'Telefon je wyświetlił, ale nie przekazał dalej. Money2Time połączył się ponownie. Sprawdź te ustawienia i spróbuj ponownie.',
+    test_failed_no_account_title: 'Wybierz konto dla swoich aplikacji',
+    test_failed_no_account_body:
+      'Test dotarł, ale żadna z twoich aplikacji nie płaci z konta, do którego Money2Time może się zalogować.',
+    test_failed_read_body:
+      'Powiadomienie dotarło, ale nie udało się odczytać kwoty. Spróbuj ponownie.',
+    test_failed_hidden_title: 'Telefon ukrył tekst testu',
+    test_failed_hidden_body:
+      'Powiadomienie dotarło do Money2Time z innymi słowami, więc nie udało się odczytać kwoty. Telefon może ukrywać treść powiadomień przed innymi aplikacjami.',
+    test_fix_access: 'Dostęp do powiadomień',
+    test_fix_access_on: 'Włączony. Jeśli testy nadal się nie udają, wyłącz go i włącz ponownie.',
+    test_fix_notifications: 'Powiadomienia dla Money2Time',
+    test_fix_battery: 'Bateria i autostart',
+    test_fix_battery_detail: 'Ustaw zużycie baterii przez Money2Time na Bez ograniczeń.',
+    test_fix_battery_coloros:
+      'W Zużyciu baterii włącz Zezwalaj na aktywność w tle i Zezwalaj na autostart.',
     source_enabled_hint: 'Po wyłączeniu jego powiadomienia są ignorowane.',
     source_missing: 'To źródło zostało usunięte.',
     source_remove_title: 'Usunąć %{app}?',

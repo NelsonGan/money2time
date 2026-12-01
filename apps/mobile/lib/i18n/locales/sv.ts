@@ -3695,8 +3695,6 @@ const sv = {
     history_failed: 'Inte registrerad',
     history_error: 'Det gick inte att läsa in aviseringshistoriken.',
     test_scan_failed_title: 'Testnotisen kunde inte registreras',
-    test_scan_failed:
-      'Aviseringen kom fram, men inget belopp eller konto kunde läsas. Kontrollera det valda kontot och försök igen.',
     account_hint:
       'Aviseringar hamnar i granskningen. Välj Inkomst, Utgift eller Ignorera för det valda kontot.',
     title: 'Aviseringar',
@@ -3749,9 +3747,32 @@ const sv = {
     test_success: 'Det fungerar. Money2Time kan läsa dina betalningsaviseringar.',
     test_would_log: '%{amount} skulle läggas fram för granskning i %{account}.',
     test_would_log_no_category: '%{amount} skulle läggas fram för granskning i %{account}.',
-    test_timeout_title: 'Ingen avisering kom',
-    test_timeout_body:
-      'Kontrollera att aviseringsåtkomst är på och försök igen. Vissa telefoner kräver också att batterianvändningen för Money2Time är Obegränsad.',
+    test_try_again: 'Försök igen',
+    test_failed_access_title: 'Aviseringsåtkomst är avstängd',
+    test_failed_access_body:
+      'Money2Time kan bara läsa dina betalningsaviseringar med aviseringsåtkomst. Slå på den och försök igen.',
+    test_failed_blocked_title: 'Aviseringarna för Money2Time är avstängda',
+    test_failed_blocked_body:
+      'Testet är en avisering från Money2Time, så den kunde inte visas. Slå på aviseringar för Money2Time och försök igen.',
+    test_failed_post_title: 'Testaviseringen kunde inte skickas. Försök igen.',
+    test_failed_missed_title: 'Testet nådde inte Money2Time',
+    test_failed_missed_body:
+      'Din telefon visade den men skickade den inte vidare. Money2Time har anslutit igen. Kontrollera de här inställningarna och försök igen.',
+    test_failed_no_account_title: 'Välj ett konto för dina appar',
+    test_failed_no_account_body:
+      'Testet kom fram, men ingen av dina appar betalar från ett konto som Money2Time kan logga in på.',
+    test_failed_read_body: 'Aviseringen kom fram, men beloppet kunde inte läsas. Försök igen.',
+    test_failed_hidden_title: 'Din telefon dolde testtexten',
+    test_failed_hidden_body:
+      'Aviseringen kom fram till Money2Time med andra ord, så beloppet kunde inte läsas. Din telefon kanske döljer aviseringsinnehåll för andra appar.',
+    test_fix_access: 'Aviseringsåtkomst',
+    test_fix_access_on:
+      'På. Om testerna fortsätter att misslyckas, stäng av den och slå på den igen.',
+    test_fix_notifications: 'Aviseringar för Money2Time',
+    test_fix_battery: 'Batteri och autostart',
+    test_fix_battery_detail: 'Ställ in batterianvändningen för Money2Time på Obegränsad.',
+    test_fix_battery_coloros:
+      'Under Batterianvändning slår du på Tillåt bakgrundsaktivitet och Tillåt autostart.',
     source_enabled_hint: 'När den är av ignoreras dess aviseringar.',
     source_missing: 'Den här källan har tagits bort.',
     source_remove_title: 'Ta bort %{app}?',

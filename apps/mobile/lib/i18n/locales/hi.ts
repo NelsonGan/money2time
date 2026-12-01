@@ -3675,8 +3675,6 @@ const hi = {
     history_failed: 'दर्ज नहीं हुआ',
     history_error: 'सूचना इतिहास लोड नहीं हो सका।',
     test_scan_failed_title: 'परीक्षण सूचना दर्ज नहीं हो सकी',
-    test_scan_failed:
-      'सूचना आ गई, लेकिन कोई राशि या खाता पढ़ा नहीं जा सका। अपना चुना हुआ खाता जांचें और फिर कोशिश करें।',
     account_hint:
       'सूचनाएं जांच के लिए जाती हैं। अपने चुने हुए खाते के लिए “आय”, “खर्च” या “अनदेखा करें” चुनें।',
     title: 'सूचनाएं',
@@ -3728,9 +3726,31 @@ const hi = {
     test_success: 'यह काम कर रहा है। Money2Time आपकी भुगतान सूचनाएं पढ़ सकता है।',
     test_would_log: 'यह %{account} में जांच के लिए %{amount} दिखाएगा।',
     test_would_log_no_category: 'यह %{account} में जांच के लिए %{amount} दिखाएगा।',
-    test_timeout_title: 'कोई सूचना नहीं आई',
-    test_timeout_body:
-      'जांचें कि सूचना पहुंच चालू है, फिर दोबारा कोशिश करें। कुछ फ़ोन पर Money2Time का बैटरी उपयोग अप्रतिबंधित पर भी सेट करना होता है।',
+    test_try_again: 'फिर कोशिश करें',
+    test_failed_access_title: 'सूचना पहुंच बंद है',
+    test_failed_access_body:
+      'Money2Time आपकी भुगतान सूचनाएं तभी पढ़ सकता है जब सूचना पहुंच चालू हो। इसे चालू करें, फिर दोबारा कोशिश करें।',
+    test_failed_blocked_title: 'Money2Time की सूचनाएं बंद हैं',
+    test_failed_blocked_body:
+      'टेस्ट Money2Time की ही एक सूचना है, इसलिए वह दिखाई नहीं जा सकी। Money2Time की सूचनाएं चालू करें, फिर दोबारा कोशिश करें।',
+    test_failed_post_title: 'टेस्ट सूचना नहीं भेजी जा सकी। दोबारा कोशिश करें।',
+    test_failed_missed_title: 'टेस्ट Money2Time तक नहीं पहुंचा',
+    test_failed_missed_body:
+      'आपके फ़ोन ने इसे दिखाया, लेकिन आगे नहीं भेजा। Money2Time फिर से कनेक्ट हो गया है। ये सेटिंग्स जांचें, फिर दोबारा कोशिश करें।',
+    test_failed_no_account_title: 'अपने ऐप्स के लिए खाता चुनें',
+    test_failed_no_account_body:
+      'टेस्ट पहुंच गया, लेकिन आपका कोई भी ऐप ऐसे खाते से भुगतान नहीं करता जिसमें Money2Time लॉग इन कर सके।',
+    test_failed_read_body: 'सूचना पहुंच गई, लेकिन उसकी राशि नहीं पढ़ी जा सकी। दोबारा कोशिश करें।',
+    test_failed_hidden_title: 'आपके फ़ोन ने टेस्ट का टेक्स्ट छिपा दिया',
+    test_failed_hidden_body:
+      'सूचना Money2Time तक अलग शब्दों के साथ पहुंची, इसलिए उसकी राशि नहीं पढ़ी जा सकी। हो सकता है आपका फ़ोन सूचनाओं की सामग्री दूसरे ऐप्स से छिपाता हो।',
+    test_fix_access: 'सूचना पहुंच',
+    test_fix_access_on: 'चालू है। अगर टेस्ट फेल होते रहें, तो इसे बंद करके फिर चालू करें।',
+    test_fix_notifications: 'Money2Time के लिए सूचनाएं',
+    test_fix_battery: 'बैटरी और ऑटो लॉन्च',
+    test_fix_battery_detail: 'Money2Time का बैटरी उपयोग अप्रतिबंधित पर सेट करें।',
+    test_fix_battery_coloros:
+      'बैटरी उपयोग में, बैकग्राउंड गतिविधि की अनुमति दें और ऑटो लॉन्च की अनुमति दें चालू करें।',
     source_enabled_hint: 'बंद होने पर इसकी सूचनाएं अनदेखी की जाती हैं।',
     source_missing: 'यह स्रोत हटा दिया गया है।',
     source_remove_title: '%{app} हटाएं?',

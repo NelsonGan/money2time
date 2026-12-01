@@ -3694,8 +3694,6 @@ const nb = {
     history_failed: 'Ikke registrert',
     history_error: 'Kunne ikke laste inn varselhistorikken.',
     test_scan_failed_title: 'Kunne ikke registrere testvarselet',
-    test_scan_failed:
-      'Varselet kom frem, men verken beløp eller konto kunne leses. Sjekk den valgte kontoen og prøv igjen.',
     account_hint:
       'Varsler sendes til gjennomgang. Velg Inntekt, Utgift eller Ignorer for den valgte kontoen.',
     title: 'Varsler',
@@ -3748,9 +3746,31 @@ const nb = {
     test_success: 'Det fungerer. Money2Time kan lese betalingsvarslene dine.',
     test_would_log: '%{amount} ville blitt lagt frem til gjennomgang i %{account}.',
     test_would_log_no_category: '%{amount} ville blitt lagt frem til gjennomgang i %{account}.',
-    test_timeout_title: 'Ikke noe varsel kom frem',
-    test_timeout_body:
-      'Sjekk at varseltilgang er slått på, og prøv igjen. Noen telefoner krever også at batteribruken for Money2Time står på Ubegrenset.',
+    test_try_again: 'Prøv igjen',
+    test_failed_access_title: 'Varseltilgang er slått av',
+    test_failed_access_body:
+      'Money2Time kan bare lese betalingsvarslene dine med varseltilgang. Slå den på, og prøv igjen.',
+    test_failed_blocked_title: 'Money2Time-varslene er slått av',
+    test_failed_blocked_body:
+      'Testen er et varsel fra Money2Time, så det kunne ikke vises. Slå på varsler for Money2Time, og prøv igjen.',
+    test_failed_post_title: 'Testvarselet kunne ikke sendes. Prøv igjen.',
+    test_failed_missed_title: 'Testen kom ikke fram til Money2Time',
+    test_failed_missed_body:
+      'Telefonen din viste det, men sendte det ikke videre. Money2Time har koblet til igjen. Sjekk disse innstillingene, og prøv igjen.',
+    test_failed_no_account_title: 'Velg en konto for appene dine',
+    test_failed_no_account_body:
+      'Testen kom fram, men ingen av appene dine betaler fra en konto Money2Time kan logge inn på.',
+    test_failed_read_body: 'Varselet kom fram, men beløpet kunne ikke leses. Prøv igjen.',
+    test_failed_hidden_title: 'Telefonen din skjulte testteksten',
+    test_failed_hidden_body:
+      'Varselet kom fram til Money2Time med andre ord, så beløpet kunne ikke leses. Telefonen din skjuler kanskje varselinnhold for andre apper.',
+    test_fix_access: 'Varseltilgang',
+    test_fix_access_on: 'På. Hvis testene fortsetter å feile, slå den av og på igjen.',
+    test_fix_notifications: 'Varsler for Money2Time',
+    test_fix_battery: 'Batteri og automatisk start',
+    test_fix_battery_detail: 'Sett batteribruken for Money2Time til Ubegrenset.',
+    test_fix_battery_coloros:
+      'Under Batteribruk slår du på Tillat bakgrunnsaktivitet og Tillat automatisk start.',
     source_enabled_hint: 'Når den er av, ignoreres varslene dens.',
     source_missing: 'Denne kilden er fjernet.',
     source_remove_title: 'Fjerne %{app}?',

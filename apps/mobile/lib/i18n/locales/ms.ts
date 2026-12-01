@@ -3716,8 +3716,6 @@ const ms = {
     history_failed: 'Tidak direkodkan',
     history_error: 'Tidak dapat memuatkan sejarah pemberitahuan.',
     test_scan_failed_title: 'Pemberitahuan ujian tidak dapat direkodkan',
-    test_scan_failed:
-      'Pemberitahuan diterima, tetapi tiada jumlah atau akaun yang dapat dibaca. Semak akaun yang anda pilih dan cuba lagi.',
     account_hint:
       'Pemberitahuan dihantar untuk disemak. Pilih Pendapatan, Perbelanjaan atau Abaikan untuk akaun yang anda pilih.',
     title: 'Pemberitahuan',
@@ -3774,9 +3772,32 @@ const ms = {
     test_success: 'Berjaya. Money2Time boleh membaca pemberitahuan pembayaran anda.',
     test_would_log: '%{amount} akan ditawarkan untuk disemak dalam %{account}.',
     test_would_log_no_category: '%{amount} akan ditawarkan untuk disemak dalam %{account}.',
-    test_timeout_title: 'Tiada pemberitahuan diterima',
-    test_timeout_body:
-      'Pastikan akses pemberitahuan dihidupkan, kemudian cuba lagi. Sesetengah telefon juga memerlukan penggunaan bateri Money2Time ditetapkan kepada Tanpa had.',
+    test_try_again: 'Cuba lagi',
+    test_failed_access_title: 'Akses pemberitahuan dimatikan',
+    test_failed_access_body:
+      'Money2Time hanya boleh membaca pemberitahuan pembayaran anda dengan akses pemberitahuan. Hidupkannya, kemudian cuba lagi.',
+    test_failed_blocked_title: 'Pemberitahuan Money2Time dimatikan',
+    test_failed_blocked_body:
+      'Ujian ini ialah pemberitahuan daripada Money2Time, jadi ia tidak dapat dipaparkan. Hidupkan pemberitahuan untuk Money2Time, kemudian cuba lagi.',
+    test_failed_post_title: 'Pemberitahuan ujian tidak dapat dihantar. Cuba lagi.',
+    test_failed_missed_title: 'Ujian tidak sampai ke Money2Time',
+    test_failed_missed_body:
+      'Telefon anda memaparkannya tetapi tidak meneruskannya. Money2Time telah disambung semula. Semak tetapan ini, kemudian cuba lagi.',
+    test_failed_no_account_title: 'Pilih akaun untuk apl anda',
+    test_failed_no_account_body:
+      'Ujian telah sampai, tetapi tiada apl anda yang membayar daripada akaun yang boleh dilog masuk oleh Money2Time.',
+    test_failed_read_body:
+      'Pemberitahuan telah sampai, tetapi jumlahnya tidak dapat dibaca. Cuba lagi.',
+    test_failed_hidden_title: 'Telefon anda menyembunyikan teks ujian',
+    test_failed_hidden_body:
+      'Pemberitahuan sampai ke Money2Time dengan perkataan yang berbeza, jadi jumlahnya tidak dapat dibaca. Telefon anda mungkin menyembunyikan kandungan pemberitahuan daripada apl lain.',
+    test_fix_access: 'Akses pemberitahuan',
+    test_fix_access_on: 'Hidup. Jika ujian terus gagal, matikan dan hidupkan semula.',
+    test_fix_notifications: 'Pemberitahuan untuk Money2Time',
+    test_fix_battery: 'Bateri dan pelancaran automatik',
+    test_fix_battery_detail: 'Tetapkan penggunaan bateri Money2Time kepada Tanpa had.',
+    test_fix_battery_coloros:
+      'Dalam Penggunaan bateri, hidupkan Benarkan aktiviti latar belakang dan Benarkan pelancaran automatik.',
     source_enabled_hint: 'Apabila dimatikan, pemberitahuannya diabaikan.',
     source_missing: 'Sumber ini telah dibuang.',
     source_remove_title: 'Buang %{app}?',

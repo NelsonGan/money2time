@@ -3744,8 +3744,6 @@ const de = {
     history_failed: 'Nicht erfasst',
     history_error: 'Benachrichtigungsverlauf konnte nicht geladen werden.',
     test_scan_failed_title: 'Testbenachrichtigung konnte nicht erfasst werden',
-    test_scan_failed:
-      'Die Benachrichtigung ist angekommen, aber Betrag oder Konto konnten nicht gelesen werden. Prüfe das ausgewählte Konto und versuche es erneut.',
     account_hint:
       'Benachrichtigungen landen zur Prüfung. Wähle Einnahmen, Ausgaben oder Ignorieren für dein ausgewähltes Konto.',
     title: 'Benachrichtigungen',
@@ -3801,9 +3799,33 @@ const de = {
     test_success: 'Es funktioniert. Money2Time kann deine Zahlungsbenachrichtigungen lesen.',
     test_would_log: '%{amount} würde in %{account} zur Prüfung angeboten.',
     test_would_log_no_category: '%{amount} würde in %{account} zur Prüfung angeboten.',
-    test_timeout_title: 'Keine Benachrichtigung angekommen',
-    test_timeout_body:
-      'Prüfe, ob der Benachrichtigungszugriff an ist, und versuche es erneut. Manche Handys brauchen zusätzlich die Akkunutzung von Money2Time auf Nicht eingeschränkt.',
+    test_try_again: 'Erneut versuchen',
+    test_failed_access_title: 'Benachrichtigungszugriff ist aus',
+    test_failed_access_body:
+      'Money2Time kann deine Zahlungsbenachrichtigungen nur mit Benachrichtigungszugriff lesen. Schalte ihn ein und versuche es dann erneut.',
+    test_failed_blocked_title: 'Die Benachrichtigungen von Money2Time sind aus',
+    test_failed_blocked_body:
+      'Der Test ist eine Benachrichtigung von Money2Time und konnte daher nicht angezeigt werden. Schalte Benachrichtigungen für Money2Time ein und versuche es dann erneut.',
+    test_failed_post_title:
+      'Testbenachrichtigung konnte nicht gesendet werden. Versuche es erneut.',
+    test_failed_missed_title: 'Der Test ist nicht bei Money2Time angekommen',
+    test_failed_missed_body:
+      'Dein Handy hat sie angezeigt, aber nicht weitergegeben. Money2Time hat sich neu verbunden. Prüfe diese Einstellungen und versuche es dann erneut.',
+    test_failed_no_account_title: 'Wähle ein Konto für deine Apps',
+    test_failed_no_account_body:
+      'Der Test ist angekommen, aber keine deiner Apps zahlt von einem Konto, bei dem Money2Time sich anmelden kann.',
+    test_failed_read_body:
+      'Die Benachrichtigung ist angekommen, aber der Betrag konnte nicht gelesen werden. Versuche es erneut.',
+    test_failed_hidden_title: 'Dein Handy hat den Testtext ausgeblendet',
+    test_failed_hidden_body:
+      'Die Benachrichtigung ist mit anderen Worten bei Money2Time angekommen, daher konnte der Betrag nicht gelesen werden. Dein Handy blendet Inhalte von Benachrichtigungen möglicherweise für andere Apps aus.',
+    test_fix_access: 'Benachrichtigungszugriff',
+    test_fix_access_on: 'An. Wenn Tests weiter fehlschlagen, schalte ihn aus und wieder ein.',
+    test_fix_notifications: 'Benachrichtigungen für Money2Time',
+    test_fix_battery: 'Akku und Autostart',
+    test_fix_battery_detail: 'Stelle die Akkunutzung für Money2Time auf Nicht eingeschränkt.',
+    test_fix_battery_coloros:
+      'Schalte unter Akkunutzung Hintergrundaktivität zulassen und Autostart zulassen ein.',
     source_enabled_hint: 'Wenn aus, werden ihre Benachrichtigungen ignoriert.',
     source_missing: 'Diese Quelle wurde entfernt.',
     source_remove_title: '%{app} entfernen?',

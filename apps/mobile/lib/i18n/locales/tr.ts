@@ -3705,8 +3705,6 @@ const tr = {
     history_failed: 'Kaydedilmedi',
     history_error: 'Bildirim geçmişi yüklenemedi.',
     test_scan_failed_title: 'Test bildirimi kaydedilemedi',
-    test_scan_failed:
-      'Bildirim geldi ancak tutar veya hesap okunamadı. Seçili hesabınızı kontrol edip tekrar deneyin.',
     account_hint:
       'Bildirimler incelemeye gider. Seçili hesabınız için Gelir, Gider veya Yok say seçin.',
     title: 'Bildirimler',
@@ -3760,9 +3758,31 @@ const tr = {
     test_success: 'Çalışıyor. Money2Time ödeme bildirimlerinizi okuyabiliyor.',
     test_would_log: '%{amount} tutarı %{account} hesabında incelemeye sunulurdu.',
     test_would_log_no_category: '%{amount} tutarı %{account} hesabında incelemeye sunulurdu.',
-    test_timeout_title: 'Bildirim gelmedi',
-    test_timeout_body:
-      "Bildirim erişiminin açık olduğunu kontrol edip yeniden deneyin. Bazı telefonlarda Money2Time'ın pil kullanımının Kısıtlanmamış olması da gerekir.",
+    test_try_again: 'Tekrar dene',
+    test_failed_access_title: 'Bildirim erişimi kapalı',
+    test_failed_access_body:
+      'Money2Time ödeme bildirimlerinizi yalnızca bildirim erişimi açıkken okuyabilir. Erişimi açıp yeniden deneyin.',
+    test_failed_blocked_title: 'Money2Time bildirimleri kapalı',
+    test_failed_blocked_body:
+      "Test, Money2Time'dan gelen bir bildirim olduğu için gösterilemedi. Money2Time için bildirimleri açıp yeniden deneyin.",
+    test_failed_post_title: 'Test bildirimi gönderilemedi. Yeniden deneyin.',
+    test_failed_missed_title: "Test Money2Time'a ulaşmadı",
+    test_failed_missed_body:
+      'Telefonunuz bildirimi gösterdi ama iletmedi. Money2Time yeniden bağlandı. Bu ayarları kontrol edip yeniden deneyin.',
+    test_failed_no_account_title: 'Uygulamalarınız için bir hesap seçin',
+    test_failed_no_account_body:
+      "Test ulaştı ama uygulamalarınızın hiçbiri Money2Time'ın giriş yapabileceği bir hesaptan ödeme yapmıyor.",
+    test_failed_read_body: 'Bildirim ulaştı ama tutarı okunamadı. Yeniden deneyin.',
+    test_failed_hidden_title: 'Telefonunuz test metnini gizledi',
+    test_failed_hidden_body:
+      "Bildirim Money2Time'a farklı sözcüklerle ulaştı, bu yüzden tutarı okunamadı. Telefonunuz bildirim içeriğini diğer uygulamalardan gizliyor olabilir.",
+    test_fix_access: 'Bildirim erişimi',
+    test_fix_access_on: 'Açık. Testler başarısız olmaya devam ederse kapatıp yeniden açın.',
+    test_fix_notifications: 'Money2Time bildirimleri',
+    test_fix_battery: 'Pil ve otomatik başlatma',
+    test_fix_battery_detail: "Money2Time'ın pil kullanımını Kısıtlanmamış olarak ayarlayın.",
+    test_fix_battery_coloros:
+      'Pil kullanımında Arka plan etkinliğine izin ver ve Otomatik başlatmaya izin ver seçeneklerini açın.',
     source_enabled_hint: 'Kapalıyken bildirimleri yok sayılır.',
     source_missing: 'Bu kaynak kaldırıldı.',
     source_remove_title: '%{app} kaldırılsın mı?',
