@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: November 25, 2026",
+    "lastUpdated": "Last updated: December 2, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Overview",
         "paragraphs": [
           "Money2Time (the App) is a personal finance app that converts your spending into time equivalents based on your hourly wage. It is run by the Money2Time team (we, us). This policy explains what data the App, money2time.com, the Web Dashboard (app.money2time.com) and shared albums on the web (album.money2time.com) collect, how it is used, stored and shared, and your choices and rights regarding that data.",
-          "We do not sell your personal or financial data, and we do not show advertisements. The only way we use data for advertising is to measure our own ads on Facebook and Instagram, as described under Ad Measurement below, and that never includes your financial data."
+          "We do not sell your personal or financial data, and we do not show advertisements. The only way we use data for advertising is to measure our own ads on Facebook and Instagram, as described under Ad Measurement below, and that never includes the transactions or other financial records you keep in the App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Random App Identifier",
             "paragraphs": [
-              "On first launch, the App generates a random unique identifier beginning with m2t_. It is shared with PostHog, Google Analytics for Firebase, and RevenueCat for product analytics and subscription management, and with any browser you link with the Web Dashboard, whose usage analytics use it too. If you sign in, we link it to your account on our servers; we do not send your name or email address to our analytics providers."
+              "On first launch, the App generates a random unique identifier beginning with m2t_. It is shared with PostHog, Google Analytics for Firebase, and RevenueCat for product analytics and subscription management, and with any browser you link with the Web Dashboard, whose usage analytics use it too. When RevenueCat reports a trial or purchase to Meta, it sends only a scrambled (hashed) form of it, as described under Ad Measurement. If you sign in, we link it to your account on our servers; we do not send your name or email address to our analytics providers."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Ad Measurement",
             "paragraphs": [
-              "We advertise Money2Time on Facebook and Instagram. To count how many installs those ads bring in, the App on iOS and Android includes Meta's app events software, which tells Meta when the App is installed and opened. Meta also receives technical information about your device, such as its model, operating system, language, time zone and IP address, and an identifier its software creates in the App. On Android, it may also read the attribution identifier of the Facebook app on your device and the Google Play install referrer, so Meta can tell whether the install followed one of our ads.",
-              "Meta does not receive your random app identifier, your device's advertising ID, your name or email address, your financial data, or anything you type, and we do not use this data to show you ads. The App does not ask for permission to track you on iOS, so on iOS Meta measures installs only through Apple's SKAdNetwork and Meta's Aggregated Event Measurement, which report results in aggregate. Meta processes this data under its own terms and the Meta Privacy Policy. The App does not send it on a device whose region is set to a country in the European Economic Area, the United Kingdom or Switzerland."
+              "We advertise Money2Time on Facebook and Instagram. To count how many installs those ads bring in, the App on iOS and Android includes Meta's app events software, which tells Meta when the App is installed and opened. Meta also receives technical information about your device, such as its model, operating system, language, time zone and IP address, and an identifier its software creates in the App. On Android, it may also read the attribution identifier of the Facebook app on your device and the Google Play install referrer, so Meta can tell whether the install followed one of our ads. When you start a free trial or buy Money2Time Pro, our subscription provider RevenueCat also tells Meta about it: whether it was a trial, subscription, renewal or one-time purchase, its price, currency and product, the identifier Meta's software created in the App, your device's IP address and, on iOS, the App's vendor identifier, and a scrambled (hashed) form of your random app identifier, so Meta can tell whether the purchase followed one of our ads.",
+              "Meta does not receive your device's advertising ID, your name or email address, the transactions or other financial records you keep in the App, or anything you type, and we do not use this data to show you ads. The App does not ask for permission to track you on iOS, so on iOS Meta measures installs only through Apple's SKAdNetwork and Meta's Aggregated Event Measurement, which report results in aggregate. Meta processes this data under its own terms and the Meta Privacy Policy. Neither the App nor RevenueCat sends this data for a device whose region is set to a country in the European Economic Area, the United Kingdom or Switzerland."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. In-App Purchases & Subscriptions",
         "paragraphs": [
           "The App offers an optional premium subscription (Pro) managed through RevenueCat. Payment is processed by Apple or Google. We never receive or store your payment information, credit card details, or Apple ID/Google Account passwords.",
-          "RevenueCat receives your subscription status, product identifier, and expiration date to manage your entitlements, linked to the random app identifier. If you sign in, our servers check your Pro status with RevenueCat so it applies to all your signed-in phones."
+          "RevenueCat receives your subscription status, product identifier, and expiration date to manage your entitlements, linked to the random app identifier. If you sign in, our servers check your Pro status with RevenueCat so it applies to all your signed-in phones. On a device where the App sends ad measurement data to Meta, RevenueCat also receives the identifier Meta's software created in the App and, on iOS, the App's vendor identifier, so it can report trials and purchases to Meta as described under Ad Measurement."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Subscription management",
-              "Random app ID, subscription status"
+              "Random app ID, subscription status, and the identifier created by Meta's software, IP address and iOS vendor ID, which it passes to Meta to report purchases"
             ],
             [
               "Meta (Facebook and Instagram)",
-              "Measuring installs from our ads",
-              "App installs and launches, device information such as model, operating system and IP address, an identifier created by Meta's software"
+              "Measuring installs and purchases from our ads",
+              "App installs and launches, trials and purchases with their price, device information such as model, operating system and IP address, an identifier created by Meta's software, a hashed random app ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

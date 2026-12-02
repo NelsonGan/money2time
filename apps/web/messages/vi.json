@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Chính sách quyền riêng tư",
-    "lastUpdated": "Cập nhật lần cuối: ngày 25 tháng 11 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 2 tháng 12 năm 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Tổng quan",
         "paragraphs": [
           "Money2Time (Ứng dụng) là ứng dụng tài chính cá nhân chuyển chi tiêu của bạn thành giá trị thời gian tương đương dựa trên lương theo giờ của bạn. Ứng dụng do đội ngũ Money2Time (chúng tôi) vận hành. Chính sách này giải thích Ứng dụng, money2time.com, Bảng điều khiển web (app.money2time.com) và album chung trên web (album.money2time.com) thu thập dữ liệu nào, dữ liệu đó được sử dụng, lưu trữ và chia sẻ như thế nào, cũng như các lựa chọn và quyền của bạn đối với dữ liệu đó.",
-          "Chúng tôi không bán dữ liệu cá nhân hoặc dữ liệu tài chính của bạn và không hiển thị quảng cáo. Cách duy nhất chúng tôi sử dụng dữ liệu cho mục đích quảng cáo là đo lường quảng cáo của chính chúng tôi trên Facebook và Instagram, như được mô tả trong mục Đo lường quảng cáo bên dưới, và việc này không bao giờ bao gồm dữ liệu tài chính của bạn."
+          "Chúng tôi không bán dữ liệu cá nhân hoặc dữ liệu tài chính của bạn và không hiển thị quảng cáo. Cách duy nhất chúng tôi sử dụng dữ liệu cho mục đích quảng cáo là đo lường quảng cáo của chính chúng tôi trên Facebook và Instagram, như được mô tả trong mục Đo lường quảng cáo bên dưới, và việc này không bao giờ bao gồm các giao dịch hay hồ sơ tài chính khác mà bạn lưu trong Ứng dụng."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Mã định danh ứng dụng ngẫu nhiên",
             "paragraphs": [
-              "Trong lần khởi chạy đầu tiên, Ứng dụng tạo một mã định danh duy nhất ngẫu nhiên bắt đầu bằng m2t_. Mã này được chia sẻ với PostHog, Google Analytics for Firebase và RevenueCat để phân tích sản phẩm và quản lý gói đăng ký, và với bất kỳ trình duyệt nào bạn liên kết qua Bảng điều khiển web, nơi tính năng phân tích sử dụng cũng dùng mã này. Nếu bạn đăng nhập, chúng tôi liên kết mã này với tài khoản của bạn trên máy chủ của chúng tôi; chúng tôi không gửi tên hoặc địa chỉ email của bạn cho các nhà cung cấp dịch vụ phân tích."
+              "Trong lần khởi chạy đầu tiên, Ứng dụng tạo một mã định danh duy nhất ngẫu nhiên bắt đầu bằng m2t_. Mã này được chia sẻ với PostHog, Google Analytics for Firebase và RevenueCat để phân tích sản phẩm và quản lý gói đăng ký, và với bất kỳ trình duyệt nào bạn liên kết qua Bảng điều khiển web, nơi tính năng phân tích sử dụng cũng dùng mã này. Khi RevenueCat báo cho Meta về một lượt dùng thử hoặc mua hàng, RevenueCat chỉ gửi mã này ở dạng đã được mã hóa một chiều (băm), như được mô tả trong mục Đo lường quảng cáo. Nếu bạn đăng nhập, chúng tôi liên kết mã này với tài khoản của bạn trên máy chủ của chúng tôi; chúng tôi không gửi tên hoặc địa chỉ email của bạn cho các nhà cung cấp dịch vụ phân tích."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Đo lường quảng cáo",
             "paragraphs": [
-              "Chúng tôi quảng cáo Money2Time trên Facebook và Instagram. Để đếm số lượt cài đặt mà các quảng cáo đó mang lại, Ứng dụng trên iOS và Android có tích hợp phần mềm sự kiện ứng dụng (App Events) của Meta, phần mềm này cho Meta biết khi Ứng dụng được cài đặt và mở. Meta cũng nhận thông tin kỹ thuật về thiết bị của bạn, chẳng hạn như kiểu máy, hệ điều hành, ngôn ngữ, múi giờ và địa chỉ IP, cùng một mã định danh do phần mềm của Meta tạo trong Ứng dụng. Trên Android, phần mềm này cũng có thể đọc mã định danh phân bổ (attribution) của ứng dụng Facebook trên thiết bị của bạn và install referrer của Google Play, để Meta biết lượt cài đặt có đến từ một quảng cáo của chúng tôi hay không.",
-              "Meta không nhận mã định danh ứng dụng ngẫu nhiên của bạn, ID quảng cáo của thiết bị, tên hoặc địa chỉ email của bạn, dữ liệu tài chính của bạn hay bất cứ nội dung nào bạn nhập, và chúng tôi không dùng dữ liệu này để hiển thị quảng cáo cho bạn. Ứng dụng không xin phép theo dõi bạn trên iOS, vì vậy trên iOS, Meta chỉ đo lường lượt cài đặt thông qua SKAdNetwork của Apple và Aggregated Event Measurement của Meta, vốn báo cáo kết quả ở dạng tổng hợp. Meta xử lý dữ liệu này theo điều khoản riêng của Meta và Meta Privacy Policy. Ứng dụng không gửi dữ liệu này trên thiết bị có vùng được đặt thành một quốc gia thuộc Khu vực Kinh tế Châu Âu, Vương quốc Anh hoặc Thụy Sĩ."
+              "Chúng tôi quảng cáo Money2Time trên Facebook và Instagram. Để đếm số lượt cài đặt mà các quảng cáo đó mang lại, Ứng dụng trên iOS và Android có tích hợp phần mềm sự kiện ứng dụng (App Events) của Meta, phần mềm này cho Meta biết khi Ứng dụng được cài đặt và mở. Meta cũng nhận thông tin kỹ thuật về thiết bị của bạn, chẳng hạn như kiểu máy, hệ điều hành, ngôn ngữ, múi giờ và địa chỉ IP, cùng một mã định danh do phần mềm của Meta tạo trong Ứng dụng. Trên Android, phần mềm này cũng có thể đọc mã định danh phân bổ (attribution) của ứng dụng Facebook trên thiết bị của bạn và install referrer của Google Play, để Meta biết lượt cài đặt có đến từ một quảng cáo của chúng tôi hay không. Khi bạn bắt đầu dùng thử miễn phí hoặc mua Money2Time Pro, nhà cung cấp dịch vụ gói đăng ký của chúng tôi là RevenueCat cũng báo cho Meta biết: đó là lượt dùng thử, gói đăng ký, lượt gia hạn hay gói mua trọn đời, giá, đơn vị tiền tệ và sản phẩm, mã định danh do phần mềm của Meta tạo trong Ứng dụng, địa chỉ IP của thiết bị và, trên iOS, mã định danh nhà cung cấp (IDFV) của Ứng dụng, cùng mã định danh ứng dụng ngẫu nhiên của bạn ở dạng đã được mã hóa một chiều (băm), để Meta biết lượt mua có đến từ một quảng cáo của chúng tôi hay không.",
+              "Meta không nhận ID quảng cáo của thiết bị, tên hoặc địa chỉ email của bạn, các giao dịch hay hồ sơ tài chính khác mà bạn lưu trong Ứng dụng hay bất cứ nội dung nào bạn nhập, và chúng tôi không dùng dữ liệu này để hiển thị quảng cáo cho bạn. Ứng dụng không xin phép theo dõi bạn trên iOS, vì vậy trên iOS, Meta chỉ đo lường lượt cài đặt thông qua SKAdNetwork của Apple và Aggregated Event Measurement của Meta, vốn báo cáo kết quả ở dạng tổng hợp. Meta xử lý dữ liệu này theo điều khoản riêng của Meta và Meta Privacy Policy. Cả Ứng dụng lẫn RevenueCat đều không gửi dữ liệu này đối với thiết bị có vùng được đặt thành một quốc gia thuộc Khu vực Kinh tế Châu Âu, Vương quốc Anh hoặc Thụy Sĩ."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. Mua hàng trong ứng dụng và gói đăng ký",
         "paragraphs": [
           "Ứng dụng cung cấp một gói đăng ký cao cấp tùy chọn (Pro) được quản lý thông qua RevenueCat. Thanh toán được Apple hoặc Google xử lý. Chúng tôi không bao giờ nhận hoặc lưu trữ thông tin thanh toán, thông tin thẻ tín dụng hoặc mật khẩu Apple ID/Google Account của bạn.",
-          "RevenueCat nhận trạng thái đăng ký, mã định danh sản phẩm và ngày hết hạn của bạn, được liên kết với mã định danh ứng dụng ngẫu nhiên, để quản lý quyền lợi. Nếu bạn đăng nhập, máy chủ của chúng tôi kiểm tra trạng thái Pro của bạn với RevenueCat để trạng thái này áp dụng cho tất cả điện thoại bạn đã đăng nhập."
+          "RevenueCat nhận trạng thái đăng ký, mã định danh sản phẩm và ngày hết hạn của bạn, được liên kết với mã định danh ứng dụng ngẫu nhiên, để quản lý quyền lợi. Nếu bạn đăng nhập, máy chủ của chúng tôi kiểm tra trạng thái Pro của bạn với RevenueCat để trạng thái này áp dụng cho tất cả điện thoại bạn đã đăng nhập. Trên thiết bị mà Ứng dụng gửi dữ liệu đo lường quảng cáo cho Meta, RevenueCat cũng nhận mã định danh do phần mềm của Meta tạo trong Ứng dụng và, trên iOS, mã định danh nhà cung cấp (IDFV) của Ứng dụng, để báo cho Meta về các lượt dùng thử và mua hàng như được mô tả trong mục Đo lường quảng cáo."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Quản lý gói đăng ký",
-              "ID ứng dụng ngẫu nhiên, trạng thái đăng ký"
+              "ID ứng dụng ngẫu nhiên, trạng thái đăng ký, cùng mã định danh do phần mềm của Meta tạo, địa chỉ IP và ID nhà cung cấp trên iOS, được chuyển cho Meta để báo cáo lượt mua"
             ],
             [
               "Meta (Facebook và Instagram)",
-              "Đo lường lượt cài đặt từ quảng cáo của chúng tôi",
-              "Lượt cài đặt và lượt mở Ứng dụng, thông tin thiết bị như kiểu máy, hệ điều hành và địa chỉ IP, một mã định danh do phần mềm của Meta tạo"
+              "Đo lường lượt cài đặt và lượt mua từ quảng cáo của chúng tôi",
+              "Lượt cài đặt và lượt mở Ứng dụng, lượt dùng thử và lượt mua kèm giá, thông tin thiết bị như kiểu máy, hệ điều hành và địa chỉ IP, một mã định danh do phần mềm của Meta tạo, ID ứng dụng ngẫu nhiên đã băm"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

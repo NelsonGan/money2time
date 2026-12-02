@@ -15,6 +15,7 @@ import Purchases, {
 
 import { getFirebaseAppInstanceId, markRevenueCatRevenueSource } from './analytics';
 import { reportError } from './errorReporting';
+import { getMetaAttribution } from './metaAppEvents';
 import type {
   RevenueCatActionResult,
   RevenueCatCustomerState,
@@ -88,6 +89,8 @@ let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
 let firebaseSyncedSignature: string | null = null;
+let metaAttributeSignature: string | null = null;
+let metaSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
 
 export function setRevenueCatAppUserId(appUserId: string | null) {
@@ -95,9 +98,33 @@ export function setRevenueCatAppUserId(appUserId: string | null) {
   desiredRevenueCatAppUserId = normalized;
 }
 
+/**
+ * RevenueCat answers 200 when every attribute saved. `$fbAnonId` is
+ * write-once: re-sending it while it exists, as each launch does (the synced
+ * state is kept in memory only), returns 400 with error 8215 for that key
+ * alone, and the other attributes still save. That answer counts as
+ * acknowledged too; any other error does not.
+ */
+async function isAttributeUploadAcknowledged(response: Response): Promise<boolean> {
+  if (response.status === 200) return true;
+  if (response.status !== 400) return false;
+  try {
+    const body = (await response.json()) as {
+      attribute_errors?: { code?: number; key_name?: string }[];
+    };
+    const errors = body.attribute_errors ?? [];
+    return (
+      errors.length > 0 &&
+      errors.every((error) => error.key_name === '$fbAnonId' && error.code === 8215)
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function uploadAnalyticsAttributes(
   appUserId: string,
-  attributes: Record<string, { value: string; updated_at_ms: number }>,
+  attributes: Record<string, { value: string | null; updated_at_ms: number }>,
 ): Promise<boolean> {
   const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -114,7 +141,7 @@ async function uploadAnalyticsAttributes(
           body: JSON.stringify({ attributes }),
           signal: controller.signal,
         },
-      ).then((response) => response.status === 200),
+      ).then(isAttributeUploadAcknowledged),
       new Promise<boolean>((resolve) => {
         timeout = setTimeout(() => {
           resolve(false);
@@ -144,6 +171,40 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       analyticsAttributesPendingSync = true;
     }
     try {
+      // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
+      // Conversions API only for customers with `$fbAnonId`, which is set only
+      // where Meta app events started and deleted where the region needs
+      // consent (README "Meta app events"). It goes only through the explicit
+      // upload below, never the SDK setter: the attribute is write-once, and
+      // the SDK's own batch would fail on it. On iOS, IP and IDFV from
+      // collectDeviceIdentifiers improve Meta's match; Android skips it, as it
+      // would also collect the Android ID. No advertising ID exists to collect.
+      const meta = await getMetaAttribution();
+      // undefined: leave the attribute alone; null: delete it.
+      const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
+      const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
+      if (
+        metaSignature &&
+        metaSignature !== metaAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        if (fbAnonId && Platform.OS === 'ios') {
+          // Ad measurement is best effort: never let it block the revenue
+          // identifiers below.
+          await Promise.resolve()
+            .then(() => Purchases.collectDeviceIdentifiers())
+            .catch(() => {});
+        }
+        metaAttributeSignature = metaSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        metaSignature &&
+        metaSignature === metaAttributeSignature &&
+        metaSignature !== metaSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
       const instanceId = await getFirebaseAppInstanceId(appUserId);
       const signature = instanceId ? `${appUserId}:${instanceId}` : null;
       if (
@@ -167,7 +228,7 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         // skip uploads when rate limited and hides attribute errors. Use the
         // official attributes endpoint with the public SDK key for an explicit
         // acknowledgement, without bringing store product loading into startup.
-        const attributes: Record<string, { value: string; updated_at_ms: number }> = {};
+        const attributes: Record<string, { value: string | null; updated_at_ms: number }> = {};
         const updated_at_ms = Date.now();
         if (postHogAttributeUserId === appUserId) {
           attributes.$posthogUserId = { value: appUserId, updated_at_ms };
@@ -175,10 +236,13 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         if (instanceId && signature === firebaseAttributeSignature) {
           attributes.$firebaseAppInstanceId = { value: instanceId, updated_at_ms };
         }
+        const metaReady = metaSignature !== null && metaSignature === metaAttributeSignature;
+        if (metaReady) attributes.$fbAnonId = { value: fbAnonId ?? null, updated_at_ms };
         if (await uploadAnalyticsAttributes(appUserId, attributes)) {
           analyticsAttributesPendingSync = false;
           firebaseSyncedSignature =
             instanceId && signature === firebaseAttributeSignature ? signature : null;
+          metaSyncedSignature = metaReady ? metaSignature : null;
         }
       }
       if (

@@ -6,6 +6,11 @@ export type MetaAppEventsNativeModule = {
   start(debug: boolean): Promise<boolean>;
   /** Keeps the SDK from starting or sending on its own on later launches. */
   disable(): Promise<void>;
+  /**
+   * Meta's anonymous install ID (RevenueCat's `$fbAnonId`), or null before
+   * `start()`. Missing in builds before the RevenueCat Meta Ads integration.
+   */
+  getAnonymousId?(): Promise<string | null>;
 };
 
 export function getMetaAppEventsModule(): MetaAppEventsNativeModule | null {

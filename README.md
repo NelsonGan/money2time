@@ -3395,7 +3395,7 @@ Two providers, two jobs:
 - **GA4** (free, unsampled) receives every custom event: the complete per-use record, plus RevenueCat revenue.
 - **PostHog** (project `Money2Time`, id `658608`, US Cloud, free plan) receives the curated events below and everything GA4 cannot do: person-level funnels, retention and paths, error tracking with native crashes, masked session replay, feature flags and AI observability for the receipt scanner.
 
-Meta is not a third analytics provider: [Meta app events](#meta-app-events) sends Meta only its SDK's automatic install and app-launch events, so Ads Manager can count the installs our Meta ads bring in. No custom event, property or identity in this section goes to Meta.
+Meta is not a third analytics provider: [Meta app events](#meta-app-events) sends Meta only its SDK's automatic install and app-launch events, so Ads Manager can count the installs our Meta ads bring in, and RevenueCat's Meta Ads integration sends it trials and purchases server-side. No custom event, property or identity in this section goes to Meta.
 
 ### Provider coverage
 
@@ -3809,6 +3809,7 @@ These are person/user-property operations, not custom-event rows. PostHog super 
 | `appUserId`              | Distinct ID through `identify` (one `$identify` per install)     | User ID                                   | Pseudonymous `m2t_<UUID>`; shared with RevenueCat, preserved on reset/restore, rotated on reinstall. Sent to linked Web Dashboard browsers (`meta.analyticsId`), which identify as the same person and user (one `$identify` per linked browser). |
 | `$firebaseAppInstanceId` | RevenueCat subscriber attribute, not a PostHog property          | Actual Firebase Analytics installation ID | Written after RevenueCat login and analytics readiness; acknowledged by the attributes endpoint before purchases/restores; production only; missing/failed writes retry.                                                                          |
 | `$posthogUserId`         | RevenueCat subscriber attribute matching the PostHog distinct ID | None                                      | Stable `appUserId`, uploaded with the explicit attributes request; RevenueCat falls back to the same app user ID when absent.                                                                                                                     |
+| `$fbAnonId`              | RevenueCat subscriber attribute, not a PostHog property          | Meta SDK anonymous install ID             | Only where Meta app events started, deleted in a consent region; uploaded only with the explicit attributes request (write-once in RevenueCat), for the RevenueCat Meta Ads integration (see Meta app events).                                    |
 | `platform`               | Person (`identify`)                                              | User property                             | `ios` or `android`.                                                                                                                                                                                                                               |
 | `first_app_open`         | Person (`$set_once`)                                             | None explicitly; GA4 has SDK `first_open` | From `settings.firstAppOpen`, including older installs.                                                                                                                                                                                           |
 | `features_used`          | Person (full list, written when it grows)                        | None explicitly                           | Every qualifying feature observed on this install; covers old and new installs.                                                                                                                                                                   |
@@ -3947,7 +3948,8 @@ RevenueCat remains the financial source of truth. App funnel success (`Pro Purch
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | App purchase completion              | `m2t_pro_purchase_completed` / `Pro Purchase Completed` carries advertised package `price`, `currency` and granted `period_type`; can include a trial or already-owned restore fallback.                                                                                                                                                                                                                                                                                                                                                                                   | Funnel only. No app `purchase`, `in_app_purchase`, `logTransaction`, PostHog revenue property or person revenue increment. Never sum package prices as revenue.                                                                                                                                                                         | [Paywall](apps/mobile/features/settings/screens/ProPaywallScreen.tsx), [purchase service](apps/mobile/services/revenueCat.native.ts)                                                                                                                                              |
 | RevenueCat → GA4                     | Production iOS stream `15759015760`, Firebase app `1:229377044166:ios:248d6777e3482dfe5cb1c7`; Android stream `15759032739`, app `1:229377044166:android:2efbd8e2ee9255355cb1c7`. Dedicated `RevenueCat Production iOS` / `RevenueCat Production Android` secrets exist only in GA4 and RevenueCat. Gross USD, purchased-currency option off, sandbox off, hashed email off. Web credentials and Firebase Extension webhook empty.                                                                                                                                         | Requires the real `$firebaseAppInstanceId`. Development iOS and the website are excluded. Client startup/foreground and purchase/restore sync the ID; missing or failed writes retry without denying Pro.                                                                                                                               | [Live Firebase integration](https://app.revenuecat.com/projects/03387b56/integrations/firebase), [native analytics](apps/mobile/services/analytics.native.ts), [official setup](https://www.revenuecat.com/docs/integrations/third-party-integrations/firebase-integration)       |
-| RevenueCat attribute acknowledgement | Keep the SDK’s local reserved attributes and POST `$firebaseAppInstanceId` and `$posthogUserId` to `https://api.revenuecat.com/v1/subscribers/{app_user_id}/attributes`, using the existing public platform SDK key and an encoded customer ID. Only HTTP 200 confirms this upload.                                                                                                                                                                                                                                                                                        | Abort and return after five seconds; failures retry without denying Pro. Customer-status reads start this work in the background and never fetch offerings. Purchase/restore waits for the bounded attempt. The SDK’s `syncAttributesAndOfferingsIfNeeded` can skip uploads or hide attribute errors and must not authorize the marker. | [Native RevenueCat service](apps/mobile/services/revenueCat.native.ts), [official attributes endpoint](https://www.revenuecat.com/docs/api-v1/customers#update-customer-attributes), [public-key attribute writes](https://www.revenuecat.com/docs/customers/customer-attributes) |
+| RevenueCat attribute acknowledgement | Keep the SDK’s local reserved attributes and POST `$firebaseAppInstanceId`, `$posthogUserId` and `$fbAnonId` (set where Meta app events started, `null` in a consent region; its write-once 400, code 8215 alone, also counts as acknowledged) to `https://api.revenuecat.com/v1/subscribers/{app_user_id}/attributes`, using the existing public platform SDK key and an encoded customer ID. Only HTTP 200 confirms this upload.                                                                                                                                         | Abort and return after five seconds; failures retry without denying Pro. Customer-status reads start this work in the background and never fetch offerings. Purchase/restore waits for the bounded attempt. The SDK’s `syncAttributesAndOfferingsIfNeeded` can skip uploads or hide attribute errors and must not authorize the marker. | [Native RevenueCat service](apps/mobile/services/revenueCat.native.ts), [official attributes endpoint](https://www.revenuecat.com/docs/api-v1/customers#update-customer-attributes), [public-key attribute writes](https://www.revenuecat.com/docs/customers/customer-attributes) |
+| RevenueCat → Meta Ads                | Conversions API to dataset `1697291618670199` (linked to Meta app `1607958107752114`): `StartTrial`, `Subscribe` (initial purchase, trial conversion, renewal) and `fb_mobile_purchase` (lifetime), gross revenue, funnel events off, no sandbox dataset, "Send events when ATT consent is not authorized" on. Only customers with `$fbAnonId` (see [Meta app events](#meta-app-events)); Meta's own automatic purchase logging stays off.                                                                                                                                 |
 | RevenueCat → PostHog                 | RevenueCat's native PostHog integration: US region, gross USD, default `rc_*` event names, subscriber attributes not sent as person properties (each would be a billable `$set`), paywall and web-funnel events off, no sandbox key. Distinct ID is `$posthogUserId` or the RevenueCat app user ID, both `m2t_<uuid>`. Each event updates the `rc_subscription_status` person property; events with revenue carry `revenue` (USD) and `currency`. Its API key is the public project token from PostHog → Settings → Project (`phc_zDp6…`, also in `constants/posthog.ts`). | Configured 2026-10-12 and confirmed the same day when a real App Store trial start arrived as `rc_trial_started_event`. A disabled "RevenueCat webhook" source in PostHog is a superseded first attempt; never enable it alongside the integration, or every event arrives twice. RevenueCat cannot backfill earlier charges.           | [Integration docs](https://www.revenuecat.com/docs/integrations/third-party-integrations/posthog)                                                                                                                                                                                 |
 | PostHog revenue analytics            | Configured with the four RevenueCat charge events (`rc_initial_purchase_event`, `rc_renewal_event`, `rc_trial_converted_event`, `rc_non_subscription_purchase_event`), `revenue` in USD and `product_id` as the product, test accounts filtered.                                                                                                                                                                                                                                                                                                                           | Shows only what RevenueCat's integration delivers; trials and cancellations are not revenue.                                                                                                                                                                                                                                            | PostHog → Revenue analytics                                                                                                                                                                                                                                                       |
 | RevenueCat → Mixpanel (retired)      | Deleted on 2026-10-12.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Historical Mixpanel revenue stays in project `4000816` and is not migrated.                                                                                                                                                                                                                                                             | None                                                                                                                                                                                                                                                                              |
@@ -4180,8 +4182,9 @@ Meta's SDK lets Ads Manager count the installs and app launches our Facebook
 and Instagram ads bring in, so a campaign shows a real cost per install and an
 App promotion campaign can optimize for installs. It is ad measurement, not a
 third analytics provider: the SDK sends only its own automatic install and
-app-launch events, and no custom event, property, `appUserId` or financial
-data ever goes to Meta.
+app-launch events, and no custom event, property or financial record ever
+goes to Meta. Trials and purchases reach Meta from RevenueCat's servers (see
+"RevenueCat Meta Ads" below), so Ads Manager can show what each ad earns.
 
 - **Meta app.** `Money2Time` (app ID `1607958107752114`) on
   developers.facebook.com, with the iOS bundle ID and App Store ID
@@ -4249,10 +4252,61 @@ data ever goes to Meta.
   the user typed.
 - **Meta-side settings.** In the app's dataset in Events Manager, automatic
   advanced matching and Event suggestions (codeless button events) are off.
-  In the app dashboard, automatic in-app purchase and subscription logging are
-  off on both platforms, so Meta gets no purchases. Turning them back on is
-  the first step towards purchase optimization, and it needs the privacy
-  label, Data safety and privacy policy changes for purchases.
+  In the app dashboard, automatic in-app purchase and subscription logging
+  stay off on both platforms: RevenueCat sends the purchases, and Meta's SDK
+  and RevenueCat share no event ID, so both on would count each purchase
+  twice. (Exception: from 2026-12-02 they are on until this release is live
+  in each store, so purchases from 1.9.1–1.9.3 reach Meta meanwhile. A
+  scheduled T3 task turns each platform's switch off once its store serves
+  the build with the RevenueCat link.)
+- **RevenueCat Meta Ads (trials and purchases).** RevenueCat's Meta Ads
+  integration (Conversions API) sends Meta each trial start (`StartTrial`),
+  subscription purchase, trial conversion and renewal (`Subscribe`) and
+  lifetime purchase (`fb_mobile_purchase`) from its servers, using what the
+  stores report.
+  - It sends only for customers with a `$fbAnonId`. `getMetaAttribution()`
+    ([services/metaAppEvents.ts](apps/mobile/services/metaAppEvents.ts))
+    decides it each launch:
+    - where Meta app events started, it is the module's `getAnonymousId()`;
+    - in the EEA, UK and Switzerland it is deleted (`null`), so a customer
+      who moved there, or restored a backup there, stops reaching Meta from
+      that launch;
+    - in development, preview and Play pre-launch builds it is left alone.
+  - [services/revenueCat.native.ts](apps/mobile/services/revenueCat.native.ts)
+    sends it only in the explicit attributes request, never through the
+    SDK's `setFBAnonymousID`. RevenueCat makes `$fbAnonId` write-once: while
+    it exists, sending it again, even with the same value, returns 400 with
+    error 8215 for that key, and the request's other attributes still save.
+    The app sends it on each launch (the synced state lives in memory), so it
+    counts that answer as acknowledged; the SDK's own batch would just log
+    the failure. A reinstall gets a new Meta ID, and RevenueCat keeps the
+    first one. Deleting with `null` works.
+  - On iOS, `collectDeviceIdentifiers` adds the IP and IDFV for Meta's match
+    (and a zeroed `$idfa`, which RevenueCat treats as missing). Android skips
+    it, because there it also collects the Android ID; Meta matches Android
+    on `anon_id`. The IP and IDFV ride on the SDK's own attribute sync, so
+    the first event after an install can reach Meta without them.
+  - The Meta calls are bounded (3 s), and a failure there never blocks the
+    Firebase and PostHog attributes, so a stalled Meta SDK cannot hold up a
+    purchase or restore.
+  - Meta side: dataset `Money2Time App` (`1697291618670199`) in the
+    `Money2Time` business portfolio (`1759546338350253`), linked to the Meta
+    app (which was added to the portfolio for that) and shared with the ad
+    account. Its Conversions API token is stored only in RevenueCat.
+  - RevenueCat side: Integrations → Meta Ads, Conversions API with that
+    dataset, "Send events when ATT consent is not authorized" on (the app
+    never asks for ATT), default event names, no sandbox dataset. Meta
+    receives the event, price, currency and product, `anon_id`, the IP, the
+    IDFV and a hashed app user ID (`external_id`).
+  - Apple's ATT rules: RevenueCat marks these iOS events as sent without
+    tracking consent, and Meta then limits them to aggregated measurement, as
+    it does for its own SDK's events. Joining purchases with the IDFV, IP and
+    a hashed user ID for ad measurement is close to Apple's definition of
+    tracking, though. If App Review or a privacy audit questions it, turn off
+    "Send events when ATT consent is not authorized" (iOS purchases then stop
+    reaching Meta) rather than answer "used to track" without an ATT prompt.
+  - iOS purchases still reach ads reporting only through Meta's aggregated
+    iOS 14+ measurement, so expect Android to match more of them.
 - **Privacy statements.** The website's privacy policy (Ad Measurement under
   Information We Collect, plus the Overview, the Third-Party Services table,
   Data Retention and Data Deletion) describes this. The store answers it
@@ -4269,6 +4323,10 @@ data ever goes to Meta.
     and Analytics, processed ephemerally: no, required (not optional),
     encrypted in transit. The Advertising ID declaration stays "No": the
     AD_ID permission is blocked.
+  - With RevenueCat Meta Ads, add Purchases → Purchase History on the App
+    Store (Third-Party Advertising and Developer's Advertising or Marketing,
+    not used to track) and Financial info → Purchase history on Google Play
+    (shared with Meta for Advertising or marketing and Analytics).
 - **Verification.** Set `EXPO_PUBLIC_META_APP_EVENTS_DEV=1` for Metro and
   launch the app. The SDK logs every request: on iOS, `FBSDKLog:` lines in the
   simulator log (`xcrun simctl --set ~/.simlock/devices/ios spawn <udid> log show --predicate 'process == "Money2Time"'`);

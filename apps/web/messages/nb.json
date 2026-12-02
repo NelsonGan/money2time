@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Personvernerklæring",
-    "lastUpdated": "Sist oppdatert: 25. november 2026",
+    "lastUpdated": "Sist oppdatert: 2. desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Oversikt",
         "paragraphs": [
           "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av Money2Time-teamet (vi, oss). Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (album.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
-          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook og Instagram, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri de økonomiske dataene dine."
+          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook og Instagram, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri transaksjonene eller andre økonomiske opplysninger du registrerer i appen."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Tilfeldig app-ID",
             "paragraphs": [
-              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
+              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Når RevenueCat rapporterer en prøveperiode eller et kjøp til Meta, sender den bare en tilslørt (hashet) form av den, som beskrevet under Annonsemåling. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Annonsemåling",
             "paragraphs": [
-              "Vi annonserer Money2Time på Facebook og Instagram. For å telle hvor mange installasjoner disse annonsene gir, inneholder appen på iOS og Android Metas programvare for apphendelser (app events), som forteller Meta når appen installeres og åpnes. Meta mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, tidssone og IP-adresse, og en identifikator som Metas programvare oppretter i appen. På Android kan programvaren også lese attribusjons-ID-en til Facebook-appen på enheten din og installasjonshenvisningen (install referrer) fra Google Play, slik at Meta kan se om installasjonen kom etter en av annonsene våre.",
-              "Meta mottar ikke den tilfeldige app-identifikatoren din, enhetens annonse-ID, navnet eller e-postadressen din, de økonomiske dataene dine eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Appen sender dem ikke fra en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
+              "Vi annonserer Money2Time på Facebook og Instagram. For å telle hvor mange installasjoner disse annonsene gir, inneholder appen på iOS og Android Metas programvare for apphendelser (app events), som forteller Meta når appen installeres og åpnes. Meta mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, tidssone og IP-adresse, og en identifikator som Metas programvare oppretter i appen. På Android kan programvaren også lese attribusjons-ID-en til Facebook-appen på enheten din og installasjonshenvisningen (install referrer) fra Google Play, slik at Meta kan se om installasjonen kom etter en av annonsene våre. Når du starter en gratis prøveperiode eller kjøper Money2Time Pro, forteller abonnementsleverandøren vår RevenueCat også Meta om det: om det var en prøveperiode, et abonnement, en fornyelse eller et engangskjøp, prisen, valutaen og produktet, identifikatoren som Metas programvare opprettet i appen, enhetens IP-adresse og, på iOS, appens leverandør-ID (vendor identifier), og en tilslørt (hashet) form av den tilfeldige app-identifikatoren din, slik at Meta kan se om kjøpet kom etter en av annonsene våre.",
+              "Meta mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Verken appen eller RevenueCat sender disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. Kjøp i appen og abonnementer",
         "paragraphs": [
           "Appen tilbyr et valgfritt premiumabonnement (Pro) som administreres gjennom RevenueCat. Betaling behandles av Apple eller Google. Vi mottar eller lagrer aldri betalingsinformasjonen din, kredittkortopplysninger eller passord for Apple ID/Google-konto.",
-          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på."
+          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på. På en enhet der appen sender data for annonsemåling til Meta, mottar RevenueCat også identifikatoren som Metas programvare opprettet i appen, og, på iOS, appens leverandør-ID, slik at den kan rapportere prøveperioder og kjøp til Meta som beskrevet under Annonsemåling."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Administrasjon av abonnement",
-              "Tilfeldig app-ID, abonnementsstatus"
+              "Tilfeldig app-ID, abonnementsstatus og identifikatoren opprettet av Metas programvare, IP-adresse og leverandør-ID på iOS, som den sender videre til Meta for å rapportere kjøp"
             ],
             [
               "Meta (Facebook og Instagram)",
-              "Måling av installasjoner fra annonsene våre",
-              "Installasjoner og åpninger av appen, enhetsinformasjon som modell, operativsystem og IP-adresse, en identifikator opprettet av Metas programvare"
+              "Måling av installasjoner og kjøp fra annonsene våre",
+              "Installasjoner og åpninger av appen, prøveperioder og kjøp med prisen, enhetsinformasjon som modell, operativsystem og IP-adresse, en identifikator opprettet av Metas programvare, en hashet tilfeldig app-ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

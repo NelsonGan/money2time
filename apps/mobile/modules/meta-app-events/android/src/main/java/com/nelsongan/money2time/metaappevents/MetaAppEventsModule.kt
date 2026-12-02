@@ -3,6 +3,7 @@ package com.nelsongan.money2time.metaappevents
 import android.app.Application
 import com.facebook.FacebookSdk
 import com.facebook.LoggingBehavior
+import com.facebook.appevents.AppEventsLogger
 import com.facebook.appevents.internal.ActivityLifecycleTracker
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -55,5 +56,12 @@ class MetaAppEventsModule : Module() {
 
     // Nothing to switch off: without `start()` the SDK never loads on Android.
     AsyncFunction("disable") {}
+
+    // RevenueCat's Meta Ads integration matches the trials and purchases it
+    // sends to Meta with this ID (`$fbAnonId`); only after `start()`.
+    AsyncFunction("getAnonymousId") {
+      val context = appContext.reactContext?.applicationContext
+      if (!started || context == null) null else AppEventsLogger.getAnonymousAppDeviceGUID(context)
+    }.runOnQueue(Queues.MAIN)
   }
 }
