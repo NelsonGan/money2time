@@ -11,9 +11,11 @@ import {
   loanRepaymentReporting,
   MAX_LOAN_TERM_MONTHS,
   overdueSince,
+  ownTransferRuleReporting,
   rateForInstalment,
   rateForTotalRepayable,
   totalRepayableFor,
+  transferRuleReporting,
 } from '~/features/loans/lib/loanMath';
 
 const BASE: LoanMathInput = {
@@ -1043,5 +1045,84 @@ describe('left to pay is the total less what has been paid', () => {
     });
     expect(progress.isPaidOff).toBe(true);
     expect(progress.leftToPay).toBe(0);
+  });
+});
+
+describe('transferRuleReporting', () => {
+  const debit = { type: 'debit' };
+  const loanDestination = (overrides: Record<string, unknown> = {}) => ({
+    type: 'loan',
+    loanCountAsExpense: true,
+    loanPaymentCategoryId: 'cat-bills',
+    ...overrides,
+  });
+
+  it("counts an ordinary transfer rule when the editor's switch is on", () => {
+    expect(transferRuleReporting(debit, { countsAsExpense: true, categoryId: 'cat-rent' })).toEqual(
+      { countsAsExpense: true, categoryId: 'cat-rent' },
+    );
+  });
+
+  it('counts with no category when none was picked', () => {
+    expect(transferRuleReporting(debit, { countsAsExpense: true })).toEqual({
+      countsAsExpense: true,
+      categoryId: null,
+    });
+  });
+
+  // A category left over from before the switch was turned off is not kept.
+  it('reports a plain transfer, with no category, when the switch is off', () => {
+    expect(
+      transferRuleReporting(debit, { countsAsExpense: false, categoryId: 'cat-rent' }),
+    ).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+
+  it('reports a plain transfer when the destination is unknown and nothing was ticked', () => {
+    expect(transferRuleReporting(null, {})).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+
+  // The switch is not offered on a loan's rule; the loan's setting wins.
+  it("follows the loan's setting into a loan, whatever the editor held", () => {
+    expect(transferRuleReporting(loanDestination(), { countsAsExpense: false })).toEqual({
+      countsAsExpense: true,
+      categoryId: 'cat-bills',
+    });
+    expect(
+      transferRuleReporting(loanDestination({ loanCountAsExpense: false }), {
+        countsAsExpense: true,
+        categoryId: 'cat-rent',
+      }),
+    ).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+});
+
+describe('ownTransferRuleReporting', () => {
+  const counted = { type: 'transfer', countsAsExpense: true, categoryId: 'cat-rent' };
+
+  it("is the rule's own setting when it pays an ordinary account", () => {
+    expect(ownTransferRuleReporting(counted, { type: 'debit' })).toEqual({
+      countsAsExpense: true,
+      categoryId: 'cat-rent',
+    });
+  });
+
+  // A loan's flag and category are the loan's: re-pointing the rule elsewhere
+  // must not carry them over (the review's re-point regression).
+  it('is none when the rule pays a loan, whose setting it carries', () => {
+    expect(ownTransferRuleReporting(counted, { type: 'loan', loanCountAsExpense: true })).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
+  });
+
+  it('is none when the destination is gone, or the rule is not a transfer', () => {
+    expect(ownTransferRuleReporting(counted, null)).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
+    expect(ownTransferRuleReporting({ ...counted, type: 'expense' }, { type: 'debit' })).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
   });
 });

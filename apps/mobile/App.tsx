@@ -118,7 +118,7 @@ import {
 import { ItemEditorScreen, ItemsScreen } from '~/features/items/screens';
 import { LedgerProGuard } from '~/features/ledgers/components/LedgerProGuard';
 import { LoanPayoffOverlay } from '~/features/loans/components';
-import { loanRepaymentReporting } from '~/features/loans/lib/loanMath';
+import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
@@ -3005,12 +3005,14 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
           // anyone wants. It also means a rule the borrower rebuilt by hand,
           // after deleting the one the loan set up, counts exactly like the
           // original instead of silently dropping out of their spending while
-          // the loan still says it counts. Re-pointing the rule away from the
-          // loan drops it, since it is no longer that loan's repayment.
-          const repaymentReporting = loanRepaymentReporting(
+          // the loan still says it counts. Any other transfer rule is reported
+          // the way the editor's "Count as expense" switch says, exactly as a
+          // one-off transfer is (the switch is not offered on a loan's rule).
+          const repaymentReporting = transferRuleReporting(
             transaction.type === 'transfer' && transaction.toAccountId
               ? accounts.find((account) => account.id === transaction.toAccountId)
               : null,
+            transaction,
           );
           const payload =
             transaction.type === 'transfer'
@@ -3066,7 +3068,14 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
               accountId: editingRule.accountId,
               fromAccountId: editingRule.fromAccountId,
               toAccountId: editingRule.toAccountId,
-              categoryId: editingRule.categoryId,
+              // A transfer rule opens with its own Count as expense setting,
+              // none when its flag and category are a loan's.
+              ...(editingRule.type === 'transfer'
+                ? ownTransferRuleReporting(
+                    editingRule,
+                    accounts.find((account) => account.id === editingRule.toAccountId),
+                  )
+                : { categoryId: editingRule.categoryId }),
               note: editingRule.note ?? '',
             }
           : undefined

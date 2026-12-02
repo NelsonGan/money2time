@@ -411,10 +411,15 @@ type SessionEvents = {
  * - `ended-album-delete`: changes nothing in what is sent; named so the
  *   phone's `meta.features` tells a page it deletes an album the user is no
  *   longer sharing (`module:album` delete), which an older app refuses.
+ * - `counted-transfer-rules`: changes nothing in what is sent; named so the
+ *   phone's `meta.features` tells a page that a recurring transfer rule may
+ *   carry `countsAsExpense` and its category (the editor's Count as expense
+ *   switch), which an older app refuses as unknown.
  */
 export const WANT_FEATURES = [
   'album-categories',
   'budget-currencies',
+  'counted-transfer-rules',
   'credit-due-days-after',
   'ended-album-delete',
   'shared-albums',

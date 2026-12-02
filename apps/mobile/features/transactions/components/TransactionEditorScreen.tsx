@@ -21,10 +21,12 @@ import {
   Receipt,
   Repeat,
   Settings2,
+  Tag,
   Timer,
   Trash2,
   Type,
   UsersRound,
+  Wallet,
 } from 'lucide-react-native';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -38,6 +40,7 @@ import {
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
+  Switch,
   TextInput,
   type TextInputInstance,
   useWindowDimensions,
@@ -73,6 +76,7 @@ import {
   Text,
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
+import { InfoTooltipButton } from '~/components/ui/info-tooltip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
@@ -4174,6 +4178,103 @@ export function TransactionEditorScreen({
                             </Text>
                           </View>
                         </SummaryRow>
+                        {/* Count as expense, and the category it is filed
+                            under: the one-off editor's options-panel switch,
+                            stamped onto every run. A rule paying into a loan
+                            follows the loan's own setting instead, so the
+                            switch is not offered there. */}
+                        {pageToAccount?.type !== 'loan' ? (
+                          <>
+                            <View className="h-[1px] bg-border/15 mx-4" />
+                            <SummaryRow
+                              label={I18n.t('transactions.editor.transfer_expense_label')}
+                              isActive={false}
+                              onPress={() => {
+                                clearActiveField();
+                                handleToggleTransferExpense();
+                              }}
+                              rightElement={null}
+                            >
+                              <View className="flex-row items-center justify-between">
+                                <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                                  <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
+                                    <Wallet size={13} color={themeColors.textMuted} />
+                                  </View>
+                                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                                    {I18n.t('transactions.editor.transfer_expense_label')}
+                                  </Text>
+                                  <InfoTooltipButton
+                                    title={I18n.t('transactions.editor.transfer_expense_label')}
+                                    infoTooltip={I18n.t(
+                                      'transactions.editor.transfer_expense_tooltip',
+                                    )}
+                                  />
+                                </View>
+                                <Switch
+                                  value={transferCountsAsExpense}
+                                  onValueChange={() => {
+                                    clearActiveField();
+                                    handleToggleTransferExpense();
+                                  }}
+                                  trackColor={{
+                                    false: `${themeColors.mutedForeground}40`,
+                                    true: themeColors.primary,
+                                  }}
+                                  ios_backgroundColor={`${themeColors.mutedForeground}40`}
+                                  thumbColor="#FFFFFF"
+                                  accessibilityLabel={I18n.t(
+                                    'transactions.editor.transfer_expense_label',
+                                  )}
+                                />
+                              </View>
+                            </SummaryRow>
+                            {transferCountsAsExpense ? (
+                              <>
+                                <View className="h-[1px] bg-border/15 mx-4" />
+                                <SummaryRow
+                                  label={I18n.t('transactions.editor.category')}
+                                  isActive={transferCategoryPickerVisible}
+                                  onPress={() => {
+                                    clearActiveField();
+                                    setTransferCategoryPickerVisible(true);
+                                  }}
+                                  rightElement={null}
+                                >
+                                  <View className="flex-row items-center justify-between">
+                                    <View className="flex-row items-center gap-2 flex-1 min-w-0">
+                                      <View className="w-7 h-7 rounded-full bg-secondary/60 items-center justify-center">
+                                        <Tag size={13} color={themeColors.textMuted} />
+                                      </View>
+                                      <Text variant="caption" tone="muted">
+                                        {I18n.t('transactions.editor.category')}
+                                      </Text>
+                                    </View>
+                                    <View className="flex-row items-center justify-end gap-1.5 max-w-[58%]">
+                                      {transferCategoryPreview ? (
+                                        <CategoryEmoji
+                                          icon={transferCategoryPreview.icon}
+                                          size={20}
+                                        />
+                                      ) : null}
+                                      <Text
+                                        variant="body"
+                                        numberOfLines={1}
+                                        ellipsizeMode="tail"
+                                        className={cn(
+                                          'text-right shrink',
+                                          transferCategoryPreview ? '' : 'text-muted-foreground/60',
+                                        )}
+                                      >
+                                        {transferCategoryPreview?.name ??
+                                          I18n.t('transactions.editor.choose_category')}
+                                      </Text>
+                                    </View>
+                                  </View>
+                                </SummaryRow>
+                              </>
+                            ) : null}
+                          </>
+                        ) : null}
                       </>
                     ) : null}
                   </>
