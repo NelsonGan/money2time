@@ -177,6 +177,13 @@ const ms = {
     reset_action: 'Padam & tukar',
   },
   news: {
+    groups_tab: {
+      title: 'Album kongsi kini dikenali sebagai Kumpulan',
+      groups: {
+        title: 'Album kongsi kini dikenali sebagai Kumpulan',
+        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di groups.money2time.com, dan pautan jemputan lama masih berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tag transaksi dengan lokasi',
       locations: {
@@ -185,10 +192,10 @@ const ms = {
       },
     },
     split_bills_album_icons: {
-      title: 'Album dikongsi dan bil dibahagi',
+      title: 'Kumpulan dan bil dibahagi',
       sharedAlbums: {
-        title: 'Kongsi album percutian dengan rakan',
-        body: 'Nak bercuti? Dalam Album Baharu, hidupkan Bahagi dengan rakan, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di album.money2time.com.',
+        title: 'Bahagi kos percutian dengan rakan dalam kumpulan',
+        body: 'Nak bercuti? Dalam Album, buka Kumpulan dan ketik + untuk memulakannya, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di groups.money2time.com.',
       },
       friendPaid: {
         title: 'Bahagi bil yang dibayar kawan',
@@ -518,6 +525,7 @@ const ms = {
       open_settle_up: 'Buka Hutang piutang',
       open_scan_receipt: 'Imbas resit',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Kumpulan',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -1124,7 +1132,7 @@ const ms = {
         me_label: 'Saya',
         person_placeholder: 'Nama rakan',
         choose_member: 'Pilih ahli',
-        no_members: 'Belum ada sesiapa menyertai album ini',
+        no_members: 'Belum ada sesiapa menyertai kumpulan ini',
         members_on_bill: '{{count}} daripada {{total}} orang',
         search_members: 'Cari ahli',
         sum_match: '{{sum}} daripada {{total}}',
@@ -1624,11 +1632,11 @@ const ms = {
     account_signed_out: 'Belum log masuk',
     account_signed_in_a11y: 'Log masuk sebagai {{email}}',
     account_sign_in_prompt:
-      'Log masuk untuk berkongsi album dan menyertai buku dikongsi. Data anda kekal di telefon ini sehingga anda menghidupkan Cloud Sync.',
+      'Log masuk untuk mencipta kumpulan dan menyertai buku dikongsi. Data anda kekal di telefon ini sehingga anda menghidupkan Cloud Sync.',
     account_faq: {
       what: {
         q: 'Apakah fungsi log masuk?',
-        a: 'Anda mendapat akaun untuk berkongsi album dan menyertai buku yang dikongsi orang lain dengan anda. Data anda kekal di telefon ini.',
+        a: 'Anda mendapat akaun untuk mencipta kumpulan dan menyertai buku yang dikongsi orang lain dengan anda. Data anda kekal di telefon ini.',
       },
       sync: {
         q: 'Adakah log masuk menyegerakkan data saya?',
@@ -1636,7 +1644,7 @@ const ms = {
       },
       pro: {
         q: 'Perlukah Pro untuk log masuk?',
-        a: 'Tidak. Log masuk, berkongsi album dan menyertai buku dikongsi adalah percuma. Pro untuk menyegerakkan data anda sendiri dan berkongsi buku.',
+        a: 'Tidak. Log masuk, mencipta kumpulan dan menyertai buku dikongsi adalah percuma. Pro untuk menyegerakkan data anda sendiri dan berkongsi buku.',
       },
       shared_pro: {
         q: 'Adakah buku yang dikongsi memerlukan Pro?',
@@ -2416,7 +2424,7 @@ const ms = {
     limit_live_earnings_auto_start:
       'Memulakan jam mengikut jadual ialah ciri Pro. Naik taraf dan syif anda bermula dengan sendirinya. Memulakan secara manual sentiasa percuma.',
     limit_album_categories:
-      'Menukar kategori album dikongsi ialah ciri Pro. Naik taraf untuk menukar nama, menambah atau membuangnya bagi semua orang dalam album.',
+      'Menukar kategori kumpulan ialah ciri Pro. Naik taraf untuk menukar nama, menambah atau membuangnya bagi semua orang dalam kumpulan.',
     limit_reimbursements:
       'Penjejakan bayaran balik ialah ciri Pro. Naik taraf untuk menanda perbelanjaan yang akan anda dapat semula.',
     limit_subcurrencies:
@@ -3043,11 +3051,12 @@ const ms = {
       empty_message: 'Tambah lokasi pada album untuk melihatnya pada glob dan peta.',
     },
     title: 'Album',
+    tab_groups: 'Kumpulan',
     active_label: 'Tambah transaksi baharu ke',
     active_sheet_title: 'Perjalanan aktif',
     active_none: 'Tiada',
     active_badge: 'Aktif',
-    synced_badge: 'Dikongsi',
+    synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
     edit_details_title: 'Edit perjalanan',
     start_date: 'Tarikh mula',
@@ -3062,7 +3071,7 @@ const ms = {
     transactions_selected: '{{count}} dipilih',
     transaction_count: '{{count}} transaksi',
     empty_title: 'Belum ada album',
-    empty_message: 'Kumpulkan transaksi daripada perjalanan atau acara dalam satu album.',
+    empty_message: 'Simpan transaksi daripada perjalanan atau acara bersama-sama dalam satu album.',
     edit_transactions_title: 'Edit transaksi',
     add_transactions_title: 'Tambah transaksi',
     remove_from_album: 'Buang dari album',
@@ -3079,12 +3088,11 @@ const ms = {
     delete_body:
       'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
     delete_body_member:
-      'Anda keluar daripada album dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan album dan bilnya. Untuk kekal di dalamnya, arkibkannya sahaja.',
+      'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Untuk kekal di dalamnya, arkibkannya sahaja.',
     delete_body_owner:
       'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Untuk meneruskannya, arkibkannya sahaja.',
     delete_body_ended:
-      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan album ini.',
-    deleting: 'Memadamkan album…',
+      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini.',
     cover_permission_title: 'Akses foto diperlukan',
     cover_permission_body: 'Benarkan akses foto untuk memilih imej kulit.',
     people: {
@@ -3095,24 +3103,35 @@ const ms = {
       left: 'Keluar',
       unnamed: 'Rakan',
       name_taken: 'Sudah ada orang dengan nama itu di sini.',
-      remove_joined_title: 'Keluarkan {{name}} daripada album?',
-      remove_joined_message: 'Dia tidak lagi menerima bil album ini. Bil yang ada namanya kekal.',
+      remove_joined_title: 'Keluarkan {{name}} daripada kumpulan?',
+      remove_joined_message:
+        'Dia tidak lagi menerima bil kumpulan ini. Bil yang ada namanya kekal.',
     },
     share: {
-      row: 'Bahagi dengan rakan',
-      caption: 'Semua orang nampak bil dan siapa berhutang kepada siapa.',
       link_note: 'Sah selama 24 jam. Sesiapa yang ada pautan ini boleh sertai.',
-      leave: 'Keluar album',
+      leave: 'Keluar kumpulan',
       leave_title: 'Keluar daripada {{name}}?',
       leave_message:
-        'Album dipindahkan ke Diarkibkan dan tidak lagi dikemas kini. Anda menyimpan transaksi anda, dan yang lain menyimpan album dan bilnya.',
-      end: 'Tamatkan album',
+        'Kumpulan dipindahkan ke Diarkibkan dan tidak lagi dikemas kini. Anda menyimpan transaksi anda, dan yang lain menyimpan kumpulan dan bilnya.',
+      end: 'Tamatkan kumpulan',
       end_title: 'Tamatkan {{name}} untuk semua orang?',
       end_message:
-        'Tiada sesiapa boleh menambah atau mengubah bilnya lagi. Semua orang menyimpan album dalam Diarkibkan, dengan transaksi dan baki hutang mereka seperti sedia ada.',
-      limit: 'Anda boleh kongsi sehingga {{max}} album pada satu masa.',
-      full: 'Sehingga {{max}} orang boleh sertai satu album.',
-      sign_in: 'Log masuk untuk berkongsi album ini.',
+        'Tiada sesiapa boleh menambah atau mengubah bilnya lagi. Semua orang menyimpan kumpulan dalam Diarkibkan, dengan transaksi dan baki hutang mereka seperti sedia ada.',
+      limit: 'Anda boleh mempunyai sehingga {{max}} kumpulan pada satu masa.',
+      full: 'Sehingga {{max}} orang boleh sertai satu kumpulan.',
+    },
+    groups: {
+      create_title: 'Kumpulan Baharu',
+      name_label: 'Nama kumpulan',
+      name_placeholder: 'cth. Bali dengan rakan',
+      empty_title: 'Belum ada kumpulan',
+      empty_message:
+        'Bahagi kos percutian dengan rakan. Semua orang menambah bil dan nampak siapa berhutang dengan siapa.',
+      sign_in: 'Log masuk untuk mencipta kumpulan.',
+      delete_title: 'Padam kumpulan?',
+      delete_body:
+        'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan kumpulan seperti sedia ada, arkibkannya sahaja.',
+      deleting: 'Memadamkan kumpulan…',
     },
     archive: {
       action: 'Arkibkan',
@@ -3123,7 +3142,7 @@ const ms = {
     ended: {
       label: 'Tidak dikongsi lagi',
       title: 'Tidak dikongsi lagi',
-      body: 'Anda telah keluar dari album ini, perkongsian telah tamat atau anda telah log keluar. Ia dikekalkan seperti sedia ada, bersama transaksi anda, dan tidak lagi dikemas kini. Log masuk semula atau sertai semula untuk mengembalikannya.',
+      body: 'Anda telah keluar dari kumpulan ini, kumpulan telah tamat atau anda telah log keluar. Ia dikekalkan seperti sedia ada, bersama transaksi anda, dan tidak lagi dikemas kini. Log masuk semula atau sertai semula untuk mengembalikannya.',
     },
     balances: {
       tab: 'Hutang piutang',
@@ -3142,20 +3161,20 @@ const ms = {
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
     join: {
-      title: 'Album kongsi',
-      own: 'Ini salah satu album anda sendiri.',
-      already: 'Anda sudah berada dalam album ini.',
-      main_shared: 'Buku utama anda dikongsi, jadi ia tidak boleh mengandungi album kongsi.',
-      unavailable: 'Album kongsi belum tersedia dalam versi ini.',
-      full: 'Album ini sudah penuh. Minta pemiliknya memberi ruang.',
+      title: 'Kumpulan',
+      own: 'Ini salah satu kumpulan anda sendiri.',
+      already: 'Anda sudah berada dalam kumpulan ini.',
+      main_shared: 'Buku utama anda dikongsi, jadi ia tidak boleh mengandungi kumpulan.',
+      unavailable: 'Kumpulan belum tersedia dalam versi ini.',
+      full: 'Kumpulan ini sudah penuh. Minta pemiliknya memberi ruang.',
     },
     bill: {
       delete_shared:
-        'Bil ini berada dalam album kongsi. Memadamnya akan membuangnya untuk semua orang.',
+        'Bil ini berada dalam kumpulan. Memadamnya akan membuangnya untuk semua orang.',
       delete_shared_paid:
-        'Bil ini berada dalam album kongsi dan ada bayaran. Memadamnya akan membuangnya untuk semua orang. Bayaran kekal, dan apa-apa yang sudah dibayar perlu dipulangkan.',
-      remove_shared: 'Bil ini berada dalam album kongsi. Ia akan dibuang untuk semua orang lain.',
-      shared_album: 'Album kongsi',
+        'Bil ini berada dalam kumpulan dan ada bayaran. Memadamnya akan membuangnya untuk semua orang. Bayaran kekal, dan apa-apa yang sudah dibayar perlu dipulangkan.',
+      remove_shared: 'Bil ini berada dalam kumpulan. Ia akan dibuang untuk semua orang lain.',
+      shared_album: 'Kumpulan',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Anda membayar {{amount}}',
       borrowed_tag: 'Anda meminjam',
@@ -3166,9 +3185,9 @@ const ms = {
         'Bayaran kekal. Jika sesuatu bahagian menjadi kurang daripada jumlah yang sudah dibayar, bezanya perlu dipulangkan.',
     },
     write: {
-      not_member: 'Anda tidak lagi dalam album ini, jadi anda tidak boleh mengubahnya.',
-      signed_out: 'Log masuk semula untuk mengubah album ini.',
-      failed: 'Tidak dapat menyimpan perubahan pada album ini. Cuba lagi.',
+      not_member: 'Anda tidak lagi dalam kumpulan ini, jadi anda tidak boleh mengubahnya.',
+      signed_out: 'Log masuk semula untuk mengubah kumpulan ini.',
+      failed: 'Tidak dapat menyimpan perubahan pada kumpulan ini. Cuba lagi.',
       debt_changed:
         'Hutang ini telah berubah sejak anda membukanya, jadi tiada apa yang direkodkan. Lihat semula.',
     },
@@ -3176,9 +3195,9 @@ const ms = {
     category_list: {
       title: 'Kategori',
       edit: 'Edit kategori',
-      info: 'Semua orang dalam album ini memfailkan bil mereka di bawah kategori ini, dalam aplikasi dan di web. Perubahan yang anda buat di sini sampai kepada semua. Jika anda membuang satu, bilnya berpindah ke {{other}}.',
+      info: 'Semua orang dalam kumpulan ini memfailkan bil mereka di bawah kategori ini, dalam aplikasi dan di web. Perubahan yang anda buat di sini sampai kepada semua. Jika anda membuang satu, bilnya berpindah ke {{other}}.',
       limit: 'Satu album boleh ada sehingga {{count}} kategori.',
-      remove_body: 'Bilnya berpindah ke {{other}} untuk semua orang dalam album ini.',
+      remove_body: 'Bilnya berpindah ke {{other}} untuk semua orang dalam kumpulan ini.',
     },
     categories: {
       food: 'Makanan',
@@ -3216,9 +3235,9 @@ const ms = {
       paid_even: '{{from}} membayar {{to}} {{money}} untuk menyelesaikan baki',
       undid_payment: '{{actor}} membatalkan bayaran {{money}} daripada {{from}} kepada {{to}}',
       undid_own_payment: '{{actor}} membatalkan bayaran {{money}} kepada {{to}}',
-      joined: '{{name}} menyertai album',
-      started: '{{name}} memulakan album',
-      left: '{{name}} meninggalkan album',
+      joined: '{{name}} menyertai kumpulan',
+      started: '{{name}} memulakan kumpulan',
+      left: '{{name}} meninggalkan kumpulan',
       renamed_member: '{{before}} kini bernama {{after}}',
       simplify_on: '{{actor}} menghidupkan Ringkaskan hutang kumpulan',
       simplify_off: '{{actor}} mematikan Ringkaskan hutang kumpulan',
@@ -3531,7 +3550,7 @@ const ms = {
     share_toggle: 'Kongsi buku ini',
     share_toggle_caption: 'Jemput sehingga {{max}} orang. Mereka tidak perlukan Pro.',
     needs_cloud_sync: 'Hidupkan Cloud Sync untuk berkongsi buku.',
-    has_shared_albums: 'Buku ini mempunyai album kongsi. Hentikan perkongsian album itu dahulu.',
+    has_shared_albums: 'Buku ini mempunyai kumpulan. Keluar atau tamatkan kumpulan itu dahulu.',
     limit_reached: 'Buat masa ini anda boleh berkongsi sehingga {{max}} buku.',
     share_failed:
       'Buku telah dicipta, tetapi perkongsian tidak bermula. Cuba lagi dari halaman Perkongsian buku itu.',

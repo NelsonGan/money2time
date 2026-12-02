@@ -52,7 +52,7 @@
       "description": "Scan med din telefon for at se dine Money2Time-data på en stor skærm: forbrug, formue, budgetter og de timer, der ligger bag hvert køb. End-to-end-krypteret, intet gemt online."
     },
     "album": {
-      "title": "Deltag i mit delte album · Money2Time",
+      "title": "Deltag i min gruppe · Money2Time",
       "description": "Del rejseudgifter med venner, og se hvem der skylder hvem. Gratis, direkte i din browser, ingen app nødvendig."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Pris i timer",
       "tutorials": "Vejledninger",
       "dashboard": "Webdashboard",
-      "albums": "Album"
+      "albums": "Grupper"
     }
   },
   "storeButtons": {
@@ -356,7 +356,7 @@
       {
         "title": "Overblik",
         "paragraphs": [
-          "Money2Time (appen) er en privatøkonomiapp, der omregner dit forbrug til tidsækvivalenter baseret på din timeløn. Den drives af Money2Time-teamet (vi, os). Denne politik forklarer, hvilke data appen, money2time.com, Webdashboardet (app.money2time.com) og delte albums på nettet (album.money2time.com) indsamler, hvordan de bruges, opbevares og deles, samt hvilke valg og rettigheder du har i forhold til disse data.",
+          "Money2Time (appen) er en privatøkonomiapp, der omregner dit forbrug til tidsækvivalenter baseret på din timeløn. Den drives af Money2Time-teamet (vi, os). Denne politik forklarer, hvilke data appen, money2time.com, Webdashboardet (app.money2time.com) og delte albums på nettet (groups.money2time.com) indsamler, hvordan de bruges, opbevares og deles, samt hvilke valg og rettigheder du har i forhold til disse data.",
           "Vi sælger ikke dine personlige eller finansielle data, og vi viser ikke annoncer. Den eneste måde, vi bruger data til annoncering på, er til at måle vores egne annoncer på Facebook og Instagram, som beskrevet under Annoncemåling nedenfor, og det omfatter aldrig de transaktioner eller andre finansielle oplysninger, du registrerer i appen."
         ]
       },
@@ -451,7 +451,7 @@
             "paragraphs": [
               "På money2time.com bruger vi PostHog og Google Analytics til at måle pseudonyme sidevisninger og et begrænset antal interaktioner, såsom klik på app-download, valg af vejledning og resultater fra kontaktformularen. Tjenesterne kan bruge browserlager eller cookies og behandle tekniske oplysninger, herunder omtrentlig region, enheds- og browsertype samt henvisende website. Bruger- og hændelsesdata i Google Analytics opbevares i op til 14 måneder.",
               "På Webdashboardet (app.money2time.com) måler de samme tjenester, hvilke dashboardsider du åbner, hvornår en browser forbindes, eller forbindelsen til den fjernes, om overførsler fra din telefon og ændringer, du foretager, lykkes, og hvornår en Pro-funktion tilbydes. Når din telefon har sendt sine data, knyttes disse hændelser til den telefons tilfældige app-identifikator, så din brug af dashboardet og appen tæller som én pseudonym bruger, indtil du fjerner forbindelsen til browseren. Dashboardet holder dette adskilt fra resten af money2time.com, så dine besøg på andre sider ikke knyttes til det. Dashboardets hændelser indeholder aldrig dine økonomiske data, og besøg på dashboardet optages aldrig som sessionsgengivelser.",
-              "På delte albums på nettet (album.money2time.com) måler de samme tjenester sidevisninger, logins og den anvendte loginmetode, tilmelding til et album, redigeringer og åbning af et album i appen. Disse hændelser indeholder aldrig dit navn, din e-mailadresse eller indholdet af dine albums, og besøg på albums optages aldrig som sessionsgengivelser.",
+              "På delte albums på nettet (groups.money2time.com) måler de samme tjenester sidevisninger, logins og den anvendte loginmetode, tilmelding til et album, redigeringer og åbning af et album i appen. Disse hændelser indeholder aldrig dit navn, din e-mailadresse eller indholdet af dine albums, og besøg på albums optages aldrig som sessionsgengivelser.",
               "PostHog kan også optage et lille udsnit af besøg på hjemmesiden som sessionsgengivelser, hvor alle formularfelter er skjult, og modtager en rapport, når der opstår en fejl på en side.",
               "Vi sender ikke indhold fra kontaktformularen, søgetekst i vejledninger, finansielle data, e-mailadresser, fulde URL-forespørgselsstrenge eller data til annoncering eller personalisering. Omdirigeringen /download føjer ikke din IP-adresse eller user-agent-streng til sin analysehændelse. Websiteanalyse indlæses ikke, når browserens Do Not Track-indstilling er aktiveret."
             ]
@@ -469,7 +469,7 @@
             "title": "Data, vi tilgår",
             "lists": [
               [
-                "Google-login (i appen og på album.money2time.com): dit Google-konto-ID, din e-mailadresse og om den er bekræftet, dit navn og adressen på dit profilbillede via scopene openid, email og profile.",
+                "Google-login (i appen og på groups.money2time.com): dit Google-konto-ID, din e-mailadresse og om den er bekræftet, dit navn og adressen på dit profilbillede via scopene openid, email og profile.",
                 "Google Drive (kun hvis du vælger Google Drive til sikkerhedskopier): når du forbinder Google Drive, logges du ind hos Google i appen med de samme scopes openid, email og profile, så appen kan vise, hvilken Google-konto dine sikkerhedskopier gemmes på, og scopet drive.file tilføjes, som kun giver appen mulighed for at se og administrere de sikkerhedskopifiler, den selv opretter. Appen kan ikke se andre filer i dit Drive. Disse profildata forbliver på din enhed, medmindre du også bruger dem til at logge ind på en Money2Time-konto."
               ]
             ]
@@ -531,7 +531,7 @@
           "Du kan sikkerhedskopiere dine data til Google Drive eller iCloud, manuelt eller automatisk hver dag. Sikkerhedskopier gemmes direkte fra din telefon på din egen Google Drive- eller iCloud-konto, og vi modtager dem aldrig. Du kan også når som helst eksportere alle dine data som en JSON-fil, der deles ved hjælp af din enheds indbyggede delingsfunktion, og importere en tidligere Money2Time-sikkerhedskopi eller data fra appen Money Manager. Import erstatter alle eksisterende data på din enhed.",
           "Webdashboardet er valgfrit. For at bruge det åbner du app.money2time.com på en computer og scanner den kode, den viser, med appen. Din telefon og den browser aftaler derefter en krypteringsnøgle, som kun de to har. Mens appens skærm Webdashboard og browseren begge er åbne, sender appen en kopi af dine data til browseren (de samme data som i en eksport, med de logoer, ikoner og forsidefotos, du har tilføjet, men ikke kvitteringsfotos eller betalings-QR-koder), krypteret end-to-end med AES-256-GCM. Dataene går gennem en server, vi driver på Cloudflare, som sender de krypterede data videre, efterhånden som de ankommer, og ikke gemmer dem. Vi kan ikke læse dem.",
           "Browseren beholder den seneste kopi, den har modtaget, stadig krypteret, i sit eget lager sammen med nøglen, indtil du fjerner forbindelsen i browseren eller i appen. Ændringer, du foretager i dashboardet, sendes tilbage til din telefon, krypteret på samme måde, og appen gemmer dem kun, mens dens skærm Webdashboard er åben, og kun fra en browser, du har givet tilladelse til at foretage ændringer. Din telefon fortæller også browseren, om du har Money2Time Pro, så den kan låse Pro-dashboards op, samt telefonens tilfældige app-identifikator til dashboardets brugsanalyse. Webdashboardet kræver ingen konto, og serveren, der sender dine data videre, registrerer ikke, hvilke telefoner og browsere der er forbundet.",
-          "På album.money2time.com kan du logge ind med Google eller en e-mailkode for at se og redigere de delte albums, du er medlem af. Webstedet holder dig logget ind med en sikker cookie i op til et år."
+          "På groups.money2time.com kan du logge ind med Google eller en e-mailkode for at se og redigere de delte albums, du er medlem af. Webstedet holder dig logget ind med en sikker cookie i op til et år."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
       "activity": {
         "title": "Aktivitet",
         "empty_title": "Ingen aktivitet endnu",
-        "empty_message": "Alle ændringer i dette album vises her.",
+        "empty_message": "Alle ændringer i denne gruppe vises her.",
         "you": "Du",
         "you_lower": "du",
         "untitled": "en regning",
@@ -1511,7 +1511,7 @@
         "category_renamed": "{actor} omdøbte kategorien {before} til {after}",
         "category_icon": "{actor} ændrede ikonet for {name}",
         "changed_bill": "{actor} ændrede {title}",
-        "changed_album": "{actor} ændrede albummet",
+        "changed_album": "{actor} ændrede gruppen",
         "your_share": "Din andel {money}",
         "your_share_change": "Din andel {before} → {after}",
         "your_share_gone": "Din andel på {money} er væk",
@@ -1519,9 +1519,9 @@
         "paid_even": "{from} betalte {to} {money} for at udligne",
         "undid_payment": "{actor} fortrød, at {from} betalte {to} {money}",
         "undid_own_payment": "{actor} fortrød sin betaling til {to} på {money}",
-        "joined": "{name} kom med i albummet",
-        "started": "{name} oprettede albummet",
-        "left": "{name} forlod albummet",
+        "joined": "{name} kom med i gruppen",
+        "started": "{name} oprettede gruppen",
+        "left": "{name} forlod gruppen",
         "renamed_member": "{before} hedder nu {after}",
         "simplify_on": "{actor} slog Forenkl gruppegæld til",
         "simplify_off": "{actor} slog Forenkl gruppegæld fra",
@@ -1642,8 +1642,8 @@
       "nudgeLarge": "Det er {hours} af din arbejdstid",
       "amountLocked": "Dette beløb er knyttet til en deling eller en refusion. Ret det i appen.",
       "friendPaid": "{name} betalte denne regning. Ret den i appen.",
-      "groupBill": "Regningen er i et delt album. Ret den i appen.",
-      "groupBills": "Nogle af disse er i et delt album. Ret dem i appen.",
+      "groupBill": "Regningen er i en gruppe. Ret den i appen.",
+      "groupBills": "Nogle af disse er i en gruppe. Ret dem i appen.",
       "hideBalances": "Skjul saldoer",
       "showBalances": "Vis saldoer",
       "savingsGoals": "Opsparingsmål",
@@ -1774,7 +1774,7 @@
         "next": "Næste",
         "deleteTitle": "Slet album?",
         "deleteBody": "Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér albummet i appen i stedet, hvis du vil beholde det, som det er.",
-        "deleteEndedBody": "Det slettes fra din telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder albummet.",
+        "deleteEndedBody": "Den slettes fra din telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder gruppen.",
         "endedNote": "Ikke længere delt: bevaret, som det var, og kan ikke ændres.",
         "noAlbums": "Ingen album endnu",
         "appOnlyHint": "Tilføj et coverbillede eller en placering i appen.",
@@ -2178,7 +2178,7 @@
         "untitledBill": "Delregning",
         "paidTitle": "Betalt tilbage",
         "personPaid": "{name} betalte",
-        "sharedAlbum": "Delt album",
+        "sharedAlbum": "Gruppe",
         "undoTitle": "Markér denne andel som ubetalt?",
         "undoBody": "Beløbet skyldes dig igen, og udgiften stiger med dette beløb. En tilbagebetaling til en anden konto fjernes.",
         "itemizedTotal": "I alt: {sum}",
@@ -2246,14 +2246,14 @@
       },
       "notePlaceholder": "Ny note. Lad feltet stå tomt for at rydde den.",
       "sharedBill": {
-        "intro": "I det delte album {album}: alle i det kan ændre denne regning. Kategori, konto, detaljer og humør forbliver dine.",
-        "introCategories": "I det delte album {album}: alle i det kan ændre denne regning, også kategorien. Konto, detaljer og humør forbliver dine.",
+        "intro": "I gruppen {album}: alle i den kan ændre denne regning. Kategori, konto, detaljer og humør forbliver dine.",
+        "introCategories": "I gruppen {album}: alle i den kan ændre denne regning, også kategorien. Konto, detaljer og humør forbliver dine.",
         "paidBy": "Betalt af",
         "splitBetween": "Delt mellem",
-        "nobodyElse": "Del den med en anden i albummet, eller lad en anden betale.",
-        "deleteBody": "Denne regning er i et delt album. Sletter du den, forsvinder den for alle. Betalinger på den bliver, og det allerede betalte skal betales tilbage.",
-        "deleteSome": "Nogle af dem er i et delt album. Sletter du dem, forsvinder de for alle; betalinger på dem bliver.",
-        "payments": "Betalinger på en regning i et delt album registreres i appen.",
+        "nobodyElse": "Del den med en anden i gruppen, eller lad en anden betale.",
+        "deleteBody": "Denne regning er i en gruppe. Sletter du den, forsvinder den for alle. Betalinger på den bliver, og det allerede betalte skal betales tilbage.",
+        "deleteSome": "Nogle af dem er i en gruppe. Sletter du dem, forsvinder de for alle; betalinger på dem bliver.",
+        "payments": "Betalinger på en regning i en gruppe registreres i appen.",
         "accountOthers": "Nogle af dem har en anden betalt. De kommer på en af dine konti, når du har betalt tilbage."
       }
     },
@@ -2376,7 +2376,7 @@
     }
   },
   "album": {
-    "untitled": "Delt album",
+    "untitled": "Gruppe",
     "someone": "Nogen",
     "cancel": "Annuller",
     "save": "Gem",
@@ -2416,20 +2416,20 @@
       "wrongCode": "Koden virkede ikke. Tjek den, eller send en ny."
     },
     "home": {
-      "title": "Dine delte album",
+      "title": "Dine grupper",
       "landingTitle": "Del rejseudgifter med venner",
       "landingBody": "Tilføj det, du har betalt, se hvem der skylder hvem, og afregn. Gratis, direkte her i din browser.",
-      "emptyTitle": "Ingen delte album endnu",
-      "emptyBody": "Åbn det invitationslink, en ven har sendt dig, for at blive en del af vedkommendes album. Album oprettes i Money2Time-appen.",
+      "emptyTitle": "Ingen grupper endnu",
+      "emptyBody": "Åbn det invitationslink, en ven har sendt dig, for at blive en del af vedkommendes gruppe. Grupper oprettes i Money2Time-appen.",
       "yours": "Dit"
     },
     "join": {
-      "eyebrow": "Delt album",
+      "eyebrow": "Gruppe",
       "invitedBy": "{name} har inviteret dig til at dele regninger",
       "signInTitle": "Log ind for at deltage",
       "signInBody": "Gratis og uden app: Alt virker lige her.",
-      "nameLabel": "Dit navn i dette album",
-      "join": "Deltag i album",
+      "nameLabel": "Dit navn i denne gruppe",
+      "join": "Deltag i gruppe",
       "signedInAs": "Logget ind som {email}.",
       "haveApp": "Har du Money2Time-appen?",
       "openInApp": "Åbn i appen",
@@ -2437,7 +2437,7 @@
       "expiredBody": "Invitationslinks virker i 24 timer. Bed {name} om at sende et nyt.",
       "ledgerTitle": "Dette link er til et delt regnskab",
       "ledgerBody": "Delte regnskaber findes kun i Money2Time-appen. Åbn linket der for at deltage.",
-      "full": "Dette album er fuldt. Bed ejeren om at gøre plads."
+      "full": "Denne gruppe er fuld. Bed ejeren om at gøre plads."
     },
     "joined": {
       "eyebrow": "Du er med",
@@ -2447,19 +2447,19 @@
     },
     "app": {
       "title": "Hent Money2Time-appen",
-      "body": "Log ind med den samme konto, så følger dine delte album med, inklusive alt det, du har tilføjet her."
+      "body": "Log ind med den samme konto, så følger dine grupper med, inklusive alt det, du har tilføjet her."
     },
     "banner": {
       "title": "Nemmere i appen",
-      "body": "Samme konto, samme album",
+      "body": "Samme konto, samme grupper",
       "get": "Hent",
       "dismiss": "Ikke nu"
     },
     "album": {
-      "sections": "Albummets sektioner",
-      "signInTitle": "Log ind for at se dette album",
+      "sections": "Gruppens sektioner",
+      "signInTitle": "Log ind for at se denne gruppe",
       "signInBody": "Brug den konto, du deltog med.",
-      "goneTitle": "Du er ikke med i dette album",
+      "goneTitle": "Du er ikke med i denne gruppe",
       "goneBody": "Det er måske blevet slettet, eller du har forladt det eller er blevet fjernet. Bed om et nyt invitationslink for at deltage igen."
     },
     "people": {
@@ -2473,20 +2473,20 @@
       "yourName": "Dit navn",
       "nameTaken": "En person her har allerede det navn.",
       "invite": "Invitationslink",
-      "inviteInfo": "Alle med dette link kan deltage i albummet. Det virker i 24 timer; Nyt link stopper det gamle med det samme.",
-      "inviteShareTitle": "Deltag i mit delte album",
+      "inviteInfo": "Alle med dette link kan deltage i gruppen. Det virker i 24 timer; Nyt link stopper det gamle med det samme.",
+      "inviteShareTitle": "Deltag i min gruppe",
       "share": "Del",
       "copy": "Kopier",
       "copied": "Kopieret",
       "newLink": "Nyt link",
       "simplify": "Forenkl gruppens gæld",
       "simplifyInfo": "Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler eller får mere i alt.",
-      "leave": "Forlad album",
+      "leave": "Forlad gruppe",
       "leaveTitle": "Forlad {name}?",
-      "leaveBody": "Dine regninger bliver i albummet for de andre, og du kan ikke længere ændre det.",
+      "leaveBody": "Dine regninger bliver i gruppen for de andre, og du kan ikke længere ændre den.",
       "remove": "Fjern",
-      "removeTitle": "Fjern {name} fra albummet?",
-      "removeBody": "De får ikke længere albummets regninger. De regninger, de står på, bliver."
+      "removeTitle": "Fjern {name} fra gruppen?",
+      "removeBody": "De får ikke længere gruppens regninger. De regninger, de står på, bliver."
     },
     "bill": {
       "add": "Tilføj regning",
@@ -2495,7 +2495,7 @@
       "view": "Regning",
       "amount": "Beløb",
       "currency": "Valuta",
-      "inThisAlbum": "I dette album",
+      "inThisAlbum": "I denne gruppe",
       "allCurrencies": "Alle valutaer",
       "note": "Hvad var det til?",
       "notePlaceholder": "Hvad var det til?",
@@ -2508,13 +2508,13 @@
       "deleted": "Regning slettet",
       "delete": "Slet",
       "deleteTitle": "Slet denne regning?",
-      "deleteBody": "Den fjernes for alle i albummet.",
-      "deleteBodyPaid": "Den fjernes for alle i albummet. Betalingerne på den bliver stående, og det, der allerede er betalt, skal betales tilbage.",
+      "deleteBody": "Den fjernes for alle i gruppen.",
+      "deleteBodyPaid": "Den fjernes for alle i gruppen. Betalingerne på den bliver stående, og det, der allerede er betalt, skal betales tilbage.",
       "paidEditTitle": "Regningen har betalinger",
       "paidEditBody": "Betalingerne bliver stående. Bliver en andel mindre end det, der allerede er betalt, skal forskellen betales tilbage.",
       "payments": "Betalinger",
       "paymentLine": "{from} betalte {to} {amount}",
-      "shared": "Delt album",
+      "shared": "Gruppe",
       "untitled": "Regning",
       "paidTotal": "{name} betalte {amount}",
       "youPaidTotal": "Du betalte {amount}",
@@ -2591,11 +2591,11 @@
       "networkTitle": "Du ser ud til at være offline",
       "rateLimited": "For mange forsøg. Vent et minut, og prøv igen.",
       "captcha": "Vi kunne ikke bekræfte anmodningen. Genindlæs siden, og prøv igen.",
-      "signedOut": "Log ind igen for at ændre albummet.",
-      "notMember": "Du er ikke længere med i albummet, så du kan ikke ændre det.",
-      "busy": "En anden ændrer albummet lige nu. Prøv igen om lidt.",
-      "stale": "Nogen ændrede albummet, mens du var her. Se det igennem nu, og prøv igen.",
-      "saveFailed": "Ændringen i albummet kunne ikke gemmes. Prøv igen."
+      "signedOut": "Log ind igen for at ændre gruppen.",
+      "notMember": "Du er ikke længere med i gruppen, så du kan ikke ændre den.",
+      "busy": "En anden ændrer gruppen lige nu. Prøv igen om lidt.",
+      "stale": "Nogen ændrede gruppen, mens du var her. Se den igennem nu, og prøv igen.",
+      "saveFailed": "Ændringen i gruppen kunne ikke gemmes. Prøv igen."
     }
   }
 }

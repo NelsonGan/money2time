@@ -52,7 +52,7 @@
       "description": "Escanea con tu móvil para ver tus datos de Money2Time en una pantalla grande: gastos, patrimonio neto, presupuestos y las horas detrás de cada compra. Cifrado de extremo a extremo, sin guardar nada en línea."
     },
     "album": {
-      "title": "Únete a mi álbum compartido · Money2Time",
+      "title": "Únete a mi grupo · Money2Time",
       "description": "Divide los gastos del viaje y mira quién debe a quién. Gratis, en tu navegador, sin necesidad de app."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Precio en horas",
       "tutorials": "Tutoriales",
       "dashboard": "Panel web",
-      "albums": "Álbumes"
+      "albums": "Grupos"
     }
   },
   "storeButtons": {
@@ -356,7 +356,7 @@
       {
         "title": "Resumen",
         "paragraphs": [
-          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona el equipo de Money2Time (nosotros). Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (album.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
+          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona el equipo de Money2Time (nosotros). Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (groups.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
           "No vendemos tus datos personales ni financieros, y no mostramos anuncios. La única forma en que usamos datos con fines publicitarios es para medir nuestros propios anuncios en Facebook e Instagram, como se describe más abajo en Medición de anuncios, y eso nunca incluye las transacciones ni otros registros financieros que guardas en la App."
         ]
       },
@@ -451,7 +451,7 @@
             "paragraphs": [
               "En money2time.com usamos PostHog y Google Analytics para medir visitas de página seudónimas y un conjunto limitado de interacciones, como clics para descargar la app, selección de tutoriales y resultados del formulario de contacto. Estos servicios pueden usar el almacenamiento del navegador o cookies y procesar información técnica, como la región aproximada, el tipo de dispositivo y navegador y el sitio de referencia. Los datos de usuarios y eventos de Google Analytics se conservan hasta 14 meses.",
               "En el Panel web (app.money2time.com), los mismos servicios miden qué páginas del panel abres, cuándo se vincula o desvincula un navegador, si las transferencias desde tu móvil y los cambios que haces se completan, y cuándo se ofrece una función Pro. Una vez que tu móvil ha enviado sus datos, estos eventos se vinculan al identificador aleatorio de la App de ese móvil, de modo que tu uso del panel y de la app cuenta como un único usuario seudónimo hasta que desvincules el navegador. El panel mantiene esto separado del resto de money2time.com, así que tus visitas a otras páginas no se vinculan con él. Los eventos del panel nunca incluyen tus datos financieros, y las visitas al panel nunca se graban como repeticiones de sesión.",
-              "En los álbumes compartidos en la web (album.money2time.com), los mismos servicios miden las visitas a páginas, los inicios de sesión y el método de inicio de sesión utilizado, la unión a un álbum, las ediciones y la apertura de un álbum en la App. Estos eventos nunca incluyen tu nombre, tu dirección de correo electrónico ni el contenido de tus álbumes, y las visitas a los álbumes nunca se graban como repeticiones de sesión.",
+              "En los álbumes compartidos en la web (groups.money2time.com), los mismos servicios miden las visitas a páginas, los inicios de sesión y el método de inicio de sesión utilizado, la unión a un álbum, las ediciones y la apertura de un álbum en la App. Estos eventos nunca incluyen tu nombre, tu dirección de correo electrónico ni el contenido de tus álbumes, y las visitas a los álbumes nunca se graban como repeticiones de sesión.",
               "PostHog también puede grabar una pequeña muestra de visitas al sitio web como repeticiones de sesión con todos los campos de formulario ocultos, y recibe un informe cuando se produce un error en una página.",
               "No enviamos el contenido del formulario de contacto, el texto de búsqueda de tutoriales, datos financieros, direcciones de correo electrónico, cadenas de consulta completas de URL ni datos para publicidad o personalización. La redirección /download no añade tu dirección IP ni la cadena de agente de usuario a su evento analítico. La analítica del sitio no se carga cuando la opción Do Not Track del navegador está activada."
             ]
@@ -469,7 +469,7 @@
             "title": "Datos a los que accedemos",
             "lists": [
               [
-                "Inicio de sesión con Google (en la App y en album.money2time.com): el ID de tu cuenta de Google, tu dirección de correo electrónico y si está verificada, tu nombre y la dirección de tu foto de perfil, mediante los ámbitos openid, email y profile.",
+                "Inicio de sesión con Google (en la App y en groups.money2time.com): el ID de tu cuenta de Google, tu dirección de correo electrónico y si está verificada, tu nombre y la dirección de tu foto de perfil, mediante los ámbitos openid, email y profile.",
                 "Google Drive (solo si eliges Google Drive para las copias de seguridad): al conectar Google Drive, inicias sesión con Google en la App con los mismos ámbitos openid, email y profile, para que la App pueda mostrar a qué cuenta de Google van tus copias de seguridad, y se añade el ámbito drive.file, que permite a la App ver y gestionar únicamente los archivos de copia de seguridad que crea. La App no puede ver ningún otro archivo de tu Drive. Estos datos de perfil permanecen en tu dispositivo, salvo que también los uses para iniciar sesión en una cuenta de Money2Time."
               ]
             ]
@@ -531,7 +531,7 @@
           "Puedes hacer copias de seguridad de tus datos en Google Drive o iCloud, de forma manual o automática cada día. Las copias de seguridad se guardan desde tu móvil directamente en tu propia cuenta de Google Drive o iCloud, y nunca las recibimos. También puedes exportar todos tus datos como archivo JSON en cualquier momento, que se comparte mediante la funcionalidad nativa para compartir de tu dispositivo, e importar una copia de seguridad anterior de Money2Time o datos de la app Money Manager. La importación reemplaza todos los datos existentes en tu dispositivo.",
           "El Panel web es opcional. Para usarlo, abres app.money2time.com en un ordenador y escaneas con la App el código que muestra. Tu móvil y ese navegador acuerdan entonces una clave de cifrado que solo tienen los dos. Mientras la pantalla Panel web de la App y el navegador están abiertos a la vez, la App envía al navegador una copia de tus datos (los mismos datos que una exportación, con los logotipos, iconos y fotos de portada que hayas añadido, pero sin fotos de recibos ni códigos QR de pago), cifrada de extremo a extremo con AES-256-GCM. Viaja a través de un servidor que operamos en Cloudflare, el cual hace pasar los datos cifrados a medida que llegan y no los almacena. No podemos leerlos.",
           "El navegador conserva la última copia que recibió, todavía cifrada, en su propio almacenamiento junto con la clave, hasta que lo desvincules en el navegador o en la App. Los cambios que haces en el panel vuelven a tu móvil, cifrados de la misma manera, y la App solo los guarda mientras su pantalla Panel web está abierta y únicamente si proceden de un navegador al que hayas permitido hacer cambios. Tu móvil también le indica al navegador si tienes Money2Time Pro, para que pueda desbloquear los paneles Pro, y su identificador aleatorio de la App, para las analíticas de uso del panel. El Panel web no necesita cuenta, y el servidor que transmite tus datos no guarda ningún registro de qué móviles y navegadores están vinculados.",
-          "En album.money2time.com puedes iniciar sesión con Google o con un código enviado por correo electrónico para ver y editar los álbumes compartidos de los que formas parte. El sitio mantiene tu sesión iniciada con una cookie segura durante un máximo de un año."
+          "En groups.money2time.com puedes iniciar sesión con Google o con un código enviado por correo electrónico para ver y editar los álbumes compartidos de los que formas parte. El sitio mantiene tu sesión iniciada con una cookie segura durante un máximo de un año."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
       "activity": {
         "title": "Actividad",
         "empty_title": "Aún no hay actividad",
-        "empty_message": "Cada cambio que alguien haga en este álbum aparece aquí.",
+        "empty_message": "Cada cambio que alguien haga en este grupo aparece aquí.",
         "you": "Tú",
         "you_lower": "tú",
         "untitled": "un gasto",
@@ -1511,7 +1511,7 @@
         "category_renamed": "{actor} cambió el nombre de la categoría {before} a {after}",
         "category_icon": "{actor} cambió el icono de {name}",
         "changed_bill": "{actor}: cambió {title}",
-        "changed_album": "{actor}: cambió el álbum",
+        "changed_album": "{actor}: cambió el grupo",
         "your_share": "Tu parte {money}",
         "your_share_change": "Tu parte {before} → {after}",
         "your_share_gone": "Tu parte de {money} ya no está",
@@ -1519,9 +1519,9 @@
         "paid_even": "{from} → {to}: {money} pagado para igualar",
         "undid_payment": "{actor}: deshizo el pago {from} → {to} de {money}",
         "undid_own_payment": "{actor}: pago a {to} de {money} deshecho",
-        "joined": "{name} se unió al álbum",
-        "started": "{name} creó el álbum",
-        "left": "{name} salió del álbum",
+        "joined": "{name} se unió al grupo",
+        "started": "{name} creó el grupo",
+        "left": "{name} salió del grupo",
         "renamed_member": "{before} ahora es {after}",
         "simplify_on": "{actor}: activó Simplificar deudas",
         "simplify_off": "{actor}: desactivó Simplificar deudas",
@@ -1642,8 +1642,8 @@
       "nudgeLarge": "Eso son {hours} de tu tiempo laboral",
       "amountLocked": "Este importe está vinculado a una división o a un reembolso. Cámbialo en la app.",
       "friendPaid": "{name} pagó esta cuenta. Cámbiala en la app.",
-      "groupBill": "Esta cuenta está en un álbum compartido. Cámbiala en la app.",
-      "groupBills": "Algunos de estos están en un álbum compartido. Cámbialos en la app.",
+      "groupBill": "Esta cuenta está en un grupo. Cámbiala en la app.",
+      "groupBills": "Algunos de estos están en un grupo. Cámbialos en la app.",
       "hideBalances": "Ocultar saldos",
       "showBalances": "Mostrar saldos",
       "savingsGoals": "Metas de ahorro",
@@ -1774,7 +1774,7 @@
         "next": "Siguiente",
         "deleteTitle": "¿Eliminar álbum?",
         "deleteBody": "Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el álbum tal como está, archívalo en la app en su lugar.",
-        "deleteEndedBody": "Se elimina de tu teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el álbum.",
+        "deleteEndedBody": "Se elimina de tu teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo.",
         "endedNote": "Ya no se comparte: se conserva tal como estaba y no se puede cambiar.",
         "noAlbums": "Aún no hay álbumes",
         "appOnlyHint": "Añade una foto de portada o una ubicación en la app.",
@@ -2178,7 +2178,7 @@
         "untitledBill": "Cuenta dividida",
         "paidTitle": "Devuelto",
         "personPaid": "{name} pagó",
-        "sharedAlbum": "Álbum compartido",
+        "sharedAlbum": "Grupo",
         "undoTitle": "¿Marcar esta parte como no pagada?",
         "undoBody": "Vuelve a deberse y el gasto sube de nuevo por este monto. Se elimina la transferencia de devolución a otra cuenta.",
         "itemizedTotal": "Total: {sum}",
@@ -2246,14 +2246,14 @@
       },
       "notePlaceholder": "Nueva nota. Déjala vacía para borrarla.",
       "sharedBill": {
-        "intro": "En el álbum compartido {album}: cualquiera puede cambiar este gasto. Su categoría, cuenta, detalles y estado de ánimo siguen siendo tuyos.",
-        "introCategories": "En el álbum compartido {album}: cualquiera puede cambiar este gasto, también su categoría. Su cuenta, detalles y estado de ánimo siguen siendo tuyos.",
+        "intro": "En el grupo {album}: cualquiera puede cambiar este gasto. Su categoría, cuenta, detalles y estado de ánimo siguen siendo tuyos.",
+        "introCategories": "En el grupo {album}: cualquiera puede cambiar este gasto, también su categoría. Su cuenta, detalles y estado de ánimo siguen siendo tuyos.",
         "paidBy": "Pagado por",
         "splitBetween": "Dividido entre",
-        "nobodyElse": "Divídelo con alguien más del álbum o haz que otra persona lo pague.",
-        "deleteBody": "Este gasto está en un álbum compartido. Si lo eliminas, desaparece para todos. Sus pagos se quedan, y lo ya pagado se debe devolver.",
-        "deleteSome": "Algunos están en un álbum compartido. Si los eliminas, desaparecen para todos; sus pagos se quedan.",
-        "payments": "Los pagos de un gasto de un álbum compartido se registran en la app.",
+        "nobodyElse": "Divídelo con alguien más del grupo o haz que otra persona lo pague.",
+        "deleteBody": "Este gasto está en un grupo. Si lo eliminas, desaparece para todos. Sus pagos se quedan, y lo ya pagado se debe devolver.",
+        "deleteSome": "Algunos están en un grupo. Si los eliminas, desaparecen para todos; sus pagos se quedan.",
+        "payments": "Los pagos de un gasto de un grupo se registran en la app.",
         "accountOthers": "Algunos los pagó otra persona. Pasan a una de tus cuentas cuando se lo devuelvas."
       }
     },
@@ -2376,7 +2376,7 @@
     }
   },
   "album": {
-    "untitled": "Álbum compartido",
+    "untitled": "Grupo",
     "someone": "Alguien",
     "cancel": "Cancelar",
     "save": "Guardar",
@@ -2416,20 +2416,20 @@
       "wrongCode": "Ese código no ha funcionado. Revísalo o pide uno nuevo."
     },
     "home": {
-      "title": "Tus álbumes compartidos",
+      "title": "Tus grupos",
       "landingTitle": "Divide los gastos del viaje con amigos",
       "landingBody": "Añade lo que pagaste, mira quién debe a quién y salda cuentas. Gratis, aquí mismo en tu navegador.",
-      "emptyTitle": "Aún no hay álbumes compartidos",
-      "emptyBody": "Abre el enlace de invitación que te envió un amigo para unirte a su álbum. Los álbumes se crean en la app Money2Time.",
+      "emptyTitle": "Aún no hay grupos",
+      "emptyBody": "Abre el enlace de invitación que te envió un amigo para unirte a su grupo. Los grupos se crean en la app Money2Time.",
       "yours": "Tuyo"
     },
     "join": {
-      "eyebrow": "Álbum compartido",
+      "eyebrow": "Grupo",
       "invitedBy": "{name} te invita a dividir cuentas",
       "signInTitle": "Inicia sesión para unirte",
       "signInBody": "Gratis y sin app: todo funciona aquí mismo.",
-      "nameLabel": "Tu nombre en este álbum",
-      "join": "Unirme al álbum",
+      "nameLabel": "Tu nombre en este grupo",
+      "join": "Unirme al grupo",
       "signedInAs": "Sesión iniciada como {email}.",
       "haveApp": "¿Tienes la app Money2Time?",
       "openInApp": "Abrir en la app",
@@ -2437,7 +2437,7 @@
       "expiredBody": "Los enlaces de invitación funcionan durante 24 horas. Pide a {name} que te envíe uno nuevo.",
       "ledgerTitle": "Este enlace es de un libro compartido",
       "ledgerBody": "Los libros compartidos solo están en la app Money2Time. Abre el enlace allí para unirte.",
-      "full": "Este álbum está lleno. Pide a su propietario que haga sitio."
+      "full": "Este grupo está lleno. Pide a su propietario que haga sitio."
     },
     "joined": {
       "eyebrow": "Ya estás dentro",
@@ -2447,19 +2447,19 @@
     },
     "app": {
       "title": "Descarga la app Money2Time",
-      "body": "Inicia sesión con la misma cuenta y tus álbumes compartidos vendrán contigo, incluido todo lo que añadiste aquí."
+      "body": "Inicia sesión con la misma cuenta y tus grupos vendrán contigo, incluido todo lo que añadiste aquí."
     },
     "banner": {
       "title": "Más fácil en la app",
-      "body": "Misma cuenta, mismos álbumes",
+      "body": "Misma cuenta, mismos grupos",
       "get": "Obtener",
       "dismiss": "Ahora no"
     },
     "album": {
-      "sections": "Secciones del álbum",
-      "signInTitle": "Inicia sesión para ver este álbum",
+      "sections": "Secciones del grupo",
+      "signInTitle": "Inicia sesión para ver este grupo",
       "signInBody": "Usa la cuenta con la que te uniste.",
-      "goneTitle": "No estás en este álbum",
+      "goneTitle": "No estás en este grupo",
       "goneBody": "Puede que se haya eliminado, o que hayas salido o te hayan quitado. Pide un nuevo enlace de invitación para volver a unirte."
     },
     "people": {
@@ -2473,20 +2473,20 @@
       "yourName": "Tu nombre",
       "nameTaken": "Alguien aquí ya tiene ese nombre.",
       "invite": "Enlace de invitación",
-      "inviteInfo": "Cualquiera con este enlace puede unirse al álbum. Funciona durante 24 horas; Nuevo enlace desactiva el anterior al instante.",
-      "inviteShareTitle": "Únete a mi álbum compartido",
+      "inviteInfo": "Cualquiera con este enlace puede unirse al grupo. Funciona durante 24 horas; Nuevo enlace desactiva el anterior al instante.",
+      "inviteShareTitle": "Únete a mi grupo",
       "share": "Compartir",
       "copy": "Copiar",
       "copied": "Copiado",
       "newLink": "Nuevo enlace",
       "simplify": "Simplificar deudas del grupo",
       "simplifyInfo": "Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.",
-      "leave": "Salir del álbum",
+      "leave": "Salir del grupo",
       "leaveTitle": "¿Salir de {name}?",
-      "leaveBody": "Tus cuentas se quedan en el álbum para los demás, y ya no podrás cambiarlo.",
+      "leaveBody": "Tus cuentas se quedan en el grupo para los demás, y ya no podrás cambiarlo.",
       "remove": "Quitar",
-      "removeTitle": "¿Quitar a {name} del álbum?",
-      "removeBody": "Dejará de recibir las cuentas de este álbum. Las cuentas en las que aparece se quedan."
+      "removeTitle": "¿Quitar a {name} del grupo?",
+      "removeBody": "Dejará de recibir las cuentas de este grupo. Las cuentas en las que aparece se quedan."
     },
     "bill": {
       "add": "Añadir cuenta",
@@ -2495,7 +2495,7 @@
       "view": "Cuenta",
       "amount": "Importe",
       "currency": "Moneda",
-      "inThisAlbum": "En este álbum",
+      "inThisAlbum": "En este grupo",
       "allCurrencies": "Todas las monedas",
       "note": "¿Para qué fue?",
       "notePlaceholder": "¿Para qué fue?",
@@ -2508,13 +2508,13 @@
       "deleted": "Cuenta eliminada",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar esta cuenta?",
-      "deleteBody": "Se quita para todos en el álbum.",
-      "deleteBodyPaid": "Se quita para todos en el álbum. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.",
+      "deleteBody": "Se quita para todos en el grupo.",
+      "deleteBodyPaid": "Se quita para todos en el grupo. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.",
       "paidEditTitle": "Esta cuenta tiene pagos",
       "paidEditBody": "Los pagos se mantienen. Si una parte queda por debajo de lo ya pagado, habrá que devolver la diferencia.",
       "payments": "Pagos",
       "paymentLine": "{from} pagó {amount} a {to}",
-      "shared": "Álbum compartido",
+      "shared": "Grupo",
       "untitled": "Cuenta",
       "paidTotal": "{name} pagó {amount}",
       "youPaidTotal": "Pagaste {amount}",
@@ -2591,11 +2591,11 @@
       "networkTitle": "Parece que no tienes conexión",
       "rateLimited": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
       "captcha": "No pudimos verificar la solicitud. Recarga la página e inténtalo de nuevo.",
-      "signedOut": "Vuelve a iniciar sesión para cambiar este álbum.",
-      "notMember": "Ya no estás en este álbum, así que no puedes cambiarlo.",
-      "busy": "Otra persona está cambiando este álbum. Inténtalo de nuevo en un momento.",
-      "stale": "Alguien cambió este álbum mientras lo tenías abierto. Échale un vistazo ahora e inténtalo de nuevo.",
-      "saveFailed": "No se pudo guardar el cambio en este álbum. Inténtalo de nuevo."
+      "signedOut": "Vuelve a iniciar sesión para cambiar este grupo.",
+      "notMember": "Ya no estás en este grupo, así que no puedes cambiarlo.",
+      "busy": "Otra persona está cambiando este grupo. Inténtalo de nuevo en un momento.",
+      "stale": "Alguien cambió este grupo mientras lo tenías abierto. Échale un vistazo ahora e inténtalo de nuevo.",
+      "saveFailed": "No se pudo guardar el cambio en este grupo. Inténtalo de nuevo."
     }
   }
 }

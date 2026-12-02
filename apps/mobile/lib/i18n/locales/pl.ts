@@ -178,6 +178,13 @@ const pl = {
     reset_action: 'Usuń i zmień',
   },
   news: {
+    groups_tab: {
+      title: 'Udostępnione albumy to teraz Grupy',
+      groups: {
+        title: 'Udostępnione albumy to teraz Grupy',
+        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na groups.money2time.com, a stare linki z zaproszeniem nadal działają.',
+      },
+    },
     location_tagging: {
       title: 'Oznaczaj transakcje miejscami',
       locations: {
@@ -186,10 +193,10 @@ const pl = {
       },
     },
     split_bills_album_icons: {
-      title: 'Wspólne albumy i dzielenie rachunków',
+      title: 'Grupy i dzielenie rachunków',
       sharedAlbums: {
-        title: 'Udostępnij album z podróży znajomym',
-        body: 'Jedziecie na wyjazd? W „Nowy album” włącz „Dziel ze znajomymi” i wyślij link z zaproszeniem z ekranu „Osoby”. Każdy może dodawać rachunki, każdy z nich jest od razu dzielony po równo, a „Rozliczenia” pokazują, kto ile komu jest winien. Znajomi bez aplikacji mogą dołączyć i dodawać rachunki na album.money2time.com.',
+        title: 'Podziel koszty wyjazdu ze znajomymi w grupie',
+        body: 'Jedziecie na wyjazd? W „Albumy” otwórz „Grupy” i stuknij +, aby utworzyć grupę, a potem wyślij link z zaproszeniem z ekranu „Osoby”. Każdy może dodawać rachunki, każdy z nich jest od razu dzielony po równo, a „Rozliczenia” pokazują, kto ile komu jest winien. Znajomi bez aplikacji mogą dołączyć i dodawać rachunki na groups.money2time.com.',
       },
       friendPaid: {
         title: 'Podziel rachunek zapłacony przez znajomego',
@@ -519,6 +526,7 @@ const pl = {
       open_settle_up: 'Otwórz Rozliczenia',
       open_scan_receipt: 'Skanuj paragony',
       open_albums: 'Otwórz Albumy',
+      open_groups: 'Otwórz Grupy',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',
@@ -1126,7 +1134,7 @@ const pl = {
         me_label: 'Ja',
         person_placeholder: 'Imię znajomego',
         choose_member: 'Wybierz członka',
-        no_members: 'Nikt jeszcze nie dołączył do tego albumu',
+        no_members: 'Nikt jeszcze nie dołączył do tej grupy',
         members_on_bill: '{{count}} z {{total}} osób',
         search_members: 'Szukaj członków',
         sum_match: '{{sum}} z {{total}}',
@@ -1623,11 +1631,11 @@ const pl = {
     account_signed_out: 'Nie zalogowano',
     account_signed_in_a11y: 'Zalogowano jako {{email}}',
     account_sign_in_prompt:
-      'Zaloguj się, aby udostępniać albumy i dołączać do wspólnych ksiąg. Twoje dane zostają na tym telefonie, dopóki nie włączysz Cloud Sync.',
+      'Zaloguj się, aby tworzyć grupy i dołączać do wspólnych ksiąg. Twoje dane zostają na tym telefonie, dopóki nie włączysz Cloud Sync.',
     account_faq: {
       what: {
         q: 'Co daje zalogowanie się?',
-        a: 'Dostajesz konto, dzięki któremu możesz udostępniać albumy i dołączać do ksiąg, które inni Ci udostępniają. Twoje dane zostają na tym telefonie.',
+        a: 'Dostajesz konto, dzięki któremu możesz tworzyć grupy i dołączać do ksiąg, które inni Ci udostępniają. Twoje dane zostają na tym telefonie.',
       },
       sync: {
         q: 'Czy zalogowanie synchronizuje moje dane?',
@@ -1635,7 +1643,7 @@ const pl = {
       },
       pro: {
         q: 'Czy potrzebuję Pro, aby się zalogować?',
-        a: 'Nie. Logowanie, udostępnianie albumów i dołączanie do wspólnych ksiąg jest bezpłatne. Pro służy do synchronizacji własnych danych i udostępniania księgi.',
+        a: 'Nie. Logowanie, tworzenie grup i dołączanie do wspólnych ksiąg jest bezpłatne. Pro służy do synchronizacji własnych danych i udostępniania księgi.',
       },
       shared_pro: {
         q: 'Czy udostępniona księga wymaga Pro?',
@@ -2412,7 +2420,7 @@ const pl = {
     limit_live_earnings_auto_start:
       'Uruchamianie licznika według harmonogramu to funkcja Pro. Przejdź na Pro, a zmiana zacznie się sama. Ręczne uruchomienie zawsze jest darmowe.',
     limit_album_categories:
-      'Zmiana kategorii udostępnionego albumu to funkcja Pro. Przejdź na Pro, aby zmieniać ich nazwy, dodawać je lub usuwać dla wszystkich w albumie.',
+      'Zmiana kategorii grupy to funkcja Pro. Przejdź na Pro, aby zmieniać ich nazwy, dodawać je lub usuwać dla wszystkich w grupie.',
     limit_reimbursements:
       'Śledzenie zwrotów to funkcja Pro. Przejdź na Pro, aby oznaczać wydatki, które odzyskasz.',
     limit_subcurrencies:
@@ -3037,11 +3045,12 @@ const pl = {
       empty_message: 'Dodaj lokalizację do albumu, aby zobaczyć ją na globusie i mapie.',
     },
     title: 'Albumy',
+    tab_groups: 'Grupy',
     active_label: 'Dodawaj nowe transakcje do',
     active_sheet_title: 'Aktywna podróż',
     active_none: 'Brak',
     active_badge: 'Aktywne',
-    synced_badge: 'Udostępnione',
+    synced_badge: 'Grupa',
     change_cover: 'Zmień okładkę',
     edit_details_title: 'Edytuj podróż',
     start_date: 'Data początkowa',
@@ -3056,7 +3065,7 @@ const pl = {
     transactions_selected: 'Wybrano: {{count}}',
     transaction_count: 'Transakcje: {{count}}',
     empty_title: 'Brak albumów',
-    empty_message: 'Pogrupuj transakcje z podróży lub wydarzenia w album.',
+    empty_message: 'Trzymaj transakcje z podróży lub wydarzenia razem w jednym albumie.',
     edit_transactions_title: 'Edytuj transakcje',
     add_transactions_title: 'Dodaj transakcje',
     remove_from_album: 'Usuń z albumu',
@@ -3073,12 +3082,11 @@ const pl = {
     delete_body:
       'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować album bez zmian, zarchiwizuj go zamiast tego.',
     delete_body_member:
-      'Opuszczasz album i zostanie on usunięty z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują album i jego rachunki. Aby w nim zostać, zarchiwizuj go zamiast tego.',
+      'Opuszczasz grupę i zostanie ona usunięta z tego telefonu. Twoje transakcje zostaną zachowane w Twoich kategoriach, a pozostali zachowują grupę i jej rachunki. Aby w niej zostać, zarchiwizuj ją zamiast tego.',
     delete_body_owner:
       'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
     delete_body_ended:
-      'Album zostanie usunięty z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują album.',
-    deleting: 'Usuwanie albumu…',
+      'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę.',
     cover_permission_title: 'Wymagany dostęp do zdjęć',
     cover_permission_body: 'Zezwól na dostęp do zdjęć, aby wybrać okładkę.',
     people: {
@@ -3089,25 +3097,35 @@ const pl = {
       left: 'Opuścił(a)',
       unnamed: 'Znajomy',
       name_taken: 'Ktoś tutaj ma już to imię.',
-      remove_joined_title: 'Usunąć {{name}} z albumu?',
+      remove_joined_title: 'Usunąć {{name}} z grupy?',
       remove_joined_message:
-        'Ta osoba przestanie dostawać rachunki z tego albumu. Rachunki, na których jest, zostają.',
+        'Ta osoba przestanie dostawać rachunki z tej grupy. Rachunki, na których jest, zostają.',
     },
     share: {
-      row: 'Dziel ze znajomymi',
-      caption: 'Wszyscy widzą rachunki i kto komu jest winien.',
       link_note: 'Działa przez 24 godziny. Każdy, kto go ma, może dołączyć.',
-      leave: 'Opuść album',
+      leave: 'Opuść grupę',
       leave_title: 'Opuścić {{name}}?',
       leave_message:
-        'Album trafi do sekcji Zarchiwizowane i przestanie się aktualizować. Zachowujesz swoje transakcje, a pozostali zachowują album i jego rachunki.',
-      end: 'Zakończ album',
+        'Grupa trafi do sekcji Zarchiwizowane i przestanie się aktualizować. Zachowujesz swoje transakcje, a pozostali zachowują grupę i jej rachunki.',
+      end: 'Zakończ grupę',
       end_title: 'Zakończyć {{name}} dla wszystkich?',
       end_message:
-        'Nikt nie będzie mógł już dodawać ani zmieniać rachunków. Każdy zachowa album w sekcji Zarchiwizowane, z transakcjami i saldami bez zmian.',
-      limit: 'Możesz udostępniać do {{max}} albumów naraz.',
-      full: 'Do albumu może dołączyć maksymalnie {{max}} osób.',
-      sign_in: 'Zaloguj się, aby udostępnić ten album.',
+        'Nikt nie będzie mógł już dodawać ani zmieniać rachunków. Każdy zachowa grupę w sekcji Zarchiwizowane, z transakcjami i saldami bez zmian.',
+      limit: 'Możesz mieć do {{max}} grup naraz.',
+      full: 'Do grupy może dołączyć maksymalnie {{max}} osób.',
+    },
+    groups: {
+      create_title: 'Nowa grupa',
+      name_label: 'Nazwa grupy',
+      name_placeholder: 'np. Bali ze znajomymi',
+      empty_title: 'Brak grup',
+      empty_message:
+        'Podziel koszty wyjazdu ze znajomymi. Każdy dodaje rachunki i widzi, kto ile komu jest winien.',
+      sign_in: 'Zaloguj się, aby utworzyć grupę.',
+      delete_title: 'Usunąć grupę?',
+      delete_body:
+        'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować grupę bez zmian, zarchiwizuj ją zamiast tego.',
+      deleting: 'Usuwanie grupy…',
     },
     archive: {
       action: 'Archiwizuj',
@@ -3118,7 +3136,7 @@ const pl = {
     ended: {
       label: 'Nie jest już udostępniany',
       title: 'Nie jest już udostępniany',
-      body: 'Opuszczono ten album, udostępnianie zostało zakończone lub wylogowano się. Album zostaje taki, jaki był, z Twoimi transakcjami, i nie jest już aktualizowany. Zaloguj się ponownie lub dołącz ponownie, aby go przywrócić.',
+      body: 'Opuszczono tę grupę, została zakończona lub wylogowano się. Grupa zostaje taka, jaka była, z Twoimi transakcjami, i nie jest już aktualizowana. Zaloguj się ponownie lub dołącz ponownie, aby ją przywrócić.',
     },
     balances: {
       tab: 'Salda',
@@ -3137,21 +3155,19 @@ const pl = {
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
     join: {
-      title: 'Udostępniony album',
-      own: 'To jeden z Twoich albumów.',
-      already: 'Jesteś już w tym albumie.',
-      main_shared:
-        'Twoja główna księga jest udostępniona, więc nie może zawierać udostępnionego albumu.',
-      unavailable: 'Udostępnione albumy nie są jeszcze dostępne w tej wersji.',
-      full: 'Ten album jest pełny. Poproś właściciela o zrobienie miejsca.',
+      title: 'Grupa',
+      own: 'To jedna z Twoich grup.',
+      already: 'Jesteś już w tej grupie.',
+      main_shared: 'Twoja główna księga jest udostępniona, więc nie może zawierać grupy.',
+      unavailable: 'Grupy nie są jeszcze dostępne w tej wersji.',
+      full: 'Ta grupa jest pełna. Poproś właściciela o zrobienie miejsca.',
     },
     bill: {
-      delete_shared: 'Ten rachunek jest w udostępnionym albumie. Usunięcie usunie go u wszystkich.',
+      delete_shared: 'Ten rachunek jest w grupie. Usunięcie usunie go u wszystkich.',
       delete_shared_paid:
-        'Ten rachunek jest w udostępnionym albumie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',
-      remove_shared:
-        'Ten rachunek jest w udostępnionym albumie. Zostanie usunięty u wszystkich pozostałych.',
-      shared_album: 'Udostępniony album',
+        'Ten rachunek jest w grupie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',
+      remove_shared: 'Ten rachunek jest w grupie. Zostanie usunięty u wszystkich pozostałych.',
+      shared_album: 'Grupa',
       paid_total: 'Zapłacił(a) {{name}}: {{amount}}',
       you_paid_total: 'Zapłacono przez Ciebie: {{amount}}',
       borrowed_tag: 'Do oddania',
@@ -3162,9 +3178,9 @@ const pl = {
         'Płatności zostaną. Jeśli udział spadnie poniżej tego, co już zapłacono, różnicę trzeba będzie oddać.',
     },
     write: {
-      not_member: 'Nie należysz już do tego albumu, więc nie możesz go zmieniać.',
-      signed_out: 'Zaloguj się ponownie, aby zmienić ten album.',
-      failed: 'Nie udało się zapisać zmiany w albumie. Spróbuj ponownie.',
+      not_member: 'Nie należysz już do tej grupy, więc nie możesz jej zmieniać.',
+      signed_out: 'Zaloguj się ponownie, aby zmienić tę grupę.',
+      failed: 'Nie udało się zapisać zmiany w grupie. Spróbuj ponownie.',
       debt_changed:
         'Ten dług zmienił się, odkąd go otworzono, więc nic nie zapisano. Sprawdź go jeszcze raz.',
     },
@@ -3172,9 +3188,9 @@ const pl = {
     category_list: {
       title: 'Kategorie',
       edit: 'Edytuj kategorie',
-      info: 'Wszyscy w tym albumie przypisują swoje rachunki do tych kategorii, w aplikacji i w sieci. Zmiana wprowadzona tutaj dotyczy wszystkich. Gdy usuniesz kategorię, jej rachunki trafią do kategorii {{other}}.',
+      info: 'Wszyscy w tej grupie przypisują swoje rachunki do tych kategorii, w aplikacji i w sieci. Zmiana wprowadzona tutaj dotyczy wszystkich. Gdy usuniesz kategorię, jej rachunki trafią do kategorii {{other}}.',
       limit: 'Album może mieć maksymalnie {{count}} kategorii.',
-      remove_body: 'Jej rachunki trafią do kategorii {{other}} dla wszystkich w tym albumie.',
+      remove_body: 'Jej rachunki trafią do kategorii {{other}} dla wszystkich w tej grupie.',
     },
     categories: {
       food: 'Jedzenie',
@@ -3212,9 +3228,9 @@ const pl = {
       paid_even: '{{from}} → {{to}}: zapłacono {{money}} na wyrównanie',
       undid_payment: '{{actor}}: cofnięto płatność {{from}} → {{to}} · {{money}}',
       undid_own_payment: '{{actor}}: cofnięto płatność → {{to}} · {{money}}',
-      joined: '{{name}}: teraz w albumie',
-      started: '{{name}}: utworzenie albumu',
-      left: '{{name}}: już poza albumem',
+      joined: '{{name}}: teraz w grupie',
+      started: '{{name}}: utworzenie grupy',
+      left: '{{name}}: już poza grupą',
       renamed_member: '{{before}} to teraz {{after}}',
       simplify_on: '{{actor}}: włączono „Uprość długi grupy”',
       simplify_off: '{{actor}}: wyłączono „Uprość długi grupy”',
@@ -3522,7 +3538,7 @@ const pl = {
     share_toggle: 'Udostępnij tę księgę',
     share_toggle_caption: 'Zaproś do {{max}} osób. Nie potrzebują Pro.',
     needs_cloud_sync: 'Włącz Cloud Sync, aby udostępnić księgę.',
-    has_shared_albums: 'Ta księga zawiera udostępnione albumy. Najpierw przestań je udostępniać.',
+    has_shared_albums: 'Ta księga zawiera grupy. Najpierw je opuść lub zakończ.',
     limit_reached: 'Na razie możesz udostępnić maksymalnie {{max}} księgi.',
     share_failed:
       'Księga została utworzona, ale udostępnianie się nie rozpoczęło. Spróbuj ponownie na stronie Udostępnianie tej księgi.',

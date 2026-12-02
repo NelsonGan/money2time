@@ -178,6 +178,13 @@ const nb = {
     reset_action: 'Slett og bytt',
   },
   news: {
+    groups_tab: {
+      title: 'Delte album heter nå Grupper',
+      groups: {
+        title: 'Delte album heter nå Grupper',
+        body: 'Album du deler med venner, har nå sin egen fane, Grupper, ved siden av Album. Trykk på + i Grupper for å starte en med venner, eller + i Album for et eget album. Venner uten appen blir nå med på groups.money2time.com, og gamle invitasjonslenker virker fortsatt.',
+      },
+    },
     location_tagging: {
       title: 'Merk transaksjoner med steder',
       locations: {
@@ -186,10 +193,10 @@ const nb = {
       },
     },
     split_bills_album_icons: {
-      title: 'Delte album og delte regninger',
+      title: 'Grupper og delte regninger',
       sharedAlbums: {
-        title: 'Del et reisealbum med venner',
-        body: 'Skal dere på tur? Slå på Del med venner i Nytt album, og send invitasjonslenken fra Personer. Alle kan legge til regninger, hver regning deles likt fra start, og Mellomværender viser hvem som skylder hvem. Venner uten appen kan bli med og legge til regninger på album.money2time.com.',
+        title: 'Del en tur med venner i en gruppe',
+        body: 'Skal dere på tur? Åpne Grupper i Album og trykk på + for å starte en, og send så invitasjonslenken fra Personer. Alle kan legge til regninger, hver regning deles likt fra start, og Mellomværender viser hvem som skylder hvem. Venner uten appen kan bli med og legge til regninger på groups.money2time.com.',
       },
       friendPaid: {
         title: 'Del en regning en venn betalte',
@@ -519,6 +526,7 @@ const nb = {
       open_settle_up: 'Åpne Mellomværender',
       open_scan_receipt: 'Skann kvitteringer',
       open_albums: 'Åpne Album',
+      open_groups: 'Åpne Grupper',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',
@@ -1122,7 +1130,7 @@ const nb = {
         me_label: 'Meg',
         person_placeholder: 'Vennens navn',
         choose_member: 'Velg et medlem',
-        no_members: 'Ingen har blitt med i albumet ennå',
+        no_members: 'Ingen har blitt med i gruppen ennå',
         members_on_bill: '{{count}} av {{total}} personer',
         search_members: 'Søk etter medlemmer',
         sum_match: '{{sum}} av {{total}}',
@@ -1617,11 +1625,11 @@ const nb = {
     account_signed_out: 'Ikke logget inn',
     account_signed_in_a11y: 'Logget inn som {{email}}',
     account_sign_in_prompt:
-      'Logg inn for å dele album og bli med i delte regnskap. Dataene dine blir på telefonen til du slår på Cloud Sync.',
+      'Logg inn for å opprette grupper og bli med i delte regnskap. Dataene dine blir på telefonen til du slår på Cloud Sync.',
     account_faq: {
       what: {
         q: 'Hva gjør innlogging?',
-        a: 'Du får en konto, så du kan dele album og bli med i regnskap andre deler med deg. Dataene dine blir på telefonen.',
+        a: 'Du får en konto, så du kan opprette grupper og bli med i regnskap andre deler med deg. Dataene dine blir på telefonen.',
       },
       sync: {
         q: 'Synkroniserer innlogging dataene mine?',
@@ -1629,7 +1637,7 @@ const nb = {
       },
       pro: {
         q: 'Trenger jeg Pro for å logge inn?',
-        a: 'Nei. Innlogging, deling av album og å bli med i delte regnskap er gratis. Pro er for å synkronisere dine egne data og dele et regnskap.',
+        a: 'Nei. Innlogging, å opprette grupper og å bli med i delte regnskap er gratis. Pro er for å synkronisere dine egne data og dele et regnskap.',
       },
       shared_pro: {
         q: 'Trenger et delt regnskap Pro?',
@@ -2403,7 +2411,7 @@ const nb = {
     limit_live_earnings_auto_start:
       'Å starte klokken etter en tidsplan er en Pro-funksjon. Oppgrader, så starter vakten din av seg selv. Å starte den manuelt er alltid gratis.',
     limit_album_categories:
-      'Å endre kategoriene i et delt album er en Pro-funksjon. Oppgrader for å gi dem nytt navn, legge til eller fjerne dem for alle i albumet.',
+      'Å endre kategoriene i en gruppe er en Pro-funksjon. Oppgrader for å gi dem nytt navn, legge til eller fjerne dem for alle i gruppen.',
     limit_reimbursements:
       'Refusjonssporing er en Pro-funksjon. Oppgrader for å merke utgifter du får tilbake.',
     limit_subcurrencies:
@@ -3027,11 +3035,12 @@ const nb = {
       empty_message: 'Legg til et sted i et album for å se det på globusen og kartet.',
     },
     title: 'Album',
+    tab_groups: 'Grupper',
     active_label: 'Legg nye transaksjoner til',
     active_sheet_title: 'Aktiv reise',
     active_none: 'Ingen',
     active_badge: 'Aktiv',
-    synced_badge: 'Delt',
+    synced_badge: 'Gruppe',
     change_cover: 'Endre omslagsbilde',
     edit_details_title: 'Rediger reise',
     start_date: 'Startdato',
@@ -3046,7 +3055,7 @@ const nb = {
     transactions_selected: '{{count}} valgt',
     transaction_count: '{{count}} transaksjoner',
     empty_title: 'Ingen album ennå',
-    empty_message: 'Samle transaksjoner fra en reise eller hendelse i et album.',
+    empty_message: 'Hold transaksjonene fra en reise eller hendelse samlet i et album.',
     edit_transactions_title: 'Rediger transaksjoner',
     add_transactions_title: 'Legg til transaksjoner',
     remove_from_album: 'Fjern fra album',
@@ -3062,12 +3071,11 @@ const nb = {
     delete_body:
       'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde albumet som det er, kan du arkivere det i stedet.',
     delete_body_member:
-      'Du forlater albumet, og det slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder albumet og regningene. Vil du bli i det, kan du arkivere det i stedet.',
+      'Du forlater gruppen, og den slettes fra denne telefonen. Transaksjonene dine beholdes under dine egne kategorier, og de andre beholder gruppen og regningene. Vil du bli i den, kan du arkivere den i stedet.',
     delete_body_owner:
       'Det avslutter også albumet for alle: De andre beholder det under Arkivert slik det er nå, og ingen kan endre regningene. Transaksjonene dine beholdes under dine egne kategorier. Skal det fortsette, kan du arkivere det i stedet.',
     delete_body_ended:
-      'Det slettes fra denne telefonen, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder albumet.',
-    deleting: 'Sletter album…',
+      'Den slettes fra denne telefonen, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder gruppen.',
     cover_permission_title: 'Trenger tilgang til bilder',
     cover_permission_body: 'Gi tilgang til bilder for å velge et omslagsbilde.',
     people: {
@@ -3078,25 +3086,35 @@ const nb = {
       left: 'Gått ut',
       unnamed: 'Venn',
       name_taken: 'Noen her har allerede det navnet.',
-      remove_joined_title: 'Fjerne {{name}} fra albumet?',
+      remove_joined_title: 'Fjerne {{name}} fra gruppen?',
       remove_joined_message:
-        'De får ikke lenger albumets regninger. Regningene de står på, blir værende.',
+        'De får ikke lenger gruppens regninger. Regningene de står på, blir værende.',
     },
     share: {
-      row: 'Del med venner',
-      caption: 'Alle ser regningene og hvem som skylder hvem.',
       link_note: 'Virker i 24 timer. Alle som har lenken, kan bli med.',
-      leave: 'Forlat album',
+      leave: 'Forlat gruppe',
       leave_title: 'Forlate {{name}}?',
       leave_message:
-        'Det flyttes til Arkivert og oppdateres ikke lenger. Du beholder transaksjonene dine, og de andre beholder albumet og regningene.',
-      end: 'Avslutt album',
+        'Den flyttes til Arkivert og oppdateres ikke lenger. Du beholder transaksjonene dine, og de andre beholder gruppen og regningene.',
+      end: 'Avslutt gruppe',
       end_title: 'Avslutte {{name}} for alle?',
       end_message:
-        'Ingen kan legge til eller endre regningene lenger. Alle beholder albumet under Arkivert, med transaksjonene og mellomværendene sine som de er.',
-      limit: 'Du kan dele opptil {{max}} album om gangen.',
-      full: 'Opptil {{max}} personer kan bli med i et album.',
-      sign_in: 'Logg inn for å dele dette albumet.',
+        'Ingen kan legge til eller endre regningene lenger. Alle beholder gruppen under Arkivert, med transaksjonene og mellomværendene sine som de er.',
+      limit: 'Du kan ha opptil {{max}} grupper om gangen.',
+      full: 'Opptil {{max}} personer kan bli med i en gruppe.',
+    },
+    groups: {
+      create_title: 'Ny gruppe',
+      name_label: 'Gruppenavn',
+      name_placeholder: 'f.eks. Bali med venner',
+      empty_title: 'Ingen grupper ennå',
+      empty_message:
+        'Del en tur med venner. Alle legger til regninger og ser hvem som skylder hvem.',
+      sign_in: 'Logg inn for å opprette en gruppe.',
+      delete_title: 'Slette gruppe?',
+      delete_body:
+        'Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde gruppen som den er, kan du arkivere den i stedet.',
+      deleting: 'Sletter gruppe…',
     },
     archive: {
       action: 'Arkiver',
@@ -3107,7 +3125,7 @@ const nb = {
     ended: {
       label: 'Ikke lenger delt',
       title: 'Ikke lenger delt',
-      body: 'Du forlot albumet, delingen ble avsluttet, eller du logget ut. Det beholdes som det var, med transaksjonene dine, og oppdateres ikke lenger. Logg inn igjen eller bli med på nytt for å få det tilbake.',
+      body: 'Du forlot gruppen, den ble avsluttet, eller du logget ut. Den beholdes som den var, med transaksjonene dine, og oppdateres ikke lenger. Logg inn igjen eller bli med på nytt for å få den tilbake.',
     },
     balances: {
       tab: 'Mellomværender',
@@ -3126,19 +3144,19 @@ const nb = {
       info: 'Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får tilbake mer totalt.',
     },
     join: {
-      title: 'Delt album',
-      own: 'Dette er et av dine egne album.',
-      already: 'Du er allerede med i dette albumet.',
-      main_shared: 'Hovedregnskapet ditt er delt, så det kan ikke inneholde et delt album.',
-      unavailable: 'Delte album er ikke tilgjengelige i denne versjonen ennå.',
-      full: 'Dette albumet er fullt. Be eieren om å gjøre plass.',
+      title: 'Gruppe',
+      own: 'Dette er en av dine egne grupper.',
+      already: 'Du er allerede med i denne gruppen.',
+      main_shared: 'Hovedregnskapet ditt er delt, så det kan ikke inneholde en gruppe.',
+      unavailable: 'Grupper er ikke tilgjengelige i denne versjonen ennå.',
+      full: 'Denne gruppen er full. Be eieren om å gjøre plass.',
     },
     bill: {
-      delete_shared: 'Regningen er i et delt album. Sletter du den, fjernes den for alle.',
+      delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
-        'Regningen er i et delt album og har betalinger. Sletter du den, fjernes den for alle. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.',
-      remove_shared: 'Regningen er i et delt album. Den fjernes for alle andre.',
-      shared_album: 'Delt album',
+        'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.',
+      remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
+      shared_album: 'Gruppe',
       paid_total: '{{name}} betalte {{amount}}',
       you_paid_total: 'Du betalte {{amount}}',
       borrowed_tag: 'Du lånte',
@@ -3149,9 +3167,9 @@ const nb = {
         'Betalingene blir stående. Blir en andel mindre enn det som allerede er betalt, skal differansen betales tilbake.',
     },
     write: {
-      not_member: 'Du er ikke lenger med i albumet, så du kan ikke endre det.',
-      signed_out: 'Logg på igjen for å endre albumet.',
-      failed: 'Kunne ikke lagre endringen i albumet. Prøv igjen.',
+      not_member: 'Du er ikke lenger med i gruppen, så du kan ikke endre den.',
+      signed_out: 'Logg på igjen for å endre gruppen.',
+      failed: 'Kunne ikke lagre endringen i gruppen. Prøv igjen.',
       debt_changed:
         'Denne gjelden er endret siden du åpnet den, så ingenting ble registrert. Se på den igjen.',
     },
@@ -3159,9 +3177,9 @@ const nb = {
     category_list: {
       title: 'Kategorier',
       edit: 'Rediger kategorier',
-      info: 'Alle i dette albumet fører regningene sine under disse kategoriene, i appen og på nettet. En endring du gjør her, gjelder for alle. Fjerner du én, flyttes regningene til {{other}}.',
+      info: 'Alle i denne gruppen fører regningene sine under disse kategoriene, i appen og på nettet. En endring du gjør her, gjelder for alle. Fjerner du én, flyttes regningene til {{other}}.',
       limit: 'Et album kan ha opptil {{count}} kategorier.',
-      remove_body: 'Regningene flyttes til {{other}} for alle i dette albumet.',
+      remove_body: 'Regningene flyttes til {{other}} for alle i denne gruppen.',
     },
     categories: {
       food: 'Mat',
@@ -3199,9 +3217,9 @@ const nb = {
       paid_even: '{{from}} betalte {{to}} {{money}} for å gjøre opp',
       undid_payment: '{{actor}} angret at {{from}} betalte {{to}} {{money}}',
       undid_own_payment: '{{actor}} angret betalingen til {{to}} på {{money}}',
-      joined: '{{name}} ble med i albumet',
-      started: '{{name}} opprettet albumet',
-      left: '{{name}} forlot albumet',
+      joined: '{{name}} ble med i gruppen',
+      started: '{{name}} opprettet gruppen',
+      left: '{{name}} forlot gruppen',
       renamed_member: '{{before}} heter nå {{after}}',
       simplify_on: '{{actor}} slo på Forenkle gruppens gjeld',
       simplify_off: '{{actor}} slo av Forenkle gruppens gjeld',
@@ -3512,7 +3530,7 @@ const nb = {
     share_toggle: 'Del dette regnskapet',
     share_toggle_caption: 'Inviter opptil {{max}} personer. De trenger ikke Pro.',
     needs_cloud_sync: 'Slå på Cloud Sync for å dele et regnskap.',
-    has_shared_albums: 'Dette regnskapet har delte album. Slutt å dele dem først.',
+    has_shared_albums: 'Dette regnskapet har grupper. Forlat eller avslutt dem først.',
     limit_reached: 'Foreløpig kan du dele opptil {{max}} regnskap.',
     share_failed:
       'Regnskapet ble opprettet, men delingen startet ikke. Prøv igjen fra regnskapets Deling-side.',

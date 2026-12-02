@@ -1020,6 +1020,9 @@ function MainShellScreen({
   const openCreateAlbum = useCallback(() => {
     navigation.navigate('CreateAlbum');
   }, [navigation]);
+  const openCreateGroup = useCallback(() => {
+    navigation.navigate('CreateAlbum', { group: true });
+  }, [navigation]);
   const openAlbumDetail = useCallback(
     (albumId: string) => {
       navigation.navigate('AlbumDetail', { albumId });
@@ -1416,6 +1419,7 @@ function MainShellScreen({
             <MemoAlbumsScreen
               scrollToTopToken={albumsScrollTopToken}
               onOpenCreateAlbum={openCreateAlbum}
+              onOpenCreateGroup={openCreateGroup}
               onOpenAlbumDetail={openAlbumDetail}
             />
           </MountedTab>
@@ -2497,6 +2501,7 @@ function CategoryEditorRouteScreen({ route, navigation }: RootStackRouteProps<'C
 function CreateAlbumRouteScreen({ route, navigation }: RootStackRouteProps<'CreateAlbum'>) {
   return (
     <CreateAlbumScreen
+      group={route.params?.group}
       initialTransactionIds={route.params?.initialTransactionIds}
       onClose={() => navigation.goBack()}
       onOpenIconPicker={(session) => {

@@ -3,7 +3,7 @@
 import { isLocale, type Locale } from "@/i18n/routing";
 import type { CountryCode } from "@/lib/countries";
 import { POSTHOG_HOST, POSTHOG_PROJECT_TOKEN } from "@/lib/analytics-config";
-import { isAlbumHost, isAppHost, isProductionHost, type DownloadTarget } from "@/lib/platform";
+import { isAppHost, isGroupsHost, isProductionHost, type DownloadTarget } from "@/lib/platform";
 
 /**
  * The website's product-analytics contract, fanned out to PostHog and GA4.
@@ -128,9 +128,9 @@ type DashboardView =
   | "mood";
 
 /**
- * Shared albums on the web (album.money2time.com) describe what a visitor did,
- * never what is in the album: no names, amounts, titles, invite codes or
- * album ids.
+ * Groups on the web (groups.money2time.com; shared albums in the code)
+ * describe what a visitor did, never what is in the group: no names, amounts,
+ * titles, invite codes or album ids.
  */
 export type AlbumEditAction = "bill_add" | "bill_edit" | "bill_delete" | "payment_record" | "payment_undo" | "rename" | "simplify";
 type AlbumTab = "transactions" | "breakdown" | "balances";
@@ -313,7 +313,7 @@ function campaignContext(): GtagParameters {
  * sent: `/join/:code`, `/a/:album`, and `/` for anything else there.
  */
 function publicPath(pathname: string, hostname: string): string {
-  if (!isAlbumHost(hostname)) return pathname;
+  if (!isGroupsHost(hostname)) return pathname;
   if (pathname.startsWith("/join/")) return "/join/:code";
   if (pathname.startsWith("/a/")) return "/a/:album";
   return "/";
@@ -938,7 +938,7 @@ function isPrivatePage(): boolean {
 export function pageTypeOf(pathname: string, hostname?: string): PageType {
   // Every path on the app host is the dashboard, and on the album host an album (see src/proxy.ts).
   if (hostname && isAppHost(hostname)) return "dashboard";
-  if (hostname && isAlbumHost(hostname)) return "album";
+  if (hostname && isGroupsHost(hostname)) return "album";
   // Decoded, as the router does, so an escaped `/%64ashboard` still counts.
   let decoded = pathname;
   try {

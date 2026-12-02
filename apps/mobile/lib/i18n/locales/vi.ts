@@ -177,6 +177,13 @@ const vi = {
     reset_action: 'Xóa và chuyển',
   },
   news: {
+    groups_tab: {
+      title: 'Album chung giờ là Nhóm',
+      groups: {
+        title: 'Album chung giờ là Nhóm',
+        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại groups.money2time.com, và các liên kết mời cũ vẫn dùng được.',
+      },
+    },
     location_tagging: {
       title: 'Gắn địa điểm cho giao dịch',
       locations: {
@@ -185,10 +192,10 @@ const vi = {
       },
     },
     split_bills_album_icons: {
-      title: 'Album chung và chia hóa đơn',
+      title: 'Nhóm và chia hóa đơn',
       sharedAlbums: {
-        title: 'Chia sẻ album chuyến đi với bạn bè',
-        body: 'Sắp đi du lịch? Trong Album mới, bật Chia với bạn bè, rồi gửi liên kết mời từ Mọi người. Ai cũng có thể thêm hóa đơn, mỗi hóa đơn được chia đều ngay từ đầu, và Công nợ cho biết ai nợ ai. Bạn bè không có ứng dụng vẫn có thể tham gia và thêm hóa đơn tại album.money2time.com.',
+        title: 'Chia chi phí chuyến đi với bạn bè trong một nhóm',
+        body: 'Sắp đi du lịch? Trong Album, mở Nhóm và chạm + để tạo một nhóm, rồi gửi liên kết mời từ Mọi người. Ai cũng có thể thêm hóa đơn, mỗi hóa đơn được chia đều ngay từ đầu, và Công nợ cho biết ai nợ ai. Bạn bè không có ứng dụng vẫn có thể tham gia và thêm hóa đơn tại groups.money2time.com.',
       },
       friendPaid: {
         title: 'Chia hóa đơn do bạn bè trả',
@@ -518,6 +525,7 @@ const vi = {
       open_settle_up: 'Mở Công nợ',
       open_scan_receipt: 'Quét hóa đơn',
       open_albums: 'Mở Album',
+      open_groups: 'Mở Nhóm',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
@@ -1119,7 +1127,7 @@ const vi = {
         me_label: 'Tôi',
         person_placeholder: 'Tên bạn bè',
         choose_member: 'Chọn thành viên',
-        no_members: 'Chưa có ai tham gia album này',
+        no_members: 'Chưa có ai tham gia nhóm này',
         members_on_bill: '{{count}}/{{total}} người',
         search_members: 'Tìm thành viên',
         sum_match: '{{sum}} / {{total}}',
@@ -1603,11 +1611,11 @@ const vi = {
     account_signed_out: 'Chưa đăng nhập',
     account_signed_in_a11y: 'Đã đăng nhập: {{email}}',
     account_sign_in_prompt:
-      'Đăng nhập để chia sẻ album và tham gia sổ dùng chung. Dữ liệu của bạn vẫn ở trên điện thoại này cho đến khi bạn bật Cloud Sync.',
+      'Đăng nhập để tạo nhóm và tham gia sổ dùng chung. Dữ liệu của bạn vẫn ở trên điện thoại này cho đến khi bạn bật Cloud Sync.',
     account_faq: {
       what: {
         q: 'Đăng nhập để làm gì?',
-        a: 'Bạn có một tài khoản để chia sẻ album và tham gia các sổ người khác chia sẻ với bạn. Dữ liệu của bạn vẫn ở trên điện thoại này.',
+        a: 'Bạn có một tài khoản để tạo nhóm và tham gia các sổ người khác chia sẻ với bạn. Dữ liệu của bạn vẫn ở trên điện thoại này.',
       },
       sync: {
         q: 'Đăng nhập có đồng bộ dữ liệu của tôi không?',
@@ -1615,7 +1623,7 @@ const vi = {
       },
       pro: {
         q: 'Có cần Pro để đăng nhập không?',
-        a: 'Không. Đăng nhập, chia sẻ album và tham gia sổ dùng chung đều miễn phí. Pro dùng để đồng bộ dữ liệu của bạn và chia sẻ sổ.',
+        a: 'Không. Đăng nhập, tạo nhóm và tham gia sổ dùng chung đều miễn phí. Pro dùng để đồng bộ dữ liệu của bạn và chia sẻ sổ.',
       },
       shared_pro: {
         q: 'Sổ được chia sẻ có cần Pro không?',
@@ -2387,7 +2395,7 @@ const vi = {
     limit_live_earnings_auto_start:
       'Tự động bắt đầu tính giờ theo lịch là tính năng Pro. Nâng cấp để ca làm của bạn tự bắt đầu. Bắt đầu thủ công luôn miễn phí.',
     limit_album_categories:
-      'Thay đổi danh mục của album chia sẻ là tính năng Pro. Nâng cấp để đổi tên, thêm hoặc xóa danh mục cho mọi người trong album.',
+      'Thay đổi danh mục của nhóm là tính năng Pro. Nâng cấp để đổi tên, thêm hoặc xóa danh mục cho mọi người trong nhóm.',
     limit_reimbursements:
       'Theo dõi hoàn tiền là tính năng Pro. Nâng cấp để đánh dấu những khoản chi bạn sẽ nhận lại.',
     limit_subcurrencies:
@@ -3005,11 +3013,12 @@ const vi = {
       empty_message: 'Thêm vị trí cho album để xem trên quả địa cầu và bản đồ.',
     },
     title: 'Album',
+    tab_groups: 'Nhóm',
     active_label: 'Tự thêm giao dịch mới vào',
     active_sheet_title: 'Chuyến đi hiện tại',
     active_none: 'Không',
     active_badge: 'Đang hoạt động',
-    synced_badge: 'Đã chia sẻ',
+    synced_badge: 'Nhóm',
     change_cover: 'Đổi ảnh bìa',
     edit_details_title: 'Sửa chuyến đi',
     start_date: 'Ngày bắt đầu',
@@ -3024,7 +3033,7 @@ const vi = {
     transactions_selected: 'Đã chọn {{count}}',
     transaction_count: '{{count}} giao dịch',
     empty_title: 'Chưa có album',
-    empty_message: 'Nhóm các giao dịch của một chuyến đi hoặc sự kiện vào một album.',
+    empty_message: 'Giữ các giao dịch của một chuyến đi hoặc sự kiện cùng nhau trong một album.',
     edit_transactions_title: 'Sửa giao dịch',
     add_transactions_title: 'Thêm giao dịch',
     remove_from_album: 'Xóa khỏi album',
@@ -3040,12 +3049,11 @@ const vi = {
     delete_body:
       'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên album, hãy lưu trữ thay vì xóa.',
     delete_body_member:
-      'Bạn sẽ rời album và album bị xóa khỏi điện thoại này. Giao dịch của bạn được giữ lại trong danh mục của bạn, còn những người khác giữ album và các hóa đơn. Để ở lại, hãy lưu trữ thay vì xóa.',
+      'Bạn sẽ rời nhóm và nhóm bị xóa khỏi điện thoại này. Giao dịch của bạn được giữ lại trong danh mục của bạn, còn những người khác giữ nhóm và các hóa đơn. Để ở lại, hãy lưu trữ thay vì xóa.',
     delete_body_owner:
       'Album cũng kết thúc với mọi người: những người khác giữ album trong mục Đã lưu trữ như hiện tại, và không ai sửa được hóa đơn nữa. Giao dịch của bạn được giữ lại trong danh mục của bạn. Để album tiếp tục, hãy lưu trữ thay vì xóa.',
     delete_body_ended:
-      'Album bị xóa khỏi điện thoại này, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ album.',
-    deleting: 'Đang xóa album…',
+      'Nhóm bị xóa khỏi điện thoại này, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ nhóm.',
     cover_permission_title: 'Cần quyền truy cập ảnh',
     cover_permission_body: 'Cho phép truy cập ảnh để chọn ảnh bìa.',
     people: {
@@ -3056,25 +3064,34 @@ const vi = {
       left: 'Đã rời',
       unnamed: 'Bạn bè',
       name_taken: 'Ở đây đã có người mang tên đó.',
-      remove_joined_title: 'Xóa {{name}} khỏi album?',
+      remove_joined_title: 'Xóa {{name}} khỏi nhóm?',
       remove_joined_message:
-        'Họ sẽ không còn nhận hóa đơn của album này. Các hóa đơn có họ vẫn được giữ.',
+        'Họ sẽ không còn nhận hóa đơn của nhóm này. Các hóa đơn có họ vẫn được giữ.',
     },
     share: {
-      row: 'Chia với bạn bè',
-      caption: 'Mọi người đều thấy các hóa đơn và ai nợ ai.',
       link_note: 'Có hiệu lực 24 giờ. Ai có liên kết đều tham gia được.',
-      leave: 'Rời album',
+      leave: 'Rời nhóm',
       leave_title: 'Rời {{name}}?',
       leave_message:
-        'Album sẽ chuyển vào mục Đã lưu trữ và ngừng cập nhật. Bạn giữ giao dịch của mình, còn những người khác giữ album và các hóa đơn.',
-      end: 'Kết thúc album',
+        'Nhóm sẽ chuyển vào mục Đã lưu trữ và ngừng cập nhật. Bạn giữ giao dịch của mình, còn những người khác giữ nhóm và các hóa đơn.',
+      end: 'Kết thúc nhóm',
       end_title: 'Kết thúc {{name}} cho mọi người?',
       end_message:
-        'Không ai có thể thêm hoặc sửa hóa đơn nữa. Mọi người vẫn giữ album trong mục Đã lưu trữ, cùng giao dịch và số dư như hiện tại.',
-      limit: 'Bạn có thể chia sẻ tối đa {{max}} album cùng lúc.',
-      full: 'Tối đa {{max}} người có thể tham gia một album.',
-      sign_in: 'Đăng nhập để chia sẻ album này.',
+        'Không ai có thể thêm hoặc sửa hóa đơn nữa. Mọi người vẫn giữ nhóm trong mục Đã lưu trữ, cùng giao dịch và số dư như hiện tại.',
+      limit: 'Bạn có thể có tối đa {{max}} nhóm cùng lúc.',
+      full: 'Tối đa {{max}} người có thể tham gia một nhóm.',
+    },
+    groups: {
+      create_title: 'Nhóm mới',
+      name_label: 'Tên nhóm',
+      name_placeholder: 'vd. Bali cùng bạn bè',
+      empty_title: 'Chưa có nhóm',
+      empty_message: 'Chia chi phí chuyến đi với bạn bè. Ai cũng thêm hóa đơn và thấy ai nợ ai.',
+      sign_in: 'Đăng nhập để tạo nhóm.',
+      delete_title: 'Xóa nhóm?',
+      delete_body:
+        'Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên nhóm, hãy lưu trữ thay vì xóa.',
+      deleting: 'Đang xóa nhóm…',
     },
     archive: {
       action: 'Lưu trữ',
@@ -3085,7 +3102,7 @@ const vi = {
     ended: {
       label: 'Không còn chia sẻ',
       title: 'Không còn chia sẻ',
-      body: 'Bạn đã rời album này, việc chia sẻ đã kết thúc hoặc bạn đã đăng xuất. Album được giữ nguyên như cũ, cùng các giao dịch của bạn, và không còn cập nhật. Đăng nhập lại hoặc tham gia lại để lấy lại album.',
+      body: 'Bạn đã rời nhóm này, nhóm đã kết thúc hoặc bạn đã đăng xuất. Nhóm được giữ nguyên như cũ, cùng các giao dịch của bạn, và không còn cập nhật. Đăng nhập lại hoặc tham gia lại để lấy lại nhóm.',
     },
     balances: {
       tab: 'Công nợ',
@@ -3104,19 +3121,19 @@ const vi = {
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
     join: {
-      title: 'Album chung',
-      own: 'Đây là một trong các album của bạn.',
-      already: 'Bạn đã ở trong album này.',
-      main_shared: 'Sổ chính của bạn đang được chia sẻ nên không thể chứa album chung.',
-      unavailable: 'Album chung chưa có trong phiên bản này.',
-      full: 'Album này đã đầy. Hãy nhờ chủ album nhường chỗ.',
+      title: 'Nhóm',
+      own: 'Đây là một trong các nhóm của bạn.',
+      already: 'Bạn đã ở trong nhóm này.',
+      main_shared: 'Sổ chính của bạn đang được chia sẻ nên không thể chứa nhóm.',
+      unavailable: 'Nhóm chưa có trong phiên bản này.',
+      full: 'Nhóm này đã đầy. Hãy nhờ chủ nhóm nhường chỗ.',
     },
     bill: {
-      delete_shared: 'Hóa đơn này nằm trong album chung. Xóa nó sẽ gỡ khỏi mọi người.',
+      delete_shared: 'Hóa đơn này nằm trong một nhóm. Xóa nó sẽ gỡ khỏi mọi người.',
       delete_shared_paid:
-        'Hóa đơn này nằm trong album chung và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',
-      remove_shared: 'Hóa đơn này nằm trong album chung. Nó sẽ bị gỡ khỏi mọi người khác.',
-      shared_album: 'Album chung',
+        'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',
+      remove_shared: 'Hóa đơn này nằm trong một nhóm. Nó sẽ bị gỡ khỏi mọi người khác.',
+      shared_album: 'Nhóm',
       paid_total: '{{name}} đã trả {{amount}}',
       you_paid_total: 'Bạn đã trả {{amount}}',
       borrowed_tag: 'Bạn mượn',
@@ -3127,9 +3144,9 @@ const vi = {
         'Các khoản thanh toán vẫn giữ nguyên. Nếu một phần giảm xuống dưới số đã trả, phần chênh lệch sẽ phải được hoàn lại.',
     },
     write: {
-      not_member: 'Bạn không còn trong album này nên không thể thay đổi nó.',
-      signed_out: 'Hãy đăng nhập lại để thay đổi album này.',
-      failed: 'Không thể lưu thay đổi cho album này. Hãy thử lại.',
+      not_member: 'Bạn không còn trong nhóm này nên không thể thay đổi nó.',
+      signed_out: 'Hãy đăng nhập lại để thay đổi nhóm này.',
+      failed: 'Không thể lưu thay đổi cho nhóm này. Hãy thử lại.',
       debt_changed:
         'Khoản nợ này đã thay đổi kể từ khi bạn mở, nên chưa có gì được ghi lại. Hãy xem lại.',
     },
@@ -3137,9 +3154,9 @@ const vi = {
     category_list: {
       title: 'Danh mục',
       edit: 'Sửa danh mục',
-      info: 'Mọi người trong album này xếp hóa đơn vào các danh mục này, trong ứng dụng và trên web. Thay đổi bạn thực hiện ở đây áp dụng cho tất cả. Nếu xóa một danh mục, các hóa đơn của nó sẽ chuyển sang {{other}}.',
+      info: 'Mọi người trong nhóm này xếp hóa đơn vào các danh mục này, trong ứng dụng và trên web. Thay đổi bạn thực hiện ở đây áp dụng cho tất cả. Nếu xóa một danh mục, các hóa đơn của nó sẽ chuyển sang {{other}}.',
       limit: 'Một album có thể có tối đa {{count}} danh mục.',
-      remove_body: 'Các hóa đơn của nó sẽ chuyển sang {{other}} cho mọi người trong album này.',
+      remove_body: 'Các hóa đơn của nó sẽ chuyển sang {{other}} cho mọi người trong nhóm này.',
     },
     categories: {
       food: 'Ăn uống',
@@ -3177,9 +3194,9 @@ const vi = {
       paid_even: '{{from}} đã trả {{to}} {{money}} để cân bằng',
       undid_payment: '{{actor}} đã hoàn tác khoản {{from}} trả {{to}} {{money}}',
       undid_own_payment: '{{actor}} đã hoàn tác khoản trả {{to}} {{money}}',
-      joined: '{{name}} đã tham gia album',
-      started: '{{name}} đã tạo album',
-      left: '{{name}} đã rời album',
+      joined: '{{name}} đã tham gia nhóm',
+      started: '{{name}} đã tạo nhóm',
+      left: '{{name}} đã rời nhóm',
       renamed_member: '{{before}} giờ là {{after}}',
       simplify_on: '{{actor}} đã bật Đơn giản hóa nợ nhóm',
       simplify_off: '{{actor}} đã tắt Đơn giản hóa nợ nhóm',
@@ -3489,7 +3506,7 @@ const vi = {
     share_toggle: 'Chia sẻ sổ này',
     share_toggle_caption: 'Mời tối đa {{max}} người. Họ không cần Pro.',
     needs_cloud_sync: 'Bật Cloud Sync để chia sẻ sổ.',
-    has_shared_albums: 'Sổ này có album chung. Hãy ngừng chia sẻ các album đó trước.',
+    has_shared_albums: 'Sổ này có nhóm. Hãy rời hoặc kết thúc các nhóm đó trước.',
     limit_reached: 'Hiện bạn có thể chia sẻ tối đa {{max}} sổ.',
     share_failed: 'Sổ đã được tạo nhưng chưa bắt đầu chia sẻ. Hãy thử lại từ trang Chia sẻ của sổ.',
     status_not_shared: 'Chưa chia sẻ',

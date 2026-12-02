@@ -157,13 +157,13 @@ describe('the activity log, one line each', () => {
     expect(
       describeActivity(entry({ kind: 'member_joined', memberId: 'ben', expenseId: null }), ctx)
         .text,
-    ).toBe('Ben joined the album');
+    ).toBe('Ben joined the group');
     expect(
       describeActivity(
         entry({ kind: 'member_joined', actorMemberId: 'me', memberId: 'me', started: true }),
         ctx,
       ).text,
-    ).toBe('You started the album');
+    ).toBe('You started the group');
     expect(
       describeActivity(
         entry({ kind: 'member_renamed', rename: { before: 'Ben', after: 'Benjamin' } }),

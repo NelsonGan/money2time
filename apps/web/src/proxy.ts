@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isLocale, routing, type Locale } from "./i18n/routing";
-import { ALBUM_ORIGIN, APP_ORIGIN, isAlbumHost, isAppHost, isProductionHost } from "./lib/platform";
+import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost, legacyAlbumHostRedirect } from "./lib/platform";
 import { SITE_URL } from "./lib/seo";
 
 /*
@@ -198,8 +198,8 @@ function appHostResponse(request: NextRequest) {
 }
 
 /**
- * album.money2time.com is one page in the visitor's language: an invite
- * (`/join/<code>`), the albums list (`/`) or an album (`/a/<share>`), which
+ * groups.money2time.com is one page in the visitor's language: an invite
+ * (`/join/<code>`), the groups list (`/`) or a group (`/a/<share>`), which
  * the page reads from the address itself. Unlike the dashboard host it keeps
  * a locale prefix out of the path, since an invite link is shared as it is.
  */
@@ -221,11 +221,15 @@ const WWW_ORIGIN = SITE_URL;
 
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const host = (request.headers.get("host") ?? request.nextUrl.host).split(":")[0];
+  const hostHeader = request.headers.get("host") ?? request.nextUrl.host;
+  const host = hostHeader.split(":")[0];
 
   if (host === APEX_HOST) {
     return NextResponse.redirect(new URL(`${pathname}${request.nextUrl.search}`, WWW_ORIGIN), 308);
   }
+  // Groups' old host: invite links already sent still point there.
+  const groups = legacyAlbumHostRedirect(hostHeader, `${pathname}${request.nextUrl.search}`);
+  if (groups) return NextResponse.redirect(groups, 308);
 
   if (isAppHost(host)) {
     // The marketing site's robots.txt and sitemap are not this host's: it has
@@ -236,8 +240,8 @@ export default function proxy(request: NextRequest) {
     if (pathname === "/sitemap.xml") return new NextResponse("Not found", { status: 404 });
     return appHostResponse(request);
   }
-  if (isAlbumHost(host)) {
-    // Invites and albums are private: nothing on this host is for an index.
+  if (isGroupsHost(host)) {
+    // Invites and groups are private: nothing on this host is for an index.
     if (pathname === "/robots.txt") {
       return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain" } });
     }
@@ -253,10 +257,10 @@ export default function proxy(request: NextRequest) {
     const target = new URL(locale && locale !== routing.defaultLocale ? `/${locale}` : "/", APP_ORIGIN);
     return NextResponse.redirect(target, 308);
   }
-  // Shared albums likewise live on their own host only, which keeps the
-  // locale out of its paths and picks it itself.
+  // Groups likewise live on their own host only, which keeps the locale out
+  // of its paths and picks it itself.
   if (ALBUM_PATH.test(decodedPath(pathname)) && isProductionHost(host)) {
-    return NextResponse.redirect(new URL("/", ALBUM_ORIGIN), 308);
+    return NextResponse.redirect(new URL("/", GROUPS_ORIGIN), 308);
   }
 
   if (pathnameLocale(pathname) || request.cookies.has("NEXT_LOCALE")) {
@@ -307,5 +311,7 @@ export const config = {
     "/sitemap.xml",
     // Every path on the apex, files and `/download` included, to redirect it.
     { source: "/:path*", has: [{ type: "host", value: "money2time\\.com" }] },
+    // Likewise every path on groups' old `album.` host, `/api` included.
+    { source: "/:path*", has: [{ type: "host", value: "album\\..+" }] },
   ],
 };

@@ -1,5 +1,5 @@
 import { Archive, ChevronDown, ChevronRight, Sparkles } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -8,7 +8,7 @@ import {
   type ScrollViewInstance,
   View,
 } from 'react-native';
-import Animated, { useAnimatedRef } from 'react-native-reanimated';
+import Animated, { type AnimatedRef, useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
@@ -26,20 +26,25 @@ import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { consumePendingAlbumsTab, subscribeAlbumsTabRequest } from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
-import type { Album } from '~/types';
 import { cn } from '~/utils';
 
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumMapPanel } from '../components/AlbumMapPanel';
+import { useAlbumLists } from '../hooks/useAlbumLists';
+import { type AlbumKind, type AlbumList, reorderWithin } from '../lib/albumTabs';
 
 interface AlbumsScreenProps {
   scrollToTopToken?: number;
+  /** New Album: one of the user's own. */
   onOpenCreateAlbum: () => void;
+  /** New Group: a shared album, from the Groups tab. */
+  onOpenCreateGroup: () => void;
   onOpenAlbumDetail: (albumId: string) => void;
 }
 
-type AlbumsTab = 'albums' | 'map';
+type AlbumsTab = AlbumKind | 'map';
 
 const GRID_GAP = 14;
 const SCREEN_PADDING = 18;
@@ -47,6 +52,7 @@ const SCREEN_PADDING = 18;
 export function AlbumsScreen({
   scrollToTopToken,
   onOpenCreateAlbum,
+  onOpenCreateGroup,
   onOpenAlbumDetail,
 }: AlbumsScreenProps) {
   const { albums, activeAlbumId, setActiveAlbum, reorderAlbums } = useApp();
@@ -57,14 +63,31 @@ export function AlbumsScreen({
   const themeColors = useThemeColors();
   // Match the accounts/items page's top inset exactly.
   const topInset = useStableSafeAreaInsets().top;
-  const bottomNavInset = useBottomNavContentInset();
   const { resetMinimize } = useBottomNavMinimize();
-  const reportBottomNavScroll = useBottomNavScrollReporter();
   const { width: windowWidth } = useContentFrame();
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const albumsScrollRef = useAnimatedRef<Animated.ScrollView>();
+  const groupsScrollRef = useAnimatedRef<Animated.ScrollView>();
 
-  const [tab, setTab] = useState<AlbumsTab>('albums');
+  // Groups are shared albums (README: Album members and shared albums). The
+  // Groups tab shows wherever a group can be made or one is already here.
+  const { lists, groupsOffered, groupsShown } = useAlbumLists();
+  const tabs = useMemo<AlbumsTab[]>(
+    () => (groupsShown ? ['albums', 'groups', 'map'] : ['albums', 'map']),
+    [groupsShown],
+  );
+
+  // A request from elsewhere (What's New's Open Groups) picks the first tab.
+  const [tabChoice, setTab] = useState<AlbumsTab>(() => consumePendingAlbumsTab() ?? 'albums');
+  // A tab that went away (the ledger changed) falls back to Albums.
+  const tab = tabs.includes(tabChoice) ? tabChoice : 'albums';
+  const tabIndex = tabs.indexOf(tab);
+  const mapIndex = tabs.indexOf('map');
   const pagerRef = useRef<ScrollViewInstance | null>(null);
+  // The page a tapped tab is scrolling the pager to, until it gets there. iOS
+  // reports a programmatic scroll's end late (often only as the next one
+  // starts), with the offset it had then, which would put the tab bar back
+  // on the page being left.
+  const scrollingToRef = useRef<number | null>(null);
   // iPad and the open Duo: album cards in two columns, and the page (and its
   // map) as wide as the tab header above it.
   const wideColumns = useWideTabColumns();
@@ -81,8 +104,9 @@ export function AlbumsScreen({
 
   useEffect(() => {
     if (scrollToTopToken === undefined) return;
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [scrollRef, scrollToTopToken]);
+    albumsScrollRef.current?.scrollTo({ y: 0, animated: false });
+    groupsScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [albumsScrollRef, groupsScrollRef, scrollToTopToken]);
 
   const contentWidth = pageWidth - SCREEN_PADDING * 2;
   const isTwoColumn = wideColumns.columns > 1;
@@ -90,14 +114,8 @@ export function AlbumsScreen({
 
   // Archived albums sit in their own section below the others, out of the
   // reorderable list, the free-plan count and the active-album picker
-  // (README: Key patterns > Albums).
-  const { current, archived } = useMemo(() => {
-    const currentAlbums: Album[] = [];
-    const archivedAlbums: Album[] = [];
-    for (const album of albums) (album.archivedAt ? archivedAlbums : currentAlbums).push(album);
-    return { current: currentAlbums, archived: archivedAlbums };
-  }, [albums]);
-  const [showArchived, setShowArchived] = useState(false);
+  // (README: Key patterns > Albums). Both tabs count toward the free plan.
+  const current = useMemo(() => albums.filter((album) => !album.archivedAt), [albums]);
 
   const activeOptions = useMemo(
     () => [
@@ -105,6 +123,21 @@ export function AlbumsScreen({
       ...current.map((a) => ({ value: a.id, label: a.name })),
     ],
     [current],
+  );
+
+  // A drag reorders one tab's albums among the places they hold in the one
+  // order both tabs share.
+  const reorderTab = useCallback(
+    (ids: string[]) => {
+      reorderAlbums(
+        reorderWithin(
+          current.map((album) => album.id),
+          ids,
+        ),
+      );
+      void triggerHaptic('selection');
+    },
+    [current, reorderAlbums],
   );
 
   // Tap a tab → animate the pager to that page (swipe is handled by the pager).
@@ -116,33 +149,81 @@ export function AlbumsScreen({
       }
       if (value === 'map') setMapMounted(true);
       setTab(value);
-      pagerRef.current?.scrollTo({ x: value === 'map' ? pageWidth : 0, animated: true });
+      const index = tabs.indexOf(value);
+      scrollingToRef.current = index;
+      pagerRef.current?.scrollTo({ x: index * pageWidth, animated: true });
     },
-    [pageWidth, resetMinimize, tab],
+    [pageWidth, resetMinimize, tab, tabs],
   );
+
+  // Asked to show a list while mounted (What's New's Open Groups, the Settings
+  // tiles), usually while the page is still hidden behind another tab: it
+  // jumps there without animating, so no late scroll-end event can move the
+  // tab bar after it. The jump waits for the commit that shows the page: a
+  // scroll sent to the hidden page can be lost, leaving the tab bar on one
+  // list and the pager on another.
+  const [jump, setJump] = useState<{ index: number } | null>(null);
+  const showTabRef = useRef<(value: AlbumsTab) => void>(() => undefined);
+  showTabRef.current = (value: AlbumsTab) => {
+    const index = tabs.indexOf(value);
+    if (index < 0) return;
+    scrollingToRef.current = null;
+    setTab(value);
+    setJump({ index });
+  };
+  useEffect(() => subscribeAlbumsTabRequest((value) => showTabRef.current(value)), []);
+  useEffect(() => {
+    if (!jump) return;
+    // Like a tapped tab: scroll-end events wait until it lands.
+    scrollingToRef.current = jump.index;
+    pagerRef.current?.scrollTo({ x: jump.index * pageWidth, animated: false });
+  }, [jump, pageWidth]);
 
   // Swipe settles on a page → sync the active tab.
   const handlePagerMomentumEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       const index = Math.round(e.nativeEvent.contentOffset.x / Math.max(1, pageWidth));
-      const value: AlbumsTab = index === 1 ? 'map' : 'albums';
+      // A tapped tab's scroll: done once it lands, and nothing to sync.
+      if (scrollingToRef.current !== null) {
+        if (scrollingToRef.current === index) scrollingToRef.current = null;
+        return;
+      }
+      const value = tabs[Math.min(Math.max(index, 0), tabs.length - 1)];
       if (value === tab) return;
       void triggerHaptic('selection');
       resetMinimize();
       setTab(value);
     },
-    [pageWidth, resetMinimize, tab],
+    [pageWidth, resetMinimize, tab, tabs],
   );
 
-  // Keep the pager aligned to the active tab when the page width changes
-  // (tablet layout correction, orientation change).
-  const activeTabRef = useRef(tab);
-  activeTabRef.current = tab;
+  // Keep the pager on the active tab when the page width or the tabs change
+  // (tablet layout correction, orientation change, Groups showing up or
+  // going away under the user, which falls back to Albums). Not on a tab
+  // change: a tapped tab animates there itself.
+  const tabIndexRef = useRef(tabIndex);
+  tabIndexRef.current = tabIndex;
+  // Where the pager opens, fixed as it mounts: a changed `contentOffset` prop
+  // moves a native scroll view at once, which would cut a tapped tab's
+  // animated scroll short. Later moves scroll it themselves.
+  const pagerStartRef = useRef<{ x: number; y: number } | null>(null);
+  if (pageHeight > 0 && !pagerStartRef.current) {
+    pagerStartRef.current = { x: tabIndex * pageWidth, y: 0 };
+  }
   useEffect(() => {
-    if (activeTabRef.current !== 'map') return;
-    pagerRef.current?.scrollTo({ x: pageWidth, animated: false });
-  }, [pageWidth]);
+    scrollingToRef.current = null;
+    pagerRef.current?.scrollTo({ x: tabIndexRef.current * pageWidth, animated: false });
+  }, [pageWidth, tabs]);
 
+  const tabLabel = (value: AlbumsTab) =>
+    value === 'albums'
+      ? I18n.t('albums.title')
+      : value === 'groups'
+        ? I18n.t('albums.tab_groups')
+        : I18n.t('albums.tab_map');
+
+  // + makes what the open tab lists: a group on Groups, an album elsewhere.
+  const creatingGroup = tab === 'groups';
   const tabsBar = (
     <View className="flex-row items-center justify-between pr-5 pt-2">
       <ScrollView
@@ -151,17 +232,13 @@ export function AlbumsScreen({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 24, paddingHorizontal: 20, paddingTop: 8 }}
       >
-        {(
-          [
-            { value: 'albums', label: I18n.t('albums.title') },
-            { value: 'map', label: I18n.t('albums.tab_map') },
-          ] as const
-        ).map((option) => {
-          const active = tab === option.value;
+        {tabs.map((value) => {
+          const active = tab === value;
           return (
             <Pressable
-              key={option.value}
-              onPress={() => selectTab(option.value)}
+              key={value}
+              testID={`albums-tab-${value}`}
+              onPress={() => selectTab(value)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               className="pb-2"
@@ -173,7 +250,7 @@ export function AlbumsScreen({
                   active ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
-                {option.label}
+                {tabLabel(value)}
               </Text>
               <View
                 className="h-0.5 mt-1.5 rounded-full"
@@ -183,12 +260,45 @@ export function AlbumsScreen({
           );
         })}
       </ScrollView>
-      <AddIconButton
-        onPress={() => {
-          if (!checkLimit('albums', current.length)) return;
-          onOpenCreateAlbum();
-        }}
-        accessibilityLabel={I18n.t('albums.create')}
+      {creatingGroup && !groupsOffered ? null : (
+        <AddIconButton
+          onPress={() => {
+            if (!checkLimit('albums', current.length)) return;
+            if (creatingGroup) onOpenCreateGroup();
+            else onOpenCreateAlbum();
+          }}
+          accessibilityLabel={I18n.t(
+            creatingGroup ? 'albums.groups.create_title' : 'albums.create_title',
+          )}
+        />
+      )}
+    </View>
+  );
+
+  // The album new entries go to, under both lists: a group can be the active one too.
+  const activeFooter = (
+    <ActiveAlbumFooter
+      isTwoColumn={isTwoColumn}
+      value={activeAlbumId ?? ''}
+      options={activeOptions}
+      onChange={(value) => setActiveAlbum(value || null)}
+    />
+  );
+
+  const listPage = (kind: AlbumKind, scrollRef: AnimatedRef<Animated.ScrollView>) => (
+    <View key={kind} style={{ width: pageWidth, height: pageHeight }}>
+      <AlbumListPage
+        kind={kind}
+        list={lists[kind]}
+        scrollRef={scrollRef}
+        headerHeight={headerHeight}
+        isTwoColumn={isTwoColumn}
+        cardWidth={cardWidth}
+        activeAlbumId={activeAlbumId}
+        statsVersion={statsVersion}
+        onOpenAlbumDetail={onOpenAlbumDetail}
+        onReorder={reorderTab}
+        footer={activeFooter}
       />
     </View>
   );
@@ -208,157 +318,27 @@ export function AlbumsScreen({
             <ScrollView
               ref={pagerRef}
               horizontal
+              // Opens on the chosen tab; later moves scroll there themselves.
+              contentOffset={pagerStartRef.current ?? undefined}
               pagingEnabled
               directionalLockEnabled
               nestedScrollEnabled
               showsHorizontalScrollIndicator={false}
               scrollEventThrottle={32}
               onScroll={(e) => {
-                if (e.nativeEvent.contentOffset.x > 1) setMapMounted(true);
+                // Heading for the map from the page before it: mount it.
+                if (e.nativeEvent.contentOffset.x > (mapIndex - 1) * pageWidth + 1) {
+                  setMapMounted(true);
+                }
+              }}
+              onScrollBeginDrag={() => {
+                // A swipe takes over from a tapped tab's scroll.
+                scrollingToRef.current = null;
               }}
               onMomentumScrollEnd={handlePagerMomentumEnd}
             >
-              {/* Albums index page */}
-              <View style={{ width: pageWidth, height: pageHeight }}>
-                {albums.length === 0 ? (
-                  <View className="flex-1" style={{ paddingTop: headerHeight }}>
-                    <EmptyState
-                      title={I18n.t('albums.empty_title')}
-                      message={I18n.t('albums.empty_message')}
-                      mascotMood="curious"
-                    />
-                  </View>
-                ) : (
-                  <>
-                    <Animated.ScrollView
-                      ref={scrollRef}
-                      className="flex-1"
-                      onScroll={reportBottomNavScroll}
-                      scrollEventThrottle={32}
-                      contentContainerStyle={{
-                        paddingHorizontal: SCREEN_PADDING,
-                        paddingTop: headerHeight + 6,
-                        paddingBottom: 24,
-                      }}
-                      nestedScrollEnabled
-                      showsVerticalScrollIndicator={false}
-                    >
-                      {current.length === 0 ? (
-                        <EmptyState
-                          title={I18n.t('albums.empty_title')}
-                          message={I18n.t('albums.empty_message')}
-                          mascotMood="curious"
-                        />
-                      ) : null}
-                      <Sortable.Flex
-                        activeItemScale={1.02}
-                        activeItemShadowOpacity={0.12}
-                        customHandle
-                        dragActivationDelay={0}
-                        flexDirection={isTwoColumn ? 'row' : 'column'}
-                        flexWrap={isTwoColumn ? 'wrap' : 'nowrap'}
-                        gap={GRID_GAP}
-                        inactiveItemOpacity={1}
-                        onDragEnd={({ fromIndex, order, toIndex }) => {
-                          if (fromIndex === toIndex) return;
-                          reorderAlbums(order(current).map((album) => album.id));
-                          void triggerHaptic('selection');
-                        }}
-                        scrollableRef={scrollRef}
-                        width="fill"
-                      >
-                        {current.map((album) => (
-                          <AlbumCard
-                            key={album.id}
-                            album={album}
-                            width={cardWidth}
-                            isActive={album.id === activeAlbumId}
-                            onPress={onOpenAlbumDetail}
-                            statsVersion={statsVersion}
-                          />
-                        ))}
-                      </Sortable.Flex>
-                      {archived.length > 0 ? (
-                        <View style={{ marginTop: current.length > 0 ? 22 : 0 }}>
-                          <Pressable
-                            testID="albums-archived-toggle"
-                            onPress={() => {
-                              void triggerHaptic('selection');
-                              setShowArchived((open) => !open);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityState={{ expanded: showArchived }}
-                            className="flex-row items-center gap-2 py-2"
-                          >
-                            <Archive size={16} color={themeColors.textMuted} />
-                            <Text variant="label" tone="muted" className="flex-1">
-                              {I18n.t('albums.archive.section', { count: archived.length })}
-                            </Text>
-                            {showArchived ? (
-                              <ChevronDown size={18} color={themeColors.textMuted} />
-                            ) : (
-                              <ChevronRight size={18} color={themeColors.textMuted} />
-                            )}
-                          </Pressable>
-                          {showArchived ? (
-                            <View
-                              className="mt-2"
-                              style={{
-                                flexDirection: isTwoColumn ? 'row' : 'column',
-                                flexWrap: isTwoColumn ? 'wrap' : 'nowrap',
-                                gap: GRID_GAP,
-                              }}
-                            >
-                              {archived.map((album) => (
-                                <AlbumCard
-                                  key={album.id}
-                                  album={album}
-                                  width={cardWidth}
-                                  isActive={false}
-                                  onPress={onOpenAlbumDetail}
-                                  statsVersion={statsVersion}
-                                  sortable={false}
-                                />
-                              ))}
-                            </View>
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </Animated.ScrollView>
-
-                    {/* Two columns: the label over the left column and the
-                        picker over the right, so the open Duo's fold falls
-                        between them. */}
-                    <View
-                      className="flex-row items-center gap-3 border-t border-border/40 bg-background px-5 pt-2"
-                      style={[
-                        { paddingBottom: bottomNavInset },
-                        isTwoColumn && { paddingHorizontal: SCREEN_PADDING, gap: GRID_GAP },
-                      ]}
-                    >
-                      <View
-                        className="flex-row items-center gap-2"
-                        style={isTwoColumn ? { flex: 1 } : { maxWidth: '46%' }}
-                      >
-                        <Sparkles size={15} color={themeColors.textMuted} />
-                        <Text variant="label" tone="muted" numberOfLines={2}>
-                          {I18n.t('albums.active_label')}
-                        </Text>
-                      </View>
-                      <View className="flex-1">
-                        <SelectField
-                          triggerSize="header"
-                          triggerTone={activeAlbumId ? 'active' : 'default'}
-                          sheetTitle={I18n.t('albums.active_sheet_title')}
-                          value={activeAlbumId ?? ''}
-                          options={activeOptions}
-                          onChange={(value) => setActiveAlbum(value || null)}
-                        />
-                      </View>
-                    </View>
-                  </>
-                )}
-              </View>
+              {listPage('albums', albumsScrollRef)}
+              {tabs.includes('groups') ? listPage('groups', groupsScrollRef) : null}
 
               {/* Map page — mounted lazily on first approach (see mapMounted). */}
               <View style={{ width: pageWidth, height: pageHeight }}>
@@ -376,7 +356,7 @@ export function AlbumsScreen({
         </View>
       </TabletContentContainer>
 
-      {/* Floating header — solid on the albums tab, transparent over the map so
+      {/* Floating header — solid on the lists, transparent over the map so
           the map reads full-bleed behind the tabs and create button. */}
       <View
         pointerEvents="box-none"
@@ -388,6 +368,204 @@ export function AlbumsScreen({
         style={{ paddingTop: topInset }}
       >
         <TabletContentContainer maxWidth={wideColumns.maxWidth}>{tabsBar}</TabletContentContainer>
+      </View>
+    </View>
+  );
+}
+
+interface AlbumListPageProps {
+  kind: AlbumKind;
+  list: AlbumList;
+  scrollRef: AnimatedRef<Animated.ScrollView>;
+  headerHeight: number;
+  isTwoColumn: boolean;
+  cardWidth: number;
+  activeAlbumId: string | null;
+  statsVersion: unknown;
+  onOpenAlbumDetail: (albumId: string) => void;
+  /** The tab's current albums in their new order. */
+  onReorder: (ids: string[]) => void;
+  footer: ReactNode;
+}
+
+/** One tab's albums: the reorderable cards, then its Archived section. */
+function AlbumListPage({
+  kind,
+  list,
+  scrollRef,
+  headerHeight,
+  isTwoColumn,
+  cardWidth,
+  activeAlbumId,
+  statsVersion,
+  onOpenAlbumDetail,
+  onReorder,
+  footer,
+}: AlbumListPageProps) {
+  const themeColors = useThemeColors();
+  const reportBottomNavScroll = useBottomNavScrollReporter();
+  const [showArchived, setShowArchived] = useState(false);
+  const { current, archived } = list;
+  const empty =
+    kind === 'groups' ? (
+      <EmptyState
+        title={I18n.t('albums.groups.empty_title')}
+        message={I18n.t('albums.groups.empty_message')}
+        mascotMood="happy"
+      />
+    ) : (
+      <EmptyState
+        title={I18n.t('albums.empty_title')}
+        message={I18n.t('albums.empty_message')}
+        mascotMood="curious"
+      />
+    );
+
+  if (current.length === 0 && archived.length === 0) {
+    return (
+      <>
+        <View className="flex-1" style={{ paddingTop: headerHeight }}>
+          {empty}
+        </View>
+        {footer}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Animated.ScrollView
+        ref={scrollRef}
+        className="flex-1"
+        onScroll={reportBottomNavScroll}
+        scrollEventThrottle={32}
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_PADDING,
+          paddingTop: headerHeight + 6,
+          paddingBottom: 24,
+        }}
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
+      >
+        {current.length === 0 ? empty : null}
+        <Sortable.Flex
+          activeItemScale={1.02}
+          activeItemShadowOpacity={0.12}
+          customHandle
+          dragActivationDelay={0}
+          flexDirection={isTwoColumn ? 'row' : 'column'}
+          flexWrap={isTwoColumn ? 'wrap' : 'nowrap'}
+          gap={GRID_GAP}
+          inactiveItemOpacity={1}
+          onDragEnd={({ fromIndex, order, toIndex }) => {
+            if (fromIndex === toIndex) return;
+            onReorder(order(current).map((album) => album.id));
+          }}
+          scrollableRef={scrollRef}
+          width="fill"
+        >
+          {current.map((album) => (
+            <AlbumCard
+              key={album.id}
+              album={album}
+              width={cardWidth}
+              isActive={album.id === activeAlbumId}
+              onPress={onOpenAlbumDetail}
+              statsVersion={statsVersion}
+            />
+          ))}
+        </Sortable.Flex>
+        {archived.length > 0 ? (
+          <View style={{ marginTop: current.length > 0 ? 22 : 0 }}>
+            <Pressable
+              testID={`${kind}-archived-toggle`}
+              onPress={() => {
+                void triggerHaptic('selection');
+                setShowArchived((open) => !open);
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: showArchived }}
+              className="flex-row items-center gap-2 py-2"
+            >
+              <Archive size={16} color={themeColors.textMuted} />
+              <Text variant="label" tone="muted" className="flex-1">
+                {I18n.t('albums.archive.section', { count: archived.length })}
+              </Text>
+              {showArchived ? (
+                <ChevronDown size={18} color={themeColors.textMuted} />
+              ) : (
+                <ChevronRight size={18} color={themeColors.textMuted} />
+              )}
+            </Pressable>
+            {showArchived ? (
+              <View
+                className="mt-2"
+                style={{
+                  flexDirection: isTwoColumn ? 'row' : 'column',
+                  flexWrap: isTwoColumn ? 'wrap' : 'nowrap',
+                  gap: GRID_GAP,
+                }}
+              >
+                {archived.map((album) => (
+                  <AlbumCard
+                    key={album.id}
+                    album={album}
+                    width={cardWidth}
+                    isActive={false}
+                    onPress={onOpenAlbumDetail}
+                    statsVersion={statsVersion}
+                    sortable={false}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+      </Animated.ScrollView>
+      {footer}
+    </>
+  );
+}
+
+interface ActiveAlbumFooterProps {
+  isTwoColumn: boolean;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}
+
+/** "Auto-add new transactions to", pinned under a list. */
+function ActiveAlbumFooter({ isTwoColumn, value, options, onChange }: ActiveAlbumFooterProps) {
+  const themeColors = useThemeColors();
+  const bottomNavInset = useBottomNavContentInset();
+  // Two columns: the label over the left column and the picker over the
+  // right, so the open Duo's fold falls between them.
+  return (
+    <View
+      className="flex-row items-center gap-3 border-t border-border/40 bg-background px-5 pt-2"
+      style={[
+        { paddingBottom: bottomNavInset },
+        isTwoColumn && { paddingHorizontal: SCREEN_PADDING, gap: GRID_GAP },
+      ]}
+    >
+      <View
+        className="flex-row items-center gap-2"
+        style={isTwoColumn ? { flex: 1 } : { maxWidth: '46%' }}
+      >
+        <Sparkles size={15} color={themeColors.textMuted} />
+        <Text variant="label" tone="muted" numberOfLines={2}>
+          {I18n.t('albums.active_label')}
+        </Text>
+      </View>
+      <View className="flex-1">
+        <SelectField
+          triggerSize="header"
+          triggerTone={value ? 'active' : 'default'}
+          sheetTitle={I18n.t('albums.active_sheet_title')}
+          value={value}
+          options={options}
+          onChange={onChange}
+        />
       </View>
     </View>
   );

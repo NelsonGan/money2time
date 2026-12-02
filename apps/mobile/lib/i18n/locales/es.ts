@@ -179,6 +179,13 @@ const es = {
     reset_action: 'Eliminar y cambiar',
   },
   news: {
+    groups_tab: {
+      title: 'Los álbumes compartidos ahora son Grupos',
+      groups: {
+        title: 'Los álbumes compartidos ahora son Grupos',
+        body: 'Los álbumes que compartes con amigos ahora tienen su propia pestaña Grupos, junto a Álbumes. Toca + en Grupos para crear uno con amigos, o + en Álbumes para un álbum solo tuyo. Los amigos sin la app ahora se unen en groups.money2time.com, y los enlaces de invitación antiguos siguen funcionando.',
+      },
+    },
     location_tagging: {
       title: 'Etiqueta transacciones con lugares',
       locations: {
@@ -187,10 +194,10 @@ const es = {
       },
     },
     split_bills_album_icons: {
-      title: 'Álbumes compartidos y gastos divididos',
+      title: 'Grupos y gastos divididos',
       sharedAlbums: {
-        title: 'Comparte un álbum de viaje con amigos',
-        body: '¿Te vas de viaje? En Nuevo álbum, activa Dividir con amigos y envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en album.money2time.com.',
+        title: 'Divide un viaje con amigos en un grupo',
+        body: '¿Te vas de viaje? En Álbumes, abre Grupos y toca + para crear uno, y luego envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en groups.money2time.com.',
       },
       friendPaid: {
         title: 'Divide un gasto que pagó un amigo',
@@ -520,6 +527,7 @@ const es = {
       open_settle_up: 'Abrir Saldos',
       open_scan_receipt: 'Escanear recibos',
       open_albums: 'Abrir Álbumes',
+      open_groups: 'Abrir Grupos',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',
@@ -1126,7 +1134,7 @@ const es = {
         me_label: 'Yo',
         person_placeholder: 'Nombre del amigo',
         choose_member: 'Elige un miembro',
-        no_members: 'Nadie se ha unido a este álbum todavía',
+        no_members: 'Nadie se ha unido a este grupo todavía',
         members_on_bill: '{{count}} de {{total}} personas',
         search_members: 'Buscar miembros',
         sum_match: '{{sum}} de {{total}}',
@@ -1625,11 +1633,11 @@ const es = {
     account_signed_out: 'Sin iniciar sesión',
     account_signed_in_a11y: 'Sesión iniciada como {{email}}',
     account_sign_in_prompt:
-      'Inicia sesión para compartir álbumes y unirte a libros compartidos. Tus datos se quedan en este teléfono hasta que actives Cloud Sync.',
+      'Inicia sesión para crear grupos y unirte a libros compartidos. Tus datos se quedan en este teléfono hasta que actives Cloud Sync.',
     account_faq: {
       what: {
         q: '¿Qué hace iniciar sesión?',
-        a: 'Te da una cuenta para compartir álbumes y unirte a libros que otros comparten contigo. Tus datos se quedan en este teléfono.',
+        a: 'Te da una cuenta para crear grupos y unirte a libros que otros comparten contigo. Tus datos se quedan en este teléfono.',
       },
       sync: {
         q: '¿Iniciar sesión sincroniza mis datos?',
@@ -1637,7 +1645,7 @@ const es = {
       },
       pro: {
         q: '¿Necesito Pro para iniciar sesión?',
-        a: 'No. Iniciar sesión, compartir álbumes y unirte a libros compartidos es gratis. Pro sirve para sincronizar tus propios datos y compartir un libro.',
+        a: 'No. Iniciar sesión, crear grupos y unirte a libros compartidos es gratis. Pro sirve para sincronizar tus propios datos y compartir un libro.',
       },
       shared_pro: {
         q: '¿Un libro compartido necesita Pro?',
@@ -2414,7 +2422,7 @@ const es = {
     limit_live_earnings_auto_start:
       'Iniciar el reloj según un horario es una función Pro. Mejora y tu turno empezará solo. Iniciarlo a mano siempre es gratis.',
     limit_album_categories:
-      'Cambiar las categorías de un álbum compartido es una función Pro. Mejora para renombrarlas, añadirlas o quitarlas para todos en el álbum.',
+      'Cambiar las categorías de un grupo es una función Pro. Mejora para renombrarlas, añadirlas o quitarlas para todos en el grupo.',
     limit_reimbursements:
       'El seguimiento de reembolsos es una función Pro. Mejora tu plan para marcar gastos que vas a recuperar.',
     limit_subcurrencies:
@@ -3043,11 +3051,12 @@ const es = {
       empty_message: 'Añade una ubicación a un álbum para verlo en el globo y el mapa.',
     },
     title: 'Álbumes',
+    tab_groups: 'Grupos',
     active_label: 'Añadir nuevas transacciones a',
     active_sheet_title: 'Viaje activo',
     active_none: 'Ninguno',
     active_badge: 'Activo',
-    synced_badge: 'Compartido',
+    synced_badge: 'Grupo',
     change_cover: 'Cambiar portada',
     edit_details_title: 'Editar viaje',
     start_date: 'Fecha de inicio',
@@ -3062,7 +3071,7 @@ const es = {
     transactions_selected: '{{count}} seleccionadas',
     transaction_count: '{{count}} transacciones',
     empty_title: 'Aún no hay álbumes',
-    empty_message: 'Agrupa las transacciones de un viaje o evento en un álbum.',
+    empty_message: 'Guarda juntas en un álbum las transacciones de un viaje o evento.',
     edit_transactions_title: 'Editar transacciones',
     add_transactions_title: 'Añadir transacciones',
     remove_from_album: 'Quitar del álbum',
@@ -3078,12 +3087,11 @@ const es = {
     delete_body:
       'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el álbum tal como está, archívalo en su lugar.',
     delete_body_member:
-      'Sales del álbum y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el álbum y sus cuentas. Para seguir en él, archívalo en su lugar.',
+      'Sales del grupo y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el grupo y sus cuentas. Para seguir en él, archívalo en su lugar.',
     delete_body_owner:
       'Esto también lo termina para todos: los demás lo conservan en Archivados tal como está ahora, y nadie puede cambiar sus cuentas. Tus transacciones se conservan en tus propias categorías. Para que siga, archívalo en su lugar.',
     delete_body_ended:
-      'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el álbum.',
-    deleting: 'Eliminando álbum…',
+      'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo.',
     cover_permission_title: 'Se necesita acceso a fotos',
     cover_permission_body: 'Permite el acceso a fotos para elegir una imagen de portada.',
     people: {
@@ -3094,25 +3102,34 @@ const es = {
       left: 'Salió',
       unnamed: 'Amigo',
       name_taken: 'Alguien aquí ya tiene ese nombre.',
-      remove_joined_title: '¿Quitar a {{name}} del álbum?',
+      remove_joined_title: '¿Quitar a {{name}} del grupo?',
       remove_joined_message:
-        'Dejará de recibir las cuentas de este álbum. Las cuentas en las que aparece se quedan.',
+        'Dejará de recibir las cuentas de este grupo. Las cuentas en las que aparece se quedan.',
     },
     share: {
-      row: 'Dividir con amigos',
-      caption: 'Todos ven las cuentas y quién debe a quién.',
       link_note: 'Funciona durante 24 horas. Cualquiera que lo tenga puede unirse.',
-      leave: 'Salir del álbum',
+      leave: 'Salir del grupo',
       leave_title: '¿Salir de {{name}}?',
       leave_message:
-        'Pasa a Archivados y deja de actualizarse. Conservas tus transacciones, y los demás conservan el álbum y sus cuentas.',
-      end: 'Terminar álbum',
+        'Pasa a Archivados y deja de actualizarse. Conservas tus transacciones, y los demás conservan el grupo y sus cuentas.',
+      end: 'Terminar grupo',
       end_title: '¿Terminar {{name}} para todos?',
       end_message:
-        'Nadie podrá añadir ni cambiar sus cuentas. Todos conservan el álbum en Archivados, con sus transacciones y saldos tal como están.',
-      limit: 'Puedes compartir hasta {{max}} álbumes a la vez.',
-      full: 'Pueden unirse hasta {{max}} personas a un álbum.',
-      sign_in: 'Inicia sesión para compartir este álbum.',
+        'Nadie podrá añadir ni cambiar sus cuentas. Todos conservan el grupo en Archivados, con sus transacciones y saldos tal como están.',
+      limit: 'Puedes tener hasta {{max}} grupos a la vez.',
+      full: 'Pueden unirse hasta {{max}} personas a un grupo.',
+    },
+    groups: {
+      create_title: 'Nuevo grupo',
+      name_label: 'Nombre del grupo',
+      name_placeholder: 'ej. Bali con amigos',
+      empty_title: 'Aún no hay grupos',
+      empty_message: 'Divide un viaje con amigos. Todos añaden gastos y ven quién debe a quién.',
+      sign_in: 'Inicia sesión para crear un grupo.',
+      delete_title: '¿Eliminar grupo?',
+      delete_body:
+        'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el grupo tal como está, archívalo en su lugar.',
+      deleting: 'Eliminando grupo…',
     },
     archive: {
       action: 'Archivar',
@@ -3123,7 +3140,7 @@ const es = {
     ended: {
       label: 'Ya no se comparte',
       title: 'Ya no se comparte',
-      body: 'Saliste de este álbum, se dejó de compartir o cerraste sesión. Se conserva tal como estaba, con tus transacciones, y ya no se actualiza. Inicia sesión de nuevo o vuelve a unirte para recuperarlo.',
+      body: 'Saliste de este grupo, terminó o cerraste sesión. Se conserva tal como estaba, con tus transacciones, y ya no se actualiza. Inicia sesión de nuevo o vuelve a unirte para recuperarlo.',
     },
     balances: {
       tab: 'Saldos',
@@ -3142,21 +3159,19 @@ const es = {
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
     join: {
-      title: 'Álbum compartido',
-      own: 'Este es uno de tus propios álbumes.',
-      already: 'Ya estás en este álbum.',
-      main_shared:
-        'Tu libro principal está compartido, así que no puede contener un álbum compartido.',
-      unavailable: 'Los álbumes compartidos aún no están disponibles en esta versión.',
-      full: 'Este álbum está lleno. Pide a su propietario que haga sitio.',
+      title: 'Grupo',
+      own: 'Este es uno de tus propios grupos.',
+      already: 'Ya estás en este grupo.',
+      main_shared: 'Tu libro principal está compartido, así que no puede contener un grupo.',
+      unavailable: 'Los grupos aún no están disponibles en esta versión.',
+      full: 'Este grupo está lleno. Pide a su propietario que haga sitio.',
     },
     bill: {
-      delete_shared:
-        'Esta cuenta está en un álbum compartido. Si la eliminas, se quita para todos.',
+      delete_shared: 'Esta cuenta está en un grupo. Si la eliminas, se quita para todos.',
       delete_shared_paid:
-        'Esta cuenta está en un álbum compartido y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',
-      remove_shared: 'Esta cuenta está en un álbum compartido. Se quitará para todos los demás.',
-      shared_album: 'Álbum compartido',
+        'Esta cuenta está en un grupo y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',
+      remove_shared: 'Esta cuenta está en un grupo. Se quitará para todos los demás.',
+      shared_album: 'Grupo',
       paid_total: '{{name}} pagó {{amount}}',
       you_paid_total: 'Pagaste {{amount}}',
       borrowed_tag: 'Te prestaron',
@@ -3167,9 +3182,9 @@ const es = {
         'Los pagos se mantienen. Si una parte queda por debajo de lo ya pagado, habrá que devolver la diferencia.',
     },
     write: {
-      not_member: 'Ya no estás en este álbum, así que no puedes cambiarlo.',
-      signed_out: 'Vuelve a iniciar sesión para cambiar este álbum.',
-      failed: 'No se pudo guardar el cambio en este álbum. Inténtalo de nuevo.',
+      not_member: 'Ya no estás en este grupo, así que no puedes cambiarlo.',
+      signed_out: 'Vuelve a iniciar sesión para cambiar este grupo.',
+      failed: 'No se pudo guardar el cambio en este grupo. Inténtalo de nuevo.',
       debt_changed:
         'Esta deuda cambió desde que la abriste, así que no se registró nada. Vuelve a revisarla.',
     },
@@ -3177,9 +3192,9 @@ const es = {
     category_list: {
       title: 'Categorías',
       edit: 'Editar categorías',
-      info: 'Todos en este álbum clasifican sus gastos en estas categorías, en la app y en la web. Un cambio que hagas aquí les llega a todos. Si quitas una, sus gastos pasan a {{other}}.',
+      info: 'Todos en este grupo clasifican sus gastos en estas categorías, en la app y en la web. Un cambio que hagas aquí les llega a todos. Si quitas una, sus gastos pasan a {{other}}.',
       limit: 'Un álbum puede tener hasta {{count}} categorías.',
-      remove_body: 'Sus gastos pasan a {{other}} para todos en este álbum.',
+      remove_body: 'Sus gastos pasan a {{other}} para todos en este grupo.',
     },
     categories: {
       food: 'Comida',
@@ -3217,9 +3232,9 @@ const es = {
       paid_even: '{{from}} → {{to}}: pago de {{money}} para saldar',
       undid_payment: '{{actor}}: pago {{from}} → {{to}} de {{money}} deshecho',
       undid_own_payment: '{{actor}}: pago a {{to}} de {{money}} deshecho',
-      joined: '{{name}} se unió al álbum',
-      started: '{{name}} creó el álbum',
-      left: '{{name}} salió del álbum',
+      joined: '{{name}} se unió al grupo',
+      started: '{{name}} creó el grupo',
+      left: '{{name}} salió del grupo',
       renamed_member: '{{before}} ahora es {{after}}',
       simplify_on: '{{actor}}: Simplificar deudas del grupo activado',
       simplify_off: '{{actor}}: Simplificar deudas del grupo desactivado',
@@ -3537,7 +3552,7 @@ const es = {
     share_toggle: 'Compartir este libro',
     share_toggle_caption: 'Invita a hasta {{max}} personas. No necesitan Pro.',
     needs_cloud_sync: 'Activa Cloud Sync para compartir un libro.',
-    has_shared_albums: 'Este libro tiene álbumes compartidos. Deja de compartirlos primero.',
+    has_shared_albums: 'Este libro tiene grupos. Sal de ellos o termínalos primero.',
     limit_reached: 'Por ahora puedes compartir hasta {{max}} libros.',
     share_failed:
       'El libro se creó, pero no se empezó a compartir. Inténtalo de nuevo desde la página Compartir del libro.',

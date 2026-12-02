@@ -153,6 +153,13 @@ const en = {
     },
   },
   news: {
+    groups_tab: {
+      title: 'Shared albums are now Groups',
+      groups: {
+        title: 'Shared albums are now Groups',
+        body: 'Albums you share with friends now have their own Groups tab, next to Albums. Tap + on Groups to start one with friends, or + on Albums for an album of your own. Friends without the app now join at groups.money2time.com, and old invite links still work.',
+      },
+    },
     location_tagging: {
       title: 'Tag transactions with places',
       locations: {
@@ -161,10 +168,10 @@ const en = {
       },
     },
     split_bills_album_icons: {
-      title: 'Shared albums and split bills',
+      title: 'Groups and split bills',
       sharedAlbums: {
-        title: 'Share a trip album with friends',
-        body: 'Going on a trip? In New Album, turn on Split with friends, then send the invite link from People. Everyone adds bills, each one starts split evenly, and Balances shows who owes whom. Friends without the app can join and add bills at album.money2time.com.',
+        title: 'Split a trip with friends in a group',
+        body: 'Going on a trip? In Albums, open Groups and tap + to start one, then send the invite link from People. Everyone adds bills, each one starts split evenly, and Balances shows who owes whom. Friends without the app can join and add bills at groups.money2time.com.',
       },
       friendPaid: {
         title: 'Split a bill a friend paid',
@@ -504,6 +511,7 @@ const en = {
       open_settle_up: 'Open Balances',
       open_scan_receipt: 'Scan receipts',
       open_albums: 'Open Albums',
+      open_groups: 'Open Groups',
     },
     showcase: {
       synced_devices: 'All your phones are up to date',
@@ -1098,7 +1106,7 @@ const en = {
         me_label: 'Me',
         person_placeholder: "Friend's name",
         choose_member: 'Choose a member',
-        no_members: 'Nobody has joined this album yet',
+        no_members: 'Nobody has joined this group yet',
         members_on_bill: '{{count}} of {{total}} people',
         search_members: 'Search members',
         sum_match: '{{sum}} of {{total}}',
@@ -1589,11 +1597,11 @@ const en = {
     account_signed_out: 'Not signed in',
     account_signed_in_a11y: 'Signed in as {{email}}',
     account_sign_in_prompt:
-      'Sign in to share albums and join shared ledgers. Your data stays on this phone until you turn on Cloud Sync.',
+      'Sign in to create groups and join shared ledgers. Your data stays on this phone until you turn on Cloud Sync.',
     account_faq: {
       what: {
         q: 'What does signing in do?',
-        a: 'It gives you an account, so you can share albums and join ledgers others share with you. Your data stays on this phone.',
+        a: 'It gives you an account, so you can create groups and join ledgers others share with you. Your data stays on this phone.',
       },
       sync: {
         q: 'Does signing in sync my data?',
@@ -1601,7 +1609,7 @@ const en = {
       },
       pro: {
         q: 'Do I need Pro to sign in?',
-        a: 'No. Signing in, sharing albums and joining shared ledgers are free. Pro is for syncing your own data and sharing a ledger.',
+        a: 'No. Signing in, creating groups and joining shared ledgers are free. Pro is for syncing your own data and sharing a ledger.',
       },
       shared_pro: {
         q: 'Does a shared ledger need Pro?',
@@ -2371,7 +2379,7 @@ const en = {
     limit_live_earnings_auto_start:
       'Starting the clock on a schedule is a Pro feature. Upgrade and your shift begins on its own. Starting it by hand is always free.',
     limit_album_categories:
-      "Changing a shared album's categories is a Pro feature. Upgrade to rename, add or remove them for everyone in the album.",
+      "Changing a group's categories is a Pro feature. Upgrade to rename, add or remove them for everyone in the group.",
     limit_reimbursements:
       'Reimbursement tracking is a Pro feature. Upgrade to mark expenses you will get back.',
     limit_subcurrencies:
@@ -3003,11 +3011,12 @@ const en = {
   albums: {
     untitled: 'Album',
     title: 'Albums',
+    tab_groups: 'Groups',
     active_label: 'Auto-add new transactions to',
     active_sheet_title: 'Active trip',
     active_none: 'None',
     active_badge: 'Active',
-    synced_badge: 'Shared',
+    synced_badge: 'Group',
     change_cover: 'Change cover',
     edit_details_title: 'Edit trip',
     start_date: 'Start date',
@@ -3022,7 +3031,7 @@ const en = {
     transactions_selected: '{{count}} selected',
     transaction_count: '{{count}} transactions',
     empty_title: 'No albums yet',
-    empty_message: 'Group transactions from a trip or event into an album.',
+    empty_message: 'Keep the transactions from a trip or event together in an album.',
     edit_transactions_title: 'Edit transactions',
     add_transactions_title: 'Add transactions',
     remove_from_album: 'Remove from album',
@@ -3038,12 +3047,11 @@ const en = {
     delete_body:
       'Your transactions are kept and go back under their own categories. To keep the album as it is, archive it instead.',
     delete_body_member:
-      "You leave the album and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the album and its bills. To stay in it, archive it instead.",
+      "You leave the group and it's deleted from this phone. Your transactions are kept, under your own categories, and the others keep the group and its bills. To stay in it, archive it instead.",
     delete_body_owner:
       'This ends it for everyone too: the others keep it in Archived as it is now, and nobody can change its bills. Your transactions are kept, under your own categories. To keep it going, archive it instead.',
     delete_body_ended:
-      "It's deleted from this phone, and your transactions go back under their own categories. The others keep the album.",
-    deleting: 'Deleting album…',
+      "It's deleted from this phone, and your transactions go back under their own categories. The others keep the group.",
     cover_permission_title: 'Photo access needed',
     cover_permission_body: 'Allow photo access to choose a cover image.',
     location: {
@@ -3066,24 +3074,33 @@ const en = {
       left: 'Left',
       unnamed: 'Friend',
       name_taken: 'Someone here already has that name.',
-      remove_joined_title: 'Remove {{name}} from the album?',
-      remove_joined_message: "They stop getting this album's bills. The bills they are on stay.",
+      remove_joined_title: 'Remove {{name}} from the group?',
+      remove_joined_message: "They stop getting this group's bills. The bills they are on stay.",
     },
     share: {
-      row: 'Split with friends',
-      caption: 'Everyone sees the bills and who owes whom.',
       link_note: 'Works for 24 hours. Anyone with it can join.',
-      leave: 'Leave album',
+      leave: 'Leave group',
       leave_title: 'Leave {{name}}?',
       leave_message:
-        'It moves to Archived and stops updating. You keep your transactions, and the others keep the album and its bills.',
-      end: 'End album',
+        'It moves to Archived and stops updating. You keep your transactions, and the others keep the group and its bills.',
+      end: 'End group',
       end_title: 'End {{name}} for everyone?',
       end_message:
-        'Nobody can add or change its bills anymore. Everyone keeps the album in Archived, with their transactions and balances as they are.',
-      limit: 'You can share up to {{max}} albums at a time.',
-      full: 'Up to {{max}} people can join an album.',
-      sign_in: 'Sign in to share this album.',
+        'Nobody can add or change its bills anymore. Everyone keeps the group in Archived, with their transactions and balances as they are.',
+      limit: 'You can have up to {{max}} groups at a time.',
+      full: 'Up to {{max}} people can join a group.',
+    },
+    groups: {
+      create_title: 'New Group',
+      name_label: 'Group name',
+      name_placeholder: 'e.g. Bali with friends',
+      empty_title: 'No groups yet',
+      empty_message: 'Split a trip with friends. Everyone adds bills and sees who owes whom.',
+      sign_in: 'Sign in to create a group.',
+      delete_title: 'Delete group?',
+      delete_body:
+        'Your transactions are kept and go back under their own categories. To keep the group as it is, archive it instead.',
+      deleting: 'Deleting group…',
     },
     archive: {
       action: 'Archive',
@@ -3094,7 +3111,7 @@ const en = {
     ended: {
       label: 'No longer shared',
       title: 'No longer shared',
-      body: 'You left this album, sharing ended, or you signed out. It is kept as it was, with your transactions, and no longer updates. Sign in again or rejoin to bring it back.',
+      body: 'You left this group, it ended, or you signed out. It is kept as it was, with your transactions, and no longer updates. Sign in again or rejoin to bring it back.',
     },
     balances: {
       tab: 'Balances',
@@ -3113,19 +3130,19 @@ const en = {
       info: 'Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.',
     },
     join: {
-      title: 'Shared album',
-      own: 'This is one of your own albums.',
-      already: "You're already in this album.",
-      main_shared: "Your main ledger is shared, so it can't hold a shared album.",
-      unavailable: "Shared albums aren't available in this version yet.",
-      full: 'This album is full. Ask its owner to make room.',
+      title: 'Group',
+      own: 'This is one of your own groups.',
+      already: "You're already in this group.",
+      main_shared: "Your main ledger is shared, so it can't hold a group.",
+      unavailable: "Groups aren't available in this version yet.",
+      full: 'This group is full. Ask its owner to make room.',
     },
     bill: {
-      delete_shared: 'This bill is in a shared album. Deleting it removes it for everyone.',
+      delete_shared: 'This bill is in a group. Deleting it removes it for everyone.',
       delete_shared_paid:
-        'This bill is in a shared album and has payments. Deleting it removes it for everyone. The payments stay, and anything already paid is owed back.',
-      remove_shared: 'This bill is in a shared album. It will be removed for everyone else.',
-      shared_album: 'Shared album',
+        'This bill is in a group and has payments. Deleting it removes it for everyone. The payments stay, and anything already paid is owed back.',
+      remove_shared: 'This bill is in a group. It will be removed for everyone else.',
+      shared_album: 'Group',
       paid_total: '{{name}} paid {{amount}}',
       you_paid_total: 'You paid {{amount}}',
       borrowed_tag: 'You borrowed',
@@ -3136,9 +3153,9 @@ const en = {
         'The payments stay. If a share drops below what was already paid, the difference is owed back.',
     },
     write: {
-      not_member: "You're no longer in this album, so you can't change it.",
-      signed_out: 'Sign in again to change this album.',
-      failed: "Couldn't save the change to this album. Try again.",
+      not_member: "You're no longer in this group, so you can't change it.",
+      signed_out: 'Sign in again to change this group.',
+      failed: "Couldn't save the change to this group. Try again.",
       debt_changed:
         'This debt changed since you opened it, so nothing was recorded. Look at it again.',
     },
@@ -3146,9 +3163,9 @@ const en = {
     category_list: {
       title: 'Categories',
       edit: 'Edit categories',
-      info: 'Everyone in this album files its bills under these categories, in the app and on the web. A change you make here reaches all of them. Removing one moves its bills to {{other}}.',
+      info: 'Everyone in this group files its bills under these categories, in the app and on the web. A change you make here reaches all of them. Removing one moves its bills to {{other}}.',
       limit: 'An album can have up to {{count}} categories.',
-      remove_body: 'Its bills move to {{other}} for everyone in this album.',
+      remove_body: 'Its bills move to {{other}} for everyone in this group.',
     },
     categories: {
       food: 'Food',
@@ -3186,9 +3203,9 @@ const en = {
       paid_even: '{{from}} paid {{to}} {{money}} to even up',
       undid_payment: '{{actor}} undid {{from}} paying {{to}} {{money}}',
       undid_own_payment: '{{actor}} undid paying {{to}} {{money}}',
-      joined: '{{name}} joined the album',
-      started: '{{name}} started the album',
-      left: '{{name}} left the album',
+      joined: '{{name}} joined the group',
+      started: '{{name}} started the group',
+      left: '{{name}} left the group',
       renamed_member: '{{before}} is now {{after}}',
       simplify_on: '{{actor}} turned on Simplify group debts',
       simplify_off: '{{actor}} turned off Simplify group debts',
@@ -3499,7 +3516,7 @@ const en = {
     share_toggle: 'Share this ledger',
     share_toggle_caption: "Invite up to {{max}} people. They don't need Pro.",
     needs_cloud_sync: 'Turn on Cloud Sync to share a ledger.',
-    has_shared_albums: 'This ledger has shared albums. Stop sharing them first.',
+    has_shared_albums: 'This ledger has groups. Leave or end them first.',
     limit_reached: 'You can share up to {{max}} ledgers for now.',
     share_failed:
       "The ledger was created, but sharing didn't start. Try again from the ledger's Sharing page.",

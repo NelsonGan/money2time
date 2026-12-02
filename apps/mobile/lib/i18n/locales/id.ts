@@ -176,6 +176,13 @@ const id = {
     reset_action: 'Hapus & ganti',
   },
   news: {
+    groups_tab: {
+      title: 'Album bersama kini menjadi Grup',
+      groups: {
+        title: 'Album bersama kini menjadi Grup',
+        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di groups.money2time.com, dan tautan undangan lama tetap berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
@@ -184,10 +191,10 @@ const id = {
       },
     },
     split_bills_album_icons: {
-      title: 'Album bersama dan bagi tagihan',
+      title: 'Grup dan bagi tagihan',
       sharedAlbums: {
-        title: 'Bagikan album perjalanan dengan teman',
-        body: 'Mau jalan-jalan? Di Album Baru, nyalakan Bagi dengan teman, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di album.money2time.com.',
+        title: 'Bagi biaya perjalanan dengan teman dalam grup',
+        body: 'Mau jalan-jalan? Di Album, buka Grup dan ketuk + untuk membuatnya, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di groups.money2time.com.',
       },
       friendPaid: {
         title: 'Bagi tagihan yang dibayar teman',
@@ -517,6 +524,7 @@ const id = {
       open_settle_up: 'Buka Utang piutang',
       open_scan_receipt: 'Pindai struk',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Grup',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',
@@ -1122,7 +1130,7 @@ const id = {
         me_label: 'Saya',
         person_placeholder: 'Nama teman',
         choose_member: 'Pilih anggota',
-        no_members: 'Belum ada yang bergabung ke album ini',
+        no_members: 'Belum ada yang bergabung ke grup ini',
         members_on_bill: '{{count}} dari {{total}} orang',
         search_members: 'Cari anggota',
         sum_match: '{{sum}} dari {{total}}',
@@ -1622,11 +1630,11 @@ const id = {
     account_signed_out: 'Belum masuk',
     account_signed_in_a11y: 'Masuk sebagai {{email}}',
     account_sign_in_prompt:
-      'Masuk untuk berbagi album dan bergabung ke buku bersama. Datamu tetap di ponsel ini sampai kamu menyalakan Cloud Sync.',
+      'Masuk untuk membuat grup dan bergabung ke buku bersama. Datamu tetap di ponsel ini sampai kamu menyalakan Cloud Sync.',
     account_faq: {
       what: {
         q: 'Apa gunanya masuk?',
-        a: 'Kamu mendapat akun untuk berbagi album dan bergabung ke buku yang dibagikan orang lain. Datamu tetap di ponsel ini.',
+        a: 'Kamu mendapat akun untuk membuat grup dan bergabung ke buku yang dibagikan orang lain. Datamu tetap di ponsel ini.',
       },
       sync: {
         q: 'Apakah masuk menyinkronkan dataku?',
@@ -1634,7 +1642,7 @@ const id = {
       },
       pro: {
         q: 'Apakah perlu Pro untuk masuk?',
-        a: 'Tidak. Masuk, berbagi album, dan bergabung ke buku bersama itu gratis. Pro untuk menyinkronkan datamu sendiri dan membagikan buku.',
+        a: 'Tidak. Masuk, membuat grup, dan bergabung ke buku bersama itu gratis. Pro untuk menyinkronkan datamu sendiri dan membagikan buku.',
       },
       shared_pro: {
         q: 'Apakah buku bersama perlu Pro?',
@@ -2414,7 +2422,7 @@ const id = {
     limit_live_earnings_auto_start:
       'Memulai jam sesuai jadwal adalah fitur Pro. Tingkatkan dan sifmu dimulai sendiri. Memulai secara manual selalu gratis.',
     limit_album_categories:
-      'Mengubah kategori album bersama adalah fitur Pro. Upgrade untuk mengganti nama, menambah, atau menghapusnya bagi semua orang di album.',
+      'Mengubah kategori grup adalah fitur Pro. Upgrade untuk mengganti nama, menambah, atau menghapusnya bagi semua orang di grup.',
     limit_reimbursements:
       'Pelacakan penggantian adalah fitur Pro. Tingkatkan untuk menandai pengeluaran yang akan kembali kepadamu.',
     limit_subcurrencies:
@@ -3037,11 +3045,12 @@ const id = {
       empty_message: 'Tambahkan lokasi ke album untuk melihatnya di globe dan peta.',
     },
     title: 'Album',
+    tab_groups: 'Grup',
     active_label: 'Otomatis tambahkan transaksi baru ke',
     active_sheet_title: 'Perjalanan aktif',
     active_none: 'Tidak ada',
     active_badge: 'Aktif',
-    synced_badge: 'Dibagikan',
+    synced_badge: 'Grup',
     change_cover: 'Ganti sampul',
     edit_details_title: 'Edit perjalanan',
     start_date: 'Tanggal mulai',
@@ -3056,7 +3065,8 @@ const id = {
     transactions_selected: '{{count}} dipilih',
     transaction_count: '{{count}} transaksi',
     empty_title: 'Belum ada album',
-    empty_message: 'Kelompokkan transaksi dari sebuah perjalanan atau acara ke dalam album.',
+    empty_message:
+      'Simpan transaksi dari sebuah perjalanan atau acara bersama-sama dalam satu album.',
     edit_transactions_title: 'Edit transaksi',
     add_transactions_title: 'Tambah transaksi',
     remove_from_album: 'Hapus dari album',
@@ -3073,12 +3083,11 @@ const id = {
     delete_body:
       'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja.',
     delete_body_member:
-      'Kamu keluar dari album dan album dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya album dan tagihannya. Untuk tetap di dalamnya, arsipkan saja.',
+      'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Untuk tetap di dalamnya, arsipkan saja.',
     delete_body_owner:
       'Album juga berakhir untuk semua orang: yang lain tetap punya album ini di Diarsipkan seperti sekarang, dan tidak ada yang bisa mengubah tagihannya. Transaksimu tetap disimpan di kategorimu sendiri. Agar tetap berjalan, arsipkan saja.',
     delete_body_ended:
-      'Album dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya album ini.',
-    deleting: 'Menghapus album…',
+      'Grup dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini.',
     cover_permission_title: 'Perlu akses foto',
     cover_permission_body: 'Izinkan akses foto untuk memilih gambar sampul.',
     people: {
@@ -3089,25 +3098,35 @@ const id = {
       left: 'Keluar',
       unnamed: 'Teman',
       name_taken: 'Sudah ada yang memakai nama itu di sini.',
-      remove_joined_title: 'Keluarkan {{name}} dari album?',
+      remove_joined_title: 'Keluarkan {{name}} dari grup?',
       remove_joined_message:
-        'Dia tidak lagi menerima tagihan album ini. Tagihan yang memuatnya tetap ada.',
+        'Dia tidak lagi menerima tagihan grup ini. Tagihan yang memuatnya tetap ada.',
     },
     share: {
-      row: 'Bagi dengan teman',
-      caption: 'Semua orang melihat tagihan dan siapa berutang kepada siapa.',
       link_note: 'Berlaku 24 jam. Siapa pun yang memilikinya bisa bergabung.',
-      leave: 'Keluar dari album',
+      leave: 'Keluar dari grup',
       leave_title: 'Keluar dari {{name}}?',
       leave_message:
-        'Album pindah ke Diarsipkan dan tidak diperbarui lagi. Kamu tetap punya transaksimu, dan yang lain tetap punya album dan tagihannya.',
-      end: 'Akhiri album',
+        'Grup pindah ke Diarsipkan dan tidak diperbarui lagi. Kamu tetap punya transaksimu, dan yang lain tetap punya grup dan tagihannya.',
+      end: 'Akhiri grup',
       end_title: 'Akhiri {{name}} untuk semua orang?',
       end_message:
-        'Tidak ada yang bisa menambah atau mengubah tagihannya lagi. Semua orang tetap punya album ini di Diarsipkan, dengan transaksi dan saldo mereka apa adanya.',
-      limit: 'Kamu bisa membagikan hingga {{max}} album sekaligus.',
-      full: 'Hingga {{max}} orang bisa bergabung ke satu album.',
-      sign_in: 'Masuk untuk membagikan album ini.',
+        'Tidak ada yang bisa menambah atau mengubah tagihannya lagi. Semua orang tetap punya grup ini di Diarsipkan, dengan transaksi dan saldo mereka apa adanya.',
+      limit: 'Kamu bisa punya hingga {{max}} grup sekaligus.',
+      full: 'Hingga {{max}} orang bisa bergabung ke satu grup.',
+    },
+    groups: {
+      create_title: 'Grup Baru',
+      name_label: 'Nama grup',
+      name_placeholder: 'mis. Bali bareng teman',
+      empty_title: 'Belum ada grup',
+      empty_message:
+        'Bagi biaya perjalanan dengan teman. Semua orang menambah tagihan dan melihat siapa berutang kepada siapa.',
+      sign_in: 'Masuk untuk membuat grup.',
+      delete_title: 'Hapus grup?',
+      delete_body:
+        'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan grup apa adanya, arsipkan saja.',
+      deleting: 'Menghapus grup…',
     },
     archive: {
       action: 'Arsipkan',
@@ -3118,7 +3137,7 @@ const id = {
     ended: {
       label: 'Tidak dibagikan lagi',
       title: 'Tidak dibagikan lagi',
-      body: 'Kamu keluar dari album ini, berbagi dihentikan, atau kamu keluar dari akun. Album disimpan seperti semula, beserta transaksimu, dan tidak diperbarui lagi. Masuk lagi atau bergabung lagi untuk mengembalikannya.',
+      body: 'Kamu keluar dari grup ini, grup diakhiri, atau kamu keluar dari akun. Grup disimpan seperti semula, beserta transaksimu, dan tidak diperbarui lagi. Masuk lagi atau bergabung lagi untuk mengembalikannya.',
     },
     balances: {
       tab: 'Utang piutang',
@@ -3137,21 +3156,19 @@ const id = {
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
     join: {
-      title: 'Album bersama',
-      own: 'Ini salah satu albummu sendiri.',
-      already: 'Kamu sudah ada di album ini.',
-      main_shared: 'Buku utamamu dibagikan, jadi tidak bisa memuat album bersama.',
-      unavailable: 'Album bersama belum tersedia di versi ini.',
-      full: 'Album ini sudah penuh. Minta pemiliknya untuk memberi ruang.',
+      title: 'Grup',
+      own: 'Ini salah satu grupmu sendiri.',
+      already: 'Kamu sudah ada di grup ini.',
+      main_shared: 'Buku utamamu dibagikan, jadi tidak bisa memuat grup.',
+      unavailable: 'Grup belum tersedia di versi ini.',
+      full: 'Grup ini sudah penuh. Minta pemiliknya untuk memberi ruang.',
     },
     bill: {
-      delete_shared:
-        'Tagihan ini ada di album bersama. Menghapusnya akan menghapusnya untuk semua orang.',
+      delete_shared: 'Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang.',
       delete_shared_paid:
-        'Tagihan ini ada di album bersama dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',
-      remove_shared:
-        'Tagihan ini ada di album bersama. Tagihan akan dihapus untuk semua orang lain.',
-      shared_album: 'Album bersama',
+        'Tagihan ini ada di grup dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',
+      remove_shared: 'Tagihan ini ada di grup. Tagihan akan dihapus untuk semua orang lain.',
+      shared_album: 'Grup',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Kamu membayar {{amount}}',
       borrowed_tag: 'Kamu meminjam',
@@ -3162,9 +3179,9 @@ const id = {
         'Pembayarannya tetap ada. Jika suatu bagian jadi lebih kecil dari yang sudah dibayar, selisihnya harus dikembalikan.',
     },
     write: {
-      not_member: 'Kamu sudah tidak ada di album ini, jadi tidak bisa mengubahnya.',
-      signed_out: 'Masuk lagi untuk mengubah album ini.',
-      failed: 'Perubahan pada album ini gagal disimpan. Coba lagi.',
+      not_member: 'Kamu sudah tidak ada di grup ini, jadi tidak bisa mengubahnya.',
+      signed_out: 'Masuk lagi untuk mengubah grup ini.',
+      failed: 'Perubahan pada grup ini gagal disimpan. Coba lagi.',
       debt_changed:
         'Utang ini berubah sejak kamu membukanya, jadi tidak ada yang dicatat. Lihat lagi.',
     },
@@ -3172,9 +3189,9 @@ const id = {
     category_list: {
       title: 'Kategori',
       edit: 'Edit kategori',
-      info: 'Semua orang di album ini mencatat tagihannya di kategori ini, di aplikasi maupun di web. Perubahan yang kamu buat di sini berlaku untuk semuanya. Jika kamu menghapus satu kategori, tagihannya pindah ke {{other}}.',
+      info: 'Semua orang di grup ini mencatat tagihannya di kategori ini, di aplikasi maupun di web. Perubahan yang kamu buat di sini berlaku untuk semuanya. Jika kamu menghapus satu kategori, tagihannya pindah ke {{other}}.',
       limit: 'Satu album bisa punya hingga {{count}} kategori.',
-      remove_body: 'Tagihannya pindah ke {{other}} untuk semua orang di album ini.',
+      remove_body: 'Tagihannya pindah ke {{other}} untuk semua orang di grup ini.',
     },
     categories: {
       food: 'Makanan',
@@ -3212,9 +3229,9 @@ const id = {
       paid_even: '{{from}} membayar {{to}} {{money}} untuk melunasi',
       undid_payment: '{{actor}} membatalkan pembayaran {{money}} dari {{from}} ke {{to}}',
       undid_own_payment: '{{actor}} membatalkan pembayaran {{money}} ke {{to}}',
-      joined: '{{name}} bergabung ke album',
-      started: '{{name}} membuat album',
-      left: '{{name}} keluar dari album',
+      joined: '{{name}} bergabung ke grup',
+      started: '{{name}} membuat grup',
+      left: '{{name}} keluar dari grup',
       renamed_member: '{{before}} sekarang bernama {{after}}',
       simplify_on: '{{actor}} menyalakan Sederhanakan utang grup',
       simplify_off: '{{actor}} mematikan Sederhanakan utang grup',
@@ -3527,8 +3544,7 @@ const id = {
     share_toggle: 'Bagikan buku ini',
     share_toggle_caption: 'Undang hingga {{max}} orang. Mereka tidak perlu Pro.',
     needs_cloud_sync: 'Nyalakan Cloud Sync untuk membagikan buku.',
-    has_shared_albums:
-      'Buku ini memiliki album bersama. Hentikan berbagi album itu terlebih dahulu.',
+    has_shared_albums: 'Buku ini memiliki grup. Keluar dari grup itu atau akhiri terlebih dahulu.',
     limit_reached: 'Untuk saat ini Anda bisa membagikan hingga {{max}} buku.',
     share_failed:
       'Buku sudah dibuat, tetapi berbagi belum dimulai. Coba lagi dari halaman Berbagi buku itu.',

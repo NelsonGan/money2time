@@ -4,7 +4,6 @@ import { Pressable, Switch, View } from 'react-native';
 
 import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { Card, InfoTooltipButton, Text } from '~/components/ui';
-import { SignInGate } from '~/features/cloudSync/components/SignInGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 
@@ -14,12 +13,6 @@ interface Toggle {
 }
 
 interface AlbumSharingCardProps {
-  /**
-   * "Share this album", offered only as the album is made (it is never
-   * shared later). `signIn`: it was turned on with no account signed in, so
-   * the sign-in shows under it.
-   */
-  share?: (Toggle & { signIn?: boolean }) | null;
   /** "Simplify group debts"; null while the album is not shared. */
   simplify: Toggle | null;
   /** The invite link, for the owner of a shared album; `url` null while it loads. */
@@ -36,20 +29,14 @@ interface AlbumSharingCardProps {
 }
 
 /**
- * An album's sharing in one card: the two switches together, then the invite
- * link. What each switch does is behind its info button.
+ * A group's sharing in one card: the Simplify switch, then the invite link.
+ * What the switch does is behind its info button.
  */
-export function AlbumSharingCard({ share, simplify, link }: AlbumSharingCardProps) {
+export function AlbumSharingCard({ simplify, link }: AlbumSharingCardProps) {
   const colors = useThemeColors();
-  if (!share && !simplify && !link) return null;
+  if (!simplify && !link) return null;
 
-  const row = (
-    key: string,
-    title: string,
-    info: string,
-    toggle: Toggle & { signIn?: boolean },
-    testID: string,
-  ) => (
+  const row = (key: string, title: string, info: string, toggle: Toggle, testID: string) => (
     <View key={key}>
       <View className="flex-row items-center gap-3 px-4 py-3">
         <View className="flex-1 flex-row items-center gap-1.5">
@@ -63,24 +50,10 @@ export function AlbumSharingCard({ share, simplify, link }: AlbumSharingCardProp
           trackColor={{ false: undefined, true: colors.primary }}
         />
       </View>
-      {toggle.signIn ? (
-        <View className="px-4 pb-4">
-          <SignInGate prompt={I18n.t('albums.share.sign_in')} />
-        </View>
-      ) : null}
     </View>
   );
 
   const sections = [
-    share
-      ? row(
-          'share',
-          I18n.t('albums.share.row'),
-          I18n.t('albums.share.caption'),
-          share,
-          'album-share-switch',
-        )
-      : null,
     simplify
       ? row(
           'simplify',

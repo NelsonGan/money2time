@@ -19,7 +19,7 @@ import {
   SITE_URL,
 } from './brand';
 
-/** What the invite pages say. Only shared ledgers' links open here: a shared album's open on the website (apps/web, album.money2time.com). */
+/** What the invite pages say. Only shared ledgers' links open here: a shared album's open on the website (apps/web, groups.money2time.com). */
 const INVITE_COPY = {
   eyebrow: 'Shared ledger',
   heading: "You're invited to a shared ledger",

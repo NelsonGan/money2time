@@ -179,6 +179,13 @@ const nl = {
     reset_action: 'Verwijderen en wisselen',
   },
   news: {
+    groups_tab: {
+      title: 'Gedeelde albums heten nu Groepen',
+      groups: {
+        title: 'Gedeelde albums heten nu Groepen',
+        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via groups.money2time.com, en oude uitnodigingslinks werken nog steeds.',
+      },
+    },
     location_tagging: {
       title: 'Tag transacties met plaatsen',
       locations: {
@@ -187,10 +194,10 @@ const nl = {
       },
     },
     split_bills_album_icons: {
-      title: 'Gedeelde albums en gesplitste rekeningen',
+      title: 'Groepen en gesplitste rekeningen',
       sharedAlbums: {
-        title: 'Deel een reisalbum met vrienden',
-        body: 'Op reis? Zet in Nieuw album Delen met vrienden aan en stuur de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op album.money2time.com.',
+        title: 'Verdeel een reis met vrienden in een groep',
+        body: 'Op reis? Open in Albums het tabblad Groepen en tik op + om er een te starten, en stuur dan de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op groups.money2time.com.',
       },
       friendPaid: {
         title: 'Een rekening splitsen die een vriend betaalde',
@@ -520,6 +527,7 @@ const nl = {
       open_settle_up: 'Saldi openen',
       open_scan_receipt: 'Bonnen scannen',
       open_albums: 'Albums openen',
+      open_groups: 'Groepen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -1127,7 +1135,7 @@ const nl = {
         me_label: 'Ik',
         person_placeholder: 'Naam van vriend',
         choose_member: 'Kies een lid',
-        no_members: 'Nog niemand doet mee aan dit album',
+        no_members: 'Nog niemand doet mee aan deze groep',
         members_on_bill: '{{count}} van {{total}} personen',
         search_members: 'Leden zoeken',
         sum_match: '{{sum}} van {{total}}',
@@ -1632,11 +1640,11 @@ const nl = {
     account_signed_out: 'Niet ingelogd',
     account_signed_in_a11y: 'Ingelogd als {{email}}',
     account_sign_in_prompt:
-      'Log in om albums te delen en mee te doen met gedeelde boeken. Je gegevens blijven op deze telefoon tot je Cloud Sync aanzet.',
+      'Log in om groepen te maken en mee te doen met gedeelde boeken. Je gegevens blijven op deze telefoon tot je Cloud Sync aanzet.',
     account_faq: {
       what: {
         q: 'Wat doet inloggen?',
-        a: 'Je krijgt een account om albums te delen en mee te doen met boeken die anderen met je delen. Je gegevens blijven op deze telefoon.',
+        a: 'Je krijgt een account om groepen te maken en mee te doen met boeken die anderen met je delen. Je gegevens blijven op deze telefoon.',
       },
       sync: {
         q: 'Synchroniseert inloggen mijn gegevens?',
@@ -1644,7 +1652,7 @@ const nl = {
       },
       pro: {
         q: 'Heb ik Pro nodig om in te loggen?',
-        a: 'Nee. Inloggen, albums delen en meedoen met gedeelde boeken is gratis. Pro is voor het synchroniseren van je eigen gegevens en het delen van een boek.',
+        a: 'Nee. Inloggen, groepen maken en meedoen met gedeelde boeken is gratis. Pro is voor het synchroniseren van je eigen gegevens en het delen van een boek.',
       },
       shared_pro: {
         q: 'Heeft een gedeeld boek Pro nodig?',
@@ -2426,7 +2434,7 @@ const nl = {
     limit_live_earnings_auto_start:
       'De klok volgens een schema starten is een Pro-functie. Upgrade en je dienst begint vanzelf. Handmatig starten blijft altijd gratis.',
     limit_album_categories:
-      'De categorieën van een gedeeld album wijzigen is een Pro-functie. Upgrade om ze voor iedereen in het album te hernoemen, toe te voegen of te verwijderen.',
+      'De categorieën van een groep wijzigen is een Pro-functie. Upgrade om ze voor iedereen in de groep te hernoemen, toe te voegen of te verwijderen.',
     limit_reimbursements:
       'Vergoedingen bijhouden is een Pro-functie. Upgrade om uitgaven te markeren die je terugkrijgt.',
     limit_subcurrencies:
@@ -3059,11 +3067,12 @@ const nl = {
       empty_message: 'Voeg een locatie toe aan een album om het op de globe en kaart te zien.',
     },
     title: 'Albums',
+    tab_groups: 'Groepen',
     active_label: 'Nieuwe transacties toevoegen aan',
     active_sheet_title: 'Actieve reis',
     active_none: 'Geen',
     active_badge: 'Actief',
-    synced_badge: 'Gedeeld',
+    synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',
     edit_details_title: 'Reis bewerken',
     start_date: 'Startdatum',
@@ -3078,7 +3087,7 @@ const nl = {
     transactions_selected: '{{count}} geselecteerd',
     transaction_count: '{{count}} transacties',
     empty_title: 'Nog geen albums',
-    empty_message: 'Groepeer transacties van een reis of evenement in een album.',
+    empty_message: 'Bewaar de transacties van een reis of evenement samen in een album.',
     edit_transactions_title: 'Transacties bewerken',
     add_transactions_title: 'Transacties toevoegen',
     remove_from_album: 'Uit album verwijderen',
@@ -3095,12 +3104,11 @@ const nl = {
     delete_body:
       'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je het album houden zoals het is, archiveer het dan.',
     delete_body_member:
-      'Je verlaat het album en het wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden het album en de rekeningen. Wil je erin blijven, archiveer het dan.',
+      'Je verlaat de groep en die wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden de groep en de rekeningen. Wil je erin blijven, archiveer de groep dan.',
     delete_body_owner:
       'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wil je het laten doorgaan, archiveer het dan.',
     delete_body_ended:
-      'Het wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden het album.',
-    deleting: 'Album verwijderen…',
+      'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep.',
     cover_permission_title: "Toegang tot foto's nodig",
     cover_permission_body: "Geef toegang tot foto's om een omslagafbeelding te kiezen.",
     people: {
@@ -3111,25 +3119,35 @@ const nl = {
       left: 'Vertrokken',
       unnamed: 'Vriend',
       name_taken: 'Iemand hier heeft die naam al.',
-      remove_joined_title: '{{name}} uit het album verwijderen?',
+      remove_joined_title: '{{name}} uit de groep verwijderen?',
       remove_joined_message:
-        'Diegene krijgt de rekeningen van dit album niet meer. Rekeningen waar diegene op staat, blijven.',
+        'Diegene krijgt de rekeningen van deze groep niet meer. Rekeningen waar diegene op staat, blijven.',
     },
     share: {
-      row: 'Delen met vrienden',
-      caption: 'Iedereen ziet de rekeningen en wie wat aan wie verschuldigd is.',
       link_note: '24 uur geldig. Iedereen met de link kan meedoen.',
-      leave: 'Album verlaten',
+      leave: 'Groep verlaten',
       leave_title: '{{name}} verlaten?',
       leave_message:
-        'Het gaat naar Gearchiveerd en wordt niet meer bijgewerkt. Jij houdt je transacties, en de anderen houden het album en de rekeningen.',
-      end: 'Album beëindigen',
+        'Hij gaat naar Gearchiveerd en wordt niet meer bijgewerkt. Jij houdt je transacties, en de anderen houden de groep en de rekeningen.',
+      end: 'Groep beëindigen',
       end_title: '{{name}} voor iedereen beëindigen?',
       end_message:
-        'Niemand kan nog rekeningen toevoegen of wijzigen. Iedereen houdt het album onder Gearchiveerd, met hun transacties en saldi zoals ze zijn.',
-      limit: 'Je kunt maximaal {{max}} albums tegelijk delen.',
-      full: 'Maximaal {{max}} personen kunnen aan een album meedoen.',
-      sign_in: 'Log in om dit album te delen.',
+        'Niemand kan nog rekeningen toevoegen of wijzigen. Iedereen houdt de groep onder Gearchiveerd, met hun transacties en saldi zoals ze zijn.',
+      limit: 'Je kunt maximaal {{max}} groepen tegelijk hebben.',
+      full: 'Maximaal {{max}} personen kunnen aan een groep meedoen.',
+    },
+    groups: {
+      create_title: 'Nieuwe groep',
+      name_label: 'Groepsnaam',
+      name_placeholder: 'bijv. Bali met vrienden',
+      empty_title: 'Nog geen groepen',
+      empty_message:
+        'Verdeel een reis met vrienden. Iedereen voegt rekeningen toe en ziet wie wie wat schuldig is.',
+      sign_in: 'Log in om een groep te maken.',
+      delete_title: 'Groep verwijderen?',
+      delete_body:
+        'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je de groep houden zoals die is, archiveer hem dan.',
+      deleting: 'Groep verwijderen…',
     },
     archive: {
       action: 'Archiveren',
@@ -3140,7 +3158,7 @@ const nl = {
     ended: {
       label: 'Niet meer gedeeld',
       title: 'Niet meer gedeeld',
-      body: 'Je hebt dit album verlaten, het delen is gestopt of je bent uitgelogd. Het blijft zoals het was, met je transacties, en wordt niet meer bijgewerkt. Log opnieuw in of doe opnieuw mee om het terug te krijgen.',
+      body: 'Je hebt deze groep verlaten, hij is beëindigd of je bent uitgelogd. Hij blijft zoals hij was, met je transacties, en wordt niet meer bijgewerkt. Log opnieuw in of doe opnieuw mee om hem terug te krijgen.',
     },
     balances: {
       tab: 'Saldi',
@@ -3159,20 +3177,20 @@ const nl = {
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
     join: {
-      title: 'Gedeeld album',
-      own: 'Dit is een van je eigen albums.',
-      already: 'Je doet al mee aan dit album.',
-      main_shared: 'Je hoofdboek is gedeeld en kan daarom geen gedeeld album bevatten.',
-      unavailable: 'Gedeelde albums zijn nog niet beschikbaar in deze versie.',
-      full: 'Dit album is vol. Vraag de eigenaar om ruimte te maken.',
+      title: 'Groep',
+      own: 'Dit is een van je eigen groepen.',
+      already: 'Je doet al mee aan deze groep.',
+      main_shared: 'Je hoofdboek is gedeeld en kan daarom geen groep bevatten.',
+      unavailable: 'Groepen zijn nog niet beschikbaar in deze versie.',
+      full: 'Deze groep is vol. Vraag de eigenaar om ruimte te maken.',
     },
     bill: {
       delete_shared:
-        'Deze rekening staat in een gedeeld album. Als je hem verwijdert, verdwijnt hij voor iedereen.',
+        'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:
-        'Deze rekening staat in een gedeeld album en heeft betalingen. Als je hem verwijdert, verdwijnt hij voor iedereen. De betalingen blijven staan, en wat al betaald is, moet worden terugbetaald.',
-      remove_shared: 'Deze rekening staat in een gedeeld album. Hij verdwijnt voor alle anderen.',
-      shared_album: 'Gedeeld album',
+        'Deze rekening staat in een groep en heeft betalingen. Als je hem verwijdert, verdwijnt hij voor iedereen. De betalingen blijven staan, en wat al betaald is, moet worden terugbetaald.',
+      remove_shared: 'Deze rekening staat in een groep. Hij verdwijnt voor alle anderen.',
+      shared_album: 'Groep',
       paid_total: '{{name}} betaalde {{amount}}',
       you_paid_total: 'Je betaalde {{amount}}',
       borrowed_tag: 'Je leende',
@@ -3183,9 +3201,9 @@ const nl = {
         'De betalingen blijven staan. Als een deel lager wordt dan wat al betaald is, moet het verschil worden terugbetaald.',
     },
     write: {
-      not_member: 'Je zit niet meer in dit album, dus je kunt het niet wijzigen.',
-      signed_out: 'Log opnieuw in om dit album te wijzigen.',
-      failed: 'De wijziging in dit album kon niet worden opgeslagen. Probeer het opnieuw.',
+      not_member: 'Je zit niet meer in deze groep, dus je kunt hem niet wijzigen.',
+      signed_out: 'Log opnieuw in om deze groep te wijzigen.',
+      failed: 'De wijziging in deze groep kon niet worden opgeslagen. Probeer het opnieuw.',
       debt_changed:
         'Deze schuld is veranderd sinds je hem opende, dus er is niets vastgelegd. Bekijk hem opnieuw.',
     },
@@ -3193,9 +3211,9 @@ const nl = {
     category_list: {
       title: 'Categorieën',
       edit: 'Categorieën bewerken',
-      info: 'Iedereen in dit album zet zijn uitgaven onder deze categorieën, in de app en op het web. Een wijziging die je hier maakt, geldt voor iedereen. Verwijder je er een, dan gaan de uitgaven ervan naar {{other}}.',
+      info: 'Iedereen in deze groep zet zijn uitgaven onder deze categorieën, in de app en op het web. Een wijziging die je hier maakt, geldt voor iedereen. Verwijder je er een, dan gaan de uitgaven ervan naar {{other}}.',
       limit: 'Een album kan tot {{count}} categorieën hebben.',
-      remove_body: 'De uitgaven ervan gaan naar {{other}} voor iedereen in dit album.',
+      remove_body: 'De uitgaven ervan gaan naar {{other}} voor iedereen in deze groep.',
     },
     categories: {
       food: 'Eten',
@@ -3233,9 +3251,9 @@ const nl = {
       paid_even: '{{from}} betaalde {{to}} {{money}} om te verrekenen',
       undid_payment: '{{actor}} maakte ongedaan dat {{from}} {{to}} {{money}} betaalde',
       undid_own_payment: '{{actor}} maakte de betaling van {{money}} aan {{to}} ongedaan',
-      joined: '{{name}} doet nu mee aan het album',
-      started: '{{name}} heeft het album gemaakt',
-      left: '{{name}} verliet het album',
+      joined: '{{name}} doet nu mee aan de groep',
+      started: '{{name}} heeft de groep gemaakt',
+      left: '{{name}} verliet de groep',
       renamed_member: '{{before}} heet nu {{after}}',
       simplify_on: '{{actor}} zette Groepsschulden vereenvoudigen aan',
       simplify_off: '{{actor}} zette Groepsschulden vereenvoudigen uit',
@@ -3549,7 +3567,7 @@ const nl = {
     share_toggle: 'Dit boek delen',
     share_toggle_caption: 'Nodig tot {{max}} mensen uit. Ze hebben geen Pro nodig.',
     needs_cloud_sync: 'Zet Cloud Sync aan om een boek te delen.',
-    has_shared_albums: 'Dit boek heeft gedeelde albums. Stop eerst met het delen daarvan.',
+    has_shared_albums: 'Dit boek heeft groepen. Verlaat of beëindig ze eerst.',
     limit_reached: 'Je kunt voorlopig tot {{max}} boeken delen.',
     share_failed:
       'Het boek is aangemaakt, maar het delen is niet gestart. Probeer het opnieuw via de pagina Delen van het boek.',

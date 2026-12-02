@@ -615,7 +615,7 @@ export function AlbumDetailScreen({
         ? I18n.t('albums.delete_body_member')
         : othersJoined
           ? I18n.t('albums.delete_body_owner')
-          : I18n.t('albums.delete_body')
+          : I18n.t('albums.groups.delete_body')
       : album?.shareEndedAt
         ? I18n.t('albums.delete_body_ended')
         : I18n.t('albums.delete_body');
@@ -638,7 +638,12 @@ export function AlbumDetailScreen({
         if (deleteAlbum(albumId)) onDeleted();
       },
     });
-    Alert.alert(I18n.t('albums.delete_title'), body, buttons);
+    const isGroup = share !== null || !!album?.shareEndedAt;
+    Alert.alert(
+      I18n.t(isGroup ? 'albums.groups.delete_title' : 'albums.delete_title'),
+      body,
+      buttons,
+    );
   }, [
     album?.archivedAt,
     album?.shareEndedAt,
@@ -1138,7 +1143,11 @@ export function AlbumDetailScreen({
           onDuplicated={handleDuplicated}
         />
       ) : null}
-      <ImportingOverlay visible={deleting} title={I18n.t('albums.deleting')} mascot="thinking" />
+      <ImportingOverlay
+        visible={deleting}
+        title={I18n.t('albums.groups.deleting')}
+        mascot="thinking"
+      />
     </>
   );
 

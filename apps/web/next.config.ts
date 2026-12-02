@@ -31,8 +31,8 @@ const dashboardPolicy = [
 ].join("; ");
 
 /**
- * album.money2time.com, where friends without the app join a shared album and
- * use it. It runs this site's own scripts, Google's sign-in button and
+ * groups.money2time.com, where friends without the app join a group (a shared
+ * album) and use it. It runs this site's own scripts, Google's sign-in button and
  * Cloudflare's Turnstile check (each in its own frame), and GA4; it reaches
  * only itself (its `/api`, in front of the cloud-sync Worker), Google's
  * sign-in, PostHog and GA4. Sign-in tokens never reach the page: they live
@@ -116,7 +116,7 @@ const nextConfig: NextConfig = {
       // The marketing site: no framing by other sites, no MIME sniffing.
       {
         source: "/:path*",
-        missing: [{ type: "host" as const, value: "(app|album)\\..*" }],
+        missing: [{ type: "host" as const, value: "(app|groups)\\..*" }],
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -138,7 +138,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:path*",
-        has: [{ type: "host" as const, value: "album\\..*" }],
+        has: [{ type: "host" as const, value: "groups\\..*" }],
         headers: [
           { key: "Content-Security-Policy", value: albumPolicy },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

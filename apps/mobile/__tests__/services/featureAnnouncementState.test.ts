@@ -52,8 +52,39 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces location tagging, without the withdrawn monthly free scans, on both platforms', () => {
+  it('announces the Groups tab, opening it, on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'groups_tab_2026_12',
+      i18nKey: 'groups_tab',
+      announcementNumber: 28,
+      pages: [{ key: 'groups', visual: 'groupsTab', cta: 'openGroups' }],
+    });
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(1);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(1);
+  });
+
+  it('names the real Albums and Groups tabs, and the new website, in every language', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const body: string = strings.news.groups_tab.groups.body;
+      for (const name of [
+        strings.albums.title,
+        strings.albums.tab_groups,
+        'groups.money2time.com',
+      ]) {
+        expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
+      }
+      expect([locale, strings.news.cta.open_groups]).toEqual([
+        locale,
+        expect.stringContaining(strings.albums.tab_groups),
+      ]);
+    }
+  });
+
+  it('announces location tagging, without the withdrawn monthly free scans, on both platforms', () => {
+    const latest = getFeatureAnnouncementById('free_scans_locations_2026_11')!;
     expect(latest).toMatchObject({
       // The id is unchanged so the trimmed announcement never shows twice.
       id: 'free_scans_locations_2026_11',
@@ -109,15 +140,15 @@ describe('feature announcement state', () => {
     expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
   });
 
-  it('names the real New Album, Split with friends and People, and the website, in every language', () => {
+  it('names the real Albums, Groups and People, and the website, in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const body: string = strings.news.split_bills_album_icons.sharedAlbums.body;
       for (const name of [
-        strings.albums.create_title,
-        strings.albums.share.row,
+        strings.albums.title,
+        strings.albums.tab_groups,
         strings.albums.people.title,
-        'album.money2time.com',
+        'groups.money2time.com',
       ]) {
         expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
       }

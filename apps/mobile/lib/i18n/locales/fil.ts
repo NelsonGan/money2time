@@ -178,6 +178,13 @@ const fil = {
     reset_action: 'Burahin at palitan',
   },
   news: {
+    groups_tab: {
+      title: 'Mga Grupo na ang mga shared na album',
+      groups: {
+        title: 'Mga Grupo na ang mga shared na album',
+        body: 'May sarili nang tab na Mga Grupo ang mga album na ibinabahagi mo sa mga kaibigan, katabi ng Mga Album. I-tap ang + sa Mga Grupo para magsimula ng isa kasama ang mga kaibigan, o ang + sa Mga Album para sa sarili mong album. Sumasali na ngayon ang mga kaibigang walang app sa groups.money2time.com, at gumagana pa rin ang mga lumang invite link.',
+      },
+    },
     location_tagging: {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
@@ -186,10 +193,10 @@ const fil = {
       },
     },
     split_bills_album_icons: {
-      title: 'Shared album at hatian ng bill',
+      title: 'Mga grupo at hatian ng bill',
       sharedAlbums: {
-        title: 'Ibahagi ang trip album sa mga kaibigan',
-        body: 'May biyahe ba kayo? Sa Bagong Album, i-on ang Hatiin sa mga kaibigan, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa album.money2time.com.',
+        title: 'Hatiin ang biyahe sa mga kaibigan sa isang grupo',
+        body: 'May biyahe ba kayo? Sa Mga Album, buksan ang Mga Grupo at i-tap ang + para magsimula ng isa, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa groups.money2time.com.',
       },
       friendPaid: {
         title: 'Hatiin ang bill na binayaran ng kaibigan',
@@ -519,6 +526,7 @@ const fil = {
       open_settle_up: 'Buksan ang Mga Balanse',
       open_scan_receipt: 'Mag-scan ng mga resibo',
       open_albums: 'Buksan ang Mga album',
+      open_groups: 'Buksan ang Mga Grupo',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -1125,7 +1133,7 @@ const fil = {
         me_label: 'Ako',
         person_placeholder: 'Pangalan ng kaibigan',
         choose_member: 'Pumili ng miyembro',
-        no_members: 'Wala pang sumali sa album na ito',
+        no_members: 'Wala pang sumali sa grupong ito',
         members_on_bill: '{{count}} sa {{total}} tao',
         search_members: 'Maghanap ng miyembro',
         sum_match: '{{sum}} ng {{total}}',
@@ -1637,11 +1645,11 @@ const fil = {
     account_signed_out: 'Hindi naka-sign in',
     account_signed_in_a11y: 'Naka-sign in bilang {{email}}',
     account_sign_in_prompt:
-      'Mag-sign in para magbahagi ng mga album at sumali sa mga shared ledger. Mananatili ang data mo sa phone na ito hanggang i-on mo ang Cloud Sync.',
+      'Mag-sign in para gumawa ng mga grupo at sumali sa mga shared ledger. Mananatili ang data mo sa phone na ito hanggang i-on mo ang Cloud Sync.',
     account_faq: {
       what: {
         q: 'Ano ang nagagawa ng pag-sign in?',
-        a: 'Bibigyan ka nito ng account para makapagbahagi ng mga album at makasali sa mga ledger na ibinabahagi sa iyo. Mananatili ang data mo sa phone na ito.',
+        a: 'Bibigyan ka nito ng account para makagawa ng mga grupo at makasali sa mga ledger na ibinabahagi sa iyo. Mananatili ang data mo sa phone na ito.',
       },
       sync: {
         q: 'Sini-sync ba ng pag-sign in ang data ko?',
@@ -1649,7 +1657,7 @@ const fil = {
       },
       pro: {
         q: 'Kailangan ko ba ng Pro para mag-sign in?',
-        a: 'Hindi. Libre ang pag-sign in, pagbabahagi ng album at pagsali sa mga shared ledger. Para sa pag-sync ng sarili mong data at pagbabahagi ng ledger ang Pro.',
+        a: 'Hindi. Libre ang pag-sign in, paggawa ng mga grupo at pagsali sa mga shared ledger. Para sa pag-sync ng sarili mong data at pagbabahagi ng ledger ang Pro.',
       },
       shared_pro: {
         q: 'Kailangan ba ng Pro ang shared na ledger?',
@@ -2430,7 +2438,7 @@ const fil = {
     limit_live_earnings_auto_start:
       'Ang awtomatikong pagsisimula ng orasan ayon sa iskedyul ay Pro feature. Mag-upgrade para kusang magsimula ang shift mo. Libre pa rin ang manu-manong pagsisimula.',
     limit_album_categories:
-      'Pro feature ang pagbago sa mga kategorya ng shared album. Mag-upgrade para mapalitan ang pangalan, makapagdagdag o makapag-alis ng mga ito para sa lahat ng nasa album.',
+      'Pro feature ang pagbago sa mga kategorya ng grupo. Mag-upgrade para mapalitan ang pangalan, makapagdagdag o makapag-alis ng mga ito para sa lahat ng nasa grupo.',
     limit_reimbursements:
       'Pro feature ang pagsubaybay sa reimbursement. Mag-upgrade para markahan ang mga gastos na makukuha mo pabalik.',
     limit_subcurrencies:
@@ -3063,11 +3071,12 @@ const fil = {
       empty_message: 'Magdagdag ng lokasyon sa album para makita ito sa globo at mapa.',
     },
     title: 'Mga Album',
+    tab_groups: 'Mga Grupo',
     active_label: 'Idagdag ang bagong transaksyon sa',
     active_sheet_title: 'Aktibong biyahe',
     active_none: 'Wala',
     active_badge: 'Aktibo',
-    synced_badge: 'Nakabahagi',
+    synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',
     edit_details_title: 'I-edit ang biyahe',
     start_date: 'Petsa ng simula',
@@ -3082,7 +3091,7 @@ const fil = {
     transactions_selected: '{{count}} ang napili',
     transaction_count: '{{count}} na transaksyon',
     empty_title: 'Wala pang album',
-    empty_message: 'Pagsama-samahin ang mga transaksyon ng isang biyahe o event sa isang album.',
+    empty_message: 'Pagsamahin sa isang album ang mga transaksyon ng isang biyahe o event.',
     edit_transactions_title: 'I-edit ang mga transaksyon',
     add_transactions_title: 'Magdagdag ng mga transaksyon',
     remove_from_album: 'Alisin sa album',
@@ -3099,12 +3108,11 @@ const fil = {
     delete_body:
       'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
     delete_body_member:
-      'Aalis ka sa album at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang album at ang mga bill nito. Para manatili rito, i-archive na lang ito.',
+      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Para manatili rito, i-archive na lang ito.',
     delete_body_owner:
       'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Para magpatuloy ito, i-archive na lang ito.',
     delete_body_ended:
-      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang album.',
-    deleting: 'Binubura ang album…',
+      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo.',
     cover_permission_title: 'Kailangan ng access sa photos',
     cover_permission_body: 'Payagan ang access sa photos para pumili ng cover image.',
     people: {
@@ -3115,25 +3123,35 @@ const fil = {
       left: 'Umalis na',
       unnamed: 'Kaibigan',
       name_taken: 'May ganyang pangalan na rito.',
-      remove_joined_title: 'Alisin si {{name}} sa album?',
+      remove_joined_title: 'Alisin si {{name}} sa grupo?',
       remove_joined_message:
-        'Hindi na nila matatanggap ang mga bill ng album na ito. Mananatili ang mga bill na kasama sila.',
+        'Hindi na nila matatanggap ang mga bill ng grupong ito. Mananatili ang mga bill na kasama sila.',
     },
     share: {
-      row: 'Hatiin sa mga kaibigan',
-      caption: 'Nakikita ng lahat ang mga bill at kung sino ang may utang kanino.',
       link_note: 'Gumagana nang 24 oras. Makakasali ang sinumang may link.',
-      leave: 'Umalis sa album',
+      leave: 'Umalis sa grupo',
       leave_title: 'Umalis sa {{name}}?',
       leave_message:
-        'Malilipat ito sa Naka-archive at hindi na mag-a-update. Mananatili sa iyo ang mga transaksyon mo, at mananatili sa iba ang album at ang mga bill nito.',
-      end: 'Tapusin ang album',
+        'Malilipat ito sa Naka-archive at hindi na mag-a-update. Mananatili sa iyo ang mga transaksyon mo, at mananatili sa iba ang grupo at ang mga bill nito.',
+      end: 'Tapusin ang grupo',
       end_title: 'Tapusin ang {{name}} para sa lahat?',
       end_message:
-        'Wala nang makakapagdagdag o makakapagbago ng mga bill nito. Mananatili sa lahat ang album sa Naka-archive, kasama ang kanilang mga transaksyon at balanse kung ano ito.',
-      limit: 'Hanggang {{max}} album ang puwede mong ibahagi nang sabay.',
-      full: 'Hanggang {{max}} tao ang puwedeng sumali sa isang album.',
-      sign_in: 'Mag-sign in para i-share ang album na ito.',
+        'Wala nang makakapagdagdag o makakapagbago ng mga bill nito. Mananatili sa lahat ang grupo sa Naka-archive, kasama ang kanilang mga transaksyon at balanse kung ano ito.',
+      limit: 'Hanggang {{max}} grupo ang puwede mong magkaroon nang sabay.',
+      full: 'Hanggang {{max}} tao ang puwedeng sumali sa isang grupo.',
+    },
+    groups: {
+      create_title: 'Bagong Grupo',
+      name_label: 'Pangalan ng grupo',
+      name_placeholder: 'hal. Bali kasama ang barkada',
+      empty_title: 'Wala pang grupo',
+      empty_message:
+        'Hatiin ang biyahe sa mga kaibigan. Lahat ay nagdadagdag ng bill at nakikita kung sino ang may utang kanino.',
+      sign_in: 'Mag-sign in para gumawa ng grupo.',
+      delete_title: 'Burahin ang grupo?',
+      delete_body:
+        'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang grupo kung ano ito, i-archive na lang ito.',
+      deleting: 'Binubura ang grupo…',
     },
     archive: {
       action: 'I-archive',
@@ -3144,7 +3162,7 @@ const fil = {
     ended: {
       label: 'Hindi na shared',
       title: 'Hindi na shared',
-      body: 'Umalis ka sa album na ito, natapos ang pag-share, o nag-sign out ka. Nananatili ito kung ano ito noon, kasama ang mga transaksyon mo, at hindi na nag-a-update. Mag-sign in ulit o sumali ulit para maibalik ito.',
+      body: 'Umalis ka sa grupong ito, natapos ito, o nag-sign out ka. Nananatili ito kung ano ito noon, kasama ang mga transaksyon mo, at hindi na nag-a-update. Mag-sign in ulit o sumali ulit para maibalik ito.',
     },
     balances: {
       tab: 'Mga balanse',
@@ -3163,21 +3181,21 @@ const fil = {
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
     join: {
-      title: 'Shared na album',
-      own: 'Isa ito sa sarili mong mga album.',
-      already: 'Kasali ka na sa album na ito.',
+      title: 'Grupo',
+      own: 'Isa ito sa sarili mong mga grupo.',
+      already: 'Kasali ka na sa grupong ito.',
       main_shared:
-        'Naka-share ang pangunahing ledger mo, kaya hindi ito puwedeng maglaman ng shared na album.',
-      unavailable: 'Hindi pa available ang mga shared album sa bersyong ito.',
-      full: 'Puno na ang album na ito. Hilingin sa may-ari na magbigay ng puwang.',
+        'Naka-share ang pangunahing ledger mo, kaya hindi ito puwedeng maglaman ng grupo.',
+      unavailable: 'Hindi pa available ang mga grupo sa bersyong ito.',
+      full: 'Puno na ang grupong ito. Hilingin sa may-ari na magbigay ng puwang.',
     },
     bill: {
       delete_shared:
-        'Nasa shared na album ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
+        'Nasa isang grupo ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
       delete_shared_paid:
-        'Nasa shared na album ang bill na ito at may mga bayad na. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad, at kailangang ibalik ang anumang nabayaran na.',
-      remove_shared: 'Nasa shared na album ang bill na ito. Mawawala ito para sa lahat ng iba.',
-      shared_album: 'Shared na album',
+        'Nasa isang grupo ang bill na ito at may mga bayad na. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad, at kailangang ibalik ang anumang nabayaran na.',
+      remove_shared: 'Nasa isang grupo ang bill na ito. Mawawala ito para sa lahat ng iba.',
+      shared_album: 'Grupo',
       paid_total: 'Nagbayad si {{name}} ng {{amount}}',
       you_paid_total: 'Nagbayad ka ng {{amount}}',
       borrowed_tag: 'Hiniram mo',
@@ -3188,9 +3206,9 @@ const fil = {
         'Mananatili ang mga bayad. Kapag bumaba ang isang parte sa nabayaran na, kailangang ibalik ang diperensya.',
     },
     write: {
-      not_member: 'Wala ka na sa album na ito, kaya hindi mo na ito mababago.',
-      signed_out: 'Mag-sign in ulit para mabago ang album na ito.',
-      failed: 'Hindi na-save ang pagbabago sa album na ito. Subukan ulit.',
+      not_member: 'Wala ka na sa grupong ito, kaya hindi mo na ito mababago.',
+      signed_out: 'Mag-sign in ulit para mabago ang grupong ito.',
+      failed: 'Hindi na-save ang pagbabago sa grupong ito. Subukan ulit.',
       debt_changed:
         'Nagbago ang utang na ito mula nang buksan mo ito, kaya walang naitala. Tingnan ulit.',
     },
@@ -3198,10 +3216,9 @@ const fil = {
     category_list: {
       title: 'Mga kategorya',
       edit: 'I-edit ang mga kategorya',
-      info: 'Lahat ng nasa album na ito ay naglalagay ng kanilang mga bayarin sa mga kategoryang ito, sa app at sa web. Ang pagbabagong gagawin mo rito ay aabot sa kanilang lahat. Kapag nag-alis ka ng isa, mapupunta ang mga bayarin nito sa {{other}}.',
+      info: 'Lahat ng nasa grupong ito ay naglalagay ng kanilang mga bayarin sa mga kategoryang ito, sa app at sa web. Ang pagbabagong gagawin mo rito ay aabot sa kanilang lahat. Kapag nag-alis ka ng isa, mapupunta ang mga bayarin nito sa {{other}}.',
       limit: 'Hanggang {{count}} kategorya ang puwede sa isang album.',
-      remove_body:
-        'Mapupunta ang mga bayarin nito sa {{other}} para sa lahat ng nasa album na ito.',
+      remove_body: 'Mapupunta ang mga bayarin nito sa {{other}} para sa lahat ng nasa grupong ito.',
     },
     categories: {
       food: 'Pagkain',
@@ -3240,9 +3257,9 @@ const fil = {
       paid_even: '{{from}} → {{to}}: nagbayad ng {{money}} para pantay na',
       undid_payment: '{{actor}} ay nag-undo ng bayad na {{money}} ({{from}} → {{to}})',
       undid_own_payment: '{{actor}} ay nag-undo ng sariling bayad na {{money}} (→ {{to}})',
-      joined: '{{name}} ay sumali sa album',
-      started: 'Sinimulan ni {{name}} ang album',
-      left: '{{name}} ay umalis sa album',
+      joined: '{{name}} ay sumali sa grupo',
+      started: 'Sinimulan ni {{name}} ang grupo',
+      left: '{{name}} ay umalis sa grupo',
       renamed_member: '{{before}} ay {{after}} na ngayon',
       simplify_on: '{{actor}} ay nag-on ng Pasimplehin ang utang ng grupo',
       simplify_off: '{{actor}} ay nag-off ng Pasimplehin ang utang ng grupo',
@@ -3563,8 +3580,7 @@ const fil = {
     share_toggle: 'I-share ang ledger na ito',
     share_toggle_caption: 'Mag-imbita ng hanggang {{max}} tao. Hindi nila kailangan ng Pro.',
     needs_cloud_sync: 'I-on ang Cloud Sync para magbahagi ng ledger.',
-    has_shared_albums:
-      'May mga shared na album ang ledger na ito. Itigil muna ang pag-share sa mga iyon.',
+    has_shared_albums: 'May mga grupo ang ledger na ito. Umalis muna o tapusin ang mga iyon.',
     limit_reached: 'Hanggang {{max}} ledger lang ang puwede mong i-share sa ngayon.',
     share_failed:
       'Nagawa ang ledger, pero hindi nagsimula ang pag-share. Subukan ulit mula sa Pag-share na page ng ledger.',

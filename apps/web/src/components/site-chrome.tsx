@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { StoreLinks } from "@/app/store-buttons";
 import { Wordmark } from "@/components/brand";
 import { Link } from "@/i18n/navigation";
-import { ALBUM_ORIGIN, appUrl } from "@/lib/platform";
+import { appUrl, GROUPS_ORIGIN } from "@/lib/platform";
 
 export { Header } from "./site-header";
 
@@ -14,7 +14,7 @@ export async function Footer({ includeTerms = true }: { includeTerms?: boolean }
   const links = [
     { href: "/tutorials", label: t("tutorials") },
     { href: appUrl(locale), label: t("dashboard") },
-    { href: ALBUM_ORIGIN, label: t("albums") },
+    { href: GROUPS_ORIGIN, label: t("albums") },
     { href: "/cost-in-hours", label: t("costInHours") },
     { href: "/contact", label: t("contact") },
     { href: "/privacy", label: t("privacy") },

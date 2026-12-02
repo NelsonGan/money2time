@@ -52,7 +52,7 @@
       "description": "Money2Time verilerinizi büyük ekranda görmek için telefonunuzla tarayın: harcamalar, net varlık, bütçeler ve her satın alımın ardındaki saatler. Uçtan uca şifreli, çevrimiçi saklanan hiçbir şey yok."
     },
     "album": {
-      "title": "Paylaşılan albümüme katıl · Money2Time",
+      "title": "Grubuma katıl · Money2Time",
       "description": "Seyahat hesaplarını birlikte bölün, kimin kime borçlu olduğunu görün. Ücretsiz, tarayıcıda, uygulama gerekmez."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Saat cinsinden fiyat",
       "tutorials": "Kılavuzlar",
       "dashboard": "Web panosu",
-      "albums": "Albümler"
+      "albums": "Gruplar"
     }
   },
   "storeButtons": {
@@ -356,7 +356,7 @@
       {
         "title": "Genel Bakış",
         "paragraphs": [
-          "Money2Time (Uygulama), harcamalarınızı saatlik ücretinize göre zaman karşılıklarına dönüştüren bir kişisel finans uygulamasıdır. Uygulama Money2Time ekibi (biz) tarafından işletilir. Bu politika; Uygulamanın, money2time.com'un, Web Gösterge Paneli'nin (app.money2time.com) ve web'deki paylaşılan albümlerin (album.money2time.com) hangi verileri topladığını, bu verilerin nasıl kullanıldığını, saklandığını ve paylaşıldığını, ayrıca bu verilerle ilgili seçeneklerinizi ve haklarınızı açıklar.",
+          "Money2Time (Uygulama), harcamalarınızı saatlik ücretinize göre zaman karşılıklarına dönüştüren bir kişisel finans uygulamasıdır. Uygulama Money2Time ekibi (biz) tarafından işletilir. Bu politika; Uygulamanın, money2time.com'un, Web Gösterge Paneli'nin (app.money2time.com) ve web'deki paylaşılan albümlerin (groups.money2time.com) hangi verileri topladığını, bu verilerin nasıl kullanıldığını, saklandığını ve paylaşıldığını, ayrıca bu verilerle ilgili seçeneklerinizi ve haklarınızı açıklar.",
           "Kişisel veya finansal verilerinizi satmayız ve reklam göstermeyiz. Verileri reklam amacıyla kullandığımız tek durum, aşağıda Reklam Ölçümü bölümünde açıklandığı gibi Facebook ve Instagram'daki kendi reklamlarımızı ölçmektir ve bu, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları hiçbir zaman kapsamaz."
         ]
       },
@@ -451,7 +451,7 @@
             "paragraphs": [
               "money2time.com'da, takma adlı sayfa görüntülemelerini ve uygulama indirme tıklamaları, eğitim seçimi ve iletişim formu sonuçları gibi sınırlı sayıdaki etkileşimi ölçmek için PostHog ve Google Analytics kullanırız. Bu hizmetler tarayıcı depolamasını veya çerezleri kullanabilir ve yaklaşık bölge, cihaz ve tarayıcı türü ile yönlendiren site gibi teknik bilgileri işleyebilir. Google Analytics kullanıcı ve etkinlik verileri en fazla 14 ay saklanır.",
               "Web Gösterge Paneli'nde (app.money2time.com) aynı hizmetler hangi pano sayfalarını açtığınızı, bir tarayıcının ne zaman bağlandığını veya bağlantısının kaldırıldığını, telefonunuzdan yapılan aktarımlar ile yaptığınız değişikliklerin başarılı olup olmadığını ve bir Pro özelliğinin ne zaman sunulduğunu ölçer. Telefonunuz verilerini gönderdikten sonra bu etkinlikler o telefonun rastgele uygulama tanımlayıcısıyla ilişkilendirilir; böylece pano ve uygulama kullanımınız, tarayıcının bağlantısını kaldırana kadar tek bir takma adlı kullanıcı olarak sayılır. Pano bunu money2time.com'un geri kalanından ayrı tutar; bu nedenle diğer sayfalara yaptığınız ziyaretler onunla ilişkilendirilmez. Pano etkinlikleri finansal verilerinizi asla içermez ve pano ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
-              "Web'deki paylaşılan albümlerde (album.money2time.com) aynı hizmetler sayfa görüntülemelerini, girişleri ve kullanılan giriş yöntemini, bir albüme katılmayı, düzenlemeleri ve bir albümün Uygulamada açılmasını ölçer. Bu etkinlikler adınızı, e-posta adresinizi veya albümlerinizin içeriğini asla içermez ve albüm ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
+              "Web'deki paylaşılan albümlerde (groups.money2time.com) aynı hizmetler sayfa görüntülemelerini, girişleri ve kullanılan giriş yöntemini, bir albüme katılmayı, düzenlemeleri ve bir albümün Uygulamada açılmasını ölçer. Bu etkinlikler adınızı, e-posta adresinizi veya albümlerinizin içeriğini asla içermez ve albüm ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
               "PostHog ayrıca web sitesi ziyaretlerinin küçük bir örneğini her form alanı gizlenmiş oturum tekrarları olarak kaydedebilir ve bir sayfada hata oluştuğunda rapor alır.",
               "İletişim formu içeriğini, eğitim arama metnini, finansal verileri, e-posta adreslerini, tam URL sorgu dizelerini veya reklam ya da kişiselleştirme amaçlı verileri göndermeyiz. /download yönlendirmesi IP adresinizi veya user-agent dizenizi analiz etkinliğine eklemez. Tarayıcınızın Do Not Track ayarı etkin olduğunda web sitesi analizi yüklenmez."
             ]
@@ -469,7 +469,7 @@
             "title": "Eriştiğimiz Veriler",
             "lists": [
               [
-                "Google ile Giriş (Uygulamada ve album.money2time.com'da): openid, email ve profile kapsamları aracılığıyla Google hesap kimliğiniz, e-posta adresiniz ve doğrulanıp doğrulanmadığı, adınız ve profil fotoğrafı adresiniz.",
+                "Google ile Giriş (Uygulamada ve groups.money2time.com'da): openid, email ve profile kapsamları aracılığıyla Google hesap kimliğiniz, e-posta adresiniz ve doğrulanıp doğrulanmadığı, adınız ve profil fotoğrafı adresiniz.",
                 "Google Drive (yalnızca yedekler için Google Drive'ı seçerseniz): Google Drive'ı bağladığınızda, Uygulamanın yedeklerinizin hangi Google hesabına gittiğini gösterebilmesi için Uygulamada aynı openid, email ve profile kapsamlarıyla Google'a giriş yaparsınız; ayrıca Uygulamanın yalnızca kendi oluşturduğu yedek dosyalarını görmesine ve yönetmesine izin veren drive.file kapsamı eklenir. Uygulama, Drive'ınızdaki başka hiçbir dosyayı göremez. Bu profil verileri, bunları bir Money2Time hesabına giriş yapmak için de kullanmadığınız sürece cihazınızda kalır."
               ]
             ]
@@ -531,7 +531,7 @@
           "Verilerinizi elle veya her gün otomatik olarak Google Drive'a ya da iCloud'a yedekleyebilirsiniz. Yedekler telefonunuzdan doğrudan kendi Google Drive veya iCloud hesabınıza kaydedilir ve bunları hiçbir zaman almayız. Ayrıca tüm verilerinizi istediğiniz zaman, cihazınızın yerel paylaşım işlevi kullanılarak paylaşılan bir JSON dosyası olarak dışa aktarabilir; önceki bir Money2Time yedeğini veya Money Manager uygulamasındaki verileri içe aktarabilirsiniz. İçe aktarma, cihazınızdaki mevcut tüm verilerin yerini alır.",
           "Web Gösterge Paneli isteğe bağlıdır. Kullanmak için bir bilgisayarda app.money2time.com adresini açar ve gösterdiği kodu Uygulama ile tararsınız. Ardından telefonunuz ve o tarayıcı, yalnızca ikisinin sahip olduğu bir şifreleme anahtarı üzerinde anlaşır. Uygulamanın Web Gösterge Paneli ekranı ve tarayıcı birlikte açıkken Uygulama, tarayıcıya verilerinizin bir kopyasını (dışa aktarımla aynı veriler; eklediğiniz logolar, simgeler ve kapak fotoğrafları dahil, ancak fiş fotoğrafları ve ödeme QR kodları hariç) AES-256-GCM ile uçtan uca şifrelenmiş olarak gönderir. Veriler, Cloudflare üzerinde işlettiğimiz bir sunucudan geçer; sunucu şifreli veriyi geldiği gibi iletir ve saklamaz. Verileri okuyamayız.",
           "Tarayıcı, aldığı son kopyayı hâlâ şifreli olarak, anahtarla birlikte kendi depolama alanında; siz tarayıcıda veya Uygulamada bağlantısını kaldırana kadar tutar. Panoda yaptığınız değişiklikler aynı şekilde şifrelenerek telefonunuza geri gönderilir; Uygulama bunları yalnızca Web Gösterge Paneli ekranı açıkken ve yalnızca değişiklik yapmasına izin verdiğiniz bir tarayıcıdan geldiğinde kaydeder. Telefonunuz ayrıca tarayıcıya, Pro panoların kilidi açılabilsin diye Money2Time Pro'ya sahip olup olmadığınızı ve panonun kullanım analizi için rastgele uygulama tanımlayıcısını bildirir. Web Gösterge Paneli hesap gerektirmez ve verilerinizi ileten sunucu, hangi telefonların ve tarayıcıların bağlı olduğuna dair hiçbir kayıt tutmaz.",
-          "album.money2time.com'da, üyesi olduğunuz paylaşılan albümleri görüntülemek ve düzenlemek için Google ile veya bir e-posta koduyla giriş yapabilirsiniz. Site, güvenli bir çerezle oturumunuzu en fazla bir yıl açık tutar."
+          "groups.money2time.com'da, üyesi olduğunuz paylaşılan albümleri görüntülemek ve düzenlemek için Google ile veya bir e-posta koduyla giriş yapabilirsiniz. Site, güvenli bir çerezle oturumunuzu en fazla bir yıl açık tutar."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
       "activity": {
         "title": "Etkinlik",
         "empty_title": "Henüz etkinlik yok",
-        "empty_message": "Bu albümde yapılan her değişiklik burada görünür.",
+        "empty_message": "Bu grupta yapılan her değişiklik burada görünür.",
         "you": "Siz",
         "you_lower": "siz",
         "untitled": "bir fatura",
@@ -1511,7 +1511,7 @@
         "category_renamed": "{actor}, {before} kategorisinin adını {after} olarak değiştirdi",
         "category_icon": "{actor}, {name} simgesini değiştirdi",
         "changed_bill": "{actor}: {title} değişti",
-        "changed_album": "{actor}: albüm değişti",
+        "changed_album": "{actor}: grup değişti",
         "your_share": "Payınız {money}",
         "your_share_change": "Payınız {before} → {after}",
         "your_share_gone": "{money} payınız kalktı",
@@ -1519,9 +1519,9 @@
         "paid_even": "{from} → {to}: denkleştirmek için {money} ödendi",
         "undid_payment": "{actor}: {from} → {to} {money} ödemesi geri alındı",
         "undid_own_payment": "{actor}: → {to} {money} ödemesi geri alındı",
-        "joined": "{name} albüme katıldı",
-        "started": "{name} albümü oluşturdu",
-        "left": "{name} albümden ayrıldı",
+        "joined": "{name} gruba katıldı",
+        "started": "{name} grubu oluşturdu",
+        "left": "{name} gruptan ayrıldı",
         "renamed_member": "{before} artık {after}",
         "simplify_on": "{actor}: Grup borçlarını sadeleştir açıldı",
         "simplify_off": "{actor}: Grup borçlarını sadeleştir kapatıldı",
@@ -1642,8 +1642,8 @@
       "nudgeLarge": "Bu {hours} çalışma sürenize denk geliyor",
       "amountLocked": "Bu tutar bir bölüşüme veya iadeye bağlı. Uygulamada değiştirin.",
       "friendPaid": "Bu hesabı {name} ödedi. Uygulamada değiştirin.",
-      "groupBill": "Bu hesap paylaşılan bir albümde. Uygulamada değiştirin.",
-      "groupBills": "Bunlardan bazıları paylaşılan bir albümde. Uygulamada değiştirin.",
+      "groupBill": "Bu hesap bir grupta. Uygulamada değiştirin.",
+      "groupBills": "Bunlardan bazıları bir grupta. Uygulamada değiştirin.",
       "hideBalances": "Bakiyeleri gizle",
       "showBalances": "Bakiyeleri göster",
       "savingsGoals": "Birikim Hedefleri",
@@ -1774,7 +1774,7 @@
         "next": "İleri",
         "deleteTitle": "Albüm silinsin mi?",
         "deleteBody": "İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine uygulamada arşivle.",
-        "deleteEndedBody": "Telefonundan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri albümü tutar.",
+        "deleteEndedBody": "Telefonundan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar.",
         "endedNote": "Artık paylaşılmıyor: olduğu gibi korunur ve değiştirilemez.",
         "noAlbums": "Henüz albüm yok",
         "appOnlyHint": "Uygulamada kapak fotoğrafı veya konum ekleyin.",
@@ -2178,7 +2178,7 @@
         "untitledBill": "Bölünen hesap",
         "paidTitle": "Geri ödendi",
         "personPaid": "{name} ödedi",
-        "sharedAlbum": "Paylaşılan albüm",
+        "sharedAlbum": "Grup",
         "undoTitle": "Bu pay ödenmedi olarak işaretlensin mi?",
         "undoBody": "Tutar yeniden size borçlu olur ve gider bu tutar kadar artar. Başka bir hesaba yapılan geri ödeme transferi kaldırılır.",
         "itemizedTotal": "Toplam: {sum}",
@@ -2246,14 +2246,14 @@
       },
       "notePlaceholder": "Yeni not. Silmek için boş bırakın.",
       "sharedBill": {
-        "intro": "Paylaşılan albüm {album}: içindeki herkes bu faturayı değiştirebilir. Kategorisi, hesabı, ayrıntıları ve ruh hâli sizde kalır.",
-        "introCategories": "Paylaşılan albüm {album}: içindeki herkes bu faturayı, kategorisi dahil, değiştirebilir. Hesabı, ayrıntıları ve ruh hâli sizde kalır.",
+        "intro": "Grup {album}: içindeki herkes bu faturayı değiştirebilir. Kategorisi, hesabı, ayrıntıları ve ruh hâli sizde kalır.",
+        "introCategories": "Grup {album}: içindeki herkes bu faturayı, kategorisi dahil, değiştirebilir. Hesabı, ayrıntıları ve ruh hâli sizde kalır.",
         "paidBy": "Ödeyen",
         "splitBetween": "Paylaşılanlar",
-        "nobodyElse": "Albümdeki başka biriyle paylaşın ya da başkası ödesin.",
-        "deleteBody": "Bu fatura paylaşılan bir albümde. Silmek onu herkes için kaldırır. Üzerindeki ödemeler kalır ve zaten ödenen geri borçlanılır.",
-        "deleteSome": "Bazıları paylaşılan bir albümde. Silmek onları herkes için kaldırır; üzerlerindeki ödemeler kalır.",
-        "payments": "Paylaşılan albüm faturasının ödemeleri uygulamada kaydedilir.",
+        "nobodyElse": "Gruptaki başka biriyle paylaşın ya da başkası ödesin.",
+        "deleteBody": "Bu fatura bir grupta. Silmek onu herkes için kaldırır. Üzerindeki ödemeler kalır ve zaten ödenen geri borçlanılır.",
+        "deleteSome": "Bazıları bir grupta. Silmek onları herkes için kaldırır; üzerlerindeki ödemeler kalır.",
+        "payments": "Grup faturasının ödemeleri uygulamada kaydedilir.",
         "accountOthers": "Bazılarını başkası ödedi. Geri ödediğinizde hesaplarınızdan birine geçerler."
       }
     },
@@ -2376,7 +2376,7 @@
     }
   },
   "album": {
-    "untitled": "Paylaşılan albüm",
+    "untitled": "Grup",
     "someone": "Birisi",
     "cancel": "İptal",
     "save": "Kaydet",
@@ -2416,20 +2416,20 @@
       "wrongCode": "Bu kod çalışmadı. Kontrol edin veya yeni bir kod gönderin."
     },
     "home": {
-      "title": "Paylaşılan albümleriniz",
+      "title": "Gruplarınız",
       "landingTitle": "Seyahat hesaplarını arkadaşlarınızla bölün",
       "landingBody": "Ödediğinizi ekleyin, kimin kime borçlu olduğunu görün ve ödeşin. Ücretsiz, doğrudan tarayıcınızda.",
-      "emptyTitle": "Henüz paylaşılan albüm yok",
-      "emptyBody": "Bir arkadaşınızın albümüne katılmak için gönderdiği davet bağlantısını açın. Albümler Money2Time uygulamasında oluşturulur.",
+      "emptyTitle": "Henüz grup yok",
+      "emptyBody": "Bir arkadaşınızın grubuna katılmak için gönderdiği davet bağlantısını açın. Gruplar Money2Time uygulamasında oluşturulur.",
       "yours": "Sizin"
     },
     "join": {
-      "eyebrow": "Paylaşılan albüm",
+      "eyebrow": "Grup",
       "invitedBy": "{name} sizi hesapları bölüşmeye davet etti",
       "signInTitle": "Katılmak için giriş yapın",
       "signInBody": "Ücretsiz ve uygulama gerekmez: her şey burada çalışır.",
-      "nameLabel": "Bu albümdeki adınız",
-      "join": "Albüme katıl",
+      "nameLabel": "Bu gruptaki adınız",
+      "join": "Gruba katıl",
       "signedInAs": "{email} olarak giriş yapıldı.",
       "haveApp": "Money2Time uygulamanız var mı?",
       "openInApp": "Uygulamada aç",
@@ -2437,7 +2437,7 @@
       "expiredBody": "Davet bağlantıları 24 saat geçerlidir. {name} kişisinden yeni bir bağlantı isteyin.",
       "ledgerTitle": "Bu bağlantı paylaşılan bir defter için",
       "ledgerBody": "Paylaşılan defterler yalnızca Money2Time uygulamasında var. Katılmak için bağlantıyı orada açın.",
-      "full": "Bu albüm dolu. Sahibinden yer açmasını isteyin."
+      "full": "Bu grup dolu. Sahibinden yer açmasını isteyin."
     },
     "joined": {
       "eyebrow": "Katıldınız",
@@ -2447,19 +2447,19 @@
     },
     "app": {
       "title": "Money2Time uygulamasını edinin",
-      "body": "Aynı hesapla giriş yapın; paylaşılan albümleriniz, burada eklediğiniz her şeyle birlikte sizinle gelir."
+      "body": "Aynı hesapla giriş yapın; gruplarınız, burada eklediğiniz her şeyle birlikte sizinle gelir."
     },
     "banner": {
       "title": "Uygulamada daha kolay",
-      "body": "Aynı hesap, aynı albümler",
+      "body": "Aynı hesap, aynı gruplar",
       "get": "İndir",
       "dismiss": "Şimdi değil"
     },
     "album": {
-      "sections": "Albüm bölümleri",
-      "signInTitle": "Bu albümü görmek için giriş yapın",
+      "sections": "Grup bölümleri",
+      "signInTitle": "Bu grubu görmek için giriş yapın",
       "signInBody": "Albüme katıldığınız hesabı kullanın.",
-      "goneTitle": "Bu albümde değilsiniz",
+      "goneTitle": "Bu grupta değilsiniz",
       "goneBody": "Albüm silinmiş olabilir ya da albümden ayrılmış veya çıkarılmış olabilirsiniz. Yeniden katılmak için yeni bir davet bağlantısı isteyin."
     },
     "people": {
@@ -2473,20 +2473,20 @@
       "yourName": "Adınız",
       "nameTaken": "Burada bu ada sahip biri zaten var.",
       "invite": "Davet bağlantısı",
-      "inviteInfo": "Bu bağlantıya sahip herkes albüme katılabilir. 24 saat geçerlidir; Yeni bağlantı eskisini hemen durdurur.",
-      "inviteShareTitle": "Paylaşılan albümüme katıl",
+      "inviteInfo": "Bu bağlantıya sahip herkes gruba katılabilir. 24 saat geçerlidir; Yeni bağlantı eskisini hemen durdurur.",
+      "inviteShareTitle": "Grubuma katıl",
       "share": "Paylaş",
       "copy": "Kopyala",
       "copied": "Kopyalandı",
       "newLink": "Yeni bağlantı",
       "simplify": "Grup borçlarını sadeleştir",
       "simplifyInfo": "Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.",
-      "leave": "Albümden ayrıl",
+      "leave": "Gruptan ayrıl",
       "leaveTitle": "{name} albümünden ayrılınsın mı?",
-      "leaveBody": "Hesaplarınız diğerleri için albümde kalır ve albümü artık değiştiremezsiniz.",
+      "leaveBody": "Hesaplarınız diğerleri için grupta kalır ve grubu artık değiştiremezsiniz.",
       "remove": "Kaldır",
-      "removeTitle": "{name} albümden çıkarılsın mı?",
-      "removeBody": "Bu kişi artık bu albümün hesaplarını almaz. Yer aldığı hesaplar kalır."
+      "removeTitle": "{name} gruptan çıkarılsın mı?",
+      "removeBody": "Bu kişi artık bu grubun hesaplarını almaz. Yer aldığı hesaplar kalır."
     },
     "bill": {
       "add": "Hesap ekle",
@@ -2495,7 +2495,7 @@
       "view": "Hesap",
       "amount": "Tutar",
       "currency": "Para birimi",
-      "inThisAlbum": "Bu albümde",
+      "inThisAlbum": "Bu grupta",
       "allCurrencies": "Tüm para birimleri",
       "note": "Ne içindi?",
       "notePlaceholder": "Ne içindi?",
@@ -2508,13 +2508,13 @@
       "deleted": "Hesap silindi",
       "delete": "Sil",
       "deleteTitle": "Bu hesap silinsin mi?",
-      "deleteBody": "Albümdeki herkes için kaldırılır.",
-      "deleteBodyPaid": "Albümdeki herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.",
+      "deleteBody": "Gruptaki herkes için kaldırılır.",
+      "deleteBodyPaid": "Gruptaki herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.",
       "paidEditTitle": "Bu hesapta ödemeler var",
       "paidEditBody": "Ödemeler kalır. Bir pay zaten ödenen tutarın altına düşerse aradaki fark geri ödenmelidir.",
       "payments": "Ödemeler",
       "paymentLine": "{from} → {to}: {amount}",
-      "shared": "Paylaşılan albüm",
+      "shared": "Grup",
       "untitled": "Hesap",
       "paidTotal": "Ödeyen {name}: {amount}",
       "youPaidTotal": "Ödeyen siz: {amount}",
@@ -2591,11 +2591,11 @@
       "networkTitle": "Çevrimdışı görünüyorsunuz",
       "rateLimited": "Çok fazla deneme. Bir dakika bekleyip tekrar deneyin.",
       "captcha": "Bu isteği doğrulayamadık. Sayfayı yenileyip tekrar deneyin.",
-      "signedOut": "Bu albümü değiştirmek için yeniden giriş yapın.",
-      "notMember": "Artık bu albümde değilsiniz, bu yüzden albümü değiştiremezsiniz.",
-      "busy": "Bu albümü şu anda başka biri değiştiriyor. Biraz sonra tekrar deneyin.",
-      "stale": "Siz buradayken biri bu albümü değiştirdi. Şimdi bir göz atın ve yeniden deneyin.",
-      "saveFailed": "Bu albümdeki değişiklik kaydedilemedi. Tekrar deneyin."
+      "signedOut": "Bu grubu değiştirmek için yeniden giriş yapın.",
+      "notMember": "Artık bu grupta değilsiniz, bu yüzden grubu değiştiremezsiniz.",
+      "busy": "Bu grubu şu anda başka biri değiştiriyor. Biraz sonra tekrar deneyin.",
+      "stale": "Siz buradayken biri bu grubu değiştirdi. Şimdi bir göz atın ve yeniden deneyin.",
+      "saveFailed": "Bu gruptaki değişiklik kaydedilemedi. Tekrar deneyin."
     }
   }
 }

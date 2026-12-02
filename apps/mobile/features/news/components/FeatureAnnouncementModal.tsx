@@ -20,6 +20,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertCapturesRepository';
 import { requestRunAddAction } from '~/services/addActionNavigation';
+import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { isNotificationAiAvailable } from '~/services/notificationAi';
@@ -81,6 +82,7 @@ import {
 import { ExcelExportShowcase } from './ExcelExportShowcase';
 import { FinancialMonthShowcase } from './FinancialMonthShowcase';
 import { GoalsShowcase } from './GoalsShowcase';
+import { GroupsTabShowcase } from './GroupsTabShowcase';
 import { IconStyleShowcase } from './IconStyleShowcase';
 import { ItemsShowcase } from './ItemsShowcase';
 import { LiveEarningsShowcase } from './LiveEarningsShowcase';
@@ -326,6 +328,8 @@ export function FeatureAnnouncementModal({
     },
     // Albums is a tab, switched to through its bridge from every caller.
     openAlbums: () => requestOpenTab('albums'),
+    // The Albums page on its Groups tab, through the page's own bridge.
+    openGroups: () => requestOpenAlbumsTab('groups'),
     // The review page is a root route, reached through its bridge from every
     // caller; without notification logging the button opens its setup instead.
     openNotificationReview: () => {
@@ -459,7 +463,9 @@ export function FeatureAnnouncementModal({
               </View>
             ) : null}
             <View style={styles.showcaseSlot}>
-              {page.visual === 'locationTagging' ? (
+              {page.visual === 'groupsTab' ? (
+                <GroupsTabShowcase width={Math.round(showcaseWidth * 0.92)} />
+              ) : page.visual === 'locationTagging' ? (
                 <LocationTaggingShowcase width={Math.round(showcaseWidth * 0.92)} />
               ) : page.visual === 'sharedAlbums' ? (
                 <SharedAlbumsShowcase width={Math.round(showcaseWidth * 0.92)} />
