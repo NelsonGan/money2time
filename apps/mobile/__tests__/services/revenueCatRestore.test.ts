@@ -47,7 +47,7 @@ jest.mock('react-native-purchases', () => ({
   },
 }));
 jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
-jest.mock('~/services/metaAppEvents', () => ({ getMetaAnonymousId: jest.fn(async () => null) }));
+jest.mock('~/services/metaAppEvents', () => ({ getMetaAttribution: jest.fn(async () => null) }));
 jest.mock('~/services/analytics', () => ({
   getFirebaseAppInstanceId: jest.fn(async () => null),
   markRevenueCatRevenueSource: jest.fn(async () => true),
@@ -108,6 +108,10 @@ const postHogIdUploads = () =>
     .filter(Boolean);
 const originalDevDescriptor = Object.getOwnPropertyDescriptor(global, '__DEV__');
 beforeEach(() => {
+  jest
+    .requireMock('~/services/metaAppEvents')
+    .getMetaAttribution.mockReset()
+    .mockResolvedValue(null);
   mockAttributeUpload.mockReset().mockResolvedValue({ ok: true, status: 200 });
   global.fetch = mockAttributeUpload;
   process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY = 'goog_unit_test';
@@ -213,28 +217,120 @@ describe('native Pro restore', () => {
   it("links Meta's anonymous ID for the Meta Ads integration once per customer", async () => {
     const { sdk, service } = setup('ios');
     const meta = jest.requireMock('~/services/metaAppEvents');
-    meta.getMetaAnonymousId.mockResolvedValue('XZ-anon');
-    sdk.setFBAnonymousID.mockClear();
+    meta.getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
     sdk.collectDeviceIdentifiers.mockClear();
     await service.syncRevenueCatAnalyticsIdentifiers();
-    expect(sdk.setFBAnonymousID).toHaveBeenCalledWith('XZ-anon');
+    // Only the explicit upload carries it: the SDK's own batch would fail on
+    // the write-once attribute.
+    expect(sdk.setFBAnonymousID).not.toHaveBeenCalled();
     expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
     expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId).toEqual({
       value: 'XZ-anon',
       updated_at_ms: expect.any(Number),
     });
     await service.syncRevenueCatAnalyticsIdentifiers();
-    expect(sdk.setFBAnonymousID).toHaveBeenCalledTimes(1);
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
     expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
-    meta.getMetaAnonymousId.mockResolvedValue(null);
+  });
+
+  it('counts the write-once refusal of an existing Meta ID as acknowledged', async () => {
+    const { service } = setup('ios');
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue('firebase-real-install');
+    analytics.markRevenueCatRevenueSource.mockClear();
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    // RevenueCat's answer when $fbAnonId already exists; the rest saves.
+    mockAttributeUpload.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        attribute_errors: [
+          {
+            code: 8215,
+            key_name: '$fbAnonId',
+            message: 'Facebook Anonymous ID cannot be modified.',
+          },
+        ],
+        code: 7263,
+      }),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries when any other attribute is refused', async () => {
+    const { service } = setup('ios');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    mockAttributeUpload.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        attribute_errors: [
+          { code: 8215, key_name: '$fbAnonId' },
+          { code: 7000, key_name: '$posthogUserId' },
+        ],
+      }),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(2);
+  });
+
+  it('never collects device identifiers on Android, where they include the Android ID', async () => {
+    const { sdk, service } = setup('android');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId.value).toBe(
+      'XZ-anon',
+    );
+  });
+
+  it('deletes the Meta ID in a consent region, so RevenueCat stops reporting to Meta', async () => {
+    const { sdk, service } = setup('ios');
+    jest.requireMock('~/services/metaAppEvents').getMetaAttribution.mockResolvedValue({
+      kind: 'clear',
+    });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId).toEqual({
+      value: null,
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps syncing the revenue identifiers when collecting device identifiers fails', async () => {
+    const { sdk, service } = setup('ios');
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue('firebase-real-install');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockRejectedValueOnce(new Error('bridge'));
+    analytics.markRevenueCatRevenueSource.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    const body = JSON.parse(mockAttributeUpload.mock.calls[0][1].body);
+    expect(body.attributes.$firebaseAppInstanceId.value).toBe('firebase-real-install');
+    expect(body.attributes.$fbAnonId.value).toBe('XZ-anon');
+    expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
   });
 
   it('sends no Meta identifiers when Meta app events did not start', async () => {
     const { sdk, service } = setup('android');
-    sdk.setFBAnonymousID.mockClear();
     sdk.collectDeviceIdentifiers.mockClear();
     await service.syncRevenueCatAnalyticsIdentifiers();
-    expect(sdk.setFBAnonymousID).not.toHaveBeenCalled();
     expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
     for (const [, request] of mockAttributeUpload.mock.calls) {
       expect(JSON.parse(request.body).attributes.$fbAnonId).toBeUndefined();

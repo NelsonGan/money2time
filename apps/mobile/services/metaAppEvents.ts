@@ -117,6 +117,8 @@ export function decideMetaAppEvents(input: {
 let started = false;
 /** Resolves true once the SDK started on this launch; null when it was not asked to. */
 let startResult: Promise<boolean> | null = null;
+/** This launch did not start because the device region needs consent. */
+let consentRegionLaunch = false;
 
 /** Called once at launch (App.tsx). Never throws; measurement is best effort. */
 export function startMetaAppEvents(): void {
@@ -142,8 +144,37 @@ export function startMetaAppEvents(): void {
       () => false,
     );
   } else {
+    consentRegionLaunch = decision.reason === 'consent_region';
     void Promise.resolve(native.disable()).catch(() => {});
   }
+}
+
+/** Bounds the native calls so a stalled SDK never holds up a purchase or restore. */
+const META_ID_TIMEOUT_MS = 3_000;
+
+function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => {
+      timeout = setTimeout(() => resolve(fallback), META_ID_TIMEOUT_MS);
+    }),
+  ]).finally(() => clearTimeout(timeout));
+}
+
+/**
+ * What RevenueCat's `$fbAnonId` should be on this launch, for its Meta Ads
+ * integration: `set` the ID where Meta app events started, `clear` it where
+ * the region needs consent (a customer who moved there, or restored a backup
+ * there, must stop reaching Meta), or null to leave it alone (development,
+ * preview, Play pre-launch, no native module). Never throws.
+ */
+export type MetaAttribution = { kind: 'set'; id: string } | { kind: 'clear' } | null;
+
+export async function getMetaAttribution(): Promise<MetaAttribution> {
+  if (consentRegionLaunch) return { kind: 'clear' };
+  const id = await getMetaAnonymousId();
+  return id ? { kind: 'set', id } : null;
 }
 
 /**
@@ -153,11 +184,11 @@ export function startMetaAppEvents(): void {
  * Never throws.
  */
 export async function getMetaAnonymousId(): Promise<string | null> {
-  if (!startResult || !(await startResult)) return null;
+  if (!startResult || !(await withTimeout(startResult, false))) return null;
   const native = getMetaAppEventsModule();
   if (typeof native?.getAnonymousId !== 'function') return null;
   try {
-    const id = await native.getAnonymousId();
+    const id = await withTimeout(Promise.resolve(native.getAnonymousId()), null);
     return typeof id === 'string' && id.length > 0 ? id : null;
   } catch {
     return null;

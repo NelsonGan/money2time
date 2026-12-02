@@ -62,6 +62,6 @@ class MetaAppEventsModule : Module() {
     AsyncFunction("getAnonymousId") {
       val context = appContext.reactContext?.applicationContext
       if (!started || context == null) null else AppEventsLogger.getAnonymousAppDeviceGUID(context)
-    }
+    }.runOnQueue(Queues.MAIN)
   }
 }

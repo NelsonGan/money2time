@@ -191,4 +191,47 @@ describe('getMetaAnonymousId', () => {
     throwing.startMetaAppEvents();
     await expect(throwing.getMetaAnonymousId()).resolves.toBeNull();
   });
+
+  it('asks to delete the ID in a consent region and leaves it alone elsewhere', async () => {
+    const native = {
+      start: jest.fn(async () => true),
+      disable: jest.fn(async () => {}),
+      getAnonymousId: jest.fn(async () => 'XZ-anon'),
+    };
+    const localization = jest.requireMock('expo-localization');
+    localization.getLocales.mockReturnValueOnce([{ regionCode: 'DE' }]);
+    const consent = load(native);
+    consent.startMetaAppEvents();
+    await expect(consent.getMetaAttribution()).resolves.toEqual({ kind: 'clear' });
+
+    const dev = load(native);
+    (globalThis as { __DEV__?: boolean }).__DEV__ = true;
+    try {
+      dev.startMetaAppEvents();
+    } finally {
+      delete (globalThis as { __DEV__?: boolean }).__DEV__;
+    }
+    await expect(dev.getMetaAttribution()).resolves.toBeNull();
+
+    const started = load(native);
+    started.startMetaAppEvents();
+    await expect(started.getMetaAttribution()).resolves.toEqual({ kind: 'set', id: 'XZ-anon' });
+  });
+
+  it('gives up on a stalled SDK instead of holding up a purchase', async () => {
+    jest.useFakeTimers();
+    try {
+      const api = load({
+        start: jest.fn(() => new Promise<boolean>(() => {})),
+        disable: jest.fn(),
+        getAnonymousId: jest.fn(async () => 'XZ-anon'),
+      });
+      api.startMetaAppEvents();
+      const pending = api.getMetaAnonymousId();
+      await jest.advanceTimersByTimeAsync(3_000);
+      await expect(pending).resolves.toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
