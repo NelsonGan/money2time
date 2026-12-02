@@ -1,4 +1,4 @@
-import { Archive, ChevronDown, ChevronRight, Sparkles } from 'lucide-react-native';
+import { Archive, ChevronDown, ChevronRight } from 'lucide-react-native';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type NativeScrollEvent,
@@ -19,7 +19,7 @@ import {
   useBottomNavMinimize,
   useBottomNavScrollReporter,
 } from '~/components/navigation/BottomNavMinimize';
-import { AddIconButton, SelectField, Text } from '~/components/ui';
+import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
@@ -28,10 +28,12 @@ import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { consumePendingAlbumsTab, subscribeAlbumsTabRequest } from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
+import type { Album } from '~/types';
 import { cn } from '~/utils';
 
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumMapPanel } from '../components/AlbumMapPanel';
+import { AutoAddAlbumCard, AutoAddAlbumSheet } from '../components/AutoAddAlbumPicker';
 import { useAlbumLists } from '../hooks/useAlbumLists';
 import { type AlbumKind, type AlbumList, reorderWithin } from '../lib/albumTabs';
 
@@ -117,12 +119,15 @@ export function AlbumsScreen({
   // (README: Key patterns > Albums). Both tabs count toward the free plan.
   const current = useMemo(() => albums.filter((album) => !album.archivedAt), [albums]);
 
-  const activeOptions = useMemo(
-    () => [
-      { value: '', label: I18n.t('albums.active_none') },
-      ...current.map((a) => ({ value: a.id, label: a.name })),
-    ],
-    [current],
+  // The auto-add picker lists each tab's current albums under its own heading.
+  const [autoAddOpen, setAutoAddOpen] = useState(false);
+  const autoAddAlbums = useMemo(
+    () => ({ albums: lists.albums.current, groups: lists.groups.current }),
+    [lists],
+  );
+  const activeAlbum = useMemo(
+    () => current.find((album) => album.id === activeAlbumId) ?? null,
+    [activeAlbumId, current],
   );
 
   // A drag reorders one tab's albums among the places they hold in the one
@@ -278,10 +283,9 @@ export function AlbumsScreen({
   // The album new entries go to, under both lists: a group can be the active one too.
   const activeFooter = (
     <ActiveAlbumFooter
-      isTwoColumn={isTwoColumn}
-      value={activeAlbumId ?? ''}
-      options={activeOptions}
-      onChange={(value) => setActiveAlbum(value || null)}
+      width={isTwoColumn ? cardWidth : undefined}
+      album={activeAlbum}
+      onPress={() => setAutoAddOpen(true)}
     />
   );
 
@@ -369,6 +373,14 @@ export function AlbumsScreen({
       >
         <TabletContentContainer maxWidth={wideColumns.maxWidth}>{tabsBar}</TabletContentContainer>
       </View>
+
+      <AutoAddAlbumSheet
+        visible={autoAddOpen}
+        value={activeAlbum?.id ?? null}
+        albums={autoAddAlbums}
+        onChange={setActiveAlbum}
+        onClose={() => setAutoAddOpen(false)}
+      />
     </View>
   );
 }
@@ -528,44 +540,22 @@ function AlbumListPage({
 }
 
 interface ActiveAlbumFooterProps {
-  isTwoColumn: boolean;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
+  /** Two columns: as wide as the left column, so the open Duo's fold misses it. */
+  width?: number;
+  album: Album | null;
+  onPress: () => void;
 }
 
-/** "Auto-add new transactions to", pinned under a list. */
-function ActiveAlbumFooter({ isTwoColumn, value, options, onChange }: ActiveAlbumFooterProps) {
-  const themeColors = useThemeColors();
+/** "Auto-add new transactions", pinned under a list. */
+function ActiveAlbumFooter({ width, album, onPress }: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
-  // Two columns: the label over the left column and the picker over the
-  // right, so the open Duo's fold falls between them.
   return (
     <View
-      className="flex-row items-center gap-3 border-t border-border/40 bg-background px-5 pt-2"
-      style={[
-        { paddingBottom: bottomNavInset },
-        isTwoColumn && { paddingHorizontal: SCREEN_PADDING, gap: GRID_GAP },
-      ]}
+      className="bg-background pt-2"
+      style={{ paddingBottom: bottomNavInset + 4, paddingHorizontal: SCREEN_PADDING }}
     >
-      <View
-        className="flex-row items-center gap-2"
-        style={isTwoColumn ? { flex: 1 } : { maxWidth: '46%' }}
-      >
-        <Sparkles size={15} color={themeColors.textMuted} />
-        <Text variant="label" tone="muted" numberOfLines={2}>
-          {I18n.t('albums.active_label')}
-        </Text>
-      </View>
-      <View className="flex-1">
-        <SelectField
-          triggerSize="header"
-          triggerTone={value ? 'active' : 'default'}
-          sheetTitle={I18n.t('albums.active_sheet_title')}
-          value={value}
-          options={options}
-          onChange={onChange}
-        />
+      <View style={width ? { width } : undefined}>
+        <AutoAddAlbumCard album={album} onPress={onPress} />
       </View>
     </View>
   );

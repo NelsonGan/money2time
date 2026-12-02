@@ -45,3 +45,15 @@ export function reorderWithin(order: readonly string[], reordered: readonly stri
   let next = 0;
   return order.map((id) => (moved.has(id) ? (reordered[next++] ?? id) : id));
 }
+
+/**
+ * The album the Map tab opens on, from the placed albums in the user's order:
+ * the one new transactions go to, else the first not archived, else the first.
+ */
+export function mapStartAlbumId(
+  located: readonly Pick<Album, 'id' | 'archivedAt'>[],
+  activeAlbumId: string | null,
+): string | null {
+  if (activeAlbumId && located.some((album) => album.id === activeAlbumId)) return activeAlbumId;
+  return (located.find((album) => !album.archivedAt) ?? located[0])?.id ?? null;
+}
