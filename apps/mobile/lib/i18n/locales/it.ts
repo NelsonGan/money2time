@@ -179,6 +179,13 @@ const it = {
     reset_action: 'Elimina e cambia',
   },
   news: {
+    groups_tab: {
+      title: 'Gli album condivisi ora sono Gruppi',
+      groups: {
+        title: 'Gli album condivisi ora sono Gruppi',
+        body: "Gli album che condividi con gli amici ora hanno una scheda tutta loro, Gruppi, accanto ad Album. Tocca + in Gruppi per crearne uno con gli amici, oppure + in Album per un album tutto tuo. Gli amici senza l'app ora si uniscono su groups.money2time.com e i vecchi link di invito funzionano ancora.",
+      },
+    },
     location_tagging: {
       title: 'Aggiungi un luogo alle transazioni',
       locations: {
@@ -520,6 +527,7 @@ const it = {
       open_settle_up: 'Apri Saldi',
       open_scan_receipt: 'Scansiona scontrini',
       open_albums: 'Apri Album',
+      open_groups: 'Apri Gruppi',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',

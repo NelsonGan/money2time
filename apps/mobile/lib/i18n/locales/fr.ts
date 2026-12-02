@@ -179,6 +179,13 @@ const fr = {
     reset_action: 'Supprimer et changer',
   },
   news: {
+    groups_tab: {
+      title: 'Les albums partagés deviennent Groupes',
+      groups: {
+        title: 'Les albums partagés deviennent Groupes',
+        body: "Les albums que vous partagez avec vos amis ont désormais leur propre onglet Groupes, à côté de l'onglet Albums. Touchez + dans Groupes pour en créer un avec vos amis, ou + dans Albums pour un album rien qu'à vous. Les amis sans l'app rejoignent désormais le groupe sur groups.money2time.com, et les anciens liens d'invitation fonctionnent toujours.",
+      },
+    },
     location_tagging: {
       title: 'Ajoutez un lieu aux transactions',
       locations: {
@@ -520,6 +527,7 @@ const fr = {
       open_settle_up: 'Ouvrir Soldes',
       open_scan_receipt: 'Scanner des reçus',
       open_albums: 'Ouvrir Albums',
+      open_groups: 'Ouvrir Groupes',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',

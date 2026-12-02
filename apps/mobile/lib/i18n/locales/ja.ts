@@ -178,6 +178,13 @@ const ja = {
     reset_action: '削除して切り替え',
   },
   news: {
+    groups_tab: {
+      title: '共有アルバムはグループになりました',
+      groups: {
+        title: '共有アルバムはグループになりました',
+        body: '友だちと共有するアルバムは、アルバムの隣にある専用のグループタブに移りました。グループで + をタップすると友だちと一緒に作成でき、アルバムで + をタップすると自分だけのアルバムを作れます。アプリがない友だちは groups.money2time.com から参加でき、以前の招待リンクも引き続き使えます。',
+      },
+    },
     location_tagging: {
       title: '取引に場所をタグ付け',
       locations: {
@@ -519,6 +526,7 @@ const ja = {
       open_settle_up: '貸し借りを開く',
       open_scan_receipt: 'レシートをスキャン',
       open_albums: 'アルバムを開く',
+      open_groups: 'グループを開く',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',

@@ -177,6 +177,13 @@ const ms = {
     reset_action: 'Padam & tukar',
   },
   news: {
+    groups_tab: {
+      title: 'Album kongsi kini dikenali sebagai Kumpulan',
+      groups: {
+        title: 'Album kongsi kini dikenali sebagai Kumpulan',
+        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di groups.money2time.com, dan pautan jemputan lama masih berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tag transaksi dengan lokasi',
       locations: {
@@ -518,6 +525,7 @@ const ms = {
       open_settle_up: 'Buka Hutang piutang',
       open_scan_receipt: 'Imbas resit',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Kumpulan',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',

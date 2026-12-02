@@ -179,6 +179,13 @@ const sv = {
     reset_action: 'Radera och byt',
   },
   news: {
+    groups_tab: {
+      title: 'Delade album heter nu Grupper',
+      groups: {
+        title: 'Delade album heter nu Grupper',
+        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på groups.money2time.com, och gamla inbjudningslänkar fungerar fortfarande.',
+      },
+    },
     location_tagging: {
       title: 'Tagga transaktioner med platser',
       locations: {
@@ -520,6 +527,7 @@ const sv = {
       open_settle_up: 'Öppna Mellanhavanden',
       open_scan_receipt: 'Skanna kvitton',
       open_albums: 'Öppna Album',
+      open_groups: 'Öppna Grupper',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',

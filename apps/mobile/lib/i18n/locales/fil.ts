@@ -178,6 +178,13 @@ const fil = {
     reset_action: 'Burahin at palitan',
   },
   news: {
+    groups_tab: {
+      title: 'Mga Grupo na ang mga shared na album',
+      groups: {
+        title: 'Mga Grupo na ang mga shared na album',
+        body: 'May sarili nang tab na Mga Grupo ang mga album na ibinabahagi mo sa mga kaibigan, katabi ng Mga Album. I-tap ang + sa Mga Grupo para magsimula ng isa kasama ang mga kaibigan, o ang + sa Mga Album para sa sarili mong album. Sumasali na ngayon ang mga kaibigang walang app sa groups.money2time.com, at gumagana pa rin ang mga lumang invite link.',
+      },
+    },
     location_tagging: {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
@@ -519,6 +526,7 @@ const fil = {
       open_settle_up: 'Buksan ang Mga Balanse',
       open_scan_receipt: 'Mag-scan ng mga resibo',
       open_albums: 'Buksan ang Mga album',
+      open_groups: 'Buksan ang Mga Grupo',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',

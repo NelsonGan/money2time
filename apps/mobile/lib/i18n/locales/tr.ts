@@ -178,6 +178,13 @@ const tr = {
     reset_action: 'Sil ve değiştir',
   },
   news: {
+    groups_tab: {
+      title: 'Paylaşılan albümler artık Gruplar',
+      groups: {
+        title: 'Paylaşılan albümler artık Gruplar',
+        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık groups.money2time.com üzerinden katılıyor ve eski davet bağlantıları hâlâ çalışıyor.",
+      },
+    },
     location_tagging: {
       title: 'İşlemleri yerlerle etiketleyin',
       locations: {
@@ -519,6 +526,7 @@ const tr = {
       open_settle_up: 'Bakiyeler sayfasını aç',
       open_scan_receipt: 'Fişleri tara',
       open_albums: 'Albümleri aç',
+      open_groups: 'Grupları aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',

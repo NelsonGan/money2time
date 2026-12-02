@@ -153,6 +153,13 @@ const en = {
     },
   },
   news: {
+    groups_tab: {
+      title: 'Shared albums are now Groups',
+      groups: {
+        title: 'Shared albums are now Groups',
+        body: 'Albums you share with friends now have their own Groups tab, next to Albums. Tap + on Groups to start one with friends, or + on Albums for an album of your own. Friends without the app now join at groups.money2time.com, and old invite links still work.',
+      },
+    },
     location_tagging: {
       title: 'Tag transactions with places',
       locations: {
@@ -504,6 +511,7 @@ const en = {
       open_settle_up: 'Open Balances',
       open_scan_receipt: 'Scan receipts',
       open_albums: 'Open Albums',
+      open_groups: 'Open Groups',
     },
     showcase: {
       synced_devices: 'All your phones are up to date',

@@ -178,6 +178,13 @@ const pt = {
     reset_action: 'Excluir e trocar',
   },
   news: {
+    groups_tab: {
+      title: 'Álbuns compartilhados agora são Grupos',
+      groups: {
+        title: 'Álbuns compartilhados agora são Grupos',
+        body: 'Os álbuns que você compartilha com amigos agora têm a própria aba Grupos, ao lado de Álbuns. Toque em + em Grupos para criar um com amigos, ou em + em Álbuns para um álbum só seu. Amigos sem o app agora entram em groups.money2time.com, e os links de convite antigos continuam funcionando.',
+      },
+    },
     location_tagging: {
       title: 'Adicione locais às transações',
       locations: {
@@ -519,6 +526,7 @@ const pt = {
       open_settle_up: 'Abrir Saldos',
       open_scan_receipt: 'Digitalizar recibos',
       open_albums: 'Abrir Álbuns',
+      open_groups: 'Abrir Grupos',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',

@@ -180,6 +180,13 @@ const de = {
     reset_action: 'Löschen & wechseln',
   },
   news: {
+    groups_tab: {
+      title: 'Geteilte Alben heißen jetzt Gruppen',
+      groups: {
+        title: 'Geteilte Alben heißen jetzt Gruppen',
+        body: 'Alben, die du mit Freunden teilst, haben jetzt einen eigenen Tab Gruppen neben Alben. Tippe in Gruppen auf +, um eine mit Freunden zu starten, oder in Alben auf + für ein eigenes Album. Freunde ohne die App treten jetzt über groups.money2time.com bei, und alte Einladungslinks funktionieren weiterhin.',
+      },
+    },
     location_tagging: {
       title: 'Transaktionen mit Orten versehen',
       locations: {
@@ -521,6 +528,7 @@ const de = {
       open_settle_up: 'Salden öffnen',
       open_scan_receipt: 'Belege scannen',
       open_albums: 'Alben öffnen',
+      open_groups: 'Gruppen öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',

@@ -176,6 +176,13 @@ const id = {
     reset_action: 'Hapus & ganti',
   },
   news: {
+    groups_tab: {
+      title: 'Album bersama kini menjadi Grup',
+      groups: {
+        title: 'Album bersama kini menjadi Grup',
+        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di groups.money2time.com, dan tautan undangan lama tetap berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
@@ -517,6 +524,7 @@ const id = {
       open_settle_up: 'Buka Utang piutang',
       open_scan_receipt: 'Pindai struk',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Grup',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',

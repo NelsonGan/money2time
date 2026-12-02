@@ -149,6 +149,13 @@ const zh = {
     },
   },
   news: {
+    groups_tab: {
+      title: '共享相册现已改为群组',
+      groups: {
+        title: '共享相册现已改为群组',
+        body: '和朋友共享的相册现在有了专属的群组标签页，就在相册旁边。在群组中点 + 可与朋友新建一个，在相册中点 + 则新建自己的相册。没有 App 的朋友现在通过 groups.money2time.com 加入，旧的邀请链接依然有效。',
+      },
+    },
     location_tagging: {
       title: '为交易标记消费地点',
       locations: {
@@ -490,6 +497,7 @@ const zh = {
       open_settle_up: '打开欠款往来',
       open_scan_receipt: '扫描收据',
       open_albums: '打开相册',
+      open_groups: '打开群组',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',

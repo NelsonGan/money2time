@@ -179,6 +179,13 @@ const nl = {
     reset_action: 'Verwijderen en wisselen',
   },
   news: {
+    groups_tab: {
+      title: 'Gedeelde albums heten nu Groepen',
+      groups: {
+        title: 'Gedeelde albums heten nu Groepen',
+        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via groups.money2time.com, en oude uitnodigingslinks werken nog steeds.',
+      },
+    },
     location_tagging: {
       title: 'Tag transacties met plaatsen',
       locations: {
@@ -520,6 +527,7 @@ const nl = {
       open_settle_up: 'Saldi openen',
       open_scan_receipt: 'Bonnen scannen',
       open_albums: 'Albums openen',
+      open_groups: 'Groepen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',

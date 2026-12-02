@@ -178,6 +178,13 @@ const da = {
     reset_action: 'Slet og skift',
   },
   news: {
+    groups_tab: {
+      title: 'Delte album hedder nu Grupper',
+      groups: {
+        title: 'Delte album hedder nu Grupper',
+        body: 'Album, du deler med venner, har nu deres egen fane, Grupper, ved siden af Album. Tryk på + i Grupper for at starte en med venner, eller + i Album for at lave dit eget album. Venner uden appen deltager nu på groups.money2time.com, og gamle invitationslinks virker stadig.',
+      },
+    },
     location_tagging: {
       title: 'Mærk transaktioner med steder',
       locations: {
@@ -519,6 +526,7 @@ const da = {
       open_settle_up: 'Åbn Mellemværender',
       open_scan_receipt: 'Scan kvitteringer',
       open_albums: 'Åbn Album',
+      open_groups: 'Åbn Grupper',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',

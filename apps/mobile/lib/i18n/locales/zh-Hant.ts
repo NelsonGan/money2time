@@ -149,6 +149,13 @@ const zhHant = {
     },
   },
   news: {
+    groups_tab: {
+      title: '共享相簿現已改為群組',
+      groups: {
+        title: '共享相簿現已改為群組',
+        body: '和朋友共享的相簿現在有了專屬的群組分頁，就在相簿旁邊。在群組中點 + 可與朋友新增一個，在相簿中點 + 則新增自己的相簿。沒有 App 的朋友現在透過 groups.money2time.com 加入，舊的邀請連結依然有效。',
+      },
+    },
     location_tagging: {
       title: '為交易標記消費地點',
       locations: {
@@ -490,6 +497,7 @@ const zhHant = {
       open_settle_up: '開啟欠款往來',
       open_scan_receipt: '掃描收據',
       open_albums: '開啟相簿',
+      open_groups: '開啟群組',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',

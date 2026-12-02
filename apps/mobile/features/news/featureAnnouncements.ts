@@ -78,7 +78,8 @@ export interface FeatureAnnouncementPage {
     | 'splitMethods'
     | 'albumIcons'
     | 'sharedAlbums'
-    | 'locationTagging';
+    | 'locationTagging'
+    | 'groupsTab';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -113,6 +114,7 @@ export interface FeatureAnnouncementPage {
     | 'openSettleUp'
     | 'openScanReceipt'
     | 'openAlbums'
+    | 'openGroups'
     | 'openLocations';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
@@ -288,6 +290,8 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_scan_receipt');
     case 'openAlbums':
       return I18n.t('news.cta.open_albums');
+    case 'openGroups':
+      return I18n.t('news.cta.open_groups');
     case 'openLocations':
       return I18n.t('locations.map_turn_on');
     case 'openShareEarn':

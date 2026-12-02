@@ -27,6 +27,7 @@ import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
+import { consumePendingAlbumsTab, subscribeAlbumsTabRequest } from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 
@@ -87,7 +88,8 @@ export function AlbumsScreen({
     [groupsOffered, hasGroups],
   );
 
-  const [tabChoice, setTab] = useState<AlbumsTab>('albums');
+  // A request from elsewhere (What's New's Open Groups) picks the first tab.
+  const [tabChoice, setTab] = useState<AlbumsTab>(() => consumePendingAlbumsTab() ?? 'albums');
   // A tab that went away (the ledger changed) falls back to Albums.
   const tab = tabs.includes(tabChoice) ? tabChoice : 'albums';
   const tabIndex = tabs.indexOf(tab);
@@ -165,6 +167,19 @@ export function AlbumsScreen({
     },
     [pageWidth, resetMinimize, tab, tabs],
   );
+
+  // Asked to show a list while mounted (What's New's Open Groups), usually
+  // while the page is still hidden behind another tab: it jumps there without
+  // animating, so no late scroll-end event can move the tab bar after it.
+  const showTabRef = useRef<(value: AlbumsTab) => void>(() => undefined);
+  showTabRef.current = (value: AlbumsTab) => {
+    const index = tabs.indexOf(value);
+    if (index < 0) return;
+    scrollingToRef.current = null;
+    setTab(value);
+    pagerRef.current?.scrollTo({ x: index * pageWidth, animated: false });
+  };
+  useEffect(() => subscribeAlbumsTabRequest((value) => showTabRef.current(value)), []);
 
   // Swipe settles on a page → sync the active tab.
   const handlePagerMomentumEnd = useCallback(
@@ -298,6 +313,8 @@ export function AlbumsScreen({
             <ScrollView
               ref={pagerRef}
               horizontal
+              // Opens on the chosen tab; later moves scroll there themselves.
+              contentOffset={{ x: tabIndex * pageWidth, y: 0 }}
               pagingEnabled
               directionalLockEnabled
               nestedScrollEnabled

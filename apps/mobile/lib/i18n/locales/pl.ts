@@ -178,6 +178,13 @@ const pl = {
     reset_action: 'Usuń i zmień',
   },
   news: {
+    groups_tab: {
+      title: 'Udostępnione albumy to teraz Grupy',
+      groups: {
+        title: 'Udostępnione albumy to teraz Grupy',
+        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na groups.money2time.com, a stare linki z zaproszeniem nadal działają.',
+      },
+    },
     location_tagging: {
       title: 'Oznaczaj transakcje miejscami',
       locations: {
@@ -519,6 +526,7 @@ const pl = {
       open_settle_up: 'Otwórz Rozliczenia',
       open_scan_receipt: 'Skanuj paragony',
       open_albums: 'Otwórz Albumy',
+      open_groups: 'Otwórz Grupy',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',

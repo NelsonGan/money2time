@@ -176,6 +176,13 @@ const ko = {
     reset_action: '삭제 후 전환',
   },
   news: {
+    groups_tab: {
+      title: '공유 앨범이 이제 그룹이 되었어요',
+      groups: {
+        title: '공유 앨범이 이제 그룹이 되었어요',
+        body: '친구와 공유하는 앨범은 이제 앨범 옆의 전용 그룹 탭에 있어요. 그룹에서 +를 누르면 친구와 함께 쓸 그룹을, 앨범에서 +를 누르면 나만의 앨범을 만들 수 있어요. 앱이 없는 친구는 이제 groups.money2time.com에서 참여하고, 기존 초대 링크도 그대로 사용할 수 있어요.',
+      },
+    },
     location_tagging: {
       title: '거래에 위치 태그 추가',
       locations: {
@@ -517,6 +524,7 @@ const ko = {
       open_settle_up: '주고받을 돈 열기',
       open_scan_receipt: '영수증 스캔',
       open_albums: '앨범 열기',
+      open_groups: '그룹 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',

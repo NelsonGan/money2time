@@ -177,6 +177,13 @@ const vi = {
     reset_action: 'Xóa và chuyển',
   },
   news: {
+    groups_tab: {
+      title: 'Album chung giờ là Nhóm',
+      groups: {
+        title: 'Album chung giờ là Nhóm',
+        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại groups.money2time.com, và các liên kết mời cũ vẫn dùng được.',
+      },
+    },
     location_tagging: {
       title: 'Gắn địa điểm cho giao dịch',
       locations: {
@@ -518,6 +525,7 @@ const vi = {
       open_settle_up: 'Mở Công nợ',
       open_scan_receipt: 'Quét hóa đơn',
       open_albums: 'Mở Album',
+      open_groups: 'Mở Nhóm',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
