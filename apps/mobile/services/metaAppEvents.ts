@@ -7,7 +7,7 @@
  * The SDK sends only its automatic install and app-launch events. It never
  * gets the app user ID, an advertising ID, financial data or anything a user
  * types, and the app never asks for App Tracking Transparency. Its anonymous
- * install ID goes to RevenueCat (`getMetaAnonymousId`), whose Meta Ads
+ * install ID goes to RevenueCat (`getMetaAttribution`), whose Meta Ads
  * integration sends Meta trials and purchases server-side. It does not
  * start:
  *

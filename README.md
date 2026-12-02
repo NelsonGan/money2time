@@ -4255,7 +4255,10 @@ goes to Meta. Trials and purchases reach Meta from RevenueCat's servers (see
   In the app dashboard, automatic in-app purchase and subscription logging
   stay off on both platforms: RevenueCat sends the purchases, and Meta's SDK
   and RevenueCat share no event ID, so both on would count each purchase
-  twice.
+  twice. (Exception: from 2026-12-02 they are on until this release is live
+  in each store, so purchases from 1.9.1–1.9.3 reach Meta meanwhile. A
+  scheduled T3 task turns each platform's switch off once its store serves
+  the build with the RevenueCat link.)
 - **RevenueCat Meta Ads (trials and purchases).** RevenueCat's Meta Ads
   integration (Conversions API) sends Meta each trial start (`StartTrial`),
   subscription purchase, trial conversion and renewal (`Subscribe`) and

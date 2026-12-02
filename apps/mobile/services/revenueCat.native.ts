@@ -191,7 +191,9 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         if (fbAnonId && Platform.OS === 'ios') {
           // Ad measurement is best effort: never let it block the revenue
           // identifiers below.
-          await Purchases.collectDeviceIdentifiers().catch(() => {});
+          await Promise.resolve()
+            .then(() => Purchases.collectDeviceIdentifiers())
+            .catch(() => {});
         }
         metaAttributeSignature = metaSignature;
         analyticsAttributesPendingSync = true;
