@@ -162,8 +162,9 @@ export function CreateAlbumScreen({
       } catch (error) {
         Alert.alert(albumSharingMessage(error));
         // Shared but not finished (the join or Simplify failed): it stays a
-        // group. Nothing retries a failed join of the owner's yet (README:
-        // Making one).
+        // group. A failed join is tried again by the next `syncAlbumGroups`
+        // (launch, a ledger opening, every applied sync), which puts an owner
+        // missing from the group's list back on it.
         if (!sharedAlbumFor(albumId)) {
           // Never shared: New Group makes no plain album. It is taken back
           // and the form stays open, every field kept, to try again. Deleting
