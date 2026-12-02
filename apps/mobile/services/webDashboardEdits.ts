@@ -27,7 +27,7 @@
 
 import { getCardDesignTemplate } from '~/constants/cardDesigns';
 import { PRO_LIMITS } from '~/constants/proLimits';
-import { transferRuleReporting } from '~/features/loans/lib/loanMath';
+import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import {
   countAccountsTowardFreeLimit,
   isNewTransactionBlockedByAccounts,
@@ -1084,15 +1084,18 @@ function rulePayload(
     // Reported as in the app's recurring editor (`transferRuleReporting`): a
     // repayment into a loan the way the loan says, any other transfer as the
     // page's Count as expense switch says, or as the rule already was when
-    // the page did not send it (a rename must not stop it counting).
-    const wasTransfer = current?.type === 'transfer';
+    // the page did not send it (a rename must not stop it counting). A rule
+    // that paid into a loan has no setting of its own to keep.
+    const own = current
+      ? ownTransferRuleReporting(current, findAccount(ctx, current.toAccountId))
+      : { countsAsExpense: false, categoryId: null };
     const reporting = transferRuleReporting(to, {
-      countsAsExpense: pick('countsAsExpense', wasTransfer ? current.countsAsExpense : false),
-      categoryId: pick('categoryId', wasTransfer ? current.categoryId : null),
+      countsAsExpense: pick('countsAsExpense', own.countsAsExpense),
+      categoryId: pick('categoryId', own.categoryId),
     });
     // A category the rule already has may since have been deleted; it stays,
     // as in the app. A new one must be an expense category.
-    const keptCategory = wasTransfer && reporting.categoryId === current.categoryId;
+    const keptCategory = !!own.categoryId && reporting.categoryId === own.categoryId;
     if (
       to.type !== 'loan' &&
       reporting.categoryId &&

@@ -11,6 +11,7 @@ import {
   loanRepaymentReporting,
   MAX_LOAN_TERM_MONTHS,
   overdueSince,
+  ownTransferRuleReporting,
   rateForInstalment,
   rateForTotalRepayable,
   totalRepayableFor,
@@ -1092,5 +1093,36 @@ describe('transferRuleReporting', () => {
         categoryId: 'cat-rent',
       }),
     ).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+});
+
+describe('ownTransferRuleReporting', () => {
+  const counted = { type: 'transfer', countsAsExpense: true, categoryId: 'cat-rent' };
+
+  it("is the rule's own setting when it pays an ordinary account", () => {
+    expect(ownTransferRuleReporting(counted, { type: 'debit' })).toEqual({
+      countsAsExpense: true,
+      categoryId: 'cat-rent',
+    });
+  });
+
+  // A loan's flag and category are the loan's: re-pointing the rule elsewhere
+  // must not carry them over (the review's re-point regression).
+  it('is none when the rule pays a loan, whose setting it carries', () => {
+    expect(ownTransferRuleReporting(counted, { type: 'loan', loanCountAsExpense: true })).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
+  });
+
+  it('is none when the destination is gone, or the rule is not a transfer', () => {
+    expect(ownTransferRuleReporting(counted, null)).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
+    expect(ownTransferRuleReporting({ ...counted, type: 'expense' }, { type: 'debit' })).toEqual({
+      countsAsExpense: false,
+      categoryId: null,
+    });
   });
 });

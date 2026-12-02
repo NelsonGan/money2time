@@ -557,6 +557,29 @@ export function loanRepaymentReporting(destination: LoanReportingAccount | null 
  * editor held; any other rule follows the editor's "Count as expense" switch
  * and the category picked under it, as a one-off transfer does.
  */
+/**
+ * A transfer rule's own Count as expense setting: what its editor opens with,
+ * and what a Web Dashboard edit that leaves the switch out keeps. A rule paying
+ * into a loan has none of its own (its flag and category are the loan's), and
+ * neither does one whose destination is gone, so re-pointing such a rule at
+ * another account starts it as a plain transfer, as it was before the switch
+ * existed, rather than counting it under the loan's category.
+ */
+export function ownTransferRuleReporting(
+  rule: { type: string; countsAsExpense: boolean; categoryId: string | null },
+  destination: LoanReportingAccount | null | undefined,
+): { countsAsExpense: boolean; categoryId: string | null } {
+  if (
+    rule.type !== 'transfer' ||
+    !destination ||
+    destination.type === 'loan' ||
+    !rule.countsAsExpense
+  ) {
+    return { countsAsExpense: false, categoryId: null };
+  }
+  return { countsAsExpense: true, categoryId: rule.categoryId };
+}
+
 export function transferRuleReporting(
   destination: LoanReportingAccount | null | undefined,
   editor: { countsAsExpense?: boolean | null; categoryId?: string | null },

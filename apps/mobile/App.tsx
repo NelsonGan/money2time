@@ -118,7 +118,7 @@ import {
 import { ItemEditorScreen, ItemsScreen } from '~/features/items/screens';
 import { LedgerProGuard } from '~/features/ledgers/components/LedgerProGuard';
 import { LoanPayoffOverlay } from '~/features/loans/components';
-import { transferRuleReporting } from '~/features/loans/lib/loanMath';
+import { ownTransferRuleReporting, transferRuleReporting } from '~/features/loans/lib/loanMath';
 import { FeatureAnnouncementModal } from '~/features/news/components/FeatureAnnouncementModal';
 import type { FeatureAnnouncement } from '~/features/news/featureAnnouncements';
 import { OnboardingFlow } from '~/features/onboarding/screens';
@@ -3068,8 +3068,14 @@ function RecurringEditorRouteScreen({ route, navigation }: RootStackRouteProps<'
               accountId: editingRule.accountId,
               fromAccountId: editingRule.fromAccountId,
               toAccountId: editingRule.toAccountId,
-              categoryId: editingRule.categoryId,
-              countsAsExpense: editingRule.countsAsExpense,
+              // A transfer rule opens with its own Count as expense setting,
+              // none when its flag and category are a loan's.
+              ...(editingRule.type === 'transfer'
+                ? ownTransferRuleReporting(
+                    editingRule,
+                    accounts.find((account) => account.id === editingRule.toAccountId),
+                  )
+                : { categoryId: editingRule.categoryId }),
               note: editingRule.note ?? '',
             }
           : undefined

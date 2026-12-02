@@ -811,6 +811,30 @@ describe('recurring rules', () => {
     expect(created).toMatchObject({ input: { countsAsExpense: true, categoryId: 'coffee' } });
   });
 
+  it("drops a loan's counted setting when the page points its rule at another account", () => {
+    const loan = account('loan', {
+      type: 'loan',
+      loanCountAsExpense: true,
+      loanPaymentCategoryId: 'food',
+    });
+    const repayment = rule('r1', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'loan',
+      categoryId: 'food',
+      countsAsExpense: true,
+    });
+    const [step] = steps(
+      [{ entity: 'recurring', op: 'update', id: 'r1', at: AT, set: { toAccountId: 'card' } }],
+      {
+        accounts: [account('myr'), account('card', { type: 'credit' }), loan],
+        recurringRules: [repayment],
+      },
+    );
+    expect(step).toMatchObject({ input: { countsAsExpense: false, categoryId: null } });
+  });
+
   it('refuses a counted transfer rule filed under an income category', () => {
     expect(
       refusal([

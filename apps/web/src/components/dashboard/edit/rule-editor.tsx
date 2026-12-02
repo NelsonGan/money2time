@@ -97,6 +97,11 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
   const initial = useMemo<Draft>(() => {
     if (rule) {
       const type: RuleType = rule.type === "income" || rule.type === "transfer" ? rule.type : "expense";
+      // As the app's `ownTransferRuleReporting`: a transfer rule's own Count as
+      // expense setting; none when its flag and category are a loan's (or its
+      // destination is gone), so pointing it elsewhere starts it uncounted.
+      const ruleTo = rule.toAccountId ? model.accountById.get(rule.toAccountId) : undefined;
+      const ownCounted = type === "transfer" && rule.counts && !!ruleTo && ruleTo.type !== "loan";
       const cadence = recurrenceFrequencyOf(isRepeatingPattern(rule.pattern) ? rule.pattern : "monthly", rule.interval || 1);
       return {
         type,
@@ -106,8 +111,8 @@ function RuleForm({ rule, onClose }: { rule: RecurringRule | null; onClose: () =
         accountId: type === "transfer" ? null : rule.accountId,
         fromAccountId: type === "transfer" ? rule.fromAccountId : null,
         toAccountId: type === "transfer" ? rule.toAccountId : null,
-        categoryId: type === "transfer" && !rule.counts ? null : rule.categoryId,
-        countsAsExpense: type === "transfer" && rule.counts,
+        categoryId: type === "transfer" ? (ownCounted ? rule.categoryId : null) : rule.categoryId,
+        countsAsExpense: ownCounted,
         note: rule.note,
         name: rule.name,
         logoId: rule.logoId,
