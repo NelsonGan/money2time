@@ -771,6 +771,91 @@ describe('recurring rules', () => {
     expect(step).toMatchObject({ input: { countsAsExpense: true, categoryId: 'food' } });
   });
 
+  // The page's Count as expense switch (`counted-transfer-rules`), and a rule
+  // counted from the app keeping its setting through an edit that leaves it out.
+  it('counts a transfer rule as the page says, and keeps it when the page says nothing', () => {
+    const counted = rule('r1', {
+      type: 'transfer',
+      accountId: null,
+      fromAccountId: 'myr',
+      toAccountId: 'card',
+      categoryId: 'food',
+      countsAsExpense: true,
+    });
+    const edit = (set: Record<string, unknown>) => [
+      { entity: 'recurring', op: 'update', id: 'r1', at: AT, set },
+    ];
+    expect(steps(edit({ name: 'Rent' }), { recurringRules: [counted] })[0]).toMatchObject({
+      input: { countsAsExpense: true, categoryId: 'food' },
+    });
+    expect(steps(edit({ countsAsExpense: false }), { recurringRules: [counted] })[0]).toMatchObject(
+      { input: { countsAsExpense: false, categoryId: null } },
+    );
+
+    const [created] = steps([
+      {
+        entity: 'recurring',
+        op: 'create',
+        rule: {
+          name: 'Rent',
+          type: 'transfer',
+          amount: 900,
+          fromAccountId: 'myr',
+          toAccountId: 'card',
+          countsAsExpense: true,
+          categoryId: 'coffee',
+          nextRunDate: '2026-11-01',
+        },
+      },
+    ]);
+    expect(created).toMatchObject({ input: { countsAsExpense: true, categoryId: 'coffee' } });
+  });
+
+  it('refuses a counted transfer rule filed under an income category', () => {
+    expect(
+      refusal([
+        {
+          entity: 'recurring',
+          op: 'create',
+          rule: {
+            name: 'Rent',
+            type: 'transfer',
+            amount: 900,
+            fromAccountId: 'myr',
+            toAccountId: 'card',
+            countsAsExpense: true,
+            categoryId: 'salary',
+            nextRunDate: '2026-11-01',
+          },
+        },
+      ]),
+    ).toEqual({ error: 'invalid' });
+  });
+
+  it("follows a loan's setting over the page's switch", () => {
+    const loan = account('loan', { type: 'loan', loanCountAsExpense: false });
+    const [step] = steps(
+      [
+        {
+          entity: 'recurring',
+          op: 'create',
+          rule: {
+            name: 'Car',
+            type: 'transfer',
+            amount: 500,
+            fromAccountId: 'myr',
+            toAccountId: 'loan',
+            countsAsExpense: true,
+            categoryId: 'food',
+            nextRunDate: '2026-11-01',
+          },
+        },
+      ],
+      { accounts: [account('myr'), loan] },
+    );
+    expect(step).toMatchObject({ input: { countsAsExpense: false, categoryId: null } });
+  });
+
   // The web's rule editor has no fee: a transfer rule's fee survives its
   // edits, and goes when the rule stops being a transfer, as in the app.
   it("keeps a transfer rule's fee, and drops it when the rule becomes an expense", () => {

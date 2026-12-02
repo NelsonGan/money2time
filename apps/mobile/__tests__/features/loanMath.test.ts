@@ -14,6 +14,7 @@ import {
   rateForInstalment,
   rateForTotalRepayable,
   totalRepayableFor,
+  transferRuleReporting,
 } from '~/features/loans/lib/loanMath';
 
 const BASE: LoanMathInput = {
@@ -1043,5 +1044,53 @@ describe('left to pay is the total less what has been paid', () => {
     });
     expect(progress.isPaidOff).toBe(true);
     expect(progress.leftToPay).toBe(0);
+  });
+});
+
+describe('transferRuleReporting', () => {
+  const debit = { type: 'debit' };
+  const loanDestination = (overrides: Record<string, unknown> = {}) => ({
+    type: 'loan',
+    loanCountAsExpense: true,
+    loanPaymentCategoryId: 'cat-bills',
+    ...overrides,
+  });
+
+  it("counts an ordinary transfer rule when the editor's switch is on", () => {
+    expect(transferRuleReporting(debit, { countsAsExpense: true, categoryId: 'cat-rent' })).toEqual(
+      { countsAsExpense: true, categoryId: 'cat-rent' },
+    );
+  });
+
+  it('counts with no category when none was picked', () => {
+    expect(transferRuleReporting(debit, { countsAsExpense: true })).toEqual({
+      countsAsExpense: true,
+      categoryId: null,
+    });
+  });
+
+  // A category left over from before the switch was turned off is not kept.
+  it('reports a plain transfer, with no category, when the switch is off', () => {
+    expect(
+      transferRuleReporting(debit, { countsAsExpense: false, categoryId: 'cat-rent' }),
+    ).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+
+  it('reports a plain transfer when the destination is unknown and nothing was ticked', () => {
+    expect(transferRuleReporting(null, {})).toEqual({ countsAsExpense: false, categoryId: null });
+  });
+
+  // The switch is not offered on a loan's rule; the loan's setting wins.
+  it("follows the loan's setting into a loan, whatever the editor held", () => {
+    expect(transferRuleReporting(loanDestination(), { countsAsExpense: false })).toEqual({
+      countsAsExpense: true,
+      categoryId: 'cat-bills',
+    });
+    expect(
+      transferRuleReporting(loanDestination({ loanCountAsExpense: false }), {
+        countsAsExpense: true,
+        categoryId: 'cat-rent',
+      }),
+    ).toEqual({ countsAsExpense: false, categoryId: null });
   });
 });

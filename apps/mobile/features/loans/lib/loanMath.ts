@@ -552,6 +552,21 @@ export function loanRepaymentReporting(destination: LoanReportingAccount | null 
 }
 
 /**
+ * How a recurring transfer rule saved from the editor is reported. A rule
+ * paying into a loan follows the loan (`loanRepaymentReporting`), whatever the
+ * editor held; any other rule follows the editor's "Count as expense" switch
+ * and the category picked under it, as a one-off transfer does.
+ */
+export function transferRuleReporting(
+  destination: LoanReportingAccount | null | undefined,
+  editor: { countsAsExpense?: boolean | null; categoryId?: string | null },
+): { countsAsExpense: boolean; categoryId: string | null } {
+  if (destination?.type === 'loan') return loanRepaymentReporting(destination);
+  if (!editor.countsAsExpense) return { countsAsExpense: false, categoryId: null };
+  return { countsAsExpense: true, categoryId: editor.categoryId ?? null };
+}
+
+/**
  * Whether a recurring rule is the one this loan's contract set up, and so
  * should follow the instalment when the contract is corrected.
  *

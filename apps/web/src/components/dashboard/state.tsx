@@ -191,6 +191,8 @@ export type LinkState = {
   albumCategories: boolean;
   /** The phone deletes an album the user is no longer sharing (`phoneTakesEndedAlbumDelete`). */
   endedAlbumDelete: boolean;
+  /** The phone saves a recurring transfer counted as spending (`phoneTakesCountedTransferRules`). */
+  countedTransferRules: boolean;
   /** The last transfer that failed, if the latest one did. */
   error: string | null;
   /** Refresh was pressed with no phone around: show how to bring it. */

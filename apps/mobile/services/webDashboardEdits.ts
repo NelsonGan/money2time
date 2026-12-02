@@ -27,6 +27,7 @@
 
 import { getCardDesignTemplate } from '~/constants/cardDesigns';
 import { PRO_LIMITS } from '~/constants/proLimits';
+import { transferRuleReporting } from '~/features/loans/lib/loanMath';
 import {
   countAccountsTowardFreeLimit,
   isNewTransactionBlockedByAccounts,
@@ -136,6 +137,12 @@ export type RuleFields = {
   fromAccountId?: string | null;
   toAccountId?: string | null;
   categoryId?: string | null;
+  /**
+   * A transfer rule counted as spending, filed under `categoryId` (the page
+   * sends it only to a phone naming `counted-transfer-rules`). Absent, the
+   * rule keeps what it had; a rule paying into a loan follows the loan.
+   */
+  countsAsExpense?: boolean;
   note?: string;
   logoId?: string | null;
   pattern?: Pattern;
@@ -355,6 +362,7 @@ const RULE_KEYS: Checks = {
   fromAccountId: (v) => v === null || isId(v),
   toAccountId: (v) => v === null || isId(v),
   categoryId: (v) => v === null || isId(v),
+  countsAsExpense: (v) => typeof v === 'boolean',
   note: (v) => isText(v, MAX_NOTE),
   logoId: isLogo,
   currency: isCurrency,
@@ -1073,16 +1081,34 @@ function rulePayload(
     const from = findAccount(ctx, pick('fromAccountId', current?.fromAccountId ?? null));
     const to = findAccount(ctx, pick('toAccountId', current?.toAccountId ?? null));
     if (!from || !to || from.id === to.id) return refuse('invalid');
-    // A repayment into a loan reports the way the loan says, as in the app.
-    const counted = to.type === 'loan' && !!to.loanCountAsExpense;
+    // Reported as in the app's recurring editor (`transferRuleReporting`): a
+    // repayment into a loan the way the loan says, any other transfer as the
+    // page's Count as expense switch says, or as the rule already was when
+    // the page did not send it (a rename must not stop it counting).
+    const wasTransfer = current?.type === 'transfer';
+    const reporting = transferRuleReporting(to, {
+      countsAsExpense: pick('countsAsExpense', wasTransfer ? current.countsAsExpense : false),
+      categoryId: pick('categoryId', wasTransfer ? current.categoryId : null),
+    });
+    // A category the rule already has may since have been deleted; it stays,
+    // as in the app. A new one must be an expense category.
+    const keptCategory = wasTransfer && reporting.categoryId === current.categoryId;
+    if (
+      to.type !== 'loan' &&
+      reporting.categoryId &&
+      !keptCategory &&
+      findCategory(ctx, reporting.categoryId)?.type !== 'expense'
+    ) {
+      return refuse('invalid');
+    }
     return ok({
       ...base,
       currency: from.currency,
       fromAccountId: from.id,
       toAccountId: to.id,
       accountId: null,
-      categoryId: counted ? (to.loanPaymentCategoryId ?? null) : null,
-      countsAsExpense: counted,
+      categoryId: reporting.categoryId,
+      countsAsExpense: reporting.countsAsExpense,
     });
   }
   const account = findAccount(ctx, pick('accountId', current?.accountId ?? null));

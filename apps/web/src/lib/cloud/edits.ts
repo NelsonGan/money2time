@@ -68,6 +68,11 @@ export type RuleFields = {
   fromAccountId?: string | null;
   toAccountId?: string | null;
   categoryId?: string | null;
+  /**
+   * A transfer rule counted as spending, filed under `categoryId`. Sent only
+   * to a phone that names `counted-transfer-rules` (an older app refuses it).
+   */
+  countsAsExpense?: boolean;
   note?: string;
   logoId?: string | null;
   pattern?: "daily" | "weekly" | "monthly" | "yearly";
