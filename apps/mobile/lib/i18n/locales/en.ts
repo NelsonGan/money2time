@@ -3052,7 +3052,6 @@ const en = {
       'This ends it for everyone too: the others keep it in Archived as it is now, and nobody can change its bills. Your transactions are kept, under your own categories. To keep it going, archive it instead.',
     delete_body_ended:
       "It's deleted from this phone, and your transactions go back under their own categories. The others keep the group.",
-    deleting: 'Deleting album…',
     cover_permission_title: 'Photo access needed',
     cover_permission_body: 'Allow photo access to choose a cover image.',
     location: {
@@ -3099,6 +3098,9 @@ const en = {
       empty_message: 'Split a trip with friends. Everyone adds bills and sees who owes whom.',
       sign_in: 'Sign in to create a group.',
       delete_title: 'Delete group?',
+      delete_body:
+        'Your transactions are kept and go back under their own categories. To keep the group as it is, archive it instead.',
+      deleting: 'Deleting group…',
     },
     archive: {
       action: 'Archive',

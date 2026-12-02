@@ -3085,7 +3085,6 @@ const tr = {
       "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Devam etmesi için bunun yerine arşivle.",
     delete_body_ended:
       'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar.',
-    deleting: 'Albüm siliniyor…',
     cover_permission_title: 'Fotoğraf erişimi gerekli',
     cover_permission_body: 'Kapak resmi seçmek için fotoğraf erişimine izin verin.',
     people: {
@@ -3122,6 +3121,9 @@ const tr = {
         'Bir seyahati arkadaşlarınla böl. Herkes hesap ekler ve kimin kime borçlu olduğunu görür.',
       sign_in: 'Grup oluşturmak için giriş yap.',
       delete_title: 'Grup silinsin mi?',
+      delete_body:
+        'İşlemlerin korunur ve kendi kategorilerine geri döner. Grubu olduğu gibi tutmak için bunun yerine arşivle.',
+      deleting: 'Grup siliniyor…',
     },
     archive: {
       action: 'Arşivle',

@@ -2953,7 +2953,6 @@ const zhHant = {
     delete_body_owner:
       '這也會為所有人結束相簿：其他人會把它依現狀留在「已封存」，且沒有人能再修改帳單。你的交易會保留在你自己的分類下。若想讓它繼續，請改為封存。',
     delete_body_ended: '它會從這支手機刪除，你的交易會回到各自的分類。其他人會保留群組。',
-    deleting: '正在刪除相簿…',
     cover_permission_title: '需要照片權限',
     cover_permission_body: '允許存取照片以選擇封面圖片。',
     people: {
@@ -2986,6 +2985,8 @@ const zhHant = {
       empty_message: '和朋友分攤旅行花費。每個人都能新增帳單，並看到誰欠誰多少。',
       sign_in: '登入後即可建立群組。',
       delete_title: '刪除群組？',
+      delete_body: '你的交易會保留，並回到各自的分類。若想保留群組原樣，請改為封存。',
+      deleting: '正在刪除群組…',
     },
     archive: {
       action: '封存',

@@ -3093,7 +3093,6 @@ const ms = {
       'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Untuk meneruskannya, arkibkannya sahaja.',
     delete_body_ended:
       'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini.',
-    deleting: 'Memadamkan album…',
     cover_permission_title: 'Akses foto diperlukan',
     cover_permission_body: 'Benarkan akses foto untuk memilih imej kulit.',
     people: {
@@ -3130,6 +3129,9 @@ const ms = {
         'Bahagi kos percutian dengan rakan. Semua orang menambah bil dan nampak siapa berhutang dengan siapa.',
       sign_in: 'Log masuk untuk mencipta kumpulan.',
       delete_title: 'Padam kumpulan?',
+      delete_body:
+        'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan kumpulan seperti sedia ada, arkibkannya sahaja.',
+      deleting: 'Memadamkan kumpulan…',
     },
     archive: {
       action: 'Arkibkan',

@@ -47,6 +47,7 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
+import { useAlbumLists } from '~/features/albums/hooks/useAlbumLists';
 import { useCloudSyncEnabled, useCloudSyncProTag } from '~/features/cloudSync/CloudSyncContext';
 import { CloudSyncProfilePill } from '~/features/cloudSync/components/CloudSyncProfilePill';
 import { CloudSyncTileBadge } from '~/features/cloudSync/components/CloudSyncTileBadge';
@@ -87,6 +88,7 @@ interface SettingsScreenProps {
   onOpenAccounts: () => void;
   onOpenItems: () => void;
   onOpenAlbums: () => void;
+  onOpenGroups: () => void;
   onOpenSpendingMap: () => void;
   onOpenExchangeRates: () => void;
   onOpenCategories: () => void;
@@ -125,6 +127,7 @@ export function SettingsScreen({
   onOpenAccounts,
   onOpenItems,
   onOpenAlbums,
+  onOpenGroups,
   onOpenSpendingMap,
   onOpenExchangeRates,
   onOpenCategories,
@@ -163,6 +166,7 @@ export function SettingsScreen({
   const [ledgerEntryCounts, setLedgerEntryCounts] = useState<Record<string, number>>({});
   const cloudSyncEnabled = useCloudSyncEnabled();
   const cloudSyncProTag = useCloudSyncProTag();
+  const { groupsShown } = useAlbumLists();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
   const bottomNavInset = useSettingsBottomNavInset();
@@ -616,6 +620,14 @@ export function SettingsScreen({
                   label={I18n.t('albums.title')}
                   onPress={onOpenAlbums}
                 />
+                {/* Beside Albums wherever the Albums page has its Groups tab. */}
+                {groupsShown ? (
+                  <SettingsGridTile
+                    icon={<ClayIcon name="settings/groups" size={34} flatSize={20} />}
+                    label={I18n.t('albums.tab_groups')}
+                    onPress={onOpenGroups}
+                  />
+                ) : null}
                 <SettingsGridTile
                   icon={<ClayIcon name="ui/map" size={34} flatSize={20} />}
                   label={I18n.t('locations.map_title')}

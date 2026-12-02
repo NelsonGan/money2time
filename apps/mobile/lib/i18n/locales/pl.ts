@@ -3087,7 +3087,6 @@ const pl = {
       'To zakończy album także dla wszystkich: pozostali zachowają go w sekcji Zarchiwizowane w obecnym stanie i nikt nie będzie mógł zmieniać rachunków. Twoje transakcje zostaną zachowane w Twoich kategoriach. Aby album trwał dalej, zarchiwizuj go zamiast tego.',
     delete_body_ended:
       'Grupa zostanie usunięta z tego telefonu, a Twoje transakcje wrócą do swoich kategorii. Pozostali zachowują grupę.',
-    deleting: 'Usuwanie albumu…',
     cover_permission_title: 'Wymagany dostęp do zdjęć',
     cover_permission_body: 'Zezwól na dostęp do zdjęć, aby wybrać okładkę.',
     people: {
@@ -3124,6 +3123,9 @@ const pl = {
         'Podziel koszty wyjazdu ze znajomymi. Każdy dodaje rachunki i widzi, kto ile komu jest winien.',
       sign_in: 'Zaloguj się, aby utworzyć grupę.',
       delete_title: 'Usunąć grupę?',
+      delete_body:
+        'Twoje transakcje zostaną zachowane i wrócą do swoich kategorii. Aby zachować grupę bez zmian, zarchiwizuj ją zamiast tego.',
+      deleting: 'Usuwanie grupy…',
     },
     archive: {
       action: 'Archiwizuj',

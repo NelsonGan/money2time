@@ -3113,7 +3113,6 @@ const fr = {
       'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Pour qu’il continue, archivez-le plutôt.',
     delete_body_ended:
       'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe.',
-    deleting: 'Suppression de l’album…',
     cover_permission_title: 'Accès aux photos requis',
     cover_permission_body: "Autorisez l'accès aux photos pour choisir une image de couverture.",
     people: {
@@ -3150,6 +3149,9 @@ const fr = {
         "Partagez les frais d'un voyage entre amis. Chacun ajoute des dépenses et voit qui doit quoi à qui.",
       sign_in: 'Connectez-vous pour créer un groupe.',
       delete_title: 'Supprimer le groupe ?',
+      delete_body:
+        'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder le groupe tel quel, archivez-le plutôt.',
+      deleting: 'Suppression du groupe…',
     },
     archive: {
       action: 'Archiver',

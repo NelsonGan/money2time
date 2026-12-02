@@ -161,8 +161,9 @@ export function CreateAlbumScreen({
         if (!simplify) await setAlbumSimplifyDebts(albumId, false);
       } catch (error) {
         Alert.alert(albumSharingMessage(error));
-        // Shared but not finished (the join or Simplify failed): it is a
-        // group, and the next sync joins it.
+        // Shared but not finished (the join or Simplify failed): it stays a
+        // group. Nothing retries a failed join of the owner's yet (README:
+        // Making one).
         if (!sharedAlbumFor(albumId)) {
           // Never shared: New Group makes no plain album. It is taken back
           // and the form stays open, every field kept, to try again. Deleting

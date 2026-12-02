@@ -3076,7 +3076,6 @@ const sv = {
       'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Ska det fortsätta kan du arkivera det i stället.',
     delete_body_ended:
       'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen.',
-    deleting: 'Raderar album…',
     cover_permission_title: 'Åtkomst till foton krävs',
     cover_permission_body: 'Tillåt åtkomst till foton för att välja en omslagsbild.',
     people: {
@@ -3112,6 +3111,9 @@ const sv = {
         'Dela upp en resa med vänner. Alla lägger till notor och ser vem som är skyldig vem.',
       sign_in: 'Logga in för att skapa en grupp.',
       delete_title: 'Radera grupp?',
+      delete_body:
+        'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla gruppen som den är kan du arkivera den i stället.',
+      deleting: 'Raderar grupp…',
     },
     archive: {
       action: 'Arkivera',

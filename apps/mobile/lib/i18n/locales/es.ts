@@ -3092,7 +3092,6 @@ const es = {
       'Esto también lo termina para todos: los demás lo conservan en Archivados tal como está ahora, y nadie puede cambiar sus cuentas. Tus transacciones se conservan en tus propias categorías. Para que siga, archívalo en su lugar.',
     delete_body_ended:
       'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo.',
-    deleting: 'Eliminando álbum…',
     cover_permission_title: 'Se necesita acceso a fotos',
     cover_permission_body: 'Permite el acceso a fotos para elegir una imagen de portada.',
     people: {
@@ -3128,6 +3127,9 @@ const es = {
       empty_message: 'Divide un viaje con amigos. Todos añaden gastos y ven quién debe a quién.',
       sign_in: 'Inicia sesión para crear un grupo.',
       delete_title: '¿Eliminar grupo?',
+      delete_body:
+        'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el grupo tal como está, archívalo en su lugar.',
+      deleting: 'Eliminando grupo…',
     },
     archive: {
       action: 'Archivar',

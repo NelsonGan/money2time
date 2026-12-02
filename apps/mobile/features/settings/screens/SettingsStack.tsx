@@ -23,6 +23,7 @@ import {
 } from '~/navigation/settingsStack';
 import { SHARED_NATIVE_STACK_OPTIONS } from '~/navigation/stackOptions';
 import { createNativeStackSwipeHapticListeners } from '~/navigation/swipeBackHaptics';
+import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { requestOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
 import { subscribeOpenSettingsScreenRequest } from '~/services/settingsNavigation';
@@ -118,7 +119,8 @@ function SettingsHomeRoute({
       onOpenAccountSettings={() => navigation.navigate('AccountSettings')}
       onOpenAccounts={() => navigation.navigate('Accounts')}
       onOpenItems={() => navigation.navigate('Items')}
-      onOpenAlbums={() => requestOpenTab('albums')}
+      onOpenAlbums={() => requestOpenAlbumsTab('albums')}
+      onOpenGroups={() => requestOpenAlbumsTab('groups')}
       onOpenSpendingMap={onOpenSpendingMap}
       onOpenExchangeRates={() => navigation.navigate('ExchangeRates')}
       onOpenCategories={() => navigation.navigate('Categories')}

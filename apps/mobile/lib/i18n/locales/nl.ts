@@ -3109,7 +3109,6 @@ const nl = {
       'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wil je het laten doorgaan, archiveer het dan.',
     delete_body_ended:
       'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep.',
-    deleting: 'Album verwijderen…',
     cover_permission_title: "Toegang tot foto's nodig",
     cover_permission_body: "Geef toegang tot foto's om een omslagafbeelding te kiezen.",
     people: {
@@ -3146,6 +3145,9 @@ const nl = {
         'Verdeel een reis met vrienden. Iedereen voegt rekeningen toe en ziet wie wie wat schuldig is.',
       sign_in: 'Log in om een groep te maken.',
       delete_title: 'Groep verwijderen?',
+      delete_body:
+        'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je de groep houden zoals die is, archiveer hem dan.',
+      deleting: 'Groep verwijderen…',
     },
     archive: {
       action: 'Archiveren',

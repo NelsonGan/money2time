@@ -3092,7 +3092,6 @@ const pt = {
       'Isso também encerra o álbum para todos: os outros o mantêm em Arquivados como está agora, e ninguém pode alterar as contas. Suas transações são mantidas nas suas próprias categorias. Para que continue, arquive-o.',
     delete_body_ended:
       'Ele é excluído deste celular, e suas transações voltam para as próprias categorias. Os outros mantêm o grupo.',
-    deleting: 'Excluindo álbum…',
     cover_permission_title: 'Acesso a fotos necessário',
     cover_permission_body: 'Permita o acesso a fotos para escolher uma imagem de capa.',
     people: {
@@ -3129,6 +3128,9 @@ const pt = {
         'Divida uma viagem com amigos. Todos adicionam contas e veem quem deve a quem.',
       sign_in: 'Entre para criar um grupo.',
       delete_title: 'Excluir grupo?',
+      delete_body:
+        'Suas transações são mantidas e voltam para as próprias categorias. Para manter o grupo como está, arquive-o.',
+      deleting: 'Excluindo grupo…',
     },
     archive: {
       action: 'Arquivar',

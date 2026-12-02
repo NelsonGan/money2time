@@ -21,7 +21,6 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton, SelectField, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -33,9 +32,8 @@ import { cn } from '~/utils';
 
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumMapPanel } from '../components/AlbumMapPanel';
-import { useAlbumScope } from '../hooks/useAlbumGroup';
-import { useSharedAlbumsAllowed } from '../hooks/useSharedAlbumsAllowed';
-import { type AlbumKind, type AlbumList, albumsByKind, reorderWithin } from '../lib/albumTabs';
+import { useAlbumLists } from '../hooks/useAlbumLists';
+import { type AlbumKind, type AlbumList, reorderWithin } from '../lib/albumTabs';
 
 interface AlbumsScreenProps {
   scrollToTopToken?: number;
@@ -70,22 +68,12 @@ export function AlbumsScreen({
   const albumsScrollRef = useAnimatedRef<Animated.ScrollView>();
   const groupsScrollRef = useAnimatedRef<Animated.ScrollView>();
 
-  // Groups are shared albums (README: Album members and shared albums). New
-  // Group is offered where one can be made: the main ledger, while it is not
-  // shared, for users on the shared-albums rollout.
-  const { canShare } = useAlbumScope();
-  const rolledOut = useSharedAlbumsAllowed();
-  const groupsOffered = canShare && rolledOut;
-  const shares = useSharedAlbums();
-  const lists = useMemo(
-    () => albumsByKind(albums, new Set(shares.map((share) => share.ledgerId))),
-    [albums, shares],
-  );
-  const hasGroups = lists.groups.current.length + lists.groups.archived.length > 0;
-  // The Groups tab shows wherever a group can be made or one is already here.
+  // Groups are shared albums (README: Album members and shared albums). The
+  // Groups tab shows wherever a group can be made or one is already here.
+  const { lists, groupsOffered, groupsShown } = useAlbumLists();
   const tabs = useMemo<AlbumsTab[]>(
-    () => (groupsOffered || hasGroups ? ['albums', 'groups', 'map'] : ['albums', 'map']),
-    [groupsOffered, hasGroups],
+    () => (groupsShown ? ['albums', 'groups', 'map'] : ['albums', 'map']),
+    [groupsShown],
   );
 
   // A request from elsewhere (What's New's Open Groups) picks the first tab.
@@ -168,18 +156,28 @@ export function AlbumsScreen({
     [pageWidth, resetMinimize, tab, tabs],
   );
 
-  // Asked to show a list while mounted (What's New's Open Groups), usually
-  // while the page is still hidden behind another tab: it jumps there without
-  // animating, so no late scroll-end event can move the tab bar after it.
+  // Asked to show a list while mounted (What's New's Open Groups, the Settings
+  // tiles), usually while the page is still hidden behind another tab: it
+  // jumps there without animating, so no late scroll-end event can move the
+  // tab bar after it. The jump waits for the commit that shows the page: a
+  // scroll sent to the hidden page can be lost, leaving the tab bar on one
+  // list and the pager on another.
+  const [jump, setJump] = useState<{ index: number } | null>(null);
   const showTabRef = useRef<(value: AlbumsTab) => void>(() => undefined);
   showTabRef.current = (value: AlbumsTab) => {
     const index = tabs.indexOf(value);
     if (index < 0) return;
     scrollingToRef.current = null;
     setTab(value);
-    pagerRef.current?.scrollTo({ x: index * pageWidth, animated: false });
+    setJump({ index });
   };
   useEffect(() => subscribeAlbumsTabRequest((value) => showTabRef.current(value)), []);
+  useEffect(() => {
+    if (!jump) return;
+    // Like a tapped tab: scroll-end events wait until it lands.
+    scrollingToRef.current = jump.index;
+    pagerRef.current?.scrollTo({ x: jump.index * pageWidth, animated: false });
+  }, [jump, pageWidth]);
 
   // Swipe settles on a page → sync the active tab.
   const handlePagerMomentumEnd = useCallback(
@@ -205,6 +203,13 @@ export function AlbumsScreen({
   // change: a tapped tab animates there itself.
   const tabIndexRef = useRef(tabIndex);
   tabIndexRef.current = tabIndex;
+  // Where the pager opens, fixed as it mounts: a changed `contentOffset` prop
+  // moves a native scroll view at once, which would cut a tapped tab's
+  // animated scroll short. Later moves scroll it themselves.
+  const pagerStartRef = useRef<{ x: number; y: number } | null>(null);
+  if (pageHeight > 0 && !pagerStartRef.current) {
+    pagerStartRef.current = { x: tabIndex * pageWidth, y: 0 };
+  }
   useEffect(() => {
     scrollingToRef.current = null;
     pagerRef.current?.scrollTo({ x: tabIndexRef.current * pageWidth, animated: false });
@@ -314,7 +319,7 @@ export function AlbumsScreen({
               ref={pagerRef}
               horizontal
               // Opens on the chosen tab; later moves scroll there themselves.
-              contentOffset={{ x: tabIndex * pageWidth, y: 0 }}
+              contentOffset={pagerStartRef.current ?? undefined}
               pagingEnabled
               directionalLockEnabled
               nestedScrollEnabled

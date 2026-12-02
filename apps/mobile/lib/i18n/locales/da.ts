@@ -3077,7 +3077,6 @@ const da = {
       'Det afslutter også albummet for alle: De andre beholder det under Arkiveret, som det er nu, og ingen kan ændre regningerne. Dine transaktioner bevares under dine egne kategorier. Arkivér det i stedet, hvis det skal fortsætte.',
     delete_body_ended:
       'Den slettes fra denne telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder gruppen.',
-    deleting: 'Sletter album…',
     cover_permission_title: 'Adgang til fotos kræves',
     cover_permission_body: 'Tillad adgang til fotos for at vælge et forsidebillede.',
     people: {
@@ -3114,6 +3113,9 @@ const da = {
         'Del en rejse med venner. Alle tilføjer regninger og ser, hvem der skylder hvem.',
       sign_in: 'Log ind for at oprette en gruppe.',
       delete_title: 'Slet gruppe?',
+      delete_body:
+        'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér gruppen i stedet, hvis du vil beholde den, som den er.',
+      deleting: 'Sletter gruppe…',
     },
     archive: {
       action: 'Arkivér',

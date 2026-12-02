@@ -2952,7 +2952,6 @@ const zh = {
     delete_body_owner:
       '这也会为所有人结束相册：其他人会把它按现状留在“已归档”，且没有人能再修改账单。你的交易会保留在你自己的分类下。若想让它继续，请改为归档。',
     delete_body_ended: '它会从这台手机上删除，你的交易会回到各自的分类。其他人会保留群组。',
-    deleting: '正在删除相册…',
     cover_permission_title: '需要照片权限',
     cover_permission_body: '允许访问照片以选择封面图片。',
     people: {
@@ -2985,6 +2984,8 @@ const zh = {
       empty_message: '和朋友分摊旅行花费。每个人都能添加账单，并看到谁欠谁多少。',
       sign_in: '登录后即可创建群组。',
       delete_title: '删除群组？',
+      delete_body: '你的交易会保留，并回到各自的分类。若想保留群组原样，请改为归档。',
+      deleting: '正在删除群组…',
     },
     archive: {
       action: '归档',

@@ -173,6 +173,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/account-settings': { icon: SlidersHorizontal, tone: 'primary' },
   'settings/accounts': { icon: Landmark, tone: 'primary' },
   'settings/albums': { icon: Images, tone: 'primary' },
+  'settings/groups': { icon: UsersRound, tone: 'primary' },
   'settings/app-lock': { icon: Fingerprint, tone: 'primary' },
   'settings/auto-log': { icon: Nfc, tone: 'primary' },
   'settings/budget': { icon: PiggyBank, tone: 'primary' },
