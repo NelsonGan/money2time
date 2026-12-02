@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { Ban, Check, ChevronRight, Search, Sparkles } from 'lucide-react-native';
-import { memo, type ReactNode, useState } from 'react';
+import { memo, type ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,7 +35,11 @@ const AlbumTile = memo(function AlbumTileImpl({
   album: Pick<Album, 'name' | 'icon' | 'coverPhotoUri'>;
   size?: number;
 }) {
-  const coverUri = album.icon ? null : getAlbumCoverUri(album.coverPhotoUri);
+  // A file check: only when the cover changes, not on every keystroke in search.
+  const coverUri = useMemo(
+    () => (album.icon ? null : getAlbumCoverUri(album.coverPhotoUri)),
+    [album.icon, album.coverPhotoUri],
+  );
   const radius = Math.round(size * 0.3);
   return (
     <View
@@ -155,7 +159,8 @@ export function AutoAddAlbumSheet({
   };
   const pick = (albumId: string | null) => {
     void triggerHaptic('selection');
-    onChange(albumId);
+    // Picking the one already chosen only closes the sheet.
+    if (albumId !== value) onChange(albumId);
     close();
   };
 
@@ -247,7 +252,6 @@ export function AutoAddAlbumSheet({
             kind={section.kind}
             items={section.items}
             value={value}
-            visible={visible}
             onPick={pick}
           />
         ))}
@@ -265,14 +269,11 @@ function AutoAddSection({
   kind,
   items,
   value,
-  visible,
   onPick,
 }: {
   kind: AlbumKind;
   items: Album[];
   value: string | null;
-  /** Album dates are read only while the sheet is up. */
-  visible: boolean;
   onPick: (albumId: string) => void;
 }) {
   const { getAlbumStats } = useApp();
@@ -285,7 +286,7 @@ function AutoAddSection({
         count,
       });
     }
-    return visible ? formatAlbumMonthYear(getAlbumStats(album.id).startDate) : null;
+    return formatAlbumMonthYear(getAlbumStats(album.id).startDate);
   };
   return (
     <View>
@@ -333,7 +334,7 @@ function AutoAddRow({
       testID={testID}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={title}
       className={cn(
         'flex-row items-center gap-3 px-3 py-2.5 active:opacity-70',

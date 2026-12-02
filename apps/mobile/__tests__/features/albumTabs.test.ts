@@ -1,4 +1,9 @@
-import { albumsByKind, isGroupAlbum, reorderWithin } from '~/features/albums/lib/albumTabs';
+import {
+  albumsByKind,
+  isGroupAlbum,
+  mapStartAlbumId,
+  reorderWithin,
+} from '~/features/albums/lib/albumTabs';
 import type { Album } from '~/types';
 
 const album = (id: string, extra: Partial<Album> = {}): Album => ({
@@ -69,5 +74,28 @@ describe('reorderWithin', () => {
 
   it('keeps the order when nothing moved', () => {
     expect(reorderWithin(['a', 'b'], ['a'])).toEqual(['a', 'b']);
+  });
+});
+
+describe('mapStartAlbumId', () => {
+  const placed = { latitude: 1, longitude: 2 };
+  const archived = { archivedAt: '2026-11-30T00:00:00.000Z' };
+
+  it('opens on the active album when it has a place', () => {
+    expect(mapStartAlbumId([album('bali', placed), album('tokyo', placed)], 'tokyo')).toBe('tokyo');
+  });
+
+  it('else on the first placed album that is not archived', () => {
+    expect(
+      mapStartAlbumId(
+        [album('old', { ...placed, ...archived }), album('bali', placed), album('tokyo', placed)],
+        'nowhere',
+      ),
+    ).toBe('bali');
+  });
+
+  it('else on an archived one, and on none without a placed album', () => {
+    expect(mapStartAlbumId([album('old', { ...placed, ...archived })], null)).toBe('old');
+    expect(mapStartAlbumId([], null)).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { getAlbumCoverUri } from '~/services/userAssets';
 import { formatAmount, formatHoursCompact } from '~/utils/formatters';
 
+import { mapStartAlbumId } from '../lib/albumTabs';
 import { type AlbumPin, formatAlbumMonthYear } from '../utils';
 
 // The map (react-native-maps) is a native module; lazy-load it so the rest of the app keeps working
@@ -82,12 +83,10 @@ export function AlbumMapPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldRenderMap, locatedAlbums, getAlbumStats, isTimeMode, settings, statsVersion]);
 
-  // Where the map opens: the album new transactions go to, else the first
-  // one in the user's list that is not archived, else the first placed one.
-  const startAlbumId = useMemo(() => {
-    if (locatedAlbums.some((album) => album.id === activeAlbumId)) return activeAlbumId;
-    return (locatedAlbums.find((album) => !album.archivedAt) ?? locatedAlbums[0])?.id ?? null;
-  }, [activeAlbumId, locatedAlbums]);
+  const startAlbumId = useMemo(
+    () => mapStartAlbumId(locatedAlbums, activeAlbumId),
+    [activeAlbumId, locatedAlbums],
+  );
 
   useEffect(() => {
     if (!active) return;
