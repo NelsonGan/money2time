@@ -130,6 +130,7 @@ A little planning today saves time and money tomorrow.
 A penny saved is a penny earned.
 An investment in knowledge pays the best interest.
 Before borrowing money from a friend, decide which you need most.
+Clear accounts make good friends.
 Beware of little expenses; a small leak will sink a great ship.
 Do not save what is left after spending, but spend what is left after saving.
 Don't put all your eggs in one basket.
