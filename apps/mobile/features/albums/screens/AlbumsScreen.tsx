@@ -185,11 +185,15 @@ export function AlbumsScreen({
   );
 
   // Keep the pager on the active tab when the page width or the tabs change
-  // (tablet layout correction, orientation change, Groups showing up).
+  // (tablet layout correction, orientation change, Groups showing up or
+  // going away under the user, which falls back to Albums). Not on a tab
+  // change: a tapped tab animates there itself.
+  const tabIndexRef = useRef(tabIndex);
+  tabIndexRef.current = tabIndex;
   useEffect(() => {
-    if (tabIndex === 0) return;
-    pagerRef.current?.scrollTo({ x: tabIndex * pageWidth, animated: false });
-  }, [pageWidth, tabIndex]);
+    scrollingToRef.current = null;
+    pagerRef.current?.scrollTo({ x: tabIndexRef.current * pageWidth, animated: false });
+  }, [pageWidth, tabs]);
 
   const tabLabel = (value: AlbumsTab) =>
     value === 'albums'

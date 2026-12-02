@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { ChevronRight, ImageIcon, X } from 'lucide-react-native';
-import { type ComponentRef, useCallback, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +11,7 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
 import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
 import { SignInGate, useSignedIn } from '~/features/cloudSync/components/SignInGate';
+import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -48,7 +49,7 @@ export function CreateAlbumScreen({
   onCreated,
   onOpenIconPicker,
 }: CreateAlbumScreenProps) {
-  const { createAlbum, setAlbumSimplifyDebts, addTransactionsToAlbum } = useApp();
+  const { createAlbum, deleteAlbum, setAlbumSimplifyDebts } = useApp();
   const sync = useCloudSync();
   // A group is free and needs only an account: asked for in the form.
   const signedIn = useSignedIn();
@@ -88,6 +89,14 @@ export function CreateAlbumScreen({
   // account is signed in, and only while groups are offered (that can change
   // while this screen is open: flags reload, the ledger changes).
   const share = group && shareOffered && signedIn;
+  // New Group can no longer make one (flags reloaded, the ledger changed,
+  // Cloud Sync went off): the form closes rather than sit with a dead Create.
+  const closedRef = useRef(false);
+  useEffect(() => {
+    if (!group || shareOffered || closedRef.current) return;
+    closedRef.current = true;
+    onClose();
+  }, [group, onClose, shareOffered]);
   // Signed out, Create brings the sign-in at the foot of the form into view.
   const scrollRef = useRef<ComponentRef<typeof FormScrollView>>(null);
   // A shared album starts simplified (the Worker makes it so); off is the choice.
@@ -136,9 +145,9 @@ export function CreateAlbumScreen({
         icon,
         startDate,
         endDate,
-        // A shared album only holds bills made in it (README: Album members
-        // and shared albums), so it starts empty.
-        transactionIds: share ? [] : selectedIds,
+        // A group only holds bills made in it (README: Album members and
+        // shared albums), so it starts empty.
+        transactionIds: group ? [] : selectedIds,
         location,
       });
     } catch (error) {
@@ -151,10 +160,19 @@ export function CreateAlbumScreen({
         await sync.shareAlbum({ id: albumId, name: name.trim() });
         if (!simplify) await setAlbumSimplifyDebts(albumId, false);
       } catch (error) {
-        // The album is made, as one of the user's own, with the entries
-        // picked for it.
-        addTransactionsToAlbum(albumId, selectedIds);
         Alert.alert(albumSharingMessage(error));
+        // Shared but not finished (the join or Simplify failed): it is a
+        // group, and the next sync joins it.
+        if (!sharedAlbumFor(albumId)) {
+          // Never shared: New Group makes no plain album. It is taken back
+          // and the form stays open, every field kept, to try again. Deleting
+          // it deletes its cover file, so the form keeps a copy of its own.
+          const kept = coverUri ? saveAlbumCover(coverUri) : null;
+          deleteAlbum(albumId);
+          setCoverPath(kept);
+          setSaving(false);
+          return;
+        }
       }
     }
     onCreated(albumId);

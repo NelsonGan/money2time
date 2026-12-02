@@ -2670,14 +2670,11 @@ migrations `090` to `094` and `097`.
     places they hold in the one order both tabs share (`reorderWithin`), so the
     other tab's order is untouched. Both kinds count toward the free plan's
     album limit. A tapped tab ignores the pager's late momentum-end events
-    until it lands, so the tab bar never falls back to the page being left.
+    until it lands, so the tab bar never falls back to the page being left; when the tabs change (Groups going away under the open tab), the pager jumps to the tab now shown.
 - **Making one.** New Group (`CreateAlbumScreen` with `group`), for users on
   the rollout (below), is New Album without Add transactions (a group only
   holds bills made in it), titled and labelled for a group, with the Simplify
-  group debts switch. The album is shared as it is made, with nobody but the
-  user until others join. If sharing fails, the album is still made, as one
-  of the user's own (on the Albums tab). An existing album never becomes a
-  group.
+  group debts switch. The album is shared as it is made, with nobody but the user until others join. If sharing fails before the share exists (offline, the Worker's ceiling), the album is deleted again (its `ALBUM_CREATED` and `ALBUM_DELETED` still send) and the form stays open with every field, the cover kept as a copy of its own, so New Group never leaves a plain album; once the share exists, a failed join or Simplify leaves it a group that the next sync joins. New Group closes itself if groups stop being offered while it is open. An existing album never becomes a group.
   - **Free, with an account.** A group needs a Cloud Sync sign-in and nothing
     else: with nobody signed in, New Group shows the sign-in options at the
     foot of the form (`SignInGate`), and Create scrolls to them. No paywall is shown,
