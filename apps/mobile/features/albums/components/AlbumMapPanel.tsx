@@ -43,7 +43,7 @@ export function AlbumMapPanel({
   headerHeight = 0,
   statsVersion,
 }: AlbumMapPanelProps) {
-  const { locatedAlbums, getAlbumStats, settings } = useApp();
+  const { locatedAlbums, activeAlbumId, getAlbumStats, settings } = useApp();
   const themeColors = useThemeColors();
 
   const isTimeMode = settings.displayMode === 'time';
@@ -81,6 +81,13 @@ export function AlbumMapPanel({
     // totals behind it changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldRenderMap, locatedAlbums, getAlbumStats, isTimeMode, settings, statsVersion]);
+
+  // Where the map opens: the album new transactions go to, else the first
+  // one in the user's list that is not archived, else the first placed one.
+  const startAlbumId = useMemo(() => {
+    if (locatedAlbums.some((album) => album.id === activeAlbumId)) return activeAlbumId;
+    return (locatedAlbums.find((album) => !album.archivedAt) ?? locatedAlbums[0])?.id ?? null;
+  }, [activeAlbumId, locatedAlbums]);
 
   useEffect(() => {
     if (!active) return;
@@ -132,7 +139,7 @@ export function AlbumMapPanel({
           </View>
         }
       >
-        <AlbumMapView pins={pins} onSelectAlbum={onOpenAlbumDetail} />
+        <AlbumMapView pins={pins} startAlbumId={startAlbumId} onSelectAlbum={onOpenAlbumDetail} />
       </Suspense>
     </AppErrorBoundary>
   );
