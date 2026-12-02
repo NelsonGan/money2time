@@ -1,10 +1,10 @@
 import { env } from "cloudflare:workers";
 
 import { handleAlbumApi, type Upstream } from "@/lib/album/server";
-import { isAlbumHost } from "@/lib/platform";
+import { isGroupsHost } from "@/lib/platform";
 
 /**
- * The shared-album website's API, on album.money2time.com only
+ * The groups website's API, on groups.money2time.com only
  * (`src/lib/album/server.ts`). It reaches the cloud-sync Worker over the
  * `CLOUD_SYNC` service binding; in development, `NEXT_PUBLIC_CLOUD_SYNC_URL`
  * points it at a local `wrangler dev` instead.
@@ -21,7 +21,7 @@ const upstream: Upstream = (path, init) => {
 
 async function handle(request: Request): Promise<Response> {
   const host = (request.headers.get("host") ?? new URL(request.url).host).split(":")[0];
-  if (!isAlbumHost(host)) return new Response("Not found", { status: 404 });
+  if (!isGroupsHost(host)) return new Response("Not found", { status: 404 });
   try {
     return await handleAlbumApi(request, upstream);
   } catch (error) {

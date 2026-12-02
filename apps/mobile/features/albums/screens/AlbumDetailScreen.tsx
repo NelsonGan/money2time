@@ -638,7 +638,12 @@ export function AlbumDetailScreen({
         if (deleteAlbum(albumId)) onDeleted();
       },
     });
-    Alert.alert(I18n.t('albums.delete_title'), body, buttons);
+    const isGroup = share !== null || !!album?.shareEndedAt;
+    Alert.alert(
+      I18n.t(isGroup ? 'albums.groups.delete_title' : 'albums.delete_title'),
+      body,
+      buttons,
+    );
   }, [
     album?.archivedAt,
     album?.shareEndedAt,

@@ -6,7 +6,7 @@
  * split, not what is still owed: payments do not change it.
  *
  * The website's `apps/web/src/lib/album/debts.ts` (`billEffect`), the same
- * rules, so a bill reads the same on the phone and on album.money2time.com.
+ * rules, so a bill reads the same on the phone and on groups.money2time.com.
  */
 
 import type { AlbumExpense } from '~/types';

@@ -52,7 +52,7 @@
       "description": "Pindai dengan ponselmu untuk melihat data Money2Time di layar besar: pengeluaran, kekayaan bersih, anggaran, dan jam di balik setiap pembelian. Terenkripsi end-to-end, tidak ada yang disimpan secara online."
     },
     "album": {
-      "title": "Gabung ke album bersamaku · Money2Time",
+      "title": "Gabung ke grupku · Money2Time",
       "description": "Bagi tagihan liburan bersama dan lihat siapa berutang kepada siapa. Gratis, langsung di browser, tanpa aplikasi."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Harga dalam jam",
       "tutorials": "Tutorial",
       "dashboard": "Dasbor web",
-      "albums": "Album"
+      "albums": "Grup"
     }
   },
   "storeButtons": {
@@ -356,7 +356,7 @@
       {
         "title": "Ikhtisar",
         "paragraphs": [
-          "Money2Time (Aplikasi) adalah aplikasi keuangan pribadi yang mengonversi pengeluaran Anda menjadi padanan waktu berdasarkan upah per jam Anda. Aplikasi ini dijalankan oleh tim Money2Time (kami). Kebijakan ini menjelaskan data apa yang dikumpulkan oleh Aplikasi, money2time.com, Dasbor Web (app.money2time.com), dan album bersama di web (album.money2time.com), bagaimana data tersebut digunakan, disimpan, dan dibagikan, serta pilihan dan hak Anda terkait data tersebut.",
+          "Money2Time (Aplikasi) adalah aplikasi keuangan pribadi yang mengonversi pengeluaran Anda menjadi padanan waktu berdasarkan upah per jam Anda. Aplikasi ini dijalankan oleh tim Money2Time (kami). Kebijakan ini menjelaskan data apa yang dikumpulkan oleh Aplikasi, money2time.com, Dasbor Web (app.money2time.com), dan album bersama di web (groups.money2time.com), bagaimana data tersebut digunakan, disimpan, dan dibagikan, serta pilihan dan hak Anda terkait data tersebut.",
           "Kami tidak menjual data pribadi atau keuangan Anda, dan kami tidak menampilkan iklan. Satu-satunya cara kami menggunakan data untuk periklanan adalah untuk mengukur iklan kami sendiri di Facebook dan Instagram, seperti yang dijelaskan di bagian Pengukuran Iklan di bawah, dan itu tidak pernah mencakup transaksi atau catatan keuangan lain yang Anda simpan di Aplikasi."
         ]
       },
@@ -451,7 +451,7 @@
             "paragraphs": [
               "Di money2time.com, kami menggunakan PostHog dan Google Analytics untuk mengukur tayangan halaman pseudonim serta sejumlah interaksi terbatas, seperti klik unduhan aplikasi, pemilihan tutorial, dan hasil formulir kontak. Layanan ini dapat menggunakan penyimpanan browser atau cookie dan memproses informasi teknis termasuk perkiraan wilayah, jenis perangkat dan browser, serta situs perujuk. Data pengguna dan peristiwa Google Analytics disimpan hingga 14 bulan.",
               "Di Dasbor Web (app.money2time.com), layanan yang sama mengukur halaman dasbor mana yang Anda buka, kapan browser ditautkan atau diputuskan tautannya, apakah transfer dari ponsel Anda dan perubahan yang Anda buat berhasil, serta kapan fitur Pro ditawarkan. Setelah ponsel Anda mengirimkan datanya, peristiwa ini ditautkan ke pengidentifikasi aplikasi acak milik ponsel tersebut, sehingga penggunaan dasbor dan aplikasi Anda dihitung sebagai satu pengguna pseudonim hingga Anda memutuskan tautan browser. Dasbor memisahkan hal ini dari bagian lain money2time.com, sehingga kunjungan Anda ke halaman lain tidak ditautkan dengannya. Peristiwa dasbor tidak pernah menyertakan data keuangan Anda, dan kunjungan ke dasbor tidak pernah direkam sebagai rekaman ulang sesi.",
-              "Di album bersama di web (album.money2time.com), layanan yang sama mengukur tayangan halaman, proses masuk dan metode masuk yang digunakan, bergabung dengan album, pengeditan, dan membuka album di Aplikasi. Peristiwa ini tidak pernah menyertakan nama, alamat email, atau isi album Anda, dan kunjungan ke album tidak pernah direkam sebagai rekaman ulang sesi.",
+              "Di album bersama di web (groups.money2time.com), layanan yang sama mengukur tayangan halaman, proses masuk dan metode masuk yang digunakan, bergabung dengan album, pengeditan, dan membuka album di Aplikasi. Peristiwa ini tidak pernah menyertakan nama, alamat email, atau isi album Anda, dan kunjungan ke album tidak pernah direkam sebagai rekaman ulang sesi.",
               "PostHog juga dapat merekam sebagian kecil kunjungan situs web sebagai rekaman ulang sesi dengan setiap kolom formulir disamarkan, dan menerima laporan saat terjadi error di sebuah halaman.",
               "Kami tidak mengirim isi formulir kontak, teks pencarian tutorial, data keuangan, alamat email, string kueri URL lengkap, atau data untuk iklan maupun personalisasi. Pengalihan /download tidak menambahkan alamat IP atau string user-agent Anda ke peristiwa analitiknya. Analitik situs web tidak dimuat saat pengaturan Do Not Track di browser Anda diaktifkan."
             ]
@@ -469,7 +469,7 @@
             "title": "Data yang Kami Akses",
             "lists": [
               [
-                "Google Sign-In (di Aplikasi dan di album.money2time.com): ID akun Google Anda, alamat email dan apakah alamat tersebut terverifikasi, nama, dan alamat foto profil, melalui cakupan openid, email, dan profile.",
+                "Google Sign-In (di Aplikasi dan di groups.money2time.com): ID akun Google Anda, alamat email dan apakah alamat tersebut terverifikasi, nama, dan alamat foto profil, melalui cakupan openid, email, dan profile.",
                 "Google Drive (hanya jika Anda memilih Google Drive untuk pencadangan): menghubungkan Google Drive akan memasukkan Anda ke Google di Aplikasi dengan cakupan openid, email, dan profile yang sama, sehingga Aplikasi dapat menampilkan akun Google tujuan pencadangan Anda, dan menambahkan cakupan drive.file, yang memungkinkan Aplikasi melihat dan mengelola hanya file cadangan yang dibuatnya. Aplikasi tidak dapat melihat file lain apa pun di Drive Anda. Data profil ini tetap berada di perangkat Anda kecuali Anda juga menggunakannya untuk masuk ke akun Money2Time."
               ]
             ]
@@ -531,7 +531,7 @@
           "Anda dapat mencadangkan data Anda ke Google Drive atau iCloud, secara manual atau otomatis setiap hari. Cadangan disimpan dari ponsel Anda langsung ke akun Google Drive atau iCloud Anda sendiri, dan kami tidak pernah menerimanya. Anda juga dapat mengekspor semua data Anda sebagai file JSON kapan saja, yang dibagikan menggunakan fungsi berbagi bawaan perangkat Anda, dan mengimpor cadangan Money2Time sebelumnya atau data dari aplikasi Money Manager. Mengimpor akan menggantikan semua data yang ada di perangkat Anda.",
           "Dasbor Web bersifat opsional. Untuk menggunakannya, Anda membuka app.money2time.com di komputer dan memindai kode yang ditampilkannya dengan Aplikasi. Ponsel Anda dan browser tersebut kemudian menyepakati kunci enkripsi yang hanya dipegang oleh keduanya. Selama layar Dasbor Web di Aplikasi dan browser sama-sama terbuka, Aplikasi mengirimkan salinan data Anda ke browser (data yang sama dengan ekspor, dengan logo, ikon, dan foto sampul yang Anda tambahkan, tetapi tanpa foto struk atau kode QR pembayaran), dienkripsi end-to-end dengan AES-256-GCM. Data ini melewati server yang kami jalankan di Cloudflare, yang meneruskan data terenkripsi tersebut saat diterima dan tidak menyimpannya. Kami tidak dapat membacanya.",
           "Browser menyimpan salinan terakhir yang diterimanya, tetap dalam keadaan terenkripsi, di penyimpanannya sendiri bersama kuncinya, sampai Anda memutuskan tautannya di browser atau di Aplikasi. Perubahan yang Anda buat di dasbor dikirim kembali ke ponsel Anda, dienkripsi dengan cara yang sama, dan Aplikasi hanya menyimpannya selama layar Dasbor Web-nya terbuka dan hanya dari browser yang Anda izinkan untuk membuat perubahan. Ponsel Anda juga memberi tahu browser apakah Anda memiliki Money2Time Pro, agar dasbor Pro dapat dibuka, serta pengidentifikasi aplikasi acaknya, untuk analitik penggunaan dasbor. Dasbor Web tidak memerlukan akun, dan server yang meneruskan data Anda tidak mencatat ponsel maupun browser mana yang tertaut.",
-          "Di album.money2time.com, Anda dapat masuk dengan Google atau kode email untuk melihat dan mengedit album bersama yang Anda ikuti. Situs ini menjaga Anda tetap masuk dengan cookie aman hingga satu tahun."
+          "Di groups.money2time.com, Anda dapat masuk dengan Google atau kode email untuk melihat dan mengedit album bersama yang Anda ikuti. Situs ini menjaga Anda tetap masuk dengan cookie aman hingga satu tahun."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
       "activity": {
         "title": "Aktivitas",
         "empty_title": "Belum ada aktivitas",
-        "empty_message": "Setiap perubahan di album ini muncul di sini.",
+        "empty_message": "Setiap perubahan di grup ini muncul di sini.",
         "you": "Kamu",
         "you_lower": "kamu",
         "untitled": "tagihan",
@@ -1511,7 +1511,7 @@
         "category_renamed": "{actor} mengganti nama kategori {before} menjadi {after}",
         "category_icon": "{actor} mengubah ikon {name}",
         "changed_bill": "{actor} mengubah {title}",
-        "changed_album": "{actor} mengubah album",
+        "changed_album": "{actor} mengubah grup",
         "your_share": "Bagianmu {money}",
         "your_share_change": "Bagianmu {before} → {after}",
         "your_share_gone": "Bagianmu sebesar {money} hilang",
@@ -1519,9 +1519,9 @@
         "paid_even": "{from} membayar {to} {money} agar seimbang",
         "undid_payment": "{actor} membatalkan pembayaran {from} ke {to} {money}",
         "undid_own_payment": "{actor} membatalkan pembayaran {money} ke {to}",
-        "joined": "{name} bergabung ke album",
-        "started": "{name} membuat album",
-        "left": "{name} keluar dari album",
+        "joined": "{name} bergabung ke grup",
+        "started": "{name} membuat grup",
+        "left": "{name} keluar dari grup",
         "renamed_member": "{before} sekarang {after}",
         "simplify_on": "{actor} menyalakan Sederhanakan utang grup",
         "simplify_off": "{actor} mematikan Sederhanakan utang grup",
@@ -1642,8 +1642,8 @@
       "nudgeLarge": "Ini setara {hours} waktu kerjamu",
       "amountLocked": "Jumlah ini terkait dengan pembagian tagihan atau pengembalian dana. Ubah di aplikasi.",
       "friendPaid": "{name} membayar tagihan ini. Ubah di aplikasi.",
-      "groupBill": "Tagihan ini ada di album bersama. Ubah di aplikasi.",
-      "groupBills": "Sebagian ada di album bersama. Ubah di aplikasi.",
+      "groupBill": "Tagihan ini ada di grup. Ubah di aplikasi.",
+      "groupBills": "Sebagian ada di grup. Ubah di aplikasi.",
       "hideBalances": "Sembunyikan saldo",
       "showBalances": "Tampilkan saldo",
       "savingsGoals": "Target Tabungan",
@@ -1774,7 +1774,7 @@
         "next": "Berikutnya",
         "deleteTitle": "Hapus album?",
         "deleteBody": "Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja di aplikasi.",
-        "deleteEndedBody": "Album dihapus dari ponselmu, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya album ini.",
+        "deleteEndedBody": "Grup dihapus dari ponselmu, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini.",
         "endedNote": "Tidak dibagikan lagi: disimpan seperti semula dan tidak bisa diubah.",
         "noAlbums": "Belum ada album",
         "appOnlyHint": "Tambahkan foto sampul atau lokasi di aplikasi.",
@@ -2178,7 +2178,7 @@
         "untitledBill": "Bagi tagihan",
         "paidTitle": "Dibayar kembali",
         "personPaid": "{name} membayar",
-        "sharedAlbum": "Album bersama",
+        "sharedAlbum": "Grup",
         "undoTitle": "Tandai bagian ini belum dibayar?",
         "undoBody": "Bagian ini kembali menjadi utang untukmu, dan pengeluaran naik lagi sebesar jumlah ini. Transfer pembayaran kembali ke akun lain akan dihapus.",
         "itemizedTotal": "Total: {sum}",
@@ -2246,14 +2246,14 @@
       },
       "notePlaceholder": "Catatan baru. Kosongkan untuk menghapusnya.",
       "sharedBill": {
-        "intro": "Di album bersama {album}: siapa pun di dalamnya bisa mengubah tagihan ini. Kategori, akun, detail, dan suasana hatinya tetap milikmu.",
-        "introCategories": "Di album bersama {album}: siapa pun di dalamnya bisa mengubah tagihan ini, termasuk kategorinya. Akun, detail, dan suasana hatinya tetap milikmu.",
+        "intro": "Di grup {album}: siapa pun di dalamnya bisa mengubah tagihan ini. Kategori, akun, detail, dan suasana hatinya tetap milikmu.",
+        "introCategories": "Di grup {album}: siapa pun di dalamnya bisa mengubah tagihan ini, termasuk kategorinya. Akun, detail, dan suasana hatinya tetap milikmu.",
         "paidBy": "Dibayar oleh",
         "splitBetween": "Dibagi dengan",
-        "nobodyElse": "Bagi dengan orang lain di album, atau biarkan orang lain yang membayar.",
-        "deleteBody": "Tagihan ini ada di album bersama. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.",
-        "deleteSome": "Sebagian ada di album bersama. Menghapusnya akan menghapusnya untuk semua orang; pembayarannya tetap ada.",
-        "payments": "Pembayaran tagihan album bersama dicatat di aplikasi.",
+        "nobodyElse": "Bagi dengan orang lain di grup, atau biarkan orang lain yang membayar.",
+        "deleteBody": "Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.",
+        "deleteSome": "Sebagian ada di grup. Menghapusnya akan menghapusnya untuk semua orang; pembayarannya tetap ada.",
+        "payments": "Pembayaran tagihan grup dicatat di aplikasi.",
         "accountOthers": "Sebagian dibayar orang lain. Tagihan itu masuk ke salah satu akunmu setelah kamu membayarnya kembali."
       }
     },
@@ -2376,7 +2376,7 @@
     }
   },
   "album": {
-    "untitled": "Album bersama",
+    "untitled": "Grup",
     "someone": "Seseorang",
     "cancel": "Batal",
     "save": "Simpan",
@@ -2416,20 +2416,20 @@
       "wrongCode": "Kode itu tidak berhasil. Periksa lagi, atau kirim kode baru."
     },
     "home": {
-      "title": "Album bersamamu",
+      "title": "Grupmu",
       "landingTitle": "Bagi tagihan liburan dengan teman",
       "landingBody": "Tambahkan yang kamu bayar, lihat siapa berutang kepada siapa, lalu lunasi. Gratis, langsung di browsermu.",
-      "emptyTitle": "Belum ada album bersama",
-      "emptyBody": "Buka tautan undangan yang dikirim temanmu untuk bergabung ke albumnya. Album dibuat di aplikasi Money2Time.",
+      "emptyTitle": "Belum ada grup",
+      "emptyBody": "Buka tautan undangan yang dikirim temanmu untuk bergabung ke grupnya. Grup dibuat di aplikasi Money2Time.",
       "yours": "Milikmu"
     },
     "join": {
-      "eyebrow": "Album bersama",
+      "eyebrow": "Grup",
       "invitedBy": "{name} mengajakmu berbagi tagihan",
       "signInTitle": "Masuk untuk bergabung",
       "signInBody": "Gratis, tanpa aplikasi: semuanya bisa dilakukan di sini.",
-      "nameLabel": "Namamu di album ini",
-      "join": "Gabung ke album",
+      "nameLabel": "Namamu di grup ini",
+      "join": "Gabung ke grup",
       "signedInAs": "Masuk sebagai {email}.",
       "haveApp": "Punya aplikasi Money2Time?",
       "openInApp": "Buka di aplikasi",
@@ -2437,7 +2437,7 @@
       "expiredBody": "Tautan undangan berlaku 24 jam. Minta {name} mengirim tautan baru.",
       "ledgerTitle": "Tautan ini untuk buku bersama",
       "ledgerBody": "Buku bersama hanya ada di aplikasi Money2Time. Buka tautannya di sana untuk bergabung.",
-      "full": "Album ini sudah penuh. Minta pemiliknya untuk memberi ruang."
+      "full": "Grup ini sudah penuh. Minta pemiliknya untuk memberi ruang."
     },
     "joined": {
       "eyebrow": "Kamu sudah bergabung",
@@ -2447,19 +2447,19 @@
     },
     "app": {
       "title": "Dapatkan aplikasi Money2Time",
-      "body": "Masuk dengan akun yang sama dan album bersamamu ikut pindah, termasuk semua yang kamu tambahkan di sini."
+      "body": "Masuk dengan akun yang sama dan grupmu ikut pindah, termasuk semua yang kamu tambahkan di sini."
     },
     "banner": {
       "title": "Lebih mudah di aplikasi",
-      "body": "Akun sama, album sama",
+      "body": "Akun sama, grup sama",
       "get": "Dapatkan",
       "dismiss": "Nanti Saja"
     },
     "album": {
-      "sections": "Bagian album",
-      "signInTitle": "Masuk untuk melihat album ini",
+      "sections": "Bagian grup",
+      "signInTitle": "Masuk untuk melihat grup ini",
       "signInBody": "Gunakan akun yang kamu pakai saat bergabung.",
-      "goneTitle": "Kamu tidak ada di album ini",
+      "goneTitle": "Kamu tidak ada di grup ini",
       "goneBody": "Album ini mungkin sudah dihapus, atau kamu keluar atau dikeluarkan. Minta tautan undangan baru untuk bergabung lagi."
     },
     "people": {
@@ -2473,20 +2473,20 @@
       "yourName": "Namamu",
       "nameTaken": "Sudah ada yang memakai nama itu di sini.",
       "invite": "Tautan undangan",
-      "inviteInfo": "Siapa pun yang punya tautan ini bisa bergabung ke album. Berlaku 24 jam; Tautan baru langsung menonaktifkan yang lama.",
-      "inviteShareTitle": "Gabung ke album bersamaku",
+      "inviteInfo": "Siapa pun yang punya tautan ini bisa bergabung ke grup. Berlaku 24 jam; Tautan baru langsung menonaktifkan yang lama.",
+      "inviteShareTitle": "Gabung ke grupku",
       "share": "Bagikan",
       "copy": "Salin",
       "copied": "Tersalin",
       "newLink": "Tautan baru",
       "simplify": "Sederhanakan utang grup",
       "simplifyInfo": "Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.",
-      "leave": "Keluar dari album",
+      "leave": "Keluar dari grup",
       "leaveTitle": "Keluar dari {name}?",
-      "leaveBody": "Tagihanmu tetap ada di album untuk yang lain, dan kamu tidak bisa mengubahnya lagi.",
+      "leaveBody": "Tagihanmu tetap ada di grup untuk yang lain, dan kamu tidak bisa mengubahnya lagi.",
       "remove": "Keluarkan",
-      "removeTitle": "Keluarkan {name} dari album?",
-      "removeBody": "Dia tidak lagi menerima tagihan album ini. Tagihan yang memuatnya tetap ada."
+      "removeTitle": "Keluarkan {name} dari grup?",
+      "removeBody": "Dia tidak lagi menerima tagihan grup ini. Tagihan yang memuatnya tetap ada."
     },
     "bill": {
       "add": "Tambah tagihan",
@@ -2495,7 +2495,7 @@
       "view": "Tagihan",
       "amount": "Jumlah",
       "currency": "Mata uang",
-      "inThisAlbum": "Di album ini",
+      "inThisAlbum": "Di grup ini",
       "allCurrencies": "Semua mata uang",
       "note": "Untuk apa?",
       "notePlaceholder": "Untuk apa?",
@@ -2508,13 +2508,13 @@
       "deleted": "Tagihan dihapus",
       "delete": "Hapus",
       "deleteTitle": "Hapus tagihan ini?",
-      "deleteBody": "Tagihan ini dihapus untuk semua orang di album.",
-      "deleteBodyPaid": "Tagihan ini dihapus untuk semua orang di album. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.",
+      "deleteBody": "Tagihan ini dihapus untuk semua orang di grup.",
+      "deleteBodyPaid": "Tagihan ini dihapus untuk semua orang di grup. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.",
       "paidEditTitle": "Tagihan ini sudah ada pembayaran",
       "paidEditBody": "Pembayarannya tetap ada. Jika suatu bagian jadi lebih kecil dari yang sudah dibayar, selisihnya harus dikembalikan.",
       "payments": "Pembayaran",
       "paymentLine": "{from} membayar {to} {amount}",
-      "shared": "Album bersama",
+      "shared": "Grup",
       "untitled": "Tagihan",
       "paidTotal": "{name} membayar {amount}",
       "youPaidTotal": "Kamu membayar {amount}",
@@ -2591,11 +2591,11 @@
       "networkTitle": "Sepertinya kamu sedang offline",
       "rateLimited": "Terlalu banyak percobaan. Tunggu satu menit dan coba lagi.",
       "captcha": "Kami tidak dapat memverifikasi permintaan ini. Muat ulang halaman dan coba lagi.",
-      "signedOut": "Masuk lagi untuk mengubah album ini.",
-      "notMember": "Kamu sudah tidak ada di album ini, jadi tidak bisa mengubahnya.",
-      "busy": "Orang lain sedang mengubah album ini. Coba lagi sebentar lagi.",
-      "stale": "Seseorang mengubah album ini saat kamu membukanya. Lihat dulu sekarang, lalu coba lagi.",
-      "saveFailed": "Perubahan pada album ini gagal disimpan. Coba lagi."
+      "signedOut": "Masuk lagi untuk mengubah grup ini.",
+      "notMember": "Kamu sudah tidak ada di grup ini, jadi tidak bisa mengubahnya.",
+      "busy": "Orang lain sedang mengubah grup ini. Coba lagi sebentar lagi.",
+      "stale": "Seseorang mengubah grup ini saat kamu membukanya. Lihat dulu sekarang, lalu coba lagi.",
+      "saveFailed": "Perubahan pada grup ini gagal disimpan. Coba lagi."
     }
   }
 }

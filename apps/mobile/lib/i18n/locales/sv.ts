@@ -187,10 +187,10 @@ const sv = {
       },
     },
     split_bills_album_icons: {
-      title: 'Delade album och delade notor',
+      title: 'Grupper och delade notor',
       sharedAlbums: {
-        title: 'Dela ett resealbum med vänner',
-        body: 'Ska ni ut och resa? Slå på Dela med vänner i Nytt album och skicka inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på album.money2time.com.',
+        title: 'Dela upp en resa med vänner i en grupp',
+        body: 'Ska ni ut och resa? Öppna Grupper i Album och tryck på + för att starta en, och skicka sedan inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på groups.money2time.com.',
       },
       friendPaid: {
         title: 'Dela en nota som en vän betalade',
@@ -1122,7 +1122,7 @@ const sv = {
         me_label: 'Jag',
         person_placeholder: 'Vännens namn',
         choose_member: 'Välj en medlem',
-        no_members: 'Ingen har gått med i albumet än',
+        no_members: 'Ingen har gått med i gruppen än',
         members_on_bill: '{{count}} av {{total}} personer',
         search_members: 'Sök medlemmar',
         sum_match: '{{sum}} av {{total}}',
@@ -1618,11 +1618,11 @@ const sv = {
     account_signed_out: 'Inte inloggad',
     account_signed_in_a11y: 'Inloggad som {{email}}',
     account_sign_in_prompt:
-      'Logga in för att dela album och gå med i delade kassaböcker. Dina data stannar på telefonen tills du slår på Cloud Sync.',
+      'Logga in för att skapa grupper och gå med i delade kassaböcker. Dina data stannar på telefonen tills du slår på Cloud Sync.',
     account_faq: {
       what: {
         q: 'Vad gör inloggningen?',
-        a: 'Du får ett konto så att du kan dela album och gå med i kassaböcker som andra delar med dig. Dina data stannar på telefonen.',
+        a: 'Du får ett konto så att du kan skapa grupper och gå med i kassaböcker som andra delar med dig. Dina data stannar på telefonen.',
       },
       sync: {
         q: 'Synkar inloggningen mina data?',
@@ -1630,7 +1630,7 @@ const sv = {
       },
       pro: {
         q: 'Behöver jag Pro för att logga in?',
-        a: 'Nej. Att logga in, dela album och gå med i delade kassaböcker är gratis. Pro är för att synka dina egna data och dela en kassabok.',
+        a: 'Nej. Att logga in, skapa grupper och gå med i delade kassaböcker är gratis. Pro är för att synka dina egna data och dela en kassabok.',
       },
       shared_pro: {
         q: 'Behöver en delad kassabok Pro?',
@@ -2405,7 +2405,7 @@ const sv = {
     limit_live_earnings_auto_start:
       'Att starta klockan enligt ett schema är en Pro-funktion. Uppgradera så startar ditt pass av sig själv. Att starta för hand är alltid gratis.',
     limit_album_categories:
-      'Att ändra ett delat albums kategorier är en Pro-funktion. Uppgradera för att byta namn på, lägga till eller ta bort dem för alla i albumet.',
+      'Att ändra en grupps kategorier är en Pro-funktion. Uppgradera för att byta namn på, lägga till eller ta bort dem för alla i gruppen.',
     limit_reimbursements:
       'Att spåra ersättningar är en Pro-funktion. Uppgradera för att markera utgifter du får tillbaka.',
     limit_subcurrencies:
@@ -3027,11 +3027,12 @@ const sv = {
       empty_message: 'Lägg till en plats i ett album för att se det på globen och kartan.',
     },
     title: 'Album',
+    tab_groups: 'Grupper',
     active_label: 'Lägg nya transaktioner till',
     active_sheet_title: 'Aktiv resa',
     active_none: 'Ingen',
     active_badge: 'Aktiv',
-    synced_badge: 'Delad',
+    synced_badge: 'Grupp',
     change_cover: 'Byt omslag',
     edit_details_title: 'Redigera resa',
     start_date: 'Startdatum',
@@ -3046,7 +3047,7 @@ const sv = {
     transactions_selected: '{{count}} valda',
     transaction_count: '{{count}} transaktioner',
     empty_title: 'Inga album än',
-    empty_message: 'Gruppera transaktioner från en resa eller händelse i ett album.',
+    empty_message: 'Håll ihop transaktionerna från en resa eller händelse i ett album.',
     edit_transactions_title: 'Redigera transaktioner',
     add_transactions_title: 'Lägg till transaktioner',
     remove_from_album: 'Ta bort från album',
@@ -3062,11 +3063,11 @@ const sv = {
     delete_body:
       'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla albumet som det är kan du arkivera det i stället.',
     delete_body_member:
-      'Du lämnar albumet och det raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller albumet och dess notor. Vill du stanna kvar kan du arkivera det i stället.',
+      'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Vill du stanna kvar kan du arkivera den i stället.',
     delete_body_owner:
       'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Ska det fortsätta kan du arkivera det i stället.',
     delete_body_ended:
-      'Det raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller albumet.',
+      'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen.',
     deleting: 'Raderar album…',
     cover_permission_title: 'Åtkomst till foton krävs',
     cover_permission_body: 'Tillåt åtkomst till foton för att välja en omslagsbild.',
@@ -3078,24 +3079,31 @@ const sv = {
       left: 'Lämnat',
       unnamed: 'Vän',
       name_taken: 'Någon här har redan det namnet.',
-      remove_joined_title: 'Ta bort {{name}} från albumet?',
-      remove_joined_message: 'De får inte längre albumets notor. Notorna de finns på ligger kvar.',
+      remove_joined_title: 'Ta bort {{name}} från gruppen?',
+      remove_joined_message: 'De får inte längre gruppens notor. Notorna de finns på ligger kvar.',
     },
     share: {
-      row: 'Dela med vänner',
-      caption: 'Alla ser notorna och vem som är skyldig vem.',
       link_note: 'Gäller i 24 timmar. Alla som har länken kan gå med.',
-      leave: 'Lämna album',
+      leave: 'Lämna grupp',
       leave_title: 'Lämna {{name}}?',
       leave_message:
-        'Det flyttas till Arkiverade och uppdateras inte längre. Du behåller dina transaktioner, och de andra behåller albumet och dess notor.',
-      end: 'Avsluta album',
+        'Den flyttas till Arkiverade och uppdateras inte längre. Du behåller dina transaktioner, och de andra behåller gruppen och dess notor.',
+      end: 'Avsluta grupp',
       end_title: 'Avsluta {{name}} för alla?',
       end_message:
-        'Ingen kan längre lägga till eller ändra dess notor. Alla behåller albumet under Arkiverade, med sina transaktioner och mellanhavanden som de är.',
-      limit: 'Du kan dela upp till {{max}} album åt gången.',
-      full: 'Upp till {{max}} personer kan gå med i ett album.',
-      sign_in: 'Logga in för att dela det här albumet.',
+        'Ingen kan längre lägga till eller ändra dess notor. Alla behåller gruppen under Arkiverade, med sina transaktioner och mellanhavanden som de är.',
+      limit: 'Du kan ha upp till {{max}} grupper åt gången.',
+      full: 'Upp till {{max}} personer kan gå med i en grupp.',
+    },
+    groups: {
+      create_title: 'Ny grupp',
+      name_label: 'Gruppnamn',
+      name_placeholder: 't.ex. Bali med vänner',
+      empty_title: 'Inga grupper än',
+      empty_message:
+        'Dela upp en resa med vänner. Alla lägger till notor och ser vem som är skyldig vem.',
+      sign_in: 'Logga in för att skapa en grupp.',
+      delete_title: 'Radera grupp?',
     },
     archive: {
       action: 'Arkivera',
@@ -3106,7 +3114,7 @@ const sv = {
     ended: {
       label: 'Delas inte längre',
       title: 'Delas inte längre',
-      body: 'Du lämnade albumet, delningen avslutades eller du loggade ut. Det sparas som det var, med dina transaktioner, och uppdateras inte längre. Logga in igen eller gå med igen för att få tillbaka det.',
+      body: 'Du lämnade gruppen, den avslutades eller du loggade ut. Den sparas som den var, med dina transaktioner, och uppdateras inte längre. Logga in igen eller gå med igen för att få tillbaka den.',
     },
     balances: {
       tab: 'Mellanhavanden',
@@ -3125,19 +3133,19 @@ const sv = {
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
     join: {
-      title: 'Delat album',
-      own: 'Det här är ett av dina egna album.',
-      already: 'Du är redan med i det här albumet.',
-      main_shared: 'Din huvudkassabok är delad, så den kan inte innehålla ett delat album.',
-      unavailable: 'Delade album är inte tillgängliga i den här versionen än.',
-      full: 'Albumet är fullt. Be ägaren att göra plats.',
+      title: 'Grupp',
+      own: 'Det här är en av dina egna grupper.',
+      already: 'Du är redan med i den här gruppen.',
+      main_shared: 'Din huvudkassabok är delad, så den kan inte innehålla en grupp.',
+      unavailable: 'Grupper är inte tillgängliga i den här versionen än.',
+      full: 'Gruppen är full. Be ägaren att göra plats.',
     },
     bill: {
-      delete_shared: 'Notan finns i ett delat album. Om du raderar den försvinner den för alla.',
+      delete_shared: 'Notan finns i en grupp. Om du raderar den försvinner den för alla.',
       delete_shared_paid:
-        'Notan finns i ett delat album och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',
-      remove_shared: 'Notan finns i ett delat album. Den försvinner för alla andra.',
-      shared_album: 'Delat album',
+        'Notan finns i en grupp och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',
+      remove_shared: 'Notan finns i en grupp. Den försvinner för alla andra.',
+      shared_album: 'Grupp',
       paid_total: '{{name}} betalade {{amount}}',
       you_paid_total: 'Du betalade {{amount}}',
       borrowed_tag: 'Du lånade',
@@ -3148,9 +3156,9 @@ const sv = {
         'Betalningarna finns kvar. Blir en andel mindre än det som redan har betalats ska skillnaden betalas tillbaka.',
     },
     write: {
-      not_member: 'Du är inte längre med i albumet, så du kan inte ändra det.',
-      signed_out: 'Logga in igen för att ändra albumet.',
-      failed: 'Det gick inte att spara ändringen i albumet. Försök igen.',
+      not_member: 'Du är inte längre med i gruppen, så du kan inte ändra den.',
+      signed_out: 'Logga in igen för att ändra gruppen.',
+      failed: 'Det gick inte att spara ändringen i gruppen. Försök igen.',
       debt_changed:
         'Den här skulden har ändrats sedan du öppnade den, så inget registrerades. Titta på den igen.',
     },
@@ -3158,9 +3166,9 @@ const sv = {
     category_list: {
       title: 'Kategorier',
       edit: 'Redigera kategorier',
-      info: 'Alla i det här albumet lägger sina notor under de här kategorierna, i appen och på webben. En ändring du gör här gäller för alla. Tar du bort en flyttas dess notor till {{other}}.',
+      info: 'Alla i den här gruppen lägger sina notor under de här kategorierna, i appen och på webben. En ändring du gör här gäller för alla. Tar du bort en flyttas dess notor till {{other}}.',
       limit: 'Ett album kan ha upp till {{count}} kategorier.',
-      remove_body: 'Dess notor flyttas till {{other}} för alla i det här albumet.',
+      remove_body: 'Dess notor flyttas till {{other}} för alla i den här gruppen.',
     },
     categories: {
       food: 'Mat',
@@ -3198,9 +3206,9 @@ const sv = {
       paid_even: '{{from}} betalade {{to}} {{money}} för att göra upp',
       undid_payment: '{{actor}} ångrade att {{from}} betalade {{to}} {{money}}',
       undid_own_payment: '{{actor}} ångrade sin betalning till {{to}} på {{money}}',
-      joined: '{{name}} gick med i albumet',
-      started: '{{name}} skapade albumet',
-      left: '{{name}} lämnade albumet',
+      joined: '{{name}} gick med i gruppen',
+      started: '{{name}} skapade gruppen',
+      left: '{{name}} lämnade gruppen',
       renamed_member: '{{before}} heter nu {{after}}',
       simplify_on: '{{actor}} slog på Förenkla gruppens skulder',
       simplify_off: '{{actor}} stängde av Förenkla gruppens skulder',
@@ -3514,7 +3522,7 @@ const sv = {
     share_toggle: 'Dela den här kassaboken',
     share_toggle_caption: 'Bjud in upp till {{max}} personer. De behöver inte Pro.',
     needs_cloud_sync: 'Slå på Cloud Sync för att dela en kassabok.',
-    has_shared_albums: 'Den här kassaboken har delade album. Sluta dela dem först.',
+    has_shared_albums: 'Den här kassaboken har grupper. Lämna eller avsluta dem först.',
     limit_reached: 'Du kan dela upp till {{max}} kassaböcker tills vidare.',
     share_failed:
       'Kassaboken skapades, men delningen startade inte. Försök igen från kassabokens sida Delning.',

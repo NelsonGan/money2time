@@ -19,7 +19,7 @@ export interface Env {
   BETTER_AUTH_SECRET: string;
   /** Origin of shared-ledger invite links, e.g. https://ledger.money2time.com. Falls back to BETTER_AUTH_URL. */
   INVITE_URL?: string;
-  /** Origin of shared-album invite links, e.g. https://album.money2time.com. Falls back to INVITE_URL. */
+  /** Origin of shared-album invite links, e.g. https://groups.money2time.com. Falls back to INVITE_URL. */
   ALBUM_INVITE_URL?: string;
 
   /** Comma-separated Google OAuth client ids whose ID tokens are accepted (iOS, Android, web). */

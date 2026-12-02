@@ -187,10 +187,10 @@ const fr = {
       },
     },
     split_bills_album_icons: {
-      title: 'Albums partagés et factures partagées',
+      title: 'Groupes et factures partagées',
       sharedAlbums: {
-        title: 'Partagez un album de voyage avec vos amis',
-        body: "Vous partez en voyage ? Dans Nouvel album, activez Partager avec des amis, puis envoyez le lien d'invitation depuis Personnes. Chacun ajoute des dépenses, chacune est d'abord partagée à parts égales, et Soldes indique qui doit quoi à qui. Les amis sans l'app peuvent rejoindre l'album et ajouter des dépenses sur album.money2time.com.",
+        title: "Partagez les frais d'un voyage entre amis dans un groupe",
+        body: "Vous partez en voyage ? Dans Albums, ouvrez Groupes et touchez + pour en créer un, puis envoyez le lien d'invitation depuis Personnes. Chacun ajoute des dépenses, chacune est d'abord partagée à parts égales, et Soldes indique qui doit quoi à qui. Les amis sans l'app peuvent rejoindre le groupe et ajouter des dépenses sur groups.money2time.com.",
       },
       friendPaid: {
         title: 'Partager une facture payée par un ami',
@@ -1125,7 +1125,7 @@ const fr = {
         me_label: 'Moi',
         person_placeholder: "Nom de l'ami",
         choose_member: 'Choisir un membre',
-        no_members: "Personne n'a encore rejoint cet album",
+        no_members: "Personne n'a encore rejoint ce groupe",
         members_on_bill: '{{count}} sur {{total}} personnes',
         search_members: 'Rechercher des membres',
         sum_match: '{{sum}} sur {{total}}',
@@ -1631,11 +1631,11 @@ const fr = {
     account_signed_out: 'Non connecté',
     account_signed_in_a11y: 'Connecté en tant que {{email}}',
     account_sign_in_prompt:
-      'Connectez-vous pour partager des albums et rejoindre des carnets partagés. Vos données restent sur ce téléphone tant que Cloud Sync n’est pas activé.',
+      'Connectez-vous pour créer des groupes et rejoindre des carnets partagés. Vos données restent sur ce téléphone tant que Cloud Sync n’est pas activé.',
     account_faq: {
       what: {
         q: 'À quoi sert la connexion ?',
-        a: 'Elle vous donne un compte pour partager des albums et rejoindre les carnets que d’autres partagent avec vous. Vos données restent sur ce téléphone.',
+        a: 'Elle vous donne un compte pour créer des groupes et rejoindre les carnets que d’autres partagent avec vous. Vos données restent sur ce téléphone.',
       },
       sync: {
         q: 'La connexion synchronise-t-elle mes données ?',
@@ -1643,7 +1643,7 @@ const fr = {
       },
       pro: {
         q: 'Faut-il Pro pour se connecter ?',
-        a: 'Non. Se connecter, partager des albums et rejoindre des carnets partagés est gratuit. Pro sert à synchroniser vos propres données et à partager un carnet.',
+        a: 'Non. Se connecter, créer des groupes et rejoindre des carnets partagés est gratuit. Pro sert à synchroniser vos propres données et à partager un carnet.',
       },
       shared_pro: {
         q: 'Un carnet partagé nécessite-t-il Pro ?',
@@ -2427,7 +2427,7 @@ const fr = {
     limit_live_earnings_auto_start:
       'Démarrer le compteur selon une programmation est une fonctionnalité Pro. Passez à Pro et il démarre tout seul au début de votre journée. Le démarrage manuel reste toujours gratuit.',
     limit_album_categories:
-      "Modifier les catégories d'un album partagé est une fonction Pro. Passez à Pro pour les renommer, en ajouter ou en supprimer pour tous les membres de l'album.",
+      "Modifier les catégories d'un groupe est une fonction Pro. Passez à Pro pour les renommer, en ajouter ou en supprimer pour tous les membres du groupe.",
     limit_reimbursements:
       'Le suivi des remboursements est une fonctionnalité Pro. Passez à Pro pour marquer les dépenses que vous allez récupérer.',
     upgrade: 'Passer à Pro',
@@ -3063,11 +3063,12 @@ const fr = {
       empty_message: 'Ajoutez un lieu à un album pour le voir sur le globe et la carte.',
     },
     title: 'Albums',
+    tab_groups: 'Groupes',
     active_label: 'Ajouter les nouvelles transactions à',
     active_sheet_title: 'Voyage actif',
     active_none: 'Aucun',
     active_badge: 'Actif',
-    synced_badge: 'Partagé',
+    synced_badge: 'Groupe',
     change_cover: 'Changer la couverture',
     edit_details_title: 'Modifier le voyage',
     start_date: 'Date de début',
@@ -3082,7 +3083,7 @@ const fr = {
     transactions_selected: '{{count}} sélectionnée(s)',
     transaction_count: '{{count}} transactions',
     empty_title: "Aucun album pour l'instant",
-    empty_message: "Regroupez les transactions d'un voyage ou d'un événement dans un album.",
+    empty_message: "Gardez ensemble dans un album les transactions d'un voyage ou d'un événement.",
     edit_transactions_title: 'Modifier les transactions',
     add_transactions_title: 'Ajouter des transactions',
     remove_from_album: "Retirer de l'album",
@@ -3099,11 +3100,11 @@ const fr = {
     delete_body:
       'Vos transactions sont conservées et retournent dans leurs propres catégories. Pour garder l’album tel quel, archivez-le plutôt.',
     delete_body_member:
-      'Vous quittez l’album et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent l’album et ses dépenses. Pour y rester, archivez-le plutôt.',
+      'Vous quittez le groupe et il est supprimé de ce téléphone. Vos transactions sont conservées, dans vos propres catégories, et les autres gardent le groupe et ses dépenses. Pour y rester, archivez-le plutôt.',
     delete_body_owner:
       'L’album prend aussi fin pour tout le monde : les autres le gardent dans Archivés tel qu’il est, et plus personne ne peut modifier ses dépenses. Vos transactions sont conservées, dans vos propres catégories. Pour qu’il continue, archivez-le plutôt.',
     delete_body_ended:
-      'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent l’album.',
+      'Il est supprimé de ce téléphone, et vos transactions retournent dans leurs propres catégories. Les autres gardent le groupe.',
     deleting: 'Suppression de l’album…',
     cover_permission_title: 'Accès aux photos requis',
     cover_permission_body: "Autorisez l'accès aux photos pour choisir une image de couverture.",
@@ -3115,25 +3116,32 @@ const fr = {
       left: 'Parti',
       unnamed: 'Ami',
       name_taken: "Quelqu'un porte déjà ce nom ici.",
-      remove_joined_title: "Retirer {{name}} de l'album ?",
+      remove_joined_title: 'Retirer {{name}} du groupe ?',
       remove_joined_message:
-        'Cette personne ne recevra plus les notes de cet album. Les notes où elle figure restent.',
+        'Cette personne ne recevra plus les notes de ce groupe. Les notes où elle figure restent.',
     },
     share: {
-      row: 'Partager avec des amis',
-      caption: 'Tout le monde voit les notes et qui doit quoi à qui.',
       link_note: "Valable 24 heures. Toute personne qui l'a peut rejoindre.",
-      leave: "Quitter l'album",
+      leave: 'Quitter le groupe',
       leave_title: 'Quitter {{name}} ?',
       leave_message:
-        'Il passe dans Archivés et ne se met plus à jour. Vous gardez vos transactions, et les autres gardent l’album et ses dépenses.',
-      end: 'Terminer l’album',
+        'Il passe dans Archivés et ne se met plus à jour. Vous gardez vos transactions, et les autres gardent le groupe et ses dépenses.',
+      end: 'Terminer le groupe',
       end_title: 'Terminer {{name}} pour tout le monde ?',
       end_message:
-        'Plus personne ne peut ajouter ni modifier ses dépenses. Chacun garde l’album dans Archivés, avec ses transactions et ses soldes tels quels.',
-      limit: "Vous pouvez partager jusqu'à {{max}} albums à la fois.",
-      full: "Jusqu'à {{max}} personnes peuvent rejoindre un album.",
-      sign_in: 'Connectez-vous pour partager cet album.',
+        'Plus personne ne peut ajouter ni modifier ses dépenses. Chacun garde le groupe dans Archivés, avec ses transactions et ses soldes tels quels.',
+      limit: "Vous pouvez avoir jusqu'à {{max}} groupes à la fois.",
+      full: "Jusqu'à {{max}} personnes peuvent rejoindre un groupe.",
+    },
+    groups: {
+      create_title: 'Nouveau groupe',
+      name_label: 'Nom du groupe',
+      name_placeholder: 'ex. Bali entre amis',
+      empty_title: "Aucun groupe pour l'instant",
+      empty_message:
+        "Partagez les frais d'un voyage entre amis. Chacun ajoute des dépenses et voit qui doit quoi à qui.",
+      sign_in: 'Connectez-vous pour créer un groupe.',
+      delete_title: 'Supprimer le groupe ?',
     },
     archive: {
       action: 'Archiver',
@@ -3144,7 +3152,7 @@ const fr = {
     ended: {
       label: 'Plus partagé',
       title: 'Plus partagé',
-      body: 'Vous avez quitté cet album, le partage a pris fin ou vous vous êtes déconnecté. Il est conservé tel quel, avec vos transactions, et ne se met plus à jour. Reconnectez-vous ou rejoignez-le à nouveau pour le retrouver.',
+      body: 'Vous avez quitté ce groupe, il a pris fin ou vous vous êtes déconnecté. Il est conservé tel quel, avec vos transactions, et ne se met plus à jour. Reconnectez-vous ou rejoignez-le à nouveau pour le retrouver.',
     },
     balances: {
       tab: 'Soldes',
@@ -3163,22 +3171,19 @@ const fr = {
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
     join: {
-      title: 'Album partagé',
-      own: "C'est l'un de vos propres albums.",
-      already: 'Vous êtes déjà dans cet album.',
-      main_shared:
-        'Votre carnet principal est partagé, il ne peut donc pas contenir d’album partagé.',
-      unavailable: 'Les albums partagés ne sont pas encore disponibles dans cette version.',
-      full: 'Cet album est complet. Demandez à son propriétaire de faire de la place.',
+      title: 'Groupe',
+      own: "C'est l'un de vos propres groupes.",
+      already: 'Vous êtes déjà dans ce groupe.',
+      main_shared: 'Votre carnet principal est partagé, il ne peut donc pas contenir de groupe.',
+      unavailable: 'Les groupes ne sont pas encore disponibles dans cette version.',
+      full: 'Ce groupe est complet. Demandez à son propriétaire de faire de la place.',
     },
     bill: {
-      delete_shared:
-        'Cette note est dans un album partagé. La supprimer la retire pour tout le monde.',
+      delete_shared: 'Cette note est dans un groupe. La supprimer la retire pour tout le monde.',
       delete_shared_paid:
-        'Cette note est dans un album partagé et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',
-      remove_shared:
-        'Cette note est dans un album partagé. Elle sera retirée pour tous les autres.',
-      shared_album: 'Album partagé',
+        'Cette note est dans un groupe et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',
+      remove_shared: 'Cette note est dans un groupe. Elle sera retirée pour tous les autres.',
+      shared_album: 'Groupe',
       paid_total: '{{name}} a payé {{amount}}',
       you_paid_total: 'Vous avez payé {{amount}}',
       borrowed_tag: 'Vous avez emprunté',
@@ -3189,9 +3194,9 @@ const fr = {
         'Les paiements restent. Si une part passe sous ce qui a déjà été payé, la différence devra être remboursée.',
     },
     write: {
-      not_member: 'Vous ne faites plus partie de cet album et ne pouvez donc plus le modifier.',
-      signed_out: 'Reconnectez-vous pour modifier cet album.',
-      failed: 'Impossible d’enregistrer la modification de cet album. Réessayez.',
+      not_member: 'Vous ne faites plus partie de ce groupe et ne pouvez donc plus le modifier.',
+      signed_out: 'Reconnectez-vous pour modifier ce groupe.',
+      failed: 'Impossible d’enregistrer la modification de ce groupe. Réessayez.',
       debt_changed:
         'Cette dette a changé depuis que vous l’avez ouverte, rien n’a donc été enregistré. Regardez-la à nouveau.',
     },
@@ -3199,9 +3204,9 @@ const fr = {
     category_list: {
       title: 'Catégories',
       edit: 'Modifier les catégories',
-      info: "Tous les membres de cet album classent leurs dépenses dans ces catégories, dans l'app et sur le web. Une modification faite ici s'applique à tous. Si vous en supprimez une, ses dépenses passent dans {{other}}.",
+      info: "Tous les membres de ce groupe classent leurs dépenses dans ces catégories, dans l'app et sur le web. Une modification faite ici s'applique à tous. Si vous en supprimez une, ses dépenses passent dans {{other}}.",
       limit: "Un album peut avoir jusqu'à {{count}} catégories.",
-      remove_body: 'Ses dépenses passent dans {{other}} pour tous les membres de cet album.',
+      remove_body: 'Ses dépenses passent dans {{other}} pour tous les membres de ce groupe.',
     },
     categories: {
       food: 'Alimentation',
@@ -3239,9 +3244,9 @@ const fr = {
       paid_even: '{{from}} → {{to}} : paiement de {{money}} pour équilibrer',
       undid_payment: '{{actor}} : paiement {{from}} → {{to}} de {{money}} annulé',
       undid_own_payment: '{{actor}} : paiement à {{to}} de {{money}} annulé',
-      joined: '{{name}} : arrivée dans l’album',
-      started: "{{name}} a créé l'album",
-      left: '{{name}} : départ de l’album',
+      joined: '{{name}} : arrivée dans le groupe',
+      started: '{{name}} a créé le groupe',
+      left: '{{name}} : départ du groupe',
       renamed_member: '{{before}} s’appelle maintenant {{after}}',
       simplify_on: '{{actor}} : « Simplifier les dettes du groupe » activé',
       simplify_off: '{{actor}} : « Simplifier les dettes du groupe » désactivé',
@@ -3558,7 +3563,7 @@ const fr = {
     share_toggle: 'Partager ce carnet',
     share_toggle_caption: "Invitez jusqu'à {{max}} personnes. Elles n'ont pas besoin de Pro.",
     needs_cloud_sync: 'Activez Cloud Sync pour partager un carnet.',
-    has_shared_albums: 'Ce carnet contient des albums partagés. Arrêtez d’abord de les partager.',
+    has_shared_albums: 'Ce carnet contient des groupes. Quittez-les ou terminez-les d’abord.',
     limit_reached: "Vous pouvez partager jusqu'à {{max}} carnets pour l'instant.",
     share_failed:
       "Le carnet a été créé, mais le partage n'a pas démarré. Réessayez depuis la page Partage du carnet.",

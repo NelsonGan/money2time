@@ -108,7 +108,8 @@ export type RootStackParamList = {
   SettingsWageEditor: { monthKey?: string } | undefined;
   ShareAndEarn: undefined;
   ProPaywall: { source?: string; flashMessage?: string } | undefined;
-  CreateAlbum: { initialTransactionIds?: string[] } | undefined;
+  /** `group`: New Group, a shared album (the Albums page's Groups tab). */
+  CreateAlbum: { initialTransactionIds?: string[]; group?: boolean } | undefined;
   AlbumDetail: { albumId: string };
   EditAlbumTransactions: { albumId: string };
   AddAlbumTransactions: { albumId: string };

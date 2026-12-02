@@ -10,7 +10,7 @@ import { pathOf, routeOf, SiteContext, type Route } from "./site";
 import { Spinner } from "./ui";
 
 /**
- * album.money2time.com: one page that reads where it is from the address.
+ * groups.money2time.com: one page that reads where it is from the address.
  *
  *   /join/<code>   an invite: sign in, join, then the web or the app
  *   /a/<share>     an album (`?tab=breakdown|balances`)

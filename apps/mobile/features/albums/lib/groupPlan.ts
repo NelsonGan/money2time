@@ -421,7 +421,7 @@ export interface Plan {
 export interface PlanContext {
   groupId: string;
   userId: string;
-  /** `web`: the writer is on the website (album.money2time.com), not a phone. */
+  /** `web`: the writer is on the website (groups.money2time.com), not a phone. */
   via?: 'web';
   now: string;
   newId: () => string;

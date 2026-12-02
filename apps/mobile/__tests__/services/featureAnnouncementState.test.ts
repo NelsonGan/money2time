@@ -109,15 +109,15 @@ describe('feature announcement state', () => {
     expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
   });
 
-  it('names the real New Album, Split with friends and People, and the website, in every language', () => {
+  it('names the real Albums, Groups and People, and the website, in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const body: string = strings.news.split_bills_album_icons.sharedAlbums.body;
       for (const name of [
-        strings.albums.create_title,
-        strings.albums.share.row,
+        strings.albums.title,
+        strings.albums.tab_groups,
         strings.albums.people.title,
-        'album.money2time.com',
+        'groups.money2time.com',
       ]) {
         expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
       }

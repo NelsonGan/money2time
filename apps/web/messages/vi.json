@@ -52,7 +52,7 @@
       "description": "Quét bằng điện thoại để xem dữ liệu Money2Time trên màn hình lớn: chi tiêu, tài sản ròng, ngân sách và số giờ đằng sau mỗi lần mua. Mã hóa đầu cuối, không lưu gì trực tuyến."
     },
     "album": {
-      "title": "Tham gia album chung của mình · Money2Time",
+      "title": "Tham gia nhóm của mình · Money2Time",
       "description": "Cùng chia hóa đơn chuyến đi và xem ai nợ ai. Miễn phí, ngay trên trình duyệt, không cần ứng dụng."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Giá tính bằng giờ",
       "tutorials": "Hướng dẫn",
       "dashboard": "Bảng điều khiển web",
-      "albums": "Album"
+      "albums": "Nhóm"
     }
   },
   "storeButtons": {
@@ -356,7 +356,7 @@
       {
         "title": "Tổng quan",
         "paragraphs": [
-          "Money2Time (Ứng dụng) là ứng dụng tài chính cá nhân chuyển chi tiêu của bạn thành giá trị thời gian tương đương dựa trên lương theo giờ của bạn. Ứng dụng do đội ngũ Money2Time (chúng tôi) vận hành. Chính sách này giải thích Ứng dụng, money2time.com, Bảng điều khiển web (app.money2time.com) và album chung trên web (album.money2time.com) thu thập dữ liệu nào, dữ liệu đó được sử dụng, lưu trữ và chia sẻ như thế nào, cũng như các lựa chọn và quyền của bạn đối với dữ liệu đó.",
+          "Money2Time (Ứng dụng) là ứng dụng tài chính cá nhân chuyển chi tiêu của bạn thành giá trị thời gian tương đương dựa trên lương theo giờ của bạn. Ứng dụng do đội ngũ Money2Time (chúng tôi) vận hành. Chính sách này giải thích Ứng dụng, money2time.com, Bảng điều khiển web (app.money2time.com) và album chung trên web (groups.money2time.com) thu thập dữ liệu nào, dữ liệu đó được sử dụng, lưu trữ và chia sẻ như thế nào, cũng như các lựa chọn và quyền của bạn đối với dữ liệu đó.",
           "Chúng tôi không bán dữ liệu cá nhân hoặc dữ liệu tài chính của bạn và không hiển thị quảng cáo. Cách duy nhất chúng tôi sử dụng dữ liệu cho mục đích quảng cáo là đo lường quảng cáo của chính chúng tôi trên Facebook và Instagram, như được mô tả trong mục Đo lường quảng cáo bên dưới, và việc này không bao giờ bao gồm các giao dịch hay hồ sơ tài chính khác mà bạn lưu trong Ứng dụng."
         ]
       },
@@ -451,7 +451,7 @@
             "paragraphs": [
               "Trên money2time.com, chúng tôi dùng PostHog và Google Analytics để đo lượt xem trang dưới dạng bút danh và một số tương tác giới hạn, chẳng hạn lượt nhấp tải ứng dụng, chọn bài hướng dẫn và kết quả của biểu mẫu liên hệ. Các dịch vụ này có thể dùng bộ nhớ trình duyệt hoặc cookie và xử lý thông tin kỹ thuật gồm khu vực gần đúng, loại thiết bị và trình duyệt, cùng trang giới thiệu. Dữ liệu người dùng và sự kiện trong Google Analytics được lưu giữ tối đa 14 tháng.",
               "Trên Bảng điều khiển web (app.money2time.com), chính các dịch vụ này đo những trang bảng điều khiển bạn mở, thời điểm một trình duyệt được liên kết hoặc hủy liên kết, việc truyền dữ liệu từ điện thoại cũng như các thay đổi bạn thực hiện có thành công hay không, và thời điểm một tính năng Pro được giới thiệu. Sau khi điện thoại của bạn đã gửi dữ liệu, các sự kiện này được liên kết với mã định danh ứng dụng ngẫu nhiên của điện thoại đó, nên việc bạn dùng bảng điều khiển và ứng dụng được tính là một người dùng dưới dạng bút danh cho đến khi bạn hủy liên kết trình duyệt. Bảng điều khiển tách riêng dữ liệu này khỏi phần còn lại của money2time.com, nên các lượt truy cập của bạn vào những trang khác không được liên kết với nó. Sự kiện của bảng điều khiển không bao giờ chứa dữ liệu tài chính của bạn, và các lượt truy cập bảng điều khiển không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
-              "Trên các album chia sẻ trên web (album.money2time.com), chính các dịch vụ này đo lượt xem trang, lượt đăng nhập và phương thức đăng nhập được dùng, việc tham gia album, các chỉnh sửa và việc mở album trong Ứng dụng. Các sự kiện này không bao giờ chứa tên, địa chỉ email của bạn hay nội dung trong album của bạn, và các lượt truy cập album không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
+              "Trên các album chia sẻ trên web (groups.money2time.com), chính các dịch vụ này đo lượt xem trang, lượt đăng nhập và phương thức đăng nhập được dùng, việc tham gia album, các chỉnh sửa và việc mở album trong Ứng dụng. Các sự kiện này không bao giờ chứa tên, địa chỉ email của bạn hay nội dung trong album của bạn, và các lượt truy cập album không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
               "PostHog cũng có thể ghi lại một mẫu nhỏ các lượt truy cập trang web dưới dạng bản phát lại phiên với mọi ô biểu mẫu đều bị che, và nhận báo cáo khi một trang gặp lỗi.",
               "Chúng tôi không gửi nội dung biểu mẫu liên hệ, văn bản tìm kiếm bài hướng dẫn, dữ liệu tài chính, địa chỉ email, toàn bộ chuỗi truy vấn URL hoặc dữ liệu dùng cho quảng cáo hay cá nhân hóa. Chuyển hướng /download không thêm địa chỉ IP hoặc chuỗi user-agent của bạn vào sự kiện phân tích. Phân tích trang web không tải khi cài đặt Do Not Track của trình duyệt được bật."
             ]
@@ -469,7 +469,7 @@
             "title": "Dữ liệu chúng tôi truy cập",
             "lists": [
               [
-                "Google Sign-In (trong Ứng dụng và trên album.money2time.com): ID tài khoản Google, địa chỉ email và trạng thái đã xác minh hay chưa, tên và địa chỉ ảnh hồ sơ của bạn, thông qua các phạm vi openid, email và profile.",
+                "Google Sign-In (trong Ứng dụng và trên groups.money2time.com): ID tài khoản Google, địa chỉ email và trạng thái đã xác minh hay chưa, tên và địa chỉ ảnh hồ sơ của bạn, thông qua các phạm vi openid, email và profile.",
                 "Google Drive (chỉ khi bạn chọn Google Drive để sao lưu): việc kết nối Google Drive sẽ đăng nhập bạn vào Google trong Ứng dụng với cùng các phạm vi openid, email và profile, để Ứng dụng có thể cho biết bản sao lưu của bạn được lưu vào tài khoản Google nào, đồng thời thêm phạm vi drive.file, cho phép Ứng dụng chỉ xem và quản lý các tệp sao lưu do chính Ứng dụng tạo. Ứng dụng không thể xem bất kỳ tệp nào khác trong Drive của bạn. Dữ liệu hồ sơ này chỉ ở trên thiết bị của bạn, trừ khi bạn cũng dùng nó để đăng nhập vào tài khoản Money2Time."
               ]
             ]
@@ -531,7 +531,7 @@
           "Bạn có thể sao lưu dữ liệu lên Google Drive hoặc iCloud, thủ công hoặc tự động mỗi ngày. Bản sao lưu được lưu trực tiếp từ điện thoại vào tài khoản Google Drive hoặc iCloud của chính bạn, và chúng tôi không bao giờ nhận được chúng. Bạn cũng có thể xuất toàn bộ dữ liệu dưới dạng tệp JSON bất cứ lúc nào, chia sẻ bằng chức năng chia sẻ gốc trên thiết bị, và nhập một bản sao lưu Money2Time trước đó hoặc dữ liệu từ ứng dụng Money Manager. Việc nhập sẽ thay thế toàn bộ dữ liệu hiện có trên thiết bị của bạn.",
           "Bảng điều khiển web là tùy chọn. Để dùng, bạn mở app.money2time.com trên máy tính và quét mã hiển thị ở đó bằng Ứng dụng. Điện thoại của bạn và trình duyệt đó sau đó thống nhất một khóa mã hóa mà chỉ hai bên nắm giữ. Khi màn hình Bảng điều khiển web trong Ứng dụng và trình duyệt cùng đang mở, Ứng dụng gửi cho trình duyệt một bản sao dữ liệu của bạn (cùng dữ liệu như khi xuất, kèm logo, biểu tượng và ảnh bìa bạn đã thêm, nhưng không gồm ảnh hóa đơn hay mã QR thanh toán), được mã hóa đầu cuối bằng AES-256-GCM. Dữ liệu đi qua một máy chủ do chúng tôi vận hành trên Cloudflare; máy chủ này chuyển tiếp dữ liệu đã mã hóa ngay khi nhận được và không lưu trữ. Chúng tôi không thể đọc được dữ liệu đó.",
           "Trình duyệt giữ bản sao cuối cùng nhận được, vẫn ở dạng mã hóa, trong bộ nhớ riêng của nó cùng với khóa, cho đến khi bạn hủy liên kết trong trình duyệt hoặc trong Ứng dụng. Các thay đổi bạn thực hiện trên bảng điều khiển được gửi ngược lại điện thoại, được mã hóa theo cùng cách đó, và Ứng dụng chỉ lưu chúng khi màn hình Bảng điều khiển web của Ứng dụng đang mở và chỉ từ trình duyệt bạn đã cho phép thay đổi. Điện thoại của bạn cũng cho trình duyệt biết bạn có Money2Time Pro hay không, để mở khóa các bảng điều khiển Pro, cùng mã định danh ứng dụng ngẫu nhiên của điện thoại, để phục vụ phân tích sử dụng bảng điều khiển. Bảng điều khiển web không cần tài khoản, và máy chủ chuyển tiếp dữ liệu của bạn không lưu bất kỳ hồ sơ nào về những điện thoại và trình duyệt đã được liên kết.",
-          "Trên album.money2time.com, bạn có thể đăng nhập bằng Google hoặc mã gửi qua email để xem và chỉnh sửa các album chung mà bạn là thành viên. Trang web duy trì trạng thái đăng nhập của bạn bằng một cookie bảo mật trong tối đa một năm."
+          "Trên groups.money2time.com, bạn có thể đăng nhập bằng Google hoặc mã gửi qua email để xem và chỉnh sửa các album chung mà bạn là thành viên. Trang web duy trì trạng thái đăng nhập của bạn bằng một cookie bảo mật trong tối đa một năm."
         ]
       },
       {
@@ -1492,7 +1492,7 @@
       "activity": {
         "title": "Hoạt động",
         "empty_title": "Chưa có hoạt động",
-        "empty_message": "Mọi thay đổi trong album này đều hiện ở đây.",
+        "empty_message": "Mọi thay đổi trong nhóm này đều hiện ở đây.",
         "you": "Bạn",
         "you_lower": "bạn",
         "untitled": "một hóa đơn",
@@ -1511,7 +1511,7 @@
         "category_renamed": "{actor} đã đổi tên danh mục {before} thành {after}",
         "category_icon": "{actor} đã đổi biểu tượng của {name}",
         "changed_bill": "{actor} đã sửa {title}",
-        "changed_album": "{actor} đã sửa album",
+        "changed_album": "{actor} đã sửa nhóm",
         "your_share": "Phần của bạn {money}",
         "your_share_change": "Phần của bạn {before} → {after}",
         "your_share_gone": "Phần {money} của bạn không còn",
@@ -1519,9 +1519,9 @@
         "paid_even": "{from} đã trả {to} {money} để cân bằng",
         "undid_payment": "{actor} đã hoàn tác {from} trả {to} {money}",
         "undid_own_payment": "{actor} đã hoàn tác khoản trả {to} {money}",
-        "joined": "{name} đã tham gia album",
-        "started": "{name} đã tạo album",
-        "left": "{name} đã rời album",
+        "joined": "{name} đã tham gia nhóm",
+        "started": "{name} đã tạo nhóm",
+        "left": "{name} đã rời nhóm",
         "renamed_member": "{before} giờ là {after}",
         "simplify_on": "{actor} đã bật Đơn giản hóa nợ nhóm",
         "simplify_off": "{actor} đã tắt Đơn giản hóa nợ nhóm",
@@ -1642,8 +1642,8 @@
       "nudgeLarge": "Đây là {hours} thời gian làm việc của bạn",
       "amountLocked": "Số tiền này gắn với một khoản chia hoặc hoàn tiền. Hãy đổi trong ứng dụng.",
       "friendPaid": "{name} đã trả hóa đơn này. Hãy sửa trong ứng dụng.",
-      "groupBill": "Hóa đơn này nằm trong album chung. Hãy sửa trong ứng dụng.",
-      "groupBills": "Một số mục này nằm trong album chung. Hãy sửa trong ứng dụng.",
+      "groupBill": "Hóa đơn này nằm trong nhóm. Hãy sửa trong ứng dụng.",
+      "groupBills": "Một số mục này nằm trong nhóm. Hãy sửa trong ứng dụng.",
       "hideBalances": "Ẩn số dư",
       "showBalances": "Hiện số dư",
       "savingsGoals": "Mục tiêu tiết kiệm",
@@ -1774,7 +1774,7 @@
         "next": "Tiếp",
         "deleteTitle": "Xóa album?",
         "deleteBody": "Giao dịch của bạn được giữ lại và trở về danh mục của chúng. Để giữ nguyên album, hãy lưu trữ trong ứng dụng thay vì xóa.",
-        "deleteEndedBody": "Album bị xóa khỏi điện thoại của bạn, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ album.",
+        "deleteEndedBody": "Nhóm bị xóa khỏi điện thoại của bạn, và giao dịch của bạn trở về danh mục của chúng. Những người khác vẫn giữ nhóm.",
         "endedNote": "Không còn chia sẻ: được giữ nguyên như cũ và không thể thay đổi.",
         "noAlbums": "Chưa có album",
         "appOnlyHint": "Thêm ảnh bìa hoặc vị trí trong ứng dụng.",
@@ -2178,7 +2178,7 @@
         "untitledBill": "Chia hóa đơn",
         "paidTitle": "Đã trả",
         "personPaid": "{name} đã trả",
-        "sharedAlbum": "Album chung",
+        "sharedAlbum": "Nhóm",
         "undoTitle": "Đánh dấu phần này là chưa trả?",
         "undoBody": "Người đó lại nợ bạn khoản này và khoản chi tiêu sẽ tăng lên đúng số tiền đó. Giao dịch chuyển tiền trả lại vào tài khoản khác sẽ bị xóa.",
         "itemizedTotal": "Tổng: {sum}",
@@ -2246,14 +2246,14 @@
       },
       "notePlaceholder": "Ghi chú mới. Để trống để xóa ghi chú.",
       "sharedBill": {
-        "intro": "Trong album chia sẻ {album}: bất kỳ ai trong album đều có thể sửa hóa đơn này. Danh mục, tài khoản, chi tiết và tâm trạng vẫn là của bạn.",
-        "introCategories": "Trong album chia sẻ {album}: bất kỳ ai trong album đều có thể sửa hóa đơn này, cả danh mục. Tài khoản, chi tiết và tâm trạng vẫn là của bạn.",
+        "intro": "Trong nhóm {album}: bất kỳ ai trong nhóm đều có thể sửa hóa đơn này. Danh mục, tài khoản, chi tiết và tâm trạng vẫn là của bạn.",
+        "introCategories": "Trong nhóm {album}: bất kỳ ai trong nhóm đều có thể sửa hóa đơn này, cả danh mục. Tài khoản, chi tiết và tâm trạng vẫn là của bạn.",
         "paidBy": "Người trả",
         "splitBetween": "Chia cho",
-        "nobodyElse": "Chia với người khác trong album, hoặc để người khác trả.",
-        "deleteBody": "Hóa đơn này nằm trong album chia sẻ. Xóa sẽ xóa cho mọi người. Các khoản thanh toán vẫn còn, và phần đã trả sẽ phải hoàn lại.",
-        "deleteSome": "Một số nằm trong album chia sẻ. Xóa sẽ xóa cho mọi người; các khoản thanh toán vẫn còn.",
-        "payments": "Thanh toán cho hóa đơn của album chia sẻ được ghi trong ứng dụng.",
+        "nobodyElse": "Chia với người khác trong nhóm, hoặc để người khác trả.",
+        "deleteBody": "Hóa đơn này nằm trong nhóm. Xóa sẽ xóa cho mọi người. Các khoản thanh toán vẫn còn, và phần đã trả sẽ phải hoàn lại.",
+        "deleteSome": "Một số nằm trong nhóm. Xóa sẽ xóa cho mọi người; các khoản thanh toán vẫn còn.",
+        "payments": "Thanh toán cho hóa đơn của nhóm được ghi trong ứng dụng.",
         "accountOthers": "Một số do người khác trả. Chúng sẽ vào một tài khoản của bạn khi bạn trả lại."
       }
     },
@@ -2376,7 +2376,7 @@
     }
   },
   "album": {
-    "untitled": "Album chung",
+    "untitled": "Nhóm",
     "someone": "Ai đó",
     "cancel": "Hủy",
     "save": "Lưu",
@@ -2416,20 +2416,20 @@
       "wrongCode": "Mã đó không đúng. Hãy kiểm tra lại hoặc gửi mã mới."
     },
     "home": {
-      "title": "Album chung của bạn",
+      "title": "Nhóm của bạn",
       "landingTitle": "Chia hóa đơn chuyến đi với bạn bè",
       "landingBody": "Thêm khoản bạn đã trả, xem ai nợ ai và thanh toán. Miễn phí, ngay trên trình duyệt.",
-      "emptyTitle": "Chưa có album chung nào",
-      "emptyBody": "Mở liên kết mời bạn bè gửi để tham gia album của họ. Album được tạo trong ứng dụng Money2Time.",
+      "emptyTitle": "Chưa có nhóm nào",
+      "emptyBody": "Mở liên kết mời bạn bè gửi để tham gia nhóm của họ. Nhóm được tạo trong ứng dụng Money2Time.",
       "yours": "Của bạn"
     },
     "join": {
-      "eyebrow": "Album chung",
+      "eyebrow": "Nhóm",
       "invitedBy": "{name} mời bạn cùng chia hóa đơn",
       "signInTitle": "Đăng nhập để tham gia",
       "signInBody": "Miễn phí, không cần ứng dụng: mọi thứ hoạt động ngay tại đây.",
-      "nameLabel": "Tên của bạn trong album này",
-      "join": "Tham gia album",
+      "nameLabel": "Tên của bạn trong nhóm này",
+      "join": "Tham gia nhóm",
       "signedInAs": "Đã đăng nhập: {email}.",
       "haveApp": "Bạn có ứng dụng Money2Time?",
       "openInApp": "Mở trong ứng dụng",
@@ -2437,7 +2437,7 @@
       "expiredBody": "Liên kết mời có hiệu lực 24 giờ. Hãy nhờ {name} gửi liên kết mới.",
       "ledgerTitle": "Liên kết này dành cho sổ dùng chung",
       "ledgerBody": "Sổ dùng chung chỉ có trong ứng dụng Money2Time. Hãy mở liên kết ở đó để tham gia.",
-      "full": "Album này đã đầy. Hãy nhờ chủ album nhường chỗ."
+      "full": "Nhóm này đã đầy. Hãy nhờ chủ nhóm nhường chỗ."
     },
     "joined": {
       "eyebrow": "Bạn đã tham gia",
@@ -2447,19 +2447,19 @@
     },
     "app": {
       "title": "Tải ứng dụng Money2Time",
-      "body": "Đăng nhập bằng cùng tài khoản và các album chung sẽ đi cùng bạn, gồm cả mọi thứ bạn đã thêm ở đây."
+      "body": "Đăng nhập bằng cùng tài khoản và các nhóm sẽ đi cùng bạn, gồm cả mọi thứ bạn đã thêm ở đây."
     },
     "banner": {
       "title": "Dễ hơn trên ứng dụng",
-      "body": "Cùng tài khoản, cùng album",
+      "body": "Cùng tài khoản, cùng nhóm",
       "get": "Tải",
       "dismiss": "Để sau"
     },
     "album": {
-      "sections": "Các mục của album",
-      "signInTitle": "Đăng nhập để xem album này",
+      "sections": "Các mục của nhóm",
+      "signInTitle": "Đăng nhập để xem nhóm này",
       "signInBody": "Dùng tài khoản bạn đã dùng để tham gia.",
-      "goneTitle": "Bạn không có trong album này",
+      "goneTitle": "Bạn không có trong nhóm này",
       "goneBody": "Album có thể đã bị xóa, hoặc bạn đã rời hay bị gỡ khỏi album. Hãy xin liên kết mời mới để tham gia lại."
     },
     "people": {
@@ -2473,20 +2473,20 @@
       "yourName": "Tên của bạn",
       "nameTaken": "Ở đây đã có người mang tên đó.",
       "invite": "Liên kết mời",
-      "inviteInfo": "Ai có liên kết này đều có thể tham gia album. Liên kết có hiệu lực 24 giờ; Liên kết mới sẽ vô hiệu hóa liên kết cũ ngay lập tức.",
-      "inviteShareTitle": "Tham gia album chung của mình",
+      "inviteInfo": "Ai có liên kết này đều có thể tham gia nhóm. Liên kết có hiệu lực 24 giờ; Liên kết mới sẽ vô hiệu hóa liên kết cũ ngay lập tức.",
+      "inviteShareTitle": "Tham gia nhóm của mình",
       "share": "Chia sẻ",
       "copy": "Sao chép",
       "copied": "Đã sao chép",
       "newLink": "Liên kết mới",
       "simplify": "Đơn giản hóa nợ nhóm",
       "simplifyInfo": "Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.",
-      "leave": "Rời album",
+      "leave": "Rời nhóm",
       "leaveTitle": "Rời {name}?",
-      "leaveBody": "Hóa đơn của bạn vẫn ở lại trong album cho những người khác, và bạn không thể thay đổi album nữa.",
+      "leaveBody": "Hóa đơn của bạn vẫn ở lại trong nhóm cho những người khác, và bạn không thể thay đổi nhóm nữa.",
       "remove": "Gỡ",
-      "removeTitle": "Xóa {name} khỏi album?",
-      "removeBody": "Họ sẽ không còn nhận hóa đơn của album này. Các hóa đơn có họ vẫn được giữ."
+      "removeTitle": "Xóa {name} khỏi nhóm?",
+      "removeBody": "Họ sẽ không còn nhận hóa đơn của nhóm này. Các hóa đơn có họ vẫn được giữ."
     },
     "bill": {
       "add": "Thêm hóa đơn",
@@ -2495,7 +2495,7 @@
       "view": "Hóa đơn",
       "amount": "Số tiền",
       "currency": "Tiền tệ",
-      "inThisAlbum": "Trong album này",
+      "inThisAlbum": "Trong nhóm này",
       "allCurrencies": "Tất cả tiền tệ",
       "note": "Khoản này để làm gì?",
       "notePlaceholder": "Khoản này để làm gì?",
@@ -2508,13 +2508,13 @@
       "deleted": "Đã xóa hóa đơn",
       "delete": "Xóa",
       "deleteTitle": "Xóa hóa đơn này?",
-      "deleteBody": "Hóa đơn sẽ bị gỡ khỏi mọi người trong album.",
-      "deleteBodyPaid": "Hóa đơn sẽ bị gỡ khỏi mọi người trong album. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.",
+      "deleteBody": "Hóa đơn sẽ bị gỡ khỏi mọi người trong nhóm.",
+      "deleteBodyPaid": "Hóa đơn sẽ bị gỡ khỏi mọi người trong nhóm. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.",
       "paidEditTitle": "Hóa đơn này đã có thanh toán",
       "paidEditBody": "Các khoản thanh toán vẫn giữ nguyên. Nếu một phần giảm xuống dưới số đã trả, phần chênh lệch sẽ phải được hoàn lại.",
       "payments": "Thanh toán",
       "paymentLine": "{from} đã trả {to} {amount}",
-      "shared": "Album chung",
+      "shared": "Nhóm",
       "untitled": "Hóa đơn",
       "paidTotal": "{name} đã trả {amount}",
       "youPaidTotal": "Bạn đã trả {amount}",
@@ -2591,11 +2591,11 @@
       "networkTitle": "Có vẻ bạn đang ngoại tuyến",
       "rateLimited": "Thử quá nhiều lần. Hãy đợi một phút rồi thử lại.",
       "captcha": "Chúng tôi không thể kiểm tra yêu cầu này. Hãy tải lại trang và thử lại.",
-      "signedOut": "Hãy đăng nhập lại để thay đổi album này.",
-      "notMember": "Bạn không còn trong album này nên không thể thay đổi nó.",
-      "busy": "Có người khác đang thay đổi album này. Hãy thử lại sau giây lát.",
-      "stale": "Có người đã thay đổi album này khi bạn đang mở. Hãy xem lại ngay và thử lại.",
-      "saveFailed": "Không thể lưu thay đổi cho album này. Hãy thử lại."
+      "signedOut": "Hãy đăng nhập lại để thay đổi nhóm này.",
+      "notMember": "Bạn không còn trong nhóm này nên không thể thay đổi nó.",
+      "busy": "Có người khác đang thay đổi nhóm này. Hãy thử lại sau giây lát.",
+      "stale": "Có người đã thay đổi nhóm này khi bạn đang mở. Hãy xem lại ngay và thử lại.",
+      "saveFailed": "Không thể lưu thay đổi cho nhóm này. Hãy thử lại."
     }
   }
 }

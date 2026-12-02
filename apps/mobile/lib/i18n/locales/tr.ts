@@ -186,10 +186,10 @@ const tr = {
       },
     },
     split_bills_album_icons: {
-      title: 'Paylaşılan albümler ve bölünen hesaplar',
+      title: 'Gruplar ve bölünen hesaplar',
       sharedAlbums: {
-        title: 'Seyahat albümünü arkadaşlarınla paylaş',
-        body: "Seyahate mi çıkıyorsun? Yeni Albüm'de Arkadaşlarla böl'ü aç, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar album.money2time.com'da katılıp hesap ekleyebilir.",
+        title: 'Bir seyahati arkadaşlarınla bir grupta böl',
+        body: "Seyahate mi çıkıyorsun? Albümler'de Gruplar'ı aç ve bir grup başlatmak için +'ya dokun, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar groups.money2time.com'da katılıp hesap ekleyebilir.",
       },
       friendPaid: {
         title: 'Bir arkadaşın ödediği hesabı böl',
@@ -1122,7 +1122,7 @@ const tr = {
         me_label: 'Ben',
         person_placeholder: 'Arkadaşın adı',
         choose_member: 'Bir üye seç',
-        no_members: 'Bu albüme henüz kimse katılmadı',
+        no_members: 'Bu gruba henüz kimse katılmadı',
         members_on_bill: '{{total}} kişiden {{count}}',
         search_members: 'Üye ara',
         sum_match: '{{sum}} / {{total}}',
@@ -1626,11 +1626,11 @@ const tr = {
     account_signed_out: 'Giriş yapılmadı',
     account_signed_in_a11y: '{{email}} olarak giriş yapıldı',
     account_sign_in_prompt:
-      "Albüm paylaşmak ve paylaşılan defterlere katılmak için giriş yap. Cloud Sync'i açana kadar verilerin bu telefonda kalır.",
+      "Grup oluşturmak ve paylaşılan defterlere katılmak için giriş yap. Cloud Sync'i açana kadar verilerin bu telefonda kalır.",
     account_faq: {
       what: {
         q: 'Giriş yapmak ne işe yarar?',
-        a: 'Bir hesabın olur; albüm paylaşabilir ve başkalarının seninle paylaştığı defterlere katılabilirsin. Verilerin bu telefonda kalır.',
+        a: 'Bir hesabın olur; grup oluşturabilir ve başkalarının seninle paylaştığı defterlere katılabilirsin. Verilerin bu telefonda kalır.',
       },
       sync: {
         q: 'Giriş yapmak verilerimi eşitler mi?',
@@ -1638,7 +1638,7 @@ const tr = {
       },
       pro: {
         q: 'Giriş yapmak için Pro gerekir mi?',
-        a: 'Hayır. Giriş yapmak, albüm paylaşmak ve paylaşılan defterlere katılmak ücretsizdir. Pro, kendi verilerini eşitlemek ve defter paylaşmak içindir.',
+        a: 'Hayır. Giriş yapmak, grup oluşturmak ve paylaşılan defterlere katılmak ücretsizdir. Pro, kendi verilerini eşitlemek ve defter paylaşmak içindir.',
       },
       shared_pro: {
         q: 'Paylaşılan bir defter için Pro gerekir mi?',
@@ -2413,7 +2413,7 @@ const tr = {
     limit_live_earnings_auto_start:
       'Sayacı programa göre başlatmak bir Pro özelliğidir. Pro’ya geçin, vardiyanız kendi kendine başlasın. Elle başlatmak her zaman ücretsizdir.',
     limit_album_categories:
-      'Paylaşılan bir albümün kategorilerini değiştirmek bir Pro özelliğidir. Albümdeki herkes için yeniden adlandırmak, eklemek veya kaldırmak için yükseltin.',
+      'Bir grubun kategorilerini değiştirmek bir Pro özelliğidir. Gruptaki herkes için yeniden adlandırmak, eklemek veya kaldırmak için yükseltin.',
     limit_reimbursements:
       'Geri ödeme takibi bir Pro özelliğidir. Geri alacağınız harcamaları işaretlemek için yükseltin.',
     limit_subcurrencies:
@@ -3036,11 +3036,12 @@ const tr = {
       empty_message: 'Küre ve haritada görmek için bir albüme konum ekleyin.',
     },
     title: 'Albümler',
+    tab_groups: 'Gruplar',
     active_label: 'Yeni işlemleri şuna ekle',
     active_sheet_title: 'Etkin gezi',
     active_none: 'Yok',
     active_badge: 'Etkin',
-    synced_badge: 'Paylaşılan',
+    synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',
     edit_details_title: 'Geziyi düzenle',
     start_date: 'Başlangıç tarihi',
@@ -3055,7 +3056,7 @@ const tr = {
     transactions_selected: '{{count}} seçildi',
     transaction_count: '{{count}} işlem',
     empty_title: 'Henüz albüm yok',
-    empty_message: 'Bir gezi veya etkinliğin işlemlerini bir albümde grupla.',
+    empty_message: 'Bir gezi veya etkinliğin işlemlerini bir albümde bir arada tut.',
     edit_transactions_title: 'İşlemleri düzenle',
     add_transactions_title: 'İşlem ekle',
     remove_from_album: 'Albümden çıkar',
@@ -3071,11 +3072,11 @@ const tr = {
     delete_body:
       'İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine arşivle.',
     delete_body_member:
-      'Albümden ayrılırsın ve albüm bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de albümü ve harcamalarını tutar. Albümde kalmak için bunun yerine arşivle.',
+      'Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Grupta kalmak için bunun yerine arşivle.',
     delete_body_owner:
       "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Devam etmesi için bunun yerine arşivle.",
     delete_body_ended:
-      'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri albümü tutar.',
+      'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar.',
     deleting: 'Albüm siliniyor…',
     cover_permission_title: 'Fotoğraf erişimi gerekli',
     cover_permission_body: 'Kapak resmi seçmek için fotoğraf erişimine izin verin.',
@@ -3087,25 +3088,32 @@ const tr = {
       left: 'Ayrıldı',
       unnamed: 'Arkadaş',
       name_taken: 'Burada bu ada sahip biri zaten var.',
-      remove_joined_title: '{{name}} albümden çıkarılsın mı?',
+      remove_joined_title: '{{name}} gruptan çıkarılsın mı?',
       remove_joined_message:
-        'Bu kişi artık bu albümün hesaplarını almaz. Yer aldığı hesaplar kalır.',
+        'Bu kişi artık bu grubun hesaplarını almaz. Yer aldığı hesaplar kalır.',
     },
     share: {
-      row: 'Arkadaşlarla böl',
-      caption: 'Herkes hesapları ve kimin kime borçlu olduğunu görür.',
       link_note: '24 saat geçerlidir. Bağlantıya sahip herkes katılabilir.',
-      leave: 'Albümden ayrıl',
+      leave: 'Gruptan ayrıl',
       leave_title: '{{name}} albümünden ayrılmak istiyor musunuz?',
       leave_message:
-        "Arşivlenenler'e taşınır ve artık güncellenmez. İşlemlerin sende kalır, diğerleri de albümü ve harcamalarını tutar.",
-      end: 'Albümü sonlandır',
+        "Arşivlenenler'e taşınır ve artık güncellenmez. İşlemlerin sende kalır, diğerleri de grubu ve harcamalarını tutar.",
+      end: 'Grubu sonlandır',
       end_title: '{{name}} herkes için sonlandırılsın mı?',
       end_message:
-        "Artık kimse harcamalarını ekleyemez veya değiştiremez. Herkes albümü, işlemleri ve bakiyeleri olduğu gibi Arşivlenenler'de tutar.",
-      limit: 'Aynı anda en fazla {{max}} albüm paylaşabilirsiniz.',
-      full: 'Bir albüme en fazla {{max}} kişi katılabilir.',
-      sign_in: 'Bu albümü paylaşmak için giriş yapın.',
+        "Artık kimse harcamalarını ekleyemez veya değiştiremez. Herkes grubu, işlemleri ve bakiyeleri olduğu gibi Arşivlenenler'de tutar.",
+      limit: 'Aynı anda en fazla {{max}} grubunuz olabilir.',
+      full: 'Bir gruba en fazla {{max}} kişi katılabilir.',
+    },
+    groups: {
+      create_title: 'Yeni Grup',
+      name_label: 'Grup adı',
+      name_placeholder: 'örn. Arkadaşlarla Bali',
+      empty_title: 'Henüz grup yok',
+      empty_message:
+        'Bir seyahati arkadaşlarınla böl. Herkes hesap ekler ve kimin kime borçlu olduğunu görür.',
+      sign_in: 'Grup oluşturmak için giriş yap.',
+      delete_title: 'Grup silinsin mi?',
     },
     archive: {
       action: 'Arşivle',
@@ -3116,7 +3124,7 @@ const tr = {
     ended: {
       label: 'Artık paylaşılmıyor',
       title: 'Artık paylaşılmıyor',
-      body: 'Bu albümden ayrıldın, paylaşım sona erdi veya oturumu kapattın. Albüm, işlemlerinle birlikte olduğu gibi korunur ve artık güncellenmez. Geri getirmek için yeniden oturum aç veya yeniden katıl.',
+      body: 'Bu gruptan ayrıldın, grup sona erdi veya oturumu kapattın. Grup, işlemlerinle birlikte olduğu gibi korunur ve artık güncellenmez. Geri getirmek için yeniden oturum aç veya yeniden katıl.',
     },
     balances: {
       tab: 'Bakiyeler',
@@ -3135,19 +3143,19 @@ const tr = {
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
     join: {
-      title: 'Paylaşılan albüm',
-      own: 'Bu, kendi albümlerinizden biri.',
-      already: 'Zaten bu albümdesiniz.',
-      main_shared: 'Ana defteriniz paylaşıldığı için paylaşılan bir albüm barındıramaz.',
-      unavailable: 'Paylaşılan albümler bu sürümde henüz kullanılamıyor.',
-      full: 'Bu albüm dolu. Sahibinden yer açmasını iste.',
+      title: 'Grup',
+      own: 'Bu, kendi gruplarınızdan biri.',
+      already: 'Zaten bu gruptasınız.',
+      main_shared: 'Ana defteriniz paylaşıldığı için bir grup barındıramaz.',
+      unavailable: 'Gruplar bu sürümde henüz kullanılamıyor.',
+      full: 'Bu grup dolu. Sahibinden yer açmasını iste.',
     },
     bill: {
-      delete_shared: 'Bu hesap paylaşılan bir albümde. Silerseniz herkes için kaldırılır.',
+      delete_shared: 'Bu hesap bir grupta. Silerseniz herkes için kaldırılır.',
       delete_shared_paid:
-        'Bu hesap paylaşılan bir albümde ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
-      remove_shared: 'Bu hesap paylaşılan bir albümde. Diğer herkes için kaldırılır.',
-      shared_album: 'Paylaşılan albüm',
+        'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
+      remove_shared: 'Bu hesap bir grupta. Diğer herkes için kaldırılır.',
+      shared_album: 'Grup',
       paid_total: 'Ödeyen {{name}}: {{amount}}',
       you_paid_total: 'Ödeyen siz: {{amount}}',
       borrowed_tag: 'Borç aldınız',
@@ -3158,9 +3166,9 @@ const tr = {
         'Ödemeler kalır. Bir pay zaten ödenen tutarın altına düşerse aradaki fark geri ödenmelidir.',
     },
     write: {
-      not_member: 'Artık bu albümde değilsiniz, bu yüzden albümü değiştiremezsiniz.',
-      signed_out: 'Bu albümü değiştirmek için yeniden giriş yapın.',
-      failed: 'Bu albümdeki değişiklik kaydedilemedi. Tekrar deneyin.',
+      not_member: 'Artık bu grupta değilsiniz, bu yüzden grubu değiştiremezsiniz.',
+      signed_out: 'Bu grubu değiştirmek için yeniden giriş yapın.',
+      failed: 'Bu gruptaki değişiklik kaydedilemedi. Tekrar deneyin.',
       debt_changed:
         'Bu borç siz açtıktan sonra değişti, bu yüzden hiçbir şey kaydedilmedi. Tekrar bakın.',
     },
@@ -3168,9 +3176,9 @@ const tr = {
     category_list: {
       title: 'Kategoriler',
       edit: 'Kategorileri düzenle',
-      info: 'Bu albümdeki herkes harcamalarını uygulamada ve webde bu kategorilere göre kaydeder. Burada yaptığın bir değişiklik herkese ulaşır. Bir kategoriyi kaldırırsan harcamaları {{other}} kategorisine taşınır.',
+      info: 'Bu gruptaki herkes harcamalarını uygulamada ve webde bu kategorilere göre kaydeder. Burada yaptığın bir değişiklik herkese ulaşır. Bir kategoriyi kaldırırsan harcamaları {{other}} kategorisine taşınır.',
       limit: 'Bir albümde en fazla {{count}} kategori olabilir.',
-      remove_body: 'Bu albümdeki herkes için harcamaları {{other}} kategorisine taşınır.',
+      remove_body: 'Bu gruptaki herkes için harcamaları {{other}} kategorisine taşınır.',
     },
     categories: {
       food: 'Yeme & İçme',
@@ -3208,9 +3216,9 @@ const tr = {
       paid_even: '{{from}} → {{to}}: denkleştirmek için {{money}} ödendi',
       undid_payment: '{{actor}}: {{from}} → {{to}} {{money}} ödemesi geri alındı',
       undid_own_payment: '{{actor}}, {{to}} kişisine yaptığı {{money}} ödemesini geri aldı',
-      joined: '{{name}} albüme katıldı',
-      started: '{{name}} albümü oluşturdu',
-      left: '{{name}} albümden ayrıldı',
+      joined: '{{name}} gruba katıldı',
+      started: '{{name}} grubu oluşturdu',
+      left: '{{name}} gruptan ayrıldı',
       renamed_member: '{{before}} artık {{after}}',
       simplify_on: '{{actor}}: Grup borçlarını sadeleştir açıldı',
       simplify_off: '{{actor}}: Grup borçlarını sadeleştir kapatıldı',
@@ -3522,7 +3530,7 @@ const tr = {
     share_toggle: 'Bu defteri paylaş',
     share_toggle_caption: "En fazla {{max}} kişiyi davet et. Pro'ya ihtiyaçları yok.",
     needs_cloud_sync: "Defter paylaşmak için Cloud Sync'i aç.",
-    has_shared_albums: 'Bu defterde paylaşılan albümler var. Önce onları paylaşmayı bırakın.',
+    has_shared_albums: 'Bu defterde gruplar var. Önce onlardan ayrılın veya onları sonlandırın.',
     limit_reached: 'Şimdilik en fazla {{max}} defter paylaşabilirsin.',
     share_failed:
       'Defter oluşturuldu ama paylaşım başlamadı. Defterin Paylaşım sayfasından tekrar dene.',

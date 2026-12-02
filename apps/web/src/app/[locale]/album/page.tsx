@@ -3,11 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { AlbumApp } from "@/components/album/album-app";
 import { isLocale } from "@/i18n/routing";
-import { ALBUM_ORIGIN } from "@/lib/platform";
+import { GROUPS_ORIGIN } from "@/lib/platform";
 import { pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
 /**
- * Served at album.money2time.com, which `src/proxy.ts` rewrites to this route:
+ * Served at groups.money2time.com, which `src/proxy.ts` rewrites to this route:
  * shared albums for friends without the app. Invites and albums are private,
  * so the page is out of every index.
  */
@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/album">)
     title,
     description,
     metadataBase: SITE_METADATA_BASE,
-    alternates: { canonical: ALBUM_ORIGIN },
+    alternates: { canonical: GROUPS_ORIGIN },
     robots: { index: false, follow: false },
-    openGraph: { ...pageOpenGraph({ description, locale, path: "", title }), url: ALBUM_ORIGIN },
+    openGraph: { ...pageOpenGraph({ description, locale, path: "", title }), url: GROUPS_ORIGIN },
     twitter: pageTwitter({ description, locale, title }),
   };
 }

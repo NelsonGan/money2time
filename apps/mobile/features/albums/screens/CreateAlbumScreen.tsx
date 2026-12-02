@@ -1,16 +1,16 @@
 import { Image } from 'expo-image';
 import { ChevronRight, ImageIcon, X } from 'lucide-react-native';
-import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { FatButton, FormScrollView, Input, SettingsHeader, Text } from '~/components/ui';
+import { Card, FatButton, FormScrollView, Input, SettingsHeader, Text } from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
 import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
-import { useSignedIn } from '~/features/cloudSync/components/SignInGate';
+import { SignInGate, useSignedIn } from '~/features/cloudSync/components/SignInGate';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -30,6 +30,11 @@ import { albumSharingMessage } from '../lib/albumMessages';
 import { albumIconAfterLocationChange } from '../lib/flagEmoji';
 
 interface CreateAlbumScreenProps {
+  /**
+   * New Group (the Albums page's Groups tab): the album is shared as it is
+   * made. Otherwise New Album, one of the user's own.
+   */
+  group?: boolean;
   initialTransactionIds?: string[];
   onClose: () => void;
   onCreated: (albumId: string) => void;
@@ -37,6 +42,7 @@ interface CreateAlbumScreenProps {
 }
 
 export function CreateAlbumScreen({
+  group = false,
   initialTransactionIds,
   onClose,
   onCreated,
@@ -44,12 +50,12 @@ export function CreateAlbumScreen({
 }: CreateAlbumScreenProps) {
   const { createAlbum, setAlbumSimplifyDebts, addTransactionsToAlbum } = useApp();
   const sync = useCloudSync();
-  // Sharing is free and needs only an account: asked for under the switch.
+  // A group is free and needs only an account: asked for in the form.
   const signedIn = useSignedIn();
   // `canShare` holds `canSplit`: only a ledger an album can be split in shares one.
   const { canShare } = useAlbumScope();
-  // Split with friends is offered only to users on the shared-albums rollout;
-  // anyone can still join a shared album from a link.
+  // New Group is offered only to users on the shared-albums rollout; anyone
+  // can still join a group from a link.
   const rolledOut = useSharedAlbumsAllowed();
   const shareOffered = canShare && rolledOut;
   const themeColors = useThemeColors();
@@ -60,7 +66,10 @@ export function CreateAlbumScreen({
   const [coverPath, setCoverPath] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
-  const [selectedIds, setSelectedIds] = useState<string[]>(initialTransactionIds ?? []);
+  // A group only holds bills made in it, so it starts empty.
+  const [selectedIds, setSelectedIds] = useState<string[]>(
+    group ? [] : (initialTransactionIds ?? []),
+  );
   const [location, setLocation] = useState<AlbumLocation | null>(null);
   // A place gives the album its country's flag as its icon, unless the user
   // picked another; it stays removable with the icon field's ×.
@@ -74,21 +83,13 @@ export function CreateAlbumScreen({
     [location],
   );
   const [pickerOpen, setPickerOpen] = useState(false);
-  // Whether it is split with friends: a shared album, chosen here and never
-  // later (README: Album members and shared albums). It is shared only once
-  // an account is signed in, and only while the switch is offered (it can go
-  // away while this screen is open: flags reload, the ledger changes).
-  const [wantsShareChoice, setWantsShare] = useState(false);
-  const wantsShare = wantsShareChoice && shareOffered;
-  const share = wantsShare && signedIn;
-  // The sign-in opens at the foot of the form: bring it into view.
+  // A group is a shared album, chosen by where it is made and never later
+  // (README: Album members and shared albums). It is made only once an
+  // account is signed in, and only while groups are offered (that can change
+  // while this screen is open: flags reload, the ledger changes).
+  const share = group && shareOffered && signedIn;
+  // Signed out, Create brings the sign-in at the foot of the form into view.
   const scrollRef = useRef<ComponentRef<typeof FormScrollView>>(null);
-  const signInOpen = wantsShare && !signedIn;
-  useEffect(() => {
-    if (!signInOpen) return;
-    const frame = requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated: true }));
-    return () => cancelAnimationFrame(frame);
-  }, [signInOpen]);
   // A shared album starts simplified (the Worker makes it so); off is the choice.
   const [simplify, setSimplify] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,7 +98,7 @@ export function CreateAlbumScreen({
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenCoverUri, setBrokenCoverUri] = useState<string | null>(null);
   const effectiveCoverUri = coverUri !== brokenCoverUri ? coverUri : null;
-  const canSave = name.trim().length > 0;
+  const canSave = name.trim().length > 0 && (!group || shareOffered);
 
   const pickCover = useCallback(async () => {
     void triggerHaptic('selection');
@@ -121,6 +122,11 @@ export function CreateAlbumScreen({
 
   const handleSave = async () => {
     if (!canSave || saving) return;
+    if (group && !share) {
+      void triggerHaptic('warning');
+      scrollRef.current?.scrollToEnd({ animated: true });
+      return;
+    }
     let albumId: string;
     try {
       albumId = createAlbum({
@@ -152,12 +158,6 @@ export function CreateAlbumScreen({
       }
     }
     onCreated(albumId);
-  };
-
-  const toggleShare = (next: boolean) => {
-    void triggerHaptic('selection');
-    // Signed out, the switch stays off over the sign-in: a second tap puts it away.
-    setWantsShare(signedIn ? next : (wanted) => !wanted);
   };
 
   if (pickerOpen) {
@@ -206,7 +206,7 @@ export function CreateAlbumScreen({
       <TabletContentContainer style={{ flex: 1 }}>
         <SettingsHeader
           className="px-5 pt-5 pb-3"
-          title={I18n.t('albums.create_title')}
+          title={I18n.t(group ? 'albums.groups.create_title' : 'albums.create_title')}
           onBack={onClose}
         />
 
@@ -256,8 +256,10 @@ export function CreateAlbumScreen({
               />
               <View className="flex-1">
                 <Input
-                  label={I18n.t('albums.name_label')}
-                  placeholder={I18n.t('albums.name_placeholder')}
+                  label={I18n.t(group ? 'albums.groups.name_label' : 'albums.name_label')}
+                  placeholder={I18n.t(
+                    group ? 'albums.groups.name_placeholder' : 'albums.name_placeholder',
+                  )}
                   value={name}
                   onChangeText={setName}
                   style={{ height: 'auto' }}
@@ -277,9 +279,8 @@ export function CreateAlbumScreen({
 
             <AlbumLocationField location={location} onChange={handleChangeLocation} />
 
-            {/* Split with friends, it starts empty: a shared album only
-                holds bills made in it. */}
-            {wantsShare ? null : (
+            {/* A group starts empty: it only holds bills made in it. */}
+            {group ? null : (
               <Pressable
                 onPress={() => {
                   void triggerHaptic('selection');
@@ -298,22 +299,23 @@ export function CreateAlbumScreen({
               </Pressable>
             )}
 
-            {shareOffered ? (
-              <View className="mt-5">
+            {group ? (
+              <View className="mt-5 gap-5">
                 <AlbumSharingCard
-                  share={{ value: share, onChange: toggleShare, signIn: signInOpen }}
-                  simplify={
-                    share
-                      ? {
-                          value: simplify,
-                          onChange: (next) => {
-                            void triggerHaptic('selection');
-                            setSimplify(next);
-                          },
-                        }
-                      : null
-                  }
+                  simplify={{
+                    value: simplify,
+                    onChange: (next) => {
+                      void triggerHaptic('selection');
+                      setSimplify(next);
+                    },
+                  }}
                 />
+                {/* A group needs an account: the sign-in, until there is one. */}
+                {signedIn ? null : (
+                  <Card className="p-4">
+                    <SignInGate prompt={I18n.t('albums.groups.sign_in')} />
+                  </Card>
+                )}
               </View>
             ) : null}
           </View>
@@ -328,7 +330,7 @@ export function CreateAlbumScreen({
             onPress={() => void handleSave()}
             disabled={!canSave}
             loading={saving}
-            haptic="success"
+            haptic={group && !share ? 'none' : 'success'}
           />
         </View>
       </TabletContentContainer>
