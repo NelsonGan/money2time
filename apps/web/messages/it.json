@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Informativa sulla privacy",
-    "lastUpdated": "Ultimo aggiornamento: 25 novembre 2026",
+    "lastUpdated": "Ultimo aggiornamento: 2 dicembre 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Panoramica",
         "paragraphs": [
           "Money2Time (l'App) è un'app di finanza personale che converte le tue spese in equivalenti di tempo in base alla tua retribuzione oraria. È gestita dal team di Money2Time (noi). Questa informativa spiega quali dati raccolgono l'App, money2time.com, la Dashboard web (app.money2time.com) e gli album condivisi sul web (album.money2time.com), come vengono utilizzati, archiviati e condivisi, e quali sono le tue scelte e i tuoi diritti in merito a tali dati.",
-          "Non vendiamo i tuoi dati personali o finanziari e non mostriamo pubblicità. L'unico uso pubblicitario che facciamo dei dati è misurare i nostri annunci su Facebook e Instagram, come descritto più avanti in Misurazione degli annunci, e non include mai i tuoi dati finanziari."
+          "Non vendiamo i tuoi dati personali o finanziari e non mostriamo pubblicità. L'unico uso pubblicitario che facciamo dei dati è misurare i nostri annunci su Facebook e Instagram, come descritto più avanti in Misurazione degli annunci, e non include mai le transazioni o gli altri dati finanziari che registri nell'App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Identificatore casuale dell'App",
             "paragraphs": [
-              "Al primo avvio, l'App genera un identificatore univoco casuale che inizia con m2t_. Viene condiviso con PostHog, Google Analytics for Firebase e RevenueCat per l'analisi del prodotto e la gestione degli abbonamenti, e con ogni browser che colleghi con la Dashboard web, le cui analisi di utilizzo lo usano a loro volta. Se accedi, lo colleghiamo al tuo account sui nostri server; non inviamo il tuo nome né il tuo indirizzo email ai nostri fornitori di analisi."
+              "Al primo avvio, l'App genera un identificatore univoco casuale che inizia con m2t_. Viene condiviso con PostHog, Google Analytics for Firebase e RevenueCat per l'analisi del prodotto e la gestione degli abbonamenti, e con ogni browser che colleghi con la Dashboard web, le cui analisi di utilizzo lo usano a loro volta. Quando RevenueCat comunica a Meta una prova o un acquisto, ne invia solo una forma offuscata (hash), come descritto in Misurazione degli annunci. Se accedi, lo colleghiamo al tuo account sui nostri server; non inviamo il tuo nome né il tuo indirizzo email ai nostri fornitori di analisi."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Misurazione degli annunci",
             "paragraphs": [
-              "Pubblicizziamo Money2Time su Facebook e Instagram. Per contare quante installazioni portano questi annunci, l'App su iOS e Android include il software per gli eventi delle app (App Events) di Meta, che comunica a Meta quando l'App viene installata e aperta. Meta riceve anche informazioni tecniche sul tuo dispositivo, come modello, sistema operativo, lingua, fuso orario e indirizzo IP, e un identificatore che il software di Meta crea nell'App. Su Android, questo software può anche leggere l'identificatore di attribuzione dell'app Facebook sul tuo dispositivo e l'install referrer di Google Play, così che Meta possa capire se l'installazione è avvenuta dopo uno dei nostri annunci.",
-              "Meta non riceve il tuo identificatore casuale dell'App, l'ID pubblicità del tuo dispositivo, il tuo nome o indirizzo email, i tuoi dati finanziari né nulla di ciò che digiti, e non usiamo questi dati per mostrarti annunci. Su iOS l'App non chiede il permesso di tracciarti, quindi su iOS Meta misura le installazioni solo tramite SKAdNetwork di Apple e Aggregated Event Measurement di Meta, che riportano i risultati in forma aggregata. Meta tratta questi dati secondo i propri termini e la Meta Privacy Policy. L'App non li invia da un dispositivo la cui regione è impostata su un paese dello Spazio economico europeo, sul Regno Unito o sulla Svizzera."
+              "Pubblicizziamo Money2Time su Facebook e Instagram. Per contare quante installazioni portano questi annunci, l'App su iOS e Android include il software per gli eventi delle app (App Events) di Meta, che comunica a Meta quando l'App viene installata e aperta. Meta riceve anche informazioni tecniche sul tuo dispositivo, come modello, sistema operativo, lingua, fuso orario e indirizzo IP, e un identificatore che il software di Meta crea nell'App. Su Android, questo software può anche leggere l'identificatore di attribuzione dell'app Facebook sul tuo dispositivo e l'install referrer di Google Play, così che Meta possa capire se l'installazione è avvenuta dopo uno dei nostri annunci. Quando inizi una prova gratuita o acquisti Money2Time Pro, anche il nostro fornitore di abbonamenti RevenueCat lo comunica a Meta: se si tratta di una prova, un abbonamento, un rinnovo o un acquisto una tantum, il prezzo, la valuta e il prodotto, l'identificatore che il software di Meta ha creato nell'App, l'indirizzo IP del tuo dispositivo e, su iOS, l'identificatore del fornitore (vendor identifier) dell'App, e una forma offuscata (hash) del tuo identificatore casuale dell'App, così che Meta possa capire se l'acquisto è avvenuto dopo uno dei nostri annunci.",
+              "Meta non riceve l'ID pubblicità del tuo dispositivo, il tuo nome o indirizzo email, le transazioni o gli altri dati finanziari che registri nell'App né nulla di ciò che digiti, e non usiamo questi dati per mostrarti annunci. Su iOS l'App non chiede il permesso di tracciarti, quindi su iOS Meta misura le installazioni solo tramite SKAdNetwork di Apple e Aggregated Event Measurement di Meta, che riportano i risultati in forma aggregata. Meta tratta questi dati secondo i propri termini e la Meta Privacy Policy. Né l'App né RevenueCat inviano questi dati da un dispositivo la cui regione è impostata su un paese dello Spazio economico europeo, sul Regno Unito o sulla Svizzera."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. Acquisti in-app e abbonamenti",
         "paragraphs": [
           "L'App offre un abbonamento premium opzionale (Pro) gestito tramite RevenueCat. Il pagamento viene elaborato da Apple o Google. Non riceviamo né archiviamo mai le tue informazioni di pagamento, i dati della carta di credito o le password dell'ID Apple/Account Google.",
-          "RevenueCat riceve lo stato del tuo abbonamento, l'identificatore del prodotto e la data di scadenza per gestire i tuoi diritti di accesso, collegati all'identificatore casuale dell'App. Se accedi, i nostri server verificano il tuo stato Pro con RevenueCat, così vale su tutti i telefoni con cui hai effettuato l'accesso."
+          "RevenueCat riceve lo stato del tuo abbonamento, l'identificatore del prodotto e la data di scadenza per gestire i tuoi diritti di accesso, collegati all'identificatore casuale dell'App. Se accedi, i nostri server verificano il tuo stato Pro con RevenueCat, così vale su tutti i telefoni con cui hai effettuato l'accesso. Su un dispositivo da cui l'App invia a Meta dati di misurazione degli annunci, RevenueCat riceve anche l'identificatore che il software di Meta ha creato nell'App e, su iOS, l'identificatore del fornitore (vendor identifier) dell'App, così da poter comunicare a Meta le prove e gli acquisti come descritto in Misurazione degli annunci."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Gestione degli abbonamenti",
-              "ID casuale dell'App, stato dell'abbonamento"
+              "ID casuale dell'App, stato dell'abbonamento, e l'identificatore creato dal software di Meta, l'indirizzo IP e l'ID fornitore di iOS, che trasmette a Meta per comunicare gli acquisti"
             ],
             [
               "Meta (Facebook e Instagram)",
-              "Misurazione delle installazioni provenienti dai nostri annunci",
-              "Installazioni e aperture dell'App, informazioni sul dispositivo come modello, sistema operativo e indirizzo IP, un identificatore creato dal software di Meta"
+              "Misurazione delle installazioni e degli acquisti provenienti dai nostri annunci",
+              "Installazioni e aperture dell'App, prove e acquisti con il relativo prezzo, informazioni sul dispositivo come modello, sistema operativo e indirizzo IP, un identificatore creato dal software di Meta, un ID casuale dell'App in forma hash"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

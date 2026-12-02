@@ -15,6 +15,7 @@ import Purchases, {
 
 import { getFirebaseAppInstanceId, markRevenueCatRevenueSource } from './analytics';
 import { reportError } from './errorReporting';
+import { getMetaAnonymousId } from './metaAppEvents';
 import type {
   RevenueCatActionResult,
   RevenueCatCustomerState,
@@ -88,6 +89,8 @@ let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
 let firebaseSyncedSignature: string | null = null;
+let metaAttributeSignature: string | null = null;
+let metaSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
 
 export function setRevenueCatAppUserId(appUserId: string | null) {
@@ -144,6 +147,30 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       analyticsAttributesPendingSync = true;
     }
     try {
+      // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
+      // Conversions API only for customers with `$fbAnonId`, which exists only
+      // where Meta app events started (README "Meta app events"). IP and IDFV
+      // from collectDeviceIdentifiers improve Meta's match; no advertising ID
+      // exists to collect.
+      const fbAnonId = await getMetaAnonymousId();
+      const metaSignature = fbAnonId ? `${appUserId}:${fbAnonId}` : null;
+      if (
+        fbAnonId &&
+        metaSignature !== metaAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        await Purchases.setFBAnonymousID(fbAnonId);
+        await Purchases.collectDeviceIdentifiers().catch(() => {});
+        metaAttributeSignature = metaSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        metaSignature &&
+        metaSignature === metaAttributeSignature &&
+        metaSignature !== metaSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
       const instanceId = await getFirebaseAppInstanceId(appUserId);
       const signature = instanceId ? `${appUserId}:${instanceId}` : null;
       if (
@@ -175,10 +202,13 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         if (instanceId && signature === firebaseAttributeSignature) {
           attributes.$firebaseAppInstanceId = { value: instanceId, updated_at_ms };
         }
+        const metaReady = fbAnonId !== null && metaSignature === metaAttributeSignature;
+        if (metaReady) attributes.$fbAnonId = { value: fbAnonId, updated_at_ms };
         if (await uploadAnalyticsAttributes(appUserId, attributes)) {
           analyticsAttributesPendingSync = false;
           firebaseSyncedSignature =
             instanceId && signature === firebaseAttributeSignature ? signature : null;
+          metaSyncedSignature = metaReady ? metaSignature : null;
         }
       }
       if (

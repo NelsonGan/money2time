@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "隐私政策",
-    "lastUpdated": "最后更新：2026 年 11 月 25 日",
+    "lastUpdated": "最后更新：2026 年 12 月 2 日",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "概览",
         "paragraphs": [
           "Money2Time（以下简称“本应用”）是一款个人理财应用，会根据你的时薪把消费换算成时间。本应用由 Money2Time 团队（以下简称“我们”）运营。本政策说明本应用、money2time.com、网页仪表盘（app.money2time.com）以及网页版共享相册（album.money2time.com）会收集哪些数据，这些数据如何被使用、存储和共享，以及你对这些数据拥有的选择和权利。",
-          "我们不会出售你的个人数据或财务数据，也不展示广告。我们将数据用于广告的唯一方式，是衡量我们自己在 Facebook 和 Instagram 上投放的广告的效果（详见下文“广告效果衡量”），且绝不涉及你的财务数据。"
+          "我们不会出售你的个人数据或财务数据，也不展示广告。我们将数据用于广告的唯一方式，是衡量我们自己在 Facebook 和 Instagram 上投放的广告的效果（详见下文“广告效果衡量”），且绝不涉及你在本应用中记录的交易或其他财务记录。"
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "随机应用标识符",
             "paragraphs": [
-              "首次启动时，本应用会生成一个以 m2t_ 开头的随机唯一标识符。它会与 PostHog、Google Analytics for Firebase 和 RevenueCat 共享，用于产品分析和订阅管理；也会与你通过网页仪表盘关联的任何浏览器共享，其使用情况分析同样会使用它。如果你登录，我们会在我们的服务器上将它与你的账号关联；我们不会将你的姓名或电子邮件地址发送给我们的分析服务提供商。"
+              "首次启动时，本应用会生成一个以 m2t_ 开头的随机唯一标识符。它会与 PostHog、Google Analytics for Firebase 和 RevenueCat 共享，用于产品分析和订阅管理；也会与你通过网页仪表盘关联的任何浏览器共享，其使用情况分析同样会使用它。RevenueCat 向 Meta 报告试用或购买时，只会发送它经过不可还原处理（哈希）后的形式，详见“广告效果衡量”。如果你登录，我们会在我们的服务器上将它与你的账号关联；我们不会将你的姓名或电子邮件地址发送给我们的分析服务提供商。"
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "广告效果衡量",
             "paragraphs": [
-              "我们在 Facebook 和 Instagram 上为 Money2Time 投放广告。为了统计这些广告带来的安装量，iOS 和 Android 版的本应用内置了 Meta 的应用事件软件，它会在本应用被安装和打开时通知 Meta。Meta 还会收到你设备的技术信息，例如型号、操作系统、语言、时区和 IP 地址，以及 Meta 的软件在本应用中创建的一个标识符。在 Android 上，该软件还可能读取你设备上 Facebook 应用的归因标识符以及 Google Play 安装引荐来源（install referrer），以便 Meta 判断该安装是否来自我们的某个广告。",
-              "Meta 不会收到你的随机应用标识符、设备的广告 ID、你的姓名或电子邮件地址、你的财务数据或你输入的任何内容，我们也不会使用这些数据向你展示广告。本应用不会在 iOS 上请求跟踪你的权限，因此在 iOS 上，Meta 仅通过 Apple 的 SKAdNetwork 和 Meta 的 Aggregated Event Measurement 衡量安装量，二者均以汇总形式报告结果。Meta 会依据其自身条款和 Meta Privacy Policy 处理这些数据。如果设备的地区设置为欧洲经济区国家、英国或瑞士，本应用不会发送这些数据。"
+              "我们在 Facebook 和 Instagram 上为 Money2Time 投放广告。为了统计这些广告带来的安装量，iOS 和 Android 版的本应用内置了 Meta 的应用事件软件，它会在本应用被安装和打开时通知 Meta。Meta 还会收到你设备的技术信息，例如型号、操作系统、语言、时区和 IP 地址，以及 Meta 的软件在本应用中创建的一个标识符。在 Android 上，该软件还可能读取你设备上 Facebook 应用的归因标识符以及 Google Play 安装引荐来源（install referrer），以便 Meta 判断该安装是否来自我们的某个广告。当你开始免费试用或购买 Money2Time Pro 时，我们的订阅服务提供商 RevenueCat 也会告知 Meta：这是试用、订阅、续订还是一次性终身购买，其价格、币种和产品，Meta 的软件在本应用中创建的标识符，你设备的 IP 地址，在 iOS 上还有本应用的供应商标识符（IDFV），以及你的随机应用标识符经过不可还原处理（哈希）后的形式，以便 Meta 判断该购买是否来自我们的某个广告。",
+              "Meta 不会收到你设备的广告 ID、你的姓名或电子邮件地址、你在本应用中记录的交易或其他财务记录，或你输入的任何内容，我们也不会使用这些数据向你展示广告。本应用不会在 iOS 上请求跟踪你的权限，因此在 iOS 上，Meta 仅通过 Apple 的 SKAdNetwork 和 Meta 的 Aggregated Event Measurement 衡量安装量，二者均以汇总形式报告结果。Meta 会依据其自身条款和 Meta Privacy Policy 处理这些数据。如果设备的地区设置为欧洲经济区国家、英国或瑞士，本应用和 RevenueCat 都不会发送这些数据。"
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. 应用内购买与订阅",
         "paragraphs": [
           "本应用提供可选的高级订阅（Pro），并通过 RevenueCat 管理。付款由 Apple 或 Google 处理。我们不会接收或存储你的付款信息、信用卡信息或 Apple ID/Google 账号密码。",
-          "RevenueCat 会接收与随机应用标识符关联的订阅状态、产品标识符和到期日期，以管理你的权益。如果你登录，我们的服务器会向 RevenueCat 核验你的 Pro 状态，使其适用于你登录的所有手机。"
+          "RevenueCat 会接收与随机应用标识符关联的订阅状态、产品标识符和到期日期，以管理你的权益。如果你登录，我们的服务器会向 RevenueCat 核验你的 Pro 状态，使其适用于你登录的所有手机。在本应用会向 Meta 发送广告效果衡量数据的设备上，RevenueCat 还会收到 Meta 的软件在本应用中创建的标识符，在 iOS 上还有本应用的供应商标识符（IDFV），以便按照“广告效果衡量”中的说明向 Meta 报告试用和购买。"
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "订阅管理",
-              "随机应用 ID、订阅状态"
+              "随机应用 ID、订阅状态，以及为报告购买而转交给 Meta 的由 Meta 软件创建的标识符、IP 地址和 iOS 供应商 ID"
             ],
             [
               "Meta（Facebook 和 Instagram）",
-              "衡量我们广告带来的安装量",
-              "应用安装和启动、设备信息（如型号、操作系统和 IP 地址）、由 Meta 软件创建的标识符"
+              "衡量我们广告带来的安装量和购买",
+              "应用安装和启动、试用和购买及其价格、设备信息（如型号、操作系统和 IP 地址）、由 Meta 软件创建的标识符、经过哈希处理的随机应用 ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

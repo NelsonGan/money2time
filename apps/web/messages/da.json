@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privatlivspolitik",
-    "lastUpdated": "Sidst opdateret: 25. november 2026",
+    "lastUpdated": "Sidst opdateret: 2. december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Overblik",
         "paragraphs": [
           "Money2Time (appen) er en privatøkonomiapp, der omregner dit forbrug til tidsækvivalenter baseret på din timeløn. Den drives af Money2Time-teamet (vi, os). Denne politik forklarer, hvilke data appen, money2time.com, Webdashboardet (app.money2time.com) og delte albums på nettet (album.money2time.com) indsamler, hvordan de bruges, opbevares og deles, samt hvilke valg og rettigheder du har i forhold til disse data.",
-          "Vi sælger ikke dine personlige eller finansielle data, og vi viser ikke annoncer. Den eneste måde, vi bruger data til annoncering på, er til at måle vores egne annoncer på Facebook og Instagram, som beskrevet under Annoncemåling nedenfor, og det omfatter aldrig dine finansielle data."
+          "Vi sælger ikke dine personlige eller finansielle data, og vi viser ikke annoncer. Den eneste måde, vi bruger data til annoncering på, er til at måle vores egne annoncer på Facebook og Instagram, som beskrevet under Annoncemåling nedenfor, og det omfatter aldrig de transaktioner eller andre finansielle oplysninger, du registrerer i appen."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Tilfældigt app-id",
             "paragraphs": [
-              "Ved første start genererer appen en tilfældig unik identifikator, der begynder med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat til produktanalyse og abonnementsadministration og med enhver browser, du forbinder med Webdashboardet, hvis brugsanalyse også bruger den. Hvis du logger ind, knytter vi den til din konto på vores servere; vi sender ikke dit navn eller din e-mailadresse til vores analyseudbydere."
+              "Ved første start genererer appen en tilfældig unik identifikator, der begynder med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat til produktanalyse og abonnementsadministration og med enhver browser, du forbinder med Webdashboardet, hvis brugsanalyse også bruger den. Når RevenueCat rapporterer en prøveperiode eller et køb til Meta, sender den kun en sløret (hashet) form af den, som beskrevet under Annoncemåling. Hvis du logger ind, knytter vi den til din konto på vores servere; vi sender ikke dit navn eller din e-mailadresse til vores analyseudbydere."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Annoncemåling",
             "paragraphs": [
-              "Vi annoncerer for Money2Time på Facebook og Instagram. For at tælle, hvor mange installationer disse annoncer giver, indeholder appen på iOS og Android Metas software til apphændelser (app events), som fortæller Meta, når appen installeres og åbnes. Meta modtager også tekniske oplysninger om din enhed, såsom dens model, styresystem, sprog, tidszone og IP-adresse, og et id, som Metas software opretter i appen. På Android kan softwaren også læse attributions-id'et fra Facebook-appen på din enhed og installationshenvisningen (install referrer) fra Google Play, så Meta kan se, om installationen fulgte efter en af vores annoncer.",
-              "Meta modtager ikke dit tilfældige app-id, din enheds annonce-id, dit navn eller din e-mailadresse, dine finansielle data eller noget, du skriver, og vi bruger ikke disse data til at vise dig annoncer. Appen beder ikke om tilladelse til at spore dig på iOS, så på iOS måler Meta kun installationer via Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultaterne samlet. Meta behandler disse data i henhold til sine egne vilkår og Meta Privacy Policy. Appen sender dem ikke fra en enhed, hvis region er indstillet til et land i Det Europæiske Økonomiske Samarbejdsområde, Storbritannien eller Schweiz."
+              "Vi annoncerer for Money2Time på Facebook og Instagram. For at tælle, hvor mange installationer disse annoncer giver, indeholder appen på iOS og Android Metas software til apphændelser (app events), som fortæller Meta, når appen installeres og åbnes. Meta modtager også tekniske oplysninger om din enhed, såsom dens model, styresystem, sprog, tidszone og IP-adresse, og et id, som Metas software opretter i appen. På Android kan softwaren også læse attributions-id'et fra Facebook-appen på din enhed og installationshenvisningen (install referrer) fra Google Play, så Meta kan se, om installationen fulgte efter en af vores annoncer. Når du starter en gratis prøveperiode eller køber Money2Time Pro, fortæller vores abonnementsudbyder RevenueCat også Meta om det: om det var en prøveperiode, et abonnement, en fornyelse eller et engangskøb, dets pris, valuta og produkt, det id, som Metas software oprettede i appen, din enheds IP-adresse og, på iOS, appens leverandør-id (vendor identifier), samt en sløret (hashet) form af dit tilfældige app-id, så Meta kan se, om købet fulgte efter en af vores annoncer.",
+              "Meta modtager ikke din enheds annonce-id, dit navn eller din e-mailadresse, de transaktioner eller andre finansielle oplysninger, du registrerer i appen, eller noget, du skriver, og vi bruger ikke disse data til at vise dig annoncer. Appen beder ikke om tilladelse til at spore dig på iOS, så på iOS måler Meta kun installationer via Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultaterne samlet. Meta behandler disse data i henhold til sine egne vilkår og Meta Privacy Policy. Hverken appen eller RevenueCat sender disse data fra en enhed, hvis region er indstillet til et land i Det Europæiske Økonomiske Samarbejdsområde, Storbritannien eller Schweiz."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. Køb i appen og abonnementer",
         "paragraphs": [
           "Appen tilbyder et valgfrit premiumabonnement (Pro), der administreres via RevenueCat. Betaling behandles af Apple eller Google. Vi modtager eller gemmer aldrig dine betalingsoplysninger, kreditkortoplysninger eller adgangskoder til Apple ID/Google-konto.",
-          "RevenueCat modtager din abonnementsstatus, produktidentifikator og udløbsdato for at administrere dine rettigheder, knyttet til det tilfældige app-id. Hvis du logger ind, kontrollerer vores servere din Pro-status hos RevenueCat, så den gælder på alle dine telefoner, der er logget ind."
+          "RevenueCat modtager din abonnementsstatus, produktidentifikator og udløbsdato for at administrere dine rettigheder, knyttet til det tilfældige app-id. Hvis du logger ind, kontrollerer vores servere din Pro-status hos RevenueCat, så den gælder på alle dine telefoner, der er logget ind. På en enhed, hvor appen sender data til annoncemåling til Meta, modtager RevenueCat også det id, som Metas software oprettede i appen, og, på iOS, appens leverandør-id, så den kan rapportere prøveperioder og køb til Meta som beskrevet under Annoncemåling."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Abonnementsadministration",
-              "Tilfældigt app-id, abonnementsstatus"
+              "Tilfældigt app-id, abonnementsstatus samt det id, som Metas software har oprettet, IP-adresse og leverandør-id på iOS, som den videregiver til Meta for at rapportere køb"
             ],
             [
               "Meta (Facebook og Instagram)",
-              "Måling af installationer fra vores annoncer",
-              "Installationer og åbninger af appen, enhedsoplysninger såsom model, styresystem og IP-adresse, et id oprettet af Metas software"
+              "Måling af installationer og køb fra vores annoncer",
+              "Installationer og åbninger af appen, prøveperioder og køb med deres pris, enhedsoplysninger såsom model, styresystem og IP-adresse, et id oprettet af Metas software, et hashet tilfældigt app-id"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

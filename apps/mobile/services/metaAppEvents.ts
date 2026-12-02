@@ -6,7 +6,9 @@
  *
  * The SDK sends only its automatic install and app-launch events. It never
  * gets the app user ID, an advertising ID, financial data or anything a user
- * types, and the app never asks for App Tracking Transparency. It does not
+ * types, and the app never asks for App Tracking Transparency. Its anonymous
+ * install ID goes to RevenueCat (`getMetaAnonymousId`), whose Meta Ads
+ * integration sends Meta trials and purchases server-side. It does not
  * start:
  *
  * - in a development bundle, unless `EXPO_PUBLIC_META_APP_EVENTS_DEV=1`
@@ -113,6 +115,8 @@ export function decideMetaAppEvents(input: {
 }
 
 let started = false;
+/** Resolves true once the SDK started on this launch; null when it was not asked to. */
+let startResult: Promise<boolean> | null = null;
 
 /** Called once at launch (App.tsx). Never throws; measurement is best effort. */
 export function startMetaAppEvents(): void {
@@ -132,6 +136,30 @@ export function startMetaAppEvents(): void {
   } catch {
     return;
   }
-  const run = decision.start ? native.start(decision.debug) : native.disable();
-  void Promise.resolve(run).catch(() => {});
+  if (decision.start) {
+    startResult = Promise.resolve(native.start(decision.debug)).then(
+      (ok) => ok === true,
+      () => false,
+    );
+  } else {
+    void Promise.resolve(native.disable()).catch(() => {});
+  }
+}
+
+/**
+ * Meta's anonymous install ID, for RevenueCat's Meta Ads integration
+ * (`$fbAnonId`), or null when Meta app events did not start on this launch, so
+ * RevenueCat never sends Meta a purchase the rules above would keep from it.
+ * Never throws.
+ */
+export async function getMetaAnonymousId(): Promise<string | null> {
+  if (!startResult || !(await startResult)) return null;
+  const native = getMetaAppEventsModule();
+  if (typeof native?.getAnonymousId !== 'function') return null;
+  try {
+    const id = await native.getAnonymousId();
+    return typeof id === 'string' && id.length > 0 ? id : null;
+  } catch {
+    return null;
+  }
 }

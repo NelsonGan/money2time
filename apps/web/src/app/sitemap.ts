@@ -64,7 +64,7 @@ const routes: Route[] = [
   {
     path: "/privacy",
     changeFrequency: "yearly",
-    lastModified: "2026-11-25",
+    lastModified: "2026-12-02",
     priority: 0.3,
   },
   {

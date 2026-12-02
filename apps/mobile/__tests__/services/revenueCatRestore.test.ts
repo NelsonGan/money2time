@@ -19,6 +19,8 @@ jest.mock('react-native-purchases', () => ({
     syncPurchasesForResult: jest.fn(),
     checkTrialOrIntroductoryPriceEligibility: jest.fn(),
     setFirebaseAppInstanceID: jest.fn(),
+    setFBAnonymousID: jest.fn(async () => {}),
+    collectDeviceIdentifiers: jest.fn(async () => {}),
     syncAttributesAndOfferingsIfNeeded: jest.fn(),
     invalidateCustomerInfoCache: jest.fn(),
     addCustomerInfoUpdateListener: jest.fn(),
@@ -45,6 +47,7 @@ jest.mock('react-native-purchases', () => ({
   },
 }));
 jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
+jest.mock('~/services/metaAppEvents', () => ({ getMetaAnonymousId: jest.fn(async () => null) }));
 jest.mock('~/services/analytics', () => ({
   getFirebaseAppInstanceId: jest.fn(async () => null),
   markRevenueCatRevenueSource: jest.fn(async () => true),
@@ -205,6 +208,37 @@ describe('native Pro restore', () => {
     await service.syncRevenueCatAnalyticsIdentifiers();
     expect(mockAttributeUpload).toHaveBeenCalledTimes(2);
     expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
+  });
+
+  it("links Meta's anonymous ID for the Meta Ads integration once per customer", async () => {
+    const { sdk, service } = setup('ios');
+    const meta = jest.requireMock('~/services/metaAppEvents');
+    meta.getMetaAnonymousId.mockResolvedValue('XZ-anon');
+    sdk.setFBAnonymousID.mockClear();
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.setFBAnonymousID).toHaveBeenCalledWith('XZ-anon');
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId).toEqual({
+      value: 'XZ-anon',
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.setFBAnonymousID).toHaveBeenCalledTimes(1);
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+    meta.getMetaAnonymousId.mockResolvedValue(null);
+  });
+
+  it('sends no Meta identifiers when Meta app events did not start', async () => {
+    const { sdk, service } = setup('android');
+    sdk.setFBAnonymousID.mockClear();
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.setFBAnonymousID).not.toHaveBeenCalled();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    for (const [, request] of mockAttributeUpload.mock.calls) {
+      expect(JSON.parse(request.body).attributes.$fbAnonId).toBeUndefined();
+    }
   });
 
   it('posts both identifiers for the explicit customer using only the platform public SDK key', async () => {

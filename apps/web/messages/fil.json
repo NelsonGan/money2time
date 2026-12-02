@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Patakaran sa Privacy",
-    "lastUpdated": "Huling na-update: Nobyembre 25, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 2, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Pangkalahatang-ideya",
         "paragraphs": [
           "Ang Money2Time (ang App) ay isang personal finance app na ginagawang katumbas na oras ang iyong paggastos batay sa iyong hourly wage. Pinapatakbo ito ng Money2Time team (kami). Ipinapaliwanag ng patakarang ito kung anong data ang kinokolekta ng App, ng money2time.com, ng Web Dashboard (app.money2time.com) at ng mga shared na album sa web (album.money2time.com), kung paano ito ginagamit, iniimbak at ibinabahagi, at ang iyong mga pagpipilian at karapatan kaugnay ng data na iyon.",
-          "Hindi namin ibinebenta ang iyong personal o financial data, at hindi kami nagpapakita ng advertisement. Ang tanging paraan ng paggamit namin ng data para sa advertising ay ang pagsukat sa sarili naming mga ad sa Facebook at Instagram, gaya ng inilalarawan sa Pagsukat ng Ad sa ibaba, at hindi kailanman kasama rito ang iyong financial data."
+          "Hindi namin ibinebenta ang iyong personal o financial data, at hindi kami nagpapakita ng advertisement. Ang tanging paraan ng paggamit namin ng data para sa advertising ay ang pagsukat sa sarili naming mga ad sa Facebook at Instagram, gaya ng inilalarawan sa Pagsukat ng Ad sa ibaba, at hindi kailanman kasama rito ang mga transaksyon o iba pang financial record na itinatago mo sa App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Random na Identifier ng App",
             "paragraphs": [
-              "Sa unang pagbukas, gumagawa ang App ng random na unique identifier na nagsisimula sa m2t_. Ibinabahagi ito sa PostHog, Google Analytics for Firebase, at RevenueCat para sa product analytics at pamamahala ng subscription, at sa anumang browser na ili-link mo gamit ang Web Dashboard, na ginagamit din ito para sa usage analytics nito. Kung mag-sign in ka, ili-link namin ito sa iyong account sa aming mga server; hindi namin ipinapadala ang iyong pangalan o email address sa aming mga analytics provider."
+              "Sa unang pagbukas, gumagawa ang App ng random na unique identifier na nagsisimula sa m2t_. Ibinabahagi ito sa PostHog, Google Analytics for Firebase, at RevenueCat para sa product analytics at pamamahala ng subscription, at sa anumang browser na ili-link mo gamit ang Web Dashboard, na ginagamit din ito para sa usage analytics nito. Kapag nag-uulat ang RevenueCat ng trial o pagbili sa Meta, isang scrambled (hashed) na anyo lang nito ang ipinapadala nito, gaya ng inilalarawan sa Pagsukat ng Ad. Kung mag-sign in ka, ili-link namin ito sa iyong account sa aming mga server; hindi namin ipinapadala ang iyong pangalan o email address sa aming mga analytics provider."
             ]
           },
           {
@@ -442,8 +442,8 @@
           {
             "title": "Pagsukat ng Ad",
             "paragraphs": [
-              "Nag-a-advertise kami ng Money2Time sa Facebook at Instagram. Para mabilang kung ilang install ang naidudulot ng mga ad na iyon, may kasamang app events software ng Meta ang App sa iOS at Android, na nagsasabi sa Meta kapag na-install at nabuksan ang App. Natatanggap din ng Meta ang teknikal na impormasyon tungkol sa iyong device, gaya ng model, operating system, wika, time zone at IP address nito, at isang identifier na ginagawa ng software ng Meta sa App. Sa Android, maaari ring basahin ng software na ito ang attribution identifier ng Facebook app sa iyong device at ang Google Play install referrer, para malaman ng Meta kung ang install ay kasunod ng isa sa aming mga ad.",
-              "Hindi natatanggap ng Meta ang iyong random app identifier, ang advertising ID ng iyong device, ang iyong pangalan o email address, ang iyong financial data, o anumang tina-type mo, at hindi namin ginagamit ang data na ito para magpakita sa iyo ng mga ad. Hindi humihingi ang App ng pahintulot na i-track ka sa iOS, kaya sa iOS, sinusukat lang ng Meta ang mga install sa pamamagitan ng SKAdNetwork ng Apple at Aggregated Event Measurement ng Meta, na nag-uulat ng mga resulta nang pinagsama-sama. Pinoproseso ng Meta ang data na ito ayon sa sarili nitong mga tuntunin at sa Meta Privacy Policy. Hindi ito ipinapadala ng App mula sa device na ang region ay nakatakda sa isang bansa sa European Economic Area, United Kingdom o Switzerland."
+              "Nag-a-advertise kami ng Money2Time sa Facebook at Instagram. Para mabilang kung ilang install ang naidudulot ng mga ad na iyon, may kasamang app events software ng Meta ang App sa iOS at Android, na nagsasabi sa Meta kapag na-install at nabuksan ang App. Natatanggap din ng Meta ang teknikal na impormasyon tungkol sa iyong device, gaya ng model, operating system, wika, time zone at IP address nito, at isang identifier na ginagawa ng software ng Meta sa App. Sa Android, maaari ring basahin ng software na ito ang attribution identifier ng Facebook app sa iyong device at ang Google Play install referrer, para malaman ng Meta kung ang install ay kasunod ng isa sa aming mga ad. Kapag nagsimula ka ng free trial o bumili ng Money2Time Pro, sinasabi rin ito sa Meta ng aming subscription provider na RevenueCat: kung ito ay trial, subscription, renewal o one-time na pagbili, ang presyo, currency at produkto nito, ang identifier na ginawa ng software ng Meta sa App, ang IP address ng iyong device at, sa iOS, ang vendor identifier ng App, at isang scrambled (hashed) na anyo ng iyong random app identifier, para malaman ng Meta kung ang pagbili ay kasunod ng isa sa aming mga ad.",
+              "Hindi natatanggap ng Meta ang advertising ID ng iyong device, ang iyong pangalan o email address, ang mga transaksyon o iba pang financial record na itinatago mo sa App, o anumang tina-type mo, at hindi namin ginagamit ang data na ito para magpakita sa iyo ng mga ad. Hindi humihingi ang App ng pahintulot na i-track ka sa iOS, kaya sa iOS, sinusukat lang ng Meta ang mga install sa pamamagitan ng SKAdNetwork ng Apple at Aggregated Event Measurement ng Meta, na nag-uulat ng mga resulta nang pinagsama-sama. Pinoproseso ng Meta ang data na ito ayon sa sarili nitong mga tuntunin at sa Meta Privacy Policy. Hindi ipinapadala ng App o ng RevenueCat ang data na ito para sa device na ang region ay nakatakda sa isang bansa sa European Economic Area, United Kingdom o Switzerland."
             ]
           },
           {
@@ -493,7 +493,7 @@
         "title": "4. In-App Purchases at Subscriptions",
         "paragraphs": [
           "Nag-aalok ang App ng opsyonal na premium subscription (Pro) na pinamamahalaan sa pamamagitan ng RevenueCat. Pinoproseso ng Apple o Google ang bayad. Hindi namin kailanman natatanggap o iniimbak ang iyong payment information, detalye ng credit card, o mga password ng Apple ID/Google Account.",
-          "Natatanggap ng RevenueCat ang iyong subscription status, product identifier, at expiration date para pamahalaan ang iyong entitlements, na naka-link sa random app identifier. Kung mag-sign in ka, sinusuri ng aming mga server ang iyong Pro status sa RevenueCat para mailapat ito sa lahat ng iyong naka-sign in na telepono."
+          "Natatanggap ng RevenueCat ang iyong subscription status, product identifier, at expiration date para pamahalaan ang iyong entitlements, na naka-link sa random app identifier. Kung mag-sign in ka, sinusuri ng aming mga server ang iyong Pro status sa RevenueCat para mailapat ito sa lahat ng iyong naka-sign in na telepono. Sa device kung saan nagpapadala ang App ng ad measurement data sa Meta, natatanggap din ng RevenueCat ang identifier na ginawa ng software ng Meta sa App at, sa iOS, ang vendor identifier ng App, para maiulat nito sa Meta ang mga trial at pagbili gaya ng inilalarawan sa Pagsukat ng Ad."
         ]
       },
       {
@@ -568,12 +568,12 @@
             [
               "RevenueCat",
               "Pamamahala ng subscription",
-              "Random na app ID, status ng subscription"
+              "Random na app ID, status ng subscription, at ang identifier na ginawa ng software ng Meta, IP address at iOS vendor ID, na ipinapasa nito sa Meta para iulat ang mga pagbili"
             ],
             [
               "Meta (Facebook at Instagram)",
-              "Pagsukat ng mga install mula sa aming mga ad",
-              "Mga install at pagbukas ng App, impormasyon ng device gaya ng model, operating system at IP address, isang identifier na ginawa ng software ng Meta"
+              "Pagsukat ng mga install at pagbili mula sa aming mga ad",
+              "Mga install at pagbukas ng App, mga trial at pagbili kasama ang presyo nito, impormasyon ng device gaya ng model, operating system at IP address, isang identifier na ginawa ng software ng Meta, isang hashed na random app ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
