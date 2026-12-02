@@ -50,6 +50,8 @@ type AlbumsTab = AlbumKind | 'map';
 
 const GRID_GAP = 14;
 const SCREEN_PADDING = 18;
+/** The tab bar's side padding, kept clear when a tab is scrolled into view. */
+const TAB_BAR_PADDING = 20;
 
 export function AlbumsScreen({
   scrollToTopToken,
@@ -229,13 +231,41 @@ export function AlbumsScreen({
 
   // + makes what the open tab lists: a group on Groups, an album elsewhere.
   const creatingGroup = tab === 'groups';
+  // Three tabs can be wider than the bar in a longer language (Filipino,
+  // Turkish): the bar scrolls, and brings the chosen tab fully into view, so
+  // Map never sits half under the + while it is the open tab.
+  const tabsScrollRef = useRef<ScrollViewInstance | null>(null);
+  const tabsViewportRef = useRef({ width: 0, x: 0 });
+  const tabLayoutsRef = useRef<Partial<Record<AlbumsTab, { x: number; width: number }>>>({});
+  const revealTab = useCallback((value: AlbumsTab) => {
+    const layout = tabLayoutsRef.current[value];
+    const viewport = tabsViewportRef.current;
+    if (!layout || viewport.width <= 0) return;
+    const left = layout.x - TAB_BAR_PADDING;
+    const right = layout.x + layout.width + TAB_BAR_PADDING;
+    let x = viewport.x;
+    if (left < x) x = left;
+    else if (right > x + viewport.width) x = right - viewport.width;
+    if (x !== viewport.x) tabsScrollRef.current?.scrollTo({ x: Math.max(0, x), animated: true });
+  }, []);
+  useEffect(() => revealTab(tab), [revealTab, tab]);
+
   const tabsBar = (
     <View className="flex-row items-center justify-between pr-5 pt-2">
       <ScrollView
+        ref={tabsScrollRef}
         horizontal
         className="flex-1"
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: 24, paddingHorizontal: 20, paddingTop: 8 }}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          tabsViewportRef.current.x = e.nativeEvent.contentOffset.x;
+        }}
+        onLayout={(e) => {
+          tabsViewportRef.current.width = e.nativeEvent.layout.width;
+          revealTab(tab);
+        }}
+        contentContainerStyle={{ gap: 24, paddingHorizontal: TAB_BAR_PADDING, paddingTop: 8 }}
       >
         {tabs.map((value) => {
           const active = tab === value;
@@ -243,6 +273,11 @@ export function AlbumsScreen({
             <Pressable
               key={value}
               testID={`albums-tab-${value}`}
+              onLayout={(e) => {
+                const { x, width } = e.nativeEvent.layout;
+                tabLayoutsRef.current[value] = { x, width };
+                if (value === tab) revealTab(value);
+              }}
               onPress={() => selectTab(value)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}

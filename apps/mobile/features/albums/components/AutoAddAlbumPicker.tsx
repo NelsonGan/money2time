@@ -113,7 +113,9 @@ export function AutoAddAlbumCard({ album, onPress }: AutoAddAlbumCardProps) {
         ) : null}
       </View>
       <View className="min-w-0 flex-1">
-        <Text variant="caption" tone="muted" numberOfLines={1}>
+        {/* Two lines: most languages' wording is far longer than English's
+            and would be cut off on one (as the old label wrapped too). */}
+        <Text variant="caption" tone="muted" numberOfLines={2}>
           {I18n.t('albums.auto_add_title')}
         </Text>
         <Text variant="bodyStrong" tone={on ? 'default' : 'muted'} numberOfLines={1}>
