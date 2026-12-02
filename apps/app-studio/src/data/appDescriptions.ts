@@ -26,12 +26,11 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added an Experiences category to shared albums
-- Fixed a crash when opening some goals and loans
-- Fixed pop-ups covering the camera and voice entry
-- Fixed Cloud Sync uploading the same photo again after edits
+    whatsNew: `- Revamped shared albums into Groups with their own tab
+- Fixed the notification setup test on some phones
+- Fixed the Albums page tabs sometimes highlighting the wrong tab
 
-A stitch in time saves nine.`,
+Clear accounts make good friends.`,
   },
 
   zh: {
@@ -48,12 +47,11 @@ A stitch in time saves nine.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 共享相册新增了“体验”分类
-- 修复了打开某些目标和贷款时闪退的问题
-- 修复了弹窗遮挡相机和语音记账的问题
-- 修复了 Cloud Sync 在编辑后重复上传同一张照片的问题
+    whatsNew: `- 共享相册升级为带独立标签页的群组
+- 修复了部分手机上的通知设置测试
+- 修复了相册页面标签有时高亮错误的问题
 
-小洞不补，大洞吃苦。`,
+亲兄弟，明算账。`,
   },
 
   de: {
@@ -70,12 +68,11 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Kategorie „Erlebnisse“ für geteilte Alben hinzugefügt
-- Absturz beim Öffnen mancher Ziele und Kredite behoben
-- Pop-ups über Kamera und Spracheingabe behoben
-- Erneutes Hochladen desselben Fotos durch Cloud Sync nach Änderungen behoben
+    whatsNew: `- Geteilte Alben zu Gruppen mit eigenem Tab überarbeitet
+- Benachrichtigungstest bei der Einrichtung auf manchen Handys behoben
+- Falsch markierte Tabs auf der Albenseite behoben
 
-Was du heute kannst besorgen, das verschiebe nicht auf morgen.`,
+Klare Rechnung, lange Freundschaft.`,
   },
 
   fr: {
@@ -92,12 +89,11 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout d'une catégorie Expériences aux albums partagés
-- Correction d'un plantage à l'ouverture de certains objectifs et prêts
-- Correction des fenêtres qui couvraient l'appareil photo et la saisie vocale
-- Correction de Cloud Sync qui renvoyait la même photo après chaque modification
+    whatsNew: `- Refonte des albums partagés en Groupes avec leur propre onglet
+- Correction du test de notification sur certains téléphones
+- Correction des onglets de la page Albums qui surlignaient parfois le mauvais onglet
 
-Un point à temps en vaut cent.`,
+Les bons comptes font les bons amis.`,
   },
 
   es: {
@@ -114,12 +110,11 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió la categoría Experiencias a los álbumes compartidos
-- Se corrigió un cierre inesperado al abrir algunas metas y préstamos
-- Se corrigieron las ventanas que tapaban la cámara y la entrada por voz
-- Se corrigió que Cloud Sync volviera a subir la misma foto tras editar
+    whatsNew: `- Se renovaron los álbumes compartidos como Grupos con su propia pestaña
+- Se corrigió la prueba de notificaciones en algunos teléfonos
+- Se corrigieron las pestañas de Álbumes que a veces marcaban la incorrecta
 
-Más vale prevenir que curar.`,
+Cuentas claras, amistades largas.`,
   },
 
   pt: {
@@ -136,12 +131,11 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionada a categoria Experiências aos álbuns compartilhados
-- Corrigido um travamento ao abrir algumas metas e empréstimos
-- Corrigidas as janelas que cobriam a câmera e a entrada por voz
-- Corrigido o Cloud Sync enviando a mesma foto de novo após edições
+    whatsNew: `- Álbuns compartilhados reformulados como Grupos com aba própria
+- Corrigido o teste de notificação em alguns celulares
+- Corrigidas as abas da página Álbuns que às vezes destacavam a aba errada
 
-Mais vale prevenir do que remediar.`,
+Contas claras, amizades longas.`,
   },
 
   it: {
@@ -158,12 +152,11 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunta la categoria Esperienze agli album condivisi
-- Risolto un arresto anomalo all'apertura di alcuni obiettivi e prestiti
-- Risolte le finestre che coprivano la fotocamera e l'inserimento vocale
-- Risolto Cloud Sync che ricaricava la stessa foto dopo ogni modifica
+    whatsNew: `- Rinnovati gli album condivisi come Gruppi con una scheda propria
+- Risolto il test delle notifiche su alcuni telefoni
+- Risolte le schede della pagina Album che a volte evidenziavano quella sbagliata
 
-Un punto in tempo ne salva cento.`,
+Patti chiari, amicizia lunga.`,
   },
 
   nl: {
@@ -180,12 +173,11 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Categorie Belevenissen toegevoegd aan gedeelde albums
-- Crash bij het openen van sommige doelen en leningen opgelost
-- Pop-ups over de camera en spraakinvoer opgelost
-- Cloud Sync die dezelfde foto na bewerken opnieuw uploadde opgelost
+    whatsNew: `- Gedeelde albums vernieuwd tot Groepen met een eigen tabblad
+- Meldingstest bij het instellen op sommige telefoons opgelost
+- Tabbladen op de albumpagina die soms het verkeerde tabblad markeerden opgelost
 
-Voorkomen is beter dan genezen.`,
+Goede afspraken maken goede vrienden.`,
   },
 
   ru: {
@@ -202,12 +194,11 @@ Voorkomen is beter dan genezen.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлена категория «Впечатления» в общие альбомы
-- Исправлен сбой при открытии некоторых целей и кредитов
-- Исправлено перекрытие камеры и голосового ввода всплывающими окнами
-- Исправлена повторная загрузка того же фото в Cloud Sync после правок
+    whatsNew: `- Общие альбомы переработаны в Группы с отдельной вкладкой
+- Исправлена проверка уведомлений на некоторых телефонах
+- Исправлены вкладки страницы альбомов, иногда выделявшие не ту вкладку
 
-Дорога ложка к обеду.`,
+Дружба дружбой, а денежки врозь.`,
   },
 
   ja: {
@@ -224,12 +215,11 @@ Voorkomen is beter dan genezen.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 共有アルバムに「体験」カテゴリを追加しました
-- 一部の目標とローンを開くとアプリが落ちる問題を修正しました
-- ポップアップがカメラや音声入力に重なる問題を修正しました
-- 編集後にCloud Syncが同じ写真を再アップロードする問題を修正しました
+    whatsNew: `- 共有アルバムを専用タブ付きのグループに刷新しました
+- 一部の端末で通知設定のテストが正しく動かない問題を修正しました
+- アルバムページのタブが違うタブを選択表示することがある問題を修正しました
 
-今日の一針、明日の十針。`,
+親しき仲にも礼儀あり。`,
   },
 
   ko: {
@@ -246,12 +236,11 @@ Voorkomen is beter dan genezen.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 공유 앨범에 체험 카테고리를 추가했습니다
-- 일부 목표와 대출을 열 때 앱이 종료되는 문제를 수정했습니다
-- 팝업이 카메라와 음성 입력을 가리는 문제를 수정했습니다
-- 편집 후 Cloud Sync가 같은 사진을 다시 업로드하는 문제를 수정했습니다
+    whatsNew: `- 공유 앨범을 전용 탭이 있는 그룹으로 새롭게 바꿨습니다
+- 일부 휴대폰에서 알림 설정 테스트 문제를 수정했습니다
+- 앨범 페이지 탭이 가끔 다른 탭을 표시하는 문제를 수정했습니다
 
-호미로 막을 것을 가래로 막지 마라.`,
+셈은 정확하게, 우정은 오래도록.`,
   },
 
   hi: {
@@ -268,12 +257,11 @@ Voorkomen is beter dan genezen.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- साझा एल्बम में अनुभव श्रेणी जोड़ी गई
-- कुछ लक्ष्य और लोन खोलने पर ऐप क्रैश होने की समस्या ठीक की गई
-- पॉप-अप के कैमरा और वॉइस एंट्री को ढकने की समस्या ठीक की गई
-- संपादन के बाद Cloud Sync के वही फ़ोटो दोबारा अपलोड करने की समस्या ठीक की गई
+    whatsNew: `- साझा एल्बम को अपने टैब वाले समूह में बदला गया
+- कुछ फ़ोन पर सूचना सेटअप टेस्ट की समस्या ठीक की गई
+- एल्बम पेज के टैब कभी-कभी गलत टैब दिखाने की समस्या ठीक की गई
 
-समय पर लगा एक टाँका नौ टाँके बचाता है।`,
+हिसाब साफ़, दोस्ती पक्की।`,
   },
 
   id: {
@@ -290,12 +278,11 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan kategori Pengalaman ke album bersama
-- Memperbaiki aplikasi tertutup saat membuka beberapa target dan pinjaman
-- Memperbaiki pop-up yang menutupi kamera dan input suara
-- Memperbaiki Cloud Sync yang mengunggah ulang foto yang sama setelah diedit
+    whatsNew: `- Memperbarui album bersama menjadi Grup dengan tab sendiri
+- Memperbaiki tes notifikasi saat penyiapan di beberapa ponsel
+- Memperbaiki tab halaman Album yang kadang menyorot tab yang salah
 
-Sedia payung sebelum hujan.`,
+Hitungan jelas, persahabatan langgeng.`,
   },
 
   tr: {
@@ -312,12 +299,11 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Paylaşılan albümlere Deneyimler kategorisi eklendi
-- Bazı hedefler ve krediler açılırken oluşan çökme düzeltildi
-- Kamerayı ve sesli girişi kapatan açılır pencereler düzeltildi
-- Cloud Sync'in düzenlemeden sonra aynı fotoğrafı yeniden yüklemesi düzeltildi
+    whatsNew: `- Paylaşılan albümler kendi sekmesi olan Gruplar olarak yenilendi
+- Bazı telefonlarda bildirim kurulum testi düzeltildi
+- Albümler sayfasındaki sekmelerin bazen yanlış sekmeyi vurgulaması düzeltildi
 
-Bugünün işini yarına bırakma.`,
+Dostluk başka, alışveriş başka.`,
   },
 
   vi: {
@@ -334,12 +320,11 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm danh mục Trải nghiệm cho album chung
-- Khắc phục lỗi ứng dụng bị thoát khi mở một số mục tiêu và khoản vay
-- Khắc phục lỗi cửa sổ bật lên che camera và nhập bằng giọng nói
-- Khắc phục lỗi Cloud Sync tải lại cùng một ảnh sau khi chỉnh sửa
+    whatsNew: `- Làm mới album chung thành Nhóm với thẻ riêng
+- Khắc phục lỗi kiểm tra thông báo trên một số điện thoại
+- Khắc phục lỗi thẻ trang Album đôi khi đánh dấu sai thẻ
 
-Phòng bệnh hơn chữa bệnh.`,
+Tiền bạc phân minh, ái tình dứt khoát.`,
   },
 
   th: {
@@ -356,12 +341,11 @@ Phòng bệnh hơn chữa bệnh.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มหมวดหมู่ประสบการณ์ในอัลบั้มที่แชร์
-- แก้ไขแอปปิดตัวเมื่อเปิดเป้าหมายและเงินกู้บางรายการ
-- แก้ไขป๊อปอัปที่บังกล้องและการป้อนด้วยเสียง
-- แก้ไข Cloud Sync ที่อัปโหลดรูปเดิมซ้ำหลังแก้ไข
+    whatsNew: `- ปรับโฉมอัลบั้มที่แชร์เป็นกลุ่มพร้อมแท็บของตัวเอง
+- แก้ไขการทดสอบการแจ้งเตือนในโทรศัพท์บางรุ่น
+- แก้ไขแท็บหน้าอัลบั้มที่บางครั้งไฮไลต์ผิดแท็บ
 
-กันไว้ดีกว่าแก้`,
+บัญชีชัดเจน มิตรภาพยืนยาว`,
   },
 
   pl: {
@@ -378,12 +362,11 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano kategorię Atrakcje do udostępnionych albumów
-- Naprawiono awarię przy otwieraniu niektórych celów i kredytów
-- Naprawiono okna zasłaniające aparat i wprowadzanie głosowe
-- Naprawiono ponowne wysyłanie tego samego zdjęcia przez Cloud Sync po edycji
+    whatsNew: `- Odświeżono udostępnione albumy jako Grupy z własną kartą
+- Naprawiono test powiadomień na niektórych telefonach
+- Naprawiono karty strony Albumy czasem podświetlające złą kartę
 
-Lepiej zapobiegać niż leczyć.`,
+Czyste rachunki, długa przyjaźń.`,
   },
 
   uk: {
@@ -400,12 +383,11 @@ Lepiej zapobiegać niż leczyć.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано категорію «Враження» до спільних альбомів
-- Виправлено збій під час відкриття деяких цілей і кредитів
-- Виправлено перекриття камери та голосового введення спливними вікнами
-- Виправлено повторне завантаження того самого фото в Cloud Sync після змін
+    whatsNew: `- Спільні альбоми перетворено на Групи з окремою вкладкою
+- Виправлено перевірку сповіщень на деяких телефонах
+- Виправлено вкладки сторінки альбомів, які іноді виділяли не ту вкладку
 
-Краще запобігти, ніж лікувати.`,
+Дружба дружбою, а гроші нарізно.`,
   },
 
   sv: {
@@ -422,12 +404,11 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till kategorin Upplevelser i delade album
-- Åtgärdade en krasch när vissa mål och lån öppnades
-- Åtgärdade popup-fönster som täckte kameran och röstinmatningen
-- Åtgärdade att Cloud Sync laddade upp samma foto igen efter ändringar
+    whatsNew: `- Gjorde om delade album till Grupper med en egen flik
+- Åtgärdade aviseringstestet vid konfigurering på vissa telefoner
+- Åtgärdade flikarna på albumsidan som ibland markerade fel flik
 
-Bättre förebygga än bota.`,
+Klara räkningar ger goda vänner.`,
   },
 
   nb: {
@@ -444,12 +425,11 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til kategorien Opplevelser i delte album
-- Rettet et krasj ved åpning av enkelte mål og lån
-- Rettet popup-vinduer som dekket kameraet og taleinndata
-- Rettet at Cloud Sync lastet opp samme bilde på nytt etter endringer
+    whatsNew: `- Fornyet delte album til Grupper med egen fane
+- Rettet varslingstesten ved oppsett på enkelte telefoner
+- Rettet fanene på albumsiden som noen ganger markerte feil fane
 
-Bedre føre var enn etter snar.`,
+Klare regnskap gir gode venner.`,
   },
 
   da: {
@@ -466,12 +446,11 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede kategorien Oplevelser til delte album
-- Rettede et nedbrud ved åbning af visse mål og lån
-- Rettede pop op-vinduer der dækkede kameraet og stemmeindtastning
-- Rettede at Cloud Sync uploadede samme foto igen efter ændringer
+    whatsNew: `- Fornyede delte album til Grupper med egen fane
+- Rettede notifikationstesten ved opsætning på visse telefoner
+- Rettede fanerne på albumsiden der nogle gange markerede den forkerte fane
 
-Bedre forebygge end helbrede.`,
+Klare regnskaber giver gode venner.`,
   },
 
   ms: {
@@ -488,12 +467,11 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah kategori Pengalaman pada album kongsi
-- Membaiki aplikasi tertutup semasa membuka sesetengah matlamat dan pinjaman
-- Membaiki tetingkap timbul yang menutup kamera dan input suara
-- Membaiki Cloud Sync yang memuat naik semula foto yang sama selepas disunting
+    whatsNew: `- Menambah baik album kongsi menjadi Kumpulan dengan tab sendiri
+- Membaiki ujian pemberitahuan semasa persediaan pada sesetengah telefon
+- Membaiki tab halaman Album yang kadangkala menyerlahkan tab yang salah
 
-Sediakan payung sebelum hujan.`,
+Kira-kira jelas, persahabatan kekal.`,
   },
 
   fil: {
@@ -510,12 +488,11 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng kategoryang Mga Karanasan sa mga shared na album
-- Inayos ang pag-crash kapag binubuksan ang ilang goal at loan
-- Inayos ang mga pop-up na tumatakip sa camera at voice input
-- Inayos ang Cloud Sync na muling nag-a-upload ng parehong larawan pagkatapos mag-edit
+    whatsNew: `- Binago ang mga shared na album bilang Mga Grupo na may sariling tab
+- Inayos ang notification test sa setup sa ilang telepono
+- Inayos ang mga tab ng Albums page na minsang nagha-highlight ng maling tab
 
-Nasa huli ang pagsisisi.`,
+Malinaw na usapan, matibay na pagkakaibigan.`,
   },
 
 };
