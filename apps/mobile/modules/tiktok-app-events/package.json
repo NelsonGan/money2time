@@ -1,0 +1,8 @@
+{
+  "name": "tiktok-app-events",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TikTok app events (install and app launch) for ad measurement, TikTok Business SDK",
+  "main": "index.ts",
+  "license": "UNLICENSED"
+}

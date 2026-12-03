@@ -262,6 +262,7 @@ import { subscribeOpenScanReview } from '~/services/scanReviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
 import { requestOpenTab, subscribeOpenTabRequest } from '~/services/tabNavigation';
+import { startTikTokAppEvents } from '~/services/tiktokAppEvents';
 import {
   requestOpenTransactionsAfterSave,
   subscribeEditTransaction,
@@ -291,9 +292,10 @@ import { markSplashHidden, whenSplashHidden } from '~/utils/splashState';
 // JavaScript errors, unhandled rejections and native crashes) covers startup.
 // Its options, and why each is set, live in services/posthog.native.
 initPostHog();
-// Meta's install and app-launch events for ad measurement; services/metaAppEvents
-// decides whether this launch may send them.
+// Meta's and TikTok's install and app-launch events for ad measurement;
+// services/adMeasurement decides whether this launch may send them.
 startMetaAppEvents();
+startTikTokAppEvents();
 
 type MainTab = TabName;
 

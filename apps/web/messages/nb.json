@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Personvernerklæring",
-    "lastUpdated": "Sist oppdatert: 2. desember 2026",
+    "lastUpdated": "Sist oppdatert: 3. desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Oversikt",
         "paragraphs": [
           "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av Money2Time-teamet (vi, oss). Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (groups.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
-          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook og Instagram, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri transaksjonene eller andre økonomiske opplysninger du registrerer i appen."
+          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook, Instagram og TikTok, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri transaksjonene eller andre økonomiske opplysninger du registrerer i appen."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Tilfeldig app-ID",
             "paragraphs": [
-              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Når RevenueCat rapporterer en prøveperiode eller et kjøp til Meta, sender den bare en tilslørt (hashet) form av den, som beskrevet under Annonsemåling. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
+              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Når RevenueCat rapporterer en prøveperiode eller et kjøp til Meta, sender den bare en tilslørt (hashet) form av den. TikTok mottar på samme måte bare en hashet form av den, fra TikToks programvare i appen og fra serverne våre når de rapporterer en gratis prøveperiode som har gått over til et betalt abonnement. Begge deler er beskrevet under Annonsemåling. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
             ]
           },
           {
@@ -443,7 +443,9 @@
             "title": "Annonsemåling",
             "paragraphs": [
               "Vi annonserer Money2Time på Facebook og Instagram. For å telle hvor mange installasjoner disse annonsene gir, inneholder appen på iOS og Android Metas programvare for apphendelser (app events), som forteller Meta når appen installeres og åpnes. Meta mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, tidssone og IP-adresse, og en identifikator som Metas programvare oppretter i appen. På Android kan programvaren også lese attribusjons-ID-en til Facebook-appen på enheten din og installasjonshenvisningen (install referrer) fra Google Play, slik at Meta kan se om installasjonen kom etter en av annonsene våre. Når du starter en gratis prøveperiode eller kjøper Money2Time Pro, forteller abonnementsleverandøren vår RevenueCat også Meta om det: om det var en prøveperiode, et abonnement, en fornyelse eller et engangskjøp, prisen, valutaen og produktet, identifikatoren som Metas programvare opprettet i appen, enhetens IP-adresse og, på iOS, appens leverandør-ID (vendor identifier), og en tilslørt (hashet) form av den tilfeldige app-identifikatoren din, slik at Meta kan se om kjøpet kom etter en av annonsene våre.",
-              "Meta mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Verken appen eller RevenueCat sender disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
+              "Meta mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Verken appen eller RevenueCat sender disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits.",
+              "Vi annonserer også Money2Time på TikTok. På samme måte inneholder appen på iOS og Android TikToks programvare for apphendelser (app events), som forteller TikTok når appen installeres og åpnes. TikTok mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, skjermstørrelse og nettverksadresse og, på iOS, appens leverandør-ID (vendor identifier), sammen med en identifikator som TikToks programvare oppretter i appen, og en tilslørt (hashet) form av den tilfeldige app-identifikatoren din. På Android kan programvaren også lese installasjonshenvisningen (install referrer) fra Google Play. Når du starter en gratis prøveperiode eller kjøper Money2Time Pro, forteller appen TikTok om det: om det var en prøveperiode, et abonnement eller et engangskjøp, prisen, valutaen og produktet. Når en gratis prøveperiode går over til et betalt abonnement, noe som vanligvis skjer mens appen er lukket, er det i stedet serverne våre som forteller TikTok om det, med prisen, valutaen og produktet, den samme hashede tilfeldige app-identifikatoren og, på iOS, enhetens IP-adresse og appens leverandør-ID. Uansett kan TikTok se om kjøpet kom etter en av annonsene våre.",
+              "TikTok mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. På iOS måler TikTok installasjoner fra sine annonser gjennom Apples SKAdNetwork. TikTok behandler disse dataene i henhold til sine egne vilkår og TikTok Privacy Policy. Verken appen eller serverne våre sender TikTok disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
             ]
           },
           {
@@ -493,7 +495,7 @@
         "title": "4. Kjøp i appen og abonnementer",
         "paragraphs": [
           "Appen tilbyr et valgfritt premiumabonnement (Pro) som administreres gjennom RevenueCat. Betaling behandles av Apple eller Google. Vi mottar eller lagrer aldri betalingsinformasjonen din, kredittkortopplysninger eller passord for Apple ID/Google-konto.",
-          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på. På en enhet der appen sender data for annonsemåling til Meta, mottar RevenueCat også identifikatoren som Metas programvare opprettet i appen, og, på iOS, appens leverandør-ID, slik at den kan rapportere prøveperioder og kjøp til Meta som beskrevet under Annonsemåling."
+          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på. På en enhet der appen sender data for annonsemåling til Meta, mottar RevenueCat også identifikatoren som Metas programvare opprettet i appen, og, på iOS, appens leverandør-ID, slik at den kan rapportere prøveperioder og kjøp til Meta som beskrevet under Annonsemåling. På en enhet der appen sender data for annonsemåling til TikTok, sender RevenueCat også detaljene om en gratis prøveperiode som går over til et betalt abonnement, videre til serverne våre, som rapporterer den til TikTok som beskrevet under Annonsemåling."
         ]
       },
       {
@@ -537,7 +539,7 @@
       {
         "title": "8. Oppbevaring av data",
         "paragraphs": [
-          "Data på enheten din blir værende til du sletter dem eller avinstallerer appen. Kontoinformasjon, Cloud Sync-kopien din og bildene dine på serverne våre beholdes til du sletter kontoen din. Data for delte regnskap og album beholdes så lenge gruppen finnes. Data for live inntjening slettes når du slår funksjonen av, og senest 45 dager etter at appen sist bekreftet dem. Innloggingsøkter varer i opptil ett år og fornyes mens du bruker dem. Kvitterings- og varseltekster som sendes til AI-behandling, lagres ikke av oss. Analysedata beholdes i opptil 14 måneder i Google Analytics og i henhold til innstillingene våre for oppbevaring i PostHog. Meta beholder data om annonsemåling i henhold til sine egne vilkår. Tilkoblingsopplysninger som IP-adresser beholdes en kort stund i loggene til tjenesteleverandørene våre."
+          "Data på enheten din blir værende til du sletter dem eller avinstallerer appen. Kontoinformasjon, Cloud Sync-kopien din og bildene dine på serverne våre beholdes til du sletter kontoen din. Data for delte regnskap og album beholdes så lenge gruppen finnes. Data for live inntjening slettes når du slår funksjonen av, og senest 45 dager etter at appen sist bekreftet dem. Innloggingsøkter varer i opptil ett år og fornyes mens du bruker dem. Kvitterings- og varseltekster som sendes til AI-behandling, lagres ikke av oss. Analysedata beholdes i opptil 14 måneder i Google Analytics og i henhold til innstillingene våre for oppbevaring i PostHog. Meta og TikTok beholder data om annonsemåling i henhold til sine egne vilkår. Tilkoblingsopplysninger som IP-adresser beholdes en kort stund i loggene til tjenesteleverandørene våre."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Du har full kontroll over dataene dine. Tilbakestill data i Innstillinger sletter permanent kontoene, kategoriene og transaksjonene dine fra enheten din, og fra Cloud Sync-kopien din hvis Cloud Sync er på. Avinstallering av appen fjerner den lokale databasen fra enheten din, men ikke sikkerhetskopiene dine i Google Drive eller iCloud, eller kontoen din.",
           "For å slette kontoen din åpner du Konto-siden i appen og velger Slett konto. Dette sletter permanent kontoinformasjonen din, Cloud Sync-kopien din, alle bildene du har lagret hos oss og de delte regnskapene og albumene du eier, og tilbakekaller appens Apple-pålogging. Når du kobler en nettleser fra Web-dashbordet, slettes kopien den har lagret: umiddelbart hvis du kobler fra i nettleseren, og neste gang den kobler til hvis du kobler fra i appen.",
-          "Sletting av dataene dine sletter ikke abonnementsopplysningene dine hos Apple eller Google, analysedata som tidligere er sendt til PostHog og Google Analytics for Firebase, eller data om annonsemåling som tidligere er sendt til Meta. For å be om sletting av analysedata kan du kontakte oss på e-postadressen nedenfor. Du finner alle trinnene på {dataDeletion}."
+          "Sletting av dataene dine sletter ikke abonnementsopplysningene dine hos Apple eller Google, analysedata som tidligere er sendt til PostHog og Google Analytics for Firebase, eller data om annonsemåling som tidligere er sendt til Meta eller TikTok. For å be om sletting av analysedata kan du kontakte oss på e-postadressen nedenfor. Du finner alle trinnene på {dataDeletion}."
         ]
       },
       {
@@ -574,6 +576,11 @@
               "Meta (Facebook og Instagram)",
               "Måling av installasjoner og kjøp fra annonsene våre",
               "Installasjoner og åpninger av appen, prøveperioder og kjøp med prisen, enhetsinformasjon som modell, operativsystem og IP-adresse, en identifikator opprettet av Metas programvare, en hashet tilfeldig app-ID"
+            ],
+            [
+              "TikTok",
+              "Måling av installasjoner og kjøp fra annonsene våre",
+              "Installasjoner og åpninger av appen, prøveperioder og kjøp med prisen, enhetsinformasjon som modell, operativsystem og nettverksadresse, en identifikator opprettet av TikToks programvare, en hashet tilfeldig app-ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

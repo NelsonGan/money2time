@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Datenschutzerklärung",
-    "lastUpdated": "Letzte Aktualisierung: 2. Dezember 2026",
+    "lastUpdated": "Letzte Aktualisierung: 3. Dezember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Überblick",
         "paragraphs": [
           "Money2Time (die App) ist eine persönliche Finanz-App, die deine Ausgaben auf Basis deines Stundenlohns in Zeitäquivalente umrechnet. Sie wird vom Money2Time-Team (wir, uns) betrieben. Diese Erklärung erläutert, welche Daten die App, money2time.com, das Web-Dashboard (app.money2time.com) und geteilte Alben im Web (groups.money2time.com) erheben, wie sie verwendet, gespeichert und weitergegeben werden und welche Wahlmöglichkeiten und Rechte du in Bezug auf diese Daten hast.",
-          "Wir verkaufen deine personenbezogenen Daten und Finanzdaten nicht und wir zeigen keine Werbung an. Wir verwenden Daten nur auf eine Weise für Werbung: um unsere eigenen Anzeigen auf Facebook und Instagram zu messen, wie unten unter „Anzeigenmessung“ beschrieben, und dazu gehören niemals die Transaktionen oder anderen Finanzaufzeichnungen, die du in der App führst."
+          "Wir verkaufen deine personenbezogenen Daten und Finanzdaten nicht und wir zeigen keine Werbung an. Wir verwenden Daten nur auf eine Weise für Werbung: um unsere eigenen Anzeigen auf Facebook, Instagram und TikTok zu messen, wie unten unter „Anzeigenmessung“ beschrieben, und dazu gehören niemals die Transaktionen oder anderen Finanzaufzeichnungen, die du in der App führst."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Zufällige App-ID",
             "paragraphs": [
-              "Beim ersten Start erzeugt die App eine zufällige eindeutige Kennung, die mit m2t_ beginnt. Sie wird für Produktanalysen und die Abonnementverwaltung an PostHog, Google Analytics for Firebase und RevenueCat übermittelt sowie an jeden Browser, den du mit dem Web-Dashboard verknüpfst und dessen Nutzungsanalyse sie ebenfalls verwendet. Wenn RevenueCat Meta einen Testzeitraum oder Kauf meldet, sendet es nur eine verschleierte (gehashte) Form davon, wie unter „Anzeigenmessung“ beschrieben. Wenn du dich anmeldest, verknüpfen wir sie auf unseren Servern mit deinem Konto; deinen Namen und deine E-Mail-Adresse senden wir nicht an unsere Analyseanbieter."
+              "Beim ersten Start erzeugt die App eine zufällige eindeutige Kennung, die mit m2t_ beginnt. Sie wird für Produktanalysen und die Abonnementverwaltung an PostHog, Google Analytics for Firebase und RevenueCat übermittelt sowie an jeden Browser, den du mit dem Web-Dashboard verknüpfst und dessen Nutzungsanalyse sie ebenfalls verwendet. Wenn RevenueCat Meta einen Testzeitraum oder Kauf meldet, sendet es nur eine verschleierte (gehashte) Form davon. Auch TikTok erhält nur eine gehashte Form davon, von der Software von TikTok in der App und von unseren Servern, wenn diese einen kostenlosen Testzeitraum melden, der in ein kostenpflichtiges Abonnement übergegangen ist. Beides ist unter „Anzeigenmessung“ beschrieben. Wenn du dich anmeldest, verknüpfen wir sie auf unseren Servern mit deinem Konto; deinen Namen und deine E-Mail-Adresse senden wir nicht an unsere Analyseanbieter."
             ]
           },
           {
@@ -443,7 +443,9 @@
             "title": "Anzeigenmessung",
             "paragraphs": [
               "Wir bewerben Money2Time auf Facebook und Instagram. Um zu zählen, wie viele Installationen diese Anzeigen bringen, enthält die App unter iOS und Android die App-Events-Software von Meta, die Meta mitteilt, wann die App installiert und geöffnet wird. Meta erhält außerdem technische Informationen über dein Gerät, etwa Modell, Betriebssystem, Sprache, Zeitzone und IP-Adresse, sowie eine Kennung, die die Software von Meta in der App erzeugt. Unter Android kann die Software außerdem die Attributionskennung der Facebook-App auf deinem Gerät und den Google Play Install Referrer auslesen, damit Meta erkennen kann, ob die Installation auf eine unserer Anzeigen folgte. Wenn du einen kostenlosen Testzeitraum startest oder Money2Time Pro kaufst, teilt auch unser Abonnementanbieter RevenueCat dies Meta mit: ob es ein Testzeitraum, ein Abonnement, eine Verlängerung oder ein einmaliger Kauf war, Preis, Währung und Produkt, die Kennung, die die Software von Meta in der App erzeugt hat, die IP-Adresse deines Geräts und unter iOS die Anbieterkennung (Vendor ID) der App sowie eine verschleierte (gehashte) Form deiner zufälligen App-ID, damit Meta erkennen kann, ob der Kauf auf eine unserer Anzeigen folgte.",
-              "Meta erhält weder die Werbe-ID deines Geräts noch deinen Namen oder deine E-Mail-Adresse, die Transaktionen oder anderen Finanzaufzeichnungen, die du in der App führst, oder irgendetwas, das du eingibst, und wir verwenden diese Daten nicht, um dir Werbung anzuzeigen. Die App fragt unter iOS nicht nach der Erlaubnis, dich zu tracken, daher misst Meta Installationen unter iOS nur über Apples SKAdNetwork und Metas Aggregated Event Measurement, die Ergebnisse in aggregierter Form melden. Meta verarbeitet diese Daten gemäß seinen eigenen Bedingungen und der Meta Privacy Policy. Weder die App noch RevenueCat sendet diese Daten für ein Gerät, dessen Region auf ein Land im Europäischen Wirtschaftsraum, das Vereinigte Königreich oder die Schweiz eingestellt ist."
+              "Meta erhält weder die Werbe-ID deines Geräts noch deinen Namen oder deine E-Mail-Adresse, die Transaktionen oder anderen Finanzaufzeichnungen, die du in der App führst, oder irgendetwas, das du eingibst, und wir verwenden diese Daten nicht, um dir Werbung anzuzeigen. Die App fragt unter iOS nicht nach der Erlaubnis, dich zu tracken, daher misst Meta Installationen unter iOS nur über Apples SKAdNetwork und Metas Aggregated Event Measurement, die Ergebnisse in aggregierter Form melden. Meta verarbeitet diese Daten gemäß seinen eigenen Bedingungen und der Meta Privacy Policy. Weder die App noch RevenueCat sendet diese Daten für ein Gerät, dessen Region auf ein Land im Europäischen Wirtschaftsraum, das Vereinigte Königreich oder die Schweiz eingestellt ist.",
+              "Wir bewerben Money2Time auch auf TikTok. Ebenso enthält die App unter iOS und Android die App-Events-Software von TikTok, die TikTok mitteilt, wann die App installiert und geöffnet wird. TikTok erhält außerdem technische Informationen über dein Gerät, etwa Modell, Betriebssystem, Sprache, Bildschirmgröße und Netzwerkadresse sowie unter iOS die Anbieterkennung (Vendor ID) der App, zusammen mit einer Kennung, die die Software von TikTok in der App erzeugt, und einer verschleierten (gehashten) Form deiner zufälligen App-ID. Unter Android kann die Software außerdem den Google Play Install Referrer auslesen. Wenn du einen kostenlosen Testzeitraum startest oder Money2Time Pro kaufst, teilt die App dies TikTok mit: ob es ein Testzeitraum, ein Abonnement oder ein einmaliger Kauf war, Preis, Währung und Produkt. Wenn ein kostenloser Testzeitraum in ein kostenpflichtiges Abonnement übergeht, was meist geschieht, während die App geschlossen ist, teilen stattdessen unsere Server dies TikTok mit, mit Preis, Währung und Produkt, derselben gehashten zufälligen App-ID und unter iOS der IP-Adresse deines Geräts und der Anbieterkennung der App. In beiden Fällen kann TikTok erkennen, ob der Kauf auf eine unserer Anzeigen folgte.",
+              "TikTok erhält weder die Werbe-ID deines Geräts noch deinen Namen oder deine E-Mail-Adresse, die Transaktionen oder anderen Finanzaufzeichnungen, die du in der App führst, oder irgendetwas, das du eingibst, und wir verwenden diese Daten nicht, um dir Werbung anzuzeigen. Unter iOS misst TikTok Installationen durch seine Anzeigen über Apples SKAdNetwork. TikTok verarbeitet diese Daten gemäß seinen eigenen Bedingungen und der TikTok Privacy Policy. Weder die App noch unsere Server senden TikTok diese Daten für ein Gerät, dessen Region auf ein Land im Europäischen Wirtschaftsraum, das Vereinigte Königreich oder die Schweiz eingestellt ist."
             ]
           },
           {
@@ -493,7 +495,7 @@
         "title": "4. In-App-Käufe & Abonnements",
         "paragraphs": [
           "Die App bietet ein optionales Premium-Abonnement (Pro), das über RevenueCat verwaltet wird. Die Zahlung wird von Apple oder Google verarbeitet. Wir erhalten oder speichern niemals deine Zahlungsinformationen, Kreditkartendaten oder Passwörter für Apple ID/Google-Konto.",
-          "RevenueCat erhält deinen Abonnementstatus, die Produktkennung und das Ablaufdatum, um deine Berechtigungen zu verwalten, verknüpft mit der zufälligen App-ID. Wenn du dich anmeldest, prüfen unsere Server deinen Pro-Status bei RevenueCat, damit er auf all deinen angemeldeten Handys gilt. Auf einem Gerät, auf dem die App Daten zur Anzeigenmessung an Meta sendet, erhält RevenueCat außerdem die Kennung, die die Software von Meta in der App erzeugt hat, und unter iOS die Anbieterkennung der App, damit es Testzeiträume und Käufe wie unter „Anzeigenmessung“ beschrieben an Meta melden kann."
+          "RevenueCat erhält deinen Abonnementstatus, die Produktkennung und das Ablaufdatum, um deine Berechtigungen zu verwalten, verknüpft mit der zufälligen App-ID. Wenn du dich anmeldest, prüfen unsere Server deinen Pro-Status bei RevenueCat, damit er auf all deinen angemeldeten Handys gilt. Auf einem Gerät, auf dem die App Daten zur Anzeigenmessung an Meta sendet, erhält RevenueCat außerdem die Kennung, die die Software von Meta in der App erzeugt hat, und unter iOS die Anbieterkennung der App, damit es Testzeiträume und Käufe wie unter „Anzeigenmessung“ beschrieben an Meta melden kann. Auf einem Gerät, auf dem die App Daten zur Anzeigenmessung an TikTok sendet, gibt RevenueCat außerdem die Details eines kostenlosen Testzeitraums, der in ein kostenpflichtiges Abonnement übergeht, an unsere Server weiter, die ihn wie unter „Anzeigenmessung“ beschrieben an TikTok melden."
         ]
       },
       {
@@ -537,7 +539,7 @@
       {
         "title": "8. Datenaufbewahrung",
         "paragraphs": [
-          "Daten auf deinem Gerät bleiben erhalten, bis du sie löschst oder die App deinstallierst. Kontoinformationen, deine Cloud-Sync-Kopie und deine Bilder auf unseren Servern werden aufbewahrt, bis du dein Konto löschst. Daten geteilter Bücher und Alben werden aufbewahrt, solange die Gruppe besteht. Daten zum Live-Verdienst werden gelöscht, wenn du ihn ausschaltest, spätestens aber 45 Tage nachdem die App sie zuletzt bestätigt hat. Anmeldesitzungen gelten bis zu ein Jahr und verlängern sich, während du sie nutzt. Beleg- und Benachrichtigungstexte, die zur KI-Verarbeitung gesendet werden, werden von uns nicht gespeichert. Analysedaten werden in Google Analytics bis zu 14 Monate und in PostHog gemäß unseren Aufbewahrungseinstellungen aufbewahrt. Meta bewahrt Daten zur Anzeigenmessung gemäß seinen eigenen Bedingungen auf. Verbindungsdaten wie IP-Adressen werden kurzzeitig in den Protokollen unserer Dienstleister gespeichert."
+          "Daten auf deinem Gerät bleiben erhalten, bis du sie löschst oder die App deinstallierst. Kontoinformationen, deine Cloud-Sync-Kopie und deine Bilder auf unseren Servern werden aufbewahrt, bis du dein Konto löschst. Daten geteilter Bücher und Alben werden aufbewahrt, solange die Gruppe besteht. Daten zum Live-Verdienst werden gelöscht, wenn du ihn ausschaltest, spätestens aber 45 Tage nachdem die App sie zuletzt bestätigt hat. Anmeldesitzungen gelten bis zu ein Jahr und verlängern sich, während du sie nutzt. Beleg- und Benachrichtigungstexte, die zur KI-Verarbeitung gesendet werden, werden von uns nicht gespeichert. Analysedaten werden in Google Analytics bis zu 14 Monate und in PostHog gemäß unseren Aufbewahrungseinstellungen aufbewahrt. Meta und TikTok bewahren Daten zur Anzeigenmessung gemäß ihren eigenen Bedingungen auf. Verbindungsdaten wie IP-Adressen werden kurzzeitig in den Protokollen unserer Dienstleister gespeichert."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Du hast die volle Kontrolle über deine Daten. „Daten zurücksetzen“ in den Einstellungen löscht deine Konten, Kategorien und Transaktionen dauerhaft von deinem Gerät und, wenn Cloud Sync aktiviert ist, auch aus deiner Cloud-Sync-Kopie. Durch das Deinstallieren der App wird die lokale Datenbank von deinem Gerät entfernt, nicht aber deine Backups in Google Drive oder iCloud oder dein Konto.",
           "Um dein Konto zu löschen, öffne in der App die Seite „Konto“ und wähle „Konto löschen“. Dadurch werden deine Kontoinformationen, deine Cloud-Sync-Kopie, alle Bilder, die du bei uns gespeichert hast, sowie die geteilten Bücher und Alben, deren Eigentümer du bist, dauerhaft gelöscht, und die Anmeldung mit Apple für die App wird widerrufen. Wenn du die Verknüpfung eines Browsers mit dem Web-Dashboard aufhebst, wird die Kopie gelöscht, die er speichert: sofort, wenn du die Verknüpfung im Browser aufhebst, und beim nächsten Verbindungsaufbau, wenn du sie in der App aufhebst.",
-          "Das Löschen deiner Daten löscht weder deine bei Apple oder Google gespeicherten Abonnementdaten noch Analysedaten, die zuvor an PostHog und Google Analytics for Firebase gesendet wurden, noch Daten zur Anzeigenmessung, die zuvor an Meta gesendet wurden. Um die Löschung von Analysedaten zu beantragen, kontaktiere uns unter der unten angegebenen E-Mail-Adresse. Auf unserer {dataDeletion} findest du alle Schritte."
+          "Das Löschen deiner Daten löscht weder deine bei Apple oder Google gespeicherten Abonnementdaten noch Analysedaten, die zuvor an PostHog und Google Analytics for Firebase gesendet wurden, noch Daten zur Anzeigenmessung, die zuvor an Meta oder TikTok gesendet wurden. Um die Löschung von Analysedaten zu beantragen, kontaktiere uns unter der unten angegebenen E-Mail-Adresse. Auf unserer {dataDeletion} findest du alle Schritte."
         ]
       },
       {
@@ -574,6 +576,11 @@
               "Meta (Facebook und Instagram)",
               "Messung von Installationen und Käufen über unsere Anzeigen",
               "App-Installationen und -Starts, Testzeiträume und Käufe mit ihrem Preis, Geräteinformationen wie Modell, Betriebssystem und IP-Adresse, eine von der Software von Meta erzeugte Kennung, eine gehashte zufällige App-ID"
+            ],
+            [
+              "TikTok",
+              "Messung von Installationen und Käufen über unsere Anzeigen",
+              "App-Installationen und -Starts, Testzeiträume und Käufe mit ihrem Preis, Geräteinformationen wie Modell, Betriebssystem und Netzwerkadresse, eine von der Software von TikTok erzeugte Kennung, eine gehashte zufällige App-ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

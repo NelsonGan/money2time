@@ -28,6 +28,7 @@ import type {
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
 import { DEV_MOCK_OFFERING, isRevenueCatCustomerStateActive } from './revenueCat.shared';
+import { getTikTokAttribution, reportTikTokPurchase, type TikTokPurchase } from './tiktokAppEvents';
 
 export * from './revenueCat.shared';
 
@@ -91,6 +92,8 @@ let firebaseAttributeSignature: string | null = null;
 let firebaseSyncedSignature: string | null = null;
 let metaAttributeSignature: string | null = null;
 let metaSyncedSignature: string | null = null;
+let tiktokAttributeSignature: string | null = null;
+let tiktokSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
 
 export function setRevenueCatAppUserId(appUserId: string | null) {
@@ -156,6 +159,19 @@ async function uploadAnalyticsAttributes(
   }
 }
 
+/**
+ * On iOS, adds the IP and IDFV (and a zeroed `$idfa`, which RevenueCat treats
+ * as missing) to the customer, for the ad networks' purchase matching. Android
+ * skips it: there it also collects the Android ID, and no advertising ID
+ * exists to collect. Best effort: never blocks the revenue identifiers.
+ */
+async function collectIosDeviceIdentifiers(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  await Promise.resolve()
+    .then(() => Purchases.collectDeviceIdentifiers())
+    .catch(() => {});
+}
+
 async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   // Do not let a login change the SDK customer midway through attribute writes.
   while (analyticsIdentityPromise) await analyticsIdentityPromise;
@@ -170,6 +186,7 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       postHogAttributeUserId = appUserId;
       analyticsAttributesPendingSync = true;
     }
+    let deviceIdentifiersCollected = false;
     try {
       // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
       // Conversions API only for customers with `$fbAnonId`, which is set only
@@ -177,9 +194,12 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       // consent (README "Meta app events"). It goes only through the explicit
       // upload below, never the SDK setter: the attribute is write-once, and
       // the SDK's own batch would fail on it. On iOS, IP and IDFV from
-      // collectDeviceIdentifiers improve Meta's match; Android skips it, as it
-      // would also collect the Android ID. No advertising ID exists to collect.
-      const meta = await getMetaAttribution();
+      // collectDeviceIdentifiers improve Meta's match.
+      // Both ad networks' answers at once: each may wait up to 3 s for its SDK.
+      const [meta, tiktok] = await Promise.all([
+        getMetaAttribution(),
+        getTikTokAttribution(appUserId),
+      ]);
       // undefined: leave the attribute alone; null: delete it.
       const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
       const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
@@ -188,12 +208,9 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         metaSignature !== metaAttributeSignature &&
         appUserId === desiredRevenueCatAppUserId
       ) {
-        if (fbAnonId && Platform.OS === 'ios') {
-          // Ad measurement is best effort: never let it block the revenue
-          // identifiers below.
-          await Promise.resolve()
-            .then(() => Purchases.collectDeviceIdentifiers())
-            .catch(() => {});
+        if (fbAnonId) {
+          await collectIosDeviceIdentifiers();
+          deviceIdentifiersCollected = true;
         }
         metaAttributeSignature = metaSignature;
         analyticsAttributesPendingSync = true;
@@ -202,6 +219,32 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         metaSignature &&
         metaSignature === metaAttributeSignature &&
         metaSignature !== metaSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
+      // The ad-conversions Worker relays RevenueCat's trials and purchases to
+      // TikTok's Events API only for customers with `tiktok_app_id`, set
+      // where TikTok app events started and identified this customer, and
+      // deleted where the region needs consent (README "TikTok app events").
+      // undefined: leave the attribute alone; null: delete it.
+      const tiktokAppId =
+        tiktok === null ? undefined : tiktok.kind === 'set' ? tiktok.tiktokAppId : null;
+      const tiktokSignature =
+        tiktokAppId === undefined ? null : `${appUserId}:${tiktokAppId ?? ''}`;
+      if (
+        tiktokSignature &&
+        tiktokSignature !== tiktokAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        // The IDFV and IP help TikTok match the relayed purchase on iOS.
+        if (tiktokAppId && !deviceIdentifiersCollected) await collectIosDeviceIdentifiers();
+        tiktokAttributeSignature = tiktokSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        tiktokSignature &&
+        tiktokSignature === tiktokAttributeSignature &&
+        tiktokSignature !== tiktokSyncedSignature
       ) {
         analyticsAttributesPendingSync = true;
       }
@@ -238,11 +281,15 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         }
         const metaReady = metaSignature !== null && metaSignature === metaAttributeSignature;
         if (metaReady) attributes.$fbAnonId = { value: fbAnonId ?? null, updated_at_ms };
+        const tiktokReady =
+          tiktokSignature !== null && tiktokSignature === tiktokAttributeSignature;
+        if (tiktokReady) attributes.tiktok_app_id = { value: tiktokAppId ?? null, updated_at_ms };
         if (await uploadAnalyticsAttributes(appUserId, attributes)) {
           analyticsAttributesPendingSync = false;
           firebaseSyncedSignature =
             instanceId && signature === firebaseAttributeSignature ? signature : null;
           metaSyncedSignature = metaReady ? metaSignature : null;
+          tiktokSyncedSignature = tiktokReady ? tiktokSignature : null;
         }
       }
       if (
@@ -711,6 +758,64 @@ export function subscribeToRevenueCatCustomerStateUpdates(
   };
 }
 
+/** A store product ID without its Play base plan (`pro_yearly:yearly` → `pro_yearly`). */
+function baseProductId(id: string): string {
+  return id.split(':')[0];
+}
+
+/**
+ * What TikTok's purchase events need from a package the customer just bought,
+ * or null when RevenueCat's answer does not describe that product (then
+ * nothing is reported). Trial or paid, and sandbox or not, come from the
+ * bought product's own record, never from the entitlement as a whole: a
+ * customer mid-trial on monthly who buys yearly bought yearly, not a trial.
+ */
+export function toTikTokPurchase(
+  pkg: Pick<PurchasesPackage, 'packageType' | 'product'>,
+  customerInfo: Pick<CustomerInfo, 'entitlements' | 'subscriptionsByProductIdentifier'>,
+  transactionId: string | null | undefined,
+): TikTokPurchase | null {
+  const { product } = pkg;
+  const productId = baseProductId(product.identifier);
+  const lifetime =
+    String(pkg.packageType) === 'LIFETIME' ||
+    String(product.productCategory) === 'NON_SUBSCRIPTION';
+  let periodType: string;
+  let sandbox: boolean;
+  if (lifetime) {
+    const entitlement = Object.values(customerInfo.entitlements?.all ?? {}).find(
+      (entry) => baseProductId(entry.productIdentifier) === productId,
+    );
+    if (!entitlement) return null;
+    periodType = 'NORMAL';
+    sandbox = entitlement.isSandbox;
+  } else {
+    // The latest record for this product (Play keys may carry the base plan).
+    const subscription = Object.entries(customerInfo.subscriptionsByProductIdentifier ?? {})
+      .filter(([key]) => baseProductId(key) === productId)
+      .map(([, info]) => info)
+      .sort((a, b) => Date.parse(b.purchaseDate) - Date.parse(a.purchaseDate))[0];
+    if (!subscription) return null;
+    periodType = String(subscription.periodType).toUpperCase();
+    sandbox = subscription.isSandbox;
+  }
+  const kind: TikTokPurchase['kind'] =
+    periodType === 'TRIAL' ? 'trial' : lifetime ? 'lifetime' : 'subscription';
+  // A paid introductory period charges its own price, not the regular one.
+  const price =
+    periodType === 'INTRO' && typeof product.introPrice?.price === 'number'
+      ? product.introPrice.price
+      : product.price;
+  return {
+    kind,
+    productId: product.identifier,
+    price: typeof price === 'number' ? price : null,
+    currency: product.currencyCode || null,
+    transactionId: transactionId || null,
+    sandbox: sandbox === true,
+  };
+}
+
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
 ): Promise<RevenueCatActionResult> {
@@ -751,7 +856,7 @@ export async function purchaseRevenueCatPackage(
       };
     }
 
-    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    const { customerInfo, transaction } = await Purchases.purchasePackage(pkg);
     const customerState = toRevenueCatCustomerState(customerInfo);
 
     if (!isRevenueCatCustomerStateActive(customerState)) {
@@ -762,6 +867,19 @@ export async function purchaseRevenueCatPackage(
         status: 'pending',
       };
     }
+
+    // TikTok's StartTrial / Subscribe / Purchase, from the app at the moment
+    // of the sale (README "TikTok app events"). Restores and already-owned
+    // products never reach this line. Not awaited: ad measurement must not
+    // delay the paywall.
+    // Built after this function returns, outside its try: nothing in ad
+    // measurement can turn a charged purchase into a reported failure.
+    void Promise.resolve()
+      .then(() => {
+        const sale = toTikTokPurchase(pkg, customerInfo, transaction?.transactionIdentifier);
+        return sale ? reportTikTokPurchase(sale) : null;
+      })
+      .catch(() => {});
 
     return {
       customerState,
