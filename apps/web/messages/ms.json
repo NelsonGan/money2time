@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Kemas kini terakhir: 2 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 3 Disember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Gambaran Keseluruhan",
         "paragraphs": [
           "Money2Time (Aplikasi) ialah aplikasi kewangan peribadi yang menukar perbelanjaan anda kepada padanan masa berdasarkan gaji sejam anda. Aplikasi ini dikendalikan oleh pasukan Money2Time (kami). Dasar ini menerangkan data yang dikumpulkan oleh Aplikasi, money2time.com, Papan Pemuka Web (app.money2time.com) dan album dikongsi di web (groups.money2time.com), cara data itu digunakan, disimpan dan dikongsi, serta pilihan dan hak anda berkaitan data tersebut.",
-          "Kami tidak menjual data peribadi atau kewangan anda, dan kami tidak memaparkan iklan. Satu-satunya cara kami menggunakan data untuk pengiklanan adalah untuk mengukur iklan kami sendiri di Facebook dan Instagram, seperti yang diterangkan dalam Pengukuran Iklan di bawah, dan ini tidak pernah termasuk transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi."
+          "Kami tidak menjual data peribadi atau kewangan anda, dan kami tidak memaparkan iklan. Satu-satunya cara kami menggunakan data untuk pengiklanan adalah untuk mengukur iklan kami sendiri di Facebook, Instagram dan TikTok, seperti yang diterangkan dalam Pengukuran Iklan di bawah, dan ini tidak pernah termasuk transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Pengecam Aplikasi Rawak",
             "paragraphs": [
-              "Pada pelancaran pertama, Aplikasi menjana pengecam unik rawak yang bermula dengan m2t_. Ia dikongsi dengan PostHog, Google Analytics for Firebase dan RevenueCat untuk analitik produk dan pengurusan langganan, serta dengan mana-mana pelayar yang anda pautkan dengan Papan Pemuka Web, yang analitik penggunaannya turut menggunakannya. Apabila RevenueCat melaporkan percubaan atau pembelian kepada Meta, ia hanya menghantar bentuk pengecam ini yang telah dikacau (dicincang), seperti yang diterangkan dalam Pengukuran Iklan. Jika anda log masuk, kami memautkannya kepada akaun anda pada pelayan kami; kami tidak menghantar nama atau alamat e-mel anda kepada penyedia analitik kami."
+              "Pada pelancaran pertama, Aplikasi menjana pengecam unik rawak yang bermula dengan m2t_. Ia dikongsi dengan PostHog, Google Analytics for Firebase dan RevenueCat untuk analitik produk dan pengurusan langganan, serta dengan mana-mana pelayar yang anda pautkan dengan Papan Pemuka Web, yang analitik penggunaannya turut menggunakannya. Apabila RevenueCat melaporkan percubaan atau pembelian kepada Meta, ia hanya menghantar bentuk pengecam ini yang telah dikacau (dicincang). TikTok juga hanya menerima bentuk pengecam ini yang telah dicincang, daripada perisian TikTok dalam Aplikasi dan daripada pelayan kami apabila pelayan kami melaporkan percubaan atau pembelian. Kedua-duanya diterangkan dalam Pengukuran Iklan. Jika anda log masuk, kami memautkannya kepada akaun anda pada pelayan kami; kami tidak menghantar nama atau alamat e-mel anda kepada penyedia analitik kami."
             ]
           },
           {
@@ -443,7 +443,9 @@
             "title": "Pengukuran Iklan",
             "paragraphs": [
               "Kami mengiklankan Money2Time di Facebook dan Instagram. Untuk mengira bilangan pemasangan yang dihasilkan oleh iklan tersebut, Aplikasi pada iOS dan Android mengandungi perisian acara aplikasi (app events) Meta, yang memberitahu Meta apabila Aplikasi dipasang dan dibuka. Meta juga menerima maklumat teknikal tentang peranti anda, seperti model, sistem pengendalian, bahasa, zon waktu dan alamat IP peranti itu, serta pengecam yang dicipta oleh perisian Meta dalam Aplikasi. Pada Android, perisian itu juga boleh membaca pengecam atribusi aplikasi Facebook pada peranti anda dan install referrer Google Play, supaya Meta dapat mengetahui sama ada pemasangan itu berlaku selepas salah satu iklan kami. Apabila anda memulakan percubaan percuma atau membeli Money2Time Pro, penyedia langganan kami, RevenueCat, turut memberitahu Meta tentangnya: sama ada ia percubaan, langganan, pembaharuan atau pembelian seumur hidup, harga, mata wang dan produknya, pengecam yang dicipta oleh perisian Meta dalam Aplikasi, alamat IP peranti anda dan, pada iOS, pengecam vendor (IDFV) Aplikasi, serta bentuk pengecam aplikasi rawak anda yang telah dikacau (dicincang), supaya Meta dapat mengetahui sama ada pembelian itu berlaku selepas salah satu iklan kami.",
-              "Meta tidak menerima ID pengiklanan peranti anda, nama atau alamat e-mel anda, transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi atau apa-apa yang anda taip, dan kami tidak menggunakan data ini untuk menunjukkan iklan kepada anda. Aplikasi tidak meminta kebenaran untuk menjejak anda pada iOS, jadi pada iOS Meta hanya mengukur pemasangan melalui SKAdNetwork Apple dan Aggregated Event Measurement Meta, yang melaporkan hasil secara agregat. Meta memproses data ini mengikut termanya sendiri dan Meta Privacy Policy. Aplikasi mahupun RevenueCat tidak menghantar data ini bagi peranti yang rantaunya ditetapkan kepada negara di Kawasan Ekonomi Eropah, United Kingdom atau Switzerland."
+              "Meta tidak menerima ID pengiklanan peranti anda, nama atau alamat e-mel anda, transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi atau apa-apa yang anda taip, dan kami tidak menggunakan data ini untuk menunjukkan iklan kepada anda. Aplikasi tidak meminta kebenaran untuk menjejak anda pada iOS, jadi pada iOS Meta hanya mengukur pemasangan melalui SKAdNetwork Apple dan Aggregated Event Measurement Meta, yang melaporkan hasil secara agregat. Meta memproses data ini mengikut termanya sendiri dan Meta Privacy Policy. Aplikasi mahupun RevenueCat tidak menghantar data ini bagi peranti yang rantaunya ditetapkan kepada negara di Kawasan Ekonomi Eropah, United Kingdom atau Switzerland.",
+              "Kami juga mengiklankan Money2Time di TikTok. Dengan cara yang sama, Aplikasi pada iOS dan Android mengandungi perisian acara aplikasi (app events) TikTok, yang memberitahu TikTok apabila Aplikasi dipasang dan dibuka. TikTok juga menerima maklumat teknikal tentang peranti anda, seperti model, sistem pengendalian, bahasa, saiz skrin dan alamat rangkaian peranti itu serta, pada iOS, pengecam vendor (IDFV) Aplikasi, bersama pengecam yang dicipta oleh perisian TikTok dalam Aplikasi dan bentuk pengecam aplikasi rawak anda yang telah dikacau (dicincang). Pada Android, perisian itu juga boleh membaca install referrer Google Play. Apabila anda memulakan percubaan percuma atau membeli Money2Time Pro, pelayan kami memberitahu TikTok tentangnya: sama ada ia percubaan, langganan atau pembelian seumur hidup, harga, mata wang dan produknya, pengecam aplikasi rawak dicincang yang sama dan, pada iOS, alamat IP peranti anda serta pengecam vendor Aplikasi, supaya TikTok dapat mengetahui sama ada pembelian itu berlaku selepas salah satu iklan kami.",
+              "TikTok tidak menerima ID pengiklanan peranti anda, nama atau alamat e-mel anda, transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi atau apa-apa yang anda taip, dan kami tidak menggunakan data ini untuk menunjukkan iklan kepada anda. Pada iOS, TikTok mengukur pemasangan daripada iklannya melalui SKAdNetwork Apple. TikTok memproses data ini mengikut termanya sendiri dan TikTok Privacy Policy. Aplikasi mahupun pelayan kami tidak menghantar data ini kepada TikTok bagi peranti yang rantaunya ditetapkan kepada negara di Kawasan Ekonomi Eropah, United Kingdom atau Switzerland."
             ]
           },
           {
@@ -493,7 +495,7 @@
         "title": "4. Pembelian Dalam Aplikasi & Langganan",
         "paragraphs": [
           "Aplikasi menawarkan langganan premium pilihan (Pro) yang diurus melalui RevenueCat. Pembayaran diproses oleh Apple atau Google. Kami tidak pernah menerima atau menyimpan maklumat pembayaran, butiran kad kredit, atau kata laluan Apple ID/Akaun Google anda.",
-          "RevenueCat menerima status langganan, pengecam produk dan tarikh tamat tempoh anda untuk mengurus kelayakan anda, dipautkan kepada pengecam aplikasi rawak. Jika anda log masuk, pelayan kami menyemak status Pro anda dengan RevenueCat supaya ia terpakai pada semua telefon anda yang log masuk. Pada peranti yang Aplikasinya menghantar data pengukuran iklan kepada Meta, RevenueCat juga menerima pengecam yang dicipta oleh perisian Meta dalam Aplikasi dan, pada iOS, pengecam vendor (IDFV) Aplikasi, supaya ia dapat melaporkan percubaan dan pembelian kepada Meta seperti yang diterangkan dalam Pengukuran Iklan."
+          "RevenueCat menerima status langganan, pengecam produk dan tarikh tamat tempoh anda untuk mengurus kelayakan anda, dipautkan kepada pengecam aplikasi rawak. Jika anda log masuk, pelayan kami menyemak status Pro anda dengan RevenueCat supaya ia terpakai pada semua telefon anda yang log masuk. Pada peranti yang Aplikasinya menghantar data pengukuran iklan kepada Meta, RevenueCat juga menerima pengecam yang dicipta oleh perisian Meta dalam Aplikasi dan, pada iOS, pengecam vendor (IDFV) Aplikasi, supaya ia dapat melaporkan percubaan dan pembelian kepada Meta seperti yang diterangkan dalam Pengukuran Iklan. Pada peranti yang Aplikasinya menghantar data pengukuran iklan kepada TikTok, RevenueCat juga menyampaikan butiran percubaan dan pembelian anda kepada pelayan kami, yang melaporkannya kepada TikTok seperti yang diterangkan dalam Pengukuran Iklan."
         ]
       },
       {
@@ -537,7 +539,7 @@
       {
         "title": "8. Penyimpanan Data",
         "paragraphs": [
-          "Data pada peranti anda kekal sehingga anda memadamnya atau menyahpasang Aplikasi. Maklumat akaun, salinan Cloud Sync anda dan imej anda pada pelayan kami disimpan sehingga anda memadam akaun anda. Data buku dan album dikongsi disimpan selagi kumpulan itu wujud. Data pendapatan langsung dipadam apabila anda mematikannya, dan paling lewat 45 hari selepas Aplikasi kali terakhir mengesahkannya. Sesi log masuk bertahan sehingga satu tahun dan diperbaharui semasa anda menggunakannya. Teks resit dan pemberitahuan yang dihantar untuk pemprosesan AI tidak disimpan oleh kami. Data analitik disimpan sehingga 14 bulan dalam Google Analytics dan mengikut tetapan penyimpanan kami dalam PostHog. Meta menyimpan data pengukuran iklan mengikut termanya sendiri. Butiran sambungan seperti alamat IP disimpan untuk tempoh singkat dalam log penyedia perkhidmatan kami."
+          "Data pada peranti anda kekal sehingga anda memadamnya atau menyahpasang Aplikasi. Maklumat akaun, salinan Cloud Sync anda dan imej anda pada pelayan kami disimpan sehingga anda memadam akaun anda. Data buku dan album dikongsi disimpan selagi kumpulan itu wujud. Data pendapatan langsung dipadam apabila anda mematikannya, dan paling lewat 45 hari selepas Aplikasi kali terakhir mengesahkannya. Sesi log masuk bertahan sehingga satu tahun dan diperbaharui semasa anda menggunakannya. Teks resit dan pemberitahuan yang dihantar untuk pemprosesan AI tidak disimpan oleh kami. Data analitik disimpan sehingga 14 bulan dalam Google Analytics dan mengikut tetapan penyimpanan kami dalam PostHog. Meta dan TikTok menyimpan data pengukuran iklan mengikut terma masing-masing. Butiran sambungan seperti alamat IP disimpan untuk tempoh singkat dalam log penyedia perkhidmatan kami."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Anda mempunyai kawalan penuh ke atas data anda. Set Semula Data dalam Tetapan memadam secara kekal akaun, kategori dan transaksi anda daripada peranti anda, dan daripada salinan Cloud Sync anda jika Cloud Sync dihidupkan. Menyahpasang Aplikasi membuang pangkalan data lokal daripada peranti anda, tetapi tidak membuang sandaran anda dalam Google Drive atau iCloud, atau akaun anda.",
           "Untuk memadam akaun anda, buka halaman Akaun dalam Aplikasi dan pilih Padam akaun. Ini memadam secara kekal maklumat akaun anda, salinan Cloud Sync anda, setiap imej yang anda simpan bersama kami, serta buku dan album dikongsi yang anda miliki, dan membatalkan log masuk Apple Aplikasi. Menyahpaut pelayar daripada Papan Pemuka Web memadam salinan yang disimpannya: serta-merta apabila anda menyahpaut dalam pelayar, dan pada kali berikutnya ia bersambung apabila anda menyahpaut daripada Aplikasi.",
-          "Pemadaman data anda tidak memadam rekod langganan anda yang dipegang oleh Apple atau Google, data analitik yang telah dihantar kepada PostHog dan Google Analytics for Firebase sebelum ini, atau data pengukuran iklan yang telah dihantar kepada Meta sebelum ini. Untuk meminta pemadaman data analitik, hubungi kami di e-mel di bawah. Langkah penuh terdapat di {dataDeletion} kami."
+          "Pemadaman data anda tidak memadam rekod langganan anda yang dipegang oleh Apple atau Google, data analitik yang telah dihantar kepada PostHog dan Google Analytics for Firebase sebelum ini, atau data pengukuran iklan yang telah dihantar kepada Meta atau TikTok sebelum ini. Untuk meminta pemadaman data analitik, hubungi kami di e-mel di bawah. Langkah penuh terdapat di {dataDeletion} kami."
         ]
       },
       {
@@ -574,6 +576,11 @@
               "Meta (Facebook dan Instagram)",
               "Mengukur pemasangan dan pembelian daripada iklan kami",
               "Pemasangan dan pelancaran Aplikasi, percubaan dan pembelian berserta harganya, maklumat peranti seperti model, sistem pengendalian dan alamat IP, pengecam yang dicipta oleh perisian Meta, ID Aplikasi rawak yang dicincang"
+            ],
+            [
+              "TikTok",
+              "Mengukur pemasangan dan pembelian daripada iklan kami",
+              "Pemasangan dan pelancaran Aplikasi, percubaan dan pembelian berserta harganya, maklumat peranti seperti model, sistem pengendalian dan alamat rangkaian, pengecam yang dicipta oleh perisian TikTok, ID Aplikasi rawak yang dicincang"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "lastUpdated": "Última atualização: 2 de dezembro de 2026",
+    "lastUpdated": "Última atualização: 3 de dezembro de 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Visão geral",
         "paragraphs": [
           "Money2Time (o App) é um app de finanças pessoais que converte seus gastos em equivalentes de tempo com base no seu salário por hora. Ele é mantido pela equipe do Money2Time (nós). Esta política explica quais dados o App, o money2time.com, o Painel web (app.money2time.com) e os álbuns compartilhados na web (groups.money2time.com) coletam, como eles são usados, armazenados e compartilhados, e quais são suas escolhas e seus direitos em relação a esses dados.",
-          "Não vendemos seus dados pessoais ou financeiros e não exibimos anúncios. A única forma como usamos dados para publicidade é medir nossos próprios anúncios no Facebook e no Instagram, conforme descrito em Medição de anúncios abaixo, e isso nunca inclui as transações ou outros registros financeiros que você mantém no App."
+          "Não vendemos seus dados pessoais ou financeiros e não exibimos anúncios. A única forma como usamos dados para publicidade é medir nossos próprios anúncios no Facebook, no Instagram e no TikTok, conforme descrito em Medição de anúncios abaixo, e isso nunca inclui as transações ou outros registros financeiros que você mantém no App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Identificador aleatório do App",
             "paragraphs": [
-              "Na primeira inicialização, o App gera um identificador único aleatório que começa com m2t_. Ele é compartilhado com PostHog, Google Analytics for Firebase e RevenueCat para análise do produto e gerenciamento de assinaturas, e com qualquer navegador que você vincular com o Painel web, cuja análise de uso também o utiliza. Quando a RevenueCat informa um teste ou uma compra à Meta, ela envia apenas uma forma embaralhada (hash) dele, conforme descrito em Medição de anúncios. Se você entrar em uma conta, nós o vinculamos à sua conta em nossos servidores; não enviamos seu nome nem seu endereço de e-mail aos nossos provedores de análise."
+              "Na primeira inicialização, o App gera um identificador único aleatório que começa com m2t_. Ele é compartilhado com PostHog, Google Analytics for Firebase e RevenueCat para análise do produto e gerenciamento de assinaturas, e com qualquer navegador que você vincular com o Painel web, cuja análise de uso também o utiliza. Quando a RevenueCat informa um teste ou uma compra à Meta, ela envia apenas uma forma embaralhada (hash) dele. O TikTok também recebe apenas uma forma em hash dele, do software do TikTok no App e dos nossos servidores quando eles informam um teste ou uma compra. Ambos estão descritos em Medição de anúncios. Se você entrar em uma conta, nós o vinculamos à sua conta em nossos servidores; não enviamos seu nome nem seu endereço de e-mail aos nossos provedores de análise."
             ]
           },
           {
@@ -443,7 +443,9 @@
             "title": "Medição de anúncios",
             "paragraphs": [
               "Anunciamos o Money2Time no Facebook e no Instagram. Para contar quantas instalações esses anúncios geram, o App no iOS e no Android inclui o software de eventos de app (App Events) da Meta, que informa à Meta quando o App é instalado e aberto. A Meta também recebe informações técnicas sobre seu dispositivo, como modelo, sistema operacional, idioma, fuso horário e endereço IP, e um identificador que o software da Meta cria no App. No Android, esse software também pode ler o identificador de atribuição do app do Facebook no seu dispositivo e o referenciador de instalação do Google Play (install referrer), para que a Meta saiba se a instalação aconteceu depois de um de nossos anúncios. Quando você inicia um teste gratuito ou compra o Money2Time Pro, nosso provedor de assinaturas, a RevenueCat, também informa isso à Meta: se foi um teste, uma assinatura, uma renovação ou uma compra única, seu preço, moeda e produto, o identificador que o software da Meta criou no App, o endereço IP do seu dispositivo e, no iOS, o identificador de fornecedor (vendor identifier) do App, e uma forma embaralhada (hash) do seu identificador aleatório do App, para que a Meta saiba se a compra aconteceu depois de um de nossos anúncios.",
-              "A Meta não recebe o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, as transações ou outros registros financeiros que você mantém no App nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. O App não pede permissão para rastrear você no iOS; por isso, no iOS, a Meta mede as instalações somente por meio do SKAdNetwork da Apple e do Aggregated Event Measurement da Meta, que informam os resultados de forma agregada. A Meta trata esses dados de acordo com seus próprios termos e a Meta Privacy Policy. Nem o App nem a RevenueCat enviam esses dados de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça."
+              "A Meta não recebe o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, as transações ou outros registros financeiros que você mantém no App nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. O App não pede permissão para rastrear você no iOS; por isso, no iOS, a Meta mede as instalações somente por meio do SKAdNetwork da Apple e do Aggregated Event Measurement da Meta, que informam os resultados de forma agregada. A Meta trata esses dados de acordo com seus próprios termos e a Meta Privacy Policy. Nem o App nem a RevenueCat enviam esses dados de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça.",
+              "Também anunciamos o Money2Time no TikTok. Da mesma forma, o App no iOS e no Android inclui o software de eventos de app (App Events) do TikTok, que informa ao TikTok quando o App é instalado e aberto. O TikTok também recebe informações técnicas sobre seu dispositivo, como modelo, sistema operacional, idioma, tamanho da tela e endereço de rede e, no iOS, o identificador de fornecedor (vendor identifier) do App, junto com um identificador que o software do TikTok cria no App e uma forma embaralhada (hash) do seu identificador aleatório do App. No Android, esse software também pode ler o referenciador de instalação do Google Play (install referrer). Quando você inicia um teste gratuito ou compra o Money2Time Pro, nossos servidores informam isso ao TikTok: se foi um teste, uma assinatura ou uma compra única, seu preço, moeda e produto, o mesmo identificador aleatório do App em hash e, no iOS, o endereço IP do seu dispositivo e o identificador de fornecedor do App, para que o TikTok saiba se a compra aconteceu depois de um de nossos anúncios.",
+              "O TikTok não recebe o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, as transações ou outros registros financeiros que você mantém no App nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. No iOS, o TikTok mede as instalações vindas dos seus anúncios por meio do SKAdNetwork da Apple. O TikTok trata esses dados de acordo com seus próprios termos e a TikTok Privacy Policy. Nem o App nem nossos servidores enviam esses dados ao TikTok de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça."
             ]
           },
           {
@@ -493,7 +495,7 @@
         "title": "4. Compras no app e assinaturas",
         "paragraphs": [
           "O App oferece uma assinatura premium opcional (Pro) gerenciada pela RevenueCat. O pagamento é processado pela Apple ou pelo Google. Nunca recebemos nem armazenamos suas informações de pagamento, dados de cartão de crédito ou senhas de Apple ID/Conta Google.",
-          "A RevenueCat recebe seu status de assinatura, identificador do produto e data de expiração para gerenciar seus direitos de acesso, vinculados ao identificador aleatório do App. Se você entrar em uma conta, nossos servidores verificam seu status Pro com a RevenueCat para que ele valha em todos os seus celulares conectados. Em um dispositivo do qual o App envia dados de medição de anúncios à Meta, a RevenueCat também recebe o identificador que o software da Meta criou no App e, no iOS, o identificador de fornecedor (vendor identifier) do App, para poder informar testes e compras à Meta, conforme descrito em Medição de anúncios."
+          "A RevenueCat recebe seu status de assinatura, identificador do produto e data de expiração para gerenciar seus direitos de acesso, vinculados ao identificador aleatório do App. Se você entrar em uma conta, nossos servidores verificam seu status Pro com a RevenueCat para que ele valha em todos os seus celulares conectados. Em um dispositivo do qual o App envia dados de medição de anúncios à Meta, a RevenueCat também recebe o identificador que o software da Meta criou no App e, no iOS, o identificador de fornecedor (vendor identifier) do App, para poder informar testes e compras à Meta, conforme descrito em Medição de anúncios. Em um dispositivo do qual o App envia dados de medição de anúncios ao TikTok, a RevenueCat também repassa os detalhes dos seus testes e compras aos nossos servidores, que os informam ao TikTok, conforme descrito em Medição de anúncios."
         ]
       },
       {
@@ -537,7 +539,7 @@
       {
         "title": "8. Retenção de dados",
         "paragraphs": [
-          "Os dados no seu dispositivo ficam nele até você excluí-los ou desinstalar o App. As informações da conta, sua cópia do Cloud Sync e suas imagens em nossos servidores são mantidas até você excluir sua conta. Os dados de livros e álbuns compartilhados são mantidos enquanto o grupo existir. Os dados dos Ganhos ao vivo são excluídos quando você os desativa e, no máximo, 45 dias depois de o App confirmá-los pela última vez. As sessões de login duram até um ano e são renovadas enquanto você as usa. Os textos de recibos e notificações enviados para processamento por IA não são armazenados por nós. Os dados de análise são mantidos por até 14 meses no Google Analytics e de acordo com nossas configurações de retenção no PostHog. A Meta mantém os dados de medição de anúncios de acordo com seus próprios termos. Dados de conexão, como endereços IP, são mantidos por pouco tempo nos logs dos nossos provedores de serviço."
+          "Os dados no seu dispositivo ficam nele até você excluí-los ou desinstalar o App. As informações da conta, sua cópia do Cloud Sync e suas imagens em nossos servidores são mantidas até você excluir sua conta. Os dados de livros e álbuns compartilhados são mantidos enquanto o grupo existir. Os dados dos Ganhos ao vivo são excluídos quando você os desativa e, no máximo, 45 dias depois de o App confirmá-los pela última vez. As sessões de login duram até um ano e são renovadas enquanto você as usa. Os textos de recibos e notificações enviados para processamento por IA não são armazenados por nós. Os dados de análise são mantidos por até 14 meses no Google Analytics e de acordo com nossas configurações de retenção no PostHog. A Meta e o TikTok mantêm os dados de medição de anúncios de acordo com seus próprios termos. Dados de conexão, como endereços IP, são mantidos por pouco tempo nos logs dos nossos provedores de serviço."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Você tem controle total sobre seus dados. Redefinir dados, em Configurações, exclui permanentemente suas contas, categorias e transações do seu dispositivo e da sua cópia do Cloud Sync, se o Cloud Sync estiver ativado. Desinstalar o App remove o banco de dados local do seu dispositivo, mas não seus backups no Google Drive ou no iCloud, nem sua conta.",
           "Para excluir sua conta, abra a página Conta no App e escolha Excluir conta. Isso exclui permanentemente as informações da sua conta, sua cópia do Cloud Sync, todas as imagens que você armazenou conosco e os livros e álbuns compartilhados dos quais você é dono, e revoga o login com a Apple do App. Desvincular um navegador do Painel web exclui a cópia que ele guarda: imediatamente, quando você desvincula pelo navegador, e na próxima vez que ele se conectar, quando você desvincula pelo App.",
-          "Excluir seus dados não exclui os registros da sua assinatura mantidos pela Apple ou pelo Google nem os dados de análise enviados anteriormente ao PostHog e ao Google Analytics for Firebase, nem os dados de medição de anúncios enviados anteriormente à Meta. Para solicitar a exclusão de dados de análise, entre em contato conosco pelo e-mail abaixo. Nossa {dataDeletion} traz todas as etapas."
+          "Excluir seus dados não exclui os registros da sua assinatura mantidos pela Apple ou pelo Google nem os dados de análise enviados anteriormente ao PostHog e ao Google Analytics for Firebase, nem os dados de medição de anúncios enviados anteriormente à Meta ou ao TikTok. Para solicitar a exclusão de dados de análise, entre em contato conosco pelo e-mail abaixo. Nossa {dataDeletion} traz todas as etapas."
         ]
       },
       {
@@ -574,6 +576,11 @@
               "Meta (Facebook e Instagram)",
               "Medição de instalações e compras vindas dos nossos anúncios",
               "Instalações e aberturas do App, testes e compras com seu preço, informações do dispositivo como modelo, sistema operacional e endereço IP, um identificador criado pelo software da Meta, um ID aleatório do App em hash"
+            ],
+            [
+              "TikTok",
+              "Medição de instalações e compras vindas dos nossos anúncios",
+              "Instalações e aberturas do App, testes e compras com seu preço, informações do dispositivo como modelo, sistema operacional e endereço de rede, um identificador criado pelo software do TikTok, um ID aleatório do App em hash"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

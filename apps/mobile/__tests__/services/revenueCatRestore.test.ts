@@ -48,6 +48,9 @@ jest.mock('react-native-purchases', () => ({
 }));
 jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
 jest.mock('~/services/metaAppEvents', () => ({ getMetaAttribution: jest.fn(async () => null) }));
+jest.mock('~/services/tiktokAppEvents', () => ({
+  getTikTokAttribution: jest.fn(async () => null),
+}));
 jest.mock('~/services/analytics', () => ({
   getFirebaseAppInstanceId: jest.fn(async () => null),
   markRevenueCatRevenueSource: jest.fn(async () => true),
@@ -111,6 +114,10 @@ beforeEach(() => {
   jest
     .requireMock('~/services/metaAppEvents')
     .getMetaAttribution.mockReset()
+    .mockResolvedValue(null);
+  jest
+    .requireMock('~/services/tiktokAppEvents')
+    .getTikTokAttribution.mockReset()
     .mockResolvedValue(null);
   mockAttributeUpload.mockReset().mockResolvedValue({ ok: true, status: 200 });
   global.fetch = mockAttributeUpload;
@@ -337,6 +344,62 @@ describe('native Pro restore', () => {
     }
   });
 
+  it('marks a customer TikTok identified for the ad-conversions Worker, once', async () => {
+    const { sdk, service } = setup('ios');
+    const tiktok = jest.requireMock('~/services/tiktokAppEvents');
+    tiktok.getTikTokAttribution.mockResolvedValue({
+      kind: 'set',
+      tiktokAppId: '7715053784212258837',
+    });
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(tiktok.getTikTokAttribution).toHaveBeenCalledWith(expect.stringMatching(/^m2t_/));
+    // Meta's link already collected the IDFV and IP on this pass.
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(mockAttributeUpload.mock.calls[0][1].body);
+    expect(body.attributes.tiktok_app_id).toEqual({
+      value: '7715053784212258837',
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('collects the IDFV and IP for TikTok alone, on iOS only', async () => {
+    for (const platform of ['ios', 'android'] as const) {
+      const { sdk, service } = setup(platform);
+      jest
+        .requireMock('~/services/tiktokAppEvents')
+        .getTikTokAttribution.mockResolvedValue({ kind: 'set', tiktokAppId: '771' });
+      sdk.collectDeviceIdentifiers.mockClear();
+      await service.syncRevenueCatAnalyticsIdentifiers();
+      expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(platform === 'ios' ? 1 : 0);
+    }
+  });
+
+  it('deletes the TikTok marker in a consent region, so the Worker stops relaying', async () => {
+    const { service } = setup('android');
+    jest
+      .requireMock('~/services/tiktokAppEvents')
+      .getTikTokAttribution.mockResolvedValue({ kind: 'clear' });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.tiktok_app_id).toEqual({
+      value: null,
+      updated_at_ms: expect.any(Number),
+    });
+  });
+
+  it('sends no TikTok marker when TikTok app events did not start', async () => {
+    const { service } = setup('android');
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    for (const [, request] of mockAttributeUpload.mock.calls) {
+      expect(JSON.parse(request.body).attributes.tiktok_app_id).toBeUndefined();
+    }
+  });
+
   it('posts both identifiers for the explicit customer using only the platform public SDK key', async () => {
     const { service } = setup('ios');
     service.setRevenueCatAppUserId('m2t/customer + id');
@@ -427,6 +490,8 @@ describe('native Pro restore', () => {
     await service.fetchRevenueCatCustomerState();
     service.setRevenueCatAppUserId('m2t_new_customer');
     await service.fetchRevenueCatCustomerState();
+    // A status read starts the attribute writes in the background.
+    await new Promise<void>((resolve) => setImmediate(resolve));
     expect(postHogIdUploads()).toEqual(['m2t_second_device', 'm2t_new_customer']);
     expect(sdk.setFirebaseAppInstanceID).toHaveBeenCalledTimes(2);
   });

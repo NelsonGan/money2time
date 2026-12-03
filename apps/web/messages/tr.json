@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Gizlilik Politikası",
-    "lastUpdated": "Son güncelleme: 2 Aralık 2026",
+    "lastUpdated": "Son güncelleme: 3 Aralık 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -357,7 +357,7 @@
         "title": "Genel Bakış",
         "paragraphs": [
           "Money2Time (Uygulama), harcamalarınızı saatlik ücretinize göre zaman karşılıklarına dönüştüren bir kişisel finans uygulamasıdır. Uygulama Money2Time ekibi (biz) tarafından işletilir. Bu politika; Uygulamanın, money2time.com'un, Web Gösterge Paneli'nin (app.money2time.com) ve web'deki paylaşılan albümlerin (groups.money2time.com) hangi verileri topladığını, bu verilerin nasıl kullanıldığını, saklandığını ve paylaşıldığını, ayrıca bu verilerle ilgili seçeneklerinizi ve haklarınızı açıklar.",
-          "Kişisel veya finansal verilerinizi satmayız ve reklam göstermeyiz. Verileri reklam amacıyla kullandığımız tek durum, aşağıda Reklam Ölçümü bölümünde açıklandığı gibi Facebook ve Instagram'daki kendi reklamlarımızı ölçmektir ve bu, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları hiçbir zaman kapsamaz."
+          "Kişisel veya finansal verilerinizi satmayız ve reklam göstermeyiz. Verileri reklam amacıyla kullandığımız tek durum, aşağıda Reklam Ölçümü bölümünde açıklandığı gibi Facebook, Instagram ve TikTok'taki kendi reklamlarımızı ölçmektir ve bu, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları hiçbir zaman kapsamaz."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Rastgele Uygulama Tanımlayıcısı",
             "paragraphs": [
-              "İlk açılışta Uygulama, m2t_ ile başlayan rastgele ve benzersiz bir tanımlayıcı oluşturur. Bu tanımlayıcı ürün analizi ve abonelik yönetimi için PostHog, Google Analytics for Firebase ve RevenueCat ile paylaşılır; ayrıca Web Gösterge Paneli ile bağladığınız her tarayıcıyla da paylaşılır ve bu tarayıcının kullanım analizi de onu kullanır. RevenueCat, Meta'ya bir deneme veya satın alma bildirdiğinde, Reklam Ölçümü bölümünde açıklandığı gibi yalnızca onun karıştırılmış (hash'lenmiş) bir biçimini gönderir. Giriş yaparsanız, onu sunucularımızda hesabınıza bağlarız; adınızı veya e-posta adresinizi analiz sağlayıcılarımıza göndermeyiz."
+              "İlk açılışta Uygulama, m2t_ ile başlayan rastgele ve benzersiz bir tanımlayıcı oluşturur. Bu tanımlayıcı ürün analizi ve abonelik yönetimi için PostHog, Google Analytics for Firebase ve RevenueCat ile paylaşılır; ayrıca Web Gösterge Paneli ile bağladığınız her tarayıcıyla da paylaşılır ve bu tarayıcının kullanım analizi de onu kullanır. RevenueCat, Meta'ya bir deneme veya satın alma bildirdiğinde yalnızca onun karıştırılmış (hash'lenmiş) bir biçimini gönderir. TikTok da benzer şekilde, Uygulama'daki TikTok yazılımından ve bir deneme veya satın alma bildirdiklerinde sunucularımızdan yalnızca onun hash'lenmiş bir biçimini alır. Her ikisi de Reklam Ölçümü bölümünde açıklanmıştır. Giriş yaparsanız, onu sunucularımızda hesabınıza bağlarız; adınızı veya e-posta adresinizi analiz sağlayıcılarımıza göndermeyiz."
             ]
           },
           {
@@ -443,7 +443,9 @@
             "title": "Reklam Ölçümü",
             "paragraphs": [
               "Money2Time'ın reklamını Facebook ve Instagram'da yapıyoruz. Bu reklamların kaç yükleme getirdiğini saymak için iOS ve Android'deki Uygulama, Meta'nın uygulama etkinlikleri (App Events) yazılımını içerir; bu yazılım, Uygulama yüklendiğinde ve açıldığında bunu Meta'ya bildirir. Meta ayrıca cihazınız hakkında model, işletim sistemi, dil, saat dilimi ve IP adresi gibi teknik bilgileri ve Meta'nın yazılımının Uygulama içinde oluşturduğu bir tanımlayıcıyı alır. Android'de bu yazılım, Meta'nın yüklemenin reklamlarımızdan birinin ardından gelip gelmediğini anlayabilmesi için cihazınızdaki Facebook uygulamasının atıf tanımlayıcısını ve Google Play yükleme yönlendiricisini (install referrer) de okuyabilir. Ücretsiz deneme başlattığınızda veya Money2Time Pro satın aldığınızda, abonelik sağlayıcımız RevenueCat de bunu Meta'ya bildirir: bunun bir deneme, abonelik, yenileme veya tek seferlik satın alma olup olmadığını, fiyatını, para birimini ve ürününü, Meta'nın yazılımının Uygulama içinde oluşturduğu tanımlayıcıyı, cihazınızın IP adresini ve iOS'ta Uygulama'nın satıcı tanımlayıcısını (vendor ID) ve rastgele uygulama tanımlayıcınızın karıştırılmış (hash'lenmiş) bir biçimini; böylece Meta, satın almanın reklamlarımızdan birinin ardından gelip gelmediğini anlayabilir.",
-              "Meta; cihazınızın reklam kimliğini, adınızı veya e-posta adresinizi, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları ya da yazdığınız hiçbir şeyi almaz ve bu verileri size reklam göstermek için kullanmayız. Uygulama, iOS'ta sizi izlemek için izin istemez; bu nedenle Meta, iOS'ta yüklemeleri yalnızca Apple'ın SKAdNetwork'ü ve Meta'nın Aggregated Event Measurement özelliği aracılığıyla ölçer ve bunlar sonuçları toplu olarak raporlar. Meta bu verileri kendi koşulları ve Meta Privacy Policy kapsamında işler. Ne Uygulama ne de RevenueCat, bölgesi Avrupa Ekonomik Alanı'ndaki bir ülkeye, Birleşik Krallık'a veya İsviçre'ye ayarlanmış bir cihaz için bu verileri gönderir."
+              "Meta; cihazınızın reklam kimliğini, adınızı veya e-posta adresinizi, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları ya da yazdığınız hiçbir şeyi almaz ve bu verileri size reklam göstermek için kullanmayız. Uygulama, iOS'ta sizi izlemek için izin istemez; bu nedenle Meta, iOS'ta yüklemeleri yalnızca Apple'ın SKAdNetwork'ü ve Meta'nın Aggregated Event Measurement özelliği aracılığıyla ölçer ve bunlar sonuçları toplu olarak raporlar. Meta bu verileri kendi koşulları ve Meta Privacy Policy kapsamında işler. Ne Uygulama ne de RevenueCat, bölgesi Avrupa Ekonomik Alanı'ndaki bir ülkeye, Birleşik Krallık'a veya İsviçre'ye ayarlanmış bir cihaz için bu verileri gönderir.",
+              "Money2Time'ın reklamını TikTok'ta da yapıyoruz. Aynı şekilde iOS ve Android'deki Uygulama, TikTok'un uygulama etkinlikleri (App Events) yazılımını içerir; bu yazılım, Uygulama yüklendiğinde ve açıldığında bunu TikTok'a bildirir. TikTok ayrıca cihazınız hakkında model, işletim sistemi, dil, ekran boyutu ve ağ adresi gibi teknik bilgileri ve iOS'ta Uygulama'nın satıcı tanımlayıcısını (vendor ID), bunlarla birlikte TikTok'un yazılımının Uygulama içinde oluşturduğu bir tanımlayıcıyı ve rastgele uygulama tanımlayıcınızın karıştırılmış (hash'lenmiş) bir biçimini alır. Android'de bu yazılım Google Play yükleme yönlendiricisini (install referrer) de okuyabilir. Ücretsiz deneme başlattığınızda veya Money2Time Pro satın aldığınızda, sunucularımız bunu TikTok'a bildirir: bunun bir deneme, abonelik veya tek seferlik satın alma olup olmadığını, fiyatını, para birimini ve ürününü, aynı hash'lenmiş rastgele uygulama tanımlayıcısını ve iOS'ta cihazınızın IP adresini ve Uygulama'nın satıcı tanımlayıcısını; böylece TikTok, satın almanın reklamlarımızdan birinin ardından gelip gelmediğini anlayabilir.",
+              "TikTok; cihazınızın reklam kimliğini, adınızı veya e-posta adresinizi, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları ya da yazdığınız hiçbir şeyi almaz ve bu verileri size reklam göstermek için kullanmayız. TikTok, iOS'ta kendi reklamlarından gelen yüklemeleri Apple'ın SKAdNetwork'ü aracılığıyla ölçer. TikTok bu verileri kendi koşulları ve TikTok Privacy Policy kapsamında işler. Ne Uygulama ne de sunucularımız, bölgesi Avrupa Ekonomik Alanı'ndaki bir ülkeye, Birleşik Krallık'a veya İsviçre'ye ayarlanmış bir cihaz için bu verileri TikTok'a gönderir."
             ]
           },
           {
@@ -493,7 +495,7 @@
         "title": "4. Uygulama İçi Satın Almalar ve Abonelikler",
         "paragraphs": [
           "Uygulama, RevenueCat üzerinden yönetilen isteğe bağlı bir premium abonelik (Pro) sunar. Ödeme Apple veya Google tarafından işlenir. Ödeme bilgilerinizi, kredi kartı ayrıntılarınızı veya Apple ID/Google Hesabı parolalarınızı hiçbir zaman almayız veya saklamayız.",
-          "RevenueCat, haklarınızı yönetmek için abonelik durumunuzu, ürün tanımlayıcınızı ve son kullanma tarihinizi rastgele uygulama tanımlayıcısına bağlı olarak alır. Giriş yaparsanız sunucularımız, Pro durumunuzun giriş yaptığınız tüm telefonlarda geçerli olması için bunu RevenueCat ile kontrol eder. Uygulama'nın Meta'ya reklam ölçümü verisi gönderdiği bir cihazda RevenueCat, Reklam Ölçümü bölümünde açıklandığı gibi denemeleri ve satın almaları Meta'ya bildirebilmek için Meta'nın yazılımının Uygulama içinde oluşturduğu tanımlayıcıyı ve iOS'ta Uygulama'nın satıcı tanımlayıcısını (vendor ID) da alır."
+          "RevenueCat, haklarınızı yönetmek için abonelik durumunuzu, ürün tanımlayıcınızı ve son kullanma tarihinizi rastgele uygulama tanımlayıcısına bağlı olarak alır. Giriş yaparsanız sunucularımız, Pro durumunuzun giriş yaptığınız tüm telefonlarda geçerli olması için bunu RevenueCat ile kontrol eder. Uygulama'nın Meta'ya reklam ölçümü verisi gönderdiği bir cihazda RevenueCat, Reklam Ölçümü bölümünde açıklandığı gibi denemeleri ve satın almaları Meta'ya bildirebilmek için Meta'nın yazılımının Uygulama içinde oluşturduğu tanımlayıcıyı ve iOS'ta Uygulama'nın satıcı tanımlayıcısını (vendor ID) da alır. Uygulama'nın TikTok'a reklam ölçümü verisi gönderdiği bir cihazda RevenueCat, deneme ve satın alma ayrıntılarınızı sunucularımıza da iletir; sunucularımız da bunları Reklam Ölçümü bölümünde açıklandığı gibi TikTok'a bildirir."
         ]
       },
       {
@@ -537,7 +539,7 @@
       {
         "title": "8. Veri Saklama",
         "paragraphs": [
-          "Cihazınızdaki veriler, siz silene veya Uygulamayı kaldırana kadar kalır. Hesap bilgileri, Cloud Sync kopyanız ve sunucularımızdaki görselleriniz, hesabınızı silene kadar saklanır. Paylaşılan defter ve albüm verileri, grup var olduğu sürece saklanır. Canlı kazanç verileri, bu özelliği kapattığınızda ve en geç Uygulamanın bunları son kez onaylamasından 45 gün sonra silinir. Giriş oturumları en fazla bir yıl sürer ve siz kullandıkça yenilenir. Yapay zekâ ile işlenmek üzere gönderilen fiş ve bildirim metinleri tarafımızdan saklanmaz. Analiz verileri Google Analytics'te en fazla 14 ay ve PostHog'da saklama ayarlarımıza göre tutulur. Meta, reklam ölçümü verilerini kendi koşullarına göre saklar. IP adresleri gibi bağlantı ayrıntıları, hizmet sağlayıcılarımızın günlüklerinde kısa süre tutulur."
+          "Cihazınızdaki veriler, siz silene veya Uygulamayı kaldırana kadar kalır. Hesap bilgileri, Cloud Sync kopyanız ve sunucularımızdaki görselleriniz, hesabınızı silene kadar saklanır. Paylaşılan defter ve albüm verileri, grup var olduğu sürece saklanır. Canlı kazanç verileri, bu özelliği kapattığınızda ve en geç Uygulamanın bunları son kez onaylamasından 45 gün sonra silinir. Giriş oturumları en fazla bir yıl sürer ve siz kullandıkça yenilenir. Yapay zekâ ile işlenmek üzere gönderilen fiş ve bildirim metinleri tarafımızdan saklanmaz. Analiz verileri Google Analytics'te en fazla 14 ay ve PostHog'da saklama ayarlarımıza göre tutulur. Meta ve TikTok, reklam ölçümü verilerini kendi koşullarına göre saklar. IP adresleri gibi bağlantı ayrıntıları, hizmet sağlayıcılarımızın günlüklerinde kısa süre tutulur."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Verileriniz üzerinde tam kontrole sahipsiniz. Ayarlar'daki Verileri Sıfırla; hesaplarınızı, kategorilerinizi ve işlemlerinizi cihazınızdan ve Cloud Sync açıksa Cloud Sync kopyanızdan kalıcı olarak siler. Uygulamayı kaldırmak yerel veritabanını cihazınızdan kaldırır, ancak Google Drive veya iCloud'daki yedeklerinizi ya da hesabınızı silmez.",
           "Hesabınızı silmek için Uygulamanın Hesap sayfasını açın ve Hesabı sil'i seçin. Bu işlem hesap bilgilerinizi, Cloud Sync kopyanızı, bizde sakladığınız her görseli ve sahibi olduğunuz paylaşılan defterleri ve albümleri kalıcı olarak siler ve Uygulamanın Apple ile giriş yetkisini iptal eder. Bir tarayıcının Web Gösterge Paneli bağlantısını kaldırmak, onun tuttuğu kopyayı siler: bağlantıyı tarayıcıda kaldırırsanız hemen, Uygulamadan kaldırırsanız tarayıcı bir sonraki bağlandığında.",
-          "Verilerinizi silmek, Apple veya Google tarafından tutulan abonelik kayıtlarınızı, daha önce PostHog ve Google Analytics for Firebase'e gönderilmiş analitik verileri ya da daha önce Meta'ya gönderilmiş reklam ölçümü verilerini silmez. Analitik verilerin silinmesini talep etmek için aşağıdaki e-posta adresinden bizimle iletişime geçin. Tüm adımlar {dataDeletion} yer alır."
+          "Verilerinizi silmek, Apple veya Google tarafından tutulan abonelik kayıtlarınızı, daha önce PostHog ve Google Analytics for Firebase'e gönderilmiş analitik verileri ya da daha önce Meta'ya veya TikTok'a gönderilmiş reklam ölçümü verilerini silmez. Analitik verilerin silinmesini talep etmek için aşağıdaki e-posta adresinden bizimle iletişime geçin. Tüm adımlar {dataDeletion} yer alır."
         ]
       },
       {
@@ -574,6 +576,11 @@
               "Meta (Facebook ve Instagram)",
               "Reklamlarımızdan gelen yüklemeleri ve satın almaları ölçme",
               "Uygulama yüklemeleri ve açılışları, fiyatlarıyla birlikte denemeler ve satın almalar, model, işletim sistemi ve IP adresi gibi cihaz bilgileri, Meta'nın yazılımı tarafından oluşturulan bir tanımlayıcı, hash'lenmiş rastgele Uygulama kimliği"
+            ],
+            [
+              "TikTok",
+              "Reklamlarımızdan gelen yüklemeleri ve satın almaları ölçme",
+              "Uygulama yüklemeleri ve açılışları, fiyatlarıyla birlikte denemeler ve satın almalar, model, işletim sistemi ve ağ adresi gibi cihaz bilgileri, TikTok'un yazılımı tarafından oluşturulan bir tanımlayıcı, hash'lenmiş rastgele Uygulama kimliği"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",

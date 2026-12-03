@@ -28,6 +28,7 @@ import type {
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
 import { DEV_MOCK_OFFERING, isRevenueCatCustomerStateActive } from './revenueCat.shared';
+import { getTikTokAttribution } from './tiktokAppEvents';
 
 export * from './revenueCat.shared';
 
@@ -91,6 +92,8 @@ let firebaseAttributeSignature: string | null = null;
 let firebaseSyncedSignature: string | null = null;
 let metaAttributeSignature: string | null = null;
 let metaSyncedSignature: string | null = null;
+let tiktokAttributeSignature: string | null = null;
+let tiktokSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
 
 export function setRevenueCatAppUserId(appUserId: string | null) {
@@ -156,6 +159,19 @@ async function uploadAnalyticsAttributes(
   }
 }
 
+/**
+ * On iOS, adds the IP and IDFV (and a zeroed `$idfa`, which RevenueCat treats
+ * as missing) to the customer, for the ad networks' purchase matching. Android
+ * skips it: there it also collects the Android ID, and no advertising ID
+ * exists to collect. Best effort: never blocks the revenue identifiers.
+ */
+async function collectIosDeviceIdentifiers(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  await Promise.resolve()
+    .then(() => Purchases.collectDeviceIdentifiers())
+    .catch(() => {});
+}
+
 async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   // Do not let a login change the SDK customer midway through attribute writes.
   while (analyticsIdentityPromise) await analyticsIdentityPromise;
@@ -170,6 +186,7 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       postHogAttributeUserId = appUserId;
       analyticsAttributesPendingSync = true;
     }
+    let deviceIdentifiersCollected = false;
     try {
       // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
       // Conversions API only for customers with `$fbAnonId`, which is set only
@@ -177,9 +194,12 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       // consent (README "Meta app events"). It goes only through the explicit
       // upload below, never the SDK setter: the attribute is write-once, and
       // the SDK's own batch would fail on it. On iOS, IP and IDFV from
-      // collectDeviceIdentifiers improve Meta's match; Android skips it, as it
-      // would also collect the Android ID. No advertising ID exists to collect.
-      const meta = await getMetaAttribution();
+      // collectDeviceIdentifiers improve Meta's match.
+      // Both ad networks' answers at once: each may wait up to 3 s for its SDK.
+      const [meta, tiktok] = await Promise.all([
+        getMetaAttribution(),
+        getTikTokAttribution(appUserId),
+      ]);
       // undefined: leave the attribute alone; null: delete it.
       const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
       const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
@@ -188,12 +208,9 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         metaSignature !== metaAttributeSignature &&
         appUserId === desiredRevenueCatAppUserId
       ) {
-        if (fbAnonId && Platform.OS === 'ios') {
-          // Ad measurement is best effort: never let it block the revenue
-          // identifiers below.
-          await Promise.resolve()
-            .then(() => Purchases.collectDeviceIdentifiers())
-            .catch(() => {});
+        if (fbAnonId) {
+          await collectIosDeviceIdentifiers();
+          deviceIdentifiersCollected = true;
         }
         metaAttributeSignature = metaSignature;
         analyticsAttributesPendingSync = true;
@@ -202,6 +219,32 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         metaSignature &&
         metaSignature === metaAttributeSignature &&
         metaSignature !== metaSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
+      // The ad-conversions Worker relays RevenueCat's trials and purchases to
+      // TikTok's Events API only for customers with `tiktok_app_id`, set
+      // where TikTok app events started and identified this customer, and
+      // deleted where the region needs consent (README "TikTok app events").
+      // undefined: leave the attribute alone; null: delete it.
+      const tiktokAppId =
+        tiktok === null ? undefined : tiktok.kind === 'set' ? tiktok.tiktokAppId : null;
+      const tiktokSignature =
+        tiktokAppId === undefined ? null : `${appUserId}:${tiktokAppId ?? ''}`;
+      if (
+        tiktokSignature &&
+        tiktokSignature !== tiktokAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        // The IDFV and IP help TikTok match the relayed purchase on iOS.
+        if (tiktokAppId && !deviceIdentifiersCollected) await collectIosDeviceIdentifiers();
+        tiktokAttributeSignature = tiktokSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        tiktokSignature &&
+        tiktokSignature === tiktokAttributeSignature &&
+        tiktokSignature !== tiktokSyncedSignature
       ) {
         analyticsAttributesPendingSync = true;
       }
@@ -238,11 +281,15 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         }
         const metaReady = metaSignature !== null && metaSignature === metaAttributeSignature;
         if (metaReady) attributes.$fbAnonId = { value: fbAnonId ?? null, updated_at_ms };
+        const tiktokReady =
+          tiktokSignature !== null && tiktokSignature === tiktokAttributeSignature;
+        if (tiktokReady) attributes.tiktok_app_id = { value: tiktokAppId ?? null, updated_at_ms };
         if (await uploadAnalyticsAttributes(appUserId, attributes)) {
           analyticsAttributesPendingSync = false;
           firebaseSyncedSignature =
             instanceId && signature === firebaseAttributeSignature ? signature : null;
           metaSyncedSignature = metaReady ? metaSignature : null;
+          tiktokSyncedSignature = tiktokReady ? tiktokSignature : null;
         }
       }
       if (
