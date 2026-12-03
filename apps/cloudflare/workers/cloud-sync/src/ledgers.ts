@@ -819,8 +819,18 @@ async function credentials(
     )
       .bind(ledger.id, invalidated, ledger.token)
       .run();
-    if (!recovered.meta.changes) throw new Error('ledger_access_changed');
-    ledger = { ...ledger, token: invalidated, token_expires_at: null };
+    if (recovered.meta.changes) {
+      ledger = { ...ledger, token: invalidated, token_expires_at: null };
+    } else {
+      // A request beside this one recovered the lock first. Carry on from
+      // what it left, unless a new removal holds the ledger again.
+      const current = await access(env, ledger.id, userId);
+      if (!current) throw new Error('ledger_access_changed');
+      if (current.ledger.token?.startsWith(REVOKING_PREFIX)) {
+        throw new Error('ledger_access_changing');
+      }
+      ledger = current.ledger;
+    }
   }
   // Check again after asynchronous token work: membership or the token
   // generation may have changed since the route's initial access check.

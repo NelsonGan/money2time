@@ -2539,7 +2539,10 @@ how the household is spending, and who is covering what.
   second answers with the saved token instead of an error. A Turso
   failure leaves membership and the invite intact, drops the cached token,
   and returns an error so the action can be retried. An abandoned fence
-  expires after a minute and is recovered by a credentials or removal retry.
+  expires after a minute and is recovered by a credentials or removal retry;
+  when two credentials requests recover it at once, the one that loses the
+  race carries on from what the other left (refusing only if a new removal
+  fenced the ledger again) instead of answering `server_error`.
   If the earlier rotation finishes after that recovery, its cleanup also
   discards any cached token it just revoked, while preserving a newer
   removal's fence.
