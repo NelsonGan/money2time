@@ -26,11 +26,12 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Revamped shared albums into Groups with their own tab
-- Fixed the notification setup test on some phones
-- Fixed the Albums page tabs sometimes highlighting the wrong tab
+    whatsNew: `- Added a searchable picker for auto-adding to albums and groups
+- Added the option to count a recurring transfer as an expense
+- Fixed the Map tab opening too far zoomed out
+- Fixed the Albums page tabs getting cut off in some languages
 
-Clear accounts make good friends.`,
+A place for everything, and everything in its place.`,
   },
 
   zh: {
@@ -47,11 +48,12 @@ Clear accounts make good friends.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 共享相册升级为带独立标签页的群组
-- 修复了部分手机上的通知设置测试
-- 修复了相册页面标签有时高亮错误的问题
+    whatsNew: `- 新增可搜索的自动添加相册和群组选择器
+- 新增将定期转账计为支出的选项
+- 修复了地图标签页打开时缩放过远的问题
+- 修复了部分语言下相册页面标签显示不全的问题
 
-亲兄弟，明算账。`,
+各得其所，井井有条。`,
   },
 
   de: {
@@ -68,11 +70,12 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Geteilte Alben zu Gruppen mit eigenem Tab überarbeitet
-- Benachrichtigungstest bei der Einrichtung auf manchen Handys behoben
-- Falsch markierte Tabs auf der Albenseite behoben
+    whatsNew: `- Durchsuchbare Auswahl für automatisches Hinzufügen zu Alben und Gruppen hinzugefügt
+- Option „Als Ausgabe zählen“ für wiederkehrende Umbuchungen hinzugefügt
+- Zu weit herausgezoomte Karte beim Öffnen des Karten-Tabs behoben
+- Abgeschnittene Tabs auf der Albenseite in manchen Sprachen behoben
 
-Klare Rechnung, lange Freundschaft.`,
+Ordnung ist das halbe Leben.`,
   },
 
   fr: {
@@ -89,11 +92,12 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Refonte des albums partagés en Groupes avec leur propre onglet
-- Correction du test de notification sur certains téléphones
-- Correction des onglets de la page Albums qui surlignaient parfois le mauvais onglet
+    whatsNew: `- Ajout d'un sélecteur avec recherche pour l'ajout automatique aux albums et groupes
+- Ajout de l'option de compter un virement récurrent comme dépense
+- Correction de l'onglet Carte qui s'ouvrait trop dézoomé
+- Correction des onglets de la page Albums coupés dans certaines langues
 
-Les bons comptes font les bons amis.`,
+Une place pour chaque chose et chaque chose à sa place.`,
   },
 
   es: {
@@ -110,11 +114,12 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se renovaron los álbumes compartidos como Grupos con su propia pestaña
-- Se corrigió la prueba de notificaciones en algunos teléfonos
-- Se corrigieron las pestañas de Álbumes que a veces marcaban la incorrecta
+    whatsNew: `- Se añadió un selector con búsqueda para añadir automáticamente a álbumes y grupos
+- Se añadió la opción de contar una transferencia recurrente como gasto
+- Se corrigió la pestaña Mapa que se abría demasiado alejada
+- Se corrigieron las pestañas de Álbumes cortadas en algunos idiomas
 
-Cuentas claras, amistades largas.`,
+Cada cosa en su lugar y un lugar para cada cosa.`,
   },
 
   pt: {
@@ -131,11 +136,12 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Álbuns compartilhados reformulados como Grupos com aba própria
-- Corrigido o teste de notificação em alguns celulares
-- Corrigidas as abas da página Álbuns que às vezes destacavam a aba errada
+    whatsNew: `- Adicionado seletor com busca para adicionar automaticamente a álbuns e grupos
+- Adicionada a opção de contar uma transferência recorrente como despesa
+- Corrigida a aba Mapa que abria com zoom muito afastado
+- Corrigidas as abas da página Álbuns cortadas em alguns idiomas
 
-Contas claras, amizades longas.`,
+Cada coisa em seu lugar e um lugar para cada coisa.`,
   },
 
   it: {
@@ -152,11 +158,12 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Rinnovati gli album condivisi come Gruppi con una scheda propria
-- Risolto il test delle notifiche su alcuni telefoni
-- Risolte le schede della pagina Album che a volte evidenziavano quella sbagliata
+    whatsNew: `- Aggiunto un selettore con ricerca per l'aggiunta automatica ad album e gruppi
+- Aggiunta l'opzione per contare un trasferimento ricorrente come spesa
+- Risolta la scheda Mappa che si apriva troppo rimpicciolita
+- Risolte le schede della pagina Album tagliate in alcune lingue
 
-Patti chiari, amicizia lunga.`,
+Un posto per ogni cosa e ogni cosa al suo posto.`,
   },
 
   nl: {
@@ -173,11 +180,12 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Gedeelde albums vernieuwd tot Groepen met een eigen tabblad
-- Meldingstest bij het instellen op sommige telefoons opgelost
-- Tabbladen op de albumpagina die soms het verkeerde tabblad markeerden opgelost
+    whatsNew: `- Doorzoekbare kiezer toegevoegd voor automatisch toevoegen aan albums en groepen
+- Optie toegevoegd om een terugkerende overboeking als uitgave te tellen
+- Kaarttabblad dat te ver uitgezoomd opende opgelost
+- Afgekapte tabbladen op de albumpagina in sommige talen opgelost
 
-Goede afspraken maken goede vrienden.`,
+Opgeruimd staat netjes.`,
   },
 
   ru: {
@@ -194,11 +202,12 @@ Goede afspraken maken goede vrienden.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Общие альбомы переработаны в Группы с отдельной вкладкой
-- Исправлена проверка уведомлений на некоторых телефонах
-- Исправлены вкладки страницы альбомов, иногда выделявшие не ту вкладку
+    whatsNew: `- Добавлен выбор с поиском для автодобавления в альбомы и группы
+- Добавлена возможность считать регулярный перевод расходом
+- Исправлено слишком сильное отдаление карты при открытии вкладки
+- Исправлены обрезанные вкладки страницы альбомов на некоторых языках
 
-Дружба дружбой, а денежки врозь.`,
+Всякой вещи своё место.`,
   },
 
   ja: {
@@ -215,11 +224,12 @@ Goede afspraken maken goede vrienden.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- 共有アルバムを専用タブ付きのグループに刷新しました
-- 一部の端末で通知設定のテストが正しく動かない問題を修正しました
-- アルバムページのタブが違うタブを選択表示することがある問題を修正しました
+    whatsNew: `- アルバムとグループへの自動追加に検索できる選択画面を追加しました
+- 定期的な振替を支出として計上するオプションを追加しました
+- 地図タブを開くと縮小されすぎる問題を修正しました
+- 一部の言語でアルバムページのタブが切れる問題を修正しました
 
-親しき仲にも礼儀あり。`,
+すべての物に定位置を。`,
   },
 
   ko: {
@@ -236,11 +246,12 @@ Goede afspraken maken goede vrienden.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 공유 앨범을 전용 탭이 있는 그룹으로 새롭게 바꿨습니다
-- 일부 휴대폰에서 알림 설정 테스트 문제를 수정했습니다
-- 앨범 페이지 탭이 가끔 다른 탭을 표시하는 문제를 수정했습니다
+    whatsNew: `- 앨범과 그룹 자동 추가에 검색 가능한 선택 화면을 추가했습니다
+- 반복 이체를 지출로 계산하는 옵션을 추가했습니다
+- 지도 탭이 너무 축소된 상태로 열리는 문제를 수정했습니다
+- 일부 언어에서 앨범 페이지 탭이 잘리는 문제를 수정했습니다
 
-셈은 정확하게, 우정은 오래도록.`,
+모든 물건에는 제자리가 있다.`,
   },
 
   hi: {
@@ -257,11 +268,12 @@ Goede afspraken maken goede vrienden.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- साझा एल्बम को अपने टैब वाले समूह में बदला गया
-- कुछ फ़ोन पर सूचना सेटअप टेस्ट की समस्या ठीक की गई
-- एल्बम पेज के टैब कभी-कभी गलत टैब दिखाने की समस्या ठीक की गई
+    whatsNew: `- एल्बम और समूह में अपने आप जोड़ने के लिए खोज वाला चयनकर्ता जोड़ा गया
+- आवर्ती ट्रांसफ़र को खर्च के रूप में गिनने का विकल्प जोड़ा गया
+- मानचित्र टैब के बहुत ज़्यादा ज़ूम आउट होकर खुलने की समस्या ठीक की गई
+- कुछ भाषाओं में एल्बम पेज के टैब कटने की समस्या ठीक की गई
 
-हिसाब साफ़, दोस्ती पक्की।`,
+हर चीज़ की एक जगह, और हर चीज़ अपनी जगह पर।`,
   },
 
   id: {
@@ -278,11 +290,12 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Memperbarui album bersama menjadi Grup dengan tab sendiri
-- Memperbaiki tes notifikasi saat penyiapan di beberapa ponsel
-- Memperbaiki tab halaman Album yang kadang menyorot tab yang salah
+    whatsNew: `- Menambahkan pemilih yang bisa dicari untuk tambah otomatis ke album dan grup
+- Menambahkan opsi menghitung transfer berulang sebagai pengeluaran
+- Memperbaiki tab Peta yang terbuka dengan zoom terlalu jauh
+- Memperbaiki tab halaman Album yang terpotong di beberapa bahasa
 
-Hitungan jelas, persahabatan langgeng.`,
+Setiap barang ada tempatnya, dan setiap barang di tempatnya.`,
   },
 
   tr: {
@@ -299,11 +312,12 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Paylaşılan albümler kendi sekmesi olan Gruplar olarak yenilendi
-- Bazı telefonlarda bildirim kurulum testi düzeltildi
-- Albümler sayfasındaki sekmelerin bazen yanlış sekmeyi vurgulaması düzeltildi
+    whatsNew: `- Albümlere ve gruplara otomatik ekleme için aranabilir seçici eklendi
+- Tekrarlayan transferi gider olarak sayma seçeneği eklendi
+- Harita sekmesinin fazla uzaklaşmış açılması düzeltildi
+- Bazı dillerde Albümler sayfasındaki sekmelerin kesilmesi düzeltildi
 
-Dostluk başka, alışveriş başka.`,
+Her şeyin bir yeri var, her şey yerli yerinde.`,
   },
 
   vi: {
@@ -320,11 +334,12 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Làm mới album chung thành Nhóm với thẻ riêng
-- Khắc phục lỗi kiểm tra thông báo trên một số điện thoại
-- Khắc phục lỗi thẻ trang Album đôi khi đánh dấu sai thẻ
+    whatsNew: `- Thêm bộ chọn có tìm kiếm để tự động thêm vào album và nhóm
+- Thêm tùy chọn tính chuyển khoản định kỳ là chi tiêu
+- Khắc phục lỗi thẻ Bản đồ mở ra bị thu nhỏ quá xa
+- Khắc phục lỗi thẻ trang Album bị cắt ở một số ngôn ngữ
 
-Tiền bạc phân minh, ái tình dứt khoát.`,
+Mỗi thứ một chỗ, chỗ nào ra chỗ nấy.`,
   },
 
   th: {
@@ -341,11 +356,12 @@ Tiền bạc phân minh, ái tình dứt khoát.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- ปรับโฉมอัลบั้มที่แชร์เป็นกลุ่มพร้อมแท็บของตัวเอง
-- แก้ไขการทดสอบการแจ้งเตือนในโทรศัพท์บางรุ่น
-- แก้ไขแท็บหน้าอัลบั้มที่บางครั้งไฮไลต์ผิดแท็บ
+    whatsNew: `- เพิ่มตัวเลือกที่ค้นหาได้สำหรับเพิ่มอัตโนมัติไปยังอัลบั้มและกลุ่ม
+- เพิ่มตัวเลือกให้นับการโอนเงินที่เกิดซ้ำเป็นรายจ่าย
+- แก้ไขแท็บแผนที่ที่เปิดมาแล้วซูมออกไกลเกินไป
+- แก้ไขแท็บหน้าอัลบั้มที่ถูกตัดในบางภาษา
 
-บัญชีชัดเจน มิตรภาพยืนยาว`,
+ของทุกชิ้นมีที่ทาง และควรอยู่ในที่ของมัน`,
   },
 
   pl: {
@@ -362,11 +378,12 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Odświeżono udostępnione albumy jako Grupy z własną kartą
-- Naprawiono test powiadomień na niektórych telefonach
-- Naprawiono karty strony Albumy czasem podświetlające złą kartę
+    whatsNew: `- Dodano wybór z wyszukiwaniem do automatycznego dodawania do albumów i grup
+- Dodano opcję liczenia cyklicznego przelewu jako wydatku
+- Naprawiono kartę Mapa otwierającą się zbyt oddaloną
+- Naprawiono ucięte karty strony Albumy w niektórych językach
 
-Czyste rachunki, długa przyjaźń.`,
+Każda rzecz ma swoje miejsce.`,
   },
 
   uk: {
@@ -383,11 +400,12 @@ Czyste rachunki, długa przyjaźń.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Спільні альбоми перетворено на Групи з окремою вкладкою
-- Виправлено перевірку сповіщень на деяких телефонах
-- Виправлено вкладки сторінки альбомів, які іноді виділяли не ту вкладку
+    whatsNew: `- Додано вибір з пошуком для автододавання до альбомів і груп
+- Додано можливість рахувати регулярний переказ витратою
+- Виправлено надто віддалену карту під час відкриття вкладки
+- Виправлено обрізані вкладки сторінки альбомів для деяких мов
 
-Дружба дружбою, а гроші нарізно.`,
+Кожній речі своє місце.`,
   },
 
   sv: {
@@ -404,11 +422,12 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Gjorde om delade album till Grupper med en egen flik
-- Åtgärdade aviseringstestet vid konfigurering på vissa telefoner
-- Åtgärdade flikarna på albumsidan som ibland markerade fel flik
+    whatsNew: `- Lade till en sökbar väljare för att lägga till automatiskt i album och grupper
+- Lade till valet att räkna en återkommande överföring som utgift
+- Åtgärdade kartfliken som öppnades för långt utzoomad
+- Åtgärdade avklippta flikar på albumsidan på vissa språk
 
-Klara räkningar ger goda vänner.`,
+Ordning och reda.`,
   },
 
   nb: {
@@ -425,11 +444,12 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Fornyet delte album til Grupper med egen fane
-- Rettet varslingstesten ved oppsett på enkelte telefoner
-- Rettet fanene på albumsiden som noen ganger markerte feil fane
+    whatsNew: `- La til en søkbar velger for automatisk tillegg i album og grupper
+- La til valget å telle en gjentakende overføring som utgift
+- Rettet kartfanen som åpnet for langt utzoomet
+- Rettet avkuttede faner på albumsiden på enkelte språk
 
-Klare regnskap gir gode venner.`,
+Alt har sin plass, og alt på sin plass.`,
   },
 
   da: {
@@ -446,11 +466,12 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Fornyede delte album til Grupper med egen fane
-- Rettede notifikationstesten ved opsætning på visse telefoner
-- Rettede fanerne på albumsiden der nogle gange markerede den forkerte fane
+    whatsNew: `- Tilføjede en søgbar vælger til automatisk tilføjelse til album og grupper
+- Tilføjede muligheden for at tælle en tilbagevendende overførsel som udgift
+- Rettede kortfanen der åbnede for langt zoomet ud
+- Rettede afskårne faner på albumsiden på visse sprog
 
-Klare regnskaber giver gode venner.`,
+En plads til alt, og alt på sin plads.`,
   },
 
   ms: {
@@ -467,11 +488,12 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah baik album kongsi menjadi Kumpulan dengan tab sendiri
-- Membaiki ujian pemberitahuan semasa persediaan pada sesetengah telefon
-- Membaiki tab halaman Album yang kadangkala menyerlahkan tab yang salah
+    whatsNew: `- Menambah pemilih boleh cari untuk tambah automatik ke album dan kumpulan
+- Menambah pilihan mengira pindahan berulang sebagai perbelanjaan
+- Membaiki tab Peta yang dibuka dengan zum keluar terlalu jauh
+- Membaiki tab halaman Album yang terpotong dalam sesetengah bahasa
 
-Kira-kira jelas, persahabatan kekal.`,
+Letak sesuatu pada tempatnya.`,
   },
 
   fil: {
@@ -488,11 +510,12 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Binago ang mga shared na album bilang Mga Grupo na may sariling tab
-- Inayos ang notification test sa setup sa ilang telepono
-- Inayos ang mga tab ng Albums page na minsang nagha-highlight ng maling tab
+    whatsNew: `- Nagdagdag ng picker na may search para sa awtomatikong pagdagdag sa mga album at grupo
+- Nagdagdag ng opsyong ibilang na gastos ang paulit-ulit na paglipat
+- Inayos ang Mapa tab na bumubukas nang sobrang naka-zoom out
+- Inayos ang mga tab ng Albums page na napuputol sa ilang wika
 
-Malinaw na usapan, matibay na pagkakaibigan.`,
+May lugar ang bawat bagay, at bawat bagay ay nasa lugar nito.`,
   },
 
 };

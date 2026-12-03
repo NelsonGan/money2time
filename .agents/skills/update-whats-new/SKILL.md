@@ -128,6 +128,7 @@ A budget is telling your money where to go instead of wondering where it went.
 A stitch in time saves nine.
 A little planning today saves time and money tomorrow.
 A penny saved is a penny earned.
+A place for everything, and everything in its place.
 An investment in knowledge pays the best interest.
 Before borrowing money from a friend, decide which you need most.
 Clear accounts make good friends.
