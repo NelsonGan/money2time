@@ -98,6 +98,9 @@ describe('decideAdMeasurement', () => {
       'Europe/London',
       'Atlantic/Canary',
       'Indian/Reunion',
+      // Cyprus is in the EU, but its zones are Asia/ (QA 2026-12-04).
+      'Asia/Nicosia',
+      'Asia/Famagusta',
     ]) {
       expect(decideAdMeasurement({ ...base, regionCodes: ['US'], timeZone })).toEqual({
         start: false,

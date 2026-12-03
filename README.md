@@ -4265,8 +4265,8 @@ goes to Meta. Trials and purchases reach Meta from RevenueCat's servers (see
       the language's ("English (United Kingdom)" is common in Malaysia, and a
       German phone may run "English (United States)");
     - time zone: every `Europe/` zone, and the consent regions' zones
-      elsewhere (`Atlantic/Canary`, `Indian/Reunion`, `Atlantic/Reykjavik`,
-      …). That also skips Russia, Ukraine and Turkey, which are not campaign
+      elsewhere (Cyprus's `Asia/Nicosia` and `Asia/Famagusta`,
+      `Atlantic/Canary`, `Indian/Reunion`, `Atlantic/Reykjavik`, …). That also skips Russia, Ukraine and Turkey, which are not campaign
       markets: over-skipping is the safe side.
 
     The rule is the same as RiceCal's.

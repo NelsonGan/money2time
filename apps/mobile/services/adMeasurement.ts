@@ -88,8 +88,9 @@ export const AD_CONSENT_REGIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Time zones outside `Europe/` that belong to a consent region: the EU's
- * outermost regions, the Atlantic islands, Iceland, the Faroes and Svalbard.
+ * Time zones outside `Europe/` that belong to a consent region: Cyprus (an EU
+ * member whose IANA zones are `Asia/`), the EU's outermost regions, the
+ * Atlantic islands, Iceland, the Faroes and Svalbard.
  */
 const CONSENT_TIME_ZONES: ReadonlySet<string> = new Set([
   'Africa/Ceuta',
@@ -98,6 +99,8 @@ const CONSENT_TIME_ZONES: ReadonlySet<string> = new Set([
   'America/Marigot',
   'America/Martinique',
   'Arctic/Longyearbyen',
+  'Asia/Famagusta',
+  'Asia/Nicosia',
   'Atlantic/Azores',
   'Atlantic/Canary',
   'Atlantic/Faroe',
