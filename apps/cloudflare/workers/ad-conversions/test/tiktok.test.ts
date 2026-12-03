@@ -29,32 +29,12 @@ test('sha256Hex matches the SDK: lowercase hex of the string as given', async ()
   );
 });
 
-test('a free trial starting is StartTrial, with no value', async () => {
-  const result = await plan({ period_type: 'TRIAL', price: 0, price_in_purchased_currency: 0 });
+test('a trial converting is Subscribe and Purchase, in the currency paid', async () => {
+  const result = await plan();
   assert.equal(result.kind, 'send');
   if (result.kind !== 'send') return;
   assert.equal(result.eventSourceId, IOS_APP_ID);
   assert.equal(result.testEventCode, null);
-  assert.deepEqual(result.events, [
-    {
-      event: 'StartTrial',
-      event_time: 1_764_729_600,
-      event_id: 'CD489E0E-5D52-4B3D-A6D8-4C8E1A4C5E3F',
-      user: {
-        external_id: USER_HASH,
-        ip: '203.0.113.7',
-        idfv: '0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0',
-        att_status: 'NOT_DETERMINED',
-      },
-      app: { app_id: '6760418898', app_name: 'Money2Time' },
-    },
-  ]);
-});
-
-test('a first paid subscription is Subscribe and Purchase, in the currency paid', async () => {
-  const result = await plan();
-  assert.equal(result.kind, 'send');
-  if (result.kind !== 'send') return;
   assert.deepEqual(
     result.events.map((e) => e.event),
     ['Subscribe', 'Purchase'],
@@ -62,6 +42,14 @@ test('a first paid subscription is Subscribe and Purchase, in the currency paid'
   for (const e of result.events) {
     // One id for both: TikTok dedupes on event name and event_id together.
     assert.equal(e.event_id, 'CD489E0E-5D52-4B3D-A6D8-4C8E1A4C5E3F');
+    assert.equal(e.event_time, 1_764_729_600);
+    assert.deepEqual(e.user, {
+      external_id: USER_HASH,
+      ip: '203.0.113.7',
+      idfv: '0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0',
+      att_status: 'NOT_DETERMINED',
+    });
+    assert.deepEqual(e.app, { app_id: '6760418898', app_name: 'Money2Time' });
     assert.deepEqual(e.properties, {
       currency: 'MYR',
       value: 99.9,
@@ -74,43 +62,22 @@ test('a first paid subscription is Subscribe and Purchase, in the currency paid'
   assert.ok(!JSON.stringify(result).includes('someone@example.com'));
 });
 
-test('a paid introductory or prepaid period counts as the first charge', async () => {
-  for (const period_type of ['INTRO', 'PREPAID']) {
-    const result = await plan({ period_type });
-    assert.equal(result.kind, 'send');
+test('what the app reports itself is never relayed, so nothing counts twice', async () => {
+  for (const fields of [
+    { type: 'INITIAL_PURCHASE', period_type: 'TRIAL', is_trial_conversion: undefined },
+    { type: 'INITIAL_PURCHASE', period_type: 'NORMAL', is_trial_conversion: undefined },
+    { type: 'INITIAL_PURCHASE', period_type: 'INTRO', is_trial_conversion: undefined },
+    { type: 'NON_RENEWING_PURCHASE', period_type: 'NORMAL', is_trial_conversion: undefined },
+  ]) {
+    assert.deepEqual(await plan(fields), { kind: 'skip', reason: 'event_type' }, fields.type);
   }
 });
 
-test('a trial converting is Subscribe and Purchase; other renewals are skipped', async () => {
-  const conversion = await plan({
-    type: 'RENEWAL',
-    is_trial_conversion: true,
-    purchased_at_ms: 1_765_334_400_000,
-  });
-  assert.equal(conversion.kind, 'send');
-  if (conversion.kind === 'send') {
-    assert.deepEqual(
-      conversion.events.map((e) => [e.event, e.event_time]),
-      [
-        ['Subscribe', 1_765_334_400],
-        ['Purchase', 1_765_334_400],
-      ],
-    );
-  }
-  assert.deepEqual(await plan({ type: 'RENEWAL', is_trial_conversion: false }), {
+test('other renewals are skipped', async () => {
+  assert.deepEqual(await plan({ is_trial_conversion: false }), {
     kind: 'skip',
     reason: 'event_type',
   });
-});
-
-test('a lifetime purchase is Purchase only', async () => {
-  const result = await plan({ type: 'NON_RENEWING_PURCHASE', period_type: 'NORMAL' });
-  assert.equal(result.kind, 'send');
-  if (result.kind === 'send')
-    assert.deepEqual(
-      result.events.map((e) => e.event),
-      ['Purchase'],
-    );
 });
 
 test('cancellations, refunds, expirations and the like are never sent', async () => {
@@ -129,10 +96,6 @@ test('cancellations, refunds, expirations and the like are never sent', async ()
   ]) {
     assert.deepEqual(await plan({ type }), { kind: 'skip', reason: 'event_type' }, type);
   }
-  assert.deepEqual(await plan({ period_type: 'PROMOTIONAL' }), {
-    kind: 'skip',
-    reason: 'event_type',
-  });
 });
 
 test('Google Play purchases use the Android app, without iOS identifiers', async () => {

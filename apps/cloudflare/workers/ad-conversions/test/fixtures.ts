@@ -17,7 +17,8 @@ export function webhook(event: Record<string, unknown> = {}) {
     api_version: '1.0',
     event: {
       id: 'CD489E0E-5D52-4B3D-A6D8-4C8E1A4C5E3F',
-      type: 'INITIAL_PURCHASE',
+      type: 'RENEWAL',
+      is_trial_conversion: true,
       app_id: 'app1234',
       app_user_id: 'm2t_3f6c1a2b-9d8e-4f00-8a1b-2c3d4e5f6a7b',
       original_app_user_id: 'm2t_3f6c1a2b-9d8e-4f00-8a1b-2c3d4e5f6a7b',

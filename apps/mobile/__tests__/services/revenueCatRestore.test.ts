@@ -50,6 +50,7 @@ jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
 jest.mock('~/services/metaAppEvents', () => ({ getMetaAttribution: jest.fn(async () => null) }));
 jest.mock('~/services/tiktokAppEvents', () => ({
   getTikTokAttribution: jest.fn(async () => null),
+  reportTikTokPurchase: jest.fn(async () => []),
 }));
 jest.mock('~/services/analytics', () => ({
   getFirebaseAppInstanceId: jest.fn(async () => null),
@@ -780,6 +781,71 @@ describe('native Pro restore', () => {
       expect(reportError).not.toHaveBeenCalled();
     },
   );
+
+  it('reports a completed purchase to TikTok once, and never a restore', async () => {
+    const { sdk, service } = setup();
+    const tiktok = jest.requireMock('~/services/tiktokAppEvents');
+    tiktok.reportTikTokPurchase.mockClear();
+    const product = {
+      identifier: 'pro_yearly',
+      price: 99.9,
+      currencyCode: 'MYR',
+      productCategory: 'SUBSCRIPTION',
+    };
+    sdk.getOfferings.mockResolvedValue({
+      current: { availablePackages: [{ identifier: 'annual', packageType: 'ANNUAL', product }] },
+    });
+    sdk.purchasePackage.mockResolvedValue({
+      customerInfo: customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+      transaction: { transactionIdentifier: '2000000999' },
+    });
+    expect((await service.purchaseRevenueCatPackage('annual')).status).toBe('success');
+    expect(tiktok.reportTikTokPurchase).toHaveBeenCalledTimes(1);
+    expect(tiktok.reportTikTokPurchase).toHaveBeenCalledWith({
+      kind: 'trial',
+      productId: 'pro_yearly',
+      price: 99.9,
+      currency: 'MYR',
+      transactionId: '2000000999',
+    });
+
+    tiktok.reportTikTokPurchase.mockClear();
+    sdk.purchasePackage.mockRejectedValue({ code: '6', message: 'Already owned' });
+    await service.purchaseRevenueCatPackage('annual');
+    expect(tiktok.reportTikTokPurchase).not.toHaveBeenCalled();
+  });
+
+  it('describes a purchase for TikTok: trial, subscription, intro price or lifetime', () => {
+    const { service } = setup();
+    const product = {
+      identifier: 'pro_monthly',
+      price: 12.9,
+      currencyCode: 'MYR',
+      productCategory: 'SUBSCRIPTION',
+      introPrice: { price: 3.9 },
+    } as never;
+    const monthly = { packageType: 'MONTHLY', product } as never;
+    expect(service.toTikTokPurchase(monthly, 'trial', 't1').kind).toBe('trial');
+    expect(service.toTikTokPurchase(monthly, 'normal', 't1')).toEqual({
+      kind: 'subscription',
+      productId: 'pro_monthly',
+      price: 12.9,
+      currency: 'MYR',
+      transactionId: 't1',
+    });
+    expect(service.toTikTokPurchase(monthly, 'intro', null).price).toBe(3.9);
+    expect(service.toTikTokPurchase(monthly, 'intro', null).transactionId).toBeNull();
+    const lifetime = {
+      packageType: 'LIFETIME',
+      product: {
+        identifier: 'pro_lifetime',
+        price: 299.9,
+        currencyCode: 'MYR',
+        productCategory: 'NON_SUBSCRIPTION',
+      },
+    } as never;
+    expect(service.toTikTokPurchase(lifetime, null, 't2').kind).toBe('lifetime');
+  });
 
   it('recovers an already-owned purchase through the same restore path', async () => {
     const { sdk, service } = setup();

@@ -4,9 +4,11 @@
 //   POST /revenuecat   RevenueCat's webhook, authorized by the header value
 //                      set in RevenueCat (secret REVENUECAT_WEBHOOK_AUTH)
 //
-// RevenueCat has no TikTok integration, so this Worker turns its trial and
-// first-purchase events into TikTok Events API app events (tiktok.ts decides
-// which, and for whom). It stores nothing: TikTok drops a repeated event_id,
+// RevenueCat has no TikTok integration, so this Worker turns the event the app
+// cannot see, a free trial converting to paid, into TikTok Events API app
+// events (tiktok.ts decides which, and for whom); the app reports trial starts
+// and purchases itself. Useful only once TikTok enables Events API app events
+// for the ad account. It stores nothing: TikTok drops a repeated event_id,
 // which is RevenueCat's event id, so a webhook RevenueCat retries is counted
 // once. Logs carry the event type and the outcome, never a user id, an IP
 // address or a price.

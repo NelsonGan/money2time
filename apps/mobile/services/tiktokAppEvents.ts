@@ -4,14 +4,16 @@
  * an App promotion campaign can optimize for installs. Design and privacy
  * rules: "TikTok app events" in the README's Analytics section.
  *
- * The SDK sends only its automatic install and app-launch events, plus one
- * `Identify` event per launch with the RevenueCat app user ID, which the SDK
- * hashes (SHA-256) before it leaves the device. It never gets an advertising
- * ID, financial data or anything a user types, and the app never asks for App
- * Tracking Transparency. Trials and purchases reach TikTok from the
- * ad-conversions Worker, which relays RevenueCat's webhook for customers with
- * the `tiktok_app_id` attribute (`getTikTokAttribution`) and hashes the same
- * app user ID, so TikTok can match them to this device.
+ * The SDK sends its automatic install and app-launch events, one `Identify`
+ * event per launch with the RevenueCat app user ID (which the SDK hashes with
+ * SHA-256 before it leaves the device), and TikTok's standard `StartTrial`,
+ * `Subscribe` and `Purchase` events when a purchase succeeds in the app
+ * (`reportTikTokPurchase`). It never gets an advertising ID, financial data
+ * beyond that purchase's price, or anything a user types, and the app never
+ * asks for App Tracking Transparency. A trial converting to paid, which the
+ * app does not see, reaches TikTok from the ad-conversions Worker (once TikTok
+ * allowlists Events API app events), which relays RevenueCat's webhook for
+ * customers with the `tiktok_app_id` attribute (`getTikTokAttribution`).
  *
  * It starts only where `decideAdMeasurementForLaunch` (services/adMeasurement.ts)
  * allows, with `EXPO_PUBLIC_TIKTOK_APP_EVENTS_DEV=1` to send from a
@@ -97,5 +99,89 @@ export async function getTikTokAttribution(appUserId: string): Promise<TikTokAtt
     return identified === true ? { kind: 'set', tiktokAppId: startedTikTokAppId } : null;
   } catch {
     return null;
+  }
+}
+
+/** A purchase that just succeeded in the app (services/revenueCat.native.ts). */
+export type TikTokPurchase = {
+  /** A free trial started, a subscription was bought, or lifetime Pro was. */
+  kind: 'trial' | 'subscription' | 'lifetime';
+  productId: string;
+  /** What the customer paid, in `currency`; null when the store did not say. */
+  price: number | null;
+  currency: string | null;
+  /** The store transaction, as the event's ID; null when the store gave none. */
+  transactionId: string | null;
+};
+
+export type TikTokStandardEventName = 'StartTrial' | 'Subscribe' | 'Purchase';
+
+export type TikTokStandardEvent = {
+  name: TikTokStandardEventName;
+  properties: Record<string, unknown>;
+};
+
+/**
+ * TikTok's standard events for a purchase: `StartTrial` for a free trial,
+ * `Subscribe` and `Purchase` for a paid subscription, `Purchase` for lifetime
+ * Pro. A trial that converts to paid days later is not seen here; the
+ * ad-conversions Worker reports it (README "TikTok app events").
+ */
+export function tiktokEventsForPurchase(purchase: TikTokPurchase): TikTokStandardEvent[] {
+  const content = { content_id: purchase.productId, quantity: 1 };
+  if (purchase.kind === 'trial') {
+    return [
+      {
+        name: 'StartTrial',
+        properties: {
+          content_type: 'product',
+          content_id: purchase.productId,
+          contents: [content],
+        },
+      },
+    ];
+  }
+  const paid =
+    purchase.price !== null &&
+    Number.isFinite(purchase.price) &&
+    purchase.price > 0 &&
+    purchase.currency
+      ? { value: purchase.price, currency: purchase.currency.toUpperCase() }
+      : null;
+  const properties = {
+    content_type: 'product',
+    content_id: purchase.productId,
+    contents: [paid ? { ...content, price: paid.value } : content],
+    ...(paid ?? {}),
+  };
+  const names: TikTokStandardEventName[] =
+    purchase.kind === 'subscription' ? ['Subscribe', 'Purchase'] : ['Purchase'];
+  return names.map((name) => ({ name, properties }));
+}
+
+/**
+ * Sends TikTok the standard events for a purchase that just succeeded, when
+ * TikTok app events started on this launch. Resolves the names TikTok's SDK
+ * accepted (none when it did not start, or on any failure). Never throws, and
+ * callers do not wait for it.
+ */
+export async function reportTikTokPurchase(
+  purchase: TikTokPurchase,
+): Promise<TikTokStandardEventName[]> {
+  try {
+    if (!startResult || !(await withTimeout(startResult, false))) return [];
+    const native = getTikTokAppEventsModule();
+    if (typeof native?.trackEvent !== 'function') return [];
+    const sent: TikTokStandardEventName[] = [];
+    for (const event of tiktokEventsForPurchase(purchase)) {
+      const ok = await withTimeout(
+        Promise.resolve(native.trackEvent(event.name, event.properties, purchase.transactionId)),
+        false,
+      );
+      if (ok === true) sent.push(event.name);
+    }
+    return sent;
+  } catch {
+    return [];
   }
 }

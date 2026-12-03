@@ -4,6 +4,7 @@ jest.mock('~/modules/tiktok-app-events', () => ({ getTikTokAppEventsModule: jest
 jest.mock('expo-localization', () => ({ getLocales: jest.fn(() => [{ regionCode: 'MY' }]) }));
 
 import { getTikTokAppConfig, TIKTOK_APPS } from '~/constants/tiktok';
+import { tiktokEventsForPurchase } from '~/services/tiktokAppEvents';
 
 const originalEnv = { ...process.env };
 beforeEach(() => {
@@ -19,6 +20,7 @@ function native(overrides: Record<string, unknown> = {}) {
   return {
     start: jest.fn(async () => true),
     identify: jest.fn(async () => true),
+    trackEvent: jest.fn(async () => true),
     ...overrides,
   };
 }
@@ -164,5 +166,91 @@ describe('getTikTokAttribution', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+const purchase = {
+  productId: 'pro_yearly',
+  price: 99.9,
+  currency: 'myr',
+  transactionId: '2000000999',
+};
+
+describe('tiktokEventsForPurchase', () => {
+  it('a free trial is StartTrial, with no value', () => {
+    expect(tiktokEventsForPurchase({ ...purchase, kind: 'trial' })).toEqual([
+      {
+        name: 'StartTrial',
+        properties: {
+          content_type: 'product',
+          content_id: 'pro_yearly',
+          contents: [{ content_id: 'pro_yearly', quantity: 1 }],
+        },
+      },
+    ]);
+  });
+
+  it('a paid subscription is Subscribe and Purchase, with what was paid', () => {
+    const events = tiktokEventsForPurchase({ ...purchase, kind: 'subscription' });
+    expect(events.map((e) => e.name)).toEqual(['Subscribe', 'Purchase']);
+    for (const event of events) {
+      expect(event.properties).toEqual({
+        content_type: 'product',
+        content_id: 'pro_yearly',
+        contents: [{ content_id: 'pro_yearly', quantity: 1, price: 99.9 }],
+        value: 99.9,
+        currency: 'MYR',
+      });
+    }
+  });
+
+  it('lifetime Pro is Purchase only; an unknown price sends no value', () => {
+    expect(tiktokEventsForPurchase({ ...purchase, kind: 'lifetime' }).map((e) => e.name)).toEqual([
+      'Purchase',
+    ]);
+    const [event] = tiktokEventsForPurchase({ ...purchase, kind: 'lifetime', price: null });
+    expect(event.properties.value).toBeUndefined();
+    expect(event.properties.currency).toBeUndefined();
+  });
+});
+
+describe('reportTikTokPurchase', () => {
+  it('sends the events with the transaction as their ID once TikTok started', async () => {
+    const module = native();
+    const api = load(module);
+    api.startTikTokAppEvents();
+    await expect(api.reportTikTokPurchase({ ...purchase, kind: 'subscription' })).resolves.toEqual([
+      'Subscribe',
+      'Purchase',
+    ]);
+    expect(module.trackEvent).toHaveBeenNthCalledWith(
+      2,
+      'Purchase',
+      expect.objectContaining({ value: 99.9, currency: 'MYR' }),
+      '2000000999',
+    );
+  });
+
+  it('sends nothing where TikTok did not start, and never throws', async () => {
+    const quiet = native();
+    const dev = load(quiet);
+    inDevelopment(() => dev.startTikTokAppEvents());
+    await expect(dev.reportTikTokPurchase({ ...purchase, kind: 'trial' })).resolves.toEqual([]);
+    expect(quiet.trackEvent).not.toHaveBeenCalled();
+
+    jest.requireMock('expo-localization').getLocales.mockReturnValueOnce([{ regionCode: 'DE' }]);
+    const consent = native();
+    const eu = load(consent);
+    eu.startTikTokAppEvents();
+    await expect(eu.reportTikTokPurchase({ ...purchase, kind: 'trial' })).resolves.toEqual([]);
+    expect(consent.trackEvent).not.toHaveBeenCalled();
+
+    const broken = load(native({ trackEvent: jest.fn(() => Promise.reject(new Error('x'))) }));
+    broken.startTikTokAppEvents();
+    await expect(broken.reportTikTokPurchase({ ...purchase, kind: 'trial' })).resolves.toEqual([]);
+
+    const older = load(native({ trackEvent: undefined }));
+    older.startTikTokAppEvents();
+    await expect(older.reportTikTokPurchase({ ...purchase, kind: 'trial' })).resolves.toEqual([]);
   });
 });

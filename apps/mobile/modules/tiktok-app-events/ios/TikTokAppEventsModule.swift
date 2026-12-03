@@ -11,10 +11,12 @@ struct TikTokStartOptions: Record {
 
 /**
  TikTok app events for ad measurement: the SDK's automatic install and
- app-launch events, and an `Identify` event that ties the device to the
- RevenueCat app user ID (hashed by the SDK), nothing else. The SDK does not
- start on its own: nothing reaches TikTok until JavaScript calls `start()`
- (services/tiktokAppEvents.ts decides when, and supplies the IDs). The app never
+ app-launch events, an `Identify` event that ties the device to the RevenueCat
+ app user ID (hashed by the SDK), and the standard `StartTrial`, `Subscribe` and
+ `Purchase` events when a purchase succeeds in the app (`trackEvent`), nothing
+ else. The SDK does not start on its own: nothing reaches TikTok until
+ JavaScript calls `start()` (services/tiktokAppEvents.ts decides when, and
+ supplies the IDs). The app never
  asks for App Tracking Transparency, and SDK 1.7 never shows the prompt itself,
  so the advertising ID it reads is all zeros; installs from TikTok's iOS ads are
  attributed through SKAdNetwork.
@@ -29,6 +31,12 @@ public class TikTokAppEventsModule: Module {
 
     AsyncFunction("identify") { (externalId: String) -> Bool in
       TikTokAppEventsState.identify(externalId)
+    }.runOnQueue(.main)
+
+    // A standard event (StartTrial, Subscribe, Purchase) when a purchase
+    // succeeds in the app; sent at once rather than at the next 15 s flush.
+    AsyncFunction("trackEvent") { (name: String, properties: [String: Any], eventId: String?) -> Bool in
+      TikTokAppEventsState.track(name, properties: properties, eventId: eventId)
     }.runOnQueue(.main)
   }
 }
@@ -68,6 +76,16 @@ enum TikTokAppEventsState {
     TikTokBusiness.initializeSdk(config) { success, _ in
       DispatchQueue.main.async { completion(success) }
     }
+  }
+
+  static func track(_ name: String, properties: [String: Any], eventId: String?) -> Bool {
+    guard started, TikTokBusiness.isInitialized(), !name.isEmpty else { return false }
+    // Purchase events also update the SKAdNetwork conversion value, from the
+    // `value` and `currency` properties.
+    let event = TikTokBaseEvent(eventName: name, properties: properties, eventId: eventId)
+    TikTokBusiness.trackTTEvent(event)
+    TikTokBusiness.explicitlyFlush()
+    return true
   }
 
   static func identify(_ externalId: String) -> Bool {

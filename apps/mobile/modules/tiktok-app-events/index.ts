@@ -21,6 +21,16 @@ export type TikTokAppEventsNativeModule = {
    * ad-conversions Worker sends match this device. False before `start()`.
    */
   identify(externalId: string): Promise<boolean>;
+  /**
+   * Sends a standard event (`StartTrial`, `Subscribe`, `Purchase`) with its
+   * properties, at once. False before `start()`. Missing in builds before the
+   * in-app purchase events.
+   */
+  trackEvent?(
+    name: string,
+    properties: Record<string, unknown>,
+    eventId: string | null,
+  ): Promise<boolean>;
 };
 
 export function getTikTokAppEventsModule(): TikTokAppEventsNativeModule | null {

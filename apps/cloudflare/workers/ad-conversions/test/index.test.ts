@@ -69,7 +69,11 @@ test('a purchase is relayed and acknowledged', async () => {
 
 test('a skipped event is acknowledged without calling TikTok', async () => {
   const { bodies, fetcher } = tiktok();
-  const response = await handleRequest(request(webhook({ type: 'RENEWAL' })), env, fetcher);
+  const response = await handleRequest(
+    request(webhook({ is_trial_conversion: false })),
+    env,
+    fetcher,
+  );
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, sent: 0, skipped: 'event_type' });
   assert.equal(bodies.length, 0);

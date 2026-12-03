@@ -28,7 +28,7 @@ import type {
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
 import { DEV_MOCK_OFFERING, isRevenueCatCustomerStateActive } from './revenueCat.shared';
-import { getTikTokAttribution } from './tiktokAppEvents';
+import { getTikTokAttribution, reportTikTokPurchase, type TikTokPurchase } from './tiktokAppEvents';
 
 export * from './revenueCat.shared';
 
@@ -758,6 +758,34 @@ export function subscribeToRevenueCatCustomerStateUpdates(
   };
 }
 
+/** What TikTok's purchase events need from a package the customer just bought. */
+export function toTikTokPurchase(
+  pkg: Pick<PurchasesPackage, 'packageType' | 'product'>,
+  periodType: RevenueCatPeriodType | null,
+  transactionId: string | null | undefined,
+): TikTokPurchase {
+  const { product } = pkg;
+  const kind: TikTokPurchase['kind'] =
+    periodType === 'trial'
+      ? 'trial'
+      : String(pkg.packageType) === 'LIFETIME' ||
+          String(product.productCategory) === 'NON_SUBSCRIPTION'
+        ? 'lifetime'
+        : 'subscription';
+  // A paid introductory period charges its own price, not the regular one.
+  const price =
+    periodType === 'intro' && typeof product.introPrice?.price === 'number'
+      ? product.introPrice.price
+      : product.price;
+  return {
+    kind,
+    productId: product.identifier,
+    price: typeof price === 'number' ? price : null,
+    currency: product.currencyCode || null,
+    transactionId: transactionId || null,
+  };
+}
+
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
 ): Promise<RevenueCatActionResult> {
@@ -798,7 +826,7 @@ export async function purchaseRevenueCatPackage(
       };
     }
 
-    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    const { customerInfo, transaction } = await Purchases.purchasePackage(pkg);
     const customerState = toRevenueCatCustomerState(customerInfo);
 
     if (!isRevenueCatCustomerStateActive(customerState)) {
@@ -809,6 +837,14 @@ export async function purchaseRevenueCatPackage(
         status: 'pending',
       };
     }
+
+    // TikTok's StartTrial / Subscribe / Purchase, from the app at the moment
+    // of the sale (README "TikTok app events"). Restores and already-owned
+    // products never reach this line. Not awaited: ad measurement must not
+    // delay the paywall.
+    void reportTikTokPurchase(
+      toTikTokPurchase(pkg, customerState.periodType, transaction?.transactionIdentifier),
+    );
 
     return {
       customerState,

@@ -1,7 +1,8 @@
 // RevenueCat events → TikTok Events API 2.0 app events (README: Ad-conversions
-// Worker). The app's TikTok SDK reports installs and launches; this sends the
-// trials and first charges RevenueCat sees, for the customers the SDK
-// identified, so TikTok Ads can count what its installs go on to buy.
+// Worker). The app's TikTok SDK reports installs, launches, trial starts and
+// purchases; this sends the one thing the app cannot see, a free trial
+// converting to paid, for the customers the SDK identified. It matters only
+// once TikTok enables Events API app events for the ad account (allowlist).
 
 import { CONSENT_REGIONS } from './consentRegions';
 import type { RevenueCatEvent } from './revenuecat';
@@ -30,7 +31,7 @@ export interface TikTokEnv {
   TIKTOK_TEST_EVENT_CODE?: string;
 }
 
-export type TikTokEventName = 'StartTrial' | 'Subscribe' | 'Purchase';
+export type TikTokEventName = 'Subscribe' | 'Purchase';
 
 export type TikTokEvent = {
   event: TikTokEventName;
@@ -43,7 +44,7 @@ export type TikTokEvent = {
     att_status?: 'NOT_DETERMINED';
   };
   app: { app_id: string; app_name: string };
-  properties?: {
+  properties: {
     currency: string;
     value: number;
     content_type: 'product';
@@ -73,32 +74,21 @@ export type TikTokPlan =
     };
 
 /**
- * Which TikTok events a RevenueCat event becomes:
+ * Which TikTok events a RevenueCat event becomes. Only what the app cannot
+ * see: a free trial converting to paid (`RENEWAL` with `is_trial_conversion`),
+ * days after the trial started and usually with the app closed, becomes
+ * `Subscribe` and `Purchase` with what the customer paid.
  *
- * - a free trial starting (`INITIAL_PURCHASE`, period `TRIAL`) → `StartTrial`;
- * - a first paid subscription (`INITIAL_PURCHASE`, period `NORMAL`, `INTRO`
- *   or `PREPAID`) and a trial converting (`RENEWAL` with
- *   `is_trial_conversion`) → `Subscribe` and `Purchase`, with what the
- *   customer paid;
- * - a lifetime purchase (`NON_RENEWING_PURCHASE`) → `Purchase`, likewise.
- *
- * Everything else is not sent: renewals (TikTok optimizes on the first
+ * Trial starts, first paid subscriptions and lifetime purchases are not sent:
+ * the app reports them through the TikTok SDK the moment they succeed
+ * (services/tiktokAppEvents.ts), and sending them here too would count each
+ * twice. Neither is anything else: renewals (TikTok optimizes on the first
  * charge, and a renewal months later is not an ad's doing), cancellations,
  * refunds, expirations, billing issues, product changes, transfers and
  * RevenueCat's test events.
  */
-function eventsFor(e: RevenueCatEvent): { names: TikTokEventName[]; charged: boolean } | null {
-  if (e.type === 'INITIAL_PURCHASE') {
-    if (e.periodType === 'TRIAL') return { names: ['StartTrial'], charged: false };
-    if (e.periodType === 'NORMAL' || e.periodType === 'INTRO' || e.periodType === 'PREPAID') {
-      return { names: ['Subscribe', 'Purchase'], charged: true };
-    }
-    return null; // PROMOTIONAL: granted, not bought.
-  }
-  if (e.type === 'RENEWAL' && e.isTrialConversion) {
-    return { names: ['Subscribe', 'Purchase'], charged: true };
-  }
-  if (e.type === 'NON_RENEWING_PURCHASE') return { names: ['Purchase'], charged: true };
+function eventsFor(e: RevenueCatEvent): TikTokEventName[] | null {
+  if (e.type === 'RENEWAL' && e.isTrialConversion) return ['Subscribe', 'Purchase'];
   return null;
 }
 
@@ -108,8 +98,8 @@ export async function sha256Hex(text: string): Promise<string> {
 }
 
 export async function buildTikTokEvents(e: RevenueCatEvent, env: TikTokEnv): Promise<TikTokPlan> {
-  const mapped = eventsFor(e);
-  if (!mapped) return { kind: 'skip', reason: 'event_type' };
+  const names = eventsFor(e);
+  if (!names) return { kind: 'skip', reason: 'event_type' };
 
   const platform = e.store === 'APP_STORE' ? 'ios' : e.store === 'PLAY_STORE' ? 'android' : null;
   if (!platform) return { kind: 'skip', reason: 'store' };
@@ -130,21 +120,16 @@ export async function buildTikTokEvents(e: RevenueCatEvent, env: TikTokEnv): Pro
   // A family member's access is someone else's purchase.
   if (e.isFamilyShare) return { kind: 'skip', reason: 'family_share' };
 
-  let properties: TikTokEvent['properties'];
-  if (mapped.charged) {
-    const value = e.priceInPurchasedCurrency ?? e.priceUsd;
-    const currency = e.priceInPurchasedCurrency !== null ? e.currency : 'USD';
-    if (value === null || value <= 0 || !currency) return { kind: 'skip', reason: 'no_charge' };
-    properties = {
-      currency,
-      value,
-      content_type: 'product',
-      ...(e.productId
-        ? { contents: [{ content_id: e.productId, price: value, quantity: 1 }] }
-        : {}),
-      ...(e.transactionId ? { order_id: e.transactionId } : {}),
-    };
-  }
+  const value = e.priceInPurchasedCurrency ?? e.priceUsd;
+  const currency = e.priceInPurchasedCurrency !== null ? e.currency : 'USD';
+  if (value === null || value <= 0 || !currency) return { kind: 'skip', reason: 'no_charge' };
+  const properties: TikTokEvent['properties'] = {
+    currency,
+    value,
+    content_type: 'product',
+    ...(e.productId ? { contents: [{ content_id: e.productId, price: value, quantity: 1 }] } : {}),
+    ...(e.transactionId ? { order_id: e.transactionId } : {}),
+  };
 
   const eventSourceId = (
     platform === 'ios' ? env.TIKTOK_IOS_APP_ID : env.TIKTOK_ANDROID_APP_ID
@@ -165,7 +150,7 @@ export async function buildTikTokEvents(e: RevenueCatEvent, env: TikTokEnv): Pro
   }
 
   const eventTimeMs = e.purchasedAtMs ?? e.eventTimestampMs ?? Date.now();
-  const events = mapped.names.map(
+  const events = names.map(
     (name): TikTokEvent => ({
       event: name,
       event_time: Math.floor(eventTimeMs / 1000),
@@ -174,7 +159,7 @@ export async function buildTikTokEvents(e: RevenueCatEvent, env: TikTokEnv): Pro
       event_id: e.id,
       user,
       app: { app_id: STORE_APPS[platform], app_name: 'Money2Time' },
-      ...(properties ? { properties } : {}),
+      properties,
     }),
   );
   return {

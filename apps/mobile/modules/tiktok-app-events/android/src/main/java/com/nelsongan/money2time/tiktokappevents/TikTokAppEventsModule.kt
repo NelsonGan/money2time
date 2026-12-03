@@ -2,6 +2,9 @@ package com.nelsongan.money2time.tiktokappevents
 
 import android.app.Application
 import com.tiktok.TikTokBusinessSdk
+import com.tiktok.appevents.base.TTBaseEvent
+import org.json.JSONArray
+import org.json.JSONObject
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -18,8 +21,10 @@ class TikTokStartOptions : Record {
 
 /**
  * TikTok app events for ad measurement: the SDK's automatic install and
- * app-launch events, and an `Identify` event that ties the device to the
- * RevenueCat app user ID (hashed by the SDK), nothing else. The SDK has no
+ * app-launch events, an `Identify` event that ties the device to the
+ * RevenueCat app user ID (hashed by the SDK), and the standard `StartTrial`,
+ * `Subscribe` and `Purchase` events when a purchase succeeds in the app
+ * (`trackEvent`), nothing else. The SDK has no
  * startup provider, so it does not load, and makes no request, until
  * JavaScript calls `start()` (services/tiktokAppEvents.ts decides when, and
  * supplies the IDs). Advertising-ID collection is off, and the AD_ID
@@ -81,6 +86,19 @@ class TikTokAppEventsModule : Module() {
       )
     }.runOnQueue(Queues.MAIN)
 
+    // A standard event (StartTrial, Subscribe, Purchase) when a purchase
+    // succeeds in the app; sent at once rather than at the next 15 s flush.
+    AsyncFunction("trackEvent") { name: String, properties: Map<String, Any?>, eventId: String? ->
+      if (!initialized || name.isEmpty()) return@AsyncFunction false
+      val builder = TTBaseEvent.newBuilder(name, eventId ?: "")
+      for ((key, value) in properties) {
+        if (value != null) builder.addProperty(key, toJson(value))
+      }
+      TikTokBusinessSdk.trackTTEvent(builder.build())
+      TikTokBusinessSdk.flush()
+      true
+    }.runOnQueue(Queues.MAIN)
+
     AsyncFunction("identify") { externalId: String ->
       if (!initialized || externalId.isEmpty()) return@AsyncFunction false
       if (identifiedAs == externalId) return@AsyncFunction true
@@ -91,5 +109,14 @@ class TikTokAppEventsModule : Module() {
       identifiedAs = externalId
       true
     }.runOnQueue(Queues.MAIN)
+  }
+
+  // The bridge hands over maps, lists and boxed numbers; the SDK wants JSON.
+  private fun toJson(value: Any?): Any? = when (value) {
+    is Map<*, *> -> JSONObject().apply {
+      for ((k, v) in value) if (k != null && v != null) put(k.toString(), toJson(v))
+    }
+    is List<*> -> JSONArray().apply { value.forEach { put(toJson(it)) } }
+    else -> value
   }
 }
