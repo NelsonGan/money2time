@@ -787,7 +787,7 @@ describe('native Pro restore', () => {
     const tiktok = jest.requireMock('~/services/tiktokAppEvents');
     tiktok.reportTikTokPurchase.mockClear();
     const product = {
-      identifier: 'pro_yearly',
+      identifier: 'pro_yearly:yearly',
       price: 99.9,
       currencyCode: 'MYR',
       productCategory: 'SUBSCRIPTION',
@@ -796,17 +796,27 @@ describe('native Pro restore', () => {
       current: { availablePackages: [{ identifier: 'annual', packageType: 'ANNUAL', product }] },
     });
     sdk.purchasePackage.mockResolvedValue({
-      customerInfo: customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+      customerInfo: {
+        ...customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+        subscriptionsByProductIdentifier: {
+          pro_yearly: {
+            purchaseDate: '2026-12-03T00:00:00Z',
+            periodType: 'TRIAL',
+            isSandbox: false,
+          },
+        },
+      },
       transaction: { transactionIdentifier: '2000000999' },
     });
     expect((await service.purchaseRevenueCatPackage('annual')).status).toBe('success');
     expect(tiktok.reportTikTokPurchase).toHaveBeenCalledTimes(1);
     expect(tiktok.reportTikTokPurchase).toHaveBeenCalledWith({
       kind: 'trial',
-      productId: 'pro_yearly',
+      productId: 'pro_yearly:yearly',
       price: 99.9,
       currency: 'MYR',
       transactionId: '2000000999',
+      sandbox: false,
     });
 
     tiktok.reportTikTokPurchase.mockClear();
@@ -815,36 +825,109 @@ describe('native Pro restore', () => {
     expect(tiktok.reportTikTokPurchase).not.toHaveBeenCalled();
   });
 
-  it('describes a purchase for TikTok: trial, subscription, intro price or lifetime', () => {
-    const { service } = setup();
-    const product = {
+  describe('toTikTokPurchase', () => {
+    const monthlyProduct = {
       identifier: 'pro_monthly',
       price: 12.9,
       currencyCode: 'MYR',
       productCategory: 'SUBSCRIPTION',
       introPrice: { price: 3.9 },
-    } as never;
-    const monthly = { packageType: 'MONTHLY', product } as never;
-    expect(service.toTikTokPurchase(monthly, 'trial', 't1').kind).toBe('trial');
-    expect(service.toTikTokPurchase(monthly, 'normal', 't1')).toEqual({
-      kind: 'subscription',
-      productId: 'pro_monthly',
-      price: 12.9,
-      currency: 'MYR',
-      transactionId: 't1',
+    };
+    const yearlyProduct = { ...monthlyProduct, identifier: 'pro_yearly', price: 99.9 };
+    const pkg = (product: object, packageType = 'MONTHLY') => ({ packageType, product }) as never;
+    const subscription = (
+      periodType: string,
+      isSandbox = false,
+      purchaseDate = '2026-12-01T00:00:00Z',
+    ) => ({
+      purchaseDate,
+      periodType,
+      isSandbox,
     });
-    expect(service.toTikTokPurchase(monthly, 'intro', null).price).toBe(3.9);
-    expect(service.toTikTokPurchase(monthly, 'intro', null).transactionId).toBeNull();
-    const lifetime = {
-      packageType: 'LIFETIME',
-      product: {
-        identifier: 'pro_lifetime',
+    const info = (subscriptions: object, entitlements: object = {}) =>
+      ({
+        subscriptionsByProductIdentifier: subscriptions,
+        entitlements: { all: entitlements },
+      }) as never;
+
+    it('reads trial or paid from the bought product, not the active entitlement', () => {
+      const { service } = setup();
+      // Mid-trial on monthly, then buys yearly at full price.
+      const customer = info({
+        pro_monthly: subscription('TRIAL'),
+        pro_yearly: subscription('NORMAL', false, '2026-12-03T00:00:00Z'),
+      });
+      expect(service.toTikTokPurchase(pkg(yearlyProduct, 'ANNUAL'), customer, 't1')).toEqual({
+        kind: 'subscription',
+        productId: 'pro_yearly',
+        price: 99.9,
+        currency: 'MYR',
+        transactionId: 't1',
+        sandbox: false,
+      });
+      expect(service.toTikTokPurchase(pkg(monthlyProduct), customer, 't0')?.kind).toBe('trial');
+    });
+
+    it('matches Play base plans, takes the latest record and the intro price', () => {
+      const { service } = setup();
+      const customer = info({
+        'pro_monthly:monthly': subscription('INTRO', false, '2026-12-03T00:00:00Z'),
+        pro_monthly: subscription('NORMAL', false, '2026-01-01T00:00:00Z'),
+      });
+      const purchase = service.toTikTokPurchase(
+        pkg({ ...monthlyProduct, identifier: 'pro_monthly:monthly' }),
+        customer,
+        null,
+      );
+      expect(purchase?.kind).toBe('subscription');
+      expect(purchase?.price).toBe(3.9);
+      expect(purchase?.transactionId).toBeNull();
+    });
+
+    it('marks sandbox purchases, and lifetime ones from the entitlement record', () => {
+      const { service } = setup();
+      expect(
+        service.toTikTokPurchase(
+          pkg(monthlyProduct),
+          info({ pro_monthly: subscription('NORMAL', true) }),
+          't',
+        )?.sandbox,
+      ).toBe(true);
+      const lifetime = pkg(
+        {
+          identifier: 'pro_lifetime',
+          price: 299.9,
+          currencyCode: 'MYR',
+          productCategory: 'NON_SUBSCRIPTION',
+        },
+        'LIFETIME',
+      );
+      expect(
+        service.toTikTokPurchase(
+          lifetime,
+          info({}, { pro: { productIdentifier: 'pro_lifetime', isSandbox: true } }),
+          't2',
+        ),
+      ).toEqual({
+        kind: 'lifetime',
+        productId: 'pro_lifetime',
         price: 299.9,
-        currencyCode: 'MYR',
-        productCategory: 'NON_SUBSCRIPTION',
-      },
-    } as never;
-    expect(service.toTikTokPurchase(lifetime, null, 't2').kind).toBe('lifetime');
+        currency: 'MYR',
+        transactionId: 't2',
+        sandbox: true,
+      });
+    });
+
+    it('reports nothing when RevenueCat has no record of the bought product', () => {
+      const { service } = setup();
+      expect(
+        service.toTikTokPurchase(
+          pkg(yearlyProduct),
+          info({ pro_monthly: subscription('NORMAL') }),
+          't',
+        ),
+      ).toBeNull();
+    });
   });
 
   it('recovers an already-owned purchase through the same restore path', async () => {

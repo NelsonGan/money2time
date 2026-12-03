@@ -34,6 +34,13 @@ let started = false;
 let startResult: Promise<boolean> | null = null;
 /** The TikTok App ID this launch started with. */
 let startedTikTokAppId: string | null = null;
+/** This launch runs the SDK in debug mode, so TikTok files test events. */
+let startedInTestMode = false;
+/**
+ * A native call timed out once: the SDK is treated as not started for the
+ * rest of the launch, so no later purchase or restore waits on it again.
+ */
+let stalled = false;
 /** This launch did not start because the device region needs consent. */
 let consentRegionLaunch = false;
 
@@ -54,6 +61,7 @@ export function startTikTokAppEvents(): void {
     const config = getTikTokAppConfig(Platform.OS);
     if (!config) return;
     startedTikTokAppId = config.tiktokAppId;
+    startedInTestMode = decision.debug;
     startResult = Promise.resolve(native.start({ ...config, debug: decision.debug })).then(
       (ok) => ok === true,
       () => false,
@@ -63,17 +71,36 @@ export function startTikTokAppEvents(): void {
   }
 }
 
-/** Bounds the native calls so a stalled SDK never holds up a purchase or restore. */
-const TIKTOK_TIMEOUT_MS = 3_000;
+/**
+ * Bounds each native call so a stalled SDK never holds up a purchase or
+ * restore: the attribution sync waits at most for the start and one identify,
+ * about 3 s in all. The same bound as RiceCal's.
+ */
+const TIKTOK_TIMEOUT_MS = 1_500;
 
+const TIMED_OUT = Symbol('timed out');
+
+/** Resolves the native call's answer, or `fallback` after a timeout, which also marks the SDK stalled. */
 function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
   let timeout: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     promise,
-    new Promise<T>((resolve) => {
-      timeout = setTimeout(() => resolve(fallback), TIKTOK_TIMEOUT_MS);
+    new Promise<typeof TIMED_OUT>((resolve) => {
+      timeout = setTimeout(() => resolve(TIMED_OUT), TIKTOK_TIMEOUT_MS);
     }),
-  ]).finally(() => clearTimeout(timeout));
+  ])
+    .then((value) => {
+      if (value !== TIMED_OUT) return value as T;
+      stalled = true;
+      return fallback;
+    })
+    .finally(() => clearTimeout(timeout));
+}
+
+/** Whether the SDK started on this launch; false at once after any timeout. */
+async function isStarted(): Promise<boolean> {
+  if (!startResult || stalled) return false;
+  return withTimeout(startResult, false);
 }
 
 /**
@@ -89,9 +116,7 @@ export type TikTokAttribution = { kind: 'set'; tiktokAppId: string } | { kind: '
 
 export async function getTikTokAttribution(appUserId: string): Promise<TikTokAttribution> {
   if (consentRegionLaunch) return { kind: 'clear' };
-  if (!startResult || !startedTikTokAppId || !(await withTimeout(startResult, false))) {
-    return null;
-  }
+  if (!startedTikTokAppId || !(await isStarted())) return null;
   const native = getTikTokAppEventsModule();
   if (typeof native?.identify !== 'function') return null;
   try {
@@ -112,6 +137,11 @@ export type TikTokPurchase = {
   currency: string | null;
   /** The store transaction, as the event's ID; null when the store gave none. */
   transactionId: string | null;
+  /**
+   * A sandbox purchase (TestFlight, App Review, Play license testers): sent
+   * only while the SDK runs in TikTok's debug mode, as a test event.
+   */
+  sandbox: boolean;
 };
 
 export type TikTokStandardEventName = 'StartTrial' | 'Subscribe' | 'Purchase';
@@ -161,15 +191,21 @@ export function tiktokEventsForPurchase(purchase: TikTokPurchase): TikTokStandar
 
 /**
  * Sends TikTok the standard events for a purchase that just succeeded, when
- * TikTok app events started on this launch. Resolves the names TikTok's SDK
- * accepted (none when it did not start, or on any failure). Never throws, and
- * callers do not wait for it.
+ * TikTok app events started on this launch. A sandbox purchase is sent only
+ * while the SDK runs in TikTok's debug mode (test events), so TestFlight, App
+ * Review and Play license testers never count as real conversions. Resolves
+ * the names TikTok's SDK accepted (none when it did not start, or on any
+ * failure). Never throws, and callers do not wait for it.
  */
 export async function reportTikTokPurchase(
   purchase: TikTokPurchase,
+  options: { testMode?: boolean } = {},
 ): Promise<TikTokStandardEventName[]> {
   try {
-    if (!startResult || !(await withTimeout(startResult, false))) return [];
+    // `testMode` is for tests; the app always uses this launch's own mode.
+    const testMode = options.testMode ?? startedInTestMode;
+    if (purchase.sandbox && !testMode) return [];
+    if (!(await isStarted())) return [];
     const native = getTikTokAppEventsModule();
     if (typeof native?.trackEvent !== 'function') return [];
     const sent: TikTokStandardEventName[] = [];
@@ -179,6 +215,7 @@ export async function reportTikTokPurchase(
         false,
       );
       if (ok === true) sent.push(event.name);
+      if (stalled) break;
     }
     return sent;
   } catch {

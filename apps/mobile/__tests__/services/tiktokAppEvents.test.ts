@@ -1,6 +1,7 @@
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 jest.mock('~/services/posthog', () => ({ getAppVariant: () => 'production' }));
 jest.mock('~/modules/tiktok-app-events', () => ({ getTikTokAppEventsModule: jest.fn() }));
+jest.mock('~/modules/meta-app-events', () => ({ getMetaAppEventsModule: jest.fn(() => null) }));
 jest.mock('expo-localization', () => ({ getLocales: jest.fn(() => [{ regionCode: 'MY' }]) }));
 
 import { getTikTokAppConfig, TIKTOK_APPS } from '~/constants/tiktok';
@@ -174,6 +175,7 @@ const purchase = {
   price: 99.9,
   currency: 'myr',
   transactionId: '2000000999',
+  sandbox: false,
 };
 
 describe('tiktokEventsForPurchase', () => {
@@ -215,6 +217,59 @@ describe('tiktokEventsForPurchase', () => {
 });
 
 describe('reportTikTokPurchase', () => {
+  it('skips sandbox purchases unless the SDK runs in test mode', async () => {
+    const module = native();
+    const api = load(module);
+    api.startTikTokAppEvents();
+    const sandbox = { ...purchase, kind: 'trial' as const, sandbox: true };
+    // A store build is never in test mode: TestFlight and license testers send nothing.
+    await expect(api.reportTikTokPurchase(sandbox)).resolves.toEqual([]);
+    await expect(api.reportTikTokPurchase(sandbox, { testMode: false })).resolves.toEqual([]);
+    expect(module.trackEvent).not.toHaveBeenCalled();
+    // With the debug flag, TikTok files them as test events.
+    await expect(api.reportTikTokPurchase(sandbox, { testMode: true })).resolves.toEqual([
+      'StartTrial',
+    ]);
+  });
+
+  it('a development launch with the debug flag sends sandbox purchases as test events', async () => {
+    process.env.EXPO_PUBLIC_TIKTOK_APP_EVENTS_DEV = '1';
+    const module = native();
+    const api = load(module);
+    inDevelopment(() => api.startTikTokAppEvents());
+    await expect(
+      api.reportTikTokPurchase({ ...purchase, kind: 'trial', sandbox: true }),
+    ).resolves.toEqual(['StartTrial']);
+  });
+
+  it('after one timeout, treats TikTok as not started for the rest of the launch', async () => {
+    jest.useFakeTimers();
+    try {
+      const module = native({ start: jest.fn(() => new Promise<boolean>(() => {})) });
+      const api = load(module);
+      api.startTikTokAppEvents();
+      const first = api.getTikTokAttribution('m2t_abc');
+      await jest.advanceTimersByTimeAsync(3_000);
+      await expect(first).resolves.toBeNull();
+      // No more waiting: both answer at once.
+      let settled = false;
+      const later = api.reportTikTokPurchase({ ...purchase, kind: 'trial' }).then((r) => {
+        settled = true;
+        return r;
+      });
+      const attribution = api.getTikTokAttribution('m2t_abc');
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(settled).toBe(true);
+      await expect(later).resolves.toEqual([]);
+      await expect(attribution).resolves.toBeNull();
+      expect(module.identify).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('sends the events with the transaction as their ID once TikTok started', async () => {
     const module = native();
     const api = load(module);

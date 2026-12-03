@@ -84,14 +84,20 @@ export async function handleRequest(
       type: event.type,
       events: plan.events.map((e) => e.event),
       test: plan.testEventCode !== null,
-      outcome: result.ok ? 'sent' : 'failed',
+      outcome: result.ok ? 'sent' : result.retryable ? 'failed' : 'upstream_rejected',
       ...(result.ok ? {} : { status: result.status, code: result.code }),
     }),
   );
-  if (!result.ok) {
+  if (!result.ok && result.retryable) {
     // A 502 makes RevenueCat retry later (5 times, over about 2.5 hours), and
     // TikTok drops the copies of anything that did arrive by event_id.
     return json({ error: 'upstream' }, 502);
+  }
+  if (!result.ok) {
+    // TikTok refused the request itself (a 4xxxx code: parameters, token or
+    // permission). Retrying would fail the same way, so it is acknowledged and
+    // logged as `upstream_rejected` to fix at the source.
+    return json({ ok: false, sent: 0, error: 'upstream_rejected', code: result.code });
   }
   return json({ ok: true, sent: plan.events.length });
 }

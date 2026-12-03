@@ -1,6 +1,8 @@
 package com.nelsongan.money2time.metaappevents
 
 import android.app.Application
+import android.content.Context
+import android.telephony.TelephonyManager
 import com.facebook.FacebookSdk
 import com.facebook.LoggingBehavior
 import com.facebook.appevents.AppEventsLogger
@@ -23,6 +25,21 @@ class MetaAppEventsModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("MetaAppEvents")
+
+    // The SIM's and mobile network's countries, for the ad-measurement
+    // consent-region check (services/adMeasurement.ts): an Android locale's
+    // country is only the language's. Needs no permission, loads no Meta SDK.
+    Function("getCountryHints") {
+      try {
+        val telephony =
+          appContext.reactContext?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        listOfNotNull(telephony?.simCountryIso, telephony?.networkCountryIso)
+          .map { it.trim().uppercase() }
+          .filter { it.isNotEmpty() }
+      } catch (_: Throwable) {
+        emptyList<String>()
+      }
+    }
 
     AsyncFunction("start") { debug: Boolean ->
       if (started) return@AsyncFunction true

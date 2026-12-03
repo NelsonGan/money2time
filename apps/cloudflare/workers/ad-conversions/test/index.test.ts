@@ -82,6 +82,8 @@ test('a skipped event is acknowledged without calling TikTok', async () => {
 test('a TikTok failure or a missing token is a 5xx, so RevenueCat retries', async () => {
   const failing = tiktok({ code: 50000, message: 'busy' });
   assert.equal((await handleRequest(request(webhook()), env, failing.fetcher)).status, 502);
+  const limited = tiktok({ code: 40100, message: 'Too many requests' });
+  assert.equal((await handleRequest(request(webhook()), env, limited.fetcher)).status, 502);
   const { bodies, fetcher } = tiktok();
   const response = await handleRequest(
     request(webhook()),
@@ -96,4 +98,17 @@ test('a body over 64 KB is refused unread', async () => {
   const { fetcher } = tiktok();
   const big = JSON.stringify(webhook({ padding: 'x'.repeat(70_000) }));
   assert.equal((await handleRequest(request(big), env, fetcher)).status, 413);
+});
+
+test('a request TikTok refuses as such is acknowledged, not retried five times', async () => {
+  const { bodies, fetcher } = tiktok({ code: 40002, message: 'Invalid parameters' });
+  const response = await handleRequest(request(webhook()), env, fetcher);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    sent: 0,
+    error: 'upstream_rejected',
+    code: 40002,
+  });
+  assert.equal(bodies.length, 1);
 });

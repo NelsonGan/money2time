@@ -4245,13 +4245,28 @@ goes to Meta. Trials and purchases reach Meta from RevenueCat's servers (see
   shared with [TikTok app events](#tiktok-app-events)):
   - the bundle is a development one (set `EXPO_PUBLIC_META_APP_EVENTS_DEV=1`
     to send from one, with the SDK's debug logging on);
-  - the build is a preview one (`preview`), which only testers install;
-  - the device is a Google Play pre-launch test device (`test_lab`);
-  - the device region is in the EEA, the UK or Switzerland, where ad
-    measurement needs consent the app does not ask for. The list also has the
-    places a device reports under their own region code while the GDPR or an
+  - the build is any release build but the store's (`production`): `preview`
+    and anything else only testers install;
+  - the device is a Google Play pre-launch test device (`test_lab`, Firebase
+    Test Lab);
+  - the device is in the EEA, the UK or Switzerland, where ad measurement
+    needs consent the app does not ask for. The list also has the places a
+    device reports under their own region code while the GDPR or an
     equivalent law applies: the EU's outermost regions and Åland (including
-    CLDR's `IC` and `EA`), the Crown Dependencies and Gibraltar.
+    CLDR's `IC` and `EA`), the Crown Dependencies and Gibraltar. "In" means
+    any country the device reports, or its time zone:
+    - countries: on iOS its region setting; on Android its SIM's and mobile
+      network's countries (the Meta module's `getCountryHints`, a
+      TelephonyManager call that loads no Meta SDK), and the locale's country
+      only when it has neither, because an Android locale's country is only
+      the language's ("English (United Kingdom)" is common in Malaysia, and a
+      German phone may run "English (United States)");
+    - time zone: every `Europe/` zone, and the consent regions' zones
+      elsewhere (`Atlantic/Canary`, `Indian/Reunion`, `Atlantic/Reykjavik`,
+      …). That also skips Russia, Ukraine and Turkey, which are not campaign
+      markets: over-skipping is the safe side.
+
+    The rule is the same as RiceCal's.
 
   Neither platform's SDK loads on its own, so a launch that does not start
   sends Meta nothing, and a device whose region moves into the list stops
@@ -4261,7 +4276,7 @@ goes to Meta. Trials and purchases reach Meta from RevenueCat's servers (see
   JavaScript decides. On iOS the SDK initializes only in `start()`; a launch
   that does not start still calls `disable()`, which turns off the automatic
   logging an earlier start remembered. The decision uses the device's region
-  setting, not its location.
+  setting, SIM and network and its time zone, not its GPS location.
 
 - **iOS and ATT.** The app never asks for App Tracking Transparency (there is
   no `NSUserTrackingUsageDescription`). FBSDK 17+ reads the ATT status itself,
@@ -4419,10 +4434,10 @@ app events for the ad account (RevenueCat has no TikTok integration).
   - automatic install (`InstallApp`) and launch (`LaunchAPP`) events on;
   - day-two retention and enhanced data postback (screen and tap
     monitoring) off;
-  - automatic in-app purchase tracking off (`disablePaymentTracking` on iOS,
-    `disableAutoIapTrack` on Android): the app reports purchases itself, with
-    RevenueCat's verdict on what was bought, and the SDK's own store listener
-    would count each one again;
+  - automatic in-app purchase tracking off, locally and for good (next
+    bullet): the app reports purchases itself, with RevenueCat's verdict on
+    what was bought, and the SDK's own store listener would count each one
+    again;
   - advertising-ID collection off on Android (`disableAdvertiserIDCollection`);
   - SKAdNetwork support on (the SDK's default), how TikTok attributes iOS
     installs without ATT.
@@ -4431,26 +4446,75 @@ app events for the ad account (RevenueCat has no TikTok integration).
   ID once per launch; the SDK sends one `Identify` event with its SHA-256 as
   `external_id`, and later events carry it too.
 
-- **Purchase tracking is TikTok's call.** Both SDKs only report the "off"
-  choice to TikTok (`auto_iap_track_config: 2` in their config request), then
-  obey the `auto_track_Payment_enable` TikTok answers with. Check it once the
-  App Secrets are in (see Verification); if TikTok still answers `true`, its
-  SDK's automatic `Purchase` events would double the app's. On 2026-12-03 it
-  answered `false` on both platforms.
+- **Purchase tracking is pinned off in the app.** The SDKs' own switches
+  (`disablePaymentTracking` on iOS, `disableAutoIapTrack` on Android) only
+  tell TikTok (`auto_iap_track_config: 2` in the config request); each SDK
+  then obeys TikTok's `auto_track_Payment_enable`, and turns tracking **on**
+  when that request fails or times out (iOS gives it 2 s): iOS defaults the
+  missing key to YES and starts its StoreKit observer, which would report every
+  transaction, renewals and trial conversions included, as `Purchase`; Android
+  starts with its listener on and only a successful answer turns it off. So
+  before the SDK initializes, the module makes it impossible:
+  - iOS (`PurchaseObserverLock` in [the module](apps/mobile/modules/tiktok-app-events/ios/TikTokAppEventsModule.swift)):
+    the SDK's only way in, `-[TikTokBusiness startStoreKitObserve]`, and the
+    observers it starts (`+[TikTokStoreKitObserver start]`,
+    `+/-[TikTokPaymentObserver startObservingTransactions]`), are replaced with
+    no-ops through the Objective-C runtime;
+  - Android (`PurchaseListenerLock`): every automatic purchase path goes
+    through `TTInAppPurchaseWrapper.getBillingProxy()`, so its private
+    `sBillingProxy` is set to a proxy that does nothing, and the public
+    switches are cleared (the SDK's ProGuard rules keep the field's name).
+
+  If either lock cannot be engaged (a changed SDK), the module does not start
+  TikTok at all. With `EXPO_PUBLIC_TIKTOK_APP_EVENTS_DEV=1` each blocked attempt
+  logs `TikTok purchase observer blocked` / `TikTok purchase listener blocked`
+  (tag `TikTokAppEvents`). TikTok answered `false` on both platforms on
+  2026-12-03, so in normal operation the locks never fire.
+
 - **When it starts.** `startTikTokAppEvents()` ([services/tiktokAppEvents.ts](apps/mobile/services/tiktokAppEvents.ts))
   runs once at launch in `App.tsx`, right after `startMetaAppEvents()`, under
   the same rule ([services/adMeasurement.ts](apps/mobile/services/adMeasurement.ts),
   shared with Meta): not in development bundles (unless
   `EXPO_PUBLIC_TIKTOK_APP_EVENTS_DEV=1`, which also turns on the SDK's debug
-  mode, so TikTok files the events as test events), preview builds, Play
-  pre-launch devices, or where the device region is in the EEA, the UK or
-  Switzerland (and the territories listed under Meta app events). The SDK does
+  mode, so TikTok files the events as test events), release builds other
+  than `production`, Play pre-launch devices, or on a device in the EEA, the
+  UK or Switzerland by any country it reports or its time zone (the details
+  are under Meta app events). The SDK does
   nothing before `start()`: a launch that does not start sends TikTok nothing.
 - **iOS and ATT.** The app never asks for App Tracking Transparency, and SDK
   1.7 never shows the prompt itself. It reads the IDFA on every request, which
   iOS returns as zeros without ATT, and sends `att_status: NOT_DETERMINED`.
   TikTok attributes iOS installs from its ads through SKAdNetwork (aggregated
   and delayed by Apple).
+- **SKAdNetwork.** Money2Time is the _advertised_ app, so it needs no
+  `SKAdNetworkItems`: Apple has only the source app (the one showing ads)
+  list ad network IDs, and "the advertised app doesn't require any
+  configuration to participate in install validation" beyond updating
+  conversion values ([Configuring an advertised app](https://developer.apple.com/documentation/storekit/configuring-an-advertised-app),
+  [Configuring a source app](https://developer.apple.com/documentation/storekit/configuring-a-source-app)).
+  The IDs often quoted (`22mmun2rn5`/`238da6jt44` for Pangle,
+  `v9wttpbfk9`/`n38lu8286q` for Meta Audience Network) are publisher IDs for
+  showing those networks' ads, so they are not added.
+  - The TikTok SDK updates conversion values itself: it calls
+    `updatePostbackConversionValue:coarseValue:lockWindow:` (SKAN 4.0) on
+    iOS 16.1+ and older APIs before that (`TikTokSKAdNetworkSupport.m`).
+    It reads the values from the SKAN schema in Events Manager (the app →
+    Tracking Settings → Configure SKAN). Without a schema there are no rules
+    to apply, so configure one before running iOS campaigns.
+  - Events Manager's "Upgrade to SKAN 4.0" is supported by the SDK (SKAN 4.0
+    since iOS SDK 1.3.3; 1.7.2 uses three windows: 0–2, 2–7 and 7–35 days,
+    and never locks a window early). TikTok warns of a 4–5 day transition
+    with some volatility ([help](https://ads.tiktok.com/help/article/how-to-transition-to-skan-4-0?lang=en)).
+  - **Only one SDK should own conversion values** (TikTok's own guidance).
+    Meta's `FBSDKCoreKit` 19 also ships a conversion-value updater, which
+    writes values when Meta has a SKAN schema for the app. Pick one owner:
+    leave Meta's SKAN schema unset (Meta measures iOS through AEM), or turn
+    TikTok's off with `config.disableSKAdNetworkSupport()`.
+- **Privacy manifest.** TikTok's `PrivacyInfo.xcprivacy` (in the pod as
+  `TikTokBusinessSDK_Privacy.bundle`) declares UserDefaults (`CA92.1`) and one
+  `NSPrivacyCollectedDataTypes` entry with an empty type and purpose. App
+  Store Connect may warn about it on upload; the app's App Privacy answers
+  (below) are what count.
 - **What TikTok receives from the SDK.** `InstallApp`, `LaunchAPP`,
   `Identify`, and `StartTrial`, `Subscribe` and `Purchase` (below), plus the
   SDK's own config, monitoring and crash-report requests
@@ -4463,7 +4527,14 @@ app events for the ad account (RevenueCat has no TikTok integration).
   price of a Money2Time Pro purchase.
 - **Trial starts and purchases (the app, primary).** When
   `purchaseRevenueCatPackage` ([services/revenueCat.native.ts](apps/mobile/services/revenueCat.native.ts))
-  gets an active entitlement back from `Purchases.purchasePackage`, it calls
+  gets an active entitlement back from `Purchases.purchasePackage`,
+  `toTikTokPurchase()` reads the bought product's own record from the returned
+  customer info: its `subscriptionsByProductIdentifier` entry (matched without
+  the Play base plan, the latest one) for a subscription, or the entitlement
+  whose product it is for lifetime Pro. That record's `periodType` says trial
+  or paid, and its `isSandbox` says sandbox. Never the entitlement as a whole:
+  a customer mid-trial on monthly who buys yearly bought yearly, not a second
+  trial. Without such a record nothing is reported. It then calls
   `reportTikTokPurchase()` ([services/tiktokAppEvents.ts](apps/mobile/services/tiktokAppEvents.ts))
   without waiting for it. That is the same success the paywall reports as
   `Pro Purchase Completed`, on every purchase surface; a pending payment, a
@@ -4473,12 +4544,25 @@ app events for the ad account (RevenueCat has no TikTok integration).
 
   | Purchase (RevenueCat's verdict)                      | TikTok standard events  | Properties                                                                        |
   | ---------------------------------------------------- | ----------------------- | --------------------------------------------------------------------------------- |
-  | Free trial started (entitlement period `trial`)      | `StartTrial`            | `content_type: product`, `content_id` and `contents` = the store product ID       |
+  | Free trial started (the product's period `TRIAL`)    | `StartTrial`            | `content_type: product`, `content_id` and `contents` = the store product ID       |
   | Subscription bought (period `normal`, `intro`, …)    | `Subscribe`, `Purchase` | The same, plus `value` (the product price, or the intro price) and its `currency` |
   | Lifetime Pro (`LIFETIME` package / non-subscription) | `Purchase`              | The same, with `value` and `currency`                                             |
 
   The event ID is the store transaction ID. On iOS the SDK also feeds these
   events (with `value` and `currency`) into its SKAdNetwork conversion values.
+
+  **Sandbox purchases are not reported** (TestFlight, App Review, Play license
+  testers), so they never count as conversions or move SKAdNetwork values;
+  they go only while the SDK runs in TikTok's debug mode
+  (`EXPO_PUBLIC_TIKTOK_APP_EVENTS_DEV=1`), as test events. Each native call is
+  bounded (1.5 s, as in RiceCal), so the attribution sync before a purchase
+  or restore waits about 3 s at most; after one timeout the SDK counts as not
+  started for the rest of the launch, so nothing waits on it again. The
+  purchase record is built after the purchase returns, outside its error
+  handling, so ad measurement can never report a charged purchase as failed.
+  The module's state is per process on both platforms (on Android a
+  `companion object`), so a JavaScript reload keeps the started SDK: SDK
+  1.7.1 ignores a second initialization without answering.
 
 - **Trial conversions (the Worker, once allowlisted).** A free trial that
   converts to paid about a week later usually does so with the app closed, so
@@ -4539,7 +4623,15 @@ app events for the ad account (RevenueCat has no TikTok integration).
   price, currency, transactionId })` from `services/tiktokAppEvents.ts` through
   `agent-device cdp runtime eval` (the module is in
   `globalThis.__r.getModules()`, found by its `verboseName`), or buy on a
-  device signed in to a sandbox or license tester account. Debug-mode events appear in
+  device signed in to a sandbox or license tester account. To check the
+  purchase-tracking locks, call
+  `globalThis.expo.modules.TikTokAppEvents.debugExerciseAutoPurchaseTracking()`
+  the same way (debug mode only): it runs the SDK's own automatic-purchase
+  entry points as a failed config request would, resolves `true` when the
+  lock stopped them, and logs `TikTok purchase observer blocked` (iOS) or
+  `TikTok purchase listener blocked` (Android). On Android, airplane mode makes
+  the config request genuinely fail while Metro still works over
+  `adb reverse`. Debug-mode events appear in
   Events Manager → the app → Test events (test event code = the TikTok App ID).
 - **Campaigns.** Installs are attributed to TikTok App promotion campaigns
   whose destination is the store app. A campaign that links to
@@ -6787,10 +6879,15 @@ POST /revenuecat   Authorization: <REVENUECAT_WEBHOOK_AUTH>   body: RevenueCat w
   `user.external_id` = SHA-256 of the app user ID (as the SDK hashes it), the
   IP and IDFV on iOS, `att_status: NOT_DETERMINED` on iOS, and
   `app.app_id` = the store app ID.
-- **Retries.** A skipped event answers 200. A TikTok error (non-zero `code`,
-  an HTTP error or no answer) or a missing access token answers 5xx, and
+- **Retries.** A skipped event answers 200. No answer from TikTok (a network
+  error or timeout), an HTTP 5xx or 429, a partial success (`code` 20001),
+  TikTok's rate limits (40016, 40100, 40132, 40133) or a 5xxxx/6xxxx service
+  code, and a missing access token, answer 5xx, and
   RevenueCat retries up to five times over about 2.5 hours; the `event_id`
-  keeps retries from counting twice.
+  keeps retries from counting twice. Any other non-zero `code` (4xxxx: a bad
+  request, token or permission) would fail the same way every time, so it
+  answers 200 and logs `upstream_rejected` with the code, to fix at the
+  source.
 - **Testing a sandbox purchase.** Sandbox events are skipped unless the var
   `TIKTOK_TEST_EVENT_CODE` is set (Events Manager → the app → Test events);
   then they go with that code, as test events only. Production events never

@@ -758,23 +758,52 @@ export function subscribeToRevenueCatCustomerStateUpdates(
   };
 }
 
-/** What TikTok's purchase events need from a package the customer just bought. */
+/** A store product ID without its Play base plan (`pro_yearly:yearly` → `pro_yearly`). */
+function baseProductId(id: string): string {
+  return id.split(':')[0];
+}
+
+/**
+ * What TikTok's purchase events need from a package the customer just bought,
+ * or null when RevenueCat's answer does not describe that product (then
+ * nothing is reported). Trial or paid, and sandbox or not, come from the
+ * bought product's own record, never from the entitlement as a whole: a
+ * customer mid-trial on monthly who buys yearly bought yearly, not a trial.
+ */
 export function toTikTokPurchase(
   pkg: Pick<PurchasesPackage, 'packageType' | 'product'>,
-  periodType: RevenueCatPeriodType | null,
+  customerInfo: Pick<CustomerInfo, 'entitlements' | 'subscriptionsByProductIdentifier'>,
   transactionId: string | null | undefined,
-): TikTokPurchase {
+): TikTokPurchase | null {
   const { product } = pkg;
+  const productId = baseProductId(product.identifier);
+  const lifetime =
+    String(pkg.packageType) === 'LIFETIME' ||
+    String(product.productCategory) === 'NON_SUBSCRIPTION';
+  let periodType: string;
+  let sandbox: boolean;
+  if (lifetime) {
+    const entitlement = Object.values(customerInfo.entitlements?.all ?? {}).find(
+      (entry) => baseProductId(entry.productIdentifier) === productId,
+    );
+    if (!entitlement) return null;
+    periodType = 'NORMAL';
+    sandbox = entitlement.isSandbox;
+  } else {
+    // The latest record for this product (Play keys may carry the base plan).
+    const subscription = Object.entries(customerInfo.subscriptionsByProductIdentifier ?? {})
+      .filter(([key]) => baseProductId(key) === productId)
+      .map(([, info]) => info)
+      .sort((a, b) => Date.parse(b.purchaseDate) - Date.parse(a.purchaseDate))[0];
+    if (!subscription) return null;
+    periodType = String(subscription.periodType).toUpperCase();
+    sandbox = subscription.isSandbox;
+  }
   const kind: TikTokPurchase['kind'] =
-    periodType === 'trial'
-      ? 'trial'
-      : String(pkg.packageType) === 'LIFETIME' ||
-          String(product.productCategory) === 'NON_SUBSCRIPTION'
-        ? 'lifetime'
-        : 'subscription';
+    periodType === 'TRIAL' ? 'trial' : lifetime ? 'lifetime' : 'subscription';
   // A paid introductory period charges its own price, not the regular one.
   const price =
-    periodType === 'intro' && typeof product.introPrice?.price === 'number'
+    periodType === 'INTRO' && typeof product.introPrice?.price === 'number'
       ? product.introPrice.price
       : product.price;
   return {
@@ -783,6 +812,7 @@ export function toTikTokPurchase(
     price: typeof price === 'number' ? price : null,
     currency: product.currencyCode || null,
     transactionId: transactionId || null,
+    sandbox: sandbox === true,
   };
 }
 
@@ -842,9 +872,14 @@ export async function purchaseRevenueCatPackage(
     // of the sale (README "TikTok app events"). Restores and already-owned
     // products never reach this line. Not awaited: ad measurement must not
     // delay the paywall.
-    void reportTikTokPurchase(
-      toTikTokPurchase(pkg, customerState.periodType, transaction?.transactionIdentifier),
-    );
+    // Built after this function returns, outside its try: nothing in ad
+    // measurement can turn a charged purchase into a reported failure.
+    void Promise.resolve()
+      .then(() => {
+        const sale = toTikTokPurchase(pkg, customerInfo, transaction?.transactionIdentifier);
+        return sale ? reportTikTokPurchase(sale) : null;
+      })
+      .catch(() => {});
 
     return {
       customerState,

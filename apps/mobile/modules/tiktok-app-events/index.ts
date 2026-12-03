@@ -22,6 +22,12 @@ export type TikTokAppEventsNativeModule = {
    */
   identify(externalId: string): Promise<boolean>;
   /**
+   * Debug mode only: runs the SDK's own automatic purchase-tracking entry
+   * points the way a failed config request does. True when the module's lock
+   * stopped them. For verification; the app never calls it.
+   */
+  debugExerciseAutoPurchaseTracking?(): Promise<boolean>;
+  /**
    * Sends a standard event (`StartTrial`, `Subscribe`, `Purchase`) with its
    * properties, at once. False before `start()`. Missing in builds before the
    * in-app purchase events.

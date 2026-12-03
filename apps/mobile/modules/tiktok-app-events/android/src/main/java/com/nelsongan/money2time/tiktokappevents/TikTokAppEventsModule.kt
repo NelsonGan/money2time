@@ -1,7 +1,11 @@
 package com.nelsongan.money2time.tiktokappevents
 
 import android.app.Application
+import android.util.Log
 import com.tiktok.TikTokBusinessSdk
+import com.tiktok.iap.TTInAppPurchaseWrapper
+import com.tiktok.iap.billing.GPBillVersions
+import com.tiktok.iap.billing.client.IBillingProxy
 import com.tiktok.appevents.base.TTBaseEvent
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,10 +35,16 @@ class TikTokStartOptions : Record {
  * permission the SDK's manifest adds stays blocked (app.json).
  */
 class TikTokAppEventsModule : Module() {
-  private var started = false
-  // Set on the SDK's worker thread, read on the main queue.
-  @Volatile private var initialized = false
-  private var identifiedAs: String? = null
+  companion object {
+    // Per process, not per module instance: a JavaScript reload (a dev reload
+    // or a bundle reload) makes a new instance, and SDK 1.7.1 ignores a second
+    // `initializeSdk` without calling either callback.
+    @Volatile private var started = false
+    // Set on the SDK's worker thread, read on the main queue.
+    @Volatile private var initialized = false
+    @Volatile private var debugMode = false
+    @Volatile private var identifiedAs: String? = null
+  }
 
   override fun definition() = ModuleDefinition {
     Name("TikTokAppEvents")
@@ -48,6 +58,15 @@ class TikTokAppEventsModule : Module() {
       if (application == null || options.appId.isEmpty() || options.tiktokAppId.isEmpty() ||
         options.appSecret.isEmpty()
       ) {
+        promise.resolve(false)
+        return@AsyncFunction
+      }
+      // The app reports purchases itself, so the SDK's Play Billing listener
+      // would count each one twice. `disableAutoIapTrack` below only tells
+      // TikTok; the SDK listens until a config answer says not to, and keeps
+      // listening when the request fails. So its billing proxy is replaced by
+      // one that does nothing, before the SDK starts, or the SDK is not started.
+      if (!PurchaseListenerLock.engage(options.debug)) {
         promise.resolve(false)
         return@AsyncFunction
       }
@@ -71,6 +90,7 @@ class TikTokAppEventsModule : Module() {
         config.openDebugMode().setLogLevel(TikTokBusinessSdk.LogLevel.DEBUG)
       }
       started = true
+      debugMode = options.debug
       TikTokBusinessSdk.initializeSdk(
         config,
         object : TikTokBusinessSdk.TTInitCallback {
@@ -99,6 +119,23 @@ class TikTokAppEventsModule : Module() {
       true
     }.runOnQueue(Queues.MAIN)
 
+    // Debug mode only: puts the SDK's purchase switches back the way a failed
+    // config request leaves them (on) and runs its own purchase-tracking
+    // entry points, to show the lock below stops them.
+    AsyncFunction("debugExerciseAutoPurchaseTracking") {
+      if (!initialized || !debugMode) return@AsyncFunction false
+      val before = PurchaseListenerLock.blockedCount
+      TTInAppPurchaseWrapper.autoTrackPaymentEnable = true
+      TTInAppPurchaseWrapper.autoTrackPaymentHistory = true
+      TTInAppPurchaseWrapper.registerIapTrack()
+      appContext.currentActivity?.let { TTInAppPurchaseWrapper.tryReportIapEvent(it) }
+      // The SDK runs both on its own executor; give it a moment.
+      Thread.sleep(500)
+      TTInAppPurchaseWrapper.autoTrackPaymentEnable = false
+      TTInAppPurchaseWrapper.autoTrackPaymentHistory = false
+      PurchaseListenerLock.blockedCount > before
+    }
+
     AsyncFunction("identify") { externalId: String ->
       if (!initialized || externalId.isEmpty()) return@AsyncFunction false
       if (identifiedAs == externalId) return@AsyncFunction true
@@ -120,3 +157,52 @@ class TikTokAppEventsModule : Module() {
     else -> value
   }
 }
+
+/**
+ * A local guarantee that TikTok's SDK never listens to Play Billing, whatever
+ * its remote config says. In SDK 1.7.1 every automatic purchase path
+ * (`registerIapTrack`, `tryReportIapEvent`) goes through
+ * `TTInAppPurchaseWrapper.getBillingProxy()`, which creates the proxy only when
+ * the private `sBillingProxy` is null. Setting it to a proxy that does nothing,
+ * and clearing the public switches, leaves nothing to listen with. If the field
+ * is missing (a changed SDK), `engage` fails and the module does not start it.
+ */
+private object PurchaseListenerLock {
+  private var engaged = false
+  /** How many times the SDK tried to use its billing proxy (debug evidence). */
+  @Volatile var blockedCount = 0
+
+  fun engage(debug: Boolean): Boolean {
+    if (engaged) return true
+    return try {
+      val field = TTInAppPurchaseWrapper::class.java.getDeclaredField("sBillingProxy")
+      field.isAccessible = true
+      field.set(null, NoBillingProxy(debug))
+      TTInAppPurchaseWrapper.autoTrackPaymentEnable = false
+      TTInAppPurchaseWrapper.autoTrackPaymentHistory = false
+      TTInAppPurchaseWrapper.autoTrackPaymentTypes.clear()
+      engaged = field.get(null) is NoBillingProxy
+      engaged
+    } catch (error: Throwable) {
+      Log.e(TAG, "TikTok purchase listener lock failed: SDK not started", error)
+      false
+    }
+  }
+
+  private class NoBillingProxy(private val debug: Boolean) : IBillingProxy {
+    override fun getVersion(): GPBillVersions.GPBillingVer = GPBillVersions.GPBillingVer.NONE
+
+    override fun init() {
+      blockedCount++
+      if (debug) Log.i(TAG, "TikTok purchase listener blocked: init")
+    }
+
+    override fun queryPurchaseHistory() {
+      blockedCount++
+      if (debug) Log.i(TAG, "TikTok purchase listener blocked: queryPurchaseHistory")
+    }
+  }
+
+  private const val TAG = "TikTokAppEvents"
+}
+

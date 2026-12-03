@@ -219,11 +219,13 @@ test('sendTikTokEvents fails on a non-zero code, an HTTP error or no answer', as
     ok: false,
     status: 200,
     code: 40001,
+    retryable: false,
   });
   assert.deepEqual(await sendTikTokEvents(result, 't', answer({}, 500)), {
     ok: false,
     status: 500,
     code: null,
+    retryable: true,
   });
   const offline = (async () => {
     throw new Error('network');
@@ -232,5 +234,22 @@ test('sendTikTokEvents fails on a non-zero code, an HTTP error or no answer', as
     ok: false,
     status: 0,
     code: null,
+    retryable: true,
   });
+});
+
+test('only network errors, 5xx, 429, rate limits and 5xxxx codes are retried', async () => {
+  const { isRetryable } = await import('../src/tiktok.ts');
+  assert.equal(isRetryable(0, null), true);
+  assert.equal(isRetryable(502, null), true);
+  assert.equal(isRetryable(429, null), true);
+  assert.equal(isRetryable(200, null), true);
+  for (const code of [20001, 40016, 40100, 40132, 40133, 50000, 50002, 51305, 60001]) {
+    assert.equal(isRetryable(200, code), true, String(code));
+  }
+  for (const code of [40000, 40001, 40002, 40006, 40104, 40105, 40118]) {
+    assert.equal(isRetryable(200, code), false, String(code));
+  }
+  assert.equal(isRetryable(400, null), false);
+  assert.equal(isRetryable(401, null), false);
 });

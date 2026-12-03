@@ -11,6 +11,12 @@ export type MetaAppEventsNativeModule = {
    * `start()`. Missing in builds before the RevenueCat Meta Ads integration.
    */
   getAnonymousId?(): Promise<string | null>;
+  /**
+   * Android only: the SIM's and mobile network's countries (uppercase ISO),
+   * for the consent-region check. Synchronous. Missing on iOS and in older
+   * builds.
+   */
+  getCountryHints?(): string[];
 };
 
 export function getMetaAppEventsModule(): MetaAppEventsNativeModule | null {
