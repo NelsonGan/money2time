@@ -1,5 +1,6 @@
 /**
- * Helpers shared by the measurement scripts in this folder (see README.md).
+ * Helpers shared by the measurement scripts in this folder (see the README's
+ * Performance measurement section).
  */
 import { execFileSync, spawn } from 'node:child_process';
 

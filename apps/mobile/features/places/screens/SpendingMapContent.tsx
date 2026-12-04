@@ -70,10 +70,10 @@ interface SpendingMapContentProps {
 }
 
 /**
- * The spending map (README: Transaction locations): every tagged entry of a
- * month, a year or all time, one price tag per place, merged into a bubble
- * where places crowd at the current zoom. Tapping a place lists what was
- * spent there; tapping a bubble zooms in, or lists its places once it cannot.
+ * The spending map: every tagged entry of a month, a year or all time, one
+ * price tag per place, merged into a bubble where places crowd at the current
+ * zoom. Tapping a place lists what was spent there; tapping a bubble zooms
+ * in, or lists its places once it cannot.
  */
 export function SpendingMapContent({
   onBack,

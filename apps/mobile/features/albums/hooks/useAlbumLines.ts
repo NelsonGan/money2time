@@ -10,9 +10,8 @@ export interface AlbumLines {
 }
 
 /**
- * Which album each entry of the open ledger is in, for the category lists
- * (README: Key patterns > Albums). Looked up again whenever the albums or
- * what is in them change.
+ * Which album each entry of the open ledger is in, for the category lists.
+ * Looked up again whenever the albums or what is in them change.
  */
 export function useAlbumLines(): AlbumLines {
   const { albums, getAlbumIdByTransaction } = useApp();

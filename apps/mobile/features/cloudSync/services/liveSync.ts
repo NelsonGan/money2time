@@ -1,5 +1,4 @@
-// Live updates from the cloud-sync Worker (src/live.ts there). See README.md >
-// Cloud Sync > How it works (When it runs).
+// Live updates from the cloud-sync Worker (src/live.ts there).
 //
 // While the app is open and signed in, one WebSocket to the Worker hears when
 // another phone pushed changes to a channel this user reads (their own data,

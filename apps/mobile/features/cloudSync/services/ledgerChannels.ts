@@ -1,6 +1,5 @@
 // Routing synced rows between the user's own cloud copy and shared ledgers'
 // databases, and the local work when a ledger starts or stops being shared.
-// See README.md > Cloud Sync > Shared ledgers.
 
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';

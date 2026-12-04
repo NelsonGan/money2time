@@ -23,13 +23,13 @@ export type WebAlbumGroup = {
 
 /**
  * The data as a page that names `shared-albums` is sent it: the backup's
- * tables, plus each shared album's group (README: Web-dashboard Worker > Page
- * features). The group's own tables are left out of backups on purpose, so
- * these are built here, only for the dashboard, and only for albums the data
- * holds (the open ledger's). Each row has a unique `id`, so a patch carries
- * only the rows that changed. Nothing in them names a Cloud Sync account: a
- * member says only whether they are the user (`is_self`) and still in the
- * album (`current`), and an activity entry only which member made it.
+ * tables, plus each shared album's group. The group's own tables are left out
+ * of backups on purpose, so these are built here, only for the dashboard, and
+ * only for albums the data holds (the open ledger's). Each row has a unique
+ * `id`, so a patch carries only the rows that changed. Nothing in them names
+ * a Cloud Sync account: a member says only whether they are the user
+ * (`is_self`) and still in the album (`current`), and an activity entry only
+ * which member made it.
  *
  *   web_album_members   { id, album_id, name, is_self, current, sort_order }
  *   web_album_bills     { id, album_id, date, note, amount, currency, category,

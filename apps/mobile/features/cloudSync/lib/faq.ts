@@ -1,8 +1,7 @@
 /**
  * The Cloud Sync screen's questions, about syncing your own data: Pro for it,
  * Pro across phones, Pro ending, speed. Each has
- * `cloud_sync.faq.items.<key>.q` and `.a` in the locales. The answers restate
- * README.md > Cloud Sync, so change both together.
+ * `cloud_sync.faq.items.<key>.q` and `.a` in the locales.
  */
 export const CLOUD_SYNC_FAQ_KEYS = [
   'needs_pro',

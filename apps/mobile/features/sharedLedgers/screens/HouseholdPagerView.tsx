@@ -71,9 +71,8 @@ function percentLabel(share: number): string {
 
 /**
  * The Household insights page of a shared ledger: one page per month, each
- * a stack of cards about the people in it (README.md > Shared ledgers >
- * Household insights). Embedded in Insights, which shows it only while the
- * open ledger is shared.
+ * a stack of cards about the people in it. Embedded in Insights, which
+ * shows it only while the open ledger is shared.
  */
 export const HouseholdPagerView = forwardRef<MonthPagerHandle, HouseholdPagerViewProps>(
   function HouseholdPagerViewImpl(

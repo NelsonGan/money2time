@@ -4,7 +4,7 @@ import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
  * The one Worker that serves www.money2time.com, the Web Dashboard at
  * app.money2time.com and groups (shared albums) at groups.money2time.com.
  * vinext builds it with Vite, and `cf` deploys it from this file, so this is where every binding, domain and runtime flag lives. There
- * is no `wrangler.jsonc`. README: *Hosting*.
+ * is no `wrangler.jsonc`.
  */
 export default defineConfig({
   accountId: "1807480618facf8aedfbbe714a0707b7",
@@ -42,7 +42,7 @@ export default defineConfig({
     /*
      * The apex only `308`s to `www` (`src/proxy.ts`). It reaches the Worker
      * through this route, which runs on the originless `AAAA 100::` record,
-     * proxied, that the zone keeps for it. README: *Services and resources*.
+     * proxied, that the zone keeps for it.
      */
     triggers: [triggers.fetch({ pattern: "money2time.com/*", zone: "money2time.com" })],
 

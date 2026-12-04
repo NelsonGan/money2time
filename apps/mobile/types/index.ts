@@ -772,7 +772,7 @@ export interface AlbumSettlement {
   deletedAt: string | null;
 }
 
-/** What a shared album's activity entry records (README: Album members and shared albums > Activity). */
+/** What a shared album's activity entry records. */
 export type AlbumActivityKind =
   | 'bill_added'
   | 'bill_edited'
@@ -1155,7 +1155,7 @@ export interface Transaction {
   /**
    * Shared ledgers: the Cloud Sync account that added the entry. Set once.
    * Null means the ledger's owner, which covers every entry made before the
-   * ledger was shared. See README.md > Shared ledgers > Who added it.
+   * ledger was shared.
    */
   createdBy: string | null;
   /**
@@ -1180,7 +1180,7 @@ export interface Transaction {
    */
   albumCategoryName: string | null;
   albumCategoryIcon: string | null;
-  /** Where it happened (README: Transaction locations); null when untagged. */
+  /** Where it happened; null when untagged. */
   latitude: number | null;
   longitude: number | null;
   /** The name rows and the map show: a place ("Starbucks") or a street. */
@@ -1646,7 +1646,7 @@ export interface AppState {
 
 // Payment alerts (shown to users as Notifications): bank and wallet notifications
 // (Android), and the Log Notification Shortcuts action (iOS), turned into transactions. The pipeline lives in
-// features/autoLog/; "Notification review" in the repository README has the design.
+// features/autoLog/.
 
 /**
  * How an alert reached the app. `apple_pay` rows are written by the Log Card

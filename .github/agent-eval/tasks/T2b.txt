@@ -1,0 +1,9 @@
+The Statement Import page on money2time.com (`/statements-import`, in `apps/web`) is only a video. Under the video, add a short "How it works" heading and a numbered list of three steps:
+
+1. Download your statement from your bank as a PDF.
+2. In Money2Time, tap Copy Prompt, then paste it into an AI chat app (ChatGPT, Claude or Gemini) with the PDF attached.
+3. Copy the AI's answer back into Money2Time, check the preview, then import.
+
+It has to read naturally in every language the site supports.
+
+Leave the finished change in the working tree: no commit, no pull request.

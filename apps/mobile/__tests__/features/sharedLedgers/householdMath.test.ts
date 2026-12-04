@@ -18,8 +18,8 @@ import {
 import { distinctShortNames } from '~/features/sharedLedgers/lib/personNames';
 import type { TransactionType } from '~/types';
 
-// The numbers behind the Household insights page (README: Shared ledgers >
-// Household insights). Pure: no database, no React.
+// The numbers behind the Household insights page. Pure: no database, no
+// React.
 
 let nextId = 0;
 function expense(

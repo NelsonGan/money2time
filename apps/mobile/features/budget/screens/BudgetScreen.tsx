@@ -352,8 +352,8 @@ function UnbudgetedGroup({
 
 /**
  * Spending in albums: it counts toward the budget's total and toward no
- * category's line (README: Key patterns > Albums), so each album is its own
- * row, with no bar; tapping one opens its spending by category.
+ * category's line, so each album is its own row, with no bar; tapping one
+ * opens its spending by category.
  */
 function BudgetAlbumRows({
   entries,

@@ -423,7 +423,7 @@ interface TransactionEditorInitialValues {
   createdBy: string | null;
   /** Shared ledgers: whose entry it is (null = the ledger's owner). */
   memberId: string | null;
-  /** Where it happened (README: Transaction locations), or null. */
+  /** Where it happened, or null. */
   location?: TransactionLocation | null;
 }
 
@@ -479,7 +479,7 @@ interface TransactionEditorScreenProps {
   groupBill?: boolean;
   /**
    * A shared album's bill: its expense categories are the album's own, the
-   * same for everyone (README: Album members and shared albums > Categories).
+   * same for everyone.
    */
   albumCategories?: readonly AlbumCategoryDef[] | null;
   titleOverride?: string;
@@ -527,9 +527,8 @@ interface TransactionEditorScreenProps {
    */
   albumNote?: { albumName: string; onOpenAlbum: () => void };
   /**
-   * A shared album's bill: the people it can be split with (README: Album
-   * members and shared albums). Split Bill adds only these; any of them, or
-   * the user, can be the one who paid.
+   * A shared album's bill: the people it can be split with. Split Bill adds
+   * only these; any of them, or the user, can be the one who paid.
    */
   groupMembers?: readonly { id: string; name: string }[];
   /** The fee a transfer being edited already has. */
@@ -856,8 +855,8 @@ export function TransactionEditorScreen({
   // (honoured even when Quick Entry itself is disabled), falling back to the
   // first live account so the full editor never opens with no account selected.
   const quickDefaultAccountId = pickDefaultAccountId(accounts, quickEntryPrefs.defaultAccountId);
-  // A shared album's bill with no account waits for the user to choose one
-  // (README: Which account): it never takes an account it did not have.
+  // A shared album's bill with no account waits for the user to choose one:
+  // it never takes an account it did not have.
   const keepsNoAccount = mode === 'edit' && groupBill && initialValues?.accountId === null;
   const initialSingleAccountId = keepsNoAccount
     ? null
@@ -908,10 +907,9 @@ export function TransactionEditorScreen({
   const [categoryId, setCategoryId] = useState<string | null>(initialCategorySelectionId);
   const [note, setNote] = useState(initialValues?.note ?? '');
   // A shared album's expense is filed under the album's categories, the same
-  // for everyone (README: Album members and shared albums > Categories), not
-  // the user's own: those are worked out from it when it is saved. A new
-  // bill's title picks one by Quick Entry's keywords ("Lunch" → Food) until
-  // the user picks one themselves.
+  // for everyone, not the user's own: those are worked out from it when it
+  // is saved. A new bill's title picks one by Quick Entry's keywords
+  // ("Lunch" → Food) until the user picks one themselves.
   const groupCategories = useMemo(
     () => (albumCategories ? albumCategoryPickerList(albumCategories) : null),
     [albumCategories],
@@ -949,10 +947,10 @@ export function TransactionEditorScreen({
   );
   // Optional receipt image (relative path within the user-assets store).
   const [receiptUri, setReceiptUri] = useState<string | null>(initialValues?.receiptUri ?? null);
-  // Where it happened (README: Transaction locations). `locationSource` is how
-  // it was chosen; 'auto' is the tag a new expense starts with, which a save
-  // keeps only while it is still an expense dated today. An edit sends the
-  // location only once the user changed it.
+  // Where it happened. `locationSource` is how it was chosen; 'auto' is the
+  // tag a new expense starts with, which a save keeps only while it is still
+  // an expense dated today. An edit sends the location only once the user
+  // changed it.
   const [location, setLocation] = useState<TransactionLocation | null>(
     initialValues?.location ?? null,
   );
@@ -1019,9 +1017,9 @@ export function TransactionEditorScreen({
   // details box's measured position (the keyboard lift) assumes it is at the
   // top, so editing details puts it back there.
   const optionsScrollRef = useRef<ScrollViewInstance>(null);
-  // Shared ledgers: whose entry this is (README: Shared ledgers > Who added
-  // it). A new entry starts as the person adding it; Belongs to in the options
-  // panel gives it to someone else in the ledger.
+  // Shared ledgers: whose entry this is. A new entry starts as the person
+  // adding it; Belongs to in the options panel gives it to someone else in the
+  // ledger.
   const ledgerPeople = useOpenLedgerPeople();
   // An entry that has a person keeps it; one that does not yet (a new entry,
   // or a payment alert reviewed in the edit layout) is this phone's, worked
@@ -2557,7 +2555,7 @@ export function TransactionEditorScreen({
         const baseErrors: typeof fieldErrors = {};
         // A bill a friend paid has not left any of the user's accounts yet,
         // and a shared album's bill can wait on no account until the user
-        // picks one (README: Which account).
+        // picks one.
         if (!accountId && !owesFriendPayer && !groupBill) {
           baseErrors.account = I18n.t('transactions.editor.error.required');
         }

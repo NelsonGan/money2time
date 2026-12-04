@@ -1,10 +1,10 @@
-// Account-level Pro check. Each install has its own RevenueCat App User ID
-// (README: Purchase identity and restore), so the account is Pro while any
-// install that signed in to it has the entitlement, however long ago that
-// phone was opened (a lifetime or still-renewing purchase on a phone the user
-// switched away from keeps counting). Results are cached on the link row: Pro
-// for an hour, free for a minute so an upgrade shows up quickly. An install
-// never checked successfully counts as not Pro (fail closed); a RevenueCat
+// Account-level Pro check. Each install has its own RevenueCat App User ID,
+// so the account is Pro while any install that signed in to it has the
+// entitlement, however long ago that phone was opened (a lifetime or
+// still-renewing purchase on a phone the user switched away from keeps
+// counting). Results are cached on the link row: Pro for an hour, free for a
+// minute so an upgrade shows up quickly. An install never checked
+// successfully counts as not Pro (fail closed); a RevenueCat
 // outage keeps the last answer.
 //
 // Every phone signed in to the account is recorded in account_phones, with

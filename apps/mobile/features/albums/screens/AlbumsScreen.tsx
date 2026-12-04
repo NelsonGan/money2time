@@ -72,8 +72,8 @@ export function AlbumsScreen({
   const albumsScrollRef = useAnimatedRef<Animated.ScrollView>();
   const groupsScrollRef = useAnimatedRef<Animated.ScrollView>();
 
-  // Groups are shared albums (README: Album members and shared albums). The
-  // Groups tab shows wherever a group can be made or one is already here.
+  // Groups are shared albums. The Groups tab shows wherever a group can be
+  // made or one is already here.
   const { lists, groupsOffered, groupsShown } = useAlbumLists();
   const tabs = useMemo<AlbumsTab[]>(
     () => (groupsShown ? ['albums', 'groups', 'map'] : ['albums', 'map']),
@@ -117,8 +117,8 @@ export function AlbumsScreen({
   const cardWidth = (contentWidth - GRID_GAP * (wideColumns.columns - 1)) / wideColumns.columns;
 
   // Archived albums sit in their own section below the others, out of the
-  // reorderable list, the free-plan count and the active-album picker
-  // (README: Key patterns > Albums). Both tabs count toward the free plan.
+  // reorderable list, the free-plan count and the active-album picker.
+  // Both tabs count toward the free plan.
   const current = useMemo(() => albums.filter((album) => !album.archivedAt), [albums]);
 
   // The auto-add picker lists each tab's current albums under its own heading.

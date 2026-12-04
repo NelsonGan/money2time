@@ -3,9 +3,9 @@ import migration096 from '~/lib/db/migrations/096_album_flag_icons';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// Migration 096 (README: Key patterns > Albums, An album's icon): an album
-// placed before the forms filled in a flag gets its country's flag once, on
-// real SQLite. An icon the user set or removed stays.
+// Migration 096: an album placed before the forms filled in a flag gets its
+// country's flag once, on real SQLite. An icon the user set or removed
+// stays.
 
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
 jest.mock('drizzle-orm', () => ({

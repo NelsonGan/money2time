@@ -3,7 +3,6 @@
  * the whole bill under its title, and on the right what it is to the user
  * (`billEffect`) instead of the user's own entry amount. The album screen
  * provides the lookup; every other list leaves it null and rows read as before.
- * README: Shared albums > Transactions tab.
  */
 
 import { createContext, useContext } from 'react';

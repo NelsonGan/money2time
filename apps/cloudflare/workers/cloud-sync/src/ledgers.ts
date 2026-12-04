@@ -1,4 +1,4 @@
-// Shared ledgers. See README.md > Cloud Sync > Shared ledgers.
+// Shared ledgers.
 //
 // A Pro user can share up to MAX_OWNED of their ledgers. Each shared ledger
 // gets its own Turso database, holding only that ledger's rows, and its own
@@ -19,18 +19,17 @@
 //
 // Shared albums. A share can instead carry an album's group: its members,
 // bills and settlements, which each phone turns into its own side in its own
-// ledger (README: Album members and shared albums). To the Worker it is the
-// same thing, a database with an owner, members and a link,
-// marked by a row in `shared_albums`; `ledger_id` is then the album's id.
-// Two things differ. It needs no Pro: anyone signed in shares one, and it
-// never pauses (`needsPro`). And it has no limit the app speaks of, only
-// ceilings against misuse, since a share is a database (MAX_OWNED_ALBUMS,
-// MAX_ALBUM_MEMBERS). An app from before albums could be shared never sees
-// one: the list leaves them out unless asked, and joining one must say the
-// app knows them. Its phones write its database through Cloud Sync, as a
-// ledger's do, by the app's rules for an album; the Worker writes it by the
-// same rules (src/albumGroups.ts) only for someone joining or leaving and for
-// the website (POST /v1/ledgers/<id>/album).
+// ledger. To the Worker it is the same thing, a database with an owner,
+// members and a link, marked by a row in `shared_albums`; `ledger_id` is then
+// the album's id. Two things differ. It needs no Pro: anyone signed in shares
+// one, and it never pauses (`needsPro`). And it has no limit the app speaks
+// of, only ceilings against misuse, since a share is a database
+// (MAX_OWNED_ALBUMS, MAX_ALBUM_MEMBERS). An app from before albums could be
+// shared never sees one: the list leaves them out unless asked, and joining
+// one must say the app knows them. Its phones write its database through
+// Cloud Sync, as a ledger's do, by the app's rules for an album; the Worker
+// writes it by the same rules (src/albumGroups.ts) only for someone joining
+// or leaving and for the website (POST /v1/ledgers/<id>/album).
 
 import {
   groupWriteErrorResponse,

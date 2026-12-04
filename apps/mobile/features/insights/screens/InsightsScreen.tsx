@@ -5975,7 +5975,7 @@ export function InsightsScreen({
                           { backgroundColor: withColorAlpha(monthlyTone, isDark ? 0.22 : 0.12) },
                         ]}
                       >
-                        {/* Stretched, not hugging: see the README's long-range pager trap. */}
+                        {/* Stretched, not hugging: the long-range pager can cut it short. */}
                         <Text
                           variant="caption"
                           numberOfLines={1}

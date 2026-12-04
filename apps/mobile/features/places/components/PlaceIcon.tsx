@@ -15,9 +15,9 @@ interface PlaceIconProps {
 
 /**
  * A place's icon in the user's icon style: clay art from the category pack by
- * default, the Lucide line icon with flat icons (README: Icon style). A site
- * that puts a tinted plate behind the flat icon checks `useIsFlatIcons()`
- * itself, since clay never sits on one.
+ * default, the Lucide line icon with flat icons. A site that puts a tinted
+ * plate behind the flat icon checks `useIsFlatIcons()` itself, since clay
+ * never sits on one.
  */
 export function PlaceIcon({ spec, size, flatSize, color }: PlaceIconProps) {
   if (useIsFlatIcons()) {

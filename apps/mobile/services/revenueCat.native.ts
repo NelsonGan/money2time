@@ -264,10 +264,10 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
       // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
       // Conversions API only for customers with `$fbAnonId`, which is set only
       // where Meta app events started and deleted where the region needs
-      // consent (README "Meta app events"). It goes only through the explicit
-      // upload below, never the SDK setter: the attribute is write-once, and
-      // the SDK's own batch would fail on it. On iOS, IP and IDFV from
-      // collectDeviceIdentifiers improve Meta's match.
+      // consent. It goes only through the explicit upload below, never the SDK
+      // setter: the attribute is write-once, and the SDK's own batch would fail
+      // on it. On iOS, IP and IDFV from collectDeviceIdentifiers improve Meta's
+      // match.
       // Both ad networks' answers at once: each may wait up to 3 s for its SDK.
       const [meta, tiktok] = await Promise.all([
         getMetaAttribution(),
@@ -1016,7 +1016,7 @@ export async function restoreRevenueCatPurchases(): Promise<RevenueCatActionResu
     // sync uses the SDK's account-sharing policy instead, and must not precede
     // or short-circuit this user-requested restore. Android restore needs SDK
     // 10+: 9.x silently returned no one-time purchases. Neither API recovers a
-    // consumed purchase; see "Purchase identity and restore" in the README.
+    // consumed purchase.
     const customerInfo = await Purchases.restorePurchases();
     const customerState = toRevenueCatCustomerState(customerInfo);
     return {

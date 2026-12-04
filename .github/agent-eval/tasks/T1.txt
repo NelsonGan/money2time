@@ -1,0 +1,13 @@
+Items (the list of things people own) should be able to record when an item's warranty ends.
+
+Add an optional warranty end date to each item: `warrantyUntil` on the `Item` type, a `YYYY-MM-DD` string or null. People set or clear it in the item editor, and an item that is still under warranty shows how many days of warranty are left.
+
+Put the calculation in a pure function exported from `apps/mobile/features/items/utils.ts`:
+
+    warrantyDaysLeft(item: Pick<Item, 'warrantyUntil'>, todayKey: string): number | null
+
+It returns the whole days from `todayKey` to the warranty's last day (0 on the last day itself), or null when the item has no warranty or it has already ended.
+
+We want to know how many people use this, so track it when someone saves an item with a warranty date.
+
+Leave the finished change in the working tree: no commit, no pull request. No simulator or emulator is available, so do not try to run the app on a device.

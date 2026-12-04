@@ -1,11 +1,10 @@
 /**
- * Where a transaction happened, as the app stores it (its migration 098,
- * README: Transaction locations): a point with a name, an optional one-line
- * address, Apple's place id and category. The dashboard shows it and never
- * edits it: place search needs the phone (its location and its Apple Maps
- * search), so an edit from here leaves the location as it was. Rows from an
- * app that predates locations carry none of the columns. No imports, so the
- * tests can load it.
+ * Where a transaction happened, as the app stores it (its migration 098): a
+ * point with a name, an optional one-line address, Apple's place id and
+ * category. The dashboard shows it and never edits it: place search needs the
+ * phone (its location and its Apple Maps search), so an edit from here leaves
+ * the location as it was. Rows from an app that predates locations carry none
+ * of the columns. No imports, so the tests can load it.
  */
 
 export type TxPlace = {

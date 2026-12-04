@@ -39,8 +39,7 @@ import {
  * spend counts toward the period total follows the frozen `countUnbudgeted`
  * flag. An expense in an album (`albumIdOf`) counts toward the period total
  * always, and toward no category's line: the category lists show it under
- * its album (README: Key patterns > Albums). Returns null when there is no
- * budget.
+ * its album. Returns null when there is no budget.
  */
 export function buildBudgetSummary({
   budget,

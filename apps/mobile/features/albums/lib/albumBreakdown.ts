@@ -1,9 +1,8 @@
 /**
  * An album's spending by category, as its Breakdown and the Insights album
- * line show it (README: Key patterns > Albums). A shared album groups by its
- * own categories, the same for everyone in it (`albumCategories.ts`); an
- * album of the user's own, and one they no longer share, by the user's root
- * categories. Pure.
+ * line show it. A shared album groups by its own categories, the same for
+ * everyone in it (`albumCategories.ts`); an album of the user's own, and one
+ * they no longer share, by the user's root categories. Pure.
  */
 
 import { I18n } from '~/lib/i18n';

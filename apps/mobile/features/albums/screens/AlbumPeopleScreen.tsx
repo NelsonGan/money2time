@@ -225,7 +225,7 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
   };
 
   // The owner ends the album for everyone: each person keeps it as it is
-  // now, archived and read-only (README: Leaving and stopping).
+  // now, archived and read-only.
   const confirmEnd = () => {
     void triggerHaptic('warning');
     Alert.alert(

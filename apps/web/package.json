@@ -6,7 +6,9 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "predev": "node scripts/preflight.mjs",
     "dev": "vite dev --port 3000",
+    "prebuild": "node scripts/preflight.mjs",
     "build": "vite build",
     "start": "vite preview --port 3000",
     "preview": "vite build && vite preview --port 3000",

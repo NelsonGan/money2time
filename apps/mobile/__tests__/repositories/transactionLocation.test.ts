@@ -3,9 +3,9 @@ import { transactionsRepository } from '~/lib/repositories/transactionsRepositor
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// A transaction's place through the real repository on real SQLite
-// (README: Transaction locations): written whole, kept by edits that do not
-// touch it, cleared when the entry stops being an expense or income.
+// A transaction's place through the real repository on real SQLite:
+// written whole, kept by edits that do not touch it, cleared when the entry
+// stops being an expense or income.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));

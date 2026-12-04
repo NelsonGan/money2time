@@ -123,9 +123,9 @@ const PlaceIconPin = memo(function PlaceIconPinImpl({ place, filled, onPress }: 
 });
 
 /**
- * The location picker's map (README: Transaction locations): the places in
- * the list as pins, the phone as the system's blue dot. Loaded lazily by
- * `PlacePickerSheet` (react-native-maps is a native module); the sheet draws
+ * The location picker's map: the places in the list as pins, the phone as
+ * the system's blue dot. Loaded lazily by `PlacePickerSheet`
+ * (react-native-maps is a native module); the sheet draws
  * the buttons, the centre pin and the cards over it.
  */
 export const PlacePickerMap = forwardRef<PlacePickerMapHandle, PlacePickerMapProps>(
