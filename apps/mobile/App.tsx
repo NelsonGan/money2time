@@ -365,32 +365,18 @@ interface ActivityInsightOpenOptions {
   periodPreset?: ActivityInsightPeriodPreset;
 }
 
-/**
- * `React.memo` of a tab's screen whose module is only loaded when the tab
- * first renders. Modules load on first use (Metro's `inlineRequires`), and a
- * plain `React.memo(Screen)` here would use every tab's screen while this file
- * loads, before the first screen can draw.
- */
-function lazyMemo<C extends React.ComponentType<any>>(load: () => C) {
-  let Screen: React.ComponentType<object> | null = null;
-  return React.memo(function LazyTabScreen(props: object) {
-    Screen ??= load() as unknown as React.ComponentType<object>;
-    return <Screen {...props} />;
-  }) as unknown as React.MemoExoticComponent<C>;
-}
-
-const MemoAccountsScreen = lazyMemo(() => AccountsScreen);
-const MemoCalendarScreen = lazyMemo(() => CalendarScreen);
-const MemoInsightsScreen = lazyMemo(() => InsightsScreen);
-const MemoAlbumsScreen = lazyMemo(() => AlbumsScreen);
-const MemoSettingsStack = lazyMemo(() => SettingsStack);
-const MemoAssetsTab = lazyMemo(() => AssetsTab);
-const MemoGoalsTabScreen = lazyMemo(() => GoalsTabScreen);
-const MemoRecurringScreen = lazyMemo(() => RecurringScreen);
-const MemoReimbursementsScreen = lazyMemo(() => ReimbursementsScreen);
-const MemoInstalmentPlansScreen = lazyMemo(() => InstalmentPlansScreen);
-const MemoReceiptsScreen = lazyMemo(() => ReceiptsScreen);
-const MemoSettleUpScreen = lazyMemo(() => SettleUpScreen);
+const MemoAccountsScreen = React.memo(AccountsScreen);
+const MemoCalendarScreen = React.memo(CalendarScreen);
+const MemoInsightsScreen = React.memo(InsightsScreen);
+const MemoAlbumsScreen = React.memo(AlbumsScreen);
+const MemoSettingsStack = React.memo(SettingsStack);
+const MemoAssetsTab = React.memo(AssetsTab);
+const MemoGoalsTabScreen = React.memo(GoalsTabScreen);
+const MemoRecurringScreen = React.memo(RecurringScreen);
+const MemoReimbursementsScreen = React.memo(ReimbursementsScreen);
+const MemoInstalmentPlansScreen = React.memo(InstalmentPlansScreen);
+const MemoReceiptsScreen = React.memo(ReceiptsScreen);
+const MemoSettleUpScreen = React.memo(SettleUpScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -3543,10 +3529,8 @@ function AppContent() {
               name="SettleUpTransaction"
               component={SettleUpTransactionRouteScreen}
             />
-            {/* getComponent: a screen passed straight in would load its module
-                with this navigator, before the first screen (see lazyMemo). */}
-            <RootStack.Screen name="SplitBill" getComponent={() => SplitBillScreen} />
-            <RootStack.Screen name="ReceiptSplit" getComponent={() => ReceiptSplitScreen} />
+            <RootStack.Screen name="SplitBill" component={SplitBillScreen} />
+            <RootStack.Screen name="ReceiptSplit" component={ReceiptSplitScreen} />
             <RootStack.Screen name="ItemEditor" component={ItemEditorRouteScreen} />
             <RootStack.Screen name="ItemIconPicker" component={ItemIconPickerRouteScreen} />
             <RootStack.Screen name="CategoryIconPicker" component={CategoryIconPickerRouteScreen} />
