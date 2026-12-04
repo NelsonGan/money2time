@@ -3482,8 +3482,6 @@ const da = {
       limit_reached: 'Grænsen er nået',
       shared_limit: 'Deler en grænse på {{cap}} med relaterede fradrag.',
       total: 'I alt {{amount}}',
-      suggested_title: 'Foreslået ud fra dine udgifter',
-      review_more: 'Se {{count}} mere',
       claimed: 'Fradraget',
       add_transactions: 'Tilføj transaktioner',
       add_amount: 'Tilføj beløb',
@@ -3511,9 +3509,6 @@ const da = {
     },
     picker: {
       title: 'Føj til {{line}}',
-      suggested: 'Foreslået',
-      all: 'Hele {{year}}',
-      empty_suggested: 'Ingen sandsynlige match i {{year}}. Skift til alle transaktioner.',
       empty: 'Ingen transaktioner i {{year}} endnu.',
       save: 'Gem',
       selected: '{{count}} valgt',
@@ -3914,7 +3909,6 @@ const da = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} fundet',
     more_reliefs: 'Flere fradrag ({{count}})',
     shared_title: 'Skattefradrag er personligt',
     shared_message:

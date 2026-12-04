@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { FatButton, SegmentedToggle, SettingsHeader, Text } from '~/components/ui';
+import { FatButton, SettingsHeader, Text } from '~/components/ui';
 import { PRO_LIMITS } from '~/constants/proLimits';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
@@ -16,27 +16,21 @@ import type { TransactionWithRelations } from '~/types';
 import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
 import { lineTitle } from '../lib/copy';
-import { claimableEntries, matchesLine } from '../lib/suggest';
+import { claimableEntries } from '../lib/entries';
 
 interface TaxClaimPickerScreenProps {
   profileId: string;
   lineKey: string;
-  suggestedOnly?: boolean;
   onClose: () => void;
 }
 
 /**
- * Picks the year's entries to claim on one line: the likely ones first, or all
- * of the year's expenses (income, for an income line). Entries claimed on
+ * Picks the year's entries to claim on one line: its expenses (income, for an
+ * income line). Entries claimed on
  * another line of the profile are left out; ones on this line start ticked, so
  * unticking takes them off.
  */
-export function TaxClaimPickerScreen({
-  profileId,
-  lineKey,
-  suggestedOnly = true,
-  onClose,
-}: TaxClaimPickerScreenProps) {
+export function TaxClaimPickerScreen({ profileId, lineKey, onClose }: TaxClaimPickerScreenProps) {
   const insets = useSafeAreaInsets();
   const isPro = useIsPro();
   const { checkLimit } = useProGate();
@@ -70,17 +64,6 @@ export function TaxClaimPickerScreen({
       (entry) => onThisLine.has(entry.id) || !view.claimedIds.has(entry.id),
     );
   }, [line, onThisLine, transactions, view, year]);
-  const suggested = useMemo(
-    () =>
-      line
-        ? candidates.filter((entry) => onThisLine.has(entry.id) || matchesLine(entry, line))
-        : [],
-    [candidates, line, onThisLine],
-  );
-  const [scope, setScope] = useState<'suggested' | 'all'>(
-    suggestedOnly && suggested.length > onThisLine.size ? 'suggested' : 'all',
-  );
-  const shown = scope === 'suggested' ? suggested : candidates;
 
   const toggleOne = useCallback((transaction: TransactionWithRelations) => {
     setSelectedIds((prev) =>
@@ -141,19 +124,9 @@ export function TaxClaimPickerScreen({
           title={line ? I18n.t('tax_relief.picker.title', { line: lineTitle(line) }) : ''}
           onBack={onClose}
         />
-        <View className="px-5 pb-2">
-          <SegmentedToggle
-            value={scope}
-            onChange={setScope}
-            options={[
-              { value: 'suggested', label: I18n.t('tax_relief.picker.suggested') },
-              { value: 'all', label: I18n.t('tax_relief.picker.all', { year }) },
-            ]}
-          />
-        </View>
         <View className="flex-1">
           <ActivityTransactionList
-            transactions={shown}
+            transactions={candidates}
             displaySettings={settings}
             getDisplayValueForTransaction={getDisplayValueForTransaction}
             getTrueHourlyRateForDate={getTrueHourlyRateForDate}
@@ -162,11 +135,7 @@ export function TaxClaimPickerScreen({
             onToggleDaySelection={toggleDay}
             selectedTransactionIds={selectedIds}
             selectionMode
-            emptyTitle={
-              scope === 'suggested'
-                ? I18n.t('tax_relief.picker.empty_suggested', { year })
-                : I18n.t('tax_relief.picker.empty', { year })
-            }
+            emptyTitle={I18n.t('tax_relief.picker.empty', { year })}
             emptyMessage=""
             contentPaddingBottom={24}
             disableItemAnimations

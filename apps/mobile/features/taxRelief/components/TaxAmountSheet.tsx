@@ -94,7 +94,9 @@ export function TaxAmountSheet({
             autoFocus={!withLabel}
             className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[22px] font-semibold"
             style={{ color: themeColors.text }}
-            accessibilityLabel={I18n.t('tax_relief.line.amount_label', { currency })}
+            accessibilityLabel={I18n.t('tax_relief.line.amount_label', {
+              currency,
+            })}
           />
         </View>
         <FatButton

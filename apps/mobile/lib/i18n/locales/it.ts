@@ -3496,8 +3496,6 @@ const it = {
       limit_reached: 'Limite raggiunto',
       shared_limit: 'Condivide un limite di {{cap}} con le agevolazioni collegate.',
       total: 'Totale {{amount}}',
-      suggested_title: 'Suggerite dalle tue spese',
-      review_more: 'Controlla altre {{count}}',
       claimed: 'Richiesta',
       add_transactions: 'Aggiungi transazioni',
       add_amount: 'Aggiungi importo',
@@ -3524,10 +3522,6 @@ const it = {
     },
     picker: {
       title: 'Aggiungi a {{line}}',
-      suggested: 'Suggerite',
-      all: 'Tutto il {{year}}',
-      empty_suggested:
-        'Nessuna corrispondenza probabile nel {{year}}. Passa a tutte le transazioni.',
       empty: 'Ancora nessuna transazione nel {{year}}.',
       save: 'Salva',
       selected: '{{count}} selezionate',
@@ -3927,7 +3921,6 @@ const it = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} trovate',
     more_reliefs: 'Altre detrazioni ({{count}})',
     shared_title: 'Le detrazioni fiscali sono personali',
     shared_message:

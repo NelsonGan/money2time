@@ -3456,8 +3456,6 @@ const vi = {
       limit_reached: 'Đã đạt hạn mức',
       shared_limit: 'Dùng chung hạn mức {{cap}} với các khoản giảm trừ liên quan.',
       total: 'Tổng {{amount}}',
-      suggested_title: 'Gợi ý từ chi tiêu của bạn',
-      review_more: 'Xem thêm {{count}} mục',
       claimed: 'Đã khai',
       add_transactions: 'Thêm giao dịch',
       add_amount: 'Thêm số tiền',
@@ -3483,10 +3481,6 @@ const vi = {
     },
     picker: {
       title: 'Thêm vào {{line}}',
-      suggested: 'Gợi ý',
-      all: 'Cả năm {{year}}',
-      empty_suggested:
-        'Không có giao dịch nào có vẻ phù hợp trong {{year}}. Chuyển sang tất cả giao dịch.',
       empty: 'Chưa có giao dịch nào trong {{year}}.',
       save: 'Lưu',
       selected: 'Đã chọn {{count}}',
@@ -3885,7 +3879,6 @@ const vi = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: 'Tìm thấy {{count}}',
     more_reliefs: 'Thêm khoản giảm trừ ({{count}})',
     shared_title: 'Giảm trừ thuế là riêng tư',
     shared_message:

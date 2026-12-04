@@ -3465,8 +3465,6 @@ const hi = {
       limit_reached: 'सीमा पूरी हो गई',
       shared_limit: 'जुड़े रिलीफ के साथ {{cap}} की सीमा साझा करता है।',
       total: 'कुल {{amount}}',
-      suggested_title: 'आपके खर्च से सुझाव',
-      review_more: '{{count}} और देखें',
       claimed: 'क्लेम किया',
       add_transactions: 'लेनदेन जोड़ें',
       add_amount: 'रकम जोड़ें',
@@ -3492,9 +3490,6 @@ const hi = {
     },
     picker: {
       title: '{{line}} में जोड़ें',
-      suggested: 'सुझाए गए',
-      all: 'पूरा {{year}}',
-      empty_suggested: '{{year}} में कोई संभावित मेल नहीं। सभी लेनदेन पर जाएँ।',
       empty: '{{year}} में अभी कोई लेनदेन नहीं।',
       save: 'सहेजें',
       selected: '{{count}} चुने गए',
@@ -3896,7 +3891,6 @@ const hi = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} मिले',
     more_reliefs: 'और रिलीफ ({{count}})',
     shared_title: 'Tax Relief निजी है',
     shared_message:

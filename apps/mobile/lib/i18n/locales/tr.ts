@@ -3490,8 +3490,6 @@ const tr = {
       limit_reached: 'Sınıra ulaşıldı',
       shared_limit: 'İlgili indirimlerle {{cap}} sınırını paylaşır.',
       total: 'Toplam {{amount}}',
-      suggested_title: 'Harcamalarınızdan öneriler',
-      review_more: '{{count}} tane daha incele',
       claimed: 'Beyan edildi',
       add_transactions: 'İşlem ekle',
       add_amount: 'Tutar ekle',
@@ -3517,9 +3515,6 @@ const tr = {
     },
     picker: {
       title: '{{line}} kalemine ekle',
-      suggested: 'Önerilen',
-      all: '{{year}} yılının tümü',
-      empty_suggested: '{{year}} yılında olası eşleşme yok. Tüm işlemlere geçin.',
       empty: '{{year}} yılında henüz işlem yok.',
       save: 'Kaydet',
       selected: '{{count}} seçildi',
@@ -3923,7 +3918,6 @@ const tr = {
         examples: 'Zakat · Fitre',
       },
     },
-    found: '{{count}} bulundu',
     more_reliefs: 'Diğer indirimler ({{count}})',
     shared_title: 'Vergi İndirimi kişiseldir',
     shared_message:

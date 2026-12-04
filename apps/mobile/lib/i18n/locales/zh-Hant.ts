@@ -3338,8 +3338,6 @@ const zhHant = {
       limit_reached: '已達上限',
       shared_limit: '與相關減免共用 {{cap}} 的上限。',
       total: '合計 {{amount}}',
-      suggested_title: '根據你的支出推薦',
-      review_more: '再查看 {{count}} 項',
       claimed: '已申報',
       add_transactions: '新增交易',
       add_amount: '填寫金額',
@@ -3365,9 +3363,6 @@ const zhHant = {
     },
     picker: {
       title: '新增到{{line}}',
-      suggested: '推薦',
-      all: '{{year}} 年全部',
-      empty_suggested: '{{year}} 年沒有可能符合的交易。請切換到全部交易。',
       empty: '{{year}} 年還沒有交易。',
       save: '保存',
       selected: '已選 {{count}} 項',
@@ -3757,7 +3752,6 @@ const zhHant = {
         examples: '天課 · fitrah',
       },
     },
-    found: '找到 {{count}} 項',
     more_reliefs: '更多減免（{{count}}）',
     shared_title: '稅務減免屬於個人',
     shared_message:

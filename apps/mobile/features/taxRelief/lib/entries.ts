@@ -42,24 +42,6 @@ function iconId(icon: string | null | undefined): string | null {
 }
 
 /**
- * Whether an entry looks like one for this line: its category's bundled icon
- * is one the line lists, or its title, details or category name holds one of
- * the line's words. Pure.
- */
-export function matchesLine(entry: Entry, line: TaxLine): boolean {
-  const suggest = line.suggest;
-  if (!suggest) return false;
-  const icon = iconId(entry.categoryIcon);
-  if (icon && suggest.icons.includes(icon)) return true;
-  const text = [entry.note, entry.details, entry.categoryName, entry.categoryParentName]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase();
-  if (!text) return false;
-  return suggest.keywords.some((word) => startsWord(text, word));
-}
-
-/**
  * Whether `word` starts a word somewhere in `text`, so `vet` finds "Vet
  * clinic" but not "velvet", and `vaccin` still finds "vaccination". Pure.
  */
@@ -70,21 +52,6 @@ export function startsWord(text: string, word: string): boolean {
     from = text.indexOf(word, from + 1);
   }
   return false;
-}
-
-/**
- * The year's entries that look like this line's and are not claimed in the
- * profile yet, newest first. Pure.
- */
-export function suggestEntries<T extends Entry>(
-  entries: readonly T[],
-  line: TaxLine,
-  year: number,
-  claimedIds: ReadonlySet<string>,
-): T[] {
-  return claimableEntries(entries, line, year)
-    .filter((entry) => !claimedIds.has(entry.id) && matchesLine(entry, line))
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
 const SALARY_ICONS = new Set(['salary', 'bonus']);

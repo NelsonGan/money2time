@@ -9,7 +9,9 @@ export function lineCopy(
   line: Pick<TaxLine, 'key' | 'copyKey'>,
   field: 'title' | 'info' | 'examples',
 ) {
-  return I18n.t(`tax_relief.lines.${line.copyKey ?? line.key}.${field}`, { defaultValue: '' });
+  return I18n.t(`tax_relief.lines.${line.copyKey ?? line.key}.${field}`, {
+    defaultValue: '',
+  });
 }
 
 export function lineTitle(line: Pick<TaxLine, 'key' | 'copyKey'>): string {
@@ -18,7 +20,9 @@ export function lineTitle(line: Pick<TaxLine, 'key' | 'copyKey'>): string {
 
 /** A shared limit's name ("Medical"), from `tax_relief.groups.<key>`. */
 export function groupTitle(groupKey: string): string {
-  return I18n.t(`tax_relief.groups.${groupKey}.title`, { defaultValue: groupKey });
+  return I18n.t(`tax_relief.groups.${groupKey}.title`, {
+    defaultValue: groupKey,
+  });
 }
 
 /** How a profile reads in the switcher: "Nelson · YA2026", the year as its country names it. */

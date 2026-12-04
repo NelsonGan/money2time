@@ -3531,8 +3531,6 @@ const de = {
       limit_reached: 'Grenze erreicht',
       shared_limit: 'Teilt sich eine Grenze von {{cap}} mit verwandten Erleichterungen.',
       total: 'Gesamt {{amount}}',
-      suggested_title: 'Vorschläge aus deinen Ausgaben',
-      review_more: '{{count}} weitere ansehen',
       claimed: 'Geltend gemacht',
       add_transactions: 'Transaktionen hinzufügen',
       add_amount: 'Betrag hinzufügen',
@@ -3560,10 +3558,6 @@ const de = {
     },
     picker: {
       title: 'Zu {{line}} hinzufügen',
-      suggested: 'Vorschläge',
-      all: 'Ganz {{year}}',
-      empty_suggested:
-        'Keine wahrscheinlichen Treffer in {{year}}. Wechsle zu allen Transaktionen.',
       empty: 'Noch keine Transaktionen in {{year}}.',
       save: 'Speichern',
       selected: '{{count}} ausgewählt',
@@ -3967,7 +3961,6 @@ const de = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} gefunden',
     more_reliefs: 'Weitere Erleichterungen ({{count}})',
     shared_title: 'Steuererleichterung ist privat',
     shared_message:

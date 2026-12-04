@@ -89,7 +89,12 @@ export function useTaxReminderSync(): void {
         plan.map((reminder) => {
           const date = dateFromDayKeyLocal(reminder.day);
           date.setHours(9, 0, 0, 0);
-          return { id: reminder.id, date, url: TAX_RELIEF_URL, ...reminderCopy(reminder) };
+          return {
+            id: reminder.id,
+            date,
+            url: TAX_RELIEF_URL,
+            ...reminderCopy(reminder),
+          };
         }),
       ).catch(() => undefined);
     })();

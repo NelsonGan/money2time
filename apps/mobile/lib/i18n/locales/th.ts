@@ -3411,8 +3411,6 @@ const th = {
       limit_reached: 'ถึงวงเงินแล้ว',
       shared_limit: 'ใช้วงเงิน {{cap}} ร่วมกับสิทธิลดหย่อนที่เกี่ยวข้อง',
       total: 'รวม {{amount}}',
-      suggested_title: 'แนะนำจากรายจ่ายของคุณ',
-      review_more: 'ดูอีก {{count}}',
       claimed: 'หักแล้ว',
       add_transactions: 'เพิ่มธุรกรรม',
       add_amount: 'เพิ่มจำนวนเงิน',
@@ -3438,9 +3436,6 @@ const th = {
     },
     picker: {
       title: 'เพิ่มใน {{line}}',
-      suggested: 'แนะนำ',
-      all: 'ทั้งปี {{year}}',
-      empty_suggested: 'ไม่มีรายการที่น่าจะตรงในปี {{year}} ลองสลับไปดูธุรกรรมทั้งหมด',
       empty: 'ยังไม่มีธุรกรรมในปี {{year}}',
       save: 'บันทึก',
       selected: 'เลือกแล้ว {{count}}',
@@ -3837,7 +3832,6 @@ const th = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: 'พบ {{count}} รายการ',
     more_reliefs: 'ลดหย่อนเพิ่มเติม ({{count}})',
     shared_title: 'ลดหย่อนภาษีเป็นข้อมูลส่วนตัว',
     shared_message:

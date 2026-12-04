@@ -18,10 +18,10 @@ import { currencySymbolForCode } from '~/utils/currency';
 import { TaxSectionLabel } from '../components/TaxUi';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { roundMoney, transactionValueIn } from '../lib/claimMath';
+import { inTaxYear, isSalaryEntry } from '../lib/entries';
 import { estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
 import type { TaxLineKind } from '../lib/rules';
-import { inTaxYear, isSalaryEntry } from '../lib/suggest';
 
 type Field = 'salary' | 'withheld' | 'other' | 'instalments' | 'spouse';
 const FIELDS: readonly Field[] = ['salary', 'withheld', 'other', 'instalments', 'spouse'];
@@ -82,7 +82,10 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
   const [draft, setDraft] = useState<Record<Field, string>>(() => {
-    const initial = { ...income, salary: prefilled ? prefill.salary : income.salary };
+    const initial = {
+      ...income,
+      salary: prefilled ? prefill.salary : income.salary,
+    };
     return Object.fromEntries(
       FIELDS.map((field) => [field, initial[field] ? String(initial[field]) : '']),
     ) as Record<Field, string>;
@@ -168,7 +171,12 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
     const count = view.claimsByLine.get(key)?.length ?? 0;
     return (
       <Pressable
-        onPress={() => navigation.navigate('TaxLine', { profileId: profile.id, lineKey: key })}
+        onPress={() =>
+          navigation.navigate('TaxLine', {
+            profileId: profile.id,
+            lineKey: key,
+          })
+        }
         accessibilityRole="button"
         className={`flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${first ? '' : 'border-t border-border/20'}`}
       >
@@ -215,7 +223,10 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             <FileText size={18} color={themeColors.primary} />
             <Text variant="body" className="flex-1">
               {prefilled && !salaryEdited
-                ? I18n.t(country.copy.prefilled, { count: prefill.count, year: profile.year })
+                ? I18n.t(country.copy.prefilled, {
+                    count: prefill.count,
+                    year: profile.year,
+                  })
                 : I18n.t(country.copy.incomeHint)}
             </Text>
           </View>

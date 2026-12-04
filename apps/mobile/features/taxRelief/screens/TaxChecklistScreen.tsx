@@ -123,16 +123,22 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
             </View>
             {filed && profile.filedAt ? (
               <Text variant="bodyStrong" tone="success" className="mt-1">
-                {I18n.t('tax_relief.filing.filed_on', { date: formatTaxDate(profile.filedAt) })}
+                {I18n.t('tax_relief.filing.filed_on', {
+                  date: formatTaxDate(profile.filedAt),
+                })}
               </Text>
             ) : (
               <>
                 <Text variant="bodyStrong" className="mt-1">
-                  {I18n.t('tax_relief.filing.due', { date: formatTaxDate(filing.dueDate) })}
+                  {I18n.t('tax_relief.filing.due', {
+                    date: formatTaxDate(filing.dueDate),
+                  })}
                 </Text>
                 {filing.graceDate ? (
                   <Text variant="caption" tone="muted">
-                    {I18n.t('tax_relief.filing.grace', { date: formatTaxDate(filing.graceDate) })}
+                    {I18n.t('tax_relief.filing.grace', {
+                      date: formatTaxDate(filing.graceDate),
+                    })}
                   </Text>
                 ) : null}
               </>

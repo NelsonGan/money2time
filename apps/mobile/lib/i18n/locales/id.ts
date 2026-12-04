@@ -3495,8 +3495,6 @@ const id = {
       limit_reached: 'Batas tercapai',
       shared_limit: 'Berbagi batas {{cap}} dengan keringanan terkait.',
       total: 'Total {{amount}}',
-      suggested_title: 'Disarankan dari pengeluaran Anda',
-      review_more: 'Tinjau {{count}} lagi',
       claimed: 'Diklaim',
       add_transactions: 'Tambah transaksi',
       add_amount: 'Tambah jumlah',
@@ -3522,9 +3520,6 @@ const id = {
     },
     picker: {
       title: 'Tambah ke {{line}}',
-      suggested: 'Disarankan',
-      all: 'Semua {{year}}',
-      empty_suggested: 'Tidak ada yang cocok di {{year}}. Beralih ke semua transaksi.',
       empty: 'Belum ada transaksi di {{year}}.',
       save: 'Simpan',
       selected: '{{count}} dipilih',
@@ -3924,7 +3919,6 @@ const id = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} ditemukan',
     more_reliefs: 'Keringanan lainnya ({{count}})',
     shared_title: 'Keringanan Pajak bersifat pribadi',
     shared_message:

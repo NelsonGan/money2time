@@ -5,7 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
 import { taxGroupTitle, taxLineTitle, taxSectionName } from "@/lib/tax/copy";
-import { OVERVIEW_SECTIONS, overviewEntries, taxCountryRules, type TaxLineSection, type TaxOverviewEntry } from "@/lib/tax/engine";
+import { overviewEntries, taxCountryRules, type TaxLineSection, type TaxOverviewEntry } from "@/lib/tax/engine";
 import { defaultTaxProfile, nextDeadline, type TaxBookEntry, type TaxClaimView, type TaxProfileView } from "@/lib/tax/model";
 
 import { usePaywall } from "../paywall";
@@ -20,7 +20,7 @@ import { Card, CategoryGlyph, ClayImg, Empty, Kpi, Pill, Progress, Select } from
  */
 
 /** The app's sections, plus business and rental (which the app keeps on its income page). */
-const SECTIONS: readonly TaxLineSection[] = [...OVERVIEW_SECTIONS.filter((section) => section !== "automatic"), "business", "automatic"];
+const SECTIONS: readonly TaxLineSection[] = ["spending", "statements", "business", "adjustments", "automatic"];
 const FILLING = "var(--primary)";
 const FULL = "var(--success)";
 
@@ -46,7 +46,14 @@ export function TaxReliefView() {
         <ProfileBody key={entry.profile.id} entry={entry} view={entry.view} />
       ) : (
         <Card>
-          <Empty title={t("profileShort", { name: entry.profile.name, year: entry.profile.year })} body={t("unsupported")} mascot="thinking" />
+          <Empty
+            title={t("profileShort", {
+              name: entry.profile.name,
+              year: entry.profile.year,
+            })}
+            body={t("unsupported")}
+            mascot="thinking"
+          />
         </Card>
       )}
     </div>
@@ -63,30 +70,35 @@ function ProfileBar({ book, entry, onChoose }: { book: TaxBookEntry[]; entry: Ta
           year: yearLabel(candidate),
           form: candidate.view.filing.form,
         })
-      : t("profileShort", { name: candidate.profile.name, year: yearLabel(candidate) });
+      : t("profileShort", {
+          name: candidate.profile.name,
+          year: yearLabel(candidate),
+        });
   // Newest year first, as the app's switcher lists them.
   const options = [...book].sort((a, b) => b.profile.year - a.profile.year || a.profile.sortOrder - b.profile.sortOrder);
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      {options.length > 1 ? (
-        <Select aria-label={t("profileLabel")} value={entry.profile.id} onChange={(event) => onChoose(event.target.value)}>
-          {options.map((candidate) => (
-            <option key={candidate.profile.id} value={candidate.profile.id}>
-              {label(candidate)}
-            </option>
-          ))}
-        </Select>
-      ) : (
-        <p className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-[13.5px] font-semibold text-foreground shadow-[var(--shadow-soft)]">
-          {label(entry)}
-        </p>
-      )}
-      {entry.profile.filedAt ? <Pill tone="good">{t("filed")}</Pill> : null}
-      {entry.view?.rules.status === "proposed" ? (
-        <span title={t("proposedNote", { year: yearLabel(entry) })} aria-label={t("proposedNote", { year: yearLabel(entry) })} className="cursor-help">
-          <Pill tone="warn">{t("proposed")} ⓘ</Pill>
-        </span>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        {options.length > 1 ? (
+          <Select aria-label={t("profileLabel")} value={entry.profile.id} onChange={(event) => onChoose(event.target.value)}>
+            {options.map((candidate) => (
+              <option key={candidate.profile.id} value={candidate.profile.id}>
+                {label(candidate)}
+              </option>
+            ))}
+          </Select>
+        ) : (
+          <p className="inline-flex h-10 items-center rounded-full border border-border bg-card px-4 text-[13.5px] font-semibold text-foreground shadow-[var(--shadow-soft)]">
+            {label(entry)}
+          </p>
+        )}
+        {entry.profile.filedAt ? <Pill tone="good">{t("filed")}</Pill> : null}
+        {entry.view?.rules.status === "proposed" ? (
+          <span title={t("proposedNote", { year: yearLabel(entry) })} aria-label={t("proposedNote", { year: yearLabel(entry) })} className="cursor-help">
+            <Pill tone="warn">{t("proposed")} ⓘ</Pill>
+          </span>
+        ) : null}
+      </div>
       <p className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground-muted">
         <ClayImg name="ui/pencil" size={16} />
         {t("edit")}
@@ -115,7 +127,6 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
   const entries = useMemo(() => {
     const activity = {
       items: (key: string) => view.claimsByLine.get(key)?.length ?? 0,
-      found: () => 0,
       missingReceipt: (key: string) => (view.claimsByLine.get(key) ?? []).some((claim) => claim.missingReceipt),
     };
     const { main, more } = overviewEntries(estimate.lines, rules.groups, activity);
@@ -240,8 +251,15 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
               <li className="flex items-start gap-3">
                 <ClayImg name="ui/checklist" size={32} />
                 <div className="min-w-0">
-                  <p className="text-[14.5px] font-bold text-foreground">{t("formDue", { form: filing.form, date: f.day(filing.dueDate) })}</p>
-                  {profile.filedAt ? <p className="text-[12.5px] font-semibold text-success">{t("filedOn", { date: f.day(filedDay(profile.filedAt)) })}</p> : null}
+                  <p className="text-[14.5px] font-bold text-foreground">
+                    {t("formDue", {
+                      form: filing.form,
+                      date: f.day(filing.dueDate),
+                    })}
+                  </p>
+                  {profile.filedAt ? (
+                    <p className="text-[12.5px] font-semibold text-success">{t("filedOn", { date: f.day(filedDay(profile.filedAt)) })}</p>
+                  ) : null}
                   {filing.graceDate ? <p className="text-[12.5px] text-foreground-soft">{t("grace", { date: f.day(filing.graceDate) })}</p> : null}
                 </div>
               </li>

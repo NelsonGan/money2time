@@ -27,13 +27,6 @@ export type TaxLineKind =
 /** The overview's sections, in order. */
 export type TaxLineSection = 'automatic' | 'spending' | 'statements' | 'business' | 'adjustments';
 
-export interface TaxLineSuggest {
-  /** Bundled category icon ids (constants/categoryIcons) an entry's category may carry. */
-  icons: readonly string[];
-  /** Lowercase words an entry's title, details or category name may contain. */
-  keywords: readonly string[];
-}
-
 export interface TaxLine {
   /** Stable id, stored in `tax_claims.relief_key`. */
   key: string;
@@ -53,7 +46,6 @@ export interface TaxLine {
   entryType: 'expense' | 'income';
   /** Entries claimed here should carry a receipt photo. */
   needsReceipt: boolean;
-  suggest?: TaxLineSuggest;
   /** A rule the user must check themselves, shown on the line's page. */
   limitNote?: 'once_two_years' | 'once_in_window' | 'three_years';
   /**

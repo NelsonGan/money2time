@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useApp, useTransactions } from '~/context/AppContext';
 
 import { taxCountryRules } from '../countries/core';
-import { inTaxYear } from '../lib/suggest';
+import { inTaxYear } from '../lib/entries';
 
 /**
  * How many entries are claimed across the open ledger's profiles, counting
@@ -20,7 +20,10 @@ export function useTaxClaimCount(): number {
         const rules = taxCountryRules(profile.country)?.rules(profile.year, profile.answers);
         return [
           profile.id,
-          { year: profile.year, lines: new Map(rules?.lines.map((line) => [line.key, line])) },
+          {
+            year: profile.year,
+            lines: new Map(rules?.lines.map((line) => [line.key, line])),
+          },
         ];
       }),
     );

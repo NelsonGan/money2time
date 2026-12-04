@@ -118,7 +118,7 @@ export type RootStackParamList = {
   /** Reliefs sharing one limit (the medical reliefs). */
   TaxGroup: { profileId: string; groupKey: string };
   /** Picks the year's transactions to claim on a line. */
-  TaxClaimPicker: { profileId: string; lineKey: string; suggestedOnly?: boolean };
+  TaxClaimPicker: { profileId: string; lineKey: string };
   TaxIncome: { profileId: string };
   TaxChecklist: { profileId: string };
   EditAlbumTransactions: { albumId: string };

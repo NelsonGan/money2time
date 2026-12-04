@@ -3482,8 +3482,6 @@ const sv = {
       limit_reached: 'Gränsen är nådd',
       shared_limit: 'Delar en gräns på {{cap}} med relaterade avdrag.',
       total: 'Totalt {{amount}}',
-      suggested_title: 'Föreslaget från dina utgifter',
-      review_more: 'Granska {{count}} till',
       claimed: 'Yrkat',
       add_transactions: 'Lägg till transaktioner',
       add_amount: 'Lägg till belopp',
@@ -3509,9 +3507,6 @@ const sv = {
     },
     picker: {
       title: 'Lägg till i {{line}}',
-      suggested: 'Föreslagna',
-      all: 'Hela {{year}}',
-      empty_suggested: 'Inga troliga träffar i {{year}}. Byt till alla transaktioner.',
       empty: 'Inga transaktioner i {{year}} än.',
       save: 'Spara',
       selected: '{{count}} valda',
@@ -3913,7 +3908,6 @@ const sv = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} hittades',
     more_reliefs: 'Fler avdrag ({{count}})',
     shared_title: 'Skatteavdrag är personligt',
     shared_message:

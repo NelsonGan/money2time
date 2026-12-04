@@ -3484,8 +3484,6 @@ const ru = {
       limit_reached: 'Лимит достигнут',
       shared_limit: 'Лимит {{cap}} общий со связанными вычетами.',
       total: 'Всего {{amount}}',
-      suggested_title: 'Предложено по вашим тратам',
-      review_more: 'Посмотреть ещё: {{count}}',
       claimed: 'Заявлено',
       add_transactions: 'Добавить операции',
       add_amount: 'Добавить сумму',
@@ -3511,9 +3509,6 @@ const ru = {
     },
     picker: {
       title: 'Добавить в «{{line}}»',
-      suggested: 'Предложенные',
-      all: 'Весь {{year}}',
-      empty_suggested: 'Вероятных совпадений за {{year}} нет. Переключитесь на все операции.',
       empty: 'За {{year}} пока нет операций.',
       save: 'Сохранить',
       selected: 'Выбрано: {{count}}',
@@ -3914,7 +3909,6 @@ const ru = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: 'Найдено: {{count}}',
     more_reliefs: 'Другие вычеты ({{count}})',
     shared_title: 'Налоговые вычеты личные',
     shared_message:

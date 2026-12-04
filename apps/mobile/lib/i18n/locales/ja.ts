@@ -3455,8 +3455,6 @@ const ja = {
       limit_reached: '上限に達しました',
       shared_limit: '関連する控除と {{cap}} の上限を共有します。',
       total: '合計 {{amount}}',
-      suggested_title: '支出からの候補',
-      review_more: 'さらに {{count}} 件を確認',
       claimed: '申請済み',
       add_transactions: '取引を追加',
       add_amount: '金額を追加',
@@ -3482,10 +3480,6 @@ const ja = {
     },
     picker: {
       title: '{{line}} に追加',
-      suggested: '候補',
-      all: '{{year}} 年すべて',
-      empty_suggested:
-        '{{year}} 年に該当しそうな取引はありません。すべての取引に切り替えてください。',
       empty: '{{year}} 年の取引はまだありません。',
       save: '保存',
       selected: '{{count}} 件を選択',
@@ -3882,7 +3876,6 @@ const ja = {
         examples: 'ザカート · フィトラ',
       },
     },
-    found: '{{count}} 件見つかりました',
     more_reliefs: 'その他の控除（{{count}}）',
     shared_title: '税金の控除は個人用です',
     shared_message:

@@ -50,12 +50,17 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
         <SettingsHeader
           className="px-5 pt-5 pb-3"
           title={groupTitle(groupKey)}
-          infoTooltip={I18n.t(`tax_relief.groups.${groupKey}.info`, { cap: money(group.cap) })}
+          infoTooltip={I18n.t(`tax_relief.groups.${groupKey}.info`, {
+            cap: money(group.cap),
+          })}
           onBack={onClose}
         />
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingBottom: insets.bottom + 24,
+          }}
         >
           <View className="flex-row items-center gap-4 rounded-3xl border border-primary/15 bg-primary/10 p-4">
             <View className="h-16 w-16 items-center justify-center rounded-3xl bg-card">
@@ -63,7 +68,10 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
             </View>
             <View className="flex-1 gap-1.5">
               <Text variant="title" numberOfLines={1} adjustsFontSizeToFit>
-                {I18n.t('tax_relief.line.of_cap', { used: money(used), cap: money(group.cap) })}
+                {I18n.t('tax_relief.line.of_cap', {
+                  used: money(used),
+                  cap: money(group.cap),
+                })}
               </Text>
               <TaxProgressBar ratio={group.cap > 0 ? used / group.cap : 0} height={8} />
               <Text variant="caption" tone="muted">
@@ -90,11 +98,13 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
                   ratio={cap > 0 ? member.allowed / cap : 0}
                   full={member.remaining === 0}
                   items={claims.length}
-                  found={view.foundByLine.get(member.line.key) ?? 0}
                   missingReceipt={claims.some((claim) => claim.missingReceipt)}
                   first={index === 0}
                   onPress={() =>
-                    navigation.navigate('TaxLine', { profileId, lineKey: member.line.key })
+                    navigation.navigate('TaxLine', {
+                      profileId,
+                      lineKey: member.line.key,
+                    })
                   }
                 />
               );

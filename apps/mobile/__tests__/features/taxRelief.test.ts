@@ -70,7 +70,13 @@ describe('which lines a profile gets', () => {
   it('claims a spouse with no income, or under joint assessment, but not a working one', () => {
     expect(keys(answers({ marital: 'married', spouseIncome: 'none' }))).toContain('spouse');
     expect(
-      keys(answers({ marital: 'married', spouseIncome: 'has_income', assessment: 'joint' })),
+      keys(
+        answers({
+          marital: 'married',
+          spouseIncome: 'has_income',
+          assessment: 'joint',
+        }),
+      ),
     ).toContain('spouse');
     expect(keys(answers({ marital: 'married', spouseIncome: 'has_income' }))).not.toContain(
       'spouse',
@@ -277,8 +283,14 @@ describe('stored values', () => {
   it('reads unknown or missing answers as defaults', () => {
     expect(parseMalaysiaAnswers({})).toEqual(DEFAULT_MALAYSIA_ANSWERS);
     expect(
-      parseMalaysiaAnswers({ marital: 'complicated', children: { under18: -2, preUniversity: 3 } }),
-    ).toMatchObject({ marital: 'single', children: { under18: 0, preUniversity: 3 } });
+      parseMalaysiaAnswers({
+        marital: 'complicated',
+        children: { under18: -2, preUniversity: 3 },
+      }),
+    ).toMatchObject({
+      marital: 'single',
+      children: { under18: 0, preUniversity: 3 },
+    });
     expect(parseIncome({ salary: 5_000, withheld: 'x', confirmed: true })).toEqual({
       ...EMPTY_INCOME,
       salary: 5_000,
@@ -297,7 +309,12 @@ describe('stored values', () => {
     expect(transactionValueIn(base, 'MYR')).toBe(50);
     expect(
       transactionValueIn(
-        { ...base, currency: 'SGD', reportingCurrency: 'MYR', reportingAmount: 170 },
+        {
+          ...base,
+          currency: 'SGD',
+          reportingCurrency: 'MYR',
+          reportingAmount: 170,
+        },
         'MYR',
       ),
     ).toBe(170);
@@ -341,7 +358,11 @@ describe('review fixes', () => {
   it('adds the spouse’s income under joint assessment only', () => {
     const joint = malaysiaRules(
       YA2026,
-      answers({ marital: 'married', spouseIncome: 'has_income', assessment: 'joint' }),
+      answers({
+        marital: 'married',
+        spouseIncome: 'has_income',
+        assessment: 'joint',
+      }),
     );
     const separate = malaysiaRules(YA2026, answers({ marital: 'married' }));
     const figures = income({ salary: 50_000, spouse: 30_000 });
@@ -364,9 +385,8 @@ describe('review fixes', () => {
 });
 
 describe('overview rows', () => {
-  const activity = (items: Record<string, number> = {}, found: Record<string, number> = {}) => ({
+  const activity = (items: Record<string, number> = {}) => ({
     items: (key: string) => items[key] ?? 0,
-    found: (key: string) => found[key] ?? 0,
     missingReceipt: () => false,
   });
 
@@ -378,7 +398,12 @@ describe('overview rows', () => {
       activity({ dental: 1 }),
     );
     const medical = main.find((entry) => entry.key === 'medical');
-    expect(medical).toMatchObject({ kind: 'group', used: 300, cap: 10_000, items: 1 });
+    expect(medical).toMatchObject({
+      kind: 'group',
+      used: 300,
+      cap: 10_000,
+      items: 1,
+    });
     expect(main.some((entry) => entry.key === 'dental')).toBe(false);
     expect(more.map((entry) => entry.key)).toEqual(expect.arrayContaining(['prs', 'sspn']));
     // The automatic section comes last; business lives on the income page.
@@ -386,14 +411,15 @@ describe('overview rows', () => {
     expect(main.some((entry) => entry.section === 'business')).toBe(false);
   });
 
-  it('brings a rarely used line forward once it has a likely entry', () => {
+  it('brings a rarely used line forward once it has a claim', () => {
     const rules = malaysiaRules(YA2026, answers());
-    const { main } = overviewEntries(
-      allocateLines(rules, new Map()),
+    const { main, more } = overviewEntries(
+      allocateLines(rules, new Map([['tourism', 85]])),
       rules.groups,
-      activity({}, { tourism: 2 }),
+      activity({ tourism: 1 }),
     );
-    expect(main.find((entry) => entry.key === 'tourism')?.found).toBe(2);
+    expect(main.find((entry) => entry.key === 'tourism')?.used).toBe(85);
+    expect(more.some((entry) => entry.key === 'tourism')).toBe(false);
   });
 });
 
@@ -424,7 +450,9 @@ describe('reminders', () => {
   });
 
   it('adds instalment reminders for business or rental income, and none once filed', () => {
-    const rental = profile({ answers: { ...DEFAULT_MALAYSIA_ANSWERS, incomeTypes: ['rental'] } });
+    const rental = profile({
+      answers: { ...DEFAULT_MALAYSIA_ANSWERS, incomeTypes: ['rental'] },
+    });
     expect(
       taxReminders([rental], '2026-01-01').filter((reminder) => reminder.kind === 'deadline'),
     ).toHaveLength(8);

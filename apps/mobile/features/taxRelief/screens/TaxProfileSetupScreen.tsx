@@ -209,7 +209,12 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
       </View>
       {[
         ...filtered,
-        { code: OTHER_COUNTRY, name: t('other_country'), flag: null, supported: false },
+        {
+          code: OTHER_COUNTRY,
+          name: t('other_country'),
+          flag: null,
+          supported: false,
+        },
       ].map((choice) => {
         const isOn = choice.code === countryCode;
         return (
@@ -290,7 +295,10 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
                     ) : null}
                   </View>
                   <Text variant="caption" tone="muted">
-                    {t('year_hint', { year: option.year, next: option.year + 1 })}
+                    {t('year_hint', {
+                      year: option.year,
+                      next: option.year + 1,
+                    })}
                   </Text>
                 </View>
                 {isOn ? <CircleCheck size={20} color={themeColors.primary} /> : null}
@@ -311,7 +319,13 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
       .filter((line) => line.kind === 'auto')
       .reduce((total, line) => total + (line.autoAmount ?? 0), 0);
     const rows: [string, string][] = [
-      [t('review_form', { form: filing.form, date: formatTaxDate(filing.dueDate) }), ''],
+      [
+        t('review_form', {
+          form: filing.form,
+          date: formatTaxDate(filing.dueDate),
+        }),
+        '',
+      ],
       [t('review_automatic'), formatTaxMoney(automatic, rules.currency)],
     ];
     return (
@@ -337,7 +351,9 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             <TaxPill label={I18n.t('tax_relief.proposed_badge')} tone="warning" />
             <InfoTooltipButton
               title={I18n.t('tax_relief.proposed_badge')}
-              infoTooltip={I18n.t('tax_relief.proposed_info', { year: yearLabel(activeYear) })}
+              infoTooltip={I18n.t('tax_relief.proposed_info', {
+                year: yearLabel(activeYear),
+              })}
             />
           </View>
         ) : null}
@@ -415,7 +431,11 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
         <ScrollView
           key={stepKey}
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
+          contentContainerStyle={{
+            paddingHorizontal: 20,
+            paddingTop: 8,
+            paddingBottom: 24,
+          }}
           keyboardShouldPersistTaps="handled"
         >
           {country && stepKey !== 'country' ? (

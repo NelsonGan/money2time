@@ -6,6 +6,7 @@ import type { TransactionWithRelations } from '~/types';
 import { taxCountry } from '../countries';
 import { claimValue, transactionValueIn } from '../lib/claimMath';
 import type { TaxCountryModule, TaxFilingInfo } from '../lib/country';
+import { inTaxYear } from '../lib/entries';
 import {
   estimateTax,
   parseIncome,
@@ -14,7 +15,6 @@ import {
   type TaxLineResult,
 } from '../lib/estimate';
 import type { TaxLine, TaxYearRules } from '../lib/rules';
-import { inTaxYear, suggestEntries } from '../lib/suggest';
 import type { TaxClaim, TaxProfile } from '../types';
 
 /** One claim with the entry it claims (when there is one) and what it counts for. */
@@ -40,8 +40,6 @@ export interface TaxProfileView {
   claimedIds: ReadonlySet<string>;
   missingReceipts: TaxClaimView[];
   lineByKey: ReadonlyMap<string, TaxLine>;
-  /** How many of the year's entries look like each line's and are not claimed yet. */
-  foundByLine: ReadonlyMap<string, number>;
 }
 
 /**
@@ -115,15 +113,6 @@ export function useTaxProfileView(profileId: string | null | undefined): TaxProf
       });
     }
 
-    // The year's entries once, rather than every entry for every line.
-    const yearEntries = transactions.filter((entry) => inTaxYear(entry, profile.year));
-    const foundByLine = new Map<string, number>();
-    for (const line of rules.lines) {
-      if (line.kind === 'auto') continue;
-      const found = suggestEntries(yearEntries, line, profile.year, claimedIds).length;
-      if (found > 0) foundByLine.set(line.key, found);
-    }
-
     const income = parseIncome(profile.income);
     const estimate = estimateTax(rules, claimedByLine, income);
     return {
@@ -138,7 +127,6 @@ export function useTaxProfileView(profileId: string | null | undefined): TaxProf
       claimedIds,
       missingReceipts,
       lineByKey,
-      foundByLine,
     };
   }, [getAccountById, profileId, taxClaims, taxProfiles, transactions]);
 }

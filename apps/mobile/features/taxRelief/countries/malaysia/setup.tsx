@@ -66,7 +66,11 @@ function AboutYouStep(props: TaxSetupStepProps) {
             { value: 'salary', label: t('income_salary'), icon: Briefcase },
             { value: 'business', label: t('income_business'), icon: Laptop },
             { value: 'rental', label: t('income_rental'), icon: Home },
-            { value: 'investment', label: t('income_investment'), icon: TrendingUp },
+            {
+              value: 'investment',
+              label: t('income_investment'),
+              icon: TrendingUp,
+            },
           ]}
           selected={a.incomeTypes}
           onSelect={toggleIncome}
@@ -76,7 +80,10 @@ function AboutYouStep(props: TaxSetupStepProps) {
         <View className="flex-row items-start gap-3 rounded-2xl bg-primary/10 px-4 py-3">
           <FileText size={18} color={themeColors.primary} />
           <Text variant="body" className="flex-1">
-            {t('form_hint', { form: filing.form, date: formatTaxDate(filing.dueDate) })}
+            {t('form_hint', {
+              form: filing.form,
+              date: formatTaxDate(filing.dueDate),
+            })}
           </Text>
         </View>
       ) : (

@@ -3488,8 +3488,6 @@ const pl = {
       limit_reached: 'Limit osiągnięty',
       shared_limit: 'Dzieli limit {{cap}} z powiązanymi ulgami.',
       total: 'Razem {{amount}}',
-      suggested_title: 'Propozycje z Twoich wydatków',
-      review_more: 'Zobacz jeszcze {{count}}',
       claimed: 'Odliczone',
       add_transactions: 'Dodaj transakcje',
       add_amount: 'Dodaj kwotę',
@@ -3515,10 +3513,6 @@ const pl = {
     },
     picker: {
       title: 'Dodaj do: {{line}}',
-      suggested: 'Propozycje',
-      all: 'Cały {{year}}',
-      empty_suggested:
-        'Brak prawdopodobnych dopasowań w {{year}}. Przełącz na wszystkie transakcje.',
       empty: 'Brak transakcji w {{year}}.',
       save: 'Zapisz',
       selected: 'Wybrano: {{count}}',
@@ -3918,7 +3912,6 @@ const pl = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: 'Znaleziono: {{count}}',
     more_reliefs: 'Więcej ulg ({{count}})',
     shared_title: 'Ulgi podatkowe są osobiste',
     shared_message:

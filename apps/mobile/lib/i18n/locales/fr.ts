@@ -3522,8 +3522,6 @@ const fr = {
       limit_reached: 'Plafond atteint',
       shared_limit: 'Partage un plafond de {{cap}} avec les allègements liés.',
       total: 'Total {{amount}}',
-      suggested_title: 'Suggéré d’après vos dépenses',
-      review_more: 'Voir {{count}} de plus',
       claimed: 'Déduit',
       add_transactions: 'Ajouter des transactions',
       add_amount: 'Ajouter un montant',
@@ -3552,10 +3550,6 @@ const fr = {
     },
     picker: {
       title: 'Ajouter à {{line}}',
-      suggested: 'Suggérées',
-      all: 'Tout {{year}}',
-      empty_suggested:
-        'Aucune correspondance probable en {{year}}. Passez à toutes les transactions.',
       empty: 'Aucune transaction en {{year}} pour l’instant.',
       save: 'Enregistrer',
       selected: '{{count}} sélectionnées',
@@ -3957,7 +3951,6 @@ const fr = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} trouvées',
     more_reliefs: 'Plus d’allègements ({{count}})',
     shared_title: 'Les allègements fiscaux sont personnels',
     shared_message:

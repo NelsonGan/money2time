@@ -3338,8 +3338,6 @@ const zh = {
       limit_reached: '已达上限',
       shared_limit: '与相关减免共用 {{cap}} 的上限。',
       total: '合计 {{amount}}',
-      suggested_title: '根据你的支出推荐',
-      review_more: '再查看 {{count}} 项',
       claimed: '已申报',
       add_transactions: '添加交易',
       add_amount: '填写金额',
@@ -3365,9 +3363,6 @@ const zh = {
     },
     picker: {
       title: '添加到{{line}}',
-      suggested: '推荐',
-      all: '{{year}} 年全部',
-      empty_suggested: '{{year}} 年没有可能符合的交易。请切换到全部交易。',
       empty: '{{year}} 年还没有交易。',
       save: '保存',
       selected: '已选 {{count}} 项',
@@ -3757,7 +3752,6 @@ const zh = {
         examples: '天课 · fitrah',
       },
     },
-    found: '找到 {{count}} 项',
     more_reliefs: '更多减免（{{count}}）',
     shared_title: '税务减免属于个人',
     shared_message:

@@ -3501,8 +3501,6 @@ const pt = {
       limit_reached: 'Limite atingido',
       shared_limit: 'Divide um limite de {{cap}} com deduções relacionadas.',
       total: 'Total {{amount}}',
-      suggested_title: 'Sugeridas pelos seus gastos',
-      review_more: 'Ver mais {{count}}',
       claimed: 'Deduzido',
       add_transactions: 'Adicionar transações',
       add_amount: 'Adicionar valor',
@@ -3528,10 +3526,6 @@ const pt = {
     },
     picker: {
       title: 'Adicionar a {{line}}',
-      suggested: 'Sugeridas',
-      all: 'Todo {{year}}',
-      empty_suggested:
-        'Nenhuma correspondência provável em {{year}}. Mude para todas as transações.',
       empty: 'Ainda não há transações em {{year}}.',
       save: 'Salvar',
       selected: '{{count}} selecionadas',
@@ -3931,7 +3925,6 @@ const pt = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} encontradas',
     more_reliefs: 'Mais deduções ({{count}})',
     shared_title: 'Dedução de imposto é pessoal',
     shared_message:

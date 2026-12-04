@@ -28,20 +28,18 @@ export interface TaxOverviewEntry {
   /** Nothing left under the limit. */
   full: boolean;
   items: number;
-  found: number;
   missingReceipt: boolean;
 }
 
 export interface TaxLineActivity {
   items: (lineKey: string) => number;
-  found: (lineKey: string) => number;
   missingReceipt: (lineKey: string) => boolean;
 }
 
 /**
  * The overview's rows by section: lines sharing a limit become one group row
  * (where the group's first line is), and rarely claimed lines (`more`) with
- * no claim and no likely entry wait under "More reliefs". Pure.
+ * no claim wait under "More reliefs". Pure.
  */
 export function overviewEntries(
   results: readonly TaxLineResult[],
@@ -80,7 +78,6 @@ export function overviewEntries(
         automatic: false,
         full: used >= group.cap,
         items: keys.reduce((total, key) => total + activity.items(key), 0),
-        found: keys.reduce((total, key) => total + activity.found(key), 0),
         missingReceipt: keys.some((key) => activity.missingReceipt(key)),
       });
       continue;
@@ -98,16 +95,13 @@ export function overviewEntries(
       automatic: line.kind === 'auto',
       full: relief && line.kind !== 'auto' && line.cap != null && result.remaining === 0,
       items: activity.items(line.key),
-      found: activity.found(line.key),
       missingReceipt: activity.missingReceipt(line.key),
     });
   }
 
   const resultByKey = new Map(results.map((result) => [result.line.key, result]));
   const isMore = (entry: TaxOverviewEntry) =>
-    entry.items === 0 &&
-    entry.found === 0 &&
-    entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
+    entry.items === 0 && entry.lineKeys.every((key) => resultByKey.get(key)?.line.more === true);
   const ordered = OVERVIEW_SECTIONS.flatMap((section) =>
     entries.filter((entry) => entry.section === section),
   );

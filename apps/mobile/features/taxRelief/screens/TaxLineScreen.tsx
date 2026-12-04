@@ -1,32 +1,28 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Camera, ChevronRight, CircleCheck, Plus } from 'lucide-react-native';
+import { Camera, ChevronRight, CircleCheck } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { CategoryEmoji, FatButton, SettingsHeader, Text } from '~/components/ui';
-import { useApp, useTransactions } from '~/context/AppContext';
+import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
-import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
-import type { TransactionWithRelations } from '~/types';
 
 import { TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxPill, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
-import { useTaxClaimCount } from '../hooks/useTaxClaimCount';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { lineCopy, lineTitle } from '../lib/copy';
 import { taxSavingFor } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isReliefLine } from '../lib/rules';
-import { suggestEntries } from '../lib/suggest';
 
 interface TaxLineScreenProps {
   profileId: string;
@@ -44,27 +40,15 @@ type AmountSheet = { mode: 'manual' } | { mode: 'edit'; claim: TaxClaimView } | 
 export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const insets = useSafeAreaInsets();
-  const themeColors = useThemeColors();
   const isPro = useIsPro();
-  const { checkLimit } = useProGate();
-  const { claimTaxTransactions, addManualTaxClaim, updateTaxClaim, removeTaxClaims } = useApp();
-  const { transactions } = useTransactions();
+  const { addManualTaxClaim, updateTaxClaim, removeTaxClaims } = useApp();
   const view = useTaxProfileView(profileId);
   const snapReceipt = useSnapReceipt();
-  const claimCount = useTaxClaimCount();
   const [amountSheet, setAmountSheet] = useState<AmountSheet>(null);
 
   const line = view?.lineByKey.get(lineKey) ?? null;
   const result = view?.resultByLine.get(lineKey) ?? null;
   const claims = useMemo(() => view?.claimsByLine.get(lineKey) ?? [], [lineKey, view]);
-  const suggestions = useMemo(
-    () =>
-      view && line && line.kind !== 'auto'
-        ? suggestEntries(transactions, line, view.profile.year, view.claimedIds)
-        : [],
-    [line, transactions, view],
-  );
-
   if (!view || !line || !result) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -103,19 +87,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
     .filter(Boolean)
     .join('\n\n');
 
-  const claimOne = (transaction: TransactionWithRelations) => {
-    if (!checkLimit('tax_claims', claimCount)) return;
-    void triggerHaptic('success');
-    claimTaxTransactions(profileId, line.key, [transaction.id]);
-    void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
-      line: line.key,
-      count: 1,
-      source: 'suggestion',
-    });
-  };
-
-  const openPicker = (suggestedOnly: boolean) =>
-    navigation.navigate('TaxClaimPicker', { profileId, lineKey: line.key, suggestedOnly });
+  const openPicker = () => navigation.navigate('TaxClaimPicker', { profileId, lineKey: line.key });
 
   const openClaimActions = (claimView: TaxClaimView) => {
     void triggerHaptic('selection');
@@ -139,7 +111,11 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           text: I18n.t('tax_relief.line.edit_amount'),
           onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
         },
-        { text: I18n.t('tax_relief.line.remove'), style: 'destructive', onPress: remove },
+        {
+          text: I18n.t('tax_relief.line.remove'),
+          style: 'destructive',
+          onPress: remove,
+        },
         { text: I18n.t('common.cancel'), style: 'cancel' },
       ]);
       return;
@@ -150,7 +126,10 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       [
         {
           text: I18n.t('tax_relief.line.open_transaction'),
-          onPress: () => navigation.navigate('EditTransaction', { transactionId: transaction.id }),
+          onPress: () =>
+            navigation.navigate('EditTransaction', {
+              transactionId: transaction.id,
+            }),
         },
         claim.amount != null
           ? {
@@ -161,7 +140,11 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
               text: I18n.t('tax_relief.line.claim_part'),
               onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
             },
-        { text: I18n.t('tax_relief.line.remove'), style: 'destructive', onPress: remove },
+        {
+          text: I18n.t('tax_relief.line.remove'),
+          style: 'destructive',
+          onPress: remove,
+        },
         { text: I18n.t('common.cancel'), style: 'cancel' },
       ],
     );
@@ -169,7 +152,10 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
 
   const summaryTitle =
     relief && cap != null
-      ? I18n.t('tax_relief.line.of_cap', { used: money(result.allowed), cap: money(cap) })
+      ? I18n.t('tax_relief.line.of_cap', {
+          used: money(result.allowed),
+          cap: money(cap),
+        })
       : I18n.t('tax_relief.line.total', { amount: money(result.claimed) });
   const summaryCaption = auto
     ? I18n.t('tax_relief.line.automatic_hint')
@@ -177,9 +163,13 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       ? result.remaining === 0
         ? I18n.t('tax_relief.line.limit_reached')
         : [
-            I18n.t('tax_relief.line.left', { amount: money(result.remaining ?? 0) }),
+            I18n.t('tax_relief.line.left', {
+              amount: money(result.remaining ?? 0),
+            }),
             saving > 0
-              ? I18n.t('tax_relief.line.saves', { amount: formatTaxMoney(saving, currency, true) })
+              ? I18n.t('tax_relief.line.saves', {
+                  amount: formatTaxMoney(saving, currency, true),
+                })
               : '',
           ]
             .filter(Boolean)
@@ -225,50 +215,6 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             </Text>
           ) : null}
 
-          {!auto && suggestions.length > 0 ? (
-            <View className="mt-4 rounded-3xl border border-primary/15 bg-primary/5 px-4 pb-2 pt-3.5">
-              <Text variant="bodyStrong" className="mb-1">
-                {I18n.t('tax_relief.line.suggested_title')}
-              </Text>
-              {suggestions.slice(0, 2).map((transaction, index) => (
-                <View
-                  key={transaction.id}
-                  className={`flex-row items-center gap-3 py-2.5 ${index > 0 ? 'border-t border-border/20' : ''}`}
-                >
-                  <CategoryEmoji icon={transaction.categoryIcon} size={26} />
-                  <View className="flex-1">
-                    <Text variant="body" numberOfLines={1}>
-                      {transaction.note?.trim() || transaction.categoryName || lineTitle(line)}
-                    </Text>
-                    <Text variant="caption" tone="muted">
-                      {`${formatTaxDate(transaction.date)} · ${formatTaxMoney(Math.abs(transaction.amount), transaction.currency)}`}
-                    </Text>
-                  </View>
-                  <Pressable
-                    onPress={() => claimOne(transaction)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${I18n.t('tax_relief.add')} ${transaction.note ?? ''}`}
-                    className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80"
-                  >
-                    <Plus size={18} color={themeColors.background} />
-                  </Pressable>
-                </View>
-              ))}
-              {suggestions.length > 2 ? (
-                <Pressable
-                  onPress={() => openPicker(true)}
-                  accessibilityRole="button"
-                  className="py-2.5"
-                >
-                  <Text variant="bodyStrong" tone="primary">
-                    {I18n.t('tax_relief.line.review_more', { count: suggestions.length - 2 })}
-                  </Text>
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
-
           {!auto ? (
             <>
               <TaxSectionLabel title={`${I18n.t('tax_relief.line.claimed')} · ${claims.length}`} />
@@ -308,15 +254,11 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
               label={I18n.t(
                 statementLine ? 'tax_relief.line.add_amount' : 'tax_relief.line.add_transactions',
               )}
-              onPress={() =>
-                statementLine ? setAmountSheet({ mode: 'manual' }) : openPicker(false)
-              }
+              onPress={() => (statementLine ? setAmountSheet({ mode: 'manual' }) : openPicker())}
               haptic="selection"
             />
             <Pressable
-              onPress={() =>
-                statementLine ? openPicker(false) : setAmountSheet({ mode: 'manual' })
-              }
+              onPress={() => (statementLine ? openPicker() : setAmountSheet({ mode: 'manual' }))}
               accessibilityRole="button"
               className="items-center py-2"
             >

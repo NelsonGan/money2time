@@ -8,7 +8,10 @@ import { MALAYSIA_YEAR_TABLES, malaysiaYearTable } from './years';
 export const malaysiaCore: TaxCountryRules = {
   code: 'MY',
   currency: 'MYR',
-  years: MALAYSIA_YEAR_TABLES.map((table) => ({ year: table.year, status: table.status })),
+  years: MALAYSIA_YEAR_TABLES.map((table) => ({
+    year: table.year,
+    status: table.status,
+  })),
   // Form B's e-Filing grace, the latest a resident's return is due.
   filingSeasonEnds: (year) => `${year + 1}-07-15`,
   // LHDN opens e-Filing on 1 March.

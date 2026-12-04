@@ -1,4 +1,4 @@
-import type { TaxCapGroup, TaxLine, TaxLineSuggest, TaxYearRules } from '../../lib/rules';
+import type { TaxCapGroup, TaxLine, TaxYearRules } from '../../lib/rules';
 import {
   childTotal,
   claimsSpouse,
@@ -6,7 +6,6 @@ import {
   type MalaysiaAnswers,
   type YoungestChild,
 } from './answers';
-import { LIFESTYLE_2027_SUGGEST, MALAYSIA_SUGGEST as S } from './suggestions';
 import type { MalaysiaYearTable } from './years';
 
 /**
@@ -38,17 +37,10 @@ export function childReliefAmount(table: MalaysiaYearTable, answers: MalaysiaAns
   return answers.childHalfShare && answers.marital !== 'married' ? full / 2 : full;
 }
 
-const SUBLINE_SUGGEST: Record<string, TaxLineSuggest> = {
-  upskilling: S.upskilling,
-  education_tvet: S.tvet,
-  education_course: S.tuition,
-};
-
 function expense(
   key: string,
   icon: string,
   cap: number | null,
-  suggest: TaxLineSuggest,
   extra: Partial<TaxLine> = {},
 ): TaxLine {
   return {
@@ -59,18 +51,11 @@ function expense(
     cap,
     entryType: 'expense',
     needsReceipt: true,
-    suggest,
     ...extra,
   };
 }
 
-function statement(
-  key: string,
-  icon: string,
-  cap: number,
-  suggest: TaxLineSuggest,
-  group?: string,
-): TaxLine {
+function statement(key: string, icon: string, cap: number, group?: string): TaxLine {
   return {
     key,
     kind: 'statement',
@@ -80,7 +65,6 @@ function statement(
     group,
     entryType: 'expense',
     needsReceipt: false,
-    suggest,
   };
 }
 
@@ -112,51 +96,55 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
 
   // Statements and contributions.
   lines.push(
-    statement('epf', 'retirement', table.epf, S.epf, 'epf_life'),
-    statement('life_insurance', 'shield', table.lifeInsurance, S.lifeInsurance, 'epf_life'),
-    { ...statement('prs', 'piggy-bank', table.prs, S.prs), more: true },
-    statement('edu_med_insurance', 'health-insurance', table.eduMedInsurance, S.eduMedInsurance),
-    statement('socso', 'globe-shield', table.socso, S.socso),
+    statement('epf', 'retirement', table.epf, 'epf_life'),
+    statement('life_insurance', 'shield', table.lifeInsurance, 'epf_life'),
+    { ...statement('prs', 'piggy-bank', table.prs), more: true },
+    statement('edu_med_insurance', 'health-insurance', table.eduMedInsurance),
+    statement('socso', 'globe-shield', table.socso),
   );
   if (table.lindung != null) {
-    lines.push({ ...statement('lindung', 'globe-shield', table.lindung, S.lindung), more: true });
+    lines.push({
+      ...statement('lindung', 'globe-shield', table.lindung),
+      more: true,
+    });
   }
-  lines.push({ ...statement('sspn', 'savings-jar', table.sspn, S.sspn), more: true });
+  lines.push({ ...statement('sspn', 'savings-jar', table.sspn), more: true });
 
   // Spending with receipts: the everyday reliefs first, then medical
   // (whose lines share one cap) and the rest.
-  const lifestyleSuggest = table.lifestyle.copyKey ? LIFESTYLE_2027_SUGGEST : S.lifestyle;
   lines.push(
-    expense('lifestyle', 'laptop', table.lifestyle.cap, lifestyleSuggest, {
+    expense('lifestyle', 'laptop', table.lifestyle.cap, {
       copyKey: table.lifestyle.copyKey,
     }),
-    expense('sports', 'badminton', table.sports, S.sports, { group: 'sports' }),
+    expense('sports', 'badminton', table.sports, { group: 'sports' }),
   );
   if (table.sportsShoes != null) {
     lines.push(
-      expense('sports_shoes', 'sneaker', table.sportsShoes, S.sportsShoes, { group: 'sports' }),
+      expense('sports_shoes', 'sneaker', table.sportsShoes, {
+        group: 'sports',
+      }),
     );
   }
   const hasChildren = childTotal(answers.children) > 0;
   const medical = { group: 'medical' };
-  lines.push(expense('medical_serious', 'medical-bag', table.medicalCap, S.medical, medical));
+  lines.push(expense('medical_serious', 'medical-bag', table.medicalCap, medical));
   if (answers.marital === 'married') {
     lines.push(
-      expense('fertility', 'heart-pulse', table.medicalCap, S.fertility, {
+      expense('fertility', 'heart-pulse', table.medicalCap, {
         ...medical,
         more: true,
       }),
     );
   }
   lines.push(
-    expense('vaccination', 'syringe', table.vaccination, S.vaccination, medical),
-    expense('dental', 'tooth', table.dental, S.dental, medical),
-    expense('checkup', 'stethoscope', table.checkup, S.checkup, medical),
+    expense('vaccination', 'syringe', table.vaccination, medical),
+    expense('dental', 'tooth', table.dental, medical),
+    expense('checkup', 'stethoscope', table.checkup, medical),
   );
   // For a child of 18 or under.
   if (hasChildren && answers.youngestChild !== 'older') {
     lines.push(
-      expense('learning_disability', 'puzzle', table.learningDisability, S.learningDisability, {
+      expense('learning_disability', 'puzzle', table.learningDisability, {
         ...medical,
         more: true,
       }),
@@ -164,18 +152,18 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
   }
   const babyInYear = hasChildren && youngestAtMost(answers.youngestChild, 'upTo2');
   if (babyInYear && table.postnatal != null) {
-    lines.push(expense('postnatal', 'pram', table.postnatal, S.postnatal, medical));
+    lines.push(expense('postnatal', 'pram', table.postnatal, medical));
   }
   if (babyInYear && table.breastfeedingInMedical != null) {
     lines.push(
-      expense('breastfeeding', 'baby', table.breastfeedingInMedical, S.breastfeeding, {
+      expense('breastfeeding', 'baby', table.breastfeedingInMedical, {
         ...medical,
         copyKey: 'breastfeeding_medical',
       }),
     );
   }
   if (answers.parents) {
-    lines.push(expense('parents_medical', 'elderly', table.parentsMedical, S.parents));
+    lines.push(expense('parents_medical', 'elderly', table.parentsMedical));
   }
   if (
     answers.disabled ||
@@ -183,38 +171,36 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     answers.children.disabled + answers.children.disabledStudying > 0 ||
     answers.parents
   ) {
-    lines.push(
-      expense('disability_equipment', 'hearing-aid', table.disabilityEquipment, S.equipment),
-    );
+    lines.push(expense('disability_equipment', 'hearing-aid', table.disabilityEquipment));
   }
   lines.push(
-    expense('education', 'graduation-cap', table.education.cap, S.education, {
+    expense('education', 'graduation-cap', table.education.cap, {
       group: 'education',
       copyKey: table.education.copyKey,
       more: true,
     }),
     ...table.education.sublines.map((sub) =>
-      expense(sub.key, sub.icon, sub.cap, SUBLINE_SUGGEST[sub.key] ?? S.upskilling, {
+      expense(sub.key, sub.icon, sub.cap, {
         group: 'education',
         more: true,
       }),
     ),
   );
   if (table.tourism != null) {
-    lines.push(expense('tourism', 'museum', table.tourism, S.tourism, { more: true }));
+    lines.push(expense('tourism', 'museum', table.tourism, { more: true }));
   }
   if (hasChildren && youngestAtMost(answers.youngestChild, table.childcare.youngestUpTo)) {
-    lines.push(expense('childcare', 'childcare', table.childcare.cap, S.childcare));
+    lines.push(expense('childcare', 'childcare', table.childcare.cap));
   }
   if (babyInYear && table.breastfeedingStandalone != null) {
     lines.push(
-      expense('breastfeeding', 'baby', table.breastfeedingStandalone, S.breastfeeding, {
+      expense('breastfeeding', 'baby', table.breastfeedingStandalone, {
         limitNote: 'once_two_years',
       }),
     );
   }
   lines.push(
-    expense('sustainability', 'ev-charger', table.sustainability, S.sustainability, {
+    expense('sustainability', 'ev-charger', table.sustainability, {
       limitNote: 'once_in_window',
       more: true,
     }),
@@ -225,7 +211,7 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
         ? table.homeLoanInterest.upTo500k
         : table.homeLoanInterest.upTo750k;
     lines.push(
-      expense('home_loan_interest', 'house', cap, S.homeLoan, {
+      expense('home_loan_interest', 'house', cap, {
         needsReceipt: false,
         limitNote: 'three_years',
       }),
@@ -237,7 +223,6 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     key: TaxLine['kind'] & string,
     icon: string,
     entryType: 'income' | 'expense',
-    suggest: TaxLineSuggest,
   ): TaxLine => ({
     key,
     kind: key,
@@ -246,18 +231,17 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     cap: null,
     entryType,
     needsReceipt: entryType === 'expense',
-    suggest,
   });
   if (hasBusiness(answers)) {
     lines.push(
-      tracked('business_income', 'freelance', 'income', S.businessIncome),
-      tracked('business_expense', 'briefcase', 'expense', S.businessExpense),
+      tracked('business_income', 'freelance', 'income'),
+      tracked('business_expense', 'briefcase', 'expense'),
     );
   }
   if (answers.incomeTypes.includes('rental')) {
     lines.push(
-      tracked('rental_income', 'keys', 'income', S.rentalIncome),
-      tracked('rental_expense', 'property-tax', 'expense', S.rentalExpense),
+      tracked('rental_income', 'keys', 'income'),
+      tracked('rental_expense', 'property-tax', 'expense'),
     );
   }
 
@@ -270,7 +254,6 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     cap: null,
     entryType: 'expense',
     needsReceipt: true,
-    suggest: S.donations,
     more: true,
   });
   if (answers.zakat) {
@@ -282,7 +265,6 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
       cap: null,
       entryType: 'expense',
       needsReceipt: true,
-      suggest: S.zakat,
     });
   }
 

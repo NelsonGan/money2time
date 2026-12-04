@@ -3484,8 +3484,6 @@ const uk = {
       limit_reached: 'Ліміт досягнуто',
       shared_limit: 'Спільний ліміт {{cap}} з пов’язаними пільгами.',
       total: 'Разом {{amount}}',
-      suggested_title: 'Пропозиції за вашими витратами',
-      review_more: 'Переглянути ще {{count}}',
       claimed: 'Заявлено',
       add_transactions: 'Додати операції',
       add_amount: 'Додати суму',
@@ -3511,9 +3509,6 @@ const uk = {
     },
     picker: {
       title: 'Додати до «{{line}}»',
-      suggested: 'Пропозиції',
-      all: 'Увесь {{year}} рік',
-      empty_suggested: 'За {{year}} рік немає ймовірних збігів. Перейдіть до всіх операцій.',
       empty: 'За {{year}} рік ще немає операцій.',
       save: 'Зберегти',
       selected: 'Вибрано: {{count}}',
@@ -3915,7 +3910,6 @@ const uk = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: 'Знайдено: {{count}}',
     more_reliefs: 'Більше пільг ({{count}})',
     shared_title: 'Податкові пільги є особистими',
     shared_message:

@@ -143,7 +143,10 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
               title={I18n.t('tax_relief.empty_title')}
               message={I18n.t('tax_relief.empty_message')}
               mascotName="tax-relief"
-              action={{ label: I18n.t('tax_relief.create_profile'), onPress: startNewProfile }}
+              action={{
+                label: I18n.t('tax_relief.create_profile'),
+                onPress: startNewProfile,
+              }}
             />
           </View>
         ) : (
@@ -200,8 +203,14 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
         <View className="px-6 pt-4">
           <Text variant="heading">{I18n.t('tax_relief.profiles_title')}</Text>
           {[
-            { key: 'to_file', list: taxProfiles.filter((candidate) => !candidate.filedAt) },
-            { key: 'filed', list: taxProfiles.filter((candidate) => !!candidate.filedAt) },
+            {
+              key: 'to_file',
+              list: taxProfiles.filter((candidate) => !candidate.filedAt),
+            },
+            {
+              key: 'filed',
+              list: taxProfiles.filter((candidate) => !!candidate.filedAt),
+            },
           ]
             .filter((group) => group.list.length > 0)
             .map((group) => (
@@ -219,7 +228,9 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
                           setSwitcherOpen(false);
                         }}
                         accessibilityRole="radio"
-                        accessibilityState={{ selected: candidate.id === profile?.id }}
+                        accessibilityState={{
+                          selected: candidate.id === profile?.id,
+                        }}
                         className={`flex-row items-center gap-3 px-4 py-3.5 active:opacity-70 ${
                           index > 0 ? 'border-t border-border/20' : ''
                         }`}
@@ -273,17 +284,22 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
     () =>
       overviewEntries(estimate.lines, rules.groups, {
         items: (key) => view.claimsByLine.get(key)?.length ?? 0,
-        found: (key) => view.foundByLine.get(key) ?? 0,
         missingReceipt: (key) =>
           (view.claimsByLine.get(key) ?? []).some((claim) => claim.missingReceipt),
       }),
-    [estimate.lines, rules.groups, view.claimsByLine, view.foundByLine],
+    [estimate.lines, rules.groups, view.claimsByLine],
   );
 
   const open = (entry: TaxOverviewEntry) =>
     entry.kind === 'group'
-      ? navigation.navigate('TaxGroup', { profileId: profile.id, groupKey: entry.key })
-      : navigation.navigate('TaxLine', { profileId: profile.id, lineKey: entry.key });
+      ? navigation.navigate('TaxGroup', {
+          profileId: profile.id,
+          groupKey: entry.key,
+        })
+      : navigation.navigate('TaxLine', {
+          profileId: profile.id,
+          lineKey: entry.key,
+        });
 
   const renderEntries = (entries: readonly TaxOverviewEntry[]) => (
     <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
@@ -294,14 +310,16 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
           title={entry.kind === 'group' ? groupTitle(entry.key) : lineTitle(entry.first.line)}
           usedLabel={
             entry.cap != null
-              ? I18n.t('tax_relief.used_of_cap', { used: money(entry.used), cap: money(entry.cap) })
+              ? I18n.t('tax_relief.used_of_cap', {
+                  used: money(entry.used),
+                  cap: money(entry.cap),
+                })
               : money(entry.used)
           }
           ratio={entry.cap ? entry.used / entry.cap : null}
           automatic={entry.automatic}
           full={entry.full}
           items={entry.items}
-          found={entry.found}
           missingReceipt={entry.missingReceipt}
           first={index === 0}
           onPress={() => open(entry)}
@@ -325,7 +343,9 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
           <Text variant="bodyStrong" className="flex-1">
             {missingReceipts.length === 1
               ? I18n.t('tax_relief.receipts_nudge_one')
-              : I18n.t('tax_relief.receipts_nudge', { count: missingReceipts.length })}
+              : I18n.t('tax_relief.receipts_nudge', {
+                  count: missingReceipts.length,
+                })}
           </Text>
           <Pressable
             onPress={() => {
@@ -395,8 +415,12 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
             <Text variant="body">{I18n.t('tax_relief.checklist_row', { form: filing.form })}</Text>
             <Text variant="caption" tone="muted">
               {profile.filedAt
-                ? I18n.t('tax_relief.filing.filed_on', { date: formatTaxDate(profile.filedAt) })
-                : I18n.t('tax_relief.due', { date: formatTaxDate(filing.dueDate) })}
+                ? I18n.t('tax_relief.filing.filed_on', {
+                    date: formatTaxDate(profile.filedAt),
+                  })
+                : I18n.t('tax_relief.due', {
+                    date: formatTaxDate(filing.dueDate),
+                  })}
             </Text>
           </View>
           <ChevronRight size={18} color={themeColors.textMuted} />

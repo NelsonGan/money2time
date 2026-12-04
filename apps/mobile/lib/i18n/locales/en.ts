@@ -3467,8 +3467,6 @@ const en = {
       limit_reached: 'Limit reached',
       shared_limit: 'Shares a {{cap}} limit with related reliefs.',
       total: 'Total {{amount}}',
-      suggested_title: 'Suggested from your spending',
-      review_more: 'Review {{count}} more',
       claimed: 'Claimed',
       add_transactions: 'Add transactions',
       add_amount: 'Add amount',
@@ -3494,9 +3492,6 @@ const en = {
     },
     picker: {
       title: 'Add to {{line}}',
-      suggested: 'Suggested',
-      all: 'All of {{year}}',
-      empty_suggested: 'No likely matches in {{year}}. Switch to all transactions.',
       empty: 'No transactions in {{year}} yet.',
       save: 'Save',
       selected: '{{count}} selected',
@@ -3895,7 +3890,6 @@ const en = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} found',
     more_reliefs: 'More reliefs ({{count}})',
     shared_title: 'Tax Relief is personal',
     shared_message:

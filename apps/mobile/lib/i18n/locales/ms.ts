@@ -3501,8 +3501,6 @@ const ms = {
       limit_reached: 'Had dicapai',
       shared_limit: 'Berkongsi had {{cap}} dengan pelepasan berkaitan.',
       total: 'Jumlah {{amount}}',
-      suggested_title: 'Dicadangkan daripada perbelanjaan anda',
-      review_more: 'Semak {{count}} lagi',
       claimed: 'Dituntut',
       add_transactions: 'Tambah transaksi',
       add_amount: 'Tambah jumlah',
@@ -3529,9 +3527,6 @@ const ms = {
     },
     picker: {
       title: 'Tambah ke {{line}}',
-      suggested: 'Dicadangkan',
-      all: 'Semua {{year}}',
-      empty_suggested: 'Tiada padanan berkemungkinan dalam {{year}}. Tukar ke semua transaksi.',
       empty: 'Belum ada transaksi dalam {{year}}.',
       save: 'Simpan',
       selected: '{{count}} dipilih',
@@ -3933,7 +3928,6 @@ const ms = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} dijumpai',
     more_reliefs: 'Lagi pelepasan ({{count}})',
     shared_title: 'Pelepasan Cukai bersifat peribadi',
     shared_message:

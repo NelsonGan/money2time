@@ -21,8 +21,6 @@ export interface TaxLineRowProps {
   full?: boolean;
   /** Claims on it. */
   items: number;
-  /** Likely entries not claimed yet. */
-  found: number;
   /** A claim on it is missing its receipt. */
   missingReceipt?: boolean;
   first: boolean;
@@ -31,8 +29,7 @@ export interface TaxLineRowProps {
 
 /**
  * One row of the overview (a line, or a group of lines sharing a limit): its
- * icon, name, what counts against its limit, and what to do next: likely
- * entries found, the claims made, or Add.
+ * icon, name, what counts against its limit, and its claims or Add.
  */
 export function TaxLineRow({
   icon,
@@ -42,7 +39,6 @@ export function TaxLineRow({
   automatic = false,
   full = false,
   items,
-  found,
   missingReceipt = false,
   first,
   onPress,
@@ -52,8 +48,6 @@ export function TaxLineRow({
   let trailing: React.ReactNode;
   if (automatic) trailing = <TaxPill label={I18n.t('tax_relief.automatic_badge')} tone="success" />;
   else if (full) trailing = <TaxPill label={I18n.t('tax_relief.full_badge')} tone="success" />;
-  else if (found > 0)
-    trailing = <TaxPill label={I18n.t('tax_relief.found', { count: found })} tone="primary" />;
   else if (items > 0)
     trailing = (
       <Text variant="caption" tone="muted">

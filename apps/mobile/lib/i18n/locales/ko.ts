@@ -3430,8 +3430,6 @@ const ko = {
       limit_reached: '한도에 도달했습니다',
       shared_limit: '관련 공제와 {{cap}} 한도를 함께 씁니다.',
       total: '합계 {{amount}}',
-      suggested_title: '내 지출에서 추천',
-      review_more: '{{count}}건 더 확인',
       claimed: '청구함',
       add_transactions: '거래 추가',
       add_amount: '금액 추가',
@@ -3457,9 +3455,6 @@ const ko = {
     },
     picker: {
       title: '{{line}}에 추가',
-      suggested: '추천',
-      all: '{{year}}년 전체',
-      empty_suggested: '{{year}}년에 맞을 만한 거래가 없습니다. 전체 거래로 전환하세요.',
       empty: '{{year}}년 거래가 아직 없습니다.',
       save: '저장',
       selected: '{{count}}건 선택',
@@ -3855,7 +3850,6 @@ const ko = {
         examples: '자카트 · 피트라',
       },
     },
-    found: '{{count}}건 찾음',
     more_reliefs: '다른 공제 ({{count}})',
     shared_title: '세금 공제는 개인용입니다',
     shared_message:

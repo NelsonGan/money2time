@@ -3528,8 +3528,6 @@ const fil = {
       limit_reached: 'Naabot na ang limit',
       shared_limit: 'Kasamang gumagamit ng {{cap}} na limit ang mga kaugnay na relief.',
       total: 'Kabuuan {{amount}}',
-      suggested_title: 'Iminungkahi mula sa mga gastos mo',
-      review_more: 'Tingnan ang {{count}} pa',
       claimed: 'Na-claim',
       add_transactions: 'Magdagdag ng mga transaksyon',
       add_amount: 'Magdagdag ng halaga',
@@ -3558,9 +3556,6 @@ const fil = {
     },
     picker: {
       title: 'Idagdag sa {{line}}',
-      suggested: 'Iminungkahi',
-      all: 'Buong {{year}}',
-      empty_suggested: 'Walang malamang na tugma sa {{year}}. Lumipat sa lahat ng transaksyon.',
       empty: 'Wala pang transaksyon sa {{year}}.',
       save: 'I-save',
       selected: '{{count}} ang napili',
@@ -3963,7 +3958,6 @@ const fil = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} ang nakita',
     more_reliefs: 'Iba pang relief ({{count}})',
     shared_title: 'Personal ang Tax Relief',
     shared_message:

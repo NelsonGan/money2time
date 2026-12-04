@@ -26,7 +26,10 @@ export function malaysiaFiling(year: number, answers: MalaysiaAnswers): TaxFilin
       { date: `${year}-06-30`, copy: { key: 'tax_relief.filing.cp502_first' } },
       instalment(`${year}-07-01`, 3),
       instalment(`${year}-09-01`, 4),
-      { date: `${year}-10-31`, copy: { key: 'tax_relief.filing.cp502_second' } },
+      {
+        date: `${year}-10-31`,
+        copy: { key: 'tax_relief.filing.cp502_second' },
+      },
       instalment(`${year}-11-01`, 5),
       instalment(`${next}-01-01`, 6),
     );
@@ -72,7 +75,9 @@ export function malaysiaFiling(year: number, answers: MalaysiaAnswers): TaxFilin
 
   return {
     form,
-    formCopy: { key: formB ? 'tax_relief.filing.form_b' : 'tax_relief.filing.form_be' },
+    formCopy: {
+      key: formB ? 'tax_relief.filing.form_b' : 'tax_relief.filing.form_be',
+    },
     dueDate: formB ? `${next}-06-30` : `${next}-04-30`,
     graceDate: formB ? `${next}-07-15` : `${next}-05-15`,
     schedule,

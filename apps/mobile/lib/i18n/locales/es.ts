@@ -3498,8 +3498,6 @@ const es = {
       limit_reached: 'Límite alcanzado',
       shared_limit: 'Comparte un límite de {{cap}} con desgravaciones relacionadas.',
       total: 'Total {{amount}}',
-      suggested_title: 'Sugerido según tus gastos',
-      review_more: 'Revisar {{count}} más',
       claimed: 'Deducido',
       add_transactions: 'Añadir transacciones',
       add_amount: 'Añadir importe',
@@ -3526,10 +3524,6 @@ const es = {
     },
     picker: {
       title: 'Añadir a {{line}}',
-      suggested: 'Sugeridas',
-      all: 'Todo {{year}}',
-      empty_suggested:
-        'No hay coincidencias probables en {{year}}. Cambia a todas las transacciones.',
       empty: 'Aún no hay transacciones en {{year}}.',
       save: 'Guardar',
       selected: '{{count}} seleccionadas',
@@ -3930,7 +3924,6 @@ const es = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} encontradas',
     more_reliefs: 'Más desgravaciones ({{count}})',
     shared_title: 'Desgravaciones es personal',
     shared_message:

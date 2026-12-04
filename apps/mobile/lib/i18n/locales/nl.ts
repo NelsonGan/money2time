@@ -3517,8 +3517,6 @@ const nl = {
       limit_reached: 'Limiet bereikt',
       shared_limit: 'Deelt een limiet van {{cap}} met verwante aftrekposten.',
       total: 'Totaal {{amount}}',
-      suggested_title: 'Voorgesteld op basis van je uitgaven',
-      review_more: '{{count}} meer bekijken',
       claimed: 'Geclaimd',
       add_transactions: 'Transacties toevoegen',
       add_amount: 'Bedrag toevoegen',
@@ -3545,10 +3543,6 @@ const nl = {
     },
     picker: {
       title: 'Toevoegen aan {{line}}',
-      suggested: 'Voorgesteld',
-      all: 'Heel {{year}}',
-      empty_suggested:
-        'Geen waarschijnlijke treffers in {{year}}. Schakel over naar alle transacties.',
       empty: 'Nog geen transacties in {{year}}.',
       save: 'Opslaan',
       selected: '{{count}} geselecteerd',
@@ -3950,7 +3944,6 @@ const nl = {
         examples: 'Zakat · Fitrah',
       },
     },
-    found: '{{count}} gevonden',
     more_reliefs: 'Meer aftrekposten ({{count}})',
     shared_title: 'Belastingaftrek is persoonlijk',
     shared_message:
