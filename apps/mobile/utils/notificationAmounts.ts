@@ -10,6 +10,8 @@ const tokens = [...CURRENCY_CODES, ...symbols.keys(), '$', '¥', 'Rs', 'kr']
   .sort((a, b) => b.length - a.length)
   .map(escapeRegex)
   .join('|');
+/** Regex source matching one currency code or symbol, as amounts are labelled. */
+export const CURRENCY_TOKEN_PATTERN = tokens;
 const number = '-?\\d(?:[\\d., \\u00a0]*\\d)?';
 const prefix = new RegExp(`(^|[^A-Za-z0-9])(${tokens})\\s*(${number})(?![\\d]|[.,]\\d)`, 'gi');
 const suffix = new RegExp(`(^|[^A-Za-z0-9.,-])(${number})\\s*(${tokens})(?![A-Za-z])`, 'gi');

@@ -86,6 +86,24 @@ it('creates exactly the user-selected type with the captured date and correct ty
     0,
   );
 });
+it("saves a wallet notification with its merchant as the note, else the app's name", async () => {
+  jest
+    .mocked(readNotificationScanHistory)
+    .mockResolvedValue([
+      { ...rows[0], sourceLabel: 'Samsung Wallet', merchant: 'SHAANXI MIAN GUAN' },
+    ]);
+  await resolveNotificationReviews(['one'], 'expense', setup());
+  expect(create).toHaveBeenLastCalledWith(
+    expect.objectContaining({ note: 'SHAANXI MIAN GUAN' }),
+    expect.anything(),
+  );
+  jest.mocked(readNotificationScanHistory).mockResolvedValue(rows);
+  await resolveNotificationReviews(['one'], 'expense', setup());
+  expect(create).toHaveBeenLastCalledWith(
+    expect.objectContaining({ note: 'QA Bank' }),
+    expect.anything(),
+  );
+});
 it('ignores a notification without needing an amount or account', async () => {
   jest
     .mocked(readNotificationScanHistory)
