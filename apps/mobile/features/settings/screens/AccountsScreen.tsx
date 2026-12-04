@@ -252,7 +252,7 @@ const ACCOUNT_MANAGEMENT_LIST_CONTENT_STYLE = {
   paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
   paddingBottom: SETTINGS_LIST_BOTTOM_PADDING,
 } as const;
-// Bulk edit on an account's list changes date and note only.
+// Bulk edit on an account's list changes account, date and note, not category.
 const NO_BULK_CATEGORY_TYPES: CategoryType[] = [];
 const FLOATING_ACTION_SIZE = 56;
 const FLOATING_ACTION_GAP = 12;

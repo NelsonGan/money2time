@@ -27,7 +27,7 @@ export function forgetScheduledBillDueReminders(): void {
   scheduledKey = null;
 }
 
-export function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderRequest {
+function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderRequest {
   return {
     accountId: reminder.accountId,
     date: reminder.remindAt,

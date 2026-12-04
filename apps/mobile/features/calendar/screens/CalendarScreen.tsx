@@ -146,7 +146,7 @@ const DAY_SCROLL_TARGET_TTL_MS = 4000;
 const CREATED_ROW_WAIT_MS = 1500;
 
 const EMPTY_MONTH_ROWS: TransactionWithRelations[] = [];
-// Bulk edit on the home list changes date and note only.
+// Bulk edit on the home list changes account, date and note, not category.
 const NO_BULK_CATEGORY_TYPES: CategoryType[] = [];
 
 const FILTER_MODAL_CONTENT_STYLE = {
