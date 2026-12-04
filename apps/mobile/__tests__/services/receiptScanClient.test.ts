@@ -247,6 +247,18 @@ describe('native receipt image client compatibility', () => {
       },
     );
 
+    it('reports a stored file that cannot be read as unreadable, before uploading', async () => {
+      jest.mocked(receiptFileForUpload).mockReturnValue({
+        mime: 'image/jpeg',
+        size: 10,
+        read: async () => {
+          throw new Error('gone');
+        },
+      });
+      await expect(scanReceipt(args)).rejects.toMatchObject({ code: 'unreadable' });
+      expect(mockMultipart).not.toHaveBeenCalled();
+    });
+
     it('carries binary bytes exactly', async () => {
       const bytes = new Uint8Array(1000).map((_, index) => (index * 37) % 256);
       jest.mocked(receiptFileForUpload).mockReturnValue({

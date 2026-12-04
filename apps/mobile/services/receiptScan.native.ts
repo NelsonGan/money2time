@@ -61,7 +61,13 @@ export async function scanReceipt(args: ScanReceiptArgs): Promise<ReceiptScanRes
     ...(args.mode ? { mode: args.mode } : {}),
     ...(args.accounts && args.accounts.length > 0 ? { accounts: args.accounts } : {}),
   };
-  const multipart = encodeMultipart(JSON.stringify(meta), await file.read(), file.mime);
+  let bytes: Uint8Array;
+  try {
+    bytes = await file.read();
+  } catch {
+    throw new ReceiptScanError('unreadable', 'Could not read the captured receipt.');
+  }
+  const multipart = encodeMultipart(JSON.stringify(meta), bytes, file.mime);
   let body = await sendScan(base, multipart.body, multipart.contentType, args.appUserId);
   if (body === OLD_WORKER) {
     const image = await readReceiptBase64(args.receiptRelPath);
