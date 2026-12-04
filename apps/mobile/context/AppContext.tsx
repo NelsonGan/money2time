@@ -185,6 +185,7 @@ import {
   type TransferForFee,
 } from '~/features/transactions/lib/transferFee';
 import { normalizeLiveEarningsSchedule } from '~/features/widgets/lib/liveEarningsSchedule';
+import { useStableData } from '~/hooks/useStableData';
 import { getDb, getSQLite, initializeDatabase } from '~/lib/db/client';
 import {
   copyLedgerRows,
@@ -2000,8 +2001,10 @@ function applyTransactionFilters(
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
-  const [settings, setSettings] = useState<UserSettings | null>(null);
-  const [ledgers, setLedgers] = useState<Ledger[]>([]);
+  const [settingsState, setSettings] = useState<UserSettings | null>(null);
+  const settings = useStableData(settingsState);
+  const [ledgersState, setLedgers] = useState<Ledger[]>([]);
+  const ledgers = useStableData(ledgersState);
   // Kept in sync each render so identity-stable callbacks (refreshWages) can read
   // the current month cycle without taking `settings` as a dep.
   const monthCycleRef = useRef<MonthCycleInput>(1);
@@ -2010,19 +2013,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // reminder fires on.
   const weekStartsOnRef = useRef<WeekStartsOn>(1);
   weekStartsOnRef.current = settings?.weekStartsOn ?? 1;
-  const [storedCurrentWage, setCurrentMonthWage] = useState<MonthlyWageSettings | null>(null);
-  const [storedWages, setMonthlyWages] = useState<MonthlyWageSettings[]>([]);
-  const [accountGroups, setAccountGroups] = useState<AccountGroup[]>([]);
+  const [storedCurrentWageState, setCurrentMonthWage] = useState<MonthlyWageSettings | null>(null);
+  const storedCurrentWage = useStableData(storedCurrentWageState);
+  const [storedWagesState, setMonthlyWages] = useState<MonthlyWageSettings[]>([]);
+  const storedWages = useStableData(storedWagesState);
+  const [accountGroupsState, setAccountGroups] = useState<AccountGroup[]>([]);
+  const accountGroups = useStableData(accountGroupsState);
   // Every rule, plans included. Plans are handed out on their own
   // (`instalmentPlans`), so `recurringRules` (the Recurring screen, goals,
   // loans, exports, the web dashboard) only ever sees ordinary rules.
-  const [allRecurringRules, setRecurringRules] = useState<RecurringTransactionRule[]>([]);
+  const [allRecurringRulesState, setRecurringRules] = useState<RecurringTransactionRule[]>([]);
+  const allRecurringRules = useStableData(allRecurringRulesState);
   const recurringRules = useMemo(
     () => allRecurringRules.filter((rule) => !isInstalmentPlan(rule)),
     [allRecurringRules],
   );
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [accountsState, setAccounts] = useState<Account[]>([]);
+  const accounts = useStableData(accountsState);
+  const [categoriesState, setCategories] = useState<Category[]>([]);
+  const categories = useStableData(categoriesState);
   const [transactions, setTransactions] = useState<TransactionWithRelations[]>([]);
   // Plans read the transactions, but they belong on the useApp() value, which
   // must not change on every transaction write (that would re-render every
@@ -2057,11 +2066,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // write) instead of queried inside a render-time memo — the synchronous
   // aggregate query was blocking every render triggered by a transactions
   // change, which is felt hardest during bulk create.
-  const [rawAccountBalances, setRawAccountBalances] = useState<AccountBalance[]>([]);
-  const [albums, setAlbums] = useState<Album[]>([]);
-  const [items, setItems] = useState<Item[]>([]);
-  const [budgetTemplates, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
-  const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
+  const [rawAccountBalancesState, setRawAccountBalances] = useState<AccountBalance[]>([]);
+  const rawAccountBalances = useStableData(rawAccountBalancesState);
+  const [albumsState, setAlbums] = useState<Album[]>([]);
+  const albums = useStableData(albumsState);
+  const [itemsState, setItems] = useState<Item[]>([]);
+  const items = useStableData(itemsState);
+  const [budgetTemplatesState, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
+  const budgetTemplates = useStableData(budgetTemplatesState);
+  const [periodBudgetsState, setPeriodBudgets] = useState<PeriodBudget[]>([]);
+  const periodBudgets = useStableData(periodBudgetsState);
   // The latest list, for callbacks that only look a budget up.
   const periodBudgetsRef = useRef(periodBudgets);
   periodBudgetsRef.current = periodBudgets;
@@ -2071,11 +2085,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activeAccountFilter, setActiveAccountFilter] = useState<string | null>(null);
   const [insightsPreferencesJson, setInsightsPreferencesJson] = useState<string | null>(null);
   const [calendarPreferencesJson, setCalendarPreferencesJson] = useState<string | null>(null);
-  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences>(
+  const [notificationPrefsState, setNotificationPrefs] = useState<NotificationPreferences>(
     DEFAULT_NOTIFICATION_PREFS,
   );
-  const [quickEntryPrefs, setQuickEntryPrefs] =
+  const notificationPrefs = useStableData(notificationPrefsState);
+  const [quickEntryPrefsState, setQuickEntryPrefs] =
     useState<QuickEntryPrefs>(DEFAULT_QUICK_ENTRY_PREFS);
+  const quickEntryPrefs = useStableData(quickEntryPrefsState);
   const quickEntryPrefsRef = useRef(quickEntryPrefs);
   const categoriesRef = useRef<Category[]>(categories);
   categoriesRef.current = categories;
@@ -2123,9 +2139,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [],
   );
-  const [paymentAlertPrefs, setPaymentAlertPrefs] = useState<PaymentAlertPrefs>(() =>
+  const [paymentAlertPrefsState, setPaymentAlertPrefs] = useState<PaymentAlertPrefs>(() =>
     parsePaymentAlertPrefs(null),
   );
+  const paymentAlertPrefs = useStableData(paymentAlertPrefsState);
   const paymentAlertPrefsRef = useRef(paymentAlertPrefs);
   const updatePaymentAlertPrefs = useCallback(
     (next: PaymentAlertPrefs | ((previous: PaymentAlertPrefs) => PaymentAlertPrefs)) => {
@@ -2142,7 +2159,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [],
   );
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [rateTable, setRateTable] = useState<RateTable>(() => emptyRateTable());
+  const [rateTableState, setRateTable] = useState<RateTable>(() => emptyRateTable());
+  const rateTable = useStableData(rateTableState);
 
   // Refs let the create/update callbacks read the latest rate table + reporting
   // currency without being recreated (and re-subscribing consumers) on every FX
