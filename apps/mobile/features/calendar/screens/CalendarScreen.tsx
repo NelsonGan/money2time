@@ -41,6 +41,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DisplayModeToggle,
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
@@ -904,6 +905,19 @@ export function CalendarScreen({
     () => selectDuplicableTransactions(filteredTransactions, selectedTransactionIds),
     [filteredTransactions, selectedTransactionIds],
   );
+  const selectedTransactionById = useMemo(() => {
+    if (selectedTransactionIds.length === 0) return new Map<string, TransactionWithRelations>();
+    const selectedIds = new Set(selectedTransactionIds);
+    return new Map(
+      filteredTransactions
+        .filter((transaction) => selectedIds.has(transaction.id))
+        .map((transaction) => [transaction.id, transaction]),
+    );
+  }, [filteredTransactions, selectedTransactionIds]);
+  const selectionCanChangeAccount = useMemo(
+    () => [...selectedTransactionById.values()].some(canBulkChangeAccount),
+    [selectedTransactionById],
+  );
 
   useEffect(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -1427,15 +1441,16 @@ export function CalendarScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      // The sheet only offers date and note here, so no row needs its type.
       updateTransactionsBulk(
-        buildBulkUpdateInputs(selectedTransactionIds, changes, () => undefined),
+        buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+          selectedTransactionById.get(id),
+        ),
       );
       void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, updateTransactionsBulk],
+    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
 
   const handleDeleteSelectedTransactions = useCallback(() => {
@@ -1960,6 +1975,7 @@ export function CalendarScreen({
         visible={showBulkUpdate}
         selectedCount={selectedTransactionCount}
         categoryTypes={NO_BULK_CATEGORY_TYPES}
+        offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
         onApply={handleApplyBulkUpdate}
       />

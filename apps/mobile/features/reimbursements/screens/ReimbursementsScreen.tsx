@@ -1,4 +1,4 @@
-import { ChevronDown, RotateCcw, Settings2 } from 'lucide-react-native';
+import { ChevronDown, RotateCcw, Settings2, Share2 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -13,11 +13,16 @@ import {
 } from '~/components/ui';
 import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { bucketReimbursements } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  bucketReimbursements,
+  pendingReimbursementTotal,
+} from '~/features/reimbursements/lib/reimbursementMath';
 import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { exportPendingReimbursements } from '~/services/reimbursementExportService';
 import type { TransactionWithRelations } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency, formatRelativeDate } from '~/utils/formatters';
@@ -66,6 +71,30 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
   const [pickerForId, setPickerForId] = useState<string | null>(null);
 
   const { pending, settled } = useMemo(() => bucketReimbursements(transactions), [transactions]);
+  const pendingTotal = useMemo(
+    () => pendingReimbursementTotal(pending, settings.currencyCode),
+    [pending, settings.currencyCode],
+  );
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExport = useCallback(async () => {
+    if (isExporting || pending.length === 0) return;
+    void triggerHaptic('selection');
+    setIsExporting(true);
+    try {
+      await exportPendingReimbursements(pending);
+      void trackEvent(AnalyticsEvents.REIMBURSEMENTS_EXPORTED, { count: pending.length });
+    } catch (error) {
+      Alert.alert(
+        I18n.t('data_management.export_excel_error_title'),
+        error instanceof Error
+          ? error.message
+          : I18n.t('data_management.export_excel_error_message'),
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [isExporting, pending]);
 
   const formatNative = useCallback(
     (value: number, currency: string) => formatCurrency(value, currencySymbolForCode(currency)),
@@ -285,7 +314,31 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
 
         {pending.length > 0 ? (
           <View className="mt-4">
-            <Text variant="bodyStrong">{I18n.t('reimbursements.pending_title')}</Text>
+            <View className="flex-row items-center gap-2">
+              <Text variant="bodyStrong" numberOfLines={1} className="flex-shrink">
+                {I18n.t('reimbursements.pending_title')}
+              </Text>
+              <Pressable
+                onPress={() => void handleExport()}
+                disabled={isExporting}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('reimbursements.export_label')}
+                accessibilityState={{ disabled: isExporting, busy: isExporting }}
+                className="flex-row items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1.5 active:opacity-70"
+              >
+                <Share2 size={13} color={themeColors.textMuted} />
+                <Text variant="caption" tone="muted">
+                  {I18n.t('reimbursements.export')}
+                </Text>
+              </Pressable>
+              <View className="flex-1" />
+              {pendingTotal != null ? (
+                <Text variant="bodyStrong">
+                  {formatNative(pendingTotal, settings.currencyCode)}
+                </Text>
+              ) : null}
+            </View>
             <View className="mt-3 gap-2">{pending.map(renderPending)}</View>
           </View>
         ) : null}

@@ -4,6 +4,7 @@ export {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
 } from './BulkEditTransactionsSheet';
 export { DisplayModeToggle } from './DisplayModeToggle';
 export { DuplicateTransactionsDatePicker } from './DuplicateTransactionsDatePicker';

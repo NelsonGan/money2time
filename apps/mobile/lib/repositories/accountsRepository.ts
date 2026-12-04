@@ -21,6 +21,7 @@ import { serializeLoanRateChanges, toAccount } from './mappers';
 
 interface CreateAccountInput {
   name: string;
+  note?: string | null;
   sortOrder?: number;
   type: Account['type'];
   accountGroup?: string | null;
@@ -105,6 +106,7 @@ class AccountsRepository {
         loanLedgerAnchorDate: input.loanLedgerAnchorDate ?? null,
         loanRateChangesJson: serializeLoanRateChanges(loanRateChanges),
         sortOrder: nextSortOrder,
+        note: input.note ?? null,
         accountGroup: input.accountGroup ?? null,
         cardDesign: input.cardDesign ?? null,
         creditStatementDay: input.creditStatementDay ?? null,

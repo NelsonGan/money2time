@@ -41,6 +41,7 @@ export interface ExcelExportLabels {
   nextRun: string;
   endDate: string;
   active: string;
+  receipt: string;
   yes: string;
   no: string;
 }
@@ -77,6 +78,7 @@ const LABEL_I18N_KEYS: Record<keyof ExcelExportLabels, string> = {
   nextRun: 'column_next_run',
   endDate: 'column_end_date',
   active: 'column_active',
+  receipt: 'column_receipt',
   yes: 'value_yes',
   no: 'value_no',
 };
@@ -143,6 +145,20 @@ export const RECURRING_COLUMNS = [
   'nextRun',
   'endDate',
   'active',
+] as const;
+
+/** The pending-reimbursements export (`reimbursementExportService`), one claim per row. */
+export const REIMBURSEMENT_COLUMNS = [
+  'date',
+  'category',
+  'subcategory',
+  'note',
+  'account',
+  'amount',
+  'currency',
+  'reportingAmount',
+  'reportingCurrency',
+  'receipt',
 ] as const;
 
 export function headerRow(

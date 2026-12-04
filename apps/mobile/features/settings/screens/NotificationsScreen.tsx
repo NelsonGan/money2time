@@ -3,6 +3,7 @@ import {
   CalendarCheck,
   CalendarRange,
   ChevronRight,
+  CreditCard,
   ExternalLink,
   FlaskConical,
   RefreshCw,
@@ -37,7 +38,8 @@ import {
   reviewNotificationUrl,
 } from '~/services/notifications';
 import { FONT } from '~/utils/fonts';
-import { formatTimeOfDay } from '~/utils/formatters';
+import { formatTimeOfDay, formatWeekdayMonthDay } from '~/utils/formatters';
+import { addCalendarDays } from '~/utils/statementPeriods';
 
 import { reviewReminderStatus } from './notificationCopy';
 
@@ -99,6 +101,18 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
       });
     },
     [updateNotificationPrefs],
+  );
+
+  const toggleBillDue = useCallback(
+    async (value: boolean) => {
+      void triggerHaptic('selection');
+      if (value) {
+        const granted = await ensurePermissions();
+        if (!granted) return;
+      }
+      updateNotificationPrefs({ billDue: { enabled: value } });
+    },
+    [ensurePermissions, updateNotificationPrefs],
   );
 
   const toggleReview = useCallback(
@@ -215,6 +229,26 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
                     amount: '$15.99',
                   }),
                   I18n.t('notifications.content.recurring_body'),
+                );
+                void triggerHaptic('success');
+              }}
+              themeColors={themeColors}
+            />
+
+            {/* Card bill due */}
+            <NotificationCard
+              icon={<CreditCard size={18} color={themeColors.primary} />}
+              title={I18n.t('notifications.bill_due.label')}
+              description={I18n.t('notifications.bill_due.description')}
+              enabled={notificationPrefs.billDue.enabled}
+              onToggle={(val) => void toggleBillDue(val)}
+              onTest={() => {
+                fireTestNotificationSafe(
+                  I18n.t('notifications.content.bill_due_title', { name: 'Maybank Visa' }),
+                  I18n.t('notifications.content.bill_due_body', {
+                    amount: '$1,240.50',
+                    date: formatWeekdayMonthDay(addCalendarDays(new Date(), 1)),
+                  }),
                 );
                 void triggerHaptic('success');
               }}

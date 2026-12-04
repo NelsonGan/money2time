@@ -151,6 +151,8 @@ export type Category = {
 export type Account = {
   id: string;
   name: string;
+  /** The user's short line under the name; null when none (or a backup from before it). */
+  note: string | null;
   type: string;
   group: string;
   groupOrder: number;
@@ -745,6 +747,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     return {
       id: row.id,
       name: row.name,
+      note: row.note?.trim() || null,
       type: row.type,
       group: row.account_group || "",
       groupOrder: groupOrder.get(row.account_group || "") ?? 999,

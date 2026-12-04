@@ -1908,6 +1908,7 @@ const pt = {
       column_interval: 'Intervalo',
       column_next_run: 'Próxima execução',
       column_end_date: 'Data de fim',
+      column_receipt: 'Recibo',
       column_active: 'Ativa',
       value_yes: 'Sim',
       value_no: 'Não',
@@ -2299,6 +2300,8 @@ const pt = {
     edit_account: 'Editar conta',
     account_name: 'Nome da conta',
     account_name_placeholder: 'Carteira do dia a dia',
+    note_label: 'Nota',
+    note_placeholder: 'Opcional, ex.: de quem é a conta',
     account_group: 'Grupo de contas',
     include_in_totals: 'Incluir nos totais',
     include_in_totals_hint: 'Contas ocultas são excluídas do saldo total.',
@@ -2311,6 +2314,8 @@ const pt = {
     archive_action: 'Arquivar conta',
     archive_hint:
       'Oculta-a das suas contas e dos seletores de conta. As transações são mantidas e os lançamentos recorrentes são pausados.',
+    hide_net_assets: 'Ocultar patrimônio líquido',
+    show_net_assets: 'Mostrar patrimônio líquido',
     show_balances: 'Mostrar saldos',
     type: 'Tipo',
     statement_day: 'Dia do fechamento',
@@ -2705,6 +2710,10 @@ const pt = {
       description:
         'Receba notificações quando transações recorrentes forem criadas automaticamente.',
     },
+    bill_due: {
+      label: 'Vencimento do cartão',
+      description: 'Um lembrete na véspera do vencimento da fatura do cartão de crédito.',
+    },
     weekly_review: {
       title: 'Revisão semanal',
       label: 'Revisão semanal',
@@ -2757,6 +2766,8 @@ const pt = {
       recurring_body: 'Sua transação recorrente foi registrada automaticamente.',
       recurring_body_with_hours:
         'Registrado automaticamente. Isso equivale a {{hours}} do seu trabalho.',
+      bill_due_title: 'A fatura de {{name}} vence amanhã',
+      bill_due_body: 'Pague {{amount}} até {{date}}.',
       live_earnings_title: 'Pronto para começar?',
       live_earnings_body: 'Toque para iniciar seu relógio de ganhos ao vivo.',
       live_earnings_started_title: 'Ganhos ao vivo iniciados',
@@ -3403,6 +3414,8 @@ const pt = {
     count_as_expense_hint:
       'Desativado: as despesas reembolsáveis e seus reembolsos ficam fora dos totais de despesa.',
     pending_title: 'Aguardando reembolso',
+    export: 'Exportar',
+    export_label: 'Exportar reembolsos pendentes como planilha',
     settled_title: 'Devolvido',
     settings_title: 'Configurações de reembolsos',
     empty_title: 'Nada a receber de volta',

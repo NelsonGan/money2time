@@ -2,7 +2,7 @@
  * Native notification service using expo-notifications.
  *
  * Handles permission requests, scheduled notifications (daily check-in, weekly
- * and monthly review), immediate notifications (recurring transaction alerts),
+ * and monthly review, card bill reminders), immediate notifications (recurring transaction alerts),
  * and routing a notification tap back into the app.
  */
 
@@ -13,6 +13,9 @@ import { I18n } from '~/lib/i18n';
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
 import {
+  BILL_DUE_ID_PREFIX,
+  billDueReminderId,
+  type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
   isTransientNotificationServiceError,
   LEGACY_WEEKLY_SUMMARY_ID,
@@ -439,6 +442,33 @@ export async function scheduleTrialReminder(
 
 export async function cancelTrialReminder(): Promise<void> {
   await cancelNotification(TRIAL_REMINDER_ID);
+}
+
+// Credit card bill reminders
+
+/**
+ * Makes the scheduled card bill reminders exactly `reminders`: schedules each
+ * one (a request under an identifier already scheduled replaces it) and
+ * cancels any other card's, such as a card that was paid off, deleted or lost
+ * its due date. Does not check permission: `syncBillDueReminders` does.
+ */
+export async function scheduleBillDueReminders(
+  reminders: readonly BillDueReminderRequest[],
+): Promise<void> {
+  const wanted = new Set(reminders.map((reminder) => billDueReminderId(reminder.accountId)));
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const request of scheduled) {
+    if (request.identifier.startsWith(BILL_DUE_ID_PREFIX) && !wanted.has(request.identifier)) {
+      await cancelNotification(request.identifier);
+    }
+  }
+  for (const reminder of reminders) {
+    await scheduleNotification({
+      identifier: billDueReminderId(reminder.accountId),
+      content: { title: reminder.title, body: reminder.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
+    });
+  }
 }
 
 // Cancel everything

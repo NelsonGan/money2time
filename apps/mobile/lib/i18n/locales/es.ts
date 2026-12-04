@@ -1908,6 +1908,7 @@ const es = {
       column_interval: 'Intervalo',
       column_next_run: 'Próxima ejecución',
       column_end_date: 'Fecha de fin',
+      column_receipt: 'Recibo',
       column_active: 'Activo',
       value_yes: 'Sí',
       value_no: 'No',
@@ -2300,6 +2301,8 @@ const es = {
     edit_account: 'Editar cuenta',
     account_name: 'Nombre de la cuenta',
     account_name_placeholder: 'Billetera diaria',
+    note_label: 'Nota',
+    note_placeholder: 'Opcional, p. ej. de quién es la cuenta',
     account_group: 'Grupo de cuentas',
     include_in_totals: 'Incluir en totales',
     include_in_totals_hint: 'Las cuentas ocultas se excluyen del saldo total.',
@@ -2312,6 +2315,8 @@ const es = {
     archive_action: 'Archivar cuenta',
     archive_hint:
       'La oculta de tus cuentas y de los selectores de cuenta. Sus transacciones se conservan y sus movimientos recurrentes se pausan.',
+    hide_net_assets: 'Ocultar patrimonio neto',
+    show_net_assets: 'Mostrar patrimonio neto',
     show_balances: 'Mostrar saldos',
     type: 'Tipo',
     statement_day: 'Día de corte',
@@ -2704,6 +2709,10 @@ const es = {
       label: 'Alertas de cargos automáticos',
       description: 'Recibe notificaciones cuando se creen movimientos recurrentes automáticamente.',
     },
+    bill_due: {
+      label: 'Vencimiento de tarjeta',
+      description: 'Un recordatorio el día antes de que venza el pago de una tarjeta de crédito.',
+    },
     weekly_review: {
       title: 'Revisión semanal',
       label: 'Revisión semanal',
@@ -2757,6 +2766,8 @@ const es = {
       recurring_body: 'Tu movimiento recurrente se registró automáticamente.',
       recurring_body_with_hours:
         'Registrado automáticamente. Eso equivale a {{hours}} de tu trabajo.',
+      bill_due_title: 'El pago de {{name}} vence mañana',
+      bill_due_body: 'Paga {{amount}} antes del {{date}}.',
       live_earnings_title: '¿Listo para fichar?',
       live_earnings_body: 'Toca para iniciar tu reloj de ganancias en directo.',
       live_earnings_started_title: 'Ganancias en directo iniciadas',
@@ -3402,6 +3413,8 @@ const es = {
     count_as_expense_hint:
       'Desactivado: los gastos reembolsables y sus devoluciones quedan fuera de los totales de gasto.',
     pending_title: 'Pendiente de cobro',
+    export: 'Exportar',
+    export_label: 'Exportar reembolsos pendientes como hoja de cálculo',
     settled_title: 'Devuelto',
     settings_title: 'Ajustes de reembolsos',
     empty_title: 'Nada que reclamar',

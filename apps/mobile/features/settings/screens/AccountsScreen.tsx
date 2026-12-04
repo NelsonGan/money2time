@@ -4,6 +4,8 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Eye,
+  EyeOff,
   GripVertical,
   Pencil,
   Plus,
@@ -99,6 +101,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DuplicateTransactionsDatePicker,
 } from '~/features/transactions/components';
 import {
@@ -186,6 +189,7 @@ interface AccountGroupSection {
 
 interface AccountEditorInput {
   name: string;
+  note: string | null;
   type: AccountType;
   accountGroup: string | null;
   logoId: string | null;
@@ -253,6 +257,8 @@ const NO_BULK_CATEGORY_TYPES: CategoryType[] = [];
 const FLOATING_ACTION_SIZE = 56;
 const FLOATING_ACTION_GAP = 12;
 const MASKED_BALANCE_VALUE = '••••';
+/** Long enough for a name or a short label; the card row shows it on one line. */
+const ACCOUNT_NOTE_MAX_LENGTH = 40;
 const EMPTY_PERIOD_TRANSACTIONS: TransactionWithRelations[] = [];
 const DEFAULT_CREDIT_STATEMENT_DAY = 25;
 /** How a credit card's due date is set, in the order the chips show them. */
@@ -287,6 +293,8 @@ function AccountsSummaryBlock({
   themeColors,
   renderValue,
   onPressNetAssets,
+  hidden = false,
+  onToggleHidden,
   inline = false,
 }: {
   assets: number;
@@ -295,6 +303,10 @@ function AccountsSummaryBlock({
   themeColors: AccountsSummaryThemeColors;
   renderValue: AccountsSummaryRenderValue;
   onPressNetAssets?: () => void;
+  /** Whether the three totals are masked by the card's own eye. */
+  hidden?: boolean;
+  /** The card's own eye. Omitted while the page's eye masks every balance. */
+  onToggleHidden?: () => void;
   /**
    * Net assets, assets and debt in one row across the wide page: net assets
    * a third of it on iPad, half on the open Duo (`'halves'`), so the divider
@@ -344,6 +356,29 @@ function AccountsSummaryBlock({
             {I18n.t('accounts.net_assets')}
           </Text>
           {onPressNetAssets ? <ChevronRight size={12} color={netAccent} strokeWidth={2.4} /> : null}
+          {onToggleHidden ? (
+            <>
+              <View className="flex-1" />
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  onToggleHidden();
+                }}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t(
+                  hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
+                )}
+                className="-my-1 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+              >
+                {hidden ? (
+                  <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
+                ) : (
+                  <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
+                )}
+              </Pressable>
+            </>
+          ) : null}
         </View>
         <View className="mt-1.5">
           {renderValue(net, {
@@ -633,6 +668,7 @@ function AccountEditorSheet({
   const defaultCurrencyCode = propDefaultCurrencyCode || DEFAULT_CURRENCY;
 
   const [name, setName] = useState('');
+  const [note, setNote] = useState('');
   const [type, setType] = useState<AccountType>('debit');
   const [accountGroupId, setAccountGroupId] = useState<string>('none');
   const [logoId, setLogoId] = useState<string | null>(null);
@@ -783,6 +819,7 @@ function AccountEditorSheet({
   useEffect(() => {
     if (account) {
       setName(account.name);
+      setNote(account.note ?? '');
       setType(account.type);
       setLogoId(account.logoId ?? null);
       setCardDesign(account.cardDesign ?? null);
@@ -861,6 +898,7 @@ function AccountEditorSheet({
       setCurrency(account.currency || DEFAULT_CURRENCY);
     } else {
       setName('');
+      setNote('');
       setType('debit');
       setLogoId(null);
       setCardDesign(null);
@@ -1330,6 +1368,7 @@ function AccountEditorSheet({
 
     const input: AccountEditorInput = {
       name: normalizedName,
+      note: note.trim() || null,
       type: resolvedType,
       logoId,
       cardDesign,
@@ -1517,6 +1556,13 @@ function AccountEditorSheet({
               value={name}
               onChangeText={setName}
               placeholder={I18n.t('accounts.account_name_placeholder')}
+            />
+            <Input
+              label={I18n.t('accounts.note_label')}
+              value={note}
+              onChangeText={setNote}
+              placeholder={I18n.t('accounts.note_placeholder')}
+              maxLength={ACCOUNT_NOTE_MAX_LENGTH}
             />
             <View>
               <Text variant="label" tone="muted" className="mb-2">
@@ -2409,6 +2455,7 @@ export function AccountEditorScreen({
 
       const accountUpdates = {
         name: input.name,
+        note: input.note,
         accountGroup: input.accountGroup,
         logoId: input.logoId,
         cardDesign: input.cardDesign,
@@ -3368,6 +3415,7 @@ export function AccountsScreen({
     reorderAccountGroups,
     renameAccountGroup,
     toggleHideAccountBalances,
+    toggleHideNetAssets,
     updateTransactionsBulk,
   } = useApp();
   const monthCycle = monthCycleOf(settings);
@@ -3420,6 +3468,9 @@ export function AccountsScreen({
   // The overview follows the saved eye, shared with the assets page. An
   // account's detail has no eye and always shows its numbers.
   const hideAccountBalances = settings.hideAccountBalances && !selectedAccount;
+  // The Net Assets card's own eye masks just its totals; the page's eye masks
+  // everything, the card included.
+  const hideNetAssetsOnly = settings.hideNetAssets && !hideAccountBalances;
   const edgeSwipeBackHandler = useCallback(() => {
     if (addTransactionAccountId) {
       setAddTransactionAccountId(null);
@@ -3603,6 +3654,19 @@ export function AccountsScreen({
     () => selectDuplicableTransactions(selectedAccountTransactions, selectedTransactionIds),
     [selectedAccountTransactions, selectedTransactionIds],
   );
+  const selectedTransactionById = useMemo(() => {
+    if (selectedTransactionIds.length === 0) return new Map<string, TransactionWithRelations>();
+    const selectedIds = new Set(selectedTransactionIds);
+    return new Map(
+      selectedAccountTransactions
+        .filter((transaction) => selectedIds.has(transaction.id))
+        .map((transaction) => [transaction.id, transaction]),
+    );
+  }, [selectedAccountTransactions, selectedTransactionIds]);
+  const selectionCanChangeAccount = useMemo(
+    () => [...selectedTransactionById.values()].some(canBulkChangeAccount),
+    [selectedTransactionById],
+  );
   const selectedTransactionTotal = useMemo(() => {
     if (selectedTransactionIds.length === 0) return 0;
     const selectedIdSet = new Set(selectedTransactionIds);
@@ -3689,6 +3753,21 @@ export function AccountsScreen({
       );
     },
     [formatVisibleBalance, hideAccountBalances, settings.displayMode],
+  );
+  const renderSummaryValue = useCallback<AccountsSummaryRenderValue>(
+    (amount, options = {}) => {
+      if (!hideNetAssetsOnly) return renderVisibleBalanceNode(amount, options);
+      return (
+        <Text
+          variant={options.variant ?? 'caption'}
+          tone={options.tone ?? 'default'}
+          className={options.textClassName}
+        >
+          {MASKED_BALANCE_VALUE}
+        </Text>
+      );
+    },
+    [hideNetAssetsOnly, renderVisibleBalanceNode],
   );
 
   const renderBalanceToggleButton = useCallback(
@@ -4160,14 +4239,15 @@ export function AccountsScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      // The sheet only offers date and note here, so no row needs its type.
       updateTransactionsBulk(
-        buildBulkUpdateInputs(selectedTransactionIds, changes, () => undefined),
+        buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+          selectedTransactionById.get(id),
+        ),
       );
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, updateTransactionsBulk],
+    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -4575,6 +4655,7 @@ export function AccountsScreen({
           visible={showBulkUpdate}
           selectedCount={selectedTransactionCount}
           categoryTypes={NO_BULK_CATEGORY_TYPES}
+          offerAccount={selectionCanChangeAccount}
           onClose={handleCloseBulkUpdate}
           onApply={handleApplyBulkUpdate}
         />
@@ -4708,8 +4789,10 @@ export function AccountsScreen({
               debt={debtTotal}
               net={total}
               themeColors={themeColors}
-              renderValue={renderVisibleBalanceNode}
+              renderValue={renderSummaryValue}
               onPressNetAssets={onOpenNetAssetsInsight}
+              hidden={hideNetAssetsOnly}
+              onToggleHidden={hideAccountBalances ? undefined : toggleHideNetAssets}
               inline={overviewColumns.columns === 2 && (onFold ? 'halves' : true)}
             />
           </MonthControlsHeader>

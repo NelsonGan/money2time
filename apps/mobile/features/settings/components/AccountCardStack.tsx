@@ -700,6 +700,15 @@ function StackCard({
             >
               {account.name}
             </Text>
+            {account.note ? (
+              <Text
+                variant="caption"
+                style={[{ color: palette.metaValue, fontSize: 12 }, palette.textShadow]}
+                numberOfLines={1}
+              >
+                {account.note}
+              </Text>
+            ) : null}
             {billingChips ? (
               <Animated.View
                 style={[styles.billingChipRow, hasUnpaidStatement ? flashStyle : undefined]}

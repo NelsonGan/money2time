@@ -1904,6 +1904,7 @@ const it = {
       column_interval: 'Intervallo',
       column_next_run: 'Prossima esecuzione',
       column_end_date: 'Data di fine',
+      column_receipt: 'Ricevuta',
       column_active: 'Attivo',
       value_yes: 'Sì',
       value_no: 'No',
@@ -2295,6 +2296,8 @@ const it = {
     edit_account: 'Modifica conto',
     account_name: 'Nome conto',
     account_name_placeholder: 'Portafoglio quotidiano',
+    note_label: 'Nota',
+    note_placeholder: 'Facoltativa, es. di chi è il conto',
     account_group: 'Gruppo conto',
     include_in_totals: 'Includi nei totali',
     include_in_totals_hint: 'I conti nascosti sono esclusi dal saldo totale.',
@@ -2307,6 +2310,8 @@ const it = {
     archive_action: 'Archivia conto',
     archive_hint:
       'Lo nasconde dai tuoi conti e dalla scelta del conto. Le sue transazioni restano e le sue voci ricorrenti vengono sospese.',
+    hide_net_assets: 'Nascondi patrimonio netto',
+    show_net_assets: 'Mostra patrimonio netto',
     show_balances: 'Mostra saldi',
     type: 'Tipo',
     statement_day: 'Giorno estratto',
@@ -2700,6 +2705,10 @@ const it = {
       description:
         'Ricevi una notifica quando le transazioni ricorrenti vengono create automaticamente.',
     },
+    bill_due: {
+      label: 'Scadenza carta',
+      description: 'Un promemoria il giorno prima della scadenza di una carta di credito.',
+    },
     weekly_review: {
       title: 'Riepilogo settimanale',
       label: 'Revisione settimanale',
@@ -2752,6 +2761,8 @@ const it = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'La tua transazione ricorrente è stata registrata automaticamente.',
       recurring_body_with_hours: 'Registrata automaticamente. Equivale a {{hours}} del tuo lavoro.',
+      bill_due_title: 'Il saldo di {{name}} scade domani',
+      bill_due_body: '{{amount}} da pagare entro il {{date}}.',
       live_earnings_title: 'Pronto a timbrare?',
       live_earnings_body: 'Tocca per avviare il conteggio dei guadagni in diretta.',
       live_earnings_started_title: 'Guadagni in diretta avviati',
@@ -3399,6 +3410,8 @@ const it = {
     count_as_expense_hint:
       'Disattivo: le spese rimborsabili e i loro rimborsi restano fuori dai totali di spesa.',
     pending_title: 'In attesa di rientro',
+    export: 'Esporta',
+    export_label: 'Esporta i rimborsi in attesa come foglio di calcolo',
     settled_title: 'Rimborsato',
     settings_title: 'Impostazioni rimborsi',
     empty_title: 'Niente da farsi restituire',

@@ -24,6 +24,8 @@ export type AccountType =
 
 export type AccountRow = Row & {
   name: string;
+  /** A short line under the name, e.g. whose account it is (app migration 101); absent before it. */
+  note?: string | null;
   type: AccountType;
   sort_order?: number | null;
   account_group?: string | null;
