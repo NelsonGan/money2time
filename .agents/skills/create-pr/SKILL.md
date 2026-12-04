@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Create a pull request or rewrite an existing PR description with a one-line summary, plain-language changes, a verification table, evidence tables of screenshots, GIFs or video, and possible regression risks. Use when asked to open a PR or improve its title or description.
+description: "Create a pull request or rewrite an existing PR description with a one-line summary, plain-language changes, a verification table, evidence tables of screenshots, GIFs or video, and possible regression risks. Use when asked to open a PR or improve its title or description."
 ---
 
 # Create a PR
@@ -10,10 +10,10 @@ Write for a reviewer who has not seen the conversation. Describe the final chang
 ## Prepare
 
 - Read the repository instructions and any PR template. Inspect the branch, working tree, full diff against the target branch, and existing PR before writing.
-- Assess analytics impact for every change. If tracking or a tracked flow changes, follow [maintain-analytics-tracking](../maintain-analytics-tracking/SKILL.md), update the [Analytics](../../../README.md#analytics) tables in `README.md` in the same change, run the tracking-table check, and explain any PostHog volume change (against the README event budget) in the PR.
+- Assess analytics impact for every change. If tracking or a tracked flow changes, follow [maintain-analytics-tracking](../maintain-analytics-tracking/SKILL.md), update the [Analytics](../../../README.md#analytics) tables in `README.md` in the same change, and explain any PostHog volume change (against the README event budget) in the PR.
 - Assess Web Dashboard impact for every change with [sync-web-dashboard](../sync-web-dashboard/SKILL.md). Its website change (`apps/web`) goes in the same PR; give it a row in the Verification table: what was checked on the dashboard, or "No impact" and why.
 - For a change to visible UI, find the mockup it was built from (the [ui-mockups](../ui-mockups/SKILL.md) skill saves it in `.github/pr-assets/<topic>/`) and the notes on what was taken from it. If there is none and the change alters how a screen looks, make one and check the UI against it before opening the PR. A UI change without a mockup says why (no visible design change, the user supplied the design, or no image backend worked).
-- This repository holds the app (`apps/mobile`), the Workers (`apps/cloudflare`), the website (`apps/web`) and App Studio (`apps/app-studio`). Work that spans them goes in one PR. Name the apps it changes, run each changed app's checks (AGENTS.md lists them), and say what merging does: `apps/web` deploys the website at once, any change under `apps/mobile` cuts a store build, a Worker change deploys that Worker, and App Studio deploys nothing.
+- This repository holds the app (`apps/mobile`), the Workers (`apps/cloudflare`), the website (`apps/web`) and App Studio (`apps/app-studio`). Work that spans them goes in one PR. Name the apps it changes, run `.github/scripts/verify.sh`, and say what merging does: `apps/web` deploys the website at once, any change under `apps/mobile` cuts a store build, a Worker change deploys that Worker, and App Studio deploys nothing.
 - Review the actual changes and available verification results. Run the checks required by the repository for code changes; when only rewriting a description, reuse verified results for the same code and identify any gaps.
 - When creating a PR, commit only the intended changes, follow the repository's branch and commit conventions, and push the branch. Preserve unrelated work. When rewriting a PR, update that PR instead of opening a duplicate or making unrelated code changes.
 
@@ -83,10 +83,9 @@ Pick the medium that shows the change, and record motion only when a still canno
 
 - Save captures in `.github/pr-assets/<topic>/` (one kebab-case folder per PR, ignored by git) or anywhere outside the repository. Reference each one in the description by its local path, `![Split bill after the fix](.github/pr-assets/split-bill-name-typing/after.png)`, inside its table cell, and pass the same path to `--attach` on `gh pr create`, `gh pr edit` or `gh pr comment`: `gh` uploads the file and rewrites the reference to its GitHub URL. Repeat `--attach` per file (up to 50 per command). A file the description does not reference is appended at the end, outside any table, so reference every file you attach.
 - To add evidence to an existing PR, run `gh pr edit <number> --body-file <file> --attach <path> …` with the full new description; without `--body-file`, `gh pr edit --attach` appends the files to the current one. If some uploads fail, `gh` still updates the PR with the ones that worked and exits non-zero.
-- Read the description back (`gh pr view <number> --json body`): every image, GIF and video must be a `https://github.com/user-attachments/...` URL, none still a local path, and every table must still have the same number of cells in each row.
+- Then run `node .github/scripts/check-pr-body.mjs <number>`: it fails on any image or video that is not an uploaded attachment and on a table row with the wrong number of cells.
 - Only images and videos can be attached. Put other evidence (measurements, logs, test output) in the description as text, in a table or a `<details>` block.
-- Never commit PR evidence, under `.github/pr-assets/` or anywhere else (a `docs/` folder, an app's `assets/`): committed evidence once made every clone hundreds of MB bigger. Local filesystem paths and a text-only report are not enough. Do not invent attachments, expose private account data, or claim unrun checks passed.
-- Keep the simulator or emulator window visible while testing, following the repository's simulator visibility instructions, and leave it open on the tested screen.
+- Never commit PR evidence anywhere: committed evidence once made every clone hundreds of MB bigger. Do not invent attachments, expose private account data, or claim unrun checks passed.
 
 ### Possible regression risks
 

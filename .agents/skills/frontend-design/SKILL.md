@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Design and build polished, on-brand UI for the money2time React Native app. Use when adding or restyling screens, sheets, cards, charts, or any visible UI; when the user asks for design work, layout, spacing, typography, theming, dark-mode, or visual polish; or when reviewing a screen for visual quality. Enforces NativeWind + the project design system, with a generated mockup (ui-mockups) as the design guide.
+description: "Design and build polished, on-brand UI for the money2time React Native app. Use when adding or restyling screens, sheets, cards, charts, or any visible UI; when the user asks for design work, layout, spacing, typography, theming, dark-mode, or visual polish; or when reviewing a screen for visual quality. Enforces NativeWind + the project design system, with a generated mockup (ui-mockups) as the design guide."
 ---
 
 # Frontend design (money2time)

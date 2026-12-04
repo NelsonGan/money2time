@@ -1,6 +1,6 @@
 ---
 name: sync-web-dashboard
-description: Keep the Web Dashboard (app.money2time.com, the website in apps/web) in step with the app. Run it on every product or code change, after the app change works, before the PR, to decide whether the dashboard shows, edits or parses what changed and, if it does, change and verify apps/web in the same branch and PR. Use whenever a change adds or alters a feature, a screen's rules, a list or total, a database table or column, the Export Database JSON, an editor flow, a free-plan limit, or anything under services/webDashboard*.
+description: "Keep the Web Dashboard (app.money2time.com, the website in apps/web) in step with the app. Run it on every product or code change, after the app change works, before the PR, to decide whether the dashboard shows, edits or parses what changed and, if it does, change and verify apps/web in the same branch and PR. Use whenever a change adds or alters a feature, a screen's rules, a list or total, a database table or column, the Export Database JSON, an editor flow, a free-plan limit, or anything under services/webDashboard*."
 ---
 
 # Sync the Web Dashboard

@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: Test-driven development for the money2time codebase using Jest + ts-jest. Use when adding or changing logic in utils, repositories/mappers, services, navigation helpers, or i18n; when the user asks to write tests, do TDD, or improve coverage; or before refactoring pure logic. Write the failing test first, then the code. Knows what is testable here (node env, native deps mocked) and what is not (no RN render tests).
+description: "Test-driven development for the money2time codebase using Jest + ts-jest. Use when adding or changing logic in utils, repositories/mappers, services, navigation helpers, or i18n; when the user asks to write tests, do TDD, or improve coverage; or before refactoring pure logic. Write the failing test first, then the code. Knows what is testable here (node env, native deps mocked) and what is not (no RN render tests)."
 ---
 
 # TDD (money2time)

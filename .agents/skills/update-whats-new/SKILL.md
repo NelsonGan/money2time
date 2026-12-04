@@ -116,81 +116,17 @@ Do not save what is left after spending, but spend what is left after saving.
   note's "Added alternate app icons for Pro" is the one exception in the history and is not
   the pattern to follow; albums, budgets and loans all shipped untagged. Announce what is in
   the release and let the paywall speak for itself. Do not ask about this per release.
-- **No em or en dashes**, here or in any translation. Commas, colons, parentheses. This is
-  the app's copywriting rule and the store note is app copy.
 - Blank line, then **one finance or time quote**, one sentence, **no attribution**.
 
-The quote rotates and **must not repeat**. Every quote used up to the move into this
-repository (2026-11-09):
-
-```text
-A budget is telling your money where to go instead of wondering where it went.
-A stitch in time saves nine.
-A little planning today saves time and money tomorrow.
-A penny saved is a penny earned.
-A place for everything, and everything in its place.
-An investment in knowledge pays the best interest.
-Before borrowing money from a friend, decide which you need most.
-Clear accounts make good friends.
-Beware of little expenses; a small leak will sink a great ship.
-Do not save what is left after spending, but spend what is left after saving.
-Don't put all your eggs in one basket.
-Frugal living isn't about choosing poverty; it's about choosing to spend your life energy on what truly matters to you.
-Frugality can make a poor person rich.
-Frugality is enjoying the virtue of getting good value for every minute of your life energy and from everything you have the use of.
-He who has little is not poor, but he who wants more.
-I have learned to seek my happiness by limiting my desires, rather than in attempting to satisfy them.
-I'm not really frugal or thrifty. I just don't waste money on little things that don't matter, but spend on big things that do.
-Know what you own, and know why you own it.
-Little by little, a little becomes a lot.
-Lost time is never found again.
-Many hands make light work.
-Money is a good servant but a bad master.
-Never spend your money before you have it.
-Rather go to bed without supper than rise in debt.
-Saving today gives you more choices tomorrow.
-Short reckonings make long friends.
-Slow and steady wins the race.
-Take care of the pennies and the pounds will take care of themselves.
-The art is not in making money, but in keeping it.
-The greatest wealth is to live content with little.
-The price of anything is the amount of life you exchange for it.
-Time is money.
-Time is more valuable than money; you can get more money, but you cannot get more time.
-Time is the coin of your life. Only you can determine how it will be spent.
-Time is the most valuable thing a person can spend.
-Time spent together is time well spent.
-Too many people spend money they haven't earned, to buy things they don't want, to impress people they don't like.
-Waste not, want not.
-Watch where your money goes, for it carries the hours you worked to earn it.
-Wealth consists not in having great possessions, but in having few wants.
-What you call saving is just making a deal for the future.
-You may delay, but time will not.
-```
-
-Then add the ones used since, from this repository's history:
-
-```bash
-F=apps/app-studio/src/data/appDescriptions.ts
-for c in $(git log --format=%h origin/main -- $F); do
-  git show "${c}:${F}" 2>/dev/null |
-    python3 -c "import sys,re;m=re.search(r'whatsNew: \`(.*?)\`,',sys.stdin.read(),re.S);print(m.group(1).rsplit(chr(10),1)[-1] if m else '')"
-done | sort -u
-```
-
-Note the **braces**: in zsh, `$c:path` is parsed as a substitution modifier and you get a
-diff instead of the file, silently comparing against the wrong text. Use `"${c}:${F}"`.
-When you write a note, add its quote to the list above in the same PR, so the list stays
-whole. Reach for something that fits the release rather than the most famous quote left.
+The quote rotates and **must not repeat**: pick one that is not in
+`apps/app-studio/src/data/whatsNewQuotes.json` and append it there (the test checks the
+note's English quote is that file's last entry and that none repeats). Reach for
+something that fits the release rather than the most famous quote left.
 
 ## 4. Translate all 22 others
 
 Do it yourself, inline, in the same edit. (`/api/translate` exists but wants
 `ANTHROPIC_API_KEY` and a running Next server; every past note was translated inline.)
-
-The locales, in file order: `en zh de fr es pt it nl ru ja ko hi id tr vi th pl uk sv nb
-da ms fil`. Match with `^  [a-z]{2,3}: {` — **`fil` is three letters** and a `{2}` regex
-drops it.
 
 - Read that locale's June/July note in [references/past-notes.md](references/past-notes.md) for its register (verb form and
   formality differ per language: `Lade till` in sv, `Nagdagdag ng` in fil, `...しました` in ja).
@@ -204,31 +140,9 @@ drops it.
 
 ## 5. Verify before the PR
 
-```bash
-cd apps/app-studio && npm ci && npx tsc --noEmit
-```
-
-Then check three things that `tsc` cannot see:
-
-1. **All 23 entries changed**, and each has the same bullet count as English plus a quote
-   line. `git diff --stat` is roughly symmetric; it is exactly N/N only when the bullet
-   count matches the previous release.
-2. **No em or en dash** anywhere in the diff: `git diff -U0 | grep -n '[–—]'`.
-3. **Every locale's note is under 500 characters.** Play's release note cap is 500 and
-   `uploadAndroidReleaseNotes` in `src/data/storeUpload.mjs` **silently truncates** with
-   `.slice(0, 500)` rather than failing, so an overrun ships a note cut off mid-word with
-   the quote gone. Russian, Hindi, Thai and German run longest. The App Store's 4000 never
-   binds.
-
-```bash
-python3 - <<'PY'
-import re
-src = open('src/data/appDescriptions.ts').read()
-for loc, note in re.findall(r"\n  ([a-z]{2,3}): \{.*?whatsNew: `(.*?)`,", src, re.S):
-    flag = '  <-- OVER 500' if len(note) > 500 else ''
-    print(f"{loc:4} {len(note):4}{flag}")
-PY
-```
+From `apps/app-studio`: `npm test` (every locale has a note with English's bullet count, none
+over Play's 500 characters, which the upload truncates silently, no long dashes, a new quote)
+and `npx tsc --noEmit`.
 
 ## 6. Branch, commit, PR
 
@@ -236,7 +150,7 @@ Name the release after its headline feature (the slug the PR title uses too):
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
-git add apps/app-studio/src/data/appDescriptions.ts .claude/skills/update-whats-new/SKILL.md .agents/skills/update-whats-new/SKILL.md
+git add apps/app-studio/src/data/appDescriptions.ts apps/app-studio/src/data/whatsNewQuotes.json
 git commit -m "Update What's New for the <slug> release across all locales"
 git push -u origin HEAD
 gh pr create --title "Update What's New for the <slug> release across all locales" --body "..."

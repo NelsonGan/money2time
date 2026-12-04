@@ -9,6 +9,14 @@ import { defineConfig } from "vite";
  * in workerd during `vite dev` as well as in production, so a local run and a
  * deployed one fail in the same places. README: *Hosting*.
  */
+/*
+ * This Worker has no Containers, yet every build asks Docker to clean up old
+ * container images (`docker image ls`), and a Docker that is installed but
+ * stuck makes `npm run build` hang forever. Point the Cloudflare plugin at a
+ * Docker that fails at once unless a caller names a real one.
+ */
+process.env.WRANGLER_DOCKER_BIN ??= "false";
+
 export default defineConfig({
   /*
    * `npm start` answers to the production hostnames too, so the host rules

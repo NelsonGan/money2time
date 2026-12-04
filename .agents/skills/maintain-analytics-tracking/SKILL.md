@@ -1,6 +1,6 @@
 ---
 name: maintain-analytics-tracking
-description: Keep the canonical Money2Time PostHog and Google Analytics tracking tables in sync when adding, changing, removing or reviewing analytics events, payloads, routing, tracked flows, paywall sources, screens, user properties, adoption milestones, daily engagement caps, the PostHog event budget, error tracking, session replay, feature flags, AI observability or provider configuration.
+description: "Keep the canonical Money2Time PostHog and Google Analytics tracking tables in sync when adding, changing, removing or reviewing analytics events, payloads, routing, tracked flows, paywall sources, screens, user properties, adoption milestones, daily engagement caps, the PostHog event budget, error tracking, session replay, feature flags, AI observability or provider configuration."
 ---
 
 # Maintain analytics tracking

@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Evaluate and improve the structural health of the money2time codebase — layering, module boundaries, separation of concerns, dead code, duplication, and consistency. Use when refactoring, when a feature is growing messy, when deciding where new code belongs, when reviewing architecture, or when the user asks to clean up / restructure / reduce coupling. Preserves the existing layered architecture; does not rewrite it.
+description: "Evaluate and improve the structural health of the money2time codebase — layering, module boundaries, separation of concerns, dead code, duplication, and consistency. Use when refactoring, when a feature is growing messy, when deciding where new code belongs, when reviewing architecture, or when the user asks to clean up / restructure / reduce coupling. Preserves the existing layered architecture; does not rewrite it."
 ---
 
 # Improve codebase architecture (money2time)
