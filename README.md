@@ -8594,6 +8594,19 @@ emulator with a large data set. They read the `[m2t-perf]` lines that
      through the `agent-device` command `device_open` returns.
    - `measure-save-android.mjs` times a quick-add save.
    - `measure-launch-tap-android.mjs` times a tap on + shortly after launch.
+   - `measure-tabs-ios.mjs` taps each bottom-bar tab after a cold launch, twice,
+     and collects the `tab_<name>` frame report the shell logs per switch.
+   - `measure-network.mjs` counts what a cold launch sends in its first
+     `--window` seconds: every JavaScript request (the `net` lines a trace build
+     logs for `fetch`, which Expo replaces with its own, and for
+     XMLHttpRequest) and the bytes the app's process moved over its sockets
+     (macOS `nettop`), which include the native SDKs and TLS.
+
+`seed-transactions.mjs --db <money2time.db>` fills a freshly onboarded app
+(stopped) with 20,000 transactions over six years and a monthly wage, the same
+rows every time, which is the data set the numbers below use. A snapshot taken
+before a build that adds a migration makes every measured launch run that
+migration: take the snapshot again after the new build's first launch.
 
 A leased Simlock simulator is not in the default device set: pass
 `--device-set ~/.simlock/devices/ios` and the UDID from `simlock-udid <device id>`.
@@ -8664,6 +8677,30 @@ the same time back into the data load and the first render. The December pass
 measured it again, with the tab and route screens also loaded lazily, and found
 the same: module evaluation went from 181 ms to 81 ms and the first render
 from 195 ms to 314 ms, for no net gain, so it stays off.
+
+**December 2026 pass** (iPhone 18 Pro simulator, Release, the seeded 20,000
+transactions; base is `main` with the probes, after is this pass; medians):
+
+| Measure                                             | Before     | After      |
+| --------------------------------------------------- | ---------- | ---------- |
+| Network, cold launch, first 30 s: bytes in / out    | 43 / 21 KB | 28 / 12 KB |
+| JavaScript requests per cold launch                 | 3          | 1          |
+| Receipt scan upload (a 430 KB photo)                | 574 KB     | 431 KB     |
+| Account balance query (20,000 rows)                 | ~30 ms     | ~2 ms      |
+| Quick-entry save: longest freeze                    | 93 ms      | 67 ms      |
+| Quick-entry save: dropped-frame time                | 129 ms     | 102 ms     |
+| Edit an entry: longest freeze                       | 92 ms      | 81 ms      |
+| Switch to Settings: longest freeze                  | 34 ms      | 25 ms      |
+| JavaScript start to first screen (20 launches each) | 751 ms     | 763 ms     |
+
+Launch did not move: the data load got 17 ms faster (the balances from 15 ms to
+8 ms), within the launch's noise. The first render (about 190 ms) and the frames
+before the splash lifts (about 85 ms) are React rendering and native mounting
+of the first screen, which no change here touched. What took the network off
+launch: PostHog no longer fetches flags at launch, and the RevenueCat
+attributes are not re-sent when nothing changed (that also saved a TLS
+connection). The save freeze lost the account index and the widget snapshot,
+which now run on first read and a second later.
 
 ## Conventions
 
