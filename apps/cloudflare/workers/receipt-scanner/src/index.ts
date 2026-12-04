@@ -230,7 +230,7 @@ export default {
 
     let body: ScanRequest;
     try {
-      body = (await request.json()) as ScanRequest;
+      body = await readScanRequest(request);
     } catch {
       logError('bad_request', { reqId, error: 'invalid_json' });
       return json({ error: 'invalid_json' }, 400);
@@ -628,6 +628,41 @@ async function overLimit(limiter: RateLimit | undefined, request: Request): Prom
 
 // Verify HMAC-SHA256(`<timestamp>.<appUserId>`) in X-Signature, with X-Timestamp
 // within skew. Passes through when no signing key is configured (preview/dev).
+/**
+ * The scan request, from either body the app sends. Apps since 1.10.0 upload
+ * the image as a binary multipart part (`image`) beside a JSON `meta` field
+ * holding everything else, which is about a quarter smaller on the wire than
+ * the same image as base64 in JSON and never puts it in the app's JavaScript
+ * memory. Older apps send the JSON body, which is still read as it was. The
+ * model takes the image as base64, so a multipart image is encoded here.
+ */
+async function readScanRequest(request: Request): Promise<ScanRequest> {
+  const type = request.headers.get('content-type') ?? '';
+  if (!type.toLowerCase().startsWith('multipart/form-data')) {
+    return (await request.json()) as ScanRequest;
+  }
+  const form = await request.formData();
+  const meta = form.get('meta');
+  if (typeof meta !== 'string') throw new Error('missing meta');
+  const body = JSON.parse(meta) as ScanRequest;
+  const image = form.get('image');
+  if (image && typeof image !== 'string') {
+    body.image = base64FromBytes(new Uint8Array(await image.arrayBuffer()));
+    body.mime ??= image.type || undefined;
+  }
+  return body;
+}
+
+function base64FromBytes(bytes: Uint8Array): string {
+  // In slices: String.fromCharCode takes its bytes as arguments.
+  const SLICE = 0x8000;
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += SLICE) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + SLICE));
+  }
+  return btoa(binary);
+}
+
 async function verifySignature(request: Request, body: ScanRequest, env: Env): Promise<boolean> {
   // Trim to match the client; a stray trailing newline would otherwise reject
   // every request. A whitespace-only secret counts as unset.

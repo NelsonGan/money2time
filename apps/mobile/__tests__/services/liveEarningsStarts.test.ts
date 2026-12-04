@@ -68,6 +68,10 @@ function scheduleRow(over: Partial<ScheduleRow> = {}): ScheduleRow {
 function fakeStore(rows: ScheduleRow[], busyUserIds: string[] = []) {
   const statements: { sql: string; args: unknown[] }[] = [];
   const store: SessionStore = {
+    async batch(bound) {
+      for (const statement of bound) await statement.run();
+      return [];
+    },
     prepare(sql: string) {
       return {
         bind(...args: unknown[]) {

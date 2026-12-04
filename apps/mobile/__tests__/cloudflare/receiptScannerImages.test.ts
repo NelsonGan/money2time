@@ -73,6 +73,25 @@ function request(body: Record<string, unknown> = args, timestamp = String(Date.n
     body: JSON.stringify(body),
   });
 }
+/** The body apps since 1.10.0 send: the image as a binary part beside a JSON `meta`. */
+function multipartRequest(
+  meta: Record<string, unknown>,
+  image: Uint8Array<ArrayBuffer>,
+  type = 'image/png',
+  timestamp = String(Date.now()),
+) {
+  const signature = createHmac('sha256', env.MONEY2TIME_REQUEST_SIGNING_KEY)
+    .update(`${timestamp}.${meta.appUserId}`)
+    .digest('hex');
+  const form = new FormData();
+  form.append('meta', JSON.stringify(meta));
+  form.append('image', new Blob([image], { type }), 'receipt.png');
+  return new Request('https://scanner.test/scan', {
+    method: 'POST',
+    headers: { 'X-Signature': signature, 'X-Timestamp': timestamp },
+    body: form,
+  });
+}
 function completion(value: unknown) {
   return new Response(
     JSON.stringify({
@@ -161,6 +180,50 @@ describe('existing receipt image endpoint', () => {
       expect(consumeQuota).toHaveBeenCalledWith(args.appUserId, false, env, expect.any(Date));
     },
   );
+
+  it('reads a multipart upload as the same scan as the JSON body', async () => {
+    const { image: _image, ...meta } = args;
+    const bytes = new TextEncoder().encode('image');
+    const response = await worker.fetch(
+      multipartRequest({ ...meta, mode: 'itemized' }, bytes),
+      env,
+      ctx,
+    );
+    expect(response.status).toBe(200);
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent.messages[0].content[1]).toEqual({
+      type: 'image_url',
+      image_url: { url: 'data:image/png;base64,aW1hZ2U=' },
+    });
+    expect(sent.max_tokens).toBe(5000);
+    expect(consumeQuota).toHaveBeenCalledTimes(1);
+  });
+
+  it('encodes a large binary image exactly and takes its type from the part', async () => {
+    const { image: _image, mime: _mime, ...meta } = args;
+    const bytes = new Uint8Array(200_003).map((_, index) => (index * 31 + 7) % 256);
+    const response = await worker.fetch(multipartRequest(meta, bytes, 'image/jpeg'), env, ctx);
+    expect(response.status).toBe(200);
+    const url = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content[1].image_url.url;
+    expect(url).toBe(`data:image/jpeg;base64,${Buffer.from(bytes).toString('base64')}`);
+  });
+
+  it("checks a multipart upload's signature and refuses one without its meta", async () => {
+    const { image: _image, ...meta } = args;
+    const bytes = new TextEncoder().encode('image');
+    const stale = String(Date.now() - 60 * 60 * 1000);
+    const expired = await worker.fetch(multipartRequest(meta, bytes, 'image/png', stale), env, ctx);
+    expect(expired.status).toBe(401);
+    const form = new FormData();
+    form.append('image', new Blob([bytes], { type: 'image/png' }), 'receipt.png');
+    const noMeta = await worker.fetch(
+      new Request('https://scanner.test/scan', { method: 'POST', body: form }),
+      env,
+      ctx,
+    );
+    expect(noMeta.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 
   it('keeps the existing Pro receipt limit and cadence', async () => {
     getEntitlement.mockResolvedValue({ isPro: true });
