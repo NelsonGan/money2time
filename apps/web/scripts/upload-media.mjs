@@ -154,7 +154,15 @@ console.log(
 for (const file of [...added, ...changed]) console.log(`  ${added.includes(file) ? "+" : "~"} ${file}`);
 for (const key of stale) console.log(`  ${args.has("--prune") ? "-" : "?"} ${key.slice(PREFIX.length)}`);
 
-if (args.has("--check")) process.exit(added.length || changed.length ? 1 : 0);
+if (args.has("--check")) {
+  if (added.length || changed.length) {
+    console.error(
+      "media/ has pictures the bucket does not. A deploy does not upload media/: run `node scripts/upload-media.mjs` before merging.",
+    );
+    process.exit(1);
+  }
+  process.exit(0);
+}
 if (dryRun) process.exit(0);
 
 let done = 0;

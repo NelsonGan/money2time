@@ -32,12 +32,12 @@ import { enableCapture, SyncEngine } from '~/features/cloudSync/services/syncEng
 import { getSQLite } from '~/lib/db/client';
 import { applyMigrations } from '~/lib/db/migrations/runner';
 
-// A shared album synced both ways (README: Album members and shared albums):
-// two phones, each with the app's real database, its real sync engine and
-// its real writer for the group, on one (fake) cloud database. A change is
-// made on the phone, works offline, goes up with its activity entry, and
-// comes down on the other phone; two phones changing one bill both log it,
-// and the later push stands, as with any synced row.
+// A shared album synced both ways: two phones, each with the app's real
+// database, its real sync engine and its real writer for the group, on one
+// (fake) cloud database. A change is made on the phone, works offline, goes
+// up with its activity entry, and comes down on the other phone; two phones
+// changing one bill both log it, and the later push stands, as with any
+// synced row.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
 jest.mock('expo-file-system', () => ({
@@ -498,8 +498,8 @@ it("brings one person's change to the album's categories to the other phone, log
   ]);
 });
 
-// A big album (README: A big act goes in parts): a debt across more bills than one
-// change takes, and a big even group, each written in parts that sync whole.
+// A big album: a debt across more bills than one change takes, and a big even
+// group, each written in parts that sync whole.
 /** The group as a phone holds it, read straight from its tables. */
 function groupOn(phone: Phone) {
   const bills = rows(phone, 'album_expenses').map((r) => ({

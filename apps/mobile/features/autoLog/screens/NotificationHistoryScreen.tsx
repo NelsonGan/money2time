@@ -33,6 +33,7 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import {
+  notificationNote,
   type NotificationReviewSelection,
   resolveNotificationReviews,
   reviewAccountFor,
@@ -491,7 +492,7 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
                         app.quickEntryPrefs,
                       ),
                       date: dayKeyFromIsoLocal(entry.capturedAt),
-                      note: entry.sourceLabel ?? '',
+                      note: notificationNote(entry) ?? '',
                     },
                   });
                 }}

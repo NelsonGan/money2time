@@ -1,6 +1,6 @@
 ---
 name: ui-mockups
-description: Generate a UI mockup image with the imagegen skill (any available image model) and use it as the design guide for every visible UI change in this repository, in the app, the website, the Web Dashboard or App Studio, then check the built UI against it before the PR. Also use it for a design review, a UX or user review, or a review of a UI PR, where a mockup of how the screen should look becomes the yardstick. Use alongside frontend-design or work-on-website whenever you add, restyle or redesign a screen, page, sheet, card, empty state, onboarding or paywall, or review how one looks.
+description: Generate a UI mockup image with the imagegen skill (any available image model) and use it as the design guide for every visible UI change in this repository, in the app, the website, the Web Dashboard or App Studio, then check the built UI against it before the PR. Also use it for a design review, a UX or user review, or a review of a UI PR, where a mockup of how the screen should look becomes the yardstick. Use whenever you add, restyle or redesign a screen, page, sheet, card, empty state, onboarding or paywall, or review how one looks.
 ---
 
 # Design from a mockup, check against it
@@ -39,10 +39,10 @@ PR that no mockup was made.
 
 ## 1. Gather context
 
-1. Read the design rules for the surface: [frontend-design](../frontend-design/SKILL.md)
-   for the app, [work-on-website](../work-on-website/SKILL.md) and `apps/web`'s
-   `globals.css` tokens for the website and dashboard, [work-on-app-studio](../work-on-app-studio/SKILL.md)
-   for store art. Note the palette, typography, radius and spacing scale.
+1. Read the surface's design tokens: the app's `tailwind.config.js` and the
+   screens around the one you change, `apps/web`'s `globals.css` for the website
+   and dashboard, [work-on-app-studio](../work-on-app-studio/SKILL.md) for store
+   art. Note the palette, typography, radius and spacing scale.
 2. Screenshot the current screen, or the nearest existing one if the screen is
    new: the app on a leased device (`device_open`, then `agent-device screenshot`),
    the website through the preview tools. Use the `rosewood` theme the store art
@@ -115,8 +115,7 @@ button, standard rows and settings layouts) still apply.
 
 ## 4. Build
 
-Build it with [frontend-design](../frontend-design/SKILL.md) or
-[work-on-website](../work-on-website/SKILL.md) as usual, with the mockup open.
+Build it as usual, with the mockup open.
 
 ## 5. Check the result against the mockup
 

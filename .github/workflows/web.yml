@@ -3,7 +3,6 @@ name: Web
 # The website and Web Dashboard in apps/web: checks and builds every pull
 # request that touches it, uploads the build as a Worker version without
 # deploying it, and deploys `main` to the money2time-workers-web Worker.
-# README: *Website*.
 #
 # The checkout is shallow and holds only apps/web (with .github/, for the
 # action that sets up dependencies, and the app's album rules, for one test):

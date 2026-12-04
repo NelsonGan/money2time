@@ -113,9 +113,9 @@ function TransactionEditor({
     quickEntryPrefs,
   } = useApp();
   const { transactions } = useTransactions();
-  // A shared album's bill is saved through its group (README: Album members
-  // and shared albums): the entry here follows from what the group holds.
-  // A bill split by item stays the user's own: the group does not hold its items.
+  // A shared album's bill is saved through its group: the entry here follows
+  // from what the group holds. A bill split by item stays the user's own: the
+  // group does not hold its items.
   const albumTarget = useAlbumBillTarget(transaction.id);
   // A shared album's expense is split only through its group: a bill of the
   // group, or an entry of the user's own there split with nobody, which
@@ -238,7 +238,7 @@ function TransactionEditor({
     ? (instalmentPlans.find((plan) => plan.rule.id === transaction.instalmentRuleId) ?? null)
     : null;
   // A shared album's bill says which album it is from (anyone in it can
-  // change it; README: Album members and shared albums).
+  // change it).
   const groupOrigin = useGroupBillOrigin(transaction);
   const groupMembers = useGroupOthers(albumGroupId);
   const albumNote = groupOrigin
@@ -567,8 +567,7 @@ function TransactionEditor({
           !!albumGroupId && !!transaction.albumGroupId && !splits.some((row) => !row.isSelf);
         if (!leavesGroup) {
           // A change to a bill with payments on it: they stay, and anything
-          // paid past a share it lowers is owed back (README: Anyone in it can
-          // change it).
+          // paid past a share it lowers is owed back.
           if (groupBillPaid && splitsSignature(splits) !== openedSplitsRef.current) {
             Alert.alert(
               I18n.t('albums.bill.edit_paid_title'),

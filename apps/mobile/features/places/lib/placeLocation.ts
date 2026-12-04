@@ -1,7 +1,7 @@
 /**
- * Pure helpers for transaction locations (README: Transaction locations):
- * turning a place into a transaction's fields and back, distances, the
- * user's recent places and grouping a period's entries by place for the map.
+ * Pure helpers for transaction locations: turning a place into a
+ * transaction's fields and back, distances, the user's recent places and
+ * grouping a period's entries by place for the map.
  */
 
 import type { Transaction, TransactionLocation } from '~/types';

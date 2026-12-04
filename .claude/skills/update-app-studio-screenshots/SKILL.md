@@ -198,7 +198,8 @@ done
 ```
 
 The website's home gallery is an iPhone export from Studio, refreshed
-separately (README, "Generated website files").
+separately: Studio's **iPhone → Export All Locales**, converted to WebP into
+`apps/web/media/screenshots/<language>/`.
 
 ## 5. Finish
 

@@ -8,7 +8,7 @@ import { useAlbumScope } from './useAlbumGroup';
 import { useSharedAlbumsAllowed } from './useSharedAlbumsAllowed';
 
 export interface AlbumLists {
-  /** Each tab's albums (README: Album members and shared albums). */
+  /** Each tab's albums. */
   lists: Record<AlbumKind, AlbumList>;
   /** New Group is offered: the main ledger, while it is not shared, for users
    *  on the shared-albums rollout. */

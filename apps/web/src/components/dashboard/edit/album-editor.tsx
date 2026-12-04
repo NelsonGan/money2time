@@ -445,9 +445,8 @@ export function AlbumActions({ trip }: { trip: Trip }) {
     ) : null;
 
   // No longer shared: kept as it was, read-only, except that a phone that
-  // takes it deletes it (README: Album members and shared albums >
-  // Deleting). Its card already says "No longer shared"; the note saying it
-  // can't be changed stands in for Delete with an older phone.
+  // takes it deletes it. Its card already says "No longer shared"; the note
+  // saying it can't be changed stands in for Delete with an older phone.
   if (trip.ended) {
     return (
       <div className="space-y-2">

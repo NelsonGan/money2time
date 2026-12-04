@@ -20,8 +20,8 @@ import {
 import { getSQLite } from '~/lib/db/client';
 
 // A shared album's group syncs with its own cloud database by riding the
-// shared-ledger routing (README: Album members and shared albums): its three
-// tables carry the group's id where a ledger's rows carry their ledger.
+// shared-ledger routing: its three tables carry the group's id where a
+// ledger's rows carry their ledger.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
 

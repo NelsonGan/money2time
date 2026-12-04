@@ -1,12 +1,11 @@
 /**
- * Auto-tagging what an automation saved (README: Transaction locations >
- * Automations). An Apple Pay tap, a payment alert or an iOS Back Tap
- * screenshot is saved by the app when it next runs, not where the user paid,
- * and the app has "while using the app" location only. So an automation's
- * expense is tagged with where the phone is only when the payment was moments
- * ago: the app saw it within `AUTOMATION_TAG_MAX_AGE_MS` of when it happened,
- * on the same day. Anything older stays untagged rather than tagged with the
- * wrong place (the sofa, hours after the coffee).
+ * Auto-tagging what an automation saved. An Apple Pay tap, a payment alert or
+ * an iOS Back Tap screenshot is saved by the app when it next runs, not where
+ * the user paid, and the app has "while using the app" location only. So an
+ * automation's expense is tagged with where the phone is only when the
+ * payment was moments ago: the app saw it within `AUTOMATION_TAG_MAX_AGE_MS`
+ * of when it happened, on the same day. Anything older stays untagged rather
+ * than tagged with the wrong place (the sofa, hours after the coffee).
  *
  * `createTransaction` asks with `requestAutomationTag` once the entry is
  * saved; `AutomationTagHost` takes the requests, gets one fix and writes it.

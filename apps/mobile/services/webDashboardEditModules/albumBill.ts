@@ -1,7 +1,6 @@
 /**
  * Web Dashboard edits: a shared album's bills, which anyone in the album can
- * add to, change and delete (README: Album members and shared albums >
- * Anyone in it can change it). Planned on the phone with the rules of the
+ * add to, change and delete. Planned on the phone with the rules of the
  * app's editor for such a bill (EditTransactionScreen, the album's bulk Edit,
  * the Activity tab); applied by
  * features/settings/lib/webDashboardApply/albumBill.ts through the group, so

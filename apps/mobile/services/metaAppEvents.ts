@@ -1,8 +1,7 @@
 /**
  * Meta app events: lets Meta Ads Manager count the installs and app launches
  * its ads bring in, so a campaign shows a real cost per install and an App
- * promotion campaign can optimize for installs. Design and privacy rules:
- * "Meta app events" in the README's Analytics section.
+ * promotion campaign can optimize for installs.
  *
  * The SDK sends only its automatic install and app-launch events. It never
  * gets the app user ID, an advertising ID, financial data or anything a user

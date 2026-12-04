@@ -1,6 +1,6 @@
-// Stamping a new entry in a shared ledger with who added it and whose it is
-// (README.md > Shared ledgers > Who added it). Kept apart from the people
-// store (ledgerPeople.ts), which is UI-side: the repositories call this.
+// Stamping a new entry in a shared ledger with who added it and whose it is.
+// Kept apart from the people store (ledgerPeople.ts), which is UI-side: the
+// repositories call this.
 
 import { getCachedSessionUser } from '~/features/cloudSync/services/sessionUser';
 import { sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';

@@ -1,8 +1,8 @@
 /**
- * Place search for transaction locations (README: Transaction locations).
- * Calls the places Worker (README: Places Worker), which proxies the Apple
- * Maps Server API with the Apple key kept server-side. Signed the same way as
- * scanning, so it works without an account.
+ * Place search for transaction locations. Calls the places Worker (README:
+ * Places Worker), which proxies the Apple Maps Server API with the Apple key
+ * kept server-side. Signed the same way as scanning, so it works without an
+ * account.
  */
 
 import { signingHeaders } from '~/services/requestSigning';

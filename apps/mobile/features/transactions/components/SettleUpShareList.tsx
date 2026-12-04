@@ -46,7 +46,7 @@ interface SettleUpShareListProps<T extends SettleUpShare> {
   /**
    * Whether the user may mark a share paid here; all of them when left out.
    * A shared album's bill: only a share of someone who has left, since
-   * everyone else records their own payments (README: Who can change what).
+   * everyone else records their own payments.
    */
   canMarkPaid?: (share: T) => boolean;
   /** Whether a share can be removed from the bill here (not on a shared album's bill). */

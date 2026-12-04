@@ -17,7 +17,7 @@ import { Avatar, Button, Icon, Sheet, currencySymbol, personColor, today, useMon
  * Recording a payment on one line of Who owes whom: the user paying someone
  * (Settle up), someone paying the user, or two others, after a yes. All of it
  * or part. On the web no account is picked: the app asks for one when the
- * user moves there (README: Which account).
+ * user moves there.
  */
 export function SettleSheet({
   group,

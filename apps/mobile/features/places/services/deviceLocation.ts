@@ -1,9 +1,8 @@
 /**
- * The phone's own location for tagging a transaction (README: Transaction
- * locations). The fix and the street address come from the phone (Core
- * Location's geocoder on iOS, the platform geocoder on Android) and cost
- * nothing; only when the phone cannot name the spot does the Worker's Apple
- * reverse lookup step in.
+ * The phone's own location for tagging a transaction. The fix and the
+ * street address come from the phone (Core Location's geocoder on iOS, the
+ * platform geocoder on Android) and cost nothing; only when the phone
+ * cannot name the spot does the Worker's Apple reverse lookup step in.
  *
  * `expo-location` is a native module: it is required lazily so a dev client
  * built before it was added keeps working (the location chip then offers

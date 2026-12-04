@@ -13,8 +13,7 @@ import path from 'node:path';
  * `begin()` first. 3.5.0 begins the gesture inside `activate()` itself.
  *
  * This reads the installed iOS source, so an upgrade fails here: then make
- * `claimTouch` a plain `activate()`, delete this test, and update the README's
- * drag-to-reorder note.
+ * `claimTouch` a plain `activate()` and delete this test.
  */
 
 const RNGH = path.resolve(__dirname, '../../node_modules/react-native-gesture-handler');

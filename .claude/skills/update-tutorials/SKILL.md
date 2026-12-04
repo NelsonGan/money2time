@@ -142,9 +142,8 @@ PY
 Copy lives in `features/tutorials/content/<category>.ts` as **English prose**, deliberately not
 in `lib/i18n/locales/`. Read `content/types.ts` for why before proposing to move it.
 
-House style, enforced partly by `__tests__/features/tutorials.test.ts`:
+House style (`__tests__/features/tutorials.test.ts` checks ids, images and dashes):
 
-- **No em or en dashes.** Repo-wide rule for user-facing copy; the test fails on one.
 - Step `title`: a few words, an imperative ("Pick where it goes").
 - Step `body`: one or two plain sentences. Say what to tap and why it matters. Skip the obvious.
 - Name real numbers from `constants/proLimits.ts` rather than "a few" ("The free plan includes
@@ -163,7 +162,7 @@ npm run check && npm test
 
 Then in `apps/web` (after `npm ci`): `node scripts/upload-media.mjs` to publish the screenshots
 to its R2 bucket, then `npm run lint && npm run build && npm run typecheck`. The website change
-goes in the same PR ([work-on-website](../work-on-website/SKILL.md) has the rest).
+goes in the same PR.
 
 Never hand-edit `src/lib/tutorials.generated.ts` or `media/tutorials/` — this script owns them.
 
@@ -177,8 +176,6 @@ Everything above, plus:
   `content/types.ts`; a new category needs an i18n key in **all 24 locales** and on the web side.
 - Give it an icon in `TUTORIAL_ICON` (`features/tutorials/components/TutorialRow.tsx`) **and** in
   the web's `src/lib/tutorials.ts`. Without one it falls back to a generic checklist.
-- Run the test suite: it fails on a duplicate id, a step pointing at a missing image, an image
-  nothing references, a missing registry entry, and long dashes.
 
 ## 9. Verify on device before you call it done
 
@@ -199,7 +196,5 @@ Check the frame matches the app you are looking at right now. That is the whole 
   as quality-85 lossy WebP for the same reason (~7.6MB, against ~12.9MB as 256-colour PNG and
   ~40MB as true-colour PNG). The website serves the same WebP files,
   which `scripts/sync-tutorials-web.mjs` copies across.
-- **Orphans cost real bytes.** Deleting a step without deleting its WebP leaves it in the binary;
-  the test catches this, so do not silence it.
 - **Do not recapture what did not change.** Every recapture is bytes in the diff and a chance to
   introduce dev-build noise into a shipped frame.

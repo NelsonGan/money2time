@@ -29,8 +29,8 @@ export function expensesByMonth(model: Model): Map<string, Tx[]> {
  * the budget's frozen rate (or the latest one); spending with no rate at all
  * is left out and counted in `unconverted`. `rate` is one unit of the
  * budget's currency in the main one (1 for a main-currency budget). Spending
- * in an album counts toward the total always, and toward no category's line
- * (README: Key patterns > Albums): the page lists each album on its own.
+ * in an album counts toward the total always, and toward no category's line:
+ * the page lists each album on its own.
  */
 export function budgetSummary(model: Pick<Model, "categories" | "currency" | "raw" | "toBase" | "trips">, budget: BudgetMonth, byMonth: Map<string, Tx[]>) {
   const lineIds = new Set(budget.lines.map((l) => l.categoryId));

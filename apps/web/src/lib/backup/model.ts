@@ -118,7 +118,7 @@ export type Tx = {
   /**
    * The album the entry is in (one at most, `albumOfEntries`): spending there
    * counts under the album's own line in the category lists, not under its
-   * category (`lineOf`, README: Key patterns > Albums).
+   * category (`lineOf`).
    */
   albumId?: string;
   /** A shared album's category the entry is under (`album_category`), else absent. */

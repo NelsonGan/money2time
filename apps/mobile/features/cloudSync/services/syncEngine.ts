@@ -1,4 +1,4 @@
-// Cloud Sync engine. See README.md > Cloud Sync.
+// Cloud Sync engine.
 //
 // The app database (expo-sqlite, read synchronously everywhere) stays the
 // source of truth on the phone. Beside it sits a local Turso Sync replica of

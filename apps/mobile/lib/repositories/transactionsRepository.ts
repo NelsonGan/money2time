@@ -123,9 +123,9 @@ export interface CreateTransactionInput {
   albumCategoryName?: string | null;
   albumCategoryIcon?: string | null;
   /**
-   * Where it happened (README: Transaction locations). Written and cleared
-   * together: an input carrying any of them is normalized as a whole
-   * (`withNormalizedLocation`), so a half location never reaches the row.
+   * Where it happened. Written and cleared together: an input carrying any
+   * of them is normalized as a whole (`withNormalizedLocation`), so a half
+   * location never reaches the row.
    */
   latitude?: number | null;
   longitude?: number | null;

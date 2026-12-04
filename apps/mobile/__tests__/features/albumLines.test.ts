@@ -36,8 +36,7 @@ import {
 import type { AlbumActivity, Category, PeriodBudget, TransactionWithRelations } from '~/types';
 
 // Albums as their own line in the category lists, and a shared album's fixed
-// categories (README: Key patterns > Albums; Album members and shared albums >
-// Categories). Pure: no database, no React. In English, with the app's real
+// categories. Pure: no database, no React. In English, with the app's real
 // strings.
 jest.mock('~/lib/i18n', () => {
   const strings = jest.requireActual('~/lib/i18n/locales/en').default;

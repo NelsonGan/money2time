@@ -46,7 +46,7 @@ interface AlbumActivityProps {
  * someone else made to a bill that moved the user's share carries a small
  * chip under its line saying how, tinted by which way it moved. The log is written
  * with each change, in the same write, and syncs with the group, so it is the
- * same on every phone (README: Album members and shared albums > Activity).
+ * same on every phone.
  */
 export function AlbumActivity({ group }: AlbumActivityProps) {
   const me = useSelfPerson();

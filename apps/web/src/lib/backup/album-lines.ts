@@ -1,8 +1,7 @@
 /**
- * Albums in the category lists, as the app has them (README: Key patterns >
- * Albums): an entry is in one album at most, and a spending row in an album
- * counts under the album's own line, never under its category too. Pure, so
- * the tests read it.
+ * Albums in the category lists, as the app has them: an entry is in one
+ * album at most, and a spending row in an album counts under the album's
+ * own line, never under its category too. Pure, so the tests read it.
  */
 
 const LINE_PREFIX = "album:";

@@ -8,7 +8,7 @@
  * the user did not choose (the periodic paywall, the auto-log limit paywall),
  * checks this first, so it never covers a sheet the user is working in. Over a
  * `Modal` that would also present a native modal route on top of a native
- * modal, which iOS cannot do (README › App-level pop-ups).
+ * modal, which iOS cannot do.
  *
  * Like `globalPromptCoordinator`, it only reports: nothing here hides or blocks
  * an overlay.

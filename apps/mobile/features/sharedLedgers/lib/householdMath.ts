@@ -1,8 +1,7 @@
-// The numbers behind the Household insights page of a shared ledger (README.md
-// > Shared ledgers > Household insights): what the household spent in a month,
-// each person's part of it (by whose each entry is, `member_id`), which
-// categories each person covers, the last months' trend and the biggest
-// entries. Pure, so it is tested without the app.
+// The numbers behind the Household insights page of a shared ledger: what the
+// household spent in a month, each person's part of it (by whose each entry
+// is, `member_id`), which categories each person covers, the last months'
+// trend and the biggest entries. Pure, so it is tested without the app.
 
 import {
   monthsBetween,

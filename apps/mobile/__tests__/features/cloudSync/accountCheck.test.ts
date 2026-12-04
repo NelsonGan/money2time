@@ -6,8 +6,7 @@ import {
   pausedCheckDue,
 } from '~/features/cloudSync/lib/accountCheck';
 
-// How often the app asks the Worker about the account's Pro (README: Cloud
-// Sync > Pro on every signed-in phone).
+// How often the app asks the Worker about the account's Pro.
 describe('accountCheckDue', () => {
   const now = 1_800_000_000_000;
 
