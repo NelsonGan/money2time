@@ -3413,7 +3413,6 @@ const es = {
     count_as_expense_hint:
       'Desactivado: los gastos reembolsables y sus devoluciones quedan fuera de los totales de gasto.',
     pending_title: 'Pendiente de cobro',
-    export: 'Exportar',
     export_label: 'Exportar reembolsos pendientes como hoja de cálculo',
     settled_title: 'Devuelto',
     settings_title: 'Ajustes de reembolsos',

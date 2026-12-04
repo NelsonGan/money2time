@@ -3405,7 +3405,6 @@ const tr = {
     count_as_expense_hint:
       'Kapalıyken geri ödenecek harcamalar ve geri ödemeleri harcama toplamlarına girmez.',
     pending_title: 'Geri gelmesi bekleniyor',
-    export: 'Dışa aktar',
     export_label: 'Bekleyen talepleri tablo olarak dışa aktar',
     settled_title: 'Geri ödendi',
     settings_title: 'Geri ödeme ayarları',

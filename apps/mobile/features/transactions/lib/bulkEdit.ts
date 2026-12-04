@@ -15,16 +15,27 @@ export interface BulkTransactionChanges {
 }
 
 /** What a bulk edit needs to know about each selected entry. */
-export type BulkEditTarget = Pick<Transaction, 'type' | 'feeOfId' | 'albumGroupId'>;
+export type BulkEditTarget = Pick<
+  Transaction,
+  'type' | 'feeOfId' | 'albumGroupId' | 'reimbursementOfId'
+>;
 
 /**
  * Whether a bulk edit can move an entry to another account: an income or an
  * expense. Not a transfer (two accounts), a balance adjustment (it sets one
- * account's balance), a transfer's fee (it follows its transfer) or a shared
- * album's bill (its account is set through the album, for that album).
+ * account's balance), a transfer's fee (it follows its transfer), a shared
+ * album's bill (its account is set through the album, for that album) or a
+ * reimbursement's refund (its expense remembers the account it was paid into).
  */
 export function canBulkChangeAccount(transaction: BulkEditTarget | undefined): boolean {
-  if (!transaction || transaction.feeOfId || transaction.albumGroupId) return false;
+  if (
+    !transaction ||
+    transaction.feeOfId ||
+    transaction.albumGroupId ||
+    transaction.reimbursementOfId
+  ) {
+    return false;
+  }
   return transaction.type === 'income' || transaction.type === 'expense';
 }
 

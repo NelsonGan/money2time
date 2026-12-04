@@ -3257,7 +3257,6 @@ const zh = {
     count_as_expense_label: '计入支出',
     count_as_expense_hint: '关闭后，可报销的支出和退回的钱都不计入支出合计。',
     pending_title: '等待返还',
-    export: '导出',
     export_label: '将待报销款项导出为表格',
     settled_title: '已返还',
     settings_title: '报销设置',

@@ -83,6 +83,7 @@ export async function scheduleLiveEarningsStart(
 export async function cancelLiveEarningsStart(): Promise<void> {}
 
 export async function scheduleBillDueReminders(
+  _ledgerId: string,
   _reminders: readonly BillDueReminderRequest[],
 ): Promise<void> {}
 

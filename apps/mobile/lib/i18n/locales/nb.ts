@@ -3395,7 +3395,6 @@ const nb = {
     count_as_expense_hint:
       'Av: refunderbare utgifter og tilbakebetalingene deres holdes utenfor utgiftstallene.',
     pending_title: 'Venter på å komme tilbake',
-    export: 'Eksporter',
     export_label: 'Eksporter ventende krav som regneark',
     settled_title: 'Betalt tilbake',
     settings_title: 'Innstillinger for refusjon',

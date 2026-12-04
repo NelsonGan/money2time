@@ -3431,7 +3431,6 @@ const nl = {
     count_as_expense_hint:
       'Uit: te vergoeden uitgaven en hun terugbetalingen blijven buiten de uitgaventotalen.',
     pending_title: 'Wacht op terugbetaling',
-    export: 'Exporteren',
     export_label: 'Openstaande declaraties exporteren als spreadsheet',
     settled_title: 'Terugbetaald',
     settings_title: 'Instellingen voor vergoedingen',

@@ -3257,7 +3257,6 @@ const zhHant = {
     count_as_expense_label: '計入支出',
     count_as_expense_hint: '關閉後，可報銷的支出和退回的錢都不計入支出合計。',
     pending_title: '等待返還',
-    export: '匯出',
     export_label: '將待報銷款項匯出為試算表',
     settled_title: '已返還',
     settings_title: '報銷設定',

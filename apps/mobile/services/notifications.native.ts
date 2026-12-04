@@ -13,7 +13,7 @@ import { I18n } from '~/lib/i18n';
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
 import {
-  BILL_DUE_ID_PREFIX,
+  billDueLedgerPrefix,
   billDueReminderId,
   type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
@@ -447,24 +447,29 @@ export async function cancelTrialReminder(): Promise<void> {
 // Credit card bill reminders
 
 /**
- * Makes the scheduled card bill reminders exactly `reminders`: schedules each
- * one (a request under an identifier already scheduled replaces it) and
- * cancels any other card's, such as a card that was paid off, deleted or lost
- * its due date. Does not check permission: `syncBillDueReminders` does.
+ * Makes a ledger's scheduled card bill reminders exactly `reminders`:
+ * schedules each one (a request under an identifier already scheduled replaces
+ * it) and cancels the ledger's others, such as a card that was paid off,
+ * deleted or lost its due date. Other ledgers' reminders are left alone. Does
+ * not check permission: `syncBillDueReminders` does.
  */
 export async function scheduleBillDueReminders(
+  ledgerId: string,
   reminders: readonly BillDueReminderRequest[],
 ): Promise<void> {
-  const wanted = new Set(reminders.map((reminder) => billDueReminderId(reminder.accountId)));
+  const prefix = billDueLedgerPrefix(ledgerId);
+  const wanted = new Set(
+    reminders.map((reminder) => billDueReminderId(ledgerId, reminder.accountId)),
+  );
   const scheduled = await Notifications.getAllScheduledNotificationsAsync();
   for (const request of scheduled) {
-    if (request.identifier.startsWith(BILL_DUE_ID_PREFIX) && !wanted.has(request.identifier)) {
+    if (request.identifier.startsWith(prefix) && !wanted.has(request.identifier)) {
       await cancelNotification(request.identifier);
     }
   }
   for (const reminder of reminders) {
     await scheduleNotification({
-      identifier: billDueReminderId(reminder.accountId),
+      identifier: billDueReminderId(ledgerId, reminder.accountId),
       content: { title: reminder.title, body: reminder.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
     });

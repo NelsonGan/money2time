@@ -3372,7 +3372,6 @@ const vi = {
     count_as_expense_hint:
       'Khi tắt, các khoản chi được hoàn và tiền hoàn lại không tính vào tổng chi tiêu.',
     pending_title: 'Đang chờ hoàn',
-    export: 'Xuất',
     export_label: 'Xuất các khoản chờ hoàn tiền thành bảng tính',
     settled_title: 'Đã hoàn',
     settings_title: 'Cài đặt hoàn tiền',

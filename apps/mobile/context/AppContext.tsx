@@ -124,7 +124,10 @@ import {
   countsTowardSpending,
   NO_REIMBURSEMENT,
 } from '~/features/reimbursements/lib/reimbursementMath';
-import { forgetScheduledBillDueReminders } from '~/features/settings/billDueReminders';
+import {
+  forgetScheduledBillDueReminders,
+  syncBillDueReminders,
+} from '~/features/settings/billDueReminders';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -8381,6 +8384,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Its receipts, covers and logos are orphans now, unless another ledger
         // still uses them (copied accounts share their logos).
         runDeferredWrite(() => runUserAssetGc());
+        // Its cards' bill reminders go with it.
+        syncBillDueReminders(ledgerId, [], false).catch((error: unknown) =>
+          reportError(error, { scope: 'notifications' }),
+        );
         void trackEvent(AnalyticsEvents.LEDGER_DELETED);
       };
       if (ledgerId !== getActiveLedgerId()) {

@@ -3441,7 +3441,6 @@ const de = {
     count_as_expense_hint:
       'Aus: erstattungsfähige Ausgaben und ihre Rückzahlungen bleiben aus den Ausgabensummen heraus.',
     pending_title: 'Wartet auf Rückzahlung',
-    export: 'Exportieren',
     export_label: 'Offene Erstattungen als Tabelle exportieren',
     settled_title: 'Zurückgezahlt',
     settings_title: 'Erstattungseinstellungen',

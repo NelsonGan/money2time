@@ -3396,7 +3396,6 @@ const sv = {
     count_as_expense_hint:
       'Av: ersättningsbara utgifter och deras återbetalningar hålls utanför utgiftssummorna.',
     pending_title: 'Väntar på att komma tillbaka',
-    export: 'Exportera',
     export_label: 'Exportera väntande utlägg som kalkylark',
     settled_title: 'Återbetalad',
     settings_title: 'Inställningar för ersättningar',

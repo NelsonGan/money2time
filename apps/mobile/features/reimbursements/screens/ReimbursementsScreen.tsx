@@ -82,8 +82,10 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     void triggerHaptic('selection');
     setIsExporting(true);
     try {
-      await exportPendingReimbursements(pending);
-      void trackEvent(AnalyticsEvents.REIMBURSEMENTS_EXPORTED, { count: pending.length });
+      const shared = await exportPendingReimbursements(pending);
+      if (shared) {
+        void trackEvent(AnalyticsEvents.REIMBURSEMENTS_EXPORTED, { count: pending.length });
+      }
     } catch (error) {
       Alert.alert(
         I18n.t('data_management.export_excel_error_title'),
@@ -295,12 +297,9 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('reimbursements.export_label')}
                 accessibilityState={{ disabled: isExporting, busy: isExporting }}
-                className="h-9 flex-row items-center gap-1.5 rounded-full bg-secondary/60 px-3 active:opacity-70"
+                className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
               >
-                <Share2 size={15} color={themeColors.textMuted} />
-                <Text variant="caption" tone="muted">
-                  {I18n.t('reimbursements.export')}
-                </Text>
+                <Share2 size={17} color={themeColors.textMuted} />
               </Pressable>
             ) : null}
             <Pressable

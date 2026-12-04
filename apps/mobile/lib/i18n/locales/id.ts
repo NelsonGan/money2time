@@ -3408,7 +3408,6 @@ const id = {
     count_as_expense_hint:
       'Nonaktif: pengeluaran yang akan diganti dan uang kembalinya tidak masuk ke total pengeluaran.',
     pending_title: 'Menunggu kembali',
-    export: 'Ekspor',
     export_label: 'Ekspor klaim tertunda sebagai spreadsheet',
     settled_title: 'Sudah diganti',
     settings_title: 'Pengaturan penggantian',

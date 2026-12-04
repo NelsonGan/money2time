@@ -3435,7 +3435,6 @@ const fr = {
     count_as_expense_hint:
       'Désactivé, les dépenses remboursables et leurs remboursements restent hors des totaux de dépenses.',
     pending_title: 'En attente de retour',
-    export: 'Exporter',
     export_label: 'Exporter les remboursements en attente en tableur',
     settled_title: 'Remboursé',
     settings_title: 'Réglages des remboursements',

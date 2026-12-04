@@ -3440,7 +3440,6 @@ const fil = {
     count_as_expense_hint:
       'Naka-off: hindi kasama sa kabuuang gastos ang mga ire-reimburse at ang perang babalik.',
     pending_title: 'Hinihintay pang bumalik',
-    export: 'I-export',
     export_label: 'I-export ang mga nakabinbing claim bilang spreadsheet',
     settled_title: 'Nabayaran na',
     settings_title: 'Mga setting ng reimbursement',

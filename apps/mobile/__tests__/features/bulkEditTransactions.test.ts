@@ -8,6 +8,7 @@ const target = (overrides: Partial<BulkEditTarget> = {}): BulkEditTarget => ({
   type: 'expense',
   feeOfId: null,
   albumGroupId: null,
+  reimbursementOfId: null,
   ...overrides,
 });
 
@@ -17,11 +18,14 @@ describe('canBulkChangeAccount', () => {
     expect(canBulkChangeAccount(target({ type: 'income' }))).toBe(true);
   });
 
-  it('leaves transfers, adjustments, fees and shared album bills alone', () => {
+  it('leaves transfers, adjustments, fees, shared album bills and refunds alone', () => {
     expect(canBulkChangeAccount(target({ type: 'transfer' }))).toBe(false);
     expect(canBulkChangeAccount(target({ type: 'balance_adjustment' }))).toBe(false);
     expect(canBulkChangeAccount(target({ feeOfId: 'transfer-1' }))).toBe(false);
     expect(canBulkChangeAccount(target({ albumGroupId: 'group-1' }))).toBe(false);
+    expect(canBulkChangeAccount(target({ type: 'income', reimbursementOfId: 'lunch' }))).toBe(
+      false,
+    );
     expect(canBulkChangeAccount(undefined)).toBe(false);
   });
 });

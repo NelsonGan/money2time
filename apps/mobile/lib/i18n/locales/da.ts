@@ -3396,7 +3396,6 @@ const da = {
     count_as_expense_hint:
       'Fra: refunderbare udgifter og deres tilbagebetalinger holdes ude af udgiftstallene.',
     pending_title: 'Venter på at komme tilbage',
-    export: 'Eksportér',
     export_label: 'Eksportér ventende krav som regneark',
     settled_title: 'Betalt tilbage',
     settings_title: 'Indstillinger for refusion',

@@ -1,8 +1,9 @@
 let mockPermission: 'granted' | 'denied' | 'undetermined' = 'granted';
-const mockSchedule = jest.fn(async (_reminders: unknown[]) => undefined);
+const mockSchedule = jest.fn(async (_ledgerId: string, _reminders: unknown[]) => undefined);
 jest.mock('~/services/notifications', () => ({
   getPermissionStatus: jest.fn(async () => mockPermission),
-  scheduleBillDueReminders: (reminders: unknown[]) => mockSchedule(reminders),
+  scheduleBillDueReminders: (ledgerId: string, reminders: unknown[]) =>
+    mockSchedule(ledgerId, reminders),
 }));
 
 import {
@@ -93,6 +94,30 @@ describe('billDueReminderFor', () => {
     expect(reminder?.dueDate).toEqual(new Date(2026, 11, 4));
     expect(reminder?.amount).toBe(100);
   });
+
+  it('reminds about the latest statement, for all it bills, once an earlier one is late', () => {
+    const now = new Date(2026, 11, 10, 10, 0);
+    const reminder = billDueReminderFor(
+      card({ creditDueDaysAfterStatement: 40 }),
+      summary({ payable: 300, earlierPayable: 100 }),
+      now,
+    );
+    // The 25 Oct statement was due 4 Dec; the 25 Nov one is due 4 Jan.
+    expect(reminder?.dueDate).toEqual(new Date(2027, 0, 4));
+    expect(reminder?.amount).toBe(300);
+  });
+
+  it('asks for the whole bill when an earlier statement left owing is due before the latest', () => {
+    const reminder = billDueReminderFor(
+      card({ creditDueDaysAfterStatement: 20 }),
+      summary({ payable: 400, earlierPayable: 100 }),
+      NOW,
+    );
+    // 25 Oct + 20 days fell before the 25 Nov statement, so the 25 Nov bill
+    // (due 15 Dec) carries what is left of it.
+    expect(reminder?.dueDate).toEqual(new Date(2026, 11, 15));
+    expect(reminder?.amount).toBe(400);
+  });
 });
 
 // A fresh module per test: it remembers what it scheduled.
@@ -114,9 +139,13 @@ describe('syncBillDueReminders', () => {
 
   it('schedules each reminder for the morning before the bill is due', async () => {
     const { syncBillDueReminders } = load();
-    await syncBillDueReminders([reminder], true);
+    await syncBillDueReminders('main', [reminder], true);
     expect(mockSchedule).toHaveBeenCalledTimes(1);
-    const [requests] = mockSchedule.mock.calls[0] as [{ accountId: string; date: Date }[]];
+    const [ledgerId, requests] = mockSchedule.mock.calls[0] as [
+      string,
+      { accountId: string; date: Date }[],
+    ];
+    expect(ledgerId).toBe('main');
     expect(requests).toEqual([
       expect.objectContaining({ accountId: 'visa', date: reminder.remindAt }),
     ]);
@@ -124,33 +153,42 @@ describe('syncBillDueReminders', () => {
 
   it('does not schedule the same set twice', async () => {
     const { syncBillDueReminders } = load();
-    await syncBillDueReminders([reminder], true);
-    await syncBillDueReminders([{ ...reminder }], true);
+    await syncBillDueReminders('main', [reminder], true);
+    await syncBillDueReminders('main', [{ ...reminder }], true);
     expect(mockSchedule).toHaveBeenCalledTimes(1);
   });
 
   it('clears every reminder when the setting is off', async () => {
     const { syncBillDueReminders } = load();
-    await syncBillDueReminders([reminder], true);
-    await syncBillDueReminders([reminder], false);
-    expect(mockSchedule).toHaveBeenLastCalledWith([]);
+    await syncBillDueReminders('main', [reminder], true);
+    await syncBillDueReminders('main', [reminder], false);
+    expect(mockSchedule).toHaveBeenLastCalledWith('main', []);
   });
 
   it('waits for permission before scheduling, and schedules once it is granted', async () => {
     const { syncBillDueReminders } = load();
     mockPermission = 'denied';
-    await syncBillDueReminders([reminder], true);
+    await syncBillDueReminders('main', [reminder], true);
     expect(mockSchedule).not.toHaveBeenCalled();
     mockPermission = 'granted';
-    await syncBillDueReminders([reminder], true);
+    await syncBillDueReminders('main', [reminder], true);
     expect(mockSchedule).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps each ledger's reminders apart", async () => {
+    const { syncBillDueReminders } = load();
+    await syncBillDueReminders('main', [reminder], true);
+    // Opening another ledger syncs its own cards, not the first ledger's.
+    await syncBillDueReminders('shared', [], true);
+    await syncBillDueReminders('main', [reminder], true);
+    expect(mockSchedule.mock.calls.map(([ledgerId]) => ledgerId)).toEqual(['main', 'shared']);
   });
 
   it('schedules again after a reset forgets what was scheduled', async () => {
     const { forgetScheduledBillDueReminders, syncBillDueReminders } = load();
-    await syncBillDueReminders([reminder], true);
+    await syncBillDueReminders('main', [reminder], true);
     forgetScheduledBillDueReminders();
-    await syncBillDueReminders([reminder], true);
+    await syncBillDueReminders('main', [reminder], true);
     expect(mockSchedule).toHaveBeenCalledTimes(2);
   });
 });

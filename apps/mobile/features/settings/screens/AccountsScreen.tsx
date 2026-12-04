@@ -2552,6 +2552,7 @@ export function AccountEditorScreen({
           applyArchive();
           return changeAccountCurrency(account.id, toCurrency, {
             name: input.name,
+            note: input.note,
             accountGroup: input.accountGroup,
             logoId: input.logoId,
             cardDesign: input.cardDesign,

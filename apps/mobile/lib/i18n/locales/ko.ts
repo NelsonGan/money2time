@@ -3347,7 +3347,6 @@ const ko = {
     count_as_expense_label: '지출로 계산',
     count_as_expense_hint: '끄면 환급 지출과 돌아온 돈이 지출 합계에서 빠집니다.',
     pending_title: '돌려받기 대기',
-    export: '내보내기',
     export_label: '대기 중인 청구를 스프레드시트로 내보내기',
     settled_title: '돌려받음',
     settings_title: '환급 설정',

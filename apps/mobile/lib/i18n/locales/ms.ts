@@ -3414,7 +3414,6 @@ const ms = {
     count_as_expense_hint:
       'Apabila dimatikan, perbelanjaan yang boleh dituntut dan wang pulangnya tidak masuk ke jumlah perbelanjaan.',
     pending_title: 'Menunggu dibayar balik',
-    export: 'Eksport',
     export_label: 'Eksport tuntutan tertunda sebagai hamparan',
     settled_title: 'Sudah dibayar balik',
     settings_title: 'Tetapan bayaran balik',

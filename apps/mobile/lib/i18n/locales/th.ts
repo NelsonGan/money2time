@@ -3328,7 +3328,6 @@ const th = {
     count_as_expense_label: 'นับเป็นรายจ่าย',
     count_as_expense_hint: 'ปิดไว้ รายจ่ายที่เบิกคืนได้และเงินที่ได้คืนจะไม่เข้ายอดรายจ่าย',
     pending_title: 'รอเงินคืน',
-    export: 'ส่งออก',
     export_label: 'ส่งออกรายการเบิกที่รออยู่เป็นสเปรดชีต',
     settled_title: 'ได้คืนแล้ว',
     settings_title: 'ตั้งค่าการเบิกคืน',

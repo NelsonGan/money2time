@@ -3383,7 +3383,6 @@ const en = {
     count_as_expense_hint:
       'Off, reimbursable expenses and their refunds stay out of expense totals.',
     pending_title: 'Waiting to come back',
-    export: 'Export',
     export_label: 'Export pending claims as a spreadsheet',
     settled_title: 'Paid back',
     settings_title: 'Reimbursement settings',

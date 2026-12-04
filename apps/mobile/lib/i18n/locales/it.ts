@@ -3410,7 +3410,6 @@ const it = {
     count_as_expense_hint:
       'Disattivo: le spese rimborsabili e i loro rimborsi restano fuori dai totali di spesa.',
     pending_title: 'In attesa di rientro',
-    export: 'Esporta',
     export_label: 'Esporta i rimborsi in attesa come foglio di calcolo',
     settled_title: 'Rimborsato',
     settings_title: 'Impostazioni rimborsi',

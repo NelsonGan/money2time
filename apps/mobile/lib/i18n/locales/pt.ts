@@ -3414,7 +3414,6 @@ const pt = {
     count_as_expense_hint:
       'Desativado: as despesas reembolsáveis e seus reembolsos ficam fora dos totais de despesa.',
     pending_title: 'Aguardando reembolso',
-    export: 'Exportar',
     export_label: 'Exportar reembolsos pendentes como planilha',
     settled_title: 'Devolvido',
     settings_title: 'Configurações de reembolsos',

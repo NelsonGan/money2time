@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { reportError } from '~/services/errorReporting';
@@ -18,6 +19,19 @@ export function BillDueReminderSync() {
   const { transactions, accountBalances } = useTransactions();
   const enabled = notificationPrefs.billDue.enabled;
 
+  // Counts returns to the foreground. Nothing in the data changes when a day
+  // passes (a statement closes, a reminder fires) or when notifications are
+  // allowed in the system settings or another reminder's prompt, so each
+  // return works the reminders out again from today; an unchanged set does
+  // not reschedule.
+  const [foregroundCount, setForegroundCount] = useState(0);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setForegroundCount((count) => count + 1);
+    });
+    return () => subscription.remove();
+  }, []);
+
   const reminders = useMemo(() => {
     if (isLoading || !enabled) return [];
     const now = new Date();
@@ -36,18 +50,28 @@ export function BillDueReminderSync() {
       if (reminder) next.push(reminder);
     }
     return next;
-    // getTransactionsByAccount is identity-stable; `transactions` signals the data changed.
+    // getTransactionsByAccount is identity-stable; `transactions` signals the data changed,
+    // and `foregroundCount` that today may have.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountBalances, accounts, enabled, getTransactionsByAccount, isLoading, transactions]);
+  }, [
+    accountBalances,
+    accounts,
+    enabled,
+    foregroundCount,
+    getTransactionsByAccount,
+    isLoading,
+    transactions,
+  ]);
 
   const locale = settings?.locale;
+  const ledgerId = settings?.activeLedgerId;
   useEffect(() => {
-    if (isLoading) return;
-    syncBillDueReminders(reminders, enabled).catch((error: unknown) =>
+    if (isLoading || !ledgerId) return;
+    syncBillDueReminders(ledgerId, reminders, enabled).catch((error: unknown) =>
       reportError(error, { scope: 'notifications' }),
     );
     // The locale is read inside, through I18n, for the reminders' text.
-  }, [enabled, isLoading, locale, reminders]);
+  }, [enabled, isLoading, ledgerId, locale, reminders]);
 
   return null;
 }

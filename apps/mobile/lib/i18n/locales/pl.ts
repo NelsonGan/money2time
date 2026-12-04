@@ -3403,7 +3403,6 @@ const pl = {
     count_as_expense_label: 'Licz jako wydatek',
     count_as_expense_hint: 'Wyłączone: wydatki do zwrotu i ich zwroty nie wchodzą do sum wydatków.',
     pending_title: 'Czeka na zwrot',
-    export: 'Eksportuj',
     export_label: 'Eksportuj oczekujące zwroty jako arkusz',
     settled_title: 'Zwrócone',
     settings_title: 'Ustawienia zwrotów',

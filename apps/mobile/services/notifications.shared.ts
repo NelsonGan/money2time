@@ -40,13 +40,19 @@ export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
 /**
- * Card bill reminders are one notification per card, `m2t-bill-due-<accountId>`,
- * so a sync can find and cancel the ones whose card no longer needs one.
+ * Card bill reminders are one notification per card,
+ * `m2t-bill-due-<ledgerId>:<accountId>`. A sync sees only the open ledger's
+ * cards, so it finds and cancels that ledger's stale ones by the ledger's
+ * prefix and leaves every other ledger's reminders alone.
  */
-export const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
+const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
 
-export function billDueReminderId(accountId: string): string {
-  return `${BILL_DUE_ID_PREFIX}${accountId}`;
+export function billDueLedgerPrefix(ledgerId: string): string {
+  return `${BILL_DUE_ID_PREFIX}${ledgerId}:`;
+}
+
+export function billDueReminderId(ledgerId: string, accountId: string): string {
+  return `${billDueLedgerPrefix(ledgerId)}${accountId}`;
 }
 
 /** One card's bill reminder, ready to schedule. */

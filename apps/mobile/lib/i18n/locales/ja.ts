@@ -3371,7 +3371,6 @@ const ja = {
     count_as_expense_label: '支出として数える',
     count_as_expense_hint: 'オフのとき、立て替えの支出と返金はどの支出合計にも入りません。',
     pending_title: '返金待ち',
-    export: '書き出す',
     export_label: '未精算の立替をスプレッドシートで書き出す',
     settled_title: '返金済み',
     settings_title: '立て替えの設定',

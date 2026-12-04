@@ -11,20 +11,21 @@ import type { BillDueReminder } from './lib/billDueReminders';
 
 /**
  * Keeps one reminder per credit card, the day before its next bill is due, in
- * step with the cards. `BillDueReminderSync` calls it whenever a card, a
- * balance or the setting changes, so a paid bill drops its reminder and a new
- * statement gets one.
+ * step with the cards. `BillDueReminderSync` calls it for the open ledger
+ * whenever a card, a balance or the setting changes, so a paid bill drops its
+ * reminder and a new statement gets one. Each ledger's reminders are kept
+ * apart, so opening another ledger leaves them scheduled.
  */
 
-/** What was last scheduled, so an unchanged set does not reschedule. */
-let scheduledKey: string | null = null;
+/** What was last scheduled for each ledger, so an unchanged set does not reschedule. */
+const scheduledKeys = new Map<string, string>();
 
 /**
  * Forget what was scheduled, for a caller that cancelled every notification
  * (a full data reset), so the next sync schedules the reminders again.
  */
 export function forgetScheduledBillDueReminders(): void {
-  scheduledKey = null;
+  scheduledKeys.clear();
 }
 
 function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderRequest {
@@ -39,7 +40,26 @@ function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderReque
   };
 }
 
-export async function syncBillDueReminders(
+/**
+ * The sync in flight. Each sync waits for the one before it: two that overlap
+ * (a write updates the rows, then the balances, a render apart) could
+ * otherwise finish out of order and leave the older set scheduled, such as a
+ * reminder for a bill just paid, with nothing left to correct it.
+ */
+let pendingSync: Promise<void> = Promise.resolve();
+
+export function syncBillDueReminders(
+  ledgerId: string,
+  reminders: readonly BillDueReminder[],
+  enabled: boolean,
+): Promise<void> {
+  const run = pendingSync.then(() => runBillDueReminderSync(ledgerId, reminders, enabled));
+  pendingSync = run.catch(() => undefined);
+  return run;
+}
+
+async function runBillDueReminderSync(
+  ledgerId: string,
   reminders: readonly BillDueReminder[],
   enabled: boolean,
 ): Promise<void> {
@@ -55,7 +75,7 @@ export async function syncBillDueReminders(
       request.body,
     ]),
   );
-  if (key === scheduledKey) return;
-  await scheduleBillDueReminders(requests);
-  scheduledKey = key;
+  if (key === scheduledKeys.get(ledgerId)) return;
+  await scheduleBillDueReminders(ledgerId, requests);
+  scheduledKeys.set(ledgerId, key);
 }

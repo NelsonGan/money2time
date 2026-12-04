@@ -59,9 +59,10 @@ export function reimbursementExportFileName(now: Date): string {
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+/** Whether the file reached the share sheet (false where sharing is unavailable). */
 export async function exportPendingReimbursements(
   pending: readonly TransactionWithRelations[],
-): Promise<void> {
+): Promise<boolean> {
   const title = I18n.t('reimbursements.title');
   const bytes = buildXlsx([buildReimbursementSheet(pending, excelExportLabels(), title)]);
   const file = new File(Paths.cache, reimbursementExportFileName(new Date()));
@@ -76,7 +77,8 @@ export async function exportPendingReimbursements(
         UTI: 'org.openxmlformats.spreadsheetml.sheet',
       }),
     );
-  } else {
-    file.delete();
+    return true;
   }
+  file.delete();
+  return false;
 }
