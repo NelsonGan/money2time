@@ -3,15 +3,15 @@ import type { TaxProfile } from '../types';
 
 /**
  * The reminders a set of profiles asks for, as plain data: Tax Relief's
- * notifications are scheduled from this list (`hooks/useTaxReminderSync`).
+ * notifications are scheduled from this list (`services/taxReminders`).
  * For each return still to file:
  * - `year_end`: 1 December of the year, to claim what still fits before it
  *   ends (what is paid by 31 December counts);
  * - `season`: the day filing opens;
  * - `due`: two weeks and three days before the deadline;
  * - `deadline`: three days before each instalment or revision date.
- * Only dates after `today`, at 9am, soonest first, at most `limit` of them
- * (iOS keeps 64 scheduled notifications for the whole app).
+ * Only days after `today` (each fires at 9am), soonest first, at most `limit`
+ * of them (iOS keeps 64 scheduled notifications for the whole app).
  */
 export type TaxReminderKind = 'year_end' | 'season' | 'due' | 'deadline';
 

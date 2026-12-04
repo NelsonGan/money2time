@@ -7,6 +7,8 @@ import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 
+import { parseTaxAmount } from '../lib/format';
+
 interface TaxAmountSheetProps {
   visible: boolean;
   currency: string;
@@ -39,12 +41,8 @@ export function TaxAmountSheet({
     setLabel(initialLabel ?? '');
   }, [initialAmount, initialLabel, visible]);
 
-  const parsed = Number(amountText.replace(',', '.'));
-  const valid =
-    amountText.trim() !== '' &&
-    Number.isFinite(parsed) &&
-    parsed > 0 &&
-    (!withLabel || !!label.trim());
+  const parsed = parseTaxAmount(amountText);
+  const valid = parsed > 0 && (!withLabel || !!label.trim());
 
   const save = () => {
     if (!valid) return;

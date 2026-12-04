@@ -49,7 +49,8 @@ export const YA2026: MalaysiaYearTable = {
   postnatal: null,
   breastfeedingInMedical: null,
 
-  parentsMedical: 8_000,
+  // s46(1)(c): check-ups, vaccines included, up to RM1,000 of the RM8,000.
+  parents: { cap: 8_000, checkup: 1_000 },
   disabilityEquipment: 6_000,
   education: {
     cap: 7_000,
@@ -66,6 +67,7 @@ export const YA2026: MalaysiaYearTable = {
   sustainability: 2_500,
   homeLoanInterest: { upTo500k: 7_000, upTo750k: 5_000 },
 
+  // s44(6), (11B), (11C), (11D) together; gifts to the government count in full.
   donationShare: 0.1,
   rebate: { threshold: 35_000, amount: 400 },
 };

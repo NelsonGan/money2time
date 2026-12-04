@@ -4,13 +4,13 @@ import { YA2026 } from './ya2026';
 /**
  * YA2027 (income earned in 2027, filed in 2028): YA2026 with Budget 2027's
  * changes. Proposed until the Finance Bill 2026 (passed the Dewan Rakyat on
- * 1 Dec 2026) is gazetted; then set `status` to 'enacted'.
+ * 30 Nov 2026) is gazetted; then set `status` to 'enacted'.
  */
 export const YA2027: MalaysiaYearTable = {
   ...YA2026,
   year: 2027,
   status: 'proposed',
-  source: "Budget 2027 and the Finance Bill 2026, as HASiL's Budget 2027 seminar slides present it",
+  source: 'Budget 2027 and the Finance Bill 2026 as tabled (clauses 6, 12 and 35)',
   // 19% to 18% (RM70k-100k), 25% to 24% (RM100k-150k), 30% from RM1m.
   bands: [
     { upTo: 5_000, rate: 0 },
@@ -42,5 +42,7 @@ export const YA2027: MalaysiaYearTable = {
   // Adds AI subscriptions and pet costs; drops upskilling courses.
   lifestyle: { cap: 2_500, copyKey: 'lifestyle_2027' },
   sportsShoes: 300,
+  // Carer costs no longer need a doctor's certification.
+  parents: { ...YA2026.parents, copyKey: 'parents_medical_2027' },
   breastfeedingStandalone: null,
 };

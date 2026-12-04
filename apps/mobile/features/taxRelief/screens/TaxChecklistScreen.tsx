@@ -17,7 +17,7 @@ import { nowIso } from '~/utils/id';
 
 import { TaxSectionLabel } from '../components/TaxUi';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
-import { useTaxRemindersSetting, useTaxReminderSync } from '../hooks/useTaxReminders';
+import { useTaxRemindersSetting } from '../hooks/useTaxReminders';
 import { formatTaxDate } from '../lib/format';
 import { filingSummaryText } from '../lib/summary';
 
@@ -38,7 +38,6 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
   const { updateTaxProfile } = useApp();
   const view = useTaxProfileView(profileId);
   const [remindersOn, setRemindersOn] = useTaxRemindersSetting();
-  useTaxReminderSync();
   const today = dayKeyFromDateLocal(new Date());
 
   if (!view) {

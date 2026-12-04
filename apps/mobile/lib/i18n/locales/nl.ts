@@ -3567,7 +3567,7 @@ const nl = {
       other: 'Overig',
       other_income: 'Overig belastbaar inkomen',
       other_info:
-        'Dividend boven het vrijgestelde bedrag, royalty’s en ander belastbaar inkomen. Bankrente is vrijgesteld.',
+        'Royalty’s, rente die niet vrijgesteld is en ander belastbaar inkomen. Laat Maleisische dividenden weg: die zijn belastingvrij tot RM100,000 en worden daarboven met een vast tarief van 2% belast. Bankrente is vrijgesteld.',
       instalments: 'Betaalde CP500-termijnen',
       estimate: 'Schatting',
       total_income: 'Totaal inkomen',
@@ -3592,12 +3592,11 @@ const nl = {
       form_b: 'Formulier B: inwoner met bedrijfsinkomsten',
       due: 'Aangifte uiterlijk {{date}}',
       grace: 'Aangifte via e-Filing is meestal toegestaan tot {{date}}.',
-      deadlines: 'Termijnen',
+      deadlines: 'Als LHDN je een CP500 stuurde',
       cp500_instalment: 'CP500-termijn {{n}} van 6',
-      cp502_first: 'Laatste dag om CP500 aan te passen (CP502)',
-      cp502_second: 'Laatste dag voor een tweede aanpassing van CP500',
+      cp502_first: 'Eerste aanpassing van CP500 (CP502), als je twee keer mag aanpassen',
+      cp502_second: 'Laatste dag om CP500 aan te passen (CP502)',
       gather: 'Wat je nodig hebt',
-      summary: 'Samenvatting aangifte',
       copy_summary: 'Samenvatting aangifte kopiëren',
       copied: 'Samenvatting aangifte gekopieerd',
       summary_header: '{{name}} · {{year}} · Formulier {{form}}',
@@ -3615,7 +3614,8 @@ const nl = {
       mark_unfiled: 'Markeren als nog niet ingediend',
     },
     checklist: {
-      ea_form: 'EA-formulier voor {{year}} van elke werkgever (salaris, PCB, EPF en SOCSO).',
+      ea_form:
+        'EA-formulier (EC voor ambtenaren) voor {{year}} van elke werkgever: salaris, PCB, EPF en SOCSO.',
       statements: 'Jaaroverzichten van EPF, verzekeringen, PRS en SSPN.',
       business_records: 'Administratie van bedrijfsinkomsten en -kosten, met bonnen en facturen.',
       rental:
@@ -3625,11 +3625,9 @@ const nl = {
         'Je claimt aftrek voor je partner: bewaar je huwelijksakte en de gegevens van je partner.',
       spouse_separate: 'Spreek met je partner af wie elk kind, kinderopvang en SSPN claimt.',
       mtd_final:
-        'PCB kan je definitieve belasting zijn, maar je krijgt deze aftrekposten en een teruggave alleen als je aangifte doet.',
-      e_invoice:
-        'Bonnen volstaan. Een e-factuur met je IC-nummer helpt LHDN je aangifte vooraf in te vullen.',
-      keep_records: 'Bewaar bonnen en overzichten 7 jaar.',
-      efiling: 'Doe aangifte met formulier {{form}} online via MyTax (mytax.hasil.gov.my).',
+        'Met één werkgever het hele jaar kan PCB je definitieve belasting zijn als je geen aangifte doet. Claim deze aftrekposten via je werkgever (formulier TP1), of doe aangifte om ze te claimen en een eventuele teruggave te krijgen.',
+      e_invoice: 'Bonnen volstaan om te claimen. Je hebt geen e-factuur nodig.',
+      keep_records: 'Bewaar bonnen en overzichten 7 jaar na het jaar waarin je aangifte doet.',
     },
     setup: {
       title: 'Nieuw belastingprofiel',
@@ -3683,13 +3681,15 @@ const nl = {
       assessment_info:
         'Bij gezamenlijke aanslag worden beide inkomens in één aangifte opgenomen, op naam van één partner. Die partner claimt dan de partneraftrek.',
       spouse_oku_q: 'Heeft je partner een OKU-kaart?',
-      alimony_q: 'Betaal je alimentatie op grond van een formele overeenkomst?',
+      alimony_q: 'Betaal je alimentatie aan een ex-vrouw?',
+      alimony_info:
+        'Op grond van een formele overeenkomst of rechterlijke uitspraak. Vrijwillige betalingen tellen niet.',
       children_q: 'Kinderen die je claimt',
       children_info:
         'Tel elk kind één keer, in de groep die past. Een kind met een inkomen boven de aftrek telt niet mee.',
       child_under18: 'Onder 18',
       child_pre_u: '18+ in A-Level of matriculatie',
-      child_higher: '18+ in diploma of bachelor',
+      child_higher: '18+ in diploma of bachelor (bachelor als in het buitenland)',
       child_disabled: 'Met een beperking',
       child_disabled_studying: 'Met een beperking, in diploma of bachelor',
       youngest_q: 'Leeftijd van je jongste kind',
@@ -3697,12 +3697,12 @@ const nl = {
       youngest_upTo12: '3 tot 12',
       youngest_upTo18: '13 tot 18',
       youngest_older: 'Ouder dan 18',
-      half_share_q: 'Deel je de kosten van de kinderen met iemand bij wie je niet woont?',
+      half_share_q: 'Claimt iemand anders, zoals een ex-partner, deze kinderen ook?',
       half_share_info: 'Jullie claimen dan elk de helft van de kinderaftrek.',
       more_title: 'Nog een paar vragen',
       more_subtitle: 'Hiermee vind je aftrekposten die vaak gemist worden.',
       parents_q: 'Betaal je voor ouders of grootouders die in Maleisië wonen?',
-      home_q: 'Je eerste woning gekocht in 2025 tot 2027?',
+      home_q: 'Maleisisch staatsburger die in 2025 tot 2027 een eerste woning kocht?',
       home_none: 'Nee',
       home_upTo500k: 'Ja, tot RM500k',
       home_upTo750k: 'Ja, RM500k tot RM750k',
@@ -3726,11 +3726,15 @@ const nl = {
       },
       education: {
         title: 'Onderwijs',
-        info: 'Je eigen onderwijskosten en cursussen delen één limiet van {{cap}}.',
+        info: 'Onderwijskosten en cursussen delen één limiet van {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Sportuitgaven delen één limiet van {{cap}}.',
+      },
+      parents: {
+        title: 'Ouders',
+        info: 'De medische en zorgkosten van je ouders delen één limiet van {{cap}}. Check-ups en vaccins tellen mee tot hun eigen limiet daarbinnen.',
       },
     },
     lines: {
@@ -3744,11 +3748,12 @@ const nl = {
       },
       spouse: {
         title: 'Partner',
-        info: 'Voor een partner zonder inkomen, of als je gezamenlijk aangifte doet. Niet als je partner meer dan RM4,000 in het buitenland verdiende.',
+        info: 'Voor een partner zonder inkomen, of als je gezamenlijk aangifte doet. Niet als je partner meer dan RM4,000 in het buitenland verdiende (tenzij je partner een beperking heeft).',
       },
       alimony: {
         title: 'Alimentatie aan ex-vrouw',
-        info: 'Betalingen op grond van een formele overeenkomst of rechterlijke uitspraak. Deelt een limiet met de partneraftrek.',
+        info: 'Wat je betaalde op grond van een formele overeenkomst of rechterlijke uitspraak. Deelt een limiet met de partneraftrek, dus het telt alleen als je die niet claimt.',
+        examples: 'Rechterlijke uitspraak · Scheidingsovereenkomst',
       },
       disabled_spouse: {
         title: 'Partner met een beperking',
@@ -3765,8 +3770,8 @@ const nl = {
       },
       life_insurance: {
         title: 'Levensverzekering en takaful',
-        info: 'Premies voor een levensverzekering of familietakaful voor jezelf, je partner of je kind. Deelt een limiet met EPF.',
-        examples: 'Levenspolis · Familietakaful',
+        info: 'Premies voor een levensverzekering of familietakaful voor jezelf, je partner of je kind, en vrijwillige EPF-bijstortingen boven de limiet van de EPF-regel. Deelt een limiet met EPF.',
+        examples: 'Levenspolis · Familietakaful · Vrijwillige EPF-bijstorting',
       },
       prs: {
         title: 'Privé-pensioenregeling',
@@ -3790,7 +3795,7 @@ const nl = {
       },
       sspn: {
         title: 'SSPN-sparen',
-        info: 'Netto stortingen op SSPN voor de opleiding van je kind: stortingen in het jaar min opnames. Alleen de storter claimt.',
+        info: 'Netto stortingen op SSPN voor de opleiding van je kind: stortingen in het jaar min opnames. Opnames voor de hogere opleiding van je kind tellen niet mee. Alleen de storter claimt.',
         examples: 'SSPN-overzicht',
       },
       medical_serious: {
@@ -3830,7 +3835,7 @@ const nl = {
       },
       breastfeeding: {
         title: 'Borstvoedingsspullen',
-        info: 'Voor een moeder met een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas.',
+        info: 'Voor een werkende moeder met een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas. Niet als je gezamenlijk aangifte doet op naam van je man.',
         examples: 'Borstkolf · Koelelementen · Melkzakjes · Koeltas',
       },
       breastfeeding_medical: {
@@ -3840,8 +3845,18 @@ const nl = {
       },
       parents_medical: {
         title: 'Medisch en zorg voor ouders',
-        info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg voor ouders of grootouders in Maleisië, met een verklaring van een arts. Check-ups en vaccins tellen ook mee.',
-        examples: 'Behandeling · Verzorger · Check-up · Verpleeghuis',
+        info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen, met een verklaring van een arts.',
+        examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+      },
+      parents_medical_2027: {
+        title: 'Medisch en zorg voor ouders',
+        info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen. Behandeling vraagt een verklaring van een arts; kosten van een verzorger niet.',
+        examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+      },
+      parents_checkup: {
+        title: 'Check-ups en vaccins voor ouders',
+        info: 'Volledige medische check-ups en vaccins voor je ouders. Deelt de limiet voor ouders.',
+        examples: 'Gezondheidscheck · Bloedonderzoek · Griepprik',
       },
       disability_equipment: {
         title: 'Hulpmiddelen bij beperking',
@@ -3870,17 +3885,17 @@ const nl = {
       },
       education_course: {
         title: 'Cursussen en bijles voor kinderen',
-        info: 'Elke cursus of bijscholing voor jou of je partner, of de lessen van je kind in STEM, kunst, talen of religie. Deelt de studielimiet.',
+        info: 'Cursussen, trainingen of lessen die niet met je werk te maken hebben, voor jou of je partner, of lessen of bijles van je kind in STEM, kunst, talen of religie. Deelt de studielimiet.',
         examples: 'Korte cursus · Taalles · Programmeerles · Bijles',
       },
       lifestyle: {
         title: 'Levensstijl',
-        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam en cursussen voor zelfontwikkeling.',
+        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam en cursussen voor zelfontwikkeling die je volgt.',
         examples: 'Boeken · Telefoon en computer · Internet · Cursussen',
       },
       lifestyle_2027: {
         title: 'Levensstijl',
-        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam, abonnementen op AI-apps, en het adopteren, vaccineren of steriliseren van een huisdier.',
+        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internet en abonnementen op AI-apps op jouw naam, een huisdier adopteren uit een erkend asiel, en vaccins of sterilisatie van een huisdier door een dierenarts.',
         examples: 'Boeken · Telefoon en computer · Internet · AI-apps · Huisdieren',
       },
       sports: {
@@ -3900,17 +3915,17 @@ const nl = {
       },
       childcare: {
         title: 'Kinderopvang',
-        info: 'Kosten bij een geregistreerde TASKA, TADIKA, crèche of naschoolse opvang voor een kind van 12 of jonger. Slechts één ouder claimt.',
+        info: 'Kosten bij een geregistreerde TASKA of TADIKA voor een kind van 6 of jonger, of een geregistreerde crèche of opvangcentrum voor een kind van 12 of jonger. Bij apart aangifte doen claimt slechts één van jullie.',
         examples: 'TASKA · TADIKA · Crèche · Opvangcentrum',
       },
       sustainability: {
         title: 'EV-laden en groen huis',
-        info: 'Installatie, huur of abonnement van een EV-lader en laadkosten, een composteerder of afvalmaler voor etensresten, en een camera voor thuis. Niet voor zakelijk gebruik.',
-        examples: 'EV-laden · Composteerder · Afvalmaler · Thuiscamera',
+        info: 'Een EV-lader kopen, installeren of huren, of een EV-laadabonnement, voor je eigen auto; een composteerder of afvalmaler voor etensresten; en een camera voor thuis. Niet voor zakelijk gebruik.',
+        examples: 'EV-lader · Laadabonnement · Composteerder · Thuiscamera',
       },
       home_loan_interest: {
         title: 'Rente op lening eerste woning',
-        info: 'Rente op de lening voor je eerste woning, gekocht met een overeenkomst uit 2025 tot 2027. Gebruik het leningoverzicht van je bank.',
+        info: 'Voor Maleisische staatsburgers: rente op de lening voor je eerste woning, gekocht met een overeenkomst uit 2025 tot 2027. Niet als je de woning verhuurt. Gebruik het leningoverzicht van je bank.',
         examples: 'Leningoverzicht',
       },
       business_income: {
@@ -3934,9 +3949,14 @@ const nl = {
         examples: 'Onroerendzaakbelasting · Grondrente · Verzekering · Reparaties',
       },
       donations: {
-        title: 'Giften',
-        info: 'Giften aan de overheid of erkende instellingen met een officiële bon. Erkende instanties tellen mee tot 10% van je inkomen.',
-        examples: 'Erkend goed doel · Overheidsfonds · Wakaf',
+        title: 'Giften aan erkende instanties',
+        info: 'Giften aan erkende goede doelen, erkende sport- of nationale projecten en wakaf, met een officiële bon. Samen tellen ze mee tot 10% van je inkomen.',
+        examples: 'Erkend goed doel · Wakaf · Sportorganisatie',
+      },
+      donations_government: {
+        title: 'Giften aan de overheid',
+        info: 'Geldgiften aan de federale overheid, een deelstaat of een lokaal bestuur, met een officiële bon. Ze tellen volledig mee.',
+        examples: 'Overheidsfonds · Deelstaatfonds · Gemeenteraad',
       },
       zakat: {
         title: 'Zakat en fitrah',
@@ -3957,7 +3977,7 @@ const nl = {
     },
     guide: {
       my_sign_in:
-        'Log in bij MyTax met je IC-nummer. Voor het eerst? Vraag je e-Filing-PIN online aan of bij een LHDN-kantoor.',
+        'Log in bij MyTax met je IC-nummer. Voor het eerst? Vraag een digitaal certificaat aan in MyTax: e-KYC in de MyTax-app, of e-CP55D op het web.',
       my_open_form: 'Open e-Filing en kies e-{{form}} voor YA{{year}}.',
       my_income: 'Vul je inkomen in van je EA-formulier, en bij Form B ook je bedrijfsboekhouding.',
       my_reliefs: 'Voer elke aftrek, gift en zakat in vanuit de samenvatting hieronder.',

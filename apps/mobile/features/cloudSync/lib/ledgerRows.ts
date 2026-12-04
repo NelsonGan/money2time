@@ -5,7 +5,10 @@
 // Root tables carry `ledger_id`. Child tables carry no ledger of their own and
 // follow their parent row (as lib/repositories/ledgersRepository.ts deletes
 // them), and the `ledgers` row is the ledger itself. Every other synced table
-// (settings, wage months, exchange rates) is the user's own.
+// (settings, wage months, exchange rates) is the user's own. So are Tax
+// Relief's profiles and claims: they carry a `ledger_id` for the app to list
+// them by ledger, but a tax return is one person's, so they always sync on the
+// personal channel, never into a shared ledger's database.
 
 import { GROUP_SYNC_TABLES, type SyncTable } from './syncTables';
 
@@ -19,8 +22,9 @@ export const PERSONAL_CHANNEL = 'personal';
 export const NO_CHANNEL = 'none';
 
 /**
- * Synced tables with a `ledger_id` column: `LEDGER_TABLES` minus the unsynced
- * captures, and the tables of a shared album's group.
+ * Synced tables whose `ledger_id` routes them: `LEDGER_TABLES` minus the
+ * unsynced captures and `tax_profiles`, and the tables of a shared album's
+ * group.
  */
 export const LEDGER_ROOT_SYNC_TABLES: ReadonlySet<SyncTable> = new Set<SyncTable>([
   'account_groups',
@@ -33,7 +37,6 @@ export const LEDGER_ROOT_SYNC_TABLES: ReadonlySet<SyncTable> = new Set<SyncTable
   'budget_templates',
   'monthly_budgets',
   'ledger_profiles',
-  'tax_profiles',
   // A shared album's group: `ledger_id` holds the group's id (the album's
   // id), so its rows route to the group's own database. No ledger has that id.
   ...GROUP_SYNC_TABLES,
@@ -48,7 +51,6 @@ export const LEDGER_CHILD_SYNC_TABLES: Readonly<Partial<Record<SyncTable, [strin
   monthly_budget_categories: ['budget_id', 'monthly_budgets'],
   receipt_split_items: ['receipt_split_id', 'receipt_splits'],
   receipt_split_item_shares: ['receipt_split_id', 'receipt_splits'],
-  tax_claims: ['profile_id', 'tax_profiles'],
 };
 
 /** Whether rows of `table` can belong to a ledger (and so to a shared one). */

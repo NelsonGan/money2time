@@ -345,11 +345,13 @@ describe('review fixes', () => {
     ).toBe(0);
   });
 
-  it('only halves child relief and adds a disabled spouse’s equipment for the right marital status', () => {
+  it('halves child relief when someone else claims the child, and adds a disabled spouse’s equipment only when married', () => {
     const children = { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 2 };
+    // s48(4): a married parent whose former spouse claims the same children.
     expect(
       childReliefAmount(YA2026, answers({ marital: 'married', children, childHalfShare: true })),
-    ).toBe(4_000);
+    ).toBe(2_000);
+    expect(childReliefAmount(YA2026, answers({ marital: 'married', children }))).toBe(4_000);
     expect(keys(answers({ marital: 'single', spouseDisabled: true }))).not.toContain(
       'disability_equipment',
     );
@@ -466,5 +468,94 @@ describe('reminders', () => {
     expect(plan).toHaveLength(3);
     expect(plan.every((reminder) => reminder.day > '2027-03-02')).toBe(true);
     expect(plan[0]?.id).toBe('m2t-tax-p1-due-14');
+  });
+});
+
+describe('checked against LHDN (ITA 1967, PR 5/2026, Finance Bill 2026)', () => {
+  const lineOf = (a: MalaysiaAnswers, key: string, table = YA2026) =>
+    malaysiaRules(table, a).lines.find((line) => line.key === key);
+
+  it('gives disabled spouse relief only with spouse relief (s47(1)(b), s47(4))', () => {
+    const separate = answers({ marital: 'married', spouseDisabled: true });
+    expect(keys(separate)).not.toContain('disabled_spouse');
+    expect(keys(separate)).toContain('disability_equipment');
+    expect(keys({ ...separate, spouseIncome: 'none' })).toContain('disabled_spouse');
+    expect(keys({ ...separate, spouseIncome: 'has_income', assessment: 'joint' })).toContain(
+      'disabled_spouse',
+    );
+  });
+
+  it('counts alimony paid, within RM4,000, only without spouse relief (s47(2)-(3))', () => {
+    const alimony = lineOf(answers({ marital: 'divorced', alimony: true }), 'alimony');
+    expect(alimony).toMatchObject({ kind: 'statement', cap: 4_000 });
+    expect(keys(answers({ marital: 'married', alimony: true }))).toContain('alimony');
+    expect(
+      keys(answers({ marital: 'married', spouseIncome: 'none', alimony: true })),
+    ).not.toContain('alimony');
+    const rules = malaysiaRules(YA2026, answers({ marital: 'divorced', alimony: true }));
+    const estimate = estimateTax(rules, new Map([['alimony', 6_000]]), income({ salary: 50_000 }));
+    expect(estimate.lines.find((r) => r.line.key === 'alimony')?.allowed).toBe(4_000);
+  });
+
+  it('gives the second RM400 rebate for alimony too (s6A(2)(b))', () => {
+    const rules = malaysiaRules(YA2026, answers({ marital: 'divorced', alimony: true }));
+    // 46,000 - 9,000 individual - 2,000 alimony = 35,000 chargeable: RM600 tax.
+    const estimate = estimateTax(rules, new Map([['alimony', 2_000]]), income({ salary: 46_000 }));
+    expect(estimate.chargeableIncome).toBe(35_000);
+    expect(estimate.tax).toBe(600);
+    expect(estimate.taxPayable).toBe(0);
+    const single = malaysiaRules(YA2026, answers());
+    const alone = estimateTax(single, new Map([['lifestyle', 2_000]]), income({ salary: 46_000 }));
+    expect(alone.taxPayable).toBe(200);
+  });
+
+  it('counts gifts to the government in full, approved bodies up to 10% (s44)', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['donations', 20_000],
+        ['donations_government', 5_000],
+      ]),
+      income({ salary: 100_000 }),
+    );
+    expect(estimate.donations).toBe(15_000);
+  });
+
+  it('caps parents’ check-ups at RM1,000 within the RM8,000 (s46(1)(c))', () => {
+    const rules = malaysiaRules(YA2026, answers({ parents: true }));
+    expect(rules.groups).toContainEqual(expect.objectContaining({ key: 'parents', cap: 8_000 }));
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['parents_medical', 7_500],
+        ['parents_checkup', 3_000],
+      ]),
+      income({ salary: 80_000 }),
+    );
+    const allowed = (key: string) => estimate.lines.find((r) => r.line.key === key)?.allowed;
+    expect(allowed('parents_medical')).toBe(7_500);
+    expect(allowed('parents_checkup')).toBe(500);
+    // YA2027: carer costs need no certification, so the copy differs.
+    expect(lineOf(answers({ parents: true }), 'parents_medical', YA2027)?.copyKey).toBe(
+      'parents_medical_2027',
+    );
+  });
+
+  it('says PCB can be final tax only under separate assessment', () => {
+    const keysOf = (a: MalaysiaAnswers) =>
+      malaysiaFiling(2026, a).checklist.map((item) => item.key);
+    expect(keysOf(answers())).toContain('tax_relief.checklist.mtd_final');
+    expect(
+      keysOf(answers({ marital: 'married', spouseIncome: 'has_income', assessment: 'joint' })),
+    ).not.toContain('tax_relief.checklist.mtd_final');
+  });
+
+  it('does not treat a joint answer as joint once the spouse has no income', () => {
+    const rules = malaysiaRules(
+      YA2026,
+      answers({ marital: 'married', spouseIncome: 'none', assessment: 'joint' }),
+    );
+    expect(rules.joint).toBe(false);
   });
 });

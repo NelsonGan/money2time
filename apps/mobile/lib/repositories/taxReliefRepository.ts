@@ -97,6 +97,17 @@ class TaxReliefRepository {
       .map(toTaxProfile);
   }
 
+  /** Every ledger's live profiles (for reminders, which cover them all). */
+  listAllProfiles(): TaxProfile[] {
+    return getDb()
+      .select()
+      .from(taxProfilesTable)
+      .where(isNull(taxProfilesTable.deletedAt))
+      .orderBy(taxProfilesTable.year, taxProfilesTable.sortOrder, taxProfilesTable.createdAt)
+      .all()
+      .map(toTaxProfile);
+  }
+
   /** The live claims of the open ledger's live profiles. */
   listClaims(): TaxClaim[] {
     const profileIds = this.listProfiles().map((profile) => profile.id);

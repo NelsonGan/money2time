@@ -6,7 +6,7 @@ import { taxReliefRepository } from '~/lib/repositories/taxReliefRepository';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// Tax profiles and their claims on real SQLite (migration 100): an entry
+// Tax profiles and their claims on real SQLite (migration 102): an entry
 // counts toward one line of a profile, claiming it again moves it, and a
 // profile takes its claims with it.
 

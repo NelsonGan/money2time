@@ -2,6 +2,7 @@ import type { NavigationContainerRefWithCurrent } from '@react-navigation/native
 import { Keyboard, Linking } from 'react-native';
 
 import { whenAppUnlocked } from '~/features/settings/lib/appLockState';
+import { selectTaxProfile } from '~/features/taxRelief/lib/selectedProfile';
 import { getTutorial } from '~/features/tutorials/content/tutorials';
 import { clampSessionHours } from '~/features/widgets/lib/liveEarnings';
 import type { RootStackParamList } from '~/navigation/rootStack';
@@ -192,8 +193,10 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     return true;
   }
 
-  // `money2time://tax-relief` — a Tax Relief reminder.
+  // `money2time://tax-relief?profile=<id>` — a Tax Relief reminder, opening
+  // on the return it is about (when that return is in the open ledger).
   if (parsed.action === 'tax-relief') {
+    if (parsed.params.profile) selectTaxProfile(parsed.params.profile);
     runDeepLinkNavigation(navigationRef, null, () => {
       requestOpenTab('settings');
       requestOpenSettingsScreen('TaxRelief');

@@ -3537,7 +3537,7 @@ const pl = {
       other: 'Inne',
       other_income: 'Inny dochód podlegający opodatkowaniu',
       other_info:
-        'Dywidendy ponad kwotę zwolnioną, tantiemy i każdy inny dochód podlegający opodatkowaniu. Odsetki bankowe są zwolnione.',
+        'Tantiemy, odsetki, które nie są zwolnione, i każdy inny dochód podlegający opodatkowaniu. Pomiń malezyjskie dywidendy: są wolne od podatku do RM100,000, a powyżej tej kwoty opodatkowane stałą stawką 2%. Odsetki bankowe są zwolnione.',
       instalments: 'Zapłacone raty CP500',
       estimate: 'Szacunek',
       total_income: 'Dochód łączny',
@@ -3561,12 +3561,11 @@ const pl = {
       form_b: 'Form B: rezydent z dochodem z firmy',
       due: 'Złóż do {{date}}',
       grace: 'e-Filing jest zwykle dozwolony do {{date}}.',
-      deadlines: 'Raty',
+      deadlines: 'Jeśli LHDN przysłał Ci CP500',
       cp500_instalment: 'Rata CP500 {{n}} z 6',
-      cp502_first: 'Ostatni dzień na korektę CP500 (CP502)',
-      cp502_second: 'Ostatni dzień na drugą korektę CP500',
+      cp502_first: 'Pierwsza korekta CP500 (CP502), jeśli możesz korygować dwa razy',
+      cp502_second: 'Ostatni dzień na korektę CP500 (CP502)',
       gather: 'Co zebrać',
-      summary: 'Podsumowanie zeznania',
       copy_summary: 'Kopiuj podsumowanie zeznania',
       copied: 'Skopiowano podsumowanie zeznania',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3583,7 +3582,8 @@ const pl = {
       mark_unfiled: 'Oznacz jako niezłożone',
     },
     checklist: {
-      ea_form: 'Formularz EA za {{year}} od każdego pracodawcy (pensja, PCB, EPF i SOCSO).',
+      ea_form:
+        'Formularz EA (EC dla urzędników państwowych) za {{year}} od każdego pracodawcy: pensja, PCB, EPF i SOCSO.',
       statements: 'Roczne zestawienia EPF, ubezpieczeń, PRS i SSPN.',
       business_records: 'Ewidencja przychodów i kosztów firmy, z paragonami i fakturami.',
       rental:
@@ -3593,11 +3593,9 @@ const pl = {
       spouse_claimed: 'Odliczasz ulgę na małżonka: zachowaj akt małżeństwa i dane małżonka.',
       spouse_separate: 'Ustal z małżonkiem, kto odlicza każde dziecko, opiekę nad dziećmi i SSPN.',
       mtd_final:
-        'PCB może być Twoim ostatecznym podatkiem, ale te ulgi i zwrot dostaniesz tylko po złożeniu zeznania.',
-      e_invoice:
-        'Wystarczą paragony. E-faktura z Twoim numerem IC pomaga LHDN wstępnie wypełnić zeznanie.',
-      keep_records: 'Przechowuj paragony i zestawienia przez 7 lat.',
-      efiling: 'Złóż Form {{form}} online w MyTax (mytax.hasil.gov.my).',
+        'Przy jednym pracodawcy przez cały rok PCB może być Twoim ostatecznym podatkiem, jeśli nie złożysz zeznania. Odlicz te ulgi przez pracodawcę (formularz TP1) albo złóż zeznanie, by je odliczyć i dostać ewentualny zwrot.',
+      e_invoice: 'Do odliczenia wystarczą paragony. E-faktura nie jest potrzebna.',
+      keep_records: 'Przechowuj paragony i zestawienia przez 7 lat od roku złożenia zeznania.',
     },
     setup: {
       title: 'Nowy profil podatkowy',
@@ -3651,13 +3649,15 @@ const pl = {
       assessment_info:
         'Przy wspólnym rozliczeniu oba dochody trafiają do jednego zeznania, na nazwisko jednego z małżonków. Ten małżonek odlicza wtedy ulgę na małżonka.',
       spouse_oku_q: 'Czy Twój małżonek ma kartę OKU?',
-      alimony_q: 'Czy płacisz alimenty na podstawie formalnej umowy?',
+      alimony_q: 'Czy płacisz alimenty byłej żonie?',
+      alimony_info:
+        'Na podstawie formalnej umowy lub nakazu sądu. Dobrowolne płatności się nie liczą.',
       children_q: 'Dzieci, które odliczasz',
       children_info:
         'Policz każde dziecko raz, w pasującej grupie. Dziecko z dochodem powyżej ulgi się nie liczy.',
       child_under18: 'Poniżej 18 lat',
       child_pre_u: '18+ w A-Level lub matriculation',
-      child_higher: '18+ na dyplomie lub studiach',
+      child_higher: '18+ na dyplomie lub studiach (studia, jeśli za granicą)',
       child_disabled: 'Z niepełnosprawnością',
       child_disabled_studying: 'Z niepełnosprawnością, na dyplomie lub studiach',
       youngest_q: 'Wiek najmłodszego dziecka',
@@ -3665,12 +3665,12 @@ const pl = {
       youngest_upTo12: '3 do 12',
       youngest_upTo18: '13 do 18',
       youngest_older: 'Powyżej 18',
-      half_share_q: 'Czy dzielisz koszty dzieci z kimś, z kim nie mieszkasz?',
+      half_share_q: 'Czy ktoś inny, na przykład były małżonek, też odlicza te dzieci?',
       half_share_info: 'Każde z Was odlicza wtedy połowę ulgi na dziecko.',
       more_title: 'Jeszcze kilka pytań',
       more_subtitle: 'Te ulgi ludzie często pomijają.',
       parents_q: 'Czy utrzymujesz rodziców lub dziadków mieszkających w Malezji?',
-      home_q: 'Kupiłeś(-aś) pierwsze mieszkanie w latach 2025 do 2027?',
+      home_q: 'Czy jako obywatel Malezji kupiłeś(-aś) pierwsze mieszkanie w latach 2025 do 2027?',
       home_none: 'Nie',
       home_upTo500k: 'Tak, do RM500k',
       home_upTo750k: 'Tak, RM500k do RM750k',
@@ -3694,11 +3694,15 @@ const pl = {
       },
       education: {
         title: 'Edukacja',
-        info: 'Twoje opłaty za naukę i kursy dzielą jeden limit {{cap}}.',
+        info: 'Opłaty za naukę i kursy dzielą jeden limit {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Wydatki na sport dzielą jeden limit {{cap}}.',
+      },
+      parents: {
+        title: 'Rodzice',
+        info: 'Koszty leczenia i opieki nad rodzicami dzielą jeden limit {{cap}}. Badania kontrolne i szczepienia liczą się do własnego limitu w jego ramach.',
       },
     },
     lines: {
@@ -3712,11 +3716,12 @@ const pl = {
       },
       spouse: {
         title: 'Małżonek',
-        info: 'Dla małżonka bez dochodu lub przy wspólnym rozliczeniu. Nie, jeśli małżonek zarobił za granicą ponad RM4,000.',
+        info: 'Dla małżonka bez dochodu lub przy wspólnym rozliczeniu. Nie, jeśli małżonek zarobił za granicą ponad RM4,000 (chyba że małżonek ma niepełnosprawność).',
       },
       alimony: {
         title: 'Alimenty dla byłej żony',
-        info: 'Płatności na podstawie formalnej umowy lub nakazu sądu. Dzieli limit z ulgą na małżonka.',
+        info: 'Kwota zapłacona na podstawie formalnej umowy lub nakazu sądu. Dzieli limit z ulgą na małżonka, więc liczy się tylko wtedy, gdy nie odliczasz tamtej.',
+        examples: 'Nakaz sądu · Umowa rozwodowa',
       },
       disabled_spouse: {
         title: 'Małżonek z niepełnosprawnością',
@@ -3733,8 +3738,8 @@ const pl = {
       },
       life_insurance: {
         title: 'Ubezpieczenie na życie i takaful',
-        info: 'Składki na ubezpieczenie na życie lub rodzinny takaful dla Ciebie, małżonka lub dziecka. Dzieli limit z EPF.',
-        examples: 'Polisa na życie · Rodzinny takaful',
+        info: 'Składki na ubezpieczenie na życie lub rodzinny takaful dla Ciebie, małżonka lub dziecka oraz dobrowolne dopłaty do EPF ponad limit pozycji EPF. Dzieli limit z EPF.',
+        examples: 'Polisa na życie · Rodzinny takaful · Dobrowolna dopłata do EPF',
       },
       prs: {
         title: 'Prywatny program emerytalny',
@@ -3758,7 +3763,7 @@ const pl = {
       },
       sspn: {
         title: 'Oszczędności SSPN',
-        info: 'Wpłaty netto na SSPN na edukację dziecka: wpłaty w roku minus wypłaty. Odlicza tylko wpłacający.',
+        info: 'Wpłaty netto na SSPN na edukację dziecka: wpłaty w roku minus wypłaty. Wypłaty na wyższą edukację dziecka się nie liczą. Odlicza tylko wpłacający.',
         examples: 'Zestawienie SSPN',
       },
       medical_serious: {
@@ -3798,7 +3803,7 @@ const pl = {
       },
       breastfeeding: {
         title: 'Sprzęt do karmienia piersią',
-        info: 'Dla matki z dzieckiem w wieku do 2 lat: laktator, wkłady chłodzące, pojemniki na mleko i torba termiczna.',
+        info: 'Dla pracującej matki z dzieckiem w wieku do 2 lat: laktator, wkłady chłodzące, pojemniki na mleko i torba termiczna. Nie, jeśli rozliczacie się wspólnie na nazwisko męża.',
         examples: 'Laktator · Wkłady chłodzące · Woreczki na mleko · Torba termiczna',
       },
       breastfeeding_medical: {
@@ -3808,8 +3813,18 @@ const pl = {
       },
       parents_medical: {
         title: 'Leczenie i opieka nad rodzicami',
-        info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna dla rodziców lub dziadków mieszkających w Malezji, z zaświadczeniem lekarza. Badania kontrolne i szczepienia też się liczą.',
-        examples: 'Leczenie · Opiekun · Badania kontrolne · Dom opieki',
+        info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna w Malezji dla rodziców lub dziadków mieszkających tu, z zaświadczeniem lekarza.',
+        examples: 'Leczenie · Opiekun · Stomatolog · Dom opieki',
+      },
+      parents_medical_2027: {
+        title: 'Leczenie i opieka nad rodzicami',
+        info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna w Malezji dla rodziców lub dziadków mieszkających tu. Leczenie wymaga zaświadczenia lekarza, koszty opiekuna nie.',
+        examples: 'Leczenie · Opiekun · Stomatolog · Dom opieki',
+      },
+      parents_checkup: {
+        title: 'Badania kontrolne i szczepienia rodziców',
+        info: 'Pełne badania kontrolne i szczepienia dla Twoich rodziców. Dzielą limit na rodziców.',
+        examples: 'Badanie profilaktyczne · Badanie krwi · Szczepionka na grypę',
       },
       disability_equipment: {
         title: 'Sprzęt dla osób z niepełnosprawnością',
@@ -3838,17 +3853,17 @@ const pl = {
       },
       education_course: {
         title: 'Kursy i korepetycje dla dzieci',
-        info: 'Każdy kurs lub podnoszenie kwalifikacji dla Ciebie lub małżonka albo zajęcia dziecka z STEM, sztuki, języków lub religii. Dzieli limit na naukę.',
+        info: 'Kursy, szkolenia lub zajęcia niezwiązane z Twoją pracą, dla Ciebie lub małżonka, albo zajęcia czy korepetycje dziecka z STEM, sztuki, języków lub religii. Dzieli limit na naukę.',
         examples: 'Krótki kurs · Lekcje języka · Zajęcia z programowania · Korepetycje',
       },
       lifestyle: {
         title: 'Styl życia',
-        info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, rachunki za internet na Twoje nazwisko i kursy rozwoju osobistego.',
+        info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, rachunki za internet na Twoje nazwisko i kursy rozwoju osobistego, w których uczestniczysz.',
         examples: 'Książki · Telefon i komputer · Internet · Kursy',
       },
       lifestyle_2027: {
         title: 'Styl życia',
-        info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, rachunki za internet na Twoje nazwisko, subskrypcje aplikacji AI oraz adopcja, szczepienie lub sterylizacja zwierzaka.',
+        info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, internet i subskrypcje aplikacji AI na Twoje nazwisko, adopcja zwierzaka z licencjonowanego schroniska oraz szczepienia i sterylizacja zwierzaka u weterynarza.',
         examples: 'Książki · Telefon i komputer · Internet · Aplikacje AI · Zwierzaki',
       },
       sports: {
@@ -3868,17 +3883,17 @@ const pl = {
       },
       childcare: {
         title: 'Opłaty za opiekę nad dzieckiem',
-        info: 'Opłaty w zarejestrowanym TASKA, TADIKA, żłobku lub świetlicy dla dziecka w wieku do 12 lat. Odlicza tylko jedno z rodziców.',
+        info: 'Opłaty w zarejestrowanym TASKA lub TADIKA dla dziecka w wieku do 6 lat albo w zarejestrowanym żłobku lub świetlicy dla dziecka w wieku do 12 lat. Przy osobnych zeznaniach odlicza tylko jedno z Was.',
         examples: 'TASKA · TADIKA · Żłobek · Świetlica',
       },
       sustainability: {
         title: 'Ładowanie EV i zielony dom',
-        info: 'Instalacja, wynajem lub subskrypcja ładowarki EV i opłaty za ładowanie, kompostownik lub młynek do resztek jedzenia oraz kamera w domu. Nie do użytku firmowego.',
-        examples: 'Ładowanie EV · Kompostownik · Młynek do resztek · Kamera w domu',
+        info: 'Zakup, instalacja lub wynajem ładowarki EV albo subskrypcja ładowania EV do własnego samochodu; kompostownik lub młynek do resztek jedzenia; oraz kamera w domu. Nie do użytku firmowego.',
+        examples: 'Ładowarka EV · Abonament na ładowanie · Kompostownik · Kamera w domu',
       },
       home_loan_interest: {
         title: 'Odsetki od kredytu na pierwsze mieszkanie',
-        info: 'Odsetki od kredytu na pierwsze mieszkanie, kupione na podstawie umowy podpisanej w latach 2025 do 2027. Użyj zestawienia kredytu z banku.',
+        info: 'Dla obywateli Malezji: odsetki od kredytu na pierwsze mieszkanie, kupione na podstawie umowy podpisanej w latach 2025 do 2027. Nie, jeśli je wynajmujesz. Użyj zestawienia kredytu z banku.',
         examples: 'Zestawienie kredytu',
       },
       business_income: {
@@ -3902,9 +3917,14 @@ const pl = {
         examples: 'Podatek lokalny · Quit rent · Ubezpieczenie · Naprawy',
       },
       donations: {
-        title: 'Darowizny',
-        info: 'Darowizny na rzecz państwa lub zatwierdzonych instytucji, z oficjalnym potwierdzeniem. Zatwierdzone organizacje liczą się do 10% dochodu.',
-        examples: 'Zatwierdzona organizacja charytatywna · Fundusz państwowy · Wakaf',
+        title: 'Darowizny na rzecz zatwierdzonych organizacji',
+        info: 'Darowizny na zatwierdzone organizacje charytatywne, zatwierdzone projekty sportowe lub krajowe oraz wakaf, z oficjalnym potwierdzeniem. Razem liczą się do 10% dochodu.',
+        examples: 'Zatwierdzona organizacja charytatywna · Wakaf · Organizacja sportowa',
+      },
+      donations_government: {
+        title: 'Darowizny dla państwa',
+        info: 'Darowizny pieniężne na rzecz rządu federalnego, stanowego lub władz lokalnych, z oficjalnym potwierdzeniem. Liczą się w całości.',
+        examples: 'Fundusz państwowy · Fundusz stanowy · Rada lokalna',
       },
       zakat: {
         title: 'Zakat i fitrah',
@@ -3925,7 +3945,7 @@ const pl = {
     },
     guide: {
       my_sign_in:
-        'Zaloguj się do MyTax numerem IC. Pierwszy raz? Uzyskaj PIN e-Filing online lub w oddziale LHDN.',
+        'Zaloguj się do MyTax numerem IC. Pierwszy raz? Złóż wniosek o certyfikat cyfrowy w MyTax: e-KYC w aplikacji MyTax albo e-CP55D w sieci.',
       my_open_form: 'Otwórz e-Filing i wybierz e-{{form}} za YA{{year}}.',
       my_income: 'Wpisz dochody z formularza EA, a dla Form B także księgi swojej firmy.',
       my_reliefs: 'Wpisz każdą ulgę, darowiznę i zakat z podsumowania poniżej.',

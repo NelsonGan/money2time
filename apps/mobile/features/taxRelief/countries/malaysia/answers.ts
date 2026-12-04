@@ -35,11 +35,11 @@ export interface MalaysiaAnswers {
   spouseIncome: SpouseIncome;
   assessment: Assessment;
   spouseDisabled: boolean;
-  /** Pays a former wife alimony under a formal agreement. */
+  /** Pays a former wife alimony under a formal agreement (asked when spouse relief is not claimed). */
   alimony: boolean;
   children: ChildCounts;
   youngestChild: YoungestChild;
-  /** Shares the children's costs with someone they do not live with (each claims half). */
+  /** Someone outside the marriage (a former spouse) claims the same children: each claims half. */
   childHalfShare: boolean;
   /** Parents or grandparents living in Malaysia. */
   parents: boolean;
@@ -152,6 +152,23 @@ export function claimsSpouse(answers: MalaysiaAnswers): boolean {
     answers.marital === 'married' &&
     (answers.spouseIncome === 'none' || answers.assessment === 'joint')
   );
+}
+
+/** Assessed jointly with a spouse who has income. */
+export function isJoint(answers: MalaysiaAnswers): boolean {
+  return (
+    answers.marital === 'married' &&
+    answers.spouseIncome === 'has_income' &&
+    answers.assessment === 'joint'
+  );
+}
+
+/**
+ * Pays a former wife alimony that counts: it shares RM4,000 with spouse
+ * relief, so not when that is claimed (s47(3)).
+ */
+export function paysAlimony(answers: MalaysiaAnswers): boolean {
+  return answers.alimony && answers.marital !== 'single' && !claimsSpouse(answers);
 }
 
 /** Has business income, so files Form B. */

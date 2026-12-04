@@ -3551,7 +3551,7 @@ const ms = {
       other: 'Lain-lain',
       other_income: 'Pendapatan bercukai lain',
       other_info:
-        'Dividen melebihi jumlah dikecualikan, royalti dan pendapatan bercukai lain. Faedah bank dikecualikan.',
+        'Royalti, faedah yang tidak dikecualikan dan pendapatan bercukai lain. Jangan masukkan dividen Malaysia: ia bebas cukai sehingga RM100,000 dan dikenakan cukai kadar tetap 2% selepas itu. Faedah bank dikecualikan.',
       instalments: 'Ansuran CP500 dibayar',
       estimate: 'Anggaran',
       total_income: 'Jumlah pendapatan',
@@ -3576,12 +3576,11 @@ const ms = {
       form_b: 'Borang B: pemastautin dengan pendapatan perniagaan',
       due: 'Failkan sebelum {{date}}',
       grace: 'e-Filing biasanya dibenarkan sehingga {{date}}.',
-      deadlines: 'Ansuran',
+      deadlines: 'Jika LHDN menghantar CP500 kepada anda',
       cp500_instalment: 'Ansuran CP500 {{n}} daripada 6',
-      cp502_first: 'Hari terakhir menyemak CP500 (CP502)',
-      cp502_second: 'Hari terakhir semakan CP500 kali kedua',
+      cp502_first: 'Semakan CP500 pertama (CP502), jika anda boleh menyemak dua kali',
+      cp502_second: 'Hari terakhir menyemak CP500 (CP502)',
       gather: 'Apa yang perlu disediakan',
-      summary: 'Ringkasan pemfailan',
       copy_summary: 'Salin ringkasan pemfailan',
       copied: 'Ringkasan pemfailan disalin',
       summary_header: '{{name}} · {{year}} · Borang {{form}}',
@@ -3598,7 +3597,8 @@ const ms = {
       mark_unfiled: 'Tandakan belum difailkan',
     },
     checklist: {
-      ea_form: 'Borang EA untuk {{year}} daripada setiap majikan (gaji, PCB, KWSP dan PERKESO).',
+      ea_form:
+        'Borang EA (EC untuk penjawat awam) untuk {{year}} daripada setiap majikan: gaji, PCB, KWSP dan PERKESO.',
       statements: 'Penyata tahunan untuk KWSP, insurans, PRS dan SSPN.',
       business_records: 'Rekod pendapatan dan perbelanjaan perniagaan, dengan resit dan invois.',
       rental:
@@ -3608,11 +3608,9 @@ const ms = {
       spouse_separate:
         'Berpakat dengan pasangan siapa menuntut setiap anak, penjagaan anak dan SSPN.',
       mtd_final:
-        'PCB boleh menjadi cukai muktamad anda, tetapi anda hanya mendapat pelepasan ini dan bayaran balik jika anda memfailkan borang.',
-      e_invoice:
-        'Resit sudah memadai. e-Invois dengan nombor IC anda membantu LHDN mengisi awal borang anda.',
-      keep_records: 'Simpan resit dan penyata selama 7 tahun.',
-      efiling: 'Failkan Borang {{form}} dalam talian di MyTax (mytax.hasil.gov.my).',
+        'Jika anda hanya mempunyai seorang majikan sepanjang tahun, PCB boleh menjadi cukai muktamad anda jika anda tidak memfailkan borang. Tuntut pelepasan ini melalui majikan anda (Borang TP1), atau failkan borang untuk menuntutnya dan mendapat bayaran balik.',
+      e_invoice: 'Resit sudah memadai untuk menuntut. Anda tidak memerlukan e-Invois.',
+      keep_records: 'Simpan resit dan penyata selama 7 tahun selepas tahun anda memfailkan borang.',
     },
     setup: {
       title: 'Profil cukai baharu',
@@ -3666,13 +3664,15 @@ const ms = {
       assessment_info:
         'Taksiran bersama menggabungkan pendapatan kedua-dua pasangan dalam satu borang, atas nama seorang pasangan. Pasangan itu kemudian menuntut pelepasan pasangan.',
       spouse_oku_q: 'Adakah pasangan anda mempunyai kad OKU?',
-      alimony_q: 'Adakah anda membayar nafkah di bawah perjanjian rasmi?',
+      alimony_q: 'Adakah anda membayar nafkah kepada bekas isteri?',
+      alimony_info:
+        'Di bawah perjanjian rasmi atau perintah mahkamah. Bayaran sukarela tidak dikira.',
       children_q: 'Anak yang anda tuntut',
       children_info:
         'Kira setiap anak sekali sahaja, dalam kumpulan yang sesuai. Anak yang berpendapatan melebihi pelepasan tidak dikira.',
       child_under18: 'Bawah 18 tahun',
       child_pre_u: '18+ dalam A-Level atau matrikulasi',
-      child_higher: '18+ dalam diploma atau ijazah',
+      child_higher: '18+ dalam diploma atau ijazah (ijazah jika di luar negara)',
       child_disabled: 'OKU',
       child_disabled_studying: 'OKU, dalam diploma atau ijazah',
       youngest_q: 'Umur anak bongsu anda',
@@ -3680,13 +3680,12 @@ const ms = {
       youngest_upTo12: '3 hingga 12',
       youngest_upTo18: '13 hingga 18',
       youngest_older: 'Lebih 18',
-      half_share_q:
-        'Adakah anda berkongsi kos anak dengan seseorang yang tidak tinggal bersama anda?',
+      half_share_q: 'Adakah orang lain, seperti bekas pasangan, turut menuntut anak-anak ini?',
       half_share_info: 'Masing-masing kemudian menuntut separuh pelepasan anak.',
       more_title: 'Beberapa lagi',
       more_subtitle: 'Ini menambah pelepasan yang sering terlepas.',
       parents_q: 'Adakah anda menanggung ibu bapa atau datuk nenek yang tinggal di Malaysia?',
-      home_q: 'Membeli rumah pertama anda pada 2025 hingga 2027?',
+      home_q: 'Warganegara Malaysia yang membeli rumah pertama pada 2025 hingga 2027?',
       home_none: 'Tidak',
       home_upTo500k: 'Ya, sehingga RM500k',
       home_upTo750k: 'Ya, RM500k hingga RM750k',
@@ -3710,11 +3709,15 @@ const ms = {
       },
       education: {
         title: 'Pendidikan',
-        info: 'Yuran pendidikan dan kursus anda sendiri berkongsi satu had {{cap}}.',
+        info: 'Yuran pendidikan dan kursus berkongsi satu had {{cap}}.',
       },
       sports: {
         title: 'Sukan',
         info: 'Perbelanjaan sukan berkongsi satu had {{cap}}.',
+      },
+      parents: {
+        title: 'Ibu bapa',
+        info: 'Kos perubatan dan penjagaan ibu bapa anda berkongsi satu had {{cap}}. Pemeriksaan kesihatan dan vaksin dikira sehingga had tersendiri di dalamnya.',
       },
     },
     lines: {
@@ -3728,11 +3731,12 @@ const ms = {
       },
       spouse: {
         title: 'Pasangan',
-        info: 'Untuk pasangan tanpa pendapatan, atau apabila anda memfailkan secara bersama. Tidak jika pasangan anda berpendapatan lebih RM4,000 di luar negara.',
+        info: 'Untuk pasangan tanpa pendapatan, atau apabila anda memfailkan secara bersama. Tidak jika pasangan anda berpendapatan lebih RM4,000 di luar negara (kecuali pasangan anda OKU).',
       },
       alimony: {
         title: 'Nafkah kepada bekas isteri',
-        info: 'Bayaran di bawah perjanjian rasmi atau perintah mahkamah. Ia berkongsi had dengan pelepasan pasangan.',
+        info: 'Jumlah yang anda bayar di bawah perjanjian rasmi atau perintah mahkamah. Ia berkongsi had dengan pelepasan pasangan, jadi ia dikira hanya apabila anda tidak menuntut pelepasan itu.',
+        examples: 'Perintah mahkamah · Perjanjian perceraian',
       },
       disabled_spouse: {
         title: 'Pasangan kurang upaya',
@@ -3749,8 +3753,8 @@ const ms = {
       },
       life_insurance: {
         title: 'Insurans hayat & takaful',
-        info: 'Premium insurans hayat atau takaful keluarga untuk diri anda, pasangan atau anak. Ia berkongsi had dengan KWSP.',
-        examples: 'Polisi hayat · Takaful keluarga',
+        info: 'Premium insurans hayat atau takaful keluarga untuk diri anda, pasangan atau anak, dan tambahan KWSP secara sukarela melebihi had baris KWSP. Ia berkongsi had dengan KWSP.',
+        examples: 'Polisi hayat · Takaful keluarga · Tambahan KWSP sukarela',
       },
       prs: {
         title: 'Skim persaraan swasta',
@@ -3774,7 +3778,7 @@ const ms = {
       },
       sspn: {
         title: 'Simpanan SSPN',
-        info: 'Simpanan bersih dalam SSPN untuk pendidikan anak: deposit dalam tahun tolak pengeluaran. Hanya penyimpan yang menuntut.',
+        info: 'Simpanan bersih dalam SSPN untuk pendidikan anak: deposit dalam tahun tolak pengeluaran. Pengeluaran untuk pengajian tinggi anak anda tidak dikira. Hanya penyimpan yang menuntut.',
         examples: 'Penyata SSPN',
       },
       medical_serious: {
@@ -3814,7 +3818,7 @@ const ms = {
       },
       breastfeeding: {
         title: 'Peralatan penyusuan',
-        info: 'Untuk ibu dengan anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk.',
+        info: 'Untuk ibu bekerja dengan anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk. Tidak jika anda memfailkan secara bersama atas nama suami anda.',
         examples: 'Pam susu · Ice pack · Beg susu · Beg penyejuk',
       },
       breastfeeding_medical: {
@@ -3824,8 +3828,18 @@ const ms = {
       },
       parents_medical: {
         title: 'Perubatan & penjagaan ibu bapa',
-        info: 'Kos perubatan, pergigian, keperluan khas dan penjaga untuk ibu bapa atau datuk nenek yang tinggal di Malaysia, dengan perakuan doktor. Pemeriksaan dan vaksin turut dikira.',
-        examples: 'Rawatan · Penjaga · Pemeriksaan · Rumah jagaan',
+        info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini, dengan perakuan doktor.',
+        examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+      },
+      parents_medical_2027: {
+        title: 'Perubatan & penjagaan ibu bapa',
+        info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini. Rawatan memerlukan perakuan doktor; kos penjaga tidak.',
+        examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+      },
+      parents_checkup: {
+        title: 'Pemeriksaan & vaksin ibu bapa',
+        info: 'Pemeriksaan kesihatan lengkap dan vaksin untuk ibu bapa anda. Ia berkongsi had ibu bapa.',
+        examples: 'Saringan kesihatan · Ujian darah · Vaksin selesema',
       },
       disability_equipment: {
         title: 'Peralatan kurang upaya',
@@ -3854,17 +3868,17 @@ const ms = {
       },
       education_course: {
         title: 'Kursus & tuisyen anak',
-        info: 'Mana-mana kursus atau peningkatan kemahiran untuk anda atau pasangan, atau kelas anak dalam STEM, seni, bahasa atau agama. Ia berkongsi had pendidikan.',
+        info: 'Kursus, latihan atau kelas yang tidak berkaitan dengan kerja anda untuk anda atau pasangan, atau kelas atau tuisyen anak anda dalam STEM, seni, bahasa atau agama. Ia berkongsi had pendidikan.',
         examples: 'Kursus pendek · Kelas bahasa · Kelas pengekodan · Tuisyen',
       },
       lifestyle: {
         title: 'Gaya hidup',
-        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, bil internet atas nama anda, dan kursus pembangunan diri.',
+        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, bil internet atas nama anda, dan kursus pembangunan diri yang anda hadiri.',
         examples: 'Buku · Telefon & komputer · Internet · Kursus',
       },
       lifestyle_2027: {
         title: 'Gaya hidup',
-        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, bil internet atas nama anda, langganan aplikasi AI, dan mengambil, memvaksin atau mengembiri haiwan peliharaan.',
+        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, internet dan langganan aplikasi AI atas nama anda, pengambilan haiwan peliharaan dari pusat perlindungan berlesen, serta vaksin atau pengembirian haiwan peliharaan oleh doktor haiwan.',
         examples: 'Buku · Telefon & komputer · Internet · Aplikasi AI · Haiwan peliharaan',
       },
       sports: {
@@ -3884,17 +3898,17 @@ const ms = {
       },
       childcare: {
         title: 'Yuran penjagaan anak',
-        info: 'Yuran di TASKA, TADIKA, taska atau pusat transit selepas sekolah berdaftar untuk anak berumur 12 tahun ke bawah. Hanya seorang ibu atau bapa yang menuntut.',
+        info: 'Yuran di TASKA atau TADIKA berdaftar untuk anak berumur 6 tahun ke bawah, atau taska atau pusat transit berdaftar untuk anak berumur 12 tahun ke bawah. Pasangan yang memfailkan secara berasingan: hanya seorang daripada anda yang menuntut.',
         examples: 'TASKA · TADIKA · Taska · Pusat transit',
       },
       sustainability: {
         title: 'Pengecasan EV & rumah hijau',
-        info: 'Pemasangan pengecas EV, sewaan atau langganan dan yuran mengecas, pengkompos atau pengisar sisa makanan, dan CCTV rumah. Bukan untuk kegunaan perniagaan.',
-        examples: 'Pengecasan EV · Pengkompos · Pengisar sisa makanan · CCTV rumah',
+        info: 'Pembelian, pemasangan atau sewaan pengecas EV, atau langganan pengecasan EV, untuk kereta anda sendiri; pengkompos atau pengisar sisa makanan; dan CCTV rumah. Bukan untuk kegunaan perniagaan.',
+        examples: 'Pengecas EV · Pelan pengecasan · Pengkompos · CCTV rumah',
       },
       home_loan_interest: {
         title: 'Faedah pinjaman rumah pertama',
-        info: 'Faedah ke atas pinjaman rumah pertama anda, dibeli dengan perjanjian yang ditandatangani pada 2025 hingga 2027. Guna penyata pinjaman bank anda.',
+        info: 'Untuk warganegara Malaysia: faedah ke atas pinjaman rumah pertama anda, dibeli dengan perjanjian yang ditandatangani pada 2025 hingga 2027. Tidak jika anda menyewakannya. Guna penyata pinjaman bank anda.',
         examples: 'Penyata pinjaman',
       },
       business_income: {
@@ -3918,9 +3932,14 @@ const ms = {
         examples: 'Cukai pintu · Cukai tanah · Insurans · Pembaikan',
       },
       donations: {
-        title: 'Derma',
-        info: 'Sumbangan kepada kerajaan atau institusi diluluskan dengan resit rasmi. Badan diluluskan dikira sehingga 10% pendapatan anda.',
-        examples: 'Badan amal diluluskan · Dana kerajaan · Wakaf',
+        title: 'Derma kepada badan diluluskan',
+        info: 'Sumbangan kepada badan amal diluluskan, projek sukan atau nasional diluluskan, dan wakaf, dengan resit rasmi. Kesemuanya dikira sehingga 10% pendapatan anda.',
+        examples: 'Badan amal diluluskan · Wakaf · Badan sukan',
+      },
+      donations_government: {
+        title: 'Sumbangan kepada kerajaan',
+        info: 'Sumbangan tunai kepada kerajaan persekutuan atau negeri, atau pihak berkuasa tempatan, dengan resit rasmi. Ia dikira sepenuhnya.',
+        examples: 'Dana kerajaan · Dana negeri · Majlis tempatan',
       },
       zakat: {
         title: 'Zakat & fitrah',
@@ -3941,7 +3960,7 @@ const ms = {
     },
     guide: {
       my_sign_in:
-        'Log masuk ke MyTax dengan no. MyKad/IC anda. Kali pertama? Dapatkan PIN e-Filing dalam talian atau di cawangan LHDN.',
+        'Log masuk ke MyTax dengan no. MyKad/IC anda. Kali pertama? Mohon sijil digital dalam MyTax: e-KYC dalam aplikasi MyTax, atau e-CP55D di web.',
       my_open_form: 'Buka e-Filing dan pilih e-{{form}} untuk YA{{year}}.',
       my_income:
         'Isi pendapatan anda daripada Borang EA, dan akaun perniagaan anda untuk Borang B.',

@@ -14,7 +14,8 @@
  * join to a deleted entry), payment-alert captures and the card digits they
  * match on (they belong to the phone that saw the notification), and the
  * ledger's own preferences (they name the source's accounts; the copy starts
- * with defaults). Image paths are shared, which is safe: the asset sweep
+ * with defaults), and Tax Relief's profiles and claims (a tax return is one
+ * person's, not the ledger's). Image paths are shared, which is safe: the asset sweep
  * keeps a file while any row still names it.
  */
 

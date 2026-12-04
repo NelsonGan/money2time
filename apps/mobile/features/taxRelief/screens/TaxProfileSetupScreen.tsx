@@ -22,6 +22,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { TaxPill } from '../components/TaxUi';
 import { TAX_COUNTRIES, taxCountry } from '../countries';
@@ -69,7 +70,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const defaultYear = useMemo(() => {
     const source = country ?? TAX_COUNTRIES[0];
     if (!source) return new Date().getFullYear();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = dayKeyFromDateLocal(new Date());
     const open = source.years.find((option) => source.filingSeasonEnds(option.year) >= today);
     return open?.year ?? source.years[source.years.length - 1]?.year ?? new Date().getFullYear();
   }, [country]);
@@ -134,7 +135,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   };
 
   const finish = useCallback(() => {
-    if (!country) return;
+    if (!country || (editing && !existing)) return;
     if (existing) {
       updateTaxProfile(existing.id, { answers, name: profileName });
       onClose();
@@ -162,6 +163,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     checkLimit,
     country,
     createTaxProfile,
+    editing,
     existing,
     onClose,
     profileName,

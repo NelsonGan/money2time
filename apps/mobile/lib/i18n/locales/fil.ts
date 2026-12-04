@@ -3580,7 +3580,7 @@ const fil = {
       other: 'Iba pa',
       other_income: 'Iba pang kitang may buwis',
       other_info:
-        'Mga dividend na lampas sa exempt na halaga, royalty at iba pang kitang may buwis. Exempt ang interes sa bangko.',
+        'Mga royalty, interes na hindi exempt at iba pang kitang may buwis. Huwag isama ang mga dividend sa Malaysia: walang buwis ang mga ito hanggang RM100,000 at may flat na 2% na buwis sa lampas doon. Exempt ang interes sa bangko.',
       instalments: 'Nabayarang hulog ng CP500',
       estimate: 'Pagtatantya',
       total_income: 'Kabuuang kita',
@@ -3604,12 +3604,11 @@ const fil = {
       form_b: 'Form B: residente na may kita sa negosyo',
       due: 'I-file bago ang {{date}}',
       grace: 'Karaniwang pinapayagan ang e-Filing hanggang {{date}}.',
-      deadlines: 'Mga hulog',
+      deadlines: 'Kung nagpadala sa iyo ang LHDN ng CP500',
       cp500_instalment: 'Hulog {{n}} sa 6 ng CP500',
-      cp502_first: 'Huling araw para baguhin ang CP500 (CP502)',
-      cp502_second: 'Huling araw para sa pangalawang pagbabago ng CP500',
+      cp502_first: 'Unang pagbabago ng CP500 (CP502), kung puwede kang magbago nang dalawang beses',
+      cp502_second: 'Huling araw para baguhin ang CP500 (CP502)',
       gather: 'Mga dapat ihanda',
-      summary: 'Buod sa pag-file',
       copy_summary: 'Kopyahin ang buod',
       copied: 'Nakopya ang buod',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3627,7 +3626,8 @@ const fil = {
       mark_unfiled: 'Markahan bilang hindi pa na-file',
     },
     checklist: {
-      ea_form: 'EA form para sa {{year}} mula sa bawat employer (sahod, PCB, EPF at SOCSO).',
+      ea_form:
+        'EA form (EC para sa mga kawani ng gobyerno) para sa {{year}} mula sa bawat employer: sahod, PCB, EPF at SOCSO.',
       statements: 'Taunang statement para sa EPF, insurance, PRS at SSPN.',
       business_records: 'Mga tala ng kita at gastos sa negosyo, kasama ang mga resibo at invoice.',
       rental:
@@ -3639,11 +3639,10 @@ const fil = {
       spouse_separate:
         'Magkasundo kayo ng asawa mo kung sino ang magki-claim sa bawat anak, childcare at SSPN.',
       mtd_final:
-        'Puwedeng PCB na ang huling buwis mo, pero makukuha mo lang ang mga relief na ito at ang refund kung mag-file ka.',
-      e_invoice:
-        'Sapat na ang mga resibo. Ang e-invoice na may IC number mo ay nakakatulong sa LHDN na i-prefill ang return mo.',
-      keep_records: 'Itago ang mga resibo at statement nang 7 taon.',
-      efiling: 'I-file ang Form {{form}} online sa MyTax (mytax.hasil.gov.my).',
+        'Kung iisang employer ka buong taon, puwedeng PCB na ang huling buwis mo kung hindi ka mag-file. I-claim ang mga relief na ito sa employer mo (Form TP1), o mag-file para makuha ang mga ito at ang anumang refund.',
+      e_invoice: 'Sapat na ang mga resibo para mag-claim. Hindi mo kailangan ng e-invoice.',
+      keep_records:
+        'Itago ang mga resibo at statement nang 7 taon pagkatapos ng taon na nag-file ka.',
     },
     setup: {
       title: 'Bagong tax profile',
@@ -3697,13 +3696,15 @@ const fil = {
       assessment_info:
         'Pinagsasama ng joint assessment ang kita ng dalawa sa iisang return, sa pangalan ng isang asawa. Siya ang magki-claim ng spouse relief.',
       spouse_oku_q: 'May OKU card ba ang asawa mo?',
-      alimony_q: 'Nagbabayad ka ba ng alimony sa ilalim ng pormal na kasunduan?',
+      alimony_q: 'Nagbabayad ka ba ng alimony sa dating asawa?',
+      alimony_info:
+        'Sa ilalim ng pormal na kasunduan o utos ng korte. Hindi binibilang ang boluntaryong bayad.',
       children_q: 'Mga anak na kini-claim mo',
       children_info:
         'Bilangin ang bawat anak nang isang beses, sa grupong angkop. Hindi binibilang ang anak na may kitang lampas sa relief.',
       child_under18: 'Wala pang 18',
       child_pre_u: '18+ sa A-Level o matriculation',
-      child_higher: '18+ sa diploma o degree',
+      child_higher: '18+ sa diploma o degree (degree kung sa ibang bansa)',
       child_disabled: 'May kapansanan',
       child_disabled_studying: 'May kapansanan, nasa diploma o degree',
       youngest_q: 'Edad ng bunso mo',
@@ -3711,12 +3712,12 @@ const fil = {
       youngest_upTo12: '3 hanggang 12',
       youngest_upTo18: '13 hanggang 18',
       youngest_older: 'Higit 18',
-      half_share_q: 'Hinahati mo ba ang gastos sa mga anak sa taong hindi mo kasama sa bahay?',
+      half_share_q: 'May iba pa bang nag-cclaim sa mga anak na ito, gaya ng dating asawa?',
       half_share_info: 'Tig-kalahati kayo sa child relief.',
       more_title: 'Ilan pa',
       more_subtitle: 'Nagdaragdag ito ng mga relief na madalas makaligtaan.',
       parents_q: 'Sinusuportahan mo ba ang mga magulang o lolo at lola na nakatira sa Malaysia?',
-      home_q: 'Binili mo ba ang una mong bahay noong 2025 hanggang 2027?',
+      home_q: 'Mamamayang Malaysian na bumili ng unang bahay noong 2025 hanggang 2027?',
       home_none: 'Hindi',
       home_upTo500k: 'Oo, hanggang RM500k',
       home_upTo750k: 'Oo, RM500k hanggang RM750k',
@@ -3740,11 +3741,15 @@ const fil = {
       },
       education: {
         title: 'Edukasyon',
-        info: 'Iisang limit na {{cap}} ang hati ng sarili mong bayad sa edukasyon at mga kurso.',
+        info: 'Iisang limit na {{cap}} ang hati ng bayad sa edukasyon at mga kurso.',
       },
       sports: {
         title: 'Palakasan',
         info: 'Iisang limit na {{cap}} ang hati ng gastos sa palakasan.',
+      },
+      parents: {
+        title: 'Mga magulang',
+        info: 'Iisang limit na {{cap}} ang hati ng gastos sa medikal at pag-aalaga ng mga magulang mo. Binibilang ang mga check-up at bakuna hanggang sa sarili nilang limit sa loob nito.',
       },
     },
     lines: {
@@ -3758,11 +3763,12 @@ const fil = {
       },
       spouse: {
         title: 'Asawa',
-        info: 'Para sa asawang walang kita, o kapag magkasama kayong nagfa-file. Hindi kung kumita ng higit RM4,000 sa ibang bansa ang asawa mo.',
+        info: 'Para sa asawang walang kita, o kapag magkasama kayong nagfa-file. Hindi kung kumita ng higit RM4,000 sa ibang bansa ang asawa mo (maliban kung may kapansanan ang asawa mo).',
       },
       alimony: {
         title: 'Alimony sa dating asawa',
-        info: 'Mga bayad sa ilalim ng pormal na kasunduan o utos ng korte. Kasamang gumagamit ito ng limit ng spouse relief.',
+        info: 'Ang binayaran mo sa ilalim ng pormal na kasunduan o utos ng korte. Kasamang gumagamit ito ng limit ng spouse relief, kaya binibilang lang ito kapag hindi mo iyon kinlaim.',
+        examples: 'Utos ng korte · Kasunduan sa diborsyo',
       },
       disabled_spouse: {
         title: 'Asawang may kapansanan',
@@ -3779,8 +3785,8 @@ const fil = {
       },
       life_insurance: {
         title: 'Life insurance at takaful',
-        info: 'Mga premium para sa life insurance o family takaful ng sarili mo, asawa o anak. Kasamang gumagamit ito ng limit ng EPF.',
-        examples: 'Life policy · Family takaful',
+        info: 'Mga premium para sa life insurance o family takaful ng sarili mo, asawa o anak, at boluntaryong dagdag na EPF na lampas sa limit ng linya ng EPF. Kasamang gumagamit ito ng limit ng EPF.',
+        examples: 'Life policy · Family takaful · Boluntaryong dagdag na EPF',
       },
       prs: {
         title: 'Pribadong retirement scheme',
@@ -3804,7 +3810,7 @@ const fil = {
       },
       sspn: {
         title: 'Ipon sa SSPN',
-        info: 'Netong deposito sa SSPN para sa edukasyon ng anak mo: mga deposito sa taon bawas ang mga withdrawal. Ang nagdeposito lang ang puwedeng mag-claim.',
+        info: 'Netong deposito sa SSPN para sa edukasyon ng anak mo: mga deposito sa taon bawas ang mga withdrawal. Hindi binibilang ang mga withdrawal para sa mas mataas na edukasyon ng anak mo. Ang nagdeposito lang ang puwedeng mag-claim.',
         examples: 'SSPN statement',
       },
       medical_serious: {
@@ -3844,7 +3850,7 @@ const fil = {
       },
       breastfeeding: {
         title: 'Gamit sa pagpapasuso',
-        info: 'Para sa inang may anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag.',
+        info: 'Para sa inang nagtatrabaho na may anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag. Hindi kung magkasama kayong nagfa-file sa pangalan ng asawa mo.',
         examples: 'Breast pump · Ice pack · Milk bag · Cooler bag',
       },
       breastfeeding_medical: {
@@ -3854,8 +3860,18 @@ const fil = {
       },
       parents_medical: {
         title: 'Medikal at pag-aalaga sa magulang',
-        info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga para sa mga magulang o lolo at lola na nakatira sa Malaysia, na may sertipikasyon ng doktor. Binibilang din ang mga check-up at bakuna.',
-        examples: 'Gamutan · Tagapag-alaga · Check-up · Nursing home',
+        info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito, na may sertipikasyon ng doktor.',
+        examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+      },
+      parents_medical_2027: {
+        title: 'Medikal at pag-aalaga sa magulang',
+        info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito. Kailangan ng sertipikasyon ng doktor ang gamutan; hindi ito kailangan sa gastos ng tagapag-alaga.',
+        examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+      },
+      parents_checkup: {
+        title: 'Check-up at bakuna ng magulang',
+        info: 'Buong medical check-up at bakuna para sa mga magulang mo. Kasamang gumagamit ito ng limit ng mga magulang.',
+        examples: 'Health screening · Blood test · Bakuna sa trangkaso',
       },
       disability_equipment: {
         title: 'Kagamitan para sa kapansanan',
@@ -3884,17 +3900,17 @@ const fil = {
       },
       education_course: {
         title: 'Mga kurso at tuition ng anak',
-        info: 'Anumang kurso o upskilling para sa iyo o sa asawa mo, o mga klase ng anak mo sa STEM, sining, wika o relihiyon. Kasamang gumagamit ito ng education limit.',
+        info: 'Mga kurso, training o klase na walang kaugnayan sa trabaho mo para sa iyo o sa asawa mo, o mga klase o tuition ng anak mo sa STEM, sining, wika o relihiyon. Kasamang gumagamit ito ng education limit.',
         examples: 'Maikling kurso · Klase sa wika · Coding class · Tuition',
       },
       lifestyle: {
         title: 'Lifestyle',
-        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, at mga kursong self-improvement.',
+        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, at mga kursong self-improvement na dinaluhan mo.',
         examples: 'Mga libro · Phone at computer · Internet · Mga kurso',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
-        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, subscription sa AI app, at pag-ampon, pagbabakuna o pagkapon ng alagang hayop.',
+        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, internet at subscription sa AI app sa pangalan mo, pag-ampon ng alagang hayop mula sa lisensyadong shelter, at bakuna o pagkapon ng alagang hayop ng beterinaryo.',
         examples: 'Mga libro · Phone at computer · Internet · AI apps · Mga alagang hayop',
       },
       sports: {
@@ -3914,17 +3930,17 @@ const fil = {
       },
       childcare: {
         title: 'Bayad sa childcare',
-        info: 'Bayad sa rehistradong TASKA, TADIKA, daycare o after-school transit centre para sa anak na 12 pababa. Isang magulang lang ang puwedeng mag-claim.',
+        info: 'Bayad sa rehistradong TASKA o TADIKA para sa anak na 6 pababa, o sa rehistradong daycare o transit centre para sa anak na 12 pababa. Kung magkahiwalay kayong nagfa-file, isa lang sa inyo ang puwedeng mag-claim.',
         examples: 'TASKA · TADIKA · Daycare · Transit centre',
       },
       sustainability: {
         title: 'EV charging at berdeng tahanan',
-        info: 'Pagkakabit, upa o subscription ng EV charger at bayad sa pag-charge, composter o food waste grinder, at CCTV sa bahay. Hindi para sa gamit sa negosyo.',
-        examples: 'EV charging · Composter · Food waste grinder · Home CCTV',
+        info: 'Pagbili, pagkakabit o pag-upa ng EV charger, o subscription sa EV charging, para sa sarili mong sasakyan; composter o food waste grinder; at CCTV sa bahay. Hindi para sa gamit sa negosyo.',
+        examples: 'EV charger · Charging plan · Composter · Home CCTV',
       },
       home_loan_interest: {
         title: 'Interes sa loan ng unang bahay',
-        info: 'Interes sa loan para sa una mong bahay, binili sa kasunduang nilagdaan noong 2025 hanggang 2027. Gamitin ang loan statement ng bangko mo.',
+        info: 'Para sa mga mamamayang Malaysian: interes sa loan para sa una mong bahay, binili sa kasunduang nilagdaan noong 2025 hanggang 2027. Hindi kung pinaparentahan mo ito. Gamitin ang loan statement ng bangko mo.',
         examples: 'Loan statement',
       },
       business_income: {
@@ -3948,9 +3964,14 @@ const fil = {
         examples: 'Assessment · Quit rent · Insurance · Pagkukumpuni',
       },
       donations: {
-        title: 'Mga donasyon',
-        info: 'Mga regalo sa gobyerno o aprubadong institusyon na may opisyal na resibo. Ang mga aprubadong grupo ay binibilang hanggang 10% ng kita mo.',
-        examples: 'Aprubadong charity · Pondo ng gobyerno · Wakaf',
+        title: 'Mga donasyon sa aprubadong grupo',
+        info: 'Mga regalo sa aprubadong charity, aprubadong proyektong pampalakasan o pambansa, at wakaf, na may opisyal na resibo. Magkakasama, binibilang ang mga ito hanggang 10% ng kita mo.',
+        examples: 'Aprubadong charity · Wakaf · Sports body',
+      },
+      donations_government: {
+        title: 'Mga regalo sa gobyerno',
+        info: 'Mga cash na regalo sa pederal o state na gobyerno, o lokal na awtoridad, na may opisyal na resibo. Buo itong binibilang.',
+        examples: 'Pondo ng gobyerno · Pondo ng estado · Lokal na konseho',
       },
       zakat: {
         title: 'Zakat at fitrah',
@@ -3971,7 +3992,7 @@ const fil = {
     },
     guide: {
       my_sign_in:
-        'Mag-sign in sa MyTax gamit ang IC number mo. Unang beses? Kunin ang e-Filing PIN mo online o sa sangay ng LHDN.',
+        'Mag-sign in sa MyTax gamit ang IC number mo. Unang beses? Mag-apply ng digital certificate sa MyTax: e-KYC sa MyTax app, o e-CP55D sa web.',
       my_open_form: 'Buksan ang e-Filing at piliin ang e-{{form}} para sa YA{{year}}.',
       my_income:
         'Ilagay ang kita mo mula sa EA form mo, at ang mga account ng negosyo mo para sa Form B.',

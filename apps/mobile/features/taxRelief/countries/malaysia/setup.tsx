@@ -13,6 +13,7 @@ import {
   type Assessment,
   type ChildCounts,
   childTotal,
+  claimsSpouse,
   type FirstHome,
   type IncomeType,
   type MalaysiaAnswers,
@@ -140,8 +141,8 @@ function FamilyStep(props: TaxSetupStepProps) {
           </QuestionCard>
         </>
       ) : null}
-      {a.marital === 'divorced' ? (
-        <QuestionCard title={t('alimony_q')}>
+      {a.marital !== 'single' && !claimsSpouse(a) ? (
+        <QuestionCard title={t('alimony_q')} info={t('alimony_info')}>
           <YesNo value={a.alimony} onChange={(alimony) => set({ alimony })} />
         </QuestionCard>
       ) : null}
@@ -180,7 +181,7 @@ function FamilyStep(props: TaxSetupStepProps) {
           />
         </QuestionCard>
       ) : null}
-      {hasChildren && a.marital !== 'married' ? (
+      {hasChildren ? (
         <QuestionCard title={t('half_share_q')} info={t('half_share_info')}>
           <YesNo value={a.childHalfShare} onChange={(childHalfShare) => set({ childHalfShare })} />
         </QuestionCard>

@@ -52,7 +52,8 @@ export interface MalaysiaYearTable {
   breastfeedingInMedical: number | null;
 
   // Other spending.
-  parentsMedical: number;
+  /** Parents' medical and care, with complete check-ups (and vaccines) capped inside it. */
+  parents: { cap: number; checkup: number; copyKey?: string };
   disabilityEquipment: number;
   /** Self-education, and the lines that share its cap. */
   education: {

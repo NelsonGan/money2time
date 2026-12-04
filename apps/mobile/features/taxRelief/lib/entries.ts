@@ -45,7 +45,7 @@ function iconId(icon: string | null | undefined): string | null {
  * Whether `word` starts a word somewhere in `text`, so `vet` finds "Vet
  * clinic" but not "velvet", and `vaccin` still finds "vaccination". Pure.
  */
-export function startsWord(text: string, word: string): boolean {
+function startsWord(text: string, word: string): boolean {
   let from = text.indexOf(word);
   while (from !== -1) {
     if (from === 0 || !/[\p{L}\p{N}]/u.test(text[from - 1] ?? '')) return true;

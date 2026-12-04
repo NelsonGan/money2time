@@ -114,15 +114,24 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const hasInstalments = view.filing.schedule.length > 0;
   const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
 
-  // Leaving saves, by Save, back or a swipe back: nothing typed here is lost.
+  // Save keeps the figures (a prefill too); leaving by back or a swipe back
+  // keeps them only once something was typed, so nothing typed is lost and
+  // a look never confirms a prefill.
   const latest = useRef(figures);
   latest.current = figures;
+  const edited = useRef(false);
   const persist = useCallback(() => {
     if (saved.current) return;
     saved.current = true;
     updateTaxProfile(profile.id, { income: { ...latest.current } });
   }, [profile.id, updateTaxProfile]);
-  useEffect(() => navigation.addListener('beforeRemove', persist), [navigation, persist]);
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        if (edited.current) persist();
+      }),
+    [navigation, persist],
+  );
   const save = () => {
     persist();
     onClose();
@@ -148,6 +157,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             value={focused === field || !value ? draft[field] : value.toLocaleString(I18n.locale)}
             onChangeText={(text) => {
               if (field === 'salary') setSalaryEdited(true);
+              edited.current = true;
               setDraft((prev) => ({ ...prev, [field]: text }));
             }}
             onFocus={() => setFocused(field)}

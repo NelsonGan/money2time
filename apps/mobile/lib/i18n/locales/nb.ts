@@ -3530,7 +3530,7 @@ const nb = {
       other: 'Annet',
       other_income: 'Annen skattepliktig inntekt',
       other_info:
-        'Utbytte over det skattefrie beløpet, royalty og annen skattepliktig inntekt. Bankrenter er skattefrie.',
+        'Royalty, renter som ikke er skattefrie og annen skattepliktig inntekt. La utbytte fra malaysiske selskaper stå utenfor: det er skattefritt opptil RM100,000 og beskattes med en flat sats på 2 % over det. Bankrenter er skattefrie.',
       instalments: 'Betalte CP500-avdrag',
       estimate: 'Beregning',
       total_income: 'Samlet inntekt',
@@ -3554,12 +3554,11 @@ const nb = {
       form_b: 'Skjema B: bosatt med inntekt fra virksomhet',
       due: 'Lever innen {{date}}',
       grace: 'e-Filing er vanligvis åpent til {{date}}.',
-      deadlines: 'Avdrag',
+      deadlines: 'Hvis LHDN sendte deg en CP500',
       cp500_instalment: 'CP500-avdrag {{n}} av 6',
-      cp502_first: 'Siste dag for å endre CP500 (CP502)',
-      cp502_second: 'Siste dag for en andre endring av CP500',
+      cp502_first: 'Første endring av CP500 (CP502), hvis du kan endre to ganger',
+      cp502_second: 'Siste dag for å endre CP500 (CP502)',
       gather: 'Dette bør du samle',
-      summary: 'Oppsummering av innleveringen',
       copy_summary: 'Kopier oppsummeringen',
       copied: 'Oppsummeringen er kopiert',
       summary_header: '{{name}} · {{year}} · Skjema {{form}}',
@@ -3576,7 +3575,8 @@ const nb = {
       mark_unfiled: 'Merk som ikke levert ennå',
     },
     checklist: {
-      ea_form: 'EA-skjema for {{year}} fra hver arbeidsgiver (lønn, PCB, EPF og SOCSO).',
+      ea_form:
+        'EA-skjema (EC for statsansatte) for {{year}} fra hver arbeidsgiver: lønn, PCB, EPF og SOCSO.',
       statements: 'Årsutskrifter for EPF, forsikring, PRS og SSPN.',
       business_records:
         'Oversikt over inntekter og utgifter i virksomheten, med kvitteringer og fakturaer.',
@@ -3587,11 +3587,9 @@ const nb = {
         'Du krever ektefellefradrag: ta vare på vigselsattesten og opplysninger om ektefellen.',
       spouse_separate: 'Avtal med ektefellen hvem som krever hvert barn, barnehage og SSPN.',
       mtd_final:
-        'PCB kan være sluttskatten din, men du får disse fradragene og refusjon bare hvis du leverer.',
-      e_invoice:
-        'Kvitteringer holder. En e-faktura med IC-nummeret ditt hjelper LHDN å forhåndsutfylle meldingen din.',
-      keep_records: 'Ta vare på kvitteringer og utskrifter i 7 år.',
-      efiling: 'Lever skjema {{form}} på nett i MyTax (mytax.hasil.gov.my).',
+        'Med én arbeidsgiver hele året kan PCB være sluttskatten din hvis du ikke leverer. Krev disse fradragene via arbeidsgiveren (skjema TP1), eller lever for å kreve dem og få eventuell refusjon.',
+      e_invoice: 'Kvitteringer holder for å kreve fradrag. Du trenger ikke e-faktura.',
+      keep_records: 'Ta vare på kvitteringer og utskrifter i 7 år etter året du leverer.',
     },
     setup: {
       title: 'Ny skatteprofil',
@@ -3645,13 +3643,15 @@ const nb = {
       assessment_info:
         'Felles ligning slår sammen begges inntekt i én melding, i den ene ektefellens navn. Den ektefellen krever deretter ektefellefradrag.',
       spouse_oku_q: 'Har ektefellen din OKU-kort?',
-      alimony_q: 'Betaler du underholdsbidrag etter en formell avtale?',
+      alimony_q: 'Betaler du underholdsbidrag til en tidligere kone?',
+      alimony_info:
+        'Etter en formell avtale eller rettskjennelse. Frivillige betalinger teller ikke.',
       children_q: 'Barn du krever for',
       children_info:
         'Tell hvert barn én gang, i gruppen som passer. Et barn med inntekt over fradraget teller ikke.',
       child_under18: 'Under 18',
       child_pre_u: '18+ på A-Level eller matrikulering',
-      child_higher: '18+ på diplom eller grad',
+      child_higher: '18+ på diplom eller grad (grad hvis i utlandet)',
       child_disabled: 'Funksjonsnedsatt',
       child_disabled_studying: 'Funksjonsnedsatt, på diplom eller grad',
       youngest_q: 'Alderen til det yngste barnet',
@@ -3659,12 +3659,13 @@ const nb = {
       youngest_upTo12: '3 til 12',
       youngest_upTo18: '13 til 18',
       youngest_older: 'Over 18',
-      half_share_q: 'Deler du barnas utgifter med noen du ikke bor sammen med?',
+      half_share_q:
+        'Krever noen andre, for eksempel en tidligere ektefelle, fradrag for disse barna også?',
       half_share_info: 'Dere krever da halvparten hver av barnefradraget.',
       more_title: 'Noen flere',
       more_subtitle: 'Disse legger til fradrag folk ofte går glipp av.',
       parents_q: 'Forsørger du foreldre eller besteforeldre som bor i Malaysia?',
-      home_q: 'Kjøpte du din første bolig i 2025 til 2027?',
+      home_q: 'Malaysisk statsborger som kjøpte første bolig i 2025 til 2027?',
       home_none: 'Nei',
       home_upTo500k: 'Ja, opptil RM500k',
       home_upTo750k: 'Ja, RM500k til RM750k',
@@ -3688,11 +3689,15 @@ const nb = {
       },
       education: {
         title: 'Utdanning',
-        info: 'Dine egne utdanningsavgifter og kurs deler én grense på {{cap}}.',
+        info: 'Utdanningsavgifter og kurs deler én grense på {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Utgifter til sport deler én grense på {{cap}}.',
+      },
+      parents: {
+        title: 'Foreldre',
+        info: 'Foreldrenes utgifter til helse og omsorg deler én grense på {{cap}}. Helsesjekker og vaksiner teller opptil sin egen grense innenfor den.',
       },
     },
     lines: {
@@ -3706,11 +3711,12 @@ const nb = {
       },
       spouse: {
         title: 'Ektefelle',
-        info: 'For en ektefelle uten inntekt, eller når dere leverer sammen. Ikke hvis ektefellen tjente over RM4,000 i utlandet.',
+        info: 'For en ektefelle uten inntekt, eller når dere leverer sammen. Ikke hvis ektefellen tjente over RM4,000 i utlandet (med mindre ektefellen har funksjonsnedsettelse).',
       },
       alimony: {
         title: 'Underholdsbidrag til tidligere kone',
-        info: 'Betalinger etter en formell avtale eller rettskjennelse. Deler en grense med ektefellefradraget.',
+        info: 'Det du betalte etter en formell avtale eller rettskjennelse. Deler en grense med ektefellefradraget, så det teller bare når du ikke krever det.',
+        examples: 'Rettskjennelse · Skilsmisseavtale',
       },
       disabled_spouse: {
         title: 'Ektefelle med funksjonsnedsettelse',
@@ -3727,8 +3733,8 @@ const nb = {
       },
       life_insurance: {
         title: 'Livsforsikring og takaful',
-        info: 'Premier for livsforsikring eller familietakaful for deg selv, ektefellen eller barnet. Deler en grense med EPF.',
-        examples: 'Livsforsikring · Familietakaful',
+        info: 'Premier for livsforsikring eller familietakaful for deg selv, ektefellen eller barnet, og frivillig EPF-påfyll utover grensen for EPF-linjen. Deler en grense med EPF.',
+        examples: 'Livsforsikring · Familietakaful · Frivillig EPF-påfyll',
       },
       prs: {
         title: 'Privat pensjonsordning',
@@ -3752,7 +3758,7 @@ const nb = {
       },
       sspn: {
         title: 'SSPN-sparing',
-        info: 'Netto innskudd i SSPN til barnets utdanning: innskudd i året minus uttak. Bare den som setter inn, kan kreve.',
+        info: 'Netto innskudd i SSPN til barnets utdanning: innskudd i året minus uttak. Uttak til barnets høyere utdanning teller ikke. Bare den som setter inn, kan kreve.',
         examples: 'SSPN-utskrift',
       },
       medical_serious: {
@@ -3792,7 +3798,7 @@ const nb = {
       },
       breastfeeding: {
         title: 'Utstyr til amming',
-        info: 'For en mor med barn på 2 år eller yngre: brystpumpe, kjøleelementer, oppbevaring av melk og kjølebag.',
+        info: 'For en yrkesaktiv mor med barn på 2 år eller yngre: brystpumpe, kjøleelementer, oppbevaring av melk og kjølebag. Ikke hvis dere leverer sammen i ektemannens navn.',
         examples: 'Brystpumpe · Kjøleelementer · Melkeposer · Kjølebag',
       },
       breastfeeding_medical: {
@@ -3802,8 +3808,18 @@ const nb = {
       },
       parents_medical: {
         title: 'Foreldres helse og omsorg',
-        info: 'Utgifter til medisin, tannlege, særlige behov og hjelper for foreldre eller besteforeldre som bor i Malaysia, med legeattest. Helsesjekker og vaksiner teller også.',
-        examples: 'Behandling · Hjelper · Helsesjekk · Sykehjem',
+        info: 'Utgifter til medisin, tannlege, særlige behov og hjelper i Malaysia for foreldre eller besteforeldre som bor her, med legeattest.',
+        examples: 'Behandling · Hjelper · Tannlege · Sykehjem',
+      },
+      parents_medical_2027: {
+        title: 'Foreldres helse og omsorg',
+        info: 'Utgifter til medisin, tannlege, særlige behov og hjelper i Malaysia for foreldre eller besteforeldre som bor her. Behandling krever legeattest, hjelper gjør ikke det.',
+        examples: 'Behandling · Hjelper · Tannlege · Sykehjem',
+      },
+      parents_checkup: {
+        title: 'Foreldres helsesjekker og vaksiner',
+        info: 'Fullstendige helsesjekker og vaksiner for foreldrene dine. Deler foreldregrensen.',
+        examples: 'Helsesjekk · Blodprøve · Influensavaksine',
       },
       disability_equipment: {
         title: 'Hjelpemidler',
@@ -3832,17 +3848,17 @@ const nb = {
       },
       education_course: {
         title: 'Kurs og barnas undervisning',
-        info: 'Et hvilket som helst kurs eller kompetanseheving for deg eller ektefellen, eller barnas undervisning i STEM, kunst, språk eller religion. Deler grensen for utdanning.',
+        info: 'Kurs, opplæring eller undervisning som ikke er knyttet til jobben din, for deg eller ektefellen, eller barnets undervisning i STEM, kunst, språk eller religion. Deler grensen for utdanning.',
         examples: 'Kort kurs · Språkkurs · Kodekurs · Leksehjelp',
       },
       lifestyle: {
         title: 'Livsstil',
-        info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internettregninger i ditt navn og kurs for egenutvikling.',
+        info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internettregninger i ditt navn og kurs for egenutvikling som du deltar på.',
         examples: 'Bøker · Telefon og datamaskin · Internett · Kurs',
       },
       lifestyle_2027: {
         title: 'Livsstil',
-        info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internettregninger i ditt navn, abonnement på AI-apper og adopsjon, vaksinering eller sterilisering av et kjæledyr.',
+        info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internett og abonnement på AI-apper i ditt navn, adopsjon av et kjæledyr fra et lisensiert dyrehjem, og vaksiner eller sterilisering av kjæledyr hos veterinær.',
         examples: 'Bøker · Telefon og datamaskin · Internett · AI-apper · Kjæledyr',
       },
       sports: {
@@ -3862,17 +3878,17 @@ const nb = {
       },
       childcare: {
         title: 'Barnepass',
-        info: 'Avgifter ved en registrert TASKA, TADIKA, barnehage eller SFO for et barn på 12 år eller yngre. Bare én forelder kan kreve.',
+        info: 'Avgifter ved en registrert TASKA eller TADIKA for et barn på 6 år eller yngre, eller en registrert barnehage eller SFO for et barn på 12 år eller yngre. Hvis dere leverer hver for dere, kan bare én av dere kreve.',
         examples: 'TASKA · TADIKA · Barnehage · SFO',
       },
       sustainability: {
         title: 'Elbillading og grønn bolig',
-        info: 'Installasjon, leie eller abonnement på elbillader og ladeavgifter, kompostbeholder eller kvern for matavfall og overvåkingskamera hjemme. Ikke til bruk i virksomhet.',
-        examples: 'Elbillading · Kompostbeholder · Matavfallskvern · Overvåkingskamera',
+        info: 'Kjøp, installasjon eller leie av elbillader, eller abonnement på elbillading, til din egen bil; kompostbeholder eller kvern for matavfall; og overvåkingskamera hjemme. Ikke til bruk i virksomhet.',
+        examples: 'Elbillader · Ladeabonnement · Kompostbeholder · Overvåkingskamera',
       },
       home_loan_interest: {
         title: 'Renter på første boliglån',
-        info: 'Renter på lånet til din første bolig, kjøpt med en avtale signert i 2025 til 2027. Bruk lånekontoutskriften fra banken.',
+        info: 'For malaysiske statsborgere: renter på lånet til din første bolig, kjøpt med en avtale signert i 2025 til 2027. Ikke hvis du leier den ut. Bruk lånekontoutskriften fra banken.',
         examples: 'Lånekontoutskrift',
       },
       business_income: {
@@ -3896,9 +3912,14 @@ const nb = {
         examples: 'Kommunale avgifter · Tomteskatt · Forsikring · Reparasjoner',
       },
       donations: {
-        title: 'Gaver',
-        info: 'Gaver til staten eller godkjente institusjoner med offisiell kvittering. Godkjente organisasjoner teller opptil 10 % av inntekten din.',
-        examples: 'Godkjent veldedighet · Statlig fond · Wakaf',
+        title: 'Gaver til godkjente organisasjoner',
+        info: 'Gaver til godkjent veldedighet, godkjente idretts- eller nasjonale prosjekter og wakaf, med offisiell kvittering. Til sammen teller de opptil 10 % av inntekten din.',
+        examples: 'Godkjent veldedighet · Wakaf · Idrettsorganisasjon',
+      },
+      donations_government: {
+        title: 'Gaver til staten',
+        info: 'Kontantgaver til den føderale regjeringen, en delstatsregjering eller en lokal myndighet, med offisiell kvittering. De teller fullt ut.',
+        examples: 'Statlig fond · Delstatsfond · Kommune',
       },
       zakat: {
         title: 'Zakat og fitrah',
@@ -3919,7 +3940,7 @@ const nb = {
     },
     guide: {
       my_sign_in:
-        'Logg inn på MyTax med IC-nummeret ditt. Første gang? Få e-Filing-PIN på nett eller på et LHDN-kontor.',
+        'Logg inn på MyTax med IC-nummeret ditt. Første gang? Søk om et digitalt sertifikat i MyTax: e-KYC i MyTax-appen, eller e-CP55D på nett.',
       my_open_form: 'Åpne e-Filing og velg e-{{form}} for YA{{year}}.',
       my_income:
         'Fyll inn inntekten din fra EA-skjemaet, og regnskapet for Form B hvis du har næringsinntekt.',

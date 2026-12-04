@@ -282,7 +282,9 @@ function onlyOpenLedger(data: BackupData): BackupData {
   const albums = inLedger(tables.albums);
   const budgetTemplates = inLedger(tables.budget_templates);
   const monthlyBudgets = inLedger(tables.monthly_budgets);
-  const taxProfiles = inLedger(tables.tax_profiles);
+  // A tax return is one person's: a shared ledger's export never carries one.
+  const shared = listSharedLedgers().some((share) => share.ledgerId === ledgerId);
+  const taxProfiles = shared ? [] : inLedger(tables.tax_profiles);
   const receiptSplits = childrenOf(tables.receipt_splits, 'transaction_id', transactionIds);
   const receiptSplitIds = idsOf(receiptSplits);
   const ledger = (tables.ledgers ?? []).find((row) => row.id === ledgerId);

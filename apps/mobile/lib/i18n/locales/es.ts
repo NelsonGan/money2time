@@ -3548,7 +3548,7 @@ const es = {
       other: 'Otros',
       other_income: 'Otros ingresos sujetos a impuestos',
       other_info:
-        'Dividendos por encima del importe exento, regalías y cualquier otro ingreso sujeto a impuestos. Los intereses bancarios están exentos.',
+        'Regalías, intereses que no están exentos y otros ingresos sujetos a impuestos. No incluyas dividendos malasios: están libres de impuestos hasta RM100,000 y tributan al 2% fijo por encima. Los intereses bancarios están exentos.',
       instalments: 'Plazos de CP500 pagados',
       estimate: 'Estimación',
       total_income: 'Ingresos totales',
@@ -3572,12 +3572,11 @@ const es = {
       form_b: 'Form B: residente con ingresos de negocio',
       due: 'Presenta antes del {{date}}',
       grace: 'e-Filing suele permitirse hasta el {{date}}.',
-      deadlines: 'Plazos',
+      deadlines: 'Si LHDN te envió un CP500',
       cp500_instalment: 'Plazo {{n}} de 6 de CP500',
-      cp502_first: 'Último día para revisar CP500 (CP502)',
-      cp502_second: 'Último día para una segunda revisión de CP500',
+      cp502_first: 'Primera revisión de CP500 (CP502), si puedes revisar dos veces',
+      cp502_second: 'Último día para revisar CP500 (CP502)',
       gather: 'Qué reunir',
-      summary: 'Resumen de la declaración',
       copy_summary: 'Copiar resumen',
       copied: 'Resumen copiado',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3594,7 +3593,8 @@ const es = {
       mark_unfiled: 'Marcar como aún no presentada',
     },
     checklist: {
-      ea_form: 'EA form de {{year}} de cada empleador (salario, PCB, EPF y SOCSO).',
+      ea_form:
+        'EA form (EC para funcionarios) de {{year}} de cada empleador: salario, PCB, EPF y SOCSO.',
       statements: 'Extractos anuales de EPF, seguros, PRS y SSPN.',
       business_records: 'Registros de ingresos y gastos del negocio, con recibos y facturas.',
       rental:
@@ -3605,11 +3605,10 @@ const es = {
         'Deduces por cónyuge: guarda el certificado de matrimonio y los datos de tu cónyuge.',
       spouse_separate: 'Acordad con tu cónyuge quién deduce a cada hijo, la guardería y SSPN.',
       mtd_final:
-        'El PCB puede ser tu impuesto final, pero solo obtienes estas desgravaciones y una devolución si presentas la declaración.',
-      e_invoice:
-        'Los recibos bastan. Una e-factura con tu número de IC ayuda a LHDN a rellenar tu declaración.',
-      keep_records: 'Guarda recibos y extractos durante 7 años.',
-      efiling: 'Presenta el Form {{form}} en línea en MyTax (mytax.hasil.gov.my).',
+        'Con un solo empleador todo el año, el PCB puede ser tu impuesto final si no presentas la declaración. Reclama estas desgravaciones a través de tu empleador (Form TP1), o presenta la declaración para reclamarlas y obtener una devolución.',
+      e_invoice: 'Los recibos bastan para reclamar. No necesitas una e-factura.',
+      keep_records:
+        'Guarda recibos y extractos durante 7 años después del año en que presentas la declaración.',
     },
     setup: {
       title: 'Nuevo perfil fiscal',
@@ -3663,13 +3662,14 @@ const es = {
       assessment_info:
         'La declaración conjunta suma ambos ingresos en una sola declaración, a nombre de uno de los cónyuges. Ese cónyuge aplica entonces la desgravación por cónyuge.',
       spouse_oku_q: '¿Tu cónyuge tiene tarjeta OKU?',
-      alimony_q: '¿Pagas una pensión alimenticia por un acuerdo formal?',
+      alimony_q: '¿Pagas una pensión alimenticia a una exesposa?',
+      alimony_info: 'Por un acuerdo formal o una orden judicial. Los pagos voluntarios no cuentan.',
       children_q: 'Hijos que deduces',
       children_info:
         'Cuenta cada hijo una sola vez, en el grupo que le corresponda. Un hijo con ingresos por encima de la desgravación no cuenta.',
       child_under18: 'Menores de 18',
       child_pre_u: '18+ en A-Level o matriculation',
-      child_higher: '18+ en diploma o grado',
+      child_higher: '18+ en diploma o grado (grado, si es en el extranjero)',
       child_disabled: 'Con discapacidad',
       child_disabled_studying: 'Con discapacidad, en diploma o grado',
       youngest_q: 'Edad de tu hijo más pequeño',
@@ -3677,12 +3677,12 @@ const es = {
       youngest_upTo12: '3 a 12',
       youngest_upTo18: '13 a 18',
       youngest_older: 'Más de 18',
-      half_share_q: '¿Compartes los gastos de los hijos con alguien con quien no vives?',
+      half_share_q: '¿Alguien más, como un excónyuge, también reclama a estos hijos?',
       half_share_info: 'Cada uno deduce entonces la mitad de la desgravación por hijos.',
       more_title: 'Unas cuantas más',
       more_subtitle: 'Estas añaden desgravaciones que mucha gente pasa por alto.',
       parents_q: '¿Pagas gastos de tus padres o abuelos que viven en Malaysia?',
-      home_q: '¿Compraste tu primera vivienda entre 2025 y 2027?',
+      home_q: '¿Ciudadano malasio que compró su primera vivienda entre 2025 y 2027?',
       home_none: 'No',
       home_upTo500k: 'Sí, hasta RM500k',
       home_upTo750k: 'Sí, de RM500k a RM750k',
@@ -3706,11 +3706,15 @@ const es = {
       },
       education: {
         title: 'Educación',
-        info: 'Tus propias matrículas y cursos comparten un límite de {{cap}}.',
+        info: 'Las matrículas y los cursos comparten un límite de {{cap}}.',
       },
       sports: {
         title: 'Deporte',
         info: 'Los gastos de deporte comparten un límite de {{cap}}.',
+      },
+      parents: {
+        title: 'Padres',
+        info: 'Los gastos médicos y de cuidados de tus padres comparten un límite de {{cap}}. Los chequeos y las vacunas cuentan hasta su propio límite dentro de él.',
       },
     },
     lines: {
@@ -3724,11 +3728,12 @@ const es = {
       },
       spouse: {
         title: 'Cónyuge',
-        info: 'Para un cónyuge sin ingresos, o si presentáis la declaración conjunta. No si tu cónyuge ganó más de RM4,000 en el extranjero.',
+        info: 'Para un cónyuge sin ingresos, o si presentáis la declaración conjunta. No si tu cónyuge ganó más de RM4,000 en el extranjero (salvo que tu cónyuge tenga una discapacidad).',
       },
       alimony: {
         title: 'Pensión a la exesposa',
-        info: 'Pagos por un acuerdo formal o una orden judicial. Comparte un límite con la desgravación por cónyuge.',
+        info: 'Lo que pagaste por un acuerdo formal o una orden judicial. Comparte un límite con la desgravación por cónyuge, así que solo cuenta si no reclamas esa.',
+        examples: 'Orden judicial · Acuerdo de divorcio',
       },
       disabled_spouse: {
         title: 'Cónyuge con discapacidad',
@@ -3745,8 +3750,8 @@ const es = {
       },
       life_insurance: {
         title: 'Seguro de vida y takaful',
-        info: 'Primas de seguro de vida o takaful familiar para ti, tu cónyuge o tu hijo. Comparte un límite con EPF.',
-        examples: 'Póliza de vida · Takaful familiar',
+        info: 'Primas de seguro de vida o takaful familiar para ti, tu cónyuge o tu hijo, y aportaciones voluntarias a EPF por encima del límite de la línea de EPF. Comparte un límite con EPF.',
+        examples: 'Póliza de vida · Takaful familiar · Aportación voluntaria a EPF',
       },
       prs: {
         title: 'Plan de jubilación privado',
@@ -3770,7 +3775,7 @@ const es = {
       },
       sspn: {
         title: 'Ahorro SSPN',
-        info: 'Depósitos netos en SSPN para la educación de tu hijo: depósitos del año menos retiradas. Solo deduce quien deposita.',
+        info: 'Depósitos netos en SSPN para la educación de tu hijo: depósitos del año menos retiradas. Las retiradas para la educación superior de tu hijo no cuentan. Solo deduce quien deposita.',
         examples: 'Extracto de SSPN',
       },
       medical_serious: {
@@ -3810,7 +3815,7 @@ const es = {
       },
       breastfeeding: {
         title: 'Equipo de lactancia',
-        info: 'Para una madre con un hijo de 2 años o menos: sacaleches, bolsas de hielo, almacenamiento de leche y bolsa térmica.',
+        info: 'Para una madre trabajadora con un hijo de 2 años o menos: sacaleches, bolsas de hielo, almacenamiento de leche y bolsa térmica. No si presentáis la declaración conjunta a nombre de tu marido.',
         examples: 'Sacaleches · Bolsas de hielo · Bolsas de leche · Bolsa térmica',
       },
       breastfeeding_medical: {
@@ -3820,8 +3825,18 @@ const es = {
       },
       parents_medical: {
         title: 'Salud y cuidados de tus padres',
-        info: 'Gastos médicos, dentales, de necesidades especiales y de cuidadores de padres o abuelos que viven en Malaysia, con certificado médico. Los chequeos y vacunas también cuentan.',
-        examples: 'Tratamiento · Cuidador · Chequeo · Residencia',
+        info: 'Gastos médicos, dentales, de necesidades especiales y de cuidadores en Malaysia de padres o abuelos que viven aquí, con certificado médico.',
+        examples: 'Tratamiento · Cuidador · Dentista · Residencia',
+      },
+      parents_medical_2027: {
+        title: 'Salud y cuidados de tus padres',
+        info: 'Gastos médicos, dentales, de necesidades especiales y de cuidadores en Malaysia de padres o abuelos que viven aquí. El tratamiento necesita certificado médico; los cuidadores no.',
+        examples: 'Tratamiento · Cuidador · Dentista · Residencia',
+      },
+      parents_checkup: {
+        title: 'Chequeos y vacunas de tus padres',
+        info: 'Chequeos médicos completos y vacunas de tus padres. Comparte el límite de padres.',
+        examples: 'Cribado de salud · Análisis de sangre · Vacuna de la gripe',
       },
       disability_equipment: {
         title: 'Equipo por discapacidad',
@@ -3850,17 +3865,17 @@ const es = {
       },
       education_course: {
         title: 'Cursos y clases de los hijos',
-        info: 'Cualquier curso o formación para ti o tu cónyuge, o las clases de tu hijo de STEM, arte, idiomas o religión. Comparte el límite de educación.',
+        info: 'Cursos, formación o clases no relacionados con tu trabajo para ti o tu cónyuge, o las clases o tutorías de tu hijo de STEM, arte, idiomas o religión. Comparte el límite de educación.',
         examples: 'Curso corto · Clase de idiomas · Clase de programación · Clases particulares',
       },
       lifestyle: {
         title: 'Estilo de vida',
-        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, facturas de internet a tu nombre y cursos de desarrollo personal.',
+        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, facturas de internet a tu nombre y cursos de desarrollo personal a los que asistas.',
         examples: 'Libros · Móvil y ordenador · Internet · Cursos',
       },
       lifestyle_2027: {
         title: 'Estilo de vida',
-        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, facturas de internet a tu nombre, suscripciones a apps de IA, y adoptar, vacunar o esterilizar a una mascota.',
+        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, internet y suscripciones a apps de IA a tu nombre, adoptar una mascota de un refugio con licencia, y vacunas o esterilización de mascotas por un veterinario.',
         examples: 'Libros · Móvil y ordenador · Internet · Apps de IA · Mascotas',
       },
       sports: {
@@ -3880,17 +3895,17 @@ const es = {
       },
       childcare: {
         title: 'Cuidado infantil',
-        info: 'Cuotas en una TASKA, TADIKA, guardería o centro de actividades extraescolares registrados para un hijo de 12 años o menos. Solo un progenitor deduce.',
+        info: 'Cuotas en una TASKA o TADIKA registrada para un hijo de 6 años o menos, o en una guardería o centro de actividades extraescolares registrado para un hijo de 12 años o menos. Si presentáis la declaración por separado, solo uno de vosotros deduce.',
         examples: 'TASKA · TADIKA · Guardería · Centro de transición',
       },
       sustainability: {
         title: 'Carga de VE y hogar verde',
-        info: 'Instalación, alquiler o suscripción de un cargador de VE y costes de carga, un compostador o triturador de restos de comida y cámaras de seguridad para el hogar. No para uso empresarial.',
-        examples: 'Carga de VE · Compostador · Triturador de restos · Cámara del hogar',
+        info: 'Compra, instalación o alquiler de un cargador de VE, o una suscripción de carga de VE, para tu propio coche; un compostador o triturador de restos de comida; y cámaras de seguridad para el hogar. No para uso empresarial.',
+        examples: 'Cargador de VE · Plan de carga · Compostador · Cámara del hogar',
       },
       home_loan_interest: {
         title: 'Intereses del primer préstamo de vivienda',
-        info: 'Intereses del préstamo de tu primera vivienda, comprada con un contrato firmado entre 2025 y 2027. Usa el extracto del préstamo de tu banco.',
+        info: 'Para ciudadanos malasios: intereses del préstamo de tu primera vivienda, comprada con un contrato firmado entre 2025 y 2027. No si la alquilas. Usa el extracto del préstamo de tu banco.',
         examples: 'Extracto del préstamo',
       },
       business_income: {
@@ -3914,9 +3929,14 @@ const es = {
         examples: 'Tasas municipales · Renta del suelo · Seguro · Reparaciones',
       },
       donations: {
-        title: 'Donaciones',
-        info: 'Donativos al gobierno o a instituciones aprobadas con recibo oficial. Los organismos aprobados cuentan hasta el 10% de tus ingresos.',
-        examples: 'ONG aprobada · Fondo del gobierno · Wakaf',
+        title: 'Donaciones a organismos aprobados',
+        info: 'Donativos a ONG aprobadas, proyectos deportivos o nacionales aprobados y wakaf, con recibo oficial. Juntos cuentan hasta el 10% de tus ingresos.',
+        examples: 'ONG aprobada · Wakaf · Entidad deportiva',
+      },
+      donations_government: {
+        title: 'Donativos al gobierno',
+        info: 'Donativos en efectivo al gobierno federal, a un gobierno estatal o a una autoridad local, con recibo oficial. Cuentan por completo.',
+        examples: 'Fondo del gobierno · Fondo estatal · Ayuntamiento',
       },
       zakat: {
         title: 'Zakat y fitrah',
@@ -3937,7 +3957,7 @@ const es = {
     },
     guide: {
       my_sign_in:
-        'Inicia sesión en MyTax con tu número de IC. ¿Primera vez? Consigue tu e-Filing PIN en línea o en una oficina de LHDN.',
+        'Inicia sesión en MyTax con tu número de IC. ¿Primera vez? Solicita un certificado digital en MyTax: e-KYC en la app MyTax o e-CP55D en la web.',
       my_open_form: 'Abre e-Filing y elige e-{{form}} para YA{{year}}.',
       my_income:
         'Introduce tus ingresos de tu EA form y, para Form B, la contabilidad de tu negocio.',

@@ -3516,7 +3516,7 @@ const en = {
       other: 'Other',
       other_income: 'Other taxable income',
       other_info:
-        'Dividends over the exempt amount, royalties and any other taxable income. Bank interest is exempt.',
+        'Royalties, interest that isn’t exempt and other taxable income. Leave out Malaysian dividends: they are tax-free up to RM100,000 and taxed at a flat 2% above that. Bank interest is exempt.',
       instalments: 'CP500 instalments paid',
       estimate: 'Estimate',
       total_income: 'Total income',
@@ -3540,12 +3540,11 @@ const en = {
       form_b: 'Form B: resident with business income',
       due: 'File by {{date}}',
       grace: 'e-Filing is usually allowed until {{date}}.',
-      deadlines: 'Instalments',
+      deadlines: 'If LHDN sent you a CP500',
       cp500_instalment: 'CP500 instalment {{n}} of 6',
-      cp502_first: 'Last day to revise CP500 (CP502)',
-      cp502_second: 'Last day for a second CP500 revision',
+      cp502_first: 'First CP500 revision (CP502), if you may revise twice',
+      cp502_second: 'Last day to revise CP500 (CP502)',
       gather: 'What to gather',
-      summary: 'Filing summary',
       copy_summary: 'Copy filing summary',
       copied: 'Filing summary copied',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3562,7 +3561,8 @@ const en = {
       mark_unfiled: 'Mark as not filed yet',
     },
     checklist: {
-      ea_form: 'EA form for {{year}} from each employer (salary, PCB, EPF and SOCSO).',
+      ea_form:
+        'EA form (EC for civil servants) for {{year}} from each employer: salary, PCB, EPF and SOCSO.',
       statements: 'Annual statements for EPF, insurance, PRS and SSPN.',
       business_records: 'Business income and expense records, with receipts and invoices.',
       rental:
@@ -3571,11 +3571,9 @@ const en = {
       spouse_claimed: 'You claim spouse relief: keep your marriage certificate and spouse details.',
       spouse_separate: 'Agree with your spouse who claims each child, childcare and SSPN.',
       mtd_final:
-        'PCB can be your final tax, but you only get these reliefs and a refund if you file.',
-      e_invoice:
-        'Receipts are enough. An e-invoice with your IC number helps LHDN pre-fill your return.',
-      keep_records: 'Keep receipts and statements for 7 years.',
-      efiling: 'File Form {{form}} online at MyTax (mytax.hasil.gov.my).',
+        'With one employer all year, PCB can be your final tax if you don’t file. Claim these reliefs through your employer (Form TP1), or file to claim them and get any refund.',
+      e_invoice: 'Receipts are enough to claim. You don’t need an e-invoice.',
+      keep_records: 'Keep receipts and statements for 7 years after the year you file.',
     },
     setup: {
       title: 'New tax profile',
@@ -3629,13 +3627,14 @@ const en = {
       assessment_info:
         'Joint assessment combines both incomes in one return, in one spouse’s name. That spouse then claims spouse relief.',
       spouse_oku_q: 'Does your spouse have an OKU card?',
-      alimony_q: 'Do you pay alimony under a formal agreement?',
+      alimony_q: 'Do you pay alimony to a former wife?',
+      alimony_info: 'Under a formal agreement or court order. Voluntary payments don’t count.',
       children_q: 'Children you claim',
       children_info:
         'Count each child once, in the group that fits. A child with income above the relief does not count.',
       child_under18: 'Under 18',
       child_pre_u: '18+ in A-Level or matriculation',
-      child_higher: '18+ in diploma or degree',
+      child_higher: '18+ in diploma or degree (degree if abroad)',
       child_disabled: 'Disabled',
       child_disabled_studying: 'Disabled, in diploma or degree',
       youngest_q: 'Age of your youngest child',
@@ -3643,12 +3642,12 @@ const en = {
       youngest_upTo12: '3 to 12',
       youngest_upTo18: '13 to 18',
       youngest_older: 'Over 18',
-      half_share_q: 'Do you share the children’s costs with someone you don’t live with?',
+      half_share_q: 'Does someone else, like a former spouse, also claim these children?',
       half_share_info: 'Each of you then claims half of the child relief.',
       more_title: 'A few more',
       more_subtitle: 'These add reliefs people often miss.',
       parents_q: 'Do you pay for parents or grandparents living in Malaysia?',
-      home_q: 'Bought your first home in 2025 to 2027?',
+      home_q: 'Malaysian citizen who bought a first home in 2025 to 2027?',
       home_none: 'No',
       home_upTo500k: 'Yes, up to RM500k',
       home_upTo750k: 'Yes, RM500k to RM750k',
@@ -3672,11 +3671,15 @@ const en = {
       },
       education: {
         title: 'Education',
-        info: 'Your own education fees and courses share one {{cap}} limit.',
+        info: 'Education fees and courses share one {{cap}} limit.',
       },
       sports: {
         title: 'Sports',
         info: 'Sports spending shares one {{cap}} limit.',
+      },
+      parents: {
+        title: 'Parents',
+        info: 'Your parents’ medical and care costs share one {{cap}} limit. Check-ups and vaccines count up to their own limit inside it.',
       },
     },
     lines: {
@@ -3690,11 +3693,12 @@ const en = {
       },
       spouse: {
         title: 'Spouse',
-        info: 'For a spouse with no income, or when you file jointly. Not if your spouse earned over RM4,000 abroad.',
+        info: 'For a spouse with no income, or when you file jointly. Not if your spouse earned over RM4,000 abroad (unless your spouse is disabled).',
       },
       alimony: {
         title: 'Alimony to former wife',
-        info: 'Payments under a formal agreement or court order. It shares a limit with spouse relief.',
+        info: 'What you paid under a formal agreement or court order. It shares a limit with spouse relief, so it counts only when you don’t claim that.',
+        examples: 'Court order · Divorce agreement',
       },
       disabled_spouse: {
         title: 'Disabled spouse',
@@ -3711,8 +3715,8 @@ const en = {
       },
       life_insurance: {
         title: 'Life insurance & takaful',
-        info: 'Premiums for life insurance or family takaful on yourself, your spouse or your child. It shares a limit with EPF.',
-        examples: 'Life policy · Family takaful',
+        info: 'Premiums for life insurance or family takaful on you, your spouse or your child, and voluntary EPF top-ups beyond the EPF line’s limit. It shares a limit with EPF.',
+        examples: 'Life policy · Family takaful · Voluntary EPF top-up',
       },
       prs: {
         title: 'Private retirement scheme',
@@ -3736,7 +3740,7 @@ const en = {
       },
       sspn: {
         title: 'SSPN savings',
-        info: 'Net deposits into SSPN for your child’s education: deposits in the year less withdrawals. Only the depositor claims.',
+        info: 'Net deposits into SSPN for your child’s education: deposits in the year less withdrawals. Withdrawals for your child’s higher education don’t count. Only the depositor claims.',
         examples: 'SSPN statement',
       },
       medical_serious: {
@@ -3776,7 +3780,7 @@ const en = {
       },
       breastfeeding: {
         title: 'Breastfeeding equipment',
-        info: 'For a mother with a child aged 2 or under: a breast pump, ice packs, milk storage and a cooler bag.',
+        info: 'For a working mother with a child aged 2 or under: a breast pump, ice packs, milk storage and a cooler bag. Not if you file jointly in your husband’s name.',
         examples: 'Breast pump · Ice packs · Milk bags · Cooler bag',
       },
       breastfeeding_medical: {
@@ -3786,8 +3790,18 @@ const en = {
       },
       parents_medical: {
         title: 'Parents’ medical & care',
-        info: 'Medical, dental, special needs and carer costs for parents or grandparents living in Malaysia, with a doctor’s certification. Check-ups and vaccines count too.',
-        examples: 'Treatment · Carer · Check-up · Nursing home',
+        info: 'Medical, dental, special needs and carer costs in Malaysia for parents or grandparents living here, with a doctor’s certification.',
+        examples: 'Treatment · Carer · Dental · Nursing home',
+      },
+      parents_medical_2027: {
+        title: 'Parents’ medical & care',
+        info: 'Medical, dental, special needs and carer costs in Malaysia for parents or grandparents living here. Treatment needs a doctor’s certification; carer costs don’t.',
+        examples: 'Treatment · Carer · Dental · Nursing home',
+      },
+      parents_checkup: {
+        title: 'Parents’ check-ups & vaccines',
+        info: 'Complete medical check-ups and vaccines for your parents. It shares the parents’ limit.',
+        examples: 'Health screening · Blood test · Flu vaccine',
       },
       disability_equipment: {
         title: 'Disability equipment',
@@ -3816,17 +3830,17 @@ const en = {
       },
       education_course: {
         title: 'Courses & child tuition',
-        info: 'Any course or upskilling for you or your spouse, or your child’s classes in STEM, arts, languages or religion. It shares the education limit.',
+        info: 'Courses, training or classes not related to your job for you or your spouse, or your child’s classes or tuition in STEM, arts, languages or religion. It shares the education limit.',
         examples: 'Short course · Language class · Coding class · Tuition',
       },
       lifestyle: {
         title: 'Lifestyle',
-        info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet bills in your name, and self-improvement courses.',
+        info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet bills in your name, and self-improvement courses you attend.',
         examples: 'Books · Phone & computer · Internet · Courses',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
-        info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet bills in your name, AI app subscriptions, and adopting, vaccinating or neutering a pet.',
+        info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet and AI app subscriptions in your name, adopting a pet from a licensed shelter, and pet vaccines or neutering by a vet.',
         examples: 'Books · Phone & computer · Internet · AI apps · Pets',
       },
       sports: {
@@ -3846,17 +3860,17 @@ const en = {
       },
       childcare: {
         title: 'Childcare fees',
-        info: 'Fees at a registered TASKA, TADIKA, daycare or after-school transit centre for a child aged 12 or under. Only one parent claims.',
+        info: 'Fees at a registered TASKA or TADIKA for a child aged 6 or under, or a registered daycare or transit centre for a child aged 12 or under. A couple filing separately: only one of you claims.',
         examples: 'TASKA · TADIKA · Daycare · Transit centre',
       },
       sustainability: {
         title: 'EV charging & green home',
-        info: 'EV charger installation, rental or subscription and charging fees, a food waste composter or grinder, and home CCTV. Not for business use.',
-        examples: 'EV charging · Composter · Food waste grinder · Home CCTV',
+        info: 'Buying, installing or renting an EV charger, or an EV charging subscription, for your own car; a food waste composter or grinder; and home CCTV. Not for business use.',
+        examples: 'EV charger · Charging plan · Composter · Home CCTV',
       },
       home_loan_interest: {
         title: 'First home loan interest',
-        info: 'Interest on the loan for your first home, bought on an agreement signed in 2025 to 2027. Use your bank’s loan statement.',
+        info: 'For Malaysian citizens: interest on the loan for your first home, bought on an agreement signed in 2025 to 2027. Not if you rent it out. Use your bank’s loan statement.',
         examples: 'Loan statement',
       },
       business_income: {
@@ -3880,9 +3894,14 @@ const en = {
         examples: 'Assessment · Quit rent · Insurance · Repairs',
       },
       donations: {
-        title: 'Donations',
-        info: 'Gifts to the government or approved institutions with an official receipt. Approved bodies count up to 10% of your income.',
-        examples: 'Approved charity · Government fund · Wakaf',
+        title: 'Donations to approved bodies',
+        info: 'Gifts to approved charities, approved sports or national projects, and wakaf, with an official receipt. Together they count up to 10% of your income.',
+        examples: 'Approved charity · Wakaf · Sports body',
+      },
+      donations_government: {
+        title: 'Gifts to the government',
+        info: 'Cash gifts to the federal or a state government, or a local authority, with an official receipt. They count in full.',
+        examples: 'Government fund · State fund · Local council',
       },
       zakat: {
         title: 'Zakat & fitrah',
@@ -3903,7 +3922,7 @@ const en = {
     },
     guide: {
       my_sign_in:
-        'Sign in to MyTax with your IC number. First time? Get your e-Filing PIN online or at an LHDN branch.',
+        'Sign in to MyTax with your IC number. First time? Apply for a digital certificate in MyTax: e-KYC in the MyTax app, or e-CP55D on the web.',
       my_open_form: 'Open e-Filing and choose e-{{form}} for YA{{year}}.',
       my_income: 'Fill in your income from your EA form, and your business accounts for Form B.',
       my_reliefs: 'Enter each relief, donation and zakat from your filing summary below.',

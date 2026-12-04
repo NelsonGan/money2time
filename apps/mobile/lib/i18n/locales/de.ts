@@ -3582,7 +3582,7 @@ const de = {
       other: 'Sonstiges',
       other_income: 'Sonstiges steuerpflichtiges Einkommen',
       other_info:
-        'Dividenden über dem Freibetrag, Lizenzgebühren und anderes steuerpflichtiges Einkommen. Bankzinsen sind befreit.',
+        'Lizenzgebühren, nicht befreite Zinsen und anderes steuerpflichtiges Einkommen. Lass malaysische Dividenden weg: Sie sind bis RM100,000 steuerfrei und darüber mit pauschal 2% besteuert. Bankzinsen sind befreit.',
       instalments: 'Gezahlte CP500-Raten',
       estimate: 'Schätzung',
       total_income: 'Gesamteinkommen',
@@ -3607,12 +3607,11 @@ const de = {
       form_b: 'Form B: Ansässige mit Gewerbeeinkommen',
       due: 'Abgabe bis {{date}}',
       grace: 'e-Filing ist meist bis {{date}} möglich.',
-      deadlines: 'Raten',
+      deadlines: 'Falls LHDN dir eine CP500 geschickt hat',
       cp500_instalment: 'CP500-Rate {{n}} von 6',
-      cp502_first: 'Letzter Tag zur Änderung von CP500 (CP502)',
-      cp502_second: 'Letzter Tag für eine zweite Änderung von CP500',
+      cp502_first: 'Erste Änderung von CP500 (CP502), falls du zweimal ändern darfst',
+      cp502_second: 'Letzter Tag zur Änderung von CP500 (CP502)',
       gather: 'Was du brauchst',
-      summary: 'Zusammenfassung zur Abgabe',
       copy_summary: 'Zusammenfassung kopieren',
       copied: 'Zusammenfassung kopiert',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3629,7 +3628,8 @@ const de = {
       mark_unfiled: 'Als noch nicht eingereicht markieren',
     },
     checklist: {
-      ea_form: 'EA form für {{year}} von jedem Arbeitgeber (Gehalt, PCB, EPF und SOCSO).',
+      ea_form:
+        'EA form (EC für Beamte) für {{year}} von jedem Arbeitgeber: Gehalt, PCB, EPF und SOCSO.',
       statements: 'Jahresauszüge für EPF, Versicherung, PRS und SSPN.',
       business_records:
         'Aufzeichnungen zu Gewerbeeinnahmen und -ausgaben, mit Belegen und Rechnungen.',
@@ -3641,11 +3641,10 @@ const de = {
       spouse_separate:
         'Klärt mit deinem Partner, wer welches Kind, die Kinderbetreuung und SSPN geltend macht.',
       mtd_final:
-        'PCB kann deine endgültige Steuer sein, aber diese Erleichterungen und eine Erstattung bekommst du nur, wenn du die Erklärung abgibst.',
-      e_invoice:
-        'Belege reichen. Eine e-Rechnung mit deiner IC-Nummer hilft LHDN, deine Erklärung vorauszufüllen.',
-      keep_records: 'Bewahre Belege und Auszüge 7 Jahre auf.',
-      efiling: 'Reiche Form {{form}} online bei MyTax ein (mytax.hasil.gov.my).',
+        'Bei nur einem Arbeitgeber das ganze Jahr kann PCB deine endgültige Steuer sein, wenn du keine Erklärung abgibst. Mach diese Erleichterungen über deinen Arbeitgeber geltend (Form TP1) oder gib die Erklärung ab, um sie und eine Erstattung zu bekommen.',
+      e_invoice: 'Belege reichen für die Geltendmachung. Du brauchst keine e-Rechnung.',
+      keep_records:
+        'Bewahre Belege und Auszüge 7 Jahre nach dem Jahr auf, in dem du die Erklärung abgibst.',
     },
     setup: {
       title: 'Neues Steuerprofil',
@@ -3700,13 +3699,15 @@ const de = {
       assessment_info:
         'Bei der gemeinsamen Veranlagung werden beide Einkommen in einer Erklärung auf den Namen eines Partners zusammengefasst. Dieser Partner macht dann die Erleichterung für den Ehepartner geltend.',
       spouse_oku_q: 'Hat dein Partner eine OKU-Karte?',
-      alimony_q: 'Zahlst du Unterhalt aufgrund einer förmlichen Vereinbarung?',
+      alimony_q: 'Zahlst du Unterhalt an eine frühere Ehefrau?',
+      alimony_info:
+        'Aufgrund einer förmlichen Vereinbarung oder eines Gerichtsbeschlusses. Freiwillige Zahlungen zählen nicht.',
       children_q: 'Kinder, die du geltend machst',
       children_info:
         'Zähle jedes Kind nur einmal, in der passenden Gruppe. Ein Kind mit Einkommen über der Erleichterung zählt nicht.',
       child_under18: 'Unter 18',
       child_pre_u: '18+ in A-Level oder Matriculation',
-      child_higher: '18+ in Diplom oder Studium',
+      child_higher: '18+ in Diplom oder Studium (Studium, falls im Ausland)',
       child_disabled: 'Mit Behinderung',
       child_disabled_studying: 'Mit Behinderung, in Diplom oder Studium',
       youngest_q: 'Alter deines jüngsten Kindes',
@@ -3714,12 +3715,12 @@ const de = {
       youngest_upTo12: '3 bis 12',
       youngest_upTo18: '13 bis 18',
       youngest_older: 'Über 18',
-      half_share_q: 'Teilst du die Kosten der Kinder mit jemandem, mit dem du nicht zusammenlebst?',
+      half_share_q: 'Macht auch jemand anderes, etwa ein früherer Partner, diese Kinder geltend?',
       half_share_info: 'Dann macht jeder von euch die Hälfte der Kinderfreibeträge geltend.',
       more_title: 'Noch ein paar Fragen',
       more_subtitle: 'Hier geht es um Erleichterungen, die oft vergessen werden.',
       parents_q: 'Unterstützt du Eltern oder Großeltern, die in Malaysia leben?',
-      home_q: 'Dein erstes Eigenheim 2025 bis 2027 gekauft?',
+      home_q: 'Malaysischer Staatsbürger, der 2025 bis 2027 ein erstes Eigenheim gekauft hat?',
       home_none: 'Nein',
       home_upTo500k: 'Ja, bis RM500k',
       home_upTo750k: 'Ja, RM500k bis RM750k',
@@ -3743,11 +3744,15 @@ const de = {
       },
       education: {
         title: 'Bildung',
-        info: 'Deine eigenen Studiengebühren und Kurse teilen sich eine Grenze von {{cap}}.',
+        info: 'Studiengebühren und Kurse teilen sich eine Grenze von {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Sportausgaben teilen sich eine Grenze von {{cap}}.',
+      },
+      parents: {
+        title: 'Eltern',
+        info: 'Medizin- und Pflegekosten deiner Eltern teilen sich eine Grenze von {{cap}}. Vorsorge und Impfungen zählen darin bis zu ihrer eigenen Grenze.',
       },
     },
     lines: {
@@ -3761,11 +3766,12 @@ const de = {
       },
       spouse: {
         title: 'Ehepartner',
-        info: 'Für einen Partner ohne Einkommen oder bei gemeinsamer Veranlagung. Nicht, wenn dein Partner im Ausland über RM4,000 verdient hat.',
+        info: 'Für einen Partner ohne Einkommen oder bei gemeinsamer Veranlagung. Nicht, wenn dein Partner im Ausland über RM4,000 verdient hat (außer dein Partner ist behindert).',
       },
       alimony: {
         title: 'Unterhalt an die frühere Ehefrau',
-        info: 'Zahlungen aufgrund einer förmlichen Vereinbarung oder eines Gerichtsbeschlusses. Teilt sich eine Grenze mit der Erleichterung für den Ehepartner.',
+        info: 'Was du aufgrund einer förmlichen Vereinbarung oder eines Gerichtsbeschlusses gezahlt hast. Teilt sich eine Grenze mit der Erleichterung für den Ehepartner und zählt daher nur, wenn du diese nicht geltend machst.',
+        examples: 'Gerichtsbeschluss · Scheidungsvereinbarung',
       },
       disabled_spouse: {
         title: 'Ehepartner mit Behinderung',
@@ -3782,8 +3788,8 @@ const de = {
       },
       life_insurance: {
         title: 'Lebensversicherung & Takaful',
-        info: 'Beiträge für eine Lebensversicherung oder Familien-Takaful für dich, deinen Partner oder dein Kind. Teilt sich eine Grenze mit EPF.',
-        examples: 'Lebenspolice · Familien-Takaful',
+        info: 'Beiträge für eine Lebensversicherung oder Familien-Takaful für dich, deinen Partner oder dein Kind, und freiwillige EPF-Einzahlungen über die Grenze der EPF-Zeile hinaus. Teilt sich eine Grenze mit EPF.',
+        examples: 'Lebenspolice · Familien-Takaful · Freiwillige EPF-Einzahlung',
       },
       prs: {
         title: 'Private Altersvorsorge',
@@ -3807,7 +3813,7 @@ const de = {
       },
       sspn: {
         title: 'SSPN-Sparen',
-        info: 'Nettoeinzahlungen in SSPN für die Ausbildung deines Kindes: Einzahlungen im Jahr abzüglich Abhebungen. Nur der Einzahler macht es geltend.',
+        info: 'Nettoeinzahlungen in SSPN für die Ausbildung deines Kindes: Einzahlungen im Jahr abzüglich Abhebungen. Abhebungen für die Hochschulbildung deines Kindes zählen nicht. Nur der Einzahler macht es geltend.',
         examples: 'SSPN-Auszug',
       },
       medical_serious: {
@@ -3847,7 +3853,7 @@ const de = {
       },
       breastfeeding: {
         title: 'Stillzubehör',
-        info: 'Für eine Mutter mit einem Kind bis 2 Jahre: Milchpumpe, Kühlakkus, Milchaufbewahrung und Kühltasche.',
+        info: 'Für eine berufstätige Mutter mit einem Kind bis 2 Jahre: Milchpumpe, Kühlakkus, Milchaufbewahrung und Kühltasche. Nicht bei gemeinsamer Veranlagung im Namen deines Mannes.',
         examples: 'Milchpumpe · Kühlakkus · Milchbeutel · Kühltasche',
       },
       breastfeeding_medical: {
@@ -3857,8 +3863,18 @@ const de = {
       },
       parents_medical: {
         title: 'Medizin & Pflege für Eltern',
-        info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte für Eltern oder Großeltern in Malaysia, mit ärztlicher Bescheinigung. Vorsorge und Impfungen zählen auch.',
-        examples: 'Behandlung · Pflegekraft · Vorsorge · Pflegeheim',
+        info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte in Malaysia für Eltern oder Großeltern, die hier leben, mit ärztlicher Bescheinigung.',
+        examples: 'Behandlung · Pflegekraft · Zahnarzt · Pflegeheim',
+      },
+      parents_medical_2027: {
+        title: 'Medizin & Pflege für Eltern',
+        info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte in Malaysia für Eltern oder Großeltern, die hier leben. Behandlung braucht eine ärztliche Bescheinigung, Pflegekosten nicht.',
+        examples: 'Behandlung · Pflegekraft · Zahnarzt · Pflegeheim',
+      },
+      parents_checkup: {
+        title: 'Vorsorge & Impfungen für Eltern',
+        info: 'Umfassende Vorsorgeuntersuchungen und Impfungen für deine Eltern. Teilt sich die Elterngrenze.',
+        examples: 'Gesundheits-Screening · Bluttest · Grippeimpfung',
       },
       disability_equipment: {
         title: 'Hilfsmittel bei Behinderung',
@@ -3887,17 +3903,17 @@ const de = {
       },
       education_course: {
         title: 'Kurse & Nachhilfe fürs Kind',
-        info: 'Jeder Kurs oder jede Weiterbildung für dich oder deinen Partner, oder Kurse deines Kindes in MINT, Kunst, Sprachen oder Religion. Teilt sich die Bildungsgrenze.',
+        info: 'Kurse, Schulungen oder Unterricht ohne Bezug zu deinem Job für dich oder deinen Partner, oder Kurse oder Nachhilfe deines Kindes in MINT, Kunst, Sprachen oder Religion. Teilt sich die Bildungsgrenze.',
         examples: 'Kurzkurs · Sprachkurs · Programmierkurs · Nachhilfe',
       },
       lifestyle: {
         title: 'Lebensstil',
-        info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internetrechnungen auf deinen Namen und Kurse zur Selbstentwicklung.',
+        info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internetrechnungen auf deinen Namen und Kurse zur Selbstentwicklung, die du besuchst.',
         examples: 'Bücher · Handy & Computer · Internet · Kurse',
       },
       lifestyle_2027: {
         title: 'Lebensstil',
-        info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internetrechnungen auf deinen Namen, KI-App-Abos sowie Adoption, Impfung oder Kastration eines Haustiers.',
+        info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internet und KI-App-Abos auf deinen Namen, die Adoption eines Haustiers aus einem lizenzierten Tierheim sowie Impfungen oder Kastration eines Haustiers beim Tierarzt.',
         examples: 'Bücher · Handy & Computer · Internet · KI-Apps · Haustiere',
       },
       sports: {
@@ -3917,17 +3933,17 @@ const de = {
       },
       childcare: {
         title: 'Kinderbetreuung',
-        info: 'Gebühren bei einer registrierten TASKA, TADIKA, Tagesstätte oder Nachmittagsbetreuung für ein Kind bis 12 Jahre. Nur ein Elternteil macht es geltend.',
+        info: 'Gebühren bei einer registrierten TASKA oder TADIKA für ein Kind bis 6 Jahre, oder einer registrierten Tagesstätte oder Betreuungseinrichtung für ein Kind bis 12 Jahre. Bei getrennter Veranlagung macht nur einer von euch es geltend.',
         examples: 'TASKA · TADIKA · Tagesstätte · Übergangszentrum',
       },
       sustainability: {
         title: 'E-Laden & grünes Zuhause',
-        info: 'Installation, Miete oder Abo einer E-Ladestation und Ladegebühren, ein Kompostierer oder Zerkleinerer für Essensreste und eine Überwachungskamera für zu Hause. Nicht für geschäftliche Nutzung.',
-        examples: 'E-Laden · Kompostierer · Speiseabfall-Zerkleinerer · Heimkamera',
+        info: 'Kauf, Installation oder Miete einer E-Ladestation oder ein Lade-Abo für dein eigenes Auto, ein Kompostierer oder Zerkleinerer für Essensreste und eine Überwachungskamera für zu Hause. Nicht für geschäftliche Nutzung.',
+        examples: 'E-Ladestation · Ladetarif · Kompostierer · Heimkamera',
       },
       home_loan_interest: {
         title: 'Zinsen für das erste Eigenheim',
-        info: 'Zinsen auf das Darlehen für dein erstes Eigenheim, gekauft mit einem 2025 bis 2027 unterzeichneten Vertrag. Nimm den Darlehensauszug deiner Bank.',
+        info: 'Für malaysische Staatsbürger: Zinsen auf das Darlehen für dein erstes Eigenheim, gekauft mit einem 2025 bis 2027 unterzeichneten Vertrag. Nicht, wenn du es vermietest. Nimm den Darlehensauszug deiner Bank.',
         examples: 'Darlehensauszug',
       },
       business_income: {
@@ -3951,9 +3967,14 @@ const de = {
         examples: 'Grundsteuer · Bodenrente · Versicherung · Reparaturen',
       },
       donations: {
-        title: 'Spenden',
-        info: 'Spenden an den Staat oder anerkannte Einrichtungen mit offizieller Quittung. Anerkannte Stellen zählen bis zu 10% deines Einkommens.',
-        examples: 'Anerkannte Wohltätigkeit · Staatsfonds · Wakaf',
+        title: 'Spenden an anerkannte Stellen',
+        info: 'Spenden an anerkannte Wohltätigkeitsorganisationen, anerkannte Sport- oder nationale Projekte und Wakaf, mit offizieller Quittung. Zusammen zählen sie bis zu 10% deines Einkommens.',
+        examples: 'Anerkannte Wohltätigkeit · Wakaf · Sportverband',
+      },
+      donations_government: {
+        title: 'Spenden an den Staat',
+        info: 'Geldspenden an die Bundesregierung, eine Landesregierung oder eine lokale Behörde, mit offizieller Quittung. Sie zählen in voller Höhe.',
+        examples: 'Staatsfonds · Landesfonds · Gemeinderat',
       },
       zakat: {
         title: 'Zakat & Fitrah',
@@ -3974,7 +3995,7 @@ const de = {
     },
     guide: {
       my_sign_in:
-        'Melde dich bei MyTax mit deiner IC-Nummer an. Zum ersten Mal? Hol dir deine e-Filing PIN online oder bei einer LHDN-Stelle.',
+        'Melde dich bei MyTax mit deiner IC-Nummer an. Zum ersten Mal? Beantrage ein digitales Zertifikat in MyTax: e-KYC in der MyTax-App oder e-CP55D im Web.',
       my_open_form: 'Öffne e-Filing und wähle e-{{form}} für YA{{year}}.',
       my_income:
         'Trage dein Einkommen aus deiner EA form ein, bei Form B auch deine Geschäftsbuchführung.',

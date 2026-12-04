@@ -28,6 +28,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Udstyr til amning",
       "breastfeeding_medical": "Udstyr til amning",
       "parents_medical": "Forældres medicin & pleje",
+      "parents_medical_2027": "Forældres medicin & pleje",
+      "parents_checkup": "Forældres sundhedstjek & vacciner",
       "disability_equipment": "Hjælpemidler ved handicap",
       "education": "Uddannelsesgebyrer (dig selv)",
       "education_2027": "Uddannelsesgebyrer (dig selv)",
@@ -46,7 +48,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Erhvervsudgifter",
       "rental_income": "Lejeindtægter",
       "rental_expense": "Udlejningsudgifter",
-      "donations": "Gaver",
+      "donations": "Gaver til godkendte organisationer",
+      "donations_government": "Gaver til staten",
       "zakat": "Zakat & fitrah"
     },
     "sections": {
@@ -60,7 +63,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medicinsk",
       "epf_life": "EPF & livsforsikring",
       "education": "Uddannelse",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Forældre"
     }
   },
   "de": {
@@ -88,6 +92,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Stillzubehör",
       "breastfeeding_medical": "Stillzubehör",
       "parents_medical": "Medizin & Pflege für Eltern",
+      "parents_medical_2027": "Medizin & Pflege für Eltern",
+      "parents_checkup": "Vorsorge & Impfungen für Eltern",
       "disability_equipment": "Hilfsmittel bei Behinderung",
       "education": "Studiengebühren (selbst)",
       "education_2027": "Studiengebühren (selbst)",
@@ -106,7 +112,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Gewerbeausgaben",
       "rental_income": "Mieteinnahmen",
       "rental_expense": "Mietausgaben",
-      "donations": "Spenden",
+      "donations": "Spenden an anerkannte Stellen",
+      "donations_government": "Spenden an den Staat",
       "zakat": "Zakat & Fitrah"
     },
     "sections": {
@@ -120,7 +127,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medizin",
       "epf_life": "EPF & Lebensversicherung",
       "education": "Bildung",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Eltern"
     }
   },
   "en": {
@@ -148,6 +156,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Breastfeeding equipment",
       "breastfeeding_medical": "Breastfeeding equipment",
       "parents_medical": "Parents’ medical & care",
+      "parents_medical_2027": "Parents’ medical & care",
+      "parents_checkup": "Parents’ check-ups & vaccines",
       "disability_equipment": "Disability equipment",
       "education": "Education fees (self)",
       "education_2027": "Education fees (self)",
@@ -166,7 +176,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Business expenses",
       "rental_income": "Rental income",
       "rental_expense": "Rental expenses",
-      "donations": "Donations",
+      "donations": "Donations to approved bodies",
+      "donations_government": "Gifts to the government",
       "zakat": "Zakat & fitrah"
     },
     "sections": {
@@ -180,7 +191,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medical",
       "epf_life": "EPF & life insurance",
       "education": "Education",
-      "sports": "Sports"
+      "sports": "Sports",
+      "parents": "Parents"
     }
   },
   "es": {
@@ -208,6 +220,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Equipo de lactancia",
       "breastfeeding_medical": "Equipo de lactancia",
       "parents_medical": "Salud y cuidados de tus padres",
+      "parents_medical_2027": "Salud y cuidados de tus padres",
+      "parents_checkup": "Chequeos y vacunas de tus padres",
       "disability_equipment": "Equipo por discapacidad",
       "education": "Matrícula (propia)",
       "education_2027": "Matrícula (propia)",
@@ -226,7 +240,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Gastos del negocio",
       "rental_income": "Ingresos por alquiler",
       "rental_expense": "Gastos del alquiler",
-      "donations": "Donaciones",
+      "donations": "Donaciones a organismos aprobados",
+      "donations_government": "Donativos al gobierno",
       "zakat": "Zakat y fitrah"
     },
     "sections": {
@@ -240,7 +255,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Médico",
       "epf_life": "EPF y seguro de vida",
       "education": "Educación",
-      "sports": "Deporte"
+      "sports": "Deporte",
+      "parents": "Padres"
     }
   },
   "fil": {
@@ -268,6 +284,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Gamit sa pagpapasuso",
       "breastfeeding_medical": "Gamit sa pagpapasuso",
       "parents_medical": "Medikal at pag-aalaga sa magulang",
+      "parents_medical_2027": "Medikal at pag-aalaga sa magulang",
+      "parents_checkup": "Check-up at bakuna ng magulang",
       "disability_equipment": "Kagamitan para sa kapansanan",
       "education": "Bayad sa edukasyon (sarili)",
       "education_2027": "Bayad sa edukasyon (sarili)",
@@ -286,7 +304,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Gastos sa negosyo",
       "rental_income": "Kita sa upa",
       "rental_expense": "Gastos sa paupahan",
-      "donations": "Mga donasyon",
+      "donations": "Mga donasyon sa aprubadong grupo",
+      "donations_government": "Mga regalo sa gobyerno",
       "zakat": "Zakat at fitrah"
     },
     "sections": {
@@ -300,7 +319,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medikal",
       "epf_life": "EPF at life insurance",
       "education": "Edukasyon",
-      "sports": "Palakasan"
+      "sports": "Palakasan",
+      "parents": "Mga magulang"
     }
   },
   "fr": {
@@ -328,6 +348,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Matériel d’allaitement",
       "breastfeeding_medical": "Matériel d’allaitement",
       "parents_medical": "Santé et soins des parents",
+      "parents_medical_2027": "Santé et soins des parents",
+      "parents_checkup": "Bilans et vaccins des parents",
       "disability_equipment": "Matériel pour handicap",
       "education": "Frais d’études (vous)",
       "education_2027": "Frais d’études (vous)",
@@ -346,7 +368,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Dépenses de l’activité",
       "rental_income": "Revenus locatifs",
       "rental_expense": "Dépenses locatives",
-      "donations": "Dons",
+      "donations": "Dons à des organismes agréés",
+      "donations_government": "Dons à l’État",
       "zakat": "Zakat et fitrah"
     },
     "sections": {
@@ -360,7 +383,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Santé",
       "epf_life": "EPF et assurance vie",
       "education": "Études",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Parents"
     }
   },
   "hi": {
@@ -388,6 +412,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "स्तनपान के उपकरण",
       "breastfeeding_medical": "स्तनपान के उपकरण",
       "parents_medical": "माता-पिता का इलाज और देखभाल",
+      "parents_medical_2027": "माता-पिता का इलाज और देखभाल",
+      "parents_checkup": "माता-पिता के चेक-अप और टीके",
       "disability_equipment": "दिव्यांगता के उपकरण",
       "education": "शिक्षा शुल्क (खुद का)",
       "education_2027": "शिक्षा शुल्क (खुद का)",
@@ -406,7 +432,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "व्यवसाय का खर्च",
       "rental_income": "किराये की आय",
       "rental_expense": "किराये का खर्च",
-      "donations": "दान",
+      "donations": "मान्य संस्थाओं को दान",
+      "donations_government": "सरकार को दान",
       "zakat": "Zakat और fitrah"
     },
     "sections": {
@@ -420,7 +447,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "चिकित्सा",
       "epf_life": "EPF और जीवन बीमा",
       "education": "शिक्षा",
-      "sports": "खेल"
+      "sports": "खेल",
+      "parents": "माता-पिता"
     }
   },
   "id": {
@@ -448,6 +476,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Peralatan menyusui",
       "breastfeeding_medical": "Peralatan menyusui",
       "parents_medical": "Medis & perawatan orang tua",
+      "parents_medical_2027": "Medis & perawatan orang tua",
+      "parents_checkup": "Check-up & vaksin orang tua",
       "disability_equipment": "Alat bantu disabilitas",
       "education": "Biaya pendidikan (sendiri)",
       "education_2027": "Biaya pendidikan (sendiri)",
@@ -466,7 +496,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Pengeluaran usaha",
       "rental_income": "Penghasilan sewa",
       "rental_expense": "Pengeluaran sewa",
-      "donations": "Donasi",
+      "donations": "Donasi ke badan yang disetujui",
+      "donations_government": "Pemberian kepada pemerintah",
       "zakat": "Zakat & fitrah"
     },
     "sections": {
@@ -480,7 +511,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medis",
       "epf_life": "EPF & asuransi jiwa",
       "education": "Pendidikan",
-      "sports": "Olahraga"
+      "sports": "Olahraga",
+      "parents": "Orang tua"
     }
   },
   "it": {
@@ -508,6 +540,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Attrezzature per l’allattamento",
       "breastfeeding_medical": "Attrezzature per l’allattamento",
       "parents_medical": "Spese mediche e assistenza dei genitori",
+      "parents_medical_2027": "Spese mediche e assistenza dei genitori",
+      "parents_checkup": "Check-up e vaccini dei genitori",
       "disability_equipment": "Ausili per la disabilità",
       "education": "Rette scolastiche (tue)",
       "education_2027": "Rette scolastiche (tue)",
@@ -526,7 +560,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Spese dell’attività",
       "rental_income": "Redditi da affitto",
       "rental_expense": "Spese di affitto",
-      "donations": "Donazioni",
+      "donations": "Donazioni a enti approvati",
+      "donations_government": "Donazioni allo Stato",
       "zakat": "Zakat e fitrah"
     },
     "sections": {
@@ -540,7 +575,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Spese mediche",
       "epf_life": "EPF e assicurazione vita",
       "education": "Istruzione",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Genitori"
     }
   },
   "ja": {
@@ -568,6 +604,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "授乳用品",
       "breastfeeding_medical": "授乳用品",
       "parents_medical": "親の医療と介護",
+      "parents_medical_2027": "親の医療と介護",
+      "parents_checkup": "親の健診と予防接種",
       "disability_equipment": "障害者向け用具",
       "education": "教育費（本人）",
       "education_2027": "教育費（本人）",
@@ -586,7 +624,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "事業経費",
       "rental_income": "賃貸収入",
       "rental_expense": "賃貸経費",
-      "donations": "寄付",
+      "donations": "承認団体への寄付",
+      "donations_government": "政府への寄付",
       "zakat": "ザカートとフィトラ"
     },
     "sections": {
@@ -600,7 +639,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "医療",
       "epf_life": "EPF と生命保険",
       "education": "教育",
-      "sports": "スポーツ"
+      "sports": "スポーツ",
+      "parents": "親"
     }
   },
   "ko": {
@@ -628,6 +668,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "수유 용품",
       "breastfeeding_medical": "수유 용품",
       "parents_medical": "부모님 의료 및 돌봄",
+      "parents_medical_2027": "부모님 의료 및 돌봄",
+      "parents_checkup": "부모님 건강검진 및 예방접종",
       "disability_equipment": "장애인 보조 기기",
       "education": "교육비 (본인)",
       "education_2027": "교육비 (본인)",
@@ -646,7 +688,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "사업 경비",
       "rental_income": "임대 소득",
       "rental_expense": "임대 경비",
-      "donations": "기부",
+      "donations": "승인된 단체에 기부",
+      "donations_government": "정부에 낸 기부",
       "zakat": "자카트 및 피트라"
     },
     "sections": {
@@ -660,7 +703,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "의료",
       "epf_life": "EPF 및 생명보험",
       "education": "교육",
-      "sports": "스포츠"
+      "sports": "스포츠",
+      "parents": "부모님"
     }
   },
   "ms": {
@@ -688,6 +732,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Peralatan penyusuan",
       "breastfeeding_medical": "Peralatan penyusuan",
       "parents_medical": "Perubatan & penjagaan ibu bapa",
+      "parents_medical_2027": "Perubatan & penjagaan ibu bapa",
+      "parents_checkup": "Pemeriksaan & vaksin ibu bapa",
       "disability_equipment": "Peralatan kurang upaya",
       "education": "Yuran pendidikan (sendiri)",
       "education_2027": "Yuran pendidikan (sendiri)",
@@ -706,7 +752,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Perbelanjaan perniagaan",
       "rental_income": "Pendapatan sewaan",
       "rental_expense": "Perbelanjaan sewaan",
-      "donations": "Derma",
+      "donations": "Derma kepada badan diluluskan",
+      "donations_government": "Sumbangan kepada kerajaan",
       "zakat": "Zakat & fitrah"
     },
     "sections": {
@@ -720,7 +767,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Perubatan",
       "epf_life": "KWSP & insurans hayat",
       "education": "Pendidikan",
-      "sports": "Sukan"
+      "sports": "Sukan",
+      "parents": "Ibu bapa"
     }
   },
   "nb": {
@@ -748,6 +796,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Utstyr til amming",
       "breastfeeding_medical": "Utstyr til amming",
       "parents_medical": "Foreldres helse og omsorg",
+      "parents_medical_2027": "Foreldres helse og omsorg",
+      "parents_checkup": "Foreldres helsesjekker og vaksiner",
       "disability_equipment": "Hjelpemidler",
       "education": "Studieavgifter (egne)",
       "education_2027": "Studieavgifter (egne)",
@@ -766,7 +816,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Utgifter i virksomhet",
       "rental_income": "Leieinntekt",
       "rental_expense": "Utgifter ved utleie",
-      "donations": "Gaver",
+      "donations": "Gaver til godkjente organisasjoner",
+      "donations_government": "Gaver til staten",
       "zakat": "Zakat og fitrah"
     },
     "sections": {
@@ -780,7 +831,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medisinsk",
       "epf_life": "EPF og livsforsikring",
       "education": "Utdanning",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Foreldre"
     }
   },
   "nl": {
@@ -808,6 +860,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Borstvoedingsspullen",
       "breastfeeding_medical": "Borstvoedingsspullen",
       "parents_medical": "Medisch en zorg voor ouders",
+      "parents_medical_2027": "Medisch en zorg voor ouders",
+      "parents_checkup": "Check-ups en vaccins voor ouders",
       "disability_equipment": "Hulpmiddelen bij beperking",
       "education": "Studiekosten (jezelf)",
       "education_2027": "Studiekosten (jezelf)",
@@ -826,7 +880,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Bedrijfskosten",
       "rental_income": "Huurinkomsten",
       "rental_expense": "Verhuurkosten",
-      "donations": "Giften",
+      "donations": "Giften aan erkende instanties",
+      "donations_government": "Giften aan de overheid",
       "zakat": "Zakat en fitrah"
     },
     "sections": {
@@ -840,7 +895,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medisch",
       "epf_life": "EPF en levensverzekering",
       "education": "Onderwijs",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Ouders"
     }
   },
   "pl": {
@@ -868,6 +924,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Sprzęt do karmienia piersią",
       "breastfeeding_medical": "Sprzęt do karmienia piersią",
       "parents_medical": "Leczenie i opieka nad rodzicami",
+      "parents_medical_2027": "Leczenie i opieka nad rodzicami",
+      "parents_checkup": "Badania kontrolne i szczepienia rodziców",
       "disability_equipment": "Sprzęt dla osób z niepełnosprawnością",
       "education": "Opłaty za naukę (własne)",
       "education_2027": "Opłaty za naukę (własne)",
@@ -886,7 +944,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Koszty firmy",
       "rental_income": "Przychód z wynajmu",
       "rental_expense": "Koszty wynajmu",
-      "donations": "Darowizny",
+      "donations": "Darowizny na rzecz zatwierdzonych organizacji",
+      "donations_government": "Darowizny dla państwa",
       "zakat": "Zakat i fitrah"
     },
     "sections": {
@@ -900,7 +959,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medyczne",
       "epf_life": "EPF i ubezpieczenie na życie",
       "education": "Edukacja",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Rodzice"
     }
   },
   "pt": {
@@ -928,6 +988,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Equipamentos de amamentação",
       "breastfeeding_medical": "Equipamentos de amamentação",
       "parents_medical": "Saúde e cuidados dos pais",
+      "parents_medical_2027": "Saúde e cuidados dos pais",
+      "parents_checkup": "Check-ups e vacinas dos pais",
       "disability_equipment": "Equipamentos para deficiência",
       "education": "Mensalidades (próprias)",
       "education_2027": "Mensalidades (próprias)",
@@ -946,7 +1008,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Despesas do negócio",
       "rental_income": "Receita de aluguel",
       "rental_expense": "Despesas de aluguel",
-      "donations": "Doações",
+      "donations": "Doações a entidades aprovadas",
+      "donations_government": "Doações ao governo",
       "zakat": "Zakat e fitrah"
     },
     "sections": {
@@ -960,7 +1023,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Médicas",
       "epf_life": "EPF e seguro de vida",
       "education": "Educação",
-      "sports": "Esportes"
+      "sports": "Esportes",
+      "parents": "Pais"
     }
   },
   "ru": {
@@ -988,6 +1052,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Оборудование для грудного вскармливания",
       "breastfeeding_medical": "Оборудование для грудного вскармливания",
       "parents_medical": "Лечение и уход за родителями",
+      "parents_medical_2027": "Лечение и уход за родителями",
+      "parents_checkup": "Обследования и вакцины родителей",
       "disability_equipment": "Оборудование при инвалидности",
       "education": "Оплата обучения (своего)",
       "education_2027": "Оплата обучения (своего)",
@@ -1006,7 +1072,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Расходы бизнеса",
       "rental_income": "Доход от аренды",
       "rental_expense": "Расходы на аренду",
-      "donations": "Пожертвования",
+      "donations": "Пожертвования утверждённым организациям",
+      "donations_government": "Пожертвования государству",
       "zakat": "Zakat и fitrah"
     },
     "sections": {
@@ -1020,7 +1087,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Медицина",
       "epf_life": "EPF и страхование жизни",
       "education": "Образование",
-      "sports": "Спорт"
+      "sports": "Спорт",
+      "parents": "Родители"
     }
   },
   "sv": {
@@ -1048,6 +1116,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Utrustning för amning",
       "breastfeeding_medical": "Utrustning för amning",
       "parents_medical": "Föräldrars vård och omsorg",
+      "parents_medical_2027": "Föräldrars vård och omsorg",
+      "parents_checkup": "Föräldrars hälsokontroller och vaccin",
       "disability_equipment": "Hjälpmedel vid funktionsnedsättning",
       "education": "Utbildningsavgifter (egna)",
       "education_2027": "Utbildningsavgifter (egna)",
@@ -1066,7 +1136,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Företagsutgifter",
       "rental_income": "Hyresinkomst",
       "rental_expense": "Uthyrningsutgifter",
-      "donations": "Gåvor",
+      "donations": "Gåvor till godkända organ",
+      "donations_government": "Gåvor till staten",
       "zakat": "Zakat och fitrah"
     },
     "sections": {
@@ -1080,7 +1151,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Medicinskt",
       "epf_life": "EPF och livförsäkring",
       "education": "Utbildning",
-      "sports": "Sport"
+      "sports": "Sport",
+      "parents": "Föräldrar"
     }
   },
   "th": {
@@ -1108,6 +1180,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "อุปกรณ์ให้นมบุตร",
       "breastfeeding_medical": "อุปกรณ์ให้นมบุตร",
       "parents_medical": "การรักษาและดูแลพ่อแม่",
+      "parents_medical_2027": "การรักษาและดูแลพ่อแม่",
+      "parents_checkup": "ตรวจสุขภาพและวัคซีนของพ่อแม่",
       "disability_equipment": "อุปกรณ์สำหรับผู้พิการ",
       "education": "ค่าเล่าเรียน (ตัวเอง)",
       "education_2027": "ค่าเล่าเรียน (ตัวเอง)",
@@ -1126,7 +1200,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "ค่าใช้จ่ายธุรกิจ",
       "rental_income": "รายได้ค่าเช่า",
       "rental_expense": "ค่าใช้จ่ายการให้เช่า",
-      "donations": "เงินบริจาค",
+      "donations": "เงินบริจาคให้องค์กรที่ได้รับอนุมัติ",
+      "donations_government": "เงินบริจาคให้รัฐบาล",
       "zakat": "Zakat และ fitrah"
     },
     "sections": {
@@ -1140,7 +1215,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "การแพทย์",
       "epf_life": "EPF และประกันชีวิต",
       "education": "การศึกษา",
-      "sports": "กีฬา"
+      "sports": "กีฬา",
+      "parents": "พ่อแม่"
     }
   },
   "tr": {
@@ -1168,6 +1244,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Emzirme ekipmanı",
       "breastfeeding_medical": "Emzirme ekipmanı",
       "parents_medical": "Anne babanın sağlık ve bakımı",
+      "parents_medical_2027": "Anne babanın sağlık ve bakımı",
+      "parents_checkup": "Anne babanın check-up ve aşıları",
       "disability_equipment": "Engelli ekipmanı",
       "education": "Eğitim ücretleri (kendiniz)",
       "education_2027": "Eğitim ücretleri (kendiniz)",
@@ -1186,7 +1264,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "İş giderleri",
       "rental_income": "Kira geliri",
       "rental_expense": "Kira giderleri",
-      "donations": "Bağışlar",
+      "donations": "Onaylı kuruluşlara bağışlar",
+      "donations_government": "Hükümete bağışlar",
       "zakat": "Zakat ve fitrah"
     },
     "sections": {
@@ -1200,7 +1279,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Sağlık",
       "epf_life": "EPF ve hayat sigortası",
       "education": "Eğitim",
-      "sports": "Spor"
+      "sports": "Spor",
+      "parents": "Anne baba"
     }
   },
   "uk": {
@@ -1228,6 +1308,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Обладнання для грудного вигодовування",
       "breastfeeding_medical": "Обладнання для грудного вигодовування",
       "parents_medical": "Медицина й догляд за батьками",
+      "parents_medical_2027": "Медицина й догляд за батьками",
+      "parents_checkup": "Обстеження й вакцини батьків",
       "disability_equipment": "Обладнання для людей з інвалідністю",
       "education": "Плата за навчання (власне)",
       "education_2027": "Плата за навчання (власне)",
@@ -1246,7 +1328,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Витрати бізнесу",
       "rental_income": "Дохід від оренди",
       "rental_expense": "Витрати на оренду",
-      "donations": "Пожертви",
+      "donations": "Пожертви схваленим організаціям",
+      "donations_government": "Дарунки державі",
       "zakat": "Zakat і fitrah"
     },
     "sections": {
@@ -1260,7 +1343,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Медицина",
       "epf_life": "EPF і страхування життя",
       "education": "Освіта",
-      "sports": "Спорт"
+      "sports": "Спорт",
+      "parents": "Батьки"
     }
   },
   "vi": {
@@ -1288,6 +1372,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "Dụng cụ cho con bú",
       "breastfeeding_medical": "Dụng cụ cho con bú",
       "parents_medical": "Y tế & chăm sóc cha mẹ",
+      "parents_medical_2027": "Y tế & chăm sóc cha mẹ",
+      "parents_checkup": "Khám sức khỏe & vắc-xin cho cha mẹ",
       "disability_equipment": "Thiết bị cho người khuyết tật",
       "education": "Học phí (bản thân)",
       "education_2027": "Học phí (bản thân)",
@@ -1306,7 +1392,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "Chi phí kinh doanh",
       "rental_income": "Thu nhập cho thuê",
       "rental_expense": "Chi phí cho thuê",
-      "donations": "Quyên góp",
+      "donations": "Quyên góp cho tổ chức được phê duyệt",
+      "donations_government": "Quà tặng cho chính phủ",
       "zakat": "Zakat & fitrah"
     },
     "sections": {
@@ -1320,7 +1407,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "Y tế",
       "epf_life": "EPF & bảo hiểm nhân thọ",
       "education": "Giáo dục",
-      "sports": "Thể thao"
+      "sports": "Thể thao",
+      "parents": "Cha mẹ"
     }
   },
   "zh": {
@@ -1348,6 +1436,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "breastfeeding": "哺乳器材",
       "breastfeeding_medical": "哺乳器材",
       "parents_medical": "父母的医药与看护",
+      "parents_medical_2027": "父母的医药与看护",
+      "parents_checkup": "父母的体检与疫苗",
       "disability_equipment": "残障辅助器材",
       "education": "教育费（本人）",
       "education_2027": "教育费（本人）",
@@ -1366,7 +1456,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "business_expense": "生意开销",
       "rental_income": "租金收入",
       "rental_expense": "租金开销",
-      "donations": "捐款",
+      "donations": "捐给认可机构",
+      "donations_government": "捐给政府",
       "zakat": "天课与 fitrah"
     },
     "sections": {
@@ -1380,7 +1471,8 @@ export const TAX_COPY: Record<string, { lines: Record<string, string>; sections:
       "medical": "医疗",
       "epf_life": "公积金与人寿保险",
       "education": "教育",
-      "sports": "运动"
+      "sports": "运动",
+      "parents": "父母"
     }
   }
 };

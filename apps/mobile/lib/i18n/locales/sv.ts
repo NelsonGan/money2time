@@ -3531,7 +3531,7 @@ const sv = {
       other: 'Övrigt',
       other_income: 'Annan skattepliktig inkomst',
       other_info:
-        'Utdelning över det skattefria beloppet, royalties och annan skattepliktig inkomst. Bankränta är skattefri.',
+        'Royalties, ränta som inte är skattefri och annan skattepliktig inkomst. Ta inte med malaysisk utdelning: den är skattefri upp till RM100,000 och beskattas med en fast skatt på 2% över det. Bankränta är skattefri.',
       instalments: 'Betalda CP500-delbetalningar',
       estimate: 'Uppskattning',
       total_income: 'Total inkomst',
@@ -3555,12 +3555,11 @@ const sv = {
       form_b: 'Formulär B: bosatt med företagsinkomst',
       due: 'Deklarera senast {{date}}',
       grace: 'e-Filing tillåts oftast till {{date}}.',
-      deadlines: 'Delbetalningar',
+      deadlines: 'Om LHDN skickade dig en CP500',
       cp500_instalment: 'CP500-delbetalning {{n}} av 6',
-      cp502_first: 'Sista dag att ändra CP500 (CP502)',
-      cp502_second: 'Sista dag för en andra ändring av CP500',
+      cp502_first: 'Första ändringen av CP500 (CP502), om du får ändra två gånger',
+      cp502_second: 'Sista dag att ändra CP500 (CP502)',
       gather: 'Vad du behöver samla',
-      summary: 'Sammanfattning av deklarationen',
       copy_summary: 'Kopiera sammanfattningen',
       copied: 'Sammanfattningen kopierad',
       summary_header: '{{name}} · {{year}} · Formulär {{form}}',
@@ -3578,7 +3577,8 @@ const sv = {
       mark_unfiled: 'Markera som ej inlämnad',
     },
     checklist: {
-      ea_form: 'EA-formulär för {{year}} från varje arbetsgivare (lön, PCB, EPF och SOCSO).',
+      ea_form:
+        'EA-formulär (EC för statsanställda) för {{year}} från varje arbetsgivare: lön, PCB, EPF och SOCSO.',
       statements: 'Årsutdrag för EPF, försäkringar, PRS och SSPN.',
       business_records: 'Underlag för företagets inkomster och utgifter, med kvitton och fakturor.',
       rental:
@@ -3589,11 +3589,9 @@ const sv = {
       spouse_separate:
         'Kom överens med din make/maka om vem som yrkar varje barn, barnomsorg och SSPN.',
       mtd_final:
-        'PCB kan bli din slutliga skatt, men du får bara dessa avdrag och en återbetalning om du deklarerar.',
-      e_invoice:
-        'Kvitton räcker. En e-faktura med ditt IC-nummer hjälper LHDN att förifylla din deklaration.',
-      keep_records: 'Spara kvitton och utdrag i 7 år.',
-      efiling: 'Skicka in formulär {{form}} online via MyTax (mytax.hasil.gov.my).',
+        'Med en arbetsgivare hela året kan PCB bli din slutliga skatt om du inte deklarerar. Yrka dessa avdrag via din arbetsgivare (formulär TP1), eller deklarera för att yrka dem och få en eventuell återbetalning.',
+      e_invoice: 'Kvitton räcker för att yrka. Du behöver ingen e-faktura.',
+      keep_records: 'Spara kvitton och utdrag i 7 år efter det år du deklarerar.',
     },
     setup: {
       title: 'Ny skatteprofil',
@@ -3647,13 +3645,15 @@ const sv = {
       assessment_info:
         'Vid gemensam deklaration slås båda inkomsterna ihop i en deklaration, i en makes namn. Den maken yrkar sedan avdraget för make/maka.',
       spouse_oku_q: 'Har din make/maka ett OKU-kort?',
-      alimony_q: 'Betalar du underhåll enligt ett formellt avtal?',
+      alimony_q: 'Betalar du underhåll till en tidigare fru?',
+      alimony_info:
+        'Enligt ett formellt avtal eller domstolsbeslut. Frivilliga betalningar räknas inte.',
       children_q: 'Barn du yrkar',
       children_info:
         'Räkna varje barn en gång, i den grupp som passar. Ett barn med inkomst över avdraget räknas inte.',
       child_under18: 'Under 18',
       child_pre_u: '18+ i A-Level eller matriculation',
-      child_higher: '18+ i diplom eller examen',
+      child_higher: '18+ i diplom eller examen (examen om utomlands)',
       child_disabled: 'Med funktionsnedsättning',
       child_disabled_studying: 'Med funktionsnedsättning, i diplom eller examen',
       youngest_q: 'Ålder på ditt yngsta barn',
@@ -3661,12 +3661,12 @@ const sv = {
       youngest_upTo12: '3 till 12',
       youngest_upTo18: '13 till 18',
       youngest_older: 'Över 18',
-      half_share_q: 'Delar du barnens kostnader med någon du inte bor med?',
+      half_share_q: 'Yrkar någon annan, som en tidigare make/maka, också de här barnen?',
       half_share_info: 'Ni yrkar då var sin hälft av barnavdraget.',
       more_title: 'Några till',
       more_subtitle: 'De här avdragen missar man ofta.',
       parents_q: 'Betalar du för föräldrar eller far- och morföräldrar som bor i Malaysia?',
-      home_q: 'Köpte du din första bostad 2025 till 2027?',
+      home_q: 'Malaysisk medborgare som köpte sin första bostad 2025 till 2027?',
       home_none: 'Nej',
       home_upTo500k: 'Ja, upp till RM500k',
       home_upTo750k: 'Ja, RM500k till RM750k',
@@ -3690,11 +3690,15 @@ const sv = {
       },
       education: {
         title: 'Utbildning',
-        info: 'Dina egna utbildningsavgifter och kurser delar en gräns på {{cap}}.',
+        info: 'Utbildningsavgifter och kurser delar en gräns på {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Sportutgifter delar en gräns på {{cap}}.',
+      },
+      parents: {
+        title: 'Föräldrar',
+        info: 'Dina föräldrars sjukvårds- och omsorgskostnader delar en gräns på {{cap}}. Hälsokontroller och vaccin räknas upp till en egen gräns inom den.',
       },
     },
     lines: {
@@ -3708,11 +3712,12 @@ const sv = {
       },
       spouse: {
         title: 'Make/maka',
-        info: 'För en make/maka utan inkomst, eller när ni deklarerar gemensamt. Inte om din make/maka tjänade över RM4,000 utomlands.',
+        info: 'För en make/maka utan inkomst, eller när ni deklarerar gemensamt. Inte om din make/maka tjänade över RM4,000 utomlands (om inte din make/maka har en funktionsnedsättning).',
       },
       alimony: {
         title: 'Underhåll till tidigare fru',
-        info: 'Betalningar enligt ett formellt avtal eller domstolsbeslut. Delar en gräns med avdraget för make/maka.',
+        info: 'Det du betalade enligt ett formellt avtal eller domstolsbeslut. Delar en gräns med avdraget för make/maka, så det räknas bara om du inte yrkar det.',
+        examples: 'Domstolsbeslut · Skilsmässoavtal',
       },
       disabled_spouse: {
         title: 'Make/maka med funktionsnedsättning',
@@ -3729,8 +3734,8 @@ const sv = {
       },
       life_insurance: {
         title: 'Livförsäkring och takaful',
-        info: 'Premier för livförsäkring eller familjetakaful för dig, din make/maka eller ditt barn. Delar en gräns med EPF.',
-        examples: 'Livförsäkring · Familjetakaful',
+        info: 'Premier för livförsäkring eller familjetakaful för dig, din make/maka eller ditt barn, och frivilliga EPF-påfyllningar utöver gränsen för EPF-raden. Delar en gräns med EPF.',
+        examples: 'Livförsäkring · Familjetakaful · Frivillig EPF-påfyllning',
       },
       prs: {
         title: 'Privat pensionsplan',
@@ -3754,7 +3759,7 @@ const sv = {
       },
       sspn: {
         title: 'SSPN-sparande',
-        info: 'Nettoinsättningar på SSPN för ditt barns utbildning: insättningar under året minus uttag. Bara den som sätter in yrkar.',
+        info: 'Nettoinsättningar på SSPN för ditt barns utbildning: insättningar under året minus uttag. Uttag för ditt barns högre utbildning räknas inte. Bara den som sätter in yrkar.',
         examples: 'SSPN-utdrag',
       },
       medical_serious: {
@@ -3794,7 +3799,7 @@ const sv = {
       },
       breastfeeding: {
         title: 'Utrustning för amning',
-        info: 'För en mamma med ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska.',
+        info: 'För en yrkesarbetande mamma med ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska. Inte om ni deklarerar gemensamt i din makes namn.',
         examples: 'Bröstpump · Kylklampar · Mjölkpåsar · Kylväska',
       },
       breastfeeding_medical: {
@@ -3804,8 +3809,18 @@ const sv = {
       },
       parents_medical: {
         title: 'Föräldrars vård och omsorg',
-        info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare för föräldrar eller far- och morföräldrar som bor i Malaysia, med läkarintyg. Hälsokontroller och vaccin räknas också.',
-        examples: 'Behandling · Vårdare · Hälsokontroll · Vårdhem',
+        info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här, med läkarintyg.',
+        examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+      },
+      parents_medical_2027: {
+        title: 'Föräldrars vård och omsorg',
+        info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här. Behandling kräver läkarintyg, vårdare gör det inte.',
+        examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+      },
+      parents_checkup: {
+        title: 'Föräldrars hälsokontroller och vaccin',
+        info: 'Fullständiga hälsokontroller och vaccin för dina föräldrar. Delar föräldragränsen.',
+        examples: 'Hälsoscreening · Blodprov · Influensavaccin',
       },
       disability_equipment: {
         title: 'Hjälpmedel vid funktionsnedsättning',
@@ -3834,17 +3849,17 @@ const sv = {
       },
       education_course: {
         title: 'Kurser och barns lektioner',
-        info: 'Vilken kurs eller kompetenshöjning som helst för dig eller din make/maka, eller ditt barns lektioner i STEM, konst, språk eller religion. Delar utbildningsgränsen.',
+        info: 'Kurser, utbildning eller lektioner som inte rör ditt jobb för dig eller din make/maka, eller ditt barns lektioner eller privatlektioner i STEM, konst, språk eller religion. Delar utbildningsgränsen.',
         examples: 'Kort kurs · Språkkurs · Kodkurs · Läxhjälp',
       },
       lifestyle: {
         title: 'Livsstil',
-        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn och kurser för personlig utveckling.',
+        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn och kurser för personlig utveckling som du går.',
         examples: 'Böcker · Telefon och dator · Internet · Kurser',
       },
       lifestyle_2027: {
         title: 'Livsstil',
-        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn, prenumerationer på AI-appar och adoption, vaccination eller kastrering av ett husdjur.',
+        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internet och prenumerationer på AI-appar i ditt namn, adoption av ett husdjur från ett licensierat djurhem, och vaccin eller kastrering av husdjur hos en veterinär.',
         examples: 'Böcker · Telefon och dator · Internet · AI-appar · Husdjur',
       },
       sports: {
@@ -3864,17 +3879,17 @@ const sv = {
       },
       childcare: {
         title: 'Avgifter för barnomsorg',
-        info: 'Avgifter på en registrerad TASKA, TADIKA, dagis eller fritidshem för ett barn på 12 år eller yngre. Bara en förälder yrkar.',
+        info: 'Avgifter på en registrerad TASKA eller TADIKA för ett barn på 6 år eller yngre, eller ett registrerat dagis eller fritidshem för ett barn på 12 år eller yngre. Om ni deklarerar var för sig yrkar bara en av er.',
         examples: 'TASKA · TADIKA · Dagis · Fritidshem',
       },
       sustainability: {
         title: 'Elbilsladdning och grönt hem',
-        info: 'Installation, hyra eller abonnemang av en elbilsladdare och laddningsavgifter, en kompost eller matavfallskvarn och övervakningskamera hemma. Inte för företagsbruk.',
-        examples: 'Elbilsladdning · Kompost · Matavfallskvarn · Hemkamera',
+        info: 'Köp, installation eller hyra av en elbilsladdare, eller ett abonnemang för elbilsladdning, för din egen bil; en kompost eller matavfallskvarn; och övervakningskamera hemma. Inte för företagsbruk.',
+        examples: 'Elbilsladdare · Laddabonnemang · Kompost · Hemkamera',
       },
       home_loan_interest: {
         title: 'Ränta på lån för första bostaden',
-        info: 'Ränta på lånet för din första bostad, köpt enligt ett avtal som skrevs under 2025 till 2027. Använd bankens låneutdrag.',
+        info: 'För malaysiska medborgare: ränta på lånet för din första bostad, köpt enligt ett avtal som skrevs under 2025 till 2027. Inte om du hyr ut den. Använd bankens låneutdrag.',
         examples: 'Låneutdrag',
       },
       business_income: {
@@ -3898,9 +3913,14 @@ const sv = {
         examples: 'Fastighetsskatt · Quit rent · Försäkring · Reparationer',
       },
       donations: {
-        title: 'Gåvor',
-        info: 'Gåvor till staten eller godkända institutioner med officiellt kvitto. Godkända organisationer räknas upp till 10% av din inkomst.',
-        examples: 'Godkänd välgörenhet · Statlig fond · Wakaf',
+        title: 'Gåvor till godkända organ',
+        info: 'Gåvor till godkända välgörenhetsorganisationer, godkända idrotts- eller nationella projekt och wakaf, med officiellt kvitto. Tillsammans räknas de upp till 10% av din inkomst.',
+        examples: 'Godkänd välgörenhet · Wakaf · Idrottsorgan',
+      },
+      donations_government: {
+        title: 'Gåvor till staten',
+        info: 'Kontantgåvor till federala regeringen, en delstatsregering eller en lokal myndighet, med officiellt kvitto. De räknas fullt ut.',
+        examples: 'Statlig fond · Delstatsfond · Kommun',
       },
       zakat: {
         title: 'Zakat och fitrah',
@@ -3921,7 +3941,7 @@ const sv = {
     },
     guide: {
       my_sign_in:
-        'Logga in på MyTax med ditt IC-nummer. Första gången? Skaffa din e-Filing PIN online eller på ett LHDN-kontor.',
+        'Logga in på MyTax med ditt IC-nummer. Första gången? Ansök om ett digitalt certifikat i MyTax: e-KYC i MyTax-appen, eller e-CP55D på webben.',
       my_open_form: 'Öppna e-Filing och välj e-{{form}} för YA{{year}}.',
       my_income: 'Fyll i din inkomst från EA-formuläret, och dina affärsräkenskaper för Form B.',
       my_reliefs: 'Ange varje avdrag, gåva och zakat från din deklarationssammanfattning nedan.',

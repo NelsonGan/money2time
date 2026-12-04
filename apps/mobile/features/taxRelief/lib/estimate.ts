@@ -151,13 +151,12 @@ function taxSteps(
   totalIncome: number,
   reliefs: number,
   zakat: number,
+  spouseRebate: boolean,
 ): TaxSteps {
   const chargeableIncome = Math.max(0, totalIncome - reliefs);
   const tax = taxOnIncome(chargeableIncome, rules.bands);
   const rebate =
-    chargeableIncome <= rules.rebate.threshold
-      ? rules.rebate.amount * (rules.rebate.spouse ? 2 : 1)
-      : 0;
+    chargeableIncome <= rules.rebate.threshold ? rules.rebate.amount * (spouseRebate ? 2 : 1) : 0;
   const afterRebate = Math.max(0, tax - rebate);
   // Zakat comes off what is left, never below zero (no refund of the excess).
   const zakatRebate = Math.min(zakat, afterRebate);
@@ -190,12 +189,32 @@ export function estimateTax(
   const rentalNet = Math.max(0, sumOf(lines, ['rental_income']) - sumOf(lines, ['rental_expense']));
   const aggregateIncome =
     income.salary + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
-  const donations = Math.min(sumOf(lines, ['deduction']), aggregateIncome * rules.donationShare);
+  const deductions = lines.filter((result) => result.line.kind === 'deduction');
+  const shared = deductions.filter((result) => !result.line.fullDeduction);
+  const full = deductions.filter((result) => result.line.fullDeduction);
+  const donations = Math.min(
+    aggregateIncome,
+    Math.min(sumOf(shared, ['deduction']), aggregateIncome * rules.donationShare) +
+      sumOf(full, ['deduction']),
+  );
   const totalIncome = aggregateIncome - donations;
   const zakat = sumOf(lines, ['rebate']);
+  const spouseRebate = (withClaims: boolean) =>
+    lines.some(
+      (result) =>
+        rules.rebate.spouseLines.includes(result.line.key) &&
+        result.allowed > 0 &&
+        (withClaims || result.line.kind === 'auto'),
+    );
 
-  const actual = taxSteps(rules, totalIncome, reliefs, zakat);
-  const withoutClaims = taxSteps(rules, aggregateIncome, automaticReliefs, zakat);
+  const actual = taxSteps(rules, totalIncome, reliefs, zakat, spouseRebate(true));
+  const withoutClaims = taxSteps(
+    rules,
+    aggregateIncome,
+    automaticReliefs,
+    zakat,
+    spouseRebate(false),
+  );
   const paid = income.withheld + income.instalments;
 
   return {

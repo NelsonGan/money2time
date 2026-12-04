@@ -3,7 +3,9 @@ import {
   childTotal,
   claimsSpouse,
   hasBusiness,
+  isJoint,
   type MalaysiaAnswers,
+  paysAlimony,
   type YoungestChild,
 } from './answers';
 import type { MalaysiaYearTable } from './years';
@@ -18,7 +20,7 @@ import type { MalaysiaYearTable } from './years';
 const YOUNGEST_ORDER: readonly YoungestChild[] = ['upTo2', 'upTo12', 'upTo18'];
 
 /** Whether the youngest child's band is at or under `limit`. Pure. */
-export function youngestAtMost(youngest: YoungestChild, limit: YoungestChild): boolean {
+function youngestAtMost(youngest: YoungestChild, limit: YoungestChild): boolean {
   const at = YOUNGEST_ORDER.indexOf(youngest);
   return at !== -1 && at <= YOUNGEST_ORDER.indexOf(limit);
 }
@@ -33,8 +35,8 @@ export function childReliefAmount(table: MalaysiaYearTable, answers: MalaysiaAns
     c.higherEducation * r.higherEducation +
     c.disabled * r.disabled +
     c.disabledStudying * r.disabledStudying;
-  // Halved only where it is asked: a married couple claims each child whole.
-  return answers.childHalfShare && answers.marital !== 'married' ? full / 2 : full;
+  // s48(4): halved when someone else (a former spouse) claims the same child.
+  return answers.childHalfShare ? full / 2 : full;
 }
 
 function expense(
@@ -55,7 +57,7 @@ function expense(
   };
 }
 
-function statement(key: string, icon: string, cap: number, group?: string): TaxLine {
+function statement(key: string, icon: string, cap: number | null, group?: string): TaxLine {
   return {
     key,
     kind: 'statement',
@@ -87,8 +89,8 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
   auto('individual', 'taxes', table.individual);
   if (answers.disabled) auto('disabled_self', 'heart', table.disabledSelf);
   if (claimsSpouse(answers)) auto('spouse', 'couple', table.spouse);
-  if (answers.marital === 'divorced' && answers.alimony) auto('alimony', 'couple', table.spouse);
-  if (answers.marital === 'married' && answers.spouseDisabled) {
+  // s47(1)(b): only with spouse relief (no income, or filing jointly).
+  if (claimsSpouse(answers) && answers.spouseDisabled) {
     auto('disabled_spouse', 'heart', table.disabledSpouse);
   }
   const children = childReliefAmount(table, answers);
@@ -102,6 +104,9 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     statement('edu_med_insurance', 'health-insurance', table.eduMedInsurance),
     statement('socso', 'globe-shield', table.socso),
   );
+  // s47(2)-(3): what was paid, within the RM4,000 it shares with spouse
+  // relief, so only when spouse relief is not claimed.
+  if (paysAlimony(answers)) lines.push(statement('alimony', 'couple', table.spouse));
   if (table.lindung != null) {
     lines.push({
       ...statement('lindung', 'globe-shield', table.lindung),
@@ -163,7 +168,15 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     );
   }
   if (answers.parents) {
-    lines.push(expense('parents_medical', 'elderly', table.parentsMedical));
+    lines.push(
+      expense('parents_medical', 'elderly', table.parents.cap, {
+        group: 'parents',
+        copyKey: table.parents.copyKey,
+      }),
+      expense('parents_checkup', 'stethoscope', table.parents.checkup, {
+        group: 'parents',
+      }),
+    );
   }
   if (
     answers.disabled ||
@@ -246,8 +259,8 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
   }
 
   // Off income before reliefs (donations), and off the tax after (zakat).
-  lines.push({
-    key: 'donations',
+  const donation = (key: string, extra: Partial<TaxLine> = {}): TaxLine => ({
+    key,
     kind: 'deduction',
     section: 'adjustments',
     icon: 'donation',
@@ -255,7 +268,9 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     entryType: 'expense',
     needsReceipt: true,
     more: true,
+    ...extra,
   });
+  lines.push(donation('donations'), donation('donations_government', { fullDeduction: true }));
   if (answers.zakat) {
     lines.push({
       key: 'zakat',
@@ -273,6 +288,7 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     { key: 'epf_life', cap: table.epfLifeCap, icon: 'retirement' },
     { key: 'education', cap: table.education.cap, icon: 'graduation-cap' },
     { key: 'sports', cap: table.sports, icon: 'badminton' },
+    { key: 'parents', cap: table.parents.cap, icon: 'elderly' },
   ];
 
   return {
@@ -285,7 +301,8 @@ export function malaysiaRules(table: MalaysiaYearTable, answers: MalaysiaAnswers
     groups,
     form: hasBusiness(answers) ? 'B' : 'BE',
     donationShare: table.donationShare,
-    rebate: { ...table.rebate, spouse: claimsSpouse(answers) },
-    joint: answers.marital === 'married' && answers.assessment === 'joint',
+    // s6A(2)(b): a second rebate with spouse relief or alimony.
+    rebate: { ...table.rebate, spouseLines: ['spouse', 'alimony'] },
+    joint: isJoint(answers),
   };
 }

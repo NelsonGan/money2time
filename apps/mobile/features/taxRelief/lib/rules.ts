@@ -50,9 +50,11 @@ export interface TaxLine {
   limitNote?: 'once_two_years' | 'once_in_window' | 'three_years';
   /**
    * Rarely claimed: the overview keeps it under "More reliefs" until it has a
-   * claim or a likely entry, so the everyday lines come first.
+   * claim, so the everyday lines come first.
    */
   more?: boolean;
+  /** A deduction that counts in full, outside `donationShare` (gifts to the government). */
+  fullDeduction?: boolean;
 }
 
 /**
@@ -83,10 +85,14 @@ export interface TaxYearRules {
   groups: readonly TaxCapGroup[];
   /** The return's form, as the country names it (`BE`, `B`). */
   form: string;
-  /** Donations allowed as a share of aggregate income. */
+  /** Donations allowed as a share of aggregate income (all but `fullDeduction` lines). */
   donationShare: number;
-  /** Chargeable income at or under which the rebate applies, and its amount per person. */
-  rebate: { threshold: number; amount: number; spouse: boolean };
+  /**
+   * Chargeable income at or under which the rebate applies, and its amount
+   * per person. It is given again when any of `spouseLines` counts (spouse
+   * relief, alimony).
+   */
+  rebate: { threshold: number; amount: number; spouseLines: readonly string[] };
   /** Assessed jointly: the spouse's income is added to the user's. */
   joint: boolean;
 }

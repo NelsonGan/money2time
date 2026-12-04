@@ -3385,7 +3385,8 @@ const zhHant = {
       net_rental: '租金淨收入',
       other: '其他',
       other_income: '其他應稅收入',
-      other_info: '超過免稅額的股息、特許權使用費和其他應稅收入。銀行利息免稅。',
+      other_info:
+        '特許權使用費、不免稅的利息和其他應稅收入。請勿填寫馬來西亞股息：RM100,000 以內免稅，超出部分按固定 2% 課稅。銀行利息免稅。',
       instalments: '已繳 CP500 分期稅款',
       estimate: '估算',
       total_income: '總收入',
@@ -3409,12 +3410,11 @@ const zhHant = {
       form_b: 'B表格：有生意收入的居民',
       due: '須在 {{date}} 前報稅',
       grace: 'e-Filing 通常可延至 {{date}}。',
-      deadlines: '分期繳稅',
+      deadlines: '如果 LHDN 寄給你 CP500',
       cp500_instalment: 'CP500 第 {{n}} 期（共 6 期）',
-      cp502_first: '修改 CP500 的最後一天 (CP502)',
-      cp502_second: '第二次修改 CP500 的最後一天',
+      cp502_first: '第一次修改 CP500 (CP502)，如果可修改兩次',
+      cp502_second: '修改 CP500 的最後一天 (CP502)',
       gather: '需要準備的文件',
-      summary: '報稅摘要',
       copy_summary: '復制報稅摘要',
       copied: '已復制報稅摘要',
       summary_header: '{{name}} · {{year}} · {{form}}表格',
@@ -3430,17 +3430,17 @@ const zhHant = {
       mark_unfiled: '標記為尚未報稅',
     },
     checklist: {
-      ea_form: '每位僱主發出的 {{year}} 年 EA表格（薪水、PCB、EPF 和 SOCSO）。',
+      ea_form: '每位僱主發出的 {{year}} 年 EA表格（公務員為 EC）：薪水、PCB、EPF 和 SOCSO。',
       statements: 'EPF、保險、PRS 和 SSPN 的年度結單。',
       business_records: '生意收入和開銷記錄，連同收據和發票。',
       rental: '租約、已收租金，以及門牌稅、地稅、保險、貸款利息和維修的收據。',
       dividends: '股息單。每年超過 RM100,000 的股息按 2% 課稅。',
       spouse_claimed: '你申報配偶減免：請保留結婚證書和配偶資料。',
       spouse_separate: '與配偶商量好由誰申報每個孩子、托兒費和 SSPN。',
-      mtd_final: 'PCB 可以是你的最終稅款，但只有報稅才能獲得這些減免和退稅。',
-      e_invoice: '收據就足夠。附有你的 IC 號碼的電子發票，有助於 LHDN 預填你的報稅表。',
-      keep_records: '收據和結單請保存 7 年。',
-      efiling: '在 MyTax (mytax.hasil.gov.my) 網上提交 {{form}}表格。',
+      mtd_final:
+        '如果全年只為一位僱主工作，不報稅的話 PCB 可以是你的最終稅款。請透過僱主（TP1 表格）申報這些減免，或報稅來申報並取得退稅（如有）。',
+      e_invoice: '收據就足夠申報。你不需要電子發票。',
+      keep_records: '收據和結單請在報稅年份之後保存 7 年。',
     },
     setup: {
       title: '新稅務檔案',
@@ -3493,12 +3493,13 @@ const zhHant = {
       assessment_info:
         '聯合報稅是把夫妻雙方的收入合並成一份報稅表，以其中一方的名義提交，由該方申報配偶減免。',
       spouse_oku_q: '你的配偶有 OKU 卡嗎？',
-      alimony_q: '你是否依正式協議支付贍養費？',
+      alimony_q: '你是否支付贍養費給前妻？',
+      alimony_info: '依正式協議或法庭命令。自願支付的款項不算。',
       children_q: '你申報的子女',
       children_info: '每個孩子只算一次，歸入最合適的類別。收入超過減免額的孩子不計算在內。',
       child_under18: '18 歲以下',
       child_pre_u: '18 歲以上，讀 A-Level 或預科',
-      child_higher: '18 歲以上，讀文憑或學位',
+      child_higher: '18 歲以上，讀文憑或學位（在海外則為學位）',
       child_disabled: '殘障',
       child_disabled_studying: '殘障，讀文憑或學位',
       youngest_q: '最小孩子的年齡',
@@ -3506,12 +3507,12 @@ const zhHant = {
       youngest_upTo12: '3 至 12 歲',
       youngest_upTo18: '13 至 18 歲',
       youngest_older: '18 歲以上',
-      half_share_q: '你和不同住的另一方分擔孩子的費用嗎？',
+      half_share_q: '是否有其他人，例如前配偶，也為這些孩子申報？',
       half_share_info: '這樣你們各自申報一半的子女減免。',
       more_title: '再問幾項',
       more_subtitle: '這些是大家常常漏掉的減免。',
       parents_q: '你是否供養住在馬來西亞的父母或祖父母？',
-      home_q: '你是否在 2025 至 2027 年購買了第一間房子？',
+      home_q: '你是馬來西亞公民，並在 2025 至 2027 年購買了第一間房子嗎？',
       home_none: '沒有',
       home_upTo500k: '是，最高 RM500k',
       home_upTo750k: '是，RM500k 至 RM750k',
@@ -3534,11 +3535,15 @@ const zhHant = {
       },
       education: {
         title: '教育',
-        info: '你自己的學費和課程共用 {{cap}} 的上限。',
+        info: '學費和課程共用 {{cap}} 的上限。',
       },
       sports: {
         title: '運動',
         info: '運動開銷共用 {{cap}} 的上限。',
+      },
+      parents: {
+        title: '父母',
+        info: '你父母的醫藥與看護費用共用 {{cap}} 的上限。體檢和疫苗在其中按各自的上限計算。',
       },
     },
     lines: {
@@ -3552,11 +3557,12 @@ const zhHant = {
       },
       spouse: {
         title: '配偶',
-        info: '適用於沒有收入的配偶，或聯合報稅時。如果配偶在海外賺取超過 RM4,000 則不適用。',
+        info: '適用於沒有收入的配偶，或聯合報稅時。如果配偶在海外賺取超過 RM4,000 則不適用（配偶為身心障礙人士除外）。',
       },
       alimony: {
         title: '前妻贍養費',
-        info: '依正式協議或法庭命令支付的款項。與配偶減免共用一個上限。',
+        info: '你依正式協議或法庭命令支付的款項。與配偶減免共用一個上限，所以只有在你不申報配偶減免時才計算。',
+        examples: '法庭命令 · 離婚協議',
       },
       disabled_spouse: {
         title: '殘障配偶',
@@ -3573,8 +3579,8 @@ const zhHant = {
       },
       life_insurance: {
         title: '人壽保險與 takaful',
-        info: '為你自己、配偶或孩子繳付的人壽保險或家庭 takaful 保費。與 EPF 共用一個上限。',
-        examples: '人壽保單 · 家庭 takaful',
+        info: '為你自己、配偶或孩子繳付的人壽保險或家庭 takaful 保費，以及超出 EPF 項目上限的自願 EPF 增存。與 EPF 共用一個上限。',
+        examples: '人壽保單 · 家庭 takaful · 自願 EPF 增存',
       },
       prs: {
         title: '私人退休計劃',
@@ -3598,7 +3604,7 @@ const zhHant = {
       },
       sspn: {
         title: 'SSPN 儲蓄',
-        info: '為孩子教育存入 SSPN 的淨額：當年存款減去提款。只有存款人可以申報。',
+        info: '為孩子教育存入 SSPN 的淨額：當年存款減去提款。為孩子高等教育而提取的款項不算。只有存款人可以申報。',
         examples: 'SSPN 結單',
       },
       medical_serious: {
@@ -3638,7 +3644,7 @@ const zhHant = {
       },
       breastfeeding: {
         title: '哺乳器材',
-        info: '適用於孩子 2 歲或以下的母親：吸乳器、冰袋、儲奶袋和保冷袋。',
+        info: '適用於孩子 2 歲或以下的在職母親：吸乳器、冰袋、儲奶袋和保冷袋。如果你以丈夫的名義聯合報稅則不適用。',
         examples: '吸乳器 · 冰袋 · 儲奶袋 · 保冷袋',
       },
       breastfeeding_medical: {
@@ -3648,8 +3654,18 @@ const zhHant = {
       },
       parents_medical: {
         title: '父母的醫藥與看護',
-        info: '住在馬來西亞的父母或祖父母的醫藥、牙科、特殊需求和看護費用，需有醫生證明。體檢和疫苗也計算在內。',
-        examples: '治療 · 看護 · 體檢 · 老人院',
+        info: '住在馬來西亞的父母或祖父母在馬來西亞的醫藥、牙科、特殊需求和看護費用，需有醫生證明。',
+        examples: '治療 · 看護 · 牙科 · 老人院',
+      },
+      parents_medical_2027: {
+        title: '父母的醫藥與看護',
+        info: '住在馬來西亞的父母或祖父母在馬來西亞的醫藥、牙科、特殊需求和看護費用。治療需有醫生證明，看護費用則不需要。',
+        examples: '治療 · 看護 · 牙科 · 老人院',
+      },
+      parents_checkup: {
+        title: '父母的體檢與疫苗',
+        info: '為你的父母做的全面體檢和接種疫苗。與父母上限共用。',
+        examples: '健康篩查 · 驗血 · 流感疫苗',
       },
       disability_equipment: {
         title: '殘障輔助器材',
@@ -3678,17 +3694,17 @@ const zhHant = {
       },
       education_course: {
         title: '課程與孩子補習',
-        info: '你或配偶修讀的任何課程或技能提升，或孩子的 STEM、藝術、語文或宗教班。與教育減免共用上限。',
+        info: '與你或配偶的工作無關的課程、培訓或班，或孩子的 STEM、藝術、語文或宗教班或補習。與教育減免共用上限。',
         examples: '短期課程 · 語文班 · 程式設計班 · 補習',
       },
       lifestyle: {
         title: '生活方式',
-        info: '你、配偶或孩子的：書籍和雜志、非生意用途的電腦、智慧型手機或平板電腦、以你的名義繳付的網路費，以及自我提升課程。',
+        info: '你、配偶或孩子的：書籍和雜誌、非生意用途的電腦、智慧型手機或平板電腦、以你的名義繳付的網路費，以及你參加的自我提升課程。',
         examples: '書籍 · 手機與電腦 · 網路 · 課程',
       },
       lifestyle_2027: {
         title: '生活方式',
-        info: '你、配偶或孩子的：書籍和雜志、非生意用途的電腦、智慧型手機或平板電腦、以你的名義繳付的網路費、AI 應用程式訂閱，以及領養、接種疫苗或結紮寵物。',
+        info: '你、配偶或孩子的：書籍和雜誌、非生意用途的電腦、智慧型手機或平板電腦、以你的名義繳付的網路費和 AI 應用程式訂閱、從有執照的收容所領養寵物，以及由獸醫為寵物接種疫苗或結紮。',
         examples: '書籍 · 手機與電腦 · 網路 · AI 應用程式 · 寵物',
       },
       sports: {
@@ -3708,17 +3724,17 @@ const zhHant = {
       },
       childcare: {
         title: '托兒費',
-        info: '12 歲或以下孩子在注冊 TASKA、TADIKA、托兒所或課後接送中心的費用。只有一位家長可以申報。',
+        info: '6 歲或以下孩子在註冊 TASKA 或 TADIKA 的費用，或 12 歲或以下孩子在註冊托兒所或接送中心的費用。分開報稅的夫妻只有一方可以申報。',
         examples: 'TASKA · TADIKA · 托兒所 · 接送中心',
       },
       sustainability: {
         title: '電動車充電與環保家居',
-        info: '電動車充電器的安裝、租用或訂閱和充電費、廚餘堆肥機或粉碎機，以及家用閉路電視。不得用於生意。',
-        examples: '電動車充電 · 堆肥機 · 廚餘粉碎機 · 家用閉路電視',
+        info: '為你自己的車購買、安裝或租用電動車充電器，或訂閱電動車充電服務；廚餘堆肥機或粉碎機；以及家用閉路電視。不得用於生意。',
+        examples: '電動車充電器 · 充電計劃 · 堆肥機 · 家用閉路電視',
       },
       home_loan_interest: {
         title: '首間房屋貸款利息',
-        info: '你的第一間房子的貸款利息，合約須在 2025 至 2027 年簽署。請使用銀行的貸款結單。',
+        info: '適用於馬來西亞公民：你的第一間房子的貸款利息，合約須在 2025 至 2027 年簽署。如果你把房子出租則不適用。請使用銀行的貸款結單。',
         examples: '貸款結單',
       },
       business_income: {
@@ -3742,9 +3758,14 @@ const zhHant = {
         examples: '門牌稅 · 地稅 · 保險 · 維修',
       },
       donations: {
-        title: '捐款',
-        info: '捐給政府或認可機構並有正式收據的款項。認可機構的捐款最高可計收入的 10%。',
-        examples: '認可慈善機構 · 政府基金 · wakaf',
+        title: '捐給認可機構',
+        info: '捐給認可慈善機構、認可體育或國家項目以及 wakaf 並有正式收據的款項。合計最高可計收入的 10%。',
+        examples: '認可慈善機構 · wakaf · 體育機構',
+      },
+      donations_government: {
+        title: '捐給政府',
+        info: '捐給聯邦或州政府或地方政府並有正式收據的現金。全額計算。',
+        examples: '政府基金 · 州基金 · 地方議會',
       },
       zakat: {
         title: '天課與 fitrah',
@@ -3764,7 +3785,8 @@ const zhHant = {
       filed: '已報稅',
     },
     guide: {
-      my_sign_in: '用 IC 號碼登入 MyTax。第一次？可線上或到 LHDN 分局領取 e-Filing PIN。',
+      my_sign_in:
+        '用 IC 號碼登入 MyTax。第一次？請在 MyTax 申請數碼證書：在 MyTax 應用程式用 e-KYC，或在網頁用 e-CP55D。',
       my_open_form: '開啟 e-Filing，為 YA{{year}} 選擇 e-{{form}}。',
       my_income: '填寫 EA表格上的收入；B表格則填寫你的業務帳目。',
       my_reliefs: '依下方報稅摘要，逐項填入減免、捐款和 zakat。',

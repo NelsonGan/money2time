@@ -3574,7 +3574,7 @@ const fr = {
       other: 'Autres',
       other_income: 'Autres revenus imposables',
       other_info:
-        'Dividendes au-dessus du montant exonéré, redevances et tout autre revenu imposable. Les intérêts bancaires sont exonérés.',
+        'Redevances, intérêts non exonérés et autres revenus imposables. N’incluez pas les dividendes malaisiens : ils sont exonérés jusqu’à RM100,000 et taxés à 2% forfaitaire au-delà. Les intérêts bancaires sont exonérés.',
       instalments: 'Acomptes CP500 payés',
       estimate: 'Estimation',
       total_income: 'Revenu total',
@@ -3598,12 +3598,11 @@ const fr = {
       form_b: 'Form B : résident avec revenus d’activité',
       due: 'À déposer avant le {{date}}',
       grace: 'e-Filing est généralement permis jusqu’au {{date}}.',
-      deadlines: 'Acomptes',
+      deadlines: 'Si LHDN vous a envoyé un CP500',
       cp500_instalment: 'Acompte CP500 {{n}} sur 6',
-      cp502_first: 'Dernier jour pour réviser CP500 (CP502)',
-      cp502_second: 'Dernier jour pour une seconde révision de CP500',
+      cp502_first: 'Première révision de CP500 (CP502), si vous pouvez réviser deux fois',
+      cp502_second: 'Dernier jour pour réviser CP500 (CP502)',
       gather: 'À rassembler',
-      summary: 'Récapitulatif de dépôt',
       copy_summary: 'Copier le récapitulatif',
       copied: 'Récapitulatif copié',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3620,7 +3619,8 @@ const fr = {
       mark_unfiled: 'Marquer comme pas encore déposée',
     },
     checklist: {
-      ea_form: 'EA form {{year}} de chaque employeur (salaire, PCB, EPF et SOCSO).',
+      ea_form:
+        'EA form (EC pour les fonctionnaires) {{year}} de chaque employeur : salaire, PCB, EPF et SOCSO.',
       statements: 'Relevés annuels EPF, assurance, PRS et SSPN.',
       business_records: 'Registres des revenus et dépenses de l’activité, avec reçus et factures.',
       rental:
@@ -3632,11 +3632,10 @@ const fr = {
       spouse_separate:
         'Convenez avec votre conjoint de qui déduit chaque enfant, la garde d’enfants et SSPN.',
       mtd_final:
-        'Le PCB peut être votre impôt final, mais vous n’obtenez ces allègements et un remboursement que si vous déposez votre déclaration.',
-      e_invoice:
-        'Les reçus suffisent. Une e-facture avec votre numéro IC aide LHDN à préremplir votre déclaration.',
-      keep_records: 'Gardez les reçus et relevés pendant 7 ans.',
-      efiling: 'Déposez le Form {{form}} en ligne sur MyTax (mytax.hasil.gov.my).',
+        'Avec un seul employeur toute l’année, le PCB peut être votre impôt final si vous ne déposez pas de déclaration. Demandez ces allègements via votre employeur (Form TP1), ou déposez une déclaration pour les obtenir et recevoir un éventuel remboursement.',
+      e_invoice: 'Les reçus suffisent pour déduire. Vous n’avez pas besoin d’e-facture.',
+      keep_records:
+        'Gardez les reçus et relevés pendant 7 ans après l’année où vous déposez votre déclaration.',
     },
     setup: {
       title: 'Nouveau profil fiscal',
@@ -3690,13 +3689,15 @@ const fr = {
       assessment_info:
         'L’imposition commune réunit les deux revenus dans une seule déclaration, au nom d’un des conjoints. Ce conjoint déduit alors l’allègement pour conjoint.',
       spouse_oku_q: 'Votre conjoint a-t-il une carte OKU ?',
-      alimony_q: 'Versez-vous une pension alimentaire dans le cadre d’un accord formel ?',
+      alimony_q: 'Versez-vous une pension alimentaire à une ex-épouse ?',
+      alimony_info:
+        'Dans le cadre d’un accord formel ou d’une décision de justice. Les versements volontaires ne comptent pas.',
       children_q: 'Enfants que vous déduisez',
       children_info:
         'Comptez chaque enfant une seule fois, dans le groupe qui convient. Un enfant dont les revenus dépassent l’allègement ne compte pas.',
       child_under18: 'Moins de 18 ans',
       child_pre_u: '18+ en A-Level ou matriculation',
-      child_higher: '18+ en diplôme ou licence',
+      child_higher: '18+ en diplôme ou licence (licence si à l’étranger)',
       child_disabled: 'Handicapé',
       child_disabled_studying: 'Handicapé, en diplôme ou licence',
       youngest_q: 'Âge de votre plus jeune enfant',
@@ -3704,12 +3705,12 @@ const fr = {
       youngest_upTo12: '3 à 12',
       youngest_upTo18: '13 à 18',
       youngest_older: 'Plus de 18',
-      half_share_q: 'Partagez-vous les frais des enfants avec quelqu’un qui ne vit pas avec vous ?',
+      half_share_q: 'Quelqu’un d’autre, comme un ex-conjoint, déduit-il aussi ces enfants ?',
       half_share_info: 'Chacun déduit alors la moitié de l’allègement pour enfant.',
       more_title: 'Encore quelques questions',
       more_subtitle: 'Elles ajoutent des allègements que l’on oublie souvent.',
       parents_q: 'Aidez-vous financièrement vos parents ou grands-parents qui vivent en Malaisie ?',
-      home_q: 'Avez-vous acheté votre première maison entre 2025 et 2027 ?',
+      home_q: 'Citoyen malaisien ayant acheté une première maison entre 2025 et 2027 ?',
       home_none: 'Non',
       home_upTo500k: 'Oui, jusqu’à RM500k',
       home_upTo750k: 'Oui, RM500k à RM750k',
@@ -3733,11 +3734,15 @@ const fr = {
       },
       education: {
         title: 'Études',
-        info: 'Vos propres frais d’études et cours partagent un seul plafond de {{cap}}.',
+        info: 'Les frais d’études et les cours partagent un seul plafond de {{cap}}.',
       },
       sports: {
         title: 'Sport',
         info: 'Les dépenses de sport partagent un seul plafond de {{cap}}.',
+      },
+      parents: {
+        title: 'Parents',
+        info: 'Les frais médicaux et de soins de vos parents partagent un seul plafond de {{cap}}. Les bilans et vaccins comptent jusqu’à leur propre plafond à l’intérieur.',
       },
     },
     lines: {
@@ -3751,11 +3756,12 @@ const fr = {
       },
       spouse: {
         title: 'Conjoint',
-        info: 'Pour un conjoint sans revenus, ou si vous déclarez ensemble. Pas si votre conjoint a gagné plus de RM4,000 à l’étranger.',
+        info: 'Pour un conjoint sans revenus, ou si vous déclarez ensemble. Pas si votre conjoint a gagné plus de RM4,000 à l’étranger (sauf si votre conjoint est handicapé).',
       },
       alimony: {
         title: 'Pension à l’ex-épouse',
-        info: 'Versements dans le cadre d’un accord formel ou d’une décision de justice. Partage un plafond avec l’allègement pour conjoint.',
+        info: 'Ce que vous avez versé dans le cadre d’un accord formel ou d’une décision de justice. Partage un plafond avec l’allègement pour conjoint, donc il ne compte que si vous ne déduisez pas celui-ci.',
+        examples: 'Décision de justice · Accord de divorce',
       },
       disabled_spouse: {
         title: 'Conjoint handicapé',
@@ -3772,8 +3778,8 @@ const fr = {
       },
       life_insurance: {
         title: 'Assurance vie et takaful',
-        info: 'Primes d’assurance vie ou de takaful familial pour vous, votre conjoint ou votre enfant. Partage un plafond avec EPF.',
-        examples: 'Contrat vie · Takaful familial',
+        info: 'Primes d’assurance vie ou de takaful familial pour vous, votre conjoint ou votre enfant, et versements volontaires à l’EPF au-delà du plafond de la ligne EPF. Partage un plafond avec EPF.',
+        examples: 'Contrat vie · Takaful familial · Versement volontaire EPF',
       },
       prs: {
         title: 'Régime de retraite privé',
@@ -3797,7 +3803,7 @@ const fr = {
       },
       sspn: {
         title: 'Épargne SSPN',
-        info: 'Dépôts nets sur SSPN pour les études de votre enfant : dépôts de l’année moins retraits. Seul le déposant déduit.',
+        info: 'Dépôts nets sur SSPN pour les études de votre enfant : dépôts de l’année moins retraits. Les retraits pour les études supérieures de votre enfant ne comptent pas. Seul le déposant déduit.',
         examples: 'Relevé SSPN',
       },
       medical_serious: {
@@ -3837,7 +3843,7 @@ const fr = {
       },
       breastfeeding: {
         title: 'Matériel d’allaitement',
-        info: 'Pour une mère d’un enfant de 2 ans ou moins : tire-lait, packs de glace, conservation du lait et sac isotherme.',
+        info: 'Pour une mère qui travaille avec un enfant de 2 ans ou moins : tire-lait, packs de glace, conservation du lait et sac isotherme. Pas si vous déclarez ensemble au nom de votre mari.',
         examples: 'Tire-lait · Packs de glace · Sachets de lait · Sac isotherme',
       },
       breastfeeding_medical: {
@@ -3847,8 +3853,18 @@ const fr = {
       },
       parents_medical: {
         title: 'Santé et soins des parents',
-        info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant pour des parents ou grands-parents vivant en Malaisie, avec certificat médical. Les bilans et vaccins comptent aussi.',
-        examples: 'Traitement · Aidant · Bilan · Maison de retraite',
+        info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant en Malaisie pour des parents ou grands-parents qui y vivent, avec certificat médical.',
+        examples: 'Traitement · Aidant · Dentiste · Maison de retraite',
+      },
+      parents_medical_2027: {
+        title: 'Santé et soins des parents',
+        info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant en Malaisie pour des parents ou grands-parents qui y vivent. Le traitement exige un certificat médical, pas l’aidant.',
+        examples: 'Traitement · Aidant · Dentiste · Maison de retraite',
+      },
+      parents_checkup: {
+        title: 'Bilans et vaccins des parents',
+        info: 'Bilans de santé complets et vaccins pour vos parents. Partage le plafond des parents.',
+        examples: 'Dépistage · Prise de sang · Vaccin antigrippal',
       },
       disability_equipment: {
         title: 'Matériel pour handicap',
@@ -3877,17 +3893,17 @@ const fr = {
       },
       education_course: {
         title: 'Cours et soutien scolaire des enfants',
-        info: 'Tout cours ou formation pour vous ou votre conjoint, ou les cours de votre enfant en sciences, arts, langues ou religion. Partage le plafond études.',
+        info: 'Cours, formations ou leçons sans rapport avec votre emploi pour vous ou votre conjoint, ou les cours ou le soutien de votre enfant en sciences, arts, langues ou religion. Partage le plafond études.',
         examples: 'Cours court · Cours de langue · Cours de code · Soutien scolaire',
       },
       lifestyle: {
         title: 'Mode de vie',
-        info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, factures internet à votre nom et cours de développement personnel.',
+        info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, factures internet à votre nom et cours de développement personnel que vous suivez.',
         examples: 'Livres · Téléphone et ordinateur · Internet · Cours',
       },
       lifestyle_2027: {
         title: 'Mode de vie',
-        info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, factures internet à votre nom, abonnements à des apps d’IA, et adoption, vaccination ou stérilisation d’un animal de compagnie.',
+        info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, internet et abonnements à des apps d’IA à votre nom, adoption d’un animal de compagnie dans un refuge agréé, et vaccins ou stérilisation d’un animal par un vétérinaire.',
         examples: 'Livres · Téléphone et ordinateur · Internet · Apps d’IA · Animaux',
       },
       sports: {
@@ -3907,17 +3923,17 @@ const fr = {
       },
       childcare: {
         title: 'Frais de garde d’enfants',
-        info: 'Frais dans une TASKA, TADIKA, crèche ou garderie périscolaire agréée pour un enfant de 12 ans ou moins. Un seul parent déduit.',
+        info: 'Frais dans une TASKA ou TADIKA agréée pour un enfant de 6 ans ou moins, ou dans une crèche ou garderie périscolaire agréée pour un enfant de 12 ans ou moins. Si vous déclarez séparément, un seul de vous déduit.',
         examples: 'TASKA · TADIKA · Crèche · Centre de transit',
       },
       sustainability: {
         title: 'Recharge VE et maison verte',
-        info: 'Installation, location ou abonnement d’une borne de recharge VE et frais de recharge, un composteur ou broyeur de déchets alimentaires, et une caméra de surveillance à domicile. Pas pour un usage professionnel.',
-        examples: 'Recharge VE · Composteur · Broyeur de déchets · Caméra domicile',
+        info: 'Achat, installation ou location d’une borne de recharge VE, ou abonnement de recharge VE, pour votre propre voiture ; un composteur ou broyeur de déchets alimentaires ; et une caméra de surveillance à domicile. Pas pour un usage professionnel.',
+        examples: 'Borne VE · Forfait de recharge · Composteur · Caméra domicile',
       },
       home_loan_interest: {
         title: 'Intérêts du prêt de première maison',
-        info: 'Intérêts du prêt pour votre première maison, achetée avec un contrat signé de 2025 à 2027. Utilisez le relevé de prêt de votre banque.',
+        info: 'Pour les citoyens malaisiens : intérêts du prêt pour votre première maison, achetée avec un contrat signé de 2025 à 2027. Pas si vous la louez. Utilisez le relevé de prêt de votre banque.',
         examples: 'Relevé de prêt',
       },
       business_income: {
@@ -3941,9 +3957,14 @@ const fr = {
         examples: 'Taxe d’évaluation · Rente foncière · Assurance · Réparations',
       },
       donations: {
-        title: 'Dons',
-        info: 'Dons à l’État ou à des organismes agréés avec un reçu officiel. Les organismes agréés comptent jusqu’à 10% de vos revenus.',
-        examples: 'Association agréée · Fonds public · Wakaf',
+        title: 'Dons à des organismes agréés',
+        info: 'Dons à des associations agréées, à des projets sportifs ou nationaux agréés et au wakaf, avec un reçu officiel. Ensemble, ils comptent jusqu’à 10% de vos revenus.',
+        examples: 'Association agréée · Wakaf · Organisme sportif',
+      },
+      donations_government: {
+        title: 'Dons à l’État',
+        info: 'Dons en espèces au gouvernement fédéral, à un gouvernement d’État ou à une collectivité locale, avec un reçu officiel. Ils comptent en totalité.',
+        examples: 'Fonds public · Fonds d’État · Conseil local',
       },
       zakat: {
         title: 'Zakat et fitrah',
@@ -3964,7 +3985,7 @@ const fr = {
     },
     guide: {
       my_sign_in:
-        'Connectez-vous à MyTax avec votre numéro IC. Première fois ? Obtenez votre e-Filing PIN en ligne ou dans une agence LHDN.',
+        'Connectez-vous à MyTax avec votre numéro IC. Première fois ? Demandez un certificat numérique dans MyTax : e-KYC dans l’app MyTax, ou e-CP55D sur le web.',
       my_open_form: 'Ouvrez e-Filing et choisissez e-{{form}} pour YA{{year}}.',
       my_income:
         'Saisissez vos revenus d’après votre EA form et, pour Form B, vos comptes d’activité.',

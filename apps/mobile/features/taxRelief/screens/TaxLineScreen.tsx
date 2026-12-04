@@ -34,8 +34,8 @@ type AmountSheet = { mode: 'manual' } | { mode: 'edit'; claim: TaxClaimView } | 
 
 /**
  * One line of a tax profile: how much of its limit is used, what counts (behind
- * the ⓘ), the year's entries that look like it, and every claim with its
- * receipt status, a Snap button for one missing its receipt.
+ * the ⓘ), and every claim with its receipt status, a Snap button for one
+ * missing its receipt.
  */
 export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();

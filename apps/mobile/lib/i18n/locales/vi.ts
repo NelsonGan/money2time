@@ -3505,7 +3505,7 @@ const vi = {
       other: 'Khác',
       other_income: 'Thu nhập chịu thuế khác',
       other_info:
-        'Cổ tức vượt mức miễn thuế, tiền bản quyền và mọi thu nhập chịu thuế khác. Lãi ngân hàng được miễn thuế.',
+        'Tiền bản quyền, lãi không được miễn thuế và mọi thu nhập chịu thuế khác. Không khai cổ tức Malaysia: được miễn thuế đến RM100,000 và bị đánh thuế cố định 2% phần vượt. Lãi ngân hàng được miễn thuế.',
       instalments: 'Đã nộp theo đợt CP500',
       estimate: 'Ước tính',
       total_income: 'Tổng thu nhập',
@@ -3529,12 +3529,11 @@ const vi = {
       form_b: 'Form B: cư dân có thu nhập kinh doanh',
       due: 'Khai trước {{date}}',
       grace: 'e-Filing thường được phép đến {{date}}.',
-      deadlines: 'Các đợt nộp',
+      deadlines: 'Nếu LHDN gửi bạn CP500',
       cp500_instalment: 'Đợt CP500 thứ {{n}} trên 6',
-      cp502_first: 'Ngày cuối để điều chỉnh CP500 (CP502)',
-      cp502_second: 'Ngày cuối để điều chỉnh CP500 lần hai',
+      cp502_first: 'Lần điều chỉnh CP500 đầu tiên (CP502), nếu bạn được điều chỉnh hai lần',
+      cp502_second: 'Ngày cuối để điều chỉnh CP500 (CP502)',
       gather: 'Cần chuẩn bị',
-      summary: 'Tóm tắt khai thuế',
       copy_summary: 'Sao chép tóm tắt khai thuế',
       copied: 'Đã sao chép tóm tắt khai thuế',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3551,7 +3550,8 @@ const vi = {
       mark_unfiled: 'Đánh dấu chưa nộp',
     },
     checklist: {
-      ea_form: 'EA form {{year}} từ mỗi nơi bạn làm việc (lương, PCB, EPF và SOCSO).',
+      ea_form:
+        'EA form (EC cho công chức) {{year}} từ mỗi nơi bạn làm việc: lương, PCB, EPF và SOCSO.',
       statements: 'Sao kê hằng năm của EPF, bảo hiểm, PRS và SSPN.',
       business_records: 'Sổ ghi thu nhập và chi phí kinh doanh, kèm biên lai và hóa đơn.',
       rental:
@@ -3561,10 +3561,9 @@ const vi = {
         'Bạn khai giảm trừ cho vợ/chồng: hãy giữ giấy đăng ký kết hôn và thông tin vợ/chồng.',
       spouse_separate: 'Thống nhất với vợ/chồng ai khai từng con, phí giữ trẻ và SSPN.',
       mtd_final:
-        'PCB có thể là thuế cuối cùng của bạn, nhưng bạn chỉ được các khoản giảm trừ này và hoàn thuế nếu bạn khai thuế.',
-      e_invoice: 'Biên lai là đủ. Hóa đơn điện tử có số IC của bạn giúp LHDN điền sẵn tờ khai.',
-      keep_records: 'Giữ biên lai và sao kê trong 7 năm.',
-      efiling: 'Khai Form {{form}} trực tuyến tại MyTax (mytax.hasil.gov.my).',
+        'Nếu cả năm chỉ làm cho một nơi, PCB có thể là thuế cuối cùng của bạn khi bạn không khai thuế. Hãy khai các khoản giảm trừ này qua nơi làm việc (mẫu TP1), hoặc khai thuế để được giảm trừ và nhận hoàn thuế nếu có.',
+      e_invoice: 'Biên lai là đủ để khai. Bạn không cần hóa đơn điện tử.',
+      keep_records: 'Giữ biên lai và sao kê trong 7 năm sau năm bạn khai thuế.',
     },
     setup: {
       title: 'Hồ sơ thuế mới',
@@ -3618,13 +3617,14 @@ const vi = {
       assessment_info:
         'Khai chung gộp thu nhập của cả hai vào một tờ khai, đứng tên một người. Người đó khai giảm trừ cho vợ/chồng.',
       spouse_oku_q: 'Vợ/chồng bạn có thẻ OKU không?',
-      alimony_q: 'Bạn có trả tiền cấp dưỡng theo thỏa thuận chính thức không?',
+      alimony_q: 'Bạn có trả tiền cấp dưỡng cho vợ cũ không?',
+      alimony_info: 'Theo thỏa thuận chính thức hoặc lệnh tòa. Khoản trả tự nguyện không tính.',
       children_q: 'Con bạn khai',
       children_info:
         'Mỗi con chỉ tính một lần, vào nhóm phù hợp. Con có thu nhập vượt mức giảm trừ thì không tính.',
       child_under18: 'Dưới 18 tuổi',
       child_pre_u: 'Từ 18 tuổi, học A-Level hoặc matriculation',
-      child_higher: 'Từ 18 tuổi, học cao đẳng hoặc đại học',
+      child_higher: 'Từ 18 tuổi, học cao đẳng hoặc đại học (chỉ đại học nếu ở nước ngoài)',
       child_disabled: 'Khuyết tật',
       child_disabled_studying: 'Khuyết tật, học cao đẳng hoặc đại học',
       youngest_q: 'Tuổi của con út',
@@ -3632,12 +3632,12 @@ const vi = {
       youngest_upTo12: '3 đến 12',
       youngest_upTo18: '13 đến 18',
       youngest_older: 'Trên 18',
-      half_share_q: 'Bạn có chia sẻ chi phí cho con với người không sống cùng bạn không?',
+      half_share_q: 'Có ai khác, như vợ/chồng cũ, cũng khai những người con này không?',
       half_share_info: 'Khi đó mỗi người khai một nửa giảm trừ cho con.',
       more_title: 'Thêm vài câu',
       more_subtitle: 'Những khoản giảm trừ này mọi người hay bỏ sót.',
       parents_q: 'Bạn có chu cấp cho cha mẹ hoặc ông bà sống ở Malaysia không?',
-      home_q: 'Bạn có mua căn nhà đầu tiên trong năm 2025 đến 2027 không?',
+      home_q: 'Là công dân Malaysia và mua căn nhà đầu tiên trong năm 2025 đến 2027?',
       home_none: 'Không',
       home_upTo500k: 'Có, đến RM500k',
       home_upTo750k: 'Có, RM500k đến RM750k',
@@ -3661,11 +3661,15 @@ const vi = {
       },
       education: {
         title: 'Giáo dục',
-        info: 'Học phí và khóa học của chính bạn dùng chung một hạn mức {{cap}}.',
+        info: 'Học phí và khóa học dùng chung một hạn mức {{cap}}.',
       },
       sports: {
         title: 'Thể thao',
         info: 'Chi tiêu thể thao dùng chung một hạn mức {{cap}}.',
+      },
+      parents: {
+        title: 'Cha mẹ',
+        info: 'Chi phí y tế và chăm sóc cha mẹ của bạn dùng chung một hạn mức {{cap}}. Khám sức khỏe và vắc-xin được tính đến hạn mức riêng của chúng trong đó.',
       },
     },
     lines: {
@@ -3679,11 +3683,12 @@ const vi = {
       },
       spouse: {
         title: 'Vợ/chồng',
-        info: 'Dành cho vợ/chồng không có thu nhập, hoặc khi khai chung. Không áp dụng nếu vợ/chồng kiếm trên RM4,000 ở nước ngoài.',
+        info: 'Dành cho vợ/chồng không có thu nhập, hoặc khi khai chung. Không áp dụng nếu vợ/chồng kiếm trên RM4,000 ở nước ngoài (trừ khi vợ/chồng bị khuyết tật).',
       },
       alimony: {
         title: 'Cấp dưỡng cho vợ cũ',
-        info: 'Khoản trả theo thỏa thuận chính thức hoặc lệnh tòa. Dùng chung hạn mức với giảm trừ vợ/chồng.',
+        info: 'Số tiền bạn đã trả theo thỏa thuận chính thức hoặc lệnh tòa. Dùng chung hạn mức với giảm trừ vợ/chồng, nên chỉ được tính khi bạn không khai giảm trừ đó.',
+        examples: 'Lệnh tòa · Thỏa thuận ly hôn',
       },
       disabled_spouse: {
         title: 'Vợ/chồng khuyết tật',
@@ -3700,8 +3705,8 @@ const vi = {
       },
       life_insurance: {
         title: 'Bảo hiểm nhân thọ & takaful',
-        info: 'Phí bảo hiểm nhân thọ hoặc takaful gia đình cho bạn, vợ/chồng hoặc con. Dùng chung hạn mức với EPF.',
-        examples: 'Hợp đồng nhân thọ · Takaful gia đình',
+        info: 'Phí bảo hiểm nhân thọ hoặc takaful gia đình cho bạn, vợ/chồng hoặc con, và khoản nộp thêm EPF tự nguyện vượt hạn mức của dòng EPF. Dùng chung hạn mức với EPF.',
+        examples: 'Hợp đồng nhân thọ · Takaful gia đình · Nộp thêm EPF tự nguyện',
       },
       prs: {
         title: 'Quỹ hưu trí tư nhân',
@@ -3725,7 +3730,7 @@ const vi = {
       },
       sspn: {
         title: 'Tiết kiệm SSPN',
-        info: 'Số tiền gửi ròng vào SSPN cho việc học của con: tiền gửi trong năm trừ tiền rút. Chỉ người gửi được khai.',
+        info: 'Số tiền gửi ròng vào SSPN cho việc học của con: tiền gửi trong năm trừ tiền rút. Tiền rút cho việc học cao hơn của con không tính. Chỉ người gửi được khai.',
         examples: 'Sao kê SSPN',
       },
       medical_serious: {
@@ -3765,7 +3770,7 @@ const vi = {
       },
       breastfeeding: {
         title: 'Dụng cụ cho con bú',
-        info: 'Dành cho người mẹ có con từ 2 tuổi trở xuống: máy hút sữa, túi đá, túi trữ sữa và túi giữ lạnh.',
+        info: 'Dành cho người mẹ đi làm có con từ 2 tuổi trở xuống: máy hút sữa, túi đá, túi trữ sữa và túi giữ lạnh. Không áp dụng nếu bạn khai chung đứng tên chồng.',
         examples: 'Máy hút sữa · Túi đá · Túi trữ sữa · Túi giữ lạnh',
       },
       breastfeeding_medical: {
@@ -3775,8 +3780,18 @@ const vi = {
       },
       parents_medical: {
         title: 'Y tế & chăm sóc cha mẹ',
-        info: 'Chi phí y tế, nha khoa, nhu cầu đặc biệt và người chăm sóc cho cha mẹ hoặc ông bà sống ở Malaysia, có xác nhận của bác sĩ. Khám sức khỏe và vắc-xin cũng được tính.',
-        examples: 'Điều trị · Người chăm sóc · Khám sức khỏe · Viện dưỡng lão',
+        info: 'Chi phí y tế, nha khoa, nhu cầu đặc biệt và người chăm sóc tại Malaysia cho cha mẹ hoặc ông bà sống ở đây, có xác nhận của bác sĩ.',
+        examples: 'Điều trị · Người chăm sóc · Nha khoa · Viện dưỡng lão',
+      },
+      parents_medical_2027: {
+        title: 'Y tế & chăm sóc cha mẹ',
+        info: 'Chi phí y tế, nha khoa, nhu cầu đặc biệt và người chăm sóc tại Malaysia cho cha mẹ hoặc ông bà sống ở đây. Điều trị cần xác nhận của bác sĩ, chi phí người chăm sóc thì không.',
+        examples: 'Điều trị · Người chăm sóc · Nha khoa · Viện dưỡng lão',
+      },
+      parents_checkup: {
+        title: 'Khám sức khỏe & vắc-xin cho cha mẹ',
+        info: 'Khám sức khỏe tổng quát và vắc-xin cho cha mẹ bạn. Dùng chung hạn mức dành cho cha mẹ.',
+        examples: 'Tầm soát sức khỏe · Xét nghiệm máu · Vắc-xin cúm',
       },
       disability_equipment: {
         title: 'Thiết bị cho người khuyết tật',
@@ -3805,17 +3820,17 @@ const vi = {
       },
       education_course: {
         title: 'Khóa học & học phí cho con',
-        info: 'Mọi khóa học hoặc nâng cao kỹ năng cho bạn hoặc vợ/chồng, hoặc các lớp STEM, nghệ thuật, ngoại ngữ hay tôn giáo của con. Dùng chung hạn mức giáo dục.',
+        info: 'Khóa học, đào tạo hoặc lớp không liên quan đến công việc cho bạn hoặc vợ/chồng, hoặc các lớp học hay học thêm STEM, nghệ thuật, ngoại ngữ hay tôn giáo của con. Dùng chung hạn mức giáo dục.',
         examples: 'Khóa ngắn hạn · Lớp ngoại ngữ · Lớp lập trình · Học thêm',
       },
       lifestyle: {
         title: 'Lối sống',
-        info: 'Cho bạn, vợ/chồng hoặc con: sách báo, máy tính, điện thoại thông minh hoặc máy tính bảng không dùng cho kinh doanh, hóa đơn internet đứng tên bạn và các khóa phát triển bản thân.',
+        info: 'Cho bạn, vợ/chồng hoặc con: sách báo, máy tính, điện thoại thông minh hoặc máy tính bảng không dùng cho kinh doanh, hóa đơn internet đứng tên bạn và các khóa phát triển bản thân bạn tham dự.',
         examples: 'Sách · Điện thoại & máy tính · Internet · Khóa học',
       },
       lifestyle_2027: {
         title: 'Lối sống',
-        info: 'Cho bạn, vợ/chồng hoặc con: sách báo, máy tính, điện thoại thông minh hoặc máy tính bảng không dùng cho kinh doanh, hóa đơn internet đứng tên bạn, đăng ký ứng dụng AI, và nhận nuôi, tiêm phòng hoặc triệt sản thú cưng.',
+        info: 'Cho bạn, vợ/chồng hoặc con: sách báo, máy tính, điện thoại thông minh hoặc máy tính bảng không dùng cho kinh doanh, internet và đăng ký ứng dụng AI đứng tên bạn, nhận nuôi thú cưng từ trại cứu hộ có giấy phép, và tiêm vắc-xin hoặc triệt sản thú cưng tại bác sĩ thú y.',
         examples: 'Sách · Điện thoại & máy tính · Internet · Ứng dụng AI · Thú cưng',
       },
       sports: {
@@ -3835,17 +3850,17 @@ const vi = {
       },
       childcare: {
         title: 'Phí giữ trẻ',
-        info: 'Phí tại TASKA, TADIKA, nhà trẻ hoặc trung tâm trông trẻ sau giờ học đã đăng ký cho trẻ từ 12 tuổi trở xuống. Chỉ một phụ huynh được khai.',
+        info: 'Phí tại TASKA hoặc TADIKA đã đăng ký cho trẻ từ 6 tuổi trở xuống, hoặc nhà trẻ hay trung tâm trông trẻ sau giờ học đã đăng ký cho trẻ từ 12 tuổi trở xuống. Cặp vợ chồng khai riêng: chỉ một người được khai.',
         examples: 'TASKA · TADIKA · Nhà trẻ · Trung tâm trông trẻ',
       },
       sustainability: {
         title: 'Sạc xe điện & nhà xanh',
-        info: 'Lắp đặt, thuê hoặc đăng ký trạm sạc xe điện và phí sạc, máy ủ phân hoặc máy nghiền rác thực phẩm, và camera an ninh tại nhà. Không dùng cho kinh doanh.',
-        examples: 'Sạc xe điện · Máy ủ phân · Máy nghiền rác thực phẩm · Camera tại nhà',
+        info: 'Mua, lắp đặt hoặc thuê trạm sạc xe điện, hoặc gói sạc xe điện, cho xe của chính bạn; máy ủ phân hoặc máy nghiền rác thực phẩm; và camera an ninh tại nhà. Không dùng cho kinh doanh.',
+        examples: 'Trạm sạc xe điện · Gói sạc · Máy ủ phân · Camera tại nhà',
       },
       home_loan_interest: {
         title: 'Lãi vay mua nhà đầu tiên',
-        info: 'Lãi của khoản vay mua căn nhà đầu tiên, theo hợp đồng ký trong 2025 đến 2027. Dùng sao kê khoản vay của ngân hàng.',
+        info: 'Dành cho công dân Malaysia: lãi của khoản vay mua căn nhà đầu tiên, theo hợp đồng ký trong 2025 đến 2027. Không áp dụng nếu bạn cho thuê. Dùng sao kê khoản vay của ngân hàng.',
         examples: 'Sao kê khoản vay',
       },
       business_income: {
@@ -3869,9 +3884,14 @@ const vi = {
         examples: 'Thuế đánh giá · Tiền thuê đất · Bảo hiểm · Sửa chữa',
       },
       donations: {
-        title: 'Quyên góp',
-        info: 'Quà tặng cho chính phủ hoặc tổ chức được phê duyệt, có biên lai chính thức. Tổ chức được phê duyệt tính đến 10% thu nhập của bạn.',
-        examples: 'Từ thiện được phê duyệt · Quỹ chính phủ · Wakaf',
+        title: 'Quyên góp cho tổ chức được phê duyệt',
+        info: 'Quà tặng cho tổ chức từ thiện được phê duyệt, dự án thể thao hoặc quốc gia được phê duyệt và wakaf, có biên lai chính thức. Cộng lại được tính đến 10% thu nhập của bạn.',
+        examples: 'Từ thiện được phê duyệt · Wakaf · Tổ chức thể thao',
+      },
+      donations_government: {
+        title: 'Quà tặng cho chính phủ',
+        info: 'Quà tặng bằng tiền mặt cho chính phủ liên bang, chính quyền bang hoặc chính quyền địa phương, có biên lai chính thức. Được tính đủ.',
+        examples: 'Quỹ chính phủ · Quỹ bang · Hội đồng địa phương',
       },
       zakat: {
         title: 'Zakat & fitrah',
@@ -3892,7 +3912,7 @@ const vi = {
     },
     guide: {
       my_sign_in:
-        'Đăng nhập MyTax bằng số IC. Lần đầu? Lấy PIN e-Filing trực tuyến hoặc tại chi nhánh LHDN.',
+        'Đăng nhập MyTax bằng số IC. Lần đầu? Đăng ký chứng thư số trong MyTax: e-KYC trong ứng dụng MyTax, hoặc e-CP55D trên web.',
       my_open_form: 'Mở e-Filing và chọn e-{{form}} cho YA{{year}}.',
       my_income: 'Điền thu nhập từ mẫu EA, và sổ sách kinh doanh cho Form B.',
       my_reliefs:

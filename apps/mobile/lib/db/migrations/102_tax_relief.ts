@@ -3,7 +3,8 @@ import type { DbMigration } from './types';
 // Tax Relief (features/taxRelief): a tax profile is one person's return for
 // one country and year of assessment, and its claims are what the user put
 // toward each line of it.
-// - tax_profiles: a ledger's root table.
+// - tax_profiles: listed by ledger (`ledger_id`), but one person's: Cloud Sync
+//   keeps both tables on the user's personal channel, never a shared ledger's.
 //   - country: ISO 3166-1 alpha-2 (`MY` is the only one supported today).
 //   - year: the year of assessment (YA2026 = income earned in 2026).
 //   - name: whose return it is ("Me", a spouse's name), shown in the switcher.
@@ -21,9 +22,9 @@ import type { DbMigration } from './types';
 //     EPF statement, a payslip deduction), which then carries label and date.
 //   - amount: the part of the entry claimed, in the profile's currency; NULL
 //     claims the whole entry, so editing the entry moves the claim with it.
-//   An entry counts toward one line per profile at most (a unique index, so
-//   two phones that both claimed it keep the lower id, as sync resolves any
-//   unique clash).
+//   An entry counts toward one line per profile at most (a partial unique
+//   index on linked claims: when two phones both claimed it, sync keeps the
+//   lower id; typed-in amounts, with no entry, never clash).
 export const migration102TaxRelief: DbMigration = {
   version: 102,
   name: '102_tax_relief',

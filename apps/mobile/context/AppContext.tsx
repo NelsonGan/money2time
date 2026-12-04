@@ -136,6 +136,7 @@ import {
   ownAlbumName,
   ownProfileName,
 } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
 import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import {
@@ -2563,6 +2564,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextAlbums = albumsRepository.list();
       const nextTaxProfiles = taxReliefRepository.listProfiles();
       const nextTaxClaims = taxReliefRepository.listClaims();
+      void syncTaxReminders();
       const nextItems = itemsRepository.list();
 
       // Period-rollover auto-create: materialize the current week's, month's
@@ -2716,6 +2718,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const refreshTaxRelief = useCallback(() => {
     setTaxProfiles(taxReliefRepository.listProfiles());
     setTaxClaims(taxReliefRepository.listClaims());
+    void syncTaxReminders();
   }, []);
 
   const refreshBudgets = useCallback(() => {

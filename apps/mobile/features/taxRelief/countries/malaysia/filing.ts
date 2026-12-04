@@ -1,15 +1,22 @@
 import type { TaxCopy, TaxDeadline, TaxFilingInfo } from '../../lib/country';
-import { claimsSpouse, hasBusiness, hasNonEmploymentIncome, type MalaysiaAnswers } from './answers';
+import {
+  claimsSpouse,
+  hasBusiness,
+  hasNonEmploymentIncome,
+  isJoint,
+  type MalaysiaAnswers,
+} from './answers';
 
 /**
  * Malaysian filing for a year of assessment, filed the year after:
  * - Form BE (no business income): 30 April, e-Filing to 15 May.
  * - Form B (business income): 30 June, e-Filing to 15 July.
  * The e-Filing grace is announced by LHDN each year, so it is shown as such.
- * - CP500 (s107B): instalments for income tax is not withheld from (business,
- *   rental), due 1 Mar, 1 May, 1 Jul, 1 Sep, 1 Nov and 1 Jan; revise them
- *   with CP502 by 30 Jun and 31 Oct.
- * Records and receipts are kept 7 years (s82). Pure.
+ * - CP500 (s107B): instalments LHDN may set for income tax is not withheld
+ *   from (business, rental), usually due 1 Mar, 1 May, 1 Jul, 1 Sep, 1 Nov
+ *   and 1 Jan; revised with CP502 once by 30 Jun or 31 Oct, or twice (by
+ *   30 Jun and by 31 Oct).
+ * Records and receipts are kept 7 years after the year of filing (s82). Pure.
  */
 export function malaysiaFiling(year: number, answers: MalaysiaAnswers): TaxFilingInfo {
   const next = year + 1;
@@ -54,7 +61,12 @@ export function malaysiaFiling(year: number, answers: MalaysiaAnswers): TaxFilin
         : 'tax_relief.checklist.spouse_separate',
     });
   }
-  if (answers.incomeTypes.length === 1 && answers.incomeTypes[0] === 'salary') {
+  // MTD as final tax needs separate assessment and employment income only.
+  if (
+    answers.incomeTypes.length === 1 &&
+    answers.incomeTypes[0] === 'salary' &&
+    !isJoint(answers)
+  ) {
     checklist.push({ key: 'tax_relief.checklist.mtd_final' });
   }
   checklist.push(

@@ -492,12 +492,13 @@ export async function replaceTaxReminders(
       .filter((request) => request.identifier.startsWith(prefix))
       .map((request) => cancelNotification(request.identifier)),
   );
+  // One that fails (its time just passed) never keeps the rest from scheduling.
   for (const reminder of reminders) {
     await scheduleNotification({
       identifier: reminder.id,
       content: { title: reminder.title, body: reminder.body, data: { url: reminder.url } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
-    });
+    }).catch(() => undefined);
   }
 }
 

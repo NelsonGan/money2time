@@ -3539,7 +3539,7 @@ const tr = {
       other: 'Diğer',
       other_income: 'Diğer vergilendirilebilir gelir',
       other_info:
-        'Muaf tutarı aşan temettüler, telif ücretleri ve diğer vergilendirilebilir gelirler. Banka faizi muaftır.',
+        'Telif ücretleri, muaf olmayan faizler ve diğer vergilendirilebilir gelirler. Malezya temettülerini eklemeyin: RM100,000’a kadar vergisizdir, üzerindeki kısım sabit %2 oranında vergilendirilir. Banka faizi muaftır.',
       instalments: 'Ödenen CP500 taksitleri',
       estimate: 'Tahmin',
       total_income: 'Toplam gelir',
@@ -3563,12 +3563,11 @@ const tr = {
       form_b: 'Form B: iş geliri olan mukim',
       due: 'En geç {{date}} tarihinde verin',
       grace: 'e-Filing genellikle {{date}} tarihine kadar kabul edilir.',
-      deadlines: 'Taksitler',
+      deadlines: 'LHDN size CP500 gönderdiyse',
       cp500_instalment: 'CP500 taksiti {{n}} / 6',
-      cp502_first: 'CP500’ü düzeltmek için son gün (CP502)',
-      cp502_second: 'İkinci CP500 düzeltmesi için son gün',
+      cp502_first: 'CP500’ün ilk düzeltmesi (CP502), iki kez düzeltebiliyorsanız',
+      cp502_second: 'CP500’ü düzeltmek için son gün (CP502)',
       gather: 'Toplanacaklar',
-      summary: 'Beyan özeti',
       copy_summary: 'Beyan özetini kopyala',
       copied: 'Beyan özeti kopyalandı',
       summary_header: '{{name}} · {{year}} · Form {{form}}',
@@ -3585,7 +3584,8 @@ const tr = {
       mark_unfiled: 'Henüz beyan edilmedi olarak işaretle',
     },
     checklist: {
-      ea_form: 'Her işverenden {{year}} EA formu (maaş, PCB, EPF ve SOCSO).',
+      ea_form:
+        'Her işverenden {{year}} EA formu (kamu görevlileri için EC): maaş, PCB, EPF ve SOCSO.',
       statements: 'EPF, sigorta, PRS ve SSPN yıllık ekstreleri.',
       business_records: 'İş geliri ve gider kayıtları, fişler ve faturalarla birlikte.',
       rental:
@@ -3596,11 +3596,9 @@ const tr = {
       spouse_separate:
         'Her çocuğu, çocuk bakımını ve SSPN’yi kimin beyan edeceğini eşinizle kararlaştırın.',
       mtd_final:
-        'PCB nihai verginiz olabilir, ancak bu indirimleri ve iadeyi yalnızca beyan verirseniz alırsınız.',
-      e_invoice:
-        'Fişler yeterlidir. IC numaranızı içeren bir e-fatura, LHDN’nin beyannamenizi önceden doldurmasına yardımcı olur.',
-      keep_records: 'Fişleri ve ekstreleri 7 yıl saklayın.',
-      efiling: 'Form {{form}} formunu MyTax’ten (mytax.hasil.gov.my) çevrimiçi verin.',
+        'Yıl boyunca tek işverenle çalıştıysanız, beyan vermezseniz PCB nihai verginiz olabilir. Bu indirimleri işvereniniz aracılığıyla (TP1 formu) talep edin veya talep etmek ve varsa iadeyi almak için beyan verin.',
+      e_invoice: 'Talep etmek için fişler yeterlidir. e-fatura gerekmez.',
+      keep_records: 'Fişleri ve ekstreleri beyan verdiğiniz yıldan sonra 7 yıl saklayın.',
     },
     setup: {
       title: 'Yeni vergi profili',
@@ -3654,13 +3652,14 @@ const tr = {
       assessment_info:
         'Ortak beyanda iki gelir tek beyannamede, eşlerden birinin adına birleştirilir. Eş indirimini o kişi beyan eder.',
       spouse_oku_q: 'Eşinizin OKU kartı var mı?',
-      alimony_q: 'Resmi bir anlaşmaya göre nafaka ödüyor musunuz?',
+      alimony_q: 'Eski eşinize nafaka ödüyor musunuz?',
+      alimony_info: 'Resmi bir anlaşma veya mahkeme kararı gereği. Gönüllü ödemeler sayılmaz.',
       children_q: 'Beyan ettiğiniz çocuklar',
       children_info:
         'Her çocuğu uygun grupta yalnızca bir kez sayın. İndirimden fazla geliri olan çocuk sayılmaz.',
       child_under18: '18 yaş altı',
       child_pre_u: '18+ A-Level veya matriculation öğrencisi',
-      child_higher: '18+ önlisans veya lisans öğrencisi',
+      child_higher: '18+ önlisans veya lisans öğrencisi (yurt dışındaysa lisans)',
       child_disabled: 'Engelli',
       child_disabled_studying: 'Engelli, önlisans veya lisans öğrencisi',
       youngest_q: 'En küçük çocuğunuzun yaşı',
@@ -3668,13 +3667,13 @@ const tr = {
       youngest_upTo12: '3 ile 12',
       youngest_upTo18: '13 ile 18',
       youngest_older: '18 üstü',
-      half_share_q: 'Birlikte yaşamadığınız biriyle çocukların masraflarını paylaşıyor musunuz?',
+      half_share_q: 'Eski eş gibi başka biri de bu çocuklar için indirim talep ediyor mu?',
       half_share_info: 'Her biriniz çocuk indiriminin yarısını beyan eder.',
       more_title: 'Birkaç soru daha',
       more_subtitle: 'Bunlar çoğu kişinin kaçırdığı indirimleri ekler.',
       parents_q:
         'Malezya’da yaşayan anne babanıza veya büyükanne ve büyükbabanıza bakıyor musunuz?',
-      home_q: 'İlk evinizi 2025 ile 2027 arasında mı aldınız?',
+      home_q: 'Malezya vatandaşı olarak 2025 ile 2027 arasında ilk evinizi mi aldınız?',
       home_none: 'Hayır',
       home_upTo500k: 'Evet, RM500k’ya kadar',
       home_upTo750k: 'Evet, RM500k ile RM750k',
@@ -3698,11 +3697,15 @@ const tr = {
       },
       education: {
         title: 'Eğitim',
-        info: 'Kendi eğitim ücretleriniz ve kurslarınız {{cap}} tutarında tek bir limiti paylaşır.',
+        info: 'Eğitim ücretleri ve kurslar {{cap}} tutarında tek bir limiti paylaşır.',
       },
       sports: {
         title: 'Spor',
         info: 'Spor harcamaları {{cap}} tutarında tek bir limiti paylaşır.',
+      },
+      parents: {
+        title: 'Anne baba',
+        info: 'Anne babanızın sağlık ve bakım masrafları {{cap}} tutarında tek bir limiti paylaşır. Check-up ve aşılar bunun içinde kendi limitlerine kadar sayılır.',
       },
     },
     lines: {
@@ -3716,11 +3719,12 @@ const tr = {
       },
       spouse: {
         title: 'Eş',
-        info: 'Geliri olmayan eş için veya ortak beyanda. Eşiniz yurt dışında RM4,000’den fazla kazandıysa geçerli değil.',
+        info: 'Geliri olmayan eş için veya ortak beyanda. Eşiniz yurt dışında RM4,000’den fazla kazandıysa geçerli değil (eşiniz engelli değilse).',
       },
       alimony: {
         title: 'Eski eşe nafaka',
-        info: 'Resmi anlaşma veya mahkeme kararıyla yapılan ödemeler. Eş indirimiyle sınırı paylaşır.',
+        info: 'Resmi anlaşma veya mahkeme kararı gereği ödedikleriniz. Eş indirimiyle sınırı paylaşır, bu yüzden yalnızca eş indirimini talep etmiyorsanız sayılır.',
+        examples: 'Mahkeme kararı · Boşanma anlaşması',
       },
       disabled_spouse: {
         title: 'Engelli eş',
@@ -3737,8 +3741,8 @@ const tr = {
       },
       life_insurance: {
         title: 'Hayat sigortası ve takaful',
-        info: 'Kendiniz, eşiniz veya çocuğunuz için hayat sigortası veya aile takaful primleri. EPF ile sınırı paylaşır.',
-        examples: 'Hayat poliçesi · Aile takaful',
+        info: 'Kendiniz, eşiniz veya çocuğunuz için hayat sigortası veya aile takaful primleri ve EPF satırının limitini aşan gönüllü EPF ek ödemeleri. EPF ile sınırı paylaşır.',
+        examples: 'Hayat poliçesi · Aile takaful · Gönüllü EPF ek ödemesi',
       },
       prs: {
         title: 'Özel emeklilik planı',
@@ -3762,7 +3766,7 @@ const tr = {
       },
       sspn: {
         title: 'SSPN tasarrufu',
-        info: 'Çocuğunuzun eğitimi için SSPN’ye yapılan net mevduat: yıl içindeki mevduat eksi çekimler. Yalnızca mevduatı yatıran beyan eder.',
+        info: 'Çocuğunuzun eğitimi için SSPN’ye yapılan net mevduat: yıl içindeki mevduat eksi çekimler. Çocuğunuzun yükseköğrenimi için yapılan çekimler sayılmaz. Yalnızca mevduatı yatıran beyan eder.',
         examples: 'SSPN ekstresi',
       },
       medical_serious: {
@@ -3802,7 +3806,7 @@ const tr = {
       },
       breastfeeding: {
         title: 'Emzirme ekipmanı',
-        info: '2 yaş ve altı çocuğu olan anne için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta.',
+        info: '2 yaş ve altı çocuğu olan çalışan anne için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta. Eşinizin adına ortak beyan veriyorsanız geçerli değil.',
         examples: 'Süt pompası · Buz aküsü · Süt poşeti · Soğutucu çanta',
       },
       breastfeeding_medical: {
@@ -3812,8 +3816,18 @@ const tr = {
       },
       parents_medical: {
         title: 'Anne babanın sağlık ve bakımı',
-        info: 'Malezya’da yaşayan anne baba veya büyükanne ve büyükbaba için sağlık, diş, özel ihtiyaç ve bakıcı masrafları, doktor onayıyla. Check-up ve aşılar da sayılır.',
-        examples: 'Tedavi · Bakıcı · Check-up · Huzurevi',
+        info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları, doktor onayıyla.',
+        examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+      },
+      parents_medical_2027: {
+        title: 'Anne babanın sağlık ve bakımı',
+        info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları. Tedavi için doktor onayı gerekir, bakıcı masrafları için gerekmez.',
+        examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+      },
+      parents_checkup: {
+        title: 'Anne babanın check-up ve aşıları',
+        info: 'Anne babanız için tam sağlık kontrolleri ve aşılar. Anne baba limitini paylaşır.',
+        examples: 'Sağlık taraması · Kan tahlili · Grip aşısı',
       },
       disability_equipment: {
         title: 'Engelli ekipmanı',
@@ -3842,17 +3856,17 @@ const tr = {
       },
       education_course: {
         title: 'Kurslar ve çocuk dersleri',
-        info: 'Sizin veya eşinizin herhangi bir kursu ya da beceri geliştirmesi, veya çocuğunuzun STEM, sanat, dil ya da din dersleri. Eğitim sınırını paylaşır.',
+        info: 'Sizin veya eşinizin işiyle ilgisi olmayan kurslar, eğitimler veya dersler, ya da çocuğunuzun STEM, sanat, dil veya din dersleri ya da özel dersleri. Eğitim sınırını paylaşır.',
         examples: 'Kısa kurs · Dil kursu · Kodlama kursu · Özel ders',
       },
       lifestyle: {
         title: 'Yaşam tarzı',
-        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları ve kişisel gelişim kursları.',
+        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları ve katıldığınız kişisel gelişim kursları.',
         examples: 'Kitaplar · Telefon ve bilgisayar · İnternet · Kurslar',
       },
       lifestyle_2027: {
         title: 'Yaşam tarzı',
-        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları, yapay zekâ uygulaması abonelikleri ve evcil hayvan sahiplenme, aşılatma veya kısırlaştırma.',
+        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet ve yapay zekâ uygulaması abonelikleri, lisanslı bir barınaktan evcil hayvan sahiplenme ve veteriner tarafından yapılan evcil hayvan aşısı veya kısırlaştırma.',
         examples:
           'Kitaplar · Telefon ve bilgisayar · İnternet · Yapay zekâ uygulamaları · Evcil hayvan',
       },
@@ -3873,18 +3887,17 @@ const tr = {
       },
       childcare: {
         title: 'Çocuk bakım ücretleri',
-        info: '12 yaş ve altı bir çocuk için kayıtlı bir TASKA, TADIKA, kreş veya okul sonrası bakım merkezinin ücretleri. Yalnızca bir ebeveyn beyan eder.',
+        info: '6 yaş ve altı bir çocuk için kayıtlı bir TASKA veya TADIKA, ya da 12 yaş ve altı bir çocuk için kayıtlı bir kreş veya okul sonrası bakım merkezinin ücretleri. Ayrı beyan veren çiftlerde yalnızca biriniz talep eder.',
         examples: 'TASKA · TADIKA · Kreş · Okul sonrası merkezi',
       },
       sustainability: {
         title: 'Elektrikli araç şarjı ve yeşil ev',
-        info: 'Elektrikli araç şarj cihazı kurulumu, kirası veya aboneliği ve şarj ücretleri, gıda atığı kompost veya öğütücü cihazı ve ev güvenlik kamerası. İş için kullanılmamalı.',
-        examples:
-          'Elektrikli araç şarjı · Kompost makinesi · Gıda atığı öğütücü · Ev güvenlik kamerası',
+        info: 'Kendi aracınız için elektrikli araç şarj cihazı satın alma, kurma veya kiralama ya da şarj aboneliği; gıda atığı kompost veya öğütücü cihazı; ve ev güvenlik kamerası. İş için kullanılmamalı.',
+        examples: 'Şarj cihazı · Şarj aboneliği · Kompost makinesi · Ev güvenlik kamerası',
       },
       home_loan_interest: {
         title: 'İlk ev kredisi faizi',
-        info: '2025 ile 2027 arasında imzalanan sözleşmeyle aldığınız ilk evin kredi faizi. Bankanızın kredi ekstresini kullanın.',
+        info: 'Malezya vatandaşları için: 2025 ile 2027 arasında imzalanan sözleşmeyle aldığınız ilk evin kredi faizi. Kiraya veriyorsanız geçerli değil. Bankanızın kredi ekstresini kullanın.',
         examples: 'Kredi ekstresi',
       },
       business_income: {
@@ -3908,9 +3921,14 @@ const tr = {
         examples: 'Emlak vergisi · Arazi kirası · Sigorta · Onarım',
       },
       donations: {
-        title: 'Bağışlar',
-        info: 'Hükümete veya onaylı kurumlara resmi makbuzla yapılan bağışlar. Onaylı kuruluşlar gelirinizin %10’una kadar sayılır.',
-        examples: 'Onaylı hayır kurumu · Devlet fonu · Wakaf',
+        title: 'Onaylı kuruluşlara bağışlar',
+        info: 'Onaylı hayır kurumlarına, onaylı spor veya ulusal projelere ve wakaf’a resmi makbuzla yapılan bağışlar. Birlikte gelirinizin %10’una kadar sayılır.',
+        examples: 'Onaylı hayır kurumu · Wakaf · Spor kuruluşu',
+      },
+      donations_government: {
+        title: 'Hükümete bağışlar',
+        info: 'Federal veya eyalet hükümetine ya da yerel yönetime resmi makbuzla yapılan nakit bağışlar. Tamamı sayılır.',
+        examples: 'Devlet fonu · Eyalet fonu · Belediye',
       },
       zakat: {
         title: 'Zakat ve fitrah',
@@ -3931,7 +3949,7 @@ const tr = {
     },
     guide: {
       my_sign_in:
-        "IC numaranla MyTax'e giriş yap. İlk kez mi? e-Filing PIN'ini internetten veya bir LHDN şubesinden al.",
+        "IC numaranla MyTax'e giriş yap. İlk kez mi? MyTax'te dijital sertifika başvurusu yap: MyTax uygulamasında e-KYC veya web'de e-CP55D.",
       my_open_form: "e-Filing'i aç ve YA{{year}} için e-{{form}} seç.",
       my_income: 'Gelirini EA formundan, Form B için işletme hesaplarını da doldur.',
       my_reliefs: "Her indirimi, bağışı ve zakat'ı aşağıdaki beyan özetinden gir.",

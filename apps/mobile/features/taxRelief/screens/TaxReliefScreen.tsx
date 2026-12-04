@@ -39,7 +39,6 @@ import { TaxLineRow } from '../components/TaxLineRow';
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { useTaxReminderSync } from '../hooks/useTaxReminders';
 import { groupTitle, lineTitle, profileLabel } from '../lib/copy';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from '../lib/overview';
@@ -67,7 +66,6 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
   const sharedLedger = useSharedLedger(activeLedger.id);
   const { checkLimit } = useProGate();
   const [profile, selectProfile] = useSelectedTaxProfile(taxProfiles);
-  useTaxReminderSync();
   const view = useTaxProfileView(profile?.id);
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
