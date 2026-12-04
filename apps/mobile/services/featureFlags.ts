@@ -61,30 +61,37 @@ function subscribe(onChange: () => void): () => void {
 
 const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v1';
 const FLAGS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+/** The reload running now, so screens reading flags together share it. */
 let flagsRefresh: Promise<void> | null = null;
+/** When flags last loaded, once read from storage (or set by a load). */
+let flagsLoadedAt: number | null = null;
 
 /**
- * Reloads the flags when the last load is over a day old (or never happened),
- * once per launch at most. Called when a screen reads a flag.
+ * Reloads the flags when the last load is over a day old (or never happened).
+ * Called when a screen reads a flag; checked again on every call, so an app
+ * left running for days still reloads them.
  */
 export function refreshFeatureFlagsIfStale(): Promise<void> {
+  if (flagsLoadedAt !== null && Date.now() - flagsLoadedAt < FLAGS_MAX_AGE_MS) {
+    return Promise.resolve();
+  }
   flagsRefresh ??= (async () => {
     const posthog = getPostHog();
     if (!posthog) return;
     try {
-      const loadedAt = Number((await AsyncStorage.getItem(FLAGS_LOADED_AT_KEY)) ?? 0);
-      if (Date.now() - loadedAt < FLAGS_MAX_AGE_MS) return;
-      // Resolves undefined, rather than throwing, when the request failed.
-      if ((await posthog.reloadFeatureFlagsAsync()) === undefined) {
-        flagsRefresh = null;
-        return;
-      }
-      await AsyncStorage.setItem(FLAGS_LOADED_AT_KEY, String(Date.now()));
+      flagsLoadedAt ??= Number((await AsyncStorage.getItem(FLAGS_LOADED_AT_KEY)) ?? 0);
+      if (Date.now() - flagsLoadedAt < FLAGS_MAX_AGE_MS) return;
+      // Resolves undefined, rather than throwing, when the request failed:
+      // the cached flags stand, and the next screen to read one retries.
+      if ((await posthog.reloadFeatureFlagsAsync()) === undefined) return;
+      flagsLoadedAt = Date.now();
+      await AsyncStorage.setItem(FLAGS_LOADED_AT_KEY, String(flagsLoadedAt));
     } catch {
-      // Offline or unreadable: the cached flags stand, and the next launch retries.
-      flagsRefresh = null;
+      // Offline or unreadable: the cached flags stand, and a later read retries.
     }
-  })();
+  })().finally(() => {
+    flagsRefresh = null;
+  });
   return flagsRefresh;
 }
 

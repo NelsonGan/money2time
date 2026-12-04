@@ -100,6 +100,13 @@ const SCHEDULE_SENT_KEY = 'm2t.live_earnings.schedule_sent';
 const SCHEDULE_RECONFIRM_MS = 24 * 60 * 60 * 1000;
 const REGISTER_RECONFIRM_MS = 30 * 60 * 1000;
 let registerSent: { key: string; at: number } | null = null;
+/**
+ * Bumped by every register and unregister (and schedule and clear), so a
+ * request that finishes after a later call changed things does not record
+ * itself as the last thing sent.
+ */
+let registerRevision = 0;
+let scheduleRevision = 0;
 
 async function readScheduleSent(): Promise<{ key: string; at: number } | null> {
   try {
@@ -196,7 +203,9 @@ export async function registerLiveEarningsPush({
   const key = JSON.stringify([appUserId, body]);
   const now = Date.now();
   if (registerSent?.key === key && now - registerSent.at < REGISTER_RECONFIRM_MS) return;
-  if (await post('/live-earnings/register', appUserId, body)) registerSent = { key, at: now };
+  const revision = ++registerRevision;
+  const accepted = await post('/live-earnings/register', appUserId, body);
+  if (accepted && revision === registerRevision) registerSent = { key, at: now };
 }
 
 /**
@@ -219,6 +228,7 @@ export async function unregisterLiveEarningsPush(
   if (!token) return;
   registeredToken = null;
   registerSent = null;
+  registerRevision += 1;
   await post('/live-earnings/unregister', appUserId, { pushToken: token });
 }
 
@@ -268,11 +278,11 @@ export async function registerLiveEarningsSchedule(
   const body = { ...registration, environment: apnsEnvironment() };
   const key = JSON.stringify([appUserId, body]);
   const now = Date.now();
+  const revision = ++scheduleRevision;
   const sent = await readScheduleSent();
   if (sent?.key === key && now - sent.at < SCHEDULE_RECONFIRM_MS) return;
-  if (await post('/live-earnings/schedule', appUserId, body)) {
-    await writeScheduleSent({ key, at: now });
-  }
+  const accepted = await post('/live-earnings/schedule', appUserId, body);
+  if (accepted && revision === scheduleRevision) await writeScheduleSent({ key, at: now });
 }
 
 /**
@@ -294,6 +304,7 @@ export async function unregisterLiveEarningsSchedule(
   // The remembered token decides whether there is anything to clear at all,
   // whichever token the caller offers: nothing armed means nothing to say, and
   // this runs on every foreground for every user who has auto-start off.
+  scheduleRevision += 1;
   const armed = await armedScheduleToken();
   if (!armed) return;
   await rememberScheduleToken(null);

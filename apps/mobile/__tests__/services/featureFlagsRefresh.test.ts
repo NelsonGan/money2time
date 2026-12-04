@@ -53,6 +53,23 @@ describe('refreshFeatureFlagsIfStale', () => {
     expect(reloadCount).toBe(1);
   });
 
+  it('reloads again in a process left running past a day', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-04T09:00:00Z') });
+    try {
+      reloads.push({ shared_albums: true });
+      const flags = load();
+      await flags.refreshFeatureFlagsIfStale();
+      await flags.refreshFeatureFlagsIfStale();
+      expect(reloadCount).toBe(1);
+      jest.setSystemTime(new Date('2026-12-05T09:30:00Z'));
+      reloads.push({ shared_albums: true });
+      await flags.refreshFeatureFlagsIfStale();
+      expect(reloadCount).toBe(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not count a failed reload as loaded', async () => {
     // The SDK resolves undefined when the request fails.
     const flags = load();

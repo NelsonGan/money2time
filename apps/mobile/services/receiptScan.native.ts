@@ -3,19 +3,16 @@
  * Worker (https://workers-receipt-scanner.money2time.com/scan), which holds
  * the OpenRouter key, verifies RevenueCat entitlement, and meters usage.
  *
- * The image goes up as it is stored, a binary multipart part uploaded by the
- * native file system (with everything else in a JSON `meta` field): about a
- * quarter fewer bytes than the base64-in-JSON body apps sent before 1.10.0,
- * and the image never passes through JavaScript. A Worker from before then
- * answers that body with `invalid_json`; the scan is then sent again the old
- * way (fetch, base64 in JSON), so the app and the Worker can ship in any order.
+ * The image goes up as its stored bytes, a binary multipart part beside a
+ * JSON `meta` field holding everything else: about a quarter fewer bytes than
+ * the base64-in-JSON body apps sent before 1.10.0, and no base64 string of the
+ * photo in JavaScript. It is sent with `fetch` like every other request, which
+ * keeps the 90-second timeout (the native upload task gives up after 60
+ * seconds of silence, inside the Worker's 70-second budget) and PostHog's
+ * tracing headers. A Worker from before 1.10.0 answers that body with
+ * `invalid_json`; the scan is then sent again the old way, so the app and the
+ * Worker can ship in any order.
  */
-
-import {
-  createUploadTask,
-  FileSystemSessionType,
-  FileSystemUploadType,
-} from 'expo-file-system/legacy';
 
 import { signingHeaders } from '~/services/requestSigning';
 import { readReceiptBase64, receiptFileForUpload } from '~/services/userAssets';
@@ -64,7 +61,8 @@ export async function scanReceipt(args: ScanReceiptArgs): Promise<ReceiptScanRes
     ...(args.mode ? { mode: args.mode } : {}),
     ...(args.accounts && args.accounts.length > 0 ? { accounts: args.accounts } : {}),
   };
-  let body = await uploadScan(base, file, meta);
+  const multipart = encodeMultipart(JSON.stringify(meta), await file.read(), file.mime);
+  let body = await sendScan(base, multipart.body, multipart.contentType, args.appUserId);
   if (body === OLD_WORKER) {
     const image = await readReceiptBase64(args.receiptRelPath);
     if (!image) throw new ReceiptScanError('unreadable', 'Could not read the captured receipt.');
@@ -80,54 +78,68 @@ export async function scanReceipt(args: ScanReceiptArgs): Promise<ReceiptScanRes
 /** A Worker that predates the multipart body: send the scan as JSON instead. */
 const OLD_WORKER = Symbol('old worker');
 
-/** The multipart upload: the stored file natively, its details as JSON. */
-async function uploadScan(
-  base: string,
-  file: { uri: string; mime: string },
-  meta: Record<string, unknown>,
-): Promise<unknown> {
-  const task = createUploadTask(`${base}/scan`, file.uri, {
-    httpMethod: 'POST',
-    sessionType: FileSystemSessionType.FOREGROUND,
-    uploadType: FileSystemUploadType.MULTIPART,
-    fieldName: 'image',
-    mimeType: file.mime,
-    parameters: { meta: JSON.stringify(meta) },
-    headers: signingHeaders(String(meta.appUserId ?? '')),
-  });
-  const timeout = setTimeout(
-    () => void task.cancelAsync().catch(() => undefined),
-    FETCH_TIMEOUT_MS,
+/** `meta` (JSON) and `image` (the file's bytes) as a multipart/form-data body. */
+export function encodeMultipart(
+  meta: string,
+  image: Uint8Array,
+  mime: string,
+): { body: Uint8Array<ArrayBuffer>; contentType: string } {
+  let boundary = '----Money2TimeScan';
+  for (let index = 0; index < 16; index += 1) {
+    boundary += Math.floor(Math.random() * 36).toString(36);
+  }
+  const encoder = new TextEncoder();
+  const head = encoder.encode(
+    `--${boundary}\r\nContent-Disposition: form-data; name="meta"\r\n` +
+      `Content-Type: application/json\r\n\r\n${meta}\r\n` +
+      `--${boundary}\r\nContent-Disposition: form-data; name="image"; filename="receipt"\r\n` +
+      `Content-Type: ${mime}\r\n\r\n`,
   );
-  let result: Awaited<ReturnType<typeof task.uploadAsync>>;
+  const tail = encoder.encode(`\r\n--${boundary}--\r\n`);
+  const body: Uint8Array<ArrayBuffer> = new Uint8Array(head.length + image.length + tail.length);
+  body.set(head, 0);
+  body.set(image, head.length);
+  body.set(tail, head.length + image.length);
+  return { body, contentType: `multipart/form-data; boundary=${boundary}` };
+}
+
+/** The multipart upload, with the same timeout and error mapping as the JSON one. */
+async function sendScan(
+  base: string,
+  body: Uint8Array<ArrayBuffer>,
+  contentType: string,
+  appUserId: string,
+): Promise<unknown> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    result = await task.uploadAsync();
+    const response = await fetch(`${base}/scan`, {
+      method: 'POST',
+      headers: { 'Content-Type': contentType, ...signingHeaders(appUserId) },
+      signal: controller.signal,
+      body,
+    });
+    if (!response.ok) {
+      let payload: ErrorPayload | null = null;
+      try {
+        payload = (await response.json()) as ErrorPayload;
+      } catch {
+        // Not JSON: mapped by status below.
+      }
+      if (response.status === 400 && payload?.error === 'invalid_json') return OLD_WORKER;
+      throw scanError(response.status, payload);
+    }
+    try {
+      return (await response.json()) as unknown;
+    } catch {
+      throw new ReceiptScanError('server', 'Unexpected response from the scan service.');
+    }
   } catch (err) {
+    if (err instanceof ReceiptScanError) throw err;
+    // AbortError / network failure.
     throw new ReceiptScanError('network', getErrorMessage(err, 'Network request failed.'));
   } finally {
     clearTimeout(timeout);
-  }
-  // Cancelled by the timeout.
-  if (!result) throw new ReceiptScanError('network', 'Network request timed out.');
-  const payload = parseJson(result.body);
-  if (result.status === 400 && (payload as { error?: string } | null)?.error === 'invalid_json') {
-    return OLD_WORKER;
-  }
-  if (result.status < 200 || result.status >= 300) {
-    throw scanError(result.status, payload as ErrorPayload | null);
-  }
-  if (payload === undefined) {
-    throw new ReceiptScanError('server', 'Unexpected response from the scan service.');
-  }
-  return payload;
-}
-
-/** The parsed body, or undefined when it is not JSON. */
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    return undefined;
   }
 }
 

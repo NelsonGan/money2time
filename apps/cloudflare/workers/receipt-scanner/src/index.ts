@@ -231,7 +231,11 @@ export default {
     let body: ScanRequest;
     try {
       body = await readScanRequest(request);
-    } catch {
+    } catch (caught) {
+      if (caught instanceof ImageTooLargeError) {
+        logError('bad_request', { reqId, error: 'image_too_large' });
+        return json({ error: 'image_too_large' }, 400);
+      }
       // `invalid_json` is what an app falls back to the JSON body on (a Worker
       // from before multipart says it), so a broken multipart body answers
       // with its own code rather than inviting a second upload.
@@ -640,6 +644,9 @@ async function overLimit(limiter: RateLimit | undefined, request: Request): Prom
  * memory. Older apps send the JSON body, which is still read as it was. The
  * model takes the image as base64, so a multipart image is encoded here.
  */
+/** A multipart image larger than the base64 limit allows. */
+class ImageTooLargeError extends Error {}
+
 function isMultipart(request: Request): boolean {
   return (request.headers.get('content-type') ?? '')
     .toLowerCase()
@@ -656,6 +663,8 @@ async function readScanRequest(request: Request): Promise<ScanRequest> {
   const body = JSON.parse(meta) as ScanRequest;
   const image = form.get('image');
   if (image && typeof image !== 'string') {
+    // Too large once encoded: refused before it is read or encoded.
+    if (image.size > (MAX_IMAGE_BYTES / 4) * 3) throw new ImageTooLargeError();
     body.image = base64FromBytes(new Uint8Array(await image.arrayBuffer()));
     body.mime ??= image.type || undefined;
   }

@@ -118,11 +118,17 @@ interface SyncedAttributes {
 /** The saved record, once read; read when the App User ID is first set. */
 let savedAttributes: SyncedAttributes | null = null;
 let savedAttributesRead: Promise<void> | null = null;
+/**
+ * Set once this launch has applied the saved record or saved a newer one, so
+ * a read that lands after that cannot put older signatures back.
+ */
+let savedAttributesSettled = false;
 
 function readSyncedAttributes(): void {
   savedAttributesRead ??= AsyncStorage.getItem(SYNCED_ATTRIBUTES_KEY)
     .then((raw) => {
       const saved = raw ? (JSON.parse(raw) as Partial<SyncedAttributes> | null) : null;
+      if (savedAttributesSettled) return;
       if (saved && typeof saved.appUserId === 'string' && typeof saved.syncedAt === 'number') {
         savedAttributes = saved as SyncedAttributes;
       }
@@ -141,6 +147,7 @@ function applySyncedAttributes(appUserId: string): void {
   const saved = savedAttributes;
   if (!saved) return;
   savedAttributes = null;
+  savedAttributesSettled = true;
   if (saved.appUserId !== appUserId) return;
   if (Date.now() - saved.syncedAt > ATTRIBUTES_RECONFIRM_MS) return;
   postHogAttributeUserId = appUserId;
@@ -156,6 +163,8 @@ function applySyncedAttributes(appUserId: string): void {
 }
 
 function saveSyncedAttributes(appUserId: string): void {
+  savedAttributesSettled = true;
+  savedAttributes = null;
   const saved: SyncedAttributes = {
     appUserId,
     syncedAt: Date.now(),

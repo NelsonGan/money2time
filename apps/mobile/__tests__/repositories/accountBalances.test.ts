@@ -105,15 +105,28 @@ describe('accountsRepository.getBalances', () => {
     }
   });
 
-  it('reads the sums from the covering indexes, not the table', () => {
-    const plan = app.db.getAllSync(
-      `EXPLAIN QUERY PLAN SELECT account_id, type, SUM(COALESCE(account_amount, amount))
-         FROM transactions WHERE deleted_at IS NULL AND account_id IN ('a', 'b')
-           AND type IN ('income', 'expense', 'balance_adjustment')
-         GROUP BY account_id, type`,
-    ) as { detail: string }[];
-    expect(plan.map((row) => row.detail).join('\n')).toMatch(
-      /COVERING INDEX idx_transactions_balance_account/,
-    );
+  it('reads every sum from its covering index, not the table', () => {
+    const queries: string[] = [];
+    const getAllSync = app.db.getAllSync.bind(app.db);
+    jest.spyOn(app.db, 'getAllSync').mockImplementation(((sql: string, ...params: never[]) => {
+      queries.push(sql);
+      return getAllSync(sql, ...params);
+    }) as typeof app.db.getAllSync);
+    addAccount('cash', 'debit', 0);
+    accountsRepository.getBalances(accountsRepository.list());
+    const balanceQuery = queries.find((sql) => sql.includes('transfer_in'))!;
+    const plan = (
+      getAllSync(`EXPLAIN QUERY PLAN ${balanceQuery}`, '["cash"]') as { detail: string }[]
+    )
+      .map((row) => row.detail)
+      .join('\n');
+    for (const index of [
+      'idx_transactions_balance_account',
+      'idx_transactions_balance_to_account',
+      'idx_transactions_balance_from_account',
+    ]) {
+      expect(plan).toContain(`COVERING INDEX ${index}`);
+    }
+    expect(plan).not.toMatch(/SCAN transactions/);
   });
 });

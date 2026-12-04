@@ -120,6 +120,31 @@ describe('live earnings registrations', () => {
     expect(paths()).toHaveLength(3);
   });
 
+  it('does not let a schedule send that finishes after a clear count as sent', async () => {
+    const push = load();
+    let release!: () => void;
+    let held = false;
+    global.fetch = (async (url: string) => {
+      requested.push(url.replace('https://le.test', ''));
+      if (url.endsWith('/live-earnings/schedule') && !held) {
+        held = true;
+        await new Promise<void>((resolve) => (release = resolve));
+      }
+      return { ok: true, status: 200 };
+    }) as unknown as typeof fetch;
+    const arming = push.registerLiveEarningsSchedule('m2t_a', schedule);
+    await new Promise((resolve) => setImmediate(resolve));
+    await push.unregisterLiveEarningsSchedule('m2t_a');
+    release();
+    await arming;
+    await push.registerLiveEarningsSchedule('m2t_a', schedule);
+    expect(paths()).toEqual([
+      '/live-earnings/schedule',
+      '/live-earnings/schedule/clear',
+      '/live-earnings/schedule',
+    ]);
+  });
+
   it('arms again after the schedule was cleared', async () => {
     await load().registerLiveEarningsSchedule('m2t_a', schedule);
     await load().unregisterLiveEarningsSchedule('m2t_a');

@@ -208,6 +208,15 @@ describe('existing receipt image endpoint', () => {
     expect(url).toBe(`data:image/jpeg;base64,${Buffer.from(bytes).toString('base64')}`);
   });
 
+  it('refuses a multipart image too large to encode, without encoding it', async () => {
+    const { image: _image, ...meta } = args;
+    const tooLarge = new Uint8Array(6 * 1024 * 1024 + 1);
+    const response = await worker.fetch(multipartRequest(meta, tooLarge), env, ctx);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: 'image_too_large' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("checks a multipart upload's signature and refuses one without its meta", async () => {
     const { image: _image, ...meta } = args;
     const bytes = new TextEncoder().encode('image');
