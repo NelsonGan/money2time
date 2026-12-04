@@ -33,7 +33,7 @@ export function filingSummaryText(view: TaxProfileView): string {
 
   const other = estimate.lines.filter((result) => !isReliefLine(result.line) && result.claimed > 0);
   if (other.length > 0) {
-    lines.push(I18n.t('tax_relief.filing.summary_other'));
+    lines.push(I18n.t(view.country.copy.summaryOther));
     for (const result of other) lines.push(`- ${lineTitle(result.line)}: ${money(result.claimed)}`);
     lines.push('');
   }
@@ -41,11 +41,15 @@ export function filingSummaryText(view: TaxProfileView): string {
     lines.push(
       `${I18n.t('tax_relief.income.chargeable')}: ${money(estimate.chargeableIncome)}`,
       `${I18n.t('tax_relief.income.tax')}: ${money(estimate.taxPayable)}`,
-      `${I18n.t('tax_relief.income.already_paid')}: ${money(estimate.paid)}`,
-      `${estimate.balance < 0 ? I18n.t('tax_relief.income.refund') : I18n.t('tax_relief.income.balance_to_pay')}: ${money(Math.abs(estimate.balance))}`,
-      '',
     );
+    if (view.country.withholdsFromPay || estimate.paid > 0) {
+      lines.push(
+        `${I18n.t('tax_relief.income.already_paid')}: ${money(estimate.paid)}`,
+        `${estimate.balance < 0 ? I18n.t('tax_relief.income.refund') : I18n.t('tax_relief.income.balance_to_pay')}: ${money(Math.abs(estimate.balance))}`,
+      );
+    }
+    lines.push('');
   }
-  lines.push(I18n.t('tax_relief.filing.summary_footer'));
+  lines.push(I18n.t(view.country.copy.summaryFooter));
   return lines.join('\n');
 }

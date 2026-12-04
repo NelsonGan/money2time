@@ -98,7 +98,7 @@ export function TaxChecklistScreen({ profileId, onClose }: TaxChecklistScreenPro
         <SettingsHeader
           className="px-5 pt-5 pb-3"
           title={I18n.t('tax_relief.filing.title')}
-          infoTooltip={I18n.t('tax_relief.filing.disclaimer')}
+          infoTooltip={I18n.t(view.country.copy.disclaimer)}
           onBack={onClose}
         />
         <ScrollView

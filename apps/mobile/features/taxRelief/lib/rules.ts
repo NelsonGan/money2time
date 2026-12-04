@@ -40,6 +40,14 @@ export interface TaxLine {
   group?: string;
   /** What an `auto` line gives. */
   autoAmount?: number;
+  /** Dynamic automatic amount from earned income (e.g. Singapore pre-2024 WMCR). */
+  computeAuto?: (earnedIncome: number) => number;
+  /** Caps an automatic relief at actual earned income once income is entered (Singapore EIR). */
+  capToEarnedIncome?: boolean;
+  /** Reduces this line's cap dollar-for-dollar by the allowed amounts on earlier lines (Singapore Life Insurance). */
+  offsetBy?: readonly string[];
+  /** Multiplier applied to a deduction line (e.g. 2.5 for Singapore's 250% IPC donations). */
+  deductionMultiplier?: number;
   /** The i18n key under `tax_relief.line` for its copy, when not `key` (a year's variant). */
   copyKey?: string;
   /** Which entries this line claims from. */
@@ -87,6 +95,8 @@ export interface TaxYearRules {
   form: string;
   /** Donations allowed as a share of aggregate income (all but `fullDeduction` lines). */
   donationShare: number;
+  /** Overall personal income tax relief cap across all relief lines (S$80,000 in Singapore). */
+  reliefCap?: number;
   /**
    * Chargeable income at or under which the rebate applies, and its amount
    * per person. It is given again when any of `spouseLines` counts (spouse

@@ -1,13 +1,13 @@
 /** One person's tax return for one country and year of assessment. */
 export interface TaxProfile {
   id: string;
-  /** ISO 3166-1 alpha-2; `MY` is the only one supported today. */
+  /** ISO 3166-1 alpha-2 (`MY`, `SG`). */
   country: string;
-  /** Year of assessment: YA2026 is income earned in 2026. */
+  /** Income year: `2026` is Malaysia's YA2026 and Singapore's YA2027. */
   year: number;
   /** Whose return it is, shown in the switcher ("Me", a spouse's name). */
   name: string;
-  /** Setup answers, read by the country's rules (countries/malaysia). */
+  /** Setup answers, read by the country's rules (`countries/<name>`). */
   answers: Record<string, unknown>;
   /** The "Income & tax paid" figures behind the estimate. */
   income: Record<string, unknown>;

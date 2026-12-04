@@ -35,6 +35,32 @@ test("every line the rules can give has an English title", () => {
       assert.notEqual(taxLineTitle(line, "en"), line.key, `YA${year} ${line.key}`);
     }
   }
+  const sg = taxCountryRules("SG")!;
+  const sgEverything = {
+    resident: true,
+    citizenship: "citizen_pr",
+    ageBand: "under55",
+    marital: "married",
+    disabled: true,
+    incomeTypes: ["salary", "business", "rental", "investment"],
+    spouseSupport: "disabled_spouse",
+    children: { qualifying: 2, disabled: 1 },
+    workingMother: true,
+    wmcrPre2024: 1,
+    wmcrFrom2024: 1,
+    grandparentCaregiver: true,
+    hasPtr: true,
+    parents: { staying: 1, notStaying: 1, stayingDisabled: 0, notStayingDisabled: 0 },
+    disabledSiblings: 1,
+    nsmanSelf: "general_active",
+    nsmanFamily: "parent",
+  };
+  for (const { year } of sg.years) {
+    for (const line of sg.rules(year, sgEverything)!.lines) {
+      assert.notEqual(taxLineTitle(line, "en"), line.key, `SG ${sg.yearLabel(year)} ${line.key}`);
+    }
+  }
+  assert.equal(taxSectionName("sg_adjustments", "en"), "Donations & rebates");
 });
 
 test("a regional locale reads its language's titles, and an unknown one English", () => {

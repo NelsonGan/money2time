@@ -150,13 +150,27 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
   const selected = entries.find((entry) => entry.key === chosenKey) ?? firstWithClaims("spending") ?? firstWithClaims() ?? entries[0] ?? null;
 
   const pro = link.pro;
+  const country = taxCountryRules(profile.country);
+  const withholds = country?.withholdsFromPay ?? true;
+  const showsTaxFirst = !withholds && estimate.paid === 0;
   const refund = estimate.balance < 0;
   const masked = money(0).replace(/[\d.,\s]+/, " •••");
-  const estimateLabel = !pro || !estimate.hasIncome || refund ? t("refund") : estimate.balance === 0 ? t("even") : t("balance");
+  const estimateLabel =
+    !pro || !estimate.hasIncome
+      ? withholds
+        ? t("refund")
+        : t("tax")
+      : refund
+        ? t("refund")
+        : estimate.balance === 0
+          ? t("even")
+          : showsTaxFirst
+            ? t("tax")
+            : t("balance");
   const unlock = (
     <button type="button" onClick={() => paywall("tax_estimate")} className="inline-flex items-center gap-1 text-left font-bold text-primary hover:underline">
       <ClayImg name="settings/pro" size={16} />
-      {t("locked")}
+      {withholds ? t("locked") : t("lockedTax")}
     </button>
   );
 
@@ -164,6 +178,10 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
   const upcoming = nextDeadline(filing, dayKeyOf(fullModel.today));
   const deadlineName = upcoming?.copy.key.split(".").pop() ?? "";
   const deadlineText = t.has(`deadlines.${deadlineName}`) ? t(`deadlines.${deadlineName}`, upcoming?.copy.params ?? {}) : deadlineName;
+  const sectionKey = (section: TaxLineSection) =>
+    section === "adjustments" && country?.copy.adjustmentsSection
+      ? (country.copy.adjustmentsSection.split(".").pop() ?? section)
+      : section;
 
   return (
     <div className="space-y-5">
@@ -186,10 +204,12 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
               ? unlock
               : !estimate.hasIncome
                 ? t("noIncome")
-                : t("estimateDetail", {
-                    payable: money(estimate.taxPayable),
-                    paid: money(estimate.paid),
-                  })
+                : showsTaxFirst
+                  ? t("chargeableDetail", { chargeable: money(estimate.chargeableIncome) })
+                  : t("estimateDetail", {
+                      payable: money(estimate.taxPayable),
+                      paid: money(estimate.paid),
+                    })
           }
         />
         <Kpi
@@ -197,10 +217,14 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
           tone="neutral"
           label={t("reliefs")}
           value={money(estimate.reliefs)}
-          sub={t("reliefsDetail", {
-            automatic: money(estimate.automaticReliefs),
-            claimed: money(estimate.claimedReliefs),
-          })}
+          sub={
+            estimate.reliefCapHit && rules.reliefCap != null
+              ? t("reliefsCapped", { cap: money(rules.reliefCap) })
+              : t("reliefsDetail", {
+                  automatic: money(estimate.automaticReliefs),
+                  claimed: money(estimate.claimedReliefs),
+                })
+          }
         />
         <Kpi
           icon="status/shield-check"
@@ -230,7 +254,7 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
             </div>
             {sections.map(({ section, rows }) => (
               <section key={section} className="mt-3 first:mt-2">
-                <h3 className="px-3 pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(section, locale)}</h3>
+                <h3 className="px-3 pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(sectionKey(section), locale)}</h3>
                 <ul className="divide-y divide-border/60">
                   {rows.map((row) => (
                     <li key={row.key}>
@@ -276,7 +300,9 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
         </div>
       </div>
 
-      <p className="px-1 text-[12.5px] text-foreground-muted">{t("disclaimer")}</p>
+      <p className="px-1 text-[12.5px] text-foreground-muted">
+        {country?.code === "SG" ? t("disclaimerSg") : t("disclaimer")}
+      </p>
     </div>
   );
 }

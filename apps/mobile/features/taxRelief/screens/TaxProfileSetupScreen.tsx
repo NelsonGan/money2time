@@ -130,6 +130,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     void triggerHaptic('selection');
     if (code === countryCode) return;
     setCountryCode(code);
+    setYear(null);
     const picked = taxCountry(code);
     if (picked) setAnswers(picked.defaultAnswers());
   };

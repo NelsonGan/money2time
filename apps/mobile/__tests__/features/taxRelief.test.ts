@@ -7,6 +7,22 @@ import { malaysiaFiling } from '~/features/taxRelief/countries/malaysia/filing';
 import { childReliefAmount, malaysiaRules } from '~/features/taxRelief/countries/malaysia/rules';
 import { YA2026 } from '~/features/taxRelief/countries/malaysia/years/ya2026';
 import { YA2027 } from '~/features/taxRelief/countries/malaysia/years/ya2027';
+import {
+  DEFAULT_SINGAPORE_ANSWERS,
+  parseSingaporeAnswers,
+  type SingaporeAnswers,
+} from '~/features/taxRelief/countries/singapore/answers';
+import { singaporeCore } from '~/features/taxRelief/countries/singapore/core';
+import { singaporeFiling } from '~/features/taxRelief/countries/singapore/filing';
+import {
+  sgChildReliefAmount,
+  sgNsmanReliefAmount,
+  sgParentReliefAmount,
+  sgWmcrAmount,
+  singaporeRules,
+} from '~/features/taxRelief/countries/singapore/rules';
+import { YA2027 as SG_YA2027 } from '~/features/taxRelief/countries/singapore/years/ya2027';
+import { YA2028 as SG_YA2028 } from '~/features/taxRelief/countries/singapore/years/ya2028';
 import { claimValue, transactionValueIn } from '~/features/taxRelief/lib/claimMath';
 import {
   allocateLines,
@@ -557,5 +573,222 @@ describe('checked against LHDN (ITA 1967, PR 5/2026, Finance Bill 2026)', () => 
       answers({ marital: 'married', spouseIncome: 'none', assessment: 'joint' }),
     );
     expect(rules.joint).toBe(false);
+  });
+});
+
+describe('Singapore (IRAS YA2027 / YA2028)', () => {
+  const sgAnswers = (patch: Partial<SingaporeAnswers> = {}): SingaporeAnswers => ({
+    ...DEFAULT_SINGAPORE_ANSWERS,
+    ...patch,
+  });
+  const sgKeys = (a: SingaporeAnswers, table = SG_YA2027) =>
+    singaporeRules(table, a).lines.map((line) => line.key);
+
+  it('matches IRAS cumulative tax at every resident band top (YA2024 onwards)', () => {
+    expect(taxOnIncome(20_000, SG_YA2027.bands)).toBe(0);
+    expect(taxOnIncome(30_000, SG_YA2027.bands)).toBe(200);
+    expect(taxOnIncome(40_000, SG_YA2027.bands)).toBe(550);
+    expect(taxOnIncome(80_000, SG_YA2027.bands)).toBe(3_350);
+    expect(taxOnIncome(120_000, SG_YA2027.bands)).toBe(7_950);
+    expect(taxOnIncome(160_000, SG_YA2027.bands)).toBe(13_950);
+    expect(taxOnIncome(200_000, SG_YA2027.bands)).toBe(21_150);
+    expect(taxOnIncome(240_000, SG_YA2027.bands)).toBe(28_750);
+    expect(taxOnIncome(280_000, SG_YA2027.bands)).toBe(36_550);
+    expect(taxOnIncome(320_000, SG_YA2027.bands)).toBe(44_550);
+    expect(taxOnIncome(500_000, SG_YA2027.bands)).toBe(84_150);
+    expect(taxOnIncome(1_000_000, SG_YA2027.bands)).toBe(199_150);
+    expect(taxOnIncome(1_100_000, SG_YA2027.bands)).toBe(223_150);
+  });
+
+  it('uses preceding-year basis for YA labels and filing windows', () => {
+    expect(singaporeCore.yearLabel(2026)).toBe('YA2027');
+    expect(singaporeCore.yearLabel(2027)).toBe('YA2028');
+    expect(singaporeCore.filingOpens(2026)).toBe('2027-03-01');
+    expect(singaporeCore.filingSeasonEnds(2026)).toBe('2027-04-18');
+    expect(singaporeCore.withholdsFromPay).toBe(false);
+    expect(singaporeCore.blocker({ resident: false })).toBe('tax_relief.setup.sg_non_resident');
+    expect(singaporeRules(SG_YA2028, sgAnswers()).status).toBe('enacted');
+  });
+
+  it('gives Earned Income Relief by age and disability, only with earned income, capped at earned income', () => {
+    const young = singaporeRules(SG_YA2027, sgAnswers({ ageBand: 'under55' }));
+    expect(young.lines.find((l) => l.key === 'sg_earned_income')?.autoAmount).toBe(1_000);
+    const mid = singaporeRules(SG_YA2027, sgAnswers({ ageBand: '55to59', disabled: true }));
+    expect(mid.lines.find((l) => l.key === 'sg_earned_income')?.autoAmount).toBe(10_000);
+    const senior = singaporeRules(SG_YA2027, sgAnswers({ ageBand: '60plus' }));
+    expect(senior.lines.find((l) => l.key === 'sg_earned_income')?.autoAmount).toBe(8_000);
+    // Passive income only: no Earned Income Relief.
+    expect(sgKeys(sgAnswers({ incomeTypes: ['rental'] }))).not.toContain('sg_earned_income');
+    // Capped at actual earned income when earned income is below EIR.
+    const lowEarned = estimateTax(senior, new Map(), income({ salary: 3_000, other: 20_000 }));
+    expect(lowEarned.automaticReliefs).toBe(3_000);
+  });
+
+  it('differentiates Citizen/PR vs Foreigner on CPF, SRS and NSman', () => {
+    const citizen = singaporeRules(SG_YA2027, sgAnswers({ citizenship: 'citizen_pr' }));
+    const foreigner = singaporeRules(
+      SG_YA2027,
+      sgAnswers({ citizenship: 'foreigner', nsmanSelf: 'general_active' }),
+    );
+    expect(citizen.lines.find((l) => l.key === 'sg_srs')?.cap).toBe(15_300);
+    expect(citizen.lines.some((l) => l.key === 'sg_cpf_employee')).toBe(true);
+    expect(citizen.lines.find((l) => l.key === 'sg_life_insurance')?.more).toBe(true);
+
+    expect(foreigner.lines.find((l) => l.key === 'sg_srs')?.cap).toBe(35_700);
+    expect(foreigner.lines.some((l) => l.key === 'sg_cpf_employee')).toBe(false);
+    expect(foreigner.lines.some((l) => l.key === 'sg_cpf_topup_self')).toBe(false);
+    expect(foreigner.lines.some((l) => l.key === 'sg_nsman')).toBe(false);
+    expect(foreigner.lines.find((l) => l.key === 'sg_life_insurance')?.more).toBe(false);
+  });
+
+  it('offsets Life Insurance Relief dollar-for-dollar by compulsory CPF (up to S$5,000)', () => {
+    const rules = singaporeRules(SG_YA2027, sgAnswers());
+    const highCpf = allocateLines(
+      rules,
+      new Map([
+        ['sg_cpf_employee', 12_000],
+        ['sg_life_insurance', 3_000],
+      ]),
+    );
+    expect(highCpf.find((r) => r.line.key === 'sg_life_insurance')).toMatchObject({
+      allowed: 0,
+      limit: 0,
+      remaining: 0,
+    });
+    const lowCpf = allocateLines(
+      rules,
+      new Map([
+        ['sg_cpf_employee', 3_000],
+        ['sg_life_insurance', 3_500],
+      ]),
+    );
+    expect(lowCpf.find((r) => r.line.key === 'sg_life_insurance')).toMatchObject({
+      allowed: 2_000,
+      limit: 2_000,
+      remaining: 0,
+    });
+  });
+
+  it('calculates QCR/HCR, Parent Relief (max 2 dependants) and NSman Relief', () => {
+    expect(
+      sgChildReliefAmount(
+        SG_YA2027,
+        sgAnswers({ children: { qualifying: 2, disabled: 1 }, childHalfShare: false }),
+      ),
+    ).toBe(2 * 4_000 + 7_500);
+    expect(
+      sgChildReliefAmount(
+        SG_YA2027,
+        sgAnswers({ children: { qualifying: 2, disabled: 0 }, childHalfShare: true }),
+      ),
+    ).toBe(4_000);
+    // Parser clamps total parents to 2, preferring disabled tiers first.
+    const parsedParents = parseSingaporeAnswers({
+      parents: { staying: 2, stayingDisabled: 1, notStaying: 1, notStayingDisabled: 0 },
+    });
+    expect(sgParentReliefAmount(SG_YA2027, parsedParents)).toBe(14_000 + 9_000);
+    expect(
+      sgNsmanReliefAmount(SG_YA2027, sgAnswers({ nsmanSelf: 'kah_active', nsmanFamily: 'parent' })),
+    ).toBe(5_000 + 750);
+  });
+
+  it('computes Working Mother Child Relief for fixed 2024+, percentage pre-2024, and mixed orders', () => {
+    const fixedOnly = sgAnswers({
+      marital: 'married',
+      children: { qualifying: 3, disabled: 0 },
+      workingMother: true,
+      wmcrFrom2024: 3,
+    });
+    expect(sgWmcrAmount(SG_YA2027, fixedOnly, 100_000)).toBe(8_000 + 10_000 + 12_000);
+
+    // 1 pre-2024 child (1st: 15%) + 1 from-2024 child (2nd: S$10,000) on S$100k salary.
+    const mixed = sgAnswers({
+      marital: 'married',
+      children: { qualifying: 2, disabled: 0 },
+      workingMother: true,
+      wmcrPre2024: 1,
+      wmcrFrom2024: 1,
+    });
+    expect(sgWmcrAmount(SG_YA2027, mixed, 100_000)).toBe(15_000 + 10_000);
+    // High earner: pre-2024 child capped at S$50,000 - S$4,000 QCR = S$46,000.
+    expect(sgWmcrAmount(SG_YA2027, mixed, 400_000)).toBe(46_000 + 10_000);
+
+    // End-to-end estimate evaluates pre-2024 WMCR from earned income.
+    const estimate = estimateTax(
+      singaporeRules(SG_YA2027, mixed),
+      new Map(),
+      income({ salary: 100_000 }),
+    );
+    expect(estimate.lines.find((r) => r.line.key === 'sg_wmcr')?.allowed).toBe(25_000);
+  });
+
+  it('enforces the S$80,000 overall personal relief cap while keeping 250% donations outside the cap', () => {
+    const rules = singaporeRules(
+      SG_YA2027,
+      sgAnswers({
+        marital: 'married',
+        ageBand: '55to59',
+        children: { qualifying: 2, disabled: 0 },
+        workingMother: true,
+        wmcrPre2024: 2, // 15% + 20% = 35% of 150k = 52,500
+        grandparentCaregiver: true, // 3,000
+        parents: { staying: 2, notStaying: 0, stayingDisabled: 0, notStayingDisabled: 0 }, // 18,000
+        hasPtr: true,
+      }),
+    );
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['sg_cpf_employee', 20_400],
+        ['sg_srs', 15_300],
+        ['sg_donations', 2_000], // 250% = 5,000 deduction outside the S$80,000 relief cap!
+        ['sg_ptr', 1_000],
+      ]),
+      income({ salary: 150_000 }),
+    );
+    expect(estimate.reliefCapHit).toBe(true);
+    expect(estimate.reliefs).toBe(80_000);
+    expect(estimate.donations).toBe(5_000);
+    // Chargeable: 150,000 - 5,000 (donations) - 80,000 (capped reliefs) = 65,000.
+    // Tax on 65,000: 550 (first 40k) + 7% * 25,000 (1,750) = 2,300; less 1,000 PTR = 1,300.
+    expect(estimate.chargeableIncome).toBe(65_000);
+    expect(estimate.tax).toBe(2_300);
+    expect(estimate.rebates).toBe(1_000);
+    expect(estimate.taxPayable).toBe(1_300);
+    expect(estimate.balance).toBe(1_300);
+  });
+
+  it('files Form B1 (salaried) or Form B (self-employed) by 18 April on myTax Portal, with reminders', () => {
+    expect(singaporeFiling(2026, sgAnswers())).toMatchObject({
+      form: 'B1',
+      dueDate: '2027-04-18',
+      graceDate: null,
+      filingUrl: 'https://mytax.iras.gov.sg',
+      schedule: [],
+    });
+    expect(singaporeFiling(2026, sgAnswers({ incomeTypes: ['business'] }))).toMatchObject({
+      form: 'B',
+      dueDate: '2027-04-18',
+    });
+    const sgProfile: TaxProfile = {
+      id: 'sg1',
+      country: 'SG',
+      year: 2026,
+      name: 'Me',
+      answers: { ...DEFAULT_SINGAPORE_ANSWERS },
+      income: {},
+      filedAt: null,
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const plan = taxReminders([sgProfile], '2026-11-15');
+    expect(plan.map((r) => [r.kind, r.day])).toEqual([
+      ['year_end', '2026-12-01'],
+      ['season', '2027-03-01'],
+      ['due', '2027-04-04'],
+      ['due', '2027-04-15'],
+    ]);
+    expect(plan[0]?.params).toMatchObject({ year: 'YA2027', name: 'Me' });
   });
 });

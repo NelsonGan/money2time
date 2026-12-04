@@ -65,7 +65,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const money = (amount: number) => formatTaxMoney(amount, currency);
   const relief = isReliefLine(line);
   const auto = line.kind === 'auto';
-  const cap = line.cap;
+  const cap = line.offsetBy ? result.limit : line.cap;
   const sharedCap = line.group
     ? view.rules.groups.find((group) => group.key === line.group)?.cap
     : null;
@@ -75,6 +75,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       : 0;
   const examples = lineCopy(line, 'examples');
   const statementLine = line.kind === 'statement';
+  const amountFirst = statementLine || (line.kind === 'rebate' && !line.needsReceipt);
 
   const info = [
     lineCopy(line, 'info'),
@@ -174,7 +175,12 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           ]
             .filter(Boolean)
             .join(' · ')
-      : '';
+      : line.deductionMultiplier && line.deductionMultiplier > 1 && result.claimed > 0
+        ? I18n.t('tax_relief.line.deduction_multiplier', {
+            percent: Math.round(line.deductionMultiplier * 100),
+            amount: money(result.claimed * line.deductionMultiplier),
+          })
+        : '';
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -249,22 +255,22 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             className="gap-1 border-t border-border/20 bg-background px-5 pt-3"
             style={{ paddingBottom: Math.max(insets.bottom, 12) }}
           >
-            {/* A statement's figure is typed in; spending is picked from entries. */}
+            {/* A statement or balance figure is typed in; spending is picked from entries. */}
             <FatButton
               label={I18n.t(
-                statementLine ? 'tax_relief.line.add_amount' : 'tax_relief.line.add_transactions',
+                amountFirst ? 'tax_relief.line.add_amount' : 'tax_relief.line.add_transactions',
               )}
-              onPress={() => (statementLine ? setAmountSheet({ mode: 'manual' }) : openPicker())}
+              onPress={() => (amountFirst ? setAmountSheet({ mode: 'manual' }) : openPicker())}
               haptic="selection"
             />
             <Pressable
-              onPress={() => (statementLine ? openPicker() : setAmountSheet({ mode: 'manual' }))}
+              onPress={() => (amountFirst ? openPicker() : setAmountSheet({ mode: 'manual' }))}
               accessibilityRole="button"
               className="items-center py-2"
             >
               <Text variant="bodyStrong" tone="primary">
                 {I18n.t(
-                  statementLine ? 'tax_relief.line.add_transactions' : 'tax_relief.line.add_amount',
+                  amountFirst ? 'tax_relief.line.add_transactions' : 'tax_relief.line.add_amount',
                 )}
               </Text>
             </Pressable>
@@ -279,6 +285,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           amountSheet?.mode === 'manual' ||
           (amountSheet?.mode === 'edit' && !amountSheet.claim.transaction)
         }
+        descriptionPlaceholder={I18n.t(view.country.copy.amountPlaceholder)}
         initialAmount={amountSheet?.mode === 'edit' ? amountSheet.claim.value : null}
         initialLabel={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.label : null}
         onClose={() => setAmountSheet(null)}

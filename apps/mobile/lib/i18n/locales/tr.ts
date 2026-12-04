@@ -3453,13 +3453,17 @@ const tr = {
     more_actions: 'Daha fazla',
     hero: {
       refund: 'Tahmini iade',
+      tax: 'Tahmini vergi',
       balance: 'Tahmini ödenecek tutar',
       even: 'Ödenecek başka bir şey yok',
       detail: 'Ödenecek vergi {{payable}} · Ödenen {{paid}}',
+      chargeable_detail: 'Vergilendirilebilir gelir {{chargeable}}',
       tax_saved: 'Tasarruf edilen vergi',
       add_income: 'İadenizi görmek için gelirinizi ekleyin.',
+      add_income_tax: 'Tahmini verginizi görmek için gelirinizi ekleyin.',
       add_income_action: 'Gelir ekle',
       locked: 'Tahmini iadenizi Pro ile görün.',
+      locked_tax: 'Tahmini verginizi Pro ile görün.',
       unlock: 'Aç',
       claimed: 'Beyan edildi',
     },
@@ -3473,6 +3477,7 @@ const tr = {
       statements: 'Ekstreler ve katkılar',
       business: 'İş ve kira',
       adjustments: 'Bağışlar ve zakat',
+      sg_adjustments: 'Bağışlar ve vergi indirimleri',
     },
     automatic_badge: 'Otomatik',
     full_badge: 'Dolu',
@@ -3496,6 +3501,7 @@ const tr = {
       no_claims: 'Henüz beyan yok',
       automatic_hint: 'Yanıtlarınız size bu indirimi veriyor. Beyan edecek bir şey yok.',
       statement_hint: 'Fiş gerekmez. Ekstrenizdeki veya EA formundaki rakamı kullanın.',
+      sg_statement_hint: 'Fiş gerekmez. IR8A, CPF veya banka ekstrenizdeki rakamı kullanın.',
       unconverted: '{{currency}} cinsinden değil. Beyan edilen tutarı belirleyin.',
       part_claimed: 'Bir kısmı beyan edildi',
       open_transaction: 'İşlemi aç',
@@ -3509,6 +3515,8 @@ const tr = {
       amount_label: '{{currency}} cinsinden tutar',
       description_label: 'Açıklama',
       description_placeholder: 'örn. EPF ekstresi',
+      sg_description_placeholder: 'örn. CPF ekstresi',
+      deduction_multiplier: '%{{percent}} vergi indirimi: {{amount}}',
       once_two_years: 'İki yılda bir beyan edilebilir. Geçen yıl beyan ettiyseniz atlayın.',
       once_in_window: 'Bunların bir kısmı birkaç yılda yalnızca bir kez beyan edilebilir.',
       three_years: 'Faiz ödediğiniz ilk yıldan başlayarak üç yıl üst üste.',
@@ -3524,7 +3532,10 @@ const tr = {
       title: 'Gelir ve ödenen vergi',
       prefilled:
         '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. EA formunuzla karşılaştırın.',
+      sg_prefilled:
+        '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. IR8A formunuzla veya myTax Portal ile karşılaştırın.',
       ea_hint: 'EA formunuzdaki ve LHDN ekstrelerindeki rakamları kullanın.',
+      sg_hint: 'IR8A formunuzdaki ve IRAS ekstrelerindeki rakamları kullanın.',
       employment: 'Maaşlı iş',
       salary: 'Maaş, prim ve ödenekler',
       pcb: 'Kesilen PCB / MTD',
@@ -3540,14 +3551,19 @@ const tr = {
       other_income: 'Diğer vergilendirilebilir gelir',
       other_info:
         'Telif ücretleri, muaf olmayan faizler ve diğer vergilendirilebilir gelirler. Malezya temettülerini eklemeyin: RM100,000’a kadar vergisizdir, üzerindeki kısım sabit %2 oranında vergilendirilir. Banka faizi muaftır.',
+      sg_other_info:
+        'Telif ücretleri, vergilendirilebilir faizler, yıllık gelirler ve diğer vergilendirilebilir gelirler. Singapur tek katmanlı (one-tier) şirket temettülerini ve onaylı bankalardan alınan banka faizlerini eklemeyin: bunlar vergiden muaftır.',
       instalments: 'Ödenen CP500 taksitleri',
+      sg_paid: 'Ödenmiş vergi / GIRO',
       estimate: 'Tahmin',
       total_income: 'Toplam gelir',
       donations: 'Bağışlar',
       reliefs: 'İndirimler',
+      reliefs_capped: 'İndirimler (üst sınır {{cap}})',
       chargeable: 'Vergilendirilebilir gelir',
       tax: 'Vergi',
       rebates: 'İndirimler ve zakat',
+      sg_rebates: 'Vergi indirimleri',
       already_paid: 'Ödenen',
       balance_to_pay: 'Ödenecek tutar',
       refund: 'İade',
@@ -3561,6 +3577,8 @@ const tr = {
       title: 'Beyan listesi',
       form_be: 'Form BE: iş geliri olmayan mukim',
       form_b: 'Form B: iş geliri olan mukim',
+      sg_form_b1: 'Form B1: serbest meslek geliri olmayan mukim',
+      sg_form_b: 'Form B: serbest meslek geliri olan mukim',
       due: 'En geç {{date}} tarihinde verin',
       grace: 'e-Filing genellikle {{date}} tarihine kadar kabul edilir.',
       deadlines: 'LHDN size CP500 gönderdiyse',
@@ -3573,10 +3591,14 @@ const tr = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'İndirimler',
       summary_other: 'Gelir, bağışlar ve zakat',
+      sg_summary_other: 'Gelir, bağışlar ve vergi indirimleri',
       summary_total: 'Toplam indirim',
       summary_footer: 'Money2Time tahmini. EA formunuz ve ekstrelerinizle karşılaştırın.',
+      sg_summary_footer: 'Money2Time tahmini. IR8A formunuz ve IRAS ekstrelerinizle karşılaştırın.',
       disclaimer:
         'Yalnızca tahmindir, yayımlanan LHDN kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.',
+      sg_disclaimer:
+        'Yalnızca tahmindir, yayımlanan IRAS kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.',
       filed_on: '{{date}} tarihinde beyan edildi',
       how_to_file: 'Nasıl beyan edilir',
       open_site: '{{site}} sitesini aç',
@@ -3599,6 +3621,25 @@ const tr = {
         'Yıl boyunca tek işverenle çalıştıysanız, beyan vermezseniz PCB nihai verginiz olabilir. Bu indirimleri işvereniniz aracılığıyla (TP1 formu) talep edin veya talep etmek ve varsa iadeyi almak için beyan verin.',
       e_invoice: 'Talep etmek için fişler yeterlidir. e-fatura gerekmez.',
       keep_records: 'Fişleri ve ekstreleri beyan verdiğiniz yıldan sonra 7 yıl saklayın.',
+      sg_ir8a:
+        '{{year}} yılı için IR8A formu veya işvereninizin IRAS’ın Auto-Inclusion Scheme (AIS) kapsamında olup olmadığını kontrol edin.',
+      sg_cpf_srs:
+        'Yıllık CPF ekstreleri (zorunlu katkılar ve nakit ek ödemeler) ve bankanızdan SRS ekstresi.',
+      sg_srs_insurance: 'Bankanızdan SRS katkı ekstresi ve hayat sigortası prim ekstresi.',
+      sg_business:
+        'İş geliri ve gider kayıtları (2 satırlı veya 4 satırlı tablo) ve zorunlu MediSave kayıtları.',
+      sg_rental:
+        'Kira sözleşmeleri, alınan kira ve konut kredisi faiz ekstreleri (IRAS’ın %15 varsayılan gider seçeneği için) veya tüm fiili gider makbuzları.',
+      sg_investments:
+        'Vergilendirilebilir temettü veya faiz olup olmadığını kontrol edin. Singapur tek katmanlı temettüler ve onaylı banka faizleri muaftır.',
+      sg_spouse_split:
+        'Qualifying Child Relief, Parent Relief ve Parenthood Tax Rebate tutarlarını nasıl paylaşacağınızı eşinizle kararlaştırın.',
+      sg_nfs:
+        'IRAS’ın sizi No-Filing Service (NFS) kapsamına alıp almadığını kontrol edin. Öyleyse myTax Portal’da önceden doldurulmuş indirim ve bağışlarınızı doğrulayın ve yalnızca güncellenmesi gereken bir şey varsa beyan verin.',
+      sg_donations:
+        'Onaylı bir IPC’ye bağış yaparken %250 vergi indiriminizin otomatik eklenmesi için NRIC veya FIN numaranızı verin.',
+      sg_keep_records:
+        'Makbuzları ve destekleyici kayıtları Year of Assessment döneminden itibaren 5 yıl saklayın.',
     },
     setup: {
       title: 'Yeni vergi profili',
@@ -3685,6 +3726,78 @@ const tr = {
       review_edit: 'Bu yanıtları istediğiniz zaman değiştirebilirsiniz.',
       non_resident:
         'Mukim olmayanlar sabit %30 vergi öder ve indirim beyan edemez, bu yüzden takip edilecek bir şey yok.',
+      sg_resident_q: '{{year}} yılında Singapur vergi mukimi miydiniz?',
+      sg_resident_info:
+        'Normalde Singapur’da ikamet eden Singapur vatandaşları ve daimi oturum sahipleri (PR) ya da {{year}} yılında Singapur’da en az 183 gün kalan veya çalışan yabancılar.',
+      sg_citizenship_q: 'İkamet durumu',
+      sg_citizenship_info:
+        'CPF uygunluğunu ve SRS sınırınızı belirler (Vatandaşlar ve PR’lar için S$15,300, yabancılar için S$35,700).',
+      sg_citizen_pr: 'Vatandaş / PR',
+      sg_foreigner: 'Yabancı',
+      sg_age_q: '31 Ara {{year}} tarihindeki yaşınız',
+      sg_age_info:
+        'Earned Income Relief tutarınızı belirler (55 yaş altı S$1,000, 55-59 yaş S$6,000, 60 yaş ve üzeri S$8,000).',
+      sg_age_under55: '55 altı',
+      sg_age_55to59: '55 ile 59 arası',
+      sg_age_60plus: '60 ve üzeri',
+      sg_disabled_q: 'Fiziksel veya zihinsel bir engeliniz var mı?',
+      sg_disabled_info:
+        'Daha yüksek Earned Income Relief sağlar (55 yaş altı S$4,000, 55-59 yaş S$10,000, 60 yaş ve üzeri S$12,000).',
+      sg_non_resident:
+        'Mukim olmayanlar kişisel indirim talep edemez. İstihdam geliri %15 veya mukim oranlarından hangisi yüksekse o oranda, diğer gelirler %24 oranında vergilendirilir.',
+      sg_spouse_q: 'Yıllık geliri S$8,000 veya daha az olan bir eşe bakıyor musunuz?',
+      sg_spouse_info:
+        'Sizinle yaşayan veya sizin tarafınızdan bakılan ve yıllık geliri S$8,000’i aşmayan eş (engelli ise gelir sınırı yoktur).',
+      sg_spouse_none: 'Hayır',
+      sg_spouse_spouse: 'Evet (S$2,000)',
+      sg_spouse_disabled_spouse: 'Engelli (S$5,500)',
+      sg_children_info:
+        '16 yaşın altında veya tam zamanlı eğitim gören ve yıllık geliri S$8,000 veya daha az olan her bekâr çocuğu ya da bekâr engelli çocuğu sayın.',
+      sg_child_qualifying: 'Uygun çocuk (S$4,000)',
+      sg_child_disabled: 'Engelli çocuk (S$7,500)',
+      sg_half_share_q: 'Çocuk indirimini eşinizle eşit paylaşıyor musunuz?',
+      sg_half_share_info:
+        'Eşler Qualifying veya Handicapped Child Relief’i paylaşabilir. Burada yarısını saymak için Evet’i seçin.',
+      sg_wmcr_q: 'WMCR talep eden çalışan bir anne misiniz?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief, Singapur vatandaşı çocukları olan evli, boşanmış veya dul çalışan anneler içindir.',
+      sg_wmcr_children_q: 'WMCR için Singapur vatandaşı çocuklar',
+      sg_wmcr_children_info:
+        '1 Oca 2024 öncesinde doğan veya evlat edinilen çocuklar için kazanılmış gelirinizin %15, %20 veya %25’i uygulanır. 1 Oca 2024’ten itibaren sabit tutarlar geçerlidir: S$8,000, S$10,000 veya S$12,000.',
+      sg_wmcr_pre2024: '2024 öncesi doğan (%15 / %20 / %25)',
+      sg_wmcr_from2024: '2024’ten itibaren doğan (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Çocuğunuza bir ebeveyn veya büyükanne/büyükbaba bakıyor mu?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): Singapur’daki ebeveyniniz, büyükanne/büyükbabanız, kayınvalide/kayınpederiniz veya eşinizin büyükanne/büyükbabası 12 yaş ve altı (veya engelli) bir Singapur vatandaşı çocuğa bakıyorsa ve geliri S$8,000 veya altındaysa.',
+      sg_ptr_q: 'Parenthood Tax Rebate bakiyeniz var mı?',
+      sg_ptr_info:
+        'Singapur vatandaşı çocuklar için tek seferlik vergi indirimi (1. çocuk için S$5,000, 2. için S$10,000, 3. ve sonrası için S$20,000). Kullanılmayan bakiye devreder.',
+      sg_more_title: 'Anne baba, NS ve diğer',
+      sg_parents_q: 'Baktığınız anne baba veya büyükanne/büyükbabalar (en fazla 2)',
+      sg_parents_info:
+        'Singapur’da yaşayan, 55 yaş ve üzeri olup geliri S$8,000 veya altında olan ya da engelli olan anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabalar. Sizinle yaşamıyorlarsa bakımları için en az S$2,000 harcamış olmanız gerekir.',
+      sg_parent_staying: 'Sizinle yaşıyor (S$9,000)',
+      sg_parent_not_staying: 'Sizinle yaşamıyor (S$5,500)',
+      sg_parent_staying_disabled: 'Sizinle yaşıyor, engelli (S$14,000)',
+      sg_parent_not_staying_disabled: 'Sizinle yaşamıyor, engelli (S$10,000)',
+      sg_siblings_q: 'Baktığınız engelli kardeşler',
+      sg_siblings_info:
+        'Singapur’da yaşayan fiziksel veya zihinsel engelli kardeşler veya eşin kardeşleri (her biri için S$5,500).',
+      sg_siblings_label: 'Engelli kardeş (S$5,500)',
+      sg_nsman_self_q: 'NSman İndirimi (Kendiniz)',
+      sg_nsman_self_info:
+        'Önceki çalışma yılında NS faaliyetlerini gerçekleştirip gerçekleştirmediğinize göre MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir.',
+      sg_nsman_none: 'Yok',
+      sg_nsman_general_no_activity: 'NS faaliyeti yok (S$1,500)',
+      sg_nsman_general_active: 'NS yaptı (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, faaliyet yok (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS yaptı (S$5,000)',
+      sg_nsman_family_q: 'NSman Eşi veya Ebeveyni İndirimi',
+      sg_nsman_family_info:
+        'Uygun bir NSman’in Singapur vatandaşı eşi veya ebeveyni için S$750. Her ikisine de hak kazanırsanız IRAS bir kez S$750 verir.',
+      sg_nsman_family_none: 'Yok',
+      sg_nsman_family_wife: 'NSman Eşi (S$750)',
+      sg_nsman_family_parent: 'NSman Ebeveyni (S$750)',
     },
     groups: {
       medical: {
@@ -3935,6 +4048,100 @@ const tr = {
         info: 'Bu yıl ödenen zakat ve fitrah, verginin kendisinden düşülür, vergi tutarına kadar.',
         examples: 'Zakat · Fitre',
       },
+      sg_earned_income: {
+        title: 'Kazanılmış gelir',
+        info: 'Yaşa ve engel durumuna göre kazanılmış gelir (ücretli çalışma veya iş) için otomatik indirim. Kazanılmış gelirinizle sınırlıdır.',
+      },
+      sg_spouse: {
+        title: 'Eş',
+        info: 'Yıllık geliri S$8,000’i aşmayan yasal olarak evli olduğunuz eşinize bakıyorsanız geçerlidir.',
+      },
+      sg_spouse_disabled: {
+        title: 'Eş (engellilik)',
+        info: 'Fiziksel veya zihinsel engelli bir eşe bakıyorsanız geçerlidir. Gelir sınırı uygulanmaz.',
+      },
+      sg_children: {
+        title: 'Uygun ve engelli çocuklar',
+        info: 'Uygun çocuk başına S$4,000 (bekâr, 16 yaş altı veya tam zamanlı öğrenci, geliri S$8,000 veya altı) ve engelli çocuk başına S$7,500. Eşinizle paylaşılabilir.',
+      },
+      sg_wmcr: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '1 Oca 2024’ten itibaren doğan veya evlat edinilen Singapur vatandaşı çocuklar için sabit tutar indirimi: S$8,000 (1.), S$10,000 (2.) ve S$12,000 (3.+). Birleşik QCR/HCR ve WMCR çocuk başına S$50,000 ile sınırlıdır.',
+      },
+      sg_wmcr_percent: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '1 Oca 2024 öncesinde doğan veya evlat edinilen Singapur vatandaşı çocuklar için kazanılmış gelirinizin yüzdesi: %15 (1.), %20 (2.), %25 (3.+), toplamda en fazla %100 ve QCR/HCR ile çocuk başına S$50,000 sınırına kadar. Hesaplamak için gelirinizi ekleyin.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '2024 öncesi doğan Singapur vatandaşı çocuklar için yüzdelik indirimi (kazanılmış gelirin %15 / %20 / %25’i) 2024’ten itibaren doğan çocuklar için sabit indirimle (S$8,000 / S$10,000 / S$12,000) birleştirir. QCR/HCR ile çocuk başına S$50,000 ile sınırlıdır.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Büyükanne/büyükbaba bakıcı',
+        info: 'Singapur’daki ebeveyniniz, büyükanne/büyükbabanız, kayınvalide/kayınpederiniz veya eşinizin büyükanne/büyükbabası 12 yaş ve altı (veya engelli) Singapur vatandaşı çocuğa bakıyorsa ve geliri S$8,000 veya altındaysa çalışan anneler için S$3,000.',
+      },
+      sg_parents: {
+        title: 'Anne baba indirimi',
+        info: 'Singapur’da yaşayan en fazla 2 uygun anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabaya bakmak için (S$9,000 / S$5,500 veya engelliyse S$14,000 / S$10,000).',
+      },
+      sg_disabled_siblings: {
+        title: 'Kardeş indirimi (engellilik)',
+        info: 'Singapur’da yaşayan ve baktığınız fiziksel veya zihinsel engelli her kardeş veya eşin kardeşi için S$5,500.',
+      },
+      sg_nsman: {
+        title: 'NSman indirimi',
+        info: 'MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir (NSman Kendisi için S$1,500 ile S$5,000 arası, artı NSman Eşi veya Ebeveyni için S$750).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (çalışan)',
+        info: 'Yasal CPF maaş tavanına (yıllık S$102,000) kadar Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları. İşvereniniz AIS kapsamındaysa otomatik eklenir.',
+        examples: 'IR8A · CPF ekstresi · Maaş bordrosu',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF ve MediSave (serbest meslek)',
+        info: 'Zorunlu MediSave katkılarında tam indirim, artı fiili katkılar, Net Ticari Gelirin %37’si veya S$37,740 tutarlarından en düşüğü ile sınırlı gönüllü CPF katkıları.',
+        examples: 'CPF ekstresi · MediSave ödemesi',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF nakit ek ödeme (kendiniz)',
+        info: '31 Aralık’a kadar kendi Special, Retirement veya MediSave hesabınıza yapılan S$8,000’e kadar nakit ek ödemeler. MRSS veya MMSS tarafından eşleştirilen ek ödemeler uygun değildir.',
+        examples: 'RSTU ek ödemesi · MediSave ek ödemesi',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF nakit ek ödeme (aile)',
+        info: '31 Aralık’a kadar anne baba, büyükanne/büyükbaba, kayınvalide/kayınpeder, eş veya kardeşlere yapılan S$8,000’e kadar nakit ek ödemeler. Eşin veya kardeşin geliri S$8,000 veya altında olmalıdır (engelli olmadıkça). Eşleştirilen MRSS/MMSS ek ödemeleri uygun değildir.',
+        examples: 'Anne baba RA ek ödemesi · Aile MediSave ek ödemesi',
+      },
+      sg_srs: {
+        title: 'SRS katkıları',
+        info: '31 Aralık’a kadar Supplementary Retirement Scheme hesabınıza (DBS, OCBC veya UOB) yapılan gönüllü katkılar. Vatandaşlar ve PR’lar için S$15,300 veya yabancılar için S$35,700 ile sınırlıdır.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Hayat sigortası',
+        info: 'Yalnızca zorunlu çalışan veya serbest meslek CPF’niz S$5,000’in altındaysa kendi veya eşinizin hayat sigortası poliçesi için ödenen primler. S$5,000 eksi CPF, sigorta değerinin %7’si veya ödenen primlerden en düşüğü ile sınırlıdır.',
+        examples: 'Süreli hayat · Tam hayat poliçesi',
+      },
+      sg_employment_expense: {
+        title: 'İstihdam giderleri',
+        info: 'Zorunlu meslek kuruluşu aidatları veya zorunlu evden çalışma nedeniyle oluşan ek fatura giderleri gibi tamamen ve yalnızca işiniz için yapılan, geri ödenmemiş giderler. Sendika aidatları uygun değildir.',
+        examples: 'Mesleki abonelik · Evden çalışma faturaları',
+      },
+      sg_rental_expense: {
+        title: 'Kira giderleri',
+        info: 'IRAS’ın %15 varsayılan kira giderini ve fiili konut kredisi faizini beyan edin ya da fiili izin verilen giderleri (emlak vergisi, yangın sigortası, onarımlar, emlakçı komisyonu ve konut kredisi faizi) beyan edin.',
+        examples: 'Konut kredisi faizi · Emlak vergisi · Onarımlar · Emlakçı ücreti',
+      },
+      sg_donations: {
+        title: 'Bağışlar (%250 indirim)',
+        info: 'Onaylı Institutions of a Public Character (IPC) kuruluşlarına veya Singapur Hükümeti’ne yapılan nakit bağışlar %250 vergi indirimi (bağışınızın 2,5 katı) sağlar ve S$80,000 indirim sınırına dahil edilmez. Aşan indirimler 5 yıla kadar devreder.',
+        examples: 'Onaylı IPC · Community Chest · Doğrulanmış hayır kurumu',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'myTax Portal’daki kullanılabilir Parenthood Tax Rebate (PTR) bakiyeniz (1. çocuk için S$5,000, 2. için S$10,000, 3.+ için S$20,000). Verginizden bire bir düşülür; kullanılmayan bakiye devreder.',
+        examples: 'myTax Portal PTR bakiyesi',
+      },
     },
     more_reliefs: 'Diğer indirimler ({{count}})',
     shared_title: 'Vergi İndirimi kişiseldir',
@@ -3957,6 +4164,19 @@ const tr = {
         "LHDN'nin hesapladığı vergiyi buradaki tahminle karşılaştır, sonra imzala ve gönder.",
       my_pay: 'Kalan borcu son tarihe kadar öde. İade, MyTax profilindeki banka hesabına yatar.',
       my_keep: 'Onay makbuzunu kaydet, sonra bu beyannameyi beyan edildi olarak işaretle.',
+      sg_sign_in: 'Singpass ile myTax Portal’a giriş yap.',
+      sg_open_form:
+        'Individuals bölümüne git, ardından YA{{ya}} için File Income Tax Return (Form {{form}}) seç veya No-Filing Service kapsamında olup olmadığını kontrol et.',
+      sg_income:
+        'Otomatik eklenen istihdam gelirini ve CPF’yi kontrol et, ardından varsa iş, kira veya diğer vergilendirilebilir gelirlerini gir.',
+      sg_reliefs:
+        'Önceden doldurulmuş indirim ve bağışları (CPF ek ödemeleri, SRS, NSman ve IPC bağışları) incele, ardından aşağıdaki özetinden eksik beyanları ekle.',
+      sg_submit:
+        'Toplam indirimlerini (en fazla S$80,000) onayla ve YA{{ya}} beyanını 18 Nisan’a kadar (kağıt beyan için 15 Nisan) gönder.',
+      sg_pay:
+        'Notice of Assessment (NOA) belgeni bekle, ardından bir ay içinde tek seferde veya 12 aylık faizsiz GIRO ile öde.',
+      sg_keep:
+        'Acknowledgement Receipt belgeni kaydet, sonra bu beyannameyi beyan edildi olarak işaretle.',
     },
     reminders: {
       toggle: 'Hatırlatıcılar',

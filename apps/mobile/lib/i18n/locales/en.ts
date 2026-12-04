@@ -3430,13 +3430,17 @@ const en = {
     more_actions: 'More',
     hero: {
       refund: 'Estimated refund',
+      tax: 'Estimated tax',
       balance: 'Estimated balance to pay',
       even: 'Nothing more to pay',
       detail: 'Tax payable {{payable}} · Already paid {{paid}}',
+      chargeable_detail: 'Chargeable income {{chargeable}}',
       tax_saved: 'Tax saved',
       add_income: 'Add your income to see your refund.',
+      add_income_tax: 'Add your income to see your estimated tax.',
       add_income_action: 'Add income',
       locked: 'See your estimated refund with Pro.',
+      locked_tax: 'See your estimated tax with Pro.',
       unlock: 'Unlock',
       claimed: 'Claimed',
     },
@@ -3450,6 +3454,7 @@ const en = {
       statements: 'Statements & contributions',
       business: 'Business & rental',
       adjustments: 'Donations & zakat',
+      sg_adjustments: 'Donations & rebates',
     },
     automatic_badge: 'Automatic',
     full_badge: 'Full',
@@ -3473,6 +3478,7 @@ const en = {
       no_claims: 'Nothing claimed yet',
       automatic_hint: 'Your answers give you this relief. There is nothing to claim.',
       statement_hint: 'No receipt needed. Use the figure on your statement or EA form.',
+      sg_statement_hint: 'No receipt needed. Use the figure on your IR8A, CPF or bank statement.',
       unconverted: 'Not in {{currency}}. Set the amount claimed.',
       part_claimed: 'Part claimed',
       open_transaction: 'Open transaction',
@@ -3486,6 +3492,8 @@ const en = {
       amount_label: 'Amount in {{currency}}',
       description_label: 'Description',
       description_placeholder: 'e.g. EPF statement',
+      sg_description_placeholder: 'e.g. CPF statement',
+      deduction_multiplier: '{{percent}}% tax deduction: {{amount}}',
       once_two_years: 'Claimable once every two years. Skip it if you claimed it last year.',
       once_in_window: 'Some of these can be claimed only once over a few years.',
       three_years: 'For three years in a row from the first year you pay interest.',
@@ -3501,7 +3509,10 @@ const en = {
       title: 'Income & tax paid',
       prefilled:
         'Prefilled from {{count}} salary entries in {{year}}. Check them against your EA form.',
+      sg_prefilled:
+        'Prefilled from {{count}} salary entries in {{year}}. Check them against your IR8A or myTax Portal.',
       ea_hint: 'Use the figures on your EA form and LHDN statements.',
+      sg_hint: 'Use the figures on your IR8A and IRAS statements.',
       employment: 'Employment',
       salary: 'Salary, bonus & allowances',
       pcb: 'PCB / MTD deducted',
@@ -3517,14 +3528,19 @@ const en = {
       other_income: 'Other taxable income',
       other_info:
         'Royalties, interest that isn’t exempt and other taxable income. Leave out Malaysian dividends: they are tax-free up to RM100,000 and taxed at a flat 2% above that. Bank interest is exempt.',
+      sg_other_info:
+        'Royalties, taxable interest, annuities and other taxable income. Leave out Singapore one-tier company dividends and bank interest from approved banks: they are tax-exempt.',
       instalments: 'CP500 instalments paid',
+      sg_paid: 'Tax already paid / GIRO',
       estimate: 'Estimate',
       total_income: 'Total income',
       donations: 'Donations',
       reliefs: 'Reliefs',
+      reliefs_capped: 'Reliefs (capped at {{cap}})',
       chargeable: 'Chargeable income',
       tax: 'Tax',
       rebates: 'Rebates & zakat',
+      sg_rebates: 'Rebates',
       already_paid: 'Already paid',
       balance_to_pay: 'Balance to pay',
       refund: 'Refund',
@@ -3538,6 +3554,8 @@ const en = {
       title: 'Filing checklist',
       form_be: 'Form BE: resident with no business income',
       form_b: 'Form B: resident with business income',
+      sg_form_b1: 'Form B1: resident with no self-employed income',
+      sg_form_b: 'Form B: self-employed resident',
       due: 'File by {{date}}',
       grace: 'e-Filing is usually allowed until {{date}}.',
       deadlines: 'If LHDN sent you a CP500',
@@ -3550,10 +3568,15 @@ const en = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Reliefs',
       summary_other: 'Income, donations and zakat',
+      sg_summary_other: 'Income, donations and rebates',
       summary_total: 'Total reliefs',
       summary_footer: 'Estimate from Money2Time. Check it against your EA form and statements.',
+      sg_summary_footer:
+        'Estimate from Money2Time. Check it against your IR8A and IRAS statements.',
       disclaimer:
         'Estimates only, from LHDN rules as published. Tax Relief does not file for you or replace advice.',
+      sg_disclaimer:
+        'Estimates only, from IRAS rules as published. Tax Relief does not file for you or replace advice.',
       filed_on: 'Filed on {{date}}',
       how_to_file: 'How to file',
       open_site: 'Open {{site}}',
@@ -3574,6 +3597,26 @@ const en = {
         'With one employer all year, PCB can be your final tax if you don’t file. Claim these reliefs through your employer (Form TP1), or file to claim them and get any refund.',
       e_invoice: 'Receipts are enough to claim. You don’t need an e-invoice.',
       keep_records: 'Keep receipts and statements for 7 years after the year you file.',
+      sg_ir8a:
+        'IR8A form for {{year}}, or check that your employer is on IRAS’s Auto-Inclusion Scheme (AIS).',
+      sg_cpf_srs:
+        'Annual CPF statements (compulsory contributions and cash top-ups) and SRS statement from your bank.',
+      sg_srs_insurance:
+        'SRS contribution statement from your bank and life insurance premium statement.',
+      sg_business:
+        'Business income and expense records (2-line or 4-line statement) and compulsory MediSave records.',
+      sg_rental:
+        'Tenancy agreements, rent received, and either mortgage interest statements (for IRAS’s 15% deemed expense option) or all actual expense receipts.',
+      sg_investments:
+        'Check if any dividends or interest are taxable. Singapore one-tier dividends and approved bank interest are exempt.',
+      sg_spouse_split:
+        'Agree with your spouse how to split Qualifying Child Relief, Parent Relief and Parenthood Tax Rebate.',
+      sg_nfs:
+        'Check if IRAS placed you on No-Filing Service (NFS). If so, verify your pre-filled reliefs and donations on myTax Portal and file only if something needs updating.',
+      sg_donations:
+        'Provide your NRIC or FIN when donating to an approved IPC so your 250% tax deduction is auto-included.',
+      sg_keep_records:
+        'Keep receipts and supporting records for 5 years from the Year of Assessment.',
     },
     setup: {
       title: 'New tax profile',
@@ -3659,6 +3702,78 @@ const en = {
       review_edit: 'You can change these answers any time.',
       non_resident:
         'Non-residents pay a flat 30% and can’t claim reliefs, so there is nothing to track.',
+      sg_resident_q: 'Were you a Singapore tax resident in {{year}}?',
+      sg_resident_info:
+        'Singapore Citizens and PRs who normally reside in Singapore, or foreigners who stayed or worked in Singapore for at least 183 days in {{year}}.',
+      sg_citizenship_q: 'Residency status',
+      sg_citizenship_info:
+        'Sets CPF eligibility and your SRS limit (S$15,300 for Citizens and PRs, S$35,700 for foreigners).',
+      sg_citizen_pr: 'Citizen / PR',
+      sg_foreigner: 'Foreigner',
+      sg_age_q: 'Your age on 31 Dec {{year}}',
+      sg_age_info:
+        'Sets your Earned Income Relief (S$1,000 under 55, S$6,000 for 55 to 59, S$8,000 for 60 and over).',
+      sg_age_under55: 'Under 55',
+      sg_age_55to59: '55 to 59',
+      sg_age_60plus: '60 or over',
+      sg_disabled_q: 'Do you have a physical or mental disability?',
+      sg_disabled_info:
+        'Gives higher Earned Income Relief (S$4,000 under 55, S$10,000 for 55 to 59, S$12,000 for 60 and over).',
+      sg_non_resident:
+        'Non-residents can’t claim personal reliefs. Employment income is taxed at 15% or resident rates (whichever is higher), and other income at 24%.',
+      sg_spouse_q: 'Do you support a spouse earning S$8,000 or less?',
+      sg_spouse_info:
+        'Your spouse lived with or was supported by you, with annual income not exceeding S$8,000 (no income limit if disabled).',
+      sg_spouse_none: 'No',
+      sg_spouse_spouse: 'Yes (S$2,000)',
+      sg_spouse_disabled_spouse: 'Disabled (S$5,500)',
+      sg_children_info:
+        'Count each unmarried child under 16 or studying full-time with annual income of S$8,000 or less, or any unmarried disabled child.',
+      sg_child_qualifying: 'Qualifying child (S$4,000)',
+      sg_child_disabled: 'Disabled child (S$7,500)',
+      sg_half_share_q: 'Do you split child relief equally with your spouse?',
+      sg_half_share_info:
+        'Spouses can share Qualifying or Handicapped Child Relief. Pick Yes to count half here.',
+      sg_wmcr_q: 'Are you a working mother claiming WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief is for married, divorced or widowed working mothers with Singapore Citizen children.',
+      sg_wmcr_children_q: 'Singapore Citizen children for WMCR',
+      sg_wmcr_children_info:
+        'Children born or adopted before 1 Jan 2024 use 15%, 20% or 25% of your earned income. From 1 Jan 2024, fixed amounts apply: S$8,000, S$10,000 or S$12,000.',
+      sg_wmcr_pre2024: 'Born before 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Born from 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Does a parent or grandparent care for your child?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): your parent, grandparent, parent-in-law or grandparent-in-law in Singapore cares for a Singapore Citizen child aged 12 or under (or disabled) and earned S$8,000 or less.',
+      sg_ptr_q: 'Do you have Parenthood Tax Rebate balance?',
+      sg_ptr_info:
+        'One-off tax rebate for Singapore Citizen children (S$5,000 for 1st, S$10,000 for 2nd, S$20,000 for 3rd+). Unused balance carries forward.',
+      sg_more_title: 'Parents, NS & more',
+      sg_parents_q: 'Parents or grandparents you support (up to 2)',
+      sg_parents_info:
+        'Parents, parents-in-law, grandparents or grandparents-in-law living in Singapore, aged 55+ with income of S$8,000 or less, or disabled. If not living with you, you must have spent at least S$2,000 supporting them.',
+      sg_parent_staying: 'Living with you (S$9,000)',
+      sg_parent_not_staying: 'Not living with you (S$5,500)',
+      sg_parent_staying_disabled: 'Living with you, disabled (S$14,000)',
+      sg_parent_not_staying_disabled: 'Not living with you, disabled (S$10,000)',
+      sg_siblings_q: 'Disabled siblings you support',
+      sg_siblings_info:
+        'Physically or mentally disabled siblings or siblings-in-law living in Singapore (S$5,500 each).',
+      sg_siblings_label: 'Disabled sibling (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Self)',
+      sg_nsman_self_info:
+        'Granted automatically by IRAS from MINDEF, SPF or SCDF records based on whether you performed NS activities in the prior work year.',
+      sg_nsman_none: 'None',
+      sg_nsman_general_no_activity: 'No NS activity (S$1,500)',
+      sg_nsman_general_active: 'Performed NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, no activity (S$3,500)',
+      sg_nsman_kah_active: 'KAH, performed NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife or Parent Relief',
+      sg_nsman_family_info:
+        'S$750 for the Singapore Citizen wife or parent of an eligible NSman. If you qualify for both, IRAS grants S$750 once.',
+      sg_nsman_family_none: 'None',
+      sg_nsman_family_wife: 'NSman Wife (S$750)',
+      sg_nsman_family_parent: 'NSman Parent (S$750)',
     },
     groups: {
       medical: {
@@ -3908,6 +4023,100 @@ const en = {
         info: 'Zakat and fitrah paid this year come off your tax itself, up to the tax.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Earned income',
+        info: 'Automatic relief on earned income (employment or business), by age and disability. Capped at your earned income.',
+      },
+      sg_spouse: {
+        title: 'Spouse',
+        info: 'For supporting a legally married spouse whose annual income did not exceed S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Spouse (disability)',
+        info: 'For supporting a physically or mentally disabled spouse. No income limit applies.',
+      },
+      sg_children: {
+        title: 'Qualifying & disabled children',
+        info: 'S$4,000 per qualifying child (unmarried, under 16 or studying full-time, income S$8,000 or less) and S$7,500 per disabled child. May be shared with your spouse.',
+      },
+      sg_wmcr: {
+        title: 'Working mother’s child relief',
+        info: 'Fixed dollar relief for Singapore Citizen children born or adopted from 1 Jan 2024: S$8,000 (1st), S$10,000 (2nd) and S$12,000 (3rd+). Combined QCR/HCR and WMCR is capped at S$50,000 per child.',
+      },
+      sg_wmcr_percent: {
+        title: 'Working mother’s child relief',
+        info: 'Percentage of your earned income for Singapore Citizen children born or adopted before 1 Jan 2024: 15% (1st), 20% (2nd), 25% (3rd+), up to 100% total and S$50,000 per child with QCR/HCR. Add your income to calculate it.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Working mother’s child relief',
+        info: 'Combines percentage relief (15% / 20% / 25% of earned income) for Singapore Citizen children born before 2024 with fixed relief (S$8,000 / S$10,000 / S$12,000) for children born from 2024. Capped at S$50,000 per child with QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grandparent caregiver',
+        info: 'S$3,000 for working mothers whose parent, grandparent, parent-in-law or grandparent-in-law in Singapore cares for a Singapore Citizen child aged 12 or under (or disabled) and earned S$8,000 or less.',
+      },
+      sg_parents: {
+        title: 'Parent relief',
+        info: 'For supporting up to 2 eligible parents, parents-in-law, grandparents or grandparents-in-law living in Singapore (S$9,000 / S$5,500, or S$14,000 / S$10,000 if disabled).',
+      },
+      sg_disabled_siblings: {
+        title: 'Sibling relief (disability)',
+        info: 'S$5,500 for each physically or mentally disabled sibling or sibling-in-law living in Singapore whom you support.',
+      },
+      sg_nsman: {
+        title: 'NSman relief',
+        info: 'Granted automatically by IRAS from MINDEF, SPF or SCDF records (S$1,500 to S$5,000 for NSman Self, plus S$750 for NSman Wife or Parent).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (employee)',
+        info: 'Compulsory employee CPF contributions on Ordinary and Additional Wages up to the statutory CPF salary ceiling (S$102,000 a year). Auto-included if your employer is on AIS.',
+        examples: 'IR8A · CPF statement · Payslips',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (self-employed)',
+        info: 'Full relief on compulsory MediSave contributions, plus voluntary CPF contributions capped at the lowest of actual contributions, 37% of Net Trade Income, or S$37,740.',
+        examples: 'CPF statement · MediSave payment',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF cash top-up (self)',
+        info: 'Cash top-ups to your own Special, Retirement or MediSave account by 31 December, up to S$8,000. Top-ups matched by MRSS or MMSS do not qualify.',
+        examples: 'RSTU top-up · MediSave top-up',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF cash top-up (family)',
+        info: 'Cash top-ups to parents, grandparents, parents-in-law, grandparents-in-law, spouse or siblings by 31 December, up to S$8,000. Spouse or sibling income must be S$8,000 or less (unless disabled). Matched MRSS/MMSS top-ups do not qualify.',
+        examples: 'Parents RA top-up · Family MediSave top-up',
+      },
+      sg_srs: {
+        title: 'SRS contributions',
+        info: 'Voluntary contributions to your Supplementary Retirement Scheme account (DBS, OCBC or UOB) made by 31 December. Capped at S$15,300 for Citizens and PRs, or S$35,700 for foreigners.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Life insurance',
+        info: 'Premiums paid on your own or your spouse’s life insurance policy, only if your compulsory employee or self-employed CPF is under S$5,000. Capped at the lowest of S$5,000 minus CPF, 7% of insured value, or premiums paid.',
+        examples: 'Term life · Whole life policy',
+      },
+      sg_employment_expense: {
+        title: 'Employment expenses',
+        info: 'Unreimbursed expenses wholly and exclusively incurred for your work, such as mandatory professional body subscriptions or extra utilities from required work from home. Union fees do not qualify.',
+        examples: 'Professional subscription · Work-from-home utilities',
+      },
+      sg_rental_expense: {
+        title: 'Rental expenses',
+        info: 'Claim IRAS’s 15% deemed rental expenses plus actual mortgage interest, or claim actual allowable expenses (property tax, fire insurance, repairs, agent fees and mortgage interest).',
+        examples: 'Mortgage interest · Property tax · Repairs · Agent fee',
+      },
+      sg_donations: {
+        title: 'Donations (250% deduction)',
+        info: 'Cash donations to approved Institutions of a Public Character (IPCs) or the Singapore Government give a 250% tax deduction (2.5x your donation) and do not count toward the S$80,000 relief cap. Excess deductions carry forward up to 5 years.',
+        examples: 'Approved IPC · Community Chest · Verified charity',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Your available Parenthood Tax Rebate (PTR) balance from myTax Portal (S$5,000 for 1st child, S$10,000 for 2nd, S$20,000 for 3rd+). Offsets your tax dollar-for-dollar; unused balance carries forward.',
+        examples: 'myTax Portal PTR balance',
+      },
     },
     more_reliefs: 'More reliefs ({{count}})',
     shared_title: 'Tax Relief is personal',
@@ -3930,6 +4139,18 @@ const en = {
       my_pay:
         'Pay any balance by the due date. A refund goes to the bank account in your MyTax profile.',
       my_keep: 'Save the acknowledgement receipt, then mark this return as filed.',
+      sg_sign_in: 'Sign in to myTax Portal with Singpass.',
+      sg_open_form:
+        'Go to Individuals, then File Income Tax Return (Form {{form}}) for YA{{ya}}, or check if you are on No-Filing Service.',
+      sg_income:
+        'Check your auto-included employment income and CPF, then enter any business, rental or other taxable income.',
+      sg_reliefs:
+        'Review pre-filled reliefs and donations (CPF top-ups, SRS, NSman and IPC donations), then add any missing claims from your summary below.',
+      sg_submit:
+        'Confirm your total reliefs (capped at S$80,000) and submit YA{{ya}} by 18 April (15 April for paper filing).',
+      sg_pay:
+        'Wait for your Notice of Assessment (NOA), then pay in one lump sum within a month or via 12-month interest-free GIRO.',
+      sg_keep: 'Save your Acknowledgement Receipt, then mark this return as filed.',
     },
     reminders: {
       toggle: 'Reminders',

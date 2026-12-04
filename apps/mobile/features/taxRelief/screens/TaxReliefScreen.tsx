@@ -106,7 +106,9 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
         className="px-5 pt-5 pb-3"
         onBack={onBack}
         title={I18n.t('tax_relief.title')}
-        infoTooltip={`${I18n.t('tax_relief.subtitle')}\n\n${I18n.t('tax_relief.filing.disclaimer')}`}
+        infoTooltip={`${I18n.t('tax_relief.subtitle')}\n\n${I18n.t(
+          view?.country.copy.disclaimer ?? 'tax_relief.filing.disclaimer',
+        )}`}
         rightAccessory={
           profile && !sharedLedger ? (
             <Pressable
@@ -362,7 +364,13 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
 
       {sections.map(({ section, entries }) => (
         <View key={section}>
-          <TaxSectionLabel title={I18n.t(`tax_relief.section.${section}`)} />
+          <TaxSectionLabel
+            title={I18n.t(
+              section === 'adjustments'
+                ? view.country.copy.adjustmentsSection
+                : `tax_relief.section.${section}`,
+            )}
+          />
           {renderEntries(entries)}
         </View>
       ))}
@@ -433,20 +441,21 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
   const themeColors = useThemeColors();
   const isPro = useIsPro();
   const { requirePro } = useProGate();
-  const { estimate, rules, profile } = view;
+  const { estimate, rules, profile, country } = view;
   const whole = (amount: number) => formatTaxMoney(amount, rules.currency, true);
   const hidden = formatTaxMoney(0, rules.currency).replace(/0/, '•,•••');
   const refund = estimate.balance < 0;
   const known = isPro && estimate.hasIncome;
   const openIncome = () => navigation.navigate('TaxIncome', { profileId: profile.id });
+  const showsTaxFirst = !country.withholdsFromPay && estimate.paid === 0;
 
   const title = !estimate.hasIncome
-    ? I18n.t('tax_relief.hero.refund')
+    ? I18n.t(country.withholdsFromPay ? 'tax_relief.hero.refund' : 'tax_relief.hero.tax')
     : refund
       ? I18n.t('tax_relief.hero.refund')
       : estimate.balance === 0
         ? I18n.t('tax_relief.hero.even')
-        : I18n.t('tax_relief.hero.balance');
+        : I18n.t(showsTaxFirst ? 'tax_relief.hero.tax' : 'tax_relief.hero.balance');
 
   let figure: React.ReactNode;
   let action: React.ReactNode = null;
@@ -460,7 +469,9 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
       <Pressable
         onPress={() => requirePro('tax_estimate')}
         accessibilityRole="button"
-        accessibilityLabel={I18n.t('tax_relief.hero.locked')}
+        accessibilityLabel={I18n.t(
+          country.withholdsFromPay ? 'tax_relief.hero.locked' : 'tax_relief.hero.locked_tax',
+        )}
         className="flex-row items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 active:opacity-80"
       >
         <Lock size={14} color={themeColors.background} />
@@ -472,7 +483,11 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
   } else if (!estimate.hasIncome) {
     figure = (
       <Text variant="body" className="mt-1">
-        {I18n.t('tax_relief.hero.add_income')}
+        {I18n.t(
+          country.withholdsFromPay
+            ? 'tax_relief.hero.add_income'
+            : 'tax_relief.hero.add_income_tax',
+        )}
       </Text>
     );
     action = (
@@ -498,10 +513,14 @@ function EstimateHero({ view }: { view: TaxProfileView }) {
           {whole(Math.abs(estimate.balance))}
         </Text>
         <Text variant="caption" tone="muted">
-          {I18n.t('tax_relief.hero.detail', {
-            payable: whole(estimate.taxPayable),
-            paid: whole(estimate.paid),
-          })}
+          {showsTaxFirst
+            ? I18n.t('tax_relief.hero.chargeable_detail', {
+                chargeable: whole(estimate.chargeableIncome),
+              })
+            : I18n.t('tax_relief.hero.detail', {
+                payable: whole(estimate.taxPayable),
+                paid: whole(estimate.paid),
+              })}
         </Text>
       </>
     );

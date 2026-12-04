@@ -3464,13 +3464,17 @@ const ms = {
     more_actions: 'Lagi',
     hero: {
       refund: 'Anggaran bayaran balik',
+      tax: 'Anggaran cukai',
       balance: 'Anggaran baki cukai perlu dibayar',
       even: 'Tiada lagi untuk dibayar',
       detail: 'Cukai kena dibayar {{payable}} · Sudah dibayar {{paid}}',
+      chargeable_detail: 'Pendapatan bercukai {{chargeable}}',
       tax_saved: 'Cukai dijimatkan',
       add_income: 'Tambah pendapatan anda untuk melihat bayaran balik.',
+      add_income_tax: 'Tambah pendapatan anda untuk melihat anggaran cukai anda.',
       add_income_action: 'Tambah pendapatan',
       locked: 'Lihat anggaran bayaran balik anda dengan Pro.',
+      locked_tax: 'Lihat anggaran cukai anda dengan Pro.',
       unlock: 'Buka kunci',
       claimed: 'Dituntut',
     },
@@ -3484,6 +3488,7 @@ const ms = {
       statements: 'Penyata & caruman',
       business: 'Perniagaan & sewaan',
       adjustments: 'Derma & zakat',
+      sg_adjustments: 'Derma & rebat',
     },
     automatic_badge: 'Automatik',
     full_badge: 'Penuh',
@@ -3507,6 +3512,8 @@ const ms = {
       no_claims: 'Belum ada tuntutan',
       automatic_hint: 'Jawapan anda memberikan pelepasan ini. Tiada apa untuk dituntut.',
       statement_hint: 'Tiada resit diperlukan. Guna angka pada penyata atau Borang EA anda.',
+      sg_statement_hint:
+        'Tiada resit diperlukan. Guna angka pada penyata IR8A, CPF atau bank anda.',
       unconverted: 'Bukan dalam {{currency}}. Tetapkan jumlah yang dituntut.',
       part_claimed: 'Sebahagian dituntut',
       open_transaction: 'Buka transaksi',
@@ -3520,6 +3527,8 @@ const ms = {
       amount_label: 'Jumlah dalam {{currency}}',
       description_label: 'Keterangan',
       description_placeholder: 'cth. penyata KWSP',
+      sg_description_placeholder: 'cth. penyata CPF',
+      deduction_multiplier: 'Potongan cukai {{percent}}%: {{amount}}',
       once_two_years:
         'Boleh dituntut sekali setiap dua tahun. Langkau jika anda menuntutnya tahun lepas.',
       once_in_window: 'Sebahagian daripada ini hanya boleh dituntut sekali dalam beberapa tahun.',
@@ -3536,7 +3545,10 @@ const ms = {
       title: 'Pendapatan & cukai dibayar',
       prefilled:
         'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan Borang EA anda.',
+      sg_prefilled:
+        'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan IR8A atau myTax Portal anda.',
       ea_hint: 'Guna angka pada Borang EA dan penyata LHDN anda.',
+      sg_hint: 'Guna angka pada penyata IR8A dan IRAS anda.',
       employment: 'Pekerjaan',
       salary: 'Gaji, bonus & elaun',
       pcb: 'PCB / MTD dipotong',
@@ -3552,14 +3564,19 @@ const ms = {
       other_income: 'Pendapatan bercukai lain',
       other_info:
         'Royalti, faedah yang tidak dikecualikan dan pendapatan bercukai lain. Jangan masukkan dividen Malaysia: ia bebas cukai sehingga RM100,000 dan dikenakan cukai kadar tetap 2% selepas itu. Faedah bank dikecualikan.',
+      sg_other_info:
+        'Royalti, faedah bercukai, anuiti dan pendapatan bercukai lain. Jangan masukkan dividen syarikat satu peringkat Singapura dan faedah bank daripada bank yang diluluskan: ia dikecualikan cukai.',
       instalments: 'Ansuran CP500 dibayar',
+      sg_paid: 'Cukai sudah dibayar / GIRO',
       estimate: 'Anggaran',
       total_income: 'Jumlah pendapatan',
       donations: 'Derma',
       reliefs: 'Pelepasan',
+      reliefs_capped: 'Pelepasan (dihadkan pada {{cap}})',
       chargeable: 'Pendapatan bercukai',
       tax: 'Cukai',
       rebates: 'Rebat & zakat',
+      sg_rebates: 'Rebat',
       already_paid: 'Sudah dibayar',
       balance_to_pay: 'Baki cukai perlu dibayar',
       refund: 'Bayaran balik',
@@ -3574,6 +3591,8 @@ const ms = {
       title: 'Senarai semak pemfailan',
       form_be: 'Borang BE: pemastautin tanpa pendapatan perniagaan',
       form_b: 'Borang B: pemastautin dengan pendapatan perniagaan',
+      sg_form_b1: 'Form B1: pemastautin tanpa pendapatan bekerja sendiri',
+      sg_form_b: 'Form B: pemastautin yang bekerja sendiri',
       due: 'Failkan sebelum {{date}}',
       grace: 'e-Filing biasanya dibenarkan sehingga {{date}}.',
       deadlines: 'Jika LHDN menghantar CP500 kepada anda',
@@ -3586,10 +3605,14 @@ const ms = {
       summary_header: '{{name}} · {{year}} · Borang {{form}}',
       summary_reliefs: 'Pelepasan',
       summary_other: 'Pendapatan, derma dan zakat',
+      sg_summary_other: 'Pendapatan, derma dan rebat',
       summary_total: 'Jumlah pelepasan',
       summary_footer: 'Anggaran daripada Money2Time. Semak dengan Borang EA dan penyata anda.',
+      sg_summary_footer: 'Anggaran daripada Money2Time. Semak dengan penyata IR8A dan IRAS anda.',
       disclaimer:
         'Anggaran sahaja, mengikut peraturan LHDN yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.',
+      sg_disclaimer:
+        'Anggaran sahaja, mengikut peraturan IRAS yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.',
       filed_on: 'Difailkan pada {{date}}',
       how_to_file: 'Cara memfailkan',
       open_site: 'Buka {{site}}',
@@ -3611,6 +3634,25 @@ const ms = {
         'Jika anda hanya mempunyai seorang majikan sepanjang tahun, PCB boleh menjadi cukai muktamad anda jika anda tidak memfailkan borang. Tuntut pelepasan ini melalui majikan anda (Borang TP1), atau failkan borang untuk menuntutnya dan mendapat bayaran balik.',
       e_invoice: 'Resit sudah memadai untuk menuntut. Anda tidak memerlukan e-Invois.',
       keep_records: 'Simpan resit dan penyata selama 7 tahun selepas tahun anda memfailkan borang.',
+      sg_ir8a:
+        'Borang IR8A untuk {{year}}, atau semak sama ada majikan anda menyertai Skim Kemasukan Automatik (AIS) IRAS.',
+      sg_cpf_srs:
+        'Penyata CPF tahunan (caruman wajib dan tambahan tunai) serta penyata SRS daripada bank anda.',
+      sg_srs_insurance:
+        'Penyata caruman SRS daripada bank anda dan penyata premium insurans hayat.',
+      sg_business:
+        'Rekod pendapatan dan perbelanjaan perniagaan (penyata 2 baris atau 4 baris) dan rekod MediSave wajib.',
+      sg_rental:
+        'Perjanjian sewa, sewa diterima, dan sama ada penyata faedah gadai janji (untuk pilihan perbelanjaan andaian 15% IRAS) atau semua resit perbelanjaan sebenar.',
+      sg_investments:
+        'Semak jika terdapat dividen atau faedah yang dikenakan cukai. Dividen satu peringkat Singapura dan faedah bank daripada bank yang diluluskan dikecualikan.',
+      sg_spouse_split:
+        'Berpakat dengan pasangan anda cara membahagikan Pelepasan Anak Layak, Pelepasan Ibu Bapa dan Rebat Cukai Keibubapaan.',
+      sg_nfs:
+        'Semak jika IRAS meletakkan anda dalam Perkhidmatan Tidak Perlu Memfail (NFS). Jika ya, sahkan pelepasan dan derma yang diisi awal di myTax Portal dan failkan hanya jika ada yang perlu dikemas kini.',
+      sg_donations:
+        'Berikan NRIC atau FIN anda apabila menderma kepada IPC yang diluluskan supaya potongan cukai 250% anda dimasukkan secara automatik.',
+      sg_keep_records: 'Simpan resit dan rekod sokongan selama 5 tahun dari Tahun Taksiran (YA).',
     },
     setup: {
       title: 'Profil cukai baharu',
@@ -3697,6 +3739,78 @@ const ms = {
       review_edit: 'Anda boleh mengubah jawapan ini bila-bila masa.',
       non_resident:
         'Bukan pemastautin dikenakan kadar rata 30% dan tidak boleh menuntut pelepasan, jadi tiada apa untuk dijejaki.',
+      sg_resident_q: 'Adakah anda pemastautin cukai Singapura pada {{year}}?',
+      sg_resident_info:
+        'Warganegara Singapura dan PR yang biasanya menetap di Singapura, atau warga asing yang tinggal atau bekerja di Singapura sekurang-kurangnya 183 hari pada {{year}}.',
+      sg_citizenship_q: 'Status kerakyatan / residensi',
+      sg_citizenship_info:
+        'Menentukan kelayakan CPF dan had SRS anda (S$15,300 untuk Warganegara dan PR, S$35,700 untuk warga asing).',
+      sg_citizen_pr: 'Warganegara / PR',
+      sg_foreigner: 'Warga asing',
+      sg_age_q: 'Umur anda pada 31 Dis {{year}}',
+      sg_age_info:
+        'Menentukan Pelepasan Pendapatan Diperoleh anda (S$1,000 di bawah 55, S$6,000 untuk 55 hingga 59, S$8,000 untuk 60 ke atas).',
+      sg_age_under55: 'Bawah 55',
+      sg_age_55to59: '55 hingga 59',
+      sg_age_60plus: '60 atau lebih',
+      sg_disabled_q: 'Adakah anda mengalami kecacatan fizikal atau mental?',
+      sg_disabled_info:
+        'Memberikan Pelepasan Pendapatan Diperoleh yang lebih tinggi (S$4,000 di bawah 55, S$10,000 untuk 55 hingga 59, S$12,000 untuk 60 ke atas).',
+      sg_non_resident:
+        'Bukan pemastautin tidak boleh menuntut pelepasan peribadi. Pendapatan pekerjaan dikenakan cukai 15% atau kadar pemastautin (mana-mana yang lebih tinggi), dan pendapatan lain pada 24%.',
+      sg_spouse_q: 'Adakah anda menyara pasangan yang berpendapatan S$8,000 atau kurang?',
+      sg_spouse_info:
+        'Pasangan anda tinggal bersama atau disara oleh anda, dengan pendapatan tahunan tidak melebihi S$8,000 (tiada had pendapatan jika kurang upaya).',
+      sg_spouse_none: 'Tidak',
+      sg_spouse_spouse: 'Ya (S$2,000)',
+      sg_spouse_disabled_spouse: 'Kurang upaya (S$5,500)',
+      sg_children_info:
+        'Kira setiap anak yang belum berkahwin berumur bawah 16 tahun atau belajar sepenuh masa dengan pendapatan tahunan S$8,000 atau kurang, atau mana-mana anak kurang upaya yang belum berkahwin.',
+      sg_child_qualifying: 'Anak layak (S$4,000)',
+      sg_child_disabled: 'Anak kurang upaya (S$7,500)',
+      sg_half_share_q: 'Adakah anda membahagi pelepasan anak sama rata dengan pasangan anda?',
+      sg_half_share_info:
+        'Pasangan boleh berkongsi Pelepasan Anak Layak atau Anak Kurang Upaya. Pilih Ya untuk mengira separuh di sini.',
+      sg_wmcr_q: 'Adakah anda ibu bekerja yang menuntut WMCR?',
+      sg_wmcr_info:
+        'Pelepasan Anak Ibu Bekerja (WMCR) adalah untuk ibu bekerja yang berkahwin, bercerai atau balu dengan anak Warganegara Singapura.',
+      sg_wmcr_children_q: 'Anak Warganegara Singapura untuk WMCR',
+      sg_wmcr_children_info:
+        'Anak yang lahir atau diambil sebagai anak angkat sebelum 1 Jan 2024 menggunakan 15%, 20% atau 25% daripada pendapatan diperoleh anda. Mulai 1 Jan 2024, jumlah tetap dikenakan: S$8,000, S$10,000 atau S$12,000.',
+      sg_wmcr_pre2024: 'Lahir sebelum 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Lahir mulai 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Adakah ibu bapa atau datuk nenek menjaga anak anda?',
+      sg_gcr_info:
+        'Pelepasan Penjaga Datuk Nenek (S$3,000): ibu bapa, datuk nenek, ibu bapa mentua atau datuk nenek mentua anda di Singapura menjaga anak Warganegara Singapura berumur 12 tahun ke bawah (atau kurang upaya) dan berpendapatan S$8,000 atau kurang.',
+      sg_ptr_q: 'Adakah anda mempunyai baki Rebat Cukai Keibubapaan (PTR)?',
+      sg_ptr_info:
+        'Rebat cukai sekali beri untuk anak Warganegara Singapura (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Baki yang tidak digunakan dibawa ke hadapan.',
+      sg_more_title: 'Ibu bapa, NS & lain-lain',
+      sg_parents_q: 'Ibu bapa atau datuk nenek yang anda sara (sehingga 2 orang)',
+      sg_parents_info:
+        'Ibu bapa, ibu bapa mentua, datuk nenek atau datuk nenek mentua yang tinggal di Singapura, berumur 55+ dengan pendapatan S$8,000 atau kurang, atau kurang upaya. Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
+      sg_parent_staying: 'Tinggal bersama anda (S$9,000)',
+      sg_parent_not_staying: 'Tidak tinggal bersama anda (S$5,500)',
+      sg_parent_staying_disabled: 'Tinggal bersama anda, kurang upaya (S$14,000)',
+      sg_parent_not_staying_disabled: 'Tidak tinggal bersama anda, kurang upaya (S$10,000)',
+      sg_siblings_q: 'Adik-beradik kurang upaya yang anda sara',
+      sg_siblings_info:
+        'Adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura (S$5,500 seorang).',
+      sg_siblings_label: 'Adik-beradik kurang upaya (S$5,500)',
+      sg_nsman_self_q: 'Pelepasan NSman (Sendiri)',
+      sg_nsman_self_info:
+        'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF berdasarkan sama ada anda menjalankan aktiviti NS pada tahun kerja sebelumnya.',
+      sg_nsman_none: 'Tiada',
+      sg_nsman_general_no_activity: 'Tiada aktiviti NS (S$1,500)',
+      sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, tiada aktiviti (S$3,500)',
+      sg_nsman_kah_active: 'KAH, menjalankan NS (S$5,000)',
+      sg_nsman_family_q: 'Pelepasan Isteri atau Ibu Bapa NSman',
+      sg_nsman_family_info:
+        'S$750 untuk isteri atau ibu bapa Warganegara Singapura bagi seorang NSman yang layak. Jika anda layak untuk kedua-duanya, IRAS memberikan S$750 sekali sahaja.',
+      sg_nsman_family_none: 'Tiada',
+      sg_nsman_family_wife: 'Isteri NSman (S$750)',
+      sg_nsman_family_parent: 'Ibu bapa NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3946,6 +4060,100 @@ const ms = {
         info: 'Zakat dan fitrah yang dibayar tahun ini ditolak daripada cukai itu sendiri, setakat jumlah cukai.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Pendapatan diperoleh',
+        info: 'Pelepasan automatik ke atas pendapatan diperoleh (pekerjaan atau perniagaan), mengikut umur dan kecacatan. Dihadkan kepada pendapatan diperoleh anda.',
+      },
+      sg_spouse: {
+        title: 'Pasangan',
+        info: 'Untuk menyara pasangan yang berkahwin secara sah dengan pendapatan tahunan tidak melebihi S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Pasangan (kurang upaya)',
+        info: 'Untuk menyara pasangan yang kurang upaya fizikal atau mental. Tiada had pendapatan dikenakan.',
+      },
+      sg_children: {
+        title: 'Anak layak & kurang upaya',
+        info: 'S$4,000 bagi setiap anak layak (belum berkahwin, bawah 16 atau belajar sepenuh masa, pendapatan S$8,000 atau kurang) dan S$7,500 bagi setiap anak kurang upaya. Boleh dikongsi dengan pasangan anda.',
+      },
+      sg_wmcr: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Pelepasan jumlah tetap untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Gabungan QCR/HCR dan WMCR dihadkan kepada S$50,000 bagi setiap anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Peratusan pendapatan diperoleh anda untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat sebelum 1 Jan 2024: 15% (ke-1), 20% (ke-2), 25% (ke-3+), sehingga jumlah 100% dan S$50,000 bagi setiap anak bersama QCR/HCR. Tambah pendapatan anda untuk mengiranya.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Menggabungkan pelepasan peratusan (15% / 20% / 25% daripada pendapatan diperoleh) untuk anak Warganegara Singapura yang lahir sebelum 2024 dengan pelepasan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Dihadkan kepada S$50,000 bagi setiap anak bersama QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Penjaga datuk nenek',
+        info: 'S$3,000 untuk ibu bekerja yang ibu bapa, datuk nenek, ibu bapa mentua atau datuk nenek mentua di Singapura menjaga anak Warganegara Singapura berumur 12 tahun ke bawah (atau kurang upaya) dan berpendapatan S$8,000 atau kurang.',
+      },
+      sg_parents: {
+        title: 'Pelepasan ibu bapa',
+        info: 'Untuk menyara sehingga 2 orang ibu bapa, ibu bapa mentua, datuk nenek atau datuk nenek mentua yang layak dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika kurang upaya).',
+      },
+      sg_disabled_siblings: {
+        title: 'Pelepasan adik-beradik (kurang upaya)',
+        info: 'S$5,500 bagi setiap adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura dan anda sara.',
+      },
+      sg_nsman: {
+        title: 'Pelepasan NSman',
+        info: 'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF (S$1,500 hingga S$5,000 untuk NSman Sendiri, ditambah S$750 untuk Isteri atau Ibu Bapa NSman).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (pekerja)',
+        info: 'Caruman CPF pekerja wajib ke atas Upah Biasa dan Tambahan sehingga had gaji CPF berkanun (S$102,000 setahun). Dimasukkan secara automatik jika majikan anda menyertai AIS.',
+        examples: 'IR8A · Penyata CPF · Slip gaji',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (bekerja sendiri)',
+        info: 'Pelepasan penuh ke atas caruman MediSave wajib, ditambah caruman CPF sukarela yang dihadkan kepada nilai terendah antara caruman sebenar, 37% daripada Pendapatan Dagangan Bersih, atau S$37,740.',
+        examples: 'Penyata CPF · Bayaran MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Tambahan tunai CPF (sendiri)',
+        info: 'Tambahan tunai ke Akaun Khas, Persaraan atau MediSave anda sendiri sebelum 31 Disember, sehingga S$8,000. Tambahan yang dipadankan oleh MRSS atau MMSS tidak layak.',
+        examples: 'Tambahan RSTU · Tambahan MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Tambahan tunai CPF (keluarga)',
+        info: 'Tambahan tunai kepada ibu bapa, datuk nenek, ibu bapa mentua, datuk nenek mentua, pasangan atau adik-beradik sebelum 31 Disember, sehingga S$8,000. Pendapatan pasangan atau adik-beradik mestilah S$8,000 atau kurang (kecuali kurang upaya). Tambahan yang dipadankan MRSS/MMSS tidak layak.',
+        examples: 'Tambahan RA ibu bapa · Tambahan MediSave keluarga',
+      },
+      sg_srs: {
+        title: 'Caruman SRS',
+        info: 'Caruman sukarela ke akaun Skim Persaraan Tambahan (SRS) anda (DBS, OCBC atau UOB) yang dibuat sebelum 31 Disember. Dihadkan kepada S$15,300 untuk Warganegara dan PR, atau S$35,700 untuk warga asing.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Insurans hayat',
+        info: 'Premium yang dibayar untuk polisi insurans hayat anda sendiri atau pasangan anda, hanya jika CPF pekerja wajib atau bekerja sendiri anda di bawah S$5,000. Dihadkan kepada nilai terendah antara S$5,000 tolak CPF, 7% daripada nilai diinsuranskan, atau premium yang dibayar.',
+        examples: 'Insurans hayat bertempoh · Polisi seumur hidup',
+      },
+      sg_employment_expense: {
+        title: 'Perbelanjaan pekerjaan',
+        info: 'Perbelanjaan yang tidak dibayar balik dan ditanggung sepenuhnya serta semata-mata untuk kerja anda, seperti yuran langganan badan profesional wajib atau utiliti tambahan daripada kerja dari rumah yang diwajibkan. Yuran kesatuan sekerja tidak layak.',
+        examples: 'Langganan profesional · Utiliti kerja dari rumah',
+      },
+      sg_rental_expense: {
+        title: 'Perbelanjaan sewaan',
+        info: 'Tuntut perbelanjaan sewaan andaian 15% IRAS ditambah faedah gadai janji sebenar, atau tuntut perbelanjaan sebenar yang dibenarkan (cukai harta, insurans kebakaran, pembaikan, yuran ejen dan faedah gadai janji).',
+        examples: 'Faedah gadai janji · Cukai harta · Pembaikan · Yuran ejen',
+      },
+      sg_donations: {
+        title: 'Derma (potongan 250%)',
+        info: 'Derma tunai kepada Institusi Bertaraf Awam (IPC) yang diluluskan atau Kerajaan Singapura memberikan potongan cukai 250% (2.5x derma anda) dan tidak dikira dalam had pelepasan S$80,000. Potongan berlebihan dibawa ke hadapan sehingga 5 tahun.',
+        examples: 'IPC diluluskan · Community Chest · Badan amal disahkan',
+      },
+      sg_ptr: {
+        title: 'Rebat cukai keibubapaan',
+        info: 'Baki Rebat Cukai Keibubapaan (PTR) anda yang tersedia daripada myTax Portal (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Mengimbangi cukai anda dolar demi dolar; baki tidak digunakan dibawa ke hadapan.',
+        examples: 'Baki PTR myTax Portal',
+      },
     },
     more_reliefs: 'Lagi pelepasan ({{count}})',
     shared_title: 'Pelepasan Cukai bersifat peribadi',
@@ -3972,6 +4180,19 @@ const ms = {
         'Bayar sebarang baki sebelum tarikh akhir. Bayaran balik dimasukkan ke akaun bank dalam profil MyTax anda.',
       my_keep:
         'Simpan resit pengakuan penerimaan, kemudian tandakan pulangan ini sebagai sudah difailkan.',
+      sg_sign_in: 'Log masuk ke myTax Portal dengan Singpass.',
+      sg_open_form:
+        'Pergi ke Individuals, kemudian File Income Tax Return (Form {{form}}) untuk YA{{ya}}, atau semak sama ada anda berada dalam Perkhidmatan Tidak Perlu Memfail.',
+      sg_income:
+        'Semak pendapatan pekerjaan dan CPF yang dimasukkan secara automatik, kemudian masukkan sebarang pendapatan perniagaan, sewaan atau pendapatan bercukai lain.',
+      sg_reliefs:
+        'Semak pelepasan dan derma yang diisi awal (tambahan CPF, SRS, NSman dan derma IPC), kemudian tambah sebarang tuntutan yang tertinggal daripada ringkasan anda di bawah.',
+      sg_submit:
+        'Sahkan jumlah pelepasan anda (dihadkan pada S$80,000) dan hantar YA{{ya}} sebelum 18 April (15 April untuk pemfailan kertas).',
+      sg_pay:
+        'Tunggu Notis Taksiran (NOA) anda, kemudian bayar sekaligus dalam masa sebulan atau melalui GIRO tanpa faedah selama 12 bulan.',
+      sg_keep:
+        'Simpan Resit Pengakuan anda, kemudian tandakan pulangan ini sebagai sudah difailkan.',
     },
     reminders: {
       toggle: 'Peringatan',

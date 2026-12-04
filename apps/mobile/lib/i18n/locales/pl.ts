@@ -3451,13 +3451,17 @@ const pl = {
     more_actions: 'Więcej',
     hero: {
       refund: 'Szacowany zwrot',
+      tax: 'Szacowany podatek',
       balance: 'Szacowana kwota do zapłaty',
       even: 'Nic więcej do zapłaty',
       detail: 'Podatek do zapłaty {{payable}} · Już zapłacono {{paid}}',
+      chargeable_detail: 'Dochód do opodatkowania {{chargeable}}',
       tax_saved: 'Zaoszczędzony podatek',
       add_income: 'Dodaj swój dochód, aby zobaczyć zwrot.',
+      add_income_tax: 'Dodaj swój dochód, aby zobaczyć szacowany podatek.',
       add_income_action: 'Dodaj dochód',
       locked: 'Zobacz szacowany zwrot w Pro.',
+      locked_tax: 'Zobacz szacowany podatek w Pro.',
       unlock: 'Odblokuj',
       claimed: 'Odliczone',
     },
@@ -3471,6 +3475,7 @@ const pl = {
       statements: 'Zestawienia i składki',
       business: 'Firma i wynajem',
       adjustments: 'Darowizny i zakat',
+      sg_adjustments: 'Darowizny i zniżki',
     },
     automatic_badge: 'Automatyczne',
     full_badge: 'Pełne',
@@ -3494,6 +3499,8 @@ const pl = {
       no_claims: 'Nic jeszcze nie odliczono',
       automatic_hint: 'Ta ulga wynika z Twoich odpowiedzi. Nie musisz nic odliczać.',
       statement_hint: 'Paragon nie jest potrzebny. Użyj kwoty z zestawienia lub formularza EA.',
+      sg_statement_hint:
+        'Paragon nie jest potrzebny. Użyj kwoty z formularza IR8A, CPF lub wyciągu bankowego.',
       unconverted: 'Nie w {{currency}}. Ustaw odliczaną kwotę.',
       part_claimed: 'Odliczona część',
       open_transaction: 'Otwórz transakcję',
@@ -3507,6 +3514,8 @@ const pl = {
       amount_label: 'Kwota w {{currency}}',
       description_label: 'Opis',
       description_placeholder: 'np. zestawienie EPF',
+      sg_description_placeholder: 'np. zestawienie CPF',
+      deduction_multiplier: 'Odliczenie podatkowe {{percent}}%: {{amount}}',
       once_two_years: 'Do odliczenia raz na dwa lata. Pomiń, jeśli odliczono w zeszłym roku.',
       once_in_window: 'Część z tych wydatków można odliczyć tylko raz w ciągu kilku lat.',
       three_years: 'Przez trzy lata z rzędu, od pierwszego roku spłacania odsetek.',
@@ -3522,7 +3531,10 @@ const pl = {
       title: 'Dochód i zapłacony podatek',
       prefilled:
         'Uzupełniono z wpisów wynagrodzenia z {{year}}: {{count}}. Sprawdź je z formularzem EA.',
+      sg_prefilled:
+        'Uzupełniono z wpisów wynagrodzenia z {{year}}: {{count}}. Sprawdź je z formularzem IR8A lub myTax Portal.',
       ea_hint: 'Użyj kwot z formularza EA i zestawień LHDN.',
+      sg_hint: 'Użyj kwot z formularza IR8A i zestawień IRAS.',
       employment: 'Zatrudnienie',
       salary: 'Pensja, premie i dodatki',
       pcb: 'Potrącone PCB / MTD',
@@ -3538,14 +3550,19 @@ const pl = {
       other_income: 'Inny dochód podlegający opodatkowaniu',
       other_info:
         'Tantiemy, odsetki, które nie są zwolnione, i każdy inny dochód podlegający opodatkowaniu. Pomiń malezyjskie dywidendy: są wolne od podatku do RM100,000, a powyżej tej kwoty opodatkowane stałą stawką 2%. Odsetki bankowe są zwolnione.',
+      sg_other_info:
+        'Tantiemy, odsetki podlegające opodatkowaniu, renty dożywotnie i inne dochody opodatkowane. Pomiń dywidendy singapurskich spółek one-tier i odsetki bankowe z zatwierdzonych banków: są zwolnione z podatku.',
       instalments: 'Zapłacone raty CP500',
+      sg_paid: 'Podatek już zapłacony / GIRO',
       estimate: 'Szacunek',
       total_income: 'Dochód łączny',
       donations: 'Darowizny',
       reliefs: 'Ulgi',
+      reliefs_capped: 'Ulgi (limit {{cap}})',
       chargeable: 'Dochód do opodatkowania',
       tax: 'Podatek',
       rebates: 'Zniżki i zakat',
+      sg_rebates: 'Zniżki',
       already_paid: 'Już zapłacono',
       balance_to_pay: 'Do zapłaty',
       refund: 'Zwrot',
@@ -3559,6 +3576,8 @@ const pl = {
       title: 'Lista do zeznania',
       form_be: 'Form BE: rezydent bez dochodu z firmy',
       form_b: 'Form B: rezydent z dochodem z firmy',
+      sg_form_b1: 'Form B1: rezydent bez dochodu z samozatrudnienia',
+      sg_form_b: 'Form B: rezydent samozatrudniony',
       due: 'Złóż do {{date}}',
       grace: 'e-Filing jest zwykle dozwolony do {{date}}.',
       deadlines: 'Jeśli LHDN przysłał Ci CP500',
@@ -3571,10 +3590,15 @@ const pl = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Ulgi',
       summary_other: 'Dochód, darowizny i zakat',
+      sg_summary_other: 'Dochód, darowizny i zniżki',
       summary_total: 'Ulgi razem',
       summary_footer: 'Szacunek z Money2Time. Sprawdź go z formularzem EA i zestawieniami.',
+      sg_summary_footer:
+        'Szacunek z Money2Time. Sprawdź go z formularzem IR8A i zestawieniami IRAS.',
       disclaimer:
         'Tylko szacunki, według opublikowanych zasad LHDN. Ulgi podatkowe nie składają zeznania za Ciebie i nie zastępują porady.',
+      sg_disclaimer:
+        'Tylko szacunki, według opublikowanych zasad IRAS. Ulgi podatkowe nie składają zeznania za Ciebie i nie zastępują porady.',
       filed_on: 'Złożono {{date}}',
       how_to_file: 'Jak złożyć zeznanie',
       open_site: 'Otwórz {{site}}',
@@ -3596,6 +3620,26 @@ const pl = {
         'Przy jednym pracodawcy przez cały rok PCB może być Twoim ostatecznym podatkiem, jeśli nie złożysz zeznania. Odlicz te ulgi przez pracodawcę (formularz TP1) albo złóż zeznanie, by je odliczyć i dostać ewentualny zwrot.',
       e_invoice: 'Do odliczenia wystarczą paragony. E-faktura nie jest potrzebna.',
       keep_records: 'Przechowuj paragony i zestawienia przez 7 lat od roku złożenia zeznania.',
+      sg_ir8a:
+        'Formularz IR8A za {{year}} lub upewnij się, że Twój pracodawca uczestniczy w Auto-Inclusion Scheme (AIS) prowadzonym przez IRAS.',
+      sg_cpf_srs:
+        'Roczne zestawienia CPF (składki obowiązkowe i dopłaty gotówkowe) oraz wyciąg SRS z Twojego banku.',
+      sg_srs_insurance:
+        'Zestawienie wpłat na SRS z banku oraz zestawienie składek na ubezpieczenie na życie.',
+      sg_business:
+        'Ewidencja przychodów i kosztów działalności (zestawienie 2-liniowe lub 4-liniowe) oraz dokumentacja obowiązkowego MediSave.',
+      sg_rental:
+        'Umowy najmu, otrzymany czynsz oraz albo zestawienia odsetek od kredytu hipotecznego (dla opcji ryczałtowych kosztów 15% z IRAS), albo wszystkie rachunki za rzeczywiste koszty.',
+      sg_investments:
+        'Sprawdź, czy któreś dywidendy lub odsetki podlegają opodatkowaniu. Singapurskie dywidendy one-tier i odsetki z zatwierdzonych banków są zwolnione.',
+      sg_spouse_split:
+        'Ustal z małżonkiem, jak podzielicie Qualifying Child Relief, Parent Relief i Parenthood Tax Rebate.',
+      sg_nfs:
+        'Sprawdź, czy IRAS objął Cię No-Filing Service (NFS). Jeśli tak, zweryfikuj wstępnie wypełnione ulgi i darowizny na myTax Portal i złóż zeznanie tylko wtedy, gdy coś wymaga zmiany.',
+      sg_donations:
+        'Podaj swój numer NRIC lub FIN przy darowiźnie na zatwierdzoną organizację IPC, aby odliczenie podatkowe 250% zostało doliczone automatycznie.',
+      sg_keep_records:
+        'Przechowuj paragony i dokumenty potwierdzające przez 5 lat od Year of Assessment.',
     },
     setup: {
       title: 'Nowy profil podatkowy',
@@ -3682,6 +3726,78 @@ const pl = {
       review_edit: 'Te odpowiedzi możesz zmienić w każdej chwili.',
       non_resident:
         'Nierezydenci płacą stałe 30% i nie mogą odliczać ulg, więc nie ma czego śledzić.',
+      sg_resident_q: 'Czy byłeś(-aś) rezydentem podatkowym w Singapurze w {{year}} roku?',
+      sg_resident_info:
+        'Obywatele Singapuru i posiadacze PR mieszkający na stałe w Singapurze lub cudzoziemcy, którzy przebywali albo pracowali w Singapurze co najmniej 183 dni w {{year}} roku.',
+      sg_citizenship_q: 'Status pobytu',
+      sg_citizenship_info:
+        'Określa uprawnienia do CPF i Twój limit SRS (S$15,300 dla obywateli i PR, S$35,700 dla cudzoziemców).',
+      sg_citizen_pr: 'Obywatel / PR',
+      sg_foreigner: 'Cudzoziemiec',
+      sg_age_q: 'Twój wiek na 31 gru {{year}}',
+      sg_age_info:
+        'Określa Twoje Earned Income Relief (S$1,000 poniżej 55 lat, S$6,000 dla 55 do 59 lat, S$8,000 dla 60 lat i więcej).',
+      sg_age_under55: 'Poniżej 55',
+      sg_age_55to59: '55 do 59',
+      sg_age_60plus: '60 lub więcej',
+      sg_disabled_q: 'Czy masz niepełnosprawność fizyczną lub psychiczną?',
+      sg_disabled_info:
+        'Zapewnia wyższe Earned Income Relief (S$4,000 poniżej 55 lat, S$10,000 dla 55 do 59 lat, S$12,000 dla 60 lat i więcej).',
+      sg_non_resident:
+        'Nierezydenci nie mogą korzystać z ulg osobistych. Dochód z pracy podlega stawce 15% lub stawkom dla rezydentów (zależnie od tego, co jest wyższe), a pozostałe dochody stawce 24%.',
+      sg_spouse_q: 'Czy utrzymujesz małżonka zarabiającego S$8,000 lub mniej?',
+      sg_spouse_info:
+        'Twój małżonek mieszkał z Tobą lub był na Twoim utrzymaniu, a jego roczny dochód nie przekroczył S$8,000 (brak limitu dochodu w razie niepełnosprawności).',
+      sg_spouse_none: 'Nie',
+      sg_spouse_spouse: 'Tak (S$2,000)',
+      sg_spouse_disabled_spouse: 'Z niepełnosprawnością (S$5,500)',
+      sg_children_info:
+        'Policz każde niezamężne/nieżonate dziecko poniżej 16 lat lub uczące się w pełnym wymiarze z rocznym dochodem S$8,000 lub mniejszym, albo każde niezamężne/nieżonate dziecko z niepełnosprawnością.',
+      sg_child_qualifying: 'Kwalifikujące się dziecko (S$4,000)',
+      sg_child_disabled: 'Dziecko z niepełnosprawnością (S$7,500)',
+      sg_half_share_q: 'Czy dzielisz ulgę na dziecko po równo z małżonkiem?',
+      sg_half_share_info:
+        'Małżonkowie mogą dzielić Qualifying lub Handicapped Child Relief. Wybierz Tak, aby policzyć tutaj połowę.',
+      sg_wmcr_q: 'Czy jesteś pracującą matką korzystającą z WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief przysługuje zamężnym, rozwiedzionym lub owdowiałym pracującym matkom z dziećmi będącymi obywatelami Singapuru.',
+      sg_wmcr_children_q: 'Dzieci z obywatelstwem Singapuru do WMCR',
+      sg_wmcr_children_info:
+        'Dzieci urodzone lub adoptowane przed 1 sty 2024 korzystają z 15%, 20% lub 25% Twojego dochodu z pracy. Od 1 sty 2024 obowiązują stałe kwoty: S$8,000, S$10,000 lub S$12,000.',
+      sg_wmcr_pre2024: 'Urodzone przed 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Urodzone od 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Czy rodzic lub dziadek opiekuje się Twoim dzieckiem?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): Twój rodzic, dziadek, teść lub dziadek małżonka w Singapurze opiekuje się dzieckiem z obywatelstwem Singapuru w wieku 12 lat lub młodszym (albo z niepełnosprawnością) i zarobił S$8,000 lub mniej.',
+      sg_ptr_q: 'Czy masz niewykorzystane saldo Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Jednorazowa zniżka podatkowa na dzieci będące obywatelami Singapuru (S$5,000 na 1., S$10,000 na 2., S$20,000 na 3. i kolejne). Niewykorzystana kwota przechodzi na kolejne lata.',
+      sg_more_title: 'Rodzice, NS i inne',
+      sg_parents_q: 'Rodzice lub dziadkowie na Twoim utrzymaniu (do 2)',
+      sg_parents_info:
+        'Rodzice, teściowie, dziadkowie lub dziadkowie małżonka mieszkający w Singapurze, w wieku 55+ z dochodem S$8,000 lub mniejszym, albo z niepełnosprawnością. Jeśli nie mieszkają z Tobą, musisz wydać na ich utrzymanie co najmniej S$2,000.',
+      sg_parent_staying: 'Mieszka z Tobą (S$9,000)',
+      sg_parent_not_staying: 'Nie mieszka z Tobą (S$5,500)',
+      sg_parent_staying_disabled: 'Mieszka z Tobą, z niepełnosprawnością (S$14,000)',
+      sg_parent_not_staying_disabled: 'Nie mieszka z Tobą, z niepełnosprawnością (S$10,000)',
+      sg_siblings_q: 'Rodzeństwo z niepełnosprawnością na Twoim utrzymaniu',
+      sg_siblings_info:
+        'Rodzeństwo lub rodzeństwo małżonka z niepełnosprawnością fizyczną lub psychiczną mieszkające w Singapurze (S$5,500 na osobę).',
+      sg_siblings_label: 'Rodzeństwo z niepełnosprawnością (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Własna)',
+      sg_nsman_self_info:
+        'Przyznawana automatycznie przez IRAS na podstawie rejestrów MINDEF, SPF lub SCDF w zależności od tego, czy odbywałeś aktywności NS w poprzednim roku roboczym.',
+      sg_nsman_none: 'Brak',
+      sg_nsman_general_no_activity: 'Brak aktywności NS (S$1,500)',
+      sg_nsman_general_active: 'Odbyte NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, brak aktywności (S$3,500)',
+      sg_nsman_kah_active: 'KAH, odbyte NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife lub Parent Relief',
+      sg_nsman_family_info:
+        'S$750 dla żony lub rodzica z obywatelstwem Singapuru uprawnionego NSman. Jeśli spełniasz oba warunki, IRAS przyznaje S$750 raz.',
+      sg_nsman_family_none: 'Brak',
+      sg_nsman_family_wife: 'Żona NSman (S$750)',
+      sg_nsman_family_parent: 'Rodzic NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3931,6 +4047,100 @@ const pl = {
         info: 'Zakat i fitrah zapłacone w tym roku pomniejszają sam podatek, do jego wysokości.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Dochód z pracy',
+        info: 'Automatyczna ulga od dochodu z pracy (zatrudnienie lub działalność), zależna od wieku i niepełnosprawności. Ograniczona do Twojego dochodu z pracy.',
+      },
+      sg_spouse: {
+        title: 'Małżonek',
+        info: 'Za utrzymywanie prawnie poślubionego małżonka, którego roczny dochód nie przekroczył S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Małżonek (niepełnosprawność)',
+        info: 'Za utrzymywanie małżonka z niepełnosprawnością fizyczną lub psychiczną. Nie obowiązuje limit dochodu.',
+      },
+      sg_children: {
+        title: 'Dzieci kwalifikujące się i z niepełnosprawnością',
+        info: 'S$4,000 na kwalifikujące się dziecko (stanu wolnego, poniżej 16 lat lub uczące się w pełnym wymiarze, dochód S$8,000 lub mniejszy) i S$7,500 na dziecko z niepełnosprawnością. Można dzielić z małżonkiem.',
+      },
+      sg_wmcr: {
+        title: 'Ulga na dziecko dla pracującej matki',
+        info: 'Stała kwota ulgi dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych od 1 sty 2024: S$8,000 (1.), S$10,000 (2.) i S$12,000 (3.+). Łączne QCR/HCR i WMCR jest ograniczone do S$50,000 na dziecko.',
+      },
+      sg_wmcr_percent: {
+        title: 'Ulga na dziecko dla pracującej matki',
+        info: 'Procent Twojego dochodu z pracy dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych przed 1 sty 2024: 15% (1.), 20% (2.), 25% (3.+), do 100% łącznie i S$50,000 na dziecko wraz z QCR/HCR. Dodaj dochód, aby to obliczyć.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Ulga na dziecko dla pracującej matki',
+        info: 'Łączy ulgę procentową (15% / 20% / 25% dochodu z pracy) dla dzieci z obywatelstwem Singapuru urodzonych przed 2024 ze stałą ulgą (S$8,000 / S$10,000 / S$12,000) dla urodzonych od 2024. Limit S$50,000 na dziecko wraz z QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Dziadek lub babcia jako opiekun',
+        info: 'S$3,000 dla pracujących matek, których rodzic, dziadek, teść lub dziadek małżonka w Singapurze opiekuje się dzieckiem z obywatelstwem Singapuru w wieku 12 lat lub młodszym (lub z niepełnosprawnością) i zarobił S$8,000 lub mniej.',
+      },
+      sg_parents: {
+        title: 'Ulga na rodziców',
+        info: 'Za utrzymywanie do 2 uprawnionych rodziców, teściów, dziadków lub dziadków małżonka mieszkających w Singapurze (S$9,000 / S$5,500, lub S$14,000 / S$10,000 przy niepełnosprawności).',
+      },
+      sg_disabled_siblings: {
+        title: 'Ulga na rodzeństwo (niepełnosprawność)',
+        info: 'S$5,500 na każde rodzeństwo lub rodzeństwo małżonka z niepełnosprawnością fizyczną lub psychiczną mieszkające w Singapurze i będące na Twoim utrzymaniu.',
+      },
+      sg_nsman: {
+        title: 'Ulga NSman',
+        info: 'Przyznawana automatycznie przez IRAS z rejestrów MINDEF, SPF lub SCDF (S$1,500 do S$5,000 dla NSman Self oraz S$750 dla NSman Wife lub Parent).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (pracownik)',
+        info: 'Obowiązkowe składki pracownika na CPF od wynagrodzeń zwykłych i dodatkowych do ustawowego pułapu wynagrodzeń CPF (S$102,000 rocznie). Uwzględniane automatycznie, jeśli pracodawca jest w AIS.',
+        examples: 'IR8A · Zestawienie CPF · Paski wypłat',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF i MediSave (samozatrudniony)',
+        info: 'Pełna ulga od obowiązkowych składek MediSave oraz dobrowolnych składek CPF do najniższej z kwot: rzeczywistych składek, 37% Net Trade Income lub S$37,740.',
+        examples: 'Zestawienie CPF · Wpłata MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Dopłata gotówkowa CPF (własna)',
+        info: 'Dopłaty gotówkowe na własne konto Special, Retirement lub MediSave do 31 grudnia, maksymalnie S$8,000. Dopłaty z dopasowaniem MRSS lub MMSS nie kwalifikują się.',
+        examples: 'Dopłata RSTU · Dopłata MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Dopłata gotówkowa CPF (rodzina)',
+        info: 'Dopłaty gotówkowe dla rodziców, dziadków, teściów, dziadków małżonka, małżonka lub rodzeństwa do 31 grudnia, maksymalnie S$8,000. Dochód małżonka lub rodzeństwa musi wynosić S$8,000 lub mniej (chyba że ma niepełnosprawność). Dopłaty z dopasowaniem MRSS/MMSS nie kwalifikują się.',
+        examples: 'Dopłata RA rodziców · Rodzinna dopłata MediSave',
+      },
+      sg_srs: {
+        title: 'Wpłaty na SRS',
+        info: 'Dobrowolne wpłaty na konto Supplementary Retirement Scheme (DBS, OCBC lub UOB) dokonane do 31 grudnia. Limit S$15,300 dla obywateli i PR lub S$35,700 dla cudzoziemców.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Ubezpieczenie na życie',
+        info: 'Składki opłacone na własną polisę na życie lub polisę małżonka, wyłącznie jeśli Twój obowiązkowy CPF pracowniczy lub samozatrudnionego wynosi poniżej S$5,000. Limit to najniższa z kwot: S$5,000 minus CPF, 7% sumy ubezpieczenia lub zapłacone składki.',
+        examples: 'Terminowe na życie · Całożyciowe',
+      },
+      sg_employment_expense: {
+        title: 'Koszty zatrudnienia',
+        info: 'Niezwrócone wydatki poniesione wyłącznie i w całości w związku z pracą, takie jak obowiązkowe składki na organizacje zawodowe lub dodatkowe opłaty za media przy wymaganym home office. Składki związkowe się nie kwalifikują.',
+        examples: 'Składka zawodowa · Media przy pracy zdalnej',
+      },
+      sg_rental_expense: {
+        title: 'Koszty wynajmu',
+        info: 'Odlicz 15% zryczałtowanych kosztów najmu IRAS plus rzeczywiste odsetki od kredytu hipotecznego albo rzeczywiste dopuszczalne koszty (podatek od nieruchomości, ubezpieczenie od ognia, naprawy, prowizje agencji i odsetki od kredytu hipotecznego).',
+        examples: 'Odsetki hipoteczne · Podatek od nieruchomości · Naprawy · Prowizja agencji',
+      },
+      sg_donations: {
+        title: 'Darowizny (odliczenie 250%)',
+        info: 'Darowizny pieniężne na zatwierdzone Institutions of a Public Character (IPC) lub rząd Singapuru dają odliczenie podatkowe 250% (2,5x darowizny) i nie wliczają się do limitu ulg S$80,000. Nadwyżka przechodzi na kolejne lata do 5 lat.',
+        examples: 'Zatwierdzone IPC · Community Chest · Zweryfikowana fundacja',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Dostępne saldo Parenthood Tax Rebate (PTR) z myTax Portal (S$5,000 na 1. dziecko, S$10,000 na 2., S$20,000 na 3.+). Obniża podatek dolar za dolar; niewykorzystane saldo przechodzi dalej.',
+        examples: 'Saldo PTR w myTax Portal',
+      },
     },
     more_reliefs: 'Więcej ulg ({{count}})',
     shared_title: 'Ulgi podatkowe są osobiste',
@@ -3953,6 +4163,18 @@ const pl = {
         'Porównaj podatek wyliczony przez LHDN z szacunkiem tutaj, a potem podpisz i wyślij.',
       my_pay: 'Zapłać ewentualną dopłatę w terminie. Zwrot trafi na konto bankowe z profilu MyTax.',
       my_keep: 'Zapisz potwierdzenie przyjęcia, a potem oznacz to zeznanie jako złożone.',
+      sg_sign_in: 'Zaloguj się do myTax Portal przez Singpass.',
+      sg_open_form:
+        'Przejdź do Individuals, a następnie File Income Tax Return (Form {{form}}) za YA{{ya}} lub sprawdź, czy jesteś w No-Filing Service.',
+      sg_income:
+        'Sprawdź automatycznie uwzględniony dochód z pracy i CPF, a następnie wpisz ewentualny dochód z działalności, najmu lub inne dochody podlegające opodatkowaniu.',
+      sg_reliefs:
+        'Sprawdź wstępnie wypełnione ulgi i darowizny (dopłaty CPF, SRS, NSman i darowizny IPC), a następnie dodaj brakujące odliczenia z podsumowania poniżej.',
+      sg_submit:
+        'Potwierdź łączną kwotę ulg (z limitem S$80,000) i złóż YA{{ya}} do 18 kwietnia (15 kwietnia w formie papierowej).',
+      sg_pay:
+        'Poczekaj na Notice of Assessment (NOA), a następnie zapłać jednorazowo w ciągu miesiąca lub przez 12-miesięczne nieoprocentowane GIRO.',
+      sg_keep: 'Zapisz Acknowledgement Receipt, a potem oznacz to zeznanie jako złożone.',
     },
     reminders: {
       toggle: 'Przypomnienia',

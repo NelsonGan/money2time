@@ -3458,13 +3458,17 @@ const id = {
     more_actions: 'Lainnya',
     hero: {
       refund: 'Perkiraan pengembalian',
+      tax: 'Perkiraan pajak',
       balance: 'Perkiraan sisa yang harus dibayar',
       even: 'Tidak ada lagi yang harus dibayar',
       detail: 'Pajak terutang {{payable}} · Sudah dibayar {{paid}}',
+      chargeable_detail: 'Penghasilan kena pajak {{chargeable}}',
       tax_saved: 'Pajak dihemat',
       add_income: 'Tambahkan penghasilan Anda untuk melihat pengembalian.',
+      add_income_tax: 'Tambahkan penghasilan Anda untuk melihat perkiraan pajak.',
       add_income_action: 'Tambah penghasilan',
       locked: 'Lihat perkiraan pengembalian dengan Pro.',
+      locked_tax: 'Lihat perkiraan pajak dengan Pro.',
       unlock: 'Buka',
       claimed: 'Diklaim',
     },
@@ -3478,6 +3482,7 @@ const id = {
       statements: 'Laporan & iuran',
       business: 'Usaha & sewa',
       adjustments: 'Donasi & zakat',
+      sg_adjustments: 'Donasi & rebat',
     },
     automatic_badge: 'Otomatis',
     full_badge: 'Penuh',
@@ -3501,6 +3506,7 @@ const id = {
       no_claims: 'Belum ada klaim',
       automatic_hint: 'Jawaban Anda memberi keringanan ini. Tidak ada yang perlu diklaim.',
       statement_hint: 'Tanpa kwitansi. Pakai angka di laporan atau Form EA Anda.',
+      sg_statement_hint: 'Tanpa kwitansi. Pakai angka di laporan IR8A, CPF, atau bank Anda.',
       unconverted: 'Bukan dalam {{currency}}. Atur jumlah yang diklaim.',
       part_claimed: 'Sebagian diklaim',
       open_transaction: 'Buka transaksi',
@@ -3514,6 +3520,8 @@ const id = {
       amount_label: 'Jumlah dalam {{currency}}',
       description_label: 'Keterangan',
       description_placeholder: 'mis. laporan EPF',
+      sg_description_placeholder: 'mis. laporan CPF',
+      deduction_multiplier: 'Pengurangan pajak {{percent}}%: {{amount}}',
       once_two_years: 'Bisa diklaim sekali tiap dua tahun. Lewati jika sudah diklaim tahun lalu.',
       once_in_window: 'Sebagian di antaranya hanya bisa diklaim sekali dalam beberapa tahun.',
       three_years: 'Selama tiga tahun berturut-turut sejak tahun pertama Anda membayar bunga.',
@@ -3528,7 +3536,10 @@ const id = {
     income: {
       title: 'Penghasilan & pajak dibayar',
       prefilled: 'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan Form EA Anda.',
+      sg_prefilled:
+        'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan IR8A atau myTax Portal Anda.',
       ea_hint: 'Pakai angka di Form EA dan laporan LHDN Anda.',
+      sg_hint: 'Pakai angka di laporan IR8A dan IRAS Anda.',
       employment: 'Pekerjaan',
       salary: 'Gaji, bonus & tunjangan',
       pcb: 'PCB / MTD dipotong',
@@ -3544,14 +3555,19 @@ const id = {
       other_income: 'Penghasilan kena pajak lainnya',
       other_info:
         'Royalti, bunga yang tidak dibebaskan dan penghasilan kena pajak lainnya. Jangan masukkan dividen Malaysia: bebas pajak sampai RM100,000 dan dikenai pajak tetap 2% di atasnya. Bunga bank dibebaskan.',
+      sg_other_info:
+        'Royalti, bunga kena pajak, anuitas, dan penghasilan kena pajak lainnya. Jangan masukkan dividen perusahaan satu tingkat Singapura dan bunga bank dari bank yang disetujui: keduanya bebas pajak.',
       instalments: 'Cicilan CP500 dibayar',
+      sg_paid: 'Pajak sudah dibayar / GIRO',
       estimate: 'Perkiraan',
       total_income: 'Total penghasilan',
       donations: 'Donasi',
       reliefs: 'Keringanan',
+      reliefs_capped: 'Keringanan (maksimal {{cap}})',
       chargeable: 'Penghasilan kena pajak',
       tax: 'Pajak',
       rebates: 'Rebat & zakat',
+      sg_rebates: 'Rebat',
       already_paid: 'Sudah dibayar',
       balance_to_pay: 'Sisa yang harus dibayar',
       refund: 'Pengembalian',
@@ -3566,6 +3582,8 @@ const id = {
       title: 'Daftar periksa pelaporan',
       form_be: 'Form BE: penduduk tanpa penghasilan usaha',
       form_b: 'Form B: penduduk dengan penghasilan usaha',
+      sg_form_b1: 'Form B1: penduduk tanpa penghasilan wiraswasta',
+      sg_form_b: 'Form B: penduduk wiraswasta',
       due: 'Lapor sebelum {{date}}',
       grace: 'e-Filing biasanya masih dibuka sampai {{date}}.',
       deadlines: 'Jika LHDN mengirimi Anda CP500',
@@ -3578,10 +3596,14 @@ const id = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Keringanan',
       summary_other: 'Penghasilan, donasi dan zakat',
+      sg_summary_other: 'Penghasilan, donasi dan rebat',
       summary_total: 'Total keringanan',
       summary_footer: 'Perkiraan dari Money2Time. Cocokkan dengan Form EA dan laporan Anda.',
+      sg_summary_footer: 'Perkiraan dari Money2Time. Cocokkan dengan laporan IR8A dan IRAS Anda.',
       disclaimer:
         'Hanya perkiraan, berdasarkan aturan LHDN yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.',
+      sg_disclaimer:
+        'Hanya perkiraan, berdasarkan aturan IRAS yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.',
       filed_on: 'Dilaporkan pada {{date}}',
       how_to_file: 'Cara melaporkan',
       open_site: 'Buka {{site}}',
@@ -3603,6 +3625,25 @@ const id = {
         'Dengan satu pemberi kerja sepanjang tahun, PCB bisa menjadi pajak final Anda jika Anda tidak melapor. Klaim keringanan ini lewat pemberi kerja (Form TP1), atau lapor untuk mengklaimnya dan mendapat pengembalian.',
       e_invoice: 'Kwitansi sudah cukup untuk mengklaim. Anda tidak perlu e-invoice.',
       keep_records: 'Simpan kwitansi dan laporan selama 7 tahun setelah tahun Anda melapor.',
+      sg_ir8a:
+        'Formulir IR8A untuk {{year}}, atau pastikan pemberi kerja Anda mengikuti Auto-Inclusion Scheme (AIS) IRAS.',
+      sg_cpf_srs:
+        'Laporan tahunan CPF (iuran wajib dan top-up tunai) serta laporan SRS dari bank Anda.',
+      sg_srs_insurance: 'Laporan iuran SRS dari bank Anda dan laporan premi asuransi jiwa.',
+      sg_business:
+        'Catatan penghasilan dan pengeluaran usaha (laporan 2 baris atau 4 baris) serta catatan MediSave wajib.',
+      sg_rental:
+        'Perjanjian sewa, sewa yang diterima, dan laporan bunga KPR (untuk opsi biaya anggapan 15% IRAS) atau semua kwitansi pengeluaran aktual.',
+      sg_investments:
+        'Periksa apakah ada dividen atau bunga yang kena pajak. Dividen satu tingkat Singapura dan bunga bank dari bank yang disetujui bebas pajak.',
+      sg_spouse_split:
+        'Sepakati dengan pasangan cara membagi Qualifying Child Relief, Parent Relief, dan Parenthood Tax Rebate.',
+      sg_nfs:
+        'Periksa apakah IRAS menempatkan Anda di No-Filing Service (NFS). Jika ya, periksa keringanan dan donasi terisi otomatis di myTax Portal dan laporkan hanya jika ada yang perlu diperbarui.',
+      sg_donations:
+        'Berikan NRIC atau FIN Anda saat berdonasi ke IPC yang disetujui agar pengurangan pajak 250% otomatis dicatat.',
+      sg_keep_records:
+        'Simpan kwitansi dan dokumen pendukung selama 5 tahun sejak Tahun Pajak (YA).',
     },
     setup: {
       title: 'Profil pajak baru',
@@ -3689,6 +3730,78 @@ const id = {
       review_edit: 'Anda bisa mengubah jawaban ini kapan saja.',
       non_resident:
         'Bukan penduduk dikenai tarif tetap 30% dan tidak bisa mengklaim keringanan, jadi tidak ada yang perlu dicatat.',
+      sg_resident_q: 'Apakah Anda wajib pajak penduduk Singapura pada {{year}}?',
+      sg_resident_info:
+        'Warga Negara Singapura dan PR yang biasanya tinggal di Singapura, atau warga asing yang tinggal atau bekerja di Singapura minimal 183 hari pada {{year}}.',
+      sg_citizenship_q: 'Status kependudukan',
+      sg_citizenship_info:
+        'Menentukan kelayakan CPF dan batas SRS Anda (S$15,300 untuk Warga Negara dan PR, S$35,700 untuk warga asing).',
+      sg_citizen_pr: 'Warga Negara / PR',
+      sg_foreigner: 'Warga asing',
+      sg_age_q: 'Usia Anda pada 31 Des {{year}}',
+      sg_age_info:
+        'Menentukan Earned Income Relief Anda (S$1,000 di bawah 55, S$6,000 untuk 55 sampai 59, S$8,000 untuk 60 ke atas).',
+      sg_age_under55: 'Di bawah 55',
+      sg_age_55to59: '55 sampai 59',
+      sg_age_60plus: '60 atau lebih',
+      sg_disabled_q: 'Apakah Anda memiliki disabilitas fisik atau mental?',
+      sg_disabled_info:
+        'Memberikan Earned Income Relief lebih tinggi (S$4,000 di bawah 55, S$10,000 untuk 55 sampai 59, S$12,000 untuk 60 ke atas).',
+      sg_non_resident:
+        'Bukan penduduk tidak bisa mengklaim keringanan pribadi. Penghasilan kerja dikenai pajak 15% atau tarif penduduk (mana yang lebih tinggi), dan penghasilan lain 24%.',
+      sg_spouse_q: 'Apakah Anda menanggung pasangan berpenghasilan S$8,000 atau kurang?',
+      sg_spouse_info:
+        'Pasangan Anda tinggal bersama atau ditanggung oleh Anda, dengan penghasilan tahunan tidak lebih dari S$8,000 (tanpa batas penghasilan jika penyandang disabilitas).',
+      sg_spouse_none: 'Tidak',
+      sg_spouse_spouse: 'Ya (S$2,000)',
+      sg_spouse_disabled_spouse: 'Disabilitas (S$5,500)',
+      sg_children_info:
+        'Hitung tiap anak belum menikah berusia di bawah 16 atau sekolah penuh waktu dengan penghasilan tahunan S$8,000 atau kurang, atau anak penyandang disabilitas yang belum menikah.',
+      sg_child_qualifying: 'Anak memenuhi syarat (S$4,000)',
+      sg_child_disabled: 'Anak disabilitas (S$7,500)',
+      sg_half_share_q: 'Apakah Anda membagi keringanan anak sama rata dengan pasangan?',
+      sg_half_share_info:
+        'Pasangan bisa berbagi Qualifying atau Handicapped Child Relief. Pilih Ya untuk menghitung setengahnya di sini.',
+      sg_wmcr_q: 'Apakah Anda ibu bekerja yang mengklaim WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief (WMCR) untuk ibu bekerja yang menikah, bercerai, atau janda dengan anak Warga Negara Singapura.',
+      sg_wmcr_children_q: 'Anak Warga Negara Singapura untuk WMCR',
+      sg_wmcr_children_info:
+        'Anak yang lahir atau diadopsi sebelum 1 Jan 2024 memakai 15%, 20%, atau 25% dari penghasilan kerja Anda. Mulai 1 Jan 2024 berlaku jumlah tetap: S$8,000, S$10,000, atau S$12,000.',
+      sg_wmcr_pre2024: 'Lahir sebelum 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Lahir mulai 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Apakah orang tua atau kakek-nenek mengasuh anak Anda?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): orang tua, kakek-nenek, mertua, atau kakek-nenek mertua Anda di Singapura mengasuh anak Warga Negara Singapura berusia 12 tahun atau kurang (atau disabilitas) dan berpenghasilan S$8,000 atau kurang.',
+      sg_ptr_q: 'Apakah Anda punya saldo Parenthood Tax Rebate (PTR)?',
+      sg_ptr_info:
+        'Rebat pajak satu kali untuk anak Warga Negara Singapura (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Saldo tersisa dibawa ke tahun berikutnya.',
+      sg_more_title: 'Orang tua, NS & lainnya',
+      sg_parents_q: 'Orang tua atau kakek-nenek yang Anda tanggung (maksimal 2)',
+      sg_parents_info:
+        'Orang tua, mertua, kakek-nenek, atau kakek-nenek mertua yang tinggal di Singapura, berusia 55+ dengan penghasilan S$8,000 atau kurang, atau disabilitas. Jika tidak tinggal bersama Anda, Anda harus mengeluarkan minimal S$2,000 untuk menanggung mereka.',
+      sg_parent_staying: 'Tinggal bersama Anda (S$9,000)',
+      sg_parent_not_staying: 'Tidak tinggal bersama Anda (S$5,500)',
+      sg_parent_staying_disabled: 'Tinggal bersama Anda, disabilitas (S$14,000)',
+      sg_parent_not_staying_disabled: 'Tidak tinggal bersama Anda, disabilitas (S$10,000)',
+      sg_siblings_q: 'Saudara penyandang disabilitas yang Anda tanggung',
+      sg_siblings_info:
+        'Saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura (S$5,500 per orang).',
+      sg_siblings_label: 'Saudara disabilitas (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Diri sendiri)',
+      sg_nsman_self_info:
+        'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF, atau SCDF berdasarkan apakah Anda menjalankan kegiatan NS pada tahun kerja sebelumnya.',
+      sg_nsman_none: 'Tidak ada',
+      sg_nsman_general_no_activity: 'Tanpa kegiatan NS (S$1,500)',
+      sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, tanpa kegiatan (S$3,500)',
+      sg_nsman_kah_active: 'KAH, menjalankan NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife atau Parent Relief',
+      sg_nsman_family_info:
+        'S$750 untuk istri atau orang tua Warga Negara Singapura dari NSman yang memenuhi syarat. Jika memenuhi keduanya, IRAS memberikan S$750 satu kali.',
+      sg_nsman_family_none: 'Tidak ada',
+      sg_nsman_family_wife: 'Istri NSman (S$750)',
+      sg_nsman_family_parent: 'Orang tua NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3938,6 +4051,100 @@ const id = {
         info: 'Zakat dan fitrah yang dibayar tahun ini mengurangi pajak itu sendiri, sampai sebesar pajaknya.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Penghasilan kerja',
+        info: 'Keringanan otomatis atas penghasilan kerja (gaji atau usaha), berdasarkan usia dan disabilitas. Maksimal sebesar penghasilan kerja Anda.',
+      },
+      sg_spouse: {
+        title: 'Pasangan',
+        info: 'Untuk menanggung pasangan sah secara hukum dengan penghasilan tahunan tidak lebih dari S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Pasangan (disabilitas)',
+        info: 'Untuk menanggung pasangan penyandang disabilitas fisik atau mental. Tidak ada batas penghasilan.',
+      },
+      sg_children: {
+        title: 'Anak memenuhi syarat & disabilitas',
+        info: 'S$4,000 per anak yang memenuhi syarat (belum menikah, di bawah 16 atau sekolah penuh waktu, penghasilan S$8,000 atau kurang) dan S$7,500 per anak penyandang disabilitas. Bisa dibagi dengan pasangan.',
+      },
+      sg_wmcr: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Keringanan nominal tetap untuk anak Warga Negara Singapura yang lahir atau diadopsi mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2), dan S$12,000 (ke-3+). Gabungan QCR/HCR dan WMCR maksimal S$50,000 per anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Persentase dari penghasilan kerja Anda untuk anak Warga Negara Singapura yang lahir atau diadopsi sebelum 1 Jan 2024: 15% (ke-1), 20% (ke-2), 25% (ke-3+), total maksimal 100% dan S$50,000 per anak bersama QCR/HCR. Tambahkan penghasilan Anda untuk menghitungnya.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Menggabungkan keringanan persentase (15% / 20% / 25% dari penghasilan kerja) untuk anak Warga Negara Singapura yang lahir sebelum 2024 dengan keringanan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Maksimal S$50,000 per anak bersama QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Pengasuh kakek-nenek',
+        info: 'S$3,000 untuk ibu bekerja yang orang tua, kakek-nenek, mertua, atau kakek-nenek mertuanya di Singapura mengasuh anak Warga Negara Singapura berusia 12 tahun atau kurang (atau disabilitas) dan berpenghasilan S$8,000 atau kurang.',
+      },
+      sg_parents: {
+        title: 'Keringanan orang tua',
+        info: 'Untuk menanggung hingga 2 orang tua, mertua, kakek-nenek, atau kakek-nenek mertua yang memenuhi syarat dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika disabilitas).',
+      },
+      sg_disabled_siblings: {
+        title: 'Keringanan saudara (disabilitas)',
+        info: 'S$5,500 untuk setiap saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura dan Anda tanggung.',
+      },
+      sg_nsman: {
+        title: 'Keringanan NSman',
+        info: 'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF, atau SCDF (S$1,500 sampai S$5,000 untuk NSman Diri Sendiri, ditambah S$750 untuk Istri atau Orang Tua NSman).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (karyawan)',
+        info: 'Iuran wajib CPF karyawan atas Upah Biasa dan Tambahan hingga batas gaji CPF resmi (S$102,000 per tahun). Masuk otomatis jika pemberi kerja mengikuti AIS.',
+        examples: 'IR8A · Laporan CPF · Slip gaji',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (wiraswasta)',
+        info: 'Keringanan penuh atas iuran wajib MediSave, ditambah iuran CPF sukarela yang dibatasi nilai terendah antara iuran aktual, 37% Penghasilan Dagang Bersih, atau S$37,740.',
+        examples: 'Laporan CPF · Pembayaran MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Top-up tunai CPF (diri sendiri)',
+        info: 'Top-up tunai ke Special, Retirement, atau MediSave Account Anda sebelum 31 Desember, maksimal S$8,000. Top-up yang dipadankan MRSS atau MMSS tidak memenuhi syarat.',
+        examples: 'Top-up RSTU · Top-up MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Top-up tunai CPF (keluarga)',
+        info: 'Top-up tunai untuk orang tua, kakek-nenek, mertua, kakek-nenek mertua, pasangan, atau saudara sebelum 31 Desember, maksimal S$8,000. Penghasilan pasangan atau saudara maksimal S$8,000 (kecuali disabilitas). Top-up yang dipadankan MRSS/MMSS tidak memenuhi syarat.',
+        examples: 'Top-up RA orang tua · Top-up MediSave keluarga',
+      },
+      sg_srs: {
+        title: 'Iuran SRS',
+        info: 'Iuran sukarela ke rekening Supplementary Retirement Scheme (SRS) Anda (DBS, OCBC, atau UOB) sebelum 31 Desember. Maksimal S$15,300 untuk Warga Negara dan PR, atau S$35,700 untuk warga asing.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Asuransi jiwa',
+        info: 'Premi yang dibayar untuk polis asuransi jiwa Anda sendiri atau pasangan, hanya jika CPF wajib karyawan atau wiraswasta Anda di bawah S$5,000. Dibatasi nilai terendah antara S$5,000 dikurangi CPF, 7% nilai pertanggungan, atau premi yang dibayar.',
+        examples: 'Asuransi jiwa berjangka · Polis seumur hidup',
+      },
+      sg_employment_expense: {
+        title: 'Pengeluaran kerja',
+        info: 'Pengeluaran yang tidak diganti dan sepenuhnya serta khusus untuk pekerjaan Anda, seperti iuran wajib organisasi profesi atau tambahan listrik/air akibat kewajiban bekerja dari rumah. Iuran serikat pekerja tidak termasuk.',
+        examples: 'Langganan profesi · Utilitas kerja dari rumah',
+      },
+      sg_rental_expense: {
+        title: 'Pengeluaran sewa',
+        info: 'Klaim biaya sewa anggapan 15% dari IRAS ditambah bunga KPR aktual, atau klaim pengeluaran aktual yang diperbolehkan (pajak properti, asuransi kebakaran, perbaikan, komisi agen, dan bunga KPR).',
+        examples: 'Bunga KPR · Pajak properti · Perbaikan · Komisi agen',
+      },
+      sg_donations: {
+        title: 'Donasi (pengurangan 250%)',
+        info: 'Donasi tunai ke Institutions of a Public Character (IPC) yang disetujui atau Pemerintah Singapura memberi pengurangan pajak 250% (2,5x donasi Anda) dan tidak masuk batas keringanan S$80,000. Kelebihan pengurangan dapat dibawa hingga 5 tahun.',
+        examples: 'IPC resmi · Community Chest · Lembaga amal terverifikasi',
+      },
+      sg_ptr: {
+        title: 'Rebat pajak orang tua',
+        info: 'Saldo Parenthood Tax Rebate (PTR) Anda yang tersedia dari myTax Portal (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Mengurangi pajak Anda dolar per dolar; saldo tersisa dibawa ke tahun berikutnya.',
+        examples: 'Saldo PTR myTax Portal',
+      },
     },
     more_reliefs: 'Keringanan lainnya ({{count}})',
     shared_title: 'Keringanan Pajak bersifat pribadi',
@@ -3962,6 +4169,18 @@ const id = {
       my_pay:
         'Bayar sisa pajak sebelum jatuh tempo. Pengembalian masuk ke rekening bank di profil MyTax Anda.',
       my_keep: 'Simpan tanda terima, lalu tandai SPT ini sudah dilaporkan.',
+      sg_sign_in: 'Masuk ke myTax Portal dengan Singpass.',
+      sg_open_form:
+        'Buka Individuals, lalu File Income Tax Return (Form {{form}}) untuk YA{{ya}}, atau cek apakah Anda masuk No-Filing Service.',
+      sg_income:
+        'Periksa penghasilan kerja dan CPF yang terisi otomatis, lalu masukkan penghasilan usaha, sewa, atau penghasilan kena pajak lainnya.',
+      sg_reliefs:
+        'Tinjau keringanan dan donasi yang sudah terisi (top-up CPF, SRS, NSman, dan donasi IPC), lalu tambahkan klaim yang belum masuk dari ringkasan di bawah.',
+      sg_submit:
+        'Pastikan total keringanan Anda (maksimal S$80,000) lalu kirim YA{{ya}} sebelum 18 April (15 April untuk pelaporan kertas).',
+      sg_pay:
+        'Tunggu Notice of Assessment (NOA) Anda, lalu bayar sekaligus dalam satu bulan atau lewat cicilan GIRO 12 bulan tanpa bunga.',
+      sg_keep: 'Simpan Acknowledgement Receipt Anda, lalu tandai SPT ini sudah dilaporkan.',
     },
     reminders: {
       toggle: 'Pengingat',

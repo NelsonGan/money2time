@@ -3494,13 +3494,17 @@ const de = {
     more_actions: 'Mehr',
     hero: {
       refund: 'Geschätzte Erstattung',
+      tax: 'Geschätzte Steuer',
       balance: 'Geschätzter Restbetrag',
       even: 'Nichts mehr zu zahlen',
       detail: 'Steuerschuld {{payable}} · Bereits gezahlt {{paid}}',
+      chargeable_detail: 'Steuerpflichtiges Einkommen {{chargeable}}',
       tax_saved: 'Gesparte Steuer',
       add_income: 'Trage dein Einkommen ein, um deine Erstattung zu sehen.',
+      add_income_tax: 'Trage dein Einkommen ein, um deine geschätzte Steuer zu sehen.',
       add_income_action: 'Einkommen eintragen',
       locked: 'Sieh deine geschätzte Erstattung mit Pro.',
+      locked_tax: 'Sieh deine geschätzte Steuer mit Pro.',
       unlock: 'Freischalten',
       claimed: 'Geltend gemacht',
     },
@@ -3514,6 +3518,7 @@ const de = {
       statements: 'Auszüge & Beiträge',
       business: 'Gewerbe & Vermietung',
       adjustments: 'Spenden & Zakat',
+      sg_adjustments: 'Spenden & Steuerrabatte',
     },
     automatic_badge: 'Automatisch',
     full_badge: 'Voll',
@@ -3538,6 +3543,7 @@ const de = {
       automatic_hint:
         'Diese Erleichterung ergibt sich aus deinen Antworten. Du musst nichts geltend machen.',
       statement_hint: 'Kein Beleg nötig. Nimm die Zahl aus deinem Auszug oder EA form.',
+      sg_statement_hint: 'Kein Beleg nötig. Nimm die Zahl aus deinem IR8A, CPF- oder Bankauszug.',
       unconverted: 'Nicht in {{currency}}. Lege den geltend gemachten Betrag fest.',
       part_claimed: 'Teilweise geltend gemacht',
       open_transaction: 'Transaktion öffnen',
@@ -3551,6 +3557,8 @@ const de = {
       amount_label: 'Betrag in {{currency}}',
       description_label: 'Beschreibung',
       description_placeholder: 'z. B. EPF-Auszug',
+      sg_description_placeholder: 'z. B. CPF-Auszug',
+      deduction_multiplier: '{{percent}}% Steuerabzug: {{amount}}',
       once_two_years:
         'Alle zwei Jahre einmal absetzbar. Lass es aus, wenn du es letztes Jahr geltend gemacht hast.',
       once_in_window: 'Einiges davon ist nur einmal innerhalb weniger Jahre absetzbar.',
@@ -3567,7 +3575,10 @@ const de = {
       title: 'Einkommen & gezahlte Steuer',
       prefilled:
         'Aus {{count}} Gehaltseinträgen in {{year}} vorausgefüllt. Prüfe sie mit deinem EA form.',
+      sg_prefilled:
+        'Aus {{count}} Gehaltseinträgen in {{year}} vorausgefüllt. Prüfe sie mit deinem IR8A oder myTax Portal.',
       ea_hint: 'Nimm die Zahlen aus deinem EA form und den LHDN-Auszügen.',
+      sg_hint: 'Nimm die Zahlen aus deinem IR8A und den IRAS-Auszügen.',
       employment: 'Anstellung',
       salary: 'Gehalt, Bonus & Zulagen',
       pcb: 'Einbehaltene PCB / MTD',
@@ -3583,14 +3594,19 @@ const de = {
       other_income: 'Sonstiges steuerpflichtiges Einkommen',
       other_info:
         'Lizenzgebühren, nicht befreite Zinsen und anderes steuerpflichtiges Einkommen. Lass malaysische Dividenden weg: Sie sind bis RM100,000 steuerfrei und darüber mit pauschal 2% besteuert. Bankzinsen sind befreit.',
+      sg_other_info:
+        'Lizenzgebühren, steuerpflichtige Zinsen, Renten und anderes steuerpflichtiges Einkommen. Lass einstufige (one-tier) Singapur-Dividenden und Bankzinsen zugelassener Banken weg: Sie sind steuerbefreit.',
       instalments: 'Gezahlte CP500-Raten',
+      sg_paid: 'Bereits gezahlte Steuer / GIRO',
       estimate: 'Schätzung',
       total_income: 'Gesamteinkommen',
       donations: 'Spenden',
       reliefs: 'Erleichterungen',
+      reliefs_capped: 'Erleichterungen (begrenzt auf {{cap}})',
       chargeable: 'Steuerpflichtiges Einkommen',
       tax: 'Steuer',
       rebates: 'Rabatte & Zakat',
+      sg_rebates: 'Rabatte',
       already_paid: 'Bereits gezahlt',
       balance_to_pay: 'Restbetrag',
       refund: 'Erstattung',
@@ -3605,6 +3621,8 @@ const de = {
       title: 'Checkliste zur Abgabe',
       form_be: 'Form BE: Ansässige ohne Gewerbeeinkommen',
       form_b: 'Form B: Ansässige mit Gewerbeeinkommen',
+      sg_form_b1: 'Form B1: Ansässige ohne Einkommen aus selbstständiger Tätigkeit',
+      sg_form_b: 'Form B: Selbstständige Ansässige',
       due: 'Abgabe bis {{date}}',
       grace: 'e-Filing ist meist bis {{date}} möglich.',
       deadlines: 'Falls LHDN dir eine CP500 geschickt hat',
@@ -3617,10 +3635,15 @@ const de = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Erleichterungen',
       summary_other: 'Einkommen, Spenden und Zakat',
+      sg_summary_other: 'Einkommen, Spenden und Steuerrabatte',
       summary_total: 'Erleichterungen gesamt',
       summary_footer: 'Schätzung von Money2Time. Prüfe sie mit deinem EA form und deinen Auszügen.',
+      sg_summary_footer:
+        'Schätzung von Money2Time. Prüfe sie mit deinem IR8A und den IRAS-Auszügen.',
       disclaimer:
         'Nur Schätzungen, nach den veröffentlichten LHDN-Regeln. Tax Relief reicht nichts für dich ein und ersetzt keine Beratung.',
+      sg_disclaimer:
+        'Nur Schätzungen, nach den veröffentlichten IRAS-Regeln. Tax Relief reicht nichts für dich ein und ersetzt keine Beratung.',
       filed_on: 'Eingereicht am {{date}}',
       how_to_file: 'So reichst du ein',
       open_site: '{{site}} öffnen',
@@ -3645,6 +3668,24 @@ const de = {
       e_invoice: 'Belege reichen für die Geltendmachung. Du brauchst keine e-Rechnung.',
       keep_records:
         'Bewahre Belege und Auszüge 7 Jahre nach dem Jahr auf, in dem du die Erklärung abgibst.',
+      sg_ir8a:
+        'IR8A-Formular für {{year}}, oder prüfe, ob dein Arbeitgeber am Auto-Inclusion Scheme (AIS) von IRAS teilnimmt.',
+      sg_cpf_srs:
+        'Jährliche CPF-Auszüge (Pflichtbeiträge und Bareinzahlungen) und SRS-Auszug deiner Bank.',
+      sg_srs_insurance: 'SRS-Beitragsauszug deiner Bank und Prämienauszug der Lebensversicherung.',
+      sg_business:
+        'Aufzeichnungen über Geschäftseinnahmen und -ausgaben (2-Zeilen- oder 4-Zeilen-Abschluss) sowie Pflicht-MediSave-Nachweise.',
+      sg_rental:
+        'Mietverträge, erhaltene Miete und entweder Hypothekenzinsauszüge (für die 15%-Kostenpauschale von IRAS) oder alle Belege für tatsächliche Ausgaben.',
+      sg_investments:
+        'Prüfe, ob Dividenden oder Zinsen steuerpflichtig sind. Einstufige (one-tier) Singapur-Dividenden und Zinsen zugelassener Banken sind steuerfrei.',
+      sg_spouse_split:
+        'Klärt untereinander, wie ihr Qualifying Child Relief, Parent Relief und Parenthood Tax Rebate aufteilt.',
+      sg_nfs:
+        'Prüfe, ob IRAS dich in den No-Filing Service (NFS) aufgenommen hat. Falls ja, kontrolliere deine vorausgefüllten Erleichterungen und Spenden im myTax Portal und reiche nur ein, wenn etwas aktualisiert werden muss.',
+      sg_donations:
+        'Gib bei Spenden an eine anerkannte IPC deine NRIC oder FIN an, damit dein Steuerabzug von 250% automatisch berücksichtigt wird.',
+      sg_keep_records: 'Bewahre Belege und Nachweise 5 Jahre ab dem Year of Assessment auf.',
     },
     setup: {
       title: 'Neues Steuerprofil',
@@ -3732,6 +3773,79 @@ const de = {
       review_edit: 'Du kannst diese Antworten jederzeit ändern.',
       non_resident:
         'Nicht Ansässige zahlen pauschal 30% und können keine Erleichterungen nutzen, also gibt es nichts zu verfolgen.',
+      sg_resident_q: 'Warst du {{year}} in Singapur steuerlich ansässig?',
+      sg_resident_info:
+        'Singapurische Staatsbürger und PRs, die normalerweise in Singapur wohnen, oder Ausländer, die sich {{year}} mindestens 183 Tage in Singapur aufgehalten oder dort gearbeitet haben.',
+      sg_citizenship_q: 'Aufenthaltsstatus',
+      sg_citizenship_info:
+        'Bestimmt die CPF-Berechtigung und dein SRS-Limit (S$15,300 für Staatsbürger und PRs, S$35,700 für Ausländer).',
+      sg_citizen_pr: 'Staatsbürger / PR',
+      sg_foreigner: 'Ausländer',
+      sg_age_q: 'Dein Alter am 31. Dez. {{year}}',
+      sg_age_info:
+        'Bestimmt deine Earned Income Relief (S$1,000 unter 55, S$6,000 für 55 bis 59, S$8,000 ab 60).',
+      sg_age_under55: 'Unter 55',
+      sg_age_55to59: '55 bis 59',
+      sg_age_60plus: '60 oder älter',
+      sg_disabled_q: 'Hast du eine körperliche oder geistige Behinderung?',
+      sg_disabled_info:
+        'Gewährt höhere Earned Income Relief (S$4,000 unter 55, S$10,000 für 55 bis 59, S$12,000 ab 60).',
+      sg_non_resident:
+        'Nicht Ansässige können keine persönlichen Erleichterungen geltend machen. Arbeitseinkommen wird mit 15% oder dem Tarif für Ansässige besteuert (je nachdem, was höher ist), anderes Einkommen mit 24%.',
+      sg_spouse_q: 'Unterstützt du einen Ehepartner mit höchstens S$8,000 Einkommen?',
+      sg_spouse_info:
+        'Dein Ehepartner lebte mit dir zusammen oder wurde von dir unterstützt, bei einem Jahreseinkommen von höchstens S$8,000 (keine Einkommensgrenze bei Behinderung).',
+      sg_spouse_none: 'Nein',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Mit Behinderung (S$5,500)',
+      sg_children_info:
+        'Zähle jedes unverheiratete Kind unter 16 oder im Vollzeitstudium mit höchstens S$8,000 Jahreseinkommen oder jedes unverheiratete Kind mit Behinderung.',
+      sg_child_qualifying: 'Berechtigtes Kind (S$4,000)',
+      sg_child_disabled: 'Kind mit Behinderung (S$7,500)',
+      sg_half_share_q:
+        'Teilst du die Kindererleichterung zu gleichen Teilen mit deinem Ehepartner?',
+      sg_half_share_info:
+        'Ehepartner können Qualifying oder Handicapped Child Relief teilen. Wähle Ja, um hier die Hälfte zu zählen.',
+      sg_wmcr_q: 'Bist du eine berufstätige Mutter, die WMCR geltend macht?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief gilt für verheiratete, geschiedene oder verwitwete berufstätige Mütter mit Kindern mit singapurischer Staatsbürgerschaft.',
+      sg_wmcr_children_q: 'Kinder mit singapurischer Staatsbürgerschaft für WMCR',
+      sg_wmcr_children_info:
+        'Kinder, die vor dem 1. Jan. 2024 geboren oder adoptiert wurden, erhalten 15%, 20% oder 25% deines Erwerbseinkommens. Ab dem 1. Jan. 2024 gelten feste Beträge: S$8,000, S$10,000 oder S$12,000.',
+      sg_wmcr_pre2024: 'Vor 2024 geboren (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Ab 2024 geboren (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Betreut ein Elternteil oder Großelternteil dein Kind?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): Dein Elternteil, Großelternteil, Schwiegerelternteil oder Großelternteil des Partners in Singapur betreut ein Kind mit singapurischer Staatsbürgerschaft bis 12 Jahre (oder mit Behinderung) und hat höchstens S$8,000 Einkommen.',
+      sg_ptr_q: 'Hast du ein Restguthaben beim Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Einmaliger Steuerrabatt für Kinder mit singapurischer Staatsbürgerschaft (S$5,000 fürs 1., S$10,000 fürs 2., S$20,000 ab dem 3. Kind). Nicht genutztes Guthaben wird vorgetragen.',
+      sg_more_title: 'Eltern, NS & mehr',
+      sg_parents_q: 'Eltern oder Großeltern, die du unterstützt (bis zu 2)',
+      sg_parents_info:
+        'In Singapur lebende Eltern, Schwiegereltern, Großeltern oder Großeltern des Partners ab 55 Jahren mit höchstens S$8,000 Einkommen oder mit Behinderung. Wohnen sie nicht bei dir, musst du mindestens S$2,000 für ihre Unterstützung ausgegeben haben.',
+      sg_parent_staying: 'Lebt bei dir (S$9,000)',
+      sg_parent_not_staying: 'Lebt nicht bei dir (S$5,500)',
+      sg_parent_staying_disabled: 'Lebt bei dir, Behinderung (S$14,000)',
+      sg_parent_not_staying_disabled: 'Lebt nicht bei dir, Behinderung (S$10,000)',
+      sg_siblings_q: 'Geschwister mit Behinderung, die du unterstützt',
+      sg_siblings_info:
+        'Körperlich oder geistig behinderte Geschwister oder Schwäger bzw. Schwägerinnen, die in Singapur leben (je S$5,500).',
+      sg_siblings_label: 'Geschwister mit Behinderung (S$5,500)',
+      sg_nsman_self_q: 'NSman-Erleichterung (selbst)',
+      sg_nsman_self_info:
+        'Wird von IRAS automatisch anhand der Daten von MINDEF, SPF oder SCDF gewährt, je nachdem, ob du im vorherigen Arbeitsjahr NS-Aktivitäten geleistet hast.',
+      sg_nsman_none: 'Keine',
+      sg_nsman_general_no_activity: 'Keine NS-Aktivität (S$1,500)',
+      sg_nsman_general_active: 'NS geleistet (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, keine Aktivität (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS geleistet (S$5,000)',
+      sg_nsman_family_q: 'NSman-Erleichterung für Ehefrau oder Eltern',
+      sg_nsman_family_info:
+        'S$750 für die singapurische Ehefrau oder den Elternteil eines berechtigten NSman. Wenn du beides erfüllst, gewährt IRAS S$750 einmalig.',
+      sg_nsman_family_none: 'Keine',
+      sg_nsman_family_wife: 'NSman-Ehefrau (S$750)',
+      sg_nsman_family_parent: 'NSman-Elternteil (S$750)',
     },
     groups: {
       medical: {
@@ -3981,6 +4095,100 @@ const de = {
         info: 'In diesem Jahr gezahlte Zakat und Fitrah mindern direkt deine Steuer, höchstens bis zur Steuer.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Erwerbseinkommen',
+        info: 'Automatische Erleichterung auf Erwerbseinkommen (Anstellung oder Gewerbe), nach Alter und Behinderung. Begrenzt auf dein Erwerbseinkommen.',
+      },
+      sg_spouse: {
+        title: 'Ehepartner',
+        info: 'Für die Unterstützung eines rechtlich verheirateten Ehepartners, dessen Jahreseinkommen S$8,000 nicht überstieg.',
+      },
+      sg_spouse_disabled: {
+        title: 'Ehepartner (Behinderung)',
+        info: 'Für die Unterstützung eines körperlich oder geistig behinderten Ehepartners. Es gilt keine Einkommensgrenze.',
+      },
+      sg_children: {
+        title: 'Berechtigte & behinderte Kinder',
+        info: 'S$4,000 je berechtigtem Kind (unverheiratet, unter 16 oder im Vollzeitstudium, Einkommen S$8,000 oder weniger) und S$7,500 je Kind mit Behinderung. Kann mit dem Ehepartner geteilt werden.',
+      },
+      sg_wmcr: {
+        title: 'Erleichterung für berufstätige Mütter',
+        info: 'Fester Betrag für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert ab 1. Jan. 2024: S$8,000 (1.), S$10,000 (2.) und S$12,000 (3.+). Zusammen mit QCR/HCR auf S$50,000 je Kind begrenzt.',
+      },
+      sg_wmcr_percent: {
+        title: 'Erleichterung für berufstätige Mütter',
+        info: 'Prozentsatz deines Erwerbseinkommens für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert vor dem 1. Jan. 2024: 15% (1.), 20% (2.), 25% (3.+), insgesamt bis zu 100% und S$50,000 je Kind zusammen mit QCR/HCR. Trage dein Einkommen zur Berechnung ein.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Erleichterung für berufstätige Mütter',
+        info: 'Kombiniert prozentuale Erleichterung (15% / 20% / 25% des Erwerbseinkommens) für vor 2024 geborene singapurische Kinder mit fester Erleichterung (S$8,000 / S$10,000 / S$12,000) für ab 2024 geborene Kinder. Mit QCR/HCR auf S$50,000 je Kind begrenzt.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Betreuung durch Großeltern',
+        info: 'S$3,000 für berufstätige Mütter, deren Eltern, Großeltern, Schwiegereltern oder Großeltern des Partners in Singapur ein singapurisches Kind bis 12 Jahre (oder mit Behinderung) betreuen und höchstens S$8,000 verdient haben.',
+      },
+      sg_parents: {
+        title: 'Eltern-Erleichterung',
+        info: 'Für die Unterstützung von bis zu 2 berechtigten Eltern, Schwiegereltern, Großeltern oder Großeltern des Partners in Singapur (S$9,000 / S$5,500, oder S$14,000 / S$10,000 bei Behinderung).',
+      },
+      sg_disabled_siblings: {
+        title: 'Geschwister-Erleichterung (Behinderung)',
+        info: 'S$5,500 für jedes körperlich oder geistig behinderte Geschwisterkind oder angeheiratete Geschwisterkind in Singapur, das du unterstützt.',
+      },
+      sg_nsman: {
+        title: 'NSman-Erleichterung',
+        info: 'Wird von IRAS automatisch aus Daten von MINDEF, SPF oder SCDF gewährt (S$1,500 bis S$5,000 für NSman selbst, plus S$750 für NSman-Ehefrau oder -Elternteil).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (Arbeitnehmer)',
+        info: 'Pflichtbeiträge der Arbeitnehmer zum CPF auf reguläre und zusätzliche Bezüge bis zur gesetzlichen CPF-Gehaltsobergrenze (S$102,000 pro Jahr). Automatisch enthalten, wenn dein Arbeitgeber an AIS teilnimmt.',
+        examples: 'IR8A · CPF-Auszug · Gehaltsabrechnungen',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (Selbstständige)',
+        info: 'Volle Erleichterung auf Pflichtbeiträge zu MediSave sowie freiwillige CPF-Beiträge bis zum niedrigsten Wert aus tatsächlichen Beiträgen, 37% des Nettogewerbeeinkommens oder S$37,740.',
+        examples: 'CPF-Auszug · MediSave-Zahlung',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF-Bareinzahlung (selbst)',
+        info: 'Bareinzahlungen auf dein eigenes Special-, Retirement- oder MediSave-Konto bis zum 31. Dezember, bis zu S$8,000. Einzahlungen mit MRSS- oder MMSS-Zuschuss sind ausgeschlossen.',
+        examples: 'RSTU-Einzahlung · MediSave-Einzahlung',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF-Bareinzahlung (Familie)',
+        info: 'Bareinzahlungen für Eltern, Großeltern, Schwiegereltern, Großeltern des Partners, Ehepartner oder Geschwister bis zum 31. Dezember, bis zu S$8,000. Das Einkommen von Ehepartner oder Geschwistern darf höchstens S$8,000 betragen (außer bei Behinderung). Einzahlungen mit MRSS/MMSS-Zuschuss sind ausgeschlossen.',
+        examples: 'RA-Einzahlung für Eltern · MediSave-Einzahlung für Familie',
+      },
+      sg_srs: {
+        title: 'SRS-Beiträge',
+        info: 'Freiwillige Beiträge auf dein Supplementary-Retirement-Scheme-Konto (DBS, OCBC oder UOB) bis zum 31. Dezember. Begrenzt auf S$15,300 für Staatsbürger und PRs oder S$35,700 für Ausländer.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Lebensversicherung',
+        info: 'Gezahlte Prämien für deine eigene oder die Lebensversicherung deines Ehepartners, nur wenn dein Pflicht-CPF als Arbeitnehmer oder Selbstständiger unter S$5,000 liegt. Begrenzt auf das Minimum aus S$5,000 minus CPF, 7% der Versicherungssumme oder gezahlten Prämien.',
+        examples: 'Risikolebensversicherung · Kapitallebensversicherung',
+      },
+      sg_employment_expense: {
+        title: 'Werbungskosten',
+        info: 'Nicht erstattete Ausgaben, die ausschließlich für deine Arbeit entstanden sind, wie verpflichtende Beiträge an Berufsverbände oder zusätzliche Nebenkosten bei vorgeschriebenem Homeoffice. Gewerkschaftsbeiträge zählen nicht.',
+        examples: 'Berufsverband · Homeoffice-Nebenkosten',
+      },
+      sg_rental_expense: {
+        title: 'Mietausgaben',
+        info: 'Mache die 15%-Kostenpauschale von IRAS plus tatsächliche Hypothekenzinsen geltend oder tatsächliche abzugsfähige Ausgaben (Grundsteuer, Feuerversicherung, Reparaturen, Maklergebühren und Hypothekenzinsen).',
+        examples: 'Hypothekenzinsen · Grundsteuer · Reparaturen · Maklergebühr',
+      },
+      sg_donations: {
+        title: 'Spenden (250% Abzug)',
+        info: 'Geldspenden an anerkannte Institutions of a Public Character (IPCs) oder die Regierung von Singapur geben einen 250%-Steuerabzug (2,5x deiner Spende) und zählen nicht zur S$80,000-Grenze. Überschüsse werden bis zu 5 Jahre vorgetragen.',
+        examples: 'Anerkannte IPC · Community Chest · Geprüfte Wohltätigkeit',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Dein verfügbares Guthaben beim Parenthood Tax Rebate (PTR) im myTax Portal (S$5,000 fürs 1. Kind, S$10,000 fürs 2., S$20,000 ab dem 3.). Wird Dollar für Dollar auf die Steuer angerechnet; ungenutztes Guthaben wird vorgetragen.',
+        examples: 'myTax Portal PTR-Guthaben',
+      },
     },
     more_reliefs: 'Weitere Erleichterungen ({{count}})',
     shared_title: 'Steuererleichterung ist privat',
@@ -4007,6 +4215,19 @@ const de = {
         'Zahle einen Restbetrag bis zur Frist. Eine Erstattung geht auf das Bankkonto in deinem MyTax-Profil.',
       my_keep:
         'Speichere die Eingangsbestätigung und markiere diese Erklärung dann als eingereicht.',
+      sg_sign_in: 'Melde dich mit Singpass beim myTax Portal an.',
+      sg_open_form:
+        'Gehe zu Individuals, dann zu File Income Tax Return (Form {{form}}) für YA{{ya}}, oder prüfe, ob du beim No-Filing Service bist.',
+      sg_income:
+        'Prüfe dein automatisch übernommenes Arbeitseinkommen und CPF und trage dann etwaiges Gewerbe-, Miet- oder sonstiges steuerpflichtiges Einkommen ein.',
+      sg_reliefs:
+        'Überprüfe vorausgefüllte Erleichterungen und Spenden (CPF-Einzahlungen, SRS, NSman und IPC-Spenden) und ergänze fehlende Angaben aus deiner Übersicht unten.',
+      sg_submit:
+        'Bestätige deine gesamten Erleichterungen (begrenzt auf S$80,000) und reiche YA{{ya}} bis zum 18. April ein (15. April bei Papierabgabe).',
+      sg_pay:
+        'Warte auf deinen Notice of Assessment (NOA) und zahle dann innerhalb eines Monats als Einmalbetrag oder über 12-monatiges zinsfreies GIRO.',
+      sg_keep:
+        'Speichere deine Eingangsbestätigung (Acknowledgement Receipt) und markiere diese Erklärung dann als eingereicht.',
     },
     reminders: {
       toggle: 'Erinnerungen',

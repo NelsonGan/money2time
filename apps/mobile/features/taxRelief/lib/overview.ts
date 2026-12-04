@@ -83,6 +83,7 @@ export function overviewEntries(
       continue;
     }
     const relief = isReliefLine(line);
+    const effectiveCap = relief ? (line.offsetBy ? result.limit : line.cap) : null;
     entries.push({
       kind: 'line',
       key: line.key,
@@ -91,9 +92,9 @@ export function overviewEntries(
       lineKeys: [line.key],
       first: result,
       used: relief ? result.allowed : result.claimed,
-      cap: relief ? line.cap : null,
+      cap: effectiveCap,
       automatic: line.kind === 'auto',
-      full: relief && line.kind !== 'auto' && line.cap != null && result.remaining === 0,
+      full: relief && line.kind !== 'auto' && effectiveCap != null && result.remaining === 0,
       items: activity.items(line.key),
       missingReceipt: activity.missingReceipt(line.key),
     });

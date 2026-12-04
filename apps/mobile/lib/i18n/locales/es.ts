@@ -3461,13 +3461,17 @@ const es = {
     more_actions: 'Más',
     hero: {
       refund: 'Devolución estimada',
+      tax: 'Impuesto estimado',
       balance: 'Saldo estimado a pagar',
       even: 'Nada más que pagar',
       detail: 'Impuesto a pagar {{payable}} · Ya pagado {{paid}}',
+      chargeable_detail: 'Renta imponible {{chargeable}}',
       tax_saved: 'Impuesto ahorrado',
       add_income: 'Añade tus ingresos para ver tu devolución.',
+      add_income_tax: 'Añade tus ingresos para ver tu impuesto estimado.',
       add_income_action: 'Añadir ingresos',
       locked: 'Ve tu devolución estimada con Pro.',
+      locked_tax: 'Ve tu impuesto estimado con Pro.',
       unlock: 'Desbloquear',
       claimed: 'Deducido',
     },
@@ -3481,6 +3485,7 @@ const es = {
       statements: 'Extractos y aportaciones',
       business: 'Negocio y alquiler',
       adjustments: 'Donaciones y zakat',
+      sg_adjustments: 'Donaciones y bonificaciones',
     },
     automatic_badge: 'Automática',
     full_badge: 'Completa',
@@ -3504,6 +3509,7 @@ const es = {
       no_claims: 'Aún no has deducido nada',
       automatic_hint: 'Tus respuestas te dan esta desgravación. No hay nada que deducir.',
       statement_hint: 'No hace falta recibo. Usa la cifra de tu extracto o EA form.',
+      sg_statement_hint: 'No hace falta recibo. Usa la cifra de tu IR8A, CPF o extracto bancario.',
       unconverted: 'No está en {{currency}}. Indica el importe deducido.',
       part_claimed: 'Deducido en parte',
       open_transaction: 'Abrir transacción',
@@ -3517,6 +3523,8 @@ const es = {
       amount_label: 'Importe en {{currency}}',
       description_label: 'Descripción',
       description_placeholder: 'p. ej. extracto de EPF',
+      sg_description_placeholder: 'p. ej. extracto de CPF',
+      deduction_multiplier: 'Deducción fiscal del {{percent}}%: {{amount}}',
       once_two_years:
         'Se puede deducir una vez cada dos años. Sáltala si la deduciste el año pasado.',
       once_in_window: 'Algunas solo se pueden deducir una vez en unos pocos años.',
@@ -3533,7 +3541,10 @@ const es = {
       title: 'Ingresos e impuesto pagado',
       prefilled:
         'Rellenado con {{count}} entradas de salario de {{year}}. Compruébalas con tu EA form.',
+      sg_prefilled:
+        'Rellenado con {{count}} entradas de salario de {{year}}. Compruébalas con tu IR8A o myTax Portal.',
       ea_hint: 'Usa las cifras de tu EA form y de los extractos de LHDN.',
+      sg_hint: 'Usa las cifras de tu IR8A y de los extractos de IRAS.',
       employment: 'Empleo',
       salary: 'Salario, bonus y complementos',
       pcb: 'PCB / MTD retenido',
@@ -3549,14 +3560,19 @@ const es = {
       other_income: 'Otros ingresos sujetos a impuestos',
       other_info:
         'Regalías, intereses que no están exentos y otros ingresos sujetos a impuestos. No incluyas dividendos malasios: están libres de impuestos hasta RM100,000 y tributan al 2% fijo por encima. Los intereses bancarios están exentos.',
+      sg_other_info:
+        'Regalías, intereses sujetos a impuestos, rentas vitalicias y otros ingresos gravables. No incluyas dividendos de empresas de Singapur de un nivel ni intereses bancarios de bancos autorizados: están exentos.',
       instalments: 'Plazos de CP500 pagados',
+      sg_paid: 'Impuesto ya pagado / GIRO',
       estimate: 'Estimación',
       total_income: 'Ingresos totales',
       donations: 'Donaciones',
       reliefs: 'Desgravaciones',
+      reliefs_capped: 'Desgravaciones (tope de {{cap}})',
       chargeable: 'Renta imponible',
       tax: 'Impuesto',
       rebates: 'Bonificaciones y zakat',
+      sg_rebates: 'Bonificaciones',
       already_paid: 'Ya pagado',
       balance_to_pay: 'Saldo a pagar',
       refund: 'Devolución',
@@ -3570,6 +3586,8 @@ const es = {
       title: 'Lista para presentar',
       form_be: 'Form BE: residente sin ingresos de negocio',
       form_b: 'Form B: residente con ingresos de negocio',
+      sg_form_b1: 'Form B1: residente sin ingresos por cuenta propia',
+      sg_form_b: 'Form B: residente trabajador por cuenta propia',
       due: 'Presenta antes del {{date}}',
       grace: 'e-Filing suele permitirse hasta el {{date}}.',
       deadlines: 'Si LHDN te envió un CP500',
@@ -3582,10 +3600,15 @@ const es = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Desgravaciones',
       summary_other: 'Ingresos, donaciones y zakat',
+      sg_summary_other: 'Ingresos, donaciones y bonificaciones',
       summary_total: 'Total de desgravaciones',
       summary_footer: 'Estimación de Money2Time. Compruébala con tu EA form y tus extractos.',
+      sg_summary_footer:
+        'Estimación de Money2Time. Compruébala con tu IR8A y tus extractos de IRAS.',
       disclaimer:
         'Solo estimaciones, según las normas de LHDN publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.',
+      sg_disclaimer:
+        'Solo estimaciones, según las normas de IRAS publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.',
       filed_on: 'Presentada el {{date}}',
       how_to_file: 'Cómo presentarla',
       open_site: 'Abrir {{site}}',
@@ -3609,6 +3632,25 @@ const es = {
       e_invoice: 'Los recibos bastan para reclamar. No necesitas una e-factura.',
       keep_records:
         'Guarda recibos y extractos durante 7 años después del año en que presentas la declaración.',
+      sg_ir8a:
+        'Formulario IR8A de {{year}}, o comprueba que tu empleador esté en el Auto-Inclusion Scheme (AIS) de IRAS.',
+      sg_cpf_srs:
+        'Extractos anuales de CPF (aportaciones obligatorias y recargas en efectivo) y extracto de SRS de tu banco.',
+      sg_srs_insurance:
+        'Extracto de aportaciones a SRS de tu banco y extracto de primas de seguro de vida.',
+      sg_business:
+        'Registros de ingresos y gastos del negocio (estado de 2 o 4 líneas) y registros obligatorios de MediSave.',
+      sg_rental:
+        'Contratos de alquiler, alquiler cobrado y extractos de intereses hipotecarios (para la opción de gasto presunto del 15% de IRAS) o todos los recibos de gastos reales.',
+      sg_investments:
+        'Comprueba si algún dividendo o interés tributa. Los dividendos de Singapur de un nivel y los intereses de bancos autorizados están exentos.',
+      sg_spouse_split:
+        'Acordad con tu cónyuge cómo repartir Qualifying Child Relief, Parent Relief y Parenthood Tax Rebate.',
+      sg_nfs:
+        'Comprueba si IRAS te incluyó en el No-Filing Service (NFS). Si es así, revisa tus desgravaciones y donaciones prellenadas en myTax Portal y presenta solo si hay algo que actualizar.',
+      sg_donations:
+        'Facilita tu NRIC o FIN al donar a una IPC aprobada para que tu deducción fiscal del 250% se incluya automáticamente.',
+      sg_keep_records: 'Guarda recibos y justificantes durante 5 años desde el Year of Assessment.',
     },
     setup: {
       title: 'Nuevo perfil fiscal',
@@ -3694,6 +3736,78 @@ const es = {
       review_edit: 'Puedes cambiar estas respuestas cuando quieras.',
       non_resident:
         'Los no residentes pagan un 30% fijo y no pueden aplicar desgravaciones, así que no hay nada que seguir.',
+      sg_resident_q: '¿Fuiste residente fiscal en Singapur en {{year}}?',
+      sg_resident_info:
+        'Ciudadanos de Singapur y PR que residen habitualmente en Singapur, o extranjeros que permanecieron o trabajaron en Singapur al menos 183 días en {{year}}.',
+      sg_citizenship_q: 'Situación de residencia',
+      sg_citizenship_info:
+        'Determina la elegibilidad para CPF y tu límite de SRS (S$15,300 para ciudadanos y PR, S$35,700 para extranjeros).',
+      sg_citizen_pr: 'Ciudadano / PR',
+      sg_foreigner: 'Extranjero',
+      sg_age_q: 'Tu edad el 31 de dic. de {{year}}',
+      sg_age_info:
+        'Determina tu Earned Income Relief (S$1,000 menores de 55, S$6,000 de 55 a 59, S$8,000 desde 60).',
+      sg_age_under55: 'Menor de 55',
+      sg_age_55to59: '55 a 59',
+      sg_age_60plus: '60 o más',
+      sg_disabled_q: '¿Tienes una discapacidad física o mental?',
+      sg_disabled_info:
+        'Da un Earned Income Relief mayor (S$4,000 menores de 55, S$10,000 de 55 a 59, S$12,000 desde 60).',
+      sg_non_resident:
+        'Los no residentes no pueden aplicar desgravaciones personales. Los ingresos del trabajo tributan al 15% o a la tarifa de residentes (la que sea mayor), y los demás ingresos al 24%.',
+      sg_spouse_q: '¿Mantienes a un cónyuge que gane S$8,000 o menos?',
+      sg_spouse_info:
+        'Tu cónyuge vivió contigo o dependió de ti, con ingresos anuales de hasta S$8,000 (sin límite de ingresos si tiene discapacidad).',
+      sg_spouse_none: 'No',
+      sg_spouse_spouse: 'Sí (S$2,000)',
+      sg_spouse_disabled_spouse: 'Con discapacidad (S$5,500)',
+      sg_children_info:
+        'Cuenta cada hijo soltero menor de 16 años o que estudie a tiempo completo con ingresos anuales de S$8,000 o menos, o cualquier hijo soltero con discapacidad.',
+      sg_child_qualifying: 'Hijo que cumple requisitos (S$4,000)',
+      sg_child_disabled: 'Hijo con discapacidad (S$7,500)',
+      sg_half_share_q: '¿Divides la desgravación por hijos a partes iguales con tu cónyuge?',
+      sg_half_share_info:
+        'Los cónyuges pueden compartir Qualifying o Handicapped Child Relief. Elige Sí para contar la mitad aquí.',
+      sg_wmcr_q: '¿Eres madre trabajadora que solicita WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief es para madres trabajadoras casadas, divorciadas o viudas con hijos ciudadanos de Singapur.',
+      sg_wmcr_children_q: 'Hijos ciudadanos de Singapur para WMCR',
+      sg_wmcr_children_info:
+        'Los hijos nacidos o adoptados antes del 1 de ene. de 2024 usan el 15%, 20% o 25% de tus ingresos del trabajo. Desde el 1 de ene. de 2024 se aplican importes fijos: S$8,000, S$10,000 o S$12,000.',
+      sg_wmcr_pre2024: 'Nacido antes de 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Nacido desde 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: '¿Un padre o abuelo cuida de tu hijo?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): tu padre, madre, abuelo o suegro en Singapur cuida a un hijo ciudadano de Singapur de 12 años o menos (o con discapacidad) y ganó S$8,000 o menos.',
+      sg_ptr_q: '¿Tienes saldo de Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Bonificación fiscal única por hijos ciudadanos de Singapur (S$5,000 por el 1.º, S$10,000 por el 2.º, S$20,000 por el 3.º+). El saldo no usado se traslada a años siguientes.',
+      sg_more_title: 'Padres, NS y más',
+      sg_parents_q: 'Padres o abuelos a los que mantienes (hasta 2)',
+      sg_parents_info:
+        'Padres, suegros, abuelos o abuelos políticos que vivan en Singapur, de 55 años o más con ingresos de S$8,000 o menos, o con discapacidad. Si no viven contigo, debes haber gastado al menos S$2,000 en su manutención.',
+      sg_parent_staying: 'Vive contigo (S$9,000)',
+      sg_parent_not_staying: 'No vive contigo (S$5,500)',
+      sg_parent_staying_disabled: 'Vive contigo, con discapacidad (S$14,000)',
+      sg_parent_not_staying_disabled: 'No vive contigo, con discapacidad (S$10,000)',
+      sg_siblings_q: 'Hermanos con discapacidad a los que mantienes',
+      sg_siblings_info:
+        'Hermanos o cuñados con discapacidad física o mental que vivan en Singapur (S$5,500 cada uno).',
+      sg_siblings_label: 'Hermano con discapacidad (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Propio)',
+      sg_nsman_self_info:
+        'Concedido automáticamente por IRAS según los registros de MINDEF, SPF o SCDF en función de si realizaste actividades NS en el año laboral anterior.',
+      sg_nsman_none: 'Ninguno',
+      sg_nsman_general_no_activity: 'Sin actividad NS (S$1,500)',
+      sg_nsman_general_active: 'NS realizado (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, sin actividad (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS realizado (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife o Parent Relief',
+      sg_nsman_family_info:
+        'S$750 para la esposa o el progenitor ciudadano de Singapur de un NSman elegible. Si cumples ambos requisitos, IRAS concede S$750 una vez.',
+      sg_nsman_family_none: 'Ninguno',
+      sg_nsman_family_wife: 'Esposa de NSman (S$750)',
+      sg_nsman_family_parent: 'Progenitor de NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3943,6 +4057,101 @@ const es = {
         info: 'El zakat y el fitrah pagados este año se restan del propio impuesto, hasta el importe del impuesto.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Ingresos del trabajo',
+        info: 'Desgravación automática sobre ingresos del trabajo (empleo o negocio), según edad y discapacidad. Limitada a tus ingresos del trabajo.',
+      },
+      sg_spouse: {
+        title: 'Cónyuge',
+        info: 'Por mantener a un cónyuge legalmente casado cuyos ingresos anuales no superaron S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Cónyuge (discapacidad)',
+        info: 'Por mantener a un cónyuge con discapacidad física o mental. No se aplica límite de ingresos.',
+      },
+      sg_children: {
+        title: 'Hijos elegibles y con discapacidad',
+        info: 'S$4,000 por hijo que cumpla requisitos (soltero, menor de 16 años o estudiante a tiempo completo, ingresos de S$8,000 o menos) y S$7,500 por hijo con discapacidad. Se puede compartir con tu cónyuge.',
+      },
+      sg_wmcr: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Desgravación fija para hijos ciudadanos de Singapur nacidos o adoptados desde el 1 de ene. de 2024: S$8,000 (1.º), S$10,000 (2.º) y S$12,000 (3.º+). El total de QCR/HCR y WMCR tiene un tope de S$50,000 por hijo.',
+      },
+      sg_wmcr_percent: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Porcentaje de tus ingresos del trabajo para hijos ciudadanos de Singapur nacidos o adoptados antes del 1 de ene. de 2024: 15% (1.º), 20% (2.º), 25% (3.º+), hasta un 100% total y S$50,000 por hijo con QCR/HCR. Añade tus ingresos para calcularlo.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Combina la desgravación porcentual (15% / 20% / 25% de los ingresos del trabajo) para hijos ciudadanos de Singapur nacidos antes de 2024 con la fija (S$8,000 / S$10,000 / S$12,000) para nacidos desde 2024. Tope de S$50,000 por hijo con QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Abuelo cuidador',
+        info: 'S$3,000 para madres trabajadoras cuyo padre, madre, abuelo, suegro o abuelo político en Singapur cuide a un hijo ciudadano de Singapur de 12 años o menos (o con discapacidad) y haya ganado S$8,000 o menos.',
+      },
+      sg_parents: {
+        title: 'Desgravación por padres',
+        info: 'Por mantener hasta 2 padres, suegros, abuelos o abuelos políticos elegibles que vivan en Singapur (S$9,000 / S$5,500, o S$14,000 / S$10,000 si tienen discapacidad).',
+      },
+      sg_disabled_siblings: {
+        title: 'Desgravación por hermanos (discapacidad)',
+        info: 'S$5,500 por cada hermano o cuñado con discapacidad física o mental que viva en Singapur y dependa de ti.',
+      },
+      sg_nsman: {
+        title: 'Desgravación NSman',
+        info: 'Concedida automáticamente por IRAS según los registros de MINDEF, SPF o SCDF (S$1,500 a S$5,000 para NSman Self, más S$750 para NSman Wife o Parent).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (empleado)',
+        info: 'Aportaciones obligatorias de empleado a CPF sobre salarios ordinarios y adicionales hasta el tope salarial legal de CPF (S$102,000 al año). Se incluyen automáticamente si tu empleador usa AIS.',
+        examples: 'IR8A · Extracto CPF · Nóminas',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF y MediSave (cuenta propia)',
+        info: 'Desgravación total sobre aportaciones obligatorias a MediSave, más aportaciones voluntarias a CPF limitadas al menor entre aportaciones reales, 37% del Net Trade Income o S$37,740.',
+        examples: 'Extracto CPF · Pago MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Aportación en efectivo a CPF (propia)',
+        info: 'Aportaciones en efectivo a tu propia cuenta Special, Retirement o MediSave antes del 31 de diciembre, hasta S$8,000. Las aportaciones igualadas por MRSS o MMSS no califican.',
+        examples: 'Recarga RSTU · Recarga MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Aportación en efectivo a CPF (familia)',
+        info: 'Aportaciones en efectivo para padres, abuelos, suegros, abuelos políticos, cónyuge o hermanos antes del 31 de diciembre, hasta S$8,000. Los ingresos del cónyuge o hermano deben ser de S$8,000 o menos (salvo discapacidad). Las recargas igualadas MRSS/MMSS no califican.',
+        examples: 'Recarga RA de padres · Recarga MediSave familiar',
+      },
+      sg_srs: {
+        title: 'Aportaciones a SRS',
+        info: 'Aportaciones voluntarias a tu cuenta Supplementary Retirement Scheme (DBS, OCBC o UOB) hechas antes del 31 de diciembre. Tope de S$15,300 para ciudadanos y PR, o S$35,700 para extranjeros.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Seguro de vida',
+        info: 'Primas pagadas por tu propio seguro de vida o el de tu cónyuge, solo si tu CPF obligatorio como empleado o autónomo es inferior a S$5,000. Limitado al menor entre S$5,000 menos CPF, 7% del valor asegurado o primas pagadas.',
+        examples: 'Seguro temporal · Seguro de vida entera',
+      },
+      sg_employment_expense: {
+        title: 'Gastos de empleo',
+        info: 'Gastos no reembolsados incurridos única y exclusivamente por tu trabajo, como cuotas obligatorias a colegios profesionales o suministros extra por teletrabajo obligatorio. Las cuotas sindicales no califican.',
+        examples: 'Cuota profesional · Suministros de teletrabajo',
+      },
+      sg_rental_expense: {
+        title: 'Gastos del alquiler',
+        info: 'Deduce el 15% de gastos presuntos de IRAS más los intereses reales de la hipoteca, o deduce los gastos reales admisibles (impuesto sobre la propiedad, seguro contra incendios, reparaciones, honorarios de agencia e intereses hipotecarios).',
+        examples:
+          'Intereses hipotecarios · Impuesto de propiedad · Reparaciones · Comisión de agencia',
+      },
+      sg_donations: {
+        title: 'Donaciones (deducción del 250%)',
+        info: 'Las donaciones en efectivo a Institutions of a Public Character (IPC) aprobadas o al Gobierno de Singapur dan una deducción fiscal del 250% (2,5x tu donación) y no cuentan para el tope de desgravaciones de S$80,000. El exceso se traslada hasta 5 años.',
+        examples: 'IPC aprobada · Community Chest · ONG verificada',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Tu saldo disponible de Parenthood Tax Rebate (PTR) de myTax Portal (S$5,000 por el 1.er hijo, S$10,000 por el 2.º, S$20,000 por el 3.º+). Compensa tu impuesto dólar por dólar; el saldo no usado se traslada.',
+        examples: 'Saldo PTR de myTax Portal',
+      },
     },
     more_reliefs: 'Más desgravaciones ({{count}})',
     shared_title: 'Desgravaciones es personal',
@@ -3968,6 +4177,18 @@ const es = {
       my_pay:
         'Paga cualquier saldo antes del plazo. Una devolución va a la cuenta bancaria de tu perfil de MyTax.',
       my_keep: 'Guarda el acuse de recibo y luego marca esta declaración como presentada.',
+      sg_sign_in: 'Inicia sesión en myTax Portal con Singpass.',
+      sg_open_form:
+        'Ve a Individuals y luego a File Income Tax Return (Form {{form}}) para YA{{ya}}, o comprueba si estás en No-Filing Service.',
+      sg_income:
+        'Comprueba tus ingresos del trabajo y CPF incluidos automáticamente y luego introduce cualquier ingreso de negocio, alquiler u otros ingresos sujetos a impuestos.',
+      sg_reliefs:
+        'Revisa las desgravaciones y donaciones prellenadas (recargas CPF, SRS, NSman y donaciones IPC) y añade cualquier deducción que falte desde tu resumen de abajo.',
+      sg_submit:
+        'Confirma el total de tus desgravaciones (limitado a S$80,000) y presenta YA{{ya}} antes del 18 de abril (15 de abril en papel).',
+      sg_pay:
+        'Espera tu Notice of Assessment (NOA) y paga de una vez en el plazo de un mes o mediante GIRO en 12 meses sin intereses.',
+      sg_keep: 'Guarda tu Acknowledgement Receipt y marca esta declaración como presentada.',
     },
     reminders: {
       toggle: 'Recordatorios',
