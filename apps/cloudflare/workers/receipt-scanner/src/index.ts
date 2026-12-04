@@ -232,8 +232,12 @@ export default {
     try {
       body = await readScanRequest(request);
     } catch {
-      logError('bad_request', { reqId, error: 'invalid_json' });
-      return json({ error: 'invalid_json' }, 400);
+      // `invalid_json` is what an app falls back to the JSON body on (a Worker
+      // from before multipart says it), so a broken multipart body answers
+      // with its own code rather than inviting a second upload.
+      const error = isMultipart(request) ? 'invalid_multipart' : 'invalid_json';
+      logError('bad_request', { reqId, error });
+      return json({ error }, 400);
     }
 
     const validationError = validate(body);
@@ -636,9 +640,14 @@ async function overLimit(limiter: RateLimit | undefined, request: Request): Prom
  * memory. Older apps send the JSON body, which is still read as it was. The
  * model takes the image as base64, so a multipart image is encoded here.
  */
+function isMultipart(request: Request): boolean {
+  return (request.headers.get('content-type') ?? '')
+    .toLowerCase()
+    .startsWith('multipart/form-data');
+}
+
 async function readScanRequest(request: Request): Promise<ScanRequest> {
-  const type = request.headers.get('content-type') ?? '';
-  if (!type.toLowerCase().startsWith('multipart/form-data')) {
+  if (!isMultipart(request)) {
     return (await request.json()) as ScanRequest;
   }
   const form = await request.formData();

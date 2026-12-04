@@ -74,7 +74,11 @@ export function refreshFeatureFlagsIfStale(): Promise<void> {
     try {
       const loadedAt = Number((await AsyncStorage.getItem(FLAGS_LOADED_AT_KEY)) ?? 0);
       if (Date.now() - loadedAt < FLAGS_MAX_AGE_MS) return;
-      await posthog.reloadFeatureFlagsAsync();
+      // Resolves undefined, rather than throwing, when the request failed.
+      if ((await posthog.reloadFeatureFlagsAsync()) === undefined) {
+        flagsRefresh = null;
+        return;
+      }
       await AsyncStorage.setItem(FLAGS_LOADED_AT_KEY, String(Date.now()));
     } catch {
       // Offline or unreadable: the cached flags stand, and the next launch retries.

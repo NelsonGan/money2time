@@ -11,7 +11,13 @@ import { sameData } from '~/utils/sameData';
  * consumer in every mounted tab re-rendered for it.
  */
 export function useStableData<T>(value: T): T {
-  const ref = useRef(value);
-  if (ref.current !== value && !sameData(ref.current, value)) ref.current = value;
-  return ref.current;
+  const stable = useRef(value);
+  // The raw value last compared, so each new identity is compared once, not
+  // on every render while the kept object stands in for it.
+  const lastRaw = useRef(value);
+  if (lastRaw.current !== value) {
+    lastRaw.current = value;
+    if (!sameData(stable.current, value)) stable.current = value;
+  }
+  return stable.current;
 }

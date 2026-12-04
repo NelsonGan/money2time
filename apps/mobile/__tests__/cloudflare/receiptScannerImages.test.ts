@@ -222,6 +222,8 @@ describe('existing receipt image endpoint', () => {
       ctx,
     );
     expect(noMeta.status).toBe(400);
+    // Not `invalid_json`, which would make the app upload it again as JSON.
+    expect(await noMeta.json()).toEqual({ error: 'invalid_multipart' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

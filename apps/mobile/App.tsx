@@ -1748,8 +1748,14 @@ function WidgetSnapshotSync() {
       const last = lastWrittenRef.current;
       const now = Date.now();
       if (last && last.json === json && now - last.at < WIDGET_SNAPSHOT_REWRITE_MS) return;
-      lastWrittenRef.current = { json, at: now };
-      void writeMoney2TimeWidgetSnapshot(snapshot).then(() => reloadMoney2TimeWidgets());
+      const written = { json, at: now };
+      lastWrittenRef.current = written;
+      void writeMoney2TimeWidgetSnapshot(snapshot)
+        .then(() => reloadMoney2TimeWidgets())
+        .catch(() => {
+          // Not written: the next build writes it again.
+          if (lastWrittenRef.current === written) lastWrittenRef.current = null;
+        });
     };
     // A trailing delay, so the walk lands after a save's own frames (and a
     // burst of writes, like a sync pull, builds once) rather than in them.
@@ -1757,10 +1763,17 @@ function WidgetSnapshotSync() {
     const runNow = () => {
       if (timer) clearTimeout(timer);
       timer = null;
+      handle?.cancel();
       pendingBuildRef.current = null;
       buildSnapshot();
     };
     const stopWaiting = whenSplashHidden(() => {
+      // Already in the background (a write from a background task, a sync
+      // finishing late): the app may be suspended before a timer fires.
+      if (AppState.currentState !== 'active') {
+        runNow();
+        return;
+      }
       pendingBuildRef.current = runNow;
       timer = setTimeout(() => {
         timer = null;
