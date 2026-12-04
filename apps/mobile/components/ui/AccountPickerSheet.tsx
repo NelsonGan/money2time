@@ -171,6 +171,11 @@ function AccountPickerSections({
                       >
                         {acct.name}
                       </Text>
+                      {acct.note ? (
+                        <Text variant="caption" tone="muted" numberOfLines={1}>
+                          {acct.note}
+                        </Text>
+                      ) : null}
                       {balance ? (
                         <Text
                           variant="caption"

@@ -125,6 +125,7 @@ import { OnboardingFlow } from '~/features/onboarding/screens';
 import { AutomationTagHost, LocationsOfferHost, SpendingMapScreen } from '~/features/places';
 import { ReimbursementsScreen } from '~/features/reimbursements/screens/ReimbursementsScreen';
 import { ReviewPrePromptSheet } from '~/features/reviewPrompt/components/ReviewPrePromptSheet';
+import { BillDueReminderSync } from '~/features/settings/components/BillDueReminderSync';
 import { BiometricLockGate } from '~/features/settings/components/BiometricLockGate';
 import { CloudBackupPromptModal } from '~/features/settings/components/CloudBackupPromptModal';
 import { PaywallRepromptHost } from '~/features/settings/components/PaywallRepromptHost';
@@ -3429,6 +3430,7 @@ function AppContent() {
       <AutoLogSync />
       <PaymentAlertSync />
       <ScreenshotScanSync />
+      <BillDueReminderSync />
       <NavigationContainer
         key={`locale:${navigationLocaleKey}`}
         ref={navigationRef}

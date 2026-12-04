@@ -1916,6 +1916,7 @@ const nl = {
       column_interval: 'Interval',
       column_next_run: 'Volgende keer',
       column_end_date: 'Einddatum',
+      column_receipt: 'Bon',
       column_active: 'Actief',
       value_yes: 'Ja',
       value_no: 'Nee',
@@ -2312,6 +2313,8 @@ const nl = {
     edit_account: 'Rekening bewerken',
     account_name: 'Rekeningnaam',
     account_name_placeholder: 'Dagelijkse portemonnee',
+    note_label: 'Notitie',
+    note_placeholder: 'Optioneel, bijv. van wie de rekening is',
     account_group: 'Rekeninggroep',
     include_in_totals: 'Opnemen in totalen',
     include_in_totals_hint: 'Verborgen rekeningen worden uitgesloten van het totaalsaldo.',
@@ -2324,6 +2327,8 @@ const nl = {
     archive_action: 'Rekening archiveren',
     archive_hint:
       'Verbergt hem uit je rekeningen en de rekeningkeuze. Zijn transacties blijven, en zijn terugkerende boekingen worden gepauzeerd.',
+    hide_net_assets: 'Nettovermogen verbergen',
+    show_net_assets: 'Nettovermogen tonen',
     show_balances: 'Saldi tonen',
     type: 'Type',
     statement_day: 'Afschriftdag',
@@ -2720,6 +2725,10 @@ const nl = {
       description:
         'Ontvang een melding wanneer terugkerende transacties automatisch worden aangemaakt.',
     },
+    bill_due: {
+      label: 'Kaartafschrijving',
+      description: 'Een herinnering de dag voordat een creditcardrekening betaald moet zijn.',
+    },
     weekly_review: {
       title: 'Wekelijkse terugblik',
       label: 'Wekelijkse terugblik',
@@ -2772,6 +2781,8 @@ const nl = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Je terugkerende transactie is automatisch vastgelegd.',
       recurring_body_with_hours: 'Automatisch vastgelegd. Dat is {{hours}} van je werk.',
+      bill_due_title: 'Rekening van {{name}} morgen te betalen',
+      bill_due_body: '{{amount}} betalen vóór {{date}}.',
       live_earnings_title: 'Klaar om in te klokken?',
       live_earnings_body: 'Tik om je live verdienklok te starten.',
       live_earnings_started_title: 'Live verdiensten gestart',
@@ -3420,6 +3431,7 @@ const nl = {
     count_as_expense_hint:
       'Uit: te vergoeden uitgaven en hun terugbetalingen blijven buiten de uitgaventotalen.',
     pending_title: 'Wacht op terugbetaling',
+    export_label: 'Openstaande declaraties exporteren als spreadsheet',
     settled_title: 'Terugbetaald',
     settings_title: 'Instellingen voor vergoedingen',
     empty_title: 'Niets terug te vorderen',

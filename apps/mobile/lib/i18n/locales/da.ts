@@ -1901,6 +1901,7 @@ const da = {
       column_interval: 'Interval',
       column_next_run: 'Næste kørsel',
       column_end_date: 'Slutdato',
+      column_receipt: 'Kvittering',
       column_active: 'Aktiv',
       value_yes: 'Ja',
       value_no: 'Nej',
@@ -2294,6 +2295,8 @@ const da = {
     edit_account: 'Rediger konto',
     account_name: 'Kontonavn',
     account_name_placeholder: 'Daglig pung',
+    note_label: 'Note',
+    note_placeholder: 'Valgfrit, fx hvis konto det er',
     account_group: 'Kontogruppe',
     include_in_totals: 'Inkludér i totaler',
     include_in_totals_hint: 'Skjulte konti er udelukket fra den samlede saldo.',
@@ -2306,6 +2309,8 @@ const da = {
     archive_action: 'Arkivér konto',
     archive_hint:
       'Skjuler den fra dine konti og kontovælgere. Dens transaktioner bevares, og dens faste poster sættes på pause.',
+    hide_net_assets: 'Skjul nettoformue',
+    show_net_assets: 'Vis nettoformue',
     show_balances: 'Vis saldoer',
     type: 'Type',
     statement_day: 'Kontoudtogsdag',
@@ -2695,6 +2700,10 @@ const da = {
       label: 'Automatiske opkrævningsadvarsler',
       description: 'Få besked, når tilbagevendende transaktioner oprettes automatisk.',
     },
+    bill_due: {
+      label: 'Kortregning forfalder',
+      description: 'En påmindelse dagen før en kreditkortregning forfalder.',
+    },
     weekly_review: {
       title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',
@@ -2746,6 +2755,8 @@ const da = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Din tilbagevendende transaktion blev registreret automatisk.',
       recurring_body_with_hours: 'Registreret automatisk. Det svarer til {{hours}} af dit arbejde.',
+      bill_due_title: '{{name}}-regningen forfalder i morgen',
+      bill_due_body: '{{amount}} skal betales senest {{date}}.',
       live_earnings_title: 'Klar til at stemple ind?',
       live_earnings_body: 'Tryk for at starte dit live-lønur.',
       live_earnings_started_title: 'Live-indtjening er startet',
@@ -3385,6 +3396,7 @@ const da = {
     count_as_expense_hint:
       'Fra: refunderbare udgifter og deres tilbagebetalinger holdes ude af udgiftstallene.',
     pending_title: 'Venter på at komme tilbage',
+    export_label: 'Eksportér ventende krav som regneark',
     settled_title: 'Betalt tilbage',
     settings_title: 'Indstillinger for refusion',
     empty_title: 'Intet at kræve tilbage',

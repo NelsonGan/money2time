@@ -1922,6 +1922,7 @@ const de = {
       column_interval: 'Intervall',
       column_next_run: 'Nächste Ausführung',
       column_end_date: 'Enddatum',
+      column_receipt: 'Beleg',
       column_active: 'Aktiv',
       value_yes: 'Ja',
       value_no: 'Nein',
@@ -2321,6 +2322,8 @@ const de = {
     edit_account: 'Konto bearbeiten',
     account_name: 'Kontoname',
     account_name_placeholder: 'Geldbörse',
+    note_label: 'Notiz',
+    note_placeholder: 'Optional, z. B. wem das Konto gehört',
     account_group: 'Kontogruppe',
     include_in_totals: 'In Gesamtsummen einbeziehen',
     include_in_totals_hint: 'Ausgeblendete Konten werden vom Gesamtsaldo ausgeschlossen.',
@@ -2333,6 +2336,8 @@ const de = {
     archive_action: 'Konto archivieren',
     archive_hint:
       'Blendet es in deinen Konten und der Kontoauswahl aus. Seine Buchungen bleiben, und seine wiederkehrenden Buchungen werden pausiert.',
+    hide_net_assets: 'Nettovermögen ausblenden',
+    show_net_assets: 'Nettovermögen anzeigen',
     show_balances: 'Salden anzeigen',
     type: 'Typ',
     statement_day: 'Abrechnungstag',
@@ -2726,6 +2731,10 @@ const de = {
       description:
         'Erhalte eine Benachrichtigung, wenn wiederkehrende Transaktionen automatisch erstellt werden.',
     },
+    bill_due: {
+      label: 'Kartenrechnung fällig',
+      description: 'Eine Erinnerung am Tag bevor eine Kreditkartenrechnung fällig ist.',
+    },
     weekly_review: {
       title: 'Wochenrückblick',
       label: 'Wochenrückblick',
@@ -2778,6 +2787,8 @@ const de = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Deine wiederkehrende Transaktion wurde automatisch erfasst.',
       recurring_body_with_hours: 'Automatisch erfasst. Das entspricht {{hours}} deiner Arbeit.',
+      bill_due_title: '{{name}}-Rechnung morgen fällig',
+      bill_due_body: '{{amount}} bis {{date}} bezahlen.',
       live_earnings_title: 'Bereit einzustempeln?',
       live_earnings_body: 'Tippe, um deine Live-Verdienstuhr zu starten.',
       live_earnings_started_title: 'Live-Verdienst gestartet',
@@ -3430,6 +3441,7 @@ const de = {
     count_as_expense_hint:
       'Aus: erstattungsfähige Ausgaben und ihre Rückzahlungen bleiben aus den Ausgabensummen heraus.',
     pending_title: 'Wartet auf Rückzahlung',
+    export_label: 'Offene Erstattungen als Tabelle exportieren',
     settled_title: 'Zurückgezahlt',
     settings_title: 'Erstattungseinstellungen',
     empty_title: 'Nichts zurückzufordern',

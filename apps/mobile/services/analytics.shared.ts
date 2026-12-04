@@ -220,6 +220,8 @@ export const GA4_ONLY_EVENTS = {
   REIMBURSEMENT_MARKED_PAID: 'Reimbursement Marked Paid',
   REIMBURSEMENT_REOPENED: 'Reimbursement Reopened',
   REIMBURSEMENT_COUNT_SETTING_CHANGED: 'Reimbursement Count Setting Changed',
+  /** The pending reimbursements were exported as a spreadsheet to share. */
+  REIMBURSEMENTS_EXPORTED: 'Reimbursements Exported',
 
   // Accounts
   ACCOUNT_CREATED: 'Account Created',

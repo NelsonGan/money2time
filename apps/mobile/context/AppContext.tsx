@@ -124,6 +124,10 @@ import {
   countsTowardSpending,
   NO_REIMBURSEMENT,
 } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  forgetScheduledBillDueReminders,
+  syncBillDueReminders,
+} from '~/features/settings/billDueReminders';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -937,6 +941,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   toggleDisplayMode: () => void;
   /** Flip the assets-page eye (settings.hideAccountBalances), from the stored value. */
   toggleHideAccountBalances: () => void;
+  /** Flip the Net Assets card's own eye (settings.hideNetAssets), from the stored value. */
+  toggleHideNetAssets: () => void;
   canUseTimeDisplayMode: boolean;
 
   getAccountById: (id: string) => Account | undefined;
@@ -4260,6 +4266,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             };
           }
         }
+        // A new account alone (a bulk edit) keeps the amount and its currency,
+        // but the account-currency value is frozen against the old account:
+        // freeze it again for the new one, as an amount change does above.
+        if (
+          !affectsSnapshot &&
+          currentTransaction &&
+          typeof normalizedInput.accountId === 'string' &&
+          normalizedInput.accountId !== currentTransaction.accountId &&
+          !('accountAmount' in normalizedInput) &&
+          (effectiveType === 'expense' || effectiveType === 'income')
+        ) {
+          const nextAccountId = normalizedInput.accountId;
+          const acctCurrency =
+            accounts.find((a) => a.id === nextAccountId)?.currency ?? reportingCurrencyRef.current;
+          normalizedInput = {
+            ...normalizedInput,
+            accountAmount:
+              currentTransaction.currency !== acctCurrency
+                ? convert(
+                    currentTransaction.amount,
+                    currentTransaction.currency,
+                    acctCurrency,
+                    rateTableRef.current,
+                  ).value
+                : null,
+          };
+        }
         // The place as the row will store it (cleared on a change to a
         // transfer, never half), so the list matches the database.
         normalizedInput = withNormalizedLocation(normalizedInput);
@@ -7542,6 +7575,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, [refreshSettings, runMutation]);
 
+  const toggleHideNetAssets = useCallback(() => {
+    const next = !settingsRepository.get().hideNetAssets;
+    runMutation(
+      () => {
+        settingsRepository.updateSettings({ hideNetAssets: next });
+      },
+      { refresh: refreshSettings },
+    );
+  }, [refreshSettings, runMutation]);
+
   const toggleDisplayMode = useCallback(() => {
     const current = settingsRepository.get();
     if (current.displayMode === 'money' && !canUseTimeDisplayMode) {
@@ -7594,6 +7637,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const merged: NotificationPreferences = {
           dailyCheckin: { ...previous.dailyCheckin, ...updates.dailyCheckin },
           recurringAlert: { ...previous.recurringAlert, ...updates.recurringAlert },
+          billDue: { ...previous.billDue, ...updates.billDue },
           weeklyReview: { ...previous.weeklyReview, ...updates.weeklyReview },
           monthlyReview: { ...previous.monthlyReview, ...updates.monthlyReview },
           // Normalized on write as well as on read, so a caller cannot store a
@@ -8340,6 +8384,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Its receipts, covers and logos are orphans now, unless another ledger
         // still uses them (copied accounts share their logos).
         runDeferredWrite(() => runUserAssetGc());
+        // Its cards' bill reminders go with it.
+        syncBillDueReminders(ledgerId, [], false).catch((error: unknown) =>
+          reportError(error, { scope: 'notifications' }),
+        );
         void trackEvent(AnalyticsEvents.LEDGER_DELETED);
       };
       if (ledgerId !== getActiveLedgerId()) {
@@ -8371,8 +8419,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runUserAssetGc();
     });
     resetAutomationCaptureData(historyUserId);
-    // Cancels the trial reminder too: forget it so the next Pro sync puts it back.
+    // Cancels the trial and card bill reminders too: forget them so the next
+    // syncs put them back.
     forgetScheduledTrialReminder();
+    forgetScheduledBillDueReminders();
     void cancelAllNotifications();
     void trackEvent(AnalyticsEvents.DATA_RESET, { scope: 'all' });
     void flushAnalytics();
@@ -8728,6 +8778,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             deleteWageConfigForMonth,
             toggleDisplayMode,
             toggleHideAccountBalances,
+            toggleHideNetAssets,
             canUseTimeDisplayMode,
             getAccountById,
             getCategoryById,
@@ -8885,6 +8936,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteWageConfigForMonth,
       toggleDisplayMode,
       toggleHideAccountBalances,
+      toggleHideNetAssets,
       canUseTimeDisplayMode,
       getAccountById,
       getCategoryById,

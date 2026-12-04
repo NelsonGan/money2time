@@ -1905,6 +1905,7 @@ const id = {
       column_interval: 'Interval',
       column_next_run: 'Jadwal berikutnya',
       column_end_date: 'Tanggal berakhir',
+      column_receipt: 'Struk',
       column_active: 'Aktif',
       value_yes: 'Ya',
       value_no: 'Tidak',
@@ -2301,6 +2302,8 @@ const id = {
     edit_account: 'Edit Akun',
     account_name: 'Nama akun',
     account_name_placeholder: 'Dompet Harian',
+    note_label: 'Catatan',
+    note_placeholder: 'Opsional, mis. milik siapa akun ini',
     account_group: 'Grup akun',
     include_in_totals: 'Sertakan dalam total',
     include_in_totals_hint: 'Akun yang disembunyikan dikecualikan dari total saldo.',
@@ -2313,6 +2316,8 @@ const id = {
     archive_action: 'Arsipkan akun',
     archive_hint:
       'Menyembunyikannya dari akun dan pemilih akun. Transaksinya tetap tersimpan, dan transaksi berulangnya dijeda.',
+    hide_net_assets: 'Sembunyikan aset bersih',
+    show_net_assets: 'Tampilkan aset bersih',
     show_balances: 'Tampilkan saldo',
     type: 'Jenis',
     statement_day: 'Tanggal rekening koran',
@@ -2703,6 +2708,10 @@ const id = {
       label: 'Peringatan tagihan otomatis',
       description: 'Dapatkan notifikasi saat transaksi berulang dibuat otomatis.',
     },
+    bill_due: {
+      label: 'Tagihan kartu jatuh tempo',
+      description: 'Pengingat sehari sebelum tagihan kartu kredit jatuh tempo.',
+    },
     weekly_review: {
       title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',
@@ -2754,6 +2763,8 @@ const id = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Transaksi berulangmu dicatat secara otomatis.',
       recurring_body_with_hours: 'Dicatat otomatis. Itu setara dengan {{hours}} kerjamu.',
+      bill_due_title: 'Tagihan {{name}} jatuh tempo besok',
+      bill_due_body: 'Bayar {{amount}} paling lambat {{date}}.',
       live_earnings_title: 'Siap mulai bekerja?',
       live_earnings_body: 'Ketuk untuk memulai jam penghasilan langsungmu.',
       live_earnings_started_title: 'Penghasilan langsung dimulai',
@@ -3397,6 +3408,7 @@ const id = {
     count_as_expense_hint:
       'Nonaktif: pengeluaran yang akan diganti dan uang kembalinya tidak masuk ke total pengeluaran.',
     pending_title: 'Menunggu kembali',
+    export_label: 'Ekspor klaim tertunda sebagai spreadsheet',
     settled_title: 'Sudah diganti',
     settings_title: 'Pengaturan penggantian',
     empty_title: 'Tidak ada yang perlu ditagih',

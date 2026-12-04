@@ -190,6 +190,12 @@ export function AccountsView() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[14px] font-bold text-foreground">{account.name}</p>
                           <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-foreground-soft">
+                            {account.note ? (
+                              <>
+                                <span className="max-w-full truncate">{account.note}</span>
+                                <span aria-hidden>·</span>
+                              </>
+                            ) : null}
                             {accountType(account.type)}
                             {account.currency !== model.currency ? <Pill>{account.currency}</Pill> : null}
                             {!account.includeInTotals ? <Pill>{t("notInTotals")}</Pill> : null}

@@ -1907,6 +1907,7 @@ const ms = {
       column_interval: 'Selang',
       column_next_run: 'Larian seterusnya',
       column_end_date: 'Tarikh tamat',
+      column_receipt: 'Resit',
       column_active: 'Aktif',
       value_yes: 'Ya',
       value_no: 'Tidak',
@@ -2302,6 +2303,8 @@ const ms = {
     edit_account: 'Edit Akaun',
     account_name: 'Nama akaun',
     account_name_placeholder: 'Dompet Harian',
+    note_label: 'Nota',
+    note_placeholder: 'Pilihan, cth. akaun siapa',
     account_group: 'Kumpulan akaun',
     include_in_totals: 'Sertakan dalam jumlah',
     include_in_totals_hint: 'Akaun tersembunyi dikecualikan dari jumlah baki.',
@@ -2314,6 +2317,8 @@ const ms = {
     archive_action: 'Arkibkan akaun',
     archive_hint:
       'Menyembunyikannya daripada akaun dan pemilih akaun. Transaksinya kekal, dan catatan berulangnya dijeda.',
+    hide_net_assets: 'Sembunyikan aset bersih',
+    show_net_assets: 'Tunjukkan aset bersih',
     show_balances: 'Tunjukkan baki',
     type: 'Jenis',
     statement_day: 'Hari penyata',
@@ -2707,6 +2712,10 @@ const ms = {
       label: 'Makluman caj automatik',
       description: 'Dapatkan pemberitahuan apabila transaksi berulang dibuat secara automatik.',
     },
+    bill_due: {
+      label: 'Bil kad perlu dibayar',
+      description: 'Peringatan sehari sebelum bil kad kredit perlu dibayar.',
+    },
     weekly_review: {
       title: 'Semakan Mingguan',
       label: 'Semakan mingguan',
@@ -2758,6 +2767,8 @@ const ms = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Transaksi berulang anda direkodkan secara automatik.',
       recurring_body_with_hours: 'Direkodkan secara automatik. Ia bersamaan {{hours}} kerja anda.',
+      bill_due_title: 'Bil {{name}} perlu dibayar esok',
+      bill_due_body: '{{amount}} perlu dibayar sebelum {{date}}.',
       live_earnings_title: 'Sedia untuk mula bekerja?',
       live_earnings_body: 'Ketik untuk memulakan jam pendapatan langsung anda.',
       live_earnings_started_title: 'Pendapatan langsung bermula',
@@ -3403,6 +3414,7 @@ const ms = {
     count_as_expense_hint:
       'Apabila dimatikan, perbelanjaan yang boleh dituntut dan wang pulangnya tidak masuk ke jumlah perbelanjaan.',
     pending_title: 'Menunggu dibayar balik',
+    export_label: 'Eksport tuntutan tertunda sebagai hamparan',
     settled_title: 'Sudah dibayar balik',
     settings_title: 'Tetapan bayaran balik',
     empty_title: 'Tiada apa untuk dituntut',

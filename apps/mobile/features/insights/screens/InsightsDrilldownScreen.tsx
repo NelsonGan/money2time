@@ -39,6 +39,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
@@ -776,6 +777,10 @@ export function InsightsDrilldownScreen({
     if (hasExpense) types.push('expense');
     return types;
   }, [payloadTransactionById, selectedTransactionIds]);
+  const selectionCanChangeAccount = useMemo(
+    () => selectedTransactionIds.some((id) => canBulkChangeAccount(payloadTransactionById.get(id))),
+    [payloadTransactionById, selectedTransactionIds],
+  );
   const duplicableSelectedTransactions = useMemo(
     () => selectDuplicableTransactions(displayedTransactions, selectedTransactionIds),
     [displayedTransactions, selectedTransactionIds],
@@ -797,10 +802,8 @@ export function InsightsDrilldownScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      const updates = buildBulkUpdateInputs(
-        selectedTransactionIds,
-        changes,
-        (id) => payloadTransactionById.get(id)?.type,
+      const updates = buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+        payloadTransactionById.get(id),
       );
       if (updates.length > 0) {
         updateTransactionsBulk(updates);
@@ -1321,6 +1324,7 @@ export function InsightsDrilldownScreen({
         visible={showBulkUpdate}
         selectedCount={selectedTransactionCount}
         categoryTypes={selectionCategoryTypes}
+        offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
         onApply={handleApplyBulkUpdate}
       />

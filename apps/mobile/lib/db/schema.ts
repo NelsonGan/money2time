@@ -6,6 +6,9 @@ export const accountsTable = sqliteTable('accounts', {
   // purpose, so every insert must name its ledger (lib/db/ledgerScope.ts).
   ledgerId: text('ledger_id').notNull(),
   name: text('name').notNull(),
+  // A short line shown under the name (migration 101), e.g. whose account it
+  // is in a shared ledger. Null = none.
+  note: text('note'),
   sortOrder: integer('sort_order').notNull().default(0),
   type: text('type').notNull(),
   accountGroup: text('account_group'),
@@ -325,6 +328,9 @@ export const settingsTable = sqliteTable('settings', {
   hideAccountBalances: integer('hide_account_balances', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // Whether the Accounts page masks only its Net Assets card (the card's own
+  // eye). Off by default.
+  hideNetAssets: integer('hide_net_assets', { mode: 'boolean' }).notNull().default(false),
   // Whether entries a recurring rule made get a tinted background in the
   // transaction lists. Off by default.
   highlightRecurringTransactions: integer('highlight_recurring_transactions', { mode: 'boolean' })

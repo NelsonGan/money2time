@@ -1888,6 +1888,7 @@ const hi = {
       column_interval: 'अंतराल',
       column_next_run: 'अगली बार',
       column_end_date: 'समाप्ति तिथि',
+      column_receipt: 'रसीद',
       column_active: 'सक्रिय',
       value_yes: 'हाँ',
       value_no: 'नहीं',
@@ -2277,6 +2278,8 @@ const hi = {
     edit_account: 'खाता संपादित करें',
     account_name: 'खाते का नाम',
     account_name_placeholder: 'दैनिक वॉलेट',
+    note_label: 'नोट',
+    note_placeholder: 'वैकल्पिक, जैसे यह खाता किसका है',
     account_group: 'खाता समूह',
     include_in_totals: 'कुल में शामिल करें',
     include_in_totals_hint: 'छुपे खाते कुल बैलेंस में नहीं आते।',
@@ -2289,6 +2292,8 @@ const hi = {
     archive_action: 'खाता आर्काइव करें',
     archive_hint:
       'इसे आपके खातों और खाता चयन से छिपाता है। इसके लेन-देन बने रहते हैं, और इसकी आवर्ती प्रविष्टियाँ रोक दी जाती हैं।',
+    hide_net_assets: 'कुल संपत्ति छिपाएँ',
+    show_net_assets: 'कुल संपत्ति दिखाएँ',
     show_balances: 'बैलेंस दिखाएं',
     type: 'प्रकार',
     statement_day: 'स्टेटमेंट तारीख',
@@ -2677,6 +2682,10 @@ const hi = {
       label: 'ऑटो-चार्ज अलर्ट',
       description: 'जब आवर्ती लेनदेन स्वचालित रूप से बनाए जाएं तब सूचना पाएं।',
     },
+    bill_due: {
+      label: 'कार्ड बिल देय',
+      description: 'क्रेडिट कार्ड बिल देय होने से एक दिन पहले रिमाइंडर।',
+    },
     weekly_review: {
       title: 'साप्ताहिक समीक्षा',
       label: 'साप्ताहिक समीक्षा',
@@ -2728,6 +2737,8 @@ const hi = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'आपका आवर्ती लेनदेन अपने आप दर्ज हो गया।',
       recurring_body_with_hours: 'अपने आप दर्ज हो गया। यह आपके काम के {{hours}} के बराबर है।',
+      bill_due_title: '{{name}} का बिल कल देय है',
+      bill_due_body: '{{date}} तक {{amount}} चुकाना है।',
       live_earnings_title: 'काम शुरू करें?',
       live_earnings_body: 'लाइव कमाई की घड़ी शुरू करने के लिए टैप करें।',
       live_earnings_started_title: 'लाइव कमाई शुरू हुई',
@@ -3368,6 +3379,7 @@ const hi = {
     count_as_expense_hint:
       'बंद होने पर प्रतिपूर्ति वाले खर्च और उनकी वापसी खर्च के जोड़ से बाहर रहते हैं।',
     pending_title: 'वापसी का इंतज़ार',
+    export_label: 'लंबित दावों को स्प्रेडशीट के रूप में एक्सपोर्ट करें',
     settled_title: 'वापस मिल गया',
     settings_title: 'प्रतिपूर्ति सेटिंग',
     empty_title: 'वापस माँगने को कुछ नहीं',

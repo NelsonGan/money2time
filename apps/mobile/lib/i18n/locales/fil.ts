@@ -1921,6 +1921,7 @@ const fil = {
       column_interval: 'Agwat',
       column_next_run: 'Susunod na takbo',
       column_end_date: 'Petsa ng pagtatapos',
+      column_receipt: 'Resibo',
       column_active: 'Aktibo',
       value_yes: 'Oo',
       value_no: 'Hindi',
@@ -2317,6 +2318,8 @@ const fil = {
     edit_account: 'I-edit ang Account',
     account_name: 'Pangalan ng account',
     account_name_placeholder: 'Pang-araw-araw na Wallet',
+    note_label: 'Tala',
+    note_placeholder: 'Opsyonal, hal. kung kaninong account ito',
     account_group: 'Grupo ng account',
     include_in_totals: 'Isama sa kabuuan',
     include_in_totals_hint: 'Ang mga nakatagong account ay hindi kasama sa kabuuang balanse.',
@@ -2329,6 +2332,8 @@ const fil = {
     archive_action: 'I-archive ang account',
     archive_hint:
       'Itinatago ito sa iyong mga account at pagpili ng account. Nananatili ang mga transaksyon nito, at naka-pause ang mga paulit-ulit na entry nito.',
+    hide_net_assets: 'Itago ang net assets',
+    show_net_assets: 'Ipakita ang net assets',
     show_balances: 'Ipakita ang mga balanse',
     type: 'Uri',
     statement_day: 'Araw ng statement',
@@ -2722,6 +2727,10 @@ const fil = {
       label: 'Mga alerto sa auto-charge',
       description: 'Maabisuhan kapag awtomatikong ginagawa ang mga paulit-ulit na transaksyon.',
     },
+    bill_due: {
+      label: 'Bayarin sa card',
+      description: 'Paalala isang araw bago ang takdang bayad ng credit card.',
+    },
     weekly_review: {
       title: 'Lingguhang Review',
       label: 'Lingguhang review',
@@ -2774,6 +2783,8 @@ const fil = {
       recurring_body: 'Awtomatikong na-log ang iyong paulit-ulit na transaksyon.',
       recurring_body_with_hours:
         'Awtomatikong na-log. Katumbas iyan ng {{hours}} ng iyong trabaho.',
+      bill_due_title: 'Bukas ang takdang bayad ng {{name}}',
+      bill_due_body: '{{amount}} na babayaran bago mag-{{date}}.',
       live_earnings_title: 'Handa nang mag-clock in?',
       live_earnings_body: 'I-tap para simulan ang live na orasan ng kita mo.',
       live_earnings_started_title: 'Nagsimula na ang live na kita',
@@ -3429,6 +3440,7 @@ const fil = {
     count_as_expense_hint:
       'Naka-off: hindi kasama sa kabuuang gastos ang mga ire-reimburse at ang perang babalik.',
     pending_title: 'Hinihintay pang bumalik',
+    export_label: 'I-export ang mga nakabinbing claim bilang spreadsheet',
     settled_title: 'Nabayaran na',
     settings_title: 'Mga setting ng reimbursement',
     empty_title: 'Walang sisingilin pabalik',

@@ -7,6 +7,8 @@
 
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
+import type { BillDueReminderRequest } from './notifications.shared';
+
 export * from './notifications.shared';
 
 export interface SyncNotificationOptions {
@@ -79,6 +81,11 @@ export async function scheduleLiveEarningsStart(
 ): Promise<void> {}
 
 export async function cancelLiveEarningsStart(): Promise<void> {}
+
+export async function scheduleBillDueReminders(
+  _ledgerId: string,
+  _reminders: readonly BillDueReminderRequest[],
+): Promise<void> {}
 
 export async function cancelAllNotifications(): Promise<void> {}
 

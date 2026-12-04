@@ -1915,6 +1915,7 @@ const fr = {
       column_interval: 'Intervalle',
       column_next_run: 'Prochaine exécution',
       column_end_date: 'Date de fin',
+      column_receipt: 'Reçu',
       column_active: 'Actif',
       value_yes: 'Oui',
       value_no: 'Non',
@@ -2311,6 +2312,8 @@ const fr = {
     edit_account: 'Modifier le compte',
     account_name: 'Nom du compte',
     account_name_placeholder: 'Portefeuille quotidien',
+    note_label: 'Note',
+    note_placeholder: 'Facultatif, p. ex. à qui est le compte',
     account_group: 'Groupe de comptes',
     include_in_totals: 'Inclure dans les totaux',
     include_in_totals_hint: 'Les comptes masqués sont exclus du solde total.',
@@ -2323,6 +2326,8 @@ const fr = {
     archive_action: 'Archiver le compte',
     archive_hint:
       'Le masque de vos comptes et des sélecteurs de compte. Ses transactions sont conservées et ses opérations récurrentes sont mises en pause.',
+    hide_net_assets: 'Masquer le patrimoine net',
+    show_net_assets: 'Afficher le patrimoine net',
     show_balances: 'Afficher les soldes',
     type: 'Type',
     statement_day: 'Jour de relevé',
@@ -2718,6 +2723,10 @@ const fr = {
       label: 'Alertes de prélèvement auto',
       description: 'Soyez notifié quand des transactions récurrentes sont créées automatiquement.',
     },
+    bill_due: {
+      label: 'Échéance de carte',
+      description: "Un rappel la veille de l'échéance d'une carte de crédit.",
+    },
     weekly_review: {
       title: 'Bilan hebdomadaire',
       label: 'Bilan hebdomadaire',
@@ -2773,6 +2782,8 @@ const fr = {
       recurring_body: 'Votre transaction récurrente a été enregistrée automatiquement.',
       recurring_body_with_hours:
         'Enregistré automatiquement. Cela représente {{hours}} de votre travail.',
+      bill_due_title: 'Échéance {{name}} demain',
+      bill_due_body: '{{amount}} à régler avant le {{date}}.',
       live_earnings_title: 'Prêt à pointer ?',
       live_earnings_body: 'Touchez pour lancer votre compteur de gains en direct.',
       live_earnings_started_title: 'Gains en direct démarrés',
@@ -3424,6 +3435,7 @@ const fr = {
     count_as_expense_hint:
       'Désactivé, les dépenses remboursables et leurs remboursements restent hors des totaux de dépenses.',
     pending_title: 'En attente de retour',
+    export_label: 'Exporter les remboursements en attente en tableur',
     settled_title: 'Remboursé',
     settings_title: 'Réglages des remboursements',
     empty_title: 'Rien à réclamer',

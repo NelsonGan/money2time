@@ -785,10 +785,8 @@ export function AlbumDetailScreen({
         note: rest.note,
         category: albumCategoryKeyOfId(rest.expenseCategoryId) ?? undefined,
       });
-      const updates = buildBulkUpdateInputs(
-        selectedTransactionIds,
-        rest,
-        (id) => transactionById.get(id)?.type,
+      const updates = buildBulkUpdateInputs(selectedTransactionIds, rest, (id) =>
+        transactionById.get(id),
       ).filter(({ id }) => !groupBills.has(id));
       if (updates.length > 0) updateTransactionsBulk(updates);
       void triggerHaptic('success');

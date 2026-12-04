@@ -94,5 +94,7 @@
   "096_album_flag_icons.ts": "7d3be604dfed6a71ac8a85b290e87af348efdabf8d9cc65df77dbe82e2290fa5",
   "097_album_categories.ts": "94dae951b16fb2b126409caca2a9c25f756b6c176f201d2cf0c355d1f27a3617",
   "098_transaction_locations.ts": "3c441cf159f329316a473a5a305cb1447340ced2aee8cae095233818a7543dec",
-  "099_balance_covering_indexes.ts": "126b986c164a5fd278e5a552730b05679695e4552f4bd8e4c638fc95e710bdde"
+  "099_balance_covering_indexes.ts": "126b986c164a5fd278e5a552730b05679695e4552f4bd8e4c638fc95e710bdde",
+  "100_hide_net_assets.ts": "38f8d4bcba75ed5c1a0270863f0af6580564308f7cf454e9d7c2f7a6c53be69d",
+  "101_account_note.ts": "183a9cb5cf01329b5b874b2dd0e7dc2150532de8a975457104336afd7887b678"
 }

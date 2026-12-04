@@ -13,6 +13,9 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   recurringAlert: {
     enabled: true,
   },
+  billDue: {
+    enabled: true,
+  },
   weeklyReview: {
     enabled: true,
     hour: 10,
@@ -36,6 +39,30 @@ export const MONTHLY_REVIEW_ID = 'm2t-monthly-review';
 export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
+/**
+ * Card bill reminders are one notification per card,
+ * `m2t-bill-due-<ledgerId>:<accountId>`. A sync sees only the open ledger's
+ * cards, so it finds and cancels that ledger's stale ones by the ledger's
+ * prefix and leaves every other ledger's reminders alone.
+ */
+const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
+
+export function billDueLedgerPrefix(ledgerId: string): string {
+  return `${BILL_DUE_ID_PREFIX}${ledgerId}:`;
+}
+
+export function billDueReminderId(ledgerId: string, accountId: string): string {
+  return `${billDueLedgerPrefix(ledgerId)}${accountId}`;
+}
+
+/** One card's bill reminder, ready to schedule. */
+export interface BillDueReminderRequest {
+  accountId: string;
+  date: Date;
+  title: string;
+  body: string;
+}
+
 /**
  * Retired identifier of the old "weekly summary" reminder, which the weekly
  * review replaced. Still cancelled on every sync so an install that scheduled
@@ -127,6 +154,7 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
   const defaults = DEFAULT_NOTIFICATION_PREFS;
   const dailyCheckin = isRecord(raw.dailyCheckin) ? raw.dailyCheckin : {};
   const recurringAlert = isRecord(raw.recurringAlert) ? raw.recurringAlert : {};
+  const billDue = isRecord(raw.billDue) ? raw.billDue : {};
   const legacyWeekly = isRecord(raw.weeklySummary) ? raw.weeklySummary : null;
   const weeklyReview = isRecord(raw.weeklyReview) ? raw.weeklyReview : (legacyWeekly ?? {});
   const monthlyReview = isRecord(raw.monthlyReview) ? raw.monthlyReview : {};
@@ -139,6 +167,11 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
     },
     recurringAlert: {
       enabled: asBoolean(recurringAlert.enabled, defaults.recurringAlert.enabled),
+    },
+    // Absent on every blob written before card bill reminders shipped, which
+    // reads as the default (on).
+    billDue: {
+      enabled: asBoolean(billDue.enabled, defaults.billDue.enabled),
     },
     weeklyReview: {
       // A legacy blob has no `weeklyReview.enabled`; fall through to the default.

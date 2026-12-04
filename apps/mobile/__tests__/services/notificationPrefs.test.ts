@@ -11,6 +11,20 @@ describe('DEFAULT_NOTIFICATION_PREFS', () => {
   });
 });
 
+describe('card bill reminders', () => {
+  it('are on by default, including for prefs stored before they existed', () => {
+    expect(DEFAULT_NOTIFICATION_PREFS.billDue.enabled).toBe(true);
+    expect(normalizeNotificationPrefs({ recurringAlert: { enabled: false } }).billDue).toEqual({
+      enabled: true,
+    });
+  });
+
+  it('keep a stored choice', () => {
+    expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
+    expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
+  });
+});
+
 describe('normalizeNotificationPrefs', () => {
   it('falls back to defaults for junk input', () => {
     expect(normalizeNotificationPrefs(null)).toEqual(DEFAULT_NOTIFICATION_PREFS);

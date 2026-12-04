@@ -132,6 +132,13 @@ export interface NotificationPreferences {
     enabled: boolean;
   };
   /**
+   * A reminder the day before a credit card's bill is due, for every card
+   * with a due date that still owes something (see `billDueReminderFor`).
+   */
+  billDue: {
+    enabled: boolean;
+  };
+  /**
    * Recap of the week that just closed. Fires on the first day of the week
    * (`settings.weekStartsOn`), so the period it reports on is always complete;
    * only the time of day is configurable here.
@@ -332,6 +339,8 @@ export interface UserSettings {
   showAccountPickerBalances: boolean;
   /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */
   hideAccountBalances: boolean;
+  /** Whether the Accounts page masks only its Net Assets card (the card's own eye). */
+  hideNetAssets: boolean;
   /**
    * Whether entries a recurring rule made (`isRecurringRunTransaction`) get a
    * tinted background in the transaction lists. Off by default.
@@ -465,6 +474,11 @@ export const DEFAULT_QUICK_ENTRY_PREFS: QuickEntryPrefs = {
 export interface Account {
   id: string;
   name: string;
+  /**
+   * A short line the user writes under the name, such as whose account it is
+   * in a ledger shared by two. Null or absent = none.
+   */
+  note?: string | null;
   sortOrder?: number;
   type: AccountType;
   accountGroup: string | null;
