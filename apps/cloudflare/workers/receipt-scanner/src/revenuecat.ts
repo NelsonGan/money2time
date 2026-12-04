@@ -14,9 +14,14 @@ const RC_BASE = 'https://api.revenuecat.com/v1/subscribers';
 // Pro entitlements change rarely, so cache them long (avoids a blocking round
 // trip per scan). Free results stay short so an upgrade is seen within a minute.
 const PRO_CACHE_TTL_MS = 60 * 60 * 1000;
+// Pro from the account ends when the phone signs out or the account loses
+// Pro, which nothing tells this Worker, so it is asked again sooner.
+const ACCOUNT_PRO_CACHE_TTL_MS = 5 * 60 * 1000;
 const FREE_CACHE_TTL_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
-const ACCOUNT_TIMEOUT_MS = 4000;
+// Longer than cloud-sync's own RevenueCat timeout (6 s), which it may wait on
+// to refresh a stale answer for the account's other phones.
+const ACCOUNT_TIMEOUT_MS = 8000;
 
 /** Where a Pro answer came from: the install's own purchase or its account. */
 export type ProSource = 'store' | 'account' | 'none';
@@ -33,11 +38,9 @@ export interface AccountProService {
 }
 
 // Whether the App User ID has Pro, its own or its account's, cached in D1 (1h
-// Pro, 60s free). Fails closed to isPro:false on any error.
-export async function getEntitlement(
-  appUserId: string,
-  env: Env,
-): Promise<EntitlementResult> {
+// its own Pro, 5 min the account's, 60s free). Fails closed to isPro:false on
+// any error.
+export async function getEntitlement(appUserId: string, env: Env): Promise<EntitlementResult> {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
   const now = Date.now();
   const cached = await db
@@ -46,19 +49,26 @@ export async function getEntitlement(
     .first<{ is_pro: number }>();
   if (cached) return { isPro: cached.is_pro === 1 };
 
-  const source: ProSource = (await fetchEntitlement(appUserId, env))
-    ? 'store'
-    : (await accountHasPro(appUserId, env))
-      ? 'account'
-      : 'none';
+  // Asked together, so a free phone waits for the slower of the two, not both.
+  const [store, account] = await Promise.all([
+    fetchEntitlement(appUserId, env),
+    accountHasPro(appUserId, env),
+  ]);
+  const source: ProSource = store ? 'store' : account ? 'account' : 'none';
   const isPro = source !== 'none';
+  const ttl =
+    source === 'store'
+      ? PRO_CACHE_TTL_MS
+      : source === 'account'
+        ? ACCOUNT_PRO_CACHE_TTL_MS
+        : FREE_CACHE_TTL_MS;
   await db
     .prepare(
       `INSERT INTO entitlement_cache (app_user_id, is_pro, expires_at)
        VALUES (?1, ?2, ?3)
        ON CONFLICT(app_user_id) DO UPDATE SET is_pro = ?2, expires_at = ?3`,
     )
-    .bind(appUserId, isPro ? 1 : 0, now + (isPro ? PRO_CACHE_TTL_MS : FREE_CACHE_TTL_MS))
+    .bind(appUserId, isPro ? 1 : 0, now + ttl)
     .run();
   return { isPro, source };
 }

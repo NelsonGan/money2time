@@ -92,7 +92,7 @@ const zh = {
     error_body: '读取该收据时出现问题。请重试。',
     limit_title: '已达扫描上限',
     limit_body: '你已达到每月 {{count}} 次收据扫描的上限。如需更高上限，请联系我们。',
-    pro_unconfirmed_body: '目前无法确认你的 Pro。请一分钟后再试。',
+    pro_unconfirmed_title: '无法确认 Pro，请重试',
     review_ready_title: '收据已可查看',
     review_ready_hint: '点按以核对并保存',
     logged_title: '支出已记录',

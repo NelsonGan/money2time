@@ -261,3 +261,27 @@ test('installHasAccountPro: a phone past the limit, idle or signed out does not 
   db.prepare('DELETE FROM account_phones WHERE app_user_id = ?').run(phone(3));
   assert.equal(await installHasAccountPro(env, phone(3)), false);
 });
+
+test('installHasAccountPro: a phone linked to another account gets nothing from this one', async (t) => {
+  const { db, env } = fixture(t, [phone(1)]);
+  db.prepare('INSERT INTO user VALUES (?, ?, ?, 1, NULL, ?, ?)').run(
+    'other',
+    'Other',
+    'other@example.test',
+    '2026-10-31',
+    '2026-10-31',
+  );
+  await checkInPhone(env, 'user', phone(1));
+  // Phone 2 joined this Pro account once (a sign-out that never reached the
+  // Worker left its row), then linked its own, since lapsed, purchase to another.
+  db.prepare('INSERT INTO account_phones VALUES (?, ?, ?, ?)').run(
+    'user',
+    phone(2),
+    Date.now(),
+    Date.now(),
+  );
+  db.prepare('INSERT INTO pro_links VALUES (?, ?, 0, ?)').run('other', phone(2), Date.now());
+  assert.equal(await installHasAccountPro(env, phone(2)), false);
+  // The phone's own status check agrees.
+  assert.equal((await checkInPhone(env, 'user', phone(2))).isPro, false);
+});

@@ -574,5 +574,6 @@ function errorTitle(job: ScanJob): string {
   if (job.error === 'empty') return I18n.t('receiptScan.empty_title');
   if (job.error === 'capacity') return I18n.t('receiptScan.busy_title');
   if (job.error === 'too_large') return I18n.t('receiptScan.too_large_title');
+  if (job.error === 'pro_unconfirmed') return I18n.t('receiptScan.pro_unconfirmed_title');
   return I18n.t('receiptScan.error_title');
 }

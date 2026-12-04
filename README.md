@@ -4041,7 +4041,7 @@ Every paywall entry point must pass its own source. Sources segment `Pro Paywall
 | `insights_trend`                                                                                                                                                                                                | Pro trend in Insights.                                                                                                                                                                                                  |
 | `accounts_transaction`                                                                                                                                                                                          | Upgrade action on the transaction-entry account limit, or the first foreground after Log Card Payment refused an Apple Pay payment because the free account limit blocks (see `autolog`).                               |
 | `accounts`, `categories`, `recurring`, `wage_entries`, `custom_logos`, `custom_item_images`, `subcurrencies`, `albums`, `items`, `budget_templates`, `receipts`, `split_bills`, `goals`, `loans`, `instalments` | Count-based free-tier gates in `useProGate`.                                                                                                                                                                            |
-| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits. A scan the Worker refuses for a phone the app counts as Pro shows an alert instead.                                                                                     |
+| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits. Not for a phone the app counts as Pro: its refused scan shows an error card.                                                                                            |
 | `autolog`                                                                                                                                                                                                       | The first foreground after Log Card Payment refused an Apple Pay payment because the 100 free auto-logs are used up; at most once every 20 hours (iOS).                                                                 |
 | `notification_ai`                                                                                                                                                                                               | AI auto-review on the notification review page: Upgrade once the 40 free reviews are used, turning the switch on with none left, or Get unlimited with Pro in its settings.                                             |
 | `album_categories`, `app_icon`, `custom_card_designs`, `custom_category_icons`, `custom_subscription_logos`, `icon_packs`, `live_earnings_auto_start`, `reimbursements`                                         | Pro-only feature gates (`album_categories`: a free user taps a shared album's Categories row, or an edit on its Categories page).                                                                                       |
@@ -5454,15 +5454,18 @@ can't be abused from the no-login app.
 **Pro through the account.** A phone signed in to a Cloud Sync account can be
 Pro with no entitlement of its own (the purchase is on the user's other
 phone, or a store Restore moved it there; see
-[Pro on every signed-in phone](#pro-on-every-signed-in-phone)). So when
-RevenueCat says an App User ID is not Pro, the Worker asks the cloud-sync
-Worker over the `CLOUD_SYNC_PRO` service binding (its `AccountPro` RPC
-entrypoint), which gives the same answer as the phone's own status check:
-signed in, data linked, the account Pro, and one of its 5 places. The combined
-answer goes in `entitlement_cache` like RevenueCat's (Pro for an hour, free
-for a minute), and the `entitlement` log line says where it came from
-(`proSource`: `store`, `account`, `none`, or `cached`). The binding failing or
-taking over 4 seconds counts as not Pro, as RevenueCat failing does. Before
+[Pro on every signed-in phone](#pro-on-every-signed-in-phone)). So beside
+RevenueCat the Worker asks the cloud-sync Worker, at the same time, over the
+`CLOUD_SYNC_PRO` service binding (its `AccountPro` RPC entrypoint), which gives
+the same answer as the phone's own status check: signed in, data linked, the
+account Pro, and one of its 5 places. The answer goes in `entitlement_cache`:
+the phone's own Pro for an hour, the account's for 5 minutes (a sign-out or the
+account losing Pro reaches this Worker no other way), free for a minute. The
+`entitlement` log line says where it came from (`proSource`: `store`,
+`account`, `none`, or `cached`). The binding failing or taking over 8 seconds
+counts as not Pro, as RevenueCat failing does. A refusal for a phone the app
+counts as Pro leaves the scan as an error card ("Couldn't confirm Pro, try
+again") and asks the account's Pro again, rather than opening a paywall. Before
 this (until December 2026), such a phone scanned as free: once its 20 scans
 were used, the app opened a paywall that itself said "You're on Pro".
 
@@ -6527,8 +6530,9 @@ Over RPC, with no route of its own: `AccountPro.installHasPro(appUserId)`
 `CLOUD_SYNC_PRO`. It answers whether an install gets Pro through the account
 it is signed in to, as `POST /v1/account/status` would (`installHasAccountPro`
 in `src/revenuecat.ts`: the account found from `account_phones`, which has an
-index on `app_user_id` for it), but read-only: it never links the install or
-marks it as seen. A named entrypoint is reachable only from a service binding
+index on `app_user_id` for it, and never one other than the account the App
+User ID is linked to in `pro_links`), but it never links the install or marks
+it as seen. A named entrypoint is reachable only from a service binding
 on this Cloudflare account.
 
 Shared ledgers ([Shared ledgers](#shared-ledgers)):

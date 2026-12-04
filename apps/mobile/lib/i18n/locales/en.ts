@@ -95,7 +95,7 @@ const en = {
     limit_title: 'Scan limit reached',
     limit_body:
       "You've reached your monthly limit of {{count}} receipt scans. Please contact us if you need a higher limit.",
-    pro_unconfirmed_body: 'Your Pro could not be confirmed just now. Please try again in a minute.',
+    pro_unconfirmed_title: "Couldn't confirm Pro, try again",
     review_ready_title: 'Receipt ready to review',
     review_ready_hint: 'Tap to check the details and save',
     logged_title: 'Expense logged',

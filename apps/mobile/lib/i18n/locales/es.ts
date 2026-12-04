@@ -96,8 +96,7 @@ const es = {
     limit_title: 'Límite de escaneos alcanzado',
     limit_body:
       'Has alcanzado tu límite mensual de {{count}} escaneos de recibos. Contáctanos si necesitas un límite mayor.',
-    pro_unconfirmed_body:
-      'No se pudo confirmar tu Pro ahora mismo. Vuelve a intentarlo en un minuto.',
+    pro_unconfirmed_title: 'No se pudo confirmar Pro, reinténtalo',
     review_ready_title: 'Recibo listo para revisar',
     review_ready_hint: 'Toca para revisar y guardar',
     logged_title: 'Gasto registrado',

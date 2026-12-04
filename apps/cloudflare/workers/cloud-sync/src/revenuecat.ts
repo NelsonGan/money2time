@@ -387,18 +387,26 @@ async function phoneProFromAccount(
 /**
  * Whether an install gets Pro through the account it is signed in to, for
  * other Workers (the receipt scanner) that know only its App User ID: the
- * same answer as the phone's own status check (`checkInPhoneDetailed`), but
- * read-only, so it never links the install or marks it as seen. An install
- * is in `account_phones` only once its data is linked to the account, and
- * leaves it when it signs out, so a sign-in alone never shares Pro.
+ * same answer as the phone's own status check (`checkInPhoneDetailed`), but it
+ * never links the install or marks it as seen (it may refresh the account's
+ * cached RevenueCat answers, as every check does). An install is in
+ * `account_phones` only once its data is linked to the account, and leaves it
+ * when it signs out, so a sign-in alone never shares Pro. An App User ID
+ * linked to one account (`pro_links`) gets nothing from another, as on the
+ * status check.
  */
 export async function installHasAccountPro(env: Env, appUserId: string): Promise<boolean> {
   if (!isValidAppUserId(appUserId)) return false;
-  const { results: accounts } = await env.AUTH_DB.prepare(
-    'SELECT user_id FROM account_phones WHERE app_user_id = ?1 LIMIT 5',
-  )
-    .bind(appUserId)
-    .all<{ user_id: string }>();
+  const [phoneRows, ownerRows] = await env.AUTH_DB.batch([
+    env.AUTH_DB.prepare('SELECT user_id FROM account_phones WHERE app_user_id = ?1 LIMIT 5').bind(
+      appUserId,
+    ),
+    env.AUTH_DB.prepare('SELECT user_id FROM pro_links WHERE app_user_id = ?1').bind(appUserId),
+  ]);
+  const owner = (ownerRows?.results as { user_id: string }[] | undefined)?.[0]?.user_id;
+  const accounts = ((phoneRows?.results as { user_id: string }[] | undefined) ?? []).filter(
+    (row) => !owner || row.user_id === owner,
+  );
   for (const { user_id: userId } of accounts) {
     const { proLinks, phones } = preloadedCheckInFromBatch(
       await env.AUTH_DB.batch(checkInStatements(env, '?1', userId, null)),

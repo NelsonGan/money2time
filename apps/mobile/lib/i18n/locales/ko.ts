@@ -94,7 +94,7 @@ const ko = {
     limit_title: '스캔 한도에 도달했습니다',
     limit_body:
       '이번 달 영수증 스캔 한도 {{count}}회에 도달했습니다. 한도를 늘리려면 문의해 주세요.',
-    pro_unconfirmed_body: '지금은 Pro를 확인할 수 없었습니다. 1분 후에 다시 시도해 주세요.',
+    pro_unconfirmed_title: 'Pro를 확인하지 못했어요. 다시 시도하세요',
     review_ready_title: '검토할 영수증 준비됨',
     review_ready_hint: '탭하여 확인하고 저장',
     logged_title: '지출이 기록됨',
