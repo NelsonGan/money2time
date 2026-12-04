@@ -15,6 +15,8 @@ export interface TaxCountryRules {
   /** ISO 3166-1 alpha-2. */
   code: string;
   currency: string;
+  /** Whether employers withhold income tax from pay (Malaysia's PCB: true; Singapore's GIRO/NOA: false). */
+  withholdsFromPay: boolean;
   /** The years of assessment a profile can be for, oldest first. */
   years: readonly TaxYearOption[];
   /**
@@ -41,16 +43,30 @@ export interface TaxCountryRules {
 export interface TaxCountryCopy {
   /** Tax withheld from pay (PCB / MTD). */
   withheld: string;
-  /** Instalments paid during the year (CP500). */
+  /** Instalments paid during the year (CP500 / GIRO). */
   instalments: string;
-  /** Where the income figures come from (the EA form). */
+  /** Where the income figures come from (the EA form / IR8A). */
   incomeHint: string;
   /** Salary prefilled from entries, to check against that source. */
   prefilled: string;
-  /** Shown when nothing withheld or paid is entered yet. */
+  /** Shown when nothing withheld or paid is entered yet (only when withholdsFromPay is true). */
   addPaid: string;
   /** A statement line's note: no receipt, use the statement. */
   statementHint: string;
+  /** The adjustments section's heading ("Donations & zakat" / "Donations & rebates"). */
+  adjustmentsSection: string;
+  /** Info tooltip for "Other taxable income". */
+  otherIncomeInfo: string;
+  /** Estimate row label for rebates ("Rebates & zakat" / "Rebates"). */
+  rebatesLabel: string;
+  /** Placeholder for a typed-in amount's description ("e.g. EPF statement" / "e.g. CPF statement"). */
+  amountPlaceholder: string;
+  /** Tax authority disclaimer on overview and filing screens. */
+  disclaimer: string;
+  /** Filing summary's non-reliefs section heading. */
+  summaryOther: string;
+  /** Filing summary's footer note. */
+  summaryFooter: string;
 }
 
 /** A country's rules and the app's setup questions for it. */

@@ -3445,13 +3445,17 @@ const da = {
     more_actions: 'Mere',
     hero: {
       refund: 'Anslået tilbagebetaling',
+      tax: 'Anslået skat',
       balance: 'Anslået restskat',
       even: 'Ikke mere at betale',
       detail: 'Skat at betale {{payable}} · Allerede betalt {{paid}}',
+      chargeable_detail: 'Skattepligtig indkomst {{chargeable}}',
       tax_saved: 'Sparet skat',
       add_income: 'Tilføj din indkomst for at se din tilbagebetaling.',
+      add_income_tax: 'Tilføj din indkomst for at se din anslåede skat.',
       add_income_action: 'Tilføj indkomst',
       locked: 'Se din anslåede tilbagebetaling med Pro.',
+      locked_tax: 'Se din anslåede skat med Pro.',
       unlock: 'Lås op',
       claimed: 'Fradraget',
     },
@@ -3465,6 +3469,7 @@ const da = {
       statements: 'Kontoudtog & indbetalinger',
       business: 'Erhverv & udlejning',
       adjustments: 'Gaver & zakat',
+      sg_adjustments: 'Gaver & nedslag',
     },
     automatic_badge: 'Automatisk',
     full_badge: 'Fuld',
@@ -3489,6 +3494,8 @@ const da = {
       automatic_hint: 'Dine svar giver dig dette fradrag. Du skal ikke gøre noget.',
       statement_hint:
         'Ingen kvittering nødvendig. Brug tallet fra dit kontoudtog eller din EA form.',
+      sg_statement_hint:
+        'Ingen kvittering nødvendig. Brug tallet fra din IR8A, dit CPF-udtog eller dit kontoudtog.',
       unconverted: 'Ikke i {{currency}}. Angiv det fradragne beløb.',
       part_claimed: 'Delvist fradraget',
       open_transaction: 'Åbn transaktion',
@@ -3502,6 +3509,8 @@ const da = {
       amount_label: 'Beløb i {{currency}}',
       description_label: 'Beskrivelse',
       description_placeholder: 'f.eks. EPF-udtog',
+      sg_description_placeholder: 'f.eks. CPF-udtog',
+      deduction_multiplier: '{{percent}}% skattefradrag: {{amount}}',
       once_two_years:
         'Kan fradrages én gang hvert andet år. Spring over, hvis du tog det sidste år.',
       once_in_window: 'Nogle af disse kan kun fradrages én gang over nogle få år.',
@@ -3517,7 +3526,10 @@ const da = {
     income: {
       title: 'Indkomst & betalt skat',
       prefilled: 'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din EA form.',
+      sg_prefilled:
+        'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din IR8A eller myTax Portal.',
       ea_hint: 'Brug tallene på din EA form og dine LHDN-udtog.',
+      sg_hint: 'Brug tallene på din IR8A og dine IRAS-udtog.',
       employment: 'Ansættelse',
       salary: 'Løn, bonus & tillæg',
       pcb: 'Indeholdt PCB / MTD',
@@ -3533,14 +3545,19 @@ const da = {
       other_income: 'Anden skattepligtig indkomst',
       other_info:
         'Royalties, renter, der ikke er skattefrie, og anden skattepligtig indkomst. Udelad malaysisk udbytte: det er skattefrit op til RM100,000 og beskattes med 2% over det. Bankrenter er skattefrie.',
+      sg_other_info:
+        'Royalties, skattepligtige renter, livrenter og anden skattepligtig indkomst. Udelad singaporeansk one-tier selskabsudbytte og bankrenter fra godkendte banker: de er skattefrie.',
       instalments: 'Betalte CP500-rater',
+      sg_paid: 'Allerede betalt skat / GIRO',
       estimate: 'Overslag',
       total_income: 'Samlet indkomst',
       donations: 'Gaver',
       reliefs: 'Fradrag',
+      reliefs_capped: 'Fradrag (loft på {{cap}})',
       chargeable: 'Skattepligtig indkomst',
       tax: 'Skat',
       rebates: 'Nedslag & zakat',
+      sg_rebates: 'Nedslag',
       already_paid: 'Allerede betalt',
       balance_to_pay: 'Restskat',
       refund: 'Tilbagebetaling',
@@ -3554,6 +3571,8 @@ const da = {
       title: 'Tjekliste til indberetning',
       form_be: 'Form BE: bosiddende uden erhvervsindkomst',
       form_b: 'Form B: bosiddende med erhvervsindkomst',
+      sg_form_b1: 'Form B1: bosiddende uden indkomst som selvstændig',
+      sg_form_b: 'Form B: selvstændig bosiddende',
       due: 'Indberet senest {{date}}',
       grace: 'e-Filing er som regel tilladt til {{date}}.',
       deadlines: 'Hvis LHDN har sendt dig en CP500',
@@ -3566,10 +3585,14 @@ const da = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Fradrag',
       summary_other: 'Indkomst, gaver og zakat',
+      sg_summary_other: 'Indkomst, gaver og nedslag',
       summary_total: 'Fradrag i alt',
       summary_footer: 'Overslag fra Money2Time. Tjek det mod din EA form og dine kontoudtog.',
+      sg_summary_footer: 'Overslag fra Money2Time. Tjek det mod din IR8A og dine IRAS-udtog.',
       disclaimer:
         'Kun overslag, efter LHDN-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.',
+      sg_disclaimer:
+        'Kun overslag, efter IRAS-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.',
       filed_on: 'Indberettet {{date}}',
       how_to_file: 'Sådan indberetter du',
       open_site: 'Åbn {{site}}',
@@ -3593,6 +3616,26 @@ const da = {
         'Med én arbejdsgiver hele året kan PCB være din endelige skat, hvis du ikke indberetter. Fradrag disse via din arbejdsgiver (Form TP1), eller indberet for at få dem og en eventuel tilbagebetaling.',
       e_invoice: 'Kvitteringer er nok til at fradrage. Du behøver ikke en e-faktura.',
       keep_records: 'Gem kvitteringer og kontoudtog i 7 år efter det år, du indberetter.',
+      sg_ir8a:
+        'IR8A-skema for {{year}}, eller tjek at din arbejdsgiver er med i IRAS Auto-Inclusion Scheme (AIS).',
+      sg_cpf_srs:
+        'Årlige CPF-udtog (obligatoriske indbetalinger og kontante indskud) og SRS-udtog fra din bank.',
+      sg_srs_insurance:
+        'SRS-indbetalingsudtog fra din bank og opgørelse over livsforsikringspræmier.',
+      sg_business:
+        'Regnskab over erhvervets indtægter og udgifter (2-linjers eller 4-linjers opgørelse) og dokumentation for obligatorisk MediSave.',
+      sg_rental:
+        'Lejekontrakter, modtagen leje og enten opgørelser over realkreditrenter (til IRASs 15% skønsmæssige udgiftsmulighed) eller alle kvitteringer for faktiske udgifter.',
+      sg_investments:
+        'Tjek om udbytte eller renter er skattepligtige. Singaporeansk one-tier udbytte og godkendte bankrenter er skattefrie.',
+      sg_spouse_split:
+        'Aftal med din ægtefælle, hvordan I fordeler Qualifying Child Relief, Parent Relief og Parenthood Tax Rebate.',
+      sg_nfs:
+        'Tjek om IRAS har sat dig på No-Filing Service (NFS). Hvis ja, så gennemgå dine forudfyldte fradrag og gaver på myTax Portal, og indberet kun hvis noget skal rettes.',
+      sg_donations:
+        'Oplys dit NRIC eller FIN, når du giver til en godkendt IPC, så dit 250% skattefradrag bliver inkluderet automatisk.',
+      sg_keep_records:
+        'Gem kvitteringer og bilag i 5 år fra det relevante Year of Assessment (YA).',
     },
     setup: {
       title: 'Ny skatteprofil',
@@ -3678,6 +3721,78 @@ const da = {
       review_edit: 'Du kan altid ændre disse svar.',
       non_resident:
         'Ikke-bosiddende betaler en fast skat på 30% og kan ikke få fradrag, så der er intet at følge.',
+      sg_resident_q: 'Var du skattemæssigt bosiddende i Singapore i {{year}}?',
+      sg_resident_info:
+        'Singaporeanske statsborgere og PR, der normalt bor i Singapore, eller udlændinge, der opholdt sig eller arbejdede i Singapore mindst 183 dage i {{year}}.',
+      sg_citizenship_q: 'Opholdsstatus',
+      sg_citizenship_info:
+        'Bestemmer ret til CPF og din SRS-grænse (S$15,300 for statsborgere og PR, S$35,700 for udlændinge).',
+      sg_citizen_pr: 'Statsborger / PR',
+      sg_foreigner: 'Udlænding',
+      sg_age_q: 'Din alder pr. 31. dec. {{year}}',
+      sg_age_info:
+        'Bestemmer dit Earned Income Relief (S$1,000 under 55, S$6,000 for 55 til 59, S$8,000 for 60 og derover).',
+      sg_age_under55: 'Under 55',
+      sg_age_55to59: '55 til 59',
+      sg_age_60plus: '60 eller derover',
+      sg_disabled_q: 'Har du et fysisk eller psykisk handicap?',
+      sg_disabled_info:
+        'Giver højere Earned Income Relief (S$4,000 under 55, S$10,000 for 55 til 59, S$12,000 for 60 og derover).',
+      sg_non_resident:
+        'Ikke-bosiddende kan ikke få personfradrag. Lønindkomst beskattes med 15% eller satser for bosiddende (alt efter hvad der er højest), og anden indkomst med 24%.',
+      sg_spouse_q: 'Forsørger du en ægtefælle med en indkomst på S$8,000 eller derunder?',
+      sg_spouse_info:
+        'Din ægtefælle boede sammen med eller blev forsørget af dig med en årlig indkomst på højst S$8,000 (ingen indkomstgrænse ved handicap).',
+      sg_spouse_none: 'Nej',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Med handicap (S$5,500)',
+      sg_children_info:
+        'Tæl hvert ugift barn under 16 eller under fuldtidsuddannelse med en årlig indkomst på S$8,000 eller derunder, eller ethvert ugift barn med handicap.',
+      sg_child_qualifying: 'Berettiget barn (S$4,000)',
+      sg_child_disabled: 'Barn med handicap (S$7,500)',
+      sg_half_share_q: 'Deler du børnefradraget ligeligt med din ægtefælle?',
+      sg_half_share_info:
+        'Ægtefæller kan dele Qualifying eller Handicapped Child Relief. Vælg Ja for at tælle halvdelen med her.',
+      sg_wmcr_q: 'Er du en arbejdende mor, der kræver WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief er for gifte, skilte eller efterlevende arbejdende mødre med børn med singaporeansk statsborgerskab.',
+      sg_wmcr_children_q: 'Børn med singaporeansk statsborgerskab til WMCR',
+      sg_wmcr_children_info:
+        'Børn født eller adopteret før 1. jan. 2024 bruger 15%, 20% eller 25% af din arbejdsindkomst. Fra 1. jan. 2024 gælder faste beløb: S$8,000, S$10,000 eller S$12,000.',
+      sg_wmcr_pre2024: 'Født før 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Født fra 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Passer en forælder eller bedsteforælder dit barn?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): din forælder, bedsteforælder, svigerforælder eller ægtefælles bedsteforælder i Singapore passer et barn med singaporeansk statsborgerskab på 12 år eller derunder (eller med handicap) og tjente S$8,000 eller mindre.',
+      sg_ptr_q: 'Har du en saldo på Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Engangsskattefradrag (PTR) for børn med singaporeansk statsborgerskab (S$5,000 for 1., S$10,000 for 2., S$20,000 for 3.+). Ubrugt saldo overføres fremad.',
+      sg_more_title: 'Forældre, NS & mere',
+      sg_parents_q: 'Forældre eller bedsteforældre du forsørger (op til 2)',
+      sg_parents_info:
+        'Forældre, svigerforældre, bedsteforældre eller ægtefælles bedsteforældre bosat i Singapore, 55+ år med indkomst på S$8,000 eller derunder, eller med handicap. Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      sg_parent_staying: 'Bor hos dig (S$9,000)',
+      sg_parent_not_staying: 'Bor ikke hos dig (S$5,500)',
+      sg_parent_staying_disabled: 'Bor hos dig, handicap (S$14,000)',
+      sg_parent_not_staying_disabled: 'Bor ikke hos dig, handicap (S$10,000)',
+      sg_siblings_q: 'Søskende med handicap, du forsørger',
+      sg_siblings_info:
+        'Fysisk eller psykisk handicappede søskende eller svigerinder og svogre, der bor i Singapore (S$5,500 hver). Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      sg_siblings_label: 'Søskende med handicap (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Selv)',
+      sg_nsman_self_info:
+        'Gives automatisk af IRAS ud fra oplysninger fra MINDEF, SPF eller SCDF alt efter, om du udførte NS-aktiviteter i det foregående arbejdsår. Kan ikke kombineres med NSman Wife- eller Parent-fradrag.',
+      sg_nsman_none: 'Ingen',
+      sg_nsman_general_no_activity: 'Ingen NS-aktivitet (S$1,500)',
+      sg_nsman_general_active: 'Udførte NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, ingen aktivitet (S$3,500)',
+      sg_nsman_kah_active: 'KAH, udførte NS (S$5,000)',
+      sg_nsman_family_q: 'NSman-hustru eller -forældrefradrag',
+      sg_nsman_family_info:
+        'S$750 til hustruen eller en forælder med singaporeansk statsborgerskab til en berettiget NSman. Hvis du opfylder begge dele, giver IRAS S$750 én gang.',
+      sg_nsman_family_none: 'Ingen',
+      sg_nsman_family_wife: 'NSman-hustru (S$750)',
+      sg_nsman_family_parent: 'NSman-forælder (S$750)',
     },
     groups: {
       medical: {
@@ -3927,6 +4042,100 @@ const da = {
         info: 'Zakat og fitrah betalt i år trækkes direkte fra selve skatten, op til skatten.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Arbejdsindkomst',
+        info: 'Automatisk fradrag på arbejdsindkomst (ansættelse eller erhverv), efter alder og handicap. Begrænset til din arbejdsindkomst.',
+      },
+      sg_spouse: {
+        title: 'Ægtefælle',
+        info: 'For forsørgelse af en lovformeligt gift ægtefælle, hvis årlige indkomst ikke oversteg S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Ægtefælle (handicap)',
+        info: 'For forsørgelse af en ægtefælle med fysisk eller psykisk handicap. Ingen indkomstgrænse gælder.',
+      },
+      sg_children: {
+        title: 'Berettigede børn & børn med handicap',
+        info: 'S$4,000 pr. berettiget barn (ugift, under 16 eller fuldtidsstuderende, indkomst S$8,000 eller derunder) og S$7,500 pr. barn med handicap. Kan deles med din ægtefælle.',
+      },
+      sg_wmcr: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Fast beløbsfradrag for børn med singaporeansk statsborgerskab født eller adopteret fra 1. jan. 2024: S$8,000 (1.), S$10,000 (2.) og S$12,000 (3.+). Samlet WMCR er begrænset til 100% af din arbejdsindkomst, og samlet QCR/HCR og WMCR er begrænset til S$50,000 pr. barn.',
+      },
+      sg_wmcr_percent: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Procentdel af din arbejdsindkomst for børn med singaporeansk statsborgerskab født eller adopteret før 1. jan. 2024: 15% (1.), 20% (2.), 25% (3.+), op til 100% i alt og S$50,000 pr. barn med QCR/HCR. Tilføj din indkomst for at beregne det.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Kombinerer procentfradrag (15% / 20% / 25% af arbejdsindkomst) for singaporeanske børn født før 2024 med fast fradrag (S$8,000 / S$10,000 / S$12,000) for børn født fra 2024. Begrænset til 100% af din arbejdsindkomst i alt og S$50,000 pr. barn med QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Bedsteforælder som børnepasser',
+        info: 'S$3,000 til arbejdende mødre, hvis forælder, bedsteforælder, svigerforælder eller ægtefælles bedsteforælder i Singapore passer et barn med singaporeansk statsborgerskab på 12 år eller yngre (eller med handicap) og tjente S$8,000 eller derunder.',
+      },
+      sg_parents: {
+        title: 'Forældrefradrag',
+        info: 'For forsørgelse af op til 2 berettigede forældre, svigerforældre, bedsteforældre eller ægtefælles bedsteforældre bosat i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 ved handicap).',
+      },
+      sg_disabled_siblings: {
+        title: 'Søskendefradrag (handicap)',
+        info: 'S$5,500 for hver fysisk eller psykisk handicappet søskende, svoger eller svigerinde i Singapore, som du forsørger. Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      },
+      sg_nsman: {
+        title: 'NSman-fradrag',
+        info: 'Gives automatisk af IRAS fra MINDEF-, SPF- eller SCDF-oplysninger: S$1,500 til S$5,000 for NSman Self, eller S$750 for NSman Wife eller Parent (det højeste beløb gælder).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (lønmodtager)',
+        info: 'Obligatoriske lønmodtagerbidrag til CPF på almindelig løn og tillæg op til den lovbestemte CPF-løngrænse (S$102,000 om året). Medtages automatisk, hvis din arbejdsgiver er på AIS.',
+        examples: 'IR8A · CPF-udtog · Lønsedler',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (selvstændig)',
+        info: 'Fuldt fradrag for obligatoriske MediSave-bidrag samt frivillige CPF-indbetalinger begrænset til det laveste af faktiske indbetalinger, 37% af nettoerhvervsindkomst eller S$37,740.',
+        examples: 'CPF-udtog · MediSave-betaling',
+      },
+      sg_cpf_topup_self: {
+        title: 'Kontant CPF-indskud (selv)',
+        info: 'Kontante indskud på din egen Special-, Retirement- eller MediSave-konto senest 31. december, op til S$8,000. Indskud matchet af MRSS eller MMSS tæller ikke.',
+        examples: 'RSTU-indskud · MediSave-indskud',
+      },
+      sg_cpf_topup_family: {
+        title: 'Kontant CPF-indskud (familie)',
+        info: 'Kontante indskud til forældre, bedsteforældre, svigerforældre, ægtefælles bedsteforældre, ægtefælle eller søskende senest 31. december, op til S$8,000. Ægtefællens eller søskendes indkomst skal være S$8,000 eller derunder (medmindre de har handicap). Matchede MRSS/MMSS-indskud tæller ikke.',
+        examples: 'Forældres RA-indskud · Familie MediSave-indskud',
+      },
+      sg_srs: {
+        title: 'SRS-indbetalinger',
+        info: 'Frivillige indbetalinger til din Supplementary Retirement Scheme-konto (DBS, OCBC eller UOB) foretaget senest 31. december. Loft på S$15,300 for statsborgere og PR, eller S$35,700 for udlændinge.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Livsforsikring',
+        info: 'Præmier betalt på din egen eller din ægtefælles livsforsikringspolice, kun hvis dit obligatoriske CPF som lønmodtager eller selvstændig er under S$5,000. Begrænset til det laveste af S$5,000 minus CPF, 7% af forsikringssummen eller betalte præmier.',
+        examples: 'Risikolivsforsikring · Livspolice',
+      },
+      sg_employment_expense: {
+        title: 'Lønmodtagerudgifter',
+        info: 'Ikke-refunderede udgifter afholdt udelukkende for dit arbejde, som obligatoriske kontingenter til faglige organisationer eller ekstra forbrugsudgifter ved påkrævet hjemmearbejde. Fagforeningskontingent tæller ikke.',
+        examples: 'Fagligt kontingent · Forbrug ved hjemmearbejde',
+      },
+      sg_rental_expense: {
+        title: 'Udlejningsudgifter',
+        info: 'Fradrag for IRASs 15% skønsmæssige udlejeudgifter plus faktiske realkreditrenter, eller faktiske godkendte udgifter (ejendomsskat, brandforsikring, reparationer, mæglerhonorar og realkreditrenter).',
+        examples: 'Realkreditrenter · Ejendomsskat · Reparationer · Mæglerhonorar',
+      },
+      sg_donations: {
+        title: 'Gaver (250% fradrag)',
+        info: 'Kontante gaver til godkendte Institutions of a Public Character (IPC) eller Singapores regering giver 250% skattefradrag (2,5x din gave) og tæller ikke med i fradragsloftet på S$80,000. Overskydende fradrag fremføres op til 5 år.',
+        examples: 'Godkendt IPC · Community Chest · Verificeret velgørenhed',
+      },
+      sg_ptr: {
+        title: 'Skattenedslag for forældreskab (PTR)',
+        info: 'Din tilgængelige Parenthood Tax Rebate (PTR)-saldo fra myTax Portal (S$5,000 for 1. barn, S$10,000 for 2., S$20,000 for 3.+). Modregnes dollar for dollar i din skat; ubrugt saldo fremføres.',
+        examples: 'myTax Portal PTR-saldo',
+      },
     },
     more_reliefs: 'Flere fradrag ({{count}})',
     shared_title: 'Skattefradrag er personligt',
@@ -3951,6 +4160,19 @@ const da = {
         'Betal et eventuelt restbeløb inden fristen. En tilbagebetaling går til bankkontoen i din MyTax-profil.',
       my_keep:
         'Gem kvitteringen for modtagelsen, og markér derefter denne selvangivelse som indberettet.',
+      sg_sign_in: 'Log ind på myTax Portal med Singpass.',
+      sg_open_form:
+        'Gå til Individuals, derefter File Income Tax Return (Form {{form}}) for YA{{ya}}, eller tjek om du er på No-Filing Service.',
+      sg_income:
+        'Tjek din automatisk inkluderede lønindkomst og CPF, og indtast derefter eventuel erhvervs-, leje- eller anden skattepligtig indkomst.',
+      sg_reliefs:
+        'Gennemgå forudfyldte fradrag og gaver (CPF-indskud, SRS, NSman og IPC-gaver), og tilføj derefter eventuelle manglende krav fra din oversigt nedenfor.',
+      sg_submit:
+        'Bekræft dine samlede fradrag (loft på S$80,000), og indsend YA{{ya}} senest 18. april (15. april for papirindberetning).',
+      sg_pay:
+        'Vent på din Notice of Assessment (NOA), og betal derefter som ét engangsbeløb inden for en måned eller via 12-måneders rentefri GIRO.',
+      sg_keep:
+        'Gem din Acknowledgement Receipt, og markér derefter denne selvangivelse som indberettet.',
     },
     reminders: {
       toggle: 'Påmindelser',

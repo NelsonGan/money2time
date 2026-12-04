@@ -18,6 +18,6 @@ export function taxGroupTitle(groupKey: string, locale: string): string {
 }
 
 /** A section's heading as the app has it (`tax_relief.section.<section>`). */
-export function taxSectionName(section: TaxLineSection, locale: string): string {
+export function taxSectionName(section: TaxLineSection | string, locale: string): string {
   return catalog(locale).sections[section] ?? TAX_COPY.en.sections[section] ?? section;
 }

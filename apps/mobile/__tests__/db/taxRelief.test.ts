@@ -14,6 +14,7 @@ jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }))
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
 // The setup screens are UI; the registry check below only needs the codes.
 jest.mock('~/features/taxRelief/countries/malaysia/setup', () => ({ MALAYSIA_SETUP_STEPS: [] }));
+jest.mock('~/features/taxRelief/countries/singapore/setup', () => ({ SINGAPORE_SETUP_STEPS: [] }));
 jest.mock('drizzle-orm', () => ({
   ...jest.requireActual('../../node_modules/drizzle-orm/index.cjs'),
   ...jest.requireActual('../../node_modules/drizzle-orm/sqlite-core/index.cjs'),

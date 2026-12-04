@@ -3480,13 +3480,17 @@ const nl = {
     more_actions: 'Meer',
     hero: {
       refund: 'Geschatte teruggave',
+      tax: 'Geschatte belasting',
       balance: 'Geschat bedrag om te betalen',
       even: 'Niets meer te betalen',
       detail: 'Verschuldigde belasting {{payable}} · Al betaald {{paid}}',
+      chargeable_detail: 'Belastbaar inkomen {{chargeable}}',
       tax_saved: 'Belasting bespaard',
       add_income: 'Voeg je inkomen toe om je teruggave te zien.',
+      add_income_tax: 'Voeg je inkomen toe om je geschatte belasting te zien.',
       add_income_action: 'Inkomen toevoegen',
       locked: 'Zie je geschatte teruggave met Pro.',
+      locked_tax: 'Zie je geschatte belasting met Pro.',
       unlock: 'Ontgrendelen',
       claimed: 'Geclaimd',
     },
@@ -3500,6 +3504,7 @@ const nl = {
       statements: 'Overzichten en bijdragen',
       business: 'Bedrijf en verhuur',
       adjustments: 'Giften en zakat',
+      sg_adjustments: 'Giften en kortingen',
     },
     automatic_badge: 'Automatisch',
     full_badge: 'Vol',
@@ -3523,6 +3528,7 @@ const nl = {
       no_claims: 'Nog niets geclaimd',
       automatic_hint: 'Deze aftrek volgt uit je antwoorden. Je hoeft niets te claimen.',
       statement_hint: 'Geen bon nodig. Gebruik het bedrag op je overzicht of EA-formulier.',
+      sg_statement_hint: 'Geen bon nodig. Gebruik het bedrag op je IR8A, CPF- of bankoverzicht.',
       unconverted: 'Niet in {{currency}}. Stel het geclaimde bedrag in.',
       part_claimed: 'Deels geclaimd',
       open_transaction: 'Transactie openen',
@@ -3536,6 +3542,8 @@ const nl = {
       amount_label: 'Bedrag in {{currency}}',
       description_label: 'Omschrijving',
       description_placeholder: 'bijv. EPF-overzicht',
+      sg_description_placeholder: 'bijv. CPF-overzicht',
+      deduction_multiplier: '{{percent}}% belastingaftrek: {{amount}}',
       once_two_years:
         'Eens per twee jaar te claimen. Sla het over als je het vorig jaar hebt geclaimd.',
       once_in_window: 'Sommige hiervan kun je maar één keer in een aantal jaren claimen.',
@@ -3552,7 +3560,10 @@ const nl = {
       title: 'Inkomen en betaalde belasting',
       prefilled:
         'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je EA-formulier.',
+      sg_prefilled:
+        'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je IR8A of myTax Portal.',
       ea_hint: 'Gebruik de bedragen op je EA-formulier en LHDN-overzichten.',
+      sg_hint: 'Gebruik de bedragen op je IR8A- en IRAS-overzichten.',
       employment: 'Loondienst',
       salary: 'Salaris, bonus en toelagen',
       pcb: 'Ingehouden PCB / MTD',
@@ -3568,14 +3579,19 @@ const nl = {
       other_income: 'Overig belastbaar inkomen',
       other_info:
         'Royalty’s, rente die niet vrijgesteld is en ander belastbaar inkomen. Laat Maleisische dividenden weg: die zijn belastingvrij tot RM100,000 en worden daarboven met een vast tarief van 2% belast. Bankrente is vrijgesteld.',
+      sg_other_info:
+        'Royalty’s, belastbare rente, lijfrentes en overig belastbaar inkomen. Laat Singaporese one-tier bedrijfsdividenden en bankrente van erkende banken weg: die zijn belastingvrij.',
       instalments: 'Betaalde CP500-termijnen',
+      sg_paid: 'Al betaalde belasting / GIRO',
       estimate: 'Schatting',
       total_income: 'Totaal inkomen',
       donations: 'Giften',
       reliefs: 'Aftrekposten',
+      reliefs_capped: 'Aftrekposten (afgetopt op {{cap}})',
       chargeable: 'Belastbaar inkomen',
       tax: 'Belasting',
       rebates: 'Kortingen en zakat',
+      sg_rebates: 'Kortingen',
       already_paid: 'Al betaald',
       balance_to_pay: 'Te betalen saldo',
       refund: 'Teruggave',
@@ -3590,6 +3606,8 @@ const nl = {
       title: 'Checklist aangifte',
       form_be: 'Formulier BE: inwoner zonder bedrijfsinkomsten',
       form_b: 'Formulier B: inwoner met bedrijfsinkomsten',
+      sg_form_b1: 'Formulier B1: inwoner zonder inkomen als zelfstandige',
+      sg_form_b: 'Formulier B: zelfstandige inwoner',
       due: 'Aangifte uiterlijk {{date}}',
       grace: 'Aangifte via e-Filing is meestal toegestaan tot {{date}}.',
       deadlines: 'Als LHDN je een CP500 stuurde',
@@ -3602,11 +3620,16 @@ const nl = {
       summary_header: '{{name}} · {{year}} · Formulier {{form}}',
       summary_reliefs: 'Aftrekposten',
       summary_other: 'Inkomen, giften en zakat',
+      sg_summary_other: 'Inkomen, giften en kortingen',
       summary_total: 'Totaal aftrekposten',
       summary_footer:
         'Schatting van Money2Time. Controleer haar met je EA-formulier en overzichten.',
+      sg_summary_footer:
+        'Schatting van Money2Time. Controleer haar met je IR8A- en IRAS-overzichten.',
       disclaimer:
         'Alleen schattingen, volgens de LHDN-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.',
+      sg_disclaimer:
+        'Alleen schattingen, volgens de IRAS-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.',
       filed_on: 'Aangifte gedaan op {{date}}',
       how_to_file: 'Zo doe je aangifte',
       open_site: '{{site}} openen',
@@ -3628,6 +3651,25 @@ const nl = {
         'Met één werkgever het hele jaar kan PCB je definitieve belasting zijn als je geen aangifte doet. Claim deze aftrekposten via je werkgever (formulier TP1), of doe aangifte om ze te claimen en een eventuele teruggave te krijgen.',
       e_invoice: 'Bonnen volstaan om te claimen. Je hebt geen e-factuur nodig.',
       keep_records: 'Bewaar bonnen en overzichten 7 jaar na het jaar waarin je aangifte doet.',
+      sg_ir8a:
+        'IR8A-formulier voor {{year}}, of controleer of je werkgever meedoet aan het Auto-Inclusion Scheme (AIS) van IRAS.',
+      sg_cpf_srs:
+        'Jaarlijkse CPF-overzichten (verplichte bijdragen en stortingen in contanten) en SRS-overzicht van je bank.',
+      sg_srs_insurance:
+        'SRS-bijdrageoverzicht van je bank en overzicht van betaalde levensverzekeringspremies.',
+      sg_business:
+        'Administratie van bedrijfsinkomsten en -kosten (overzicht van 2 of 4 regels) en verplichte MediSave-gegevens.',
+      sg_rental:
+        'Huurovereenkomsten, ontvangen huur en óf overzichten van hypotheekrente (voor IRAS’ regeling van 15% forfaitaire kosten) óf alle bonnen van werkelijke kosten.',
+      sg_investments:
+        'Controleer of eventuele dividenden of rente belastbaar zijn. Singaporese one-tier dividenden en rente van erkende banken zijn vrijgesteld.',
+      sg_spouse_split:
+        'Spreek met je partner af hoe jullie Qualifying Child Relief, Parent Relief en Parenthood Tax Rebate verdelen.',
+      sg_nfs:
+        'Controleer of IRAS je op No-Filing Service (NFS) heeft gezet. Zo ja, controleer je vooraf ingevulde aftrekposten en giften op myTax Portal en doe alleen aangifte als iets moet worden bijgewerkt.',
+      sg_donations:
+        'Geef je NRIC of FIN door bij een gift aan een erkende IPC zodat je 250% belastingaftrek automatisch wordt meegenomen.',
+      sg_keep_records: 'Bewaar bonnen en bewijsstukken 5 jaar vanaf het Year of Assessment.',
     },
     setup: {
       title: 'Nieuw belastingprofiel',
@@ -3714,6 +3756,78 @@ const nl = {
       review_edit: 'Je kunt deze antwoorden altijd aanpassen.',
       non_resident:
         'Niet-inwoners betalen een vast tarief van 30% en kunnen geen aftrekposten claimen, dus er is niets bij te houden.',
+      sg_resident_q: 'Was je in {{year}} fiscaal inwoner van Singapore?',
+      sg_resident_info:
+        'Singaporese staatsburgers en PR’s die normaal in Singapore wonen, of buitenlanders die in {{year}} minstens 183 dagen in Singapore verbleven of werkten.',
+      sg_citizenship_q: 'Verblijfsstatus',
+      sg_citizenship_info:
+        'Bepaalt of je recht hebt op CPF en je SRS-limiet (S$15,300 voor staatsburgers en PR’s, S$35,700 voor buitenlanders).',
+      sg_citizen_pr: 'Staatsburger / PR',
+      sg_foreigner: 'Buitenlander',
+      sg_age_q: 'Je leeftijd op 31 dec. {{year}}',
+      sg_age_info:
+        'Bepaalt je Earned Income Relief (S$1,000 onder 55, S$6,000 voor 55 tot 59, S$8,000 voor 60 en ouder).',
+      sg_age_under55: 'Onder 55',
+      sg_age_55to59: '55 tot 59',
+      sg_age_60plus: '60 of ouder',
+      sg_disabled_q: 'Heb je een lichamelijke of verstandelijke beperking?',
+      sg_disabled_info:
+        'Geeft een hogere Earned Income Relief (S$4,000 onder 55, S$10,000 voor 55 tot 59, S$12,000 voor 60 en ouder).',
+      sg_non_resident:
+        'Niet-inwoners kunnen geen persoonlijke aftrekposten claimen. Inkomen uit loondienst wordt belast tegen 15% of de tarieven voor inwoners (het hoogste van beide), en overig inkomen tegen 24%.',
+      sg_spouse_q: 'Onderhoud je een partner met een inkomen van S$8,000 of minder?',
+      sg_spouse_info:
+        'Je partner woonde bij je of werd door jou onderhouden, met een jaarinkomen van maximaal S$8,000 (geen inkomensgrens bij een beperking).',
+      sg_spouse_none: 'Nee',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Met beperking (S$5,500)',
+      sg_children_info:
+        'Tel elk ongehuwd kind onder de 16 jaar of voltijdstuderend met een jaarinkomen van S$8,000 of minder, of elk ongehuwd kind met een beperking.',
+      sg_child_qualifying: 'In aanmerking komend kind (S$4,000)',
+      sg_child_disabled: 'Kind met beperking (S$7,500)',
+      sg_half_share_q: 'Verdeel je de kinderaftrek gelijk met je partner?',
+      sg_half_share_info:
+        'Partners kunnen Qualifying of Handicapped Child Relief delen. Kies Ja om hier de helft mee te tellen.',
+      sg_wmcr_q: 'Ben je een werkende moeder die WMCR claimt?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief is voor gehuwde, gescheiden of verweduwde werkende moeders met kinderen met de Singaporese nationaliteit.',
+      sg_wmcr_children_q: 'Kinderen met Singaporese nationaliteit voor WMCR',
+      sg_wmcr_children_info:
+        'Kinderen geboren of geadopteerd vóór 1 jan. 2024 gebruiken 15%, 20% of 25% van je arbeidsinkomen. Vanaf 1 jan. 2024 gelden vaste bedragen: S$8,000, S$10,000 of S$12,000.',
+      sg_wmcr_pre2024: 'Geboren vóór 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Geboren vanaf 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Zorgt een ouder of grootouder voor je kind?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): je ouder, grootouder, schoonouder of aangetrouwde grootouder in Singapore zorgt voor een kind met de Singaporese nationaliteit van 12 jaar of jonger (of met een beperking) en verdiende S$8,000 of minder.',
+      sg_ptr_q: 'Heb je een tegoed voor Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Eenmalige belastingkorting voor kinderen met de Singaporese nationaliteit (S$5,000 voor het 1e, S$10,000 voor het 2e, S$20,000 vanaf het 3e). Ongebruikt tegoed wordt doorgeschoven.',
+      sg_more_title: 'Ouders, NS en meer',
+      sg_parents_q: 'Ouders of grootouders die je ondersteunt (max. 2)',
+      sg_parents_info:
+        'Ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen, 55+ zijn met een inkomen van S$8,000 of minder, of een beperking hebben. Wonen ze niet bij je, dan moet je minstens S$2,000 aan hun onderhoud hebben besteed.',
+      sg_parent_staying: 'Woont bij je (S$9,000)',
+      sg_parent_not_staying: 'Woont niet bij je (S$5,500)',
+      sg_parent_staying_disabled: 'Woont bij je, met beperking (S$14,000)',
+      sg_parent_not_staying_disabled: 'Woont niet bij je, met beperking (S$10,000)',
+      sg_siblings_q: 'Broers of zussen met beperking die je ondersteunt',
+      sg_siblings_info:
+        'Lichamelijk of verstandelijk beperkte broers, zussen of zwagers/schoonzussen die in Singapore wonen (S$5,500 per persoon). Als ze niet bij je wonen, moet je minstens S$2,000 aan hun onderhoud hebben besteed.',
+      sg_siblings_label: 'Broer/zus met beperking (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Zelf)',
+      sg_nsman_self_info:
+        'Automatisch toegekend door IRAS op basis van gegevens van MINDEF, SPF of SCDF, afhankelijk van je NS-activiteiten in het voorgaande werkjaar. Niet stapelbaar met NSman Wife- of Parent-aftrek.',
+      sg_nsman_none: 'Geen',
+      sg_nsman_general_no_activity: 'Geen NS-activiteit (S$1,500)',
+      sg_nsman_general_active: 'NS verricht (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, geen activiteit (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS verricht (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife of Parent Relief',
+      sg_nsman_family_info:
+        'S$750 voor de echtgenote of ouder met Singaporese nationaliteit van een in aanmerking komende NSman. Kom je voor beide in aanmerking, dan kent IRAS één keer S$750 toe.',
+      sg_nsman_family_none: 'Geen',
+      sg_nsman_family_wife: 'Echtgenote van NSman (S$750)',
+      sg_nsman_family_parent: 'Ouder van NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3963,6 +4077,100 @@ const nl = {
         info: 'Zakat en fitrah die dit jaar zijn betaald, gaan van de belasting zelf af, tot het bedrag van de belasting.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Arbeidsinkomen',
+        info: 'Automatische aftrek op arbeidsinkomen (loondienst of bedrijf), naar leeftijd en beperking. Begrensd tot je arbeidsinkomen.',
+      },
+      sg_spouse: {
+        title: 'Partner',
+        info: 'Voor het onderhouden van een wettig gehuwde partner van wie het jaarinkomen niet hoger was dan S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Partner (beperking)',
+        info: 'Voor het onderhouden van een partner met een lichamelijke of verstandelijke beperking. Er geldt geen inkomensgrens.',
+      },
+      sg_children: {
+        title: 'In aanmerking komende kinderen en kinderen met beperking',
+        info: 'S$4,000 per in aanmerking komend kind (ongehuwd, onder 16 of voltijdstuderend, inkomen S$8,000 of minder) en S$7,500 per kind met een beperking. Kan worden gedeeld met je partner.',
+      },
+      sg_wmcr: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Vast bedrag voor kinderen met de Singaporese nationaliteit, geboren of geadopteerd vanaf 1 jan. 2024: S$8,000 (1e), S$10,000 (2e) en S$12,000 (3e+). De totale WMCR is gemaximeerd op 100% van je arbeidsinkomen, en QCR/HCR plus WMCR op S$50,000 per kind.',
+      },
+      sg_wmcr_percent: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Percentage van je arbeidsinkomen voor kinderen met de Singaporese nationaliteit geboren of geadopteerd vóór 1 jan. 2024: 15% (1e), 20% (2e), 25% (3e+), tot 100% totaal en S$50,000 per kind met QCR/HCR. Voeg je inkomen toe om dit te berekenen.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Combineert procentuele aftrek (15% / 20% / 25% van het arbeidsinkomen) voor Singaporese kinderen geboren vóór 2024 met vaste aftrek (S$8,000 / S$10,000 / S$12,000) voor kinderen geboren vanaf 2024. Gemaximeerd op 100% van je arbeidsinkomen in totaal en S$50,000 per kind samen met QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grootouder als verzorger',
+        info: 'S$3,000 voor werkende moeders van wie een ouder, grootouder, schoonouder of aangetrouwde grootouder in Singapore zorgt voor een kind met de Singaporese nationaliteit van 12 jaar of jonger (of met een beperking) en S$8,000 of minder verdiende.',
+      },
+      sg_parents: {
+        title: 'Ouderaftrek',
+        info: 'Voor het ondersteunen van maximaal 2 in aanmerking komende ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen (S$9,000 / S$5,500, of S$14,000 / S$10,000 bij een beperking).',
+      },
+      sg_disabled_siblings: {
+        title: 'Aftrek voor broers/zussen (beperking)',
+        info: 'S$5,500 voor elke lichamelijk of verstandelijk beperkte broer, zus of zwager/schoonzus in Singapore die je ondersteunt. Als die niet bij je woont, moet je minstens S$2,000 aan onderhoud hebben besteed.',
+      },
+      sg_nsman: {
+        title: 'NSman-aftrek',
+        info: 'Automatisch toegekend door IRAS uit gegevens van MINDEF, SPF of SCDF: S$1,500 tot S$5,000 voor NSman zelf, of S$750 voor NSman-echtgenote of -ouder (het hoogste bedrag geldt).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (werknemer)',
+        info: 'Verplichte werknemersbijdragen aan CPF over gewoon en aanvullend loon tot het wettelijke CPF-salarisplafond (S$102,000 per jaar). Automatisch opgenomen als je werkgever meedoet aan AIS.',
+        examples: 'IR8A · CPF-overzicht · Loonstroken',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF en MediSave (zelfstandige)',
+        info: 'Volledige aftrek op verplichte MediSave-bijdragen, plus vrijwillige CPF-bijdragen gemaximeerd op het laagste van werkelijke bijdragen, 37% van Net Trade Income of S$37,740.',
+        examples: 'CPF-overzicht · MediSave-betaling',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF-bijstorting in contanten (zelf)',
+        info: 'Contante bijstortingen op je eigen Special-, Retirement- of MediSave-rekening vóór 31 december, tot S$8,000. Bijstortingen met matching door MRSS of MMSS tellen niet mee.',
+        examples: 'RSTU-bijstorting · MediSave-bijstorting',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF-bijstorting in contanten (familie)',
+        info: 'Contante bijstortingen voor ouders, grootouders, schoonouders, aangetrouwde grootouders, partner of broers/zussen vóór 31 december, tot S$8,000. Het inkomen van partner of broer/zus moet S$8,000 of minder zijn (tenzij beperkt). Gematchte MRSS/MMSS-bijstortingen tellen niet mee.',
+        examples: 'RA-bijstorting ouders · MediSave-bijstorting familie',
+      },
+      sg_srs: {
+        title: 'SRS-bijdragen',
+        info: 'Vrijwillige bijdragen aan je Supplementary Retirement Scheme-rekening (DBS, OCBC of UOB) vóór 31 december. Gemaximeerd op S$15,300 voor staatsburgers en PR’s, of S$35,700 voor buitenlanders.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Levensverzekering',
+        info: 'Premies betaald voor je eigen levensverzekering of die van je partner, alleen als je verplichte werknemers- of zelfstandigen-CPF lager is dan S$5,000. Gemaximeerd op het laagste van S$5,000 minus CPF, 7% van de verzekerde waarde of betaalde premies.',
+        examples: 'Overlijdensrisicoverzekering · Levensverzekering',
+      },
+      sg_employment_expense: {
+        title: 'Werkkosten (loondienst)',
+        info: 'Niet-vergoede kosten die geheel en uitsluitend voor je werk zijn gemaakt, zoals verplichte bijdragen aan beroepsorganisaties of extra nutsvoorzieningen bij verplicht thuiswerken. Vakbondscontributie telt niet mee.',
+        examples: 'Beroepsbijdrage · Nutsvoorzieningen thuiswerk',
+      },
+      sg_rental_expense: {
+        title: 'Verhuurkosten',
+        info: 'Claim IRAS’ 15% forfaitaire verhuurkosten plus werkelijke hypotheekrente, of claim werkelijke aftrekbare kosten (onroerendzaakbelasting, brandverzekering, reparaties, makelaarskosten en hypotheekrente).',
+        examples: 'Hypotheekrente · Onroerendzaakbelasting · Reparaties · Makelaarskosten',
+      },
+      sg_donations: {
+        title: 'Giften (250% aftrek)',
+        info: 'Geldgiften aan erkende Institutions of a Public Character (IPC’s) of de Singaporese overheid geven een belastingaftrek van 250% (2,5x je gift) en tellen niet mee voor de aftreklimiet van S$80,000. Overschotten zijn tot 5 jaar overdraagbaar.',
+        examples: 'Erkende IPC · Community Chest · Geverifieerd goed doel',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Je beschikbare Parenthood Tax Rebate-tegoed (PTR) uit myTax Portal (S$5,000 voor het 1e kind, S$10,000 voor het 2e, S$20,000 voor het 3e+). Verrekent je belasting dollar voor dollar; ongebruikt tegoed schuift door.',
+        examples: 'PTR-tegoed in myTax Portal',
+      },
     },
     more_reliefs: 'Meer aftrekposten ({{count}})',
     shared_title: 'Belastingaftrek is persoonlijk',
@@ -3986,6 +4194,18 @@ const nl = {
       my_pay:
         'Betaal een eventueel saldo vóór de uiterste datum. Een teruggave gaat naar de bankrekening in je MyTax-profiel.',
       my_keep: 'Bewaar de ontvangstbevestiging en markeer deze aangifte dan als ingediend.',
+      sg_sign_in: 'Log in op myTax Portal met Singpass.',
+      sg_open_form:
+        'Ga naar Individuals en dan File Income Tax Return (Form {{form}}) voor YA{{ya}}, of controleer of je onder No-Filing Service valt.',
+      sg_income:
+        'Controleer je automatisch opgenomen inkomen uit loondienst en CPF, en vul eventuele bedrijfs-, verhuur- of andere belastbare inkomsten in.',
+      sg_reliefs:
+        'Controleer vooraf ingevulde aftrekposten en giften (CPF-bijstortingen, SRS, NSman en IPC-giften) en voeg ontbrekende claims toe uit je samenvatting hieronder.',
+      sg_submit:
+        'Bevestig je totale aftrekposten (afgetopt op S$80,000) en dien YA{{ya}} in vóór 18 april (15 april voor papieren aangifte).',
+      sg_pay:
+        'Wacht op je Notice of Assessment (NOA) en betaal binnen een maand in één keer of via rentevrije GIRO in 12 maandelijkse termijnen.',
+      sg_keep: 'Bewaar je Acknowledgement Receipt en markeer deze aangifte daarna als ingediend.',
     },
     reminders: {
       toggle: 'Herinneringen',

@@ -209,14 +209,26 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   );
 
   const estimateRows: [string, number][] = [
-    [t('total_income'), estimate.aggregateIncome],
+    [t('total_income'), estimate.aggregateIncome + estimate.employmentExpenses],
+    ...(estimate.employmentExpenses > 0
+      ? ([
+          [I18n.t('tax_relief.lines.sg_employment_expense.title'), -estimate.employmentExpenses],
+        ] as [string, number][])
+      : []),
     ...(estimate.donations > 0
       ? ([[t('donations'), -estimate.donations]] as [string, number][])
       : []),
-    [t('reliefs'), -estimate.reliefs],
+    [
+      estimate.reliefCapHit && rules.reliefCap != null
+        ? t('reliefs_capped', { cap: money(rules.reliefCap) })
+        : t('reliefs'),
+      -estimate.reliefs,
+    ],
     [t('chargeable'), estimate.chargeableIncome],
     [t('tax'), estimate.tax],
-    ...(estimate.rebates > 0 ? ([[t('rebates'), -estimate.rebates]] as [string, number][]) : []),
+    ...(estimate.rebates > 0
+      ? ([[I18n.t(country.copy.rebatesLabel), -estimate.rebates]] as [string, number][])
+      : []),
     ...(nothingPaid ? [] : ([[t('already_paid'), -estimate.paid]] as [string, number][])),
   ];
 
@@ -244,7 +256,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
           <TaxSectionLabel title={t('employment')} />
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
             {inputRow('salary', t('salary'), undefined, true)}
-            {inputRow('withheld', I18n.t(country.copy.withheld))}
+            {country.withholdsFromPay ? inputRow('withheld', I18n.t(country.copy.withheld)) : null}
             {rules.joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
           </View>
 
@@ -272,8 +284,8 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
 
           <TaxSectionLabel title={t('other')} />
           <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
-            {inputRow('other', t('other_income'), t('other_info'), true)}
-            {hasInstalments || figures.instalments > 0
+            {inputRow('other', t('other_income'), I18n.t(country.copy.otherIncomeInfo), true)}
+            {!country.withholdsFromPay || hasInstalments || figures.instalments > 0
               ? inputRow('instalments', I18n.t(country.copy.instalments))
               : null}
           </View>
@@ -292,7 +304,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
                   <Text variant="body">{money(amount)}</Text>
                 </View>
               ))}
-              {nothingPaid && estimate.taxPayable > 0 ? (
+              {country.withholdsFromPay && nothingPaid && estimate.taxPayable > 0 ? (
                 <View className="border-t border-primary/30 px-4 py-3.5">
                   <Text variant="body" tone="muted">
                     {I18n.t(country.copy.addPaid)}
@@ -301,7 +313,11 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
               ) : (
                 <View className="flex-row items-center justify-between border-t border-primary/30 px-4 py-3.5">
                   <Text variant="heading" tone={estimate.balance < 0 ? 'success' : 'primary'}>
-                    {estimate.balance < 0 ? t('refund') : t('balance_to_pay')}
+                    {estimate.balance < 0
+                      ? t('refund')
+                      : !country.withholdsFromPay && nothingPaid
+                        ? I18n.t('tax_relief.hero.tax')
+                        : t('balance_to_pay')}
                   </Text>
                   <Text variant="heading" tone={estimate.balance < 0 ? 'success' : 'primary'}>
                     {formatTaxMoney(Math.abs(estimate.balance), currency, true)}
@@ -317,7 +333,11 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
             >
               <Lock size={18} color={themeColors.primary} />
               <Text variant="body" className="flex-1">
-                {I18n.t('tax_relief.hero.locked')}
+                {I18n.t(
+                  country.withholdsFromPay
+                    ? 'tax_relief.hero.locked'
+                    : 'tax_relief.hero.locked_tax',
+                )}
               </Text>
               <ChevronRight size={16} color={themeColors.textMuted} />
             </Pressable>

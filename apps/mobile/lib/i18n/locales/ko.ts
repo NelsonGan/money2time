@@ -3393,13 +3393,17 @@ const ko = {
     more_actions: '더 보기',
     hero: {
       refund: '예상 환급액',
+      tax: '예상 세금',
       balance: '예상 납부액',
       even: '더 낼 금액이 없습니다',
       detail: '납부할 세금 {{payable}} · 이미 납부 {{paid}}',
+      chargeable_detail: '과세 소득 {{chargeable}}',
       tax_saved: '절세액',
       add_income: '소득을 추가하면 환급액을 볼 수 있습니다.',
+      add_income_tax: '소득을 추가하면 예상 세금을 볼 수 있습니다.',
       add_income_action: '소득 추가',
       locked: 'Pro에서 예상 환급액을 확인하세요.',
+      locked_tax: 'Pro에서 예상 세금을 확인하세요.',
       unlock: '잠금 해제',
       claimed: '청구함',
     },
@@ -3413,6 +3417,7 @@ const ko = {
       statements: '명세서 및 납입금',
       business: '사업 및 임대',
       adjustments: '기부 및 자카트',
+      sg_adjustments: '기부 및 세액 감면',
     },
     automatic_badge: '자동',
     full_badge: '한도 도달',
@@ -3436,6 +3441,7 @@ const ko = {
       no_claims: '아직 청구한 항목이 없습니다',
       automatic_hint: '답변에 따라 이 공제가 적용됩니다. 청구할 것이 없습니다.',
       statement_hint: '영수증은 필요 없습니다. 명세서나 EA 양식의 금액을 사용하세요.',
+      sg_statement_hint: '영수증은 필요 없습니다. IR8A, CPF 또는 은행 명세서의 금액을 사용하세요.',
       unconverted: '{{currency}} 금액이 아닙니다. 청구 금액을 설정하세요.',
       part_claimed: '일부 청구함',
       open_transaction: '거래 열기',
@@ -3449,6 +3455,8 @@ const ko = {
       amount_label: '{{currency}} 금액',
       description_label: '설명',
       description_placeholder: '예: EPF 명세서',
+      sg_description_placeholder: '예: CPF 명세서',
+      deduction_multiplier: '{{percent}}% 세액 공제: {{amount}}',
       once_two_years: '2년에 한 번 청구할 수 있습니다. 작년에 청구했다면 건너뛰세요.',
       once_in_window: '이 중 일부는 몇 년에 한 번만 청구할 수 있습니다.',
       three_years: '이자를 내기 시작한 첫해부터 3년 연속 적용됩니다.',
@@ -3463,7 +3471,10 @@ const ko = {
     income: {
       title: '소득 및 납부한 세금',
       prefilled: '{{year}}년 급여 {{count}}건으로 미리 채웠습니다. EA 양식과 맞는지 확인하세요.',
+      sg_prefilled:
+        '{{year}}년 급여 {{count}}건으로 미리 채웠습니다. IR8A 또는 myTax Portal과 맞는지 확인하세요.',
       ea_hint: 'EA 양식과 LHDN 명세서의 금액을 사용하세요.',
+      sg_hint: 'IR8A와 IRAS 명세서의 금액을 사용하세요.',
       employment: '근로',
       salary: '급여, 상여금 및 수당',
       pcb: '공제된 PCB / MTD',
@@ -3479,14 +3490,19 @@ const ko = {
       other_income: '기타 과세 소득',
       other_info:
         '로열티, 면세가 아닌 이자 및 기타 과세 소득입니다. 말레이시아 배당금은 제외하세요. RM100,000까지는 비과세이고 그 이상은 일률 2%가 과세됩니다. 은행 이자는 면세입니다.',
+      sg_other_info:
+        '로열티, 과세 대상 이자, 연금 및 기타 과세 소득입니다. 싱가포르 원티어(one-tier) 법인 배당금과 승인된 은행의 예금 이자는 비과세이므로 제외하세요.',
       instalments: '납부한 CP500 분할금',
+      sg_paid: '이미 납부한 세금 / GIRO',
       estimate: '예상',
       total_income: '총소득',
       donations: '기부',
       reliefs: '공제',
+      reliefs_capped: '공제 ({{cap}} 한도)',
       chargeable: '과세 소득',
       tax: '세금',
       rebates: '세액 감면 및 자카트',
+      sg_rebates: '세액 감면',
       already_paid: '이미 납부',
       balance_to_pay: '납부할 금액',
       refund: '환급',
@@ -3500,6 +3516,8 @@ const ko = {
       title: '신고 체크리스트',
       form_be: 'Form BE: 사업 소득이 없는 거주자',
       form_b: 'Form B: 사업 소득이 있는 거주자',
+      sg_form_b1: 'Form B1: 자영업 소득이 없는 거주자',
+      sg_form_b: 'Form B: 자영업 거주자',
       due: '{{date}}까지 신고',
       grace: 'e-Filing은 보통 {{date}}까지 허용됩니다.',
       deadlines: 'LHDN에서 CP500을 보낸 경우',
@@ -3512,10 +3530,14 @@ const ko = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: '공제',
       summary_other: '소득, 기부 및 자카트',
+      sg_summary_other: '소득, 기부 및 세액 감면',
       summary_total: '공제 합계',
       summary_footer: 'Money2Time의 예상치입니다. EA 양식과 명세서로 확인하세요.',
+      sg_summary_footer: 'Money2Time의 예상치입니다. IR8A와 IRAS 명세서로 확인하세요.',
       disclaimer:
         '공개된 LHDN 규정에 따른 예상치일 뿐입니다. 세금 공제는 대신 신고해 주지 않으며 전문가의 조언을 대체하지 않습니다.',
+      sg_disclaimer:
+        '공개된 IRAS 규정에 따른 예상치일 뿐입니다. 세금 공제는 대신 신고해 주지 않으며 전문가의 조언을 대체하지 않습니다.',
       filed_on: '{{date}}에 신고함',
       how_to_file: '신고 방법',
       open_site: '{{site}} 열기',
@@ -3534,6 +3556,22 @@ const ko = {
         '1년 내내 고용주가 한 곳이면 신고하지 않아도 PCB가 최종 세금이 될 수 있습니다. 이 공제는 고용주를 통해(TP1 양식) 청구하거나, 신고해서 청구하고 환급을 받으세요.',
       e_invoice: '청구에는 영수증이면 충분합니다. e-invoice는 필요 없습니다.',
       keep_records: '영수증과 명세서는 신고한 해로부터 7년간 보관하세요.',
+      sg_ir8a:
+        '{{year}}년 IR8A 양식 또는 고용주가 IRAS의 Auto-Inclusion Scheme(AIS)에 참여 중인지 확인하세요.',
+      sg_cpf_srs: 'CPF 연간 명세서(의무 납입 및 현금 추가 납입)와 은행의 SRS 명세서.',
+      sg_srs_insurance: '은행의 SRS 납입 명세서와 생명보험료 명세서.',
+      sg_business: '사업 소득 및 경비 기록(2줄 또는 4줄 재무제표)과 의무 MediSave 납입 기록.',
+      sg_rental:
+        '임대차 계약서, 수령한 임대료, 그리고 주택담보대출 이자 명세서(IRAS의 15% 간주 경비 옵션용) 또는 실제 경비 영수증 전체.',
+      sg_investments:
+        '과세 대상 배당금이나 이자가 있는지 확인하세요. 싱가포르 원티어 배당금과 승인된 은행 이자는 비과세입니다.',
+      sg_spouse_split:
+        'Qualifying Child Relief, Parent Relief, Parenthood Tax Rebate를 배우자와 어떻게 나눌지 정하세요.',
+      sg_nfs:
+        'IRAS의 No-Filing Service(NFS) 대상인지 확인하세요. 대상이라면 myTax Portal에서 미리 채워진 공제와 기부 내역을 확인하고, 수정할 내용이 있을 때만 신고하세요.',
+      sg_donations:
+        '승인된 IPC에 기부할 때 NRIC 또는 FIN을 제출하면 250% 세액 공제가 자동으로 반영됩니다.',
+      sg_keep_records: '영수증과 증빙 서류는 과세연도(YA)로부터 5년간 보관하세요.',
     },
     setup: {
       title: '새 세금 프로필',
@@ -3620,6 +3658,78 @@ const ko = {
       review_edit: '답변은 언제든 바꿀 수 있습니다.',
       non_resident:
         '비거주자는 30% 정률 세율이 적용되고 공제를 청구할 수 없으므로 관리할 항목이 없습니다.',
+      sg_resident_q: '{{year}}년에 싱가포르 세법상 거주자였나요?',
+      sg_resident_info:
+        '싱가포르에 통상 거주하는 싱가포르 시민권자 및 영주권자(PR), 또는 {{year}}년에 싱가포르에서 183일 이상 체류하거나 근무한 외국인이 해당됩니다.',
+      sg_citizenship_q: '거주 자격',
+      sg_citizenship_info:
+        'CPF 적용 여부와 SRS 한도(시민권자·PR은 S$15,300, 외국인은 S$35,700)가 결정됩니다.',
+      sg_citizen_pr: '시민권자 / PR',
+      sg_foreigner: '외국인',
+      sg_age_q: '{{year}}년 12월 31일 기준 나이',
+      sg_age_info:
+        '근로소득 공제(Earned Income Relief) 금액이 결정됩니다(55세 미만 S$1,000, 55~59세 S$6,000, 60세 이상 S$8,000).',
+      sg_age_under55: '55세 미만',
+      sg_age_55to59: '55세 ~ 59세',
+      sg_age_60plus: '60세 이상',
+      sg_disabled_q: '신체적 또는 정신적 장애가 있나요?',
+      sg_disabled_info:
+        '더 높은 근로소득 공제가 적용됩니다(55세 미만 S$4,000, 55~59세 S$10,000, 60세 이상 S$12,000).',
+      sg_non_resident:
+        '비거주자는 인적 공제를 청구할 수 없습니다. 근로소득은 15% 또는 거주자 세율 중 높은 쪽으로, 기타 소득은 24%로 과세됩니다.',
+      sg_spouse_q: '연 소득이 S$8,000 이하인 배우자를 부양하고 있나요?',
+      sg_spouse_info:
+        '함께 살거나 본인이 부양하며 연 소득이 S$8,000 이하인 배우자가 대상입니다(장애가 있으면 소득 제한 없음).',
+      sg_spouse_none: '아니요',
+      sg_spouse_spouse: '예 (S$2,000)',
+      sg_spouse_disabled_spouse: '장애 있음 (S$5,500)',
+      sg_children_info:
+        '16세 미만이거나 전일제 학생이면서 연 소득이 S$8,000 이하인 미혼 자녀, 또는 미혼 장애인 자녀를 모두 셉니다.',
+      sg_child_qualifying: '적격 자녀 (S$4,000)',
+      sg_child_disabled: '장애인 자녀 (S$7,500)',
+      sg_half_share_q: '자녀 공제를 배우자와 절반씩 나누나요?',
+      sg_half_share_info:
+        '부부는 Qualifying Child Relief 또는 Handicapped Child Relief를 나눌 수 있습니다. 여기서 절반을 계산하려면 예를 선택하세요.',
+      sg_wmcr_q: 'WMCR을 청구하는 직장인 어머니인가요?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief는 싱가포르 시민권자 자녀가 있는 기혼, 이혼 또는 사별한 직장인 어머니를 위한 공제입니다.',
+      sg_wmcr_children_q: 'WMCR 대상 싱가포르 시민권자 자녀',
+      sg_wmcr_children_info:
+        '2024년 1월 1일 이전에 출생하거나 입양된 자녀는 근로소득의 15%, 20%, 25%가 적용됩니다. 2024년 1월 1일부터는 고정 금액(S$8,000, S$10,000, S$12,000)이 적용됩니다.',
+      sg_wmcr_pre2024: '2024년 이전 출생 (15% / 20% / 25%)',
+      sg_wmcr_from2024: '2024년 이후 출생 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: '부모님이나 조부모님이 자녀를 돌봐주시나요?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief(S$3,000): 싱가포르에 있는 부모, 조부모, 배우자의 부모 또는 배우자의 조부모가 12세 이하(또는 장애인) 싱가포르 시민권자 자녀를 돌보며 본인의 연 소득이 S$8,000 이하인 경우입니다.',
+      sg_ptr_q: 'Parenthood Tax Rebate 잔액이 있나요?',
+      sg_ptr_info:
+        '싱가포르 시민권자 자녀에 대한 일회성 세액 감면(첫째 S$5,000, 둘째 S$10,000, 셋째 이상 S$20,000)입니다. 사용하지 않은 잔액은 이월됩니다.',
+      sg_more_title: '부모님, NS 등',
+      sg_parents_q: '부양하는 부모님 또는 조부모님 (최대 2명)',
+      sg_parents_info:
+        '싱가포르에 거주하는 55세 이상(연 소득 S$8,000 이하) 또는 장애가 있는 부모, 배우자의 부모, 조부모, 배우자의 조부모입니다. 따로 거주하는 경우 부양을 위해 최소 S$2,000를 지출했어야 합니다.',
+      sg_parent_staying: '함께 거주 (S$9,000)',
+      sg_parent_not_staying: '따로 거주 (S$5,500)',
+      sg_parent_staying_disabled: '함께 거주, 장애 있음 (S$14,000)',
+      sg_parent_not_staying_disabled: '따로 거주, 장애 있음 (S$10,000)',
+      sg_siblings_q: '부양하는 장애인 형제자매',
+      sg_siblings_info:
+        '싱가포르에 거주하는 신체적 또는 정신적 장애가 있는 형제자매 또는 배우자의 형제자매(1인당 S$5,500). 동거하지 않는 경우 부양을 위해 최소 S$2,000 이상 지출해야 합니다.',
+      sg_siblings_label: '장애인 형제자매 (S$5,500)',
+      sg_nsman_self_q: 'NSman 공제 (본인)',
+      sg_nsman_self_info:
+        '전년도 NS 활동 여부에 따라 MINDEF, SPF 또는 SCDF 기록을 바탕으로 IRAS가 자동 적용합니다. NSman 배우자 또는 부모 공제와 중복 적용되지 않습니다.',
+      sg_nsman_none: '없음',
+      sg_nsman_general_no_activity: 'NS 활동 없음 (S$1,500)',
+      sg_nsman_general_active: 'NS 수행 (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, 활동 없음 (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS 수행 (S$5,000)',
+      sg_nsman_family_q: 'NSman 배우자 또는 부모 공제',
+      sg_nsman_family_info:
+        '적격 NSman의 싱가포르 시민권자 배우자 또는 부모에게 S$750가 부여됩니다. 둘 다 해당하는 경우 IRAS가 S$750를 한 번만 부여합니다.',
+      sg_nsman_family_none: '없음',
+      sg_nsman_family_wife: 'NSman 배우자 (S$750)',
+      sg_nsman_family_parent: 'NSman 부모 (S$750)',
     },
     groups: {
       medical: {
@@ -3869,6 +3979,100 @@ const ko = {
         info: '올해 낸 자카트와 피트라는 세금 자체에서 차감됩니다. 세금 금액까지만 가능합니다.',
         examples: '자카트 · 피트라',
       },
+      sg_earned_income: {
+        title: '근로소득',
+        info: '나이와 장애 여부에 따라 근로소득(근로 또는 사업)에 자동으로 적용되는 공제입니다. 본인의 근로소득이 한도입니다.',
+      },
+      sg_spouse: {
+        title: '배우자',
+        info: '연 소득이 S$8,000 이하인 법적 혼인 관계의 배우자를 부양하는 경우 적용됩니다.',
+      },
+      sg_spouse_disabled: {
+        title: '배우자 (장애)',
+        info: '신체적 또는 정신적 장애가 있는 배우자를 부양하는 경우 적용됩니다. 소득 제한이 없습니다.',
+      },
+      sg_children: {
+        title: '적격 및 장애인 자녀',
+        info: '적격 자녀(미혼, 16세 미만 또는 전일제 학생, 연 소득 S$8,000 이하) 1인당 S$4,000, 장애인 자녀 1인당 S$7,500입니다. 배우자와 나눌 수 있습니다.',
+      },
+      sg_wmcr: {
+        title: '직장인 어머니 자녀 공제',
+        info: '2024년 1월 1일 이후 출생·입양된 싱가포르 시민권 자녀 대상 정액 공제: 첫째 S$8,000, 둘째 S$10,000, 셋째 이상 S$12,000. 총 WMCR은 근로·사업소득의 100% 한도이며, QCR/HCR과 합산 시 자녀 1인당 S$50,000 한도입니다.',
+      },
+      sg_wmcr_percent: {
+        title: '직장인 어머니 자녀 공제',
+        info: '2024년 1월 1일 이전 출생하거나 입양된 싱가포르 시민권자 자녀에 대한 근로소득 비율 공제입니다(첫째 15%, 둘째 20%, 셋째 이상 25%, 합계 최대 100%, QCR/HCR 포함 자녀 1인당 S$50,000 한도). 계산하려면 소득을 추가하세요.',
+      },
+      sg_wmcr_mixed: {
+        title: '직장인 어머니 자녀 공제',
+        info: '2024년 이전 출생 싱가포르 시민권 자녀의 정률 공제(근로·사업소득의 15% / 20% / 25%)와 2024년 이후 출생 자녀의 정액 공제(S$8,000 / S$10,000 / S$12,000)를 합산합니다. 총 근로·사업소득의 100% 및 QCR/HCR 포함 자녀 1인당 S$50,000 한도입니다.',
+      },
+      sg_grandparent_caregiver: {
+        title: '조부모 양육 지원',
+        info: '싱가포르에 있는 부모, 조부모, 배우자의 부모 또는 배우자의 조부모가 12세 이하(또는 장애인) 싱가포르 시민권자 자녀를 돌보고 연 소득이 S$8,000 이하인 직장인 어머니에게 S$3,000가 적용됩니다.',
+      },
+      sg_parents: {
+        title: '부모 공제',
+        info: '싱가포르에 거주하는 적격 부모, 배우자의 부모, 조부모 또는 배우자의 조부모를 최대 2명까지 부양하는 경우 적용됩니다(S$9,000 / S$5,500, 장애가 있으면 S$14,000 / S$10,000).',
+      },
+      sg_disabled_siblings: {
+        title: '형제자매 공제 (장애)',
+        info: '싱가포르에 거주하며 부양 중인 신체적 또는 정신적 장애가 있는 형제자매 또는 배우자의 형제자매 1인당 S$5,500. 동거하지 않는 경우 부양을 위해 최소 S$2,000 이상 지출해야 합니다.',
+      },
+      sg_nsman: {
+        title: 'NSman 공제',
+        info: 'MINDEF, SPF 또는 SCDF 기록으로 IRAS가 자동 적용합니다: NSman 본인 S$1,500~S$5,000, 또는 NSman 배우자·부모 S$750 중 더 높은 금액이 적용됩니다.',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (근로자)',
+        info: '법정 CPF 급여 상한(연 S$102,000)까지의 정규 급여 및 추가 급여에 대한 근로자 의무 CPF 납입금입니다. 고용주가 AIS에 참여 중이면 자동 포함됩니다.',
+        examples: 'IR8A · CPF 명세서 · 급여 명세서',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF 및 MediSave (자영업)',
+        info: '의무 MediSave 납입금 전액 공제에 더해, 실제 납입금, 순사업소득의 37%, S$37,740 중 가장 적은 금액을 한도로 자발적 CPF 납입금이 공제됩니다.',
+        examples: 'CPF 명세서 · MediSave 납부',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF 현금 추가 납입 (본인)',
+        info: '12월 31일까지 본인의 Special, Retirement 또는 MediSave 계좌에 현금으로 추가 납입한 금액(최대 S$8,000)입니다. MRSS 또는 MMSS 매칭 지원분은 제외됩니다.',
+        examples: 'RSTU 추가 납입 · MediSave 추가 납입',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF 현금 추가 납입 (가족)',
+        info: '12월 31일까지 부모, 조부모, 배우자의 부모, 배우자의 조부모, 배우자 또는 형제자매 계좌에 현금으로 추가 납입한 금액(최대 S$8,000)입니다. 배우자나 형제자매의 소득은 S$8,000 이하여야 합니다(장애가 있는 경우 제외). MRSS/MMSS 매칭 지원분은 제외됩니다.',
+        examples: '부모님 RA 추가 납입 · 가족 MediSave 추가 납입',
+      },
+      sg_srs: {
+        title: 'SRS 납입금',
+        info: '12월 31일까지 Supplementary Retirement Scheme 계좌(DBS, OCBC 또는 UOB)에 자발적으로 납입한 금액입니다. 시민권자 및 PR은 S$15,300, 외국인은 S$35,700가 한도입니다.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: '생명보험',
+        info: '근로자 또는 자영업자 의무 CPF 납입금이 S$5,000 미만인 경우에만 본인 또는 배우자의 생명보험료가 공제됩니다. S$5,000에서 CPF를 뺀 금액, 보험가입금액의 7%, 실제 납입 보험료 중 가장 적은 금액이 한도입니다.',
+        examples: '정기보험 · 종신보험',
+      },
+      sg_employment_expense: {
+        title: '근로 경비',
+        info: '필수 전문 단체 회비나 의무 재택근무로 인한 추가 공과금 등, 오직 업무만을 위해 지출하고 보전받지 못한 비용입니다. 노동조합비는 제외됩니다.',
+        examples: '전문 단체 회비 · 재택근무 공과금',
+      },
+      sg_rental_expense: {
+        title: '임대 경비',
+        info: 'IRAS의 15% 간주 임대 경비와 실제 주택담보대출 이자를 청구하거나, 실제 인정 경비(재산세, 화재보험, 수리비, 중개 수수료, 주택담보대출 이자)를 청구하세요.',
+        examples: '모기지 이자 · 재산세 · 수리비 · 중개 수수료',
+      },
+      sg_donations: {
+        title: '기부 (250% 공제)',
+        info: '승인된 IPC(Institutions of a Public Character)나 싱가포르 정부에 현금으로 기부하면 250% 세액 공제(기부금의 2.5배)를 받으며 S$80,000 공제 한도에 포함되지 않습니다. 초과 공제분은 최대 5년간 이월됩니다.',
+        examples: '승인된 IPC · Community Chest · 검증된 자선단체',
+      },
+      sg_ptr: {
+        title: 'Parenthood Tax Rebate',
+        info: 'myTax Portal에서 확인 가능한 Parenthood Tax Rebate(PTR) 잔액입니다(첫째 S$5,000, 둘째 S$10,000, 셋째 이상 S$20,000). 납부할 세금에서 달러 대 달러로 직접 차감되며, 남은 잔액은 이월됩니다.',
+        examples: 'myTax Portal PTR 잔액',
+      },
     },
     more_reliefs: '다른 공제 ({{count}})',
     shared_title: '세금 공제는 개인용입니다',
@@ -3890,6 +4094,19 @@ const ko = {
       my_submit: 'LHDN이 계산한 세액을 여기의 예상치와 비교한 뒤 서명하고 제출하세요.',
       my_pay: '잔액은 기한까지 납부하세요. 환급금은 MyTax 프로필의 은행 계좌로 들어옵니다.',
       my_keep: '접수 확인서를 저장한 다음 이 신고를 신고 완료로 표시하세요.',
+      sg_sign_in: 'Singpass로 myTax Portal에 로그인하세요.',
+      sg_open_form:
+        'Individuals로 이동한 뒤 YA{{ya}}의 File Income Tax Return(Form {{form}})을 선택하거나, No-Filing Service 대상인지 확인하세요.',
+      sg_income:
+        '자동 포함된 근로소득과 CPF를 확인한 다음, 사업·임대 또는 기타 과세 소득이 있으면 입력하세요.',
+      sg_reliefs:
+        '미리 채워진 공제와 기부 내역(CPF 추가 납입, SRS, NSman, IPC 기부)을 검토한 뒤, 빠진 항목이 있으면 아래 요약에서 추가하세요.',
+      sg_submit:
+        '총 공제액(최대 S$80,000 한도)을 확인하고 4월 18일(서면 신고는 4월 15일)까지 YA{{ya}}를 제출하세요.',
+      sg_pay:
+        'Notice of Assessment(NOA)를 받은 뒤, 한 달 이내에 일시불로 납부하거나 12개월 무이자 GIRO로 납부하세요.',
+      sg_keep:
+        '접수 확인서(Acknowledgement Receipt)를 저장한 다음 이 신고를 신고 완료로 표시하세요.',
     },
     reminders: {
       toggle: '알림',

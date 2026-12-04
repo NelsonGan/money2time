@@ -8,6 +8,7 @@ import { MALAYSIA_YEAR_TABLES, malaysiaYearTable } from './years';
 export const malaysiaCore: TaxCountryRules = {
   code: 'MY',
   currency: 'MYR',
+  withholdsFromPay: true,
   years: MALAYSIA_YEAR_TABLES.map((table) => ({
     year: table.year,
     status: table.status,
@@ -30,6 +31,13 @@ export const malaysiaCore: TaxCountryRules = {
     prefilled: 'tax_relief.income.prefilled',
     addPaid: 'tax_relief.income.add_pcb',
     statementHint: 'tax_relief.line.statement_hint',
+    adjustmentsSection: 'tax_relief.section.adjustments',
+    otherIncomeInfo: 'tax_relief.income.other_info',
+    rebatesLabel: 'tax_relief.income.rebates',
+    amountPlaceholder: 'tax_relief.line.description_placeholder',
+    disclaimer: 'tax_relief.filing.disclaimer',
+    summaryOther: 'tax_relief.filing.summary_other',
+    summaryFooter: 'tax_relief.filing.summary_footer',
   },
   // Non-residents pay a flat 30% with no reliefs: nothing to track.
   blocker: (answers) =>

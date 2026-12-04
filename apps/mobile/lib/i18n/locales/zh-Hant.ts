@@ -3301,13 +3301,17 @@ const zhHant = {
     more_actions: '更多',
     hero: {
       refund: '預計退稅',
+      tax: '預計稅款',
       balance: '預計應補繳',
       even: '無需再繳',
       detail: '應繳稅款 {{payable}} · 已繳 {{paid}}',
+      chargeable_detail: '應課稅收入 {{chargeable}}',
       tax_saved: '節省的稅款',
       add_income: '填寫收入，查看你的退稅。',
+      add_income_tax: '填寫收入，查看你的預計稅款。',
       add_income_action: '新增收入',
       locked: '升級 Pro 查看預計退稅。',
+      locked_tax: '升級 Pro 查看預計稅款。',
       unlock: '解鎖',
       claimed: '已申報',
     },
@@ -3321,6 +3325,7 @@ const zhHant = {
       statements: '結單與供款',
       business: '生意與租金',
       adjustments: '捐款與天課',
+      sg_adjustments: '捐款與回扣',
     },
     automatic_badge: '自動',
     full_badge: '已滿',
@@ -3344,6 +3349,7 @@ const zhHant = {
       no_claims: '還沒有申報',
       automatic_hint: '根據你的答案自動獲得這項減免，無需申報。',
       statement_hint: '不需要收據。使用結單或 EA表格上的數字。',
+      sg_statement_hint: '不需要收據。使用 IR8A、CPF 或銀行結單上的數字。',
       unconverted: '不是 {{currency}}。請設定申報金額。',
       part_claimed: '部分申報',
       open_transaction: '打開交易',
@@ -3357,6 +3363,8 @@ const zhHant = {
       amount_label: '{{currency}} 金額',
       description_label: '說明',
       description_placeholder: '例如：EPF 結單',
+      sg_description_placeholder: '例如：CPF 結單',
+      deduction_multiplier: '{{percent}}% 扣稅：{{amount}}',
       once_two_years: '每两年可申報一次。如果去年已申報，今年請跳過。',
       once_in_window: '其中一些項目在幾年內只能申報一次。',
       three_years: '從第一年繳付利息起，連續三年。',
@@ -3371,7 +3379,10 @@ const zhHant = {
     income: {
       title: '收入與已繳稅款',
       prefilled: '已根據 {{year}} 年的 {{count}} 筆薪資記錄預填。請對照你的 EA表格檢查。',
+      sg_prefilled:
+        '已根據 {{year}} 年的 {{count}} 筆薪資記錄預填。請對照你的 IR8A 或 myTax Portal 檢查。',
       ea_hint: '使用 EA表格和 LHDN 結單上的數字。',
+      sg_hint: '使用 IR8A 和 IRAS 結單上的數字。',
       employment: '受薪',
       salary: '薪水、花紅與津貼',
       pcb: '已扣除的 PCB / MTD',
@@ -3387,14 +3398,19 @@ const zhHant = {
       other_income: '其他應稅收入',
       other_info:
         '特許權使用費、不免稅的利息和其他應稅收入。請勿填寫馬來西亞股息：RM100,000 以內免稅，超出部分按固定 2% 課稅。銀行利息免稅。',
+      sg_other_info:
+        '特許權使用費、應稅利息、年金和其他應稅收入。請勿填寫新加坡單層公司股息和認可銀行的利息：這些項目免稅。',
       instalments: '已繳 CP500 分期稅款',
+      sg_paid: '已繳稅款 / GIRO',
       estimate: '估算',
       total_income: '總收入',
       donations: '捐款',
       reliefs: '稅務減免',
+      reliefs_capped: '稅務減免（上限 {{cap}}）',
       chargeable: '應課稅收入',
       tax: '稅款',
       rebates: '回扣與天課',
+      sg_rebates: '回扣',
       already_paid: '已繳',
       balance_to_pay: '應補繳',
       refund: '退稅',
@@ -3408,6 +3424,8 @@ const zhHant = {
       title: '報稅清單',
       form_be: 'BE表格：沒有生意收入的居民',
       form_b: 'B表格：有生意收入的居民',
+      sg_form_b1: 'Form B1：沒有自僱收入的居民',
+      sg_form_b: 'Form B：自僱居民',
       due: '須在 {{date}} 前報稅',
       grace: 'e-Filing 通常可延至 {{date}}。',
       deadlines: '如果 LHDN 寄給你 CP500',
@@ -3420,9 +3438,13 @@ const zhHant = {
       summary_header: '{{name}} · {{year}} · {{form}}表格',
       summary_reliefs: '稅務減免',
       summary_other: '收入、捐款與天課',
+      sg_summary_other: '收入、捐款與回扣',
       summary_total: '減免總額',
       summary_footer: '來自 Money2Time 的估算。請對照你的 EA表格和結單檢查。',
+      sg_summary_footer: '來自 Money2Time 的估算。請對照你的 IR8A 和 IRAS 結單檢查。',
       disclaimer: '僅為估算，依據 LHDN 公布的規定。稅務減免功能不會替你報稅，也不能取代專業意見。',
+      sg_disclaimer:
+        '僅為估算，依據 IRAS 公布的規定。稅務減免功能不會替你報稅，也不能取代專業意見。',
       filed_on: '{{date}} 已報稅',
       how_to_file: '如何報稅',
       open_site: '開啟 {{site}}',
@@ -3441,6 +3463,18 @@ const zhHant = {
         '如果全年只為一位僱主工作，不報稅的話 PCB 可以是你的最終稅款。請透過僱主（TP1 表格）申報這些減免，或報稅來申報並取得退稅（如有）。',
       e_invoice: '收據就足夠申報。你不需要電子發票。',
       keep_records: '收據和結單請在報稅年份之後保存 7 年。',
+      sg_ir8a: '{{year}} 年 IR8A 表格，或確認你的僱主已加入 IRAS 的自動納入計劃（AIS）。',
+      sg_cpf_srs: '年度 CPF 結單（強制供款與現金填補）以及銀行發出的 SRS 結單。',
+      sg_srs_insurance: '銀行發出的 SRS 供款結單以及人壽保險保費結單。',
+      sg_business: '生意收入和開銷記錄（2 行或 4 行報表）以及強制 MediSave 記錄。',
+      sg_rental:
+        '租約、已收租金，以及房貸利息結單（如採用 IRAS 的 15% 推定開銷選項）或所有實際開銷收據。',
+      sg_investments: '確認是否有任何股息或利息需要納稅。新加坡單層股息和認可銀行的利息均免稅。',
+      sg_spouse_split: '與配偶商量好如何分攤合格子女減免、父母減免和家長稅務回扣。',
+      sg_nfs:
+        '確認 IRAS 是否將你列入免報稅服務（NFS）。如是，請在 myTax Portal 核對預填的減免和捐款，僅在需要修改時才報稅。',
+      sg_donations: '向認可公益機構（IPC）捐款時提供你的 NRIC 或 FIN，以便系統自動計入 250% 扣稅。',
+      sg_keep_records: '收據和支持文件請自估稅年（YA）起保存 5 年。',
     },
     setup: {
       title: '新稅務檔案',
@@ -3491,7 +3525,7 @@ const zhHant = {
       assessment_separate: '分開報稅',
       assessment_joint: '聯合報稅',
       assessment_info:
-        '聯合報稅是把夫妻雙方的收入合並成一份報稅表，以其中一方的名義提交，由該方申報配偶減免。',
+        '聯合報稅是把夫妻雙方的收入合併成一份報稅表，以其中一方的名義提交，由該方申報配偶減免。',
       spouse_oku_q: '你的配偶有 OKU 卡嗎？',
       alimony_q: '你是否支付贍養費給前妻？',
       alimony_info: '依正式協議或法庭命令。自願支付的款項不算。',
@@ -3523,6 +3557,75 @@ const zhHant = {
       review_automatic: '自動減免',
       review_edit: '你隨時可以修改這些答案。',
       non_resident: '非居民按固定 30% 繳稅，不能申報減免，所以沒有可記錄的項目。',
+      sg_resident_q: '{{year}} 年你是否為新加坡稅務居民？',
+      sg_resident_info:
+        '通常居住在新加坡的新加坡公民與永久居民（PR），或在 {{year}} 年於新加坡居住或工作至少 183 天的外國人。',
+      sg_citizenship_q: '居留身份',
+      sg_citizenship_info:
+        '決定 CPF 資格和你的 SRS 上限（公民與 PR 為 S$15,300，外國人為 S$35,700）。',
+      sg_citizen_pr: '公民 / PR',
+      sg_foreigner: '外國人',
+      sg_age_q: '你在 {{year}} 年 12 月 31 日的年齡',
+      sg_age_info:
+        '決定你的勞動收入減免（55 歲以下 S$1,000，55 至 59 歲 S$6,000，60 歲及以上 S$8,000）。',
+      sg_age_under55: '55 歲以下',
+      sg_age_55to59: '55 至 59 歲',
+      sg_age_60plus: '60 歲或以上',
+      sg_disabled_q: '你是否有身體或精神殘障？',
+      sg_disabled_info:
+        '可享有更高的勞動收入減免（55 歲以下 S$4,000，55 至 59 歲 S$10,000，60 歲及以上 S$12,000）。',
+      sg_non_resident:
+        '非居民不能申報個人減免。受薪收入按 15% 或居民稅率（取較高者）課稅，其他收入按 24% 課稅。',
+      sg_spouse_q: '你是否供養年收入不超過 S$8,000 的配偶？',
+      sg_spouse_info: '你的配偶與你同住或由你供養，且年收入不超過 S$8,000（若殘障則無收入限制）。',
+      sg_spouse_none: '沒有',
+      sg_spouse_spouse: '是（S$2,000）',
+      sg_spouse_disabled_spouse: '殘障（S$5,500）',
+      sg_children_info:
+        '計算每位未婚且 16 歲以下或全職就學、年收入不超過 S$8,000 的子女，或任何未婚殘障子女。',
+      sg_child_qualifying: '合格子女（S$4,000）',
+      sg_child_disabled: '殘障子女（S$7,500）',
+      sg_half_share_q: '你是否與配偶平分這項子女減免？',
+      sg_half_share_info: '配偶可共同分攤合格或殘障子女減免。選「是」則在此只計入一半。',
+      sg_wmcr_q: '你是否是申報 WMCR 的在職母親？',
+      sg_wmcr_info: '在職母親子女減免（WMCR）適用於育有新加坡公民子女的已婚、離婚或喪偶在職母親。',
+      sg_wmcr_children_q: '符合 WMCR 的新加坡公民子女',
+      sg_wmcr_children_info:
+        '2024 年 1 月 1 日之前出生或領養的子女按勞動收入的 15%、20% 或 25% 計算。2024 年 1 月 1 日起適用固定金額：S$8,000、S$10,000 或 S$12,000。',
+      sg_wmcr_pre2024: '2024 年前出生（15% / 20% / 25%）',
+      sg_wmcr_from2024: '2024 年起出生（S$8k / S$10k / S$12k）',
+      sg_gcr_q: '是否有父母或祖父母照顧你的孩子？',
+      sg_gcr_info:
+        '祖父母看護者減免（S$3,000）：在新加坡的父母、祖父母、岳父母/公婆或配偶祖父母照顧 12 歲或以下（或殘障）的新加坡公民子女，且其收入不超過 S$8,000。',
+      sg_ptr_q: '你是否有家長稅務回扣（PTR）餘額？',
+      sg_ptr_info:
+        '新加坡公民子女的一次性稅務回扣（第 1 胎 S$5,000，第 2 胎 S$10,000，第 3 胎及以上 S$20,000）。未用完的餘額可結轉以後年度。',
+      sg_more_title: '父母、國民服役及其他',
+      sg_parents_q: '你供養的父母或祖父母（最多 2 位）',
+      sg_parents_info:
+        '住在新加坡的父母、岳父母/公婆、祖父母或配偶祖父母，年滿 55 歲且收入不超過 S$8,000，或有殘障。若未同住，你必須花費至少 S$2,000 供養他們。',
+      sg_parent_staying: '與你同住（S$9,000）',
+      sg_parent_not_staying: '未與你同住（S$5,500）',
+      sg_parent_staying_disabled: '與你同住，殘障（S$14,000）',
+      sg_parent_not_staying_disabled: '未與你同住，殘障（S$10,000）',
+      sg_siblings_q: '你供養的殘障兄弟姐妹',
+      sg_siblings_info:
+        '居住於新加坡且身心障礙的兄弟姊妹或配偶兄弟姊妹（每位 S$5,500）。若未同住，須至少花費 S$2,000 扶養。',
+      sg_siblings_label: '殘障兄弟姐妹（S$5,500）',
+      sg_nsman_self_q: '戰備軍人減免（本人）',
+      sg_nsman_self_info:
+        '由 IRAS 依據 MINDEF、SPF 或 SCDF 紀錄自動核發，取決於你前一工作年是否參與國民服役活動。不可與戰備軍人配偶或父母減免重複累計。',
+      sg_nsman_none: '無',
+      sg_nsman_general_no_activity: '無國民服役活動（S$1,500）',
+      sg_nsman_general_active: '已參加國民服役（S$3,000）',
+      sg_nsman_kah_no_activity: '關鍵職務人員（KAH），無活動（S$3,500）',
+      sg_nsman_kah_active: '關鍵職務人員（KAH），已參加國民服役（S$5,000）',
+      sg_nsman_family_q: '戰備軍人妻子或父母減免',
+      sg_nsman_family_info:
+        '符合資格戰備軍人的新加坡公民妻子或父母可獲 S$750。若同時符合兩項資格，IRAS 只給予一次 S$750。',
+      sg_nsman_family_none: '無',
+      sg_nsman_family_wife: '戰備軍人妻子（S$750）',
+      sg_nsman_family_parent: '戰備軍人父母（S$750）',
     },
     groups: {
       medical: {
@@ -3772,6 +3875,100 @@ const zhHant = {
         info: '今年繳付的天課和 fitrah 直接從你的稅款中扣除，最高扣至稅款為止。',
         examples: '天課 · fitrah',
       },
+      sg_earned_income: {
+        title: '勞動收入',
+        info: '對勞動收入（受薪或生意）按年齡和殘障情況自動給予的減免，上限為你的勞動收入。',
+      },
+      sg_spouse: {
+        title: '配偶',
+        info: '適用於供養合法配偶且其年收入不超過 S$8,000。',
+      },
+      sg_spouse_disabled: {
+        title: '配偶（殘障）',
+        info: '適用於供養身體或精神殘障的配偶。無收入限制。',
+      },
+      sg_children: {
+        title: '合格及殘障子女',
+        info: '每位合格子女（未婚、16 歲以下或全職就學、年收入不超過 S$8,000）S$4,000，每位殘障子女 S$7,500。可與配偶分攤。',
+      },
+      sg_wmcr: {
+        title: '在職母親子女減免',
+        info: '2024 年 1 月 1 日起出生或領養的新加坡公民子女享固定金額減免：第 1 胎 S$8,000、第 2 胎 S$10,000、第 3 胎及以上 S$12,000。WMCR 總額上限為你勞動收入的 100%，與 QCR/HCR 合併每名子女上限為 S$50,000。',
+      },
+      sg_wmcr_percent: {
+        title: '在職母親子女減免',
+        info: '2024 年 1 月 1 日前出生或領養的新加坡公民子女按你勞動收入的百分比計算：第 1 胎 15%、第 2 胎 20%、第 3 胎及以上 25%，總計不超過 100%，且與 QCR/HCR 合併每名子女上限 S$50,000。填寫收入即可計算。',
+      },
+      sg_wmcr_mixed: {
+        title: '在職母親子女減免',
+        info: '結合 2024 年前出生新加坡公民子女的百分比減免（勞動收入的 15% / 20% / 25%）與 2024 年起出生子女的固定減免（S$8,000 / S$10,000 / S$12,000）。總額上限為你勞動收入的 100%，與 QCR/HCR 合併每名子女上限 S$50,000。',
+      },
+      sg_grandparent_caregiver: {
+        title: '祖父母看護者',
+        info: '在職母親由在新加坡的父母、祖父母、岳父母/公婆或配偶祖父母照顧 12 歲或以下（或殘障）的新加坡公民子女，且對方年收入不超過 S$8,000，可享 S$3,000 減免。',
+      },
+      sg_parents: {
+        title: '父母減免',
+        info: '適用於供養最多 2 位住在新加坡的合格父母、岳父母/公婆、祖父母或配偶祖父母（S$9,000 / S$5,500；若殘障則為 S$14,000 / S$10,000）。',
+      },
+      sg_disabled_siblings: {
+        title: '兄弟姐妹減免（殘障）',
+        info: '你扶養且居住於新加坡的身心障礙兄弟姊妹或配偶兄弟姊妹，每位 S$5,500。若未同住，須至少花費 S$2,000 扶養。',
+      },
+      sg_nsman: {
+        title: '戰備軍人減免',
+        info: 'IRAS 依據 MINDEF、SPF 或 SCDF 紀錄自動核發：戰備軍人本人 S$1,500 至 S$5,000，或戰備軍人配偶或父母 S$750（取較高者）。',
+      },
+      sg_cpf_employee: {
+        title: 'CPF（僱員）',
+        info: '普通工資與額外工資的強制性僱員 CPF 供款，上限為法定 CPF 薪金頂限（每年 S$102,000）。若僱主已加入 AIS，將自動納入。',
+        examples: 'IR8A · CPF 結單 · 薪資單',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF 與 MediSave（自僱人士）',
+        info: '強制性 MediSave 供款全額減免，加上自願 CPF 供款，上限為實際供款、淨貿易收入的 37% 或 S$37,740 三者中最低者。',
+        examples: 'CPF 結單 · MediSave 付款',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF 現金填補（本人）',
+        info: '於 12 月 31 日前向本人特別帳戶、退休帳戶或保健儲蓄帳戶進行的現金填補，最高 S$8,000。獲 MRSS 或 MMSS 配對的填補不適用。',
+        examples: 'RSTU 填補 · MediSave 填補',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF 現金填補（家人）',
+        info: '於 12 月 31 日前向父母、祖父母、岳父母/公婆、配偶祖父母、配偶或兄弟姐妹進行的現金填補，最高 S$8,000。配偶或兄弟姐妹年收入不得超過 S$8,000（除非殘障）。獲 MRSS/MMSS 配對的填補不適用。',
+        examples: '父母 RA 填補 · 家人 MediSave 填補',
+      },
+      sg_srs: {
+        title: 'SRS 供款',
+        info: '於 12 月 31 日前向你的退休輔助計劃（SRS）帳戶（DBS、OCBC 或 UOB）自願供款。公民與 PR 上限為 S$15,300，外國人為 S$35,700。',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: '人壽保險',
+        info: '為你自己或配偶的人壽保單繳付的保費，僅限你的強制僱員或自僱 CPF 低於 S$5,000 時適用。上限為 S$5,000 減 CPF、投保額的 7% 或實繳保費三者中最低者。',
+        examples: '定期壽險 · 終身壽險保單',
+      },
+      sg_employment_expense: {
+        title: '受僱開銷',
+        info: '完全且專門因工作而產生且未獲報銷的開銷，例如強制性專業團體年費，或因必須居家辦公而增加的水電費。工會會費不適用。',
+        examples: '專業會員費 · 居家辦公水電費',
+      },
+      sg_rental_expense: {
+        title: '租金開銷',
+        info: '可按 IRAS 的 15% 推定租金開銷加實際房貸利息申報，或按實際允許開銷（產業稅、火險、維修、中介費和房貸利息）申報。',
+        examples: '房貸利息 · 產業稅 · 維修 · 中介費',
+      },
+      sg_donations: {
+        title: '捐款（250% 扣稅）',
+        info: '向認可公益機構（IPC）或新加坡政府現金捐款可獲 250% 扣稅（捐款額的 2.5 倍），且不計入 S$80,000 的個人減免頂限。未用完的扣稅額最多可結轉 5 年。',
+        examples: '認可 IPC · 公益金 · 核准慈善機構',
+      },
+      sg_ptr: {
+        title: '家長稅務回扣',
+        info: '你在 myTax Portal 的可用家長稅務回扣（PTR）餘額（第 1 胎 S$5,000，第 2 胎 S$10,000，第 3 胎及以上 S$20,000）。按一元對一元直接抵扣應繳稅款；未用餘額可結轉。',
+        examples: 'myTax Portal PTR 餘額',
+      },
     },
     more_reliefs: '更多減免（{{count}}）',
     shared_title: '稅務減免屬於個人',
@@ -3793,6 +3990,17 @@ const zhHant = {
       my_submit: '把內陸稅收局算出的稅額與這裡的估算對照，然後簽署並提交。',
       my_pay: '在截止日前繳清餘款。退稅會匯入你 MyTax 檔案中的銀行帳戶。',
       my_keep: '保存確認收據，然後把這份報稅標記為已報稅。',
+      sg_sign_in: '使用 Singpass 登入 myTax Portal。',
+      sg_open_form:
+        '前往 Individuals，然後為 YA{{ya}} 提交所得稅申報表（Form {{form}}），或確認你是否屬於免報稅服務。',
+      sg_income: '核對自動納入的受薪收入和 CPF，然後填入任何生意、租金或其他應稅收入。',
+      sg_reliefs:
+        '檢查預填的減免和捐款（CPF 填補、SRS、戰備軍人及 IPC 捐款），再從下方摘要補填任何遺漏的申報。',
+      sg_submit:
+        '確認你的減免總額（上限 S$80,000），並在 4 月 18 日前（紙本報稅為 4 月 15 日）提交 YA{{ya}}。',
+      sg_pay:
+        '等待你的估稅通知書（NOA），然後在一個月內一次繳清，或透過 12 個月免息 GIRO 分期繳付。',
+      sg_keep: '保存確認收據，然後把這份報稅標記為已報稅。',
     },
     reminders: {
       toggle: '提醒',

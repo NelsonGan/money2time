@@ -3418,13 +3418,17 @@ const ja = {
     more_actions: 'その他',
     hero: {
       refund: '還付の見込み額',
+      tax: '税額の見込み',
       balance: '納付額の見込み',
       even: '追加の納付はありません',
       detail: '納税額 {{payable}} · 納付済み {{paid}}',
+      chargeable_detail: '課税所得 {{chargeable}}',
       tax_saved: '節税額',
       add_income: '収入を追加すると還付額が表示されます。',
+      add_income_tax: '収入を追加すると税額の見込みが表示されます。',
       add_income_action: '収入を追加',
       locked: 'Pro で還付の見込み額を確認できます。',
+      locked_tax: 'Pro で税額の見込みを確認できます。',
       unlock: 'ロック解除',
       claimed: '申請済み',
     },
@@ -3438,6 +3442,7 @@ const ja = {
       statements: '明細と拠出金',
       business: '事業と賃貸',
       adjustments: '寄付とザカート',
+      sg_adjustments: '寄付と税額控除',
     },
     automatic_badge: '自動',
     full_badge: '上限',
@@ -3461,6 +3466,7 @@ const ja = {
       no_claims: 'まだ申請はありません',
       automatic_hint: '回答に基づいてこの控除が適用されます。申請は不要です。',
       statement_hint: '領収書は不要です。明細または EA フォームの金額を使ってください。',
+      sg_statement_hint: '領収書は不要です。IR8A、CPF、または銀行明細の金額を使ってください。',
       unconverted: '{{currency}} ではありません。申請額を設定してください。',
       part_claimed: '一部を申請',
       open_transaction: '取引を開く',
@@ -3474,6 +3480,8 @@ const ja = {
       amount_label: '{{currency}} での金額',
       description_label: '説明',
       description_placeholder: '例：EPF の明細',
+      sg_description_placeholder: '例：CPF の明細',
+      deduction_multiplier: '{{percent}}% 税控除：{{amount}}',
       once_two_years: '2 年に 1 回申請できます。昨年申請した場合はスキップしてください。',
       once_in_window: 'このうち一部は、数年に 1 回しか申請できません。',
       three_years: '利息を払い始めた最初の年から 3 年連続で対象です。',
@@ -3489,7 +3497,10 @@ const ja = {
       title: '収入と納付済みの税金',
       prefilled:
         '{{year}} 年の給与 {{count}} 件から入力済みです。EA フォームと照らし合わせてください。',
+      sg_prefilled:
+        '{{year}} 年の給与 {{count}} 件から入力済みです。IR8A または myTax Portal と照らし合わせてください。',
       ea_hint: 'EA フォームと LHDN の明細の金額を使ってください。',
+      sg_hint: 'IR8A と IRAS の明細の金額を使ってください。',
       employment: '給与',
       salary: '給与、ボーナス、手当',
       pcb: '天引きされた PCB / MTD',
@@ -3505,14 +3516,19 @@ const ja = {
       other_income: 'その他の課税所得',
       other_info:
         'ロイヤルティ、非課税ではない利息、その他の課税所得です。マレーシアの配当は含めないでください。RM100,000 までは非課税で、それを超える分は一律 2% の課税です。銀行の利息は非課税です。',
+      sg_other_info:
+        'ロイヤルティ、課税対象の利息、年金、その他の課税所得です。シンガポールのワンティア法人配当や認可銀行の預金利息は非課税のため含めないでください。',
       instalments: '納付済みの CP500 分割払い',
+      sg_paid: '納付済みの税金 / GIRO',
       estimate: '見込み',
       total_income: '総収入',
       donations: '寄付',
       reliefs: '控除',
+      reliefs_capped: '控除（上限 {{cap}}）',
       chargeable: '課税所得',
       tax: '税額',
       rebates: '税額控除とザカート',
+      sg_rebates: '税額控除',
       already_paid: '納付済み',
       balance_to_pay: '納付額',
       refund: '還付',
@@ -3526,6 +3542,8 @@ const ja = {
       title: '申告チェックリスト',
       form_be: 'Form BE：事業収入のない居住者',
       form_b: 'Form B：事業収入のある居住者',
+      sg_form_b1: 'Form B1：自営業収入のない居住者',
+      sg_form_b: 'Form B：自営業の居住者',
       due: '{{date}} までに申告',
       grace: 'e-Filing は通常 {{date}} まで認められます。',
       deadlines: 'LHDN から CP500 が届いた場合',
@@ -3538,10 +3556,15 @@ const ja = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: '控除',
       summary_other: '収入、寄付、ザカート',
+      sg_summary_other: '収入、寄付、税額控除',
       summary_total: '控除の合計',
       summary_footer: 'Money2Time による見込みです。EA フォームや明細と照らし合わせてください。',
+      sg_summary_footer:
+        'Money2Time による見込みです。IR8A や IRAS の明細と照らし合わせてください。',
       disclaimer:
         '公表されている LHDN の規則に基づく見込み額です。税金の控除は申告を代行するものではなく、専門家の助言の代わりにもなりません。',
+      sg_disclaimer:
+        '公表されている IRAS の規則に基づく見込み額です。税金の控除は申告を代行するものではなく、専門家の助言の代わりにもなりません。',
       filed_on: '{{date}} に申告済み',
       how_to_file: '申告の手順',
       open_site: '{{site}} を開く',
@@ -3561,6 +3584,22 @@ const ja = {
         '1 年を通して雇用主が 1 社なら、申告しなくても PCB が最終的な税額になることがあります。これらの控除は雇用主経由（フォーム TP1）で申請するか、申告して申請し、還付を受けてください。',
       e_invoice: '申請には領収書で十分です。e-invoice は必要ありません。',
       keep_records: '領収書と明細は、申告した年から 7 年間保管してください。',
+      sg_ir8a:
+        '{{year}} 年の IR8A フォーム、または勤務先が IRAS の Auto-Inclusion Scheme (AIS) に参加しているかの確認。',
+      sg_cpf_srs: 'CPF の年次明細（義務拠出および現金トップアップ）と銀行からの SRS 明細。',
+      sg_srs_insurance: '銀行からの SRS 拠出明細と生命保険料の明細。',
+      sg_business: '事業の収入と経費の記録（2 行または 4 行の損益明細）と義務 MediSave の記録。',
+      sg_rental:
+        '賃貸契約書、受け取った家賃、および住宅ローン利息の明細（IRAS の 15% みなし経費オプション用）または実際の経費すべての領収書。',
+      sg_investments:
+        '課税対象の配当や利息があるか確認してください。シンガポールのワンティア配当や認可銀行の利息は非課税です。',
+      sg_spouse_split:
+        'Qualifying Child Relief、Parent Relief、Parenthood Tax Rebate を配偶者とどう分けるか合意してください。',
+      sg_nfs:
+        'IRAS から No-Filing Service (NFS) の対象になっているか確認してください。対象の場合は myTax Portal で事前入力された控除と寄付を確認し、修正が必要な場合のみ申告してください。',
+      sg_donations:
+        '認定 IPC へ寄付する際に NRIC または FIN を提示すると、250% の税控除が自動的に反映されます。',
+      sg_keep_records: '領収書や証明書類は賦課年度 (YA) から 5 年間保管してください。',
     },
     setup: {
       title: '新しい税務プロフィール',
@@ -3645,6 +3684,78 @@ const ja = {
       review_automatic: '自動の控除',
       review_edit: '回答はいつでも変更できます。',
       non_resident: '非居住者は一律 30% の税率で、控除は申請できません。管理するものはありません。',
+      sg_resident_q: '{{year}} 年にシンガポールの税務上の居住者でしたか？',
+      sg_resident_info:
+        'シンガポールに通常居住するシンガポール市民および永住権保持者 (PR)、または {{year}} 年に 183 日以上シンガポールに滞在・就労した外国人が対象です。',
+      sg_citizenship_q: '居住区分',
+      sg_citizenship_info:
+        'CPF の対象可否と SRS の上限（市民・PR は S$15,300、外国人は S$35,700）が決まります。',
+      sg_citizen_pr: '市民 / PR',
+      sg_foreigner: '外国人',
+      sg_age_q: '{{year}} 年 12 月 31 日時点の年齢',
+      sg_age_info:
+        '勤労所得控除 (Earned Income Relief) の額が決まります（55 歳未満は S$1,000、55 から 59 歳は S$6,000、60 歳以上は S$8,000）。',
+      sg_age_under55: '55 歳未満',
+      sg_age_55to59: '55 から 59 歳',
+      sg_age_60plus: '60 歳以上',
+      sg_disabled_q: '身体または精神の障害はありますか？',
+      sg_disabled_info:
+        'より高い勤労所得控除が適用されます（55 歳未満は S$4,000、55 から 59 歳は S$10,000、60 歳以上は S$12,000）。',
+      sg_non_resident:
+        '非居住者は個人控除を申請できません。給与所得は 15% または居住者税率の高い方で課税され、その他の所得は 24% で課税されます。',
+      sg_spouse_q: '年収 S$8,000 以下の配偶者を扶養していますか？',
+      sg_spouse_info:
+        '同居またはあなたが扶養しており、年収が S$8,000 以下の配偶者が対象です（障害がある場合は所得上限なし）。',
+      sg_spouse_none: 'いいえ',
+      sg_spouse_spouse: 'はい（S$2,000）',
+      sg_spouse_disabled_spouse: '障害あり（S$5,500）',
+      sg_children_info:
+        '16 歳未満またはフルタイムで就学中で年収 S$8,000 以下の未婚の子ども、あるいは年齢を問わず未婚で障害のある子どもを数えてください。',
+      sg_child_qualifying: '適格な子ども（S$4,000）',
+      sg_child_disabled: '障害のある子ども（S$7,500）',
+      sg_half_share_q: '子どもの控除を配偶者と半分ずつ分けますか？',
+      sg_half_share_info:
+        'Qualifying Child Relief または Handicapped Child Relief は夫婦で分けられます。ここで半分を計上する場合は「はい」を選んでください。',
+      sg_wmcr_q: 'WMCR を申請する働く母親ですか？',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief は、シンガポール市民の子どもがいる既婚・離婚・死別の働く母親が対象です。',
+      sg_wmcr_children_q: 'WMCR 対象のシンガポール市民の子ども',
+      sg_wmcr_children_info:
+        '2024 年 1 月 1 日より前に生まれた、または養子縁組した子どもは勤労所得の 15%、20%、25% です。2024 年 1 月 1 日以降は固定額（S$8,000、S$10,000、S$12,000）が適用されます。',
+      sg_wmcr_pre2024: '2024 年より前の出生（15% / 20% / 25%）',
+      sg_wmcr_from2024: '2024 年以降の出生（S$8k / S$10k / S$12k）',
+      sg_gcr_q: '親または祖父母が子どもの世話をしていますか？',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief（S$3,000）：シンガポールにいる親、祖父母、義父母、義祖父母が 12 歳以下（または障害のある）シンガポール市民の子どもを世話しており、本人の年収が S$8,000 以下の場合に対象です。',
+      sg_ptr_q: 'Parenthood Tax Rebate の残高はありますか？',
+      sg_ptr_info:
+        'シンガポール市民の子どもに対する一時的な税額控除です（第 1 子 S$5,000、第 2 子 S$10,000、第 3 子以降 S$20,000）。未使用残高は繰り越されます。',
+      sg_more_title: '親、NS など',
+      sg_parents_q: '扶養している親または祖父母（最大 2 名）',
+      sg_parents_info:
+        'シンガポールに居住する 55 歳以上で年収 S$8,000 以下、または障害のある親、義父母、祖父母、義祖父母が対象です。別居の場合は、扶養のために年間 S$2,000 以上を支出している必要があります。',
+      sg_parent_staying: '同居（S$9,000）',
+      sg_parent_not_staying: '別居（S$5,500）',
+      sg_parent_staying_disabled: '同居、障害あり（S$14,000）',
+      sg_parent_not_staying_disabled: '別居、障害あり（S$10,000）',
+      sg_siblings_q: '扶養している障害のある兄弟姉妹',
+      sg_siblings_info:
+        'シンガポール在住で身体または精神に障がいのある兄弟姉妹・義理の兄弟姉妹（1人あたりS$5,500）。同居していない場合は、扶養のために少なくともS$2,000を支出している必要があります。',
+      sg_siblings_label: '障害のある兄弟姉妹（S$5,500）',
+      sg_nsman_self_q: 'NSman 控除（本人）',
+      sg_nsman_self_info:
+        '前年の国民服役（NS）活動実績に基づき、MINDEF、SPF、SCDFの記録からIRASが自動適用します。NSman配偶者・親控除とは重複適用されません。',
+      sg_nsman_none: 'なし',
+      sg_nsman_general_no_activity: 'NS 活動なし（S$1,500）',
+      sg_nsman_general_active: 'NS 実施済み（S$3,000）',
+      sg_nsman_kah_no_activity: 'KAH、活動なし（S$3,500）',
+      sg_nsman_kah_active: 'KAH、NS 実施済み（S$5,000）',
+      sg_nsman_family_q: 'NSman の妻または親の控除',
+      sg_nsman_family_info:
+        '対象となる NSman のシンガポール市民の妻または親に S$750 が付与されます。両方に該当する場合も IRAS からは S$750 が 1 回付与されます。',
+      sg_nsman_family_none: 'なし',
+      sg_nsman_family_wife: 'NSman の妻（S$750）',
+      sg_nsman_family_parent: 'NSman の親（S$750）',
     },
     groups: {
       medical: {
@@ -3894,6 +4005,100 @@ const ja = {
         info: '今年支払ったザカートとフィトラは、税額から直接差し引かれます。上限は税額までです。',
         examples: 'ザカート · フィトラ',
       },
+      sg_earned_income: {
+        title: '勤労所得',
+        info: '年齢と障害の有無に応じた勤労所得（給与または事業）への自動控除です。勤労所得額が上限になります。',
+      },
+      sg_spouse: {
+        title: '配偶者',
+        info: '年収が S$8,000 以下の法的な婚姻関係にある配偶者を扶養している場合に対象です。',
+      },
+      sg_spouse_disabled: {
+        title: '配偶者（障害）',
+        info: '身体または精神に障害のある配偶者を扶養している場合に対象です。所得の上限はありません。',
+      },
+      sg_children: {
+        title: '適格および障害のある子ども',
+        info: '適格な子ども（未婚、16 歳未満またはフルタイム就学中、年収 S$8,000 以下）1 人につき S$4,000、障害のある子ども 1 人につき S$7,500 です。配偶者と分け合うことができます。',
+      },
+      sg_wmcr: {
+        title: '働く母親の子ども控除',
+        info: '2024年1月1日以降に出生・養子縁組したシンガポール国籍の子どもに対する定額控除：第1子S$8,000、第2子S$10,000、第3子以降S$12,000。WMCR合計は勤労所得の100%が上限で、QCR/HCRとの合算は子ども1人あたりS$50,000が上限です。',
+      },
+      sg_wmcr_percent: {
+        title: '働く母親の子ども控除',
+        info: '2024 年 1 月 1 日より前に出生または養子縁組したシンガポール市民の子どもに対する勤労所得の割合による控除です（第 1 子 15%、第 2 子 20%、第 3 子以降 25%、合計最大 100%、QCR/HCR と合わせて子ども 1 人あたり S$50,000 が上限）。計算するには収入を追加してください。',
+      },
+      sg_wmcr_mixed: {
+        title: '働く母親の子ども控除',
+        info: '2024年以前出生のシンガポール国籍の子どもの定率控除（勤労所得の15% / 20% / 25%）と、2024年以降出生の子どもの定額控除（S$8,000 / S$10,000 / S$12,000）を組み合わせます。合計は勤労所得の100%、QCR/HCRと合わせて1人あたりS$50,000が上限です。',
+      },
+      sg_grandparent_caregiver: {
+        title: '祖父母の育児支援',
+        info: 'シンガポールにいる親、祖父母、義父母、または義祖父母が 12 歳以下（または障害のある）シンガポール市民の子どもを世話しており、本人の年収が S$8,000 以下の働く母親に S$3,000 が適用されます。',
+      },
+      sg_parents: {
+        title: '親の控除',
+        info: 'シンガポールに居住する対象の親、義父母、祖父母、または義祖父母を最大 2 名まで扶養する場合に対象です（S$9,000 / S$5,500、障害がある場合は S$14,000 / S$10,000）。',
+      },
+      sg_disabled_siblings: {
+        title: '兄弟姉妹の控除（障害）',
+        info: 'シンガポール在住で扶養している身体または精神に障がいのある兄弟姉妹・義理の兄弟姉妹1人あたりS$5,500。同居していない場合は、扶養のために少なくともS$2,000を支出している必要があります。',
+      },
+      sg_nsman: {
+        title: 'NSman 控除',
+        info: 'MINDEF、SPF、SCDFの記録からIRASが自動適用します：NSman本人S$1,500からS$5,000、またはNSman配偶者・親S$750（いずれか高い方）。',
+      },
+      sg_cpf_employee: {
+        title: 'CPF（従業員）',
+        info: '法定 CPF 給与上限（年間 S$102,000）までの通常賃金および追加賃金に対する従業員の義務 CPF 拠出金です。勤務先が AIS に参加している場合は自動反映されます。',
+        examples: 'IR8A · CPF 明細 · 給与明細',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF と MediSave（自営業）',
+        info: '義務 MediSave 拠出金の全額控除に加え、実際の拠出額、純事業所得の 37%、または S$37,740 のうち最も低い額を上限とする任意 CPF 拠出金が対象です。',
+        examples: 'CPF 明細 · MediSave 納付',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF 現金トップアップ（本人）',
+        info: '12 月 31 日までに自分の Special、Retirement、または MediSave 口座へ行った現金トップアップ（最大 S$8,000）。MRSS または MMSS でマッチングされたトップアップは対象外です。',
+        examples: 'RSTU トップアップ · MediSave トップアップ',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF 現金トップアップ（家族）',
+        info: '12 月 31 日までに親、祖父母、義父母、義祖父母、配偶者、または兄弟姉妹へ行った現金トップアップ（最大 S$8,000）。配偶者または兄弟姉妹の年収は S$8,000 以下である必要があります（障害がある場合を除く）。マッチングされた MRSS/MMSS トップアップは対象外です。',
+        examples: '親の RA トップアップ · 家族の MediSave トップアップ',
+      },
+      sg_srs: {
+        title: 'SRS 拠出金',
+        info: '12 月 31 日までに Supplementary Retirement Scheme 口座（DBS、OCBC、または UOB）へ行った任意拠出金です。市民および PR は S$15,300、外国人は S$35,700 が上限です。',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: '生命保険',
+        info: '従業員または自営業としての義務 CPF が S$5,000 未満の場合に限り、本人または配偶者の生命保険料が対象です。S$5,000 から CPF を引いた額、保険金額の 7%、または支払保険料のうち最も低い額が上限です。',
+        examples: '定期保険 · 終身保険',
+      },
+      sg_employment_expense: {
+        title: '勤務上の経費',
+        info: '業務のために全額かつ排他的に負担し、会社から精算されていない費用（必須の専門家団体の会費や、指示された在宅勤務による追加の光熱費など）。労働組合費は対象外です。',
+        examples: '専門家団体の会費 · 在宅勤務の光熱費',
+      },
+      sg_rental_expense: {
+        title: '賃貸経費',
+        info: 'IRAS の 15% みなし賃貸経費と実際の住宅ローン利息を申請するか、実際に認められる経費（固定資産税、火災保険、修繕費、仲介手数料、住宅ローン利息）を申請します。',
+        examples: '住宅ローン利息 · 固定資産税 · 修繕 · 仲介手数料',
+      },
+      sg_donations: {
+        title: '寄付（250% 控除）',
+        info: '認定 IPC (Institutions of a Public Character) またはシンガポール政府への現金寄付は 250% の税控除（寄付額の 2.5 倍）が受けられ、S$80,000 の控除上限には含まれません。超過分は最大 5 年間繰り越せます。',
+        examples: '認定 IPC · Community Chest · 認定慈善団体',
+      },
+      sg_ptr: {
+        title: 'Parenthood Tax Rebate',
+        info: 'myTax Portal で確認できる利用可能な Parenthood Tax Rebate (PTR) 残高です（第 1 子 S$5,000、第 2 子 S$10,000、第 3 子以降 S$20,000）。税額を 1 ドル単位で直接差し引き、未使用分は繰り越されます。',
+        examples: 'myTax Portal の PTR 残高',
+      },
     },
     more_reliefs: 'その他の控除（{{count}}）',
     shared_title: '税金の控除は個人用です',
@@ -3915,6 +4120,18 @@ const ja = {
       my_submit: 'LHDN が計算した税額をここでの見込み額と照らし合わせ、署名して送信します。',
       my_pay: '残額は期限までに納付します。還付は MyTax プロフィールの銀行口座に振り込まれます。',
       my_keep: '受領確認書を保存してから、この申告を申告済みにします。',
+      sg_sign_in: 'Singpass で myTax Portal にサインインします。',
+      sg_open_form:
+        '「Individuals」から YA{{ya}} の「File Income Tax Return」(Form {{form}}) に進むか、No-Filing Service の対象かを確認します。',
+      sg_income:
+        '自動反映された給与所得と CPF を確認し、事業所得、賃貸所得、その他の課税所得があれば入力します。',
+      sg_reliefs:
+        '事前入力された控除と寄付（CPF トップアップ、SRS、NSman、IPC への寄付）を確認し、不足があれば下の概要から追加します。',
+      sg_submit:
+        '合計控除額（上限 S$80,000）を確認し、4 月 18 日（紙申告は 4 月 15 日）までに YA{{ya}} を提出します。',
+      sg_pay:
+        'Notice of Assessment (NOA) を受け取ったら、1 か月以内に一括で支払うか、12 か月の無利息 GIRO で納付します。',
+      sg_keep: '受領確認書 (Acknowledgement Receipt) を保存してから、この申告を申告済みにします。',
     },
     reminders: {
       toggle: 'リマインダー',

@@ -3419,13 +3419,17 @@ const vi = {
     more_actions: 'Thêm',
     hero: {
       refund: 'Hoàn thuế ước tính',
+      tax: 'Thuế ước tính',
       balance: 'Thuế còn phải nộp ước tính',
       even: 'Không phải nộp thêm',
       detail: 'Thuế phải nộp {{payable}} · Đã nộp {{paid}}',
+      chargeable_detail: 'Thu nhập chịu thuế {{chargeable}}',
       tax_saved: 'Thuế tiết kiệm',
       add_income: 'Thêm thu nhập để xem khoản hoàn thuế.',
+      add_income_tax: 'Thêm thu nhập để xem thuế ước tính.',
       add_income_action: 'Thêm thu nhập',
       locked: 'Xem khoản hoàn thuế ước tính với Pro.',
+      locked_tax: 'Xem thuế ước tính với Pro.',
       unlock: 'Mở khóa',
       claimed: 'Đã khai',
     },
@@ -3439,6 +3443,7 @@ const vi = {
       statements: 'Sao kê & khoản đóng góp',
       business: 'Kinh doanh & cho thuê',
       adjustments: 'Quyên góp & zakat',
+      sg_adjustments: 'Quyên góp & giảm thuế',
     },
     automatic_badge: 'Tự động',
     full_badge: 'Đã đủ',
@@ -3462,6 +3467,7 @@ const vi = {
       no_claims: 'Chưa khai gì',
       automatic_hint: 'Câu trả lời của bạn đã cho khoản giảm trừ này. Không cần khai gì.',
       statement_hint: 'Không cần biên lai. Dùng số trên sao kê hoặc EA form.',
+      sg_statement_hint: 'Không cần biên lai. Dùng số trên IR8A, CPF hoặc sao kê ngân hàng.',
       unconverted: 'Không phải {{currency}}. Hãy đặt số tiền khai.',
       part_claimed: 'Khai một phần',
       open_transaction: 'Mở giao dịch',
@@ -3475,6 +3481,8 @@ const vi = {
       amount_label: 'Số tiền bằng {{currency}}',
       description_label: 'Mô tả',
       description_placeholder: 'vd. Sao kê EPF',
+      sg_description_placeholder: 'vd. Sao kê CPF',
+      deduction_multiplier: 'Khấu trừ thuế {{percent}}%: {{amount}}',
       once_two_years: 'Chỉ khai được hai năm một lần. Bỏ qua nếu bạn đã khai năm ngoái.',
       once_in_window: 'Một số khoản trong này chỉ khai được một lần trong vài năm.',
       three_years: 'Trong ba năm liên tiếp kể từ năm đầu tiên bạn trả lãi.',
@@ -3490,7 +3498,10 @@ const vi = {
       title: 'Thu nhập & thuế đã nộp',
       prefilled:
         'Điền sẵn từ {{count}} khoản lương trong {{year}}. Hãy đối chiếu với EA form của bạn.',
+      sg_prefilled:
+        'Điền sẵn từ {{count}} khoản lương trong {{year}}. Hãy đối chiếu với IR8A hoặc myTax Portal của bạn.',
       ea_hint: 'Dùng số trên EA form và sao kê của LHDN.',
+      sg_hint: 'Dùng số trên IR8A và sao kê của IRAS.',
       employment: 'Làm công ăn lương',
       salary: 'Lương, thưởng & phụ cấp',
       pcb: 'PCB / MTD đã khấu trừ',
@@ -3506,14 +3517,19 @@ const vi = {
       other_income: 'Thu nhập chịu thuế khác',
       other_info:
         'Tiền bản quyền, lãi không được miễn thuế và mọi thu nhập chịu thuế khác. Không khai cổ tức Malaysia: được miễn thuế đến RM100,000 và bị đánh thuế cố định 2% phần vượt. Lãi ngân hàng được miễn thuế.',
+      sg_other_info:
+        'Tiền bản quyền, lãi chịu thuế, niên kim và mọi thu nhập chịu thuế khác. Không khai cổ tức công ty một cấp (one-tier) tại Singapore và lãi tiền gửi tại ngân hàng được chấp thuận: các khoản này được miễn thuế.',
       instalments: 'Đã nộp theo đợt CP500',
+      sg_paid: 'Thuế đã nộp / GIRO',
       estimate: 'Ước tính',
       total_income: 'Tổng thu nhập',
       donations: 'Quyên góp',
       reliefs: 'Giảm trừ',
+      reliefs_capped: 'Giảm trừ (tối đa {{cap}})',
       chargeable: 'Thu nhập chịu thuế',
       tax: 'Thuế',
       rebates: 'Giảm thuế & zakat',
+      sg_rebates: 'Giảm thuế',
       already_paid: 'Đã nộp',
       balance_to_pay: 'Còn phải nộp',
       refund: 'Hoàn thuế',
@@ -3527,6 +3543,8 @@ const vi = {
       title: 'Danh sách khai thuế',
       form_be: 'Form BE: cư dân không có thu nhập kinh doanh',
       form_b: 'Form B: cư dân có thu nhập kinh doanh',
+      sg_form_b1: 'Form B1: cư dân không có thu nhập tự kinh doanh',
+      sg_form_b: 'Form B: cư dân tự kinh doanh',
       due: 'Khai trước {{date}}',
       grace: 'e-Filing thường được phép đến {{date}}.',
       deadlines: 'Nếu LHDN gửi bạn CP500',
@@ -3539,10 +3557,14 @@ const vi = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Giảm trừ',
       summary_other: 'Thu nhập, quyên góp và zakat',
+      sg_summary_other: 'Thu nhập, quyên góp và giảm thuế',
       summary_total: 'Tổng giảm trừ',
       summary_footer: 'Ước tính từ Money2Time. Hãy đối chiếu với EA form và sao kê của bạn.',
+      sg_summary_footer: 'Ước tính từ Money2Time. Hãy đối chiếu với IR8A và sao kê của IRAS.',
       disclaimer:
         'Chỉ là ước tính, theo quy định LHDN đã công bố. Giảm trừ thuế không khai thuế thay bạn và không thay thế tư vấn.',
+      sg_disclaimer:
+        'Chỉ là ước tính, theo quy định IRAS đã công bố. Giảm trừ thuế không khai thuế thay bạn và không thay thế tư vấn.',
       filed_on: 'Đã nộp ngày {{date}}',
       how_to_file: 'Cách nộp tờ khai',
       open_site: 'Mở {{site}}',
@@ -3564,6 +3586,24 @@ const vi = {
         'Nếu cả năm chỉ làm cho một nơi, PCB có thể là thuế cuối cùng của bạn khi bạn không khai thuế. Hãy khai các khoản giảm trừ này qua nơi làm việc (mẫu TP1), hoặc khai thuế để được giảm trừ và nhận hoàn thuế nếu có.',
       e_invoice: 'Biên lai là đủ để khai. Bạn không cần hóa đơn điện tử.',
       keep_records: 'Giữ biên lai và sao kê trong 7 năm sau năm bạn khai thuế.',
+      sg_ir8a:
+        'Mẫu IR8A cho {{year}}, hoặc kiểm tra xem nơi bạn làm việc có tham gia Auto-Inclusion Scheme (AIS) của IRAS không.',
+      sg_cpf_srs:
+        'Sao kê CPF hằng năm (đóng góp bắt buộc và nạp thêm tiền mặt) và sao kê SRS từ ngân hàng.',
+      sg_srs_insurance: 'Sao kê đóng góp SRS từ ngân hàng và sao kê phí bảo hiểm nhân thọ.',
+      sg_business:
+        'Sổ ghi thu nhập và chi phí kinh doanh (báo cáo 2 dòng hoặc 4 dòng) và hồ sơ đóng MediSave bắt buộc.',
+      sg_rental:
+        'Hợp đồng thuê nhà, tiền thuê đã nhận, và sao kê lãi vay thế chấp (cho tùy chọn chi phí ước tính 15% của IRAS) hoặc toàn bộ biên lai chi phí thực tế.',
+      sg_investments:
+        'Kiểm tra xem có khoản cổ tức hoặc tiền lãi nào chịu thuế không. Cổ tức một cấp (one-tier) tại Singapore và lãi ngân hàng được chấp thuận được miễn thuế.',
+      sg_spouse_split:
+        'Thống nhất với vợ/chồng cách chia Qualifying Child Relief, Parent Relief và Parenthood Tax Rebate.',
+      sg_nfs:
+        'Kiểm tra xem IRAS có xếp bạn vào diện No-Filing Service (NFS) không. Nếu có, hãy kiểm tra các khoản giảm trừ và quyên góp đã điền sẵn trên myTax Portal và chỉ nộp tờ khai nếu cần cập nhật.',
+      sg_donations:
+        'Cung cấp số NRIC hoặc FIN khi quyên góp cho IPC được phê duyệt để khoản khấu trừ thuế 250% được tự động ghi nhận.',
+      sg_keep_records: 'Giữ biên lai và chứng từ hỗ trợ trong 5 năm kể từ Year of Assessment.',
     },
     setup: {
       title: 'Hồ sơ thuế mới',
@@ -3649,6 +3689,78 @@ const vi = {
       review_edit: 'Bạn có thể đổi các câu trả lời này bất cứ lúc nào.',
       non_resident:
         'Người không cư trú nộp thuế cố định 30% và không được khai giảm trừ, nên không có gì để theo dõi.',
+      sg_resident_q: 'Bạn có phải là đối tượng cư trú thuế tại Singapore trong năm {{year}} không?',
+      sg_resident_info:
+        'Công dân Singapore và thường trú nhân (PR) thường xuyên sinh sống tại Singapore, hoặc người nước ngoài ở lại hay làm việc tại Singapore ít nhất 183 ngày trong năm {{year}}.',
+      sg_citizenship_q: 'Tình trạng cư trú',
+      sg_citizenship_info:
+        'Quyết định điều kiện tham gia CPF và hạn mức SRS của bạn (S$15,300 cho công dân và PR, S$35,700 cho người nước ngoài).',
+      sg_citizen_pr: 'Công dân / PR',
+      sg_foreigner: 'Người nước ngoài',
+      sg_age_q: 'Tuổi của bạn vào ngày 31/12/{{year}}',
+      sg_age_info:
+        'Quyết định mức Earned Income Relief (S$1,000 nếu dưới 55 tuổi, S$6,000 từ 55 đến 59 tuổi, S$8,000 từ 60 tuổi trở lên).',
+      sg_age_under55: 'Dưới 55',
+      sg_age_55to59: '55 đến 59',
+      sg_age_60plus: '60 trở lên',
+      sg_disabled_q: 'Bạn có khuyết tật về thể chất hoặc tinh thần không?',
+      sg_disabled_info:
+        'Được hưởng Earned Income Relief cao hơn (S$4,000 nếu dưới 55 tuổi, S$10,000 từ 55 đến 59 tuổi, S$12,000 từ 60 tuổi trở lên).',
+      sg_non_resident:
+        'Người không cư trú không được khai giảm trừ cá nhân. Thu nhập từ việc làm bị đánh thuế 15% hoặc theo biểu thuế cư trú (tùy mức nào cao hơn), và thu nhập khác chịu thuế 24%.',
+      sg_spouse_q: 'Bạn có chu cấp cho vợ/chồng có thu nhập từ S$8,000 trở xuống không?',
+      sg_spouse_info:
+        'Vợ/chồng sống cùng hoặc được bạn chu cấp, với thu nhập hằng năm không quá S$8,000 (không giới hạn thu nhập nếu bị khuyết tật).',
+      sg_spouse_none: 'Không',
+      sg_spouse_spouse: 'Có (S$2,000)',
+      sg_spouse_disabled_spouse: 'Khuyết tật (S$5,500)',
+      sg_children_info:
+        'Tính mỗi con chưa kết hôn dưới 16 tuổi hoặc đang học toàn thời gian có thu nhập hằng năm từ S$8,000 trở xuống, hoặc bất kỳ người con chưa kết hôn nào bị khuyết tật.',
+      sg_child_qualifying: 'Con đủ điều kiện (S$4,000)',
+      sg_child_disabled: 'Con khuyết tật (S$7,500)',
+      sg_half_share_q: 'Bạn có chia đôi giảm trừ cho con với vợ/chồng không?',
+      sg_half_share_info:
+        'Vợ chồng có thể chia sẻ Qualifying hoặc Handicapped Child Relief. Chọn Có để tính một nửa tại đây.',
+      sg_wmcr_q: 'Bạn có phải là bà mẹ đi làm đang khai WMCR không?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief dành cho các bà mẹ đi làm đã kết hôn, ly hôn hoặc góa có con là công dân Singapore.',
+      sg_wmcr_children_q: 'Con là công dân Singapore cho WMCR',
+      sg_wmcr_children_info:
+        'Con sinh hoặc được nhận nuôi trước 01/01/2024 áp dụng 15%, 20% hoặc 25% thu nhập từ lao động của bạn. Từ 01/01/2024 áp dụng mức cố định: S$8,000, S$10,000 hoặc S$12,000.',
+      sg_wmcr_pre2024: 'Sinh trước 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Sinh từ 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Cha mẹ hoặc ông bà có chăm sóc con cho bạn không?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): cha mẹ, ông bà, cha mẹ vợ/chồng hoặc ông bà vợ/chồng tại Singapore chăm sóc con là công dân Singapore từ 12 tuổi trở xuống (hoặc khuyết tật) và có thu nhập từ S$8,000 trở xuống.',
+      sg_ptr_q: 'Bạn có số dư Parenthood Tax Rebate không?',
+      sg_ptr_info:
+        'Khoản giảm thuế một lần cho con là công dân Singapore (S$5,000 cho con đầu, S$10,000 cho con thứ 2, S$20,000 từ con thứ 3 trở lên). Số dư chưa dùng hết được chuyển sang năm sau.',
+      sg_more_title: 'Cha mẹ, NS & mục khác',
+      sg_parents_q: 'Cha mẹ hoặc ông bà bạn chu cấp (tối đa 2 người)',
+      sg_parents_info:
+        'Cha mẹ, cha mẹ vợ/chồng, ông bà hoặc ông bà vợ/chồng sống tại Singapore, từ 55 tuổi trở lên với thu nhập từ S$8,000 trở xuống, hoặc bị khuyết tật. Nếu không sống cùng bạn, bạn phải đã chi ít nhất S$2,000 để chu cấp.',
+      sg_parent_staying: 'Sống cùng bạn (S$9,000)',
+      sg_parent_not_staying: 'Không sống cùng bạn (S$5,500)',
+      sg_parent_staying_disabled: 'Sống cùng bạn, khuyết tật (S$14,000)',
+      sg_parent_not_staying_disabled: 'Không sống cùng bạn, khuyết tật (S$10,000)',
+      sg_siblings_q: 'Anh chị em khuyết tật bạn chu cấp',
+      sg_siblings_info:
+        'Anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần sống tại Singapore (S$5,500 mỗi người). Nếu không sống cùng bạn, bạn phải chi ít nhất S$2,000 để chu cấp cho họ.',
+      sg_siblings_label: 'Anh chị em khuyết tật (S$5,500)',
+      sg_nsman_self_q: 'Giảm trừ NSman (Bản thân)',
+      sg_nsman_self_info:
+        'Được IRAS tự động áp dụng từ hồ sơ của MINDEF, SPF hoặc SCDF dựa trên việc bạn có tham gia hoạt động NS trong năm làm việc trước hay không. Không cộng dồn với giảm trừ cho vợ hoặc cha mẹ của NSman.',
+      sg_nsman_none: 'Không',
+      sg_nsman_general_no_activity: 'Không có hoạt động NS (S$1,500)',
+      sg_nsman_general_active: 'Có tham gia NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, không hoạt động (S$3,500)',
+      sg_nsman_kah_active: 'KAH, có tham gia NS (S$5,000)',
+      sg_nsman_family_q: 'Giảm trừ cho vợ hoặc cha mẹ của NSman',
+      sg_nsman_family_info:
+        'S$750 cho vợ hoặc cha mẹ là công dân Singapore của NSman đủ điều kiện. Nếu đủ điều kiện cho cả hai, IRAS chỉ cấp S$750 một lần.',
+      sg_nsman_family_none: 'Không',
+      sg_nsman_family_wife: 'Vợ của NSman (S$750)',
+      sg_nsman_family_parent: 'Cha/mẹ của NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3898,6 +4010,100 @@ const vi = {
         info: 'Zakat và fitrah đã nộp trong năm được trừ thẳng vào thuế, tối đa bằng số thuế.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Thu nhập từ lao động',
+        info: 'Giảm trừ tự động cho thu nhập từ lao động (làm công hoặc kinh doanh), theo độ tuổi và tình trạng khuyết tật. Tối đa bằng thu nhập từ lao động của bạn.',
+      },
+      sg_spouse: {
+        title: 'Vợ/chồng',
+        info: 'Dành cho việc chu cấp vợ/chồng kết hôn hợp pháp có thu nhập hằng năm không vượt quá S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Vợ/chồng (khuyết tật)',
+        info: 'Dành cho việc chu cấp vợ/chồng khuyết tật thể chất hoặc tinh thần. Không giới hạn thu nhập.',
+      },
+      sg_children: {
+        title: 'Con đủ điều kiện & con khuyết tật',
+        info: 'S$4,000 cho mỗi con đủ điều kiện (chưa kết hôn, dưới 16 tuổi hoặc học toàn thời gian, thu nhập từ S$8,000 trở xuống) và S$7,500 cho mỗi con khuyết tật. Có thể chia sẻ với vợ/chồng.',
+      },
+      sg_wmcr: {
+        title: 'Giảm trừ cho mẹ đi làm có con',
+        info: 'Mức giảm trừ cố định cho con là công dân Singapore sinh hoặc nhận nuôi từ 1 Th1 2024: S$8,000 (con thứ 1), S$10,000 (con thứ 2) và S$12,000 (con thứ 3+). Tổng WMCR tối đa 100% thu nhập từ lao động của bạn, và tổng QCR/HCR cộng WMCR tối đa S$50,000 mỗi con.',
+      },
+      sg_wmcr_percent: {
+        title: 'Giảm trừ cho mẹ đi làm có con',
+        info: 'Tỷ lệ phần trăm thu nhập từ lao động cho con là công dân Singapore sinh hoặc được nhận nuôi trước 01/01/2024: 15% (con thứ 1), 20% (con thứ 2), 25% (từ con thứ 3), tối đa tổng 100% và S$50,000 cho mỗi con khi gộp với QCR/HCR. Thêm thu nhập để tính.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Giảm trừ cho mẹ đi làm có con',
+        info: 'Kết hợp giảm trừ theo tỷ lệ (15% / 20% / 25% thu nhập từ lao động) cho con là công dân Singapore sinh trước năm 2024 với mức cố định (S$8,000 / S$10,000 / S$12,000) cho con sinh từ năm 2024. Tối đa 100% thu nhập từ lao động nói chung và S$50,000 mỗi con cùng với QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Ông bà chăm sóc cháu',
+        info: 'S$3,000 cho bà mẹ đi làm có cha mẹ, ông bà, cha mẹ chồng/vợ hoặc ông bà chồng/vợ tại Singapore chăm sóc con là công dân Singapore từ 12 tuổi trở xuống (hoặc khuyết tật) và có thu nhập từ S$8,000 trở xuống.',
+      },
+      sg_parents: {
+        title: 'Giảm trừ cha mẹ',
+        info: 'Dành cho việc chu cấp tối đa 2 người cha mẹ, cha mẹ vợ/chồng, ông bà hoặc ông bà vợ/chồng đủ điều kiện sống tại Singapore (S$9,000 / S$5,500, hoặc S$14,000 / S$10,000 nếu bị khuyết tật).',
+      },
+      sg_disabled_siblings: {
+        title: 'Giảm trừ anh chị em (khuyết tật)',
+        info: 'S$5,500 cho mỗi anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần tại Singapore mà bạn chu cấp. Nếu không sống cùng bạn, bạn phải chi ít nhất S$2,000 để chu cấp cho họ.',
+      },
+      sg_nsman: {
+        title: 'Giảm trừ NSman',
+        info: 'Được IRAS tự động áp dụng từ hồ sơ MINDEF, SPF hoặc SCDF: S$1,500 đến S$5,000 cho bản thân NSman, hoặc S$750 cho vợ hoặc cha mẹ của NSman (áp dụng mức cao hơn).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (người lao động)',
+        info: 'Khoản đóng CPF bắt buộc của người lao động trên lương thông thường và lương bổ sung đến trần lương CPF theo luật (S$102,000 một năm). Tự động ghi nhận nếu nơi làm việc tham gia AIS.',
+        examples: 'IR8A · Sao kê CPF · Phiếu lương',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (tự kinh doanh)',
+        info: 'Giảm trừ toàn bộ cho khoản đóng MediSave bắt buộc, cộng khoản đóng CPF tự nguyện tối đa bằng mức thấp nhất giữa số thực đóng, 37% thu nhập kinh doanh ròng, hoặc S$37,740.',
+        examples: 'Sao kê CPF · Thanh toán MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Nạp tiền mặt CPF (bản thân)',
+        info: 'Các khoản nạp tiền mặt vào tài khoản Special, Retirement hoặc MediSave của chính bạn trước ngày 31/12, tối đa S$8,000. Các khoản nạp được đối ứng bởi MRSS hoặc MMSS không đủ điều kiện.',
+        examples: 'Nạp RSTU · Nạp MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Nạp tiền mặt CPF (gia đình)',
+        info: 'Các khoản nạp tiền mặt cho cha mẹ, ông bà, cha mẹ vợ/chồng, ông bà vợ/chồng, vợ/chồng hoặc anh chị em trước ngày 31/12, tối đa S$8,000. Thu nhập của vợ/chồng hoặc anh chị em phải từ S$8,000 trở xuống (trừ khi khuyết tật). Các khoản được đối ứng MRSS/MMSS không đủ điều kiện.',
+        examples: 'Nạp RA cho cha mẹ · Nạp MediSave gia đình',
+      },
+      sg_srs: {
+        title: 'Đóng góp SRS',
+        info: 'Các khoản đóng góp tự nguyện vào tài khoản Supplementary Retirement Scheme (DBS, OCBC hoặc UOB) thực hiện trước ngày 31/12. Tối đa S$15,300 cho công dân và PR, hoặc S$35,700 cho người nước ngoài.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Bảo hiểm nhân thọ',
+        info: 'Phí bảo hiểm nhân thọ của bạn hoặc vợ/chồng, chỉ áp dụng nếu khoản đóng CPF bắt buộc (người lao động hoặc tự kinh doanh) dưới S$5,000. Tối đa bằng mức thấp nhất giữa S$5,000 trừ CPF, 7% giá trị bảo hiểm, hoặc phí đã đóng.',
+        examples: 'Bảo hiểm tử kỳ · Bảo hiểm trọn đời',
+      },
+      sg_employment_expense: {
+        title: 'Chi phí công việc',
+        info: 'Các chi phí chưa được hoàn trả phát sinh hoàn toàn và duy nhất cho công việc, như hội phí hiệp hội chuyên môn bắt buộc hoặc tiền điện nước phát sinh thêm khi buộc phải làm việc tại nhà. Phí công đoàn không đủ điều kiện.',
+        examples: 'Hội phí chuyên môn · Điện nước làm việc tại nhà',
+      },
+      sg_rental_expense: {
+        title: 'Chi phí cho thuê',
+        info: 'Khai chi phí cho thuê ước tính 15% của IRAS cộng lãi vay thế chấp thực tế, hoặc khai các chi phí hợp lệ thực tế (thuế tài sản, bảo hiểm cháy, sửa chữa, phí môi giới và lãi vay thế chấp).',
+        examples: 'Lãi vay thế chấp · Thuế tài sản · Sửa chữa · Phí môi giới',
+      },
+      sg_donations: {
+        title: 'Quyên góp (khấu trừ 250%)',
+        info: 'Quyên góp tiền mặt cho các Institutions of a Public Character (IPC) được phê duyệt hoặc Chính phủ Singapore được khấu trừ thuế 250% (gấp 2.5 lần khoản quyên góp) và không tính vào trần giảm trừ S$80,000. Phần vượt được chuyển tiếp tối đa 5 năm.',
+        examples: 'IPC được phê duyệt · Community Chest · Tổ chức từ thiện xác minh',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Số dư Parenthood Tax Rebate (PTR) hiện có của bạn trên myTax Portal (S$5,000 cho con thứ 1, S$10,000 cho con thứ 2, S$20,000 từ con thứ 3). Trừ thẳng vào tiền thuế theo tỷ lệ 1:1; phần chưa dùng hết được chuyển tiếp.',
+        examples: 'Số dư PTR trên myTax Portal',
+      },
     },
     more_reliefs: 'Thêm khoản giảm trừ ({{count}})',
     shared_title: 'Giảm trừ thuế là riêng tư',
@@ -3921,6 +4127,18 @@ const vi = {
       my_pay:
         'Nộp phần còn thiếu trước hạn. Tiền hoàn sẽ về tài khoản ngân hàng trong hồ sơ MyTax.',
       my_keep: 'Lưu biên nhận xác nhận, rồi đánh dấu tờ khai này là đã nộp.',
+      sg_sign_in: 'Đăng nhập myTax Portal bằng Singpass.',
+      sg_open_form:
+        'Vào Individuals, chọn File Income Tax Return (Form {{form}}) cho YA{{ya}}, hoặc kiểm tra xem bạn có thuộc diện No-Filing Service không.',
+      sg_income:
+        'Kiểm tra thu nhập làm công và CPF đã tự động ghi nhận, rồi nhập thu nhập kinh doanh, cho thuê hoặc thu nhập chịu thuế khác nếu có.',
+      sg_reliefs:
+        'Xem lại các khoản giảm trừ và quyên góp đã điền sẵn (nạp thêm CPF, SRS, NSman và quyên góp IPC), rồi thêm các khoản còn thiếu từ bản tóm tắt bên dưới.',
+      sg_submit:
+        'Xác nhận tổng giảm trừ (tối đa S$80,000) và nộp tờ khai YA{{ya}} trước 18 tháng 4 (15 tháng 4 nếu nộp bản giấy).',
+      sg_pay:
+        'Chờ Notice of Assessment (NOA), rồi thanh toán một lần trong vòng một tháng hoặc qua GIRO trả góp 12 tháng không lãi suất.',
+      sg_keep: 'Lưu Acknowledgement Receipt của bạn, rồi đánh dấu tờ khai này là đã nộp.',
     },
     reminders: {
       toggle: 'Nhắc nhở',

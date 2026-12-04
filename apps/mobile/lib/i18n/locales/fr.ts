@@ -3485,13 +3485,17 @@ const fr = {
     more_actions: 'Plus',
     hero: {
       refund: 'Remboursement estimé',
+      tax: 'Impôt estimé',
       balance: 'Solde estimé à payer',
       even: 'Plus rien à payer',
       detail: 'Impôt à payer {{payable}} · Déjà payé {{paid}}',
+      chargeable_detail: 'Revenu imposable {{chargeable}}',
       tax_saved: 'Impôt économisé',
       add_income: 'Ajoutez vos revenus pour voir votre remboursement.',
+      add_income_tax: 'Ajoutez vos revenus pour voir votre impôt estimé.',
       add_income_action: 'Ajouter des revenus',
       locked: 'Voyez votre remboursement estimé avec Pro.',
+      locked_tax: 'Voyez votre impôt estimé avec Pro.',
       unlock: 'Débloquer',
       claimed: 'Déduit',
     },
@@ -3505,6 +3509,7 @@ const fr = {
       statements: 'Relevés et cotisations',
       business: 'Activité et location',
       adjustments: 'Dons et zakat',
+      sg_adjustments: 'Dons et abattements',
     },
     automatic_badge: 'Automatique',
     full_badge: 'Plafond atteint',
@@ -3529,6 +3534,8 @@ const fr = {
       automatic_hint: 'Vos réponses vous donnent cet allègement. Il n’y a rien à déduire.',
       statement_hint:
         'Pas de reçu nécessaire. Utilisez le chiffre de votre relevé ou de votre EA form.',
+      sg_statement_hint:
+        'Pas de reçu nécessaire. Utilisez le chiffre de votre IR8A, CPF ou relevé bancaire.',
       unconverted: 'Pas en {{currency}}. Indiquez le montant déduit.',
       part_claimed: 'Déduit en partie',
       open_transaction: 'Ouvrir la transaction',
@@ -3542,6 +3549,8 @@ const fr = {
       amount_label: 'Montant en {{currency}}',
       description_label: 'Description',
       description_placeholder: 'p. ex. relevé EPF',
+      sg_description_placeholder: 'p. ex. relevé CPF',
+      deduction_multiplier: 'Déduction fiscale de {{percent}}% : {{amount}}',
       once_two_years:
         'Déductible une fois tous les deux ans. Passez-le si vous l’avez déduit l’an dernier.',
       once_in_window: 'Certains ne sont déductibles qu’une fois sur quelques années.',
@@ -3559,7 +3568,10 @@ const fr = {
       title: 'Revenus et impôt payé',
       prefilled:
         'Prérempli à partir de {{count}} salaires en {{year}}. Vérifiez-les avec votre EA form.',
+      sg_prefilled:
+        'Prérempli à partir de {{count}} salaires en {{year}}. Vérifiez-les avec votre IR8A ou myTax Portal.',
       ea_hint: 'Utilisez les chiffres de votre EA form et des relevés LHDN.',
+      sg_hint: 'Utilisez les chiffres de votre IR8A et des relevés IRAS.',
       employment: 'Emploi',
       salary: 'Salaire, primes et indemnités',
       pcb: 'PCB / MTD retenu',
@@ -3575,14 +3587,19 @@ const fr = {
       other_income: 'Autres revenus imposables',
       other_info:
         'Redevances, intérêts non exonérés et autres revenus imposables. N’incluez pas les dividendes malaisiens : ils sont exonérés jusqu’à RM100,000 et taxés à 2% forfaitaire au-delà. Les intérêts bancaires sont exonérés.',
+      sg_other_info:
+        'Redevances, intérêts imposables, rentes et autres revenus imposables. N’incluez pas les dividendes de sociétés singapouriennes à un seul palier ni les intérêts bancaires de banques agréées : ils sont exonérés d’impôt.',
       instalments: 'Acomptes CP500 payés',
+      sg_paid: 'Impôt déjà payé / GIRO',
       estimate: 'Estimation',
       total_income: 'Revenu total',
       donations: 'Dons',
       reliefs: 'Allègements',
+      reliefs_capped: 'Allègements (plafonnés à {{cap}})',
       chargeable: 'Revenu imposable',
       tax: 'Impôt',
       rebates: 'Abattements et zakat',
+      sg_rebates: 'Abattements',
       already_paid: 'Déjà payé',
       balance_to_pay: 'Solde à payer',
       refund: 'Remboursement',
@@ -3596,6 +3613,8 @@ const fr = {
       title: 'Liste de dépôt',
       form_be: 'Form BE : résident sans revenus d’activité',
       form_b: 'Form B : résident avec revenus d’activité',
+      sg_form_b1: 'Form B1 : résident sans revenus d’indépendant',
+      sg_form_b: 'Form B : résident travailleur indépendant',
       due: 'À déposer avant le {{date}}',
       grace: 'e-Filing est généralement permis jusqu’au {{date}}.',
       deadlines: 'Si LHDN vous a envoyé un CP500',
@@ -3608,10 +3627,15 @@ const fr = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Allègements',
       summary_other: 'Revenus, dons et zakat',
+      sg_summary_other: 'Revenus, dons et abattements',
       summary_total: 'Total des allègements',
       summary_footer: 'Estimation de Money2Time. Vérifiez-la avec votre EA form et vos relevés.',
+      sg_summary_footer:
+        'Estimation de Money2Time. Vérifiez-la avec votre IR8A et vos relevés IRAS.',
       disclaimer:
         'Estimations seulement, selon les règles de LHDN telles que publiées. Tax Relief ne dépose rien pour vous et ne remplace pas un conseil.',
+      sg_disclaimer:
+        'Estimations seulement, selon les règles d’IRAS telles que publiées. Tax Relief ne dépose rien pour vous et ne remplace pas un conseil.',
       filed_on: 'Déposée le {{date}}',
       how_to_file: 'Comment déposer',
       open_site: 'Ouvrir {{site}}',
@@ -3636,6 +3660,26 @@ const fr = {
       e_invoice: 'Les reçus suffisent pour déduire. Vous n’avez pas besoin d’e-facture.',
       keep_records:
         'Gardez les reçus et relevés pendant 7 ans après l’année où vous déposez votre déclaration.',
+      sg_ir8a:
+        'Formulaire IR8A pour {{year}}, ou vérifiez que votre employeur participe au Auto-Inclusion Scheme (AIS) d’IRAS.',
+      sg_cpf_srs:
+        'Relevés annuels CPF (cotisations obligatoires et versements en espèces) et relevé SRS de votre banque.',
+      sg_srs_insurance:
+        'Relevé de cotisations SRS de votre banque et relevé des primes d’assurance vie.',
+      sg_business:
+        'Registres des revenus et dépenses d’activité (état à 2 ou 4 lignes) et relevés MediSave obligatoires.',
+      sg_rental:
+        'Baux, loyers perçus, et soit les relevés d’intérêts hypothécaires (pour l’option de dépenses forfaitaires de 15% d’IRAS), soit tous les reçus de dépenses réelles.',
+      sg_investments:
+        'Vérifiez si certains dividendes ou intérêts sont imposables. Les dividendes singapouriens à un seul palier et les intérêts des banques agréées sont exonérés.',
+      sg_spouse_split:
+        'Convenez avec votre conjoint de la répartition de Qualifying Child Relief, Parent Relief et Parenthood Tax Rebate.',
+      sg_nfs:
+        'Vérifiez si IRAS vous a placé en No-Filing Service (NFS). Si oui, vérifiez vos allègements et dons préremplis sur myTax Portal et ne déposez que si quelque chose doit être mis à jour.',
+      sg_donations:
+        'Indiquez votre NRIC ou FIN lors d’un don à un IPC agréé afin que votre déduction fiscale de 250% soit incluse automatiquement.',
+      sg_keep_records:
+        'Conservez les reçus et pièces justificatives pendant 5 ans à compter du Year of Assessment.',
     },
     setup: {
       title: 'Nouveau profil fiscal',
@@ -3722,6 +3766,79 @@ const fr = {
       review_edit: 'Vous pouvez modifier ces réponses à tout moment.',
       non_resident:
         'Les non-résidents paient un taux fixe de 30% et ne peuvent pas déduire d’allègements : il n’y a donc rien à suivre.',
+      sg_resident_q: 'Étiez-vous résident fiscal à Singapour en {{year}} ?',
+      sg_resident_info:
+        'Citoyens de Singapour et PR résidant habituellement à Singapour, ou étrangers ayant séjourné ou travaillé à Singapour au moins 183 jours en {{year}}.',
+      sg_citizenship_q: 'Statut de résidence',
+      sg_citizenship_info:
+        'Détermine l’éligibilité au CPF et votre plafond SRS (S$15,300 pour les citoyens et PR, S$35,700 pour les étrangers).',
+      sg_citizen_pr: 'Citoyen / PR',
+      sg_foreigner: 'Étranger',
+      sg_age_q: 'Votre âge au 31 déc. {{year}}',
+      sg_age_info:
+        'Détermine votre Earned Income Relief (S$1,000 moins de 55 ans, S$6,000 de 55 à 59 ans, S$8,000 à 60 ans et plus).',
+      sg_age_under55: 'Moins de 55 ans',
+      sg_age_55to59: '55 à 59 ans',
+      sg_age_60plus: '60 ans ou plus',
+      sg_disabled_q: 'Avez-vous un handicap physique ou mental ?',
+      sg_disabled_info:
+        'Donne un Earned Income Relief majoré (S$4,000 moins de 55 ans, S$10,000 de 55 à 59 ans, S$12,000 à 60 ans et plus).',
+      sg_non_resident:
+        'Les non-résidents ne peuvent pas demander d’allègements personnels. Les revenus d’emploi sont imposés à 15% ou au barème des résidents (le plus élevé des deux), et les autres revenus à 24%.',
+      sg_spouse_q: 'Subvenez-vous aux besoins d’un conjoint gagnant S$8,000 ou moins ?',
+      sg_spouse_info:
+        'Votre conjoint vivait avec vous ou était à votre charge, avec un revenu annuel ne dépassant pas S$8,000 (sans plafond de revenu en cas de handicap).',
+      sg_spouse_none: 'Non',
+      sg_spouse_spouse: 'Oui (S$2,000)',
+      sg_spouse_disabled_spouse: 'Handicapé (S$5,500)',
+      sg_children_info:
+        'Comptez chaque enfant célibataire de moins de 16 ans ou étudiant à temps plein avec un revenu annuel de S$8,000 ou moins, ou tout enfant célibataire handicapé.',
+      sg_child_qualifying: 'Enfant éligible (S$4,000)',
+      sg_child_disabled: 'Enfant handicapé (S$7,500)',
+      sg_half_share_q:
+        'Partagez-vous l’allègement pour enfant à parts égales avec votre conjoint ?',
+      sg_half_share_info:
+        'Les conjoints peuvent partager Qualifying ou Handicapped Child Relief. Choisissez Oui pour compter la moitié ici.',
+      sg_wmcr_q: 'Êtes-vous une mère active demandant WMCR ?',
+      sg_wmcr_info:
+        'Le Working Mother’s Child Relief est destiné aux mères actives mariées, divorcées ou veuves ayant des enfants citoyens de Singapour.',
+      sg_wmcr_children_q: 'Enfants citoyens de Singapour pour WMCR',
+      sg_wmcr_children_info:
+        'Les enfants nés ou adoptés avant le 1er janv. 2024 utilisent 15%, 20% ou 25% de votre revenu d’activité. À partir du 1er janv. 2024, des montants fixes s’appliquent : S$8,000, S$10,000 ou S$12,000.',
+      sg_wmcr_pre2024: 'Né avant 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Né dès 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Un parent ou grand-parent s’occupe-t-il de votre enfant ?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000) : votre parent, grand-parent, beau-parent ou grand-parent par alliance à Singapour s’occupe d’un enfant citoyen de Singapour de 12 ans ou moins (ou handicapé) et a gagné S$8,000 ou moins.',
+      sg_ptr_q: 'Avez-vous un solde de Parenthood Tax Rebate ?',
+      sg_ptr_info:
+        'Abattement fiscal unique pour les enfants citoyens de Singapour (S$5,000 pour le 1er, S$10,000 pour le 2e, S$20,000 à partir du 3e). Le solde inutilisé est reporté.',
+      sg_more_title: 'Parents, NS et plus',
+      sg_parents_q: 'Parents ou grands-parents à votre charge (jusqu’à 2)',
+      sg_parents_info:
+        'Parents, beaux-parents, grands-parents ou grands-parents par alliance vivant à Singapour, âgés de 55 ans et plus avec un revenu de S$8,000 ou moins, ou handicapés. S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour leur entretien.',
+      sg_parent_staying: 'Vit avec vous (S$9,000)',
+      sg_parent_not_staying: 'Ne vit pas avec vous (S$5,500)',
+      sg_parent_staying_disabled: 'Vit avec vous, handicapé (S$14,000)',
+      sg_parent_not_staying_disabled: 'Ne vit pas avec vous, handicapé (S$10,000)',
+      sg_siblings_q: 'Frères et sœurs handicapés à votre charge',
+      sg_siblings_info:
+        'Frères, sœurs, beaux-frères ou belles-sœurs en situation de handicap physique ou mental résidant à Singapour (S$5,500 chacun). S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour leur entretien.',
+      sg_siblings_label: 'Frère/sœur handicapé(e) (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Personnel)',
+      sg_nsman_self_info:
+        'Accordé automatiquement par l’IRAS à partir des dossiers du MINDEF, de la SPF ou du SCDF selon vos activités NS de l’année précédente. Ne se cumule pas avec l’abattement conjoint ou parent de NSman.',
+      sg_nsman_none: 'Aucun',
+      sg_nsman_general_no_activity: 'Sans activité NS (S$1,500)',
+      sg_nsman_general_active: 'NS effectué (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, sans activité (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS effectué (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife or Parent Relief',
+      sg_nsman_family_info:
+        'S$750 pour l’épouse ou le parent citoyen de Singapour d’un NSman éligible. Si vous remplissez les deux conditions, IRAS accorde S$750 une fois.',
+      sg_nsman_family_none: 'Aucun',
+      sg_nsman_family_wife: 'Épouse de NSman (S$750)',
+      sg_nsman_family_parent: 'Parent de NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3971,6 +4088,100 @@ const fr = {
         info: 'La zakat et la fitrah payées cette année se déduisent de l’impôt lui-même, jusqu’à concurrence de l’impôt.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Revenu d’activité',
+        info: 'Allègement automatique sur le revenu d’activité (emploi ou entreprise), selon l’âge et le handicap. Plafonné à votre revenu d’activité.',
+      },
+      sg_spouse: {
+        title: 'Conjoint',
+        info: 'Pour subvenir aux besoins d’un conjoint légalement marié dont le revenu annuel n’a pas dépassé S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Conjoint (handicap)',
+        info: 'Pour subvenir aux besoins d’un conjoint atteint d’un handicap physique ou mental. Aucun plafond de revenu ne s’applique.',
+      },
+      sg_children: {
+        title: 'Enfants éligibles et handicapés',
+        info: 'S$4,000 par enfant éligible (célibataire, moins de 16 ans ou étudiant à temps plein, revenu de S$8,000 ou moins) et S$7,500 par enfant handicapé. Peut être partagé avec votre conjoint.',
+      },
+      sg_wmcr: {
+        title: 'Allègement enfant pour mère active',
+        info: 'Abattement forfaitaire pour les enfants citoyens de Singapour nés ou adoptés à partir du 1er janv. 2024 : S$8,000 (1er), S$10,000 (2e) et S$12,000 (3e+). Le total WMCR est plafonné à 100% de vos revenus d’activité, et QCR/HCR + WMCR à S$50,000 par enfant.',
+      },
+      sg_wmcr_percent: {
+        title: 'Allègement enfant pour mère active',
+        info: 'Pourcentage de votre revenu d’activité pour les enfants citoyens de Singapour nés ou adoptés avant le 1er janv. 2024 : 15% (1er), 20% (2e), 25% (3e+), jusqu’à 100% au total et S$50,000 par enfant avec QCR/HCR. Ajoutez vos revenus pour le calculer.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Allègement enfant pour mère active',
+        info: 'Combine l’abattement en pourcentage (15% / 20% / 25% du revenu d’activité) pour les enfants citoyens singapouriens nés avant 2024 et le forfait (S$8,000 / S$10,000 / S$12,000) pour ceux nés à partir de 2024. Plafonné à 100% de votre revenu d’activité au total et à S$50,000 par enfant avec QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grand-parent aidant',
+        info: 'S$3,000 pour les mères actives dont un parent, grand-parent, beau-parent ou grand-parent par alliance à Singapour garde un enfant citoyen de Singapour de 12 ans ou moins (ou handicapé) et a gagné S$8,000 ou moins.',
+      },
+      sg_parents: {
+        title: 'Allègement pour parents',
+        info: 'Pour soutenir jusqu’à 2 parents, beaux-parents, grands-parents ou grands-parents par alliance éligibles vivant à Singapour (S$9,000 / S$5,500, ou S$14,000 / S$10,000 en cas de handicap).',
+      },
+      sg_disabled_siblings: {
+        title: 'Allègement frère/sœur (handicap)',
+        info: 'S$5,500 par frère, sœur, beau-frère ou belle-sœur en situation de handicap physique ou mental résidant à Singapour que vous prenez en charge. S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour eux.',
+      },
+      sg_nsman: {
+        title: 'Allègement NSman',
+        info: 'Accordé automatiquement par l’IRAS à partir des dossiers MINDEF, SPF ou SCDF : S$1,500 à S$5,000 pour NSman (soi-même), ou S$750 pour conjoint ou parent de NSman (le montant le plus élevé s’applique).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (salarié)',
+        info: 'Cotisations CPF obligatoires du salarié sur les salaires ordinaires et additionnels jusqu’au plafond salarial légal CPF (S$102,000 par an). Inclus automatiquement si votre employeur participe à AIS.',
+        examples: 'IR8A · Relevé CPF · Fiches de paie',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF et MediSave (indépendant)',
+        info: 'Allègement intégral sur les cotisations MediSave obligatoires, plus les cotisations CPF volontaires plafonnées au plus bas des montants suivants : cotisations réelles, 37% du Net Trade Income ou S$37,740.',
+        examples: 'Relevé CPF · Paiement MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Versement en espèces CPF (soi-même)',
+        info: 'Versements en espèces sur votre propre compte Special, Retirement ou MediSave avant le 31 décembre, jusqu’à S$8,000. Les versements abondés par MRSS ou MMSS ne sont pas éligibles.',
+        examples: 'Versement RSTU · Versement MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Versement en espèces CPF (famille)',
+        info: 'Versements en espèces pour des parents, grands-parents, beaux-parents, grands-parents par alliance, conjoint ou frères et sœurs avant le 31 décembre, jusqu’à S$8,000. Le revenu du conjoint ou du frère/de la sœur doit être de S$8,000 ou moins (sauf handicap). Les versements abondés MRSS/MMSS ne sont pas éligibles.',
+        examples: 'Versement RA parents · Versement MediSave famille',
+      },
+      sg_srs: {
+        title: 'Cotisations SRS',
+        info: 'Cotisations volontaires sur votre compte Supplementary Retirement Scheme (DBS, OCBC ou UOB) effectuées avant le 31 décembre. Plafonné à S$15,300 pour les citoyens et PR, ou S$35,700 pour les étrangers.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Assurance vie',
+        info: 'Primes payées sur votre propre contrat d’assurance vie ou celui de votre conjoint, uniquement si votre CPF obligatoire de salarié ou d’indépendant est inférieur à S$5,000. Plafonné au plus bas de S$5,000 moins le CPF, 7% de la valeur assurée ou les primes payées.',
+        examples: 'Assurance temporaire décès · Assurance vie entière',
+      },
+      sg_employment_expense: {
+        title: 'Frais professionnels',
+        info: 'Dépenses non remboursées engagées exclusivement pour votre travail, comme les cotisations obligatoires à des ordres professionnels ou les charges supplémentaires liées au télétravail imposé. Les cotisations syndicales ne sont pas éligibles.',
+        examples: 'Cotisation professionnelle · Charges télétravail',
+      },
+      sg_rental_expense: {
+        title: 'Dépenses locatives',
+        info: 'Déduisez les dépenses locatives forfaitaires de 15% d’IRAS plus les intérêts hypothécaires réels, ou déduisez les dépenses réelles admises (taxe foncière, assurance incendie, réparations, frais d’agence et intérêts hypothécaires).',
+        examples: 'Intérêts hypothécaires · Taxe foncière · Réparations · Frais d’agence',
+      },
+      sg_donations: {
+        title: 'Dons (déduction à 250%)',
+        info: 'Les dons en espèces aux Institutions of a Public Character (IPC) agréées ou au gouvernement de Singapour donnent une déduction fiscale de 250% (2,5x votre don) et ne comptent pas dans le plafond d’allègement de S$80,000. L’excédent est reportable jusqu’à 5 ans.',
+        examples: 'IPC agréé · Community Chest · Association vérifiée',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Votre solde disponible de Parenthood Tax Rebate (PTR) sur myTax Portal (S$5,000 pour le 1er enfant, S$10,000 pour le 2e, S$20,000 à partir du 3e). Réduit votre impôt dollar pour dollar ; le solde inutilisé est reporté.',
+        examples: 'Solde PTR sur myTax Portal',
+      },
     },
     more_reliefs: 'Plus d’allègements ({{count}})',
     shared_title: 'Les allègements fiscaux sont personnels',
@@ -3995,6 +4206,19 @@ const fr = {
       my_pay:
         'Réglez tout solde avant l’échéance. Un remboursement va sur le compte bancaire de votre profil MyTax.',
       my_keep: 'Conservez l’accusé de réception, puis marquez cette déclaration comme déposée.',
+      sg_sign_in: 'Connectez-vous à myTax Portal avec Singpass.',
+      sg_open_form:
+        'Allez dans Individuals, puis File Income Tax Return (Form {{form}}) pour YA{{ya}}, ou vérifiez si vous êtes en No-Filing Service.',
+      sg_income:
+        'Vérifiez vos revenus d’emploi et CPF inclus automatiquement, puis saisissez vos éventuels revenus d’activité, locatifs ou autres revenus imposables.',
+      sg_reliefs:
+        'Vérifiez les allègements et dons préremplis (versements CPF, SRS, NSman et dons IPC), puis ajoutez toute déduction manquante depuis votre récapitulatif ci-dessous.',
+      sg_submit:
+        'Confirmez le total de vos allègements (plafonné à S$80,000) et déposez YA{{ya}} avant le 18 avril (15 avril pour un dépôt papier).',
+      sg_pay:
+        'Attendez votre Notice of Assessment (NOA), puis payez en une fois sous un mois ou via GIRO en 12 mensualités sans intérêts.',
+      sg_keep:
+        'Enregistrez votre Acknowledgement Receipt, puis marquez cette déclaration comme déposée.',
     },
     reminders: {
       toggle: 'Rappels',

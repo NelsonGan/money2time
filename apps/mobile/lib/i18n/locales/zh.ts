@@ -3301,13 +3301,17 @@ const zh = {
     more_actions: '更多',
     hero: {
       refund: '预计退税',
+      tax: '预计税款',
       balance: '预计应补缴',
       even: '无需再缴',
       detail: '应缴税款 {{payable}} · 已缴 {{paid}}',
+      chargeable_detail: '应课税收入 {{chargeable}}',
       tax_saved: '节省的税款',
       add_income: '填写收入，查看你的退税。',
+      add_income_tax: '填写收入，查看你的预计税款。',
       add_income_action: '添加收入',
       locked: '升级 Pro 查看预计退税。',
+      locked_tax: '升级 Pro 查看预计税款。',
       unlock: '解锁',
       claimed: '已申报',
     },
@@ -3321,6 +3325,7 @@ const zh = {
       statements: '结单与供款',
       business: '生意与租金',
       adjustments: '捐款与天课',
+      sg_adjustments: '捐款与回扣',
     },
     automatic_badge: '自动',
     full_badge: '已满',
@@ -3344,6 +3349,7 @@ const zh = {
       no_claims: '还没有申报',
       automatic_hint: '根据你的答案自动获得这项减免，无需申报。',
       statement_hint: '不需要收据。使用结单或 EA表格上的数字。',
+      sg_statement_hint: '不需要收据。使用 IR8A、CPF 或银行结单上的数字。',
       unconverted: '不是 {{currency}}。请设置申报金额。',
       part_claimed: '部分申报',
       open_transaction: '打开交易',
@@ -3357,6 +3363,8 @@ const zh = {
       amount_label: '{{currency}} 金额',
       description_label: '说明',
       description_placeholder: '例如：EPF 结单',
+      sg_description_placeholder: '例如：CPF 结单',
+      deduction_multiplier: '{{percent}}% 扣税：{{amount}}',
       once_two_years: '每两年可申报一次。如果去年已申报，今年请跳过。',
       once_in_window: '其中一些项目在几年内只能申报一次。',
       three_years: '从第一年缴付利息起，连续三年。',
@@ -3371,7 +3379,10 @@ const zh = {
     income: {
       title: '收入与已缴税款',
       prefilled: '已根据 {{year}} 年的 {{count}} 笔薪资记录预填。请对照你的 EA表格检查。',
+      sg_prefilled:
+        '已根据 {{year}} 年的 {{count}} 笔薪资记录预填。请对照你的 IR8A 或 myTax Portal 检查。',
       ea_hint: '使用 EA表格和 LHDN 结单上的数字。',
+      sg_hint: '使用 IR8A 和 IRAS 结单上的数字。',
       employment: '受薪',
       salary: '薪水、花红与津贴',
       pcb: '已扣除的 PCB / MTD',
@@ -3387,14 +3398,19 @@ const zh = {
       other_income: '其他应税收入',
       other_info:
         '特许权使用费、不免税的利息和其他应税收入。请勿填写马来西亚股息：RM100,000 以内免税，超出部分按固定 2% 课税。银行利息免税。',
+      sg_other_info:
+        '特许权使用费、应税利息、年金和其他应税收入。请勿填写新加坡单层公司股息和认可银行的利息：这些项目免税。',
       instalments: '已缴 CP500 分期税款',
+      sg_paid: '已缴税款 / GIRO',
       estimate: '估算',
       total_income: '总收入',
       donations: '捐款',
       reliefs: '税务减免',
+      reliefs_capped: '税务减免（上限 {{cap}}）',
       chargeable: '应课税收入',
       tax: '税款',
       rebates: '回扣与天课',
+      sg_rebates: '回扣',
       already_paid: '已缴',
       balance_to_pay: '应补缴',
       refund: '退税',
@@ -3408,6 +3424,8 @@ const zh = {
       title: '报税清单',
       form_be: 'BE表格：没有生意收入的居民',
       form_b: 'B表格：有生意收入的居民',
+      sg_form_b1: 'Form B1：没有自雇收入的居民',
+      sg_form_b: 'Form B：自雇居民',
       due: '须在 {{date}} 前报税',
       grace: 'e-Filing 通常可延至 {{date}}。',
       deadlines: '如果 LHDN 寄给你 CP500',
@@ -3420,9 +3438,13 @@ const zh = {
       summary_header: '{{name}} · {{year}} · {{form}}表格',
       summary_reliefs: '税务减免',
       summary_other: '收入、捐款与天课',
+      sg_summary_other: '收入、捐款与回扣',
       summary_total: '减免总额',
       summary_footer: '来自 Money2Time 的估算。请对照你的 EA表格和结单检查。',
+      sg_summary_footer: '来自 Money2Time 的估算。请对照你的 IR8A 和 IRAS 结单检查。',
       disclaimer: '仅为估算，依据 LHDN 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。',
+      sg_disclaimer:
+        '仅为估算，依据 IRAS 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。',
       filed_on: '{{date}} 已报税',
       how_to_file: '如何报税',
       open_site: '打开 {{site}}',
@@ -3441,6 +3463,18 @@ const zh = {
         '如果全年只为一位雇主工作，不报税的话 PCB 可以是你的最终税款。请通过雇主（TP1 表格）申报这些减免，或报税来申报并取得退税（如有）。',
       e_invoice: '收据就足够申报。你不需要电子发票。',
       keep_records: '收据和结单请在报税年份之后保存 7 年。',
+      sg_ir8a: '{{year}} 年 IR8A 表格，或确认你的雇主已加入 IRAS 的自动纳入计划（AIS）。',
+      sg_cpf_srs: '年度 CPF 结单（强制供款与现金填补）以及银行发出的 SRS 结单。',
+      sg_srs_insurance: '银行发出的 SRS 供款结单以及人寿保险保费结单。',
+      sg_business: '生意收入和开销记录（2 行或 4 行报表）以及强制 MediSave 记录。',
+      sg_rental:
+        '租约、已收租金，以及房贷利息结单（如采用 IRAS 的 15% 推定开销选项）或所有实际开销收据。',
+      sg_investments: '确认是否有任何股息或利息需要纳税。新加坡单层股息和认可银行的利息均免税。',
+      sg_spouse_split: '与配偶商量好如何分摊合格子女减免、父母减免和家长税务回扣。',
+      sg_nfs:
+        '确认 IRAS 是否将你列入免报税服务（NFS）。如是，请在 myTax Portal 核对预填的减免和捐款，仅在需要修改时才报税。',
+      sg_donations: '向认可公益机构（IPC）捐款时提供你的 NRIC 或 FIN，以便系统自动计入 250% 扣税。',
+      sg_keep_records: '收据和支持文件请自估税年（YA）起保存 5 年。',
     },
     setup: {
       title: '新税务档案',
@@ -3523,6 +3557,75 @@ const zh = {
       review_automatic: '自动减免',
       review_edit: '你随时可以修改这些答案。',
       non_resident: '非居民按固定 30% 缴税，不能申报减免，所以没有可记录的项目。',
+      sg_resident_q: '{{year}} 年你是否为新加坡税务居民？',
+      sg_resident_info:
+        '通常居住在新加坡的新加坡公民与永久居民（PR），或在 {{year}} 年于新加坡居住或工作至少 183 天的外国人。',
+      sg_citizenship_q: '居留身份',
+      sg_citizenship_info:
+        '决定 CPF 资格和你的 SRS 上限（公民与 PR 为 S$15,300，外国人为 S$35,700）。',
+      sg_citizen_pr: '公民 / PR',
+      sg_foreigner: '外国人',
+      sg_age_q: '你在 {{year}} 年 12 月 31 日的年龄',
+      sg_age_info:
+        '决定你的劳动收入减免（55 岁以下 S$1,000，55 至 59 岁 S$6,000，60 岁及以上 S$8,000）。',
+      sg_age_under55: '55 岁以下',
+      sg_age_55to59: '55 至 59 岁',
+      sg_age_60plus: '60 岁或以上',
+      sg_disabled_q: '你是否有身体或精神残障？',
+      sg_disabled_info:
+        '可享有更高的劳动收入减免（55 岁以下 S$4,000，55 至 59 岁 S$10,000，60 岁及以上 S$12,000）。',
+      sg_non_resident:
+        '非居民不能申报个人减免。受薪收入按 15% 或居民税率（取较高者）课税，其他收入按 24% 课税。',
+      sg_spouse_q: '你是否供养年收入不超过 S$8,000 的配偶？',
+      sg_spouse_info: '你的配偶与你同住或由你供养，且年收入不超过 S$8,000（若残障则无收入限制）。',
+      sg_spouse_none: '没有',
+      sg_spouse_spouse: '是（S$2,000）',
+      sg_spouse_disabled_spouse: '残障（S$5,500）',
+      sg_children_info:
+        '计算每位未婚且 16 岁以下或全职就学、年收入不超过 S$8,000 的子女，或任何未婚残障子女。',
+      sg_child_qualifying: '合格子女（S$4,000）',
+      sg_child_disabled: '残障子女（S$7,500）',
+      sg_half_share_q: '你是否与配偶平分这项子女减免？',
+      sg_half_share_info: '配偶可共同分摊合格或残障子女减免。选“是”则在此只计入一半。',
+      sg_wmcr_q: '你是否是申报 WMCR 的在职母亲？',
+      sg_wmcr_info: '在职母亲子女减免（WMCR）适用于育有新加坡公民子女的已婚、离婚或丧偶在职母亲。',
+      sg_wmcr_children_q: '符合 WMCR 的新加坡公民子女',
+      sg_wmcr_children_info:
+        '2024 年 1 月 1 日之前出生或领养的子女按劳动收入的 15%、20% 或 25% 计算。2024 年 1 月 1 日起适用固定金额：S$8,000、S$10,000 或 S$12,000。',
+      sg_wmcr_pre2024: '2024 年前出生（15% / 20% / 25%）',
+      sg_wmcr_from2024: '2024 年起出生（S$8k / S$10k / S$12k）',
+      sg_gcr_q: '是否有父母或祖父母照顾你的孩子？',
+      sg_gcr_info:
+        '祖父母看护者减免（S$3,000）：在新加坡的父母、祖父母、岳父母/公婆或配偶祖父母照顾 12 岁或以下（或残障）的新加坡公民子女，且其收入不超过 S$8,000。',
+      sg_ptr_q: '你是否有家长税务回扣（PTR）余额？',
+      sg_ptr_info:
+        '新加坡公民子女的一次性税务回扣（第 1 胎 S$5,000，第 2 胎 S$10,000，第 3 胎及以上 S$20,000）。未用完的余额可结转以后年度。',
+      sg_more_title: '父母、国民服役及其他',
+      sg_parents_q: '你供养的父母或祖父母（最多 2 位）',
+      sg_parents_info:
+        '住在新加坡的父母、岳父母/公婆、祖父母或配偶祖父母，年满 55 岁且收入不超过 S$8,000，或有残障。若未同住，你必须花费至少 S$2,000 供养他们。',
+      sg_parent_staying: '与你同住（S$9,000）',
+      sg_parent_not_staying: '未与你同住（S$5,500）',
+      sg_parent_staying_disabled: '与你同住，残障（S$14,000）',
+      sg_parent_not_staying_disabled: '未与你同住，残障（S$10,000）',
+      sg_siblings_q: '你供养的残障兄弟姐妹',
+      sg_siblings_info:
+        '住在新加坡且身体或精神残障的兄弟姐妹或配偶兄弟姐妹（每位 S$5,500）。如未同住，你必须至少花费 S$2,000 供养他们。',
+      sg_siblings_label: '残障兄弟姐妹（S$5,500）',
+      sg_nsman_self_q: '战备军人减免（本人）',
+      sg_nsman_self_info:
+        '由 IRAS 根据 MINDEF、SPF 或 SCDF 记录自动给予，取决于你上一工作年是否参加过国民服役活动。不与战备军人妻子或父母减免叠加。',
+      sg_nsman_none: '无',
+      sg_nsman_general_no_activity: '无国民服役活动（S$1,500）',
+      sg_nsman_general_active: '已参加国民服役（S$3,000）',
+      sg_nsman_kah_no_activity: '关键职务人员（KAH），无活动（S$3,500）',
+      sg_nsman_kah_active: '关键职务人员（KAH），已参加国民服役（S$5,000）',
+      sg_nsman_family_q: '战备军人妻子或父母减免',
+      sg_nsman_family_info:
+        '符合资格战备军人的新加坡公民妻子或父母可获 S$750。若同时符合两项资格，IRAS 只给予一次 S$750。',
+      sg_nsman_family_none: '无',
+      sg_nsman_family_wife: '战备军人妻子（S$750）',
+      sg_nsman_family_parent: '战备军人父母（S$750）',
     },
     groups: {
       medical: {
@@ -3772,6 +3875,100 @@ const zh = {
         info: '今年缴付的天课和 fitrah 直接从你的税款中扣除，最高扣至税款为止。',
         examples: '天课 · fitrah',
       },
+      sg_earned_income: {
+        title: '劳动收入',
+        info: '对劳动收入（受薪或生意）按年龄和残障情况自动给予的减免，上限为你的劳动收入。',
+      },
+      sg_spouse: {
+        title: '配偶',
+        info: '适用于供养合法配偶且其年收入不超过 S$8,000。',
+      },
+      sg_spouse_disabled: {
+        title: '配偶（残障）',
+        info: '适用于供养身体或精神残障的配偶。无收入限制。',
+      },
+      sg_children: {
+        title: '合格及残障子女',
+        info: '每位合格子女（未婚、16 岁以下或全职就学、年收入不超过 S$8,000）S$4,000，每位残障子女 S$7,500。可与配偶分摊。',
+      },
+      sg_wmcr: {
+        title: '在职母亲子女减免',
+        info: '2024 年 1 月 1 日起出生或领养的新加坡公民子女享固定金额减免：第 1 胎 S$8,000、第 2 胎 S$10,000、第 3 胎及以上 S$12,000。WMCR 总额上限为你劳动收入的 100%，与 QCR/HCR 合并每名子女上限为 S$50,000。',
+      },
+      sg_wmcr_percent: {
+        title: '在职母亲子女减免',
+        info: '2024 年 1 月 1 日前出生或领养的新加坡公民子女按你劳动收入的百分比计算：第 1 胎 15%、第 2 胎 20%、第 3 胎及以上 25%，总计不超过 100%，且与 QCR/HCR 合并每名子女上限 S$50,000。填写收入即可计算。',
+      },
+      sg_wmcr_mixed: {
+        title: '在职母亲子女减免',
+        info: '结合 2024 年前出生新加坡公民子女的百分比减免（劳动收入的 15% / 20% / 25%）与 2024 年起出生子女的固定减免（S$8,000 / S$10,000 / S$12,000）。总额上限为你劳动收入的 100%，与 QCR/HCR 合并每名子女上限 S$50,000。',
+      },
+      sg_grandparent_caregiver: {
+        title: '祖父母看护者',
+        info: '在职母亲由在新加坡的父母、祖父母、岳父母/公婆或配偶祖父母照顾 12 岁或以下（或残障）的新加坡公民子女，且对方年收入不超过 S$8,000，可享 S$3,000 减免。',
+      },
+      sg_parents: {
+        title: '父母减免',
+        info: '适用于供养最多 2 位住在新加坡的合格父母、岳父母/公婆、祖父母或配偶祖父母（S$9,000 / S$5,500；若残障则为 S$14,000 / S$10,000）。',
+      },
+      sg_disabled_siblings: {
+        title: '兄弟姐妹减免（残障）',
+        info: '你供养且住在新加坡的身体或精神残障兄弟姐妹或配偶兄弟姐妹，每位 S$5,500。如未同住，你必须至少花费 S$2,000 供养他们。',
+      },
+      sg_nsman: {
+        title: '战备军人减免',
+        info: 'IRAS 根据 MINDEF、SPF 或 SCDF 记录自动给予：战备军人本人 S$1,500 至 S$5,000，或战备军人妻子或父母 S$750（取较高者）。',
+      },
+      sg_cpf_employee: {
+        title: 'CPF（雇员）',
+        info: '普通工资与额外工资的强制性雇员 CPF 供款，上限为法定 CPF 薪金顶限（每年 S$102,000）。若雇主已加入 AIS，将自动纳入。',
+        examples: 'IR8A · CPF 结单 · 薪资单',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF 与 MediSave（自雇人士）',
+        info: '强制性 MediSave 供款全额减免，加上自愿 CPF 供款，上限为实际供款、净贸易收入的 37% 或 S$37,740 三者中最低者。',
+        examples: 'CPF 结单 · MediSave 付款',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF 现金填补（本人）',
+        info: '于 12 月 31 日前向本人特别户头、退休户头或保健储蓄户头进行的现金填补，最高 S$8,000。获 MRSS 或 MMSS 配对的填补不适用。',
+        examples: 'RSTU 填补 · MediSave 填补',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF 现金填补（家人）',
+        info: '于 12 月 31 日前向父母、祖父母、岳父母/公婆、配偶祖父母、配偶或兄弟姐妹进行的现金填补，最高 S$8,000。配偶或兄弟姐妹年收入不得超过 S$8,000（除非残障）。获 MRSS/MMSS 配对的填补不适用。',
+        examples: '父母 RA 填补 · 家人 MediSave 填补',
+      },
+      sg_srs: {
+        title: 'SRS 供款',
+        info: '于 12 月 31 日前向你的退休辅助计划（SRS）户头（DBS、OCBC 或 UOB）自愿供款。公民与 PR 上限为 S$15,300，外国人为 S$35,700。',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: '人寿保险',
+        info: '为你自己或配偶的人寿保单缴付的保费，仅限你的强制雇员或自雇 CPF 低于 S$5,000 时适用。上限为 S$5,000 减 CPF、投保额的 7% 或实缴保费三者中最低者。',
+        examples: '定期寿险 · 终身寿险保单',
+      },
+      sg_employment_expense: {
+        title: '受雇开销',
+        info: '完全且专门因工作而产生且未获报销的开销，例如强制性专业团体年费，或因必须居家办公而增加的水电费。工会会费不适用。',
+        examples: '专业会员费 · 居家办公水电费',
+      },
+      sg_rental_expense: {
+        title: '租金开销',
+        info: '可按 IRAS 的 15% 推定租金开销加实际房贷利息申报，或按实际允许开销（产业税、火险、维修、中介费和房贷利息）申报。',
+        examples: '房贷利息 · 产业税 · 维修 · 中介费',
+      },
+      sg_donations: {
+        title: '捐款（250% 扣税）',
+        info: '向认可公益机构（IPC）或新加坡政府现金捐款可获 250% 扣税（捐款额的 2.5 倍），且不计入 S$80,000 的个人减免顶限。未用完的扣税额最多可结转 5 年。',
+        examples: '认可 IPC · 公益金 · 核准慈善机构',
+      },
+      sg_ptr: {
+        title: '家长税务回扣',
+        info: '你在 myTax Portal 的可用家长税务回扣（PTR）余额（第 1 胎 S$5,000，第 2 胎 S$10,000，第 3 胎及以上 S$20,000）。按一元对一元直接抵扣应缴税款；未用余额可结转。',
+        examples: 'myTax Portal PTR 余额',
+      },
     },
     more_reliefs: '更多减免（{{count}}）',
     shared_title: '税务减免属于个人',
@@ -3793,6 +3990,17 @@ const zh = {
       my_submit: '把内陆税收局算出的税额与这里的估算对照，然后签署并提交。',
       my_pay: '在截止日前缴清余款。退税会汇入你 MyTax 档案中的银行账户。',
       my_keep: '保存确认收据，然后把这份报税标记为已报税。',
+      sg_sign_in: '使用 Singpass 登录 myTax Portal。',
+      sg_open_form:
+        '前往 Individuals，然后为 YA{{ya}} 提交所得税申报表（Form {{form}}），或确认你是否属于免报税服务。',
+      sg_income: '核对自动纳入的受薪收入和 CPF，然后填入任何生意、租金或其他应税收入。',
+      sg_reliefs:
+        '检查预填的减免和捐款（CPF 填补、SRS、战备军人及 IPC 捐款），再从下方摘要补填任何遗漏的申报。',
+      sg_submit:
+        '确认你的减免总额（上限 S$80,000），并在 4 月 18 日前（纸本报税为 4 月 15 日）提交 YA{{ya}}。',
+      sg_pay:
+        '等待你的估税通知书（NOA），然后在一个月内一次性缴清，或通过 12 个月免息 GIRO 分期缴付。',
+      sg_keep: '保存确认收据，然后把这份报税标记为已报税。',
     },
     reminders: {
       toggle: '提醒',

@@ -14,6 +14,7 @@ interface TaxAmountSheetProps {
   currency: string;
   /** Asks for a description too: an amount typed in, not part of an entry. */
   withLabel: boolean;
+  descriptionPlaceholder?: string;
   initialAmount?: number | null;
   initialLabel?: string | null;
   onClose: () => void;
@@ -25,6 +26,7 @@ export function TaxAmountSheet({
   visible,
   currency,
   withLabel,
+  descriptionPlaceholder,
   initialAmount,
   initialLabel,
   onClose,
@@ -68,7 +70,9 @@ export function TaxAmountSheet({
             <TextInput
               value={label}
               onChangeText={setLabel}
-              placeholder={I18n.t('tax_relief.line.description_placeholder')}
+              placeholder={
+                descriptionPlaceholder ?? I18n.t('tax_relief.line.description_placeholder')
+              }
               placeholderTextColor={themeColors.textMuted}
               maxLength={80}
               className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[16px]"

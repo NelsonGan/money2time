@@ -3491,13 +3491,17 @@ const fil = {
     more_actions: 'Higit pa',
     hero: {
       refund: 'Tinatayang refund',
+      tax: 'Tinatayang buwis',
       balance: 'Tinatayang balanseng babayaran',
       even: 'Wala nang babayaran',
       detail: 'Buwis na babayaran {{payable}} · Nabayaran na {{paid}}',
+      chargeable_detail: 'Kitang may buwis {{chargeable}}',
       tax_saved: 'Natipid na buwis',
       add_income: 'Idagdag ang kita mo para makita ang refund mo.',
+      add_income_tax: 'Idagdag ang kita mo para makita ang tinatayang buwis mo.',
       add_income_action: 'Magdagdag ng kita',
       locked: 'Tingnan ang tinatayang refund mo gamit ang Pro.',
+      locked_tax: 'Tingnan ang tinatayang buwis mo gamit ang Pro.',
       unlock: 'I-unlock',
       claimed: 'Na-claim',
     },
@@ -3511,6 +3515,7 @@ const fil = {
       statements: 'Mga statement at kontribusyon',
       business: 'Negosyo at paupahan',
       adjustments: 'Mga donasyon at zakat',
+      sg_adjustments: 'Mga donasyon at rebate',
     },
     automatic_badge: 'Awtomatiko',
     full_badge: 'Puno',
@@ -3535,6 +3540,8 @@ const fil = {
       automatic_hint:
         'Ibinibigay sa iyo ng mga sagot mo ang relief na ito. Walang kailangang i-claim.',
       statement_hint: 'Hindi kailangan ng resibo. Gamitin ang numero sa statement o EA form mo.',
+      sg_statement_hint:
+        'Hindi kailangan ng resibo. Gamitin ang numero sa IR8A, CPF o bank statement mo.',
       unconverted: 'Hindi sa {{currency}}. Itakda ang na-claim na halaga.',
       part_claimed: 'Bahagi lang ang na-claim',
       open_transaction: 'Buksan ang transaksyon',
@@ -3548,6 +3555,8 @@ const fil = {
       amount_label: 'Halaga sa {{currency}}',
       description_label: 'Paglalarawan',
       description_placeholder: 'hal. EPF statement',
+      sg_description_placeholder: 'hal. CPF statement',
+      deduction_multiplier: '{{percent}}% bawas sa buwis: {{amount}}',
       once_two_years:
         'Puwedeng i-claim minsan kada dalawang taon. Laktawan ito kung na-claim mo noong nakaraang taon.',
       once_in_window:
@@ -3565,7 +3574,10 @@ const fil = {
       title: 'Kita at buwis na nabayaran',
       prefilled:
         'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa EA form mo.',
+      sg_prefilled:
+        'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa IR8A o myTax Portal mo.',
       ea_hint: 'Gamitin ang mga numero sa EA form mo at sa mga statement ng LHDN.',
+      sg_hint: 'Gamitin ang mga numero sa IR8A at mga statement ng IRAS mo.',
       employment: 'Trabaho',
       salary: 'Sahod, bonus at allowance',
       pcb: 'Nakaltas na PCB / MTD',
@@ -3581,14 +3593,19 @@ const fil = {
       other_income: 'Iba pang kitang may buwis',
       other_info:
         'Mga royalty, interes na hindi exempt at iba pang kitang may buwis. Huwag isama ang mga dividend sa Malaysia: walang buwis ang mga ito hanggang RM100,000 at may flat na 2% na buwis sa lampas doon. Exempt ang interes sa bangko.',
+      sg_other_info:
+        'Mga royalty, interes na may buwis, annuity at iba pang kitang may buwis. Huwag isama ang one-tier company dividend sa Singapore at interes mula sa aprubadong bangko: exempt ang mga ito sa buwis.',
       instalments: 'Nabayarang hulog ng CP500',
+      sg_paid: 'Buwis na nabayaran na / GIRO',
       estimate: 'Pagtatantya',
       total_income: 'Kabuuang kita',
       donations: 'Mga donasyon',
       reliefs: 'Mga relief',
+      reliefs_capped: 'Mga relief (limitado sa {{cap}})',
       chargeable: 'Kitang may buwis',
       tax: 'Buwis',
       rebates: 'Mga rebate at zakat',
+      sg_rebates: 'Mga rebate',
       already_paid: 'Nabayaran na',
       balance_to_pay: 'Balanseng babayaran',
       refund: 'Refund',
@@ -3602,6 +3619,8 @@ const fil = {
       title: 'Checklist sa pag-file',
       form_be: 'Form BE: residente na walang kita sa negosyo',
       form_b: 'Form B: residente na may kita sa negosyo',
+      sg_form_b1: 'Form B1: residente na walang kita sa pagka-self-employed',
+      sg_form_b: 'Form B: self-employed na residente',
       due: 'I-file bago ang {{date}}',
       grace: 'Karaniwang pinapayagan ang e-Filing hanggang {{date}}.',
       deadlines: 'Kung nagpadala sa iyo ang LHDN ng CP500',
@@ -3614,11 +3633,16 @@ const fil = {
       summary_header: '{{name}} · {{year}} · Form {{form}}',
       summary_reliefs: 'Mga relief',
       summary_other: 'Kita, mga donasyon at zakat',
+      sg_summary_other: 'Kita, mga donasyon at rebate',
       summary_total: 'Kabuuang relief',
       summary_footer:
         'Pagtatantya mula sa Money2Time. Ihambing ito sa EA form at mga statement mo.',
+      sg_summary_footer:
+        'Pagtatantya mula sa Money2Time. Ihambing ito sa IR8A at mga statement ng IRAS mo.',
       disclaimer:
         'Pagtatantya lang, batay sa mga patakaran ng LHDN na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.',
+      sg_disclaimer:
+        'Pagtatantya lang, batay sa mga patakaran ng IRAS na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.',
       filed_on: 'Na-file noong {{date}}',
       how_to_file: 'Paano mag-file',
       open_site: 'Buksan ang {{site}}',
@@ -3643,6 +3667,26 @@ const fil = {
       e_invoice: 'Sapat na ang mga resibo para mag-claim. Hindi mo kailangan ng e-invoice.',
       keep_records:
         'Itago ang mga resibo at statement nang 7 taon pagkatapos ng taon na nag-file ka.',
+      sg_ir8a:
+        'IR8A form para sa {{year}}, o tingnan kung kasali ang employer mo sa Auto-Inclusion Scheme (AIS) ng IRAS.',
+      sg_cpf_srs:
+        'Taunang CPF statement (sapilitang kontribusyon at cash top-up) at SRS statement mula sa bangko mo.',
+      sg_srs_insurance:
+        'SRS contribution statement mula sa bangko mo at life insurance premium statement.',
+      sg_business:
+        'Mga tala ng kita at gastos sa negosyo (2-line o 4-line statement) at sapilitang tala ng MediSave.',
+      sg_rental:
+        'Mga kasunduan sa pag-upa, natanggap na upa, at alinman sa mga statement ng interes sa mortgage (para sa 15% deemed expense option ng IRAS) o lahat ng aktwal na resibo ng gastos.',
+      sg_investments:
+        'Tingnan kung may dividend o interes na may buwis. Exempt ang one-tier dividend sa Singapore at interes sa aprubadong bangko.',
+      sg_spouse_split:
+        'Magkasundo kayo ng asawa mo kung paano hahatiin ang Qualifying Child Relief, Parent Relief at Parenthood Tax Rebate.',
+      sg_nfs:
+        'Tingnan kung inilagay ka ng IRAS sa No-Filing Service (NFS). Kung oo, i-verify ang pre-filled na relief at donasyon sa myTax Portal at mag-file lang kung may kailangang i-update.',
+      sg_donations:
+        'Ibigay ang NRIC o FIN mo kapag nagdo-donate sa aprubadong IPC para awtomatikong maisama ang 250% tax deduction mo.',
+      sg_keep_records:
+        'Itago ang mga resibo at sumusuportang tala nang 5 taon mula sa Year of Assessment.',
     },
     setup: {
       title: 'Bagong tax profile',
@@ -3729,6 +3773,78 @@ const fil = {
       review_edit: 'Puwede mong baguhin ang mga sagot na ito anumang oras.',
       non_resident:
         'Ang mga hindi residente ay nagbabayad ng flat na 30% at hindi puwedeng mag-claim ng relief, kaya walang susubaybayan.',
+      sg_resident_q: 'Tax resident ka ba ng Singapore noong {{year}}?',
+      sg_resident_info:
+        'Mga Singapore Citizen at PR na karaniwang nakatira sa Singapore, o mga dayuhang nanatili o nagtrabaho sa Singapore nang hindi bababa sa 183 araw noong {{year}}.',
+      sg_citizenship_q: 'Katayuan sa paninirahan',
+      sg_citizenship_info:
+        'Nagtatakda ng pagiging kwalipikado sa CPF at ng limit mo sa SRS (S$15,300 para sa mga Citizen at PR, S$35,700 para sa mga dayuhan).',
+      sg_citizen_pr: 'Citizen / PR',
+      sg_foreigner: 'Dayuhan',
+      sg_age_q: 'Edad mo noong 31 Dis {{year}}',
+      sg_age_info:
+        'Nagtatakda ng Earned Income Relief mo (S$1,000 kung wala pang 55, S$6,000 para sa 55 hanggang 59, S$8,000 para sa 60 pataas).',
+      sg_age_under55: 'Wala pang 55',
+      sg_age_55to59: '55 hanggang 59',
+      sg_age_60plus: '60 pataas',
+      sg_disabled_q: 'May pisikal o mental na kapansanan ka ba?',
+      sg_disabled_info:
+        'Nagbibigay ng mas mataas na Earned Income Relief (S$4,000 kung wala pang 55, S$10,000 para sa 55 hanggang 59, S$12,000 para sa 60 pataas).',
+      sg_non_resident:
+        'Hindi puwedeng mag-claim ng personal na relief ang mga hindi residente. Ang kita sa trabaho ay binubuwisan ng 15% o resident rate (alinman ang mas mataas), at ang ibang kita sa 24%.',
+      sg_spouse_q: 'Sinusuportahan mo ba ang asawang kumikita ng S$8,000 o mas mababa?',
+      sg_spouse_info:
+        'Nakatira sa iyo o sinusuportahan mo ang asawa mo, na may taunang kita na hindi lalagpas sa S$8,000 (walang limit sa kita kung may kapansanan).',
+      sg_spouse_none: 'Hindi',
+      sg_spouse_spouse: 'Oo (S$2,000)',
+      sg_spouse_disabled_spouse: 'May kapansanan (S$5,500)',
+      sg_children_info:
+        'Bilangin ang bawat walang asawang anak na wala pang 16 o nag-aaral nang full-time na may taunang kita na S$8,000 o mas mababa, o sinumang walang asawang anak na may kapansanan.',
+      sg_child_qualifying: 'Kwalipikadong anak (S$4,000)',
+      sg_child_disabled: 'Anak na may kapansanan (S$7,500)',
+      sg_half_share_q: 'Hati ba kayo nang pantay ng asawa mo sa child relief?',
+      sg_half_share_info:
+        'Puwedeng paghatian ng mag-asawa ang Qualifying o Handicapped Child Relief. Piliin ang Oo para kalahati ang bilangin dito.',
+      sg_wmcr_q: 'Isa ka bang nagtatrabahong ina na nag-cclaim ng WMCR?',
+      sg_wmcr_info:
+        'Ang Working Mother’s Child Relief (WMCR) ay para sa kasal, diborsyado o biyudang nagtatrabahong ina na may anak na Singapore Citizen.',
+      sg_wmcr_children_q: 'Mga anak na Singapore Citizen para sa WMCR',
+      sg_wmcr_children_info:
+        'Para sa mga anak na ipinanganak o inampon bago ang 1 Ene 2024, 15%, 20% o 25% ng earned income mo ang gamit. Mula 1 Ene 2024, nakatakdang halaga ang umiiral: S$8,000, S$10,000 o S$12,000.',
+      sg_wmcr_pre2024: 'Ipinanganak bago 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Ipinanganak mula 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Nag-aalaga ba ng anak mo ang isang magulang o lolo at lola?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): ang magulang, lolo o lola, biyenan o lolo/lola sa asawa mo sa Singapore ay nag-aalaga ng anak na Singapore Citizen na 12 pababa (o may kapansanan) at kumita ng S$8,000 o mas mababa.',
+      sg_ptr_q: 'May natitirang balanse ka ba ng Parenthood Tax Rebate (PTR)?',
+      sg_ptr_info:
+        'Isahang tax rebate para sa mga anak na Singapore Citizen (S$5,000 para sa ika-1, S$10,000 para sa ika-2, S$20,000 para sa ika-3+). Naililipat sa susunod na taon ang hindi nagamit na balanse.',
+      sg_more_title: 'Mga magulang, NS at iba pa',
+      sg_parents_q: 'Mga magulang o lolo at lola na sinusuportahan mo (hanggang 2)',
+      sg_parents_info:
+        'Mga magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore, 55+ ang edad na may kita na S$8,000 o mas mababa, o may kapansanan. Kung hindi mo kasama sa bahay, dapat gumastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      sg_parent_staying: 'Kasama mo sa bahay (S$9,000)',
+      sg_parent_not_staying: 'Hindi mo kasama sa bahay (S$5,500)',
+      sg_parent_staying_disabled: 'Kasama mo sa bahay, may kapansanan (S$14,000)',
+      sg_parent_not_staying_disabled: 'Hindi mo kasama sa bahay, may kapansanan (S$10,000)',
+      sg_siblings_q: 'Mga kapatid na may kapansanan na sinusuportahan mo',
+      sg_siblings_info:
+        'Mga kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore (S$5,500 bawat isa). Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      sg_siblings_label: 'Kapatid na may kapansanan (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Sarili)',
+      sg_nsman_self_info:
+        'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF batay sa kung gumawa ka ng mga aktibidad ng NS sa nakaraang taon ng trabaho. Hindi ito pinagsasama sa NSman Wife o Parent Relief.',
+      sg_nsman_none: 'Wala',
+      sg_nsman_general_no_activity: 'Walang aktibidad sa NS (S$1,500)',
+      sg_nsman_general_active: 'Gumawa ng NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, walang aktibidad (S$3,500)',
+      sg_nsman_kah_active: 'KAH, gumawa ng NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife o Parent Relief',
+      sg_nsman_family_info:
+        'S$750 para sa asawang babae o magulang na Singapore Citizen ng isang kwalipikadong NSman. Kung kwalipikado ka sa pareho, isang beses lang nagbibigay ng S$750 ang IRAS.',
+      sg_nsman_family_none: 'Wala',
+      sg_nsman_family_wife: 'Asawa ng NSman (S$750)',
+      sg_nsman_family_parent: 'Magulang ng NSman (S$750)',
     },
     groups: {
       medical: {
@@ -3978,6 +4094,100 @@ const fil = {
         info: 'Ang zakat at fitrah na binayaran ngayong taon ay ibinabawas mismo sa buwis, hanggang sa halaga ng buwis.',
         examples: 'Zakat · Fitrah',
       },
+      sg_earned_income: {
+        title: 'Earned income',
+        info: 'Awtomatikong relief sa earned income (trabaho o negosyo), ayon sa edad at kapansanan. Limitado sa earned income mo.',
+      },
+      sg_spouse: {
+        title: 'Asawa',
+        info: 'Para sa pagsuporta sa legal na asawa na hindi lumagpas sa S$8,000 ang taunang kita.',
+      },
+      sg_spouse_disabled: {
+        title: 'Asawa (may kapansanan)',
+        info: 'Para sa pagsuporta sa asawang may pisikal o mental na kapansanan. Walang limitasyon sa kita.',
+      },
+      sg_children: {
+        title: 'Kwalipikado at may kapansanang anak',
+        info: 'S$4,000 bawat kwalipikadong anak (walang asawa, wala pang 16 o nag-aaral nang full-time, kita S$8,000 o mas mababa) at S$7,500 bawat anak na may kapansanan. Puwedeng paghatian ng mag-asawa.',
+      },
+      sg_wmcr: {
+        title: 'Working mother’s child relief',
+        info: 'Nakapirming halagang bawas para sa mga anak na Singapore Citizen na ipinanganak o inampon mula 1 Ene 2024: S$8,000 (una), S$10,000 (pangalawa) at S$12,000 (pangatlo+). Ang kabuuang WMCR ay may limitasyon na 100% ng iyong kinitang kita, at ang pinagsamang QCR/HCR at WMCR ay hanggang S$50,000 bawat anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Working mother’s child relief',
+        info: 'Porsiyento ng earned income mo para sa mga anak na Singapore Citizen na ipinanganak o inampon bago ang 1 Ene 2024: 15% (ika-1), 20% (ika-2), 25% (ika-3+), hanggang 100% kabuuan at S$50,000 bawat anak kasama ng QCR/HCR. Idagdag ang kita mo para makalkula ito.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Working mother’s child relief',
+        info: 'Pinagsasama ang porsyentong bawas (15% / 20% / 25% ng kinitang kita) para sa mga anak na Singapore Citizen na ipinanganak bago ang 2024 at nakapirming bawas (S$8,000 / S$10,000 / S$12,000) para sa mga ipinanganak mula 2024. Limitado sa 100% ng iyong kinitang kita sa kabuuan at S$50,000 bawat anak kasama ang QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grandparent caregiver',
+        info: 'S$3,000 para sa mga nagtatrabahong ina na ang magulang, lolo o lola, biyenan o lolo/lola sa asawa sa Singapore ay nag-aalaga ng anak na Singapore Citizen na 12 pababa (o may kapansanan) at kumita ng S$8,000 o mas mababa.',
+      },
+      sg_parents: {
+        title: 'Parent relief',
+        info: 'Para sa pagsuporta sa hanggang 2 kwalipikadong magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore (S$9,000 / S$5,500, o S$14,000 / S$10,000 kung may kapansanan).',
+      },
+      sg_disabled_siblings: {
+        title: 'Sibling relief (may kapansanan)',
+        info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore na iyong sinusuportahan. Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      },
+      sg_nsman: {
+        title: 'NSman relief',
+        info: 'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF: S$1,500 hanggang S$5,000 para sa NSman Self, o S$750 para sa NSman Wife o Parent (alinman ang mas mataas).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (empleyado)',
+        info: 'Sapilitang kontribusyon ng empleyado sa CPF para sa Ordinary at Additional Wages hanggang sa statutory CPF salary ceiling (S$102,000 kada taon). Awtomatikong kasama kung nasa AIS ang employer mo.',
+        examples: 'IR8A · CPF statement · Mga payslip',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF at MediSave (self-employed)',
+        info: 'Buong relief sa sapilitang kontribusyon sa MediSave, dagdag ang boluntaryong kontribusyon sa CPF na limitado sa pinakamababa sa aktwal na kontribusyon, 37% ng Net Trade Income, o S$37,740.',
+        examples: 'CPF statement · Bayad sa MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF cash top-up (sarili)',
+        info: 'Mga cash top-up sa sarili mong Special, Retirement o MediSave account bago ang 31 Disyembre, hanggang S$8,000. Hindi kwalipikado ang mga top-up na may katapat mula sa MRSS o MMSS.',
+        examples: 'RSTU top-up · MediSave top-up',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF cash top-up (pamilya)',
+        info: 'Mga cash top-up para sa mga magulang, lolo at lola, biyenan, lolo/lola sa asawa, asawa o mga kapatid bago ang 31 Disyembre, hanggang S$8,000. Dapat S$8,000 o mas mababa ang kita ng asawa o kapatid (maliban kung may kapansanan). Hindi kwalipikado ang mga katapat na top-up sa MRSS/MMSS.',
+        examples: 'RA top-up ng magulang · MediSave top-up ng pamilya',
+      },
+      sg_srs: {
+        title: 'Mga kontribusyon sa SRS',
+        info: 'Mga boluntaryong kontribusyon sa Supplementary Retirement Scheme (SRS) account mo (DBS, OCBC o UOB) bago ang 31 Disyembre. Limitado sa S$15,300 para sa mga Citizen at PR, o S$35,700 para sa mga dayuhan.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Life insurance',
+        info: 'Mga premium na binayaran para sa life insurance policy mo o ng asawa mo, kung wala pang S$5,000 ang sapilitang CPF mo bilang empleyado o self-employed. Limitado sa pinakamababa sa S$5,000 bawas ang CPF, 7% ng insured value, o binayarang premium.',
+        examples: 'Term life · Whole life policy',
+      },
+      sg_employment_expense: {
+        title: 'Mga gastos sa trabaho',
+        info: 'Mga gastos na hindi na-reimburse at para lamang sa trabaho mo, gaya ng sapilitang bayad sa propesyonal na samahan o dagdag na kuryente at tubig mula sa inuutos na work from home. Hindi kwalipikado ang union fees.',
+        examples: 'Propesyonal na subscription · Utilities sa work-from-home',
+      },
+      sg_rental_expense: {
+        title: 'Mga gastos sa paupahan',
+        info: 'I-claim ang 15% deemed rental expenses ng IRAS dagdag ang aktwal na interes sa mortgage, o i-claim ang aktwal na pinapayagang gastos (property tax, fire insurance, pagkukumpuni, agent fee at interes sa mortgage).',
+        examples: 'Interes sa mortgage · Property tax · Pagkukumpuni · Agent fee',
+      },
+      sg_donations: {
+        title: 'Mga donasyon (250% bawas)',
+        info: 'Ang mga cash na donasyon sa aprubadong Institutions of a Public Character (IPCs) o sa Pamahalaan ng Singapore ay nagbibigay ng 250% tax deduction (2.5x ng donasyon mo) at hindi binibilang sa S$80,000 na limitasyon ng relief. Naililipat ang sobrang bawas hanggang 5 taon.',
+        examples: 'Aprubadong IPC · Community Chest · Beripikadong charity',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Ang available mong balanse ng Parenthood Tax Rebate (PTR) mula sa myTax Portal (S$5,000 para sa ika-1 anak, S$10,000 para sa ika-2, S$20,000 para sa ika-3+). Binabawasan nito ang buwis mo nang dolyar-sa-dolyar; naililipat ang hindi nagamit na balanse.',
+        examples: 'Balanse ng PTR sa myTax Portal',
+      },
     },
     more_reliefs: 'Iba pang relief ({{count}})',
     shared_title: 'Personal ang Tax Relief',
@@ -4003,6 +4213,18 @@ const fil = {
       my_pay:
         'Bayaran ang anumang balanse bago ang takdang petsa. Mapupunta ang refund sa bank account sa MyTax profile mo.',
       my_keep: 'I-save ang acknowledgement receipt, saka markahang na-file ang return na ito.',
+      sg_sign_in: 'Mag-sign in sa myTax Portal gamit ang Singpass.',
+      sg_open_form:
+        'Pumunta sa Individuals, saka sa File Income Tax Return (Form {{form}}) para sa YA{{ya}}, o tingnan kung nasa No-Filing Service ka.',
+      sg_income:
+        'Suriin ang awtomatikong isinamang kita sa trabaho at CPF, saka ilagay ang anumang kita sa negosyo, paupahan o iba pang kitang may buwis.',
+      sg_reliefs:
+        'Suriin ang pre-filled na mga relief at donasyon (CPF top-ups, SRS, NSman at mga donasyon sa IPC), saka idagdag ang anumang kulang na claim mula sa buod mo sa ibaba.',
+      sg_submit:
+        'Kumpirmahin ang kabuuang relief mo (limitado sa S$80,000) at i-submit ang YA{{ya}} bago ang 18 Abril (15 Abril para sa paper filing).',
+      sg_pay:
+        'Hintayin ang Notice of Assessment (NOA) mo, saka magbayad nang buo sa loob ng isang buwan o sa pamamagitan ng 12-buwang GIRO na walang interes.',
+      sg_keep: 'I-save ang Acknowledgement Receipt mo, saka markahang na-file ang return na ito.',
     },
     reminders: {
       toggle: 'Mga paalala',

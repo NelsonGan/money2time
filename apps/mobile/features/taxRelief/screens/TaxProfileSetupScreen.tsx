@@ -130,6 +130,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     void triggerHaptic('selection');
     if (code === countryCode) return;
     setCountryCode(code);
+    setYear(null);
     const picked = taxCountry(code);
     if (picked) setAnswers(picked.defaultAnswers());
   };
@@ -317,9 +318,11 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     const rules = country?.rules(activeYear, answers);
     const filing = country?.filing(activeYear, answers);
     if (!rules || !filing) return null;
-    const automatic = rules.lines
+    const rawAutomatic = rules.lines
       .filter((line) => line.kind === 'auto')
       .reduce((total, line) => total + (line.autoAmount ?? 0), 0);
+    const automatic =
+      rules.reliefCap != null ? Math.min(rawAutomatic, rules.reliefCap) : rawAutomatic;
     const rows: [string, string][] = [
       [
         t('review_form', {
