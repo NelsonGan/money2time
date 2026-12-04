@@ -85,6 +85,10 @@ interface BackupTables extends Record<string, Record<string, unknown>[] | undefi
   receipt_split_item_shares?: Record<string, unknown>[];
   // Shared ledgers' people (migration 079). Optional: absent means none.
   ledger_profiles?: Record<string, unknown>[];
+  // Tax Relief profiles and their claims (migration 102). Optional so older
+  // backups still parse; absent on restore means "no tax profiles".
+  tax_profiles?: Record<string, unknown>[];
+  tax_claims?: Record<string, unknown>[];
   // Ledgers (migration 075). Optional: a backup without it holds only the
   // default ledger, whose rows restore there through the column default.
   ledgers?: Record<string, unknown>[];
@@ -212,6 +216,8 @@ export async function buildBackupData(opts?: {
       receipt_split_items: tryReadTable(sqlite, 'receipt_split_items'),
       receipt_split_item_shares: tryReadTable(sqlite, 'receipt_split_item_shares'),
       ledger_profiles: tryReadTable(sqlite, 'ledger_profiles'),
+      tax_profiles: tryReadTable(sqlite, 'tax_profiles'),
+      tax_claims: tryReadTable(sqlite, 'tax_claims'),
       ledgers,
     },
   };
@@ -276,6 +282,9 @@ function onlyOpenLedger(data: BackupData): BackupData {
   const albums = inLedger(tables.albums);
   const budgetTemplates = inLedger(tables.budget_templates);
   const monthlyBudgets = inLedger(tables.monthly_budgets);
+  // A tax return is one person's: a shared ledger's export never carries one.
+  const shared = listSharedLedgers().some((share) => share.ledgerId === ledgerId);
+  const taxProfiles = shared ? [] : inLedger(tables.tax_profiles);
   const receiptSplits = childrenOf(tables.receipt_splits, 'transaction_id', transactionIds);
   const receiptSplitIds = idsOf(receiptSplits);
   const ledger = (tables.ledgers ?? []).find((row) => row.id === ledgerId);
@@ -320,6 +329,8 @@ function onlyOpenLedger(data: BackupData): BackupData {
         : tables.settings,
     monthly_wage_settings: wagesInLedgerCurrency(tables, ledger),
     ledger_profiles: inLedger(tables.ledger_profiles),
+    tax_profiles: taxProfiles,
+    tax_claims: childrenOf(tables.tax_claims, 'profile_id', idsOf(taxProfiles)),
     ledgers: ledger ? [ledger] : [],
   };
 
@@ -707,6 +718,14 @@ export function applyBackupData(
     } catch {
       // Older databases without the table — ignore.
     }
+    // Claims before their profiles (claims follow a profile's ledger).
+    for (const taxTable of ['tax_claims', 'tax_profiles']) {
+      try {
+        sqlite.execSync(`DELETE FROM ${taxTable}${keepShared(taxTable)}`);
+      } catch {
+        // Older databases without the table — ignore.
+      }
+    }
     // Captures refer to replaced transactions. Also clear unused legacy category memory.
     for (const alertTable of ['auto_log_captures', 'merchant_categories']) {
       try {
@@ -781,6 +800,9 @@ export function applyBackupData(
     insertRows(sqlite, 'monthly_budgets', backup.tables.monthly_budgets, skip);
     insertRows(sqlite, 'monthly_budget_categories', backup.tables.monthly_budget_categories, skip);
     insertRows(sqlite, 'ledger_profiles', backup.tables.ledger_profiles, skip);
+    // Tax profiles before their claims, both after transactions.
+    insertRows(sqlite, 'tax_profiles', backup.tables.tax_profiles, skip);
+    insertRows(sqlite, 'tax_claims', backup.tables.tax_claims, skip);
     if (restorePersonal) {
       insertRows(sqlite, 'settings', settingsRows);
       insertRows(sqlite, 'monthly_wage_settings', backup.tables.monthly_wage_settings);

@@ -27,6 +27,7 @@ import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
+import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
 import { highlightsRecurringRuns, isRecurringRun, planRuleIdsOf, recurringRuleFee } from "./recurring-run";
 import {
@@ -331,6 +332,8 @@ export type Model = {
   budgets: BudgetMonth[];
   trips: Trip[];
   items: Item[];
+  /** Tax Relief profiles with their estimates, in the app's order; none from an older app. */
+  tax: TaxBookEntry[];
   splitDebts: SplitDebt[];
   /** What the user still owes friends for the bills they paid, one entry per bill. */
   splitOwed: SplitDebt[];
@@ -1073,6 +1076,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     budgets,
     trips,
     items,
+    tax: taxBook(t, currency),
     splitDebts,
     splitOwed,
     splits,

@@ -771,3 +771,44 @@ export const ledgerProfilesTable = sqliteTable('ledger_profiles', {
   deletedAt: text('deleted_at'),
 });
 export type LedgerProfileRow = typeof ledgerProfilesTable.$inferSelect;
+
+// Tax Relief (migration 102): one person's return for one country and year of
+// assessment, and what the user claimed toward each of its lines.
+export const taxProfilesTable = sqliteTable('tax_profiles', {
+  id: text('id').primaryKey(),
+  // The ledger this row belongs to. No default, as for every root table.
+  ledgerId: text('ledger_id').notNull(),
+  // ISO 3166-1 alpha-2; `MY` is the only one supported today.
+  country: text('country').notNull(),
+  // Year of assessment (YA2026 = income earned in 2026).
+  year: integer('year').notNull(),
+  name: text('name').notNull(),
+  // Setup answers and the "Income & tax paid" figures, as JSON objects.
+  answersJson: text('answers_json').notNull().default('{}'),
+  incomeJson: text('income_json').notNull().default('{}'),
+  // When the return was marked filed; null while still to file.
+  filedAt: text('filed_at'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type TaxProfileRow = typeof taxProfilesTable.$inferSelect;
+
+export const taxClaimsTable = sqliteTable('tax_claims', {
+  id: text('id').primaryKey(),
+  profileId: text('profile_id').notNull(),
+  // The line it counts toward: a relief or a business/rental income or expense.
+  reliefKey: text('relief_key').notNull(),
+  // The entry claimed, or null for an amount typed in (then label and date).
+  transactionId: text('transaction_id'),
+  // The part claimed, in the profile's currency; null claims the whole entry.
+  amount: real('amount'),
+  label: text('label'),
+  date: text('date'),
+  note: text('note'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type TaxClaimRow = typeof taxClaimsTable.$inferSelect;

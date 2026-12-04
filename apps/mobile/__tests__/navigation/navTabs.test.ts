@@ -150,6 +150,7 @@ describe('editing the bar', () => {
       'reimbursements',
       'receipts',
       'settleUp',
+      'taxRelief',
     ]);
   });
 });

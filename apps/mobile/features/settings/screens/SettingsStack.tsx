@@ -13,6 +13,7 @@ import { ReimbursementSettingsScreen } from '~/features/reimbursements/screens/R
 import { ReimbursementsScreen } from '~/features/reimbursements/screens/ReimbursementsScreen';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
 import { LedgerSharingScreen } from '~/features/sharedLedgers/screens/LedgerSharingScreen';
+import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { LiveEarningsScreen } from '~/features/widgets/screens/LiveEarningsScreen';
 import { WidgetsScreen } from '~/features/widgets/screens/WidgetsScreen';
 import {
@@ -138,6 +139,7 @@ function SettingsHomeRoute({
       onOpenAppLock={() => navigation.navigate('AppLock')}
       onOpenReceipts={() => navigation.navigate('Receipts')}
       onOpenReimbursements={() => navigation.navigate('Reimbursements')}
+      onOpenTaxRelief={() => navigation.navigate('TaxRelief')}
       onOpenBudget={requestOpenBudget}
       onOpenWidgets={() => navigation.navigate('Widgets')}
       onOpenWidgetPreviews={__DEV__ ? () => navigation.navigate('WidgetPreviews') : undefined}
@@ -659,6 +661,12 @@ export function SettingsStack({
               onOpenSettings={() => props.navigation.navigate('ReimbursementSettings')}
             />
           );
+        }}
+      </SettingsStackNavigator.Screen>
+      <SettingsStackNavigator.Screen name="TaxRelief">
+        {(props) => {
+          stackNavigationRef.current = props.navigation;
+          return <TaxReliefScreen onBack={() => props.navigation.goBack()} />;
         }}
       </SettingsStackNavigator.Screen>
       <SettingsStackNavigator.Screen name="ReimbursementSettings">

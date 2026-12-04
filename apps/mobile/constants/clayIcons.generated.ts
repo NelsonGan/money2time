@@ -82,6 +82,7 @@ export const CLAY_ICON_SOURCES = {
   'settings/settle-up': require('../assets/clay-icons/settings/settle-up.png'),
   'settings/share-earn': require('../assets/clay-icons/settings/share-earn.png'),
   'settings/statement-import': require('../assets/clay-icons/settings/statement-import.png'),
+  'settings/tax-relief': require('../assets/clay-icons/settings/tax-relief.png'),
   'status/auto-review': require('../assets/clay-icons/status/auto-review.png'),
   'status/cloud-upload': require('../assets/clay-icons/status/cloud-upload.png'),
   'status/goal-target': require('../assets/clay-icons/status/goal-target.png'),

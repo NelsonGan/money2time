@@ -136,6 +136,8 @@ import {
   ownAlbumName,
   ownProfileName,
 } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
+import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
 import {
   pickDefaultAccountId,
@@ -218,6 +220,7 @@ import {
   monthlyBudgetsTable,
   monthlyWageSettingsTable,
   recurringRulesTable,
+  taxProfilesTable,
   transactionsTable,
 } from '~/lib/db/schema';
 import { I18n, setAppLocale } from '~/lib/i18n';
@@ -249,6 +252,10 @@ import {
   recurringRulesRepository,
 } from '~/lib/repositories/recurringRulesRepository';
 import { settingsRepository } from '~/lib/repositories/settingsRepository';
+import {
+  type ManualTaxClaimInput,
+  taxReliefRepository,
+} from '~/lib/repositories/taxReliefRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import {
   assertInOpenLedger,
@@ -758,6 +765,42 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
   getAlbumStats: (albumId: string) => AlbumStats;
+
+  /** Tax Relief: the open ledger's tax profiles and their claims. */
+  taxProfiles: TaxProfile[];
+  taxClaims: TaxClaim[];
+  createTaxProfile: (input: {
+    country: string;
+    year: number;
+    name: string;
+    answers: Record<string, unknown>;
+    income?: Record<string, unknown>;
+  }) => string;
+  updateTaxProfile: (
+    id: string,
+    patch: {
+      name?: string;
+      answers?: Record<string, unknown>;
+      income?: Record<string, unknown>;
+      /** When the return was filed (ISO), or null to mark it still to file. */
+      filedAt?: string | null;
+    },
+  ) => void;
+  deleteTaxProfile: (id: string) => void;
+  /** Claims whole entries for one line; an entry on another line of the profile moves. */
+  claimTaxTransactions: (profileId: string, reliefKey: string, transactionIds: string[]) => void;
+  addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
+  updateTaxClaim: (
+    id: string,
+    patch: {
+      reliefKey?: string;
+      amount?: number | null;
+      label?: string | null;
+      date?: string | null;
+      note?: string | null;
+    },
+  ) => void;
+  removeTaxClaims: (ids: string[]) => void;
 
   /** Cost-per-day items, each enriched with derived stats (daily cost, days owned, etc.). */
   items: ItemWithStats[];
@@ -1835,6 +1878,11 @@ function purgeOpenLedgerData() {
   );
   db.delete(albumsTable).where(inActiveLedger(albumsTable)).run();
   db.delete(itemsTable).where(inActiveLedger(itemsTable)).run();
+  getSQLite().runSync(
+    'DELETE FROM tax_claims WHERE profile_id IN (SELECT id FROM tax_profiles WHERE ledger_id = ?)',
+    [getActiveLedgerId()],
+  );
+  db.delete(taxProfilesTable).where(inActiveLedger(taxProfilesTable)).run();
 }
 
 /** Clears the open ledger's transactions only. */
@@ -2113,6 +2161,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const rawAccountBalances = useStableData(rawAccountBalancesState);
   const [albumsState, setAlbums] = useState<Album[]>([]);
   const albums = useStableData(albumsState);
+  const [taxProfilesState, setTaxProfiles] = useState<TaxProfile[]>([]);
+  const taxProfiles = useStableData(taxProfilesState);
+  const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
+  const taxClaims = useStableData(taxClaimsState);
   const [itemsState, setItems] = useState<Item[]>([]);
   const items = useStableData(itemsState);
   const [budgetTemplatesState, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
@@ -2510,6 +2562,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextTransactions = transactionsRepository.list();
       perfMark('tx_list');
       const nextAlbums = albumsRepository.list();
+      const nextTaxProfiles = taxReliefRepository.listProfiles();
+      const nextTaxClaims = taxReliefRepository.listClaims();
+      void syncTaxReminders();
       const nextItems = itemsRepository.list();
 
       // Period-rollover auto-create: materialize the current week's, month's
@@ -2575,6 +2630,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionReloadsRef.current += 1;
       setTransactions((prev) => reuseUnchangedTransactions(prev, nextTransactions));
       setAlbums(nextAlbums);
+      setTaxProfiles(nextTaxProfiles);
+      setTaxClaims(nextTaxClaims);
       setItems(nextItems);
       setBudgetTemplates(nextBudgetTemplates);
       setPeriodBudgets(nextPeriodBudgets);
@@ -2656,6 +2713,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAlbums = useCallback(() => {
     setAlbums(albumsRepository.list());
+  }, []);
+
+  const refreshTaxRelief = useCallback(() => {
+    setTaxProfiles(taxReliefRepository.listProfiles());
+    setTaxClaims(taxReliefRepository.listClaims());
+    void syncTaxReminders();
   }, []);
 
   const refreshBudgets = useCallback(() => {
@@ -3441,6 +3504,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const albumGroupHooksRef = useRef<{
     detach: (transactionId: string) => Promise<boolean>;
   } | null>(null);
+
+  const createTaxProfile = useCallback<AppContextValue['createTaxProfile']>(
+    (input) =>
+      runMutation(() => taxReliefRepository.createProfile(input), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const updateTaxProfile = useCallback<AppContextValue['updateTaxProfile']>(
+    (id, patch) =>
+      runMutation(() => taxReliefRepository.updateProfile(id, patch), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const deleteTaxProfile = useCallback<AppContextValue['deleteTaxProfile']>(
+    (id) => runMutation(() => taxReliefRepository.deleteProfile(id), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const claimTaxTransactions = useCallback<AppContextValue['claimTaxTransactions']>(
+    (profileId, reliefKey, transactionIds) =>
+      runMutation(
+        () => taxReliefRepository.claimTransactions(profileId, reliefKey, transactionIds),
+        { refresh: refreshTaxRelief },
+      ),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const addManualTaxClaim = useCallback<AppContextValue['addManualTaxClaim']>(
+    (profileId, input) =>
+      runMutation(() => taxReliefRepository.addManualClaim(profileId, input), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const updateTaxClaim = useCallback<AppContextValue['updateTaxClaim']>(
+    (id, patch) =>
+      runMutation(() => taxReliefRepository.updateClaim(id, patch), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const removeTaxClaims = useCallback<AppContextValue['removeTaxClaims']>(
+    (ids) =>
+      runMutation(() => taxReliefRepository.removeClaims(ids), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
 
   const addTransactionsToAlbum = useCallback((albumId: string, transactionIds: string[]) => {
     // A shared album only takes new entries of the user's own here (its
@@ -8735,6 +8846,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumIdByTransaction,
             getAlbumTransactions,
             getAlbumStats,
+            taxProfiles,
+            taxClaims,
+            createTaxProfile,
+            updateTaxProfile,
+            deleteTaxProfile,
+            claimTaxTransactions,
+            addManualTaxClaim,
+            updateTaxClaim,
+            removeTaxClaims,
             items: itemsWithStats,
             createItem,
             updateItem,
@@ -8893,6 +9013,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumIdByTransaction,
       getAlbumTransactions,
       getAlbumStats,
+      taxProfiles,
+      taxClaims,
+      createTaxProfile,
+      updateTaxProfile,
+      deleteTaxProfile,
+      claimTaxTransactions,
+      addManualTaxClaim,
+      updateTaxClaim,
+      removeTaxClaims,
       itemsWithStats,
       createItem,
       updateItem,

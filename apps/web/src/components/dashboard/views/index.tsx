@@ -10,6 +10,7 @@ import { ItemsView, MoodView, SplitsView, TimeView, TripsView } from "./life";
 import { OverviewView } from "./overview";
 import { BudgetsView, GoalsView, RecurringView } from "./plans";
 import { BreakdownView, SpendingView } from "./spending";
+import { TaxReliefView } from "./tax-relief";
 import { TransactionsView } from "./transactions";
 import { TrendsView } from "./trends";
 import { AccountsView, NetWorthView } from "./wealth";
@@ -35,6 +36,7 @@ const VIEWS: Record<ViewId, () => React.JSX.Element> = {
   time: TimeView,
   trips: TripsView,
   items: ItemsView,
+  "tax-relief": TaxReliefView,
   splits: SplitsView,
   mood: MoodView,
 };

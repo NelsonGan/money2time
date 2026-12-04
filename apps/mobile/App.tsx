@@ -169,6 +169,13 @@ import {
 import { WebDashboardScreen } from '~/features/settings/screens/WebDashboardScreen';
 import { useOpenLedgerSharedAndActive } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { JoinLedgerScreen } from '~/features/sharedLedgers/screens/JoinLedgerScreen';
+import { TaxChecklistScreen } from '~/features/taxRelief/screens/TaxChecklistScreen';
+import { TaxClaimPickerScreen } from '~/features/taxRelief/screens/TaxClaimPickerScreen';
+import { TaxGroupScreen } from '~/features/taxRelief/screens/TaxGroupScreen';
+import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
+import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
+import { TaxProfileSetupScreen } from '~/features/taxRelief/screens/TaxProfileSetupScreen';
+import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { TransactionEditorScreen } from '~/features/transactions/components';
 import { QuickAddWarmup } from '~/features/transactions/components/QuickAddWarmup';
 import { ReceiptCameraSheet } from '~/features/transactions/components/ReceiptCameraSheet';
@@ -316,6 +323,7 @@ const TAB_PRELOAD_ORDER: MainTab[] = [
   'reimbursements',
   'receipts',
   'settleUp',
+  'taxRelief',
 ];
 const TAB_PRELOAD_START_DELAY_MS = 800;
 const TAB_PRELOAD_GAP_MS = 300;
@@ -378,6 +386,7 @@ const MemoReimbursementsScreen = React.memo(ReimbursementsScreen);
 const MemoInstalmentPlansScreen = React.memo(InstalmentPlansScreen);
 const MemoReceiptsScreen = React.memo(ReceiptsScreen);
 const MemoSettleUpScreen = React.memo(SettleUpScreen);
+const MemoTaxReliefScreen = React.memo(TaxReliefScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -448,7 +457,11 @@ function MountedTab({
     nextMountState = { resetKey, hasBeenActive: active, waitForShow: !active };
   }
   if (active && (!nextMountState.hasBeenActive || nextMountState.waitForShow)) {
-    nextMountState = { ...nextMountState, hasBeenActive: true, waitForShow: false };
+    nextMountState = {
+      ...nextMountState,
+      hasBeenActive: true,
+      waitForShow: false,
+    };
   }
   if (nextMountState !== mountState) setMountState(nextMountState);
   const shouldMount =
@@ -474,7 +487,10 @@ function MountedTab({
       pointerEvents={active ? 'auto' : 'none'}
       style={[
         styles.tabSlot,
-        (slot.left > 0 || slot.right > 0) && { left: slot.left, right: slot.right },
+        (slot.left > 0 || slot.right > 0) && {
+          left: slot.left,
+          right: slot.right,
+        },
         active ? styles.tabVisible : styles.tabHidden,
       ]}
     >
@@ -683,7 +699,11 @@ function MainShellScreen({
         count: PRO_LIMITS.FREE_MAX_ACCOUNTS,
       }),
       [
-        { text: I18n.t('common.cancel'), style: 'cancel', onPress: dismissPrompt },
+        {
+          text: I18n.t('common.cancel'),
+          style: 'cancel',
+          onPress: dismissPrompt,
+        },
         {
           text: I18n.t('accounts.title'),
           onPress: () => {
@@ -695,7 +715,9 @@ function MainShellScreen({
           text: I18n.t('pro.upgrade'),
           onPress: () => {
             dismissPrompt();
-            navigation.navigate('ProPaywall', { source: 'accounts_transaction' });
+            navigation.navigate('ProPaywall', {
+              source: 'accounts_transaction',
+            });
           },
         },
       ],
@@ -867,7 +889,9 @@ function MainShellScreen({
   const openAddTransaction = useCallback(() => {
     if (!checkCanStartNewTransaction()) return;
     perfInteraction('quick_add_open');
-    navigation.navigate('AddTransaction', { keepCurrentTab: activeTab !== 'calendar' });
+    navigation.navigate('AddTransaction', {
+      keepCurrentTab: activeTab !== 'calendar',
+    });
   }, [activeTab, checkCanStartNewTransaction, navigation]);
 
   // Open a fresh expense straight in the split-bill editor (manual split). No
@@ -889,7 +913,9 @@ function MainShellScreen({
       if (action === 'scan') startScan();
       else if (action === 'voice') void handleVoiceTap();
       else if (action === 'full')
-        navigation.navigate('AddTransactionDetailed', { keepCurrentTab: activeTab !== 'calendar' });
+        navigation.navigate('AddTransactionDetailed', {
+          keepCurrentTab: activeTab !== 'calendar',
+        });
       else if (action === 'split') openSplitManual();
       else if (action === 'splitScan') void startScan('split');
       else openAddTransaction(); // 'quick'
@@ -970,7 +996,9 @@ function MainShellScreen({
       // A bill a friend paid has nothing to mark paid in the split editor:
       // its badge opens the bill in Balances, where the user pays them back.
       if (transaction.splitsSummary?.youOwe) {
-        navigation.navigate('SettleUpTransaction', { transactionId: transaction.id });
+        navigation.navigate('SettleUpTransaction', {
+          transactionId: transaction.id,
+        });
         return;
       }
       navigation.navigate('EditTransaction', {
@@ -1076,7 +1104,9 @@ function MainShellScreen({
 
   const openCustomBudgetCreator = useCallback(
     (period: BudgetPeriod, periodKey: string) => {
-      navigation.navigate('BudgetPeriodEditor', { createFor: { period, periodKey } });
+      navigation.navigate('BudgetPeriodEditor', {
+        createFor: { period, periodKey },
+      });
     },
     [navigation],
   );
@@ -1107,7 +1137,9 @@ function MainShellScreen({
     [navigation],
   );
   const openTutorials = useCallback(() => {
-    void trackEvent(AnalyticsEvents.TUTORIAL_LIST_OPENED, { source: 'settings' });
+    void trackEvent(AnalyticsEvents.TUTORIAL_LIST_OPENED, {
+      source: 'settings',
+    });
     navigation.navigate('Tutorials');
   }, [navigation]);
   const openSpendingMap = useCallback(() => navigation.navigate('SpendingMap'), [navigation]);
@@ -1500,6 +1532,16 @@ function MainShellScreen({
             <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
           </MountedTab>
         ) : null}
+        {hostsTab('taxRelief') ? (
+          <MountedTab
+            name="taxRelief"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'taxRelief'}
+            shouldPreload={preloadedTabs.has('taxRelief')}
+          >
+            <MemoTaxReliefScreen />
+          </MountedTab>
+        ) : null}
         {hostsTab('receipts') ? (
           <MountedTab
             name="receipts"
@@ -1830,7 +1872,10 @@ function AutoLogSync() {
   const testNotificationAlertBody = I18n.t('notifications.content.autolog_test_alert_body');
   // The error a refused tap shows: the account limit when that is what blocks,
   // otherwise used-up automatic logs (including taps queued while closed).
-  const limitReachedMessage = autoLogBlockedByAccounts({ accounts, inSharedLedger })
+  const limitReachedMessage = autoLogBlockedByAccounts({
+    accounts,
+    inSharedLedger,
+  })
     ? I18n.t('pro.limit_accounts', { count: PRO_LIMITS.FREE_MAX_ACCOUNTS })
     : I18n.t('notifications.content.autolog_limit_body', {
         count: PRO_LIMITS.FREE_MAX_AUTO_LOGS,
@@ -2296,7 +2341,9 @@ function AccountDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Ac
       }
       onOpenTransactionSplitBadge={(transaction) =>
         transaction.splitsSummary?.youOwe
-          ? navigation.navigate('SettleUpTransaction', { transactionId: transaction.id })
+          ? navigation.navigate('SettleUpTransaction', {
+              transactionId: transaction.id,
+            })
           : navigation.navigate('EditTransaction', {
               transactionId: transaction.id,
               openSplitBill: true,
@@ -2438,7 +2485,10 @@ function TutorialsRouteScreen({ navigation }: RootStackRouteProps<'Tutorials'>) 
     <TutorialsScreen
       onBack={() => navigation.goBack()}
       onOpenTutorial={(id) => {
-        void trackEvent(AnalyticsEvents.TUTORIAL_OPENED, { tutorial: id, source: 'list' });
+        void trackEvent(AnalyticsEvents.TUTORIAL_OPENED, {
+          tutorial: id,
+          source: 'list',
+        });
         navigation.navigate('TutorialDetail', { id });
       }}
     />
@@ -2450,7 +2500,9 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
     <SpendingMapScreen
       onBack={() => navigation.goBack()}
       onOpenTransaction={(transaction) =>
-        navigation.navigate('EditTransaction', { transactionId: transaction.id })
+        navigation.navigate('EditTransaction', {
+          transactionId: transaction.id,
+        })
       }
       onOpenLocationSettings={() => {
         navigation.goBack();
@@ -2585,13 +2637,18 @@ function AlbumDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Albu
       onOpenPeople={(albumId) => navigation.navigate('AlbumPeople', { albumId })}
       onAddExpense={(albumId) =>
         // Back on the album afterwards, where the new bill shows.
-        navigation.navigate('AddTransactionDetailed', { albumId, keepCurrentTab: true })
+        navigation.navigate('AddTransactionDetailed', {
+          albumId,
+          keepCurrentTab: true,
+        })
       }
       onOpenPerson={(personKey, albumId, currency) =>
         navigation.navigate('SettleUpPerson', { personKey, albumId, currency })
       }
       onOpenTransaction={(transaction) =>
-        navigation.navigate('EditTransaction', { transactionId: transaction.id })
+        navigation.navigate('EditTransaction', {
+          transactionId: transaction.id,
+        })
       }
       onOpenBreakdown={(payload) => navigation.navigate('InsightsDrilldown', payload)}
     />
@@ -2677,6 +2734,55 @@ function AddAlbumTransactionsRouteScreen({
       albumId={route.params.albumId}
       onClose={() => navigation.goBack()}
     />
+  );
+}
+
+function TaxProfileSetupRouteScreen({ route, navigation }: RootStackRouteProps<'TaxProfileSetup'>) {
+  return (
+    <TaxProfileSetupScreen
+      profileId={route.params?.profileId}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxLineRouteScreen({ route, navigation }: RootStackRouteProps<'TaxLine'>) {
+  return (
+    <TaxLineScreen
+      profileId={route.params.profileId}
+      lineKey={route.params.lineKey}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxGroupRouteScreen({ route, navigation }: RootStackRouteProps<'TaxGroup'>) {
+  return (
+    <TaxGroupScreen
+      profileId={route.params.profileId}
+      groupKey={route.params.groupKey}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxClaimPickerRouteScreen({ route, navigation }: RootStackRouteProps<'TaxClaimPicker'>) {
+  return (
+    <TaxClaimPickerScreen
+      profileId={route.params.profileId}
+      lineKey={route.params.lineKey}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxIncomeRouteScreen({ route, navigation }: RootStackRouteProps<'TaxIncome'>) {
+  return <TaxIncomeScreen profileId={route.params.profileId} onClose={() => navigation.goBack()} />;
+}
+
+function TaxChecklistRouteScreen({ route, navigation }: RootStackRouteProps<'TaxChecklist'>) {
+  return (
+    <TaxChecklistScreen profileId={route.params.profileId} onClose={() => navigation.goBack()} />
   );
 }
 
@@ -2863,7 +2969,11 @@ function promptSettleUpSplitReceipt(
     {
       text: I18n.t('add_action.split_manual_title'),
       onPress: () => {
-        setReceiptSplitLaunch({ mode: 'create', source: 'manual', entryPoint: 'settleup' });
+        setReceiptSplitLaunch({
+          mode: 'create',
+          source: 'manual',
+          entryPoint: 'settleup',
+        });
         navigation.navigate('ReceiptSplit');
       },
     },
@@ -2925,7 +3035,9 @@ function SettleUpTransactionRouteScreen({
       onBack={() => navigation.goBack()}
       onOpenSettings={() => navigation.navigate('SettleUpSettings')}
       onEdit={() =>
-        navigation.navigate('EditTransaction', { transactionId: route.params.transactionId })
+        navigation.navigate('EditTransaction', {
+          transactionId: route.params.transactionId,
+        })
       }
       onOpenReceiptSplit={() => {
         setReceiptSplitLaunch({
@@ -2963,7 +3075,9 @@ function InsightsDrilldownRouteScreen({
       }
       onOpenTransactionSplitBadge={(transaction) =>
         transaction.splitsSummary?.youOwe
-          ? navigation.navigate('SettleUpTransaction', { transactionId: transaction.id })
+          ? navigation.navigate('SettleUpTransaction', {
+              transactionId: transaction.id,
+            })
           : navigation.navigate('EditTransaction', {
               transactionId: transaction.id,
               openSplitBill: true,
@@ -3284,7 +3398,10 @@ function AppContent() {
 
   // Latest snapshot of the cloud-backup prompt's gating inputs, read inside the
   // (stable) handler so it can reference live settings without re-creating.
-  const cloudBackupGuardsRef = useRef({ isOnCloudBackup: false, blocked: true });
+  const cloudBackupGuardsRef = useRef({
+    isOnCloudBackup: false,
+    blocked: true,
+  });
   cloudBackupGuardsRef.current = {
     isOnCloudBackup: settings.autoBackupEnabled && settings.autoBackupTarget !== 'local',
     // Never stack on top of another overlay — that overlap can freeze the page.
@@ -3350,7 +3467,10 @@ function AppContent() {
     perfMark('content_layout');
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        perfStartupDone({ txCount: getTransactionCount(), platform: Platform.OS });
+        perfStartupDone({
+          txCount: getTransactionCount(),
+          platform: Platform.OS,
+        });
         void SplashScreen.hideAsync();
         markSplashHidden();
       });
@@ -3581,6 +3701,12 @@ function AppContent() {
             />
             <RootStack.Screen name="InsightsDrilldown" component={InsightsDrilldownRouteScreen} />
             <RootStack.Screen name="RecurringEditor" component={RecurringEditorRouteScreen} />
+            <RootStack.Screen name="TaxProfileSetup" component={TaxProfileSetupRouteScreen} />
+            <RootStack.Screen name="TaxLine" component={TaxLineRouteScreen} />
+            <RootStack.Screen name="TaxGroup" component={TaxGroupRouteScreen} />
+            <RootStack.Screen name="TaxClaimPicker" component={TaxClaimPickerRouteScreen} />
+            <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
+            <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />
           </RootStack.Navigator>
         </SplitBillSessionProvider>

@@ -476,6 +476,32 @@ export async function scheduleBillDueReminders(
   }
 }
 
+// Tax Relief reminders
+
+/**
+ * Replaces Tax Relief's scheduled reminders (every identifier with `prefix`)
+ * with `reminders`. Permission is the caller's to check.
+ */
+export async function replaceTaxReminders(
+  prefix: string,
+  reminders: { id: string; date: Date; title: string; body: string; url: string }[],
+): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((request) => request.identifier.startsWith(prefix))
+      .map((request) => cancelNotification(request.identifier)),
+  );
+  // One that fails (its time just passed) never keeps the rest from scheduling.
+  for (const reminder of reminders) {
+    await scheduleNotification({
+      identifier: reminder.id,
+      content: { title: reminder.title, body: reminder.body, data: { url: reminder.url } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
+    }).catch(() => undefined);
+  }
+}
+
 // Cancel everything
 
 export async function cancelAllNotifications(): Promise<void> {

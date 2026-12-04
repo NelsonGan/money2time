@@ -72,6 +72,7 @@ export type SettingsStackParamList = {
   Receipts: undefined;
   ReceiptSettings: undefined;
   Reimbursements: undefined;
+  TaxRelief: undefined;
   ReimbursementSettings: undefined;
   Widgets: undefined;
   LiveEarnings: undefined;

@@ -44,6 +44,7 @@ import {
 } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { DISCORD_URL } from '~/constants/community';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
@@ -77,7 +78,6 @@ import {
 } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
 
-const CONTACT_DISCORD_URL = 'https://discord.gg/rFYCpcJhxd';
 const DISCORD_BRAND_COLOR = '#5865F2';
 
 interface SettingsScreenProps {
@@ -113,6 +113,7 @@ interface SettingsScreenProps {
   onOpenShareAndEarn: () => void;
   onOpenSettleUp: () => void;
   onOpenReimbursements: () => void;
+  onOpenTaxRelief: () => void;
   onOpenWidgets: () => void;
   onOpenWidgetPreviews?: () => void;
   onCreateLedger: () => void;
@@ -151,6 +152,7 @@ export function SettingsScreen({
   onOpenShareAndEarn,
   onOpenSettleUp,
   onOpenReimbursements,
+  onOpenTaxRelief,
   onOpenWidgets,
   onOpenWidgetPreviews,
   onCreateLedger,
@@ -226,7 +228,7 @@ export function SettingsScreen({
 
   const handleJoinDiscord = useCallback(() => {
     void triggerHaptic('selection');
-    void Linking.openURL(CONTACT_DISCORD_URL).catch(() => undefined);
+    void Linking.openURL(DISCORD_URL).catch(() => undefined);
     setContactVisible(false);
   }, []);
 
@@ -686,6 +688,11 @@ export function SettingsScreen({
                   label={I18n.t('reimbursements.tile_label')}
                   onPress={onOpenReimbursements}
                   badge={<ReimbursementTileBadge />}
+                />
+                <SettingsGridTile
+                  icon={<ClayIcon name="settings/tax-relief" size={34} flatSize={20} />}
+                  label={I18n.t('tax_relief.tile_label')}
+                  onPress={onOpenTaxRelief}
                 />
               </SettingsGrid>
             </SettingsSection>

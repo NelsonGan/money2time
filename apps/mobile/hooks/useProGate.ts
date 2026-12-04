@@ -20,7 +20,9 @@ type LimitType =
   | 'split_bills'
   | 'goals'
   | 'loans'
-  | 'instalments';
+  | 'instalments'
+  | 'tax_profiles'
+  | 'tax_claims';
 
 const LIMIT_MAP: Record<LimitType, number> = {
   accounts: PRO_LIMITS.FREE_MAX_ACCOUNTS,
@@ -38,6 +40,8 @@ const LIMIT_MAP: Record<LimitType, number> = {
   goals: PRO_LIMITS.FREE_MAX_SAVINGS_GOALS,
   loans: PRO_LIMITS.FREE_MAX_LOANS,
   instalments: PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS,
+  tax_profiles: PRO_LIMITS.FREE_MAX_TAX_PROFILES,
+  tax_claims: PRO_LIMITS.FREE_MAX_TAX_CLAIMS,
 };
 
 /**
@@ -53,7 +57,9 @@ type ProOnlyFeature =
   | 'custom_subscription_logos'
   | 'icon_packs'
   | 'live_earnings_auto_start'
-  | 'reimbursements';
+  | 'reimbursements'
+  | 'tax_estimate'
+  | 'tax_summary';
 
 /**
  * Neither gate tracks the hit itself: the paywall it opens reports

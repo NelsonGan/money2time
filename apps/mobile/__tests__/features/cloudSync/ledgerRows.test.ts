@@ -9,8 +9,9 @@ import { LEDGER_TABLES } from '~/lib/db/ledgerScope';
 
 describe('ledger rows for shared ledgers', () => {
   it('roots are the synced ledger tables', () => {
-    const synced = LEDGER_TABLES.filter((table) =>
-      (SYNC_TABLES as readonly string[]).includes(table),
+    // Tax profiles name a ledger but are one person's: they stay personal.
+    const synced = LEDGER_TABLES.filter(
+      (table) => (SYNC_TABLES as readonly string[]).includes(table) && table !== 'tax_profiles',
     );
     // And a shared album's group, which routes by the same column.
     expect([...LEDGER_ROOT_SYNC_TABLES].sort()).toEqual([...synced, ...GROUP_SYNC_TABLES].sort());
@@ -30,6 +31,8 @@ describe('ledger rows for shared ledgers', () => {
     expect(isLedgerScoped('settings')).toBe(false);
     expect(isLedgerScoped('exchange_rates')).toBe(false);
     expect(isLedgerScoped('monthly_wage_settings')).toBe(false);
+    expect(isLedgerScoped('tax_profiles')).toBe(false);
+    expect(isLedgerScoped('tax_claims')).toBe(false);
     expect(isLedgerScoped('ledgers')).toBe(true);
     expect(inLedgersSql('settings', ['a'])).toBe('0');
   });

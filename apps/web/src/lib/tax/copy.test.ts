@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+
+import { OUTPUT, renderTaxCopy } from "../../../scripts/sync-tax-copy.mjs";
+import { taxLineTitle, taxSectionName } from "./copy.ts";
+import { taxCountryRules } from "./engine.ts";
+
+test("the tax line titles are the app's: run `node scripts/sync-tax-copy.mjs` when this fails", async () => {
+  assert.equal(await readFile(OUTPUT, "utf8"), await renderTaxCopy());
+});
+
+test("every line the rules can give has an English title", () => {
+  const rules = taxCountryRules("MY")!;
+  const everything = {
+    marital: "married",
+    spouseIncome: "none",
+    spouseDisabled: true,
+    disabled: true,
+    incomeTypes: ["salary", "business", "rental", "investment"],
+    children: {
+      under18: 1,
+      preUniversity: 0,
+      higherEducation: 0,
+      disabled: 0,
+      disabledStudying: 0,
+    },
+    youngestChild: "upTo2",
+    parents: true,
+    firstHome: "upTo500k",
+    zakat: true,
+  };
+  for (const { year } of rules.years) {
+    for (const line of rules.rules(year, everything)!.lines) {
+      assert.notEqual(taxLineTitle(line, "en"), line.key, `YA${year} ${line.key}`);
+    }
+  }
+});
+
+test("a regional locale reads its language's titles, and an unknown one English", () => {
+  const line = { key: "lifestyle" };
+  assert.equal(taxLineTitle(line, "en-my"), taxLineTitle(line, "en"));
+  assert.equal(taxLineTitle(line, "xx"), taxLineTitle(line, "en"));
+  assert.notEqual(taxLineTitle(line, "ms"), taxLineTitle(line, "en"));
+  assert.equal(taxSectionName("spending", "en"), "Your spending");
+});

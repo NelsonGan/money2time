@@ -364,7 +364,8 @@ function resolveUniqueClashes(table: string, row: Row): boolean {
   const columns = localColumns(table);
   const tombstones = columns.has('deleted_at');
   for (const index of uniqueIndexes(table)) {
-    if (index.columns.some((c) => !(c in row))) continue;
+    // A NULL never clashes in a unique index (an unlinked tax claim).
+    if (index.columns.some((c) => row[c] == null)) continue;
     const live = index.partial && tombstones;
     if (live && row.deleted_at != null) continue;
     const where =
