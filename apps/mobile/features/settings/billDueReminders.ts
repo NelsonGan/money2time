@@ -1,6 +1,7 @@
 import { I18n } from '~/lib/i18n';
 import {
   type BillDueReminderRequest,
+  cancelBillDueReminders,
   getPermissionStatus,
   scheduleBillDueReminders,
 } from '~/services/notifications';
@@ -14,11 +15,14 @@ import type { BillDueReminder } from './lib/billDueReminders';
  * step with the cards. `BillDueReminderSync` calls it for the open ledger
  * whenever a card, a balance or the setting changes, so a paid bill drops its
  * reminder and a new statement gets one. Each ledger's reminders are kept
- * apart, so opening another ledger leaves them scheduled.
+ * apart, so opening another ledger leaves them scheduled. The setting is the
+ * phone's, so turning it off cancels every ledger's reminders.
  */
 
 /** What was last scheduled for each ledger, so an unchanged set does not reschedule. */
 const scheduledKeys = new Map<string, string>();
+/** Every ledger's reminders were cancelled for the setting being off. */
+let cancelledAll = false;
 
 /**
  * Forget what was scheduled, for a caller that cancelled every notification
@@ -26,6 +30,7 @@ const scheduledKeys = new Map<string, string>();
  */
 export function forgetScheduledBillDueReminders(): void {
   scheduledKeys.clear();
+  cancelledAll = false;
 }
 
 function billDueReminderRequest(reminder: BillDueReminder): BillDueReminderRequest {
@@ -63,7 +68,17 @@ async function runBillDueReminderSync(
   reminders: readonly BillDueReminder[],
   enabled: boolean,
 ): Promise<void> {
-  const requests = enabled ? reminders.map(billDueReminderRequest) : [];
+  if (!enabled) {
+    // The open ledger's sync is the only one running, so the other ledgers'
+    // reminders are cancelled here too, or they would still fire.
+    if (cancelledAll) return;
+    await cancelBillDueReminders();
+    scheduledKeys.clear();
+    cancelledAll = true;
+    return;
+  }
+  cancelledAll = false;
+  const requests = reminders.map(billDueReminderRequest);
   // Cancelling needs no permission; scheduling does, and is retried on the
   // next sync once it is granted.
   if (requests.length > 0 && (await getPermissionStatus()) !== 'granted') return;

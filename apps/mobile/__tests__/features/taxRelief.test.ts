@@ -258,6 +258,29 @@ describe('estimate', () => {
     expect(estimate.aggregateIncome).toBe(14_150);
   });
 
+  it("sets a business loss off against the year's other income (ITA 1967 s44(2))", () => {
+    const rules = malaysiaRules(YA2026, answers({ incomeTypes: ['salary', 'business'] }));
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['business_income', 10_000],
+        ['business_expense', 25_000],
+      ]),
+      { ...EMPTY_INCOME, salary: 60_000 },
+    );
+    expect(estimate.businessNet).toBe(-15_000);
+    expect(estimate.aggregateIncome).toBe(45_000);
+    // Less the RM9,000 individual relief.
+    expect(estimate.chargeableIncome).toBe(36_000);
+    // A loss larger than everything else leaves nothing to tax, not less.
+    const wiped = estimateTax(rules, new Map([['business_expense', 80_000]]), {
+      ...EMPTY_INCOME,
+      salary: 60_000,
+    });
+    expect(wiped.aggregateIncome).toBe(0);
+    expect(wiped.tax).toBe(0);
+  });
+
   it('says there is nothing to estimate from without income', () => {
     expect(estimateTax(malaysiaRules(YA2026, answers()), new Map(), EMPTY_INCOME).hasIncome).toBe(
       false,
@@ -583,6 +606,20 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
   });
   const sgKeys = (a: SingaporeAnswers, table = SG_YA2027) =>
     singaporeRules(table, a).lines.map((line) => line.key);
+
+  it('sets a trade loss off against other income of the same YA', () => {
+    const rules = singaporeRules(SG_YA2027, sgAnswers({ incomeTypes: ['salary', 'business'] }));
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['business_income', 10_000],
+        ['business_expense', 25_000],
+      ]),
+      { ...EMPTY_INCOME, salary: 60_000 },
+    );
+    // S$45,000 assessable, less the S$1,000 earned income relief.
+    expect(estimate.chargeableIncome).toBe(44_000);
+  });
 
   it('matches IRAS cumulative tax at every resident band top (YA2024 onwards)', () => {
     expect(taxOnIncome(20_000, SG_YA2027.bands)).toBe(0);

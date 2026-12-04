@@ -1,4 +1,5 @@
 import {
+  accountAmountAfterMove,
   buildBulkUpdateInputs,
   type BulkEditTarget,
   canBulkChangeAccount,
@@ -27,6 +28,46 @@ describe('canBulkChangeAccount', () => {
       false,
     );
     expect(canBulkChangeAccount(undefined)).toBe(false);
+  });
+
+  it('leaves a bill a friend paid alone, paid back or not', () => {
+    const friendPaid = { count: 1, paidCount: 0, unpaidAmount: 40, totalOwed: 40, youOwe: true };
+    expect(canBulkChangeAccount(target({ splitsSummary: friendPaid }))).toBe(false);
+    expect(
+      canBulkChangeAccount(
+        target({ splitsSummary: { ...friendPaid, paidCount: 1, unpaidAmount: 0 } }),
+      ),
+    ).toBe(false);
+    // A bill the user paid, with friends who owe them, keeps its account choice.
+    expect(
+      canBulkChangeAccount(
+        target({
+          splitsSummary: { count: 2, paidCount: 0, unpaidAmount: 60, totalOwed: 60, youOwe: false },
+        }),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('accountAmountAfterMove', () => {
+  // Today's rate is 4.20, but the USD 100 was charged as RM455.12.
+  const toMyr = (amount: number, from: string, to: string) =>
+    from === 'USD' && to === 'MYR' ? amount * 4.2 : amount * 150;
+  const charge = { amount: 100, currency: 'USD', accountAmount: 455.12 };
+
+  it('keeps the saved value between two accounts in the same currency', () => {
+    expect(accountAmountAfterMove(charge, 'MYR', 'MYR', toMyr)).toBe(455.12);
+  });
+
+  it("converts at today's rate only into another currency", () => {
+    expect(accountAmountAfterMove(charge, 'MYR', 'JPY', toMyr)).toBe(15000);
+    expect(accountAmountAfterMove({ ...charge, accountAmount: null }, 'USD', 'MYR', toMyr)).toBe(
+      420,
+    );
+  });
+
+  it("needs no value in the entry's own currency", () => {
+    expect(accountAmountAfterMove(charge, 'MYR', 'USD', toMyr)).toBeNull();
   });
 });
 

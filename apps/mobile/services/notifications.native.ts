@@ -13,6 +13,7 @@ import { I18n } from '~/lib/i18n';
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
 import {
+  BILL_DUE_ID_PREFIX,
   billDueLedgerPrefix,
   billDueReminderId,
   type BillDueReminderRequest,
@@ -473,6 +474,19 @@ export async function scheduleBillDueReminders(
       content: { title: reminder.title, body: reminder.body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
     });
+  }
+}
+
+/**
+ * Cancels every ledger's card bill reminders, for the switch turned off: the
+ * setting is the phone's, but each ledger schedules its own.
+ */
+export async function cancelBillDueReminders(): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const request of scheduled) {
+    if (request.identifier.startsWith(BILL_DUE_ID_PREFIX)) {
+      await cancelNotification(request.identifier);
+    }
   }
 }
 

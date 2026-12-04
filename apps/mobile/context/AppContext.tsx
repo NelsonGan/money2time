@@ -139,6 +139,7 @@ import {
 import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
 import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
+import { accountAmountAfterMove } from '~/features/transactions/lib/bulkEdit';
 import {
   pickDefaultAccountId,
   pickPaybackAccountId,
@@ -2159,8 +2160,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // change, which is felt hardest during bulk create.
   const [rawAccountBalancesState, setRawAccountBalances] = useState<AccountBalance[]>([]);
   const rawAccountBalances = useStableData(rawAccountBalancesState);
-  const [albumsState, setAlbums] = useState<Album[]>([]);
-  const albums = useStableData(albumsState);
+  // Not kept by useStableData: a new `albums` array is how the album
+  // memberships (`getAlbumEntryIds`) and the screens that read them learn an
+  // entry joined or left an album, a write that leaves the album rows equal.
+  const [albums, setAlbums] = useState<Album[]>([]);
   const [taxProfilesState, setTaxProfiles] = useState<TaxProfile[]>([]);
   const taxProfiles = useStableData(taxProfilesState);
   const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
@@ -4388,20 +4391,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           !('accountAmount' in normalizedInput) &&
           (effectiveType === 'expense' || effectiveType === 'income')
         ) {
-          const nextAccountId = normalizedInput.accountId;
-          const acctCurrency =
-            accounts.find((a) => a.id === nextAccountId)?.currency ?? reportingCurrencyRef.current;
+          const currencyOf = (accountId: string | null) =>
+            (accountId ? accounts.find((a) => a.id === accountId)?.currency : null) ??
+            reportingCurrencyRef.current;
           normalizedInput = {
             ...normalizedInput,
-            accountAmount:
-              currentTransaction.currency !== acctCurrency
-                ? convert(
-                    currentTransaction.amount,
-                    currentTransaction.currency,
-                    acctCurrency,
-                    rateTableRef.current,
-                  ).value
-                : null,
+            accountAmount: accountAmountAfterMove(
+              currentTransaction,
+              currencyOf(currentTransaction.accountId),
+              currencyOf(normalizedInput.accountId),
+              (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
+            ),
           };
         }
         // The place as the row will store it (cleared on a change to a

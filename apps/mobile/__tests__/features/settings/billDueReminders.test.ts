@@ -1,6 +1,8 @@
 let mockPermission: 'granted' | 'denied' | 'undetermined' = 'granted';
 const mockSchedule = jest.fn(async (_ledgerId: string, _reminders: unknown[]) => undefined);
+const mockCancelAll = jest.fn(async () => undefined);
 jest.mock('~/services/notifications', () => ({
+  cancelBillDueReminders: () => mockCancelAll(),
   getPermissionStatus: jest.fn(async () => mockPermission),
   scheduleBillDueReminders: (ledgerId: string, reminders: unknown[]) =>
     mockSchedule(ledgerId, reminders),
@@ -135,6 +137,7 @@ describe('syncBillDueReminders', () => {
   beforeEach(() => {
     mockPermission = 'granted';
     mockSchedule.mockClear();
+    mockCancelAll.mockClear();
   });
 
   it('schedules each reminder for the morning before the bill is due', async () => {
@@ -158,11 +161,18 @@ describe('syncBillDueReminders', () => {
     expect(mockSchedule).toHaveBeenCalledTimes(1);
   });
 
-  it('clears every reminder when the setting is off', async () => {
+  it("clears every ledger's reminders when the setting is off, once", async () => {
     const { syncBillDueReminders } = load();
     await syncBillDueReminders('main', [reminder], true);
-    await syncBillDueReminders('main', [reminder], false);
-    expect(mockSchedule).toHaveBeenLastCalledWith('main', []);
+    // Turned off while another ledger is open: the setting is the phone's, so
+    // the first ledger's reminder must not fire either.
+    await syncBillDueReminders('shared', [], false);
+    await syncBillDueReminders('shared', [], false);
+    expect(mockCancelAll).toHaveBeenCalledTimes(1);
+    expect(mockSchedule).toHaveBeenCalledTimes(1);
+    // Turned back on: the open ledger schedules again.
+    await syncBillDueReminders('main', [reminder], true);
+    expect(mockSchedule).toHaveBeenCalledTimes(2);
   });
 
   it('waits for permission before scheduling, and schedules once it is granted', async () => {

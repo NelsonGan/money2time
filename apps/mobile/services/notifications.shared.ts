@@ -47,7 +47,7 @@ export const TAX_RELIEF_URL = 'money2time://tax-relief';
  * cards, so it finds and cancels that ledger's stale ones by the ledger's
  * prefix and leaves every other ledger's reminders alone.
  */
-const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
+export const BILL_DUE_ID_PREFIX = 'm2t-bill-due-';
 
 export function billDueLedgerPrefix(ledgerId: string): string {
   return `${BILL_DUE_ID_PREFIX}${ledgerId}:`;
