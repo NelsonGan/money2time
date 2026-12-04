@@ -56,9 +56,15 @@ function tierConfig(isPro: boolean, env: Env, meter: Meter): TierConfig {
         };
   }
   if (isPro) {
-    return { limit: Number(env.PRO_LIMIT) || 500, interval: toInterval(env.PRO_INTERVAL, PRO_FALLBACK) };
+    return {
+      limit: Number(env.PRO_LIMIT) || 500,
+      interval: toInterval(env.PRO_INTERVAL, PRO_FALLBACK),
+    };
   }
-  return { limit: Number(env.FREE_LIMIT) || 20, interval: toInterval(env.FREE_INTERVAL, FREE_FALLBACK) };
+  return {
+    limit: Number(env.FREE_LIMIT) || 20,
+    interval: toInterval(env.FREE_INTERVAL, FREE_FALLBACK),
+  };
 }
 
 // Whether a scan is allowed for this user right now, without consuming quota.
@@ -72,15 +78,14 @@ export async function checkQuota(
   const tier = tierConfig(isPro, env, meter);
   const { interval } = tier;
   // One round trip: the window's count and, for Pro, the member's own ceiling.
-  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER
-    .prepare(
-      `SELECT
+  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+    `SELECT
          (SELECT count FROM ${TABLES[meter]}
            WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3) AS used,
          (SELECT pro_limit FROM quota_overrides
            WHERE ?6 = 1 AND app_user_id = ?1 AND meter = ?4
              AND (expires_at IS NULL OR expires_at > ?5)) AS override`,
-    )
+  )
     .bind(appUserId, interval.unit, windowStart(interval, now), meter, now.getTime(), isPro ? 1 : 0)
     .first<{ used: number | null; override: number | null }>();
   const used = row?.used ?? 0;
@@ -90,6 +95,24 @@ export async function checkQuota(
 
 // Atomic upsert of `amount` uses into the current window; returns the new total.
 // Call only after a successful inference so failed scans don't burn quota.
+/** The statement `consumeQuota` runs, for a caller batching it with other writes. */
+export function consumeQuotaStatement(
+  appUserId: string,
+  isPro: boolean,
+  env: Env,
+  now: Date,
+  meter: Meter = 'scan',
+  amount = 1,
+) {
+  const { interval } = tierConfig(isPro, env, meter);
+  return env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+    `INSERT INTO ${TABLES[meter]} (app_user_id, interval_unit, window_start, count, expires_at)
+       VALUES (?1, ?2, ?3, ?5, ?4)
+       ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + ?5
+       RETURNING count`,
+  ).bind(appUserId, interval.unit, windowStart(interval, now), windowEnd(interval, now), amount);
+}
+
 export async function consumeQuota(
   appUserId: string,
   isPro: boolean,
@@ -98,15 +121,8 @@ export async function consumeQuota(
   meter: Meter = 'scan',
   amount = 1,
 ): Promise<number> {
-  const { interval } = tierConfig(isPro, env, meter);
-  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER
-    .prepare(
-      `INSERT INTO ${TABLES[meter]} (app_user_id, interval_unit, window_start, count, expires_at)
-       VALUES (?1, ?2, ?3, ?5, ?4)
-       ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + ?5
-       RETURNING count`,
-    )
-    .bind(appUserId, interval.unit, windowStart(interval, now), windowEnd(interval, now), amount)
-    .first<{ count: number }>();
+  const row = await consumeQuotaStatement(appUserId, isPro, env, now, meter, amount).first<{
+    count: number;
+  }>();
   return row?.count ?? amount;
 }

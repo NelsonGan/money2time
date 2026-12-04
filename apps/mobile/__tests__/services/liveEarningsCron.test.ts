@@ -61,16 +61,26 @@ const credentials = () => ({
 
 function fakeStore(rows: Row[]) {
   const statements: { sql: string; args: unknown[] }[] = [];
+  /** How many round trips the cron made: each call, or each batch as one. */
+  const roundTrips = { count: 0 };
   const store: SessionStore = {
+    async batch(bound) {
+      roundTrips.count += 1;
+      for (const statement of bound) await statement.run();
+      roundTrips.count -= bound.length;
+      return [];
+    },
     prepare(sql: string) {
       return {
         bind(...args: unknown[]) {
           return {
             async all<T>() {
+              roundTrips.count += 1;
               statements.push({ sql, args });
               return { results: rows as unknown as T[] };
             },
             async run() {
+              roundTrips.count += 1;
               statements.push({ sql, args });
               return {};
             },
@@ -79,7 +89,7 @@ function fakeStore(rows: Row[]) {
       };
     },
   };
-  return { statements, store };
+  return { statements, store, roundTrips };
 }
 
 function stubApns(status = 200, reason?: string) {
@@ -222,6 +232,21 @@ describe('live-earnings push window', () => {
     expect(updates[0].args[0]).toBe('RM45.63');
     // and the rows are read once for the whole window
     expect(statements.filter((s) => s.sql.includes('SELECT push_token'))).toHaveLength(1);
+  });
+
+  it("makes the window's writes in one D1 round trip", async () => {
+    const { store, statements, roundTrips } = fakeStore([
+      row(),
+      row({ push_token: 'b'.repeat(64) }),
+      row({ push_token: 'c'.repeat(64) }),
+    ]);
+    stubApns();
+    await runWindow(store, credentials());
+
+    expect(statements.filter((s) => s.sql.includes('SET last_pushed_text'))).toHaveLength(3);
+    expect(statements.filter((s) => s.sql.includes('DELETE'))).toHaveLength(1);
+    // The rows read, then one batch of three updates and the prune.
+    expect(roundTrips.count).toBe(2);
   });
 
   // --- cost and blast radius ------------------------------------------------
