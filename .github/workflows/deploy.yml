@@ -13,7 +13,7 @@ name: CI / CD
 #
 # `checks`, `lint` and `bundle` run side by side on their own runners, all
 # from the node_modules cache in .github/actions/node-deps, and `test` is the
-# one check that says all three passed. README: *CI and deploy*.
+# one check that says all three passed.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.

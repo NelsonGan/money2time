@@ -1,6 +1,6 @@
-// Tags what an automation just saved with where the phone is (README:
-// Transaction locations > Automations): an Apple Pay tap, a payment alert or a
-// screenshot the app saw moments after it happened. Renders nothing.
+// Tags what an automation just saved with where the phone is: an Apple Pay
+// tap, a payment alert or a screenshot the app saw moments after it happened.
+// Renders nothing.
 
 import { useEffect, useRef } from 'react';
 

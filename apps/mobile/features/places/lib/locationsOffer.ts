@@ -1,5 +1,5 @@
 /**
- * The one-time "Turn on Locations?" offer (README: Transaction locations).
+ * The one-time "Turn on Locations?" offer.
  *
  * The first entry the user makes themselves after the feature ships asks for
  * it; `LocationsOfferHost` shows it once the screen is free. It is answered for

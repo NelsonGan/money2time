@@ -1,8 +1,8 @@
 import { albumListing } from '~/features/cloudSync/lib/albumListing';
 
-// Deleting a shared album (README: Album members and shared albums >
-// Deleting): a list read finishes a deletion the Worker was not told about,
-// and never brings a deleted album back unless the user joined it again.
+// Deleting a shared album: a list read finishes a deletion the Worker was
+// not told about, and never brings a deleted album back unless the user
+// joined it again.
 
 const JOINED = Date.parse('2026-11-10T00:00:00.000Z');
 const BEFORE = '2026-11-01T00:00:00.000Z';

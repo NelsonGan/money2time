@@ -140,7 +140,7 @@ interface ReceiptScanContextValue {
     rel: string,
     source: ScanSource,
     intent?: ScanIntent,
-    /** A Back Tap screenshot: when the shortcut ran, for its location tag (README: Transaction locations). */
+    /** A Back Tap screenshot: when the shortcut ran, for its location tag. */
     occurredAt?: string,
   ) => Promise<ScanOutcome>;
   /** Open a 'ready' job in the review editor and remove its banner card. */
@@ -507,7 +507,7 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
             {
               source: 'receipt',
               // Only a screenshot automation: a scan the user takes by hand
-              // is not tagged (README: Transaction locations).
+              // is not tagged.
               automationOccurredAt: intent === 'screenshot' ? occurredAt : undefined,
             },
           );

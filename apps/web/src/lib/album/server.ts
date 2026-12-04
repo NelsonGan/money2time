@@ -6,11 +6,10 @@
  * turns that cookie back into `Authorization: Bearer …`. Only the routes
  * below go through, each with only the fields it needs, so the page cannot
  * reach anything else of the Worker's (a ledger's database token, account
- * deletion, …). README: Website > Shared albums on the web.
+ * deletion, …).
  *
  * Writes are stamped `via: 'web'`: the Worker then names their writer
- * `web:<account>`, and a phone puts such a bill on no account (README: Album
- * members and shared albums > Which account).
+ * `web:<account>`, and a phone puts such a bill on no account.
  */
 
 import { CSRF_HEADER } from "./csrf.ts";

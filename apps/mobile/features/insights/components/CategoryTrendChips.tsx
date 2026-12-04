@@ -13,7 +13,7 @@ export type CategoryTrendChipOption = {
   id: string;
   label: string;
   emoji: string;
-  /** An album's own line (README: Key patterns > Albums). */
+  /** An album's own line. */
   album?: Album;
 };
 

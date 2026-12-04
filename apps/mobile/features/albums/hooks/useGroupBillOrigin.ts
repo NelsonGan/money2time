@@ -32,8 +32,8 @@ export function useGroupBillOrigin(
 
 /**
  * Everyone still in a shared album but the user: the people a bill of it can
- * be split with (only those who joined, not those who left; README: Album
- * members and shared albums). Undefined for an album that is not shared.
+ * be split with (only those who joined, not those who left). Undefined for
+ * an album that is not shared.
  */
 export function useGroupOthers(
   groupId: string | null,

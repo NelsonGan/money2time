@@ -1,5 +1,4 @@
-// Pro through the Cloud Sync account. See README.md > Cloud Sync > Pro on
-// every signed-in phone.
+// Pro through the Cloud Sync account.
 //
 // Each install has its own RevenueCat App User ID, so a purchase on one phone
 // does not make another phone Pro, and a store Restore on a second phone moves

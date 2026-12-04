@@ -21,14 +21,14 @@ For each changed file, read it fully and flag issues in these categories:
 - Null/undefined dereferences that are not guarded
 - Incorrect logic that contradicts the surrounding code's intent
 
-**Convention violations** (the app's patterns; for `apps/web` and `apps/app-studio` use the rules in the `work-on-website` and `work-on-app-studio` skills: copy in all 32 `messages/*.json`, typed analytics events, `.ts` value imports in tested modules, no imports across apps)
+**Convention violations** (the app's patterns; for `apps/web` and `apps/app-studio`: copy in all 32 `messages/*.json`, typed analytics events, `.ts` value imports in tested modules, no imports across apps)
 
 - Raw date logic instead of `dayKeyFromDateLocal()` / `monthKeyFromIsoLocal()` etc.
 - Raw currency/hour display instead of `formatAmount()` / `formatHours()`
 - Missing `void` on fire-and-forget `triggerHaptic()` calls
 - Direct DB access outside of `lib/repositories/`
 - State mutations outside of `AppContext` / `useApp()`
-- Tracking or tracked-flow changes without matching updates to the authoritative Analytics tables in `README.md` (follow `.agents/skills/maintain-analytics-tracking/SKILL.md`; review payloads, triggers, frequency, sources and destinations even if event names did not change)
+- Tracking or tracked-flow changes without matching updates to the authoritative Analytics tables in `README.md` (review payloads, triggers, frequency, sources and destinations even if event names did not change)
 
 **Code quality**
 

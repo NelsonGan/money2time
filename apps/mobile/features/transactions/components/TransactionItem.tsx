@@ -355,8 +355,8 @@ const TransactionItemBody = memo(
         : null;
     // A shared album's bill in that album's Transactions tab: who paid the
     // whole bill goes under the title, and the right side says what it is to
-    // the user (README: Shared albums > Transactions tab). Its pill then only
-    // names an account the money moved from, never the friend who paid.
+    // the user. Its pill then only names an account the money moved from,
+    // never the friend who paid.
     const billSide = useAlbumBillSide(transaction.id);
     const accountSubtitleLabel =
       !isTransfer && appSettings.showTransactionAccount && !(billSide && friendPayer)
@@ -388,8 +388,8 @@ const TransactionItemBody = memo(
     const joinSubtitleParts = (...parts: (string | null | undefined)[]) =>
       parts.filter((part): part is string => Boolean(part && part.trim().length > 0)).join(' · ');
 
-    // In a shared ledger every row says whose it is (README: Shared ledgers >
-    // Who added it): a photo on the icon and the first name on this line.
+    // In a shared ledger every row says whose it is: a photo on the icon and
+    // the first name on this line.
     const ledgerPeople = useOpenLedgerPeople();
     const person = ledgerPeople ? ledgerPeople.personFor(transaction.memberId) : null;
 
@@ -416,7 +416,7 @@ const TransactionItemBody = memo(
         ? // The icon already says the category.
           joinSubtitleParts(showDateInSubtitle ? dateLabel : null, billSide.paid)
         : subtitleBase;
-    // Where it happened, last on the line (README: Transaction locations).
+    // Where it happened, last on the line.
     const subtitlePrimary =
       !isTransfer && transaction.placeName
         ? joinSubtitleParts(subtitleWithoutPlace, transaction.placeName)

@@ -654,15 +654,14 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * still shared is left alone.
    */
   deleteAlbum: (id: string, opts?: { leftShare?: boolean }) => boolean;
-  /** Archives an album or brings it back (README: Key patterns > Albums). */
+  /** Archives an album or brings it back. */
   archiveAlbum: (id: string, archived: boolean) => void;
   reorderAlbums: (ids: string[]) => void;
   setActiveAlbum: (albumId: string | null) => void;
   /**
-   * Shared albums (README: Album members and shared albums). Brings the
-   * user's entries in step with every shared album's group (or only the
-   * one named, which joins nobody); true when anything was written (the
-   * caller then reloads).
+   * Shared albums. Brings the user's entries in step with every shared
+   * album's group (or only the one named, which joins nobody); true
+   * when anything was written (the caller then reloads).
    */
   syncAlbumGroups: (only?: string) => boolean;
   /** Renames the user's own member in a shared album, or says why not. */
@@ -674,12 +673,11 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /** Turns "Simplify group debts" on or off for everyone in a shared album. */
   setAlbumSimplifyDebts: (groupId: string, simplify: boolean) => Promise<void>;
   /**
-   * Changes a shared album's categories for everyone in it (README: Album
-   * members and shared albums > Categories): a category's new name or icon,
-   * one added or removed, or the list's order (`categories`, each with its
-   * place). A field left out keeps what the category has (`categoryRow`).
-   * Its bills' entries follow on every phone. False when the album's rules
-   * refused it (the user was told why).
+   * Changes a shared album's categories for everyone in it: a category's
+   * new name or icon, one added or removed, or the list's order
+   * (`categories`, each with its place). A field left out keeps what the
+   * category has (`categoryRow`). Its bills' entries follow on every phone.
+   * False when the album's rules refused it (the user was told why).
    */
   changeAlbumCategories: (
     groupId: string,
@@ -751,7 +749,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /**
    * The album each entry of the open ledger is in (one at most): an expense
    * there counts under the album's own line in the category lists, not under
-   * its category (README: Key patterns > Albums).
+   * its category.
    */
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
@@ -3367,9 +3365,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const deleteAlbum = useCallback(
     (id: string, opts?: { leftShare?: boolean }) => {
       // A shared album is let go first: left, or ended by its owner
-      // (AlbumDetailScreen; README: Album members and shared albums >
-      // Deleting). Until then it is not deleted. Once it is, a list read in
-      // flight may have saved its share again: the next read lets it go.
+      // (AlbumDetailScreen). Until then it is not deleted. Once it is, a
+      // list read in flight may have saved its share again: the next read
+      // lets it go.
       if (sharedAlbumFor(id) && !opts?.leftShare) return false;
       // One the user is no longer in: a shared album's, which keeps its cover
       // until it goes, and whose entries go back under their own categories.
@@ -4383,9 +4381,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   // -------------------------------------------------------------------------
-  // Shared albums (README: Album members and shared albums). A shared album's
-  // group holds whole bills and the payments between its members; the user's
-  // own entries for them are written from the group and never the other way
+  // Shared albums. A shared album's group holds whole bills and the payments
+  // between its members; the user's own entries for them are written from the
+  // group and never the other way
   // (features/albums/services/albumGroupSync.ts). So everything here writes
   // the group's rows and then lets the entries follow.
 
@@ -4430,9 +4428,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Makes a change to a shared album's group on this phone, which Cloud Sync
-   * then sends (README: Album members and shared albums), and tells the user
-   * why when the album's rules refused it: nothing changed then. True when it
-   * was made.
+   * then sends, and tells the user why when the album's rules refused it:
+   * nothing changed then. True when it was made.
    */
   const sendGroupWrite = useCallback(
     async (
@@ -4452,7 +4449,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  /** The user's own member in a group, while they are still in it (README: Anyone in it can change it). */
+  /** The user's own member in a group, while they are still in it. */
   const groupSelf = useCallback((groupId: string, env: GroupEnv): AlbumMember | null => {
     const members = albumGroupsRepository.listMembers(groupId);
     return canEditGroup(members, env.userId) ? selfMember(members, env.userId) : null;
@@ -4825,11 +4822,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * The account of an entry of a shared album's bill, which is the user's
-   * own: chosen here, never sent to the group or logged (README: Which
-   * account). On a bill the user paid it is the bill's account; on a bill
-   * someone else paid, the account the user's payment to them left, once
-   * they have paid (the bill itself when paid in full, the entry of a part).
-   * Returns whether it applied.
+   * own: chosen here, never sent to the group or logged. On a bill the user
+   * paid it is the bill's account; on a bill someone else paid, the account
+   * the user's payment to them left, once they have paid (the bill itself
+   * when paid in full, the entry of a part). Returns whether it applied.
    */
   const setGroupEntryAccount = useCallback(
     (transactionId: string, accountId: string): boolean => {
@@ -6010,8 +6006,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           transactionsRepository.createWithId(txId, normalizedInput);
           // Auto-file the primary transaction into the active album, if any,
           // but never a bill split with typed names into a shared album: that
-          // album's bills are split only with its members, through its group
-          // (README: Album members and shared albums).
+          // album's bills are split only with its members, through its group.
           const activeAlbumId = albumsRepository.getActiveId();
           if (
             activeAlbumId &&

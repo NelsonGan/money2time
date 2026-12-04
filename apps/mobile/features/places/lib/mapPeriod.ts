@@ -1,8 +1,7 @@
 /**
  * The spending map's period: one month, one year, or everything. Months follow
- * the user's month cycle like the Calendar (README: Key patterns > financial
- * month), so "November" covers the same days in both; the cycle defaults to
- * calendar months.
+ * the user's month cycle like the Calendar, so "November" covers the same days
+ * in both; the cycle defaults to calendar months.
  */
 
 import type { MonthCycleInput, Transaction } from '~/types';

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Quick-add save timing on an Android emulator, against a release build bundled
- * with EXPO_PUBLIC_PERF_TRACE=1 (see utils/perfTrace.ts and README.md here).
+ * with EXPO_PUBLIC_PERF_TRACE=1 (see utils/perfTrace.ts and the README's
+ * Performance measurement section).
  *
  * Per run: restore the snapshot at /data/local/tmp/golden.tar, cold launch,
  * wait for the post-launch report, tap +, tap Quick entry, type an entry, tap

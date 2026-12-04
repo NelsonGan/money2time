@@ -33,7 +33,7 @@ export function TrendHeadline({
     <View className="items-center gap-1 pt-1">
       {title ? (
         // Stretched and centred rather than hugging its text: inside the
-        // long-range pager a hugging one-line text can be cut short (README).
+        // long-range pager a hugging one-line text can be cut short.
         <Text variant="caption" tone="muted" numberOfLines={1} className="self-stretch text-center">
           {title}
         </Text>
@@ -52,7 +52,7 @@ export function TrendHeadline({
             <ArrowDown size={11} color={badge.color} strokeWidth={3} />
           ) : null}
           {/* No numberOfLines: the pill hugs its text, and inside the
-              long-range pager a one-line limit can cut it short (README). */}
+              long-range pager a one-line limit can cut it short. */}
           <Text variant="caption" style={{ color: badge.color, fontSize: 12, lineHeight: 16 }}>
             {badge.text}
           </Text>

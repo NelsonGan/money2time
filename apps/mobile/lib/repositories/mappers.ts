@@ -919,8 +919,8 @@ function albumCategoryKeyed(albumCategory: unknown, value: unknown): string | nu
 
 /**
  * A shared album's entry shows the album's category in every list, in place
- * of the user's own (README: Album members and shared albums > Categories):
- * the name and icon the album gave it, else a default's own.
+ * of the user's own: the name and icon the album gave it, else a default's
+ * own.
  */
 function withAlbumCategory(
   albumCategory: unknown,

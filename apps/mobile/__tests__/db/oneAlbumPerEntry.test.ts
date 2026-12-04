@@ -4,9 +4,9 @@ import { albumsRepository } from '~/lib/repositories/albumsRepository';
 
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// An entry is in one album at most (README: Key patterns > Albums), on real
-// SQLite: migration 094 drops an older version's second links the same way
-// on every phone, and putting an entry in an album moves it there.
+// An entry is in one album at most, on real SQLite: migration 094 drops an
+// older version's second links the same way on every phone, and putting an
+// entry in an album moves it there.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));

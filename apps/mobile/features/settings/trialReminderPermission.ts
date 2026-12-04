@@ -8,12 +8,11 @@ import { TRIAL_REMINDER_LEAD_DAYS, trialReminderPermissionStep } from './lib/tri
 
 /**
  * After a free trial starts, make sure the phone may show the reminder before
- * the first charge (README › Trial-aware paywall › Trial timeline and
- * reminder). A member who never answered, or one Android still lets the app
- * ask again, gets the system prompt straight away: the paywall's timeline has
- * just promised the reminder. A member who refused for good (iOS asks only
- * once) gets one alert offering Settings. Resolves once the member has
- * answered, so the caller can show its next prompt without stacking.
+ * the first charge. A member who never answered, or one Android still lets
+ * the app ask again, gets the system prompt straight away: the paywall's
+ * timeline has just promised the reminder. A member who refused for good (iOS
+ * asks only once) gets one alert offering Settings. Resolves once the member
+ * has answered, so the caller can show its next prompt without stacking.
  */
 export async function ensureTrialReminderPermission(): Promise<void> {
   const step = trialReminderPermissionStep(await getPermissionState());

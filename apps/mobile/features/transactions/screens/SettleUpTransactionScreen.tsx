@@ -67,7 +67,7 @@ export function SettleUpTransactionScreen({
   const summary = useSettleUpByTransaction('all');
   // A shared album's bill: its shares are only removed in its editor (by its
   // payer), and only a share of someone who has left is marked paid here,
-  // since everyone else records their own payments (README: Who can change what).
+  // since everyone else records their own payments.
   const { transactions } = useTransactions();
   const groupId = transactions.find((tx) => tx.id === transactionId)?.albumGroupId ?? null;
   const groupMembers = useSyncExternalStore(subscribeAlbumGroups, () =>

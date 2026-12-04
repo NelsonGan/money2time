@@ -1,4 +1,4 @@
-// Live updates. See README.md > Cloud Sync > How it works (When it runs).
+// Live updates.
 //
 // One SyncHub Durable Object per user holds a WebSocket from each of their
 // open apps. After a phone pushes changes it posts /v1/sync/notify, and the

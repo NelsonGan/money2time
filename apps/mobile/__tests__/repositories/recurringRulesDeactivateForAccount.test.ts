@@ -1,6 +1,6 @@
-// Archiving an everyday account pauses the rules that touch it (README:
-// Archived accounts). Drizzle is mocked repo-wide, so here its operators build
-// row predicates instead of SQL and the WHERE clause runs against plain rows.
+// Archiving an everyday account pauses the rules that touch it. Drizzle is
+// mocked repo-wide, so here its operators build row predicates instead of SQL
+// and the WHERE clause runs against plain rows.
 
 type Row = Record<string, unknown>;
 type Predicate = (row: Row) => boolean;

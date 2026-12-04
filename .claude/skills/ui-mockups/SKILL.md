@@ -39,10 +39,10 @@ PR that no mockup was made.
 
 ## 1. Gather context
 
-1. Read the design rules for the surface: [frontend-design](../frontend-design/SKILL.md)
-   for the app, [work-on-website](../work-on-website/SKILL.md) and `apps/web`'s
-   `globals.css` tokens for the website and dashboard, [work-on-app-studio](../work-on-app-studio/SKILL.md)
-   for store art. Note the palette, typography, radius and spacing scale.
+1. Read the surface's design tokens: the app's `tailwind.config.js` and the
+   screens around the one you change, `apps/web`'s `globals.css` for the website
+   and dashboard, [work-on-app-studio](../work-on-app-studio/SKILL.md) for store
+   art. Note the palette, typography, radius and spacing scale.
 2. Screenshot the current screen, or the nearest existing one if the screen is
    new: the app on a leased device (`device_open`, then `agent-device screenshot`),
    the website through the preview tools. Use the `rosewood` theme the store art
@@ -115,8 +115,7 @@ button, standard rows and settings layouts) still apply.
 
 ## 4. Build
 
-Build it with [frontend-design](../frontend-design/SKILL.md) or
-[work-on-website](../work-on-website/SKILL.md) as usual, with the mockup open.
+Build it as usual, with the mockup open.
 
 ## 5. Check the result against the mockup
 

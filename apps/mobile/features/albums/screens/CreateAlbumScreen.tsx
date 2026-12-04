@@ -84,10 +84,10 @@ export function CreateAlbumScreen({
     [location],
   );
   const [pickerOpen, setPickerOpen] = useState(false);
-  // A group is a shared album, chosen by where it is made and never later
-  // (README: Album members and shared albums). It is made only once an
-  // account is signed in, and only while groups are offered (that can change
-  // while this screen is open: flags reload, the ledger changes).
+  // A group is a shared album, chosen by where it is made and never later.
+  // It is made only once an account is signed in, and only while groups are
+  // offered (that can change while this screen is open: flags reload, the
+  // ledger changes).
   const share = group && shareOffered && signedIn;
   // New Group can no longer make one (flags reloaded, the ledger changed,
   // Cloud Sync went off): the form closes rather than sit with a dead Create.
@@ -145,8 +145,7 @@ export function CreateAlbumScreen({
         icon,
         startDate,
         endDate,
-        // A group only holds bills made in it (README: Album members and
-        // shared albums), so it starts empty.
+        // A group only holds bills made in it, so it starts empty.
         transactionIds: group ? [] : selectedIds,
         location,
       });

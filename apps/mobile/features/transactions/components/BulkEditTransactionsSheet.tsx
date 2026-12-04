@@ -29,7 +29,7 @@ const SCROLL_CONTENT_STYLE = {
 } as const;
 
 export interface BulkTransactionChanges {
-  /** Shared albums: the account the user's own bills go on (README: Which account). */
+  /** Shared albums: the account the user's own bills go on. */
   accountId?: string;
   date?: string;
   note?: string | null;

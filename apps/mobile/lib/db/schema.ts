@@ -161,8 +161,7 @@ export const transactionsTable = sqliteTable('transactions', {
   instalmentRuleId: text('instalment_rule_id'),
   instalmentNumber: integer('instalment_number'),
   // Shared ledgers (migration 079): the Cloud Sync account that added the row
-  // and the one it belongs to. NULL means the ledger's owner. See
-  // README.md > Shared ledgers > Who added it.
+  // and the one it belongs to. NULL means the ledger's owner.
   createdBy: text('created_by'),
   memberId: text('member_id'),
   // Shared albums (migration 090): the group whose bill this entry is the
@@ -175,8 +174,8 @@ export const transactionsTable = sqliteTable('transactions', {
   // changed it (NULL for a default as it is), kept with the key.
   albumCategoryName: text('album_category_name'),
   albumCategoryIcon: text('album_category_icon'),
-  // Migration 098: where it happened, when the user tagged it (README:
-  // Transaction locations). All NULL for an untagged entry.
+  // Migration 098: where it happened, when the user tagged it. All NULL
+  // for an untagged entry.
   latitude: real('latitude'),
   longitude: real('longitude'),
   placeName: text('place_name'),

@@ -18,10 +18,9 @@ import {
 
 /**
  * Keeps the one reminder before a free trial's first charge in step with what
- * the store says (README › Trial-aware paywall › Trial timeline and reminder).
- * `ProProvider` calls it with every customer state it settles on, so a trial
- * that starts schedules it, and one the user cancels, converts or loses
- * cancels it, whichever phone or store screen made the change.
+ * the store says. `ProProvider` calls it with every customer state it settles
+ * on, so a trial that starts schedules it, and one the user cancels, converts
+ * or loses cancels it, whichever phone or store screen made the change.
  */
 
 /** The price the paywall showed for the trial's plan, kept for the reminder's copy. */

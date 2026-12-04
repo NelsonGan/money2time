@@ -6,7 +6,7 @@
 // saves offline and goes up when the phone is back online. This is the only
 // code that writes the group's tables (a test refuses any other write that
 // names one), so no change skips the log. The caller then brings the user's own entries in step
-// (`projectGroup`). See README.md > Album members and shared albums.
+// (`projectGroup`).
 
 import { notifyLocalDataChanged } from '~/features/cloudSync/lib/outboxWake';
 import { CloudSyncApiError } from '~/features/cloudSync/services/cloudSyncApi';

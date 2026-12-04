@@ -24,7 +24,7 @@ import { getPostHog } from './posthog';
 
 /** Flag keys as configured in PostHog. */
 export const FEATURE_FLAGS = {
-  /** Who may make a shared album (README: Shared albums rollout). */
+  /** Who may make a shared album. */
   sharedAlbums: 'shared_albums',
 } as const satisfies Record<string, string>;
 

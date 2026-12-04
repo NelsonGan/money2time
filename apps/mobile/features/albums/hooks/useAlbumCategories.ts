@@ -5,8 +5,7 @@ import { listGroupCategories, subscribeAlbumGroups } from '../services/albumGrou
 
 /**
  * A shared album's categories, in order (the defaults with no group), kept
- * up to date as its rows sync (README: Album members and shared albums >
- * Categories).
+ * up to date as its rows sync.
  */
 export function useAlbumCategories(groupId: string | null): readonly AlbumCategoryDef[] {
   return useSyncExternalStore(subscribeAlbumGroups, () => listGroupCategories(groupId));

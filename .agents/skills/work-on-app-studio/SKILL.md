@@ -34,8 +34,8 @@ What other parts of the repo take from Studio:
   reads `public/logos/`. After you add or change a logo here, run that script in
   `apps/mobile` and commit its output in the same PR.
 - **The website's home gallery.** `apps/web/media/screenshots/<language>/` is an
-  **iPhone → Export All Locales** from Studio, converted to WebP (see the
-  README's "Generated website files" and [work-on-website](../work-on-website/SKILL.md)).
+  **iPhone → Export All Locales** from Studio, converted to WebP; publish new
+  pictures with `node scripts/upload-media.mjs` in `apps/web`.
 
 ## Set up and run it
 

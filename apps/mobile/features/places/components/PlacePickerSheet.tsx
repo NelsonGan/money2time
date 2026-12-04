@@ -198,12 +198,11 @@ function MapButton({
 }
 
 /**
- * Where a transaction happened (README: Transaction locations): a map with
- * the phone's blue dot and the places around it as pins, a Nearby list with
- * category chips, the phone's current location, places the user tagged
- * before, an Apple Maps search that matches the user's own places as they
- * type, and a pin dropped anywhere on the map. Opened from the editor's
- * location row.
+ * Where a transaction happened: a map with the phone's blue dot and the
+ * places around it as pins, a Nearby list with category chips, the phone's
+ * current location, places the user tagged before, an Apple Maps search
+ * that matches the user's own places as they type, and a pin dropped
+ * anywhere on the map. Opened from the editor's location row.
  */
 export function PlacePickerSheet({
   visible,

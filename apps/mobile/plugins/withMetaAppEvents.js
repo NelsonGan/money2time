@@ -7,8 +7,7 @@ const {
 
 /**
  * Native configuration for Meta app events (modules/meta-app-events), which
- * measures installs and app launches from our Meta ads. Design: "Meta app
- * events" in the README's Analytics section.
+ * measures installs and app launches from our Meta ads.
  *
  * Everything here keeps the SDK quiet until JavaScript starts it
  * (services/metaAppEvents.ts decides when):

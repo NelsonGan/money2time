@@ -166,9 +166,9 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           amount: debt.amount,
           amountText: formatIn(debt.amount, debt.currency),
           currency: debt.currency,
-          // Anyone in the album records a payment (README: Anyone in it can
-          // change it). The user's own: a simplified debt is settled as it
-          // stands, a pair's own on the person's page, beside its bills.
+          // Anyone in the album records a payment. The user's own: a
+          // simplified debt is settled as it stands, a pair's own on the
+          // person's page, beside its bills.
           // Between two others: recorded as it stands, through no account.
           onPress: !mine
             ? () => confirmOthersPaid(debt, fromName, toName)

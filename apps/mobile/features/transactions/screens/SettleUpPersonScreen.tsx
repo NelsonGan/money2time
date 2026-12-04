@@ -129,8 +129,8 @@ export function SettleUpPersonScreen({
   );
   const state = person ? personBalanceState(person) : 'settled';
   const albumName = albumId ? albums.find((album) => album.id === albumId)?.name : null;
-  // In a shared album anyone records a payment (README: Anyone in it can
-  // change it); one that comes out even has nothing to settle.
+  // In a shared album anyone records a payment; one that comes out even
+  // has nothing to settle.
   const albumMembers = useSyncExternalStore(subscribeAlbumGroups, () =>
     listGroupMembers(albumId && sharedAlbumFor(albumId) ? albumId : null),
   );
@@ -436,8 +436,7 @@ export function SettleUpPersonScreen({
               setSettleVisible(false);
               // In a shared album, when shares go both ways, Settle up pays
               // only the net, onto the user's oldest open bills, and the
-              // shares the other way stay open (README: Album members and
-              // shared albums > Anyone in it can change it > Paying).
+              // shares the other way stay open.
               const netOnly =
                 inSharedAlbum && person.totalReporting > 0 && person.owedReporting > 0;
               if (amount === null && !netOnly) {

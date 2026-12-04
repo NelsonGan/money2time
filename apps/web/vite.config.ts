@@ -3,12 +3,6 @@ import { staticAssetsAdapter } from "@vinext/cloudflare/cache/static-assets-adap
 import vinext from "vinext";
 import { defineConfig } from "vite";
 
-/**
- * vinext reimplements the Next.js API on Vite, so `src/app` and
- * `next.config.ts` are read as they are. The Cloudflare plugin runs the server
- * in workerd during `vite dev` as well as in production, so a local run and a
- * deployed one fail in the same places. README: *Hosting*.
- */
 /*
  * This Worker has no Containers, yet every build asks Docker to clean up old
  * container images (`docker image ls`), and a Docker that is installed but
@@ -17,6 +11,12 @@ import { defineConfig } from "vite";
  */
 process.env.WRANGLER_DOCKER_BIN ??= "false";
 
+/**
+ * vinext reimplements the Next.js API on Vite, so `src/app` and
+ * `next.config.ts` are read as they are. The Cloudflare plugin runs the server
+ * in workerd during `vite dev` as well as in production, so a local run and a
+ * deployed one fail in the same places.
+ */
 export default defineConfig({
   /*
    * `npm start` answers to the production hostnames too, so the host rules

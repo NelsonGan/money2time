@@ -1,8 +1,7 @@
 // Recognizing the same payment twice: a notification re-posted or updated,
 // the bank app and the wallet both announcing one purchase, an Apple Pay tap
 // that the bank also alerts, or a payment the user already typed in. Pure;
-// covered by __tests__/features/autoLog/decisions.test.ts. Rules are in
-// "Notification review" in the repository README.
+// covered by __tests__/features/autoLog/decisions.test.ts.
 
 import type {
   PaymentAlertCapture,

@@ -1,7 +1,7 @@
 /**
  * When the app may send ad measurement (Meta app events, TikTok app events and
  * the purchases RevenueCat and our relay report for them) on this launch. One
- * rule for every ad network: README "Meta app events" and "TikTok app events".
+ * rule for every ad network.
  *
  * Nothing is sent:
  *

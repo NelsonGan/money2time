@@ -15,10 +15,9 @@
  * leaves both as they are. The app's picker offers expenses only, so only
  * expenses can be added. Archiving stays in the app. An album the user is no
  * longer sharing (`shareEndedAt`) is read-only, from the browser as on the
- * phone, except that it can be deleted (README: Album members and shared
- * albums > Deleting). A shared album the user is still in is deleted in the
- * app only: that leaves it, or ends it for everyone, and may first ask about
- * bills not sent yet.
+ * phone, except that it can be deleted. A shared album the user is still in
+ * is deleted in the app only: that leaves it, or ends it for everyone, and
+ * may first ask about bills not sent yet.
  */
 
 import { PRO_LIMITS } from '~/constants/proLimits';
@@ -227,8 +226,8 @@ export const albumModule: EditModule = {
       });
       return tools.ok(1);
     }
-    // A shared album takes no entries made elsewhere, only bills made in it
-    // (README: Album members and shared albums), from the browser as on the phone.
+    // A shared album takes no entries made elsewhere, only bills made in it,
+    // from the browser as on the phone.
     if (op.add.length > 0 && extra.sharedAlbumIds.includes(op.id)) {
       return tools.refuse('invalid');
     }

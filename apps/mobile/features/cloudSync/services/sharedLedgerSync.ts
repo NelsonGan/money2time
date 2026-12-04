@@ -1,7 +1,6 @@
 // Shared ledgers' side of Cloud Sync: one engine per shared ledger, the list
 // of them kept in step with the Worker, and the local work when a ledger is
 // shared, joined, left or no longer shared. CloudSyncContext drives it.
-// See README.md > Cloud Sync > Shared ledgers.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 

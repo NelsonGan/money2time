@@ -23,9 +23,9 @@ function answerKey(origin: Coordinate, category: NearbyCategory, locale: string 
 }
 
 /**
- * Places to spend around `origin` (README: Transaction locations), for the
- * location picker's Nearby list and map. Asks only while `active` and only
- * when the point or the kind changes; a failed answer stays failed until then.
+ * Places to spend around `origin`, for the location picker's Nearby list and
+ * map. Asks only while `active` and only when the point or the kind changes; a
+ * failed answer stays failed until then.
  */
 export function useNearbyPlaces({
   active,

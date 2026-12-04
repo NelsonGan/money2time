@@ -115,9 +115,8 @@ export type TransactionRow = Row & {
   album_category_name?: string | null;
   album_category_icon?: string | null;
   /**
-   * Where it happened (the app's migration 098, README: Transaction
-   * locations); null when untagged, absent from an older app. Shown, never
-   * edited here (`place.ts`).
+   * Where it happened (the app's migration 098); null when untagged,
+   * absent from an older app. Shown, never edited here (`place.ts`).
    */
   latitude?: number | null;
   longitude?: number | null;

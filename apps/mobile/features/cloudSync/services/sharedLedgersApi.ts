@@ -1,5 +1,5 @@
 // The cloud-sync Worker's shared-ledger routes (apps/cloudflare/workers/
-// cloud-sync/src/ledgers.ts). See README.md > Cloud Sync > Shared ledgers.
+// cloud-sync/src/ledgers.ts).
 
 import { request, type SyncCredentials } from './cloudSyncApi';
 import type { ShareKind } from './sharedLedgerStore';

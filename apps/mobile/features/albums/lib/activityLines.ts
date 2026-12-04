@@ -3,8 +3,7 @@
  * entry ("Tess changed Dinner: RM100 → RM120"), and, when someone else's change
  * to a bill moved the user's share, a short note of how ("Your share RM30 →
  * RM40"), with whether it costs them more or less. Pure: the screen passes
- * names, money and what this phone knows. See README.md > Album members and
- * shared albums > Activity.
+ * names, money and what this phone knows.
  */
 
 import { I18n } from '~/lib/i18n';

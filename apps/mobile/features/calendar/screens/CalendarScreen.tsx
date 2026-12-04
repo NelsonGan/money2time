@@ -202,7 +202,7 @@ export function CalendarScreen({
   );
   const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   // The spending map's button: with Locations on, or once any entry
-  // has a place (README: Transaction locations).
+  // has a place.
   const hasLocatedTransaction = useMemo(
     () => storedTransactions.some((tx) => tx.latitude !== null && !tx.deletedAt),
     [storedTransactions],
