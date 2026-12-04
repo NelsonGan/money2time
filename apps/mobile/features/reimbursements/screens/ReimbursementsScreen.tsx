@@ -286,18 +286,36 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
         title={I18n.t('reimbursements.title')}
         infoTooltip={I18n.t('reimbursements.subtitle')}
         rightAccessory={
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onOpenSettings();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('reimbursements.settings_title')}
-            className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-          >
-            <Settings2 size={18} color={themeColors.textMuted} />
-          </Pressable>
+          <View className="flex-row items-center gap-2">
+            {pending.length > 0 ? (
+              <Pressable
+                onPress={() => void handleExport()}
+                disabled={isExporting}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('reimbursements.export_label')}
+                accessibilityState={{ disabled: isExporting, busy: isExporting }}
+                className="h-9 flex-row items-center gap-1.5 rounded-full bg-secondary/60 px-3 active:opacity-70"
+              >
+                <Share2 size={15} color={themeColors.textMuted} />
+                <Text variant="caption" tone="muted">
+                  {I18n.t('reimbursements.export')}
+                </Text>
+              </Pressable>
+            ) : null}
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                onOpenSettings();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('reimbursements.settings_title')}
+              className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+            >
+              <Settings2 size={18} color={themeColors.textMuted} />
+            </Pressable>
+          </View>
         }
       />
 
@@ -315,24 +333,9 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
         {pending.length > 0 ? (
           <View className="mt-4">
             <View className="flex-row items-center gap-2">
-              <Text variant="bodyStrong" numberOfLines={1} className="flex-shrink">
+              <Text variant="bodyStrong" numberOfLines={1} className="flex-1">
                 {I18n.t('reimbursements.pending_title')}
               </Text>
-              <Pressable
-                onPress={() => void handleExport()}
-                disabled={isExporting}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('reimbursements.export_label')}
-                accessibilityState={{ disabled: isExporting, busy: isExporting }}
-                className="flex-row items-center gap-1.5 rounded-full bg-secondary/60 px-2.5 py-1.5 active:opacity-70"
-              >
-                <Share2 size={13} color={themeColors.textMuted} />
-                <Text variant="caption" tone="muted">
-                  {I18n.t('reimbursements.export')}
-                </Text>
-              </Pressable>
-              <View className="flex-1" />
               {pendingTotal != null ? (
                 <Text variant="bodyStrong">
                   {formatNative(pendingTotal, settings.currencyCode)}
