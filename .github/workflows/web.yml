@@ -74,12 +74,18 @@ jobs:
           # The app's album rules too (a few small files): the website's copy
           # of the debt plan is tested against them (`src/lib/album/album.test.ts`).
           # And its Tax Relief rules and catalogs, which the dashboard imports.
+          # Not cone mode: cone mode also checks out apps/mobile's own files,
+          # and the build then reads its tsconfig.json, which extends Expo's
+          # (not installed here) and fails. `/*` + `!/*/` keeps the root files.
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            apps/web
-            apps/mobile/features/albums/lib
-            apps/mobile/features/taxRelief
-            apps/mobile/lib/i18n/locales
+            /*
+            !/*/
+            /.github/
+            /apps/web/
+            /apps/mobile/features/albums/lib/
+            /apps/mobile/features/taxRelief/
+            /apps/mobile/lib/i18n/locales/
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
