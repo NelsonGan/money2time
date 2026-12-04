@@ -330,64 +330,68 @@ function AccountsSummaryBlock({
         inline && 'flex-row',
       )}
     >
-      {/* Hero: Net Assets */}
-      <Pressable
-        onPress={
-          onPressNetAssets
-            ? () => {
-                void triggerHaptic('selection');
-                onPressNetAssets();
-              }
-            : undefined
-        }
-        disabled={!onPressNetAssets}
+      {/* Hero: Net Assets. The eye sits beside the pressable, not inside it,
+          so a screen reader reaches it as a button of its own. */}
+      <View
         className={cn(
-          'px-4 pt-3.5 pb-3 active:opacity-85',
+          'relative',
           // Halves: an exact half, since flex would share out the space after
           // this cell's padding and leave it wider than the other half.
           inline && (inline === 'halves' ? 'w-1/2 justify-center' : 'flex-1 justify-center'),
         )}
-        accessibilityRole={onPressNetAssets ? 'button' : undefined}
-        accessibilityLabel={I18n.t('accounts.net_assets')}
       >
-        <View className="flex-row items-center gap-1.5">
-          <Wallet size={12} color={netAccent} strokeWidth={2.4} />
-          <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
-            {I18n.t('accounts.net_assets')}
-          </Text>
-          {onPressNetAssets ? <ChevronRight size={12} color={netAccent} strokeWidth={2.4} /> : null}
-          {onToggleHidden ? (
-            <>
-              <View className="flex-1" />
-              <Pressable
-                onPress={() => {
+        <Pressable
+          onPress={
+            onPressNetAssets
+              ? () => {
                   void triggerHaptic('selection');
-                  onToggleHidden();
-                }}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t(
-                  hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
-                )}
-                className="-my-1 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-              >
-                {hidden ? (
-                  <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
-                ) : (
-                  <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
-                )}
-              </Pressable>
-            </>
-          ) : null}
-        </View>
-        <View className="mt-1.5">
-          {renderValue(net, {
-            variant: 'monoLg',
-            textClassName: netValueClass,
-            iconColor: netAccent,
-          })}
-        </View>
-      </Pressable>
+                  onPressNetAssets();
+                }
+              : undefined
+          }
+          disabled={!onPressNetAssets}
+          className="px-4 pt-3.5 pb-3 active:opacity-85"
+          accessibilityRole={onPressNetAssets ? 'button' : undefined}
+          accessibilityLabel={I18n.t('accounts.net_assets')}
+        >
+          <View className="flex-row items-center gap-1.5">
+            <Wallet size={12} color={netAccent} strokeWidth={2.4} />
+            <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
+              {I18n.t('accounts.net_assets')}
+            </Text>
+            {onPressNetAssets ? (
+              <ChevronRight size={12} color={netAccent} strokeWidth={2.4} />
+            ) : null}
+          </View>
+          <View className="mt-1.5">
+            {renderValue(net, {
+              variant: 'monoLg',
+              textClassName: netValueClass,
+              iconColor: netAccent,
+            })}
+          </View>
+        </Pressable>
+        {onToggleHidden ? (
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onToggleHidden();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t(
+              hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
+            )}
+            className="absolute right-3 top-2.5 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+          >
+            {hidden ? (
+              <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
+            ) : (
+              <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
+            )}
+          </Pressable>
+        ) : null}
+      </View>
 
       {/* Divider */}
       <View className={inline ? 'w-px bg-border/40' : 'h-px bg-border/40'} />
