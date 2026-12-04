@@ -10,6 +10,7 @@ import {
 } from '~/services/excelWorkbookSchema';
 import { withReportedOverlay } from '~/services/overlayPresence';
 import type { TransactionWithRelations } from '~/types';
+import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { buildXlsx, type XlsxCell, xlsxDate, type XlsxSheet } from '~/utils/xlsx';
 
 /**
@@ -34,7 +35,8 @@ export function buildReimbursementSheet(
         ? [transaction.categoryParentName, transaction.categoryName ?? '']
         : [transaction.categoryName ?? '', ''];
       return [
-        xlsxDate(transaction.date),
+        // The day it was spent where the user is, not the stored UTC day.
+        xlsxDate(dayKeyFromIsoLocal(transaction.date)),
         category,
         subcategory,
         transaction.note ?? '',

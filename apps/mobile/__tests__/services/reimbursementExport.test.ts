@@ -88,6 +88,15 @@ describe('buildReimbursementSheet', () => {
   });
 });
 
+describe('buildReimbursementSheet dates', () => {
+  it('dates each claim by the local day it was spent', () => {
+    // 01:30 local on 31 Dec is still 30 Dec in UTC east of Greenwich.
+    const spent = new Date(2026, 11, 31, 1, 30).toISOString();
+    const sheet = buildReimbursementSheet([claim({ date: spent })], LABELS, 'Reimbursements');
+    expect(sheet.rows[0][0]).toEqual({ kind: 'date', iso: '2026-12-31' });
+  });
+});
+
 describe('reimbursementExportFileName', () => {
   it('names the file by day', () => {
     expect(reimbursementExportFileName(new Date(2026, 11, 4, 21, 5))).toBe(
