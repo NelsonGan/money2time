@@ -15,7 +15,8 @@ jest.mock('~/lib/db/normalizeCurrencies', () => ({ normalizeCurrencyColumns: jes
 jest.mock('~/lib/db/normalizeIcons', () => ({ normalizeIconColumns: jest.fn() }));
 
 const MIGRATIONS_DIR = join(__dirname, '../../lib/db/migrations');
-const MIGRATION_FILE = /^\d{3}_[a-z0-9_-]+\.(ts|js)$/;
+// The same rule as lib/db/migrations/index.ts, so no file the app runs is skipped here.
+const MIGRATION_FILE = /^\d{3}_[a-z0-9_-]+\.(ts|js)$/i;
 
 const migrationFiles = readdirSync(MIGRATIONS_DIR)
   .filter((file) => MIGRATION_FILE.test(file))
@@ -167,7 +168,7 @@ describe('schema.ts and the migrations describe the same database', () => {
 // A new migration file is added to the fixture by running
 //   UPDATE_MIGRATION_HASHES=1 npx jest schemaMatchesMigrations
 describe('shipped migrations never change', () => {
-  const hashes = shippedMigrationHashes as Record<string, string>;
+  let hashes = shippedMigrationHashes as Record<string, string>;
   const current = Object.fromEntries(
     migrationFiles.map((file) => [
       file,
@@ -184,6 +185,7 @@ describe('shipped migrations never change', () => {
       join(__dirname, 'fixtures/shippedMigrationHashes.json'),
       `${JSON.stringify(next, null, 2)}\n`,
     );
+    hashes = next;
   }
 
   it.each(Object.keys(hashes))('%s is unchanged', (file) => {

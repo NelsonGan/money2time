@@ -9,14 +9,19 @@ import { join } from 'node:path';
 const repo = join(__dirname, '../../../..');
 const read = (path: string) => readFileSync(join(repo, path), 'utf8');
 
+const git = (...args: string[]) =>
+  execFileSync('git', args, { cwd: repo, encoding: 'utf8' }).split('\n').filter(Boolean);
+
+/**
+ * Tracked and new files, minus those deleted in the working tree. Not
+ * `existsSync`: CI's sparse checkout leaves tracked files out of the tree, and
+ * they must still count.
+ */
 function gitFiles(...patterns: string[]): string[] {
-  return execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', ...patterns], {
-    cwd: repo,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter(Boolean)
-    .filter((path) => existsSync(join(repo, path)));
+  const deleted = new Set(git('ls-files', '--deleted', '--', ...patterns));
+  return git('ls-files', '-co', '--exclude-standard', '--', ...patterns).filter(
+    (path) => !deleted.has(path),
+  );
 }
 
 /**
@@ -49,9 +54,12 @@ describe('agent instructions', () => {
   });
 
   const skillsDir = join(repo, '.claude/skills');
-  const skills = existsSync(skillsDir)
-    ? readdirSync(skillsDir).filter((name) => statSync(join(skillsDir, name)).isDirectory())
-    : [];
+  // CI checks out only what tests read: a missing .claude/ means the workflow's
+  // sparse checkout lost it, not that there are no skills.
+  if (!existsSync(skillsDir)) throw new Error('.claude/skills is missing: check it out');
+  const skills = readdirSync(skillsDir).filter((name) =>
+    statSync(join(skillsDir, name)).isDirectory(),
+  );
 
   it.each(skills)('skill %s has a name, a description and fits its budget', (name) => {
     const text = read(`.claude/skills/${name}/SKILL.md`);
@@ -70,6 +78,21 @@ describe('agent instructions', () => {
       stdio: 'pipe',
     });
   });
+});
+
+it("README.md's links to its own sections resolve", () => {
+  const readme = read('README.md');
+  const slug = (heading: string) =>
+    heading
+      .trim()
+      .toLowerCase()
+      .replace(/[^\w\- ]/g, '')
+      .replace(/ /g, '-');
+  const anchors = new Set([...readme.matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1])));
+  const broken = [...readme.matchAll(/\]\(#([^)]+)\)/g)]
+    .map((match) => match[1])
+    .filter((anchor) => !anchors.has(anchor));
+  expect(broken).toEqual([]);
 });
 
 describe('what never gets committed', () => {

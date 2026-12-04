@@ -14,6 +14,7 @@ else
   base="$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD)"
   changed="$( (git diff --name-only "$base"; git diff --name-only; git ls-files --others --exclude-standard) | sort -u)"
   apps=()
+  [ -n "$changed" ] || { echo "Nothing changed."; exit 0; }
   # Everything outside the other apps is read by the app's checks (prettier
   # formats the root docs and .github/, jest imports the Workers).
   grep -qvE '^apps/(web|app-studio)/' <<<"$changed" && apps+=(mobile)

@@ -1,6 +1,6 @@
 ---
 name: ui-mockups
-description: Generate a UI mockup image with the imagegen skill (any available image model) and use it as the design guide for every visible UI change in this repository, in the app, the website, the Web Dashboard or App Studio, then check the built UI against it before the PR. Also use it for a design review, a UX or user review, or a review of a UI PR, where a mockup of how the screen should look becomes the yardstick. Use alongside frontend-design or work-on-website whenever you add, restyle or redesign a screen, page, sheet, card, empty state, onboarding or paywall, or review how one looks.
+description: Generate a UI mockup image with the imagegen skill (any available image model) and use it as the design guide for every visible UI change in this repository, in the app, the website, the Web Dashboard or App Studio, then check the built UI against it before the PR. Also use it for a design review, a UX or user review, or a review of a UI PR, where a mockup of how the screen should look becomes the yardstick. Use whenever you add, restyle or redesign a screen, page, sheet, card, empty state, onboarding or paywall, or review how one looks.
 ---
 
 # Design from a mockup, check against it

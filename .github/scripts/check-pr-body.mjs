@@ -16,13 +16,21 @@ const body =
         .body;
 
 const problems = [];
+// Code fences hold examples, not the description's own images or tables.
+const prose = body.replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, '');
 const media = [
-  ...body.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g),
-  ...body.matchAll(/<(?:img|video|source)[^>]*\ssrc="([^"]+)"/g),
-].map((match) => match[1]);
+  // ![alt](url), ![alt](<path with spaces>), ![alt](url "title")
+  ...prose.matchAll(/!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^)\s]+))(?:\s+["'(][^)]*)?\s*\)/g),
+  ...prose.matchAll(/<(?:img|video|source)\b[^>]*\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')/gi),
+].map((match) => match[1] ?? match[2]);
 for (const url of media) {
   if (!url.startsWith('https://github.com/user-attachments/'))
     problems.push(`not an uploaded attachment: ${url}`);
+}
+// An image whose path has a space and no <...> is not an image to Markdown:
+// flag it rather than let it pass unseen.
+for (const match of prose.matchAll(/!\[[^\]]*\]\(([^)<]*\s[^)]*)\)/g)) {
+  if (!/^\S+\s+["'(]/.test(match[1].trim())) problems.push(`image path with a space: ${match[1]}`);
 }
 
 const cells = (line) =>
@@ -31,8 +39,10 @@ const cells = (line) =>
     .replace(/^\||\|$/g, '')
     .split(/(?<!\\)\|/).length;
 let header = null;
+let inFence = false;
 for (const [index, line] of body.split('\n').entries()) {
-  if (!line.trim().startsWith('|')) {
+  if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
+  if (inFence || !line.trim().startsWith('|')) {
     header = null;
     continue;
   }
