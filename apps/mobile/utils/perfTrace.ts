@@ -229,12 +229,94 @@ function responseBytes(xhr: XMLHttpRequest): number {
  * through here; `measure-network.mjs` reads their share from the process's
  * socket counters. Installed once, from bootstrap/perfStart.ts.
  */
+const FETCH_PROBED = Symbol.for('m2t.perf.fetch');
+const netOrigin = Date.now();
+
+function splitUrl(url: string): { host: string; path: string } {
+  const match = /^[a-z]+:\/\/([^/?#]+)([^?#]*)/i.exec(url);
+  return match ? { host: match[1], path: (match[2] || '/').slice(0, 80) } : { host: '', path: url };
+}
+
+/**
+ * Wraps `fetch`, which Expo replaces with its own native implementation
+ * (expo/fetch) rather than React Native's XMLHttpRequest one. Called from
+ * bootstrap/perfStart.ts and again from index.ts once `expo` has installed its
+ * fetch; a fetch already wrapped is left alone.
+ */
+export function installPerfFetchProbe() {
+  if (!PERF_TRACE_ENABLED || typeof globalThis.fetch !== 'function') return;
+  const inner = globalThis.fetch as typeof fetch & { [FETCH_PROBED]?: boolean };
+  if (inner[FETCH_PROBED]) return;
+  const wrapped = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.href
+          : (input as Request).url;
+    const method =
+      init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET');
+    const startedAt = Date.now();
+    const reqBytes = bodyBytes(init?.body);
+    const { host, path } = splitUrl(url);
+    const report = (
+      status: number,
+      resBytes: number,
+      wireBytes: number | null,
+      encoding: string | null,
+    ) =>
+      log({
+        kind: 'net',
+        via: 'fetch',
+        at: startedAt - netOrigin,
+        method,
+        host,
+        path,
+        status,
+        reqBytes,
+        resBytes,
+        wireBytes,
+        encoding,
+        ms: Date.now() - startedAt,
+      });
+    let response: Response;
+    try {
+      response = await inner(input, init);
+    } catch (error) {
+      report(0, 0, null, null);
+      throw error;
+    }
+    const wire = Number(response.headers.get('content-length') ?? NaN);
+    const encoding = response.headers.get('content-encoding');
+    try {
+      response
+        .clone()
+        .arrayBuffer()
+        .then(
+          (buffer) =>
+            report(
+              response.status,
+              buffer.byteLength,
+              Number.isFinite(wire) ? wire : null,
+              encoding,
+            ),
+          () => report(response.status, -1, Number.isFinite(wire) ? wire : null, encoding),
+        );
+    } catch {
+      report(response.status, -1, Number.isFinite(wire) ? wire : null, encoding);
+    }
+    return response;
+  }) as typeof fetch & { [FETCH_PROBED]?: boolean };
+  wrapped[FETCH_PROBED] = true;
+  globalThis.fetch = wrapped;
+}
+
 export function installPerfNetworkProbe() {
+  installPerfFetchProbe();
   if (!PERF_TRACE_ENABLED || typeof XMLHttpRequest === 'undefined') return;
   const proto = XMLHttpRequest.prototype as XMLHttpRequest & { __m2tPerf?: boolean };
   if (proto.__m2tPerf) return;
   proto.__m2tPerf = true;
-  const origin = Date.now();
   const originalOpen = proto.open;
   const originalSend = proto.send;
   type Probed = XMLHttpRequest & { __m2tNet?: { method: string; url: string } };
@@ -248,20 +330,15 @@ export function installPerfNetworkProbe() {
       const startedAt = Date.now();
       const reqBytes = bodyBytes(body);
       this.addEventListener('loadend', () => {
-        let host = '';
-        let path = info.url;
-        const match = /^[a-z]+:\/\/([^/?#]+)([^?#]*)/i.exec(info.url);
-        if (match) {
-          host = match[1];
-          path = match[2] || '/';
-        }
+        const { host, path } = splitUrl(info.url);
         const wire = Number(this.getResponseHeader?.('content-length') ?? NaN);
         log({
           kind: 'net',
-          at: startedAt - origin,
+          via: 'xhr',
+          at: startedAt - netOrigin,
           method: info.method,
           host,
-          path: path.slice(0, 80),
+          path,
           status: this.status,
           reqBytes,
           resBytes: responseBytes(this),
