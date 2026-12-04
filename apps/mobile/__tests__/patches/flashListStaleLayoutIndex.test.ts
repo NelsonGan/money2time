@@ -22,6 +22,7 @@ import path from 'node:path';
 
 const FLASH_LIST = path.resolve(__dirname, '../../node_modules/@shopify/flash-list');
 const RECYCLER_VIEW = path.join(FLASH_LIST, 'dist/recyclerview/RecyclerView.js');
+const RECYCLER_VIEW_MANAGER = path.join(FLASH_LIST, 'dist/recyclerview/RecyclerViewManager.js');
 
 type Size = { width: number; height: number };
 type Layout = Size & { x: number; y: number };
@@ -91,6 +92,17 @@ describe('FlashList onLayout for an index the list no longer has', () => {
 
     validate(2, { width: 400, height: 90 });
     expect(relayout).toHaveBeenCalledTimes(1);
+  });
+
+  it('relies on a tryGetLayout that returns nothing outside the layout table', () => {
+    // The stand-in above mirrors this; check the installed one still does.
+    const source = readFileSync(RECYCLER_VIEW_MANAGER, 'utf8');
+    const start = source.indexOf('tryGetLayout(index) {');
+    expect(start).toBeGreaterThan(-1);
+    const body = source.slice(start, source.indexOf('\n    }\n', start));
+    expect(body).toMatch(/index >= 0/);
+    expect(body).toMatch(/index < this\.layoutManager\.getLayoutCount\(\)/);
+    expect(body).toMatch(/return undefined;/);
   });
 
   it('is still the version the patch was written for', () => {
