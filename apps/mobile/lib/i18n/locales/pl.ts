@@ -3782,11 +3782,11 @@ const pl = {
       sg_parent_not_staying_disabled: 'Nie mieszka z Tobą, z niepełnosprawnością (S$10,000)',
       sg_siblings_q: 'Rodzeństwo z niepełnosprawnością na Twoim utrzymaniu',
       sg_siblings_info:
-        'Rodzeństwo lub rodzeństwo małżonka z niepełnosprawnością fizyczną lub psychiczną mieszkające w Singapurze (S$5,500 na osobę).',
+        'Rodzeństwo lub szwagier/szwagierka z niepełnosprawnością fizyczną lub umysłową mieszkający w Singapurze (po S$5,500). Jeśli nie mieszkają z Tobą, musisz wydać co najmniej S$2,000 na ich utrzymanie.',
       sg_siblings_label: 'Rodzeństwo z niepełnosprawnością (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Własna)',
       sg_nsman_self_info:
-        'Przyznawana automatycznie przez IRAS na podstawie rejestrów MINDEF, SPF lub SCDF w zależności od tego, czy odbywałeś aktywności NS w poprzednim roku roboczym.',
+        'Przyznawana automatycznie przez IRAS na podstawie rejestrów MINDEF, SPF lub SCDF w zależności od aktywności NS w poprzednim roku pracy. Nie łączy się z ulgą dla żony lub rodzica NSman.',
       sg_nsman_none: 'Brak',
       sg_nsman_general_no_activity: 'Brak aktywności NS (S$1,500)',
       sg_nsman_general_active: 'Odbyte NS (S$3,000)',
@@ -4065,7 +4065,7 @@ const pl = {
       },
       sg_wmcr: {
         title: 'Ulga na dziecko dla pracującej matki',
-        info: 'Stała kwota ulgi dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych od 1 sty 2024: S$8,000 (1.), S$10,000 (2.) i S$12,000 (3.+). Łączne QCR/HCR i WMCR jest ograniczone do S$50,000 na dziecko.',
+        info: 'Stała kwota ulgi dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych od 1 sty 2024: S$8,000 (1.), S$10,000 (2.) i S$12,000 (3.+). Łączna ulga WMCR ma limit 100% Twojego dochodu z pracy, a QCR/HCR razem z WMCR ma limit S$50,000 na dziecko.',
       },
       sg_wmcr_percent: {
         title: 'Ulga na dziecko dla pracującej matki',
@@ -4073,7 +4073,7 @@ const pl = {
       },
       sg_wmcr_mixed: {
         title: 'Ulga na dziecko dla pracującej matki',
-        info: 'Łączy ulgę procentową (15% / 20% / 25% dochodu z pracy) dla dzieci z obywatelstwem Singapuru urodzonych przed 2024 ze stałą ulgą (S$8,000 / S$10,000 / S$12,000) dla urodzonych od 2024. Limit S$50,000 na dziecko wraz z QCR/HCR.',
+        info: 'Łączy ulgę procentową (15% / 20% / 25% dochodu z pracy) dla dzieci z obywatelstwem Singapuru urodzonych przed 2024 ze stałą kwotą (S$8,000 / S$10,000 / S$12,000) dla urodzonych od 2024. Limit to 100% dochodu z pracy łącznie oraz S$50,000 na dziecko z QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Dziadek lub babcia jako opiekun',
@@ -4085,11 +4085,11 @@ const pl = {
       },
       sg_disabled_siblings: {
         title: 'Ulga na rodzeństwo (niepełnosprawność)',
-        info: 'S$5,500 na każde rodzeństwo lub rodzeństwo małżonka z niepełnosprawnością fizyczną lub psychiczną mieszkające w Singapurze i będące na Twoim utrzymaniu.',
+        info: 'S$5,500 za każde rodzeństwo lub szwagra/szwagierkę z niepełnosprawnością fizyczną lub umysłową mieszkających w Singapurze na Twoim utrzymaniu. Jeśli nie mieszkają z Tobą, musisz wydać co najmniej S$2,000 na ich utrzymanie.',
       },
       sg_nsman: {
         title: 'Ulga NSman',
-        info: 'Przyznawana automatycznie przez IRAS z rejestrów MINDEF, SPF lub SCDF (S$1,500 do S$5,000 dla NSman Self oraz S$750 dla NSman Wife lub Parent).',
+        info: 'Przyznawana automatycznie przez IRAS na podstawie rejestrów MINDEF, SPF lub SCDF: od S$1,500 do S$5,000 dla samego NSman lub S$750 dla żony albo rodzica NSman (obowiązuje wyższa kwota).',
       },
       sg_cpf_employee: {
         title: 'CPF (pracownik)',

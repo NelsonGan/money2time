@@ -94,7 +94,12 @@ export function overviewEntries(
       used: relief ? result.allowed : result.claimed,
       cap: effectiveCap,
       automatic: line.kind === 'auto',
-      full: relief && line.kind !== 'auto' && effectiveCap != null && result.remaining === 0,
+      full:
+        relief &&
+        line.kind !== 'auto' &&
+        effectiveCap != null &&
+        effectiveCap > 0 &&
+        result.remaining === 0,
       items: activity.items(line.key),
       missingReceipt: activity.missingReceipt(line.key),
     });

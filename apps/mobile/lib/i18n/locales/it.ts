@@ -3791,11 +3791,11 @@ const it = {
       sg_parent_not_staying_disabled: 'Non vive con te, con disabilità (S$10,000)',
       sg_siblings_q: 'Fratelli o sorelle con disabilità che mantieni',
       sg_siblings_info:
-        'Fratelli, sorelle o cognati con disabilità fisica o mentale residenti a Singapore (S$5,500 ciascuno).',
+        'Fratelli, sorelle o cognati con disabilità fisica o mentale residenti a Singapore (S$5,500 ciascuno). Se non vivono con te, devi aver speso almeno S$2,000 per il loro mantenimento.',
       sg_siblings_label: 'Fratello/sorella con disabilità (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Personale)',
       sg_nsman_self_info:
-        'Concesso automaticamente da IRAS dai registri MINDEF, SPF o SCDF in base allo svolgimento di attività NS nell’anno lavorativo precedente.',
+        'Concessa automaticamente da IRAS in base ai registri MINDEF, SPF o SCDF a seconda delle attività NS svolte nell’anno lavorativo precedente. Non è cumulabile con la detrazione per moglie o genitore di NSman.',
       sg_nsman_none: 'Nessuno',
       sg_nsman_general_no_activity: 'Nessuna attività NS (S$1,500)',
       sg_nsman_general_active: 'NS svolto (S$3,000)',
@@ -4074,7 +4074,7 @@ const it = {
       },
       sg_wmcr: {
         title: 'Detrazione figli per madre lavoratrice',
-        info: 'Detrazione fissa per figli cittadini di Singapore nati o adottati dal 1° gen. 2024: S$8,000 (1°), S$10,000 (2°) e S$12,000 (3°+). Il totale QCR/HCR e WMCR ha un tetto di S$50,000 per figlio.',
+        info: 'Detrazione fissa per figli cittadini di Singapore nati o adottati dal 1° gen 2024: S$8,000 (1°), S$10,000 (2°) e S$12,000 (3°+). Il totale WMCR è limitato al 100% del reddito da lavoro, e QCR/HCR più WMCR ha un tetto di S$50,000 per figlio.',
       },
       sg_wmcr_percent: {
         title: 'Detrazione figli per madre lavoratrice',
@@ -4082,7 +4082,7 @@ const it = {
       },
       sg_wmcr_mixed: {
         title: 'Detrazione figli per madre lavoratrice',
-        info: 'Combina la detrazione percentuale (15% / 20% / 25% del reddito da lavoro) per i figli cittadini di Singapore nati prima del 2024 con la detrazione fissa (S$8,000 / S$10,000 / S$12,000) per quelli nati dal 2024. Tetto di S$50,000 per figlio con QCR/HCR.',
+        info: 'Combina la detrazione percentuale (15% / 20% / 25% del reddito da lavoro) per i figli cittadini di Singapore nati prima del 2024 con quella fissa (S$8,000 / S$10,000 / S$12,000) per i nati dal 2024. Limitata al 100% del reddito da lavoro in totale e a S$50,000 per figlio con QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Nonno caregiver',
@@ -4094,11 +4094,11 @@ const it = {
       },
       sg_disabled_siblings: {
         title: 'Detrazione per fratelli (disabilità)',
-        info: 'S$5,500 per ciascun fratello, sorella o cognato con disabilità fisica o mentale residente a Singapore a tuo carico.',
+        info: 'S$5,500 per ogni fratello, sorella o cognato con disabilità fisica o mentale residente a Singapore a tuo carico. Se non vive con te, devi aver speso almeno S$2,000 per mantenerlo.',
       },
       sg_nsman: {
         title: 'Detrazione NSman',
-        info: 'Concessa automaticamente da IRAS dai registri MINDEF, SPF o SCDF (da S$1,500 a S$5,000 per NSman Self, più S$750 per NSman Wife o Parent).',
+        info: 'Concessa automaticamente da IRAS dai registri MINDEF, SPF o SCDF: da S$1,500 a S$5,000 per NSman diretto, oppure S$750 per moglie o genitore di NSman (si applica l’importo maggiore).',
       },
       sg_cpf_employee: {
         title: 'CPF (dipendente)',

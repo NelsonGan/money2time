@@ -3823,11 +3823,11 @@ const fr = {
       sg_parent_not_staying_disabled: 'Ne vit pas avec vous, handicapé (S$10,000)',
       sg_siblings_q: 'Frères et sœurs handicapés à votre charge',
       sg_siblings_info:
-        'Frères, sœurs ou beaux-frères/belles-sœurs handicapés physiques ou mentaux vivant à Singapour (S$5,500 chacun).',
+        'Frères, sœurs, beaux-frères ou belles-sœurs en situation de handicap physique ou mental résidant à Singapour (S$5,500 chacun). S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour leur entretien.',
       sg_siblings_label: 'Frère/sœur handicapé(e) (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Personnel)',
       sg_nsman_self_info:
-        'Accordé automatiquement par IRAS d’après les registres MINDEF, SPF ou SCDF selon que vous avez effectué des activités NS au cours de l’année précédente.',
+        'Accordé automatiquement par l’IRAS à partir des dossiers du MINDEF, de la SPF ou du SCDF selon vos activités NS de l’année précédente. Ne se cumule pas avec l’abattement conjoint ou parent de NSman.',
       sg_nsman_none: 'Aucun',
       sg_nsman_general_no_activity: 'Sans activité NS (S$1,500)',
       sg_nsman_general_active: 'NS effectué (S$3,000)',
@@ -4106,7 +4106,7 @@ const fr = {
       },
       sg_wmcr: {
         title: 'Allègement enfant pour mère active',
-        info: 'Allègement en montant fixe pour les enfants citoyens de Singapour nés ou adoptés à partir du 1er janv. 2024 : S$8,000 (1er), S$10,000 (2e) et S$12,000 (3e et suivants). Le cumul QCR/HCR et WMCR est plafonné à S$50,000 par enfant.',
+        info: 'Abattement forfaitaire pour les enfants citoyens de Singapour nés ou adoptés à partir du 1er janv. 2024 : S$8,000 (1er), S$10,000 (2e) et S$12,000 (3e+). Le total WMCR est plafonné à 100% de vos revenus d’activité, et QCR/HCR + WMCR à S$50,000 par enfant.',
       },
       sg_wmcr_percent: {
         title: 'Allègement enfant pour mère active',
@@ -4114,7 +4114,7 @@ const fr = {
       },
       sg_wmcr_mixed: {
         title: 'Allègement enfant pour mère active',
-        info: 'Combine l’allègement en pourcentage (15% / 20% / 25% du revenu d’activité) pour les enfants citoyens de Singapour nés avant 2024 et l’allègement fixe (S$8,000 / S$10,000 / S$12,000) pour ceux nés dès 2024. Plafonné à S$50,000 par enfant avec QCR/HCR.',
+        info: 'Combine l’abattement en pourcentage (15% / 20% / 25% du revenu d’activité) pour les enfants citoyens singapouriens nés avant 2024 et le forfait (S$8,000 / S$10,000 / S$12,000) pour ceux nés à partir de 2024. Plafonné à 100% de votre revenu d’activité au total et à S$50,000 par enfant avec QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Grand-parent aidant',
@@ -4126,11 +4126,11 @@ const fr = {
       },
       sg_disabled_siblings: {
         title: 'Allègement frère/sœur (handicap)',
-        info: 'S$5,500 pour chaque frère, sœur ou beau-frère/belle-sœur atteint d’un handicap physique ou mental vivant à Singapour et à votre charge.',
+        info: 'S$5,500 par frère, sœur, beau-frère ou belle-sœur en situation de handicap physique ou mental résidant à Singapour que vous prenez en charge. S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour eux.',
       },
       sg_nsman: {
         title: 'Allègement NSman',
-        info: 'Accordé automatiquement par IRAS d’après les registres MINDEF, SPF ou SCDF (S$1,500 à S$5,000 pour NSman Self, plus S$750 pour NSman Wife ou Parent).',
+        info: 'Accordé automatiquement par l’IRAS à partir des dossiers MINDEF, SPF ou SCDF : S$1,500 à S$5,000 pour NSman (soi-même), ou S$750 pour conjoint ou parent de NSman (le montant le plus élevé s’applique).',
       },
       sg_cpf_employee: {
         title: 'CPF (salarié)',

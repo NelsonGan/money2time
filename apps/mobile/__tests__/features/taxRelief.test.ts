@@ -667,9 +667,36 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
       limit: 2_000,
       remaining: 0,
     });
+
+    // Zero effective cap (CPF >= S$5,000) is not flagged as "full" in overview.
+    const overview = overviewEntries(highCpf, rules.groups, {
+      items: () => 0,
+      missingReceipt: () => false,
+    });
+    const lifeEntry = [...overview.main, ...overview.more].find(
+      (entry) => entry.key === 'sg_life_insurance',
+    );
+    expect(lifeEntry).toMatchObject({ used: 0, cap: 0, full: false });
   });
 
-  it('calculates QCR/HCR, Parent Relief (max 2 dependants) and NSman Relief', () => {
+  it('caps combined employee and self-employed CPF at the S$37,740 CPF Annual Limit', () => {
+    const rules = singaporeRules(SG_YA2027, sgAnswers({ incomeTypes: ['salary', 'business'] }));
+    const results = allocateLines(
+      rules,
+      new Map([
+        ['sg_cpf_employee', 20_400],
+        ['sg_cpf_self_employed', 25_000],
+      ]),
+    );
+    expect(results.find((r) => r.line.key === 'sg_cpf_employee')?.allowed).toBe(20_400);
+    expect(results.find((r) => r.line.key === 'sg_cpf_self_employed')).toMatchObject({
+      allowed: 17_340,
+      limit: 17_340,
+      remaining: 0,
+    });
+  });
+
+  it('calculates QCR/HCR, Parent Relief (max 2 dependants) and NSman Relief (higher of Self or Wife/Parent)', () => {
     expect(
       sgChildReliefAmount(
         SG_YA2027,
@@ -687,9 +714,13 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
       parents: { staying: 2, stayingDisabled: 1, notStaying: 1, notStayingDisabled: 0 },
     });
     expect(sgParentReliefAmount(SG_YA2027, parsedParents)).toBe(14_000 + 9_000);
+    // IRAS grants whichever is higher between NSman Self and NSman Wife/Parent (no stacking).
     expect(
       sgNsmanReliefAmount(SG_YA2027, sgAnswers({ nsmanSelf: 'kah_active', nsmanFamily: 'parent' })),
-    ).toBe(5_000 + 750);
+    ).toBe(5_000);
+    expect(
+      sgNsmanReliefAmount(SG_YA2027, sgAnswers({ nsmanSelf: 'none', nsmanFamily: 'parent' })),
+    ).toBe(750);
   });
 
   it('computes Working Mother Child Relief for fixed 2024+, percentage pre-2024, and mixed orders', () => {
@@ -700,6 +731,8 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
       wmcrFrom2024: 3,
     });
     expect(sgWmcrAmount(SG_YA2027, fixedOnly, 100_000)).toBe(8_000 + 10_000 + 12_000);
+    // Total WMCR (including 2024+ fixed amounts) is capped at 100% of earned income.
+    expect(sgWmcrAmount(SG_YA2027, fixedOnly, 12_000)).toBe(12_000);
 
     // 1 pre-2024 child (1st: 15%) + 1 from-2024 child (2nd: S$10,000) on S$100k salary.
     const mixed = sgAnswers({
@@ -720,6 +753,47 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
       income({ salary: 100_000 }),
     );
     expect(estimate.lines.find((r) => r.line.key === 'sg_wmcr')?.allowed).toBe(25_000);
+
+    // Zero earned income with passive income only yields S$0 EIR and S$0 WMCR.
+    const passiveOnly = estimateTax(
+      singaporeRules(SG_YA2027, fixedOnly),
+      new Map(),
+      income({ other: 50_000 }),
+    );
+    expect(passiveOnly.lines.find((r) => r.line.key === 'sg_earned_income')?.allowed).toBe(0);
+    expect(passiveOnly.lines.find((r) => r.line.key === 'sg_wmcr')?.allowed).toBe(0);
+  });
+
+  it('deducts employment expenses against salary before earned income reliefs, separate from donations', () => {
+    const workingMom = sgAnswers({
+      marital: 'married',
+      children: { qualifying: 1, disabled: 0 },
+      workingMother: true,
+      wmcrPre2024: 1, // 15% of net earned income
+    });
+    const rules = singaporeRules(SG_YA2027, workingMom);
+    const estimate = estimateTax(
+      rules,
+      new Map([['sg_employment_expense', 10_000]]),
+      income({ salary: 100_000 }),
+    );
+    expect(estimate.employmentExpenses).toBe(10_000);
+    expect(estimate.donations).toBe(0);
+    expect(estimate.aggregateIncome).toBe(90_000);
+    // Net earned income is 90,000 -> 15% WMCR is 13,500 (not 15,000).
+    expect(estimate.lines.find((r) => r.line.key === 'sg_wmcr')?.allowed).toBe(13_500);
+    // Claiming employment expenses reduces tax payable and counts in taxSaved.
+    expect(estimate.taxSaved).toBeGreaterThan(0);
+
+    // Employment expenses cannot exceed salary to offset passive income.
+    const capped = estimateTax(
+      singaporeRules(SG_YA2027, sgAnswers()),
+      new Map([['sg_employment_expense', 15_000]]),
+      income({ salary: 10_000, other: 50_000 }),
+    );
+    expect(capped.employmentExpenses).toBe(10_000);
+    expect(capped.aggregateIncome).toBe(50_000);
+    expect(capped.lines.find((r) => r.line.key === 'sg_earned_income')?.allowed).toBe(0);
   });
 
   it('enforces the S$80,000 overall personal relief cap while keeping 250% donations outside the cap', () => {

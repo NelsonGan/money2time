@@ -3830,11 +3830,11 @@ const de = {
       sg_parent_not_staying_disabled: 'Lebt nicht bei dir, Behinderung (S$10,000)',
       sg_siblings_q: 'Geschwister mit Behinderung, die du unterstützt',
       sg_siblings_info:
-        'Körperlich oder geistig behinderte Geschwister oder Schwäger bzw. Schwägerinnen, die in Singapur leben (je S$5,500).',
+        'Körperlich oder geistig behinderte Geschwister oder Schwäger bzw. Schwägerinnen, die in Singapur leben (je S$5,500). Wenn sie nicht bei dir wohnen, musst du mindestens S$2,000 für ihren Unterhalt aufgewendet haben.',
       sg_siblings_label: 'Geschwister mit Behinderung (S$5,500)',
       sg_nsman_self_q: 'NSman-Erleichterung (selbst)',
       sg_nsman_self_info:
-        'Wird von IRAS automatisch anhand der Daten von MINDEF, SPF oder SCDF gewährt, je nachdem, ob du im vorherigen Arbeitsjahr NS-Aktivitäten geleistet hast.',
+        'Wird von IRAS automatisch anhand der Daten von MINDEF, SPF oder SCDF gewährt, je nachdem, ob du im vorherigen Arbeitsjahr NS-Aktivitäten geleistet hast. Nicht kombinierbar mit der NSman-Erleichterung für Ehefrau oder Elternteil.',
       sg_nsman_none: 'Keine',
       sg_nsman_general_no_activity: 'Keine NS-Aktivität (S$1,500)',
       sg_nsman_general_active: 'NS geleistet (S$3,000)',
@@ -4113,7 +4113,7 @@ const de = {
       },
       sg_wmcr: {
         title: 'Erleichterung für berufstätige Mütter',
-        info: 'Fester Betrag für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert ab 1. Jan. 2024: S$8,000 (1.), S$10,000 (2.) und S$12,000 (3.+). Zusammen mit QCR/HCR auf S$50,000 je Kind begrenzt.',
+        info: 'Fester Betrag für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert ab 1. Jan. 2024: S$8,000 (1.), S$10,000 (2.) und S$12,000 (3.+). Die gesamte WMCR ist auf 100% deines Erwerbseinkommens begrenzt, und QCR/HCR plus WMCR auf S$50,000 pro Kind.',
       },
       sg_wmcr_percent: {
         title: 'Erleichterung für berufstätige Mütter',
@@ -4121,7 +4121,7 @@ const de = {
       },
       sg_wmcr_mixed: {
         title: 'Erleichterung für berufstätige Mütter',
-        info: 'Kombiniert prozentuale Erleichterung (15% / 20% / 25% des Erwerbseinkommens) für vor 2024 geborene singapurische Kinder mit fester Erleichterung (S$8,000 / S$10,000 / S$12,000) für ab 2024 geborene Kinder. Mit QCR/HCR auf S$50,000 je Kind begrenzt.',
+        info: 'Kombiniert prozentuale Erleichterung (15% / 20% / 25% des Erwerbseinkommens) für vor 2024 geborene singapurische Kinder mit fester Erleichterung (S$8,000 / S$10,000 / S$12,000) für ab 2024 geborene Kinder. Insgesamt begrenzt auf 100% deines Erwerbseinkommens sowie S$50,000 pro Kind mit QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Betreuung durch Großeltern',
@@ -4133,11 +4133,11 @@ const de = {
       },
       sg_disabled_siblings: {
         title: 'Geschwister-Erleichterung (Behinderung)',
-        info: 'S$5,500 für jedes körperlich oder geistig behinderte Geschwisterkind oder angeheiratete Geschwisterkind in Singapur, das du unterstützt.',
+        info: 'S$5,500 für jedes körperlich oder geistig behinderte Geschwisterkind oder angeheiratete Geschwisterkind in Singapur, das du unterstützt. Wenn es nicht bei dir wohnt, musst du mindestens S$2,000 für den Unterhalt aufgewendet haben.',
       },
       sg_nsman: {
         title: 'NSman-Erleichterung',
-        info: 'Wird von IRAS automatisch aus Daten von MINDEF, SPF oder SCDF gewährt (S$1,500 bis S$5,000 für NSman selbst, plus S$750 für NSman-Ehefrau oder -Elternteil).',
+        info: 'Wird von IRAS automatisch aus Daten von MINDEF, SPF oder SCDF gewährt: S$1,500 bis S$5,000 für NSman selbst, oder S$750 für NSman-Ehefrau oder -Elternteil (es gilt der höhere Betrag).',
       },
       sg_cpf_employee: {
         title: 'CPF (Arbeitnehmer)',

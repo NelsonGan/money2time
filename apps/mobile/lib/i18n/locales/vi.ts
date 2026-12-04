@@ -3745,11 +3745,11 @@ const vi = {
       sg_parent_not_staying_disabled: 'Không sống cùng bạn, khuyết tật (S$10,000)',
       sg_siblings_q: 'Anh chị em khuyết tật bạn chu cấp',
       sg_siblings_info:
-        'Anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần sống tại Singapore (S$5,500 mỗi người).',
+        'Anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần sống tại Singapore (S$5,500 mỗi người). Nếu không sống cùng bạn, bạn phải chi ít nhất S$2,000 để chu cấp cho họ.',
       sg_siblings_label: 'Anh chị em khuyết tật (S$5,500)',
       sg_nsman_self_q: 'Giảm trừ NSman (Bản thân)',
       sg_nsman_self_info:
-        'Do IRAS tự động cấp dựa trên hồ sơ của MINDEF, SPF hoặc SCDF tùy vào việc bạn có tham gia hoạt động NS trong năm công tác trước đó hay không.',
+        'Được IRAS tự động áp dụng từ hồ sơ của MINDEF, SPF hoặc SCDF dựa trên việc bạn có tham gia hoạt động NS trong năm làm việc trước hay không. Không cộng dồn với giảm trừ cho vợ hoặc cha mẹ của NSman.',
       sg_nsman_none: 'Không',
       sg_nsman_general_no_activity: 'Không có hoạt động NS (S$1,500)',
       sg_nsman_general_active: 'Có tham gia NS (S$3,000)',
@@ -4028,7 +4028,7 @@ const vi = {
       },
       sg_wmcr: {
         title: 'Giảm trừ cho mẹ đi làm có con',
-        info: 'Mức giảm trừ cố định cho con là công dân Singapore sinh hoặc được nhận nuôi từ 01/01/2024: S$8,000 (con thứ 1), S$10,000 (con thứ 2) và S$12,000 (từ con thứ 3). Tổng QCR/HCR và WMCR tối đa S$50,000 cho mỗi con.',
+        info: 'Mức giảm trừ cố định cho con là công dân Singapore sinh hoặc nhận nuôi từ 1 Th1 2024: S$8,000 (con thứ 1), S$10,000 (con thứ 2) và S$12,000 (con thứ 3+). Tổng WMCR tối đa 100% thu nhập từ lao động của bạn, và tổng QCR/HCR cộng WMCR tối đa S$50,000 mỗi con.',
       },
       sg_wmcr_percent: {
         title: 'Giảm trừ cho mẹ đi làm có con',
@@ -4036,7 +4036,7 @@ const vi = {
       },
       sg_wmcr_mixed: {
         title: 'Giảm trừ cho mẹ đi làm có con',
-        info: 'Kết hợp giảm trừ theo tỷ lệ (15% / 20% / 25% thu nhập từ lao động) cho con là công dân Singapore sinh trước 2024 với mức cố định (S$8,000 / S$10,000 / S$12,000) cho con sinh từ 2024. Tối đa S$50,000 cho mỗi con khi gộp với QCR/HCR.',
+        info: 'Kết hợp giảm trừ theo tỷ lệ (15% / 20% / 25% thu nhập từ lao động) cho con là công dân Singapore sinh trước năm 2024 với mức cố định (S$8,000 / S$10,000 / S$12,000) cho con sinh từ năm 2024. Tối đa 100% thu nhập từ lao động nói chung và S$50,000 mỗi con cùng với QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Ông bà chăm sóc cháu',
@@ -4048,11 +4048,11 @@ const vi = {
       },
       sg_disabled_siblings: {
         title: 'Giảm trừ anh chị em (khuyết tật)',
-        info: 'S$5,500 cho mỗi anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần sống tại Singapore mà bạn chu cấp.',
+        info: 'S$5,500 cho mỗi anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần tại Singapore mà bạn chu cấp. Nếu không sống cùng bạn, bạn phải chi ít nhất S$2,000 để chu cấp cho họ.',
       },
       sg_nsman: {
         title: 'Giảm trừ NSman',
-        info: 'Do IRAS tự động cấp từ hồ sơ của MINDEF, SPF hoặc SCDF (S$1,500 đến S$5,000 cho bản thân NSman, cộng thêm S$750 cho vợ hoặc cha mẹ của NSman).',
+        info: 'Được IRAS tự động áp dụng từ hồ sơ MINDEF, SPF hoặc SCDF: S$1,500 đến S$5,000 cho bản thân NSman, hoặc S$750 cho vợ hoặc cha mẹ của NSman (áp dụng mức cao hơn).',
       },
       sg_cpf_employee: {
         title: 'CPF (người lao động)',

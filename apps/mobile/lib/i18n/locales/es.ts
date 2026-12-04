@@ -3792,11 +3792,11 @@ const es = {
       sg_parent_not_staying_disabled: 'No vive contigo, con discapacidad (S$10,000)',
       sg_siblings_q: 'Hermanos con discapacidad a los que mantienes',
       sg_siblings_info:
-        'Hermanos o cuñados con discapacidad física o mental que vivan en Singapur (S$5,500 cada uno).',
+        'Hermanos o cuñados con discapacidad física o mental que vivan en Singapur (S$5,500 cada uno). Si no viven contigo, debes haber gastado al menos S$2,000 en mantenerlos.',
       sg_siblings_label: 'Hermano con discapacidad (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Propio)',
       sg_nsman_self_info:
-        'Concedido automáticamente por IRAS según los registros de MINDEF, SPF o SCDF en función de si realizaste actividades NS en el año laboral anterior.',
+        'IRAS la concede automáticamente según los registros de MINDEF, SPF o SCDF, según si realizaste actividades de NS en el año laboral anterior. No se acumula con la deducción por esposa o padre/madre de NSman.',
       sg_nsman_none: 'Ninguno',
       sg_nsman_general_no_activity: 'Sin actividad NS (S$1,500)',
       sg_nsman_general_active: 'NS realizado (S$3,000)',
@@ -4075,7 +4075,7 @@ const es = {
       },
       sg_wmcr: {
         title: 'Desgravación por hijos para madre trabajadora',
-        info: 'Desgravación fija para hijos ciudadanos de Singapur nacidos o adoptados desde el 1 de ene. de 2024: S$8,000 (1.º), S$10,000 (2.º) y S$12,000 (3.º+). El total de QCR/HCR y WMCR tiene un tope de S$50,000 por hijo.',
+        info: 'Deducción fija para hijos ciudadanos de Singapur nacidos o adoptados desde el 1 de ene. de 2024: S$8,000 (1.º), S$10,000 (2.º) y S$12,000 (3.º+). El total de WMCR tiene un límite del 100% de tus ingresos ganados, y QCR/HCR más WMCR tiene un tope de S$50,000 por hijo.',
       },
       sg_wmcr_percent: {
         title: 'Desgravación por hijos para madre trabajadora',
@@ -4083,7 +4083,7 @@ const es = {
       },
       sg_wmcr_mixed: {
         title: 'Desgravación por hijos para madre trabajadora',
-        info: 'Combina la desgravación porcentual (15% / 20% / 25% de los ingresos del trabajo) para hijos ciudadanos de Singapur nacidos antes de 2024 con la fija (S$8,000 / S$10,000 / S$12,000) para nacidos desde 2024. Tope de S$50,000 por hijo con QCR/HCR.',
+        info: 'Combina la deducción porcentual (15% / 20% / 25% de ingresos ganados) para hijos ciudadanos de Singapur nacidos antes de 2024 con la fija (S$8,000 / S$10,000 / S$12,000) para nacidos desde 2024. Limitada al 100% de tus ingresos ganados en total y a S$50,000 por hijo con QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Abuelo cuidador',
@@ -4095,11 +4095,11 @@ const es = {
       },
       sg_disabled_siblings: {
         title: 'Desgravación por hermanos (discapacidad)',
-        info: 'S$5,500 por cada hermano o cuñado con discapacidad física o mental que viva en Singapur y dependa de ti.',
+        info: 'S$5,500 por cada hermano o cuñado con discapacidad física o mental que viva en Singapur y dependa de ti. Si no vive contigo, debes haber gastado al menos S$2,000 en mantenerlo.',
       },
       sg_nsman: {
         title: 'Desgravación NSman',
-        info: 'Concedida automáticamente por IRAS según los registros de MINDEF, SPF o SCDF (S$1,500 a S$5,000 para NSman Self, más S$750 para NSman Wife o Parent).',
+        info: 'Concedida automáticamente por IRAS según los registros de MINDEF, SPF o SCDF: de S$1,500 a S$5,000 para NSman titular, o S$750 para esposa o padre/madre de NSman (la que sea mayor).',
       },
       sg_cpf_employee: {
         title: 'CPF (empleado)',

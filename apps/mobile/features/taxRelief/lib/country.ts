@@ -15,8 +15,6 @@ export interface TaxCountryRules {
   /** ISO 3166-1 alpha-2. */
   code: string;
   currency: string;
-  /** Tax authority short name ("LHDN", "IRAS"), shown in disclaimers. */
-  authority: string;
   /** Whether employers withhold income tax from pay (Malaysia's PCB: true; Singapore's GIRO/NOA: false). */
   withholdsFromPay: boolean;
   /** The years of assessment a profile can be for, oldest first. */

@@ -3812,11 +3812,11 @@ const nl = {
       sg_parent_not_staying_disabled: 'Woont niet bij je, met beperking (S$10,000)',
       sg_siblings_q: 'Broers of zussen met beperking die je ondersteunt',
       sg_siblings_info:
-        'Broers, zussen of zwagers/schoonzussen met een lichamelijke of verstandelijke beperking die in Singapore wonen (S$5,500 elk).',
+        'Lichamelijk of verstandelijk beperkte broers, zussen of zwagers/schoonzussen die in Singapore wonen (S$5,500 per persoon). Als ze niet bij je wonen, moet je minstens S$2,000 aan hun onderhoud hebben besteed.',
       sg_siblings_label: 'Broer/zus met beperking (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Zelf)',
       sg_nsman_self_info:
-        'Automatisch toegekend door IRAS op basis van gegevens van MINDEF, SPF of SCDF, afhankelijk van of je in het voorgaande werkjaar NS-activiteiten hebt verricht.',
+        'Automatisch toegekend door IRAS op basis van gegevens van MINDEF, SPF of SCDF, afhankelijk van je NS-activiteiten in het voorgaande werkjaar. Niet stapelbaar met NSman Wife- of Parent-aftrek.',
       sg_nsman_none: 'Geen',
       sg_nsman_general_no_activity: 'Geen NS-activiteit (S$1,500)',
       sg_nsman_general_active: 'NS verricht (S$3,000)',
@@ -4095,7 +4095,7 @@ const nl = {
       },
       sg_wmcr: {
         title: 'Kinderaftrek voor werkende moeder',
-        info: 'Vaste aftrek voor kinderen met de Singaporese nationaliteit geboren of geadopteerd vanaf 1 jan. 2024: S$8,000 (1e), S$10,000 (2e) en S$12,000 (3e+). Gecombineerde QCR/HCR en WMCR is gemaximeerd op S$50,000 per kind.',
+        info: 'Vast bedrag voor kinderen met de Singaporese nationaliteit, geboren of geadopteerd vanaf 1 jan. 2024: S$8,000 (1e), S$10,000 (2e) en S$12,000 (3e+). De totale WMCR is gemaximeerd op 100% van je arbeidsinkomen, en QCR/HCR plus WMCR op S$50,000 per kind.',
       },
       sg_wmcr_percent: {
         title: 'Kinderaftrek voor werkende moeder',
@@ -4103,7 +4103,7 @@ const nl = {
       },
       sg_wmcr_mixed: {
         title: 'Kinderaftrek voor werkende moeder',
-        info: 'Combineert procentuele aftrek (15% / 20% / 25% van arbeidsinkomen) voor kinderen met de Singaporese nationaliteit geboren vóór 2024 met vaste aftrek (S$8,000 / S$10,000 / S$12,000) voor kinderen geboren vanaf 2024. Gemaximeerd op S$50,000 per kind met QCR/HCR.',
+        info: 'Combineert procentuele aftrek (15% / 20% / 25% van het arbeidsinkomen) voor Singaporese kinderen geboren vóór 2024 met vaste aftrek (S$8,000 / S$10,000 / S$12,000) voor kinderen geboren vanaf 2024. Gemaximeerd op 100% van je arbeidsinkomen in totaal en S$50,000 per kind samen met QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Grootouder als verzorger',
@@ -4115,11 +4115,11 @@ const nl = {
       },
       sg_disabled_siblings: {
         title: 'Aftrek voor broers/zussen (beperking)',
-        info: 'S$5,500 voor elke broer, zus of zwager/schoonzus met een lichamelijke of verstandelijke beperking die in Singapore woont en door jou wordt ondersteund.',
+        info: 'S$5,500 voor elke lichamelijk of verstandelijk beperkte broer, zus of zwager/schoonzus in Singapore die je ondersteunt. Als die niet bij je woont, moet je minstens S$2,000 aan onderhoud hebben besteed.',
       },
       sg_nsman: {
         title: 'NSman-aftrek',
-        info: 'Automatisch toegekend door IRAS op basis van gegevens van MINDEF, SPF of SCDF (S$1,500 tot S$5,000 voor NSman Self, plus S$750 voor NSman Wife of Parent).',
+        info: 'Automatisch toegekend door IRAS uit gegevens van MINDEF, SPF of SCDF: S$1,500 tot S$5,000 voor NSman zelf, of S$750 voor NSman-echtgenote of -ouder (het hoogste bedrag geldt).',
       },
       sg_cpf_employee: {
         title: 'CPF (werknemer)',

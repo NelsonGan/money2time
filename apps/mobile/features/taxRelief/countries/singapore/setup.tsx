@@ -280,19 +280,26 @@ function MoreStep(props: TaxSetupStepProps) {
                 label: t(`sg_nsman_${value}`),
               }))}
               selected={[a.nsmanSelf]}
-              onSelect={(nsmanSelf) => set({ nsmanSelf })}
+              onSelect={(nsmanSelf) =>
+                set({
+                  nsmanSelf,
+                  ...(nsmanSelf !== 'none' ? { nsmanFamily: 'none' } : {}),
+                })
+              }
             />
           </QuestionCard>
-          <QuestionCard title={t('sg_nsman_family_q')} info={t('sg_nsman_family_info')}>
-            <ChoiceGrid<SgNsmanFamily>
-              options={(['none', 'wife', 'parent'] as const).map((value) => ({
-                value,
-                label: t(`sg_nsman_family_${value}`),
-              }))}
-              selected={[a.nsmanFamily]}
-              onSelect={(nsmanFamily) => set({ nsmanFamily })}
-            />
-          </QuestionCard>
+          {a.nsmanSelf === 'none' ? (
+            <QuestionCard title={t('sg_nsman_family_q')} info={t('sg_nsman_family_info')}>
+              <ChoiceGrid<SgNsmanFamily>
+                options={(['none', 'wife', 'parent'] as const).map((value) => ({
+                  value,
+                  label: t(`sg_nsman_family_${value}`),
+                }))}
+                selected={[a.nsmanFamily]}
+                onSelect={(nsmanFamily) => set({ nsmanFamily })}
+              />
+            </QuestionCard>
+          ) : null}
         </>
       ) : null}
     </View>

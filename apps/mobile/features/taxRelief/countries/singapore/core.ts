@@ -8,7 +8,6 @@ import { SINGAPORE_YEAR_TABLES, singaporeYearTable } from './years';
 export const singaporeCore: TaxCountryRules = {
   code: 'SG',
   currency: 'SGD',
-  authority: 'IRAS',
   withholdsFromPay: false,
   years: SINGAPORE_YEAR_TABLES.map((table) => ({
     year: table.year,

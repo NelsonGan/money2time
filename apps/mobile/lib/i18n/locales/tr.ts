@@ -3782,11 +3782,11 @@ const tr = {
       sg_parent_not_staying_disabled: 'Sizinle yaşamıyor, engelli (S$10,000)',
       sg_siblings_q: 'Baktığınız engelli kardeşler',
       sg_siblings_info:
-        'Singapur’da yaşayan fiziksel veya zihinsel engelli kardeşler veya eşin kardeşleri (her biri için S$5,500).',
+        'Singapur’da yaşayan fiziksel veya zihinsel engelli kardeşler ya da eşin kardeşleri (her biri S$5,500). Sizinle yaşamıyorlarsa, bakımları için en az S$2,000 harcamış olmanız gerekir.',
       sg_siblings_label: 'Engelli kardeş (S$5,500)',
       sg_nsman_self_q: 'NSman İndirimi (Kendiniz)',
       sg_nsman_self_info:
-        'Önceki çalışma yılında NS faaliyetlerini gerçekleştirip gerçekleştirmediğinize göre MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir.',
+        'Önceki çalışma yılında NS faaliyetlerine katılıp katılmadığınıza göre MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir. NSman Eş veya Ebeveyn İndirimi ile birleştirilmez.',
       sg_nsman_none: 'Yok',
       sg_nsman_general_no_activity: 'NS faaliyeti yok (S$1,500)',
       sg_nsman_general_active: 'NS yaptı (S$3,000)',
@@ -4066,7 +4066,7 @@ const tr = {
       },
       sg_wmcr: {
         title: 'Çalışan anne çocuk indirimi',
-        info: '1 Oca 2024’ten itibaren doğan veya evlat edinilen Singapur vatandaşı çocuklar için sabit tutar indirimi: S$8,000 (1.), S$10,000 (2.) ve S$12,000 (3.+). Birleşik QCR/HCR ve WMCR çocuk başına S$50,000 ile sınırlıdır.',
+        info: '1 Oca 2024 ve sonrasında doğan veya evlat edinilen Singapur vatandaşı çocuklar için sabit indirim: S$8,000 (1.), S$10,000 (2.) ve S$12,000 (3.+). Toplam WMCR kazanılmış gelirinizin %100’ü ile, QCR/HCR ve WMCR toplamı ise çocuk başına S$50,000 ile sınırlıdır.',
       },
       sg_wmcr_percent: {
         title: 'Çalışan anne çocuk indirimi',
@@ -4074,7 +4074,7 @@ const tr = {
       },
       sg_wmcr_mixed: {
         title: 'Çalışan anne çocuk indirimi',
-        info: '2024 öncesi doğan Singapur vatandaşı çocuklar için yüzdelik indirimi (kazanılmış gelirin %15 / %20 / %25’i) 2024’ten itibaren doğan çocuklar için sabit indirimle (S$8,000 / S$10,000 / S$12,000) birleştirir. QCR/HCR ile çocuk başına S$50,000 ile sınırlıdır.',
+        info: '2024 öncesi doğan Singapur vatandaşı çocuklar için yüzdelik indirimi (kazanılmış gelirin %15 / %20 / %25’i) 2024 ve sonrası doğan çocuklar için sabit indirimle (S$8,000 / S$10,000 / S$12,000) birleştirir. Toplamda kazanılmış gelirinizin %100’ü ve QCR/HCR ile çocuk başına S$50,000 ile sınırlıdır.',
       },
       sg_grandparent_caregiver: {
         title: 'Büyükanne/büyükbaba bakıcı',
@@ -4086,11 +4086,11 @@ const tr = {
       },
       sg_disabled_siblings: {
         title: 'Kardeş indirimi (engellilik)',
-        info: 'Singapur’da yaşayan ve baktığınız fiziksel veya zihinsel engelli her kardeş veya eşin kardeşi için S$5,500.',
+        info: 'Singapur’da yaşayan ve bakımını üstlendiğiniz her fiziksel veya zihinsel engelli kardeş ya da eşin kardeşi için S$5,500. Sizinle yaşamıyorlarsa, bakımları için en az S$2,000 harcamış olmanız gerekir.',
       },
       sg_nsman: {
         title: 'NSman indirimi',
-        info: 'MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir (NSman Kendisi için S$1,500 ile S$5,000 arası, artı NSman Eşi veya Ebeveyni için S$750).',
+        info: 'MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir: NSman kendisi için S$1,500 ile S$5,000 arası, veya NSman Eşi ya da Ebeveyni için S$750 (hangisi daha yüksekse).',
       },
       sg_cpf_employee: {
         title: 'CPF (çalışan)',

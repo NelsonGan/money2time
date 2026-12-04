@@ -8,7 +8,6 @@ import { MALAYSIA_YEAR_TABLES, malaysiaYearTable } from './years';
 export const malaysiaCore: TaxCountryRules = {
   code: 'MY',
   currency: 'MYR',
-  authority: 'LHDN',
   withholdsFromPay: true,
   years: MALAYSIA_YEAR_TABLES.map((table) => ({
     year: table.year,

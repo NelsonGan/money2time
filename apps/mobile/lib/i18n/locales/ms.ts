@@ -3795,11 +3795,11 @@ const ms = {
       sg_parent_not_staying_disabled: 'Tidak tinggal bersama anda, kurang upaya (S$10,000)',
       sg_siblings_q: 'Adik-beradik kurang upaya yang anda sara',
       sg_siblings_info:
-        'Adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura (S$5,500 seorang).',
+        'Adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura (S$5,500 seorang). Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
       sg_siblings_label: 'Adik-beradik kurang upaya (S$5,500)',
       sg_nsman_self_q: 'Pelepasan NSman (Sendiri)',
       sg_nsman_self_info:
-        'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF berdasarkan sama ada anda menjalankan aktiviti NS pada tahun kerja sebelumnya.',
+        'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF berdasarkan sama ada anda menjalankan aktiviti NS pada tahun kerja sebelumnya. Tidak digabungkan dengan Pelepasan Isteri atau Ibu Bapa NSman.',
       sg_nsman_none: 'Tiada',
       sg_nsman_general_no_activity: 'Tiada aktiviti NS (S$1,500)',
       sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
@@ -4078,7 +4078,7 @@ const ms = {
       },
       sg_wmcr: {
         title: 'Pelepasan anak ibu bekerja',
-        info: 'Pelepasan jumlah tetap untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Gabungan QCR/HCR dan WMCR dihadkan kepada S$50,000 bagi setiap anak.',
+        info: 'Pelepasan jumlah tetap untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Jumlah WMCR dihadkan kepada 100% pendapatan diperoleh anda, dan gabungan QCR/HCR serta WMCR dihadkan kepada S$50,000 seorang anak.',
       },
       sg_wmcr_percent: {
         title: 'Pelepasan anak ibu bekerja',
@@ -4086,7 +4086,7 @@ const ms = {
       },
       sg_wmcr_mixed: {
         title: 'Pelepasan anak ibu bekerja',
-        info: 'Menggabungkan pelepasan peratusan (15% / 20% / 25% daripada pendapatan diperoleh) untuk anak Warganegara Singapura yang lahir sebelum 2024 dengan pelepasan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Dihadkan kepada S$50,000 bagi setiap anak bersama QCR/HCR.',
+        info: 'Menggabungkan pelepasan peratusan (15% / 20% / 25% daripada pendapatan diperoleh) untuk anak Warganegara Singapura yang lahir sebelum 2024 dengan pelepasan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak lahir mulai 2024. Dihadkan kepada 100% pendapatan diperoleh secara keseluruhan dan S$50,000 seorang anak bersama QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Penjaga datuk nenek',
@@ -4098,11 +4098,11 @@ const ms = {
       },
       sg_disabled_siblings: {
         title: 'Pelepasan adik-beradik (kurang upaya)',
-        info: 'S$5,500 bagi setiap adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura dan anda sara.',
+        info: 'S$5,500 bagi setiap adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura dan anda sara. Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
       },
       sg_nsman: {
         title: 'Pelepasan NSman',
-        info: 'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF (S$1,500 hingga S$5,000 untuk NSman Sendiri, ditambah S$750 untuk Isteri atau Ibu Bapa NSman).',
+        info: 'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF: S$1,500 hingga S$5,000 untuk NSman Sendiri, atau S$750 untuk Isteri atau Ibu Bapa NSman (yang mana lebih tinggi).',
       },
       sg_cpf_employee: {
         title: 'CPF (pekerja)',

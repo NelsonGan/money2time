@@ -17,6 +17,7 @@ export type TaxLineKind =
   | 'auto'
   | 'statement'
   | 'expense'
+  | 'employment_expense'
   | 'business_income'
   | 'business_expense'
   | 'rental_income'

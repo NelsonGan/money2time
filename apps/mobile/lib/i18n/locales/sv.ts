@@ -3776,11 +3776,11 @@ const sv = {
       sg_parent_not_staying_disabled: 'Bor inte hos dig, funktionsnedsatt (S$10,000)',
       sg_siblings_q: 'Syskon med funktionsnedsättning som du försörjer',
       sg_siblings_info:
-        'Syskon eller svågrar/svägerskor med fysisk eller psykisk funktionsnedsättning som bor i Singapore (S$5,500 vardera).',
+        'Syskon eller svågrar/svägerskor med fysisk eller psykisk funktionsnedsättning som bor i Singapore (S$5,500 vardera). Om de inte bor med dig måste du ha lagt minst S$2,000 på att försörja dem.',
       sg_siblings_label: 'Syskon med funktionsnedsättning (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Själv)',
       sg_nsman_self_info:
-        'Beviljas automatiskt av IRAS utifrån uppgifter från MINDEF, SPF eller SCDF beroende på om du genomförde NS-aktiviteter under föregående arbetsår.',
+        'Ges automatiskt av IRAS utifrån uppgifter från MINDEF, SPF eller SCDF beroende på om du genomförde NS-aktiviteter under föregående arbetsår. Kan inte kombineras med avdrag för NSman-fru eller -förälder.',
       sg_nsman_none: 'Ingen',
       sg_nsman_general_no_activity: 'Ingen NS-aktivitet (S$1,500)',
       sg_nsman_general_active: 'Genomförde NS (S$3,000)',
@@ -4059,7 +4059,7 @@ const sv = {
       },
       sg_wmcr: {
         title: 'Yrkesarbetande mammas barnavdrag',
-        info: 'Fast beloppsavdrag för barn med singaporianskt medborgarskap födda eller adopterade från 1 jan 2024: S$8,000 (1:a), S$10,000 (2:a) och S$12,000 (3:e+). Sammanlagt QCR/HCR och WMCR har ett tak på S$50,000 per barn.',
+        info: 'Fast beloppsavdrag för barn med singaporianskt medborgarskap födda eller adopterade från 1 jan. 2024: S$8,000 (1:a), S$10,000 (2:a) och S$12,000 (3:e+). Totalt WMCR begränsas till 100% av din arbetsinkomst, och QCR/HCR plus WMCR till S$50,000 per barn.',
       },
       sg_wmcr_percent: {
         title: 'Yrkesarbetande mammas barnavdrag',
@@ -4067,7 +4067,7 @@ const sv = {
       },
       sg_wmcr_mixed: {
         title: 'Yrkesarbetande mammas barnavdrag',
-        info: 'Kombinerar procentavdrag (15% / 20% / 25% av förvärvsinkomsten) för barn med singaporianskt medborgarskap födda före 2024 med fast avdrag (S$8,000 / S$10,000 / S$12,000) för barn födda från 2024. Tak på S$50,000 per barn med QCR/HCR.',
+        info: 'Kombinerar procentavdrag (15% / 20% / 25% av arbetsinkomsten) för singaporianska barn födda före 2024 med fast avdrag (S$8,000 / S$10,000 / S$12,000) för barn födda från 2024. Begränsat till 100% av din arbetsinkomst totalt och S$50,000 per barn med QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Mor- eller farförälder som vårdgivare',
@@ -4079,11 +4079,11 @@ const sv = {
       },
       sg_disabled_siblings: {
         title: 'Syskonavdrag (funktionsnedsättning)',
-        info: 'S$5,500 för varje syskon eller svåger/svägerska med fysisk eller psykisk funktionsnedsättning bosatt i Singapore som du försörjer.',
+        info: 'S$5,500 för varje syskon eller svåger/svägerska med fysisk eller psykisk funktionsnedsättning i Singapore som du försörjer. Om de inte bor med dig måste du ha lagt minst S$2,000 på deras försörjning.',
       },
       sg_nsman: {
         title: 'NSman-avdrag',
-        info: 'Beviljas automatiskt av IRAS utifrån uppgifter från MINDEF, SPF eller SCDF (S$1,500 till S$5,000 för NSman Själv, plus S$750 för NSman-hustru eller -förälder).',
+        info: 'Ges automatiskt av IRAS från MINDEF-, SPF- eller SCDF-register: S$1,500 till S$5,000 för NSman själv, eller S$750 för NSman-fru eller -förälder (det högsta beloppet gäller).',
       },
       sg_cpf_employee: {
         title: 'CPF (anställd)',

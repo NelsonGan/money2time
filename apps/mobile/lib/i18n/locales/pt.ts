@@ -3791,11 +3791,11 @@ const pt = {
       sg_parent_not_staying_disabled: 'Não mora com você, com deficiência (S$10,000)',
       sg_siblings_q: 'Irmãos com deficiência que você sustenta',
       sg_siblings_info:
-        'Irmãos ou cunhados com deficiência física ou mental que moram em Singapura (S$5,500 cada).',
+        'Irmãos ou cunhados com deficiência física ou mental que moram em Singapura (S$5,500 cada). Se não morarem com você, você deve ter gasto pelo menos S$2,000 para sustentá-los.',
       sg_siblings_label: 'Irmão com deficiência (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Próprio)',
       sg_nsman_self_info:
-        'Concedido automaticamente pela IRAS a partir dos registros do MINDEF, SPF ou SCDF, conforme você tenha realizado atividades de NS no ano de trabalho anterior.',
+        'Concedida automaticamente pela IRAS com base nos registros de MINDEF, SPF ou SCDF, conforme sua participação em atividades de NS no ano de trabalho anterior. Não acumula com a dedução de esposa ou pai/mãe de NSman.',
       sg_nsman_none: 'Nenhum',
       sg_nsman_general_no_activity: 'Sem atividade de NS (S$1,500)',
       sg_nsman_general_active: 'Cumpriu NS (S$3,000)',
@@ -4074,7 +4074,7 @@ const pt = {
       },
       sg_wmcr: {
         title: 'Dedução de filho para mãe trabalhadora',
-        info: 'Dedução em valor fixo para filhos cidadãos de Singapura nascidos ou adotados a partir de 1º de jan. de 2024: S$8,000 (1º), S$10,000 (2º) e S$12,000 (3º+). O total de QCR/HCR e WMCR tem teto de S$50,000 por filho.',
+        info: 'Dedução fixa para filhos cidadãos de Singapura nascidos ou adotados a partir de 1º de jan. de 2024: S$8,000 (1º), S$10,000 (2º) e S$12,000 (3º+). O total de WMCR é limitado a 100% da sua renda de trabalho, e QCR/HCR somado à WMCR tem teto de S$50,000 por filho.',
       },
       sg_wmcr_percent: {
         title: 'Dedução de filho para mãe trabalhadora',
@@ -4082,7 +4082,7 @@ const pt = {
       },
       sg_wmcr_mixed: {
         title: 'Dedução de filho para mãe trabalhadora',
-        info: 'Combina a dedução percentual (15% / 20% / 25% da renda do trabalho) para filhos cidadãos de Singapura nascidos antes de 2024 com o valor fixo (S$8,000 / S$10,000 / S$12,000) para nascidos a partir de 2024. Teto de S$50,000 por filho com QCR/HCR.',
+        info: 'Combina a dedução percentual (15% / 20% / 25% da renda de trabalho) para filhos cidadãos de Singapura nascidos antes de 2024 com a fixa (S$8,000 / S$10,000 / S$12,000) para nascidos a partir de 2024. Limitada a 100% da sua renda de trabalho no total e a S$50,000 por filho com QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Avô ou avó cuidador',
@@ -4094,11 +4094,11 @@ const pt = {
       },
       sg_disabled_siblings: {
         title: 'Dedução para irmãos (deficiência)',
-        info: 'S$5,500 por cada irmão ou cunhado com deficiência física ou mental que mora em Singapura e é sustentado por você.',
+        info: 'S$5,500 por cada irmão ou cunhado com deficiência física ou mental que mora em Singapura e você sustenta. Se não morar com você, você deve ter gasto pelo menos S$2,000 para sustentá-lo.',
       },
       sg_nsman: {
         title: 'Dedução NSman',
-        info: 'Concedida automaticamente pela IRAS pelos registros do MINDEF, SPF ou SCDF (S$1,500 a S$5,000 para NSman Self, mais S$750 para NSman Wife ou Parent).',
+        info: 'Concedida automaticamente pela IRAS a partir dos registros de MINDEF, SPF ou SCDF: S$1,500 a S$5,000 para o próprio NSman, ou S$750 para esposa ou pai/mãe de NSman (o que for maior).',
       },
       sg_cpf_employee: {
         title: 'CPF (empregado)',

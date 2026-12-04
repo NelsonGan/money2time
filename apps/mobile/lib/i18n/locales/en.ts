@@ -3758,11 +3758,11 @@ const en = {
       sg_parent_not_staying_disabled: 'Not living with you, disabled (S$10,000)',
       sg_siblings_q: 'Disabled siblings you support',
       sg_siblings_info:
-        'Physically or mentally disabled siblings or siblings-in-law living in Singapore (S$5,500 each).',
+        'Physically or mentally disabled siblings or siblings-in-law living in Singapore (S$5,500 each). If not living with you, you must have spent at least S$2,000 supporting them.',
       sg_siblings_label: 'Disabled sibling (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Self)',
       sg_nsman_self_info:
-        'Granted automatically by IRAS from MINDEF, SPF or SCDF records based on whether you performed NS activities in the prior work year.',
+        'Granted automatically by IRAS from MINDEF, SPF or SCDF records based on whether you performed NS activities in the prior work year. Does not stack with NSman Wife or Parent Relief.',
       sg_nsman_none: 'None',
       sg_nsman_general_no_activity: 'No NS activity (S$1,500)',
       sg_nsman_general_active: 'Performed NS (S$3,000)',
@@ -4041,7 +4041,7 @@ const en = {
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
-        info: 'Fixed dollar relief for Singapore Citizen children born or adopted from 1 Jan 2024: S$8,000 (1st), S$10,000 (2nd) and S$12,000 (3rd+). Combined QCR/HCR and WMCR is capped at S$50,000 per child.',
+        info: 'Fixed dollar relief for Singapore Citizen children born or adopted from 1 Jan 2024: S$8,000 (1st), S$10,000 (2nd) and S$12,000 (3rd+). Total WMCR is capped at 100% of your earned income, and combined QCR/HCR and WMCR is capped at S$50,000 per child.',
       },
       sg_wmcr_percent: {
         title: 'Working mother’s child relief',
@@ -4049,7 +4049,7 @@ const en = {
       },
       sg_wmcr_mixed: {
         title: 'Working mother’s child relief',
-        info: 'Combines percentage relief (15% / 20% / 25% of earned income) for Singapore Citizen children born before 2024 with fixed relief (S$8,000 / S$10,000 / S$12,000) for children born from 2024. Capped at S$50,000 per child with QCR/HCR.',
+        info: 'Combines percentage relief (15% / 20% / 25% of earned income) for Singapore Citizen children born before 2024 with fixed relief (S$8,000 / S$10,000 / S$12,000) for children born from 2024. Capped at 100% of your earned income in total, and S$50,000 per child with QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Grandparent caregiver',
@@ -4061,11 +4061,11 @@ const en = {
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (disability)',
-        info: 'S$5,500 for each physically or mentally disabled sibling or sibling-in-law living in Singapore whom you support.',
+        info: 'S$5,500 for each physically or mentally disabled sibling or sibling-in-law living in Singapore whom you support. If not living with you, you must have spent at least S$2,000 supporting them.',
       },
       sg_nsman: {
         title: 'NSman relief',
-        info: 'Granted automatically by IRAS from MINDEF, SPF or SCDF records (S$1,500 to S$5,000 for NSman Self, plus S$750 for NSman Wife or Parent).',
+        info: 'Granted automatically by IRAS from MINDEF, SPF or SCDF records: S$1,500 to S$5,000 for NSman Self, or S$750 for NSman Wife or Parent (whichever is higher).',
       },
       sg_cpf_employee: {
         title: 'CPF (employee)',

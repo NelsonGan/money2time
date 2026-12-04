@@ -67,6 +67,8 @@ export interface TaxEstimate {
   reliefs: number;
   /** True when total reliefs exceeded `rules.reliefCap` (e.g. Singapore's S$80,000 cap). */
   reliefCapHit: boolean;
+  /** Deductible employment expenses offset against salary (Singapore). */
+  employmentExpenses: number;
   businessNet: number;
   rentalNet: number;
   /** Every source added up (employment, net business and rental, other). */
@@ -111,12 +113,12 @@ export function allocateLines(
     let claimed: number;
     if (line.kind === 'auto') {
       const raw =
-        earnedIncome != null && earnedIncome > 0 && line.computeAuto
+        earnedIncome != null && line.computeAuto
           ? line.computeAuto(earnedIncome)
           : (line.autoAmount ?? 0);
       claimed =
-        line.capToEarnedIncome && earnedIncome != null && earnedIncome > 0
-          ? Math.min(raw, earnedIncome)
+        line.capToEarnedIncome && earnedIncome != null
+          ? Math.min(raw, Math.max(0, earnedIncome))
           : raw;
     } else {
       claimed = claimedByLine.get(line.key) ?? 0;
@@ -211,18 +213,23 @@ export function estimateTax(
     rules.lines
       .filter((line) => line.kind === kind)
       .reduce((total, line) => total + roundMoney(claimedByLine.get(line.key) ?? 0), 0);
+  const employmentExpenses = Math.min(income.salary, rawSum('employment_expense'));
+  const employmentNet = Math.max(0, income.salary - employmentExpenses);
   const businessNet = Math.max(0, rawSum('business_income') - rawSum('business_expense'));
-  const earnedIncome = income.salary + businessNet;
-  const lines = allocateLines(rules, claimedByLine, earnedIncome);
+  const rentalNet = Math.max(0, rawSum('rental_income') - rawSum('rental_expense'));
+  const grossAggregateIncome =
+    income.salary + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
+  const aggregateIncome =
+    employmentNet + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
+  const hasIncome = grossAggregateIncome > 0;
+  const earnedIncome = employmentNet + businessNet;
+  const lines = allocateLines(rules, claimedByLine, hasIncome ? earnedIncome : undefined);
   const automaticReliefs = sumOf(lines, ['auto']);
   const claimedReliefs = sumOf(lines, ['statement', 'expense']);
   const uncappedReliefs = automaticReliefs + claimedReliefs;
   const reliefCapHit = rules.reliefCap != null && uncappedReliefs > rules.reliefCap;
   const reliefs =
     rules.reliefCap != null ? Math.min(uncappedReliefs, rules.reliefCap) : uncappedReliefs;
-  const rentalNet = Math.max(0, sumOf(lines, ['rental_income']) - sumOf(lines, ['rental_expense']));
-  const aggregateIncome =
-    income.salary + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
   const deductions = lines.filter((result) => result.line.kind === 'deduction');
   const deductionTotal = (list: readonly TaxLineResult[]) =>
     list.reduce(
@@ -246,11 +253,17 @@ export function estimateTax(
     );
 
   const actual = taxSteps(rules, totalIncome, reliefs, rebateClaims, spouseRebate(true));
+  const withoutEarnedIncome = income.salary + businessNet;
+  const withoutLines =
+    employmentExpenses > 0
+      ? allocateLines(rules, new Map(), hasIncome ? withoutEarnedIncome : undefined)
+      : lines;
+  const withoutAutomatic = sumOf(withoutLines, ['auto']);
   const autoOnlyReliefs =
-    rules.reliefCap != null ? Math.min(automaticReliefs, rules.reliefCap) : automaticReliefs;
+    rules.reliefCap != null ? Math.min(withoutAutomatic, rules.reliefCap) : withoutAutomatic;
   const withoutClaims = taxSteps(
     rules,
-    aggregateIncome,
+    grossAggregateIncome,
     autoOnlyReliefs,
     rebateClaims,
     spouseRebate(false),
@@ -263,6 +276,7 @@ export function estimateTax(
     claimedReliefs: roundMoney(claimedReliefs),
     reliefs: roundMoney(reliefs),
     reliefCapHit,
+    employmentExpenses: roundMoney(employmentExpenses),
     businessNet: roundMoney(businessNet),
     rentalNet: roundMoney(rentalNet),
     aggregateIncome: roundMoney(aggregateIncome),
@@ -274,7 +288,7 @@ export function estimateTax(
     paid: roundMoney(paid),
     balance: roundMoney(actual.taxPayable - paid),
     taxSaved: roundMoney(Math.max(0, withoutClaims.taxPayable - actual.taxPayable)),
-    hasIncome: aggregateIncome > 0,
+    hasIncome,
   };
 }
 

@@ -3786,11 +3786,11 @@ const id = {
       sg_parent_not_staying_disabled: 'Tidak tinggal bersama Anda, disabilitas (S$10,000)',
       sg_siblings_q: 'Saudara penyandang disabilitas yang Anda tanggung',
       sg_siblings_info:
-        'Saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura (S$5,500 per orang).',
+        'Saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura (S$5,500 per orang). Jika tidak tinggal bersama Anda, Anda harus telah mengeluarkan setidaknya S$2,000 untuk menafkahi mereka.',
       sg_siblings_label: 'Saudara disabilitas (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Diri sendiri)',
       sg_nsman_self_info:
-        'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF, atau SCDF berdasarkan apakah Anda menjalankan kegiatan NS pada tahun kerja sebelumnya.',
+        'Diberikan otomatis oleh IRAS berdasarkan catatan MINDEF, SPF atau SCDF sesuai keikutsertaan aktivitas NS Anda pada tahun kerja sebelumnya. Tidak digabung dengan keringanan Istri atau Orang Tua NSman.',
       sg_nsman_none: 'Tidak ada',
       sg_nsman_general_no_activity: 'Tanpa kegiatan NS (S$1,500)',
       sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
@@ -4069,7 +4069,7 @@ const id = {
       },
       sg_wmcr: {
         title: 'Keringanan anak ibu bekerja',
-        info: 'Keringanan nominal tetap untuk anak Warga Negara Singapura yang lahir atau diadopsi mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2), dan S$12,000 (ke-3+). Gabungan QCR/HCR dan WMCR maksimal S$50,000 per anak.',
+        info: 'Keringanan nominal tetap untuk anak Warga Negara Singapura yang lahir atau diadopsi mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Total WMCR dibatasi maksimal 100% dari penghasilan kerja Anda, dan gabungan QCR/HCR serta WMCR maksimal S$50,000 per anak.',
       },
       sg_wmcr_percent: {
         title: 'Keringanan anak ibu bekerja',
@@ -4077,7 +4077,7 @@ const id = {
       },
       sg_wmcr_mixed: {
         title: 'Keringanan anak ibu bekerja',
-        info: 'Menggabungkan keringanan persentase (15% / 20% / 25% dari penghasilan kerja) untuk anak Warga Negara Singapura yang lahir sebelum 2024 dengan keringanan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Maksimal S$50,000 per anak bersama QCR/HCR.',
+        info: 'Menggabungkan keringanan persentase (15% / 20% / 25% dari penghasilan kerja) untuk anak Warga Negara Singapura yang lahir sebelum 2024 dengan nominal tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Total dibatasi 100% dari penghasilan kerja Anda dan S$50,000 per anak bersama QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Pengasuh kakek-nenek',
@@ -4089,11 +4089,11 @@ const id = {
       },
       sg_disabled_siblings: {
         title: 'Keringanan saudara (disabilitas)',
-        info: 'S$5,500 untuk setiap saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura dan Anda tanggung.',
+        info: 'S$5,500 untuk setiap saudara kandung atau ipar penyandang disabilitas fisik atau mental di Singapura yang Anda nafkahi. Jika tidak tinggal bersama Anda, Anda harus telah mengeluarkan setidaknya S$2,000 untuk menafkahi mereka.',
       },
       sg_nsman: {
         title: 'Keringanan NSman',
-        info: 'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF, atau SCDF (S$1,500 sampai S$5,000 untuk NSman Diri Sendiri, ditambah S$750 untuk Istri atau Orang Tua NSman).',
+        info: 'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF atau SCDF: S$1,500 hingga S$5,000 untuk NSman sendiri, atau S$750 untuk Istri atau Orang Tua NSman (mana yang lebih tinggi).',
       },
       sg_cpf_employee: {
         title: 'CPF (karyawan)',

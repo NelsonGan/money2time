@@ -243,7 +243,10 @@ test("a Singapore profile computes YA2027 tax with 250% donations, CPF and SRS",
   };
   const book = taxBook(
     backup({
-      transactions: [tx("ipc", 1_000, { currency: "SGD", date: "2026-06-15", receipt_uri: "receipts/ipc.jpg" })],
+      transactions: [
+        tx("ipc", 1_000, { currency: "SGD", date: "2026-06-15", receipt_uri: "receipts/ipc.jpg" }),
+        tx("sub", 500, { currency: "SGD", date: "2026-03-10", receipt_uri: "receipts/sub.jpg" }),
+      ],
       tax_profiles: [
         {
           id: "sg-me",
@@ -262,6 +265,7 @@ test("a Singapore profile computes YA2027 tax with 250% donations, CPF and SRS",
         claim("sg1", "sg_cpf_employee", null, { profile_id: "sg-me", amount: 18_000, label: "CPF statement", date: "2026-12-31" }),
         claim("sg2", "sg_srs", null, { profile_id: "sg-me", amount: 15_300, label: "DBS SRS", date: "2026-12-01" }),
         claim("sg3", "sg_donations", "ipc", { profile_id: "sg-me" }),
+        claim("sg4", "sg_employment_expense", "sub", { profile_id: "sg-me" }),
       ],
     }).tables,
     "SGD",
@@ -272,13 +276,15 @@ test("a Singapore profile computes YA2027 tax with 250% donations, CPF and SRS",
   assert.equal(taxCountryRules("SG")!.yearLabel(2026), "YA2027");
   assert.equal(view.filing.form, "B1");
   assert.equal(view.filing.dueDate, "2027-04-18");
+  // Employment expenses: 500 -> aggregate income = 99,500 (separate from donations).
   // Automatic: 1,000 EIR + 3,000 NSman = 4,000. Claimed: 18,000 CPF + 15,300 SRS = 33,300. Total reliefs = 37,300.
-  // Donations: 1,000 * 2.5 = 2,500. Chargeable = 100,000 - 2,500 - 37,300 = 60,200.
-  // Tax on 60,200: 550 (first 40k) + 7% * 20,200 (1,414) = 1,964.
+  // Donations: 1,000 * 2.5 = 2,500. Chargeable = 99,500 - 2,500 - 37,300 = 59,700.
+  // Tax on 59,700: 550 (first 40k) + 7% * 19,700 (1,379) = 1,929.
+  assert.equal(view.estimate.employmentExpenses, 500);
   assert.equal(view.estimate.donations, 2_500);
   assert.equal(view.estimate.reliefs, 37_300);
-  assert.equal(view.estimate.chargeableIncome, 60_200);
-  assert.equal(view.estimate.taxPayable, 1_964);
-  assert.equal(view.estimate.balance, 1_964);
+  assert.equal(view.estimate.chargeableIncome, 59_700);
+  assert.equal(view.estimate.taxPayable, 1_929);
+  assert.equal(view.estimate.balance, 1_929);
   assert.equal(view.missingReceipts.length, 0);
 });

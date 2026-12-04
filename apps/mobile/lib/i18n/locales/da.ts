@@ -3777,11 +3777,11 @@ const da = {
       sg_parent_not_staying_disabled: 'Bor ikke hos dig, handicap (S$10,000)',
       sg_siblings_q: 'Søskende med handicap, du forsørger',
       sg_siblings_info:
-        'Søskende eller svigerinder/svogre med fysisk eller psykisk handicap bosat i Singapore (S$5,500 pr. person).',
+        'Fysisk eller psykisk handicappede søskende eller svigerinder og svogre, der bor i Singapore (S$5,500 hver). Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
       sg_siblings_label: 'Søskende med handicap (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Selv)',
       sg_nsman_self_info:
-        'Gives automatisk af IRAS ud fra oplysninger fra MINDEF, SPF eller SCDF alt efter, om du udførte NS-aktiviteter i det foregående arbejdsår.',
+        'Gives automatisk af IRAS ud fra oplysninger fra MINDEF, SPF eller SCDF alt efter, om du udførte NS-aktiviteter i det foregående arbejdsår. Kan ikke kombineres med NSman Wife- eller Parent-fradrag.',
       sg_nsman_none: 'Ingen',
       sg_nsman_general_no_activity: 'Ingen NS-aktivitet (S$1,500)',
       sg_nsman_general_active: 'Udførte NS (S$3,000)',
@@ -4060,7 +4060,7 @@ const da = {
       },
       sg_wmcr: {
         title: 'Arbejdende mors børnefradrag',
-        info: 'Fast beløbsfradrag for børn med singaporeansk statsborgerskab født eller adopteret fra 1. jan. 2024: S$8,000 (1.), S$10,000 (2.) og S$12,000 (3.+). Samlet QCR/HCR og WMCR har et loft på S$50,000 pr. barn.',
+        info: 'Fast beløbsfradrag for børn med singaporeansk statsborgerskab født eller adopteret fra 1. jan. 2024: S$8,000 (1.), S$10,000 (2.) og S$12,000 (3.+). Samlet WMCR er begrænset til 100% af din arbejdsindkomst, og samlet QCR/HCR og WMCR er begrænset til S$50,000 pr. barn.',
       },
       sg_wmcr_percent: {
         title: 'Arbejdende mors børnefradrag',
@@ -4068,7 +4068,7 @@ const da = {
       },
       sg_wmcr_mixed: {
         title: 'Arbejdende mors børnefradrag',
-        info: 'Kombinerer procentfradrag (15% / 20% / 25% af arbejdsindkomst) for børn med singaporeansk statsborgerskab født før 2024 med fast fradrag (S$8,000 / S$10,000 / S$12,000) for børn født fra 2024. Loft på S$50,000 pr. barn med QCR/HCR.',
+        info: 'Kombinerer procentfradrag (15% / 20% / 25% af arbejdsindkomst) for singaporeanske børn født før 2024 med fast fradrag (S$8,000 / S$10,000 / S$12,000) for børn født fra 2024. Begrænset til 100% af din arbejdsindkomst i alt og S$50,000 pr. barn med QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Bedsteforælder som børnepasser',
@@ -4080,11 +4080,11 @@ const da = {
       },
       sg_disabled_siblings: {
         title: 'Søskendefradrag (handicap)',
-        info: 'S$5,500 for hver søskende eller svigerinde/svoger med fysisk eller psykisk handicap bosat i Singapore, som du forsørger.',
+        info: 'S$5,500 for hver fysisk eller psykisk handicappet søskende, svoger eller svigerinde i Singapore, som du forsørger. Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
       },
       sg_nsman: {
         title: 'NSman-fradrag',
-        info: 'Gives automatisk af IRAS ud fra oplysninger fra MINDEF, SPF eller SCDF (S$1,500 til S$5,000 for NSman Selv, plus S$750 for NSman-hustru eller -forælder).',
+        info: 'Gives automatisk af IRAS fra MINDEF-, SPF- eller SCDF-oplysninger: S$1,500 til S$5,000 for NSman Self, eller S$750 for NSman Wife eller Parent (det højeste beløb gælder).',
       },
       sg_cpf_employee: {
         title: 'CPF (lønmodtager)',

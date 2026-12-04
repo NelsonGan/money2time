@@ -209,7 +209,12 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   );
 
   const estimateRows: [string, number][] = [
-    [t('total_income'), estimate.aggregateIncome],
+    [t('total_income'), estimate.aggregateIncome + estimate.employmentExpenses],
+    ...(estimate.employmentExpenses > 0
+      ? ([
+          [I18n.t('tax_relief.lines.sg_employment_expense.title'), -estimate.employmentExpenses],
+        ] as [string, number][])
+      : []),
     ...(estimate.donations > 0
       ? ([[t('donations'), -estimate.donations]] as [string, number][])
       : []),

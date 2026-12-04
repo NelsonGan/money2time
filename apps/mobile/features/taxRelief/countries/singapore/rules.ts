@@ -27,7 +27,11 @@ export function sgParentReliefAmount(table: SingaporeYearTable, answers: Singapo
   );
 }
 
-/** NSman Relief (Self + Wife/Parent) in dollars. Pure. */
+/**
+ * NSman Relief in dollars. Under IRAS rules, an individual who qualifies for
+ * both NSman Self and NSman Wife/Parent Relief receives whichever is higher
+ * (they do not stack). Pure.
+ */
 export function sgNsmanReliefAmount(table: SingaporeYearTable, answers: SingaporeAnswers): number {
   if (answers.citizenship !== 'citizen_pr') return 0;
   const self = answers.nsmanSelf === 'none' ? 0 : table.nsman.self[answers.nsmanSelf];
@@ -37,16 +41,17 @@ export function sgNsmanReliefAmount(table: SingaporeYearTable, answers: Singapor
       : answers.nsmanFamily === 'parent'
         ? table.nsman.parent
         : 0;
-  return self + family;
+  return Math.max(self, family);
 }
 
 /**
  * Working Mother's Child Relief (WMCR) in dollars.
  * Pre-2024 children are always older than 2024+ children, so birth order is
  * uniquely determined: positions 1..pre use percentage of earned income
- * (15% / 20% / 25%, capped at 100% total) and positions pre+1..pre+from use
- * fixed dollar amounts (S$8,000 / S$10,000 / S$12,000). Each child's combined
- * QCR/HCR + WMCR is capped at S$50,000. Pure.
+ * (15% / 20% / 25%) and positions pre+1..pre+from use fixed dollar amounts
+ * (S$8,000 / S$10,000 / S$12,000). Each child's combined QCR/HCR + WMCR is
+ * capped at S$50,000, and total WMCR across all children is capped at 100% of
+ * the mother's net earned income (when earned income is supplied). Pure.
  */
 export function sgWmcrAmount(
   table: SingaporeYearTable,
@@ -70,15 +75,12 @@ export function sgWmcrAmount(
   const baseAt = (index: number) => childBases[index] ?? table.child.qualifying;
 
   let preTotal = 0;
-  for (let i = 0; i < pre; i += 1) {
-    const rate = table.wmcr.pre2024Rates[Math.min(i, 2)] ?? table.wmcr.pre2024Rates[2];
-    const perChildCap = Math.max(0, table.child.combinedCap - baseAt(i));
-    preTotal += Math.min(earnedIncome * rate, perChildCap);
-  }
   if (earnedIncome > 0) {
-    preTotal = Math.min(preTotal, earnedIncome * table.wmcr.maxRateTotal);
-  } else {
-    preTotal = 0;
+    for (let i = 0; i < pre; i += 1) {
+      const rate = table.wmcr.pre2024Rates[Math.min(i, 2)] ?? table.wmcr.pre2024Rates[2];
+      const perChildCap = Math.max(0, table.child.combinedCap - baseAt(i));
+      preTotal += Math.min(earnedIncome * rate, perChildCap);
+    }
   }
 
   let fromTotal = 0;
@@ -89,7 +91,11 @@ export function sgWmcrAmount(
     fromTotal += Math.min(fixed, perChildCap);
   }
 
-  return Math.round((preTotal + fromTotal) * 100) / 100;
+  const total =
+    earnedIncome > 0
+      ? Math.min(preTotal + fromTotal, earnedIncome * table.wmcr.maxRateTotal)
+      : fromTotal;
+  return Math.round(total * 100) / 100;
 }
 
 function statement(
@@ -157,6 +163,7 @@ export function singaporeRules(table: SingaporeYearTable, answers: SingaporeAnsw
   if (wmcrPre + wmcrFrom > 0) {
     const fixed = sgWmcrAmount(table, answers, 0);
     auto('sg_wmcr', 'baby', fixed, {
+      capToEarnedIncome: true,
       ...(wmcrPre > 0
         ? {
             computeAuto: (earnedIncome: number) => sgWmcrAmount(table, answers, earnedIncome),
@@ -183,11 +190,16 @@ export function singaporeRules(table: SingaporeYearTable, answers: SingaporeAnsw
 
   // Statements & contributions (CPF, SRS, Life Insurance).
   // CPF lines precede Life Insurance so `offsetBy` deducts allowed CPF from the S$5,000 cap.
+  // When both employed and self-employed, total CPF relief shares the S$37,740 CPF Annual Limit.
   if (isCitizenPr && answers.incomeTypes.includes('salary')) {
     lines.push(statement('sg_cpf_employee', 'retirement', table.cpfEmployeeCap));
   }
   if (isCitizenPr && hasSgBusiness(answers)) {
-    lines.push(statement('sg_cpf_self_employed', 'retirement', table.cpfSelfEmployedCap));
+    lines.push(
+      statement('sg_cpf_self_employed', 'retirement', table.cpfSelfEmployedCap, {
+        ...(answers.incomeTypes.includes('salary') ? { offsetBy: ['sg_cpf_employee'] } : {}),
+      }),
+    );
   }
   if (isCitizenPr) {
     lines.push(
@@ -203,17 +215,16 @@ export function singaporeRules(table: SingaporeYearTable, answers: SingaporeAnsw
     }),
   );
 
-  // Deductible employment expenses (tucked under More reliefs unless claimed).
+  // Deductible employment expenses (offset against salary before earned income & reliefs).
   if (answers.incomeTypes.includes('salary')) {
     lines.push({
       key: 'sg_employment_expense',
-      kind: 'deduction',
+      kind: 'employment_expense',
       section: 'spending',
       icon: 'briefcase',
       cap: null,
       entryType: 'expense',
       needsReceipt: true,
-      fullDeduction: true,
       more: true,
     });
   }

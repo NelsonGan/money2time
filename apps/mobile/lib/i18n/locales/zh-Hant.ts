@@ -3609,11 +3609,12 @@ const zhHant = {
       sg_parent_staying_disabled: '與你同住，殘障（S$14,000）',
       sg_parent_not_staying_disabled: '未與你同住，殘障（S$10,000）',
       sg_siblings_q: '你供養的殘障兄弟姐妹',
-      sg_siblings_info: '住在新加坡且身體或精神殘障的兄弟姐妹或配偶兄弟姐妹（每位 S$5,500）。',
+      sg_siblings_info:
+        '居住於新加坡且身心障礙的兄弟姊妹或配偶兄弟姊妹（每位 S$5,500）。若未同住，須至少花費 S$2,000 扶養。',
       sg_siblings_label: '殘障兄弟姐妹（S$5,500）',
       sg_nsman_self_q: '戰備軍人減免（本人）',
       sg_nsman_self_info:
-        '由 IRAS 根據 MINDEF、SPF 或 SCDF 記錄自動給予，取決於你上一工作年是否參加過國民服役活動。',
+        '由 IRAS 依據 MINDEF、SPF 或 SCDF 紀錄自動核發，取決於你前一工作年是否參與國民服役活動。不可與戰備軍人配偶或父母減免重複累計。',
       sg_nsman_none: '無',
       sg_nsman_general_no_activity: '無國民服役活動（S$1,500）',
       sg_nsman_general_active: '已參加國民服役（S$3,000）',
@@ -3892,7 +3893,7 @@ const zhHant = {
       },
       sg_wmcr: {
         title: '在職母親子女減免',
-        info: '2024 年 1 月 1 日起出生或領養的新加坡公民子女享固定金額減免：第 1 胎 S$8,000、第 2 胎 S$10,000、第 3 胎及以上 S$12,000。與 QCR/HCR 合併每名子女上限為 S$50,000。',
+        info: '2024 年 1 月 1 日起出生或領養的新加坡公民子女享固定金額減免：第 1 胎 S$8,000、第 2 胎 S$10,000、第 3 胎及以上 S$12,000。WMCR 總額上限為你勞動收入的 100%，與 QCR/HCR 合併每名子女上限為 S$50,000。',
       },
       sg_wmcr_percent: {
         title: '在職母親子女減免',
@@ -3900,7 +3901,7 @@ const zhHant = {
       },
       sg_wmcr_mixed: {
         title: '在職母親子女減免',
-        info: '結合 2024 年前出生新加坡公民子女的百分比減免（勞動收入的 15% / 20% / 25%）與 2024 年起出生子女的固定減免（S$8,000 / S$10,000 / S$12,000）。與 QCR/HCR 合併每名子女上限 S$50,000。',
+        info: '結合 2024 年前出生新加坡公民子女的百分比減免（勞動收入的 15% / 20% / 25%）與 2024 年起出生子女的固定減免（S$8,000 / S$10,000 / S$12,000）。總額上限為你勞動收入的 100%，與 QCR/HCR 合併每名子女上限 S$50,000。',
       },
       sg_grandparent_caregiver: {
         title: '祖父母看護者',
@@ -3912,11 +3913,11 @@ const zhHant = {
       },
       sg_disabled_siblings: {
         title: '兄弟姐妹減免（殘障）',
-        info: '你供養且住在新加坡的身體或精神殘障兄弟姐妹或配偶兄弟姐妹，每位 S$5,500。',
+        info: '你扶養且居住於新加坡的身心障礙兄弟姊妹或配偶兄弟姊妹，每位 S$5,500。若未同住，須至少花費 S$2,000 扶養。',
       },
       sg_nsman: {
         title: '戰備軍人減免',
-        info: 'IRAS 根據 MINDEF、SPF 或 SCDF 記錄自動給予（戰備軍人本人 S$1,500 至 S$5,000，加上戰備軍人妻子或父母 S$750）。',
+        info: 'IRAS 依據 MINDEF、SPF 或 SCDF 紀錄自動核發：戰備軍人本人 S$1,500 至 S$5,000，或戰備軍人配偶或父母 S$750（取較高者）。',
       },
       sg_cpf_employee: {
         title: 'CPF（僱員）',

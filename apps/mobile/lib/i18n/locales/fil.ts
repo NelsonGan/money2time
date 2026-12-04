@@ -3829,11 +3829,11 @@ const fil = {
       sg_parent_not_staying_disabled: 'Hindi mo kasama sa bahay, may kapansanan (S$10,000)',
       sg_siblings_q: 'Mga kapatid na may kapansanan na sinusuportahan mo',
       sg_siblings_info:
-        'Mga kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore (S$5,500 bawat isa).',
+        'Mga kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore (S$5,500 bawat isa). Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
       sg_siblings_label: 'Kapatid na may kapansanan (S$5,500)',
       sg_nsman_self_q: 'NSman Relief (Sarili)',
       sg_nsman_self_info:
-        'Awtomatikong ibinibigay ng IRAS mula sa mga tala ng MINDEF, SPF o SCDF batay sa kung gumawa ka ng mga aktibidad sa NS noong nakaraang work year.',
+        'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF batay sa kung gumawa ka ng mga aktibidad ng NS sa nakaraang taon ng trabaho. Hindi ito pinagsasama sa NSman Wife o Parent Relief.',
       sg_nsman_none: 'Wala',
       sg_nsman_general_no_activity: 'Walang aktibidad sa NS (S$1,500)',
       sg_nsman_general_active: 'Gumawa ng NS (S$3,000)',
@@ -4112,7 +4112,7 @@ const fil = {
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
-        info: 'Nakatakdang halagang relief para sa mga anak na Singapore Citizen na ipinanganak o inampon mula 1 Ene 2024: S$8,000 (ika-1), S$10,000 (ika-2) at S$12,000 (ika-3+). Limitado sa S$50,000 bawat anak ang pinagsamang QCR/HCR at WMCR.',
+        info: 'Nakapirming halagang bawas para sa mga anak na Singapore Citizen na ipinanganak o inampon mula 1 Ene 2024: S$8,000 (una), S$10,000 (pangalawa) at S$12,000 (pangatlo+). Ang kabuuang WMCR ay may limitasyon na 100% ng iyong kinitang kita, at ang pinagsamang QCR/HCR at WMCR ay hanggang S$50,000 bawat anak.',
       },
       sg_wmcr_percent: {
         title: 'Working mother’s child relief',
@@ -4120,7 +4120,7 @@ const fil = {
       },
       sg_wmcr_mixed: {
         title: 'Working mother’s child relief',
-        info: 'Pinagsasama ang porsiyentong relief (15% / 20% / 25% ng earned income) para sa mga anak na Singapore Citizen na ipinanganak bago 2024 at nakatakdang relief (S$8,000 / S$10,000 / S$12,000) para sa mga ipinanganak mula 2024. Limitado sa S$50,000 bawat anak kasama ng QCR/HCR.',
+        info: 'Pinagsasama ang porsyentong bawas (15% / 20% / 25% ng kinitang kita) para sa mga anak na Singapore Citizen na ipinanganak bago ang 2024 at nakapirming bawas (S$8,000 / S$10,000 / S$12,000) para sa mga ipinanganak mula 2024. Limitado sa 100% ng iyong kinitang kita sa kabuuan at S$50,000 bawat anak kasama ang QCR/HCR.',
       },
       sg_grandparent_caregiver: {
         title: 'Grandparent caregiver',
@@ -4132,11 +4132,11 @@ const fil = {
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (may kapansanan)',
-        info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore at sinusuportahan mo.',
+        info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore na iyong sinusuportahan. Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
       },
       sg_nsman: {
         title: 'NSman relief',
-        info: 'Awtomatikong ibinibigay ng IRAS mula sa mga tala ng MINDEF, SPF o SCDF (S$1,500 hanggang S$5,000 para sa NSman Sarili, dagdag na S$750 para sa Asawa o Magulang ng NSman).',
+        info: 'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF: S$1,500 hanggang S$5,000 para sa NSman Self, o S$750 para sa NSman Wife o Parent (alinman ang mas mataas).',
       },
       sg_cpf_employee: {
         title: 'CPF (empleyado)',
