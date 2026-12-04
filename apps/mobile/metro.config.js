@@ -10,9 +10,6 @@ const { nativeStubFor } = require('./scripts/metro/nativeStubs.cjs');
 const config = getPostHogExpoConfig(__dirname);
 config.transformer = {
   ...config.transformer,
-  getTransformOptions: async () => ({
-    transform: { experimentalImportSupport: true, inlineRequires: true },
-  }),
   unstable_allowRequireContext: true,
   babelTransformerPath: require.resolve('react-native-svg-transformer/expo'),
 };
