@@ -96,6 +96,7 @@ const sv = {
     limit_title: 'Skanningsgräns nådd',
     limit_body:
       'Du har nått din månadsgräns på {{count}} kvittoskanningar. Kontakta oss om du behöver en högre gräns.',
+    pro_unconfirmed_title: 'Kunde inte bekräfta Pro, försök igen',
     review_ready_title: 'Kvitto redo att granska',
     review_ready_hint: 'Tryck för att kontrollera och spara',
     logged_title: 'Utgift registrerad',

@@ -95,6 +95,7 @@ const nb = {
     limit_title: 'Skannegrense nådd',
     limit_body:
       'Du har nådd din månedlige grense på {{count}} kvitteringsskanninger. Kontakt oss hvis du trenger en høyere grense.',
+    pro_unconfirmed_title: 'Kunne ikke bekrefte Pro, prøv igjen',
     review_ready_title: 'Kvittering klar til gjennomgang',
     review_ready_hint: 'Trykk for å sjekke og lagre',
     logged_title: 'Utgift registrert',

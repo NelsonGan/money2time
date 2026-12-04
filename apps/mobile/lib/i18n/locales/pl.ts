@@ -95,6 +95,7 @@ const pl = {
     limit_title: 'Osiągnięto limit skanów',
     limit_body:
       'Osiągnąłeś miesięczny limit {{count}} skanów paragonów. Skontaktuj się z nami, jeśli potrzebujesz wyższego limitu.',
+    pro_unconfirmed_title: 'Nie potwierdzono Pro, spróbuj ponownie',
     review_ready_title: 'Paragon gotowy do sprawdzenia',
     review_ready_hint: 'Dotknij, aby sprawdzić i zapisać',
     logged_title: 'Wydatek zapisany',

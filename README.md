@@ -534,7 +534,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `insights_trend`                                                                                                                                                                                                | Pro trend in Insights.                                                                                                                                                                                                  |
 | `accounts_transaction`                                                                                                                                                                                          | Upgrade action on the transaction-entry account limit, or the first foreground after Log Card Payment refused an Apple Pay payment because the free account limit blocks (see `autolog`).                               |
 | `accounts`, `categories`, `recurring`, `wage_entries`, `custom_logos`, `custom_item_images`, `subcurrencies`, `albums`, `items`, `budget_templates`, `receipts`, `split_bills`, `goals`, `loans`, `instalments` | Count-based free-tier gates in `useProGate`.                                                                                                                                                                            |
-| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits.                                                                                                                                                                         |
+| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits; not for a phone the app counts as Pro (its refused scan shows an error card).                                                                                           |
 | `autolog`                                                                                                                                                                                                       | The first foreground after Log Card Payment refused an Apple Pay payment because the 100 free auto-logs are used up; at most once every 20 hours (iOS).                                                                 |
 | `notification_ai`                                                                                                                                                                                               | AI auto-review on the notification review page: Upgrade once the 40 free reviews are used, turning the switch on with none left, or Get unlimited with Pro in its settings.                                             |
 | `album_categories`, `app_icon`, `custom_card_designs`, `custom_category_icons`, `custom_subscription_logos`, `icon_packs`, `live_earnings_auto_start`, `reimbursements`                                         | Pro-only feature gates (`album_categories`: a free user taps a shared album's Categories row, or an edit on its Categories page).                                                                                       |
@@ -652,6 +652,22 @@ and the runbooks for Workers, App Studio and the test harnesses.
 ## Cloudflare
 
 ### Receipt-scanner Worker
+
+#### Pro through the account
+
+A phone signed in to a Cloud Sync account can be Pro with no entitlement of
+its own in RevenueCat (the purchase is on the user's other phone, or a store
+Restore moved it there). So beside RevenueCat the Worker asks the cloud-sync
+Worker over the `CLOUD_SYNC_PRO` service binding (its `AccountPro` RPC
+entrypoint), which applies the phone's own status check rules: signed in, data
+linked, the account Pro, one of its 5 places, and never an account other than
+the one the App User ID is linked to. `entitlement_cache` keeps the phone's own
+Pro for an hour, the account's for 5 minutes, free for a minute; the
+`entitlement` log line says which (`proSource`). The binding failing or taking
+over 8 seconds counts as not Pro. A refusal for a phone the app counts as Pro
+leaves an error card ("Couldn't confirm Pro, try again") and re-checks the
+account, rather than a paywall that would say "You're on Pro" (what users saw
+before December 2026).
 
 #### Endpoint
 
@@ -961,6 +977,15 @@ skipped. That is deliberate: a half-configured deploy leaves cards frozen (which
 is the old behaviour) rather than dropping sessions on the floor.
 
 ### Cloud-sync Worker
+
+#### AccountPro RPC
+
+`AccountPro.installHasPro(appUserId)` (`src/accountProEntrypoint.ts`) answers
+whether an install gets Pro through its account, as `POST /v1/account/status`
+would, without linking it or marking it as seen (`installHasAccountPro` in
+`src/revenuecat.ts`, found through the `account_phones_app_user_id_idx`
+index). It has no route: only a service binding on this Cloudflare account
+reaches it (the receipt scanner's `CLOUD_SYNC_PRO`).
 
 #### Turnstile
 

@@ -97,6 +97,7 @@ const de = {
     limit_title: 'Scan-Limit erreicht',
     limit_body:
       'Du hast dein monatliches Limit von {{count}} Beleg-Scans erreicht. Bitte kontaktiere uns, wenn du ein höheres Limit brauchst.',
+    pro_unconfirmed_title: 'Pro nicht bestätigt, versuch es erneut',
     review_ready_title: 'Beleg bereit zur Prüfung',
     review_ready_hint: 'Tippen zum Prüfen und Speichern',
     logged_title: 'Ausgabe erfasst',

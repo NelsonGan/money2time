@@ -11,6 +11,7 @@ import {
 import { setReceiptSplitLaunch } from '~/features/transactions/lib/receiptSplitBridge';
 import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
+import { requestAccountProCheck } from '~/services/accountPro';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { requestOpenPaywall } from '~/services/paywallNavigation';
@@ -42,7 +43,7 @@ import { newId } from '~/utils/id';
 type ScanSource = 'camera' | 'library' | 'shortcut' | 'share';
 
 export type ScanJobStatus = 'scanning' | 'error' | 'ready' | 'created';
-export type ScanJobError = 'empty' | 'capacity' | 'too_large' | 'failed';
+export type ScanJobError = 'empty' | 'capacity' | 'too_large' | 'pro_unconfirmed' | 'failed';
 
 /**
  * How a background scan settled. Returned by the awaitable scan entry point so
@@ -245,13 +246,30 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
   );
 
   // Catch handler for the scan flow: quota exhaustion drops the job and either
-  // alerts (Pro monthly cap) or opens the paywall (free); anything else leaves a
+  // alerts (Pro monthly cap) or opens the paywall (free); anything else,
+  // including a refusal for a phone the app counts as Pro, leaves a
   // dismissible error card carrying the receipt.
   const applyScanFailure = useCallback(
     (err: unknown, jobId: string, rel: string, batch?: BatchRun) => {
       void trackEvent(AnalyticsEvents.RECEIPT_SCAN_FAILED, {
         code: err instanceof ReceiptScanError ? err.code : 'unknown',
       });
+      if (
+        err instanceof ReceiptScanError &&
+        err.code === 'limit_reached' &&
+        !err.isPro &&
+        envRef.current.isPro
+      ) {
+        // The app counts this phone as Pro but the Worker did not: an answer
+        // it cached just before a purchase, or the account's Pro it could not
+        // confirm (or the app's answer is out of date). Not a paywall, which
+        // would only say "You're on Pro": an error card like a busy model's,
+        // and a fresh account check, so a phone that really lost Pro gets the
+        // paywall on its next scan.
+        requestAccountProCheck();
+        markJobError(jobId, rel, 'pro_unconfirmed');
+        return;
+      }
       if (err instanceof ReceiptScanError && err.code === 'limit_reached') {
         deleteReceiptImage(rel);
         setJobsBoth((prev) => prev.filter((j) => j.id !== jobId));

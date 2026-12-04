@@ -94,6 +94,7 @@ const vi = {
     limit_title: 'Đã đạt giới hạn quét',
     limit_body:
       'Bạn đã đạt giới hạn hằng tháng {{count}} lần quét hóa đơn. Hãy liên hệ với chúng tôi nếu bạn cần giới hạn cao hơn.',
+    pro_unconfirmed_title: 'Chưa xác nhận được Pro, hãy thử lại',
     review_ready_title: 'Hóa đơn sẵn sàng để xem lại',
     review_ready_hint: 'Chạm để kiểm tra và lưu',
     logged_title: 'Đã ghi khoản chi',

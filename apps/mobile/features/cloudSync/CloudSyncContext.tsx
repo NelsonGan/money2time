@@ -33,6 +33,7 @@ import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import {
   clearAccountPro,
   getAccountProAnswer,
+  onAccountProCheckRequested,
   setAccountPro,
   waitForAccountPro,
 } from '~/services/accountPro';
@@ -470,6 +471,16 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAccountProRef = useRef(refreshAccountPro);
   refreshAccountProRef.current = refreshAccountPro;
+
+  // A Worker refused this phone's Pro while the app counts it as Pro (the
+  // receipt scanner): the account's answer may be out of date, so ask now.
+  useEffect(
+    () =>
+      onAccountProCheckRequested(() => {
+        void refreshAccountProRef.current(true);
+      }),
+    [],
+  );
 
   /** Points the shared-ledger side at the session (or at none). */
   const bindShared = useCallback(

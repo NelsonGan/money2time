@@ -4,7 +4,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
 import type { Env } from '../src/env.ts';
-import { checkInPhone, MAX_PRO_PHONES } from '../src/revenuecat.ts';
+import {
+  checkInPhone,
+  installHasAccountPro,
+  MAX_PRO_PHONES,
+  SLOT_IDLE_MS,
+} from '../src/revenuecat.ts';
 
 const phone = (n: number) => `m2t_00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 
@@ -213,4 +218,70 @@ test('a phone whose own purchase just lapsed immediately takes an account Pro sl
   db.prepare('UPDATE pro_links SET checked_at = ? WHERE app_user_id = ?').run(staleAt, phone(1));
   // Phone 2's purchase lapsed, but the account is still Pro via phone 1 -> gets a slot, not limited.
   assert.deepEqual(await checkInPhone(env, 'user', phone(2)), { isPro: true, limited: false });
+});
+
+test("installHasAccountPro: a signed-in phone without its own purchase has the account's Pro", async (t) => {
+  // Phone 1 bought Pro; phone 2 signed in to the same account and linked its data.
+  const { db, env } = fixture(t, [phone(1)]);
+  await checkInPhone(env, 'user', phone(1));
+  await checkInPhone(env, 'user', phone(2), { storePro: false });
+  const before = db.prepare('SELECT * FROM account_phones ORDER BY app_user_id').all();
+  assert.equal(await installHasAccountPro(env, phone(2)), true);
+  // The purchase's own phone answers the same.
+  assert.equal(await installHasAccountPro(env, phone(1)), true);
+  // Read-only: no phone joined or was marked as seen.
+  assert.deepEqual(db.prepare('SELECT * FROM account_phones ORDER BY app_user_id').all(), before);
+});
+
+test('installHasAccountPro: not Pro when the phone is on no account, or the account has no purchase', async (t) => {
+  const { env } = fixture(t, []);
+  assert.equal(await installHasAccountPro(env, phone(3)), false);
+  await checkInPhone(env, 'user', phone(1));
+  await checkInPhone(env, 'user', phone(2));
+  assert.equal(await installHasAccountPro(env, phone(2)), false);
+  assert.equal(await installHasAccountPro(env, 'not-an-app-user-id'), false);
+});
+
+test('installHasAccountPro: a phone past the limit, idle or signed out does not get Pro', async (t) => {
+  const { db, env } = fixture(t, [phone(1)]);
+  await checkInPhone(env, 'user', phone(1));
+  for (let n = 2; n <= MAX_PRO_PHONES + 2; n += 1) {
+    await checkInPhone(env, 'user', phone(n), { storePro: false });
+  }
+  assert.equal(await installHasAccountPro(env, phone(MAX_PRO_PHONES + 1)), true);
+  // One past the limit waits for a place, as on its own status check.
+  assert.equal(await installHasAccountPro(env, phone(MAX_PRO_PHONES + 2)), false);
+  // A phone unused for SLOT_IDLE_MS gave up its place.
+  db.prepare('UPDATE account_phones SET last_seen_at = ? WHERE app_user_id = ?').run(
+    Date.now() - SLOT_IDLE_MS - 1000,
+    phone(2),
+  );
+  assert.equal(await installHasAccountPro(env, phone(2)), false);
+  // Signing out removes the phone from the account.
+  db.prepare('DELETE FROM account_phones WHERE app_user_id = ?').run(phone(3));
+  assert.equal(await installHasAccountPro(env, phone(3)), false);
+});
+
+test('installHasAccountPro: a phone linked to another account gets nothing from this one', async (t) => {
+  const { db, env } = fixture(t, [phone(1)]);
+  db.prepare('INSERT INTO user VALUES (?, ?, ?, 1, NULL, ?, ?)').run(
+    'other',
+    'Other',
+    'other@example.test',
+    '2026-10-31',
+    '2026-10-31',
+  );
+  await checkInPhone(env, 'user', phone(1));
+  // Phone 2 joined this Pro account once (a sign-out that never reached the
+  // Worker left its row), then linked its own, since lapsed, purchase to another.
+  db.prepare('INSERT INTO account_phones VALUES (?, ?, ?, ?)').run(
+    'user',
+    phone(2),
+    Date.now(),
+    Date.now(),
+  );
+  db.prepare('INSERT INTO pro_links VALUES (?, ?, 0, ?)').run('other', phone(2), Date.now());
+  assert.equal(await installHasAccountPro(env, phone(2)), false);
+  // The phone's own status check agrees.
+  assert.equal((await checkInPhone(env, 'user', phone(2))).isPro, false);
 });

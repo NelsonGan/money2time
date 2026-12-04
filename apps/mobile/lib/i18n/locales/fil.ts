@@ -95,6 +95,7 @@ const fil = {
     limit_title: 'Naabot ang limitasyon sa pag-scan',
     limit_body:
       'Naabot mo na ang iyong buwanang limitasyon na {{count}} pag-scan ng resibo. Makipag-ugnayan sa amin kung kailangan mo ng mas mataas na limitasyon.',
+    pro_unconfirmed_title: 'Hindi makumpirma ang Pro, subukang muli',
     review_ready_title: 'Handa nang suriin ang resibo',
     review_ready_hint: 'I-tap para suriin at i-save',
     logged_title: 'Na-log ang gastos',

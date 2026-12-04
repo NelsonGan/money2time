@@ -93,6 +93,7 @@ const id = {
     limit_title: 'Batas pemindaian tercapai',
     limit_body:
       'Anda telah mencapai batas bulanan {{count}} pemindaian struk. Hubungi kami jika Anda memerlukan batas lebih tinggi.',
+    pro_unconfirmed_title: 'Pro tidak terkonfirmasi, coba lagi',
     review_ready_title: 'Struk siap ditinjau',
     review_ready_hint: 'Ketuk untuk memeriksa dan menyimpan',
     logged_title: 'Pengeluaran dicatat',
