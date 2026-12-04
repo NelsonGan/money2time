@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import Purchases, {
@@ -96,9 +97,88 @@ let tiktokAttributeSignature: string | null = null;
 let tiktokSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
 
+/**
+ * What the attributes endpoint last acknowledged, kept across launches so a
+ * launch with nothing new sends nothing: without it every cold start re-sent
+ * the same attributes (one extra HTTPS connection to RevenueCat per launch).
+ * Re-confirmed after {@link ATTRIBUTES_RECONFIRM_MS} regardless, so a customer
+ * RevenueCat lost or reset gets them back within a week.
+ */
+const SYNCED_ATTRIBUTES_KEY = '@m2t/revenuecat_synced_attributes/v1';
+const ATTRIBUTES_RECONFIRM_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface SyncedAttributes {
+  appUserId: string;
+  syncedAt: number;
+  firebase: string | null;
+  meta: string | null;
+  tiktok: string | null;
+}
+
+/** The saved record, once read; read when the App User ID is first set. */
+let savedAttributes: SyncedAttributes | null = null;
+let savedAttributesRead: Promise<void> | null = null;
+/**
+ * Set once this launch has applied the saved record or saved a newer one, so
+ * a read that lands after that cannot put older signatures back.
+ */
+let savedAttributesSettled = false;
+
+function readSyncedAttributes(): void {
+  savedAttributesRead ??= AsyncStorage.getItem(SYNCED_ATTRIBUTES_KEY)
+    .then((raw) => {
+      const saved = raw ? (JSON.parse(raw) as Partial<SyncedAttributes> | null) : null;
+      if (savedAttributesSettled) return;
+      if (saved && typeof saved.appUserId === 'string' && typeof saved.syncedAt === 'number') {
+        savedAttributes = saved as SyncedAttributes;
+      }
+    })
+    .catch(() => {
+      // Unreadable: this launch uploads, as before.
+    });
+}
+
+/**
+ * Seeds the "already synced" state from the last acknowledged upload, once,
+ * if the record has been read by now. It never waits for the read: a sync
+ * that starts first simply uploads, as every launch did before.
+ */
+function applySyncedAttributes(appUserId: string): void {
+  const saved = savedAttributes;
+  if (!saved) return;
+  savedAttributes = null;
+  savedAttributesSettled = true;
+  if (saved.appUserId !== appUserId) return;
+  if (Date.now() - saved.syncedAt > ATTRIBUTES_RECONFIRM_MS) return;
+  postHogAttributeUserId = appUserId;
+  // The SDK keeps the setter's value on disk too, so the matching
+  // `*AttributeSignature` means "already handed to the SDK" as well.
+  if (typeof saved.firebase === 'string') {
+    firebaseAttributeSignature = firebaseSyncedSignature = saved.firebase;
+  }
+  if (typeof saved.meta === 'string') metaAttributeSignature = metaSyncedSignature = saved.meta;
+  if (typeof saved.tiktok === 'string') {
+    tiktokAttributeSignature = tiktokSyncedSignature = saved.tiktok;
+  }
+}
+
+function saveSyncedAttributes(appUserId: string): void {
+  savedAttributesSettled = true;
+  savedAttributes = null;
+  const saved: SyncedAttributes = {
+    appUserId,
+    syncedAt: Date.now(),
+    firebase: firebaseSyncedSignature,
+    meta: metaSyncedSignature,
+    tiktok: tiktokSyncedSignature,
+  };
+  void AsyncStorage.setItem(SYNCED_ATTRIBUTES_KEY, JSON.stringify(saved)).catch(() => {});
+}
+
 export function setRevenueCatAppUserId(appUserId: string | null) {
   const normalized = normalizeEnvValue(appUserId ?? undefined);
   desiredRevenueCatAppUserId = normalized;
+  if (normalized) readSyncedAttributes();
 }
 
 /**
@@ -179,13 +259,6 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   if (!appUserId || appUserId !== desiredRevenueCatAppUserId) return;
 
   analyticsIdentityPromise = (async () => {
-    if (postHogAttributeUserId !== appUserId) {
-      // The app identifies PostHog with this same stable pseudonymous ID. The
-      // SDK has no PostHog setter, so the reserved attribute rides on the
-      // explicit upload below (RevenueCat would also fall back to this ID).
-      postHogAttributeUserId = appUserId;
-      analyticsAttributesPendingSync = true;
-    }
     let deviceIdentifiersCollected = false;
     try {
       // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
@@ -200,6 +273,16 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         getMetaAttribution(),
         getTikTokAttribution(appUserId),
       ]);
+      // Read by now: the saved record is loaded when the App User ID is set,
+      // and the two lookups above wait on native SDKs.
+      applySyncedAttributes(appUserId);
+      if (postHogAttributeUserId !== appUserId) {
+        // The app identifies PostHog with this same stable pseudonymous ID. The
+        // SDK has no PostHog setter, so the reserved attribute rides on the
+        // explicit upload below (RevenueCat would also fall back to this ID).
+        postHogAttributeUserId = appUserId;
+        analyticsAttributesPendingSync = true;
+      }
       // undefined: leave the attribute alone; null: delete it.
       const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
       const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
@@ -290,6 +373,7 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
             instanceId && signature === firebaseAttributeSignature ? signature : null;
           metaSyncedSignature = metaReady ? metaSignature : null;
           tiktokSyncedSignature = tiktokReady ? tiktokSignature : null;
+          saveSyncedAttributes(appUserId);
         }
       }
       if (

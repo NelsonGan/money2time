@@ -118,13 +118,17 @@ export interface SessionRow {
 }
 
 /** The slice of D1 this module uses. */
+export interface BoundStatement {
+  all<T = unknown>(): Promise<{ results?: T[] }>;
+  run(): Promise<unknown>;
+}
+
 export interface SessionStore {
   prepare(sql: string): {
-    bind(...args: unknown[]): {
-      all<T = unknown>(): Promise<{ results?: T[] }>;
-      run(): Promise<unknown>;
-    };
+    bind(...args: unknown[]): BoundStatement;
   };
+  /** D1's `batch`: the statements in one round trip, as one transaction. */
+  batch(statements: BoundStatement[]): Promise<unknown>;
 }
 
 export interface PushWindowDeps {
@@ -163,7 +167,7 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
   if (rows.length === 0) {
     // Nothing running. The reaper still has to catch rows whose end has passed
     // (they are no longer SELECTed), but not every minute of every idle day.
-    if (isSweepMinute(startedAt)) await prune(store, startedAt, []);
+    if (isSweepMinute(startedAt)) await prune(store, startedAt, []).run();
     return;
   }
 
@@ -214,8 +218,14 @@ export async function runPushWindow(deps: PushWindowDeps): Promise<void> {
     await sleep(TICK_INTERVAL_MS);
   }
 
-  await persist(store, rows, pushedText, doomed, now());
-  await prune(store, now(), [...doomed]);
+  // One round trip for the window's writes, instead of one per session plus
+  // one for the prune: each D1 call is a subrequest from the budget the
+  // pushes share.
+  const at = now();
+  await store.batch([
+    ...persist(store, rows, pushedText, doomed, at),
+    prune(store, at, [...doomed]),
+  ]);
 }
 
 /** Spreads the idle reaper over one minute in ten. */
@@ -294,39 +304,35 @@ async function pushOne(args: {
 }
 
 /** One write per session that actually moved, at the end of the window. */
-async function persist(
+function persist(
   store: SessionStore,
   rows: SessionRow[],
   pushedText: Map<string, string | null>,
   doomed: Set<string>,
   at: number,
-): Promise<void> {
-  await Promise.all(
-    rows
-      .filter((row) => !doomed.has(row.push_token))
-      .filter((row) => pushedText.get(row.push_token) !== row.last_pushed_text)
-      .map((row) =>
-        store
-          .prepare(
-            'UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2 WHERE push_token = ?3',
-          )
-          .bind(pushedText.get(row.push_token), at, row.push_token)
-          .run(),
-      ),
-  );
+): BoundStatement[] {
+  return rows
+    .filter((row) => !doomed.has(row.push_token))
+    .filter((row) => pushedText.get(row.push_token) !== row.last_pushed_text)
+    .map((row) =>
+      store
+        .prepare(
+          'UPDATE live_activity_sessions SET last_pushed_text = ?1, updated_at = ?2 WHERE push_token = ?3',
+        )
+        .bind(pushedText.get(row.push_token), at, row.push_token),
+    );
 }
 
 /**
  * Everything finished or unreachable, plus anything that slipped past the grace
  * window without a tick ever seeing it run (app deleted mid-session).
  */
-async function prune(store: SessionStore, at: number, doomed: string[]): Promise<void> {
-  await store
+function prune(store: SessionStore, at: number, doomed: string[]): BoundStatement {
+  return store
     .prepare(
       `DELETE FROM live_activity_sessions
         WHERE ends_at <= ?1
            OR push_token IN (SELECT value FROM json_each(?2))`,
     )
-    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed))
-    .run();
+    .bind(at - REAP_GRACE_MS, JSON.stringify(doomed));
 }

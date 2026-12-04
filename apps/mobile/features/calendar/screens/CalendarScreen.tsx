@@ -80,6 +80,7 @@ import {
   formatAmount,
   formatMonthYearLabel,
 } from '~/utils/formatters';
+import { perfSpan } from '~/utils/perfTrace';
 import {
   applyTransactionSelectionFilters,
   DEFAULT_SELECTION_FILTER_MODE,
@@ -713,21 +714,25 @@ export function CalendarScreen({
   // transaction re-renders its own month page and grid rather than every page
   // the pagers have mounted.
   const previousMonthGroupsRef = useRef<Map<string, TransactionWithRelations[]> | null>(null);
-  const transactionsByMonthKey = useMemo(() => {
-    const map = new Map<string, TransactionWithRelations[]>();
-    for (const tx of filteredTransactions) {
-      const mk = financialMonthKeyForIso(tx.date, monthCycle);
-      let arr = map.get(mk);
-      if (!arr) {
-        arr = [];
-        map.set(mk, arr);
-      }
-      arr.push(tx);
-    }
-    const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
-    previousMonthGroupsRef.current = stable;
-    return stable;
-  }, [filteredTransactions, monthCycle]);
+  const transactionsByMonthKey = useMemo(
+    () =>
+      perfSpan('calendar_months', () => {
+        const map = new Map<string, TransactionWithRelations[]>();
+        for (const tx of filteredTransactions) {
+          const mk = financialMonthKeyForIso(tx.date, monthCycle);
+          let arr = map.get(mk);
+          if (!arr) {
+            arr = [];
+            map.set(mk, arr);
+          }
+          arr.push(tx);
+        }
+        const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
+        previousMonthGroupsRef.current = stable;
+        return stable;
+      }),
+    [filteredTransactions, monthCycle],
+  );
 
   // Totals only — the week strip never needs the transaction arrays. Only the
   // year view reads these, and it mounts on the first zoom out, so skip the

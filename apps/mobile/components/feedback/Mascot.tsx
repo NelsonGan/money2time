@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { runAfterInteractionsCapped } from '~/utils/interactions';
+import { whenSplashHidden } from '~/utils/splashState';
 
 /**
  * The coin-purse chick poses in `assets/mascots/`. One file per pose; the art is
@@ -164,9 +165,12 @@ interface MascotProps {
 export function MascotWarmup() {
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    runAfterInteractionsCapped(() => setReady(true), 2000);
-  }, []);
+  // After the splash lifts: before it, these decodes would compete with the
+  // launch's data load and first screen, which never shows a mascot.
+  useEffect(
+    () => whenSplashHidden(() => runAfterInteractionsCapped(() => setReady(true), 2000)),
+    [],
+  );
 
   if (!ready) return null;
 

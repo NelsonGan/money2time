@@ -1,6 +1,16 @@
 import type { CustomerInfo } from 'react-native-purchases';
 
 jest.mock('expo-constants', () => ({ executionEnvironment: 'standalone' }));
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async (key: string) => mockStorage.get(key) ?? null),
+    setItem: jest.fn(async (key: string, value: string) => {
+      mockStorage.set(key, value);
+    }),
+  },
+}));
 jest.mock('react-native', () => ({
   Platform: {
     OS: 'android',
@@ -112,6 +122,7 @@ const postHogIdUploads = () =>
     .filter(Boolean);
 const originalDevDescriptor = Object.getOwnPropertyDescriptor(global, '__DEV__');
 beforeEach(() => {
+  mockStorage.clear();
   jest
     .requireMock('~/services/metaAppEvents')
     .getMetaAttribution.mockReset()
@@ -136,6 +147,56 @@ afterAll(() => {
   } else {
     Reflect.deleteProperty(global, '__DEV__');
   }
+});
+
+describe('attribute uploads across launches', () => {
+  // Each `setup()` is a fresh launch, with fresh module mocks.
+  let firebaseInstanceId = 'firebase-real-install';
+  const launch = async () => {
+    const { service } = setup();
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue(firebaseInstanceId);
+    // The saved record is read as soon as the App User ID is set, long before
+    // the first sync in the app.
+    await new Promise((resolve) => setImmediate(resolve));
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    // Let the fire-and-forget save land.
+    await new Promise((resolve) => setImmediate(resolve));
+    return mockAttributeUpload.mock.calls.length;
+  };
+
+  it('sends nothing on a later launch when the acknowledged attributes are unchanged', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    expect(await launch()).toBe(0);
+    // Still marked as the revenue source, from the saved acknowledgement.
+    expect(
+      jest.requireMock('~/services/analytics').markRevenueCatRevenueSource,
+    ).toHaveBeenLastCalledWith('m2t_second_device');
+  });
+
+  it('uploads again when an attribute changed or the last upload is a week old', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    firebaseInstanceId = 'firebase-new-install';
+    expect(await launch()).toBe(1);
+    expect(await launch()).toBe(0);
+
+    const [key, raw] = [...mockStorage.entries()][0]!;
+    mockStorage.set(
+      key,
+      JSON.stringify({ ...JSON.parse(raw), syncedAt: Date.now() - 8 * 24 * 60 * 60 * 1000 }),
+    );
+    expect(await launch()).toBe(1);
+  });
+
+  it('never trusts a record saved for another customer', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    const [key, raw] = [...mockStorage.entries()][0]!;
+    mockStorage.set(key, JSON.stringify({ ...JSON.parse(raw), appUserId: 'm2t_someone_else' }));
+    expect(await launch()).toBe(1);
+  });
 });
 
 describe('native Pro restore', () => {

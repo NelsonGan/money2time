@@ -235,10 +235,11 @@ class AccountsRepository {
     if (accounts.length === 0) return [];
 
     // Totals for the open ledger's accounts only, so a small ledger stays fast
-    // beside a large one. Single round-trip instead of five GROUP BY queries:
-    // balances recompute on every transaction change, and the JS-bridge round
-    // trips dominate. `+type` keeps SQLite on the per-account indexes; with the
-    // type index it would read every row of that type in every ledger.
+    // beside a large one. One round trip, three index-only passes: balances
+    // recompute on every transaction change, and the JS-bridge round trips
+    // dominate. Each pass is answered from a covering index (migration 099)
+    // without reading the table's rows; income, expense and adjustments share
+    // one pass over the account index, grouped by type.
     const rows = getSQLite().getAllSync<{
       bucket: 'income' | 'expense' | 'transfer_in' | 'transfer_out' | 'adjustment';
       accountId: string | null;
@@ -246,30 +247,22 @@ class AccountsRepository {
     }>(
       `
       WITH open_accounts(id) AS (SELECT value FROM json_each(?))
-      SELECT 'income' AS bucket, account_id AS accountId, SUM(COALESCE(account_amount, amount)) AS total
+      SELECT CASE type WHEN 'balance_adjustment' THEN 'adjustment' ELSE type END AS bucket,
+          account_id AS accountId, SUM(COALESCE(account_amount, amount)) AS total
         FROM transactions
-        WHERE deleted_at IS NULL AND +type = 'income' AND account_id IN open_accounts
-        GROUP BY account_id
-      UNION ALL
-      SELECT 'expense', account_id, SUM(COALESCE(account_amount, amount))
-        FROM transactions
-        WHERE deleted_at IS NULL AND +type = 'expense' AND account_id IN open_accounts
-        GROUP BY account_id
+        WHERE deleted_at IS NULL AND account_id IN open_accounts
+          AND type IN ('income', 'expense', 'balance_adjustment')
+        GROUP BY account_id, type
       UNION ALL
       SELECT 'transfer_in', to_account_id, SUM(COALESCE(to_amount, amount))
         FROM transactions
-        WHERE deleted_at IS NULL AND +type = 'transfer' AND to_account_id IN open_accounts
+        WHERE deleted_at IS NULL AND type = 'transfer' AND to_account_id IN open_accounts
         GROUP BY to_account_id
       UNION ALL
       SELECT 'transfer_out', from_account_id, SUM(amount)
         FROM transactions
-        WHERE deleted_at IS NULL AND +type = 'transfer' AND from_account_id IN open_accounts
+        WHERE deleted_at IS NULL AND type = 'transfer' AND from_account_id IN open_accounts
         GROUP BY from_account_id
-      UNION ALL
-      SELECT 'adjustment', account_id, SUM(COALESCE(account_amount, amount))
-        FROM transactions
-        WHERE deleted_at IS NULL AND +type = 'balance_adjustment' AND account_id IN open_accounts
-        GROUP BY account_id
     `,
       [JSON.stringify(accounts.map((account) => account.id))],
     );

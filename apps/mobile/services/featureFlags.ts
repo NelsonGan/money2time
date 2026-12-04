@@ -8,13 +8,16 @@
  * "off" and keep the current behavior as the default branch.
  *
  * Cost: flag requests are only billed while the project has at least one
- * active flag, and the SDK fetches flags once at launch and once on identify,
- * not on every read. Each read sends one `$feature_flag_called` per flag per
+ * active flag. The SDK does not fetch flags at launch (`preloadFeatureFlags`
+ * is off in services/posthog); it keeps the last ones on disk, and
+ * `useFeatureFlag` reloads them when a screen reads a flag and they are more
+ * than a day old (and the SDK reloads them itself on identify). Each read sends one `$feature_flag_called` per flag per
  * session (needed for experiment exposure), which counts against the event
  * budget; pass `{ sendEvent: false }` for reads that are not experiments.
  * Archive a flag in PostHog as soon as its rollout is complete.
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { getPostHog } from './posthog';
@@ -56,6 +59,42 @@ function subscribe(onChange: () => void): () => void {
   return posthog.onFeatureFlags(() => onChange());
 }
 
+const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v1';
+const FLAGS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+/** The reload running now, so screens reading flags together share it. */
+let flagsRefresh: Promise<void> | null = null;
+/** When flags last loaded, once read from storage (or set by a load). */
+let flagsLoadedAt: number | null = null;
+
+/**
+ * Reloads the flags when the last load is over a day old (or never happened).
+ * Called when a screen reads a flag; checked again on every call, so an app
+ * left running for days still reloads them.
+ */
+export function refreshFeatureFlagsIfStale(): Promise<void> {
+  if (flagsLoadedAt !== null && Date.now() - flagsLoadedAt < FLAGS_MAX_AGE_MS) {
+    return Promise.resolve();
+  }
+  flagsRefresh ??= (async () => {
+    const posthog = getPostHog();
+    if (!posthog) return;
+    try {
+      flagsLoadedAt ??= Number((await AsyncStorage.getItem(FLAGS_LOADED_AT_KEY)) ?? 0);
+      if (Date.now() - flagsLoadedAt < FLAGS_MAX_AGE_MS) return;
+      // Resolves undefined, rather than throwing, when the request failed:
+      // the cached flags stand, and the next screen to read one retries.
+      if ((await posthog.reloadFeatureFlagsAsync()) === undefined) return;
+      flagsLoadedAt = Date.now();
+      await AsyncStorage.setItem(FLAGS_LOADED_AT_KEY, String(flagsLoadedAt));
+    } catch {
+      // Offline or unreadable: the cached flags stand, and a later read retries.
+    }
+  })().finally(() => {
+    flagsRefresh = null;
+  });
+  return flagsRefresh;
+}
+
 /**
  * Subscribe a component to a flag. Re-renders when flags load or reload, and
  * reports exposure once the value is known (unless `sendEvent` is false).
@@ -63,6 +102,9 @@ function subscribe(onChange: () => void): () => void {
 export function useFeatureFlag(key: string, options?: FeatureFlagReadOptions): FeatureFlagValue {
   const value = useSyncExternalStore(subscribe, () => getFeatureFlag(key, { sendEvent: false }));
   const sendEvent = options?.sendEvent ?? true;
+  useEffect(() => {
+    void refreshFeatureFlagsIfStale();
+  }, []);
   useEffect(() => {
     if (value !== undefined && sendEvent) getFeatureFlag(key, { sendEvent: true });
   }, [key, sendEvent, value]);

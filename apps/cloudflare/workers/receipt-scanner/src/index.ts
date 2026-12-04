@@ -20,7 +20,7 @@ import {
   stringList,
   type NotificationReviewRequest,
 } from './notifications';
-import { checkQuota, consumeQuota } from './ratelimit';
+import { checkQuota, consumeQuota, consumeQuotaStatement } from './ratelimit';
 import { getEntitlement } from './revenuecat';
 import { runWorkersAi, type WorkersAiBinding } from './workersAi';
 import {
@@ -205,7 +205,8 @@ export default {
     }
     const url = new URL(request.url);
     if (request.method === 'POST' && url.pathname === '/notifications') {
-      if (await overLimit(env.NOTIFICATION_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
+      if (await overLimit(env.NOTIFICATION_LIMITER, request))
+        return json({ error: 'rate_limited' }, 429);
       return handleNotifications(request, env, ctx, false);
     }
     if (request.method === 'POST' && url.pathname === '/notifications/quota') {
@@ -217,7 +218,10 @@ export default {
 
     if (await overLimit(env.SCAN_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
     // The image is capped below; refuse a larger body before reading it at all.
-    if (Number(request.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES + MAX_EXTRA_BODY_BYTES) {
+    if (
+      Number(request.headers.get('content-length') ?? 0) >
+      MAX_IMAGE_BYTES + MAX_EXTRA_BODY_BYTES
+    ) {
       return json({ error: 'image_too_large' }, 413);
     }
 
@@ -226,10 +230,18 @@ export default {
 
     let body: ScanRequest;
     try {
-      body = (await request.json()) as ScanRequest;
-    } catch {
-      logError('bad_request', { reqId, error: 'invalid_json' });
-      return json({ error: 'invalid_json' }, 400);
+      body = await readScanRequest(request);
+    } catch (caught) {
+      if (caught instanceof ImageTooLargeError) {
+        logError('bad_request', { reqId, error: 'image_too_large' });
+        return json({ error: 'image_too_large' }, 400);
+      }
+      // `invalid_json` is what an app falls back to the JSON body on (a Worker
+      // from before multipart says it), so a broken multipart body answers
+      // with its own code rather than inviting a second upload.
+      const error = isMultipart(request) ? 'invalid_multipart' : 'invalid_json';
+      logError('bad_request', { reqId, error });
+      return json({ error }, 400);
     }
 
     const validationError = validate(body);
@@ -244,9 +256,7 @@ export default {
     }
 
     const mode: ScanMode =
-      body.mode === 'itemized' || body.mode === 'screenshot'
-        ? body.mode
-        : 'quick';
+      body.mode === 'itemized' || body.mode === 'screenshot' ? body.mode : 'quick';
     const country = requestCountry(request);
     log('scan_request', {
       reqId,
@@ -511,10 +521,14 @@ async function handleNotifications(
   // Awaited, so a quick next batch reads the new count.
   const newlyCharged = results.map((r) => r.id).filter((id) => !charged.has(id));
   if (newlyCharged.length > 0) {
-    // Remembered first: if counting then fails, the client's retry is free
-    // rather than charged twice.
-    await rememberCharged(env, body.appUserId, newlyCharged, now);
-    await consumeQuota(body.appUserId, isPro, env, now, 'notification', newlyCharged.length);
+    // One batch, so one round trip and one transaction: the ids are remembered
+    // and counted together or not at all, so a client's retry after a failure
+    // is charged once.
+    const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+    await db.batch([
+      ...rememberChargedStatements(env, body.appUserId, newlyCharged, now),
+      consumeQuotaStatement(body.appUserId, isPro, env, now, 'notification', newlyCharged.length),
+    ]);
   }
   const used = quota.used + newlyCharged.length;
   log('notification_review_success', {
@@ -553,19 +567,17 @@ async function chargedNotificationIds(
   return new Set((rows.results ?? []).map((row) => row.capture_id));
 }
 
-async function rememberCharged(env: Env, appUserId: string, ids: string[], now: Date) {
+function rememberChargedStatements(env: Env, appUserId: string, ids: string[], now: Date) {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
   const expires = now.getTime() + CHARGED_TTL_MS;
-  await db.batch(
-    ids.map((id) =>
-      db
-        .prepare(
-          `INSERT INTO notification_review_charged (app_user_id, capture_id, expires_at)
-           VALUES (?1, ?2, ?3)
-           ON CONFLICT(app_user_id, capture_id) DO UPDATE SET expires_at = ?3`,
-        )
-        .bind(appUserId, id, expires),
-    ),
+  return ids.map((id) =>
+    db
+      .prepare(
+        `INSERT INTO notification_review_charged (app_user_id, capture_id, expires_at)
+         VALUES (?1, ?2, ?3)
+         ON CONFLICT(app_user_id, capture_id) DO UPDATE SET expires_at = ?3`,
+      )
+      .bind(appUserId, id, expires),
   );
 }
 
@@ -624,6 +636,51 @@ async function overLimit(limiter: RateLimit | undefined, request: Request): Prom
 
 // Verify HMAC-SHA256(`<timestamp>.<appUserId>`) in X-Signature, with X-Timestamp
 // within skew. Passes through when no signing key is configured (preview/dev).
+/**
+ * The scan request, from either body the app sends. Apps since 1.10.0 upload
+ * the image as a binary multipart part (`image`) beside a JSON `meta` field
+ * holding everything else, which is about a quarter smaller on the wire than
+ * the same image as base64 in JSON and never puts it in the app's JavaScript
+ * memory. Older apps send the JSON body, which is still read as it was. The
+ * model takes the image as base64, so a multipart image is encoded here.
+ */
+/** A multipart image larger than the base64 limit allows. */
+class ImageTooLargeError extends Error {}
+
+function isMultipart(request: Request): boolean {
+  return (request.headers.get('content-type') ?? '')
+    .toLowerCase()
+    .startsWith('multipart/form-data');
+}
+
+async function readScanRequest(request: Request): Promise<ScanRequest> {
+  if (!isMultipart(request)) {
+    return (await request.json()) as ScanRequest;
+  }
+  const form = await request.formData();
+  const meta = form.get('meta');
+  if (typeof meta !== 'string') throw new Error('missing meta');
+  const body = JSON.parse(meta) as ScanRequest;
+  const image = form.get('image');
+  if (image && typeof image !== 'string') {
+    // Too large once encoded: refused before it is read or encoded.
+    if (image.size > (MAX_IMAGE_BYTES / 4) * 3) throw new ImageTooLargeError();
+    body.image = base64FromBytes(new Uint8Array(await image.arrayBuffer()));
+    body.mime ??= image.type || undefined;
+  }
+  return body;
+}
+
+function base64FromBytes(bytes: Uint8Array): string {
+  // In slices: String.fromCharCode takes its bytes as arguments.
+  const SLICE = 0x8000;
+  let binary = '';
+  for (let start = 0; start < bytes.length; start += SLICE) {
+    binary += String.fromCharCode(...bytes.subarray(start, start + SLICE));
+  }
+  return btoa(binary);
+}
+
 async function verifySignature(request: Request, body: ScanRequest, env: Env): Promise<boolean> {
   // Trim to match the client; a stray trailing newline would otherwise reject
   // every request. A whitespace-only secret counts as unset.
@@ -709,11 +766,7 @@ function claudeBlockedIn(env: Env, country: string | null): boolean {
 // for a user in a country where Claude is refused (CLAUDE_BLOCKED_COUNTRIES),
 // and for an image whose bytes are not a type Claude reads (`imageType` null):
 // HEIC, labelled as it is or as a JPEG, is refused every time with a 400.
-function resolveModels(
-  env: Env,
-  imageType: string | null,
-  country: string | null,
-): ModelChoice[] {
+function resolveModels(env: Env, imageType: string | null, country: string | null): ModelChoice[] {
   const primary = env.MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const backup = env.BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const second = env.SECOND_BACKUP_MODEL?.trim();

@@ -2794,7 +2794,7 @@ export function PayCreditCardScreen({
     getTransactionsByAccount,
     createTransaction,
   } = useApp();
-  const { accountBalances } = useTransactions();
+  const { accountBalances, transactions } = useTransactions();
 
   const account = accounts.find((a) => a.id === accountId) ?? null;
   const cardCurrency = account?.currency ?? settings.currencyCode;
@@ -2859,7 +2859,11 @@ export function PayCreditCardScreen({
     }
     const txns = getTransactionsByAccount(accountId);
     return computeCreditCycleSummary(account, txns, balance, new Date()).payable;
-  }, [account, accountId, accountBalances, getTransactionsByAccount]);
+    // getTransactionsByAccount is identity-stable, and the balances keep their
+    // identity when a write leaves them equal (moving a charge across the
+    // statement date): `transactions` says the rows changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  }, [account, accountId, accountBalances, getTransactionsByAccount, transactions]);
 
   const handleSubmit = useCallback(
     ({

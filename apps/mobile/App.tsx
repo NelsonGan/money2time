@@ -1299,6 +1299,7 @@ function MainShellScreen({
 
   const handleTabChange = useCallback(
     (tab: TabName) => {
+      if (tab !== activeTab) perfInteraction(`tab_${tab}`);
       resetMinimize();
       if (tab === 'accounts' && activeTab === 'accounts') {
         setAccountsResetToken((prev) => prev + 1);
@@ -1662,6 +1663,12 @@ function PaymentAlertsSetupRouteScreen({
   );
 }
 
+// After the splash lifts or data changes, the widget snapshot waits this long
+// (restarting on each change) before it is built.
+const WIDGET_SNAPSHOT_DELAY_MS = 1000;
+// An unchanged snapshot is still re-sent after this long.
+const WIDGET_SNAPSHOT_REWRITE_MS = 30 * 60 * 1000;
+
 function WidgetSnapshotSync() {
   const {
     settings,
@@ -1675,6 +1682,18 @@ function WidgetSnapshotSync() {
   } = useApp();
   const { transactions } = useTransactions();
   const isPro = useIsPro();
+  // What was last handed to the widgets (without its `generatedAt`), and when.
+  const lastWrittenRef = useRef<{ json: string; at: number } | null>(null);
+  // The build waiting out its delay, run at once if the app leaves the
+  // foreground first, so the widgets never miss a save made just before.
+  const pendingBuildRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') return;
+      pendingBuildRef.current?.();
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     // Building the snapshot walks every transaction. During cold-start hydration
@@ -1708,14 +1727,53 @@ function WidgetSnapshotSync() {
         }),
       );
       perfMark('widget_snapshot_built');
-      void writeMoney2TimeWidgetSnapshot(snapshot).then(() => reloadMoney2TimeWidgets());
+      // An unchanged snapshot is not written again: each write also reloads
+      // the widgets, which iOS budgets. Re-sent after a while regardless, so
+      // `generatedAt` never goes stale.
+      const json = JSON.stringify({ ...snapshot, generatedAt: null });
+      const last = lastWrittenRef.current;
+      const now = Date.now();
+      if (last && last.json === json && now - last.at < WIDGET_SNAPSHOT_REWRITE_MS) return;
+      const written = { json, at: now };
+      lastWrittenRef.current = written;
+      void writeMoney2TimeWidgetSnapshot(snapshot)
+        .then(() => reloadMoney2TimeWidgets())
+        .catch(() => {
+          // Not written: the next build writes it again.
+          if (lastWrittenRef.current === written) lastWrittenRef.current = null;
+        });
+    };
+    // A trailing delay, so the walk lands after a save's own frames (and a
+    // burst of writes, like a sync pull, builds once) rather than in them.
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const runNow = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      handle?.cancel();
+      pendingBuildRef.current = null;
+      buildSnapshot();
     };
     const stopWaiting = whenSplashHidden(() => {
-      handle = runAfterInteractions(buildSnapshot);
+      // Already in the background (a write from a background task, a sync
+      // finishing late): the app may be suspended before a timer fires.
+      if (AppState.currentState !== 'active') {
+        runNow();
+        return;
+      }
+      pendingBuildRef.current = runNow;
+      timer = setTimeout(() => {
+        timer = null;
+        handle = runAfterInteractions(() => {
+          pendingBuildRef.current = null;
+          buildSnapshot();
+        });
+      }, WIDGET_SNAPSHOT_DELAY_MS);
     });
     return () => {
       cancelled = true;
       stopWaiting();
+      if (timer) clearTimeout(timer);
+      if (pendingBuildRef.current === runNow) pendingBuildRef.current = null;
       handle?.cancel();
     };
   }, [

@@ -89,9 +89,54 @@ function apnsEnvironment(): 'sandbox' | 'production' {
   return __DEV__ ? 'sandbox' : 'production';
 }
 
-async function post(path: string, appUserId: string, body: Record<string, unknown>): Promise<void> {
+/**
+ * What was last acknowledged, so a foreground that would send the very same
+ * body again sends nothing. The Worker upserts either way; the repeat only
+ * cost a request (and its connection) on every app switch. Each is confirmed
+ * again after a while regardless: the Worker drops a schedule nobody has
+ * confirmed in 45 days, and a session row is cheap to refresh.
+ */
+const SCHEDULE_SENT_KEY = 'm2t.live_earnings.schedule_sent';
+const SCHEDULE_RECONFIRM_MS = 24 * 60 * 60 * 1000;
+const REGISTER_RECONFIRM_MS = 30 * 60 * 1000;
+let registerSent: { key: string; at: number } | null = null;
+/**
+ * Bumped by every register and unregister (and schedule and clear), so a
+ * request that finishes after a later call changed things does not record
+ * itself as the last thing sent.
+ */
+let registerRevision = 0;
+let scheduleRevision = 0;
+
+async function readScheduleSent(): Promise<{ key: string; at: number } | null> {
+  try {
+    const raw = await AsyncStorage.getItem(SCHEDULE_SENT_KEY);
+    const parsed = raw ? (JSON.parse(raw) as { key?: unknown; at?: unknown }) : null;
+    return parsed && typeof parsed.key === 'string' && typeof parsed.at === 'number'
+      ? { key: parsed.key, at: parsed.at }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeScheduleSent(sent: { key: string; at: number } | null): Promise<void> {
+  try {
+    if (sent) await AsyncStorage.setItem(SCHEDULE_SENT_KEY, JSON.stringify(sent));
+    else await AsyncStorage.removeItem(SCHEDULE_SENT_KEY);
+  } catch {
+    // Best effort: without it the next foreground simply sends again.
+  }
+}
+
+/** True when the Worker accepted the request. */
+async function post(
+  path: string,
+  appUserId: string,
+  body: Record<string, unknown>,
+): Promise<boolean> {
   const url = baseUrl();
-  if (!url) return;
+  if (!url) return false;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -112,9 +157,11 @@ async function post(path: string, appUserId: string, body: Record<string, unknow
         `live-earnings push ${path} rejected: ${response.status} ${await response.text()}`,
       );
     }
+    return response.ok;
   } catch {
     // Offline, Worker down, request aborted. The card keeps whatever figure it
     // has and the next foreground both refreshes it and re-registers.
+    return false;
   } finally {
     clearTimeout(timer);
   }
@@ -145,14 +192,20 @@ export async function registerLiveEarningsPush({
 }: RegisterLiveEarningsPushArgs): Promise<void> {
   if (!appUserId || !pushToken) return;
   registeredToken = pushToken;
-  await post('/live-earnings/register', appUserId, {
+  const body = {
     pushToken,
     environment: apnsEnvironment(),
     startedAt: session.startedAt,
     endsAt: session.endsAt,
     hourlyRate: session.hourlyRate,
     currencySymbol,
-  });
+  };
+  const key = JSON.stringify([appUserId, body]);
+  const now = Date.now();
+  if (registerSent?.key === key && now - registerSent.at < REGISTER_RECONFIRM_MS) return;
+  const revision = ++registerRevision;
+  const accepted = await post('/live-earnings/register', appUserId, body);
+  if (accepted && revision === registerRevision) registerSent = { key, at: now };
 }
 
 /**
@@ -174,6 +227,8 @@ export async function unregisterLiveEarningsPush(
   const token = pushToken ?? registeredToken;
   if (!token) return;
   registeredToken = null;
+  registerSent = null;
+  registerRevision += 1;
   await post('/live-earnings/unregister', appUserId, { pushToken: token });
 }
 
@@ -219,11 +274,17 @@ export async function registerLiveEarningsSchedule(
   registration: LiveEarningsScheduleRegistration,
 ): Promise<void> {
   if (!appUserId || !registration.pushToStartToken) return;
+  // Claimed before any await, so a clear that starts meanwhile wins.
+  const revision = ++scheduleRevision;
   await rememberScheduleToken(registration.pushToStartToken);
-  await post('/live-earnings/schedule', appUserId, {
-    ...registration,
-    environment: apnsEnvironment(),
-  });
+  const body = { ...registration, environment: apnsEnvironment() };
+  const key = JSON.stringify([appUserId, body]);
+  const now = Date.now();
+  const sent = await readScheduleSent();
+  if (revision !== scheduleRevision) return;
+  if (sent?.key === key && now - sent.at < SCHEDULE_RECONFIRM_MS) return;
+  const accepted = await post('/live-earnings/schedule', appUserId, body);
+  if (accepted && revision === scheduleRevision) await writeScheduleSent({ key, at: now });
 }
 
 /**
@@ -245,9 +306,11 @@ export async function unregisterLiveEarningsSchedule(
   // The remembered token decides whether there is anything to clear at all,
   // whichever token the caller offers: nothing armed means nothing to say, and
   // this runs on every foreground for every user who has auto-start off.
+  scheduleRevision += 1;
   const armed = await armedScheduleToken();
   if (!armed) return;
   await rememberScheduleToken(null);
+  await writeScheduleSent(null);
   await post('/live-earnings/schedule/clear', appUserId, {
     pushToStartToken: pushToStartToken ?? armed,
   });
