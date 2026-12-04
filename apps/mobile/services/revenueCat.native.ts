@@ -250,14 +250,6 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   if (!appUserId || appUserId !== desiredRevenueCatAppUserId) return;
 
   analyticsIdentityPromise = (async () => {
-    applySyncedAttributes(appUserId);
-    if (postHogAttributeUserId !== appUserId) {
-      // The app identifies PostHog with this same stable pseudonymous ID. The
-      // SDK has no PostHog setter, so the reserved attribute rides on the
-      // explicit upload below (RevenueCat would also fall back to this ID).
-      postHogAttributeUserId = appUserId;
-      analyticsAttributesPendingSync = true;
-    }
     let deviceIdentifiersCollected = false;
     try {
       // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
@@ -272,6 +264,16 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         getMetaAttribution(),
         getTikTokAttribution(appUserId),
       ]);
+      // Read by now: the saved record is loaded when the App User ID is set,
+      // and the two lookups above wait on native SDKs.
+      applySyncedAttributes(appUserId);
+      if (postHogAttributeUserId !== appUserId) {
+        // The app identifies PostHog with this same stable pseudonymous ID. The
+        // SDK has no PostHog setter, so the reserved attribute rides on the
+        // explicit upload below (RevenueCat would also fall back to this ID).
+        postHogAttributeUserId = appUserId;
+        analyticsAttributesPendingSync = true;
+      }
       // undefined: leave the attribute alone; null: delete it.
       const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
       const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
