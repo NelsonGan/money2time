@@ -5475,13 +5475,18 @@ app's suite, under `apps/mobile/__tests__/cloudflare/`.
 
 Since 1.10.0 the app sends the same fields as `multipart/form-data` instead: a
 `meta` part holding the JSON above without `image`, and an `image` part with the
-stored file's bytes, uploaded natively (`expo-file-system`'s upload task) so the
-picture never passes through JavaScript. That is about a quarter fewer bytes
-than base64 in JSON (a 430 KB receipt: 431 KB instead of 574 KB). The Worker
-reads either body (`readScanRequest`) and base64-encodes a multipart image for
-the model itself. A Worker from before this answers a multipart body with
+stored file's bytes (`encodeMultipart` in `services/receiptScan.native.ts`),
+sent with `fetch` like the JSON body. That is about a quarter fewer bytes than
+base64 in JSON (a 430 KB receipt: 431 KB instead of 574 KB), and no base64
+string of the photo is built in JavaScript. Not the native upload task of
+`expo-file-system`: it gives up after 60 seconds of silence, inside the Worker's
+70-second budget, and bypasses PostHog's tracing headers. The Worker reads
+either body (`readScanRequest`), refuses a multipart image too large to encode
+before reading it, and base64-encodes the rest for the model itself. A Worker
+from before this answers a multipart body with
 `400 { "error": "invalid_json" }`, and the app then sends the JSON body, so the
-app and the Worker can ship in either order.
+app and the Worker can ship in either order; a broken multipart body gets
+`invalid_multipart`, which the app does not retry.
 
 `mode` picks the prompt (hosted in PostHog, see [Hosted prompts](#hosted-prompts)) and the response shape (see `src/scanModes/`): `quick` reads
 the total only, `itemized` adds a line-item breakdown for Split by Item, and
@@ -8676,7 +8681,10 @@ tried then and left out: it took module evaluation from 200 ms to 92 ms and put
 the same time back into the data load and the first render. The December pass
 measured it again, with the tab and route screens also loaded lazily, and found
 the same: module evaluation went from 181 ms to 81 ms and the first render
-from 195 ms to 314 ms, for no net gain, so it stays off.
+from 195 ms to 314 ms, for no net gain, so it stays off. Loading only the
+subscription and account logo catalogs on first use was measured too (20
+launches each): module evaluation 180 ms to 177 ms, the first render slower,
+so the launch's module time is not in those tables either.
 
 **December 2026 pass** (iPhone 18 Pro simulator, Release, the seeded 20,000
 transactions; base is `main` with the probes, after is this pass; medians):
