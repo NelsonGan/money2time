@@ -145,6 +145,16 @@ describe('live earnings registrations', () => {
     ]);
   });
 
+  it('does not send a schedule that a clear overtook before it was sent', async () => {
+    const push = load();
+    const arming = push.registerLiveEarningsSchedule('m2t_a', schedule);
+    const clearing = push.unregisterLiveEarningsSchedule('m2t_a');
+    await Promise.all([arming, clearing]);
+    expect(paths()).not.toContain('/live-earnings/schedule');
+    await push.registerLiveEarningsSchedule('m2t_a', schedule);
+    expect(paths().filter((path) => path === '/live-earnings/schedule')).toHaveLength(1);
+  });
+
   it('arms again after the schedule was cleared', async () => {
     await load().registerLiveEarningsSchedule('m2t_a', schedule);
     await load().unregisterLiveEarningsSchedule('m2t_a');

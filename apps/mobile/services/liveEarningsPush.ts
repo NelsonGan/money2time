@@ -274,12 +274,14 @@ export async function registerLiveEarningsSchedule(
   registration: LiveEarningsScheduleRegistration,
 ): Promise<void> {
   if (!appUserId || !registration.pushToStartToken) return;
+  // Claimed before any await, so a clear that starts meanwhile wins.
+  const revision = ++scheduleRevision;
   await rememberScheduleToken(registration.pushToStartToken);
   const body = { ...registration, environment: apnsEnvironment() };
   const key = JSON.stringify([appUserId, body]);
   const now = Date.now();
-  const revision = ++scheduleRevision;
   const sent = await readScheduleSent();
+  if (revision !== scheduleRevision) return;
   if (sent?.key === key && now - sent.at < SCHEDULE_RECONFIRM_MS) return;
   const accepted = await post('/live-earnings/schedule', appUserId, body);
   if (accepted && revision === scheduleRevision) await writeScheduleSent({ key, at: now });

@@ -137,7 +137,10 @@ async function sendScan(
     }
     try {
       return (await response.json()) as unknown;
-    } catch {
+    } catch (err) {
+      // A timeout or dropped connection while reading the body is a network
+      // failure; only a body that is not JSON is the service's.
+      if (controller.signal.aborted || (err as Error | null)?.name !== 'SyntaxError') throw err;
       throw new ReceiptScanError('server', 'Unexpected response from the scan service.');
     }
   } catch (err) {

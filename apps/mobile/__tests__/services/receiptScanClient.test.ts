@@ -293,6 +293,17 @@ describe('native receipt image client compatibility', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('maps a connection lost while reading the reply as a network failure', async () => {
+      mockMultipart.mockImplementation(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new TypeError('Network request failed');
+        },
+      }));
+      await expect(scanReceipt(args)).rejects.toMatchObject({ code: 'network' });
+    });
+
     it('maps a non-JSON success, a failed upload and malformed replies', async () => {
       mockMultipart.mockImplementation(async () => new Response('oops'));
       await expect(scanReceipt(args)).rejects.toMatchObject({ code: 'server' });
