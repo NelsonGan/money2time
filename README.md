@@ -1741,6 +1741,10 @@ longer reads it; the flag can be archived in PostHog. A phone may still hold the
   cap on phones per account. So:
   - Pro bought on an iPhone unlocks an iPad by signing in to the same account
     and turning on Cloud Sync, with no store Restore.
+  - The receipt scanner's Worker counts it too, for scans and AI
+    notification reviews: it asks this Worker about the phone when
+    RevenueCat says the phone has no Pro of its own
+    ([Receipt-scanner Worker](#receipt-scanner-worker)).
   - A store Restore on phone B moves the purchase to B's App User ID
     (RevenueCat's transfer), which leaves phone A free in RevenueCat. With
     both signed in, A stays Pro through the account: B's install is linked as
@@ -4037,7 +4041,7 @@ Every paywall entry point must pass its own source. Sources segment `Pro Paywall
 | `insights_trend`                                                                                                                                                                                                | Pro trend in Insights.                                                                                                                                                                                                  |
 | `accounts_transaction`                                                                                                                                                                                          | Upgrade action on the transaction-entry account limit, or the first foreground after Log Card Payment refused an Apple Pay payment because the free account limit blocks (see `autolog`).                               |
 | `accounts`, `categories`, `recurring`, `wage_entries`, `custom_logos`, `custom_item_images`, `subcurrencies`, `albums`, `items`, `budget_templates`, `receipts`, `split_bills`, `goals`, `loans`, `instalments` | Count-based free-tier gates in `useProGate`.                                                                                                                                                                            |
-| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits.                                                                                                                                                                         |
+| `receipt_scan`, `voice`                                                                                                                                                                                         | Receipt-scan (20 in total) or voice-use limits. A scan the Worker refuses for a phone the app counts as Pro shows an alert instead.                                                                                     |
 | `autolog`                                                                                                                                                                                                       | The first foreground after Log Card Payment refused an Apple Pay payment because the 100 free auto-logs are used up; at most once every 20 hours (iOS).                                                                 |
 | `notification_ai`                                                                                                                                                                                               | AI auto-review on the notification review page: Upgrade once the 40 free reviews are used, turning the switch on with none left, or Get unlimited with Pro in its settings.                                             |
 | `album_categories`, `app_icon`, `custom_card_designs`, `custom_category_icons`, `custom_subscription_logos`, `icon_packs`, `live_earnings_auto_start`, `reimbursements`                                         | Pro-only feature gates (`album_categories`: a free user taps a shared album's Categories row, or an edit on its Categories page).                                                                                       |
@@ -5447,6 +5451,21 @@ the OpenRouter API key server-side, verifies the
 caller's **RevenueCat** entitlement, and meters usage so OpenRouter spend
 can't be abused from the no-login app.
 
+**Pro through the account.** A phone signed in to a Cloud Sync account can be
+Pro with no entitlement of its own (the purchase is on the user's other
+phone, or a store Restore moved it there; see
+[Pro on every signed-in phone](#pro-on-every-signed-in-phone)). So when
+RevenueCat says an App User ID is not Pro, the Worker asks the cloud-sync
+Worker over the `CLOUD_SYNC_PRO` service binding (its `AccountPro` RPC
+entrypoint), which gives the same answer as the phone's own status check:
+signed in, data linked, the account Pro, and one of its 5 places. The combined
+answer goes in `entitlement_cache` like RevenueCat's (Pro for an hour, free
+for a minute), and the `entitlement` log line says where it came from
+(`proSource`: `store`, `account`, `none`, or `cached`). The binding failing or
+taking over 4 seconds counts as not Pro, as RevenueCat failing does. Before
+this (until December 2026), such a phone scanned as free: once its 20 scans
+were used, the app opened a paywall that itself said "You're on Pro".
+
 State (entitlement cache + rate-limit counters) lives in **D1**
 (`money2time-d1-receipt-scanner`, bound as `MONEY2TIME_D1_RECEIPT_SCANNER`) —
 schema in `apps/cloudflare/d1/receipt-scanner/schema.sql`.
@@ -6467,24 +6486,25 @@ and no other host of this Worker answers it; sign-in and the API stay on
 reaches this Worker over the `CLOUD_SYNC` service binding. Links on any other host (older ones were made on
 `shared-ledgers.money2time.com` and the API host) no longer open.
 
-| File                     | What it holds                                               |
-| ------------------------ | ----------------------------------------------------------- |
-| `index.ts`               | Routing, rate limits, the daily cleanup                     |
-| `auth.ts`                | Better Auth (one instance per isolate), sending the code    |
-| `email.ts`               | The sign-in code email: subject, plain text and HTML        |
-| `turnstile.ts`           | Turnstile check in front of sending a code                  |
-| `pages.ts`               | The HTML pages: the invite page and the broken-link page    |
-| `brand.ts`               | money2time.com's colours, font, icon and store links        |
-| `revenuecat.ts`          | Linking App User IDs and the account-level Pro check        |
-| `turso.ts`               | Per-user databases and tokens; `CLOUD_SCHEMA_SQL`           |
-| `media.ts`               | Images in R2 and the per-user quota                         |
-| `apple.ts`               | Apple refresh tokens and their revocation                   |
-| `ledgers.ts`             | Shared ledgers: sharing, members, invites, the invite page  |
-| `albumGroups.ts`         | A shared album's database as the Worker reads and writes it |
-| `groupPlan.generated.ts` | Copy of the app's album planner (`npm run sync:group-plan`) |
-| `live.ts`                | Live updates: the `SyncHub` Durable Object and notify       |
-| `secretBox.ts`           | AES-GCM sealing for tokens stored in D1                     |
-| `http.ts`                | JSON responses and size-capped JSON bodies (8 KB)           |
+| File                      | What it holds                                               |
+| ------------------------- | ----------------------------------------------------------- |
+| `index.ts`                | Routing, rate limits, the daily cleanup                     |
+| `auth.ts`                 | Better Auth (one instance per isolate), sending the code    |
+| `email.ts`                | The sign-in code email: subject, plain text and HTML        |
+| `turnstile.ts`            | Turnstile check in front of sending a code                  |
+| `pages.ts`                | The HTML pages: the invite page and the broken-link page    |
+| `brand.ts`                | money2time.com's colours, font, icon and store links        |
+| `revenuecat.ts`           | Linking App User IDs and the account-level Pro check        |
+| `accountProEntrypoint.ts` | `AccountPro`: the account's Pro for other Workers (RPC)     |
+| `turso.ts`                | Per-user databases and tokens; `CLOUD_SCHEMA_SQL`           |
+| `media.ts`                | Images in R2 and the per-user quota                         |
+| `apple.ts`                | Apple refresh tokens and their revocation                   |
+| `ledgers.ts`              | Shared ledgers: sharing, members, invites, the invite page  |
+| `albumGroups.ts`          | A shared album's database as the Worker reads and writes it |
+| `groupPlan.generated.ts`  | Copy of the app's album planner (`npm run sync:group-plan`) |
+| `live.ts`                 | Live updates: the `SyncHub` Durable Object and notify       |
+| `secretBox.ts`            | AES-GCM sealing for tokens stored in D1                     |
+| `http.ts`                 | JSON responses and size-capped JSON bodies (8 KB)           |
 
 #### Endpoints
 
@@ -6501,6 +6521,15 @@ reaches this Worker over the `CLOUD_SYNC` service binding. Links on any other ho
 | `PUT` / `GET /v1/media/<folder>/<file>` | Store / read one image (15 MB cap, image types only, one folder level)                                                                                                                                                                                                                                                                                                                   |
 | `POST /v1/apple/authorization`          | `{code}` → trades Apple's one-time authorization code for a refresh token, stored sealed, if the code belongs to this user's Apple account                                                                                                                                                                                                                                               |
 | `DELETE /v1/account`                    | Revokes the user's Apple tokens, deletes the Turso database and every image under `u/<userId>/`, then the user (every other row cascades) and any pending email code                                                                                                                                                                                                                     |
+
+Over RPC, with no route of its own: `AccountPro.installHasPro(appUserId)`
+(`src/accountProEntrypoint.ts`), bound by the receipt scanner as
+`CLOUD_SYNC_PRO`. It answers whether an install gets Pro through the account
+it is signed in to, as `POST /v1/account/status` would (`installHasAccountPro`
+in `src/revenuecat.ts`: the account found from `account_phones`, which has an
+index on `app_user_id` for it), but read-only: it never links the install or
+marks it as seen. A named entrypoint is reachable only from a service binding
+on this Cloudflare account.
 
 Shared ledgers ([Shared ledgers](#shared-ledgers)):
 

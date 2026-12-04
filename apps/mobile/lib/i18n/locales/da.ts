@@ -95,6 +95,7 @@ const da = {
     limit_title: 'Scanningsgrænse nået',
     limit_body:
       'Du har nået din månedlige grænse på {{count}} kvitteringsscanninger. Kontakt os, hvis du har brug for en højere grænse.',
+    pro_unconfirmed_body: 'Din Pro kunne ikke bekræftes lige nu. Prøv igen om et minut.',
     review_ready_title: 'Kvittering klar til gennemgang',
     review_ready_hint: 'Tryk for at tjekke og gemme',
     logged_title: 'Udgift registreret',

@@ -4,6 +4,13 @@ import { registerHooks } from 'node:module';
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // The Workers runtime module: only its RPC base class is used here.
+    if (specifier === 'cloudflare:workers') {
+      return {
+        shortCircuit: true,
+        url: 'data:text/javascript,export class WorkerEntrypoint { constructor(ctx, env) { this.ctx = ctx; this.env = env; } }',
+      };
+    }
     try {
       return nextResolve(specifier, context);
     } catch (error) {

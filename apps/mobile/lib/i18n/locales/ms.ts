@@ -94,6 +94,7 @@ const ms = {
     limit_title: 'Had imbasan dicapai',
     limit_body:
       'Anda telah mencapai had bulanan {{count}} imbasan resit. Hubungi kami jika anda memerlukan had lebih tinggi.',
+    pro_unconfirmed_body: 'Pro anda tidak dapat disahkan sekarang. Sila cuba lagi dalam seminit.',
     review_ready_title: 'Resit sedia untuk disemak',
     review_ready_hint: 'Ketik untuk semak dan simpan',
     logged_title: 'Perbelanjaan direkodkan',

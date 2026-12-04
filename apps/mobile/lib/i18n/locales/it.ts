@@ -96,6 +96,8 @@ const it = {
     limit_title: 'Limite di scansioni raggiunto',
     limit_body:
       'Hai raggiunto il limite mensile di {{count}} scansioni di scontrini. Contattaci se ti serve un limite più alto.',
+    pro_unconfirmed_body:
+      'Non è stato possibile confermare il tuo Pro in questo momento. Riprova tra un minuto.',
     review_ready_title: 'Scontrino pronto da rivedere',
     review_ready_hint: 'Tocca per controllare e salvare',
     logged_title: 'Spesa registrata',

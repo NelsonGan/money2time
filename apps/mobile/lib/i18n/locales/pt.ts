@@ -95,6 +95,7 @@ const pt = {
     limit_title: 'Limite de digitalizações atingido',
     limit_body:
       'Você atingiu o seu limite mensal de {{count}} digitalizações de recibos. Entre em contato conosco se precisar de um limite maior.',
+    pro_unconfirmed_body: 'Não foi possível confirmar seu Pro agora. Tente novamente em um minuto.',
     review_ready_title: 'Recibo pronto para revisar',
     review_ready_hint: 'Toque para verificar e salvar',
     logged_title: 'Despesa registrada',

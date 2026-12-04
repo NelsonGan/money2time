@@ -95,6 +95,7 @@ const tr = {
     limit_title: 'Tarama sınırına ulaşıldı',
     limit_body:
       'Aylık {{count}} fiş tarama sınırınıza ulaştınız. Daha yüksek bir sınıra ihtiyacınız varsa bizimle iletişime geçin.',
+    pro_unconfirmed_body: "Pro'nuz şu anda doğrulanamadı. Lütfen bir dakika sonra tekrar deneyin.",
     review_ready_title: 'Fiş incelemeye hazır',
     review_ready_hint: 'Kontrol edip kaydetmek için dokunun',
     logged_title: 'Gider kaydedildi',

@@ -21,7 +21,7 @@ import {
   type NotificationReviewRequest,
 } from './notifications';
 import { checkQuota, consumeQuota, consumeQuotaStatement } from './ratelimit';
-import { getEntitlement } from './revenuecat';
+import { type AccountProService, getEntitlement } from './revenuecat';
 import { runWorkersAi, type WorkersAiBinding } from './workersAi';
 import {
   type BuiltPrompt,
@@ -37,6 +37,10 @@ export interface Env extends PostHogEnv, PromptEnv {
   MONEY2TIME_D1_RECEIPT_SCANNER: D1Database;
   OPENROUTER_API_KEY: string;
   REVENUECAT_SECRET_KEY: string;
+  // The cloud-sync Worker's AccountPro entrypoint: whether an install without
+  // its own purchase has Pro through its Cloud Sync account. Optional so local
+  // runs and tests without the binding still work (then: its own Pro only).
+  CLOUD_SYNC_PRO?: AccountProService;
   // Shared secret the app signs requests with (X-Signature / X-Timestamp).
   // When unset, signature checking is skipped so preview builds still work.
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
@@ -273,7 +277,7 @@ export default {
 
     const now = new Date();
 
-    const { isPro } = await getEntitlement(body.appUserId, env);
+    const { isPro, source: proSource } = await getEntitlement(body.appUserId, env);
 
     // Check quota without consuming; consume only on a successful parse.
     const quota = await checkQuota(body.appUserId, isPro, env, now);
@@ -281,6 +285,7 @@ export default {
       reqId,
       appUserId: body.appUserId,
       isPro,
+      proSource: proSource ?? 'cached',
       limit: quota.limit,
       interval: quota.interval,
     });

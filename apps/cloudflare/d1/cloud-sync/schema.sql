@@ -100,6 +100,10 @@ CREATE TABLE IF NOT EXISTS account_phones (
   last_seen_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, app_user_id)
 );
+-- The receipt scanner asks which account an install belongs to by its App
+-- User ID alone (installHasAccountPro), on every scan of a phone without its
+-- own purchase.
+CREATE INDEX IF NOT EXISTS account_phones_app_user_id_idx ON account_phones (app_user_id);
 
 -- Images stored per user, for the upload quota.
 CREATE TABLE IF NOT EXISTS media_usage (

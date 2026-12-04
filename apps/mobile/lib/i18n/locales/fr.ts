@@ -96,6 +96,8 @@ const fr = {
     limit_title: 'Limite de scans atteinte',
     limit_body:
       'Vous avez atteint votre limite mensuelle de {{count}} scans de reçus. Contactez-nous si vous avez besoin d’une limite plus élevée.',
+    pro_unconfirmed_body:
+      "Votre Pro n'a pas pu être confirmé pour le moment. Réessayez dans une minute.",
     review_ready_title: 'Reçu prêt à vérifier',
     review_ready_hint: 'Touchez pour vérifier et enregistrer',
     logged_title: 'Dépense enregistrée',

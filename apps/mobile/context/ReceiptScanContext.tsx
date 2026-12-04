@@ -245,8 +245,9 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
   );
 
   // Catch handler for the scan flow: quota exhaustion drops the job and either
-  // alerts (Pro monthly cap) or opens the paywall (free); anything else leaves a
-  // dismissible error card carrying the receipt.
+  // alerts (Pro monthly cap, or Pro the Worker could not confirm) or opens the
+  // paywall (free); anything else leaves a dismissible error card carrying the
+  // receipt.
   const applyScanFailure = useCallback(
     (err: unknown, jobId: string, rel: string, batch?: BatchRun) => {
       void trackEvent(AnalyticsEvents.RECEIPT_SCAN_FAILED, {
@@ -267,6 +268,14 @@ export function ReceiptScanProvider({ children }: { children: React.ReactNode })
             I18n.t('receiptScan.limit_body', {
               count: err.limit ?? PRO_LIMITS.PRO_MAX_RECEIPT_SCANS,
             }),
+          );
+        } else if (envRef.current.isPro) {
+          // The app counts this phone as Pro but the Worker did not (an answer
+          // it cached just before a purchase, or the account's Pro it could
+          // not confirm): the paywall would only say "You're on Pro".
+          Alert.alert(
+            I18n.t('receiptScan.limit_title'),
+            I18n.t('receiptScan.pro_unconfirmed_body'),
           );
         } else {
           requestOpenPaywall(

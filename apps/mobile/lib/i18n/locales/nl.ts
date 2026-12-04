@@ -96,6 +96,8 @@ const nl = {
     limit_title: 'Scanlimiet bereikt',
     limit_body:
       'Je hebt je maandelijkse limiet van {{count}} bonscans bereikt. Neem contact met ons op als je een hogere limiet nodig hebt.',
+    pro_unconfirmed_body:
+      'Je Pro kon nu niet worden bevestigd. Probeer het over een minuut opnieuw.',
     review_ready_title: 'Bon klaar om te controleren',
     review_ready_hint: 'Tik om te controleren en op te slaan',
     logged_title: 'Uitgave opgeslagen',

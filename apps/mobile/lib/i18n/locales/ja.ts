@@ -95,6 +95,7 @@ const ja = {
     limit_title: 'スキャン上限に達しました',
     limit_body:
       '今月のレシートスキャン上限（{{count}}回）に達しました。上限の引き上げが必要な場合はお問い合わせください。',
+    pro_unconfirmed_body: '現在 Pro を確認できませんでした。1 分後にもう一度お試しください。',
     review_ready_title: 'レシートを確認できます',
     review_ready_hint: 'タップして内容を確認・保存',
     logged_title: '支出を記録しました',

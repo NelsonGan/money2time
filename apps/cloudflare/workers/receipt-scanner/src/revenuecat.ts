@@ -1,6 +1,12 @@
-// Server-side RevenueCat entitlement check. We verify the *entitlement*, not
-// existence — GET /subscribers is get-or-create and can't prove a user is real;
-// free-tier trust comes from the rate-limit caps instead.
+// Server-side Pro check. We verify the RevenueCat *entitlement*, not existence —
+// GET /subscribers is get-or-create and can't prove a user is real; free-tier
+// trust comes from the rate-limit caps instead.
+//
+// Each install has its own App User ID, so a phone signed in to a Cloud Sync
+// account can be Pro through the account (a purchase on the user's other
+// phone) with no entitlement of its own. When RevenueCat says this install is
+// not Pro, the cloud-sync Worker answers for the account (CLOUD_SYNC_PRO), the
+// same way the app's own Pro check does (README: Pro on every signed-in phone).
 
 import type { Env } from './index';
 
@@ -10,13 +16,24 @@ const RC_BASE = 'https://api.revenuecat.com/v1/subscribers';
 const PRO_CACHE_TTL_MS = 60 * 60 * 1000;
 const FREE_CACHE_TTL_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 8000;
+const ACCOUNT_TIMEOUT_MS = 4000;
+
+/** Where a Pro answer came from: the install's own purchase or its account. */
+export type ProSource = 'store' | 'account' | 'none';
 
 export interface EntitlementResult {
   isPro: boolean;
+  /** Absent when answered from the cache. */
+  source?: ProSource;
 }
 
-// Whether the App User ID has an active Pro entitlement, cached in D1 (1h Pro,
-// 60s free). Fails closed to isPro:false on any error.
+/** The cloud-sync Worker's AccountPro entrypoint (a service binding, RPC). */
+export interface AccountProService {
+  installHasPro(appUserId: string): Promise<boolean>;
+}
+
+// Whether the App User ID has Pro, its own or its account's, cached in D1 (1h
+// Pro, 60s free). Fails closed to isPro:false on any error.
 export async function getEntitlement(
   appUserId: string,
   env: Env,
@@ -29,7 +46,12 @@ export async function getEntitlement(
     .first<{ is_pro: number }>();
   if (cached) return { isPro: cached.is_pro === 1 };
 
-  const isPro = await fetchEntitlement(appUserId, env);
+  const source: ProSource = (await fetchEntitlement(appUserId, env))
+    ? 'store'
+    : (await accountHasPro(appUserId, env))
+      ? 'account'
+      : 'none';
+  const isPro = source !== 'none';
   await db
     .prepare(
       `INSERT INTO entitlement_cache (app_user_id, is_pro, expires_at)
@@ -38,7 +60,33 @@ export async function getEntitlement(
     )
     .bind(appUserId, isPro ? 1 : 0, now + (isPro ? PRO_CACHE_TTL_MS : FREE_CACHE_TTL_MS))
     .run();
-  return { isPro };
+  return { isPro, source };
+}
+
+// Whether the install gets Pro through its Cloud Sync account. Fails closed
+// (not Pro) when the binding is missing, slow or errors, like the RevenueCat
+// check, so a cloud-sync outage costs Pro users scans but never the scan path.
+async function accountHasPro(appUserId: string, env: Env): Promise<boolean> {
+  if (!env.CLOUD_SYNC_PRO) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      env.CLOUD_SYNC_PRO.installHasPro(appUserId).then((answer) => answer === true),
+      new Promise<boolean>((resolve) => {
+        timer = setTimeout(() => resolve(false), ACCOUNT_TIMEOUT_MS);
+      }),
+    ]);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'account_pro_failed',
+        message: error instanceof Error ? error.message : 'unknown',
+      }),
+    );
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function fetchEntitlement(appUserId: string, env: Env): Promise<boolean> {

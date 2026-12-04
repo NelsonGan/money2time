@@ -92,6 +92,7 @@ const zhHant = {
     error_body: '讀取該收據時出現問題。請重試。',
     limit_title: '已達掃描上限',
     limit_body: '你已達到每月 {{count}} 次收據掃描的上限。如需更高上限，請聯絡我們。',
+    pro_unconfirmed_body: '目前無法確認你的 Pro。請一分鐘後再試。',
     review_ready_title: '收據已可檢視',
     review_ready_hint: '點按以核對並儲存',
     logged_title: '支出已記錄',
