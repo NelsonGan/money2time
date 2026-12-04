@@ -38,6 +38,8 @@ export interface NotificationScanHistoryEntry {
   id: string;
   capturedAt: string;
   sourceLabel: string | null;
+  /** The merchant a wallet named, when its layout is known; the note it saves with. */
+  merchant?: string | null;
   text: string;
   result: NotificationScanResult;
   accountId?: string | null;
@@ -135,6 +137,7 @@ function parse(raw: string | null): NotificationScanHistoryEntry[] {
         sourceLabel: row.sourceLabel,
         text: row.text.slice(0, MAX_ALERT_TEXT_LENGTH),
         result: row.result,
+        ...(typeof row.merchant === 'string' && row.merchant ? { merchant: row.merchant } : {}),
         ...(row.accountId === null || typeof row.accountId === 'string'
           ? { accountId: row.accountId }
           : {}),

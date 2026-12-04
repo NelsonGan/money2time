@@ -189,7 +189,7 @@ export function resolveNotificationReviews(
           date: edited?.date ?? entry.capturedAt,
           accountId: account.id,
           categoryId,
-          note: edited ? edited.note : entry.sourceLabel,
+          note: edited ? edited.note : notificationNote(entry),
           sentiment: edited?.sentiment ?? 'neutral',
         },
         {
@@ -223,6 +223,13 @@ export function resolveNotificationReviews(
 }
 
 /** Same keyword mapping as Apple Pay; only category suggestions, never money/direction inference. */
+/** The note a reviewed notification saves with: the merchant when known, else the app. */
+export function notificationNote(
+  entry: Pick<NotificationScanHistoryEntry, 'merchant' | 'sourceLabel'>,
+): string | null {
+  return entry.merchant ?? entry.sourceLabel;
+}
+
 export function suggestNotificationCategory(
   entry: NotificationScanHistoryEntry,
   type: 'income' | 'expense',
@@ -377,7 +384,7 @@ export function applyNotificationAiResults(
       const categoryId =
         named?.id ??
         suggestNotificationCategory(entry, type, live.categories, live.quickEntryPrefs);
-      const note = result.note?.trim() || entry.sourceLabel;
+      const note = result.note?.trim() || notificationNote(entry);
       const transactionId = live.createTransaction(
         {
           type,
