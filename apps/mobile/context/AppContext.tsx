@@ -366,7 +366,7 @@ import {
 import { newId, nowIso } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
-import { perfMark } from '~/utils/perfTrace';
+import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { countsAsExpenseRow } from '~/utils/spending';
 import {
@@ -1841,6 +1841,45 @@ function purgeTransactionsOnly() {
   db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
 }
 
+/** Every transaction touching each account (as the account, or either side of a transfer). */
+function indexTransactionsByAccount(
+  transactions: readonly TransactionWithRelations[],
+): Map<string, TransactionWithRelations[]> {
+  const byAccountId = new Map<string, TransactionWithRelations[]>();
+
+  transactions.forEach((transaction) => {
+    const accountId = transaction.accountId;
+    const fromAccountId = transaction.fromAccountId;
+    const toAccountId = transaction.toAccountId;
+    if (accountId) {
+      const existing = byAccountId.get(accountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(accountId, [transaction]);
+      }
+    }
+    if (fromAccountId && fromAccountId !== accountId) {
+      const existing = byAccountId.get(fromAccountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(fromAccountId, [transaction]);
+      }
+    }
+    if (toAccountId && toAccountId !== accountId && toAccountId !== fromAccountId) {
+      const existing = byAccountId.get(toAccountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(toAccountId, [transaction]);
+      }
+    }
+  });
+
+  return byAccountId;
+}
+
 function applyTransactionFilters(
   transactions: TransactionWithRelations[],
   filters: TransactionFilters,
@@ -2775,7 +2814,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [hasSearchFilter, transactions]);
 
   const filteredTransactions = useMemo(
-    () => applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
+    () =>
+      perfSpan('tx_filter', () =>
+        applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
+      ),
     [effectiveFilters, noteSearchTextByTransactionId, transactions],
   );
 
@@ -3535,41 +3577,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
   );
-  const transactionsByAccountId = useMemo(() => {
-    const byAccountId = new Map<string, TransactionWithRelations[]>();
-
-    transactions.forEach((transaction) => {
-      const accountId = transaction.accountId;
-      const fromAccountId = transaction.fromAccountId;
-      const toAccountId = transaction.toAccountId;
-      if (accountId) {
-        const existing = byAccountId.get(accountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(accountId, [transaction]);
-        }
-      }
-      if (fromAccountId && fromAccountId !== accountId) {
-        const existing = byAccountId.get(fromAccountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(fromAccountId, [transaction]);
-        }
-      }
-      if (toAccountId && toAccountId !== accountId && toAccountId !== fromAccountId) {
-        const existing = byAccountId.get(toAccountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(toAccountId, [transaction]);
-        }
-      }
-    });
-
-    return byAccountId;
-  }, [transactions]);
   const categoryRelationInfoById = useMemo(() => {
     const relationInfoById = new Map<
       string,
@@ -7760,13 +7767,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // churn doesn't rebuild the useApp() value. Consumers that memoize on the
   // result must key their memos on `useTransactions().transactions` (the
   // function identity no longer signals data changes).
-  const transactionsByAccountIdRef = useRef(transactionsByAccountId);
-  transactionsByAccountIdRef.current = transactionsByAccountId;
-  const getTransactionsByAccount = useCallback(
-    (accountId: string) =>
-      transactionsByAccountIdRef.current.get(accountId) ?? EMPTY_ACCOUNT_TRANSACTIONS,
-    [],
-  );
+  //
+  // Built on the first read after the transactions change rather than on
+  // every write: few writes are followed by a read (an account page), and the
+  // pass over every transaction sat in the frame after each save.
+  const transactionsByAccountIdRef = useRef<{
+    source: TransactionWithRelations[];
+    byAccountId: Map<string, TransactionWithRelations[]>;
+  } | null>(null);
+  const getTransactionsByAccount = useCallback((accountId: string) => {
+    const source = transactionsRef.current;
+    let index = transactionsByAccountIdRef.current;
+    if (index?.source !== source) {
+      index = { source, byAccountId: indexTransactionsByAccount(source) };
+      transactionsByAccountIdRef.current = index;
+    }
+    return index.byAccountId.get(accountId) ?? EMPTY_ACCOUNT_TRANSACTIONS;
+  }, []);
 
   const orderedRateHistory = useMemo(
     () => buildNormalizedRateHistory(monthlyWages),
@@ -8924,7 +8941,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // only changes when the paybacks do, so lists do not redraw on every write.
   const paybackIndexRef = useRef<ReadonlyMap<string, PaybackLink>>(EMPTY_PAYBACK_INDEX);
   const paybackIndex = useMemo(() => {
-    const next = indexPaybacks(transactions);
+    const next = perfSpan('payback_index', () => indexPaybacks(transactions));
     if (samePaybackIndex(paybackIndexRef.current, next)) return paybackIndexRef.current;
     paybackIndexRef.current = next;
     return next;
@@ -8933,7 +8950,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // while the fees do not change.
   const transferFeeIndexRef = useRef<TransferFeeIndex>(EMPTY_TRANSFER_FEE_INDEX);
   const transferFeeIndex = useMemo(() => {
-    const next = buildTransferFeeIndex(transactions);
+    const next = perfSpan('fee_index', () => buildTransferFeeIndex(transactions));
     if (sameTransferFeeIndex(transferFeeIndexRef.current, next)) {
       return transferFeeIndexRef.current;
     }
@@ -8947,7 +8964,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const currencyById = new Map(accounts.map((account) => [account.id, account.currency]));
     const next = reusePaybackRows(
       paybackRowsRef.current,
-      buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+      perfSpan('payback_rows', () =>
+        buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+      ),
     ) as TransactionWithRelations[];
     paybackRowsRef.current = next.length === 0 ? EMPTY_PAYBACK_ROWS : next;
     return paybackRowsRef.current;
