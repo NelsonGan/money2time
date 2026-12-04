@@ -215,14 +215,27 @@ export function estimateTax(
       .reduce((total, line) => total + roundMoney(claimedByLine.get(line.key) ?? 0), 0);
   const employmentExpenses = Math.min(income.salary, rawSum('employment_expense'));
   const employmentNet = Math.max(0, income.salary - employmentExpenses);
-  const businessNet = Math.max(0, rawSum('business_income') - rawSum('business_expense'));
+  // A business loss comes off the year's other income (Malaysia: ITA 1967
+  // s44(2); Singapore: IRAS, a trade loss against other income of the same
+  // YA), down to nothing, never into a spouse's income on a joint return. A
+  // rental loss does not, so it stops at 0.
+  const businessNet = rawSum('business_income') - rawSum('business_expense');
   const rentalNet = Math.max(0, rawSum('rental_income') - rawSum('rental_expense'));
+  const spouseIncome = rules.joint ? income.spouse : 0;
   const grossAggregateIncome =
-    income.salary + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
+    Math.max(0, income.salary + businessNet + rentalNet + income.other) + spouseIncome;
   const aggregateIncome =
-    employmentNet + businessNet + rentalNet + income.other + (rules.joint ? income.spouse : 0);
-  const hasIncome = grossAggregateIncome > 0;
-  const earnedIncome = employmentNet + businessNet;
+    Math.max(0, employmentNet + businessNet + rentalNet + income.other) + spouseIncome;
+  // Any income entered, before losses: a loss that cancels the salary still
+  // leaves an estimate (and the refund of the tax withheld from it).
+  const hasIncome =
+    income.salary +
+      rawSum('business_income') +
+      rawSum('rental_income') +
+      income.other +
+      spouseIncome >
+    0;
+  const earnedIncome = Math.max(0, employmentNet + businessNet);
   const lines = allocateLines(rules, claimedByLine, hasIncome ? earnedIncome : undefined);
   const automaticReliefs = sumOf(lines, ['auto']);
   const claimedReliefs = sumOf(lines, ['statement', 'expense']);
@@ -253,7 +266,7 @@ export function estimateTax(
     );
 
   const actual = taxSteps(rules, totalIncome, reliefs, rebateClaims, spouseRebate(true));
-  const withoutEarnedIncome = income.salary + businessNet;
+  const withoutEarnedIncome = Math.max(0, income.salary + businessNet);
   const withoutLines =
     employmentExpenses > 0
       ? allocateLines(rules, new Map(), hasIncome ? withoutEarnedIncome : undefined)

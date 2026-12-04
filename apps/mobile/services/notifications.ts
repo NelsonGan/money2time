@@ -92,6 +92,8 @@ export async function scheduleBillDueReminders(
   _reminders: readonly BillDueReminderRequest[],
 ): Promise<void> {}
 
+export async function cancelBillDueReminders(): Promise<void> {}
+
 export async function cancelAllNotifications(): Promise<void> {}
 
 export async function fireTestNotification(
