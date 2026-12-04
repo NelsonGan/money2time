@@ -279,6 +279,14 @@ describe('estimate', () => {
     });
     expect(wiped.aggregateIncome).toBe(0);
     expect(wiped.tax).toBe(0);
+    // Still an estimate: the PCB withheld from the salary comes back.
+    const refund = estimateTax(rules, new Map([['business_expense', 80_000]]), {
+      ...EMPTY_INCOME,
+      salary: 60_000,
+      withheld: 3_000,
+    });
+    expect(refund.hasIncome).toBe(true);
+    expect(refund.balance).toBe(-3_000);
   });
 
   it('says there is nothing to estimate from without income', () => {

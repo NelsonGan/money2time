@@ -47,11 +47,12 @@ export function canBulkChangeAccount(transaction: BulkEditTarget | undefined): b
  * The account-currency value of an entry a bulk edit moves to another account
  * (null when the entry is in that account's currency). Between two accounts in
  * the same currency the charge is unchanged, so the value it was saved with
- * stays; only a move into another currency converts, at today's rate.
+ * stays; a move into another currency, or from an unknown one (no account),
+ * converts at today's rate.
  */
 export function accountAmountAfterMove(
   entry: Pick<Transaction, 'amount' | 'currency' | 'accountAmount'>,
-  fromCurrency: string,
+  fromCurrency: string | null,
   toCurrency: string,
   convertTo: (amount: number, from: string, to: string) => number,
 ): number | null {

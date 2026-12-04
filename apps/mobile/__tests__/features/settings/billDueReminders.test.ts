@@ -170,9 +170,37 @@ describe('syncBillDueReminders', () => {
     await syncBillDueReminders('shared', [], false);
     expect(mockCancelAll).toHaveBeenCalledTimes(1);
     expect(mockSchedule).toHaveBeenCalledTimes(1);
-    // Turned back on: the open ledger schedules again.
+  });
+
+  it("restores the other ledgers' reminders when the setting is back on", async () => {
+    const { syncBillDueReminders } = load();
+    // Still ahead whenever the test runs: only reminders still ahead come back.
+    const ahead = { ...reminder, remindAt: new Date(2099, 0, 14, BILL_DUE_REMINDER_HOUR) };
+    await syncBillDueReminders('main', [ahead], true);
+    await syncBillDueReminders('shared', [], true);
+    await syncBillDueReminders('shared', [], false);
+    mockSchedule.mockClear();
+    // Back on while "shared" is open: "main" (not open) gets its reminder back.
+    await syncBillDueReminders('shared', [], true);
+    expect(mockSchedule).toHaveBeenCalledWith('main', [
+      expect.objectContaining({ accountId: 'visa', date: ahead.remindAt }),
+    ]);
+    const calls = mockSchedule.mock.calls.length;
+    // Opening "main" later finds it already scheduled.
+    await syncBillDueReminders('main', [ahead], true);
+    expect(mockSchedule).toHaveBeenCalledTimes(calls);
+  });
+
+  it("cancels only a deleted ledger's reminders", async () => {
+    const { cancelLedgerBillDueReminders, syncBillDueReminders } = load();
     await syncBillDueReminders('main', [reminder], true);
-    expect(mockSchedule).toHaveBeenCalledTimes(2);
+    await syncBillDueReminders('trip', [reminder], true);
+    await cancelLedgerBillDueReminders('trip');
+    expect(mockCancelAll).not.toHaveBeenCalled();
+    expect(mockSchedule).toHaveBeenLastCalledWith('trip', []);
+    // The open ledger keeps its reminder: nothing to schedule again.
+    await syncBillDueReminders('main', [reminder], true);
+    expect(mockSchedule).toHaveBeenCalledTimes(3);
   });
 
   it('waits for permission before scheduling, and schedules once it is granted', async () => {

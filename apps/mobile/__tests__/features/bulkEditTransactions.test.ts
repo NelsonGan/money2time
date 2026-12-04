@@ -66,6 +66,10 @@ describe('accountAmountAfterMove', () => {
     );
   });
 
+  it('converts an entry that had no account, whose saved value has no known currency', () => {
+    expect(accountAmountAfterMove(charge, null, 'MYR', toMyr)).toBe(420);
+  });
+
   it("needs no value in the entry's own currency", () => {
     expect(accountAmountAfterMove(charge, 'MYR', 'USD', toMyr)).toBeNull();
   });

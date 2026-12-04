@@ -226,7 +226,15 @@ export function estimateTax(
     Math.max(0, income.salary + businessNet + rentalNet + income.other) + spouseIncome;
   const aggregateIncome =
     Math.max(0, employmentNet + businessNet + rentalNet + income.other) + spouseIncome;
-  const hasIncome = grossAggregateIncome > 0;
+  // Any income entered, before losses: a loss that cancels the salary still
+  // leaves an estimate (and the refund of the tax withheld from it).
+  const hasIncome =
+    income.salary +
+      rawSum('business_income') +
+      rawSum('rental_income') +
+      income.other +
+      spouseIncome >
+    0;
   const earnedIncome = Math.max(0, employmentNet + businessNet);
   const lines = allocateLines(rules, claimedByLine, hasIncome ? earnedIncome : undefined);
   const automaticReliefs = sumOf(lines, ['auto']);

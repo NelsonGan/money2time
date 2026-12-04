@@ -125,8 +125,8 @@ import {
   NO_REIMBURSEMENT,
 } from '~/features/reimbursements/lib/reimbursementMath';
 import {
+  cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
-  syncBillDueReminders,
 } from '~/features/settings/billDueReminders';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
@@ -4392,14 +4392,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           (effectiveType === 'expense' || effectiveType === 'income')
         ) {
           const currencyOf = (accountId: string | null) =>
-            (accountId ? accounts.find((a) => a.id === accountId)?.currency : null) ??
-            reportingCurrencyRef.current;
+            (accountId ? accounts.find((a) => a.id === accountId)?.currency : null) ?? null;
           normalizedInput = {
             ...normalizedInput,
             accountAmount: accountAmountAfterMove(
               currentTransaction,
+              // Unknown for an entry with no account: its saved value is then
+              // in no particular currency, so it is converted.
               currencyOf(currentTransaction.accountId),
-              currencyOf(normalizedInput.accountId),
+              currencyOf(normalizedInput.accountId) ?? reportingCurrencyRef.current,
               (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
             ),
           };
@@ -8496,7 +8497,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // still uses them (copied accounts share their logos).
         runDeferredWrite(() => runUserAssetGc());
         // Its cards' bill reminders go with it.
-        syncBillDueReminders(ledgerId, [], false).catch((error: unknown) =>
+        cancelLedgerBillDueReminders(ledgerId).catch((error: unknown) =>
           reportError(error, { scope: 'notifications' }),
         );
         void trackEvent(AnalyticsEvents.LEDGER_DELETED);
