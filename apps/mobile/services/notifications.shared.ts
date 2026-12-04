@@ -39,6 +39,8 @@ export const MONTHLY_REVIEW_ID = 'm2t-monthly-review';
 export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
+/** Opens Tax Relief (its reminders). */
+export const TAX_RELIEF_URL = 'money2time://tax-relief';
 /**
  * Card bill reminders are one notification per card,
  * `m2t-bill-due-<ledgerId>:<accountId>`. A sync sees only the open ledger's

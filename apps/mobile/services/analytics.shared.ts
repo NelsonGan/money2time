@@ -167,6 +167,9 @@ export const POSTHOG_EVENTS = {
 
   // A Pro-only personalization people choose deliberately.
   APP_ICON_CHANGED: 'App Icon Changed',
+
+  // Demand for a country Tax Relief does not support yet: which to build next.
+  TAX_COUNTRY_REQUESTED: 'Tax Country Requested',
 } as const;
 
 /** Per-use product telemetry and data maintenance, which only GA4 receives. */
@@ -222,6 +225,12 @@ export const GA4_ONLY_EVENTS = {
   REIMBURSEMENT_COUNT_SETTING_CHANGED: 'Reimbursement Count Setting Changed',
   /** The pending reimbursements were exported as a spreadsheet to share. */
   REIMBURSEMENTS_EXPORTED: 'Reimbursements Exported',
+
+  // Tax Relief
+  TAX_PROFILE_CREATED: 'Tax Profile Created',
+  TAX_CLAIMS_ADDED: 'Tax Claims Added',
+  TAX_RECEIPT_SNAPPED: 'Tax Receipt Snapped',
+  TAX_RETURN_FILED: 'Tax Return Filed',
 
   // Accounts
   ACCOUNT_CREATED: 'Account Created',
@@ -393,6 +402,7 @@ const FEATURE_BY_EVENT = {
   [GA4_ONLY_EVENTS.RECEIPT_SPLIT_SAVED]: 'split_by_item',
   [POSTHOG_EVENTS.SETTLE_UP_RECEIPT_SHARED]: 'settle_up_share',
   [GA4_ONLY_EVENTS.REIMBURSEMENT_FLAGGED]: 'reimbursements',
+  [GA4_ONLY_EVENTS.TAX_PROFILE_CREATED]: 'tax_relief',
   [GA4_ONLY_EVENTS.RECURRING_RULE_CREATED]: 'recurring',
   [GA4_ONLY_EVENTS.INSTALMENT_PLAN_CREATED]: 'instalments',
   [GA4_ONLY_EVENTS.GOAL_CREATED]: 'goals',

@@ -169,6 +169,13 @@ import {
 import { WebDashboardScreen } from '~/features/settings/screens/WebDashboardScreen';
 import { useOpenLedgerSharedAndActive } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { JoinLedgerScreen } from '~/features/sharedLedgers/screens/JoinLedgerScreen';
+import { TaxChecklistScreen } from '~/features/taxRelief/screens/TaxChecklistScreen';
+import { TaxClaimPickerScreen } from '~/features/taxRelief/screens/TaxClaimPickerScreen';
+import { TaxGroupScreen } from '~/features/taxRelief/screens/TaxGroupScreen';
+import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
+import { TaxLineScreen } from '~/features/taxRelief/screens/TaxLineScreen';
+import { TaxProfileSetupScreen } from '~/features/taxRelief/screens/TaxProfileSetupScreen';
+import { TaxReliefScreen } from '~/features/taxRelief/screens/TaxReliefScreen';
 import { TransactionEditorScreen } from '~/features/transactions/components';
 import { QuickAddWarmup } from '~/features/transactions/components/QuickAddWarmup';
 import { ReceiptCameraSheet } from '~/features/transactions/components/ReceiptCameraSheet';
@@ -316,6 +323,7 @@ const TAB_PRELOAD_ORDER: MainTab[] = [
   'reimbursements',
   'receipts',
   'settleUp',
+  'taxRelief',
 ];
 const TAB_PRELOAD_START_DELAY_MS = 800;
 const TAB_PRELOAD_GAP_MS = 300;
@@ -378,6 +386,7 @@ const MemoReimbursementsScreen = React.memo(ReimbursementsScreen);
 const MemoInstalmentPlansScreen = React.memo(InstalmentPlansScreen);
 const MemoReceiptsScreen = React.memo(ReceiptsScreen);
 const MemoSettleUpScreen = React.memo(SettleUpScreen);
+const MemoTaxReliefScreen = React.memo(TaxReliefScreen);
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -1498,6 +1507,16 @@ function MainShellScreen({
             shouldPreload={preloadedTabs.has('reimbursements')}
           >
             <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
+          </MountedTab>
+        ) : null}
+        {hostsTab('taxRelief') ? (
+          <MountedTab
+            name="taxRelief"
+            resetKey={settings.activeLedgerId}
+            active={activeTab === 'taxRelief'}
+            shouldPreload={preloadedTabs.has('taxRelief')}
+          >
+            <MemoTaxReliefScreen />
           </MountedTab>
         ) : null}
         {hostsTab('receipts') ? (
@@ -2680,6 +2699,56 @@ function AddAlbumTransactionsRouteScreen({
   );
 }
 
+function TaxProfileSetupRouteScreen({ route, navigation }: RootStackRouteProps<'TaxProfileSetup'>) {
+  return (
+    <TaxProfileSetupScreen
+      profileId={route.params?.profileId}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxLineRouteScreen({ route, navigation }: RootStackRouteProps<'TaxLine'>) {
+  return (
+    <TaxLineScreen
+      profileId={route.params.profileId}
+      lineKey={route.params.lineKey}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxGroupRouteScreen({ route, navigation }: RootStackRouteProps<'TaxGroup'>) {
+  return (
+    <TaxGroupScreen
+      profileId={route.params.profileId}
+      groupKey={route.params.groupKey}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxClaimPickerRouteScreen({ route, navigation }: RootStackRouteProps<'TaxClaimPicker'>) {
+  return (
+    <TaxClaimPickerScreen
+      profileId={route.params.profileId}
+      lineKey={route.params.lineKey}
+      suggestedOnly={route.params.suggestedOnly}
+      onClose={() => navigation.goBack()}
+    />
+  );
+}
+
+function TaxIncomeRouteScreen({ route, navigation }: RootStackRouteProps<'TaxIncome'>) {
+  return <TaxIncomeScreen profileId={route.params.profileId} onClose={() => navigation.goBack()} />;
+}
+
+function TaxChecklistRouteScreen({ route, navigation }: RootStackRouteProps<'TaxChecklist'>) {
+  return (
+    <TaxChecklistScreen profileId={route.params.profileId} onClose={() => navigation.goBack()} />
+  );
+}
+
 function ProPaywallRouteScreen({ route, navigation }: RootStackRouteProps<'ProPaywall'>) {
   return (
     <ProPaywallScreen
@@ -3581,6 +3650,12 @@ function AppContent() {
             />
             <RootStack.Screen name="InsightsDrilldown" component={InsightsDrilldownRouteScreen} />
             <RootStack.Screen name="RecurringEditor" component={RecurringEditorRouteScreen} />
+            <RootStack.Screen name="TaxProfileSetup" component={TaxProfileSetupRouteScreen} />
+            <RootStack.Screen name="TaxLine" component={TaxLineRouteScreen} />
+            <RootStack.Screen name="TaxGroup" component={TaxGroupRouteScreen} />
+            <RootStack.Screen name="TaxClaimPicker" component={TaxClaimPickerRouteScreen} />
+            <RootStack.Screen name="TaxIncome" component={TaxIncomeRouteScreen} />
+            <RootStack.Screen name="TaxChecklist" component={TaxChecklistRouteScreen} />
             <RootStack.Screen name="ProPaywall" component={ProPaywallRouteScreen} />
           </RootStack.Navigator>
         </SplitBillSessionProvider>

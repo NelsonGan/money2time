@@ -136,6 +136,11 @@ export const NAV_TAB_META: Record<TabName, NavTabMeta> = {
     activeIcon: 'settings/settle-up',
     labelKey: 'nav.tab_settle_up',
   },
+  taxRelief: {
+    icon: 'settings/tax-relief',
+    activeIcon: 'settings/tax-relief',
+    labelKey: 'nav.tab_tax_relief',
+  },
 };
 
 /** Keep page labels even when home replaces the page's glyph. */

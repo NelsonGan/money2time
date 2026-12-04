@@ -1,0 +1,442 @@
+import {
+  DEFAULT_MALAYSIA_ANSWERS,
+  type MalaysiaAnswers,
+  parseMalaysiaAnswers,
+} from '~/features/taxRelief/countries/malaysia/answers';
+import { malaysiaFiling } from '~/features/taxRelief/countries/malaysia/filing';
+import { childReliefAmount, malaysiaRules } from '~/features/taxRelief/countries/malaysia/rules';
+import { YA2026 } from '~/features/taxRelief/countries/malaysia/years/ya2026';
+import { YA2027 } from '~/features/taxRelief/countries/malaysia/years/ya2027';
+import { claimValue, transactionValueIn } from '~/features/taxRelief/lib/claimMath';
+import {
+  allocateLines,
+  EMPTY_INCOME,
+  estimateTax,
+  parseIncome,
+  type TaxIncomeFigures,
+  taxSavingFor,
+} from '~/features/taxRelief/lib/estimate';
+import { parseTaxAmount } from '~/features/taxRelief/lib/format';
+import { overviewEntries } from '~/features/taxRelief/lib/overview';
+import { taxReminders } from '~/features/taxRelief/lib/reminders';
+import { taxOnIncome } from '~/features/taxRelief/lib/rules';
+import type { TaxProfile } from '~/features/taxRelief/types';
+
+const answers = (patch: Partial<MalaysiaAnswers> = {}): MalaysiaAnswers => ({
+  ...DEFAULT_MALAYSIA_ANSWERS,
+  ...patch,
+});
+const income = (patch: Partial<TaxIncomeFigures>): TaxIncomeFigures => ({
+  ...EMPTY_INCOME,
+  ...patch,
+});
+const keys = (a: MalaysiaAnswers, table = YA2026) =>
+  malaysiaRules(table, a).lines.map((line) => line.key);
+
+describe('Malaysian rate bands', () => {
+  it('matches LHDN cumulative tax at each band top (YA2026)', () => {
+    expect(taxOnIncome(5_000, YA2026.bands)).toBe(0);
+    expect(taxOnIncome(35_000, YA2026.bands)).toBe(600);
+    expect(taxOnIncome(70_000, YA2026.bands)).toBe(3_700);
+    expect(taxOnIncome(100_000, YA2026.bands)).toBe(9_400);
+    expect(taxOnIncome(400_000, YA2026.bands)).toBe(84_400);
+    expect(taxOnIncome(2_000_000, YA2026.bands)).toBe(528_400);
+  });
+
+  it('applies the Budget 2027 cuts (YA2027)', () => {
+    expect(taxOnIncome(100_000, YA2027.bands)).toBe(9_100);
+    expect(taxOnIncome(150_000, YA2027.bands)).toBe(21_100);
+    expect(taxOnIncome(2_000_000, YA2027.bands)).toBe(547_600);
+  });
+
+  it('reproduces the worked example: RM100k income, RM20k (YA2026) / RM23k (YA2027) reliefs', () => {
+    expect(taxOnIncome(80_000, YA2026.bands)).toBe(5_600);
+    expect(taxOnIncome(77_000, YA2027.bands)).toBe(4_960);
+  });
+});
+
+describe('which lines a profile gets', () => {
+  it('gives a single salaried person the individual relief and the common lines', () => {
+    const lineKeys = keys(answers());
+    expect(lineKeys).toContain('individual');
+    expect(lineKeys).toEqual(
+      expect.arrayContaining(['lifestyle', 'sports', 'medical_serious', 'epf', 'donations']),
+    );
+    expect(lineKeys).not.toEqual(
+      expect.arrayContaining(['spouse', 'children', 'childcare', 'business_income', 'zakat']),
+    );
+  });
+
+  it('claims a spouse with no income, or under joint assessment, but not a working one', () => {
+    expect(keys(answers({ marital: 'married', spouseIncome: 'none' }))).toContain('spouse');
+    expect(
+      keys(answers({ marital: 'married', spouseIncome: 'has_income', assessment: 'joint' })),
+    ).toContain('spouse');
+    expect(keys(answers({ marital: 'married', spouseIncome: 'has_income' }))).not.toContain(
+      'spouse',
+    );
+  });
+
+  it('adds childcare for a child of 12 or under, and breastfeeding for one of 2 or under', () => {
+    const toddler = answers({
+      children: { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 1 },
+      youngestChild: 'upTo2',
+    });
+    expect(keys(toddler)).toEqual(expect.arrayContaining(['childcare', 'breastfeeding']));
+    const tween = answers({
+      children: { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 1 },
+      youngestChild: 'upTo12',
+    });
+    expect(keys(tween)).toContain('childcare');
+    expect(keys(tween)).not.toContain('breastfeeding');
+  });
+
+  it('tracks business and rental lines, and files Form B only with business income', () => {
+    const rules = malaysiaRules(YA2026, answers({ incomeTypes: ['salary', 'business', 'rental'] }));
+    expect(rules.form).toBe('B');
+    expect(rules.lines.map((line) => line.key)).toEqual(
+      expect.arrayContaining([
+        'business_income',
+        'business_expense',
+        'rental_income',
+        'rental_expense',
+      ]),
+    );
+    expect(malaysiaRules(YA2026, answers({ incomeTypes: ['salary', 'rental'] })).form).toBe('BE');
+  });
+
+  it('follows Budget 2027 in YA2027', () => {
+    const rules = malaysiaRules(YA2027, answers());
+    expect(rules.status).toBe('proposed');
+    expect(rules.lines.find((line) => line.key === 'individual')?.autoAmount).toBe(12_000);
+    const lineKeys = rules.lines.map((line) => line.key);
+    expect(lineKeys).toEqual(
+      expect.arrayContaining(['lindung', 'sports_shoes', 'education_tvet', 'education_course']),
+    );
+    expect(lineKeys).not.toContain('upskilling');
+    expect(malaysiaRules(YA2026, answers()).status).toBe('enacted');
+  });
+});
+
+describe('child relief', () => {
+  const children = {
+    under18: 2,
+    preUniversity: 0,
+    higherEducation: 1,
+    disabled: 0,
+    disabledStudying: 1,
+  };
+  it('adds RM2,000 / RM8,000 / RM16,000 per child by tier', () => {
+    expect(childReliefAmount(YA2026, answers({ children }))).toBe(2 * 2_000 + 8_000 + 16_000);
+  });
+  it('halves it when the costs are shared with someone the user does not live with', () => {
+    expect(childReliefAmount(YA2026, answers({ children, childHalfShare: true }))).toBe(14_000);
+  });
+});
+
+describe('caps', () => {
+  it('shares the RM10,000 medical cap, with each line also held to its own limit', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const results = allocateLines(
+      rules,
+      new Map([
+        ['medical_serious', 9_000],
+        ['dental', 1_500],
+        ['checkup', 800],
+      ]),
+    );
+    const byKey = new Map(results.map((result) => [result.line.key, result]));
+    expect(byKey.get('medical_serious')?.allowed).toBe(9_000);
+    expect(byKey.get('dental')?.allowed).toBe(1_000);
+    expect(byKey.get('checkup')?.allowed).toBe(0);
+    expect(byKey.get('checkup')?.remaining).toBe(0);
+    expect(byKey.get('vaccination')?.limit).toBe(0);
+  });
+
+  it('caps EPF at RM4,000 and EPF with life insurance at RM7,000', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const results = allocateLines(
+      rules,
+      new Map([
+        ['epf', 6_000],
+        ['life_insurance', 3_500],
+      ]),
+    );
+    const byKey = new Map(results.map((result) => [result.line.key, result.allowed]));
+    expect(byKey.get('epf')).toBe(4_000);
+    expect(byKey.get('life_insurance')).toBe(3_000);
+  });
+});
+
+describe('estimate', () => {
+  it('turns income, reliefs and PCB into a refund', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['epf', 4_000],
+        ['lifestyle', 2_000],
+      ]),
+      income({ salary: 100_000, withheld: 9_000 }),
+    );
+    expect(estimate.reliefs).toBe(15_000);
+    expect(estimate.chargeableIncome).toBe(85_000);
+    expect(estimate.tax).toBe(3_700 + 0.19 * 15_000);
+    expect(estimate.balance).toBe(estimate.tax - 9_000);
+    expect(estimate.balance).toBeLessThan(0);
+    // Without the RM6,000 claimed: chargeable RM91,000.
+    expect(estimate.taxSaved).toBe(taxOnIncome(91_000, YA2026.bands) - estimate.tax);
+  });
+
+  it('gives the RM400 rebate at or under RM35,000 chargeable income, twice with a spouse claimed', () => {
+    const single = estimateTax(
+      malaysiaRules(YA2026, answers()),
+      new Map(),
+      income({ salary: 44_000 }),
+    );
+    expect(single.chargeableIncome).toBe(35_000);
+    expect(single.taxPayable).toBe(200);
+    const married = estimateTax(
+      malaysiaRules(YA2026, answers({ marital: 'married', spouseIncome: 'none' })),
+      new Map(),
+      income({ salary: 48_000 }),
+    );
+    expect(married.chargeableIncome).toBe(35_000);
+    expect(married.taxPayable).toBe(0);
+  });
+
+  it('caps donations at 10% of income and zakat at the tax', () => {
+    const rules = malaysiaRules(YA2026, answers({ zakat: true }));
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['donations', 9_000],
+        ['zakat', 50_000],
+      ]),
+      income({ salary: 60_000 }),
+    );
+    expect(estimate.donations).toBe(6_000);
+    expect(estimate.taxPayable).toBe(0);
+  });
+
+  it('nets business and rental expenses off their income', () => {
+    const rules = malaysiaRules(YA2026, answers({ incomeTypes: ['business', 'rental'] }));
+    const estimate = estimateTax(
+      rules,
+      new Map([
+        ['business_income', 18_400],
+        ['business_expense', 4_250],
+        ['rental_income', 12_000],
+        ['rental_expense', 15_000],
+      ]),
+      EMPTY_INCOME,
+    );
+    expect(estimate.businessNet).toBe(14_150);
+    expect(estimate.rentalNet).toBe(0);
+    expect(estimate.aggregateIncome).toBe(14_150);
+  });
+
+  it('says there is nothing to estimate from without income', () => {
+    expect(estimateTax(malaysiaRules(YA2026, answers()), new Map(), EMPTY_INCOME).hasIncome).toBe(
+      false,
+    );
+  });
+});
+
+describe('filing', () => {
+  it('files Form BE by 30 April and Form B by 30 June the next year', () => {
+    expect(malaysiaFiling(2026, answers())).toMatchObject({
+      form: 'BE',
+      dueDate: '2027-04-30',
+      graceDate: '2027-05-15',
+      schedule: [],
+    });
+    expect(malaysiaFiling(2026, answers({ incomeTypes: ['business'] }))).toMatchObject({
+      form: 'B',
+      dueDate: '2027-06-30',
+      graceDate: '2027-07-15',
+    });
+  });
+
+  it('lists CP500 instalments and CP502 revisions for rental or business income', () => {
+    const { schedule } = malaysiaFiling(2026, answers({ incomeTypes: ['rental'] }));
+    expect(schedule.map((deadline) => deadline.date)).toEqual([
+      '2026-03-01',
+      '2026-05-01',
+      '2026-06-30',
+      '2026-07-01',
+      '2026-09-01',
+      '2026-10-31',
+      '2026-11-01',
+      '2027-01-01',
+    ]);
+  });
+});
+
+describe('stored values', () => {
+  it('reads unknown or missing answers as defaults', () => {
+    expect(parseMalaysiaAnswers({})).toEqual(DEFAULT_MALAYSIA_ANSWERS);
+    expect(
+      parseMalaysiaAnswers({ marital: 'complicated', children: { under18: -2, preUniversity: 3 } }),
+    ).toMatchObject({ marital: 'single', children: { under18: 0, preUniversity: 3 } });
+    expect(parseIncome({ salary: 5_000, withheld: 'x', confirmed: true })).toEqual({
+      ...EMPTY_INCOME,
+      salary: 5_000,
+      confirmed: true,
+    });
+  });
+
+  it('values an entry in the profile currency from its own or frozen amounts', () => {
+    const base = {
+      amount: 50,
+      currency: 'MYR',
+      reportingCurrency: null,
+      reportingAmount: null,
+      accountAmount: null,
+    };
+    expect(transactionValueIn(base, 'MYR')).toBe(50);
+    expect(
+      transactionValueIn(
+        { ...base, currency: 'SGD', reportingCurrency: 'MYR', reportingAmount: 170 },
+        'MYR',
+      ),
+    ).toBe(170);
+    expect(transactionValueIn({ ...base, currency: 'SGD', accountAmount: 165 }, 'MYR', 'MYR')).toBe(
+      165,
+    );
+    expect(transactionValueIn({ ...base, currency: 'SGD' }, 'MYR')).toBeNull();
+    expect(claimValue({ amount: 20, transactionId: 't' }, () => 50)).toBe(20);
+    expect(claimValue({ amount: null, transactionId: 't' }, () => 50)).toBe(50);
+    expect(claimValue({ amount: null, transactionId: 'gone' }, () => undefined)).toBeNull();
+  });
+});
+
+describe('review fixes', () => {
+  it('counts the tax a relief saves after rebates (crossing the RM400 rebate threshold)', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const income45k = income({ salary: 45_000 });
+    const estimate = estimateTax(rules, new Map(), income45k);
+    expect(estimate.chargeableIncome).toBe(36_000);
+    // RM1,000 more relief takes chargeable income to RM35,000: the rebate applies.
+    expect(taxSavingFor(rules, estimate, income45k, 'lifestyle', 1_000)).toBe(
+      estimate.taxPayable - 200,
+    );
+    // Already wiped out by the rebate: nothing more to save.
+    const income30k = income({ salary: 30_000 });
+    expect(
+      taxSavingFor(rules, estimateTax(rules, new Map(), income30k), income30k, 'lifestyle', 1_000),
+    ).toBe(0);
+  });
+
+  it('only halves child relief and adds a disabled spouse’s equipment for the right marital status', () => {
+    const children = { ...DEFAULT_MALAYSIA_ANSWERS.children, under18: 2 };
+    expect(
+      childReliefAmount(YA2026, answers({ marital: 'married', children, childHalfShare: true })),
+    ).toBe(4_000);
+    expect(keys(answers({ marital: 'single', spouseDisabled: true }))).not.toContain(
+      'disability_equipment',
+    );
+  });
+
+  it('adds the spouse’s income under joint assessment only', () => {
+    const joint = malaysiaRules(
+      YA2026,
+      answers({ marital: 'married', spouseIncome: 'has_income', assessment: 'joint' }),
+    );
+    const separate = malaysiaRules(YA2026, answers({ marital: 'married' }));
+    const figures = income({ salary: 50_000, spouse: 30_000 });
+    expect(estimateTax(joint, new Map(), figures).aggregateIncome).toBe(80_000);
+    expect(estimateTax(separate, new Map(), figures).aggregateIncome).toBe(50_000);
+  });
+
+  it('reads typed amounts with a decimal comma or thousands separators', () => {
+    expect(parseTaxAmount('5000,50')).toBe(5000.5);
+    expect(parseTaxAmount('84,000')).toBe(84_000);
+    expect(parseTaxAmount('84,000.25')).toBe(84_000.25);
+    expect(parseTaxAmount('1.234,5')).toBe(1234.5);
+    expect(parseTaxAmount('abc')).toBe(0);
+  });
+
+  it('never counts part of an entry for more than the entry', () => {
+    expect(claimValue({ amount: 500, transactionId: 't' }, () => 120)).toBe(120);
+    expect(claimValue({ amount: 80, transactionId: null }, () => 120)).toBe(80);
+  });
+});
+
+describe('overview rows', () => {
+  const activity = (items: Record<string, number> = {}, found: Record<string, number> = {}) => ({
+    items: (key: string) => items[key] ?? 0,
+    found: (key: string) => found[key] ?? 0,
+    missingReceipt: () => false,
+  });
+
+  it('shows lines sharing a limit as one row, and keeps rarely used ones for later', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const { main, more } = overviewEntries(
+      allocateLines(rules, new Map([['dental', 300]])),
+      rules.groups,
+      activity({ dental: 1 }),
+    );
+    const medical = main.find((entry) => entry.key === 'medical');
+    expect(medical).toMatchObject({ kind: 'group', used: 300, cap: 10_000, items: 1 });
+    expect(main.some((entry) => entry.key === 'dental')).toBe(false);
+    expect(more.map((entry) => entry.key)).toEqual(expect.arrayContaining(['prs', 'sspn']));
+    // The automatic section comes last; business lives on the income page.
+    expect(main[main.length - 1]?.section).toBe('automatic');
+    expect(main.some((entry) => entry.section === 'business')).toBe(false);
+  });
+
+  it('brings a rarely used line forward once it has a likely entry', () => {
+    const rules = malaysiaRules(YA2026, answers());
+    const { main } = overviewEntries(
+      allocateLines(rules, new Map()),
+      rules.groups,
+      activity({}, { tourism: 2 }),
+    );
+    expect(main.find((entry) => entry.key === 'tourism')?.found).toBe(2);
+  });
+});
+
+describe('reminders', () => {
+  const profile = (patch: Partial<TaxProfile> = {}): TaxProfile => ({
+    id: 'p1',
+    country: 'MY',
+    year: 2026,
+    name: 'Me',
+    answers: { ...DEFAULT_MALAYSIA_ANSWERS },
+    income: {},
+    filedAt: null,
+    sortOrder: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    ...patch,
+  });
+
+  it('plans the year-end nudge, filing season and due reminders for a return still to file', () => {
+    const plan = taxReminders([profile()], '2026-11-15');
+    expect(plan.map((reminder) => [reminder.kind, reminder.day])).toEqual([
+      ['year_end', '2026-12-01'],
+      ['season', '2027-03-01'],
+      ['due', '2027-04-16'],
+      ['due', '2027-04-27'],
+    ]);
+    expect(plan[0]?.params).toMatchObject({ year: 'YA2026', name: 'Me' });
+  });
+
+  it('adds instalment reminders for business or rental income, and none once filed', () => {
+    const rental = profile({ answers: { ...DEFAULT_MALAYSIA_ANSWERS, incomeTypes: ['rental'] } });
+    expect(
+      taxReminders([rental], '2026-01-01').filter((reminder) => reminder.kind === 'deadline'),
+    ).toHaveLength(8);
+    expect(taxReminders([profile({ filedAt: '2027-04-01T00:00:00.000Z' })], '2026-01-01')).toEqual(
+      [],
+    );
+  });
+
+  it('keeps only future dates, soonest first, and at most the limit', () => {
+    const plan = taxReminders([profile(), profile({ id: 'p2', year: 2027 })], '2027-03-02', 3);
+    expect(plan).toHaveLength(3);
+    expect(plan.every((reminder) => reminder.day > '2027-03-02')).toBe(true);
+    expect(plan[0]?.id).toBe('m2t-tax-p1-due-14');
+  });
+});

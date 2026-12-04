@@ -33,6 +33,7 @@ export const LEDGER_ROOT_SYNC_TABLES: ReadonlySet<SyncTable> = new Set<SyncTable
   'budget_templates',
   'monthly_budgets',
   'ledger_profiles',
+  'tax_profiles',
   // A shared album's group: `ledger_id` holds the group's id (the album's
   // id), so its rows route to the group's own database. No ledger has that id.
   ...GROUP_SYNC_TABLES,
@@ -47,6 +48,7 @@ export const LEDGER_CHILD_SYNC_TABLES: Readonly<Partial<Record<SyncTable, [strin
   monthly_budget_categories: ['budget_id', 'monthly_budgets'],
   receipt_split_items: ['receipt_split_id', 'receipt_splits'],
   receipt_split_item_shares: ['receipt_split_id', 'receipt_splits'],
+  tax_claims: ['profile_id', 'tax_profiles'],
 };
 
 /** Whether rows of `table` can belong to a ledger (and so to a shared one). */

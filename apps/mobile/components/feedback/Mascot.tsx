@@ -38,6 +38,7 @@ export type MascotName =
   | 'laptop'
   | 'atm'
   | 'relaxing'
+  | 'tax-relief'
   // pro plans
   | 'premium-monthly'
   | 'premium-yearly'
@@ -75,6 +76,7 @@ const SOURCES: Record<MascotName, number> = {
   laptop: require('../../assets/mascots/laptop.png'),
   atm: require('../../assets/mascots/atm.png'),
   relaxing: require('../../assets/mascots/relaxing.png'),
+  'tax-relief': require('../../assets/mascots/tax-relief.png'),
   'premium-monthly': require('../../assets/mascots/premium-monthly.png'),
   'premium-yearly': require('../../assets/mascots/premium-yearly.png'),
   'premium-lifetime': require('../../assets/mascots/premium-lifetime.png'),

@@ -111,6 +111,16 @@ export type RootStackParamList = {
   /** `group`: New Group, a shared album (the Albums page's Groups tab). */
   CreateAlbum: { initialTransactionIds?: string[]; group?: boolean } | undefined;
   AlbumDetail: { albumId: string };
+  /** Tax Relief: set up a profile, or edit one's answers. */
+  TaxProfileSetup: { profileId?: string } | undefined;
+  /** One line of a tax profile (a relief, income or expense line). */
+  TaxLine: { profileId: string; lineKey: string };
+  /** Reliefs sharing one limit (the medical reliefs). */
+  TaxGroup: { profileId: string; groupKey: string };
+  /** Picks the year's transactions to claim on a line. */
+  TaxClaimPicker: { profileId: string; lineKey: string; suggestedOnly?: boolean };
+  TaxIncome: { profileId: string };
+  TaxChecklist: { profileId: string };
   EditAlbumTransactions: { albumId: string };
   AddAlbumTransactions: { albumId: string };
   EditAlbumDetails: { albumId: string };

@@ -27,6 +27,7 @@ const LEDGER_CHILD_TABLES = [
   ['receipt_splits', 'transaction_id', 'transactions'],
   ['budget_template_categories', 'template_id', 'budget_templates'],
   ['monthly_budget_categories', 'budget_id', 'monthly_budgets'],
+  ['tax_claims', 'profile_id', 'tax_profiles'],
 ] as const;
 
 class LedgersRepository {

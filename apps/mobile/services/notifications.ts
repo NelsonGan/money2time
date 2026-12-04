@@ -44,6 +44,11 @@ export async function scheduleTrialReminder(
 
 export async function cancelTrialReminder(): Promise<void> {}
 
+export async function replaceTaxReminders(
+  _prefix: string,
+  _reminders: { id: string; date: Date; title: string; body: string; url: string }[],
+): Promise<void> {}
+
 export async function scheduleDailyCheckin(_hour: number, _minute: number): Promise<void> {}
 
 export async function cancelDailyCheckin(): Promise<void> {}

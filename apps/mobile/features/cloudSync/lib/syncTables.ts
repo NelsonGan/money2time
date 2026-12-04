@@ -31,6 +31,8 @@ export const SYNC_TABLES = [
   'receipt_split_items',
   'receipt_split_item_shares',
   'ledger_profiles',
+  'tax_profiles',
+  'tax_claims',
   'album_members',
   'album_expenses',
   'album_settlements',
@@ -209,6 +211,7 @@ export const MEANINGFUL_ROWS: Readonly<Partial<Record<SyncTable, true | ((row: R
     albums: true,
     items: true,
     budget_templates: true,
+    tax_profiles: true,
     // A balance, a savings goal or a loan; a starter account at zero is not.
     accounts: (row) =>
       row.type === 'goal' || row.type === 'loan' || Number(row.starting_balance ?? 0) !== 0,

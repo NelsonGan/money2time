@@ -5,7 +5,8 @@ name: Web
 # deploying it, and deploys `main` to the money2time-workers-web Worker.
 #
 # The checkout is shallow and holds only apps/web (with .github/, for the
-# action that sets up dependencies, and the app's album rules, for one test):
+# action that sets up dependencies, the app's album rules, for one test, and
+# the app's Tax Relief rules and catalogs, which the dashboard runs as they are):
 # the repository's history is mostly old screenshots, and the mobile app's
 # artwork is hundreds of MB.
 run-name: >-
@@ -20,6 +21,11 @@ on:
       - 'apps/web/**'
       - '.github/workflows/web.yml'
       - '.github/actions/node-deps/**'
+      # The dashboard bundles the app's tax rules, so a change to them
+      # redeploys it.
+      - 'apps/mobile/features/taxRelief/countries/**'
+      - 'apps/mobile/features/taxRelief/lib/**'
+      - 'apps/mobile/features/taxRelief/types.ts'
   pull_request:
     paths:
       - 'apps/web/**'
@@ -29,6 +35,12 @@ on:
       # (`src/lib/album/album.test.ts`), so a change to them runs its tests.
       - 'apps/mobile/features/albums/lib/groupDebts.ts'
       - 'apps/mobile/features/albums/lib/groupPlan.ts'
+      # The Tax relief page runs the app's tax rules (`src/lib/tax/engine.ts`)
+      # and shows its line names (`src/lib/tax/copy.test.ts` checks the copy).
+      - 'apps/mobile/features/taxRelief/countries/**'
+      - 'apps/mobile/features/taxRelief/lib/**'
+      - 'apps/mobile/features/taxRelief/types.ts'
+      - 'apps/mobile/lib/i18n/locales/**'
   workflow_dispatch:
 
 # A newer push to a pull request replaces its older run. Production deploys
@@ -61,10 +73,13 @@ jobs:
           fetch-depth: 1
           # The app's album rules too (a few small files): the website's copy
           # of the debt plan is tested against them (`src/lib/album/album.test.ts`).
+          # And its Tax Relief rules and catalogs, which the dashboard imports.
           sparse-checkout: |
             .github
             apps/web
             apps/mobile/features/albums/lib
+            apps/mobile/features/taxRelief
+            apps/mobile/lib/i18n/locales
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps

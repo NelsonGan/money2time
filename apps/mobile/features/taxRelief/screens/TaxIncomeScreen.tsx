@@ -1,0 +1,314 @@
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ChevronRight, FileText, Lock } from 'lucide-react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
+import { FatButton, InfoTooltipButton, SettingsHeader, Text } from '~/components/ui';
+import { useApp, useTransactions } from '~/context/AppContext';
+import { useIsPro } from '~/context/ProContext';
+import { useProGate } from '~/hooks/useProGate';
+import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
+import type { RootStackParamList } from '~/navigation/rootStack';
+import { currencySymbolForCode } from '~/utils/currency';
+
+import { TaxSectionLabel } from '../components/TaxUi';
+import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
+import { roundMoney, transactionValueIn } from '../lib/claimMath';
+import { estimateTax, type TaxIncomeFigures } from '../lib/estimate';
+import { formatTaxMoney, parseTaxAmount } from '../lib/format';
+import type { TaxLineKind } from '../lib/rules';
+import { inTaxYear, isSalaryEntry } from '../lib/suggest';
+
+type Field = 'salary' | 'withheld' | 'other' | 'instalments' | 'spouse';
+const FIELDS: readonly Field[] = ['salary', 'withheld', 'other', 'instalments', 'spouse'];
+
+interface TaxIncomeScreenProps {
+  profileId: string;
+  onClose: () => void;
+}
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  I18n.t(`tax_relief.income.${key}`, params);
+
+/**
+ * "Income & tax paid": the year's income and the tax already paid, with
+ * business and rental totals from their lines, and the estimate they give.
+ * Until the user saves, salary is prefilled from the year's salary entries.
+ * Going back saves too.
+ */
+export function TaxIncomeScreen({ profileId, onClose }: TaxIncomeScreenProps) {
+  const insets = useSafeAreaInsets();
+  const view = useTaxProfileView(profileId);
+  if (!view) {
+    return (
+      <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+        <SettingsHeader className="px-5 pt-5 pb-3" title={t('title')} onBack={onClose} />
+      </View>
+    );
+  }
+  // Mounted once the profile is loaded, keyed by it: the form starts from it.
+  return <IncomeForm key={view.profile.id} view={view} onClose={onClose} />;
+}
+
+function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => void }) {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const insets = useSafeAreaInsets();
+  const themeColors = useThemeColors();
+  const isPro = useIsPro();
+  const { requirePro } = useProGate();
+  const { updateTaxProfile, getAccountById } = useApp();
+  const { transactions } = useTransactions();
+  const { profile, rules, country, income } = view;
+  const currency = rules.currency;
+  const money = (amount: number) => formatTaxMoney(amount, currency);
+
+  const prefill = useMemo(() => {
+    let salary = 0;
+    let count = 0;
+    for (const entry of transactions) {
+      if (!inTaxYear(entry, profile.year) || !isSalaryEntry(entry)) continue;
+      const accountCurrency = entry.accountId ? getAccountById(entry.accountId)?.currency : null;
+      const value = transactionValueIn(entry, currency, accountCurrency);
+      if (value == null) continue;
+      salary += value;
+      count += 1;
+    }
+    return { salary: roundMoney(salary), count };
+  }, [currency, getAccountById, profile.year, transactions]);
+
+  const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
+  const [draft, setDraft] = useState<Record<Field, string>>(() => {
+    const initial = { ...income, salary: prefilled ? prefill.salary : income.salary };
+    return Object.fromEntries(
+      FIELDS.map((field) => [field, initial[field] ? String(initial[field]) : '']),
+    ) as Record<Field, string>;
+  });
+  const [salaryEdited, setSalaryEdited] = useState(false);
+  const [focused, setFocused] = useState<Field | null>(null);
+  const saved = useRef(false);
+
+  const figures: TaxIncomeFigures = {
+    salary: parseTaxAmount(draft.salary),
+    withheld: parseTaxAmount(draft.withheld),
+    other: parseTaxAmount(draft.other),
+    instalments: parseTaxAmount(draft.instalments),
+    spouse: rules.joint ? parseTaxAmount(draft.spouse) : 0,
+    confirmed: true,
+  };
+  const claimedByLine = new Map(
+    view.estimate.lines.map((result) => [result.line.key, result.claimed] as const),
+  );
+  const estimate = estimateTax(rules, claimedByLine, figures);
+  const lineOf = (kind: TaxLineKind) => rules.lines.find((line) => line.kind === kind);
+  const businessIncome = lineOf('business_income');
+  const businessExpense = lineOf('business_expense');
+  const rentalIncome = lineOf('rental_income');
+  const rentalExpense = lineOf('rental_expense');
+  const hasInstalments = view.filing.schedule.length > 0;
+  const nothingPaid = figures.withheld === 0 && figures.instalments === 0;
+
+  // Leaving saves, by Save, back or a swipe back: nothing typed here is lost.
+  const latest = useRef(figures);
+  latest.current = figures;
+  const persist = useCallback(() => {
+    if (saved.current) return;
+    saved.current = true;
+    updateTaxProfile(profile.id, { income: { ...latest.current } });
+  }, [profile.id, updateTaxProfile]);
+  useEffect(() => navigation.addListener('beforeRemove', persist), [navigation, persist]);
+  const save = () => {
+    persist();
+    onClose();
+  };
+
+  const inputRow = (field: Field, label: string, info?: string, first = false) => {
+    const value = parseTaxAmount(draft[field]);
+    return (
+      <View
+        className={`flex-row items-center gap-3 px-4 py-2.5 ${first ? '' : 'border-t border-border/20'}`}
+      >
+        <View className="flex-1 flex-row items-center gap-1.5">
+          <Text variant="body" className="flex-shrink">
+            {label}
+          </Text>
+          {info ? <InfoTooltipButton title={label} infoTooltip={info} /> : null}
+        </View>
+        <View className="min-w-[120px] flex-row items-center justify-end gap-1 rounded-xl bg-secondary/50 px-3 py-1.5">
+          <Text variant="body" tone="muted">
+            {currencySymbolForCode(currency)}
+          </Text>
+          <TextInput
+            value={focused === field || !value ? draft[field] : value.toLocaleString(I18n.locale)}
+            onChangeText={(text) => {
+              if (field === 'salary') setSalaryEdited(true);
+              setDraft((prev) => ({ ...prev, [field]: text }));
+            }}
+            onFocus={() => setFocused(field)}
+            onBlur={() => setFocused(null)}
+            placeholder="0"
+            placeholderTextColor={themeColors.textMuted}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            className="min-w-[72px] text-right text-[17px] font-semibold"
+            style={{ color: themeColors.text }}
+            accessibilityLabel={label}
+          />
+        </View>
+      </View>
+    );
+  };
+
+  const lineRow = (key: string | undefined, label: string, first = false) => {
+    if (!key) return null;
+    const total = view.resultByLine.get(key)?.claimed ?? 0;
+    const count = view.claimsByLine.get(key)?.length ?? 0;
+    return (
+      <Pressable
+        onPress={() => navigation.navigate('TaxLine', { profileId: profile.id, lineKey: key })}
+        accessibilityRole="button"
+        className={`flex-row items-center gap-3 px-4 py-3 active:opacity-70 ${first ? '' : 'border-t border-border/20'}`}
+      >
+        <Text variant="body" className="flex-1">
+          {label}
+        </Text>
+        <Text variant="body" tone="muted">
+          {`${money(total)} · ${t('entries', { count })}`}
+        </Text>
+        <ChevronRight size={16} color={themeColors.textMuted} />
+      </Pressable>
+    );
+  };
+
+  const totalRow = (label: string, amount: number) => (
+    <View className="flex-row items-center justify-between border-t border-border/20 px-4 py-3">
+      <Text variant="bodyStrong">{label}</Text>
+      <Text variant="bodyStrong">{money(amount)}</Text>
+    </View>
+  );
+
+  const estimateRows: [string, number][] = [
+    [t('total_income'), estimate.aggregateIncome],
+    ...(estimate.donations > 0
+      ? ([[t('donations'), -estimate.donations]] as [string, number][])
+      : []),
+    [t('reliefs'), -estimate.reliefs],
+    [t('chargeable'), estimate.chargeableIncome],
+    [t('tax'), estimate.tax],
+    ...(estimate.rebates > 0 ? ([[t('rebates'), -estimate.rebates]] as [string, number][]) : []),
+    ...(nothingPaid ? [] : ([[t('already_paid'), -estimate.paid]] as [string, number][])),
+  ];
+
+  return (
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <TabletContentContainer style={{ flex: 1 }}>
+        <SettingsHeader className="px-5 pt-5 pb-3" title={t('title')} onBack={save} />
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View className="flex-row items-start gap-3 rounded-2xl bg-primary/10 px-4 py-3">
+            <FileText size={18} color={themeColors.primary} />
+            <Text variant="body" className="flex-1">
+              {prefilled && !salaryEdited
+                ? I18n.t(country.copy.prefilled, { count: prefill.count, year: profile.year })
+                : I18n.t(country.copy.incomeHint)}
+            </Text>
+          </View>
+
+          <TaxSectionLabel title={t('employment')} />
+          <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+            {inputRow('salary', t('salary'), undefined, true)}
+            {inputRow('withheld', I18n.t(country.copy.withheld))}
+            {rules.joint ? inputRow('spouse', t('spouse_income'), t('spouse_income_info')) : null}
+          </View>
+
+          {businessIncome ? (
+            <>
+              <TaxSectionLabel title={t('business')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {lineRow(businessIncome.key, t('business_income'), true)}
+                {lineRow(businessExpense?.key, t('business_expenses'))}
+                {totalRow(t('net_business'), estimate.businessNet)}
+              </View>
+            </>
+          ) : null}
+
+          {rentalIncome ? (
+            <>
+              <TaxSectionLabel title={t('rental')} />
+              <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+                {lineRow(rentalIncome.key, t('rental_income'), true)}
+                {lineRow(rentalExpense?.key, t('rental_expenses'))}
+                {totalRow(t('net_rental'), estimate.rentalNet)}
+              </View>
+            </>
+          ) : null}
+
+          <TaxSectionLabel title={t('other')} />
+          <View className="overflow-hidden rounded-3xl border border-border/30 bg-card">
+            {inputRow('other', t('other_income'), t('other_info'), true)}
+            {hasInstalments || figures.instalments > 0
+              ? inputRow('instalments', I18n.t(country.copy.instalments))
+              : null}
+          </View>
+
+          <TaxSectionLabel title={t('estimate')} />
+          {isPro ? (
+            <View className="overflow-hidden rounded-3xl border border-primary/15 bg-primary/10">
+              {estimateRows.map(([label, amount], index) => (
+                <View
+                  key={label}
+                  className={`flex-row items-center justify-between px-4 py-2.5 ${
+                    index > 0 ? 'border-t border-primary/10' : ''
+                  }`}
+                >
+                  <Text variant="body">{label}</Text>
+                  <Text variant="body">{money(amount)}</Text>
+                </View>
+              ))}
+              {nothingPaid && estimate.taxPayable > 0 ? (
+                <View className="border-t border-primary/30 px-4 py-3.5">
+                  <Text variant="body" tone="muted">
+                    {I18n.t(country.copy.addPaid)}
+                  </Text>
+                </View>
+              ) : (
+                <View className="flex-row items-center justify-between border-t border-primary/30 px-4 py-3.5">
+                  <Text variant="heading" tone={estimate.balance < 0 ? 'success' : 'primary'}>
+                    {estimate.balance < 0 ? t('refund') : t('balance_to_pay')}
+                  </Text>
+                  <Text variant="heading" tone={estimate.balance < 0 ? 'success' : 'primary'}>
+                    {formatTaxMoney(Math.abs(estimate.balance), currency, true)}
+                  </Text>
+                </View>
+              )}
+            </View>
+          ) : (
+            <Pressable
+              onPress={() => requirePro('tax_estimate')}
+              accessibilityRole="button"
+              className="flex-row items-center gap-3 rounded-3xl border border-primary/15 bg-primary/10 px-4 py-4 active:opacity-80"
+            >
+              <Lock size={18} color={themeColors.primary} />
+              <Text variant="body" className="flex-1">
+                {I18n.t('tax_relief.hero.locked')}
+              </Text>
+              <ChevronRight size={16} color={themeColors.textMuted} />
+            </Pressable>
+          )}
+        </ScrollView>
+        <View
+          className="border-t border-border/20 bg-background px-5 pt-3"
+          style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        >
+          <FatButton label={t('save')} onPress={save} haptic="success" />
+        </View>
+      </TabletContentContainer>
+    </View>
+  );
+}

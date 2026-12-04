@@ -192,6 +192,15 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
     return true;
   }
 
+  // `money2time://tax-relief` — a Tax Relief reminder.
+  if (parsed.action === 'tax-relief') {
+    runDeepLinkNavigation(navigationRef, null, () => {
+      requestOpenTab('settings');
+      requestOpenSettingsScreen('TaxRelief');
+    });
+    return true;
+  }
+
   if (parsed.action === 'pro') {
     const source = parsed.params.source ?? 'widget';
     runDeepLinkNavigation(navigationRef, { name: 'ProPaywall', params: { source } });

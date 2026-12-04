@@ -13,6 +13,7 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { BRAND_LOGOS, type BrandLogoKey } from '~/constants/brandLogos';
+import { DISCORD_URL } from '~/constants/community';
 import { spacing } from '~/constants/designSystem';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -22,8 +23,6 @@ import { FONT } from '~/utils/fonts';
 interface ShareAndEarnScreenProps {
   onBack: () => void;
 }
-
-const DISCORD_URL = 'https://discord.gg/rFYCpcJhxd';
 
 async function openFirstAvailable(urls: string[]): Promise<void> {
   for (const url of urls) {

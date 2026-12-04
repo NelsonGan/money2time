@@ -105,6 +105,7 @@ export type DashboardProFeature =
   | "split_bills"
   | "subcurrencies"
   | "wage_entries"
+  | "tax_estimate"
   | "other";
 
 type DashboardView =
@@ -124,6 +125,7 @@ type DashboardView =
   | "time"
   | "trips"
   | "items"
+  | "tax-relief"
   | "splits"
   | "mood";
 
