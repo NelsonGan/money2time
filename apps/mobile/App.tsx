@@ -1299,6 +1299,7 @@ function MainShellScreen({
 
   const handleTabChange = useCallback(
     (tab: TabName) => {
+      if (tab !== activeTab) perfInteraction(`tab_${tab}`);
       resetMinimize();
       if (tab === 'accounts' && activeTab === 'accounts') {
         setAccountsResetToken((prev) => prev + 1);
