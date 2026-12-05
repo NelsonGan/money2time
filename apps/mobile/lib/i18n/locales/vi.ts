@@ -180,10 +180,22 @@ const vi = {
   },
   news: {
     tax_relief: {
-      title: 'Giảm trừ thuế: Malaysia và Singapore',
+      title: 'Giảm trừ thuế và nhiều hơn nữa',
       overview: {
         title: 'Theo dõi giảm trừ thuế tại Malaysia và Singapore',
         body: 'Theo dõi các khoản bạn có thể kê khai trên tờ khai thuế tại Malaysia hoặc Singapore. Liên kết chi tiêu vào từng mục giảm trừ, lưu kèm hóa đơn và làm theo danh sách kiểm tra khi nộp thuế. Mở Giảm trừ thuế trong Cài đặt. Ước tính và bản tóm tắt kê khai thuộc gói Pro.',
+      },
+      accountNotes: {
+        title: 'Ghi chú cho tài khoản',
+        body: 'Thêm ghi chú ngắn cho bất kỳ tài khoản nào, như thẻ của ai hoặc dùng cho mục đích gì. Ghi chú hiện ngay dưới tên trên thẻ tài khoản và mỗi khi bạn chọn tài khoản. Chỉnh sửa tài khoản và điền vào mục Ghi chú.',
+      },
+      reimbursementExport: {
+        title: 'Xuất các khoản chờ hoàn tiền',
+        body: 'Sẵn sàng gửi bảng thanh toán công tác hoặc chuyến đi? Mở Hoàn tiền rồi chạm nút chia sẻ ở trên cùng để xuất toàn bộ khoản đang chờ hoàn lại thành bảng tính Excel, kèm trạng thái hóa đơn.',
+      },
+      hideNetAssets: {
+        title: 'Chỉ ẩn Tài sản ròng',
+        body: 'Muốn kiểm tra một tài khoản mà không lộ toàn bộ tài sản ròng? Chạm nút hình mắt trên thẻ Tài sản ròng ở mục Tài khoản để ẩn Tài sản ròng, Tài sản và Nợ trong khi vẫn giữ nguyên số dư từng tài khoản.',
       },
     },
     groups_tab: {
@@ -536,6 +548,8 @@ const vi = {
       open_albums: 'Mở Album',
       open_groups: 'Mở Nhóm',
       open_tax_relief: 'Mở Giảm trừ thuế',
+      open_reimbursements: 'Mở Hoàn tiền',
+      open_accounts_tab: 'Mở Tài khoản',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
@@ -546,6 +560,10 @@ const vi = {
       open_review: 'Mở Tổng kết chi tiêu',
     },
     showcase: {
+      account_note_joint: 'Thẻ chi tiêu chung',
+      account_note_mom: 'Tài khoản của mẹ',
+      reimbursement_flight: 'Vé máy bay công tác',
+      reimbursement_lunch: 'Bữa trưa nhóm',
       synced_devices: 'Mọi điện thoại của bạn đều đã cập nhật',
       ledger_personal: 'Cá nhân',
       ledger_work: 'Công việc',

@@ -181,10 +181,22 @@ const nb = {
   },
   news: {
     tax_relief: {
-      title: 'Skattefradrag: Malaysia og Singapore',
+      title: 'Skattefradrag og mer',
       overview: {
         title: 'Hold oversikt over skattefradrag i Malaysia og Singapore',
         body: 'Hold oversikt over hva du kan kreve på skattemeldingen i Malaysia eller Singapore. Knytt utgifter til hvert fradrag, legg ved kvitteringer og følg en sjekkliste ved levering. Du finner Skattefradrag under Innstillinger. Estimater og oppsummeringer er en del av Pro.',
+      },
+      accountNotes: {
+        title: 'Notater på kontoer',
+        body: 'Legg til et kort notat på enhver konto, for eksempel hvem kortet tilhører eller hva den brukes til. Det vises under navnet på kontokortene dine og hver gang du velger konto. Rediger en konto og fyll ut Notat.',
+      },
+      reimbursementExport: {
+        title: 'Eksporter ventende refusjoner',
+        body: 'Klar til å sende inn utlegg fra jobb eller reise? Åpne Refusjoner og trykk på delingsknappen øverst for å eksportere alt som venter på tilbakebetaling som et Excel-regneark med kvitteringsstatus.',
+      },
+      hideNetAssets: {
+        title: 'Skjul bare Netto eiendeler',
+        body: 'Vil du sjekke en konto uten å vise hele formuen din? Trykk på øyeknappen på kortet Netto eiendeler under Kontoer for å skjule Netto eiendeler, Eiendeler og Gjeld mens hver kontosaldo forblir synlig.',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const nb = {
       open_albums: 'Åpne Album',
       open_groups: 'Åpne Grupper',
       open_tax_relief: 'Åpne Skattefradrag',
+      open_reimbursements: 'Åpne Refusjoner',
+      open_accounts_tab: 'Åpne Kontoer',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',
@@ -547,6 +561,10 @@ const nb = {
       open_review: 'Åpne Gjennomgang av forbruk',
     },
     showcase: {
+      account_note_joint: 'Felles husholdningskort',
+      account_note_mom: 'Mammas konto',
+      reimbursement_flight: 'Kundefly',
+      reimbursement_lunch: 'Teamlunsj',
       synced_devices: 'Alle telefonene dine er oppdatert',
       ledger_personal: 'Privat',
       ledger_work: 'Jobb',

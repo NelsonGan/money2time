@@ -181,10 +181,22 @@ const ja = {
   },
   news: {
     tax_relief: {
-      title: '税金の控除: マレーシア・シンガポール',
+      title: '税金の控除とその他の新機能',
       overview: {
         title: 'マレーシアとシンガポールの税金の控除を管理',
         body: 'マレーシアやシンガポールの確定申告で控除できる項目をまとめて管理できます。支出を各控除に紐づけてレシートを残し、申告時のチェックリストも確認できます。設定の「税金の控除」から開けます。税額の見積もりと申告サマリーは Pro の機能です。',
+      },
+      accountNotes: {
+        title: '口座にメモを追加',
+        body: '誰のカードかや用途など、口座ごとに短いメモを残せます。口座カードの名前の下や口座選択時に表示されます。口座を編集して「メモ」に入力してください。',
+      },
+      reimbursementExport: {
+        title: '未精算の立て替えを書き出し',
+        body: '仕事や出張の経費精算を提出するときは、立て替えを開いて右上の共有ボタンをタップしてください。未精算の項目をレシート有無付きでExcelスプレッドシートに書き出せます。',
+      },
+      hideNetAssets: {
+        title: '純資産だけを隠す',
+        body: '全体の資産額を見せずに個別口座だけ確認したいときは、口座画面の純資産カードにある目のボタンをタップしてください。各口座の残高は表示したまま、純資産・資産・負債だけを隠せます。',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const ja = {
       open_albums: 'アルバムを開く',
       open_groups: 'グループを開く',
       open_tax_relief: '税金の控除を開く',
+      open_reimbursements: '立て替えを開く',
+      open_accounts_tab: '口座を開く',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',
@@ -547,6 +561,10 @@ const ja = {
       open_review: '支出レビューを開く',
     },
     showcase: {
+      account_note_joint: '家族共有カード',
+      account_note_mom: '母の口座',
+      reimbursement_flight: '出張フライト',
+      reimbursement_lunch: 'チームランチ',
       synced_devices: 'すべてのスマホが最新です',
       ledger_personal: '個人',
       ledger_work: '仕事',

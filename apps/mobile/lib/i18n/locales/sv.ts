@@ -182,10 +182,22 @@ const sv = {
   },
   news: {
     tax_relief: {
-      title: 'Skatteavdrag: Malaysia och Singapore',
+      title: 'Skatteavdrag och mer',
       overview: {
         title: 'Håll koll på skatteavdrag i Malaysia och Singapore',
         body: 'Håll koll på vad du kan dra av i din deklaration i Malaysia eller Singapore. Koppla utgifter till varje avdrag, spara kvitton och följ en checklista när det är dags att deklarera. Du hittar Skatteavdrag i Inställningar. Beräkningar och sammanfattningar ingår i Pro.',
+      },
+      accountNotes: {
+        title: 'Anteckningar på konton',
+        body: 'Lägg till en kort anteckning på valfritt konto, som vems kort det är eller vad du använder det till. Den visas under namnet på dina kontokort och varje gång du väljer ett konto. Redigera ett konto och fyll i Anteckning.',
+      },
+      reimbursementExport: {
+        title: 'Exportera väntande ersättningar',
+        body: 'Redo att skicka in ett utlägg för jobb eller resa? Öppna Ersättningar och tryck på delaknappen längst upp för att exportera allt som väntar på återbetalning som ett Excel-kalkylblad med kvittostatus.',
+      },
+      hideNetAssets: {
+        title: 'Dölj bara Nettotillgångar',
+        body: 'Vill du kolla ett konto utan att visa hela din nettoförmögenhet? Tryck på ögonknappen på kortet Nettotillgångar under Konton för att dölja Nettotillgångar, Tillgångar och Skulder samtidigt som varje kontosaldo förblir synligt.',
       },
     },
     groups_tab: {
@@ -538,6 +550,8 @@ const sv = {
       open_albums: 'Öppna Album',
       open_groups: 'Öppna Grupper',
       open_tax_relief: 'Öppna Skatteavdrag',
+      open_reimbursements: 'Öppna Ersättningar',
+      open_accounts_tab: 'Öppna Konton',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',
@@ -548,6 +562,10 @@ const sv = {
       open_review: 'Öppna Gå igenom utgifter',
     },
     showcase: {
+      account_note_joint: 'Gemensamt hushållskort',
+      account_note_mom: 'Mammas konto',
+      reimbursement_flight: 'Kundflyg',
+      reimbursement_lunch: 'Teamlunch',
       synced_devices: 'Alla dina telefoner är uppdaterade',
       ledger_personal: 'Privat',
       ledger_work: 'Jobb',

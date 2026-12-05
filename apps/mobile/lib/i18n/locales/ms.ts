@@ -180,10 +180,22 @@ const ms = {
   },
   news: {
     tax_relief: {
-      title: 'Pelepasan Cukai: Malaysia & Singapura',
+      title: 'Pelepasan Cukai dan lagi',
       overview: {
         title: 'Jejak pelepasan cukai Malaysia dan Singapura',
         body: 'Jejak apa yang boleh dituntut untuk penyata cukai Malaysia atau Singapura anda. Pautkan perbelanjaan pada setiap pelepasan, simpan resit bersama dan ikut senarai semak semasa memfailkan. Cari Pelepasan cukai dalam Tetapan. Anggaran dan ringkasan pemfailan adalah sebahagian daripada Pro.',
+      },
+      accountNotes: {
+        title: 'Nota pada akaun',
+        body: 'Tambah nota ringkas pada mana-mana akaun, seperti pemilik kad atau kegunaannya. Ia dipaparkan di bawah nama pada kad akaun anda dan setiap kali anda memilih akaun. Sunting mana-mana akaun dan isi Nota.',
+      },
+      reimbursementExport: {
+        title: 'Eksport bayaran balik tertunda',
+        body: 'Sedia menghantar tuntutan kerja atau perjalanan? Buka Bayaran balik dan ketik butang kongsi di bahagian atas untuk mengeksport semua perbelanjaan yang menunggu dibayar balik sebagai hamparan Excel, termasuk status resit.',
+      },
+      hideNetAssets: {
+        title: 'Sembunyi Aset Bersih sahaja',
+        body: 'Mahu semak satu akaun tanpa menunjukkan keseluruhan nilai bersih anda? Ketik butang mata pada kad Aset Bersih di Akaun untuk menyembunyikan Aset Bersih, Aset dan Hutang sambil mengekalkan baki setiap akaun kelihatan.',
       },
     },
     groups_tab: {
@@ -536,6 +548,8 @@ const ms = {
       open_albums: 'Buka Album',
       open_groups: 'Buka Kumpulan',
       open_tax_relief: 'Buka Pelepasan Cukai',
+      open_reimbursements: 'Buka Bayaran balik',
+      open_accounts_tab: 'Buka Akaun',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -546,6 +560,10 @@ const ms = {
       open_review: 'Buka Semak Perbelanjaan',
     },
     showcase: {
+      account_note_joint: 'Kad isi rumah bersama',
+      account_note_mom: 'Akaun ibu',
+      reimbursement_flight: 'Penerbangan klien',
+      reimbursement_lunch: 'Makan tengah hari pasukan',
       synced_devices: 'Semua telefon anda terkini',
       ledger_personal: 'Peribadi',
       ledger_work: 'Kerja',

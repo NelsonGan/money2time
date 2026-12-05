@@ -182,10 +182,22 @@ const it = {
   },
   news: {
     tax_relief: {
-      title: 'Detrazioni: Malaysia e Singapore',
+      title: 'Detrazioni fiscali e altro',
       overview: {
         title: 'Tieni traccia delle detrazioni in Malaysia e Singapore',
         body: 'Controlla cosa puoi detrarre nella tua dichiarazione dei redditi in Malaysia o Singapore. Collega le spese a ogni voce, allega le ricevute e segui la checklist per la dichiarazione. Trovi Detrazioni fiscali in Impostazioni. Stime e riepiloghi fanno parte di Pro.',
+      },
+      accountNotes: {
+        title: 'Note sui conti',
+        body: 'Aggiungi una breve nota a qualsiasi conto, come di chi è la carta o a cosa serve. Appare sotto il nome sulle schede dei conti e ogni volta che scegli un conto. Modifica un conto e compila Nota.',
+      },
+      reimbursementExport: {
+        title: 'Esporta i rimborsi in sospeso',
+        body: 'Pronto a inviare una nota spese di lavoro o viaggio? Apri Rimborsi e tocca il pulsante di condivisione in alto per esportare tutto ciò che è in attesa in un foglio Excel, con lo stato della ricevuta.',
+      },
+      hideNetAssets: {
+        title: 'Nascondi solo Patrimonio netto',
+        body: 'Vuoi controllare un conto senza mostrare il tuo patrimonio totale? Tocca il pulsante occhio sulla scheda Patrimonio netto in Conti per nascondere Patrimonio netto, Patrimonio e Debiti lasciando visibile il saldo di ogni conto.',
       },
     },
     groups_tab: {
@@ -538,6 +550,8 @@ const it = {
       open_albums: 'Apri Album',
       open_groups: 'Apri Gruppi',
       open_tax_relief: 'Apri Detrazioni fiscali',
+      open_reimbursements: 'Apri Rimborsi',
+      open_accounts_tab: 'Apri Conti',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',
@@ -548,6 +562,10 @@ const it = {
       open_review: 'Apri Resoconto spese',
     },
     showcase: {
+      account_note_joint: 'Carta di casa',
+      account_note_mom: 'Conto di mamma',
+      reimbursement_flight: 'Volo cliente',
+      reimbursement_lunch: 'Pranzo di squadra',
       synced_devices: 'Tutti i tuoi telefoni sono aggiornati',
       ledger_personal: 'Personale',
       ledger_work: 'Lavoro',

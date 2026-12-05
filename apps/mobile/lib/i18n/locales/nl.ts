@@ -182,10 +182,22 @@ const nl = {
   },
   news: {
     tax_relief: {
-      title: 'Belastingaftrek: Maleisië & Singapore',
+      title: 'Belastingaftrek en meer',
       overview: {
         title: 'Volg je belastingaftrek in Maleisië en Singapore',
         body: 'Houd bij wat je kunt aftrekken op je belastingaangifte in Maleisië of Singapore. Koppel uitgaven aan elke aftrekpost, bewaar bonnen en volg een checklist bij het indienen. Vind Belastingaftrek in Instellingen. Schattingen en overzichten horen bij Pro.',
+      },
+      accountNotes: {
+        title: 'Notities bij rekeningen',
+        body: 'Voeg een korte notitie toe aan een rekening, zoals van wie de pas is of waarvoor je die gebruikt. De notitie staat onder de naam op je rekeningkaarten en telkens wanneer je een rekening kiest. Bewerk een rekening en vul Notitie in.',
+      },
+      reimbursementExport: {
+        title: 'Openstaande vergoedingen exporteren',
+        body: 'Klaar om een werk- of reisdeclaratie in te dienen? Open Vergoedingen en tik bovenaan op de deelknop om alles wat nog terugkomt als Excel-bestand te exporteren, inclusief bonstatus.',
+      },
+      hideNetAssets: {
+        title: 'Alleen Nettobezittingen verbergen',
+        body: 'Wil je een rekening bekijken zonder je hele vermogen te tonen? Tik in Rekeningen op het oogje op de kaart Nettobezittingen om Nettobezittingen, Bezittingen en Schulden te verbergen terwijl elk rekeningsaldo zichtbaar blijft.',
       },
     },
     groups_tab: {
@@ -538,6 +550,8 @@ const nl = {
       open_albums: 'Albums openen',
       open_groups: 'Groepen openen',
       open_tax_relief: 'Belastingaftrek openen',
+      open_reimbursements: 'Vergoedingen openen',
+      open_accounts_tab: 'Rekeningen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -548,6 +562,10 @@ const nl = {
       open_review: 'Uitgaven terugkijken openen',
     },
     showcase: {
+      account_note_joint: 'Gezamenlijke huishoudpas',
+      account_note_mom: 'Rekening van mama',
+      reimbursement_flight: 'Klantvlucht',
+      reimbursement_lunch: 'Teamlunch',
       synced_devices: 'Al je telefoons zijn bijgewerkt',
       ledger_personal: 'Privé',
       ledger_work: 'Werk',

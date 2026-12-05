@@ -183,10 +183,22 @@ const de = {
   },
   news: {
     tax_relief: {
-      title: 'Steuervorteile: Malaysia & Singapur',
+      title: 'Steuererleichterungen und mehr',
       overview: {
         title: 'Steuererleichterungen in Malaysia und Singapur verfolgen',
         body: 'Behalte im Blick, was du in deiner Steuererklärung für Malaysia oder Singapur absetzen kannst. Verknüpfe Ausgaben mit jedem Posten, hänge Belege an und nutze die Checkliste zur Abgabe. Du findest Steuervorteile unter Einstellungen. Schätzungen und Zusammenfassungen sind Teil von Pro.',
+      },
+      accountNotes: {
+        title: 'Notizen für Konten',
+        body: 'Füge jedem Konto eine kurze Notiz hinzu, zum Beispiel wem die Karte gehört oder wofür du es nutzt. Sie erscheint unter dem Namen auf deinen Kontokarten und bei jeder Kontoauswahl. Bearbeite ein Konto und fülle Notiz aus.',
+      },
+      reimbursementExport: {
+        title: 'Offene Erstattungen exportieren',
+        body: 'Bereit, Reise- oder Arbeitskosten einzureichen? Öffne Erstattungen und tippe oben auf die Teilen-Taste, um alle offenen Posten als Excel-Tabelle inklusive Belegstatus zu exportieren.',
+      },
+      hideNetAssets: {
+        title: 'Nur Nettovermögen ausblenden',
+        body: 'Möchtest du ein Konto prüfen, ohne dein gesamtes Vermögen zu zeigen? Tippe unter Konten auf das Auge auf der Karte Nettovermögen, um Nettovermögen, Vermögen und Schulden auszublenden, während die einzelnen Kontostände sichtbar bleiben.',
       },
     },
     groups_tab: {
@@ -539,6 +551,8 @@ const de = {
       open_albums: 'Alben öffnen',
       open_groups: 'Gruppen öffnen',
       open_tax_relief: 'Steuererleichterungen öffnen',
+      open_reimbursements: 'Erstattungen öffnen',
+      open_accounts_tab: 'Konten öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',
@@ -549,6 +563,10 @@ const de = {
       open_review: 'Ausgaben-Rückblick öffnen',
     },
     showcase: {
+      account_note_joint: 'Gemeinsame Haushaltskarte',
+      account_note_mom: 'Konto von Mama',
+      reimbursement_flight: 'Kundenflug',
+      reimbursement_lunch: 'Team-Mittagessen',
       synced_devices: 'Alle deine Handys sind aktuell',
       ledger_personal: 'Privat',
       ledger_work: 'Arbeit',

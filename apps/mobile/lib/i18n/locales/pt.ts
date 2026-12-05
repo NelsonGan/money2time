@@ -181,10 +181,22 @@ const pt = {
   },
   news: {
     tax_relief: {
-      title: 'Deduções fiscais: Malásia e Singapura',
+      title: 'Deduções fiscais e mais',
       overview: {
         title: 'Acompanhe deduções fiscais na Malásia e em Singapura',
         body: 'Acompanhe o que você pode deduzir na declaração de imposto da Malásia ou de Singapura. Vincule gastos a cada dedução, mantenha os recibos anexados e siga a lista de verificação ao declarar. Encontre Deduções fiscais em Configurações. Estimativas e resumos fazem parte do Pro.',
+      },
+      accountNotes: {
+        title: 'Notas nas contas',
+        body: 'Adicione uma nota curta a qualquer conta, como de quem é o cartão ou para que você a usa. Ela aparece abaixo do nome nos cartões das contas e sempre que você escolhe uma conta. Edite qualquer conta e preencha Nota.',
+      },
+      reimbursementExport: {
+        title: 'Exporte reembolsos pendentes',
+        body: 'Pronto para enviar um pedido de reembolso de trabalho ou viagem? Abra Reembolsos e toque no botão de compartilhar no topo para exportar tudo que falta receber em uma planilha Excel, com o status do recibo.',
+      },
+      hideNetAssets: {
+        title: 'Oculte apenas Ativos líquidos',
+        body: 'Quer conferir uma conta sem mostrar todo o seu patrimônio? Toque no botão de olho no cartão Ativos líquidos em Contas para ocultar Ativos líquidos, Ativos e Dívidas mantendo o saldo de cada conta visível.',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const pt = {
       open_albums: 'Abrir Álbuns',
       open_groups: 'Abrir Grupos',
       open_tax_relief: 'Abrir Deduções fiscais',
+      open_reimbursements: 'Abrir Reembolsos',
+      open_accounts_tab: 'Abrir Contas',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',
@@ -547,6 +561,10 @@ const pt = {
       open_review: 'Abrir Revisão de gastos',
     },
     showcase: {
+      account_note_joint: 'Cartão da casa',
+      account_note_mom: 'Conta da mãe',
+      reimbursement_flight: 'Voo de cliente',
+      reimbursement_lunch: 'Almoço da equipe',
       synced_devices: 'Todos os seus celulares estão em dia',
       ledger_personal: 'Pessoal',
       ledger_work: 'Trabalho',

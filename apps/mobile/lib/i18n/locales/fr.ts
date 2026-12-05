@@ -182,10 +182,22 @@ const fr = {
   },
   news: {
     tax_relief: {
-      title: 'Allègements : Malaisie et Singapour',
+      title: 'Allègements fiscaux et plus',
       overview: {
         title: 'Suivez vos allègements fiscaux en Malaisie et à Singapour',
         body: 'Suivez ce que vous pouvez déduire sur votre déclaration fiscale en Malaisie ou à Singapour. Associez vos dépenses à chaque poste, gardez vos reçus et suivez une liste de contrôle au moment de déclarer. Retrouvez Allègements dans Réglages. Les estimations et récapitulatifs font partie de Pro.',
+      },
+      accountNotes: {
+        title: 'Notes sur les comptes',
+        body: 'Ajoutez une courte note à un compte, comme le titulaire de la carte ou son usage. Elle apparaît sous le nom sur vos cartes de compte et chaque fois que vous choisissez un compte. Modifiez un compte et remplissez Note.',
+      },
+      reimbursementExport: {
+        title: 'Exporter les remboursements en attente',
+        body: 'Prêt à envoyer une note de frais de travail ou de voyage ? Ouvrez Remboursements et touchez le bouton de partage en haut pour exporter tout ce qui reste à récupérer dans un fichier Excel, avec le statut du reçu.',
+      },
+      hideNetAssets: {
+        title: 'Masquer uniquement Actifs nets',
+        body: 'Envie de consulter un compte sans afficher votre patrimoine total ? Touchez le bouton œil sur la carte Actifs nets dans Comptes pour masquer Actifs nets, Actifs et Dettes tout en gardant chaque solde visible.',
       },
     },
     groups_tab: {
@@ -538,6 +550,8 @@ const fr = {
       open_albums: 'Ouvrir Albums',
       open_groups: 'Ouvrir Groupes',
       open_tax_relief: 'Ouvrir Allègements fiscaux',
+      open_reimbursements: 'Ouvrir Remboursements',
+      open_accounts_tab: 'Ouvrir Comptes',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',
@@ -548,6 +562,10 @@ const fr = {
       open_review: 'Ouvrir le bilan des dépenses',
     },
     showcase: {
+      account_note_joint: 'Carte du foyer',
+      account_note_mom: 'Compte de maman',
+      reimbursement_flight: 'Vol client',
+      reimbursement_lunch: "Déjeuner d'équipe",
       synced_devices: 'Tous vos téléphones sont à jour',
       ledger_personal: 'Perso',
       ledger_work: 'Travail',

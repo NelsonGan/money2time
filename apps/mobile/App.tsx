@@ -882,6 +882,9 @@ function MainShellScreen({
 
   useEffect(() => {
     return subscribeOpenTabRequest(({ tab }) => {
+      if (tab === 'accounts') {
+        setAccountsResetToken((prev) => prev + 1);
+      }
       setActiveTab(tab);
     });
   }, []);
@@ -3783,6 +3786,10 @@ function AppContent() {
         onOpenTaxRelief={() => {
           requestOpenTab('settings');
           requestOpenSettingsScreen('TaxRelief');
+        }}
+        onOpenReimbursements={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('Reimbursements');
         }}
       />
       <CloudBackupPromptModal

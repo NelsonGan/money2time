@@ -42,6 +42,11 @@ import {
 } from '../featureAnnouncements';
 import { riceCalStoreUrl } from '../riceCalLinks';
 import { AccountLogoShowcase } from './AccountLogoShowcase';
+import {
+  AccountNotesShowcase,
+  HideNetAssetsShowcase,
+  ReimbursementExportShowcase,
+} from './AccountsReimbursementsShowcases';
 import { AddSplitShowcase } from './AddSplitShowcase';
 import { AlbumShowcase } from './AlbumShowcase';
 import { AppIconShowcase } from './AppIconShowcase';
@@ -170,6 +175,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenLocations?: () => void;
   /** Open Settings > Tax relief. */
   onOpenTaxRelief?: () => void;
+  /** Open Settings > Reimbursements. */
+  onOpenReimbursements?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -248,6 +255,7 @@ export function FeatureAnnouncementModal({
   onOpenSettleUp,
   onOpenLocations,
   onOpenTaxRelief,
+  onOpenReimbursements,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -323,6 +331,8 @@ export function FeatureAnnouncementModal({
     openSettleUp: onOpenSettleUp,
     openLocations: onOpenLocations,
     openTaxRelief: onOpenTaxRelief,
+    openReimbursements: onOpenReimbursements,
+    openAccountsTab: () => requestOpenTab('accounts'),
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -470,6 +480,12 @@ export function FeatureAnnouncementModal({
             <View style={styles.showcaseSlot}>
               {page.visual === 'taxRelief' ? (
                 <TaxReliefShowcase width={Math.round(showcaseWidth * 0.92)} />
+              ) : page.visual === 'accountNotes' ? (
+                <AccountNotesShowcase width={Math.round(showcaseWidth * 0.92)} />
+              ) : page.visual === 'reimbursementExport' ? (
+                <ReimbursementExportShowcase width={Math.round(showcaseWidth * 0.92)} />
+              ) : page.visual === 'hideNetAssets' ? (
+                <HideNetAssetsShowcase width={Math.round(showcaseWidth * 0.92)} />
               ) : page.visual === 'groupsTab' ? (
                 <GroupsTabShowcase width={Math.round(showcaseWidth * 0.92)} />
               ) : page.visual === 'locationTagging' ? (

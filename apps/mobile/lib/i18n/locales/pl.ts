@@ -181,10 +181,22 @@ const pl = {
   },
   news: {
     tax_relief: {
-      title: 'Ulgi podatkowe: Malezja i Singapur',
+      title: 'Ulgi podatkowe i więcej',
       overview: {
         title: 'Śledź ulgi podatkowe w Malezji i Singapurze',
         body: 'Sprawdzaj, co możesz odliczyć w zeznaniu podatkowym w Malezji lub Singapurze. Przypisuj wydatki do ulg, dołączaj paragony i korzystaj z listy kontrolnej przy rozliczeniu. Otwórz Ulgi podatkowe w sekcji Ustawienia. Szacunki i podsumowania są częścią Pro.',
+      },
+      accountNotes: {
+        title: 'Notatki przy kontach',
+        body: 'Dodaj krótką notatkę do dowolnego konta, na przykład czyja to karta lub do czego służy. Pojawia się pod nazwą na kartach kont oraz za każdym razem, gdy wybierasz konto. Edytuj konto i wypełnij pole Notatka.',
+      },
+      reimbursementExport: {
+        title: 'Eksport oczekujących zwrotów',
+        body: 'Chcesz rozliczyć delegację lub wydatki służbowe? Otwórz Zwroty kosztów i stuknij przycisk udostępniania u góry, aby wyeksportować wszystkie oczekujące pozycje do arkusza Excel ze statusem paragonu.',
+      },
+      hideNetAssets: {
+        title: 'Ukryj tylko Aktywa netto',
+        body: 'Chcesz sprawdzić jedno konto bez pokazywania całego majątku? Stuknij ikonę oka na karcie Aktywa netto w zakładce Konta, aby ukryć Aktywa netto, Aktywa i Zadłużenie, zostawiając widoczne salda kont.',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const pl = {
       open_albums: 'Otwórz Albumy',
       open_groups: 'Otwórz Grupy',
       open_tax_relief: 'Otwórz Ulgi podatkowe',
+      open_reimbursements: 'Otwórz Zwroty kosztów',
+      open_accounts_tab: 'Otwórz Konta',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',
@@ -547,6 +561,10 @@ const pl = {
       open_review: 'Otwórz Przegląd wydatków',
     },
     showcase: {
+      account_note_joint: 'Wspólna karta domowa',
+      account_note_mom: 'Konto mamy',
+      reimbursement_flight: 'Lot służbowy',
+      reimbursement_lunch: 'Obiad zespołu',
       synced_devices: 'Wszystkie Twoje telefony są aktualne',
       ledger_personal: 'Osobiste',
       ledger_work: 'Praca',
