@@ -235,6 +235,13 @@ export function missingFriendGroupMembers(rows: readonly SplitDraftRow[], member
   });
 }
 
+/** True when at least one missing member from the group can be placed into a blank row or appended under `MAX_SPLIT_ROWS`. */
+export function canApplyFriendGroup(rows: readonly SplitDraftRow[], members: readonly string[]): boolean {
+  if (!missingFriendGroupMembers(rows, members).length) return false;
+  if (rows.length < MAX_SPLIT_ROWS) return true;
+  return rows.some((row) => !row.isSelf && !row.paid && !row.name.trim());
+}
+
 /**
  * Adds a saved Friend group's missing members onto a split bill: fills every
  * blank unpaid friend row first, then appends new rows up to `MAX_SPLIT_ROWS`.

@@ -4,6 +4,7 @@ import {
   MAX_SPLIT_ROWS,
   applyFriendGroupRows,
   balanceFriends,
+  canApplyFriendGroup,
   draftRows,
   evenAcrossUnpaid,
   evenOwedAmounts,
@@ -152,8 +153,12 @@ test("applyFriendGroupRows still fills blank rows at MAX_SPLIT_ROWS without exce
     row("0", { key: "blank", name: "" }),
   ];
   assert.equal(rows.length, MAX_SPLIT_ROWS);
+  assert.equal(canApplyFriendGroup(rows, ["Zoe", "Yuki"]), true);
   const next = applyFriendGroupRows(rows, ["Zoe", "Yuki"], null);
   assert.ok(next);
   assert.equal(next.length, MAX_SPLIT_ROWS);
   assert.equal(next[MAX_SPLIT_ROWS - 1].name, "Zoe");
+  // Once the last blank row is taken, a group with missing members can no longer be applied.
+  assert.equal(canApplyFriendGroup(next, ["Zoe", "Yuki"]), false);
+  assert.equal(applyFriendGroupRows(next, ["Zoe", "Yuki"], null), null);
 });

@@ -11,6 +11,7 @@ import {
   applyFriendGroupRows,
   balanceFriends,
   balanceSelf,
+  canApplyFriendGroup,
   evenAcrossUnpaid,
   hasFriend,
   missingFriendGroupMembers,
@@ -205,15 +206,16 @@ export function SplitBillSheet({
             <div className="flex flex-wrap gap-2">
               {model.friendGroups.map((group) => {
                 const added = missingFrom(group.members).length === 0;
+                const canApply = canApplyFriendGroup(rows, group.members);
                 return (
                   <button
                     key={group.id}
                     type="button"
                     onClick={() => addGroup(group.members)}
-                    disabled={added}
+                    disabled={!canApply}
                     aria-pressed={added}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition ${
-                      added ? "border-primary/50 bg-primary/15 text-primary-dark" : "border-border/60 bg-card text-foreground hover:bg-background-subtle"
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition disabled:opacity-50 ${
+                      added ? "border-primary/50 bg-primary/15 text-primary-dark disabled:opacity-100" : "border-border/60 bg-card text-foreground hover:bg-background-subtle"
                     }`}
                   >
                     <ClayImg name="status/people-two" size={14} />

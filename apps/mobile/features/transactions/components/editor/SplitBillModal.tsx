@@ -2163,7 +2163,6 @@ export function SplitBillModal({
                 placeholderTextColor={themeColors.textMuted}
                 autoFocus
                 autoCapitalize="words"
-                maxLength={40}
                 returnKeyType="done"
                 onSubmitEditing={handleSavePreset}
                 className="rounded-2xl border border-border/50 bg-background px-4 py-3 text-[15px] text-foreground"
