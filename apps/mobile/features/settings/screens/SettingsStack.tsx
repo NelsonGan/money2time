@@ -435,6 +435,7 @@ export function SettingsStack({
               onOpenInstalments={onOpenInstalments}
               onOpenSettleUp={onOpenSettleUp}
               onOpenLocations={() => props.navigation.navigate('AccountSettings')}
+              onOpenTaxRelief={() => props.navigation.navigate('TaxRelief')}
             />
           );
         }}

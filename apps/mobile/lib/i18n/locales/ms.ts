@@ -179,6 +179,13 @@ const ms = {
     reset_action: 'Padam & tukar',
   },
   news: {
+    tax_relief: {
+      title: 'Pelepasan Cukai: Malaysia & Singapura',
+      overview: {
+        title: 'Jejak pelepasan cukai Malaysia dan Singapura',
+        body: 'Jejak apa yang boleh dituntut untuk penyata cukai Malaysia atau Singapura anda. Pautkan perbelanjaan pada setiap pelepasan, simpan resit bersama dan ikut senarai semak semasa memfailkan. Cari Pelepasan cukai dalam Tetapan. Anggaran dan ringkasan pemfailan adalah sebahagian daripada Pro.',
+      },
+    },
     groups_tab: {
       title: 'Album kongsi kini dikenali sebagai Kumpulan',
       groups: {
@@ -528,6 +535,7 @@ const ms = {
       open_scan_receipt: 'Imbas resit',
       open_albums: 'Buka Album',
       open_groups: 'Buka Kumpulan',
+      open_tax_relief: 'Buka Pelepasan Cukai',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',

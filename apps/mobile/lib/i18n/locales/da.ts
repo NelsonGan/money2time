@@ -180,6 +180,13 @@ const da = {
     reset_action: 'Slet og skift',
   },
   news: {
+    tax_relief: {
+      title: 'Skattefradrag: Malaysia og Singapore',
+      overview: {
+        title: 'Hold styr på skattefradrag i Malaysia og Singapore',
+        body: 'Hold styr på, hvad du kan trække fra på din selvangivelse i Malaysia eller Singapore. Knyt udgifter til hvert fradrag, gem kvitteringer, og følg en tjekliste ved indberetning. Find Skattefradrag under Indstillinger. Estimater og oversigter hører til Pro.',
+      },
+    },
     groups_tab: {
       title: 'Delte album hedder nu Grupper',
       groups: {
@@ -529,6 +536,7 @@ const da = {
       open_scan_receipt: 'Scan kvitteringer',
       open_albums: 'Åbn Album',
       open_groups: 'Åbn Grupper',
+      open_tax_relief: 'Åbn Skattefradrag',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',

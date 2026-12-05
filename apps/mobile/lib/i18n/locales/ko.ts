@@ -178,6 +178,13 @@ const ko = {
     reset_action: '삭제 후 전환',
   },
   news: {
+    tax_relief: {
+      title: '세금 공제: 말레이시아 및 싱가포르',
+      overview: {
+        title: '말레이시아와 싱가포르 세금 공제 관리',
+        body: '말레이시아 또는 싱가포르 세금 신고에서 공제받을 항목을 한눈에 관리하세요. 각 공제 항목에 지출을 연결하고 영수증을 첨부하며 신고 체크리스트를 따라갈 수 있습니다. 설정에서 세금 공제를 열어보세요. 예상 세액과 신고 요약은 Pro에 포함됩니다.',
+      },
+    },
     groups_tab: {
       title: '공유 앨범이 이제 그룹이 되었어요',
       groups: {
@@ -527,6 +534,7 @@ const ko = {
       open_scan_receipt: '영수증 스캔',
       open_albums: '앨범 열기',
       open_groups: '그룹 열기',
+      open_tax_relief: '세금 공제 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',

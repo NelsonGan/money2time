@@ -180,6 +180,13 @@ const ja = {
     reset_action: '削除して切り替え',
   },
   news: {
+    tax_relief: {
+      title: '税金の控除: マレーシア・シンガポール',
+      overview: {
+        title: 'マレーシアとシンガポールの税金の控除を管理',
+        body: 'マレーシアやシンガポールの確定申告で控除できる項目をまとめて管理できます。支出を各控除に紐づけてレシートを残し、申告時のチェックリストも確認できます。設定の「税金の控除」から開けます。税額の見積もりと申告サマリーは Pro の機能です。',
+      },
+    },
     groups_tab: {
       title: '共有アルバムはグループになりました',
       groups: {
@@ -529,6 +536,7 @@ const ja = {
       open_scan_receipt: 'レシートをスキャン',
       open_albums: 'アルバムを開く',
       open_groups: 'グループを開く',
+      open_tax_relief: '税金の控除を開く',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',

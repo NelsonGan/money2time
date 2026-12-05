@@ -180,6 +180,13 @@ const pl = {
     reset_action: 'Usuń i zmień',
   },
   news: {
+    tax_relief: {
+      title: 'Ulgi podatkowe: Malezja i Singapur',
+      overview: {
+        title: 'Śledź ulgi podatkowe w Malezji i Singapurze',
+        body: 'Sprawdzaj, co możesz odliczyć w zeznaniu podatkowym w Malezji lub Singapurze. Przypisuj wydatki do ulg, dołączaj paragony i korzystaj z listy kontrolnej przy rozliczeniu. Otwórz Ulgi podatkowe w sekcji Ustawienia. Szacunki i podsumowania są częścią Pro.',
+      },
+    },
     groups_tab: {
       title: 'Udostępnione albumy to teraz Grupy',
       groups: {
@@ -529,6 +536,7 @@ const pl = {
       open_scan_receipt: 'Skanuj paragony',
       open_albums: 'Otwórz Albumy',
       open_groups: 'Otwórz Grupy',
+      open_tax_relief: 'Otwórz Ulgi podatkowe',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',

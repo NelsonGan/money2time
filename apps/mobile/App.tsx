@@ -3780,6 +3780,10 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('AccountSettings');
         }}
+        onOpenTaxRelief={() => {
+          requestOpenTab('settings');
+          requestOpenSettingsScreen('TaxRelief');
+        }}
       />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}

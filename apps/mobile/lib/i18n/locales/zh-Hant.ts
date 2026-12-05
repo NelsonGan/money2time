@@ -151,6 +151,13 @@ const zhHant = {
     },
   },
   news: {
+    tax_relief: {
+      title: '稅務減免：馬來西亞與新加坡',
+      overview: {
+        title: '追蹤馬來西亞與新加坡的稅務減免',
+        body: '輕鬆追蹤馬來西亞或新加坡報稅時可申報的減免項目。將支出連結至對應減免、保留收據附件，並依報稅清單逐步核對。可在設定中開啟稅務減免。稅額估算與報稅摘要屬於 Pro 功能。',
+      },
+    },
     groups_tab: {
       title: '共享相簿現已改為群組',
       groups: {
@@ -500,6 +507,7 @@ const zhHant = {
       open_scan_receipt: '掃描收據',
       open_albums: '開啟相簿',
       open_groups: '開啟群組',
+      open_tax_relief: '開啟稅務減免',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',

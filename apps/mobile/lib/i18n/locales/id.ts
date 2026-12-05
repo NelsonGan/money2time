@@ -178,6 +178,13 @@ const id = {
     reset_action: 'Hapus & ganti',
   },
   news: {
+    tax_relief: {
+      title: 'Keringanan Pajak: Malaysia & Singapura',
+      overview: {
+        title: 'Catat keringanan pajak di Malaysia dan Singapura',
+        body: 'Pantau apa yang bisa Anda klaim pada pelaporan pajak Malaysia atau Singapura. Hubungkan pengeluaran ke setiap keringanan, simpan struknya, dan ikuti daftar periksa saat melapor. Temukan Keringanan pajak di Pengaturan. Estimasi dan ringkasan pelaporan adalah bagian dari Pro.',
+      },
+    },
     groups_tab: {
       title: 'Album bersama kini menjadi Grup',
       groups: {
@@ -527,6 +534,7 @@ const id = {
       open_scan_receipt: 'Pindai struk',
       open_albums: 'Buka Album',
       open_groups: 'Buka Grup',
+      open_tax_relief: 'Buka Keringanan Pajak',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',

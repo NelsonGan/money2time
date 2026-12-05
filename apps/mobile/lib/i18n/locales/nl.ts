@@ -181,6 +181,13 @@ const nl = {
     reset_action: 'Verwijderen en wisselen',
   },
   news: {
+    tax_relief: {
+      title: 'Belastingaftrek: Maleisië & Singapore',
+      overview: {
+        title: 'Volg je belastingaftrek in Maleisië en Singapore',
+        body: 'Houd bij wat je kunt aftrekken op je belastingaangifte in Maleisië of Singapore. Koppel uitgaven aan elke aftrekpost, bewaar bonnen en volg een checklist bij het indienen. Vind Belastingaftrek in Instellingen. Schattingen en overzichten horen bij Pro.',
+      },
+    },
     groups_tab: {
       title: 'Gedeelde albums heten nu Groepen',
       groups: {
@@ -530,6 +537,7 @@ const nl = {
       open_scan_receipt: 'Bonnen scannen',
       open_albums: 'Albums openen',
       open_groups: 'Groepen openen',
+      open_tax_relief: 'Belastingaftrek openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',

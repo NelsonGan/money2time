@@ -181,6 +181,13 @@ const it = {
     reset_action: 'Elimina e cambia',
   },
   news: {
+    tax_relief: {
+      title: 'Detrazioni: Malaysia e Singapore',
+      overview: {
+        title: 'Tieni traccia delle detrazioni in Malaysia e Singapore',
+        body: 'Controlla cosa puoi detrarre nella tua dichiarazione dei redditi in Malaysia o Singapore. Collega le spese a ogni voce, allega le ricevute e segui la checklist per la dichiarazione. Trovi Detrazioni fiscali in Impostazioni. Stime e riepiloghi fanno parte di Pro.',
+      },
+    },
     groups_tab: {
       title: 'Gli album condivisi ora sono Gruppi',
       groups: {
@@ -530,6 +537,7 @@ const it = {
       open_scan_receipt: 'Scansiona scontrini',
       open_albums: 'Apri Album',
       open_groups: 'Apri Gruppi',
+      open_tax_relief: 'Apri Detrazioni fiscali',
       open_share_earn: 'Ottieni Pro gratis',
       open_quick_entry_settings: 'Apri le impostazioni di Inserimento rapido',
       open_auto_log: 'Configura le automazioni',

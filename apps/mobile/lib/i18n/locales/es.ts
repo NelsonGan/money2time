@@ -181,6 +181,13 @@ const es = {
     reset_action: 'Eliminar y cambiar',
   },
   news: {
+    tax_relief: {
+      title: 'Desgravaciones: Malasia y Singapur',
+      overview: {
+        title: 'Controla tus desgravaciones en Malasia y Singapur',
+        body: 'Lleva el control de lo que puedes deducir en tu declaración de impuestos en Malasia o Singapur. Vincula gastos a cada deducción, guarda los recibos y sigue una lista de verificación al declarar. Encuentra Desgravaciones en Ajustes. Las estimaciones y los resúmenes forman parte de Pro.',
+      },
+    },
     groups_tab: {
       title: 'Los álbumes compartidos ahora son Grupos',
       groups: {
@@ -530,6 +537,7 @@ const es = {
       open_scan_receipt: 'Escanear recibos',
       open_albums: 'Abrir Álbumes',
       open_groups: 'Abrir Grupos',
+      open_tax_relief: 'Abrir Desgravaciones fiscales',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',

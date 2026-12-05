@@ -179,6 +179,13 @@ const vi = {
     reset_action: 'Xóa và chuyển',
   },
   news: {
+    tax_relief: {
+      title: 'Giảm trừ thuế: Malaysia và Singapore',
+      overview: {
+        title: 'Theo dõi giảm trừ thuế tại Malaysia và Singapore',
+        body: 'Theo dõi các khoản bạn có thể kê khai trên tờ khai thuế tại Malaysia hoặc Singapore. Liên kết chi tiêu vào từng mục giảm trừ, lưu kèm hóa đơn và làm theo danh sách kiểm tra khi nộp thuế. Mở Giảm trừ thuế trong Cài đặt. Ước tính và bản tóm tắt kê khai thuộc gói Pro.',
+      },
+    },
     groups_tab: {
       title: 'Album chung giờ là Nhóm',
       groups: {
@@ -528,6 +535,7 @@ const vi = {
       open_scan_receipt: 'Quét hóa đơn',
       open_albums: 'Mở Album',
       open_groups: 'Mở Nhóm',
+      open_tax_relief: 'Mở Giảm trừ thuế',
       open_share_earn: 'Nhận Pro miễn phí',
       open_quick_entry_settings: 'Mở cài đặt Nhập nhanh',
       open_auto_log: 'Thiết lập tự động hóa',
