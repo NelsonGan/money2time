@@ -199,6 +199,14 @@ const fr = {
         title: 'Masquer uniquement Actifs nets',
         body: 'Envie de consulter un compte sans afficher votre patrimoine total ? Touchez le bouton œil sur la carte Actifs nets dans Comptes pour masquer Actifs nets, Actifs et Dettes tout en gardant chaque solde visible.',
       },
+      friendGroups: {
+        title: 'Partagez avec vos amis habituels en un geste',
+        body: "Enregistrez en groupe les amis avec qui vous partagez souvent, comme Colocs ou Bali Crew. Ajoutez tout le groupe à une addition partagée ou à un album en un geste, et renommez-le ou modifiez-le dans Réglages › Groupes d'amis. L'offre gratuite inclut 2 groupes ; Pro n'a pas de limite.",
+      },
+      instalmentFees: {
+        title: 'Ajoutez intérêts ou frais aux paiements échelonnés',
+        body: "Quand un plan facture des intérêts ou des frais de dossier, ajoutez-les au paiement échelonné : un montant fixe, un pourcentage du total ou un pourcentage par échéance. Chaque échéance inclut sa part, pour voir ce que l'achat coûte vraiment.",
+      },
     },
     groups_tab: {
       title: 'Les albums partagés deviennent Groupes',
@@ -552,6 +560,7 @@ const fr = {
       open_tax_relief: 'Ouvrir Allègements fiscaux',
       open_reimbursements: 'Ouvrir Remboursements',
       open_accounts_tab: 'Ouvrir Comptes',
+      open_friend_groups: "Ouvrir les groupes d'amis",
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',
@@ -1167,7 +1176,6 @@ const fr = {
         preset_name_placeholder: 'ex. Voyage à Bali',
         preset_name_required: 'Saisissez un nom de groupe.',
         preset_name_taken: 'Un groupe portant ce nom existe déjà.',
-        preset_limit: 'Vous pouvez enregistrer jusqu’à {{max}} groupes.',
         preset_delete_title: 'Supprimer « {{name}} » ?',
         preset_delete_message: 'Vos dépenses déjà partagées ne seront pas modifiées.',
         preset_long_press_hint: 'Appuyez longuement pour supprimer ce groupe',
@@ -2548,6 +2556,9 @@ const fr = {
     apple_pay_automation_label: 'Automatisation Apple Pay',
     screenshot_automation_label: 'Automatisation des captures',
     live_earnings_auto_start_label: 'Démarrage automatique des gains en direct',
+    friend_groups_label: "Groupes d'amis",
+    limit_friend_groups:
+      "Vous pouvez enregistrer {{count}} groupes d'amis avec l'offre gratuite. Passez à Pro pour en enregistrer davantage.",
     widgets_label: 'Widgets d’écran d’accueil',
     currencies_label: 'Devises',
     albums_label: 'Albums',
@@ -3124,6 +3135,22 @@ const fr = {
     save_scanned_label: 'Enregistrer les reçus scannés',
     save_scanned_hint:
       'Conservez la photo quand vous scannez un reçu pour enregistrer ou partager une note.',
+  },
+  friend_groups: {
+    title: "Groupes d'amis",
+    intro: 'Ajoutez tout un groupe à une addition partagée ou à un album en un geste.',
+    new_group: 'Nouveau groupe',
+    edit_title: 'Modifier le groupe',
+    name_label: 'Nom du groupe',
+    members_label: 'Personnes',
+    empty_title: "Aucun groupe d'amis pour l'instant",
+    empty_message:
+      "Enregistrez les amis avec qui vous partagez souvent, puis ajoutez-les tous d'un coup.",
+    delete: 'Supprimer le groupe',
+    discard_title: 'Annuler vos modifications ?',
+    discard: 'Annuler les modifications',
+    need_member: 'Ajoutez au moins une personne.',
+    manage: 'Gérer',
   },
   albums: {
     untitled: 'Album',

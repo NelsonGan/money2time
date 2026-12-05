@@ -173,6 +173,14 @@ const en = {
         title: 'Hide only Net Assets',
         body: 'Want to check an account without showing your full net worth? Tap the eye button on the Net Assets card on Accounts to hide Net Assets, Assets and Debt while keeping each account balance visible.',
       },
+      friendGroups: {
+        title: 'Split with your usual friends in one tap',
+        body: 'Save the friends you often split with as a group, such as Housemates or Bali Crew. Add the whole group to a split bill or an album in one tap, and rename or change it in Settings › Friend groups. Free includes 2 groups; Pro has no limit.',
+      },
+      instalmentFees: {
+        title: 'Add interest or fees to instalments',
+        body: 'When a plan charges interest or a processing fee, add it to the instalment: a fixed amount, a percentage of the total, or a percentage per payment. Each payment includes its share, so you see what the purchase really costs.',
+      },
     },
     groups_tab: {
       title: 'Shared albums are now Groups',
@@ -536,6 +544,7 @@ const en = {
       open_tax_relief: 'Open Tax Relief',
       open_reimbursements: 'Open Reimbursements',
       open_accounts_tab: 'Open Accounts',
+      open_friend_groups: 'Open friend groups',
     },
     showcase: {
       account_note_joint: 'Joint household card',
@@ -1140,7 +1149,6 @@ const en = {
         preset_name_placeholder: 'e.g. Bali Crew',
         preset_name_required: 'Enter a group name.',
         preset_name_taken: 'A group with that name already exists.',
-        preset_limit: 'You can save up to {{max}} groups.',
         preset_delete_title: 'Delete "{{name}}"?',
         preset_delete_message: 'Your existing split bills will not be affected.',
         preset_long_press_hint: 'Long press to delete this group',
@@ -2492,6 +2500,9 @@ const en = {
     apple_pay_automation_label: 'Apple Pay Automation',
     screenshot_automation_label: 'Screenshot Automation',
     live_earnings_auto_start_label: 'Live earnings auto-start',
+    friend_groups_label: 'Friend groups',
+    limit_friend_groups:
+      'You can save {{count}} friend groups on the free plan. Upgrade to Pro to save more.',
     widgets_label: 'Home screen widgets',
     currencies_label: 'Currencies',
     albums_label: 'Albums',
@@ -3075,6 +3086,21 @@ const en = {
     settings_title: 'Receipt settings',
     save_scanned_label: 'Save scanned receipts',
     save_scanned_hint: 'Keep the photo when you scan a receipt to log or split a bill.',
+  },
+  friend_groups: {
+    title: 'Friend groups',
+    intro: 'Add a whole group to a split bill or album in one tap.',
+    new_group: 'New group',
+    edit_title: 'Edit group',
+    name_label: 'Group name',
+    members_label: 'People',
+    empty_title: 'No friend groups yet',
+    empty_message: 'Save the friends you often split with, then add them all at once.',
+    delete: 'Delete group',
+    discard_title: 'Discard your changes?',
+    discard: 'Discard',
+    need_member: 'Add at least one person.',
+    manage: 'Manage',
   },
   albums: {
     untitled: 'Album',

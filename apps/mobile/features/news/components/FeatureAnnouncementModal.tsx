@@ -177,6 +177,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenTaxRelief?: () => void;
   /** Open Settings > Reimbursements. */
   onOpenReimbursements?: () => void;
+  /** Open Settings > Friend groups. */
+  onOpenFriendGroups?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -256,6 +258,7 @@ export function FeatureAnnouncementModal({
   onOpenLocations,
   onOpenTaxRelief,
   onOpenReimbursements,
+  onOpenFriendGroups,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -333,6 +336,7 @@ export function FeatureAnnouncementModal({
     openTaxRelief: onOpenTaxRelief,
     openReimbursements: onOpenReimbursements,
     openAccountsTab: () => requestOpenTab('accounts'),
+    openFriendGroups: onOpenFriendGroups,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,

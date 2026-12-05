@@ -198,6 +198,14 @@ const da = {
         title: 'Skjul kun Nettoaktiver',
         body: 'Vil du tjekke en konto uden at vise hele din formue? Tryk på øje-knappen på kortet Nettoaktiver under Konti for at skjule Nettoaktiver, Aktiver og Gæld, mens hver enkelt kontosaldo forbliver synlig.',
       },
+      friendGroups: {
+        title: 'Del med dine faste venner med ét tryk',
+        body: 'Gem de venner, du ofte deler med, som en gruppe, fx Bofæller eller Bali-holdet. Tilføj hele gruppen til en delt regning eller et album med ét tryk, og omdøb eller ret den under Indstillinger › Vennegrupper. Gratis giver 2 grupper; Pro har ingen grænse.',
+      },
+      instalmentFees: {
+        title: 'Tilføj renter eller gebyrer til afdrag',
+        body: 'Når en plan koster renter eller et gebyr, kan du lægge det til afdragsordningen: et fast beløb, en procent af det samlede beløb eller en procent pr. betaling. Hver betaling får sin andel, så du ser, hvad købet reelt koster.',
+      },
     },
     groups_tab: {
       title: 'Delte album hedder nu Grupper',
@@ -551,6 +559,7 @@ const da = {
       open_tax_relief: 'Åbn Skattefradrag',
       open_reimbursements: 'Åbn Refusioner',
       open_accounts_tab: 'Åbn Konti',
+      open_friend_groups: 'Åbn vennegrupper',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',
@@ -1163,7 +1172,6 @@ const da = {
         preset_name_placeholder: 'f.eks. Bali-tur',
         preset_name_required: 'Indtast et gruppenavn.',
         preset_name_taken: 'Der findes allerede en gruppe med det navn.',
-        preset_limit: 'Du kan gemme op til {{max}} grupper.',
         preset_delete_title: 'Slet "{{name}}"?',
         preset_delete_message: 'Eksisterende delte regninger påvirkes ikke.',
         preset_long_press_hint: 'Tryk og hold for at slette gruppen',
@@ -2530,6 +2538,9 @@ const da = {
     apple_pay_automation_label: 'Apple Pay-automatisering',
     screenshot_automation_label: 'Skærmbillede-automatisering',
     live_earnings_auto_start_label: 'Automatisk start af live-indtjening',
+    friend_groups_label: 'Vennegrupper',
+    limit_friend_groups:
+      'Du kan gemme {{count}} vennegrupper med den gratis plan. Opgrader til Pro for at gemme flere.',
     widgets_label: 'Widgets på startskærmen',
     currencies_label: 'Valutaer',
     albums_label: 'Album',
@@ -3090,6 +3101,21 @@ const da = {
     save_scanned_label: 'Gem scannede kvitteringer',
     save_scanned_hint:
       'Behold billedet, når du scanner en kvittering for at bogføre eller dele en regning.',
+  },
+  friend_groups: {
+    title: 'Vennegrupper',
+    intro: 'Tilføj en hel gruppe til en delt regning eller et album med ét tryk.',
+    new_group: 'Ny gruppe',
+    edit_title: 'Rediger gruppe',
+    name_label: 'Gruppenavn',
+    members_label: 'Personer',
+    empty_title: 'Ingen vennegrupper endnu',
+    empty_message: 'Gem de venner, du ofte deler med, og tilføj dem alle på én gang.',
+    delete: 'Slet gruppe',
+    discard_title: 'Kassér dine ændringer?',
+    discard: 'Kassér',
+    need_member: 'Tilføj mindst én person.',
+    manage: 'Administrer',
   },
   albums: {
     untitled: 'Album',

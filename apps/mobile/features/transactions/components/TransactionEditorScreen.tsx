@@ -2743,10 +2743,6 @@ export function TransactionEditorScreen({
         return;
       }
 
-      if (preparedSubmitPayload) {
-        onSubmitReady?.(preparedSubmitPayload);
-      }
-
       const splitSaveRoute = resolveSplitSaveRoute({
         splitMode,
         type,
@@ -2793,6 +2789,24 @@ export function TransactionEditorScreen({
           handleOpenSplitBill();
           return;
         }
+
+        // Offline album defaults put the editor in split mode before the usual
+        // Split Bill opening gate runs. Check before writing the unsettled bill.
+        const addsUnsettledBill = friendPayer
+          ? owesFriendPayer && (Number(splits.find((s) => s.isSelf)?.amount) || 0) > paidBack
+          : splits.some((s) => !s.isSelf && !s.paid && Number(s.amount) > 0);
+        if (
+          defaultSplitRows &&
+          !groupBill &&
+          addsUnsettledBill &&
+          !checkLimit('split_bills', getUnpaidSplitBillCount())
+        ) {
+          return;
+        }
+      }
+
+      if (preparedSubmitPayload) {
+        onSubmitReady?.(preparedSubmitPayload);
       }
 
       void triggerHaptic('success');
@@ -2905,11 +2919,16 @@ export function TransactionEditorScreen({
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
-        if (splitMode) {
-          setSplitMode(false);
-          setSplits([]);
+        const albumSplitRows =
+          type === 'expense' && !groupBill && defaultSplitRows
+            ? defaultSplitRows.map((row) => ({ ...row, id: newId() }))
+            : null;
+        if (splitMode || albumSplitRows) {
+          setSplitMode(albumSplitRows !== null);
+          setSplits(albumSplitRows ?? []);
           setNewlyPaidIds(new Set());
         }
+        if (albumSplitRows) setSplitEvenly(true);
         // The next entry's split has not been seen yet.
         splitReviewedAmountRef.current = null;
         // The reimbursement tick belongs to the entry that was just saved, not

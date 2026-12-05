@@ -76,14 +76,14 @@ import {
 import { draftPayer, storedFriendPaidRow } from '~/features/transactions/lib/splitPayer';
 import {
   isPresetActiveInSplit,
-  MAX_SPLIT_PRESETS,
+  MAX_SPLIT_PRESET_MEMBERS,
   missingPresetMembers,
   normalizePresetMembers,
   parseSplitPresets,
-  serializeSplitPresets,
   withSplitPresetAdded,
   withSplitPresetRemoved,
 } from '~/features/transactions/lib/splitPresets';
+import { useProGate } from '~/hooks/useProGate';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -127,6 +127,8 @@ export interface SplitDraft {
 
 interface SplitBillModalProps {
   visible: boolean;
+  /** Opens the Friend groups page, where saved groups are changed (page mode only). */
+  onManagePresets?: () => void;
   /**
    * 'modal' wraps the body in a slide-up ThemeModal (legacy). 'page' renders
    * the body bare so a navigation route can present it as a standard screen.
@@ -479,6 +481,7 @@ function MethodValueField({
 
 export function SplitBillModal({
   visible,
+  onManagePresets,
   presentation = 'modal',
   initialToast,
   itemized = false,
@@ -554,7 +557,8 @@ export function SplitBillModal({
   }, [accounts]);
 
   // Name autocomplete: names entered on past splits, most-recent first.
-  const { settings, updateSettings } = useApp();
+  const { settings, editSplitPresets } = useApp();
+  const { checkLimit } = useProGate();
   const { transactions } = useTransactions();
   const splitPresets = useMemo(
     () => (groupMembers ? [] : parseSplitPresets(settings.splitPresetsJson)),
@@ -625,15 +629,26 @@ export function SplitBillModal({
       .slice(0, 6);
   }, [focusedNameIndex, recentNames, splits]);
 
+  const handleNameChange = useCallback(
+    (index: number, value: string) => {
+      onChange(
+        splits.map((row, i) =>
+          i === index && row.personName !== value
+            ? { ...row, personName: value, albumMemberId: null }
+            : row,
+        ),
+      );
+    },
+    [onChange, splits],
+  );
+
   const applyNameSuggestion = useCallback(
     (name: string) => {
       if (focusedNameIndex === null) return;
       void triggerHaptic('selection');
-      onChange(
-        splits.map((row, i) => (i === focusedNameIndex ? { ...row, personName: name } : row)),
-      );
+      handleNameChange(focusedNameIndex, name);
     },
-    [focusedNameIndex, onChange, splits],
+    [focusedNameIndex, handleNameChange],
   );
 
   // Sum of UNPAID splits (Me + outstanding friends). Paid splits are settled
@@ -1038,43 +1053,49 @@ export function SplitBillModal({
             text: I18n.t('common.delete'),
             style: 'destructive',
             onPress: () => {
-              const next = withSplitPresetRemoved(splitPresets, presetId);
-              updateSettings({ splitPresetsJson: serializeSplitPresets(next) });
+              editSplitPresets((presets) => withSplitPresetRemoved(presets, presetId));
             },
           },
         ],
       );
     },
-    [splitPresets, updateSettings],
+    [editSplitPresets],
   );
 
   const handleSavePreset = useCallback(() => {
-    const result = withSplitPresetAdded(splitPresets, {
-      id: newId(),
-      name: presetNameInput,
-      members: currentFriendNames,
-    });
-    if (typeof result === 'string') {
+    if (!checkLimit('friend_groups', parseSplitPresets(settings.splitPresetsJson).length)) return;
+    const error = editSplitPresets((presets) =>
+      withSplitPresetAdded(presets, {
+        id: newId(),
+        name: presetNameInput,
+        members: currentFriendNames,
+      }),
+    );
+    if (error) {
       setPresetError(
-        result === 'name_taken'
+        error === 'name_taken'
           ? I18n.t('transactions.editor.split.preset_name_taken')
-          : result === 'full'
-            ? I18n.t('transactions.editor.split.preset_limit', { max: MAX_SPLIT_PRESETS })
+          : error === 'too_many_members'
+            ? I18n.t('albums.people.limit_reached', { max: MAX_SPLIT_PRESET_MEMBERS })
             : I18n.t('transactions.editor.split.preset_name_required'),
       );
       return;
     }
     void triggerHaptic('success');
-    updateSettings({ splitPresetsJson: serializeSplitPresets(result) });
     setSavePresetOpen(false);
     setPresetNameInput('');
     setPresetError(null);
-  }, [currentFriendNames, presetNameInput, splitPresets, updateSettings]);
+  }, [
+    checkLimit,
+    currentFriendNames,
+    presetNameInput,
+    editSplitPresets,
+    settings.splitPresetsJson,
+  ]);
 
   const showPresetStrip =
     !groupMembers && (splitPresets.length > 0 || currentFriendNames.length > 0);
-  const canSaveCurrentAsPreset =
-    !groupMembers && currentFriendNames.length > 0 && splitPresets.length < MAX_SPLIT_PRESETS;
+  const canSaveCurrentAsPreset = !groupMembers && currentFriendNames.length > 0;
 
   // A shared album's bill adds people who joined it, not typed names.
   const addableMembers = useMemo(
@@ -1155,17 +1176,6 @@ export function SplitBillModal({
       if (index >= 0) handleRemove(index);
     },
     [handleAddMember, handleRemove, splits],
-  );
-
-  const handleNameChange = useCallback(
-    (index: number, value: string) => {
-      onChange(
-        splits.map((row, i) =>
-          i === index ? { ...row, personName: value, albumMemberId: null } : row,
-        ),
-      );
-    },
-    [onChange, splits],
   );
 
   // Pure: apply `value` to row `index` and return the resulting rows (null when
@@ -1522,9 +1532,24 @@ export function SplitBillModal({
           {/* Saved offline friend groups: one-tap fill for frequent split bills. */}
           {showPresetStrip ? (
             <View className="mt-3 gap-2">
-              <Text variant="caption" tone="muted" className="px-5">
-                {I18n.t('transactions.editor.split.presets_label')}
-              </Text>
+              <View className="flex-row items-center justify-between px-5">
+                <Text variant="caption" tone="muted">
+                  {I18n.t('transactions.editor.split.presets_label')}
+                </Text>
+                {onManagePresets && splitPresets.length > 0 ? (
+                  <Pressable
+                    testID="split-manage-presets"
+                    onPress={onManagePresets}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    className="active:opacity-70"
+                  >
+                    <Text variant="caption" className="font-semibold text-primary">
+                      {I18n.t('friend_groups.manage')}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -1566,6 +1591,7 @@ export function SplitBillModal({
                   <Pressable
                     testID="split-save-preset-button"
                     onPress={() => {
+                      if (!checkLimit('friend_groups', splitPresets.length)) return;
                       void triggerHaptic('selection');
                       Keyboard.dismiss();
                       setFocusedAmountIndex(null);

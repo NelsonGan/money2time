@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Card, Input, Text } from '~/components/ui';
@@ -33,6 +33,11 @@ interface SplitWithCardProps {
   /** A row's new name, already cleaned and different from the old one. */
   onRename: (id: string, name: string) => void;
   onRemove: (row: SplitWithRow) => void;
+  /**
+   * The name being typed into a row, or null when none is. For a form that
+   * saves with a button: a tap on it does not end the rename first.
+   */
+  onRenameDraftChange?: (draft: { id: string; name: string } | null) => void;
 }
 
 /**
@@ -46,11 +51,13 @@ export function SplitWithCard({
   onAdd,
   onRename,
   onRemove,
+  onRenameDraftChange,
 }: SplitWithCardProps) {
   const colors = useThemeColors();
   const selfAvatarUri = useSelfPerson().avatarUri;
   const [newName, setNewName] = useState('');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
 
   const add = () => {
     if (!onAdd || !newName.trim()) return;
@@ -93,7 +100,6 @@ export function SplitWithCard({
                   autoCorrect={false}
                   returnKeyType="done"
                   onBlur={endRename}
-                  onSubmitEditing={endRename}
                 />
               </View>
             ) : (

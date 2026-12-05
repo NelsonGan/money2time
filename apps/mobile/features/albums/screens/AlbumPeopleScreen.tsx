@@ -46,6 +46,7 @@ import {
   withPersonAdded,
   withPersonRemoved,
   withPersonRenamed,
+  withPresetPeopleAdded,
 } from '../lib/albumPeople';
 import { groupSimplifiesDebts, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
@@ -53,6 +54,8 @@ import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
 interface AlbumPeopleScreenProps {
   albumId: string;
   onBack: () => void;
+  /** Opens the saved friend groups, to change them. */
+  onOpenFriendGroups?: () => void;
 }
 
 /**
@@ -64,8 +67,8 @@ interface AlbumPeopleScreenProps {
  *   (`Album.splitWith`), with inline add/rename/remove and one-tap quick-add
  *   from saved Split Bill friend presets — no sign-in or invite required.
  */
-export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
-  const { albums, settings, setAlbumPeople, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
+export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: AlbumPeopleScreenProps) {
+  const { albums, settings, editAlbumPeople, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
   const sync = useCloudSync();
   const colors = useThemeColors();
   const bottomInset = useSettingsBottomNavInset();
@@ -188,48 +191,23 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
   const offlinePeople = album.splitWith ?? [];
 
   const handleAddOfflinePerson = (name: string): boolean => {
-    const result = withPersonAdded(offlinePeople, name, newId());
-    if (typeof result === 'string') {
-      showEditError(result);
-      return false;
-    }
-    setAlbumPeople(album.id, result);
-    return true;
+    return showEditError(
+      editAlbumPeople(album.id, (people) => withPersonAdded(people, name, newId())),
+    );
   };
 
   const handleRenameOfflinePerson = (id: string, name: string) => {
-    const result = withPersonRenamed(offlinePeople, id, name);
-    if (typeof result === 'string') {
-      showEditError(result);
-      return;
-    }
-    setAlbumPeople(album.id, result);
+    showEditError(editAlbumPeople(album.id, (people) => withPersonRenamed(people, id, name)));
   };
 
-  const handleRemoveOfflinePerson = (row: SplitWithRow) => {
-    if (!row.id) return;
-    setAlbumPeople(album.id, withPersonRemoved(offlinePeople, row.id));
+  const handleRemoveOfflinePerson = ({ id }: SplitWithRow) => {
+    if (id) editAlbumPeople(album.id, (people) => withPersonRemoved(people, id));
   };
 
   const handleApplyPreset = (memberNames: readonly string[]) => {
-    const toAdd = missingPresetMembers(
-      { members: [...memberNames] },
-      offlinePeople.map((person) => person.name),
-    );
-    if (toAdd.length === 0) return;
     void triggerHaptic('selection');
-    let next = offlinePeople;
-    let hitLimit = false;
-    for (const memberName of toAdd) {
-      const updated = withPersonAdded(next, memberName, newId());
-      if (typeof updated === 'string') {
-        if (updated === 'full') hitLimit = true;
-        continue;
-      }
-      next = updated;
-    }
-    if (next !== offlinePeople) setAlbumPeople(album.id, next);
-    if (hitLimit) showEditError('full');
+    const additions = memberNames.map((name) => ({ id: newId(), name }));
+    showEditError(editAlbumPeople(album.id, (people) => withPresetPeopleAdded(people, additions)));
   };
 
   // --- Shared album people editing ---
@@ -409,9 +387,24 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
 
         {!share && splitPresets.length > 0 ? (
           <View>
-            <Text variant="label" tone="muted" className="mb-2.5 px-1">
-              {I18n.t('albums.people.quick_add_groups')}
-            </Text>
+            <View className="mb-2.5 flex-row items-center justify-between px-1">
+              <Text variant="label" tone="muted">
+                {I18n.t('albums.people.quick_add_groups')}
+              </Text>
+              {onOpenFriendGroups ? (
+                <Pressable
+                  testID="album-people-manage-groups"
+                  onPress={onOpenFriendGroups}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  className="active:opacity-70"
+                >
+                  <Text variant="caption" className="font-semibold text-primary">
+                    {I18n.t('friend_groups.manage')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}

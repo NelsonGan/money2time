@@ -200,6 +200,14 @@ const de = {
         title: 'Nur Nettovermögen ausblenden',
         body: 'Möchtest du ein Konto prüfen, ohne dein gesamtes Vermögen zu zeigen? Tippe unter Konten auf das Auge auf der Karte Nettovermögen, um Nettovermögen, Vermögen und Schulden auszublenden, während die einzelnen Kontostände sichtbar bleiben.',
       },
+      friendGroups: {
+        title: 'Mit deinen üblichen Freunden mit einem Tipp teilen',
+        body: 'Speichere die Freunde, mit denen du oft teilst, als Gruppe, z. B. WG oder Bali-Crew. Füge die ganze Gruppe mit einem Tipp zu einer geteilten Rechnung oder einem Album hinzu und benenne oder ändere sie unter Einstellungen › Freundesgruppen. Kostenlos sind 2 Gruppen enthalten, mit Pro unbegrenzt.',
+      },
+      instalmentFees: {
+        title: 'Zinsen oder Gebühren für Ratenzahlungen',
+        body: 'Wenn ein Plan Zinsen oder eine Bearbeitungsgebühr kostet, füge sie der Ratenzahlung hinzu: als festen Betrag, als Prozent vom Gesamtbetrag oder als Prozent pro Rate. Jede Rate enthält ihren Anteil, damit du siehst, was der Kauf wirklich kostet.',
+      },
     },
     groups_tab: {
       title: 'Geteilte Alben heißen jetzt Gruppen',
@@ -553,6 +561,7 @@ const de = {
       open_tax_relief: 'Steuererleichterungen öffnen',
       open_reimbursements: 'Erstattungen öffnen',
       open_accounts_tab: 'Konten öffnen',
+      open_friend_groups: 'Freundesgruppen öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',
@@ -1175,7 +1184,6 @@ const de = {
         preset_name_placeholder: 'z. B. Bali-Crew',
         preset_name_required: 'Gib einen Gruppennamen ein.',
         preset_name_taken: 'Eine Gruppe mit diesem Namen existiert bereits.',
-        preset_limit: 'Du kannst bis zu {{max}} Gruppen speichern.',
         preset_delete_title: '„{{name}}“ löschen?',
         preset_delete_message: 'Bestehende geteilte Rechnungen bleiben unverändert.',
         preset_long_press_hint: 'Lange drücken, um diese Gruppe zu löschen',
@@ -2557,6 +2565,9 @@ const de = {
     apple_pay_automation_label: 'Apple Pay-Automation',
     screenshot_automation_label: 'Screenshot-Automation',
     live_earnings_auto_start_label: 'Live-Verdienst automatisch starten',
+    friend_groups_label: 'Freundesgruppen',
+    limit_friend_groups:
+      'Im kostenlosen Plan kannst du {{count}} Freundesgruppen speichern. Upgrade auf Pro, um mehr zu speichern.',
     widgets_label: 'Startbildschirm-Widgets',
     currencies_label: 'Währungen',
     albums_label: 'Alben',
@@ -3129,6 +3140,23 @@ const de = {
     settings_title: 'Beleg-Einstellungen',
     save_scanned_label: 'Gescannte Belege speichern',
     save_scanned_hint: 'Behalte das Foto, wenn du einen Beleg zum Buchen oder Teilen scannst.',
+  },
+  friend_groups: {
+    title: 'Freundesgruppen',
+    intro:
+      'Füge eine ganze Gruppe mit einem Tipp zu einer geteilten Rechnung oder einem Album hinzu.',
+    new_group: 'Neue Gruppe',
+    edit_title: 'Gruppe bearbeiten',
+    name_label: 'Gruppenname',
+    members_label: 'Personen',
+    empty_title: 'Noch keine Freundesgruppen',
+    empty_message:
+      'Speichere die Freunde, mit denen du oft teilst, und füge alle auf einmal hinzu.',
+    delete: 'Gruppe löschen',
+    discard_title: 'Änderungen verwerfen?',
+    discard: 'Verwerfen',
+    need_member: 'Füge mindestens eine Person hinzu.',
+    manage: 'Verwalten',
   },
   albums: {
     untitled: 'Album',

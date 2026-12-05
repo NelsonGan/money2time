@@ -1,5 +1,7 @@
 export { AddTransactionScreen } from './AddTransactionScreen';
 export { EditTransactionScreen } from './EditTransactionScreen';
+export { FriendGroupEditorScreen } from './FriendGroupEditorScreen';
+export { FriendGroupsScreen } from './FriendGroupsScreen';
 export { QuickAddScreen } from './QuickAddScreen';
 export { ReceiptSplitScreen } from './ReceiptSplitScreen';
 export { SettleUpPersonScreen } from './SettleUpPersonScreen';

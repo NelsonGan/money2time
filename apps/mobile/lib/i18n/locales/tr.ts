@@ -198,6 +198,14 @@ const tr = {
         title: 'Yalnızca Net Varlıklar alanını gizle',
         body: 'Toplam net varlığını göstermeden bir hesaba bakmak ister misin? Hesaplar sayfasındaki Net Varlıklar kartının göz düğmesine dokunarak her hesabın bakiyesini görünür tutarken Net Varlıklar, Varlıklar ve Borç tutarlarını gizle.',
       },
+      friendGroups: {
+        title: 'Her zamanki arkadaşlarınla tek dokunuşta böl',
+        body: "Sık hesap böldüğün arkadaşlarını Ev Arkadaşları veya Bali Ekibi gibi bir grup olarak kaydet. Tüm grubu tek dokunuşla bölünmüş hesaba veya albüme ekle; adını ya da üyelerini Ayarlar › Arkadaş grupları'ndan değiştir. Ücretsiz planda 2 grup var; Pro'da sınır yok.",
+      },
+      instalmentFees: {
+        title: 'Taksitlere faiz veya ücret ekle',
+        body: 'Bir plan faiz ya da işlem ücreti alıyorsa bunu taksite ekle: sabit tutar, toplamın yüzdesi ya da ödeme başına yüzde. Her ödeme kendi payını içerir, böylece alışverişin gerçek maliyetini görürsün.',
+      },
     },
     groups_tab: {
       title: 'Paylaşılan albümler artık Gruplar',
@@ -551,6 +559,7 @@ const tr = {
       open_tax_relief: 'Vergi İndirimi sayfasını aç',
       open_reimbursements: 'Geri ödemeler sayfasını aç',
       open_accounts_tab: 'Hesaplar sayfasını aç',
+      open_friend_groups: 'Arkadaş gruplarını aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
@@ -1164,7 +1173,6 @@ const tr = {
         preset_name_placeholder: 'örn. Bali Ekibi',
         preset_name_required: 'Bir grup adı girin.',
         preset_name_taken: 'Bu adda bir grup zaten var.',
-        preset_limit: 'En fazla {{max}} grup kaydedebilirsiniz.',
         preset_delete_title: '“{{name}}” silinsin mi?',
         preset_delete_message: 'Mevcut bölüşülmüş harcamalarınız etkilenmez.',
         preset_long_press_hint: 'Bu grubu silmek için basılı tutun',
@@ -2535,6 +2543,9 @@ const tr = {
     apple_pay_automation_label: 'Apple Pay Otomasyonu',
     screenshot_automation_label: 'Ekran görüntüsü otomasyonu',
     live_earnings_auto_start_label: 'Canlı kazancı otomatik başlatma',
+    friend_groups_label: 'Arkadaş grupları',
+    limit_friend_groups:
+      "Ücretsiz planda {{count}} arkadaş grubu kaydedebilirsin. Daha fazlası için Pro'ya yükselt.",
     widgets_label: 'Ana ekran widget’ları',
     currencies_label: 'Para birimleri',
     albums_label: 'Albümler',
@@ -3097,6 +3108,21 @@ const tr = {
     save_scanned_label: 'Taranan fişleri kaydet',
     save_scanned_hint:
       'Bir işlemi kaydetmek veya hesabı bölmek için fiş taradığınızda fotoğrafı saklayın.',
+  },
+  friend_groups: {
+    title: 'Arkadaş grupları',
+    intro: 'Bütün bir grubu tek dokunuşla bölünmüş hesaba veya albüme ekle.',
+    new_group: 'Yeni grup',
+    edit_title: 'Grubu düzenle',
+    name_label: 'Grup adı',
+    members_label: 'Kişiler',
+    empty_title: 'Henüz arkadaş grubu yok',
+    empty_message: 'Sık hesap böldüğün arkadaşlarını kaydet, sonra hepsini birden ekle.',
+    delete: 'Grubu sil',
+    discard_title: 'Değişiklikler silinsin mi?',
+    discard: 'Sil',
+    need_member: 'En az bir kişi ekle.',
+    manage: 'Yönet',
   },
   albums: {
     untitled: 'Albüm',

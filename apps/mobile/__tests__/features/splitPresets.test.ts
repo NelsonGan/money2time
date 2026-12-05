@@ -1,12 +1,14 @@
 import {
   isPresetActiveInSplit,
-  MAX_SPLIT_PRESETS,
   missingPresetMembers,
   normalizePresetMembers,
   parseSplitPresets,
   serializeSplitPresets,
+  withPresetMemberAdded,
+  withPresetMemberRenamed,
   withSplitPresetAdded,
   withSplitPresetRemoved,
+  withSplitPresetUpdated,
 } from '~/features/transactions/lib/splitPresets';
 
 describe('splitPresets', () => {
@@ -52,14 +54,15 @@ describe('splitPresets', () => {
       'name_taken',
     );
 
-    const full = Array.from({ length: MAX_SPLIT_PRESETS }, (_, i) => ({
+    // The free plan's limit is a Pro gate, not a cap here: Pro keeps adding.
+    const many = Array.from({ length: 30 }, (_, i) => ({
       id: `p${i}`,
       name: `Group ${i}`,
       members: ['Aisha'],
     }));
-    expect(withSplitPresetAdded(full, { id: 'extra', name: 'Extra', members: ['Kai'] })).toBe(
-      'full',
-    );
+    const more = withSplitPresetAdded(many, { id: 'extra', name: 'Extra', members: ['Kai'] });
+    expect(Array.isArray(more) && more.length).toBe(31);
+    expect(parseSplitPresets(serializeSplitPresets(more as typeof many))).toHaveLength(31);
 
     expect(withSplitPresetRemoved(added, 'p1')).toEqual([]);
   });
@@ -69,5 +72,43 @@ describe('splitPresets', () => {
     expect(missingPresetMembers(preset, ['aisha', 'Raj'])).toEqual(['Kai', 'Mei']);
     expect(isPresetActiveInSplit(preset, ['Aisha', 'Kai'])).toBe(false);
     expect(isPresetActiveInSplit(preset, ['aisha', 'KAI', 'mei', 'Raj'])).toBe(true);
+  });
+
+  it('updates a group in place and keeps names unique across other groups', () => {
+    const presets = [
+      { id: 'p1', name: 'Bali Crew', members: ['Aisha', 'Kai'] },
+      { id: 'p2', name: 'Housemates', members: ['Leo'] },
+    ];
+    expect(
+      withSplitPresetUpdated(presets, 'p1', { name: ' bali crew ', members: ['Aisha', 'Mei'] }),
+    ).toEqual([
+      { id: 'p1', name: 'bali crew', members: ['Aisha', 'Mei'] },
+      { id: 'p2', name: 'Housemates', members: ['Leo'] },
+    ]);
+    expect(withSplitPresetUpdated(presets, 'p1', { name: 'housemates', members: ['A'] })).toBe(
+      'name_taken',
+    );
+    expect(withSplitPresetUpdated(presets, 'p1', { name: 'Bali', members: [] })).toBe('no_members');
+    expect(withSplitPresetUpdated(presets, 'p1', { name: '  ', members: ['A'] })).toBe(
+      'blank_name',
+    );
+  });
+
+  it('adds and renames group members without duplicates', () => {
+    expect(withPresetMemberAdded(['Aisha'], '  Kai ')).toEqual(['Aisha', 'Kai']);
+    expect(withPresetMemberAdded(['Aisha'], 'aisha')).toBe('taken');
+    expect(withPresetMemberAdded(['Aisha'], ' ')).toBe('blank');
+    expect(
+      withPresetMemberAdded(
+        Array.from({ length: 20 }, (_, i) => `P${i}`),
+        'New',
+      ),
+    ).toBe('full');
+    expect(withPresetMemberRenamed(['Aisha', 'Kai'], 'Kai', 'Kai Lee')).toEqual([
+      'Aisha',
+      'Kai Lee',
+    ]);
+    expect(withPresetMemberRenamed(['Aisha', 'Kai'], 'Kai', 'AISHA')).toBe('taken');
+    expect(withPresetMemberRenamed(['Aisha', 'Kai'], 'Kai', 'KAI')).toEqual(['Aisha', 'KAI']);
   });
 });

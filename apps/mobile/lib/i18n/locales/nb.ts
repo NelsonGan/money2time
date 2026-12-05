@@ -198,6 +198,14 @@ const nb = {
         title: 'Skjul bare Netto eiendeler',
         body: 'Vil du sjekke en konto uten å vise hele formuen din? Trykk på øyeknappen på kortet Netto eiendeler under Kontoer for å skjule Netto eiendeler, Eiendeler og Gjeld mens hver kontosaldo forblir synlig.',
       },
+      friendGroups: {
+        title: 'Del med de faste vennene dine med ett trykk',
+        body: 'Lagre vennene du ofte deler med som en gruppe, for eksempel Kollektivet eller Bali-gjengen. Legg til hele gruppen i en delt regning eller et album med ett trykk, og gi den nytt navn eller endre den under Innstillinger › Vennegrupper. Gratis gir 2 grupper; Pro har ingen grense.',
+      },
+      instalmentFees: {
+        title: 'Legg til renter eller gebyrer på avbetaling',
+        body: 'Når en plan har renter eller et etableringsgebyr, kan du legge det til avbetalingen: et fast beløp, en prosent av totalen eller en prosent per betaling. Hver betaling får sin del, så du ser hva kjøpet faktisk koster.',
+      },
     },
     groups_tab: {
       title: 'Delte album heter nå Grupper',
@@ -551,6 +559,7 @@ const nb = {
       open_tax_relief: 'Åpne Skattefradrag',
       open_reimbursements: 'Åpne Refusjoner',
       open_accounts_tab: 'Åpne Kontoer',
+      open_friend_groups: 'Åpne vennegrupper',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åpne innstillinger for Hurtigregistrering',
       open_auto_log: 'Sett opp automatiseringer',
@@ -1164,7 +1173,6 @@ const nb = {
         preset_name_placeholder: 'f.eks. Bali-tur',
         preset_name_required: 'Skriv inn et gruppenavn.',
         preset_name_taken: 'Det finnes allerede en gruppe med det navnet.',
-        preset_limit: 'Du kan lagre opptil {{max}} grupper.',
         preset_delete_title: 'Slette «{{name}}»?',
         preset_delete_message: 'Eksisterende delte regninger påvirkes ikke.',
         preset_long_press_hint: 'Trykk og hold for å slette gruppen',
@@ -2526,6 +2534,9 @@ const nb = {
     apple_pay_automation_label: 'Apple Pay-automatisering',
     screenshot_automation_label: 'Skjermbildeautomatisering',
     live_earnings_auto_start_label: 'Automatisk start av live-inntjening',
+    friend_groups_label: 'Vennegrupper',
+    limit_friend_groups:
+      'Du kan lagre {{count}} vennegrupper med gratisplanen. Oppgrader til Pro for å lagre flere.',
     widgets_label: 'Widgeter på startskjermen',
     currencies_label: 'Valutaer',
     albums_label: 'Album',
@@ -3089,6 +3100,21 @@ const nb = {
     save_scanned_label: 'Lagre skannede kvitteringer',
     save_scanned_hint:
       'Behold bildet når du skanner en kvittering for å bokføre eller dele en regning.',
+  },
+  friend_groups: {
+    title: 'Vennegrupper',
+    intro: 'Legg til en hel gruppe i en delt regning eller et album med ett trykk.',
+    new_group: 'Ny gruppe',
+    edit_title: 'Rediger gruppe',
+    name_label: 'Gruppenavn',
+    members_label: 'Personer',
+    empty_title: 'Ingen vennegrupper ennå',
+    empty_message: 'Lagre vennene du ofte deler med, og legg dem til på én gang.',
+    delete: 'Slett gruppe',
+    discard_title: 'Forkaste endringene?',
+    discard: 'Forkast',
+    need_member: 'Legg til minst én person.',
+    manage: 'Administrer',
   },
   albums: {
     untitled: 'Album',

@@ -76,10 +76,25 @@ export function withPersonAdded(
 ): AlbumPerson[] | PeopleEditError {
   const cleaned = cleanPersonName(name);
   if (!cleaned) return 'blank';
-  if (people.length >= MAX_ALBUM_PEOPLE) return 'full';
   const key = personNameKey(cleaned);
   if (people.some((person) => personNameKey(person.name) === key)) return 'taken';
+  if (people.length >= MAX_ALBUM_PEOPLE) return 'full';
   return [...people, { id, name: cleaned }];
+}
+
+/** Adds a preset's missing people as a group, subject to the album's capacity. */
+export function withPresetPeopleAdded(
+  people: readonly AlbumPerson[],
+  additions: readonly AlbumPerson[],
+): AlbumPerson[] | PeopleEditError {
+  let next = [...people];
+  for (const { id, name } of additions) {
+    const result = withPersonAdded(next, name, id);
+    if (result === 'taken') continue;
+    if (typeof result === 'string') return result;
+    next = result;
+  }
+  return next;
 }
 
 /** `people` with one of them renamed, or why not. */

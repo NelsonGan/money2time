@@ -8,7 +8,6 @@
 
 import type { SplitPreset } from '~/types';
 
-export const MAX_SPLIT_PRESETS = 20;
 export const MAX_SPLIT_PRESET_MEMBERS = 20;
 const MAX_PRESET_NAME = 40;
 const MAX_MEMBER_NAME = 40;
@@ -32,7 +31,6 @@ export function normalizePresetMembers(members: readonly string[]): string[] {
     if (seen.has(key)) continue;
     seen.add(key);
     result.push(cleaned);
-    if (result.length >= MAX_SPLIT_PRESET_MEMBERS) break;
   }
   return result;
 }
@@ -54,11 +52,10 @@ export function parseSplitPresets(raw: string | null | undefined): SplitPreset[]
       if (!Array.isArray(row.members)) continue;
       const members = normalizePresetMembers(
         row.members.filter((entry): entry is string => typeof entry === 'string'),
-      );
+      ).slice(0, MAX_SPLIT_PRESET_MEMBERS);
       if (members.length === 0) continue;
       seenIds.add(id);
       presets.push({ id, name, members });
-      if (presets.length >= MAX_SPLIT_PRESETS) break;
     }
     return presets;
   } catch {
@@ -69,15 +66,15 @@ export function parseSplitPresets(raw: string | null | undefined): SplitPreset[]
 export function serializeSplitPresets(presets: readonly SplitPreset[]): string | null {
   if (presets.length === 0) return null;
   return JSON.stringify(
-    presets.slice(0, MAX_SPLIT_PRESETS).map((preset) => ({
+    presets.map((preset) => ({
       id: preset.id,
       name: cleanPresetName(preset.name),
-      members: normalizePresetMembers(preset.members),
+      members: normalizePresetMembers(preset.members).slice(0, MAX_SPLIT_PRESET_MEMBERS),
     })),
   );
 }
 
-export type SplitPresetError = 'blank_name' | 'no_members' | 'name_taken' | 'full';
+export type SplitPresetError = 'blank_name' | 'no_members' | 'too_many_members' | 'name_taken';
 
 /** Add a new preset, or explain why it could not be saved. */
 export function withSplitPresetAdded(
@@ -88,14 +85,64 @@ export function withSplitPresetAdded(
   if (!name) return 'blank_name';
   const members = normalizePresetMembers(input.members);
   if (members.length === 0) return 'no_members';
-  if (presets.length >= MAX_SPLIT_PRESETS) return 'full';
+  if (members.length > MAX_SPLIT_PRESET_MEMBERS) return 'too_many_members';
   const key = name.toLowerCase();
   if (presets.some((preset) => preset.name.toLowerCase() === key)) return 'name_taken';
   return [...presets, { id: input.id, name, members }];
 }
 
+/**
+ * Replace one preset's name and members, or explain why not. A preset that no
+ * longer exists (deleted elsewhere) leaves the list as it is.
+ */
+export function withSplitPresetUpdated(
+  presets: readonly SplitPreset[],
+  id: string,
+  input: { name: string; members: readonly string[] },
+): SplitPreset[] | SplitPresetError {
+  const name = cleanPresetName(input.name);
+  if (!name) return 'blank_name';
+  const members = normalizePresetMembers(input.members);
+  if (members.length === 0) return 'no_members';
+  if (members.length > MAX_SPLIT_PRESET_MEMBERS) return 'too_many_members';
+  const key = name.toLowerCase();
+  if (presets.some((preset) => preset.id !== id && preset.name.toLowerCase() === key)) {
+    return 'name_taken';
+  }
+  return presets.map((preset) => (preset.id === id ? { id, name, members } : preset));
+}
+
 export function withSplitPresetRemoved(presets: readonly SplitPreset[], id: string): SplitPreset[] {
   return presets.filter((preset) => preset.id !== id);
+}
+
+export type PresetMemberError = 'blank' | 'taken' | 'full';
+
+/** A group's members with `name` appended, or why not. */
+export function withPresetMemberAdded(
+  members: readonly string[],
+  name: string,
+): string[] | PresetMemberError {
+  const cleaned = cleanPresetMemberName(name);
+  if (!cleaned) return 'blank';
+  const key = cleaned.toLowerCase();
+  if (members.some((member) => member.toLowerCase() === key)) return 'taken';
+  if (members.length >= MAX_SPLIT_PRESET_MEMBERS) return 'full';
+  return [...members, cleaned];
+}
+
+/** A group's members with `from` renamed to `to` in place, or why not. */
+export function withPresetMemberRenamed(
+  members: readonly string[],
+  from: string,
+  to: string,
+): string[] | PresetMemberError {
+  const cleaned = cleanPresetMemberName(to);
+  if (!cleaned) return 'blank';
+  const fromKey = from.toLowerCase();
+  const key = cleaned.toLowerCase();
+  if (key !== fromKey && members.some((member) => member.toLowerCase() === key)) return 'taken';
+  return members.map((member) => (member.toLowerCase() === fromKey ? cleaned : member));
 }
 
 /**

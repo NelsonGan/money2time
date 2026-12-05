@@ -198,6 +198,14 @@ const pl = {
         title: 'Ukryj tylko Aktywa netto',
         body: 'Chcesz sprawdzić jedno konto bez pokazywania całego majątku? Stuknij ikonę oka na karcie Aktywa netto w zakładce Konta, aby ukryć Aktywa netto, Aktywa i Zadłużenie, zostawiając widoczne salda kont.',
       },
+      friendGroups: {
+        title: 'Dziel się z ulubionymi znajomymi jednym dotknięciem',
+        body: 'Zapisz znajomych, z którymi często dzielisz rachunki, jako grupę, np. Współlokatorzy albo Ekipa z Bali. Dodaj całą grupę do dzielonego rachunku lub albumu jednym dotknięciem, a nazwę i osoby zmieniaj w Ustawienia › Grupy znajomych. W darmowym planie są 2 grupy; Pro nie ma limitu.',
+      },
+      instalmentFees: {
+        title: 'Dodaj odsetki lub opłaty do rat',
+        body: 'Gdy plan nalicza odsetki lub opłatę, dodaj je do rat: stałą kwotę, procent całości lub procent od każdej raty. Każda rata zawiera swoją część, więc widzisz, ile naprawdę kosztuje zakup.',
+      },
     },
     groups_tab: {
       title: 'Udostępnione albumy to teraz Grupy',
@@ -551,6 +559,7 @@ const pl = {
       open_tax_relief: 'Otwórz Ulgi podatkowe',
       open_reimbursements: 'Otwórz Zwroty kosztów',
       open_accounts_tab: 'Otwórz Konta',
+      open_friend_groups: 'Otwórz grupy znajomych',
       open_share_earn: 'Zdobądź Pro za darmo',
       open_quick_entry_settings: 'Otwórz ustawienia Szybkiego dodawania',
       open_auto_log: 'Skonfiguruj automatyzacje',
@@ -1168,7 +1177,6 @@ const pl = {
         preset_name_placeholder: 'np. Ekipa z Bali',
         preset_name_required: 'Wpisz nazwę grupy.',
         preset_name_taken: 'Grupa o tej nazwie już istnieje.',
-        preset_limit: 'Możesz zapisać maksymalnie {{max}} grup.',
         preset_delete_title: 'Usunąć „{{name}}”?',
         preset_delete_message: 'Istniejące podzielone rachunki nie ulegną zmianie.',
         preset_long_press_hint: 'Przytrzymaj, aby usunąć tę grupę',
@@ -2535,6 +2543,9 @@ const pl = {
     apple_pay_automation_label: 'Automatyzacja Apple Pay',
     screenshot_automation_label: 'Automatyzacja zrzutów ekranu',
     live_earnings_auto_start_label: 'Automatyczny start zarobków na żywo',
+    friend_groups_label: 'Grupy znajomych',
+    limit_friend_groups:
+      'W darmowym planie możesz zapisać {{count}} grupy znajomych. Przejdź na Pro, aby zapisać więcej.',
     widgets_label: 'Widżety ekranu głównego',
     currencies_label: 'Waluty',
     albums_label: 'Albumy',
@@ -3099,6 +3110,22 @@ const pl = {
     save_scanned_label: 'Zapisuj zeskanowane paragony',
     save_scanned_hint:
       'Zachowaj zdjęcie, gdy skanujesz paragon, aby zapisać lub podzielić rachunek.',
+  },
+  friend_groups: {
+    title: 'Grupy znajomych',
+    intro: 'Dodaj całą grupę do dzielonego rachunku lub albumu jednym dotknięciem.',
+    new_group: 'Nowa grupa',
+    edit_title: 'Edytuj grupę',
+    name_label: 'Nazwa grupy',
+    members_label: 'Osoby',
+    empty_title: 'Brak grup znajomych',
+    empty_message:
+      'Zapisz znajomych, z którymi często dzielisz rachunki, i dodawaj ich wszystkich naraz.',
+    delete: 'Usuń grupę',
+    discard_title: 'Odrzucić zmiany?',
+    discard: 'Odrzuć',
+    need_member: 'Dodaj co najmniej jedną osobę.',
+    manage: 'Zarządzaj',
   },
   albums: {
     untitled: 'Album',

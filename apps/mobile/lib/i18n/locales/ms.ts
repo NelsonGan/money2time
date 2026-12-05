@@ -197,6 +197,14 @@ const ms = {
         title: 'Sembunyi Aset Bersih sahaja',
         body: 'Mahu semak satu akaun tanpa menunjukkan keseluruhan nilai bersih anda? Ketik butang mata pada kad Aset Bersih di Akaun untuk menyembunyikan Aset Bersih, Aset dan Hutang sambil mengekalkan baki setiap akaun kelihatan.',
       },
+      friendGroups: {
+        title: 'Kongsi bil dengan rakan biasa dalam satu ketikan',
+        body: 'Simpan rakan yang selalu berkongsi bil dengan anda sebagai kumpulan, seperti Rakan Serumah atau Geng Bali. Tambah seluruh kumpulan ke bil kongsi atau album dengan satu ketikan, dan tukar nama atau ahlinya di Tetapan › Kumpulan rakan. Percuma termasuk 2 kumpulan; Pro tanpa had.',
+      },
+      instalmentFees: {
+        title: 'Tambah faedah atau caj pada ansuran',
+        body: 'Jika pelan mengenakan faedah atau caj pemprosesan, tambahkannya pada ansuran: jumlah tetap, peratus daripada jumlah, atau peratus setiap bayaran. Setiap bayaran termasuk bahagiannya, jadi anda tahu kos sebenar pembelian itu.',
+      },
     },
     groups_tab: {
       title: 'Album kongsi kini dikenali sebagai Kumpulan',
@@ -550,6 +558,7 @@ const ms = {
       open_tax_relief: 'Buka Pelepasan Cukai',
       open_reimbursements: 'Buka Bayaran balik',
       open_accounts_tab: 'Buka Akaun',
+      open_friend_groups: 'Buka kumpulan rakan',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -1166,7 +1175,6 @@ const ms = {
         preset_name_placeholder: 'cth. Geng Bali',
         preset_name_required: 'Masukkan nama kumpulan.',
         preset_name_taken: 'Kumpulan dengan nama itu sudah wujud.',
-        preset_limit: 'Anda boleh menyimpan sehingga {{max}} kumpulan.',
         preset_delete_title: 'Padam "{{name}}"?',
         preset_delete_message: 'Bil bahagi sedia ada tidak akan terjejas.',
         preset_long_press_hint: 'Tekan lama untuk memadam kumpulan ini',
@@ -2539,6 +2547,9 @@ const ms = {
     apple_pay_automation_label: 'Automasi Apple Pay',
     screenshot_automation_label: 'Automasi tangkapan skrin',
     live_earnings_auto_start_label: 'Mula automatik pendapatan langsung',
+    friend_groups_label: 'Kumpulan rakan',
+    limit_friend_groups:
+      'Anda boleh simpan {{count}} kumpulan rakan dalam pelan percuma. Naik taraf ke Pro untuk simpan lebih banyak.',
     widgets_label: 'Widget skrin utama',
     currencies_label: 'Mata wang',
     albums_label: 'Album',
@@ -3104,6 +3115,22 @@ const ms = {
     save_scanned_label: 'Simpan resit yang diimbas',
     save_scanned_hint:
       'Kekalkan foto apabila anda mengimbas resit untuk merekod atau membahagi bil.',
+  },
+  friend_groups: {
+    title: 'Kumpulan rakan',
+    intro: 'Tambah seluruh kumpulan ke bil kongsi atau album dengan satu ketikan.',
+    new_group: 'Kumpulan baharu',
+    edit_title: 'Edit kumpulan',
+    name_label: 'Nama kumpulan',
+    members_label: 'Orang',
+    empty_title: 'Belum ada kumpulan rakan',
+    empty_message:
+      'Simpan rakan yang selalu berkongsi bil dengan anda, kemudian tambah mereka sekali gus.',
+    delete: 'Padam kumpulan',
+    discard_title: 'Buang perubahan anda?',
+    discard: 'Buang',
+    need_member: 'Tambah sekurang-kurangnya seorang.',
+    manage: 'Urus',
   },
   albums: {
     untitled: 'Album',

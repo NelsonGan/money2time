@@ -198,6 +198,14 @@ const fil = {
         title: 'Itago lang ang Netong asset',
         body: 'Gusto mo bang tingnan ang isang account nang hindi ipinapakita ang buong net worth mo? I-tap ang eye button sa Netong asset card sa Mga Account para itago ang Netong asset, Mga Asset at Utang habang kita pa rin ang balanse ng bawat account.',
       },
+      friendGroups: {
+        title: 'Makihati sa mga lagi mong kasama sa isang tap',
+        body: 'I-save bilang grupo ang mga kaibigang madalas mong kahatian, gaya ng Housemates o Bali Crew. Idagdag ang buong grupo sa hatian ng bill o album sa isang tap, at palitan ang pangalan o mga miyembro sa Mga setting › Mga grupo ng kaibigan. May 2 grupo ang Free; walang limit ang Pro.',
+      },
+      instalmentFees: {
+        title: 'Magdagdag ng interes o fee sa hulugan',
+        body: 'Kapag may interes o processing fee ang plan, idagdag ito sa hulugan: isang fixed na halaga, porsyento ng kabuuan, o porsyento kada bayad. May kani-kaniyang bahagi ang bawat bayad, kaya kita mo ang totoong halaga ng binili.',
+      },
     },
     groups_tab: {
       title: 'Mga Grupo na ang mga shared na album',
@@ -551,6 +559,7 @@ const fil = {
       open_tax_relief: 'Buksan ang Tax Relief',
       open_reimbursements: 'Buksan ang Mga reimbursement',
       open_accounts_tab: 'Buksan ang Mga Account',
+      open_friend_groups: 'Buksan ang mga grupo ng kaibigan',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -1167,7 +1176,6 @@ const fil = {
         preset_name_placeholder: 'hal. Bali Crew',
         preset_name_required: 'Maglagay ng pangalan ng grupo.',
         preset_name_taken: 'May grupo nang may ganyang pangalan.',
-        preset_limit: 'Hanggang {{max}} grupo ang maaaring i-save.',
         preset_delete_title: 'Burahin ang "{{name}}"?',
         preset_delete_message: 'Hindi maaapektuhan ang mga dati mong split bill.',
         preset_long_press_hint: 'Pindutin nang matagal para burahin ang grupong ito',
@@ -2553,6 +2561,9 @@ const fil = {
     apple_pay_automation_label: 'Automation sa Apple Pay',
     screenshot_automation_label: 'Automation sa screenshot',
     live_earnings_auto_start_label: 'Awtomatikong simula ng live na kita',
+    friend_groups_label: 'Mga grupo ng kaibigan',
+    limit_friend_groups:
+      'Makakapag-save ka ng {{count}} grupo ng kaibigan sa libreng plan. Mag-upgrade sa Pro para makapag-save ng higit pa.',
     widgets_label: 'Mga widget sa home screen',
     currencies_label: 'Mga currency',
     albums_label: 'Mga Album',
@@ -3125,6 +3136,22 @@ const fil = {
     save_scanned_label: 'I-save ang mga na-scan na resibo',
     save_scanned_hint:
       'Panatilihin ang larawan kapag nag-scan ka ng resibo para mag-log o maghati ng bill.',
+  },
+  friend_groups: {
+    title: 'Mga grupo ng kaibigan',
+    intro: 'Idagdag ang buong grupo sa hatian ng bill o album sa isang tap.',
+    new_group: 'Bagong grupo',
+    edit_title: 'I-edit ang grupo',
+    name_label: 'Pangalan ng grupo',
+    members_label: 'Mga tao',
+    empty_title: 'Wala pang grupo ng kaibigan',
+    empty_message:
+      'I-save ang mga kaibigang madalas mong kahatian, saka idagdag silang lahat nang sabay.',
+    delete: 'Burahin ang grupo',
+    discard_title: 'Itapon ang mga pagbabago?',
+    discard: 'Itapon',
+    need_member: 'Magdagdag ng kahit isang tao.',
+    manage: 'Pamahalaan',
   },
   albums: {
     untitled: 'Album',

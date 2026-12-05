@@ -47,6 +47,8 @@ export const PRO_LIMITS = {
   FREE_MAX_NOTIFICATION_AI_REVIEWS: 40,
   /** Free users can have this many unsettled split bills at once (counted per transaction). */
   FREE_MAX_UNSETTLED_SPLIT_BILLS: 3,
+  /** Free users can save this many friend groups (split presets); Pro has no limit. */
+  FREE_MAX_FRIEND_GROUPS: 2,
   /**
    * Free users can auto-log this many tap-to-pay transactions from the iOS
    * Shortcuts automation (lifetime, not per-month). Enforced in the App Intent

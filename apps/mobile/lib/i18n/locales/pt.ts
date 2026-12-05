@@ -198,6 +198,14 @@ const pt = {
         title: 'Oculte apenas Ativos líquidos',
         body: 'Quer conferir uma conta sem mostrar todo o seu patrimônio? Toque no botão de olho no cartão Ativos líquidos em Contas para ocultar Ativos líquidos, Ativos e Dívidas mantendo o saldo de cada conta visível.',
       },
+      friendGroups: {
+        title: 'Divida com seus amigos de sempre em um toque',
+        body: 'Salve como grupo os amigos com quem você costuma dividir, como Colegas de casa ou Turma de Bali. Adicione o grupo inteiro a uma conta dividida ou a um álbum em um toque, e mude o nome ou os membros em Configurações › Grupos de amigos. O plano grátis inclui 2 grupos; o Pro não tem limite.',
+      },
+      instalmentFees: {
+        title: 'Adicione juros ou tarifas às parcelas',
+        body: 'Quando um plano cobra juros ou uma tarifa, adicione ao parcelamento: um valor fixo, uma porcentagem do total ou uma porcentagem por parcela. Cada parcela inclui sua parte, para você ver quanto a compra realmente custa.',
+      },
     },
     groups_tab: {
       title: 'Álbuns compartilhados agora são Grupos',
@@ -551,6 +559,7 @@ const pt = {
       open_tax_relief: 'Abrir Deduções fiscais',
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Contas',
+      open_friend_groups: 'Abrir grupos de amigos',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',
@@ -1167,7 +1176,6 @@ const pt = {
         preset_name_placeholder: 'ex. Turma de Bali',
         preset_name_required: 'Digite um nome para o grupo.',
         preset_name_taken: 'Já existe um grupo com esse nome.',
-        preset_limit: 'Você pode salvar até {{max}} grupos.',
         preset_delete_title: 'Excluir "{{name}}"?',
         preset_delete_message: 'Suas contas divididas existentes não serão afetadas.',
         preset_long_press_hint: 'Pressione e segure para excluir este grupo',
@@ -2536,6 +2544,9 @@ const pt = {
     apple_pay_automation_label: 'Automação do Apple Pay',
     screenshot_automation_label: 'Automação de capturas de tela',
     live_earnings_auto_start_label: 'Início automático dos ganhos ao vivo',
+    friend_groups_label: 'Grupos de amigos',
+    limit_friend_groups:
+      'Você pode salvar {{count}} grupos de amigos no plano gratuito. Faça upgrade para o Pro para salvar mais.',
     widgets_label: 'Widgets da tela inicial',
     currencies_label: 'Moedas',
     albums_label: 'Álbuns',
@@ -3105,6 +3116,21 @@ const pt = {
     save_scanned_label: 'Salvar recibos digitalizados',
     save_scanned_hint:
       'Mantenha a foto ao digitalizar um recibo para registrar ou dividir uma conta.',
+  },
+  friend_groups: {
+    title: 'Grupos de amigos',
+    intro: 'Adicione um grupo inteiro a uma conta dividida ou a um álbum com um toque.',
+    new_group: 'Novo grupo',
+    edit_title: 'Editar grupo',
+    name_label: 'Nome do grupo',
+    members_label: 'Pessoas',
+    empty_title: 'Ainda não há grupos de amigos',
+    empty_message: 'Guarde os amigos com quem costuma dividir e adicione todos de uma vez.',
+    delete: 'Excluir grupo',
+    discard_title: 'Descartar as alterações?',
+    discard: 'Descartar',
+    need_member: 'Adicione pelo menos uma pessoa.',
+    manage: 'Gerenciar',
   },
   albums: {
     untitled: 'Álbum',

@@ -199,6 +199,14 @@ const nl = {
         title: 'Alleen Nettobezittingen verbergen',
         body: 'Wil je een rekening bekijken zonder je hele vermogen te tonen? Tik in Rekeningen op het oogje op de kaart Nettobezittingen om Nettobezittingen, Bezittingen en Schulden te verbergen terwijl elk rekeningsaldo zichtbaar blijft.',
       },
+      friendGroups: {
+        title: 'Deel met je vaste vrienden in één tik',
+        body: 'Bewaar de vrienden met wie je vaak deelt als groep, zoals Huisgenoten of Bali Crew. Voeg met één tik de hele groep toe aan een gedeelde rekening of album, en wijzig de naam of leden in Instellingen › Vriendengroepen. Gratis bevat 2 groepen; Pro heeft geen limiet.',
+      },
+      instalmentFees: {
+        title: 'Rente of kosten toevoegen aan termijnen',
+        body: 'Rekent een regeling rente of administratiekosten, voeg die dan toe aan de termijnbetaling: een vast bedrag, een percentage van het totaal of een percentage per betaling. Elke betaling bevat zijn deel, zodat je ziet wat de aankoop echt kost.',
+      },
     },
     groups_tab: {
       title: 'Gedeelde albums heten nu Groepen',
@@ -552,6 +560,7 @@ const nl = {
       open_tax_relief: 'Belastingaftrek openen',
       open_reimbursements: 'Vergoedingen openen',
       open_accounts_tab: 'Rekeningen openen',
+      open_friend_groups: 'Vriendengroepen openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -1169,7 +1178,6 @@ const nl = {
         preset_name_placeholder: 'bijv. Bali-crew',
         preset_name_required: 'Voer een groepsnaam in.',
         preset_name_taken: 'Er bestaat al een groep met deze naam.',
-        preset_limit: 'Je kunt maximaal {{max}} groepen opslaan.',
         preset_delete_title: '„{{name}}“ verwijderen?',
         preset_delete_message: 'Bestaande gedeelde rekeningen blijven ongewijzigd.',
         preset_long_press_hint: 'Lang indrukken om deze groep te verwijderen',
@@ -2549,6 +2557,9 @@ const nl = {
     apple_pay_automation_label: 'Apple Pay-automatisering',
     screenshot_automation_label: 'Schermafbeelding-automatisering',
     live_earnings_auto_start_label: 'Live verdiensten automatisch starten',
+    friend_groups_label: 'Vriendengroepen',
+    limit_friend_groups:
+      'Met het gratis abonnement kun je {{count}} vriendengroepen bewaren. Upgrade naar Pro om er meer te bewaren.',
     widgets_label: 'Widgets op het beginscherm',
     currencies_label: 'Valuta’s',
     albums_label: 'Albums',
@@ -3121,6 +3132,21 @@ const nl = {
     save_scanned_label: 'Gescande bonnen opslaan',
     save_scanned_hint:
       'Bewaar de foto wanneer je een bon scant om te boeken of een rekening te splitsen.',
+  },
+  friend_groups: {
+    title: 'Vriendengroepen',
+    intro: 'Voeg met één tik een hele groep toe aan een gedeelde rekening of album.',
+    new_group: 'Nieuwe groep',
+    edit_title: 'Groep bewerken',
+    name_label: 'Groepsnaam',
+    members_label: 'Personen',
+    empty_title: 'Nog geen vriendengroepen',
+    empty_message: 'Bewaar de vrienden met wie je vaak deelt en voeg ze allemaal tegelijk toe.',
+    delete: 'Groep verwijderen',
+    discard_title: 'Wijzigingen weggooien?',
+    discard: 'Weggooien',
+    need_member: 'Voeg minstens één persoon toe.',
+    manage: 'Beheren',
   },
   albums: {
     untitled: 'Album',
