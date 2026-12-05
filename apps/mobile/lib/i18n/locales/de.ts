@@ -182,6 +182,13 @@ const de = {
     reset_action: 'Löschen & wechseln',
   },
   news: {
+    tax_relief: {
+      title: 'Steuervorteile: Malaysia & Singapur',
+      overview: {
+        title: 'Steuererleichterungen in Malaysia und Singapur verfolgen',
+        body: 'Behalte im Blick, was du in deiner Steuererklärung für Malaysia oder Singapur absetzen kannst. Verknüpfe Ausgaben mit jedem Posten, hänge Belege an und nutze die Checkliste zur Abgabe. Du findest Steuervorteile unter Einstellungen. Schätzungen und Zusammenfassungen sind Teil von Pro.',
+      },
+    },
     groups_tab: {
       title: 'Geteilte Alben heißen jetzt Gruppen',
       groups: {
@@ -531,6 +538,7 @@ const de = {
       open_scan_receipt: 'Belege scannen',
       open_albums: 'Alben öffnen',
       open_groups: 'Gruppen öffnen',
+      open_tax_relief: 'Steuererleichterungen öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',

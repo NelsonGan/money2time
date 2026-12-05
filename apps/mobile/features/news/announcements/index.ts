@@ -26,6 +26,7 @@ import { budgetsSplitsScansArchiveAnnouncement } from './025_budgets_splits_scan
 import { splitBillsAlbumIconsAnnouncement } from './026_split_bills_album_icons';
 import { locationTaggingAnnouncement } from './027_location_tagging';
 import { groupsTabAnnouncement } from './028_groups_tab';
+import { taxReliefAnnouncement } from './029_tax_relief';
 
 export const FEATURE_ANNOUNCEMENTS = [
   homeWidgetsAnnouncement,
@@ -56,4 +57,5 @@ export const FEATURE_ANNOUNCEMENTS = [
   splitBillsAlbumIconsAnnouncement,
   locationTaggingAnnouncement,
   groupsTabAnnouncement,
+  taxReliefAnnouncement,
 ] as const;

@@ -151,6 +151,13 @@ const zh = {
     },
   },
   news: {
+    tax_relief: {
+      title: '税务减免：马来西亚与新加坡',
+      overview: {
+        title: '追踪马来西亚与新加坡的税务减免',
+        body: '轻松追踪马来西亚或新加坡报税时可申报的减免项目。将支出关联到对应减免、保留收据附件，并按报税清单逐步核对。可在设置中打开税务减免。税额估算和报税摘要属于 Pro 功能。',
+      },
+    },
     groups_tab: {
       title: '共享相册现已改为群组',
       groups: {
@@ -500,6 +507,7 @@ const zh = {
       open_scan_receipt: '扫描收据',
       open_albums: '打开相册',
       open_groups: '打开群组',
+      open_tax_relief: '打开税务减免',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',

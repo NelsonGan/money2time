@@ -181,6 +181,13 @@ const fr = {
     reset_action: 'Supprimer et changer',
   },
   news: {
+    tax_relief: {
+      title: 'Allègements : Malaisie et Singapour',
+      overview: {
+        title: 'Suivez vos allègements fiscaux en Malaisie et à Singapour',
+        body: 'Suivez ce que vous pouvez déduire sur votre déclaration fiscale en Malaisie ou à Singapour. Associez vos dépenses à chaque poste, gardez vos reçus et suivez une liste de contrôle au moment de déclarer. Retrouvez Allègements dans Réglages. Les estimations et récapitulatifs font partie de Pro.',
+      },
+    },
     groups_tab: {
       title: 'Les albums partagés deviennent Groupes',
       groups: {
@@ -530,6 +537,7 @@ const fr = {
       open_scan_receipt: 'Scanner des reçus',
       open_albums: 'Ouvrir Albums',
       open_groups: 'Ouvrir Groupes',
+      open_tax_relief: 'Ouvrir Allègements fiscaux',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',

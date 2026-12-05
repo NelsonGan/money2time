@@ -180,6 +180,13 @@ const tr = {
     reset_action: 'Sil ve değiştir',
   },
   news: {
+    tax_relief: {
+      title: 'Vergi İndirimi: Malezya ve Singapur',
+      overview: {
+        title: 'Malezya ve Singapur vergi indirimlerini takip edin',
+        body: 'Malezya veya Singapur vergi beyannamenizde neleri düşebileceğinizi takip edin. Harcamaları ilgili indirimlere bağlayın, fişleri ekli tutun ve beyan kontrol listesini izleyin. Ayarlar bölümünden Vergi indirimi sayfasını açın. Tahminler ve beyan özetleri Pro kapsamındadır.',
+      },
+    },
     groups_tab: {
       title: 'Paylaşılan albümler artık Gruplar',
       groups: {
@@ -529,6 +536,7 @@ const tr = {
       open_scan_receipt: 'Fişleri tara',
       open_albums: 'Albümleri aç',
       open_groups: 'Grupları aç',
+      open_tax_relief: 'Vergi İndirimi aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',

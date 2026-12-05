@@ -181,6 +181,13 @@ const sv = {
     reset_action: 'Radera och byt',
   },
   news: {
+    tax_relief: {
+      title: 'Skatteavdrag: Malaysia och Singapore',
+      overview: {
+        title: 'Håll koll på skatteavdrag i Malaysia och Singapore',
+        body: 'Håll koll på vad du kan dra av i din deklaration i Malaysia eller Singapore. Koppla utgifter till varje avdrag, spara kvitton och följ en checklista när det är dags att deklarera. Du hittar Skatteavdrag i Inställningar. Beräkningar och sammanfattningar ingår i Pro.',
+      },
+    },
     groups_tab: {
       title: 'Delade album heter nu Grupper',
       groups: {
@@ -530,6 +537,7 @@ const sv = {
       open_scan_receipt: 'Skanna kvitton',
       open_albums: 'Öppna Album',
       open_groups: 'Öppna Grupper',
+      open_tax_relief: 'Öppna Skatteavdrag',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',

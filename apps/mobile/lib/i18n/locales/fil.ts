@@ -180,6 +180,13 @@ const fil = {
     reset_action: 'Burahin at palitan',
   },
   news: {
+    tax_relief: {
+      title: 'Tax Relief: Malaysia at Singapore',
+      overview: {
+        title: 'Subaybayan ang tax relief sa Malaysia at Singapore',
+        body: 'Subaybayan kung ano ang maaari mong i-claim sa iyong tax return sa Malaysia o Singapore. I-link ang mga gastos sa bawat relief, panatilihing nakalakip ang mga resibo, at sundan ang checklist sa pag-file. Hanapin ang Tax relief sa Mga setting. Bahagi ng Pro ang mga tantiya at buod ng pag-file.',
+      },
+    },
     groups_tab: {
       title: 'Mga Grupo na ang mga shared na album',
       groups: {
@@ -529,6 +536,7 @@ const fil = {
       open_scan_receipt: 'Mag-scan ng mga resibo',
       open_albums: 'Buksan ang Mga album',
       open_groups: 'Buksan ang Mga Grupo',
+      open_tax_relief: 'Buksan ang Tax Relief',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',

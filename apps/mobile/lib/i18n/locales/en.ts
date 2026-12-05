@@ -155,6 +155,13 @@ const en = {
     },
   },
   news: {
+    tax_relief: {
+      title: 'Tax Relief: Malaysia & Singapore',
+      overview: {
+        title: 'Track tax relief in Malaysia and Singapore',
+        body: 'Track what you can claim on your Malaysia or Singapore tax return. Link spending to each relief, keep receipts attached, and follow a filing checklist. Find Tax relief in Settings. Estimates and filing summaries are part of Pro.',
+      },
+    },
     groups_tab: {
       title: 'Shared albums are now Groups',
       groups: {
@@ -514,6 +521,7 @@ const en = {
       open_scan_receipt: 'Scan receipts',
       open_albums: 'Open Albums',
       open_groups: 'Open Groups',
+      open_tax_relief: 'Open Tax Relief',
     },
     showcase: {
       synced_devices: 'All your phones are up to date',

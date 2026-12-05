@@ -107,6 +107,7 @@ import {
 } from './SplitBillsAlbumIconsShowcases';
 import { AndroidStoreIcon, AppleStoreIcon } from './StorePlatformIcons';
 import { SubscriptionLogoShowcase } from './SubscriptionLogoShowcase';
+import { TaxReliefShowcase } from './TaxReliefShowcase';
 import { TransactionFxShowcase } from './TransactionFxShowcase';
 import {
   AmountSearchShowcase,
@@ -167,6 +168,8 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenSettleUp?: () => void;
   /** Open Settings > Personalize, where Locations lives. */
   onOpenLocations?: () => void;
+  /** Open Settings > Tax relief. */
+  onOpenTaxRelief?: () => void;
 }
 
 interface FeatureAnnouncementModalProps extends FeatureAnnouncementCtaHandlers {
@@ -244,6 +247,7 @@ export function FeatureAnnouncementModal({
   onOpenInstalments,
   onOpenSettleUp,
   onOpenLocations,
+  onOpenTaxRelief,
 }: FeatureAnnouncementModalProps) {
   const colors = useThemeColors();
   const { settings, paymentAlertPrefs } = useApp();
@@ -318,6 +322,7 @@ export function FeatureAnnouncementModal({
     openInstalments: onOpenInstalments,
     openSettleUp: onOpenSettleUp,
     openLocations: onOpenLocations,
+    openTaxRelief: onOpenTaxRelief,
     // Budget is an Insights page, and Scan receipt one of the + button's flows:
     // both are reached through their bridges, the same from every caller.
     openBudget: requestOpenBudget,
@@ -463,7 +468,9 @@ export function FeatureAnnouncementModal({
               </View>
             ) : null}
             <View style={styles.showcaseSlot}>
-              {page.visual === 'groupsTab' ? (
+              {page.visual === 'taxRelief' ? (
+                <TaxReliefShowcase width={Math.round(showcaseWidth * 0.92)} />
+              ) : page.visual === 'groupsTab' ? (
                 <GroupsTabShowcase width={Math.round(showcaseWidth * 0.92)} />
               ) : page.visual === 'locationTagging' ? (
                 <LocationTaggingShowcase width={Math.round(showcaseWidth * 0.92)} />

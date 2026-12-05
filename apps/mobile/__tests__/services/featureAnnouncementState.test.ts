@@ -52,8 +52,45 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces the Groups tab, opening it, on both platforms', () => {
+  it('announces Tax Relief for Malaysia and Singapore, opening it, on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'tax_relief_2026_12',
+      i18nKey: 'tax_relief',
+      announcementNumber: 29,
+      pages: [{ key: 'overview', accent: 'success', visual: 'taxRelief', cta: 'openTaxRelief' }],
+    });
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(1);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(1);
+  });
+
+  it('names the real Settings and Tax relief labels, and both countries, in every language', () => {
+    const malaysiaPattern =
+      /Malays|Malasi|Malais|Maleisi|Malezj|Malás|Малайз|Malezy|マレーシア|말레이시아|मलेशिया|มาเลเซีย|马来西亚|馬來西亞/i;
+    const singaporePattern =
+      /Singap|Сингапур|Сінгапур|シンガポール|싱가포르|सिंगापुर|สิงคโปร์|新加坡/i;
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.tax_relief;
+      const body: string = news.overview.body;
+      for (const name of [strings.nav.tab_settings, strings.tax_relief.tile_label]) {
+        expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
+      }
+      expect([locale, news.title]).toEqual([locale, expect.stringMatching(malaysiaPattern)]);
+      expect([locale, news.title]).toEqual([locale, expect.stringMatching(singaporePattern)]);
+      expect([locale, body]).toEqual([locale, expect.stringMatching(malaysiaPattern)]);
+      expect([locale, body]).toEqual([locale, expect.stringMatching(singaporePattern)]);
+      expect([locale, strings.news.cta.open_tax_relief]).toEqual([
+        locale,
+        expect.stringContaining(strings.tax_relief.title),
+      ]);
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces the Groups tab, opening it, on both platforms', () => {
+    const latest = getFeatureAnnouncementById('groups_tab_2026_12')!;
     expect(latest).toMatchObject({
       id: 'groups_tab_2026_12',
       i18nKey: 'groups_tab',

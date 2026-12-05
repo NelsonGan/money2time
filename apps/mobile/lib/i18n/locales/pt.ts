@@ -180,6 +180,13 @@ const pt = {
     reset_action: 'Excluir e trocar',
   },
   news: {
+    tax_relief: {
+      title: 'Deduções fiscais: Malásia e Singapura',
+      overview: {
+        title: 'Acompanhe deduções fiscais na Malásia e em Singapura',
+        body: 'Acompanhe o que você pode deduzir na declaração de imposto da Malásia ou de Singapura. Vincule gastos a cada dedução, mantenha os recibos anexados e siga a lista de verificação ao declarar. Encontre Deduções fiscais em Configurações. Estimativas e resumos fazem parte do Pro.',
+      },
+    },
     groups_tab: {
       title: 'Álbuns compartilhados agora são Grupos',
       groups: {
@@ -529,6 +536,7 @@ const pt = {
       open_scan_receipt: 'Digitalizar recibos',
       open_albums: 'Abrir Álbuns',
       open_groups: 'Abrir Grupos',
+      open_tax_relief: 'Abrir Deduções fiscais',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',
