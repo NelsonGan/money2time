@@ -103,7 +103,8 @@ const COUNTRY_ORDER: readonly CountryKey[] = ['MY', 'SG'];
 function localizedCountryName(code: CountryKey, locale: string): string {
   try {
     const names = new Intl.DisplayNames([locale], { type: 'region' });
-    return names.of(code) ?? COUNTRY_SAMPLES[code].fallbackName;
+    const resolved = names.of(code);
+    return resolved && resolved !== code ? resolved : COUNTRY_SAMPLES[code].fallbackName;
   } catch {
     return COUNTRY_SAMPLES[code].fallbackName;
   }
@@ -161,6 +162,7 @@ export function TaxReliefShowcase({ width }: ShowcaseProps) {
                 variant="caption"
                 numberOfLines={1}
                 style={{
+                  flexShrink: 1,
                   color: active ? colors.text : colors.textMuted,
                   fontWeight: active ? '600' : '400',
                 }}
@@ -217,7 +219,10 @@ export function TaxReliefShowcase({ width }: ShowcaseProps) {
             style={[
               styles.reliefRow,
               index > 0
-                ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }
+                ? {
+                    borderTopWidth: StyleSheet.hairlineWidth,
+                    borderTopColor: withColorAlpha(colors.border, 0.25),
+                  }
                 : null,
             ]}
           >

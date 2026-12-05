@@ -536,7 +536,7 @@ const tr = {
       open_scan_receipt: 'Fişleri tara',
       open_albums: 'Albümleri aç',
       open_groups: 'Grupları aç',
-      open_tax_relief: 'Vergi İndirimi aç',
+      open_tax_relief: 'Vergi İndirimi sayfasını aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
