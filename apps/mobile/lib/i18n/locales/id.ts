@@ -179,10 +179,22 @@ const id = {
   },
   news: {
     tax_relief: {
-      title: 'Keringanan Pajak: Malaysia & Singapura',
+      title: 'Keringanan Pajak dan lainnya',
       overview: {
         title: 'Catat keringanan pajak di Malaysia dan Singapura',
         body: 'Pantau apa yang bisa Anda klaim pada pelaporan pajak Malaysia atau Singapura. Hubungkan pengeluaran ke setiap keringanan, simpan struknya, dan ikuti daftar periksa saat melapor. Temukan Keringanan pajak di Pengaturan. Estimasi dan ringkasan pelaporan adalah bagian dari Pro.',
+      },
+      accountNotes: {
+        title: 'Catatan untuk akun',
+        body: 'Tambahkan catatan singkat di akun mana saja, seperti pemilik kartu atau kegunaannya. Catatan tampil di bawah nama pada kartu akun dan setiap kali kamu memilih akun. Edit akun mana saja lalu isi Catatan.',
+      },
+      reimbursementExport: {
+        title: 'Ekspor penggantian tertunda',
+        body: 'Siap mengajukan klaim kerja atau perjalanan? Buka Penggantian lalu ketuk tombol bagikan di bagian atas untuk mengekspor semua pengeluaran yang menunggu diganti ke spreadsheet Excel, lengkap dengan status struk.',
+      },
+      hideNetAssets: {
+        title: 'Sembunyikan Aset Bersih saja',
+        body: 'Ingin mengecek satu akun tanpa menampilkan seluruh kekayaan bersihmu? Ketuk tombol mata di kartu Aset Bersih pada Akun untuk menyembunyikan Aset Bersih, Aset, dan Utang sementara saldo tiap akun tetap terlihat.',
       },
     },
     groups_tab: {
@@ -535,6 +547,8 @@ const id = {
       open_albums: 'Buka Album',
       open_groups: 'Buka Grup',
       open_tax_relief: 'Buka Keringanan Pajak',
+      open_reimbursements: 'Buka Penggantian',
+      open_accounts_tab: 'Buka Akun',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',
@@ -545,6 +559,10 @@ const id = {
       open_review: 'Buka Tinjau Pengeluaran',
     },
     showcase: {
+      account_note_joint: 'Kartu rumah tangga',
+      account_note_mom: 'Rekening Ibu',
+      reimbursement_flight: 'Tiket pesawat klien',
+      reimbursement_lunch: 'Makan siang tim',
       synced_devices: 'Semua ponselmu sudah terbaru',
       ledger_personal: 'Pribadi',
       ledger_work: 'Kerja',

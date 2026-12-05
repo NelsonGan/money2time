@@ -181,10 +181,22 @@ const tr = {
   },
   news: {
     tax_relief: {
-      title: 'Vergi İndirimi: Malezya ve Singapur',
+      title: 'Vergi İndirimi ve daha fazlası',
       overview: {
         title: 'Malezya ve Singapur vergi indirimlerini takip edin',
         body: 'Malezya veya Singapur vergi beyannamenizde neleri düşebileceğinizi takip edin. Harcamaları ilgili indirimlere bağlayın, fişleri ekli tutun ve beyan kontrol listesini izleyin. Ayarlar bölümünden Vergi indirimi sayfasını açın. Tahminler ve beyan özetleri Pro kapsamındadır.',
+      },
+      accountNotes: {
+        title: 'Hesaplara not ekle',
+        body: 'Kartın kime ait olduğu veya ne için kullandığın gibi kısa bir notu istediğin hesaba ekle. Not, hesap kartlarında adın altında ve her hesap seçiminde görünür. Bir hesabı düzenleyip Not alanını doldur.',
+      },
+      reimbursementExport: {
+        title: 'Bekleyen geri ödemeleri dışa aktar',
+        body: 'İş veya seyahat masrafı bildirmeye hazır mısın? Geri ödemeler sayfasını aç ve üstteki paylaş düğmesine dokunarak geri gelmeyi bekleyen tüm kalemleri fiş durumuyla birlikte Excel tablosu olarak dışa aktar.',
+      },
+      hideNetAssets: {
+        title: 'Yalnızca Net Varlıklar alanını gizle',
+        body: 'Toplam net varlığını göstermeden bir hesaba bakmak ister misin? Hesaplar sayfasındaki Net Varlıklar kartının göz düğmesine dokunarak her hesabın bakiyesini görünür tutarken Net Varlıklar, Varlıklar ve Borç tutarlarını gizle.',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const tr = {
       open_albums: 'Albümleri aç',
       open_groups: 'Grupları aç',
       open_tax_relief: 'Vergi İndirimi sayfasını aç',
+      open_reimbursements: 'Geri ödemeler sayfasını aç',
+      open_accounts_tab: 'Hesaplar sayfasını aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
@@ -547,6 +561,10 @@ const tr = {
       open_review: 'Harcamaları İncele sayfasını aç',
     },
     showcase: {
+      account_note_joint: 'Ortak ev kartı',
+      account_note_mom: 'Annemin hesabı',
+      reimbursement_flight: 'Müşteri uçuşu',
+      reimbursement_lunch: 'Ekip yemeği',
       synced_devices: 'Tüm telefonların güncel',
       ledger_personal: 'Kişisel',
       ledger_work: 'İş',

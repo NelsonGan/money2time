@@ -181,10 +181,22 @@ const fil = {
   },
   news: {
     tax_relief: {
-      title: 'Tax Relief: Malaysia at Singapore',
+      title: 'Tax Relief at iba pa',
       overview: {
         title: 'Subaybayan ang tax relief sa Malaysia at Singapore',
         body: 'Subaybayan kung ano ang maaari mong i-claim sa iyong tax return sa Malaysia o Singapore. I-link ang mga gastos sa bawat relief, panatilihing nakalakip ang mga resibo, at sundan ang checklist sa pag-file. Hanapin ang Tax relief sa Mga setting. Bahagi ng Pro ang mga tantiya at buod ng pag-file.',
+      },
+      accountNotes: {
+        title: 'Mga tala sa account',
+        body: 'Magdagdag ng maikling tala sa kahit anong account, gaya ng kanino ang card o para saan ito. Lumalabas ito sa ilalim ng pangalan sa mga account card at tuwing pipili ka ng account. I-edit ang anumang account at punan ang Tala.',
+      },
+      reimbursementExport: {
+        title: 'I-export ang pending na reimbursement',
+        body: 'Handa nang mag-submit ng claim sa trabaho o biyahe? Buksan ang Mga reimbursement at i-tap ang share button sa itaas para i-export lahat ng hinihintay mabalik bilang Excel spreadsheet, kasama ang status ng resibo.',
+      },
+      hideNetAssets: {
+        title: 'Itago lang ang Netong asset',
+        body: 'Gusto mo bang tingnan ang isang account nang hindi ipinapakita ang buong net worth mo? I-tap ang eye button sa Netong asset card sa Mga Account para itago ang Netong asset, Mga Asset at Utang habang kita pa rin ang balanse ng bawat account.',
       },
     },
     groups_tab: {
@@ -537,6 +549,8 @@ const fil = {
       open_albums: 'Buksan ang Mga album',
       open_groups: 'Buksan ang Mga Grupo',
       open_tax_relief: 'Buksan ang Tax Relief',
+      open_reimbursements: 'Buksan ang Mga reimbursement',
+      open_accounts_tab: 'Buksan ang Mga Account',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -547,6 +561,10 @@ const fil = {
       open_review: 'Buksan ang I-review ang gastos',
     },
     showcase: {
+      account_note_joint: 'Card ng bahay',
+      account_note_mom: 'Account ni Mama',
+      reimbursement_flight: 'Flight sa kliyente',
+      reimbursement_lunch: 'Tanghalian ng team',
       synced_devices: 'Updated ang lahat ng phone mo',
       ledger_personal: 'Personal',
       ledger_work: 'Trabaho',

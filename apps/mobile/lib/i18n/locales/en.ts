@@ -156,10 +156,22 @@ const en = {
   },
   news: {
     tax_relief: {
-      title: 'Tax Relief: Malaysia & Singapore',
+      title: 'Tax Relief and more',
       overview: {
         title: 'Track tax relief in Malaysia and Singapore',
         body: 'Track what you can claim on your Malaysia or Singapore tax return. Link spending to each relief, keep receipts attached, and follow a filing checklist. Find Tax relief in Settings. Estimates and filing summaries are part of Pro.',
+      },
+      accountNotes: {
+        title: 'Notes on accounts',
+        body: 'Add a short note to any account, like whose card it is or what you use it for. It shows under the name on your account cards and whenever you pick an account. Edit any account and fill in Note.',
+      },
+      reimbursementExport: {
+        title: 'Export pending reimbursements',
+        body: 'Ready to submit a work or trip claim? Open Reimbursements and tap the share button at the top to export everything waiting to come back as an Excel spreadsheet, with receipt status included.',
+      },
+      hideNetAssets: {
+        title: 'Hide only Net Assets',
+        body: 'Want to check an account without showing your full net worth? Tap the eye button on the Net Assets card on Accounts to hide Net Assets, Assets and Debt while keeping each account balance visible.',
       },
     },
     groups_tab: {
@@ -522,8 +534,14 @@ const en = {
       open_albums: 'Open Albums',
       open_groups: 'Open Groups',
       open_tax_relief: 'Open Tax Relief',
+      open_reimbursements: 'Open Reimbursements',
+      open_accounts_tab: 'Open Accounts',
     },
     showcase: {
+      account_note_joint: 'Joint household card',
+      account_note_mom: "Mom's account",
+      reimbursement_flight: 'Client flight',
+      reimbursement_lunch: 'Team lunch',
       synced_devices: 'All your phones are up to date',
       ledger_personal: 'Personal',
       ledger_work: 'Work',

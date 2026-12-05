@@ -1,10 +1,21 @@
 import type { FeatureAnnouncement } from '../featureAnnouncements';
 
-// Tax Relief per return for Malaysia (#841) and Singapore (#842).
+// Tax Relief for Malaysia (#841) and Singapore (#842), plus account notes,
+// reimbursement spreadsheet export, and hiding only Net Assets (#840).
 export const taxReliefAnnouncement: FeatureAnnouncement = {
   id: 'tax_relief_2026_12',
   i18nKey: 'tax_relief',
   announcementNumber: 29,
   releaseDate: '2026-12-05',
-  pages: [{ key: 'overview', accent: 'success', visual: 'taxRelief', cta: 'openTaxRelief' }],
+  pages: [
+    { key: 'overview', accent: 'success', visual: 'taxRelief', cta: 'openTaxRelief' },
+    { key: 'accountNotes', accent: 'primary', visual: 'accountNotes', cta: 'openAccounts' },
+    {
+      key: 'reimbursementExport',
+      accent: 'sky',
+      visual: 'reimbursementExport',
+      cta: 'openReimbursements',
+    },
+    { key: 'hideNetAssets', accent: 'lavender', visual: 'hideNetAssets', cta: 'openAccountsTab' },
+  ],
 };

@@ -52,20 +52,35 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces Tax Relief for Malaysia and Singapore, opening it, on both platforms', () => {
+  it('announces Tax Relief, account notes, reimbursement export and hiding Net Assets on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
     expect(latest).toMatchObject({
       id: 'tax_relief_2026_12',
       i18nKey: 'tax_relief',
       announcementNumber: 29,
-      pages: [{ key: 'overview', accent: 'success', visual: 'taxRelief', cta: 'openTaxRelief' }],
+      pages: [
+        { key: 'overview', accent: 'success', visual: 'taxRelief', cta: 'openTaxRelief' },
+        { key: 'accountNotes', accent: 'primary', visual: 'accountNotes', cta: 'openAccounts' },
+        {
+          key: 'reimbursementExport',
+          accent: 'sky',
+          visual: 'reimbursementExport',
+          cta: 'openReimbursements',
+        },
+        {
+          key: 'hideNetAssets',
+          accent: 'lavender',
+          visual: 'hideNetAssets',
+          cta: 'openAccountsTab',
+        },
+      ],
     });
     expect(latest.requiresCapability).toBeUndefined();
-    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(1);
-    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(1);
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
   });
 
-  it('names the real Settings and Tax relief labels, and both countries, in every language', () => {
+  it('names the real screen and field labels in every language for the December 2026 announcement', () => {
     const malaysiaPattern =
       /Malays|Malasi|Malais|Maleisi|Malezj|Malás|Малайз|Malezy|マレーシア|말레이시아|मलेशिया|มาเลเซีย|马来西亚|馬來西亞/i;
     const singaporePattern =
@@ -73,17 +88,47 @@ describe('feature announcement state', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const news = strings.news.tax_relief;
-      const body: string = news.overview.body;
+      const overviewBody: string = news.overview.body;
       for (const name of [strings.nav.tab_settings, strings.tax_relief.tile_label]) {
-        expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
+        expect([locale, overviewBody]).toEqual([locale, expect.stringContaining(name)]);
       }
-      expect([locale, news.title]).toEqual([locale, expect.stringMatching(malaysiaPattern)]);
-      expect([locale, news.title]).toEqual([locale, expect.stringMatching(singaporePattern)]);
-      expect([locale, body]).toEqual([locale, expect.stringMatching(malaysiaPattern)]);
-      expect([locale, body]).toEqual([locale, expect.stringMatching(singaporePattern)]);
+      expect([locale, news.overview.title]).toEqual([
+        locale,
+        expect.stringMatching(malaysiaPattern),
+      ]);
+      expect([locale, news.overview.title]).toEqual([
+        locale,
+        expect.stringMatching(singaporePattern),
+      ]);
+      expect([locale, overviewBody]).toEqual([locale, expect.stringMatching(malaysiaPattern)]);
+      expect([locale, overviewBody]).toEqual([locale, expect.stringMatching(singaporePattern)]);
+      expect([locale, news.accountNotes.body]).toEqual([
+        locale,
+        expect.stringContaining(strings.accounts.note_label),
+      ]);
+      expect([locale, news.reimbursementExport.body]).toEqual([
+        locale,
+        expect.stringContaining(strings.reimbursements.title),
+      ]);
+      for (const name of [
+        strings.accounts.net_assets,
+        strings.accounts.assets,
+        strings.accounts.debt,
+        strings.accounts.title,
+      ]) {
+        expect([locale, news.hideNetAssets.body]).toEqual([locale, expect.stringContaining(name)]);
+      }
       expect([locale, strings.news.cta.open_tax_relief]).toEqual([
         locale,
         expect.stringContaining(strings.tax_relief.title),
+      ]);
+      expect([locale, strings.news.cta.open_reimbursements]).toEqual([
+        locale,
+        expect.stringContaining(strings.reimbursements.title),
+      ]);
+      expect([locale, strings.news.cta.open_accounts_tab]).toEqual([
+        locale,
+        expect.stringContaining(strings.accounts.title),
       ]);
       expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
     }

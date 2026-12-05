@@ -152,10 +152,22 @@ const zh = {
   },
   news: {
     tax_relief: {
-      title: '税务减免：马来西亚与新加坡',
+      title: '税务减免与更多更新',
       overview: {
         title: '追踪马来西亚与新加坡的税务减免',
         body: '轻松追踪马来西亚或新加坡报税时可申报的减免项目。将支出关联到对应减免、保留收据附件，并按报税清单逐步核对。可在设置中打开税务减免。税额估算和报税摘要属于 Pro 功能。',
+      },
+      accountNotes: {
+        title: '为账户添加备注',
+        body: '为任意账户添加简短备注，比如这张卡是谁的或用来支付什么。备注会显示在账户卡片名称下方，选择账户时也能一眼看清。编辑任意账户并填写“备注”即可。',
+      },
+      reimbursementExport: {
+        title: '导出待报销项目',
+        body: '准备提交公司或出差报销了吗？打开“报销”并点击右上角分享按钮，即可把所有等待入账的款项连同收据状态导出为 Excel 表格。',
+      },
+      hideNetAssets: {
+        title: '仅隐藏净资产',
+        body: '想查看单个账户余额又不想露出总资产？点击“账户”页面中净资产卡片上的眼睛按钮，即可只隐藏净资产、资产和负债，同时保留各账户余额显示。',
       },
     },
     groups_tab: {
@@ -508,6 +520,8 @@ const zh = {
       open_albums: '打开相册',
       open_groups: '打开群组',
       open_tax_relief: '打开税务减免',
+      open_reimbursements: '打开报销',
+      open_accounts_tab: '打开账户',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',
@@ -518,6 +532,10 @@ const zh = {
       open_review: '打开消费回顾',
     },
     showcase: {
+      account_note_joint: '家庭共用卡',
+      account_note_mom: '妈妈的账户',
+      reimbursement_flight: '客户差旅机票',
+      reimbursement_lunch: '团队午餐',
       synced_devices: '你的所有手机都已同步',
       ledger_personal: '个人',
       ledger_work: '工作',

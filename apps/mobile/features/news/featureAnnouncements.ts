@@ -80,7 +80,10 @@ export interface FeatureAnnouncementPage {
     | 'sharedAlbums'
     | 'locationTagging'
     | 'groupsTab'
-    | 'taxRelief';
+    | 'taxRelief'
+    | 'accountNotes'
+    | 'reimbursementExport'
+    | 'hideNetAssets';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -117,7 +120,9 @@ export interface FeatureAnnouncementPage {
     | 'openAlbums'
     | 'openGroups'
     | 'openLocations'
-    | 'openTaxRelief';
+    | 'openTaxRelief'
+    | 'openReimbursements'
+    | 'openAccountsTab';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -298,6 +303,10 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('locations.map_turn_on');
     case 'openTaxRelief':
       return I18n.t('news.cta.open_tax_relief');
+    case 'openReimbursements':
+      return I18n.t('news.cta.open_reimbursements');
+    case 'openAccountsTab':
+      return I18n.t('news.cta.open_accounts_tab');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

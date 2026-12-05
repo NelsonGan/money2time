@@ -179,10 +179,22 @@ const ko = {
   },
   news: {
     tax_relief: {
-      title: '세금 공제: 말레이시아 및 싱가포르',
+      title: '세금 공제 외 새로운 기능',
       overview: {
         title: '말레이시아와 싱가포르 세금 공제 관리',
         body: '말레이시아 또는 싱가포르 세금 신고에서 공제받을 항목을 한눈에 관리하세요. 각 공제 항목에 지출을 연결하고 영수증을 첨부하며 신고 체크리스트를 따라갈 수 있습니다. 설정에서 세금 공제를 열어보세요. 예상 세액과 신고 요약은 Pro에 포함됩니다.',
+      },
+      accountNotes: {
+        title: '계좌에 메모 추가',
+        body: '누구의 카드인지나 용도처럼 계좌마다 짧은 메모를 남길 수 있어요. 계좌 카드의 이름 아래와 계좌를 선택할 때마다 표시됩니다. 계좌를 편집하고 메모를 입력해 보세요.',
+      },
+      reimbursementExport: {
+        title: '대기 중인 환급 내보내기',
+        body: '업무나 출장 경비 청구를 준비 중인가요? 환급을 열고 상단의 공유 버튼을 누르면 돌려받을 내역을 영수증 여부와 함께 Excel 스프레드시트로 내보낼 수 있어요.',
+      },
+      hideNetAssets: {
+        title: '순자산만 숨기기',
+        body: '전체 순자산을 보여주지 않고 개별 계좌만 확인하고 싶다면 계좌의 순자산 카드에 있는 눈 버튼을 눌러 보세요. 각 계좌 잔액은 그대로 보면서 순자산, 자산, 부채만 숨길 수 있어요.',
       },
     },
     groups_tab: {
@@ -535,6 +547,8 @@ const ko = {
       open_albums: '앨범 열기',
       open_groups: '그룹 열기',
       open_tax_relief: '세금 공제 열기',
+      open_reimbursements: '환급 열기',
+      open_accounts_tab: '계좌 열기',
       open_share_earn: 'Pro 무료로 받기',
       open_quick_entry_settings: '빠른 입력 설정 열기',
       open_auto_log: '자동화 설정하기',
@@ -545,6 +559,10 @@ const ko = {
       open_review: '지출 리뷰 열기',
     },
     showcase: {
+      account_note_joint: '생활비 공동 카드',
+      account_note_mom: '엄마 계좌',
+      reimbursement_flight: '출장 항공권',
+      reimbursement_lunch: '팀 점심',
       synced_devices: '모든 휴대폰이 최신 상태입니다',
       ledger_personal: '개인',
       ledger_work: '업무',
