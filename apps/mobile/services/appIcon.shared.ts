@@ -25,3 +25,11 @@ export const canApplyNativeColorScheme = (): boolean => true;
 
 /** Reconciles the launcher with the stored choice at load. See the native one. */
 export const syncAppIcon = async (_id: AppIconId): Promise<void> => {};
+
+/** Runs `syncAppIcon` for an effect and returns its cleanup. See the native one. */
+export const startAppIconSync = (
+  _id: AppIconId,
+  _onError: (error: unknown) => void,
+): (() => void) => {
+  return () => {};
+};

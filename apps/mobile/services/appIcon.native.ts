@@ -12,7 +12,7 @@
  * Android has no light/dark launcher icons at all; its equivalent is the themed
  * (monochrome) layer, which every variant also ships.
  */
-import { Platform } from 'react-native';
+import { AppState, type NativeEventSubscription, Platform } from 'react-native';
 
 import {
   appIconById,
@@ -114,3 +114,87 @@ export const syncAppIcon = async (id: AppIconId): Promise<void> => {
   }
   await applyAppIcon(id);
 };
+
+/**
+ * Runs the load-time `syncAppIcon` for the effect that owns it, and returns the
+ * cleanup for that effect. `onError` gets a failure the app should hear about.
+ *
+ * On Android both calls read the icon off the foreground activity, and the JS
+ * side can be up while no activity is in front: a warm process that is starting
+ * a new activity (right after an icon change, which finishes the old one), or
+ * one launched behind the user's back. Then `getAppIconName()` says "default"
+ * whatever is live, so a user on an alternate icon looks out of step, and
+ * `setAlternateAppIcon` dies on the module's `currentActivity!!` with a
+ * NullPointerException (PostHog 01a1886b). Nothing is wrong yet, so that one
+ * failure waits for the activity that brings the app to the front (the next
+ * AppState `active` event) and tries once more; any other failure, and a second
+ * one, is reported as before. It is the event, not `AppState.currentState`,
+ * because that can still read `active` from before the activity went away.
+ *
+ * The listener goes up before the first try, so a resume that lands while the
+ * native call is still failing counts too and the retry runs at once, rather
+ * than waiting for the user to leave and come back, which would also move the
+ * repair into the middle of a session. It is one-shot and comes down when the
+ * sync settles or the effect is cleaned up (a new choice, an unmount).
+ */
+export const startAppIconSync = (
+  id: AppIconId,
+  onError: (error: unknown) => void,
+): (() => void) => {
+  if (!alternateAppIcons || !supportsAppIconSwitching) return () => {};
+
+  let cancelled = false;
+  let phase: 'first-try' | 'waiting' | 'settled' = 'first-try';
+  let resumedDuringFirstTry = false;
+  let subscription: NativeEventSubscription | null = null;
+
+  const stopListening = () => {
+    subscription?.remove();
+    subscription = null;
+  };
+  const retry = () => {
+    phase = 'settled';
+    stopListening();
+    syncAppIcon(id).catch(onError);
+  };
+
+  if (Platform.OS === 'android') {
+    subscription = AppState.addEventListener('change', (state) => {
+      if (cancelled) return;
+      // Only a resume that still holds counts: in front, then gone again,
+      // means no activity once more.
+      if (state !== 'active') resumedDuringFirstTry = false;
+      else if (phase === 'waiting') retry();
+      else if (phase === 'first-try') resumedDuringFirstTry = true;
+    });
+  }
+
+  syncAppIcon(id).then(
+    () => {
+      phase = 'settled';
+      stopListening();
+    },
+    (error: unknown) => {
+      if (!isNoActivityError(error) || Platform.OS !== 'android') {
+        // A real fault is reported even after cleanup, as it always was.
+        phase = 'settled';
+        stopListening();
+        onError(error);
+        return;
+      }
+      if (cancelled) return;
+      if (resumedDuringFirstTry) retry();
+      else phase = 'waiting';
+    },
+  );
+
+  return () => {
+    cancelled = true;
+    phase = 'settled';
+    stopListening();
+  };
+};
+
+/** The rejection `setAlternateAppIcon` gives when no activity is in front. */
+const isNoActivityError = (error: unknown): boolean =>
+  error instanceof Error && error.message.includes('NullPointerException');
