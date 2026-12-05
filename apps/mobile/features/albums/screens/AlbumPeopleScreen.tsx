@@ -1,3 +1,4 @@
+import { type NavigationAction, useNavigation, usePreventRemove } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import { LogOut, Users } from 'lucide-react-native';
 import React, {
@@ -36,11 +37,16 @@ import { triggerHaptic } from '~/services/haptics';
 import { newId } from '~/utils/id';
 
 import { AlbumSharingCard } from '../components/AlbumSharingCard';
-import { SplitWithCard, type SplitWithRow } from '../components/SplitWithCard';
+import {
+  SplitWithCard,
+  type SplitWithCardHandle,
+  type SplitWithRow,
+} from '../components/SplitWithCard';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
 import {
   type AlbumGroupPerson,
+  cleanPersonName,
   MAX_ALBUM_PEOPLE,
   type PeopleEditError,
   withPersonAdded,
@@ -69,6 +75,7 @@ interface AlbumPeopleScreenProps {
  */
 export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: AlbumPeopleScreenProps) {
   const { albums, settings, editAlbumPeople, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
+  const navigation = useNavigation();
   const sync = useCloudSync();
   const colors = useThemeColors();
   const bottomInset = useSettingsBottomNavInset();
@@ -95,8 +102,15 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
   const [joinedIds, setJoinedIds] = useState<Set<string> | null>(null);
 
   // Back once, whatever asks first: leaving ends the share too, so the
-  // effect below and the Leave that ended it both go back.
+  // effect below and the Leave that ended it both go back. Unmounting also
+  // marks the screen gone so an in-flight Leave/End never pops a second route.
   const goneRef = useRef(false);
+  useEffect(
+    () => () => {
+      goneRef.current = true;
+    },
+    [],
+  );
   const goBack = useCallback(() => {
     if (goneRef.current) return;
     goneRef.current = true;
@@ -183,13 +197,90 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     [],
   );
 
-  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
+  // An inline rename or typed name still in progress when the user leaves
+  // (Back button, swipe back, or hardware Back) is committed instead of being
+  // silently dropped before onBlur runs. Using `usePreventRemove` keeps native
+  // iOS swipe-back in sync while a draft is pending or awaiting validation.
+  const splitCardRef = useRef<SplitWithCardHandle>(null);
+  const [renameDraft, setRenameDraft] = useState<{ id: string; name: string } | null>(null);
+  const [addDraft, setAddDraft] = useState('');
+  const [leavingAction, setLeavingAction] = useState<NavigationAction | null>(null);
 
-  const showEditError = (error: PeopleEditError | null) => {
+  const showEditError = useCallback((error: PeopleEditError | null) => {
     const message = error ? peopleEditMessage(error) : null;
     if (message) Alert.alert(message);
     return error === null;
-  };
+  }, []);
+
+  const offlineCanAdd = !share && (album?.splitWith?.length ?? 0) < MAX_ALBUM_PEOPLE;
+  const cleanedRenameDraft = renameDraft ? cleanPersonName(renameDraft.name) : '';
+  const currentRenameTarget = renameDraft
+    ? share
+      ? group.self?.name
+      : (album?.splitWith ?? []).find((person) => person.id === renameDraft.id)?.name
+    : undefined;
+  const hasRenameChange =
+    renameDraft !== null &&
+    cleanedRenameDraft.length > 0 &&
+    cleanedRenameDraft !== currentRenameTarget;
+  const hasAddChange = offlineCanAdd && addDraft.trim().length > 0;
+  const preventRemove = !gone && !leavingAction && (hasRenameChange || hasAddChange);
+
+  usePreventRemove(preventRemove, ({ data }) => {
+    if (goneRef.current || gone || !album) return;
+    if (!share) {
+      const error = editAlbumPeople(album.id, (people) => {
+        let next = [...people];
+        if (hasRenameChange && renameDraft) {
+          const renamed = withPersonRenamed(next, renameDraft.id, cleanedRenameDraft);
+          if (typeof renamed === 'string') return renamed;
+          next = renamed;
+        }
+        if (hasAddChange) {
+          const added = withPersonAdded(next, addDraft, newId());
+          if (typeof added === 'string') {
+            if (added !== 'taken' && added !== 'blank') return added;
+          } else {
+            next = added;
+          }
+        }
+        return next;
+      });
+      if (error) {
+        showEditError(error);
+        return;
+      }
+      splitCardRef.current?.clearDrafts();
+      setRenameDraft(null);
+      setAddDraft('');
+      setLeavingAction(data.action);
+      return;
+    }
+
+    if (hasRenameChange && renameDraft) {
+      const targetId = renameDraft.id;
+      const nextName = cleanedRenameDraft;
+      void run('rename-on-leave', async () => {
+        const error = await renameAlbumMember(album.id, targetId, nextName);
+        if (error) {
+          showEditError(error);
+          return;
+        }
+        splitCardRef.current?.clearDrafts();
+        setRenameDraft(null);
+        setLeavingAction(data.action);
+      });
+    }
+  });
+
+  // Replay the blocked navigation action on the render after `usePreventRemove` disengages.
+  useEffect(() => {
+    if (!leavingAction) return;
+    goneRef.current = true;
+    navigation.dispatch(leavingAction);
+  }, [leavingAction, navigation]);
+
+  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   // --- Offline album people editing ---
   const offlinePeople = album.splitWith ?? [];
@@ -374,6 +465,7 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
             {I18n.t('albums.people.split_with')}
           </Text>
           <SplitWithCard
+            ref={splitCardRef}
             rows={rows}
             canAdd={!share && offlinePeople.length < MAX_ALBUM_PEOPLE}
             onAdd={share ? undefined : handleAddOfflinePerson}
@@ -386,6 +478,8 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
               const person = group.people.find((item) => item.id === row.id);
               if (person) confirmRemove(person);
             }}
+            onRenameDraftChange={setRenameDraft}
+            onAddDraftChange={share ? undefined : setAddDraft}
           />
         </View>
 

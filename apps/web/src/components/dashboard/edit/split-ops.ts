@@ -219,6 +219,64 @@ export function unpaidSum(rows: SplitDraftRow[]): number {
 
 export const hasFriend = (rows: SplitDraftRow[]) => rows.some((row) => !row.isSelf);
 
+const normalizeFriendKey = (name: string) => name.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** Which members of a saved Friend group are not yet on the bill (case- and space-folded). */
+export function missingFriendGroupMembers(rows: readonly SplitDraftRow[], members: readonly string[]): string[] {
+  const here = new Set(
+    rows
+      .filter((row) => !row.isSelf)
+      .map((row) => normalizeFriendKey(row.name))
+      .filter(Boolean),
+  );
+  return members.filter((member) => {
+    const key = normalizeFriendKey(member);
+    return key.length > 0 && !here.has(key);
+  });
+}
+
+/** True when at least one missing member from the group can be placed into a blank row or appended under `MAX_SPLIT_ROWS`. */
+export function canApplyFriendGroup(rows: readonly SplitDraftRow[], members: readonly string[]): boolean {
+  if (!missingFriendGroupMembers(rows, members).length) return false;
+  if (rows.length < MAX_SPLIT_ROWS) return true;
+  return rows.some((row) => !row.isSelf && !row.paid && !row.name.trim());
+}
+
+/**
+ * Adds a saved Friend group's missing members onto a split bill: fills every
+ * blank unpaid friend row first, then appends new rows up to `MAX_SPLIT_ROWS`.
+ * Returns `null` when nothing can be added.
+ */
+export function applyFriendGroupRows(
+  rows: readonly SplitDraftRow[],
+  members: readonly string[],
+  defaultAccountId: string | null,
+): SplitDraftRow[] | null {
+  const missing = missingFriendGroupMembers(rows, members);
+  if (!missing.length) return null;
+  let cursor = 0;
+  let changed = false;
+  const filled = rows.map((row) => {
+    if (!row.isSelf && !row.paid && !row.name.trim() && cursor < missing.length) {
+      changed = true;
+      return { ...row, name: missing[cursor++] };
+    }
+    return row;
+  });
+  const room = Math.max(0, MAX_SPLIT_ROWS - filled.length);
+  const appended = missing.slice(cursor, cursor + room).map((name) => ({
+    key: newRowKey(),
+    name,
+    amount: "0",
+    isSelf: false,
+    paybackAccountId: defaultAccountId,
+    paid: false,
+    paidAt: null,
+  }));
+  if (!changed && !appended.length) return null;
+  return [...filled, ...appended];
+}
+
 /** The rows as the phone takes them. */
 export function rowsForOp(rows: SplitDraftRow[], update: boolean): SplitRowOp[] {
   return rows.map((row) => {

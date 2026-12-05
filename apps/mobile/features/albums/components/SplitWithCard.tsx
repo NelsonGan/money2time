@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Card, Input, Text } from '~/components/ui';
@@ -42,138 +42,161 @@ interface SplitWithCardProps {
   onAddDraftChange?: (name: string) => void;
 }
 
+export interface SplitWithCardHandle {
+  /** Drops any active rename or add-row draft without firing `onRename` on trailing blur. */
+  clearDrafts: () => void;
+}
+
 /**
  * The people an album is split with: the user first, then everyone else, with
  * an inline add row for offline albums. A renamable name is edited in place
  * (Return or blur keeps it), and the × removes.
  */
-export function SplitWithCard({
-  rows,
-  canAdd = false,
-  onAdd,
-  onRename,
-  onRemove,
-  onRenameDraftChange,
-  onAddDraftChange,
-}: SplitWithCardProps) {
-  const colors = useThemeColors();
-  const selfAvatarUri = useSelfPerson().avatarUri;
-  const [newName, setNewName] = useState('');
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
-  useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
-  useEffect(() => onAddDraftChange?.(newName), [onAddDraftChange, newName]);
+export const SplitWithCard = forwardRef<SplitWithCardHandle, SplitWithCardProps>(
+  function SplitWithCardImpl(
+    { rows, canAdd = false, onAdd, onRename, onRemove, onRenameDraftChange, onAddDraftChange },
+    ref,
+  ) {
+    const colors = useThemeColors();
+    const selfAvatarUri = useSelfPerson().avatarUri;
+    const [newName, setNewName] = useState('');
+    const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+    const renamingRef = useRef<{ id: string; name: string } | null>(null);
+    renamingRef.current = renaming;
+    useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
+    useEffect(() => onAddDraftChange?.(newName), [onAddDraftChange, newName]);
+    // Once the list is at capacity the add row unmounts: drop any typed draft
+    // so callers tracking `onAddDraftChange` never see an unreachable draft.
+    useEffect(() => {
+      if (!canAdd && newName) setNewName('');
+    }, [canAdd, newName]);
+    useImperativeHandle(
+      ref,
+      () => ({
+        clearDrafts: () => {
+          renamingRef.current = null;
+          setRenaming(null);
+          setNewName('');
+        },
+      }),
+      [],
+    );
 
-  const add = () => {
-    if (!onAdd || !newName.trim()) return;
-    void triggerHaptic('selection');
-    if (onAdd(newName)) setNewName('');
-  };
+    const add = () => {
+      if (!onAdd || !newName.trim()) return;
+      void triggerHaptic('selection');
+      if (onAdd(newName)) setNewName('');
+    };
 
-  const endRename = () => {
-    if (!renaming) return;
-    setRenaming(null);
-    const name = cleanPersonName(renaming.name);
-    const current = rows.find((row) => row.id === renaming.id)?.name;
-    if (name && name !== current) onRename(renaming.id, name);
-  };
+    const endRename = () => {
+      const active = renamingRef.current;
+      if (!active) return;
+      renamingRef.current = null;
+      setRenaming(null);
+      const name = cleanPersonName(active.name);
+      const current = rows.find((row) => row.id === active.id)?.name;
+      if (name && name !== current) onRename(active.id, name);
+    };
 
-  return (
-    <Card className="overflow-hidden p-0">
-      {rows.map((row, index) => {
-        const editing = renaming !== null && renaming.id === row.id;
-        return (
-          <View
-            key={row.id ?? 'me'}
-            className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 ? 'border-t border-border/15' : ''}`}
-          >
-            <PersonAvatar
-              name={row.name}
-              partyKey={row.isSelf ? null : debtPartyKey(row.name)}
-              size={38}
-              imageUri={row.isSelf ? selfAvatarUri : null}
-            />
-            {editing ? (
-              <View className="flex-1">
-                <Input
-                  testID="album-person-rename"
-                  value={renaming.name}
-                  onChangeText={(text) => setRenaming({ id: renaming.id, name: text })}
-                  autoFocus
-                  selectTextOnFocus
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                  returnKeyType="done"
-                  onBlur={endRename}
-                />
-              </View>
-            ) : (
-              <Pressable
-                className="flex-1"
-                disabled={!row.id || !row.renamable}
-                onPress={() => row.id && setRenaming({ id: row.id, name: row.name })}
-                accessibilityRole={row.id && row.renamable ? 'button' : 'text'}
-              >
-                <Text variant="bodyStrong" numberOfLines={1}>
-                  {row.name}
-                </Text>
-                {row.caption ? (
-                  <Text variant="caption" tone="muted">
-                    {row.caption}
+    return (
+      <Card className="overflow-hidden p-0">
+        {rows.map((row, index) => {
+          const editing = renaming !== null && renaming.id === row.id;
+          return (
+            <View
+              key={row.id ?? 'me'}
+              className={`flex-row items-center gap-3 px-4 py-3 ${index > 0 ? 'border-t border-border/15' : ''}`}
+            >
+              <PersonAvatar
+                name={row.name}
+                partyKey={row.isSelf ? null : debtPartyKey(row.name)}
+                size={38}
+                imageUri={row.isSelf ? selfAvatarUri : null}
+              />
+              {editing ? (
+                <View className="flex-1">
+                  <Input
+                    testID="album-person-rename"
+                    value={renaming.name}
+                    onChangeText={(text) => setRenaming({ id: renaming.id, name: text })}
+                    autoFocus
+                    selectTextOnFocus
+                    autoCapitalize="words"
+                    autoCorrect={false}
+                    returnKeyType="done"
+                    onSubmitEditing={endRename}
+                    onBlur={endRename}
+                  />
+                </View>
+              ) : (
+                <Pressable
+                  className="flex-1"
+                  disabled={!row.id || !row.renamable}
+                  onPress={() => row.id && setRenaming({ id: row.id, name: row.name })}
+                  accessibilityRole={row.id && row.renamable ? 'button' : 'text'}
+                >
+                  <Text variant="bodyStrong" numberOfLines={1}>
+                    {row.name}
                   </Text>
-                ) : null}
-              </Pressable>
-            )}
-            {row.removable && !editing ? (
+                  {row.caption ? (
+                    <Text variant="caption" tone="muted">
+                      {row.caption}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              )}
+              {row.removable && !editing ? (
+                <Pressable
+                  onPress={() => {
+                    void triggerHaptic('warning');
+                    onRemove(row);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${I18n.t('common.remove')} ${row.name}`}
+                  hitSlop={8}
+                  className="h-8 w-8 items-center justify-center rounded-full bg-secondary/50 active:opacity-70"
+                >
+                  <X size={15} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </View>
+          );
+        })}
+        {canAdd && onAdd ? (
+          <View className="flex-row items-center gap-3 border-t border-border/15 px-4 py-2.5">
+            <View className="h-[38px] w-[38px] items-center justify-center rounded-full bg-primary/15">
+              <Plus size={18} color={colors.primary} />
+            </View>
+            <View className="flex-1">
+              <Input
+                testID="album-person-name"
+                value={newName}
+                onChangeText={setNewName}
+                placeholder={I18n.t('albums.people.add_person')}
+                returnKeyType="done"
+                autoCapitalize="words"
+                autoCorrect={false}
+                onSubmitEditing={add}
+                className="border-0 bg-transparent px-0"
+              />
+            </View>
+            {newName.trim().length > 0 ? (
               <Pressable
-                onPress={() => {
-                  void triggerHaptic('warning');
-                  onRemove(row);
-                }}
+                testID="album-person-add"
+                onPress={add}
                 accessibilityRole="button"
-                accessibilityLabel={`${I18n.t('common.remove')} ${row.name}`}
+                accessibilityLabel={I18n.t('albums.people.add_action')}
                 hitSlop={8}
-                className="h-8 w-8 items-center justify-center rounded-full bg-secondary/50 active:opacity-70"
+                className="rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
               >
-                <X size={15} color={colors.textMuted} />
+                <Text variant="caption" className="font-semibold text-primary">
+                  {I18n.t('albums.people.add_action')}
+                </Text>
               </Pressable>
             ) : null}
           </View>
-        );
-      })}
-      {canAdd && onAdd ? (
-        <View className="flex-row items-center gap-3 border-t border-border/15 px-4 py-2.5">
-          <View className="h-[38px] w-[38px] items-center justify-center rounded-full bg-primary/15">
-            <Plus size={18} color={colors.primary} />
-          </View>
-          <View className="flex-1">
-            <Input
-              testID="album-person-name"
-              value={newName}
-              onChangeText={setNewName}
-              placeholder={I18n.t('albums.people.add_person')}
-              returnKeyType="done"
-              autoCapitalize="words"
-              autoCorrect={false}
-              onSubmitEditing={add}
-              className="border-0 bg-transparent px-0"
-            />
-          </View>
-          {newName.trim().length > 0 ? (
-            <Pressable
-              testID="album-person-add"
-              onPress={add}
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('albums.people.add_action')}
-              hitSlop={8}
-              className="rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
-            >
-              <Text variant="caption" className="font-semibold text-primary">
-                {I18n.t('albums.people.add_action')}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-    </Card>
-  );
-}
+        ) : null}
+      </Card>
+    );
+  },
+);

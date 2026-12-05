@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { balanceFriends, draftRows, evenAcrossUnpaid, evenOwedAmounts, unpaidSplitBills, type SplitDraftRow, type SplitRecord } from "./split-ops.ts";
+import {
+  MAX_SPLIT_ROWS,
+  applyFriendGroupRows,
+  balanceFriends,
+  canApplyFriendGroup,
+  draftRows,
+  evenAcrossUnpaid,
+  evenOwedAmounts,
+  missingFriendGroupMembers,
+  unpaidSplitBills,
+  type SplitDraftRow,
+  type SplitRecord,
+} from "./split-ops.ts";
 
 const row = (amount: string, extra: Partial<SplitDraftRow> = {}): SplitDraftRow => ({
   key: extra.id ?? `k${amount}`,
@@ -107,4 +119,46 @@ test("the free plan's split count leaves a shared album's bills out, as the app'
     splitOwed: [{ txId: "friend-paid" }, { txId: "group-friend-paid" }],
   } as unknown as Parameters<typeof unpaidSplitBills>[0];
   assert.equal(unpaidSplitBills(model), 2);
+});
+
+test("applyFriendGroupRows fills every blank unpaid row before appending and folds spaces", () => {
+  const rows = [
+    row("30", { key: "me", isSelf: true }),
+    row("30", { key: "f1", name: "  Alice   Smith " }),
+    row("0", { key: "b1", name: "" }),
+    row("0", { key: "b2", name: "   " }),
+    row("10", { key: "p1", name: "", paid: true }),
+  ];
+  assert.deepEqual(missingFriendGroupMembers(rows, ["Alice Smith", "Bob", "Cara", "Dan"]), ["Bob", "Cara", "Dan"]);
+  const next = applyFriendGroupRows(rows, ["Alice Smith", "Bob", "Cara", "Dan"], "acc-1");
+  assert.ok(next);
+  assert.deepEqual(
+    next.map((r) => [r.key, r.name, r.paid]),
+    [
+      ["me", "", false],
+      ["f1", "  Alice   Smith ", false],
+      ["b1", "Bob", false],
+      ["b2", "Cara", false],
+      ["p1", "", true],
+      [next[5].key, "Dan", false],
+    ],
+  );
+  assert.equal(next[5].paybackAccountId, "acc-1");
+});
+
+test("applyFriendGroupRows still fills blank rows at MAX_SPLIT_ROWS without exceeding the cap", () => {
+  const rows: SplitDraftRow[] = [
+    row("0", { key: "me", isSelf: true }),
+    ...Array.from({ length: MAX_SPLIT_ROWS - 2 }, (_, i) => row("0", { key: `f${i}`, name: `Friend ${i}` })),
+    row("0", { key: "blank", name: "" }),
+  ];
+  assert.equal(rows.length, MAX_SPLIT_ROWS);
+  assert.equal(canApplyFriendGroup(rows, ["Zoe", "Yuki"]), true);
+  const next = applyFriendGroupRows(rows, ["Zoe", "Yuki"], null);
+  assert.ok(next);
+  assert.equal(next.length, MAX_SPLIT_ROWS);
+  assert.equal(next[MAX_SPLIT_ROWS - 1].name, "Zoe");
+  // Once the last blank row is taken, a group with missing members can no longer be applied.
+  assert.equal(canApplyFriendGroup(next, ["Zoe", "Yuki"]), false);
+  assert.equal(applyFriendGroupRows(next, ["Zoe", "Yuki"], null), null);
 });
