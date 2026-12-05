@@ -187,11 +187,24 @@ export function AlbumDetailScreen({
     (Math.min(windowWidth, wideColumns.maxWidth ?? windowWidth) - SPLIT_PADDING * 2 - SPLIT_GAP) /
     2;
   const album = albums.find((a) => a.id === albumId);
-  // Who the album is split with. A shared album has a Balances tab: it
-  // answers for its own bills (an album of the user's own settles its split
-  // bills on the Balances page).
+  // `getAlbumTransactions` reads the loaded list through refs and keeps one
+  // identity, so `albums` (which entries are in it) and `transactions` (the
+  // rows themselves, optimistic ones included) are what tell this memo that
+  // something it shows changed.
+  const albumTransactions = useMemo(
+    () => getAlbumTransactions(albumId),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    [getAlbumTransactions, albumId, albums, transactions],
+  );
+  // Who the album is split with. Shared groups always show Balances; offline
+  // albums show Balances once people are added or a split bill is in the album.
   const group = useAlbumGroup(album);
-  const showBalances = group.available;
+  const hasSplitTransactions = useMemo(
+    () => albumTransactions.some((t) => (t.splits?.length ?? 0) > 0),
+    [albumTransactions],
+  );
+  const showBalances =
+    group.available && (group.share !== null || group.others.length > 0 || hasSplitTransactions);
   const tabs = useMemo<DetailTab[]>(
     () =>
       showBalances ? ['transactions', 'breakdown', 'balances'] : ['transactions', 'breakdown'],
@@ -423,15 +436,6 @@ export function AlbumDetailScreen({
   // same object while nothing changed, and never goes stale the way a memo keyed
   // on the function would after a switch to time mode.
   const stats = getAlbumStats(albumId);
-  // `getAlbumTransactions` reads the loaded list through refs and keeps one
-  // identity, so `albums` (which entries are in it) and `transactions` (the
-  // rows themselves, optimistic ones included) are what tell this memo that
-  // something it shows changed.
-  const albumTransactions = useMemo(
-    () => getAlbumTransactions(albumId),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    [getAlbumTransactions, albumId, albums, transactions],
-  );
   const coverUri = useMemo(() => getAlbumCoverUri(album?.coverPhotoUri), [album?.coverPhotoUri]);
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenCoverUri, setBrokenCoverUri] = useState<string | null>(null);
@@ -864,53 +868,54 @@ export function AlbumDetailScreen({
   };
 
   // Who it is split with, over the photo's bottom right.
-  const peoplePill = group.available ? (
-    <Pressable
-      onPress={openPeople}
-      accessibilityRole="button"
-      accessibilityLabel={I18n.t('albums.people.title')}
-      hitSlop={8}
-      className={`flex-row items-center rounded-full bg-black/45 py-1 pl-1 ${
-        group.others.length > 0 && group.people.length <= 4 ? 'pr-1' : 'pr-2.5'
-      }`}
-    >
-      {group.others.length > 0 ? (
-        <>
-          {group.people.slice(0, 4).map((person, index) => (
-            <View
-              key={person.id ?? 'me'}
-              style={{ marginLeft: index === 0 ? 0 : -8 }}
-              // Opaque behind the user's tinted circle, which otherwise
-              // shows the dark cover through it.
-              className="rounded-full border-2 border-black/30 bg-card"
-            >
-              <PersonAvatar
-                name={person.name}
-                partyKey={person.isSelf ? null : debtPartyKey(person.name)}
-                size={24}
-                imageUri={person.isSelf ? me.avatarUri : null}
-              />
+  const peoplePill =
+    group.available && !isFrozen ? (
+      <Pressable
+        onPress={openPeople}
+        accessibilityRole="button"
+        accessibilityLabel={I18n.t('albums.people.title')}
+        hitSlop={8}
+        className={`flex-row items-center rounded-full bg-black/45 py-1 pl-1 ${
+          group.others.length > 0 && group.people.length <= 4 ? 'pr-1' : 'pr-2.5'
+        }`}
+      >
+        {group.others.length > 0 ? (
+          <>
+            {group.people.slice(0, 4).map((person, index) => (
+              <View
+                key={person.id ?? 'me'}
+                style={{ marginLeft: index === 0 ? 0 : -8 }}
+                // Opaque behind the user's tinted circle, which otherwise
+                // shows the dark cover through it.
+                className="rounded-full border-2 border-black/30 bg-card"
+              >
+                <PersonAvatar
+                  name={person.name}
+                  partyKey={person.isSelf ? null : debtPartyKey(person.name)}
+                  size={24}
+                  imageUri={person.isSelf ? me.avatarUri : null}
+                />
+              </View>
+            ))}
+            {/* Only the people the avatars leave out. */}
+            {group.people.length > 4 ? (
+              <Text variant="label" className="ml-1.5 text-white">
+                +{group.people.length - 4}
+              </Text>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <View className="h-6 w-6 items-center justify-center">
+              <UserPlus size={14} color="#ffffff" />
             </View>
-          ))}
-          {/* Only the people the avatars leave out. */}
-          {group.people.length > 4 ? (
-            <Text variant="label" className="ml-1.5 text-white">
-              +{group.people.length - 4}
+            <Text variant="label" className="text-white">
+              {I18n.t('albums.people.split_with')}
             </Text>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <View className="h-6 w-6 items-center justify-center">
-            <UserPlus size={14} color="#ffffff" />
-          </View>
-          <Text variant="label" className="text-white">
-            {I18n.t('albums.people.split_with')}
-          </Text>
-        </>
-      )}
-    </Pressable>
-  ) : null;
+          </>
+        )}
+      </Pressable>
+    ) : null;
 
   // What state the album is in, beside its people: no longer shared (what
   // that means, on a tap), or archived (bring it back).

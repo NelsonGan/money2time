@@ -1,7 +1,14 @@
 import * as Clipboard from 'expo-clipboard';
-import { LogOut } from 'lucide-react-native';
-import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, View } from 'react-native';
+import { LogOut, Users } from 'lucide-react-native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import {
   Button,
@@ -21,34 +28,47 @@ import {
   removeMember,
 } from '~/features/cloudSync/services/sharedLedgersApi';
 import { sharedLedgerSync } from '~/features/cloudSync/services/sharedLedgerSync';
+import { missingPresetMembers, parseSplitPresets } from '~/features/transactions/lib/splitPresets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { newId } from '~/utils/id';
 
 import { AlbumSharingCard } from '../components/AlbumSharingCard';
 import { SplitWithCard, type SplitWithRow } from '../components/SplitWithCard';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
-import { type AlbumGroupPerson, type PeopleEditError } from '../lib/albumPeople';
+import {
+  type AlbumGroupPerson,
+  MAX_ALBUM_PEOPLE,
+  type PeopleEditError,
+  withPersonAdded,
+  withPersonRemoved,
+  withPersonRenamed,
+  withPresetPeopleAdded,
+} from '../lib/albumPeople';
 import { groupSimplifiesDebts, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
 
 interface AlbumPeopleScreenProps {
   albumId: string;
   onBack: () => void;
+  /** Opens the saved friend groups, to change them. */
+  onOpenFriendGroups?: () => void;
 }
 
 /**
- * A shared album's people and its sharing: everyone who joined with its link
- * (an album is shared when it is made, and its people are only those who
- * joined). The owner invites with the link and can take someone out of the
- * share; everyone else can leave. Someone who leaves, or is taken out, keeps
- * their row and their bills in the group, so nobody's balances change: they
- * read as Left.
+ * Who an album is split with.
+ *
+ * - For a shared album (Group): everyone who joined with its link, plus the
+ *   invite link, Simplify group debts switch, and Leave/End controls.
+ * - For an offline album: typed friends saved on the album itself
+ *   (`Album.splitWith`), with inline add/rename/remove and one-tap quick-add
+ *   from saved Split Bill friend presets — no sign-in or invite required.
  */
-export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
-  const { albums, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
+export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: AlbumPeopleScreenProps) {
+  const { albums, settings, editAlbumPeople, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
   const sync = useCloudSync();
   const colors = useThemeColors();
   const bottomInset = useSettingsBottomNavInset();
@@ -60,6 +80,10 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
   const signedOut = sync.status === 'signedOut' || sync.status === 'unavailable';
   const simplifies = useSyncExternalStore(subscribeAlbumGroups, () =>
     share ? groupSimplifiesDebts(share.ledgerId) : false,
+  );
+  const splitPresets = useMemo(
+    () => parseSplitPresets(settings.splitPresetsJson),
+    [settings.splitPresetsJson],
   );
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -78,9 +102,13 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
     goneRef.current = true;
     onBack();
   }, [onBack]);
-  // The album was deleted, or stopped being shared while this was open (it
-  // is kept frozen and archived, with no people page): nothing to show.
-  const gone = !album || !share;
+  // A share that ends while the page is open (let go, removed remotely, signed
+  // out) leaves before the album row shows shareEndedAt: never fall through to
+  // the offline editor for an album that was shared here.
+  const everSharedRef = useRef(false);
+  if (share) everSharedRef.current = true;
+  // The album was deleted, or is a frozen ended shared album: nothing to edit.
+  const gone = !album || (!share && (!!album.shareEndedAt || everSharedRef.current));
   useEffect(() => {
     if (gone) goBack();
   }, [gone, goBack]);
@@ -155,7 +183,7 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
     [],
   );
 
-  if (!album || !share) return <SettingsPageLayout>{null}</SettingsPageLayout>;
+  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   const showEditError = (error: PeopleEditError | null) => {
     const message = error ? peopleEditMessage(error) : null;
@@ -163,8 +191,31 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
     return error === null;
   };
 
-  // Only the user's own name changes here: everyone else names themselves.
-  const renamePerson = (id: string, name: string) => {
+  // --- Offline album people editing ---
+  const offlinePeople = album.splitWith ?? [];
+
+  const handleAddOfflinePerson = (name: string): boolean => {
+    return showEditError(
+      editAlbumPeople(album.id, (people) => withPersonAdded(people, name, newId())),
+    );
+  };
+
+  const handleRenameOfflinePerson = (id: string, name: string) => {
+    showEditError(editAlbumPeople(album.id, (people) => withPersonRenamed(people, id, name)));
+  };
+
+  const handleRemoveOfflinePerson = ({ id }: SplitWithRow) => {
+    if (id) editAlbumPeople(album.id, (people) => withPersonRemoved(people, id));
+  };
+
+  const handleApplyPreset = (memberNames: readonly string[]) => {
+    void triggerHaptic('selection');
+    const additions = memberNames.map((name) => ({ id: newId(), name }));
+    showEditError(editAlbumPeople(album.id, (people) => withPresetPeopleAdded(people, additions)));
+  };
+
+  // --- Shared album people editing ---
+  const renameSharedPerson = (id: string, name: string) => {
     void renameAlbumMember(album.id, id, name).then(showEditError);
   };
 
@@ -269,22 +320,33 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
     );
   };
 
-  const rows = group.people.map((person): SplitWithRow => {
-    const joined = isJoined(person);
-    return {
-      id: person.id,
-      // The user reads as the others see them, and can change that name.
-      name: person.isSelf && group.self ? group.self.name : person.name,
-      isSelf: person.isSelf,
-      caption: person.isSelf
-        ? I18n.t('albums.people.me_tag')
-        : joined
-          ? I18n.t('albums.people.joined')
-          : I18n.t('albums.people.left'),
-      renamable: person.isSelf && !!group.self,
-      removable: !person.isSelf && isOwner && joined,
-    };
-  });
+  const rows: SplitWithRow[] = share
+    ? group.people.map((person): SplitWithRow => {
+        const joined = isJoined(person);
+        return {
+          id: person.id,
+          // The user reads as the others see them, and can change that name.
+          name: person.isSelf && group.self ? group.self.name : person.name,
+          isSelf: person.isSelf,
+          caption: person.isSelf
+            ? I18n.t('albums.people.me_tag')
+            : joined
+              ? I18n.t('albums.people.joined')
+              : I18n.t('albums.people.left'),
+          renamable: person.isSelf && !!group.self,
+          removable: !person.isSelf && isOwner && joined,
+        };
+      })
+    : group.people.map(
+        (person): SplitWithRow => ({
+          id: person.id,
+          name: person.name,
+          isSelf: person.isSelf,
+          caption: person.isSelf ? I18n.t('albums.people.me_tag') : undefined,
+          renamable: !person.isSelf,
+          removable: !person.isSelf,
+        }),
+      );
 
   return (
     <SettingsPageLayout>
@@ -301,59 +363,140 @@ export function AlbumPeopleScreen({ albumId, onBack }: AlbumPeopleScreenProps) {
           bottomInset,
         ]}
       >
+        {!share ? (
+          <Text variant="body" tone="muted" className="px-1">
+            {I18n.t('albums.people.offline_intro', { name: album.name })}
+          </Text>
+        ) : null}
+
         <View>
           <Text variant="label" tone="muted" className="mb-2.5 px-1">
             {I18n.t('albums.people.split_with')}
           </Text>
           <SplitWithCard
             rows={rows}
-            onRename={renamePerson}
+            canAdd={!share && offlinePeople.length < MAX_ALBUM_PEOPLE}
+            onAdd={share ? undefined : handleAddOfflinePerson}
+            onRename={share ? renameSharedPerson : handleRenameOfflinePerson}
             onRemove={(row) => {
+              if (!share) {
+                handleRemoveOfflinePerson(row);
+                return;
+              }
               const person = group.people.find((item) => item.id === row.id);
               if (person) confirmRemove(person);
             }}
           />
         </View>
 
-        <AlbumSharingCard
-          simplify={
-            group.self
-              ? {
-                  value: simplifies,
-                  onChange: (next) => {
-                    void triggerHaptic('selection');
-                    void setAlbumSimplifyDebts(album.id, next);
-                  },
-                }
-              : null
-          }
-          link={
-            canInvite
-              ? {
-                  url: link?.url ?? null,
-                  failed: linkFailed,
-                  copied,
-                  disabled: busy !== null,
-                  onCopy: () => void copyLink(),
-                  onNewLink: confirmNewLink,
-                  onRetry: () => fetchLink().catch(() => undefined),
-                }
-              : null
-          }
-        />
-
-        <Button
-          variant="secondary"
-          onPress={isOwner ? confirmEnd : confirmLeave}
-          disabled={busy !== null}
-        >
-          <View className="flex-row items-center gap-2">
-            <LogOut size={16} color={colors.error} />
-            <Text className="text-destructive">
-              {I18n.t(isOwner ? 'albums.share.end' : 'albums.share.leave')}
-            </Text>
+        {!share && splitPresets.length > 0 ? (
+          <View>
+            <View className="mb-2.5 flex-row items-center justify-between px-1">
+              <Text variant="label" tone="muted">
+                {I18n.t('albums.people.quick_add_groups')}
+              </Text>
+              {onOpenFriendGroups ? (
+                <Pressable
+                  testID="album-people-manage-groups"
+                  onPress={onOpenFriendGroups}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  className="active:opacity-70"
+                >
+                  <Text variant="caption" className="font-semibold text-primary">
+                    {I18n.t('friend_groups.manage')}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingHorizontal: 2 }}
+            >
+              {splitPresets.map((preset) => {
+                const missing = missingPresetMembers(
+                  preset,
+                  offlinePeople.map((person) => person.name),
+                );
+                const applied = missing.length === 0;
+                return (
+                  <Pressable
+                    key={preset.id}
+                    testID={`album-people-preset-${preset.id}`}
+                    onPress={() => handleApplyPreset(preset.members)}
+                    disabled={applied}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: applied, disabled: applied }}
+                    className={`flex-row items-center gap-1.5 rounded-full border px-3.5 py-2 active:opacity-70 ${
+                      applied ? 'border-primary/40 bg-primary/15' : 'border-border/40 bg-card'
+                    }`}
+                  >
+                    <Users size={14} color={applied ? colors.primary : colors.textMuted} />
+                    <Text
+                      variant="caption"
+                      className={
+                        applied ? 'font-semibold text-primary' : 'font-medium text-foreground'
+                      }
+                    >
+                      {`${preset.name} · ${preset.members.length}`}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
           </View>
-        </Button>
+        ) : null}
+
+        {!share ? (
+          <Text variant="caption" tone="muted" className="px-1">
+            {I18n.t('albums.people.offline_note')}
+          </Text>
+        ) : null}
+
+        {share ? (
+          <>
+            <AlbumSharingCard
+              simplify={
+                group.self
+                  ? {
+                      value: simplifies,
+                      onChange: (next) => {
+                        void triggerHaptic('selection');
+                        void setAlbumSimplifyDebts(album.id, next);
+                      },
+                    }
+                  : null
+              }
+              link={
+                canInvite
+                  ? {
+                      url: link?.url ?? null,
+                      failed: linkFailed,
+                      copied,
+                      disabled: busy !== null,
+                      onCopy: () => void copyLink(),
+                      onNewLink: confirmNewLink,
+                      onRetry: () => fetchLink().catch(() => undefined),
+                    }
+                  : null
+              }
+            />
+
+            <Button
+              variant="secondary"
+              onPress={isOwner ? confirmEnd : confirmLeave}
+              disabled={busy !== null}
+            >
+              <View className="flex-row items-center gap-2">
+                <LogOut size={16} color={colors.error} />
+                <Text className="text-destructive">
+                  {I18n.t(isOwner ? 'albums.share.end' : 'albums.share.leave')}
+                </Text>
+              </View>
+            </Button>
+          </>
+        ) : null}
       </FormScrollView>
     </SettingsPageLayout>
   );

@@ -95,6 +95,23 @@ export function SplitBillSheet({
     setRows(rebalance(next, total));
   };
 
+  // A saved Friend group adds the friends it has who are not on the bill yet,
+  // as the app's Saved groups chips do.
+  const missingFrom = (members: string[]) => {
+    const here = new Set(rows.filter((row) => !row.isSelf).map((row) => row.name.trim().toLowerCase()));
+    return members.filter((member) => !here.has(member.toLowerCase()));
+  };
+  const addGroup = (members: string[]) => {
+    const names = missingFrom(members).slice(0, Math.max(0, MAX_SPLIT_ROWS - rows.length));
+    if (!names.length) return;
+    // A blank row the user has not named yet takes the first name.
+    const blank = rows.findIndex((row) => !row.isSelf && !row.paid && !row.name.trim());
+    const filled = blank >= 0 ? rows.map((row, i) => (i === blank ? { ...row, name: names[0] } : row)) : rows;
+    const rest = blank >= 0 ? names.slice(1) : names;
+    const next = [...filled, ...rest.map((name) => ({ key: newRowKey(), name, amount: "0", isSelf: false, paybackAccountId: defaultAccountId, paid: false, paidAt: null }))];
+    setRows(rebalance(next, total));
+  };
+
   const remove = (index: number) => {
     const target = rows[index];
     if (!target || target.isSelf || target.paid) return;
@@ -177,6 +194,32 @@ export function SplitBillSheet({
             label={t("evenly")}
           />
         )}
+
+        {model.friendGroups.length ? (
+          <div>
+            <p className="mb-1.5 px-1 text-[12.5px] font-semibold text-foreground-muted">{t("savedGroups")}</p>
+            <div className="flex flex-wrap gap-2">
+              {model.friendGroups.map((group) => {
+                const added = missingFrom(group.members).length === 0;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => addGroup(group.members)}
+                    disabled={added}
+                    aria-pressed={added}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition ${
+                      added ? "border-primary/50 bg-primary/15 text-primary-dark" : "border-border/60 bg-card text-foreground hover:bg-background-subtle"
+                    }`}
+                  >
+                    <ClayImg name="status/people-two" size={14} />
+                    {`${group.name} · ${group.members.length}`}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <div className="overflow-hidden rounded-[20px] border border-border/60 bg-background-subtle/40">
           {rows.map((row, index) => {

@@ -103,6 +103,7 @@ export function SplitBillScreen() {
       doneLabel={session.doneLabel}
       groupMembers={session.groupMembers}
       onCancel={handleCancel}
+      onManagePresets={() => navigation.navigate('FriendGroups')}
     />
   );
 }

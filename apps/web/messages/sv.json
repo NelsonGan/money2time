@@ -2259,7 +2259,8 @@
         "removeTitle": "Ta bort denna begäran?",
         "removeBody": "Detta nollställer vad de är skyldiga dig för denna nota. Själva transaktionen påverkas inte.",
         "defaultPaidTo": "Betalas till som standard",
-        "defaultPaidToHint": "Nya delningar betalas till detta konto som standard."
+        "defaultPaidToHint": "Nya delningar betalas till detta konto som standard.",
+        "savedGroups": "Sparade grupper"
       },
       "duplicate": "Duplicera",
       "duplicateTitle": "Duplicera till datum",

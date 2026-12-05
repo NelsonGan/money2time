@@ -1,5 +1,6 @@
 import { DEFAULT_APP_ICON_ID, isAppIconId } from '~/constants/appIcons';
 import { albumCategoryIcon, albumCategoryLabel } from '~/features/albums/lib/albumCategoryName';
+import { parseSplitWithJson } from '~/features/albums/lib/albumPeople';
 import {
   ALBUM_CATEGORY_ICON,
   albumCategoryOf,
@@ -316,6 +317,7 @@ export function toAlbum(row: AlbumRow): Album {
     countryCode: row.countryCode ?? null,
     archivedAt: row.archivedAt ?? null,
     shareEndedAt: row.shareEndedAt ?? null,
+    splitWith: parseSplitWithJson(row.splitWithJson),
     sortOrder: row.sortOrder ?? 0,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -1367,6 +1369,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     hideNetAssets: row.hideNetAssets ?? false,
     highlightRecurringTransactions: row.highlightRecurringTransactions ?? false,
     navTabsJson: row.navTabsJson ?? null,
+    splitPresetsJson: row.splitPresetsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

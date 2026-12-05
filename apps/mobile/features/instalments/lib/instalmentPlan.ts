@@ -160,6 +160,48 @@ export function regularAmountImpliesOtherTotal(
   return gapCents >= Math.max(1, Math.trunc(count));
 }
 
+/** How an instalment plan's extra fee or interest is stated. */
+export type InstalmentFeeMode = 'amount' | 'percent' | 'percent_per_payment';
+
+export interface InstalmentFee {
+  mode: InstalmentFeeMode;
+  /** Positive fee amount (in currency units) or percentage (e.g. 1.5 for 1.5%). */
+  value: number;
+}
+
+/**
+ * Applies an explicit BNPL/card interest rate or flat processing fee to a
+ * purchase total, rounded to whole cents.
+ *
+ * - `amount`: flat fee added once (`baseTotal + value`)
+ * - `percent`: total percentage added once (`baseTotal * (1 + value / 100)`)
+ * - `percent_per_payment`: percentage charged per payment (`baseTotal * (1 + (value / 100) * count)`)
+ */
+export function computeInstalmentFee(
+  baseTotal: number,
+  count: number,
+  fee: InstalmentFee | null | undefined,
+): { feeAmount: number; total: number } {
+  const safeBase =
+    Number.isFinite(baseTotal) && baseTotal > 0 ? Math.round(baseTotal * 100) / 100 : 0;
+  if (!fee || !Number.isFinite(fee.value) || fee.value <= 0 || safeBase <= 0) {
+    return { feeAmount: 0, total: safeBase };
+  }
+  const safeCount = Math.max(1, Math.trunc(count) || 1);
+  const rawFee =
+    fee.mode === 'amount'
+      ? fee.value
+      : fee.mode === 'percent'
+        ? (safeBase * fee.value) / 100
+        : (safeBase * fee.value * safeCount) / 100;
+  const feeCents = Math.max(0, Math.round(rawFee * 100));
+  const totalCents = Math.round(safeBase * 100) + feeCents;
+  return {
+    feeAmount: feeCents / 100,
+    total: totalCents / 100,
+  };
+}
+
 /**
  * `startIso` moved on by whole periods in the phone's own calendar: the same
  * time of day, `months` later with the day clamped to a short month, or

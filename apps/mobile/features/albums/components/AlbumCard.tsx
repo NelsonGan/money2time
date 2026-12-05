@@ -123,6 +123,7 @@ export const AlbumCard = memo(function AlbumCardImpl({
   const group = useAlbumGroup(album);
   const me = useSelfPerson();
   const shared = group.share !== null;
+  const hasPeople = shared || group.others.length > 0;
   const coverUri = useMemo(() => getAlbumCoverUri(album.coverPhotoUri), [album.coverPhotoUri]);
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenUri, setBrokenUri] = useState<string | null>(null);
@@ -132,11 +133,10 @@ export const AlbumCard = memo(function AlbumCardImpl({
 
   // Full-width 2:1 banner.
   const coverHeight = Math.round(width * 0.5);
-  // A shared album's people, at the end of its name's line: who it is shared
-  // with says it is shared.
-  const sharedAvatars = shared ? (
+  // People on the album (shared group or offline split), at the end of its name's line.
+  const sharedAvatars = hasPeople ? (
     <View
-      testID="album-card-shared"
+      testID={shared ? 'album-card-shared' : 'album-card-split'}
       pointerEvents="none"
       className="shrink-0 flex-row items-center"
     >

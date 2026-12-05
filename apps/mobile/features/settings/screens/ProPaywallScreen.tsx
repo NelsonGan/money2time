@@ -567,6 +567,11 @@ function useCompareRows(voiceSupported: boolean): CompareRow[] {
         free: String(PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS),
         pro: UNLIMITED,
       },
+      {
+        label: I18n.t('pro.friend_groups_label'),
+        free: String(PRO_LIMITS.FREE_MAX_FRIEND_GROUPS),
+        pro: UNLIMITED,
+      },
       // Only while the feature is rolled out (its PostHog flag).
       ...(cloudSyncEnabled
         ? [

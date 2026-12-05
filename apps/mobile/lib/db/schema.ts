@@ -339,6 +339,8 @@ export const settingsTable = sqliteTable('settings', {
   // The bottom bar's tabs, in order. Null means the default set; parse with
   // parseNavTabs.
   navTabsJson: text('nav_tabs_json'),
+  // Saved offline split-bill friend group presets (`[{ id, name, members }]`).
+  splitPresetsJson: text('split_presets_json'),
   // Payment alerts: Android apps, selected accounts and capture preferences.
   // Null means defaults. Parse with parsePaymentAlertPrefs.
   autoLogPrefsJson: text('auto_log_prefs_json'),

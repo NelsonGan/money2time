@@ -2259,7 +2259,8 @@
         "removeTitle": "Alisin ang request na ito?",
         "removeBody": "Ic-clear nito ang utang nila sa iyo para sa bill na ito. Hindi mababago ang transaksyon mismo.",
         "defaultPaidTo": "Default na babayaran sa",
-        "defaultPaidToHint": "Sa account na ito babayaran ang mga bagong split bilang default."
+        "defaultPaidToHint": "Sa account na ito babayaran ang mga bagong split bilang default.",
+        "savedGroups": "Mga na-save na grupo"
       },
       "duplicate": "I-duplicate",
       "duplicateTitle": "I-duplicate sa petsa",

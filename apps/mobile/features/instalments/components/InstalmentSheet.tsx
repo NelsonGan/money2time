@@ -31,9 +31,12 @@ import { formatPlanDay } from '../lib/format';
 import {
   canSplitInstalments,
   clampInstalmentCount,
+  computeInstalmentFee,
   INSTALMENT_COUNT_PRESETS,
   INSTALMENT_FREQUENCIES,
   instalmentAmounts,
+  type InstalmentFee,
+  type InstalmentFeeMode,
   type InstalmentFrequency,
   instalmentScheduleDates,
   isRegularAmountValid,
@@ -53,7 +56,18 @@ export interface InstalmentChoice {
    * The last payment takes what is left, so the plan adds up to its total.
    */
   amount?: number | null;
+  /** Optional explicit interest or fee applied on top of the purchase amount. */
+  fee?: InstalmentFee | null;
 }
+
+/** The sheet's unsaved total and choices while the first-payment date picker is open. */
+export type InstalmentDraft = InstalmentChoice & { totalOverride: number | null };
+
+const INSTALMENT_FEE_MODES: readonly InstalmentFeeMode[] = [
+  'amount',
+  'percent',
+  'percent_per_payment',
+];
 
 export const DEFAULT_INSTALMENT_CHOICE: InstalmentChoice = { count: 12, frequency: 'monthly' };
 
@@ -62,8 +76,8 @@ interface InstalmentSheetProps {
   /** What the plan is set to now, or null when the form has no plan yet. */
   value: InstalmentChoice | null;
   /** A choice not applied yet, kept while the first payment's date is picked. */
-  draft?: InstalmentChoice | null;
-  /** The amount typed in the form: the plan's total. */
+  draft?: InstalmentDraft | null;
+  /** The purchase amount typed in the form, before any explicit fee. */
   total: number;
   currency: string;
   /** The form's date as an ISO instant: the first payment. */
@@ -75,7 +89,7 @@ interface InstalmentSheetProps {
    * Opens the form's own date picker to move the first payment, handing over
    * the choice so far so the sheet can come back to it.
    */
-  onPickFirstPayment: (choice: InstalmentChoice) => void;
+  onPickFirstPayment: (draft: InstalmentDraft) => void;
   /** Sets the form's amount: the plan's total, when the payments imply another. */
   onSetTotal: (total: number) => void;
   /**
@@ -143,21 +157,46 @@ export function InstalmentSheet({
   const [choice, setChoice] = useState<InstalmentChoice>(
     draft ?? value ?? DEFAULT_INSTALMENT_CHOICE,
   );
+  const [feeMode, setFeeMode] = useState<InstalmentFeeMode>(
+    (draft ?? value)?.fee?.mode ?? 'percent_per_payment',
+  );
+  const [feeText, setFeeText] = useState<string>(
+    (draft ?? value)?.fee?.value ? String((draft ?? value)?.fee?.value) : '',
+  );
+  const [totalOverride, setTotalOverride] = useState<number | null>(draft?.totalOverride ?? null);
 
   // Each opening starts from what the form holds, or the choice left off
   // when the date picker opened.
   useEffect(() => {
-    if (visible) setChoice(draft ?? value ?? DEFAULT_INSTALMENT_CHOICE);
+    if (!visible) return;
+    const initial = draft ?? value ?? DEFAULT_INSTALMENT_CHOICE;
+    setChoice({ count: initial.count, frequency: initial.frequency, amount: initial.amount });
+    setFeeMode(initial.fee?.mode ?? 'percent_per_payment');
+    setFeeText(initial.fee?.value ? String(initial.fee.value) : '');
+    setTotalOverride(draft?.totalOverride ?? null);
   }, [visible, value, draft]);
+
+  const parsedFeeValue = Number(feeText.replace(',', '.'));
+  const activeFee = useMemo<InstalmentFee | null>(
+    () =>
+      feeText.trim().length > 0 && Number.isFinite(parsedFeeValue) && parsedFeeValue > 0
+        ? { mode: feeMode, value: parsedFeeValue }
+        : null,
+    [feeMode, feeText, parsedFeeValue],
+  );
+  const purchaseAmount = totalOverride ?? total;
+  const feeSummary = computeInstalmentFee(purchaseAmount, choice.count, activeFee);
+  const effectiveTotal = activeFee ? feeSummary.total : purchaseAmount;
+  const currencySymbol = currencySymbolForCode(currency);
 
   const money = (amount: number) => formatAmount(amount, settings, { currencyCode: currency });
   const plan = useMemo(
-    () => describeInstalmentChoice(choice, total, firstPaymentIso),
-    [choice, total, firstPaymentIso],
+    () => describeInstalmentChoice(choice, effectiveTotal, firstPaymentIso),
+    [choice, effectiveTotal, firstPaymentIso],
   );
-  const hasTotal = Number.isFinite(total) && total > 0;
+  const hasTotal = Number.isFinite(effectiveTotal) && effectiveTotal > 0;
   // A total under a cent a payment would make payments of zero.
-  const canSplit = canSplitInstalments(total, choice.count);
+  const canSplit = canSplitInstalments(effectiveTotal, choice.count);
   const canApply = canSplit && plan.valid;
   const startsToday =
     dayKeyFromIsoLocal(firstPaymentIso) === dayKeyFromIsoLocal(new Date().toISOString());
@@ -172,6 +211,10 @@ export function InstalmentSheet({
     void triggerHaptic('selection');
     setChoice((previous) => ({ ...previous, frequency }));
   };
+  const nextChoiceWithFee = (): InstalmentChoice => ({
+    ...choice,
+    fee: activeFee,
+  });
 
   return (
     <ThemeModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -223,11 +266,14 @@ export function InstalmentSheet({
                       <View className="items-center gap-1">
                         <PaymentAmount
                           amount={plan.regular}
-                          evenAmount={splitInstalmentAmounts(total, choice.count)[0] ?? 0}
+                          evenAmount={splitInstalmentAmounts(effectiveTotal, choice.count)[0] ?? 0}
                           currency={currency}
                           perLabel={I18n.t(`instalments.per.${choice.frequency}`)}
                           money={money}
-                          onChange={(amount) => setChoice((previous) => ({ ...previous, amount }))}
+                          onChange={(amount) => {
+                            if (amount != null && feeText.trim().length > 0) setFeeText('');
+                            setChoice((previous) => ({ ...previous, amount }));
+                          }}
                         />
                         {/* Only once the bank's amount is typed: the way back. */}
                         {plan.custom ? (
@@ -269,7 +315,11 @@ export function InstalmentSheet({
                       ) : null}
                       {plan.custom &&
                       (!plan.valid ||
-                        regularAmountImpliesOtherTotal(total, choice.count, plan.regular)) ? (
+                        regularAmountImpliesOtherTotal(
+                          effectiveTotal,
+                          choice.count,
+                          plan.regular,
+                        )) ? (
                         <InterestTotal
                           sum={Math.round(plan.regular * 100 * choice.count) / 100}
                           needed={!plan.valid}
@@ -277,8 +327,13 @@ export function InstalmentSheet({
                           onUse={(sum) => {
                             // Amount × payments is the new total, so the even
                             // split is the bank's amount exactly.
-                            onSetTotal(sum);
-                            setChoice((previous) => ({ ...previous, amount: null }));
+                            setTotalOverride(sum);
+                            setFeeText('');
+                            setChoice((previous) => ({
+                              ...previous,
+                              amount: null,
+                              fee: null,
+                            }));
                           }}
                         />
                       ) : null}
@@ -368,11 +423,115 @@ export function InstalmentSheet({
                   </View>
                 </View>
 
+                {/* Optional interest or BNPL processing fee. */}
+                {hasTotal ? (
+                  <View className="gap-2.5">
+                    <View className="flex-row items-center justify-between gap-2">
+                      <Text variant="bodyStrong" className="shrink">
+                        {I18n.t('instalments.fee_label')}
+                      </Text>
+                      <View className="flex-row rounded-full border border-border/30 bg-secondary/40 p-0.5">
+                        {INSTALMENT_FEE_MODES.map((mode) => {
+                          const selected = feeMode === mode;
+                          const label =
+                            mode === 'amount'
+                              ? currencySymbol
+                              : mode === 'percent'
+                                ? '%'
+                                : I18n.t(`instalments.fee_per.${choice.frequency}`);
+                          return (
+                            <Pressable
+                              key={mode}
+                              testID={`instalment-fee-mode-${mode}`}
+                              onPress={() => {
+                                void triggerHaptic('selection');
+                                setFeeMode(mode);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected }}
+                              className={cn(
+                                'h-8 min-w-[44px] items-center justify-center rounded-full px-2.5 active:opacity-70',
+                                selected ? 'border border-primary/40 bg-card' : '',
+                              )}
+                            >
+                              <Text
+                                variant="caption"
+                                numberOfLines={1}
+                                className={cn(
+                                  'font-medium',
+                                  selected ? 'text-primary' : 'text-muted-foreground',
+                                )}
+                              >
+                                {label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                    <View className="flex-row items-center gap-2 rounded-2xl border border-border/40 bg-background px-3.5 py-2.5">
+                      <TextInput
+                        testID="instalment-fee-input"
+                        value={feeText}
+                        onChangeText={(text) => {
+                          const next = text.replace(/[^0-9.,]/g, '');
+                          if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+                          setFeeText(next);
+                          if (choice.amount != null && Number(next.replace(',', '.')) > 0) {
+                            setChoice((previous) => ({ ...previous, amount: null }));
+                          }
+                        }}
+                        placeholder="0"
+                        placeholderTextColor={themeColors.textMuted}
+                        keyboardType="decimal-pad"
+                        returnKeyType="done"
+                        accessibilityLabel={I18n.t('instalments.fee_label')}
+                        className="min-w-0 flex-1 text-[16px] font-medium text-foreground"
+                        style={{ color: themeColors.text }}
+                      />
+                      <Text variant="caption" tone="muted">
+                        {feeMode === 'amount'
+                          ? currency
+                          : feeMode === 'percent'
+                            ? '%'
+                            : I18n.t(`instalments.fee_per_spaced.${choice.frequency}`)}
+                      </Text>
+                      {feeText.length > 0 ? (
+                        <Pressable
+                          testID="instalment-fee-clear"
+                          onPress={() => {
+                            void triggerHaptic('selection');
+                            setFeeText('');
+                          }}
+                          accessibilityRole="button"
+                          accessibilityLabel={I18n.t('common.clear')}
+                          hitSlop={8}
+                          className="h-6 w-6 items-center justify-center rounded-full bg-secondary/70 active:opacity-70"
+                        >
+                          <X size={13} color={themeColors.textMuted} />
+                        </Pressable>
+                      ) : null}
+                    </View>
+                    {activeFee && feeSummary.feeAmount > 0 ? (
+                      <Text variant="caption" tone="muted" className="px-1">
+                        <Text variant="caption" tone="primary" className="font-semibold">
+                          {I18n.t('instalments.fee_added', {
+                            fee: money(feeSummary.feeAmount),
+                          })}
+                        </Text>
+                        {` · ${I18n.t('instalments.fee_total', {
+                          total: money(feeSummary.total),
+                        })}`}
+                      </Text>
+                    ) : null}
+                  </View>
+                ) : null}
+
                 {/* When the first payment falls: the form's own date. */}
                 <Pressable
                   onPress={() => {
                     void triggerHaptic('selection');
-                    onPickFirstPayment(choice);
+                    onPickFirstPayment({ ...nextChoiceWithFee(), totalOverride });
                   }}
                   accessibilityRole="button"
                   className="h-12 flex-row items-center gap-2 border-y border-border/30 active:opacity-70"
@@ -390,9 +549,11 @@ export function InstalmentSheet({
 
                 <View className="gap-1">
                   <Button
+                    testID="instalment-sheet-done"
                     onPress={() => {
                       void triggerHaptic('success');
-                      onApply(choice);
+                      if (totalOverride != null) onSetTotal(totalOverride);
+                      onApply(nextChoiceWithFee());
                     }}
                     disabled={!canApply}
                     style={{ opacity: canApply ? 1 : 0.5 }}

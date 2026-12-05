@@ -181,6 +181,7 @@ class SettingsRepository {
         | 'hideNetAssets'
         | 'highlightRecurringTransactions'
         | 'navTabsJson'
+        | 'splitPresetsJson'
       >
     >,
   ) {
@@ -481,6 +482,7 @@ class SettingsRepository {
         hideNetAssets: false,
         highlightRecurringTransactions: false,
         navTabsJson: null,
+        splitPresetsJson: null,
         activeLedgerId: null,
         updatedAt: now,
       })

@@ -2259,7 +2259,8 @@
         "removeTitle": "Diese Anfrage entfernen?",
         "removeBody": "Damit wird gelöscht, was sie dir für diese Rechnung schulden. Die Transaktion selbst bleibt unverändert.",
         "defaultPaidTo": "Standardmäßig zahlbar an",
-        "defaultPaidToHint": "Neue Anteile werden standardmäßig auf dieses Konto gezahlt."
+        "defaultPaidToHint": "Neue Anteile werden standardmäßig auf dieses Konto gezahlt.",
+        "savedGroups": "Gespeicherte Gruppen"
       },
       "duplicate": "Duplizieren",
       "duplicateTitle": "Auf Datum duplizieren",

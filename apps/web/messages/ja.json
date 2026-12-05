@@ -2259,7 +2259,8 @@
         "removeTitle": "このリクエストを削除しますか？",
         "removeBody": "この会計で相手が返済する分の記録が消えます。取引自体は変更されません。",
         "defaultPaidTo": "デフォルトの返済先",
-        "defaultPaidToHint": "新しい割り勘は、デフォルトでこの口座に返済されます。"
+        "defaultPaidToHint": "新しい割り勘は、デフォルトでこの口座に返済されます。",
+        "savedGroups": "保存済みグループ"
       },
       "duplicate": "複製",
       "duplicateTitle": "複製する日付",

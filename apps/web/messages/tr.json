@@ -2259,7 +2259,8 @@
         "removeTitle": "Bu talep kaldırılsın mı?",
         "removeBody": "Bu, kişinin bu hesap için size olan borcunu siler. İşlemin kendisi değişmez.",
         "defaultPaidTo": "Varsayılan ödeme hesabı",
-        "defaultPaidToHint": "Yeni paylar varsayılan olarak bu hesaba ödenir."
+        "defaultPaidToHint": "Yeni paylar varsayılan olarak bu hesaba ödenir.",
+        "savedGroups": "Kayıtlı gruplar"
       },
       "duplicate": "Çoğalt",
       "duplicateTitle": "Tarihe çoğalt",

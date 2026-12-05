@@ -348,6 +348,8 @@ export interface UserSettings {
   highlightRecurringTransactions: boolean;
   /** The bottom bar's tabs as stored. Null means the default set; read with parseNavTabs. */
   navTabsJson: string | null;
+  /** Saved offline split-bill friend presets as stored JSON. Null means none. */
+  splitPresetsJson?: string | null;
   /**
    * The ledger open on this phone ('default' when none is chosen). The
    * settings the open ledger owns (currency, default payback account) are
@@ -723,10 +725,25 @@ export interface Album {
    * out): kept as it was, archived and read-only, until they are back in it.
    */
   shareEndedAt: string | null;
+  /** Offline people this album is split with (not shared); empty when none. */
+  splitWith?: AlbumPerson[];
   sortOrder?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+}
+
+/** A friend added to an offline (non-shared) album for bill splitting. */
+export interface AlbumPerson {
+  id: string;
+  name: string;
+}
+
+/** A saved offline split-bill friend group preset. */
+export interface SplitPreset {
+  id: string;
+  name: string;
+  members: string[];
 }
 
 /** A person of a shared album's group. */

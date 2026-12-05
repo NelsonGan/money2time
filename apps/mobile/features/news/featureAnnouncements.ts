@@ -122,7 +122,8 @@ export interface FeatureAnnouncementPage {
     | 'openLocations'
     | 'openTaxRelief'
     | 'openReimbursements'
-    | 'openAccountsTab';
+    | 'openAccountsTab'
+    | 'openFriendGroups';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -307,6 +308,8 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_reimbursements');
     case 'openAccountsTab':
       return I18n.t('news.cta.open_accounts_tab');
+    case 'openFriendGroups':
+      return I18n.t('news.cta.open_friend_groups');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

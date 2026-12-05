@@ -52,7 +52,7 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces Tax Relief, account notes, reimbursement export and hiding Net Assets on both platforms', () => {
+  it('announces Tax Relief, account notes, reimbursement export, hiding Net Assets, Friend groups and instalment fees on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
     expect(latest).toMatchObject({
       id: 'tax_relief_2026_12',
@@ -73,11 +73,18 @@ describe('feature announcement state', () => {
           visual: 'hideNetAssets',
           cta: 'openAccountsTab',
         },
+        { key: 'friendGroups', accent: 'sky', visual: 'splitMethods', cta: 'openFriendGroups' },
+        {
+          key: 'instalmentFees',
+          accent: 'primary',
+          visual: 'instalmentPlans',
+          cta: 'openInstalments',
+        },
       ],
     });
     expect(latest.requiresCapability).toBeUndefined();
-    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(4);
-    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(4);
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(6);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(6);
   });
 
   it('names the real screen and field labels in every language for the December 2026 announcement', () => {
@@ -131,6 +138,16 @@ describe('feature announcement state', () => {
         expect.stringContaining(strings.accounts.title),
       ]);
       expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('names the real Settings and Friend groups labels in every language', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const { friendGroups } = strings.news.tax_relief;
+      for (const name of [strings.nav.tab_settings, strings.friend_groups.title]) {
+        expect([locale, friendGroups.body]).toEqual([locale, expect.stringContaining(name)]);
+      }
     }
   });
 

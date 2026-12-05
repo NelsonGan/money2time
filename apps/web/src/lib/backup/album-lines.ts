@@ -31,3 +31,74 @@ export function albumOfEntries(links: readonly { id: string; album_id: string; t
 export function lineOf(tx: { spending: boolean; albumId?: string; parentId: string | null }): string {
   return tx.spending && tx.albumId ? albumLineId(tx.albumId) : (tx.parentId ?? "__none");
 }
+
+/** The roster of an offline album. Older backups can omit it. */
+export function parseSplitWithJson(raw: string | null | undefined): { id: string; name: string }[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seenIds = new Set<string>();
+    const seenNames = new Set<string>();
+    const people: { id: string; name: string }[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as Record<string, unknown>;
+      const id = typeof row.id === "string" ? row.id.trim() : "";
+      const name = typeof row.name === "string" ? row.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      const key = name.toLowerCase();
+      if (!id || !name || seenIds.has(id) || seenNames.has(key)) continue;
+      seenIds.add(id);
+      seenNames.add(key);
+      people.push({ id, name });
+      if (people.length >= 20) break;
+    }
+    return people;
+  } catch {
+    return [];
+  }
+}
+
+/** A saved Friend group (the app's split preset): people added to a split bill in one go. */
+export interface FriendGroup {
+  id: string;
+  name: string;
+  members: string[];
+}
+
+/**
+ * `settings.split_presets_json` as the app keeps it, read defensively: a bad
+ * row is skipped, names are tidied and deduplicated like the app does, and an
+ * older backup without the column has none.
+ */
+export function parseFriendGroups(raw: string | null | undefined): FriendGroup[] {
+  if (!raw) return [];
+  const clean = (value: string) => value.replace(/\s+/g, " ").trim().slice(0, 40);
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seenIds = new Set<string>();
+    const groups: FriendGroup[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as Record<string, unknown>;
+      const id = typeof row.id === "string" ? row.id.trim() : "";
+      const name = typeof row.name === "string" ? clean(row.name) : "";
+      if (!id || !name || seenIds.has(id) || !Array.isArray(row.members)) continue;
+      const seen = new Set<string>();
+      const members: string[] = [];
+      for (const entry of row.members) {
+        const member = typeof entry === "string" ? clean(entry) : "";
+        if (!member || seen.has(member.toLowerCase())) continue;
+        seen.add(member.toLowerCase());
+        members.push(member);
+      }
+      if (!members.length) continue;
+      seenIds.add(id);
+      groups.push({ id, name, members: members.slice(0, 20) });
+    }
+    return groups;
+  } catch {
+    return [];
+  }
+}

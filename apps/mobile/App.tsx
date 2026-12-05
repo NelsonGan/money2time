@@ -200,6 +200,8 @@ import {
 import {
   AddTransactionScreen,
   EditTransactionScreen,
+  FriendGroupEditorScreen,
+  FriendGroupsScreen,
   QuickAddScreen,
   ReceiptSplitScreen,
   SettleUpPersonScreen,
@@ -1135,6 +1137,7 @@ function MainShellScreen({
     [openProPaywall],
   );
   const openSettleUp = useCallback(() => navigation.navigate('SettleUp'), [navigation]);
+  const openFriendGroups = useCallback(() => navigation.navigate('FriendGroups'), [navigation]);
   const openInstalments = useCallback(
     () => navigation.navigate('SettingsInstalments'),
     [navigation],
@@ -1481,6 +1484,7 @@ function MainShellScreen({
             onOpenWageEditor={openWageEditor}
             onOpenProPaywall={openProPaywall}
             onOpenSettleUp={openSettleUp}
+            onOpenFriendGroups={openFriendGroups}
             onOpenInstalments={openInstalments}
             onOpenTutorials={openTutorials}
             onOpenSpendingMap={openSpendingMap}
@@ -2659,7 +2663,30 @@ function AlbumDetailRouteScreen({ route, navigation }: RootStackRouteProps<'Albu
 }
 
 function AlbumPeopleRouteScreen({ route, navigation }: RootStackRouteProps<'AlbumPeople'>) {
-  return <AlbumPeopleScreen albumId={route.params.albumId} onBack={() => navigation.goBack()} />;
+  return (
+    <AlbumPeopleScreen
+      albumId={route.params.albumId}
+      onBack={() => navigation.goBack()}
+      onOpenFriendGroups={() => navigation.navigate('FriendGroups')}
+    />
+  );
+}
+
+function FriendGroupsRouteScreen({ navigation }: RootStackRouteProps<'FriendGroups'>) {
+  return (
+    <FriendGroupsScreen
+      onBack={() => navigation.goBack()}
+      onOpenGroup={(presetId) => navigation.navigate('FriendGroupEditor', { presetId })}
+    />
+  );
+}
+
+function FriendGroupEditorRouteScreen({
+  route,
+  navigation,
+}: RootStackRouteProps<'FriendGroupEditor'>) {
+  const onBack = useCallback(() => navigation.goBack(), [navigation]);
+  return <FriendGroupEditorScreen presetId={route.params?.presetId} onBack={onBack} />;
 }
 
 function EditAlbumDetailsRouteScreen({
@@ -3697,6 +3724,8 @@ function AppContent() {
             />
             <RootStack.Screen name="EditAlbumDetails" component={EditAlbumDetailsRouteScreen} />
             <RootStack.Screen name="AlbumPeople" component={AlbumPeopleRouteScreen} />
+            <RootStack.Screen name="FriendGroups" component={FriendGroupsRouteScreen} />
+            <RootStack.Screen name="FriendGroupEditor" component={FriendGroupEditorRouteScreen} />
             <RootStack.Screen name="AlbumCategories" component={AlbumCategoriesRouteScreen} />
             <RootStack.Screen
               name="AlbumCategoryEditor"
@@ -3791,6 +3820,7 @@ function AppContent() {
           requestOpenTab('settings');
           requestOpenSettingsScreen('Reimbursements');
         }}
+        onOpenFriendGroups={() => navigationRef.navigate('FriendGroups')}
       />
       <CloudBackupPromptModal
         visible={cloudBackupPromptVisible && !biometricLocked && rootPromptsAllowed}

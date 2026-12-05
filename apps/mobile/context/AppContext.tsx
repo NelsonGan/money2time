@@ -42,6 +42,7 @@ import {
   type PeopleEditError,
   personNameKey,
   selfMember,
+  serializeSplitWith,
 } from '~/features/albums/lib/albumPeople';
 import {
   type GroupDebt,
@@ -175,6 +176,11 @@ import {
   planUnpaidMerge,
   splitShareKey,
 } from '~/features/transactions/lib/splitPayments';
+import {
+  parseSplitPresets,
+  serializeSplitPresets,
+  type SplitPresetError,
+} from '~/features/transactions/lib/splitPresets';
 import {
   buildTransferFeeIndex,
   canChargeTransferFee,
@@ -312,6 +318,7 @@ import {
   type Album,
   type AlbumLocation,
   type AlbumMember,
+  type AlbumPerson,
   type AlbumSettlement,
   type AlbumStats,
   type AppState,
@@ -337,6 +344,7 @@ import {
   type RateTable,
   type ReceiptSplit,
   type RecurringTransactionRule,
+  type SplitPreset,
   type TransactionFilters,
   type TransactionSplit,
   type TransactionWithRelations,
@@ -647,6 +655,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     endDate?: string | null;
     transactionIds?: string[];
     location?: AlbumLocation | null;
+    splitWith?: AlbumPerson[];
   }) => string;
   updateAlbum: (
     id: string,
@@ -676,6 +685,10 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * when anything was written (the caller then reloads).
    */
   syncAlbumGroups: (only?: string) => boolean;
+  editAlbumPeople: (
+    albumId: string,
+    update: (people: readonly AlbumPerson[]) => AlbumPerson[] | PeopleEditError,
+  ) => PeopleEditError | null;
   /** Renames the user's own member in a shared album, or says why not. */
   renameAlbumMember: (
     groupId: string,
@@ -938,6 +951,9 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   ) => void;
   unmarkTransactionReimbursed: (id: string) => void;
 
+  editSplitPresets: (
+    update: (presets: readonly SplitPreset[]) => SplitPreset[] | SplitPresetError,
+  ) => SplitPresetError | null;
   updateSettings: (
     updates: Partial<
       Pick<
@@ -976,6 +992,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
         | 'showAccountPickerBalances'
         | 'highlightRecurringTransactions'
         | 'navTabsJson'
+        | 'splitPresetsJson'
       >
     >,
   ) => void;
@@ -3348,6 +3365,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       endDate?: string | null;
       transactionIds?: string[];
       location?: AlbumLocation | null;
+      splitWith?: AlbumPerson[];
     }) => {
       const id = runMutation(
         () => {
@@ -3363,6 +3381,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             placeName: input.location?.placeName ?? null,
             placeAdmin: input.location?.placeAdmin ?? null,
             countryCode: input.location?.countryCode ?? null,
+            splitWithJson: input.splitWith ? serializeSplitWith(input.splitWith) : null,
           });
           if (input.transactionIds && input.transactionIds.length > 0) {
             albumsRepository.addTransactions(albumId, input.transactionIds);
@@ -4678,6 +4697,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return changed || coverChanged;
     },
     [afterGroupWrite, groupEnvFor],
+  );
+
+  const editAlbumPeople = useCallback<AppContextValue['editAlbumPeople']>(
+    (albumId, update) => {
+      const album = albumsRepository.getById(albumId);
+      if (!album || album.shareEndedAt || sharedAlbumFor(albumId)) return null;
+      const people = update(album.splitWith ?? []);
+      if (typeof people === 'string') return people;
+      const previousNames = new Map(album.splitWith?.map(({ id, name }) => [id, name]));
+      const renamed = people.filter(
+        ({ id, name }) => previousNames.has(id) && previousNames.get(id) !== name,
+      );
+      runMutation(
+        () => {
+          getSQLite().withTransactionSync(() => {
+            albumsRepository.update(albumId, { splitWithJson: serializeSplitWith(people) });
+            for (const person of renamed) {
+              transactionSplitsRepository.renameAlbumShares(person.id, person.name, {
+                albumId,
+                previousName: previousNames.get(person.id) ?? '',
+              });
+            }
+          });
+        },
+        { refresh: refreshAlbums },
+      );
+      if (renamed.length > 0) scheduleRefreshTransactions();
+      return null;
+    },
+    [refreshAlbums, runMutation, scheduleRefreshTransactions],
   );
 
   const renameAlbumMember = useCallback(
@@ -7278,6 +7327,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'showAccountPickerBalances'
           | 'highlightRecurringTransactions'
           | 'navTabsJson'
+          | 'splitPresetsJson'
         >
       >,
     ) => {
@@ -7330,6 +7380,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       );
     },
     [canUseTimeDisplayMode, reloadRateTable, runMutation],
+  );
+
+  const editSplitPresets = useCallback<AppContextValue['editSplitPresets']>(
+    (update) => {
+      const current = parseSplitPresets(settingsRepository.get().splitPresetsJson);
+      const next = update(current);
+      if (typeof next === 'string') return next;
+      updateSettings({ splitPresetsJson: serializeSplitPresets(next) });
+      return null;
+    },
+    [updateSettings],
   );
 
   // Multi-currency / FX
@@ -8831,6 +8892,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             reorderAlbums,
             setActiveAlbum,
             syncAlbumGroups,
+            editAlbumPeople,
             renameAlbumMember,
             setAlbumSimplifyDebts,
             changeAlbumCategories,
@@ -8896,6 +8958,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             markTransactionReimbursed,
             unmarkTransactionReimbursed,
             updateSettings,
+            editSplitPresets,
             updateWageConfig,
             updateWageConfigForMonth,
             deleteWageConfigForMonth,
@@ -8998,6 +9061,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       reorderAlbums,
       setActiveAlbum,
       syncAlbumGroups,
+      editAlbumPeople,
       renameAlbumMember,
       setAlbumSimplifyDebts,
       changeAlbumCategories,
@@ -9063,6 +9127,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       markTransactionReimbursed,
       unmarkTransactionReimbursed,
       updateSettings,
+      editSplitPresets,
       updateWageConfig,
       updateWageConfigForMonth,
       deleteWageConfigForMonth,

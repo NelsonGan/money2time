@@ -18,6 +18,7 @@ type LimitType =
   | 'budget_templates'
   | 'receipts'
   | 'split_bills'
+  | 'friend_groups'
   | 'goals'
   | 'loans'
   | 'instalments'
@@ -37,6 +38,7 @@ const LIMIT_MAP: Record<LimitType, number> = {
   budget_templates: PRO_LIMITS.FREE_MAX_BUDGET_TEMPLATES,
   receipts: PRO_LIMITS.FREE_MAX_RECEIPTS,
   split_bills: PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS,
+  friend_groups: PRO_LIMITS.FREE_MAX_FRIEND_GROUPS,
   goals: PRO_LIMITS.FREE_MAX_SAVINGS_GOALS,
   loans: PRO_LIMITS.FREE_MAX_LOANS,
   instalments: PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS,

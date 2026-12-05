@@ -78,6 +78,7 @@ interface SettingsStackProps {
   /** `source` names the entry point, for the paywall funnel's attribution. */
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
+  onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   /** The Spending map is a root screen (full-bleed map, above the tab bar). */
@@ -101,6 +102,7 @@ function SettingsHomeRoute({
   scrollToTopToken,
   onOpenProPaywall,
   onOpenSettleUp,
+  onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
@@ -108,6 +110,7 @@ function SettingsHomeRoute({
   scrollToTopToken: number;
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
+  onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   onOpenSpendingMap: () => void;
@@ -147,6 +150,7 @@ function SettingsHomeRoute({
       onOpenProManagement={() => navigation.navigate('ProManagement')}
       onOpenShareAndEarn={() => navigation.navigate('ShareAndEarn')}
       onOpenSettleUp={onOpenSettleUp}
+      onOpenFriendGroups={onOpenFriendGroups}
       onOpenTutorials={onOpenTutorials}
       onCreateLedger={() => navigation.navigate('LedgerEditor')}
       onManageLedgers={() => navigation.navigate('Ledgers')}
@@ -167,6 +171,7 @@ export function SettingsStack({
   onOpenWageEditor,
   onOpenProPaywall,
   onOpenSettleUp,
+  onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
@@ -247,6 +252,7 @@ export function SettingsStack({
               scrollToTopToken={scrollToTopToken}
               onOpenProPaywall={onOpenProPaywall}
               onOpenSettleUp={onOpenSettleUp}
+              onOpenFriendGroups={onOpenFriendGroups}
               onOpenInstalments={onOpenInstalments}
               onOpenTutorials={onOpenTutorials}
               onOpenSpendingMap={onOpenSpendingMap}
@@ -437,6 +443,7 @@ export function SettingsStack({
               onOpenLocations={() => props.navigation.navigate('AccountSettings')}
               onOpenTaxRelief={() => props.navigation.navigate('TaxRelief')}
               onOpenReimbursements={() => props.navigation.navigate('Reimbursements')}
+              onOpenFriendGroups={onOpenFriendGroups}
             />
           );
         }}

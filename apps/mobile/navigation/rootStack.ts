@@ -63,6 +63,10 @@ export type RootStackParamList = {
   SettleUpPerson: { personKey: string; albumId?: string; currency?: string };
   SettleUpTransaction: { transactionId: string };
   SplitBill: { toast?: string } | undefined;
+  /** The saved friend groups (split presets). */
+  FriendGroups: undefined;
+  /** One friend group; no `presetId` starts a new one. */
+  FriendGroupEditor: { presetId?: string } | undefined;
   // Itemized receipt split editor. Its launch payload (parsed items, seed
   // metadata, edit target) rides a module bridge (receiptSplitBridge) rather
   // than params, so the route stays serializable.

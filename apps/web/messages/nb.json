@@ -2259,7 +2259,8 @@
         "removeTitle": "Fjerne denne forespørselen?",
         "removeBody": "Dette sletter det de skylder deg for denne regningen. Selve transaksjonen forblir uendret.",
         "defaultPaidTo": "Betales som standard til",
-        "defaultPaidToHint": "Nye delinger betales til denne kontoen som standard."
+        "defaultPaidToHint": "Nye delinger betales til denne kontoen som standard.",
+        "savedGroups": "Lagrede grupper"
       },
       "duplicate": "Dupliser",
       "duplicateTitle": "Dupliser til dato",

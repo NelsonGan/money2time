@@ -11,9 +11,11 @@ import { MAX_ALBUM_PEOPLE, type PeopleEditError } from './albumPeople';
  */
 const MAX_SHARED_ALBUMS = 50;
 
-/** Why the user's name could not be changed, in words; null when there is nothing to say. */
+/** Why a person edit failed, in words; null when there is nothing to say. */
 export function peopleEditMessage(error: PeopleEditError): string | null {
-  return error === 'taken' ? I18n.t('albums.people.name_taken') : null;
+  if (error === 'taken') return I18n.t('albums.people.name_taken');
+  if (error === 'full') return I18n.t('albums.people.limit_reached', { max: MAX_ALBUM_PEOPLE });
+  return null;
 }
 
 /** Why sharing an album (or a change to its sharing) failed, in words. */

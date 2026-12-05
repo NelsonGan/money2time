@@ -1,5 +1,5 @@
-import { X } from 'lucide-react-native';
-import React, { useState } from 'react';
+import { Plus, X } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Card, Input, Text } from '~/components/ui';
@@ -14,7 +14,7 @@ import { cleanPersonName } from '../lib/albumPeople';
 
 /** A person in the list. */
 export interface SplitWithRow {
-  /** The member's id; null only for the user before their member is written. */
+  /** The member's id; null for the user in an offline album or before their member is written. */
   id: string | null;
   name: string;
   isSelf: boolean;
@@ -26,20 +26,48 @@ export interface SplitWithRow {
 
 interface SplitWithCardProps {
   rows: readonly SplitWithRow[];
+  /** Whether another person can be typed and added inline (offline albums). */
+  canAdd?: boolean;
+  /** Adds a person by name; returns true when added so the field clears. */
+  onAdd?: (name: string) => boolean;
   /** A row's new name, already cleaned and different from the old one. */
   onRename: (id: string, name: string) => void;
   onRemove: (row: SplitWithRow) => void;
+  /**
+   * The name being typed into a row, or null when none is. For a form that
+   * saves with a button: a tap on it does not end the rename first.
+   */
+  onRenameDraftChange?: (draft: { id: string; name: string } | null) => void;
+  /** The name typed into the add row and not yet added, for the same reason. */
+  onAddDraftChange?: (name: string) => void;
 }
 
 /**
- * A shared album's people: the user first, then everyone who joined. The
- * user's own name is changed in place (Return or a tap elsewhere keeps it),
- * and the × takes someone out of the share.
+ * The people an album is split with: the user first, then everyone else, with
+ * an inline add row for offline albums. A renamable name is edited in place
+ * (Return or blur keeps it), and the × removes.
  */
-export function SplitWithCard({ rows, onRename, onRemove }: SplitWithCardProps) {
+export function SplitWithCard({
+  rows,
+  canAdd = false,
+  onAdd,
+  onRename,
+  onRemove,
+  onRenameDraftChange,
+  onAddDraftChange,
+}: SplitWithCardProps) {
   const colors = useThemeColors();
   const selfAvatarUri = useSelfPerson().avatarUri;
+  const [newName, setNewName] = useState('');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
+  useEffect(() => onAddDraftChange?.(newName), [onAddDraftChange, newName]);
+
+  const add = () => {
+    if (!onAdd || !newName.trim()) return;
+    void triggerHaptic('selection');
+    if (onAdd(newName)) setNewName('');
+  };
 
   const endRename = () => {
     if (!renaming) return;
@@ -112,6 +140,40 @@ export function SplitWithCard({ rows, onRename, onRemove }: SplitWithCardProps) 
           </View>
         );
       })}
+      {canAdd && onAdd ? (
+        <View className="flex-row items-center gap-3 border-t border-border/15 px-4 py-2.5">
+          <View className="h-[38px] w-[38px] items-center justify-center rounded-full bg-primary/15">
+            <Plus size={18} color={colors.primary} />
+          </View>
+          <View className="flex-1">
+            <Input
+              testID="album-person-name"
+              value={newName}
+              onChangeText={setNewName}
+              placeholder={I18n.t('albums.people.add_person')}
+              returnKeyType="done"
+              autoCapitalize="words"
+              autoCorrect={false}
+              onSubmitEditing={add}
+              className="border-0 bg-transparent px-0"
+            />
+          </View>
+          {newName.trim().length > 0 ? (
+            <Pressable
+              testID="album-person-add"
+              onPress={add}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('albums.people.add_action')}
+              hitSlop={8}
+              className="rounded-full bg-primary/15 px-3 py-1.5 active:opacity-70"
+            >
+              <Text variant="caption" className="font-semibold text-primary">
+                {I18n.t('albums.people.add_action')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </Card>
   );
 }

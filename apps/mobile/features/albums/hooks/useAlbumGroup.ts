@@ -12,9 +12,9 @@ import { type AlbumGroupPerson, albumPeople, selfMember } from '../lib/albumPeop
 import { listGroupMembers, subscribeAlbumGroups } from '../services/albumGroupStore';
 
 export interface AlbumGroup {
-  /** Whether the album is split with people: a shared album, never one in a shared ledger. */
+  /** Whether the album can be split with people (any album outside a shared ledger). */
   available: boolean;
-  /** The album's sharing on this phone, or null while it is not shared. */
+  /** The album's sharing on this phone, or null for an offline album. */
   share: SharedLedger | null;
   /** Everyone the album is split between, the user first. */
   people: AlbumGroupPerson[];
@@ -43,7 +43,7 @@ export function useAlbumScope(): { canSplit: boolean; canShare: boolean } {
 
 /**
  * The people of an album: a shared album's group members, kept current as
- * they change; an album that is not shared has only the user.
+ * they change; an offline album's saved `splitWith` friends alongside the user.
  */
 export function useAlbumGroup(album: Album | null | undefined): AlbumGroup {
   const { canSplit } = useAlbumScope();
@@ -53,13 +53,16 @@ export function useAlbumGroup(album: Album | null | undefined): AlbumGroup {
   // The user reads as their Settings name, "Me" without one.
   const meLabel = useSelfPerson().name;
   return useMemo(() => {
-    const people = album ? albumPeople(share ? members : null, share?.userId, meLabel) : [];
+    const people = album
+      ? albumPeople(share ? members : null, share?.userId, meLabel, share ? null : album.splitWith)
+      : [];
     const self = share ? selfMember(members, share.userId) : null;
+    const others = people.filter((person) => !person.isSelf);
     return {
-      available: !!album && canSplit && !!share,
+      available: !!album && canSplit && (share !== null || !album.shareEndedAt),
       share,
       people,
-      others: people.filter((person) => !person.isSelf),
+      others,
       self,
       members,
     };

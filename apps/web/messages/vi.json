@@ -2259,7 +2259,8 @@
         "removeTitle": "Xóa yêu cầu này?",
         "removeBody": "Thao tác này xóa khoản họ nợ bạn cho hóa đơn này. Giao dịch gốc vẫn được giữ nguyên.",
         "defaultPaidTo": "Mặc định trả vào",
-        "defaultPaidToHint": "Các khoản chia mới sẽ được trả vào tài khoản này theo mặc định."
+        "defaultPaidToHint": "Các khoản chia mới sẽ được trả vào tài khoản này theo mặc định.",
+        "savedGroups": "Nhóm đã lưu"
       },
       "duplicate": "Nhân bản",
       "duplicateTitle": "Nhân bản sang ngày",

@@ -80,6 +80,7 @@ import { InfoTooltipButton } from '~/components/ui/info-tooltip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
+import { PRO_LIMITS } from '~/constants/proLimits';
 import { getSubscriptionLogoMeta, suggestSubscriptionLogo } from '~/constants/subscriptionLogos';
 import { useApp, useTransferFeeIndex } from '~/context/AppContext';
 import { useSetSplitBillSession } from '~/context/SplitBillSession';
@@ -94,11 +95,13 @@ import {
 import {
   describeInstalmentChoice,
   type InstalmentChoice,
+  type InstalmentDraft,
   InstalmentSheet,
 } from '~/features/instalments/components/InstalmentSheet';
 import { formatPlanDay } from '~/features/instalments/lib/format';
 import {
   canSplitInstalments,
+  computeInstalmentFee,
   isRegularAmountValid,
 } from '~/features/instalments/lib/instalmentPlan';
 import { PlacePickerSheet, type PlaceSource } from '~/features/places/components/PlacePickerSheet';
@@ -791,7 +794,7 @@ export function TransactionEditorScreen({
     getReceiptCount,
     getUnpaidSplitBillCount,
   } = useApp();
-  const { checkLimit, requirePro } = useProGate();
+  const { checkLimit, requirePro, isPro } = useProGate();
 
   // Bulk create mode: when on, Save keeps the editor open in create mode so the
   // user can add several transactions back-to-back. Persisted in quickEntryPrefs.
@@ -1211,6 +1214,11 @@ export function TransactionEditorScreen({
     if (mode !== 'create' || hasInitialSplits || hideSplitMode || recurringOptions) return null;
     if ((initialValues?.type ?? 'expense') !== 'expense') return null;
     if (!defaultSplitWith?.length) return null;
+    // A free user at the unsettled split-bill limit starts unsplit, rather than
+    // reviewing a split only to meet the paywall on save.
+    if (!isPro && getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS) {
+      return null;
+    }
     return [
       {
         id: newId(),
@@ -1238,7 +1246,7 @@ export function TransactionEditorScreen({
   const [instalmentSheetVisible, setInstalmentSheetVisible] = useState(false);
   // The sheet's choice while its "First payment" row has the date picker
   // open: the sheet comes back to it once a date is picked.
-  const [instalmentDraft, setInstalmentDraft] = useState<InstalmentChoice | null>(null);
+  const [instalmentDraft, setInstalmentDraft] = useState<InstalmentDraft | null>(null);
   const [splits, setSplits] = useState<SplitDraft[]>(initialSplits ?? defaultSplitRows ?? []);
   // A saved split reopens evenly when its shares are an even split of its
   // total, so a corrected total stays even (in a shared album anyone fixes
@@ -2435,14 +2443,16 @@ export function TransactionEditorScreen({
     // pref for the recurring editor's single Save button.
     // A plan is one save: the form closes after it, whatever bulk mode says.
     const bulk = !instalmentActive && (bulkOverride ?? bulkCreateEnabled);
-    const numericAmount = onSubmitConfirmed ? Number(amount) : normalizeMoneyAmount(Number(amount));
+    const purchaseAmount = onSubmitConfirmed
+      ? Number(amount)
+      : normalizeMoneyAmount(Number(amount));
     const amountDraft = amount.trim();
     const normalizedNote = note.trim();
     const fallbackDefaultNote =
       autoNoteFromCategoryRef.current?.trim() || categoryPreview?.name?.trim() || '';
     const resolvedNote = normalizedNote.length > 0 ? normalizedNote : fallbackDefaultNote || null;
     const resolvedDetails = details.trim() || null;
-    if (!amountDraft || !Number.isFinite(numericAmount)) {
+    if (!amountDraft || !Number.isFinite(purchaseAmount)) {
       // The inline field error can sit hidden behind the numpad, so also surface
       // a toast instead of the tap appearing to fail silently.
       setFieldErrors({ amount: I18n.t('transactions.editor.error.amount_required') });
@@ -2450,6 +2460,10 @@ export function TransactionEditorScreen({
       activateField('amount');
       return;
     }
+    const numericAmount =
+      instalmentActive && instalmentChoice?.fee
+        ? computeInstalmentFee(purchaseAmount, instalmentChoice.count, instalmentChoice.fee).total
+        : purchaseAmount;
 
     // Editing sends just the picked day: the update keeps the row's own time on
     // it (see `dateKeepingTimeOfDay`), so saving never moves it within its day.
@@ -2735,10 +2749,6 @@ export function TransactionEditorScreen({
         return;
       }
 
-      if (preparedSubmitPayload) {
-        onSubmitReady?.(preparedSubmitPayload);
-      }
-
       const splitSaveRoute = resolveSplitSaveRoute({
         splitMode,
         type,
@@ -2785,6 +2795,24 @@ export function TransactionEditorScreen({
           handleOpenSplitBill();
           return;
         }
+
+        // Offline album defaults put the editor in split mode before the usual
+        // Split Bill opening gate runs. Check before writing the unsettled bill.
+        const addsUnsettledBill = friendPayer
+          ? owesFriendPayer && (Number(splits.find((s) => s.isSelf)?.amount) || 0) > paidBack
+          : splits.some((s) => !s.isSelf && !s.paid && Number(s.amount) > 0);
+        if (
+          defaultSplitRows &&
+          !groupBill &&
+          addsUnsettledBill &&
+          !checkLimit('split_bills', getUnpaidSplitBillCount())
+        ) {
+          return;
+        }
+      }
+
+      if (preparedSubmitPayload) {
+        onSubmitReady?.(preparedSubmitPayload);
       }
 
       void triggerHaptic('success');
@@ -2897,11 +2925,19 @@ export function TransactionEditorScreen({
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
-        if (splitMode) {
-          setSplitMode(false);
-          setSplits([]);
+        const albumSplitRows =
+          type === 'expense' &&
+          !groupBill &&
+          defaultSplitRows &&
+          (isPro || getUnpaidSplitBillCount() < PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS)
+            ? defaultSplitRows.map((row) => ({ ...row, id: newId() }))
+            : null;
+        if (splitMode || albumSplitRows) {
+          setSplitMode(albumSplitRows !== null);
+          setSplits(albumSplitRows ?? []);
           setNewlyPaidIds(new Set());
         }
+        if (albumSplitRows) setSplitEvenly(true);
         // The next entry's split has not been seen yet.
         splitReviewedAmountRef.current = null;
         // The reimbursement tick belongs to the entry that was just saved, not
@@ -2977,8 +3013,13 @@ export function TransactionEditorScreen({
       : mode === 'create'
         ? I18n.t('transactions.editor.title_create')
         : I18n.t('transactions.editor.title_edit'));
-  // The plan in a line under the total: "RM200.00/mo · until Oct 2, 2027".
-  const instalmentTotal = Number(amount);
+  // The plan in a line under the purchase amount: "RM200.00/mo · until Oct 2, 2027".
+  const instalmentPurchaseAmount = Number(amount);
+  const instalmentFeeSummary =
+    instalmentActive && instalmentChoice?.fee
+      ? computeInstalmentFee(instalmentPurchaseAmount, instalmentChoice.count, instalmentChoice.fee)
+      : null;
+  const instalmentTotal = instalmentFeeSummary?.total ?? instalmentPurchaseAmount;
   const instalmentFirstIso = toUtcIsoFromLocalDateInput(date) ?? new Date().toISOString();
   const instalmentSummary =
     instalmentActive && instalmentChoice && Number.isFinite(instalmentTotal) && instalmentTotal > 0
@@ -2988,10 +3029,15 @@ export function TransactionEditorScreen({
             instalmentTotal,
             instalmentFirstIso,
           );
-          return I18n.t(`instalments.summary_line.${instalmentChoice.frequency}`, {
+          const schedule = I18n.t(`instalments.summary_line.${instalmentChoice.frequency}`, {
             amount: formatAmount(plan.regular, settings, { currencyCode: entryCurrency }),
             end: formatPlanDay(plan.lastDate),
           });
+          if (!instalmentFeeSummary?.feeAmount) return schedule;
+          const total = I18n.t('instalments.fee_total', {
+            total: formatAmount(instalmentTotal, settings, { currencyCode: entryCurrency }),
+          });
+          return `${total} · ${schedule}`;
         })()
       : null;
   // The fee's amount, in the currency of the account that pays it, for the chip.
@@ -5261,7 +5307,7 @@ export function TransactionEditorScreen({
                       accessibilityRole="button"
                       className="active:opacity-70"
                     >
-                      <Text variant="caption" tone="primary" numberOfLines={1}>
+                      <Text variant="caption" tone="primary" numberOfLines={2}>
                         {instalmentSummary}
                       </Text>
                     </Pressable>
@@ -5789,7 +5835,7 @@ export function TransactionEditorScreen({
         <InstalmentSheet
           visible={instalmentSheetVisible}
           value={instalmentChoice}
-          total={Number.isFinite(instalmentTotal) ? instalmentTotal : 0}
+          total={Number.isFinite(instalmentPurchaseAmount) ? instalmentPurchaseAmount : 0}
           currency={entryCurrency}
           firstPaymentIso={instalmentFirstIso}
           draft={instalmentDraft}

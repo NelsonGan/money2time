@@ -18,7 +18,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   review: "2026-10-02",
   recurring: "2026-11-09",
   "scan-a-receipt": "2026-11-20",
-  "split-a-bill": "2026-10-08",
+  "split-a-bill": "2026-12-05",
   widgets: "2026-10-02",
 };
 

@@ -112,6 +112,7 @@ interface SettingsScreenProps {
   onOpenProManagement: () => void;
   onOpenShareAndEarn: () => void;
   onOpenSettleUp: () => void;
+  onOpenFriendGroups: () => void;
   onOpenReimbursements: () => void;
   onOpenTaxRelief: () => void;
   onOpenWidgets: () => void;
@@ -151,6 +152,7 @@ export function SettingsScreen({
   onOpenProManagement,
   onOpenShareAndEarn,
   onOpenSettleUp,
+  onOpenFriendGroups,
   onOpenReimbursements,
   onOpenTaxRelief,
   onOpenWidgets,
@@ -682,6 +684,11 @@ export function SettingsScreen({
                   label={I18n.t('transactions.settleUp.title')}
                   onPress={onOpenSettleUp}
                   badge={<SettleUpTileBadge />}
+                />
+                <SettingsGridTile
+                  icon={<ClayIcon name="money-time/split-bill" size={34} flatSize={20} />}
+                  label={I18n.t('friend_groups.title')}
+                  onPress={onOpenFriendGroups}
                 />
                 <SettingsGridTile
                   icon={<ClayIcon name="money-time/wallet-in" size={34} flatSize={20} />}
