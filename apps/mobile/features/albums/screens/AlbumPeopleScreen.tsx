@@ -1,3 +1,4 @@
+import { useNavigation } from '@react-navigation/native';
 import * as Clipboard from 'expo-clipboard';
 import { LogOut, Users } from 'lucide-react-native';
 import React, {
@@ -41,6 +42,7 @@ import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
 import {
   type AlbumGroupPerson,
+  cleanPersonName,
   MAX_ALBUM_PEOPLE,
   type PeopleEditError,
   withPersonAdded,
@@ -69,6 +71,7 @@ interface AlbumPeopleScreenProps {
  */
 export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: AlbumPeopleScreenProps) {
   const { albums, settings, editAlbumPeople, renameAlbumMember, setAlbumSimplifyDebts } = useApp();
+  const navigation = useNavigation();
   const sync = useCloudSync();
   const colors = useThemeColors();
   const bottomInset = useSettingsBottomNavInset();
@@ -183,13 +186,81 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     [],
   );
 
-  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
+  // An inline rename or typed name still in progress when the user leaves
+  // (Back button, swipe back, or hardware Back) is committed instead of being
+  // silently dropped before onBlur runs.
+  const renameDraftRef = useRef<{ id: string; name: string } | null>(null);
+  const addDraftRef = useRef('');
+  const flushedRenameRef = useRef<{ id: string; name: string } | null>(null);
+  const handleRenameDraftChange = useCallback((draft: { id: string; name: string } | null) => {
+    renameDraftRef.current = draft;
+  }, []);
+  const handleAddDraftChange = useCallback((value: string) => {
+    addDraftRef.current = value;
+  }, []);
 
-  const showEditError = (error: PeopleEditError | null) => {
+  const showEditError = useCallback((error: PeopleEditError | null) => {
     const message = error ? peopleEditMessage(error) : null;
     if (message) Alert.alert(message);
     return error === null;
-  };
+  }, []);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (event) => {
+      if (goneRef.current || gone || !album) return;
+      const pendingRename = renameDraftRef.current;
+      const pendingAdd = addDraftRef.current.trim();
+      if (!share) {
+        if (pendingRename) {
+          const cleaned = cleanPersonName(pendingRename.name);
+          const current = (album.splitWith ?? []).find((p) => p.id === pendingRename.id)?.name;
+          if (cleaned && cleaned !== current) {
+            const error = editAlbumPeople(album.id, (people) =>
+              withPersonRenamed(people, pendingRename.id, cleaned),
+            );
+            if (error) {
+              event.preventDefault();
+              showEditError(error);
+              return;
+            }
+            flushedRenameRef.current = { id: pendingRename.id, name: cleaned };
+          }
+          renameDraftRef.current = null;
+        }
+        if (pendingAdd) {
+          const error = editAlbumPeople(album.id, (people) =>
+            withPersonAdded(people, pendingAdd, newId()),
+          );
+          if (error && error !== 'taken' && error !== 'blank') {
+            event.preventDefault();
+            showEditError(error);
+            return;
+          }
+          addDraftRef.current = '';
+        }
+      } else if (pendingRename) {
+        const cleaned = cleanPersonName(pendingRename.name);
+        if (cleaned && cleaned !== group.self?.name) {
+          flushedRenameRef.current = { id: pendingRename.id, name: cleaned };
+          renameDraftRef.current = null;
+          void renameAlbumMember(album.id, pendingRename.id, cleaned).then(showEditError);
+        } else {
+          renameDraftRef.current = null;
+        }
+      }
+    });
+  }, [
+    album,
+    editAlbumPeople,
+    gone,
+    group.self?.name,
+    navigation,
+    renameAlbumMember,
+    share,
+    showEditError,
+  ]);
+
+  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   // --- Offline album people editing ---
   const offlinePeople = album.splitWith ?? [];
@@ -201,6 +272,10 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
   };
 
   const handleRenameOfflinePerson = (id: string, name: string) => {
+    if (flushedRenameRef.current?.id === id && flushedRenameRef.current.name === name) {
+      flushedRenameRef.current = null;
+      return;
+    }
     showEditError(editAlbumPeople(album.id, (people) => withPersonRenamed(people, id, name)));
   };
 
@@ -216,6 +291,10 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
 
   // --- Shared album people editing ---
   const renameSharedPerson = (id: string, name: string) => {
+    if (flushedRenameRef.current?.id === id && flushedRenameRef.current.name === name) {
+      flushedRenameRef.current = null;
+      return;
+    }
     void renameAlbumMember(album.id, id, name).then(showEditError);
   };
 
@@ -386,6 +465,8 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
               const person = group.people.find((item) => item.id === row.id);
               if (person) confirmRemove(person);
             }}
+            onRenameDraftChange={handleRenameDraftChange}
+            onAddDraftChange={share ? undefined : handleAddDraftChange}
           />
         </View>
 

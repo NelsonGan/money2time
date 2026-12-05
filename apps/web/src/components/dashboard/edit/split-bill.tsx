@@ -6,7 +6,19 @@ import { useState } from "react";
 import { useDashboard, useFormat } from "../state";
 import { AccountLogo, ClayImg } from "../ui";
 import { AccountPickerSheet, MAX_AMOUNT, Sheet, Toggle, currencyAmount, decimalMark, formatDecimal } from "./kit";
-import { MAX_SPLIT_ROWS, balanceFriends, balanceSelf, evenAcrossUnpaid, hasFriend, newRowKey, num, unpaidSum, type SplitDraftRow } from "./split-ops";
+import {
+  MAX_SPLIT_ROWS,
+  applyFriendGroupRows,
+  balanceFriends,
+  balanceSelf,
+  evenAcrossUnpaid,
+  hasFriend,
+  missingFriendGroupMembers,
+  newRowKey,
+  num,
+  unpaidSum,
+  type SplitDraftRow,
+} from "./split-ops";
 
 /**
  * The app's Split Bill page on the web: Me and the friends with their shares,
@@ -97,18 +109,10 @@ export function SplitBillSheet({
 
   // A saved Friend group adds the friends it has who are not on the bill yet,
   // as the app's Saved groups chips do.
-  const missingFrom = (members: string[]) => {
-    const here = new Set(rows.filter((row) => !row.isSelf).map((row) => row.name.trim().toLowerCase()));
-    return members.filter((member) => !here.has(member.toLowerCase()));
-  };
+  const missingFrom = (members: string[]) => missingFriendGroupMembers(rows, members);
   const addGroup = (members: string[]) => {
-    const names = missingFrom(members).slice(0, Math.max(0, MAX_SPLIT_ROWS - rows.length));
-    if (!names.length) return;
-    // A blank row the user has not named yet takes the first name.
-    const blank = rows.findIndex((row) => !row.isSelf && !row.paid && !row.name.trim());
-    const filled = blank >= 0 ? rows.map((row, i) => (i === blank ? { ...row, name: names[0] } : row)) : rows;
-    const rest = blank >= 0 ? names.slice(1) : names;
-    const next = [...filled, ...rest.map((name) => ({ key: newRowKey(), name, amount: "0", isSelf: false, paybackAccountId: defaultAccountId, paid: false, paidAt: null }))];
+    const next = applyFriendGroupRows(rows, members, defaultAccountId);
+    if (!next) return;
     setRows(rebalance(next, total));
   };
 

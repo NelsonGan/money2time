@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Card, Input, Text } from '~/components/ui';
@@ -60,6 +60,8 @@ export function SplitWithCard({
   const selfAvatarUri = useSelfPerson().avatarUri;
   const [newName, setNewName] = useState('');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const renamingRef = useRef<{ id: string; name: string } | null>(null);
+  renamingRef.current = renaming;
   useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
   useEffect(() => onAddDraftChange?.(newName), [onAddDraftChange, newName]);
 
@@ -70,11 +72,13 @@ export function SplitWithCard({
   };
 
   const endRename = () => {
-    if (!renaming) return;
+    const active = renamingRef.current;
+    if (!active) return;
+    renamingRef.current = null;
     setRenaming(null);
-    const name = cleanPersonName(renaming.name);
-    const current = rows.find((row) => row.id === renaming.id)?.name;
-    if (name && name !== current) onRename(renaming.id, name);
+    const name = cleanPersonName(active.name);
+    const current = rows.find((row) => row.id === active.id)?.name;
+    if (name && name !== current) onRename(active.id, name);
   };
 
   return (
@@ -103,6 +107,7 @@ export function SplitWithCard({
                   autoCapitalize="words"
                   autoCorrect={false}
                   returnKeyType="done"
+                  onSubmitEditing={endRename}
                   onBlur={endRename}
                 />
               </View>

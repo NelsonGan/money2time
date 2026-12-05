@@ -26,7 +26,8 @@ import {
 import ReanimatedSwipeable, {
   type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -567,6 +568,14 @@ export function SplitBillModal({
   const [savePresetOpen, setSavePresetOpen] = useState(false);
   const [presetNameInput, setPresetNameInput] = useState('');
   const [presetError, setPresetError] = useState<string | null>(null);
+  const keyboard = useReanimatedKeyboardAnimation();
+  const savePresetKeyboardStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, -keyboard.height.value),
+  }));
+  const closeSavePreset = useCallback(() => {
+    Keyboard.dismiss();
+    setSavePresetOpen(false);
+  }, []);
   const [focusedNameIndex, setFocusedNameIndex] = useState<number | null>(null);
   // A shared album's bill picks its people in a sheet of the album's
   // members, over the rows, so nothing under it moves while choosing.
@@ -1018,6 +1027,7 @@ export function SplitBillModal({
       void triggerHaptic('selection');
       Keyboard.dismiss();
       setFocusedAmountIndex(null);
+      setFocusedExpression('');
       setFocusedNameIndex(null);
       let remaining = [...missing];
       // Fill any existing blank friend rows first before appending new rows.
@@ -1025,7 +1035,7 @@ export function SplitBillModal({
         if (!row.isSelf && !row.paid && !row.personName.trim() && remaining.length > 0) {
           const [first, ...rest] = remaining;
           remaining = rest;
-          return { ...row, personName: first ?? '' };
+          return { ...row, personName: first ?? '', albumMemberId: null };
         }
         return row;
       });
@@ -2116,21 +2126,20 @@ export function SplitBillModal({
         visible={savePresetOpen}
         transparent
         animationType="fade"
-        onRequestClose={() => setSavePresetOpen(false)}
+        onRequestClose={closeSavePreset}
       >
-        <View className="flex-1 items-center justify-center bg-black/45 px-6">
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setSavePresetOpen(false)}
-            accessible={false}
-          />
+        <Animated.View
+          className="flex-1 items-center justify-center bg-black/45 px-6"
+          style={savePresetKeyboardStyle}
+        >
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeSavePreset} accessible={false} />
           <View className="w-full max-w-[360px] gap-4 rounded-[24px] border border-border/30 bg-card p-5">
             <View className="flex-row items-center justify-between">
               <Text variant="subheading">
                 {I18n.t('transactions.editor.split.save_preset_title')}
               </Text>
               <Pressable
-                onPress={() => setSavePresetOpen(false)}
+                onPress={closeSavePreset}
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('common.close')}
                 hitSlop={8}
@@ -2154,6 +2163,7 @@ export function SplitBillModal({
                 placeholderTextColor={themeColors.textMuted}
                 autoFocus
                 autoCapitalize="words"
+                maxLength={40}
                 returnKeyType="done"
                 onSubmitEditing={handleSavePreset}
                 className="rounded-2xl border border-border/50 bg-background px-4 py-3 text-[15px] text-foreground"
@@ -2166,11 +2176,7 @@ export function SplitBillModal({
               ) : null}
             </View>
             <View className="flex-row gap-2.5">
-              <Button
-                variant="secondary"
-                className="flex-1"
-                onPress={() => setSavePresetOpen(false)}
-              >
+              <Button variant="secondary" className="flex-1" onPress={closeSavePreset}>
                 <Text>{I18n.t('common.cancel')}</Text>
               </Button>
               <Button
@@ -2183,7 +2189,7 @@ export function SplitBillModal({
               </Button>
             </View>
           </View>
-        </View>
+        </Animated.View>
       </ThemeModal>
 
       <AccountPickerSheet
