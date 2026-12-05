@@ -201,7 +201,7 @@ const it = {
       },
       friendGroups: {
         title: 'Dividi con i soliti amici con un tocco',
-        body: "Salva come gruppo gli amici con cui dividi spesso, come Coinquilini o Bali Crew. Aggiungi l'intero gruppo a un conto diviso o a un album con un tocco, e rinominalo o modificalo in Impostazioni › Gruppi di amici. Il piano gratuito include 2 gruppi; Pro non ha limiti.",
+        body: "Salva come gruppo gli amici con cui dividi spesso, come Coinquilini o Bali Crew. Aggiungi l'intero gruppo a un conto diviso o a un album con un tocco, e rinominalo o modificalo in Saldi › Gruppi di amici. Il piano gratuito include 2 gruppi; Pro non ha limiti.",
       },
       instalmentFees: {
         title: 'Aggiungi interessi o commissioni alle rate',

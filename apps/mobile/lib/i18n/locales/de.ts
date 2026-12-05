@@ -202,7 +202,7 @@ const de = {
       },
       friendGroups: {
         title: 'Mit deinen üblichen Freunden mit einem Tipp teilen',
-        body: 'Speichere die Freunde, mit denen du oft teilst, als Gruppe, z. B. WG oder Bali-Crew. Füge die ganze Gruppe mit einem Tipp zu einer geteilten Rechnung oder einem Album hinzu und benenne oder ändere sie unter Einstellungen › Freundesgruppen. Kostenlos sind 2 Gruppen enthalten, mit Pro unbegrenzt.',
+        body: 'Speichere die Freunde, mit denen du oft teilst, als Gruppe, z. B. WG oder Bali-Crew. Füge die ganze Gruppe mit einem Tipp zu einer geteilten Rechnung oder einem Album hinzu und benenne oder ändere sie unter Salden › Freundesgruppen. Kostenlos sind 2 Gruppen enthalten, mit Pro unbegrenzt.',
       },
       instalmentFees: {
         title: 'Zinsen oder Gebühren für Ratenzahlungen',

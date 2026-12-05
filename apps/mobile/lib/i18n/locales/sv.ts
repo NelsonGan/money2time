@@ -201,7 +201,7 @@ const sv = {
       },
       friendGroups: {
         title: 'Dela med dina vanliga vänner med ett tryck',
-        body: 'Spara vännerna du ofta delar med som en grupp, till exempel Rumskompisar eller Bali-gänget. Lägg till hela gruppen i en delad nota eller ett album med ett tryck, och byt namn eller ändra den under Inställningar › Vängrupper. Gratis ger 2 grupper; Pro har ingen gräns.',
+        body: 'Spara vännerna du ofta delar med som en grupp, till exempel Rumskompisar eller Bali-gänget. Lägg till hela gruppen i en delad nota eller ett album med ett tryck, och byt namn eller ändra den under Mellanhavanden › Vängrupper. Gratis ger 2 grupper; Pro har ingen gräns.',
       },
       instalmentFees: {
         title: 'Lägg till ränta eller avgifter på delbetalning',

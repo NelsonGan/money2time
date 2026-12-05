@@ -1,4 +1,4 @@
-import { Check, ChevronRight, ReceiptText, Search, Settings2 } from 'lucide-react-native';
+import { Check, ChevronRight, ReceiptText, Search, Settings2, Users } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { Keyboard, Pressable, ScrollView, View } from 'react-native';
@@ -52,6 +52,8 @@ interface SettleUpScreenProps {
   /** Opens an album, where its own bills are settled. */
   onOpenAlbum: (albumId: string) => void;
   onOpenSettings: () => void;
+  /** Opens the saved friend groups (split presets). */
+  onOpenFriendGroups: () => void;
   /** Start a new itemized receipt split (Split by Item). */
   onSplitReceipt: () => void;
 }
@@ -62,6 +64,7 @@ export function SettleUpScreen({
   onOpenTransaction,
   onOpenAlbum,
   onOpenSettings,
+  onOpenFriendGroups,
   onSplitReceipt,
 }: SettleUpScreenProps) {
   const themeColors = useThemeColors();
@@ -565,6 +568,18 @@ export function SettleUpScreen({
                 size={18}
                 color={isSearchOpen ? themeColors.primary : themeColors.textMuted}
               />
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                void triggerHaptic('selection');
+                onOpenFriendGroups();
+              }}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('friend_groups.title')}
+              className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+            >
+              <Users size={18} color={themeColors.textMuted} />
             </Pressable>
             <Pressable
               onPress={() => {

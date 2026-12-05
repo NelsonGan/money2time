@@ -200,7 +200,7 @@ const fil = {
       },
       friendGroups: {
         title: 'Makihati sa mga lagi mong kasama sa isang tap',
-        body: 'I-save bilang grupo ang mga kaibigang madalas mong kahatian, gaya ng Housemates o Bali Crew. Idagdag ang buong grupo sa hatian ng bill o album sa isang tap, at palitan ang pangalan o mga miyembro sa Mga setting › Mga grupo ng kaibigan. May 2 grupo ang Free; walang limit ang Pro.',
+        body: 'I-save bilang grupo ang mga kaibigang madalas mong kahatian, gaya ng Housemates o Bali Crew. Idagdag ang buong grupo sa hatian ng bill o album sa isang tap, at palitan ang pangalan o mga miyembro sa Mga Balanse › Mga grupo ng kaibigan. May 2 grupo ang Free; walang limit ang Pro.',
       },
       instalmentFees: {
         title: 'Magdagdag ng interes o fee sa hulugan',

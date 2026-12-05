@@ -1574,6 +1574,7 @@ function MainShellScreen({
               onOpenTransaction={openSettleUpTransaction}
               onOpenAlbum={openAlbumDetail}
               onOpenSettings={openSettleUpSettings}
+              onOpenFriendGroups={openFriendGroups}
               onSplitReceipt={openSettleUpSplitReceipt}
             />
           </MountedTab>
@@ -3031,6 +3032,7 @@ function SettleUpRouteScreen({ navigation }: RootStackRouteProps<'SettleUp'>) {
       }
       onOpenAlbum={(albumId) => navigation.navigate('AlbumDetail', { albumId })}
       onOpenSettings={() => navigation.navigate('SettleUpSettings')}
+      onOpenFriendGroups={() => navigation.navigate('FriendGroups')}
       onSplitReceipt={() => promptSettleUpSplitReceipt(navigation, startScan)}
     />
   );

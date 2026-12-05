@@ -201,7 +201,7 @@ const es = {
       },
       friendGroups: {
         title: 'Divide con tus amigos de siempre con un toque',
-        body: 'Guarda como grupo a los amigos con los que sueles dividir, como Compañeros de piso o Viaje a Bali. Añade el grupo entero a una cuenta dividida o a un álbum con un toque, y cámbiale el nombre o los miembros en Ajustes › Grupos de amigos. Gratis incluye 2 grupos; Pro no tiene límite.',
+        body: 'Guarda como grupo a los amigos con los que sueles dividir, como Compañeros de piso o Viaje a Bali. Añade el grupo entero a una cuenta dividida o a un álbum con un toque, y cámbiale el nombre o los miembros en Saldos › Grupos de amigos. Gratis incluye 2 grupos; Pro no tiene límite.',
       },
       instalmentFees: {
         title: 'Añade intereses o comisiones a los plazos',

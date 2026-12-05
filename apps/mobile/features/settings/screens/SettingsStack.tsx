@@ -102,7 +102,6 @@ function SettingsHomeRoute({
   scrollToTopToken,
   onOpenProPaywall,
   onOpenSettleUp,
-  onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
@@ -110,7 +109,6 @@ function SettingsHomeRoute({
   scrollToTopToken: number;
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
-  onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   onOpenSpendingMap: () => void;
@@ -150,7 +148,6 @@ function SettingsHomeRoute({
       onOpenProManagement={() => navigation.navigate('ProManagement')}
       onOpenShareAndEarn={() => navigation.navigate('ShareAndEarn')}
       onOpenSettleUp={onOpenSettleUp}
-      onOpenFriendGroups={onOpenFriendGroups}
       onOpenTutorials={onOpenTutorials}
       onCreateLedger={() => navigation.navigate('LedgerEditor')}
       onManageLedgers={() => navigation.navigate('Ledgers')}
@@ -252,7 +249,6 @@ export function SettingsStack({
               scrollToTopToken={scrollToTopToken}
               onOpenProPaywall={onOpenProPaywall}
               onOpenSettleUp={onOpenSettleUp}
-              onOpenFriendGroups={onOpenFriendGroups}
               onOpenInstalments={onOpenInstalments}
               onOpenTutorials={onOpenTutorials}
               onOpenSpendingMap={onOpenSpendingMap}

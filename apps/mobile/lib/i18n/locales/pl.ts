@@ -200,7 +200,7 @@ const pl = {
       },
       friendGroups: {
         title: 'Dziel się z ulubionymi znajomymi jednym dotknięciem',
-        body: 'Zapisz znajomych, z którymi często dzielisz rachunki, jako grupę, np. Współlokatorzy albo Ekipa z Bali. Dodaj całą grupę do dzielonego rachunku lub albumu jednym dotknięciem, a nazwę i osoby zmieniaj w Ustawienia › Grupy znajomych. W darmowym planie są 2 grupy; Pro nie ma limitu.',
+        body: 'Zapisz znajomych, z którymi często dzielisz rachunki, jako grupę, np. Współlokatorzy albo Ekipa z Bali. Dodaj całą grupę do dzielonego rachunku lub albumu jednym dotknięciem, a nazwę i osoby zmieniaj w Rozliczenia › Grupy znajomych. W darmowym planie są 2 grupy; Pro nie ma limitu.',
       },
       instalmentFees: {
         title: 'Dodaj odsetki lub opłaty do rat',

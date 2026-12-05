@@ -201,7 +201,7 @@ const fr = {
       },
       friendGroups: {
         title: 'Partagez avec vos amis habituels en un geste',
-        body: "Enregistrez en groupe les amis avec qui vous partagez souvent, comme Colocs ou Bali Crew. Ajoutez tout le groupe à une addition partagée ou à un album en un geste, et renommez-le ou modifiez-le dans Réglages › Groupes d'amis. L'offre gratuite inclut 2 groupes ; Pro n'a pas de limite.",
+        body: "Enregistrez en groupe les amis avec qui vous partagez souvent, comme Colocs ou Bali Crew. Ajoutez tout le groupe à une addition partagée ou à un album en un geste, et renommez-le ou modifiez-le dans Soldes › Groupes d'amis. L'offre gratuite inclut 2 groupes ; Pro n'a pas de limite.",
       },
       instalmentFees: {
         title: 'Ajoutez intérêts ou frais aux paiements échelonnés',
