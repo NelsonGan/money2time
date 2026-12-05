@@ -37,6 +37,7 @@ import {
   withPersonAdded,
   withPersonRemoved,
   withPersonRenamed,
+  withPresetPeopleAdded,
 } from '../lib/albumPeople';
 import { albumIconAfterLocationChange } from '../lib/flagEmoji';
 
@@ -83,6 +84,9 @@ export function CreateAlbumScreen({
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
   const [offlinePeople, setOfflinePeople] = useState<AlbumPerson[]>([]);
+  // Create can be tapped mid-edit: a rename or a typed name it has not ended yet.
+  const [renameDraft, setRenameDraft] = useState<{ id: string; name: string } | null>(null);
+  const [addDraft, setAddDraft] = useState('');
   // A group only holds bills made in it, so it starts empty.
   const [selectedIds, setSelectedIds] = useState<string[]>(
     group ? [] : (initialTransactionIds ?? []),
@@ -145,6 +149,20 @@ export function CreateAlbumScreen({
     );
   }, [coverPath]);
 
+  /** The people with any rename or typed name still in progress, as Create sees them. */
+  const peopleToSave = (): AlbumPerson[] => {
+    let people = offlinePeople;
+    if (renameDraft) {
+      const renamed = withPersonRenamed(people, renameDraft.id, renameDraft.name);
+      if (typeof renamed !== 'string') people = renamed;
+    }
+    if (addDraft.trim()) {
+      const added = withPersonAdded(people, addDraft, newId());
+      if (typeof added !== 'string') people = added;
+    }
+    return people;
+  };
+
   const handleSave = async () => {
     if (!canSave || saving) return;
     if (group && !share) {
@@ -164,7 +182,7 @@ export function CreateAlbumScreen({
         // A group only holds bills made in it, so it starts empty.
         transactionIds: group ? [] : selectedIds,
         location,
-        splitWith: group ? undefined : offlinePeople,
+        splitWith: group ? undefined : peopleToSave(),
       });
     } catch (error) {
       Alert.alert(I18n.t('errors.generic_operation_failed'), getErrorMessage(error));
@@ -384,6 +402,8 @@ export function CreateAlbumScreen({
                         if (!row.id) return;
                         setOfflinePeople((prev) => withPersonRemoved(prev, row.id!));
                       }}
+                      onRenameDraftChange={setRenameDraft}
+                      onAddDraftChange={setAddDraft}
                     />
                     {splitPresets.length > 0 ? (
                       <ScrollView
@@ -403,14 +423,17 @@ export function CreateAlbumScreen({
                               onPress={() => {
                                 if (applied) return;
                                 void triggerHaptic('selection');
-                                setOfflinePeople((prev) => {
-                                  let next = prev;
-                                  for (const memberName of missing) {
-                                    const updated = withPersonAdded(next, memberName, newId());
-                                    if (typeof updated !== 'string') next = updated;
-                                  }
-                                  return next;
-                                });
+                                // All or nothing, as on the album's People page.
+                                const result = withPresetPeopleAdded(
+                                  offlinePeople,
+                                  missing.map((memberName) => ({ id: newId(), name: memberName })),
+                                );
+                                if (typeof result === 'string') {
+                                  const msg = peopleEditMessage(result);
+                                  if (msg) Alert.alert(msg);
+                                  return;
+                                }
+                                setOfflinePeople(result);
                               }}
                               disabled={applied}
                               accessibilityRole="button"

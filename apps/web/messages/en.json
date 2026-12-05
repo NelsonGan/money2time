@@ -2259,7 +2259,8 @@
         "removeTitle": "Remove this request?",
         "removeBody": "This clears what they owe you for this bill. The transaction itself is unchanged.",
         "defaultPaidTo": "Default paid to",
-        "defaultPaidToHint": "New splits are paid to this account by default."
+        "defaultPaidToHint": "New splits are paid to this account by default.",
+        "savedGroups": "Saved groups"
       },
       "duplicate": "Duplicate",
       "duplicateTitle": "Duplicate to date",

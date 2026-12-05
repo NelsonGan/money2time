@@ -2259,7 +2259,8 @@
         "removeTitle": "Hapus permintaan ini?",
         "removeBody": "Ini menghapus utang mereka padamu untuk tagihan ini. Transaksinya sendiri tidak berubah.",
         "defaultPaidTo": "Default dibayar ke",
-        "defaultPaidToHint": "Patungan baru dibayar ke akun ini secara default."
+        "defaultPaidToHint": "Patungan baru dibayar ke akun ini secara default.",
+        "savedGroups": "Grup tersimpan"
       },
       "duplicate": "Duplikat",
       "duplicateTitle": "Duplikat ke tanggal",

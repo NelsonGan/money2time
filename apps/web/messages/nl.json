@@ -2259,7 +2259,8 @@
         "removeTitle": "Dit verzoek verwijderen?",
         "removeBody": "Dit wist wat diegene je voor deze rekening verschuldigd is. De transactie zelf blijft ongewijzigd.",
         "defaultPaidTo": "Standaard betaald aan",
-        "defaultPaidToHint": "Nieuwe splits worden standaard op deze rekening betaald."
+        "defaultPaidToHint": "Nieuwe splits worden standaard op deze rekening betaald.",
+        "savedGroups": "Opgeslagen groepen"
       },
       "duplicate": "Dupliceren",
       "duplicateTitle": "Dupliceren naar datum",

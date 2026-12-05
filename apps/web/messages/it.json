@@ -2259,7 +2259,8 @@
         "removeTitle": "Rimuovere questa richiesta?",
         "removeBody": "Questo cancella ciò che ti devono per questo conto. La transazione in sé resta invariata.",
         "defaultPaidTo": "Rimborso predefinito su",
-        "defaultPaidToHint": "Le nuove divisioni vengono rimborsate su questo conto per impostazione predefinita."
+        "defaultPaidToHint": "Le nuove divisioni vengono rimborsate su questo conto per impostazione predefinita.",
+        "savedGroups": "Gruppi salvati"
       },
       "duplicate": "Duplica",
       "duplicateTitle": "Duplica a una data",

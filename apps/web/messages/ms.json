@@ -2259,7 +2259,8 @@
         "removeTitle": "Buang permintaan ini?",
         "removeBody": "Ini mengosongkan apa yang mereka hutang kepada anda untuk bil ini. Transaksi itu sendiri tidak berubah.",
         "defaultPaidTo": "Dibayar ke (lalai)",
-        "defaultPaidToHint": "Bahagian baharu dibayar ke akaun ini secara lalai."
+        "defaultPaidToHint": "Bahagian baharu dibayar ke akaun ini secara lalai.",
+        "savedGroups": "Kumpulan disimpan"
       },
       "duplicate": "Duplikat",
       "duplicateTitle": "Duplikat ke tarikh",

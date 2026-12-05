@@ -2259,7 +2259,8 @@
         "removeTitle": "Supprimer cette demande ?",
         "removeBody": "Ceci efface ce qu'on vous doit pour cette facture. La transaction elle-même reste inchangée.",
         "defaultPaidTo": "Remboursement par défaut",
-        "defaultPaidToHint": "Les nouveaux partages sont remboursés sur ce compte par défaut."
+        "defaultPaidToHint": "Les nouveaux partages sont remboursés sur ce compte par défaut.",
+        "savedGroups": "Groupes enregistrés"
       },
       "duplicate": "Dupliquer",
       "duplicateTitle": "Dupliquer à une date",

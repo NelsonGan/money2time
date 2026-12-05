@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { albumIdOfLine, albumLineId, albumOfEntries, lineOf, parseSplitWithJson } from "./album-lines.ts";
+import { albumIdOfLine, albumLineId, albumOfEntries, lineOf, parseFriendGroups, parseSplitWithJson } from "./album-lines.ts";
 import { budgetSummary } from "./budget-summary.ts";
 import type { BudgetMonth, Category, Trip, Tx } from "./model";
 
@@ -63,4 +63,17 @@ test("a budget counts album spending toward its total, never a category's line, 
   // Counted once, whatever the setting.
   const counted = budgetSummary(model, { ...budget, countUnbudgeted: true }, byMonth);
   assert.equal(counted.totalSpent, 30 + 90 + 25);
+});
+
+test("the app's saved Friend groups are read as the app keeps them, and a bad row is skipped", () => {
+  const raw = JSON.stringify([
+    { id: "g1", name: "  Bali  Crew ", members: ["Aisha", " aisha ", "Kai", 3] },
+    { id: "g2", name: "Empty", members: [] },
+    { id: "", name: "No id", members: ["Mei"] },
+    { id: "g1", name: "Duplicate id", members: ["Mei"] },
+    "not a group",
+  ]);
+  assert.deepEqual(parseFriendGroups(raw), [{ id: "g1", name: "Bali Crew", members: ["Aisha", "Kai"] }]);
+  assert.deepEqual(parseFriendGroups(null), []);
+  assert.deepEqual(parseFriendGroups("{bad"), []);
 });

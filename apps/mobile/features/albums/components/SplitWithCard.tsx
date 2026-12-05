@@ -38,6 +38,8 @@ interface SplitWithCardProps {
    * saves with a button: a tap on it does not end the rename first.
    */
   onRenameDraftChange?: (draft: { id: string; name: string } | null) => void;
+  /** The name typed into the add row and not yet added, for the same reason. */
+  onAddDraftChange?: (name: string) => void;
 }
 
 /**
@@ -52,12 +54,14 @@ export function SplitWithCard({
   onRename,
   onRemove,
   onRenameDraftChange,
+  onAddDraftChange,
 }: SplitWithCardProps) {
   const colors = useThemeColors();
   const selfAvatarUri = useSelfPerson().avatarUri;
   const [newName, setNewName] = useState('');
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   useEffect(() => onRenameDraftChange?.(renaming), [onRenameDraftChange, renaming]);
+  useEffect(() => onAddDraftChange?.(newName), [onAddDraftChange, newName]);
 
   const add = () => {
     if (!onAdd || !newName.trim()) return;

@@ -22,7 +22,7 @@ import {
   type MonthCycle,
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
-import { albumOfEntries, parseSplitWithJson } from "./album-lines";
+import { albumOfEntries, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
@@ -333,6 +333,8 @@ export type Model = {
   recurring: RecurringRule[];
   budgets: BudgetMonth[];
   trips: Trip[];
+  /** The app's saved Friend groups, for the Split bill sheet; none from an older app. */
+  friendGroups: FriendGroup[];
   items: Item[];
   /** Tax Relief profiles with their estimates, in the app's order; none from an older app. */
   tax: TaxBookEntry[];
@@ -1078,6 +1080,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     recurring,
     budgets,
     trips,
+    friendGroups: parseFriendGroups(settings.split_presets_json),
     items,
     tax: taxBook(t, currency),
     splitDebts,

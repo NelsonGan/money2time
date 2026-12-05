@@ -2,7 +2,7 @@ import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId } from '~/lib/db/ledgerScope';
-import { transactionSplitsTable, transactionsTable } from '~/lib/db/schema';
+import { albumTransactionsTable, transactionSplitsTable, transactionsTable } from '~/lib/db/schema';
 import type { TransactionSplit } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
@@ -226,9 +226,53 @@ class TransactionSplitsRepository {
       .run();
   }
 
-  /** Keeps existing shares and part payments under the offline album person's new name. */
-  renameAlbumShares(albumMemberId: string, personName: string): void {
+  /**
+   * Keeps existing shares and part payments under the offline album person's
+   * new name. With `album`, the album's bills that name the person without
+   * being linked to them (filled from a Friend group, typed by hand, or added
+   * to the album later) are linked and renamed too, so one friend never shows
+   * up under two names.
+   */
+  renameAlbumShares(
+    albumMemberId: string,
+    personName: string,
+    album?: { albumId: string; previousName: string },
+  ): void {
     const db = getDb();
+    if (album) {
+      const albumEntries = db
+        .select({ id: albumTransactionsTable.transactionId })
+        .from(albumTransactionsTable)
+        .where(
+          and(
+            eq(albumTransactionsTable.albumId, album.albumId),
+            isNull(albumTransactionsTable.deletedAt),
+          ),
+        );
+      // Compared in JS: SQLite's lower() only folds ASCII letters.
+      const key = album.previousName.trim().toLowerCase();
+      const unlinked = db
+        .select({ id: transactionSplitsTable.id, personName: transactionSplitsTable.personName })
+        .from(transactionSplitsTable)
+        .where(
+          and(
+            inArray(transactionSplitsTable.transactionId, albumEntries),
+            isNull(transactionSplitsTable.deletedAt),
+            isNull(transactionSplitsTable.albumMemberId),
+            isNull(transactionSplitsTable.partOfSplitId),
+            eq(transactionSplitsTable.isSelf, false),
+          ),
+        )
+        .all()
+        .filter((row) => key && row.personName?.trim().toLowerCase() === key)
+        .map((row) => row.id);
+      if (unlinked.length > 0) {
+        db.update(transactionSplitsTable)
+          .set({ albumMemberId, updatedAt: nowIso() })
+          .where(inArray(transactionSplitsTable.id, unlinked))
+          .run();
+      }
+    }
     const belongsToPerson = eq(transactionSplitsTable.albumMemberId, albumMemberId);
     const shares = db
       .select({ id: transactionSplitsTable.id })

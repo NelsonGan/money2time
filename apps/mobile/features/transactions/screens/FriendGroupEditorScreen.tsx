@@ -85,10 +85,14 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
   const [leaving, setLeaving] = useState(false);
   // A rename still being typed counts: Save can be tapped before it is ended.
   const [renameDraft, setRenameDraft] = useState<{ id: string; name: string } | null>(null);
+  // So does a name typed into the add row without pressing Return.
+  const [addDraft, setAddDraft] = useState('');
   const renamed = renameDraft
     ? withPresetMemberRenamed(members, renameDraft.id, renameDraft.name)
     : members;
-  const draftMembers = Array.isArray(renamed) ? renamed : members;
+  const afterRename = Array.isArray(renamed) ? renamed : members;
+  const added = addDraft.trim() ? withPresetMemberAdded(afterRename, addDraft) : afterRename;
+  const draftMembers = Array.isArray(added) ? added : afterRename;
 
   const dirty =
     cleanPresetName(name) !== (original?.name ?? '') ||
@@ -149,6 +153,10 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
     if (isNew && !checkLimit('friend_groups', saved.length)) return;
     if (!Array.isArray(renamed) && renamed !== 'blank') {
       showMemberError(renamed);
+      return;
+    }
+    if (!Array.isArray(added) && added !== 'taken') {
+      showMemberError(added);
       return;
     }
     const input = { name, members: draftMembers };
@@ -246,6 +254,7 @@ export function FriendGroupEditorScreen({ presetId, onBack }: FriendGroupEditorS
             onRename={handleRename}
             onRemove={handleRemove}
             onRenameDraftChange={setRenameDraft}
+            onAddDraftChange={setAddDraft}
           />
         </View>
 

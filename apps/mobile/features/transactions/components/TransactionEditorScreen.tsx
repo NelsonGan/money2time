@@ -80,6 +80,7 @@ import { InfoTooltipButton } from '~/components/ui/info-tooltip';
 import { SentimentIcon } from '~/components/ui/SentimentIcons';
 import { hasSubscriptionLogoArt } from '~/components/ui/SubscriptionLogo';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
+import { PRO_LIMITS } from '~/constants/proLimits';
 import { getSubscriptionLogoMeta, suggestSubscriptionLogo } from '~/constants/subscriptionLogos';
 import { useApp, useTransferFeeIndex } from '~/context/AppContext';
 import { useSetSplitBillSession } from '~/context/SplitBillSession';
@@ -793,7 +794,7 @@ export function TransactionEditorScreen({
     getReceiptCount,
     getUnpaidSplitBillCount,
   } = useApp();
-  const { checkLimit, requirePro } = useProGate();
+  const { checkLimit, requirePro, isPro } = useProGate();
 
   // Bulk create mode: when on, Save keeps the editor open in create mode so the
   // user can add several transactions back-to-back. Persisted in quickEntryPrefs.
@@ -1213,6 +1214,11 @@ export function TransactionEditorScreen({
     if (mode !== 'create' || hasInitialSplits || hideSplitMode || recurringOptions) return null;
     if ((initialValues?.type ?? 'expense') !== 'expense') return null;
     if (!defaultSplitWith?.length) return null;
+    // A free user at the unsettled split-bill limit starts unsplit, rather than
+    // reviewing a split only to meet the paywall on save.
+    if (!isPro && getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS) {
+      return null;
+    }
     return [
       {
         id: newId(),
@@ -2920,7 +2926,10 @@ export function TransactionEditorScreen({
         setError(null);
         setFieldErrors({});
         const albumSplitRows =
-          type === 'expense' && !groupBill && defaultSplitRows
+          type === 'expense' &&
+          !groupBill &&
+          defaultSplitRows &&
+          (isPro || getUnpaidSplitBillCount() < PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS)
             ? defaultSplitRows.map((row) => ({ ...row, id: newId() }))
             : null;
         if (splitMode || albumSplitRows) {

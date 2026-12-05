@@ -2259,7 +2259,8 @@
         "removeTitle": "移除这条请求？",
         "removeBody": "这将清除对方在这张账单中欠你的金额，交易本身不受影响。",
         "defaultPaidTo": "默认收款账户",
-        "defaultPaidToHint": "新的分摊默认收款到此账户。"
+        "defaultPaidToHint": "新的分摊默认收款到此账户。",
+        "savedGroups": "已保存分组"
       },
       "duplicate": "复制",
       "duplicateTitle": "复制到日期",

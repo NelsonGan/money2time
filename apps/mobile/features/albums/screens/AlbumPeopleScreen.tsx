@@ -102,8 +102,13 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     goneRef.current = true;
     onBack();
   }, [onBack]);
+  // A share that ends while the page is open (let go, removed remotely, signed
+  // out) leaves before the album row shows shareEndedAt: never fall through to
+  // the offline editor for an album that was shared here.
+  const everSharedRef = useRef(false);
+  if (share) everSharedRef.current = true;
   // The album was deleted, or is a frozen ended shared album: nothing to edit.
-  const gone = !album || (!!album.shareEndedAt && !share);
+  const gone = !album || (!share && (!!album.shareEndedAt || everSharedRef.current));
   useEffect(() => {
     if (gone) goBack();
   }, [gone, goBack]);
@@ -178,8 +183,7 @@ export function AlbumPeopleScreen({ albumId, onBack, onOpenFriendGroups }: Album
     [],
   );
 
-  if (!album || (!!album.shareEndedAt && !share))
-    return <SettingsPageLayout>{null}</SettingsPageLayout>;
+  if (gone || !album) return <SettingsPageLayout>{null}</SettingsPageLayout>;
 
   const showEditError = (error: PeopleEditError | null) => {
     const message = error ? peopleEditMessage(error) : null;

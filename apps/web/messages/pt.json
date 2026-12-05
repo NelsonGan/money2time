@@ -2259,7 +2259,8 @@
         "removeTitle": "Remover esta cobrança?",
         "removeBody": "Isso apaga o que te devem por esta conta. A transação em si não muda.",
         "defaultPaidTo": "Recebido por padrão em",
-        "defaultPaidToHint": "Novas divisões são pagas nesta conta por padrão."
+        "defaultPaidToHint": "Novas divisões são pagas nesta conta por padrão.",
+        "savedGroups": "Grupos salvos"
       },
       "duplicate": "Duplicar",
       "duplicateTitle": "Duplicar para a data",

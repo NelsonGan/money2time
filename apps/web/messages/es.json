@@ -2259,7 +2259,8 @@
         "removeTitle": "¿Eliminar esta solicitud?",
         "removeBody": "Esto borra lo que te deben por esta cuenta. El movimiento en sí no cambia.",
         "defaultPaidTo": "Cobrar por defecto en",
-        "defaultPaidToHint": "Las nuevas divisiones se cobran en esta cuenta por defecto."
+        "defaultPaidToHint": "Las nuevas divisiones se cobran en esta cuenta por defecto.",
+        "savedGroups": "Grupos guardados"
       },
       "duplicate": "Duplicar",
       "duplicateTitle": "Duplicar en una fecha",

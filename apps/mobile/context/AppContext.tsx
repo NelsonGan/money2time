@@ -4714,7 +4714,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           getSQLite().withTransactionSync(() => {
             albumsRepository.update(albumId, { splitWithJson: serializeSplitWith(people) });
             for (const person of renamed) {
-              transactionSplitsRepository.renameAlbumShares(person.id, person.name);
+              transactionSplitsRepository.renameAlbumShares(person.id, person.name, {
+                albumId,
+                previousName: previousNames.get(person.id) ?? '',
+              });
             }
           });
         },
