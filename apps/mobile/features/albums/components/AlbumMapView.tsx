@@ -11,7 +11,6 @@ import { Text } from '~/components/ui/text';
 import { ThemeModal } from '~/components/ui/theme-modal';
 import { AppMap } from '~/features/places/components/AppMap';
 import { fitMapToPoints } from '~/features/places/lib/fitMap';
-import { regionFor } from '~/features/places/lib/placeLocation';
 import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -23,6 +22,12 @@ import { ALBUM_MARKER_SIZE, AlbumMapMarker } from './AlbumMapMarker';
 
 interface AlbumMapViewProps {
   pins: AlbumPin[];
+  /**
+   * The album the map opens on, a city's view around it, so the first thing
+   * on screen is an album and not the empty land and sea between far-apart
+   * trips. The fit button frames them all. Defaults to the first pin.
+   */
+  startAlbumId?: string | null;
   onSelectAlbum: (albumId: string) => void;
 }
 
@@ -262,23 +267,23 @@ function AlbumStackSheet({
   );
 }
 
-export function AlbumMapView({ pins, onSelectAlbum }: AlbumMapViewProps) {
+export function AlbumMapView({ pins, startAlbumId, onSelectAlbum }: AlbumMapViewProps) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
 
-  const initialRegion = useMemo(() => {
-    if (pins.length === 0) return WORLD_REGION;
-    if (pins.length === 1) {
-      return {
-        latitude: pins[0].latitude,
-        longitude: pins[0].longitude,
-        latitudeDelta: SINGLE_PIN_DELTA,
-        longitudeDelta: SINGLE_PIN_DELTA,
-      };
-    }
-    return regionFor(pins, { padding: 1.6, minDelta: SINGLE_PIN_DELTA }) ?? WORLD_REGION;
-  }, [pins]);
+  // Read once, as the map mounts: a later change of pins or of the active
+  // album does not move a map the user may be panning.
+  const [initialRegion] = useState(() => {
+    const start = pins.find((pin) => pin.albumId === startAlbumId) ?? pins[0];
+    if (!start) return WORLD_REGION;
+    return {
+      latitude: start.latitude,
+      longitude: start.longitude,
+      latitudeDelta: SINGLE_PIN_DELTA,
+      longitudeDelta: SINGLE_PIN_DELTA,
+    };
+  });
 
   // Group co-located pins; the first in the albums list is the front card.
   const stacks = useMemo(() => {

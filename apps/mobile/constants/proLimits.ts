@@ -21,6 +21,10 @@ export const PRO_LIMITS = {
   FREE_MAX_LOANS: 1,
   /** Free users can have this many instalment plans still being paid at once. */
   FREE_MAX_INSTALMENT_PLANS: 2,
+  /** Free users can keep this many tax profiles (one return for one year). */
+  FREE_MAX_TAX_PROFILES: 1,
+  /** Free users can claim this many transactions toward tax relief, across profiles. */
+  FREE_MAX_TAX_CLAIMS: 10,
   /** Free users can attach this many receipt images in total (across all transactions). */
   FREE_MAX_RECEIPTS: 30,
   /**

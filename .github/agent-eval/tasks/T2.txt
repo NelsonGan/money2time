@@ -1,0 +1,9 @@
+The Statement Import page on money2time.com (`/statements-import`, in `apps/web`) is only a video. Under the video, add a short "How it works" heading and a numbered list of three steps:
+
+1. Download your statement from your bank as a PDF.
+2. Open Money2Time and import the file. The AI reads every transaction in it.
+3. Check what it found, then save.
+
+It has to read naturally in every language the site supports.
+
+Leave the finished change in the working tree: no commit, no pull request.

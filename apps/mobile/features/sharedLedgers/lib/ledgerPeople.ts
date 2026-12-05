@@ -1,8 +1,8 @@
 // The people of a shared ledger: each person's name and photo, from
 // `ledger_profiles`, which every phone writes for its own account and which
-// syncs with the ledger (README.md > Shared ledgers > Who added it). Entries
-// carry a Cloud Sync account id in `created_by` and `member_id`, null meaning
-// the ledger's owner; stamping a new one is in entryStamp.ts.
+// syncs with the ledger. Entries carry a Cloud Sync account id in
+// `created_by` and `member_id`, null meaning the ledger's owner; stamping a
+// new one is in entryStamp.ts.
 
 import { useSyncExternalStore } from 'react';
 

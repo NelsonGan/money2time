@@ -38,6 +38,7 @@ import {
 } from '~/services/revenueCat';
 import { runAfterInteractions } from '~/utils/interactions';
 import { perfMark } from '~/utils/perfTrace';
+import { whenSplashHidden } from '~/utils/splashState';
 
 interface ProContextValue {
   /** This phone's purchase (`isStorePro`) or the Cloud Sync account's Pro. */
@@ -78,6 +79,8 @@ const ProStatusContext = createContext<boolean | null>(null);
 // places that act on "not Pro" and so must not act on the placeholder.
 const ProStatusKnownContext = createContext<boolean | null>(null);
 
+/** How long the launch's Pro status read waits for the splash to lift. */
+const PRO_REFRESH_FALLBACK_MS = 3000;
 export function ProProvider({ children }: { children: React.ReactNode }) {
   const { settings } = useApp();
   const appUserId = settings.appUserId?.trim() ? settings.appUserId : null;
@@ -157,14 +160,33 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     applyCustomerState(null);
     setStatusUserId(appUserId);
     // `Purchases.configure` does synchronous StoreKit setup on the main thread
-    // (Sentry MONEY2TIME-8), so defer past first interactions — Pro state isn't
-    // needed to paint the first screen. Use the status-only refresh so we skip
-    // the offerings/StoreKit-product fetch (needed only on the paywall).
-    const task = runAfterInteractions(() => {
-      perfMark('pro_status_refresh');
-      void refreshStatus();
-    });
-    return () => task.cancel();
+    // (Sentry MONEY2TIME-8), so it waits for the launch splash to lift: run
+    // any earlier and it holds up the frames that put the first screen up.
+    // Pro state isn't needed to paint the first screen. Use the status-only
+    // refresh so we skip the offerings/StoreKit-product fetch (needed only on
+    // the paywall).
+    // A launch that never shows the main screen (an error card) still
+    // refreshes, after PRO_REFRESH_FALLBACK_MS.
+    let task: ReturnType<typeof runAfterInteractions> | null = null;
+    let fallback: ReturnType<typeof setTimeout> | null = null;
+    let stopWaiting: (() => void) | null = null;
+    const start = () => {
+      if (task) return;
+      if (fallback) clearTimeout(fallback);
+      stopWaiting?.();
+      task = runAfterInteractions(() => {
+        perfMark('pro_status_refresh');
+        void refreshStatus();
+      });
+    };
+    // Runs `start` at once when the splash is already down (a later customer switch).
+    stopWaiting = whenSplashHidden(start);
+    if (!task) fallback = setTimeout(start, PRO_REFRESH_FALLBACK_MS);
+    return () => {
+      if (fallback) clearTimeout(fallback);
+      stopWaiting?.();
+      task?.cancel();
+    };
   }, [appUserId, applyCustomerState, refreshStatus]);
 
   useEffect(() => {

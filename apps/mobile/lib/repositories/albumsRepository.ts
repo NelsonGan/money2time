@@ -198,11 +198,10 @@ class AlbumsRepository {
 
   /**
    * Deletes an album: its entries stay, back under their own categories. A
-   * shared album is let go first (left, or ended by its owner; README: Album
-   * members and shared albums > Deleting), so here it is one the user is no
-   * longer in, deleted like any other. Its links are stamped with the
-   * album's own time, which is how joining it again brings them back
-   * (`ensureLocalAlbum`).
+   * shared album is let go first (left, or ended by its owner), so here it
+   * is one the user is no longer in, deleted like any other. Its links are
+   * stamped with the album's own time, which is how joining it again brings
+   * them back (`ensureLocalAlbum`).
    */
   softDelete(id: string) {
     const db = getDb();

@@ -95,6 +95,7 @@ const fil = {
     limit_title: 'Naabot ang limitasyon sa pag-scan',
     limit_body:
       'Naabot mo na ang iyong buwanang limitasyon na {{count}} pag-scan ng resibo. Makipag-ugnayan sa amin kung kailangan mo ng mas mataas na limitasyon.',
+    pro_unconfirmed_title: 'Hindi makumpirma ang Pro, subukang muli',
     review_ready_title: 'Handa nang suriin ang resibo',
     review_ready_hint: 'I-tap para suriin at i-save',
     logged_title: 'Na-log ang gastos',
@@ -126,6 +127,7 @@ const fil = {
     tab_reimbursements: 'Mga reimbursement',
     tab_receipts: 'Mga Resibo',
     tab_settle_up: 'Mga Balanse',
+    tab_tax_relief: 'Tax Relief',
     tab_instalments: 'Hulugan',
     tab_calendar: 'Kalendaryo',
     tab_accounts: 'Mga account',
@@ -178,6 +180,20 @@ const fil = {
     reset_action: 'Burahin at palitan',
   },
   news: {
+    tax_relief: {
+      title: 'Tax Relief: Malaysia at Singapore',
+      overview: {
+        title: 'Subaybayan ang tax relief sa Malaysia at Singapore',
+        body: 'Subaybayan kung ano ang maaari mong i-claim sa iyong tax return sa Malaysia o Singapore. I-link ang mga gastos sa bawat relief, panatilihing nakalakip ang mga resibo, at sundan ang checklist sa pag-file. Hanapin ang Tax relief sa Mga setting. Bahagi ng Pro ang mga tantiya at buod ng pag-file.',
+      },
+    },
+    groups_tab: {
+      title: 'Mga Grupo na ang mga shared na album',
+      groups: {
+        title: 'Mga Grupo na ang mga shared na album',
+        body: 'May sarili nang tab na Mga Grupo ang mga album na ibinabahagi mo sa mga kaibigan, katabi ng Mga Album. I-tap ang + sa Mga Grupo para magsimula ng isa kasama ang mga kaibigan, o ang + sa Mga Album para sa sarili mong album. Sumasali na ngayon ang mga kaibigang walang app sa groups.money2time.com, at gumagana pa rin ang mga lumang invite link.',
+      },
+    },
     location_tagging: {
       title: 'I-tag ang mga transaksyon ng lugar',
       locations: {
@@ -186,10 +202,10 @@ const fil = {
       },
     },
     split_bills_album_icons: {
-      title: 'Shared album at hatian ng bill',
+      title: 'Mga grupo at hatian ng bill',
       sharedAlbums: {
-        title: 'Ibahagi ang trip album sa mga kaibigan',
-        body: 'May biyahe ba kayo? Sa Bagong Album, i-on ang Hatiin sa mga kaibigan, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa album.money2time.com.',
+        title: 'Hatiin ang biyahe sa mga kaibigan sa isang grupo',
+        body: 'May biyahe ba kayo? Sa Mga Album, buksan ang Mga Grupo at i-tap ang + para magsimula ng isa, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa groups.money2time.com.',
       },
       friendPaid: {
         title: 'Hatiin ang bill na binayaran ng kaibigan',
@@ -519,6 +535,8 @@ const fil = {
       open_settle_up: 'Buksan ang Mga Balanse',
       open_scan_receipt: 'Mag-scan ng mga resibo',
       open_albums: 'Buksan ang Mga album',
+      open_groups: 'Buksan ang Mga Grupo',
+      open_tax_relief: 'Buksan ang Tax Relief',
       open_share_earn: 'Kunin ang Pro nang libre',
       open_quick_entry_settings: 'Buksan ang mga setting ng Mabilis na paglagay',
       open_auto_log: 'I-set up ang mga automation',
@@ -1125,7 +1143,7 @@ const fil = {
         me_label: 'Ako',
         person_placeholder: 'Pangalan ng kaibigan',
         choose_member: 'Pumili ng miyembro',
-        no_members: 'Wala pang sumali sa album na ito',
+        no_members: 'Wala pang sumali sa grupong ito',
         members_on_bill: '{{count}} sa {{total}} tao',
         search_members: 'Maghanap ng miyembro',
         sum_match: '{{sum}} ng {{total}}',
@@ -1637,11 +1655,11 @@ const fil = {
     account_signed_out: 'Hindi naka-sign in',
     account_signed_in_a11y: 'Naka-sign in bilang {{email}}',
     account_sign_in_prompt:
-      'Mag-sign in para magbahagi ng mga album at sumali sa mga shared ledger. Mananatili ang data mo sa phone na ito hanggang i-on mo ang Cloud Sync.',
+      'Mag-sign in para gumawa ng mga grupo at sumali sa mga shared ledger. Mananatili ang data mo sa phone na ito hanggang i-on mo ang Cloud Sync.',
     account_faq: {
       what: {
         q: 'Ano ang nagagawa ng pag-sign in?',
-        a: 'Bibigyan ka nito ng account para makapagbahagi ng mga album at makasali sa mga ledger na ibinabahagi sa iyo. Mananatili ang data mo sa phone na ito.',
+        a: 'Bibigyan ka nito ng account para makagawa ng mga grupo at makasali sa mga ledger na ibinabahagi sa iyo. Mananatili ang data mo sa phone na ito.',
       },
       sync: {
         q: 'Sini-sync ba ng pag-sign in ang data ko?',
@@ -1649,7 +1667,7 @@ const fil = {
       },
       pro: {
         q: 'Kailangan ko ba ng Pro para mag-sign in?',
-        a: 'Hindi. Libre ang pag-sign in, pagbabahagi ng album at pagsali sa mga shared ledger. Para sa pag-sync ng sarili mong data at pagbabahagi ng ledger ang Pro.',
+        a: 'Hindi. Libre ang pag-sign in, paggawa ng mga grupo at pagsali sa mga shared ledger. Para sa pag-sync ng sarili mong data at pagbabahagi ng ledger ang Pro.',
       },
       shared_pro: {
         q: 'Kailangan ba ng Pro ang shared na ledger?',
@@ -1912,6 +1930,7 @@ const fil = {
       column_interval: 'Agwat',
       column_next_run: 'Susunod na takbo',
       column_end_date: 'Petsa ng pagtatapos',
+      column_receipt: 'Resibo',
       column_active: 'Aktibo',
       value_yes: 'Oo',
       value_no: 'Hindi',
@@ -2308,6 +2327,8 @@ const fil = {
     edit_account: 'I-edit ang Account',
     account_name: 'Pangalan ng account',
     account_name_placeholder: 'Pang-araw-araw na Wallet',
+    note_label: 'Tala',
+    note_placeholder: 'Opsyonal, hal. kung kaninong account ito',
     account_group: 'Grupo ng account',
     include_in_totals: 'Isama sa kabuuan',
     include_in_totals_hint: 'Ang mga nakatagong account ay hindi kasama sa kabuuang balanse.',
@@ -2320,6 +2341,8 @@ const fil = {
     archive_action: 'I-archive ang account',
     archive_hint:
       'Itinatago ito sa iyong mga account at pagpili ng account. Nananatili ang mga transaksyon nito, at naka-pause ang mga paulit-ulit na entry nito.',
+    hide_net_assets: 'Itago ang net assets',
+    show_net_assets: 'Ipakita ang net assets',
     show_balances: 'Ipakita ang mga balanse',
     type: 'Uri',
     statement_day: 'Araw ng statement',
@@ -2430,9 +2453,17 @@ const fil = {
     limit_live_earnings_auto_start:
       'Ang awtomatikong pagsisimula ng orasan ayon sa iskedyul ay Pro feature. Mag-upgrade para kusang magsimula ang shift mo. Libre pa rin ang manu-manong pagsisimula.',
     limit_album_categories:
-      'Pro feature ang pagbago sa mga kategorya ng shared album. Mag-upgrade para mapalitan ang pangalan, makapagdagdag o makapag-alis ng mga ito para sa lahat ng nasa album.',
+      'Pro feature ang pagbago sa mga kategorya ng grupo. Mag-upgrade para mapalitan ang pangalan, makapagdagdag o makapag-alis ng mga ito para sa lahat ng nasa grupo.',
     limit_reimbursements:
       'Pro feature ang pagsubaybay sa reimbursement. Mag-upgrade para markahan ang mga gastos na makukuha mo pabalik.',
+    limit_tax_profiles:
+      'Puwede kang magtago ng {{count}} tax profile sa libreng plan. Mag-upgrade sa Pro para sa asawa mo at ibang taon.',
+    limit_tax_claims:
+      'Puwede kang mag-claim ng {{count}} transaksyon sa libreng plan. Mag-upgrade sa Pro para ma-claim silang lahat.',
+    limit_tax_estimate:
+      'Ang tinatayang refund mo ay feature ng Pro. Mag-upgrade para makita kung magkano ang babalik sa iyo.',
+    limit_tax_summary:
+      'Ang buod sa pag-file ay feature ng Pro. Mag-upgrade para makopya ito sa e-Filing.',
     limit_subcurrencies:
       'Maaari kang magdagdag ng {{count}} sub-currency sa libreng plano. Mag-upgrade sa Pro para walang limitasyon.',
     upgrade: 'Mag-upgrade sa Pro',
@@ -2713,6 +2744,10 @@ const fil = {
       label: 'Mga alerto sa auto-charge',
       description: 'Maabisuhan kapag awtomatikong ginagawa ang mga paulit-ulit na transaksyon.',
     },
+    bill_due: {
+      label: 'Bayarin sa card',
+      description: 'Paalala isang araw bago ang takdang bayad ng credit card.',
+    },
     weekly_review: {
       title: 'Lingguhang Review',
       label: 'Lingguhang review',
@@ -2765,6 +2800,8 @@ const fil = {
       recurring_body: 'Awtomatikong na-log ang iyong paulit-ulit na transaksyon.',
       recurring_body_with_hours:
         'Awtomatikong na-log. Katumbas iyan ng {{hours}} ng iyong trabaho.',
+      bill_due_title: 'Bukas ang takdang bayad ng {{name}}',
+      bill_due_body: '{{amount}} na babayaran bago mag-{{date}}.',
       live_earnings_title: 'Handa nang mag-clock in?',
       live_earnings_body: 'I-tap para simulan ang live na orasan ng kita mo.',
       live_earnings_started_title: 'Nagsimula na ang live na kita',
@@ -3063,11 +3100,14 @@ const fil = {
       empty_message: 'Magdagdag ng lokasyon sa album para makita ito sa globo at mapa.',
     },
     title: 'Mga Album',
+    tab_groups: 'Mga Grupo',
     active_label: 'Idagdag ang bagong transaksyon sa',
-    active_sheet_title: 'Aktibong biyahe',
-    active_none: 'Wala',
+    auto_add_title: 'Awtomatikong idagdag ang mga bagong transaksyon',
+    auto_add_off: 'Naka-off',
+    auto_add_search: 'Maghanap ng mga album at grupo',
+    auto_add_no_matches: 'Walang album o grupong tumutugma.',
     active_badge: 'Aktibo',
-    synced_badge: 'Nakabahagi',
+    synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',
     edit_details_title: 'I-edit ang biyahe',
     start_date: 'Petsa ng simula',
@@ -3082,7 +3122,7 @@ const fil = {
     transactions_selected: '{{count}} ang napili',
     transaction_count: '{{count}} na transaksyon',
     empty_title: 'Wala pang album',
-    empty_message: 'Pagsama-samahin ang mga transaksyon ng isang biyahe o event sa isang album.',
+    empty_message: 'Pagsamahin sa isang album ang mga transaksyon ng isang biyahe o event.',
     edit_transactions_title: 'I-edit ang mga transaksyon',
     add_transactions_title: 'Magdagdag ng mga transaksyon',
     remove_from_album: 'Alisin sa album',
@@ -3099,12 +3139,11 @@ const fil = {
     delete_body:
       'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito.',
     delete_body_member:
-      'Aalis ka sa album at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang album at ang mga bill nito. Para manatili rito, i-archive na lang ito.',
+      'Aalis ka sa grupo at mabubura ito sa phone na ito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya, at mananatili sa iba ang grupo at ang mga bill nito. Para manatili rito, i-archive na lang ito.',
     delete_body_owner:
       'Matatapos din ito para sa lahat: mananatili ito sa iba sa Naka-archive kung ano ito ngayon, at wala nang makakapagbago ng mga bill nito. Mananatili ang mga transaksyon mo sa sarili mong mga kategorya. Para magpatuloy ito, i-archive na lang ito.',
     delete_body_ended:
-      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang album.',
-    deleting: 'Binubura ang album…',
+      'Mabubura ito sa phone na ito, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo.',
     cover_permission_title: 'Kailangan ng access sa photos',
     cover_permission_body: 'Payagan ang access sa photos para pumili ng cover image.',
     people: {
@@ -3115,25 +3154,35 @@ const fil = {
       left: 'Umalis na',
       unnamed: 'Kaibigan',
       name_taken: 'May ganyang pangalan na rito.',
-      remove_joined_title: 'Alisin si {{name}} sa album?',
+      remove_joined_title: 'Alisin si {{name}} sa grupo?',
       remove_joined_message:
-        'Hindi na nila matatanggap ang mga bill ng album na ito. Mananatili ang mga bill na kasama sila.',
+        'Hindi na nila matatanggap ang mga bill ng grupong ito. Mananatili ang mga bill na kasama sila.',
     },
     share: {
-      row: 'Hatiin sa mga kaibigan',
-      caption: 'Nakikita ng lahat ang mga bill at kung sino ang may utang kanino.',
       link_note: 'Gumagana nang 24 oras. Makakasali ang sinumang may link.',
-      leave: 'Umalis sa album',
+      leave: 'Umalis sa grupo',
       leave_title: 'Umalis sa {{name}}?',
       leave_message:
-        'Malilipat ito sa Naka-archive at hindi na mag-a-update. Mananatili sa iyo ang mga transaksyon mo, at mananatili sa iba ang album at ang mga bill nito.',
-      end: 'Tapusin ang album',
+        'Malilipat ito sa Naka-archive at hindi na mag-a-update. Mananatili sa iyo ang mga transaksyon mo, at mananatili sa iba ang grupo at ang mga bill nito.',
+      end: 'Tapusin ang grupo',
       end_title: 'Tapusin ang {{name}} para sa lahat?',
       end_message:
-        'Wala nang makakapagdagdag o makakapagbago ng mga bill nito. Mananatili sa lahat ang album sa Naka-archive, kasama ang kanilang mga transaksyon at balanse kung ano ito.',
-      limit: 'Hanggang {{max}} album ang puwede mong ibahagi nang sabay.',
-      full: 'Hanggang {{max}} tao ang puwedeng sumali sa isang album.',
-      sign_in: 'Mag-sign in para i-share ang album na ito.',
+        'Wala nang makakapagdagdag o makakapagbago ng mga bill nito. Mananatili sa lahat ang grupo sa Naka-archive, kasama ang kanilang mga transaksyon at balanse kung ano ito.',
+      limit: 'Hanggang {{max}} grupo ang puwede mong magkaroon nang sabay.',
+      full: 'Hanggang {{max}} tao ang puwedeng sumali sa isang grupo.',
+    },
+    groups: {
+      create_title: 'Bagong Grupo',
+      name_label: 'Pangalan ng grupo',
+      name_placeholder: 'hal. Bali kasama ang barkada',
+      empty_title: 'Wala pang grupo',
+      empty_message:
+        'Hatiin ang biyahe sa mga kaibigan. Lahat ay nagdadagdag ng bill at nakikita kung sino ang may utang kanino.',
+      sign_in: 'Mag-sign in para gumawa ng grupo.',
+      delete_title: 'Burahin ang grupo?',
+      delete_body:
+        'Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang grupo kung ano ito, i-archive na lang ito.',
+      deleting: 'Binubura ang grupo…',
     },
     archive: {
       action: 'I-archive',
@@ -3144,7 +3193,7 @@ const fil = {
     ended: {
       label: 'Hindi na shared',
       title: 'Hindi na shared',
-      body: 'Umalis ka sa album na ito, natapos ang pag-share, o nag-sign out ka. Nananatili ito kung ano ito noon, kasama ang mga transaksyon mo, at hindi na nag-a-update. Mag-sign in ulit o sumali ulit para maibalik ito.',
+      body: 'Umalis ka sa grupong ito, natapos ito, o nag-sign out ka. Nananatili ito kung ano ito noon, kasama ang mga transaksyon mo, at hindi na nag-a-update. Mag-sign in ulit o sumali ulit para maibalik ito.',
     },
     balances: {
       tab: 'Mga balanse',
@@ -3163,21 +3212,21 @@ const fil = {
       info: 'Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.',
     },
     join: {
-      title: 'Shared na album',
-      own: 'Isa ito sa sarili mong mga album.',
-      already: 'Kasali ka na sa album na ito.',
+      title: 'Grupo',
+      own: 'Isa ito sa sarili mong mga grupo.',
+      already: 'Kasali ka na sa grupong ito.',
       main_shared:
-        'Naka-share ang pangunahing ledger mo, kaya hindi ito puwedeng maglaman ng shared na album.',
-      unavailable: 'Hindi pa available ang mga shared album sa bersyong ito.',
-      full: 'Puno na ang album na ito. Hilingin sa may-ari na magbigay ng puwang.',
+        'Naka-share ang pangunahing ledger mo, kaya hindi ito puwedeng maglaman ng grupo.',
+      unavailable: 'Hindi pa available ang mga grupo sa bersyong ito.',
+      full: 'Puno na ang grupong ito. Hilingin sa may-ari na magbigay ng puwang.',
     },
     bill: {
       delete_shared:
-        'Nasa shared na album ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
+        'Nasa isang grupo ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
       delete_shared_paid:
-        'Nasa shared na album ang bill na ito at may mga bayad na. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad, at kailangang ibalik ang anumang nabayaran na.',
-      remove_shared: 'Nasa shared na album ang bill na ito. Mawawala ito para sa lahat ng iba.',
-      shared_album: 'Shared na album',
+        'Nasa isang grupo ang bill na ito at may mga bayad na. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad, at kailangang ibalik ang anumang nabayaran na.',
+      remove_shared: 'Nasa isang grupo ang bill na ito. Mawawala ito para sa lahat ng iba.',
+      shared_album: 'Grupo',
       paid_total: 'Nagbayad si {{name}} ng {{amount}}',
       you_paid_total: 'Nagbayad ka ng {{amount}}',
       borrowed_tag: 'Hiniram mo',
@@ -3188,9 +3237,9 @@ const fil = {
         'Mananatili ang mga bayad. Kapag bumaba ang isang parte sa nabayaran na, kailangang ibalik ang diperensya.',
     },
     write: {
-      not_member: 'Wala ka na sa album na ito, kaya hindi mo na ito mababago.',
-      signed_out: 'Mag-sign in ulit para mabago ang album na ito.',
-      failed: 'Hindi na-save ang pagbabago sa album na ito. Subukan ulit.',
+      not_member: 'Wala ka na sa grupong ito, kaya hindi mo na ito mababago.',
+      signed_out: 'Mag-sign in ulit para mabago ang grupong ito.',
+      failed: 'Hindi na-save ang pagbabago sa grupong ito. Subukan ulit.',
       debt_changed:
         'Nagbago ang utang na ito mula nang buksan mo ito, kaya walang naitala. Tingnan ulit.',
     },
@@ -3198,10 +3247,9 @@ const fil = {
     category_list: {
       title: 'Mga kategorya',
       edit: 'I-edit ang mga kategorya',
-      info: 'Lahat ng nasa album na ito ay naglalagay ng kanilang mga bayarin sa mga kategoryang ito, sa app at sa web. Ang pagbabagong gagawin mo rito ay aabot sa kanilang lahat. Kapag nag-alis ka ng isa, mapupunta ang mga bayarin nito sa {{other}}.',
+      info: 'Lahat ng nasa grupong ito ay naglalagay ng kanilang mga bayarin sa mga kategoryang ito, sa app at sa web. Ang pagbabagong gagawin mo rito ay aabot sa kanilang lahat. Kapag nag-alis ka ng isa, mapupunta ang mga bayarin nito sa {{other}}.',
       limit: 'Hanggang {{count}} kategorya ang puwede sa isang album.',
-      remove_body:
-        'Mapupunta ang mga bayarin nito sa {{other}} para sa lahat ng nasa album na ito.',
+      remove_body: 'Mapupunta ang mga bayarin nito sa {{other}} para sa lahat ng nasa grupong ito.',
     },
     categories: {
       food: 'Pagkain',
@@ -3240,9 +3288,9 @@ const fil = {
       paid_even: '{{from}} → {{to}}: nagbayad ng {{money}} para pantay na',
       undid_payment: '{{actor}} ay nag-undo ng bayad na {{money}} ({{from}} → {{to}})',
       undid_own_payment: '{{actor}} ay nag-undo ng sariling bayad na {{money}} (→ {{to}})',
-      joined: '{{name}} ay sumali sa album',
-      started: 'Sinimulan ni {{name}} ang album',
-      left: '{{name}} ay umalis sa album',
+      joined: '{{name}} ay sumali sa grupo',
+      started: 'Sinimulan ni {{name}} ang grupo',
+      left: '{{name}} ay umalis sa grupo',
       renamed_member: '{{before}} ay {{after}} na ngayon',
       simplify_on: '{{actor}} ay nag-on ng Pasimplehin ang utang ng grupo',
       simplify_off: '{{actor}} ay nag-off ng Pasimplehin ang utang ng grupo',
@@ -3409,6 +3457,7 @@ const fil = {
     count_as_expense_hint:
       'Naka-off: hindi kasama sa kabuuang gastos ang mga ire-reimburse at ang perang babalik.',
     pending_title: 'Hinihintay pang bumalik',
+    export_label: 'I-export ang mga nakabinbing claim bilang spreadsheet',
     settled_title: 'Nabayaran na',
     settings_title: 'Mga setting ng reimbursement',
     empty_title: 'Walang sisingilin pabalik',
@@ -3427,6 +3476,777 @@ const fil = {
     options_title: 'Mga opsyon sa transaksyon',
     untitled: 'Gastos',
     no_account: 'Magdagdag muna ng account',
+  },
+  tax_relief: {
+    title: 'Tax Relief',
+    tile_label: 'Tax relief',
+    subtitle:
+      'Subaybayan ang puwede mong i-claim sa tax return mo, i-link ang gastos sa bawat relief at itago ang mga resibo.',
+    proposed_badge: 'Panukala',
+    proposed_info: 'Hindi pa batas ang mga pagbabago sa {{year}}. Maaaring magbago ang mga halaga.',
+    empty_title: 'Magbayad ng mas kaunting buwis ngayong taon',
+    empty_message:
+      'Gumawa ng profile para sa tax return mo, tapos i-link ang mga gastos na puwede mong i-claim.',
+    create_profile: 'Gumawa ng profile',
+    new_profile: 'Bagong profile',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Mga tax profile',
+    edit_answers: 'I-edit ang mga sagot',
+    delete_profile: 'I-delete ang profile',
+    delete_title: 'I-delete ang profile na ito?',
+    delete_message: 'Matatanggal din ang mga claim nito. Mananatili ang mga transaksyon mo.',
+    unsupported_profile: 'Kailangan ng profile na ito ng mas bagong bersyon ng app.',
+    more_actions: 'Higit pa',
+    hero: {
+      refund: 'Tinatayang refund',
+      tax: 'Tinatayang buwis',
+      balance: 'Tinatayang balanseng babayaran',
+      even: 'Wala nang babayaran',
+      detail: 'Buwis na babayaran {{payable}} · Nabayaran na {{paid}}',
+      chargeable_detail: 'Kitang may buwis {{chargeable}}',
+      tax_saved: 'Natipid na buwis',
+      add_income: 'Idagdag ang kita mo para makita ang refund mo.',
+      add_income_tax: 'Idagdag ang kita mo para makita ang tinatayang buwis mo.',
+      add_income_action: 'Magdagdag ng kita',
+      locked: 'Tingnan ang tinatayang refund mo gamit ang Pro.',
+      locked_tax: 'Tingnan ang tinatayang buwis mo gamit ang Pro.',
+      unlock: 'I-unlock',
+      claimed: 'Na-claim',
+    },
+    receipts_nudge_one: '1 claim ang nangangailangan ng resibo',
+    receipts_nudge: '{{count}} claim ang nangangailangan ng resibo',
+    snap_now: 'Kunan na',
+    receipt: 'Resibo',
+    section: {
+      automatic: 'Awtomatiko',
+      spending: 'Mga gastos mo',
+      statements: 'Mga statement at kontribusyon',
+      business: 'Negosyo at paupahan',
+      adjustments: 'Mga donasyon at zakat',
+      sg_adjustments: 'Mga donasyon at rebate',
+    },
+    automatic_badge: 'Awtomatiko',
+    full_badge: 'Puno',
+    add: 'Idagdag',
+    item_count: '{{count}} item',
+    item_count_one: '1 item',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Checklist sa pag-file · Form {{form}}',
+    income_row: 'Kita at buwis na nabayaran',
+    due: 'Due sa {{date}}',
+    line: {
+      of_cap: '{{used}} sa {{cap}}',
+      left: '{{amount}} na lang',
+      saves: 'nagkakahalaga ng mga {{amount}} sa buwis',
+      limit_reached: 'Naabot na ang limit',
+      shared_limit: 'Kasamang gumagamit ng {{cap}} na limit ang mga kaugnay na relief.',
+      total: 'Kabuuan {{amount}}',
+      claimed: 'Na-claim',
+      add_transactions: 'Magdagdag ng mga transaksyon',
+      add_amount: 'Magdagdag ng halaga',
+      no_claims: 'Wala pang na-claim',
+      automatic_hint:
+        'Ibinibigay sa iyo ng mga sagot mo ang relief na ito. Walang kailangang i-claim.',
+      statement_hint: 'Hindi kailangan ng resibo. Gamitin ang numero sa statement o EA form mo.',
+      sg_statement_hint:
+        'Hindi kailangan ng resibo. Gamitin ang numero sa IR8A, CPF o bank statement mo.',
+      unconverted: 'Hindi sa {{currency}}. Itakda ang na-claim na halaga.',
+      part_claimed: 'Bahagi lang ang na-claim',
+      open_transaction: 'Buksan ang transaksyon',
+      claim_part: 'I-claim ang bahagi nito',
+      claim_all: 'I-claim lahat',
+      edit_amount: 'I-edit ang halaga',
+      remove: 'Alisin',
+      remove_title: 'Alisin ang claim na ito?',
+      remove_message: 'Mananatili ang transaksyon. Hindi na lang ito mabibilang dito.',
+      amount_title: 'Halagang na-claim',
+      amount_label: 'Halaga sa {{currency}}',
+      description_label: 'Paglalarawan',
+      description_placeholder: 'hal. EPF statement',
+      sg_description_placeholder: 'hal. CPF statement',
+      deduction_multiplier: '{{percent}}% bawas sa buwis: {{amount}}',
+      once_two_years:
+        'Puwedeng i-claim minsan kada dalawang taon. Laktawan ito kung na-claim mo noong nakaraang taon.',
+      once_in_window:
+        'Ang ilan dito ay puwede lang i-claim nang isang beses sa loob ng ilang taon.',
+      three_years: 'Sa tatlong sunod na taon mula sa unang taon na nagbayad ka ng interes.',
+    },
+    picker: {
+      title: 'Idagdag sa {{line}}',
+      empty: 'Wala pang transaksyon sa {{year}}.',
+      save: 'I-save',
+      selected: '{{count}} ang napili',
+      free_left: '{{count}} sa {{limit}} libreng claim ang natitira',
+    },
+    income: {
+      title: 'Kita at buwis na nabayaran',
+      prefilled:
+        'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa EA form mo.',
+      sg_prefilled:
+        'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa IR8A o myTax Portal mo.',
+      ea_hint: 'Gamitin ang mga numero sa EA form mo at sa mga statement ng LHDN.',
+      sg_hint: 'Gamitin ang mga numero sa IR8A at mga statement ng IRAS mo.',
+      employment: 'Trabaho',
+      salary: 'Sahod, bonus at allowance',
+      pcb: 'Nakaltas na PCB / MTD',
+      business: 'Negosyo',
+      business_income: 'Kita sa negosyo',
+      business_expenses: 'Gastos sa negosyo',
+      net_business: 'Net na kita sa negosyo',
+      rental: 'Paupahan',
+      rental_income: 'Kita sa upa',
+      rental_expenses: 'Gastos sa paupahan',
+      net_rental: 'Net na kita sa upa',
+      other: 'Iba pa',
+      other_income: 'Iba pang kitang may buwis',
+      other_info:
+        'Mga royalty, interes na hindi exempt at iba pang kitang may buwis. Huwag isama ang mga dividend sa Malaysia: walang buwis ang mga ito hanggang RM100,000 at may flat na 2% na buwis sa lampas doon. Exempt ang interes sa bangko.',
+      sg_other_info:
+        'Mga royalty, interes na may buwis, annuity at iba pang kitang may buwis. Huwag isama ang one-tier company dividend sa Singapore at interes mula sa aprubadong bangko: exempt ang mga ito sa buwis.',
+      instalments: 'Nabayarang hulog ng CP500',
+      sg_paid: 'Buwis na nabayaran na / GIRO',
+      estimate: 'Pagtatantya',
+      total_income: 'Kabuuang kita',
+      donations: 'Mga donasyon',
+      reliefs: 'Mga relief',
+      reliefs_capped: 'Mga relief (limitado sa {{cap}})',
+      chargeable: 'Kitang may buwis',
+      tax: 'Buwis',
+      rebates: 'Mga rebate at zakat',
+      sg_rebates: 'Mga rebate',
+      already_paid: 'Nabayaran na',
+      balance_to_pay: 'Balanseng babayaran',
+      refund: 'Refund',
+      entries: '{{count}} entry',
+      save: 'I-save',
+      add_pcb: 'Idagdag ang PCB na nakaltas sa sahod mo para makita ang refund mo.',
+      spouse_income: 'Kita ng asawa',
+      spouse_income_info: 'Idinadagdag ng joint assessment ang kita ng asawa mo sa kita mo.',
+    },
+    filing: {
+      title: 'Checklist sa pag-file',
+      form_be: 'Form BE: residente na walang kita sa negosyo',
+      form_b: 'Form B: residente na may kita sa negosyo',
+      sg_form_b1: 'Form B1: residente na walang kita sa pagka-self-employed',
+      sg_form_b: 'Form B: self-employed na residente',
+      due: 'I-file bago ang {{date}}',
+      grace: 'Karaniwang pinapayagan ang e-Filing hanggang {{date}}.',
+      deadlines: 'Kung nagpadala sa iyo ang LHDN ng CP500',
+      cp500_instalment: 'Hulog {{n}} sa 6 ng CP500',
+      cp502_first: 'Unang pagbabago ng CP500 (CP502), kung puwede kang magbago nang dalawang beses',
+      cp502_second: 'Huling araw para baguhin ang CP500 (CP502)',
+      gather: 'Mga dapat ihanda',
+      copy_summary: 'Kopyahin ang buod',
+      copied: 'Nakopya ang buod',
+      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_reliefs: 'Mga relief',
+      summary_other: 'Kita, mga donasyon at zakat',
+      sg_summary_other: 'Kita, mga donasyon at rebate',
+      summary_total: 'Kabuuang relief',
+      summary_footer:
+        'Pagtatantya mula sa Money2Time. Ihambing ito sa EA form at mga statement mo.',
+      sg_summary_footer:
+        'Pagtatantya mula sa Money2Time. Ihambing ito sa IR8A at mga statement ng IRAS mo.',
+      disclaimer:
+        'Pagtatantya lang, batay sa mga patakaran ng LHDN na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.',
+      sg_disclaimer:
+        'Pagtatantya lang, batay sa mga patakaran ng IRAS na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.',
+      filed_on: 'Na-file noong {{date}}',
+      how_to_file: 'Paano mag-file',
+      open_site: 'Buksan ang {{site}}',
+      mark_filed: 'Markahan bilang na-file',
+      mark_unfiled: 'Markahan bilang hindi pa na-file',
+    },
+    checklist: {
+      ea_form:
+        'EA form (EC para sa mga kawani ng gobyerno) para sa {{year}} mula sa bawat employer: sahod, PCB, EPF at SOCSO.',
+      statements: 'Taunang statement para sa EPF, insurance, PRS at SSPN.',
+      business_records: 'Mga tala ng kita at gastos sa negosyo, kasama ang mga resibo at invoice.',
+      rental:
+        'Mga kasunduan sa pag-upa, natanggap na upa, at mga resibo para sa assessment, quit rent, insurance, interes ng loan at pagkukumpuni.',
+      dividends:
+        'Mga dividend voucher. Ang dividend na lampas RM100,000 kada taon ay binubuwisan ng 2%.',
+      spouse_claimed:
+        'Kini-claim mo ang spouse relief: itago ang marriage certificate at detalye ng asawa mo.',
+      spouse_separate:
+        'Magkasundo kayo ng asawa mo kung sino ang magki-claim sa bawat anak, childcare at SSPN.',
+      mtd_final:
+        'Kung iisang employer ka buong taon, puwedeng PCB na ang huling buwis mo kung hindi ka mag-file. I-claim ang mga relief na ito sa employer mo (Form TP1), o mag-file para makuha ang mga ito at ang anumang refund.',
+      e_invoice: 'Sapat na ang mga resibo para mag-claim. Hindi mo kailangan ng e-invoice.',
+      keep_records:
+        'Itago ang mga resibo at statement nang 7 taon pagkatapos ng taon na nag-file ka.',
+      sg_ir8a:
+        'IR8A form para sa {{year}}, o tingnan kung kasali ang employer mo sa Auto-Inclusion Scheme (AIS) ng IRAS.',
+      sg_cpf_srs:
+        'Taunang CPF statement (sapilitang kontribusyon at cash top-up) at SRS statement mula sa bangko mo.',
+      sg_srs_insurance:
+        'SRS contribution statement mula sa bangko mo at life insurance premium statement.',
+      sg_business:
+        'Mga tala ng kita at gastos sa negosyo (2-line o 4-line statement) at sapilitang tala ng MediSave.',
+      sg_rental:
+        'Mga kasunduan sa pag-upa, natanggap na upa, at alinman sa mga statement ng interes sa mortgage (para sa 15% deemed expense option ng IRAS) o lahat ng aktwal na resibo ng gastos.',
+      sg_investments:
+        'Tingnan kung may dividend o interes na may buwis. Exempt ang one-tier dividend sa Singapore at interes sa aprubadong bangko.',
+      sg_spouse_split:
+        'Magkasundo kayo ng asawa mo kung paano hahatiin ang Qualifying Child Relief, Parent Relief at Parenthood Tax Rebate.',
+      sg_nfs:
+        'Tingnan kung inilagay ka ng IRAS sa No-Filing Service (NFS). Kung oo, i-verify ang pre-filled na relief at donasyon sa myTax Portal at mag-file lang kung may kailangang i-update.',
+      sg_donations:
+        'Ibigay ang NRIC o FIN mo kapag nagdo-donate sa aprubadong IPC para awtomatikong maisama ang 250% tax deduction mo.',
+      sg_keep_records:
+        'Itago ang mga resibo at sumusuportang tala nang 5 taon mula sa Year of Assessment.',
+    },
+    setup: {
+      title: 'Bagong tax profile',
+      step: '{{current}} sa {{total}}',
+      continue: 'Magpatuloy',
+      back: 'Bumalik',
+      create: 'Gumawa ng profile',
+      save: 'I-save ang mga sagot',
+      country_title: 'Saan ka nagfa-file ng buwis?',
+      country_subtitle: 'Ang bawat profile ay isang tax return para sa isang taon.',
+      search_countries: 'Maghanap ng bansa',
+      supported: 'Suportado',
+      other_country: 'Ibang bansa',
+      unsupported_title: 'Hindi pa suportado ang {{country}}',
+      unsupported_body: 'Sabihin sa amin sa Discord at uunahin namin ito.',
+      request_discord: 'Humiling sa Discord',
+      year_title: 'Anong taon?',
+      year_hint: 'Kita mula {{year}}, ifa-file sa {{next}}',
+      year_taken: 'May profile ka nang {{name}} para sa {{year}}.',
+      name_label: 'Kanino ang return na ito?',
+      name_placeholder: 'Ako',
+      default_name: 'Ako',
+      about_title: 'Tungkol sa iyo',
+      about_subtitle: 'Ginagamit namin ito para piliin ang mga relief na puwede mong i-claim.',
+      resident_q: 'Nakatira ka ba sa Malaysia sa halos buong {{year}}?',
+      resident_info:
+        'Nabibilang ang 182 araw o higit pa. Ang mas maikling pananatili ay puwede pa ring mabilang kung konektado sa mga taon bago o pagkatapos.',
+      yes: 'Oo',
+      no: 'Hindi',
+      marital_q: 'Katayuang sibil',
+      single: 'Single',
+      married: 'May asawa',
+      divorced: 'Diborsyado',
+      widowed: 'Biyudo/biyuda',
+      oku_q: 'May OKU card ka ba?',
+      oku_info: 'Isang OKU card mula sa JKM (Department of Social Welfare).',
+      income_q: 'Paano ka kumikita?',
+      income_salary: 'Sahod',
+      income_business: 'Negosyo o freelance',
+      income_rental: 'Paupahan',
+      income_investment: 'Dividend at interes',
+      form_hint: 'Ifa-file mo ang Form {{form}}. Due sa {{date}}.',
+      family_title: 'Ang pamilya mo',
+      family_subtitle: 'Galing sa mga sagot na ito ang relief para sa asawa at mga anak.',
+      spouse_income_q: 'May kita ba ang asawa mo?',
+      spouse_none: 'Walang kita',
+      spouse_has: 'May kita',
+      assessment_q: 'Paano kayo magfa-file?',
+      assessment_separate: 'Magkahiwalay',
+      assessment_joint: 'Magkasama',
+      assessment_info:
+        'Pinagsasama ng joint assessment ang kita ng dalawa sa iisang return, sa pangalan ng isang asawa. Siya ang magki-claim ng spouse relief.',
+      spouse_oku_q: 'May OKU card ba ang asawa mo?',
+      alimony_q: 'Nagbabayad ka ba ng alimony sa dating asawa?',
+      alimony_info:
+        'Sa ilalim ng pormal na kasunduan o utos ng korte. Hindi binibilang ang boluntaryong bayad.',
+      children_q: 'Mga anak na kini-claim mo',
+      children_info:
+        'Bilangin ang bawat anak nang isang beses, sa grupong angkop. Hindi binibilang ang anak na may kitang lampas sa relief.',
+      child_under18: 'Wala pang 18',
+      child_pre_u: '18+ sa A-Level o matriculation',
+      child_higher: '18+ sa diploma o degree (degree kung sa ibang bansa)',
+      child_disabled: 'May kapansanan',
+      child_disabled_studying: 'May kapansanan, nasa diploma o degree',
+      youngest_q: 'Edad ng bunso mo',
+      youngest_upTo2: '2 pababa',
+      youngest_upTo12: '3 hanggang 12',
+      youngest_upTo18: '13 hanggang 18',
+      youngest_older: 'Higit 18',
+      half_share_q: 'May iba pa bang nag-cclaim sa mga anak na ito, gaya ng dating asawa?',
+      half_share_info: 'Tig-kalahati kayo sa child relief.',
+      more_title: 'Ilan pa',
+      more_subtitle: 'Nagdaragdag ito ng mga relief na madalas makaligtaan.',
+      parents_q: 'Sinusuportahan mo ba ang mga magulang o lolo at lola na nakatira sa Malaysia?',
+      home_q: 'Mamamayang Malaysian na bumili ng unang bahay noong 2025 hanggang 2027?',
+      home_none: 'Hindi',
+      home_upTo500k: 'Oo, hanggang RM500k',
+      home_upTo750k: 'Oo, RM500k hanggang RM750k',
+      zakat_q: 'Nagbabayad ka ba ng zakat o fitrah?',
+      review_title: 'Handa na',
+      review_subtitle: 'Ito ang sakop ng profile na ito.',
+      review_form: 'Form {{form}}, due sa {{date}}',
+      review_automatic: 'Mga awtomatikong relief',
+      review_edit: 'Puwede mong baguhin ang mga sagot na ito anumang oras.',
+      non_resident:
+        'Ang mga hindi residente ay nagbabayad ng flat na 30% at hindi puwedeng mag-claim ng relief, kaya walang susubaybayan.',
+      sg_resident_q: 'Tax resident ka ba ng Singapore noong {{year}}?',
+      sg_resident_info:
+        'Mga Singapore Citizen at PR na karaniwang nakatira sa Singapore, o mga dayuhang nanatili o nagtrabaho sa Singapore nang hindi bababa sa 183 araw noong {{year}}.',
+      sg_citizenship_q: 'Katayuan sa paninirahan',
+      sg_citizenship_info:
+        'Nagtatakda ng pagiging kwalipikado sa CPF at ng limit mo sa SRS (S$15,300 para sa mga Citizen at PR, S$35,700 para sa mga dayuhan).',
+      sg_citizen_pr: 'Citizen / PR',
+      sg_foreigner: 'Dayuhan',
+      sg_age_q: 'Edad mo noong 31 Dis {{year}}',
+      sg_age_info:
+        'Nagtatakda ng Earned Income Relief mo (S$1,000 kung wala pang 55, S$6,000 para sa 55 hanggang 59, S$8,000 para sa 60 pataas).',
+      sg_age_under55: 'Wala pang 55',
+      sg_age_55to59: '55 hanggang 59',
+      sg_age_60plus: '60 pataas',
+      sg_disabled_q: 'May pisikal o mental na kapansanan ka ba?',
+      sg_disabled_info:
+        'Nagbibigay ng mas mataas na Earned Income Relief (S$4,000 kung wala pang 55, S$10,000 para sa 55 hanggang 59, S$12,000 para sa 60 pataas).',
+      sg_non_resident:
+        'Hindi puwedeng mag-claim ng personal na relief ang mga hindi residente. Ang kita sa trabaho ay binubuwisan ng 15% o resident rate (alinman ang mas mataas), at ang ibang kita sa 24%.',
+      sg_spouse_q: 'Sinusuportahan mo ba ang asawang kumikita ng S$8,000 o mas mababa?',
+      sg_spouse_info:
+        'Nakatira sa iyo o sinusuportahan mo ang asawa mo, na may taunang kita na hindi lalagpas sa S$8,000 (walang limit sa kita kung may kapansanan).',
+      sg_spouse_none: 'Hindi',
+      sg_spouse_spouse: 'Oo (S$2,000)',
+      sg_spouse_disabled_spouse: 'May kapansanan (S$5,500)',
+      sg_children_info:
+        'Bilangin ang bawat walang asawang anak na wala pang 16 o nag-aaral nang full-time na may taunang kita na S$8,000 o mas mababa, o sinumang walang asawang anak na may kapansanan.',
+      sg_child_qualifying: 'Kwalipikadong anak (S$4,000)',
+      sg_child_disabled: 'Anak na may kapansanan (S$7,500)',
+      sg_half_share_q: 'Hati ba kayo nang pantay ng asawa mo sa child relief?',
+      sg_half_share_info:
+        'Puwedeng paghatian ng mag-asawa ang Qualifying o Handicapped Child Relief. Piliin ang Oo para kalahati ang bilangin dito.',
+      sg_wmcr_q: 'Isa ka bang nagtatrabahong ina na nag-cclaim ng WMCR?',
+      sg_wmcr_info:
+        'Ang Working Mother’s Child Relief (WMCR) ay para sa kasal, diborsyado o biyudang nagtatrabahong ina na may anak na Singapore Citizen.',
+      sg_wmcr_children_q: 'Mga anak na Singapore Citizen para sa WMCR',
+      sg_wmcr_children_info:
+        'Para sa mga anak na ipinanganak o inampon bago ang 1 Ene 2024, 15%, 20% o 25% ng earned income mo ang gamit. Mula 1 Ene 2024, nakatakdang halaga ang umiiral: S$8,000, S$10,000 o S$12,000.',
+      sg_wmcr_pre2024: 'Ipinanganak bago 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Ipinanganak mula 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Nag-aalaga ba ng anak mo ang isang magulang o lolo at lola?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): ang magulang, lolo o lola, biyenan o lolo/lola sa asawa mo sa Singapore ay nag-aalaga ng anak na Singapore Citizen na 12 pababa (o may kapansanan) at kumita ng S$8,000 o mas mababa.',
+      sg_ptr_q: 'May natitirang balanse ka ba ng Parenthood Tax Rebate (PTR)?',
+      sg_ptr_info:
+        'Isahang tax rebate para sa mga anak na Singapore Citizen (S$5,000 para sa ika-1, S$10,000 para sa ika-2, S$20,000 para sa ika-3+). Naililipat sa susunod na taon ang hindi nagamit na balanse.',
+      sg_more_title: 'Mga magulang, NS at iba pa',
+      sg_parents_q: 'Mga magulang o lolo at lola na sinusuportahan mo (hanggang 2)',
+      sg_parents_info:
+        'Mga magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore, 55+ ang edad na may kita na S$8,000 o mas mababa, o may kapansanan. Kung hindi mo kasama sa bahay, dapat gumastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      sg_parent_staying: 'Kasama mo sa bahay (S$9,000)',
+      sg_parent_not_staying: 'Hindi mo kasama sa bahay (S$5,500)',
+      sg_parent_staying_disabled: 'Kasama mo sa bahay, may kapansanan (S$14,000)',
+      sg_parent_not_staying_disabled: 'Hindi mo kasama sa bahay, may kapansanan (S$10,000)',
+      sg_siblings_q: 'Mga kapatid na may kapansanan na sinusuportahan mo',
+      sg_siblings_info:
+        'Mga kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore (S$5,500 bawat isa). Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      sg_siblings_label: 'Kapatid na may kapansanan (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Sarili)',
+      sg_nsman_self_info:
+        'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF batay sa kung gumawa ka ng mga aktibidad ng NS sa nakaraang taon ng trabaho. Hindi ito pinagsasama sa NSman Wife o Parent Relief.',
+      sg_nsman_none: 'Wala',
+      sg_nsman_general_no_activity: 'Walang aktibidad sa NS (S$1,500)',
+      sg_nsman_general_active: 'Gumawa ng NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, walang aktibidad (S$3,500)',
+      sg_nsman_kah_active: 'KAH, gumawa ng NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife o Parent Relief',
+      sg_nsman_family_info:
+        'S$750 para sa asawang babae o magulang na Singapore Citizen ng isang kwalipikadong NSman. Kung kwalipikado ka sa pareho, isang beses lang nagbibigay ng S$750 ang IRAS.',
+      sg_nsman_family_none: 'Wala',
+      sg_nsman_family_wife: 'Asawa ng NSman (S$750)',
+      sg_nsman_family_parent: 'Magulang ng NSman (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Medikal',
+        info: 'Iisang limit na {{cap}} ang hati ng mga medical relief na ito. May sarili ring limit ang bawat isa sa loob nito.',
+      },
+      epf_life: {
+        title: 'EPF at life insurance',
+        info: 'Iisang limit na {{cap}} ang hati ng EPF at life insurance o takaful, may sariling limit ang bawat isa sa loob nito.',
+      },
+      education: {
+        title: 'Edukasyon',
+        info: 'Iisang limit na {{cap}} ang hati ng bayad sa edukasyon at mga kurso.',
+      },
+      sports: {
+        title: 'Palakasan',
+        info: 'Iisang limit na {{cap}} ang hati ng gastos sa palakasan.',
+      },
+      parents: {
+        title: 'Mga magulang',
+        info: 'Iisang limit na {{cap}} ang hati ng gastos sa medikal at pag-aalaga ng mga magulang mo. Binibilang ang mga check-up at bakuna hanggang sa sarili nilang limit sa loob nito.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Indibidwal',
+        info: 'Natatanggap ito ng bawat residenteng indibidwal. Walang kailangang i-claim.',
+      },
+      disabled_self: {
+        title: 'Indibidwal na may kapansanan',
+        info: 'Para sa taong rehistradong OKU sa JKM. Itago ang OKU card mo.',
+      },
+      spouse: {
+        title: 'Asawa',
+        info: 'Para sa asawang walang kita, o kapag magkasama kayong nagfa-file. Hindi kung kumita ng higit RM4,000 sa ibang bansa ang asawa mo (maliban kung may kapansanan ang asawa mo).',
+      },
+      alimony: {
+        title: 'Alimony sa dating asawa',
+        info: 'Ang binayaran mo sa ilalim ng pormal na kasunduan o utos ng korte. Kasamang gumagamit ito ng limit ng spouse relief, kaya binibilang lang ito kapag hindi mo iyon kinlaim.',
+        examples: 'Utos ng korte · Kasunduan sa diborsyo',
+      },
+      disabled_spouse: {
+        title: 'Asawang may kapansanan',
+        info: 'Dagdag sa spouse relief, para sa asawang rehistradong OKU sa JKM.',
+      },
+      children: {
+        title: 'Mga anak',
+        info: 'May halaga bawat anak, ayon sa edad, pag-aaral at kapansanan. Isang magulang ang nagki-claim sa bawat anak, o tig-kalahati kapag naghahati sa gastos ang mga diborsyadong magulang.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Ang mga kontribusyon mo sa EPF, sapilitan man o kusang-loob, mula sa EPF statement o EA form mo. Kasamang gumagamit ito ng limit ng life insurance.',
+        examples: 'EA form · EPF statement · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Life insurance at takaful',
+        info: 'Mga premium para sa life insurance o family takaful ng sarili mo, asawa o anak, at boluntaryong dagdag na EPF na lampas sa limit ng linya ng EPF. Kasamang gumagamit ito ng limit ng EPF.',
+        examples: 'Life policy · Family takaful · Boluntaryong dagdag na EPF',
+      },
+      prs: {
+        title: 'Pribadong retirement scheme',
+        info: 'Mga kontribusyon sa aprubadong PRS o deferred annuity, mula sa taunang statement ng provider mo.',
+        examples: 'PRS · Deferred annuity',
+      },
+      edu_med_insurance: {
+        title: 'Insurance sa edukasyon at medikal',
+        info: 'Mga premium para sa education o medical insurance ng sarili mo, asawa o anak. Hindi binibilang ang travel insurance.',
+        examples: 'Medical card · Education policy',
+      },
+      socso: {
+        title: 'SOCSO at EIS',
+        info: 'Ang mga kontribusyon mo sa SOCSO (PERKESO) at EIS, sa EA form o payslip mo.',
+        examples: 'EA form · Mga payslip',
+      },
+      lindung: {
+        title: 'Kusang-loob na PERKESO LINDUNG',
+        info: 'Mga kontribusyon sa kusang-loob na PERKESO LINDUNG scheme, dagdag sa SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'Ipon sa SSPN',
+        info: 'Netong deposito sa SSPN para sa edukasyon ng anak mo: mga deposito sa taon bawas ang mga withdrawal. Hindi binibilang ang mga withdrawal para sa mas mataas na edukasyon ng anak mo. Ang nagdeposito lang ang puwedeng mag-claim.',
+        examples: 'SSPN statement',
+      },
+      medical_serious: {
+        title: 'Malubhang sakit',
+        info: 'Pagpapagamot ng malubhang sakit ng sarili mo, asawa o anak, na may sertipikasyon ng doktor. Iisang limit ang gamit ng mga medical relief.',
+        examples: 'Kanser · Sakit sa puso · Pagkabigo ng bato · Stroke',
+      },
+      fertility: {
+        title: 'Fertility treatment',
+        info: 'Fertility treatment para sa iyo o sa asawa mo. Kasamang gumagamit ito ng medical limit.',
+        examples: 'IVF · IUI · Mga konsultasyon',
+      },
+      vaccination: {
+        title: 'Bakuna',
+        info: 'Mga bakunang rehistrado sa NPRA para sa iyo, asawa o anak. Kasamang gumagamit ito ng medical limit.',
+        examples: 'Trangkaso · HPV · Hepatitis · Pneumococcal',
+      },
+      dental: {
+        title: 'Dental',
+        info: 'Mga dental exam at gamutan ng rehistradong dentista para sa iyo, asawa o anak. Kasamang gumagamit ito ng medical limit.',
+        examples: 'Check-up · Paglilinis · Pasta · Braces',
+      },
+      checkup: {
+        title: 'Check-up at mental health',
+        info: 'Buong medical check-up, pag-screen ng sakit, mga self-test device at konsultasyon sa mental health. Kasamang gumagamit ito ng medical limit.',
+        examples: 'Health screening · Blood test · Self-test kit · Counselling',
+      },
+      learning_disability: {
+        title: 'Learning disability (anak)',
+        info: 'Diagnosis, maagang interbensyon at rehabilitasyon sa Malaysia para sa anak na 18 pababa. Kasamang gumagamit ito ng medical limit.',
+        examples: 'Autism · ADHD · Speech therapy · Occupational therapy',
+      },
+      postnatal: {
+        title: 'Post-natal care',
+        info: 'Post-natal care sa rehistradong sentro o ng lisensyadong provider. Kasamang gumagamit ito ng medical limit.',
+        examples: 'Confinement centre · Post-natal care',
+      },
+      breastfeeding: {
+        title: 'Gamit sa pagpapasuso',
+        info: 'Para sa inang nagtatrabaho na may anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag. Hindi kung magkasama kayong nagfa-file sa pangalan ng asawa mo.',
+        examples: 'Breast pump · Ice pack · Milk bag · Cooler bag',
+      },
+      breastfeeding_medical: {
+        title: 'Gamit sa pagpapasuso',
+        info: 'Para sa anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag. Nabibilang ito bawat taon, sa loob ng medical limit.',
+        examples: 'Breast pump · Ice pack · Milk bag · Cooler bag',
+      },
+      parents_medical: {
+        title: 'Medikal at pag-aalaga sa magulang',
+        info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito, na may sertipikasyon ng doktor.',
+        examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+      },
+      parents_medical_2027: {
+        title: 'Medikal at pag-aalaga sa magulang',
+        info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito. Kailangan ng sertipikasyon ng doktor ang gamutan; hindi ito kailangan sa gastos ng tagapag-alaga.',
+        examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+      },
+      parents_checkup: {
+        title: 'Check-up at bakuna ng magulang',
+        info: 'Buong medical check-up at bakuna para sa mga magulang mo. Kasamang gumagamit ito ng limit ng mga magulang.',
+        examples: 'Health screening · Blood test · Bakuna sa trangkaso',
+      },
+      disability_equipment: {
+        title: 'Kagamitan para sa kapansanan',
+        info: 'Pangunahing kagamitang pantulong para sa iyo, asawa, anak o magulang na may kapansanan at rehistrado sa JKM. Hindi binibilang ang salamin sa mata.',
+        examples: 'Wheelchair · Hearing aid · Dialysis machine',
+      },
+      education: {
+        title: 'Bayad sa edukasyon (sarili)',
+        info: 'Ang sarili mong bayad sa kinikilalang institusyon para sa mga kursong batas, accounting, Islamic finance, teknikal, bokasyonal, siyensya o teknolohiya, o Master o PhD sa anumang larangan.',
+        examples: 'Degree · Master · PhD · Propesyonal na kurso',
+      },
+      education_2027: {
+        title: 'Bayad sa edukasyon (sarili)',
+        info: 'Ang sarili mong bayad para sa anumang kinikilalang kurso, mula certificate hanggang PhD, sa anumang larangan.',
+        examples: 'Certificate · Degree · Master · PhD',
+      },
+      upskilling: {
+        title: 'Mga kursong upskilling',
+        info: 'Mga kursong upskilling na kinikilala ng Department of Skills Development (JPK). Kasamang gumagamit ito ng education limit.',
+        examples: 'JPK course · Sertipikasyon · Workshop',
+      },
+      education_tvet: {
+        title: 'Mga programang TVET',
+        info: 'Mga kinikilalang programang TVET para sa iyo o sa asawa mo. Kasamang gumagamit ito ng education limit.',
+        examples: 'Vocational certificate · Teknikal na kurso',
+      },
+      education_course: {
+        title: 'Mga kurso at tuition ng anak',
+        info: 'Mga kurso, training o klase na walang kaugnayan sa trabaho mo para sa iyo o sa asawa mo, o mga klase o tuition ng anak mo sa STEM, sining, wika o relihiyon. Kasamang gumagamit ito ng education limit.',
+        examples: 'Maikling kurso · Klase sa wika · Coding class · Tuition',
+      },
+      lifestyle: {
+        title: 'Lifestyle',
+        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, at mga kursong self-improvement na dinaluhan mo.',
+        examples: 'Mga libro · Phone at computer · Internet · Mga kurso',
+      },
+      lifestyle_2027: {
+        title: 'Lifestyle',
+        info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, internet at subscription sa AI app sa pangalan mo, pag-ampon ng alagang hayop mula sa lisensyadong shelter, at bakuna o pagkapon ng alagang hayop ng beterinaryo.',
+        examples: 'Mga libro · Phone at computer · Internet · AI apps · Mga alagang hayop',
+      },
+      sports: {
+        title: 'Palakasan',
+        info: 'Kagamitang pang-sports, upa sa court o pasilidad, entry fee sa lisensyadong kompetisyon, gym membership at training, para sa iyo at sa pamilya mo.',
+        examples: 'Gym · Upa sa court · Kagamitan · Entry sa karera',
+      },
+      sports_shoes: {
+        title: 'Sapatos pang-sports',
+        info: 'Sapatos pang-sports para sa iyo o sa pamilya mo. Kasamang gumagamit ito ng sports limit.',
+        examples: 'Running shoes · Court shoes',
+      },
+      tourism: {
+        title: 'Lokal na turismo',
+        info: 'Entrance fee sa mga atraksyon sa Malaysia (museo, theme park, zoo, pambansang parke) at mga programang pangkultura o sining. Hindi binibilang ang hotel at tour package.',
+        examples: 'Museo · Theme park · Zoo · Pambansang parke',
+      },
+      childcare: {
+        title: 'Bayad sa childcare',
+        info: 'Bayad sa rehistradong TASKA o TADIKA para sa anak na 6 pababa, o sa rehistradong daycare o transit centre para sa anak na 12 pababa. Kung magkahiwalay kayong nagfa-file, isa lang sa inyo ang puwedeng mag-claim.',
+        examples: 'TASKA · TADIKA · Daycare · Transit centre',
+      },
+      sustainability: {
+        title: 'EV charging at berdeng tahanan',
+        info: 'Pagbili, pagkakabit o pag-upa ng EV charger, o subscription sa EV charging, para sa sarili mong sasakyan; composter o food waste grinder; at CCTV sa bahay. Hindi para sa gamit sa negosyo.',
+        examples: 'EV charger · Charging plan · Composter · Home CCTV',
+      },
+      home_loan_interest: {
+        title: 'Interes sa loan ng unang bahay',
+        info: 'Para sa mga mamamayang Malaysian: interes sa loan para sa una mong bahay, binili sa kasunduang nilagdaan noong 2025 hanggang 2027. Hindi kung pinaparentahan mo ito. Gamitin ang loan statement ng bangko mo.',
+        examples: 'Loan statement',
+      },
+      business_income: {
+        title: 'Kita sa negosyo',
+        info: 'Ang kinita ng negosyo o freelance na trabaho mo ngayong taon.',
+        examples: 'Benta · Bayad ng kliyente · Komisyon',
+      },
+      business_expense: {
+        title: 'Gastos sa negosyo',
+        info: 'Mga gastos na para lamang sa negosyo. Hindi binibilang ang pribado at kapital na gastos.',
+        examples: 'Supplies · Software · Ads · Courier',
+      },
+      rental_income: {
+        title: 'Kita sa upa',
+        info: 'Upa na natanggap ngayong taon.',
+        examples: 'Buwanang upa',
+      },
+      rental_expense: {
+        title: 'Gastos sa paupahan',
+        info: 'Assessment tax, quit rent, fire insurance, interes ng loan, pagkukumpuni at gastos sa pangongolekta ng upa. Hindi binibilang ang gastos sa unang pagpapaupa at renovation.',
+        examples: 'Assessment · Quit rent · Insurance · Pagkukumpuni',
+      },
+      donations: {
+        title: 'Mga donasyon sa aprubadong grupo',
+        info: 'Mga regalo sa aprubadong charity, aprubadong proyektong pampalakasan o pambansa, at wakaf, na may opisyal na resibo. Magkakasama, binibilang ang mga ito hanggang 10% ng kita mo.',
+        examples: 'Aprubadong charity · Wakaf · Sports body',
+      },
+      donations_government: {
+        title: 'Mga regalo sa gobyerno',
+        info: 'Mga cash na regalo sa pederal o state na gobyerno, o lokal na awtoridad, na may opisyal na resibo. Buo itong binibilang.',
+        examples: 'Pondo ng gobyerno · Pondo ng estado · Lokal na konseho',
+      },
+      zakat: {
+        title: 'Zakat at fitrah',
+        info: 'Ang zakat at fitrah na binayaran ngayong taon ay ibinabawas mismo sa buwis, hanggang sa halaga ng buwis.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Earned income',
+        info: 'Awtomatikong relief sa earned income (trabaho o negosyo), ayon sa edad at kapansanan. Limitado sa earned income mo.',
+      },
+      sg_spouse: {
+        title: 'Asawa',
+        info: 'Para sa pagsuporta sa legal na asawa na hindi lumagpas sa S$8,000 ang taunang kita.',
+      },
+      sg_spouse_disabled: {
+        title: 'Asawa (may kapansanan)',
+        info: 'Para sa pagsuporta sa asawang may pisikal o mental na kapansanan. Walang limitasyon sa kita.',
+      },
+      sg_children: {
+        title: 'Kwalipikado at may kapansanang anak',
+        info: 'S$4,000 bawat kwalipikadong anak (walang asawa, wala pang 16 o nag-aaral nang full-time, kita S$8,000 o mas mababa) at S$7,500 bawat anak na may kapansanan. Puwedeng paghatian ng mag-asawa.',
+      },
+      sg_wmcr: {
+        title: 'Working mother’s child relief',
+        info: 'Nakapirming halagang bawas para sa mga anak na Singapore Citizen na ipinanganak o inampon mula 1 Ene 2024: S$8,000 (una), S$10,000 (pangalawa) at S$12,000 (pangatlo+). Ang kabuuang WMCR ay may limitasyon na 100% ng iyong kinitang kita, at ang pinagsamang QCR/HCR at WMCR ay hanggang S$50,000 bawat anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Working mother’s child relief',
+        info: 'Porsiyento ng earned income mo para sa mga anak na Singapore Citizen na ipinanganak o inampon bago ang 1 Ene 2024: 15% (ika-1), 20% (ika-2), 25% (ika-3+), hanggang 100% kabuuan at S$50,000 bawat anak kasama ng QCR/HCR. Idagdag ang kita mo para makalkula ito.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Working mother’s child relief',
+        info: 'Pinagsasama ang porsyentong bawas (15% / 20% / 25% ng kinitang kita) para sa mga anak na Singapore Citizen na ipinanganak bago ang 2024 at nakapirming bawas (S$8,000 / S$10,000 / S$12,000) para sa mga ipinanganak mula 2024. Limitado sa 100% ng iyong kinitang kita sa kabuuan at S$50,000 bawat anak kasama ang QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grandparent caregiver',
+        info: 'S$3,000 para sa mga nagtatrabahong ina na ang magulang, lolo o lola, biyenan o lolo/lola sa asawa sa Singapore ay nag-aalaga ng anak na Singapore Citizen na 12 pababa (o may kapansanan) at kumita ng S$8,000 o mas mababa.',
+      },
+      sg_parents: {
+        title: 'Parent relief',
+        info: 'Para sa pagsuporta sa hanggang 2 kwalipikadong magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore (S$9,000 / S$5,500, o S$14,000 / S$10,000 kung may kapansanan).',
+      },
+      sg_disabled_siblings: {
+        title: 'Sibling relief (may kapansanan)',
+        info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore na iyong sinusuportahan. Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+      },
+      sg_nsman: {
+        title: 'NSman relief',
+        info: 'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF: S$1,500 hanggang S$5,000 para sa NSman Self, o S$750 para sa NSman Wife o Parent (alinman ang mas mataas).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (empleyado)',
+        info: 'Sapilitang kontribusyon ng empleyado sa CPF para sa Ordinary at Additional Wages hanggang sa statutory CPF salary ceiling (S$102,000 kada taon). Awtomatikong kasama kung nasa AIS ang employer mo.',
+        examples: 'IR8A · CPF statement · Mga payslip',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF at MediSave (self-employed)',
+        info: 'Buong relief sa sapilitang kontribusyon sa MediSave, dagdag ang boluntaryong kontribusyon sa CPF na limitado sa pinakamababa sa aktwal na kontribusyon, 37% ng Net Trade Income, o S$37,740.',
+        examples: 'CPF statement · Bayad sa MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF cash top-up (sarili)',
+        info: 'Mga cash top-up sa sarili mong Special, Retirement o MediSave account bago ang 31 Disyembre, hanggang S$8,000. Hindi kwalipikado ang mga top-up na may katapat mula sa MRSS o MMSS.',
+        examples: 'RSTU top-up · MediSave top-up',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF cash top-up (pamilya)',
+        info: 'Mga cash top-up para sa mga magulang, lolo at lola, biyenan, lolo/lola sa asawa, asawa o mga kapatid bago ang 31 Disyembre, hanggang S$8,000. Dapat S$8,000 o mas mababa ang kita ng asawa o kapatid (maliban kung may kapansanan). Hindi kwalipikado ang mga katapat na top-up sa MRSS/MMSS.',
+        examples: 'RA top-up ng magulang · MediSave top-up ng pamilya',
+      },
+      sg_srs: {
+        title: 'Mga kontribusyon sa SRS',
+        info: 'Mga boluntaryong kontribusyon sa Supplementary Retirement Scheme (SRS) account mo (DBS, OCBC o UOB) bago ang 31 Disyembre. Limitado sa S$15,300 para sa mga Citizen at PR, o S$35,700 para sa mga dayuhan.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Life insurance',
+        info: 'Mga premium na binayaran para sa life insurance policy mo o ng asawa mo, kung wala pang S$5,000 ang sapilitang CPF mo bilang empleyado o self-employed. Limitado sa pinakamababa sa S$5,000 bawas ang CPF, 7% ng insured value, o binayarang premium.',
+        examples: 'Term life · Whole life policy',
+      },
+      sg_employment_expense: {
+        title: 'Mga gastos sa trabaho',
+        info: 'Mga gastos na hindi na-reimburse at para lamang sa trabaho mo, gaya ng sapilitang bayad sa propesyonal na samahan o dagdag na kuryente at tubig mula sa inuutos na work from home. Hindi kwalipikado ang union fees.',
+        examples: 'Propesyonal na subscription · Utilities sa work-from-home',
+      },
+      sg_rental_expense: {
+        title: 'Mga gastos sa paupahan',
+        info: 'I-claim ang 15% deemed rental expenses ng IRAS dagdag ang aktwal na interes sa mortgage, o i-claim ang aktwal na pinapayagang gastos (property tax, fire insurance, pagkukumpuni, agent fee at interes sa mortgage).',
+        examples: 'Interes sa mortgage · Property tax · Pagkukumpuni · Agent fee',
+      },
+      sg_donations: {
+        title: 'Mga donasyon (250% bawas)',
+        info: 'Ang mga cash na donasyon sa aprubadong Institutions of a Public Character (IPCs) o sa Pamahalaan ng Singapore ay nagbibigay ng 250% tax deduction (2.5x ng donasyon mo) at hindi binibilang sa S$80,000 na limitasyon ng relief. Naililipat ang sobrang bawas hanggang 5 taon.',
+        examples: 'Aprubadong IPC · Community Chest · Beripikadong charity',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Ang available mong balanse ng Parenthood Tax Rebate (PTR) mula sa myTax Portal (S$5,000 para sa ika-1 anak, S$10,000 para sa ika-2, S$20,000 para sa ika-3+). Binabawasan nito ang buwis mo nang dolyar-sa-dolyar; naililipat ang hindi nagamit na balanse.',
+        examples: 'Balanse ng PTR sa myTax Portal',
+      },
+    },
+    more_reliefs: 'Iba pang relief ({{count}})',
+    shared_title: 'Personal ang Tax Relief',
+    shared_message:
+      'Nasa profile ng buwis ang kita mo, kaya nasa personal ledger mo ito. Buksan iyon para magamit ang Tax Relief.',
+    snap_title: 'Resibo para kay {{name}}',
+    snap_receipt: 'Kunan ang resibo',
+    filed_badge: 'Na-file',
+    switcher: {
+      to_file: 'I-file pa',
+      filed: 'Na-file',
+    },
+    guide: {
+      my_sign_in:
+        'Mag-sign in sa MyTax gamit ang IC number mo. Unang beses? Mag-apply ng digital certificate sa MyTax: e-KYC sa MyTax app, o e-CP55D sa web.',
+      my_open_form: 'Buksan ang e-Filing at piliin ang e-{{form}} para sa YA{{year}}.',
+      my_income:
+        'Ilagay ang kita mo mula sa EA form mo, at ang mga account ng negosyo mo para sa Form B.',
+      my_reliefs:
+        'Ilagay ang bawat relief, donasyon at zakat mula sa buod ng pag-file mo sa ibaba.',
+      my_submit:
+        'Ihambing ang buwis na kinukuwenta ng LHDN sa pagtatantya mo rito, saka pumirma at i-submit.',
+      my_pay:
+        'Bayaran ang anumang balanse bago ang takdang petsa. Mapupunta ang refund sa bank account sa MyTax profile mo.',
+      my_keep: 'I-save ang acknowledgement receipt, saka markahang na-file ang return na ito.',
+      sg_sign_in: 'Mag-sign in sa myTax Portal gamit ang Singpass.',
+      sg_open_form:
+        'Pumunta sa Individuals, saka sa File Income Tax Return (Form {{form}}) para sa YA{{ya}}, o tingnan kung nasa No-Filing Service ka.',
+      sg_income:
+        'Suriin ang awtomatikong isinamang kita sa trabaho at CPF, saka ilagay ang anumang kita sa negosyo, paupahan o iba pang kitang may buwis.',
+      sg_reliefs:
+        'Suriin ang pre-filled na mga relief at donasyon (CPF top-ups, SRS, NSman at mga donasyon sa IPC), saka idagdag ang anumang kulang na claim mula sa buod mo sa ibaba.',
+      sg_submit:
+        'Kumpirmahin ang kabuuang relief mo (limitado sa S$80,000) at i-submit ang YA{{ya}} bago ang 18 Abril (15 Abril para sa paper filing).',
+      sg_pay:
+        'Hintayin ang Notice of Assessment (NOA) mo, saka magbayad nang buo sa loob ng isang buwan o sa pamamagitan ng 12-buwang GIRO na walang interes.',
+      sg_keep: 'I-save ang Acknowledgement Receipt mo, saka markahang na-file ang return na ito.',
+    },
+    reminders: {
+      toggle: 'Mga paalala',
+      toggle_info:
+        'Bago ang takdang petsa ng return mo, bago ang bawat hulog, kapag bukas na ang pag-file, at tuwing Disyembre para makapag-claim bago matapos ang taon.',
+      year_end_title: 'Mag-claim bago matapos ang taon',
+      year_end_body:
+        'Binibilang ng mga relief mo sa {{year}} ang binayaran mo hanggang 31 Disyembre. Tingnan kung ano pa ang puwedeng i-claim.',
+      season_title: 'Oras na para i-file ang {{year}}',
+      season_body: 'Bukas na ang pag-file. Handa na ang buod at checklist mo.',
+      due_title: 'Due sa {{date}} ang Form {{form}}',
+      due_body: 'I-file ang {{year}} na return ni {{name}} bago ang deadline.',
+      deadline_body: 'Magbayad sa oras para maiwasan ang multa.',
+    },
   },
   items: {
     title: 'Mga item',
@@ -3563,8 +4383,7 @@ const fil = {
     share_toggle: 'I-share ang ledger na ito',
     share_toggle_caption: 'Mag-imbita ng hanggang {{max}} tao. Hindi nila kailangan ng Pro.',
     needs_cloud_sync: 'I-on ang Cloud Sync para magbahagi ng ledger.',
-    has_shared_albums:
-      'May mga shared na album ang ledger na ito. Itigil muna ang pag-share sa mga iyon.',
+    has_shared_albums: 'May mga grupo ang ledger na ito. Umalis muna o tapusin ang mga iyon.',
     limit_reached: 'Hanggang {{max}} ledger lang ang puwede mong i-share sa ngayon.',
     share_failed:
       'Nagawa ang ledger, pero hindi nagsimula ang pag-share. Subukan ulit mula sa Pag-share na page ng ledger.',
@@ -3749,8 +4568,6 @@ const fil = {
     history_failed: 'Hindi naitala',
     history_error: 'Hindi ma-load ang history ng notification.',
     test_scan_failed_title: 'Hindi maitala ang test notification',
-    test_scan_failed:
-      'Dumating ang notification, pero walang halaga o account na nabasa. Suriin ang napili mong account at subukan ulit.',
     account_hint:
       'Mapupunta sa review ang mga notification. Piliin ang Kita, Gastos o Huwag pansinin para sa napili mong account.',
     title: 'Mga notification',
@@ -3806,9 +4623,34 @@ const fil = {
     test_success: 'Gumagana. Nababasa ng Money2Time ang mga notification ng bayad mo.',
     test_would_log: 'Ihahain nito ang %{amount} para i-review sa %{account}.',
     test_would_log_no_category: 'Ihahain nito ang %{amount} para i-review sa %{account}.',
-    test_timeout_title: 'Walang dumating na notification',
-    test_timeout_body:
-      'Tiyaking naka-on ang notification access, saka subukan ulit. May mga phone din na kailangang itakda sa Unrestricted ang paggamit ng baterya ng Money2Time.',
+    test_try_again: 'Subukan ulit',
+    test_failed_access_title: 'Naka-off ang notification access',
+    test_failed_access_body:
+      'Mababasa lang ng Money2Time ang mga notification ng bayad mo kapag naka-on ang notification access. I-on ito, saka subukan ulit.',
+    test_failed_blocked_title: 'Naka-off ang mga notification ng Money2Time',
+    test_failed_blocked_body:
+      'Notification mula sa Money2Time ang test, kaya hindi ito naipakita. I-on ang mga notification para sa Money2Time, saka subukan ulit.',
+    test_failed_post_title: 'Hindi naipadala ang test notification. Subukan ulit.',
+    test_failed_missed_title: 'Hindi umabot sa Money2Time ang test',
+    test_failed_missed_body:
+      'Ipinakita ito ng phone mo pero hindi ipinasa. Muling kumokonekta ang Money2Time. Tingnan ang mga setting na ito, saka subukan ulit.',
+    test_failed_dropped_body:
+      'Natanggap ito ng Money2Time pero hindi nai-save. Subukan ulit, at tingnan ang mga setting na ito kung patuloy itong nangyayari.',
+    test_failed_no_account_title: 'Pumili ng account para sa mga app mo',
+    test_failed_no_account_body:
+      'Dumating ang test, pero walang app mo na nagbabayad mula sa account na mapapasukan ng Money2Time.',
+    test_failed_read_body:
+      'Dumating ang notification, pero hindi mabasa ang halaga nito. Subukan ulit.',
+    test_failed_hidden_title: 'Itinago ng phone mo ang text ng test',
+    test_failed_hidden_body:
+      'Dumating sa Money2Time ang notification na iba ang mga salita, kaya hindi nabasa ang halaga. Posibleng itinatago ng phone mo ang laman ng mga notification sa ibang app.',
+    test_fix_access: 'Notification access',
+    test_fix_access_on: 'Naka-on. Kung patuloy na pumapalya ang mga test, i-off ito at i-on ulit.',
+    test_fix_notifications: 'Mga notification para sa Money2Time',
+    test_fix_battery: 'Baterya at auto launch',
+    test_fix_battery_detail: 'Itakda sa Unrestricted ang paggamit ng baterya ng Money2Time.',
+    test_fix_battery_coloros:
+      'Sa Paggamit ng baterya, i-on ang Payagan ang aktibidad sa background at Payagan ang auto launch.',
     source_enabled_hint: 'Kapag naka-off, hindi pinapansin ang mga notification nito.',
     source_missing: 'Inalis na ang pinagmulang ito.',
     source_remove_title: 'Alisin ang %{app}?',

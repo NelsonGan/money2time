@@ -977,8 +977,7 @@ export function SplitBillModal({
       ),
     [groupMembers, splits],
   );
-  // Who is on the bill, by member. Anyone can come off it, payments or not
-  // (README: Anyone in it can change it).
+  // Who is on the bill, by member. Anyone can come off it, payments or not.
   const memberIdsOnBill = useMemo(
     () =>
       new Set(

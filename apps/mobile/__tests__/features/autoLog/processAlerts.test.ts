@@ -71,6 +71,34 @@ it('queues a local amount for review without creating a transaction or using AI/
     expect.objectContaining({ status: 'pending', body: null }),
   );
 });
+it('keeps the merchant a Samsung Wallet payment names, for the note it saves with', async () => {
+  await processAlertCaptures(
+    [
+      {
+        ...capture,
+        sourceKey: 'com.samsung.android.spay',
+        sourceLabel: 'Samsung Wallet',
+        title: 'Priority Banking Visa Infinite',
+        body: 'SHAANXI MIAN GUAN (M) SDN MYR 65.00',
+      },
+    ],
+    {
+      ...deps(),
+      prefs: withAlertSource(
+        prefs(),
+        source({ sourceKey: 'com.samsung.android.spay', accountId: 'a1' }),
+      ),
+    },
+  );
+  expect(recordNotificationScan).toHaveBeenCalledWith(
+    'test-user',
+    expect.objectContaining({
+      merchant: 'SHAANXI MIAN GUAN (M) SDN',
+      amounts: [{ amount: 65, currency: 'MYR' }],
+    }),
+    0,
+  );
+});
 it('keeps promotions and notifications without monetary amounts reviewable', async () => {
   await processAlertCaptures(
     [

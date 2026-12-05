@@ -9,6 +9,7 @@ import type { Account, Category, PaymentAlertPrefs, QuickEntryPrefs } from '~/ty
 import { extractNotificationAmounts } from '~/utils/notificationAmounts';
 
 import type { CaptureInput } from './lib/captureQueue';
+import { notificationMerchant } from './lib/merchant';
 import { NOTIFICATION_PARSER_VERSION, notificationParse } from './lib/notification';
 import { analyzeCapture, type CaptureAnalysis, type PipelineContext } from './lib/pipeline';
 import { MAX_ALERT_TEXT_LENGTH, normalizeAlertText } from './lib/text';
@@ -119,6 +120,7 @@ export async function processAlertCaptures(
             id: capture.id,
             capturedAt: capture.capturedAt,
             sourceLabel: capture.sourceLabel,
+            merchant: notificationMerchant(capture.sourceKey, capture.body),
             text,
             result: 'pending',
             accountId: initial.binding.accountId,

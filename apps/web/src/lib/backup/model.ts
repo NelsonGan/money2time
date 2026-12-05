@@ -27,6 +27,7 @@ import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
+import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
 import { highlightsRecurringRuns, isRecurringRun, planRuleIdsOf, recurringRuleFee } from "./recurring-run";
 import {
@@ -118,7 +119,7 @@ export type Tx = {
   /**
    * The album the entry is in (one at most, `albumOfEntries`): spending there
    * counts under the album's own line in the category lists, not under its
-   * category (`lineOf`, README: Key patterns > Albums).
+   * category (`lineOf`).
    */
   albumId?: string;
   /** A shared album's category the entry is under (`album_category`), else absent. */
@@ -151,6 +152,8 @@ export type Category = {
 export type Account = {
   id: string;
   name: string;
+  /** The user's short line under the name; null when none (or a backup from before it). */
+  note: string | null;
   type: string;
   group: string;
   groupOrder: number;
@@ -329,6 +332,8 @@ export type Model = {
   budgets: BudgetMonth[];
   trips: Trip[];
   items: Item[];
+  /** Tax Relief profiles with their estimates, in the app's order; none from an older app. */
+  tax: TaxBookEntry[];
   splitDebts: SplitDebt[];
   /** What the user still owes friends for the bills they paid, one entry per bill. */
   splitOwed: SplitDebt[];
@@ -745,6 +750,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     return {
       id: row.id,
       name: row.name,
+      note: row.note?.trim() || null,
       type: row.type,
       group: row.account_group || "",
       groupOrder: groupOrder.get(row.account_group || "") ?? 999,
@@ -1070,6 +1076,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     budgets,
     trips,
     items,
+    tax: taxBook(t, currency),
     splitDebts,
     splitOwed,
     splits,

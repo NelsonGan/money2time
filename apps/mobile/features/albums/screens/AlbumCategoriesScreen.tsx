@@ -66,10 +66,9 @@ interface AlbumCategoriesScreenProps {
 }
 
 /**
- * A shared album's categories, the same for everyone in it (README: Album
- * members and shared albums > Categories): drag to reorder, tap one to
- * rename it or change its icon, + to add one. Changing them is Pro; every
- * change reaches everyone in the album.
+ * A shared album's categories, the same for everyone in it: drag to
+ * reorder, tap one to rename it or change its icon, + to add one.
+ * Changing them is Pro; every change reaches everyone in the album.
  */
 export function AlbumCategoriesScreen({
   albumId,

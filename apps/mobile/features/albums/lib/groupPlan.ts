@@ -6,7 +6,7 @@
 // Worker writes one there itself for someone joining or leaving, or for the
 // website, from a copy of this file (apps/cloudflare/workers/cloud-sync/src/
 // groupPlan.generated.ts, written by `npm run sync:group-plan`; a test fails
-// when the two differ). See README.md > Album members and shared albums.
+// when the two differ).
 //
 // A plan names whole rows, as the app's tables hold them (snake_case
 // columns). Every row is last-writer-wins, as Cloud Sync's rows are.
@@ -421,7 +421,7 @@ export interface Plan {
 export interface PlanContext {
   groupId: string;
   userId: string;
-  /** `web`: the writer is on the website (album.money2time.com), not a phone. */
+  /** `web`: the writer is on the website (groups.money2time.com), not a phone. */
   via?: 'web';
   now: string;
   newId: () => string;

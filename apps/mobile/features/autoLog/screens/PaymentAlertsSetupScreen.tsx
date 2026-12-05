@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, ScrollView, View } from 'react-native';
+import { AppState, Platform, ScrollView, View } from 'react-native';
 
 import { Mascot } from '~/components/feedback/Mascot';
 import { Button, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
@@ -10,14 +10,18 @@ import { triggerHaptic } from '~/services/haptics';
 import {
   isCurrentTestAlertResult,
   requestPaymentAlertDrain,
+  setExpectedTestAlertBody,
   subscribeTestAlertResult,
   type TestAlertResult,
 } from '~/services/paymentAlertsBridge';
 import {
+  forceRebindNotificationListener,
   getNotificationAccessGranted,
+  getNotificationListenerState,
   openNotificationAccessSettings,
   postNotificationTestAlert,
   rebindNotificationListener,
+  waitForNotificationListener,
   writeListenerConfig,
 } from '~/services/paymentCapture';
 import type { PaymentAlertSource } from '~/types';
@@ -25,6 +29,7 @@ import { formatAmount } from '~/utils/formatters';
 
 import { AppPickerList, type PickableApp } from '../components/AppPickerList';
 import { PaysFromControl } from '../components/PaysFromControl';
+import { TestAlertFailureCard } from '../components/TestAlertFailureCard';
 import { isPayableAccount } from '../lib/binding';
 import {
   androidCapturePackages,
@@ -33,6 +38,14 @@ import {
   withAlertSource,
   withoutAlertSource,
 } from '../lib/prefs';
+import {
+  failureMayResolveLate,
+  failureNeedsReconnect,
+  isColorOsManufacturer,
+  missingTestFailure,
+  type TestAlertFailure,
+  testResultFailure,
+} from '../lib/testAlert';
 
 type Step = 'intro' | 'access' | 'apps' | 'test';
 
@@ -42,8 +55,35 @@ interface PaymentAlertsSetupScreenProps {
   onClose: () => void;
 }
 
-/** How long the test waits for its own notification to come back. */
-const TEST_TIMEOUT_MS = 105000;
+/**
+ * How long the test waits for its own notification to come back. A working
+ * listener answers within a second or two; past this the user is better
+ * served by being told what to fix than by a spinner.
+ */
+const TEST_TIMEOUT_MS = 20000;
+/** Before failing, the queue is read once more and given this long to answer. */
+const FINAL_DRAIN_WAIT_MS = 2000;
+/** How long to wait for a listener asked to reconnect before posting anyway. */
+const RECONNECT_WAIT_MS = 3000;
+
+const colorOs =
+  Platform.OS === 'android' &&
+  isColorOsManufacturer((Platform.constants as { Manufacturer?: string }).Manufacturer);
+
+/**
+ * A failed test, with what came back when something did: whether its text was
+ * the one posted, how many amounts and extra fields arrived. Never the text.
+ */
+function trackTestFailed(reason: TestAlertFailure, result?: TestAlertResult) {
+  void trackEvent(AnalyticsEvents.AUTOLOG_ALERTS_SETUP, {
+    step: 'test_failed',
+    platform: 'android',
+    reason,
+    ...(result?.textMatches === undefined ? {} : { text_match: result.textMatches }),
+    ...(result?.amountCount === undefined ? {} : { amounts: result.amountCount }),
+    ...(result?.extraCount === undefined ? {} : { extra_fields: result.extraCount }),
+  });
+}
 
 /**
  * Android setup for payment notifications: the prominent disclosure Google
@@ -54,10 +94,14 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
   const { accounts, categories, settings } = useApp();
   const { paymentAlertPrefs: prefs, updatePaymentAlertPrefs: updatePrefs } = useApp();
   const [step, setStep] = useState<Step>(initialStep ?? 'intro');
-  const [testState, setTestState] = useState<'idle' | 'waiting' | 'done' | 'timeout'>('idle');
+  const [testState, setTestState] = useState<'idle' | 'waiting' | 'done' | 'failed'>('idle');
   const [testResult, setTestResult] = useState<TestAlertResult | null>(null);
+  const [testFailure, setTestFailure] = useState<TestAlertFailure | null>(null);
   const testTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** When the current test was requested; results captured earlier belong to an older one. */
   const testStartedAt = useRef<number | null>(null);
+  /** False once the screen closes, so a test still checking access does not post or arm a timer. */
+  const mounted = useRef(true);
   const disclosureTracked = useRef(false);
 
   useEffect(() => {
@@ -97,10 +141,14 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
       if (!isCurrentTestAlertResult(result, testStartedAt.current)) return;
       testStartedAt.current = null;
       if (testTimer.current) clearTimeout(testTimer.current);
-      const scanFailed = result.scanFailed || !result.wouldLog;
-      setTestResult({ ...result, scanFailed });
-      setTestState(scanFailed ? 'timeout' : 'done');
-      if (scanFailed) return;
+      const failure = testResultFailure(result);
+      setTestResult(result);
+      setTestFailure(failure);
+      setTestState(failure ? 'failed' : 'done');
+      if (failure) {
+        trackTestFailed(failure, result);
+        return;
+      }
       void triggerHaptic('success');
       void trackEvent(AnalyticsEvents.AUTOLOG_ALERTS_SETUP, {
         step: 'test_passed',
@@ -109,12 +157,13 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
     });
   }, []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (testTimer.current) clearTimeout(testTimer.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   const androidSources = useMemo(
     () =>
@@ -205,26 +254,66 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
     setStep('test');
   }, [prefs, updatePrefs]);
 
+  const failTest = useCallback((failure: TestAlertFailure) => {
+    // A slow phone may still deliver a missing test; keep listening so it
+    // turns the failure into a pass. Any other failure is final.
+    if (!failureMayResolveLate(failure)) testStartedAt.current = null;
+    if (testTimer.current) clearTimeout(testTimer.current);
+    setTestFailure(failure);
+    setTestState('failed');
+    trackTestFailed(failure);
+    // Reconnect now, so the user's next try runs against a fresh binding.
+    if (failureNeedsReconnect(failure)) void forceRebindNotificationListener();
+  }, []);
+
   const sendTest = useCallback(async () => {
-    testStartedAt.current = Date.now();
+    if (testTimer.current) clearTimeout(testTimer.current);
+    testStartedAt.current = null;
     setTestState('waiting');
     setTestResult(null);
-    if (testTimer.current) clearTimeout(testTimer.current);
-    testTimer.current = setTimeout(() => setTestState('timeout'), TEST_TIMEOUT_MS);
-    const amount = `${settings.currencyCode} 1.00`;
-    const sent = await postNotificationTestAlert(
-      I18n.t('payment_alerts.test_alert_title'),
-      I18n.t('payment_alerts.test_alert_body', { amount }),
-      I18n.t('payment_alerts.test_channel_name'),
-    );
-    if (!sent) {
-      if (testTimer.current) clearTimeout(testTimer.current);
-      setTestState('timeout');
+    setTestFailure(null);
+    // Check access before posting: a test with access off can only time out.
+    const listener = await getNotificationListenerState();
+    if (!mounted.current) return;
+    if (!listener.granted) {
+      failTest('access_off');
       return;
     }
+    if (!listener.connected) {
+      await rebindNotificationListener();
+      await waitForNotificationListener(RECONNECT_WAIT_MS);
+      if (!mounted.current) return;
+    }
+    const startedAt = Date.now();
+    testStartedAt.current = startedAt;
+    const amount = `${settings.currencyCode} 1.00`;
+    const body = I18n.t('payment_alerts.test_alert_body', { amount });
+    setExpectedTestAlertBody(body);
+    const posted = await postNotificationTestAlert(
+      I18n.t('payment_alerts.test_alert_title'),
+      body,
+      I18n.t('payment_alerts.test_channel_name'),
+    );
+    // A result may already have landed while posting resolved.
+    if (!mounted.current || testStartedAt.current !== startedAt) return;
+    if (posted !== 'posted') {
+      failTest(posted === 'blocked' ? 'notifications_blocked' : 'post_failed');
+      return;
+    }
+    testTimer.current = setTimeout(() => {
+      // One last read of the queue: a capture written after the first drain,
+      // whose queued event was missed, would otherwise fail as not_captured.
+      requestPaymentAlertDrain();
+      testTimer.current = setTimeout(() => {
+        void getNotificationListenerState().then((state) => {
+          if (!mounted.current || testStartedAt.current !== startedAt) return;
+          failTest(missingTestFailure(startedAt, state));
+        });
+      }, FINAL_DRAIN_WAIT_MS);
+    }, TEST_TIMEOUT_MS - FINAL_DRAIN_WAIT_MS);
     // The listener writes the capture; drain promptly in case the event is missed.
     setTimeout(() => requestPaymentAlertDrain(), 1500);
-  }, [settings.currencyCode]);
+  }, [failTest, settings.currencyCode]);
 
   const testAccount = accounts.find((item) => item.id === testResult?.accountId);
   const testCategory = categories.find((item) => item.id === testResult?.categoryId);
@@ -366,23 +455,16 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
                 ) : null}
               </View>
             ) : null}
-            {testState === 'timeout' ? (
-              <View className="gap-1 rounded-2xl border border-warning/40 bg-warning/10 p-4">
-                <Text variant="bodyStrong" className="text-foreground">
-                  {I18n.t(
-                    testResult?.scanFailed
-                      ? 'payment_alerts.test_scan_failed_title'
-                      : 'payment_alerts.test_timeout_title',
-                  )}
-                </Text>
-                <Text variant="caption" tone="muted">
-                  {I18n.t(
-                    testResult?.scanFailed
-                      ? 'payment_alerts.test_scan_failed'
-                      : 'payment_alerts.test_timeout_body',
-                  )}
-                </Text>
-              </View>
+            {testState === 'failed' && testFailure ? (
+              <TestAlertFailureCard
+                failure={testFailure}
+                colorOs={colorOs}
+                onChooseApps={() => {
+                  setTestState('idle');
+                  setTestFailure(null);
+                  setStep('apps');
+                }}
+              />
             ) : null}
             {/* The variant flips once the test lands: a key per variant remounts the
                 button, since NativeWind cannot add the new variant's shadow styles to a
@@ -396,7 +478,9 @@ export function PaymentAlertsSetupScreen({ initialStep, onClose }: PaymentAlerts
               <Text>
                 {testState === 'waiting'
                   ? I18n.t('payment_alerts.test_waiting')
-                  : I18n.t('payment_alerts.test_send')}
+                  : testState === 'failed'
+                    ? I18n.t('payment_alerts.test_try_again')
+                    : I18n.t('payment_alerts.test_send')}
               </Text>
             </Button>
             <Button

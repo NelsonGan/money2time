@@ -93,6 +93,7 @@ const id = {
     limit_title: 'Batas pemindaian tercapai',
     limit_body:
       'Anda telah mencapai batas bulanan {{count}} pemindaian struk. Hubungi kami jika Anda memerlukan batas lebih tinggi.',
+    pro_unconfirmed_title: 'Pro tidak terkonfirmasi, coba lagi',
     review_ready_title: 'Struk siap ditinjau',
     review_ready_hint: 'Ketuk untuk memeriksa dan menyimpan',
     logged_title: 'Pengeluaran dicatat',
@@ -124,6 +125,7 @@ const id = {
     tab_reimbursements: 'Penggantian',
     tab_receipts: 'Struk',
     tab_settle_up: 'Utang piutang',
+    tab_tax_relief: 'Keringanan Pajak',
     tab_instalments: 'Cicilan',
     tab_calendar: 'Kalender',
     tab_accounts: 'Akun',
@@ -176,6 +178,20 @@ const id = {
     reset_action: 'Hapus & ganti',
   },
   news: {
+    tax_relief: {
+      title: 'Keringanan Pajak: Malaysia & Singapura',
+      overview: {
+        title: 'Catat keringanan pajak di Malaysia dan Singapura',
+        body: 'Pantau apa yang bisa Anda klaim pada pelaporan pajak Malaysia atau Singapura. Hubungkan pengeluaran ke setiap keringanan, simpan struknya, dan ikuti daftar periksa saat melapor. Temukan Keringanan pajak di Pengaturan. Estimasi dan ringkasan pelaporan adalah bagian dari Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Album bersama kini menjadi Grup',
+      groups: {
+        title: 'Album bersama kini menjadi Grup',
+        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di groups.money2time.com, dan tautan undangan lama tetap berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tandai transaksi dengan lokasi',
       locations: {
@@ -184,10 +200,10 @@ const id = {
       },
     },
     split_bills_album_icons: {
-      title: 'Album bersama dan bagi tagihan',
+      title: 'Grup dan bagi tagihan',
       sharedAlbums: {
-        title: 'Bagikan album perjalanan dengan teman',
-        body: 'Mau jalan-jalan? Di Album Baru, nyalakan Bagi dengan teman, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di album.money2time.com.',
+        title: 'Bagi biaya perjalanan dengan teman dalam grup',
+        body: 'Mau jalan-jalan? Di Album, buka Grup dan ketuk + untuk membuatnya, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di groups.money2time.com.',
       },
       friendPaid: {
         title: 'Bagi tagihan yang dibayar teman',
@@ -517,6 +533,8 @@ const id = {
       open_settle_up: 'Buka Utang piutang',
       open_scan_receipt: 'Pindai struk',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Grup',
+      open_tax_relief: 'Buka Keringanan Pajak',
       open_share_earn: 'Dapatkan Pro gratis',
       open_quick_entry_settings: 'Buka pengaturan Entri Cepat',
       open_auto_log: 'Atur otomatisasi',
@@ -1122,7 +1140,7 @@ const id = {
         me_label: 'Saya',
         person_placeholder: 'Nama teman',
         choose_member: 'Pilih anggota',
-        no_members: 'Belum ada yang bergabung ke album ini',
+        no_members: 'Belum ada yang bergabung ke grup ini',
         members_on_bill: '{{count}} dari {{total}} orang',
         search_members: 'Cari anggota',
         sum_match: '{{sum}} dari {{total}}',
@@ -1622,11 +1640,11 @@ const id = {
     account_signed_out: 'Belum masuk',
     account_signed_in_a11y: 'Masuk sebagai {{email}}',
     account_sign_in_prompt:
-      'Masuk untuk berbagi album dan bergabung ke buku bersama. Datamu tetap di ponsel ini sampai kamu menyalakan Cloud Sync.',
+      'Masuk untuk membuat grup dan bergabung ke buku bersama. Datamu tetap di ponsel ini sampai kamu menyalakan Cloud Sync.',
     account_faq: {
       what: {
         q: 'Apa gunanya masuk?',
-        a: 'Kamu mendapat akun untuk berbagi album dan bergabung ke buku yang dibagikan orang lain. Datamu tetap di ponsel ini.',
+        a: 'Kamu mendapat akun untuk membuat grup dan bergabung ke buku yang dibagikan orang lain. Datamu tetap di ponsel ini.',
       },
       sync: {
         q: 'Apakah masuk menyinkronkan dataku?',
@@ -1634,7 +1652,7 @@ const id = {
       },
       pro: {
         q: 'Apakah perlu Pro untuk masuk?',
-        a: 'Tidak. Masuk, berbagi album, dan bergabung ke buku bersama itu gratis. Pro untuk menyinkronkan datamu sendiri dan membagikan buku.',
+        a: 'Tidak. Masuk, membuat grup, dan bergabung ke buku bersama itu gratis. Pro untuk menyinkronkan datamu sendiri dan membagikan buku.',
       },
       shared_pro: {
         q: 'Apakah buku bersama perlu Pro?',
@@ -1896,6 +1914,7 @@ const id = {
       column_interval: 'Interval',
       column_next_run: 'Jadwal berikutnya',
       column_end_date: 'Tanggal berakhir',
+      column_receipt: 'Struk',
       column_active: 'Aktif',
       value_yes: 'Ya',
       value_no: 'Tidak',
@@ -2292,6 +2311,8 @@ const id = {
     edit_account: 'Edit Akun',
     account_name: 'Nama akun',
     account_name_placeholder: 'Dompet Harian',
+    note_label: 'Catatan',
+    note_placeholder: 'Opsional, mis. milik siapa akun ini',
     account_group: 'Grup akun',
     include_in_totals: 'Sertakan dalam total',
     include_in_totals_hint: 'Akun yang disembunyikan dikecualikan dari total saldo.',
@@ -2304,6 +2325,8 @@ const id = {
     archive_action: 'Arsipkan akun',
     archive_hint:
       'Menyembunyikannya dari akun dan pemilih akun. Transaksinya tetap tersimpan, dan transaksi berulangnya dijeda.',
+    hide_net_assets: 'Sembunyikan aset bersih',
+    show_net_assets: 'Tampilkan aset bersih',
     show_balances: 'Tampilkan saldo',
     type: 'Jenis',
     statement_day: 'Tanggal rekening koran',
@@ -2414,9 +2437,17 @@ const id = {
     limit_live_earnings_auto_start:
       'Memulai jam sesuai jadwal adalah fitur Pro. Tingkatkan dan sifmu dimulai sendiri. Memulai secara manual selalu gratis.',
     limit_album_categories:
-      'Mengubah kategori album bersama adalah fitur Pro. Upgrade untuk mengganti nama, menambah, atau menghapusnya bagi semua orang di album.',
+      'Mengubah kategori grup adalah fitur Pro. Upgrade untuk mengganti nama, menambah, atau menghapusnya bagi semua orang di grup.',
     limit_reimbursements:
       'Pelacakan penggantian adalah fitur Pro. Tingkatkan untuk menandai pengeluaran yang akan kembali kepadamu.',
+    limit_tax_profiles:
+      'Paket gratis bisa menyimpan {{count}} profil pajak. Upgrade ke Pro untuk pasangan dan tahun lain.',
+    limit_tax_claims:
+      'Paket gratis bisa mengklaim {{count}} transaksi. Upgrade ke Pro untuk mengklaim semuanya.',
+    limit_tax_estimate:
+      'Perkiraan pengembalian adalah fitur Pro. Upgrade untuk melihat berapa yang kembali ke Anda.',
+    limit_tax_summary:
+      'Ringkasan pelaporan adalah fitur Pro. Upgrade untuk menyalinnya ke e-Filing.',
     limit_subcurrencies:
       'Kamu bisa menambah {{count}} sub-mata uang di paket gratis. Tingkatkan ke Pro untuk multi-mata uang tanpa batas.',
     upgrade: 'Upgrade ke Pro',
@@ -2694,6 +2725,10 @@ const id = {
       label: 'Peringatan tagihan otomatis',
       description: 'Dapatkan notifikasi saat transaksi berulang dibuat otomatis.',
     },
+    bill_due: {
+      label: 'Tagihan kartu jatuh tempo',
+      description: 'Pengingat sehari sebelum tagihan kartu kredit jatuh tempo.',
+    },
     weekly_review: {
       title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',
@@ -2745,6 +2780,8 @@ const id = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Transaksi berulangmu dicatat secara otomatis.',
       recurring_body_with_hours: 'Dicatat otomatis. Itu setara dengan {{hours}} kerjamu.',
+      bill_due_title: 'Tagihan {{name}} jatuh tempo besok',
+      bill_due_body: 'Bayar {{amount}} paling lambat {{date}}.',
       live_earnings_title: 'Siap mulai bekerja?',
       live_earnings_body: 'Ketuk untuk memulai jam penghasilan langsungmu.',
       live_earnings_started_title: 'Penghasilan langsung dimulai',
@@ -3037,11 +3074,14 @@ const id = {
       empty_message: 'Tambahkan lokasi ke album untuk melihatnya di globe dan peta.',
     },
     title: 'Album',
+    tab_groups: 'Grup',
     active_label: 'Otomatis tambahkan transaksi baru ke',
-    active_sheet_title: 'Perjalanan aktif',
-    active_none: 'Tidak ada',
+    auto_add_title: 'Tambahkan transaksi baru otomatis',
+    auto_add_off: 'Mati',
+    auto_add_search: 'Cari album dan grup',
+    auto_add_no_matches: 'Tidak ada album atau grup yang cocok.',
     active_badge: 'Aktif',
-    synced_badge: 'Dibagikan',
+    synced_badge: 'Grup',
     change_cover: 'Ganti sampul',
     edit_details_title: 'Edit perjalanan',
     start_date: 'Tanggal mulai',
@@ -3056,7 +3096,8 @@ const id = {
     transactions_selected: '{{count}} dipilih',
     transaction_count: '{{count}} transaksi',
     empty_title: 'Belum ada album',
-    empty_message: 'Kelompokkan transaksi dari sebuah perjalanan atau acara ke dalam album.',
+    empty_message:
+      'Simpan transaksi dari sebuah perjalanan atau acara bersama-sama dalam satu album.',
     edit_transactions_title: 'Edit transaksi',
     add_transactions_title: 'Tambah transaksi',
     remove_from_album: 'Hapus dari album',
@@ -3073,12 +3114,11 @@ const id = {
     delete_body:
       'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan album apa adanya, arsipkan saja.',
     delete_body_member:
-      'Kamu keluar dari album dan album dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya album dan tagihannya. Untuk tetap di dalamnya, arsipkan saja.',
+      'Kamu keluar dari grup dan grup dihapus dari ponsel ini. Transaksimu tetap disimpan di kategorimu sendiri, dan yang lain tetap punya grup dan tagihannya. Untuk tetap di dalamnya, arsipkan saja.',
     delete_body_owner:
       'Album juga berakhir untuk semua orang: yang lain tetap punya album ini di Diarsipkan seperti sekarang, dan tidak ada yang bisa mengubah tagihannya. Transaksimu tetap disimpan di kategorimu sendiri. Agar tetap berjalan, arsipkan saja.',
     delete_body_ended:
-      'Album dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya album ini.',
-    deleting: 'Menghapus album…',
+      'Grup dihapus dari ponsel ini, dan transaksimu kembali ke kategorinya masing-masing. Yang lain tetap punya grup ini.',
     cover_permission_title: 'Perlu akses foto',
     cover_permission_body: 'Izinkan akses foto untuk memilih gambar sampul.',
     people: {
@@ -3089,25 +3129,35 @@ const id = {
       left: 'Keluar',
       unnamed: 'Teman',
       name_taken: 'Sudah ada yang memakai nama itu di sini.',
-      remove_joined_title: 'Keluarkan {{name}} dari album?',
+      remove_joined_title: 'Keluarkan {{name}} dari grup?',
       remove_joined_message:
-        'Dia tidak lagi menerima tagihan album ini. Tagihan yang memuatnya tetap ada.',
+        'Dia tidak lagi menerima tagihan grup ini. Tagihan yang memuatnya tetap ada.',
     },
     share: {
-      row: 'Bagi dengan teman',
-      caption: 'Semua orang melihat tagihan dan siapa berutang kepada siapa.',
       link_note: 'Berlaku 24 jam. Siapa pun yang memilikinya bisa bergabung.',
-      leave: 'Keluar dari album',
+      leave: 'Keluar dari grup',
       leave_title: 'Keluar dari {{name}}?',
       leave_message:
-        'Album pindah ke Diarsipkan dan tidak diperbarui lagi. Kamu tetap punya transaksimu, dan yang lain tetap punya album dan tagihannya.',
-      end: 'Akhiri album',
+        'Grup pindah ke Diarsipkan dan tidak diperbarui lagi. Kamu tetap punya transaksimu, dan yang lain tetap punya grup dan tagihannya.',
+      end: 'Akhiri grup',
       end_title: 'Akhiri {{name}} untuk semua orang?',
       end_message:
-        'Tidak ada yang bisa menambah atau mengubah tagihannya lagi. Semua orang tetap punya album ini di Diarsipkan, dengan transaksi dan saldo mereka apa adanya.',
-      limit: 'Kamu bisa membagikan hingga {{max}} album sekaligus.',
-      full: 'Hingga {{max}} orang bisa bergabung ke satu album.',
-      sign_in: 'Masuk untuk membagikan album ini.',
+        'Tidak ada yang bisa menambah atau mengubah tagihannya lagi. Semua orang tetap punya grup ini di Diarsipkan, dengan transaksi dan saldo mereka apa adanya.',
+      limit: 'Kamu bisa punya hingga {{max}} grup sekaligus.',
+      full: 'Hingga {{max}} orang bisa bergabung ke satu grup.',
+    },
+    groups: {
+      create_title: 'Grup Baru',
+      name_label: 'Nama grup',
+      name_placeholder: 'mis. Bali bareng teman',
+      empty_title: 'Belum ada grup',
+      empty_message:
+        'Bagi biaya perjalanan dengan teman. Semua orang menambah tagihan dan melihat siapa berutang kepada siapa.',
+      sign_in: 'Masuk untuk membuat grup.',
+      delete_title: 'Hapus grup?',
+      delete_body:
+        'Transaksimu tetap disimpan dan kembali ke kategorinya masing-masing. Untuk menyimpan grup apa adanya, arsipkan saja.',
+      deleting: 'Menghapus grup…',
     },
     archive: {
       action: 'Arsipkan',
@@ -3118,7 +3168,7 @@ const id = {
     ended: {
       label: 'Tidak dibagikan lagi',
       title: 'Tidak dibagikan lagi',
-      body: 'Kamu keluar dari album ini, berbagi dihentikan, atau kamu keluar dari akun. Album disimpan seperti semula, beserta transaksimu, dan tidak diperbarui lagi. Masuk lagi atau bergabung lagi untuk mengembalikannya.',
+      body: 'Kamu keluar dari grup ini, grup diakhiri, atau kamu keluar dari akun. Grup disimpan seperti semula, beserta transaksimu, dan tidak diperbarui lagi. Masuk lagi atau bergabung lagi untuk mengembalikannya.',
     },
     balances: {
       tab: 'Utang piutang',
@@ -3137,21 +3187,19 @@ const id = {
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
     join: {
-      title: 'Album bersama',
-      own: 'Ini salah satu albummu sendiri.',
-      already: 'Kamu sudah ada di album ini.',
-      main_shared: 'Buku utamamu dibagikan, jadi tidak bisa memuat album bersama.',
-      unavailable: 'Album bersama belum tersedia di versi ini.',
-      full: 'Album ini sudah penuh. Minta pemiliknya untuk memberi ruang.',
+      title: 'Grup',
+      own: 'Ini salah satu grupmu sendiri.',
+      already: 'Kamu sudah ada di grup ini.',
+      main_shared: 'Buku utamamu dibagikan, jadi tidak bisa memuat grup.',
+      unavailable: 'Grup belum tersedia di versi ini.',
+      full: 'Grup ini sudah penuh. Minta pemiliknya untuk memberi ruang.',
     },
     bill: {
-      delete_shared:
-        'Tagihan ini ada di album bersama. Menghapusnya akan menghapusnya untuk semua orang.',
+      delete_shared: 'Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang.',
       delete_shared_paid:
-        'Tagihan ini ada di album bersama dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',
-      remove_shared:
-        'Tagihan ini ada di album bersama. Tagihan akan dihapus untuk semua orang lain.',
-      shared_album: 'Album bersama',
+        'Tagihan ini ada di grup dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',
+      remove_shared: 'Tagihan ini ada di grup. Tagihan akan dihapus untuk semua orang lain.',
+      shared_album: 'Grup',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Kamu membayar {{amount}}',
       borrowed_tag: 'Kamu meminjam',
@@ -3162,9 +3210,9 @@ const id = {
         'Pembayarannya tetap ada. Jika suatu bagian jadi lebih kecil dari yang sudah dibayar, selisihnya harus dikembalikan.',
     },
     write: {
-      not_member: 'Kamu sudah tidak ada di album ini, jadi tidak bisa mengubahnya.',
-      signed_out: 'Masuk lagi untuk mengubah album ini.',
-      failed: 'Perubahan pada album ini gagal disimpan. Coba lagi.',
+      not_member: 'Kamu sudah tidak ada di grup ini, jadi tidak bisa mengubahnya.',
+      signed_out: 'Masuk lagi untuk mengubah grup ini.',
+      failed: 'Perubahan pada grup ini gagal disimpan. Coba lagi.',
       debt_changed:
         'Utang ini berubah sejak kamu membukanya, jadi tidak ada yang dicatat. Lihat lagi.',
     },
@@ -3172,9 +3220,9 @@ const id = {
     category_list: {
       title: 'Kategori',
       edit: 'Edit kategori',
-      info: 'Semua orang di album ini mencatat tagihannya di kategori ini, di aplikasi maupun di web. Perubahan yang kamu buat di sini berlaku untuk semuanya. Jika kamu menghapus satu kategori, tagihannya pindah ke {{other}}.',
+      info: 'Semua orang di grup ini mencatat tagihannya di kategori ini, di aplikasi maupun di web. Perubahan yang kamu buat di sini berlaku untuk semuanya. Jika kamu menghapus satu kategori, tagihannya pindah ke {{other}}.',
       limit: 'Satu album bisa punya hingga {{count}} kategori.',
-      remove_body: 'Tagihannya pindah ke {{other}} untuk semua orang di album ini.',
+      remove_body: 'Tagihannya pindah ke {{other}} untuk semua orang di grup ini.',
     },
     categories: {
       food: 'Makanan',
@@ -3212,9 +3260,9 @@ const id = {
       paid_even: '{{from}} membayar {{to}} {{money}} untuk melunasi',
       undid_payment: '{{actor}} membatalkan pembayaran {{money}} dari {{from}} ke {{to}}',
       undid_own_payment: '{{actor}} membatalkan pembayaran {{money}} ke {{to}}',
-      joined: '{{name}} bergabung ke album',
-      started: '{{name}} membuat album',
-      left: '{{name}} keluar dari album',
+      joined: '{{name}} bergabung ke grup',
+      started: '{{name}} membuat grup',
+      left: '{{name}} keluar dari grup',
       renamed_member: '{{before}} sekarang bernama {{after}}',
       simplify_on: '{{actor}} menyalakan Sederhanakan utang grup',
       simplify_off: '{{actor}} mematikan Sederhanakan utang grup',
@@ -3377,6 +3425,7 @@ const id = {
     count_as_expense_hint:
       'Nonaktif: pengeluaran yang akan diganti dan uang kembalinya tidak masuk ke total pengeluaran.',
     pending_title: 'Menunggu kembali',
+    export_label: 'Ekspor klaim tertunda sebagai spreadsheet',
     settled_title: 'Sudah diganti',
     settings_title: 'Pengaturan penggantian',
     empty_title: 'Tidak ada yang perlu ditagih',
@@ -3394,6 +3443,766 @@ const id = {
     options_title: 'Opsi transaksi',
     untitled: 'Pengeluaran',
     no_account: 'Tambahkan akun dulu',
+  },
+  tax_relief: {
+    title: 'Keringanan Pajak',
+    tile_label: 'Keringanan pajak',
+    subtitle:
+      'Catat apa yang bisa Anda klaim di SPT, kaitkan pengeluaran di balik tiap keringanan dan simpan kwitansinya.',
+    proposed_badge: 'Usulan',
+    proposed_info: 'Perubahan {{year}} belum menjadi undang-undang. Jumlah bisa berubah.',
+    empty_title: 'Bayar pajak lebih sedikit tahun ini',
+    empty_message:
+      'Buat profil untuk laporan pajak Anda, lalu kaitkan pengeluaran yang bisa diklaim.',
+    create_profile: 'Buat profil',
+    new_profile: 'Profil baru',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Profil pajak',
+    edit_answers: 'Ubah jawaban',
+    delete_profile: 'Hapus profil',
+    delete_title: 'Hapus profil ini?',
+    delete_message: 'Klaimnya ikut terhapus. Transaksi Anda tetap ada.',
+    unsupported_profile: 'Profil ini memerlukan aplikasi versi lebih baru.',
+    more_actions: 'Lainnya',
+    hero: {
+      refund: 'Perkiraan pengembalian',
+      tax: 'Perkiraan pajak',
+      balance: 'Perkiraan sisa yang harus dibayar',
+      even: 'Tidak ada lagi yang harus dibayar',
+      detail: 'Pajak terutang {{payable}} · Sudah dibayar {{paid}}',
+      chargeable_detail: 'Penghasilan kena pajak {{chargeable}}',
+      tax_saved: 'Pajak dihemat',
+      add_income: 'Tambahkan penghasilan Anda untuk melihat pengembalian.',
+      add_income_tax: 'Tambahkan penghasilan Anda untuk melihat perkiraan pajak.',
+      add_income_action: 'Tambah penghasilan',
+      locked: 'Lihat perkiraan pengembalian dengan Pro.',
+      locked_tax: 'Lihat perkiraan pajak dengan Pro.',
+      unlock: 'Buka',
+      claimed: 'Diklaim',
+    },
+    receipts_nudge_one: '1 klaim butuh kwitansi',
+    receipts_nudge: '{{count}} klaim butuh kwitansi',
+    snap_now: 'Foto sekarang',
+    receipt: 'Kwitansi',
+    section: {
+      automatic: 'Otomatis',
+      spending: 'Pengeluaran Anda',
+      statements: 'Laporan & iuran',
+      business: 'Usaha & sewa',
+      adjustments: 'Donasi & zakat',
+      sg_adjustments: 'Donasi & rebat',
+    },
+    automatic_badge: 'Otomatis',
+    full_badge: 'Penuh',
+    add: 'Tambah',
+    item_count: '{{count}} item',
+    item_count_one: '1 item',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Daftar periksa pelaporan · Form {{form}}',
+    income_row: 'Penghasilan & pajak dibayar',
+    due: 'Batas {{date}}',
+    line: {
+      of_cap: '{{used}} dari {{cap}}',
+      left: 'sisa {{amount}}',
+      saves: 'senilai sekitar {{amount}} pajak',
+      limit_reached: 'Batas tercapai',
+      shared_limit: 'Berbagi batas {{cap}} dengan keringanan terkait.',
+      total: 'Total {{amount}}',
+      claimed: 'Diklaim',
+      add_transactions: 'Tambah transaksi',
+      add_amount: 'Tambah jumlah',
+      no_claims: 'Belum ada klaim',
+      automatic_hint: 'Jawaban Anda memberi keringanan ini. Tidak ada yang perlu diklaim.',
+      statement_hint: 'Tanpa kwitansi. Pakai angka di laporan atau Form EA Anda.',
+      sg_statement_hint: 'Tanpa kwitansi. Pakai angka di laporan IR8A, CPF, atau bank Anda.',
+      unconverted: 'Bukan dalam {{currency}}. Atur jumlah yang diklaim.',
+      part_claimed: 'Sebagian diklaim',
+      open_transaction: 'Buka transaksi',
+      claim_part: 'Klaim sebagian',
+      claim_all: 'Klaim semua',
+      edit_amount: 'Ubah jumlah',
+      remove: 'Hapus',
+      remove_title: 'Hapus klaim ini?',
+      remove_message: 'Transaksi tetap ada. Hanya tidak dihitung di sini lagi.',
+      amount_title: 'Jumlah diklaim',
+      amount_label: 'Jumlah dalam {{currency}}',
+      description_label: 'Keterangan',
+      description_placeholder: 'mis. laporan EPF',
+      sg_description_placeholder: 'mis. laporan CPF',
+      deduction_multiplier: 'Pengurangan pajak {{percent}}%: {{amount}}',
+      once_two_years: 'Bisa diklaim sekali tiap dua tahun. Lewati jika sudah diklaim tahun lalu.',
+      once_in_window: 'Sebagian di antaranya hanya bisa diklaim sekali dalam beberapa tahun.',
+      three_years: 'Selama tiga tahun berturut-turut sejak tahun pertama Anda membayar bunga.',
+    },
+    picker: {
+      title: 'Tambah ke {{line}}',
+      empty: 'Belum ada transaksi di {{year}}.',
+      save: 'Simpan',
+      selected: '{{count}} dipilih',
+      free_left: 'Sisa {{count}} dari {{limit}} klaim gratis',
+    },
+    income: {
+      title: 'Penghasilan & pajak dibayar',
+      prefilled: 'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan Form EA Anda.',
+      sg_prefilled:
+        'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan IR8A atau myTax Portal Anda.',
+      ea_hint: 'Pakai angka di Form EA dan laporan LHDN Anda.',
+      sg_hint: 'Pakai angka di laporan IR8A dan IRAS Anda.',
+      employment: 'Pekerjaan',
+      salary: 'Gaji, bonus & tunjangan',
+      pcb: 'PCB / MTD dipotong',
+      business: 'Usaha',
+      business_income: 'Penghasilan usaha',
+      business_expenses: 'Pengeluaran usaha',
+      net_business: 'Penghasilan usaha bersih',
+      rental: 'Sewa',
+      rental_income: 'Penghasilan sewa',
+      rental_expenses: 'Pengeluaran sewa',
+      net_rental: 'Penghasilan sewa bersih',
+      other: 'Lainnya',
+      other_income: 'Penghasilan kena pajak lainnya',
+      other_info:
+        'Royalti, bunga yang tidak dibebaskan dan penghasilan kena pajak lainnya. Jangan masukkan dividen Malaysia: bebas pajak sampai RM100,000 dan dikenai pajak tetap 2% di atasnya. Bunga bank dibebaskan.',
+      sg_other_info:
+        'Royalti, bunga kena pajak, anuitas, dan penghasilan kena pajak lainnya. Jangan masukkan dividen perusahaan satu tingkat Singapura dan bunga bank dari bank yang disetujui: keduanya bebas pajak.',
+      instalments: 'Cicilan CP500 dibayar',
+      sg_paid: 'Pajak sudah dibayar / GIRO',
+      estimate: 'Perkiraan',
+      total_income: 'Total penghasilan',
+      donations: 'Donasi',
+      reliefs: 'Keringanan',
+      reliefs_capped: 'Keringanan (maksimal {{cap}})',
+      chargeable: 'Penghasilan kena pajak',
+      tax: 'Pajak',
+      rebates: 'Rebat & zakat',
+      sg_rebates: 'Rebat',
+      already_paid: 'Sudah dibayar',
+      balance_to_pay: 'Sisa yang harus dibayar',
+      refund: 'Pengembalian',
+      entries: '{{count}} catatan',
+      save: 'Simpan',
+      add_pcb: 'Tambahkan PCB yang dipotong dari gaji Anda untuk melihat pengembalian.',
+      spouse_income: 'Penghasilan pasangan',
+      spouse_income_info:
+        'Penilaian bersama menambahkan penghasilan pasangan Anda ke penghasilan Anda.',
+    },
+    filing: {
+      title: 'Daftar periksa pelaporan',
+      form_be: 'Form BE: penduduk tanpa penghasilan usaha',
+      form_b: 'Form B: penduduk dengan penghasilan usaha',
+      sg_form_b1: 'Form B1: penduduk tanpa penghasilan wiraswasta',
+      sg_form_b: 'Form B: penduduk wiraswasta',
+      due: 'Lapor sebelum {{date}}',
+      grace: 'e-Filing biasanya masih dibuka sampai {{date}}.',
+      deadlines: 'Jika LHDN mengirimi Anda CP500',
+      cp500_instalment: 'Cicilan CP500 {{n}} dari 6',
+      cp502_first: 'Revisi pertama CP500 (CP502), jika Anda boleh merevisi dua kali',
+      cp502_second: 'Hari terakhir merevisi CP500 (CP502)',
+      gather: 'Yang perlu disiapkan',
+      copy_summary: 'Salin ringkasan pelaporan',
+      copied: 'Ringkasan pelaporan disalin',
+      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_reliefs: 'Keringanan',
+      summary_other: 'Penghasilan, donasi dan zakat',
+      sg_summary_other: 'Penghasilan, donasi dan rebat',
+      summary_total: 'Total keringanan',
+      summary_footer: 'Perkiraan dari Money2Time. Cocokkan dengan Form EA dan laporan Anda.',
+      sg_summary_footer: 'Perkiraan dari Money2Time. Cocokkan dengan laporan IR8A dan IRAS Anda.',
+      disclaimer:
+        'Hanya perkiraan, berdasarkan aturan LHDN yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.',
+      sg_disclaimer:
+        'Hanya perkiraan, berdasarkan aturan IRAS yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.',
+      filed_on: 'Dilaporkan pada {{date}}',
+      how_to_file: 'Cara melaporkan',
+      open_site: 'Buka {{site}}',
+      mark_filed: 'Tandai sudah dilaporkan',
+      mark_unfiled: 'Tandai belum dilaporkan',
+    },
+    checklist: {
+      ea_form:
+        'Form EA (EC untuk pegawai negeri) {{year}} dari setiap pemberi kerja: gaji, PCB, EPF dan SOCSO.',
+      statements: 'Laporan tahunan EPF, asuransi, PRS dan SSPN.',
+      business_records: 'Catatan penghasilan dan pengeluaran usaha, dengan kwitansi dan faktur.',
+      rental:
+        'Perjanjian sewa, sewa yang diterima, dan kwitansi untuk pajak daerah, pajak tanah, asuransi, bunga pinjaman dan perbaikan.',
+      dividends: 'Bukti dividen. Dividen di atas RM100,000 setahun dikenai pajak 2%.',
+      spouse_claimed: 'Anda mengklaim keringanan pasangan: simpan surat nikah dan data pasangan.',
+      spouse_separate:
+        'Sepakati dengan pasangan siapa yang mengklaim tiap anak, penitipan anak dan SSPN.',
+      mtd_final:
+        'Dengan satu pemberi kerja sepanjang tahun, PCB bisa menjadi pajak final Anda jika Anda tidak melapor. Klaim keringanan ini lewat pemberi kerja (Form TP1), atau lapor untuk mengklaimnya dan mendapat pengembalian.',
+      e_invoice: 'Kwitansi sudah cukup untuk mengklaim. Anda tidak perlu e-invoice.',
+      keep_records: 'Simpan kwitansi dan laporan selama 7 tahun setelah tahun Anda melapor.',
+      sg_ir8a:
+        'Formulir IR8A untuk {{year}}, atau pastikan pemberi kerja Anda mengikuti Auto-Inclusion Scheme (AIS) IRAS.',
+      sg_cpf_srs:
+        'Laporan tahunan CPF (iuran wajib dan top-up tunai) serta laporan SRS dari bank Anda.',
+      sg_srs_insurance: 'Laporan iuran SRS dari bank Anda dan laporan premi asuransi jiwa.',
+      sg_business:
+        'Catatan penghasilan dan pengeluaran usaha (laporan 2 baris atau 4 baris) serta catatan MediSave wajib.',
+      sg_rental:
+        'Perjanjian sewa, sewa yang diterima, dan laporan bunga KPR (untuk opsi biaya anggapan 15% IRAS) atau semua kwitansi pengeluaran aktual.',
+      sg_investments:
+        'Periksa apakah ada dividen atau bunga yang kena pajak. Dividen satu tingkat Singapura dan bunga bank dari bank yang disetujui bebas pajak.',
+      sg_spouse_split:
+        'Sepakati dengan pasangan cara membagi Qualifying Child Relief, Parent Relief, dan Parenthood Tax Rebate.',
+      sg_nfs:
+        'Periksa apakah IRAS menempatkan Anda di No-Filing Service (NFS). Jika ya, periksa keringanan dan donasi terisi otomatis di myTax Portal dan laporkan hanya jika ada yang perlu diperbarui.',
+      sg_donations:
+        'Berikan NRIC atau FIN Anda saat berdonasi ke IPC yang disetujui agar pengurangan pajak 250% otomatis dicatat.',
+      sg_keep_records:
+        'Simpan kwitansi dan dokumen pendukung selama 5 tahun sejak Tahun Pajak (YA).',
+    },
+    setup: {
+      title: 'Profil pajak baru',
+      step: '{{current}} dari {{total}}',
+      continue: 'Lanjut',
+      back: 'Kembali',
+      create: 'Buat profil',
+      save: 'Simpan jawaban',
+      country_title: 'Di mana Anda melapor pajak?',
+      country_subtitle: 'Tiap profil adalah satu laporan pajak untuk satu tahun.',
+      search_countries: 'Cari negara',
+      supported: 'Didukung',
+      other_country: 'Negara lain',
+      unsupported_title: '{{country}} belum didukung',
+      unsupported_body: 'Beri tahu kami di Discord dan kami akan memprioritaskannya.',
+      request_discord: 'Minta di Discord',
+      year_title: 'Tahun berapa?',
+      year_hint: 'Penghasilan {{year}}, dilaporkan di {{next}}',
+      year_taken: 'Anda sudah punya profil bernama {{name}} untuk {{year}}.',
+      name_label: 'Laporan milik siapa?',
+      name_placeholder: 'Saya',
+      default_name: 'Saya',
+      about_title: 'Tentang Anda',
+      about_subtitle: 'Kami pakai ini untuk memilih keringanan yang bisa Anda klaim.',
+      resident_q: 'Apakah Anda tinggal di Malaysia sebagian besar {{year}}?',
+      resident_info:
+        '182 hari atau lebih dihitung. Tinggal lebih singkat masih bisa dihitung jika terhubung dengan tahun sebelum atau sesudahnya.',
+      yes: 'Ya',
+      no: 'Tidak',
+      marital_q: 'Status pernikahan',
+      single: 'Lajang',
+      married: 'Menikah',
+      divorced: 'Bercerai',
+      widowed: 'Janda / duda',
+      oku_q: 'Apakah Anda punya kartu OKU?',
+      oku_info: 'Kartu OKU dari JKM (Departemen Kesejahteraan Sosial).',
+      income_q: 'Dari mana penghasilan Anda?',
+      income_salary: 'Gaji',
+      income_business: 'Usaha atau freelance',
+      income_rental: 'Sewa',
+      income_investment: 'Dividen & bunga',
+      form_hint: 'Anda akan melapor dengan Form {{form}}. Batas {{date}}.',
+      family_title: 'Keluarga Anda',
+      family_subtitle: 'Keringanan pasangan dan anak berasal dari jawaban ini.',
+      spouse_income_q: 'Apakah pasangan Anda berpenghasilan?',
+      spouse_none: 'Tanpa penghasilan',
+      spouse_has: 'Berpenghasilan',
+      assessment_q: 'Bagaimana Anda melapor?',
+      assessment_separate: 'Terpisah',
+      assessment_joint: 'Bersama',
+      assessment_info:
+        'Pelaporan bersama menggabungkan penghasilan kedua pasangan dalam satu laporan, atas nama salah satu pasangan. Pasangan itu lalu mengklaim keringanan pasangan.',
+      spouse_oku_q: 'Apakah pasangan Anda punya kartu OKU?',
+      alimony_q: 'Apakah Anda membayar tunjangan kepada mantan istri?',
+      alimony_info:
+        'Berdasarkan perjanjian resmi atau putusan pengadilan. Pembayaran sukarela tidak dihitung.',
+      children_q: 'Anak yang Anda klaim',
+      children_info:
+        'Hitung tiap anak sekali, di kelompok yang paling sesuai. Anak dengan penghasilan di atas keringanan tidak dihitung.',
+      child_under18: 'Di bawah 18',
+      child_pre_u: '18+ di A-Level atau matrikulasi',
+      child_higher: '18+ di diploma atau sarjana (sarjana jika di luar negeri)',
+      child_disabled: 'Disabilitas',
+      child_disabled_studying: 'Disabilitas, di diploma atau sarjana',
+      youngest_q: 'Usia anak bungsu Anda',
+      youngest_upTo2: '2 tahun atau kurang',
+      youngest_upTo12: '3 sampai 12',
+      youngest_upTo18: '13 sampai 18',
+      youngest_older: 'Di atas 18',
+      half_share_q: 'Apakah orang lain, seperti mantan pasangan, juga mengklaim anak-anak ini?',
+      half_share_info: 'Masing-masing lalu mengklaim setengah keringanan anak.',
+      more_title: 'Beberapa lagi',
+      more_subtitle: 'Ini menambah keringanan yang sering terlewat.',
+      parents_q: 'Apakah Anda menanggung orang tua atau kakek-nenek yang tinggal di Malaysia?',
+      home_q: 'Warga negara Malaysia yang membeli rumah pertama pada 2025 sampai 2027?',
+      home_none: 'Tidak',
+      home_upTo500k: 'Ya, sampai RM500k',
+      home_upTo750k: 'Ya, RM500k sampai RM750k',
+      zakat_q: 'Apakah Anda membayar zakat atau fitrah?',
+      review_title: 'Siap',
+      review_subtitle: 'Ini yang dicakup profil ini.',
+      review_form: 'Form {{form}}, batas {{date}}',
+      review_automatic: 'Keringanan otomatis',
+      review_edit: 'Anda bisa mengubah jawaban ini kapan saja.',
+      non_resident:
+        'Bukan penduduk dikenai tarif tetap 30% dan tidak bisa mengklaim keringanan, jadi tidak ada yang perlu dicatat.',
+      sg_resident_q: 'Apakah Anda wajib pajak penduduk Singapura pada {{year}}?',
+      sg_resident_info:
+        'Warga Negara Singapura dan PR yang biasanya tinggal di Singapura, atau warga asing yang tinggal atau bekerja di Singapura minimal 183 hari pada {{year}}.',
+      sg_citizenship_q: 'Status kependudukan',
+      sg_citizenship_info:
+        'Menentukan kelayakan CPF dan batas SRS Anda (S$15,300 untuk Warga Negara dan PR, S$35,700 untuk warga asing).',
+      sg_citizen_pr: 'Warga Negara / PR',
+      sg_foreigner: 'Warga asing',
+      sg_age_q: 'Usia Anda pada 31 Des {{year}}',
+      sg_age_info:
+        'Menentukan Earned Income Relief Anda (S$1,000 di bawah 55, S$6,000 untuk 55 sampai 59, S$8,000 untuk 60 ke atas).',
+      sg_age_under55: 'Di bawah 55',
+      sg_age_55to59: '55 sampai 59',
+      sg_age_60plus: '60 atau lebih',
+      sg_disabled_q: 'Apakah Anda memiliki disabilitas fisik atau mental?',
+      sg_disabled_info:
+        'Memberikan Earned Income Relief lebih tinggi (S$4,000 di bawah 55, S$10,000 untuk 55 sampai 59, S$12,000 untuk 60 ke atas).',
+      sg_non_resident:
+        'Bukan penduduk tidak bisa mengklaim keringanan pribadi. Penghasilan kerja dikenai pajak 15% atau tarif penduduk (mana yang lebih tinggi), dan penghasilan lain 24%.',
+      sg_spouse_q: 'Apakah Anda menanggung pasangan berpenghasilan S$8,000 atau kurang?',
+      sg_spouse_info:
+        'Pasangan Anda tinggal bersama atau ditanggung oleh Anda, dengan penghasilan tahunan tidak lebih dari S$8,000 (tanpa batas penghasilan jika penyandang disabilitas).',
+      sg_spouse_none: 'Tidak',
+      sg_spouse_spouse: 'Ya (S$2,000)',
+      sg_spouse_disabled_spouse: 'Disabilitas (S$5,500)',
+      sg_children_info:
+        'Hitung tiap anak belum menikah berusia di bawah 16 atau sekolah penuh waktu dengan penghasilan tahunan S$8,000 atau kurang, atau anak penyandang disabilitas yang belum menikah.',
+      sg_child_qualifying: 'Anak memenuhi syarat (S$4,000)',
+      sg_child_disabled: 'Anak disabilitas (S$7,500)',
+      sg_half_share_q: 'Apakah Anda membagi keringanan anak sama rata dengan pasangan?',
+      sg_half_share_info:
+        'Pasangan bisa berbagi Qualifying atau Handicapped Child Relief. Pilih Ya untuk menghitung setengahnya di sini.',
+      sg_wmcr_q: 'Apakah Anda ibu bekerja yang mengklaim WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief (WMCR) untuk ibu bekerja yang menikah, bercerai, atau janda dengan anak Warga Negara Singapura.',
+      sg_wmcr_children_q: 'Anak Warga Negara Singapura untuk WMCR',
+      sg_wmcr_children_info:
+        'Anak yang lahir atau diadopsi sebelum 1 Jan 2024 memakai 15%, 20%, atau 25% dari penghasilan kerja Anda. Mulai 1 Jan 2024 berlaku jumlah tetap: S$8,000, S$10,000, atau S$12,000.',
+      sg_wmcr_pre2024: 'Lahir sebelum 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Lahir mulai 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Apakah orang tua atau kakek-nenek mengasuh anak Anda?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): orang tua, kakek-nenek, mertua, atau kakek-nenek mertua Anda di Singapura mengasuh anak Warga Negara Singapura berusia 12 tahun atau kurang (atau disabilitas) dan berpenghasilan S$8,000 atau kurang.',
+      sg_ptr_q: 'Apakah Anda punya saldo Parenthood Tax Rebate (PTR)?',
+      sg_ptr_info:
+        'Rebat pajak satu kali untuk anak Warga Negara Singapura (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Saldo tersisa dibawa ke tahun berikutnya.',
+      sg_more_title: 'Orang tua, NS & lainnya',
+      sg_parents_q: 'Orang tua atau kakek-nenek yang Anda tanggung (maksimal 2)',
+      sg_parents_info:
+        'Orang tua, mertua, kakek-nenek, atau kakek-nenek mertua yang tinggal di Singapura, berusia 55+ dengan penghasilan S$8,000 atau kurang, atau disabilitas. Jika tidak tinggal bersama Anda, Anda harus mengeluarkan minimal S$2,000 untuk menanggung mereka.',
+      sg_parent_staying: 'Tinggal bersama Anda (S$9,000)',
+      sg_parent_not_staying: 'Tidak tinggal bersama Anda (S$5,500)',
+      sg_parent_staying_disabled: 'Tinggal bersama Anda, disabilitas (S$14,000)',
+      sg_parent_not_staying_disabled: 'Tidak tinggal bersama Anda, disabilitas (S$10,000)',
+      sg_siblings_q: 'Saudara penyandang disabilitas yang Anda tanggung',
+      sg_siblings_info:
+        'Saudara kandung atau ipar penyandang disabilitas fisik atau mental yang tinggal di Singapura (S$5,500 per orang). Jika tidak tinggal bersama Anda, Anda harus telah mengeluarkan setidaknya S$2,000 untuk menafkahi mereka.',
+      sg_siblings_label: 'Saudara disabilitas (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Diri sendiri)',
+      sg_nsman_self_info:
+        'Diberikan otomatis oleh IRAS berdasarkan catatan MINDEF, SPF atau SCDF sesuai keikutsertaan aktivitas NS Anda pada tahun kerja sebelumnya. Tidak digabung dengan keringanan Istri atau Orang Tua NSman.',
+      sg_nsman_none: 'Tidak ada',
+      sg_nsman_general_no_activity: 'Tanpa kegiatan NS (S$1,500)',
+      sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, tanpa kegiatan (S$3,500)',
+      sg_nsman_kah_active: 'KAH, menjalankan NS (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife atau Parent Relief',
+      sg_nsman_family_info:
+        'S$750 untuk istri atau orang tua Warga Negara Singapura dari NSman yang memenuhi syarat. Jika memenuhi keduanya, IRAS memberikan S$750 satu kali.',
+      sg_nsman_family_none: 'Tidak ada',
+      sg_nsman_family_wife: 'Istri NSman (S$750)',
+      sg_nsman_family_parent: 'Orang tua NSman (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Medis',
+        info: 'Keringanan medis ini berbagi satu batas {{cap}}. Masing-masing juga punya batas sendiri di dalamnya.',
+      },
+      epf_life: {
+        title: 'EPF & asuransi jiwa',
+        info: 'EPF dan asuransi jiwa atau takaful berbagi satu batas {{cap}}, masing-masing dengan batas sendiri di dalamnya.',
+      },
+      education: {
+        title: 'Pendidikan',
+        info: 'Biaya pendidikan dan kursus berbagi satu batas {{cap}}.',
+      },
+      sports: {
+        title: 'Olahraga',
+        info: 'Pengeluaran olahraga berbagi satu batas {{cap}}.',
+      },
+      parents: {
+        title: 'Orang tua',
+        info: 'Biaya medis dan perawatan orang tua Anda berbagi satu batas {{cap}}. Check-up dan vaksin dihitung sampai batasnya sendiri di dalamnya.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Individu',
+        info: 'Setiap individu penduduk mendapatkannya. Tidak ada yang perlu diklaim.',
+      },
+      disabled_self: {
+        title: 'Individu penyandang disabilitas',
+        info: 'Untuk orang yang terdaftar sebagai OKU di JKM. Simpan kartu OKU Anda.',
+      },
+      spouse: {
+        title: 'Pasangan',
+        info: 'Untuk pasangan tanpa penghasilan, atau jika Anda melapor bersama. Tidak berlaku jika pasangan Anda berpenghasilan lebih dari RM4,000 di luar negeri (kecuali pasangan Anda penyandang disabilitas).',
+      },
+      alimony: {
+        title: 'Tunjangan untuk mantan istri',
+        info: 'Yang Anda bayar berdasarkan perjanjian resmi atau putusan pengadilan. Berbagi batas dengan keringanan pasangan, jadi hanya dihitung jika Anda tidak mengklaim keringanan itu.',
+        examples: 'Putusan pengadilan · Perjanjian cerai',
+      },
+      disabled_spouse: {
+        title: 'Pasangan penyandang disabilitas',
+        info: 'Tambahan dari keringanan pasangan, untuk pasangan yang terdaftar sebagai OKU di JKM.',
+      },
+      children: {
+        title: 'Anak',
+        info: 'Jumlah per anak, menurut usia, pendidikan dan disabilitas. Tiap anak diklaim satu orang tua, atau setengah-setengah jika orang tua yang bercerai berbagi biaya.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Iuran EPF Anda, wajib atau sukarela, dari laporan EPF atau Form EA. Berbagi batas dengan asuransi jiwa.',
+        examples: 'Form EA · Laporan EPF · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Asuransi jiwa & takaful',
+        info: 'Premi asuransi jiwa atau takaful keluarga untuk Anda, pasangan atau anak, dan setoran sukarela EPF di atas batas baris EPF. Berbagi batas dengan EPF.',
+        examples: 'Polis jiwa · Takaful keluarga · Setoran sukarela EPF',
+      },
+      prs: {
+        title: 'Skema pensiun swasta',
+        info: 'Iuran ke PRS atau anuitas tertunda yang disetujui, dari laporan tahunan penyedia Anda.',
+        examples: 'PRS · Anuitas tertunda',
+      },
+      edu_med_insurance: {
+        title: 'Asuransi pendidikan & kesehatan',
+        info: 'Premi asuransi pendidikan atau kesehatan untuk Anda, pasangan atau anak. Asuransi perjalanan tidak dihitung.',
+        examples: 'Kartu kesehatan · Polis pendidikan',
+      },
+      socso: {
+        title: 'SOCSO & EIS',
+        info: 'Iuran SOCSO (PERKESO) dan EIS Anda, di Form EA atau slip gaji.',
+        examples: 'Form EA · Slip gaji',
+      },
+      lindung: {
+        title: 'PERKESO LINDUNG sukarela',
+        info: 'Iuran skema PERKESO LINDUNG sukarela, di luar SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'Tabungan SSPN',
+        info: 'Setoran bersih ke SSPN untuk pendidikan anak: setoran dalam setahun dikurangi penarikan. Penarikan untuk pendidikan tinggi anak tidak dihitung. Hanya penyetor yang mengklaim.',
+        examples: 'Laporan SSPN',
+      },
+      medical_serious: {
+        title: 'Penyakit serius',
+        info: 'Pengobatan penyakit serius untuk Anda, pasangan atau anak, dengan surat keterangan dokter. Keringanan medis berbagi satu batas.',
+        examples: 'Kanker · Penyakit jantung · Gagal ginjal · Stroke',
+      },
+      fertility: {
+        title: 'Perawatan kesuburan',
+        info: 'Perawatan kesuburan untuk Anda atau pasangan. Berbagi batas medis.',
+        examples: 'Bayi tabung · IUI · Konsultasi',
+      },
+      vaccination: {
+        title: 'Vaksinasi',
+        info: 'Vaksin terdaftar di NPRA untuk Anda, pasangan atau anak. Berbagi batas medis.',
+        examples: 'Flu · HPV · Hepatitis · Pneumokokus',
+      },
+      dental: {
+        title: 'Gigi',
+        info: 'Pemeriksaan dan perawatan gigi oleh dokter gigi terdaftar untuk Anda, pasangan atau anak. Berbagi batas medis.',
+        examples: 'Pemeriksaan · Scaling · Tambal · Behel',
+      },
+      checkup: {
+        title: 'Check-up & kesehatan mental',
+        info: 'Pemeriksaan kesehatan lengkap, skrining penyakit, alat tes mandiri dan konsultasi kesehatan mental. Berbagi batas medis.',
+        examples: 'Skrining kesehatan · Tes darah · Alat tes mandiri · Konseling',
+      },
+      learning_disability: {
+        title: 'Gangguan belajar (anak)',
+        info: 'Diagnosis, intervensi dini dan rehabilitasi di Malaysia untuk anak berusia 18 tahun atau kurang. Berbagi batas medis.',
+        examples: 'Autisme · ADHD · Terapi wicara · Terapi okupasi',
+      },
+      postnatal: {
+        title: 'Perawatan pascamelahirkan',
+        info: 'Perawatan pascamelahirkan di pusat terdaftar atau oleh penyedia berlisensi. Berbagi batas medis.',
+        examples: 'Pusat pemulihan · Perawatan pascamelahirkan',
+      },
+      breastfeeding: {
+        title: 'Peralatan menyusui',
+        info: 'Untuk ibu bekerja dengan anak berusia 2 tahun atau kurang: pompa ASI, ice pack, wadah simpan ASI dan cooler bag. Tidak berlaku jika Anda melapor bersama atas nama suami.',
+        examples: 'Pompa ASI · Ice pack · Kantong ASI · Cooler bag',
+      },
+      breastfeeding_medical: {
+        title: 'Peralatan menyusui',
+        info: 'Untuk anak berusia 2 tahun atau kurang: pompa ASI, ice pack, wadah simpan ASI dan cooler bag. Dihitung setiap tahun, dalam batas medis.',
+        examples: 'Pompa ASI · Ice pack · Kantong ASI · Cooler bag',
+      },
+      parents_medical: {
+        title: 'Medis & perawatan orang tua',
+        info: 'Biaya medis, gigi, kebutuhan khusus dan perawat di Malaysia untuk orang tua atau kakek-nenek yang tinggal di sini, dengan surat keterangan dokter.',
+        examples: 'Pengobatan · Perawat · Dokter gigi · Panti jompo',
+      },
+      parents_medical_2027: {
+        title: 'Medis & perawatan orang tua',
+        info: 'Biaya medis, gigi, kebutuhan khusus dan perawat di Malaysia untuk orang tua atau kakek-nenek yang tinggal di sini. Pengobatan butuh surat keterangan dokter; biaya perawat tidak.',
+        examples: 'Pengobatan · Perawat · Dokter gigi · Panti jompo',
+      },
+      parents_checkup: {
+        title: 'Check-up & vaksin orang tua',
+        info: 'Pemeriksaan kesehatan lengkap dan vaksin untuk orang tua Anda. Berbagi batas orang tua.',
+        examples: 'Skrining kesehatan · Tes darah · Vaksin flu',
+      },
+      disability_equipment: {
+        title: 'Alat bantu disabilitas',
+        info: 'Alat bantu dasar untuk Anda, pasangan, anak atau orang tua penyandang disabilitas yang terdaftar di JKM. Kacamata tidak dihitung.',
+        examples: 'Kursi roda · Alat bantu dengar · Mesin dialisis',
+      },
+      education: {
+        title: 'Biaya pendidikan (sendiri)',
+        info: 'Biaya Anda sendiri di lembaga yang diakui untuk kursus hukum, akuntansi, keuangan Islam, teknik, kejuruan, sains atau teknologi, atau S2 atau S3 di bidang apa pun.',
+        examples: 'Sarjana · S2 · S3 · Kursus profesional',
+      },
+      education_2027: {
+        title: 'Biaya pendidikan (sendiri)',
+        info: 'Biaya Anda sendiri untuk kursus apa pun yang diakui, dari sertifikat sampai S3, di bidang apa pun.',
+        examples: 'Sertifikat · Sarjana · S2 · S3',
+      },
+      upskilling: {
+        title: 'Kursus peningkatan keterampilan',
+        info: 'Kursus peningkatan keterampilan yang diakui Departemen Pengembangan Keterampilan (JPK). Berbagi batas pendidikan.',
+        examples: 'Kursus JPK · Sertifikasi · Workshop',
+      },
+      education_tvet: {
+        title: 'Program TVET',
+        info: 'Program TVET yang diakui untuk Anda atau pasangan. Berbagi batas pendidikan.',
+        examples: 'Sertifikat kejuruan · Kursus teknik',
+      },
+      education_course: {
+        title: 'Kursus & les anak',
+        info: 'Kursus, pelatihan atau kelas yang tidak terkait pekerjaan untuk Anda atau pasangan, atau kelas atau les anak di bidang STEM, seni, bahasa atau agama. Berbagi batas pendidikan.',
+        examples: 'Kursus singkat · Kelas bahasa · Kelas coding · Les',
+      },
+      lifestyle: {
+        title: 'Gaya hidup',
+        info: 'Untuk Anda, pasangan atau anak: buku dan majalah, komputer, ponsel atau tablet yang tidak untuk usaha, tagihan internet atas nama Anda, dan kursus pengembangan diri yang Anda ikuti.',
+        examples: 'Buku · Ponsel & komputer · Internet · Kursus',
+      },
+      lifestyle_2027: {
+        title: 'Gaya hidup',
+        info: 'Untuk Anda, pasangan atau anak: buku dan majalah, komputer, ponsel atau tablet yang tidak untuk usaha, internet dan langganan aplikasi AI atas nama Anda, mengadopsi hewan peliharaan dari penampungan berlisensi, serta vaksin atau sterilisasi hewan peliharaan oleh dokter hewan.',
+        examples: 'Buku · Ponsel & komputer · Internet · Aplikasi AI · Hewan peliharaan',
+      },
+      sports: {
+        title: 'Olahraga',
+        info: 'Peralatan olahraga, sewa lapangan atau fasilitas, biaya pendaftaran lomba berlisensi, keanggotaan gym dan pelatihan, untuk Anda dan keluarga.',
+        examples: 'Gym · Sewa lapangan · Peralatan · Biaya lomba lari',
+      },
+      sports_shoes: {
+        title: 'Sepatu olahraga',
+        info: 'Sepatu olahraga untuk Anda atau keluarga. Berbagi batas olahraga.',
+        examples: 'Sepatu lari · Sepatu lapangan',
+      },
+      tourism: {
+        title: 'Wisata dalam negeri',
+        info: 'Tiket masuk atraksi di Malaysia (museum, taman hiburan, kebun binatang, taman nasional) dan program budaya atau seni. Hotel dan paket wisata tidak dihitung.',
+        examples: 'Museum · Taman hiburan · Kebun binatang · Taman nasional',
+      },
+      childcare: {
+        title: 'Biaya penitipan anak',
+        info: 'Biaya di TASKA atau TADIKA terdaftar untuk anak berusia 6 tahun atau kurang, atau tempat penitipan atau pusat transit terdaftar untuk anak berusia 12 tahun atau kurang. Pasangan yang melapor terpisah: hanya satu dari Anda yang mengklaim.',
+        examples: 'TASKA · TADIKA · Penitipan anak · Pusat transit',
+      },
+      sustainability: {
+        title: 'Pengisian EV & rumah hijau',
+        info: 'Membeli, memasang atau menyewa charger EV, atau langganan pengisian EV, untuk mobil Anda sendiri; pengompos atau penghancur sisa makanan; dan CCTV rumah. Bukan untuk keperluan usaha.',
+        examples: 'Charger EV · Paket pengisian · Pengompos · CCTV rumah',
+      },
+      home_loan_interest: {
+        title: 'Bunga KPR rumah pertama',
+        info: 'Untuk warga negara Malaysia: bunga pinjaman untuk rumah pertama Anda, dibeli dengan perjanjian yang ditandatangani pada 2025 sampai 2027. Tidak berlaku jika disewakan. Pakai laporan pinjaman dari bank Anda.',
+        examples: 'Laporan pinjaman',
+      },
+      business_income: {
+        title: 'Penghasilan usaha',
+        info: 'Yang dihasilkan usaha atau pekerjaan freelance Anda tahun ini.',
+        examples: 'Penjualan · Pembayaran klien · Komisi',
+      },
+      business_expense: {
+        title: 'Pengeluaran usaha',
+        info: 'Biaya yang sepenuhnya dan semata-mata untuk usaha. Pengeluaran pribadi dan modal tidak dihitung.',
+        examples: 'Perlengkapan · Software · Iklan · Kurir',
+      },
+      rental_income: {
+        title: 'Penghasilan sewa',
+        info: 'Sewa yang diterima tahun ini.',
+        examples: 'Sewa bulanan',
+      },
+      rental_expense: {
+        title: 'Pengeluaran sewa',
+        info: 'Pajak daerah, pajak tanah, asuransi kebakaran, bunga pinjaman, perbaikan dan biaya penagihan sewa. Biaya penyewaan pertama dan renovasi tidak dihitung.',
+        examples: 'Pajak daerah · Pajak tanah · Asuransi · Perbaikan',
+      },
+      donations: {
+        title: 'Donasi ke badan yang disetujui',
+        info: 'Pemberian kepada lembaga amal yang disetujui, proyek olahraga atau nasional yang disetujui, dan wakaf, dengan kwitansi resmi. Totalnya dihitung sampai 10% penghasilan Anda.',
+        examples: 'Lembaga amal resmi · Wakaf · Badan olahraga',
+      },
+      donations_government: {
+        title: 'Pemberian kepada pemerintah',
+        info: 'Pemberian tunai kepada pemerintah federal, pemerintah negara bagian atau pemerintah daerah, dengan kwitansi resmi. Dihitung penuh.',
+        examples: 'Dana pemerintah · Dana negara bagian · Dewan lokal',
+      },
+      zakat: {
+        title: 'Zakat & fitrah',
+        info: 'Zakat dan fitrah yang dibayar tahun ini mengurangi pajak itu sendiri, sampai sebesar pajaknya.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Penghasilan kerja',
+        info: 'Keringanan otomatis atas penghasilan kerja (gaji atau usaha), berdasarkan usia dan disabilitas. Maksimal sebesar penghasilan kerja Anda.',
+      },
+      sg_spouse: {
+        title: 'Pasangan',
+        info: 'Untuk menanggung pasangan sah secara hukum dengan penghasilan tahunan tidak lebih dari S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Pasangan (disabilitas)',
+        info: 'Untuk menanggung pasangan penyandang disabilitas fisik atau mental. Tidak ada batas penghasilan.',
+      },
+      sg_children: {
+        title: 'Anak memenuhi syarat & disabilitas',
+        info: 'S$4,000 per anak yang memenuhi syarat (belum menikah, di bawah 16 atau sekolah penuh waktu, penghasilan S$8,000 atau kurang) dan S$7,500 per anak penyandang disabilitas. Bisa dibagi dengan pasangan.',
+      },
+      sg_wmcr: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Keringanan nominal tetap untuk anak Warga Negara Singapura yang lahir atau diadopsi mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Total WMCR dibatasi maksimal 100% dari penghasilan kerja Anda, dan gabungan QCR/HCR serta WMCR maksimal S$50,000 per anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Persentase dari penghasilan kerja Anda untuk anak Warga Negara Singapura yang lahir atau diadopsi sebelum 1 Jan 2024: 15% (ke-1), 20% (ke-2), 25% (ke-3+), total maksimal 100% dan S$50,000 per anak bersama QCR/HCR. Tambahkan penghasilan Anda untuk menghitungnya.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Keringanan anak ibu bekerja',
+        info: 'Menggabungkan keringanan persentase (15% / 20% / 25% dari penghasilan kerja) untuk anak Warga Negara Singapura yang lahir sebelum 2024 dengan nominal tetap (S$8,000 / S$10,000 / S$12,000) untuk anak yang lahir mulai 2024. Total dibatasi 100% dari penghasilan kerja Anda dan S$50,000 per anak bersama QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Pengasuh kakek-nenek',
+        info: 'S$3,000 untuk ibu bekerja yang orang tua, kakek-nenek, mertua, atau kakek-nenek mertuanya di Singapura mengasuh anak Warga Negara Singapura berusia 12 tahun atau kurang (atau disabilitas) dan berpenghasilan S$8,000 atau kurang.',
+      },
+      sg_parents: {
+        title: 'Keringanan orang tua',
+        info: 'Untuk menanggung hingga 2 orang tua, mertua, kakek-nenek, atau kakek-nenek mertua yang memenuhi syarat dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika disabilitas).',
+      },
+      sg_disabled_siblings: {
+        title: 'Keringanan saudara (disabilitas)',
+        info: 'S$5,500 untuk setiap saudara kandung atau ipar penyandang disabilitas fisik atau mental di Singapura yang Anda nafkahi. Jika tidak tinggal bersama Anda, Anda harus telah mengeluarkan setidaknya S$2,000 untuk menafkahi mereka.',
+      },
+      sg_nsman: {
+        title: 'Keringanan NSman',
+        info: 'Diberikan otomatis oleh IRAS dari catatan MINDEF, SPF atau SCDF: S$1,500 hingga S$5,000 untuk NSman sendiri, atau S$750 untuk Istri atau Orang Tua NSman (mana yang lebih tinggi).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (karyawan)',
+        info: 'Iuran wajib CPF karyawan atas Upah Biasa dan Tambahan hingga batas gaji CPF resmi (S$102,000 per tahun). Masuk otomatis jika pemberi kerja mengikuti AIS.',
+        examples: 'IR8A · Laporan CPF · Slip gaji',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (wiraswasta)',
+        info: 'Keringanan penuh atas iuran wajib MediSave, ditambah iuran CPF sukarela yang dibatasi nilai terendah antara iuran aktual, 37% Penghasilan Dagang Bersih, atau S$37,740.',
+        examples: 'Laporan CPF · Pembayaran MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Top-up tunai CPF (diri sendiri)',
+        info: 'Top-up tunai ke Special, Retirement, atau MediSave Account Anda sebelum 31 Desember, maksimal S$8,000. Top-up yang dipadankan MRSS atau MMSS tidak memenuhi syarat.',
+        examples: 'Top-up RSTU · Top-up MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Top-up tunai CPF (keluarga)',
+        info: 'Top-up tunai untuk orang tua, kakek-nenek, mertua, kakek-nenek mertua, pasangan, atau saudara sebelum 31 Desember, maksimal S$8,000. Penghasilan pasangan atau saudara maksimal S$8,000 (kecuali disabilitas). Top-up yang dipadankan MRSS/MMSS tidak memenuhi syarat.',
+        examples: 'Top-up RA orang tua · Top-up MediSave keluarga',
+      },
+      sg_srs: {
+        title: 'Iuran SRS',
+        info: 'Iuran sukarela ke rekening Supplementary Retirement Scheme (SRS) Anda (DBS, OCBC, atau UOB) sebelum 31 Desember. Maksimal S$15,300 untuk Warga Negara dan PR, atau S$35,700 untuk warga asing.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Asuransi jiwa',
+        info: 'Premi yang dibayar untuk polis asuransi jiwa Anda sendiri atau pasangan, hanya jika CPF wajib karyawan atau wiraswasta Anda di bawah S$5,000. Dibatasi nilai terendah antara S$5,000 dikurangi CPF, 7% nilai pertanggungan, atau premi yang dibayar.',
+        examples: 'Asuransi jiwa berjangka · Polis seumur hidup',
+      },
+      sg_employment_expense: {
+        title: 'Pengeluaran kerja',
+        info: 'Pengeluaran yang tidak diganti dan sepenuhnya serta khusus untuk pekerjaan Anda, seperti iuran wajib organisasi profesi atau tambahan listrik/air akibat kewajiban bekerja dari rumah. Iuran serikat pekerja tidak termasuk.',
+        examples: 'Langganan profesi · Utilitas kerja dari rumah',
+      },
+      sg_rental_expense: {
+        title: 'Pengeluaran sewa',
+        info: 'Klaim biaya sewa anggapan 15% dari IRAS ditambah bunga KPR aktual, atau klaim pengeluaran aktual yang diperbolehkan (pajak properti, asuransi kebakaran, perbaikan, komisi agen, dan bunga KPR).',
+        examples: 'Bunga KPR · Pajak properti · Perbaikan · Komisi agen',
+      },
+      sg_donations: {
+        title: 'Donasi (pengurangan 250%)',
+        info: 'Donasi tunai ke Institutions of a Public Character (IPC) yang disetujui atau Pemerintah Singapura memberi pengurangan pajak 250% (2,5x donasi Anda) dan tidak masuk batas keringanan S$80,000. Kelebihan pengurangan dapat dibawa hingga 5 tahun.',
+        examples: 'IPC resmi · Community Chest · Lembaga amal terverifikasi',
+      },
+      sg_ptr: {
+        title: 'Rebat pajak orang tua',
+        info: 'Saldo Parenthood Tax Rebate (PTR) Anda yang tersedia dari myTax Portal (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Mengurangi pajak Anda dolar per dolar; saldo tersisa dibawa ke tahun berikutnya.',
+        examples: 'Saldo PTR myTax Portal',
+      },
+    },
+    more_reliefs: 'Keringanan lainnya ({{count}})',
+    shared_title: 'Keringanan Pajak bersifat pribadi',
+    shared_message:
+      'Profil pajak berisi penghasilan Anda, jadi tersimpan di buku pribadi Anda. Buka buku itu untuk memakai Keringanan Pajak.',
+    snap_title: 'Kwitansi untuk {{name}}',
+    snap_receipt: 'Foto kwitansi',
+    filed_badge: 'Dilaporkan',
+    switcher: {
+      to_file: 'Belum dilaporkan',
+      filed: 'Dilaporkan',
+    },
+    guide: {
+      my_sign_in:
+        'Masuk ke MyTax dengan nomor IC Anda. Pertama kali? Ajukan sertifikat digital di MyTax: e-KYC di aplikasi MyTax, atau e-CP55D di web.',
+      my_open_form: 'Buka e-Filing dan pilih e-{{form}} untuk YA{{year}}.',
+      my_income: 'Isi penghasilan Anda dari EA form, dan pembukuan usaha Anda untuk Form B.',
+      my_reliefs:
+        'Masukkan setiap keringanan, donasi, dan zakat dari ringkasan pelaporan di bawah.',
+      my_submit:
+        'Bandingkan pajak yang dihitung LHDN dengan perkiraan Anda di sini, lalu tanda tangani dan kirim.',
+      my_pay:
+        'Bayar sisa pajak sebelum jatuh tempo. Pengembalian masuk ke rekening bank di profil MyTax Anda.',
+      my_keep: 'Simpan tanda terima, lalu tandai SPT ini sudah dilaporkan.',
+      sg_sign_in: 'Masuk ke myTax Portal dengan Singpass.',
+      sg_open_form:
+        'Buka Individuals, lalu File Income Tax Return (Form {{form}}) untuk YA{{ya}}, atau cek apakah Anda masuk No-Filing Service.',
+      sg_income:
+        'Periksa penghasilan kerja dan CPF yang terisi otomatis, lalu masukkan penghasilan usaha, sewa, atau penghasilan kena pajak lainnya.',
+      sg_reliefs:
+        'Tinjau keringanan dan donasi yang sudah terisi (top-up CPF, SRS, NSman, dan donasi IPC), lalu tambahkan klaim yang belum masuk dari ringkasan di bawah.',
+      sg_submit:
+        'Pastikan total keringanan Anda (maksimal S$80,000) lalu kirim YA{{ya}} sebelum 18 April (15 April untuk pelaporan kertas).',
+      sg_pay:
+        'Tunggu Notice of Assessment (NOA) Anda, lalu bayar sekaligus dalam satu bulan atau lewat cicilan GIRO 12 bulan tanpa bunga.',
+      sg_keep: 'Simpan Acknowledgement Receipt Anda, lalu tandai SPT ini sudah dilaporkan.',
+    },
+    reminders: {
+      toggle: 'Pengingat',
+      toggle_info:
+        'Sebelum SPT jatuh tempo, sebelum tiap cicilan, saat pelaporan dibuka, dan di Desember agar bisa mengklaim sebelum tahun berakhir.',
+      year_end_title: 'Klaim sebelum tahun berakhir',
+      year_end_body:
+        'Keringanan {{year}} Anda menghitung yang dibayar sampai 31 Desember. Lihat yang masih bisa diklaim.',
+      season_title: 'Saatnya melaporkan {{year}}',
+      season_body: 'Pelaporan sudah dibuka. Ringkasan dan daftar periksa Anda siap.',
+      due_title: 'Form {{form}} jatuh tempo {{date}}',
+      due_body: 'Laporkan SPT {{year}} milik {{name}} sebelum batas waktu.',
+      deadline_body: 'Bayar tepat waktu agar terhindar dari denda.',
+    },
   },
   items: {
     title: 'Barang',
@@ -3527,8 +4336,7 @@ const id = {
     share_toggle: 'Bagikan buku ini',
     share_toggle_caption: 'Undang hingga {{max}} orang. Mereka tidak perlu Pro.',
     needs_cloud_sync: 'Nyalakan Cloud Sync untuk membagikan buku.',
-    has_shared_albums:
-      'Buku ini memiliki album bersama. Hentikan berbagi album itu terlebih dahulu.',
+    has_shared_albums: 'Buku ini memiliki grup. Keluar dari grup itu atau akhiri terlebih dahulu.',
     limit_reached: 'Untuk saat ini Anda bisa membagikan hingga {{max}} buku.',
     share_failed:
       'Buku sudah dibuat, tetapi berbagi belum dimulai. Coba lagi dari halaman Berbagi buku itu.',
@@ -3712,8 +4520,6 @@ const id = {
     history_failed: 'Tidak dicatat',
     history_error: 'Tidak dapat memuat riwayat notifikasi.',
     test_scan_failed_title: 'Notifikasi uji tidak dapat dicatat',
-    test_scan_failed:
-      'Notifikasi masuk, tetapi jumlah atau akun tidak terbaca. Periksa akun yang Anda pilih dan coba lagi.',
     account_hint:
       'Notifikasi masuk ke peninjauan. Pilih Pemasukan, Pengeluaran, atau Abaikan untuk akun yang Anda pilih.',
     title: 'Notifikasi',
@@ -3768,9 +4574,34 @@ const id = {
     test_success: 'Berhasil. Money2Time bisa membaca notifikasi pembayaran Anda.',
     test_would_log: '%{amount} akan diajukan untuk ditinjau di %{account}.',
     test_would_log_no_category: '%{amount} akan diajukan untuk ditinjau di %{account}.',
-    test_timeout_title: 'Tidak ada notifikasi masuk',
-    test_timeout_body:
-      'Pastikan akses notifikasi aktif, lalu coba lagi. Beberapa ponsel juga perlu penggunaan baterai Money2Time diatur ke Tidak dibatasi.',
+    test_try_again: 'Coba lagi',
+    test_failed_access_title: 'Akses notifikasi nonaktif',
+    test_failed_access_body:
+      'Money2Time hanya bisa membaca notifikasi pembayaranmu jika akses notifikasi aktif. Aktifkan, lalu coba lagi.',
+    test_failed_blocked_title: 'Notifikasi Money2Time nonaktif',
+    test_failed_blocked_body:
+      'Pengujian ini berupa notifikasi dari Money2Time, jadi tidak bisa ditampilkan. Aktifkan notifikasi untuk Money2Time, lalu coba lagi.',
+    test_failed_post_title: 'Notifikasi pengujian tidak dapat dikirim. Coba lagi.',
+    test_failed_missed_title: 'Pengujian tidak sampai ke Money2Time',
+    test_failed_missed_body:
+      'Ponselmu menampilkannya tetapi tidak meneruskannya. Money2Time sedang menyambung ulang. Periksa pengaturan ini, lalu coba lagi.',
+    test_failed_dropped_body:
+      'Money2Time menerimanya tetapi tidak bisa menyimpannya. Coba lagi, dan periksa pengaturan ini jika terus terjadi.',
+    test_failed_no_account_title: 'Pilih akun untuk aplikasimu',
+    test_failed_no_account_body:
+      'Pengujian sudah sampai, tetapi tidak ada aplikasimu yang membayar dari akun yang bisa dimasuki Money2Time.',
+    test_failed_read_body:
+      'Notifikasi sudah sampai, tetapi jumlahnya tidak bisa dibaca. Coba lagi.',
+    test_failed_hidden_title: 'Ponselmu menyembunyikan teks pengujian',
+    test_failed_hidden_body:
+      'Notifikasi sampai ke Money2Time dengan kata-kata yang berbeda, sehingga jumlahnya tidak bisa dibaca. Ponselmu mungkin menyembunyikan isi notifikasi dari aplikasi lain.',
+    test_fix_access: 'Akses notifikasi',
+    test_fix_access_on: 'Aktif. Jika pengujian terus gagal, matikan lalu aktifkan lagi.',
+    test_fix_notifications: 'Notifikasi untuk Money2Time',
+    test_fix_battery: 'Baterai dan peluncuran otomatis',
+    test_fix_battery_detail: 'Atur penggunaan baterai Money2Time ke Tidak dibatasi.',
+    test_fix_battery_coloros:
+      'Di Penggunaan baterai, aktifkan Izinkan aktivitas latar belakang dan Izinkan peluncuran otomatis.',
     source_enabled_hint: 'Jika nonaktif, notifikasinya diabaikan.',
     source_missing: 'Sumber ini sudah dihapus.',
     source_remove_title: 'Hapus %{app}?',

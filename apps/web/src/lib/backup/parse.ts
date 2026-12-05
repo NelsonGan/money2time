@@ -28,6 +28,8 @@ const TABLES: (keyof BackupTables)[] = [
   "items",
   "monthly_budgets",
   "monthly_budget_categories",
+  "tax_profiles",
+  "tax_claims",
 ];
 
 /**

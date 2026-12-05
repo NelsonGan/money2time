@@ -29,6 +29,13 @@ function versionFromFilePath(path: string) {
   return Number(match[1]);
 }
 
+/**
+ * Every migration, by its file name, whose module is only evaluated when the
+ * migration runs. A launch on an up-to-date database runs none of them, and
+ * evaluating all of them (a hundred modules) was a visible share of every
+ * launch. `__tests__/db/migrationFiles.test.ts` checks that each file declares
+ * the version and name its file name gives.
+ */
 function loadMigrations(): readonly DbMigration[] {
   const context = (require as RequireWithContext).context(
     '.',
@@ -38,21 +45,25 @@ function loadMigrations(): readonly DbMigration[] {
 
   return context
     .keys()
-    .map((path: string) => {
-      const module = context<{ default?: DbMigration }>(path);
-      const migration = module.default;
-      if (!migration) {
-        throw new Error(`Migration "${path}" must export a default DbMigration`);
-      }
-
+    .map((path: string): DbMigration => {
       const expectedVersion = versionFromFilePath(path);
-      if (migration.version !== expectedVersion) {
-        throw new Error(
-          `Migration "${path}" has version ${migration.version}, expected ${expectedVersion}.`,
-        );
-      }
-
-      return migration;
+      const name = path.replace(/^\.\//, '').replace(/\.(ts|js)$/i, '');
+      return {
+        version: expectedVersion,
+        name,
+        up(db) {
+          const migration = context<{ default?: DbMigration }>(path).default;
+          if (!migration) {
+            throw new Error(`Migration "${path}" must export a default DbMigration`);
+          }
+          if (migration.version !== expectedVersion) {
+            throw new Error(
+              `Migration "${path}" has version ${migration.version}, expected ${expectedVersion}.`,
+            );
+          }
+          migration.up(db);
+        },
+      };
     })
     .sort((a: DbMigration, b: DbMigration) => a.version - b.version);
 }

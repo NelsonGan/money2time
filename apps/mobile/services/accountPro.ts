@@ -1,5 +1,4 @@
-// Pro through the Cloud Sync account. See README.md > Cloud Sync > Pro on
-// every signed-in phone.
+// Pro through the Cloud Sync account.
 //
 // Each install has its own RevenueCat App User ID, so a purchase on one phone
 // does not make another phone Pro, and a store Restore on a second phone moves
@@ -98,4 +97,21 @@ export function clearAccountPro(): void {
   answer = null;
   AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined);
   if (had) notify();
+}
+
+const checkListeners = new Set<() => void>();
+
+/**
+ * Asks the signed-in account's Pro again now (CloudSyncContext listens). For
+ * when the app counts this phone as Pro and a Worker just disagreed: the
+ * answer may be out of date, and a check every 30 minutes would leave the
+ * phone stuck between the two.
+ */
+export function requestAccountProCheck(): void {
+  for (const listener of checkListeners) listener();
+}
+
+export function onAccountProCheckRequested(listener: () => void): () => void {
+  checkListeners.add(listener);
+  return () => checkListeners.delete(listener);
 }

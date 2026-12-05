@@ -39,7 +39,7 @@ interface MemberPickerSheetProps {
  * off in one list over the bill, so the rows under it never move while the
  * user chooses and a long list of members stays easy to go through. The user
  * is always on it. Nothing is typed: a shared album's bills are split only
- * with its members (README: Album members and shared albums).
+ * with its members.
  */
 export function MemberPickerSheet({
   visible,

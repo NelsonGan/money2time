@@ -3,7 +3,7 @@
 // reinstall would find the old Cloud Sync session and Web Dashboard links and
 // carry on with them on a phone that no longer has the data they were for.
 // A new install (`initializeDatabase().isNewInstall`) forgets them before
-// anything reads the keychain; see README.md > Cloud Sync.
+// anything reads the keychain.
 
 let forgetting: Promise<void> = Promise.resolve();
 

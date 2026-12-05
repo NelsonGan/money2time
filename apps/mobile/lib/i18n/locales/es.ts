@@ -96,6 +96,7 @@ const es = {
     limit_title: 'Límite de escaneos alcanzado',
     limit_body:
       'Has alcanzado tu límite mensual de {{count}} escaneos de recibos. Contáctanos si necesitas un límite mayor.',
+    pro_unconfirmed_title: 'No se pudo confirmar Pro, reinténtalo',
     review_ready_title: 'Recibo listo para revisar',
     review_ready_hint: 'Toca para revisar y guardar',
     logged_title: 'Gasto registrado',
@@ -127,6 +128,7 @@ const es = {
     tab_reimbursements: 'Reembolsos',
     tab_receipts: 'Recibos',
     tab_settle_up: 'Saldos',
+    tab_tax_relief: 'Desgravaciones',
     tab_instalments: 'Pagos a plazos',
     tab_calendar: 'Calendario',
     tab_accounts: 'Cuentas',
@@ -179,6 +181,20 @@ const es = {
     reset_action: 'Eliminar y cambiar',
   },
   news: {
+    tax_relief: {
+      title: 'Desgravaciones: Malasia y Singapur',
+      overview: {
+        title: 'Controla tus desgravaciones en Malasia y Singapur',
+        body: 'Lleva el control de lo que puedes deducir en tu declaración de impuestos en Malasia o Singapur. Vincula gastos a cada deducción, guarda los recibos y sigue una lista de verificación al declarar. Encuentra Desgravaciones en Ajustes. Las estimaciones y los resúmenes forman parte de Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Los álbumes compartidos ahora son Grupos',
+      groups: {
+        title: 'Los álbumes compartidos ahora son Grupos',
+        body: 'Los álbumes que compartes con amigos ahora tienen su propia pestaña Grupos, junto a Álbumes. Toca + en Grupos para crear uno con amigos, o + en Álbumes para un álbum solo tuyo. Los amigos sin la app ahora se unen en groups.money2time.com, y los enlaces de invitación antiguos siguen funcionando.',
+      },
+    },
     location_tagging: {
       title: 'Etiqueta transacciones con lugares',
       locations: {
@@ -187,10 +203,10 @@ const es = {
       },
     },
     split_bills_album_icons: {
-      title: 'Álbumes compartidos y gastos divididos',
+      title: 'Grupos y gastos divididos',
       sharedAlbums: {
-        title: 'Comparte un álbum de viaje con amigos',
-        body: '¿Te vas de viaje? En Nuevo álbum, activa Dividir con amigos y envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en album.money2time.com.',
+        title: 'Divide un viaje con amigos en un grupo',
+        body: '¿Te vas de viaje? En Álbumes, abre Grupos y toca + para crear uno, y luego envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en groups.money2time.com.',
       },
       friendPaid: {
         title: 'Divide un gasto que pagó un amigo',
@@ -520,6 +536,8 @@ const es = {
       open_settle_up: 'Abrir Saldos',
       open_scan_receipt: 'Escanear recibos',
       open_albums: 'Abrir Álbumes',
+      open_groups: 'Abrir Grupos',
+      open_tax_relief: 'Abrir Desgravaciones fiscales',
       open_share_earn: 'Consigue Pro gratis',
       open_quick_entry_settings: 'Abrir ajustes de Entrada rápida',
       open_auto_log: 'Configurar automatizaciones',
@@ -1126,7 +1144,7 @@ const es = {
         me_label: 'Yo',
         person_placeholder: 'Nombre del amigo',
         choose_member: 'Elige un miembro',
-        no_members: 'Nadie se ha unido a este álbum todavía',
+        no_members: 'Nadie se ha unido a este grupo todavía',
         members_on_bill: '{{count}} de {{total}} personas',
         search_members: 'Buscar miembros',
         sum_match: '{{sum}} de {{total}}',
@@ -1625,11 +1643,11 @@ const es = {
     account_signed_out: 'Sin iniciar sesión',
     account_signed_in_a11y: 'Sesión iniciada como {{email}}',
     account_sign_in_prompt:
-      'Inicia sesión para compartir álbumes y unirte a libros compartidos. Tus datos se quedan en este teléfono hasta que actives Cloud Sync.',
+      'Inicia sesión para crear grupos y unirte a libros compartidos. Tus datos se quedan en este teléfono hasta que actives Cloud Sync.',
     account_faq: {
       what: {
         q: '¿Qué hace iniciar sesión?',
-        a: 'Te da una cuenta para compartir álbumes y unirte a libros que otros comparten contigo. Tus datos se quedan en este teléfono.',
+        a: 'Te da una cuenta para crear grupos y unirte a libros que otros comparten contigo. Tus datos se quedan en este teléfono.',
       },
       sync: {
         q: '¿Iniciar sesión sincroniza mis datos?',
@@ -1637,7 +1655,7 @@ const es = {
       },
       pro: {
         q: '¿Necesito Pro para iniciar sesión?',
-        a: 'No. Iniciar sesión, compartir álbumes y unirte a libros compartidos es gratis. Pro sirve para sincronizar tus propios datos y compartir un libro.',
+        a: 'No. Iniciar sesión, crear grupos y unirte a libros compartidos es gratis. Pro sirve para sincronizar tus propios datos y compartir un libro.',
       },
       shared_pro: {
         q: '¿Un libro compartido necesita Pro?',
@@ -1899,6 +1917,7 @@ const es = {
       column_interval: 'Intervalo',
       column_next_run: 'Próxima ejecución',
       column_end_date: 'Fecha de fin',
+      column_receipt: 'Recibo',
       column_active: 'Activo',
       value_yes: 'Sí',
       value_no: 'No',
@@ -2291,6 +2310,8 @@ const es = {
     edit_account: 'Editar cuenta',
     account_name: 'Nombre de la cuenta',
     account_name_placeholder: 'Billetera diaria',
+    note_label: 'Nota',
+    note_placeholder: 'Opcional, p. ej. de quién es la cuenta',
     account_group: 'Grupo de cuentas',
     include_in_totals: 'Incluir en totales',
     include_in_totals_hint: 'Las cuentas ocultas se excluyen del saldo total.',
@@ -2303,6 +2324,8 @@ const es = {
     archive_action: 'Archivar cuenta',
     archive_hint:
       'La oculta de tus cuentas y de los selectores de cuenta. Sus transacciones se conservan y sus movimientos recurrentes se pausan.',
+    hide_net_assets: 'Ocultar patrimonio neto',
+    show_net_assets: 'Mostrar patrimonio neto',
     show_balances: 'Mostrar saldos',
     type: 'Tipo',
     statement_day: 'Día de corte',
@@ -2414,9 +2437,17 @@ const es = {
     limit_live_earnings_auto_start:
       'Iniciar el reloj según un horario es una función Pro. Mejora y tu turno empezará solo. Iniciarlo a mano siempre es gratis.',
     limit_album_categories:
-      'Cambiar las categorías de un álbum compartido es una función Pro. Mejora para renombrarlas, añadirlas o quitarlas para todos en el álbum.',
+      'Cambiar las categorías de un grupo es una función Pro. Mejora para renombrarlas, añadirlas o quitarlas para todos en el grupo.',
     limit_reimbursements:
       'El seguimiento de reembolsos es una función Pro. Mejora tu plan para marcar gastos que vas a recuperar.',
+    limit_tax_profiles:
+      'En el plan gratuito puedes tener {{count}} perfil fiscal. Mejora a Pro para tu cónyuge y otros años.',
+    limit_tax_claims:
+      'En el plan gratuito puedes deducir {{count}} transacciones. Mejora a Pro para deducirlas todas.',
+    limit_tax_estimate:
+      'Tu devolución estimada es una función Pro. Mejora para ver lo que recuperas.',
+    limit_tax_summary:
+      'El resumen de la declaración es una función Pro. Mejora para copiarlo en e-Filing.',
     limit_subcurrencies:
       'Puedes añadir {{count}} subdivisa en el plan gratuito. Cambia a Pro para multidivisa ilimitada.',
     upgrade: 'Actualizar a Pro',
@@ -2695,6 +2726,10 @@ const es = {
       label: 'Alertas de cargos automáticos',
       description: 'Recibe notificaciones cuando se creen movimientos recurrentes automáticamente.',
     },
+    bill_due: {
+      label: 'Vencimiento de tarjeta',
+      description: 'Un recordatorio el día antes de que venza el pago de una tarjeta de crédito.',
+    },
     weekly_review: {
       title: 'Revisión semanal',
       label: 'Revisión semanal',
@@ -2748,6 +2783,8 @@ const es = {
       recurring_body: 'Tu movimiento recurrente se registró automáticamente.',
       recurring_body_with_hours:
         'Registrado automáticamente. Eso equivale a {{hours}} de tu trabajo.',
+      bill_due_title: 'El pago de {{name}} vence mañana',
+      bill_due_body: 'Paga {{amount}} antes del {{date}}.',
       live_earnings_title: '¿Listo para fichar?',
       live_earnings_body: 'Toca para iniciar tu reloj de ganancias en directo.',
       live_earnings_started_title: 'Ganancias en directo iniciadas',
@@ -3043,11 +3080,14 @@ const es = {
       empty_message: 'Añade una ubicación a un álbum para verlo en el globo y el mapa.',
     },
     title: 'Álbumes',
+    tab_groups: 'Grupos',
     active_label: 'Añadir nuevas transacciones a',
-    active_sheet_title: 'Viaje activo',
-    active_none: 'Ninguno',
+    auto_add_title: 'Añadir nuevas transacciones automáticamente',
+    auto_add_off: 'Desactivado',
+    auto_add_search: 'Buscar álbumes y grupos',
+    auto_add_no_matches: 'Ningún álbum ni grupo coincide.',
     active_badge: 'Activo',
-    synced_badge: 'Compartido',
+    synced_badge: 'Grupo',
     change_cover: 'Cambiar portada',
     edit_details_title: 'Editar viaje',
     start_date: 'Fecha de inicio',
@@ -3062,7 +3102,7 @@ const es = {
     transactions_selected: '{{count}} seleccionadas',
     transaction_count: '{{count}} transacciones',
     empty_title: 'Aún no hay álbumes',
-    empty_message: 'Agrupa las transacciones de un viaje o evento en un álbum.',
+    empty_message: 'Guarda juntas en un álbum las transacciones de un viaje o evento.',
     edit_transactions_title: 'Editar transacciones',
     add_transactions_title: 'Añadir transacciones',
     remove_from_album: 'Quitar del álbum',
@@ -3078,12 +3118,11 @@ const es = {
     delete_body:
       'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el álbum tal como está, archívalo en su lugar.',
     delete_body_member:
-      'Sales del álbum y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el álbum y sus cuentas. Para seguir en él, archívalo en su lugar.',
+      'Sales del grupo y se elimina de este teléfono. Tus transacciones se conservan en tus propias categorías, y los demás conservan el grupo y sus cuentas. Para seguir en él, archívalo en su lugar.',
     delete_body_owner:
       'Esto también lo termina para todos: los demás lo conservan en Archivados tal como está ahora, y nadie puede cambiar sus cuentas. Tus transacciones se conservan en tus propias categorías. Para que siga, archívalo en su lugar.',
     delete_body_ended:
-      'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el álbum.',
-    deleting: 'Eliminando álbum…',
+      'Se elimina de este teléfono y tus transacciones vuelven a sus propias categorías. Los demás conservan el grupo.',
     cover_permission_title: 'Se necesita acceso a fotos',
     cover_permission_body: 'Permite el acceso a fotos para elegir una imagen de portada.',
     people: {
@@ -3094,25 +3133,34 @@ const es = {
       left: 'Salió',
       unnamed: 'Amigo',
       name_taken: 'Alguien aquí ya tiene ese nombre.',
-      remove_joined_title: '¿Quitar a {{name}} del álbum?',
+      remove_joined_title: '¿Quitar a {{name}} del grupo?',
       remove_joined_message:
-        'Dejará de recibir las cuentas de este álbum. Las cuentas en las que aparece se quedan.',
+        'Dejará de recibir las cuentas de este grupo. Las cuentas en las que aparece se quedan.',
     },
     share: {
-      row: 'Dividir con amigos',
-      caption: 'Todos ven las cuentas y quién debe a quién.',
       link_note: 'Funciona durante 24 horas. Cualquiera que lo tenga puede unirse.',
-      leave: 'Salir del álbum',
+      leave: 'Salir del grupo',
       leave_title: '¿Salir de {{name}}?',
       leave_message:
-        'Pasa a Archivados y deja de actualizarse. Conservas tus transacciones, y los demás conservan el álbum y sus cuentas.',
-      end: 'Terminar álbum',
+        'Pasa a Archivados y deja de actualizarse. Conservas tus transacciones, y los demás conservan el grupo y sus cuentas.',
+      end: 'Terminar grupo',
       end_title: '¿Terminar {{name}} para todos?',
       end_message:
-        'Nadie podrá añadir ni cambiar sus cuentas. Todos conservan el álbum en Archivados, con sus transacciones y saldos tal como están.',
-      limit: 'Puedes compartir hasta {{max}} álbumes a la vez.',
-      full: 'Pueden unirse hasta {{max}} personas a un álbum.',
-      sign_in: 'Inicia sesión para compartir este álbum.',
+        'Nadie podrá añadir ni cambiar sus cuentas. Todos conservan el grupo en Archivados, con sus transacciones y saldos tal como están.',
+      limit: 'Puedes tener hasta {{max}} grupos a la vez.',
+      full: 'Pueden unirse hasta {{max}} personas a un grupo.',
+    },
+    groups: {
+      create_title: 'Nuevo grupo',
+      name_label: 'Nombre del grupo',
+      name_placeholder: 'ej. Bali con amigos',
+      empty_title: 'Aún no hay grupos',
+      empty_message: 'Divide un viaje con amigos. Todos añaden gastos y ven quién debe a quién.',
+      sign_in: 'Inicia sesión para crear un grupo.',
+      delete_title: '¿Eliminar grupo?',
+      delete_body:
+        'Tus transacciones se conservan y vuelven a sus propias categorías. Para conservar el grupo tal como está, archívalo en su lugar.',
+      deleting: 'Eliminando grupo…',
     },
     archive: {
       action: 'Archivar',
@@ -3123,7 +3171,7 @@ const es = {
     ended: {
       label: 'Ya no se comparte',
       title: 'Ya no se comparte',
-      body: 'Saliste de este álbum, se dejó de compartir o cerraste sesión. Se conserva tal como estaba, con tus transacciones, y ya no se actualiza. Inicia sesión de nuevo o vuelve a unirte para recuperarlo.',
+      body: 'Saliste de este grupo, terminó o cerraste sesión. Se conserva tal como estaba, con tus transacciones, y ya no se actualiza. Inicia sesión de nuevo o vuelve a unirte para recuperarlo.',
     },
     balances: {
       tab: 'Saldos',
@@ -3142,21 +3190,19 @@ const es = {
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
     join: {
-      title: 'Álbum compartido',
-      own: 'Este es uno de tus propios álbumes.',
-      already: 'Ya estás en este álbum.',
-      main_shared:
-        'Tu libro principal está compartido, así que no puede contener un álbum compartido.',
-      unavailable: 'Los álbumes compartidos aún no están disponibles en esta versión.',
-      full: 'Este álbum está lleno. Pide a su propietario que haga sitio.',
+      title: 'Grupo',
+      own: 'Este es uno de tus propios grupos.',
+      already: 'Ya estás en este grupo.',
+      main_shared: 'Tu libro principal está compartido, así que no puede contener un grupo.',
+      unavailable: 'Los grupos aún no están disponibles en esta versión.',
+      full: 'Este grupo está lleno. Pide a su propietario que haga sitio.',
     },
     bill: {
-      delete_shared:
-        'Esta cuenta está en un álbum compartido. Si la eliminas, se quita para todos.',
+      delete_shared: 'Esta cuenta está en un grupo. Si la eliminas, se quita para todos.',
       delete_shared_paid:
-        'Esta cuenta está en un álbum compartido y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',
-      remove_shared: 'Esta cuenta está en un álbum compartido. Se quitará para todos los demás.',
-      shared_album: 'Álbum compartido',
+        'Esta cuenta está en un grupo y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',
+      remove_shared: 'Esta cuenta está en un grupo. Se quitará para todos los demás.',
+      shared_album: 'Grupo',
       paid_total: '{{name}} pagó {{amount}}',
       you_paid_total: 'Pagaste {{amount}}',
       borrowed_tag: 'Te prestaron',
@@ -3167,9 +3213,9 @@ const es = {
         'Los pagos se mantienen. Si una parte queda por debajo de lo ya pagado, habrá que devolver la diferencia.',
     },
     write: {
-      not_member: 'Ya no estás en este álbum, así que no puedes cambiarlo.',
-      signed_out: 'Vuelve a iniciar sesión para cambiar este álbum.',
-      failed: 'No se pudo guardar el cambio en este álbum. Inténtalo de nuevo.',
+      not_member: 'Ya no estás en este grupo, así que no puedes cambiarlo.',
+      signed_out: 'Vuelve a iniciar sesión para cambiar este grupo.',
+      failed: 'No se pudo guardar el cambio en este grupo. Inténtalo de nuevo.',
       debt_changed:
         'Esta deuda cambió desde que la abriste, así que no se registró nada. Vuelve a revisarla.',
     },
@@ -3177,9 +3223,9 @@ const es = {
     category_list: {
       title: 'Categorías',
       edit: 'Editar categorías',
-      info: 'Todos en este álbum clasifican sus gastos en estas categorías, en la app y en la web. Un cambio que hagas aquí les llega a todos. Si quitas una, sus gastos pasan a {{other}}.',
+      info: 'Todos en este grupo clasifican sus gastos en estas categorías, en la app y en la web. Un cambio que hagas aquí les llega a todos. Si quitas una, sus gastos pasan a {{other}}.',
       limit: 'Un álbum puede tener hasta {{count}} categorías.',
-      remove_body: 'Sus gastos pasan a {{other}} para todos en este álbum.',
+      remove_body: 'Sus gastos pasan a {{other}} para todos en este grupo.',
     },
     categories: {
       food: 'Comida',
@@ -3217,9 +3263,9 @@ const es = {
       paid_even: '{{from}} → {{to}}: pago de {{money}} para saldar',
       undid_payment: '{{actor}}: pago {{from}} → {{to}} de {{money}} deshecho',
       undid_own_payment: '{{actor}}: pago a {{to}} de {{money}} deshecho',
-      joined: '{{name}} se unió al álbum',
-      started: '{{name}} creó el álbum',
-      left: '{{name}} salió del álbum',
+      joined: '{{name}} se unió al grupo',
+      started: '{{name}} creó el grupo',
+      left: '{{name}} salió del grupo',
       renamed_member: '{{before}} ahora es {{after}}',
       simplify_on: '{{actor}}: Simplificar deudas del grupo activado',
       simplify_off: '{{actor}}: Simplificar deudas del grupo desactivado',
@@ -3384,6 +3430,7 @@ const es = {
     count_as_expense_hint:
       'Desactivado: los gastos reembolsables y sus devoluciones quedan fuera de los totales de gasto.',
     pending_title: 'Pendiente de cobro',
+    export_label: 'Exportar reembolsos pendientes como hoja de cálculo',
     settled_title: 'Devuelto',
     settings_title: 'Ajustes de reembolsos',
     empty_title: 'Nada que reclamar',
@@ -3400,6 +3447,771 @@ const es = {
     options_title: 'Opciones de la transacción',
     untitled: 'Gasto',
     no_account: 'Añade una cuenta primero',
+  },
+  tax_relief: {
+    title: 'Desgravaciones fiscales',
+    tile_label: 'Desgravaciones',
+    subtitle:
+      'Controla lo que puedes deducir en tu declaración, vincula los gastos de cada desgravación y guarda sus recibos.',
+    proposed_badge: 'Propuesto',
+    proposed_info: 'Los cambios de {{year}} aún no son ley. Los importes pueden cambiar.',
+    empty_title: 'Paga menos impuestos este año',
+    empty_message: 'Crea un perfil para tu declaración y vincula los gastos que puedes deducir.',
+    create_profile: 'Crear un perfil',
+    new_profile: 'Nuevo perfil',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Perfiles fiscales',
+    edit_answers: 'Editar respuestas',
+    delete_profile: 'Eliminar perfil',
+    delete_title: '¿Eliminar este perfil?',
+    delete_message: 'Sus deducciones también se eliminan. Tus transacciones se quedan.',
+    unsupported_profile: 'Este perfil necesita una versión más reciente de la app.',
+    more_actions: 'Más',
+    hero: {
+      refund: 'Devolución estimada',
+      tax: 'Impuesto estimado',
+      balance: 'Saldo estimado a pagar',
+      even: 'Nada más que pagar',
+      detail: 'Impuesto a pagar {{payable}} · Ya pagado {{paid}}',
+      chargeable_detail: 'Renta imponible {{chargeable}}',
+      tax_saved: 'Impuesto ahorrado',
+      add_income: 'Añade tus ingresos para ver tu devolución.',
+      add_income_tax: 'Añade tus ingresos para ver tu impuesto estimado.',
+      add_income_action: 'Añadir ingresos',
+      locked: 'Ve tu devolución estimada con Pro.',
+      locked_tax: 'Ve tu impuesto estimado con Pro.',
+      unlock: 'Desbloquear',
+      claimed: 'Deducido',
+    },
+    receipts_nudge_one: '1 deducción necesita un recibo',
+    receipts_nudge: '{{count}} deducciones necesitan un recibo',
+    snap_now: 'Fotografiar ahora',
+    receipt: 'Recibo',
+    section: {
+      automatic: 'Automáticas',
+      spending: 'Tus gastos',
+      statements: 'Extractos y aportaciones',
+      business: 'Negocio y alquiler',
+      adjustments: 'Donaciones y zakat',
+      sg_adjustments: 'Donaciones y bonificaciones',
+    },
+    automatic_badge: 'Automática',
+    full_badge: 'Completa',
+    add: 'Añadir',
+    item_count: '{{count}} elementos',
+    item_count_one: '1 elemento',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Lista para presentar · Form {{form}}',
+    income_row: 'Ingresos e impuesto pagado',
+    due: 'Vence {{date}}',
+    line: {
+      of_cap: '{{used}} de {{cap}}',
+      left: 'quedan {{amount}}',
+      saves: 'vale unos {{amount}} en impuestos',
+      limit_reached: 'Límite alcanzado',
+      shared_limit: 'Comparte un límite de {{cap}} con desgravaciones relacionadas.',
+      total: 'Total {{amount}}',
+      claimed: 'Deducido',
+      add_transactions: 'Añadir transacciones',
+      add_amount: 'Añadir importe',
+      no_claims: 'Aún no has deducido nada',
+      automatic_hint: 'Tus respuestas te dan esta desgravación. No hay nada que deducir.',
+      statement_hint: 'No hace falta recibo. Usa la cifra de tu extracto o EA form.',
+      sg_statement_hint: 'No hace falta recibo. Usa la cifra de tu IR8A, CPF o extracto bancario.',
+      unconverted: 'No está en {{currency}}. Indica el importe deducido.',
+      part_claimed: 'Deducido en parte',
+      open_transaction: 'Abrir transacción',
+      claim_part: 'Deducir una parte',
+      claim_all: 'Deducir todo',
+      edit_amount: 'Editar importe',
+      remove: 'Quitar',
+      remove_title: '¿Quitar esta deducción?',
+      remove_message: 'La transacción se queda. Solo deja de contar aquí.',
+      amount_title: 'Importe deducido',
+      amount_label: 'Importe en {{currency}}',
+      description_label: 'Descripción',
+      description_placeholder: 'p. ej. extracto de EPF',
+      sg_description_placeholder: 'p. ej. extracto de CPF',
+      deduction_multiplier: 'Deducción fiscal del {{percent}}%: {{amount}}',
+      once_two_years:
+        'Se puede deducir una vez cada dos años. Sáltala si la deduciste el año pasado.',
+      once_in_window: 'Algunas solo se pueden deducir una vez en unos pocos años.',
+      three_years: 'Durante tres años seguidos desde el primer año que pagas intereses.',
+    },
+    picker: {
+      title: 'Añadir a {{line}}',
+      empty: 'Aún no hay transacciones en {{year}}.',
+      save: 'Guardar',
+      selected: '{{count}} seleccionadas',
+      free_left: 'Quedan {{count}} de {{limit}} deducciones gratis',
+    },
+    income: {
+      title: 'Ingresos e impuesto pagado',
+      prefilled:
+        'Rellenado con {{count}} entradas de salario de {{year}}. Compruébalas con tu EA form.',
+      sg_prefilled:
+        'Rellenado con {{count}} entradas de salario de {{year}}. Compruébalas con tu IR8A o myTax Portal.',
+      ea_hint: 'Usa las cifras de tu EA form y de los extractos de LHDN.',
+      sg_hint: 'Usa las cifras de tu IR8A y de los extractos de IRAS.',
+      employment: 'Empleo',
+      salary: 'Salario, bonus y complementos',
+      pcb: 'PCB / MTD retenido',
+      business: 'Negocio',
+      business_income: 'Ingresos del negocio',
+      business_expenses: 'Gastos del negocio',
+      net_business: 'Ingresos netos del negocio',
+      rental: 'Alquiler',
+      rental_income: 'Ingresos por alquiler',
+      rental_expenses: 'Gastos del alquiler',
+      net_rental: 'Ingresos netos por alquiler',
+      other: 'Otros',
+      other_income: 'Otros ingresos sujetos a impuestos',
+      other_info:
+        'Regalías, intereses que no están exentos y otros ingresos sujetos a impuestos. No incluyas dividendos malasios: están libres de impuestos hasta RM100,000 y tributan al 2% fijo por encima. Los intereses bancarios están exentos.',
+      sg_other_info:
+        'Regalías, intereses sujetos a impuestos, rentas vitalicias y otros ingresos gravables. No incluyas dividendos de empresas de Singapur de un nivel ni intereses bancarios de bancos autorizados: están exentos.',
+      instalments: 'Plazos de CP500 pagados',
+      sg_paid: 'Impuesto ya pagado / GIRO',
+      estimate: 'Estimación',
+      total_income: 'Ingresos totales',
+      donations: 'Donaciones',
+      reliefs: 'Desgravaciones',
+      reliefs_capped: 'Desgravaciones (tope de {{cap}})',
+      chargeable: 'Renta imponible',
+      tax: 'Impuesto',
+      rebates: 'Bonificaciones y zakat',
+      sg_rebates: 'Bonificaciones',
+      already_paid: 'Ya pagado',
+      balance_to_pay: 'Saldo a pagar',
+      refund: 'Devolución',
+      entries: '{{count}} entradas',
+      save: 'Guardar',
+      add_pcb: 'Añade el PCB retenido de tu nómina para ver tu devolución.',
+      spouse_income: 'Ingresos del cónyuge',
+      spouse_income_info: 'La declaración conjunta suma los ingresos de tu cónyuge a los tuyos.',
+    },
+    filing: {
+      title: 'Lista para presentar',
+      form_be: 'Form BE: residente sin ingresos de negocio',
+      form_b: 'Form B: residente con ingresos de negocio',
+      sg_form_b1: 'Form B1: residente sin ingresos por cuenta propia',
+      sg_form_b: 'Form B: residente trabajador por cuenta propia',
+      due: 'Presenta antes del {{date}}',
+      grace: 'e-Filing suele permitirse hasta el {{date}}.',
+      deadlines: 'Si LHDN te envió un CP500',
+      cp500_instalment: 'Plazo {{n}} de 6 de CP500',
+      cp502_first: 'Primera revisión de CP500 (CP502), si puedes revisar dos veces',
+      cp502_second: 'Último día para revisar CP500 (CP502)',
+      gather: 'Qué reunir',
+      copy_summary: 'Copiar resumen',
+      copied: 'Resumen copiado',
+      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_reliefs: 'Desgravaciones',
+      summary_other: 'Ingresos, donaciones y zakat',
+      sg_summary_other: 'Ingresos, donaciones y bonificaciones',
+      summary_total: 'Total de desgravaciones',
+      summary_footer: 'Estimación de Money2Time. Compruébala con tu EA form y tus extractos.',
+      sg_summary_footer:
+        'Estimación de Money2Time. Compruébala con tu IR8A y tus extractos de IRAS.',
+      disclaimer:
+        'Solo estimaciones, según las normas de LHDN publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.',
+      sg_disclaimer:
+        'Solo estimaciones, según las normas de IRAS publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.',
+      filed_on: 'Presentada el {{date}}',
+      how_to_file: 'Cómo presentarla',
+      open_site: 'Abrir {{site}}',
+      mark_filed: 'Marcar como presentada',
+      mark_unfiled: 'Marcar como aún no presentada',
+    },
+    checklist: {
+      ea_form:
+        'EA form (EC para funcionarios) de {{year}} de cada empleador: salario, PCB, EPF y SOCSO.',
+      statements: 'Extractos anuales de EPF, seguros, PRS y SSPN.',
+      business_records: 'Registros de ingresos y gastos del negocio, con recibos y facturas.',
+      rental:
+        'Contratos de alquiler, alquiler cobrado y recibos de tasas municipales, renta del suelo, seguro, intereses del préstamo y reparaciones.',
+      dividends:
+        'Comprobantes de dividendos. Los dividendos de más de RM100,000 al año tributan al 2%.',
+      spouse_claimed:
+        'Deduces por cónyuge: guarda el certificado de matrimonio y los datos de tu cónyuge.',
+      spouse_separate: 'Acordad con tu cónyuge quién deduce a cada hijo, la guardería y SSPN.',
+      mtd_final:
+        'Con un solo empleador todo el año, el PCB puede ser tu impuesto final si no presentas la declaración. Reclama estas desgravaciones a través de tu empleador (Form TP1), o presenta la declaración para reclamarlas y obtener una devolución.',
+      e_invoice: 'Los recibos bastan para reclamar. No necesitas una e-factura.',
+      keep_records:
+        'Guarda recibos y extractos durante 7 años después del año en que presentas la declaración.',
+      sg_ir8a:
+        'Formulario IR8A de {{year}}, o comprueba que tu empleador esté en el Auto-Inclusion Scheme (AIS) de IRAS.',
+      sg_cpf_srs:
+        'Extractos anuales de CPF (aportaciones obligatorias y recargas en efectivo) y extracto de SRS de tu banco.',
+      sg_srs_insurance:
+        'Extracto de aportaciones a SRS de tu banco y extracto de primas de seguro de vida.',
+      sg_business:
+        'Registros de ingresos y gastos del negocio (estado de 2 o 4 líneas) y registros obligatorios de MediSave.',
+      sg_rental:
+        'Contratos de alquiler, alquiler cobrado y extractos de intereses hipotecarios (para la opción de gasto presunto del 15% de IRAS) o todos los recibos de gastos reales.',
+      sg_investments:
+        'Comprueba si algún dividendo o interés tributa. Los dividendos de Singapur de un nivel y los intereses de bancos autorizados están exentos.',
+      sg_spouse_split:
+        'Acordad con tu cónyuge cómo repartir Qualifying Child Relief, Parent Relief y Parenthood Tax Rebate.',
+      sg_nfs:
+        'Comprueba si IRAS te incluyó en el No-Filing Service (NFS). Si es así, revisa tus desgravaciones y donaciones prellenadas en myTax Portal y presenta solo si hay algo que actualizar.',
+      sg_donations:
+        'Facilita tu NRIC o FIN al donar a una IPC aprobada para que tu deducción fiscal del 250% se incluya automáticamente.',
+      sg_keep_records: 'Guarda recibos y justificantes durante 5 años desde el Year of Assessment.',
+    },
+    setup: {
+      title: 'Nuevo perfil fiscal',
+      step: '{{current}} de {{total}}',
+      continue: 'Continuar',
+      back: 'Atrás',
+      create: 'Crear perfil',
+      save: 'Guardar respuestas',
+      country_title: '¿Dónde presentas tus impuestos?',
+      country_subtitle: 'Cada perfil es una declaración de un año.',
+      search_countries: 'Buscar países',
+      supported: 'Compatibles',
+      other_country: 'Otro país',
+      unsupported_title: '{{country}} aún no es compatible',
+      unsupported_body: 'Cuéntanoslo en Discord y le daremos prioridad.',
+      request_discord: 'Pedirlo en Discord',
+      year_title: '¿Qué año?',
+      year_hint: 'Ingresos de {{year}}, declarados en {{next}}',
+      year_taken: 'Ya tienes un perfil llamado {{name}} para {{year}}.',
+      name_label: '¿De quién es la declaración?',
+      name_placeholder: 'Yo',
+      default_name: 'Yo',
+      about_title: 'Sobre ti',
+      about_subtitle: 'Lo usamos para elegir las desgravaciones que puedes aplicar.',
+      resident_q: '¿Viviste en Malaysia la mayor parte de {{year}}?',
+      resident_info:
+        'Cuentan 182 días o más. Las estancias más cortas también pueden contar si enlazan con los años anteriores o posteriores.',
+      yes: 'Sí',
+      no: 'No',
+      marital_q: 'Estado civil',
+      single: 'Soltero/a',
+      married: 'Casado/a',
+      divorced: 'Divorciado/a',
+      widowed: 'Viudo/a',
+      oku_q: '¿Tienes tarjeta OKU?',
+      oku_info: 'Una tarjeta OKU de JKM (Departamento de Bienestar Social).',
+      income_q: '¿Cómo obtienes ingresos?',
+      income_salary: 'Salario',
+      income_business: 'Negocio o freelance',
+      income_rental: 'Alquiler',
+      income_investment: 'Dividendos e intereses',
+      form_hint: 'Presentarás el Form {{form}}. Vence {{date}}.',
+      family_title: 'Tu familia',
+      family_subtitle: 'Las desgravaciones por cónyuge e hijos salen de estas respuestas.',
+      spouse_income_q: '¿Tu cónyuge tiene ingresos?',
+      spouse_none: 'Sin ingresos',
+      spouse_has: 'Tiene ingresos',
+      assessment_q: '¿Cómo presentáis la declaración?',
+      assessment_separate: 'Por separado',
+      assessment_joint: 'Conjunta',
+      assessment_info:
+        'La declaración conjunta suma ambos ingresos en una sola declaración, a nombre de uno de los cónyuges. Ese cónyuge aplica entonces la desgravación por cónyuge.',
+      spouse_oku_q: '¿Tu cónyuge tiene tarjeta OKU?',
+      alimony_q: '¿Pagas una pensión alimenticia a una exesposa?',
+      alimony_info: 'Por un acuerdo formal o una orden judicial. Los pagos voluntarios no cuentan.',
+      children_q: 'Hijos que deduces',
+      children_info:
+        'Cuenta cada hijo una sola vez, en el grupo que le corresponda. Un hijo con ingresos por encima de la desgravación no cuenta.',
+      child_under18: 'Menores de 18',
+      child_pre_u: '18+ en A-Level o matriculation',
+      child_higher: '18+ en diploma o grado (grado, si es en el extranjero)',
+      child_disabled: 'Con discapacidad',
+      child_disabled_studying: 'Con discapacidad, en diploma o grado',
+      youngest_q: 'Edad de tu hijo más pequeño',
+      youngest_upTo2: '2 o menos',
+      youngest_upTo12: '3 a 12',
+      youngest_upTo18: '13 a 18',
+      youngest_older: 'Más de 18',
+      half_share_q: '¿Alguien más, como un excónyuge, también reclama a estos hijos?',
+      half_share_info: 'Cada uno deduce entonces la mitad de la desgravación por hijos.',
+      more_title: 'Unas cuantas más',
+      more_subtitle: 'Estas añaden desgravaciones que mucha gente pasa por alto.',
+      parents_q: '¿Pagas gastos de tus padres o abuelos que viven en Malaysia?',
+      home_q: '¿Ciudadano malasio que compró su primera vivienda entre 2025 y 2027?',
+      home_none: 'No',
+      home_upTo500k: 'Sí, hasta RM500k',
+      home_upTo750k: 'Sí, de RM500k a RM750k',
+      zakat_q: '¿Pagas zakat o fitrah?',
+      review_title: 'Todo listo',
+      review_subtitle: 'Esto es lo que cubre este perfil.',
+      review_form: 'Form {{form}}, vence {{date}}',
+      review_automatic: 'Desgravaciones automáticas',
+      review_edit: 'Puedes cambiar estas respuestas cuando quieras.',
+      non_resident:
+        'Los no residentes pagan un 30% fijo y no pueden aplicar desgravaciones, así que no hay nada que seguir.',
+      sg_resident_q: '¿Fuiste residente fiscal en Singapur en {{year}}?',
+      sg_resident_info:
+        'Ciudadanos de Singapur y PR que residen habitualmente en Singapur, o extranjeros que permanecieron o trabajaron en Singapur al menos 183 días en {{year}}.',
+      sg_citizenship_q: 'Situación de residencia',
+      sg_citizenship_info:
+        'Determina la elegibilidad para CPF y tu límite de SRS (S$15,300 para ciudadanos y PR, S$35,700 para extranjeros).',
+      sg_citizen_pr: 'Ciudadano / PR',
+      sg_foreigner: 'Extranjero',
+      sg_age_q: 'Tu edad el 31 de dic. de {{year}}',
+      sg_age_info:
+        'Determina tu Earned Income Relief (S$1,000 menores de 55, S$6,000 de 55 a 59, S$8,000 desde 60).',
+      sg_age_under55: 'Menor de 55',
+      sg_age_55to59: '55 a 59',
+      sg_age_60plus: '60 o más',
+      sg_disabled_q: '¿Tienes una discapacidad física o mental?',
+      sg_disabled_info:
+        'Da un Earned Income Relief mayor (S$4,000 menores de 55, S$10,000 de 55 a 59, S$12,000 desde 60).',
+      sg_non_resident:
+        'Los no residentes no pueden aplicar desgravaciones personales. Los ingresos del trabajo tributan al 15% o a la tarifa de residentes (la que sea mayor), y los demás ingresos al 24%.',
+      sg_spouse_q: '¿Mantienes a un cónyuge que gane S$8,000 o menos?',
+      sg_spouse_info:
+        'Tu cónyuge vivió contigo o dependió de ti, con ingresos anuales de hasta S$8,000 (sin límite de ingresos si tiene discapacidad).',
+      sg_spouse_none: 'No',
+      sg_spouse_spouse: 'Sí (S$2,000)',
+      sg_spouse_disabled_spouse: 'Con discapacidad (S$5,500)',
+      sg_children_info:
+        'Cuenta cada hijo soltero menor de 16 años o que estudie a tiempo completo con ingresos anuales de S$8,000 o menos, o cualquier hijo soltero con discapacidad.',
+      sg_child_qualifying: 'Hijo que cumple requisitos (S$4,000)',
+      sg_child_disabled: 'Hijo con discapacidad (S$7,500)',
+      sg_half_share_q: '¿Divides la desgravación por hijos a partes iguales con tu cónyuge?',
+      sg_half_share_info:
+        'Los cónyuges pueden compartir Qualifying o Handicapped Child Relief. Elige Sí para contar la mitad aquí.',
+      sg_wmcr_q: '¿Eres madre trabajadora que solicita WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief es para madres trabajadoras casadas, divorciadas o viudas con hijos ciudadanos de Singapur.',
+      sg_wmcr_children_q: 'Hijos ciudadanos de Singapur para WMCR',
+      sg_wmcr_children_info:
+        'Los hijos nacidos o adoptados antes del 1 de ene. de 2024 usan el 15%, 20% o 25% de tus ingresos del trabajo. Desde el 1 de ene. de 2024 se aplican importes fijos: S$8,000, S$10,000 o S$12,000.',
+      sg_wmcr_pre2024: 'Nacido antes de 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Nacido desde 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: '¿Un padre o abuelo cuida de tu hijo?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): tu padre, madre, abuelo o suegro en Singapur cuida a un hijo ciudadano de Singapur de 12 años o menos (o con discapacidad) y ganó S$8,000 o menos.',
+      sg_ptr_q: '¿Tienes saldo de Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Bonificación fiscal única por hijos ciudadanos de Singapur (S$5,000 por el 1.º, S$10,000 por el 2.º, S$20,000 por el 3.º+). El saldo no usado se traslada a años siguientes.',
+      sg_more_title: 'Padres, NS y más',
+      sg_parents_q: 'Padres o abuelos a los que mantienes (hasta 2)',
+      sg_parents_info:
+        'Padres, suegros, abuelos o abuelos políticos que vivan en Singapur, de 55 años o más con ingresos de S$8,000 o menos, o con discapacidad. Si no viven contigo, debes haber gastado al menos S$2,000 en su manutención.',
+      sg_parent_staying: 'Vive contigo (S$9,000)',
+      sg_parent_not_staying: 'No vive contigo (S$5,500)',
+      sg_parent_staying_disabled: 'Vive contigo, con discapacidad (S$14,000)',
+      sg_parent_not_staying_disabled: 'No vive contigo, con discapacidad (S$10,000)',
+      sg_siblings_q: 'Hermanos con discapacidad a los que mantienes',
+      sg_siblings_info:
+        'Hermanos o cuñados con discapacidad física o mental que vivan en Singapur (S$5,500 cada uno). Si no viven contigo, debes haber gastado al menos S$2,000 en mantenerlos.',
+      sg_siblings_label: 'Hermano con discapacidad (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Propio)',
+      sg_nsman_self_info:
+        'IRAS la concede automáticamente según los registros de MINDEF, SPF o SCDF, según si realizaste actividades de NS en el año laboral anterior. No se acumula con la deducción por esposa o padre/madre de NSman.',
+      sg_nsman_none: 'Ninguno',
+      sg_nsman_general_no_activity: 'Sin actividad NS (S$1,500)',
+      sg_nsman_general_active: 'NS realizado (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, sin actividad (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS realizado (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife o Parent Relief',
+      sg_nsman_family_info:
+        'S$750 para la esposa o el progenitor ciudadano de Singapur de un NSman elegible. Si cumples ambos requisitos, IRAS concede S$750 una vez.',
+      sg_nsman_family_none: 'Ninguno',
+      sg_nsman_family_wife: 'Esposa de NSman (S$750)',
+      sg_nsman_family_parent: 'Progenitor de NSman (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Médico',
+        info: 'Estas desgravaciones médicas comparten un límite de {{cap}}. Cada una tiene además su propio límite dentro de él.',
+      },
+      epf_life: {
+        title: 'EPF y seguro de vida',
+        info: 'EPF y el seguro de vida o takaful comparten un límite de {{cap}}, cada uno con su propio límite dentro de él.',
+      },
+      education: {
+        title: 'Educación',
+        info: 'Las matrículas y los cursos comparten un límite de {{cap}}.',
+      },
+      sports: {
+        title: 'Deporte',
+        info: 'Los gastos de deporte comparten un límite de {{cap}}.',
+      },
+      parents: {
+        title: 'Padres',
+        info: 'Los gastos médicos y de cuidados de tus padres comparten un límite de {{cap}}. Los chequeos y las vacunas cuentan hasta su propio límite dentro de él.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Persona',
+        info: 'Todo residente la recibe. No hay nada que deducir.',
+      },
+      disabled_self: {
+        title: 'Persona con discapacidad',
+        info: 'Para una persona registrada como OKU en JKM. Guarda tu tarjeta OKU.',
+      },
+      spouse: {
+        title: 'Cónyuge',
+        info: 'Para un cónyuge sin ingresos, o si presentáis la declaración conjunta. No si tu cónyuge ganó más de RM4,000 en el extranjero (salvo que tu cónyuge tenga una discapacidad).',
+      },
+      alimony: {
+        title: 'Pensión a la exesposa',
+        info: 'Lo que pagaste por un acuerdo formal o una orden judicial. Comparte un límite con la desgravación por cónyuge, así que solo cuenta si no reclamas esa.',
+        examples: 'Orden judicial · Acuerdo de divorcio',
+      },
+      disabled_spouse: {
+        title: 'Cónyuge con discapacidad',
+        info: 'Además de la desgravación por cónyuge, para un cónyuge registrado como OKU en JKM.',
+      },
+      children: {
+        title: 'Hijos',
+        info: 'Un importe por hijo, según edad, estudios y discapacidad. Cada hijo lo deduce un solo progenitor, o la mitad cada uno cuando padres divorciados comparten los gastos.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Tus aportaciones a EPF, obligatorias o voluntarias, de tu extracto de EPF o EA form. Comparte un límite con el seguro de vida.',
+        examples: 'EA form · Extracto de EPF · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Seguro de vida y takaful',
+        info: 'Primas de seguro de vida o takaful familiar para ti, tu cónyuge o tu hijo, y aportaciones voluntarias a EPF por encima del límite de la línea de EPF. Comparte un límite con EPF.',
+        examples: 'Póliza de vida · Takaful familiar · Aportación voluntaria a EPF',
+      },
+      prs: {
+        title: 'Plan de jubilación privado',
+        info: 'Aportaciones a un PRS aprobado o a una renta diferida, según el extracto anual de tu proveedor.',
+        examples: 'PRS · Renta diferida',
+      },
+      edu_med_insurance: {
+        title: 'Seguro educativo y médico',
+        info: 'Primas de seguros educativos o médicos para ti, tu cónyuge o tu hijo. El seguro de viaje no cuenta.',
+        examples: 'Tarjeta médica · Póliza educativa',
+      },
+      socso: {
+        title: 'SOCSO y EIS',
+        info: 'Tus aportaciones a SOCSO (PERKESO) y EIS, en tu EA form o tus nóminas.',
+        examples: 'EA form · Nóminas',
+      },
+      lindung: {
+        title: 'PERKESO LINDUNG voluntario',
+        info: 'Aportaciones a un plan voluntario PERKESO LINDUNG, además de SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'Ahorro SSPN',
+        info: 'Depósitos netos en SSPN para la educación de tu hijo: depósitos del año menos retiradas. Las retiradas para la educación superior de tu hijo no cuentan. Solo deduce quien deposita.',
+        examples: 'Extracto de SSPN',
+      },
+      medical_serious: {
+        title: 'Enfermedad grave',
+        info: 'Tratamiento de una enfermedad grave para ti, tu cónyuge o tu hijo, con certificado médico. Las desgravaciones médicas comparten un límite.',
+        examples: 'Cáncer · Cardiopatía · Insuficiencia renal · Ictus',
+      },
+      fertility: {
+        title: 'Tratamiento de fertilidad',
+        info: 'Tratamiento de fertilidad para ti o tu cónyuge. Comparte el límite médico.',
+        examples: 'FIV · IIU · Consultas',
+      },
+      vaccination: {
+        title: 'Vacunación',
+        info: 'Vacunas registradas en NPRA para ti, tu cónyuge o tu hijo. Comparte el límite médico.',
+        examples: 'Gripe · VPH · Hepatitis · Neumococo',
+      },
+      dental: {
+        title: 'Dentista',
+        info: 'Revisiones y tratamientos dentales con un dentista registrado para ti, tu cónyuge o tu hijo. Comparte el límite médico.',
+        examples: 'Revisión · Limpieza · Empastes · Ortodoncia',
+      },
+      checkup: {
+        title: 'Chequeo y salud mental',
+        info: 'Chequeos médicos completos, cribado de enfermedades, dispositivos de autodiagnóstico y consultas de salud mental. Comparte el límite médico.',
+        examples: 'Cribado de salud · Análisis de sangre · Test casero · Terapia',
+      },
+      learning_disability: {
+        title: 'Dificultad de aprendizaje (hijo)',
+        info: 'Diagnóstico, intervención temprana y rehabilitación en Malaysia para un hijo de 18 años o menos. Comparte el límite médico.',
+        examples: 'Autismo · TDAH · Logopedia · Terapia ocupacional',
+      },
+      postnatal: {
+        title: 'Cuidados posparto',
+        info: 'Cuidados posparto en un centro registrado o con un profesional autorizado. Comparte el límite médico.',
+        examples: 'Centro de posparto · Cuidados posparto',
+      },
+      breastfeeding: {
+        title: 'Equipo de lactancia',
+        info: 'Para una madre trabajadora con un hijo de 2 años o menos: sacaleches, bolsas de hielo, almacenamiento de leche y bolsa térmica. No si presentáis la declaración conjunta a nombre de tu marido.',
+        examples: 'Sacaleches · Bolsas de hielo · Bolsas de leche · Bolsa térmica',
+      },
+      breastfeeding_medical: {
+        title: 'Equipo de lactancia',
+        info: 'Para un hijo de 2 años o menos: sacaleches, bolsas de hielo, almacenamiento de leche y bolsa térmica. Cuenta cada año, dentro del límite médico.',
+        examples: 'Sacaleches · Bolsas de hielo · Bolsas de leche · Bolsa térmica',
+      },
+      parents_medical: {
+        title: 'Salud y cuidados de tus padres',
+        info: 'Gastos médicos, dentales, de necesidades especiales y de cuidadores en Malaysia de padres o abuelos que viven aquí, con certificado médico.',
+        examples: 'Tratamiento · Cuidador · Dentista · Residencia',
+      },
+      parents_medical_2027: {
+        title: 'Salud y cuidados de tus padres',
+        info: 'Gastos médicos, dentales, de necesidades especiales y de cuidadores en Malaysia de padres o abuelos que viven aquí. El tratamiento necesita certificado médico; los cuidadores no.',
+        examples: 'Tratamiento · Cuidador · Dentista · Residencia',
+      },
+      parents_checkup: {
+        title: 'Chequeos y vacunas de tus padres',
+        info: 'Chequeos médicos completos y vacunas de tus padres. Comparte el límite de padres.',
+        examples: 'Cribado de salud · Análisis de sangre · Vacuna de la gripe',
+      },
+      disability_equipment: {
+        title: 'Equipo por discapacidad',
+        info: 'Equipo básico de apoyo para ti, tu cónyuge, tu hijo o tu progenitor con discapacidad registrada en JKM. Las gafas no cuentan.',
+        examples: 'Silla de ruedas · Audífono · Máquina de diálisis',
+      },
+      education: {
+        title: 'Matrícula (propia)',
+        info: 'Tus propias tasas en una institución reconocida para cursos de derecho, contabilidad, finanzas islámicas, técnicos, profesionales, científicos o tecnológicos, o un máster o doctorado en cualquier área.',
+        examples: 'Grado · Máster · Doctorado · Curso profesional',
+      },
+      education_2027: {
+        title: 'Matrícula (propia)',
+        info: 'Tus propias tasas de cualquier curso reconocido, del certificado al doctorado, en cualquier área.',
+        examples: 'Certificado · Grado · Máster · Doctorado',
+      },
+      upskilling: {
+        title: 'Cursos de mejora profesional',
+        info: 'Cursos de mejora profesional reconocidos por el Departamento de Desarrollo de Habilidades (JPK). Comparte el límite de educación.',
+        examples: 'Curso JPK · Certificación · Taller',
+      },
+      education_tvet: {
+        title: 'Programas TVET',
+        info: 'Programas TVET reconocidos para ti o tu cónyuge. Comparte el límite de educación.',
+        examples: 'Certificado profesional · Curso técnico',
+      },
+      education_course: {
+        title: 'Cursos y clases de los hijos',
+        info: 'Cursos, formación o clases no relacionados con tu trabajo para ti o tu cónyuge, o las clases o tutorías de tu hijo de STEM, arte, idiomas o religión. Comparte el límite de educación.',
+        examples: 'Curso corto · Clase de idiomas · Clase de programación · Clases particulares',
+      },
+      lifestyle: {
+        title: 'Estilo de vida',
+        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, facturas de internet a tu nombre y cursos de desarrollo personal a los que asistas.',
+        examples: 'Libros · Móvil y ordenador · Internet · Cursos',
+      },
+      lifestyle_2027: {
+        title: 'Estilo de vida',
+        info: 'Para ti, tu cónyuge o tu hijo: libros y revistas, un ordenador, smartphone o tablet que no se use en el negocio, internet y suscripciones a apps de IA a tu nombre, adoptar una mascota de un refugio con licencia, y vacunas o esterilización de mascotas por un veterinario.',
+        examples: 'Libros · Móvil y ordenador · Internet · Apps de IA · Mascotas',
+      },
+      sports: {
+        title: 'Deporte',
+        info: 'Equipamiento deportivo, alquiler de pistas o instalaciones, inscripciones en competiciones con licencia, cuotas de gimnasio y entrenamiento, para ti y tu familia.',
+        examples: 'Gimnasio · Alquiler de pista · Equipamiento · Inscripción en carrera',
+      },
+      sports_shoes: {
+        title: 'Calzado deportivo',
+        info: 'Calzado deportivo para ti o tu familia. Comparte el límite de deporte.',
+        examples: 'Zapatillas de correr · Zapatillas de pista',
+      },
+      tourism: {
+        title: 'Turismo nacional',
+        info: 'Entradas a atracciones en Malaysia (museos, parques temáticos, zoos, parques nacionales) y programas culturales o artísticos. Los hoteles y paquetes turísticos no cuentan.',
+        examples: 'Museo · Parque temático · Zoo · Parque nacional',
+      },
+      childcare: {
+        title: 'Cuidado infantil',
+        info: 'Cuotas en una TASKA o TADIKA registrada para un hijo de 6 años o menos, o en una guardería o centro de actividades extraescolares registrado para un hijo de 12 años o menos. Si presentáis la declaración por separado, solo uno de vosotros deduce.',
+        examples: 'TASKA · TADIKA · Guardería · Centro de transición',
+      },
+      sustainability: {
+        title: 'Carga de VE y hogar verde',
+        info: 'Compra, instalación o alquiler de un cargador de VE, o una suscripción de carga de VE, para tu propio coche; un compostador o triturador de restos de comida; y cámaras de seguridad para el hogar. No para uso empresarial.',
+        examples: 'Cargador de VE · Plan de carga · Compostador · Cámara del hogar',
+      },
+      home_loan_interest: {
+        title: 'Intereses del primer préstamo de vivienda',
+        info: 'Para ciudadanos malasios: intereses del préstamo de tu primera vivienda, comprada con un contrato firmado entre 2025 y 2027. No si la alquilas. Usa el extracto del préstamo de tu banco.',
+        examples: 'Extracto del préstamo',
+      },
+      business_income: {
+        title: 'Ingresos del negocio',
+        info: 'Lo que tu negocio o trabajo freelance ganó este año.',
+        examples: 'Ventas · Pagos de clientes · Comisiones',
+      },
+      business_expense: {
+        title: 'Gastos del negocio',
+        info: 'Costes exclusivamente para el negocio. Los gastos privados y de capital no cuentan.',
+        examples: 'Suministros · Software · Publicidad · Mensajería',
+      },
+      rental_income: {
+        title: 'Ingresos por alquiler',
+        info: 'Alquiler cobrado este año.',
+        examples: 'Alquiler mensual',
+      },
+      rental_expense: {
+        title: 'Gastos del alquiler',
+        info: 'Tasas municipales, renta del suelo, seguro contra incendios, intereses del préstamo, reparaciones y costes de cobro del alquiler. Los costes del primer alquiler y las reformas no cuentan.',
+        examples: 'Tasas municipales · Renta del suelo · Seguro · Reparaciones',
+      },
+      donations: {
+        title: 'Donaciones a organismos aprobados',
+        info: 'Donativos a ONG aprobadas, proyectos deportivos o nacionales aprobados y wakaf, con recibo oficial. Juntos cuentan hasta el 10% de tus ingresos.',
+        examples: 'ONG aprobada · Wakaf · Entidad deportiva',
+      },
+      donations_government: {
+        title: 'Donativos al gobierno',
+        info: 'Donativos en efectivo al gobierno federal, a un gobierno estatal o a una autoridad local, con recibo oficial. Cuentan por completo.',
+        examples: 'Fondo del gobierno · Fondo estatal · Ayuntamiento',
+      },
+      zakat: {
+        title: 'Zakat y fitrah',
+        info: 'El zakat y el fitrah pagados este año se restan del propio impuesto, hasta el importe del impuesto.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Ingresos del trabajo',
+        info: 'Desgravación automática sobre ingresos del trabajo (empleo o negocio), según edad y discapacidad. Limitada a tus ingresos del trabajo.',
+      },
+      sg_spouse: {
+        title: 'Cónyuge',
+        info: 'Por mantener a un cónyuge legalmente casado cuyos ingresos anuales no superaron S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Cónyuge (discapacidad)',
+        info: 'Por mantener a un cónyuge con discapacidad física o mental. No se aplica límite de ingresos.',
+      },
+      sg_children: {
+        title: 'Hijos elegibles y con discapacidad',
+        info: 'S$4,000 por hijo que cumpla requisitos (soltero, menor de 16 años o estudiante a tiempo completo, ingresos de S$8,000 o menos) y S$7,500 por hijo con discapacidad. Se puede compartir con tu cónyuge.',
+      },
+      sg_wmcr: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Deducción fija para hijos ciudadanos de Singapur nacidos o adoptados desde el 1 de ene. de 2024: S$8,000 (1.º), S$10,000 (2.º) y S$12,000 (3.º+). El total de WMCR tiene un límite del 100% de tus ingresos ganados, y QCR/HCR más WMCR tiene un tope de S$50,000 por hijo.',
+      },
+      sg_wmcr_percent: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Porcentaje de tus ingresos del trabajo para hijos ciudadanos de Singapur nacidos o adoptados antes del 1 de ene. de 2024: 15% (1.º), 20% (2.º), 25% (3.º+), hasta un 100% total y S$50,000 por hijo con QCR/HCR. Añade tus ingresos para calcularlo.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Desgravación por hijos para madre trabajadora',
+        info: 'Combina la deducción porcentual (15% / 20% / 25% de ingresos ganados) para hijos ciudadanos de Singapur nacidos antes de 2024 con la fija (S$8,000 / S$10,000 / S$12,000) para nacidos desde 2024. Limitada al 100% de tus ingresos ganados en total y a S$50,000 por hijo con QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Abuelo cuidador',
+        info: 'S$3,000 para madres trabajadoras cuyo padre, madre, abuelo, suegro o abuelo político en Singapur cuide a un hijo ciudadano de Singapur de 12 años o menos (o con discapacidad) y haya ganado S$8,000 o menos.',
+      },
+      sg_parents: {
+        title: 'Desgravación por padres',
+        info: 'Por mantener hasta 2 padres, suegros, abuelos o abuelos políticos elegibles que vivan en Singapur (S$9,000 / S$5,500, o S$14,000 / S$10,000 si tienen discapacidad).',
+      },
+      sg_disabled_siblings: {
+        title: 'Desgravación por hermanos (discapacidad)',
+        info: 'S$5,500 por cada hermano o cuñado con discapacidad física o mental que viva en Singapur y dependa de ti. Si no vive contigo, debes haber gastado al menos S$2,000 en mantenerlo.',
+      },
+      sg_nsman: {
+        title: 'Desgravación NSman',
+        info: 'Concedida automáticamente por IRAS según los registros de MINDEF, SPF o SCDF: de S$1,500 a S$5,000 para NSman titular, o S$750 para esposa o padre/madre de NSman (la que sea mayor).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (empleado)',
+        info: 'Aportaciones obligatorias de empleado a CPF sobre salarios ordinarios y adicionales hasta el tope salarial legal de CPF (S$102,000 al año). Se incluyen automáticamente si tu empleador usa AIS.',
+        examples: 'IR8A · Extracto CPF · Nóminas',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF y MediSave (cuenta propia)',
+        info: 'Desgravación total sobre aportaciones obligatorias a MediSave, más aportaciones voluntarias a CPF limitadas al menor entre aportaciones reales, 37% del Net Trade Income o S$37,740.',
+        examples: 'Extracto CPF · Pago MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Aportación en efectivo a CPF (propia)',
+        info: 'Aportaciones en efectivo a tu propia cuenta Special, Retirement o MediSave antes del 31 de diciembre, hasta S$8,000. Las aportaciones igualadas por MRSS o MMSS no califican.',
+        examples: 'Recarga RSTU · Recarga MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Aportación en efectivo a CPF (familia)',
+        info: 'Aportaciones en efectivo para padres, abuelos, suegros, abuelos políticos, cónyuge o hermanos antes del 31 de diciembre, hasta S$8,000. Los ingresos del cónyuge o hermano deben ser de S$8,000 o menos (salvo discapacidad). Las recargas igualadas MRSS/MMSS no califican.',
+        examples: 'Recarga RA de padres · Recarga MediSave familiar',
+      },
+      sg_srs: {
+        title: 'Aportaciones a SRS',
+        info: 'Aportaciones voluntarias a tu cuenta Supplementary Retirement Scheme (DBS, OCBC o UOB) hechas antes del 31 de diciembre. Tope de S$15,300 para ciudadanos y PR, o S$35,700 para extranjeros.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Seguro de vida',
+        info: 'Primas pagadas por tu propio seguro de vida o el de tu cónyuge, solo si tu CPF obligatorio como empleado o autónomo es inferior a S$5,000. Limitado al menor entre S$5,000 menos CPF, 7% del valor asegurado o primas pagadas.',
+        examples: 'Seguro temporal · Seguro de vida entera',
+      },
+      sg_employment_expense: {
+        title: 'Gastos de empleo',
+        info: 'Gastos no reembolsados incurridos única y exclusivamente por tu trabajo, como cuotas obligatorias a colegios profesionales o suministros extra por teletrabajo obligatorio. Las cuotas sindicales no califican.',
+        examples: 'Cuota profesional · Suministros de teletrabajo',
+      },
+      sg_rental_expense: {
+        title: 'Gastos del alquiler',
+        info: 'Deduce el 15% de gastos presuntos de IRAS más los intereses reales de la hipoteca, o deduce los gastos reales admisibles (impuesto sobre la propiedad, seguro contra incendios, reparaciones, honorarios de agencia e intereses hipotecarios).',
+        examples:
+          'Intereses hipotecarios · Impuesto de propiedad · Reparaciones · Comisión de agencia',
+      },
+      sg_donations: {
+        title: 'Donaciones (deducción del 250%)',
+        info: 'Las donaciones en efectivo a Institutions of a Public Character (IPC) aprobadas o al Gobierno de Singapur dan una deducción fiscal del 250% (2,5x tu donación) y no cuentan para el tope de desgravaciones de S$80,000. El exceso se traslada hasta 5 años.',
+        examples: 'IPC aprobada · Community Chest · ONG verificada',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Tu saldo disponible de Parenthood Tax Rebate (PTR) de myTax Portal (S$5,000 por el 1.er hijo, S$10,000 por el 2.º, S$20,000 por el 3.º+). Compensa tu impuesto dólar por dólar; el saldo no usado se traslada.',
+        examples: 'Saldo PTR de myTax Portal',
+      },
+    },
+    more_reliefs: 'Más desgravaciones ({{count}})',
+    shared_title: 'Desgravaciones es personal',
+    shared_message:
+      'Un perfil fiscal contiene tus ingresos, así que está en tu libro personal. Ábrelo para usar Desgravaciones.',
+    snap_title: 'Recibo de {{name}}',
+    snap_receipt: 'Fotografiar recibo',
+    filed_badge: 'Presentada',
+    switcher: {
+      to_file: 'Por presentar',
+      filed: 'Presentada',
+    },
+    guide: {
+      my_sign_in:
+        'Inicia sesión en MyTax con tu número de IC. ¿Primera vez? Solicita un certificado digital en MyTax: e-KYC en la app MyTax o e-CP55D en la web.',
+      my_open_form: 'Abre e-Filing y elige e-{{form}} para YA{{year}}.',
+      my_income:
+        'Introduce tus ingresos de tu EA form y, para Form B, la contabilidad de tu negocio.',
+      my_reliefs:
+        'Introduce cada desgravación, donación y zakat de tu resumen de presentación de abajo.',
+      my_submit:
+        'Compara el impuesto que calcula LHDN con tu estimación de aquí, luego firma y envía.',
+      my_pay:
+        'Paga cualquier saldo antes del plazo. Una devolución va a la cuenta bancaria de tu perfil de MyTax.',
+      my_keep: 'Guarda el acuse de recibo y luego marca esta declaración como presentada.',
+      sg_sign_in: 'Inicia sesión en myTax Portal con Singpass.',
+      sg_open_form:
+        'Ve a Individuals y luego a File Income Tax Return (Form {{form}}) para YA{{ya}}, o comprueba si estás en No-Filing Service.',
+      sg_income:
+        'Comprueba tus ingresos del trabajo y CPF incluidos automáticamente y luego introduce cualquier ingreso de negocio, alquiler u otros ingresos sujetos a impuestos.',
+      sg_reliefs:
+        'Revisa las desgravaciones y donaciones prellenadas (recargas CPF, SRS, NSman y donaciones IPC) y añade cualquier deducción que falte desde tu resumen de abajo.',
+      sg_submit:
+        'Confirma el total de tus desgravaciones (limitado a S$80,000) y presenta YA{{ya}} antes del 18 de abril (15 de abril en papel).',
+      sg_pay:
+        'Espera tu Notice of Assessment (NOA) y paga de una vez en el plazo de un mes o mediante GIRO en 12 meses sin intereses.',
+      sg_keep: 'Guarda tu Acknowledgement Receipt y marca esta declaración como presentada.',
+    },
+    reminders: {
+      toggle: 'Recordatorios',
+      toggle_info:
+        'Antes de que venza tu declaración, antes de cada plazo, cuando se abre la presentación y en diciembre, para reclamar antes de que acabe el año.',
+      year_end_title: 'Reclama antes de que acabe el año',
+      year_end_body:
+        'Tus desgravaciones de {{year}} cuentan lo que pagues hasta el 31 de diciembre. Mira cuánto te queda por reclamar.',
+      season_title: 'Hora de presentar {{year}}',
+      season_body:
+        'La presentación está abierta. Tu resumen y tu lista de comprobación están listos.',
+      due_title: 'El Form {{form}} vence el {{date}}',
+      due_body: 'Presenta la declaración {{year}} de {{name}} antes del plazo.',
+      deadline_body: 'Paga a tiempo para evitar una multa.',
+    },
   },
   items: {
     title: 'Objetos',
@@ -3537,7 +4349,7 @@ const es = {
     share_toggle: 'Compartir este libro',
     share_toggle_caption: 'Invita a hasta {{max}} personas. No necesitan Pro.',
     needs_cloud_sync: 'Activa Cloud Sync para compartir un libro.',
-    has_shared_albums: 'Este libro tiene álbumes compartidos. Deja de compartirlos primero.',
+    has_shared_albums: 'Este libro tiene grupos. Sal de ellos o termínalos primero.',
     limit_reached: 'Por ahora puedes compartir hasta {{max}} libros.',
     share_failed:
       'El libro se creó, pero no se empezó a compartir. Inténtalo de nuevo desde la página Compartir del libro.',
@@ -3722,8 +4534,6 @@ const es = {
     history_failed: 'No registrada',
     history_error: 'No se pudo cargar el historial de notificaciones.',
     test_scan_failed_title: 'No se pudo registrar la notificación de prueba',
-    test_scan_failed:
-      'La notificación llegó, pero no se pudo leer el importe ni la cuenta. Revisa la cuenta seleccionada e inténtalo de nuevo.',
     account_hint:
       'Las notificaciones pasan a revisión. Elige Ingresos, Gastos o Ignorar para la cuenta seleccionada.',
     title: 'Notificaciones',
@@ -3778,9 +4588,35 @@ const es = {
     test_success: 'Funciona. Money2Time puede leer tus notificaciones de pago.',
     test_would_log: 'Ofrecería %{amount} para revisar en %{account}.',
     test_would_log_no_category: 'Ofrecería %{amount} para revisar en %{account}.',
-    test_timeout_title: 'No llegó ninguna notificación',
-    test_timeout_body:
-      'Comprueba que el acceso a notificaciones esté activado y vuelve a intentarlo. Algunos teléfonos también necesitan el uso de batería de Money2Time en Sin restricciones.',
+    test_try_again: 'Reintentar',
+    test_failed_access_title: 'El acceso a notificaciones está desactivado',
+    test_failed_access_body:
+      'Money2Time solo puede leer tus notificaciones de pago con acceso a notificaciones. Actívalo y vuelve a intentarlo.',
+    test_failed_blocked_title: 'Las notificaciones de Money2Time están desactivadas',
+    test_failed_blocked_body:
+      'La prueba es una notificación de Money2Time, así que no se pudo mostrar. Activa las notificaciones de Money2Time y vuelve a intentarlo.',
+    test_failed_post_title: 'No se pudo enviar la notificación de prueba. Vuelve a intentarlo.',
+    test_failed_missed_title: 'La prueba no llegó a Money2Time',
+    test_failed_missed_body:
+      'Tu teléfono la mostró, pero no la reenvió. Money2Time se está reconectando. Revisa estos ajustes y vuelve a intentarlo.',
+    test_failed_dropped_body:
+      'Money2Time la recibió, pero no pudo guardarla. Vuelve a intentarlo y revisa estos ajustes si sigue pasando.',
+    test_failed_no_account_title: 'Elige una cuenta para tus apps',
+    test_failed_no_account_body:
+      'La prueba llegó, pero ninguna de tus apps paga desde una cuenta a la que Money2Time pueda iniciar sesión.',
+    test_failed_read_body:
+      'La notificación llegó, pero no se pudo leer su importe. Vuelve a intentarlo.',
+    test_failed_hidden_title: 'Tu teléfono ocultó el texto de la prueba',
+    test_failed_hidden_body:
+      'La notificación llegó a Money2Time con otras palabras, así que no se pudo leer su importe. Es posible que tu teléfono oculte el contenido de las notificaciones a otras apps.',
+    test_fix_access: 'Acceso a notificaciones',
+    test_fix_access_on:
+      'Activado. Si las pruebas siguen fallando, desactívalo y vuelve a activarlo.',
+    test_fix_notifications: 'Notificaciones de Money2Time',
+    test_fix_battery: 'Batería e inicio automático',
+    test_fix_battery_detail: 'Establece el uso de batería de Money2Time en Sin restricciones.',
+    test_fix_battery_coloros:
+      'En Uso de batería, activa Permitir actividad en segundo plano y Permitir inicio automático.',
     source_enabled_hint: 'Si está desactivada, sus notificaciones se ignoran.',
     source_missing: 'Esta fuente se eliminó.',
     source_remove_title: '¿Quitar %{app}?',

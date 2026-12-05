@@ -1,6 +1,16 @@
 import type { CustomerInfo } from 'react-native-purchases';
 
 jest.mock('expo-constants', () => ({ executionEnvironment: 'standalone' }));
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async (key: string) => mockStorage.get(key) ?? null),
+    setItem: jest.fn(async (key: string, value: string) => {
+      mockStorage.set(key, value);
+    }),
+  },
+}));
 jest.mock('react-native', () => ({
   Platform: {
     OS: 'android',
@@ -19,6 +29,8 @@ jest.mock('react-native-purchases', () => ({
     syncPurchasesForResult: jest.fn(),
     checkTrialOrIntroductoryPriceEligibility: jest.fn(),
     setFirebaseAppInstanceID: jest.fn(),
+    setFBAnonymousID: jest.fn(async () => {}),
+    collectDeviceIdentifiers: jest.fn(async () => {}),
     syncAttributesAndOfferingsIfNeeded: jest.fn(),
     invalidateCustomerInfoCache: jest.fn(),
     addCustomerInfoUpdateListener: jest.fn(),
@@ -45,6 +57,11 @@ jest.mock('react-native-purchases', () => ({
   },
 }));
 jest.mock('~/services/errorReporting', () => ({ reportError: jest.fn() }));
+jest.mock('~/services/metaAppEvents', () => ({ getMetaAttribution: jest.fn(async () => null) }));
+jest.mock('~/services/tiktokAppEvents', () => ({
+  getTikTokAttribution: jest.fn(async () => null),
+  reportTikTokPurchase: jest.fn(async () => []),
+}));
 jest.mock('~/services/analytics', () => ({
   getFirebaseAppInstanceId: jest.fn(async () => null),
   markRevenueCatRevenueSource: jest.fn(async () => true),
@@ -105,6 +122,15 @@ const postHogIdUploads = () =>
     .filter(Boolean);
 const originalDevDescriptor = Object.getOwnPropertyDescriptor(global, '__DEV__');
 beforeEach(() => {
+  mockStorage.clear();
+  jest
+    .requireMock('~/services/metaAppEvents')
+    .getMetaAttribution.mockReset()
+    .mockResolvedValue(null);
+  jest
+    .requireMock('~/services/tiktokAppEvents')
+    .getTikTokAttribution.mockReset()
+    .mockResolvedValue(null);
   mockAttributeUpload.mockReset().mockResolvedValue({ ok: true, status: 200 });
   global.fetch = mockAttributeUpload;
   process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY = 'goog_unit_test';
@@ -121,6 +147,56 @@ afterAll(() => {
   } else {
     Reflect.deleteProperty(global, '__DEV__');
   }
+});
+
+describe('attribute uploads across launches', () => {
+  // Each `setup()` is a fresh launch, with fresh module mocks.
+  let firebaseInstanceId = 'firebase-real-install';
+  const launch = async () => {
+    const { service } = setup();
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue(firebaseInstanceId);
+    // The saved record is read as soon as the App User ID is set, long before
+    // the first sync in the app.
+    await new Promise((resolve) => setImmediate(resolve));
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    // Let the fire-and-forget save land.
+    await new Promise((resolve) => setImmediate(resolve));
+    return mockAttributeUpload.mock.calls.length;
+  };
+
+  it('sends nothing on a later launch when the acknowledged attributes are unchanged', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    expect(await launch()).toBe(0);
+    // Still marked as the revenue source, from the saved acknowledgement.
+    expect(
+      jest.requireMock('~/services/analytics').markRevenueCatRevenueSource,
+    ).toHaveBeenLastCalledWith('m2t_second_device');
+  });
+
+  it('uploads again when an attribute changed or the last upload is a week old', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    firebaseInstanceId = 'firebase-new-install';
+    expect(await launch()).toBe(1);
+    expect(await launch()).toBe(0);
+
+    const [key, raw] = [...mockStorage.entries()][0]!;
+    mockStorage.set(
+      key,
+      JSON.stringify({ ...JSON.parse(raw), syncedAt: Date.now() - 8 * 24 * 60 * 60 * 1000 }),
+    );
+    expect(await launch()).toBe(1);
+  });
+
+  it('never trusts a record saved for another customer', async () => {
+    firebaseInstanceId = 'firebase-real-install';
+    expect(await launch()).toBe(1);
+    const [key, raw] = [...mockStorage.entries()][0]!;
+    mockStorage.set(key, JSON.stringify({ ...JSON.parse(raw), appUserId: 'm2t_someone_else' }));
+    expect(await launch()).toBe(1);
+  });
 });
 
 describe('native Pro restore', () => {
@@ -205,6 +281,185 @@ describe('native Pro restore', () => {
     await service.syncRevenueCatAnalyticsIdentifiers();
     expect(mockAttributeUpload).toHaveBeenCalledTimes(2);
     expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
+  });
+
+  it("links Meta's anonymous ID for the Meta Ads integration once per customer", async () => {
+    const { sdk, service } = setup('ios');
+    const meta = jest.requireMock('~/services/metaAppEvents');
+    meta.getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    // Only the explicit upload carries it: the SDK's own batch would fail on
+    // the write-once attribute.
+    expect(sdk.setFBAnonymousID).not.toHaveBeenCalled();
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId).toEqual({
+      value: 'XZ-anon',
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts the write-once refusal of an existing Meta ID as acknowledged', async () => {
+    const { service } = setup('ios');
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue('firebase-real-install');
+    analytics.markRevenueCatRevenueSource.mockClear();
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    // RevenueCat's answer when $fbAnonId already exists; the rest saves.
+    mockAttributeUpload.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        attribute_errors: [
+          {
+            code: 8215,
+            key_name: '$fbAnonId',
+            message: 'Facebook Anonymous ID cannot be modified.',
+          },
+        ],
+        code: 7263,
+      }),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries when any other attribute is refused', async () => {
+    const { service } = setup('ios');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    mockAttributeUpload.mockResolvedValueOnce({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        attribute_errors: [
+          { code: 8215, key_name: '$fbAnonId' },
+          { code: 7000, key_name: '$posthogUserId' },
+        ],
+      }),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(2);
+  });
+
+  it('never collects device identifiers on Android, where they include the Android ID', async () => {
+    const { sdk, service } = setup('android');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId.value).toBe(
+      'XZ-anon',
+    );
+  });
+
+  it('deletes the Meta ID in a consent region, so RevenueCat stops reporting to Meta', async () => {
+    const { sdk, service } = setup('ios');
+    jest.requireMock('~/services/metaAppEvents').getMetaAttribution.mockResolvedValue({
+      kind: 'clear',
+    });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.$fbAnonId).toEqual({
+      value: null,
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps syncing the revenue identifiers when collecting device identifiers fails', async () => {
+    const { sdk, service } = setup('ios');
+    const analytics = jest.requireMock('~/services/analytics');
+    analytics.getFirebaseAppInstanceId.mockResolvedValue('firebase-real-install');
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockRejectedValueOnce(new Error('bridge'));
+    analytics.markRevenueCatRevenueSource.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    const body = JSON.parse(mockAttributeUpload.mock.calls[0][1].body);
+    expect(body.attributes.$firebaseAppInstanceId.value).toBe('firebase-real-install');
+    expect(body.attributes.$fbAnonId.value).toBe('XZ-anon');
+    expect(analytics.markRevenueCatRevenueSource).toHaveBeenCalled();
+  });
+
+  it('sends no Meta identifiers when Meta app events did not start', async () => {
+    const { sdk, service } = setup('android');
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(sdk.collectDeviceIdentifiers).not.toHaveBeenCalled();
+    for (const [, request] of mockAttributeUpload.mock.calls) {
+      expect(JSON.parse(request.body).attributes.$fbAnonId).toBeUndefined();
+    }
+  });
+
+  it('marks a customer TikTok identified for the ad-conversions Worker, once', async () => {
+    const { sdk, service } = setup('ios');
+    const tiktok = jest.requireMock('~/services/tiktokAppEvents');
+    tiktok.getTikTokAttribution.mockResolvedValue({
+      kind: 'set',
+      tiktokAppId: '7715053784212258837',
+    });
+    jest
+      .requireMock('~/services/metaAppEvents')
+      .getMetaAttribution.mockResolvedValue({ kind: 'set', id: 'XZ-anon' });
+    sdk.collectDeviceIdentifiers.mockClear();
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(tiktok.getTikTokAttribution).toHaveBeenCalledWith(expect.stringMatching(/^m2t_/));
+    // Meta's link already collected the IDFV and IP on this pass.
+    expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(mockAttributeUpload.mock.calls[0][1].body);
+    expect(body.attributes.tiktok_app_id).toEqual({
+      value: '7715053784212258837',
+      updated_at_ms: expect.any(Number),
+    });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(mockAttributeUpload).toHaveBeenCalledTimes(1);
+  });
+
+  it('collects the IDFV and IP for TikTok alone, on iOS only', async () => {
+    for (const platform of ['ios', 'android'] as const) {
+      const { sdk, service } = setup(platform);
+      jest
+        .requireMock('~/services/tiktokAppEvents')
+        .getTikTokAttribution.mockResolvedValue({ kind: 'set', tiktokAppId: '771' });
+      sdk.collectDeviceIdentifiers.mockClear();
+      await service.syncRevenueCatAnalyticsIdentifiers();
+      expect(sdk.collectDeviceIdentifiers).toHaveBeenCalledTimes(platform === 'ios' ? 1 : 0);
+    }
+  });
+
+  it('deletes the TikTok marker in a consent region, so the Worker stops relaying', async () => {
+    const { service } = setup('android');
+    jest
+      .requireMock('~/services/tiktokAppEvents')
+      .getTikTokAttribution.mockResolvedValue({ kind: 'clear' });
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    expect(JSON.parse(mockAttributeUpload.mock.calls[0][1].body).attributes.tiktok_app_id).toEqual({
+      value: null,
+      updated_at_ms: expect.any(Number),
+    });
+  });
+
+  it('sends no TikTok marker when TikTok app events did not start', async () => {
+    const { service } = setup('android');
+    await service.syncRevenueCatAnalyticsIdentifiers();
+    for (const [, request] of mockAttributeUpload.mock.calls) {
+      expect(JSON.parse(request.body).attributes.tiktok_app_id).toBeUndefined();
+    }
   });
 
   it('posts both identifiers for the explicit customer using only the platform public SDK key', async () => {
@@ -297,6 +552,8 @@ describe('native Pro restore', () => {
     await service.fetchRevenueCatCustomerState();
     service.setRevenueCatAppUserId('m2t_new_customer');
     await service.fetchRevenueCatCustomerState();
+    // A status read starts the attribute writes in the background.
+    await new Promise<void>((resolve) => setImmediate(resolve));
     expect(postHogIdUploads()).toEqual(['m2t_second_device', 'm2t_new_customer']);
     expect(sdk.setFirebaseAppInstanceID).toHaveBeenCalledTimes(2);
   });
@@ -585,6 +842,154 @@ describe('native Pro restore', () => {
       expect(reportError).not.toHaveBeenCalled();
     },
   );
+
+  it('reports a completed purchase to TikTok once, and never a restore', async () => {
+    const { sdk, service } = setup();
+    const tiktok = jest.requireMock('~/services/tiktokAppEvents');
+    tiktok.reportTikTokPurchase.mockClear();
+    const product = {
+      identifier: 'pro_yearly:yearly',
+      price: 99.9,
+      currencyCode: 'MYR',
+      productCategory: 'SUBSCRIPTION',
+    };
+    sdk.getOfferings.mockResolvedValue({
+      current: { availablePackages: [{ identifier: 'annual', packageType: 'ANNUAL', product }] },
+    });
+    sdk.purchasePackage.mockResolvedValue({
+      customerInfo: {
+        ...customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+        subscriptionsByProductIdentifier: {
+          pro_yearly: {
+            purchaseDate: '2026-12-03T00:00:00Z',
+            periodType: 'TRIAL',
+            isSandbox: false,
+          },
+        },
+      },
+      transaction: { transactionIdentifier: '2000000999' },
+    });
+    expect((await service.purchaseRevenueCatPackage('annual')).status).toBe('success');
+    expect(tiktok.reportTikTokPurchase).toHaveBeenCalledTimes(1);
+    expect(tiktok.reportTikTokPurchase).toHaveBeenCalledWith({
+      kind: 'trial',
+      productId: 'pro_yearly:yearly',
+      price: 99.9,
+      currency: 'MYR',
+      transactionId: '2000000999',
+      sandbox: false,
+    });
+
+    tiktok.reportTikTokPurchase.mockClear();
+    sdk.purchasePackage.mockRejectedValue({ code: '6', message: 'Already owned' });
+    await service.purchaseRevenueCatPackage('annual');
+    expect(tiktok.reportTikTokPurchase).not.toHaveBeenCalled();
+  });
+
+  describe('toTikTokPurchase', () => {
+    const monthlyProduct = {
+      identifier: 'pro_monthly',
+      price: 12.9,
+      currencyCode: 'MYR',
+      productCategory: 'SUBSCRIPTION',
+      introPrice: { price: 3.9 },
+    };
+    const yearlyProduct = { ...monthlyProduct, identifier: 'pro_yearly', price: 99.9 };
+    const pkg = (product: object, packageType = 'MONTHLY') => ({ packageType, product }) as never;
+    const subscription = (
+      periodType: string,
+      isSandbox = false,
+      purchaseDate = '2026-12-01T00:00:00Z',
+    ) => ({
+      purchaseDate,
+      periodType,
+      isSandbox,
+    });
+    const info = (subscriptions: object, entitlements: object = {}) =>
+      ({
+        subscriptionsByProductIdentifier: subscriptions,
+        entitlements: { all: entitlements },
+      }) as never;
+
+    it('reads trial or paid from the bought product, not the active entitlement', () => {
+      const { service } = setup();
+      // Mid-trial on monthly, then buys yearly at full price.
+      const customer = info({
+        pro_monthly: subscription('TRIAL'),
+        pro_yearly: subscription('NORMAL', false, '2026-12-03T00:00:00Z'),
+      });
+      expect(service.toTikTokPurchase(pkg(yearlyProduct, 'ANNUAL'), customer, 't1')).toEqual({
+        kind: 'subscription',
+        productId: 'pro_yearly',
+        price: 99.9,
+        currency: 'MYR',
+        transactionId: 't1',
+        sandbox: false,
+      });
+      expect(service.toTikTokPurchase(pkg(monthlyProduct), customer, 't0')?.kind).toBe('trial');
+    });
+
+    it('matches Play base plans, takes the latest record and the intro price', () => {
+      const { service } = setup();
+      const customer = info({
+        'pro_monthly:monthly': subscription('INTRO', false, '2026-12-03T00:00:00Z'),
+        pro_monthly: subscription('NORMAL', false, '2026-01-01T00:00:00Z'),
+      });
+      const purchase = service.toTikTokPurchase(
+        pkg({ ...monthlyProduct, identifier: 'pro_monthly:monthly' }),
+        customer,
+        null,
+      );
+      expect(purchase?.kind).toBe('subscription');
+      expect(purchase?.price).toBe(3.9);
+      expect(purchase?.transactionId).toBeNull();
+    });
+
+    it('marks sandbox purchases, and lifetime ones from the entitlement record', () => {
+      const { service } = setup();
+      expect(
+        service.toTikTokPurchase(
+          pkg(monthlyProduct),
+          info({ pro_monthly: subscription('NORMAL', true) }),
+          't',
+        )?.sandbox,
+      ).toBe(true);
+      const lifetime = pkg(
+        {
+          identifier: 'pro_lifetime',
+          price: 299.9,
+          currencyCode: 'MYR',
+          productCategory: 'NON_SUBSCRIPTION',
+        },
+        'LIFETIME',
+      );
+      expect(
+        service.toTikTokPurchase(
+          lifetime,
+          info({}, { pro: { productIdentifier: 'pro_lifetime', isSandbox: true } }),
+          't2',
+        ),
+      ).toEqual({
+        kind: 'lifetime',
+        productId: 'pro_lifetime',
+        price: 299.9,
+        currency: 'MYR',
+        transactionId: 't2',
+        sandbox: true,
+      });
+    });
+
+    it('reports nothing when RevenueCat has no record of the bought product', () => {
+      const { service } = setup();
+      expect(
+        service.toTikTokPurchase(
+          pkg(yearlyProduct),
+          info({ pro_monthly: subscription('NORMAL') }),
+          't',
+        ),
+      ).toBeNull();
+    });
+  });
 
   it('recovers an already-owned purchase through the same restore path', async () => {
     const { sdk, service } = setup();

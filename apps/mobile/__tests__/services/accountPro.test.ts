@@ -1,4 +1,9 @@
-import { accountProActive, OFFLINE_GRACE_MS } from '~/services/accountPro';
+import {
+  accountProActive,
+  OFFLINE_GRACE_MS,
+  onAccountProCheckRequested,
+  requestAccountProCheck,
+} from '~/services/accountPro';
 
 describe('accountProActive', () => {
   const now = Date.UTC(2026, 9, 28);
@@ -24,5 +29,21 @@ describe('accountProActive', () => {
     expect(accountProActive({ userId: 'u1', isPro: true, checkedAt: now + 60_000 }, now)).toBe(
       false,
     );
+  });
+});
+
+describe('requestAccountProCheck', () => {
+  it('reaches every listener until it unsubscribes', () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const stopFirst = onAccountProCheckRequested(first);
+    const stopSecond = onAccountProCheckRequested(second);
+    requestAccountProCheck();
+    stopFirst();
+    requestAccountProCheck();
+    stopSecond();
+    requestAccountProCheck();
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(2);
   });
 });

@@ -22,6 +22,12 @@ public class MetaAppEventsModule: Module {
     AsyncFunction("disable") {
       MetaAppEventsState.disable()
     }.runOnQueue(.main)
+
+    // RevenueCat's Meta Ads integration matches the trials and purchases it
+    // sends to Meta with this ID (`$fbAnonId`); only after `start()`.
+    AsyncFunction("getAnonymousId") { () -> String? in
+      MetaAppEventsState.started ? AppEvents.shared.anonymousID : nil
+    }.runOnQueue(.main)
   }
 }
 

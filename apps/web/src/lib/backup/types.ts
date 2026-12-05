@@ -24,6 +24,8 @@ export type AccountType =
 
 export type AccountRow = Row & {
   name: string;
+  /** A short line under the name, e.g. whose account it is (app migration 101); absent before it. */
+  note?: string | null;
   type: AccountType;
   sort_order?: number | null;
   account_group?: string | null;
@@ -115,9 +117,8 @@ export type TransactionRow = Row & {
   album_category_name?: string | null;
   album_category_icon?: string | null;
   /**
-   * Where it happened (the app's migration 098, README: Transaction
-   * locations); null when untagged, absent from an older app. Shown, never
-   * edited here (`place.ts`).
+   * Where it happened (the app's migration 098); null when untagged,
+   * absent from an older app. Shown, never edited here (`place.ts`).
    */
   latitude?: number | null;
   longitude?: number | null;
@@ -125,6 +126,8 @@ export type TransactionRow = Row & {
   place_address?: string | null;
   place_id?: string | null;
   place_category?: string | null;
+  /** The receipt photo's path under user-assets/; null or absent when it has none. */
+  receipt_uri?: string | null;
 };
 
 export type TransactionSplitRow = Row & {
@@ -275,6 +278,40 @@ export type MonthlyBudgetCategoryRow = Row & {
   sort_order?: number | null;
 };
 
+/**
+ * One person's tax return for one country and year of assessment (the app's
+ * migration 102, Tax Relief). The two JSON columns are the setup answers and
+ * the "Income & tax paid" figures, read by the app's rules (`src/lib/tax`).
+ */
+export type TaxProfileRow = Row & {
+  ledger_id?: string | null;
+  /** ISO 3166-1 alpha-2; `MY` is the only one today. */
+  country: string;
+  /** Year of assessment: 2026 is YA2026, income earned in 2026. */
+  year: number;
+  name: string;
+  answers_json?: string | null;
+  income_json?: string | null;
+  /** When the return was marked filed (migration 102); null while still to file. */
+  filed_at?: string | null;
+  sort_order?: number | null;
+};
+
+/** An entry, or an amount typed in, counted toward one line of a tax profile. */
+export type TaxClaimRow = Row & {
+  profile_id: string;
+  /** The line's key (`lifestyle`, `business_expense`). */
+  relief_key: string;
+  /** The entry claimed; null for an amount typed in. */
+  transaction_id?: string | null;
+  /** The part claimed, in the profile's currency; null claims the whole entry. */
+  amount?: number | null;
+  /** A typed-in amount's description and date (`YYYY-MM-DD`). */
+  label?: string | null;
+  date?: string | null;
+  note?: string | null;
+};
+
 export type UserAsset = { path: string; base64: string };
 
 export type BackupTables = {
@@ -292,6 +329,9 @@ export type BackupTables = {
   items: ItemRow[];
   monthly_budgets: MonthlyBudgetRow[];
   monthly_budget_categories: MonthlyBudgetCategoryRow[];
+  /** Tax Relief (the app's migration 102); absent from an older app, which reads as none. */
+  tax_profiles?: TaxProfileRow[];
+  tax_claims?: TaxClaimRow[];
   /**
    * Shared albums' groups, sent only to a page that names `shared-albums`
    * (the app's `webDashboardAlbumGroups.ts`); never in a backup, and absent

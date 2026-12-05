@@ -6,13 +6,15 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "predev": "node scripts/preflight.mjs",
     "dev": "vite dev --port 3000",
+    "prebuild": "node scripts/preflight.mjs",
     "build": "vite build",
     "start": "vite preview --port 3000",
     "preview": "vite build && vite preview --port 3000",
     "lint": "eslint",
     "typecheck": "cf workers types && tsc --noEmit",
-    "test": "node --test \"src/**/*.test.ts\"",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-resolve.mjs --test \"src/**/*.test.ts\"",
     "deploy": "vinext-cloudflare deploy",
     "deploy:prebuilt": "vinext-cloudflare deploy --skip-build",
     "upload": "cf workers versions create --prebuilt --mode production"

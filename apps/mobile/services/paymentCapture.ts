@@ -1,5 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system/next';
-import { DeviceEventEmitter, NativeModules, Platform } from 'react-native';
+import { DeviceEventEmitter, Linking, NativeModules, Platform } from 'react-native';
 
 import {
   buildListenerConfigJson,
@@ -30,16 +30,23 @@ import {
  */
 
 interface NativePaymentCaptureModule {
-  getAccessState?: () => Promise<{ granted: boolean; connected?: boolean }>;
+  getAccessState?: () => Promise<{ granted: boolean; connected?: boolean; testSeenAt?: number }>;
   openAccessSettings?: () => Promise<void>;
+  openAppNotificationSettings?: () => Promise<void>;
   requestRebind?: () => Promise<void>;
+  /** Added in 1.9.4; older builds only have requestRebind. */
+  forceRebind?: () => Promise<void>;
   requestUnbind?: () => Promise<void>;
-  /** Resolves `posted`, or `direct` when money2time's own notifications are blocked. */
+  /**
+   * Resolves `posted`, or `blocked` when money2time's own notifications are
+   * off. Builds before 1.9.4 resolved `direct` there and queued the test
+   * without a notification.
+   */
   postTestAlert?: (
     title: string,
     body: string,
     channelName: string,
-  ) => Promise<'posted' | 'direct'>;
+  ) => Promise<'posted' | 'blocked' | 'direct'>;
   getAppInfo?: (
     packages: string[],
   ) => Promise<{ package: string; label: string; iconUri: string | null }[]>;
@@ -200,17 +207,23 @@ export interface NotificationListenerState {
   granted: boolean;
   /** The listener is bound in this process right now. */
   connected: boolean;
+  /** When the system last delivered the setup test alert to the listener (0: never, or an older build). */
+  testSeenAt: number;
 }
 
 export async function getNotificationListenerState(): Promise<NotificationListenerState> {
   if (!isNotificationCaptureSupported() || !nativeModule?.getAccessState) {
-    return { granted: false, connected: false };
+    return { granted: false, connected: false, testSeenAt: 0 };
   }
   try {
     const state = await nativeModule.getAccessState();
-    return { granted: state.granted === true, connected: state.connected === true };
+    return {
+      granted: state.granted === true,
+      connected: state.connected === true,
+      testSeenAt: typeof state.testSeenAt === 'number' ? state.testSeenAt : 0,
+    };
   } catch {
-    return { granted: false, connected: false };
+    return { granted: false, connected: false, testSeenAt: 0 };
   }
 }
 
@@ -230,6 +243,62 @@ export async function rebindNotificationListener(): Promise<void> {
   }
 }
 
+/**
+ * Reconnect even a listener that looks bound. Some phones keep the service
+ * alive while delivering nothing; a lost test alert or the user's Reconnect
+ * is the cue. Falls back to the plain rebind on builds without it.
+ */
+export async function forceRebindNotificationListener(): Promise<void> {
+  try {
+    if (nativeModule?.forceRebind) await nativeModule.forceRebind();
+    else await nativeModule?.requestRebind?.();
+  } catch {
+    // Not granted, or the system refused; the next test says so.
+  }
+}
+
+/**
+ * Wait up to `timeoutMs` for the listener to report itself bound, so a status
+ * read right after a reconnect does not catch the service mid-rebind. After a
+ * forced toggle the old binding can still look connected until Android
+ * unbinds it, so `settleMs` waits before the first read. Resolves whether it
+ * is connected.
+ */
+export async function waitForNotificationListener(
+  timeoutMs: number,
+  settleMs = 0,
+): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  if (settleMs > 0) await new Promise<void>((resolve) => setTimeout(resolve, settleMs));
+  for (;;) {
+    if ((await getNotificationListenerState()).connected) return true;
+    if (Date.now() >= deadline) return false;
+    await new Promise<void>((resolve) => setTimeout(resolve, 250));
+  }
+}
+
+/** money2time's notification settings (to unblock its test alert), else its app info page. */
+export async function openAppNotificationSettings(): Promise<void> {
+  try {
+    if (nativeModule?.openAppNotificationSettings) {
+      await nativeModule.openAppNotificationSettings();
+      return;
+    }
+  } catch {
+    // Fall back to the app info page.
+  }
+  await openAppDetailsSettings();
+}
+
+/** money2time's app info page, where battery and auto-launch settings live. */
+export async function openAppDetailsSettings(): Promise<void> {
+  try {
+    await Linking.openSettings();
+  } catch {
+    // Nothing to open.
+  }
+}
+
 export async function unbindNotificationListener(): Promise<void> {
   try {
     await nativeModule?.requestUnbind?.();
@@ -240,22 +309,22 @@ export async function unbindNotificationListener(): Promise<void> {
 
 /**
  * Post the setup screen's own test alert, which the listener captures like a
- * bank's (tagged, so it is previewed and never logged). When money2time's own
- * notifications are blocked the module queues the test directly instead, so
- * the preview still runs; the listener itself is then only proven by a real
- * alert.
+ * bank's (tagged, so it is previewed and never logged). `blocked` means
+ * money2time's own notifications are off, so there is nothing for the listener
+ * to read; an older build's `direct` (a test queued without a notification)
+ * counts as blocked too, since it proves nothing about the listener.
  */
 export async function postNotificationTestAlert(
   title: string,
   body: string,
   channelName: string,
-): Promise<boolean> {
-  if (!nativeModule?.postTestAlert) return false;
+): Promise<'posted' | 'blocked' | 'failed'> {
+  if (!nativeModule?.postTestAlert) return 'failed';
   try {
-    await nativeModule.postTestAlert(title, body, channelName);
-    return true;
+    const result = await nativeModule.postTestAlert(title, body, channelName);
+    return result === 'posted' ? 'posted' : 'blocked';
   } catch {
-    return false;
+    return 'failed';
   }
 }
 

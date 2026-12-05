@@ -22,7 +22,7 @@
 // it back in exactly the same place.
 //
 // Re-run after the pose list or the framing changes, then reduce the iOS
-// tiles to 256 colours (app size, see README "App size"):
+// tiles to 256 colours (for app size):
 //   node scripts/generate-app-icons.mjs && npm run optimize:assets
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -69,10 +69,9 @@ const GENERATED = [
  * rather than fitted to the mascot rig's head.
  *
  * `purse` is the icon the app wore immediately before the current mascot, lifted
- * back out of git history; `assets/app-icon-sources/README.md` records where it
- * came from. It is the one alternate that is NOT Pro (see `free` in
- * `constants/appIcons.ts`): users who had it on their home screen should be able
- * to put it back without paying for the privilege.
+ * back out of git history. It is the one alternate that is NOT Pro (see `free`
+ * in `constants/appIcons.ts`): users who had it on their home screen should be
+ * able to put it back without paying for the privilege.
  */
 const RESTORED = [{ id: 'purse', source: 'purse' }];
 

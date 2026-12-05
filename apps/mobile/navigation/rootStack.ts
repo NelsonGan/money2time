@@ -108,8 +108,19 @@ export type RootStackParamList = {
   SettingsWageEditor: { monthKey?: string } | undefined;
   ShareAndEarn: undefined;
   ProPaywall: { source?: string; flashMessage?: string } | undefined;
-  CreateAlbum: { initialTransactionIds?: string[] } | undefined;
+  /** `group`: New Group, a shared album (the Albums page's Groups tab). */
+  CreateAlbum: { initialTransactionIds?: string[]; group?: boolean } | undefined;
   AlbumDetail: { albumId: string };
+  /** Tax Relief: set up a profile, or edit one's answers. */
+  TaxProfileSetup: { profileId?: string } | undefined;
+  /** One line of a tax profile (a relief, income or expense line). */
+  TaxLine: { profileId: string; lineKey: string };
+  /** Reliefs sharing one limit (the medical reliefs). */
+  TaxGroup: { profileId: string; groupKey: string };
+  /** Picks the year's transactions to claim on a line. */
+  TaxClaimPicker: { profileId: string; lineKey: string };
+  TaxIncome: { profileId: string };
+  TaxChecklist: { profileId: string };
   EditAlbumTransactions: { albumId: string };
   AddAlbumTransactions: { albumId: string };
   EditAlbumDetails: { albumId: string };
@@ -147,7 +158,7 @@ export type RootStackParamList = {
   // `money2time://tutorial?id=` can reset straight onto them.
   Tutorials: undefined;
   TutorialDetail: { id: string };
-  /** Tagged transactions on a map (README: Transaction locations). */
+  /** Tagged transactions on a map. */
   SpendingMap: undefined;
   // Android notification capture setup.
   PaymentAlertsSetup: { step?: 'apps' } | undefined;

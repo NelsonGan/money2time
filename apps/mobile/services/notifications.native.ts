@@ -2,7 +2,7 @@
  * Native notification service using expo-notifications.
  *
  * Handles permission requests, scheduled notifications (daily check-in, weekly
- * and monthly review), immediate notifications (recurring transaction alerts),
+ * and monthly review, card bill reminders), immediate notifications (recurring transaction alerts),
  * and routing a notification tap back into the app.
  */
 
@@ -13,6 +13,10 @@ import { I18n } from '~/lib/i18n';
 import type { LiveEarningsSchedule, NotificationPreferences, WeekStartsOn } from '~/types';
 
 import {
+  BILL_DUE_ID_PREFIX,
+  billDueLedgerPrefix,
+  billDueReminderId,
+  type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
   isTransientNotificationServiceError,
   LEGACY_WEEKLY_SUMMARY_ID,
@@ -439,6 +443,77 @@ export async function scheduleTrialReminder(
 
 export async function cancelTrialReminder(): Promise<void> {
   await cancelNotification(TRIAL_REMINDER_ID);
+}
+
+// Credit card bill reminders
+
+/**
+ * Makes a ledger's scheduled card bill reminders exactly `reminders`:
+ * schedules each one (a request under an identifier already scheduled replaces
+ * it) and cancels the ledger's others, such as a card that was paid off,
+ * deleted or lost its due date. Other ledgers' reminders are left alone. Does
+ * not check permission: `syncBillDueReminders` does.
+ */
+export async function scheduleBillDueReminders(
+  ledgerId: string,
+  reminders: readonly BillDueReminderRequest[],
+): Promise<void> {
+  const prefix = billDueLedgerPrefix(ledgerId);
+  const wanted = new Set(
+    reminders.map((reminder) => billDueReminderId(ledgerId, reminder.accountId)),
+  );
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const request of scheduled) {
+    if (request.identifier.startsWith(prefix) && !wanted.has(request.identifier)) {
+      await cancelNotification(request.identifier);
+    }
+  }
+  for (const reminder of reminders) {
+    await scheduleNotification({
+      identifier: billDueReminderId(ledgerId, reminder.accountId),
+      content: { title: reminder.title, body: reminder.body },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
+    });
+  }
+}
+
+/**
+ * Cancels every ledger's card bill reminders, for the switch turned off: the
+ * setting is the phone's, but each ledger schedules its own.
+ */
+export async function cancelBillDueReminders(): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const request of scheduled) {
+    if (request.identifier.startsWith(BILL_DUE_ID_PREFIX)) {
+      await cancelNotification(request.identifier);
+    }
+  }
+}
+
+// Tax Relief reminders
+
+/**
+ * Replaces Tax Relief's scheduled reminders (every identifier with `prefix`)
+ * with `reminders`. Permission is the caller's to check.
+ */
+export async function replaceTaxReminders(
+  prefix: string,
+  reminders: { id: string; date: Date; title: string; body: string; url: string }[],
+): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((request) => request.identifier.startsWith(prefix))
+      .map((request) => cancelNotification(request.identifier)),
+  );
+  // One that fails (its time just passed) never keeps the rest from scheduling.
+  for (const reminder of reminders) {
+    await scheduleNotification({
+      identifier: reminder.id,
+      content: { title: reminder.title, body: reminder.body, data: { url: reminder.url } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
+    }).catch(() => undefined);
+  }
 }
 
 // Cancel everything

@@ -200,7 +200,7 @@ export function AlbumDetailScreen({
   // A shared album's activity log sits under its Balances.
   const showActivity = group.share !== null;
   // A shared album's bills, for its Transactions tab's rows: who paid each
-  // and what it is to the user (README: Shared albums > Transactions tab).
+  // and what it is to the user.
   const sharedBills = useSyncExternalStore(subscribeAlbumGroups, () =>
     listGroupExpenses(group.share ? group.share.ledgerId : null),
   );
@@ -580,10 +580,10 @@ export function AlbumDetailScreen({
 
   const dateRange = formatAlbumDateRange(stats.startDate, stats.endDate);
 
-  // Deleting keeps the album's entries, back under their own categories
-  // (README: Album members and shared albums > Deleting). A shared album is
-  // let go first: a member leaves it, its owner ends it for everyone, and the
-  // others keep it. One the user is no longer in only goes from here.
+  // Deleting keeps the album's entries, back under their own categories.
+  // A shared album is let go first: a member leaves it, its owner ends it for
+  // everyone, and the others keep it. One the user is no longer in only goes
+  // from here.
   const share = group.share;
   const othersJoined = group.people.some((person) => !person.isSelf && person.joined);
   // Leaving or ending can take a few seconds (the group's latest comes down
@@ -615,7 +615,7 @@ export function AlbumDetailScreen({
         ? I18n.t('albums.delete_body_member')
         : othersJoined
           ? I18n.t('albums.delete_body_owner')
-          : I18n.t('albums.delete_body')
+          : I18n.t('albums.groups.delete_body')
       : album?.shareEndedAt
         ? I18n.t('albums.delete_body_ended')
         : I18n.t('albums.delete_body');
@@ -638,7 +638,12 @@ export function AlbumDetailScreen({
         if (deleteAlbum(albumId)) onDeleted();
       },
     });
-    Alert.alert(I18n.t('albums.delete_title'), body, buttons);
+    const isGroup = share !== null || !!album?.shareEndedAt;
+    Alert.alert(
+      I18n.t(isGroup ? 'albums.groups.delete_title' : 'albums.delete_title'),
+      body,
+      buttons,
+    );
   }, [
     album?.archivedAt,
     album?.shareEndedAt,
@@ -679,8 +684,8 @@ export function AlbumDetailScreen({
   );
   const clearSelection = useCallback(() => setSelectedTransactionIds([]), []);
   // A shared album takes no entries made elsewhere: only bills made in it,
-  // split with its members (README: Album members and shared albums). So no
-  // picking existing transactions, and no copies of its bills.
+  // split with its members. So no picking existing transactions, and no
+  // copies of its bills.
   // A shared album the user is no longer in is kept as it was: read-only.
   const isFrozen = !!album?.shareEndedAt;
   const isArchived = !!album?.archivedAt;
@@ -780,10 +785,8 @@ export function AlbumDetailScreen({
         note: rest.note,
         category: albumCategoryKeyOfId(rest.expenseCategoryId) ?? undefined,
       });
-      const updates = buildBulkUpdateInputs(
-        selectedTransactionIds,
-        rest,
-        (id) => transactionById.get(id)?.type,
+      const updates = buildBulkUpdateInputs(selectedTransactionIds, rest, (id) =>
+        transactionById.get(id),
       ).filter(({ id }) => !groupBills.has(id));
       if (updates.length > 0) updateTransactionsBulk(updates);
       void triggerHaptic('success');
@@ -1138,7 +1141,11 @@ export function AlbumDetailScreen({
           onDuplicated={handleDuplicated}
         />
       ) : null}
-      <ImportingOverlay visible={deleting} title={I18n.t('albums.deleting')} mascot="thinking" />
+      <ImportingOverlay
+        visible={deleting}
+        title={I18n.t('albums.groups.deleting')}
+        mascot="thinking"
+      />
     </>
   );
 

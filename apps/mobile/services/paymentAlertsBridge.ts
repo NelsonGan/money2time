@@ -22,6 +22,27 @@ export interface TestAlertResult {
   categoryId: string | null;
   wouldLog: boolean;
   scanFailed?: boolean;
+  /**
+   * Whether the text that arrived is the text the setup screen posted. False
+   * when the phone hid or rewrote it on its way to the listener. Undefined when
+   * the screen registered no text (a test from an older session).
+   */
+  textMatches?: boolean;
+  /** Amount candidates in everything that arrived, extras included (diagnostics only). */
+  amountCount?: number;
+  /** Fields that arrived beside the body, such as a sub-text the phone added (diagnostics only). */
+  extraCount?: number;
+}
+
+let expectedTestAlertBody: string | null = null;
+
+/** The body the setup screen is about to post, so its preview can tell whether it arrived intact. */
+export function setExpectedTestAlertBody(body: string | null) {
+  expectedTestAlertBody = body;
+}
+
+export function getExpectedTestAlertBody(): string | null {
+  return expectedTestAlertBody;
 }
 
 /** A slow or queued test must not complete a later setup attempt. */

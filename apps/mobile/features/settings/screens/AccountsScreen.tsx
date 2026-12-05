@@ -4,6 +4,8 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
+  Eye,
+  EyeOff,
   GripVertical,
   Pencil,
   Plus,
@@ -99,6 +101,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DuplicateTransactionsDatePicker,
 } from '~/features/transactions/components';
 import {
@@ -186,6 +189,7 @@ interface AccountGroupSection {
 
 interface AccountEditorInput {
   name: string;
+  note: string | null;
   type: AccountType;
   accountGroup: string | null;
   logoId: string | null;
@@ -248,11 +252,13 @@ const ACCOUNT_MANAGEMENT_LIST_CONTENT_STYLE = {
   paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
   paddingBottom: SETTINGS_LIST_BOTTOM_PADDING,
 } as const;
-// Bulk edit on an account's list changes date and note only.
+// Bulk edit on an account's list changes account, date and note, not category.
 const NO_BULK_CATEGORY_TYPES: CategoryType[] = [];
 const FLOATING_ACTION_SIZE = 56;
 const FLOATING_ACTION_GAP = 12;
 const MASKED_BALANCE_VALUE = '••••';
+/** Long enough for a name or a short label; the card row shows it on one line. */
+const ACCOUNT_NOTE_MAX_LENGTH = 40;
 const EMPTY_PERIOD_TRANSACTIONS: TransactionWithRelations[] = [];
 const DEFAULT_CREDIT_STATEMENT_DAY = 25;
 /** How a credit card's due date is set, in the order the chips show them. */
@@ -287,6 +293,8 @@ function AccountsSummaryBlock({
   themeColors,
   renderValue,
   onPressNetAssets,
+  hidden = false,
+  onToggleHidden,
   inline = false,
 }: {
   assets: number;
@@ -295,6 +303,10 @@ function AccountsSummaryBlock({
   themeColors: AccountsSummaryThemeColors;
   renderValue: AccountsSummaryRenderValue;
   onPressNetAssets?: () => void;
+  /** Whether the three totals are masked by the card's own eye. */
+  hidden?: boolean;
+  /** The card's own eye. Omitted while the page's eye masks every balance. */
+  onToggleHidden?: () => void;
   /**
    * Net assets, assets and debt in one row across the wide page: net assets
    * a third of it on iPad, half on the open Duo (`'halves'`), so the divider
@@ -318,41 +330,68 @@ function AccountsSummaryBlock({
         inline && 'flex-row',
       )}
     >
-      {/* Hero: Net Assets */}
-      <Pressable
-        onPress={
-          onPressNetAssets
-            ? () => {
-                void triggerHaptic('selection');
-                onPressNetAssets();
-              }
-            : undefined
-        }
-        disabled={!onPressNetAssets}
+      {/* Hero: Net Assets. The eye sits beside the pressable, not inside it,
+          so a screen reader reaches it as a button of its own. */}
+      <View
         className={cn(
-          'px-4 pt-3.5 pb-3 active:opacity-85',
+          'relative',
           // Halves: an exact half, since flex would share out the space after
           // this cell's padding and leave it wider than the other half.
           inline && (inline === 'halves' ? 'w-1/2 justify-center' : 'flex-1 justify-center'),
         )}
-        accessibilityRole={onPressNetAssets ? 'button' : undefined}
-        accessibilityLabel={I18n.t('accounts.net_assets')}
       >
-        <View className="flex-row items-center gap-1.5">
-          <Wallet size={12} color={netAccent} strokeWidth={2.4} />
-          <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
-            {I18n.t('accounts.net_assets')}
-          </Text>
-          {onPressNetAssets ? <ChevronRight size={12} color={netAccent} strokeWidth={2.4} /> : null}
-        </View>
-        <View className="mt-1.5">
-          {renderValue(net, {
-            variant: 'monoLg',
-            textClassName: netValueClass,
-            iconColor: netAccent,
-          })}
-        </View>
-      </Pressable>
+        <Pressable
+          onPress={
+            onPressNetAssets
+              ? () => {
+                  void triggerHaptic('selection');
+                  onPressNetAssets();
+                }
+              : undefined
+          }
+          disabled={!onPressNetAssets}
+          className="px-4 pt-3.5 pb-3 active:opacity-85"
+          accessibilityRole={onPressNetAssets ? 'button' : undefined}
+          accessibilityLabel={I18n.t('accounts.net_assets')}
+        >
+          <View className="flex-row items-center gap-1.5">
+            <Wallet size={12} color={netAccent} strokeWidth={2.4} />
+            <Text variant="label" className={cn('text-[10px]', netLabelClass)}>
+              {I18n.t('accounts.net_assets')}
+            </Text>
+            {onPressNetAssets ? (
+              <ChevronRight size={12} color={netAccent} strokeWidth={2.4} />
+            ) : null}
+          </View>
+          <View className="mt-1.5">
+            {renderValue(net, {
+              variant: 'monoLg',
+              textClassName: netValueClass,
+              iconColor: netAccent,
+            })}
+          </View>
+        </Pressable>
+        {onToggleHidden ? (
+          <Pressable
+            onPress={() => {
+              void triggerHaptic('selection');
+              onToggleHidden();
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t(
+              hidden ? 'accounts.show_net_assets' : 'accounts.hide_net_assets',
+            )}
+            className="absolute right-3 top-2.5 h-7 w-7 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+          >
+            {hidden ? (
+              <EyeOff size={14} color={themeColors.text} strokeWidth={2.2} />
+            ) : (
+              <Eye size={14} color={themeColors.text} strokeWidth={2.2} />
+            )}
+          </Pressable>
+        ) : null}
+      </View>
 
       {/* Divider */}
       <View className={inline ? 'w-px bg-border/40' : 'h-px bg-border/40'} />
@@ -633,6 +672,7 @@ function AccountEditorSheet({
   const defaultCurrencyCode = propDefaultCurrencyCode || DEFAULT_CURRENCY;
 
   const [name, setName] = useState('');
+  const [note, setNote] = useState('');
   const [type, setType] = useState<AccountType>('debit');
   const [accountGroupId, setAccountGroupId] = useState<string>('none');
   const [logoId, setLogoId] = useState<string | null>(null);
@@ -783,6 +823,7 @@ function AccountEditorSheet({
   useEffect(() => {
     if (account) {
       setName(account.name);
+      setNote(account.note ?? '');
       setType(account.type);
       setLogoId(account.logoId ?? null);
       setCardDesign(account.cardDesign ?? null);
@@ -861,6 +902,7 @@ function AccountEditorSheet({
       setCurrency(account.currency || DEFAULT_CURRENCY);
     } else {
       setName('');
+      setNote('');
       setType('debit');
       setLogoId(null);
       setCardDesign(null);
@@ -1330,6 +1372,7 @@ function AccountEditorSheet({
 
     const input: AccountEditorInput = {
       name: normalizedName,
+      note: note.trim() || null,
       type: resolvedType,
       logoId,
       cardDesign,
@@ -1517,6 +1560,13 @@ function AccountEditorSheet({
               value={name}
               onChangeText={setName}
               placeholder={I18n.t('accounts.account_name_placeholder')}
+            />
+            <Input
+              label={I18n.t('accounts.note_label')}
+              value={note}
+              onChangeText={setNote}
+              placeholder={I18n.t('accounts.note_placeholder')}
+              maxLength={ACCOUNT_NOTE_MAX_LENGTH}
             />
             <View>
               <Text variant="label" tone="muted" className="mb-2">
@@ -2409,6 +2459,7 @@ export function AccountEditorScreen({
 
       const accountUpdates = {
         name: input.name,
+        note: input.note,
         accountGroup: input.accountGroup,
         logoId: input.logoId,
         cardDesign: input.cardDesign,
@@ -2501,6 +2552,7 @@ export function AccountEditorScreen({
           applyArchive();
           return changeAccountCurrency(account.id, toCurrency, {
             name: input.name,
+            note: input.note,
             accountGroup: input.accountGroup,
             logoId: input.logoId,
             cardDesign: input.cardDesign,
@@ -2794,7 +2846,7 @@ export function PayCreditCardScreen({
     getTransactionsByAccount,
     createTransaction,
   } = useApp();
-  const { accountBalances } = useTransactions();
+  const { accountBalances, transactions } = useTransactions();
 
   const account = accounts.find((a) => a.id === accountId) ?? null;
   const cardCurrency = account?.currency ?? settings.currencyCode;
@@ -2859,7 +2911,11 @@ export function PayCreditCardScreen({
     }
     const txns = getTransactionsByAccount(accountId);
     return computeCreditCycleSummary(account, txns, balance, new Date()).payable;
-  }, [account, accountId, accountBalances, getTransactionsByAccount]);
+    // getTransactionsByAccount is identity-stable, and the balances keep their
+    // identity when a write leaves them equal (moving a charge across the
+    // statement date): `transactions` says the rows changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+  }, [account, accountId, accountBalances, getTransactionsByAccount, transactions]);
 
   const handleSubmit = useCallback(
     ({
@@ -3364,6 +3420,7 @@ export function AccountsScreen({
     reorderAccountGroups,
     renameAccountGroup,
     toggleHideAccountBalances,
+    toggleHideNetAssets,
     updateTransactionsBulk,
   } = useApp();
   const monthCycle = monthCycleOf(settings);
@@ -3416,6 +3473,9 @@ export function AccountsScreen({
   // The overview follows the saved eye, shared with the assets page. An
   // account's detail has no eye and always shows its numbers.
   const hideAccountBalances = settings.hideAccountBalances && !selectedAccount;
+  // The Net Assets card's own eye masks just its totals; the page's eye masks
+  // everything, the card included.
+  const hideNetAssetsOnly = settings.hideNetAssets && !hideAccountBalances;
   const edgeSwipeBackHandler = useCallback(() => {
     if (addTransactionAccountId) {
       setAddTransactionAccountId(null);
@@ -3599,6 +3659,19 @@ export function AccountsScreen({
     () => selectDuplicableTransactions(selectedAccountTransactions, selectedTransactionIds),
     [selectedAccountTransactions, selectedTransactionIds],
   );
+  const selectedTransactionById = useMemo(() => {
+    if (selectedTransactionIds.length === 0) return new Map<string, TransactionWithRelations>();
+    const selectedIds = new Set(selectedTransactionIds);
+    return new Map(
+      selectedAccountTransactions
+        .filter((transaction) => selectedIds.has(transaction.id))
+        .map((transaction) => [transaction.id, transaction]),
+    );
+  }, [selectedAccountTransactions, selectedTransactionIds]);
+  const selectionCanChangeAccount = useMemo(
+    () => [...selectedTransactionById.values()].some(canBulkChangeAccount),
+    [selectedTransactionById],
+  );
   const selectedTransactionTotal = useMemo(() => {
     if (selectedTransactionIds.length === 0) return 0;
     const selectedIdSet = new Set(selectedTransactionIds);
@@ -3685,6 +3758,21 @@ export function AccountsScreen({
       );
     },
     [formatVisibleBalance, hideAccountBalances, settings.displayMode],
+  );
+  const renderSummaryValue = useCallback<AccountsSummaryRenderValue>(
+    (amount, options = {}) => {
+      if (!hideNetAssetsOnly) return renderVisibleBalanceNode(amount, options);
+      return (
+        <Text
+          variant={options.variant ?? 'caption'}
+          tone={options.tone ?? 'default'}
+          className={options.textClassName}
+        >
+          {MASKED_BALANCE_VALUE}
+        </Text>
+      );
+    },
+    [hideNetAssetsOnly, renderVisibleBalanceNode],
   );
 
   const renderBalanceToggleButton = useCallback(
@@ -4156,14 +4244,15 @@ export function AccountsScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      // The sheet only offers date and note here, so no row needs its type.
       updateTransactionsBulk(
-        buildBulkUpdateInputs(selectedTransactionIds, changes, () => undefined),
+        buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+          selectedTransactionById.get(id),
+        ),
       );
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, updateTransactionsBulk],
+    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
   const handleDeleteSelectedTransactions = useCallback(() => {
     if (selectedTransactionIds.length === 0) return;
@@ -4571,6 +4660,7 @@ export function AccountsScreen({
           visible={showBulkUpdate}
           selectedCount={selectedTransactionCount}
           categoryTypes={NO_BULK_CATEGORY_TYPES}
+          offerAccount={selectionCanChangeAccount}
           onClose={handleCloseBulkUpdate}
           onApply={handleApplyBulkUpdate}
         />
@@ -4704,8 +4794,10 @@ export function AccountsScreen({
               debt={debtTotal}
               net={total}
               themeColors={themeColors}
-              renderValue={renderVisibleBalanceNode}
+              renderValue={renderSummaryValue}
               onPressNetAssets={onOpenNetAssetsInsight}
+              hidden={hideNetAssetsOnly}
+              onToggleHidden={hideAccountBalances ? undefined : toggleHideNetAssets}
               inline={overviewColumns.columns === 2 && (onFold ? 'halves' : true)}
             />
           </MonthControlsHeader>

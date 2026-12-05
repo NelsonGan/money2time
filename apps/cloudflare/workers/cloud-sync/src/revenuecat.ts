@@ -1,10 +1,10 @@
-// Account-level Pro check. Each install has its own RevenueCat App User ID
-// (README: Purchase identity and restore), so the account is Pro while any
-// install that signed in to it has the entitlement, however long ago that
-// phone was opened (a lifetime or still-renewing purchase on a phone the user
-// switched away from keeps counting). Results are cached on the link row: Pro
-// for an hour, free for a minute so an upgrade shows up quickly. An install
-// never checked successfully counts as not Pro (fail closed); a RevenueCat
+// Account-level Pro check. Each install has its own RevenueCat App User ID,
+// so the account is Pro while any install that signed in to it has the
+// entitlement, however long ago that phone was opened (a lifetime or
+// still-renewing purchase on a phone the user switched away from keeps
+// counting). Results are cached on the link row: Pro for an hour, free for a
+// minute so an upgrade shows up quickly. An install never checked
+// successfully counts as not Pro (fail closed); a RevenueCat
 // outage keeps the last answer.
 //
 // Every phone signed in to the account is recorded in account_phones, with
@@ -350,14 +350,27 @@ export async function checkInPhoneDetailed(
   );
   if (claimedByOther) joinedAsAdditionalPhone = false;
 
-  if (!(await isAccountPro(env, userId, proLinks))) {
-    return { isPro: false, limited: false, hasOtherPhones, joinedAsAdditionalPhone };
-  }
-  if (!appUserId) {
-    return { isPro: true, limited: false, hasOtherPhones, joinedAsAdditionalPhone };
-  }
+  const pro = await phoneProFromAccount(env, userId, appUserId, proLinks, activePhones, now);
+  return { ...pro, hasOtherPhones, joinedAsAdditionalPhone };
+}
+
+/**
+ * Whether a phone of the account gets Pro: its own linked purchase, or the
+ * account's Pro with one of its MAX_PRO_PHONES places. `proLinks` is refreshed
+ * from RevenueCat where its cached answers are stale (isAccountPro).
+ */
+async function phoneProFromAccount(
+  env: Env,
+  userId: string,
+  appUserId: string | null,
+  proLinks: ProLinkRow[],
+  phones: readonly AccountPhone[],
+  now: number,
+): Promise<{ isPro: boolean; limited: boolean }> {
+  if (!(await isAccountPro(env, userId, proLinks))) return { isPro: false, limited: false };
+  if (!appUserId) return { isPro: true, limited: false };
   if (proLinks.some((row) => row.app_user_id === appUserId && row.is_pro === 1)) {
-    return { isPro: true, limited: false, hasOtherPhones, joinedAsAdditionalPhone };
+    return { isPro: true, limited: false };
   }
   // Use only the refreshed `proLinks` (not a pre-refresh SQL join), so a phone
   // whose own purchase just lapsed immediately takes an account Pro slot.
@@ -365,12 +378,44 @@ export async function checkInPhoneDetailed(
     proLinks.filter((row) => row.is_pro === 1).map((row) => row.app_user_id),
   );
   const places = phonesWithAccountPro(
-    activePhones.filter((phone) => !ownProIds.has(phone.app_user_id)),
+    phones.filter((phone) => !ownProIds.has(phone.app_user_id)),
     now,
   );
-  return places.has(appUserId)
-    ? { isPro: true, limited: false, hasOtherPhones, joinedAsAdditionalPhone }
-    : { isPro: false, limited: true, hasOtherPhones, joinedAsAdditionalPhone };
+  return places.has(appUserId) ? { isPro: true, limited: false } : { isPro: false, limited: true };
+}
+
+/**
+ * Whether an install gets Pro through the account it is signed in to, for
+ * other Workers (the receipt scanner) that know only its App User ID: the
+ * same answer as the phone's own status check (`checkInPhoneDetailed`), but it
+ * never links the install or marks it as seen (it may refresh the account's
+ * cached RevenueCat answers, as every check does). An install is in
+ * `account_phones` only once its data is linked to the account, and leaves it
+ * when it signs out, so a sign-in alone never shares Pro. An App User ID
+ * linked to one account (`pro_links`) gets nothing from another, as on the
+ * status check.
+ */
+export async function installHasAccountPro(env: Env, appUserId: string): Promise<boolean> {
+  if (!isValidAppUserId(appUserId)) return false;
+  const [phoneRows, ownerRows] = await env.AUTH_DB.batch([
+    env.AUTH_DB.prepare('SELECT user_id FROM account_phones WHERE app_user_id = ?1 LIMIT 5').bind(
+      appUserId,
+    ),
+    env.AUTH_DB.prepare('SELECT user_id FROM pro_links WHERE app_user_id = ?1').bind(appUserId),
+  ]);
+  const owner = (ownerRows?.results as { user_id: string }[] | undefined)?.[0]?.user_id;
+  const accounts = ((phoneRows?.results as { user_id: string }[] | undefined) ?? []).filter(
+    (row) => !owner || row.user_id === owner,
+  );
+  for (const { user_id: userId } of accounts) {
+    const { proLinks, phones } = preloadedCheckInFromBatch(
+      await env.AUTH_DB.batch(checkInStatements(env, '?1', userId, null)),
+      false,
+    );
+    const pro = await phoneProFromAccount(env, userId, appUserId, proLinks, phones, Date.now());
+    if (pro.isPro) return true;
+  }
+  return false;
 }
 
 /**

@@ -6,7 +6,7 @@ import { budgetSummary } from "./budget-summary.ts";
 import type { BudgetMonth, Category, Trip, Tx } from "./model";
 
 // Albums as their own line in the category lists on the Web Dashboard, as in
-// the app (README: Key patterns > Albums).
+// the app.
 
 test("an entry is in one album: an older app's second link gives way to the lower id", () => {
   const byEntry = albumOfEntries([

@@ -1,6 +1,6 @@
 ---
 name: imagegen
-description: Generate or edit raster images (UI mockups, icons, illustrations, clay/3D renders, mascots, transparent cutouts, store art) with whichever image model is available, Codex's image_gen or Antigravity's image generator today, on the user's own subscriptions. Use whenever a task needs a new bitmap image or an AI edit of an existing one, e.g. "generate an icon", "make an illustration", "mock up this screen", "create artwork for X", "edit this image", "remove the background". For UI mockups that guide a UI change or a design review, start from ui-mockups, which uses this. Not for SVG/vector work, diagrams, or charts that are better drawn in code.
+description: "Generate or edit raster images (UI mockups, icons, illustrations, clay/3D renders, mascots, transparent cutouts, store art) with whichever image model is available, Codex's image_gen or Antigravity's image generator today, on the user's own subscriptions. Use whenever a task needs a new bitmap image or an AI edit of an existing one, e.g. \"generate an icon\", \"make an illustration\", \"mock up this screen\", \"create artwork for X\", \"edit this image\", \"remove the background\". For UI mockups that guide a UI change or a design review, start from ui-mockups, which uses this. Not for SVG/vector work, diagrams, or charts that are better drawn in code."
 ---
 
 # Image generation
@@ -10,16 +10,8 @@ their built-in image tools, billed to the user's subscriptions, so no API key is
 needed. This skill wraps them in one script any agent can call. It does not care
 which model draws the picture: it uses the first one that works.
 
-| Backend       | What draws the image                                    | Needs                                   |
-| ------------- | ------------------------------------------------------- | --------------------------------------- |
-| `codex`       | Codex CLI, its built-in `image_gen` tool                | `codex` (or the ChatGPT app), signed in |
-| `antigravity` | Antigravity CLI (`agy`), its `image-generator` subagent | `agy`, signed in                        |
-
-The default order is `codex`, then `antigravity`. When one fails (not installed,
-signed out, out of quota, a refused brief), the script says why on stderr and tries
-the next, so a usage limit on one subscription does not stop the work. Both are
-also providers in T3 Code, which is why they are the two here; a new image-capable
-CLI is one more `run_<name>` function in the script.
+It tries `codex`, then `antigravity`, and moves on when one fails, so a usage
+limit on one subscription does not stop the work.
 
 **If your own harness can make images** (Codex has `image_gen`, Antigravity has its
 `image-generator` subagent), call that directly instead of the script, which would
@@ -28,32 +20,15 @@ still applies.
 
 ## Run it
 
-The script lives next to this file: `scripts/imagegen.sh`. From the repo root that is
-`.agents/skills/imagegen/scripts/imagegen.sh` (identical copy under `.claude/skills/`).
-
 ```bash
 .agents/skills/imagegen/scripts/imagegen.sh -o <out.png> [options] "<brief>"
 ```
 
-| Flag       | Meaning                                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `-o PATH`  | Output file (required). With `-n` > 1 you get `PATH-1.png`, `PATH-2.png`, ... Never overwrites: an existing file makes it `PATH-v2.png`. |
-| `-n COUNT` | Variants, one generation call each. Each adds roughly 30-60s.                                                                            |
-| `-t`       | Real transparent background (alpha kept). Use for icons, stickers, cutouts.                                                              |
-| `-i FILE`  | Attach an image (repeatable). By default it is a style/subject **reference**.                                                            |
-| `-e`       | Make the first `-i` image the **edit target**: change only what the brief says.                                                          |
-| `-b LIST`  | Backends to try, in order: `codex`, `antigravity`, or both (`antigravity,codex`).                                                        |
-| `-m MODEL` | Model override for that backend. Needs a single backend in `-b`.                                                                         |
-
-`IMAGEGEN_BACKEND` sets the default for `-b`, and `CODEX_BIN` / `AGY_BIN` point at a
-CLI the script cannot find. It prints the absolute path of each saved image, one per
-line (use those paths: they differ from `-o` when that file already existed), and
-`imagegen: made with <backend>` on stderr. A single image takes about 30-90s and two
-variants about 2 minutes. Each backend gets `IMAGEGEN_TIMEOUT` seconds (default 180
-plus 90 per image) before the script stops it and tries the next, so a run can take
-twice that when the first backend hangs: give the shell call a timeout of at least
-10 minutes, or run it in the background. For several **distinct** images, start
-separate invocations in parallel rather than one long `-n` run.
+The script's header comment lists the flags (`-n`, `-t`, `-i`, `-e`, `-b`, `-m`).
+Use the paths it prints, not `-o`: it never overwrites a file. Give the shell call a
+timeout of at least 10 minutes (each backend may use its full time limit before the
+next is tried), and start **distinct** images as separate parallel invocations
+rather than one long `-n` run.
 
 Pick a backend only when it matters: `-b codex` for a real alpha channel (`-t`),
 which the script checks on macOS and warns about when it is missing; `-b antigravity`

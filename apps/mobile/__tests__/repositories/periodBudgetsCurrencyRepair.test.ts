@@ -1,5 +1,5 @@
-// Budget currencies across app versions (README: Budgeting, Currencies). Runs
-// the repository's SQL against a real in-memory SQLite.
+// Budget currencies across app versions. Runs the repository's SQL against a
+// real in-memory SQLite.
 
 import { DatabaseSync } from 'node:sqlite';
 

@@ -94,6 +94,7 @@ const ms = {
     limit_title: 'Had imbasan dicapai',
     limit_body:
       'Anda telah mencapai had bulanan {{count}} imbasan resit. Hubungi kami jika anda memerlukan had lebih tinggi.',
+    pro_unconfirmed_title: 'Pro tidak dapat disahkan, cuba lagi',
     review_ready_title: 'Resit sedia untuk disemak',
     review_ready_hint: 'Ketik untuk semak dan simpan',
     logged_title: 'Perbelanjaan direkodkan',
@@ -125,6 +126,7 @@ const ms = {
     tab_reimbursements: 'Bayaran balik',
     tab_receipts: 'Resit',
     tab_settle_up: 'Hutang piutang',
+    tab_tax_relief: 'Pelepasan Cukai',
     tab_instalments: 'Ansuran',
     tab_calendar: 'Kalendar',
     tab_accounts: 'Akaun',
@@ -177,6 +179,20 @@ const ms = {
     reset_action: 'Padam & tukar',
   },
   news: {
+    tax_relief: {
+      title: 'Pelepasan Cukai: Malaysia & Singapura',
+      overview: {
+        title: 'Jejak pelepasan cukai Malaysia dan Singapura',
+        body: 'Jejak apa yang boleh dituntut untuk penyata cukai Malaysia atau Singapura anda. Pautkan perbelanjaan pada setiap pelepasan, simpan resit bersama dan ikut senarai semak semasa memfailkan. Cari Pelepasan cukai dalam Tetapan. Anggaran dan ringkasan pemfailan adalah sebahagian daripada Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Album kongsi kini dikenali sebagai Kumpulan',
+      groups: {
+        title: 'Album kongsi kini dikenali sebagai Kumpulan',
+        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di groups.money2time.com, dan pautan jemputan lama masih berfungsi.',
+      },
+    },
     location_tagging: {
       title: 'Tag transaksi dengan lokasi',
       locations: {
@@ -185,10 +201,10 @@ const ms = {
       },
     },
     split_bills_album_icons: {
-      title: 'Album dikongsi dan bil dibahagi',
+      title: 'Kumpulan dan bil dibahagi',
       sharedAlbums: {
-        title: 'Kongsi album percutian dengan rakan',
-        body: 'Nak bercuti? Dalam Album Baharu, hidupkan Bahagi dengan rakan, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di album.money2time.com.',
+        title: 'Bahagi kos percutian dengan rakan dalam kumpulan',
+        body: 'Nak bercuti? Dalam Album, buka Kumpulan dan ketik + untuk memulakannya, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di groups.money2time.com.',
       },
       friendPaid: {
         title: 'Bahagi bil yang dibayar kawan',
@@ -518,6 +534,8 @@ const ms = {
       open_settle_up: 'Buka Hutang piutang',
       open_scan_receipt: 'Imbas resit',
       open_albums: 'Buka Album',
+      open_groups: 'Buka Kumpulan',
+      open_tax_relief: 'Buka Pelepasan Cukai',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -1124,7 +1142,7 @@ const ms = {
         me_label: 'Saya',
         person_placeholder: 'Nama rakan',
         choose_member: 'Pilih ahli',
-        no_members: 'Belum ada sesiapa menyertai album ini',
+        no_members: 'Belum ada sesiapa menyertai kumpulan ini',
         members_on_bill: '{{count}} daripada {{total}} orang',
         search_members: 'Cari ahli',
         sum_match: '{{sum}} daripada {{total}}',
@@ -1624,11 +1642,11 @@ const ms = {
     account_signed_out: 'Belum log masuk',
     account_signed_in_a11y: 'Log masuk sebagai {{email}}',
     account_sign_in_prompt:
-      'Log masuk untuk berkongsi album dan menyertai buku dikongsi. Data anda kekal di telefon ini sehingga anda menghidupkan Cloud Sync.',
+      'Log masuk untuk mencipta kumpulan dan menyertai buku dikongsi. Data anda kekal di telefon ini sehingga anda menghidupkan Cloud Sync.',
     account_faq: {
       what: {
         q: 'Apakah fungsi log masuk?',
-        a: 'Anda mendapat akaun untuk berkongsi album dan menyertai buku yang dikongsi orang lain dengan anda. Data anda kekal di telefon ini.',
+        a: 'Anda mendapat akaun untuk mencipta kumpulan dan menyertai buku yang dikongsi orang lain dengan anda. Data anda kekal di telefon ini.',
       },
       sync: {
         q: 'Adakah log masuk menyegerakkan data saya?',
@@ -1636,7 +1654,7 @@ const ms = {
       },
       pro: {
         q: 'Perlukah Pro untuk log masuk?',
-        a: 'Tidak. Log masuk, berkongsi album dan menyertai buku dikongsi adalah percuma. Pro untuk menyegerakkan data anda sendiri dan berkongsi buku.',
+        a: 'Tidak. Log masuk, mencipta kumpulan dan menyertai buku dikongsi adalah percuma. Pro untuk menyegerakkan data anda sendiri dan berkongsi buku.',
       },
       shared_pro: {
         q: 'Adakah buku yang dikongsi memerlukan Pro?',
@@ -1898,6 +1916,7 @@ const ms = {
       column_interval: 'Selang',
       column_next_run: 'Larian seterusnya',
       column_end_date: 'Tarikh tamat',
+      column_receipt: 'Resit',
       column_active: 'Aktif',
       value_yes: 'Ya',
       value_no: 'Tidak',
@@ -2293,6 +2312,8 @@ const ms = {
     edit_account: 'Edit Akaun',
     account_name: 'Nama akaun',
     account_name_placeholder: 'Dompet Harian',
+    note_label: 'Nota',
+    note_placeholder: 'Pilihan, cth. akaun siapa',
     account_group: 'Kumpulan akaun',
     include_in_totals: 'Sertakan dalam jumlah',
     include_in_totals_hint: 'Akaun tersembunyi dikecualikan dari jumlah baki.',
@@ -2305,6 +2326,8 @@ const ms = {
     archive_action: 'Arkibkan akaun',
     archive_hint:
       'Menyembunyikannya daripada akaun dan pemilih akaun. Transaksinya kekal, dan catatan berulangnya dijeda.',
+    hide_net_assets: 'Sembunyikan aset bersih',
+    show_net_assets: 'Tunjukkan aset bersih',
     show_balances: 'Tunjukkan baki',
     type: 'Jenis',
     statement_day: 'Hari penyata',
@@ -2416,9 +2439,17 @@ const ms = {
     limit_live_earnings_auto_start:
       'Memulakan jam mengikut jadual ialah ciri Pro. Naik taraf dan syif anda bermula dengan sendirinya. Memulakan secara manual sentiasa percuma.',
     limit_album_categories:
-      'Menukar kategori album dikongsi ialah ciri Pro. Naik taraf untuk menukar nama, menambah atau membuangnya bagi semua orang dalam album.',
+      'Menukar kategori kumpulan ialah ciri Pro. Naik taraf untuk menukar nama, menambah atau membuangnya bagi semua orang dalam kumpulan.',
     limit_reimbursements:
       'Penjejakan bayaran balik ialah ciri Pro. Naik taraf untuk menanda perbelanjaan yang akan anda dapat semula.',
+    limit_tax_profiles:
+      'Anda boleh simpan {{count}} profil cukai dalam pelan percuma. Naik taraf ke Pro untuk pasangan dan tahun lain.',
+    limit_tax_claims:
+      'Anda boleh menuntut {{count}} transaksi dalam pelan percuma. Naik taraf ke Pro untuk menuntut semuanya.',
+    limit_tax_estimate:
+      'Anggaran bayaran balik anda ialah ciri Pro. Naik taraf untuk melihat jumlah yang anda dapat semula.',
+    limit_tax_summary:
+      'Ringkasan pemfailan ialah ciri Pro. Naik taraf untuk menyalinnya ke e-Filing.',
     limit_subcurrencies:
       'Anda boleh menambah {{count}} sub-mata wang dalam pelan percuma. Naik taraf ke Pro untuk berbilang mata wang tanpa had.',
     upgrade: 'Naik taraf ke Pro',
@@ -2698,6 +2729,10 @@ const ms = {
       label: 'Makluman caj automatik',
       description: 'Dapatkan pemberitahuan apabila transaksi berulang dibuat secara automatik.',
     },
+    bill_due: {
+      label: 'Bil kad perlu dibayar',
+      description: 'Peringatan sehari sebelum bil kad kredit perlu dibayar.',
+    },
     weekly_review: {
       title: 'Semakan Mingguan',
       label: 'Semakan mingguan',
@@ -2749,6 +2784,8 @@ const ms = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Transaksi berulang anda direkodkan secara automatik.',
       recurring_body_with_hours: 'Direkodkan secara automatik. Ia bersamaan {{hours}} kerja anda.',
+      bill_due_title: 'Bil {{name}} perlu dibayar esok',
+      bill_due_body: '{{amount}} perlu dibayar sebelum {{date}}.',
       live_earnings_title: 'Sedia untuk mula bekerja?',
       live_earnings_body: 'Ketik untuk memulakan jam pendapatan langsung anda.',
       live_earnings_started_title: 'Pendapatan langsung bermula',
@@ -3043,11 +3080,14 @@ const ms = {
       empty_message: 'Tambah lokasi pada album untuk melihatnya pada glob dan peta.',
     },
     title: 'Album',
+    tab_groups: 'Kumpulan',
     active_label: 'Tambah transaksi baharu ke',
-    active_sheet_title: 'Perjalanan aktif',
-    active_none: 'Tiada',
+    auto_add_title: 'Tambah transaksi baharu secara automatik',
+    auto_add_off: 'Mati',
+    auto_add_search: 'Cari album dan kumpulan',
+    auto_add_no_matches: 'Tiada album atau kumpulan yang sepadan.',
     active_badge: 'Aktif',
-    synced_badge: 'Dikongsi',
+    synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
     edit_details_title: 'Edit perjalanan',
     start_date: 'Tarikh mula',
@@ -3062,7 +3102,7 @@ const ms = {
     transactions_selected: '{{count}} dipilih',
     transaction_count: '{{count}} transaksi',
     empty_title: 'Belum ada album',
-    empty_message: 'Kumpulkan transaksi daripada perjalanan atau acara dalam satu album.',
+    empty_message: 'Simpan transaksi daripada perjalanan atau acara bersama-sama dalam satu album.',
     edit_transactions_title: 'Edit transaksi',
     add_transactions_title: 'Tambah transaksi',
     remove_from_album: 'Buang dari album',
@@ -3079,12 +3119,11 @@ const ms = {
     delete_body:
       'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan album seperti sedia ada, arkibkannya sahaja.',
     delete_body_member:
-      'Anda keluar daripada album dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan album dan bilnya. Untuk kekal di dalamnya, arkibkannya sahaja.',
+      'Anda keluar daripada kumpulan dan ia dipadamkan daripada telefon ini. Transaksi anda dikekalkan dalam kategori anda sendiri, dan yang lain menyimpan kumpulan dan bilnya. Untuk kekal di dalamnya, arkibkannya sahaja.',
     delete_body_owner:
       'Album ini juga tamat untuk semua orang: yang lain menyimpannya dalam Diarkibkan seperti sekarang, dan tiada sesiapa boleh mengubah bilnya. Transaksi anda dikekalkan dalam kategori anda sendiri. Untuk meneruskannya, arkibkannya sahaja.',
     delete_body_ended:
-      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan album ini.',
-    deleting: 'Memadamkan album…',
+      'Ia dipadamkan daripada telefon ini, dan transaksi anda kembali ke kategori masing-masing. Yang lain menyimpan kumpulan ini.',
     cover_permission_title: 'Akses foto diperlukan',
     cover_permission_body: 'Benarkan akses foto untuk memilih imej kulit.',
     people: {
@@ -3095,24 +3134,35 @@ const ms = {
       left: 'Keluar',
       unnamed: 'Rakan',
       name_taken: 'Sudah ada orang dengan nama itu di sini.',
-      remove_joined_title: 'Keluarkan {{name}} daripada album?',
-      remove_joined_message: 'Dia tidak lagi menerima bil album ini. Bil yang ada namanya kekal.',
+      remove_joined_title: 'Keluarkan {{name}} daripada kumpulan?',
+      remove_joined_message:
+        'Dia tidak lagi menerima bil kumpulan ini. Bil yang ada namanya kekal.',
     },
     share: {
-      row: 'Bahagi dengan rakan',
-      caption: 'Semua orang nampak bil dan siapa berhutang kepada siapa.',
       link_note: 'Sah selama 24 jam. Sesiapa yang ada pautan ini boleh sertai.',
-      leave: 'Keluar album',
+      leave: 'Keluar kumpulan',
       leave_title: 'Keluar daripada {{name}}?',
       leave_message:
-        'Album dipindahkan ke Diarkibkan dan tidak lagi dikemas kini. Anda menyimpan transaksi anda, dan yang lain menyimpan album dan bilnya.',
-      end: 'Tamatkan album',
+        'Kumpulan dipindahkan ke Diarkibkan dan tidak lagi dikemas kini. Anda menyimpan transaksi anda, dan yang lain menyimpan kumpulan dan bilnya.',
+      end: 'Tamatkan kumpulan',
       end_title: 'Tamatkan {{name}} untuk semua orang?',
       end_message:
-        'Tiada sesiapa boleh menambah atau mengubah bilnya lagi. Semua orang menyimpan album dalam Diarkibkan, dengan transaksi dan baki hutang mereka seperti sedia ada.',
-      limit: 'Anda boleh kongsi sehingga {{max}} album pada satu masa.',
-      full: 'Sehingga {{max}} orang boleh sertai satu album.',
-      sign_in: 'Log masuk untuk berkongsi album ini.',
+        'Tiada sesiapa boleh menambah atau mengubah bilnya lagi. Semua orang menyimpan kumpulan dalam Diarkibkan, dengan transaksi dan baki hutang mereka seperti sedia ada.',
+      limit: 'Anda boleh mempunyai sehingga {{max}} kumpulan pada satu masa.',
+      full: 'Sehingga {{max}} orang boleh sertai satu kumpulan.',
+    },
+    groups: {
+      create_title: 'Kumpulan Baharu',
+      name_label: 'Nama kumpulan',
+      name_placeholder: 'cth. Bali dengan rakan',
+      empty_title: 'Belum ada kumpulan',
+      empty_message:
+        'Bahagi kos percutian dengan rakan. Semua orang menambah bil dan nampak siapa berhutang dengan siapa.',
+      sign_in: 'Log masuk untuk mencipta kumpulan.',
+      delete_title: 'Padam kumpulan?',
+      delete_body:
+        'Transaksi anda dikekalkan dan kembali ke kategori masing-masing. Untuk mengekalkan kumpulan seperti sedia ada, arkibkannya sahaja.',
+      deleting: 'Memadamkan kumpulan…',
     },
     archive: {
       action: 'Arkibkan',
@@ -3123,7 +3173,7 @@ const ms = {
     ended: {
       label: 'Tidak dikongsi lagi',
       title: 'Tidak dikongsi lagi',
-      body: 'Anda telah keluar dari album ini, perkongsian telah tamat atau anda telah log keluar. Ia dikekalkan seperti sedia ada, bersama transaksi anda, dan tidak lagi dikemas kini. Log masuk semula atau sertai semula untuk mengembalikannya.',
+      body: 'Anda telah keluar dari kumpulan ini, kumpulan telah tamat atau anda telah log keluar. Ia dikekalkan seperti sedia ada, bersama transaksi anda, dan tidak lagi dikemas kini. Log masuk semula atau sertai semula untuk mengembalikannya.',
     },
     balances: {
       tab: 'Hutang piutang',
@@ -3142,20 +3192,20 @@ const ms = {
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
     join: {
-      title: 'Album kongsi',
-      own: 'Ini salah satu album anda sendiri.',
-      already: 'Anda sudah berada dalam album ini.',
-      main_shared: 'Buku utama anda dikongsi, jadi ia tidak boleh mengandungi album kongsi.',
-      unavailable: 'Album kongsi belum tersedia dalam versi ini.',
-      full: 'Album ini sudah penuh. Minta pemiliknya memberi ruang.',
+      title: 'Kumpulan',
+      own: 'Ini salah satu kumpulan anda sendiri.',
+      already: 'Anda sudah berada dalam kumpulan ini.',
+      main_shared: 'Buku utama anda dikongsi, jadi ia tidak boleh mengandungi kumpulan.',
+      unavailable: 'Kumpulan belum tersedia dalam versi ini.',
+      full: 'Kumpulan ini sudah penuh. Minta pemiliknya memberi ruang.',
     },
     bill: {
       delete_shared:
-        'Bil ini berada dalam album kongsi. Memadamnya akan membuangnya untuk semua orang.',
+        'Bil ini berada dalam kumpulan. Memadamnya akan membuangnya untuk semua orang.',
       delete_shared_paid:
-        'Bil ini berada dalam album kongsi dan ada bayaran. Memadamnya akan membuangnya untuk semua orang. Bayaran kekal, dan apa-apa yang sudah dibayar perlu dipulangkan.',
-      remove_shared: 'Bil ini berada dalam album kongsi. Ia akan dibuang untuk semua orang lain.',
-      shared_album: 'Album kongsi',
+        'Bil ini berada dalam kumpulan dan ada bayaran. Memadamnya akan membuangnya untuk semua orang. Bayaran kekal, dan apa-apa yang sudah dibayar perlu dipulangkan.',
+      remove_shared: 'Bil ini berada dalam kumpulan. Ia akan dibuang untuk semua orang lain.',
+      shared_album: 'Kumpulan',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Anda membayar {{amount}}',
       borrowed_tag: 'Anda meminjam',
@@ -3166,9 +3216,9 @@ const ms = {
         'Bayaran kekal. Jika sesuatu bahagian menjadi kurang daripada jumlah yang sudah dibayar, bezanya perlu dipulangkan.',
     },
     write: {
-      not_member: 'Anda tidak lagi dalam album ini, jadi anda tidak boleh mengubahnya.',
-      signed_out: 'Log masuk semula untuk mengubah album ini.',
-      failed: 'Tidak dapat menyimpan perubahan pada album ini. Cuba lagi.',
+      not_member: 'Anda tidak lagi dalam kumpulan ini, jadi anda tidak boleh mengubahnya.',
+      signed_out: 'Log masuk semula untuk mengubah kumpulan ini.',
+      failed: 'Tidak dapat menyimpan perubahan pada kumpulan ini. Cuba lagi.',
       debt_changed:
         'Hutang ini telah berubah sejak anda membukanya, jadi tiada apa yang direkodkan. Lihat semula.',
     },
@@ -3176,9 +3226,9 @@ const ms = {
     category_list: {
       title: 'Kategori',
       edit: 'Edit kategori',
-      info: 'Semua orang dalam album ini memfailkan bil mereka di bawah kategori ini, dalam aplikasi dan di web. Perubahan yang anda buat di sini sampai kepada semua. Jika anda membuang satu, bilnya berpindah ke {{other}}.',
+      info: 'Semua orang dalam kumpulan ini memfailkan bil mereka di bawah kategori ini, dalam aplikasi dan di web. Perubahan yang anda buat di sini sampai kepada semua. Jika anda membuang satu, bilnya berpindah ke {{other}}.',
       limit: 'Satu album boleh ada sehingga {{count}} kategori.',
-      remove_body: 'Bilnya berpindah ke {{other}} untuk semua orang dalam album ini.',
+      remove_body: 'Bilnya berpindah ke {{other}} untuk semua orang dalam kumpulan ini.',
     },
     categories: {
       food: 'Makanan',
@@ -3216,9 +3266,9 @@ const ms = {
       paid_even: '{{from}} membayar {{to}} {{money}} untuk menyelesaikan baki',
       undid_payment: '{{actor}} membatalkan bayaran {{money}} daripada {{from}} kepada {{to}}',
       undid_own_payment: '{{actor}} membatalkan bayaran {{money}} kepada {{to}}',
-      joined: '{{name}} menyertai album',
-      started: '{{name}} memulakan album',
-      left: '{{name}} meninggalkan album',
+      joined: '{{name}} menyertai kumpulan',
+      started: '{{name}} memulakan kumpulan',
+      left: '{{name}} meninggalkan kumpulan',
       renamed_member: '{{before}} kini bernama {{after}}',
       simplify_on: '{{actor}} menghidupkan Ringkaskan hutang kumpulan',
       simplify_off: '{{actor}} mematikan Ringkaskan hutang kumpulan',
@@ -3381,6 +3431,7 @@ const ms = {
     count_as_expense_hint:
       'Apabila dimatikan, perbelanjaan yang boleh dituntut dan wang pulangnya tidak masuk ke jumlah perbelanjaan.',
     pending_title: 'Menunggu dibayar balik',
+    export_label: 'Eksport tuntutan tertunda sebagai hamparan',
     settled_title: 'Sudah dibayar balik',
     settings_title: 'Tetapan bayaran balik',
     empty_title: 'Tiada apa untuk dituntut',
@@ -3398,6 +3449,772 @@ const ms = {
     options_title: 'Pilihan transaksi',
     untitled: 'Perbelanjaan',
     no_account: 'Tambah akaun dahulu',
+  },
+  tax_relief: {
+    title: 'Pelepasan Cukai',
+    tile_label: 'Pelepasan cukai',
+    subtitle:
+      'Jejaki apa yang boleh dituntut dalam borang cukai anda, kaitkan perbelanjaan di sebalik setiap pelepasan dan simpan resitnya.',
+    proposed_badge: 'Dicadangkan',
+    proposed_info: 'Perubahan {{year}} belum menjadi undang-undang. Jumlah mungkin berubah.',
+    empty_title: 'Bayar cukai lebih sedikit tahun ini',
+    empty_message:
+      'Sediakan profil untuk borang cukai anda, kemudian kaitkan perbelanjaan yang boleh dituntut.',
+    create_profile: 'Sediakan profil',
+    new_profile: 'Profil baharu',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Profil cukai',
+    edit_answers: 'Ubah jawapan',
+    delete_profile: 'Padam profil',
+    delete_title: 'Padam profil ini?',
+    delete_message: 'Tuntutannya turut dibuang. Transaksi anda kekal.',
+    unsupported_profile: 'Profil ini memerlukan versi aplikasi yang lebih baharu.',
+    more_actions: 'Lagi',
+    hero: {
+      refund: 'Anggaran bayaran balik',
+      tax: 'Anggaran cukai',
+      balance: 'Anggaran baki cukai perlu dibayar',
+      even: 'Tiada lagi untuk dibayar',
+      detail: 'Cukai kena dibayar {{payable}} · Sudah dibayar {{paid}}',
+      chargeable_detail: 'Pendapatan bercukai {{chargeable}}',
+      tax_saved: 'Cukai dijimatkan',
+      add_income: 'Tambah pendapatan anda untuk melihat bayaran balik.',
+      add_income_tax: 'Tambah pendapatan anda untuk melihat anggaran cukai anda.',
+      add_income_action: 'Tambah pendapatan',
+      locked: 'Lihat anggaran bayaran balik anda dengan Pro.',
+      locked_tax: 'Lihat anggaran cukai anda dengan Pro.',
+      unlock: 'Buka kunci',
+      claimed: 'Dituntut',
+    },
+    receipts_nudge_one: '1 tuntutan perlukan resit',
+    receipts_nudge: '{{count}} tuntutan perlukan resit',
+    snap_now: 'Ambil gambar',
+    receipt: 'Resit',
+    section: {
+      automatic: 'Automatik',
+      spending: 'Perbelanjaan anda',
+      statements: 'Penyata & caruman',
+      business: 'Perniagaan & sewaan',
+      adjustments: 'Derma & zakat',
+      sg_adjustments: 'Derma & rebat',
+    },
+    automatic_badge: 'Automatik',
+    full_badge: 'Penuh',
+    add: 'Tambah',
+    item_count: '{{count}} item',
+    item_count_one: '1 item',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Senarai semak pemfailan · Borang {{form}}',
+    income_row: 'Pendapatan & cukai dibayar',
+    due: 'Tarikh akhir {{date}}',
+    line: {
+      of_cap: '{{used}} daripada {{cap}}',
+      left: '{{amount}} berbaki',
+      saves: 'bernilai kira-kira {{amount}} dalam cukai',
+      limit_reached: 'Had dicapai',
+      shared_limit: 'Berkongsi had {{cap}} dengan pelepasan berkaitan.',
+      total: 'Jumlah {{amount}}',
+      claimed: 'Dituntut',
+      add_transactions: 'Tambah transaksi',
+      add_amount: 'Tambah jumlah',
+      no_claims: 'Belum ada tuntutan',
+      automatic_hint: 'Jawapan anda memberikan pelepasan ini. Tiada apa untuk dituntut.',
+      statement_hint: 'Tiada resit diperlukan. Guna angka pada penyata atau Borang EA anda.',
+      sg_statement_hint:
+        'Tiada resit diperlukan. Guna angka pada penyata IR8A, CPF atau bank anda.',
+      unconverted: 'Bukan dalam {{currency}}. Tetapkan jumlah yang dituntut.',
+      part_claimed: 'Sebahagian dituntut',
+      open_transaction: 'Buka transaksi',
+      claim_part: 'Tuntut sebahagian',
+      claim_all: 'Tuntut semua',
+      edit_amount: 'Ubah jumlah',
+      remove: 'Buang',
+      remove_title: 'Buang tuntutan ini?',
+      remove_message: 'Transaksi kekal. Ia cuma tidak dikira di sini lagi.',
+      amount_title: 'Jumlah dituntut',
+      amount_label: 'Jumlah dalam {{currency}}',
+      description_label: 'Keterangan',
+      description_placeholder: 'cth. penyata KWSP',
+      sg_description_placeholder: 'cth. penyata CPF',
+      deduction_multiplier: 'Potongan cukai {{percent}}%: {{amount}}',
+      once_two_years:
+        'Boleh dituntut sekali setiap dua tahun. Langkau jika anda menuntutnya tahun lepas.',
+      once_in_window: 'Sebahagian daripada ini hanya boleh dituntut sekali dalam beberapa tahun.',
+      three_years: 'Selama tiga tahun berturut-turut dari tahun pertama anda membayar faedah.',
+    },
+    picker: {
+      title: 'Tambah ke {{line}}',
+      empty: 'Belum ada transaksi dalam {{year}}.',
+      save: 'Simpan',
+      selected: '{{count}} dipilih',
+      free_left: '{{count}} daripada {{limit}} tuntutan percuma lagi',
+    },
+    income: {
+      title: 'Pendapatan & cukai dibayar',
+      prefilled:
+        'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan Borang EA anda.',
+      sg_prefilled:
+        'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan IR8A atau myTax Portal anda.',
+      ea_hint: 'Guna angka pada Borang EA dan penyata LHDN anda.',
+      sg_hint: 'Guna angka pada penyata IR8A dan IRAS anda.',
+      employment: 'Pekerjaan',
+      salary: 'Gaji, bonus & elaun',
+      pcb: 'PCB / MTD dipotong',
+      business: 'Perniagaan',
+      business_income: 'Pendapatan perniagaan',
+      business_expenses: 'Perbelanjaan perniagaan',
+      net_business: 'Pendapatan bersih perniagaan',
+      rental: 'Sewaan',
+      rental_income: 'Pendapatan sewaan',
+      rental_expenses: 'Perbelanjaan sewaan',
+      net_rental: 'Pendapatan bersih sewaan',
+      other: 'Lain-lain',
+      other_income: 'Pendapatan bercukai lain',
+      other_info:
+        'Royalti, faedah yang tidak dikecualikan dan pendapatan bercukai lain. Jangan masukkan dividen Malaysia: ia bebas cukai sehingga RM100,000 dan dikenakan cukai kadar tetap 2% selepas itu. Faedah bank dikecualikan.',
+      sg_other_info:
+        'Royalti, faedah bercukai, anuiti dan pendapatan bercukai lain. Jangan masukkan dividen syarikat satu peringkat Singapura dan faedah bank daripada bank yang diluluskan: ia dikecualikan cukai.',
+      instalments: 'Ansuran CP500 dibayar',
+      sg_paid: 'Cukai sudah dibayar / GIRO',
+      estimate: 'Anggaran',
+      total_income: 'Jumlah pendapatan',
+      donations: 'Derma',
+      reliefs: 'Pelepasan',
+      reliefs_capped: 'Pelepasan (dihadkan pada {{cap}})',
+      chargeable: 'Pendapatan bercukai',
+      tax: 'Cukai',
+      rebates: 'Rebat & zakat',
+      sg_rebates: 'Rebat',
+      already_paid: 'Sudah dibayar',
+      balance_to_pay: 'Baki cukai perlu dibayar',
+      refund: 'Bayaran balik',
+      entries: '{{count}} catatan',
+      save: 'Simpan',
+      add_pcb: 'Tambah PCB yang dipotong daripada gaji anda untuk melihat bayaran balik anda.',
+      spouse_income: 'Pendapatan pasangan',
+      spouse_income_info:
+        'Taksiran bersama menambah pendapatan pasangan anda kepada pendapatan anda.',
+    },
+    filing: {
+      title: 'Senarai semak pemfailan',
+      form_be: 'Borang BE: pemastautin tanpa pendapatan perniagaan',
+      form_b: 'Borang B: pemastautin dengan pendapatan perniagaan',
+      sg_form_b1: 'Form B1: pemastautin tanpa pendapatan bekerja sendiri',
+      sg_form_b: 'Form B: pemastautin yang bekerja sendiri',
+      due: 'Failkan sebelum {{date}}',
+      grace: 'e-Filing biasanya dibenarkan sehingga {{date}}.',
+      deadlines: 'Jika LHDN menghantar CP500 kepada anda',
+      cp500_instalment: 'Ansuran CP500 {{n}} daripada 6',
+      cp502_first: 'Semakan CP500 pertama (CP502), jika anda boleh menyemak dua kali',
+      cp502_second: 'Hari terakhir menyemak CP500 (CP502)',
+      gather: 'Apa yang perlu disediakan',
+      copy_summary: 'Salin ringkasan pemfailan',
+      copied: 'Ringkasan pemfailan disalin',
+      summary_header: '{{name}} · {{year}} · Borang {{form}}',
+      summary_reliefs: 'Pelepasan',
+      summary_other: 'Pendapatan, derma dan zakat',
+      sg_summary_other: 'Pendapatan, derma dan rebat',
+      summary_total: 'Jumlah pelepasan',
+      summary_footer: 'Anggaran daripada Money2Time. Semak dengan Borang EA dan penyata anda.',
+      sg_summary_footer: 'Anggaran daripada Money2Time. Semak dengan penyata IR8A dan IRAS anda.',
+      disclaimer:
+        'Anggaran sahaja, mengikut peraturan LHDN yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.',
+      sg_disclaimer:
+        'Anggaran sahaja, mengikut peraturan IRAS yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.',
+      filed_on: 'Difailkan pada {{date}}',
+      how_to_file: 'Cara memfailkan',
+      open_site: 'Buka {{site}}',
+      mark_filed: 'Tandakan sudah difailkan',
+      mark_unfiled: 'Tandakan belum difailkan',
+    },
+    checklist: {
+      ea_form:
+        'Borang EA (EC untuk penjawat awam) untuk {{year}} daripada setiap majikan: gaji, PCB, KWSP dan PERKESO.',
+      statements: 'Penyata tahunan untuk KWSP, insurans, PRS dan SSPN.',
+      business_records: 'Rekod pendapatan dan perbelanjaan perniagaan, dengan resit dan invois.',
+      rental:
+        'Perjanjian sewa, sewa diterima, dan resit untuk cukai pintu, cukai tanah, insurans, faedah pinjaman dan pembaikan.',
+      dividends: 'Baucar dividen. Dividen melebihi RM100,000 setahun dicukai 2%.',
+      spouse_claimed: 'Anda menuntut pelepasan pasangan: simpan sijil nikah dan butiran pasangan.',
+      spouse_separate:
+        'Berpakat dengan pasangan siapa menuntut setiap anak, penjagaan anak dan SSPN.',
+      mtd_final:
+        'Jika anda hanya mempunyai seorang majikan sepanjang tahun, PCB boleh menjadi cukai muktamad anda jika anda tidak memfailkan borang. Tuntut pelepasan ini melalui majikan anda (Borang TP1), atau failkan borang untuk menuntutnya dan mendapat bayaran balik.',
+      e_invoice: 'Resit sudah memadai untuk menuntut. Anda tidak memerlukan e-Invois.',
+      keep_records: 'Simpan resit dan penyata selama 7 tahun selepas tahun anda memfailkan borang.',
+      sg_ir8a:
+        'Borang IR8A untuk {{year}}, atau semak sama ada majikan anda menyertai Skim Kemasukan Automatik (AIS) IRAS.',
+      sg_cpf_srs:
+        'Penyata CPF tahunan (caruman wajib dan tambahan tunai) serta penyata SRS daripada bank anda.',
+      sg_srs_insurance:
+        'Penyata caruman SRS daripada bank anda dan penyata premium insurans hayat.',
+      sg_business:
+        'Rekod pendapatan dan perbelanjaan perniagaan (penyata 2 baris atau 4 baris) dan rekod MediSave wajib.',
+      sg_rental:
+        'Perjanjian sewa, sewa diterima, dan sama ada penyata faedah gadai janji (untuk pilihan perbelanjaan andaian 15% IRAS) atau semua resit perbelanjaan sebenar.',
+      sg_investments:
+        'Semak jika terdapat dividen atau faedah yang dikenakan cukai. Dividen satu peringkat Singapura dan faedah bank daripada bank yang diluluskan dikecualikan.',
+      sg_spouse_split:
+        'Berpakat dengan pasangan anda cara membahagikan Pelepasan Anak Layak, Pelepasan Ibu Bapa dan Rebat Cukai Keibubapaan.',
+      sg_nfs:
+        'Semak jika IRAS meletakkan anda dalam Perkhidmatan Tidak Perlu Memfail (NFS). Jika ya, sahkan pelepasan dan derma yang diisi awal di myTax Portal dan failkan hanya jika ada yang perlu dikemas kini.',
+      sg_donations:
+        'Berikan NRIC atau FIN anda apabila menderma kepada IPC yang diluluskan supaya potongan cukai 250% anda dimasukkan secara automatik.',
+      sg_keep_records: 'Simpan resit dan rekod sokongan selama 5 tahun dari Tahun Taksiran (YA).',
+    },
+    setup: {
+      title: 'Profil cukai baharu',
+      step: '{{current}} daripada {{total}}',
+      continue: 'Teruskan',
+      back: 'Kembali',
+      create: 'Cipta profil',
+      save: 'Simpan jawapan',
+      country_title: 'Di mana anda memfailkan cukai?',
+      country_subtitle: 'Setiap profil ialah satu borang cukai untuk satu tahun.',
+      search_countries: 'Cari negara',
+      supported: 'Disokong',
+      other_country: 'Negara lain',
+      unsupported_title: '{{country}} belum disokong',
+      unsupported_body: 'Beritahu kami di Discord dan kami akan utamakannya.',
+      request_discord: 'Minta di Discord',
+      year_title: 'Tahun yang mana?',
+      year_hint: 'Pendapatan {{year}}, difailkan pada {{next}}',
+      year_taken: 'Anda sudah ada profil bernama {{name}} untuk {{year}}.',
+      name_label: 'Borang cukai siapa?',
+      name_placeholder: 'Saya',
+      default_name: 'Saya',
+      about_title: 'Tentang anda',
+      about_subtitle: 'Kami guna ini untuk memilih pelepasan yang boleh anda tuntut.',
+      resident_q: 'Adakah anda tinggal di Malaysia untuk kebanyakan tahun {{year}}?',
+      resident_info:
+        '182 hari atau lebih dikira. Tempoh yang lebih singkat masih boleh dikira jika bersambung dengan tahun sebelum atau selepas.',
+      yes: 'Ya',
+      no: 'Tidak',
+      marital_q: 'Status perkahwinan',
+      single: 'Bujang',
+      married: 'Berkahwin',
+      divorced: 'Bercerai',
+      widowed: 'Balu / duda',
+      oku_q: 'Adakah anda mempunyai kad OKU?',
+      oku_info: 'Kad OKU daripada JKM (Jabatan Kebajikan Masyarakat).',
+      income_q: 'Bagaimana anda memperoleh pendapatan?',
+      income_salary: 'Gaji',
+      income_business: 'Perniagaan atau pekerja bebas',
+      income_rental: 'Sewaan',
+      income_investment: 'Dividen & faedah',
+      form_hint: 'Anda akan memfailkan Borang {{form}}. Tarikh akhir {{date}}.',
+      family_title: 'Keluarga anda',
+      family_subtitle: 'Pelepasan pasangan dan anak datang daripada jawapan ini.',
+      spouse_income_q: 'Adakah pasangan anda mempunyai pendapatan?',
+      spouse_none: 'Tiada pendapatan',
+      spouse_has: 'Ada pendapatan',
+      assessment_q: 'Bagaimana anda memfailkan?',
+      assessment_separate: 'Taksiran berasingan',
+      assessment_joint: 'Taksiran bersama',
+      assessment_info:
+        'Taksiran bersama menggabungkan pendapatan kedua-dua pasangan dalam satu borang, atas nama seorang pasangan. Pasangan itu kemudian menuntut pelepasan pasangan.',
+      spouse_oku_q: 'Adakah pasangan anda mempunyai kad OKU?',
+      alimony_q: 'Adakah anda membayar nafkah kepada bekas isteri?',
+      alimony_info:
+        'Di bawah perjanjian rasmi atau perintah mahkamah. Bayaran sukarela tidak dikira.',
+      children_q: 'Anak yang anda tuntut',
+      children_info:
+        'Kira setiap anak sekali sahaja, dalam kumpulan yang sesuai. Anak yang berpendapatan melebihi pelepasan tidak dikira.',
+      child_under18: 'Bawah 18 tahun',
+      child_pre_u: '18+ dalam A-Level atau matrikulasi',
+      child_higher: '18+ dalam diploma atau ijazah (ijazah jika di luar negara)',
+      child_disabled: 'OKU',
+      child_disabled_studying: 'OKU, dalam diploma atau ijazah',
+      youngest_q: 'Umur anak bongsu anda',
+      youngest_upTo2: '2 tahun ke bawah',
+      youngest_upTo12: '3 hingga 12',
+      youngest_upTo18: '13 hingga 18',
+      youngest_older: 'Lebih 18',
+      half_share_q: 'Adakah orang lain, seperti bekas pasangan, turut menuntut anak-anak ini?',
+      half_share_info: 'Masing-masing kemudian menuntut separuh pelepasan anak.',
+      more_title: 'Beberapa lagi',
+      more_subtitle: 'Ini menambah pelepasan yang sering terlepas.',
+      parents_q: 'Adakah anda menanggung ibu bapa atau datuk nenek yang tinggal di Malaysia?',
+      home_q: 'Warganegara Malaysia yang membeli rumah pertama pada 2025 hingga 2027?',
+      home_none: 'Tidak',
+      home_upTo500k: 'Ya, sehingga RM500k',
+      home_upTo750k: 'Ya, RM500k hingga RM750k',
+      zakat_q: 'Adakah anda membayar zakat atau fitrah?',
+      review_title: 'Siap',
+      review_subtitle: 'Inilah yang dilindungi profil ini.',
+      review_form: 'Borang {{form}}, tarikh akhir {{date}}',
+      review_automatic: 'Pelepasan automatik',
+      review_edit: 'Anda boleh mengubah jawapan ini bila-bila masa.',
+      non_resident:
+        'Bukan pemastautin dikenakan kadar rata 30% dan tidak boleh menuntut pelepasan, jadi tiada apa untuk dijejaki.',
+      sg_resident_q: 'Adakah anda pemastautin cukai Singapura pada {{year}}?',
+      sg_resident_info:
+        'Warganegara Singapura dan PR yang biasanya menetap di Singapura, atau warga asing yang tinggal atau bekerja di Singapura sekurang-kurangnya 183 hari pada {{year}}.',
+      sg_citizenship_q: 'Status kerakyatan / residensi',
+      sg_citizenship_info:
+        'Menentukan kelayakan CPF dan had SRS anda (S$15,300 untuk Warganegara dan PR, S$35,700 untuk warga asing).',
+      sg_citizen_pr: 'Warganegara / PR',
+      sg_foreigner: 'Warga asing',
+      sg_age_q: 'Umur anda pada 31 Dis {{year}}',
+      sg_age_info:
+        'Menentukan Pelepasan Pendapatan Diperoleh anda (S$1,000 di bawah 55, S$6,000 untuk 55 hingga 59, S$8,000 untuk 60 ke atas).',
+      sg_age_under55: 'Bawah 55',
+      sg_age_55to59: '55 hingga 59',
+      sg_age_60plus: '60 atau lebih',
+      sg_disabled_q: 'Adakah anda mengalami kecacatan fizikal atau mental?',
+      sg_disabled_info:
+        'Memberikan Pelepasan Pendapatan Diperoleh yang lebih tinggi (S$4,000 di bawah 55, S$10,000 untuk 55 hingga 59, S$12,000 untuk 60 ke atas).',
+      sg_non_resident:
+        'Bukan pemastautin tidak boleh menuntut pelepasan peribadi. Pendapatan pekerjaan dikenakan cukai 15% atau kadar pemastautin (mana-mana yang lebih tinggi), dan pendapatan lain pada 24%.',
+      sg_spouse_q: 'Adakah anda menyara pasangan yang berpendapatan S$8,000 atau kurang?',
+      sg_spouse_info:
+        'Pasangan anda tinggal bersama atau disara oleh anda, dengan pendapatan tahunan tidak melebihi S$8,000 (tiada had pendapatan jika kurang upaya).',
+      sg_spouse_none: 'Tidak',
+      sg_spouse_spouse: 'Ya (S$2,000)',
+      sg_spouse_disabled_spouse: 'Kurang upaya (S$5,500)',
+      sg_children_info:
+        'Kira setiap anak yang belum berkahwin berumur bawah 16 tahun atau belajar sepenuh masa dengan pendapatan tahunan S$8,000 atau kurang, atau mana-mana anak kurang upaya yang belum berkahwin.',
+      sg_child_qualifying: 'Anak layak (S$4,000)',
+      sg_child_disabled: 'Anak kurang upaya (S$7,500)',
+      sg_half_share_q: 'Adakah anda membahagi pelepasan anak sama rata dengan pasangan anda?',
+      sg_half_share_info:
+        'Pasangan boleh berkongsi Pelepasan Anak Layak atau Anak Kurang Upaya. Pilih Ya untuk mengira separuh di sini.',
+      sg_wmcr_q: 'Adakah anda ibu bekerja yang menuntut WMCR?',
+      sg_wmcr_info:
+        'Pelepasan Anak Ibu Bekerja (WMCR) adalah untuk ibu bekerja yang berkahwin, bercerai atau balu dengan anak Warganegara Singapura.',
+      sg_wmcr_children_q: 'Anak Warganegara Singapura untuk WMCR',
+      sg_wmcr_children_info:
+        'Anak yang lahir atau diambil sebagai anak angkat sebelum 1 Jan 2024 menggunakan 15%, 20% atau 25% daripada pendapatan diperoleh anda. Mulai 1 Jan 2024, jumlah tetap dikenakan: S$8,000, S$10,000 atau S$12,000.',
+      sg_wmcr_pre2024: 'Lahir sebelum 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Lahir mulai 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Adakah ibu bapa atau datuk nenek menjaga anak anda?',
+      sg_gcr_info:
+        'Pelepasan Penjaga Datuk Nenek (S$3,000): ibu bapa, datuk nenek, ibu bapa mentua atau datuk nenek mentua anda di Singapura menjaga anak Warganegara Singapura berumur 12 tahun ke bawah (atau kurang upaya) dan berpendapatan S$8,000 atau kurang.',
+      sg_ptr_q: 'Adakah anda mempunyai baki Rebat Cukai Keibubapaan (PTR)?',
+      sg_ptr_info:
+        'Rebat cukai sekali beri untuk anak Warganegara Singapura (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Baki yang tidak digunakan dibawa ke hadapan.',
+      sg_more_title: 'Ibu bapa, NS & lain-lain',
+      sg_parents_q: 'Ibu bapa atau datuk nenek yang anda sara (sehingga 2 orang)',
+      sg_parents_info:
+        'Ibu bapa, ibu bapa mentua, datuk nenek atau datuk nenek mentua yang tinggal di Singapura, berumur 55+ dengan pendapatan S$8,000 atau kurang, atau kurang upaya. Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
+      sg_parent_staying: 'Tinggal bersama anda (S$9,000)',
+      sg_parent_not_staying: 'Tidak tinggal bersama anda (S$5,500)',
+      sg_parent_staying_disabled: 'Tinggal bersama anda, kurang upaya (S$14,000)',
+      sg_parent_not_staying_disabled: 'Tidak tinggal bersama anda, kurang upaya (S$10,000)',
+      sg_siblings_q: 'Adik-beradik kurang upaya yang anda sara',
+      sg_siblings_info:
+        'Adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura (S$5,500 seorang). Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
+      sg_siblings_label: 'Adik-beradik kurang upaya (S$5,500)',
+      sg_nsman_self_q: 'Pelepasan NSman (Sendiri)',
+      sg_nsman_self_info:
+        'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF berdasarkan sama ada anda menjalankan aktiviti NS pada tahun kerja sebelumnya. Tidak digabungkan dengan Pelepasan Isteri atau Ibu Bapa NSman.',
+      sg_nsman_none: 'Tiada',
+      sg_nsman_general_no_activity: 'Tiada aktiviti NS (S$1,500)',
+      sg_nsman_general_active: 'Menjalankan NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, tiada aktiviti (S$3,500)',
+      sg_nsman_kah_active: 'KAH, menjalankan NS (S$5,000)',
+      sg_nsman_family_q: 'Pelepasan Isteri atau Ibu Bapa NSman',
+      sg_nsman_family_info:
+        'S$750 untuk isteri atau ibu bapa Warganegara Singapura bagi seorang NSman yang layak. Jika anda layak untuk kedua-duanya, IRAS memberikan S$750 sekali sahaja.',
+      sg_nsman_family_none: 'Tiada',
+      sg_nsman_family_wife: 'Isteri NSman (S$750)',
+      sg_nsman_family_parent: 'Ibu bapa NSman (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Perubatan',
+        info: 'Pelepasan perubatan ini berkongsi satu had {{cap}}. Setiap satu juga mempunyai had sendiri di dalamnya.',
+      },
+      epf_life: {
+        title: 'KWSP & insurans hayat',
+        info: 'KWSP dan insurans hayat atau takaful berkongsi satu had {{cap}}, dengan had sendiri bagi setiap satu di dalamnya.',
+      },
+      education: {
+        title: 'Pendidikan',
+        info: 'Yuran pendidikan dan kursus berkongsi satu had {{cap}}.',
+      },
+      sports: {
+        title: 'Sukan',
+        info: 'Perbelanjaan sukan berkongsi satu had {{cap}}.',
+      },
+      parents: {
+        title: 'Ibu bapa',
+        info: 'Kos perubatan dan penjagaan ibu bapa anda berkongsi satu had {{cap}}. Pemeriksaan kesihatan dan vaksin dikira sehingga had tersendiri di dalamnya.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Individu',
+        info: 'Setiap individu pemastautin mendapat ini. Tiada apa untuk dituntut.',
+      },
+      disabled_self: {
+        title: 'Individu kurang upaya',
+        info: 'Untuk orang yang berdaftar sebagai OKU dengan JKM. Simpan kad OKU anda.',
+      },
+      spouse: {
+        title: 'Pasangan',
+        info: 'Untuk pasangan tanpa pendapatan, atau apabila anda memfailkan secara bersama. Tidak jika pasangan anda berpendapatan lebih RM4,000 di luar negara (kecuali pasangan anda OKU).',
+      },
+      alimony: {
+        title: 'Nafkah kepada bekas isteri',
+        info: 'Jumlah yang anda bayar di bawah perjanjian rasmi atau perintah mahkamah. Ia berkongsi had dengan pelepasan pasangan, jadi ia dikira hanya apabila anda tidak menuntut pelepasan itu.',
+        examples: 'Perintah mahkamah · Perjanjian perceraian',
+      },
+      disabled_spouse: {
+        title: 'Pasangan kurang upaya',
+        info: 'Tambahan kepada pelepasan pasangan, untuk pasangan yang berdaftar sebagai OKU dengan JKM.',
+      },
+      children: {
+        title: 'Anak',
+        info: 'Jumlah bagi setiap anak, mengikut umur, pengajian dan kurang upaya. Setiap anak dituntut oleh seorang ibu atau bapa, atau separuh setiap seorang apabila ibu bapa yang bercerai berkongsi kos.',
+      },
+      epf: {
+        title: 'KWSP',
+        info: 'Caruman KWSP anda, wajib atau sukarela, daripada penyata KWSP atau Borang EA. Ia berkongsi had dengan insurans hayat.',
+        examples: 'Borang EA · Penyata KWSP · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Insurans hayat & takaful',
+        info: 'Premium insurans hayat atau takaful keluarga untuk diri anda, pasangan atau anak, dan tambahan KWSP secara sukarela melebihi had baris KWSP. Ia berkongsi had dengan KWSP.',
+        examples: 'Polisi hayat · Takaful keluarga · Tambahan KWSP sukarela',
+      },
+      prs: {
+        title: 'Skim persaraan swasta',
+        info: 'Caruman kepada PRS atau anuiti tertunda yang diluluskan, daripada penyata tahunan penyedia anda.',
+        examples: 'PRS · Anuiti tertunda',
+      },
+      edu_med_insurance: {
+        title: 'Insurans pendidikan & perubatan',
+        info: 'Premium insurans pendidikan atau perubatan untuk anda, pasangan atau anak. Insurans perjalanan tidak dikira.',
+        examples: 'Kad perubatan · Polisi pendidikan',
+      },
+      socso: {
+        title: 'PERKESO & SIP',
+        info: 'Caruman PERKESO dan EIS anda, pada Borang EA atau slip gaji.',
+        examples: 'Borang EA · Slip gaji',
+      },
+      lindung: {
+        title: 'PERKESO LINDUNG sukarela',
+        info: 'Caruman kepada skim PERKESO LINDUNG sukarela, tambahan kepada PERKESO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'Simpanan SSPN',
+        info: 'Simpanan bersih dalam SSPN untuk pendidikan anak: deposit dalam tahun tolak pengeluaran. Pengeluaran untuk pengajian tinggi anak anda tidak dikira. Hanya penyimpan yang menuntut.',
+        examples: 'Penyata SSPN',
+      },
+      medical_serious: {
+        title: 'Penyakit serius',
+        info: 'Rawatan penyakit serius untuk anda, pasangan atau anak, dengan perakuan doktor. Pelepasan perubatan berkongsi satu had.',
+        examples: 'Kanser · Penyakit jantung · Kegagalan buah pinggang · Strok',
+      },
+      fertility: {
+        title: 'Rawatan kesuburan',
+        info: 'Rawatan kesuburan untuk anda atau pasangan. Ia berkongsi had perubatan.',
+        examples: 'IVF · IUI · Konsultasi',
+      },
+      vaccination: {
+        title: 'Vaksinasi',
+        info: 'Vaksin berdaftar dengan NPRA untuk anda, pasangan atau anak. Ia berkongsi had perubatan.',
+        examples: 'Selesema · HPV · Hepatitis · Pneumokokus',
+      },
+      dental: {
+        title: 'Pergigian',
+        info: 'Pemeriksaan dan rawatan pergigian oleh doktor gigi berdaftar untuk anda, pasangan atau anak. Ia berkongsi had perubatan.',
+        examples: 'Pemeriksaan · Scaling · Tampalan · Pendakap gigi',
+      },
+      checkup: {
+        title: 'Pemeriksaan & kesihatan mental',
+        info: 'Pemeriksaan perubatan penuh, saringan penyakit, alat ujian kendiri dan konsultasi kesihatan mental. Ia berkongsi had perubatan.',
+        examples: 'Saringan kesihatan · Ujian darah · Kit ujian kendiri · Kaunseling',
+      },
+      learning_disability: {
+        title: 'Masalah pembelajaran (anak)',
+        info: 'Diagnosis, intervensi awal dan pemulihan di Malaysia untuk anak berumur 18 tahun ke bawah. Ia berkongsi had perubatan.',
+        examples: 'Autisme · ADHD · Terapi pertuturan · Terapi cara kerja',
+      },
+      postnatal: {
+        title: 'Penjagaan lepas bersalin',
+        info: 'Penjagaan lepas bersalin di pusat berdaftar atau oleh penyedia berlesen. Ia berkongsi had perubatan.',
+        examples: 'Pusat berpantang · Penjagaan lepas bersalin',
+      },
+      breastfeeding: {
+        title: 'Peralatan penyusuan',
+        info: 'Untuk ibu bekerja dengan anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk. Tidak jika anda memfailkan secara bersama atas nama suami anda.',
+        examples: 'Pam susu · Ice pack · Beg susu · Beg penyejuk',
+      },
+      breastfeeding_medical: {
+        title: 'Peralatan penyusuan',
+        info: 'Untuk anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk. Dikira setiap tahun, dalam had perubatan.',
+        examples: 'Pam susu · Ice pack · Beg susu · Beg penyejuk',
+      },
+      parents_medical: {
+        title: 'Perubatan & penjagaan ibu bapa',
+        info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini, dengan perakuan doktor.',
+        examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+      },
+      parents_medical_2027: {
+        title: 'Perubatan & penjagaan ibu bapa',
+        info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini. Rawatan memerlukan perakuan doktor; kos penjaga tidak.',
+        examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+      },
+      parents_checkup: {
+        title: 'Pemeriksaan & vaksin ibu bapa',
+        info: 'Pemeriksaan kesihatan lengkap dan vaksin untuk ibu bapa anda. Ia berkongsi had ibu bapa.',
+        examples: 'Saringan kesihatan · Ujian darah · Vaksin selesema',
+      },
+      disability_equipment: {
+        title: 'Peralatan kurang upaya',
+        info: 'Peralatan sokongan asas untuk anda, pasangan, anak atau ibu bapa kurang upaya yang berdaftar dengan JKM. Cermin mata tidak dikira.',
+        examples: 'Kerusi roda · Alat bantu pendengaran · Mesin dialisis',
+      },
+      education: {
+        title: 'Yuran pendidikan (sendiri)',
+        info: 'Yuran anda sendiri di institusi diiktiraf untuk kursus undang-undang, perakaunan, kewangan Islam, teknikal, vokasional, sains atau teknologi, atau Sarjana atau PhD dalam apa jua bidang.',
+        examples: 'Ijazah · Sarjana · PhD · Kursus profesional',
+      },
+      education_2027: {
+        title: 'Yuran pendidikan (sendiri)',
+        info: 'Yuran anda sendiri untuk mana-mana kursus diiktiraf, dari sijil hingga PhD, dalam apa jua bidang.',
+        examples: 'Sijil · Ijazah · Sarjana · PhD',
+      },
+      upskilling: {
+        title: 'Kursus peningkatan kemahiran',
+        info: 'Kursus peningkatan kemahiran yang diiktiraf oleh Jabatan Pembangunan Kemahiran (JPK). Ia berkongsi had pendidikan.',
+        examples: 'Kursus JPK · Pensijilan · Bengkel',
+      },
+      education_tvet: {
+        title: 'Program TVET',
+        info: 'Program TVET diiktiraf untuk anda atau pasangan. Ia berkongsi had pendidikan.',
+        examples: 'Sijil vokasional · Kursus teknikal',
+      },
+      education_course: {
+        title: 'Kursus & tuisyen anak',
+        info: 'Kursus, latihan atau kelas yang tidak berkaitan dengan kerja anda untuk anda atau pasangan, atau kelas atau tuisyen anak anda dalam STEM, seni, bahasa atau agama. Ia berkongsi had pendidikan.',
+        examples: 'Kursus pendek · Kelas bahasa · Kelas pengekodan · Tuisyen',
+      },
+      lifestyle: {
+        title: 'Gaya hidup',
+        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, bil internet atas nama anda, dan kursus pembangunan diri yang anda hadiri.',
+        examples: 'Buku · Telefon & komputer · Internet · Kursus',
+      },
+      lifestyle_2027: {
+        title: 'Gaya hidup',
+        info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, internet dan langganan aplikasi AI atas nama anda, pengambilan haiwan peliharaan dari pusat perlindungan berlesen, serta vaksin atau pengembirian haiwan peliharaan oleh doktor haiwan.',
+        examples: 'Buku · Telefon & komputer · Internet · Aplikasi AI · Haiwan peliharaan',
+      },
+      sports: {
+        title: 'Sukan',
+        info: 'Peralatan sukan, sewa gelanggang atau kemudahan, yuran penyertaan pertandingan berlesen, keahlian gim dan latihan, untuk anda dan keluarga.',
+        examples: 'Gim · Sewa gelanggang · Peralatan · Yuran larian',
+      },
+      sports_shoes: {
+        title: 'Kasut sukan',
+        info: 'Kasut sukan untuk anda atau keluarga. Ia berkongsi had sukan.',
+        examples: 'Kasut lari · Kasut gelanggang',
+      },
+      tourism: {
+        title: 'Pelancongan domestik',
+        info: 'Yuran masuk ke tarikan di Malaysia (muzium, taman tema, zoo, taman negara) dan program budaya atau seni. Hotel dan pakej pelancongan tidak dikira.',
+        examples: 'Muzium · Taman tema · Zoo · Taman negara',
+      },
+      childcare: {
+        title: 'Yuran penjagaan anak',
+        info: 'Yuran di TASKA atau TADIKA berdaftar untuk anak berumur 6 tahun ke bawah, atau taska atau pusat transit berdaftar untuk anak berumur 12 tahun ke bawah. Pasangan yang memfailkan secara berasingan: hanya seorang daripada anda yang menuntut.',
+        examples: 'TASKA · TADIKA · Taska · Pusat transit',
+      },
+      sustainability: {
+        title: 'Pengecasan EV & rumah hijau',
+        info: 'Pembelian, pemasangan atau sewaan pengecas EV, atau langganan pengecasan EV, untuk kereta anda sendiri; pengkompos atau pengisar sisa makanan; dan CCTV rumah. Bukan untuk kegunaan perniagaan.',
+        examples: 'Pengecas EV · Pelan pengecasan · Pengkompos · CCTV rumah',
+      },
+      home_loan_interest: {
+        title: 'Faedah pinjaman rumah pertama',
+        info: 'Untuk warganegara Malaysia: faedah ke atas pinjaman rumah pertama anda, dibeli dengan perjanjian yang ditandatangani pada 2025 hingga 2027. Tidak jika anda menyewakannya. Guna penyata pinjaman bank anda.',
+        examples: 'Penyata pinjaman',
+      },
+      business_income: {
+        title: 'Pendapatan perniagaan',
+        info: 'Apa yang diperoleh perniagaan atau kerja bebas anda tahun ini.',
+        examples: 'Jualan · Bayaran pelanggan · Komisen',
+      },
+      business_expense: {
+        title: 'Perbelanjaan perniagaan',
+        info: 'Kos yang semata-mata untuk perniagaan. Perbelanjaan peribadi dan modal tidak dikira.',
+        examples: 'Bekalan · Perisian · Iklan · Kurier',
+      },
+      rental_income: {
+        title: 'Pendapatan sewaan',
+        info: 'Sewa yang diterima tahun ini.',
+        examples: 'Sewa bulanan',
+      },
+      rental_expense: {
+        title: 'Perbelanjaan sewaan',
+        info: 'Cukai pintu, cukai tanah, insurans kebakaran, faedah pinjaman, pembaikan dan kos kutipan sewa. Kos penyewaan pertama dan pengubahsuaian tidak dikira.',
+        examples: 'Cukai pintu · Cukai tanah · Insurans · Pembaikan',
+      },
+      donations: {
+        title: 'Derma kepada badan diluluskan',
+        info: 'Sumbangan kepada badan amal diluluskan, projek sukan atau nasional diluluskan, dan wakaf, dengan resit rasmi. Kesemuanya dikira sehingga 10% pendapatan anda.',
+        examples: 'Badan amal diluluskan · Wakaf · Badan sukan',
+      },
+      donations_government: {
+        title: 'Sumbangan kepada kerajaan',
+        info: 'Sumbangan tunai kepada kerajaan persekutuan atau negeri, atau pihak berkuasa tempatan, dengan resit rasmi. Ia dikira sepenuhnya.',
+        examples: 'Dana kerajaan · Dana negeri · Majlis tempatan',
+      },
+      zakat: {
+        title: 'Zakat & fitrah',
+        info: 'Zakat dan fitrah yang dibayar tahun ini ditolak daripada cukai itu sendiri, setakat jumlah cukai.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Pendapatan diperoleh',
+        info: 'Pelepasan automatik ke atas pendapatan diperoleh (pekerjaan atau perniagaan), mengikut umur dan kecacatan. Dihadkan kepada pendapatan diperoleh anda.',
+      },
+      sg_spouse: {
+        title: 'Pasangan',
+        info: 'Untuk menyara pasangan yang berkahwin secara sah dengan pendapatan tahunan tidak melebihi S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Pasangan (kurang upaya)',
+        info: 'Untuk menyara pasangan yang kurang upaya fizikal atau mental. Tiada had pendapatan dikenakan.',
+      },
+      sg_children: {
+        title: 'Anak layak & kurang upaya',
+        info: 'S$4,000 bagi setiap anak layak (belum berkahwin, bawah 16 atau belajar sepenuh masa, pendapatan S$8,000 atau kurang) dan S$7,500 bagi setiap anak kurang upaya. Boleh dikongsi dengan pasangan anda.',
+      },
+      sg_wmcr: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Pelepasan jumlah tetap untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Jumlah WMCR dihadkan kepada 100% pendapatan diperoleh anda, dan gabungan QCR/HCR serta WMCR dihadkan kepada S$50,000 seorang anak.',
+      },
+      sg_wmcr_percent: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Peratusan pendapatan diperoleh anda untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat sebelum 1 Jan 2024: 15% (ke-1), 20% (ke-2), 25% (ke-3+), sehingga jumlah 100% dan S$50,000 bagi setiap anak bersama QCR/HCR. Tambah pendapatan anda untuk mengiranya.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Pelepasan anak ibu bekerja',
+        info: 'Menggabungkan pelepasan peratusan (15% / 20% / 25% daripada pendapatan diperoleh) untuk anak Warganegara Singapura yang lahir sebelum 2024 dengan pelepasan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak lahir mulai 2024. Dihadkan kepada 100% pendapatan diperoleh secara keseluruhan dan S$50,000 seorang anak bersama QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Penjaga datuk nenek',
+        info: 'S$3,000 untuk ibu bekerja yang ibu bapa, datuk nenek, ibu bapa mentua atau datuk nenek mentua di Singapura menjaga anak Warganegara Singapura berumur 12 tahun ke bawah (atau kurang upaya) dan berpendapatan S$8,000 atau kurang.',
+      },
+      sg_parents: {
+        title: 'Pelepasan ibu bapa',
+        info: 'Untuk menyara sehingga 2 orang ibu bapa, ibu bapa mentua, datuk nenek atau datuk nenek mentua yang layak dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika kurang upaya).',
+      },
+      sg_disabled_siblings: {
+        title: 'Pelepasan adik-beradik (kurang upaya)',
+        info: 'S$5,500 bagi setiap adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura dan anda sara. Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
+      },
+      sg_nsman: {
+        title: 'Pelepasan NSman',
+        info: 'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF: S$1,500 hingga S$5,000 untuk NSman Sendiri, atau S$750 untuk Isteri atau Ibu Bapa NSman (yang mana lebih tinggi).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (pekerja)',
+        info: 'Caruman CPF pekerja wajib ke atas Upah Biasa dan Tambahan sehingga had gaji CPF berkanun (S$102,000 setahun). Dimasukkan secara automatik jika majikan anda menyertai AIS.',
+        examples: 'IR8A · Penyata CPF · Slip gaji',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (bekerja sendiri)',
+        info: 'Pelepasan penuh ke atas caruman MediSave wajib, ditambah caruman CPF sukarela yang dihadkan kepada nilai terendah antara caruman sebenar, 37% daripada Pendapatan Dagangan Bersih, atau S$37,740.',
+        examples: 'Penyata CPF · Bayaran MediSave',
+      },
+      sg_cpf_topup_self: {
+        title: 'Tambahan tunai CPF (sendiri)',
+        info: 'Tambahan tunai ke Akaun Khas, Persaraan atau MediSave anda sendiri sebelum 31 Disember, sehingga S$8,000. Tambahan yang dipadankan oleh MRSS atau MMSS tidak layak.',
+        examples: 'Tambahan RSTU · Tambahan MediSave',
+      },
+      sg_cpf_topup_family: {
+        title: 'Tambahan tunai CPF (keluarga)',
+        info: 'Tambahan tunai kepada ibu bapa, datuk nenek, ibu bapa mentua, datuk nenek mentua, pasangan atau adik-beradik sebelum 31 Disember, sehingga S$8,000. Pendapatan pasangan atau adik-beradik mestilah S$8,000 atau kurang (kecuali kurang upaya). Tambahan yang dipadankan MRSS/MMSS tidak layak.',
+        examples: 'Tambahan RA ibu bapa · Tambahan MediSave keluarga',
+      },
+      sg_srs: {
+        title: 'Caruman SRS',
+        info: 'Caruman sukarela ke akaun Skim Persaraan Tambahan (SRS) anda (DBS, OCBC atau UOB) yang dibuat sebelum 31 Disember. Dihadkan kepada S$15,300 untuk Warganegara dan PR, atau S$35,700 untuk warga asing.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Insurans hayat',
+        info: 'Premium yang dibayar untuk polisi insurans hayat anda sendiri atau pasangan anda, hanya jika CPF pekerja wajib atau bekerja sendiri anda di bawah S$5,000. Dihadkan kepada nilai terendah antara S$5,000 tolak CPF, 7% daripada nilai diinsuranskan, atau premium yang dibayar.',
+        examples: 'Insurans hayat bertempoh · Polisi seumur hidup',
+      },
+      sg_employment_expense: {
+        title: 'Perbelanjaan pekerjaan',
+        info: 'Perbelanjaan yang tidak dibayar balik dan ditanggung sepenuhnya serta semata-mata untuk kerja anda, seperti yuran langganan badan profesional wajib atau utiliti tambahan daripada kerja dari rumah yang diwajibkan. Yuran kesatuan sekerja tidak layak.',
+        examples: 'Langganan profesional · Utiliti kerja dari rumah',
+      },
+      sg_rental_expense: {
+        title: 'Perbelanjaan sewaan',
+        info: 'Tuntut perbelanjaan sewaan andaian 15% IRAS ditambah faedah gadai janji sebenar, atau tuntut perbelanjaan sebenar yang dibenarkan (cukai harta, insurans kebakaran, pembaikan, yuran ejen dan faedah gadai janji).',
+        examples: 'Faedah gadai janji · Cukai harta · Pembaikan · Yuran ejen',
+      },
+      sg_donations: {
+        title: 'Derma (potongan 250%)',
+        info: 'Derma tunai kepada Institusi Bertaraf Awam (IPC) yang diluluskan atau Kerajaan Singapura memberikan potongan cukai 250% (2.5x derma anda) dan tidak dikira dalam had pelepasan S$80,000. Potongan berlebihan dibawa ke hadapan sehingga 5 tahun.',
+        examples: 'IPC diluluskan · Community Chest · Badan amal disahkan',
+      },
+      sg_ptr: {
+        title: 'Rebat cukai keibubapaan',
+        info: 'Baki Rebat Cukai Keibubapaan (PTR) anda yang tersedia daripada myTax Portal (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Mengimbangi cukai anda dolar demi dolar; baki tidak digunakan dibawa ke hadapan.',
+        examples: 'Baki PTR myTax Portal',
+      },
+    },
+    more_reliefs: 'Lagi pelepasan ({{count}})',
+    shared_title: 'Pelepasan Cukai bersifat peribadi',
+    shared_message:
+      'Profil cukai mengandungi pendapatan anda, jadi ia berada dalam lejar peribadi anda. Buka lejar itu untuk menggunakan Pelepasan Cukai.',
+    snap_title: 'Resit untuk {{name}}',
+    snap_receipt: 'Ambil gambar resit',
+    filed_badge: 'Difailkan',
+    switcher: {
+      to_file: 'Perlu difailkan',
+      filed: 'Difailkan',
+    },
+    guide: {
+      my_sign_in:
+        'Log masuk ke MyTax dengan no. MyKad/IC anda. Kali pertama? Mohon sijil digital dalam MyTax: e-KYC dalam aplikasi MyTax, atau e-CP55D di web.',
+      my_open_form: 'Buka e-Filing dan pilih e-{{form}} untuk YA{{year}}.',
+      my_income:
+        'Isi pendapatan anda daripada Borang EA, dan akaun perniagaan anda untuk Borang B.',
+      my_reliefs:
+        'Masukkan setiap pelepasan, derma dan zakat daripada ringkasan pemfailan di bawah.',
+      my_submit:
+        'Semak cukai yang dikira LHDN dengan anggaran anda di sini, kemudian tandatangan dan hantar.',
+      my_pay:
+        'Bayar sebarang baki sebelum tarikh akhir. Bayaran balik dimasukkan ke akaun bank dalam profil MyTax anda.',
+      my_keep:
+        'Simpan resit pengakuan penerimaan, kemudian tandakan pulangan ini sebagai sudah difailkan.',
+      sg_sign_in: 'Log masuk ke myTax Portal dengan Singpass.',
+      sg_open_form:
+        'Pergi ke Individuals, kemudian File Income Tax Return (Form {{form}}) untuk YA{{ya}}, atau semak sama ada anda berada dalam Perkhidmatan Tidak Perlu Memfail.',
+      sg_income:
+        'Semak pendapatan pekerjaan dan CPF yang dimasukkan secara automatik, kemudian masukkan sebarang pendapatan perniagaan, sewaan atau pendapatan bercukai lain.',
+      sg_reliefs:
+        'Semak pelepasan dan derma yang diisi awal (tambahan CPF, SRS, NSman dan derma IPC), kemudian tambah sebarang tuntutan yang tertinggal daripada ringkasan anda di bawah.',
+      sg_submit:
+        'Sahkan jumlah pelepasan anda (dihadkan pada S$80,000) dan hantar YA{{ya}} sebelum 18 April (15 April untuk pemfailan kertas).',
+      sg_pay:
+        'Tunggu Notis Taksiran (NOA) anda, kemudian bayar sekaligus dalam masa sebulan atau melalui GIRO tanpa faedah selama 12 bulan.',
+      sg_keep:
+        'Simpan Resit Pengakuan anda, kemudian tandakan pulangan ini sebagai sudah difailkan.',
+    },
+    reminders: {
+      toggle: 'Peringatan',
+      toggle_info:
+        'Sebelum pulangan anda perlu difailkan, sebelum setiap ansuran, apabila pemfailan dibuka, dan pada Disember untuk menuntut sebelum tahun berakhir.',
+      year_end_title: 'Tuntut sebelum tahun berakhir',
+      year_end_body:
+        'Pelepasan {{year}} anda mengira apa yang anda bayar sehingga 31 Disember. Lihat apa yang masih boleh dituntut.',
+      season_title: 'Masa untuk memfailkan {{year}}',
+      season_body: 'Pemfailan sudah dibuka. Ringkasan dan senarai semak anda sudah sedia.',
+      due_title: 'Borang {{form}} perlu difailkan pada {{date}}',
+      due_body: 'Failkan pulangan {{year}} {{name}} sebelum tarikh akhir.',
+      deadline_body: 'Bayar tepat pada masanya untuk mengelakkan penalti.',
+    },
   },
   items: {
     title: 'Item',
@@ -3531,7 +4348,7 @@ const ms = {
     share_toggle: 'Kongsi buku ini',
     share_toggle_caption: 'Jemput sehingga {{max}} orang. Mereka tidak perlukan Pro.',
     needs_cloud_sync: 'Hidupkan Cloud Sync untuk berkongsi buku.',
-    has_shared_albums: 'Buku ini mempunyai album kongsi. Hentikan perkongsian album itu dahulu.',
+    has_shared_albums: 'Buku ini mempunyai kumpulan. Keluar atau tamatkan kumpulan itu dahulu.',
     limit_reached: 'Buat masa ini anda boleh berkongsi sehingga {{max}} buku.',
     share_failed:
       'Buku telah dicipta, tetapi perkongsian tidak bermula. Cuba lagi dari halaman Perkongsian buku itu.',
@@ -3716,8 +4533,6 @@ const ms = {
     history_failed: 'Tidak direkodkan',
     history_error: 'Tidak dapat memuatkan sejarah pemberitahuan.',
     test_scan_failed_title: 'Pemberitahuan ujian tidak dapat direkodkan',
-    test_scan_failed:
-      'Pemberitahuan diterima, tetapi tiada jumlah atau akaun yang dapat dibaca. Semak akaun yang anda pilih dan cuba lagi.',
     account_hint:
       'Pemberitahuan dihantar untuk disemak. Pilih Pendapatan, Perbelanjaan atau Abaikan untuk akaun yang anda pilih.',
     title: 'Pemberitahuan',
@@ -3774,9 +4589,34 @@ const ms = {
     test_success: 'Berjaya. Money2Time boleh membaca pemberitahuan pembayaran anda.',
     test_would_log: '%{amount} akan ditawarkan untuk disemak dalam %{account}.',
     test_would_log_no_category: '%{amount} akan ditawarkan untuk disemak dalam %{account}.',
-    test_timeout_title: 'Tiada pemberitahuan diterima',
-    test_timeout_body:
-      'Pastikan akses pemberitahuan dihidupkan, kemudian cuba lagi. Sesetengah telefon juga memerlukan penggunaan bateri Money2Time ditetapkan kepada Tanpa had.',
+    test_try_again: 'Cuba lagi',
+    test_failed_access_title: 'Akses pemberitahuan dimatikan',
+    test_failed_access_body:
+      'Money2Time hanya boleh membaca pemberitahuan pembayaran anda dengan akses pemberitahuan. Hidupkannya, kemudian cuba lagi.',
+    test_failed_blocked_title: 'Pemberitahuan Money2Time dimatikan',
+    test_failed_blocked_body:
+      'Ujian ini ialah pemberitahuan daripada Money2Time, jadi ia tidak dapat dipaparkan. Hidupkan pemberitahuan untuk Money2Time, kemudian cuba lagi.',
+    test_failed_post_title: 'Pemberitahuan ujian tidak dapat dihantar. Cuba lagi.',
+    test_failed_missed_title: 'Ujian tidak sampai ke Money2Time',
+    test_failed_missed_body:
+      'Telefon anda memaparkannya tetapi tidak meneruskannya. Money2Time sedang menyambung semula. Semak tetapan ini, kemudian cuba lagi.',
+    test_failed_dropped_body:
+      'Money2Time menerimanya tetapi tidak dapat menyimpannya. Cuba lagi, dan semak tetapan ini jika ia terus berlaku.',
+    test_failed_no_account_title: 'Pilih akaun untuk apl anda',
+    test_failed_no_account_body:
+      'Ujian telah sampai, tetapi tiada apl anda yang membayar daripada akaun yang boleh dilog masuk oleh Money2Time.',
+    test_failed_read_body:
+      'Pemberitahuan telah sampai, tetapi jumlahnya tidak dapat dibaca. Cuba lagi.',
+    test_failed_hidden_title: 'Telefon anda menyembunyikan teks ujian',
+    test_failed_hidden_body:
+      'Pemberitahuan sampai ke Money2Time dengan perkataan yang berbeza, jadi jumlahnya tidak dapat dibaca. Telefon anda mungkin menyembunyikan kandungan pemberitahuan daripada apl lain.',
+    test_fix_access: 'Akses pemberitahuan',
+    test_fix_access_on: 'Hidup. Jika ujian terus gagal, matikan dan hidupkan semula.',
+    test_fix_notifications: 'Pemberitahuan untuk Money2Time',
+    test_fix_battery: 'Bateri dan pelancaran automatik',
+    test_fix_battery_detail: 'Tetapkan penggunaan bateri Money2Time kepada Tanpa had.',
+    test_fix_battery_coloros:
+      'Dalam Penggunaan bateri, hidupkan Benarkan aktiviti latar belakang dan Benarkan pelancaran automatik.',
     source_enabled_hint: 'Apabila dimatikan, pemberitahuannya diabaikan.',
     source_missing: 'Sumber ini telah dibuang.',
     source_remove_title: 'Buang %{app}?',

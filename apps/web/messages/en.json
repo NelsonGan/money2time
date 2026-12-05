@@ -52,7 +52,7 @@
       "description": "Scan with your phone to see your Money2Time data on a big screen: spending, net worth, budgets and the hours behind every purchase. End-to-end encrypted, nothing stored online."
     },
     "album": {
-      "title": "Join my shared album · Money2Time",
+      "title": "Join my group · Money2Time",
       "description": "Split trip bills together and see who owes whom. Free, right in your browser, no app needed."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Cost in hours",
       "tutorials": "Tutorials",
       "dashboard": "Web Dashboard",
-      "albums": "Albums"
+      "albums": "Groups"
     }
   },
   "storeButtons": {
@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Last updated: November 25, 2026",
+    "lastUpdated": "Last updated: December 3, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,8 +356,8 @@
       {
         "title": "Overview",
         "paragraphs": [
-          "Money2Time (the App) is a personal finance app that converts your spending into time equivalents based on your hourly wage. It is run by the Money2Time team (we, us). This policy explains what data the App, money2time.com, the Web Dashboard (app.money2time.com) and shared albums on the web (album.money2time.com) collect, how it is used, stored and shared, and your choices and rights regarding that data.",
-          "We do not sell your personal or financial data, and we do not show advertisements. The only way we use data for advertising is to measure our own ads on Facebook and Instagram, as described under Ad Measurement below, and that never includes your financial data."
+          "Money2Time (the App) is a personal finance app that converts your spending into time equivalents based on your hourly wage. It is run by the Money2Time team (we, us). This policy explains what data the App, money2time.com, the Web Dashboard (app.money2time.com) and shared albums on the web (groups.money2time.com) collect, how it is used, stored and shared, and your choices and rights regarding that data.",
+          "We do not sell your personal or financial data, and we do not show advertisements. The only way we use data for advertising is to measure our own ads on Facebook, Instagram and TikTok, as described under Ad Measurement below, and that never includes the transactions or other financial records you keep in the App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Random App Identifier",
             "paragraphs": [
-              "On first launch, the App generates a random unique identifier beginning with m2t_. It is shared with PostHog, Google Analytics for Firebase, and RevenueCat for product analytics and subscription management, and with any browser you link with the Web Dashboard, whose usage analytics use it too. If you sign in, we link it to your account on our servers; we do not send your name or email address to our analytics providers."
+              "On first launch, the App generates a random unique identifier beginning with m2t_. It is shared with PostHog, Google Analytics for Firebase, and RevenueCat for product analytics and subscription management, and with any browser you link with the Web Dashboard, whose usage analytics use it too. When RevenueCat reports a trial or purchase to Meta, it sends only a scrambled (hashed) form of it. TikTok likewise receives only a hashed form of it, from TikTok's software in the App and from our servers when they report a free trial that turned into a paid subscription. Both are described under Ad Measurement. If you sign in, we link it to your account on our servers; we do not send your name or email address to our analytics providers."
             ]
           },
           {
@@ -442,8 +442,10 @@
           {
             "title": "Ad Measurement",
             "paragraphs": [
-              "We advertise Money2Time on Facebook and Instagram. To count how many installs those ads bring in, the App on iOS and Android includes Meta's app events software, which tells Meta when the App is installed and opened. Meta also receives technical information about your device, such as its model, operating system, language, time zone and IP address, and an identifier its software creates in the App. On Android, it may also read the attribution identifier of the Facebook app on your device and the Google Play install referrer, so Meta can tell whether the install followed one of our ads.",
-              "Meta does not receive your random app identifier, your device's advertising ID, your name or email address, your financial data, or anything you type, and we do not use this data to show you ads. The App does not ask for permission to track you on iOS, so on iOS Meta measures installs only through Apple's SKAdNetwork and Meta's Aggregated Event Measurement, which report results in aggregate. Meta processes this data under its own terms and the Meta Privacy Policy. The App does not send it on a device whose region is set to a country in the European Economic Area, the United Kingdom or Switzerland."
+              "We advertise Money2Time on Facebook and Instagram. To count how many installs those ads bring in, the App on iOS and Android includes Meta's app events software, which tells Meta when the App is installed and opened. Meta also receives technical information about your device, such as its model, operating system, language, time zone and IP address, and an identifier its software creates in the App. On Android, it may also read the attribution identifier of the Facebook app on your device and the Google Play install referrer, so Meta can tell whether the install followed one of our ads. When you start a free trial or buy Money2Time Pro, our subscription provider RevenueCat also tells Meta about it: whether it was a trial, subscription, renewal or one-time purchase, its price, currency and product, the identifier Meta's software created in the App, your device's IP address and, on iOS, the App's vendor identifier, and a scrambled (hashed) form of your random app identifier, so Meta can tell whether the purchase followed one of our ads.",
+              "Meta does not receive your device's advertising ID, your name or email address, the transactions or other financial records you keep in the App, or anything you type, and we do not use this data to show you ads. The App does not ask for permission to track you on iOS, so on iOS Meta measures installs only through Apple's SKAdNetwork and Meta's Aggregated Event Measurement, which report results in aggregate. Meta processes this data under its own terms and the Meta Privacy Policy. Neither the App nor RevenueCat sends this data for a device whose region is set to a country in the European Economic Area, the United Kingdom or Switzerland.",
+              "We also advertise Money2Time on TikTok. In the same way, the App on iOS and Android includes TikTok's app events software, which tells TikTok when the App is installed and opened. TikTok also receives technical information about your device, such as its model, operating system, language, screen size and network address and, on iOS, the App's vendor identifier, together with an identifier its software creates in the App and a scrambled (hashed) form of your random app identifier. On Android, it may also read the Google Play install referrer. When you start a free trial or buy Money2Time Pro, the App tells TikTok about it: whether it was a trial, subscription or one-time purchase, its price, currency and product. When a free trial turns into a paid subscription, which usually happens while the App is closed, our servers tell TikTok instead, with its price, currency and product, the same hashed random app identifier and, on iOS, your device's IP address and the App's vendor identifier. Either way, TikTok can tell whether the purchase followed one of our ads.",
+              "TikTok does not receive your device's advertising ID, your name or email address, the transactions or other financial records you keep in the App, or anything you type, and we do not use this data to show you ads. On iOS, TikTok measures installs from its ads through Apple's SKAdNetwork. TikTok processes this data under its own terms and the TikTok Privacy Policy. Neither the App nor our servers send TikTok this data for a device whose region is set to a country in the European Economic Area, the United Kingdom or Switzerland."
             ]
           },
           {
@@ -451,7 +453,7 @@
             "paragraphs": [
               "On money2time.com, we use PostHog and Google Analytics to measure pseudonymous page views and a limited set of interactions, such as app download clicks, tutorial selection, and contact-form outcomes. These services may use browser storage or cookies and process technical information including approximate region, device and browser type, and referring site. Google Analytics user and event data is retained for up to 14 months.",
               "On the Web Dashboard (app.money2time.com), the same services measure which dashboard pages you open, when a browser is linked or unlinked, whether transfers from your phone and changes you make succeed, and when a Pro feature is offered. Once your phone has sent its data, these events are linked to that phone's random app identifier, so your dashboard and app usage count as one pseudonymous user until you unlink the browser. The dashboard keeps this separate from the rest of money2time.com, so your visits to other pages are not linked to it. Dashboard events never include your financial data, and dashboard visits are never recorded as session replays.",
-              "On shared albums on the web (album.money2time.com), the same services measure page views, sign-ins and the sign-in method used, joining an album, edits, and opening an album in the App. These events never include your name, email address, or what is in your albums, and album visits are never recorded as session replays.",
+              "On shared albums on the web (groups.money2time.com), the same services measure page views, sign-ins and the sign-in method used, joining an album, edits, and opening an album in the App. These events never include your name, email address, or what is in your albums, and album visits are never recorded as session replays.",
               "PostHog may also record a small sample of website visits as session replays with every form field masked, and receives a report when a page error occurs.",
               "We do not send contact-form contents, tutorial search text, financial data, email addresses, full URL query strings, or data for advertising or personalization. The /download redirect does not add your IP address or user-agent string to its analytics event. Website analytics does not load when your browser's Do Not Track setting is enabled."
             ]
@@ -469,7 +471,7 @@
             "title": "Data We Access",
             "lists": [
               [
-                "Google Sign-In (in the App and on album.money2time.com): your Google account ID, email address and whether it is verified, name, and profile picture address, through the openid, email, and profile scopes.",
+                "Google Sign-In (in the App and on groups.money2time.com): your Google account ID, email address and whether it is verified, name, and profile picture address, through the openid, email, and profile scopes.",
                 "Google Drive (only if you choose Google Drive for backups): connecting Google Drive signs you in to Google in the App with the same openid, email, and profile scopes, so the App can show which Google account your backups go to, and adds the drive.file scope, which lets the App see and manage only the backup files it creates. The App cannot see any other file in your Drive. This profile data stays on your device unless you also use it to sign in to a Money2Time account."
               ]
             ]
@@ -493,7 +495,7 @@
         "title": "4. In-App Purchases & Subscriptions",
         "paragraphs": [
           "The App offers an optional premium subscription (Pro) managed through RevenueCat. Payment is processed by Apple or Google. We never receive or store your payment information, credit card details, or Apple ID/Google Account passwords.",
-          "RevenueCat receives your subscription status, product identifier, and expiration date to manage your entitlements, linked to the random app identifier. If you sign in, our servers check your Pro status with RevenueCat so it applies to all your signed-in phones."
+          "RevenueCat receives your subscription status, product identifier, and expiration date to manage your entitlements, linked to the random app identifier. If you sign in, our servers check your Pro status with RevenueCat so it applies to all your signed-in phones. On a device where the App sends ad measurement data to Meta, RevenueCat also receives the identifier Meta's software created in the App and, on iOS, the App's vendor identifier, so it can report trials and purchases to Meta as described under Ad Measurement. On a device where the App sends ad measurement data to TikTok, RevenueCat also passes the details of a free trial that turns into a paid subscription to our servers, which report it to TikTok as described under Ad Measurement."
         ]
       },
       {
@@ -531,13 +533,13 @@
           "You can back up your data to Google Drive or iCloud, manually or automatically each day. Backups are saved from your phone directly to your own Google Drive or iCloud account, and we never receive them. You can also export all your data as a JSON file at any time, shared using your device's native sharing functionality, and import a previous Money2Time backup or data from the Money Manager app. Importing replaces all existing data on your device.",
           "The Web Dashboard is optional. To use it, you open app.money2time.com on a computer and scan the code it shows with the App. Your phone and that browser then agree on an encryption key that only the two of them hold. While the App's Web Dashboard screen and the browser are both open, the App sends the browser a copy of your data (the same data as an export, with the logos, icons and cover photos you added, but not receipt photos or payment QR codes), encrypted end to end with AES-256-GCM. It travels through a server we run on Cloudflare, which passes the encrypted data along as it arrives and does not store it. We cannot read it.",
           "The browser keeps the last copy it received, still encrypted, in its own storage together with the key, until you unlink it in the browser or in the App. Changes you make in the dashboard travel back to your phone, encrypted the same way, and the App saves them only while its Web Dashboard screen is open and only from a browser you allowed to make changes. Your phone also tells the browser whether you have Money2Time Pro, so it can unlock Pro dashboards, and its random app identifier, for the dashboard's usage analytics. The Web Dashboard needs no account, and the server that passes your data along keeps no record of which phones and browsers are linked.",
-          "On album.money2time.com, you can sign in with Google or an email code to view and edit the shared albums you belong to. The site keeps you signed in with a secure cookie for up to one year."
+          "On groups.money2time.com, you can sign in with Google or an email code to view and edit the shared albums you belong to. The site keeps you signed in with a secure cookie for up to one year."
         ]
       },
       {
         "title": "8. Data Retention",
         "paragraphs": [
-          "Data on your device stays until you delete it or uninstall the App. Account information, your Cloud Sync copy, and your images on our servers are kept until you delete your account. Shared ledger and album data is kept while the group exists. Live earnings data is deleted when you turn it off, and at the latest 45 days after the App last confirms it. Sign-in sessions last up to one year and renew while you use them. Receipt and notification texts sent for AI processing are not stored by us. Analytics data is kept for up to 14 months in Google Analytics and according to our retention settings in PostHog. Meta keeps ad measurement data under its own terms. Connection details such as IP addresses are kept briefly in our service providers' logs."
+          "Data on your device stays until you delete it or uninstall the App. Account information, your Cloud Sync copy, and your images on our servers are kept until you delete your account. Shared ledger and album data is kept while the group exists. Live earnings data is deleted when you turn it off, and at the latest 45 days after the App last confirms it. Sign-in sessions last up to one year and renew while you use them. Receipt and notification texts sent for AI processing are not stored by us. Analytics data is kept for up to 14 months in Google Analytics and according to our retention settings in PostHog. Meta and TikTok keep ad measurement data under their own terms. Connection details such as IP addresses are kept briefly in our service providers' logs."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "You have full control over your data. Reset Data in Settings permanently deletes your accounts, categories, and transactions from your device, and from your Cloud Sync copy if Cloud Sync is on. Uninstalling the App removes the local database from your device, but not your backups in Google Drive or iCloud, or your account.",
           "To delete your account, open the App's Account page and choose Delete account. This permanently deletes your account information, your Cloud Sync copy, every image you stored with us, and the shared ledgers and albums you own, and revokes the App's Apple sign-in. Unlinking a browser from the Web Dashboard deletes the copy it keeps: right away when you unlink in the browser, and the next time it connects when you unlink from the App.",
-          "Deleting your data does not delete your subscription records held by Apple or Google, analytics data previously sent to PostHog and Google Analytics for Firebase, or ad measurement data previously sent to Meta. To request deletion of analytics data, contact us at the email below. Our {dataDeletion} has the full steps."
+          "Deleting your data does not delete your subscription records held by Apple or Google, analytics data previously sent to PostHog and Google Analytics for Firebase, or ad measurement data previously sent to Meta or TikTok. To request deletion of analytics data, contact us at the email below. Our {dataDeletion} has the full steps."
         ]
       },
       {
@@ -568,12 +570,17 @@
             [
               "RevenueCat",
               "Subscription management",
-              "Random app ID, subscription status"
+              "Random app ID, subscription status, and the identifier created by Meta's software, IP address and iOS vendor ID, which it passes to Meta to report purchases"
             ],
             [
               "Meta (Facebook and Instagram)",
-              "Measuring installs from our ads",
-              "App installs and launches, device information such as model, operating system and IP address, an identifier created by Meta's software"
+              "Measuring installs and purchases from our ads",
+              "App installs and launches, trials and purchases with their price, device information such as model, operating system and IP address, an identifier created by Meta's software, a hashed random app ID"
+            ],
+            [
+              "TikTok",
+              "Measuring installs and purchases from our ads",
+              "App installs and launches, trials and purchases with their price, device information such as model, operating system and network address, an identifier created by TikTok's software, a hashed random app ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
@@ -1188,6 +1195,11 @@
         "title": "Items",
         "subtitle": "What the things you own cost per day"
       },
+      "tax-relief": {
+        "nav": "Tax relief",
+        "title": "Tax relief",
+        "subtitle": "Your reliefs, claims and estimated refund"
+      },
       "splits": {
         "nav": "Split bills",
         "title": "Split bills",
@@ -1492,7 +1504,7 @@
       "activity": {
         "title": "Activity",
         "empty_title": "No activity yet",
-        "empty_message": "Every change anyone makes to this album shows up here.",
+        "empty_message": "Every change anyone makes to this group shows up here.",
         "you": "You",
         "you_lower": "you",
         "untitled": "a bill",
@@ -1511,7 +1523,7 @@
         "category_renamed": "{actor} renamed the category {before} to {after}",
         "category_icon": "{actor} changed the icon of {name}",
         "changed_bill": "{actor} changed {title}",
-        "changed_album": "{actor} changed the album",
+        "changed_album": "{actor} changed the group",
         "your_share": "Your share {money}",
         "your_share_change": "Your share {before} → {after}",
         "your_share_gone": "Your share of {money} is gone",
@@ -1519,9 +1531,9 @@
         "paid_even": "{from} paid {to} {money} to even up",
         "undid_payment": "{actor} undid {from} paying {to} {money}",
         "undid_own_payment": "{actor} undid paying {to} {money}",
-        "joined": "{name} joined the album",
-        "started": "{name} started the album",
-        "left": "{name} left the album",
+        "joined": "{name} joined the group",
+        "started": "{name} started the group",
+        "left": "{name} left the group",
         "renamed_member": "{before} is now {after}",
         "simplify_on": "{actor} turned on Simplify group debts",
         "simplify_off": "{actor} turned off Simplify group debts",
@@ -1544,6 +1556,67 @@
       "sold": "sold for {price}",
       "perDayValue": "{amount}/day",
       "workValue": "{time} of work a day"
+    },
+    "tax": {
+      "edit": "Edit in the app",
+      "profileLabel": "Tax profile",
+      "profile": "{name} · {year} · Form {form}",
+      "profileShort": "{name} · {year}",
+      "emptyTitle": "Pay less tax this year",
+      "emptyBody": "Set up a tax profile in the app to see your reliefs, claims and estimated refund here.",
+      "unsupported": "This profile is for a year this page cannot show yet. Open it in the app.",
+      "proposed": "Proposed",
+      "proposedNote": "The {year} changes are not law yet. Amounts may change.",
+      "refund": "Estimated refund",
+      "tax": "Estimated tax",
+      "balance": "Estimated balance to pay",
+      "even": "Nothing more to pay",
+      "estimateDetail": "Tax payable {payable} · Already paid {paid}",
+      "chargeableDetail": "Chargeable income {chargeable}",
+      "noIncome": "Add your income in the app to see it.",
+      "locked": "See your estimated refund with Pro.",
+      "lockedTax": "See your estimated tax with Pro.",
+      "unlock": "Unlock",
+      "reliefs": "Reliefs",
+      "reliefsDetail": "{automatic} automatic · {claimed} claimed",
+      "reliefsCapped": "Capped at {cap} overall limit",
+      "taxSaved": "Tax saved",
+      "taxSavedDetail": "What your claims take off your tax",
+      "receiptsMissing": "Receipts missing",
+      "receiptsAllIn": "Every claim has its receipt",
+      "receiptsSnap": "Snap them in the app",
+      "reliefsSubtitle": "Each line against its limit. Pick one to see what you claimed.",
+      "columns": {
+        "relief": "Relief",
+        "claimed": "Claimed",
+        "limit": "Limit",
+        "items": "Items"
+      },
+      "automatic": "Automatic",
+      "full": "Full",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "missingDot": "A claim here needs a receipt",
+      "ofCap": "{used} of {cap}",
+      "total": "Total {amount}",
+      "automaticHint": "Your answers give you this relief. There is nothing to claim.",
+      "noClaims": "Nothing claimed yet",
+      "receipt": "Receipt",
+      "noReceipt": "No receipt",
+      "typedIn": "Amount typed in",
+      "partClaimed": "Part claimed",
+      "notConverted": "Not in {currency}",
+      "filing": "Filing",
+      "formDue": "Form {form} · due {date}",
+      "grace": "e-Filing is usually allowed until {date}.",
+      "deadlines": {
+        "cp500_instalment": "CP500 instalment {n} of 6",
+        "cp502_first": "Last day to revise CP500 (CP502)",
+        "cp502_second": "Last day for a second CP500 revision"
+      },
+      "disclaimer": "Estimates only, from LHDN rules as published. Tax Relief does not file for you or replace advice.",
+      "disclaimerSg": "Estimates only, from IRAS rules as published. Tax Relief does not file for you or replace advice.",
+      "filed": "Filed",
+      "filedOn": "Filed on {date}"
     },
     "splits": {
       "emptyTitle": "No split bills",
@@ -1642,8 +1715,8 @@
       "nudgeLarge": "That's {hours} of your work time",
       "amountLocked": "This amount is linked to a split or a refund. Change it in the app.",
       "friendPaid": "{name} paid this bill. Change it in the app.",
-      "groupBill": "This bill is in a shared album. Change it in the app.",
-      "groupBills": "Some of these are in a shared album. Change them in the app.",
+      "groupBill": "This bill is in a group. Change it in the app.",
+      "groupBills": "Some of these are in a group. Change them in the app.",
       "hideBalances": "Hide balances",
       "showBalances": "Show balances",
       "savingsGoals": "Savings goals",
@@ -1774,7 +1847,7 @@
         "next": "Next",
         "deleteTitle": "Delete album?",
         "deleteBody": "Your transactions are kept and go back under their own categories. To keep the album as it is, archive it in the app instead.",
-        "deleteEndedBody": "It’s deleted from your phone, and your transactions go back under their own categories. The others keep the album.",
+        "deleteEndedBody": "It’s deleted from your phone, and your transactions go back under their own categories. The others keep the group.",
         "endedNote": "No longer shared: kept as it was, and it can’t be changed.",
         "noAlbums": "No albums yet",
         "appOnlyHint": "Add a cover photo or a location in the app.",
@@ -2178,7 +2251,7 @@
         "untitledBill": "Split bill",
         "paidTitle": "Paid back",
         "personPaid": "{name} paid",
-        "sharedAlbum": "Shared album",
+        "sharedAlbum": "Group",
         "undoTitle": "Mark this share unpaid?",
         "undoBody": "It is owed to you again, and the expense goes back up by this amount. A payback transfer into another account is removed.",
         "itemizedTotal": "Total: {sum}",
@@ -2246,14 +2319,14 @@
       },
       "notePlaceholder": "New note. Leave empty to clear it.",
       "sharedBill": {
-        "intro": "In the shared album {album}: anyone in it can change this bill. Its category, account, details and mood stay yours.",
-        "introCategories": "In the shared album {album}: anyone in it can change this bill, its category too. Its account, details and mood stay yours.",
+        "intro": "In the group {album}: anyone in it can change this bill. Its category, account, details and mood stay yours.",
+        "introCategories": "In the group {album}: anyone in it can change this bill, its category too. Its account, details and mood stay yours.",
         "paidBy": "Paid by",
         "splitBetween": "Split between",
-        "nobodyElse": "Split it with someone else in the album, or have them pay it.",
-        "deleteBody": "This bill is in a shared album. Deleting it removes it for everyone. Any payments on it stay, and anything already paid is owed back.",
-        "deleteSome": "Some of these are in a shared album. Deleting them removes them for everyone, and any payments on them stay.",
-        "payments": "Payments on a shared album's bill are recorded in the app.",
+        "nobodyElse": "Split it with someone else in the group, or have them pay it.",
+        "deleteBody": "This bill is in a group. Deleting it removes it for everyone. Any payments on it stay, and anything already paid is owed back.",
+        "deleteSome": "Some of these are in a group. Deleting them removes them for everyone, and any payments on them stay.",
+        "payments": "Payments on a group's bill are recorded in the app.",
         "accountOthers": "Some of these were paid by someone else. They go on one of your accounts once you pay them back."
       }
     },
@@ -2376,7 +2449,7 @@
     }
   },
   "album": {
-    "untitled": "Shared album",
+    "untitled": "Group",
     "someone": "Someone",
     "cancel": "Cancel",
     "save": "Save",
@@ -2416,20 +2489,20 @@
       "wrongCode": "That code didn't work. Check it, or send a new one."
     },
     "home": {
-      "title": "Your shared albums",
+      "title": "Your groups",
       "landingTitle": "Split trip bills with friends",
       "landingBody": "Add what you paid, see who owes whom, and settle up. Free, right here in your browser.",
-      "emptyTitle": "No shared albums yet",
-      "emptyBody": "Open the invite link a friend sent you to join their album. Albums are started in the Money2Time app.",
+      "emptyTitle": "No groups yet",
+      "emptyBody": "Open the invite link a friend sent you to join their group. Groups are started in the Money2Time app.",
       "yours": "Yours"
     },
     "join": {
-      "eyebrow": "Shared album",
+      "eyebrow": "Group",
       "invitedBy": "{name} invited you to split bills",
       "signInTitle": "Sign in to join",
       "signInBody": "Free, and no app needed: everything works right here.",
-      "nameLabel": "Your name in this album",
-      "join": "Join album",
+      "nameLabel": "Your name in this group",
+      "join": "Join group",
       "signedInAs": "Signed in as {email}.",
       "haveApp": "Have the Money2Time app?",
       "openInApp": "Open in the app",
@@ -2437,7 +2510,7 @@
       "expiredBody": "Invite links work for 24 hours. Ask {name} to send a new one.",
       "ledgerTitle": "This link is for a shared ledger",
       "ledgerBody": "Shared ledgers are only in the Money2Time app. Open the link there to join.",
-      "full": "This album is full. Ask its owner to make room."
+      "full": "This group is full. Ask its owner to make room."
     },
     "joined": {
       "eyebrow": "You're in",
@@ -2447,19 +2520,19 @@
     },
     "app": {
       "title": "Get the Money2Time app",
-      "body": "Sign in with the same account and your shared albums come with you, everything you added here included."
+      "body": "Sign in with the same account and your groups come with you, everything you added here included."
     },
     "banner": {
       "title": "Easier in the app",
-      "body": "Same account, same albums",
+      "body": "Same account, same groups",
       "get": "Get",
       "dismiss": "Not now"
     },
     "album": {
-      "sections": "Album sections",
-      "signInTitle": "Sign in to see this album",
+      "sections": "Group sections",
+      "signInTitle": "Sign in to see this group",
       "signInBody": "Use the account you joined it with.",
-      "goneTitle": "You're not in this album",
+      "goneTitle": "You're not in this group",
       "goneBody": "It may have been deleted, or you left or were taken out of it. Ask for a new invite link to join again."
     },
     "people": {
@@ -2473,20 +2546,20 @@
       "yourName": "Your name",
       "nameTaken": "Someone here already has that name.",
       "invite": "Invite link",
-      "inviteInfo": "Anyone with this link can join the album. It works for 24 hours; New link stops the old one at once.",
-      "inviteShareTitle": "Join my shared album",
+      "inviteInfo": "Anyone with this link can join the group. It works for 24 hours; New link stops the old one at once.",
+      "inviteShareTitle": "Join my group",
       "share": "Share",
       "copy": "Copy",
       "copied": "Copied",
       "newLink": "New link",
       "simplify": "Simplify group debts",
       "simplifyInfo": "Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.",
-      "leave": "Leave album",
+      "leave": "Leave group",
       "leaveTitle": "Leave {name}?",
-      "leaveBody": "Your bills stay in the album for the others, and you can't change it any more.",
+      "leaveBody": "Your bills stay in the group for the others, and you can't change it any more.",
       "remove": "Remove",
-      "removeTitle": "Remove {name} from the album?",
-      "removeBody": "They stop getting this album's bills. The bills they are on stay."
+      "removeTitle": "Remove {name} from the group?",
+      "removeBody": "They stop getting this group's bills. The bills they are on stay."
     },
     "bill": {
       "add": "Add bill",
@@ -2495,7 +2568,7 @@
       "view": "Bill",
       "amount": "Amount",
       "currency": "Currency",
-      "inThisAlbum": "In this album",
+      "inThisAlbum": "In this group",
       "allCurrencies": "All currencies",
       "note": "What was it for?",
       "notePlaceholder": "What was it for?",
@@ -2508,13 +2581,13 @@
       "deleted": "Bill deleted",
       "delete": "Delete",
       "deleteTitle": "Delete this bill?",
-      "deleteBody": "It's removed for everyone in the album.",
-      "deleteBodyPaid": "It's removed for everyone in the album. The payments on it stay, and anything already paid is owed back.",
+      "deleteBody": "It's removed for everyone in the group.",
+      "deleteBodyPaid": "It's removed for everyone in the group. The payments on it stay, and anything already paid is owed back.",
       "paidEditTitle": "This bill has payments",
       "paidEditBody": "The payments stay. If a share drops below what was already paid, the difference is owed back.",
       "payments": "Payments",
       "paymentLine": "{from} paid {to} {amount}",
-      "shared": "Shared album",
+      "shared": "Group",
       "untitled": "Bill",
       "paidTotal": "{name} paid {amount}",
       "youPaidTotal": "You paid {amount}",
@@ -2591,11 +2664,11 @@
       "networkTitle": "You seem to be offline",
       "rateLimited": "Too many tries. Wait a minute and try again.",
       "captcha": "We couldn't check this request. Reload the page and try again.",
-      "signedOut": "Sign in again to change this album.",
-      "notMember": "You're no longer in this album, so you can't change it.",
-      "busy": "Someone else is changing this album. Try again in a moment.",
-      "stale": "Someone changed this album while you were on it. Have a look at it now and try again.",
-      "saveFailed": "Couldn't save the change to this album. Try again."
+      "signedOut": "Sign in again to change this group.",
+      "notMember": "You're no longer in this group, so you can't change it.",
+      "busy": "Someone else is changing this group. Try again in a moment.",
+      "stale": "Someone changed this group while you were on it. Have a look at it now and try again.",
+      "saveFailed": "Couldn't save the change to this group. Try again."
     }
   }
 }

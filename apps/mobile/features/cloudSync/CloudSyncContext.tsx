@@ -1,5 +1,5 @@
 // Cloud Sync state for the app: who is signed in, whether this phone's data
-// and the cloud copy are linked, and when syncs run. See README.md > Cloud Sync.
+// and the cloud copy are linked, and when syncs run.
 //
 // Linking happens once per sign-in on a phone (lib/linking.ts decides how).
 // Once linked, syncs run on the schedule in hooks/useSyncScheduler.ts.
@@ -33,6 +33,7 @@ import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import {
   clearAccountPro,
   getAccountProAnswer,
+  onAccountProCheckRequested,
   setAccountPro,
   waitForAccountPro,
 } from '~/services/accountPro';
@@ -183,8 +184,7 @@ export interface CloudSyncContextValue {
   }) => Promise<SharedLedger>;
   /**
    * Shares one of the user's albums (signed in; it needs no Pro): its people and split
-   * bills become a group others can join (README: Album members and shared
-   * albums).
+   * bills become a group others can join.
    */
   shareAlbum: (album: { id: string; name: string }) => Promise<SharedLedger>;
   /**
@@ -368,9 +368,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // This account's name and photo in each of its shared ledgers, so the
-  // others see who added an entry (README: Shared ledgers > Who added it).
-  // Written again when the list or the Settings profile changes; unchanged
-  // rows are left alone, so nothing syncs for nothing.
+  // others see who added an entry. Written again when the list or the
+  // Settings profile changes; unchanged rows are left alone, so nothing
+  // syncs for nothing.
   // Ledgers only: a shared album's people are its group's members, by name.
   const sharedLedgerList = React.useSyncExternalStore(subscribeSharedLedgers, listLedgerShares);
   const profileName = settings?.profileName ?? null;
@@ -471,6 +471,16 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAccountProRef = useRef(refreshAccountPro);
   refreshAccountProRef.current = refreshAccountPro;
+
+  // A Worker refused this phone's Pro while the app counts it as Pro (the
+  // receipt scanner): the account's answer may be out of date, so ask now.
+  useEffect(
+    () =>
+      onAccountProCheckRequested(() => {
+        void refreshAccountProRef.current(true);
+      }),
+    [],
+  );
 
   /** Points the shared-ledger side at the session (or at none). */
   const bindShared = useCallback(

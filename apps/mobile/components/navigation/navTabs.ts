@@ -21,7 +21,8 @@ export type TabName =
   | 'instalments'
   | 'reimbursements'
   | 'receipts'
-  | 'settleUp';
+  | 'settleUp'
+  | 'taxRelief';
 
 /** Every page that can sit in the bar, in the order "More pages" lists them. */
 export const ALL_NAV_TABS: readonly TabName[] = [
@@ -36,6 +37,7 @@ export const ALL_NAV_TABS: readonly TabName[] = [
   'reimbursements',
   'receipts',
   'settleUp',
+  'taxRelief',
 ];
 
 export const DEFAULT_NAV_TABS: readonly TabName[] = [

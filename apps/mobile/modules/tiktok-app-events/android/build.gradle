@@ -1,0 +1,27 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.nelsongan.money2time'
+version = '1.0.0'
+
+android {
+  namespace "com.nelsongan.money2time.tiktokappevents"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+repositories {
+  // TikTok publishes the Android SDK on JitPack only.
+  maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+  implementation 'com.github.tiktok:tiktok-business-android-sdk:1.7.1'
+  // The SDK reads the Google Play install referrer, its install match without
+  // the advertising ID, but declares the library compile-only.
+  implementation 'com.android.installreferrer:installreferrer:2.2'
+}

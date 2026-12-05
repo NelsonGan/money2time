@@ -12,7 +12,7 @@ import { Button, CategoryIcon, Icon, Mascot, useCategoryLabel, useDay, useMoney 
 
 /**
  * A bill's row beside its title: who paid the whole bill under it, and on the
- * right what it is to the user (README: Shared albums on the web > Transactions).
+ * right what it is to the user.
  */
 function useBillSides(group: Group) {
   const t = useTranslations("album");

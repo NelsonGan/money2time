@@ -295,6 +295,50 @@ test('a terminated removal does not block credentials or a removal retry after t
   assert.equal(f.memberExists(), false);
 });
 
+test('two credential requests recovering the same abandoned lock both get a token', async (t) => {
+  const f = await fixture(t);
+  f.db
+    .prepare('UPDATE shared_ledgers SET token = ?, token_expires_at = ?')
+    .run('revoking:abandoned', Date.now() - 1);
+  // Both read the expired lock before either clears it: the second's
+  // recovery UPDATE then matches nothing (nightly 2026-12-04, queued from #789).
+  const [first, second] = await Promise.all([
+    f.call('owner', '/credentials'),
+    f.call('remaining', '/credentials'),
+  ]);
+  assert.equal(first?.status, 200);
+  assert.equal(second?.status, 200);
+  const [a, b] = [(await first?.json()).authToken, (await second?.json()).authToken];
+  assert.equal(a, 'token-0');
+  assert.equal(b, 'token-0');
+  assert.equal(await f.cachedToken(), 'token-0');
+});
+
+test('a credential request still waits when a new removal locked the ledger during recovery', async (t) => {
+  const f = await fixture(t);
+  f.db
+    .prepare('UPDATE shared_ledgers SET token = ?, token_expires_at = ?')
+    .run('revoking:abandoned', Date.now() - 1);
+  // Another request recovers the lock and a new removal takes it before this
+  // request's recovery UPDATE runs.
+  const original = f.env.AUTH_DB.prepare.bind(f.env.AUTH_DB);
+  let swapped = false;
+  t.mock.method(f.env.AUTH_DB, 'prepare', (sql: string) => {
+    if (!swapped && sql.includes('token_expires_at = NULL WHERE id = ?1 AND token = ?3')) {
+      swapped = true;
+      f.db
+        .prepare('UPDATE shared_ledgers SET token = ?, token_expires_at = ?')
+        .run('revoking:active', Date.now() + 60_000);
+    }
+    return original(sql);
+  });
+  await assert.rejects(() => f.call('remaining', '/credentials'), /ledger_access_changing/);
+  assert.equal(
+    f.db.prepare("SELECT token FROM shared_ledgers WHERE id = 'share'").get()?.token,
+    'revoking:active',
+  );
+});
+
 test('a rotation that finishes after lease recovery discards the credentials it revoked', async (t) => {
   const f = await fixture(t);
   const rotating = deferred();

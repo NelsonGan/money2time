@@ -1,7 +1,7 @@
 // How often the app asks the Worker about the account's Pro
-// (`POST /v1/account/status`). README: Cloud Sync > Pro on every signed-in
-// phone. Each ask is a Worker request, and the Worker keeps RevenueCat's
-// answer for an hour anyway, so asking more often learns nothing sooner.
+// (`POST /v1/account/status`). Each ask is a Worker request, and the Worker
+// keeps RevenueCat's answer for an hour anyway, so asking more often learns
+// nothing sooner.
 
 /** A routine check, made with a sync, waits this long after the last answer. */
 export const ACCOUNT_CHECK_EVERY_MS = 30 * 60_000;

@@ -52,7 +52,7 @@
       "description": "Skann med telefonen for å se Money2Time-dataene dine på en stor skjerm: utgifter, formue, budsjetter og timene bak hvert kjøp. Ende-til-ende-kryptert, ingenting lagres på nett."
     },
     "album": {
-      "title": "Bli med i det delte albumet mitt · Money2Time",
+      "title": "Bli med i gruppen min · Money2Time",
       "description": "Del reiseregninger og se hvem som skylder hvem. Gratis, rett i nettleseren, uten app."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Pris i timer",
       "tutorials": "Veiledninger",
       "dashboard": "Nettdashbord",
-      "albums": "Album"
+      "albums": "Grupper"
     }
   },
   "storeButtons": {
@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Personvernerklæring",
-    "lastUpdated": "Sist oppdatert: 25. november 2026",
+    "lastUpdated": "Sist oppdatert: 3. desember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,8 +356,8 @@
       {
         "title": "Oversikt",
         "paragraphs": [
-          "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av Money2Time-teamet (vi, oss). Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (album.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
-          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook og Instagram, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri de økonomiske dataene dine."
+          "Money2Time (appen) er en app for personlig økonomi som gjør forbruket ditt om til tidsekvivalenter basert på timelønnen din. Den drives av Money2Time-teamet (vi, oss). Denne erklæringen forklarer hvilke data appen, money2time.com, Web-dashbordet (app.money2time.com) og delte album på nettet (groups.money2time.com) samler inn, hvordan de brukes, lagres og deles, og hvilke valg og rettigheter du har knyttet til disse dataene.",
+          "Vi selger ikke dine personlige eller økonomiske data, og vi viser ikke annonser. Den eneste måten vi bruker data til annonsering på, er å måle våre egne annonser på Facebook, Instagram og TikTok, som beskrevet under Annonsemåling nedenfor, og det omfatter aldri transaksjonene eller andre økonomiske opplysninger du registrerer i appen."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Tilfeldig app-ID",
             "paragraphs": [
-              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
+              "Ved første oppstart genererer appen en tilfeldig unik identifikator som begynner med m2t_. Den deles med PostHog, Google Analytics for Firebase og RevenueCat for produktanalyse og administrasjon av abonnementer, og med alle nettlesere du kobler til med Web-dashbordet, der bruksanalysen også bruker den. Når RevenueCat rapporterer en prøveperiode eller et kjøp til Meta, sender den bare en tilslørt (hashet) form av den. TikTok mottar på samme måte bare en hashet form av den, fra TikToks programvare i appen og fra serverne våre når de rapporterer en gratis prøveperiode som har gått over til et betalt abonnement. Begge deler er beskrevet under Annonsemåling. Hvis du logger på, knytter vi den til kontoen din på serverne våre; vi sender ikke navnet ditt eller e-postadressen din til analyseleverandørene våre."
             ]
           },
           {
@@ -442,8 +442,10 @@
           {
             "title": "Annonsemåling",
             "paragraphs": [
-              "Vi annonserer Money2Time på Facebook og Instagram. For å telle hvor mange installasjoner disse annonsene gir, inneholder appen på iOS og Android Metas programvare for apphendelser (app events), som forteller Meta når appen installeres og åpnes. Meta mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, tidssone og IP-adresse, og en identifikator som Metas programvare oppretter i appen. På Android kan programvaren også lese attribusjons-ID-en til Facebook-appen på enheten din og installasjonshenvisningen (install referrer) fra Google Play, slik at Meta kan se om installasjonen kom etter en av annonsene våre.",
-              "Meta mottar ikke den tilfeldige app-identifikatoren din, enhetens annonse-ID, navnet eller e-postadressen din, de økonomiske dataene dine eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Appen sender dem ikke fra en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
+              "Vi annonserer Money2Time på Facebook og Instagram. For å telle hvor mange installasjoner disse annonsene gir, inneholder appen på iOS og Android Metas programvare for apphendelser (app events), som forteller Meta når appen installeres og åpnes. Meta mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, tidssone og IP-adresse, og en identifikator som Metas programvare oppretter i appen. På Android kan programvaren også lese attribusjons-ID-en til Facebook-appen på enheten din og installasjonshenvisningen (install referrer) fra Google Play, slik at Meta kan se om installasjonen kom etter en av annonsene våre. Når du starter en gratis prøveperiode eller kjøper Money2Time Pro, forteller abonnementsleverandøren vår RevenueCat også Meta om det: om det var en prøveperiode, et abonnement, en fornyelse eller et engangskjøp, prisen, valutaen og produktet, identifikatoren som Metas programvare opprettet i appen, enhetens IP-adresse og, på iOS, appens leverandør-ID (vendor identifier), og en tilslørt (hashet) form av den tilfeldige app-identifikatoren din, slik at Meta kan se om kjøpet kom etter en av annonsene våre.",
+              "Meta mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. Appen ber ikke om tillatelse til å spore deg på iOS, så på iOS måler Meta installasjoner bare gjennom Apples SKAdNetwork og Metas Aggregated Event Measurement, som rapporterer resultatene samlet. Meta behandler disse dataene i henhold til sine egne vilkår og Meta Privacy Policy. Verken appen eller RevenueCat sender disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits.",
+              "Vi annonserer også Money2Time på TikTok. På samme måte inneholder appen på iOS og Android TikToks programvare for apphendelser (app events), som forteller TikTok når appen installeres og åpnes. TikTok mottar også teknisk informasjon om enheten din, som modell, operativsystem, språk, skjermstørrelse og nettverksadresse og, på iOS, appens leverandør-ID (vendor identifier), sammen med en identifikator som TikToks programvare oppretter i appen, og en tilslørt (hashet) form av den tilfeldige app-identifikatoren din. På Android kan programvaren også lese installasjonshenvisningen (install referrer) fra Google Play. Når du starter en gratis prøveperiode eller kjøper Money2Time Pro, forteller appen TikTok om det: om det var en prøveperiode, et abonnement eller et engangskjøp, prisen, valutaen og produktet. Når en gratis prøveperiode går over til et betalt abonnement, noe som vanligvis skjer mens appen er lukket, er det i stedet serverne våre som forteller TikTok om det, med prisen, valutaen og produktet, den samme hashede tilfeldige app-identifikatoren og, på iOS, enhetens IP-adresse og appens leverandør-ID. Uansett kan TikTok se om kjøpet kom etter en av annonsene våre.",
+              "TikTok mottar ikke enhetens annonse-ID, navnet eller e-postadressen din, transaksjonene eller andre økonomiske opplysninger du registrerer i appen, eller noe du skriver, og vi bruker ikke disse dataene til å vise deg annonser. På iOS måler TikTok installasjoner fra sine annonser gjennom Apples SKAdNetwork. TikTok behandler disse dataene i henhold til sine egne vilkår og TikTok Privacy Policy. Verken appen eller serverne våre sender TikTok disse dataene for en enhet der regionen er satt til et land i Det europeiske økonomiske samarbeidsområdet, Storbritannia eller Sveits."
             ]
           },
           {
@@ -451,7 +453,7 @@
             "paragraphs": [
               "På money2time.com bruker vi PostHog og Google Analytics til å måle pseudonyme sidevisninger og et begrenset sett med interaksjoner, for eksempel klikk på appnedlasting, valg av veiledning og resultat fra kontaktskjemaet. Tjenestene kan bruke nettleserlagring eller informasjonskapsler og behandle teknisk informasjon, inkludert omtrentlig region, enhets- og nettlesertype og henvisende nettsted. Bruker- og hendelsesdata i Google Analytics lagres i opptil 14 måneder.",
               "På Web-dashbordet (app.money2time.com) måler de samme tjenestene hvilke dashbordsider du åpner, når en nettleser kobles til eller fra, om overføringer fra telefonen din og endringer du gjør, lykkes, og når en Pro-funksjon tilbys. Når telefonen din har sendt dataene sine, knyttes disse hendelsene til den tilfeldige app-identifikatoren til denne telefonen, slik at bruken din av dashbordet og appen telles som én pseudonym bruker til du kobler fra nettleseren. Dashbordet holder dette atskilt fra resten av money2time.com, slik at besøkene dine på andre sider ikke knyttes til det. Hendelser fra dashbordet inneholder aldri de økonomiske dataene dine, og besøk på dashbordet tas aldri opp som øktavspillinger.",
-              "På delte album på nettet (album.money2time.com) måler de samme tjenestene sidevisninger, pålogginger og innloggingsmetoden som brukes, når noen blir med i et album, endringer og når et album åpnes i appen. Disse hendelsene inneholder aldri navnet ditt, e-postadressen din eller innholdet i albumene dine, og besøk på album tas aldri opp som øktavspillinger.",
+              "På delte album på nettet (groups.money2time.com) måler de samme tjenestene sidevisninger, pålogginger og innloggingsmetoden som brukes, når noen blir med i et album, endringer og når et album åpnes i appen. Disse hendelsene inneholder aldri navnet ditt, e-postadressen din eller innholdet i albumene dine, og besøk på album tas aldri opp som øktavspillinger.",
               "PostHog kan også ta opp et lite utvalg av besøk på nettstedet som øktavspillinger der alle skjemafelt er skjult, og mottar en rapport når det oppstår en feil på en side.",
               "Vi sender ikke innhold fra kontaktskjemaet, søketekst i veiledninger, økonomiske data, e-postadresser, fullstendige URL-spørringsstrenger eller data til annonsering eller personalisering. Omdirigeringen /download legger ikke IP-adressen eller user-agent-strengen din til analysehendelsen. Nettstedsanalyse lastes ikke når Do Not Track er aktivert i nettleseren."
             ]
@@ -469,7 +471,7 @@
             "title": "Data vi får tilgang til",
             "lists": [
               [
-                "Google-pålogging (i appen og på album.money2time.com): Google-konto-ID-en din, e-postadressen din og om den er bekreftet, navnet ditt og adressen til profilbildet ditt, via omfangene openid, email og profile.",
+                "Google-pålogging (i appen og på groups.money2time.com): Google-konto-ID-en din, e-postadressen din og om den er bekreftet, navnet ditt og adressen til profilbildet ditt, via omfangene openid, email og profile.",
                 "Google Drive (bare hvis du velger Google Drive for sikkerhetskopier): når du kobler til Google Drive, logger du på Google i appen med de samme omfangene openid, email og profile, slik at appen kan vise hvilken Google-konto sikkerhetskopiene dine går til, og omfanget drive.file legges til, som lar appen se og administrere bare sikkerhetskopifilene den selv oppretter. Appen kan ikke se noen andre filer i Drive. Disse profildataene blir værende på enheten din med mindre du også bruker dem til å logge på en Money2Time-konto."
               ]
             ]
@@ -493,7 +495,7 @@
         "title": "4. Kjøp i appen og abonnementer",
         "paragraphs": [
           "Appen tilbyr et valgfritt premiumabonnement (Pro) som administreres gjennom RevenueCat. Betaling behandles av Apple eller Google. Vi mottar eller lagrer aldri betalingsinformasjonen din, kredittkortopplysninger eller passord for Apple ID/Google-konto.",
-          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på."
+          "RevenueCat mottar abonnementsstatusen din, produktidentifikatoren og utløpsdatoen for å administrere rettighetene dine, knyttet til den tilfeldige app-identifikatoren. Hvis du logger på, kontrollerer serverne våre Pro-statusen din hos RevenueCat, slik at den gjelder på alle telefonene du er logget på. På en enhet der appen sender data for annonsemåling til Meta, mottar RevenueCat også identifikatoren som Metas programvare opprettet i appen, og, på iOS, appens leverandør-ID, slik at den kan rapportere prøveperioder og kjøp til Meta som beskrevet under Annonsemåling. På en enhet der appen sender data for annonsemåling til TikTok, sender RevenueCat også detaljene om en gratis prøveperiode som går over til et betalt abonnement, videre til serverne våre, som rapporterer den til TikTok som beskrevet under Annonsemåling."
         ]
       },
       {
@@ -531,13 +533,13 @@
           "Du kan sikkerhetskopiere dataene dine til Google Drive eller iCloud, manuelt eller automatisk hver dag. Sikkerhetskopier lagres direkte fra telefonen din til din egen Google Drive- eller iCloud-konto, og vi mottar dem aldri. Du kan også når som helst eksportere alle dataene dine som en JSON-fil, som deles ved hjelp av enhetens innebygde delingsfunksjon, og importere en tidligere Money2Time-sikkerhetskopi eller data fra Money Manager-appen. Import erstatter alle eksisterende data på enheten din.",
           "Web-dashbordet er valgfritt. For å bruke det åpner du app.money2time.com på en datamaskin og skanner koden som vises, med appen. Telefonen din og nettleseren blir deretter enige om en krypteringsnøkkel som bare de to har. Så lenge appens Web-dashbord-skjerm og nettleseren begge er åpne, sender appen nettleseren en kopi av dataene dine (de samme dataene som i en eksport, med logoene, ikonene og forsidebildene du har lagt til, men ikke kvitteringsbilder eller QR-koder for betaling), ende-til-ende-kryptert med AES-256-GCM. Kopien går via en server vi driver på Cloudflare, som sender de krypterte dataene videre etter hvert som de kommer inn, og ikke lagrer dem. Vi kan ikke lese dem.",
           "Nettleseren beholder den siste kopien den mottok, fortsatt kryptert, i sin egen lagring sammen med nøkkelen, helt til du kobler den fra i nettleseren eller i appen. Endringer du gjør i dashbordet, sendes tilbake til telefonen din, kryptert på samme måte, og appen lagrer dem bare mens Web-dashbord-skjermen er åpen, og bare fra en nettleser du har tillatt å gjøre endringer. Telefonen din forteller også nettleseren om du har Money2Time Pro, slik at Pro-dashbordene kan låses opp, og sin tilfeldige app-identifikator, til dashbordets bruksanalyse. Web-dashbordet krever ingen konto, og serveren som sender dataene dine videre, har ingen oversikt over hvilke telefoner og nettlesere som er koblet sammen.",
-          "På album.money2time.com kan du logge på med Google eller en e-postkode for å se og redigere de delte albumene du er medlem av. Nettstedet holder deg pålogget med en sikker informasjonskapsel i opptil ett år."
+          "På groups.money2time.com kan du logge på med Google eller en e-postkode for å se og redigere de delte albumene du er medlem av. Nettstedet holder deg pålogget med en sikker informasjonskapsel i opptil ett år."
         ]
       },
       {
         "title": "8. Oppbevaring av data",
         "paragraphs": [
-          "Data på enheten din blir værende til du sletter dem eller avinstallerer appen. Kontoinformasjon, Cloud Sync-kopien din og bildene dine på serverne våre beholdes til du sletter kontoen din. Data for delte regnskap og album beholdes så lenge gruppen finnes. Data for live inntjening slettes når du slår funksjonen av, og senest 45 dager etter at appen sist bekreftet dem. Innloggingsøkter varer i opptil ett år og fornyes mens du bruker dem. Kvitterings- og varseltekster som sendes til AI-behandling, lagres ikke av oss. Analysedata beholdes i opptil 14 måneder i Google Analytics og i henhold til innstillingene våre for oppbevaring i PostHog. Meta beholder data om annonsemåling i henhold til sine egne vilkår. Tilkoblingsopplysninger som IP-adresser beholdes en kort stund i loggene til tjenesteleverandørene våre."
+          "Data på enheten din blir værende til du sletter dem eller avinstallerer appen. Kontoinformasjon, Cloud Sync-kopien din og bildene dine på serverne våre beholdes til du sletter kontoen din. Data for delte regnskap og album beholdes så lenge gruppen finnes. Data for live inntjening slettes når du slår funksjonen av, og senest 45 dager etter at appen sist bekreftet dem. Innloggingsøkter varer i opptil ett år og fornyes mens du bruker dem. Kvitterings- og varseltekster som sendes til AI-behandling, lagres ikke av oss. Analysedata beholdes i opptil 14 måneder i Google Analytics og i henhold til innstillingene våre for oppbevaring i PostHog. Meta og TikTok beholder data om annonsemåling i henhold til sine egne vilkår. Tilkoblingsopplysninger som IP-adresser beholdes en kort stund i loggene til tjenesteleverandørene våre."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Du har full kontroll over dataene dine. Tilbakestill data i Innstillinger sletter permanent kontoene, kategoriene og transaksjonene dine fra enheten din, og fra Cloud Sync-kopien din hvis Cloud Sync er på. Avinstallering av appen fjerner den lokale databasen fra enheten din, men ikke sikkerhetskopiene dine i Google Drive eller iCloud, eller kontoen din.",
           "For å slette kontoen din åpner du Konto-siden i appen og velger Slett konto. Dette sletter permanent kontoinformasjonen din, Cloud Sync-kopien din, alle bildene du har lagret hos oss og de delte regnskapene og albumene du eier, og tilbakekaller appens Apple-pålogging. Når du kobler en nettleser fra Web-dashbordet, slettes kopien den har lagret: umiddelbart hvis du kobler fra i nettleseren, og neste gang den kobler til hvis du kobler fra i appen.",
-          "Sletting av dataene dine sletter ikke abonnementsopplysningene dine hos Apple eller Google, analysedata som tidligere er sendt til PostHog og Google Analytics for Firebase, eller data om annonsemåling som tidligere er sendt til Meta. For å be om sletting av analysedata kan du kontakte oss på e-postadressen nedenfor. Du finner alle trinnene på {dataDeletion}."
+          "Sletting av dataene dine sletter ikke abonnementsopplysningene dine hos Apple eller Google, analysedata som tidligere er sendt til PostHog og Google Analytics for Firebase, eller data om annonsemåling som tidligere er sendt til Meta eller TikTok. For å be om sletting av analysedata kan du kontakte oss på e-postadressen nedenfor. Du finner alle trinnene på {dataDeletion}."
         ]
       },
       {
@@ -568,12 +570,17 @@
             [
               "RevenueCat",
               "Administrasjon av abonnement",
-              "Tilfeldig app-ID, abonnementsstatus"
+              "Tilfeldig app-ID, abonnementsstatus og identifikatoren opprettet av Metas programvare, IP-adresse og leverandør-ID på iOS, som den sender videre til Meta for å rapportere kjøp"
             ],
             [
               "Meta (Facebook og Instagram)",
-              "Måling av installasjoner fra annonsene våre",
-              "Installasjoner og åpninger av appen, enhetsinformasjon som modell, operativsystem og IP-adresse, en identifikator opprettet av Metas programvare"
+              "Måling av installasjoner og kjøp fra annonsene våre",
+              "Installasjoner og åpninger av appen, prøveperioder og kjøp med prisen, enhetsinformasjon som modell, operativsystem og IP-adresse, en identifikator opprettet av Metas programvare, en hashet tilfeldig app-ID"
+            ],
+            [
+              "TikTok",
+              "Måling av installasjoner og kjøp fra annonsene våre",
+              "Installasjoner og åpninger av appen, prøveperioder og kjøp med prisen, enhetsinformasjon som modell, operativsystem og nettverksadresse, en identifikator opprettet av TikToks programvare, en hashet tilfeldig app-ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
@@ -1188,6 +1195,11 @@
         "title": "Gjenstander",
         "subtitle": "Hva tingene du eier koster per dag"
       },
+      "tax-relief": {
+        "nav": "Skattefradrag",
+        "title": "Skattefradrag",
+        "subtitle": "Fradrag, krav og forventet tilbakebetaling"
+      },
       "splits": {
         "nav": "Delte regninger",
         "title": "Delte regninger",
@@ -1492,7 +1504,7 @@
       "activity": {
         "title": "Aktivitet",
         "empty_title": "Ingen aktivitet ennå",
-        "empty_message": "Alle endringer i dette albumet vises her.",
+        "empty_message": "Alle endringer i denne gruppen vises her.",
         "you": "Du",
         "you_lower": "du",
         "untitled": "en regning",
@@ -1511,7 +1523,7 @@
         "category_renamed": "{actor} ga kategorien {before} nytt navn: {after}",
         "category_icon": "{actor} endret ikonet for {name}",
         "changed_bill": "{actor} endret {title}",
-        "changed_album": "{actor} endret albumet",
+        "changed_album": "{actor} endret gruppen",
         "your_share": "Din andel {money}",
         "your_share_change": "Din andel {before} → {after}",
         "your_share_gone": "Din andel på {money} er borte",
@@ -1519,9 +1531,9 @@
         "paid_even": "{from} betalte {to} {money} for å utjevne",
         "undid_payment": "{actor} angret at {from} betalte {to} {money}",
         "undid_own_payment": "{actor} angret betalingen til {to} på {money}",
-        "joined": "{name} ble med i albumet",
-        "started": "{name} opprettet albumet",
-        "left": "{name} forlot albumet",
+        "joined": "{name} ble med i gruppen",
+        "started": "{name} opprettet gruppen",
+        "left": "{name} forlot gruppen",
         "renamed_member": "{before} heter nå {after}",
         "simplify_on": "{actor} slo på Forenkle gruppegjeld",
         "simplify_off": "{actor} slo av Forenkle gruppegjeld",
@@ -1544,6 +1556,67 @@
       "sold": "solgt for {price}",
       "perDayValue": "{amount}/dag",
       "workValue": "{time} arbeid om dagen"
+    },
+    "tax": {
+      "edit": "Rediger i appen",
+      "profileLabel": "Skatteprofil",
+      "profile": "{name} · {year} · Skjema {form}",
+      "profileShort": "{name} · {year}",
+      "emptyTitle": "Betal mindre skatt i år",
+      "emptyBody": "Opprett en skatteprofil i appen for å se fradrag, krav og forventet tilbakebetaling her.",
+      "unsupported": "Denne profilen gjelder et år denne siden ikke kan vise ennå. Åpne den i appen.",
+      "proposed": "Foreslått",
+      "proposedNote": "Endringene for {year} er ennå ikke lov. Beløpene kan endre seg.",
+      "refund": "Beregnet refusjon",
+      "tax": "Beregnet skatt",
+      "balance": "Beregnet restskatt",
+      "even": "Ingenting mer å betale",
+      "estimateDetail": "Skatt å betale {payable} · Allerede betalt {paid}",
+      "chargeableDetail": "Skattbar inntekt {chargeable}",
+      "noIncome": "Legg til inntekten din i appen for å se det.",
+      "locked": "Se beregnet refusjon med Pro.",
+      "lockedTax": "Se beregnet skatt med Pro.",
+      "unlock": "Lås opp",
+      "reliefs": "Fradrag",
+      "reliefsDetail": "{automatic} automatisk · {claimed} krevd",
+      "reliefsCapped": "Begrenset av samlet grense på {cap}",
+      "taxSaved": "Spart skatt",
+      "taxSavedDetail": "Det kravene dine trekker fra skatten",
+      "receiptsMissing": "Manglende kvitteringer",
+      "receiptsAllIn": "Alle krav har kvittering",
+      "receiptsSnap": "Ta bilde av dem i appen",
+      "reliefsSubtitle": "Hver post mot grensen sin. Velg en for å se hva du har krevd.",
+      "columns": {
+        "relief": "Fradrag",
+        "claimed": "Krevd",
+        "limit": "Grense",
+        "items": "Poster"
+      },
+      "automatic": "Automatisk",
+      "full": "Fullt",
+      "items": "{count, plural, one {# post} other {# poster}}",
+      "missingDot": "Et krav her mangler kvittering",
+      "ofCap": "{used} av {cap}",
+      "total": "Totalt {amount}",
+      "automaticHint": "Svarene dine gir deg dette fradraget. Du trenger ikke kreve noe.",
+      "noClaims": "Ingenting krevd ennå",
+      "receipt": "Kvittering",
+      "noReceipt": "Ingen kvittering",
+      "typedIn": "Beløp skrevet inn",
+      "partClaimed": "Delvis krevd",
+      "notConverted": "Ikke i {currency}",
+      "filing": "Innlevering",
+      "formDue": "Skjema {form} · frist {date}",
+      "grace": "e-Filing er vanligvis åpent til {date}.",
+      "deadlines": {
+        "cp500_instalment": "CP500-avdrag {n} av 6",
+        "cp502_first": "Siste dag for å endre CP500 (CP502)",
+        "cp502_second": "Siste dag for en andre endring av CP500"
+      },
+      "disclaimer": "Bare beregninger, basert på publiserte regler fra LHDN. Skattefradrag leverer ikke for deg og erstatter ikke rådgivning.",
+      "disclaimerSg": "Bare beregninger, basert på publiserte regler fra IRAS. Skattefradrag leverer ikke for deg og erstatter ikke rådgivning.",
+      "filed": "Levert",
+      "filedOn": "Levert {date}"
     },
     "splits": {
       "emptyTitle": "Ingen delte regninger",
@@ -1642,8 +1715,8 @@
       "nudgeLarge": "Det er {hours} av arbeidstiden din",
       "amountLocked": "Dette beløpet er knyttet til en deling eller en refusjon. Endre det i appen.",
       "friendPaid": "{name} betalte denne regningen. Endre den i appen.",
-      "groupBill": "Regningen er i et delt album. Endre den i appen.",
-      "groupBills": "Noen av disse er i et delt album. Endre dem i appen.",
+      "groupBill": "Regningen er i en gruppe. Endre den i appen.",
+      "groupBills": "Noen av disse er i en gruppe. Endre dem i appen.",
       "hideBalances": "Skjul saldoer",
       "showBalances": "Vis saldoer",
       "savingsGoals": "Sparemål",
@@ -1774,7 +1847,7 @@
         "next": "Neste",
         "deleteTitle": "Slette album?",
         "deleteBody": "Transaksjonene dine beholdes og går tilbake til sine egne kategorier. Vil du beholde albumet som det er, kan du arkivere det i appen i stedet.",
-        "deleteEndedBody": "Det slettes fra telefonen din, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder albumet.",
+        "deleteEndedBody": "Den slettes fra telefonen din, og transaksjonene dine går tilbake til sine egne kategorier. De andre beholder gruppen.",
         "endedNote": "Ikke lenger delt: beholdt som det var, og kan ikke endres.",
         "noAlbums": "Ingen album ennå",
         "appOnlyHint": "Legg til et omslagsbilde eller et sted i appen.",
@@ -2178,7 +2251,7 @@
         "untitledBill": "Delt regning",
         "paidTitle": "Betalt tilbake",
         "personPaid": "{name} betalte",
-        "sharedAlbum": "Delt album",
+        "sharedAlbum": "Gruppe",
         "undoTitle": "Merke denne andelen som ubetalt?",
         "undoBody": "Du har krav på den igjen, og utgiften går opp med dette beløpet. En tilbakebetalingsoverføring til en annen konto fjernes.",
         "itemizedTotal": "Totalt: {sum}",
@@ -2246,14 +2319,14 @@
       },
       "notePlaceholder": "Nytt notat. La feltet stå tomt for å fjerne det.",
       "sharedBill": {
-        "intro": "I det delte albumet {album}: alle i det kan endre denne regningen. Kategori, konto, detaljer og humør forblir dine.",
-        "introCategories": "I det delte albumet {album}: alle i det kan endre denne regningen, også kategorien. Konto, detaljer og humør forblir dine.",
+        "intro": "I gruppen {album}: alle i den kan endre denne regningen. Kategori, konto, detaljer og humør forblir dine.",
+        "introCategories": "I gruppen {album}: alle i den kan endre denne regningen, også kategorien. Konto, detaljer og humør forblir dine.",
         "paidBy": "Betalt av",
         "splitBetween": "Delt mellom",
-        "nobodyElse": "Del den med noen andre i albumet, eller la noen andre betale.",
-        "deleteBody": "Denne regningen er i et delt album. Sletter du den, forsvinner den for alle. Betalinger på den blir, og det som allerede er betalt, skal betales tilbake.",
-        "deleteSome": "Noen av dem er i et delt album. Sletter du dem, forsvinner de for alle; betalinger på dem blir.",
-        "payments": "Betalinger på en regning i et delt album registreres i appen.",
+        "nobodyElse": "Del den med noen andre i gruppen, eller la noen andre betale.",
+        "deleteBody": "Denne regningen er i en gruppe. Sletter du den, forsvinner den for alle. Betalinger på den blir, og det som allerede er betalt, skal betales tilbake.",
+        "deleteSome": "Noen av dem er i en gruppe. Sletter du dem, forsvinner de for alle; betalinger på dem blir.",
+        "payments": "Betalinger på en regning i en gruppe registreres i appen.",
         "accountOthers": "Noen av dem har noen andre betalt. De havner på en av kontoene dine når du har betalt tilbake."
       }
     },
@@ -2376,7 +2449,7 @@
     }
   },
   "album": {
-    "untitled": "Delt album",
+    "untitled": "Gruppe",
     "someone": "Noen",
     "cancel": "Avbryt",
     "save": "Lagre",
@@ -2416,20 +2489,20 @@
       "wrongCode": "Koden virket ikke. Sjekk den, eller send en ny."
     },
     "home": {
-      "title": "Dine delte album",
+      "title": "Dine grupper",
       "landingTitle": "Del reiseregninger med venner",
       "landingBody": "Legg inn det du betalte, se hvem som skylder hvem, og gjør opp. Gratis, rett her i nettleseren.",
-      "emptyTitle": "Ingen delte album ennå",
-      "emptyBody": "Åpne invitasjonslenken en venn sendte deg for å bli med i albumet. Album opprettes i Money2Time-appen.",
+      "emptyTitle": "Ingen grupper ennå",
+      "emptyBody": "Åpne invitasjonslenken en venn sendte deg for å bli med i gruppen. Grupper opprettes i Money2Time-appen.",
       "yours": "Ditt"
     },
     "join": {
-      "eyebrow": "Delt album",
+      "eyebrow": "Gruppe",
       "invitedBy": "{name} inviterte deg til å dele regninger",
       "signInTitle": "Logg inn for å bli med",
       "signInBody": "Gratis, og du trenger ingen app: alt virker rett her.",
-      "nameLabel": "Navnet ditt i dette albumet",
-      "join": "Bli med i album",
+      "nameLabel": "Navnet ditt i denne gruppen",
+      "join": "Bli med i gruppe",
       "signedInAs": "Logget inn som {email}.",
       "haveApp": "Har du Money2Time-appen?",
       "openInApp": "Åpne i appen",
@@ -2437,7 +2510,7 @@
       "expiredBody": "Invitasjonslenker virker i 24 timer. Be {name} om å sende en ny.",
       "ledgerTitle": "Denne lenken er til et delt regnskap",
       "ledgerBody": "Delte regnskap finnes bare i Money2Time-appen. Åpne lenken der for å bli med.",
-      "full": "Dette albumet er fullt. Be eieren om å gjøre plass."
+      "full": "Denne gruppen er full. Be eieren om å gjøre plass."
     },
     "joined": {
       "eyebrow": "Du er med",
@@ -2447,19 +2520,19 @@
     },
     "app": {
       "title": "Last ned Money2Time-appen",
-      "body": "Logg inn med samme konto, så følger de delte albumene med, inkludert alt du har lagt inn her."
+      "body": "Logg inn med samme konto, så følger gruppene med, inkludert alt du har lagt inn her."
     },
     "banner": {
       "title": "Enklere i appen",
-      "body": "Samme konto, samme album",
+      "body": "Samme konto, samme grupper",
       "get": "Hent",
       "dismiss": "Ikke nå"
     },
     "album": {
-      "sections": "Albumets deler",
-      "signInTitle": "Logg inn for å se albumet",
+      "sections": "Gruppens deler",
+      "signInTitle": "Logg inn for å se gruppen",
       "signInBody": "Bruk kontoen du ble med i det med.",
-      "goneTitle": "Du er ikke med i dette albumet",
+      "goneTitle": "Du er ikke med i denne gruppen",
       "goneBody": "Det kan være slettet, eller du har forlatt det eller blitt fjernet. Be om en ny invitasjonslenke for å bli med igjen."
     },
     "people": {
@@ -2473,20 +2546,20 @@
       "yourName": "Navnet ditt",
       "nameTaken": "Noen her har allerede det navnet.",
       "invite": "Invitasjonslenke",
-      "inviteInfo": "Alle som har lenken, kan bli med i albumet. Den virker i 24 timer; Ny lenke stopper den gamle med en gang.",
-      "inviteShareTitle": "Bli med i det delte albumet mitt",
+      "inviteInfo": "Alle som har lenken, kan bli med i gruppen. Den virker i 24 timer; Ny lenke stopper den gamle med en gang.",
+      "inviteShareTitle": "Bli med i gruppen min",
       "share": "Del",
       "copy": "Kopier",
       "copied": "Kopiert",
       "newLink": "Ny lenke",
       "simplify": "Forenkle gruppens gjeld",
       "simplifyInfo": "Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får mer totalt.",
-      "leave": "Forlat album",
+      "leave": "Forlat gruppe",
       "leaveTitle": "Forlate {name}?",
-      "leaveBody": "Regningene dine blir værende i albumet for de andre, og du kan ikke lenger endre det.",
+      "leaveBody": "Regningene dine blir værende i gruppen for de andre, og du kan ikke lenger endre den.",
       "remove": "Fjern",
-      "removeTitle": "Fjerne {name} fra albumet?",
-      "removeBody": "De får ikke lenger albumets regninger. Regningene de står på, blir værende."
+      "removeTitle": "Fjerne {name} fra gruppen?",
+      "removeBody": "De får ikke lenger gruppens regninger. Regningene de står på, blir værende."
     },
     "bill": {
       "add": "Legg til regning",
@@ -2495,7 +2568,7 @@
       "view": "Regning",
       "amount": "Beløp",
       "currency": "Valuta",
-      "inThisAlbum": "I dette albumet",
+      "inThisAlbum": "I denne gruppen",
       "allCurrencies": "Alle valutaer",
       "note": "Hva var det for?",
       "notePlaceholder": "Hva var det for?",
@@ -2508,13 +2581,13 @@
       "deleted": "Regningen er slettet",
       "delete": "Slett",
       "deleteTitle": "Slette denne regningen?",
-      "deleteBody": "Den fjernes for alle i albumet.",
-      "deleteBodyPaid": "Den fjernes for alle i albumet. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.",
+      "deleteBody": "Den fjernes for alle i gruppen.",
+      "deleteBodyPaid": "Den fjernes for alle i gruppen. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.",
       "paidEditTitle": "Regningen har betalinger",
       "paidEditBody": "Betalingene blir stående. Blir en andel mindre enn det som allerede er betalt, skal differansen betales tilbake.",
       "payments": "Betalinger",
       "paymentLine": "{from} betalte {to} {amount}",
-      "shared": "Delt album",
+      "shared": "Gruppe",
       "untitled": "Regning",
       "paidTotal": "{name} betalte {amount}",
       "youPaidTotal": "Du betalte {amount}",
@@ -2591,11 +2664,11 @@
       "networkTitle": "Du ser ut til å være frakoblet",
       "rateLimited": "For mange forsøk. Vent et minutt og prøv igjen.",
       "captcha": "Vi kunne ikke sjekke denne forespørselen. Last inn siden på nytt og prøv igjen.",
-      "signedOut": "Logg på igjen for å endre albumet.",
-      "notMember": "Du er ikke lenger med i albumet, så du kan ikke endre det.",
-      "busy": "Noen andre endrer albumet. Prøv igjen om et øyeblikk.",
-      "stale": "Noen endret albumet mens du var her. Se gjennom det nå, og prøv igjen.",
-      "saveFailed": "Kunne ikke lagre endringen i albumet. Prøv igjen."
+      "signedOut": "Logg på igjen for å endre gruppen.",
+      "notMember": "Du er ikke lenger med i gruppen, så du kan ikke endre den.",
+      "busy": "Noen andre endrer gruppen. Prøv igjen om et øyeblikk.",
+      "stale": "Noen endret gruppen mens du var her. Se gjennom den nå, og prøv igjen.",
+      "saveFailed": "Kunne ikke lagre endringen i gruppen. Prøv igjen."
     }
   }
 }

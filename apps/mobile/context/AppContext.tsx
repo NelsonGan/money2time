@@ -124,6 +124,10 @@ import {
   countsTowardSpending,
   NO_REIMBURSEMENT,
 } from '~/features/reimbursements/lib/reimbursementMath';
+import {
+  cancelLedgerBillDueReminders,
+  forgetScheduledBillDueReminders,
+} from '~/features/settings/billDueReminders';
 import { forgetScheduledTrialReminder } from '~/features/settings/trialReminder';
 import { withEntryStamp } from '~/features/sharedLedgers/lib/entryStamp';
 import {
@@ -132,7 +136,10 @@ import {
   ownAlbumName,
   ownProfileName,
 } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { syncTaxReminders } from '~/features/taxRelief/services/taxReminders';
+import type { TaxClaim, TaxProfile } from '~/features/taxRelief/types';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
+import { accountAmountAfterMove } from '~/features/transactions/lib/bulkEdit';
 import {
   pickDefaultAccountId,
   pickPaybackAccountId,
@@ -185,6 +192,7 @@ import {
   type TransferForFee,
 } from '~/features/transactions/lib/transferFee';
 import { normalizeLiveEarningsSchedule } from '~/features/widgets/lib/liveEarningsSchedule';
+import { useStableData } from '~/hooks/useStableData';
 import { getDb, getSQLite, initializeDatabase } from '~/lib/db/client';
 import {
   copyLedgerRows,
@@ -213,6 +221,7 @@ import {
   monthlyBudgetsTable,
   monthlyWageSettingsTable,
   recurringRulesTable,
+  taxProfilesTable,
   transactionsTable,
 } from '~/lib/db/schema';
 import { I18n, setAppLocale } from '~/lib/i18n';
@@ -244,6 +253,10 @@ import {
   recurringRulesRepository,
 } from '~/lib/repositories/recurringRulesRepository';
 import { settingsRepository } from '~/lib/repositories/settingsRepository';
+import {
+  type ManualTaxClaimInput,
+  taxReliefRepository,
+} from '~/lib/repositories/taxReliefRepository';
 import { transactionSplitsRepository } from '~/lib/repositories/transactionSplitsRepository';
 import {
   assertInOpenLedger,
@@ -365,7 +378,7 @@ import {
 import { newId, nowIso } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
-import { perfMark } from '~/utils/perfTrace';
+import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { countsAsExpenseRow } from '~/utils/spending';
 import {
@@ -653,15 +666,14 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * still shared is left alone.
    */
   deleteAlbum: (id: string, opts?: { leftShare?: boolean }) => boolean;
-  /** Archives an album or brings it back (README: Key patterns > Albums). */
+  /** Archives an album or brings it back. */
   archiveAlbum: (id: string, archived: boolean) => void;
   reorderAlbums: (ids: string[]) => void;
   setActiveAlbum: (albumId: string | null) => void;
   /**
-   * Shared albums (README: Album members and shared albums). Brings the
-   * user's entries in step with every shared album's group (or only the
-   * one named, which joins nobody); true when anything was written (the
-   * caller then reloads).
+   * Shared albums. Brings the user's entries in step with every shared
+   * album's group (or only the one named, which joins nobody); true
+   * when anything was written (the caller then reloads).
    */
   syncAlbumGroups: (only?: string) => boolean;
   /** Renames the user's own member in a shared album, or says why not. */
@@ -673,12 +685,11 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /** Turns "Simplify group debts" on or off for everyone in a shared album. */
   setAlbumSimplifyDebts: (groupId: string, simplify: boolean) => Promise<void>;
   /**
-   * Changes a shared album's categories for everyone in it (README: Album
-   * members and shared albums > Categories): a category's new name or icon,
-   * one added or removed, or the list's order (`categories`, each with its
-   * place). A field left out keeps what the category has (`categoryRow`).
-   * Its bills' entries follow on every phone. False when the album's rules
-   * refused it (the user was told why).
+   * Changes a shared album's categories for everyone in it: a category's
+   * new name or icon, one added or removed, or the list's order
+   * (`categories`, each with its place). A field left out keeps what the
+   * category has (`categoryRow`). Its bills' entries follow on every phone.
+   * False when the album's rules refused it (the user was told why).
    */
   changeAlbumCategories: (
     groupId: string,
@@ -750,11 +761,47 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /**
    * The album each entry of the open ledger is in (one at most): an expense
    * there counts under the album's own line in the category lists, not under
-   * its category (README: Key patterns > Albums).
+   * its category.
    */
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
   getAlbumStats: (albumId: string) => AlbumStats;
+
+  /** Tax Relief: the open ledger's tax profiles and their claims. */
+  taxProfiles: TaxProfile[];
+  taxClaims: TaxClaim[];
+  createTaxProfile: (input: {
+    country: string;
+    year: number;
+    name: string;
+    answers: Record<string, unknown>;
+    income?: Record<string, unknown>;
+  }) => string;
+  updateTaxProfile: (
+    id: string,
+    patch: {
+      name?: string;
+      answers?: Record<string, unknown>;
+      income?: Record<string, unknown>;
+      /** When the return was filed (ISO), or null to mark it still to file. */
+      filedAt?: string | null;
+    },
+  ) => void;
+  deleteTaxProfile: (id: string) => void;
+  /** Claims whole entries for one line; an entry on another line of the profile moves. */
+  claimTaxTransactions: (profileId: string, reliefKey: string, transactionIds: string[]) => void;
+  addManualTaxClaim: (profileId: string, input: ManualTaxClaimInput) => string;
+  updateTaxClaim: (
+    id: string,
+    patch: {
+      reliefKey?: string;
+      amount?: number | null;
+      label?: string | null;
+      date?: string | null;
+      note?: string | null;
+    },
+  ) => void;
+  removeTaxClaims: (ids: string[]) => void;
 
   /** Cost-per-day items, each enriched with derived stats (daily cost, days owned, etc.). */
   items: ItemWithStats[];
@@ -938,6 +985,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   toggleDisplayMode: () => void;
   /** Flip the assets-page eye (settings.hideAccountBalances), from the stored value. */
   toggleHideAccountBalances: () => void;
+  /** Flip the Net Assets card's own eye (settings.hideNetAssets), from the stored value. */
+  toggleHideNetAssets: () => void;
   canUseTimeDisplayMode: boolean;
 
   getAccountById: (id: string) => Account | undefined;
@@ -1830,6 +1879,11 @@ function purgeOpenLedgerData() {
   );
   db.delete(albumsTable).where(inActiveLedger(albumsTable)).run();
   db.delete(itemsTable).where(inActiveLedger(itemsTable)).run();
+  getSQLite().runSync(
+    'DELETE FROM tax_claims WHERE profile_id IN (SELECT id FROM tax_profiles WHERE ledger_id = ?)',
+    [getActiveLedgerId()],
+  );
+  db.delete(taxProfilesTable).where(inActiveLedger(taxProfilesTable)).run();
 }
 
 /** Clears the open ledger's transactions only. */
@@ -1838,6 +1892,45 @@ function purgeTransactionsOnly() {
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   // Capture links cannot survive deletion of the entire ledger.
   db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
+}
+
+/** Every transaction touching each account (as the account, or either side of a transfer). */
+function indexTransactionsByAccount(
+  transactions: readonly TransactionWithRelations[],
+): Map<string, TransactionWithRelations[]> {
+  const byAccountId = new Map<string, TransactionWithRelations[]>();
+
+  transactions.forEach((transaction) => {
+    const accountId = transaction.accountId;
+    const fromAccountId = transaction.fromAccountId;
+    const toAccountId = transaction.toAccountId;
+    if (accountId) {
+      const existing = byAccountId.get(accountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(accountId, [transaction]);
+      }
+    }
+    if (fromAccountId && fromAccountId !== accountId) {
+      const existing = byAccountId.get(fromAccountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(fromAccountId, [transaction]);
+      }
+    }
+    if (toAccountId && toAccountId !== accountId && toAccountId !== fromAccountId) {
+      const existing = byAccountId.get(toAccountId);
+      if (existing) {
+        existing.push(transaction);
+      } else {
+        byAccountId.set(toAccountId, [transaction]);
+      }
+    }
+  });
+
+  return byAccountId;
 }
 
 function applyTransactionFilters(
@@ -2000,8 +2093,10 @@ function applyTransactionFilters(
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
-  const [settings, setSettings] = useState<UserSettings | null>(null);
-  const [ledgers, setLedgers] = useState<Ledger[]>([]);
+  const [settingsState, setSettings] = useState<UserSettings | null>(null);
+  const settings = useStableData(settingsState);
+  const [ledgersState, setLedgers] = useState<Ledger[]>([]);
+  const ledgers = useStableData(ledgersState);
   // Kept in sync each render so identity-stable callbacks (refreshWages) can read
   // the current month cycle without taking `settings` as a dep.
   const monthCycleRef = useRef<MonthCycleInput>(1);
@@ -2010,19 +2105,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // reminder fires on.
   const weekStartsOnRef = useRef<WeekStartsOn>(1);
   weekStartsOnRef.current = settings?.weekStartsOn ?? 1;
-  const [storedCurrentWage, setCurrentMonthWage] = useState<MonthlyWageSettings | null>(null);
-  const [storedWages, setMonthlyWages] = useState<MonthlyWageSettings[]>([]);
-  const [accountGroups, setAccountGroups] = useState<AccountGroup[]>([]);
+  const [storedCurrentWageState, setCurrentMonthWage] = useState<MonthlyWageSettings | null>(null);
+  const storedCurrentWage = useStableData(storedCurrentWageState);
+  const [storedWagesState, setMonthlyWages] = useState<MonthlyWageSettings[]>([]);
+  const storedWages = useStableData(storedWagesState);
+  const [accountGroupsState, setAccountGroups] = useState<AccountGroup[]>([]);
+  const accountGroups = useStableData(accountGroupsState);
   // Every rule, plans included. Plans are handed out on their own
   // (`instalmentPlans`), so `recurringRules` (the Recurring screen, goals,
   // loans, exports, the web dashboard) only ever sees ordinary rules.
-  const [allRecurringRules, setRecurringRules] = useState<RecurringTransactionRule[]>([]);
+  const [allRecurringRulesState, setRecurringRules] = useState<RecurringTransactionRule[]>([]);
+  const allRecurringRules = useStableData(allRecurringRulesState);
   const recurringRules = useMemo(
     () => allRecurringRules.filter((rule) => !isInstalmentPlan(rule)),
     [allRecurringRules],
   );
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [accountsState, setAccounts] = useState<Account[]>([]);
+  const accounts = useStableData(accountsState);
+  const [categoriesState, setCategories] = useState<Category[]>([]);
+  const categories = useStableData(categoriesState);
   const [transactions, setTransactions] = useState<TransactionWithRelations[]>([]);
   // Plans read the transactions, but they belong on the useApp() value, which
   // must not change on every transaction write (that would re-render every
@@ -2057,11 +2158,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // write) instead of queried inside a render-time memo — the synchronous
   // aggregate query was blocking every render triggered by a transactions
   // change, which is felt hardest during bulk create.
-  const [rawAccountBalances, setRawAccountBalances] = useState<AccountBalance[]>([]);
+  const [rawAccountBalancesState, setRawAccountBalances] = useState<AccountBalance[]>([]);
+  const rawAccountBalances = useStableData(rawAccountBalancesState);
+  // Not kept by useStableData: a new `albums` array is how the album
+  // memberships (`getAlbumEntryIds`) and the screens that read them learn an
+  // entry joined or left an album, a write that leaves the album rows equal.
   const [albums, setAlbums] = useState<Album[]>([]);
-  const [items, setItems] = useState<Item[]>([]);
-  const [budgetTemplates, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
-  const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
+  const [taxProfilesState, setTaxProfiles] = useState<TaxProfile[]>([]);
+  const taxProfiles = useStableData(taxProfilesState);
+  const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
+  const taxClaims = useStableData(taxClaimsState);
+  const [itemsState, setItems] = useState<Item[]>([]);
+  const items = useStableData(itemsState);
+  const [budgetTemplatesState, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
+  const budgetTemplates = useStableData(budgetTemplatesState);
+  const [periodBudgetsState, setPeriodBudgets] = useState<PeriodBudget[]>([]);
+  const periodBudgets = useStableData(periodBudgetsState);
   // The latest list, for callbacks that only look a budget up.
   const periodBudgetsRef = useRef(periodBudgets);
   periodBudgetsRef.current = periodBudgets;
@@ -2071,11 +2183,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activeAccountFilter, setActiveAccountFilter] = useState<string | null>(null);
   const [insightsPreferencesJson, setInsightsPreferencesJson] = useState<string | null>(null);
   const [calendarPreferencesJson, setCalendarPreferencesJson] = useState<string | null>(null);
-  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences>(
+  const [notificationPrefsState, setNotificationPrefs] = useState<NotificationPreferences>(
     DEFAULT_NOTIFICATION_PREFS,
   );
-  const [quickEntryPrefs, setQuickEntryPrefs] =
+  const notificationPrefs = useStableData(notificationPrefsState);
+  const [quickEntryPrefsState, setQuickEntryPrefs] =
     useState<QuickEntryPrefs>(DEFAULT_QUICK_ENTRY_PREFS);
+  const quickEntryPrefs = useStableData(quickEntryPrefsState);
   const quickEntryPrefsRef = useRef(quickEntryPrefs);
   const categoriesRef = useRef<Category[]>(categories);
   categoriesRef.current = categories;
@@ -2123,9 +2237,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [],
   );
-  const [paymentAlertPrefs, setPaymentAlertPrefs] = useState<PaymentAlertPrefs>(() =>
+  const [paymentAlertPrefsState, setPaymentAlertPrefs] = useState<PaymentAlertPrefs>(() =>
     parsePaymentAlertPrefs(null),
   );
+  const paymentAlertPrefs = useStableData(paymentAlertPrefsState);
   const paymentAlertPrefsRef = useRef(paymentAlertPrefs);
   const updatePaymentAlertPrefs = useCallback(
     (next: PaymentAlertPrefs | ((previous: PaymentAlertPrefs) => PaymentAlertPrefs)) => {
@@ -2142,7 +2257,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [],
   );
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [rateTable, setRateTable] = useState<RateTable>(() => emptyRateTable());
+  const [rateTableState, setRateTable] = useState<RateTable>(() => emptyRateTable());
+  const rateTable = useStableData(rateTableState);
 
   // Refs let the create/update callbacks read the latest rate table + reporting
   // currency without being recreated (and re-subscribing consumers) on every FX
@@ -2449,6 +2565,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const nextTransactions = transactionsRepository.list();
       perfMark('tx_list');
       const nextAlbums = albumsRepository.list();
+      const nextTaxProfiles = taxReliefRepository.listProfiles();
+      const nextTaxClaims = taxReliefRepository.listClaims();
+      void syncTaxReminders();
       const nextItems = itemsRepository.list();
 
       // Period-rollover auto-create: materialize the current week's, month's
@@ -2514,6 +2633,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       transactionReloadsRef.current += 1;
       setTransactions((prev) => reuseUnchangedTransactions(prev, nextTransactions));
       setAlbums(nextAlbums);
+      setTaxProfiles(nextTaxProfiles);
+      setTaxClaims(nextTaxClaims);
       setItems(nextItems);
       setBudgetTemplates(nextBudgetTemplates);
       setPeriodBudgets(nextPeriodBudgets);
@@ -2595,6 +2716,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAlbums = useCallback(() => {
     setAlbums(albumsRepository.list());
+  }, []);
+
+  const refreshTaxRelief = useCallback(() => {
+    setTaxProfiles(taxReliefRepository.listProfiles());
+    setTaxClaims(taxReliefRepository.listClaims());
+    void syncTaxReminders();
   }, []);
 
   const refreshBudgets = useCallback(() => {
@@ -2757,7 +2884,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [hasSearchFilter, transactions]);
 
   const filteredTransactions = useMemo(
-    () => applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
+    () =>
+      perfSpan('tx_filter', () =>
+        applyTransactionFilters(transactions, effectiveFilters, noteSearchTextByTransactionId),
+      ),
     [effectiveFilters, noteSearchTextByTransactionId, transactions],
   );
 
@@ -3307,9 +3437,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const deleteAlbum = useCallback(
     (id: string, opts?: { leftShare?: boolean }) => {
       // A shared album is let go first: left, or ended by its owner
-      // (AlbumDetailScreen; README: Album members and shared albums >
-      // Deleting). Until then it is not deleted. Once it is, a list read in
-      // flight may have saved its share again: the next read lets it go.
+      // (AlbumDetailScreen). Until then it is not deleted. Once it is, a
+      // list read in flight may have saved its share again: the next read
+      // lets it go.
       if (sharedAlbumFor(id) && !opts?.leftShare) return false;
       // One the user is no longer in: a shared album's, which keeps its cover
       // until it goes, and whose entries go back under their own categories.
@@ -3377,6 +3507,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const albumGroupHooksRef = useRef<{
     detach: (transactionId: string) => Promise<boolean>;
   } | null>(null);
+
+  const createTaxProfile = useCallback<AppContextValue['createTaxProfile']>(
+    (input) =>
+      runMutation(() => taxReliefRepository.createProfile(input), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const updateTaxProfile = useCallback<AppContextValue['updateTaxProfile']>(
+    (id, patch) =>
+      runMutation(() => taxReliefRepository.updateProfile(id, patch), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const deleteTaxProfile = useCallback<AppContextValue['deleteTaxProfile']>(
+    (id) => runMutation(() => taxReliefRepository.deleteProfile(id), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const claimTaxTransactions = useCallback<AppContextValue['claimTaxTransactions']>(
+    (profileId, reliefKey, transactionIds) =>
+      runMutation(
+        () => taxReliefRepository.claimTransactions(profileId, reliefKey, transactionIds),
+        { refresh: refreshTaxRelief },
+      ),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const addManualTaxClaim = useCallback<AppContextValue['addManualTaxClaim']>(
+    (profileId, input) =>
+      runMutation(() => taxReliefRepository.addManualClaim(profileId, input), {
+        refresh: refreshTaxRelief,
+      }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const updateTaxClaim = useCallback<AppContextValue['updateTaxClaim']>(
+    (id, patch) =>
+      runMutation(() => taxReliefRepository.updateClaim(id, patch), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
+
+  const removeTaxClaims = useCallback<AppContextValue['removeTaxClaims']>(
+    (ids) =>
+      runMutation(() => taxReliefRepository.removeClaims(ids), { refresh: refreshTaxRelief }),
+    [refreshTaxRelief, runMutation],
+  );
 
   const addTransactionsToAlbum = useCallback((albumId: string, transactionIds: string[]) => {
     // A shared album only takes new entries of the user's own here (its
@@ -3517,41 +3695,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
   );
-  const transactionsByAccountId = useMemo(() => {
-    const byAccountId = new Map<string, TransactionWithRelations[]>();
-
-    transactions.forEach((transaction) => {
-      const accountId = transaction.accountId;
-      const fromAccountId = transaction.fromAccountId;
-      const toAccountId = transaction.toAccountId;
-      if (accountId) {
-        const existing = byAccountId.get(accountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(accountId, [transaction]);
-        }
-      }
-      if (fromAccountId && fromAccountId !== accountId) {
-        const existing = byAccountId.get(fromAccountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(fromAccountId, [transaction]);
-        }
-      }
-      if (toAccountId && toAccountId !== accountId && toAccountId !== fromAccountId) {
-        const existing = byAccountId.get(toAccountId);
-        if (existing) {
-          existing.push(transaction);
-        } else {
-          byAccountId.set(toAccountId, [transaction]);
-        }
-      }
-    });
-
-    return byAccountId;
-  }, [transactions]);
   const categoryRelationInfoById = useMemo(() => {
     const relationInfoById = new Map<
       string,
@@ -4237,6 +4380,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             };
           }
         }
+        // A new account alone (a bulk edit) keeps the amount and its currency,
+        // but the account-currency value is frozen against the old account:
+        // freeze it again for the new one, as an amount change does above.
+        if (
+          !affectsSnapshot &&
+          currentTransaction &&
+          typeof normalizedInput.accountId === 'string' &&
+          normalizedInput.accountId !== currentTransaction.accountId &&
+          !('accountAmount' in normalizedInput) &&
+          (effectiveType === 'expense' || effectiveType === 'income')
+        ) {
+          const currencyOf = (accountId: string | null) =>
+            (accountId ? accounts.find((a) => a.id === accountId)?.currency : null) ?? null;
+          normalizedInput = {
+            ...normalizedInput,
+            accountAmount: accountAmountAfterMove(
+              currentTransaction,
+              // Unknown for an entry with no account: its saved value is then
+              // in no particular currency, so it is converted.
+              currencyOf(currentTransaction.accountId),
+              currencyOf(normalizedInput.accountId) ?? reportingCurrencyRef.current,
+              (amount, from, to) => convert(amount, from, to, rateTableRef.current).value,
+            ),
+          };
+        }
         // The place as the row will store it (cleared on a change to a
         // transfer, never half), so the list matches the database.
         normalizedInput = withNormalizedLocation(normalizedInput);
@@ -4358,9 +4526,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   // -------------------------------------------------------------------------
-  // Shared albums (README: Album members and shared albums). A shared album's
-  // group holds whole bills and the payments between its members; the user's
-  // own entries for them are written from the group and never the other way
+  // Shared albums. A shared album's group holds whole bills and the payments
+  // between its members; the user's own entries for them are written from the
+  // group and never the other way
   // (features/albums/services/albumGroupSync.ts). So everything here writes
   // the group's rows and then lets the entries follow.
 
@@ -4405,9 +4573,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * Makes a change to a shared album's group on this phone, which Cloud Sync
-   * then sends (README: Album members and shared albums), and tells the user
-   * why when the album's rules refused it: nothing changed then. True when it
-   * was made.
+   * then sends, and tells the user why when the album's rules refused it:
+   * nothing changed then. True when it was made.
    */
   const sendGroupWrite = useCallback(
     async (
@@ -4427,7 +4594,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  /** The user's own member in a group, while they are still in it (README: Anyone in it can change it). */
+  /** The user's own member in a group, while they are still in it. */
   const groupSelf = useCallback((groupId: string, env: GroupEnv): AlbumMember | null => {
     const members = albumGroupsRepository.listMembers(groupId);
     return canEditGroup(members, env.userId) ? selfMember(members, env.userId) : null;
@@ -4800,11 +4967,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /**
    * The account of an entry of a shared album's bill, which is the user's
-   * own: chosen here, never sent to the group or logged (README: Which
-   * account). On a bill the user paid it is the bill's account; on a bill
-   * someone else paid, the account the user's payment to them left, once
-   * they have paid (the bill itself when paid in full, the entry of a part).
-   * Returns whether it applied.
+   * own: chosen here, never sent to the group or logged. On a bill the user
+   * paid it is the bill's account; on a bill someone else paid, the account
+   * the user's payment to them left, once they have paid (the bill itself
+   * when paid in full, the entry of a part). Returns whether it applied.
    */
   const setGroupEntryAccount = useCallback(
     (transactionId: string, accountId: string): boolean => {
@@ -5985,8 +6151,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           transactionsRepository.createWithId(txId, normalizedInput);
           // Auto-file the primary transaction into the active album, if any,
           // but never a bill split with typed names into a shared album: that
-          // album's bills are split only with its members, through its group
-          // (README: Album members and shared albums).
+          // album's bills are split only with its members, through its group.
           const activeAlbumId = albumsRepository.getActiveId();
           if (
             activeAlbumId &&
@@ -7524,6 +7689,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
   }, [refreshSettings, runMutation]);
 
+  const toggleHideNetAssets = useCallback(() => {
+    const next = !settingsRepository.get().hideNetAssets;
+    runMutation(
+      () => {
+        settingsRepository.updateSettings({ hideNetAssets: next });
+      },
+      { refresh: refreshSettings },
+    );
+  }, [refreshSettings, runMutation]);
+
   const toggleDisplayMode = useCallback(() => {
     const current = settingsRepository.get();
     if (current.displayMode === 'money' && !canUseTimeDisplayMode) {
@@ -7576,6 +7751,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const merged: NotificationPreferences = {
           dailyCheckin: { ...previous.dailyCheckin, ...updates.dailyCheckin },
           recurringAlert: { ...previous.recurringAlert, ...updates.recurringAlert },
+          billDue: { ...previous.billDue, ...updates.billDue },
           weeklyReview: { ...previous.weeklyReview, ...updates.weeklyReview },
           monthlyReview: { ...previous.monthlyReview, ...updates.monthlyReview },
           // Normalized on write as well as on read, so a caller cannot store a
@@ -7744,13 +7920,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // churn doesn't rebuild the useApp() value. Consumers that memoize on the
   // result must key their memos on `useTransactions().transactions` (the
   // function identity no longer signals data changes).
-  const transactionsByAccountIdRef = useRef(transactionsByAccountId);
-  transactionsByAccountIdRef.current = transactionsByAccountId;
-  const getTransactionsByAccount = useCallback(
-    (accountId: string) =>
-      transactionsByAccountIdRef.current.get(accountId) ?? EMPTY_ACCOUNT_TRANSACTIONS,
-    [],
-  );
+  //
+  // Built on the first read after the transactions change rather than on
+  // every write: few writes are followed by a read (an account page), and the
+  // pass over every transaction sat in the frame after each save.
+  const transactionsByAccountIdRef = useRef<{
+    source: TransactionWithRelations[];
+    byAccountId: Map<string, TransactionWithRelations[]>;
+  } | null>(null);
+  const getTransactionsByAccount = useCallback((accountId: string) => {
+    const source = transactionsRef.current;
+    let index = transactionsByAccountIdRef.current;
+    if (index?.source !== source) {
+      index = { source, byAccountId: indexTransactionsByAccount(source) };
+      transactionsByAccountIdRef.current = index;
+    }
+    return index.byAccountId.get(accountId) ?? EMPTY_ACCOUNT_TRANSACTIONS;
+  }, []);
 
   const orderedRateHistory = useMemo(
     () => buildNormalizedRateHistory(monthlyWages),
@@ -8312,6 +8498,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Its receipts, covers and logos are orphans now, unless another ledger
         // still uses them (copied accounts share their logos).
         runDeferredWrite(() => runUserAssetGc());
+        // Its cards' bill reminders go with it.
+        cancelLedgerBillDueReminders(ledgerId).catch((error: unknown) =>
+          reportError(error, { scope: 'notifications' }),
+        );
         void trackEvent(AnalyticsEvents.LEDGER_DELETED);
       };
       if (ledgerId !== getActiveLedgerId()) {
@@ -8343,8 +8533,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runUserAssetGc();
     });
     resetAutomationCaptureData(historyUserId);
-    // Cancels the trial reminder too: forget it so the next Pro sync puts it back.
+    // Cancels the trial and card bill reminders too: forget them so the next
+    // syncs put them back.
     forgetScheduledTrialReminder();
+    forgetScheduledBillDueReminders();
     void cancelAllNotifications();
     void trackEvent(AnalyticsEvents.DATA_RESET, { scope: 'all' });
     void flushAnalytics();
@@ -8657,6 +8849,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumIdByTransaction,
             getAlbumTransactions,
             getAlbumStats,
+            taxProfiles,
+            taxClaims,
+            createTaxProfile,
+            updateTaxProfile,
+            deleteTaxProfile,
+            claimTaxTransactions,
+            addManualTaxClaim,
+            updateTaxClaim,
+            removeTaxClaims,
             items: itemsWithStats,
             createItem,
             updateItem,
@@ -8700,6 +8901,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             deleteWageConfigForMonth,
             toggleDisplayMode,
             toggleHideAccountBalances,
+            toggleHideNetAssets,
             canUseTimeDisplayMode,
             getAccountById,
             getCategoryById,
@@ -8814,6 +9016,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumIdByTransaction,
       getAlbumTransactions,
       getAlbumStats,
+      taxProfiles,
+      taxClaims,
+      createTaxProfile,
+      updateTaxProfile,
+      deleteTaxProfile,
+      claimTaxTransactions,
+      addManualTaxClaim,
+      updateTaxClaim,
+      removeTaxClaims,
       itemsWithStats,
       createItem,
       updateItem,
@@ -8857,6 +9068,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteWageConfigForMonth,
       toggleDisplayMode,
       toggleHideAccountBalances,
+      toggleHideNetAssets,
       canUseTimeDisplayMode,
       getAccountById,
       getCategoryById,
@@ -8908,7 +9120,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // only changes when the paybacks do, so lists do not redraw on every write.
   const paybackIndexRef = useRef<ReadonlyMap<string, PaybackLink>>(EMPTY_PAYBACK_INDEX);
   const paybackIndex = useMemo(() => {
-    const next = indexPaybacks(transactions);
+    const next = perfSpan('payback_index', () => indexPaybacks(transactions));
     if (samePaybackIndex(paybackIndexRef.current, next)) return paybackIndexRef.current;
     paybackIndexRef.current = next;
     return next;
@@ -8917,7 +9129,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // while the fees do not change.
   const transferFeeIndexRef = useRef<TransferFeeIndex>(EMPTY_TRANSFER_FEE_INDEX);
   const transferFeeIndex = useMemo(() => {
-    const next = buildTransferFeeIndex(transactions);
+    const next = perfSpan('fee_index', () => buildTransferFeeIndex(transactions));
     if (sameTransferFeeIndex(transferFeeIndexRef.current, next)) {
       return transferFeeIndexRef.current;
     }
@@ -8931,7 +9143,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const currencyById = new Map(accounts.map((account) => [account.id, account.currency]));
     const next = reusePaybackRows(
       paybackRowsRef.current,
-      buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+      perfSpan('payback_rows', () =>
+        buildPaybackRows(transactions, (accountId) => currencyById.get(accountId), rateTable),
+      ),
     ) as TransactionWithRelations[];
     paybackRowsRef.current = next.length === 0 ? EMPTY_PAYBACK_ROWS : next;
     return paybackRowsRef.current;

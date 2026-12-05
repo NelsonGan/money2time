@@ -322,7 +322,7 @@ describe('settling a debt', () => {
   });
 });
 
-describe('a bill changed or deleted after it was paid (README: Anyone in it can change it)', () => {
+describe('a bill changed or deleted after it was paid', () => {
   it('owes back what was paid past a share an edit lowered', () => {
     // Ben paid his 30 of Dinner; then it was edited down to 20 each.
     const paid = [payment('p1', 'dinner', 'ben', 'me', 30)];

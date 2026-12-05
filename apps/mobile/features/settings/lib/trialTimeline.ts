@@ -2,7 +2,7 @@ import type { RevenueCatCustomerState, RevenueCatFreeTrial } from '~/services/re
 
 /**
  * The free-trial timeline on the paywall and the reminder before the first
- * charge (README › Trial-aware paywall › Trial timeline and reminder).
+ * charge.
  *
  * The reminder fires at 10:00 local time two calendar days before the trial
  * ends, so a one-week trial started on a Thursday evening reminds on the next

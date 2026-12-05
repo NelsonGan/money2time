@@ -6,7 +6,7 @@ import {
 // A sync no longer pulls again after it pushes, so a live nudge that arrives
 // during a round of shared-ledger syncs must not just join that round (which
 // may have pulled already): one more round follows, as for the user's own
-// data (README: Cloud Sync > How it works, Sync run).
+// data.
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),

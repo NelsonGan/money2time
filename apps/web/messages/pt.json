@@ -52,7 +52,7 @@
       "description": "Escaneie com o celular para ver seus dados do Money2Time numa tela grande: gastos, patrimônio líquido, orçamentos e as horas por trás de cada compra. Criptografia de ponta a ponta, nada armazenado online."
     },
     "album": {
-      "title": "Entre no meu álbum compartilhado · Money2Time",
+      "title": "Entre no meu grupo · Money2Time",
       "description": "Dividam as contas da viagem e vejam quem deve a quem. Grátis, no navegador, sem precisar de app."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Preço em horas",
       "tutorials": "Tutoriais",
       "dashboard": "Painel web",
-      "albums": "Álbuns"
+      "albums": "Grupos"
     }
   },
   "storeButtons": {
@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Política de Privacidade",
-    "lastUpdated": "Última atualização: 25 de novembro de 2026",
+    "lastUpdated": "Última atualização: 3 de dezembro de 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,8 +356,8 @@
       {
         "title": "Visão geral",
         "paragraphs": [
-          "Money2Time (o App) é um app de finanças pessoais que converte seus gastos em equivalentes de tempo com base no seu salário por hora. Ele é mantido pela equipe do Money2Time (nós). Esta política explica quais dados o App, o money2time.com, o Painel web (app.money2time.com) e os álbuns compartilhados na web (album.money2time.com) coletam, como eles são usados, armazenados e compartilhados, e quais são suas escolhas e seus direitos em relação a esses dados.",
-          "Não vendemos seus dados pessoais ou financeiros e não exibimos anúncios. A única forma como usamos dados para publicidade é medir nossos próprios anúncios no Facebook e no Instagram, conforme descrito em Medição de anúncios abaixo, e isso nunca inclui seus dados financeiros."
+          "Money2Time (o App) é um app de finanças pessoais que converte seus gastos em equivalentes de tempo com base no seu salário por hora. Ele é mantido pela equipe do Money2Time (nós). Esta política explica quais dados o App, o money2time.com, o Painel web (app.money2time.com) e os álbuns compartilhados na web (groups.money2time.com) coletam, como eles são usados, armazenados e compartilhados, e quais são suas escolhas e seus direitos em relação a esses dados.",
+          "Não vendemos seus dados pessoais ou financeiros e não exibimos anúncios. A única forma como usamos dados para publicidade é medir nossos próprios anúncios no Facebook, no Instagram e no TikTok, conforme descrito em Medição de anúncios abaixo, e isso nunca inclui as transações ou outros registros financeiros que você mantém no App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Identificador aleatório do App",
             "paragraphs": [
-              "Na primeira inicialização, o App gera um identificador único aleatório que começa com m2t_. Ele é compartilhado com PostHog, Google Analytics for Firebase e RevenueCat para análise do produto e gerenciamento de assinaturas, e com qualquer navegador que você vincular com o Painel web, cuja análise de uso também o utiliza. Se você entrar em uma conta, nós o vinculamos à sua conta em nossos servidores; não enviamos seu nome nem seu endereço de e-mail aos nossos provedores de análise."
+              "Na primeira inicialização, o App gera um identificador único aleatório que começa com m2t_. Ele é compartilhado com PostHog, Google Analytics for Firebase e RevenueCat para análise do produto e gerenciamento de assinaturas, e com qualquer navegador que você vincular com o Painel web, cuja análise de uso também o utiliza. Quando a RevenueCat informa um teste ou uma compra à Meta, ela envia apenas uma forma embaralhada (hash) dele. O TikTok também recebe apenas uma forma em hash dele, do software do TikTok no App e dos nossos servidores quando eles informam um teste gratuito que se tornou uma assinatura paga. Ambos estão descritos em Medição de anúncios. Se você entrar em uma conta, nós o vinculamos à sua conta em nossos servidores; não enviamos seu nome nem seu endereço de e-mail aos nossos provedores de análise."
             ]
           },
           {
@@ -442,8 +442,10 @@
           {
             "title": "Medição de anúncios",
             "paragraphs": [
-              "Anunciamos o Money2Time no Facebook e no Instagram. Para contar quantas instalações esses anúncios geram, o App no iOS e no Android inclui o software de eventos de app (App Events) da Meta, que informa à Meta quando o App é instalado e aberto. A Meta também recebe informações técnicas sobre seu dispositivo, como modelo, sistema operacional, idioma, fuso horário e endereço IP, e um identificador que o software da Meta cria no App. No Android, esse software também pode ler o identificador de atribuição do app do Facebook no seu dispositivo e o referenciador de instalação do Google Play (install referrer), para que a Meta saiba se a instalação aconteceu depois de um de nossos anúncios.",
-              "A Meta não recebe seu identificador aleatório do App, o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, seus dados financeiros nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. O App não pede permissão para rastrear você no iOS; por isso, no iOS, a Meta mede as instalações somente por meio do SKAdNetwork da Apple e do Aggregated Event Measurement da Meta, que informam os resultados de forma agregada. A Meta trata esses dados de acordo com seus próprios termos e a Meta Privacy Policy. O App não os envia de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça."
+              "Anunciamos o Money2Time no Facebook e no Instagram. Para contar quantas instalações esses anúncios geram, o App no iOS e no Android inclui o software de eventos de app (App Events) da Meta, que informa à Meta quando o App é instalado e aberto. A Meta também recebe informações técnicas sobre seu dispositivo, como modelo, sistema operacional, idioma, fuso horário e endereço IP, e um identificador que o software da Meta cria no App. No Android, esse software também pode ler o identificador de atribuição do app do Facebook no seu dispositivo e o referenciador de instalação do Google Play (install referrer), para que a Meta saiba se a instalação aconteceu depois de um de nossos anúncios. Quando você inicia um teste gratuito ou compra o Money2Time Pro, nosso provedor de assinaturas, a RevenueCat, também informa isso à Meta: se foi um teste, uma assinatura, uma renovação ou uma compra única, seu preço, moeda e produto, o identificador que o software da Meta criou no App, o endereço IP do seu dispositivo e, no iOS, o identificador de fornecedor (vendor identifier) do App, e uma forma embaralhada (hash) do seu identificador aleatório do App, para que a Meta saiba se a compra aconteceu depois de um de nossos anúncios.",
+              "A Meta não recebe o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, as transações ou outros registros financeiros que você mantém no App nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. O App não pede permissão para rastrear você no iOS; por isso, no iOS, a Meta mede as instalações somente por meio do SKAdNetwork da Apple e do Aggregated Event Measurement da Meta, que informam os resultados de forma agregada. A Meta trata esses dados de acordo com seus próprios termos e a Meta Privacy Policy. Nem o App nem a RevenueCat enviam esses dados de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça.",
+              "Também anunciamos o Money2Time no TikTok. Da mesma forma, o App no iOS e no Android inclui o software de eventos de app (App Events) do TikTok, que informa ao TikTok quando o App é instalado e aberto. O TikTok também recebe informações técnicas sobre seu dispositivo, como modelo, sistema operacional, idioma, tamanho da tela e endereço de rede e, no iOS, o identificador de fornecedor (vendor identifier) do App, junto com um identificador que o software do TikTok cria no App e uma forma embaralhada (hash) do seu identificador aleatório do App. No Android, esse software também pode ler o referenciador de instalação do Google Play (install referrer). Quando você inicia um teste gratuito ou compra o Money2Time Pro, o App informa isso ao TikTok: se foi um teste, uma assinatura ou uma compra única, seu preço, moeda e produto. Quando um teste gratuito se torna uma assinatura paga, o que geralmente acontece com o App fechado, são nossos servidores que informam isso ao TikTok, com seu preço, moeda e produto, o mesmo identificador aleatório do App em hash e, no iOS, o endereço IP do seu dispositivo e o identificador de fornecedor do App. Em ambos os casos, o TikTok consegue saber se a compra aconteceu depois de um de nossos anúncios.",
+              "O TikTok não recebe o ID de publicidade do seu dispositivo, seu nome ou endereço de e-mail, as transações ou outros registros financeiros que você mantém no App nem nada do que você digita, e não usamos esses dados para mostrar anúncios a você. No iOS, o TikTok mede as instalações vindas dos seus anúncios por meio do SKAdNetwork da Apple. O TikTok trata esses dados de acordo com seus próprios termos e a TikTok Privacy Policy. Nem o App nem nossos servidores enviam esses dados ao TikTok de um dispositivo cuja região esteja definida como um país do Espaço Econômico Europeu, o Reino Unido ou a Suíça."
             ]
           },
           {
@@ -451,7 +453,7 @@
             "paragraphs": [
               "No money2time.com, usamos o PostHog e o Google Analytics para medir visualizações de página pseudônimas e um conjunto limitado de interações, como cliques para baixar o app, seleção de tutoriais e resultados do formulário de contato. Esses serviços podem usar o armazenamento do navegador ou cookies e processar informações técnicas, incluindo região aproximada, tipo de dispositivo e navegador e site de referência. Os dados de usuários e eventos do Google Analytics são mantidos por até 14 meses.",
               "No Painel web (app.money2time.com), os mesmos serviços medem quais páginas do painel você abre, quando um navegador é vinculado ou desvinculado, se as transferências do seu celular e as alterações que você faz são concluídas e quando um recurso Pro é oferecido. Depois que seu celular envia os dados dele, esses eventos são vinculados ao identificador aleatório do App desse celular, para que seu uso do painel e do app conte como um único usuário pseudônimo até você desvincular o navegador. O painel mantém isso separado do restante do money2time.com, então suas visitas a outras páginas não são vinculadas a ele. Os eventos do painel nunca incluem seus dados financeiros, e as visitas ao painel nunca são gravadas como replays de sessão.",
-              "Nos álbuns compartilhados na web (album.money2time.com), os mesmos serviços medem visualizações de página, logins e o método de login usado, a entrada em um álbum, edições e a abertura de um álbum no App. Esses eventos nunca incluem seu nome, seu endereço de e-mail ou o conteúdo dos seus álbuns, e as visitas aos álbuns nunca são gravadas como replays de sessão.",
+              "Nos álbuns compartilhados na web (groups.money2time.com), os mesmos serviços medem visualizações de página, logins e o método de login usado, a entrada em um álbum, edições e a abertura de um álbum no App. Esses eventos nunca incluem seu nome, seu endereço de e-mail ou o conteúdo dos seus álbuns, e as visitas aos álbuns nunca são gravadas como replays de sessão.",
               "O PostHog também pode gravar uma pequena amostra de visitas ao site como replays de sessão com todos os campos de formulário ocultos, e recebe um relatório quando ocorre um erro em uma página.",
               "Não enviamos o conteúdo do formulário de contato, o texto de busca dos tutoriais, dados financeiros, endereços de e-mail, strings de consulta de URL completas nem dados para publicidade ou personalização. O redirecionamento /download não adiciona seu endereço IP ou a string user-agent ao evento de análise. A análise do site não é carregada quando a opção Do Not Track do navegador está ativada."
             ]
@@ -469,7 +471,7 @@
             "title": "Dados que acessamos",
             "lists": [
               [
-                "Google Sign-In (no App e em album.money2time.com): o ID da sua Conta do Google, o endereço de e-mail e se ele foi verificado, o nome e o endereço da foto de perfil, por meio dos escopos openid, email e profile.",
+                "Google Sign-In (no App e em groups.money2time.com): o ID da sua Conta do Google, o endereço de e-mail e se ele foi verificado, o nome e o endereço da foto de perfil, por meio dos escopos openid, email e profile.",
                 "Google Drive (somente se você escolher o Google Drive para backups): conectar o Google Drive faz seu login no Google no App com os mesmos escopos openid, email e profile, para que o App possa mostrar para qual Conta do Google seus backups vão, e adiciona o escopo drive.file, que permite ao App ver e gerenciar apenas os arquivos de backup que ele cria. O App não consegue ver nenhum outro arquivo do seu Drive. Esses dados de perfil ficam no seu dispositivo, a menos que você também os use para entrar em uma conta do Money2Time."
               ]
             ]
@@ -493,7 +495,7 @@
         "title": "4. Compras no app e assinaturas",
         "paragraphs": [
           "O App oferece uma assinatura premium opcional (Pro) gerenciada pela RevenueCat. O pagamento é processado pela Apple ou pelo Google. Nunca recebemos nem armazenamos suas informações de pagamento, dados de cartão de crédito ou senhas de Apple ID/Conta Google.",
-          "A RevenueCat recebe seu status de assinatura, identificador do produto e data de expiração para gerenciar seus direitos de acesso, vinculados ao identificador aleatório do App. Se você entrar em uma conta, nossos servidores verificam seu status Pro com a RevenueCat para que ele valha em todos os seus celulares conectados."
+          "A RevenueCat recebe seu status de assinatura, identificador do produto e data de expiração para gerenciar seus direitos de acesso, vinculados ao identificador aleatório do App. Se você entrar em uma conta, nossos servidores verificam seu status Pro com a RevenueCat para que ele valha em todos os seus celulares conectados. Em um dispositivo do qual o App envia dados de medição de anúncios à Meta, a RevenueCat também recebe o identificador que o software da Meta criou no App e, no iOS, o identificador de fornecedor (vendor identifier) do App, para poder informar testes e compras à Meta, conforme descrito em Medição de anúncios. Em um dispositivo do qual o App envia dados de medição de anúncios ao TikTok, a RevenueCat também repassa os detalhes de um teste gratuito que se torna uma assinatura paga aos nossos servidores, que os informam ao TikTok, conforme descrito em Medição de anúncios."
         ]
       },
       {
@@ -531,13 +533,13 @@
           "Você pode fazer backup dos seus dados no Google Drive ou no iCloud, manualmente ou automaticamente todos os dias. Os backups são salvos do seu celular diretamente na sua própria conta do Google Drive ou do iCloud, e nós nunca os recebemos. Você também pode exportar todos os seus dados como um arquivo JSON a qualquer momento, compartilhado usando a funcionalidade nativa de compartilhamento do seu dispositivo, e importar um backup anterior do Money2Time ou dados do app Money Manager. A importação substitui todos os dados existentes no seu dispositivo.",
           "O Painel web é opcional. Para usá-lo, você abre app.money2time.com em um computador e escaneia com o App o código que aparece lá. Seu celular e esse navegador combinam então uma chave de criptografia que só os dois têm. Enquanto a tela do Painel web no App e o navegador estiverem abertos ao mesmo tempo, o App envia ao navegador uma cópia dos seus dados (os mesmos dados de uma exportação, com os logotipos, ícones e fotos de capa que você adicionou, mas sem fotos de recibos nem códigos QR de pagamento), com criptografia de ponta a ponta usando AES-256-GCM. A cópia passa por um servidor que operamos na Cloudflare, que repassa os dados criptografados conforme chegam e não os armazena. Não conseguimos lê-los.",
           "O navegador guarda a última cópia que recebeu, ainda criptografada, no próprio armazenamento dele, junto com a chave, até você desvinculá-lo no navegador ou no App. As alterações que você faz no painel voltam para o seu celular, criptografadas da mesma forma, e o App só as salva enquanto a tela do Painel web estiver aberta e somente de um navegador que você permitiu fazer alterações. Seu celular também informa ao navegador se você tem o Money2Time Pro, para que ele possa liberar os painéis Pro, e o identificador aleatório do App, para a análise de uso do painel. O Painel web não precisa de conta, e o servidor que repassa seus dados não guarda registro de quais celulares e navegadores estão vinculados.",
-          "Em album.money2time.com, você pode entrar com o Google ou com um código por e-mail para ver e editar os álbuns compartilhados dos quais participa. O site mantém você conectado com um cookie seguro por até um ano."
+          "Em groups.money2time.com, você pode entrar com o Google ou com um código por e-mail para ver e editar os álbuns compartilhados dos quais participa. O site mantém você conectado com um cookie seguro por até um ano."
         ]
       },
       {
         "title": "8. Retenção de dados",
         "paragraphs": [
-          "Os dados no seu dispositivo ficam nele até você excluí-los ou desinstalar o App. As informações da conta, sua cópia do Cloud Sync e suas imagens em nossos servidores são mantidas até você excluir sua conta. Os dados de livros e álbuns compartilhados são mantidos enquanto o grupo existir. Os dados dos Ganhos ao vivo são excluídos quando você os desativa e, no máximo, 45 dias depois de o App confirmá-los pela última vez. As sessões de login duram até um ano e são renovadas enquanto você as usa. Os textos de recibos e notificações enviados para processamento por IA não são armazenados por nós. Os dados de análise são mantidos por até 14 meses no Google Analytics e de acordo com nossas configurações de retenção no PostHog. A Meta mantém os dados de medição de anúncios de acordo com seus próprios termos. Dados de conexão, como endereços IP, são mantidos por pouco tempo nos logs dos nossos provedores de serviço."
+          "Os dados no seu dispositivo ficam nele até você excluí-los ou desinstalar o App. As informações da conta, sua cópia do Cloud Sync e suas imagens em nossos servidores são mantidas até você excluir sua conta. Os dados de livros e álbuns compartilhados são mantidos enquanto o grupo existir. Os dados dos Ganhos ao vivo são excluídos quando você os desativa e, no máximo, 45 dias depois de o App confirmá-los pela última vez. As sessões de login duram até um ano e são renovadas enquanto você as usa. Os textos de recibos e notificações enviados para processamento por IA não são armazenados por nós. Os dados de análise são mantidos por até 14 meses no Google Analytics e de acordo com nossas configurações de retenção no PostHog. A Meta e o TikTok mantêm os dados de medição de anúncios de acordo com seus próprios termos. Dados de conexão, como endereços IP, são mantidos por pouco tempo nos logs dos nossos provedores de serviço."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "Você tem controle total sobre seus dados. Redefinir dados, em Configurações, exclui permanentemente suas contas, categorias e transações do seu dispositivo e da sua cópia do Cloud Sync, se o Cloud Sync estiver ativado. Desinstalar o App remove o banco de dados local do seu dispositivo, mas não seus backups no Google Drive ou no iCloud, nem sua conta.",
           "Para excluir sua conta, abra a página Conta no App e escolha Excluir conta. Isso exclui permanentemente as informações da sua conta, sua cópia do Cloud Sync, todas as imagens que você armazenou conosco e os livros e álbuns compartilhados dos quais você é dono, e revoga o login com a Apple do App. Desvincular um navegador do Painel web exclui a cópia que ele guarda: imediatamente, quando você desvincula pelo navegador, e na próxima vez que ele se conectar, quando você desvincula pelo App.",
-          "Excluir seus dados não exclui os registros da sua assinatura mantidos pela Apple ou pelo Google nem os dados de análise enviados anteriormente ao PostHog e ao Google Analytics for Firebase, nem os dados de medição de anúncios enviados anteriormente à Meta. Para solicitar a exclusão de dados de análise, entre em contato conosco pelo e-mail abaixo. Nossa {dataDeletion} traz todas as etapas."
+          "Excluir seus dados não exclui os registros da sua assinatura mantidos pela Apple ou pelo Google nem os dados de análise enviados anteriormente ao PostHog e ao Google Analytics for Firebase, nem os dados de medição de anúncios enviados anteriormente à Meta ou ao TikTok. Para solicitar a exclusão de dados de análise, entre em contato conosco pelo e-mail abaixo. Nossa {dataDeletion} traz todas as etapas."
         ]
       },
       {
@@ -568,12 +570,17 @@
             [
               "RevenueCat",
               "Gerenciamento de assinaturas",
-              "ID aleatório do App, status da assinatura"
+              "ID aleatório do App, status da assinatura e o identificador criado pelo software da Meta, o endereço IP e o ID de fornecedor do iOS, que ela repassa à Meta para informar compras"
             ],
             [
               "Meta (Facebook e Instagram)",
-              "Medição de instalações vindas dos nossos anúncios",
-              "Instalações e aberturas do App, informações do dispositivo como modelo, sistema operacional e endereço IP, um identificador criado pelo software da Meta"
+              "Medição de instalações e compras vindas dos nossos anúncios",
+              "Instalações e aberturas do App, testes e compras com seu preço, informações do dispositivo como modelo, sistema operacional e endereço IP, um identificador criado pelo software da Meta, um ID aleatório do App em hash"
+            ],
+            [
+              "TikTok",
+              "Medição de instalações e compras vindas dos nossos anúncios",
+              "Instalações e aberturas do App, testes e compras com seu preço, informações do dispositivo como modelo, sistema operacional e endereço de rede, um identificador criado pelo software do TikTok, um ID aleatório do App em hash"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
@@ -1188,6 +1195,11 @@
         "title": "Itens",
         "subtitle": "Quanto custa por dia o que você tem"
       },
+      "tax-relief": {
+        "nav": "Deduções fiscais",
+        "title": "Deduções fiscais",
+        "subtitle": "Suas deduções, lançamentos e restituição estimada"
+      },
       "splits": {
         "nav": "Contas divididas",
         "title": "Contas divididas",
@@ -1492,7 +1504,7 @@
       "activity": {
         "title": "Atividade",
         "empty_title": "Ainda sem atividade",
-        "empty_message": "Cada alteração que alguém faça a este álbum aparece aqui.",
+        "empty_message": "Cada alteração que alguém faça a este grupo aparece aqui.",
         "you": "Você",
         "you_lower": "você",
         "untitled": "uma despesa",
@@ -1511,7 +1523,7 @@
         "category_renamed": "{actor} renomeou a categoria {before} para {after}",
         "category_icon": "{actor} mudou o ícone de {name}",
         "changed_bill": "{actor}: alterou {title}",
-        "changed_album": "{actor}: alterou o álbum",
+        "changed_album": "{actor}: alterou o grupo",
         "your_share": "A sua parte {money}",
         "your_share_change": "A sua parte {before} → {after}",
         "your_share_gone": "A sua parte de {money} desapareceu",
@@ -1519,9 +1531,9 @@
         "paid_even": "{from} → {to}: {money} pago para acertar",
         "undid_payment": "{actor}: desfez o pagamento {from} → {to} de {money}",
         "undid_own_payment": "{actor} desfez o pagamento de {money} a {to}",
-        "joined": "{name} entrou no álbum",
-        "started": "{name} criou o álbum",
-        "left": "{name} saiu do álbum",
+        "joined": "{name} entrou no grupo",
+        "started": "{name} criou o grupo",
+        "left": "{name} saiu do grupo",
         "renamed_member": "{before} agora é {after}",
         "simplify_on": "{actor}: ativou Simplificar dívidas",
         "simplify_off": "{actor}: desativou Simplificar dívidas",
@@ -1544,6 +1556,67 @@
       "sold": "vendido por {price}",
       "perDayValue": "{amount}/dia",
       "workValue": "{time} de trabalho por dia"
+    },
+    "tax": {
+      "edit": "Editar no app",
+      "profileLabel": "Perfil fiscal",
+      "profile": "{name} · {year} · Formulário {form}",
+      "profileShort": "{name} · {year}",
+      "emptyTitle": "Pague menos imposto este ano",
+      "emptyBody": "Crie um perfil fiscal no app para ver aqui suas deduções, lançamentos e a restituição estimada.",
+      "unsupported": "Este perfil é de um ano que esta página ainda não consegue mostrar. Abra no app.",
+      "proposed": "Proposto",
+      "proposedNote": "As mudanças de {year} ainda não são lei. Os valores podem mudar.",
+      "refund": "Restituição estimada",
+      "tax": "Imposto estimado",
+      "balance": "Saldo estimado a pagar",
+      "even": "Nada mais a pagar",
+      "estimateDetail": "Imposto devido {payable} · Já pago {paid}",
+      "chargeableDetail": "Renda tributável {chargeable}",
+      "noIncome": "Adicione sua renda no app para ver.",
+      "locked": "Veja sua restituição estimada com o Pro.",
+      "lockedTax": "Veja seu imposto estimado com o Pro.",
+      "unlock": "Desbloquear",
+      "reliefs": "Deduções",
+      "reliefsDetail": "{automatic} automáticas · {claimed} deduzidas",
+      "reliefsCapped": "Limitado ao teto geral de {cap}",
+      "taxSaved": "Imposto economizado",
+      "taxSavedDetail": "O que suas deduções tiram do seu imposto",
+      "receiptsMissing": "Recibos faltando",
+      "receiptsAllIn": "Toda dedução tem seu recibo",
+      "receiptsSnap": "Fotografe no app",
+      "reliefsSubtitle": "Cada linha comparada ao limite. Escolha uma para ver o que você deduziu.",
+      "columns": {
+        "relief": "Dedução",
+        "claimed": "Deduzido",
+        "limit": "Limite",
+        "items": "Itens"
+      },
+      "automatic": "Automática",
+      "full": "Cheia",
+      "items": "{count, plural, one {# item} other {# itens}}",
+      "missingDot": "Uma dedução aqui precisa de recibo",
+      "ofCap": "{used} de {cap}",
+      "total": "Total {amount}",
+      "automaticHint": "Suas respostas dão direito a esta dedução. Não há nada a deduzir.",
+      "noClaims": "Nada deduzido ainda",
+      "receipt": "Recibo",
+      "noReceipt": "Sem recibo",
+      "typedIn": "Valor digitado",
+      "partClaimed": "Parte deduzida",
+      "notConverted": "Não está em {currency}",
+      "filing": "Declaração",
+      "formDue": "Formulário {form} · prazo {date}",
+      "grace": "O e-Filing costuma ser aceito até {date}.",
+      "deadlines": {
+        "cp500_instalment": "Parcela {n} de 6 do CP500",
+        "cp502_first": "Último dia para revisar o CP500 (CP502)",
+        "cp502_second": "Último dia para uma segunda revisão do CP500"
+      },
+      "disclaimer": "Apenas estimativas, segundo as regras da LHDN como publicadas. As Deduções fiscais não fazem a declaração por você nem substituem aconselhamento.",
+      "disclaimerSg": "Apenas estimativas, segundo as regras da IRAS como publicadas. As Deduções fiscais não fazem a declaração por você nem substituem aconselhamento.",
+      "filed": "Declarado",
+      "filedOn": "Declarado em {date}"
     },
     "splits": {
       "emptyTitle": "Nenhuma conta dividida",
@@ -1642,8 +1715,8 @@
       "nudgeLarge": "Isso representa {hours} do seu tempo de trabalho",
       "amountLocked": "Este valor está ligado a uma divisão ou a um reembolso. Altere-o no app.",
       "friendPaid": "{name} pagou esta conta. Altere no app.",
-      "groupBill": "Esta conta está em um álbum compartilhado. Altere no app.",
-      "groupBills": "Algumas delas estão em um álbum compartilhado. Altere no app.",
+      "groupBill": "Esta conta está em um grupo. Altere no app.",
+      "groupBills": "Algumas delas estão em um grupo. Altere no app.",
       "hideBalances": "Ocultar saldos",
       "showBalances": "Mostrar saldos",
       "savingsGoals": "Metas de poupança",
@@ -1774,7 +1847,7 @@
         "next": "Próximo",
         "deleteTitle": "Excluir álbum?",
         "deleteBody": "Suas transações são mantidas e voltam para as próprias categorias. Para manter o álbum como está, arquive-o no app.",
-        "deleteEndedBody": "Ele é excluído do seu celular, e suas transações voltam para as próprias categorias. Os outros mantêm o álbum.",
+        "deleteEndedBody": "Ele é excluído do seu celular, e suas transações voltam para as próprias categorias. Os outros mantêm o grupo.",
         "endedNote": "Não está mais compartilhado: fica como estava e não pode ser alterado.",
         "noAlbums": "Ainda sem álbuns",
         "appOnlyHint": "Adicione uma foto de capa ou um local no app.",
@@ -2178,7 +2251,7 @@
         "untitledBill": "Conta dividida",
         "paidTitle": "Devolvido",
         "personPaid": "{name} pagou",
-        "sharedAlbum": "Álbum compartilhado",
+        "sharedAlbum": "Grupo",
         "undoTitle": "Marcar esta parte como não paga?",
         "undoBody": "Ela volta a ser devida a você, e a despesa aumenta por este valor. Uma transferência de devolução para outra conta é removida.",
         "itemizedTotal": "Total: {sum}",
@@ -2246,14 +2319,14 @@
       },
       "notePlaceholder": "Nova nota. Deixe em branco para apagá-la.",
       "sharedBill": {
-        "intro": "No álbum partilhado {album}: qualquer pessoa pode alterar esta despesa. A categoria, a conta, os detalhes e o humor continuam a ser seus.",
-        "introCategories": "No álbum partilhado {album}: qualquer pessoa pode alterar esta despesa, incluindo a categoria. A conta, os detalhes e o humor continuam a ser seus.",
+        "intro": "No grupo {album}: qualquer pessoa pode alterar esta despesa. A categoria, a conta, os detalhes e o humor continuam a ser seus.",
+        "introCategories": "No grupo {album}: qualquer pessoa pode alterar esta despesa, incluindo a categoria. A conta, os detalhes e o humor continuam a ser seus.",
         "paidBy": "Pago por",
         "splitBetween": "Dividido entre",
-        "nobodyElse": "Divida com outra pessoa do álbum, ou faça outra pessoa pagar.",
-        "deleteBody": "Esta despesa está num álbum partilhado. Apagá-la remove-a para todos. Os pagamentos ficam, e o que já foi pago fica por devolver.",
-        "deleteSome": "Algumas estão num álbum partilhado. Apagá-las remove-as para todos; os pagamentos ficam.",
-        "payments": "Os pagamentos de uma despesa de um álbum partilhado são registados na app.",
+        "nobodyElse": "Divida com outra pessoa do grupo, ou faça outra pessoa pagar.",
+        "deleteBody": "Esta despesa está num grupo. Apagá-la remove-a para todos. Os pagamentos ficam, e o que já foi pago fica por devolver.",
+        "deleteSome": "Algumas estão num grupo. Apagá-las remove-as para todos; os pagamentos ficam.",
+        "payments": "Os pagamentos de uma despesa de um grupo são registados na app.",
         "accountOthers": "Algumas foram pagas por outra pessoa. Passam para uma das suas contas quando as devolver."
       }
     },
@@ -2376,7 +2449,7 @@
     }
   },
   "album": {
-    "untitled": "Álbum compartilhado",
+    "untitled": "Grupo",
     "someone": "Alguém",
     "cancel": "Cancelar",
     "save": "Salvar",
@@ -2416,20 +2489,20 @@
       "wrongCode": "Esse código não funcionou. Confira ou envie um novo."
     },
     "home": {
-      "title": "Seus álbuns compartilhados",
+      "title": "Seus grupos",
       "landingTitle": "Divida as contas da viagem com os amigos",
       "landingBody": "Adicione o que você pagou, veja quem deve a quem e acerte as contas. Grátis, aqui mesmo no navegador.",
-      "emptyTitle": "Ainda não há álbuns compartilhados",
-      "emptyBody": "Abra o link de convite que um amigo enviou para entrar no álbum dele. Os álbuns são criados no app Money2Time.",
+      "emptyTitle": "Ainda não há grupos",
+      "emptyBody": "Abra o link de convite que um amigo enviou para entrar no grupo dele. Os grupos são criados no app Money2Time.",
       "yours": "Seu"
     },
     "join": {
-      "eyebrow": "Álbum compartilhado",
+      "eyebrow": "Grupo",
       "invitedBy": "{name} convidou você para dividir contas",
       "signInTitle": "Entre para participar",
       "signInBody": "Grátis e sem precisar de app: tudo funciona aqui mesmo.",
-      "nameLabel": "Seu nome neste álbum",
-      "join": "Entrar no álbum",
+      "nameLabel": "Seu nome neste grupo",
+      "join": "Entrar no grupo",
       "signedInAs": "Sessão iniciada como {email}.",
       "haveApp": "Tem o app Money2Time?",
       "openInApp": "Abrir no app",
@@ -2437,7 +2510,7 @@
       "expiredBody": "Os links de convite valem por 24 horas. Peça a {name} para enviar um novo.",
       "ledgerTitle": "Este link é de um livro compartilhado",
       "ledgerBody": "Livros compartilhados só existem no app Money2Time. Abra o link lá para participar.",
-      "full": "Este álbum está cheio. Peça ao proprietário para abrir espaço."
+      "full": "Este grupo está cheio. Peça ao proprietário para abrir espaço."
     },
     "joined": {
       "eyebrow": "Você entrou",
@@ -2447,19 +2520,19 @@
     },
     "app": {
       "title": "Baixe o app Money2Time",
-      "body": "Entre com a mesma conta e seus álbuns compartilhados vão junto, incluindo tudo o que você adicionou aqui."
+      "body": "Entre com a mesma conta e seus grupos vão junto, incluindo tudo o que você adicionou aqui."
     },
     "banner": {
       "title": "Mais fácil no app",
-      "body": "Mesma conta, mesmos álbuns",
+      "body": "Mesma conta, mesmos grupos",
       "get": "Baixar",
       "dismiss": "Agora não"
     },
     "album": {
-      "sections": "Seções do álbum",
-      "signInTitle": "Entre para ver este álbum",
+      "sections": "Seções do grupo",
+      "signInTitle": "Entre para ver este grupo",
       "signInBody": "Use a conta com que você entrou nele.",
-      "goneTitle": "Você não está neste álbum",
+      "goneTitle": "Você não está neste grupo",
       "goneBody": "Ele pode ter sido excluído, ou você saiu ou foi removido dele. Peça um novo link de convite para entrar de novo."
     },
     "people": {
@@ -2473,20 +2546,20 @@
       "yourName": "Seu nome",
       "nameTaken": "Alguém aqui já tem esse nome.",
       "invite": "Link de convite",
-      "inviteInfo": "Qualquer pessoa com este link pode entrar no álbum. Ele vale por 24 horas; Novo link desativa o antigo na hora.",
-      "inviteShareTitle": "Entre no meu álbum compartilhado",
+      "inviteInfo": "Qualquer pessoa com este link pode entrar no grupo. Ele vale por 24 horas; Novo link desativa o antigo na hora.",
+      "inviteShareTitle": "Entre no meu grupo",
       "share": "Compartilhar",
       "copy": "Copiar",
       "copied": "Copiado",
       "newLink": "Novo link",
       "simplify": "Simplificar dívidas do grupo",
       "simplifyInfo": "Junta as dívidas do grupo para que haja menos pagamentos a fazer. Ninguém paga nem recebe mais no total.",
-      "leave": "Sair do álbum",
+      "leave": "Sair do grupo",
       "leaveTitle": "Sair de {name}?",
-      "leaveBody": "Suas contas continuam no álbum para os outros, e você não poderá mais alterá-lo.",
+      "leaveBody": "Suas contas continuam no grupo para os outros, e você não poderá mais alterá-lo.",
       "remove": "Remover",
-      "removeTitle": "Remover {name} do álbum?",
-      "removeBody": "A pessoa deixa de receber as contas deste álbum. As contas em que ela está permanecem."
+      "removeTitle": "Remover {name} do grupo?",
+      "removeBody": "A pessoa deixa de receber as contas deste grupo. As contas em que ela está permanecem."
     },
     "bill": {
       "add": "Adicionar conta",
@@ -2495,7 +2568,7 @@
       "view": "Conta",
       "amount": "Valor",
       "currency": "Moeda",
-      "inThisAlbum": "Neste álbum",
+      "inThisAlbum": "Neste grupo",
       "allCurrencies": "Todas as moedas",
       "note": "Foi para quê?",
       "notePlaceholder": "Foi para quê?",
@@ -2508,13 +2581,13 @@
       "deleted": "Conta excluída",
       "delete": "Excluir",
       "deleteTitle": "Excluir esta conta?",
-      "deleteBody": "Ela é removida para todos no álbum.",
-      "deleteBodyPaid": "Ela é removida para todos no álbum. Os pagamentos ficam, e o que já foi pago precisa ser devolvido.",
+      "deleteBody": "Ela é removida para todos no grupo.",
+      "deleteBodyPaid": "Ela é removida para todos no grupo. Os pagamentos ficam, e o que já foi pago precisa ser devolvido.",
       "paidEditTitle": "Esta conta tem pagamentos",
       "paidEditBody": "Os pagamentos ficam. Se uma parte ficar abaixo do que já foi pago, a diferença precisa ser devolvida.",
       "payments": "Pagamentos",
       "paymentLine": "{from} pagou {amount} a {to}",
-      "shared": "Álbum compartilhado",
+      "shared": "Grupo",
       "untitled": "Conta",
       "paidTotal": "{name} pagou {amount}",
       "youPaidTotal": "Você pagou {amount}",
@@ -2591,11 +2664,11 @@
       "networkTitle": "Parece que você está offline",
       "rateLimited": "Tentativas demais. Espere um minuto e tente de novo.",
       "captcha": "Não conseguimos verificar esta solicitação. Recarregue a página e tente de novo.",
-      "signedOut": "Entre de novo para alterar este álbum.",
-      "notMember": "Você não está mais neste álbum, então não pode alterá-lo.",
-      "busy": "Outra pessoa está alterando este álbum. Tente de novo daqui a pouco.",
-      "stale": "Alguém alterou este álbum enquanto você estava nele. Dê uma olhada agora e tente de novo.",
-      "saveFailed": "Não foi possível salvar a alteração neste álbum. Tente de novo."
+      "signedOut": "Entre de novo para alterar este grupo.",
+      "notMember": "Você não está mais neste grupo, então não pode alterá-lo.",
+      "busy": "Outra pessoa está alterando este grupo. Tente de novo daqui a pouco.",
+      "stale": "Alguém alterou este grupo enquanto você estava nele. Dê uma olhada agora e tente de novo.",
+      "saveFailed": "Não foi possível salvar a alteração neste grupo. Tente de novo."
     }
   }
 }

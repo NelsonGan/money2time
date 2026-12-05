@@ -43,8 +43,7 @@ const styles = StyleSheet.create({
 /**
  * Belongs to, in the transaction editor's options card for a shared ledger:
  * one option row (the person's photo and name), which opens a sheet listing everyone in the ledger, the owner first. Whose entry
- * it is decides whose spending it counts as. See README.md > Shared ledgers >
- * Who added it.
+ * it is decides whose spending it counts as.
  */
 export function BelongsToPicker({
   people,

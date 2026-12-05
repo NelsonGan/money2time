@@ -6,6 +6,7 @@ import {
   filterSpendingTransactions,
   isReimbursementLinked,
   NO_REIMBURSEMENT,
+  pendingReimbursementTotal,
 } from '~/features/reimbursements/lib/reimbursementMath';
 
 function expense(overrides: Partial<Row> = {}): Row {
@@ -188,5 +189,35 @@ describe('buildRefundNote', () => {
     expect(result.startsWith('Reimbursed: ')).toBe(true);
     expect(result.endsWith('..')).toBe(true);
     expect(result.length).toBeLessThan('Reimbursed: '.length + 45);
+  });
+});
+
+describe('pendingReimbursementTotal', () => {
+  const claim = (
+    amount: number,
+    currency: string,
+    reportingAmount: number | null,
+    reportingCurrency: string | null,
+  ) => ({ amount, currency, reportingAmount, reportingCurrency });
+
+  it('adds the claims up in the reporting currency', () => {
+    expect(
+      pendingReimbursementTotal(
+        [claim(38.4, 'MYR', 38.4, 'MYR'), claim(100, 'SGD', 340, 'MYR')],
+        'MYR',
+      ),
+    ).toBeCloseTo(378.4);
+  });
+
+  it("falls back to a claim's own amount when it was entered in that currency", () => {
+    expect(pendingReimbursementTotal([claim(20, 'MYR', null, null)], 'MYR')).toBe(20);
+  });
+
+  it('shows no total rather than one that leaves a claim out', () => {
+    expect(pendingReimbursementTotal([claim(10, 'SGD', 10, 'SGD')], 'MYR')).toBeNull();
+  });
+
+  it('is zero with nothing pending', () => {
+    expect(pendingReimbursementTotal([], 'MYR')).toBe(0);
   });
 });

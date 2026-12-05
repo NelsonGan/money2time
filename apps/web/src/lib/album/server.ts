@@ -1,16 +1,15 @@
 /**
- * The shared-album website's API (`/api/*` on album.money2time.com): a thin,
+ * The shared-album website's API (`/api/*` on groups.money2time.com): a thin,
  * allowlisted front for the cloud-sync Worker, which holds the accounts and
  * the albums. The browser never sees a session token: signing in stores the
  * Worker's token in an HttpOnly cookie on this host, and every call here
  * turns that cookie back into `Authorization: Bearer …`. Only the routes
  * below go through, each with only the fields it needs, so the page cannot
  * reach anything else of the Worker's (a ledger's database token, account
- * deletion, …). README: Website > Shared albums on the web.
+ * deletion, …).
  *
  * Writes are stamped `via: 'web'`: the Worker then names their writer
- * `web:<account>`, and a phone puts such a bill on no account (README: Album
- * members and shared albums > Which account).
+ * `web:<account>`, and a phone puts such a bill on no account.
  */
 
 import { CSRF_HEADER } from "./csrf.ts";

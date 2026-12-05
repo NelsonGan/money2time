@@ -284,6 +284,21 @@ export async function readReceiptBase64(
   return { base64, mime };
 }
 
+/**
+ * A stored receipt's size and type, for the scan's multipart upload, or null
+ * when the path is not a stored asset or the file is gone. `read` gives its
+ * bytes.
+ */
+export function receiptFileForUpload(
+  relativePath?: string | null,
+): { mime: string; size: number; read: () => Promise<Uint8Array> } | null {
+  if (!relativePath || relativePath.includes('..') || relativePath.startsWith('/')) return null;
+  const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
+  if (!file.exists) return null;
+  const mime = MIME_BY_EXTENSION[extensionFor(relativePath)] ?? 'image/jpeg';
+  return { mime, size: file.size ?? 0, read: () => file.bytes() };
+}
+
 /** Copies a picked image into the payment-QR store, returning its relative path
  *  (e.g. `payment-qr/9f3c.png`) for persistence in settings. */
 export function savePaymentQr(sourceUri: string): string {

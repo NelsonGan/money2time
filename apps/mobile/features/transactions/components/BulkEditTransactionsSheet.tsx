@@ -17,27 +17,25 @@ import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { Category, CategoryType, TransactionType } from '~/types';
+import type { Category, CategoryType } from '~/types';
 import { cn } from '~/utils';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { formatDateInput } from '~/utils/formatters';
+
+import type { BulkTransactionChanges } from '../lib/bulkEdit';
+
+export {
+  buildBulkUpdateInputs,
+  type BulkEditTarget,
+  type BulkTransactionChanges,
+  canBulkChangeAccount,
+} from '../lib/bulkEdit';
 
 const SCROLL_CONTENT_STYLE = {
   padding: spacing.screenHorizontal,
   paddingBottom: spacing.listBottom + spacing.xs,
   gap: spacing.sm,
 } as const;
-
-export interface BulkTransactionChanges {
-  /** Shared albums: the account the user's own bills go on (README: Which account). */
-  accountId?: string;
-  date?: string;
-  note?: string | null;
-  /** Applied only to selected income transactions. */
-  incomeCategoryId?: string;
-  /** Applied only to selected expense transactions. */
-  expenseCategoryId?: string;
-}
 
 interface CategoryPickerData {
   parents: CategoryPickerOption[];
@@ -79,35 +77,6 @@ function buildCategoryPickerData(categories: Category[], type: CategoryType): Ca
   return { parents, childByParent, previewById };
 }
 
-/**
- * Translates the sheet's draft changes into per-transaction update inputs.
- * Each category is only applied to transactions whose type matches (income
- * category → income transactions, expense category → expense transactions).
- */
-export function buildBulkUpdateInputs(
-  selectedIds: string[],
-  changes: BulkTransactionChanges,
-  getTransactionType: (id: string) => TransactionType | undefined,
-): { id: string; input: { date?: string; note?: string | null; categoryId?: string } }[] {
-  const updates: {
-    id: string;
-    input: { date?: string; note?: string | null; categoryId?: string };
-  }[] = [];
-  selectedIds.forEach((id) => {
-    const input: { date?: string; note?: string | null; categoryId?: string } = {};
-    if (changes.date !== undefined) input.date = changes.date;
-    if (changes.note !== undefined) input.note = changes.note;
-    const type = getTransactionType(id);
-    if (type === 'income' && changes.incomeCategoryId) {
-      input.categoryId = changes.incomeCategoryId;
-    } else if (type === 'expense' && changes.expenseCategoryId) {
-      input.categoryId = changes.expenseCategoryId;
-    }
-    if (Object.keys(input).length > 0) updates.push({ id, input });
-  });
-  return updates;
-}
-
 interface BulkEditTransactionsSheetProps {
   visible: boolean;
   selectedCount: number;
@@ -117,7 +86,11 @@ interface BulkEditTransactionsSheetProps {
    * is selected. Empty (e.g. transfers only) hides the category section.
    */
   categoryTypes: CategoryType[];
-  /** A shared album's selection: its bills can be put on one of the user's accounts. */
+  /**
+   * Offer an account: for a selection with an entry `canBulkChangeAccount`
+   * allows, or a shared album's bills, which can be put on one of the user's
+   * accounts.
+   */
   offerAccount?: boolean;
   /** The expense categories to offer instead of the user's (a shared album's own). */
   expenseCategories?: Category[];
@@ -126,7 +99,7 @@ interface BulkEditTransactionsSheetProps {
 }
 
 /**
- * Shared date + note + category bulk-editing sheet. Owns its own draft state so
+ * Shared account + date + note + category bulk-editing sheet. Owns its own draft state so
  * the host screen only supplies the selection count, the category types present
  * in the selection, and an apply callback.
  */

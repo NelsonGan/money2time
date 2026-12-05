@@ -32,9 +32,9 @@ import type { DbMigration } from '~/lib/db/migrations/types';
 import { ledgersRepository } from '~/lib/repositories/ledgersRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 
-// Who added an entry and whose it is, in a shared ledger (README: Shared
-// ledgers > Who added it). Real SQL against real SQLite for the migration,
-// the index and the profile rows; the stamping and the people are pure.
+// Who added an entry and whose it is, in a shared ledger. Real SQL against
+// real SQLite for the migration, the index and the profile rows; the
+// stamping and the people are pure.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
 // A photo is on this phone once its file is: `avatars/missing.jpg` is not yet.

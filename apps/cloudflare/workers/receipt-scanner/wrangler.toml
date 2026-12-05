@@ -37,6 +37,15 @@ binding = "MONEY2TIME_D1_RECEIPT_SCANNER"
 database_name = "money2time-d1-receipt-scanner"
 database_id = "1409fa69-bbe8-4251-94b0-c96f653849e8"
 
+# Pro through the Cloud Sync account: a phone signed in to an account whose
+# other phone bought Pro has no entitlement of its own in RevenueCat, so the
+# cloud-sync Worker answers for the account (its AccountPro RPC entrypoint,
+# which has no public route). See src/revenuecat.ts.
+[[services]]
+binding = "CLOUD_SYNC_PRO"
+service = "money2time-workers-cloud-sync"
+entrypoint = "AccountPro"
+
 # Workers AI, the last model in the scan chain (WORKERS_AI_MODEL): billed to
 # this account, reached without OpenRouter.
 [ai]

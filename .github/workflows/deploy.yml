@@ -13,7 +13,7 @@ name: CI / CD
 #
 # `checks`, `lint` and `bundle` run side by side on their own runners, all
 # from the node_modules cache in .github/actions/node-deps, and `test` is the
-# one check that says all three passed. README: *CI and deploy*.
+# one check that says all three passed.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
 # and branch runs are easy to tell apart at a glance.
@@ -200,14 +200,18 @@ jobs:
     steps:
       # Only what the checks read: the app, the Workers its tests import, the
       # website's copy of the category keywords (syncCategoryKeywords.test.ts),
-      # and .github/ plus the root files (README.md and the other docs prettier
-      # and the analytics test read, which a sparse checkout always includes).
-      # A test that starts reading another app fails here with a missing file:
-      # add that directory to the list.
+      # the agent skills (.claude/ and its generated .agents/ copy, which
+      # agentInstructions.test.ts checks), and .github/ plus the root files
+      # (README.md and the other docs prettier and the analytics test read,
+      # which a sparse checkout always includes). A test that starts reading
+      # another app fails here with a missing file: add that directory to the
+      # list.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
           sparse-checkout: |
+            .agents
+            .claude
             .github
             apps/cloudflare
             apps/mobile

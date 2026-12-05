@@ -257,6 +257,7 @@ export function toAccount(row: AccountRow): Account {
   return {
     id: row.id,
     name: row.name,
+    note: row.note ?? null,
     sortOrder: row.sortOrder ?? 0,
     type: asAccountType(row.type),
     accountGroup: row.accountGroup,
@@ -919,8 +920,8 @@ function albumCategoryKeyed(albumCategory: unknown, value: unknown): string | nu
 
 /**
  * A shared album's entry shows the album's category in every list, in place
- * of the user's own (README: Album members and shared albums > Categories):
- * the name and icon the album gave it, else a default's own.
+ * of the user's own: the name and icon the album gave it, else a default's
+ * own.
  */
 function withAlbumCategory(
   albumCategory: unknown,
@@ -1363,6 +1364,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     showTransactionAccount: row.showTransactionAccount ?? true,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
+    hideNetAssets: row.hideNetAssets ?? false,
     highlightRecurringTransactions: row.highlightRecurringTransactions ?? false,
     navTabsJson: row.navTabsJson ?? null,
     activeLedgerId: row.activeLedgerId || DEFAULT_LEDGER_ID,

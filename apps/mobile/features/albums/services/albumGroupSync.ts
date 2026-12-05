@@ -6,7 +6,6 @@
 // write the group's rows first, and the entries follow from there, on this
 // phone and on everyone else's. So applying the same group twice changes
 // nothing, and two phones of one person write the same rows.
-// See README.md > Album members and shared albums.
 
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { buildPaybackTransferNote } from '~/features/transactions/lib/settleUp';
@@ -493,9 +492,9 @@ function projectExpense(
   // Money the user sent lands on an account only they chose: one this phone
   // picked, the one the entry already has, or, when the user recorded it
   // (on another phone of theirs), their default account. Someone else saying
-  // the user paid leaves it on no account until the user picks one (README:
-  // Which account). An entry already here never falls back to the default
-  // account: the account the user's other phone gave it is on its way.
+  // the user paid leaves it on no account until the user picks one. An entry
+  // already here never falls back to the default account: the account the
+  // user's other phone gave it is on its way.
   const sentAccount = (payment: LocalPayment) =>
     paymentAccount(payment, payment.recordedBy === env.userId ? env.defaultAccountId : null);
   const accountId =

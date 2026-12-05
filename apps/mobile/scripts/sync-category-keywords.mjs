@@ -1,7 +1,7 @@
 /**
  * Copies Quick Entry's category keywords to the website, so a shared album's
  * bill typed there is tagged as the app tags it ("Lunch" → Food), for
- * album.money2time.com and the Web Dashboard.
+ * groups.money2time.com and the Web Dashboard.
  *
  *   features/transactions/utils/categoryKeywords/<locale>.ts
  *     -> ../web/src/lib/album/keywords/<locale>.json

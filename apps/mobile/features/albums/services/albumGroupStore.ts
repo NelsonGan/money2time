@@ -1,7 +1,6 @@
 // A shared album's group on this phone: its members as the screens read
 // them, and the local work when an album starts or stops being shared. No
 // React here: Cloud Sync calls it between syncs.
-// See README.md > Album members and shared albums.
 
 import { deleteGroupRowsLocally } from '~/features/cloudSync/services/ledgerChannels';
 import { sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
@@ -124,9 +123,8 @@ export function listGroupActivity(groupId: string | null): AlbumActivity[] {
 }
 
 /**
- * A group's categories, in order (README: Album members and shared albums >
- * Categories): the defaults with no group. The same array until something
- * changes.
+ * A group's categories, in order: the defaults with no group. The same
+ * array until something changes.
  */
 export function listGroupCategories(groupId: string | null): readonly AlbumCategoryDef[] {
   if (!groupId) return DEFAULT_ALBUM_CATEGORY_LIST;
@@ -309,11 +307,10 @@ export function releaseAlbumGroup(groupId: string): void {
     [now, groupId],
   );
   // Kept as it was, archived and read-only, never deleted: its entries keep
-  // their album categories (README: Album members and shared albums >
-  // Leaving and stopping). Being back in it undoes this (`ensureLocalAlbum`),
-  // which tells an archive made here (`archived_at` = `share_ended_at`) from
-  // the user's own; one the user made this same millisecond ends a
-  // millisecond later, so it is never taken for this one.
+  // their album categories. Being back in it undoes this
+  // (`ensureLocalAlbum`), which tells an archive made here (`archived_at` =
+  // `share_ended_at`) from the user's own; one the user made this same
+  // millisecond ends a millisecond later, so it is never taken for this one.
   const archivedAt = db.getFirstSync<{ archived_at: string | null }>(
     'SELECT archived_at FROM albums WHERE id = ?',
     [groupId],

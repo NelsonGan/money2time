@@ -6,6 +6,9 @@ export const accountsTable = sqliteTable('accounts', {
   // purpose, so every insert must name its ledger (lib/db/ledgerScope.ts).
   ledgerId: text('ledger_id').notNull(),
   name: text('name').notNull(),
+  // A short line shown under the name (migration 101), e.g. whose account it
+  // is in a shared ledger. Null = none.
+  note: text('note'),
   sortOrder: integer('sort_order').notNull().default(0),
   type: text('type').notNull(),
   accountGroup: text('account_group'),
@@ -161,8 +164,7 @@ export const transactionsTable = sqliteTable('transactions', {
   instalmentRuleId: text('instalment_rule_id'),
   instalmentNumber: integer('instalment_number'),
   // Shared ledgers (migration 079): the Cloud Sync account that added the row
-  // and the one it belongs to. NULL means the ledger's owner. See
-  // README.md > Shared ledgers > Who added it.
+  // and the one it belongs to. NULL means the ledger's owner.
   createdBy: text('created_by'),
   memberId: text('member_id'),
   // Shared albums (migration 090): the group whose bill this entry is the
@@ -175,8 +177,8 @@ export const transactionsTable = sqliteTable('transactions', {
   // changed it (NULL for a default as it is), kept with the key.
   albumCategoryName: text('album_category_name'),
   albumCategoryIcon: text('album_category_icon'),
-  // Migration 098: where it happened, when the user tagged it (README:
-  // Transaction locations). All NULL for an untagged entry.
+  // Migration 098: where it happened, when the user tagged it. All NULL
+  // for an untagged entry.
   latitude: real('latitude'),
   longitude: real('longitude'),
   placeName: text('place_name'),
@@ -326,6 +328,9 @@ export const settingsTable = sqliteTable('settings', {
   hideAccountBalances: integer('hide_account_balances', { mode: 'boolean' })
     .notNull()
     .default(false),
+  // Whether the Accounts page masks only its Net Assets card (the card's own
+  // eye). Off by default.
+  hideNetAssets: integer('hide_net_assets', { mode: 'boolean' }).notNull().default(false),
   // Whether entries a recurring rule made get a tinted background in the
   // transaction lists. Off by default.
   highlightRecurringTransactions: integer('highlight_recurring_transactions', { mode: 'boolean' })
@@ -766,3 +771,44 @@ export const ledgerProfilesTable = sqliteTable('ledger_profiles', {
   deletedAt: text('deleted_at'),
 });
 export type LedgerProfileRow = typeof ledgerProfilesTable.$inferSelect;
+
+// Tax Relief (migration 102): one person's return for one country and year of
+// assessment, and what the user claimed toward each of its lines.
+export const taxProfilesTable = sqliteTable('tax_profiles', {
+  id: text('id').primaryKey(),
+  // The ledger this row belongs to. No default, as for every root table.
+  ledgerId: text('ledger_id').notNull(),
+  // ISO 3166-1 alpha-2; `MY` is the only one supported today.
+  country: text('country').notNull(),
+  // Year of assessment (YA2026 = income earned in 2026).
+  year: integer('year').notNull(),
+  name: text('name').notNull(),
+  // Setup answers and the "Income & tax paid" figures, as JSON objects.
+  answersJson: text('answers_json').notNull().default('{}'),
+  incomeJson: text('income_json').notNull().default('{}'),
+  // When the return was marked filed; null while still to file.
+  filedAt: text('filed_at'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type TaxProfileRow = typeof taxProfilesTable.$inferSelect;
+
+export const taxClaimsTable = sqliteTable('tax_claims', {
+  id: text('id').primaryKey(),
+  profileId: text('profile_id').notNull(),
+  // The line it counts toward: a relief or a business/rental income or expense.
+  reliefKey: text('relief_key').notNull(),
+  // The entry claimed, or null for an amount typed in (then label and date).
+  transactionId: text('transaction_id'),
+  // The part claimed, in the profile's currency; null claims the whole entry.
+  amount: real('amount'),
+  label: text('label'),
+  date: text('date'),
+  note: text('note'),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+});
+export type TaxClaimRow = typeof taxClaimsTable.$inferSelect;

@@ -170,3 +170,31 @@ export function buildRefundNote(prefix: string, expenseNote: string | null | und
     note.length > REFUND_NOTE_MAX_CHARS ? `${note.slice(0, REFUND_NOTE_MAX_CHARS - 1)}..` : note;
   return `${prefix}: ${short}`;
 }
+
+/**
+ * What the pending claims add up to in `currencyCode` (the reporting currency),
+ * from each row's frozen reporting value, or its own amount when it was
+ * entered in that currency. Null when a row has neither, so the page shows no
+ * total rather than one that leaves a claim out.
+ */
+export function pendingReimbursementTotal(
+  pending: readonly {
+    amount: number;
+    currency: string;
+    reportingAmount: number | null;
+    reportingCurrency: string | null;
+  }[],
+  currencyCode: string,
+): number | null {
+  let total = 0;
+  for (const transaction of pending) {
+    if (transaction.reportingCurrency === currencyCode && transaction.reportingAmount != null) {
+      total += transaction.reportingAmount;
+    } else if (transaction.currency === currencyCode) {
+      total += transaction.amount;
+    } else {
+      return null;
+    }
+  }
+  return total;
+}

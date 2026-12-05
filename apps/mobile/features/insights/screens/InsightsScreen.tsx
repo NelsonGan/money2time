@@ -161,6 +161,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
@@ -5975,7 +5976,7 @@ export function InsightsScreen({
                           { backgroundColor: withColorAlpha(monthlyTone, isDark ? 0.22 : 0.12) },
                         ]}
                       >
-                        {/* Stretched, not hugging: see the README's long-range pager trap. */}
+                        {/* Stretched, not hugging: the long-range pager can cut it short. */}
                         <Text
                           variant="caption"
                           numberOfLines={1}
@@ -6134,6 +6135,10 @@ export function InsightsScreen({
     if (hasExpense) types.push('expense');
     return types;
   }, [selectedTransactionIds, transactionById]);
+  const selectionCanChangeAccount = useMemo(
+    () => selectedTransactionIds.some((id) => canBulkChangeAccount(transactionById.get(id))),
+    [selectedTransactionIds, transactionById],
+  );
 
   const toggleTransactionSelection = useCallback((transactionId: string) => {
     setSelectedTransactionIds((previous) => {
@@ -6194,10 +6199,8 @@ export function InsightsScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      const updates = buildBulkUpdateInputs(
-        selectedTransactionIds,
-        changes,
-        (id) => transactionById.get(id)?.type,
+      const updates = buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+        transactionById.get(id),
       );
       if (updates.length > 0) {
         updateTransactionsBulk(updates);
@@ -7078,6 +7081,7 @@ export function InsightsScreen({
             visible={showBulkUpdate}
             selectedCount={selectedTransactionCount}
             categoryTypes={selectionCategoryTypes}
+            offerAccount={selectionCanChangeAccount}
             onClose={handleCloseBulkUpdate}
             onApply={handleApplyBulkUpdate}
           />

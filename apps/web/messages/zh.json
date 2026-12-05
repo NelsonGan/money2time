@@ -52,7 +52,7 @@
       "description": "用手机扫码，在大屏幕上查看你的 Money2Time 数据：支出、净资产、预算，以及每笔购买背后的小时数。端到端加密，线上不存储任何内容。"
     },
     "album": {
-      "title": "加入我的共享相册 · Money2Time",
+      "title": "加入我的群组 · Money2Time",
       "description": "一起分摊旅行账单，看看谁欠谁。免费，直接在浏览器里用，无需应用。"
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "用小时看价格",
       "tutorials": "使用教程",
       "dashboard": "网页看板",
-      "albums": "相册"
+      "albums": "群组"
     }
   },
   "storeButtons": {
@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "隐私政策",
-    "lastUpdated": "最后更新：2026 年 11 月 25 日",
+    "lastUpdated": "最后更新：2026 年 12 月 3 日",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,8 +356,8 @@
       {
         "title": "概览",
         "paragraphs": [
-          "Money2Time（以下简称“本应用”）是一款个人理财应用，会根据你的时薪把消费换算成时间。本应用由 Money2Time 团队（以下简称“我们”）运营。本政策说明本应用、money2time.com、网页仪表盘（app.money2time.com）以及网页版共享相册（album.money2time.com）会收集哪些数据，这些数据如何被使用、存储和共享，以及你对这些数据拥有的选择和权利。",
-          "我们不会出售你的个人数据或财务数据，也不展示广告。我们将数据用于广告的唯一方式，是衡量我们自己在 Facebook 和 Instagram 上投放的广告的效果（详见下文“广告效果衡量”），且绝不涉及你的财务数据。"
+          "Money2Time（以下简称“本应用”）是一款个人理财应用，会根据你的时薪把消费换算成时间。本应用由 Money2Time 团队（以下简称“我们”）运营。本政策说明本应用、money2time.com、网页仪表盘（app.money2time.com）以及网页版共享相册（groups.money2time.com）会收集哪些数据，这些数据如何被使用、存储和共享，以及你对这些数据拥有的选择和权利。",
+          "我们不会出售你的个人数据或财务数据，也不展示广告。我们将数据用于广告的唯一方式，是衡量我们自己在 Facebook、Instagram 和 TikTok 上投放的广告的效果（详见下文“广告效果衡量”），且绝不涉及你在本应用中记录的交易或其他财务记录。"
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "随机应用标识符",
             "paragraphs": [
-              "首次启动时，本应用会生成一个以 m2t_ 开头的随机唯一标识符。它会与 PostHog、Google Analytics for Firebase 和 RevenueCat 共享，用于产品分析和订阅管理；也会与你通过网页仪表盘关联的任何浏览器共享，其使用情况分析同样会使用它。如果你登录，我们会在我们的服务器上将它与你的账号关联；我们不会将你的姓名或电子邮件地址发送给我们的分析服务提供商。"
+              "首次启动时，本应用会生成一个以 m2t_ 开头的随机唯一标识符。它会与 PostHog、Google Analytics for Firebase 和 RevenueCat 共享，用于产品分析和订阅管理；也会与你通过网页仪表盘关联的任何浏览器共享，其使用情况分析同样会使用它。RevenueCat 向 Meta 报告试用或购买时，只会发送它经过不可还原处理（哈希）后的形式。同样，TikTok 也只会收到它经过哈希处理后的形式，来源包括本应用中 TikTok 的软件，以及我们的服务器在报告已转为付费订阅的免费试用时发送的数据。二者详见“广告效果衡量”。如果你登录，我们会在我们的服务器上将它与你的账号关联；我们不会将你的姓名或电子邮件地址发送给我们的分析服务提供商。"
             ]
           },
           {
@@ -442,8 +442,10 @@
           {
             "title": "广告效果衡量",
             "paragraphs": [
-              "我们在 Facebook 和 Instagram 上为 Money2Time 投放广告。为了统计这些广告带来的安装量，iOS 和 Android 版的本应用内置了 Meta 的应用事件软件，它会在本应用被安装和打开时通知 Meta。Meta 还会收到你设备的技术信息，例如型号、操作系统、语言、时区和 IP 地址，以及 Meta 的软件在本应用中创建的一个标识符。在 Android 上，该软件还可能读取你设备上 Facebook 应用的归因标识符以及 Google Play 安装引荐来源（install referrer），以便 Meta 判断该安装是否来自我们的某个广告。",
-              "Meta 不会收到你的随机应用标识符、设备的广告 ID、你的姓名或电子邮件地址、你的财务数据或你输入的任何内容，我们也不会使用这些数据向你展示广告。本应用不会在 iOS 上请求跟踪你的权限，因此在 iOS 上，Meta 仅通过 Apple 的 SKAdNetwork 和 Meta 的 Aggregated Event Measurement 衡量安装量，二者均以汇总形式报告结果。Meta 会依据其自身条款和 Meta Privacy Policy 处理这些数据。如果设备的地区设置为欧洲经济区国家、英国或瑞士，本应用不会发送这些数据。"
+              "我们在 Facebook 和 Instagram 上为 Money2Time 投放广告。为了统计这些广告带来的安装量，iOS 和 Android 版的本应用内置了 Meta 的应用事件软件，它会在本应用被安装和打开时通知 Meta。Meta 还会收到你设备的技术信息，例如型号、操作系统、语言、时区和 IP 地址，以及 Meta 的软件在本应用中创建的一个标识符。在 Android 上，该软件还可能读取你设备上 Facebook 应用的归因标识符以及 Google Play 安装引荐来源（install referrer），以便 Meta 判断该安装是否来自我们的某个广告。当你开始免费试用或购买 Money2Time Pro 时，我们的订阅服务提供商 RevenueCat 也会告知 Meta：这是试用、订阅、续订还是一次性终身购买，其价格、币种和产品，Meta 的软件在本应用中创建的标识符，你设备的 IP 地址，在 iOS 上还有本应用的供应商标识符（IDFV），以及你的随机应用标识符经过不可还原处理（哈希）后的形式，以便 Meta 判断该购买是否来自我们的某个广告。",
+              "Meta 不会收到你设备的广告 ID、你的姓名或电子邮件地址、你在本应用中记录的交易或其他财务记录，或你输入的任何内容，我们也不会使用这些数据向你展示广告。本应用不会在 iOS 上请求跟踪你的权限，因此在 iOS 上，Meta 仅通过 Apple 的 SKAdNetwork 和 Meta 的 Aggregated Event Measurement 衡量安装量，二者均以汇总形式报告结果。Meta 会依据其自身条款和 Meta Privacy Policy 处理这些数据。如果设备的地区设置为欧洲经济区国家、英国或瑞士，本应用和 RevenueCat 都不会发送这些数据。",
+              "我们也在 TikTok 上为 Money2Time 投放广告。同样，iOS 和 Android 版的本应用内置了 TikTok 的应用事件软件，它会在本应用被安装和打开时通知 TikTok。TikTok 还会收到你设备的技术信息，例如型号、操作系统、语言、屏幕尺寸和网络地址，在 iOS 上还有本应用的供应商标识符（IDFV），以及 TikTok 的软件在本应用中创建的一个标识符和你的随机应用标识符经过不可还原处理（哈希）后的形式。在 Android 上，该软件还可能读取 Google Play 安装引荐来源（install referrer）。当你开始免费试用或购买 Money2Time Pro 时，本应用会告知 TikTok：这是试用、订阅还是一次性终身购买，其价格、币种和产品。免费试用转为付费订阅时（这通常发生在本应用关闭期间），改由我们的服务器告知 TikTok，并附上其价格、币种和产品、同一个经过哈希处理的随机应用标识符，在 iOS 上还有你设备的 IP 地址和本应用的供应商标识符。无论哪种情况，TikTok 都能判断该购买是否来自我们的某个广告。",
+              "TikTok 不会收到你设备的广告 ID、你的姓名或电子邮件地址、你在本应用中记录的交易或其他财务记录，或你输入的任何内容，我们也不会使用这些数据向你展示广告。在 iOS 上，TikTok 通过 Apple 的 SKAdNetwork 衡量其广告带来的安装量。TikTok 会依据其自身条款和 TikTok Privacy Policy 处理这些数据。如果设备的地区设置为欧洲经济区国家、英国或瑞士，本应用和我们的服务器都不会向 TikTok 发送这些数据。"
             ]
           },
           {
@@ -451,7 +453,7 @@
             "paragraphs": [
               "在 money2time.com 上，我们使用 PostHog 和 Google Analytics 衡量经过假名处理的页面浏览量及有限的互动，例如应用下载点击、教程选择和联系表单结果。这些服务可能会使用浏览器存储空间或 Cookie，并处理技术信息，包括大致地区、设备和浏览器类型以及引荐网站。Google Analytics 的用户和事件数据最长保留 14 个月。",
               "在网页仪表盘（app.money2time.com）上，同样的服务会统计你打开了哪些仪表盘页面、浏览器何时被关联或解除关联、从手机传输的数据和你所做的更改是否成功，以及何时向你展示 Pro 功能。在你的手机发送数据后，这些事件会关联到该手机的随机应用标识符，因此在你解除浏览器的关联之前，你在仪表盘和应用中的使用会计为同一个假名用户。仪表盘会将这些数据与 money2time.com 的其他部分分开，因此你对其他页面的访问不会与之关联。仪表盘事件绝不包含你的财务数据，仪表盘访问也绝不会被录制为会话回放。",
-              "在网页版共享相册（album.money2time.com）上，同样的服务会统计页面浏览、登录及所用的登录方式、加入相册、编辑，以及在本应用中打开相册。这些事件绝不包含你的姓名、电子邮件地址或你相册中的内容，相册访问也绝不会被录制为会话回放。",
+              "在网页版共享相册（groups.money2time.com）上，同样的服务会统计页面浏览、登录及所用的登录方式、加入相册、编辑，以及在本应用中打开相册。这些事件绝不包含你的姓名、电子邮件地址或你相册中的内容，相册访问也绝不会被录制为会话回放。",
               "PostHog 还可能将一小部分网站访问录制为会话回放，其中每个表单字段都会被遮盖，并会在页面出错时接收报告。",
               "我们不会发送联系表单内容、教程搜索文本、财务数据、电子邮件地址、完整的网址查询字符串，也不会发送用于广告或个性化的数据。/download 重定向不会将你的 IP 地址或 user-agent 字符串添加到其分析事件中。启用浏览器的“请勿跟踪”设置后，网站分析不会加载。"
             ]
@@ -469,7 +471,7 @@
             "title": "我们访问的数据",
             "lists": [
               [
-                "Google Sign-In（在本应用中及 album.money2time.com 上）：通过 openid、email 和 profile 范围获取你的 Google 账号 ID、电子邮件地址及其是否已验证、姓名和头像地址。",
+                "Google Sign-In（在本应用中及 groups.money2time.com 上）：通过 openid、email 和 profile 范围获取你的 Google 账号 ID、电子邮件地址及其是否已验证、姓名和头像地址。",
                 "Google Drive（仅在你选择使用 Google Drive 备份时）：连接 Google Drive 时，本应用会通过同样的 openid、email 和 profile 范围让你在本应用中登录 Google，以便显示你的备份保存到哪个 Google 账号，并添加 drive.file 范围，该范围让本应用只能查看和管理它自己创建的备份文件。本应用无法查看你 Drive 中的任何其他文件。除非你也用这些个人资料数据登录 Money2Time 账号，否则它们只会保留在你的设备上。"
               ]
             ]
@@ -493,7 +495,7 @@
         "title": "4. 应用内购买与订阅",
         "paragraphs": [
           "本应用提供可选的高级订阅（Pro），并通过 RevenueCat 管理。付款由 Apple 或 Google 处理。我们不会接收或存储你的付款信息、信用卡信息或 Apple ID/Google 账号密码。",
-          "RevenueCat 会接收与随机应用标识符关联的订阅状态、产品标识符和到期日期，以管理你的权益。如果你登录，我们的服务器会向 RevenueCat 核验你的 Pro 状态，使其适用于你登录的所有手机。"
+          "RevenueCat 会接收与随机应用标识符关联的订阅状态、产品标识符和到期日期，以管理你的权益。如果你登录，我们的服务器会向 RevenueCat 核验你的 Pro 状态，使其适用于你登录的所有手机。在本应用会向 Meta 发送广告效果衡量数据的设备上，RevenueCat 还会收到 Meta 的软件在本应用中创建的标识符，在 iOS 上还有本应用的供应商标识符（IDFV），以便按照“广告效果衡量”中的说明向 Meta 报告试用和购买。在本应用会向 TikTok 发送广告效果衡量数据的设备上，RevenueCat 还会将免费试用转为付费订阅的详情传给我们的服务器，再由我们的服务器按照“广告效果衡量”中的说明向 TikTok 报告。"
         ]
       },
       {
@@ -531,13 +533,13 @@
           "你可以手动或每天自动将数据备份到 Google Drive 或 iCloud。备份会从你的手机直接保存到你自己的 Google Drive 或 iCloud 账号，我们绝不会接收这些备份。你也可以随时将所有数据导出为 JSON 文件，并通过设备原生分享功能分享，还可以导入之前的 Money2Time 备份或来自 Money Manager 应用的数据。导入会替换设备上现有的所有数据。",
           "网页仪表盘是可选的。要使用它，你需要在电脑上打开 app.money2time.com，并用本应用扫描页面上显示的二维码。随后，你的手机和该浏览器会协商出一把只有双方持有的加密密钥。当本应用的网页仪表盘页面和浏览器同时处于打开状态时，本应用会向浏览器发送一份你的数据副本（与导出数据相同，包含你添加的标志、图标和封面照片，但不包括收据照片和付款二维码），并使用 AES-256-GCM 进行端到端加密。数据会经过我们在 Cloudflare 上运行的服务器，该服务器在加密数据到达时直接转发，不会存储。我们无法读取这些数据。",
           "浏览器会把最后收到的一份副本仍以加密形式连同密钥保存在它自己的存储中，直到你在浏览器或本应用中解除关联。你在仪表盘中所做的更改会以同样的方式加密后传回你的手机，并且只有在本应用的网页仪表盘页面处于打开状态、且更改来自你允许修改的浏览器时，本应用才会保存这些更改。你的手机还会告知浏览器你是否拥有 Money2Time Pro，以便解锁 Pro 仪表盘，并告知手机的随机应用标识符，用于仪表盘的使用情况分析。网页仪表盘无需账号，负责转发你数据的服务器也不记录哪些手机和浏览器已被关联。",
-          "在 album.money2time.com 上，你可以使用 Google 或电子邮件验证码登录，以查看和编辑你所属的共享相册。该网站会通过安全 Cookie 让你保持登录，最长一年。"
+          "在 groups.money2time.com 上，你可以使用 Google 或电子邮件验证码登录，以查看和编辑你所属的共享相册。该网站会通过安全 Cookie 让你保持登录，最长一年。"
         ]
       },
       {
         "title": "8. 数据保留",
         "paragraphs": [
-          "你设备上的数据会一直保留，直到你删除它或卸载本应用。账号信息、你的 Cloud Sync 副本以及你在我们服务器上的图片会一直保留，直到你删除账号。共享账本和共享相册的数据会在群组存在期间保留。实时收入数据会在你关闭该功能时删除，最迟会在本应用最后一次确认它的 45 天后删除。登录会话最长持续一年，并会在你使用时续期。为 AI 处理而发送的收据和通知文本不会被我们存储。分析数据在 Google Analytics 中最长保留 14 个月，在 PostHog 中则按照我们的保留设置保存。Meta 会依据其自身条款保留广告效果衡量数据。IP 地址等连接信息会在我们服务提供商的日志中短暂保留。"
+          "你设备上的数据会一直保留，直到你删除它或卸载本应用。账号信息、你的 Cloud Sync 副本以及你在我们服务器上的图片会一直保留，直到你删除账号。共享账本和共享相册的数据会在群组存在期间保留。实时收入数据会在你关闭该功能时删除，最迟会在本应用最后一次确认它的 45 天后删除。登录会话最长持续一年，并会在你使用时续期。为 AI 处理而发送的收据和通知文本不会被我们存储。分析数据在 Google Analytics 中最长保留 14 个月，在 PostHog 中则按照我们的保留设置保存。Meta 和 TikTok 会依据各自的条款保留广告效果衡量数据。IP 地址等连接信息会在我们服务提供商的日志中短暂保留。"
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "你完全控制自己的数据。“设置”中的“重置数据”会从你的设备中永久删除你的账户、分类和交易；如果 Cloud Sync 已开启，也会从你的 Cloud Sync 副本中删除。卸载本应用会从你的设备中移除本地数据库，但不会删除你在 Google Drive 或 iCloud 中的备份，也不会删除你的账号。",
           "要删除账号，请打开本应用的“账号”页面并选择“删除账户”。这会永久删除你的账号信息、你的 Cloud Sync 副本、你存储在我们这里的所有图片，以及你拥有的共享账本和共享相册，并撤销本应用的 Apple 登录授权。解除浏览器与网页仪表盘的关联会删除它保存的副本：在浏览器中解除时会立即删除，在本应用中解除时则会在它下次连接时删除。",
-          "删除你的数据不会删除 Apple 或 Google 持有的订阅记录，也不会删除之前发送到 PostHog 和 Google Analytics for Firebase 的分析数据或之前发送到 Meta 的广告效果衡量数据。如需请求删除分析数据，请通过下方邮箱联系我们。我们的{dataDeletion}提供了完整步骤。"
+          "删除你的数据不会删除 Apple 或 Google 持有的订阅记录，也不会删除之前发送到 PostHog 和 Google Analytics for Firebase 的分析数据或之前发送到 Meta 或 TikTok 的广告效果衡量数据。如需请求删除分析数据，请通过下方邮箱联系我们。我们的{dataDeletion}提供了完整步骤。"
         ]
       },
       {
@@ -568,12 +570,17 @@
             [
               "RevenueCat",
               "订阅管理",
-              "随机应用 ID、订阅状态"
+              "随机应用 ID、订阅状态，以及为报告购买而转交给 Meta 的由 Meta 软件创建的标识符、IP 地址和 iOS 供应商 ID"
             ],
             [
               "Meta（Facebook 和 Instagram）",
-              "衡量我们广告带来的安装量",
-              "应用安装和启动、设备信息（如型号、操作系统和 IP 地址）、由 Meta 软件创建的标识符"
+              "衡量我们广告带来的安装量和购买",
+              "应用安装和启动、试用和购买及其价格、设备信息（如型号、操作系统和 IP 地址）、由 Meta 软件创建的标识符、经过哈希处理的随机应用 ID"
+            ],
+            [
+              "TikTok",
+              "衡量我们广告带来的安装量和购买",
+              "应用安装和启动、试用和购买及其价格、设备信息（如型号、操作系统和网络地址）、由 TikTok 软件创建的标识符、经过哈希处理的随机应用 ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
@@ -1188,6 +1195,11 @@
         "title": "物品",
         "subtitle": "你拥有的物品每天的成本"
       },
+      "tax-relief": {
+        "nav": "税务减免",
+        "title": "税务减免",
+        "subtitle": "你的减免、申报和预计退税"
+      },
       "splits": {
         "nav": "分摊账单",
         "title": "分摊账单",
@@ -1492,7 +1504,7 @@
       "activity": {
         "title": "动态",
         "empty_title": "暂无动态",
-        "empty_message": "任何人对这个相册的每次修改都会显示在这里。",
+        "empty_message": "任何人对这个群组的每次修改都会显示在这里。",
         "you": "你",
         "you_lower": "你",
         "untitled": "一笔账单",
@@ -1511,7 +1523,7 @@
         "category_renamed": "{actor} 将分类 {before} 重命名为 {after}",
         "category_icon": "{actor} 更换了 {name} 的图标",
         "changed_bill": "{actor} 修改了 {title}",
-        "changed_album": "{actor} 修改了相册",
+        "changed_album": "{actor} 修改了群组",
         "your_share": "你的份额 {money}",
         "your_share_change": "你的份额 {before} → {after}",
         "your_share_gone": "你的 {money} 份额已取消",
@@ -1519,9 +1531,9 @@
         "paid_even": "{from} 付给 {to} {money} 以结清",
         "undid_payment": "{actor} 撤销了 {from} 付给 {to} 的 {money}",
         "undid_own_payment": "{actor} 撤销了付给 {to} 的 {money}",
-        "joined": "{name} 加入了相册",
-        "started": "{name} 创建了相册",
-        "left": "{name} 离开了相册",
+        "joined": "{name} 加入了群组",
+        "started": "{name} 创建了群组",
+        "left": "{name} 离开了群组",
         "renamed_member": "{before} 现在叫 {after}",
         "simplify_on": "{actor} 开启了简化群组债务",
         "simplify_off": "{actor} 关闭了简化群组债务",
@@ -1544,6 +1556,67 @@
       "sold": "以 {price} 卖出",
       "perDayValue": "{amount}/天",
       "workValue": "每天 {time} 的工作"
+    },
+    "tax": {
+      "edit": "在应用中编辑",
+      "profileLabel": "税务档案",
+      "profile": "{name} · {year} · {form}表格",
+      "profileShort": "{name} · {year}",
+      "emptyTitle": "今年少缴点税",
+      "emptyBody": "在应用中设置税务档案后，你的减免、申报和预计退税会显示在这里。",
+      "unsupported": "这个档案所属的年份，本页面暂时无法显示。请在应用中打开。",
+      "proposed": "拟议",
+      "proposedNote": "{year} 的变动尚未成为法律。金额可能会有变动。",
+      "refund": "预计退税",
+      "tax": "预计税款",
+      "balance": "预计应补缴",
+      "even": "无需再缴",
+      "estimateDetail": "应缴税款 {payable} · 已缴 {paid}",
+      "chargeableDetail": "应课税收入 {chargeable}",
+      "noIncome": "在应用中填写收入即可查看。",
+      "locked": "升级 Pro 查看预计退税。",
+      "lockedTax": "升级 Pro 查看预计税款。",
+      "unlock": "解锁",
+      "reliefs": "税务减免",
+      "reliefsDetail": "自动 {automatic} · 已申报 {claimed}",
+      "reliefsCapped": "受 {cap} 总上限限制",
+      "taxSaved": "节省的税款",
+      "taxSavedDetail": "你的申报为你减少的税款",
+      "receiptsMissing": "缺少收据",
+      "receiptsAllIn": "每项申报都有收据",
+      "receiptsSnap": "在应用中拍下收据",
+      "reliefsSubtitle": "每项与其上限对比。选择一项查看申报内容。",
+      "columns": {
+        "relief": "减免项目",
+        "claimed": "已申报",
+        "limit": "上限",
+        "items": "项数"
+      },
+      "automatic": "自动",
+      "full": "已满",
+      "items": "{count, plural, other {# 项}}",
+      "missingDot": "这里有申报缺收据",
+      "ofCap": "{used} / {cap}",
+      "total": "合计 {amount}",
+      "automaticHint": "根据你的答案自动获得这项减免，无需申报。",
+      "noClaims": "还没有申报",
+      "receipt": "收据",
+      "noReceipt": "没有收据",
+      "typedIn": "手动输入的金额",
+      "partClaimed": "部分申报",
+      "notConverted": "不是 {currency}",
+      "filing": "报税",
+      "formDue": "{form}表格 · 截止 {date}",
+      "grace": "e-Filing 通常可延至 {date}。",
+      "deadlines": {
+        "cp500_instalment": "CP500 第 {n} 期（共 6 期）",
+        "cp502_first": "修改 CP500 的最后一天 (CP502)",
+        "cp502_second": "第二次修改 CP500 的最后一天"
+      },
+      "disclaimer": "仅为估算，依据 LHDN 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。",
+      "disclaimerSg": "仅为估算，依据 IRAS 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。",
+      "filed": "已报税",
+      "filedOn": "{date} 已报税"
     },
     "splits": {
       "emptyTitle": "没有分摊账单",
@@ -1642,8 +1715,8 @@
       "nudgeLarge": "这相当于 {hours} 的工作时间",
       "amountLocked": "此金额与分摊或退款关联。请在应用中更改。",
       "friendPaid": "这张账单由 {name} 付款，请在 App 中修改。",
-      "groupBill": "此账单在共享相册中，请在 App 中修改。",
-      "groupBills": "其中一些在共享相册中，请在 App 中修改。",
+      "groupBill": "此账单在群组中，请在 App 中修改。",
+      "groupBills": "其中一些在群组中，请在 App 中修改。",
       "hideBalances": "隐藏余额",
       "showBalances": "显示余额",
       "savingsGoals": "储蓄目标",
@@ -1774,7 +1847,7 @@
         "next": "下一个",
         "deleteTitle": "删除相册？",
         "deleteBody": "你的交易会保留，并回到各自的分类。若想保留相册原样，请改为在应用中归档。",
-        "deleteEndedBody": "它会从你的手机上删除，你的交易会回到各自的分类。其他人会保留相册。",
+        "deleteEndedBody": "它会从你的手机上删除，你的交易会回到各自的分类。其他人会保留群组。",
         "endedNote": "已停止共享：保持原样，无法更改。",
         "noAlbums": "还没有相册",
         "appOnlyHint": "请在应用中添加封面照片或位置。",
@@ -2178,7 +2251,7 @@
         "untitledBill": "分摊账单",
         "paidTitle": "已还款",
         "personPaid": "{name} 付款",
-        "sharedAlbum": "共享相册",
+        "sharedAlbum": "群组",
         "undoTitle": "将这份标记为未还吗？",
         "undoBody": "对方会重新欠你这笔钱，支出也会增加相应金额。转入其他账户的还款转账会被移除。",
         "itemizedTotal": "合计：{sum}",
@@ -2246,14 +2319,14 @@
       },
       "notePlaceholder": "新备注。留空即可清除。",
       "sharedBill": {
-        "intro": "在共享相册“{album}”中：其中任何人都可以修改这笔账单。它的分类、账户、详情和心情仍属于你。",
-        "introCategories": "在共享相册“{album}”中：其中任何人都可以修改这笔账单，包括分类。它的账户、详情和心情仍属于你。",
+        "intro": "在群组“{album}”中：其中任何人都可以修改这笔账单。它的分类、账户、详情和心情仍属于你。",
+        "introCategories": "在群组“{album}”中：其中任何人都可以修改这笔账单，包括分类。它的账户、详情和心情仍属于你。",
         "paidBy": "付款人",
         "splitBetween": "分摊给",
-        "nobodyElse": "与相册中的其他人分摊，或让其他人付款。",
-        "deleteBody": "这笔账单在共享相册中。删除后所有人都会看不到它。其上的付款会保留，已付的部分需要退还。",
-        "deleteSome": "其中一些在共享相册中。删除后所有人都会看不到它们；其上的付款会保留。",
-        "payments": "共享相册账单的付款在应用中记录。",
+        "nobodyElse": "与群组中的其他人分摊，或让其他人付款。",
+        "deleteBody": "这笔账单在群组中。删除后所有人都会看不到它。其上的付款会保留，已付的部分需要退还。",
+        "deleteSome": "其中一些在群组中。删除后所有人都会看不到它们；其上的付款会保留。",
+        "payments": "群组账单的付款在应用中记录。",
         "accountOthers": "其中一些是别人付的。你还钱后它们会记到你的一个账户上。"
       }
     },
@@ -2376,7 +2449,7 @@
     }
   },
   "album": {
-    "untitled": "共享相册",
+    "untitled": "群组",
     "someone": "某人",
     "cancel": "取消",
     "save": "保存",
@@ -2416,20 +2489,20 @@
       "wrongCode": "验证码无效。请检查一下，或重新发送。"
     },
     "home": {
-      "title": "你的共享相册",
+      "title": "你的群组",
       "landingTitle": "和朋友分摊旅行账单",
       "landingBody": "记下你付的钱，看看谁欠谁，然后结清。免费，直接在浏览器里用。",
-      "emptyTitle": "还没有共享相册",
-      "emptyBody": "打开朋友发给你的邀请链接，即可加入对方的相册。相册需在 Money2Time 应用中创建。",
+      "emptyTitle": "还没有群组",
+      "emptyBody": "打开朋友发给你的邀请链接，即可加入对方的群组。群组需在 Money2Time 应用中创建。",
       "yours": "你的"
     },
     "join": {
-      "eyebrow": "共享相册",
+      "eyebrow": "群组",
       "invitedBy": "{name} 邀请你一起分账",
       "signInTitle": "登录后加入",
       "signInBody": "免费，无需应用：在这里就能用。",
-      "nameLabel": "你在此相册中的名字",
-      "join": "加入相册",
+      "nameLabel": "你在此群组中的名字",
+      "join": "加入群组",
       "signedInAs": "已登录为 {email}。",
       "haveApp": "已有 Money2Time 应用？",
       "openInApp": "在应用中打开",
@@ -2437,7 +2510,7 @@
       "expiredBody": "邀请链接 24 小时内有效。请让 {name} 重新发送一个。",
       "ledgerTitle": "此链接属于共享账本",
       "ledgerBody": "共享账本仅在 Money2Time 应用中提供。请在应用中打开链接加入。",
-      "full": "此相册已满。请相册所有者腾出位置。"
+      "full": "此群组已满。请群组所有者腾出位置。"
     },
     "joined": {
       "eyebrow": "已加入",
@@ -2447,19 +2520,19 @@
     },
     "app": {
       "title": "下载 Money2Time 应用",
-      "body": "用同一个账号登录，你的共享相册都会同步过去，包括你在这里添加的所有内容。"
+      "body": "用同一个账号登录，你的群组都会同步过去，包括你在这里添加的所有内容。"
     },
     "banner": {
       "title": "用应用更方便",
-      "body": "同一账号，同样的相册",
+      "body": "同一账号，同样的群组",
       "get": "下载",
       "dismiss": "暂不"
     },
     "album": {
-      "sections": "相册栏目",
-      "signInTitle": "登录后查看此相册",
+      "sections": "群组栏目",
+      "signInTitle": "登录后查看此群组",
       "signInBody": "请使用你加入时的账号。",
-      "goneTitle": "你不在此相册中",
+      "goneTitle": "你不在此群组中",
       "goneBody": "相册可能已被删除，或你已退出或被移出。请索取新的邀请链接重新加入。"
     },
     "people": {
@@ -2473,20 +2546,20 @@
       "yourName": "你的名字",
       "nameTaken": "这里已经有人叫这个名字了。",
       "invite": "邀请链接",
-      "inviteInfo": "拿到此链接的人都可以加入相册。链接 24 小时内有效；点“新链接”会立即让旧链接失效。",
-      "inviteShareTitle": "加入我的共享相册",
+      "inviteInfo": "拿到此链接的人都可以加入群组。链接 24 小时内有效；点“新链接”会立即让旧链接失效。",
+      "inviteShareTitle": "加入我的群组",
       "share": "分享",
       "copy": "复制",
       "copied": "已复制",
       "newLink": "新链接",
       "simplify": "简化群组欠款",
       "simplifyInfo": "合并群组内的欠款，减少需要付款的次数。每个人应付或应收的总额不变。",
-      "leave": "退出相册",
+      "leave": "退出群组",
       "leaveTitle": "退出 {name}？",
-      "leaveBody": "你的账单会留在相册里供其他人查看，但你将无法再修改此相册。",
+      "leaveBody": "你的账单会留在群组里供其他人查看，但你将无法再修改此群组。",
       "remove": "移除",
-      "removeTitle": "将 {name} 移出相册？",
-      "removeBody": "对方将不再收到此相册的账单。包含对方的账单会保留。"
+      "removeTitle": "将 {name} 移出群组？",
+      "removeBody": "对方将不再收到此群组的账单。包含对方的账单会保留。"
     },
     "bill": {
       "add": "添加账单",
@@ -2495,7 +2568,7 @@
       "view": "账单",
       "amount": "金额",
       "currency": "币种",
-      "inThisAlbum": "此相册中",
+      "inThisAlbum": "此群组中",
       "allCurrencies": "所有币种",
       "note": "这笔花在哪？",
       "notePlaceholder": "这笔花在哪？",
@@ -2508,13 +2581,13 @@
       "deleted": "账单已删除",
       "delete": "删除",
       "deleteTitle": "删除这笔账单？",
-      "deleteBody": "相册里所有人那里都会移除。",
-      "deleteBodyPaid": "相册里所有人那里都会移除。付款记录会保留，已付的金额需要退还。",
+      "deleteBody": "群组里所有人那里都会移除。",
+      "deleteBodyPaid": "群组里所有人那里都会移除。付款记录会保留，已付的金额需要退还。",
       "paidEditTitle": "这笔账单已有付款",
       "paidEditBody": "付款记录会保留。如果某人的份额低于已付金额，差额需要退还。",
       "payments": "付款",
       "paymentLine": "{from} 付给 {to} {amount}",
-      "shared": "共享相册",
+      "shared": "群组",
       "untitled": "账单",
       "paidTotal": "{name} 付了 {amount}",
       "youPaidTotal": "你付了 {amount}",
@@ -2591,11 +2664,11 @@
       "networkTitle": "你好像离线了",
       "rateLimited": "尝试次数过多。请等一分钟后重试。",
       "captcha": "无法验证此请求。请刷新页面后重试。",
-      "signedOut": "请重新登录以修改此相册。",
-      "notMember": "你已不在此相册中，无法修改。",
-      "busy": "其他人正在修改此相册。请稍后重试。",
-      "stale": "你打开期间有人改动了这个相册。请先看看现在的内容，再试一次。",
-      "saveFailed": "无法保存对此相册的修改。请重试。"
+      "signedOut": "请重新登录以修改此群组。",
+      "notMember": "你已不在此群组中，无法修改。",
+      "busy": "其他人正在修改此群组。请稍后重试。",
+      "stale": "你打开期间有人改动了这个群组。请先看看现在的内容，再试一次。",
+      "saveFailed": "无法保存对此群组的修改。请重试。"
     }
   }
 }

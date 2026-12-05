@@ -2,7 +2,6 @@
 // services/albumGroupWrites.ts writes them). Pure: the album's planner
 // (groupPlan.ts) checks each row, works out a bill's total and stamps who
 // made it and when.
-// See README.md > Album members and shared albums.
 
 import type { AlbumSettlement, AlbumShare } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
@@ -61,7 +60,7 @@ export function billRow(bill: {
   };
 }
 
-/** A bill deleted for everyone. Its payments stay (README: Anyone can change a bill). */
+/** A bill deleted for everyone. Its payments stay. */
 export function deletedBillRow(id: string): GroupRowWrite {
   return { table: 'album_expenses', row: { id, deleted_at: 'deleted' } };
 }

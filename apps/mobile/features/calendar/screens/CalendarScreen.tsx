@@ -41,6 +41,7 @@ import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
+  canBulkChangeAccount,
   DisplayModeToggle,
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
@@ -80,6 +81,7 @@ import {
   formatAmount,
   formatMonthYearLabel,
 } from '~/utils/formatters';
+import { perfSpan } from '~/utils/perfTrace';
 import {
   applyTransactionSelectionFilters,
   DEFAULT_SELECTION_FILTER_MODE,
@@ -144,7 +146,7 @@ const DAY_SCROLL_TARGET_TTL_MS = 4000;
 const CREATED_ROW_WAIT_MS = 1500;
 
 const EMPTY_MONTH_ROWS: TransactionWithRelations[] = [];
-// Bulk edit on the home list changes date and note only.
+// Bulk edit on the home list changes account, date and note, not category.
 const NO_BULK_CATEGORY_TYPES: CategoryType[] = [];
 
 const FILTER_MODAL_CONTENT_STYLE = {
@@ -201,7 +203,7 @@ export function CalendarScreen({
   );
   const rootNavigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   // The spending map's button: with Locations on, or once any entry
-  // has a place (README: Transaction locations).
+  // has a place.
   const hasLocatedTransaction = useMemo(
     () => storedTransactions.some((tx) => tx.latitude !== null && !tx.deletedAt),
     [storedTransactions],
@@ -713,21 +715,25 @@ export function CalendarScreen({
   // transaction re-renders its own month page and grid rather than every page
   // the pagers have mounted.
   const previousMonthGroupsRef = useRef<Map<string, TransactionWithRelations[]> | null>(null);
-  const transactionsByMonthKey = useMemo(() => {
-    const map = new Map<string, TransactionWithRelations[]>();
-    for (const tx of filteredTransactions) {
-      const mk = financialMonthKeyForIso(tx.date, monthCycle);
-      let arr = map.get(mk);
-      if (!arr) {
-        arr = [];
-        map.set(mk, arr);
-      }
-      arr.push(tx);
-    }
-    const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
-    previousMonthGroupsRef.current = stable;
-    return stable;
-  }, [filteredTransactions, monthCycle]);
+  const transactionsByMonthKey = useMemo(
+    () =>
+      perfSpan('calendar_months', () => {
+        const map = new Map<string, TransactionWithRelations[]>();
+        for (const tx of filteredTransactions) {
+          const mk = financialMonthKeyForIso(tx.date, monthCycle);
+          let arr = map.get(mk);
+          if (!arr) {
+            arr = [];
+            map.set(mk, arr);
+          }
+          arr.push(tx);
+        }
+        const stable = reuseUnchangedGroups(previousMonthGroupsRef.current, map);
+        previousMonthGroupsRef.current = stable;
+        return stable;
+      }),
+    [filteredTransactions, monthCycle],
+  );
 
   // Totals only — the week strip never needs the transaction arrays. Only the
   // year view reads these, and it mounts on the first zoom out, so skip the
@@ -898,6 +904,19 @@ export function CalendarScreen({
   const duplicableSelectedTransactions = useMemo(
     () => selectDuplicableTransactions(filteredTransactions, selectedTransactionIds),
     [filteredTransactions, selectedTransactionIds],
+  );
+  const selectedTransactionById = useMemo(() => {
+    if (selectedTransactionIds.length === 0) return new Map<string, TransactionWithRelations>();
+    const selectedIds = new Set(selectedTransactionIds);
+    return new Map(
+      filteredTransactions
+        .filter((transaction) => selectedIds.has(transaction.id))
+        .map((transaction) => [transaction.id, transaction]),
+    );
+  }, [filteredTransactions, selectedTransactionIds]);
+  const selectionCanChangeAccount = useMemo(
+    () => [...selectedTransactionById.values()].some(canBulkChangeAccount),
+    [selectedTransactionById],
   );
 
   useEffect(() => {
@@ -1422,15 +1441,16 @@ export function CalendarScreen({
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
-      // The sheet only offers date and note here, so no row needs its type.
       updateTransactionsBulk(
-        buildBulkUpdateInputs(selectedTransactionIds, changes, () => undefined),
+        buildBulkUpdateInputs(selectedTransactionIds, changes, (id) =>
+          selectedTransactionById.get(id),
+        ),
       );
       void triggerHaptic('success');
       setShowBulkUpdate(false);
       setSelectedTransactionIds([]);
     },
-    [selectedTransactionIds, updateTransactionsBulk],
+    [selectedTransactionById, selectedTransactionIds, updateTransactionsBulk],
   );
 
   const handleDeleteSelectedTransactions = useCallback(() => {
@@ -1955,6 +1975,7 @@ export function CalendarScreen({
         visible={showBulkUpdate}
         selectedCount={selectedTransactionCount}
         categoryTypes={NO_BULK_CATEGORY_TYPES}
+        offerAccount={selectionCanChangeAccount}
         onClose={handleCloseBulkUpdate}
         onApply={handleApplyBulkUpdate}
       />

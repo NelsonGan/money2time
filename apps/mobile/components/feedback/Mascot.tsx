@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { runAfterInteractionsCapped } from '~/utils/interactions';
+import { whenSplashHidden } from '~/utils/splashState';
 
 /**
  * The coin-purse chick poses in `assets/mascots/`. One file per pose; the art is
@@ -37,6 +38,7 @@ export type MascotName =
   | 'laptop'
   | 'atm'
   | 'relaxing'
+  | 'tax-relief'
   // pro plans
   | 'premium-monthly'
   | 'premium-yearly'
@@ -74,6 +76,7 @@ const SOURCES: Record<MascotName, number> = {
   laptop: require('../../assets/mascots/laptop.png'),
   atm: require('../../assets/mascots/atm.png'),
   relaxing: require('../../assets/mascots/relaxing.png'),
+  'tax-relief': require('../../assets/mascots/tax-relief.png'),
   'premium-monthly': require('../../assets/mascots/premium-monthly.png'),
   'premium-yearly': require('../../assets/mascots/premium-yearly.png'),
   'premium-lifetime': require('../../assets/mascots/premium-lifetime.png'),
@@ -164,9 +167,12 @@ interface MascotProps {
 export function MascotWarmup() {
   const [ready, setReady] = useState(false);
 
-  useEffect(() => {
-    runAfterInteractionsCapped(() => setReady(true), 2000);
-  }, []);
+  // After the splash lifts: before it, these decodes would compete with the
+  // launch's data load and first screen, which never shows a mascot.
+  useEffect(
+    () => whenSplashHidden(() => runAfterInteractionsCapped(() => setReady(true), 2000)),
+    [],
+  );
 
   if (!ready) return null;
 

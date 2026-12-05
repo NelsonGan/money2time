@@ -1,7 +1,7 @@
 // The one-time "Turn on Locations?" offer after the user's first entry since
-// the feature shipped (README: Transaction locations). Shown at most once per
-// install, only over a settled Main shell, never over another prompt, and the
-// permission is asked only once the sheet has gone.
+// the feature shipped. Shown at most once per install, only over a settled
+// Main shell, never over another prompt, and the permission is asked only
+// once the sheet has gone.
 
 import { MapPin, Sparkles } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';

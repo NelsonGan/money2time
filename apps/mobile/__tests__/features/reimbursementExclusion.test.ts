@@ -51,6 +51,7 @@ const baseSettings: UserSettings = {
   showTransactionAccount: true,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
+  hideNetAssets: false,
   highlightRecurringTransactions: false,
   navTabsJson: null,
   activeLedgerId: 'default',

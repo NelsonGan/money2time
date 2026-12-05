@@ -6,13 +6,15 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
 jest.mock('../../../cloudflare/workers/receipt-scanner/src/ratelimit', () => ({
   checkQuota: jest.fn(),
   consumeQuota: jest.fn(async () => 1),
+  // The notification path counts inside the batch that remembers the ids.
+  consumeQuotaStatement: jest.fn(() => ({ quota: true, args: [] })),
 }));
 
 const WORKER = '../../../cloudflare/workers/receipt-scanner/src/index';
 const worker = require(WORKER).default;
 const {
   checkQuota,
-  consumeQuota,
+  consumeQuotaStatement: consumeQuota,
 } = require('../../../cloudflare/workers/receipt-scanner/src/ratelimit');
 const {
   normalizeNotificationResults,
@@ -24,6 +26,8 @@ const CLAUDE = 'anthropic/claude-haiku-5.5';
 const USER = 'm2t_notification_user';
 // The charged-id table (notification_review_charged), in memory.
 const charged = new Set<string>();
+/** The size of each D1 batch the Worker sent. */
+const batches: number[] = [];
 const d1 = {
   prepare: (sql: string) => ({
     bind: (...args: unknown[]) => ({
@@ -36,8 +40,11 @@ const d1 = {
       }),
     }),
   }),
-  batch: async (statements: { args: unknown[] }[]) => {
-    statements.forEach((statement) => charged.add(statement.args[1] as string));
+  batch: async (statements: { args: unknown[]; quota?: boolean }[]) => {
+    batches.push(statements.length);
+    statements
+      .filter((statement) => !statement.quota)
+      .forEach((statement) => charged.add(statement.args[1] as string));
     return [];
   },
 };
@@ -120,6 +127,7 @@ describe('POST /notifications', () => {
     jest.mocked(checkQuota).mockReset().mockResolvedValue(quota(0));
     jest.mocked(consumeQuota).mockClear();
     charged.clear();
+    batches.length = 0;
     jest.spyOn(console, 'log').mockImplementation(() => {});
     jest.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -149,6 +157,8 @@ describe('POST /notifications', () => {
     expect(json.skipped).toEqual([]);
     expect(json.quota).toEqual({ used: 3, limit: 40, isPro: false, interval: '100year' });
     expect([...charged]).toEqual(['n1', 'n2', 'n3']);
+    // Remembered and counted in one round trip: three ids and the count.
+    expect(batches).toEqual([4]);
     await Promise.all(waits);
     expect(checkQuota).toHaveBeenCalledWith(USER, false, env, expect.any(Date), 'notification');
     expect(consumeQuota).toHaveBeenCalledWith(

@@ -21,11 +21,11 @@ import {
 import { getSQLite } from '~/lib/db/client';
 import { applyMigrations } from '~/lib/db/migrations/runner';
 
-// What one sync round costs on the wire (README: Cloud Sync > How it works,
-// Sync run): one pull, a push only with something to send, a replacement of
-// the cloud copy that writes only what differs, and the replica's WAL kept
-// small. The fake replica is a SQLite database with the cloud's tables and
-// counts what the engine asks of Turso.
+// What one sync round costs on the wire: one pull, a push only with
+// something to send, a replacement of the cloud copy that writes only what
+// differs, and the replica's WAL kept small. The fake replica is a SQLite
+// database with the cloud's tables and counts what the engine asks of
+// Turso.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn() }));
 const files = new Set<string>();

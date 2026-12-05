@@ -5,8 +5,7 @@ import {
 } from '~/features/cloudSync/lib/pausedCheck';
 
 // A paused phone checks the account status every few minutes; it asks for
-// sync credentials only when that answer leaves a chance they are granted
-// (README: Cloud Sync > When Pro ends).
+// sync credentials only when that answer leaves a chance they are granted.
 describe('shouldAskForCredentials', () => {
   it('asks when the account is Pro', () => {
     expect(shouldAskForCredentials({ isPro: true }, true, false)).toBe(true);

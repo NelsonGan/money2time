@@ -31,8 +31,8 @@ interface TransactionOptionsCardProps {
   category: { name: string; icon: string | null | undefined } | null;
   onPickCategory: () => void;
   /**
-   * Expenses and income: where it happened (README: Transaction locations).
-   * Absent when the row is not offered; `placeName` is null with no place yet.
+   * Expenses and income: where it happened. Absent when the row is not
+   * offered; `placeName` is null with no place yet.
    */
   location?: { placeName: string | null; onPress: () => void };
 }
@@ -40,7 +40,7 @@ interface TransactionOptionsCardProps {
 /**
  * The transaction editor's options panel (the More button): every option is
  * a row of one card, all alike, shown by type and by whether the ledger is
- * shared. See README.md > Transaction details and Shared ledgers.
+ * shared.
  */
 export function TransactionOptionsCard({
   type,

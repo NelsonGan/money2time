@@ -1,5 +1,5 @@
 // A shared album's group in its own database, as the Worker reads and writes
-// it. See README.md > Album members and shared albums > How it works.
+// it.
 //
 // Phones write their album's database themselves, through Cloud Sync: they
 // plan each change by the app's rules (apps/mobile/features/albums/lib/

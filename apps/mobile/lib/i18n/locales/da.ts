@@ -95,6 +95,7 @@ const da = {
     limit_title: 'Scanningsgrænse nået',
     limit_body:
       'Du har nået din månedlige grænse på {{count}} kvitteringsscanninger. Kontakt os, hvis du har brug for en højere grænse.',
+    pro_unconfirmed_title: 'Kunne ikke bekræfte Pro, prøv igen',
     review_ready_title: 'Kvittering klar til gennemgang',
     review_ready_hint: 'Tryk for at tjekke og gemme',
     logged_title: 'Udgift registreret',
@@ -126,6 +127,7 @@ const da = {
     tab_reimbursements: 'Refusioner',
     tab_receipts: 'Kvitteringer',
     tab_settle_up: 'Mellemværender',
+    tab_tax_relief: 'Skattefradrag',
     tab_instalments: 'Afbetalinger',
     tab_calendar: 'Kalender',
     tab_accounts: 'Konti',
@@ -178,6 +180,20 @@ const da = {
     reset_action: 'Slet og skift',
   },
   news: {
+    tax_relief: {
+      title: 'Skattefradrag: Malaysia og Singapore',
+      overview: {
+        title: 'Hold styr på skattefradrag i Malaysia og Singapore',
+        body: 'Hold styr på, hvad du kan trække fra på din selvangivelse i Malaysia eller Singapore. Knyt udgifter til hvert fradrag, gem kvitteringer, og følg en tjekliste ved indberetning. Find Skattefradrag under Indstillinger. Estimater og oversigter hører til Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Delte album hedder nu Grupper',
+      groups: {
+        title: 'Delte album hedder nu Grupper',
+        body: 'Album, du deler med venner, har nu deres egen fane, Grupper, ved siden af Album. Tryk på + i Grupper for at starte en med venner, eller + i Album for at lave dit eget album. Venner uden appen deltager nu på groups.money2time.com, og gamle invitationslinks virker stadig.',
+      },
+    },
     location_tagging: {
       title: 'Mærk transaktioner med steder',
       locations: {
@@ -186,10 +202,10 @@ const da = {
       },
     },
     split_bills_album_icons: {
-      title: 'Delte album og delte regninger',
+      title: 'Grupper og delte regninger',
       sharedAlbums: {
-        title: 'Del et rejsealbum med venner',
-        body: 'Skal I ud at rejse? Slå Del med venner til i Nyt album, og send invitationslinket fra Personer. Alle kan tilføje regninger, hver regning deles ligeligt fra start, og Mellemværender viser, hvem der skylder hvem. Venner uden appen kan deltage og tilføje regninger på album.money2time.com.',
+        title: 'Del en rejse med venner i en gruppe',
+        body: 'Skal I ud at rejse? Åbn Grupper i Album, og tryk på + for at starte en, og send så invitationslinket fra Personer. Alle kan tilføje regninger, hver regning deles ligeligt fra start, og Mellemværender viser, hvem der skylder hvem. Venner uden appen kan deltage og tilføje regninger på groups.money2time.com.',
       },
       friendPaid: {
         title: 'Del en regning, en ven betalte',
@@ -519,6 +535,8 @@ const da = {
       open_settle_up: 'Åbn Mellemværender',
       open_scan_receipt: 'Scan kvitteringer',
       open_albums: 'Åbn Album',
+      open_groups: 'Åbn Grupper',
+      open_tax_relief: 'Åbn Skattefradrag',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',
@@ -1121,7 +1139,7 @@ const da = {
         me_label: 'Mig',
         person_placeholder: 'Vens navn',
         choose_member: 'Vælg et medlem',
-        no_members: 'Ingen har tilsluttet sig albummet endnu',
+        no_members: 'Ingen har tilsluttet sig gruppen endnu',
         members_on_bill: '{{count}} af {{total}} personer',
         search_members: 'Søg medlemmer',
         sum_match: '{{sum}} af {{total}}',
@@ -1620,11 +1638,11 @@ const da = {
     account_signed_out: 'Ikke logget ind',
     account_signed_in_a11y: 'Logget ind som {{email}}',
     account_sign_in_prompt:
-      'Log ind for at dele album og deltage i delte regnskaber. Dine data bliver på telefonen, indtil du slår Cloud Sync til.',
+      'Log ind for at oprette grupper og deltage i delte regnskaber. Dine data bliver på telefonen, indtil du slår Cloud Sync til.',
     account_faq: {
       what: {
         q: 'Hvad gør det at logge ind?',
-        a: 'Du får en konto, så du kan dele album og deltage i regnskaber, andre deler med dig. Dine data bliver på telefonen.',
+        a: 'Du får en konto, så du kan oprette grupper og deltage i regnskaber, andre deler med dig. Dine data bliver på telefonen.',
       },
       sync: {
         q: 'Synkroniserer login mine data?',
@@ -1632,7 +1650,7 @@ const da = {
       },
       pro: {
         q: 'Skal jeg have Pro for at logge ind?',
-        a: 'Nej. Login, deling af album og deltagelse i delte regnskaber er gratis. Pro er til at synkronisere dine egne data og dele et regnskab.',
+        a: 'Nej. Login, oprettelse af grupper og deltagelse i delte regnskaber er gratis. Pro er til at synkronisere dine egne data og dele et regnskab.',
       },
       shared_pro: {
         q: 'Kræver et delt regnskab Pro?',
@@ -1892,6 +1910,7 @@ const da = {
       column_interval: 'Interval',
       column_next_run: 'Næste kørsel',
       column_end_date: 'Slutdato',
+      column_receipt: 'Kvittering',
       column_active: 'Aktiv',
       value_yes: 'Ja',
       value_no: 'Nej',
@@ -2285,6 +2304,8 @@ const da = {
     edit_account: 'Rediger konto',
     account_name: 'Kontonavn',
     account_name_placeholder: 'Daglig pung',
+    note_label: 'Note',
+    note_placeholder: 'Valgfrit, fx hvis konto det er',
     account_group: 'Kontogruppe',
     include_in_totals: 'Inkludér i totaler',
     include_in_totals_hint: 'Skjulte konti er udelukket fra den samlede saldo.',
@@ -2297,6 +2318,8 @@ const da = {
     archive_action: 'Arkivér konto',
     archive_hint:
       'Skjuler den fra dine konti og kontovælgere. Dens transaktioner bevares, og dens faste poster sættes på pause.',
+    hide_net_assets: 'Skjul nettoformue',
+    show_net_assets: 'Vis nettoformue',
     show_balances: 'Vis saldoer',
     type: 'Type',
     statement_day: 'Kontoudtogsdag',
@@ -2407,9 +2430,17 @@ const da = {
     limit_live_earnings_auto_start:
       'At starte uret efter en tidsplan er en Pro-funktion. Opgrader, så starter din vagt af sig selv. Du kan altid starte manuelt gratis.',
     limit_album_categories:
-      'At ændre et delt albums kategorier er en Pro-funktion. Opgrader for at omdøbe, tilføje eller fjerne dem for alle i albummet.',
+      'At ændre en gruppes kategorier er en Pro-funktion. Opgrader for at omdøbe, tilføje eller fjerne dem for alle i gruppen.',
     limit_reimbursements:
       'Refusionssporing er en Pro-funktion. Opgradér for at markere udgifter, du får tilbage.',
+    limit_tax_profiles:
+      'Du kan have {{count}} skatteprofil på den gratis plan. Opgrader til Pro for din ægtefælle og andre år.',
+    limit_tax_claims:
+      'Du kan fradrage {{count}} transaktioner på den gratis plan. Opgrader til Pro for at fradrage dem alle.',
+    limit_tax_estimate:
+      'Din anslåede tilbagebetaling er en Pro-funktion. Opgrader for at se, hvad du får tilbage.',
+    limit_tax_summary:
+      'Oversigten til indberetning er en Pro-funktion. Opgrader for at kopiere den til e-Filing.',
     limit_subcurrencies:
       'Du kan tilføje {{count}} undervaluta på gratisplanen. Opgradér til Pro for ubegrænset multivaluta.',
     upgrade: 'Opgrader til Pro',
@@ -2686,6 +2717,10 @@ const da = {
       label: 'Automatiske opkrævningsadvarsler',
       description: 'Få besked, når tilbagevendende transaktioner oprettes automatisk.',
     },
+    bill_due: {
+      label: 'Kortregning forfalder',
+      description: 'En påmindelse dagen før en kreditkortregning forfalder.',
+    },
     weekly_review: {
       title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',
@@ -2737,6 +2772,8 @@ const da = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Din tilbagevendende transaktion blev registreret automatisk.',
       recurring_body_with_hours: 'Registreret automatisk. Det svarer til {{hours}} af dit arbejde.',
+      bill_due_title: '{{name}}-regningen forfalder i morgen',
+      bill_due_body: '{{amount}} skal betales senest {{date}}.',
       live_earnings_title: 'Klar til at stemple ind?',
       live_earnings_body: 'Tryk for at starte dit live-lønur.',
       live_earnings_started_title: 'Live-indtjening er startet',
@@ -3028,11 +3065,14 @@ const da = {
       empty_message: 'Tilføj en placering til et album for at se det på globussen og kortet.',
     },
     title: 'Album',
+    tab_groups: 'Grupper',
     active_label: 'Føj automatisk nye transaktioner til',
-    active_sheet_title: 'Aktiv rejse',
-    active_none: 'Ingen',
+    auto_add_title: 'Tilføj nye transaktioner automatisk',
+    auto_add_off: 'Fra',
+    auto_add_search: 'Søg i albummer og grupper',
+    auto_add_no_matches: 'Ingen albummer eller grupper matcher.',
     active_badge: 'Aktiv',
-    synced_badge: 'Delt',
+    synced_badge: 'Gruppe',
     change_cover: 'Skift forsidebillede',
     edit_details_title: 'Rediger rejse',
     start_date: 'Startdato',
@@ -3047,7 +3087,7 @@ const da = {
     transactions_selected: '{{count}} valgt',
     transaction_count: '{{count}} transaktioner',
     empty_title: 'Ingen album endnu',
-    empty_message: 'Saml transaktioner fra en rejse eller begivenhed i et album.',
+    empty_message: 'Hold transaktionerne fra en rejse eller begivenhed samlet i et album.',
     edit_transactions_title: 'Rediger transaktioner',
     add_transactions_title: 'Tilføj transaktioner',
     remove_from_album: 'Fjern fra album',
@@ -3063,12 +3103,11 @@ const da = {
     delete_body:
       'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér albummet i stedet, hvis du vil beholde det, som det er.',
     delete_body_member:
-      'Du forlader albummet, og det slettes fra denne telefon. Dine transaktioner bevares under dine egne kategorier, og de andre beholder albummet og regningerne. Arkivér det i stedet, hvis du vil blive i det.',
+      'Du forlader gruppen, og den slettes fra denne telefon. Dine transaktioner bevares under dine egne kategorier, og de andre beholder gruppen og regningerne. Arkivér den i stedet, hvis du vil blive i den.',
     delete_body_owner:
       'Det afslutter også albummet for alle: De andre beholder det under Arkiveret, som det er nu, og ingen kan ændre regningerne. Dine transaktioner bevares under dine egne kategorier. Arkivér det i stedet, hvis det skal fortsætte.',
     delete_body_ended:
-      'Det slettes fra denne telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder albummet.',
-    deleting: 'Sletter album…',
+      'Den slettes fra denne telefon, og dine transaktioner kommer tilbage under deres egne kategorier. De andre beholder gruppen.',
     cover_permission_title: 'Adgang til fotos kræves',
     cover_permission_body: 'Tillad adgang til fotos for at vælge et forsidebillede.',
     people: {
@@ -3079,25 +3118,35 @@ const da = {
       left: 'Forlod',
       unnamed: 'Ven',
       name_taken: 'En person her har allerede det navn.',
-      remove_joined_title: 'Fjern {{name}} fra albummet?',
+      remove_joined_title: 'Fjern {{name}} fra gruppen?',
       remove_joined_message:
-        'De får ikke længere albummets regninger. De regninger, de står på, bliver.',
+        'De får ikke længere gruppens regninger. De regninger, de står på, bliver.',
     },
     share: {
-      row: 'Del med venner',
-      caption: 'Alle ser regningerne, og hvem der skylder hvem.',
       link_note: 'Virker i 24 timer. Alle med linket kan deltage.',
-      leave: 'Forlad album',
+      leave: 'Forlad gruppe',
       leave_title: 'Forlad {{name}}?',
       leave_message:
-        'Det flyttes til Arkiveret og opdateres ikke længere. Du beholder dine transaktioner, og de andre beholder albummet og regningerne.',
-      end: 'Afslut album',
+        'Den flyttes til Arkiveret og opdateres ikke længere. Du beholder dine transaktioner, og de andre beholder gruppen og regningerne.',
+      end: 'Afslut gruppe',
       end_title: 'Afslut {{name}} for alle?',
       end_message:
-        'Ingen kan længere tilføje eller ændre regningerne. Alle beholder albummet under Arkiveret med deres transaktioner og saldi, som de er.',
-      limit: 'Du kan dele op til {{max}} album ad gangen.',
-      full: 'Op til {{max}} personer kan deltage i et album.',
-      sign_in: 'Log ind for at dele dette album.',
+        'Ingen kan længere tilføje eller ændre regningerne. Alle beholder gruppen under Arkiveret med deres transaktioner og saldi, som de er.',
+      limit: 'Du kan have op til {{max}} grupper ad gangen.',
+      full: 'Op til {{max}} personer kan deltage i en gruppe.',
+    },
+    groups: {
+      create_title: 'Ny gruppe',
+      name_label: 'Gruppenavn',
+      name_placeholder: 'f.eks. Bali med venner',
+      empty_title: 'Ingen grupper endnu',
+      empty_message:
+        'Del en rejse med venner. Alle tilføjer regninger og ser, hvem der skylder hvem.',
+      sign_in: 'Log ind for at oprette en gruppe.',
+      delete_title: 'Slet gruppe?',
+      delete_body:
+        'Dine transaktioner bevares og kommer tilbage under deres egne kategorier. Arkivér gruppen i stedet, hvis du vil beholde den, som den er.',
+      deleting: 'Sletter gruppe…',
     },
     archive: {
       action: 'Arkivér',
@@ -3108,7 +3157,7 @@ const da = {
     ended: {
       label: 'Ikke længere delt',
       title: 'Ikke længere delt',
-      body: 'Du forlod albummet, delingen sluttede, eller du loggede ud. Det bevares, som det var, med dine transaktioner, og opdateres ikke længere. Log ind igen eller deltag igen for at få det tilbage.',
+      body: 'Du forlod gruppen, den blev afsluttet, eller du loggede ud. Den bevares, som den var, med dine transaktioner, og opdateres ikke længere. Log ind igen eller deltag igen for at få den tilbage.',
     },
     balances: {
       tab: 'Mellemværender',
@@ -3127,19 +3176,19 @@ const da = {
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
     join: {
-      title: 'Delt album',
-      own: 'Dette er et af dine egne album.',
-      already: 'Du er allerede med i dette album.',
-      main_shared: 'Dit hovedregnskab er delt, så det kan ikke rumme et delt album.',
-      unavailable: 'Delte album er endnu ikke tilgængelige i denne version.',
-      full: 'Dette album er fuldt. Bed ejeren om at gøre plads.',
+      title: 'Gruppe',
+      own: 'Dette er en af dine egne grupper.',
+      already: 'Du er allerede med i denne gruppe.',
+      main_shared: 'Dit hovedregnskab er delt, så det kan ikke rumme en gruppe.',
+      unavailable: 'Grupper er endnu ikke tilgængelige i denne version.',
+      full: 'Denne gruppe er fuld. Bed ejeren om at gøre plads.',
     },
     bill: {
-      delete_shared: 'Regningen er i et delt album. Sletter du den, fjernes den for alle.',
+      delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
-        'Regningen er i et delt album og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',
-      remove_shared: 'Regningen er i et delt album. Den fjernes for alle andre.',
-      shared_album: 'Delt album',
+        'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',
+      remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
+      shared_album: 'Gruppe',
       paid_total: '{{name}} betalte {{amount}}',
       you_paid_total: 'Du betalte {{amount}}',
       borrowed_tag: 'Du lånte',
@@ -3150,9 +3199,9 @@ const da = {
         'Betalingerne bliver stående. Bliver en andel mindre end det, der allerede er betalt, skal forskellen betales tilbage.',
     },
     write: {
-      not_member: 'Du er ikke længere med i albummet, så du kan ikke ændre det.',
-      signed_out: 'Log ind igen for at ændre albummet.',
-      failed: 'Ændringen i albummet kunne ikke gemmes. Prøv igen.',
+      not_member: 'Du er ikke længere med i gruppen, så du kan ikke ændre den.',
+      signed_out: 'Log ind igen for at ændre gruppen.',
+      failed: 'Ændringen i gruppen kunne ikke gemmes. Prøv igen.',
       debt_changed:
         'Denne gæld er ændret, siden du åbnede den, så intet blev registreret. Se på den igen.',
     },
@@ -3160,9 +3209,9 @@ const da = {
     category_list: {
       title: 'Kategorier',
       edit: 'Rediger kategorier',
-      info: 'Alle i dette album sorterer deres regninger under disse kategorier, i appen og på nettet. En ændring, du laver her, når ud til dem alle. Fjerner du en, flyttes dens regninger til {{other}}.',
+      info: 'Alle i denne gruppe sorterer deres regninger under disse kategorier, i appen og på nettet. En ændring, du laver her, når ud til dem alle. Fjerner du en, flyttes dens regninger til {{other}}.',
       limit: 'Et album kan have op til {{count}} kategorier.',
-      remove_body: 'Dens regninger flyttes til {{other}} for alle i dette album.',
+      remove_body: 'Dens regninger flyttes til {{other}} for alle i denne gruppe.',
     },
     categories: {
       food: 'Mad',
@@ -3200,9 +3249,9 @@ const da = {
       paid_even: '{{from}} betalte {{to}} {{money}} for at gå lige op',
       undid_payment: '{{actor}} fortrød, at {{from}} betalte {{to}} {{money}}',
       undid_own_payment: '{{actor}} fortrød sin betaling til {{to}} på {{money}}',
-      joined: '{{name}} kom med i albummet',
-      started: '{{name}} oprettede albummet',
-      left: '{{name}} forlod albummet',
+      joined: '{{name}} kom med i gruppen',
+      started: '{{name}} oprettede gruppen',
+      left: '{{name}} forlod gruppen',
       renamed_member: '{{before}} hedder nu {{after}}',
       simplify_on: '{{actor}} slog Forenkl gruppens gæld til',
       simplify_off: '{{actor}} slog Forenkl gruppens gæld fra',
@@ -3364,6 +3413,7 @@ const da = {
     count_as_expense_hint:
       'Fra: refunderbare udgifter og deres tilbagebetalinger holdes ude af udgiftstallene.',
     pending_title: 'Venter på at komme tilbage',
+    export_label: 'Eksportér ventende krav som regneark',
     settled_title: 'Betalt tilbage',
     settings_title: 'Indstillinger for refusion',
     empty_title: 'Intet at kræve tilbage',
@@ -3380,6 +3430,771 @@ const da = {
     options_title: 'Indstillinger for postering',
     untitled: 'Udgift',
     no_account: 'Tilføj en konto først',
+  },
+  tax_relief: {
+    title: 'Skattefradrag',
+    tile_label: 'Skattefradrag',
+    subtitle:
+      'Hold styr på, hvad du kan fradrage på din selvangivelse, knyt udgifterne til hvert fradrag og gem kvitteringerne.',
+    proposed_badge: 'Foreslået',
+    proposed_info: 'Ændringerne for {{year}} er endnu ikke lov. Beløbene kan ændre sig.',
+    empty_title: 'Betal mindre skat i år',
+    empty_message:
+      'Opret en profil til din selvangivelse, og knyt derefter de udgifter, du kan fradrage.',
+    create_profile: 'Opret en profil',
+    new_profile: 'Ny profil',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Skatteprofiler',
+    edit_answers: 'Rediger svar',
+    delete_profile: 'Slet profil',
+    delete_title: 'Slet denne profil?',
+    delete_message: 'Dens fradrag fjernes også. Dine transaktioner bliver.',
+    unsupported_profile: 'Denne profil kræver en nyere version af appen.',
+    more_actions: 'Mere',
+    hero: {
+      refund: 'Anslået tilbagebetaling',
+      tax: 'Anslået skat',
+      balance: 'Anslået restskat',
+      even: 'Ikke mere at betale',
+      detail: 'Skat at betale {{payable}} · Allerede betalt {{paid}}',
+      chargeable_detail: 'Skattepligtig indkomst {{chargeable}}',
+      tax_saved: 'Sparet skat',
+      add_income: 'Tilføj din indkomst for at se din tilbagebetaling.',
+      add_income_tax: 'Tilføj din indkomst for at se din anslåede skat.',
+      add_income_action: 'Tilføj indkomst',
+      locked: 'Se din anslåede tilbagebetaling med Pro.',
+      locked_tax: 'Se din anslåede skat med Pro.',
+      unlock: 'Lås op',
+      claimed: 'Fradraget',
+    },
+    receipts_nudge_one: '1 fradrag mangler en kvittering',
+    receipts_nudge: '{{count}} fradrag mangler en kvittering',
+    snap_now: 'Tag billede nu',
+    receipt: 'Kvittering',
+    section: {
+      automatic: 'Automatisk',
+      spending: 'Dine udgifter',
+      statements: 'Kontoudtog & indbetalinger',
+      business: 'Erhverv & udlejning',
+      adjustments: 'Gaver & zakat',
+      sg_adjustments: 'Gaver & nedslag',
+    },
+    automatic_badge: 'Automatisk',
+    full_badge: 'Fuld',
+    add: 'Tilføj',
+    item_count: '{{count}} poster',
+    item_count_one: '1 post',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Tjekliste til indberetning · Form {{form}}',
+    income_row: 'Indkomst & betalt skat',
+    due: 'Frist {{date}}',
+    line: {
+      of_cap: '{{used}} af {{cap}}',
+      left: '{{amount}} tilbage',
+      saves: 'værd omkring {{amount}} i skat',
+      limit_reached: 'Grænsen er nået',
+      shared_limit: 'Deler en grænse på {{cap}} med relaterede fradrag.',
+      total: 'I alt {{amount}}',
+      claimed: 'Fradraget',
+      add_transactions: 'Tilføj transaktioner',
+      add_amount: 'Tilføj beløb',
+      no_claims: 'Intet fradraget endnu',
+      automatic_hint: 'Dine svar giver dig dette fradrag. Du skal ikke gøre noget.',
+      statement_hint:
+        'Ingen kvittering nødvendig. Brug tallet fra dit kontoudtog eller din EA form.',
+      sg_statement_hint:
+        'Ingen kvittering nødvendig. Brug tallet fra din IR8A, dit CPF-udtog eller dit kontoudtog.',
+      unconverted: 'Ikke i {{currency}}. Angiv det fradragne beløb.',
+      part_claimed: 'Delvist fradraget',
+      open_transaction: 'Åbn transaktion',
+      claim_part: 'Fradrag en del af den',
+      claim_all: 'Fradrag hele beløbet',
+      edit_amount: 'Rediger beløb',
+      remove: 'Fjern',
+      remove_title: 'Fjern dette fradrag?',
+      remove_message: 'Transaktionen bliver. Den tæller bare ikke længere med her.',
+      amount_title: 'Fradraget beløb',
+      amount_label: 'Beløb i {{currency}}',
+      description_label: 'Beskrivelse',
+      description_placeholder: 'f.eks. EPF-udtog',
+      sg_description_placeholder: 'f.eks. CPF-udtog',
+      deduction_multiplier: '{{percent}}% skattefradrag: {{amount}}',
+      once_two_years:
+        'Kan fradrages én gang hvert andet år. Spring over, hvis du tog det sidste år.',
+      once_in_window: 'Nogle af disse kan kun fradrages én gang over nogle få år.',
+      three_years: 'I tre år i træk fra det første år, du betaler renter.',
+    },
+    picker: {
+      title: 'Føj til {{line}}',
+      empty: 'Ingen transaktioner i {{year}} endnu.',
+      save: 'Gem',
+      selected: '{{count}} valgt',
+      free_left: '{{count}} af {{limit}} gratis fradrag tilbage',
+    },
+    income: {
+      title: 'Indkomst & betalt skat',
+      prefilled: 'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din EA form.',
+      sg_prefilled:
+        'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din IR8A eller myTax Portal.',
+      ea_hint: 'Brug tallene på din EA form og dine LHDN-udtog.',
+      sg_hint: 'Brug tallene på din IR8A og dine IRAS-udtog.',
+      employment: 'Ansættelse',
+      salary: 'Løn, bonus & tillæg',
+      pcb: 'Indeholdt PCB / MTD',
+      business: 'Erhverv',
+      business_income: 'Erhvervsindkomst',
+      business_expenses: 'Erhvervsudgifter',
+      net_business: 'Nettoerhvervsindkomst',
+      rental: 'Udlejning',
+      rental_income: 'Lejeindtægter',
+      rental_expenses: 'Udlejningsudgifter',
+      net_rental: 'Nettolejeindtægter',
+      other: 'Andet',
+      other_income: 'Anden skattepligtig indkomst',
+      other_info:
+        'Royalties, renter, der ikke er skattefrie, og anden skattepligtig indkomst. Udelad malaysisk udbytte: det er skattefrit op til RM100,000 og beskattes med 2% over det. Bankrenter er skattefrie.',
+      sg_other_info:
+        'Royalties, skattepligtige renter, livrenter og anden skattepligtig indkomst. Udelad singaporeansk one-tier selskabsudbytte og bankrenter fra godkendte banker: de er skattefrie.',
+      instalments: 'Betalte CP500-rater',
+      sg_paid: 'Allerede betalt skat / GIRO',
+      estimate: 'Overslag',
+      total_income: 'Samlet indkomst',
+      donations: 'Gaver',
+      reliefs: 'Fradrag',
+      reliefs_capped: 'Fradrag (loft på {{cap}})',
+      chargeable: 'Skattepligtig indkomst',
+      tax: 'Skat',
+      rebates: 'Nedslag & zakat',
+      sg_rebates: 'Nedslag',
+      already_paid: 'Allerede betalt',
+      balance_to_pay: 'Restskat',
+      refund: 'Tilbagebetaling',
+      entries: '{{count}} poster',
+      save: 'Gem',
+      add_pcb: 'Tilføj den PCB, der er trukket fra din løn, for at se din tilbagebetaling.',
+      spouse_income: 'Ægtefællens indkomst',
+      spouse_income_info: 'Fælles beskatning lægger din ægtefælles indkomst til din.',
+    },
+    filing: {
+      title: 'Tjekliste til indberetning',
+      form_be: 'Form BE: bosiddende uden erhvervsindkomst',
+      form_b: 'Form B: bosiddende med erhvervsindkomst',
+      sg_form_b1: 'Form B1: bosiddende uden indkomst som selvstændig',
+      sg_form_b: 'Form B: selvstændig bosiddende',
+      due: 'Indberet senest {{date}}',
+      grace: 'e-Filing er som regel tilladt til {{date}}.',
+      deadlines: 'Hvis LHDN har sendt dig en CP500',
+      cp500_instalment: 'CP500-rate {{n}} af 6',
+      cp502_first: 'Første ændring af CP500 (CP502), hvis du må ændre to gange',
+      cp502_second: 'Sidste dag til at ændre CP500 (CP502)',
+      gather: 'Det skal du samle',
+      copy_summary: 'Kopier oversigt',
+      copied: 'Oversigt kopieret',
+      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_reliefs: 'Fradrag',
+      summary_other: 'Indkomst, gaver og zakat',
+      sg_summary_other: 'Indkomst, gaver og nedslag',
+      summary_total: 'Fradrag i alt',
+      summary_footer: 'Overslag fra Money2Time. Tjek det mod din EA form og dine kontoudtog.',
+      sg_summary_footer: 'Overslag fra Money2Time. Tjek det mod din IR8A og dine IRAS-udtog.',
+      disclaimer:
+        'Kun overslag, efter LHDN-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.',
+      sg_disclaimer:
+        'Kun overslag, efter IRAS-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.',
+      filed_on: 'Indberettet {{date}}',
+      how_to_file: 'Sådan indberetter du',
+      open_site: 'Åbn {{site}}',
+      mark_filed: 'Markér som indberettet',
+      mark_unfiled: 'Markér som endnu ikke indberettet',
+    },
+    checklist: {
+      ea_form:
+        'EA form (EC for statsansatte) for {{year}} fra hver arbejdsgiver: løn, PCB, EPF og SOCSO.',
+      statements: 'Årsudtog for EPF, forsikring, PRS og SSPN.',
+      business_records:
+        'Regnskab over erhvervets indtægter og udgifter, med kvitteringer og fakturaer.',
+      rental:
+        'Lejekontrakter, modtagen leje og kvitteringer for ejendomsskat, grundleje, forsikring, lånerenter og reparationer.',
+      dividends: 'Udbyttebeviser. Udbytte over RM100,000 om året beskattes med 2%.',
+      spouse_claimed:
+        'Du fradrager for ægtefælle: gem vielsesattesten og din ægtefælles oplysninger.',
+      spouse_separate:
+        'Aftal med din ægtefælle, hvem der fradrager hvert barn, børnepasning og SSPN.',
+      mtd_final:
+        'Med én arbejdsgiver hele året kan PCB være din endelige skat, hvis du ikke indberetter. Fradrag disse via din arbejdsgiver (Form TP1), eller indberet for at få dem og en eventuel tilbagebetaling.',
+      e_invoice: 'Kvitteringer er nok til at fradrage. Du behøver ikke en e-faktura.',
+      keep_records: 'Gem kvitteringer og kontoudtog i 7 år efter det år, du indberetter.',
+      sg_ir8a:
+        'IR8A-skema for {{year}}, eller tjek at din arbejdsgiver er med i IRAS Auto-Inclusion Scheme (AIS).',
+      sg_cpf_srs:
+        'Årlige CPF-udtog (obligatoriske indbetalinger og kontante indskud) og SRS-udtog fra din bank.',
+      sg_srs_insurance:
+        'SRS-indbetalingsudtog fra din bank og opgørelse over livsforsikringspræmier.',
+      sg_business:
+        'Regnskab over erhvervets indtægter og udgifter (2-linjers eller 4-linjers opgørelse) og dokumentation for obligatorisk MediSave.',
+      sg_rental:
+        'Lejekontrakter, modtagen leje og enten opgørelser over realkreditrenter (til IRASs 15% skønsmæssige udgiftsmulighed) eller alle kvitteringer for faktiske udgifter.',
+      sg_investments:
+        'Tjek om udbytte eller renter er skattepligtige. Singaporeansk one-tier udbytte og godkendte bankrenter er skattefrie.',
+      sg_spouse_split:
+        'Aftal med din ægtefælle, hvordan I fordeler Qualifying Child Relief, Parent Relief og Parenthood Tax Rebate.',
+      sg_nfs:
+        'Tjek om IRAS har sat dig på No-Filing Service (NFS). Hvis ja, så gennemgå dine forudfyldte fradrag og gaver på myTax Portal, og indberet kun hvis noget skal rettes.',
+      sg_donations:
+        'Oplys dit NRIC eller FIN, når du giver til en godkendt IPC, så dit 250% skattefradrag bliver inkluderet automatisk.',
+      sg_keep_records:
+        'Gem kvitteringer og bilag i 5 år fra det relevante Year of Assessment (YA).',
+    },
+    setup: {
+      title: 'Ny skatteprofil',
+      step: '{{current}} af {{total}}',
+      continue: 'Fortsæt',
+      back: 'Tilbage',
+      create: 'Opret profil',
+      save: 'Gem svar',
+      country_title: 'Hvor indberetter du din skat?',
+      country_subtitle: 'Hver profil er én selvangivelse for ét år.',
+      search_countries: 'Søg efter lande',
+      supported: 'Understøttet',
+      other_country: 'Andet land',
+      unsupported_title: '{{country}} understøttes ikke endnu',
+      unsupported_body: 'Fortæl os det på Discord, så prioriterer vi det.',
+      request_discord: 'Bed om det på Discord',
+      year_title: 'Hvilket år?',
+      year_hint: 'Indkomst fra {{year}}, indberettet i {{next}}',
+      year_taken: 'Du har allerede en profil med navnet {{name}} for {{year}}.',
+      name_label: 'Hvis selvangivelse er det?',
+      name_placeholder: 'Mig',
+      default_name: 'Mig',
+      about_title: 'Om dig',
+      about_subtitle: 'Vi bruger det til at vælge de fradrag, du kan få.',
+      resident_q: 'Har du boet i Malaysia det meste af {{year}}?',
+      resident_info:
+        '182 dage eller mere tæller. Kortere ophold kan også tælle, når de hænger sammen med årene før eller efter.',
+      yes: 'Ja',
+      no: 'Nej',
+      marital_q: 'Civilstand',
+      single: 'Single',
+      married: 'Gift',
+      divorced: 'Skilt',
+      widowed: 'Enke/enkemand',
+      oku_q: 'Har du et OKU-kort?',
+      oku_info: 'Et OKU-kort fra JKM (socialforvaltningen).',
+      income_q: 'Hvordan tjener du penge?',
+      income_salary: 'Løn',
+      income_business: 'Erhverv eller freelance',
+      income_rental: 'Udlejning',
+      income_investment: 'Udbytte & renter',
+      form_hint: 'Du indberetter Form {{form}}. Frist {{date}}.',
+      family_title: 'Din familie',
+      family_subtitle: 'Fradrag for ægtefælle og børn kommer fra disse svar.',
+      spouse_income_q: 'Har din ægtefælle indkomst?',
+      spouse_none: 'Ingen indkomst',
+      spouse_has: 'Har indkomst',
+      assessment_q: 'Hvordan indberetter I?',
+      assessment_separate: 'Hver for sig',
+      assessment_joint: 'Sammen',
+      assessment_info:
+        'Fælles beskatning samler begge indkomster i én selvangivelse i den ene ægtefælles navn. Den ægtefælle får så fradraget for ægtefælle.',
+      spouse_oku_q: 'Har din ægtefælle et OKU-kort?',
+      alimony_q: 'Betaler du underholdsbidrag til en tidligere hustru?',
+      alimony_info: 'Efter en formel aftale eller kendelse. Frivillige betalinger tæller ikke.',
+      children_q: 'Børn du fradrager for',
+      children_info:
+        'Tæl hvert barn én gang, i den gruppe der passer. Et barn med indkomst over fradraget tæller ikke.',
+      child_under18: 'Under 18',
+      child_pre_u: '18+ i A-Level eller matriculation',
+      child_higher: '18+ på diplom eller universitet (universitet, hvis i udlandet)',
+      child_disabled: 'Med handicap',
+      child_disabled_studying: 'Med handicap, på diplom eller universitet',
+      youngest_q: 'Dit yngste barns alder',
+      youngest_upTo2: '2 eller yngre',
+      youngest_upTo12: '3 til 12',
+      youngest_upTo18: '13 til 18',
+      youngest_older: 'Over 18',
+      half_share_q: 'Fradrager en anden, fx en tidligere ægtefælle, også disse børn?',
+      half_share_info: 'Så får I hver halvdelen af børnefradraget.',
+      more_title: 'Et par ting mere',
+      more_subtitle: 'Det giver fradrag, som mange overser.',
+      parents_q: 'Betaler du for forældre eller bedsteforældre, der bor i Malaysia?',
+      home_q: 'Malaysisk statsborger, der har købt et første hjem i 2025 til 2027?',
+      home_none: 'Nej',
+      home_upTo500k: 'Ja, op til RM500k',
+      home_upTo750k: 'Ja, RM500k til RM750k',
+      zakat_q: 'Betaler du zakat eller fitrah?',
+      review_title: 'Klar',
+      review_subtitle: 'Det dækker denne profil.',
+      review_form: 'Form {{form}}, frist {{date}}',
+      review_automatic: 'Automatiske fradrag',
+      review_edit: 'Du kan altid ændre disse svar.',
+      non_resident:
+        'Ikke-bosiddende betaler en fast skat på 30% og kan ikke få fradrag, så der er intet at følge.',
+      sg_resident_q: 'Var du skattemæssigt bosiddende i Singapore i {{year}}?',
+      sg_resident_info:
+        'Singaporeanske statsborgere og PR, der normalt bor i Singapore, eller udlændinge, der opholdt sig eller arbejdede i Singapore mindst 183 dage i {{year}}.',
+      sg_citizenship_q: 'Opholdsstatus',
+      sg_citizenship_info:
+        'Bestemmer ret til CPF og din SRS-grænse (S$15,300 for statsborgere og PR, S$35,700 for udlændinge).',
+      sg_citizen_pr: 'Statsborger / PR',
+      sg_foreigner: 'Udlænding',
+      sg_age_q: 'Din alder pr. 31. dec. {{year}}',
+      sg_age_info:
+        'Bestemmer dit Earned Income Relief (S$1,000 under 55, S$6,000 for 55 til 59, S$8,000 for 60 og derover).',
+      sg_age_under55: 'Under 55',
+      sg_age_55to59: '55 til 59',
+      sg_age_60plus: '60 eller derover',
+      sg_disabled_q: 'Har du et fysisk eller psykisk handicap?',
+      sg_disabled_info:
+        'Giver højere Earned Income Relief (S$4,000 under 55, S$10,000 for 55 til 59, S$12,000 for 60 og derover).',
+      sg_non_resident:
+        'Ikke-bosiddende kan ikke få personfradrag. Lønindkomst beskattes med 15% eller satser for bosiddende (alt efter hvad der er højest), og anden indkomst med 24%.',
+      sg_spouse_q: 'Forsørger du en ægtefælle med en indkomst på S$8,000 eller derunder?',
+      sg_spouse_info:
+        'Din ægtefælle boede sammen med eller blev forsørget af dig med en årlig indkomst på højst S$8,000 (ingen indkomstgrænse ved handicap).',
+      sg_spouse_none: 'Nej',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Med handicap (S$5,500)',
+      sg_children_info:
+        'Tæl hvert ugift barn under 16 eller under fuldtidsuddannelse med en årlig indkomst på S$8,000 eller derunder, eller ethvert ugift barn med handicap.',
+      sg_child_qualifying: 'Berettiget barn (S$4,000)',
+      sg_child_disabled: 'Barn med handicap (S$7,500)',
+      sg_half_share_q: 'Deler du børnefradraget ligeligt med din ægtefælle?',
+      sg_half_share_info:
+        'Ægtefæller kan dele Qualifying eller Handicapped Child Relief. Vælg Ja for at tælle halvdelen med her.',
+      sg_wmcr_q: 'Er du en arbejdende mor, der kræver WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief er for gifte, skilte eller efterlevende arbejdende mødre med børn med singaporeansk statsborgerskab.',
+      sg_wmcr_children_q: 'Børn med singaporeansk statsborgerskab til WMCR',
+      sg_wmcr_children_info:
+        'Børn født eller adopteret før 1. jan. 2024 bruger 15%, 20% eller 25% af din arbejdsindkomst. Fra 1. jan. 2024 gælder faste beløb: S$8,000, S$10,000 eller S$12,000.',
+      sg_wmcr_pre2024: 'Født før 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Født fra 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Passer en forælder eller bedsteforælder dit barn?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): din forælder, bedsteforælder, svigerforælder eller ægtefælles bedsteforælder i Singapore passer et barn med singaporeansk statsborgerskab på 12 år eller derunder (eller med handicap) og tjente S$8,000 eller mindre.',
+      sg_ptr_q: 'Har du en saldo på Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Engangsskattefradrag (PTR) for børn med singaporeansk statsborgerskab (S$5,000 for 1., S$10,000 for 2., S$20,000 for 3.+). Ubrugt saldo overføres fremad.',
+      sg_more_title: 'Forældre, NS & mere',
+      sg_parents_q: 'Forældre eller bedsteforældre du forsørger (op til 2)',
+      sg_parents_info:
+        'Forældre, svigerforældre, bedsteforældre eller ægtefælles bedsteforældre bosat i Singapore, 55+ år med indkomst på S$8,000 eller derunder, eller med handicap. Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      sg_parent_staying: 'Bor hos dig (S$9,000)',
+      sg_parent_not_staying: 'Bor ikke hos dig (S$5,500)',
+      sg_parent_staying_disabled: 'Bor hos dig, handicap (S$14,000)',
+      sg_parent_not_staying_disabled: 'Bor ikke hos dig, handicap (S$10,000)',
+      sg_siblings_q: 'Søskende med handicap, du forsørger',
+      sg_siblings_info:
+        'Fysisk eller psykisk handicappede søskende eller svigerinder og svogre, der bor i Singapore (S$5,500 hver). Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      sg_siblings_label: 'Søskende med handicap (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Selv)',
+      sg_nsman_self_info:
+        'Gives automatisk af IRAS ud fra oplysninger fra MINDEF, SPF eller SCDF alt efter, om du udførte NS-aktiviteter i det foregående arbejdsår. Kan ikke kombineres med NSman Wife- eller Parent-fradrag.',
+      sg_nsman_none: 'Ingen',
+      sg_nsman_general_no_activity: 'Ingen NS-aktivitet (S$1,500)',
+      sg_nsman_general_active: 'Udførte NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, ingen aktivitet (S$3,500)',
+      sg_nsman_kah_active: 'KAH, udførte NS (S$5,000)',
+      sg_nsman_family_q: 'NSman-hustru eller -forældrefradrag',
+      sg_nsman_family_info:
+        'S$750 til hustruen eller en forælder med singaporeansk statsborgerskab til en berettiget NSman. Hvis du opfylder begge dele, giver IRAS S$750 én gang.',
+      sg_nsman_family_none: 'Ingen',
+      sg_nsman_family_wife: 'NSman-hustru (S$750)',
+      sg_nsman_family_parent: 'NSman-forælder (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Medicinsk',
+        info: 'Disse medicinske fradrag deler én grænse på {{cap}}. Hvert har også sin egen grænse inden for den.',
+      },
+      epf_life: {
+        title: 'EPF & livsforsikring',
+        info: 'EPF og livsforsikring eller takaful deler én grænse på {{cap}}, hver med sin egen grænse inden for den.',
+      },
+      education: {
+        title: 'Uddannelse',
+        info: 'Uddannelsesgebyrer og kurser deler én grænse på {{cap}}.',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Udgifter til sport deler én grænse på {{cap}}.',
+      },
+      parents: {
+        title: 'Forældre',
+        info: 'Dine forældres udgifter til læge og pleje deler én grænse på {{cap}}. Sundhedstjek og vacciner tæller op til deres egen grænse inden for den.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Person',
+        info: 'Alle bosiddende personer får dette. Du skal ikke gøre noget.',
+      },
+      disabled_self: {
+        title: 'Person med handicap',
+        info: 'For en person registreret som OKU hos JKM. Gem dit OKU-kort.',
+      },
+      spouse: {
+        title: 'Ægtefælle',
+        info: 'For en ægtefælle uden indkomst, eller når I indberetter sammen. Ikke hvis din ægtefælle tjente over RM4,000 i udlandet (medmindre din ægtefælle har et handicap).',
+      },
+      alimony: {
+        title: 'Underholdsbidrag til tidligere hustru',
+        info: 'Det, du har betalt efter en formel aftale eller kendelse. Deler en grænse med fradraget for ægtefælle, så det tæller kun, når du ikke fradrager det.',
+        examples: 'Kendelse · Skilsmisseaftale',
+      },
+      disabled_spouse: {
+        title: 'Ægtefælle med handicap',
+        info: 'Oven i fradraget for ægtefælle, for en ægtefælle registreret som OKU hos JKM.',
+      },
+      children: {
+        title: 'Børn',
+        info: 'Et beløb pr. barn, efter alder, uddannelse og handicap. Hvert barn fradrages af én forælder, eller med halvdelen hver, når skilte forældre deler udgifterne.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Dine EPF-indbetalinger, obligatoriske eller frivillige, fra dit EPF-udtog eller din EA form. Deler en grænse med livsforsikring.',
+        examples: 'EA form · EPF-udtog · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Livsforsikring & takaful',
+        info: 'Præmier for livsforsikring eller familie-takaful for dig, din ægtefælle eller dit barn, og frivillige EPF-indskud ud over grænsen for EPF-linjen. Deler en grænse med EPF.',
+        examples: 'Livspolice · Familie-takaful · Frivilligt EPF-indskud',
+      },
+      prs: {
+        title: 'Privat pensionsordning',
+        info: 'Indbetalinger til en godkendt PRS eller udskudt livrente, fra din udbyders årsudtog.',
+        examples: 'PRS · Udskudt livrente',
+      },
+      edu_med_insurance: {
+        title: 'Uddannelses- & sygeforsikring',
+        info: 'Præmier for uddannelses- eller sygeforsikring for dig, din ægtefælle eller dit barn. Rejseforsikring tæller ikke.',
+        examples: 'Sundhedskort · Uddannelsespolice',
+      },
+      socso: {
+        title: 'SOCSO & EIS',
+        info: 'Dine SOCSO- (PERKESO) og EIS-bidrag, på din EA form eller lønsedler.',
+        examples: 'EA form · Lønsedler',
+      },
+      lindung: {
+        title: 'Frivillig PERKESO LINDUNG',
+        info: 'Bidrag til en frivillig PERKESO LINDUNG-ordning, oven i SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'SSPN-opsparing',
+        info: 'Nettoindskud i SSPN til dit barns uddannelse: indskud i året minus hævninger. Hævninger til dit barns videregående uddannelse tæller ikke. Kun den, der indbetaler, kan fradrage.',
+        examples: 'SSPN-udtog',
+      },
+      medical_serious: {
+        title: 'Alvorlig sygdom',
+        info: 'Behandling af en alvorlig sygdom hos dig, din ægtefælle eller dit barn, med lægeattest. Medicinske fradrag deler én grænse.',
+        examples: 'Kræft · Hjertesygdom · Nyresvigt · Blodprop i hjernen',
+      },
+      fertility: {
+        title: 'Fertilitetsbehandling',
+        info: 'Fertilitetsbehandling for dig eller din ægtefælle. Deler den medicinske grænse.',
+        examples: 'IVF · IUI · Konsultationer',
+      },
+      vaccination: {
+        title: 'Vaccination',
+        info: 'Vacciner registreret hos NPRA til dig, din ægtefælle eller dit barn. Deler den medicinske grænse.',
+        examples: 'Influenza · HPV · Hepatitis · Pneumokok',
+      },
+      dental: {
+        title: 'Tandlæge',
+        info: 'Tandundersøgelser og behandling hos en registreret tandlæge for dig, din ægtefælle eller dit barn. Deler den medicinske grænse.',
+        examples: 'Eftersyn · Tandrens · Fyldninger · Tandbøjle',
+      },
+      checkup: {
+        title: 'Sundhedstjek & mental sundhed',
+        info: 'Fulde sundhedstjek, sygdomsscreening, selvtest og samtaler om mental sundhed. Deler den medicinske grænse.',
+        examples: 'Sundhedsscreening · Blodprøve · Selvtest · Rådgivning',
+      },
+      learning_disability: {
+        title: 'Indlæringsvanskeligheder (barn)',
+        info: 'Diagnose, tidlig indsats og genoptræning i Malaysia for et barn på 18 år eller yngre. Deler den medicinske grænse.',
+        examples: 'Autisme · ADHD · Talepædagogik · Ergoterapi',
+      },
+      postnatal: {
+        title: 'Barselspleje',
+        info: 'Barselspleje på et registreret center eller hos en autoriseret udbyder. Deler den medicinske grænse.',
+        examples: 'Barselscenter · Barselspleje',
+      },
+      breastfeeding: {
+        title: 'Udstyr til amning',
+        info: 'For en arbejdende mor med et barn på 2 år eller yngre: brystpumpe, kølepakker, mælkeopbevaring og en køletaske. Ikke hvis I indberetter sammen i din mands navn.',
+        examples: 'Brystpumpe · Kølepakker · Mælkeposer · Køletaske',
+      },
+      breastfeeding_medical: {
+        title: 'Udstyr til amning',
+        info: 'For et barn på 2 år eller yngre: brystpumpe, kølepakker, mælkeopbevaring og en køletaske. Tæller hvert år, inden for den medicinske grænse.',
+        examples: 'Brystpumpe · Kølepakker · Mælkeposer · Køletaske',
+      },
+      parents_medical: {
+        title: 'Forældres medicin & pleje',
+        info: 'Udgifter til læge, tandlæge, særlige behov og plejer i Malaysia for forældre eller bedsteforældre, der bor her, med lægeattest.',
+        examples: 'Behandling · Plejer · Tandlæge · Plejehjem',
+      },
+      parents_medical_2027: {
+        title: 'Forældres medicin & pleje',
+        info: 'Udgifter til læge, tandlæge, særlige behov og plejer i Malaysia for forældre eller bedsteforældre, der bor her. Behandling kræver lægeattest, udgifter til plejer gør ikke.',
+        examples: 'Behandling · Plejer · Tandlæge · Plejehjem',
+      },
+      parents_checkup: {
+        title: 'Forældres sundhedstjek & vacciner',
+        info: 'Fulde sundhedstjek og vacciner til dine forældre. Deler forældregrænsen.',
+        examples: 'Sundhedsscreening · Blodprøve · Influenzavaccine',
+      },
+      disability_equipment: {
+        title: 'Hjælpemidler ved handicap',
+        info: 'Grundlæggende hjælpemidler til dig, din ægtefælle, dit barn eller din forælder med handicap, registreret hos JKM. Briller tæller ikke.',
+        examples: 'Kørestol · Høreapparat · Dialysemaskine',
+      },
+      education: {
+        title: 'Uddannelsesgebyrer (dig selv)',
+        info: 'Dine egne gebyrer på en anerkendt institution til kurser i jura, regnskab, islamisk finans, teknik, erhvervsuddannelse, videnskab eller teknologi, eller en kandidat eller PhD i et hvilket som helst fag.',
+        examples: 'Uddannelse · Kandidat · PhD · Fagligt kursus',
+      },
+      education_2027: {
+        title: 'Uddannelsesgebyrer (dig selv)',
+        info: 'Dine egne gebyrer til et hvilket som helst anerkendt kursus, fra certifikat til PhD, i et hvilket som helst fag.',
+        examples: 'Certifikat · Uddannelse · Kandidat · PhD',
+      },
+      upskilling: {
+        title: 'Opkvalificeringskurser',
+        info: 'Opkvalificeringskurser anerkendt af Department of Skills Development (JPK). Deler uddannelsesgrænsen.',
+        examples: 'JPK-kursus · Certificering · Workshop',
+      },
+      education_tvet: {
+        title: 'TVET-programmer',
+        info: 'Anerkendte TVET-programmer for dig eller din ægtefælle. Deler uddannelsesgrænsen.',
+        examples: 'Erhvervscertifikat · Teknisk kursus',
+      },
+      education_course: {
+        title: 'Kurser & lektiehjælp til børn',
+        info: 'Kurser, uddannelse eller undervisning uden relation til dit job for dig eller din ægtefælle, eller dit barns undervisning eller lektiehjælp i STEM, kunst, sprog eller religion. Deler uddannelsesgrænsen.',
+        examples: 'Kort kursus · Sprogkursus · Kodekursus · Lektiehjælp',
+      },
+      lifestyle: {
+        title: 'Livsstil',
+        info: 'For dig, din ægtefælle eller dit barn: bøger og magasiner, en computer, smartphone eller tablet, der ikke bruges erhvervsmæssigt, internetregninger i dit navn og selvudviklingskurser, du deltager i.',
+        examples: 'Bøger · Telefon & computer · Internet · Kurser',
+      },
+      lifestyle_2027: {
+        title: 'Livsstil',
+        info: 'For dig, din ægtefælle eller dit barn: bøger og magasiner, en computer, smartphone eller tablet, der ikke bruges erhvervsmæssigt, internet og abonnementer på AI-apps i dit navn, adoption af et kæledyr fra et licenseret internat og kæledyrsvacciner eller kastration hos en dyrlæge.',
+        examples: 'Bøger · Telefon & computer · Internet · AI-apps · Kæledyr',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Sportsudstyr, leje af baner eller faciliteter, startgebyrer til licenserede konkurrencer, fitnessmedlemskaber og træning for dig og din familie.',
+        examples: 'Fitness · Baneleje · Udstyr · Løbstilmelding',
+      },
+      sports_shoes: {
+        title: 'Sportssko',
+        info: 'Sportssko til dig eller din familie. Deler sportsgrænsen.',
+        examples: 'Løbesko · Banesko',
+      },
+      tourism: {
+        title: 'Turisme i Malaysia',
+        info: 'Entré til attraktioner i Malaysia (museer, forlystelsesparker, zoologiske haver, nationalparker) og kultur- eller kunstprogrammer. Hoteller og pakkerejser tæller ikke.',
+        examples: 'Museum · Forlystelsespark · Zoo · Nationalpark',
+      },
+      childcare: {
+        title: 'Børnepasning',
+        info: 'Gebyrer hos en registreret TASKA eller TADIKA for et barn på 6 år eller yngre, eller en registreret dagpleje eller et overgangscenter for et barn på 12 år eller yngre. Indberetter I hver for sig, kan kun én af jer fradrage.',
+        examples: 'TASKA · TADIKA · Dagpleje · Overgangscenter',
+      },
+      sustainability: {
+        title: 'El-opladning & grønt hjem',
+        info: 'Køb, installation eller leje af en el-lader, eller et abonnement på el-opladning, til din egen bil, en kompostbeholder eller madaffaldskværn og overvågningskamera til hjemmet. Ikke til erhvervsbrug.',
+        examples: 'El-lader · Opladningsabonnement · Kompostbeholder · Hjemmekamera',
+      },
+      home_loan_interest: {
+        title: 'Renter på første boliglån',
+        info: 'For malaysiske statsborgere: renter på lånet til dit første hjem, købt på en aftale underskrevet i 2025 til 2027. Ikke hvis du udlejer det. Brug din banks lånoversigt.',
+        examples: 'Lånoversigt',
+      },
+      business_income: {
+        title: 'Erhvervsindkomst',
+        info: 'Hvad dit erhverv eller freelancearbejde har indtjent i år.',
+        examples: 'Salg · Kundebetalinger · Provisioner',
+      },
+      business_expense: {
+        title: 'Erhvervsudgifter',
+        info: 'Udgifter udelukkende til erhvervet. Private udgifter og anlægsinvesteringer tæller ikke.',
+        examples: 'Materialer · Software · Reklame · Kurér',
+      },
+      rental_income: {
+        title: 'Lejeindtægter',
+        info: 'Leje modtaget i år.',
+        examples: 'Månedlig leje',
+      },
+      rental_expense: {
+        title: 'Udlejningsudgifter',
+        info: 'Ejendomsskat, grundleje, brandforsikring, lånerenter, reparationer og udgifter til at opkræve leje. Udgifter ved første udlejning og renoveringer tæller ikke.',
+        examples: 'Ejendomsskat · Grundleje · Forsikring · Reparationer',
+      },
+      donations: {
+        title: 'Gaver til godkendte organisationer',
+        info: 'Gaver til godkendte velgørende organisationer, godkendte sports- eller nationale projekter og wakaf, med officiel kvittering. Sammen tæller de op til 10% af din indkomst.',
+        examples: 'Godkendt velgørenhed · Wakaf · Sportsorganisation',
+      },
+      donations_government: {
+        title: 'Gaver til staten',
+        info: 'Kontante gaver til den føderale regering, en delstatsregering eller en lokal myndighed, med officiel kvittering. De tæller fuldt ud.',
+        examples: 'Statsfond · Delstatsfond · Kommune',
+      },
+      zakat: {
+        title: 'Zakat & fitrah',
+        info: 'Zakat og fitrah betalt i år trækkes direkte fra selve skatten, op til skatten.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Arbejdsindkomst',
+        info: 'Automatisk fradrag på arbejdsindkomst (ansættelse eller erhverv), efter alder og handicap. Begrænset til din arbejdsindkomst.',
+      },
+      sg_spouse: {
+        title: 'Ægtefælle',
+        info: 'For forsørgelse af en lovformeligt gift ægtefælle, hvis årlige indkomst ikke oversteg S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Ægtefælle (handicap)',
+        info: 'For forsørgelse af en ægtefælle med fysisk eller psykisk handicap. Ingen indkomstgrænse gælder.',
+      },
+      sg_children: {
+        title: 'Berettigede børn & børn med handicap',
+        info: 'S$4,000 pr. berettiget barn (ugift, under 16 eller fuldtidsstuderende, indkomst S$8,000 eller derunder) og S$7,500 pr. barn med handicap. Kan deles med din ægtefælle.',
+      },
+      sg_wmcr: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Fast beløbsfradrag for børn med singaporeansk statsborgerskab født eller adopteret fra 1. jan. 2024: S$8,000 (1.), S$10,000 (2.) og S$12,000 (3.+). Samlet WMCR er begrænset til 100% af din arbejdsindkomst, og samlet QCR/HCR og WMCR er begrænset til S$50,000 pr. barn.',
+      },
+      sg_wmcr_percent: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Procentdel af din arbejdsindkomst for børn med singaporeansk statsborgerskab født eller adopteret før 1. jan. 2024: 15% (1.), 20% (2.), 25% (3.+), op til 100% i alt og S$50,000 pr. barn med QCR/HCR. Tilføj din indkomst for at beregne det.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Arbejdende mors børnefradrag',
+        info: 'Kombinerer procentfradrag (15% / 20% / 25% af arbejdsindkomst) for singaporeanske børn født før 2024 med fast fradrag (S$8,000 / S$10,000 / S$12,000) for børn født fra 2024. Begrænset til 100% af din arbejdsindkomst i alt og S$50,000 pr. barn med QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Bedsteforælder som børnepasser',
+        info: 'S$3,000 til arbejdende mødre, hvis forælder, bedsteforælder, svigerforælder eller ægtefælles bedsteforælder i Singapore passer et barn med singaporeansk statsborgerskab på 12 år eller yngre (eller med handicap) og tjente S$8,000 eller derunder.',
+      },
+      sg_parents: {
+        title: 'Forældrefradrag',
+        info: 'For forsørgelse af op til 2 berettigede forældre, svigerforældre, bedsteforældre eller ægtefælles bedsteforældre bosat i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 ved handicap).',
+      },
+      sg_disabled_siblings: {
+        title: 'Søskendefradrag (handicap)',
+        info: 'S$5,500 for hver fysisk eller psykisk handicappet søskende, svoger eller svigerinde i Singapore, som du forsørger. Hvis de ikke bor hos dig, skal du have brugt mindst S$2,000 på at forsørge dem.',
+      },
+      sg_nsman: {
+        title: 'NSman-fradrag',
+        info: 'Gives automatisk af IRAS fra MINDEF-, SPF- eller SCDF-oplysninger: S$1,500 til S$5,000 for NSman Self, eller S$750 for NSman Wife eller Parent (det højeste beløb gælder).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (lønmodtager)',
+        info: 'Obligatoriske lønmodtagerbidrag til CPF på almindelig løn og tillæg op til den lovbestemte CPF-løngrænse (S$102,000 om året). Medtages automatisk, hvis din arbejdsgiver er på AIS.',
+        examples: 'IR8A · CPF-udtog · Lønsedler',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF & MediSave (selvstændig)',
+        info: 'Fuldt fradrag for obligatoriske MediSave-bidrag samt frivillige CPF-indbetalinger begrænset til det laveste af faktiske indbetalinger, 37% af nettoerhvervsindkomst eller S$37,740.',
+        examples: 'CPF-udtog · MediSave-betaling',
+      },
+      sg_cpf_topup_self: {
+        title: 'Kontant CPF-indskud (selv)',
+        info: 'Kontante indskud på din egen Special-, Retirement- eller MediSave-konto senest 31. december, op til S$8,000. Indskud matchet af MRSS eller MMSS tæller ikke.',
+        examples: 'RSTU-indskud · MediSave-indskud',
+      },
+      sg_cpf_topup_family: {
+        title: 'Kontant CPF-indskud (familie)',
+        info: 'Kontante indskud til forældre, bedsteforældre, svigerforældre, ægtefælles bedsteforældre, ægtefælle eller søskende senest 31. december, op til S$8,000. Ægtefællens eller søskendes indkomst skal være S$8,000 eller derunder (medmindre de har handicap). Matchede MRSS/MMSS-indskud tæller ikke.',
+        examples: 'Forældres RA-indskud · Familie MediSave-indskud',
+      },
+      sg_srs: {
+        title: 'SRS-indbetalinger',
+        info: 'Frivillige indbetalinger til din Supplementary Retirement Scheme-konto (DBS, OCBC eller UOB) foretaget senest 31. december. Loft på S$15,300 for statsborgere og PR, eller S$35,700 for udlændinge.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Livsforsikring',
+        info: 'Præmier betalt på din egen eller din ægtefælles livsforsikringspolice, kun hvis dit obligatoriske CPF som lønmodtager eller selvstændig er under S$5,000. Begrænset til det laveste af S$5,000 minus CPF, 7% af forsikringssummen eller betalte præmier.',
+        examples: 'Risikolivsforsikring · Livspolice',
+      },
+      sg_employment_expense: {
+        title: 'Lønmodtagerudgifter',
+        info: 'Ikke-refunderede udgifter afholdt udelukkende for dit arbejde, som obligatoriske kontingenter til faglige organisationer eller ekstra forbrugsudgifter ved påkrævet hjemmearbejde. Fagforeningskontingent tæller ikke.',
+        examples: 'Fagligt kontingent · Forbrug ved hjemmearbejde',
+      },
+      sg_rental_expense: {
+        title: 'Udlejningsudgifter',
+        info: 'Fradrag for IRASs 15% skønsmæssige udlejeudgifter plus faktiske realkreditrenter, eller faktiske godkendte udgifter (ejendomsskat, brandforsikring, reparationer, mæglerhonorar og realkreditrenter).',
+        examples: 'Realkreditrenter · Ejendomsskat · Reparationer · Mæglerhonorar',
+      },
+      sg_donations: {
+        title: 'Gaver (250% fradrag)',
+        info: 'Kontante gaver til godkendte Institutions of a Public Character (IPC) eller Singapores regering giver 250% skattefradrag (2,5x din gave) og tæller ikke med i fradragsloftet på S$80,000. Overskydende fradrag fremføres op til 5 år.',
+        examples: 'Godkendt IPC · Community Chest · Verificeret velgørenhed',
+      },
+      sg_ptr: {
+        title: 'Skattenedslag for forældreskab (PTR)',
+        info: 'Din tilgængelige Parenthood Tax Rebate (PTR)-saldo fra myTax Portal (S$5,000 for 1. barn, S$10,000 for 2., S$20,000 for 3.+). Modregnes dollar for dollar i din skat; ubrugt saldo fremføres.',
+        examples: 'myTax Portal PTR-saldo',
+      },
+    },
+    more_reliefs: 'Flere fradrag ({{count}})',
+    shared_title: 'Skattefradrag er personligt',
+    shared_message:
+      'En skatteprofil rummer din indkomst, så den ligger i dit private regnskab. Åbn det for at bruge Skattefradrag.',
+    snap_title: 'Kvittering til {{name}}',
+    snap_receipt: 'Tag kvittering',
+    filed_badge: 'Indberettet',
+    switcher: {
+      to_file: 'Skal indberettes',
+      filed: 'Indberettet',
+    },
+    guide: {
+      my_sign_in:
+        'Log ind på MyTax med dit IC-nummer. Første gang? Ansøg om et digitalt certifikat i MyTax: e-KYC i MyTax-appen eller e-CP55D på nettet.',
+      my_open_form: 'Åbn e-Filing og vælg e-{{form}} for YA{{year}}.',
+      my_income: 'Udfyld din indkomst fra din EA form, og for Form B dine virksomhedsregnskaber.',
+      my_reliefs: 'Indtast hvert fradrag, hver donation og zakat fra din opsummering nedenfor.',
+      my_submit:
+        'Sammenlign den skat, LHDN beregner, med dit overslag her, og underskriv og send derefter.',
+      my_pay:
+        'Betal et eventuelt restbeløb inden fristen. En tilbagebetaling går til bankkontoen i din MyTax-profil.',
+      my_keep:
+        'Gem kvitteringen for modtagelsen, og markér derefter denne selvangivelse som indberettet.',
+      sg_sign_in: 'Log ind på myTax Portal med Singpass.',
+      sg_open_form:
+        'Gå til Individuals, derefter File Income Tax Return (Form {{form}}) for YA{{ya}}, eller tjek om du er på No-Filing Service.',
+      sg_income:
+        'Tjek din automatisk inkluderede lønindkomst og CPF, og indtast derefter eventuel erhvervs-, leje- eller anden skattepligtig indkomst.',
+      sg_reliefs:
+        'Gennemgå forudfyldte fradrag og gaver (CPF-indskud, SRS, NSman og IPC-gaver), og tilføj derefter eventuelle manglende krav fra din oversigt nedenfor.',
+      sg_submit:
+        'Bekræft dine samlede fradrag (loft på S$80,000), og indsend YA{{ya}} senest 18. april (15. april for papirindberetning).',
+      sg_pay:
+        'Vent på din Notice of Assessment (NOA), og betal derefter som ét engangsbeløb inden for en måned eller via 12-måneders rentefri GIRO.',
+      sg_keep:
+        'Gem din Acknowledgement Receipt, og markér derefter denne selvangivelse som indberettet.',
+    },
+    reminders: {
+      toggle: 'Påmindelser',
+      toggle_info:
+        'Før din selvangivelse skal afleveres, før hver rate, når indberetningen åbner, og i december, så du kan trække fra, før året slutter.',
+      year_end_title: 'Få fradrag, før året slutter',
+      year_end_body:
+        'Dine fradrag for {{year}} tæller det, du betaler inden 31. december. Se, hvad du har tilbage.',
+      season_title: 'Tid til at indberette {{year}}',
+      season_body: 'Indberetningen er åben. Din opsummering og tjekliste er klar.',
+      due_title: 'Form {{form}} skal afleveres {{date}}',
+      due_body: 'Indberet {{name}}s selvangivelse for {{year}} inden fristen.',
+      deadline_body: 'Betal til tiden for at undgå en bøde.',
+    },
   },
   items: {
     title: 'Ting',
@@ -3512,7 +4327,7 @@ const da = {
     share_toggle: 'Del dette regnskab',
     share_toggle_caption: 'Inviter op til {{max}} personer. De behøver ikke Pro.',
     needs_cloud_sync: 'Slå Cloud Sync til for at dele et regnskab.',
-    has_shared_albums: 'Dette regnskab har delte album. Stop med at dele dem først.',
+    has_shared_albums: 'Dette regnskab har grupper. Forlad eller afslut dem først.',
     limit_reached: 'Du kan dele op til {{max}} regnskaber indtil videre.',
     share_failed:
       'Regnskabet blev oprettet, men delingen startede ikke. Prøv igen fra regnskabets Deling-side.',
@@ -3694,8 +4509,6 @@ const da = {
     history_failed: 'Ikke registreret',
     history_error: 'Notifikationshistorikken kunne ikke indlæses.',
     test_scan_failed_title: 'Testnotifikationen kunne ikke registreres',
-    test_scan_failed:
-      'Notifikationen kom frem, men hverken beløb eller konto kunne læses. Tjek den valgte konto, og prøv igen.',
     account_hint:
       'Notifikationer sendes til gennemgang. Vælg Indtægt, Udgift eller Ignorer for den valgte konto.',
     title: 'Notifikationer',
@@ -3749,9 +4562,34 @@ const da = {
     test_success: 'Det virker. Money2Time kan læse dine betalingsnotifikationer.',
     test_would_log: '%{amount} ville blive lagt frem til gennemgang i %{account}.',
     test_would_log_no_category: '%{amount} ville blive lagt frem til gennemgang i %{account}.',
-    test_timeout_title: 'Ingen notifikation modtaget',
-    test_timeout_body:
-      'Tjek, at notifikationsadgang er slået til, og prøv igen. Nogle telefoner kræver også, at batteriforbruget for Money2Time står på Ubegrænset.',
+    test_try_again: 'Prøv igen',
+    test_failed_access_title: 'Notifikationsadgang er slået fra',
+    test_failed_access_body:
+      'Money2Time kan kun læse dine betalingsnotifikationer med notifikationsadgang. Slå den til, og prøv igen.',
+    test_failed_blocked_title: 'Money2Times notifikationer er slået fra',
+    test_failed_blocked_body:
+      'Testen er en notifikation fra Money2Time, så den kunne ikke vises. Slå notifikationer til for Money2Time, og prøv igen.',
+    test_failed_post_title: 'Testnotifikationen kunne ikke sendes. Prøv igen.',
+    test_failed_missed_title: 'Testen nåede ikke frem til Money2Time',
+    test_failed_missed_body:
+      'Din telefon viste den, men sendte den ikke videre. Money2Time forbinder igen. Tjek disse indstillinger, og prøv igen.',
+    test_failed_dropped_body:
+      'Money2Time modtog den, men kunne ikke gemme den. Prøv igen, og tjek disse indstillinger, hvis det bliver ved.',
+    test_failed_no_account_title: 'Vælg en konto til dine apps',
+    test_failed_no_account_body:
+      'Testen nåede frem, men ingen af dine apps betaler fra en konto, som Money2Time kan logge ind på.',
+    test_failed_read_body: 'Notifikationen nåede frem, men beløbet kunne ikke læses. Prøv igen.',
+    test_failed_hidden_title: 'Din telefon skjulte testteksten',
+    test_failed_hidden_body:
+      'Notifikationen nåede frem til Money2Time med andre ord, så beløbet kunne ikke læses. Din telefon skjuler måske notifikationsindhold for andre apps.',
+    test_fix_access: 'Notifikationsadgang',
+    test_fix_access_on:
+      'Slået til. Hvis testene bliver ved med at fejle, så slå den fra og til igen.',
+    test_fix_notifications: 'Notifikationer for Money2Time',
+    test_fix_battery: 'Batteri og automatisk start',
+    test_fix_battery_detail: 'Sæt batteriforbruget for Money2Time til Ubegrænset.',
+    test_fix_battery_coloros:
+      'Slå Tillad baggrundsaktivitet og Tillad automatisk start til under Batteriforbrug.',
     source_enabled_hint: 'Når den er slået fra, ignoreres dens notifikationer.',
     source_missing: 'Denne kilde er fjernet.',
     source_remove_title: 'Fjern %{app}?',

@@ -35,8 +35,8 @@ export interface PlaceIconSpec {
 
 const PIN: PlaceIconSpec = { flat: MapPin, clay: 'location-pin' };
 
-// Apple's PoiCategory values (README: Transaction locations) grouped onto the
-// app's icons. Anything unlisted, and a spot with no category, is a pin.
+// Apple's PoiCategory values grouped onto the app's icons. Anything unlisted,
+// and a spot with no category, is a pin.
 const ICON_BY_CATEGORY: Record<string, PlaceIconSpec> = {
   Cafe: { flat: Coffee, clay: 'coffee' },
   Bakery: { flat: Coffee, clay: 'bread' },

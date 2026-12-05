@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   type DimensionValue,
+  Keyboard,
   type LayoutChangeEvent,
   Pressable,
   type StyleProp,
@@ -9,6 +10,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -45,6 +47,12 @@ interface BottomSheetModalProps {
   /** Caps the panel's height (a share of the screen, or points). */
   maxHeight?: DimensionValue;
   /**
+   * Keeps short sheets with text inputs above the on-screen keyboard by growing
+   * bottom padding with the live keyboard height (so the sheet's background
+   * extends behind translucent keyboards instead of leaving a gap).
+   */
+  avoidKeyboard?: boolean;
+  /**
    * Drawn over the whole screen above the panel and its dim, and not slid
    * with it: a picker sheet that opens from inside this one (`overlay`).
    */
@@ -67,11 +75,17 @@ export function BottomSheetModal({
   className,
   style,
   maxHeight,
+  avoidKeyboard = false,
   overlay,
 }: BottomSheetModalProps) {
   const { height: windowHeight } = useWindowDimensions();
   const sheetColumnStyle = useSheetColumnStyle();
   const reducedMotion = useReducedMotion();
+  const keyboard = useReanimatedKeyboardAnimation();
+  const basePaddingBottom = useMemo(() => {
+    const flat = StyleSheet.flatten(style);
+    return typeof flat?.paddingBottom === 'number' ? flat.paddingBottom : 0;
+  }, [style]);
 
   const [mounted, setMounted] = useState(visible);
   // 0 hidden, 1 shown: the dim's opacity and how far the panel has risen.
@@ -107,6 +121,7 @@ export function BottomSheetModal({
   }, []);
 
   useEffect(() => {
+    const wasVisible = visibleRef.current;
     visibleRef.current = visible;
     if (visible) {
       if (measured.current) {
@@ -118,6 +133,7 @@ export function BottomSheetModal({
       return;
     }
     openPending.current = false;
+    if (avoidKeyboard && wasVisible) Keyboard.dismiss();
     // Never shown (first mount hidden, or closed before it was laid out).
     if (progress.get() === 0) {
       finishClose();
@@ -128,7 +144,7 @@ export function BottomSheetModal({
         if (finished) scheduleOnRN(finishClose);
       }),
     );
-  }, [finishClose, progress, slideIn, visible]);
+  }, [avoidKeyboard, finishClose, progress, slideIn, visible]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     panelHeight.set(event.nativeEvent.layout.height);
@@ -145,6 +161,12 @@ export function BottomSheetModal({
       ? { opacity: progress.get() }
       : { transform: [{ translateY: (1 - progress.get()) * panelHeight.get() }] },
   );
+  const keyboardPadStyle = useAnimatedStyle(() => {
+    const keyboardHeight = Math.max(0, -keyboard.height.value);
+    return {
+      paddingBottom: Math.max(basePaddingBottom, keyboardHeight + 16 * keyboard.progress.value),
+    };
+  });
 
   return (
     <ThemeModal
@@ -163,12 +185,12 @@ export function BottomSheetModal({
           style={[sheetColumnStyle, maxHeight != null ? { maxHeight } : null, panelStyle]}
           onLayout={handleLayout}
         >
-          <View
+          <Animated.View
             className={cn('shrink overflow-hidden rounded-t-[28px] bg-background', className)}
-            style={style}
+            style={avoidKeyboard ? [style, keyboardPadStyle] : style}
           >
             {visible ? children : shownChildren.current}
-          </View>
+          </Animated.View>
         </Animated.View>
         {visible ? overlay : shownOverlay.current}
       </View>

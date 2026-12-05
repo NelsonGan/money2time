@@ -45,6 +45,7 @@ export const NAV = [
       { id: "categories", icon: "settings/categories" },
       { id: "trips", icon: "settings/albums" },
       { id: "items", icon: "settings/items" },
+      { id: "tax-relief", icon: "settings/receipts" },
     ],
   },
 ] as const;
@@ -58,4 +59,4 @@ export function isViewId(value: string): value is ViewId {
 }
 
 /** Views whose figures do not depend on the period picker. */
-export const PERIODLESS: ViewId[] = ["categories", "accounts", "goals", "items", "splits", "recurring", "trips"];
+export const PERIODLESS: ViewId[] = ["categories", "accounts", "goals", "items", "splits", "recurring", "trips", "tax-relief"];

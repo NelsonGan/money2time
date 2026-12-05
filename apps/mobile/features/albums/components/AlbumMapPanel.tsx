@@ -10,6 +10,7 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { getAlbumCoverUri } from '~/services/userAssets';
 import { formatAmount, formatHoursCompact } from '~/utils/formatters';
 
+import { mapStartAlbumId } from '../lib/albumTabs';
 import { type AlbumPin, formatAlbumMonthYear } from '../utils';
 
 // The map (react-native-maps) is a native module; lazy-load it so the rest of the app keeps working
@@ -43,7 +44,7 @@ export function AlbumMapPanel({
   headerHeight = 0,
   statsVersion,
 }: AlbumMapPanelProps) {
-  const { locatedAlbums, getAlbumStats, settings } = useApp();
+  const { locatedAlbums, activeAlbumId, getAlbumStats, settings } = useApp();
   const themeColors = useThemeColors();
 
   const isTimeMode = settings.displayMode === 'time';
@@ -81,6 +82,11 @@ export function AlbumMapPanel({
     // totals behind it changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldRenderMap, locatedAlbums, getAlbumStats, isTimeMode, settings, statsVersion]);
+
+  const startAlbumId = useMemo(
+    () => mapStartAlbumId(locatedAlbums, activeAlbumId),
+    [activeAlbumId, locatedAlbums],
+  );
 
   useEffect(() => {
     if (!active) return;
@@ -132,7 +138,7 @@ export function AlbumMapPanel({
           </View>
         }
       >
-        <AlbumMapView pins={pins} onSelectAlbum={onOpenAlbumDetail} />
+        <AlbumMapView pins={pins} startAlbumId={startAlbumId} onSelectAlbum={onOpenAlbumDetail} />
       </Suspense>
     </AppErrorBoundary>
   );

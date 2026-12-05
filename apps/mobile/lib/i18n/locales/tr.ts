@@ -95,6 +95,7 @@ const tr = {
     limit_title: 'Tarama sınırına ulaşıldı',
     limit_body:
       'Aylık {{count}} fiş tarama sınırınıza ulaştınız. Daha yüksek bir sınıra ihtiyacınız varsa bizimle iletişime geçin.',
+    pro_unconfirmed_title: 'Pro doğrulanamadı, tekrar deneyin',
     review_ready_title: 'Fiş incelemeye hazır',
     review_ready_hint: 'Kontrol edip kaydetmek için dokunun',
     logged_title: 'Gider kaydedildi',
@@ -126,6 +127,7 @@ const tr = {
     tab_reimbursements: 'Geri ödemeler',
     tab_receipts: 'Fişler',
     tab_settle_up: 'Bakiyeler',
+    tab_tax_relief: 'Vergi İndirimi',
     tab_instalments: 'Taksitler',
     tab_calendar: 'Takvim',
     tab_accounts: 'Hesaplar',
@@ -178,6 +180,20 @@ const tr = {
     reset_action: 'Sil ve değiştir',
   },
   news: {
+    tax_relief: {
+      title: 'Vergi İndirimi: Malezya ve Singapur',
+      overview: {
+        title: 'Malezya ve Singapur vergi indirimlerini takip edin',
+        body: 'Malezya veya Singapur vergi beyannamenizde neleri düşebileceğinizi takip edin. Harcamaları ilgili indirimlere bağlayın, fişleri ekli tutun ve beyan kontrol listesini izleyin. Ayarlar bölümünden Vergi indirimi sayfasını açın. Tahminler ve beyan özetleri Pro kapsamındadır.',
+      },
+    },
+    groups_tab: {
+      title: 'Paylaşılan albümler artık Gruplar',
+      groups: {
+        title: 'Paylaşılan albümler artık Gruplar',
+        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık groups.money2time.com üzerinden katılıyor ve eski davet bağlantıları hâlâ çalışıyor.",
+      },
+    },
     location_tagging: {
       title: 'İşlemleri yerlerle etiketleyin',
       locations: {
@@ -186,10 +202,10 @@ const tr = {
       },
     },
     split_bills_album_icons: {
-      title: 'Paylaşılan albümler ve bölünen hesaplar',
+      title: 'Gruplar ve bölünen hesaplar',
       sharedAlbums: {
-        title: 'Seyahat albümünü arkadaşlarınla paylaş',
-        body: "Seyahate mi çıkıyorsun? Yeni Albüm'de Arkadaşlarla böl'ü aç, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar album.money2time.com'da katılıp hesap ekleyebilir.",
+        title: 'Bir seyahati arkadaşlarınla bir grupta böl',
+        body: "Seyahate mi çıkıyorsun? Albümler'de Gruplar'ı aç ve bir grup başlatmak için +'ya dokun, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar groups.money2time.com'da katılıp hesap ekleyebilir.",
       },
       friendPaid: {
         title: 'Bir arkadaşın ödediği hesabı böl',
@@ -519,6 +535,8 @@ const tr = {
       open_settle_up: 'Bakiyeler sayfasını aç',
       open_scan_receipt: 'Fişleri tara',
       open_albums: 'Albümleri aç',
+      open_groups: 'Grupları aç',
+      open_tax_relief: 'Vergi İndirimi sayfasını aç',
       open_share_earn: 'Pro’yu ücretsiz al',
       open_quick_entry_settings: 'Hızlı Giriş ayarlarını aç',
       open_auto_log: 'Otomasyonları kur',
@@ -1122,7 +1140,7 @@ const tr = {
         me_label: 'Ben',
         person_placeholder: 'Arkadaşın adı',
         choose_member: 'Bir üye seç',
-        no_members: 'Bu albüme henüz kimse katılmadı',
+        no_members: 'Bu gruba henüz kimse katılmadı',
         members_on_bill: '{{total}} kişiden {{count}}',
         search_members: 'Üye ara',
         sum_match: '{{sum}} / {{total}}',
@@ -1626,11 +1644,11 @@ const tr = {
     account_signed_out: 'Giriş yapılmadı',
     account_signed_in_a11y: '{{email}} olarak giriş yapıldı',
     account_sign_in_prompt:
-      "Albüm paylaşmak ve paylaşılan defterlere katılmak için giriş yap. Cloud Sync'i açana kadar verilerin bu telefonda kalır.",
+      "Grup oluşturmak ve paylaşılan defterlere katılmak için giriş yap. Cloud Sync'i açana kadar verilerin bu telefonda kalır.",
     account_faq: {
       what: {
         q: 'Giriş yapmak ne işe yarar?',
-        a: 'Bir hesabın olur; albüm paylaşabilir ve başkalarının seninle paylaştığı defterlere katılabilirsin. Verilerin bu telefonda kalır.',
+        a: 'Bir hesabın olur; grup oluşturabilir ve başkalarının seninle paylaştığı defterlere katılabilirsin. Verilerin bu telefonda kalır.',
       },
       sync: {
         q: 'Giriş yapmak verilerimi eşitler mi?',
@@ -1638,7 +1656,7 @@ const tr = {
       },
       pro: {
         q: 'Giriş yapmak için Pro gerekir mi?',
-        a: 'Hayır. Giriş yapmak, albüm paylaşmak ve paylaşılan defterlere katılmak ücretsizdir. Pro, kendi verilerini eşitlemek ve defter paylaşmak içindir.',
+        a: 'Hayır. Giriş yapmak, grup oluşturmak ve paylaşılan defterlere katılmak ücretsizdir. Pro, kendi verilerini eşitlemek ve defter paylaşmak içindir.',
       },
       shared_pro: {
         q: 'Paylaşılan bir defter için Pro gerekir mi?',
@@ -1901,6 +1919,7 @@ const tr = {
       column_interval: 'Aralık',
       column_next_run: 'Sonraki çalışma',
       column_end_date: 'Bitiş tarihi',
+      column_receipt: 'Fiş',
       column_active: 'Etkin',
       value_yes: 'Evet',
       value_no: 'Hayır',
@@ -2291,6 +2310,8 @@ const tr = {
     edit_account: 'Hesap Düzenle',
     account_name: 'Hesap adı',
     account_name_placeholder: 'Günlük Cüzdan',
+    note_label: 'Not',
+    note_placeholder: 'İsteğe bağlı, ör. hesabın kime ait olduğu',
     account_group: 'Hesap grubu',
     include_in_totals: 'Toplama dahil et',
     include_in_totals_hint: 'Gizlenen hesaplar toplam bakiyeden hariç tutulur.',
@@ -2303,6 +2324,8 @@ const tr = {
     archive_action: 'Hesabı arşivle',
     archive_hint:
       'Hesaplarınızdan ve hesap seçiminden gizler. İşlemleri korunur, tekrarlayan kayıtları duraklatılır.',
+    hide_net_assets: 'Net varlıkları gizle',
+    show_net_assets: 'Net varlıkları göster',
     show_balances: 'Bakiyeleri göster',
     type: 'Tür',
     statement_day: 'Ekstre günü',
@@ -2413,9 +2436,16 @@ const tr = {
     limit_live_earnings_auto_start:
       'Sayacı programa göre başlatmak bir Pro özelliğidir. Pro’ya geçin, vardiyanız kendi kendine başlasın. Elle başlatmak her zaman ücretsizdir.',
     limit_album_categories:
-      'Paylaşılan bir albümün kategorilerini değiştirmek bir Pro özelliğidir. Albümdeki herkes için yeniden adlandırmak, eklemek veya kaldırmak için yükseltin.',
+      'Bir grubun kategorilerini değiştirmek bir Pro özelliğidir. Gruptaki herkes için yeniden adlandırmak, eklemek veya kaldırmak için yükseltin.',
     limit_reimbursements:
       'Geri ödeme takibi bir Pro özelliğidir. Geri alacağınız harcamaları işaretlemek için yükseltin.',
+    limit_tax_profiles:
+      "Ücretsiz planda {{count}} vergi profili tutabilirsiniz. Eşiniz ve diğer yıllar için Pro'ya yükseltin.",
+    limit_tax_claims:
+      "Ücretsiz planda {{count}} işlem beyan edebilirsiniz. Hepsini beyan etmek için Pro'ya yükseltin.",
+    limit_tax_estimate:
+      'Tahmini iade bir Pro özelliğidir. Ne kadar geri alacağınızı görmek için yükseltin.',
+    limit_tax_summary: "Beyan özeti bir Pro özelliğidir. e-Filing'e kopyalamak için yükseltin.",
     limit_subcurrencies:
       'Ücretsiz planda {{count}} alt para birimi ekleyebilirsiniz. Sınırsız çoklu para birimi için Pro’ya geçin.',
     upgrade: "Pro'ya Yükselt",
@@ -2692,6 +2722,10 @@ const tr = {
       label: 'Otomatik ücret uyarıları',
       description: 'Tekrarlayan işlemler otomatik oluşturulduğunda bildirim alın.',
     },
+    bill_due: {
+      label: 'Kart ödeme günü',
+      description: 'Kredi kartı ödemesinden bir gün önce hatırlatma.',
+    },
     weekly_review: {
       title: 'Haftalık İnceleme',
       label: 'Haftalık inceleme',
@@ -2743,6 +2777,8 @@ const tr = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Tekrarlayan işleminiz otomatik olarak kaydedildi.',
       recurring_body_with_hours: 'Otomatik kaydedildi. Bu, çalışmanızın {{hours}} kadarına denk.',
+      bill_due_title: '{{name}} ödemesi yarın',
+      bill_due_body: '{{date}} tarihine kadar {{amount}} ödenmeli.',
       live_earnings_title: 'Mesaiye başlıyor musunuz?',
       live_earnings_body: 'Canlı kazanç sayacınızı başlatmak için dokunun.',
       live_earnings_started_title: 'Canlı kazanç başladı',
@@ -3036,11 +3072,14 @@ const tr = {
       empty_message: 'Küre ve haritada görmek için bir albüme konum ekleyin.',
     },
     title: 'Albümler',
+    tab_groups: 'Gruplar',
     active_label: 'Yeni işlemleri şuna ekle',
-    active_sheet_title: 'Etkin gezi',
-    active_none: 'Yok',
+    auto_add_title: 'Yeni işlemleri otomatik ekle',
+    auto_add_off: 'Kapalı',
+    auto_add_search: 'Albüm ve grup ara',
+    auto_add_no_matches: 'Eşleşen albüm veya grup yok.',
     active_badge: 'Etkin',
-    synced_badge: 'Paylaşılan',
+    synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',
     edit_details_title: 'Geziyi düzenle',
     start_date: 'Başlangıç tarihi',
@@ -3055,7 +3094,7 @@ const tr = {
     transactions_selected: '{{count}} seçildi',
     transaction_count: '{{count}} işlem',
     empty_title: 'Henüz albüm yok',
-    empty_message: 'Bir gezi veya etkinliğin işlemlerini bir albümde grupla.',
+    empty_message: 'Bir gezi veya etkinliğin işlemlerini bir albümde bir arada tut.',
     edit_transactions_title: 'İşlemleri düzenle',
     add_transactions_title: 'İşlem ekle',
     remove_from_album: 'Albümden çıkar',
@@ -3071,12 +3110,11 @@ const tr = {
     delete_body:
       'İşlemlerin korunur ve kendi kategorilerine geri döner. Albümü olduğu gibi tutmak için bunun yerine arşivle.',
     delete_body_member:
-      'Albümden ayrılırsın ve albüm bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de albümü ve harcamalarını tutar. Albümde kalmak için bunun yerine arşivle.',
+      'Gruptan ayrılırsın ve grup bu telefondan silinir. İşlemlerin kendi kategorilerinde korunur, diğerleri de grubu ve harcamalarını tutar. Grupta kalmak için bunun yerine arşivle.',
     delete_body_owner:
       "Bu, albümü herkes için de bitirir: diğerleri albümü şu anki haliyle Arşivlenenler'de tutar ve kimse harcamalarını değiştiremez. İşlemlerin kendi kategorilerinde korunur. Devam etmesi için bunun yerine arşivle.",
     delete_body_ended:
-      'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri albümü tutar.',
-    deleting: 'Albüm siliniyor…',
+      'Bu telefondan silinir ve işlemlerin kendi kategorilerine geri döner. Diğerleri grubu tutar.',
     cover_permission_title: 'Fotoğraf erişimi gerekli',
     cover_permission_body: 'Kapak resmi seçmek için fotoğraf erişimine izin verin.',
     people: {
@@ -3087,25 +3125,35 @@ const tr = {
       left: 'Ayrıldı',
       unnamed: 'Arkadaş',
       name_taken: 'Burada bu ada sahip biri zaten var.',
-      remove_joined_title: '{{name}} albümden çıkarılsın mı?',
+      remove_joined_title: '{{name}} gruptan çıkarılsın mı?',
       remove_joined_message:
-        'Bu kişi artık bu albümün hesaplarını almaz. Yer aldığı hesaplar kalır.',
+        'Bu kişi artık bu grubun hesaplarını almaz. Yer aldığı hesaplar kalır.',
     },
     share: {
-      row: 'Arkadaşlarla böl',
-      caption: 'Herkes hesapları ve kimin kime borçlu olduğunu görür.',
       link_note: '24 saat geçerlidir. Bağlantıya sahip herkes katılabilir.',
-      leave: 'Albümden ayrıl',
+      leave: 'Gruptan ayrıl',
       leave_title: '{{name}} albümünden ayrılmak istiyor musunuz?',
       leave_message:
-        "Arşivlenenler'e taşınır ve artık güncellenmez. İşlemlerin sende kalır, diğerleri de albümü ve harcamalarını tutar.",
-      end: 'Albümü sonlandır',
+        "Arşivlenenler'e taşınır ve artık güncellenmez. İşlemlerin sende kalır, diğerleri de grubu ve harcamalarını tutar.",
+      end: 'Grubu sonlandır',
       end_title: '{{name}} herkes için sonlandırılsın mı?',
       end_message:
-        "Artık kimse harcamalarını ekleyemez veya değiştiremez. Herkes albümü, işlemleri ve bakiyeleri olduğu gibi Arşivlenenler'de tutar.",
-      limit: 'Aynı anda en fazla {{max}} albüm paylaşabilirsiniz.',
-      full: 'Bir albüme en fazla {{max}} kişi katılabilir.',
-      sign_in: 'Bu albümü paylaşmak için giriş yapın.',
+        "Artık kimse harcamalarını ekleyemez veya değiştiremez. Herkes grubu, işlemleri ve bakiyeleri olduğu gibi Arşivlenenler'de tutar.",
+      limit: 'Aynı anda en fazla {{max}} grubunuz olabilir.',
+      full: 'Bir gruba en fazla {{max}} kişi katılabilir.',
+    },
+    groups: {
+      create_title: 'Yeni Grup',
+      name_label: 'Grup adı',
+      name_placeholder: 'örn. Arkadaşlarla Bali',
+      empty_title: 'Henüz grup yok',
+      empty_message:
+        'Bir seyahati arkadaşlarınla böl. Herkes hesap ekler ve kimin kime borçlu olduğunu görür.',
+      sign_in: 'Grup oluşturmak için giriş yap.',
+      delete_title: 'Grup silinsin mi?',
+      delete_body:
+        'İşlemlerin korunur ve kendi kategorilerine geri döner. Grubu olduğu gibi tutmak için bunun yerine arşivle.',
+      deleting: 'Grup siliniyor…',
     },
     archive: {
       action: 'Arşivle',
@@ -3116,7 +3164,7 @@ const tr = {
     ended: {
       label: 'Artık paylaşılmıyor',
       title: 'Artık paylaşılmıyor',
-      body: 'Bu albümden ayrıldın, paylaşım sona erdi veya oturumu kapattın. Albüm, işlemlerinle birlikte olduğu gibi korunur ve artık güncellenmez. Geri getirmek için yeniden oturum aç veya yeniden katıl.',
+      body: 'Bu gruptan ayrıldın, grup sona erdi veya oturumu kapattın. Grup, işlemlerinle birlikte olduğu gibi korunur ve artık güncellenmez. Geri getirmek için yeniden oturum aç veya yeniden katıl.',
     },
     balances: {
       tab: 'Bakiyeler',
@@ -3135,19 +3183,19 @@ const tr = {
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
     join: {
-      title: 'Paylaşılan albüm',
-      own: 'Bu, kendi albümlerinizden biri.',
-      already: 'Zaten bu albümdesiniz.',
-      main_shared: 'Ana defteriniz paylaşıldığı için paylaşılan bir albüm barındıramaz.',
-      unavailable: 'Paylaşılan albümler bu sürümde henüz kullanılamıyor.',
-      full: 'Bu albüm dolu. Sahibinden yer açmasını iste.',
+      title: 'Grup',
+      own: 'Bu, kendi gruplarınızdan biri.',
+      already: 'Zaten bu gruptasınız.',
+      main_shared: 'Ana defteriniz paylaşıldığı için bir grup barındıramaz.',
+      unavailable: 'Gruplar bu sürümde henüz kullanılamıyor.',
+      full: 'Bu grup dolu. Sahibinden yer açmasını iste.',
     },
     bill: {
-      delete_shared: 'Bu hesap paylaşılan bir albümde. Silerseniz herkes için kaldırılır.',
+      delete_shared: 'Bu hesap bir grupta. Silerseniz herkes için kaldırılır.',
       delete_shared_paid:
-        'Bu hesap paylaşılan bir albümde ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
-      remove_shared: 'Bu hesap paylaşılan bir albümde. Diğer herkes için kaldırılır.',
-      shared_album: 'Paylaşılan albüm',
+        'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
+      remove_shared: 'Bu hesap bir grupta. Diğer herkes için kaldırılır.',
+      shared_album: 'Grup',
       paid_total: 'Ödeyen {{name}}: {{amount}}',
       you_paid_total: 'Ödeyen siz: {{amount}}',
       borrowed_tag: 'Borç aldınız',
@@ -3158,9 +3206,9 @@ const tr = {
         'Ödemeler kalır. Bir pay zaten ödenen tutarın altına düşerse aradaki fark geri ödenmelidir.',
     },
     write: {
-      not_member: 'Artık bu albümde değilsiniz, bu yüzden albümü değiştiremezsiniz.',
-      signed_out: 'Bu albümü değiştirmek için yeniden giriş yapın.',
-      failed: 'Bu albümdeki değişiklik kaydedilemedi. Tekrar deneyin.',
+      not_member: 'Artık bu grupta değilsiniz, bu yüzden grubu değiştiremezsiniz.',
+      signed_out: 'Bu grubu değiştirmek için yeniden giriş yapın.',
+      failed: 'Bu gruptaki değişiklik kaydedilemedi. Tekrar deneyin.',
       debt_changed:
         'Bu borç siz açtıktan sonra değişti, bu yüzden hiçbir şey kaydedilmedi. Tekrar bakın.',
     },
@@ -3168,9 +3216,9 @@ const tr = {
     category_list: {
       title: 'Kategoriler',
       edit: 'Kategorileri düzenle',
-      info: 'Bu albümdeki herkes harcamalarını uygulamada ve webde bu kategorilere göre kaydeder. Burada yaptığın bir değişiklik herkese ulaşır. Bir kategoriyi kaldırırsan harcamaları {{other}} kategorisine taşınır.',
+      info: 'Bu gruptaki herkes harcamalarını uygulamada ve webde bu kategorilere göre kaydeder. Burada yaptığın bir değişiklik herkese ulaşır. Bir kategoriyi kaldırırsan harcamaları {{other}} kategorisine taşınır.',
       limit: 'Bir albümde en fazla {{count}} kategori olabilir.',
-      remove_body: 'Bu albümdeki herkes için harcamaları {{other}} kategorisine taşınır.',
+      remove_body: 'Bu gruptaki herkes için harcamaları {{other}} kategorisine taşınır.',
     },
     categories: {
       food: 'Yeme & İçme',
@@ -3208,9 +3256,9 @@ const tr = {
       paid_even: '{{from}} → {{to}}: denkleştirmek için {{money}} ödendi',
       undid_payment: '{{actor}}: {{from}} → {{to}} {{money}} ödemesi geri alındı',
       undid_own_payment: '{{actor}}, {{to}} kişisine yaptığı {{money}} ödemesini geri aldı',
-      joined: '{{name}} albüme katıldı',
-      started: '{{name}} albümü oluşturdu',
-      left: '{{name}} albümden ayrıldı',
+      joined: '{{name}} gruba katıldı',
+      started: '{{name}} grubu oluşturdu',
+      left: '{{name}} gruptan ayrıldı',
       renamed_member: '{{before}} artık {{after}}',
       simplify_on: '{{actor}}: Grup borçlarını sadeleştir açıldı',
       simplify_off: '{{actor}}: Grup borçlarını sadeleştir kapatıldı',
@@ -3373,6 +3421,7 @@ const tr = {
     count_as_expense_hint:
       'Kapalıyken geri ödenecek harcamalar ve geri ödemeleri harcama toplamlarına girmez.',
     pending_title: 'Geri gelmesi bekleniyor',
+    export_label: 'Bekleyen talepleri tablo olarak dışa aktar',
     settled_title: 'Geri ödendi',
     settings_title: 'Geri ödeme ayarları',
     empty_title: 'Geri istenecek bir şey yok',
@@ -3389,6 +3438,767 @@ const tr = {
     options_title: 'İşlem seçenekleri',
     untitled: 'Harcama',
     no_account: 'Önce bir hesap ekleyin',
+  },
+  tax_relief: {
+    title: 'Vergi İndirimi',
+    tile_label: 'Vergi indirimi',
+    subtitle:
+      'Vergi beyannamenizde indirebileceklerinizi takip edin, her indirimin arkasındaki harcamaları bağlayın ve fişlerini saklayın.',
+    proposed_badge: 'Taslak',
+    proposed_info: '{{year}} değişiklikleri henüz yasalaşmadı. Tutarlar değişebilir.',
+    empty_title: 'Bu yıl daha az vergi ödeyin',
+    empty_message:
+      'Vergi beyannameniz için bir profil oluşturun, sonra indirebileceğiniz harcamaları bağlayın.',
+    create_profile: 'Profil oluştur',
+    new_profile: 'Yeni profil',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Vergi profilleri',
+    edit_answers: 'Yanıtları düzenle',
+    delete_profile: 'Profili sil',
+    delete_title: 'Bu profil silinsin mi?',
+    delete_message: 'Beyanları da silinir. İşlemleriniz kalır.',
+    unsupported_profile: 'Bu profil için uygulamanın daha yeni bir sürümü gerekiyor.',
+    more_actions: 'Daha fazla',
+    hero: {
+      refund: 'Tahmini iade',
+      tax: 'Tahmini vergi',
+      balance: 'Tahmini ödenecek tutar',
+      even: 'Ödenecek başka bir şey yok',
+      detail: 'Ödenecek vergi {{payable}} · Ödenen {{paid}}',
+      chargeable_detail: 'Vergilendirilebilir gelir {{chargeable}}',
+      tax_saved: 'Tasarruf edilen vergi',
+      add_income: 'İadenizi görmek için gelirinizi ekleyin.',
+      add_income_tax: 'Tahmini verginizi görmek için gelirinizi ekleyin.',
+      add_income_action: 'Gelir ekle',
+      locked: 'Tahmini iadenizi Pro ile görün.',
+      locked_tax: 'Tahmini verginizi Pro ile görün.',
+      unlock: 'Aç',
+      claimed: 'Beyan edildi',
+    },
+    receipts_nudge_one: '1 beyanın fişi eksik',
+    receipts_nudge: '{{count}} beyanın fişi eksik',
+    snap_now: 'Şimdi çek',
+    receipt: 'Fiş',
+    section: {
+      automatic: 'Otomatik',
+      spending: 'Harcamalarınız',
+      statements: 'Ekstreler ve katkılar',
+      business: 'İş ve kira',
+      adjustments: 'Bağışlar ve zakat',
+      sg_adjustments: 'Bağışlar ve vergi indirimleri',
+    },
+    automatic_badge: 'Otomatik',
+    full_badge: 'Dolu',
+    add: 'Ekle',
+    item_count: '{{count}} öğe',
+    item_count_one: '1 öğe',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Beyan listesi · Form {{form}}',
+    income_row: 'Gelir ve ödenen vergi',
+    due: 'Son tarih {{date}}',
+    line: {
+      of_cap: '{{used}} / {{cap}}',
+      left: '{{amount}} kaldı',
+      saves: 'yaklaşık {{amount}} vergi değerinde',
+      limit_reached: 'Sınıra ulaşıldı',
+      shared_limit: 'İlgili indirimlerle {{cap}} sınırını paylaşır.',
+      total: 'Toplam {{amount}}',
+      claimed: 'Beyan edildi',
+      add_transactions: 'İşlem ekle',
+      add_amount: 'Tutar ekle',
+      no_claims: 'Henüz beyan yok',
+      automatic_hint: 'Yanıtlarınız size bu indirimi veriyor. Beyan edecek bir şey yok.',
+      statement_hint: 'Fiş gerekmez. Ekstrenizdeki veya EA formundaki rakamı kullanın.',
+      sg_statement_hint: 'Fiş gerekmez. IR8A, CPF veya banka ekstrenizdeki rakamı kullanın.',
+      unconverted: '{{currency}} cinsinden değil. Beyan edilen tutarı belirleyin.',
+      part_claimed: 'Bir kısmı beyan edildi',
+      open_transaction: 'İşlemi aç',
+      claim_part: 'Bir kısmını beyan et',
+      claim_all: 'Hepsini beyan et',
+      edit_amount: 'Tutarı düzenle',
+      remove: 'Kaldır',
+      remove_title: 'Bu beyan kaldırılsın mı?',
+      remove_message: 'İşlem kalır. Sadece burada sayılmaz.',
+      amount_title: 'Beyan edilen tutar',
+      amount_label: '{{currency}} cinsinden tutar',
+      description_label: 'Açıklama',
+      description_placeholder: 'örn. EPF ekstresi',
+      sg_description_placeholder: 'örn. CPF ekstresi',
+      deduction_multiplier: '%{{percent}} vergi indirimi: {{amount}}',
+      once_two_years: 'İki yılda bir beyan edilebilir. Geçen yıl beyan ettiyseniz atlayın.',
+      once_in_window: 'Bunların bir kısmı birkaç yılda yalnızca bir kez beyan edilebilir.',
+      three_years: 'Faiz ödediğiniz ilk yıldan başlayarak üç yıl üst üste.',
+    },
+    picker: {
+      title: '{{line}} kalemine ekle',
+      empty: '{{year}} yılında henüz işlem yok.',
+      save: 'Kaydet',
+      selected: '{{count}} seçildi',
+      free_left: '{{limit}} ücretsiz beyandan {{count}} hakkınız kaldı',
+    },
+    income: {
+      title: 'Gelir ve ödenen vergi',
+      prefilled:
+        '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. EA formunuzla karşılaştırın.',
+      sg_prefilled:
+        '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. IR8A formunuzla veya myTax Portal ile karşılaştırın.',
+      ea_hint: 'EA formunuzdaki ve LHDN ekstrelerindeki rakamları kullanın.',
+      sg_hint: 'IR8A formunuzdaki ve IRAS ekstrelerindeki rakamları kullanın.',
+      employment: 'Maaşlı iş',
+      salary: 'Maaş, prim ve ödenekler',
+      pcb: 'Kesilen PCB / MTD',
+      business: 'İş',
+      business_income: 'İş geliri',
+      business_expenses: 'İş giderleri',
+      net_business: 'Net iş geliri',
+      rental: 'Kira',
+      rental_income: 'Kira geliri',
+      rental_expenses: 'Kira giderleri',
+      net_rental: 'Net kira geliri',
+      other: 'Diğer',
+      other_income: 'Diğer vergilendirilebilir gelir',
+      other_info:
+        'Telif ücretleri, muaf olmayan faizler ve diğer vergilendirilebilir gelirler. Malezya temettülerini eklemeyin: RM100,000’a kadar vergisizdir, üzerindeki kısım sabit %2 oranında vergilendirilir. Banka faizi muaftır.',
+      sg_other_info:
+        'Telif ücretleri, vergilendirilebilir faizler, yıllık gelirler ve diğer vergilendirilebilir gelirler. Singapur tek katmanlı (one-tier) şirket temettülerini ve onaylı bankalardan alınan banka faizlerini eklemeyin: bunlar vergiden muaftır.',
+      instalments: 'Ödenen CP500 taksitleri',
+      sg_paid: 'Ödenmiş vergi / GIRO',
+      estimate: 'Tahmin',
+      total_income: 'Toplam gelir',
+      donations: 'Bağışlar',
+      reliefs: 'İndirimler',
+      reliefs_capped: 'İndirimler (üst sınır {{cap}})',
+      chargeable: 'Vergilendirilebilir gelir',
+      tax: 'Vergi',
+      rebates: 'İndirimler ve zakat',
+      sg_rebates: 'Vergi indirimleri',
+      already_paid: 'Ödenen',
+      balance_to_pay: 'Ödenecek tutar',
+      refund: 'İade',
+      entries: '{{count}} kayıt',
+      save: 'Kaydet',
+      add_pcb: 'İadenizi görmek için maaşınızdan kesilen PCB’yi ekleyin.',
+      spouse_income: 'Eşin geliri',
+      spouse_income_info: 'Ortak beyan, eşinizin gelirini sizin gelirinize ekler.',
+    },
+    filing: {
+      title: 'Beyan listesi',
+      form_be: 'Form BE: iş geliri olmayan mukim',
+      form_b: 'Form B: iş geliri olan mukim',
+      sg_form_b1: 'Form B1: serbest meslek geliri olmayan mukim',
+      sg_form_b: 'Form B: serbest meslek geliri olan mukim',
+      due: 'En geç {{date}} tarihinde verin',
+      grace: 'e-Filing genellikle {{date}} tarihine kadar kabul edilir.',
+      deadlines: 'LHDN size CP500 gönderdiyse',
+      cp500_instalment: 'CP500 taksiti {{n}} / 6',
+      cp502_first: 'CP500’ün ilk düzeltmesi (CP502), iki kez düzeltebiliyorsanız',
+      cp502_second: 'CP500’ü düzeltmek için son gün (CP502)',
+      gather: 'Toplanacaklar',
+      copy_summary: 'Beyan özetini kopyala',
+      copied: 'Beyan özeti kopyalandı',
+      summary_header: '{{name}} · {{year}} · Form {{form}}',
+      summary_reliefs: 'İndirimler',
+      summary_other: 'Gelir, bağışlar ve zakat',
+      sg_summary_other: 'Gelir, bağışlar ve vergi indirimleri',
+      summary_total: 'Toplam indirim',
+      summary_footer: 'Money2Time tahmini. EA formunuz ve ekstrelerinizle karşılaştırın.',
+      sg_summary_footer: 'Money2Time tahmini. IR8A formunuz ve IRAS ekstrelerinizle karşılaştırın.',
+      disclaimer:
+        'Yalnızca tahmindir, yayımlanan LHDN kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.',
+      sg_disclaimer:
+        'Yalnızca tahmindir, yayımlanan IRAS kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.',
+      filed_on: '{{date}} tarihinde beyan edildi',
+      how_to_file: 'Nasıl beyan edilir',
+      open_site: '{{site}} sitesini aç',
+      mark_filed: 'Beyan edildi olarak işaretle',
+      mark_unfiled: 'Henüz beyan edilmedi olarak işaretle',
+    },
+    checklist: {
+      ea_form:
+        'Her işverenden {{year}} EA formu (kamu görevlileri için EC): maaş, PCB, EPF ve SOCSO.',
+      statements: 'EPF, sigorta, PRS ve SSPN yıllık ekstreleri.',
+      business_records: 'İş geliri ve gider kayıtları, fişler ve faturalarla birlikte.',
+      rental:
+        'Kira sözleşmeleri, alınan kira, ayrıca emlak vergisi (assessment), arazi kirası (quit rent), sigorta, kredi faizi ve onarım fişleri.',
+      dividends: 'Temettü belgeleri. Yılda RM100,000’u aşan temettüler %2 vergilendirilir.',
+      spouse_claimed:
+        'Eş indirimi beyan ediyorsunuz: evlilik cüzdanınızı ve eşinizin bilgilerini saklayın.',
+      spouse_separate:
+        'Her çocuğu, çocuk bakımını ve SSPN’yi kimin beyan edeceğini eşinizle kararlaştırın.',
+      mtd_final:
+        'Yıl boyunca tek işverenle çalıştıysanız, beyan vermezseniz PCB nihai verginiz olabilir. Bu indirimleri işvereniniz aracılığıyla (TP1 formu) talep edin veya talep etmek ve varsa iadeyi almak için beyan verin.',
+      e_invoice: 'Talep etmek için fişler yeterlidir. e-fatura gerekmez.',
+      keep_records: 'Fişleri ve ekstreleri beyan verdiğiniz yıldan sonra 7 yıl saklayın.',
+      sg_ir8a:
+        '{{year}} yılı için IR8A formu veya işvereninizin IRAS’ın Auto-Inclusion Scheme (AIS) kapsamında olup olmadığını kontrol edin.',
+      sg_cpf_srs:
+        'Yıllık CPF ekstreleri (zorunlu katkılar ve nakit ek ödemeler) ve bankanızdan SRS ekstresi.',
+      sg_srs_insurance: 'Bankanızdan SRS katkı ekstresi ve hayat sigortası prim ekstresi.',
+      sg_business:
+        'İş geliri ve gider kayıtları (2 satırlı veya 4 satırlı tablo) ve zorunlu MediSave kayıtları.',
+      sg_rental:
+        'Kira sözleşmeleri, alınan kira ve konut kredisi faiz ekstreleri (IRAS’ın %15 varsayılan gider seçeneği için) veya tüm fiili gider makbuzları.',
+      sg_investments:
+        'Vergilendirilebilir temettü veya faiz olup olmadığını kontrol edin. Singapur tek katmanlı temettüler ve onaylı banka faizleri muaftır.',
+      sg_spouse_split:
+        'Qualifying Child Relief, Parent Relief ve Parenthood Tax Rebate tutarlarını nasıl paylaşacağınızı eşinizle kararlaştırın.',
+      sg_nfs:
+        'IRAS’ın sizi No-Filing Service (NFS) kapsamına alıp almadığını kontrol edin. Öyleyse myTax Portal’da önceden doldurulmuş indirim ve bağışlarınızı doğrulayın ve yalnızca güncellenmesi gereken bir şey varsa beyan verin.',
+      sg_donations:
+        'Onaylı bir IPC’ye bağış yaparken %250 vergi indiriminizin otomatik eklenmesi için NRIC veya FIN numaranızı verin.',
+      sg_keep_records:
+        'Makbuzları ve destekleyici kayıtları Year of Assessment döneminden itibaren 5 yıl saklayın.',
+    },
+    setup: {
+      title: 'Yeni vergi profili',
+      step: '{{current}} / {{total}}',
+      continue: 'Devam',
+      back: 'Geri',
+      create: 'Profil oluştur',
+      save: 'Yanıtları kaydet',
+      country_title: 'Vergi beyanını nerede veriyorsunuz?',
+      country_subtitle: 'Her profil, bir yıl için bir vergi beyannamesidir.',
+      search_countries: 'Ülke ara',
+      supported: 'Desteklenen',
+      other_country: 'Başka ülke',
+      unsupported_title: '{{country}} henüz desteklenmiyor',
+      unsupported_body: 'Discord’da bize söyleyin, öncelik verelim.',
+      request_discord: 'Discord’da iste',
+      year_title: 'Hangi yıl?',
+      year_hint: '{{year}} geliri, {{next}} yılında verilir',
+      year_taken: '{{year}} için {{name}} adlı bir profiliniz zaten var.',
+      name_label: 'Kimin beyannamesi?',
+      name_placeholder: 'Ben',
+      default_name: 'Ben',
+      about_title: 'Sizin hakkınızda',
+      about_subtitle: 'Beyan edebileceğiniz indirimleri seçmek için kullanırız.',
+      resident_q: '{{year}} yılının çoğunu Malezya’da geçirdiniz mi?',
+      resident_info:
+        '182 gün veya daha fazlası sayılır. Daha kısa kalışlar, önceki veya sonraki yıllarla bağlantılıysa yine sayılabilir.',
+      yes: 'Evet',
+      no: 'Hayır',
+      marital_q: 'Medeni durum',
+      single: 'Bekâr',
+      married: 'Evli',
+      divorced: 'Boşanmış',
+      widowed: 'Dul',
+      oku_q: 'OKU kartınız var mı?',
+      oku_info: 'JKM’den (Sosyal Refah Dairesi) alınan OKU kartı.',
+      income_q: 'Nasıl gelir elde ediyorsunuz?',
+      income_salary: 'Maaş',
+      income_business: 'İş veya serbest çalışma',
+      income_rental: 'Kira',
+      income_investment: 'Temettü ve faiz',
+      form_hint: 'Form {{form}} vereceksiniz. Son tarih {{date}}.',
+      family_title: 'Aileniz',
+      family_subtitle: 'Eş ve çocuk indirimleri bu yanıtlardan gelir.',
+      spouse_income_q: 'Eşinizin geliri var mı?',
+      spouse_none: 'Geliri yok',
+      spouse_has: 'Geliri var',
+      assessment_q: 'Beyanı nasıl veriyorsunuz?',
+      assessment_separate: 'Ayrı',
+      assessment_joint: 'Ortak',
+      assessment_info:
+        'Ortak beyanda iki gelir tek beyannamede, eşlerden birinin adına birleştirilir. Eş indirimini o kişi beyan eder.',
+      spouse_oku_q: 'Eşinizin OKU kartı var mı?',
+      alimony_q: 'Eski eşinize nafaka ödüyor musunuz?',
+      alimony_info: 'Resmi bir anlaşma veya mahkeme kararı gereği. Gönüllü ödemeler sayılmaz.',
+      children_q: 'Beyan ettiğiniz çocuklar',
+      children_info:
+        'Her çocuğu uygun grupta yalnızca bir kez sayın. İndirimden fazla geliri olan çocuk sayılmaz.',
+      child_under18: '18 yaş altı',
+      child_pre_u: '18+ A-Level veya matriculation öğrencisi',
+      child_higher: '18+ önlisans veya lisans öğrencisi (yurt dışındaysa lisans)',
+      child_disabled: 'Engelli',
+      child_disabled_studying: 'Engelli, önlisans veya lisans öğrencisi',
+      youngest_q: 'En küçük çocuğunuzun yaşı',
+      youngest_upTo2: '2 veya altı',
+      youngest_upTo12: '3 ile 12',
+      youngest_upTo18: '13 ile 18',
+      youngest_older: '18 üstü',
+      half_share_q: 'Eski eş gibi başka biri de bu çocuklar için indirim talep ediyor mu?',
+      half_share_info: 'Her biriniz çocuk indiriminin yarısını beyan eder.',
+      more_title: 'Birkaç soru daha',
+      more_subtitle: 'Bunlar çoğu kişinin kaçırdığı indirimleri ekler.',
+      parents_q:
+        'Malezya’da yaşayan anne babanıza veya büyükanne ve büyükbabanıza bakıyor musunuz?',
+      home_q: 'Malezya vatandaşı olarak 2025 ile 2027 arasında ilk evinizi mi aldınız?',
+      home_none: 'Hayır',
+      home_upTo500k: 'Evet, RM500k’ya kadar',
+      home_upTo750k: 'Evet, RM500k ile RM750k',
+      zakat_q: 'Zakat veya fitrah ödüyor musunuz?',
+      review_title: 'Hazır',
+      review_subtitle: 'Bu profilin kapsadıkları burada.',
+      review_form: 'Form {{form}}, son tarih {{date}}',
+      review_automatic: 'Otomatik indirimler',
+      review_edit: 'Bu yanıtları istediğiniz zaman değiştirebilirsiniz.',
+      non_resident:
+        'Mukim olmayanlar sabit %30 vergi öder ve indirim beyan edemez, bu yüzden takip edilecek bir şey yok.',
+      sg_resident_q: '{{year}} yılında Singapur vergi mukimi miydiniz?',
+      sg_resident_info:
+        'Normalde Singapur’da ikamet eden Singapur vatandaşları ve daimi oturum sahipleri (PR) ya da {{year}} yılında Singapur’da en az 183 gün kalan veya çalışan yabancılar.',
+      sg_citizenship_q: 'İkamet durumu',
+      sg_citizenship_info:
+        'CPF uygunluğunu ve SRS sınırınızı belirler (Vatandaşlar ve PR’lar için S$15,300, yabancılar için S$35,700).',
+      sg_citizen_pr: 'Vatandaş / PR',
+      sg_foreigner: 'Yabancı',
+      sg_age_q: '31 Ara {{year}} tarihindeki yaşınız',
+      sg_age_info:
+        'Earned Income Relief tutarınızı belirler (55 yaş altı S$1,000, 55-59 yaş S$6,000, 60 yaş ve üzeri S$8,000).',
+      sg_age_under55: '55 altı',
+      sg_age_55to59: '55 ile 59 arası',
+      sg_age_60plus: '60 ve üzeri',
+      sg_disabled_q: 'Fiziksel veya zihinsel bir engeliniz var mı?',
+      sg_disabled_info:
+        'Daha yüksek Earned Income Relief sağlar (55 yaş altı S$4,000, 55-59 yaş S$10,000, 60 yaş ve üzeri S$12,000).',
+      sg_non_resident:
+        'Mukim olmayanlar kişisel indirim talep edemez. İstihdam geliri %15 veya mukim oranlarından hangisi yüksekse o oranda, diğer gelirler %24 oranında vergilendirilir.',
+      sg_spouse_q: 'Yıllık geliri S$8,000 veya daha az olan bir eşe bakıyor musunuz?',
+      sg_spouse_info:
+        'Sizinle yaşayan veya sizin tarafınızdan bakılan ve yıllık geliri S$8,000’i aşmayan eş (engelli ise gelir sınırı yoktur).',
+      sg_spouse_none: 'Hayır',
+      sg_spouse_spouse: 'Evet (S$2,000)',
+      sg_spouse_disabled_spouse: 'Engelli (S$5,500)',
+      sg_children_info:
+        '16 yaşın altında veya tam zamanlı eğitim gören ve yıllık geliri S$8,000 veya daha az olan her bekâr çocuğu ya da bekâr engelli çocuğu sayın.',
+      sg_child_qualifying: 'Uygun çocuk (S$4,000)',
+      sg_child_disabled: 'Engelli çocuk (S$7,500)',
+      sg_half_share_q: 'Çocuk indirimini eşinizle eşit paylaşıyor musunuz?',
+      sg_half_share_info:
+        'Eşler Qualifying veya Handicapped Child Relief’i paylaşabilir. Burada yarısını saymak için Evet’i seçin.',
+      sg_wmcr_q: 'WMCR talep eden çalışan bir anne misiniz?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief, Singapur vatandaşı çocukları olan evli, boşanmış veya dul çalışan anneler içindir.',
+      sg_wmcr_children_q: 'WMCR için Singapur vatandaşı çocuklar',
+      sg_wmcr_children_info:
+        '1 Oca 2024 öncesinde doğan veya evlat edinilen çocuklar için kazanılmış gelirinizin %15, %20 veya %25’i uygulanır. 1 Oca 2024’ten itibaren sabit tutarlar geçerlidir: S$8,000, S$10,000 veya S$12,000.',
+      sg_wmcr_pre2024: '2024 öncesi doğan (%15 / %20 / %25)',
+      sg_wmcr_from2024: '2024’ten itibaren doğan (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Çocuğunuza bir ebeveyn veya büyükanne/büyükbaba bakıyor mu?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): Singapur’daki ebeveyniniz, büyükanne/büyükbabanız, kayınvalide/kayınpederiniz veya eşinizin büyükanne/büyükbabası 12 yaş ve altı (veya engelli) bir Singapur vatandaşı çocuğa bakıyorsa ve geliri S$8,000 veya altındaysa.',
+      sg_ptr_q: 'Parenthood Tax Rebate bakiyeniz var mı?',
+      sg_ptr_info:
+        'Singapur vatandaşı çocuklar için tek seferlik vergi indirimi (1. çocuk için S$5,000, 2. için S$10,000, 3. ve sonrası için S$20,000). Kullanılmayan bakiye devreder.',
+      sg_more_title: 'Anne baba, NS ve diğer',
+      sg_parents_q: 'Baktığınız anne baba veya büyükanne/büyükbabalar (en fazla 2)',
+      sg_parents_info:
+        'Singapur’da yaşayan, 55 yaş ve üzeri olup geliri S$8,000 veya altında olan ya da engelli olan anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabalar. Sizinle yaşamıyorlarsa bakımları için en az S$2,000 harcamış olmanız gerekir.',
+      sg_parent_staying: 'Sizinle yaşıyor (S$9,000)',
+      sg_parent_not_staying: 'Sizinle yaşamıyor (S$5,500)',
+      sg_parent_staying_disabled: 'Sizinle yaşıyor, engelli (S$14,000)',
+      sg_parent_not_staying_disabled: 'Sizinle yaşamıyor, engelli (S$10,000)',
+      sg_siblings_q: 'Baktığınız engelli kardeşler',
+      sg_siblings_info:
+        'Singapur’da yaşayan fiziksel veya zihinsel engelli kardeşler ya da eşin kardeşleri (her biri S$5,500). Sizinle yaşamıyorlarsa, bakımları için en az S$2,000 harcamış olmanız gerekir.',
+      sg_siblings_label: 'Engelli kardeş (S$5,500)',
+      sg_nsman_self_q: 'NSman İndirimi (Kendiniz)',
+      sg_nsman_self_info:
+        'Önceki çalışma yılında NS faaliyetlerine katılıp katılmadığınıza göre MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir. NSman Eş veya Ebeveyn İndirimi ile birleştirilmez.',
+      sg_nsman_none: 'Yok',
+      sg_nsman_general_no_activity: 'NS faaliyeti yok (S$1,500)',
+      sg_nsman_general_active: 'NS yaptı (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, faaliyet yok (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS yaptı (S$5,000)',
+      sg_nsman_family_q: 'NSman Eşi veya Ebeveyni İndirimi',
+      sg_nsman_family_info:
+        'Uygun bir NSman’in Singapur vatandaşı eşi veya ebeveyni için S$750. Her ikisine de hak kazanırsanız IRAS bir kez S$750 verir.',
+      sg_nsman_family_none: 'Yok',
+      sg_nsman_family_wife: 'NSman Eşi (S$750)',
+      sg_nsman_family_parent: 'NSman Ebeveyni (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Sağlık',
+        info: 'Bu sağlık indirimleri {{cap}} tutarında tek bir limiti paylaşır. Her birinin bunun içinde kendi limiti de vardır.',
+      },
+      epf_life: {
+        title: 'EPF ve hayat sigortası',
+        info: 'EPF ile hayat sigortası veya takaful {{cap}} tutarında tek bir limiti paylaşır, her birinin bunun içinde kendi limiti vardır.',
+      },
+      education: {
+        title: 'Eğitim',
+        info: 'Eğitim ücretleri ve kurslar {{cap}} tutarında tek bir limiti paylaşır.',
+      },
+      sports: {
+        title: 'Spor',
+        info: 'Spor harcamaları {{cap}} tutarında tek bir limiti paylaşır.',
+      },
+      parents: {
+        title: 'Anne baba',
+        info: 'Anne babanızın sağlık ve bakım masrafları {{cap}} tutarında tek bir limiti paylaşır. Check-up ve aşılar bunun içinde kendi limitlerine kadar sayılır.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Kişi',
+        info: 'Her mukim kişiye verilir. Beyan edecek bir şey yok.',
+      },
+      disabled_self: {
+        title: 'Engelli kişi',
+        info: 'JKM’de OKU olarak kayıtlı kişi için. OKU kartınızı saklayın.',
+      },
+      spouse: {
+        title: 'Eş',
+        info: 'Geliri olmayan eş için veya ortak beyanda. Eşiniz yurt dışında RM4,000’den fazla kazandıysa geçerli değil (eşiniz engelli değilse).',
+      },
+      alimony: {
+        title: 'Eski eşe nafaka',
+        info: 'Resmi anlaşma veya mahkeme kararı gereği ödedikleriniz. Eş indirimiyle sınırı paylaşır, bu yüzden yalnızca eş indirimini talep etmiyorsanız sayılır.',
+        examples: 'Mahkeme kararı · Boşanma anlaşması',
+      },
+      disabled_spouse: {
+        title: 'Engelli eş',
+        info: 'Eş indiriminin üstüne, JKM’de OKU olarak kayıtlı eş için.',
+      },
+      children: {
+        title: 'Çocuklar',
+        info: 'Çocuk başına yaşa, eğitime ve engele göre bir tutar. Her çocuğu bir ebeveyn beyan eder; boşanmış ebeveynler masrafı paylaşıyorsa yarı yarıya.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Zorunlu veya gönüllü EPF katkılarınız, EPF ekstresinden veya EA formundan. Hayat sigortasıyla sınırı paylaşır.',
+        examples: 'EA formu · EPF ekstresi · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Hayat sigortası ve takaful',
+        info: 'Kendiniz, eşiniz veya çocuğunuz için hayat sigortası veya aile takaful primleri ve EPF satırının limitini aşan gönüllü EPF ek ödemeleri. EPF ile sınırı paylaşır.',
+        examples: 'Hayat poliçesi · Aile takaful · Gönüllü EPF ek ödemesi',
+      },
+      prs: {
+        title: 'Özel emeklilik planı',
+        info: 'Onaylı bir PRS veya ertelenmiş yıllığa katkılar, sağlayıcınızın yıllık ekstresinden.',
+        examples: 'PRS · Ertelenmiş yıllık',
+      },
+      edu_med_insurance: {
+        title: 'Eğitim ve sağlık sigortası',
+        info: 'Sizin, eşinizin veya çocuğunuzun eğitim ya da sağlık sigortası primleri. Seyahat sigortası sayılmaz.',
+        examples: 'Sağlık kartı · Eğitim poliçesi',
+      },
+      socso: {
+        title: 'SOCSO ve EIS',
+        info: 'SOCSO (PERKESO) ve EIS katkılarınız, EA formunuzda veya maaş bordronuzda.',
+        examples: 'EA formu · Maaş bordrosu',
+      },
+      lindung: {
+        title: 'Gönüllü PERKESO LINDUNG',
+        info: 'SOCSO’ya ek olarak gönüllü bir PERKESO LINDUNG planına katkılar.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'SSPN tasarrufu',
+        info: 'Çocuğunuzun eğitimi için SSPN’ye yapılan net mevduat: yıl içindeki mevduat eksi çekimler. Çocuğunuzun yükseköğrenimi için yapılan çekimler sayılmaz. Yalnızca mevduatı yatıran beyan eder.',
+        examples: 'SSPN ekstresi',
+      },
+      medical_serious: {
+        title: 'Ciddi hastalık',
+        info: 'Sizin, eşinizin veya çocuğunuzun ciddi bir hastalığının tedavisi, doktor onayıyla. Sağlık indirimleri tek bir sınırı paylaşır.',
+        examples: 'Kanser · Kalp hastalığı · Böbrek yetmezliği · İnme',
+      },
+      fertility: {
+        title: 'Doğurganlık tedavisi',
+        info: 'Sizin veya eşinizin doğurganlık tedavisi. Sağlık sınırını paylaşır.',
+        examples: 'IVF · IUI · Muayeneler',
+      },
+      vaccination: {
+        title: 'Aşılama',
+        info: 'Sizin, eşinizin veya çocuğunuzun NPRA’ya kayıtlı aşıları. Sağlık sınırını paylaşır.',
+        examples: 'Grip · HPV · Hepatit · Pnömokok',
+      },
+      dental: {
+        title: 'Diş',
+        info: 'Kayıtlı bir diş hekiminde sizin, eşinizin veya çocuğunuzun diş muayenesi ve tedavisi. Sağlık sınırını paylaşır.',
+        examples: 'Kontrol · Diş taşı temizliği · Dolgu · Tel tedavisi',
+      },
+      checkup: {
+        title: 'Check-up ve ruh sağlığı',
+        info: 'Tam sağlık kontrolleri, hastalık taramaları, kendi kendine test cihazları ve ruh sağlığı danışmanlığı. Sağlık sınırını paylaşır.',
+        examples: 'Sağlık taraması · Kan tahlili · Kendi kendine test seti · Danışmanlık',
+      },
+      learning_disability: {
+        title: 'Öğrenme güçlüğü (çocuk)',
+        info: '18 yaş ve altı bir çocuk için Malezya’da tanı, erken müdahale ve rehabilitasyon. Sağlık sınırını paylaşır.',
+        examples: 'Otizm · ADHD · Konuşma terapisi · Ergoterapi',
+      },
+      postnatal: {
+        title: 'Doğum sonrası bakım',
+        info: 'Kayıtlı bir merkezde veya lisanslı bir sağlayıcıdan doğum sonrası bakım. Sağlık sınırını paylaşır.',
+        examples: 'Lohusa merkezi · Doğum sonrası bakım',
+      },
+      breastfeeding: {
+        title: 'Emzirme ekipmanı',
+        info: '2 yaş ve altı çocuğu olan çalışan anne için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta. Eşinizin adına ortak beyan veriyorsanız geçerli değil.',
+        examples: 'Süt pompası · Buz aküsü · Süt poşeti · Soğutucu çanta',
+      },
+      breastfeeding_medical: {
+        title: 'Emzirme ekipmanı',
+        info: '2 yaş ve altı çocuk için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta. Her yıl sayılır, sağlık sınırı içinde.',
+        examples: 'Süt pompası · Buz aküsü · Süt poşeti · Soğutucu çanta',
+      },
+      parents_medical: {
+        title: 'Anne babanın sağlık ve bakımı',
+        info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları, doktor onayıyla.',
+        examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+      },
+      parents_medical_2027: {
+        title: 'Anne babanın sağlık ve bakımı',
+        info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları. Tedavi için doktor onayı gerekir, bakıcı masrafları için gerekmez.',
+        examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+      },
+      parents_checkup: {
+        title: 'Anne babanın check-up ve aşıları',
+        info: 'Anne babanız için tam sağlık kontrolleri ve aşılar. Anne baba limitini paylaşır.',
+        examples: 'Sağlık taraması · Kan tahlili · Grip aşısı',
+      },
+      disability_equipment: {
+        title: 'Engelli ekipmanı',
+        info: 'JKM’ye kayıtlı engelli siz, eşiniz, çocuğunuz veya anne babanız için temel destek ekipmanı. Gözlük sayılmaz.',
+        examples: 'Tekerlekli sandalye · İşitme cihazı · Diyaliz makinesi',
+      },
+      education: {
+        title: 'Eğitim ücretleri (kendiniz)',
+        info: 'Tanınmış bir kurumda hukuk, muhasebe, İslami finans, teknik, mesleki, bilim veya teknoloji kursları ya da her alanda yüksek lisans veya doktora için kendi ücretleriniz.',
+        examples: 'Lisans · Yüksek lisans · Doktora · Mesleki kurs',
+      },
+      education_2027: {
+        title: 'Eğitim ücretleri (kendiniz)',
+        info: 'Sertifikadan doktoraya, her alandaki tanınmış herhangi bir kurs için kendi ücretleriniz.',
+        examples: 'Sertifika · Lisans · Yüksek lisans · Doktora',
+      },
+      upskilling: {
+        title: 'Beceri geliştirme kursları',
+        info: 'Beceri Geliştirme Dairesi’nin (JPK) tanıdığı beceri geliştirme kursları. Eğitim sınırını paylaşır.',
+        examples: 'JPK kursu · Sertifika · Atölye',
+      },
+      education_tvet: {
+        title: 'TVET programları',
+        info: 'Sizin veya eşinizin tanınmış TVET programları. Eğitim sınırını paylaşır.',
+        examples: 'Mesleki sertifika · Teknik kurs',
+      },
+      education_course: {
+        title: 'Kurslar ve çocuk dersleri',
+        info: 'Sizin veya eşinizin işiyle ilgisi olmayan kurslar, eğitimler veya dersler, ya da çocuğunuzun STEM, sanat, dil veya din dersleri ya da özel dersleri. Eğitim sınırını paylaşır.',
+        examples: 'Kısa kurs · Dil kursu · Kodlama kursu · Özel ders',
+      },
+      lifestyle: {
+        title: 'Yaşam tarzı',
+        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları ve katıldığınız kişisel gelişim kursları.',
+        examples: 'Kitaplar · Telefon ve bilgisayar · İnternet · Kurslar',
+      },
+      lifestyle_2027: {
+        title: 'Yaşam tarzı',
+        info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet ve yapay zekâ uygulaması abonelikleri, lisanslı bir barınaktan evcil hayvan sahiplenme ve veteriner tarafından yapılan evcil hayvan aşısı veya kısırlaştırma.',
+        examples:
+          'Kitaplar · Telefon ve bilgisayar · İnternet · Yapay zekâ uygulamaları · Evcil hayvan',
+      },
+      sports: {
+        title: 'Spor',
+        info: 'Sizin ve ailenizin spor ekipmanı, kort veya tesis kirası, lisanslı yarışma katılım ücretleri, spor salonu üyelikleri ve antrenman.',
+        examples: 'Spor salonu · Kort kirası · Ekipman · Yarış kaydı',
+      },
+      sports_shoes: {
+        title: 'Spor ayakkabısı',
+        info: 'Sizin veya ailenizin spor ayakkabıları. Spor sınırını paylaşır.',
+        examples: 'Koşu ayakkabısı · Kort ayakkabısı',
+      },
+      tourism: {
+        title: 'Yurt içi turizm',
+        info: 'Malezya’daki mekânların giriş ücretleri (müzeler, tema parkları, hayvanat bahçeleri, milli parklar) ile kültür veya sanat programları. Oteller ve tur paketleri sayılmaz.',
+        examples: 'Müze · Tema parkı · Hayvanat bahçesi · Milli park',
+      },
+      childcare: {
+        title: 'Çocuk bakım ücretleri',
+        info: '6 yaş ve altı bir çocuk için kayıtlı bir TASKA veya TADIKA, ya da 12 yaş ve altı bir çocuk için kayıtlı bir kreş veya okul sonrası bakım merkezinin ücretleri. Ayrı beyan veren çiftlerde yalnızca biriniz talep eder.',
+        examples: 'TASKA · TADIKA · Kreş · Okul sonrası merkezi',
+      },
+      sustainability: {
+        title: 'Elektrikli araç şarjı ve yeşil ev',
+        info: 'Kendi aracınız için elektrikli araç şarj cihazı satın alma, kurma veya kiralama ya da şarj aboneliği; gıda atığı kompost veya öğütücü cihazı; ve ev güvenlik kamerası. İş için kullanılmamalı.',
+        examples: 'Şarj cihazı · Şarj aboneliği · Kompost makinesi · Ev güvenlik kamerası',
+      },
+      home_loan_interest: {
+        title: 'İlk ev kredisi faizi',
+        info: 'Malezya vatandaşları için: 2025 ile 2027 arasında imzalanan sözleşmeyle aldığınız ilk evin kredi faizi. Kiraya veriyorsanız geçerli değil. Bankanızın kredi ekstresini kullanın.',
+        examples: 'Kredi ekstresi',
+      },
+      business_income: {
+        title: 'İş geliri',
+        info: 'İşinizin veya serbest çalışmanızın bu yıl kazandığı gelir.',
+        examples: 'Satışlar · Müşteri ödemeleri · Komisyonlar',
+      },
+      business_expense: {
+        title: 'İş giderleri',
+        info: 'Yalnızca ve tamamen iş için yapılan masraflar. Kişisel ve sermaye harcamaları sayılmaz.',
+        examples: 'Malzeme · Yazılım · Reklam · Kurye',
+      },
+      rental_income: {
+        title: 'Kira geliri',
+        info: 'Bu yıl alınan kira.',
+        examples: 'Aylık kira',
+      },
+      rental_expense: {
+        title: 'Kira giderleri',
+        info: 'Emlak vergisi (assessment), arazi kirası (quit rent), yangın sigortası, kredi faizi, onarımlar ve kira tahsil masrafları. İlk kiralama masrafları ve tadilat sayılmaz.',
+        examples: 'Emlak vergisi · Arazi kirası · Sigorta · Onarım',
+      },
+      donations: {
+        title: 'Onaylı kuruluşlara bağışlar',
+        info: 'Onaylı hayır kurumlarına, onaylı spor veya ulusal projelere ve wakaf’a resmi makbuzla yapılan bağışlar. Birlikte gelirinizin %10’una kadar sayılır.',
+        examples: 'Onaylı hayır kurumu · Wakaf · Spor kuruluşu',
+      },
+      donations_government: {
+        title: 'Hükümete bağışlar',
+        info: 'Federal veya eyalet hükümetine ya da yerel yönetime resmi makbuzla yapılan nakit bağışlar. Tamamı sayılır.',
+        examples: 'Devlet fonu · Eyalet fonu · Belediye',
+      },
+      zakat: {
+        title: 'Zakat ve fitrah',
+        info: 'Bu yıl ödenen zakat ve fitrah, verginin kendisinden düşülür, vergi tutarına kadar.',
+        examples: 'Zakat · Fitre',
+      },
+      sg_earned_income: {
+        title: 'Kazanılmış gelir',
+        info: 'Yaşa ve engel durumuna göre kazanılmış gelir (ücretli çalışma veya iş) için otomatik indirim. Kazanılmış gelirinizle sınırlıdır.',
+      },
+      sg_spouse: {
+        title: 'Eş',
+        info: 'Yıllık geliri S$8,000’i aşmayan yasal olarak evli olduğunuz eşinize bakıyorsanız geçerlidir.',
+      },
+      sg_spouse_disabled: {
+        title: 'Eş (engellilik)',
+        info: 'Fiziksel veya zihinsel engelli bir eşe bakıyorsanız geçerlidir. Gelir sınırı uygulanmaz.',
+      },
+      sg_children: {
+        title: 'Uygun ve engelli çocuklar',
+        info: 'Uygun çocuk başına S$4,000 (bekâr, 16 yaş altı veya tam zamanlı öğrenci, geliri S$8,000 veya altı) ve engelli çocuk başına S$7,500. Eşinizle paylaşılabilir.',
+      },
+      sg_wmcr: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '1 Oca 2024 ve sonrasında doğan veya evlat edinilen Singapur vatandaşı çocuklar için sabit indirim: S$8,000 (1.), S$10,000 (2.) ve S$12,000 (3.+). Toplam WMCR kazanılmış gelirinizin %100’ü ile, QCR/HCR ve WMCR toplamı ise çocuk başına S$50,000 ile sınırlıdır.',
+      },
+      sg_wmcr_percent: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '1 Oca 2024 öncesinde doğan veya evlat edinilen Singapur vatandaşı çocuklar için kazanılmış gelirinizin yüzdesi: %15 (1.), %20 (2.), %25 (3.+), toplamda en fazla %100 ve QCR/HCR ile çocuk başına S$50,000 sınırına kadar. Hesaplamak için gelirinizi ekleyin.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Çalışan anne çocuk indirimi',
+        info: '2024 öncesi doğan Singapur vatandaşı çocuklar için yüzdelik indirimi (kazanılmış gelirin %15 / %20 / %25’i) 2024 ve sonrası doğan çocuklar için sabit indirimle (S$8,000 / S$10,000 / S$12,000) birleştirir. Toplamda kazanılmış gelirinizin %100’ü ve QCR/HCR ile çocuk başına S$50,000 ile sınırlıdır.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Büyükanne/büyükbaba bakıcı',
+        info: 'Singapur’daki ebeveyniniz, büyükanne/büyükbabanız, kayınvalide/kayınpederiniz veya eşinizin büyükanne/büyükbabası 12 yaş ve altı (veya engelli) Singapur vatandaşı çocuğa bakıyorsa ve geliri S$8,000 veya altındaysa çalışan anneler için S$3,000.',
+      },
+      sg_parents: {
+        title: 'Anne baba indirimi',
+        info: 'Singapur’da yaşayan en fazla 2 uygun anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabaya bakmak için (S$9,000 / S$5,500 veya engelliyse S$14,000 / S$10,000).',
+      },
+      sg_disabled_siblings: {
+        title: 'Kardeş indirimi (engellilik)',
+        info: 'Singapur’da yaşayan ve bakımını üstlendiğiniz her fiziksel veya zihinsel engelli kardeş ya da eşin kardeşi için S$5,500. Sizinle yaşamıyorlarsa, bakımları için en az S$2,000 harcamış olmanız gerekir.',
+      },
+      sg_nsman: {
+        title: 'NSman indirimi',
+        info: 'MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir: NSman kendisi için S$1,500 ile S$5,000 arası, veya NSman Eşi ya da Ebeveyni için S$750 (hangisi daha yüksekse).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (çalışan)',
+        info: 'Yasal CPF maaş tavanına (yıllık S$102,000) kadar Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları. İşvereniniz AIS kapsamındaysa otomatik eklenir.',
+        examples: 'IR8A · CPF ekstresi · Maaş bordrosu',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF ve MediSave (serbest meslek)',
+        info: 'Zorunlu MediSave katkılarında tam indirim, artı fiili katkılar, Net Ticari Gelirin %37’si veya S$37,740 tutarlarından en düşüğü ile sınırlı gönüllü CPF katkıları.',
+        examples: 'CPF ekstresi · MediSave ödemesi',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF nakit ek ödeme (kendiniz)',
+        info: '31 Aralık’a kadar kendi Special, Retirement veya MediSave hesabınıza yapılan S$8,000’e kadar nakit ek ödemeler. MRSS veya MMSS tarafından eşleştirilen ek ödemeler uygun değildir.',
+        examples: 'RSTU ek ödemesi · MediSave ek ödemesi',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF nakit ek ödeme (aile)',
+        info: '31 Aralık’a kadar anne baba, büyükanne/büyükbaba, kayınvalide/kayınpeder, eş veya kardeşlere yapılan S$8,000’e kadar nakit ek ödemeler. Eşin veya kardeşin geliri S$8,000 veya altında olmalıdır (engelli olmadıkça). Eşleştirilen MRSS/MMSS ek ödemeleri uygun değildir.',
+        examples: 'Anne baba RA ek ödemesi · Aile MediSave ek ödemesi',
+      },
+      sg_srs: {
+        title: 'SRS katkıları',
+        info: '31 Aralık’a kadar Supplementary Retirement Scheme hesabınıza (DBS, OCBC veya UOB) yapılan gönüllü katkılar. Vatandaşlar ve PR’lar için S$15,300 veya yabancılar için S$35,700 ile sınırlıdır.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Hayat sigortası',
+        info: 'Yalnızca zorunlu çalışan veya serbest meslek CPF’niz S$5,000’in altındaysa kendi veya eşinizin hayat sigortası poliçesi için ödenen primler. S$5,000 eksi CPF, sigorta değerinin %7’si veya ödenen primlerden en düşüğü ile sınırlıdır.',
+        examples: 'Süreli hayat · Tam hayat poliçesi',
+      },
+      sg_employment_expense: {
+        title: 'İstihdam giderleri',
+        info: 'Zorunlu meslek kuruluşu aidatları veya zorunlu evden çalışma nedeniyle oluşan ek fatura giderleri gibi tamamen ve yalnızca işiniz için yapılan, geri ödenmemiş giderler. Sendika aidatları uygun değildir.',
+        examples: 'Mesleki abonelik · Evden çalışma faturaları',
+      },
+      sg_rental_expense: {
+        title: 'Kira giderleri',
+        info: 'IRAS’ın %15 varsayılan kira giderini ve fiili konut kredisi faizini beyan edin ya da fiili izin verilen giderleri (emlak vergisi, yangın sigortası, onarımlar, emlakçı komisyonu ve konut kredisi faizi) beyan edin.',
+        examples: 'Konut kredisi faizi · Emlak vergisi · Onarımlar · Emlakçı ücreti',
+      },
+      sg_donations: {
+        title: 'Bağışlar (%250 indirim)',
+        info: 'Onaylı Institutions of a Public Character (IPC) kuruluşlarına veya Singapur Hükümeti’ne yapılan nakit bağışlar %250 vergi indirimi (bağışınızın 2,5 katı) sağlar ve S$80,000 indirim sınırına dahil edilmez. Aşan indirimler 5 yıla kadar devreder.',
+        examples: 'Onaylı IPC · Community Chest · Doğrulanmış hayır kurumu',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'myTax Portal’daki kullanılabilir Parenthood Tax Rebate (PTR) bakiyeniz (1. çocuk için S$5,000, 2. için S$10,000, 3.+ için S$20,000). Verginizden bire bir düşülür; kullanılmayan bakiye devreder.',
+        examples: 'myTax Portal PTR bakiyesi',
+      },
+    },
+    more_reliefs: 'Diğer indirimler ({{count}})',
+    shared_title: 'Vergi İndirimi kişiseldir',
+    shared_message:
+      'Vergi profili gelirinizi içerir, bu yüzden kişisel defterinizde durur. Vergi İndirimi’ni kullanmak için onu açın.',
+    snap_title: '{{name}} için fiş',
+    snap_receipt: 'Fiş çek',
+    filed_badge: 'Beyan edildi',
+    switcher: {
+      to_file: 'Beyan edilecek',
+      filed: 'Beyan edildi',
+    },
+    guide: {
+      my_sign_in:
+        "IC numaranla MyTax'e giriş yap. İlk kez mi? MyTax'te dijital sertifika başvurusu yap: MyTax uygulamasında e-KYC veya web'de e-CP55D.",
+      my_open_form: "e-Filing'i aç ve YA{{year}} için e-{{form}} seç.",
+      my_income: 'Gelirini EA formundan, Form B için işletme hesaplarını da doldur.',
+      my_reliefs: "Her indirimi, bağışı ve zakat'ı aşağıdaki beyan özetinden gir.",
+      my_submit:
+        "LHDN'nin hesapladığı vergiyi buradaki tahminle karşılaştır, sonra imzala ve gönder.",
+      my_pay: 'Kalan borcu son tarihe kadar öde. İade, MyTax profilindeki banka hesabına yatar.',
+      my_keep: 'Onay makbuzunu kaydet, sonra bu beyannameyi beyan edildi olarak işaretle.',
+      sg_sign_in: 'Singpass ile myTax Portal’a giriş yap.',
+      sg_open_form:
+        'Individuals bölümüne git, ardından YA{{ya}} için File Income Tax Return (Form {{form}}) seç veya No-Filing Service kapsamında olup olmadığını kontrol et.',
+      sg_income:
+        'Otomatik eklenen istihdam gelirini ve CPF’yi kontrol et, ardından varsa iş, kira veya diğer vergilendirilebilir gelirlerini gir.',
+      sg_reliefs:
+        'Önceden doldurulmuş indirim ve bağışları (CPF ek ödemeleri, SRS, NSman ve IPC bağışları) incele, ardından aşağıdaki özetinden eksik beyanları ekle.',
+      sg_submit:
+        'Toplam indirimlerini (en fazla S$80,000) onayla ve YA{{ya}} beyanını 18 Nisan’a kadar (kağıt beyan için 15 Nisan) gönder.',
+      sg_pay:
+        'Notice of Assessment (NOA) belgeni bekle, ardından bir ay içinde tek seferde veya 12 aylık faizsiz GIRO ile öde.',
+      sg_keep:
+        'Acknowledgement Receipt belgeni kaydet, sonra bu beyannameyi beyan edildi olarak işaretle.',
+    },
+    reminders: {
+      toggle: 'Hatırlatıcılar',
+      toggle_info:
+        'Beyannamenin son tarihinden önce, her taksitten önce, beyan dönemi açıldığında ve yıl bitmeden talep etmen için Aralık ayında.',
+      year_end_title: 'Yıl bitmeden talep et',
+      year_end_body:
+        "{{year}} indirimleri 31 Aralık'a kadar ödediklerini sayar. Talep edebileceklerini gör.",
+      season_title: '{{year}} beyan zamanı',
+      season_body: 'Beyan dönemi açıldı. Özetin ve kontrol listen hazır.',
+      due_title: 'Form {{form}} için son tarih {{date}}',
+      due_body: '{{name}} adlı kişinin {{year}} beyannamesini süre dolmadan ver.',
+      deadline_body: 'Ceza almamak için zamanında öde.',
+    },
   },
   items: {
     title: 'Eşyalar',
@@ -3522,7 +4332,7 @@ const tr = {
     share_toggle: 'Bu defteri paylaş',
     share_toggle_caption: "En fazla {{max}} kişiyi davet et. Pro'ya ihtiyaçları yok.",
     needs_cloud_sync: "Defter paylaşmak için Cloud Sync'i aç.",
-    has_shared_albums: 'Bu defterde paylaşılan albümler var. Önce onları paylaşmayı bırakın.',
+    has_shared_albums: 'Bu defterde gruplar var. Önce onlardan ayrılın veya onları sonlandırın.',
     limit_reached: 'Şimdilik en fazla {{max}} defter paylaşabilirsin.',
     share_failed:
       'Defter oluşturuldu ama paylaşım başlamadı. Defterin Paylaşım sayfasından tekrar dene.',
@@ -3705,8 +4515,6 @@ const tr = {
     history_failed: 'Kaydedilmedi',
     history_error: 'Bildirim geçmişi yüklenemedi.',
     test_scan_failed_title: 'Test bildirimi kaydedilemedi',
-    test_scan_failed:
-      'Bildirim geldi ancak tutar veya hesap okunamadı. Seçili hesabınızı kontrol edip tekrar deneyin.',
     account_hint:
       'Bildirimler incelemeye gider. Seçili hesabınız için Gelir, Gider veya Yok say seçin.',
     title: 'Bildirimler',
@@ -3760,9 +4568,33 @@ const tr = {
     test_success: 'Çalışıyor. Money2Time ödeme bildirimlerinizi okuyabiliyor.',
     test_would_log: '%{amount} tutarı %{account} hesabında incelemeye sunulurdu.',
     test_would_log_no_category: '%{amount} tutarı %{account} hesabında incelemeye sunulurdu.',
-    test_timeout_title: 'Bildirim gelmedi',
-    test_timeout_body:
-      "Bildirim erişiminin açık olduğunu kontrol edip yeniden deneyin. Bazı telefonlarda Money2Time'ın pil kullanımının Kısıtlanmamış olması da gerekir.",
+    test_try_again: 'Tekrar dene',
+    test_failed_access_title: 'Bildirim erişimi kapalı',
+    test_failed_access_body:
+      'Money2Time ödeme bildirimlerinizi yalnızca bildirim erişimi açıkken okuyabilir. Erişimi açıp yeniden deneyin.',
+    test_failed_blocked_title: 'Money2Time bildirimleri kapalı',
+    test_failed_blocked_body:
+      "Test, Money2Time'dan gelen bir bildirim olduğu için gösterilemedi. Money2Time için bildirimleri açıp yeniden deneyin.",
+    test_failed_post_title: 'Test bildirimi gönderilemedi. Yeniden deneyin.',
+    test_failed_missed_title: "Test Money2Time'a ulaşmadı",
+    test_failed_missed_body:
+      'Telefonunuz bildirimi gösterdi ama iletmedi. Money2Time yeniden bağlanıyor. Bu ayarları kontrol edip yeniden deneyin.',
+    test_failed_dropped_body:
+      'Money2Time bildirimi aldı ama kaydedemedi. Yeniden deneyin; sorun sürerse bu ayarları kontrol edin.',
+    test_failed_no_account_title: 'Uygulamalarınız için bir hesap seçin',
+    test_failed_no_account_body:
+      "Test ulaştı ama uygulamalarınızın hiçbiri Money2Time'ın giriş yapabileceği bir hesaptan ödeme yapmıyor.",
+    test_failed_read_body: 'Bildirim ulaştı ama tutarı okunamadı. Yeniden deneyin.',
+    test_failed_hidden_title: 'Telefonunuz test metnini gizledi',
+    test_failed_hidden_body:
+      "Bildirim Money2Time'a farklı sözcüklerle ulaştı, bu yüzden tutarı okunamadı. Telefonunuz bildirim içeriğini diğer uygulamalardan gizliyor olabilir.",
+    test_fix_access: 'Bildirim erişimi',
+    test_fix_access_on: 'Açık. Testler başarısız olmaya devam ederse kapatıp yeniden açın.',
+    test_fix_notifications: 'Money2Time bildirimleri',
+    test_fix_battery: 'Pil ve otomatik başlatma',
+    test_fix_battery_detail: "Money2Time'ın pil kullanımını Kısıtlanmamış olarak ayarlayın.",
+    test_fix_battery_coloros:
+      'Pil kullanımında Arka plan etkinliğine izin ver ve Otomatik başlatmaya izin ver seçeneklerini açın.',
     source_enabled_hint: 'Kapalıyken bildirimleri yok sayılır.',
     source_missing: 'Bu kaynak kaldırıldı.',
     source_remove_title: '%{app} kaldırılsın mı?',

@@ -33,6 +33,7 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import {
+  notificationNote,
   type NotificationReviewSelection,
   resolveNotificationReviews,
   reviewAccountFor,
@@ -209,9 +210,22 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
       void markNotificationAiResultsSeen(user, aiDoneIds.current).catch(() => undefined);
     };
   }, [settings.appUserId]);
-  // Undo needs the capture in the open ledger (and not yet pruned).
-  const canUndo = (entry: NotificationScanHistoryEntry) =>
-    !!entry.ai?.applied && !!paymentAlertCapturesRepository.getById(entry.id);
+  // Undo needs the capture in the open ledger (and not yet pruned). Looked up
+  // once per entry while this history is shown, not on every render of every
+  // visible row; a reload (after an undo, or new captures) starts afresh.
+  const undoableById = useMemo(() => {
+    void history;
+    return new Map<string, boolean>();
+  }, [history]);
+  const canUndo = (entry: NotificationScanHistoryEntry) => {
+    if (!entry.ai?.applied) return false;
+    let undoable = undoableById.get(entry.id);
+    if (undoable === undefined) {
+      undoable = !!paymentAlertCapturesRepository.getById(entry.id);
+      undoableById.set(entry.id, undoable);
+    }
+    return undoable;
+  };
   const confirmUndo = (entry: NotificationScanHistoryEntry) => {
     const transaction = entry.transactionId
       ? transactionsRepository.getById(entry.transactionId)
@@ -478,7 +492,7 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
                         app.quickEntryPrefs,
                       ),
                       date: dayKeyFromIsoLocal(entry.capturedAt),
-                      note: entry.sourceLabel ?? '',
+                      note: notificationNote(entry) ?? '',
                     },
                   });
                 }}

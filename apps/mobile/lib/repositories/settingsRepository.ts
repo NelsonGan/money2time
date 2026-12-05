@@ -178,6 +178,7 @@ class SettingsRepository {
         | 'showTransactionAccount'
         | 'showAccountPickerBalances'
         | 'hideAccountBalances'
+        | 'hideNetAssets'
         | 'highlightRecurringTransactions'
         | 'navTabsJson'
       >
@@ -477,6 +478,7 @@ class SettingsRepository {
         showTransactionAccount: true,
         showAccountPickerBalances: true,
         hideAccountBalances: false,
+        hideNetAssets: false,
         highlightRecurringTransactions: false,
         navTabsJson: null,
         activeLedgerId: null,

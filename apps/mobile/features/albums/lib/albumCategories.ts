@@ -1,10 +1,10 @@
 /**
- * A shared album's categories (README: Album members and shared albums >
- * Categories): the app's eight default expense categories and Experiences,
- * under keys that never change, as the album changed them, and the ones it
- * added, the same for everyone in the album and on the website. A default reads in the
- * user's language until the album renames it; the user's own entry for a
- * bill is filed under their matching category (`personalCategoryFor`). Pure.
+ * A shared album's categories: the app's eight default expense categories and
+ * Experiences, under keys that never change, as the album changed them, and
+ * the ones it added, the same for everyone in the album and on the website. A
+ * default reads in the user's language until the album renames it; the
+ * user's own entry for a bill is filed under their matching category
+ * (`personalCategoryFor`). Pure.
  */
 
 import { findFallbackCategory } from '~/features/transactions/lib/entryDefaults';

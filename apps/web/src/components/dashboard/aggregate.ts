@@ -50,7 +50,7 @@ export type Slice = {
   amt: Amt;
   count: number;
   category: Category | null;
-  /** An album's own line (README: Key patterns > Albums): its spending, whatever the category. */
+  /** An album's own line: its spending, whatever the category. */
   trip?: Trip;
   /** A shared album's category, in an album's own breakdown (one of the album's). */
   albumCategory?: AlbumCategoryKey;

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import Purchases, {
@@ -15,6 +16,7 @@ import Purchases, {
 
 import { getFirebaseAppInstanceId, markRevenueCatRevenueSource } from './analytics';
 import { reportError } from './errorReporting';
+import { getMetaAttribution } from './metaAppEvents';
 import type {
   RevenueCatActionResult,
   RevenueCatCustomerState,
@@ -27,6 +29,7 @@ import type {
   RevenueCatTrialDurationUnit,
 } from './revenueCat.shared';
 import { DEV_MOCK_OFFERING, isRevenueCatCustomerStateActive } from './revenueCat.shared';
+import { getTikTokAttribution, reportTikTokPurchase, type TikTokPurchase } from './tiktokAppEvents';
 
 export * from './revenueCat.shared';
 
@@ -88,16 +91,123 @@ let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
 let firebaseSyncedSignature: string | null = null;
+let metaAttributeSignature: string | null = null;
+let metaSyncedSignature: string | null = null;
+let tiktokAttributeSignature: string | null = null;
+let tiktokSyncedSignature: string | null = null;
 let analyticsAttributesPendingSync = false;
+
+/**
+ * What the attributes endpoint last acknowledged, kept across launches so a
+ * launch with nothing new sends nothing: without it every cold start re-sent
+ * the same attributes (one extra HTTPS connection to RevenueCat per launch).
+ * Re-confirmed after {@link ATTRIBUTES_RECONFIRM_MS} regardless, so a customer
+ * RevenueCat lost or reset gets them back within a week.
+ */
+const SYNCED_ATTRIBUTES_KEY = '@m2t/revenuecat_synced_attributes/v1';
+const ATTRIBUTES_RECONFIRM_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface SyncedAttributes {
+  appUserId: string;
+  syncedAt: number;
+  firebase: string | null;
+  meta: string | null;
+  tiktok: string | null;
+}
+
+/** The saved record, once read; read when the App User ID is first set. */
+let savedAttributes: SyncedAttributes | null = null;
+let savedAttributesRead: Promise<void> | null = null;
+/**
+ * Set once this launch has applied the saved record or saved a newer one, so
+ * a read that lands after that cannot put older signatures back.
+ */
+let savedAttributesSettled = false;
+
+function readSyncedAttributes(): void {
+  savedAttributesRead ??= AsyncStorage.getItem(SYNCED_ATTRIBUTES_KEY)
+    .then((raw) => {
+      const saved = raw ? (JSON.parse(raw) as Partial<SyncedAttributes> | null) : null;
+      if (savedAttributesSettled) return;
+      if (saved && typeof saved.appUserId === 'string' && typeof saved.syncedAt === 'number') {
+        savedAttributes = saved as SyncedAttributes;
+      }
+    })
+    .catch(() => {
+      // Unreadable: this launch uploads, as before.
+    });
+}
+
+/**
+ * Seeds the "already synced" state from the last acknowledged upload, once,
+ * if the record has been read by now. It never waits for the read: a sync
+ * that starts first simply uploads, as every launch did before.
+ */
+function applySyncedAttributes(appUserId: string): void {
+  const saved = savedAttributes;
+  if (!saved) return;
+  savedAttributes = null;
+  savedAttributesSettled = true;
+  if (saved.appUserId !== appUserId) return;
+  if (Date.now() - saved.syncedAt > ATTRIBUTES_RECONFIRM_MS) return;
+  postHogAttributeUserId = appUserId;
+  // The SDK keeps the setter's value on disk too, so the matching
+  // `*AttributeSignature` means "already handed to the SDK" as well.
+  if (typeof saved.firebase === 'string') {
+    firebaseAttributeSignature = firebaseSyncedSignature = saved.firebase;
+  }
+  if (typeof saved.meta === 'string') metaAttributeSignature = metaSyncedSignature = saved.meta;
+  if (typeof saved.tiktok === 'string') {
+    tiktokAttributeSignature = tiktokSyncedSignature = saved.tiktok;
+  }
+}
+
+function saveSyncedAttributes(appUserId: string): void {
+  savedAttributesSettled = true;
+  savedAttributes = null;
+  const saved: SyncedAttributes = {
+    appUserId,
+    syncedAt: Date.now(),
+    firebase: firebaseSyncedSignature,
+    meta: metaSyncedSignature,
+    tiktok: tiktokSyncedSignature,
+  };
+  void AsyncStorage.setItem(SYNCED_ATTRIBUTES_KEY, JSON.stringify(saved)).catch(() => {});
+}
 
 export function setRevenueCatAppUserId(appUserId: string | null) {
   const normalized = normalizeEnvValue(appUserId ?? undefined);
   desiredRevenueCatAppUserId = normalized;
+  if (normalized) readSyncedAttributes();
+}
+
+/**
+ * RevenueCat answers 200 when every attribute saved. `$fbAnonId` is
+ * write-once: re-sending it while it exists, as each launch does (the synced
+ * state is kept in memory only), returns 400 with error 8215 for that key
+ * alone, and the other attributes still save. That answer counts as
+ * acknowledged too; any other error does not.
+ */
+async function isAttributeUploadAcknowledged(response: Response): Promise<boolean> {
+  if (response.status === 200) return true;
+  if (response.status !== 400) return false;
+  try {
+    const body = (await response.json()) as {
+      attribute_errors?: { code?: number; key_name?: string }[];
+    };
+    const errors = body.attribute_errors ?? [];
+    return (
+      errors.length > 0 &&
+      errors.every((error) => error.key_name === '$fbAnonId' && error.code === 8215)
+    );
+  } catch {
+    return false;
+  }
 }
 
 async function uploadAnalyticsAttributes(
   appUserId: string,
-  attributes: Record<string, { value: string; updated_at_ms: number }>,
+  attributes: Record<string, { value: string | null; updated_at_ms: number }>,
 ): Promise<boolean> {
   const controller = new AbortController();
   let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -114,7 +224,7 @@ async function uploadAnalyticsAttributes(
           body: JSON.stringify({ attributes }),
           signal: controller.signal,
         },
-      ).then((response) => response.status === 200),
+      ).then(isAttributeUploadAcknowledged),
       new Promise<boolean>((resolve) => {
         timeout = setTimeout(() => {
           resolve(false);
@@ -129,6 +239,19 @@ async function uploadAnalyticsAttributes(
   }
 }
 
+/**
+ * On iOS, adds the IP and IDFV (and a zeroed `$idfa`, which RevenueCat treats
+ * as missing) to the customer, for the ad networks' purchase matching. Android
+ * skips it: there it also collects the Android ID, and no advertising ID
+ * exists to collect. Best effort: never blocks the revenue identifiers.
+ */
+async function collectIosDeviceIdentifiers(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  await Promise.resolve()
+    .then(() => Purchases.collectDeviceIdentifiers())
+    .catch(() => {});
+}
+
 async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   // Do not let a login change the SDK customer midway through attribute writes.
   while (analyticsIdentityPromise) await analyticsIdentityPromise;
@@ -136,14 +259,78 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
   if (!appUserId || appUserId !== desiredRevenueCatAppUserId) return;
 
   analyticsIdentityPromise = (async () => {
-    if (postHogAttributeUserId !== appUserId) {
-      // The app identifies PostHog with this same stable pseudonymous ID. The
-      // SDK has no PostHog setter, so the reserved attribute rides on the
-      // explicit upload below (RevenueCat would also fall back to this ID).
-      postHogAttributeUserId = appUserId;
-      analyticsAttributesPendingSync = true;
-    }
+    let deviceIdentifiersCollected = false;
     try {
+      // RevenueCat's Meta Ads integration sends trials and purchases to Meta's
+      // Conversions API only for customers with `$fbAnonId`, which is set only
+      // where Meta app events started and deleted where the region needs
+      // consent. It goes only through the explicit upload below, never the SDK
+      // setter: the attribute is write-once, and the SDK's own batch would fail
+      // on it. On iOS, IP and IDFV from collectDeviceIdentifiers improve Meta's
+      // match.
+      // Both ad networks' answers at once: each may wait up to 3 s for its SDK.
+      const [meta, tiktok] = await Promise.all([
+        getMetaAttribution(),
+        getTikTokAttribution(appUserId),
+      ]);
+      // Read by now: the saved record is loaded when the App User ID is set,
+      // and the two lookups above wait on native SDKs.
+      applySyncedAttributes(appUserId);
+      if (postHogAttributeUserId !== appUserId) {
+        // The app identifies PostHog with this same stable pseudonymous ID. The
+        // SDK has no PostHog setter, so the reserved attribute rides on the
+        // explicit upload below (RevenueCat would also fall back to this ID).
+        postHogAttributeUserId = appUserId;
+        analyticsAttributesPendingSync = true;
+      }
+      // undefined: leave the attribute alone; null: delete it.
+      const fbAnonId = meta === null ? undefined : meta.kind === 'set' ? meta.id : null;
+      const metaSignature = fbAnonId === undefined ? null : `${appUserId}:${fbAnonId ?? ''}`;
+      if (
+        metaSignature &&
+        metaSignature !== metaAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        if (fbAnonId) {
+          await collectIosDeviceIdentifiers();
+          deviceIdentifiersCollected = true;
+        }
+        metaAttributeSignature = metaSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        metaSignature &&
+        metaSignature === metaAttributeSignature &&
+        metaSignature !== metaSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
+      // The ad-conversions Worker relays RevenueCat's trials and purchases to
+      // TikTok's Events API only for customers with `tiktok_app_id`, set
+      // where TikTok app events started and identified this customer, and
+      // deleted where the region needs consent (README "TikTok app events").
+      // undefined: leave the attribute alone; null: delete it.
+      const tiktokAppId =
+        tiktok === null ? undefined : tiktok.kind === 'set' ? tiktok.tiktokAppId : null;
+      const tiktokSignature =
+        tiktokAppId === undefined ? null : `${appUserId}:${tiktokAppId ?? ''}`;
+      if (
+        tiktokSignature &&
+        tiktokSignature !== tiktokAttributeSignature &&
+        appUserId === desiredRevenueCatAppUserId
+      ) {
+        // The IDFV and IP help TikTok match the relayed purchase on iOS.
+        if (tiktokAppId && !deviceIdentifiersCollected) await collectIosDeviceIdentifiers();
+        tiktokAttributeSignature = tiktokSignature;
+        analyticsAttributesPendingSync = true;
+      }
+      if (
+        tiktokSignature &&
+        tiktokSignature === tiktokAttributeSignature &&
+        tiktokSignature !== tiktokSyncedSignature
+      ) {
+        analyticsAttributesPendingSync = true;
+      }
       const instanceId = await getFirebaseAppInstanceId(appUserId);
       const signature = instanceId ? `${appUserId}:${instanceId}` : null;
       if (
@@ -167,7 +354,7 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         // skip uploads when rate limited and hides attribute errors. Use the
         // official attributes endpoint with the public SDK key for an explicit
         // acknowledgement, without bringing store product loading into startup.
-        const attributes: Record<string, { value: string; updated_at_ms: number }> = {};
+        const attributes: Record<string, { value: string | null; updated_at_ms: number }> = {};
         const updated_at_ms = Date.now();
         if (postHogAttributeUserId === appUserId) {
           attributes.$posthogUserId = { value: appUserId, updated_at_ms };
@@ -175,10 +362,18 @@ async function syncConfiguredAnalyticsIdentifiers(): Promise<void> {
         if (instanceId && signature === firebaseAttributeSignature) {
           attributes.$firebaseAppInstanceId = { value: instanceId, updated_at_ms };
         }
+        const metaReady = metaSignature !== null && metaSignature === metaAttributeSignature;
+        if (metaReady) attributes.$fbAnonId = { value: fbAnonId ?? null, updated_at_ms };
+        const tiktokReady =
+          tiktokSignature !== null && tiktokSignature === tiktokAttributeSignature;
+        if (tiktokReady) attributes.tiktok_app_id = { value: tiktokAppId ?? null, updated_at_ms };
         if (await uploadAnalyticsAttributes(appUserId, attributes)) {
           analyticsAttributesPendingSync = false;
           firebaseSyncedSignature =
             instanceId && signature === firebaseAttributeSignature ? signature : null;
+          metaSyncedSignature = metaReady ? metaSignature : null;
+          tiktokSyncedSignature = tiktokReady ? tiktokSignature : null;
+          saveSyncedAttributes(appUserId);
         }
       }
       if (
@@ -647,6 +842,64 @@ export function subscribeToRevenueCatCustomerStateUpdates(
   };
 }
 
+/** A store product ID without its Play base plan (`pro_yearly:yearly` → `pro_yearly`). */
+function baseProductId(id: string): string {
+  return id.split(':')[0];
+}
+
+/**
+ * What TikTok's purchase events need from a package the customer just bought,
+ * or null when RevenueCat's answer does not describe that product (then
+ * nothing is reported). Trial or paid, and sandbox or not, come from the
+ * bought product's own record, never from the entitlement as a whole: a
+ * customer mid-trial on monthly who buys yearly bought yearly, not a trial.
+ */
+export function toTikTokPurchase(
+  pkg: Pick<PurchasesPackage, 'packageType' | 'product'>,
+  customerInfo: Pick<CustomerInfo, 'entitlements' | 'subscriptionsByProductIdentifier'>,
+  transactionId: string | null | undefined,
+): TikTokPurchase | null {
+  const { product } = pkg;
+  const productId = baseProductId(product.identifier);
+  const lifetime =
+    String(pkg.packageType) === 'LIFETIME' ||
+    String(product.productCategory) === 'NON_SUBSCRIPTION';
+  let periodType: string;
+  let sandbox: boolean;
+  if (lifetime) {
+    const entitlement = Object.values(customerInfo.entitlements?.all ?? {}).find(
+      (entry) => baseProductId(entry.productIdentifier) === productId,
+    );
+    if (!entitlement) return null;
+    periodType = 'NORMAL';
+    sandbox = entitlement.isSandbox;
+  } else {
+    // The latest record for this product (Play keys may carry the base plan).
+    const subscription = Object.entries(customerInfo.subscriptionsByProductIdentifier ?? {})
+      .filter(([key]) => baseProductId(key) === productId)
+      .map(([, info]) => info)
+      .sort((a, b) => Date.parse(b.purchaseDate) - Date.parse(a.purchaseDate))[0];
+    if (!subscription) return null;
+    periodType = String(subscription.periodType).toUpperCase();
+    sandbox = subscription.isSandbox;
+  }
+  const kind: TikTokPurchase['kind'] =
+    periodType === 'TRIAL' ? 'trial' : lifetime ? 'lifetime' : 'subscription';
+  // A paid introductory period charges its own price, not the regular one.
+  const price =
+    periodType === 'INTRO' && typeof product.introPrice?.price === 'number'
+      ? product.introPrice.price
+      : product.price;
+  return {
+    kind,
+    productId: product.identifier,
+    price: typeof price === 'number' ? price : null,
+    currency: product.currencyCode || null,
+    transactionId: transactionId || null,
+    sandbox: sandbox === true,
+  };
+}
+
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
 ): Promise<RevenueCatActionResult> {
@@ -687,7 +940,7 @@ export async function purchaseRevenueCatPackage(
       };
     }
 
-    const { customerInfo } = await Purchases.purchasePackage(pkg);
+    const { customerInfo, transaction } = await Purchases.purchasePackage(pkg);
     const customerState = toRevenueCatCustomerState(customerInfo);
 
     if (!isRevenueCatCustomerStateActive(customerState)) {
@@ -698,6 +951,19 @@ export async function purchaseRevenueCatPackage(
         status: 'pending',
       };
     }
+
+    // TikTok's StartTrial / Subscribe / Purchase, from the app at the moment
+    // of the sale (README "TikTok app events"). Restores and already-owned
+    // products never reach this line. Not awaited: ad measurement must not
+    // delay the paywall.
+    // Built after this function returns, outside its try: nothing in ad
+    // measurement can turn a charged purchase into a reported failure.
+    void Promise.resolve()
+      .then(() => {
+        const sale = toTikTokPurchase(pkg, customerInfo, transaction?.transactionIdentifier);
+        return sale ? reportTikTokPurchase(sale) : null;
+      })
+      .catch(() => {});
 
     return {
       customerState,
@@ -750,7 +1016,7 @@ export async function restoreRevenueCatPurchases(): Promise<RevenueCatActionResu
     // sync uses the SDK's account-sharing policy instead, and must not precede
     // or short-circuit this user-requested restore. Android restore needs SDK
     // 10+: 9.x silently returned no one-time purchases. Neither API recovers a
-    // consumed purchase; see "Purchase identity and restore" in the README.
+    // consumed purchase.
     const customerInfo = await Purchases.restorePurchases();
     const customerState = toRevenueCatCustomerState(customerInfo);
     return {

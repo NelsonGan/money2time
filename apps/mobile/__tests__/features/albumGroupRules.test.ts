@@ -5,9 +5,8 @@ import {
   isCurrentMember,
 } from '~/features/albums/lib/groupRules';
 
-// Who may do what in a shared album (README: Album members and shared albums
-// > Anyone in it can change it). The Worker keeps the same rules; these are
-// what the screens offer.
+// Who may do what in a shared album. The Worker keeps the same rules; these
+// are what the screens offer.
 
 const members = [
   { id: 'me', userId: 'u-me' },

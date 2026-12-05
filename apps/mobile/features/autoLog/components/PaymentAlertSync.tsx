@@ -7,7 +7,11 @@ import { paymentAlertCapturesRepository } from '~/lib/repositories/paymentAlertC
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { reportError } from '~/services/errorReporting';
 import { getNotificationScanHistoryGeneration } from '~/services/notificationScanHistory';
-import { emitTestAlertResult, subscribePaymentAlertDrain } from '~/services/paymentAlertsBridge';
+import {
+  emitTestAlertResult,
+  getExpectedTestAlertBody,
+  subscribePaymentAlertDrain,
+} from '~/services/paymentAlertsBridge';
 import {
   clearQueuedCaptures,
   getNotificationListenerState,
@@ -22,6 +26,7 @@ import { runAfterInteractions } from '~/utils/interactions';
 
 import type { CaptureInput } from '../lib/captureQueue';
 import { listenerConfigFor } from '../lib/prefs';
+import { testAlertDiagnostics, testAlertSource } from '../lib/testAlert';
 import { runNotificationAiReview } from '../notificationAiReview';
 import {
   type AlertProcessingDeps,
@@ -255,19 +260,36 @@ async function repairListener(alertsEnabled: boolean) {
   if (state.granted && !state.connected) await rebindNotificationListener();
 }
 
-/** Run the setup screen's test alert through the pipeline without storing it. */
+/**
+ * Run the setup screen's test alert through the pipeline without storing it.
+ * Only its body is read: it is Money2Time's own text, so whatever else the
+ * phone attached (a sub-text, a summary) cannot add a second amount. The
+ * extras are only counted, for the failure diagnostics.
+ */
 async function previewTestAlerts(tests: readonly CaptureInput[], deps: AlertProcessingDeps) {
   for (const capture of tests) {
-    const ctx = buildPipelineContext(deps.getCurrent?.() ?? deps);
-    const testSource = Object.values(ctx.prefs.sources).find(
-      (source) => source.channel === 'android_notification' && source.enabled && source.accountId,
-    );
+    const current = deps.getCurrent?.() ?? deps;
+    const ctx = buildPipelineContext(current);
+    const testSource = testAlertSource(ctx.prefs, ctx.accounts);
+    // Diagnostics only: a throw here must not keep the test queued, which would
+    // abort every later drain before it reaches real captures.
+    let diagnostics: ReturnType<typeof testAlertDiagnostics> | undefined;
+    try {
+      diagnostics = testAlertDiagnostics(
+        capture,
+        getExpectedTestAlertBody(),
+        current.reportingCurrency,
+      );
+    } catch (error) {
+      reportError(error, { scope: 'payment_alerts_test_diagnostics' });
+    }
     try {
       const analysis = await analyzeNotificationCapture(
-        { ...capture, sourceKey: testSource?.sourceKey ?? capture.sourceKey },
+        { ...capture, extra: [], sourceKey: testSource?.sourceKey ?? capture.sourceKey },
         deps,
       );
       emitTestAlertResult({
+        ...diagnostics,
         capturedAt: capture.capturedAt,
         amount: analysis.parse.amount,
         currency: analysis.parse.currency,
@@ -279,6 +301,7 @@ async function previewTestAlerts(tests: readonly CaptureInput[], deps: AlertProc
     } catch (error) {
       reportError(error, { scope: 'payment_alerts_test_amount' });
       emitTestAlertResult({
+        ...diagnostics,
         capturedAt: capture.capturedAt,
         amount: null,
         currency: null,

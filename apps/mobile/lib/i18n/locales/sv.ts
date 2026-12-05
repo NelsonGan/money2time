@@ -96,6 +96,7 @@ const sv = {
     limit_title: 'Skanningsgräns nådd',
     limit_body:
       'Du har nått din månadsgräns på {{count}} kvittoskanningar. Kontakta oss om du behöver en högre gräns.',
+    pro_unconfirmed_title: 'Kunde inte bekräfta Pro, försök igen',
     review_ready_title: 'Kvitto redo att granska',
     review_ready_hint: 'Tryck för att kontrollera och spara',
     logged_title: 'Utgift registrerad',
@@ -127,6 +128,7 @@ const sv = {
     tab_reimbursements: 'Ersättningar',
     tab_receipts: 'Kvitton',
     tab_settle_up: 'Mellanhavanden',
+    tab_tax_relief: 'Skatteavdrag',
     tab_instalments: 'Delbetalning',
     tab_calendar: 'Kalender',
     tab_accounts: 'Konton',
@@ -179,6 +181,20 @@ const sv = {
     reset_action: 'Radera och byt',
   },
   news: {
+    tax_relief: {
+      title: 'Skatteavdrag: Malaysia och Singapore',
+      overview: {
+        title: 'Håll koll på skatteavdrag i Malaysia och Singapore',
+        body: 'Håll koll på vad du kan dra av i din deklaration i Malaysia eller Singapore. Koppla utgifter till varje avdrag, spara kvitton och följ en checklista när det är dags att deklarera. Du hittar Skatteavdrag i Inställningar. Beräkningar och sammanfattningar ingår i Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Delade album heter nu Grupper',
+      groups: {
+        title: 'Delade album heter nu Grupper',
+        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på groups.money2time.com, och gamla inbjudningslänkar fungerar fortfarande.',
+      },
+    },
     location_tagging: {
       title: 'Tagga transaktioner med platser',
       locations: {
@@ -187,10 +203,10 @@ const sv = {
       },
     },
     split_bills_album_icons: {
-      title: 'Delade album och delade notor',
+      title: 'Grupper och delade notor',
       sharedAlbums: {
-        title: 'Dela ett resealbum med vänner',
-        body: 'Ska ni ut och resa? Slå på Dela med vänner i Nytt album och skicka inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på album.money2time.com.',
+        title: 'Dela upp en resa med vänner i en grupp',
+        body: 'Ska ni ut och resa? Öppna Grupper i Album och tryck på + för att starta en, och skicka sedan inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på groups.money2time.com.',
       },
       friendPaid: {
         title: 'Dela en nota som en vän betalade',
@@ -520,6 +536,8 @@ const sv = {
       open_settle_up: 'Öppna Mellanhavanden',
       open_scan_receipt: 'Skanna kvitton',
       open_albums: 'Öppna Album',
+      open_groups: 'Öppna Grupper',
+      open_tax_relief: 'Öppna Skatteavdrag',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',
@@ -1122,7 +1140,7 @@ const sv = {
         me_label: 'Jag',
         person_placeholder: 'Vännens namn',
         choose_member: 'Välj en medlem',
-        no_members: 'Ingen har gått med i albumet än',
+        no_members: 'Ingen har gått med i gruppen än',
         members_on_bill: '{{count}} av {{total}} personer',
         search_members: 'Sök medlemmar',
         sum_match: '{{sum}} av {{total}}',
@@ -1618,11 +1636,11 @@ const sv = {
     account_signed_out: 'Inte inloggad',
     account_signed_in_a11y: 'Inloggad som {{email}}',
     account_sign_in_prompt:
-      'Logga in för att dela album och gå med i delade kassaböcker. Dina data stannar på telefonen tills du slår på Cloud Sync.',
+      'Logga in för att skapa grupper och gå med i delade kassaböcker. Dina data stannar på telefonen tills du slår på Cloud Sync.',
     account_faq: {
       what: {
         q: 'Vad gör inloggningen?',
-        a: 'Du får ett konto så att du kan dela album och gå med i kassaböcker som andra delar med dig. Dina data stannar på telefonen.',
+        a: 'Du får ett konto så att du kan skapa grupper och gå med i kassaböcker som andra delar med dig. Dina data stannar på telefonen.',
       },
       sync: {
         q: 'Synkar inloggningen mina data?',
@@ -1630,7 +1648,7 @@ const sv = {
       },
       pro: {
         q: 'Behöver jag Pro för att logga in?',
-        a: 'Nej. Att logga in, dela album och gå med i delade kassaböcker är gratis. Pro är för att synka dina egna data och dela en kassabok.',
+        a: 'Nej. Att logga in, skapa grupper och gå med i delade kassaböcker är gratis. Pro är för att synka dina egna data och dela en kassabok.',
       },
       shared_pro: {
         q: 'Behöver en delad kassabok Pro?',
@@ -1890,6 +1908,7 @@ const sv = {
       column_interval: 'Intervall',
       column_next_run: 'Nästa körning',
       column_end_date: 'Slutdatum',
+      column_receipt: 'Kvitto',
       column_active: 'Aktiv',
       value_yes: 'Ja',
       value_no: 'Nej',
@@ -2283,6 +2302,8 @@ const sv = {
     edit_account: 'Redigera konto',
     account_name: 'Kontonamn',
     account_name_placeholder: 'Daglig plånbok',
+    note_label: 'Anteckning',
+    note_placeholder: 'Valfritt, t.ex. vems kontot är',
     account_group: 'Kontogrupp',
     include_in_totals: 'Inkludera i totaler',
     include_in_totals_hint: 'Dolda konton exkluderas från totalsaldot.',
@@ -2295,6 +2316,8 @@ const sv = {
     archive_action: 'Arkivera konto',
     archive_hint:
       'Döljer det från dina konton och kontoväljarna. Transaktionerna behålls, och återkommande poster pausas.',
+    hide_net_assets: 'Dölj nettoförmögenhet',
+    show_net_assets: 'Visa nettoförmögenhet',
     show_balances: 'Visa saldon',
     type: 'Typ',
     statement_day: 'Utdragsdag',
@@ -2405,9 +2428,17 @@ const sv = {
     limit_live_earnings_auto_start:
       'Att starta klockan enligt ett schema är en Pro-funktion. Uppgradera så startar ditt pass av sig själv. Att starta för hand är alltid gratis.',
     limit_album_categories:
-      'Att ändra ett delat albums kategorier är en Pro-funktion. Uppgradera för att byta namn på, lägga till eller ta bort dem för alla i albumet.',
+      'Att ändra en grupps kategorier är en Pro-funktion. Uppgradera för att byta namn på, lägga till eller ta bort dem för alla i gruppen.',
     limit_reimbursements:
       'Att spåra ersättningar är en Pro-funktion. Uppgradera för att markera utgifter du får tillbaka.',
+    limit_tax_profiles:
+      'Du kan ha {{count}} skatteprofil på gratisplanen. Uppgradera till Pro för din make/maka och andra år.',
+    limit_tax_claims:
+      'Du kan yrka {{count}} transaktioner på gratisplanen. Uppgradera till Pro för att yrka alla.',
+    limit_tax_estimate:
+      'Din beräknade återbetalning är en Pro-funktion. Uppgradera för att se vad du får tillbaka.',
+    limit_tax_summary:
+      'Sammanfattningen av deklarationen är en Pro-funktion. Uppgradera för att kopiera den till e-Filing.',
     limit_subcurrencies:
       'Du kan lägga till {{count}} undervaluta i gratisplanen. Uppgradera till Pro för obegränsad flervaluta.',
     upgrade: 'Uppgradera till Pro',
@@ -2683,6 +2714,10 @@ const sv = {
       label: 'Automatiska debiteringsaviseringar',
       description: 'Få notis när återkommande transaktioner skapas automatiskt.',
     },
+    bill_due: {
+      label: 'Kortfaktura förfaller',
+      description: 'En påminnelse dagen innan en kreditkortsfaktura förfaller.',
+    },
     weekly_review: {
       title: 'Veckogenomgång',
       label: 'Veckogenomgång',
@@ -2734,6 +2769,8 @@ const sv = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Din återkommande transaktion loggades automatiskt.',
       recurring_body_with_hours: 'Loggad automatiskt. Det motsvarar {{hours}} av ditt arbete.',
+      bill_due_title: 'Fakturan för {{name}} förfaller i morgon',
+      bill_due_body: '{{amount}} ska betalas senast {{date}}.',
       live_earnings_title: 'Redo att stämpla in?',
       live_earnings_body: 'Tryck för att starta klockan för live-intäkter.',
       live_earnings_started_title: 'Live-intäkter startade',
@@ -3027,11 +3064,14 @@ const sv = {
       empty_message: 'Lägg till en plats i ett album för att se det på globen och kartan.',
     },
     title: 'Album',
+    tab_groups: 'Grupper',
     active_label: 'Lägg nya transaktioner till',
-    active_sheet_title: 'Aktiv resa',
-    active_none: 'Ingen',
+    auto_add_title: 'Lägg till nya transaktioner automatiskt',
+    auto_add_off: 'Av',
+    auto_add_search: 'Sök album och grupper',
+    auto_add_no_matches: 'Inga album eller grupper matchar.',
     active_badge: 'Aktiv',
-    synced_badge: 'Delad',
+    synced_badge: 'Grupp',
     change_cover: 'Byt omslag',
     edit_details_title: 'Redigera resa',
     start_date: 'Startdatum',
@@ -3046,7 +3086,7 @@ const sv = {
     transactions_selected: '{{count}} valda',
     transaction_count: '{{count}} transaktioner',
     empty_title: 'Inga album än',
-    empty_message: 'Gruppera transaktioner från en resa eller händelse i ett album.',
+    empty_message: 'Håll ihop transaktionerna från en resa eller händelse i ett album.',
     edit_transactions_title: 'Redigera transaktioner',
     add_transactions_title: 'Lägg till transaktioner',
     remove_from_album: 'Ta bort från album',
@@ -3062,12 +3102,11 @@ const sv = {
     delete_body:
       'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla albumet som det är kan du arkivera det i stället.',
     delete_body_member:
-      'Du lämnar albumet och det raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller albumet och dess notor. Vill du stanna kvar kan du arkivera det i stället.',
+      'Du lämnar gruppen och den raderas från den här telefonen. Dina transaktioner sparas under dina egna kategorier, och de andra behåller gruppen och dess notor. Vill du stanna kvar kan du arkivera den i stället.',
     delete_body_owner:
       'Det avslutar också albumet för alla: de andra behåller det under Arkiverade som det är nu, och ingen kan ändra dess notor. Dina transaktioner sparas under dina egna kategorier. Ska det fortsätta kan du arkivera det i stället.',
     delete_body_ended:
-      'Det raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller albumet.',
-    deleting: 'Raderar album…',
+      'Den raderas från den här telefonen, och dina transaktioner går tillbaka till sina egna kategorier. De andra behåller gruppen.',
     cover_permission_title: 'Åtkomst till foton krävs',
     cover_permission_body: 'Tillåt åtkomst till foton för att välja en omslagsbild.',
     people: {
@@ -3078,24 +3117,34 @@ const sv = {
       left: 'Lämnat',
       unnamed: 'Vän',
       name_taken: 'Någon här har redan det namnet.',
-      remove_joined_title: 'Ta bort {{name}} från albumet?',
-      remove_joined_message: 'De får inte längre albumets notor. Notorna de finns på ligger kvar.',
+      remove_joined_title: 'Ta bort {{name}} från gruppen?',
+      remove_joined_message: 'De får inte längre gruppens notor. Notorna de finns på ligger kvar.',
     },
     share: {
-      row: 'Dela med vänner',
-      caption: 'Alla ser notorna och vem som är skyldig vem.',
       link_note: 'Gäller i 24 timmar. Alla som har länken kan gå med.',
-      leave: 'Lämna album',
+      leave: 'Lämna grupp',
       leave_title: 'Lämna {{name}}?',
       leave_message:
-        'Det flyttas till Arkiverade och uppdateras inte längre. Du behåller dina transaktioner, och de andra behåller albumet och dess notor.',
-      end: 'Avsluta album',
+        'Den flyttas till Arkiverade och uppdateras inte längre. Du behåller dina transaktioner, och de andra behåller gruppen och dess notor.',
+      end: 'Avsluta grupp',
       end_title: 'Avsluta {{name}} för alla?',
       end_message:
-        'Ingen kan längre lägga till eller ändra dess notor. Alla behåller albumet under Arkiverade, med sina transaktioner och mellanhavanden som de är.',
-      limit: 'Du kan dela upp till {{max}} album åt gången.',
-      full: 'Upp till {{max}} personer kan gå med i ett album.',
-      sign_in: 'Logga in för att dela det här albumet.',
+        'Ingen kan längre lägga till eller ändra dess notor. Alla behåller gruppen under Arkiverade, med sina transaktioner och mellanhavanden som de är.',
+      limit: 'Du kan ha upp till {{max}} grupper åt gången.',
+      full: 'Upp till {{max}} personer kan gå med i en grupp.',
+    },
+    groups: {
+      create_title: 'Ny grupp',
+      name_label: 'Gruppnamn',
+      name_placeholder: 't.ex. Bali med vänner',
+      empty_title: 'Inga grupper än',
+      empty_message:
+        'Dela upp en resa med vänner. Alla lägger till notor och ser vem som är skyldig vem.',
+      sign_in: 'Logga in för att skapa en grupp.',
+      delete_title: 'Radera grupp?',
+      delete_body:
+        'Dina transaktioner sparas och går tillbaka till sina egna kategorier. Vill du behålla gruppen som den är kan du arkivera den i stället.',
+      deleting: 'Raderar grupp…',
     },
     archive: {
       action: 'Arkivera',
@@ -3106,7 +3155,7 @@ const sv = {
     ended: {
       label: 'Delas inte längre',
       title: 'Delas inte längre',
-      body: 'Du lämnade albumet, delningen avslutades eller du loggade ut. Det sparas som det var, med dina transaktioner, och uppdateras inte längre. Logga in igen eller gå med igen för att få tillbaka det.',
+      body: 'Du lämnade gruppen, den avslutades eller du loggade ut. Den sparas som den var, med dina transaktioner, och uppdateras inte längre. Logga in igen eller gå med igen för att få tillbaka den.',
     },
     balances: {
       tab: 'Mellanhavanden',
@@ -3125,19 +3174,19 @@ const sv = {
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
     join: {
-      title: 'Delat album',
-      own: 'Det här är ett av dina egna album.',
-      already: 'Du är redan med i det här albumet.',
-      main_shared: 'Din huvudkassabok är delad, så den kan inte innehålla ett delat album.',
-      unavailable: 'Delade album är inte tillgängliga i den här versionen än.',
-      full: 'Albumet är fullt. Be ägaren att göra plats.',
+      title: 'Grupp',
+      own: 'Det här är en av dina egna grupper.',
+      already: 'Du är redan med i den här gruppen.',
+      main_shared: 'Din huvudkassabok är delad, så den kan inte innehålla en grupp.',
+      unavailable: 'Grupper är inte tillgängliga i den här versionen än.',
+      full: 'Gruppen är full. Be ägaren att göra plats.',
     },
     bill: {
-      delete_shared: 'Notan finns i ett delat album. Om du raderar den försvinner den för alla.',
+      delete_shared: 'Notan finns i en grupp. Om du raderar den försvinner den för alla.',
       delete_shared_paid:
-        'Notan finns i ett delat album och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',
-      remove_shared: 'Notan finns i ett delat album. Den försvinner för alla andra.',
-      shared_album: 'Delat album',
+        'Notan finns i en grupp och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',
+      remove_shared: 'Notan finns i en grupp. Den försvinner för alla andra.',
+      shared_album: 'Grupp',
       paid_total: '{{name}} betalade {{amount}}',
       you_paid_total: 'Du betalade {{amount}}',
       borrowed_tag: 'Du lånade',
@@ -3148,9 +3197,9 @@ const sv = {
         'Betalningarna finns kvar. Blir en andel mindre än det som redan har betalats ska skillnaden betalas tillbaka.',
     },
     write: {
-      not_member: 'Du är inte längre med i albumet, så du kan inte ändra det.',
-      signed_out: 'Logga in igen för att ändra albumet.',
-      failed: 'Det gick inte att spara ändringen i albumet. Försök igen.',
+      not_member: 'Du är inte längre med i gruppen, så du kan inte ändra den.',
+      signed_out: 'Logga in igen för att ändra gruppen.',
+      failed: 'Det gick inte att spara ändringen i gruppen. Försök igen.',
       debt_changed:
         'Den här skulden har ändrats sedan du öppnade den, så inget registrerades. Titta på den igen.',
     },
@@ -3158,9 +3207,9 @@ const sv = {
     category_list: {
       title: 'Kategorier',
       edit: 'Redigera kategorier',
-      info: 'Alla i det här albumet lägger sina notor under de här kategorierna, i appen och på webben. En ändring du gör här gäller för alla. Tar du bort en flyttas dess notor till {{other}}.',
+      info: 'Alla i den här gruppen lägger sina notor under de här kategorierna, i appen och på webben. En ändring du gör här gäller för alla. Tar du bort en flyttas dess notor till {{other}}.',
       limit: 'Ett album kan ha upp till {{count}} kategorier.',
-      remove_body: 'Dess notor flyttas till {{other}} för alla i det här albumet.',
+      remove_body: 'Dess notor flyttas till {{other}} för alla i den här gruppen.',
     },
     categories: {
       food: 'Mat',
@@ -3198,9 +3247,9 @@ const sv = {
       paid_even: '{{from}} betalade {{to}} {{money}} för att göra upp',
       undid_payment: '{{actor}} ångrade att {{from}} betalade {{to}} {{money}}',
       undid_own_payment: '{{actor}} ångrade sin betalning till {{to}} på {{money}}',
-      joined: '{{name}} gick med i albumet',
-      started: '{{name}} skapade albumet',
-      left: '{{name}} lämnade albumet',
+      joined: '{{name}} gick med i gruppen',
+      started: '{{name}} skapade gruppen',
+      left: '{{name}} lämnade gruppen',
       renamed_member: '{{before}} heter nu {{after}}',
       simplify_on: '{{actor}} slog på Förenkla gruppens skulder',
       simplify_off: '{{actor}} stängde av Förenkla gruppens skulder',
@@ -3364,6 +3413,7 @@ const sv = {
     count_as_expense_hint:
       'Av: ersättningsbara utgifter och deras återbetalningar hålls utanför utgiftssummorna.',
     pending_title: 'Väntar på att komma tillbaka',
+    export_label: 'Exportera väntande utlägg som kalkylark',
     settled_title: 'Återbetalad',
     settings_title: 'Inställningar för ersättningar',
     empty_title: 'Inget att kräva tillbaka',
@@ -3381,6 +3431,767 @@ const sv = {
     options_title: 'Alternativ för transaktionen',
     untitled: 'Utgift',
     no_account: 'Lägg till ett konto först',
+  },
+  tax_relief: {
+    title: 'Skatteavdrag',
+    tile_label: 'Skatteavdrag',
+    subtitle:
+      'Håll koll på vad du kan dra av i din skattedeklaration, koppla utgifterna bakom varje avdrag och spara kvittona.',
+    proposed_badge: 'Föreslaget',
+    proposed_info: 'Ändringarna för {{year}} är inte lag ännu. Beloppen kan ändras.',
+    empty_title: 'Betala mindre skatt i år',
+    empty_message: 'Skapa en profil för din deklaration och koppla sedan utgifterna du kan dra av.',
+    create_profile: 'Skapa en profil',
+    new_profile: 'Ny profil',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Skatteprofiler',
+    edit_answers: 'Ändra svar',
+    delete_profile: 'Ta bort profil',
+    delete_title: 'Ta bort den här profilen?',
+    delete_message: 'Dess yrkanden tas också bort. Dina transaktioner finns kvar.',
+    unsupported_profile: 'Den här profilen kräver en nyare version av appen.',
+    more_actions: 'Mer',
+    hero: {
+      refund: 'Beräknad återbetalning',
+      tax: 'Beräknad skatt',
+      balance: 'Beräknat belopp att betala',
+      even: 'Inget mer att betala',
+      detail: 'Skatt att betala {{payable}} · Redan betalt {{paid}}',
+      chargeable_detail: 'Beskattningsbar inkomst {{chargeable}}',
+      tax_saved: 'Sparad skatt',
+      add_income: 'Lägg till din inkomst för att se din återbetalning.',
+      add_income_tax: 'Lägg till din inkomst för att se din beräknade skatt.',
+      add_income_action: 'Lägg till inkomst',
+      locked: 'Se din beräknade återbetalning med Pro.',
+      locked_tax: 'Se din beräknade skatt med Pro.',
+      unlock: 'Lås upp',
+      claimed: 'Yrkat',
+    },
+    receipts_nudge_one: '1 yrkande behöver ett kvitto',
+    receipts_nudge: '{{count}} yrkanden behöver ett kvitto',
+    snap_now: 'Fota nu',
+    receipt: 'Kvitto',
+    section: {
+      automatic: 'Automatiska',
+      spending: 'Dina utgifter',
+      statements: 'Utdrag och inbetalningar',
+      business: 'Företag och uthyrning',
+      adjustments: 'Gåvor och zakat',
+      sg_adjustments: 'Gåvor och skattereduktioner',
+    },
+    automatic_badge: 'Automatiskt',
+    full_badge: 'Fullt',
+    add: 'Lägg till',
+    item_count: '{{count}} poster',
+    item_count_one: '1 post',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Checklista för deklarationen · Formulär {{form}}',
+    income_row: 'Inkomst och betald skatt',
+    due: 'Förfaller {{date}}',
+    line: {
+      of_cap: '{{used}} av {{cap}}',
+      left: '{{amount}} kvar',
+      saves: 'värt ungefär {{amount}} i skatt',
+      limit_reached: 'Gränsen är nådd',
+      shared_limit: 'Delar en gräns på {{cap}} med relaterade avdrag.',
+      total: 'Totalt {{amount}}',
+      claimed: 'Yrkat',
+      add_transactions: 'Lägg till transaktioner',
+      add_amount: 'Lägg till belopp',
+      no_claims: 'Inget yrkat än',
+      automatic_hint: 'Dina svar ger dig det här avdraget. Du behöver inte yrka något.',
+      statement_hint: 'Inget kvitto behövs. Använd beloppet på ditt utdrag eller EA-formulär.',
+      sg_statement_hint:
+        'Inget kvitto behövs. Använd beloppet på din IR8A, ditt CPF-utdrag eller bankutdrag.',
+      unconverted: 'Inte i {{currency}}. Ange det yrkade beloppet.',
+      part_claimed: 'Delvis yrkat',
+      open_transaction: 'Öppna transaktion',
+      claim_part: 'Yrka en del',
+      claim_all: 'Yrka allt',
+      edit_amount: 'Ändra belopp',
+      remove: 'Ta bort',
+      remove_title: 'Ta bort det här yrkandet?',
+      remove_message: 'Transaktionen finns kvar. Den räknas bara inte längre här.',
+      amount_title: 'Yrkat belopp',
+      amount_label: 'Belopp i {{currency}}',
+      description_label: 'Beskrivning',
+      description_placeholder: 't.ex. EPF-utdrag',
+      sg_description_placeholder: 't.ex. CPF-utdrag',
+      deduction_multiplier: '{{percent}}% skatteavdrag: {{amount}}',
+      once_two_years: 'Kan yrkas en gång vartannat år. Hoppa över det om du yrkade det förra året.',
+      once_in_window: 'Några av dessa kan bara yrkas en gång under några år.',
+      three_years: 'Tre år i rad, från det första året du betalar ränta.',
+    },
+    picker: {
+      title: 'Lägg till i {{line}}',
+      empty: 'Inga transaktioner i {{year}} än.',
+      save: 'Spara',
+      selected: '{{count}} valda',
+      free_left: '{{count}} av {{limit}} gratis yrkanden kvar',
+    },
+    income: {
+      title: 'Inkomst och betald skatt',
+      prefilled:
+        'Förifyllt från {{count}} löneposter i {{year}}. Kontrollera dem mot ditt EA-formulär.',
+      sg_prefilled:
+        'Förifyllt från {{count}} löneposter i {{year}}. Kontrollera dem mot din IR8A eller myTax Portal.',
+      ea_hint: 'Använd beloppen på ditt EA-formulär och dina LHDN-utdrag.',
+      sg_hint: 'Använd beloppen på din IR8A och dina IRAS-utdrag.',
+      employment: 'Anställning',
+      salary: 'Lön, bonus och tillägg',
+      pcb: 'Avdragen PCB / MTD',
+      business: 'Företag',
+      business_income: 'Företagsinkomst',
+      business_expenses: 'Företagsutgifter',
+      net_business: 'Nettoinkomst från företag',
+      rental: 'Uthyrning',
+      rental_income: 'Hyresinkomst',
+      rental_expenses: 'Uthyrningsutgifter',
+      net_rental: 'Nettohyresinkomst',
+      other: 'Övrigt',
+      other_income: 'Annan skattepliktig inkomst',
+      other_info:
+        'Royalties, ränta som inte är skattefri och annan skattepliktig inkomst. Ta inte med malaysisk utdelning: den är skattefri upp till RM100,000 och beskattas med en fast skatt på 2% över det. Bankränta är skattefri.',
+      sg_other_info:
+        'Royalties, skattepliktig ränta, livräntor och annan skattepliktig inkomst. Ta inte med singaporiansk one-tier aktieutdelning och bankränta från godkända banker: de är skattefria.',
+      instalments: 'Betalda CP500-delbetalningar',
+      sg_paid: 'Redan betald skatt / GIRO',
+      estimate: 'Uppskattning',
+      total_income: 'Total inkomst',
+      donations: 'Gåvor',
+      reliefs: 'Avdrag',
+      reliefs_capped: 'Avdrag (tak {{cap}})',
+      chargeable: 'Beskattningsbar inkomst',
+      tax: 'Skatt',
+      rebates: 'Skattereduktioner och zakat',
+      sg_rebates: 'Skattereduktioner',
+      already_paid: 'Redan betalt',
+      balance_to_pay: 'Att betala',
+      refund: 'Återbetalning',
+      entries: '{{count}} poster',
+      save: 'Spara',
+      add_pcb: 'Lägg till PCB som dragits från din lön för att se din återbetalning.',
+      spouse_income: 'Make/makas inkomst',
+      spouse_income_info: 'Gemensam beskattning lägger make/makas inkomst till din.',
+    },
+    filing: {
+      title: 'Checklista för deklarationen',
+      form_be: 'Formulär BE: bosatt utan företagsinkomst',
+      form_b: 'Formulär B: bosatt med företagsinkomst',
+      sg_form_b1: 'Form B1: bosatt utan inkomst som egenföretagare',
+      sg_form_b: 'Form B: bosatt egenföretagare',
+      due: 'Deklarera senast {{date}}',
+      grace: 'e-Filing tillåts oftast till {{date}}.',
+      deadlines: 'Om LHDN skickade dig en CP500',
+      cp500_instalment: 'CP500-delbetalning {{n}} av 6',
+      cp502_first: 'Första ändringen av CP500 (CP502), om du får ändra två gånger',
+      cp502_second: 'Sista dag att ändra CP500 (CP502)',
+      gather: 'Vad du behöver samla',
+      copy_summary: 'Kopiera sammanfattningen',
+      copied: 'Sammanfattningen kopierad',
+      summary_header: '{{name}} · {{year}} · Formulär {{form}}',
+      summary_reliefs: 'Avdrag',
+      summary_other: 'Inkomst, gåvor och zakat',
+      sg_summary_other: 'Inkomst, gåvor och skattereduktioner',
+      summary_total: 'Totala avdrag',
+      summary_footer:
+        'Uppskattning från Money2Time. Kontrollera den mot ditt EA-formulär och dina utdrag.',
+      sg_summary_footer:
+        'Uppskattning från Money2Time. Kontrollera den mot din IR8A och dina IRAS-utdrag.',
+      disclaimer:
+        'Endast uppskattningar, enligt LHDN:s publicerade regler. Skatteavdrag deklarerar inte åt dig och ersätter inte rådgivning.',
+      sg_disclaimer:
+        'Endast uppskattningar, enligt IRAS publicerade regler. Skatteavdrag deklarerar inte åt dig och ersätter inte rådgivning.',
+      filed_on: 'Inlämnad {{date}}',
+      how_to_file: 'Så här deklarerar du',
+      open_site: 'Öppna {{site}}',
+      mark_filed: 'Markera som inlämnad',
+      mark_unfiled: 'Markera som ej inlämnad',
+    },
+    checklist: {
+      ea_form:
+        'EA-formulär (EC för statsanställda) för {{year}} från varje arbetsgivare: lön, PCB, EPF och SOCSO.',
+      statements: 'Årsutdrag för EPF, försäkringar, PRS och SSPN.',
+      business_records: 'Underlag för företagets inkomster och utgifter, med kvitton och fakturor.',
+      rental:
+        'Hyresavtal, mottagen hyra och kvitton för fastighetsskatt, quit rent, försäkring, låneränta och reparationer.',
+      dividends: 'Utdelningsavier. Utdelning över RM100,000 per år beskattas med 2%.',
+      spouse_claimed:
+        'Du yrkar avdrag för make/maka: spara vigselbeviset och uppgifter om din make/maka.',
+      spouse_separate:
+        'Kom överens med din make/maka om vem som yrkar varje barn, barnomsorg och SSPN.',
+      mtd_final:
+        'Med en arbetsgivare hela året kan PCB bli din slutliga skatt om du inte deklarerar. Yrka dessa avdrag via din arbetsgivare (formulär TP1), eller deklarera för att yrka dem och få en eventuell återbetalning.',
+      e_invoice: 'Kvitton räcker för att yrka. Du behöver ingen e-faktura.',
+      keep_records: 'Spara kvitton och utdrag i 7 år efter det år du deklarerar.',
+      sg_ir8a:
+        'IR8A-blankett för {{year}}, eller kontrollera att din arbetsgivare deltar i IRAS Auto-Inclusion Scheme (AIS).',
+      sg_cpf_srs:
+        'Årliga CPF-utdrag (obligatoriska avgifter och kontantinsättningar) samt SRS-utdrag från din bank.',
+      sg_srs_insurance: 'SRS-inbetalningsutdrag från din bank och premiebesked för livförsäkring.',
+      sg_business:
+        'Underlag för företagets inkomster och utgifter (2-radig eller 4-radig sammanställning) samt dokumentation för obligatorisk MediSave.',
+      sg_rental:
+        'Hyresavtal, mottagen hyra och antingen räntebesked för bolån (för IRAS 15% schablonkostnadsalternativ) eller alla kvitton på faktiska utgifter.',
+      sg_investments:
+        'Kontrollera om någon utdelning eller ränta är skattepliktig. Singaporiansk one-tier utdelning och godkänd bankränta är skattefria.',
+      sg_spouse_split:
+        'Kom överens med din make/maka om hur ni fördelar Qualifying Child Relief, Parent Relief och Parenthood Tax Rebate.',
+      sg_nfs:
+        'Kontrollera om IRAS har placerat dig i No-Filing Service (NFS). I så fall granskar du förifyllda avdrag och gåvor på myTax Portal och deklarerar bara om något behöver uppdateras.',
+      sg_donations:
+        'Uppge ditt NRIC eller FIN när du skänker till en godkänd IPC så inkluderas ditt 250% skatteavdrag automatiskt.',
+      sg_keep_records: 'Spara kvitton och underlag i 5 år från aktuellt Year of Assessment (YA).',
+    },
+    setup: {
+      title: 'Ny skatteprofil',
+      step: '{{current}} av {{total}}',
+      continue: 'Fortsätt',
+      back: 'Tillbaka',
+      create: 'Skapa profil',
+      save: 'Spara svar',
+      country_title: 'Var deklarerar du?',
+      country_subtitle: 'Varje profil är en deklaration för ett år.',
+      search_countries: 'Sök länder',
+      supported: 'Stöds',
+      other_country: 'Annat land',
+      unsupported_title: '{{country}} stöds inte än',
+      unsupported_body: 'Berätta på Discord så prioriterar vi det.',
+      request_discord: 'Begär på Discord',
+      year_title: 'Vilket år?',
+      year_hint: 'Inkomst från {{year}}, deklareras {{next}}',
+      year_taken: 'Du har redan en profil som heter {{name}} för {{year}}.',
+      name_label: 'Vems deklaration är det?',
+      name_placeholder: 'Jag',
+      default_name: 'Jag',
+      about_title: 'Om dig',
+      about_subtitle: 'Vi använder det här för att välja de avdrag du kan yrka.',
+      resident_q: 'Bodde du i Malaysia större delen av {{year}}?',
+      resident_info:
+        '182 dagar eller mer räknas. Kortare vistelser kan också räknas om de hänger ihop med åren före eller efter.',
+      yes: 'Ja',
+      no: 'Nej',
+      marital_q: 'Civilstånd',
+      single: 'Ogift',
+      married: 'Gift',
+      divorced: 'Skild',
+      widowed: 'Änka/änkling',
+      oku_q: 'Har du ett OKU-kort?',
+      oku_info: 'Ett OKU-kort från JKM (Department of Social Welfare).',
+      income_q: 'Hur tjänar du din inkomst?',
+      income_salary: 'Lön',
+      income_business: 'Företag eller frilans',
+      income_rental: 'Uthyrning',
+      income_investment: 'Utdelning och ränta',
+      form_hint: 'Du lämnar in formulär {{form}}. Förfaller {{date}}.',
+      family_title: 'Din familj',
+      family_subtitle: 'Avdragen för make/maka och barn kommer från de här svaren.',
+      spouse_income_q: 'Har din make/maka inkomst?',
+      spouse_none: 'Ingen inkomst',
+      spouse_has: 'Har inkomst',
+      assessment_q: 'Hur deklarerar ni?',
+      assessment_separate: 'Var för sig',
+      assessment_joint: 'Gemensamt',
+      assessment_info:
+        'Vid gemensam deklaration slås båda inkomsterna ihop i en deklaration, i en makes namn. Den maken yrkar sedan avdraget för make/maka.',
+      spouse_oku_q: 'Har din make/maka ett OKU-kort?',
+      alimony_q: 'Betalar du underhåll till en tidigare fru?',
+      alimony_info:
+        'Enligt ett formellt avtal eller domstolsbeslut. Frivilliga betalningar räknas inte.',
+      children_q: 'Barn du yrkar',
+      children_info:
+        'Räkna varje barn en gång, i den grupp som passar. Ett barn med inkomst över avdraget räknas inte.',
+      child_under18: 'Under 18',
+      child_pre_u: '18+ i A-Level eller matriculation',
+      child_higher: '18+ i diplom eller examen (examen om utomlands)',
+      child_disabled: 'Med funktionsnedsättning',
+      child_disabled_studying: 'Med funktionsnedsättning, i diplom eller examen',
+      youngest_q: 'Ålder på ditt yngsta barn',
+      youngest_upTo2: '2 eller yngre',
+      youngest_upTo12: '3 till 12',
+      youngest_upTo18: '13 till 18',
+      youngest_older: 'Över 18',
+      half_share_q: 'Yrkar någon annan, som en tidigare make/maka, också de här barnen?',
+      half_share_info: 'Ni yrkar då var sin hälft av barnavdraget.',
+      more_title: 'Några till',
+      more_subtitle: 'De här avdragen missar man ofta.',
+      parents_q: 'Betalar du för föräldrar eller far- och morföräldrar som bor i Malaysia?',
+      home_q: 'Malaysisk medborgare som köpte sin första bostad 2025 till 2027?',
+      home_none: 'Nej',
+      home_upTo500k: 'Ja, upp till RM500k',
+      home_upTo750k: 'Ja, RM500k till RM750k',
+      zakat_q: 'Betalar du zakat eller fitrah?',
+      review_title: 'Klart',
+      review_subtitle: 'Det här täcker profilen.',
+      review_form: 'Formulär {{form}}, förfaller {{date}}',
+      review_automatic: 'Automatiska avdrag',
+      review_edit: 'Du kan ändra de här svaren när som helst.',
+      non_resident:
+        'Ej bosatta betalar en fast skatt på 30% och kan inte yrka avdrag, så det finns inget att följa.',
+      sg_resident_q: 'Var du skattemässigt bosatt i Singapore under {{year}}?',
+      sg_resident_info:
+        'Singaporianska medborgare och PR som normalt bor i Singapore, eller utlänningar som vistades eller arbetade i Singapore i minst 183 dagar under {{year}}.',
+      sg_citizenship_q: 'Uppehållsstatus',
+      sg_citizenship_info:
+        'Styr CPF-berättigande och din SRS-gräns (S$15,300 för medborgare och PR, S$35,700 för utlänningar).',
+      sg_citizen_pr: 'Medborgare / PR',
+      sg_foreigner: 'Utlänning',
+      sg_age_q: 'Din ålder den 31 dec {{year}}',
+      sg_age_info:
+        'Bestämmer ditt Earned Income Relief (S$1,000 under 55, S$6,000 för 55 till 59, S$8,000 för 60 och äldre).',
+      sg_age_under55: 'Under 55',
+      sg_age_55to59: '55 till 59',
+      sg_age_60plus: '60 eller äldre',
+      sg_disabled_q: 'Har du en fysisk eller psykisk funktionsnedsättning?',
+      sg_disabled_info:
+        'Ger högre Earned Income Relief (S$4,000 under 55, S$10,000 för 55 till 59, S$12,000 för 60 och äldre).',
+      sg_non_resident:
+        'Ej bosatta kan inte yrka personliga avdrag. Anställningsinkomst beskattas med 15% eller skattesatser för bosatta (det högsta av dem), och annan inkomst med 24%.',
+      sg_spouse_q: 'Försörjer du en make/maka med en inkomst på S$8,000 eller mindre?',
+      sg_spouse_info:
+        'Din make/maka bodde med eller försörjdes av dig med en årsinkomst på högst S$8,000 (ingen inkomstgräns vid funktionsnedsättning).',
+      sg_spouse_none: 'Nej',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Funktionsnedsatt (S$5,500)',
+      sg_children_info:
+        'Räkna varje ogift barn under 16 eller på heltidsstudier med en årsinkomst på S$8,000 eller mindre, eller varje ogift barn med funktionsnedsättning.',
+      sg_child_qualifying: 'Berättigande barn (S$4,000)',
+      sg_child_disabled: 'Barn med funktionsnedsättning (S$7,500)',
+      sg_half_share_q: 'Delar du barnavdraget lika med din make/maka?',
+      sg_half_share_info:
+        'Makar kan dela på Qualifying eller Handicapped Child Relief. Välj Ja för att räkna hälften här.',
+      sg_wmcr_q: 'Är du en yrkesarbetande mamma som yrkar WMCR?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief är till för gifta, skilda eller efterlevande yrkesarbetande mödrar med barn som är singaporianska medborgare.',
+      sg_wmcr_children_q: 'Barn med singaporianskt medborgarskap för WMCR',
+      sg_wmcr_children_info:
+        'Barn födda eller adopterade före 1 jan 2024 använder 15%, 20% eller 25% av din förvärvsinkomst. Från 1 jan 2024 gäller fasta belopp: S$8,000, S$10,000 eller S$12,000.',
+      sg_wmcr_pre2024: 'Född före 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Född från 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Tar en förälder eller far-/morförälder hand om ditt barn?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): din förälder, far-/morförälder, svärförälder eller make/makas far-/morförälder i Singapore tar hand om ett barn med singaporianskt medborgarskap på 12 år eller yngre (eller med funktionsnedsättning) och tjänade S$8,000 eller mindre.',
+      sg_ptr_q: 'Har du saldo kvar på Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Engångsskattereduktion (PTR) för barn med singaporianskt medborgarskap (S$5,000 för 1:a, S$10,000 för 2:a, S$20,000 för 3:e+). Outnyttjat saldo förs vidare framåt.',
+      sg_more_title: 'Föräldrar, NS med mera',
+      sg_parents_q: 'Föräldrar eller far-/morföräldrar som du försörjer (upp till 2)',
+      sg_parents_info:
+        'Föräldrar, svärföräldrar eller far-/morföräldrar som bor i Singapore, 55+ år med inkomst på S$8,000 eller mindre, eller med funktionsnedsättning. Om de inte bor hos dig måste du ha lagt minst S$2,000 på att försörja dem.',
+      sg_parent_staying: 'Bor hos dig (S$9,000)',
+      sg_parent_not_staying: 'Bor inte hos dig (S$5,500)',
+      sg_parent_staying_disabled: 'Bor hos dig, funktionsnedsatt (S$14,000)',
+      sg_parent_not_staying_disabled: 'Bor inte hos dig, funktionsnedsatt (S$10,000)',
+      sg_siblings_q: 'Syskon med funktionsnedsättning som du försörjer',
+      sg_siblings_info:
+        'Syskon eller svågrar/svägerskor med fysisk eller psykisk funktionsnedsättning som bor i Singapore (S$5,500 vardera). Om de inte bor med dig måste du ha lagt minst S$2,000 på att försörja dem.',
+      sg_siblings_label: 'Syskon med funktionsnedsättning (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Själv)',
+      sg_nsman_self_info:
+        'Ges automatiskt av IRAS utifrån uppgifter från MINDEF, SPF eller SCDF beroende på om du genomförde NS-aktiviteter under föregående arbetsår. Kan inte kombineras med avdrag för NSman-fru eller -förälder.',
+      sg_nsman_none: 'Ingen',
+      sg_nsman_general_no_activity: 'Ingen NS-aktivitet (S$1,500)',
+      sg_nsman_general_active: 'Genomförde NS (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, ingen aktivitet (S$3,500)',
+      sg_nsman_kah_active: 'KAH, genomförde NS (S$5,000)',
+      sg_nsman_family_q: 'Avdrag för NSman-hustru eller -förälder',
+      sg_nsman_family_info:
+        'S$750 för hustrun eller en förälder med singaporianskt medborgarskap till en berättigad NSman. Om du uppfyller båda beviljar IRAS S$750 en gång.',
+      sg_nsman_family_none: 'Ingen',
+      sg_nsman_family_wife: 'NSman-hustru (S$750)',
+      sg_nsman_family_parent: 'NSman-förälder (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Medicinskt',
+        info: 'Dessa medicinska avdrag delar en gräns på {{cap}}. Varje avdrag har också en egen gräns inom den.',
+      },
+      epf_life: {
+        title: 'EPF och livförsäkring',
+        info: 'EPF och livförsäkring eller takaful delar en gräns på {{cap}}, var och en med en egen gräns inom den.',
+      },
+      education: {
+        title: 'Utbildning',
+        info: 'Utbildningsavgifter och kurser delar en gräns på {{cap}}.',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Sportutgifter delar en gräns på {{cap}}.',
+      },
+      parents: {
+        title: 'Föräldrar',
+        info: 'Dina föräldrars sjukvårds- och omsorgskostnader delar en gräns på {{cap}}. Hälsokontroller och vaccin räknas upp till en egen gräns inom den.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Person',
+        info: 'Alla bosatta får det här. Du behöver inte yrka något.',
+      },
+      disabled_self: {
+        title: 'Person med funktionsnedsättning',
+        info: 'För den som är registrerad som OKU hos JKM. Spara ditt OKU-kort.',
+      },
+      spouse: {
+        title: 'Make/maka',
+        info: 'För en make/maka utan inkomst, eller när ni deklarerar gemensamt. Inte om din make/maka tjänade över RM4,000 utomlands (om inte din make/maka har en funktionsnedsättning).',
+      },
+      alimony: {
+        title: 'Underhåll till tidigare fru',
+        info: 'Det du betalade enligt ett formellt avtal eller domstolsbeslut. Delar en gräns med avdraget för make/maka, så det räknas bara om du inte yrkar det.',
+        examples: 'Domstolsbeslut · Skilsmässoavtal',
+      },
+      disabled_spouse: {
+        title: 'Make/maka med funktionsnedsättning',
+        info: 'Utöver avdraget för make/maka, för en make/maka registrerad som OKU hos JKM.',
+      },
+      children: {
+        title: 'Barn',
+        info: 'Ett belopp per barn, efter ålder, studier och funktionsnedsättning. Varje barn yrkas av en förälder, eller till hälften var när skilda föräldrar delar kostnaderna.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Dina EPF-inbetalningar, obligatoriska eller frivilliga, från ditt EPF-utdrag eller EA-formulär. Delar en gräns med livförsäkring.',
+        examples: 'EA-formulär · EPF-utdrag · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Livförsäkring och takaful',
+        info: 'Premier för livförsäkring eller familjetakaful för dig, din make/maka eller ditt barn, och frivilliga EPF-påfyllningar utöver gränsen för EPF-raden. Delar en gräns med EPF.',
+        examples: 'Livförsäkring · Familjetakaful · Frivillig EPF-påfyllning',
+      },
+      prs: {
+        title: 'Privat pensionsplan',
+        info: 'Inbetalningar till en godkänd PRS eller uppskjuten livränta, enligt leverantörens årsutdrag.',
+        examples: 'PRS · Uppskjuten livränta',
+      },
+      edu_med_insurance: {
+        title: 'Utbildnings- och sjukförsäkring',
+        info: 'Premier för utbildnings- eller sjukförsäkring för dig, din make/maka eller ditt barn. Reseförsäkring räknas inte.',
+        examples: 'Sjukvårdskort · Utbildningsförsäkring',
+      },
+      socso: {
+        title: 'SOCSO och EIS',
+        info: 'Dina SOCSO- (PERKESO) och EIS-inbetalningar, på ditt EA-formulär eller dina lönebesked.',
+        examples: 'EA-formulär · Lönebesked',
+      },
+      lindung: {
+        title: 'Frivillig PERKESO LINDUNG',
+        info: 'Inbetalningar till en frivillig PERKESO LINDUNG-plan, utöver SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'SSPN-sparande',
+        info: 'Nettoinsättningar på SSPN för ditt barns utbildning: insättningar under året minus uttag. Uttag för ditt barns högre utbildning räknas inte. Bara den som sätter in yrkar.',
+        examples: 'SSPN-utdrag',
+      },
+      medical_serious: {
+        title: 'Allvarlig sjukdom',
+        info: 'Behandling av en allvarlig sjukdom hos dig, din make/maka eller ditt barn, med läkarintyg. Medicinska avdrag delar en gräns.',
+        examples: 'Cancer · Hjärtsjukdom · Njursvikt · Stroke',
+      },
+      fertility: {
+        title: 'Fertilitetsbehandling',
+        info: 'Fertilitetsbehandling för dig eller din make/maka. Delar den medicinska gränsen.',
+        examples: 'IVF · IUI · Konsultationer',
+      },
+      vaccination: {
+        title: 'Vaccination',
+        info: 'Vacciner registrerade hos NPRA för dig, din make/maka eller ditt barn. Delar den medicinska gränsen.',
+        examples: 'Influensa · HPV · Hepatit · Pneumokocker',
+      },
+      dental: {
+        title: 'Tandvård',
+        info: 'Tandundersökningar och behandling hos en registrerad tandläkare för dig, din make/maka eller ditt barn. Delar den medicinska gränsen.',
+        examples: 'Kontroll · Tandsten · Fyllningar · Tandställning',
+      },
+      checkup: {
+        title: 'Hälsokontroll och psykisk hälsa',
+        info: 'Fullständiga hälsokontroller, sjukdomsscreening, självtester och samtal om psykisk hälsa. Delar den medicinska gränsen.',
+        examples: 'Hälsoscreening · Blodprov · Självtest · Samtalsstöd',
+      },
+      learning_disability: {
+        title: 'Inlärningssvårigheter (barn)',
+        info: 'Utredning, tidiga insatser och rehabilitering i Malaysia för ett barn på 18 år eller yngre. Delar den medicinska gränsen.',
+        examples: 'Autism · ADHD · Logopedi · Arbetsterapi',
+      },
+      postnatal: {
+        title: 'Vård efter förlossning',
+        info: 'Vård efter förlossning på ett registrerat center eller av en licensierad vårdgivare. Delar den medicinska gränsen.',
+        examples: 'Förlossningscenter · Eftervård',
+      },
+      breastfeeding: {
+        title: 'Utrustning för amning',
+        info: 'För en yrkesarbetande mamma med ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska. Inte om ni deklarerar gemensamt i din makes namn.',
+        examples: 'Bröstpump · Kylklampar · Mjölkpåsar · Kylväska',
+      },
+      breastfeeding_medical: {
+        title: 'Utrustning för amning',
+        info: 'För ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska. Räknas varje år, inom den medicinska gränsen.',
+        examples: 'Bröstpump · Kylklampar · Mjölkpåsar · Kylväska',
+      },
+      parents_medical: {
+        title: 'Föräldrars vård och omsorg',
+        info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här, med läkarintyg.',
+        examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+      },
+      parents_medical_2027: {
+        title: 'Föräldrars vård och omsorg',
+        info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här. Behandling kräver läkarintyg, vårdare gör det inte.',
+        examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+      },
+      parents_checkup: {
+        title: 'Föräldrars hälsokontroller och vaccin',
+        info: 'Fullständiga hälsokontroller och vaccin för dina föräldrar. Delar föräldragränsen.',
+        examples: 'Hälsoscreening · Blodprov · Influensavaccin',
+      },
+      disability_equipment: {
+        title: 'Hjälpmedel vid funktionsnedsättning',
+        info: 'Grundläggande hjälpmedel för dig, make/maka, barn eller förälder med funktionsnedsättning registrerad hos JKM. Glasögon räknas inte.',
+        examples: 'Rullstol · Hörapparat · Dialysmaskin',
+      },
+      education: {
+        title: 'Utbildningsavgifter (egna)',
+        info: 'Dina egna avgifter vid en erkänd institution för kurser i juridik, redovisning, islamisk finans, teknik, yrkesutbildning, vetenskap eller teknologi, eller en master eller doktorsexamen inom vilket område som helst.',
+        examples: 'Examen · Master · Doktorsexamen · Yrkeskurs',
+      },
+      education_2027: {
+        title: 'Utbildningsavgifter (egna)',
+        info: 'Dina egna avgifter för vilken erkänd kurs som helst, från certifikat till doktorsexamen, inom vilket område som helst.',
+        examples: 'Certifikat · Examen · Master · Doktorsexamen',
+      },
+      upskilling: {
+        title: 'Kompetenshöjande kurser',
+        info: 'Kompetenshöjande kurser som är erkända av Department of Skills Development (JPK). Delar utbildningsgränsen.',
+        examples: 'JPK-kurs · Certifiering · Workshop',
+      },
+      education_tvet: {
+        title: 'TVET-program',
+        info: 'Erkända TVET-program för dig eller din make/maka. Delar utbildningsgränsen.',
+        examples: 'Yrkescertifikat · Teknisk kurs',
+      },
+      education_course: {
+        title: 'Kurser och barns lektioner',
+        info: 'Kurser, utbildning eller lektioner som inte rör ditt jobb för dig eller din make/maka, eller ditt barns lektioner eller privatlektioner i STEM, konst, språk eller religion. Delar utbildningsgränsen.',
+        examples: 'Kort kurs · Språkkurs · Kodkurs · Läxhjälp',
+      },
+      lifestyle: {
+        title: 'Livsstil',
+        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn och kurser för personlig utveckling som du går.',
+        examples: 'Böcker · Telefon och dator · Internet · Kurser',
+      },
+      lifestyle_2027: {
+        title: 'Livsstil',
+        info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internet och prenumerationer på AI-appar i ditt namn, adoption av ett husdjur från ett licensierat djurhem, och vaccin eller kastrering av husdjur hos en veterinär.',
+        examples: 'Böcker · Telefon och dator · Internet · AI-appar · Husdjur',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Sportutrustning, hyra av banor eller anläggningar, anmälningsavgifter till licensierade tävlingar, gymkort och träning, för dig och din familj.',
+        examples: 'Gym · Banhyra · Utrustning · Loppavgift',
+      },
+      sports_shoes: {
+        title: 'Sportskor',
+        info: 'Sportskor för dig eller din familj. Delar sportgränsen.',
+        examples: 'Löparskor · Inomhusskor',
+      },
+      tourism: {
+        title: 'Inrikesturism',
+        info: 'Inträde till sevärdheter i Malaysia (museer, nöjesparker, djurparker, nationalparker) och kultur- eller konstprogram. Hotell och researrangemang räknas inte.',
+        examples: 'Museum · Nöjespark · Djurpark · Nationalpark',
+      },
+      childcare: {
+        title: 'Avgifter för barnomsorg',
+        info: 'Avgifter på en registrerad TASKA eller TADIKA för ett barn på 6 år eller yngre, eller ett registrerat dagis eller fritidshem för ett barn på 12 år eller yngre. Om ni deklarerar var för sig yrkar bara en av er.',
+        examples: 'TASKA · TADIKA · Dagis · Fritidshem',
+      },
+      sustainability: {
+        title: 'Elbilsladdning och grönt hem',
+        info: 'Köp, installation eller hyra av en elbilsladdare, eller ett abonnemang för elbilsladdning, för din egen bil; en kompost eller matavfallskvarn; och övervakningskamera hemma. Inte för företagsbruk.',
+        examples: 'Elbilsladdare · Laddabonnemang · Kompost · Hemkamera',
+      },
+      home_loan_interest: {
+        title: 'Ränta på lån för första bostaden',
+        info: 'För malaysiska medborgare: ränta på lånet för din första bostad, köpt enligt ett avtal som skrevs under 2025 till 2027. Inte om du hyr ut den. Använd bankens låneutdrag.',
+        examples: 'Låneutdrag',
+      },
+      business_income: {
+        title: 'Företagsinkomst',
+        info: 'Vad ditt företag eller frilansarbete gav i år.',
+        examples: 'Försäljning · Kundbetalningar · Provisioner',
+      },
+      business_expense: {
+        title: 'Företagsutgifter',
+        info: 'Kostnader som helt och hållet är för företaget. Privata utgifter och kapitalutgifter räknas inte.',
+        examples: 'Material · Programvara · Annonser · Bud',
+      },
+      rental_income: {
+        title: 'Hyresinkomst',
+        info: 'Hyra som tagits emot i år.',
+        examples: 'Månadshyra',
+      },
+      rental_expense: {
+        title: 'Uthyrningsutgifter',
+        info: 'Fastighetsskatt, quit rent, brandförsäkring, låneränta, reparationer och kostnader för hyresinkassering. Kostnader för första uthyrningen och renoveringar räknas inte.',
+        examples: 'Fastighetsskatt · Quit rent · Försäkring · Reparationer',
+      },
+      donations: {
+        title: 'Gåvor till godkända organ',
+        info: 'Gåvor till godkända välgörenhetsorganisationer, godkända idrotts- eller nationella projekt och wakaf, med officiellt kvitto. Tillsammans räknas de upp till 10% av din inkomst.',
+        examples: 'Godkänd välgörenhet · Wakaf · Idrottsorgan',
+      },
+      donations_government: {
+        title: 'Gåvor till staten',
+        info: 'Kontantgåvor till federala regeringen, en delstatsregering eller en lokal myndighet, med officiellt kvitto. De räknas fullt ut.',
+        examples: 'Statlig fond · Delstatsfond · Kommun',
+      },
+      zakat: {
+        title: 'Zakat och fitrah',
+        info: 'Zakat och fitrah som betalats i år dras från själva skatten, upp till skattens belopp.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Förvärvsinkomst',
+        info: 'Automatiskt avdrag på förvärvsinkomst (anställning eller företag), efter ålder och funktionsnedsättning. Begränsat till din förvärvsinkomst.',
+      },
+      sg_spouse: {
+        title: 'Make/maka',
+        info: 'För att försörja en lagligt gift make/maka vars årsinkomst inte översteg S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Make/maka (funktionsnedsättning)',
+        info: 'För att försörja en make/maka med fysisk eller psykisk funktionsnedsättning. Ingen inkomstgräns gäller.',
+      },
+      sg_children: {
+        title: 'Berättigande och funktionsnedsatta barn',
+        info: 'S$4,000 per berättigande barn (ogift, under 16 eller heltidsstuderande, inkomst S$8,000 eller mindre) och S$7,500 per barn med funktionsnedsättning. Kan delas med din make/maka.',
+      },
+      sg_wmcr: {
+        title: 'Yrkesarbetande mammas barnavdrag',
+        info: 'Fast beloppsavdrag för barn med singaporianskt medborgarskap födda eller adopterade från 1 jan. 2024: S$8,000 (1:a), S$10,000 (2:a) och S$12,000 (3:e+). Totalt WMCR begränsas till 100% av din arbetsinkomst, och QCR/HCR plus WMCR till S$50,000 per barn.',
+      },
+      sg_wmcr_percent: {
+        title: 'Yrkesarbetande mammas barnavdrag',
+        info: 'Procentandel av din förvärvsinkomst för barn med singaporianskt medborgarskap födda eller adopterade före 1 jan 2024: 15% (1:a), 20% (2:a), 25% (3:e+), upp till 100% totalt och S$50,000 per barn med QCR/HCR. Lägg till din inkomst för att räkna ut det.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Yrkesarbetande mammas barnavdrag',
+        info: 'Kombinerar procentavdrag (15% / 20% / 25% av arbetsinkomsten) för singaporianska barn födda före 2024 med fast avdrag (S$8,000 / S$10,000 / S$12,000) för barn födda från 2024. Begränsat till 100% av din arbetsinkomst totalt och S$50,000 per barn med QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Mor- eller farförälder som vårdgivare',
+        info: 'S$3,000 för yrkesarbetande mödrar vars förälder, far-/morförälder, svärförälder eller make/makas far-/morförälder i Singapore tar hand om ett barn med singaporianskt medborgarskap på 12 år eller yngre (eller med funktionsnedsättning) och tjänade S$8,000 eller mindre.',
+      },
+      sg_parents: {
+        title: 'Föräldraavdrag',
+        info: 'För att försörja upp till 2 berättigade föräldrar, svärföräldrar eller far-/morföräldrar bosatta i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 vid funktionsnedsättning).',
+      },
+      sg_disabled_siblings: {
+        title: 'Syskonavdrag (funktionsnedsättning)',
+        info: 'S$5,500 för varje syskon eller svåger/svägerska med fysisk eller psykisk funktionsnedsättning i Singapore som du försörjer. Om de inte bor med dig måste du ha lagt minst S$2,000 på deras försörjning.',
+      },
+      sg_nsman: {
+        title: 'NSman-avdrag',
+        info: 'Ges automatiskt av IRAS från MINDEF-, SPF- eller SCDF-register: S$1,500 till S$5,000 för NSman själv, eller S$750 för NSman-fru eller -förälder (det högsta beloppet gäller).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (anställd)',
+        info: 'Obligatoriska arbetstagaravgifter till CPF på ordinarie och extra lön upp till det lagstadgade CPF-lönetaket (S$102,000 per år). Inkluderas automatiskt om din arbetsgivare använder AIS.',
+        examples: 'IR8A · CPF-utdrag · Lönebesked',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF och MediSave (egenföretagare)',
+        info: 'Fullt avdrag på obligatoriska MediSave-avgifter, plus frivilliga CPF-inbetalningar begränsade till det lägsta av faktiska inbetalningar, 37% av nettoinkomsten från näringsverksamhet eller S$37,740.',
+        examples: 'CPF-utdrag · MediSave-betalning',
+      },
+      sg_cpf_topup_self: {
+        title: 'Kontant CPF-insättning (själv)',
+        info: 'Kontanta insättningar till ditt eget Special-, Retirement- eller MediSave-konto senast 31 december, upp till S$8,000. Insättningar som matchas av MRSS eller MMSS kvalificerar inte.',
+        examples: 'RSTU-insättning · MediSave-insättning',
+      },
+      sg_cpf_topup_family: {
+        title: 'Kontant CPF-insättning (familj)',
+        info: 'Kontanta insättningar till föräldrar, far-/morföräldrar, svärföräldrar, make/maka eller syskon senast 31 december, upp till S$8,000. Make/makas eller syskons inkomst måste vara S$8,000 eller mindre (om inte funktionsnedsatt). Matchade MRSS/MMSS-insättningar kvalificerar inte.',
+        examples: 'Föräldrars RA-insättning · Familj MediSave-insättning',
+      },
+      sg_srs: {
+        title: 'SRS-inbetalningar',
+        info: 'Frivilliga inbetalningar till ditt Supplementary Retirement Scheme-konto (DBS, OCBC eller UOB) gjorda senast 31 december. Tak på S$15,300 för medborgare och PR, eller S$35,700 för utlänningar.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Livförsäkring',
+        info: 'Premier betalda på din egen eller din make/makas livförsäkring, endast om dina obligatoriska CPF-avgifter som anställd eller egenföretagare är under S$5,000. Begränsat till det lägsta av S$5,000 minus CPF, 7% av försäkringsbeloppet eller betalda premier.',
+        examples: 'Risklivförsäkring · Livförsäkringsbrev',
+      },
+      sg_employment_expense: {
+        title: 'Utgifter i tjänsten',
+        info: 'Ej ersatta utgifter som helt och uteslutande uppkommit för ditt arbete, såsom obligatoriska avgifter till yrkesorganisationer eller extra elkostnader vid beordrat hemarbete. Fackföreningsavgifter räknas inte.',
+        examples: 'Yrkesprenumeration · Utgifter för hemarbete',
+      },
+      sg_rental_expense: {
+        title: 'Uthyrningsutgifter',
+        info: 'Yrka IRAS 15% schablonmässiga uthyrningsutgifter plus faktiska bolåneräntor, eller yrka faktiska avdragsgilla utgifter (fastighetsskatt, brandförsäkring, reparationer, mäklararvode och bolåneräntor).',
+        examples: 'Bolåneräntor · Fastighetsskatt · Reparationer · Mäklararvode',
+      },
+      sg_donations: {
+        title: 'Gåvor (250% avdrag)',
+        info: 'Kontantgåvor till godkända Institutions of a Public Character (IPC) eller Singapores regering ger 250% skatteavdrag (2,5x din gåva) och räknas inte in i avdragstaket på S$80,000. Överskjutande avdrag sparas upp till 5 år.',
+        examples: 'Godkänd IPC · Community Chest · Verifierad välgörenhet',
+      },
+      sg_ptr: {
+        title: 'Skattereduktion för föräldraskap (PTR)',
+        info: 'Ditt tillgängliga saldo för Parenthood Tax Rebate (PTR) från myTax Portal (S$5,000 för 1:a barnet, S$10,000 för 2:a, S$20,000 för 3:e+). Minskar skatten dollar för dollar; outnyttjat saldo förs vidare.',
+        examples: 'myTax Portal PTR-saldo',
+      },
+    },
+    more_reliefs: 'Fler avdrag ({{count}})',
+    shared_title: 'Skatteavdrag är personligt',
+    shared_message:
+      'En skatteprofil innehåller din inkomst, så den finns i din personliga kassabok. Öppna den för att använda Skatteavdrag.',
+    snap_title: 'Kvitto för {{name}}',
+    snap_receipt: 'Fota kvitto',
+    filed_badge: 'Inlämnad',
+    switcher: {
+      to_file: 'Att deklarera',
+      filed: 'Inlämnad',
+    },
+    guide: {
+      my_sign_in:
+        'Logga in på MyTax med ditt IC-nummer. Första gången? Ansök om ett digitalt certifikat i MyTax: e-KYC i MyTax-appen, eller e-CP55D på webben.',
+      my_open_form: 'Öppna e-Filing och välj e-{{form}} för YA{{year}}.',
+      my_income: 'Fyll i din inkomst från EA-formuläret, och dina affärsräkenskaper för Form B.',
+      my_reliefs: 'Ange varje avdrag, gåva och zakat från din deklarationssammanfattning nedan.',
+      my_submit:
+        'Jämför skatten som LHDN räknar fram med din uppskattning här, signera och skicka in.',
+      my_pay:
+        'Betala eventuellt restbelopp senast på förfallodagen. En återbetalning går till bankkontot i din MyTax-profil.',
+      my_keep: 'Spara kvittensen på inlämningen och markera sedan deklarationen som inlämnad.',
+      sg_sign_in: 'Logga in på myTax Portal med Singpass.',
+      sg_open_form:
+        'Gå till Individuals, sedan File Income Tax Return (Form {{form}}) för YA{{ya}}, eller kontrollera om du omfattas av No-Filing Service.',
+      sg_income:
+        'Kontrollera din automatiskt inkluderade anställningsinkomst och CPF, och fyll sedan i eventuell företags-, hyres- eller annan skattepliktig inkomst.',
+      sg_reliefs:
+        'Granska förifyllda avdrag och gåvor (CPF-insättningar, SRS, NSman och IPC-gåvor) och lägg sedan till eventuella saknade yrkanden från sammanfattningen nedan.',
+      sg_submit:
+        'Bekräfta dina totala avdrag (tak på S$80,000) och skicka in YA{{ya}} senast 18 april (15 april för pappersdeklaration).',
+      sg_pay:
+        'Vänta på ditt Notice of Assessment (NOA) och betala sedan hela summan inom en månad eller via 12-månaders räntefri GIRO.',
+      sg_keep: 'Spara ditt Acknowledgement Receipt och markera sedan deklarationen som inlämnad.',
+    },
+    reminders: {
+      toggle: 'Påminnelser',
+      toggle_info:
+        'Innan din deklaration ska in, före varje delbetalning, när deklarationen öppnar och i december för att yrka avdrag före årets slut.',
+      year_end_title: 'Yrka avdrag före årets slut',
+      year_end_body:
+        'Dina avdrag för {{year}} räknas efter vad du betalar senast 31 december. Se vad som återstår att yrka.',
+      season_title: 'Dags att deklarera {{year}}',
+      season_body: 'Deklarationen är öppen. Din sammanfattning och checklista är klara.',
+      due_title: 'Form {{form}} ska in {{date}}',
+      due_body: 'Lämna in {{name}}s deklaration för {{year}} före tidsfristen.',
+      deadline_body: 'Betala i tid för att undvika en avgift.',
+    },
   },
   items: {
     title: 'Föremål',
@@ -3514,7 +4325,7 @@ const sv = {
     share_toggle: 'Dela den här kassaboken',
     share_toggle_caption: 'Bjud in upp till {{max}} personer. De behöver inte Pro.',
     needs_cloud_sync: 'Slå på Cloud Sync för att dela en kassabok.',
-    has_shared_albums: 'Den här kassaboken har delade album. Sluta dela dem först.',
+    has_shared_albums: 'Den här kassaboken har grupper. Lämna eller avsluta dem först.',
     limit_reached: 'Du kan dela upp till {{max}} kassaböcker tills vidare.',
     share_failed:
       'Kassaboken skapades, men delningen startade inte. Försök igen från kassabokens sida Delning.',
@@ -3695,8 +4506,6 @@ const sv = {
     history_failed: 'Inte registrerad',
     history_error: 'Det gick inte att läsa in aviseringshistoriken.',
     test_scan_failed_title: 'Testnotisen kunde inte registreras',
-    test_scan_failed:
-      'Aviseringen kom fram, men inget belopp eller konto kunde läsas. Kontrollera det valda kontot och försök igen.',
     account_hint:
       'Aviseringar hamnar i granskningen. Välj Inkomst, Utgift eller Ignorera för det valda kontot.',
     title: 'Aviseringar',
@@ -3749,9 +4558,34 @@ const sv = {
     test_success: 'Det fungerar. Money2Time kan läsa dina betalningsaviseringar.',
     test_would_log: '%{amount} skulle läggas fram för granskning i %{account}.',
     test_would_log_no_category: '%{amount} skulle läggas fram för granskning i %{account}.',
-    test_timeout_title: 'Ingen avisering kom',
-    test_timeout_body:
-      'Kontrollera att aviseringsåtkomst är på och försök igen. Vissa telefoner kräver också att batterianvändningen för Money2Time är Obegränsad.',
+    test_try_again: 'Försök igen',
+    test_failed_access_title: 'Aviseringsåtkomst är avstängd',
+    test_failed_access_body:
+      'Money2Time kan bara läsa dina betalningsaviseringar med aviseringsåtkomst. Slå på den och försök igen.',
+    test_failed_blocked_title: 'Aviseringarna för Money2Time är avstängda',
+    test_failed_blocked_body:
+      'Testet är en avisering från Money2Time, så den kunde inte visas. Slå på aviseringar för Money2Time och försök igen.',
+    test_failed_post_title: 'Testaviseringen kunde inte skickas. Försök igen.',
+    test_failed_missed_title: 'Testet nådde inte Money2Time',
+    test_failed_missed_body:
+      'Din telefon visade den men skickade den inte vidare. Money2Time ansluter igen. Kontrollera de här inställningarna och försök igen.',
+    test_failed_dropped_body:
+      'Money2Time tog emot den men kunde inte spara den. Försök igen och kontrollera de här inställningarna om det fortsätter.',
+    test_failed_no_account_title: 'Välj ett konto för dina appar',
+    test_failed_no_account_body:
+      'Testet kom fram, men ingen av dina appar betalar från ett konto som Money2Time kan logga in på.',
+    test_failed_read_body: 'Aviseringen kom fram, men beloppet kunde inte läsas. Försök igen.',
+    test_failed_hidden_title: 'Din telefon dolde testtexten',
+    test_failed_hidden_body:
+      'Aviseringen kom fram till Money2Time med andra ord, så beloppet kunde inte läsas. Din telefon kanske döljer aviseringsinnehåll för andra appar.',
+    test_fix_access: 'Aviseringsåtkomst',
+    test_fix_access_on:
+      'På. Om testerna fortsätter att misslyckas, stäng av den och slå på den igen.',
+    test_fix_notifications: 'Aviseringar för Money2Time',
+    test_fix_battery: 'Batteri och autostart',
+    test_fix_battery_detail: 'Ställ in batterianvändningen för Money2Time på Obegränsad.',
+    test_fix_battery_coloros:
+      'Under Batterianvändning slår du på Tillåt bakgrundsaktivitet och Tillåt autostart.',
     source_enabled_hint: 'När den är av ignoreras dess aviseringar.',
     source_missing: 'Den här källan har tagits bort.',
     source_remove_title: 'Ta bort %{app}?',

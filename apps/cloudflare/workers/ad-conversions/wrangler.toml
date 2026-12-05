@@ -1,0 +1,40 @@
+name = "money2time-workers-ad-conversions"
+main = "src/index.ts"
+compatibility_date = "2026-10-15"
+
+# RevenueCat webhook → TikTok Events API (README: Ad-conversions Worker). The
+# money2time.com zone is on this Cloudflare account, so `wrangler deploy`
+# provisions the certificate and route for this hostname.
+routes = [
+  { pattern = "workers-ad-conversions.money2time.com", custom_domain = true }
+]
+
+# Reached only through the custom domain; versioned preview URLs stay on for
+# `wrangler versions upload --preview-alias <name>` by hand.
+workers_dev = false
+preview_urls = true
+
+# Workers Logs, on every version wrangler creates (deploys and preview uploads).
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[vars]
+# Each store app's TikTok App ID (TikTok Events Manager → the app data source;
+# ad account 7715057548025675828), the Events API's event_source_id. The app
+# has the same IDs in apps/mobile/constants/tiktok.ts.
+TIKTOK_IOS_APP_ID = "7715053784212258837"
+TIKTOK_ANDROID_APP_ID = "7715054297922256916"
+# A TikTok test event code (Events Manager → the app → Test events). Set it
+# only while testing: sandbox purchases are then sent as test events, and
+# without it they are never sent. Production purchases never carry it.
+TIKTOK_TEST_EVENT_CODE = ""
+
+# Secrets: set with `wrangler secret put <NAME>` (or the dashboard), never commit:
+#   REVENUECAT_WEBHOOK_AUTH — the exact Authorization header value set in
+#                             RevenueCat → Integrations → Webhooks
+#   TIKTOK_ACCESS_TOKEN     — the Events API access token TikTok Events Manager
+#                             generates for the app data sources (README:
+#                             Ad-conversions Worker has where). If TikTok
+#                             issues one per app, set TIKTOK_IOS_ACCESS_TOKEN
+#                             and TIKTOK_ANDROID_ACCESS_TOKEN instead.

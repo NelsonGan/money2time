@@ -96,6 +96,7 @@ const nl = {
     limit_title: 'Scanlimiet bereikt',
     limit_body:
       'Je hebt je maandelijkse limiet van {{count}} bonscans bereikt. Neem contact met ons op als je een hogere limiet nodig hebt.',
+    pro_unconfirmed_title: 'Pro niet bevestigd, probeer opnieuw',
     review_ready_title: 'Bon klaar om te controleren',
     review_ready_hint: 'Tik om te controleren en op te slaan',
     logged_title: 'Uitgave opgeslagen',
@@ -127,6 +128,7 @@ const nl = {
     tab_reimbursements: 'Vergoedingen',
     tab_receipts: 'Bonnen',
     tab_settle_up: 'Saldi',
+    tab_tax_relief: 'Belastingaftrek',
     tab_instalments: 'Termijnbetalingen',
     tab_calendar: 'Agenda',
     tab_accounts: 'Rekeningen',
@@ -179,6 +181,20 @@ const nl = {
     reset_action: 'Verwijderen en wisselen',
   },
   news: {
+    tax_relief: {
+      title: 'Belastingaftrek: Maleisië & Singapore',
+      overview: {
+        title: 'Volg je belastingaftrek in Maleisië en Singapore',
+        body: 'Houd bij wat je kunt aftrekken op je belastingaangifte in Maleisië of Singapore. Koppel uitgaven aan elke aftrekpost, bewaar bonnen en volg een checklist bij het indienen. Vind Belastingaftrek in Instellingen. Schattingen en overzichten horen bij Pro.',
+      },
+    },
+    groups_tab: {
+      title: 'Gedeelde albums heten nu Groepen',
+      groups: {
+        title: 'Gedeelde albums heten nu Groepen',
+        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via groups.money2time.com, en oude uitnodigingslinks werken nog steeds.',
+      },
+    },
     location_tagging: {
       title: 'Tag transacties met plaatsen',
       locations: {
@@ -187,10 +203,10 @@ const nl = {
       },
     },
     split_bills_album_icons: {
-      title: 'Gedeelde albums en gesplitste rekeningen',
+      title: 'Groepen en gesplitste rekeningen',
       sharedAlbums: {
-        title: 'Deel een reisalbum met vrienden',
-        body: 'Op reis? Zet in Nieuw album Delen met vrienden aan en stuur de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op album.money2time.com.',
+        title: 'Verdeel een reis met vrienden in een groep',
+        body: 'Op reis? Open in Albums het tabblad Groepen en tik op + om er een te starten, en stuur dan de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op groups.money2time.com.',
       },
       friendPaid: {
         title: 'Een rekening splitsen die een vriend betaalde',
@@ -520,6 +536,8 @@ const nl = {
       open_settle_up: 'Saldi openen',
       open_scan_receipt: 'Bonnen scannen',
       open_albums: 'Albums openen',
+      open_groups: 'Groepen openen',
+      open_tax_relief: 'Belastingaftrek openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -1127,7 +1145,7 @@ const nl = {
         me_label: 'Ik',
         person_placeholder: 'Naam van vriend',
         choose_member: 'Kies een lid',
-        no_members: 'Nog niemand doet mee aan dit album',
+        no_members: 'Nog niemand doet mee aan deze groep',
         members_on_bill: '{{count}} van {{total}} personen',
         search_members: 'Leden zoeken',
         sum_match: '{{sum}} van {{total}}',
@@ -1632,11 +1650,11 @@ const nl = {
     account_signed_out: 'Niet ingelogd',
     account_signed_in_a11y: 'Ingelogd als {{email}}',
     account_sign_in_prompt:
-      'Log in om albums te delen en mee te doen met gedeelde boeken. Je gegevens blijven op deze telefoon tot je Cloud Sync aanzet.',
+      'Log in om groepen te maken en mee te doen met gedeelde boeken. Je gegevens blijven op deze telefoon tot je Cloud Sync aanzet.',
     account_faq: {
       what: {
         q: 'Wat doet inloggen?',
-        a: 'Je krijgt een account om albums te delen en mee te doen met boeken die anderen met je delen. Je gegevens blijven op deze telefoon.',
+        a: 'Je krijgt een account om groepen te maken en mee te doen met boeken die anderen met je delen. Je gegevens blijven op deze telefoon.',
       },
       sync: {
         q: 'Synchroniseert inloggen mijn gegevens?',
@@ -1644,7 +1662,7 @@ const nl = {
       },
       pro: {
         q: 'Heb ik Pro nodig om in te loggen?',
-        a: 'Nee. Inloggen, albums delen en meedoen met gedeelde boeken is gratis. Pro is voor het synchroniseren van je eigen gegevens en het delen van een boek.',
+        a: 'Nee. Inloggen, groepen maken en meedoen met gedeelde boeken is gratis. Pro is voor het synchroniseren van je eigen gegevens en het delen van een boek.',
       },
       shared_pro: {
         q: 'Heeft een gedeeld boek Pro nodig?',
@@ -1907,6 +1925,7 @@ const nl = {
       column_interval: 'Interval',
       column_next_run: 'Volgende keer',
       column_end_date: 'Einddatum',
+      column_receipt: 'Bon',
       column_active: 'Actief',
       value_yes: 'Ja',
       value_no: 'Nee',
@@ -2303,6 +2322,8 @@ const nl = {
     edit_account: 'Rekening bewerken',
     account_name: 'Rekeningnaam',
     account_name_placeholder: 'Dagelijkse portemonnee',
+    note_label: 'Notitie',
+    note_placeholder: 'Optioneel, bijv. van wie de rekening is',
     account_group: 'Rekeninggroep',
     include_in_totals: 'Opnemen in totalen',
     include_in_totals_hint: 'Verborgen rekeningen worden uitgesloten van het totaalsaldo.',
@@ -2315,6 +2336,8 @@ const nl = {
     archive_action: 'Rekening archiveren',
     archive_hint:
       'Verbergt hem uit je rekeningen en de rekeningkeuze. Zijn transacties blijven, en zijn terugkerende boekingen worden gepauzeerd.',
+    hide_net_assets: 'Nettovermogen verbergen',
+    show_net_assets: 'Nettovermogen tonen',
     show_balances: 'Saldi tonen',
     type: 'Type',
     statement_day: 'Afschriftdag',
@@ -2426,9 +2449,17 @@ const nl = {
     limit_live_earnings_auto_start:
       'De klok volgens een schema starten is een Pro-functie. Upgrade en je dienst begint vanzelf. Handmatig starten blijft altijd gratis.',
     limit_album_categories:
-      'De categorieën van een gedeeld album wijzigen is een Pro-functie. Upgrade om ze voor iedereen in het album te hernoemen, toe te voegen of te verwijderen.',
+      'De categorieën van een groep wijzigen is een Pro-functie. Upgrade om ze voor iedereen in de groep te hernoemen, toe te voegen of te verwijderen.',
     limit_reimbursements:
       'Vergoedingen bijhouden is een Pro-functie. Upgrade om uitgaven te markeren die je terugkrijgt.',
+    limit_tax_profiles:
+      'Je kunt {{count}} belastingprofiel bijhouden in het gratis abonnement. Upgrade naar Pro voor je partner en andere jaren.',
+    limit_tax_claims:
+      'Je kunt {{count}} transacties claimen in het gratis abonnement. Upgrade naar Pro om ze allemaal te claimen.',
+    limit_tax_estimate:
+      'Je geschatte teruggave is een Pro-functie. Upgrade om te zien wat je terugkrijgt.',
+    limit_tax_summary:
+      'De samenvatting van je aangifte is een Pro-functie. Upgrade om haar in e-Filing te kopiëren.',
     limit_subcurrencies:
       'Je kunt {{count}} subvaluta toevoegen in het gratis abonnement. Upgrade naar Pro voor onbeperkt multivaluta.',
     upgrade: 'Upgraden naar Pro',
@@ -2711,6 +2742,10 @@ const nl = {
       description:
         'Ontvang een melding wanneer terugkerende transacties automatisch worden aangemaakt.',
     },
+    bill_due: {
+      label: 'Kaartafschrijving',
+      description: 'Een herinnering de dag voordat een creditcardrekening betaald moet zijn.',
+    },
     weekly_review: {
       title: 'Wekelijkse terugblik',
       label: 'Wekelijkse terugblik',
@@ -2763,6 +2798,8 @@ const nl = {
       recurring_title: '{{name}} · {{amount}}',
       recurring_body: 'Je terugkerende transactie is automatisch vastgelegd.',
       recurring_body_with_hours: 'Automatisch vastgelegd. Dat is {{hours}} van je werk.',
+      bill_due_title: 'Rekening van {{name}} morgen te betalen',
+      bill_due_body: '{{amount}} betalen vóór {{date}}.',
       live_earnings_title: 'Klaar om in te klokken?',
       live_earnings_body: 'Tik om je live verdienklok te starten.',
       live_earnings_started_title: 'Live verdiensten gestart',
@@ -3059,11 +3096,14 @@ const nl = {
       empty_message: 'Voeg een locatie toe aan een album om het op de globe en kaart te zien.',
     },
     title: 'Albums',
+    tab_groups: 'Groepen',
     active_label: 'Nieuwe transacties toevoegen aan',
-    active_sheet_title: 'Actieve reis',
-    active_none: 'Geen',
+    auto_add_title: 'Nieuwe transacties automatisch toevoegen',
+    auto_add_off: 'Uit',
+    auto_add_search: 'Albums en groepen zoeken',
+    auto_add_no_matches: 'Geen albums of groepen gevonden.',
     active_badge: 'Actief',
-    synced_badge: 'Gedeeld',
+    synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',
     edit_details_title: 'Reis bewerken',
     start_date: 'Startdatum',
@@ -3078,7 +3118,7 @@ const nl = {
     transactions_selected: '{{count}} geselecteerd',
     transaction_count: '{{count}} transacties',
     empty_title: 'Nog geen albums',
-    empty_message: 'Groepeer transacties van een reis of evenement in een album.',
+    empty_message: 'Bewaar de transacties van een reis of evenement samen in een album.',
     edit_transactions_title: 'Transacties bewerken',
     add_transactions_title: 'Transacties toevoegen',
     remove_from_album: 'Uit album verwijderen',
@@ -3095,12 +3135,11 @@ const nl = {
     delete_body:
       'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je het album houden zoals het is, archiveer het dan.',
     delete_body_member:
-      'Je verlaat het album en het wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden het album en de rekeningen. Wil je erin blijven, archiveer het dan.',
+      'Je verlaat de groep en die wordt van deze telefoon verwijderd. Je transacties blijven bewaard onder je eigen categorieën, en de anderen houden de groep en de rekeningen. Wil je erin blijven, archiveer de groep dan.',
     delete_body_owner:
       'Daarmee stopt het ook voor iedereen: de anderen houden het onder Gearchiveerd zoals het nu is, en niemand kan de rekeningen nog wijzigen. Je transacties blijven bewaard onder je eigen categorieën. Wil je het laten doorgaan, archiveer het dan.',
     delete_body_ended:
-      'Het wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden het album.',
-    deleting: 'Album verwijderen…',
+      'Hij wordt van deze telefoon verwijderd, en je transacties gaan terug naar hun eigen categorieën. De anderen houden de groep.',
     cover_permission_title: "Toegang tot foto's nodig",
     cover_permission_body: "Geef toegang tot foto's om een omslagafbeelding te kiezen.",
     people: {
@@ -3111,25 +3150,35 @@ const nl = {
       left: 'Vertrokken',
       unnamed: 'Vriend',
       name_taken: 'Iemand hier heeft die naam al.',
-      remove_joined_title: '{{name}} uit het album verwijderen?',
+      remove_joined_title: '{{name}} uit de groep verwijderen?',
       remove_joined_message:
-        'Diegene krijgt de rekeningen van dit album niet meer. Rekeningen waar diegene op staat, blijven.',
+        'Diegene krijgt de rekeningen van deze groep niet meer. Rekeningen waar diegene op staat, blijven.',
     },
     share: {
-      row: 'Delen met vrienden',
-      caption: 'Iedereen ziet de rekeningen en wie wat aan wie verschuldigd is.',
       link_note: '24 uur geldig. Iedereen met de link kan meedoen.',
-      leave: 'Album verlaten',
+      leave: 'Groep verlaten',
       leave_title: '{{name}} verlaten?',
       leave_message:
-        'Het gaat naar Gearchiveerd en wordt niet meer bijgewerkt. Jij houdt je transacties, en de anderen houden het album en de rekeningen.',
-      end: 'Album beëindigen',
+        'Hij gaat naar Gearchiveerd en wordt niet meer bijgewerkt. Jij houdt je transacties, en de anderen houden de groep en de rekeningen.',
+      end: 'Groep beëindigen',
       end_title: '{{name}} voor iedereen beëindigen?',
       end_message:
-        'Niemand kan nog rekeningen toevoegen of wijzigen. Iedereen houdt het album onder Gearchiveerd, met hun transacties en saldi zoals ze zijn.',
-      limit: 'Je kunt maximaal {{max}} albums tegelijk delen.',
-      full: 'Maximaal {{max}} personen kunnen aan een album meedoen.',
-      sign_in: 'Log in om dit album te delen.',
+        'Niemand kan nog rekeningen toevoegen of wijzigen. Iedereen houdt de groep onder Gearchiveerd, met hun transacties en saldi zoals ze zijn.',
+      limit: 'Je kunt maximaal {{max}} groepen tegelijk hebben.',
+      full: 'Maximaal {{max}} personen kunnen aan een groep meedoen.',
+    },
+    groups: {
+      create_title: 'Nieuwe groep',
+      name_label: 'Groepsnaam',
+      name_placeholder: 'bijv. Bali met vrienden',
+      empty_title: 'Nog geen groepen',
+      empty_message:
+        'Verdeel een reis met vrienden. Iedereen voegt rekeningen toe en ziet wie wie wat schuldig is.',
+      sign_in: 'Log in om een groep te maken.',
+      delete_title: 'Groep verwijderen?',
+      delete_body:
+        'Je transacties blijven bewaard en gaan terug naar hun eigen categorieën. Wil je de groep houden zoals die is, archiveer hem dan.',
+      deleting: 'Groep verwijderen…',
     },
     archive: {
       action: 'Archiveren',
@@ -3140,7 +3189,7 @@ const nl = {
     ended: {
       label: 'Niet meer gedeeld',
       title: 'Niet meer gedeeld',
-      body: 'Je hebt dit album verlaten, het delen is gestopt of je bent uitgelogd. Het blijft zoals het was, met je transacties, en wordt niet meer bijgewerkt. Log opnieuw in of doe opnieuw mee om het terug te krijgen.',
+      body: 'Je hebt deze groep verlaten, hij is beëindigd of je bent uitgelogd. Hij blijft zoals hij was, met je transacties, en wordt niet meer bijgewerkt. Log opnieuw in of doe opnieuw mee om hem terug te krijgen.',
     },
     balances: {
       tab: 'Saldi',
@@ -3159,20 +3208,20 @@ const nl = {
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
     join: {
-      title: 'Gedeeld album',
-      own: 'Dit is een van je eigen albums.',
-      already: 'Je doet al mee aan dit album.',
-      main_shared: 'Je hoofdboek is gedeeld en kan daarom geen gedeeld album bevatten.',
-      unavailable: 'Gedeelde albums zijn nog niet beschikbaar in deze versie.',
-      full: 'Dit album is vol. Vraag de eigenaar om ruimte te maken.',
+      title: 'Groep',
+      own: 'Dit is een van je eigen groepen.',
+      already: 'Je doet al mee aan deze groep.',
+      main_shared: 'Je hoofdboek is gedeeld en kan daarom geen groep bevatten.',
+      unavailable: 'Groepen zijn nog niet beschikbaar in deze versie.',
+      full: 'Deze groep is vol. Vraag de eigenaar om ruimte te maken.',
     },
     bill: {
       delete_shared:
-        'Deze rekening staat in een gedeeld album. Als je hem verwijdert, verdwijnt hij voor iedereen.',
+        'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:
-        'Deze rekening staat in een gedeeld album en heeft betalingen. Als je hem verwijdert, verdwijnt hij voor iedereen. De betalingen blijven staan, en wat al betaald is, moet worden terugbetaald.',
-      remove_shared: 'Deze rekening staat in een gedeeld album. Hij verdwijnt voor alle anderen.',
-      shared_album: 'Gedeeld album',
+        'Deze rekening staat in een groep en heeft betalingen. Als je hem verwijdert, verdwijnt hij voor iedereen. De betalingen blijven staan, en wat al betaald is, moet worden terugbetaald.',
+      remove_shared: 'Deze rekening staat in een groep. Hij verdwijnt voor alle anderen.',
+      shared_album: 'Groep',
       paid_total: '{{name}} betaalde {{amount}}',
       you_paid_total: 'Je betaalde {{amount}}',
       borrowed_tag: 'Je leende',
@@ -3183,9 +3232,9 @@ const nl = {
         'De betalingen blijven staan. Als een deel lager wordt dan wat al betaald is, moet het verschil worden terugbetaald.',
     },
     write: {
-      not_member: 'Je zit niet meer in dit album, dus je kunt het niet wijzigen.',
-      signed_out: 'Log opnieuw in om dit album te wijzigen.',
-      failed: 'De wijziging in dit album kon niet worden opgeslagen. Probeer het opnieuw.',
+      not_member: 'Je zit niet meer in deze groep, dus je kunt hem niet wijzigen.',
+      signed_out: 'Log opnieuw in om deze groep te wijzigen.',
+      failed: 'De wijziging in deze groep kon niet worden opgeslagen. Probeer het opnieuw.',
       debt_changed:
         'Deze schuld is veranderd sinds je hem opende, dus er is niets vastgelegd. Bekijk hem opnieuw.',
     },
@@ -3193,9 +3242,9 @@ const nl = {
     category_list: {
       title: 'Categorieën',
       edit: 'Categorieën bewerken',
-      info: 'Iedereen in dit album zet zijn uitgaven onder deze categorieën, in de app en op het web. Een wijziging die je hier maakt, geldt voor iedereen. Verwijder je er een, dan gaan de uitgaven ervan naar {{other}}.',
+      info: 'Iedereen in deze groep zet zijn uitgaven onder deze categorieën, in de app en op het web. Een wijziging die je hier maakt, geldt voor iedereen. Verwijder je er een, dan gaan de uitgaven ervan naar {{other}}.',
       limit: 'Een album kan tot {{count}} categorieën hebben.',
-      remove_body: 'De uitgaven ervan gaan naar {{other}} voor iedereen in dit album.',
+      remove_body: 'De uitgaven ervan gaan naar {{other}} voor iedereen in deze groep.',
     },
     categories: {
       food: 'Eten',
@@ -3233,9 +3282,9 @@ const nl = {
       paid_even: '{{from}} betaalde {{to}} {{money}} om te verrekenen',
       undid_payment: '{{actor}} maakte ongedaan dat {{from}} {{to}} {{money}} betaalde',
       undid_own_payment: '{{actor}} maakte de betaling van {{money}} aan {{to}} ongedaan',
-      joined: '{{name}} doet nu mee aan het album',
-      started: '{{name}} heeft het album gemaakt',
-      left: '{{name}} verliet het album',
+      joined: '{{name}} doet nu mee aan de groep',
+      started: '{{name}} heeft de groep gemaakt',
+      left: '{{name}} verliet de groep',
       renamed_member: '{{before}} heet nu {{after}}',
       simplify_on: '{{actor}} zette Groepsschulden vereenvoudigen aan',
       simplify_off: '{{actor}} zette Groepsschulden vereenvoudigen uit',
@@ -3399,6 +3448,7 @@ const nl = {
     count_as_expense_hint:
       'Uit: te vergoeden uitgaven en hun terugbetalingen blijven buiten de uitgaventotalen.',
     pending_title: 'Wacht op terugbetaling',
+    export_label: 'Openstaande declaraties exporteren als spreadsheet',
     settled_title: 'Terugbetaald',
     settings_title: 'Instellingen voor vergoedingen',
     empty_title: 'Niets terug te vorderen',
@@ -3415,6 +3465,769 @@ const nl = {
     options_title: 'Opties voor de transactie',
     untitled: 'Uitgave',
     no_account: 'Voeg eerst een rekening toe',
+  },
+  tax_relief: {
+    title: 'Belastingaftrek',
+    tile_label: 'Belastingaftrek',
+    subtitle:
+      'Houd bij wat je in je belastingaangifte kunt aftrekken, koppel de uitgaven achter elke aftrekpost en bewaar de bonnen.',
+    proposed_badge: 'Voorgesteld',
+    proposed_info: 'De wijzigingen voor {{year}} zijn nog geen wet. Bedragen kunnen veranderen.',
+    empty_title: 'Betaal dit jaar minder belasting',
+    empty_message:
+      'Maak een profiel voor je aangifte en koppel dan de uitgaven die je kunt aftrekken.',
+    create_profile: 'Profiel instellen',
+    new_profile: 'Nieuw profiel',
+    profile_label: '{{name}} · {{year}}',
+    profiles_title: 'Belastingprofielen',
+    edit_answers: 'Antwoorden aanpassen',
+    delete_profile: 'Profiel verwijderen',
+    delete_title: 'Dit profiel verwijderen?',
+    delete_message: 'De bijbehorende claims worden ook verwijderd. Je transacties blijven staan.',
+    unsupported_profile: 'Dit profiel vraagt een nieuwere versie van de app.',
+    more_actions: 'Meer',
+    hero: {
+      refund: 'Geschatte teruggave',
+      tax: 'Geschatte belasting',
+      balance: 'Geschat bedrag om te betalen',
+      even: 'Niets meer te betalen',
+      detail: 'Verschuldigde belasting {{payable}} · Al betaald {{paid}}',
+      chargeable_detail: 'Belastbaar inkomen {{chargeable}}',
+      tax_saved: 'Belasting bespaard',
+      add_income: 'Voeg je inkomen toe om je teruggave te zien.',
+      add_income_tax: 'Voeg je inkomen toe om je geschatte belasting te zien.',
+      add_income_action: 'Inkomen toevoegen',
+      locked: 'Zie je geschatte teruggave met Pro.',
+      locked_tax: 'Zie je geschatte belasting met Pro.',
+      unlock: 'Ontgrendelen',
+      claimed: 'Geclaimd',
+    },
+    receipts_nudge_one: '1 claim heeft een bon nodig',
+    receipts_nudge: '{{count}} claims hebben een bon nodig',
+    snap_now: 'Nu scannen',
+    receipt: 'Bon',
+    section: {
+      automatic: 'Automatisch',
+      spending: 'Je uitgaven',
+      statements: 'Overzichten en bijdragen',
+      business: 'Bedrijf en verhuur',
+      adjustments: 'Giften en zakat',
+      sg_adjustments: 'Giften en kortingen',
+    },
+    automatic_badge: 'Automatisch',
+    full_badge: 'Vol',
+    add: 'Toevoegen',
+    item_count: '{{count}} items',
+    item_count_one: '1 item',
+    used_of_cap: '{{used}} / {{cap}}',
+    checklist_row: 'Checklist aangifte · Formulier {{form}}',
+    income_row: 'Inkomen en betaalde belasting',
+    due: 'Uiterlijk {{date}}',
+    line: {
+      of_cap: '{{used}} van {{cap}}',
+      left: '{{amount}} over',
+      saves: 'goed voor ongeveer {{amount}} belasting',
+      limit_reached: 'Limiet bereikt',
+      shared_limit: 'Deelt een limiet van {{cap}} met verwante aftrekposten.',
+      total: 'Totaal {{amount}}',
+      claimed: 'Geclaimd',
+      add_transactions: 'Transacties toevoegen',
+      add_amount: 'Bedrag toevoegen',
+      no_claims: 'Nog niets geclaimd',
+      automatic_hint: 'Deze aftrek volgt uit je antwoorden. Je hoeft niets te claimen.',
+      statement_hint: 'Geen bon nodig. Gebruik het bedrag op je overzicht of EA-formulier.',
+      sg_statement_hint: 'Geen bon nodig. Gebruik het bedrag op je IR8A, CPF- of bankoverzicht.',
+      unconverted: 'Niet in {{currency}}. Stel het geclaimde bedrag in.',
+      part_claimed: 'Deels geclaimd',
+      open_transaction: 'Transactie openen',
+      claim_part: 'Een deel claimen',
+      claim_all: 'Alles claimen',
+      edit_amount: 'Bedrag aanpassen',
+      remove: 'Verwijderen',
+      remove_title: 'Deze claim verwijderen?',
+      remove_message: 'De transactie blijft staan. Ze telt hier alleen niet meer mee.',
+      amount_title: 'Geclaimd bedrag',
+      amount_label: 'Bedrag in {{currency}}',
+      description_label: 'Omschrijving',
+      description_placeholder: 'bijv. EPF-overzicht',
+      sg_description_placeholder: 'bijv. CPF-overzicht',
+      deduction_multiplier: '{{percent}}% belastingaftrek: {{amount}}',
+      once_two_years:
+        'Eens per twee jaar te claimen. Sla het over als je het vorig jaar hebt geclaimd.',
+      once_in_window: 'Sommige hiervan kun je maar één keer in een aantal jaren claimen.',
+      three_years: 'Drie jaar op rij, vanaf het eerste jaar waarin je rente betaalt.',
+    },
+    picker: {
+      title: 'Toevoegen aan {{line}}',
+      empty: 'Nog geen transacties in {{year}}.',
+      save: 'Opslaan',
+      selected: '{{count}} geselecteerd',
+      free_left: 'Nog {{count}} van {{limit}} gratis claims',
+    },
+    income: {
+      title: 'Inkomen en betaalde belasting',
+      prefilled:
+        'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je EA-formulier.',
+      sg_prefilled:
+        'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je IR8A of myTax Portal.',
+      ea_hint: 'Gebruik de bedragen op je EA-formulier en LHDN-overzichten.',
+      sg_hint: 'Gebruik de bedragen op je IR8A- en IRAS-overzichten.',
+      employment: 'Loondienst',
+      salary: 'Salaris, bonus en toelagen',
+      pcb: 'Ingehouden PCB / MTD',
+      business: 'Bedrijf',
+      business_income: 'Bedrijfsinkomsten',
+      business_expenses: 'Bedrijfskosten',
+      net_business: 'Netto bedrijfsinkomen',
+      rental: 'Verhuur',
+      rental_income: 'Huurinkomsten',
+      rental_expenses: 'Verhuurkosten',
+      net_rental: 'Netto huurinkomen',
+      other: 'Overig',
+      other_income: 'Overig belastbaar inkomen',
+      other_info:
+        'Royalty’s, rente die niet vrijgesteld is en ander belastbaar inkomen. Laat Maleisische dividenden weg: die zijn belastingvrij tot RM100,000 en worden daarboven met een vast tarief van 2% belast. Bankrente is vrijgesteld.',
+      sg_other_info:
+        'Royalty’s, belastbare rente, lijfrentes en overig belastbaar inkomen. Laat Singaporese one-tier bedrijfsdividenden en bankrente van erkende banken weg: die zijn belastingvrij.',
+      instalments: 'Betaalde CP500-termijnen',
+      sg_paid: 'Al betaalde belasting / GIRO',
+      estimate: 'Schatting',
+      total_income: 'Totaal inkomen',
+      donations: 'Giften',
+      reliefs: 'Aftrekposten',
+      reliefs_capped: 'Aftrekposten (afgetopt op {{cap}})',
+      chargeable: 'Belastbaar inkomen',
+      tax: 'Belasting',
+      rebates: 'Kortingen en zakat',
+      sg_rebates: 'Kortingen',
+      already_paid: 'Al betaald',
+      balance_to_pay: 'Te betalen saldo',
+      refund: 'Teruggave',
+      entries: '{{count}} posten',
+      save: 'Opslaan',
+      add_pcb: 'Voeg de PCB toe die van je loon is ingehouden om je teruggave te zien.',
+      spouse_income: 'Inkomen van partner',
+      spouse_income_info:
+        'Bij gezamenlijke aanslag wordt het inkomen van je partner bij het jouwe opgeteld.',
+    },
+    filing: {
+      title: 'Checklist aangifte',
+      form_be: 'Formulier BE: inwoner zonder bedrijfsinkomsten',
+      form_b: 'Formulier B: inwoner met bedrijfsinkomsten',
+      sg_form_b1: 'Formulier B1: inwoner zonder inkomen als zelfstandige',
+      sg_form_b: 'Formulier B: zelfstandige inwoner',
+      due: 'Aangifte uiterlijk {{date}}',
+      grace: 'Aangifte via e-Filing is meestal toegestaan tot {{date}}.',
+      deadlines: 'Als LHDN je een CP500 stuurde',
+      cp500_instalment: 'CP500-termijn {{n}} van 6',
+      cp502_first: 'Eerste aanpassing van CP500 (CP502), als je twee keer mag aanpassen',
+      cp502_second: 'Laatste dag om CP500 aan te passen (CP502)',
+      gather: 'Wat je nodig hebt',
+      copy_summary: 'Samenvatting aangifte kopiëren',
+      copied: 'Samenvatting aangifte gekopieerd',
+      summary_header: '{{name}} · {{year}} · Formulier {{form}}',
+      summary_reliefs: 'Aftrekposten',
+      summary_other: 'Inkomen, giften en zakat',
+      sg_summary_other: 'Inkomen, giften en kortingen',
+      summary_total: 'Totaal aftrekposten',
+      summary_footer:
+        'Schatting van Money2Time. Controleer haar met je EA-formulier en overzichten.',
+      sg_summary_footer:
+        'Schatting van Money2Time. Controleer haar met je IR8A- en IRAS-overzichten.',
+      disclaimer:
+        'Alleen schattingen, volgens de LHDN-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.',
+      sg_disclaimer:
+        'Alleen schattingen, volgens de IRAS-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.',
+      filed_on: 'Aangifte gedaan op {{date}}',
+      how_to_file: 'Zo doe je aangifte',
+      open_site: '{{site}} openen',
+      mark_filed: 'Markeren als ingediend',
+      mark_unfiled: 'Markeren als nog niet ingediend',
+    },
+    checklist: {
+      ea_form:
+        'EA-formulier (EC voor ambtenaren) voor {{year}} van elke werkgever: salaris, PCB, EPF en SOCSO.',
+      statements: 'Jaaroverzichten van EPF, verzekeringen, PRS en SSPN.',
+      business_records: 'Administratie van bedrijfsinkomsten en -kosten, met bonnen en facturen.',
+      rental:
+        'Huurovereenkomsten, ontvangen huur en bonnen voor onroerendzaakbelasting, grondrente, verzekering, hypotheekrente en reparaties.',
+      dividends: 'Dividendbewijzen. Dividend boven RM100,000 per jaar wordt met 2% belast.',
+      spouse_claimed:
+        'Je claimt aftrek voor je partner: bewaar je huwelijksakte en de gegevens van je partner.',
+      spouse_separate: 'Spreek met je partner af wie elk kind, kinderopvang en SSPN claimt.',
+      mtd_final:
+        'Met één werkgever het hele jaar kan PCB je definitieve belasting zijn als je geen aangifte doet. Claim deze aftrekposten via je werkgever (formulier TP1), of doe aangifte om ze te claimen en een eventuele teruggave te krijgen.',
+      e_invoice: 'Bonnen volstaan om te claimen. Je hebt geen e-factuur nodig.',
+      keep_records: 'Bewaar bonnen en overzichten 7 jaar na het jaar waarin je aangifte doet.',
+      sg_ir8a:
+        'IR8A-formulier voor {{year}}, of controleer of je werkgever meedoet aan het Auto-Inclusion Scheme (AIS) van IRAS.',
+      sg_cpf_srs:
+        'Jaarlijkse CPF-overzichten (verplichte bijdragen en stortingen in contanten) en SRS-overzicht van je bank.',
+      sg_srs_insurance:
+        'SRS-bijdrageoverzicht van je bank en overzicht van betaalde levensverzekeringspremies.',
+      sg_business:
+        'Administratie van bedrijfsinkomsten en -kosten (overzicht van 2 of 4 regels) en verplichte MediSave-gegevens.',
+      sg_rental:
+        'Huurovereenkomsten, ontvangen huur en óf overzichten van hypotheekrente (voor IRAS’ regeling van 15% forfaitaire kosten) óf alle bonnen van werkelijke kosten.',
+      sg_investments:
+        'Controleer of eventuele dividenden of rente belastbaar zijn. Singaporese one-tier dividenden en rente van erkende banken zijn vrijgesteld.',
+      sg_spouse_split:
+        'Spreek met je partner af hoe jullie Qualifying Child Relief, Parent Relief en Parenthood Tax Rebate verdelen.',
+      sg_nfs:
+        'Controleer of IRAS je op No-Filing Service (NFS) heeft gezet. Zo ja, controleer je vooraf ingevulde aftrekposten en giften op myTax Portal en doe alleen aangifte als iets moet worden bijgewerkt.',
+      sg_donations:
+        'Geef je NRIC of FIN door bij een gift aan een erkende IPC zodat je 250% belastingaftrek automatisch wordt meegenomen.',
+      sg_keep_records: 'Bewaar bonnen en bewijsstukken 5 jaar vanaf het Year of Assessment.',
+    },
+    setup: {
+      title: 'Nieuw belastingprofiel',
+      step: '{{current}} van {{total}}',
+      continue: 'Doorgaan',
+      back: 'Terug',
+      create: 'Profiel maken',
+      save: 'Antwoorden opslaan',
+      country_title: 'Waar doe je belastingaangifte?',
+      country_subtitle: 'Elk profiel is één aangifte voor één jaar.',
+      search_countries: 'Landen zoeken',
+      supported: 'Ondersteund',
+      other_country: 'Ander land',
+      unsupported_title: '{{country}} wordt nog niet ondersteund',
+      unsupported_body: 'Laat het ons weten op Discord, dan geven we het voorrang.',
+      request_discord: 'Aanvragen op Discord',
+      year_title: 'Welk jaar?',
+      year_hint: 'Inkomen uit {{year}}, aangifte in {{next}}',
+      year_taken: 'Je hebt al een profiel met de naam {{name}} voor {{year}}.',
+      name_label: 'Van wie is de aangifte?',
+      name_placeholder: 'Ik',
+      default_name: 'Ik',
+      about_title: 'Over jou',
+      about_subtitle: 'Hiermee kiezen we de aftrekposten die je kunt claimen.',
+      resident_q: 'Woonde je het grootste deel van {{year}} in Maleisië?',
+      resident_info:
+        '182 dagen of langer telt. Een korter verblijf kan ook meetellen als het aansluit op de jaren ervoor of erna.',
+      yes: 'Ja',
+      no: 'Nee',
+      marital_q: 'Burgerlijke staat',
+      single: 'Alleenstaand',
+      married: 'Gehuwd',
+      divorced: 'Gescheiden',
+      widowed: 'Weduwe/weduwnaar',
+      oku_q: 'Heb je een OKU-kaart?',
+      oku_info: 'Een OKU-kaart van JKM (Department of Social Welfare).',
+      income_q: 'Hoe verdien je inkomen?',
+      income_salary: 'Salaris',
+      income_business: 'Bedrijf of freelance',
+      income_rental: 'Verhuur',
+      income_investment: 'Dividend en rente',
+      form_hint: 'Je gebruikt formulier {{form}}. Uiterlijk {{date}}.',
+      family_title: 'Je gezin',
+      family_subtitle: 'De aftrek voor partner en kinderen volgt uit deze antwoorden.',
+      spouse_income_q: 'Heeft je partner inkomen?',
+      spouse_none: 'Geen inkomen',
+      spouse_has: 'Heeft inkomen',
+      assessment_q: 'Hoe doe je aangifte?',
+      assessment_separate: 'Apart',
+      assessment_joint: 'Gezamenlijk',
+      assessment_info:
+        'Bij gezamenlijke aanslag worden beide inkomens in één aangifte opgenomen, op naam van één partner. Die partner claimt dan de partneraftrek.',
+      spouse_oku_q: 'Heeft je partner een OKU-kaart?',
+      alimony_q: 'Betaal je alimentatie aan een ex-vrouw?',
+      alimony_info:
+        'Op grond van een formele overeenkomst of rechterlijke uitspraak. Vrijwillige betalingen tellen niet.',
+      children_q: 'Kinderen die je claimt',
+      children_info:
+        'Tel elk kind één keer, in de groep die past. Een kind met een inkomen boven de aftrek telt niet mee.',
+      child_under18: 'Onder 18',
+      child_pre_u: '18+ in A-Level of matriculatie',
+      child_higher: '18+ in diploma of bachelor (bachelor als in het buitenland)',
+      child_disabled: 'Met een beperking',
+      child_disabled_studying: 'Met een beperking, in diploma of bachelor',
+      youngest_q: 'Leeftijd van je jongste kind',
+      youngest_upTo2: '2 of jonger',
+      youngest_upTo12: '3 tot 12',
+      youngest_upTo18: '13 tot 18',
+      youngest_older: 'Ouder dan 18',
+      half_share_q: 'Claimt iemand anders, zoals een ex-partner, deze kinderen ook?',
+      half_share_info: 'Jullie claimen dan elk de helft van de kinderaftrek.',
+      more_title: 'Nog een paar vragen',
+      more_subtitle: 'Hiermee vind je aftrekposten die vaak gemist worden.',
+      parents_q: 'Betaal je voor ouders of grootouders die in Maleisië wonen?',
+      home_q: 'Maleisisch staatsburger die in 2025 tot 2027 een eerste woning kocht?',
+      home_none: 'Nee',
+      home_upTo500k: 'Ja, tot RM500k',
+      home_upTo750k: 'Ja, RM500k tot RM750k',
+      zakat_q: 'Betaal je zakat of fitrah?',
+      review_title: 'Klaar',
+      review_subtitle: 'Dit dekt dit profiel.',
+      review_form: 'Formulier {{form}}, uiterlijk {{date}}',
+      review_automatic: 'Automatische aftrekposten',
+      review_edit: 'Je kunt deze antwoorden altijd aanpassen.',
+      non_resident:
+        'Niet-inwoners betalen een vast tarief van 30% en kunnen geen aftrekposten claimen, dus er is niets bij te houden.',
+      sg_resident_q: 'Was je in {{year}} fiscaal inwoner van Singapore?',
+      sg_resident_info:
+        'Singaporese staatsburgers en PR’s die normaal in Singapore wonen, of buitenlanders die in {{year}} minstens 183 dagen in Singapore verbleven of werkten.',
+      sg_citizenship_q: 'Verblijfsstatus',
+      sg_citizenship_info:
+        'Bepaalt of je recht hebt op CPF en je SRS-limiet (S$15,300 voor staatsburgers en PR’s, S$35,700 voor buitenlanders).',
+      sg_citizen_pr: 'Staatsburger / PR',
+      sg_foreigner: 'Buitenlander',
+      sg_age_q: 'Je leeftijd op 31 dec. {{year}}',
+      sg_age_info:
+        'Bepaalt je Earned Income Relief (S$1,000 onder 55, S$6,000 voor 55 tot 59, S$8,000 voor 60 en ouder).',
+      sg_age_under55: 'Onder 55',
+      sg_age_55to59: '55 tot 59',
+      sg_age_60plus: '60 of ouder',
+      sg_disabled_q: 'Heb je een lichamelijke of verstandelijke beperking?',
+      sg_disabled_info:
+        'Geeft een hogere Earned Income Relief (S$4,000 onder 55, S$10,000 voor 55 tot 59, S$12,000 voor 60 en ouder).',
+      sg_non_resident:
+        'Niet-inwoners kunnen geen persoonlijke aftrekposten claimen. Inkomen uit loondienst wordt belast tegen 15% of de tarieven voor inwoners (het hoogste van beide), en overig inkomen tegen 24%.',
+      sg_spouse_q: 'Onderhoud je een partner met een inkomen van S$8,000 of minder?',
+      sg_spouse_info:
+        'Je partner woonde bij je of werd door jou onderhouden, met een jaarinkomen van maximaal S$8,000 (geen inkomensgrens bij een beperking).',
+      sg_spouse_none: 'Nee',
+      sg_spouse_spouse: 'Ja (S$2,000)',
+      sg_spouse_disabled_spouse: 'Met beperking (S$5,500)',
+      sg_children_info:
+        'Tel elk ongehuwd kind onder de 16 jaar of voltijdstuderend met een jaarinkomen van S$8,000 of minder, of elk ongehuwd kind met een beperking.',
+      sg_child_qualifying: 'In aanmerking komend kind (S$4,000)',
+      sg_child_disabled: 'Kind met beperking (S$7,500)',
+      sg_half_share_q: 'Verdeel je de kinderaftrek gelijk met je partner?',
+      sg_half_share_info:
+        'Partners kunnen Qualifying of Handicapped Child Relief delen. Kies Ja om hier de helft mee te tellen.',
+      sg_wmcr_q: 'Ben je een werkende moeder die WMCR claimt?',
+      sg_wmcr_info:
+        'Working Mother’s Child Relief is voor gehuwde, gescheiden of verweduwde werkende moeders met kinderen met de Singaporese nationaliteit.',
+      sg_wmcr_children_q: 'Kinderen met Singaporese nationaliteit voor WMCR',
+      sg_wmcr_children_info:
+        'Kinderen geboren of geadopteerd vóór 1 jan. 2024 gebruiken 15%, 20% of 25% van je arbeidsinkomen. Vanaf 1 jan. 2024 gelden vaste bedragen: S$8,000, S$10,000 of S$12,000.',
+      sg_wmcr_pre2024: 'Geboren vóór 2024 (15% / 20% / 25%)',
+      sg_wmcr_from2024: 'Geboren vanaf 2024 (S$8k / S$10k / S$12k)',
+      sg_gcr_q: 'Zorgt een ouder of grootouder voor je kind?',
+      sg_gcr_info:
+        'Grandparent Caregiver Relief (S$3,000): je ouder, grootouder, schoonouder of aangetrouwde grootouder in Singapore zorgt voor een kind met de Singaporese nationaliteit van 12 jaar of jonger (of met een beperking) en verdiende S$8,000 of minder.',
+      sg_ptr_q: 'Heb je een tegoed voor Parenthood Tax Rebate?',
+      sg_ptr_info:
+        'Eenmalige belastingkorting voor kinderen met de Singaporese nationaliteit (S$5,000 voor het 1e, S$10,000 voor het 2e, S$20,000 vanaf het 3e). Ongebruikt tegoed wordt doorgeschoven.',
+      sg_more_title: 'Ouders, NS en meer',
+      sg_parents_q: 'Ouders of grootouders die je ondersteunt (max. 2)',
+      sg_parents_info:
+        'Ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen, 55+ zijn met een inkomen van S$8,000 of minder, of een beperking hebben. Wonen ze niet bij je, dan moet je minstens S$2,000 aan hun onderhoud hebben besteed.',
+      sg_parent_staying: 'Woont bij je (S$9,000)',
+      sg_parent_not_staying: 'Woont niet bij je (S$5,500)',
+      sg_parent_staying_disabled: 'Woont bij je, met beperking (S$14,000)',
+      sg_parent_not_staying_disabled: 'Woont niet bij je, met beperking (S$10,000)',
+      sg_siblings_q: 'Broers of zussen met beperking die je ondersteunt',
+      sg_siblings_info:
+        'Lichamelijk of verstandelijk beperkte broers, zussen of zwagers/schoonzussen die in Singapore wonen (S$5,500 per persoon). Als ze niet bij je wonen, moet je minstens S$2,000 aan hun onderhoud hebben besteed.',
+      sg_siblings_label: 'Broer/zus met beperking (S$5,500)',
+      sg_nsman_self_q: 'NSman Relief (Zelf)',
+      sg_nsman_self_info:
+        'Automatisch toegekend door IRAS op basis van gegevens van MINDEF, SPF of SCDF, afhankelijk van je NS-activiteiten in het voorgaande werkjaar. Niet stapelbaar met NSman Wife- of Parent-aftrek.',
+      sg_nsman_none: 'Geen',
+      sg_nsman_general_no_activity: 'Geen NS-activiteit (S$1,500)',
+      sg_nsman_general_active: 'NS verricht (S$3,000)',
+      sg_nsman_kah_no_activity: 'KAH, geen activiteit (S$3,500)',
+      sg_nsman_kah_active: 'KAH, NS verricht (S$5,000)',
+      sg_nsman_family_q: 'NSman Wife of Parent Relief',
+      sg_nsman_family_info:
+        'S$750 voor de echtgenote of ouder met Singaporese nationaliteit van een in aanmerking komende NSman. Kom je voor beide in aanmerking, dan kent IRAS één keer S$750 toe.',
+      sg_nsman_family_none: 'Geen',
+      sg_nsman_family_wife: 'Echtgenote van NSman (S$750)',
+      sg_nsman_family_parent: 'Ouder van NSman (S$750)',
+    },
+    groups: {
+      medical: {
+        title: 'Medisch',
+        info: 'Deze medische aftrekposten delen één limiet van {{cap}}. Elk heeft daarbinnen ook een eigen limiet.',
+      },
+      epf_life: {
+        title: 'EPF en levensverzekering',
+        info: 'EPF en levensverzekering of takaful delen één limiet van {{cap}}, elk met een eigen limiet daarbinnen.',
+      },
+      education: {
+        title: 'Onderwijs',
+        info: 'Onderwijskosten en cursussen delen één limiet van {{cap}}.',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Sportuitgaven delen één limiet van {{cap}}.',
+      },
+      parents: {
+        title: 'Ouders',
+        info: 'De medische en zorgkosten van je ouders delen één limiet van {{cap}}. Check-ups en vaccins tellen mee tot hun eigen limiet daarbinnen.',
+      },
+    },
+    lines: {
+      individual: {
+        title: 'Persoon',
+        info: 'Elke inwoner krijgt dit. Je hoeft niets te claimen.',
+      },
+      disabled_self: {
+        title: 'Persoon met een beperking',
+        info: 'Voor wie bij JKM als OKU is geregistreerd. Bewaar je OKU-kaart.',
+      },
+      spouse: {
+        title: 'Partner',
+        info: 'Voor een partner zonder inkomen, of als je gezamenlijk aangifte doet. Niet als je partner meer dan RM4,000 in het buitenland verdiende (tenzij je partner een beperking heeft).',
+      },
+      alimony: {
+        title: 'Alimentatie aan ex-vrouw',
+        info: 'Wat je betaalde op grond van een formele overeenkomst of rechterlijke uitspraak. Deelt een limiet met de partneraftrek, dus het telt alleen als je die niet claimt.',
+        examples: 'Rechterlijke uitspraak · Scheidingsovereenkomst',
+      },
+      disabled_spouse: {
+        title: 'Partner met een beperking',
+        info: 'Bovenop de partneraftrek, voor een partner die bij JKM als OKU is geregistreerd.',
+      },
+      children: {
+        title: 'Kinderen',
+        info: 'Een bedrag per kind, naar leeftijd, studie en beperking. Elk kind wordt door één ouder geclaimd, of voor de helft door elk als gescheiden ouders de kosten delen.',
+      },
+      epf: {
+        title: 'EPF',
+        info: 'Je EPF-bijdragen, verplicht of vrijwillig, uit je EPF-overzicht of EA-formulier. Deelt een limiet met levensverzekering.',
+        examples: 'EA-formulier · EPF-overzicht · i-Saraan',
+      },
+      life_insurance: {
+        title: 'Levensverzekering en takaful',
+        info: 'Premies voor een levensverzekering of familietakaful voor jezelf, je partner of je kind, en vrijwillige EPF-bijstortingen boven de limiet van de EPF-regel. Deelt een limiet met EPF.',
+        examples: 'Levenspolis · Familietakaful · Vrijwillige EPF-bijstorting',
+      },
+      prs: {
+        title: 'Privé-pensioenregeling',
+        info: 'Bijdragen aan een erkende PRS of uitgestelde lijfrente, uit het jaaroverzicht van je aanbieder.',
+        examples: 'PRS · Uitgestelde lijfrente',
+      },
+      edu_med_insurance: {
+        title: 'Studie- en zorgverzekering',
+        info: 'Premies voor een studie- of zorgverzekering voor jou, je partner of je kind. Reisverzekering telt niet.',
+        examples: 'Zorgpas · Studiepolis',
+      },
+      socso: {
+        title: 'SOCSO en EIS',
+        info: 'Je SOCSO- (PERKESO) en EIS-bijdragen, op je EA-formulier of loonstroken.',
+        examples: 'EA-formulier · Loonstroken',
+      },
+      lindung: {
+        title: 'Vrijwillige PERKESO LINDUNG',
+        info: 'Bijdragen aan een vrijwillige PERKESO LINDUNG-regeling, bovenop SOCSO.',
+        examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+      },
+      sspn: {
+        title: 'SSPN-sparen',
+        info: 'Netto stortingen op SSPN voor de opleiding van je kind: stortingen in het jaar min opnames. Opnames voor de hogere opleiding van je kind tellen niet mee. Alleen de storter claimt.',
+        examples: 'SSPN-overzicht',
+      },
+      medical_serious: {
+        title: 'Ernstige ziekte',
+        info: 'Behandeling van een ernstige ziekte van jou, je partner of je kind, met een verklaring van een arts. Medische aftrekposten delen één limiet.',
+        examples: 'Kanker · Hartziekte · Nierfalen · Beroerte',
+      },
+      fertility: {
+        title: 'Vruchtbaarheidsbehandeling',
+        info: 'Vruchtbaarheidsbehandeling voor jou of je partner. Deelt de medische limiet.',
+        examples: 'IVF · IUI · Consulten',
+      },
+      vaccination: {
+        title: 'Vaccinatie',
+        info: 'Vaccins die bij NPRA zijn geregistreerd, voor jou, je partner of je kind. Deelt de medische limiet.',
+        examples: 'Griep · HPV · Hepatitis · Pneumokokken',
+      },
+      dental: {
+        title: 'Tandarts',
+        info: 'Gebitscontroles en behandelingen door een geregistreerde tandarts voor jou, je partner of je kind. Deelt de medische limiet.',
+        examples: 'Controle · Gebitsreiniging · Vullingen · Beugel',
+      },
+      checkup: {
+        title: 'Check-up en geestelijke gezondheid',
+        info: 'Volledige medische check-ups, ziektescreening, zelftests en consulten voor geestelijke gezondheid. Deelt de medische limiet.',
+        examples: 'Gezondheidsscreening · Bloedtest · Zelftest · Counseling',
+      },
+      learning_disability: {
+        title: 'Leerstoornis (kind)',
+        info: 'Diagnose, vroege interventie en revalidatie in Maleisië voor een kind van 18 of jonger. Deelt de medische limiet.',
+        examples: 'Autisme · ADHD · Logopedie · Ergotherapie',
+      },
+      postnatal: {
+        title: 'Kraamzorg',
+        info: 'Kraamzorg in een geregistreerd centrum of door een erkende aanbieder. Deelt de medische limiet.',
+        examples: 'Kraamcentrum · Kraamzorg',
+      },
+      breastfeeding: {
+        title: 'Borstvoedingsspullen',
+        info: 'Voor een werkende moeder met een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas. Niet als je gezamenlijk aangifte doet op naam van je man.',
+        examples: 'Borstkolf · Koelelementen · Melkzakjes · Koeltas',
+      },
+      breastfeeding_medical: {
+        title: 'Borstvoedingsspullen',
+        info: 'Voor een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas. Telt elk jaar mee, binnen de medische limiet.',
+        examples: 'Borstkolf · Koelelementen · Melkzakjes · Koeltas',
+      },
+      parents_medical: {
+        title: 'Medisch en zorg voor ouders',
+        info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen, met een verklaring van een arts.',
+        examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+      },
+      parents_medical_2027: {
+        title: 'Medisch en zorg voor ouders',
+        info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen. Behandeling vraagt een verklaring van een arts; kosten van een verzorger niet.',
+        examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+      },
+      parents_checkup: {
+        title: 'Check-ups en vaccins voor ouders',
+        info: 'Volledige medische check-ups en vaccins voor je ouders. Deelt de limiet voor ouders.',
+        examples: 'Gezondheidscheck · Bloedonderzoek · Griepprik',
+      },
+      disability_equipment: {
+        title: 'Hulpmiddelen bij beperking',
+        info: 'Basishulpmiddelen voor jou, je partner, kind of ouder met een beperking en een JKM-registratie. Brillen tellen niet.',
+        examples: 'Rolstoel · Gehoorapparaat · Dialyseapparaat',
+      },
+      education: {
+        title: 'Studiekosten (jezelf)',
+        info: 'Je eigen collegegeld bij een erkende instelling voor rechten, boekhouden, islamitische financiën, technische, beroeps-, wetenschappelijke of technologische opleidingen, of een master of PhD in elk vakgebied.',
+        examples: 'Bachelor · Master · PhD · Beroepsopleiding',
+      },
+      education_2027: {
+        title: 'Studiekosten (jezelf)',
+        info: 'Je eigen collegegeld voor elke erkende opleiding, van certificaat tot PhD, in elk vakgebied.',
+        examples: 'Certificaat · Bachelor · Master · PhD',
+      },
+      upskilling: {
+        title: 'Bijscholingscursussen',
+        info: 'Bijscholingscursussen die door het Department of Skills Development (JPK) zijn erkend. Deelt de studielimiet.',
+        examples: 'JPK-cursus · Certificering · Workshop',
+      },
+      education_tvet: {
+        title: 'TVET-opleidingen',
+        info: 'Erkende TVET-opleidingen voor jou of je partner. Deelt de studielimiet.',
+        examples: 'Beroepscertificaat · Technische cursus',
+      },
+      education_course: {
+        title: 'Cursussen en bijles voor kinderen',
+        info: 'Cursussen, trainingen of lessen die niet met je werk te maken hebben, voor jou of je partner, of lessen of bijles van je kind in STEM, kunst, talen of religie. Deelt de studielimiet.',
+        examples: 'Korte cursus · Taalles · Programmeerles · Bijles',
+      },
+      lifestyle: {
+        title: 'Levensstijl',
+        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam en cursussen voor zelfontwikkeling die je volgt.',
+        examples: 'Boeken · Telefoon en computer · Internet · Cursussen',
+      },
+      lifestyle_2027: {
+        title: 'Levensstijl',
+        info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internet en abonnementen op AI-apps op jouw naam, een huisdier adopteren uit een erkend asiel, en vaccins of sterilisatie van een huisdier door een dierenarts.',
+        examples: 'Boeken · Telefoon en computer · Internet · AI-apps · Huisdieren',
+      },
+      sports: {
+        title: 'Sport',
+        info: 'Sportuitrusting, huur van banen of faciliteiten, inschrijfgeld voor erkende wedstrijden, sportschoolabonnementen en training, voor jou en je gezin.',
+        examples: 'Sportschool · Baanhuur · Uitrusting · Wedstrijdinschrijving',
+      },
+      sports_shoes: {
+        title: 'Sportschoenen',
+        info: 'Sportschoenen voor jou of je gezin. Deelt de sportlimiet.',
+        examples: 'Hardloopschoenen · Zaalschoenen',
+      },
+      tourism: {
+        title: 'Binnenlands toerisme',
+        info: 'Toegangsprijzen voor attracties in Maleisië (musea, pretparken, dierentuinen, nationale parken) en culturele of kunstprogramma’s. Hotels en rondreizen tellen niet.',
+        examples: 'Museum · Pretpark · Dierentuin · Nationaal park',
+      },
+      childcare: {
+        title: 'Kinderopvang',
+        info: 'Kosten bij een geregistreerde TASKA of TADIKA voor een kind van 6 of jonger, of een geregistreerde crèche of opvangcentrum voor een kind van 12 of jonger. Bij apart aangifte doen claimt slechts één van jullie.',
+        examples: 'TASKA · TADIKA · Crèche · Opvangcentrum',
+      },
+      sustainability: {
+        title: 'EV-laden en groen huis',
+        info: 'Een EV-lader kopen, installeren of huren, of een EV-laadabonnement, voor je eigen auto; een composteerder of afvalmaler voor etensresten; en een camera voor thuis. Niet voor zakelijk gebruik.',
+        examples: 'EV-lader · Laadabonnement · Composteerder · Thuiscamera',
+      },
+      home_loan_interest: {
+        title: 'Rente op lening eerste woning',
+        info: 'Voor Maleisische staatsburgers: rente op de lening voor je eerste woning, gekocht met een overeenkomst uit 2025 tot 2027. Niet als je de woning verhuurt. Gebruik het leningoverzicht van je bank.',
+        examples: 'Leningoverzicht',
+      },
+      business_income: {
+        title: 'Bedrijfsinkomsten',
+        info: 'Wat je bedrijf of freelancewerk dit jaar opleverde.',
+        examples: 'Verkoop · Betalingen van klanten · Commissies',
+      },
+      business_expense: {
+        title: 'Bedrijfskosten',
+        info: 'Kosten die volledig en uitsluitend voor het bedrijf zijn. Privé- en kapitaaluitgaven tellen niet.',
+        examples: 'Benodigdheden · Software · Advertenties · Koerier',
+      },
+      rental_income: {
+        title: 'Huurinkomsten',
+        info: 'Huur die je dit jaar hebt ontvangen.',
+        examples: 'Maandelijkse huur',
+      },
+      rental_expense: {
+        title: 'Verhuurkosten',
+        info: 'Onroerendzaakbelasting, grondrente, brandverzekering, hypotheekrente, reparaties en incassokosten van huur. Kosten voor de eerste verhuur en verbouwingen tellen niet.',
+        examples: 'Onroerendzaakbelasting · Grondrente · Verzekering · Reparaties',
+      },
+      donations: {
+        title: 'Giften aan erkende instanties',
+        info: 'Giften aan erkende goede doelen, erkende sport- of nationale projecten en wakaf, met een officiële bon. Samen tellen ze mee tot 10% van je inkomen.',
+        examples: 'Erkend goed doel · Wakaf · Sportorganisatie',
+      },
+      donations_government: {
+        title: 'Giften aan de overheid',
+        info: 'Geldgiften aan de federale overheid, een deelstaat of een lokaal bestuur, met een officiële bon. Ze tellen volledig mee.',
+        examples: 'Overheidsfonds · Deelstaatfonds · Gemeenteraad',
+      },
+      zakat: {
+        title: 'Zakat en fitrah',
+        info: 'Zakat en fitrah die dit jaar zijn betaald, gaan van de belasting zelf af, tot het bedrag van de belasting.',
+        examples: 'Zakat · Fitrah',
+      },
+      sg_earned_income: {
+        title: 'Arbeidsinkomen',
+        info: 'Automatische aftrek op arbeidsinkomen (loondienst of bedrijf), naar leeftijd en beperking. Begrensd tot je arbeidsinkomen.',
+      },
+      sg_spouse: {
+        title: 'Partner',
+        info: 'Voor het onderhouden van een wettig gehuwde partner van wie het jaarinkomen niet hoger was dan S$8,000.',
+      },
+      sg_spouse_disabled: {
+        title: 'Partner (beperking)',
+        info: 'Voor het onderhouden van een partner met een lichamelijke of verstandelijke beperking. Er geldt geen inkomensgrens.',
+      },
+      sg_children: {
+        title: 'In aanmerking komende kinderen en kinderen met beperking',
+        info: 'S$4,000 per in aanmerking komend kind (ongehuwd, onder 16 of voltijdstuderend, inkomen S$8,000 of minder) en S$7,500 per kind met een beperking. Kan worden gedeeld met je partner.',
+      },
+      sg_wmcr: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Vast bedrag voor kinderen met de Singaporese nationaliteit, geboren of geadopteerd vanaf 1 jan. 2024: S$8,000 (1e), S$10,000 (2e) en S$12,000 (3e+). De totale WMCR is gemaximeerd op 100% van je arbeidsinkomen, en QCR/HCR plus WMCR op S$50,000 per kind.',
+      },
+      sg_wmcr_percent: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Percentage van je arbeidsinkomen voor kinderen met de Singaporese nationaliteit geboren of geadopteerd vóór 1 jan. 2024: 15% (1e), 20% (2e), 25% (3e+), tot 100% totaal en S$50,000 per kind met QCR/HCR. Voeg je inkomen toe om dit te berekenen.',
+      },
+      sg_wmcr_mixed: {
+        title: 'Kinderaftrek voor werkende moeder',
+        info: 'Combineert procentuele aftrek (15% / 20% / 25% van het arbeidsinkomen) voor Singaporese kinderen geboren vóór 2024 met vaste aftrek (S$8,000 / S$10,000 / S$12,000) voor kinderen geboren vanaf 2024. Gemaximeerd op 100% van je arbeidsinkomen in totaal en S$50,000 per kind samen met QCR/HCR.',
+      },
+      sg_grandparent_caregiver: {
+        title: 'Grootouder als verzorger',
+        info: 'S$3,000 voor werkende moeders van wie een ouder, grootouder, schoonouder of aangetrouwde grootouder in Singapore zorgt voor een kind met de Singaporese nationaliteit van 12 jaar of jonger (of met een beperking) en S$8,000 of minder verdiende.',
+      },
+      sg_parents: {
+        title: 'Ouderaftrek',
+        info: 'Voor het ondersteunen van maximaal 2 in aanmerking komende ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen (S$9,000 / S$5,500, of S$14,000 / S$10,000 bij een beperking).',
+      },
+      sg_disabled_siblings: {
+        title: 'Aftrek voor broers/zussen (beperking)',
+        info: 'S$5,500 voor elke lichamelijk of verstandelijk beperkte broer, zus of zwager/schoonzus in Singapore die je ondersteunt. Als die niet bij je woont, moet je minstens S$2,000 aan onderhoud hebben besteed.',
+      },
+      sg_nsman: {
+        title: 'NSman-aftrek',
+        info: 'Automatisch toegekend door IRAS uit gegevens van MINDEF, SPF of SCDF: S$1,500 tot S$5,000 voor NSman zelf, of S$750 voor NSman-echtgenote of -ouder (het hoogste bedrag geldt).',
+      },
+      sg_cpf_employee: {
+        title: 'CPF (werknemer)',
+        info: 'Verplichte werknemersbijdragen aan CPF over gewoon en aanvullend loon tot het wettelijke CPF-salarisplafond (S$102,000 per jaar). Automatisch opgenomen als je werkgever meedoet aan AIS.',
+        examples: 'IR8A · CPF-overzicht · Loonstroken',
+      },
+      sg_cpf_self_employed: {
+        title: 'CPF en MediSave (zelfstandige)',
+        info: 'Volledige aftrek op verplichte MediSave-bijdragen, plus vrijwillige CPF-bijdragen gemaximeerd op het laagste van werkelijke bijdragen, 37% van Net Trade Income of S$37,740.',
+        examples: 'CPF-overzicht · MediSave-betaling',
+      },
+      sg_cpf_topup_self: {
+        title: 'CPF-bijstorting in contanten (zelf)',
+        info: 'Contante bijstortingen op je eigen Special-, Retirement- of MediSave-rekening vóór 31 december, tot S$8,000. Bijstortingen met matching door MRSS of MMSS tellen niet mee.',
+        examples: 'RSTU-bijstorting · MediSave-bijstorting',
+      },
+      sg_cpf_topup_family: {
+        title: 'CPF-bijstorting in contanten (familie)',
+        info: 'Contante bijstortingen voor ouders, grootouders, schoonouders, aangetrouwde grootouders, partner of broers/zussen vóór 31 december, tot S$8,000. Het inkomen van partner of broer/zus moet S$8,000 of minder zijn (tenzij beperkt). Gematchte MRSS/MMSS-bijstortingen tellen niet mee.',
+        examples: 'RA-bijstorting ouders · MediSave-bijstorting familie',
+      },
+      sg_srs: {
+        title: 'SRS-bijdragen',
+        info: 'Vrijwillige bijdragen aan je Supplementary Retirement Scheme-rekening (DBS, OCBC of UOB) vóór 31 december. Gemaximeerd op S$15,300 voor staatsburgers en PR’s, of S$35,700 voor buitenlanders.',
+        examples: 'DBS SRS · OCBC SRS · UOB SRS',
+      },
+      sg_life_insurance: {
+        title: 'Levensverzekering',
+        info: 'Premies betaald voor je eigen levensverzekering of die van je partner, alleen als je verplichte werknemers- of zelfstandigen-CPF lager is dan S$5,000. Gemaximeerd op het laagste van S$5,000 minus CPF, 7% van de verzekerde waarde of betaalde premies.',
+        examples: 'Overlijdensrisicoverzekering · Levensverzekering',
+      },
+      sg_employment_expense: {
+        title: 'Werkkosten (loondienst)',
+        info: 'Niet-vergoede kosten die geheel en uitsluitend voor je werk zijn gemaakt, zoals verplichte bijdragen aan beroepsorganisaties of extra nutsvoorzieningen bij verplicht thuiswerken. Vakbondscontributie telt niet mee.',
+        examples: 'Beroepsbijdrage · Nutsvoorzieningen thuiswerk',
+      },
+      sg_rental_expense: {
+        title: 'Verhuurkosten',
+        info: 'Claim IRAS’ 15% forfaitaire verhuurkosten plus werkelijke hypotheekrente, of claim werkelijke aftrekbare kosten (onroerendzaakbelasting, brandverzekering, reparaties, makelaarskosten en hypotheekrente).',
+        examples: 'Hypotheekrente · Onroerendzaakbelasting · Reparaties · Makelaarskosten',
+      },
+      sg_donations: {
+        title: 'Giften (250% aftrek)',
+        info: 'Geldgiften aan erkende Institutions of a Public Character (IPC’s) of de Singaporese overheid geven een belastingaftrek van 250% (2,5x je gift) en tellen niet mee voor de aftreklimiet van S$80,000. Overschotten zijn tot 5 jaar overdraagbaar.',
+        examples: 'Erkende IPC · Community Chest · Geverifieerd goed doel',
+      },
+      sg_ptr: {
+        title: 'Parenthood tax rebate',
+        info: 'Je beschikbare Parenthood Tax Rebate-tegoed (PTR) uit myTax Portal (S$5,000 voor het 1e kind, S$10,000 voor het 2e, S$20,000 voor het 3e+). Verrekent je belasting dollar voor dollar; ongebruikt tegoed schuift door.',
+        examples: 'PTR-tegoed in myTax Portal',
+      },
+    },
+    more_reliefs: 'Meer aftrekposten ({{count}})',
+    shared_title: 'Belastingaftrek is persoonlijk',
+    shared_message:
+      'Een belastingprofiel bevat je inkomen, dus het staat in je persoonlijke boekhouding. Open die om Belastingaftrek te gebruiken.',
+    snap_title: 'Bon voor {{name}}',
+    snap_receipt: 'Foto van bon maken',
+    filed_badge: 'Ingediend',
+    switcher: {
+      to_file: 'Te doen',
+      filed: 'Ingediend',
+    },
+    guide: {
+      my_sign_in:
+        'Log in bij MyTax met je IC-nummer. Voor het eerst? Vraag een digitaal certificaat aan in MyTax: e-KYC in de MyTax-app, of e-CP55D op het web.',
+      my_open_form: 'Open e-Filing en kies e-{{form}} voor YA{{year}}.',
+      my_income: 'Vul je inkomen in van je EA-formulier, en bij Form B ook je bedrijfsboekhouding.',
+      my_reliefs: 'Voer elke aftrek, gift en zakat in vanuit de samenvatting hieronder.',
+      my_submit:
+        'Vergelijk de belasting die LHDN berekent met je schatting hier, onderteken en dien in.',
+      my_pay:
+        'Betaal een eventueel saldo vóór de uiterste datum. Een teruggave gaat naar de bankrekening in je MyTax-profiel.',
+      my_keep: 'Bewaar de ontvangstbevestiging en markeer deze aangifte dan als ingediend.',
+      sg_sign_in: 'Log in op myTax Portal met Singpass.',
+      sg_open_form:
+        'Ga naar Individuals en dan File Income Tax Return (Form {{form}}) voor YA{{ya}}, of controleer of je onder No-Filing Service valt.',
+      sg_income:
+        'Controleer je automatisch opgenomen inkomen uit loondienst en CPF, en vul eventuele bedrijfs-, verhuur- of andere belastbare inkomsten in.',
+      sg_reliefs:
+        'Controleer vooraf ingevulde aftrekposten en giften (CPF-bijstortingen, SRS, NSman en IPC-giften) en voeg ontbrekende claims toe uit je samenvatting hieronder.',
+      sg_submit:
+        'Bevestig je totale aftrekposten (afgetopt op S$80,000) en dien YA{{ya}} in vóór 18 april (15 april voor papieren aangifte).',
+      sg_pay:
+        'Wacht op je Notice of Assessment (NOA) en betaal binnen een maand in één keer of via rentevrije GIRO in 12 maandelijkse termijnen.',
+      sg_keep: 'Bewaar je Acknowledgement Receipt en markeer deze aangifte daarna als ingediend.',
+    },
+    reminders: {
+      toggle: 'Herinneringen',
+      toggle_info:
+        'Voordat je aangifte moet, voor elke termijn, als het indienen opent, en in december om aftrek te claimen voor het jaar om is.',
+      year_end_title: 'Claim vóór het jaar om is',
+      year_end_body:
+        'Je aftrek voor {{year}} telt wat je betaalt tot 31 december. Bekijk wat je nog kunt claimen.',
+      season_title: 'Tijd voor je aangifte {{year}}',
+      season_body: 'Indienen is geopend. Je samenvatting en checklist staan klaar.',
+      due_title: 'Form {{form}} moet uiterlijk {{date}} binnen zijn',
+      due_body: 'Dien de aangifte {{year}} van {{name}} in vóór de deadline.',
+      deadline_body: 'Betaal op tijd om een boete te voorkomen.',
+    },
   },
   items: {
     title: 'Items',
@@ -3549,7 +4362,7 @@ const nl = {
     share_toggle: 'Dit boek delen',
     share_toggle_caption: 'Nodig tot {{max}} mensen uit. Ze hebben geen Pro nodig.',
     needs_cloud_sync: 'Zet Cloud Sync aan om een boek te delen.',
-    has_shared_albums: 'Dit boek heeft gedeelde albums. Stop eerst met het delen daarvan.',
+    has_shared_albums: 'Dit boek heeft groepen. Verlaat of beëindig ze eerst.',
     limit_reached: 'Je kunt voorlopig tot {{max}} boeken delen.',
     share_failed:
       'Het boek is aangemaakt, maar het delen is niet gestart. Probeer het opnieuw via de pagina Delen van het boek.',
@@ -3733,8 +4546,6 @@ const nl = {
     history_failed: 'Niet vastgelegd',
     history_error: 'Kan de meldingsgeschiedenis niet laden.',
     test_scan_failed_title: 'Testmelding kon niet worden vastgelegd',
-    test_scan_failed:
-      'De melding is aangekomen, maar er kon geen bedrag of rekening worden gelezen. Controleer de gekozen rekening en probeer het opnieuw.',
     account_hint:
       'Meldingen gaan eerst naar beoordeling. Kies Inkomsten, Uitgaven of Negeren voor de gekozen rekening.',
     title: 'Meldingen',
@@ -3786,9 +4597,34 @@ const nl = {
     test_success: 'Het werkt. Money2Time kan je betaalmeldingen lezen.',
     test_would_log: 'Het zou %{amount} ter beoordeling aanbieden in %{account}.',
     test_would_log_no_category: 'Het zou %{amount} ter beoordeling aanbieden in %{account}.',
-    test_timeout_title: 'Geen melding ontvangen',
-    test_timeout_body:
-      'Controleer of meldingstoegang aanstaat en probeer het opnieuw. Op sommige telefoons moet het batterijgebruik van Money2Time ook op Onbeperkt staan.',
+    test_try_again: 'Opnieuw proberen',
+    test_failed_access_title: 'Meldingstoegang staat uit',
+    test_failed_access_body:
+      'Money2Time kan je betalingsmeldingen alleen lezen met meldingstoegang. Zet die aan en probeer het opnieuw.',
+    test_failed_blocked_title: 'De meldingen van Money2Time staan uit',
+    test_failed_blocked_body:
+      'De test is een melding van Money2Time en kon dus niet worden getoond. Zet meldingen voor Money2Time aan en probeer het opnieuw.',
+    test_failed_post_title: 'De testmelding kon niet worden verzonden. Probeer het opnieuw.',
+    test_failed_missed_title: 'De test is niet bij Money2Time aangekomen',
+    test_failed_missed_body:
+      'Je telefoon toonde hem wel, maar gaf hem niet door. Money2Time maakt opnieuw verbinding. Controleer deze instellingen en probeer het opnieuw.',
+    test_failed_dropped_body:
+      'Money2Time ontving hem, maar kon hem niet opslaan. Probeer het opnieuw en controleer deze instellingen als het blijft gebeuren.',
+    test_failed_no_account_title: 'Kies een rekening voor je apps',
+    test_failed_no_account_body:
+      'De test is aangekomen, maar geen van je apps betaalt van een rekening waarop Money2Time kan inloggen.',
+    test_failed_read_body:
+      'De melding is aangekomen, maar het bedrag kon niet worden gelezen. Probeer het opnieuw.',
+    test_failed_hidden_title: 'Je telefoon heeft de testtekst verborgen',
+    test_failed_hidden_body:
+      'De melding kwam met andere woorden bij Money2Time aan, dus het bedrag kon niet worden gelezen. Je telefoon verbergt mogelijk de inhoud van meldingen voor andere apps.',
+    test_fix_access: 'Meldingstoegang',
+    test_fix_access_on: 'Aan. Blijven tests mislukken, zet het dan uit en weer aan.',
+    test_fix_notifications: 'Meldingen voor Money2Time',
+    test_fix_battery: 'Batterij en automatisch starten',
+    test_fix_battery_detail: 'Zet het batterijgebruik van Money2Time op Onbeperkt.',
+    test_fix_battery_coloros:
+      'Zet bij Batterijgebruik Achtergrondactiviteit toestaan en Automatisch starten toestaan aan.',
     source_enabled_hint: 'Staat dit uit, dan worden de meldingen genegeerd.',
     source_missing: 'Deze bron is verwijderd.',
     source_remove_title: '%{app} verwijderen?',

@@ -52,7 +52,7 @@
       "description": "I-scan gamit ang iyong telepono para makita ang Money2Time data mo sa malaking screen: paggastos, net worth, budget at ang mga oras sa likod ng bawat pagbili. May end-to-end encryption, walang iniimbak online."
     },
     "album": {
-      "title": "Sumali sa shared album ko · Money2Time",
+      "title": "Sumali sa grupo ko · Money2Time",
       "description": "Hatiin ang gastos sa trip at tingnan kung sino ang may utang kanino. Libre, sa browser mo mismo, hindi kailangan ng app."
     }
   },
@@ -69,7 +69,7 @@
       "costInHours": "Presyo sa oras",
       "tutorials": "Mga tutorial",
       "dashboard": "Web dashboard",
-      "albums": "Mga album"
+      "albums": "Mga grupo"
     }
   },
   "storeButtons": {
@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Patakaran sa Privacy",
-    "lastUpdated": "Huling na-update: Nobyembre 25, 2026",
+    "lastUpdated": "Huling na-update: Disyembre 3, 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,8 +356,8 @@
       {
         "title": "Pangkalahatang-ideya",
         "paragraphs": [
-          "Ang Money2Time (ang App) ay isang personal finance app na ginagawang katumbas na oras ang iyong paggastos batay sa iyong hourly wage. Pinapatakbo ito ng Money2Time team (kami). Ipinapaliwanag ng patakarang ito kung anong data ang kinokolekta ng App, ng money2time.com, ng Web Dashboard (app.money2time.com) at ng mga shared na album sa web (album.money2time.com), kung paano ito ginagamit, iniimbak at ibinabahagi, at ang iyong mga pagpipilian at karapatan kaugnay ng data na iyon.",
-          "Hindi namin ibinebenta ang iyong personal o financial data, at hindi kami nagpapakita ng advertisement. Ang tanging paraan ng paggamit namin ng data para sa advertising ay ang pagsukat sa sarili naming mga ad sa Facebook at Instagram, gaya ng inilalarawan sa Pagsukat ng Ad sa ibaba, at hindi kailanman kasama rito ang iyong financial data."
+          "Ang Money2Time (ang App) ay isang personal finance app na ginagawang katumbas na oras ang iyong paggastos batay sa iyong hourly wage. Pinapatakbo ito ng Money2Time team (kami). Ipinapaliwanag ng patakarang ito kung anong data ang kinokolekta ng App, ng money2time.com, ng Web Dashboard (app.money2time.com) at ng mga shared na album sa web (groups.money2time.com), kung paano ito ginagamit, iniimbak at ibinabahagi, at ang iyong mga pagpipilian at karapatan kaugnay ng data na iyon.",
+          "Hindi namin ibinebenta ang iyong personal o financial data, at hindi kami nagpapakita ng advertisement. Ang tanging paraan ng paggamit namin ng data para sa advertising ay ang pagsukat sa sarili naming mga ad sa Facebook, Instagram at TikTok, gaya ng inilalarawan sa Pagsukat ng Ad sa ibaba, at hindi kailanman kasama rito ang mga transaksyon o iba pang financial record na itinatago mo sa App."
         ]
       },
       {
@@ -421,7 +421,7 @@
           {
             "title": "Random na Identifier ng App",
             "paragraphs": [
-              "Sa unang pagbukas, gumagawa ang App ng random na unique identifier na nagsisimula sa m2t_. Ibinabahagi ito sa PostHog, Google Analytics for Firebase, at RevenueCat para sa product analytics at pamamahala ng subscription, at sa anumang browser na ili-link mo gamit ang Web Dashboard, na ginagamit din ito para sa usage analytics nito. Kung mag-sign in ka, ili-link namin ito sa iyong account sa aming mga server; hindi namin ipinapadala ang iyong pangalan o email address sa aming mga analytics provider."
+              "Sa unang pagbukas, gumagawa ang App ng random na unique identifier na nagsisimula sa m2t_. Ibinabahagi ito sa PostHog, Google Analytics for Firebase, at RevenueCat para sa product analytics at pamamahala ng subscription, at sa anumang browser na ili-link mo gamit ang Web Dashboard, na ginagamit din ito para sa usage analytics nito. Kapag nag-uulat ang RevenueCat ng trial o pagbili sa Meta, isang scrambled (hashed) na anyo lang nito ang ipinapadala nito. Gayundin, isang hashed na anyo lang nito ang natatanggap ng TikTok, mula sa software ng TikTok sa App at mula sa aming mga server kapag nag-uulat sila ng free trial na naging bayad na subscription. Parehong inilalarawan ang mga ito sa Pagsukat ng Ad. Kung mag-sign in ka, ili-link namin ito sa iyong account sa aming mga server; hindi namin ipinapadala ang iyong pangalan o email address sa aming mga analytics provider."
             ]
           },
           {
@@ -442,8 +442,10 @@
           {
             "title": "Pagsukat ng Ad",
             "paragraphs": [
-              "Nag-a-advertise kami ng Money2Time sa Facebook at Instagram. Para mabilang kung ilang install ang naidudulot ng mga ad na iyon, may kasamang app events software ng Meta ang App sa iOS at Android, na nagsasabi sa Meta kapag na-install at nabuksan ang App. Natatanggap din ng Meta ang teknikal na impormasyon tungkol sa iyong device, gaya ng model, operating system, wika, time zone at IP address nito, at isang identifier na ginagawa ng software ng Meta sa App. Sa Android, maaari ring basahin ng software na ito ang attribution identifier ng Facebook app sa iyong device at ang Google Play install referrer, para malaman ng Meta kung ang install ay kasunod ng isa sa aming mga ad.",
-              "Hindi natatanggap ng Meta ang iyong random app identifier, ang advertising ID ng iyong device, ang iyong pangalan o email address, ang iyong financial data, o anumang tina-type mo, at hindi namin ginagamit ang data na ito para magpakita sa iyo ng mga ad. Hindi humihingi ang App ng pahintulot na i-track ka sa iOS, kaya sa iOS, sinusukat lang ng Meta ang mga install sa pamamagitan ng SKAdNetwork ng Apple at Aggregated Event Measurement ng Meta, na nag-uulat ng mga resulta nang pinagsama-sama. Pinoproseso ng Meta ang data na ito ayon sa sarili nitong mga tuntunin at sa Meta Privacy Policy. Hindi ito ipinapadala ng App mula sa device na ang region ay nakatakda sa isang bansa sa European Economic Area, United Kingdom o Switzerland."
+              "Nag-a-advertise kami ng Money2Time sa Facebook at Instagram. Para mabilang kung ilang install ang naidudulot ng mga ad na iyon, may kasamang app events software ng Meta ang App sa iOS at Android, na nagsasabi sa Meta kapag na-install at nabuksan ang App. Natatanggap din ng Meta ang teknikal na impormasyon tungkol sa iyong device, gaya ng model, operating system, wika, time zone at IP address nito, at isang identifier na ginagawa ng software ng Meta sa App. Sa Android, maaari ring basahin ng software na ito ang attribution identifier ng Facebook app sa iyong device at ang Google Play install referrer, para malaman ng Meta kung ang install ay kasunod ng isa sa aming mga ad. Kapag nagsimula ka ng free trial o bumili ng Money2Time Pro, sinasabi rin ito sa Meta ng aming subscription provider na RevenueCat: kung ito ay trial, subscription, renewal o one-time na pagbili, ang presyo, currency at produkto nito, ang identifier na ginawa ng software ng Meta sa App, ang IP address ng iyong device at, sa iOS, ang vendor identifier ng App, at isang scrambled (hashed) na anyo ng iyong random app identifier, para malaman ng Meta kung ang pagbili ay kasunod ng isa sa aming mga ad.",
+              "Hindi natatanggap ng Meta ang advertising ID ng iyong device, ang iyong pangalan o email address, ang mga transaksyon o iba pang financial record na itinatago mo sa App, o anumang tina-type mo, at hindi namin ginagamit ang data na ito para magpakita sa iyo ng mga ad. Hindi humihingi ang App ng pahintulot na i-track ka sa iOS, kaya sa iOS, sinusukat lang ng Meta ang mga install sa pamamagitan ng SKAdNetwork ng Apple at Aggregated Event Measurement ng Meta, na nag-uulat ng mga resulta nang pinagsama-sama. Pinoproseso ng Meta ang data na ito ayon sa sarili nitong mga tuntunin at sa Meta Privacy Policy. Hindi ipinapadala ng App o ng RevenueCat ang data na ito para sa device na ang region ay nakatakda sa isang bansa sa European Economic Area, United Kingdom o Switzerland.",
+              "Nag-a-advertise din kami ng Money2Time sa TikTok. Sa parehong paraan, may kasamang app events software ng TikTok ang App sa iOS at Android, na nagsasabi sa TikTok kapag na-install at nabuksan ang App. Natatanggap din ng TikTok ang teknikal na impormasyon tungkol sa iyong device, gaya ng model, operating system, wika, laki ng screen at network address nito at, sa iOS, ang vendor identifier ng App, kasama ang isang identifier na ginagawa ng software ng TikTok sa App at isang scrambled (hashed) na anyo ng iyong random app identifier. Sa Android, maaari ring basahin ng software na ito ang Google Play install referrer. Kapag nagsimula ka ng free trial o bumili ng Money2Time Pro, sinasabi ito sa TikTok ng App: kung ito ay trial, subscription o one-time na pagbili, ang presyo, currency at produkto nito. Kapag naging bayad na subscription ang isang free trial, na kadalasang nangyayari habang nakasara ang App, ang aming mga server ang nagsasabi nito sa TikTok, kasama ang presyo, currency at produkto nito, ang parehong hashed na random app identifier at, sa iOS, ang IP address ng iyong device at ang vendor identifier ng App. Sa alinmang paraan, malalaman ng TikTok kung ang pagbili ay kasunod ng isa sa aming mga ad.",
+              "Hindi natatanggap ng TikTok ang advertising ID ng iyong device, ang iyong pangalan o email address, ang mga transaksyon o iba pang financial record na itinatago mo sa App, o anumang tina-type mo, at hindi namin ginagamit ang data na ito para magpakita sa iyo ng mga ad. Sa iOS, sinusukat ng TikTok ang mga install mula sa mga ad nito sa pamamagitan ng SKAdNetwork ng Apple. Pinoproseso ng TikTok ang data na ito ayon sa sarili nitong mga tuntunin at sa TikTok Privacy Policy. Hindi ipinapadala ng App o ng aming mga server sa TikTok ang data na ito para sa device na ang region ay nakatakda sa isang bansa sa European Economic Area, United Kingdom o Switzerland."
             ]
           },
           {
@@ -451,7 +453,7 @@
             "paragraphs": [
               "Sa money2time.com, ginagamit namin ang PostHog at Google Analytics upang sukatin ang mga pseudonymous na page view at limitadong hanay ng mga interaction, gaya ng pag-click sa pag-download ng app, pagpili ng tutorial, at resulta ng contact form. Maaaring gumamit ang mga serbisyong ito ng browser storage o cookies at magproseso ng teknikal na impormasyon kabilang ang tinatayang rehiyon, uri ng device at browser, at referring site. Pinapanatili nang hanggang 14 na buwan ang user at event data sa Google Analytics.",
               "Sa Web Dashboard (app.money2time.com), sinusukat ng parehong mga serbisyo kung aling mga pahina ng dashboard ang binubuksan mo, kung kailan na-link o na-unlink ang isang browser, kung nagtatagumpay ang mga paglipat mula sa iyong telepono at ang mga pagbabagong ginagawa mo, at kung kailan inaalok ang isang Pro feature. Kapag naipadala na ng iyong telepono ang data nito, naka-link ang mga event na ito sa random na app identifier ng teleponong iyon, kaya ang paggamit mo ng dashboard at ng app ay binibilang bilang iisang pseudonymous na user hanggang i-unlink mo ang browser. Pinananatiling hiwalay ito ng dashboard sa iba pang bahagi ng money2time.com, kaya hindi naka-link dito ang mga pagbisita mo sa ibang mga pahina. Hindi kailanman kasama sa mga event ng dashboard ang iyong financial data, at ang mga pagbisita sa dashboard ay hindi kailanman nire-record bilang session replay.",
-              "Sa mga shared na album sa web (album.money2time.com), sinusukat ng parehong mga serbisyo ang mga page view, ang mga pag-sign in at ang paraan ng pag-sign in na ginamit, ang pagsali sa isang album, ang mga pag-edit, at ang pagbukas ng isang album sa App. Hindi kailanman kasama sa mga event na ito ang iyong pangalan, email address, o kung ano ang nasa iyong mga album, at ang mga pagbisita sa album ay hindi kailanman nire-record bilang session replay.",
+              "Sa mga shared na album sa web (groups.money2time.com), sinusukat ng parehong mga serbisyo ang mga page view, ang mga pag-sign in at ang paraan ng pag-sign in na ginamit, ang pagsali sa isang album, ang mga pag-edit, at ang pagbukas ng isang album sa App. Hindi kailanman kasama sa mga event na ito ang iyong pangalan, email address, o kung ano ang nasa iyong mga album, at ang mga pagbisita sa album ay hindi kailanman nire-record bilang session replay.",
               "Maaari ding i-record ng PostHog ang maliit na sample ng mga pagbisita sa website bilang session replay na nakatago ang bawat form field, at tumatanggap ito ng ulat kapag may error sa isang page.",
               "Hindi namin ipinapadala ang nilalaman ng contact form, tekstong hinanap sa tutorial, financial data, email address, buong URL query string, o data para sa advertising o personalization. Hindi idinaragdag ng /download redirect ang iyong IP address o user-agent string sa analytics event nito. Hindi nilo-load ang website analytics kapag naka-enable ang Do Not Track ng iyong browser."
             ]
@@ -469,7 +471,7 @@
             "title": "Data na Ina-access Namin",
             "lists": [
               [
-                "Google Sign-In (sa App at sa album.money2time.com): ang iyong Google account ID, email address at kung verified ito, pangalan, at address ng profile picture, sa pamamagitan ng mga scope na openid, email, at profile.",
+                "Google Sign-In (sa App at sa groups.money2time.com): ang iyong Google account ID, email address at kung verified ito, pangalan, at address ng profile picture, sa pamamagitan ng mga scope na openid, email, at profile.",
                 "Google Drive (kung pipiliin mo lang ang Google Drive para sa mga backup): kapag ikinonekta mo ang Google Drive, nagsa-sign in ka sa Google sa App gamit ang parehong mga scope na openid, email, at profile, para maipakita ng App kung saang Google account napupunta ang iyong mga backup, at idinadagdag ang scope na drive.file, na nagpapahintulot sa App na makita at pamahalaan lang ang mga backup file na ginagawa nito. Hindi nakikita ng App ang anumang ibang file sa iyong Drive. Nananatili sa iyong device ang profile data na ito maliban kung gagamitin mo rin ito para mag-sign in sa isang Money2Time account."
               ]
             ]
@@ -493,7 +495,7 @@
         "title": "4. In-App Purchases at Subscriptions",
         "paragraphs": [
           "Nag-aalok ang App ng opsyonal na premium subscription (Pro) na pinamamahalaan sa pamamagitan ng RevenueCat. Pinoproseso ng Apple o Google ang bayad. Hindi namin kailanman natatanggap o iniimbak ang iyong payment information, detalye ng credit card, o mga password ng Apple ID/Google Account.",
-          "Natatanggap ng RevenueCat ang iyong subscription status, product identifier, at expiration date para pamahalaan ang iyong entitlements, na naka-link sa random app identifier. Kung mag-sign in ka, sinusuri ng aming mga server ang iyong Pro status sa RevenueCat para mailapat ito sa lahat ng iyong naka-sign in na telepono."
+          "Natatanggap ng RevenueCat ang iyong subscription status, product identifier, at expiration date para pamahalaan ang iyong entitlements, na naka-link sa random app identifier. Kung mag-sign in ka, sinusuri ng aming mga server ang iyong Pro status sa RevenueCat para mailapat ito sa lahat ng iyong naka-sign in na telepono. Sa device kung saan nagpapadala ang App ng ad measurement data sa Meta, natatanggap din ng RevenueCat ang identifier na ginawa ng software ng Meta sa App at, sa iOS, ang vendor identifier ng App, para maiulat nito sa Meta ang mga trial at pagbili gaya ng inilalarawan sa Pagsukat ng Ad. Sa device kung saan nagpapadala ang App ng ad measurement data sa TikTok, ipinapasa rin ng RevenueCat ang mga detalye ng free trial na nagiging bayad na subscription sa aming mga server, na nag-uulat nito sa TikTok gaya ng inilalarawan sa Pagsukat ng Ad."
         ]
       },
       {
@@ -531,13 +533,13 @@
           "Maaari mong i-back up ang iyong data sa Google Drive o iCloud, nang manual o awtomatiko araw-araw. Direktang sine-save ang mga backup mula sa iyong telepono papunta sa sarili mong Google Drive o iCloud account, at hindi namin kailanman natatanggap ang mga ito. Maaari mo ring i-export ang lahat ng iyong data bilang JSON file anumang oras, na ibinabahagi gamit ang native sharing functionality ng iyong device, at mag-import ng dating Money2Time backup o ng data mula sa Money Manager app. Pinapalitan ng pag-import ang lahat ng umiiral na data sa iyong device.",
           "Opsyonal ang Web Dashboard. Para magamit ito, bubuksan mo ang app.money2time.com sa isang computer at i-scan ang code na ipinapakita nito gamit ang App. Pagkatapos, magkakasundo ang iyong telepono at ang browser na iyon sa isang encryption key na silang dalawa lang ang may hawak. Habang parehong bukas ang Web Dashboard screen ng App at ang browser, nagpapadala ang App sa browser ng kopya ng iyong data (ang parehong data ng isang export, kasama ang mga logo, icon at cover photo na idinagdag mo, pero hindi ang mga larawan ng resibo o mga QR code sa pagbabayad), naka-encrypt nang end-to-end gamit ang AES-256-GCM. Dumadaan ito sa isang server na pinapatakbo namin sa Cloudflare, na ipinapasa ang naka-encrypt na data habang dumarating ito at hindi ito iniimbak. Hindi namin ito mababasa.",
           "Itinatago ng browser ang huling kopyang natanggap nito, naka-encrypt pa rin, sa sarili nitong storage kasama ang key, hanggang i-unlink mo ito sa browser o sa App. Bumabalik sa iyong telepono ang mga pagbabagong ginagawa mo sa dashboard, naka-encrypt sa parehong paraan, at sine-save lang ito ng App habang bukas ang Web Dashboard screen nito at mula lang sa browser na pinayagan mong gumawa ng mga pagbabago. Sinasabi rin ng iyong telepono sa browser kung mayroon kang Money2Time Pro, para mabuksan nito ang mga Pro dashboard, at ang random na app identifier nito, para sa usage analytics ng dashboard. Hindi nangangailangan ng account ang Web Dashboard, at ang server na nagpapasa ng iyong data ay walang talaan kung aling mga telepono at browser ang naka-link.",
-          "Sa album.money2time.com, maaari kang mag-sign in gamit ang Google o isang email code para tingnan at i-edit ang mga shared na album na kinabibilangan mo. Pinapanatili kang naka-sign in ng site gamit ang isang secure na cookie nang hanggang isang taon."
+          "Sa groups.money2time.com, maaari kang mag-sign in gamit ang Google o isang email code para tingnan at i-edit ang mga shared na album na kinabibilangan mo. Pinapanatili kang naka-sign in ng site gamit ang isang secure na cookie nang hanggang isang taon."
         ]
       },
       {
         "title": "8. Pagpapanatili ng Data",
         "paragraphs": [
-          "Nananatili ang data sa iyong device hanggang burahin mo ito o i-uninstall ang App. Itinatago ang impormasyon ng account, ang iyong Cloud Sync copy, at ang iyong mga larawan sa aming mga server hanggang burahin mo ang iyong account. Itinatago ang data ng shared ledger at album habang umiiral ang grupo. Binubura ang data ng live na kita kapag in-off mo ito, at hindi lalampas sa 45 araw matapos itong huling kumpirmahin ng App. Tumatagal nang hanggang isang taon ang mga sign-in session at nire-renew habang ginagamit mo ang mga ito. Hindi namin iniimbak ang mga resibo at teksto ng notification na ipinadala para sa AI processing. Itinatago ang analytics data nang hanggang 14 na buwan sa Google Analytics at ayon sa aming mga retention setting sa PostHog. Itinatago ng Meta ang ad measurement data ayon sa sarili nitong mga tuntunin. Saglit na itinatago sa mga log ng aming mga service provider ang mga detalye ng koneksyon gaya ng mga IP address."
+          "Nananatili ang data sa iyong device hanggang burahin mo ito o i-uninstall ang App. Itinatago ang impormasyon ng account, ang iyong Cloud Sync copy, at ang iyong mga larawan sa aming mga server hanggang burahin mo ang iyong account. Itinatago ang data ng shared ledger at album habang umiiral ang grupo. Binubura ang data ng live na kita kapag in-off mo ito, at hindi lalampas sa 45 araw matapos itong huling kumpirmahin ng App. Tumatagal nang hanggang isang taon ang mga sign-in session at nire-renew habang ginagamit mo ang mga ito. Hindi namin iniimbak ang mga resibo at teksto ng notification na ipinadala para sa AI processing. Itinatago ang analytics data nang hanggang 14 na buwan sa Google Analytics at ayon sa aming mga retention setting sa PostHog. Itinatago ng Meta at TikTok ang ad measurement data ayon sa sarili nilang mga tuntunin. Saglit na itinatago sa mga log ng aming mga service provider ang mga detalye ng koneksyon gaya ng mga IP address."
         ]
       },
       {
@@ -545,7 +547,7 @@
         "paragraphs": [
           "May ganap kang kontrol sa iyong data. Permanenteng binubura ng I-reset ang Data sa Mga setting ang iyong mga account, kategorya, at transaksyon mula sa iyong device, at mula sa iyong Cloud Sync copy kung naka-on ang Cloud Sync. Kapag in-uninstall ang App, inaalis ang lokal na database mula sa iyong device, pero hindi ang iyong mga backup sa Google Drive o iCloud, o ang iyong account.",
           "Para burahin ang iyong account, buksan ang Account page ng App at piliin ang Burahin ang account. Permanenteng binubura nito ang impormasyon ng iyong account, ang iyong Cloud Sync copy, ang bawat larawang iniimbak mo sa amin, at ang mga shared ledger at album na pagmamay-ari mo, at binabawi nito ang Apple sign-in ng App. Kapag in-unlink ang isang browser mula sa Web Dashboard, binubura ang kopyang itinatago nito: agad kapag nag-unlink ka sa browser, at sa susunod na pagkonekta nito kapag nag-unlink ka mula sa App.",
-          "Hindi binubura ng pagbura ng iyong data ang mga rekord ng iyong subscription na hawak ng Apple o Google, ang analytics data na dati nang naipadala sa PostHog at Google Analytics for Firebase, o ang ad measurement data na dati nang naipadala sa Meta. Para humiling ng pagbura ng analytics data, makipag-ugnayan sa amin sa email sa ibaba. Nasa aming {dataDeletion} ang kumpletong mga hakbang."
+          "Hindi binubura ng pagbura ng iyong data ang mga rekord ng iyong subscription na hawak ng Apple o Google, ang analytics data na dati nang naipadala sa PostHog at Google Analytics for Firebase, o ang ad measurement data na dati nang naipadala sa Meta o TikTok. Para humiling ng pagbura ng analytics data, makipag-ugnayan sa amin sa email sa ibaba. Nasa aming {dataDeletion} ang kumpletong mga hakbang."
         ]
       },
       {
@@ -568,12 +570,17 @@
             [
               "RevenueCat",
               "Pamamahala ng subscription",
-              "Random na app ID, status ng subscription"
+              "Random na app ID, status ng subscription, at ang identifier na ginawa ng software ng Meta, IP address at iOS vendor ID, na ipinapasa nito sa Meta para iulat ang mga pagbili"
             ],
             [
               "Meta (Facebook at Instagram)",
-              "Pagsukat ng mga install mula sa aming mga ad",
-              "Mga install at pagbukas ng App, impormasyon ng device gaya ng model, operating system at IP address, isang identifier na ginawa ng software ng Meta"
+              "Pagsukat ng mga install at pagbili mula sa aming mga ad",
+              "Mga install at pagbukas ng App, mga trial at pagbili kasama ang presyo nito, impormasyon ng device gaya ng model, operating system at IP address, isang identifier na ginawa ng software ng Meta, isang hashed na random app ID"
+            ],
+            [
+              "TikTok",
+              "Pagsukat ng mga install at pagbili mula sa aming mga ad",
+              "Mga install at pagbukas ng App, mga trial at pagbili kasama ang presyo nito, impormasyon ng device gaya ng model, operating system at network address, isang identifier na ginawa ng software ng TikTok, isang hashed na random app ID"
             ],
             [
               "Cloudflare (Workers, D1, R2, Durable Objects, Email, Turnstile)",
@@ -1188,6 +1195,11 @@
         "title": "Mga item",
         "subtitle": "Magkano kada araw ang mga pag-aari mo"
       },
+      "tax-relief": {
+        "nav": "Tax relief",
+        "title": "Tax relief",
+        "subtitle": "Ang iyong mga relief, claim at tinatayang refund"
+      },
       "splits": {
         "nav": "Hating bayarin",
         "title": "Hating bayarin",
@@ -1492,7 +1504,7 @@
       "activity": {
         "title": "Aktibidad",
         "empty_title": "Wala pang aktibidad",
-        "empty_message": "Lalabas dito ang bawat pagbabago sa album na ito.",
+        "empty_message": "Lalabas dito ang bawat pagbabago sa grupong ito.",
         "you": "Ikaw",
         "you_lower": "ikaw",
         "untitled": "isang bill",
@@ -1511,7 +1523,7 @@
         "category_renamed": "Pinalitan ni {actor} ang pangalan ng kategoryang {before} at ginawang {after}",
         "category_icon": "Pinalitan ni {actor} ang icon ng {name}",
         "changed_bill": "{actor}: binago ang {title}",
-        "changed_album": "{actor}: binago ang album",
+        "changed_album": "{actor}: binago ang grupo",
         "your_share": "Bahagi mo {money}",
         "your_share_change": "Bahagi mo {before} → {after}",
         "your_share_gone": "Wala na ang bahagi mong {money}",
@@ -1519,9 +1531,9 @@
         "paid_even": "{from} → {to}: nagbayad ng {money} para pantay",
         "undid_payment": "{actor}: in-undo ang bayad {from} → {to} na {money}",
         "undid_own_payment": "{actor} ay nag-undo ng sariling bayad na {money} (→ {to})",
-        "joined": "Sumali si {name} sa album",
-        "started": "Sinimulan ni {name} ang album",
-        "left": "Umalis si {name} sa album",
+        "joined": "Sumali si {name} sa grupo",
+        "started": "Sinimulan ni {name} ang grupo",
+        "left": "Umalis si {name} sa grupo",
         "renamed_member": "{after} na ngayon si {before}",
         "simplify_on": "{actor}: binuksan ang Simplify group debts",
         "simplify_off": "{actor}: pinatay ang Simplify group debts",
@@ -1544,6 +1556,67 @@
       "sold": "naibenta sa halagang {price}",
       "perDayValue": "{amount}/araw",
       "workValue": "{time} na trabaho kada araw"
+    },
+    "tax": {
+      "edit": "I-edit sa app",
+      "profileLabel": "Tax profile",
+      "profile": "{name} · {year} · Form {form}",
+      "profileShort": "{name} · {year}",
+      "emptyTitle": "Magbayad ng mas kaunting buwis ngayong taon",
+      "emptyBody": "Mag-set up ng tax profile sa app para makita rito ang iyong mga relief, claim at tinatayang refund.",
+      "unsupported": "Para sa taon na hindi pa kayang ipakita ng page na ito ang profile na ito. Buksan ito sa app.",
+      "proposed": "Panukala",
+      "proposedNote": "Hindi pa batas ang mga pagbabago sa {year}. Maaaring magbago ang mga halaga.",
+      "refund": "Tinatayang refund",
+      "tax": "Tinatayang buwis",
+      "balance": "Tinatayang balanseng babayaran",
+      "even": "Wala nang babayaran",
+      "estimateDetail": "Buwis na babayaran {payable} · Nabayaran na {paid}",
+      "chargeableDetail": "Kitang may buwis {chargeable}",
+      "noIncome": "Idagdag ang iyong kita sa app para makita ito.",
+      "locked": "Tingnan ang tinatayang refund mo gamit ang Pro.",
+      "lockedTax": "Tingnan ang tinatayang buwis mo gamit ang Pro.",
+      "unlock": "I-unlock",
+      "reliefs": "Mga relief",
+      "reliefsDetail": "{automatic} awtomatiko · {claimed} na-claim",
+      "reliefsCapped": "Hanggang sa kabuuang limit na {cap} lang",
+      "taxSaved": "Natipid na buwis",
+      "taxSavedDetail": "Ang ibinabawas ng iyong mga claim sa buwis mo",
+      "receiptsMissing": "Kulang na resibo",
+      "receiptsAllIn": "May resibo ang bawat claim",
+      "receiptsSnap": "Kunan sila ng litrato sa app",
+      "reliefsSubtitle": "Bawat linya laban sa limitasyon nito. Pumili ng isa para makita ang na-claim mo.",
+      "columns": {
+        "relief": "Relief",
+        "claimed": "Na-claim",
+        "limit": "Limitasyon",
+        "items": "Item"
+      },
+      "automatic": "Awtomatiko",
+      "full": "Puno",
+      "items": "{count, plural, one {# item} other {# item}}",
+      "missingDot": "May claim dito na kailangan ng resibo",
+      "ofCap": "{used} sa {cap}",
+      "total": "Kabuuan {amount}",
+      "automaticHint": "Ibinibigay sa iyo ng mga sagot mo ang relief na ito. Walang kailangang i-claim.",
+      "noClaims": "Wala pang na-claim",
+      "receipt": "Resibo",
+      "noReceipt": "Walang resibo",
+      "typedIn": "Halagang tinype",
+      "partClaimed": "Bahagi lang ang na-claim",
+      "notConverted": "Hindi sa {currency}",
+      "filing": "Pag-file",
+      "formDue": "Form {form} · hanggang {date}",
+      "grace": "Karaniwang pinapayagan ang e-Filing hanggang {date}.",
+      "deadlines": {
+        "cp500_instalment": "Hulog {n} sa 6 ng CP500",
+        "cp502_first": "Huling araw para baguhin ang CP500 (CP502)",
+        "cp502_second": "Huling araw para sa pangalawang pagbabago ng CP500"
+      },
+      "disclaimer": "Pagtatantya lang, batay sa mga patakaran ng LHDN na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.",
+      "disclaimerSg": "Pagtatantya lang, batay sa mga patakaran ng IRAS na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.",
+      "filed": "Na-file",
+      "filedOn": "Na-file noong {date}"
     },
     "splits": {
       "emptyTitle": "Walang hating bayarin",
@@ -1642,8 +1715,8 @@
       "nudgeLarge": "Iyon ay {hours} ng iyong oras sa trabaho",
       "amountLocked": "Naka-link ang halagang ito sa isang hatian o refund. Palitan ito sa app.",
       "friendPaid": "Si {name} ang nagbayad ng bill na ito. Baguhin ito sa app.",
-      "groupBill": "Nasa shared na album ang bill na ito. Baguhin ito sa app.",
-      "groupBills": "May ilan dito na nasa shared na album. Baguhin ang mga ito sa app.",
+      "groupBill": "Nasa grupo ang bill na ito. Baguhin ito sa app.",
+      "groupBills": "May ilan dito na nasa grupo. Baguhin ang mga ito sa app.",
       "hideBalances": "Itago ang mga balance",
       "showBalances": "Ipakita ang mga balance",
       "savingsGoals": "Mga Savings Goal",
@@ -1774,7 +1847,7 @@
         "next": "Susunod",
         "deleteTitle": "Tanggalin ang album?",
         "deleteBody": "Mananatili ang mga transaksyon mo at babalik sa sarili nilang mga kategorya. Para panatilihin ang album kung ano ito, i-archive na lang ito sa app.",
-        "deleteEndedBody": "Mabubura ito sa phone mo, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang album.",
+        "deleteEndedBody": "Mabubura ito sa phone mo, at babalik ang mga transaksyon mo sa sarili nilang mga kategorya. Mananatili sa iba ang grupo.",
         "endedNote": "Hindi na shared: nananatili kung ano ito at hindi na mababago.",
         "noAlbums": "Wala pang album",
         "appOnlyHint": "Magdagdag ng cover photo o lokasyon sa app.",
@@ -2178,7 +2251,7 @@
         "untitledBill": "Hinating bill",
         "paidTitle": "Nabayaran na",
         "personPaid": "Nagbayad si {name}",
-        "sharedAlbum": "Shared na album",
+        "sharedAlbum": "Grupo",
         "undoTitle": "Markahang hindi pa bayad ang bahaging ito?",
         "undoBody": "Utang ito sa iyo ulit, at tataas muli ang gastos ng halagang ito. Aalisin ang payback transfer sa ibang account.",
         "itemizedTotal": "Kabuuan: {sum}",
@@ -2246,14 +2319,14 @@
       },
       "notePlaceholder": "Bagong note. Iwanang blangko para burahin ito.",
       "sharedBill": {
-        "intro": "Sa shared album na {album}: kahit sino rito ay puwedeng magbago ng bill na ito. Sa iyo pa rin ang category, account, detalye at mood nito.",
-        "introCategories": "Sa shared album na {album}: kahit sino rito ay puwedeng magbago ng bill na ito, pati ang category nito. Sa iyo pa rin ang account, detalye at mood nito.",
+        "intro": "Sa grupong {album}: kahit sino rito ay puwedeng magbago ng bill na ito. Sa iyo pa rin ang category, account, detalye at mood nito.",
+        "introCategories": "Sa grupong {album}: kahit sino rito ay puwedeng magbago ng bill na ito, pati ang category nito. Sa iyo pa rin ang account, detalye at mood nito.",
         "paidBy": "Binayaran ni",
         "splitBetween": "Hinati sa",
-        "nobodyElse": "Hatiin ito sa iba pang nasa album, o ipabayad sa iba.",
-        "deleteBody": "Nasa shared album ang bill na ito. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad dito, at ibabalik ang nabayaran na.",
-        "deleteSome": "Nasa shared album ang ilan dito. Kapag binura mo, mawawala ang mga ito para sa lahat; mananatili ang mga bayad.",
-        "payments": "Sa app itinatala ang mga bayad sa bill ng shared album.",
+        "nobodyElse": "Hatiin ito sa iba pang nasa grupo, o ipabayad sa iba.",
+        "deleteBody": "Nasa grupo ang bill na ito. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad dito, at ibabalik ang nabayaran na.",
+        "deleteSome": "Nasa grupo ang ilan dito. Kapag binura mo, mawawala ang mga ito para sa lahat; mananatili ang mga bayad.",
+        "payments": "Sa app itinatala ang mga bayad sa bill ng grupo.",
         "accountOthers": "Iba ang nagbayad ng ilan dito. Mapupunta ang mga ito sa isa sa iyong mga account kapag nabayaran mo na sila."
       }
     },
@@ -2376,7 +2449,7 @@
     }
   },
   "album": {
-    "untitled": "Shared na album",
+    "untitled": "Grupo",
     "someone": "Isang tao",
     "cancel": "Kanselahin",
     "save": "I-save",
@@ -2416,20 +2489,20 @@
       "wrongCode": "Hindi gumana ang code na iyan. Suriin ito, o magpadala ng bago."
     },
     "home": {
-      "title": "Ang mga shared album mo",
+      "title": "Ang mga grupo mo",
       "landingTitle": "Hatiin ang gastos sa trip kasama ang barkada",
       "landingBody": "Idagdag ang binayaran mo, tingnan kung sino ang may utang kanino, at mag-settle up. Libre, dito mismo sa browser mo.",
-      "emptyTitle": "Wala pang shared album",
-      "emptyBody": "Buksan ang invite link na ipinadala ng kaibigan mo para sumali sa album nila. Sa Money2Time app ginagawa ang mga album.",
+      "emptyTitle": "Wala pang grupo",
+      "emptyBody": "Buksan ang invite link na ipinadala ng kaibigan mo para sumali sa grupo nila. Sa Money2Time app ginagawa ang mga grupo.",
       "yours": "Sa iyo"
     },
     "join": {
-      "eyebrow": "Shared na album",
+      "eyebrow": "Grupo",
       "invitedBy": "Inimbitahan ka ni {name} na maghati ng mga bill",
       "signInTitle": "Mag-sign in para sumali",
       "signInBody": "Libre, at hindi kailangan ng app: gumagana ang lahat dito mismo.",
-      "nameLabel": "Pangalan mo sa album na ito",
-      "join": "Sumali sa album",
+      "nameLabel": "Pangalan mo sa grupong ito",
+      "join": "Sumali sa grupo",
       "signedInAs": "Naka-sign in bilang {email}.",
       "haveApp": "May Money2Time app ka?",
       "openInApp": "Buksan sa app",
@@ -2437,7 +2510,7 @@
       "expiredBody": "Gumagana ang mga invite link nang 24 oras. Hilingin kay {name} na magpadala ng bago.",
       "ledgerTitle": "Para sa shared na ledger ang link na ito",
       "ledgerBody": "Nasa Money2Time app lang ang mga shared na ledger. Buksan doon ang link para sumali.",
-      "full": "Puno na ang album na ito. Hilingin sa may-ari na magbigay ng puwang."
+      "full": "Puno na ang grupong ito. Hilingin sa may-ari na magbigay ng puwang."
     },
     "joined": {
       "eyebrow": "Kasali ka na",
@@ -2447,19 +2520,19 @@
     },
     "app": {
       "title": "Kunin ang Money2Time app",
-      "body": "Mag-sign in gamit ang parehong account at kasama mo ang mga shared album mo, pati lahat ng idinagdag mo rito."
+      "body": "Mag-sign in gamit ang parehong account at kasama mo ang mga grupo mo, pati lahat ng idinagdag mo rito."
     },
     "banner": {
       "title": "Mas madali sa app",
-      "body": "Parehong account, parehong album",
+      "body": "Parehong account, parehong grupo",
       "get": "Kunin",
       "dismiss": "Hindi ngayon"
     },
     "album": {
-      "sections": "Mga seksyon ng album",
-      "signInTitle": "Mag-sign in para makita ang album na ito",
+      "sections": "Mga seksyon ng grupo",
+      "signInTitle": "Mag-sign in para makita ang grupong ito",
       "signInBody": "Gamitin ang account na ginamit mo sa pagsali.",
-      "goneTitle": "Wala ka sa album na ito",
+      "goneTitle": "Wala ka sa grupong ito",
       "goneBody": "Baka binura na ito, o umalis ka o inalis ka rito. Humingi ng bagong invite link para sumali ulit."
     },
     "people": {
@@ -2473,20 +2546,20 @@
       "yourName": "Pangalan mo",
       "nameTaken": "May ganyang pangalan na rito.",
       "invite": "Invite link",
-      "inviteInfo": "Makakasali sa album ang sinumang may link na ito. Gumagana ito nang 24 oras; pinapatigil agad ng Bagong link ang luma.",
-      "inviteShareTitle": "Sumali sa shared album ko",
+      "inviteInfo": "Makakasali sa grupo ang sinumang may link na ito. Gumagana ito nang 24 oras; pinapatigil agad ng Bagong link ang luma.",
+      "inviteShareTitle": "Sumali sa grupo ko",
       "share": "I-share",
       "copy": "Kopyahin",
       "copied": "Nakopya",
       "newLink": "Bagong link",
       "simplify": "Pasimplehin ang utang ng grupo",
       "simplifyInfo": "Pinagsasama ang mga utang sa grupo para mas kaunti ang babayaran. Walang magbabayad o makakatanggap ng mas malaki sa kabuuan.",
-      "leave": "Umalis sa album",
+      "leave": "Umalis sa grupo",
       "leaveTitle": "Umalis sa {name}?",
-      "leaveBody": "Mananatili sa album ang mga bill mo para sa iba, at hindi mo na ito mababago.",
+      "leaveBody": "Mananatili sa grupo ang mga bill mo para sa iba, at hindi mo na ito mababago.",
       "remove": "Alisin",
-      "removeTitle": "Alisin si {name} sa album?",
-      "removeBody": "Hindi na nila matatanggap ang mga bill ng album na ito. Mananatili ang mga bill na kasama sila."
+      "removeTitle": "Alisin si {name} sa grupo?",
+      "removeBody": "Hindi na nila matatanggap ang mga bill ng grupong ito. Mananatili ang mga bill na kasama sila."
     },
     "bill": {
       "add": "Magdagdag ng bill",
@@ -2495,7 +2568,7 @@
       "view": "Bill",
       "amount": "Halaga",
       "currency": "Currency",
-      "inThisAlbum": "Sa album na ito",
+      "inThisAlbum": "Sa grupong ito",
       "allCurrencies": "Lahat ng currency",
       "note": "Para saan ito?",
       "notePlaceholder": "Para saan ito?",
@@ -2508,13 +2581,13 @@
       "deleted": "Nabura ang bill",
       "delete": "Burahin",
       "deleteTitle": "Burahin ang bill na ito?",
-      "deleteBody": "Mawawala ito para sa lahat sa album.",
-      "deleteBodyPaid": "Mawawala ito para sa lahat sa album. Mananatili ang mga bayad dito, at kailangang ibalik ang anumang nabayaran na.",
+      "deleteBody": "Mawawala ito para sa lahat sa grupo.",
+      "deleteBodyPaid": "Mawawala ito para sa lahat sa grupo. Mananatili ang mga bayad dito, at kailangang ibalik ang anumang nabayaran na.",
       "paidEditTitle": "May mga bayad ang bill na ito",
       "paidEditBody": "Mananatili ang mga bayad. Kapag bumaba ang isang parte sa nabayaran na, kailangang ibalik ang diperensya.",
       "payments": "Mga bayad",
       "paymentLine": "Binayaran ni {from} si {to} ng {amount}",
-      "shared": "Shared na album",
+      "shared": "Grupo",
       "untitled": "Bill",
       "paidTotal": "Nagbayad si {name} ng {amount}",
       "youPaidTotal": "Nagbayad ka ng {amount}",
@@ -2591,11 +2664,11 @@
       "networkTitle": "Mukhang offline ka",
       "rateLimited": "Sobrang daming subok. Maghintay ng isang minuto at subukan ulit.",
       "captcha": "Hindi namin ma-verify ang request na ito. I-reload ang page at subukan ulit.",
-      "signedOut": "Mag-sign in ulit para mabago ang album na ito.",
-      "notMember": "Wala ka na sa album na ito, kaya hindi mo na ito mababago.",
-      "busy": "May ibang nagbabago ng album na ito. Subukan ulit maya-maya.",
-      "stale": "May nagbago ng album na ito habang nandito ka. Tingnan ito ngayon at subukan ulit.",
-      "saveFailed": "Hindi na-save ang pagbabago sa album na ito. Subukan ulit."
+      "signedOut": "Mag-sign in ulit para mabago ang grupong ito.",
+      "notMember": "Wala ka na sa grupong ito, kaya hindi mo na ito mababago.",
+      "busy": "May ibang nagbabago ng grupong ito. Subukan ulit maya-maya.",
+      "stale": "May nagbago ng grupong ito habang nandito ka. Tingnan ito ngayon at subukan ulit.",
+      "saveFailed": "Hindi na-save ang pagbabago sa grupong ito. Subukan ulit."
     }
   }
 }

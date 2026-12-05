@@ -35,10 +35,10 @@ import { transactionsRepository } from '~/lib/repositories/transactionsRepositor
 import { groupRows } from '../helpers/albumGroupRows';
 import { openAppDatabase } from '../helpers/appDatabase';
 
-// A shared album's group turned into the user's own entries (README: Album
-// members and shared albums). Real SQL against real SQLite, through the real
-// repositories: what lands in `transactions` and `transaction_splits` is what
-// Balances, the lists and the totals then read.
+// A shared album's group turned into the user's own entries. Real SQL against
+// real SQLite, through the real repositories: what lands in `transactions`
+// and `transaction_splits` is what Balances, the lists and the totals then
+// read.
 
 jest.mock('~/lib/db/client', () => ({ getSQLite: jest.fn(), getDb: jest.fn() }));
 // Drizzle's driver imports it for live queries only.

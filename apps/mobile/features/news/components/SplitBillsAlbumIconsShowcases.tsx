@@ -349,28 +349,15 @@ export function AlbumIconsShowcase({ width }: ShowcaseProps) {
   );
 }
 
-/** A switch drawn, not wired: the showcase is a picture of the setting. */
-function DrawnSwitch({ on }: { on: boolean }) {
-  const colors = useThemeColors();
-  return (
-    <View
-      className="h-6 w-10 justify-center rounded-full px-0.5"
-      style={{ backgroundColor: on ? colors.primary : withColorAlpha(colors.border, 0.5) }}
-    >
-      <View className={`h-5 w-5 rounded-full bg-white ${on ? 'self-end' : 'self-start'}`} />
-    </View>
-  );
-}
-
 /** The people who joined the sample album, after the user. */
 const ALBUM_FRIENDS = ['Aisha', 'Ben', 'Chen'] as const;
 /** A sample invite link, shaped as the real ones are. */
-const SAMPLE_INVITE = 'album.money2time.com/join/8KQ2MX';
+const SAMPLE_INVITE = 'groups.money2time.com/join/8KQ2MX';
 const SAMPLE_BILL = { emoji: '🏝️', title: 'Villa', amount: 480, payer: 'Aisha' } as const;
 
-/** A trip album shared with friends: its people on the card, Split with
- *  friends turned on with the invite link, and a friend's bill as
- *  album.money2time.com shows it to someone without the app. */
+/** A trip group with friends: its people on the card, New Group with the
+ *  invite link, and a friend's bill as groups.money2time.com shows it to
+ *  someone without the app. */
 export function SharedAlbumsShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
   const { settings } = useApp();
@@ -435,13 +422,15 @@ export function SharedAlbumsShowcase({ width }: ShowcaseProps) {
         </View>
       </View>
 
-      {/* New Album's switch, turned on, and the link the People page shares. */}
+      {/* The Groups tab's +, and the link the People page shares. */}
       <View className="rounded-[18px] border border-border/30 bg-card px-3.5 py-2.5">
         <View className="flex-row items-center justify-between gap-2">
           <Text variant="body" numberOfLines={1} className="shrink">
-            {I18n.t('albums.share.row')}
+            {I18n.t('albums.groups.create_title')}
           </Text>
-          <DrawnSwitch on />
+          <View className="h-6 w-6 items-center justify-center rounded-full bg-primary">
+            <Plus size={14} color="#fff" strokeWidth={2.6} />
+          </View>
         </View>
         <View className="my-2 h-px bg-border/40" />
         <View
@@ -470,7 +459,7 @@ export function SharedAlbumsShowcase({ width }: ShowcaseProps) {
         <View className="flex-row items-center justify-center gap-1.5 bg-secondary/50 py-1.5">
           <Globe size={12} color={colors.textMuted} />
           <Text variant="caption" tone="muted" className="text-[11px]">
-            album.money2time.com
+            groups.money2time.com
           </Text>
         </View>
         <View className="flex-row items-center gap-2.5 px-3.5 py-2">

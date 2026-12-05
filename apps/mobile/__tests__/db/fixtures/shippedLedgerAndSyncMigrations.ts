@@ -117,8 +117,8 @@ export const migration073Ledgers: DbMigration = {
   },
 };
 
-// Shared ledgers (features/sharedLedgers, README.md > Cloud Sync > Shared
-// ledgers). Bookkeeping only, none of it in backups.
+// Shared ledgers (features/sharedLedgers). Bookkeeping only, none of it
+// in backups.
 // - shared_ledgers: this phone's ledgers that are shared, as the Worker last
 //   reported them: its id there, whether this user owns it, who does, and
 //   whether it syncs (it pauses while the owner is not Pro).
