@@ -82,14 +82,15 @@ export function AddTransactionScreen({
   // A shared album's bill is split only between people who joined it.
   const groupMembers = useGroupOthers(albumGroupId);
   const groupCategories = useAlbumCategories(albumGroupId);
-  // Only a shared album starts a bill split (it counts toward no free
-  // limit), once this phone is on its list. The instalment plans page's add
-  // button: a plan's payments are the user's own, so the form does not start
-  // split with the album's people.
+  // Shared groups and offline split albums start a new expense split with
+  // their people. The instalment plans page's add button: a plan's payments
+  // are the user's own, so the form does not start split with the album's people.
   const splitWith = useMemo(
     () =>
-      !startInstalmentPlan && albumGroup.available && albumGroup.self
-        ? splitWithPeople(albumGroup.people)
+      !startInstalmentPlan &&
+      albumGroup.available &&
+      (albumGroup.share ? !!albumGroup.self : albumGroup.others.length > 0)
+        ? splitWithPeople(albumGroup.people, !!albumGroup.share)
         : [],
     [albumGroup, startInstalmentPlan],
   );

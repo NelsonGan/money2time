@@ -7,9 +7,12 @@ import {
   RotateCcw,
   Trash2,
   UserRound,
+  Users,
+  X,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Keyboard,
   type KeyboardEvent,
   Platform,
@@ -29,13 +32,14 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   AccountLogo,
   AccountPickerSheet,
+  Button,
   InfoTooltipButton,
   SegmentedToggle,
   Text,
   ThemeModal,
 } from '~/components/ui';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
-import { type SplitDraftInput, useTransactions } from '~/context/AppContext';
+import { type SplitDraftInput, useApp, useTransactions } from '~/context/AppContext';
 import {
   evaluateExpression,
   formatMoney as formatCalcAmount,
@@ -70,6 +74,16 @@ import {
   trimNumber,
 } from '~/features/transactions/lib/splitMethods';
 import { draftPayer, storedFriendPaidRow } from '~/features/transactions/lib/splitPayer';
+import {
+  isPresetActiveInSplit,
+  MAX_SPLIT_PRESETS,
+  missingPresetMembers,
+  normalizePresetMembers,
+  parseSplitPresets,
+  serializeSplitPresets,
+  withSplitPresetAdded,
+  withSplitPresetRemoved,
+} from '~/features/transactions/lib/splitPresets';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -540,7 +554,15 @@ export function SplitBillModal({
   }, [accounts]);
 
   // Name autocomplete: names entered on past splits, most-recent first.
+  const { settings, updateSettings } = useApp();
   const { transactions } = useTransactions();
+  const splitPresets = useMemo(
+    () => (groupMembers ? [] : parseSplitPresets(settings.splitPresetsJson)),
+    [groupMembers, settings.splitPresetsJson],
+  );
+  const [savePresetOpen, setSavePresetOpen] = useState(false);
+  const [presetNameInput, setPresetNameInput] = useState('');
+  const [presetError, setPresetError] = useState<string | null>(null);
   const [focusedNameIndex, setFocusedNameIndex] = useState<number | null>(null);
   // A shared album's bill picks its people in a sheet of the album's
   // members, over the rows, so nothing under it moves while choosing.
@@ -968,6 +990,91 @@ export function SplitBillModal({
     ];
     onChange(rebalanceRows(next));
   }, [defaultAccountId, onChange, rebalanceRows, splits]);
+
+  const currentFriendNames = useMemo(
+    () => normalizePresetMembers(splits.filter((row) => !row.isSelf).map((row) => row.personName)),
+    [splits],
+  );
+
+  const handleApplyPreset = useCallback(
+    (members: readonly string[]) => {
+      const missing = missingPresetMembers({ members: [...members] }, currentFriendNames);
+      if (missing.length === 0) return;
+      void triggerHaptic('selection');
+      Keyboard.dismiss();
+      setFocusedAmountIndex(null);
+      setFocusedNameIndex(null);
+      let remaining = [...missing];
+      // Fill any existing blank friend rows first before appending new rows.
+      const filled = splits.map((row) => {
+        if (!row.isSelf && !row.paid && !row.personName.trim() && remaining.length > 0) {
+          const [first, ...rest] = remaining;
+          remaining = rest;
+          return { ...row, personName: first ?? '' };
+        }
+        return row;
+      });
+      const appended: SplitDraft[] = remaining.map((memberName) => ({
+        id: newId(),
+        personName: memberName,
+        amount: '0',
+        isSelf: false,
+        paybackAccountId: defaultAccountId,
+      }));
+      onChange(rebalanceRows([...filled, ...appended]));
+    },
+    [currentFriendNames, defaultAccountId, onChange, rebalanceRows, splits],
+  );
+
+  const handleConfirmDeletePreset = useCallback(
+    (presetId: string, presetName: string) => {
+      void triggerHaptic('warning');
+      Alert.alert(
+        I18n.t('transactions.editor.split.preset_delete_title', { name: presetName }),
+        I18n.t('transactions.editor.split.preset_delete_message'),
+        [
+          { text: I18n.t('common.cancel'), style: 'cancel' },
+          {
+            text: I18n.t('common.delete'),
+            style: 'destructive',
+            onPress: () => {
+              const next = withSplitPresetRemoved(splitPresets, presetId);
+              updateSettings({ splitPresetsJson: serializeSplitPresets(next) });
+            },
+          },
+        ],
+      );
+    },
+    [splitPresets, updateSettings],
+  );
+
+  const handleSavePreset = useCallback(() => {
+    const result = withSplitPresetAdded(splitPresets, {
+      id: newId(),
+      name: presetNameInput,
+      members: currentFriendNames,
+    });
+    if (typeof result === 'string') {
+      setPresetError(
+        result === 'name_taken'
+          ? I18n.t('transactions.editor.split.preset_name_taken')
+          : result === 'full'
+            ? I18n.t('transactions.editor.split.preset_limit', { max: MAX_SPLIT_PRESETS })
+            : I18n.t('transactions.editor.split.preset_name_required'),
+      );
+      return;
+    }
+    void triggerHaptic('success');
+    updateSettings({ splitPresetsJson: serializeSplitPresets(result) });
+    setSavePresetOpen(false);
+    setPresetNameInput('');
+    setPresetError(null);
+  }, [currentFriendNames, presetNameInput, splitPresets, updateSettings]);
+
+  const showPresetStrip =
+    !groupMembers && (splitPresets.length > 0 || currentFriendNames.length > 0);
+  const canSaveCurrentAsPreset =
+    !groupMembers && currentFriendNames.length > 0 && splitPresets.length < MAX_SPLIT_PRESETS;
 
   // A shared album's bill adds people who joined it, not typed names.
   const addableMembers = useMemo(
@@ -1409,6 +1516,74 @@ export function SplitBillModal({
                   />
                 </View>
               ) : null}
+            </View>
+          ) : null}
+
+          {/* Saved offline friend groups: one-tap fill for frequent split bills. */}
+          {showPresetStrip ? (
+            <View className="mt-3 gap-2">
+              <Text variant="caption" tone="muted" className="px-5">
+                {I18n.t('transactions.editor.split.presets_label')}
+              </Text>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
+              >
+                {splitPresets.map((preset) => {
+                  const active = isPresetActiveInSplit(preset, currentFriendNames);
+                  return (
+                    <Pressable
+                      key={preset.id}
+                      testID={`split-preset-chip-${preset.id}`}
+                      onPress={() => handleApplyPreset(preset.members)}
+                      onLongPress={() => handleConfirmDeletePreset(preset.id, preset.name)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityHint={I18n.t('transactions.editor.split.preset_long_press_hint')}
+                      className={cn(
+                        'flex-row items-center gap-1.5 rounded-full border px-3.5 py-2 active:opacity-70',
+                        active ? 'border-primary/50 bg-primary/15' : 'border-border/35 bg-card/80',
+                      )}
+                    >
+                      <Users
+                        size={14}
+                        color={active ? themeColors.primary : themeColors.textMuted}
+                      />
+                      <Text
+                        variant="caption"
+                        className={cn(
+                          active ? 'font-semibold text-primary' : 'font-medium text-foreground',
+                        )}
+                      >
+                        {`${preset.name} · ${preset.members.length}`}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+                {canSaveCurrentAsPreset ? (
+                  <Pressable
+                    testID="split-save-preset-button"
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      Keyboard.dismiss();
+                      setFocusedAmountIndex(null);
+                      setFocusedNameIndex(null);
+                      setPresetNameInput('');
+                      setPresetError(null);
+                      setSavePresetOpen(true);
+                    }}
+                    accessibilityRole="button"
+                    className="flex-row items-center gap-1 rounded-full border border-border/50 bg-card/60 px-3.5 py-2 active:opacity-70"
+                  >
+                    <Plus size={14} color={themeColors.textMuted} />
+                    <Text variant="caption" className="font-medium text-foreground">
+                      {I18n.t('transactions.editor.split.save_preset')}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </ScrollView>
             </View>
           ) : null}
 
@@ -1910,6 +2085,80 @@ export function SplitBillModal({
           onClose={() => setMemberSheetOpen(false)}
         />
       ) : null}
+
+      <ThemeModal
+        visible={savePresetOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSavePresetOpen(false)}
+      >
+        <View className="flex-1 items-center justify-center bg-black/45 px-6">
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={() => setSavePresetOpen(false)}
+            accessible={false}
+          />
+          <View className="w-full max-w-[360px] gap-4 rounded-[24px] border border-border/30 bg-card p-5">
+            <View className="flex-row items-center justify-between">
+              <Text variant="subheading">
+                {I18n.t('transactions.editor.split.save_preset_title')}
+              </Text>
+              <Pressable
+                onPress={() => setSavePresetOpen(false)}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('common.close')}
+                hitSlop={8}
+                className="h-8 w-8 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+              >
+                <X size={16} color={themeColors.textMuted} />
+              </Pressable>
+            </View>
+            <Text variant="caption" tone="muted" numberOfLines={2}>
+              {currentFriendNames.join(', ')}
+            </Text>
+            <View className="gap-1.5">
+              <TextInput
+                testID="split-preset-name-input"
+                value={presetNameInput}
+                onChangeText={(value) => {
+                  setPresetNameInput(value);
+                  if (presetError) setPresetError(null);
+                }}
+                placeholder={I18n.t('transactions.editor.split.preset_name_placeholder')}
+                placeholderTextColor={themeColors.textMuted}
+                autoFocus
+                autoCapitalize="words"
+                returnKeyType="done"
+                onSubmitEditing={handleSavePreset}
+                className="rounded-2xl border border-border/50 bg-background px-4 py-3 text-[15px] text-foreground"
+                style={{ color: themeColors.text }}
+              />
+              {presetError ? (
+                <Text variant="caption" className="px-1 text-destructive">
+                  {presetError}
+                </Text>
+              ) : null}
+            </View>
+            <View className="flex-row gap-2.5">
+              <Button
+                variant="secondary"
+                className="flex-1"
+                onPress={() => setSavePresetOpen(false)}
+              >
+                <Text>{I18n.t('common.cancel')}</Text>
+              </Button>
+              <Button
+                testID="split-preset-save-confirm"
+                className="flex-1"
+                onPress={handleSavePreset}
+                disabled={!presetNameInput.trim()}
+              >
+                <Text>{I18n.t('common.save')}</Text>
+              </Button>
+            </View>
+          </View>
+        </View>
+      </ThemeModal>
 
       <AccountPickerSheet
         visible={accountPickerSplit !== null}

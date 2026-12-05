@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
-import { ChevronRight, ImageIcon, X } from 'lucide-react-native';
+import { ChevronRight, ImageIcon, Users, X } from 'lucide-react-native';
 import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
@@ -13,21 +13,31 @@ import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
 import { SignInGate, useSignedIn } from '~/features/cloudSync/components/SignInGate';
 import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import type { CategoryIconPickerSession } from '~/features/settings/lib/categoryIconPickerBridge';
+import { missingPresetMembers, parseSplitPresets } from '~/features/transactions/lib/splitPresets';
+import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { pickLibraryImage } from '~/services/libraryImagePicker';
 import { deleteAlbumCover, getAlbumCoverUri, saveAlbumCover } from '~/services/userAssets';
-import type { AlbumLocation } from '~/types';
+import type { AlbumLocation, AlbumPerson } from '~/types';
 import { getErrorMessage } from '~/utils/errorHandling';
+import { newId } from '~/utils/id';
 
 import { AlbumDateRangeFields } from '../components/AlbumDateRangeFields';
 import { AlbumLocationField } from '../components/AlbumLocationField';
 import { AlbumMonthPicker } from '../components/AlbumMonthPicker';
 import { AlbumSharingCard } from '../components/AlbumSharingCard';
+import { SplitWithCard, type SplitWithRow } from '../components/SplitWithCard';
 import { useAlbumScope } from '../hooks/useAlbumGroup';
 import { useSharedAlbumsAllowed } from '../hooks/useSharedAlbumsAllowed';
-import { albumSharingMessage } from '../lib/albumMessages';
+import { albumSharingMessage, peopleEditMessage } from '../lib/albumMessages';
+import {
+  MAX_ALBUM_PEOPLE,
+  withPersonAdded,
+  withPersonRemoved,
+  withPersonRenamed,
+} from '../lib/albumPeople';
 import { albumIconAfterLocationChange } from '../lib/flagEmoji';
 
 interface CreateAlbumScreenProps {
@@ -49,12 +59,17 @@ export function CreateAlbumScreen({
   onCreated,
   onOpenIconPicker,
 }: CreateAlbumScreenProps) {
-  const { createAlbum, deleteAlbum, setAlbumSimplifyDebts } = useApp();
+  const { settings, createAlbum, deleteAlbum, setAlbumSimplifyDebts } = useApp();
   const sync = useCloudSync();
+  const me = useSelfPerson();
   // A group is free and needs only an account: asked for in the form.
   const signedIn = useSignedIn();
   // `canShare` holds `canSplit`: only a ledger an album can be split in shares one.
-  const { canShare } = useAlbumScope();
+  const { canSplit, canShare } = useAlbumScope();
+  const splitPresets = useMemo(
+    () => parseSplitPresets(settings.splitPresetsJson),
+    [settings.splitPresetsJson],
+  );
   // New Group is offered only to users on the shared-albums rollout; anyone
   // can still join a group from a link.
   const rolledOut = useSharedAlbumsAllowed();
@@ -67,6 +82,7 @@ export function CreateAlbumScreen({
   const [coverPath, setCoverPath] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [endDate, setEndDate] = useState<string | null>(null);
+  const [offlinePeople, setOfflinePeople] = useState<AlbumPerson[]>([]);
   // A group only holds bills made in it, so it starts empty.
   const [selectedIds, setSelectedIds] = useState<string[]>(
     group ? [] : (initialTransactionIds ?? []),
@@ -148,6 +164,7 @@ export function CreateAlbumScreen({
         // A group only holds bills made in it, so it starts empty.
         transactionIds: group ? [] : selectedIds,
         location,
+        splitWith: group ? undefined : offlinePeople,
       });
     } catch (error) {
       Alert.alert(I18n.t('errors.generic_operation_failed'), getErrorMessage(error));
@@ -300,22 +317,132 @@ export function CreateAlbumScreen({
 
             {/* A group starts empty: it only holds bills made in it. */}
             {group ? null : (
-              <Pressable
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  setPickerOpen(true);
-                }}
-                accessibilityRole="button"
-                className="mt-5 flex-row items-center justify-between rounded-2xl border border-border/40 bg-card px-4 py-3.5"
-              >
-                <View className="flex-1 pr-3">
-                  <Text variant="bodyStrong">{I18n.t('albums.select_transactions')}</Text>
-                  <Text variant="caption" tone="muted" className="mt-0.5">
-                    {I18n.t('albums.transactions_selected', { count: selectedIds.length })}
-                  </Text>
-                </View>
-                <ChevronRight size={20} color={themeColors.textMuted} />
-              </Pressable>
+              <>
+                <Pressable
+                  onPress={() => {
+                    void triggerHaptic('selection');
+                    setPickerOpen(true);
+                  }}
+                  accessibilityRole="button"
+                  className="mt-5 flex-row items-center justify-between rounded-2xl border border-border/40 bg-card px-4 py-3.5"
+                >
+                  <View className="flex-1 pr-3">
+                    <Text variant="bodyStrong">{I18n.t('albums.select_transactions')}</Text>
+                    <Text variant="caption" tone="muted" className="mt-0.5">
+                      {I18n.t('albums.transactions_selected', { count: selectedIds.length })}
+                    </Text>
+                  </View>
+                  <ChevronRight size={20} color={themeColors.textMuted} />
+                </Pressable>
+
+                {canSplit ? (
+                  <View className="mt-5 gap-2.5">
+                    <Text variant="label" tone="muted" className="px-1">
+                      {I18n.t('albums.people.split_with_optional')}
+                    </Text>
+                    <SplitWithCard
+                      rows={[
+                        {
+                          id: null,
+                          name: me.name,
+                          isSelf: true,
+                          caption: I18n.t('albums.people.me_tag'),
+                          renamable: false,
+                          removable: false,
+                        },
+                        ...offlinePeople.map(
+                          (person): SplitWithRow => ({
+                            id: person.id,
+                            name: person.name,
+                            isSelf: false,
+                            renamable: true,
+                            removable: true,
+                          }),
+                        ),
+                      ]}
+                      canAdd={offlinePeople.length < MAX_ALBUM_PEOPLE}
+                      onAdd={(personName) => {
+                        const result = withPersonAdded(offlinePeople, personName, newId());
+                        if (typeof result === 'string') {
+                          const msg = peopleEditMessage(result);
+                          if (msg) Alert.alert(msg);
+                          return false;
+                        }
+                        setOfflinePeople(result);
+                        return true;
+                      }}
+                      onRename={(id, nextName) => {
+                        const result = withPersonRenamed(offlinePeople, id, nextName);
+                        if (typeof result === 'string') {
+                          const msg = peopleEditMessage(result);
+                          if (msg) Alert.alert(msg);
+                          return;
+                        }
+                        setOfflinePeople(result);
+                      }}
+                      onRemove={(row) => {
+                        if (!row.id) return;
+                        setOfflinePeople((prev) => withPersonRemoved(prev, row.id!));
+                      }}
+                    />
+                    {splitPresets.length > 0 ? (
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ gap: 8, paddingTop: 2 }}
+                      >
+                        {splitPresets.map((preset) => {
+                          const missing = missingPresetMembers(
+                            preset,
+                            offlinePeople.map((person) => person.name),
+                          );
+                          const applied = missing.length === 0;
+                          return (
+                            <Pressable
+                              key={preset.id}
+                              onPress={() => {
+                                if (applied) return;
+                                void triggerHaptic('selection');
+                                setOfflinePeople((prev) => {
+                                  let next = prev;
+                                  for (const memberName of missing) {
+                                    const updated = withPersonAdded(next, memberName, newId());
+                                    if (typeof updated !== 'string') next = updated;
+                                  }
+                                  return next;
+                                });
+                              }}
+                              disabled={applied}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: applied, disabled: applied }}
+                              className={`flex-row items-center gap-1.5 rounded-full border px-3 py-1.5 active:opacity-70 ${
+                                applied
+                                  ? 'border-primary/40 bg-primary/15'
+                                  : 'border-border/40 bg-card'
+                              }`}
+                            >
+                              <Users
+                                size={13}
+                                color={applied ? themeColors.primary : themeColors.textMuted}
+                              />
+                              <Text
+                                variant="caption"
+                                className={
+                                  applied
+                                    ? 'font-semibold text-primary'
+                                    : 'font-medium text-foreground'
+                                }
+                              >
+                                {`${preset.name} · ${preset.members.length}`}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </ScrollView>
+                    ) : null}
+                  </View>
+                ) : null}
+              </>
             )}
 
             {group ? (

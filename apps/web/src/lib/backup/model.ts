@@ -22,7 +22,7 @@ import {
   type MonthCycle,
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
-import { albumOfEntries } from "./album-lines";
+import { albumOfEntries, parseSplitWithJson } from "./album-lines";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
@@ -263,6 +263,8 @@ export type Trip = {
   archived: boolean;
   /** A shared album the user is no longer in: read-only, by its own categories. */
   ended: boolean;
+  /** Offline people this album is split with (not shared); empty when none or from older apps. */
+  splitWith: { id: string; name: string }[];
   txIds: string[];
   /** Its fixed chart colour as a line in the category lists. */
   color: string;
@@ -904,6 +906,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
         active: row.is_active === 1 && !row.archived_at,
         archived: !!row.archived_at,
         ended: !!row.share_ended_at,
+        splitWith: parseSplitWithJson(row.split_with_json),
         txIds: ids,
         color: OTHER_COLOR,
       };

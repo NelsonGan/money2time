@@ -92,6 +92,77 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const [settling, setSettling] = useState<GroupDebt | null>(null);
 
   const view = useMemo(() => {
+    const openPerson = (personKey: string, currency: string, byCurrency: boolean) =>
+      onOpenPerson(personKey, byCurrency ? currency : undefined);
+
+    if (!group.share) {
+      // Offline split album: balances come straight from this album's split
+      // bills in the local ledger, grouped by currency without conversion.
+      const currencies = [
+        ...new Set(
+          summary.people.flatMap((person) => [
+            ...person.netByCurrency.map((entry) => entry.currency),
+            ...person.bills.map((bill) => bill.currency),
+          ]),
+        ),
+      ].sort(currencyOrder(summary.reportingCurrency));
+      const byCurrency = currencies.length > 1;
+      const nets = summary.netByCurrency.filter((entry) => Math.abs(entry.amount) >= 0.005);
+      const rows = summary.people
+        .flatMap((person): DebtRow[] =>
+          person.netByCurrency
+            .filter((entry) => Math.abs(entry.amount) >= 0.005)
+            .map((entry): DebtRow => {
+              const mine = entry.amount > 0 ? 'owed' : 'owe';
+              const abs = Math.abs(entry.amount);
+              return {
+                key: `${entry.currency}:${person.key}`,
+                mine,
+                fromName: mine === 'owed' ? person.name : null,
+                toName: mine === 'owe' ? person.name : null,
+                amount: abs,
+                amountText: formatIn(abs, entry.currency),
+                currency: entry.currency,
+                onPress: () => openPerson(person.key, entry.currency, byCurrency),
+              };
+            }),
+        )
+        .sort(
+          (a, b) =>
+            rankOf(a) - rankOf(b) ||
+            b.amount - a.amount ||
+            Number(!a.fromName && !a.toName) - Number(!b.fromName && !b.toName),
+        );
+
+      const settledRows = summary.people.flatMap((person): SettledRow[] => {
+        if (!byCurrency) {
+          return person.netByCurrency.length === 0
+            ? [{ key: person.key, person, even: person.unpaidBillCount > 0 }]
+            : [];
+        }
+        const owing = new Set(person.netByCurrency.map((entry) => entry.currency));
+        return [...new Set(person.bills.map((bill) => bill.currency))]
+          .filter((currency) => !owing.has(currency))
+          .map((currency) => ({
+            key: `${currency}:${person.key}`,
+            person,
+            currency,
+            even: person.bills.some((bill) => bill.currency === currency && !bill.paidAt),
+          }));
+      });
+
+      return {
+        currencies,
+        byCurrency,
+        nets,
+        open: summary.billCount > 0 || nets.length > 0,
+        rows,
+        settledRows,
+        spending: new Map<string, { total: number; selfPaid: number; selfShare: number }>(),
+        empty: rows.length === 0 && settledRows.length === 0,
+      };
+    }
+
     if (!shared) return null;
     // Debts, spending and the user's net never add across currencies: with
     // more than one, each currency is its own section under a chip, so a
@@ -110,10 +181,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     // deleted bills included (`openShares`). The Balances page lists the
     // album with the same figure.
     const nets = selfNet(shared.debts, selfId, summary.reportingCurrency).byCurrency;
-    // A line of one currency of several opens the person's page on that
-    // currency's bills alone, so its total is the line's.
-    const openPerson = (personKey: string, currency: string) =>
-      onOpenPerson(personKey, byCurrency ? currency : undefined);
     const names = new Map(group.members.map((member) => [member.id, member.name]));
     const nameOf = (memberId: string) => names.get(memberId) ?? null;
 
@@ -174,7 +241,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
             ? () => confirmOthersPaid(debt, fromName, toName)
             : shared.simplified || !hasPage
               ? () => setSettling(debt)
-              : () => openPerson(personKey, debt.currency),
+              : () => openPerson(personKey, debt.currency, byCurrency),
         };
       })
       // The user's own first (what they are owed, then what they owe), the
@@ -214,10 +281,11 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       open: summary.billCount > 0 || nets.length > 0,
       rows,
       settledRows,
+      spending: shared.spending,
       // Before the album's first split bill there is no balance to state.
       empty: rows.length === 0 && summary.people.length === 0 && shared.spending.size === 0,
     };
-  }, [group.members, groupId, onOpenPerson, selfId, settleGroupDebt, shared, summary]);
+  }, [group.members, group.share, groupId, onOpenPerson, selfId, settleGroupDebt, shared, summary]);
 
   const settleContent = useMemo<SettleUpConfirmContent | null>(() => {
     if (!settling) return null;
@@ -242,14 +310,14 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
 
   // Joined, and not on the album's list yet: they are being added as
   // themselves (`syncAlbumGroups`).
-  if (!group.self || !shared || !view) {
+  if ((group.share && (!group.self || !shared)) || !view) {
     return (
       <View className="items-center px-5 pt-8">
         <LoadingDots />
       </View>
     );
   }
-  const { currencies, byCurrency, nets, open, rows, settledRows, empty } = view;
+  const { currencies, byCurrency, nets, open, rows, settledRows, spending, empty } = view;
 
   const avatar = (name: string | null, isSelf: boolean) => (
     <PersonAvatar
@@ -464,11 +532,11 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
         </View>
       ) : null}
 
-      {shared.spending.size > 0 ? (
+      {spending.size > 0 ? (
         <View className="gap-2.5 rounded-2xl border border-border/30 bg-card px-4 py-3.5">
           <Text variant="bodyStrong">{I18n.t('albums.balances.group_spending')}</Text>
           {currencies.map((currency) => {
-            const spent = shared.spending.get(currency);
+            const spent = spending.get(currency);
             if (!spent) return null;
             return (
               <View key={currency} className={cn('gap-2', byCurrency ? 'pt-1' : '')}>

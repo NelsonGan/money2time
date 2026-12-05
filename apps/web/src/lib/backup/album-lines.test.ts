@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { albumIdOfLine, albumLineId, albumOfEntries, lineOf } from "./album-lines.ts";
+import { albumIdOfLine, albumLineId, albumOfEntries, lineOf, parseSplitWithJson } from "./album-lines.ts";
 import { budgetSummary } from "./budget-summary.ts";
 import type { BudgetMonth, Category, Trip, Tx } from "./model";
 
@@ -18,6 +18,17 @@ test("an entry is in one album: an older app's second link gives way to the lowe
     ["t1", "tokyo"],
     ["t2", "bali"],
   ]);
+});
+
+test("offline album people are read from backups, and older or malformed rosters are empty", () => {
+  const stored = JSON.stringify([
+    { id: "a", name: " Alex " },
+    { id: "b", name: "Sam" },
+    { id: "c", name: "alex" },
+  ]);
+  assert.deepEqual(parseSplitWithJson(stored), [{ id: "a", name: "Alex" }, { id: "b", name: "Sam" }]);
+  assert.deepEqual(parseSplitWithJson(undefined), []);
+  assert.deepEqual(parseSplitWithJson("{"), []);
 });
 
 test("spending in an album counts under the album's line; income and the rest under their category", () => {

@@ -300,7 +300,13 @@ export function TripsView() {
                   <h3 className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold text-foreground">{trip.name}</h3>
                 </div>
                 <p className="truncate text-[12.5px] text-foreground-soft">
-                  {[trip.place, trip.start && trip.end ? `${f.date(trip.start, "short")} – ${f.date(trip.end)}` : null].filter(Boolean).join(" · ")}
+                  {[
+                    trip.place,
+                    trip.start && trip.end ? `${f.date(trip.start, "short")} – ${f.date(trip.end)}` : null,
+                    trip.splitWith.length > 0 ? trip.splitWith.map((person) => person.name).join(", ") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <div>

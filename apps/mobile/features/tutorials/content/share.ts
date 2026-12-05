@@ -16,7 +16,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-bill-2',
         title: 'Add the people',
-        body: 'Type a name, or pick one you have split with before. Swipe a row left to remove it. If a friend paid the bill, pick them under Paid by and you owe them your share.',
+        body: 'Type or pick a name, then tap Save group to use the same people on another bill. Swipe left to remove a person, or use Paid by to record who covered the bill.',
       },
       {
         image: 'split-a-bill-3',

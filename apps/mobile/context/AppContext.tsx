@@ -42,6 +42,7 @@ import {
   type PeopleEditError,
   personNameKey,
   selfMember,
+  serializeSplitWith,
 } from '~/features/albums/lib/albumPeople';
 import {
   type GroupDebt,
@@ -312,6 +313,7 @@ import {
   type Album,
   type AlbumLocation,
   type AlbumMember,
+  type AlbumPerson,
   type AlbumSettlement,
   type AlbumStats,
   type AppState,
@@ -647,6 +649,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     endDate?: string | null;
     transactionIds?: string[];
     location?: AlbumLocation | null;
+    splitWith?: AlbumPerson[];
   }) => string;
   updateAlbum: (
     id: string,
@@ -676,6 +679,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * when anything was written (the caller then reloads).
    */
   syncAlbumGroups: (only?: string) => boolean;
+  /** Sets the offline people an unshared album is split with. */
+  setAlbumPeople: (albumId: string, people: AlbumPerson[]) => void;
   /** Renames the user's own member in a shared album, or says why not. */
   renameAlbumMember: (
     groupId: string,
@@ -976,6 +981,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
         | 'showAccountPickerBalances'
         | 'highlightRecurringTransactions'
         | 'navTabsJson'
+        | 'splitPresetsJson'
       >
     >,
   ) => void;
@@ -3348,6 +3354,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       endDate?: string | null;
       transactionIds?: string[];
       location?: AlbumLocation | null;
+      splitWith?: AlbumPerson[];
     }) => {
       const id = runMutation(
         () => {
@@ -3363,6 +3370,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             placeName: input.location?.placeName ?? null,
             placeAdmin: input.location?.placeAdmin ?? null,
             countryCode: input.location?.countryCode ?? null,
+            splitWithJson: input.splitWith ? serializeSplitWith(input.splitWith) : null,
           });
           if (input.transactionIds && input.transactionIds.length > 0) {
             albumsRepository.addTransactions(albumId, input.transactionIds);
@@ -4678,6 +4686,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return changed || coverChanged;
     },
     [afterGroupWrite, groupEnvFor],
+  );
+
+  const setAlbumPeople = useCallback(
+    (albumId: string, people: AlbumPerson[]) => {
+      const renamedAny = runMutation(
+        () => {
+          const album = albumsRepository.getById(albumId);
+          if (!album || album.shareEndedAt || sharedAlbumFor(albumId)) return false;
+          const previousNames = new Map(album.splitWith?.map(({ id, name }) => [id, name]));
+          const renamed = people.filter(
+            ({ id, name }) => previousNames.has(id) && previousNames.get(id) !== name,
+          );
+          getSQLite().withTransactionSync(() => {
+            albumsRepository.update(albumId, { splitWithJson: serializeSplitWith(people) });
+            for (const person of renamed) {
+              transactionSplitsRepository.renameAlbumShares(person.id, person.name);
+            }
+          });
+          return renamed.length > 0;
+        },
+        { refresh: refreshAlbums },
+      );
+      if (renamedAny) scheduleRefreshTransactions();
+    },
+    [refreshAlbums, runMutation, scheduleRefreshTransactions],
   );
 
   const renameAlbumMember = useCallback(
@@ -7278,6 +7311,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           | 'showAccountPickerBalances'
           | 'highlightRecurringTransactions'
           | 'navTabsJson'
+          | 'splitPresetsJson'
         >
       >,
     ) => {
@@ -8831,6 +8865,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             reorderAlbums,
             setActiveAlbum,
             syncAlbumGroups,
+            setAlbumPeople,
             renameAlbumMember,
             setAlbumSimplifyDebts,
             changeAlbumCategories,
@@ -8998,6 +9033,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       reorderAlbums,
       setActiveAlbum,
       syncAlbumGroups,
+      setAlbumPeople,
       renameAlbumMember,
       setAlbumSimplifyDebts,
       changeAlbumCategories,

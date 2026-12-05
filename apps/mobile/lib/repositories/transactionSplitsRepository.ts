@@ -1,8 +1,8 @@
-import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
 
 import { getDb, getSQLite } from '~/lib/db/client';
 import { getActiveLedgerId } from '~/lib/db/ledgerScope';
-import { transactionSplitsTable } from '~/lib/db/schema';
+import { transactionSplitsTable, transactionsTable } from '~/lib/db/schema';
 import type { TransactionSplit } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
@@ -223,6 +223,36 @@ class TransactionSplitsRepository {
     db.update(transactionSplitsTable)
       .set(set)
       .where(and(eq(transactionSplitsTable.id, id), isNull(transactionSplitsTable.deletedAt)))
+      .run();
+  }
+
+  /** Keeps existing shares and part payments under the offline album person's new name. */
+  renameAlbumShares(albumMemberId: string, personName: string): void {
+    const db = getDb();
+    const belongsToPerson = eq(transactionSplitsTable.albumMemberId, albumMemberId);
+    const shares = db
+      .select({ id: transactionSplitsTable.id })
+      .from(transactionSplitsTable)
+      .where(belongsToPerson);
+    const entries = db
+      .select({ id: transactionsTable.id })
+      .from(transactionsTable)
+      .where(
+        and(
+          eq(transactionsTable.ledgerId, getActiveLedgerId()),
+          isNull(transactionsTable.albumGroupId),
+        ),
+      );
+    db.update(transactionSplitsTable)
+      .set({ personName, updatedAt: nowIso() })
+      .where(
+        and(
+          inArray(transactionSplitsTable.transactionId, entries),
+          isNull(transactionSplitsTable.deletedAt),
+          sql`${transactionSplitsTable.personName} IS NOT ${personName}`,
+          or(belongsToPerson, inArray(transactionSplitsTable.partOfSplitId, shares)),
+        ),
+      )
       .run();
   }
 

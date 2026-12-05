@@ -31,3 +31,30 @@ export function albumOfEntries(links: readonly { id: string; album_id: string; t
 export function lineOf(tx: { spending: boolean; albumId?: string; parentId: string | null }): string {
   return tx.spending && tx.albumId ? albumLineId(tx.albumId) : (tx.parentId ?? "__none");
 }
+
+/** The roster of an offline album. Older backups can omit it. */
+export function parseSplitWithJson(raw: string | null | undefined): { id: string; name: string }[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seenIds = new Set<string>();
+    const seenNames = new Set<string>();
+    const people: { id: string; name: string }[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const row = item as Record<string, unknown>;
+      const id = typeof row.id === "string" ? row.id.trim() : "";
+      const name = typeof row.name === "string" ? row.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      const key = name.toLowerCase();
+      if (!id || !name || seenIds.has(id) || seenNames.has(key)) continue;
+      seenIds.add(id);
+      seenNames.add(key);
+      people.push({ id, name });
+      if (people.length >= 20) break;
+    }
+    return people;
+  } catch {
+    return [];
+  }
+}
