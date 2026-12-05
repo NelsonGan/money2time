@@ -26,12 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added a searchable picker for auto-adding to albums and groups
-- Added the option to count a recurring transfer as an expense
-- Fixed the Map tab opening too far zoomed out
-- Fixed the Albums page tabs getting cut off in some languages
+    whatsNew: `- Added tax relief tracking for Malaysia and Singapore
+- Added credit card bill reminders
+- Added the ability to change accounts for multiple transactions
+- Added claim exports and account notes
+- Fixed slowdowns after saving transactions
 
-A place for everything, and everything in its place.`,
+The time to repair the roof is when the sun is shining.`,
   },
 
   zh: {
@@ -48,12 +49,13 @@ A place for everything, and everything in its place.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增可搜索的自动添加相册和群组选择器
-- 新增将定期转账计为支出的选项
-- 修复了地图标签页打开时缩放过远的问题
-- 修复了部分语言下相册页面标签显示不全的问题
+    whatsNew: `- 新增马来西亚和新加坡税务减免追踪
+- 新增信用卡账单提醒
+- 新增批量更改交易账户功能
+- 新增报销导出和账户备注
+- 修复了保存交易后的卡顿
 
-各得其所，井井有条。`,
+趁着天晴修屋顶。`,
   },
 
   de: {
@@ -70,12 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Durchsuchbare Auswahl für automatisches Hinzufügen zu Alben und Gruppen hinzugefügt
-- Option „Als Ausgabe zählen“ für wiederkehrende Umbuchungen hinzugefügt
-- Zu weit herausgezoomte Karte beim Öffnen des Karten-Tabs behoben
-- Abgeschnittene Tabs auf der Albenseite in manchen Sprachen behoben
+    whatsNew: `- Übersicht über Steuervergünstigungen für Malaysia und Singapur hinzugefügt
+- Erinnerungen an Kreditkartenabrechnungen hinzugefügt
+- Kontowechsel für mehrere Transaktionen hinzugefügt
+- Export für Erstattungsanträge und Kontonotizen hinzugefügt
+- Verzögerungen nach dem Speichern von Transaktionen behoben
 
-Ordnung ist das halbe Leben.`,
+Das Dach repariert man bei Sonnenschein.`,
   },
 
   fr: {
@@ -92,12 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout d'un sélecteur avec recherche pour l'ajout automatique aux albums et groupes
-- Ajout de l'option de compter un virement récurrent comme dépense
-- Correction de l'onglet Carte qui s'ouvrait trop dézoomé
-- Correction des onglets de la page Albums coupés dans certaines langues
+    whatsNew: `- Ajout du suivi des allègements fiscaux en Malaisie et à Singapour
+- Ajout de rappels pour les relevés de carte de crédit
+- Ajout du changement de compte pour plusieurs transactions à la fois
+- Ajout de l’export des demandes de remboursement et des notes de compte
+- Correction des ralentissements après l’enregistrement des transactions
 
-Une place pour chaque chose et chaque chose à sa place.`,
+C’est quand il fait beau qu’on répare le toit.`,
   },
 
   es: {
@@ -114,12 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió un selector con búsqueda para añadir automáticamente a álbumes y grupos
-- Se añadió la opción de contar una transferencia recurrente como gasto
-- Se corrigió la pestaña Mapa que se abría demasiado alejada
-- Se corrigieron las pestañas de Álbumes cortadas en algunos idiomas
+    whatsNew: `- Se añadió el seguimiento de beneficios fiscales en Malasia y Singapur
+- Se añadieron recordatorios de pago de tarjetas de crédito
+- Se añadió el cambio de cuenta para varias transacciones a la vez
+- Se añadieron la exportación de solicitudes de reembolso y las notas de cuenta
+- Se corrigió la lentitud después de guardar transacciones
 
-Cada cosa en su lugar y un lugar para cada cosa.`,
+El tejado se arregla cuando hace sol.`,
   },
 
   pt: {
@@ -136,12 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionado seletor com busca para adicionar automaticamente a álbuns e grupos
-- Adicionada a opção de contar uma transferência recorrente como despesa
-- Corrigida a aba Mapa que abria com zoom muito afastado
-- Corrigidas as abas da página Álbuns cortadas em alguns idiomas
+    whatsNew: `- Adicionado o controle de benefícios fiscais na Malásia e em Singapura
+- Adicionados lembretes de faturas do cartão de crédito
+- Adicionada a troca de conta para várias transações de uma vez
+- Adicionadas a exportação de pedidos de reembolso e as notas nas contas
+- Corrigida a lentidão após salvar transações
 
-Cada coisa em seu lugar e um lugar para cada coisa.`,
+O telhado se conserta em dia de sol.`,
   },
 
   it: {
@@ -158,12 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunto un selettore con ricerca per l'aggiunta automatica ad album e gruppi
-- Aggiunta l'opzione per contare un trasferimento ricorrente come spesa
-- Risolta la scheda Mappa che si apriva troppo rimpicciolita
-- Risolte le schede della pagina Album tagliate in alcune lingue
+    whatsNew: `- Aggiunto il monitoraggio delle agevolazioni fiscali in Malesia e Singapore
+- Aggiunti i promemoria per gli estratti conto delle carte di credito
+- Aggiunto il cambio di conto per più transazioni insieme
+- Aggiunte l’esportazione delle richieste di rimborso e le note sui conti
+- Risolti i rallentamenti dopo il salvataggio delle transazioni
 
-Un posto per ogni cosa e ogni cosa al suo posto.`,
+Il tetto si ripara quando splende il sole.`,
   },
 
   nl: {
@@ -180,12 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Doorzoekbare kiezer toegevoegd voor automatisch toevoegen aan albums en groepen
-- Optie toegevoegd om een terugkerende overboeking als uitgave te tellen
-- Kaarttabblad dat te ver uitgezoomd opende opgelost
-- Afgekapte tabbladen op de albumpagina in sommige talen opgelost
+    whatsNew: `- Overzicht van belastingvoordelen in Maleisië en Singapore toegevoegd
+- Herinneringen voor creditcardrekeningen toegevoegd
+- Rekening wijzigen voor meerdere transacties tegelijk toegevoegd
+- Export van declaraties en rekeningnotities toegevoegd
+- Vertraging na het opslaan van transacties verholpen
 
-Opgeruimd staat netjes.`,
+Een dak repareer je als de zon schijnt.`,
   },
 
   ru: {
@@ -202,12 +210,13 @@ Opgeruimd staat netjes.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлен выбор с поиском для автодобавления в альбомы и группы
-- Добавлена возможность считать регулярный перевод расходом
-- Исправлено слишком сильное отдаление карты при открытии вкладки
-- Исправлены обрезанные вкладки страницы альбомов на некоторых языках
+    whatsNew: `- Добавлен учёт налоговых льгот в Малайзии и Сингапуре
+- Добавлены напоминания о платежах по кредитным картам
+- Добавлена смена счёта для нескольких операций сразу
+- Добавлены экспорт заявок на возмещение и заметки к счетам
+- Исправлены задержки после сохранения операций
 
-Всякой вещи своё место.`,
+Крышу чинят в ясную погоду.`,
   },
 
   ja: {
@@ -224,12 +233,13 @@ Opgeruimd staat netjes.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- アルバムとグループへの自動追加に検索できる選択画面を追加しました
-- 定期的な振替を支出として計上するオプションを追加しました
-- 地図タブを開くと縮小されすぎる問題を修正しました
-- 一部の言語でアルバムページのタブが切れる問題を修正しました
+    whatsNew: `- マレーシアとシンガポールの税控除を管理できるようにしました
+- クレジットカードの支払いリマインダーを追加しました
+- 複数の取引の口座を一括変更できるようにしました
+- 経費精算のエクスポートと口座メモを追加しました
+- 取引保存後に動作が遅くなる問題を修正しました
 
-すべての物に定位置を。`,
+屋根は晴れているうちに直すものです。`,
   },
 
   ko: {
@@ -246,12 +256,13 @@ Opgeruimd staat netjes.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 앨범과 그룹 자동 추가에 검색 가능한 선택 화면을 추가했습니다
-- 반복 이체를 지출로 계산하는 옵션을 추가했습니다
-- 지도 탭이 너무 축소된 상태로 열리는 문제를 수정했습니다
-- 일부 언어에서 앨범 페이지 탭이 잘리는 문제를 수정했습니다
+    whatsNew: `- 말레이시아와 싱가포르의 세금 공제 내역 관리 기능을 추가했습니다
+- 신용카드 결제일 알림을 추가했습니다
+- 여러 거래의 계좌를 한꺼번에 변경할 수 있게 했습니다
+- 비용 정산 내보내기와 계좌 메모를 추가했습니다
+- 거래 저장 후 느려지는 문제를 수정했습니다
 
-모든 물건에는 제자리가 있다.`,
+지붕은 날이 맑을 때 고치는 법입니다.`,
   },
 
   hi: {
@@ -268,12 +279,13 @@ Opgeruimd staat netjes.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- एल्बम और समूह में अपने आप जोड़ने के लिए खोज वाला चयनकर्ता जोड़ा गया
-- आवर्ती ट्रांसफ़र को खर्च के रूप में गिनने का विकल्प जोड़ा गया
-- मानचित्र टैब के बहुत ज़्यादा ज़ूम आउट होकर खुलने की समस्या ठीक की गई
-- कुछ भाषाओं में एल्बम पेज के टैब कटने की समस्या ठीक की गई
+    whatsNew: `- मलेशिया और सिंगापुर की कर राहत पर नज़र रखने की सुविधा जोड़ी
+- क्रेडिट कार्ड बिल के रिमाइंडर जोड़े
+- कई लेनदेन के खाते एक साथ बदलने की सुविधा जोड़ी
+- खर्च की प्रतिपूर्ति के दावे एक्सपोर्ट करने और खातों में नोट लिखने की सुविधा जोड़ी
+- लेनदेन सेव करने के बाद की सुस्ती ठीक की
 
-हर चीज़ की एक जगह, और हर चीज़ अपनी जगह पर।`,
+छत की मरम्मत धूप में ही कर लेनी चाहिए।`,
   },
 
   id: {
@@ -290,12 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan pemilih yang bisa dicari untuk tambah otomatis ke album dan grup
-- Menambahkan opsi menghitung transfer berulang sebagai pengeluaran
-- Memperbaiki tab Peta yang terbuka dengan zoom terlalu jauh
-- Memperbaiki tab halaman Album yang terpotong di beberapa bahasa
+    whatsNew: `- Menambahkan pelacakan keringanan pajak untuk Malaysia dan Singapura
+- Menambahkan pengingat tagihan kartu kredit
+- Menambahkan opsi ganti akun untuk beberapa transaksi sekaligus
+- Menambahkan ekspor klaim dan catatan akun
+- Memperbaiki aplikasi yang melambat setelah menyimpan transaksi
 
-Setiap barang ada tempatnya, dan setiap barang di tempatnya.`,
+Sedia payung sebelum hujan.`,
   },
 
   tr: {
@@ -312,12 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Albümlere ve gruplara otomatik ekleme için aranabilir seçici eklendi
-- Tekrarlayan transferi gider olarak sayma seçeneği eklendi
-- Harita sekmesinin fazla uzaklaşmış açılması düzeltildi
-- Bazı dillerde Albümler sayfasındaki sekmelerin kesilmesi düzeltildi
+    whatsNew: `- Malezya ve Singapur için vergi indirimlerini takip etme özelliği eklendi
+- Kredi kartı borcu hatırlatıcıları eklendi
+- Birden çok işlemin hesabını değiştirme özelliği eklendi
+- Masraf taleplerini dışa aktarma ve hesap notları eklendi
+- İşlem kaydından sonraki yavaşlama giderildi
 
-Her şeyin bir yeri var, her şey yerli yerinde.`,
+Çatı güneş açmışken onarılır.`,
   },
 
   vi: {
@@ -334,12 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm bộ chọn có tìm kiếm để tự động thêm vào album và nhóm
-- Thêm tùy chọn tính chuyển khoản định kỳ là chi tiêu
-- Khắc phục lỗi thẻ Bản đồ mở ra bị thu nhỏ quá xa
-- Khắc phục lỗi thẻ trang Album bị cắt ở một số ngôn ngữ
+    whatsNew: `- Thêm theo dõi giảm trừ thuế tại Malaysia và Singapore
+- Thêm nhắc thanh toán hóa đơn thẻ tín dụng
+- Thêm tính năng đổi tài khoản cho nhiều giao dịch cùng lúc
+- Thêm xuất yêu cầu hoàn trả chi phí và ghi chú tài khoản
+- Sửa lỗi chậm sau khi lưu giao dịch
 
-Mỗi thứ một chỗ, chỗ nào ra chỗ nấy.`,
+Tranh thủ trời nắng mà sửa mái nhà.`,
   },
 
   th: {
@@ -356,12 +371,13 @@ Mỗi thứ một chỗ, chỗ nào ra chỗ nấy.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มตัวเลือกที่ค้นหาได้สำหรับเพิ่มอัตโนมัติไปยังอัลบั้มและกลุ่ม
-- เพิ่มตัวเลือกให้นับการโอนเงินที่เกิดซ้ำเป็นรายจ่าย
-- แก้ไขแท็บแผนที่ที่เปิดมาแล้วซูมออกไกลเกินไป
-- แก้ไขแท็บหน้าอัลบั้มที่ถูกตัดในบางภาษา
+    whatsNew: `- เพิ่มการติดตามค่าลดหย่อนภาษีในมาเลเซียและสิงคโปร์
+- เพิ่มการแจ้งเตือนชำระบัตรเครดิต
+- เพิ่มการเปลี่ยนบัญชีให้หลายรายการพร้อมกัน
+- เพิ่มการส่งออกคำขอเบิกเงินและบันทึกบัญชี
+- แก้ปัญหาแอปช้าหลังบันทึกรายการ
 
-ของทุกชิ้นมีที่ทาง และควรอยู่ในที่ของมัน`,
+ซ่อมหลังคาตอนแดดออกดีกว่ารอให้ฝนตก`,
   },
 
   pl: {
@@ -378,12 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano wybór z wyszukiwaniem do automatycznego dodawania do albumów i grup
-- Dodano opcję liczenia cyklicznego przelewu jako wydatku
-- Naprawiono kartę Mapa otwierającą się zbyt oddaloną
-- Naprawiono ucięte karty strony Albumy w niektórych językach
+    whatsNew: `- Dodano śledzenie ulg podatkowych w Malezji i Singapurze
+- Dodano przypomnienia o spłacie karty kredytowej
+- Dodano zmianę konta dla wielu transakcji naraz
+- Dodano eksport wniosków o zwrot kosztów i notatki do kont
+- Usunięto spowolnienia po zapisaniu transakcji
 
-Każda rzecz ma swoje miejsce.`,
+Dach naprawia się przy dobrej pogodzie.`,
   },
 
   uk: {
@@ -400,12 +417,13 @@ Każda rzecz ma swoje miejsce.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано вибір з пошуком для автододавання до альбомів і груп
-- Додано можливість рахувати регулярний переказ витратою
-- Виправлено надто віддалену карту під час відкриття вкладки
-- Виправлено обрізані вкладки сторінки альбомів для деяких мов
+    whatsNew: `- Додано облік податкових пільг у Малайзії та Сінгапурі
+- Додано нагадування про оплату рахунків за кредитними картками
+- Додано зміну рахунку для кількох операцій одразу
+- Додано експорт заявок на відшкодування й нотатки до рахунків
+- Усунуто затримки після збереження операцій
 
-Кожній речі своє місце.`,
+Дах лагодять за ясної погоди.`,
   },
 
   sv: {
@@ -422,12 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till en sökbar väljare för att lägga till automatiskt i album och grupper
-- Lade till valet att räkna en återkommande överföring som utgift
-- Åtgärdade kartfliken som öppnades för långt utzoomad
-- Åtgärdade avklippta flikar på albumsidan på vissa språk
+    whatsNew: `- Lade till uppföljning av skattelättnader i Malaysia och Singapore
+- Lade till påminnelser om kreditkortsräkningar
+- Lade till kontobyte för flera transaktioner samtidigt
+- Lade till export av ersättningsanspråk och kontoanteckningar
+- Åtgärdade tröghet efter att transaktioner sparats
 
-Ordning och reda.`,
+Taket lagar man medan solen skiner.`,
   },
 
   nb: {
@@ -444,12 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til en søkbar velger for automatisk tillegg i album og grupper
-- La til valget å telle en gjentakende overføring som utgift
-- Rettet kartfanen som åpnet for langt utzoomet
-- Rettet avkuttede faner på albumsiden på enkelte språk
+    whatsNew: `- La til oversikt over skattefradrag i Malaysia og Singapore
+- La til påminnelser om kredittkortregninger
+- La til kontobytte for flere transaksjoner samtidig
+- La til eksport av refusjonskrav og kontonotater
+- Fikset treghet etter lagring av transaksjoner
 
-Alt har sin plass, og alt på sin plass.`,
+Taket reparerer man mens sola skinner.`,
   },
 
   da: {
@@ -466,12 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede en søgbar vælger til automatisk tilføjelse til album og grupper
-- Tilføjede muligheden for at tælle en tilbagevendende overførsel som udgift
-- Rettede kortfanen der åbnede for langt zoomet ud
-- Rettede afskårne faner på albumsiden på visse sprog
+    whatsNew: `- Tilføjede overblik over skattefradrag i Malaysia og Singapore
+- Tilføjede påmindelser om kreditkortregninger
+- Tilføjede mulighed for at skifte konto for flere transaktioner på én gang
+- Tilføjede eksport af refusionskrav og kontonoter
+- Rettede langsomhed efter lagring af transaktioner
 
-En plads til alt, og alt på sin plads.`,
+Taget reparerer man mens solen skinner.`,
   },
 
   ms: {
@@ -488,12 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah pemilih boleh cari untuk tambah automatik ke album dan kumpulan
-- Menambah pilihan mengira pindahan berulang sebagai perbelanjaan
-- Membaiki tab Peta yang dibuka dengan zum keluar terlalu jauh
-- Membaiki tab halaman Album yang terpotong dalam sesetengah bahasa
+    whatsNew: `- Menambah penjejakan pelepasan cukai untuk Malaysia dan Singapura
+- Menambah peringatan bil kad kredit
+- Menambah pilihan menukar akaun untuk beberapa transaksi serentak
+- Menambah eksport tuntutan dan nota akaun
+- Membaiki kelembapan selepas menyimpan transaksi
 
-Letak sesuatu pada tempatnya.`,
+Sediakan payung sebelum hujan.`,
   },
 
   fil: {
@@ -510,12 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng picker na may search para sa awtomatikong pagdagdag sa mga album at grupo
-- Nagdagdag ng opsyong ibilang na gastos ang paulit-ulit na paglipat
-- Inayos ang Mapa tab na bumubukas nang sobrang naka-zoom out
-- Inayos ang mga tab ng Albums page na napuputol sa ilang wika
+    whatsNew: `- Nagdagdag ng pagsubaybay sa tax relief sa Malaysia at Singapore
+- Nagdagdag ng mga paalala para sa bill ng credit card
+- Nagdagdag ng sabay-sabay na pagpapalit ng account ng mga transaksyon
+- Nagdagdag ng pag-export ng mga claim at mga tala sa account
+- Inayos ang pagbagal pagkatapos mag-save ng transaksyon
 
-May lugar ang bawat bagay, at bawat bagay ay nasa lugar nito.`,
+Ayusin ang bubong habang maaraw pa.`,
   },
 
 };
