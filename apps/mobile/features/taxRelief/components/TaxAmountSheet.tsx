@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, TextInput, type TextInputInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FatButton, Text } from '~/components/ui';
@@ -36,6 +36,7 @@ export function TaxAmountSheet({
   const insets = useSafeAreaInsets();
   const [amountText, setAmountText] = useState('');
   const [label, setLabel] = useState('');
+  const amountInputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
     if (!visible) return;
@@ -55,59 +56,71 @@ export function TaxAmountSheet({
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
+      avoidKeyboard
+      maxHeight="92%"
       style={{ paddingBottom: Math.max(insets.bottom, 16) + 4 }}
     >
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
-      <View className="gap-4 px-6 pt-4">
-        <Text variant="heading">{I18n.t('tax_relief.line.amount_title')}</Text>
-        {withLabel ? (
+      <ScrollView
+        bounces={false}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="gap-4 px-6 pt-4">
+          <Text variant="heading">{I18n.t('tax_relief.line.amount_title')}</Text>
+          {withLabel ? (
+            <View className="gap-1.5">
+              <Text variant="caption" tone="muted">
+                {I18n.t('tax_relief.line.description_label')}
+              </Text>
+              <TextInput
+                value={label}
+                onChangeText={setLabel}
+                placeholder={
+                  descriptionPlaceholder ?? I18n.t('tax_relief.line.description_placeholder')
+                }
+                placeholderTextColor={themeColors.textMuted}
+                maxLength={80}
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => amountInputRef.current?.focus()}
+                className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[16px]"
+                style={{ color: themeColors.text }}
+                accessibilityLabel={I18n.t('tax_relief.line.description_label')}
+              />
+            </View>
+          ) : null}
           <View className="gap-1.5">
             <Text variant="caption" tone="muted">
-              {I18n.t('tax_relief.line.description_label')}
+              {I18n.t('tax_relief.line.amount_label', { currency })}
             </Text>
             <TextInput
-              value={label}
-              onChangeText={setLabel}
-              placeholder={
-                descriptionPlaceholder ?? I18n.t('tax_relief.line.description_placeholder')
-              }
+              ref={amountInputRef}
+              value={amountText}
+              onChangeText={setAmountText}
+              placeholder="0.00"
               placeholderTextColor={themeColors.textMuted}
-              maxLength={80}
-              className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[16px]"
+              keyboardType="decimal-pad"
+              returnKeyType="done"
+              onSubmitEditing={save}
+              autoFocus={!withLabel}
+              className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[22px] font-semibold"
               style={{ color: themeColors.text }}
-              accessibilityLabel={I18n.t('tax_relief.line.description_label')}
+              accessibilityLabel={I18n.t('tax_relief.line.amount_label', {
+                currency,
+              })}
             />
           </View>
-        ) : null}
-        <View className="gap-1.5">
-          <Text variant="caption" tone="muted">
-            {I18n.t('tax_relief.line.amount_label', { currency })}
-          </Text>
-          <TextInput
-            value={amountText}
-            onChangeText={setAmountText}
-            placeholder="0.00"
-            placeholderTextColor={themeColors.textMuted}
-            keyboardType="decimal-pad"
-            returnKeyType="done"
-            onSubmitEditing={save}
-            autoFocus={!withLabel}
-            className="rounded-2xl border border-border/40 bg-card px-4 py-3 text-[22px] font-semibold"
-            style={{ color: themeColors.text }}
-            accessibilityLabel={I18n.t('tax_relief.line.amount_label', {
-              currency,
-            })}
+          <FatButton
+            label={I18n.t('common.save')}
+            onPress={save}
+            disabled={!valid}
+            haptic="success"
           />
         </View>
-        <FatButton
-          label={I18n.t('common.save')}
-          onPress={save}
-          disabled={!valid}
-          haptic="success"
-        />
-      </View>
+      </ScrollView>
     </BottomSheetModal>
   );
 }
