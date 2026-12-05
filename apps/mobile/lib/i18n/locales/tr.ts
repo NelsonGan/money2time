@@ -200,7 +200,7 @@ const tr = {
       },
       friendGroups: {
         title: 'Her zamanki arkadaşlarınla tek dokunuşta böl',
-        body: "Sık hesap böldüğün arkadaşlarını Ev Arkadaşları veya Bali Ekibi gibi bir grup olarak kaydet. Tüm grubu tek dokunuşla bölünmüş hesaba veya albüme ekle; adını ya da üyelerini Ayarlar › Arkadaş grupları'ndan değiştir. Ücretsiz planda 2 grup var; Pro'da sınır yok.",
+        body: "Sık hesap böldüğün arkadaşlarını Ev Arkadaşları veya Bali Ekibi gibi bir grup olarak kaydet. Tüm grubu tek dokunuşla bölünmüş hesaba veya albüme ekle; adını ya da üyelerini Bakiyeler › Arkadaş grupları'ndan değiştir. Ücretsiz planda 2 grup var; Pro'da sınır yok.",
       },
       instalmentFees: {
         title: 'Taksitlere faiz veya ücret ekle',

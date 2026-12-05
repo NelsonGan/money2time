@@ -175,7 +175,7 @@ const en = {
       },
       friendGroups: {
         title: 'Split with your usual friends in one tap',
-        body: 'Save the friends you often split with as a group, such as Housemates or Bali Crew. Add the whole group to a split bill or an album in one tap, and rename or change it in Settings › Friend groups. Free includes 2 groups; Pro has no limit.',
+        body: 'Save the friends you often split with as a group, such as Housemates or Bali Crew. Add the whole group to a split bill or an album in one tap, and rename or change it in Balances › Friend groups. Free includes 2 groups; Pro has no limit.',
       },
       instalmentFees: {
         title: 'Add interest or fees to instalments',

@@ -199,7 +199,7 @@ const vi = {
       },
       friendGroups: {
         title: 'Chia tiền với nhóm bạn quen chỉ một chạm',
-        body: 'Lưu những người bạn hay chia hóa đơn cùng thành một nhóm, như Bạn cùng nhà hay Hội Bali. Thêm cả nhóm vào hóa đơn chia hoặc album chỉ với một chạm, và đổi tên hay thành viên trong Cài đặt › Nhóm bạn bè. Gói miễn phí có 2 nhóm; Pro không giới hạn.',
+        body: 'Lưu những người bạn hay chia hóa đơn cùng thành một nhóm, như Bạn cùng nhà hay Hội Bali. Thêm cả nhóm vào hóa đơn chia hoặc album chỉ với một chạm, và đổi tên hay thành viên trong Công nợ › Nhóm bạn bè. Gói miễn phí có 2 nhóm; Pro không giới hạn.',
       },
       instalmentFees: {
         title: 'Thêm lãi hoặc phí cho trả góp',

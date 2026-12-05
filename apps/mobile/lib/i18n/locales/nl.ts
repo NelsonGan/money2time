@@ -201,7 +201,7 @@ const nl = {
       },
       friendGroups: {
         title: 'Deel met je vaste vrienden in één tik',
-        body: 'Bewaar de vrienden met wie je vaak deelt als groep, zoals Huisgenoten of Bali Crew. Voeg met één tik de hele groep toe aan een gedeelde rekening of album, en wijzig de naam of leden in Instellingen › Vriendengroepen. Gratis bevat 2 groepen; Pro heeft geen limiet.',
+        body: 'Bewaar de vrienden met wie je vaak deelt als groep, zoals Huisgenoten of Bali Crew. Voeg met één tik de hele groep toe aan een gedeelde rekening of album, en wijzig de naam of leden in Saldi › Vriendengroepen. Gratis bevat 2 groepen; Pro heeft geen limiet.',
       },
       instalmentFees: {
         title: 'Rente of kosten toevoegen aan termijnen',

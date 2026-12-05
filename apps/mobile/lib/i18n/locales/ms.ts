@@ -199,7 +199,7 @@ const ms = {
       },
       friendGroups: {
         title: 'Kongsi bil dengan rakan biasa dalam satu ketikan',
-        body: 'Simpan rakan yang selalu berkongsi bil dengan anda sebagai kumpulan, seperti Rakan Serumah atau Geng Bali. Tambah seluruh kumpulan ke bil kongsi atau album dengan satu ketikan, dan tukar nama atau ahlinya di Tetapan › Kumpulan rakan. Percuma termasuk 2 kumpulan; Pro tanpa had.',
+        body: 'Simpan rakan yang selalu berkongsi bil dengan anda sebagai kumpulan, seperti Rakan Serumah atau Geng Bali. Tambah seluruh kumpulan ke bil kongsi atau album dengan satu ketikan, dan tukar nama atau ahlinya di Hutang piutang › Kumpulan rakan. Percuma termasuk 2 kumpulan; Pro tanpa had.',
       },
       instalmentFees: {
         title: 'Tambah faedah atau caj pada ansuran',

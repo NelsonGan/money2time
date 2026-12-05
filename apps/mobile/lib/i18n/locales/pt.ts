@@ -200,7 +200,7 @@ const pt = {
       },
       friendGroups: {
         title: 'Divida com seus amigos de sempre em um toque',
-        body: 'Salve como grupo os amigos com quem você costuma dividir, como Colegas de casa ou Turma de Bali. Adicione o grupo inteiro a uma conta dividida ou a um álbum em um toque, e mude o nome ou os membros em Configurações › Grupos de amigos. O plano grátis inclui 2 grupos; o Pro não tem limite.',
+        body: 'Salve como grupo os amigos com quem você costuma dividir, como Colegas de casa ou Turma de Bali. Adicione o grupo inteiro a uma conta dividida ou a um álbum em um toque, e mude o nome ou os membros em Saldos › Grupos de amigos. O plano grátis inclui 2 grupos; o Pro não tem limite.',
       },
       instalmentFees: {
         title: 'Adicione juros ou tarifas às parcelas',

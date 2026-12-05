@@ -198,7 +198,7 @@ const id = {
       },
       friendGroups: {
         title: 'Patungan dengan teman langganan sekali ketuk',
-        body: 'Simpan teman yang sering patungan denganmu sebagai grup, misalnya Teman Kos atau Bali Crew. Tambahkan seluruh grup ke tagihan patungan atau album sekali ketuk, lalu ubah nama atau anggotanya di Pengaturan › Grup teman. Gratis dapat 2 grup; Pro tanpa batas.',
+        body: 'Simpan teman yang sering patungan denganmu sebagai grup, misalnya Teman Kos atau Bali Crew. Tambahkan seluruh grup ke tagihan patungan atau album sekali ketuk, lalu ubah nama atau anggotanya di Utang piutang › Grup teman. Gratis dapat 2 grup; Pro tanpa batas.',
       },
       instalmentFees: {
         title: 'Tambahkan bunga atau biaya ke cicilan',

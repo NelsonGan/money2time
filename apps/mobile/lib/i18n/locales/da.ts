@@ -200,7 +200,7 @@ const da = {
       },
       friendGroups: {
         title: 'Del med dine faste venner med ét tryk',
-        body: 'Gem de venner, du ofte deler med, som en gruppe, fx Bofæller eller Bali-holdet. Tilføj hele gruppen til en delt regning eller et album med ét tryk, og omdøb eller ret den under Indstillinger › Vennegrupper. Gratis giver 2 grupper; Pro har ingen grænse.',
+        body: 'Gem de venner, du ofte deler med, som en gruppe, fx Bofæller eller Bali-holdet. Tilføj hele gruppen til en delt regning eller et album med ét tryk, og omdøb eller ret den under Mellemværender › Vennegrupper. Gratis giver 2 grupper; Pro har ingen grænse.',
       },
       instalmentFees: {
         title: 'Tilføj renter eller gebyrer til afdrag',

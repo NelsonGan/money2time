@@ -141,11 +141,11 @@ describe('feature announcement state', () => {
     }
   });
 
-  it('names the real Settings and Friend groups labels in every language', () => {
+  it('names the real Balances and Friend groups labels in every language', () => {
     for (const locale of SUPPORTED_LOCALE_FILES) {
       const strings = loadLocale(locale);
       const { friendGroups } = strings.news.tax_relief;
-      for (const name of [strings.nav.tab_settings, strings.friend_groups.title]) {
+      for (const name of [strings.transactions.settleUp.title, strings.friend_groups.title]) {
         expect([locale, friendGroups.body]).toEqual([locale, expect.stringContaining(name)]);
       }
     }

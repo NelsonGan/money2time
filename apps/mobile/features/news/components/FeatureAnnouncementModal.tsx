@@ -177,7 +177,7 @@ export interface FeatureAnnouncementCtaHandlers {
   onOpenTaxRelief?: () => void;
   /** Open Settings > Reimbursements. */
   onOpenReimbursements?: () => void;
-  /** Open Settings > Friend groups. */
+  /** Open Friend groups (from Balances). */
   onOpenFriendGroups?: () => void;
 }
 
