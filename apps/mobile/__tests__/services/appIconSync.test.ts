@@ -121,6 +121,25 @@ describe('startAppIconSync', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  it('does not retry if cleanup runs earlier in the same active event dispatch', async () => {
+    mockGetAppIconName.mockReturnValue(null);
+    mockSetAlternateAppIcon.mockRejectedValueOnce(noActivityError);
+    const onError = jest.fn();
+
+    let stop: () => void = () => {};
+    mockListeners.add((state) => {
+      if (state === 'active') stop();
+    });
+    stop = startAppIconSync('purse', onError);
+    await flush();
+
+    emitAppState('active');
+    await flush();
+
+    expect(mockSetAlternateAppIcon).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('does nothing when the launcher already shows the chosen icon', async () => {
     mockGetAppIconName.mockReturnValue('Purse');
     const onError = jest.fn();

@@ -141,6 +141,8 @@ export const startAppIconSync = (
   id: AppIconId,
   onError: (error: unknown) => void,
 ): (() => void) => {
+  if (!alternateAppIcons || !supportsAppIconSwitching) return () => {};
+
   let cancelled = false;
   let phase: 'first-try' | 'waiting' | 'settled' = 'first-try';
   let resumedDuringFirstTry = false;
@@ -158,6 +160,7 @@ export const startAppIconSync = (
 
   if (Platform.OS === 'android') {
     subscription = AppState.addEventListener('change', (state) => {
+      if (cancelled) return;
       // Only a resume that still holds counts: in front, then gone again,
       // means no activity once more.
       if (state !== 'active') resumedDuringFirstTry = false;
@@ -187,6 +190,7 @@ export const startAppIconSync = (
 
   return () => {
     cancelled = true;
+    phase = 'settled';
     stopListening();
   };
 };
