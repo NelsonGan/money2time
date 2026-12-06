@@ -1,7 +1,7 @@
-diff --git a/node_modules/react-native-gesture-handler/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt b/node_modules/react-native-gesture-handler/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
+diff --git a/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt b/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
 index 1b6c7a9..343f47d 100644
---- a/node_modules/react-native-gesture-handler/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
-+++ b/node_modules/react-native-gesture-handler/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
+--- a/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
++++ b/android/src/main/java/com/swmansion/gesturehandler/core/GestureHandler.kt
 @@ -606,10 +606,15 @@ open class GestureHandler {
      }
  

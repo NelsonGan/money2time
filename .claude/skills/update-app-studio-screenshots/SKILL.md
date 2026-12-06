@@ -40,8 +40,8 @@ W=~/.t3/worktrees/money2time/app-studio-seed-data
 [ -d $W ] || git worktree add $W origin/app-studio-seed-data
 cd $W && git checkout -B app-studio-seed-data origin/app-studio-seed-data
 git rebase origin/main
-cd apps/mobile && npm ci
-npx tsc --noEmit && npx jest __tests__/services/previewData.test.ts
+pnpm install --frozen-lockfile --filter ./apps/mobile...
+cd apps/mobile && pnpm exec tsc --noEmit && pnpm exec jest __tests__/services/previewData.test.ts
 git push --force-with-lease origin app-studio-seed-data
 ```
 
@@ -181,7 +181,7 @@ sets are otherwise about 240 MB a refresh in the repository's history):
 oxipng -o 2 --strip safe -q apps/app-studio/public/assets/screenshots-*/*/*.png
 ```
 
-Open Studio (`npx next dev -p <free port>` in `apps/app-studio`, viewed with
+Open Studio (`pnpm exec next dev -p <free port>` in `apps/app-studio`, viewed with
 `preview_open`) and look at the iPhone, iPad and iPhone Duo views for a few
 locales, including one with a long language (de) and one without spaces (ja or
 th). The Search creative takes its payment amount and crop from each locale's
@@ -205,7 +205,7 @@ separately: Studio's **iPhone → Export All Locales**, converted to WebP into
 
 - `device_close` with `shutdown: true` for each device, and stop the seed
   worktree's Metro (`pkill -f 'expo start --port <port> '`).
-- From `apps/app-studio`: `npm test`, `npx tsc --noEmit`, `npm run build`.
+- From `apps/app-studio`: `pnpm test`, `pnpm exec tsc --noEmit`, `pnpm run build`.
 - Open the PR with the `create-pr` skill: contact sheets of the new captures and
   a few rendered scenes as attachments, never committed.
 - Uploading to the stores is a separate step the user asks for (see

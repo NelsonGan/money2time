@@ -15,7 +15,7 @@
  * `__tests__/scripts/syncCategoryKeywords.test.ts` (which runs this with
  * `--check`) fails while they differ.
  *
- *   npm run sync:category-keywords
+ *   pnpm run sync:category-keywords
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -93,7 +93,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--check')) {
     const stale = await differences(files);
     if (stale.length) {
-      console.error(`Out of date: ${stale.join(', ')}. Run npm run sync:category-keywords.`);
+      console.error(`Out of date: ${stale.join(', ')}. Run pnpm run sync:category-keywords.`);
       process.exit(1);
     }
     process.exit(0);

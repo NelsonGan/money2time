@@ -28,22 +28,29 @@ fi
 
 # A fresh worktree has no node_modules, and a symlinked one breaks the website.
 deps() {
-  if [ -L node_modules ]; then rm node_modules; fi
-  [ -d node_modules ] || npm ci --no-audit --no-fund
+  local dir="$1"
+  if [ -L "$dir/node_modules" ]; then rm "$dir/node_modules"; fi
+  if [ ! -d "$root/node_modules" ] || [ ! -d "$dir/node_modules" ]; then
+    pnpm install --frozen-lockfile --filter "./$dir..."
+  fi
 }
 
 for app in "${apps[@]}"; do
   echo "== $app"
   case "$app" in
     mobile)
-      (cd apps/mobile && deps && npm run check && npm test -- --silent) ;;
+      deps apps/mobile
+      (cd apps/mobile && pnpm run check && pnpm test --silent) ;;
     web)
-      (cd apps/web && deps && npm run lint && npm test && node scripts/validate-messages.mjs \
-        && npm run build && npm run typecheck) ;;
+      deps apps/web
+      (cd apps/web && pnpm run lint && pnpm test && node scripts/validate-messages.mjs \
+        && pnpm run build && pnpm run typecheck) ;;
     app-studio)
-      (cd apps/app-studio && deps && npm test && npx tsc --noEmit) ;;
+      deps apps/app-studio
+      (cd apps/app-studio && pnpm test && pnpm exec tsc --noEmit) ;;
     workers/*)
-      (cd "apps/cloudflare/$app" && deps && npm run typecheck) ;;
+      deps "apps/cloudflare/$app"
+      (cd "apps/cloudflare/$app" && pnpm run typecheck && pnpm run --if-present test) ;;
     *) echo "Unknown app: $app" >&2; exit 2 ;;
   esac
 done

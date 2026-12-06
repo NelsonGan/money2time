@@ -294,7 +294,7 @@ export function AutoLogSettingsScreen({
         'Automation',
         ok
           ? 'Queued a test tap. It drains into a transaction just like the real automation.'
-          : 'Native automation module unavailable. Run `npx expo prebuild -p ios`, then rebuild.',
+          : 'Native automation module unavailable. Run `pnpm exec expo prebuild -p ios`, then rebuild.',
       );
     } catch (error) {
       // The bridge rejects when the App Group is unreachable.

@@ -3,7 +3,7 @@ const {
   withAndroidManifest,
   withInfoPlist,
   withStringsXml,
-} = require('@expo/config-plugins');
+} = require('expo/config-plugins');
 
 /**
  * Native configuration for Meta app events (modules/meta-app-events), which

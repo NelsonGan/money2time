@@ -18,7 +18,7 @@
  *                                            # web/ that media/ no longer has
  *
  * Credentials: `CLOUDFLARE_API_TOKEN` (R2 write and cache purge on the
- * account), or else the `cf` CLI's own login (`npx cf auth login`).
+ * account), or else the `cf` CLI's own login (`pnpm exec cf auth login`).
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";

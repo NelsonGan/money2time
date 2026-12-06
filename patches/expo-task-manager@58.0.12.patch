@@ -1,7 +1,7 @@
-diff --git a/node_modules/expo-task-manager/ios/TaskManagerModule.swift b/node_modules/expo-task-manager/ios/TaskManagerModule.swift
+diff --git a/ios/TaskManagerModule.swift b/ios/TaskManagerModule.swift
 index 6322978..0bbcb94 100644
---- a/node_modules/expo-task-manager/ios/TaskManagerModule.swift
-+++ b/node_modules/expo-task-manager/ios/TaskManagerModule.swift
+--- a/ios/TaskManagerModule.swift
++++ b/ios/TaskManagerModule.swift
 @@ -40,31 +40,44 @@ public final class TaskManagerModule: Module, EXTaskManagerInterface {
        return true
      }

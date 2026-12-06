@@ -5,7 +5,7 @@ const {
   withDangerousMod,
   withEntitlementsPlist,
   withXcodeProject,
-} = require('@expo/config-plugins');
+} = require('expo/config-plugins');
 
 /**
  * iOS auto-log: the App Intents that back the Shortcuts "Transaction"

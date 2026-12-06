@@ -40,9 +40,9 @@ What other parts of the repo take from Studio:
 ## Set up and run it
 
 ```bash
+pnpm install --frozen-lockfile --filter ./apps/app-studio...
 cd apps/app-studio
-npm ci
-npx next dev -p <free port>   # npm run dev uses 3000, which another worktree may hold
+pnpm exec next dev -p <free port>   # pnpm run dev uses 3000, which another worktree may hold
 ```
 
 Open it with the T3 Code preview tools (`preview_open` with
@@ -90,9 +90,9 @@ against the new images.
 From `apps/app-studio`:
 
 ```bash
-npm test          # node --test tests/*.test.mjs, uploads and video encoding (needs ffmpeg)
-npx tsc --noEmit
-npm run build     # when you changed more than copy
+pnpm test          # node --test tests/*.test.mjs, uploads and video encoding (needs ffmpeg)
+pnpm exec tsc --noEmit
+pnpm run build     # when you changed more than copy
 ```
 
 The `App Studio` workflow (`.github/workflows/app-studio.yml`) runs the same on

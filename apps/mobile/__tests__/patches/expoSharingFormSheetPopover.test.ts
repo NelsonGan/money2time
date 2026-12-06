@@ -13,7 +13,7 @@ import path from 'node:path';
  * barButtonItem set" (an uncatchable NSGenericException: PostHog
  * 01a1f7c9-fd00-71c1-b131-d56d5d61c8de, iPadOS, 1.8.0).
  *
- * patches/expo-sharing+58.0.20.patch anchors the popover on iPad and whenever
+ * patches/expo-sharing@58.0.20.patch anchors the popover on iPad and whenever
  * the view controller or its window is regular, measured from the view's
  * bounds (upstream used its frame, which is offset inside a form sheet). This
  * reads the installed module's code, comments stripped, so the fix is noticed

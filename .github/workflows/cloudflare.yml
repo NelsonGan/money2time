@@ -19,11 +19,13 @@ on:
       - 'apps/cloudflare/**'
       - '!apps/cloudflare/**/*.md'
       - '.github/workflows/cloudflare.yml'
+      - '.github/actions/node-deps/**'
   pull_request:
     paths:
       - 'apps/cloudflare/**'
       - '!apps/cloudflare/**/*.md'
       - '.github/workflows/cloudflare.yml'
+      - '.github/actions/node-deps/**'
   workflow_dispatch:
 
 # A newer PR push replaces an older check, but a production deploy that has
@@ -57,29 +59,32 @@ jobs:
             database: money2time-d1-places
           - worker: ad-conversions
     steps:
-      # Only apps/cloudflare (and the root files): nothing a Worker builds or
-      # tests reads the rest of the repository, and the app's artwork and the
-      # store screenshots are hundreds of MB.
+      # Only apps/cloudflare, .github (for node-deps), patches (for the root
+      # pnpm lockfile), and the root files: nothing a Worker builds or tests
+      # reads the rest of the repository, and the app's artwork and the store
+      # screenshots are hundreds of MB.
       - name: Check out repository
         uses: actions/checkout@v5
         with:
-          sparse-checkout: apps/cloudflare
+          sparse-checkout: |
+            .github
+            apps/cloudflare
+            patches
 
-      # wrangler v4 requires Node >= 22.
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
+      - name: Set up dependencies
+        uses: ./.github/actions/node-deps
         with:
-          node-version: 22
+          directory: apps/cloudflare/workers/${{ matrix.worker }}
+          node-version: 24
 
       # The dry run bundles the Worker and validates wrangler.toml (bindings,
       # migrations, compatibility date) without touching Cloudflare.
       - name: Typecheck and bundle Worker
         working-directory: apps/cloudflare/workers/${{ matrix.worker }}
         run: |
-          npm ci
-          npm run typecheck
-          npm run test --if-present
-          npx wrangler deploy --dry-run --outdir dist --tsconfig tsconfig.json
+          pnpm run typecheck
+          pnpm run --if-present test
+          pnpm exec wrangler deploy --dry-run --outdir dist --tsconfig tsconfig.json
 
   deploy:
     name: Cloudflare · Deploy ${{ matrix.worker }} (production)
@@ -119,7 +124,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
         with:
-          sparse-checkout: apps/cloudflare
+          sparse-checkout: |
+            .github
+            apps/cloudflare
+            patches
 
       # Deploy only the Workers changed since the last production deploy that
       # succeeded. A new version restarts the Worker's Durable Objects, which
@@ -147,16 +155,12 @@ jobs:
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Set up Node.js
+      - name: Set up dependencies
         if: steps.changes.outputs.deploy == 'true'
-        uses: actions/setup-node@v5
+        uses: ./.github/actions/node-deps
         with:
-          node-version: 22
-
-      - name: Install dependencies
-        if: steps.changes.outputs.deploy == 'true'
-        working-directory: apps/cloudflare/workers/${{ matrix.worker }}
-        run: npm ci
+          directory: apps/cloudflare/workers/${{ matrix.worker }}
+          node-version: 24
 
       # schema.sql is idempotent (CREATE TABLE/INDEX IF NOT EXISTS), so re-applying
       # it on every deploy is safe and keeps the D1 schema in sync with the code —
@@ -168,7 +172,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler d1 execute ${{ matrix.database }} --remote --file=../../d1/${{ matrix.schema }}/schema.sql
+        run: pnpm exec wrangler d1 execute ${{ matrix.database }} --remote --file=../../d1/${{ matrix.schema }}/schema.sql
 
       - name: Deploy Worker to production
         if: steps.changes.outputs.deploy == 'true'
@@ -179,4 +183,4 @@ jobs:
         run: |
           # Deploy to 100% production traffic + provision the Worker's
           # custom-domain route and apply its [observability] config.
-          npx wrangler deploy --tsconfig tsconfig.json
+          pnpm exec wrangler deploy --tsconfig tsconfig.json

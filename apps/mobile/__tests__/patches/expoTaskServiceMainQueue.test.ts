@@ -16,8 +16,8 @@ import path from 'node:path';
  * EXTaskService's own collections, but EXTaskExecutionRequest and the task
  * consumers are still unlocked, so the main-queue serialization stays.
  *
- * patches/expo-background-task+58.0.11.patch and
- * patches/expo-task-manager+58.0.12.patch put every entry point on the main
+ * patches/expo-background-task@58.0.11.patch and
+ * patches/expo-task-manager@58.0.12.patch put every entry point on the main
  * queue. This reads the installed modules so an upgrade that drops a patch
  * fails here instead of quietly bringing the crash back. Upstream still uses a
  * nil launch queue as of SDK 58.

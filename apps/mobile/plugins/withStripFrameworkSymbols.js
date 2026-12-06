@@ -27,7 +27,7 @@
  * signing off (how the Simlock pool and the perf builds are made) never puts
  * back. Such a Release build died in dyld before running a line of the app.
  */
-const { withPodfile } = require('@expo/config-plugins');
+const { withPodfile } = require('expo/config-plugins');
 
 const PODFILE_MARKER = '# withStripFrameworkSymbols';
 const PHASE_NAME = '[Money2Time] Strip framework symbols';

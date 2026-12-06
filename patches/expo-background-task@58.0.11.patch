@@ -1,7 +1,7 @@
-diff --git a/node_modules/expo-background-task/ios/BackgroundTaskAppDelegate.swift b/node_modules/expo-background-task/ios/BackgroundTaskAppDelegate.swift
+diff --git a/ios/BackgroundTaskAppDelegate.swift b/ios/BackgroundTaskAppDelegate.swift
 index 98d87f8..0e7bd21 100644
---- a/node_modules/expo-background-task/ios/BackgroundTaskAppDelegate.swift
-+++ b/node_modules/expo-background-task/ios/BackgroundTaskAppDelegate.swift
+--- a/ios/BackgroundTaskAppDelegate.swift
++++ b/ios/BackgroundTaskAppDelegate.swift
 @@ -7,7 +7,12 @@ import ExpoModulesCore
  public class BackgroundTaskAppDelegateSubscriber: ExpoAppDelegateSubscriber {
    public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -16,10 +16,10 @@ index 98d87f8..0e7bd21 100644
          log.debug("Expo Background Tasks - starting background work")
  
          // Set up expiration handler
-diff --git a/node_modules/expo-background-task/ios/BackgroundTaskModule.swift b/node_modules/expo-background-task/ios/BackgroundTaskModule.swift
+diff --git a/ios/BackgroundTaskModule.swift b/ios/BackgroundTaskModule.swift
 index f0f4e41..5172a50 100644
---- a/node_modules/expo-background-task/ios/BackgroundTaskModule.swift
-+++ b/node_modules/expo-background-task/ios/BackgroundTaskModule.swift
+--- a/ios/BackgroundTaskModule.swift
++++ b/ios/BackgroundTaskModule.swift
 @@ -46,6 +46,7 @@ public class BackgroundTaskModule: Module {
        taskManager.registerTask(
          withName: name, consumer: BackgroundTaskConsumer.self, options: options)

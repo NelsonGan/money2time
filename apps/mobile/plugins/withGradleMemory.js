@@ -7,7 +7,7 @@
  * classes into the same daemon. Bumping to 4G heap + 1G metaspace fits
  * comfortably on the GitHub-hosted ubuntu-latest runner (16 GB RAM).
  */
-const { withGradleProperties } = require('@expo/config-plugins');
+const { withGradleProperties } = require('expo/config-plugins');
 
 const JVM_ARGS = '-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+HeapDumpOnOutOfMemoryError';
 

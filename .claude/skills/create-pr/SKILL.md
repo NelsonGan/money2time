@@ -35,7 +35,7 @@ Start with one sentence explaining what the PR achieves. No Summary heading is n
   | ------------------------------- | ---------------------------------------------------- | --------------------------------------------- |
   | Swipe back from November to May | Android, Pixel 10 emulator (Android 16), local Metro | ✅ Every month shows its own budget           |
   | Same swipes, both directions    | iOS, iPhone 18 Pro simulator (iOS 27.0)              | ✅ Matches the header, layout unchanged       |
-  | `npm run check`, `npm test`     | Local                                                | ✅ 283 suites, 3,901 tests                    |
+  | `pnpm run check`, `pnpm test`   | Local                                                | ✅ 283 suites, 3,901 tests                    |
   | Household page                  | Not run: needs a signed-in shared ledger             | ⚠️ Same change as Budget, covered by the test |
   | Against the mockup              | iOS, iPhone 18 Pro simulator, light and dark         | ✅ Same hierarchy; theme tokens, not its pink |
   | Web Dashboard                   |                                                      | ➖ No impact: native page layout only         |

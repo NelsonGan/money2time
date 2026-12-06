@@ -7,7 +7,7 @@ apps/cloudflare  Workers and D1 databases
 apps/app-studio  store screenshots and listing copy (runs only on this Mac)
 ```
 
-Each app is its own npm project: there is no root `package.json`.
+This repo is a pnpm workspace (`pnpm-workspace.yaml`, single `pnpm-lock.yaml`, root `patches/`). Install with `pnpm install --frozen-lockfile` (or `--filter ./apps/<app>...`).
 
 **Before you say a change is done, run `.github/scripts/verify.sh`.** It runs the checks CI runs for every app you changed, and a failing check says what to fix.
 

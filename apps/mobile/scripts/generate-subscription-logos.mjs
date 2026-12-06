@@ -161,7 +161,7 @@ try {
   await execFileAsync('npx', ['prettier', '--write', GENERATED_FILE], { cwd: REPO_ROOT });
 } catch (err) {
   console.warn(
-    `prettier --write failed (run \`npm run format\` before committing): ${err.message}`,
+    `prettier --write failed (run \`pnpm run format\` before committing): ${err.message}`,
   );
 }
 

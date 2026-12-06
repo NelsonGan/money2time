@@ -21,7 +21,7 @@
  *
  * The transform is idempotent and valid on older Xcode versions too.
  */
-const { withPodfile } = require('@expo/config-plugins');
+const { withPodfile } = require('expo/config-plugins');
 
 const PODFILE_MARKER = '# withXcode27Compat';
 

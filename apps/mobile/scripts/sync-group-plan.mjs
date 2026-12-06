@@ -9,7 +9,7 @@
  * checks out apps/cloudflare alone, hence a copy rather than an import.
  * `__tests__/scripts/syncGroupPlan.test.ts` fails while the two differ.
  *
- *   npm run sync:group-plan
+ *   pnpm run sync:group-plan
  */
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ export const TARGET = path.join(
 );
 export const HEADER =
   '// Generated from apps/mobile/features/albums/lib/groupPlan.ts by\n' +
-  '// `npm run sync:group-plan` in apps/mobile. Do not edit: change the app file.\n\n';
+  '// `pnpm run sync:group-plan` in apps/mobile. Do not edit: change the app file.\n\n';
 
 export async function generated() {
   return HEADER + (await fs.readFile(SOURCE, 'utf8'));

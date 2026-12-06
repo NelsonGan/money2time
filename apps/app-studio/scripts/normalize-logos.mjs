@@ -16,7 +16,7 @@
 // skipped, so re-runs do not re-encode the whole set.
 //
 // Uses sharp (a dependency of this repo) rather than an ImageMagick binary, so
-// it runs anywhere `npm install` has.
+// it runs anywhere `pnpm install` has.
 
 import { readdirSync, statSync } from "node:fs";
 import { join, dirname, relative } from "node:path";

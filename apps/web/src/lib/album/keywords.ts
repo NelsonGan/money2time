@@ -1,6 +1,6 @@
 /**
  * The app's Quick Entry keywords for the page's language (`keywords/*.json`,
- * copied from the app by its `npm run sync:category-keywords`), loaded the
+ * copied from the app by its `pnpm run sync:category-keywords`), loaded the
  * first time a bill editor needs them and kept: the English core, and what
  * the language adds.
  */

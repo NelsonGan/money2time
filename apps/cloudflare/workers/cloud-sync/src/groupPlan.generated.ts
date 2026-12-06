@@ -1,5 +1,5 @@
 // Generated from apps/mobile/features/albums/lib/groupPlan.ts by
-// `npm run sync:group-plan` in apps/mobile. Do not edit: change the app file.
+// `pnpm run sync:group-plan` in apps/mobile. Do not edit: change the app file.
 
 // What a change to a shared album's group writes: checked, stamped with who
 // made it, with its entries in the album's activity log. Pure and with no
@@ -8,7 +8,7 @@
 // database (features/albums/services/albumGroupWrites.ts), and the cloud-sync
 // Worker writes one there itself for someone joining or leaving, or for the
 // website, from a copy of this file (apps/cloudflare/workers/cloud-sync/src/
-// groupPlan.generated.ts, written by `npm run sync:group-plan`; a test fails
+// groupPlan.generated.ts, written by `pnpm run sync:group-plan`; a test fails
 // when the two differ).
 //
 // A plan names whole rows, as the app's tables hold them (snake_case

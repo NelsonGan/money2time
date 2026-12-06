@@ -1,7 +1,7 @@
-diff --git a/node_modules/expo-camera/ios/Current/CameraPhotoCapture.swift b/node_modules/expo-camera/ios/Current/CameraPhotoCapture.swift
+diff --git a/ios/Current/CameraPhotoCapture.swift b/ios/Current/CameraPhotoCapture.swift
 index 9236b1b..bcf6558 100644
---- a/node_modules/expo-camera/ios/Current/CameraPhotoCapture.swift
-+++ b/node_modules/expo-camera/ios/Current/CameraPhotoCapture.swift
+--- a/ios/Current/CameraPhotoCapture.swift
++++ b/ios/Current/CameraPhotoCapture.swift
 @@ -69,19 +69,24 @@ class CameraPhotoCapture: NSObject, AVCapturePhotoCaptureDelegate {
        throw CameraNotReadyException()
      }

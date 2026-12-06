@@ -1,4 +1,4 @@
-// Runs before `npm run dev` and `npm run build` (the pre* scripts in
+// Runs before `pnpm run dev` and `pnpm run build` (the pre* scripts in
 // package.json) and stops on the two setups that break this website silently.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ const problems = [];
 // packages outside this app, and the build fails or bundles the wrong copy.
 const modules = path.join(root, "node_modules");
 if (fs.existsSync(modules) && fs.lstatSync(modules).isSymbolicLink()) {
-  problems.push("node_modules is a symlink. Remove it and run `npm ci` in apps/web.");
+  problems.push("node_modules is a symlink. Remove it and run `pnpm install --frozen-lockfile --filter ./apps/web...`.");
 }
 
 // Vite reads .env.local for production builds too, so a local URL there ships.

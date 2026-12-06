@@ -22,7 +22,7 @@
  * `gradle.beforeProject` is guaranteed to fire before each project is
  * configured.
  */
-const { withSettingsGradle } = require('@expo/config-plugins');
+const { withSettingsGradle } = require('expo/config-plugins');
 
 const MARKER = '// money2time: disable release lint';
 

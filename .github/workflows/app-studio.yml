@@ -13,11 +13,15 @@ on:
     branches: [main]
     paths:
       - 'apps/app-studio/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/app-studio.yml'
       - '.github/actions/node-deps/**'
   pull_request:
     paths:
       - 'apps/app-studio/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.github/workflows/app-studio.yml'
       - '.github/actions/node-deps/**'
   workflow_dispatch:
@@ -49,12 +53,13 @@ jobs:
           sparse-checkout: |
             .github
             apps/app-studio
+            patches
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
         with:
           directory: apps/app-studio
-          node-version: 22
+          node-version: 24
 
       # The Search creative tests encode and decode real video with `ffmpeg`
       # and `ffprobe`. They come from a pinned static build, checked against
@@ -113,10 +118,10 @@ jobs:
           ffmpeg -hide_banner -encoders | grep -c libx264
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: pnpm exec tsc --noEmit
 
       - name: Build
-        run: npm run build
+        run: pnpm run build

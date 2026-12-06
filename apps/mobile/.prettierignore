@@ -4,4 +4,4 @@ dist
 .argent
 android
 ios
-package-lock.json
+pnpm-lock.yaml

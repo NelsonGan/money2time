@@ -23,7 +23,7 @@
 //
 // Re-run after the pose list or the framing changes, then reduce the iOS
 // tiles to 256 colours (for app size):
-//   node scripts/generate-app-icons.mjs && npm run optimize:assets
+//   node scripts/generate-app-icons.mjs && pnpm run optimize:assets
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

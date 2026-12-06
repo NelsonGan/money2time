@@ -9,7 +9,7 @@ The store note lives in App Studio, `apps/app-studio/src/data/appDescriptions.ts
 `whatsNew` field on each of **23 locale entries**. Paths below are relative to the
 repository root unless a step `cd`s into `apps/app-studio`.
 That file is the single source for both stores. Uploading is a separate act (the
-Descriptions view, or `npm run upload:*`); this skill only writes the copy and opens the PR.
+Descriptions view, or `pnpm run upload:*`); this skill only writes the copy and opens the PR.
 For anything else in App Studio (running it, scenes, uploads) see
 [work-on-app-studio](../work-on-app-studio/SKILL.md).
 
@@ -140,9 +140,9 @@ Do it yourself, inline, in the same edit. (`/api/translate` exists but wants
 
 ## 5. Verify before the PR
 
-From `apps/app-studio`: `npm test` (every locale has a note with English's bullet count, none
+From `apps/app-studio`: `pnpm test` (every locale has a note with English's bullet count, none
 over Play's 500 characters, which the upload truncates silently, no long dashes, a new quote)
-and `npx tsc --noEmit`.
+and `pnpm exec tsc --noEmit`.
 
 ## 6. Branch, commit, PR
 
@@ -160,7 +160,7 @@ A change confined to `apps/app-studio` and the skills runs only the `App Studio`
 cuts no store build. Body: one opening line ("Two lines this release, in all 23 locales:"),
 the **English note in a fenced block**, then a sentence per line saying which app PR it came
 from as `#NNN`, with the *why* for anything a reader would not guess from the bullet. Close
-with the rotating-quote note and that `npx tsc --noEmit` passes. Append this session's own
+with the rotating-quote note and that `pnpm exec tsc --noEmit` passes. Append this session's own
 attribution block, the one the system prompt gives you, rather than copying a previous PR's
 session URL.
 

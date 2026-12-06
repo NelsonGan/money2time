@@ -1,7 +1,7 @@
-diff --git a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
+diff --git a/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt b/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
 index d8c125b..6789a0e 100644
---- a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
-+++ b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
+--- a/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
++++ b/android/src/main/java/expo/modules/imagepicker/ImagePickerUtils.kt
 @@ -11,7 +11,6 @@ import android.provider.DocumentsContract
  import android.util.Log
  import android.webkit.MimeTypeMap
@@ -37,10 +37,10 @@ index d8c125b..6789a0e 100644
    } catch (cause: FileNotFoundException) {
      throw FailedToWriteFileException(targetFile, cause)
    }
-diff --git a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
+diff --git a/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt b/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
 index 9ffeaaa..a4973a9 100644
---- a/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
-+++ b/node_modules/expo-image-picker/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
+--- a/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
++++ b/android/src/main/java/expo/modules/imagepicker/exporters/CompressionImageExporter.kt
 @@ -4,7 +4,6 @@ import android.content.ContentResolver
  import android.graphics.Bitmap
  import android.net.Uri

@@ -1,7 +1,7 @@
-diff --git a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+diff --git a/dist/recyclerview/RecyclerView.js b/dist/recyclerview/RecyclerView.js
 index 6799c8a..c8d7512 100644
---- a/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
-+++ b/node_modules/@shopify/flash-list/dist/recyclerview/RecyclerView.js
+--- a/dist/recyclerview/RecyclerView.js
++++ b/dist/recyclerview/RecyclerView.js
 @@ -241,7 +241,13 @@ const RecyclerViewComponent = (props, ref) => {
       */
      const validateItemSize = useCallback((index, size) => {
@@ -17,10 +17,10 @@ index 6799c8a..c8d7512 100644
          const width = Math.max(Math.min(layout.width, (_a = layout.maxWidth) !== null && _a !== void 0 ? _a : Infinity), (_b = layout.minWidth) !== null && _b !== void 0 ? _b : 0);
          const height = Math.max(Math.min(layout.height, (_c = layout.maxHeight) !== null && _c !== void 0 ? _c : Infinity), (_d = layout.minHeight) !== null && _d !== void 0 ? _d : 0);
          if (areDimensionsNotEqual(width, size.width) ||
-diff --git a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx b/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
+diff --git a/src/recyclerview/RecyclerView.tsx b/src/recyclerview/RecyclerView.tsx
 index 3c25e7e..58f18d8 100644
---- a/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
-+++ b/node_modules/@shopify/flash-list/src/recyclerview/RecyclerView.tsx
+--- a/src/recyclerview/RecyclerView.tsx
++++ b/src/recyclerview/RecyclerView.tsx
 @@ -374,7 +374,13 @@ const RecyclerViewComponent = <T,>(
     */
    const validateItemSize = useCallback(

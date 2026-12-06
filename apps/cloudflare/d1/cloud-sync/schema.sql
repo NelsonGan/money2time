@@ -1,7 +1,7 @@
 -- D1 schema for the cloud-sync Worker (database money2time-cloud-sync-auth).
 -- Idempotent: re-running it changes nothing.
 --
---   npx wrangler d1 execute money2time-cloud-sync-auth --remote --file ../../d1/cloud-sync/schema.sql
+--   pnpm exec wrangler d1 execute money2time-cloud-sync-auth --remote --file ../../d1/cloud-sync/schema.sql
 --
 -- The first five tables are Better Auth's (1.7), in its column naming. The
 -- rest belong to this Worker.

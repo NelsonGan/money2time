@@ -15,7 +15,7 @@ import path from 'node:path';
  * from a grip that still tracks a pointer (after a drag and drop) is enough
  * (PostHog 01a17dd3, Android 1.6.2).
  *
- * patches/react-native-gesture-handler+3.3.0.patch backports upstream #4584
+ * patches/react-native-gesture-handler@3.3.0.patch backports upstream #4584
  * (released in 3.4.0): the transition stops if the callback already finished
  * the handler. This reads the installed Kotlin source, which the Android build
  * compiles, so an upgrade or reinstall that drops the patch fails here.

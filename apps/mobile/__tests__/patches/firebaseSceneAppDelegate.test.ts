@@ -6,7 +6,7 @@
  * `SceneDelegate`, so the 26.4.0 plugin found no anchor, printed a prebuild
  * warning and silently left Firebase out.
  *
- * patches/@react-native-firebase+app+26.4.0.patch backports the 27.1.0 fix
+ * patches/@react-native-firebase__app@26.4.0.patch backports the 27.1.0 fix
  * (anchor on `return super.application(...)`). 27.x itself also moves iOS to
  * Swift Package Manager only, which the app opts out of (`disableSPM`). This
  * runs the installed plugin on the SDK 58 template, so it keeps holding after

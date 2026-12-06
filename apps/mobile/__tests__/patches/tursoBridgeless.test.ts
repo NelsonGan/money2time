@@ -9,7 +9,7 @@ import path from 'node:path';
  * is bridgeless: the iOS code does not compile and the Android call fails, so
  * `install()` returns false and Cloud Sync cannot open its replica.
  *
- * patches/@tursodatabase+sync-react-native+0.8.3.patch makes the iOS module a
+ * patches/@tursodatabase__sync-react-native@0.8.3.patch makes the iOS module a
  * TurboModule that installs in `installJSIBindingsWithRuntime` (React Native
  * calls it only for modules that provide `getTurboModule:`), and reads the
  * runtime and call invoker from the ReactContext on Android. This reads the

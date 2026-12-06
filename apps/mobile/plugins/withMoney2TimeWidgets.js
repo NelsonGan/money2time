@@ -8,7 +8,7 @@ const {
   withEntitlementsPlist,
   withInfoPlist,
   withXcodeProject,
-} = require('@expo/config-plugins');
+} = require('expo/config-plugins');
 
 const APP_GROUP = 'group.com.nelsongan.money2time.widgets';
 const SNAPSHOT_PREFS = 'money2time_widget_snapshot';

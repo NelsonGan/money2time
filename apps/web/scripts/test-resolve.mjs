@@ -1,7 +1,7 @@
 import { registerHooks } from "node:module";
 
 /*
- * `npm test` loads this first (`node --import`). The app's Tax Relief rules,
+ * `pnpm test` loads this first (`node --import`). The app's Tax Relief rules,
  * which the dashboard imports as they are (`src/lib/tax/engine.ts`), import
  * each other without file extensions, as Metro and Vite allow and Node does
  * not. For a relative import from inside apps/mobile only, this tries the

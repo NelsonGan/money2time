@@ -16,8 +16,9 @@ module.exports = {
   },
   // @noble/* (the Web Dashboard's crypto) and supercluster with its kdbush
   // (the spending map's clustering) ship ES modules only; compile them like
-  // the app's own sources.
-  transformIgnorePatterns: ['/node_modules/(?!(@noble/|supercluster/|kdbush/))'],
+  // the app's own sources. The leading `(?!\.pnpm/)` lets pnpm's virtual store
+  // paths fall through to the nested `node_modules/<pkg>` segment.
+  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/))'],
   transform: {
     '^.+\\.[tj]sx?$': [
       'ts-jest',

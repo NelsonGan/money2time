@@ -1,7 +1,7 @@
-diff --git a/node_modules/react-native-pager-view/ios/PagerScrollDelegate.swift b/node_modules/react-native-pager-view/ios/PagerScrollDelegate.swift
+diff --git a/ios/PagerScrollDelegate.swift b/ios/PagerScrollDelegate.swift
 index 5b09e03..bf29da6 100644
---- a/node_modules/react-native-pager-view/ios/PagerScrollDelegate.swift
-+++ b/node_modules/react-native-pager-view/ios/PagerScrollDelegate.swift
+--- a/ios/PagerScrollDelegate.swift
++++ b/ios/PagerScrollDelegate.swift
 @@ -4,10 +4,18 @@ import UIKit
   Scroll delegate used to control underlying TabView's collection view.
   */
@@ -44,10 +44,10 @@ index 5b09e03..bf29da6 100644
    }
  }
  
-diff --git a/node_modules/react-native-pager-view/ios/PagerView.swift b/node_modules/react-native-pager-view/ios/PagerView.swift
+diff --git a/ios/PagerView.swift b/ios/PagerView.swift
 index a4a850a..b7aa43f 100644
---- a/node_modules/react-native-pager-view/ios/PagerView.swift
-+++ b/node_modules/react-native-pager-view/ios/PagerView.swift
+--- a/ios/PagerView.swift
++++ b/ios/PagerView.swift
 @@ -54,7 +54,14 @@ struct PagerView: View {
            collectionView.rightEdgeEffect.isHidden = true
          }
@@ -64,10 +64,10 @@ index a4a850a..b7aa43f 100644
            scrollDelegate.originalDelegate = collectionView.delegate
            scrollDelegate.delegate = delegate
            // VTabView-style rotation preserves TabView's horizontal collection view.
-diff --git a/node_modules/react-native-pager-view/ios/RNCPagerViewComponentView.mm b/node_modules/react-native-pager-view/ios/RNCPagerViewComponentView.mm
+diff --git a/ios/RNCPagerViewComponentView.mm b/ios/RNCPagerViewComponentView.mm
 index eeeecde..b729756 100644
---- a/node_modules/react-native-pager-view/ios/RNCPagerViewComponentView.mm
-+++ b/node_modules/react-native-pager-view/ios/RNCPagerViewComponentView.mm
+--- a/ios/RNCPagerViewComponentView.mm
++++ b/ios/RNCPagerViewComponentView.mm
 @@ -108,11 +108,21 @@ - (void)onPageScrollWithData:(OnPageScrollEventData *)data {
  
  - (void)onPageSelectedWithPosition:(NSInteger)position {

@@ -13,7 +13,7 @@ import path from 'node:path';
  * from a native event handler and the app crashes (PostHog 01a240ed, Android
  * 1.9.3, calendar).
  *
- * patches/@shopify+flash-list+2.3.2.patch makes `validateItemSize` read the
+ * patches/@shopify__flash-list@2.3.2.patch makes `validateItemSize` read the
  * row with `tryGetLayout()` and ignore an index that no longer exists, the fix
  * proposed upstream (Shopify/flash-list#2291, PR #2460, not released yet).
  * These tests run the installed `validateItemSize`, which Metro bundles, so an

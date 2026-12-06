@@ -28,6 +28,12 @@ describe('update compatibility for bundled assets', () => {
     expect(configure('development').runtimeVersion).toBe(configure('preview').runtimeVersion);
   });
 
+  it('bundles pnpm virtual-store assets alongside local node_modules', () => {
+    const patterns: string[] = require('../../app.json').expo.updates.assetPatternsToBeBundled;
+    expect(patterns).toContain('node_modules/**/*');
+    expect(patterns).toContain('../../node_modules/.pnpm/**/*');
+  });
+
   it.each(['production', undefined, 'other'])(
     '%s keeps the store runtime and disables updates',
     (variant) => {

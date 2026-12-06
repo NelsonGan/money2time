@@ -1,7 +1,7 @@
-diff --git a/node_modules/react-native-cloud-storage/ios/RCTCloudStorageCloudKit.mm b/node_modules/react-native-cloud-storage/ios/RCTCloudStorageCloudKit.mm
+diff --git a/ios/RCTCloudStorageCloudKit.mm b/ios/RCTCloudStorageCloudKit.mm
 index 3098fa4..9ad864a 100644
---- a/node_modules/react-native-cloud-storage/ios/RCTCloudStorageCloudKit.mm
-+++ b/node_modules/react-native-cloud-storage/ios/RCTCloudStorageCloudKit.mm
+--- a/ios/RCTCloudStorageCloudKit.mm
++++ b/ios/RCTCloudStorageCloudKit.mm
 @@ -16,6 +16,7 @@ @interface RCTCloudStorageCloudKit : NativeCloudStorageCloudKitIOSSpecBase <Nati
  @implementation RCTCloudStorageCloudKit {
    CloudStorageCloudKit *_cloudStorageCloudKit;
