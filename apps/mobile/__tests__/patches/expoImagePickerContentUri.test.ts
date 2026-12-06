@@ -12,7 +12,7 @@ import path from 'node:path';
  * `launchImageLibraryAsync` rejected with a crash report instead of the read
  * error (Sentry MONEY2TIME-26).
  *
- * patches/expo-image-picker+58.0.10.patch uses `File(uri.toString())`, which
+ * patches/expo-image-picker@58.0.10.patch uses `File(uri.toString())`, which
  * never checks the scheme. This reads the installed module so the fix is
  * noticed if an upgrade drops the patch.
  */

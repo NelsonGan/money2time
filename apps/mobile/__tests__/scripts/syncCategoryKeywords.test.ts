@@ -3,7 +3,7 @@ import path from 'node:path';
 
 // The website tags a shared album's bill from its title with a copy of Quick
 // Entry's keywords (scripts/sync-category-keywords.mjs). Run
-// `npm run sync:category-keywords` when this fails.
+// `pnpm run sync:category-keywords` when this fails.
 it("keeps the website's copy of the category keywords the same as the app's", () => {
   const root = path.resolve(__dirname, '../..');
   expect(() =>

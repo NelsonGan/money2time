@@ -18,7 +18,7 @@ import path from 'node:path';
  * `originalDelegate` went nil, which re-adopted itself as its own original
  * delegate and overflowed the stack in `responds(to:)` (upstream issue #1146).
  * Its callbacks also used the Fabric event emitter without a nil check
- * (upstream issue #1113). patches/react-native-pager-view+9.0.7.patch ports
+ * (upstream issue #1113). patches/react-native-pager-view@9.0.7.patch ports
  * upstream PR #1147 and adds the nil checks. The other tests fail if an
  * upgrade drops the patch.
  */

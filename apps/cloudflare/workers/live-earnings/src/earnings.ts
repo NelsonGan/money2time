@@ -8,7 +8,7 @@
  * saves. What keeps the two honest is a contract test in the app's suite -
  * `apps/mobile/__tests__/services/liveEarningsPushContract.test.ts` imports THIS file and
  * the app's own helpers and asserts they agree, so a change to either side
- * that drifts fails `npm test`.
+ * that drifts fails `pnpm test`.
  *
  * Nothing here touches Date.now() or any Worker API, which is what lets that
  * test import it at all.

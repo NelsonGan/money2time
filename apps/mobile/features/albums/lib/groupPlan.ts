@@ -5,7 +5,7 @@
 // database (features/albums/services/albumGroupWrites.ts), and the cloud-sync
 // Worker writes one there itself for someone joining or leaving, or for the
 // website, from a copy of this file (apps/cloudflare/workers/cloud-sync/src/
-// groupPlan.generated.ts, written by `npm run sync:group-plan`; a test fails
+// groupPlan.generated.ts, written by `pnpm run sync:group-plan`; a test fails
 // when the two differ).
 //
 // A plan names whole rows, as the app's tables hold them (snake_case

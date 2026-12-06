@@ -15,7 +15,7 @@ import { NextRequest, NextResponse } from 'next/server';
  *
  * Not a middleware on purpose: Next copies a request body for a middleware and
  * cuts that copy at 10 MB, and one locale's screenshots are bigger than that.
- * `npm run dev` also binds to 127.0.0.1 only.
+ * `pnpm run dev` also binds to 127.0.0.1 only.
  */
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 

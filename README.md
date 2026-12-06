@@ -437,7 +437,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | Operation / configuration    | Contract                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Source                                                                                                                                                                                                                                                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PostHog client               | One client, created by `initPostHog()` in App.tsx before anything renders so error autocapture covers startup. Project token and host are checked in ([constants/posthog.ts](apps/mobile/constants/posthog.ts)); the token is a public write-only key. Development builds send nothing unless `EXPO_PUBLIC_POSTHOG_DEV=1`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [PostHog client](apps/mobile/services/posthog.native.ts)                                                                                                                                                                                                         |
-| Android PostHog transport    | Native plugin 2.12.7+; the lockfile currently selects 2.12.7, whose Android dependency chain requires OkHttp 4.12.1 to block the compromised eMudhra intermediates independently of OS trust-store updates. Verify all resolved OkHttp modules after native upgrades. Requires a new Android binary and user update. Events, payloads, routing and the event budget are unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [Locked dependencies](pnpm-lock.yaml), PostHog integration                                                                                                                                                                                                       |
+| Android PostHog transport    | Native plugin 2.12.7+; the lockfile currently selects 2.13.3, whose Android dependency chain requires OkHttp 4.12.1 to block the compromised eMudhra intermediates independently of OS trust-store updates. Verify all resolved OkHttp modules after native upgrades. Requires a new Android binary and user update. Events, payloads, routing and the event budget are unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | [Locked dependencies](pnpm-lock.yaml), PostHog integration                                                                                                                                                                                                       |
 | PostHog startup identity     | Events, person properties and daily claims wait until `identifyUser` has configured GA4 and identified PostHog. Identify sends `$identify` only when the distinct ID changes; the SDK persists identity across launches.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [Native analytics](apps/mobile/services/analytics.native.ts)                                                                                                                                                                                                     |
 | Custom-event delivery        | GA4 and PostHog sends start independently after startup configuration; a failed PostHog capture does not block GA4. PostHog batches 20 events or 30 s, persists its queue on disk across launches and drops the oldest event beyond 1,000. `flushAnalytics` flushes it (used after a full data reset).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | [Native analytics](apps/mobile/services/analytics.native.ts)                                                                                                                                                                                                     |
 | Pro profile sync             | Deduplicate unchanged state per user ID in memory (ProContext) and on disk (person-property diff); failed, interrupted or stale syncs clear the signature so a later refresh can retry. Writes name their expected user and stop after customer/state changes. Revenue attribute uploads run independently of profile writes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | [Pro context](apps/mobile/context/ProContext.tsx), [native analytics](apps/mobile/services/analytics.native.ts)                                                                                                                                                  |
@@ -701,18 +701,18 @@ OpenRouter models fail, behind the same quota and rate limits.
 
 ```bash
 # 1,500 scans a month from now on (add an epoch-ms instead of NULL to end it)
-npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
   INSERT INTO quota_overrides (app_user_id, meter, pro_limit, expires_at, note, created_at)
   VALUES ('m2t_…', 'scan', 1500, NULL, 'asked by email 2026-11-29', unixepoch() * 1000)
   ON CONFLICT (app_user_id, meter) DO UPDATE SET pro_limit = excluded.pro_limit,
     expires_at = excluded.expires_at, note = excluded.note"
 # every override, and where this month's count stands
-npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
   SELECT o.*, u.count AS scans_this_month FROM quota_overrides o
   LEFT JOIN scan_usage u ON u.app_user_id = o.app_user_id AND o.meter = 'scan'
     AND u.interval_unit = 'month' AND u.expires_at > unixepoch() * 1000"
 # back to the tier's limit
-npx wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
+pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command "
   DELETE FROM quota_overrides WHERE app_user_id = 'm2t_…' AND meter = 'scan'"
 ```
 
@@ -861,9 +861,9 @@ as a "Secret" (encrypted): `OPENROUTER_API_KEY`, `REVENUECAT_SECRET_KEY`, and
 plus the optional `POSTHOG_PROMPTS_API_KEY` (a PostHog personal API key scoped to
 `llm_prompt:read` only; unset serves the bundled prompts).
 Dashboard secrets survive every deploy, so they only need to be set once.
-(Equivalent CLI, if you prefer: `npx wrangler secret put <NAME>`. When the
+(Equivalent CLI, if you prefer: `pnpm exec wrangler secret put <NAME>`. When the
 latest Worker version is an undeployed preview version, `secret put` refuses; use
-`npx wrangler versions secret put <NAME>`, which takes effect on the next deploy.)
+`pnpm exec wrangler versions secret put <NAME>`, which takes effect on the next deploy.)
 
 ### Places Worker
 
@@ -871,7 +871,7 @@ latest Worker version is an undeployed preview version, `secret put` refuses; us
   Workers (the `places` entry in `.github/workflows/cloudflare.yml`). The two
   secrets, `APPLE_MAPS_PRIVATE_KEY` and `MONEY2TIME_REQUEST_SIGNING_KEY` (the
   app's `EXPO_PUBLIC_REQUEST_SIGNING_KEY`), were set 2026-11-21 with
-  `npx wrangler secret bulk` and survive every deploy; without the key the
+  `pnpm exec wrangler secret bulk` and survive every deploy; without the key the
   routes answer `not_configured`.
 
 ### Live-earnings Worker
@@ -1002,12 +1002,12 @@ reaches it (the receipt scanner's `CLOUD_SYNC_PRO`).
 #### Turnstile
 
 - **Widget:** "Money2Time Turnstile", Managed, domain `money2time.com`
-  (`npx wrangler turnstile widget list`; `widget get <sitekey>` shows its
+  (`pnpm exec wrangler turnstile widget list`; `widget get <sitekey>` shows its
   secret). Managed, not Invisible: a person Cloudflare is unsure of gets a
   checkbox instead of a dead end.
 - **Back out** by setting `TURNSTILE_ENFORCE` to `"false"` (a token that is
   sent must still verify) or deleting the secret
-  (`npx wrangler secret delete TURNSTILE_SECRET_KEY`), then deploy.
+  (`pnpm exec wrangler secret delete TURNSTILE_SECRET_KEY`), then deploy.
 
 #### Resources
 
@@ -1015,9 +1015,9 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 
 | Resource                 | Name / id                                                                                                                                                                                                          | Remove with                                                                                      |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Worker + custom domains  | `money2time-workers-cloud-sync`, `workers-cloud-sync` + `ledger` .money2time.com, cron `17 3 * * *` (`album`, now `groups`, is the website's)                                                                      | `npx wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)            |
-| D1 database              | `money2time-cloud-sync-auth`, `2154e310-6fce-49eb-aa4b-565e343c9eb7`                                                                                                                                               | `npx wrangler d1 delete money2time-cloud-sync-auth`                                              |
-| R2 bucket (private)      | `money2time-cloud-sync-media-apac` (APAC, added 2026-11-10)                                                                                                                                                        | empty it, then `npx wrangler r2 bucket delete money2time-cloud-sync-media-apac`                  |
+| Worker + custom domains  | `money2time-workers-cloud-sync`, `workers-cloud-sync` + `ledger` .money2time.com, cron `17 3 * * *` (`album`, now `groups`, is the website's)                                                                      | `pnpm exec wrangler delete` in `workers/cloud-sync` (removes the domain route and cron too)      |
+| D1 database              | `money2time-cloud-sync-auth`, `2154e310-6fce-49eb-aa4b-565e343c9eb7`                                                                                                                                               | `pnpm exec wrangler d1 delete money2time-cloud-sync-auth`                                        |
+| R2 bucket (private)      | `money2time-cloud-sync-media-apac` (APAC, added 2026-11-10)                                                                                                                                                        | empty it, then `pnpm exec wrangler r2 bucket delete money2time-cloud-sync-media-apac`            |
 | Rate limit namespaces    | `2402` (`AUTH_LIMITER`), `2403` (`OTP_LIMITER`)                                                                                                                                                                    | go with the Worker                                                                               |
 | Worker secrets           | `BETTER_AUTH_SECRET`, `TURSO_API_TOKEN`, `APPLE_PRIVATE_KEY`                                                                                                                                                       | go with the Worker                                                                               |
 | Apple App ID capability  | Sign in with Apple (`APPLE_ID_AUTH`, primary) on `com.nelsongan.money2time`                                                                                                                                        | `asc bundle-ids capabilities remove --id 2ASN39AS8V_APPLE_ID_AUTH --confirm` (then rebuild)      |
@@ -1081,8 +1081,8 @@ transaction ID go in `contents` and `order_id`.
      confirmed). One token for the ad account goes in `TIKTOK_ACCESS_TOKEN`;
      if TikTok issues one per app, use `TIKTOK_IOS_ACCESS_TOKEN` and
      `TIKTOK_ANDROID_ACCESS_TOKEN` instead.
-  3. `npx wrangler secret put TIKTOK_ACCESS_TOKEN` and
-     `npx wrangler secret put REVENUECAT_WEBHOOK_AUTH` (a long random value,
+  3. `pnpm exec wrangler secret put TIKTOK_ACCESS_TOKEN` and
+     `pnpm exec wrangler secret put REVENUECAT_WEBHOOK_AUTH` (a long random value,
      for example `Bearer ` + `openssl rand -hex 32`) in the Worker's directory.
   4. RevenueCat → Project → Integrations → Webhooks → Add: URL
      `https://workers-ad-conversions.money2time.com/revenuecat`, Authorization

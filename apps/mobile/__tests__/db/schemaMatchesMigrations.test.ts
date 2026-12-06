@@ -166,7 +166,7 @@ describe('schema.ts and the migrations describe the same database', () => {
 // A shipped migration has already run on users' phones: changing it makes their
 // database differ from a new install's. Add a new numbered migration instead.
 // A new migration file is added to the fixture by running
-//   UPDATE_MIGRATION_HASHES=1 npx jest schemaMatchesMigrations
+//   UPDATE_MIGRATION_HASHES=1 pnpm exec jest schemaMatchesMigrations
 describe('shipped migrations never change', () => {
   let hashes = shippedMigrationHashes as Record<string, string>;
   const current = Object.fromEntries(
