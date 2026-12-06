@@ -109,7 +109,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-trip-1',
         title: 'Add the people to the album',
-        body: 'On New Album, Split with adds everyone on the trip. A saved friend group adds them all in one tap. This all stays on your phone.',
+        body: `On New Album, Split with adds everyone on the trip, and a saved friend group adds them all in one tap. This stays on your phone; it is not offered inside a shared ledger, and the free plan keeps ${PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS} unsettled bills at a time.`,
       },
       {
         image: 'split-a-trip-2',
@@ -129,7 +129,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-trip-5',
         title: 'Want friends to add bills too?',
-        body: 'Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances.',
+        body: 'Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances. Groups are made from your main ledger, not a shared one.',
       },
       {
         image: 'split-a-trip-6',

@@ -13,7 +13,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'log-an-expense-1',
         title: 'Tap the orange plus',
-        body: 'It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page.',
+        body: 'It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page, unless that page is Accounts.',
       },
       {
         image: 'log-an-expense-2',
@@ -110,12 +110,12 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'transfers-6',
         title: 'Add a fee if one was charged',
-        body: 'Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and only the fee counts as spending.',
+        body: 'Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and the fee is saved as its own expense while the transfer itself stays out of your spending.',
       },
       {
         image: 'transfers-7',
-        title: 'Or count the whole thing',
-        body: 'The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick the category it lands in.',
+        title: 'Count the transfer too',
+        body: 'The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own.',
       },
     ],
   },
@@ -163,7 +163,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'scan-a-receipt-3',
         title: 'Let it save itself',
-        body: 'You can keep using the app while it reads. The circle above the plus counts what is working; tap it to open the saved expense and fix anything it got wrong.',
+        body: 'Keep using the app while it reads. A circle above the plus shows a ring while it works and a count when it is done. Tap it, then View, to open the saved expense and fix anything it got wrong.',
       },
       {
         image: 'scan-a-receipt-4',
@@ -192,12 +192,12 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'find-a-transaction-2',
         title: 'Type any part of it',
-        body: 'A merchant, a note, a category. Results come in as you type, newest first.',
+        body: 'A merchant, a note, a category, or an amount like 12.50. Results come in as you type, newest first.',
       },
       {
         image: 'find-a-transaction-3',
         title: 'Narrow it with filters',
-        body: 'The sliders icon next to search filters by type, account, category, and amount, and changes the sort order.',
+        body: 'The sliders icon next to search hides accounts, income categories, or expense categories you do not want in the list.',
       },
       {
         image: 'find-a-transaction-4',
@@ -217,7 +217,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'automations-1',
         title: 'Open Automation',
-        body: 'Settings, then Automation. Card payments, bank notifications, screenshots, and a plain new entry each have a set-up here.',
+        body: 'Settings, then Automation. Card payments, bank notifications (iOS 27 or later), screenshots, and a plain new entry each have a set-up here.',
       },
       {
         image: 'automations-2',
@@ -305,7 +305,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'bulk-edit-3',
         title: 'Edit them together',
-        body: 'The pencil sets one account, date, or note across every entry you picked. Anything you leave alone stays as it was. The button next to it duplicates them.',
+        body: 'The pencil sets one date or note across every entry you picked, and moves the incomes and expenses among them to another account (transfers and shared bills keep theirs). The button next to it duplicates them.',
       },
       {
         image: 'bulk-edit-4',

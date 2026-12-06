@@ -85,7 +85,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'review-2',
         title: 'Pick a window',
-        body: 'The strip under the header moves between finished periods; the one still running opens once it ends. The filter button switches between week, month, and year, or leaves an account or category out.',
+        body: 'The filter button in the top right sets the period: a week, a month, a year, or a custom range. It can also leave expense categories out. The strip under the header moves between finished periods.',
       },
       {
         image: 'review-3',
@@ -109,12 +109,12 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'spending-map-1',
         title: 'Turn on Locations',
-        body: 'Money2Time offers it after you log a few expenses. You can also switch it on in Settings, then Personalize, then Locations.',
+        body: 'Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations.',
       },
       {
         image: 'spending-map-2',
         title: 'New expenses get a place',
-        body: 'With Auto-tag on, the place you are at fills itself in. Tap Location in the entry\u2019s options to search for another place, drop a pin, or remove it.',
+        body: 'With Auto-tag on and location access allowed, a new expense dated today gets the place you are at. Tap Location in the entry\u2019s options to search for another place, drop a pin, or remove it.',
       },
       {
         image: 'spending-map-3',

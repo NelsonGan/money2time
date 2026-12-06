@@ -171,12 +171,12 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'instalment-plans-3',
         title: 'Add any interest or fee',
-        body: 'Type a flat amount, a percentage, or a monthly percentage, and the payment at the top updates. Leave it at 0 for an interest free plan.',
+        body: 'Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
       },
       {
         image: 'instalment-plans-4',
         title: 'Save the payments',
-        body: 'The button counts them. The first payment is logged today and each one after appears on its date, so only what you have paid counts as spending.',
+        body: 'First payment sets when the plan starts. Each payment is logged on its due date, one due today straight away, so only what you have paid counts as spending.',
       },
       {
         image: 'instalment-plans-5',
@@ -233,17 +233,17 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'tax-relief-5',
         title: 'Claim from your spending',
-        body: 'Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app.',
+        body: 'Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement.',
       },
       {
         image: 'tax-relief-6',
         title: 'Tick what counts',
-        body: `Pick the entries that qualify and tap Save. Snap receipt keeps the proof with the claim. The free plan includes ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} claims.`,
+        body: `Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
       },
       {
         image: 'tax-relief-7',
         title: 'Watch your estimate',
-        body: 'The card at the top adds up what you have claimed. Pro also works out your estimated refund or tax to pay, and how much the reliefs saved you.',
+        body: 'The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you.',
       },
       {
         image: 'tax-relief-8',

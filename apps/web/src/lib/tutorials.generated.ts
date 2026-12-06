@@ -79,7 +79,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "getting-started-5",
           "title": "See what can log for you",
-          "body": "Screenshots, Apple Pay, and bank notifications can all turn into entries without typing. Set them up later in Settings, then Automation."
+          "body": "Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation."
         },
         {
           "image": "getting-started-6",
@@ -222,7 +222,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "bottom-bar-5",
           "title": "It is in the bar",
-          "body": "The new page shows up at once. The orange plus stays on Calendar, or moves to your home page if Calendar leaves the bar. Reset to default puts everything back."
+          "body": "The new page shows up at once. The orange plus stays on Calendar; if Calendar leaves the bar, it moves to your home page, unless that is Accounts. Reset to default puts everything back."
         }
       ]
     },
@@ -356,7 +356,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "log-an-expense-1",
           "title": "Tap the orange plus",
-          "body": "It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page."
+          "body": "It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page, unless that page is Accounts."
         },
         {
           "image": "log-an-expense-2",
@@ -452,12 +452,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "transfers-6",
           "title": "Add a fee if one was charged",
-          "body": "Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and only the fee counts as spending."
+          "body": "Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and the fee is saved as its own expense while the transfer itself stays out of your spending."
         },
         {
           "image": "transfers-7",
-          "title": "Or count the whole thing",
-          "body": "The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick the category it lands in."
+          "title": "Count the transfer too",
+          "body": "The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own."
         }
       ]
     },
@@ -521,7 +521,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "scan-a-receipt-3",
           "title": "Let it save itself",
-          "body": "You can keep using the app while it reads. The circle above the plus counts what is working; tap it to open the saved expense and fix anything it got wrong."
+          "body": "Keep using the app while it reads. A circle above the plus shows a ring while it works and a count when it is done. Tap it, then View, to open the saved expense and fix anything it got wrong."
         },
         {
           "image": "scan-a-receipt-4",
@@ -558,12 +558,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-a-transaction-2",
           "title": "Type any part of it",
-          "body": "A merchant, a note, a category. Results come in as you type, newest first."
+          "body": "A merchant, a note, a category, or an amount like 12.50. Results come in as you type, newest first."
         },
         {
           "image": "find-a-transaction-3",
           "title": "Narrow it with filters",
-          "body": "The sliders icon next to search filters by type, account, category, and amount, and changes the sort order."
+          "body": "The sliders icon next to search hides accounts, income categories, or expense categories you do not want in the list."
         },
         {
           "image": "find-a-transaction-4",
@@ -591,7 +591,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "automations-1",
           "title": "Open Automation",
-          "body": "Settings, then Automation. Card payments, bank notifications, screenshots, and a plain new entry each have a set-up here."
+          "body": "Settings, then Automation. Card payments, bank notifications (iOS 27 or later), screenshots, and a plain new entry each have a set-up here."
         },
         {
           "image": "automations-2",
@@ -678,7 +678,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "bulk-edit-3",
           "title": "Edit them together",
-          "body": "The pencil sets one account, date, or note across every entry you picked. Anything you leave alone stays as it was. The button next to it duplicates them."
+          "body": "The pencil sets one date or note across every entry you picked, and moves the incomes and expenses among them to another account (transfers and shared bills keep theirs). The button next to it duplicates them."
         },
         {
           "image": "bulk-edit-4",
@@ -1290,12 +1290,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "instalment-plans-3",
           "title": "Add any interest or fee",
-          "body": "Type a flat amount, a percentage, or a monthly percentage, and the payment at the top updates. Leave it at 0 for an interest free plan."
+          "body": "Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
         },
         {
           "image": "instalment-plans-4",
           "title": "Save the payments",
-          "body": "The button counts them. The first payment is logged today and each one after appears on its date, so only what you have paid counts as spending."
+          "body": "First payment sets when the plan starts. Each payment is logged on its due date, one due today straight away, so only what you have paid counts as spending."
         },
         {
           "image": "instalment-plans-5",
@@ -1351,17 +1351,17 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "tax-relief-5",
           "title": "Claim from your spending",
-          "body": "Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app."
+          "body": "Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement."
         },
         {
           "image": "tax-relief-6",
           "title": "Tick what counts",
-          "body": "Pick the entries that qualify and tap Save. Snap receipt keeps the proof with the claim. The free plan includes 10 claims."
+          "body": "Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to 10 transactions across your profiles; amounts you type in do not count."
         },
         {
           "image": "tax-relief-7",
           "title": "Watch your estimate",
-          "body": "The card at the top adds up what you have claimed. Pro also works out your estimated refund or tax to pay, and how much the reliefs saved you."
+          "body": "The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
         },
         {
           "image": "tax-relief-8",
@@ -1487,7 +1487,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "split-a-trip-1",
           "title": "Add the people to the album",
-          "body": "On New Album, Split with adds everyone on the trip. A saved friend group adds them all in one tap. This all stays on your phone."
+          "body": "On New Album, Split with adds everyone on the trip, and a saved friend group adds them all in one tap. This stays on your phone; it is not offered inside a shared ledger, and the free plan keeps 3 unsettled bills at a time."
         },
         {
           "image": "split-a-trip-2",
@@ -1507,7 +1507,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "split-a-trip-5",
           "title": "Want friends to add bills too?",
-          "body": "Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances."
+          "body": "Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances. Groups are made from your main ledger, not a shared one."
         },
         {
           "image": "split-a-trip-6",
@@ -1719,7 +1719,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "review-2",
           "title": "Pick a window",
-          "body": "The strip under the header moves between finished periods; the one still running opens once it ends. The filter button switches between week, month, and year, or leaves an account or category out."
+          "body": "The filter button in the top right sets the period: a week, a month, a year, or a custom range. It can also leave expense categories out. The strip under the header moves between finished periods."
         },
         {
           "image": "review-3",
@@ -1752,12 +1752,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "spending-map-1",
           "title": "Turn on Locations",
-          "body": "Money2Time offers it after you log a few expenses. You can also switch it on in Settings, then Personalize, then Locations."
+          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations."
         },
         {
           "image": "spending-map-2",
           "title": "New expenses get a place",
-          "body": "With Auto-tag on, the place you are at fills itself in. Tap Location in the entry’s options to search for another place, drop a pin, or remove it."
+          "body": "With Auto-tag on and location access allowed, a new expense dated today gets the place you are at. Tap Location in the entry’s options to search for another place, drop a pin, or remove it."
         },
         {
           "image": "spending-map-3",
@@ -1832,7 +1832,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "backup-2",
           "title": "Turn on automatic backups",
-          "body": "Once a day, in the background. Where to save picks iCloud Drive, Google Drive, or this device. iCloud uses the account already on your phone; Google Drive asks you to sign in once."
+          "body": "About once a day, in the background, and again when you open the app if the last one is old. Where to save picks Google Drive or this device, and iCloud Drive on an iPhone, which uses the account already on it. Google Drive asks you to sign in once."
         },
         {
           "image": "backup-3",
@@ -1842,7 +1842,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "backup-4",
           "title": "Keep your own copy",
-          "body": "Export Database writes one file with everything, photos included, that you can save anywhere. That is the file Import Money2Time Backup reads."
+          "body": "Export Database writes one file with everything, photos included, that you can save anywhere. That is the file Import Money2Time Backup reads, and it lets you choose what to restore."
         },
         {
           "image": "backup-5",
@@ -1886,7 +1886,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "import-data-4",
           "title": "Coming from another app?",
-          "body": "Data Management imports a Money2Time backup or a Money Manager .mmbak file, including accounts, categories, and recurring rules. Both replace what is in the app now, so back up first."
+          "body": "Data Management imports a Money Manager .mmbak file: its accounts, categories, entries, and recurring rules replace yours, while your settings and hourly value stay. Back up first."
         }
       ]
     },

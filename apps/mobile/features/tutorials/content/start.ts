@@ -31,7 +31,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'getting-started-5',
         title: 'See what can log for you',
-        body: 'Screenshots, Apple Pay, and bank notifications can all turn into entries without typing. Set them up later in Settings, then Automation.',
+        body: 'Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation.',
       },
       {
         image: 'getting-started-6',
@@ -157,7 +157,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'bottom-bar-5',
         title: 'It is in the bar',
-        body: 'The new page shows up at once. The orange plus stays on Calendar, or moves to your home page if Calendar leaves the bar. Reset to default puts everything back.',
+        body: 'The new page shows up at once. The orange plus stays on Calendar; if Calendar leaves the bar, it moves to your home page, unless that is Accounts. Reset to default puts everything back.',
       },
     ],
   },

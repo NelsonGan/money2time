@@ -25,7 +25,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'backup-2',
         title: 'Turn on automatic backups',
-        body: 'Once a day, in the background. Where to save picks iCloud Drive, Google Drive, or this device. iCloud uses the account already on your phone; Google Drive asks you to sign in once.',
+        body: 'About once a day, in the background, and again when you open the app if the last one is old. Where to save picks Google Drive or this device, and iCloud Drive on an iPhone, which uses the account already on it. Google Drive asks you to sign in once.',
       },
       {
         image: 'backup-3',
@@ -35,7 +35,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'backup-4',
         title: 'Keep your own copy',
-        body: 'Export Database writes one file with everything, photos included, that you can save anywhere. That is the file Import Money2Time Backup reads.',
+        body: 'Export Database writes one file with everything, photos included, that you can save anywhere. That is the file Import Money2Time Backup reads, and it lets you choose what to restore.',
       },
       {
         image: 'backup-5',
@@ -79,7 +79,7 @@ export const DATA_TUTORIALS: Tutorial[] = [
       {
         image: 'import-data-4',
         title: 'Coming from another app?',
-        body: 'Data Management imports a Money2Time backup or a Money Manager .mmbak file, including accounts, categories, and recurring rules. Both replace what is in the app now, so back up first.',
+        body: 'Data Management imports a Money Manager .mmbak file: its accounts, categories, entries, and recurring rules replace yours, while your settings and hourly value stay. Back up first.',
       },
     ],
   },

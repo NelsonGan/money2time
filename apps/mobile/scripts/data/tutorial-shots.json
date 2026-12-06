@@ -1830,16 +1830,16 @@
     ]
   },
   "review-2": {
-    "source": "RAW/review-2.png",
+    "source": "RAW/rev-filter.png",
     "marks": [
       {
         "type": "rect",
-        "x": 0.593,
-        "y": 0.142,
-        "w": 0.37,
-        "h": 0.135,
+        "x": 0.05,
+        "y": 0.214,
+        "w": 0.761,
+        "h": 0.035,
         "radius": 0.03,
-        "pad": 0.004
+        "pad": 0.008
       }
     ]
   },
@@ -1907,14 +1907,14 @@
     ]
   },
   "scan-a-receipt-3": {
-    "source": "RAW/scan-a-receipt-3.png",
+    "source": "RAW/scan-activity.png",
     "marks": [
       {
         "type": "circle",
-        "x": 0.43,
-        "y": 0.868,
-        "w": 0.14,
-        "h": 0.064
+        "x": 0.801,
+        "y": 0.73,
+        "w": 0.149,
+        "h": 0.069
       }
     ]
   },
