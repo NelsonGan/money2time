@@ -11,6 +11,7 @@
 interface MockUser {
   user: { email: string };
   scopes?: string[];
+  idToken?: string | null;
 }
 
 interface GoogleSigninMock {
@@ -327,7 +328,12 @@ describe('Drive access left out at sign-in', () => {
     const auth = loadAuth();
     delete process.env.EXPO_PUBLIC_GOOGLE_OAUTH_WEB_CLIENT_ID;
 
-    await expect(auth.getGoogleIdToken()).resolves.toEqual({ ok: true, idToken: 'id-token' });
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: 'id-token',
+      source: 'silent',
+      hadGoogleAccount: true,
+    });
   });
 
   it('reports any other addScopes failure as an error, not a cancel', async () => {
@@ -387,7 +393,12 @@ describe('Drive access left out at sign-in', () => {
     const auth = loadAuth();
     delete process.env.EXPO_PUBLIC_GOOGLE_OAUTH_WEB_CLIENT_ID;
 
-    await expect(auth.getGoogleIdToken()).resolves.toEqual({ ok: true, idToken: 'id-token' });
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: 'id-token',
+      source: 'silent',
+      hadGoogleAccount: true,
+    });
     expect(googleSignin.signIn).not.toHaveBeenCalled();
     expect(googleSignin.signOut).not.toHaveBeenCalled();
   });
@@ -638,5 +649,172 @@ describe('token calls on Android', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+});
+
+function jwtWithExp(expSeconds: number): string {
+  const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ exp: expSeconds })).toString('base64url');
+  return `${header}.${payload}.sig`;
+}
+
+describe('getGoogleIdToken', () => {
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const WITH_DRIVE: MockUser = {
+    user: { email: 'someone@example.com' },
+    scopes: ['openid', DRIVE_SCOPE],
+  };
+
+  function loadConfiguredAuth(): AuthModule {
+    process.env.EXPO_PUBLIC_GOOGLE_OAUTH_WEB_CLIENT_ID = 'web-client';
+    const auth = loadAuth();
+    delete process.env.EXPO_PUBLIC_GOOGLE_OAUTH_WEB_CLIENT_ID;
+    return auth;
+  }
+
+  it('uses a fresh idToken directly from signInSilently without calling getTokens', async () => {
+    const freshJwt = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: freshJwt },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: freshJwt,
+      source: 'silent',
+      hadGoogleAccount: true,
+    });
+    expect(googleSignin.getTokens).not.toHaveBeenCalled();
+    expect(googleSignin.signIn).not.toHaveBeenCalled();
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('falls back to interactive sign-in without disconnecting Drive when silent restore fails', async () => {
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockResolvedValue({ type: 'noSavedCredentialFound', data: null });
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: 'interactive-id-token' },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: 'interactive-id-token',
+      source: 'interactive',
+      hadGoogleAccount: true,
+    });
+    expect(googleSignin.signIn).toHaveBeenCalledTimes(1);
+    expect(googleSignin.configure).toHaveBeenLastCalledWith(
+      expect.objectContaining({ scopes: [DRIVE_SCOPE] }),
+    );
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('falls back to interactive sign-in when silent restore only yields an expired JWT', async () => {
+    const expiredJwt = jwtWithExp(Math.floor(Date.now() / 1000) - 60);
+    const freshJwt = jwtWithExp(Math.floor(Date.now() / 1000) + 3600);
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: expiredJwt },
+    });
+    googleSignin.getTokens.mockResolvedValue({ idToken: expiredJwt, accessToken: 'access' });
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: freshJwt },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: freshJwt,
+      source: 'interactive',
+      hadGoogleAccount: true,
+    });
+    expect(googleSignin.signIn).toHaveBeenCalledTimes(1);
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('keeps the remembered Drive session intact if the user cancels the interactive fallback', async () => {
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockRejectedValue(new Error('SIGN_IN_REQUIRED'));
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({ type: 'cancelled', data: null });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({ ok: false, reason: 'cancelled' });
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('preserves native error code and silentFailure metadata when interactive fallback throws', async () => {
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockRejectedValue(new Error('SIGN_IN_REQUIRED'));
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockRejectedValue(
+      Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }),
+    );
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: false,
+      reason: 'error',
+      code: '10',
+      message: 'DEVELOPER_ERROR',
+      hadGoogleAccount: true,
+      silentFailure: 'restore_failed',
+    });
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('signs out again after interactive sign-in when no Google account was previously remembered', async () => {
+    googleSignin.hasPreviousSignIn.mockReturnValue(false);
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { user: { email: 'new@example.com' }, idToken: 'fresh-token' },
+    });
+    googleSignin.signOut.mockResolvedValue(null);
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: 'fresh-token',
+      source: 'interactive',
+      hadGoogleAccount: false,
+    });
+    expect(googleSignin.signInSilently).not.toHaveBeenCalled();
+    expect(googleSignin.signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips silent restore when interactive mode is explicitly requested', async () => {
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: 'forced-interactive-token' },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken({ interactive: true })).resolves.toEqual({
+      ok: true,
+      idToken: 'forced-interactive-token',
+      source: 'interactive',
+      hadGoogleAccount: true,
+    });
+    expect(googleSignin.signInSilently).not.toHaveBeenCalled();
+    expect(googleSignin.signIn).toHaveBeenCalledTimes(1);
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
   });
 });
