@@ -11,7 +11,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'getting-started-1',
         title: 'See the idea first',
-        body: 'Money2Time shows every amount twice: what it cost, and how long you worked for it. A $25 morning is also 1h 40m.',
+        body: 'Money2Time shows every amount twice: what it cost, and how long you worked for it. At $15 an hour, a $45 pair of sneakers is 3 hours.',
       },
       {
         image: 'getting-started-2',
@@ -20,18 +20,28 @@ export const START_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'getting-started-3',
-        title: 'Try it out',
-        body: 'Type any amount and watch it turn into hours. This is the number that shows up next to everything you log.',
+        title: 'Say what you earn',
+        body: 'Pick hourly, monthly, or yearly and type your take-home pay. Your hour is worth updates as you type, and every amount you log is measured against it.',
       },
       {
         image: 'getting-started-4',
+        title: 'Pick your accounts',
+        body: 'Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead.',
+      },
+      {
+        image: 'getting-started-5',
+        title: 'See what can log for you',
+        body: 'Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation.',
+      },
+      {
+        image: 'getting-started-6',
         title: 'Turn on backup',
         body: 'Your data stays on your phone. A backup is the only thing that gets it onto a new one, so turn it on now.',
       },
       {
-        image: 'getting-started-5',
+        image: 'getting-started-7',
         title: 'Start tracking',
-        body: 'That is it. The calendar becomes your home screen, and the orange plus adds your first entry.',
+        body: 'After a choice of reminders and an offer to try Pro (Maybe later keeps the free plan), the calendar becomes your home screen. The orange plus adds your first entry.',
       },
     ],
   },
@@ -50,7 +60,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'see-prices-in-hours-2',
         title: 'Read your true hourly rate',
-        body: 'The big number at the top is what you actually earn per hour. The timeline below tracks how it has moved month to month.',
+        body: 'The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month.',
       },
       {
         image: 'see-prices-in-hours-3',
@@ -78,8 +88,8 @@ export const START_TUTORIALS: Tutorial[] = [
     id: 'find-your-way-around',
     category: 'start',
     title: 'Find your way around',
-    summary: 'What each of the five tabs at the bottom is for.',
-    keywords: ['tabs', 'navigation', 'home', 'menu', 'where is', 'layout'],
+    summary: 'What each tab at the bottom is for, and where everything else lives.',
+    keywords: ['tabs', 'navigation', 'home', 'menu', 'where is', 'layout', 'groups', 'map'],
     steps: [
       {
         image: 'find-your-way-around-1',
@@ -89,7 +99,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-2',
         title: 'Accounts holds your money',
-        body: 'Balances, savings goals, and the things you own. Net assets sit at the top.',
+        body: 'Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides that figure when someone is looking over your shoulder.',
       },
       {
         image: 'find-your-way-around-3',
@@ -99,12 +109,55 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'find-your-way-around-4',
         title: 'Albums groups a trip',
-        body: 'Pull a holiday or a project into its own album and see what it cost as one number.',
+        body: 'Pull a holiday or a project into its own album and see what it cost as one number. Groups holds trips you split with friends, and Map pins them all.',
       },
       {
         image: 'find-your-way-around-5',
         title: 'Settings has the rest',
-        body: 'Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top.',
+        body: 'Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar.',
+      },
+    ],
+  },
+  {
+    id: 'change-the-bottom-bar',
+    category: 'start',
+    title: 'Change the bottom bar',
+    summary: 'Put the pages you use most in the bar, and pick which one the app opens on.',
+    keywords: [
+      'tab bar',
+      'tabs',
+      'navigation',
+      'reorder',
+      'shortcut',
+      'home screen',
+      'customize',
+      'customise',
+    ],
+    steps: [
+      {
+        image: 'bottom-bar-1',
+        title: 'Open Bottom bar',
+        body: 'Settings, then Display, then Bottom bar. The row shows the pages in your bar right now.',
+      },
+      {
+        image: 'bottom-bar-2',
+        title: 'The first page is home',
+        body: 'The app opens on whatever sits at the top, marked Home. Drag the handle on the left to reorder.',
+      },
+      {
+        image: 'bottom-bar-3',
+        title: 'Make room',
+        body: 'The bar holds two to five pages. Tap the minus on one you rarely open. Settings always stays.',
+      },
+      {
+        image: 'bottom-bar-4',
+        title: 'Add a page',
+        body: 'More pages lists the rest: Goals, Recurring, Instalments, Reimbursements, Receipts, Balances, and Tax Relief. Tap the plus on the one you want.',
+      },
+      {
+        image: 'bottom-bar-5',
+        title: 'It is in the bar',
+        body: 'The new page shows up at once. The orange plus stays on Calendar; if Calendar leaves the bar, it moves to your home page, unless that is Accounts. Reset to default puts everything back.',
       },
     ],
   },
@@ -112,7 +165,7 @@ export const START_TUTORIALS: Tutorial[] = [
     id: 'change-how-it-looks',
     category: 'start',
     title: 'Change how the app looks',
-    summary: 'Theme, colors, icon style, and app icon, all on one screen.',
+    summary: 'Theme, colors, icon style, home cards, and app icon, all on one screen.',
     keywords: [
       'theme',
       'dark mode',
@@ -123,6 +176,8 @@ export const START_TUTORIALS: Tutorial[] = [
       'customize',
       'personalise',
       'customise',
+      'home card',
+      'app icon',
     ],
     steps: [
       {
@@ -148,7 +203,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'change-how-it-looks-5',
         title: 'Change the app icon',
-        body: 'Nine icons for your home screen. Classic is free, the rest come with Pro.',
+        body: 'Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows.',
       },
     ],
   },
@@ -156,8 +211,20 @@ export const START_TUTORIALS: Tutorial[] = [
     id: 'notifications',
     category: 'start',
     title: 'Turn on reminders',
-    summary: 'A nudge to log, and a recap when the week or month closes.',
-    keywords: ['notification', 'reminder', 'alert', 'daily', 'weekly', 'monthly', 'push', 'nudge'],
+    summary:
+      'A nudge to log, a heads-up before a card bill is due, and a recap when the week or month closes.',
+    keywords: [
+      'notification',
+      'reminder',
+      'alert',
+      'daily',
+      'weekly',
+      'monthly',
+      'push',
+      'nudge',
+      'credit card',
+      'due date',
+    ],
     steps: [
       {
         image: 'notifications-1',
@@ -167,12 +234,12 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'notifications-2',
         title: 'Choose what reaches you',
-        body: 'A daily nudge to log, an alert when a recurring entry is created for you, and a recap of the week and month as each one closes. Send test notification shows you what it looks like.',
+        body: 'A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Send test notification shows you what each looks like.',
       },
       {
         image: 'notifications-3',
         title: 'Set the time',
-        body: 'Customize on any row picks the hour. Put the daily reminder where your day actually ends, not where you wish it did.',
+        body: 'Customize on the daily, weekly, and monthly rows picks the time. Put the daily reminder where your day actually ends, not where you wish it did.',
       },
     ],
   },

@@ -59,7 +59,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "getting-started-1",
           "title": "See the idea first",
-          "body": "Money2Time shows every amount twice: what it cost, and how long you worked for it. A $25 morning is also 1h 40m."
+          "body": "Money2Time shows every amount twice: what it cost, and how long you worked for it. At $15 an hour, a $45 pair of sneakers is 3 hours."
         },
         {
           "image": "getting-started-2",
@@ -68,18 +68,28 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "getting-started-3",
-          "title": "Try it out",
-          "body": "Type any amount and watch it turn into hours. This is the number that shows up next to everything you log."
+          "title": "Say what you earn",
+          "body": "Pick hourly, monthly, or yearly and type your take-home pay. Your hour is worth updates as you type, and every amount you log is measured against it."
         },
         {
           "image": "getting-started-4",
+          "title": "Pick your accounts",
+          "body": "Tick the banks and wallets you really use, up to five, and they are set up with their logos. The flag switches country. Skip it and you get a few starter accounts instead."
+        },
+        {
+          "image": "getting-started-5",
+          "title": "See what can log for you",
+          "body": "Screenshots and bank notifications can turn into entries without typing, and so can Apple Pay on an iPhone. Set them up later in Settings, then Automation."
+        },
+        {
+          "image": "getting-started-6",
           "title": "Turn on backup",
           "body": "Your data stays on your phone. A backup is the only thing that gets it onto a new one, so turn it on now."
         },
         {
-          "image": "getting-started-5",
+          "image": "getting-started-7",
           "title": "Start tracking",
-          "body": "That is it. The calendar becomes your home screen, and the orange plus adds your first entry."
+          "body": "After a choice of reminders and an offer to try Pro (Maybe later keeps the free plan), the calendar becomes your home screen. The orange plus adds your first entry."
         }
       ]
     },
@@ -106,7 +116,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "see-prices-in-hours-2",
           "title": "Read your true hourly rate",
-          "body": "The big number at the top is what you actually earn per hour. The timeline below tracks how it has moved month to month."
+          "body": "The big number at the top is what you actually earn per hour. Show as reads it per week, month, or year instead, and the timeline below tracks how it has moved month to month."
         },
         {
           "image": "see-prices-in-hours-3",
@@ -134,14 +144,16 @@ export const TUTORIALS: Tutorial[] = [
       "id": "find-your-way-around",
       "category": "start",
       "title": "Find your way around",
-      "summary": "What each of the five tabs at the bottom is for.",
+      "summary": "What each tab at the bottom is for, and where everything else lives.",
       "keywords": [
         "tabs",
         "navigation",
         "home",
         "menu",
         "where is",
-        "layout"
+        "layout",
+        "groups",
+        "map"
       ],
       "steps": [
         {
@@ -152,7 +164,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-2",
           "title": "Accounts holds your money",
-          "body": "Balances, savings goals, and the things you own. Net assets sit at the top."
+          "body": "Balances, savings goals, and the things you own. Net assets sit at the top, and the eye hides that figure when someone is looking over your shoulder."
         },
         {
           "image": "find-your-way-around-3",
@@ -162,12 +174,55 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-your-way-around-4",
           "title": "Albums groups a trip",
-          "body": "Pull a holiday or a project into its own album and see what it cost as one number."
+          "body": "Pull a holiday or a project into its own album and see what it cost as one number. Groups holds trips you split with friends, and Map pins them all."
         },
         {
           "image": "find-your-way-around-5",
           "title": "Settings has the rest",
-          "body": "Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top."
+          "body": "Categories, recurring bills, backup, and every switch in the app. Your tracking stats sit at the top. Want a different page in the bar? Display, then Bottom bar."
+        }
+      ]
+    },
+    {
+      "id": "change-the-bottom-bar",
+      "category": "start",
+      "title": "Change the bottom bar",
+      "summary": "Put the pages you use most in the bar, and pick which one the app opens on.",
+      "keywords": [
+        "tab bar",
+        "tabs",
+        "navigation",
+        "reorder",
+        "shortcut",
+        "home screen",
+        "customize",
+        "customise"
+      ],
+      "steps": [
+        {
+          "image": "bottom-bar-1",
+          "title": "Open Bottom bar",
+          "body": "Settings, then Display, then Bottom bar. The row shows the pages in your bar right now."
+        },
+        {
+          "image": "bottom-bar-2",
+          "title": "The first page is home",
+          "body": "The app opens on whatever sits at the top, marked Home. Drag the handle on the left to reorder."
+        },
+        {
+          "image": "bottom-bar-3",
+          "title": "Make room",
+          "body": "The bar holds two to five pages. Tap the minus on one you rarely open. Settings always stays."
+        },
+        {
+          "image": "bottom-bar-4",
+          "title": "Add a page",
+          "body": "More pages lists the rest: Goals, Recurring, Instalments, Reimbursements, Receipts, Balances, and Tax Relief. Tap the plus on the one you want."
+        },
+        {
+          "image": "bottom-bar-5",
+          "title": "It is in the bar",
+          "body": "The new page shows up at once. The orange plus stays on Calendar; if Calendar leaves the bar, it moves to your home page, unless that is Accounts. Reset to default puts everything back."
         }
       ]
     },
@@ -175,7 +230,7 @@ export const TUTORIALS: Tutorial[] = [
       "id": "change-how-it-looks",
       "category": "start",
       "title": "Change how the app looks",
-      "summary": "Theme, colors, icon style, and app icon, all on one screen.",
+      "summary": "Theme, colors, icon style, home cards, and app icon, all on one screen.",
       "keywords": [
         "theme",
         "dark mode",
@@ -185,7 +240,9 @@ export const TUTORIALS: Tutorial[] = [
         "personalize",
         "customize",
         "personalise",
-        "customise"
+        "customise",
+        "home card",
+        "app icon"
       ],
       "steps": [
         {
@@ -211,7 +268,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "change-how-it-looks-5",
           "title": "Change the app icon",
-          "body": "Nine icons for your home screen. Classic is free, the rest come with Pro."
+          "body": "Ten icons for your home screen. Original and Classic are free, the rest come with Pro. The Left and Right home cards above it pick the two totals the calendar shows."
         }
       ]
     },
@@ -219,7 +276,7 @@ export const TUTORIALS: Tutorial[] = [
       "id": "notifications",
       "category": "start",
       "title": "Turn on reminders",
-      "summary": "A nudge to log, and a recap when the week or month closes.",
+      "summary": "A nudge to log, a heads-up before a card bill is due, and a recap when the week or month closes.",
       "keywords": [
         "notification",
         "reminder",
@@ -228,7 +285,9 @@ export const TUTORIALS: Tutorial[] = [
         "weekly",
         "monthly",
         "push",
-        "nudge"
+        "nudge",
+        "credit card",
+        "due date"
       ],
       "steps": [
         {
@@ -239,12 +298,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "notifications-2",
           "title": "Choose what reaches you",
-          "body": "A daily nudge to log, an alert when a recurring entry is created for you, and a recap of the week and month as each one closes. Send test notification shows you what it looks like."
+          "body": "A daily nudge to log, an alert when a recurring entry is created for you, a reminder the day before a credit card bill is due, and a recap of the week and month. Send test notification shows you what each looks like."
         },
         {
           "image": "notifications-3",
           "title": "Set the time",
-          "body": "Customize on any row picks the hour. Put the daily reminder where your day actually ends, not where you wish it did."
+          "body": "Customize on the daily, weekly, and monthly rows picks the time. Put the daily reminder where your day actually ends, not where you wish it did."
         }
       ]
     },
@@ -297,7 +356,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "log-an-expense-1",
           "title": "Tap the orange plus",
-          "body": "It sits above the tab bar on every screen, so you never have to go looking for it."
+          "body": "It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page, unless that page is Accounts."
         },
         {
           "image": "log-an-expense-2",
@@ -320,14 +379,16 @@ export const TUTORIALS: Tutorial[] = [
       "id": "the-add-button",
       "category": "logging",
       "title": "Set up the plus button",
-      "summary": "Make the plus open your favorite entry screen, and pre-pick a category.",
+      "summary": "Make the plus open your favorite entry screen, and teach voice and text entry your categories.",
       "keywords": [
         "plus",
         "fab",
         "shortcut",
         "default account",
         "quick entry settings",
-        "add button"
+        "add button",
+        "long press",
+        "keyword"
       ],
       "steps": [
         {
@@ -338,12 +399,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "the-add-button-2",
           "title": "Skip the menu",
-          "body": "Turn off \"Show options when adding\" and the plus goes straight to one entry screen instead of asking first."
+          "body": "Turn off \"Show options when adding\" and the plus skips the menu. Then choose what a tap opens and what a long press opens, such as Quick entry and Scan receipt."
         },
         {
           "image": "the-add-button-3",
-          "title": "Pre-pick a category",
-          "body": "Give each shortcut a category. Tap Food and the amount is already filed before you type it."
+          "title": "Teach it your words",
+          "body": "Each category has a list of words. When you say or type \"groceries\" in voice or text entry, the entry lands in Groceries without you picking it."
         }
       ]
     },
@@ -351,14 +412,16 @@ export const TUTORIALS: Tutorial[] = [
       "id": "transfers",
       "category": "logging",
       "title": "Move money between accounts",
-      "summary": "Record a transfer so neither side counts as spending.",
+      "summary": "Record a transfer so neither side counts as spending, with any fee on top.",
       "keywords": [
         "transfer",
         "move money",
         "between accounts",
         "top up",
         "withdraw",
-        "savings"
+        "savings",
+        "fee",
+        "count as expense"
       ],
       "steps": [
         {
@@ -369,7 +432,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "transfers-2",
           "title": "Switch to Transfer",
-          "body": "The third tab at the top. Categories disappear, because a transfer is not spending."
+          "body": "The third tab at the top. Categories disappear, because a transfer is not spending unless you say so."
         },
         {
           "image": "transfers-3",
@@ -385,6 +448,16 @@ export const TUTORIALS: Tutorial[] = [
           "image": "transfers-5",
           "title": "It shows both sides",
           "body": "The entry reads \"Daily Checking to Japan trip\", so you can see where the money went months later."
+        },
+        {
+          "image": "transfers-6",
+          "title": "Add a fee if one was charged",
+          "body": "Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and the fee is saved as its own expense while the transfer itself stays out of your spending."
+        },
+        {
+          "image": "transfers-7",
+          "title": "Count the transfer too",
+          "body": "The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick its category. A fee still counts on its own."
         }
       ]
     },
@@ -431,7 +504,8 @@ export const TUTORIALS: Tutorial[] = [
         "photo",
         "ocr",
         "bill",
-        "attach"
+        "attach",
+        "activity"
       ],
       "steps": [
         {
@@ -446,8 +520,8 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "scan-a-receipt-3",
-          "title": "Review what it read",
-          "body": "The amount, merchant, and date come back filled in. Change anything that looks wrong, then save."
+          "title": "Let it save itself",
+          "body": "Keep using the app while it reads. A circle above the plus shows a ring while it works and a count when it is done. Tap it, then View, to open the saved expense and fix anything it got wrong."
         },
         {
           "image": "scan-a-receipt-4",
@@ -484,12 +558,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "find-a-transaction-2",
           "title": "Type any part of it",
-          "body": "A merchant, a note, a category. Results come in as you type, newest first."
+          "body": "A merchant, a note, a category, or an amount like 12.50. Results come in as you type, newest first."
         },
         {
           "image": "find-a-transaction-3",
           "title": "Narrow it with filters",
-          "body": "The sliders icon next to search hides accounts or categories you do not want in the list."
+          "body": "The sliders icon next to search hides accounts, income categories, or expense categories you do not want in the list."
         },
         {
           "image": "find-a-transaction-4",
@@ -517,7 +591,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "automations-1",
           "title": "Open Automation",
-          "body": "Settings, then Automation. Three set-ups live here: card payments, screenshots, and a plain new entry."
+          "body": "Settings, then Automation. Card payments, bank notifications (iOS 27 or later), screenshots, and a plain new entry each have a set-up here."
         },
         {
           "image": "automations-2",
@@ -559,7 +633,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "review-notifications-2",
           "title": "Say what each one was",
-          "body": "Tap Income, Expense or Ignore. The amount and account come from the notification; tap the amount to change anything first."
+          "body": "Tap Income, Expense, or Ignore, or use the All buttons to clear a pile at once. The amount and account come from the notification. Leave halfway and Review later keeps the rest waiting."
         },
         {
           "image": "review-notifications-3",
@@ -577,7 +651,7 @@ export const TUTORIALS: Tutorial[] = [
       "id": "bulk-edit",
       "category": "logging",
       "title": "Change many entries at once",
-      "summary": "Fix a date, add a note, or delete a batch without opening each one.",
+      "summary": "Move a batch to another account, fix a date, add a note, or delete without opening each one.",
       "keywords": [
         "bulk",
         "multiple",
@@ -586,7 +660,9 @@ export const TUTORIALS: Tutorial[] = [
         "many",
         "mass",
         "delete",
-        "long press"
+        "long press",
+        "duplicate",
+        "move account"
       ],
       "steps": [
         {
@@ -602,7 +678,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "bulk-edit-3",
           "title": "Edit them together",
-          "body": "The pencil sets one date or one note across every entry you picked. Anything you leave alone stays as it was."
+          "body": "The pencil sets one date or note across every entry you picked, and moves the incomes and expenses among them to another account (transfers and shared bills keep theirs). The button next to it duplicates them."
         },
         {
           "image": "bulk-edit-4",
@@ -662,7 +738,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "fix-a-balance-1",
           "title": "Open the account and type the real number",
-          "body": "Settings, then Accounts, then the account. Current balance takes whatever your bank says."
+          "body": "Settings, then Accounts, then the account. Current balance near the bottom takes whatever your bank says."
         },
         {
           "image": "fix-a-balance-2",
@@ -683,13 +759,16 @@ export const TUTORIALS: Tutorial[] = [
         "credit card",
         "balance",
         "group",
-        "logo"
+        "logo",
+        "note",
+        "archive",
+        "hide"
       ],
       "steps": [
         {
           "image": "accounts-1",
           "title": "See where you stand",
-          "body": "The Accounts tab totals everything you own and everything you owe into one net figure."
+          "body": "The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it."
         },
         {
           "image": "accounts-2",
@@ -699,12 +778,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "accounts-6",
           "title": "Add one",
-          "body": "The plus in the top right. The free plan includes 6 accounts."
+          "body": "The plus on a group adds an account straight into it. The free plan includes 6 accounts."
         },
         {
           "image": "accounts-4",
           "title": "Fill in the details",
-          "body": "Debit for cash and current accounts, Credit for cards, Loan for money you owe. Set the starting balance so the running total is right."
+          "body": "Debit for cash and current accounts, Credit for cards, Loan for money you owe. Add a note such as whose account it is, and set the starting balance so the running total is right."
         },
         {
           "image": "accounts-7",
@@ -714,7 +793,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "accounts-3",
           "title": "Group them",
-          "body": "Everyday, Savings, Credit. Drag the handle on the left to reorder, and use a group plus to add straight into it."
+          "body": "The plus in the top right creates a group: Everyday, Savings, Credit. Drag the handle on the left to reorder. An account you closed can be archived from its page instead of deleted."
         },
         {
           "image": "accounts-5",
@@ -794,12 +873,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "recurring-2",
           "title": "See the monthly damage",
-          "body": "The top adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day."
+          "body": "Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day."
         },
         {
           "image": "recurring-3",
           "title": "Add a rule",
-          "body": "The plus in the bottom right. It is the same form as a normal entry, with a date and an amount. The free plan includes five rules."
+          "body": "The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules."
         },
         {
           "image": "recurring-4",
@@ -831,18 +910,19 @@ export const TUTORIALS: Tutorial[] = [
         "travel",
         "project",
         "event",
-        "map"
+        "map",
+        "auto-add"
       ],
       "steps": [
         {
           "image": "albums-1",
           "title": "Open the Albums tab",
-          "body": "Tap the plus in the top right to start one. The free plan includes three albums."
+          "body": "Tap the plus in the top right to start one. Groups next door is for trips shared with friends, and both count toward the three albums the free plan includes."
         },
         {
           "image": "albums-2",
           "title": "Name it and add a cover",
-          "body": "A photo from your library makes the album easy to spot later. Dates are optional."
+          "body": "Give it a name and an icon, and a photo from your library makes it easy to spot later. Dates are optional. Split with adds the people on the trip."
         },
         {
           "image": "albums-3",
@@ -857,12 +937,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "albums-5",
           "title": "See what it cost",
-          "body": "The album totals itself and breaks the spend down by category. Transactions lists every entry."
+          "body": "The album totals itself and breaks the spend down by category. Transactions lists every entry, and Balances appears once you split it with people."
         },
         {
           "image": "albums-7",
           "title": "Let it fill itself",
-          "body": "Set Auto-add new transactions to this album and everything you log lands in it until you switch it off."
+          "body": "Tap Auto-add new transactions under the list and pick an album or group. Everything you log lands in it until you set it back to Off."
         },
         {
           "image": "albums-6",
@@ -1004,7 +1084,8 @@ export const TUTORIALS: Tutorial[] = [
         "due date",
         "billing cycle",
         "pay card",
-        "minimum"
+        "minimum",
+        "reminder"
       ],
       "steps": [
         {
@@ -1015,12 +1096,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "credit-cards-2",
           "title": "Enter the two days",
-          "body": "Statement day is when the bill is cut, due day is when it has to be paid. Both are on your last statement."
+          "body": "Statement day is when the bill is cut, due day is when it has to be paid. Both are on your last statement. If your bank says \"due 20 days after the statement\", pick Days after statement."
         },
         {
           "image": "credit-cards-3",
           "title": "They show up on the card",
-          "body": "The Accounts tab now says when the statement closes and when payment is due, so neither has to live in your head."
+          "body": "The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before."
         },
         {
           "image": "credit-cards-4",
@@ -1038,13 +1119,15 @@ export const TUTORIALS: Tutorial[] = [
       "id": "budgets",
       "category": "plan",
       "title": "Set a monthly budget",
-      "summary": "Build a template once, then reuse it every month and watch each category drain.",
+      "summary": "Build a template once, then reuse it every week, month, or year and watch each category drain.",
       "keywords": [
         "budget",
         "template",
         "limit",
         "allocation",
         "monthly",
+        "weekly",
+        "yearly",
         "spending plan",
         "envelope"
       ],
@@ -1057,7 +1140,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "budgets-2",
           "title": "Create a template",
-          "body": "A template is a reusable plan. Make it once and every month can start from it. The free plan includes one template."
+          "body": "A template is a reusable plan. Repeats picks weekly, monthly, or yearly, so a weekly grocery budget can sit beside a monthly one. The free plan includes one template."
         },
         {
           "image": "budgets-4",
@@ -1072,7 +1155,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "budgets-6",
           "title": "Watch the month",
-          "body": "The ring shows how much of the budget is gone. Budgeted and unbudgeted spending are counted separately."
+          "body": "Each ring shows how much of a budget is gone, one per week, month, or year you plan. Budgeted and unbudgeted spending are counted separately, and album spending gets its own line."
         },
         {
           "image": "budgets-7",
@@ -1141,7 +1224,9 @@ export const TUTORIALS: Tutorial[] = [
         "instalment",
         "repayment",
         "interest",
-        "payoff"
+        "payoff",
+        "flat rate",
+        "reducing balance"
       ],
       "steps": [
         {
@@ -1151,8 +1236,8 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "loans-2",
-          "title": "Enter any two numbers",
-          "body": "Rate, total repayable, and monthly instalment are three ways of saying the same thing. Type whichever your lender gave you and the rest fill themselves in."
+          "title": "Enter the loan terms",
+          "body": "Pick reducing balance (most home loans) or flat rate (most car and personal loans), then the amount and loan period. Type the rate or the total repayable and the other is worked out, with the monthly instalment."
         },
         {
           "image": "loans-3",
@@ -1177,6 +1262,120 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
+      "id": "instalment-plans",
+      "category": "plan",
+      "title": "Pay for something in instalments",
+      "summary": "Split a big purchase into monthly payments that log themselves, fees included.",
+      "keywords": [
+        "instalment",
+        "installment",
+        "buy now pay later",
+        "bnpl",
+        "monthly payments",
+        "zero interest",
+        "easy payment plan",
+        "fee"
+      ],
+      "steps": [
+        {
+          "image": "instalment-plans-1",
+          "title": "Tap Instalments while you log",
+          "body": "Enter the full price in the full entry screen, then tap Instalments on the toolbar. Already saved it? Open the entry and tap the same button to turn it into a plan."
+        },
+        {
+          "image": "instalment-plans-2",
+          "title": "Choose how many payments",
+          "body": "Pick 3, 6, 12, 24, or 36, or set your own with the minus and plus. How often switches between monthly, every two weeks, and weekly."
+        },
+        {
+          "image": "instalment-plans-3",
+          "title": "Add any interest or fee",
+          "body": "Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan."
+        },
+        {
+          "image": "instalment-plans-4",
+          "title": "Save the payments",
+          "body": "First payment sets when the plan starts. Each payment is logged on its due date, one due today straight away, so only what you have paid counts as spending."
+        },
+        {
+          "image": "instalment-plans-5",
+          "title": "Track every plan",
+          "body": "Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes 2 plans at a time."
+        },
+        {
+          "image": "instalment-plans-6",
+          "title": "Pay early when you can",
+          "body": "Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go."
+        }
+      ]
+    },
+    {
+      "id": "tax-relief",
+      "category": "plan",
+      "title": "Track your tax relief",
+      "summary": "Collect what you can claim on your tax return as you spend, then file with a checklist.",
+      "keywords": [
+        "tax",
+        "income tax",
+        "lhdn",
+        "iras",
+        "malaysia",
+        "singapore",
+        "claim",
+        "deduction",
+        "refund",
+        "e-filing",
+        "form be"
+      ],
+      "steps": [
+        {
+          "image": "tax-relief-1",
+          "title": "Open Tax relief",
+          "body": "Settings, then Tax relief. You can also add it to the bottom bar from Display."
+        },
+        {
+          "image": "tax-relief-2",
+          "title": "Pick where you file",
+          "body": "Malaysia and Singapore are supported today. Each profile is one tax return for one year, in that country’s currency."
+        },
+        {
+          "image": "tax-relief-3",
+          "title": "Answer a few questions",
+          "body": "The year, whose return it is, and a little about you and your family. The answers decide which reliefs you can claim, and you can change them later."
+        },
+        {
+          "image": "tax-relief-4",
+          "title": "See each relief and its cap",
+          "body": "Reliefs are grouped by where the money comes from. Each row shows what you have claimed against its limit, and automatic ones fill themselves in."
+        },
+        {
+          "image": "tax-relief-5",
+          "title": "Claim from your spending",
+          "body": "Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement."
+        },
+        {
+          "image": "tax-relief-6",
+          "title": "Tick what counts",
+          "body": "Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to 10 transactions across your profiles; amounts you type in do not count."
+        },
+        {
+          "image": "tax-relief-7",
+          "title": "Watch your estimate",
+          "body": "The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you."
+        },
+        {
+          "image": "tax-relief-8",
+          "title": "Open the filing checklist",
+          "body": "At the bottom of the page, with the form you file and its due date."
+        },
+        {
+          "image": "tax-relief-9",
+          "title": "File step by step",
+          "body": "The checklist walks through the tax site, says what to gather, and can remind you before the deadline. Copy filing summary (Pro) gives you every figure to type in. Mark as filed when you are done."
+        }
+      ]
+    },
+    {
       "id": "split-a-bill",
       "category": "share",
       "title": "Split a bill with friends",
@@ -1189,7 +1388,10 @@ export const TUTORIALS: Tutorial[] = [
         "divide",
         "group",
         "dinner",
-        "tax"
+        "tax",
+        "percentage",
+        "shares",
+        "uneven"
       ],
       "steps": [
         {
@@ -1204,8 +1406,8 @@ export const TUTORIALS: Tutorial[] = [
         },
         {
           "image": "split-a-bill-3",
-          "title": "Split evenly or by hand",
-          "body": "Leave Split evenly on for an even share. Turn it off and type each amount yourself."
+          "title": "Choose how to split it",
+          "body": "Amount splits evenly or by typed amounts. % splits by percentage, Shares by parts (two shares for the one who ate twice as much), and +/− adds or takes a little from an even split."
         },
         {
           "image": "split-a-bill-6",
@@ -1220,7 +1422,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "split-a-bill-5",
           "title": "Spot it on the calendar",
-          "body": "A split entry is marked in the list. The full amount left your account, and the shares are tracked separately."
+          "body": "A split entry is marked in the list. If you paid, the full amount left your account and the shares are tracked separately. If a friend paid, only your share counts. The free plan keeps 3 unsettled bills at a time."
         }
       ]
     },
@@ -1266,6 +1468,55 @@ export const TUTORIALS: Tutorial[] = [
       ]
     },
     {
+      "id": "split-a-trip",
+      "category": "share",
+      "title": "Split a trip with friends",
+      "summary": "Share every bill of a holiday between the people on it and see who owes whom at the end.",
+      "keywords": [
+        "trip",
+        "holiday",
+        "vacation",
+        "travel",
+        "group",
+        "groups",
+        "shared album",
+        "invite",
+        "simplify debts"
+      ],
+      "steps": [
+        {
+          "image": "split-a-trip-1",
+          "title": "Add the people to the album",
+          "body": "On New Album, Split with adds everyone on the trip, and a saved friend group adds them all in one tap. This stays on your phone; it is not offered inside a shared ledger, and the free plan keeps 3 unsettled bills at a time."
+        },
+        {
+          "image": "split-a-trip-2",
+          "title": "Add bills from the album",
+          "body": "The plus on the album page logs an entry straight into it."
+        },
+        {
+          "image": "split-a-trip-3",
+          "title": "Everyone is already in the split",
+          "body": "The album’s people fill the split for you. Change who paid, or switch to %, Shares, or +/− for an uneven bill."
+        },
+        {
+          "image": "split-a-trip-4",
+          "title": "See who owes whom",
+          "body": "Balances adds up every bill in the album. Tap a row to settle up when someone pays you back."
+        },
+        {
+          "image": "split-a-trip-5",
+          "title": "Want friends to add bills too?",
+          "body": "Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances. Groups are made from your main ledger, not a shared one."
+        },
+        {
+          "image": "split-a-trip-6",
+          "title": "Create it and invite them",
+          "body": "Sign in, name the group, and share the invite link from People. Friends join in the app or at groups.money2time.com. Simplify group debts keeps the paybacks to as few as possible."
+        }
+      ]
+    },
+    {
       "id": "settle-up",
       "category": "share",
       "title": "See who owes what and settle up",
@@ -1280,7 +1531,10 @@ export const TUTORIALS: Tutorial[] = [
         "balances",
         "who owes you",
         "you owe",
-        "qr"
+        "qr",
+        "friend groups",
+        "part payment",
+        "paid back"
       ],
       "steps": [
         {
@@ -1291,22 +1545,32 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "settle-up-2",
           "title": "By person or by bill",
-          "body": "By person nets everything between you and one friend into a single figure, whichever way it is owed. By transaction lists it bill by bill."
+          "body": "Person nets everything between you and one friend into a single figure, whichever way it is owed. Transactions lists it bill by bill."
         },
         {
           "image": "settle-up-3",
-          "title": "Mark it paid",
-          "body": "Tap a person to see their bills. Mark paid clears one, and the payback account picker says where the money went. Settle up clears everything between you in one go."
+          "title": "Open a person",
+          "body": "Tap a person to see their bills, then tap a bill. Settle up at the bottom clears everything between you in one go."
+        },
+        {
+          "image": "settle-up-8",
+          "title": "Mark it paid, all or part",
+          "body": "Mark paid on a bill opens the amount, filled in with what they owe. Lower it when they pay back in parts, and Paid to says which account the money went into."
         },
         {
           "image": "settle-up-4",
           "title": "Send a receipt",
-          "body": "Tap Send receipt to share an image of what they owe."
+          "body": "The paper plane next to Settle up shares an image of what they owe."
         },
         {
           "image": "settle-up-5",
           "title": "Add your payment QR",
           "body": "The receipt carries the itemized list. Attach your own payment QR code in settings and it shows up here, so they can pay from the picture."
+        },
+        {
+          "image": "settle-up-6",
+          "title": "Save the people you split with",
+          "body": "The people button at the top opens Friend groups. Save your flatmates or travel crew once, then add them all to a bill or an album in one tap. The free plan includes 2 groups."
         }
       ]
     },
@@ -1314,14 +1578,17 @@ export const TUTORIALS: Tutorial[] = [
       "id": "reimbursements",
       "category": "share",
       "title": "Claim back an expense",
-      "summary": "Flag something you paid for that is coming back to you.",
+      "summary": "Flag something you paid for that is coming back to you, and export the list for your claim.",
+      "pro": true,
       "keywords": [
         "reimbursement",
         "claim",
         "expense report",
         "work expense",
         "refund",
-        "pending"
+        "pending",
+        "export",
+        "spreadsheet"
       ],
       "steps": [
         {
@@ -1343,6 +1610,11 @@ export const TUTORIALS: Tutorial[] = [
           "image": "reimbursements-4",
           "title": "Claim it when it lands",
           "body": "Tap Claim and the money is recorded back into the account you choose."
+        },
+        {
+          "image": "reimbursements-5",
+          "title": "Send your claims",
+          "body": "The share button at the top exports everything still pending as a spreadsheet, ready to attach to an expense report."
         }
       ]
     },
@@ -1369,7 +1641,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "calendar-1",
           "title": "A month of daily totals",
-          "body": "Each cell shows what came in and what went out that day. Tap the month title in the top left to zoom out."
+          "body": "Each cell shows what came in and what went out that day. The year in the top left zooms out, and the month in the middle jumps to any month."
         },
         {
           "image": "calendar-2",
@@ -1379,7 +1651,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "calendar-3",
           "title": "Income and expense for the month",
-          "body": "The two cards at the top total the month you are on. Tap either to filter the list below."
+          "body": "The two cards at the top total the month you are on. Tap one to hide its figure, and pick what each card shows in Settings, then Display."
         }
       ]
     },
@@ -1402,12 +1674,12 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "insights-1",
           "title": "Open the Insights tab",
-          "body": "Breakdown is the default: one slice per category for the month you are on. Switch between Expense and Income with the tabs under the title."
+          "body": "Breakdown is the default: one slice per category for the month you are on, with each album as its own line. Switch between Expense and Income with the tabs under the title."
         },
         {
           "image": "insights-2",
           "title": "Switch the chart",
-          "body": "The icon in the top left lists everything on offer, from savings rate and budgets to Trends, where expense, income, a category or your assets get a line chart you can scrub."
+          "body": "The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub."
         },
         {
           "image": "insights-3",
@@ -1424,8 +1696,8 @@ export const TUTORIALS: Tutorial[] = [
     {
       "id": "review",
       "category": "insights",
-      "title": "Check your pace for the month",
-      "summary": "Are you spending faster than usual? Review Spending answers that.",
+      "title": "Look back on a week, month, or year",
+      "summary": "How did the last one go, and how does it compare? Review Spending answers that.",
       "keywords": [
         "review",
         "pace",
@@ -1434,7 +1706,9 @@ export const TUTORIALS: Tutorial[] = [
         "monthly",
         "saved",
         "savings rate",
-        "compare"
+        "compare",
+        "last month",
+        "recap"
       ],
       "steps": [
         {
@@ -1445,17 +1719,55 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "review-2",
           "title": "Pick a window",
-          "body": "The strip of dates under the header moves you between periods. Tap the filter button in the top right to switch between week, month, and year, or to leave an account or category out of the report."
+          "body": "The filter button in the top right sets the period: a week, a month, a year, or a custom range. It can also leave expense categories out. The strip under the header moves between finished periods."
         },
         {
           "image": "review-3",
           "title": "Read in and out",
-          "body": "What came in, what went out, and what you kept. The percentage next to Spent compares it with your usual."
+          "body": "What came in, what went out, and what you kept. The percentage next to Spent compares it with the period before."
         },
         {
           "image": "review-4",
           "title": "Check the pace bar",
-          "body": "Green means you are under your usual for this point in the month. The categories below show which ones are driving it."
+          "body": "Pace measures the period against your budget, or against your usual when there is no budget. The categories below show which ones drove it."
+        }
+      ]
+    },
+    {
+      "id": "spending-map",
+      "category": "insights",
+      "title": "See where you spend on a map",
+      "summary": "Tag expenses with the place you paid, then see every spot and what it cost.",
+      "keywords": [
+        "location",
+        "place",
+        "map",
+        "gps",
+        "where",
+        "merchant",
+        "auto-tag",
+        "geotag"
+      ],
+      "steps": [
+        {
+          "image": "spending-map-1",
+          "title": "Turn on Locations",
+          "body": "Money2Time offers it once, after an entry you make yourself. You can also switch it on any time in Settings, then Personalize, then Locations."
+        },
+        {
+          "image": "spending-map-2",
+          "title": "New expenses get a place",
+          "body": "With Auto-tag on and location access allowed, a new expense dated today gets the place you are at. Tap Location in the entry’s options to search for another place, drop a pin, or remove it."
+        },
+        {
+          "image": "spending-map-3",
+          "title": "Open the Spending map",
+          "body": "The map button at the top of the Calendar, or Settings, then Spending map."
+        },
+        {
+          "image": "spending-map-4",
+          "title": "Read it by month, year, or all time",
+          "body": "Each pin shows what you spent there. The list underneath shows each place, and the arrows move between periods."
         }
       ]
     },
@@ -1520,17 +1832,17 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "backup-2",
           "title": "Turn on automatic backups",
-          "body": "Once a day, in the background, to iCloud or Google Drive. No account or login needed."
+          "body": "About once a day, in the background, and again when you open the app if the last one is old. Where to save picks Google Drive or this device, and iCloud Drive on an iPhone, which uses the account already on it. Google Drive asks you to sign in once."
         },
         {
           "image": "backup-3",
           "title": "Restore from the list",
-          "body": "Every backup is kept with its date and size. Tap one to bring everything back."
+          "body": "The last 10 backups are kept with their date and size. Tap one to restore it or delete it."
         },
         {
           "image": "backup-4",
           "title": "Keep your own copy",
-          "body": "Export Database writes a JSON file you can save anywhere. That is the file Import Money2Time Backup reads."
+          "body": "Export Database writes one file with everything, photos included, that you can save anywhere. That is the file Import Money2Time Backup reads, and it lets you choose what to restore."
         },
         {
           "image": "backup-5",
@@ -1550,6 +1862,7 @@ export const TUTORIALS: Tutorial[] = [
         "bank",
         "money manager",
         "mmbak",
+        "mmbackup",
         "csv",
         "pdf",
         "migrate"
@@ -1568,12 +1881,46 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "import-data-3",
           "title": "Paste the result back",
-          "body": "Copy the JSON the assistant gives you and tap Paste from Clipboard. You get a preview and can untick anything you do not want."
+          "body": "Copy the JSON the assistant gives you and tap Paste from Clipboard. Match each statement account to one of yours, then untick anything you do not want in the preview."
         },
         {
           "image": "import-data-4",
           "title": "Coming from another app?",
-          "body": "Data Management imports a Money2Time backup or a Money Manager .mmbackup file, including accounts, categories, and recurring rules."
+          "body": "Data Management imports a Money Manager .mmbak file: its accounts, categories, entries, and recurring rules replace yours, while your settings and hourly value stay. Back up first."
+        }
+      ]
+    },
+    {
+      "id": "web-dashboard",
+      "category": "data",
+      "title": "See your data on a computer",
+      "summary": "Open the Web Dashboard on a big screen. Your phone sends the data straight to the browser.",
+      "keywords": [
+        "web",
+        "computer",
+        "desktop",
+        "browser",
+        "laptop",
+        "pc",
+        "mac",
+        "dashboard",
+        "qr"
+      ],
+      "steps": [
+        {
+          "image": "web-dashboard-1",
+          "title": "Open Web Dashboard",
+          "body": "Settings, then Web Dashboard, under DATA."
+        },
+        {
+          "image": "web-dashboard-2",
+          "title": "Open the site on your computer",
+          "body": "Go to app.money2time.com in a browser. It shows a code to scan. Nothing is stored online and there is no account."
+        },
+        {
+          "image": "web-dashboard-3",
+          "title": "Scan and link",
+          "body": "Tap Link a device, scan the code, check it matches the computer, and click Link there too. The browser gets your data while this screen stays open, and Allow changes lets it edit entries."
         }
       ]
     },
@@ -1601,7 +1948,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "app-lock-2",
           "title": "Turn on Require unlock",
-          "body": "From then on the app asks for Face ID, Touch ID, or your device passcode before it shows anything."
+          "body": "From then on the app asks for Face ID, Touch ID, or your device passcode before it shows anything. Lock after sets how long it can sit in the background first."
         }
       ]
     }

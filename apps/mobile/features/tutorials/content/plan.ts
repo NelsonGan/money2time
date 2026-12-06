@@ -1,3 +1,5 @@
+import { PRO_LIMITS } from '~/constants/proLimits';
+
 import type { Tutorial } from './types';
 
 export const PLAN_TUTORIALS: Tutorial[] = [
@@ -5,8 +7,19 @@ export const PLAN_TUTORIALS: Tutorial[] = [
     id: 'budgets',
     category: 'plan',
     title: 'Set a monthly budget',
-    summary: 'Build a template once, then reuse it every month and watch each category drain.',
-    keywords: ['budget', 'template', 'limit', 'allocation', 'monthly', 'spending plan', 'envelope'],
+    summary:
+      'Build a template once, then reuse it every week, month, or year and watch each category drain.',
+    keywords: [
+      'budget',
+      'template',
+      'limit',
+      'allocation',
+      'monthly',
+      'weekly',
+      'yearly',
+      'spending plan',
+      'envelope',
+    ],
     steps: [
       {
         image: 'budgets-1',
@@ -16,7 +29,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'budgets-2',
         title: 'Create a template',
-        body: 'A template is a reusable plan. Make it once and every month can start from it. The free plan includes one template.',
+        body: 'A template is a reusable plan. Repeats picks weekly, monthly, or yearly, so a weekly grocery budget can sit beside a monthly one. The free plan includes one template.',
       },
       {
         image: 'budgets-4',
@@ -31,7 +44,7 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       {
         image: 'budgets-6',
         title: 'Watch the month',
-        body: 'The ring shows how much of the budget is gone. Budgeted and unbudgeted spending are counted separately.',
+        body: 'Each ring shows how much of a budget is gone, one per week, month, or year you plan. Budgeted and unbudgeted spending are counted separately, and album spending gets its own line.',
       },
       {
         image: 'budgets-7',
@@ -93,6 +106,8 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       'repayment',
       'interest',
       'payoff',
+      'flat rate',
+      'reducing balance',
     ],
     steps: [
       {
@@ -102,8 +117,8 @@ export const PLAN_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'loans-2',
-        title: 'Enter any two numbers',
-        body: 'Rate, total repayable, and monthly instalment are three ways of saying the same thing. Type whichever your lender gave you and the rest fill themselves in.',
+        title: 'Enter the loan terms',
+        body: 'Pick reducing balance (most home loans) or flat rate (most car and personal loans), then the amount and loan period. Type the rate or the total repayable and the other is worked out, with the monthly instalment.',
       },
       {
         image: 'loans-3',
@@ -124,6 +139,121 @@ export const PLAN_TUTORIALS: Tutorial[] = [
         image: 'loans-6',
         title: 'Pay ahead when you can',
         body: 'Tap Pay to record an extra or early payment. Anything above the instalment moves the payoff date closer.',
+      },
+    ],
+  },
+  {
+    id: 'instalment-plans',
+    category: 'plan',
+    title: 'Pay for something in instalments',
+    summary: 'Split a big purchase into monthly payments that log themselves, fees included.',
+    keywords: [
+      'instalment',
+      'installment',
+      'buy now pay later',
+      'bnpl',
+      'monthly payments',
+      'zero interest',
+      'easy payment plan',
+      'fee',
+    ],
+    steps: [
+      {
+        image: 'instalment-plans-1',
+        title: 'Tap Instalments while you log',
+        body: 'Enter the full price in the full entry screen, then tap Instalments on the toolbar. Already saved it? Open the entry and tap the same button to turn it into a plan.',
+      },
+      {
+        image: 'instalment-plans-2',
+        title: 'Choose how many payments',
+        body: 'Pick 3, 6, 12, 24, or 36, or set your own with the minus and plus. How often switches between monthly, every two weeks, and weekly.',
+      },
+      {
+        image: 'instalment-plans-3',
+        title: 'Add any interest or fee',
+        body: 'Type a flat amount, a percentage of the price, or a percentage per payment, and the payment at the top updates. Leave it at 0 for an interest free plan.',
+      },
+      {
+        image: 'instalment-plans-4',
+        title: 'Save the payments',
+        body: 'First payment sets when the plan starts. Each payment is logged on its due date, one due today straight away, so only what you have paid counts as spending.',
+      },
+      {
+        image: 'instalment-plans-5',
+        title: 'Track every plan',
+        body: `Settings, then Instalments shows what is due this month and what is left to pay. The free plan includes ${PRO_LIMITS.FREE_MAX_INSTALMENT_PLANS} plans at a time.`,
+      },
+      {
+        image: 'instalment-plans-6',
+        title: 'Pay early when you can',
+        body: 'Open a plan to see the schedule. Pay now logs the next payment today, and Pay off clears whatever is left in one go.',
+      },
+    ],
+  },
+  {
+    id: 'tax-relief',
+    category: 'plan',
+    title: 'Track your tax relief',
+    summary:
+      'Collect what you can claim on your tax return as you spend, then file with a checklist.',
+    keywords: [
+      'tax',
+      'income tax',
+      'lhdn',
+      'iras',
+      'malaysia',
+      'singapore',
+      'claim',
+      'deduction',
+      'refund',
+      'e-filing',
+      'form be',
+    ],
+    steps: [
+      {
+        image: 'tax-relief-1',
+        title: 'Open Tax relief',
+        body: 'Settings, then Tax relief. You can also add it to the bottom bar from Display.',
+      },
+      {
+        image: 'tax-relief-2',
+        title: 'Pick where you file',
+        body: 'Malaysia and Singapore are supported today. Each profile is one tax return for one year, in that country\u2019s currency.',
+      },
+      {
+        image: 'tax-relief-3',
+        title: 'Answer a few questions',
+        body: 'The year, whose return it is, and a little about you and your family. The answers decide which reliefs you can claim, and you can change them later.',
+      },
+      {
+        image: 'tax-relief-4',
+        title: 'See each relief and its cap',
+        body: 'Reliefs are grouped by where the money comes from. Each row shows what you have claimed against its limit, and automatic ones fill themselves in.',
+      },
+      {
+        image: 'tax-relief-5',
+        title: 'Claim from your spending',
+        body: 'Open a relief and tap Add transactions to link expenses you already logged, or Add amount for something you paid outside the app or a figure from a statement.',
+      },
+      {
+        image: 'tax-relief-6',
+        title: 'Tick what counts',
+        body: `Pick the entries that qualify and tap Save. Each saved claim has Snap receipt to keep the proof with it. The free plan links up to ${PRO_LIMITS.FREE_MAX_TAX_CLAIMS} transactions across your profiles; amounts you type in do not count.`,
+      },
+      {
+        image: 'tax-relief-7',
+        title: 'Watch your estimate',
+        body: 'The card at the top adds up what you have claimed. With Pro, once you add your income under Income & tax paid, it also works out your estimated refund or tax to pay, and how much the reliefs saved you.',
+      },
+      {
+        image: 'tax-relief-8',
+        title: 'Open the filing checklist',
+        body: 'At the bottom of the page, with the form you file and its due date.',
+      },
+      {
+        image: 'tax-relief-9',
+        title: 'File step by step',
+        body: 'The checklist walks through the tax site, says what to gather, and can remind you before the deadline. Copy filing summary (Pro) gives you every figure to type in. Mark as filed when you are done.',
       },
     ],
   },
