@@ -3594,6 +3594,15 @@ const fr = {
       adjustments: 'Dons et zakat',
       sg_adjustments: 'Dons et abattements',
     },
+    section_note: {
+      spending: 'Conservez vos reçus: touchez un allègement pour voir ce qui compte ou non.',
+      statements: 'Utilisez vos relevés annuels ou fiches de paie: aucun reçu requis.',
+      business:
+        'Conservez factures et reçus ; les dépenses privées et d’investissement ne comptent pas.',
+      adjustments: 'Reçus officiels requis: réduit le revenu imposable ou l’impôt.',
+      sg_adjustments: 'Dons aux IPC agréés (déduction de 250%) et Parenthood Tax Rebate (PTR).',
+      automatic: 'Appliqué selon vos réponses de profil: rien à ajouter.',
+    },
     automatic_badge: 'Automatique',
     full_badge: 'Plafond atteint',
     add: 'Ajouter',
@@ -3639,6 +3648,9 @@ const fr = {
       once_in_window: 'Certains ne sont déductibles qu’une fois sur quelques années.',
       three_years:
         'Pendant trois ans de suite à partir de la première année où vous payez des intérêts.',
+      guide_title: 'Ce qui compte',
+      allowed_label: 'Admissible',
+      not_allowed_label: 'Non admissible',
     },
     picker: {
       title: 'Ajouter à {{line}}',
@@ -3927,343 +3939,623 @@ const fr = {
       medical: {
         title: 'Santé',
         info: 'Ces allègements santé partagent un seul plafond de {{cap}}. Chacun a aussi son propre plafond à l’intérieur.',
+        allowed:
+          'Maladies graves et traitements de fertilité\nVaccins enregistrés NPRA et soins dentaires\nBilans complets, santé mentale et troubles d’apprentissage de l’enfant',
+        not_allowed:
+          'Actes esthétiques ou blanchiment des dents\nConsultations courantes pour rhumes bénins\nCompléments alimentaires ou vitamines sans ordonnance',
       },
       epf_life: {
         title: 'EPF et assurance vie',
         info: 'L’EPF et l’assurance vie ou takaful partagent un seul plafond de {{cap}}, chacun avec son propre plafond à l’intérieur.',
+        allowed:
+          'Cotisations EPF obligatoires et volontaires\nPrimes d’assurance-vie ou de takaful familial\nVersements EPF volontaires dans le plafond assurance-vie',
+        not_allowed:
+          'Part employeur des cotisations EPF\nContrats uniquement médicaux ou d’investissement\nPrimes payées pour les parents ou la fratrie',
       },
       education: {
         title: 'Études',
         info: 'Les frais d’études et les cours partagent un seul plafond de {{cap}}.',
+        allowed:
+          'Frais d’études supérieures et professionnelles reconnus (soi-même)\nFormations continues reconnues JPK et programmes TVET\nCours agréés (YA2027 ajoute les cours pour enfants)',
+        not_allowed:
+          'Établissements non reconnus ou clubs de loisirs\nLivres, ordinateurs portables ou frais de déplacement aux examens\nFrais de formation remboursés par l’employeur',
       },
       sports: {
         title: 'Sport',
         info: 'Les dépenses de sport partagent un seul plafond de {{cap}}.',
+        allowed:
+          'Équipement sportif, abonnements salle de sport et coaching\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)',
+        not_allowed:
+          'Tenues décontractées ou vêtements du quotidien\nSports motorisés, e-sport ou restauration en club\nÉvénements sociaux non agréés',
       },
       parents: {
         title: 'Parents',
         info: 'Les frais médicaux et de soins de vos parents partagent un seul plafond de {{cap}}. Les bilans et vaccins comptent jusqu’à leur propre plafond à l’intérieur.',
+        allowed:
+          'Soins médicaux et dentaires en Malaisie pour les parents\nFrais d’aidant, maison de retraite et besoins spécifiques\nBilans médicaux complets et vaccins',
+        not_allowed:
+          'Traitements ou soins hors de Malaisie\nFrais de subsistance courants ou argent de poche\nVitamines, compléments ou lunettes de vue',
       },
     },
     lines: {
       individual: {
         title: 'Personne',
         info: 'Tout résident y a droit. Il n’y a rien à déduire.',
+        allowed:
+          'Résidents fiscaux en Malaisie (182+ jours en Malaisie)\nAppliqué automatiquement une fois par déclaration',
+        not_allowed: 'Non-résidents (imposés à un taux fixe de 30% sans allègement)',
       },
       disabled_self: {
         title: 'Personne handicapée',
         info: 'Pour une personne enregistrée comme OKU auprès de JKM. Gardez votre carte OKU.',
+        allowed:
+          'Personnes enregistrées comme OKU auprès du JKM\nCumulé en plus de l’allègement individuel',
+        not_allowed: 'Situations non enregistrées sans carte OKU du JKM',
       },
       spouse: {
         title: 'Conjoint',
         info: 'Pour un conjoint sans revenus, ou si vous déclarez ensemble. Pas si votre conjoint a gagné plus de RM4,000 à l’étranger (sauf si votre conjoint est handicapé).',
+        allowed: 'Conjoint légalement marié sans revenu\nConjoint en cas de déclaration commune',
+        not_allowed:
+          'Conjoint gagnant plus de RM4,000 à l’étranger (sauf handicap)\nPartenaires non mariés ou conjoint actif imposé séparément',
       },
       alimony: {
         title: 'Pension à l’ex-épouse',
         info: 'Ce que vous avez versé dans le cadre d’un accord formel ou d’une décision de justice. Partage un plafond avec l’allègement pour conjoint, donc il ne compte que si vous ne déduisez pas celui-ci.',
         examples: 'Décision de justice · Accord de divorce',
+        allowed:
+          'Pension versée à une ex-épouse sur décision de justice\nVersements prévus par une convention de divorce officielle',
+        not_allowed:
+          'Versements volontaires sans accord officiel\nCumul avec l’allègement pour conjoint',
       },
       disabled_spouse: {
         title: 'Conjoint handicapé',
         info: 'En plus de l’allègement pour conjoint, pour un conjoint enregistré comme OKU auprès de JKM.',
+        allowed:
+          'Conjoint enregistré comme OKU auprès du JKM\nCumulé en plus de l’allègement pour conjoint',
+        not_allowed:
+          'Handicap non enregistré sans carte OKU du JKM\nDemande sans droit à l’allègement pour conjoint',
       },
       children: {
         title: 'Enfants',
         info: 'Un montant par enfant, selon l’âge, les études et le handicap. Chaque enfant est déduit par un seul parent, ou pour moitié chacun lorsque des parents divorcés se partagent les frais.',
+        allowed:
+          'Enfants célibataires de moins de 18 ans\n18 ans et plus à temps plein en pré-universitaire, diplôme ou licence/master\nEnfants handicapés (tout âge, plafond majoré s’ils étudient)',
+        not_allowed:
+          'Enfants mariés ou gagnant au-delà du seuil d’allègement\nDeux parents réclamant le plein allègement pour le même enfant',
       },
       epf: {
         title: 'EPF',
         info: 'Vos cotisations EPF, obligatoires ou volontaires, d’après votre relevé EPF ou votre EA form. Partage un plafond avec l’assurance vie.',
         examples: 'EA form · Relevé EPF · i-Saraan',
+        allowed:
+          'EPF salariale obligatoire figurant sur votre formulaire EA\nCotisations EPF volontaires (ex. i-Saraan, versement libre)',
+        not_allowed: 'Part employeur de l’EPF\nCotisations versées pour le compte d’un tiers',
       },
       life_insurance: {
         title: 'Assurance vie et takaful',
         info: 'Primes d’assurance vie ou de takaful familial pour vous, votre conjoint ou votre enfant, et versements volontaires à l’EPF au-delà du plafond de la ligne EPF. Partage un plafond avec EPF.',
         examples: 'Contrat vie · Takaful familial · Versement volontaire EPF',
+        allowed:
+          'Primes d’assurance-vie ou takaful familial (soi, conjoint, enfant)\nVersements EPF volontaires au-delà du plafond de la ligne EPF',
+        not_allowed:
+          'Assurances uniquement médicales ou voyage\nContrats couvrant les parents ou la fratrie',
       },
       prs: {
         title: 'Régime de retraite privé',
         info: 'Cotisations à un PRS agréé ou à une rente différée, d’après le relevé annuel de votre prestataire.',
         examples: 'PRS · Rente différée',
+        allowed:
+          'Cotisations à un Private Retirement Scheme (PRS) agréé\nPrimes de rente différée agréée',
+        not_allowed: 'Fonds communs, actions ou dépôts à terme\nPlans d’épargne privés non agréés',
       },
       edu_med_insurance: {
         title: 'Assurance études et santé',
         info: 'Primes d’assurance études ou santé pour vous, votre conjoint ou votre enfant. L’assurance voyage ne compte pas.',
         examples: 'Carte santé · Contrat études',
+        allowed:
+          'Assurance médicale et santé (medical card)\nAssurance éducation pour vous, votre conjoint ou votre enfant',
+        not_allowed:
+          'Assurance voyage, auto, habitation ou accidents personnels\nContrats couvrant les parents ou la fratrie',
       },
       socso: {
         title: 'SOCSO et EIS',
         info: 'Vos cotisations SOCSO (PERKESO) et EIS, sur votre EA form ou vos fiches de paie.',
         examples: 'EA form · Fiches de paie',
+        allowed:
+          'Cotisations salariales SOCSO (PERKESO)\nCotisations à l’Employment Insurance System (EIS)',
+        not_allowed: 'Part employeur SOCSO ou EIS\nPénalités de retard ou retenues sans rapport',
       },
       lindung: {
         title: 'PERKESO LINDUNG volontaire',
         info: 'Cotisations à un régime volontaire PERKESO LINDUNG, en plus de SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Cotisations volontaires PERKESO LINDUNG 24 Jam\nCotisations volontaires au régime LINDUNG Kendiri',
+        not_allowed:
+          'SOCSO obligatoire classique (à déclarer sous SOCSO et EIS)\nAssurances privées accidents personnels',
       },
       sspn: {
         title: 'Épargne SSPN',
         info: 'Dépôts nets sur SSPN pour les études de votre enfant : dépôts de l’année moins retraits. Les retraits pour les études supérieures de votre enfant ne comptent pas. Seul le déposant déduit.',
         examples: 'Relevé SSPN',
+        allowed:
+          'Dépôts annuels nets sur le compte SSPN de votre enfant\nLes retraits pour études supérieures ne sont pas déduits',
+        not_allowed:
+          'Dépôts retirés à des fins non éducatives\nRéclamation si vous n’êtes pas le déposant du compte',
       },
       medical_serious: {
         title: 'Maladie grave',
         info: 'Traitement d’une maladie grave pour vous, votre conjoint ou votre enfant, avec certificat médical. Les allègements médicaux partagent un même plafond.',
         examples: 'Cancer · Maladie cardiaque · Insuffisance rénale · AVC',
+        allowed:
+          'Maladies graves certifiées par un médecin (cancer, cœur, reins, AVC)\nHospitalisation, chirurgie et médicaments spécialisés (soi, conjoint, enfant)',
+        not_allowed:
+          'Consultations courantes pour affections bénignes\nVitamines, compléments ou chirurgie esthétique\nMontants déjà remboursés par une assurance ou l’employeur',
       },
       fertility: {
         title: 'Traitement de fertilité',
         info: 'Traitement de fertilité pour vous ou votre conjoint. Partage le plafond médical.',
         examples: 'FIV · IIU · Consultations',
+        allowed:
+          'FIV (IVF), insémination (IUI) et consultations spécialisées en fertilité\nTraitements pour vous ou votre conjoint légalement marié',
+        not_allowed:
+          'Traitements pour personnes non mariées\nCompléments non prouvés ou remèdes non médicaux\nFrais médicaux remboursés',
       },
       vaccination: {
         title: 'Vaccination',
         info: 'Vaccins enregistrés auprès de NPRA pour vous, votre conjoint ou votre enfant. Partage le plafond médical.',
         examples: 'Grippe · HPV · Hépatite · Pneumocoque',
+        allowed:
+          'Vaccins enregistrés NPRA (grippe, HPV, hépatite, pneumocoque)\nVaccins pour vous, votre conjoint ou votre enfant',
+        not_allowed:
+          'Vaccins non enregistrés ou injections non vaccinales\nVaccins payés pour les parents (utiliser Bilans et vaccins des parents)',
       },
       dental: {
         title: 'Dentaire',
         info: 'Examens et soins dentaires chez un dentiste agréé pour vous, votre conjoint ou votre enfant. Partage le plafond médical.',
         examples: 'Contrôle · Détartrage · Plombages · Appareil dentaire',
+        allowed:
+          'Bilans dentaires, détartrage et polissage\nPlombages, extractions, dévitalisations et appareils par un dentiste agréé',
+        not_allowed:
+          'Blanchiment esthétique, facettes ou collage esthétique\nBrosses à dents, dentifrice ou kits dentaires maison',
       },
       checkup: {
         title: 'Bilan de santé et santé mentale',
         info: 'Bilans de santé complets, dépistages, appareils d’autotest et consultations de santé mentale. Partage le plafond médical.',
         examples: 'Dépistage · Prise de sang · Autotest · Consultation',
+        allowed:
+          'Bilans médicaux complets et dépistages sanguins ou de maladies\nAutotests et consultations en santé mentale chez un spécialiste agréé',
+        not_allowed:
+          'Consultations ponctuelles sans rendez-vous pour rhumes bénins\nCoaching de vie non certifié ou forfaits spa bien-être',
       },
       learning_disability: {
         title: 'Trouble d’apprentissage (enfant)',
         info: 'Diagnostic, intervention précoce et rééducation en Malaisie pour un enfant de 18 ans ou moins. Partage le plafond médical.',
         examples: 'Autisme · TDAH · Orthophonie · Ergothérapie',
+        allowed:
+          'Évaluation et diagnostic en Malaisie pour enfant de 18 ans ou moins\nIntervention précoce et thérapies (orthophonie, ergothérapie, autisme, TDAH/ADHD)',
+        not_allowed:
+          'Prestations hors de Malaisie ou pour enfants de plus de 18 ans\nFrais de scolarité classiques ou cours particuliers non agréés',
       },
       postnatal: {
         title: 'Soins post-nataux',
         info: 'Soins post-nataux dans un centre agréé ou par un prestataire titulaire d’une licence. Partage le plafond médical.',
         examples: 'Centre de post-partum · Soins post-nataux',
+        allowed:
+          'Soins postnatals dans un centre postnatal agréé\nSoins postnatals à domicile ou infirmiers agréés',
+        not_allowed:
+          'Baby-sitters non enregistrés ou employés de maison\nVêtements de bébé, lait infantile ou courses courantes',
       },
       breastfeeding: {
         title: 'Matériel d’allaitement',
         info: 'Pour une mère qui travaille avec un enfant de 2 ans ou moins : tire-lait, packs de glace, conservation du lait et sac isotherme. Pas si vous déclarez ensemble au nom de votre mari.',
         examples: 'Tire-lait · Packs de glace · Sachets de lait · Sac isotherme',
+        allowed:
+          'Kit tire-lait, pains de glace, sachets de conservation et sac isotherme\nMères actives avec enfant de 2 ans ou moins (une fois tous les 2 ans)',
+        not_allowed:
+          'Lait infantile, biberons, stérilisateurs ou vêtements d’allaitement\nDéclaration commune au nom de l’époux',
       },
       breastfeeding_medical: {
         title: 'Matériel d’allaitement',
         info: 'Pour un enfant de 2 ans ou moins : tire-lait, packs de glace, conservation du lait et sac isotherme. Compte chaque année, dans le plafond médical.',
         examples: 'Tire-lait · Packs de glace · Sachets de lait · Sac isotherme',
+        allowed:
+          'Kit tire-lait, pains de glace, sachets de conservation et sac isotherme\nPour enfant de 2 ans ou moins (inclus dans le plafond médical)',
+        not_allowed:
+          'Lait infantile, biberons, stérilisateurs ou tenues d’allaitement\nDemandes pour enfants de plus de 2 ans',
       },
       parents_medical: {
         title: 'Santé et soins des parents',
         info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant en Malaisie pour des parents ou grands-parents qui y vivent, avec certificat médical.',
         examples: 'Traitement · Aidant · Dentiste · Maison de retraite',
+        allowed:
+          'Soins médicaux, dentaires et besoins spécifiques en Malaisie certifiés par un médecin\nAidant agréé ou maison de retraite pour parents ou grands-parents',
+        not_allowed:
+          'Soins hors de Malaisie ou sans certificat médical\nFrais de subsistance courants, allocations ou compléments',
       },
       parents_medical_2027: {
         title: 'Santé et soins des parents',
         info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant en Malaisie pour des parents ou grands-parents qui y vivent. Le traitement exige un certificat médical, pas l’aidant.',
         examples: 'Traitement · Aidant · Dentiste · Maison de retraite',
+        allowed:
+          'Soins médicaux, dentaires et besoins spécifiques en Malaisie (certifiés par un médecin)\nFrais d’aidant ou de maison de retraite (certificat médical non requis dès YA2027)',
+        not_allowed:
+          'Traitements ou soins hors de Malaisie\nFrais de subsistance courants, allocations ou compléments',
       },
       parents_checkup: {
         title: 'Bilans et vaccins des parents',
         info: 'Bilans de santé complets et vaccins pour vos parents. Partage le plafond des parents.',
         examples: 'Dépistage · Prise de sang · Vaccin antigrippal',
+        allowed:
+          'Bilans médicaux complets et analyses sanguines pour les parents\nVaccins enregistrés NPRA pour les parents en Malaisie',
+        not_allowed:
+          'Consultations courantes pour affections bénignes\nVitamines, compléments ou lunettes de vue',
       },
       disability_equipment: {
         title: 'Matériel pour handicap',
         info: 'Matériel d’aide de base pour vous, votre conjoint, votre enfant ou votre parent handicapé enregistré auprès de JKM. Les lunettes ne comptent pas.',
         examples: 'Fauteuil roulant · Prothèse auditive · Machine de dialyse',
+        allowed:
+          'Fauteuils roulants, appareils auditifs, prothèses et appareils de dialyse\nPour soi, conjoint, enfant ou parent enregistré OKU auprès du JKM',
+        not_allowed:
+          'Lunettes, lentilles de contact ou mobilier standard\nÉquipement pour personnes non enregistrées OKU auprès du JKM',
       },
       education: {
         title: 'Frais d’études (vous)',
         info: 'Vos propres frais dans un établissement reconnu pour des cours de droit, comptabilité, finance islamique, technique, professionnel, scientifique ou technologique, ou un master ou doctorat dans tout domaine.',
         examples: 'Licence · Master · Doctorat · Cours professionnel',
+        allowed:
+          'Cours de droit, comptabilité, finance islamique, tech, formation pro ou sciences\nTout Master ou doctorat dans un établissement reconnu (soi-même uniquement)',
+        not_allowed:
+          'Licences dans des domaines non éligibles (ex. arts)\nCours pour votre conjoint ou vos enfants\nLivres, ordinateurs portables ou frais payés par l’employeur',
       },
       education_2027: {
         title: 'Frais d’études (vous)',
         info: 'Vos propres frais pour tout cours reconnu, du certificat au doctorat, dans tout domaine.',
         examples: 'Certificat · Licence · Master · Doctorat',
+        allowed:
+          'Toute formation reconnue, du certificat au doctorat, tous domaines confondus\nVos propres frais de scolarité dans un établissement reconnu',
+        not_allowed:
+          'Établissements non reconnus ou cours de loisirs\nLivres, ordinateurs portables, logement ou frais payés par l’employeur',
       },
       upskilling: {
         title: 'Cours de montée en compétences',
         info: 'Cours de montée en compétences reconnus par le Département du développement des compétences (JPK). Partage le plafond études.',
         examples: 'Cours JPK · Certification · Atelier',
+        allowed:
+          'Formations de perfectionnement et de développement personnel reconnues JPK\nFrais de cours officiels et ateliers pour vous-même',
+        not_allowed:
+          'Vidéos en ligne non accréditées ou ateliers de loisirs\nFormations financées ou remboursées par l’employeur',
       },
       education_tvet: {
         title: 'Programmes TVET',
         info: 'Programmes TVET reconnus pour vous ou votre conjoint. Partage le plafond études.',
         examples: 'Certificat professionnel · Cours technique',
+        allowed:
+          'Programmes professionnels et techniques TVET reconnus\nFormations éligibles pour vous-même ou votre conjoint',
+        not_allowed:
+          'Ateliers non reconnus ou cours pour enfants\nOutils, déplacements ou frais remboursés par l’employeur',
       },
       education_course: {
         title: 'Cours et soutien scolaire des enfants',
         info: 'Cours, formations ou leçons sans rapport avec votre emploi pour vous ou votre conjoint, ou les cours ou le soutien de votre enfant en sciences, arts, langues ou religion. Partage le plafond études.',
         examples: 'Cours court · Cours de langue · Cours de code · Soutien scolaire',
+        allowed:
+          'Cours ou ateliers non professionnels pour vous ou votre conjoint\nCours de STEM, arts, langues ou religion et soutien scolaire pour enfants',
+        not_allowed:
+          'Frais scolaires ordinaires (utiliser Frais de garde d’enfants pour TASKA/TADIKA)\nFormations payées par l’employeur ou cours particuliers sans reçu',
       },
       lifestyle: {
         title: 'Mode de vie',
         info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, factures internet à votre nom et cours de développement personnel que vous suivez.',
         examples: 'Livres · Téléphone et ordinateur · Internet · Cours',
+        allowed:
+          'Livres, e-books, revues et magazines\nTéléphone, ordinateur ou tablette personnels\nInternet résidentiel à votre nom et cours de développement personnel',
+        not_allowed:
+          'Appareils à usage professionnel ou destinés à la revente\nApps de streaming (Netflix, Spotify) et jeux vidéo\nCoques, accessoires, réparations ou garanties',
       },
       lifestyle_2027: {
         title: 'Mode de vie',
         info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, internet et abonnements à des apps d’IA à votre nom, adoption d’un animal de compagnie dans un refuge agréé, et vaccins ou stérilisation d’un animal par un vétérinaire.',
         examples: 'Livres · Téléphone et ordinateur · Internet · Apps d’IA · Animaux',
+        allowed:
+          'Livres, téléphone/ordinateur/tablette personnels et internet à domicile\nAbonnements d’applications d’IA à votre nom\nAdoption en refuge agréé, vaccins vétérinaires et stérilisation',
+        not_allowed:
+          'Appareils professionnels, accessoires ou réparations\nAbonnements de streaming et divertissement\nNourriture, toilettage, jouets ou achat d’animaux chez un éleveur',
       },
       sports: {
         title: 'Sport',
         info: 'Équipement sportif, location de terrains ou d’installations, droits d’inscription à des compétitions agréées, abonnements de salle et entraînement, pour vous et votre famille.',
         examples: 'Salle de sport · Location de terrain · Équipement · Inscription course',
+        allowed:
+          'Équipement sportif, abonnements salle de sport et entraînements\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)',
+        not_allowed:
+          'Tenues décontractées, maillots de bain ou baskets de ville\nSports motorisés, e-sport ou restauration en club\nCourses loisirs ou événements non agréés',
       },
       sports_shoes: {
         title: 'Chaussures de sport',
         info: 'Chaussures de sport pour vous ou votre famille. Partage le plafond sport.',
         examples: 'Chaussures de running · Chaussures de salle',
+        allowed:
+          'Chaussures de course, de terrain et chaussures de sport dédiées\nPour vous-même, votre conjoint ou votre enfant',
+        not_allowed:
+          'Baskets de ville, chaussures en cuir ou sandales\nChaussettes, semelles ou chaussures non sportives',
       },
       tourism: {
         title: 'Tourisme national',
         info: 'Entrées d’attractions en Malaisie (musées, parcs d’attractions, zoos, parcs nationaux) et programmes culturels ou artistiques. Les hôtels et forfaits ne comptent pas.',
         examples: 'Musée · Parc d’attractions · Zoo · Parc national',
+        allowed:
+          'Billets d’entrée aux attractions malaisiennes (musées, zoos, parcs d’attractions)\nParcs nationaux et programmes culturels ou artistiques locaux',
+        not_allowed:
+          'Hôtels, resorts, vols et carburant\nRepas, souvenirs ou voyages organisés\nAttractions à l’étranger',
       },
       childcare: {
         title: 'Frais de garde d’enfants',
         info: 'Frais dans une TASKA ou TADIKA agréée pour un enfant de 6 ans ou moins, ou dans une crèche ou garderie périscolaire agréée pour un enfant de 12 ans ou moins. Si vous déclarez séparément, un seul de vous déduit.',
         examples: 'TASKA · TADIKA · Crèche · Centre de transit',
+        allowed:
+          'Frais de TASKA ou TADIKA agréé (enfant de 6 ans ou moins)\nFrais de garderie ou centre périscolaire agréé (enfant de 12 ans ou moins)',
+        not_allowed:
+          'Baby-sitters non enregistrés, nounous ou employés de maison\nFrais d’école primaire, uniformes ou transport\nDéclaration par les deux parents en imposition séparée',
       },
       sustainability: {
         title: 'Recharge VE et maison verte',
         info: 'Achat, installation ou location d’une borne de recharge VE, ou abonnement de recharge VE, pour votre propre voiture ; un composteur ou broyeur de déchets alimentaires ; et une caméra de surveillance à domicile. Pas pour un usage professionnel.',
         examples: 'Borne VE · Forfait de recharge · Composteur · Caméra domicile',
+        allowed:
+          'Achat, installation, location ou abonnement d’une borne EV personnelle\nComposteur domestique de déchets alimentaires et vidéosurveillance (CCTV) domestique',
+        not_allowed:
+          'Bornes EV et CCTV à usage commercial ou professionnel\nPanneaux solaires, climatiseurs ou électroménager courant',
       },
       home_loan_interest: {
         title: 'Intérêts du prêt de première maison',
         info: 'Pour les citoyens malaisiens : intérêts du prêt pour votre première maison, achetée avec un contrat signé de 2025 à 2027. Pas si vous la louez. Utilisez le relevé de prêt de votre banque.',
         examples: 'Relevé de prêt',
+        allowed:
+          'Intérêts d’emprunt pour votre premier logement (SPA signé en 2025-2027)\nCitoyens malaisiens occupant le logement (3 années consécutives)',
+        not_allowed:
+          'Remboursement du capital, droits de timbre ou frais juridiques\nRésidences secondaires, biens locatifs ou d’investissement',
       },
       business_income: {
         title: 'Revenus de l’activité',
         info: 'Ce que votre activité ou votre travail freelance a rapporté cette année.',
         examples: 'Ventes · Paiements clients · Commissions',
+        allowed:
+          'Ventes, factures freelance, honoraires de conseil et commissions\nTout le chiffre d’affaires brut réalisé dans l’année',
+        not_allowed:
+          'Salaire d’employé (à saisir sous Revenus et impôt payé)\nVirements personnels, prêts ou apports en capital',
       },
       business_expense: {
         title: 'Dépenses de l’activité',
         info: 'Frais exclusivement pour l’activité. Les dépenses privées et d’investissement ne comptent pas.',
         examples: 'Fournitures · Logiciels · Publicité · Coursier',
+        allowed:
+          'Dépenses engagées exclusivement pour votre activité\nLogiciels, fournitures, publicité, livraison et espace de travail',
+        not_allowed:
+          'Dépenses personnelles ou du foyer\nImmobilisations (demander un amortissement fiscal) et amendes',
       },
       rental_income: {
         title: 'Revenus locatifs',
         info: 'Loyers perçus cette année.',
         examples: 'Loyer mensuel',
+        allowed:
+          'Loyers mensuels et loyers d’avance perçus dans l’année\nRevenus de location de courte durée de votre bien',
+        not_allowed:
+          'Dépôts de garantie et cautions remboursables\nProduit de la vente d’un bien immobilier',
       },
       rental_expense: {
         title: 'Dépenses locatives',
         info: 'Taxe d’évaluation, rente foncière, assurance incendie, intérêts du prêt, réparations et frais de recouvrement du loyer. Les frais de première mise en location et les rénovations ne comptent pas.',
         examples: 'Taxe d’évaluation · Rente foncière · Assurance · Réparations',
+        allowed:
+          'Taxe foncière, redevance foncière, assurance incendie et intérêts d’emprunt\nRéparations, entretien et frais de recouvrement des loyers',
+        not_allowed:
+          'Rénovations, améliorations ou achat de nouveaux meubles\nFrais d’agence initiaux et frais juridiques pour le premier locataire',
       },
       donations: {
         title: 'Dons à des organismes agréés',
         info: 'Dons à des associations agréées, à des projets sportifs ou nationaux agréés et au wakaf, avec un reçu officiel. Ensemble, ils comptent jusqu’à 10% de vos revenus.',
         examples: 'Association agréée · Wakaf · Organisme sportif',
+        allowed:
+          'Dons en espèces à des associations agréées LHDN (reçu s44(6))\nSports agréés, projets nationaux et wakaf (jusqu’à 10% du revenu)',
+        not_allowed:
+          'Financement participatif, appels informels ou associations non agréées\nDons en nature (vêtements, nourriture) ou dons sans reçu officiel',
       },
       donations_government: {
         title: 'Dons à l’État',
         info: 'Dons en espèces au gouvernement fédéral, à un gouvernement d’État ou à une collectivité locale, avec un reçu officiel. Ils comptent en totalité.',
         examples: 'Fonds public · Fonds d’État · Conseil local',
+        allowed:
+          'Dons en espèces au gouvernement fédéral ou d’un État\nDons en espèces à une collectivité locale avec reçu officiel',
+        not_allowed:
+          'Impôts, amendes, taxes locales ou redevances légales\nDons aux partis politiques ou dons sans reçu',
       },
       zakat: {
         title: 'Zakat et fitrah',
         info: 'La zakat et la fitrah payées cette année se déduisent de l’impôt lui-même, jusqu’à concurrence de l’impôt.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat et fitrah versées à une autorité religieuse officielle\nDéduit votre impôt à payer ringgit pour ringgit',
+        not_allowed:
+          'Charité informelle (sadaqah) sans reçu officiel de zakat\nRemboursement au-delà de l’impôt réellement dû',
       },
       sg_earned_income: {
         title: 'Revenu d’activité',
         info: 'Allègement automatique sur le revenu d’activité (emploi ou entreprise), selon l’âge et le handicap. Plafonné à votre revenu d’activité.',
+        allowed:
+          'Résidents fiscaux à Singapour ayant un revenu salarial ou commercial\nPlafond majoré dès 55+, 60+ ou handicap (limité au revenu d’activité)',
+        not_allowed:
+          'Non-résidents ou revenus uniquement passifs (loyers, intérêts)\nMontants dépassant votre revenu d’activité net réel',
       },
       sg_spouse: {
         title: 'Conjoint',
         info: 'Pour subvenir aux besoins d’un conjoint légalement marié dont le revenu annuel n’a pas dépassé S$8,000.',
+        allowed:
+          'Conjoint légalement marié vivant avec vous ou à votre charge\nRevenu annuel du conjoint inférieur ou égal à S$8,000',
+        not_allowed: 'Conjoint gagnant plus de S$8,000 dans l’année\nConcubins ou ex-conjoints',
       },
       sg_spouse_disabled: {
         title: 'Conjoint (handicap)',
         info: 'Pour subvenir aux besoins d’un conjoint atteint d’un handicap physique ou mental. Aucun plafond de revenu ne s’applique.',
+        allowed:
+          'Conjoint légalement marié en situation de handicap physique ou mental\nAucun plafond de revenu du conjoint ne s’applique',
+        not_allowed: 'Partenaires non mariés ou cumul avec l’allègement conjoint classique',
       },
       sg_children: {
         title: 'Enfants éligibles et handicapés',
         info: 'S$4,000 par enfant éligible (célibataire, moins de 16 ans ou étudiant à temps plein, revenu de S$8,000 ou moins) et S$7,500 par enfant handicapé. Peut être partagé avec votre conjoint.',
+        allowed:
+          'Enfant célibataire de moins de 16 ans ou étudiant à temps plein (revenu ≤ S$8,000)\nPalier majoré de S$7,500 pour un enfant célibataire handicapé',
+        not_allowed:
+          'Enfants mariés ou actifs gagnant plus de S$8,000\nDépassement de S$50,000 par enfant cumulé avec la WMCR',
       },
       sg_wmcr: {
         title: 'Allègement enfant pour mère active',
         info: 'Abattement forfaitaire pour les enfants citoyens de Singapour nés ou adoptés à partir du 1er janv. 2024 : S$8,000 (1er), S$10,000 (2e) et S$12,000 (3e+). Le total WMCR est plafonné à 100% de vos revenus d’activité, et QCR/HCR + WMCR à S$50,000 par enfant.',
+        allowed:
+          'Mères actives mariées, divorcées ou veuves\nMontant fixe S$8k / S$10k / S$12k pour enfants citoyens de Singapour nés dès 2024',
+        not_allowed:
+          'Mères célibataires, pères ou enfants non citoyens de Singapour\nRevenus uniquement passifs sans revenu d’activité',
       },
       sg_wmcr_percent: {
         title: 'Allègement enfant pour mère active',
         info: 'Pourcentage de votre revenu d’activité pour les enfants citoyens de Singapour nés ou adoptés avant le 1er janv. 2024 : 15% (1er), 20% (2e), 25% (3e+), jusqu’à 100% au total et S$50,000 par enfant avec QCR/HCR. Ajoutez vos revenus pour le calculer.',
+        allowed:
+          'Mères actives mariées, divorcées ou veuves\n15% / 20% / 25% du revenu d’activité pour enfants citoyens de Singapour nés avant 2024',
+        not_allowed:
+          'Mères célibataires, pères ou enfants non citoyens de Singapour\nWMCR totale dépassant 100% du revenu d’activité',
       },
       sg_wmcr_mixed: {
         title: 'Allègement enfant pour mère active',
         info: 'Combine l’abattement en pourcentage (15% / 20% / 25% du revenu d’activité) pour les enfants citoyens singapouriens nés avant 2024 et le forfait (S$8,000 / S$10,000 / S$12,000) pour ceux nés à partir de 2024. Plafonné à 100% de votre revenu d’activité au total et à S$50,000 par enfant avec QCR/HCR.',
+        allowed:
+          'Mères actives ayant des enfants citoyens de Singapour nés avant et à partir de 2024\nCombine les paliers en pourcentage (avant 2024) et forfaitaires (2024+)',
+        not_allowed:
+          'Mères célibataires, pères ou enfants non citoyens de Singapour\nDépassement de 100% du revenu d’activité ou S$50k par enfant avec QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Grand-parent aidant',
         info: 'S$3,000 pour les mères actives dont un parent, grand-parent, beau-parent ou grand-parent par alliance à Singapour garde un enfant citoyen de Singapour de 12 ans ou moins (ou handicapé) et a gagné S$8,000 ou moins.',
+        allowed:
+          'Mère active dont un parent ou grand-parent à Singapour garde son enfant\nEnfant citoyen de Singapour de 12 ans ou moins (ou handicapé) ; revenu de l’aidant ≤ S$8,000',
+        not_allowed:
+          'Aidant vivant à l’étranger ou gagnant plus de S$8,000\nDemande pour plus d’un aidant ou un enfant non citoyen de Singapour',
       },
       sg_parents: {
         title: 'Allègement pour parents',
         info: 'Pour soutenir jusqu’à 2 parents, beaux-parents, grands-parents ou grands-parents par alliance éligibles vivant à Singapour (S$9,000 / S$5,500, ou S$14,000 / S$10,000 en cas de handicap).',
+        allowed:
+          'Soutien jusqu’à 2 parents ou grands-parents vivant à Singapour\n55 ans et plus avec revenu ≤ S$8,000 (ou handicap ; ≥ S$2k de soutien si non cohabitant)',
+        not_allowed:
+          'Plus de 2 personnes à charge ou parents vivant à l’étranger\nDéclarer le même parent deux fois sans partage',
       },
       sg_disabled_siblings: {
         title: 'Allègement frère/sœur (handicap)',
         info: 'S$5,500 par frère, sœur, beau-frère ou belle-sœur en situation de handicap physique ou mental résidant à Singapour que vous prenez en charge. S’ils ne vivent pas avec vous, vous devez avoir dépensé au moins S$2,000 pour eux.',
+        allowed:
+          'Soutien d’un frère, d’une sœur ou d’un beau-frère/belle-sœur handicapé vivant à Singapour\nDépense minimale de S$2,000 s’ils ne vivent pas avec vous',
+        not_allowed:
+          'Fratrie vivant hors de Singapour\nDemande si un autre membre de la famille l’a déjà déclaré',
       },
       sg_nsman: {
         title: 'Allègement NSman',
         info: 'Accordé automatiquement par l’IRAS à partir des dossiers MINDEF, SPF ou SCDF : S$1,500 à S$5,000 pour NSman (soi-même), ou S$750 pour conjoint ou parent de NSman (le montant le plus élevé s’applique).',
+        allowed:
+          'Accordé automatiquement selon les registres MINDEF, SPF ou SCDF\nS$1,500-S$5,000 (soi-même) ou S$750 (épouse/parent citoyen de Singapour)',
+        not_allowed:
+          'Cumuler NSman (soi-même) avec l’allègement NSman épouse ou parent\nÉpouses ou parents non citoyens de Singapour',
       },
       sg_cpf_employee: {
         title: 'CPF (salarié)',
         info: 'Cotisations CPF obligatoires du salarié sur les salaires ordinaires et additionnels jusqu’au plafond salarial légal CPF (S$102,000 par an). Inclus automatiquement si votre employeur participe à AIS.',
         examples: 'IR8A · Relevé CPF · Fiches de paie',
+        allowed:
+          'CPF salariale obligatoire sur Ordinary & Additional Wages\nJusqu’au plafond annuel de S$102,000 (inclus automatiquement via AIS)',
+        not_allowed:
+          'Cotisations CPF de l’employeur\nVersements CPF volontaires (à déclarer sous Versement en espèces CPF)',
       },
       sg_cpf_self_employed: {
         title: 'CPF et MediSave (indépendant)',
         info: 'Allègement intégral sur les cotisations MediSave obligatoires, plus les cotisations CPF volontaires plafonnées au plus bas des montants suivants : cotisations réelles, 37% du Net Trade Income ou S$37,740.',
         examples: 'Relevé CPF · Paiement MediSave',
+        allowed:
+          'Cotisations MediSave obligatoires\nCotisations CPF volontaires jusqu’à 37% du revenu commercial net (max S$37,740)',
+        not_allowed:
+          'Cotisations CPF au-delà du plafond annuel de S$37,740\nCotisations versées pour une autre personne',
       },
       sg_cpf_topup_self: {
         title: 'Versement en espèces CPF (soi-même)',
         info: 'Versements en espèces sur votre propre compte Special, Retirement ou MediSave avant le 31 décembre, jusqu’à S$8,000. Les versements abondés par MRSS ou MMSS ne sont pas éligibles.',
         examples: 'Versement RSTU · Versement MediSave',
+        allowed:
+          'Versements en espèces sur votre propre compte Special, Retirement ou MediSave\nEffectués avant le 31 décembre (jusqu’à S$8,000)',
+        not_allowed:
+          'Versements abondés par MRSS ou MMSS\nTransferts CPF vers CPF ou versements dépassant le Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Versement en espèces CPF (famille)',
         info: 'Versements en espèces pour des parents, grands-parents, beaux-parents, grands-parents par alliance, conjoint ou frères et sœurs avant le 31 décembre, jusqu’à S$8,000. Le revenu du conjoint ou du frère/de la sœur doit être de S$8,000 ou moins (sauf handicap). Les versements abondés MRSS/MMSS ne sont pas éligibles.',
         examples: 'Versement RA parents · Versement MediSave famille',
+        allowed:
+          'Versements en espèces pour parents, grands-parents, conjoint ou fratrie avant le 31 déc.\nRevenu du conjoint ou de la fratrie ≤ S$8,000 (sauf handicap)',
+        not_allowed:
+          'Versements abondés par MRSS ou MMSS\nVersements sur le CPF des enfants ou pour un conjoint gagnant plus de S$8,000',
       },
       sg_srs: {
         title: 'Cotisations SRS',
         info: 'Cotisations volontaires sur votre compte Supplementary Retirement Scheme (DBS, OCBC ou UOB) effectuées avant le 31 décembre. Plafonné à S$15,300 pour les citoyens et PR, ou S$35,700 pour les étrangers.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Cotisations volontaires sur votre compte SRS chez DBS, OCBC ou UOB\nEffectuées avant le 31 décembre (S$15,300 citoyen/PR ; S$35,700 étranger)',
+        not_allowed:
+          'Cotisations effectuées après le 31 décembre\nPlacements achetés dans le SRS (seul le dépôt en espèces compte)',
       },
       sg_life_insurance: {
         title: 'Assurance vie',
         info: 'Primes payées sur votre propre contrat d’assurance vie ou celui de votre conjoint, uniquement si votre CPF obligatoire de salarié ou d’indépendant est inférieur à S$5,000. Plafonné au plus bas de S$5,000 moins le CPF, 7% de la valeur assurée ou les primes payées.',
         examples: 'Assurance temporaire décès · Assurance vie entière',
+        allowed:
+          'Primes d’assurance-vie pour vous-même ou votre conjoint\nUniquement si votre CPF obligatoire est inférieure à S$5,000',
+        not_allowed:
+          'Personnes ayant S$5,000+ de cotisations CPF obligatoires\nAssurances uniquement médicales, voyage ou accidents',
       },
       sg_employment_expense: {
         title: 'Frais professionnels',
         info: 'Dépenses non remboursées engagées exclusivement pour votre travail, comme les cotisations obligatoires à des ordres professionnels ou les charges supplémentaires liées au télétravail imposé. Les cotisations syndicales ne sont pas éligibles.',
         examples: 'Cotisation professionnelle · Charges télétravail',
+        allowed:
+          'Frais non remboursés engagés exclusivement pour le travail\nCotisations professionnelles obligatoires et surcoûts télétravail',
+        not_allowed:
+          'Trajets domicile-travail, repas, tenues professionnelles ou cotisations syndicales\nFrais d’équipement ou dépenses remboursées par l’employeur',
       },
       sg_rental_expense: {
         title: 'Dépenses locatives',
         info: 'Déduisez les dépenses locatives forfaitaires de 15% d’IRAS plus les intérêts hypothécaires réels, ou déduisez les dépenses réelles admises (taxe foncière, assurance incendie, réparations, frais d’agence et intérêts hypothécaires).',
         examples: 'Intérêts hypothécaires · Taxe foncière · Réparations · Frais d’agence',
+        allowed:
+          'Forfait IRAS de 15% de frais plus intérêts hypothécaires réels\nOu taxe foncière, assurance incendie, réparations, frais d’agence et intérêts réels',
+        not_allowed:
+          'Rénovation initiale, mobilier ou frais de première mise en location\nAméliorations en capital ou frais pendant que vous habitez le bien',
       },
       sg_donations: {
         title: 'Dons (déduction à 250%)',
         info: 'Les dons en espèces aux Institutions of a Public Character (IPC) agréées ou au gouvernement de Singapour donnent une déduction fiscale de 250% (2,5x votre don) et ne comptent pas dans le plafond d’allègement de S$80,000. L’excédent est reportable jusqu’à 5 ans.',
         examples: 'IPC agréé · Community Chest · Association vérifiée',
+        allowed:
+          'Dons en espèces aux IPC agréés ou au gouvernement de Singapour\nOffre une déduction fiscale de 250%, hors plafond d’allègement de S$80,000',
+        not_allowed:
+          'Associations étrangères ou collectes sans statut IPC\nDons avec contrepartie (ex. billets de concert, tirages au sort)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Votre solde disponible de Parenthood Tax Rebate (PTR) sur myTax Portal (S$5,000 pour le 1er enfant, S$10,000 pour le 2e, S$20,000 à partir du 3e). Réduit votre impôt dollar pour dollar ; le solde inutilisé est reporté.',
         examples: 'Solde PTR sur myTax Portal',
+        allowed:
+          'Solde disponible du Parenthood Tax Rebate (PTR) sur myTax Portal\nS$5k (1er), S$10k (2e), S$20k (3e+) pour enfants citoyens de Singapour',
+        not_allowed:
+          'Enfants non citoyens de Singapour\nRemboursements en espèces (le solde inutilisé est reporté sur les années suivantes)',
       },
     },
     more_reliefs: 'Plus d’allègements ({{count}})',

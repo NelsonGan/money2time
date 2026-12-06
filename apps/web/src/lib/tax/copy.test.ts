@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import { OUTPUT, renderTaxCopy } from "../../../scripts/sync-tax-copy.mjs";
-import { taxLineTitle, taxSectionName } from "./copy.ts";
+import { taxGroupGuide, taxLineGuide, taxLineTitle, taxSectionName, taxSectionNote } from "./copy.ts";
 import { taxCountryRules } from "./engine.ts";
 
 test("the tax line titles are the app's: run `node scripts/sync-tax-copy.mjs` when this fails", async () => {
@@ -31,8 +31,17 @@ test("every line the rules can give has an English title", () => {
     zakat: true,
   };
   for (const { year } of rules.years) {
-    for (const line of rules.rules(year, everything)!.lines) {
+    const yearRules = rules.rules(year, everything)!;
+    for (const line of yearRules.lines) {
       assert.notEqual(taxLineTitle(line, "en"), line.key, `YA${year} ${line.key}`);
+      const guide = taxLineGuide(line, "en");
+      assert.ok(guide.allowed.length > 0, `YA${year} ${line.key} allowed`);
+      assert.ok(guide.notAllowed.length > 0, `YA${year} ${line.key} notAllowed`);
+    }
+    for (const group of yearRules.groups) {
+      const guide = taxGroupGuide(group.key, "en");
+      assert.ok(guide.allowed.length > 0, `YA${year} group ${group.key} allowed`);
+      assert.ok(guide.notAllowed.length > 0, `YA${year} group ${group.key} notAllowed`);
     }
   }
   const sg = taxCountryRules("SG")!;
@@ -58,9 +67,14 @@ test("every line the rules can give has an English title", () => {
   for (const { year } of sg.years) {
     for (const line of sg.rules(year, sgEverything)!.lines) {
       assert.notEqual(taxLineTitle(line, "en"), line.key, `SG ${sg.yearLabel(year)} ${line.key}`);
+      const guide = taxLineGuide(line, "en");
+      assert.ok(guide.allowed.length > 0, `SG ${sg.yearLabel(year)} ${line.key} allowed`);
+      assert.ok(guide.notAllowed.length > 0, `SG ${sg.yearLabel(year)} ${line.key} notAllowed`);
     }
   }
   assert.equal(taxSectionName("sg_adjustments", "en"), "Donations & rebates");
+  assert.ok(taxSectionNote("spending", "en").length > 0);
+  assert.ok(taxSectionNote("sg_adjustments", "en").length > 0);
 });
 
 test("a regional locale reads its language's titles, and an unknown one English", () => {

@@ -1616,7 +1616,10 @@
       "disclaimer": "Hanya perkiraan, berdasarkan aturan LHDN yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.",
       "disclaimerSg": "Hanya perkiraan, berdasarkan aturan IRAS yang dipublikasikan. Keringanan Pajak tidak melaporkan untuk Anda dan bukan pengganti saran profesional.",
       "filed": "Dilaporkan",
-      "filedOn": "Dilaporkan pada {date}"
+      "filedOn": "Dilaporkan pada {date}",
+      "whatCounts": "Yang termasuk",
+      "allowed": "Diperbolehkan",
+      "notAllowed": "Tidak diperbolehkan"
     },
     "splits": {
       "emptyTitle": "Tidak ada tagihan patungan",

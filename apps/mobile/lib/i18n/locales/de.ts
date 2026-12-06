@@ -3604,6 +3604,16 @@ const de = {
       adjustments: 'Spenden & Zakat',
       sg_adjustments: 'Spenden & Steuerrabatte',
     },
+    section_note: {
+      spending:
+        'Belege aufbewahren: tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.',
+      statements: 'Nutze Jahresabrechnungen oder Gehaltszettel: keine Belege nötig.',
+      business: 'Rechnungen und Belege aufbewahren; Privat- und Kapitalausgaben zählen nicht.',
+      adjustments:
+        'Offizielle Belege erforderlich: mindert das steuerpflichtige Einkommen oder die Steuer.',
+      sg_adjustments: 'Anerkannte IPC-Spenden (250 % Abzug) und Parenthood Tax Rebate (PTR).',
+      automatic: 'Wird aus deinen Profilangaben angewendet: nichts hinzuzufügen.',
+    },
     automatic_badge: 'Automatisch',
     full_badge: 'Voll',
     add: 'Hinzufügen',
@@ -3647,6 +3657,9 @@ const de = {
         'Alle zwei Jahre einmal absetzbar. Lass es aus, wenn du es letztes Jahr geltend gemacht hast.',
       once_in_window: 'Einiges davon ist nur einmal innerhalb weniger Jahre absetzbar.',
       three_years: 'Drei Jahre in Folge ab dem ersten Jahr, in dem du Zinsen zahlst.',
+      guide_title: 'Was zählt',
+      allowed_label: 'Zulässig',
+      not_allowed_label: 'Nicht zulässig',
     },
     picker: {
       title: 'Zu {{line}} hinzufügen',
@@ -3935,343 +3948,622 @@ const de = {
       medical: {
         title: 'Medizin',
         info: 'Diese medizinischen Erleichterungen teilen sich eine Grenze von {{cap}}. Jede hat darin zusätzlich ihre eigene Grenze.',
+        allowed:
+          'Schwere Krankheiten & Kinderwunschbehandlungen\nNPRA-registrierte Impfungen & Zahnbehandlungen\nKomplett-Check-ups, psychische Gesundheit & Lernstörungen bei Kindern',
+        not_allowed:
+          'Kosmetische Eingriffe oder Zahnaufhellung\nNormale Arztbesuche bei leichten Erkältungen\nRezeptfreie Nahrungsergänzungsmittel oder Vitamine',
       },
       epf_life: {
         title: 'EPF & Lebensversicherung',
         info: 'EPF und Lebensversicherung oder Takaful teilen sich eine Grenze von {{cap}}, jeweils mit eigener Grenze darin.',
+        allowed:
+          'Pflicht- und freiwillige EPF-Beiträge\nLebensversicherungs- oder Familien-Takaful-Prämien\nFreiwillige EPF-Einzahlungen im Rahmen des Lebensversicherungslimits',
+        not_allowed:
+          'Arbeitgeberanteil der EPF-Beiträge\nReine Kranken- oder reine Anlagepolicen\nPrämien für Eltern oder Geschwister',
       },
       education: {
         title: 'Bildung',
         info: 'Studiengebühren und Kurse teilen sich eine Grenze von {{cap}}.',
+        allowed:
+          'Anerkannte Hochschul- & Fachgebühren (selbst)\nVon der JPK anerkannte Weiterbildungs- & TVET-Programme\nAnerkannte Kurse (ab YA2027 inkl. Nachhilfe für Kinder)',
+        not_allowed:
+          'Nicht anerkannte Einrichtungen oder Hobbyvereine\nBücher, Laptops oder Prüfungsreisekosten\nVom Arbeitgeber erstattete Kursgebühren',
       },
       sports: {
         title: 'Sport',
         info: 'Sportausgaben teilen sich eine Grenze von {{cap}}.',
+        allowed:
+          'Sportausrüstung, Fitnessstudio-Mitgliedschaften & Coaching\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
+        not_allowed:
+          'Freizeit-Sportkleidung oder Alltagskleidung\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Freizeitveranstaltungen',
       },
       parents: {
         title: 'Eltern',
         info: 'Medizin- und Pflegekosten deiner Eltern teilen sich eine Grenze von {{cap}}. Vorsorge und Impfungen zählen darin bis zu ihrer eigenen Grenze.',
+        allowed:
+          'Medizinische & zahnärztliche Behandlung der Eltern in Malaysia\nPflegekraft, Pflegeheim & Kosten für besonderen Pflegebedarf\nKomplette Vorsorgeuntersuchungen & Impfungen',
+        not_allowed:
+          'Behandlung oder Pflege außerhalb Malaysias\nAllgemeine Lebenshaltungskosten oder Taschengeld\nVitamine, Nahrungsergänzungsmittel oder Brillen',
       },
     },
     lines: {
       individual: {
         title: 'Person',
         info: 'Das bekommt jede ansässige Person. Du musst nichts geltend machen.',
+        allowed:
+          'Steuerlich Ansässige in Malaysia (182+ Tage in Malaysia)\nWird automatisch einmal pro Steuererklärung angewendet',
+        not_allowed: 'Nichtansässige (pauschal 30 % Steuer ohne Freibeträge)',
       },
       disabled_self: {
         title: 'Person mit Behinderung',
         info: 'Für Personen, die bei JKM als OKU registriert sind. Bewahre deine OKU-Karte auf.',
+        allowed:
+          'Bei JKM als OKU registrierte Personen\nZusätzlich zum persönlichen Grundfreibetrag',
+        not_allowed: 'Nicht registrierte Beeinträchtigungen ohne JKM-OKU-Ausweis',
       },
       spouse: {
         title: 'Ehepartner',
         info: 'Für einen Partner ohne Einkommen oder bei gemeinsamer Veranlagung. Nicht, wenn dein Partner im Ausland über RM4,000 verdient hat (außer dein Partner ist behindert).',
+        allowed:
+          'Rechtmäßig verheirateter Ehepartner ohne Einkommen\nEhepartner bei gemeinsamer Veranlagung',
+        not_allowed:
+          'Ehepartner mit über RM4.000 Auslandseinkommen (außer bei Behinderung)\nUnverheiratete Partner oder getrennt veranlagter berufstätiger Ehepartner',
       },
       alimony: {
         title: 'Unterhalt an die frühere Ehefrau',
         info: 'Was du aufgrund einer förmlichen Vereinbarung oder eines Gerichtsbeschlusses gezahlt hast. Teilt sich eine Grenze mit der Erleichterung für den Ehepartner und zählt daher nur, wenn du diese nicht geltend machst.',
         examples: 'Gerichtsbeschluss · Scheidungsvereinbarung',
+        allowed:
+          'Zahlungen an eine Ex-Ehefrau aufgrund eines Gerichtsurteils\nZahlungen gemäß einer formellen Scheidungsvereinbarung',
+        not_allowed:
+          'Freiwillige Zahlungen ohne formelle Vereinbarung\nGleichzeitige Geltendmachung mit dem Ehepartner-Freibetrag',
       },
       disabled_spouse: {
         title: 'Ehepartner mit Behinderung',
         info: 'Zusätzlich zur Erleichterung für den Ehepartner, wenn dieser bei JKM als OKU registriert ist.',
+        allowed: 'Bei JKM als OKU registrierter Ehepartner\nZusätzlich zum Ehepartner-Freibetrag',
+        not_allowed:
+          'Nicht registrierte Behinderungen ohne JKM-OKU-Ausweis\nGeltendmachung ohne Anspruch auf den Ehepartner-Freibetrag',
       },
       children: {
         title: 'Kinder',
         info: 'Ein Betrag pro Kind, je nach Alter, Ausbildung und Behinderung. Jedes Kind wird von einem Elternteil geltend gemacht, oder je zur Hälfte, wenn getrennte Eltern die Kosten teilen.',
+        allowed:
+          'Unverheiratete Kinder unter 18 Jahren\n18+ im Vollzeit-Vorstudium, Diplom- oder Hochschulstudium\nKinder mit Behinderung (jedes Alter, höherer Satz im Studium)',
+        not_allowed:
+          'Verheiratete Kinder oder Kinder mit Einkommen über dem Freibetrag\nBeide Eltern beanspruchen den vollen Freibetrag für dasselbe Kind',
       },
       epf: {
         title: 'EPF',
         info: 'Deine EPF-Beiträge, Pflicht oder freiwillig, aus deinem EPF-Auszug oder EA form. Teilt sich eine Grenze mit der Lebensversicherung.',
         examples: 'EA form · EPF-Auszug · i-Saraan',
+        allowed:
+          'Pflicht-Arbeitnehmer-EPF laut EA-Formular\nFreiwillige EPF-Beiträge (z. B. i-Saraan, Eigenbeiträge)',
+        not_allowed: 'Arbeitgeberanteil am EPF\nBeiträge, die für jemand anderen gezahlt wurden',
       },
       life_insurance: {
         title: 'Lebensversicherung & Takaful',
         info: 'Beiträge für eine Lebensversicherung oder Familien-Takaful für dich, deinen Partner oder dein Kind, und freiwillige EPF-Einzahlungen über die Grenze der EPF-Zeile hinaus. Teilt sich eine Grenze mit EPF.',
         examples: 'Lebenspolice · Familien-Takaful · Freiwillige EPF-Einzahlung',
+        allowed:
+          'Lebensversicherungs- oder Familien-Takaful-Prämien (selbst, Ehepartner, Kind)\nFreiwillige EPF-Einzahlungen über dem EPF-Limit',
+        not_allowed: 'Reine Kranken- oder Reiseversicherungen\nPolicen für Eltern oder Geschwister',
       },
       prs: {
         title: 'Private Altersvorsorge',
         info: 'Beiträge zu einem anerkannten PRS oder einer aufgeschobenen Rente, aus dem Jahresauszug deines Anbieters.',
         examples: 'PRS · Aufgeschobene Rente',
+        allowed:
+          'Beiträge zu einem anerkannten Private Retirement Scheme (PRS)\nAnerkannte Prämien für aufgeschobene Rentenversicherungen',
+        not_allowed: 'Investmentfonds, Aktien oder Festgelder\nNicht anerkannte private Sparpläne',
       },
       edu_med_insurance: {
         title: 'Ausbildungs- & Krankenversicherung',
         info: 'Beiträge für eine Ausbildungs- oder Krankenversicherung für dich, deinen Partner oder dein Kind. Reiseversicherungen zählen nicht.',
         examples: 'Krankenkarte · Ausbildungspolice',
+        allowed:
+          'Kranken- & Gesundheitsversicherung (Medical Card)\nAusbildungsversicherung für dich, Ehepartner oder Kind',
+        not_allowed:
+          'Reise-, Kfz-, Hausrat- oder private Unfallversicherung\nPolicen für Eltern oder Geschwister',
       },
       socso: {
         title: 'SOCSO & EIS',
         info: 'Deine SOCSO- (PERKESO) und EIS-Beiträge, auf deinem EA form oder den Gehaltsabrechnungen.',
         examples: 'EA form · Gehaltsabrechnungen',
+        allowed:
+          'Arbeitnehmerbeiträge zu SOCSO (PERKESO)\nBeiträge zum Employment Insurance System (EIS)',
+        not_allowed: 'Arbeitgeberanteil an SOCSO oder EIS\nSäumniszuschläge oder fremde Abzüge',
       },
       lindung: {
         title: 'Freiwillige PERKESO LINDUNG',
         info: 'Beiträge zu einem freiwilligen PERKESO-LINDUNG-Programm, zusätzlich zu SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Freiwillige Beiträge zu PERKESO LINDUNG 24 Jam\nFreiwillige Beiträge zum Programm LINDUNG Kendiri',
+        not_allowed:
+          'Reguläre SOCSO-Pflichtbeiträge (unter SOCSO & EIS angeben)\nPrivate Unfallversicherungen',
       },
       sspn: {
         title: 'SSPN-Sparen',
         info: 'Nettoeinzahlungen in SSPN für die Ausbildung deines Kindes: Einzahlungen im Jahr abzüglich Abhebungen. Abhebungen für die Hochschulbildung deines Kindes zählen nicht. Nur der Einzahler macht es geltend.',
         examples: 'SSPN-Auszug',
+        allowed:
+          'Jährliche Nettoeinzahlungen in SSPN für dein Kind\nAbhebungen für die Hochschulbildung werden nicht abgezogen',
+        not_allowed:
+          'Abgehobene Einzahlungen für nicht-bildungsbezogene Zwecke\nGeltendmachung, wenn du nicht der Kontoeinzahler bist',
       },
       medical_serious: {
         title: 'Schwere Krankheit',
         info: 'Behandlung einer schweren Krankheit bei dir, deinem Partner oder deinem Kind, mit ärztlicher Bescheinigung. Die medizinischen Erleichterungen teilen sich eine Grenze.',
         examples: 'Krebs · Herzkrankheit · Nierenversagen · Schlaganfall',
+        allowed:
+          'Ärztlich bescheinigte schwere Krankheiten (Krebs, Herz, Nieren, Schlaganfall)\nKrankenhausaufenthalt, Operation & Facharztmedikamente (selbst, Ehepartner, Kind)',
+        not_allowed:
+          'Normale Arztbesuche bei leichten Erkrankungen\nVitamine, Nahrungsergänzungsmittel oder Schönheits-OPs\nBereits von Versicherung oder Arbeitgeber erstattete Beträge',
       },
       fertility: {
         title: 'Kinderwunschbehandlung',
         info: 'Kinderwunschbehandlung für dich oder deinen Partner. Teilt sich die medizinische Grenze.',
         examples: 'IVF · IUI · Beratungen',
+        allowed:
+          'IVF, IUI und fachärztliche Kinderwunschberatungen\nBehandlungen für dich oder deinen rechtmäßig verheirateten Ehepartner',
+        not_allowed:
+          'Behandlungen für unverheiratete Personen\nNicht belegte Präparate oder nicht-medizinische Mittel\nErstattete Behandlungskosten',
       },
       vaccination: {
         title: 'Impfung',
         info: 'Bei der NPRA registrierte Impfstoffe für dich, deinen Partner oder dein Kind. Teilt sich die medizinische Grenze.',
         examples: 'Grippe · HPV · Hepatitis · Pneumokokken',
+        allowed:
+          'NPRA-registrierte Impfstoffe (Grippe, HPV, Hepatitis, Pneumokokken)\nImpfungen für dich, deinen Ehepartner oder dein Kind',
+        not_allowed:
+          'Nicht registrierte Impfstoffe oder andere Injektionen\nImpfungen für Eltern (unter Vorsorge für Eltern angeben)',
       },
       dental: {
         title: 'Zahnarzt',
         info: 'Zahnuntersuchungen und -behandlungen bei einem registrierten Zahnarzt für dich, deinen Partner oder dein Kind. Teilt sich die medizinische Grenze.',
         examples: 'Kontrolle · Zahnreinigung · Füllungen · Zahnspange',
+        allowed:
+          'Zahnkontrollen, Zahnsteinentfernung & Politur\nFüllungen, Extraktionen, Wurzelbehandlungen & Zahnspangen beim zugelassenen Zahnarzt',
+        not_allowed:
+          'Kosmetisches Bleaching, Veneers oder ästhetisches Bonding\nZahnbürsten, Zahnpasta oder Zahnsets für zu Hause',
       },
       checkup: {
         title: 'Vorsorge & psychische Gesundheit',
         info: 'Umfassende Vorsorgeuntersuchungen, Krankheits-Screenings, Selbsttestgeräte und Beratungen zur psychischen Gesundheit. Teilt sich die medizinische Grenze.',
         examples: 'Gesundheits-Screening · Bluttest · Selbsttest · Beratung',
+        allowed:
+          'Komplette medizinische Check-ups & Blut- oder Krankheits-Screenings\nSelbsttest-Kits & psychologische Beratungen bei zugelassenen Fachkräften',
+        not_allowed:
+          'Einzelne Arztbesuche bei leichten Erkältungen\nNicht zertifiziertes Life-Coaching oder Spa-Wellnesspakete',
       },
       learning_disability: {
         title: 'Lernbehinderung (Kind)',
         info: 'Diagnose, Frühförderung und Rehabilitation in Malaysia für ein Kind bis 18 Jahre. Teilt sich die medizinische Grenze.',
         examples: 'Autismus · ADHS · Sprachtherapie · Ergotherapie',
+        allowed:
+          'Abklärung & Diagnose in Malaysia für Kinder bis 18 Jahre\nFrühförderung & Therapie (Logopädie, Ergotherapie, Autismus, ADHS)',
+        not_allowed:
+          'Leistungen außerhalb Malaysias oder für Kinder über 18\nReguläres Schulgeld oder nicht zertifizierte Nachhilfe',
       },
       postnatal: {
         title: 'Wochenbettpflege',
         info: 'Wochenbettpflege in einem registrierten Zentrum oder durch eine zugelassene Fachkraft. Teilt sich die medizinische Grenze.',
         examples: 'Wochenbettzentrum · Wochenbettpflege',
+        allowed:
+          'Wochenbettbetreuung in einem registrierten Confinement-Zentrum\nZugelassene Wochenbett-Hauspflege oder Krankenpflege',
+        not_allowed:
+          'Nicht registrierte Babysitter oder Haushaltshilfen\nBabykleidung, Säuglingsnahrung oder allgemeine Einkäufe',
       },
       breastfeeding: {
         title: 'Stillzubehör',
         info: 'Für eine berufstätige Mutter mit einem Kind bis 2 Jahre: Milchpumpe, Kühlakkus, Milchaufbewahrung und Kühltasche. Nicht bei gemeinsamer Veranlagung im Namen deines Mannes.',
         examples: 'Milchpumpe · Kühlakkus · Milchbeutel · Kühltasche',
+        allowed:
+          'Milchpumpen-Set, Kühlakkus, Muttermilchbeutel & Kühltasche\nBerufstätige Mütter mit Kind bis 2 Jahre (einmal alle 2 Jahre)',
+        not_allowed:
+          'Säuglingsnahrung, Fläschchen, Sterilisatoren oder Stillkleidung\nGemeinsame Veranlagung im Namen des Ehemanns',
       },
       breastfeeding_medical: {
         title: 'Stillzubehör',
         info: 'Für ein Kind bis 2 Jahre: Milchpumpe, Kühlakkus, Milchaufbewahrung und Kühltasche. Zählt jedes Jahr, innerhalb der medizinischen Grenze.',
         examples: 'Milchpumpe · Kühlakkus · Milchbeutel · Kühltasche',
+        allowed:
+          'Milchpumpen-Set, Kühlakkus, Muttermilchbeutel & Kühltasche\nFür ein Kind bis 2 Jahre (zählt innerhalb des Medizin-Limits)',
+        not_allowed:
+          'Säuglingsnahrung, Babyflaschen, Sterilisatoren oder Stillkleidung\nAnsprüche für Kinder über 2 Jahre',
       },
       parents_medical: {
         title: 'Medizin & Pflege für Eltern',
         info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte in Malaysia für Eltern oder Großeltern, die hier leben, mit ärztlicher Bescheinigung.',
         examples: 'Behandlung · Pflegekraft · Zahnarzt · Pflegeheim',
+        allowed:
+          'Ärztlich bescheinigte medizinische, zahnärztliche & besondere Pflege in Malaysia\nRegistrierte Pflegekraft oder Pflegeheim für Eltern oder Großeltern',
+        not_allowed:
+          'Behandlung außerhalb Malaysias oder ohne ärztliche Bescheinigung\nAllgemeine Lebenshaltungskosten, Zuwendungen oder Nahrungsergänzungsmittel',
       },
       parents_medical_2027: {
         title: 'Medizin & Pflege für Eltern',
         info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte in Malaysia für Eltern oder Großeltern, die hier leben. Behandlung braucht eine ärztliche Bescheinigung, Pflegekosten nicht.',
         examples: 'Behandlung · Pflegekraft · Zahnarzt · Pflegeheim',
+        allowed:
+          'Medizinische, zahnärztliche & besondere Pflege in Malaysia (ärztlich bescheinigt)\nPflegekraft- oder Pflegeheimkosten (ab YA2027 kein ärztliches Attest nötig)',
+        not_allowed:
+          'Behandlung oder Pflege außerhalb Malaysias\nAllgemeine Lebenshaltungskosten, Zuwendungen oder Nahrungsergänzungsmittel',
       },
       parents_checkup: {
         title: 'Vorsorge & Impfungen für Eltern',
         info: 'Umfassende Vorsorgeuntersuchungen und Impfungen für deine Eltern. Teilt sich die Elterngrenze.',
         examples: 'Gesundheits-Screening · Bluttest · Grippeimpfung',
+        allowed:
+          'Komplette Vorsorgeuntersuchungen & Blut-Screenings für Eltern\nNPRA-registrierte Impfungen für Eltern in Malaysia',
+        not_allowed:
+          'Normale Arztbesuche bei leichten Erkrankungen\nVitamine, Nahrungsergänzungsmittel oder Brillen',
       },
       disability_equipment: {
         title: 'Hilfsmittel bei Behinderung',
         info: 'Grundlegende Hilfsmittel für dich, deinen Partner, dein Kind oder deine Eltern mit Behinderung, die bei JKM registriert sind. Brillen zählen nicht.',
         examples: 'Rollstuhl · Hörgerät · Dialysegerät',
+        allowed:
+          'Rollstühle, Hörgeräte, Prothesen & Dialysegeräte\nFür bei JKM registrierte OKU (selbst, Ehepartner, Kind oder Elternteil)',
+        not_allowed:
+          'Brillen, Kontaktlinsen oder normale Möbel\nHilfsmittel für Personen ohne JKM-OKU-Registrierung',
       },
       education: {
         title: 'Studiengebühren (selbst)',
         info: 'Deine eigenen Gebühren an einer anerkannten Einrichtung für Kurse in Recht, Buchhaltung, islamischen Finanzen, Technik, Berufsbildung, Wissenschaft oder Technologie, oder für einen Master oder PhD in jedem Fach.',
         examples: 'Studium · Master · PhD · Fachkurs',
+        allowed:
+          'Kurse in Recht, Buchhaltung, Islamischer Finanzwirtschaft, Technik, Berufsbildung oder Naturwissenschaften\nJeder Master oder PhD an einer anerkannten Einrichtung (nur selbst)',
+        not_allowed:
+          'Bachelor-Studiengänge in nicht begünstigten Fächern (z. B. Kunst)\nKurse für Ehepartner oder Kinder\nBücher, Laptops oder vom Arbeitgeber bezahlte Gebühren',
       },
       education_2027: {
         title: 'Studiengebühren (selbst)',
         info: 'Deine eigenen Gebühren für jeden anerkannten Kurs, vom Zertifikat bis zum PhD, in jedem Fach.',
         examples: 'Zertifikat · Studium · Master · PhD',
+        allowed:
+          'Jeder anerkannte Kurs vom Zertifikat bis zum PhD in jedem Fachbereich\nDeine eigenen Studiengebühren an einer anerkannten Einrichtung',
+        not_allowed:
+          'Nicht anerkannte Einrichtungen oder Hobbykurse\nBücher, Laptops, Unterkunft oder vom Arbeitgeber bezahlte Gebühren',
       },
       upskilling: {
         title: 'Weiterbildungskurse',
         info: 'Weiterbildungskurse, die von der Abteilung für Kompetenzentwicklung (JPK) anerkannt sind. Teilt sich die Bildungsgrenze.',
         examples: 'JPK-Kurs · Zertifizierung · Workshop',
+        allowed:
+          'Von der JPK anerkannte Weiterbildungs- & Qualifizierungskurse\nOffizielle Kursgebühren & Workshops für dich selbst',
+        not_allowed:
+          'Nicht akkreditierte Online-Videos oder Hobby-Workshops\nVom Arbeitgeber gesponserte oder erstattete Kurse',
       },
       education_tvet: {
         title: 'TVET-Programme',
         info: 'Anerkannte TVET-Programme für dich oder deinen Partner. Teilt sich die Bildungsgrenze.',
         examples: 'Berufszertifikat · Technischer Kurs',
+        allowed:
+          'Anerkannte berufliche und technische TVET-Programme\nBegünstigte Kurse für dich oder deinen Ehepartner',
+        not_allowed:
+          'Nicht anerkannte Workshops oder Kurse für Kinder\nWerkzeuge, Reisekosten oder vom Arbeitgeber erstattete Gebühren',
       },
       education_course: {
         title: 'Kurse & Nachhilfe fürs Kind',
         info: 'Kurse, Schulungen oder Unterricht ohne Bezug zu deinem Job für dich oder deinen Partner, oder Kurse oder Nachhilfe deines Kindes in MINT, Kunst, Sprachen oder Religion. Teilt sich die Bildungsgrenze.',
         examples: 'Kurzkurs · Sprachkurs · Programmierkurs · Nachhilfe',
+        allowed:
+          'Nicht berufsbezogene Kurse für dich oder deinen Ehepartner\nMINT-, Kunst-, Sprach- oder Religionskurse & Nachhilfe für Kinder',
+        not_allowed:
+          'Reguläres Schulgeld (Kinderbetreuung für TASKA/TADIKA nutzen)\nVom Arbeitgeber bezahlte Schulungen oder Privatunterricht ohne Beleg',
       },
       lifestyle: {
         title: 'Lebensstil',
         info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internetrechnungen auf deinen Namen und Kurse zur Selbstentwicklung, die du besuchst.',
         examples: 'Bücher · Handy & Computer · Internet · Kurse',
+        allowed:
+          'Bücher, E-Books, Fachzeitschriften & Magazine\nPrivates Smartphone, Computer oder Tablet\nHeim-Internet auf deinen Namen & Weiterbildungskurse',
+        not_allowed:
+          'Geräte für geschäftliche Nutzung oder Weiterverkauf\nStreaming-Apps (Netflix, Spotify) & Gaming\nHandyhüllen, Zubehör, Reparaturen oder Garantien',
       },
       lifestyle_2027: {
         title: 'Lebensstil',
         info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internet und KI-App-Abos auf deinen Namen, die Adoption eines Haustiers aus einem lizenzierten Tierheim sowie Impfungen oder Kastration eines Haustiers beim Tierarzt.',
         examples: 'Bücher · Handy & Computer · Internet · KI-Apps · Haustiere',
+        allowed:
+          'Bücher, privates Smartphone, Computer oder Tablet & Heim-Internet\nKI-App-Abos auf deinen Namen\nHaustieradoption aus zugelassenem Tierheim, Tierarzt-Impfungen & Kastration',
+        not_allowed:
+          'Geschäftsgeräte, Zubehör oder Reparaturen\nStreaming- & Unterhaltungsabos\nTierfutter, Pflege, Spielzeug oder Kauf beim Züchter',
       },
       sports: {
         title: 'Sport',
         info: 'Sportausrüstung, Miete von Plätzen oder Anlagen, Startgebühren für lizenzierte Wettkämpfe, Fitnessstudio-Mitgliedschaften und Training für dich und deine Familie.',
         examples: 'Fitnessstudio · Platzmiete · Ausrüstung · Rennstartgeld',
+        allowed:
+          'Sportausrüstung, Fitnessstudio-Mitgliedschaften & Sporttraining\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
+        not_allowed:
+          'Freizeit-Sportkleidung, Bademode oder Alltagssneaker\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Spaßläufe oder Events',
       },
       sports_shoes: {
         title: 'Sportschuhe',
         info: 'Sportschuhe für dich oder deine Familie. Teilt sich die Sportgrenze.',
         examples: 'Laufschuhe · Hallenschuhe',
+        allowed:
+          'Laufschuhe, Hallenschuhe & spezielle Sportschuhe\nFür dich, deinen Ehepartner oder dein Kind',
+        not_allowed:
+          'Freizeitsneaker, Lederschuhe oder Sandalen\nSocken, Einlagen oder Alltagsschuhe',
       },
       tourism: {
         title: 'Inlandstourismus',
         info: 'Eintritt zu Attraktionen in Malaysia (Museen, Freizeitparks, Zoos, Nationalparks) und kulturelle oder künstlerische Programme. Hotels und Pauschalreisen zählen nicht.',
         examples: 'Museum · Freizeitpark · Zoo · Nationalpark',
+        allowed:
+          'Eintrittskarten für Attraktionen in Malaysia (Museen, Zoos, Freizeitparks)\nNationalparks & lokale Kultur- oder Kunstveranstaltungen',
+        not_allowed:
+          'Hotels, Resorts, Flüge & Benzin\nEssen, Souvenirs oder Pauschalreisen\nAttraktionen im Ausland',
       },
       childcare: {
         title: 'Kinderbetreuung',
         info: 'Gebühren bei einer registrierten TASKA oder TADIKA für ein Kind bis 6 Jahre, oder einer registrierten Tagesstätte oder Betreuungseinrichtung für ein Kind bis 12 Jahre. Bei getrennter Veranlagung macht nur einer von euch es geltend.',
         examples: 'TASKA · TADIKA · Tagesstätte · Übergangszentrum',
+        allowed:
+          'Gebühren für registrierte TASKA oder TADIKA (Kind bis 6 Jahre)\nGebühren für registrierte Kita oder Hort (Kind bis 12 Jahre)',
+        not_allowed:
+          'Nicht registrierte Babysitter, Nannys oder Haushaltshilfen\nGrundschulgebühren, Uniformen oder Schultransport\nGeltendmachung durch beide Eltern bei getrennter Veranlagung',
       },
       sustainability: {
         title: 'E-Laden & grünes Zuhause',
         info: 'Kauf, Installation oder Miete einer E-Ladestation oder ein Lade-Abo für dein eigenes Auto, ein Kompostierer oder Zerkleinerer für Essensreste und eine Überwachungskamera für zu Hause. Nicht für geschäftliche Nutzung.',
         examples: 'E-Ladestation · Ladetarif · Kompostierer · Heimkamera',
+        allowed:
+          'Kauf, Installation, Miete oder Abo eines privaten E-Auto-Ladegeräts\nHaushalts-Lebensmittelkomposter & Heim-CCTV',
+        not_allowed:
+          'Gewerbliche E-Auto-Ladegeräte & CCTV\nSolaranlagen, Klimaanlagen oder normale Haushaltsgeräte',
       },
       home_loan_interest: {
         title: 'Zinsen für das erste Eigenheim',
         info: 'Für malaysische Staatsbürger: Zinsen auf das Darlehen für dein erstes Eigenheim, gekauft mit einem 2025 bis 2027 unterzeichneten Vertrag. Nicht, wenn du es vermietest. Nimm den Darlehensauszug deiner Bank.',
         examples: 'Darlehensauszug',
+        allowed:
+          'Hypothekenzinsen für das erste Eigenheim (Kaufvertrag/SPA 2025-2027)\nMalaysische Staatsbürger, die selbst darin wohnen (3 Jahre in Folge)',
+        not_allowed:
+          'Tilgungsraten, Stempelsteuer oder Anwaltsgebühren\nZweitwohnsitze, Anlageimmobilien oder vermietete Immobilien',
       },
       business_income: {
         title: 'Gewerbeeinkommen',
         info: 'Was dein Gewerbe oder deine freiberufliche Arbeit dieses Jahr eingebracht hat.',
         examples: 'Umsatz · Kundenzahlungen · Provisionen',
+        allowed:
+          'Verkäufe, Freelance-Rechnungen, Beratungshonorare & Provisionen\nAlle im Jahr erzielten Brutto-Geschäftseinnahmen',
+        not_allowed:
+          'Arbeitsgehalt (unter Einkommen & gezahlte Steuer eintragen)\nPrivate Überweisungen, Kredite oder Kapitaleinlagen',
       },
       business_expense: {
         title: 'Gewerbeausgaben',
         info: 'Kosten, die ausschließlich für das Gewerbe anfallen. Private Ausgaben und Investitionen zählen nicht.',
         examples: 'Material · Software · Werbung · Kurier',
+        allowed:
+          'Ausgaben ausschließlich und vollständig für dein Geschäft\nSoftware, Büromaterial, Werbung, Kurier- & Arbeitsplatzkosten',
+        not_allowed:
+          'Private oder Haushaltsausgaben\nAnlagegüter (stattdessen Abschreibung/Capital Allowance nutzen) & Bußgelder',
       },
       rental_income: {
         title: 'Mieteinnahmen',
         info: 'Die in diesem Jahr erhaltene Miete.',
         examples: 'Monatsmiete',
+        allowed:
+          'Im Jahr erhaltene Monats- & Vorausmieten\nKurzzeit-Mieteinnahmen aus deiner Immobilie',
+        not_allowed: 'Rückzahlbare Miet- & Nebenkostenkautionen\nErlöse aus Immobilienverkäufen',
       },
       rental_expense: {
         title: 'Mietausgaben',
         info: 'Grundsteuer, Bodenrente, Feuerversicherung, Darlehenszinsen, Reparaturen und Kosten für das Einziehen der Miete. Kosten der Erstvermietung und Renovierungen zählen nicht.',
         examples: 'Grundsteuer · Bodenrente · Versicherung · Reparaturen',
+        allowed:
+          'Grundsteuer, Erbpacht (Quit Rent), Feuerversicherung & Kreditzinsen\nReparaturen, Wartung & Mieteinzugskosten',
+        not_allowed:
+          'Renovierungen, Aufwertungen oder Kauf neuer Möbel\nMakler- & Rechtskosten für die Erstvermietung',
       },
       donations: {
         title: 'Spenden an anerkannte Stellen',
         info: 'Spenden an anerkannte Wohltätigkeitsorganisationen, anerkannte Sport- oder nationale Projekte und Wakaf, mit offizieller Quittung. Zusammen zählen sie bis zu 10% deines Einkommens.',
         examples: 'Anerkannte Wohltätigkeit · Wakaf · Sportverband',
+        allowed:
+          'Geldspenden an von der LHDN anerkannte Wohltätigkeitsorganisationen (s44(6)-Beleg)\nAnerkannte Sport-, Nationalprojekte & Wakaf (bis zu 10 % des Einkommens)',
+        not_allowed:
+          'Crowdfunding, informelle Spendenaufrufe oder nicht anerkannte Organisationen\nSachspenden (Kleidung, Lebensmittel) oder Spenden ohne offiziellen Beleg',
       },
       donations_government: {
         title: 'Spenden an den Staat',
         info: 'Geldspenden an die Bundesregierung, eine Landesregierung oder eine lokale Behörde, mit offizieller Quittung. Sie zählen in voller Höhe.',
         examples: 'Staatsfonds · Landesfonds · Gemeinderat',
+        allowed:
+          'Geldspenden an die Bundes- oder Landesregierung\nGeldspenden an eine Kommunalbehörde mit offiziellem Beleg',
+        not_allowed:
+          'Steuern, Bußgelder, Abgabenbescheide oder gesetzliche Gebühren\nSpenden an politische Parteien oder unbelegte Zuwendungen',
       },
       zakat: {
         title: 'Zakat & Fitrah',
         info: 'In diesem Jahr gezahlte Zakat und Fitrah mindern direkt deine Steuer, höchstens bis zur Steuer.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat & Fitrah an eine offizielle Religionsbehörde\nWird Ringgit für Ringgit auf deine Steuerschuld angerechnet',
+        not_allowed:
+          'Informelle Spenden (Sadaqah) ohne offiziellen Zakat-Beleg\nErstattungen über deine tatsächliche Steuerschuld hinaus',
       },
       sg_earned_income: {
         title: 'Erwerbseinkommen',
         info: 'Automatische Erleichterung auf Erwerbseinkommen (Anstellung oder Gewerbe), nach Alter und Behinderung. Begrenzt auf dein Erwerbseinkommen.',
+        allowed:
+          'Steuerlich Ansässige in Singapur mit Arbeits- oder Gewerbeeinkommen\nHöherer Satz ab 55+, 60+ oder bei Behinderung (begrenzt auf Erwerbseinkommen)',
+        not_allowed:
+          'Nichtansässige oder rein passive Einkünfte (Miete, Zinsen)\nBeträge über deinem tatsächlichen Netto-Erwerbseinkommen',
       },
       sg_spouse: {
         title: 'Ehepartner',
         info: 'Für die Unterstützung eines rechtlich verheirateten Ehepartners, dessen Jahreseinkommen S$8,000 nicht überstieg.',
+        allowed:
+          'Rechtmäßig verheirateter Ehepartner, der bei dir lebt oder von dir unterhalten wird\nJahreseinkommen des Ehepartners höchstens S$8.000',
+        not_allowed:
+          'Ehepartner mit Jahreseinkommen über S$8.000\nLebensgefährten oder ehemalige Ehepartner',
       },
       sg_spouse_disabled: {
         title: 'Ehepartner (Behinderung)',
         info: 'Für die Unterstützung eines körperlich oder geistig behinderten Ehepartners. Es gilt keine Einkommensgrenze.',
+        allowed:
+          'Rechtmäßig verheirateter Ehepartner mit körperlicher oder geistiger Behinderung\nKeine Einkommensgrenze für den Ehepartner',
+        not_allowed: 'Unverheiratete Partner oder gleichzeitiger regulärer Ehepartner-Freibetrag',
       },
       sg_children: {
         title: 'Berechtigte & behinderte Kinder',
         info: 'S$4,000 je berechtigtem Kind (unverheiratet, unter 16 oder im Vollzeitstudium, Einkommen S$8,000 oder weniger) und S$7,500 je Kind mit Behinderung. Kann mit dem Ehepartner geteilt werden.',
+        allowed:
+          'Unverheiratetes Kind unter 16 oder im Vollzeitstudium (Einkommen ≤ S$8.000)\nHöherer Satz von S$7.500 für unverheiratetes Kind mit Behinderung',
+        not_allowed:
+          'Verheiratete Kinder oder berufstätige Kinder mit Einkommen über S$8.000\nÜber S$50.000 pro Kind zusammen mit WMCR',
       },
       sg_wmcr: {
         title: 'Erleichterung für berufstätige Mütter',
         info: 'Fester Betrag für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert ab 1. Jan. 2024: S$8,000 (1.), S$10,000 (2.) und S$12,000 (3.+). Die gesamte WMCR ist auf 100% deines Erwerbseinkommens begrenzt, und QCR/HCR plus WMCR auf S$50,000 pro Kind.',
+        allowed:
+          'Verheiratete, geschiedene oder verwitwete berufstätige Mütter\nFestbetrag S$8k / S$10k / S$12k für Kinder mit Singapur-Staatsbürgerschaft ab Jahrgang 2024',
+        not_allowed:
+          'Ledige Mütter, Väter oder Kinder ohne Singapur-Staatsbürgerschaft\nRein passive Einkünfte ohne Erwerbseinkommen',
       },
       sg_wmcr_percent: {
         title: 'Erleichterung für berufstätige Mütter',
         info: 'Prozentsatz deines Erwerbseinkommens für Kinder mit singapurischer Staatsbürgerschaft, geboren oder adoptiert vor dem 1. Jan. 2024: 15% (1.), 20% (2.), 25% (3.+), insgesamt bis zu 100% und S$50,000 je Kind zusammen mit QCR/HCR. Trage dein Einkommen zur Berechnung ein.',
+        allowed:
+          'Verheiratete, geschiedene oder verwitwete berufstätige Mütter\n15 % / 20 % / 25 % des Erwerbseinkommens für SC-Kinder vor 2024',
+        not_allowed:
+          'Ledige Mütter, Väter oder Kinder ohne Singapur-Staatsbürgerschaft\nGesamte WMCR über 100 % des Erwerbseinkommens',
       },
       sg_wmcr_mixed: {
         title: 'Erleichterung für berufstätige Mütter',
         info: 'Kombiniert prozentuale Erleichterung (15% / 20% / 25% des Erwerbseinkommens) für vor 2024 geborene singapurische Kinder mit fester Erleichterung (S$8,000 / S$10,000 / S$12,000) für ab 2024 geborene Kinder. Insgesamt begrenzt auf 100% deines Erwerbseinkommens sowie S$50,000 pro Kind mit QCR/HCR.',
+        allowed:
+          'Berufstätige Mütter mit SC-Kindern sowohl vor als auch ab 2024\nKombiniert prozentuale (vor 2024) und feste Dollar-Stufen (ab 2024)',
+        not_allowed:
+          'Ledige Mütter, Väter oder Kinder ohne Singapur-Staatsbürgerschaft\nÜber 100 % des Erwerbseinkommens oder S$50k pro Kind mit QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Betreuung durch Großeltern',
         info: 'S$3,000 für berufstätige Mütter, deren Eltern, Großeltern, Schwiegereltern oder Großeltern des Partners in Singapur ein singapurisches Kind bis 12 Jahre (oder mit Behinderung) betreuen und höchstens S$8,000 verdient haben.',
+        allowed:
+          'Berufstätige Mutter, deren Eltern oder Großeltern in Singapur das Kind betreuen\nSC-Kind bis 12 Jahre (oder mit Behinderung); Einkommen der Betreuungsperson ≤ S$8.000',
+        not_allowed:
+          'Betreuungsperson im Ausland oder mit Einkommen über S$8.000\nAnspruch für mehr als eine Betreuungsperson oder ein Nicht-SC-Kind',
       },
       sg_parents: {
         title: 'Eltern-Erleichterung',
         info: 'Für die Unterstützung von bis zu 2 berechtigten Eltern, Schwiegereltern, Großeltern oder Großeltern des Partners in Singapur (S$9,000 / S$5,500, oder S$14,000 / S$10,000 bei Behinderung).',
+        allowed:
+          'Unterstützung von bis zu 2 in Singapur lebenden Eltern oder Großeltern\nAlter 55+ mit Einkommen ≤ S$8.000 (oder behindert; ≥ S$2k Ausgaben bei getrenntem Wohnen)',
+        not_allowed:
+          'Mehr als 2 Angehörige oder im Ausland lebende Eltern\nDoppelte Geltendmachung desselben Elternteils ohne Aufteilung',
       },
       sg_disabled_siblings: {
         title: 'Geschwister-Erleichterung (Behinderung)',
         info: 'S$5,500 für jedes körperlich oder geistig behinderte Geschwisterkind oder angeheiratete Geschwisterkind in Singapur, das du unterstützt. Wenn es nicht bei dir wohnt, musst du mindestens S$2,000 für den Unterhalt aufgewendet haben.',
+        allowed:
+          'Unterstützung eines in Singapur lebenden Geschwisters oder Schwagers/Schwägerin mit Behinderung\nMindestens S$2.000 Ausgaben erforderlich, wenn nicht im selben Haushalt',
+        not_allowed:
+          'Geschwister mit Wohnsitz außerhalb Singapurs\nGeltendmachung, wenn ein anderes Familienmitglied sie bereits angegeben hat',
       },
       sg_nsman: {
         title: 'NSman-Erleichterung',
         info: 'Wird von IRAS automatisch aus Daten von MINDEF, SPF oder SCDF gewährt: S$1,500 bis S$5,000 für NSman selbst, oder S$750 für NSman-Ehefrau oder -Elternteil (es gilt der höhere Betrag).',
+        allowed:
+          'Automatisch anhand von MINDEF-, SPF- oder SCDF-Daten gewährt\nS$1.500-S$5.000 (selbst) oder S$750 (SC-Ehefrau/Elternteil)',
+        not_allowed:
+          'Kombination von NSman-Selbst- mit NSman-Ehefrau- oder Eltern-Freibetrag\nEhefrauen oder Eltern ohne Singapur-Staatsbürgerschaft',
       },
       sg_cpf_employee: {
         title: 'CPF (Arbeitnehmer)',
         info: 'Pflichtbeiträge der Arbeitnehmer zum CPF auf reguläre und zusätzliche Bezüge bis zur gesetzlichen CPF-Gehaltsobergrenze (S$102,000 pro Jahr). Automatisch enthalten, wenn dein Arbeitgeber an AIS teilnimmt.',
         examples: 'IR8A · CPF-Auszug · Gehaltsabrechnungen',
+        allowed:
+          'Pflicht-Arbeitnehmer-CPF auf reguläres & zusätzliches Gehalt\nBis zur Jahresgehaltsgrenze von S$102.000 (automatisch über AIS erfasst)',
+        not_allowed:
+          'Arbeitgeber-CPF-Beiträge\nFreiwillige CPF-Einzahlungen (unter CPF-Bareinzahlung angeben)',
       },
       sg_cpf_self_employed: {
         title: 'CPF & MediSave (Selbstständige)',
         info: 'Volle Erleichterung auf Pflichtbeiträge zu MediSave sowie freiwillige CPF-Beiträge bis zum niedrigsten Wert aus tatsächlichen Beiträgen, 37% des Nettogewerbeeinkommens oder S$37,740.',
         examples: 'CPF-Auszug · MediSave-Zahlung',
+        allowed:
+          'Pflichtbeiträge zu MediSave\nFreiwillige CPF-Beiträge bis 37 % des Nettogewerbeeinkommens (max. S$37.740)',
+        not_allowed:
+          'CPF-Beiträge über dem jährlichen CPF-Limit von S$37.740\nBeiträge für eine andere Person',
       },
       sg_cpf_topup_self: {
         title: 'CPF-Bareinzahlung (selbst)',
         info: 'Bareinzahlungen auf dein eigenes Special-, Retirement- oder MediSave-Konto bis zum 31. Dezember, bis zu S$8,000. Einzahlungen mit MRSS- oder MMSS-Zuschuss sind ausgeschlossen.',
         examples: 'RSTU-Einzahlung · MediSave-Einzahlung',
+        allowed:
+          'Bareinzahlungen auf das eigene Special-, Retirement- oder MediSave-Konto\nEingezahlt bis 31. Dezember (bis zu S$8.000)',
+        not_allowed:
+          'Durch MRSS oder MMSS bezuschusste Einzahlungen\nCPF-zu-CPF-Übertragungen oder Beträge über Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'CPF-Bareinzahlung (Familie)',
         info: 'Bareinzahlungen für Eltern, Großeltern, Schwiegereltern, Großeltern des Partners, Ehepartner oder Geschwister bis zum 31. Dezember, bis zu S$8,000. Das Einkommen von Ehepartner oder Geschwistern darf höchstens S$8,000 betragen (außer bei Behinderung). Einzahlungen mit MRSS/MMSS-Zuschuss sind ausgeschlossen.',
         examples: 'RA-Einzahlung für Eltern · MediSave-Einzahlung für Familie',
+        allowed:
+          'Bareinzahlungen bis 31. Dez. für Eltern, Großeltern, Ehepartner oder Geschwister\nEinkommen von Ehepartner oder Geschwister ≤ S$8.000 (außer bei Behinderung)',
+        not_allowed:
+          'Durch MRSS oder MMSS bezuschusste Einzahlungen\nEinzahlungen auf CPF-Konten von Kindern oder für Ehepartner mit über S$8.000 Einkommen',
       },
       sg_srs: {
         title: 'SRS-Beiträge',
         info: 'Freiwillige Beiträge auf dein Supplementary-Retirement-Scheme-Konto (DBS, OCBC oder UOB) bis zum 31. Dezember. Begrenzt auf S$15,300 für Staatsbürger und PRs oder S$35,700 für Ausländer.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Freiwillige Einzahlungen auf dein SRS-Konto bei DBS, OCBC oder UOB\nBis 31. Dezember eingezahlt (S$15.300 Bürger/PR; S$35.700 Ausländer)',
+        not_allowed:
+          'Einzahlungen nach dem 31. Dezember\nInnerhalb des SRS gekaufte Anlagen (nur die Bareinzahlung zählt)',
       },
       sg_life_insurance: {
         title: 'Lebensversicherung',
         info: 'Gezahlte Prämien für deine eigene oder die Lebensversicherung deines Ehepartners, nur wenn dein Pflicht-CPF als Arbeitnehmer oder Selbstständiger unter S$5,000 liegt. Begrenzt auf das Minimum aus S$5,000 minus CPF, 7% der Versicherungssumme oder gezahlten Prämien.',
         examples: 'Risikolebensversicherung · Kapitallebensversicherung',
+        allowed:
+          'Lebensversicherungsprämien für dich oder deinen Ehepartner\nNur wenn deine Pflicht-CPF-Beiträge unter S$5.000 liegen',
+        not_allowed:
+          'Personen mit S$5.000+ an Pflicht-CPF-Beiträgen\nReine Kranken-, Reise- oder Unfallversicherungen',
       },
       sg_employment_expense: {
         title: 'Werbungskosten',
         info: 'Nicht erstattete Ausgaben, die ausschließlich für deine Arbeit entstanden sind, wie verpflichtende Beiträge an Berufsverbände oder zusätzliche Nebenkosten bei vorgeschriebenem Homeoffice. Gewerkschaftsbeiträge zählen nicht.',
         examples: 'Berufsverband · Homeoffice-Nebenkosten',
+        allowed:
+          'Nicht erstattete Kosten ausschließlich & vollständig für die Arbeit\nPflichtbeiträge zu Berufsverbänden & zusätzliche Homeoffice-Nebenkosten',
+        not_allowed:
+          'Arbeitsweg, Mahlzeiten, Arbeitskleidung oder Gewerkschaftsbeiträge\nEinrichtungskosten für Ausstattung oder vom Arbeitgeber erstattete Ausgaben',
       },
       sg_rental_expense: {
         title: 'Mietausgaben',
         info: 'Mache die 15%-Kostenpauschale von IRAS plus tatsächliche Hypothekenzinsen geltend oder tatsächliche abzugsfähige Ausgaben (Grundsteuer, Feuerversicherung, Reparaturen, Maklergebühren und Hypothekenzinsen).',
         examples: 'Hypothekenzinsen · Grundsteuer · Reparaturen · Maklergebühr',
+        allowed:
+          'Pauschaler IRAS-Abzug von 15 % plus tatsächliche Hypothekenzinsen\nOder tatsächliche Grundsteuer, Feuerversicherung, Reparaturen, Maklergebühren & Zinsen',
+        not_allowed:
+          'Erstrenovierung, Möbel oder Kosten der Erstvermietung\nWertsteigernde Umbauten oder Kosten während der Eigennutzung',
       },
       sg_donations: {
         title: 'Spenden (250% Abzug)',
         info: 'Geldspenden an anerkannte Institutions of a Public Character (IPCs) oder die Regierung von Singapur geben einen 250%-Steuerabzug (2,5x deiner Spende) und zählen nicht zur S$80,000-Grenze. Überschüsse werden bis zu 5 Jahre vorgetragen.',
         examples: 'Anerkannte IPC · Community Chest · Geprüfte Wohltätigkeit',
+        allowed:
+          'Geldspenden an anerkannte IPCs oder die Regierung von Singapur\nErgibt 250 % Steuerabzug, außerhalb der S$80.000-Freibetragsgrenze',
+        not_allowed:
+          'Ausländische Wohltätigkeitsorganisationen oder Nicht-IPC-Spendenaktionen\nSpenden mit Gegenleistung (z. B. Konzerttickets, Verlosungen)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Dein verfügbares Guthaben beim Parenthood Tax Rebate (PTR) im myTax Portal (S$5,000 fürs 1. Kind, S$10,000 fürs 2., S$20,000 ab dem 3.). Wird Dollar für Dollar auf die Steuer angerechnet; ungenutztes Guthaben wird vorgetragen.',
         examples: 'myTax Portal PTR-Guthaben',
+        allowed:
+          'Verfügbares Parenthood-Tax-Rebate-Guthaben (PTR) im myTax Portal\nS$5k (1.), S$10k (2.), S$20k (3.+) für Kinder mit Singapur-Staatsbürgerschaft',
+        not_allowed:
+          'Kinder ohne Singapur-Staatsbürgerschaft\nBarauszahlungen (ungenutztes Guthaben wird auf Folgejahre vorgetragen)',
       },
     },
     more_reliefs: 'Weitere Erleichterungen ({{count}})',

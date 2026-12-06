@@ -3553,6 +3553,14 @@ const sv = {
       adjustments: 'Gåvor och zakat',
       sg_adjustments: 'Gåvor och skattereduktioner',
     },
+    section_note: {
+      spending: 'Spara kvitton: tryck på ett avdrag för att se vad som räknas och inte.',
+      statements: 'Använd dina årsbesked eller lönebesked: inget kvitto behövs.',
+      business: 'Spara fakturor och kvitton; privata utgifter och kapitalutgifter räknas inte.',
+      adjustments: 'Officiella kvitton krävs: minskar beskattningsbar inkomst eller skatt.',
+      sg_adjustments: 'Godkända IPC-donationer (250% avdrag) och Parenthood Tax Rebate (PTR).',
+      automatic: 'Tillämpas utifrån dina profilsvar: inget att lägga till.',
+    },
     automatic_badge: 'Automatiskt',
     full_badge: 'Fullt',
     add: 'Lägg till',
@@ -3595,6 +3603,9 @@ const sv = {
       once_two_years: 'Kan yrkas en gång vartannat år. Hoppa över det om du yrkade det förra året.',
       once_in_window: 'Några av dessa kan bara yrkas en gång under några år.',
       three_years: 'Tre år i rad, från det första året du betalar ränta.',
+      guide_title: 'Vad som räknas',
+      allowed_label: 'Godkänt',
+      not_allowed_label: 'Inte godkänt',
     },
     picker: {
       title: 'Lägg till i {{line}}',
@@ -3879,343 +3890,623 @@ const sv = {
       medical: {
         title: 'Medicinskt',
         info: 'Dessa medicinska avdrag delar en gräns på {{cap}}. Varje avdrag har också en egen gräns inom den.',
+        allowed:
+          'Allvarlig sjukdom och fertilitetsbehandling\nNPRA-registrerade vaccin och tandvård\nFullständiga hälsokontroller, psykisk hälsa och barns inlärningssvårigheter',
+        not_allowed:
+          'Kosmetiska ingrepp eller tandblekning\nRutinmässiga läkarbesök för lättare förkylningar\nReceptfria kosttillskott eller vitaminer',
       },
       epf_life: {
         title: 'EPF och livförsäkring',
         info: 'EPF och livförsäkring eller takaful delar en gräns på {{cap}}, var och en med en egen gräns inom den.',
+        allowed:
+          'Obligatoriska och frivilliga EPF-inbetalningar\nPremier för livförsäkring eller familje-takaful\nFrivilliga EPF-insättningar inom gränsen för livförsäkring',
+        not_allowed:
+          'Arbetsgivarens andel av EPF-inbetalningar\nEnbart sjukvårds- eller investeringsförsäkringar\nPremier betalda för föräldrar eller syskon',
       },
       education: {
         title: 'Utbildning',
         info: 'Utbildningsavgifter och kurser delar en gräns på {{cap}}.',
+        allowed:
+          'Erkända högskole- och yrkesavgifter (för dig själv)\nJPK-erkända kompetenshöjande kurser och TVET-program\nGodkända kurser (YA2027 lägger till undervisning för barn)',
+        not_allowed:
+          'Icke erkända lärosäten eller hobbyklubbar\nBöcker, bärbara datorer eller resekostnader till prov\nKursavgifter som arbetsgivaren ersatt',
       },
       sports: {
         title: 'Sport',
         info: 'Sportutgifter delar en gräns på {{cap}}.',
+        allowed:
+          'Sportutrustning, gymmedlemskap och träning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)',
+        not_allowed:
+          'Vardagliga träningskläder eller vardagsplagg\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade sociala evenemang',
       },
       parents: {
         title: 'Föräldrar',
         info: 'Dina föräldrars sjukvårds- och omsorgskostnader delar en gräns på {{cap}}. Hälsokontroller och vaccin räknas upp till en egen gräns inom den.',
+        allowed:
+          'Läkar- och tandvård i Malaysia för föräldrar\nKostnader för vårdare, äldreboende och särskilda behov\nFullständiga hälsokontroller och vaccin',
+        not_allowed:
+          'Behandling eller vård utanför Malaysia\nAllmänna levnadskostnader eller fickpengar\nVitaminer, kosttillskott eller glasögon',
       },
     },
     lines: {
       individual: {
         title: 'Person',
         info: 'Alla bosatta får det här. Du behöver inte yrka något.',
+        allowed:
+          'Skattemässigt bosatta i Malaysia (182+ dagar i Malaysia)\nTillämpas automatiskt en gång per deklaration',
+        not_allowed: 'Icke-bosatta (beskattas med fast 30% utan avdrag)',
       },
       disabled_self: {
         title: 'Person med funktionsnedsättning',
         info: 'För den som är registrerad som OKU hos JKM. Spara ditt OKU-kort.',
+        allowed:
+          'Personer registrerade som OKU hos JKM\nDras av utöver grundavdraget för individer',
+        not_allowed: 'Oregistrerade tillstånd utan JKM OKU-kort',
       },
       spouse: {
         title: 'Make/maka',
         info: 'För en make/maka utan inkomst, eller när ni deklarerar gemensamt. Inte om din make/maka tjänade över RM4,000 utomlands (om inte din make/maka har en funktionsnedsättning).',
+        allowed: 'Lagligt gift make/maka utan inkomst\nMake/maka vid gemensam beskattning',
+        not_allowed:
+          'Make/maka med över RM4,000 i utlandsinkomst (om inte funktionsnedsatt)\nOgifta partner eller separat taxerad arbetande make/maka',
       },
       alimony: {
         title: 'Underhåll till tidigare fru',
         info: 'Det du betalade enligt ett formellt avtal eller domstolsbeslut. Delar en gräns med avdraget för make/maka, så det räknas bara om du inte yrkar det.',
         examples: 'Domstolsbeslut · Skilsmässoavtal',
+        allowed:
+          'Underhåll till tidigare hustru enligt domstolsbeslut\nBetalningar enligt formellt skilsmässoavtal',
+        not_allowed:
+          'Frivilliga betalningar utan formellt avtal\nAvdrag samtidigt som make/maka-avdrag',
       },
       disabled_spouse: {
         title: 'Make/maka med funktionsnedsättning',
         info: 'Utöver avdraget för make/maka, för en make/maka registrerad som OKU hos JKM.',
+        allowed: 'Make/maka registrerad som OKU hos JKM\nDras av utöver make/maka-avdraget',
+        not_allowed:
+          'Oregistrerade funktionsnedsättningar utan JKM OKU-kort\nAvdrag utan berättigat make/maka-avdrag',
       },
       children: {
         title: 'Barn',
         info: 'Ett belopp per barn, efter ålder, studier och funktionsnedsättning. Varje barn yrkas av en förälder, eller till hälften var när skilda föräldrar delar kostnaderna.',
+        allowed:
+          'Ogifta barn under 18 år\n18+ på heltid i förberedande studier, diplom- eller examensutbildning\nBarn med funktionsnedsättning (alla åldrar, högre nivå vid studier)',
+        not_allowed:
+          'Gifta barn eller barn med inkomst över avdragsgränsen\nAtt båda föräldrarna begär fullt avdrag för samma barn',
       },
       epf: {
         title: 'EPF',
         info: 'Dina EPF-inbetalningar, obligatoriska eller frivilliga, från ditt EPF-utdrag eller EA-formulär. Delar en gräns med livförsäkring.',
         examples: 'EA-formulär · EPF-utdrag · i-Saraan',
+        allowed:
+          'Obligatorisk anställds EPF på ditt EA-formulär\nFrivilliga EPF-inbetalningar (t.ex. i-Saraan, egen inbetalning)',
+        not_allowed: 'Arbetsgivarens EPF-andel\nInbetalningar gjorda för någon annans räkning',
       },
       life_insurance: {
         title: 'Livförsäkring och takaful',
         info: 'Premier för livförsäkring eller familjetakaful för dig, din make/maka eller ditt barn, och frivilliga EPF-påfyllningar utöver gränsen för EPF-raden. Delar en gräns med EPF.',
         examples: 'Livförsäkring · Familjetakaful · Frivillig EPF-påfyllning',
+        allowed:
+          'Premier för livförsäkring eller familje-takaful (själv, make/maka, barn)\nFrivilliga EPF-insättningar över gränsen för EPF-raden',
+        not_allowed:
+          'Enbart sjukvårds- eller reseförsäkringar\nFörsäkringar för föräldrar eller syskon',
       },
       prs: {
         title: 'Privat pensionsplan',
         info: 'Inbetalningar till en godkänd PRS eller uppskjuten livränta, enligt leverantörens årsutdrag.',
         examples: 'PRS · Uppskjuten livränta',
+        allowed:
+          'Inbetalningar till godkänd Private Retirement Scheme (PRS)\nPremier för godkänd uppskjuten livränta',
+        not_allowed: 'Fonder, aktier eller fasträntekonton\nIcke godkända privata sparplaner',
       },
       edu_med_insurance: {
         title: 'Utbildnings- och sjukförsäkring',
         info: 'Premier för utbildnings- eller sjukförsäkring för dig, din make/maka eller ditt barn. Reseförsäkring räknas inte.',
         examples: 'Sjukvårdskort · Utbildningsförsäkring',
+        allowed:
+          'Sjukvårds- och hälsoförsäkring (medical card)\nUtbildningsförsäkring för dig, make/maka eller barn',
+        not_allowed:
+          'Rese-, bil-, hem- eller olycksfallsförsäkring\nFörsäkringar som täcker föräldrar eller syskon',
       },
       socso: {
         title: 'SOCSO och EIS',
         info: 'Dina SOCSO- (PERKESO) och EIS-inbetalningar, på ditt EA-formulär eller dina lönebesked.',
         examples: 'EA-formulär · Lönebesked',
+        allowed:
+          'Anställds SOCSO-inbetalningar (PERKESO)\nInbetalningar till Employment Insurance System (EIS)',
+        not_allowed:
+          'Arbetsgivarens SOCSO- eller EIS-andel\nFörseningsavgifter eller orelaterade avdrag',
       },
       lindung: {
         title: 'Frivillig PERKESO LINDUNG',
         info: 'Inbetalningar till en frivillig PERKESO LINDUNG-plan, utöver SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Frivilliga PERKESO LINDUNG 24 Jam-inbetalningar\nFrivilliga inbetalningar till LINDUNG Kendiri',
+        not_allowed:
+          'Vanlig obligatorisk SOCSO (ange under SOCSO och EIS)\nPrivata olycksfallsförsäkringar',
       },
       sspn: {
         title: 'SSPN-sparande',
         info: 'Nettoinsättningar på SSPN för ditt barns utbildning: insättningar under året minus uttag. Uttag för ditt barns högre utbildning räknas inte. Bara den som sätter in yrkar.',
         examples: 'SSPN-utdrag',
+        allowed:
+          'Årliga nettoinsättningar till SSPN för ditt barn\nUttag för högre utbildning räknas inte av',
+        not_allowed:
+          'Insättningar som tas ut för annat än utbildning\nAvdrag om du inte är kontots insättare',
       },
       medical_serious: {
         title: 'Allvarlig sjukdom',
         info: 'Behandling av en allvarlig sjukdom hos dig, din make/maka eller ditt barn, med läkarintyg. Medicinska avdrag delar en gräns.',
         examples: 'Cancer · Hjärtsjukdom · Njursvikt · Stroke',
+        allowed:
+          'Läkarintygade allvarliga sjukdomar (cancer, hjärta, njure, stroke)\nSjukhusvård, operation och specialistläkemedel (själv, make/maka, barn)',
+        not_allowed:
+          'Rutinmässiga klinikbesök för lättare sjukdomar\nVitaminer, kosttillskott eller kosmetisk kirurgi\nBelopp som redan ersatts av försäkring eller arbetsgivare',
       },
       fertility: {
         title: 'Fertilitetsbehandling',
         info: 'Fertilitetsbehandling för dig eller din make/maka. Delar den medicinska gränsen.',
         examples: 'IVF · IUI · Konsultationer',
+        allowed:
+          'IVF, IUI och specialistkonsultationer för fertilitet\nBehandlingar för dig eller din lagligt gifta make/maka',
+        not_allowed:
+          'Behandlingar för ogifta personer\nObevisade kosttillskott eller icke-medicinska kurer\nErsatta vårdkostnader',
       },
       vaccination: {
         title: 'Vaccination',
         info: 'Vacciner registrerade hos NPRA för dig, din make/maka eller ditt barn. Delar den medicinska gränsen.',
         examples: 'Influensa · HPV · Hepatit · Pneumokocker',
+        allowed:
+          'NPRA-registrerade vaccin (influensa, HPV, hepatit, pneumokocker)\nVaccin för dig, din make/maka eller ditt barn',
+        not_allowed:
+          'Oregistrerade vaccin eller injektioner som inte är vaccin\nVaccin betalda för föräldrar (använd Föräldrars hälsokontroller och vaccin)',
       },
       dental: {
         title: 'Tandvård',
         info: 'Tandundersökningar och behandling hos en registrerad tandläkare för dig, din make/maka eller ditt barn. Delar den medicinska gränsen.',
         examples: 'Kontroll · Tandsten · Fyllningar · Tandställning',
+        allowed:
+          'Tandkontroller, tandstensborttagning och polering\nLagningar, utdragningar, rotfyllningar och tandställning hos legitimerad tandläkare',
+        not_allowed:
+          'Kosmetisk tandblekning, skalfasader eller estetisk bonding\nTandborstar, tandkräm eller tandvårdskit för hemmabruk',
       },
       checkup: {
         title: 'Hälsokontroll och psykisk hälsa',
         info: 'Fullständiga hälsokontroller, sjukdomsscreening, självtester och samtal om psykisk hälsa. Delar den medicinska gränsen.',
         examples: 'Hälsoscreening · Blodprov · Självtest · Samtalsstöd',
+        allowed:
+          'Fullständiga hälsokontroller samt blod- eller sjukdomsscreening\nSjälvtester och besök för psykisk hälsa hos legitimerad specialist',
+        not_allowed:
+          'Enstaka drop-in-besök för lättare förkylningar\nOcertifierad livscoachning eller spapaket',
       },
       learning_disability: {
         title: 'Inlärningssvårigheter (barn)',
         info: 'Utredning, tidiga insatser och rehabilitering i Malaysia för ett barn på 18 år eller yngre. Delar den medicinska gränsen.',
         examples: 'Autism · ADHD · Logopedi · Arbetsterapi',
+        allowed:
+          'Utredning och diagnos i Malaysia för barn 18 år eller yngre\nTidiga insatser och terapi (tal, arbetsterapi, autism, ADHD)',
+        not_allowed:
+          'Tjänster utanför Malaysia eller för barn över 18 år\nVanlig skolavgift eller ocertifierad läxhjälp',
       },
       postnatal: {
         title: 'Vård efter förlossning',
         info: 'Vård efter förlossning på ett registrerat center eller av en licensierad vårdgivare. Delar den medicinska gränsen.',
         examples: 'Förlossningscenter · Eftervård',
+        allowed:
+          'Eftervård på ett registrerat eftervårdscenter (confinement centre)\nLicensierad eftervård eller sjuksköterska i hemmet',
+        not_allowed:
+          'Oregistrerade barnvakter eller hushållshjälp\nBabykläder, modersmjölksersättning eller vanliga matvaror',
       },
       breastfeeding: {
         title: 'Utrustning för amning',
         info: 'För en yrkesarbetande mamma med ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska. Inte om ni deklarerar gemensamt i din makes namn.',
         examples: 'Bröstpump · Kylklampar · Mjölkpåsar · Kylväska',
+        allowed:
+          'Bröstpumpsset, kylklampar, förvaringspåsar för bröstmjölk och kylväska\nYrkesarbetande mammor med barn 2 år eller yngre (en gång vartannat år)',
+        not_allowed:
+          'Modersmjölksersättning, flaskor, sterilisatorer eller amningskläder\nGemensam deklaration i makens namn',
       },
       breastfeeding_medical: {
         title: 'Utrustning för amning',
         info: 'För ett barn på 2 år eller yngre: bröstpump, kylklampar, mjölkförvaring och kylväska. Räknas varje år, inom den medicinska gränsen.',
         examples: 'Bröstpump · Kylklampar · Mjölkpåsar · Kylväska',
+        allowed:
+          'Bröstpumpsset, kylklampar, förvaringspåsar för bröstmjölk och kylväska\nFör barn 2 år eller yngre (räknas inom sjukvårdstaket)',
+        not_allowed:
+          'Modersmjölksersättning, nappflaskor, sterilisatorer eller amningsplagg\nAvdrag för barn över 2 år',
       },
       parents_medical: {
         title: 'Föräldrars vård och omsorg',
         info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här, med läkarintyg.',
         examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+        allowed:
+          'Läkarintygad sjukvård, tandvård och vård för särskilda behov i Malaysia\nRegistrerad vårdare eller äldreboende för föräldrar eller mor-/farföräldrar',
+        not_allowed:
+          'Behandling utanför Malaysia eller utan läkarintyg\nAllmänna levnadskostnader, understöd eller kosttillskott',
       },
       parents_medical_2027: {
         title: 'Föräldrars vård och omsorg',
         info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här. Behandling kräver läkarintyg, vårdare gör det inte.',
         examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
+        allowed:
+          'Sjukvård, tandvård och vård för särskilda behov i Malaysia (läkarintygad)\nKostnader för vårdare eller äldreboende (inget läkarintyg krävs från YA2027)',
+        not_allowed:
+          'Behandling eller vård utanför Malaysia\nAllmänna levnadskostnader, understöd eller kosttillskott',
       },
       parents_checkup: {
         title: 'Föräldrars hälsokontroller och vaccin',
         info: 'Fullständiga hälsokontroller och vaccin för dina föräldrar. Delar föräldragränsen.',
         examples: 'Hälsoscreening · Blodprov · Influensavaccin',
+        allowed:
+          'Fullständiga hälsokontroller och blodprov för föräldrar\nNPRA-registrerade vaccin för föräldrar i Malaysia',
+        not_allowed:
+          'Rutinmässiga klinikbesök för lättare sjukdomar\nVitaminer, kosttillskott eller glasögon',
       },
       disability_equipment: {
         title: 'Hjälpmedel vid funktionsnedsättning',
         info: 'Grundläggande hjälpmedel för dig, make/maka, barn eller förälder med funktionsnedsättning registrerad hos JKM. Glasögon räknas inte.',
         examples: 'Rullstol · Hörapparat · Dialysmaskin',
+        allowed:
+          'Rullstolar, hörapparater, proteser och dialysmaskiner\nFör JKM-registrerad OKU: dig själv, make/maka, barn eller förälder',
+        not_allowed:
+          'Glasögon, kontaktlinser eller vanliga möbler\nUtrustning för personer som inte är registrerade som OKU hos JKM',
       },
       education: {
         title: 'Utbildningsavgifter (egna)',
         info: 'Dina egna avgifter vid en erkänd institution för kurser i juridik, redovisning, islamisk finans, teknik, yrkesutbildning, vetenskap eller teknologi, eller en master eller doktorsexamen inom vilket område som helst.',
         examples: 'Examen · Master · Doktorsexamen · Yrkeskurs',
+        allowed:
+          'Kurser i juridik, redovisning, islamisk finans, teknik, yrkesämnen eller naturvetenskap\nValfri master eller doktorandutbildning vid erkänt lärosäte (endast själv)',
+        not_allowed:
+          'Kandidatutbildningar i ej godkända ämnen (t.ex. humaniora/konst)\nKurser för din make/maka eller dina barn\nBöcker, bärbara datorer eller arbetsgivarbetalda avgifter',
       },
       education_2027: {
         title: 'Utbildningsavgifter (egna)',
         info: 'Dina egna avgifter för vilken erkänd kurs som helst, från certifikat till doktorsexamen, inom vilket område som helst.',
         examples: 'Certifikat · Examen · Master · Doktorsexamen',
+        allowed:
+          'Valfri erkänd utbildning från certifikat till doktorsexamen inom alla ämnen\nEgna studieavgifter vid ett erkänt lärosäte',
+        not_allowed:
+          'Icke erkända lärosäten eller hobbykurser\nBöcker, bärbara datorer, boende eller arbetsgivarbetalda avgifter',
       },
       upskilling: {
         title: 'Kompetenshöjande kurser',
         info: 'Kompetenshöjande kurser som är erkända av Department of Skills Development (JPK). Delar utbildningsgränsen.',
         examples: 'JPK-kurs · Certifiering · Workshop',
+        allowed:
+          'Kompetenshöjande och självutvecklande kurser erkända av JPK\nOfficiella kursavgifter och workshops för dig själv',
+        not_allowed:
+          'Oackrediterade onlinevideor eller hobbyworkshops\nKurser betalda eller ersatta av arbetsgivaren',
       },
       education_tvet: {
         title: 'TVET-program',
         info: 'Erkända TVET-program för dig eller din make/maka. Delar utbildningsgränsen.',
         examples: 'Yrkescertifikat · Teknisk kurs',
+        allowed:
+          'Erkända yrkes- och teknikprogram inom TVET\nGodkända kurser för dig själv eller din make/maka',
+        not_allowed:
+          'Icke erkända workshops eller kurser för barn\nVerktyg, resor eller arbetsgivarersatta avgifter',
       },
       education_course: {
         title: 'Kurser och barns lektioner',
         info: 'Kurser, utbildning eller lektioner som inte rör ditt jobb för dig eller din make/maka, eller ditt barns lektioner eller privatlektioner i STEM, konst, språk eller religion. Delar utbildningsgränsen.',
         examples: 'Kort kurs · Språkkurs · Kodkurs · Läxhjälp',
+        allowed:
+          'Icke-yrkesmässiga kurser eller lektioner för dig eller din make/maka\nBarns STEM-, konst-, språk- eller religionskurser och undervisning',
+        not_allowed:
+          'Vanliga skolavgifter (använd Avgifter för barnomsorg för TASKA/TADIKA)\nArbetsgivarbetald utbildning eller privatlektioner utan kvitto',
       },
       lifestyle: {
         title: 'Livsstil',
         info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn och kurser för personlig utveckling som du går.',
         examples: 'Böcker · Telefon och dator · Internet · Kurser',
+        allowed:
+          'Böcker, e-böcker, tidskrifter och magasin\nPrivat telefon, dator eller surfplatta\nHemma-internet i ditt namn samt självutvecklingskurser',
+        not_allowed:
+          'Enheter för företag eller vidareförsäljning\nStreamingtjänster (Netflix, Spotify) och spel\nMobilskal, tillbehör, reparationer eller garantier',
       },
       lifestyle_2027: {
         title: 'Livsstil',
         info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internet och prenumerationer på AI-appar i ditt namn, adoption av ett husdjur från ett licensierat djurhem, och vaccin eller kastrering av husdjur hos en veterinär.',
         examples: 'Böcker · Telefon och dator · Internet · AI-appar · Husdjur',
+        allowed:
+          'Böcker, privat telefon, dator eller surfplatta och hemma-internet\nPrenumerationer på AI-appar i ditt namn\nAdoption från licensierat djurhem, veterinärvaccin och kastrering',
+        not_allowed:
+          'Företagsenheter, tillbehör eller reparationer\nStreaming- och underhållningsprenumerationer\nDjurfoder, pälsvård, leksaker eller köp från uppfödare',
       },
       sports: {
         title: 'Sport',
         info: 'Sportutrustning, hyra av banor eller anläggningar, anmälningsavgifter till licensierade tävlingar, gymkort och träning, för dig och din familj.',
         examples: 'Gym · Banhyra · Utrustning · Loppavgift',
+        allowed:
+          'Sportutrustning, gymmedlemskap och idrottsträning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)',
+        not_allowed:
+          'Vardagliga träningskläder, badkläder eller vardagssneakers\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade motionslopp eller evenemang',
       },
       sports_shoes: {
         title: 'Sportskor',
         info: 'Sportskor för dig eller din familj. Delar sportgränsen.',
         examples: 'Löparskor · Inomhusskor',
+        allowed:
+          'Löparskor, inomhusskor och dedikerade sportskor\nFör dig själv, din make/maka eller ditt barn',
+        not_allowed:
+          'Vardagssneakers, läderskor eller sandaler\nStrumpor, inläggssulor eller skor som inte är sportskor',
       },
       tourism: {
         title: 'Inrikesturism',
         info: 'Inträde till sevärdheter i Malaysia (museer, nöjesparker, djurparker, nationalparker) och kultur- eller konstprogram. Hotell och researrangemang räknas inte.',
         examples: 'Museum · Nöjespark · Djurpark · Nationalpark',
+        allowed:
+          'Entrébiljetter till sevärdheter i Malaysia (museer, djurparker, nöjesparker)\nNationalparker och lokala kultur- eller konstprogram',
+        not_allowed:
+          'Hotell, resorter, flyg och bensin\nMat, souvenirer eller paketresor\nSevärdheter utomlands',
       },
       childcare: {
         title: 'Avgifter för barnomsorg',
         info: 'Avgifter på en registrerad TASKA eller TADIKA för ett barn på 6 år eller yngre, eller ett registrerat dagis eller fritidshem för ett barn på 12 år eller yngre. Om ni deklarerar var för sig yrkar bara en av er.',
         examples: 'TASKA · TADIKA · Dagis · Fritidshem',
+        allowed:
+          'Avgifter för registrerad TASKA eller TADIKA (barn 6 år eller yngre)\nAvgifter för registrerat dagis eller fritidshem (barn 12 år eller yngre)',
+        not_allowed:
+          'Oregistrerade barnvakter, nannies eller hushållshjälp\nGrundskoleavgifter, skoluniformer eller skolskjuts\nAtt båda föräldrarna drar av vid separat deklaration',
       },
       sustainability: {
         title: 'Elbilsladdning och grönt hem',
         info: 'Köp, installation eller hyra av en elbilsladdare, eller ett abonnemang för elbilsladdning, för din egen bil; en kompost eller matavfallskvarn; och övervakningskamera hemma. Inte för företagsbruk.',
         examples: 'Elbilsladdare · Laddabonnemang · Kompost · Hemkamera',
+        allowed:
+          'Köp, installation, hyra eller abonnemang av privat elbilsladdare\nMatavfallskomposterare för hushåll och kameraövervakning (CCTV) hemma',
+        not_allowed:
+          'Kommersiella elbilsladdare och CCTV för företag\nSolpaneler, luftkonditionering eller vanliga vitvaror',
       },
       home_loan_interest: {
         title: 'Ränta på lån för första bostaden',
         info: 'För malaysiska medborgare: ränta på lånet för din första bostad, köpt enligt ett avtal som skrevs under 2025 till 2027. Inte om du hyr ut den. Använd bankens låneutdrag.',
         examples: 'Låneutdrag',
+        allowed:
+          'Bolåneränta för din första bostad (köpeavtal/SPA signerat 2025-2027)\nMalaysiska medborgare som bor i bostaden (3 år i rad)',
+        not_allowed:
+          'Amortering, stämpelskatt eller juridiska avgifter\nAndra bostäder, investeringsfastigheter eller uthyrda bostäder',
       },
       business_income: {
         title: 'Företagsinkomst',
         info: 'Vad ditt företag eller frilansarbete gav i år.',
         examples: 'Försäljning · Kundbetalningar · Provisioner',
+        allowed:
+          'Försäljning, frilansfakturor, konsultarvoden och provisioner\nAll bruttointäkt från näringsverksamhet under året',
+        not_allowed:
+          'Anställningslön (ange under Inkomst och betald skatt)\nPrivata överföringar, lån eller kapitaltillskott',
       },
       business_expense: {
         title: 'Företagsutgifter',
         info: 'Kostnader som helt och hållet är för företaget. Privata utgifter och kapitalutgifter räknas inte.',
         examples: 'Material · Programvara · Annonser · Bud',
+        allowed:
+          'Kostnader helt och uteslutande för verksamheten\nProgramvara, kontorsmaterial, annonsering, bud och arbetsplats',
+        not_allowed:
+          'Privata utgifter eller hushållskostnader\nAnläggningstillgångar (använd värdeminskningsavdrag i stället) och böter',
       },
       rental_income: {
         title: 'Hyresinkomst',
         info: 'Hyra som tagits emot i år.',
         examples: 'Månadshyra',
+        allowed:
+          'Månadshyra och förskottshyra mottagen under året\nKorttidsuthyrning av din fastighet',
+        not_allowed:
+          'Återbetalningsbara säkerhets- och driftdepositioner\nIntäkter från fastighetsförsäljning',
       },
       rental_expense: {
         title: 'Uthyrningsutgifter',
         info: 'Fastighetsskatt, quit rent, brandförsäkring, låneränta, reparationer och kostnader för hyresinkassering. Kostnader för första uthyrningen och renoveringar räknas inte.',
         examples: 'Fastighetsskatt · Quit rent · Försäkring · Reparationer',
+        allowed:
+          'Fastighetsskatt, markavgift, brandförsäkring och låneränta\nReparationer, underhåll och kostnader för hyresindrivning',
+        not_allowed:
+          'Renoveringar, uppgraderingar eller inköp av nya möbler\nMäklararvode och juridiska kostnader för den första hyresgästen',
       },
       donations: {
         title: 'Gåvor till godkända organ',
         info: 'Gåvor till godkända välgörenhetsorganisationer, godkända idrotts- eller nationella projekt och wakaf, med officiellt kvitto. Tillsammans räknas de upp till 10% av din inkomst.',
         examples: 'Godkänd välgörenhet · Wakaf · Idrottsorgan',
+        allowed:
+          'Kontanta gåvor till LHDN-godkända välgörenhetsorganisationer (s44(6)-kvitto)\nGodkänd idrott, nationella projekt och wakaf (upp till 10% av inkomsten)',
+        not_allowed:
+          'Crowdfunding, informella insamlingar eller ej godkända organisationer\nSakgåvor (kläder, mat) eller gåvor utan officiellt kvitto',
       },
       donations_government: {
         title: 'Gåvor till staten',
         info: 'Kontantgåvor till federala regeringen, en delstatsregering eller en lokal myndighet, med officiellt kvitto. De räknas fullt ut.',
         examples: 'Statlig fond · Delstatsfond · Kommun',
+        allowed:
+          'Kontanta gåvor till den federala eller delstatliga regeringen\nKontanta gåvor till en lokal myndighet med officiellt kvitto',
+        not_allowed:
+          'Skatter, böter, taxeringsräkningar eller lagstadgade avgifter\nDonationer till politiska partier eller gåvor utan kvitto',
       },
       zakat: {
         title: 'Zakat och fitrah',
         info: 'Zakat och fitrah som betalats i år dras från själva skatten, upp till skattens belopp.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat och fitrah betald till en officiell religiös myndighet\nMinskar din skatt att betala ringgit för ringgit',
+        not_allowed:
+          'Informell välgörenhet (sadaqah) utan officiellt zakat-kvitto\nÅterbetalning utöver din faktiska skatt att betala',
       },
       sg_earned_income: {
         title: 'Förvärvsinkomst',
         info: 'Automatiskt avdrag på förvärvsinkomst (anställning eller företag), efter ålder och funktionsnedsättning. Begränsat till din förvärvsinkomst.',
+        allowed:
+          'Skattemässigt bosatta i Singapore med anställnings- eller näringsinkomst\nHögre nivå vid 55+, 60+ eller funktionsnedsättning (begränsat till arbetsinkomst)',
+        not_allowed:
+          'Icke-bosatta eller enbart passiva inkomster (hyra, ränta)\nBelopp som överstiger din faktiska nettoarbetsinkomst',
       },
       sg_spouse: {
         title: 'Make/maka',
         info: 'För att försörja en lagligt gift make/maka vars årsinkomst inte översteg S$8,000.',
+        allowed:
+          'Lagligt gift make/maka som bor med dig eller försörjs av dig\nMake/makas årsinkomst på högst S$8,000',
+        not_allowed: 'Make/maka som tjänar över S$8,000 under året\nSambo eller tidigare make/maka',
       },
       sg_spouse_disabled: {
         title: 'Make/maka (funktionsnedsättning)',
         info: 'För att försörja en make/maka med fysisk eller psykisk funktionsnedsättning. Ingen inkomstgräns gäller.',
+        allowed:
+          'Lagligt gift make/maka med fysisk eller psykisk funktionsnedsättning\nIngen inkomstgräns för make/maka gäller',
+        not_allowed: 'Ogifta partner eller att även begära vanligt make/maka-avdrag',
       },
       sg_children: {
         title: 'Berättigande och funktionsnedsatta barn',
         info: 'S$4,000 per berättigande barn (ogift, under 16 eller heltidsstuderande, inkomst S$8,000 eller mindre) och S$7,500 per barn med funktionsnedsättning. Kan delas med din make/maka.',
+        allowed:
+          'Ogift barn under 16 eller som studerar heltid (inkomst ≤ S$8,000)\nHögre nivå på S$7,500 för ogift barn med funktionsnedsättning',
+        not_allowed:
+          'Gifta barn eller arbetande barn med inkomst över S$8,000\nAtt överstiga S$50,000 per barn tillsammans med WMCR',
       },
       sg_wmcr: {
         title: 'Yrkesarbetande mammas barnavdrag',
         info: 'Fast beloppsavdrag för barn med singaporianskt medborgarskap födda eller adopterade från 1 jan. 2024: S$8,000 (1:a), S$10,000 (2:a) och S$12,000 (3:e+). Totalt WMCR begränsas till 100% av din arbetsinkomst, och QCR/HCR plus WMCR till S$50,000 per barn.',
+        allowed:
+          'Gifta, skilda eller änkeblivna yrkesarbetande mammor\nFasta S$8k / S$10k / S$12k för barn med singaporianskt medborgarskap födda från 2024',
+        not_allowed:
+          'Ogift ensamstående mamma, pappor eller barn utan singaporianskt medborgarskap\nEnbart passiv inkomst utan arbetsinkomst',
       },
       sg_wmcr_percent: {
         title: 'Yrkesarbetande mammas barnavdrag',
         info: 'Procentandel av din förvärvsinkomst för barn med singaporianskt medborgarskap födda eller adopterade före 1 jan 2024: 15% (1:a), 20% (2:a), 25% (3:e+), upp till 100% totalt och S$50,000 per barn med QCR/HCR. Lägg till din inkomst för att räkna ut det.',
+        allowed:
+          'Gifta, skilda eller änkeblivna yrkesarbetande mammor\n15% / 20% / 25% av arbetsinkomsten för barn med singaporianskt medborgarskap födda före 2024',
+        not_allowed:
+          'Ogift ensamstående mamma, pappor eller barn utan singaporianskt medborgarskap\nTotal WMCR över 100% av arbetsinkomsten',
       },
       sg_wmcr_mixed: {
         title: 'Yrkesarbetande mammas barnavdrag',
         info: 'Kombinerar procentavdrag (15% / 20% / 25% av arbetsinkomsten) för singaporianska barn födda före 2024 med fast avdrag (S$8,000 / S$10,000 / S$12,000) för barn födda från 2024. Begränsat till 100% av din arbetsinkomst totalt och S$50,000 per barn med QCR/HCR.',
+        allowed:
+          'Yrkesarbetande mammor med barn med singaporianskt medborgarskap födda både före och från 2024\nKombinerar procentnivå (före 2024) och fast belopp (2024+)',
+        not_allowed:
+          'Ogift ensamstående mamma, pappor eller barn utan singaporianskt medborgarskap\nÖver 100% av arbetsinkomsten eller S$50k per barn med QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Mor- eller farförälder som vårdgivare',
         info: 'S$3,000 för yrkesarbetande mödrar vars förälder, far-/morförälder, svärförälder eller make/makas far-/morförälder i Singapore tar hand om ett barn med singaporianskt medborgarskap på 12 år eller yngre (eller med funktionsnedsättning) och tjänade S$8,000 eller mindre.',
+        allowed:
+          'Yrkesarbetande mamma vars förälder eller mor-/farförälder i Singapore tar hand om barnet\nBarn med singaporianskt medborgarskap ≤ 12 år (eller funktionsnedsatt); vårdarens inkomst ≤ S$8,000',
+        not_allowed:
+          'Vårdare som bor utomlands eller tjänar över S$8,000\nAvdrag för fler än en vårdare eller barn utan singaporianskt medborgarskap',
       },
       sg_parents: {
         title: 'Föräldraavdrag',
         info: 'För att försörja upp till 2 berättigade föräldrar, svärföräldrar eller far-/morföräldrar bosatta i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 vid funktionsnedsättning).',
+        allowed:
+          'Försörjer upp till 2 föräldrar eller mor-/farföräldrar bosatta i Singapore\n55+ med inkomst ≤ S$8,000 (eller funktionsnedsatt; minst S$2k i stöd vid separat boende)',
+        not_allowed:
+          'Fler än 2 anhöriga eller föräldrar bosatta utomlands\nAtt dra av för samma förälder dubbelt utan fördelning',
       },
       sg_disabled_siblings: {
         title: 'Syskonavdrag (funktionsnedsättning)',
         info: 'S$5,500 för varje syskon eller svåger/svägerska med fysisk eller psykisk funktionsnedsättning i Singapore som du försörjer. Om de inte bor med dig måste du ha lagt minst S$2,000 på deras försörjning.',
+        allowed:
+          'Försörjer ett funktionsnedsatt syskon eller svåger/svägerska bosatt i Singapore\nMåste ge minst S$2,000 i stöd om personen inte bor med dig',
+        not_allowed:
+          'Syskon bosatta utanför Singapore\nAvdrag om en annan familjemedlem redan gjort avdrag för personen',
       },
       sg_nsman: {
         title: 'NSman-avdrag',
         info: 'Ges automatiskt av IRAS från MINDEF-, SPF- eller SCDF-register: S$1,500 till S$5,000 för NSman själv, eller S$750 för NSman-fru eller -förälder (det högsta beloppet gäller).',
+        allowed:
+          'Beviljas automatiskt från MINDEF-, SPF- eller SCDF-register\nS$1,500-S$5,000 (själv) eller S$750 (fru/förälder med singaporianskt medborgarskap)',
+        not_allowed:
+          'Kombinera NSman (själv) med NSman-avdrag för fru eller förälder\nFru eller föräldrar utan singaporianskt medborgarskap',
       },
       sg_cpf_employee: {
         title: 'CPF (anställd)',
         info: 'Obligatoriska arbetstagaravgifter till CPF på ordinarie och extra lön upp till det lagstadgade CPF-lönetaket (S$102,000 per år). Inkluderas automatiskt om din arbetsgivare använder AIS.',
         examples: 'IR8A · CPF-utdrag · Lönebesked',
+        allowed:
+          'Obligatorisk anställds CPF på Ordinary & Additional Wages\nUpp till årligt lönetak på S$102,000 (ingår automatiskt via AIS)',
+        not_allowed:
+          'Arbetsgivarens CPF-inbetalningar\nFrivilliga CPF-insättningar (ange under Kontant CPF-insättning)',
       },
       sg_cpf_self_employed: {
         title: 'CPF och MediSave (egenföretagare)',
         info: 'Fullt avdrag på obligatoriska MediSave-avgifter, plus frivilliga CPF-inbetalningar begränsade till det lägsta av faktiska inbetalningar, 37% av nettoinkomsten från näringsverksamhet eller S$37,740.',
         examples: 'CPF-utdrag · MediSave-betalning',
+        allowed:
+          'Obligatoriska MediSave-inbetalningar\nFrivilliga CPF-inbetalningar upp till 37% av nettoinkomsten från näringsverksamhet (max S$37,740)',
+        not_allowed:
+          'CPF-inbetalningar över den årliga CPF-gränsen på S$37,740\nInbetalningar gjorda för en annan person',
       },
       sg_cpf_topup_self: {
         title: 'Kontant CPF-insättning (själv)',
         info: 'Kontanta insättningar till ditt eget Special-, Retirement- eller MediSave-konto senast 31 december, upp till S$8,000. Insättningar som matchas av MRSS eller MMSS kvalificerar inte.',
         examples: 'RSTU-insättning · MediSave-insättning',
+        allowed:
+          'Kontantinsättningar till eget Special-, Retirement- eller MediSave-konto\nSlutförda senast 31 december (upp till S$8,000)',
+        not_allowed:
+          'Insättningar som matchas av MRSS eller MMSS\nÖverföringar mellan CPF-konton eller insättningar över Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Kontant CPF-insättning (familj)',
         info: 'Kontanta insättningar till föräldrar, far-/morföräldrar, svärföräldrar, make/maka eller syskon senast 31 december, upp till S$8,000. Make/makas eller syskons inkomst måste vara S$8,000 eller mindre (om inte funktionsnedsatt). Matchade MRSS/MMSS-insättningar kvalificerar inte.',
         examples: 'Föräldrars RA-insättning · Familj MediSave-insättning',
+        allowed:
+          'Kontantinsättningar till föräldrar, mor-/farföräldrar, make/maka eller syskon senast 31 dec\nMake/makas eller syskons inkomst ≤ S$8,000 (om inte funktionsnedsatt)',
+        not_allowed:
+          'Insättningar som matchas av MRSS eller MMSS\nInsättningar till barns CPF-konton eller arbetande make/maka med inkomst över S$8,000',
       },
       sg_srs: {
         title: 'SRS-inbetalningar',
         info: 'Frivilliga inbetalningar till ditt Supplementary Retirement Scheme-konto (DBS, OCBC eller UOB) gjorda senast 31 december. Tak på S$15,300 för medborgare och PR, eller S$35,700 för utlänningar.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Frivilliga insättningar på ditt SRS-konto hos DBS, OCBC eller UOB\nGjorda senast 31 december (S$15,300 medborgare/PR; S$35,700 utländsk medborgare)',
+        not_allowed:
+          'Insättningar gjorda efter 31 december\nInvesteringar köpta inom SRS (endast kontantinsättningen räknas)',
       },
       sg_life_insurance: {
         title: 'Livförsäkring',
         info: 'Premier betalda på din egen eller din make/makas livförsäkring, endast om dina obligatoriska CPF-avgifter som anställd eller egenföretagare är under S$5,000. Begränsat till det lägsta av S$5,000 minus CPF, 7% av försäkringsbeloppet eller betalda premier.',
         examples: 'Risklivförsäkring · Livförsäkringsbrev',
+        allowed:
+          'Livförsäkringspremier för dig själv eller din make/maka\nEndast när din obligatoriska CPF är under S$5,000',
+        not_allowed:
+          'Alla med S$5,000+ i obligatoriska CPF-inbetalningar\nEnbart sjukvårds-, rese- eller olycksfallsförsäkringar',
       },
       sg_employment_expense: {
         title: 'Utgifter i tjänsten',
         info: 'Ej ersatta utgifter som helt och uteslutande uppkommit för ditt arbete, såsom obligatoriska avgifter till yrkesorganisationer eller extra elkostnader vid beordrat hemarbete. Fackföreningsavgifter räknas inte.',
         examples: 'Yrkesprenumeration · Utgifter för hemarbete',
+        allowed:
+          'Oersatta kostnader helt och uteslutande för arbetet\nObligatoriska avgifter till yrkesförbund och extra hemkontorskostnader',
+        not_allowed:
+          'Pendling till jobbet, måltider, arbetskläder eller fackföreningsavgifter\nKostnader för utrustningsköp eller utgifter ersatta av arbetsgivaren',
       },
       sg_rental_expense: {
         title: 'Uthyrningsutgifter',
         info: 'Yrka IRAS 15% schablonmässiga uthyrningsutgifter plus faktiska bolåneräntor, eller yrka faktiska avdragsgilla utgifter (fastighetsskatt, brandförsäkring, reparationer, mäklararvode och bolåneräntor).',
         examples: 'Bolåneräntor · Fastighetsskatt · Reparationer · Mäklararvode',
+        allowed:
+          'IRAS schablonavdrag på 15% plus faktisk bolåneränta\nEller faktisk fastighetsskatt, brandförsäkring, reparationer, mäklararvode och ränta',
+        not_allowed:
+          'Initial renovering, möbler eller kostnader för första uthyrningen\nVärdehöjande förbättringar eller kostnader medan du själv bor i bostaden',
       },
       sg_donations: {
         title: 'Gåvor (250% avdrag)',
         info: 'Kontantgåvor till godkända Institutions of a Public Character (IPC) eller Singapores regering ger 250% skatteavdrag (2,5x din gåva) och räknas inte in i avdragstaket på S$80,000. Överskjutande avdrag sparas upp till 5 år.',
         examples: 'Godkänd IPC · Community Chest · Verifierad välgörenhet',
+        allowed:
+          'Kontanta donationer till godkända IPC eller Singapores regering\nGer 250% skatteavdrag, utanför avdragstaket på S$80,000',
+        not_allowed:
+          'Utländska välgörenhetsorganisationer eller insamlingar utan IPC-status\nDonationer med motprestation (t.ex. konsertbiljetter, lotterier)',
       },
       sg_ptr: {
         title: 'Skattereduktion för föräldraskap (PTR)',
         info: 'Ditt tillgängliga saldo för Parenthood Tax Rebate (PTR) från myTax Portal (S$5,000 för 1:a barnet, S$10,000 för 2:a, S$20,000 för 3:e+). Minskar skatten dollar för dollar; outnyttjat saldo förs vidare.',
         examples: 'myTax Portal PTR-saldo',
+        allowed:
+          'Tillgängligt saldo för Parenthood Tax Rebate (PTR) från myTax Portal\nS$5k (1:a), S$10k (2:a), S$20k (3:e+) för barn med singaporianskt medborgarskap',
+        not_allowed:
+          'Barn utan singaporianskt medborgarskap\nKontant utbetalning (oanvänt saldo förs vidare till framtida år)',
       },
     },
     more_reliefs: 'Fler avdrag ({{count}})',

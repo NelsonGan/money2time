@@ -3538,6 +3538,14 @@ const en = {
       adjustments: 'Donations & zakat',
       sg_adjustments: 'Donations & rebates',
     },
+    section_note: {
+      spending: 'Keep receipts: tap a relief to see what counts and what doesn’t.',
+      statements: 'Use your annual statements or payslips: no receipt needed.',
+      business: 'Keep invoices and receipts; private and capital spending don’t count.',
+      adjustments: 'Official receipts required: reduces chargeable income or tax.',
+      sg_adjustments: 'Approved IPC donations (250% deduction) and Parenthood Tax Rebate.',
+      automatic: 'Applied from your profile answers: nothing to add.',
+    },
     automatic_badge: 'Automatic',
     full_badge: 'Full',
     add: 'Add',
@@ -3579,6 +3587,9 @@ const en = {
       once_two_years: 'Claimable once every two years. Skip it if you claimed it last year.',
       once_in_window: 'Some of these can be claimed only once over a few years.',
       three_years: 'For three years in a row from the first year you pay interest.',
+      guide_title: 'What counts',
+      allowed_label: 'Allowed',
+      not_allowed_label: 'Not allowed',
     },
     picker: {
       title: 'Add to {{line}}',
@@ -3861,343 +3872,621 @@ const en = {
       medical: {
         title: 'Medical',
         info: 'These medical reliefs share one {{cap}} limit. Each also has its own limit inside it.',
+        allowed:
+          'Serious illness & fertility treatment\nNPRA-registered vaccinations & dental care\nFull check-ups, mental health & child learning disability',
+        not_allowed:
+          'Cosmetic procedures or teeth whitening\nRoutine clinic visits for minor colds\nOver-the-counter supplements or vitamins',
       },
       epf_life: {
         title: 'EPF & life insurance',
         info: 'EPF and life insurance or takaful share one {{cap}} limit, each with its own limit inside it.',
+        allowed:
+          'Mandatory & voluntary EPF contributions\nLife insurance or family takaful premiums\nVoluntary EPF top-ups under life insurance limit',
+        not_allowed:
+          'Employer’s share of EPF contributions\nMedical-only or investment-only policies\nPremiums paid for parents or siblings',
       },
       education: {
         title: 'Education',
         info: 'Education fees and courses share one {{cap}} limit.',
+        allowed:
+          'Recognised tertiary & professional fees (self)\nJPK-recognised upskilling & TVET programmes\nApproved courses (YA2027 adds child tuition)',
+        not_allowed:
+          'Unrecognised institutions or hobby clubs\nBooks, laptops or exam travel costs\nEmployer-reimbursed course fees',
       },
       sports: {
         title: 'Sports',
         info: 'Sports spending shares one {{cap}} limit.',
+        allowed:
+          'Sports gear, gym memberships & coaching\nCourt or sports facility rentals\nLicensed competition entry fees (self & family)',
+        not_allowed:
+          'Casual sportswear or everyday attire\nMotorised sports, e-sports or club dining\nNon-licensed social events',
       },
       parents: {
         title: 'Parents',
         info: 'Your parents’ medical and care costs share one {{cap}} limit. Check-ups and vaccines count up to their own limit inside it.',
+        allowed:
+          'Medical & dental care in Malaysia for parents\nCarer, nursing home & special-needs costs\nComplete medical check-ups & vaccines',
+        not_allowed:
+          'Treatment or care outside Malaysia\nGeneral living expenses or pocket money\nVitamins, supplements or optical glasses',
       },
     },
     lines: {
       individual: {
         title: 'Individual',
         info: 'Every resident individual gets this. There is nothing to claim.',
+        allowed:
+          'Malaysian tax residents (182+ days in Malaysia)\nApplied automatically once per return',
+        not_allowed: 'Non-residents (taxed at a flat 30% with no reliefs)',
       },
       disabled_self: {
         title: 'Disabled individual',
         info: 'For a person registered as OKU with JKM. Keep your OKU card.',
+        allowed: 'Individuals registered as OKU with JKM\nClaimed on top of individual relief',
+        not_allowed: 'Unregistered conditions without a JKM OKU card',
       },
       spouse: {
         title: 'Spouse',
         info: 'For a spouse with no income, or when you file jointly. Not if your spouse earned over RM4,000 abroad (unless your spouse is disabled).',
+        allowed: 'Legally married spouse with no income\nSpouse when filing under joint assessment',
+        not_allowed:
+          'Spouse earning over RM4,000 abroad (unless disabled)\nUnmarried partners or separate working spouse',
       },
       alimony: {
         title: 'Alimony to former wife',
         info: 'What you paid under a formal agreement or court order. It shares a limit with spouse relief, so it counts only when you don’t claim that.',
         examples: 'Court order · Divorce agreement',
+        allowed:
+          'Payments to a former wife under a court order\nPayments under a formal divorce agreement',
+        not_allowed:
+          'Voluntary payments without a formal agreement\nClaiming together with spouse relief',
       },
       disabled_spouse: {
         title: 'Disabled spouse',
         info: 'On top of spouse relief, for a spouse registered as OKU with JKM.',
+        allowed: 'Spouse registered as OKU with JKM\nClaimed on top of spouse relief',
+        not_allowed:
+          'Unregistered disabilities without a JKM OKU card\nClaiming without eligible spouse relief',
       },
       children: {
         title: 'Children',
         info: 'An amount per child, by age, studies and disability. Each child is claimed by one parent, or half each when divorced parents share the costs.',
+        allowed:
+          'Unmarried children under 18\n18+ in full-time pre-U, diploma or degree\nDisabled children (any age, higher tier if studying)',
+        not_allowed:
+          'Married children or children earning above the relief\nBoth parents claiming full relief for the same child',
       },
       epf: {
         title: 'EPF',
         info: 'Your EPF contributions, mandatory or voluntary, from your EPF statement or EA form. It shares a limit with life insurance.',
         examples: 'EA form · EPF statement · i-Saraan',
+        allowed:
+          'Mandatory employee EPF on your EA form\nVoluntary EPF contributions (e.g. i-Saraan, self-contribution)',
+        not_allowed: 'Employer’s EPF share\nContributions paid on someone else’s behalf',
       },
       life_insurance: {
         title: 'Life insurance & takaful',
         info: 'Premiums for life insurance or family takaful on you, your spouse or your child, and voluntary EPF top-ups beyond the EPF line’s limit. It shares a limit with EPF.',
         examples: 'Life policy · Family takaful · Voluntary EPF top-up',
+        allowed:
+          'Life insurance or family takaful premiums (self, spouse, child)\nVoluntary EPF top-ups above the EPF line limit',
+        not_allowed: 'Medical-only or travel insurance policies\nPolicies for parents or siblings',
       },
       prs: {
         title: 'Private retirement scheme',
         info: 'Contributions to an approved PRS or deferred annuity, from your provider’s annual statement.',
         examples: 'PRS · Deferred annuity',
+        allowed:
+          'Contributions to an approved Private Retirement Scheme\nApproved deferred annuity premiums',
+        not_allowed: 'Unit trusts, shares or fixed deposits\nUnapproved private savings plans',
       },
       edu_med_insurance: {
         title: 'Education & medical insurance',
         info: 'Premiums for education or medical insurance for you, your spouse or your child. Travel insurance does not count.',
         examples: 'Medical card · Education policy',
+        allowed:
+          'Medical & health insurance (medical card)\nEducation insurance for you, spouse or child',
+        not_allowed:
+          'Travel, motor, home or personal accident insurance\nPolicies covering parents or siblings',
       },
       socso: {
         title: 'SOCSO & EIS',
         info: 'Your SOCSO (PERKESO) and EIS contributions, on your EA form or payslips.',
         examples: 'EA form · Payslips',
+        allowed:
+          'Employee SOCSO (PERKESO) contributions\nEmployment Insurance System (EIS) contributions',
+        not_allowed:
+          'Employer’s SOCSO or EIS share\nLate-payment penalties or unrelated deductions',
       },
       lindung: {
         title: 'Voluntary PERKESO LINDUNG',
         info: 'Contributions to a voluntary PERKESO LINDUNG scheme, on top of SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Voluntary PERKESO LINDUNG 24 Jam contributions\nVoluntary LINDUNG Kendiri scheme contributions',
+        not_allowed:
+          'Standard mandatory SOCSO (claim under SOCSO & EIS)\nPrivate personal accident policies',
       },
       sspn: {
         title: 'SSPN savings',
         info: 'Net deposits into SSPN for your child’s education: deposits in the year less withdrawals. Withdrawals for your child’s higher education don’t count. Only the depositor claims.',
         examples: 'SSPN statement',
+        allowed:
+          'Net annual deposits into SSPN for your child\nWithdrawals for higher education are not deducted',
+        not_allowed:
+          'Deposits withdrawn for non-education use\nClaiming when you are not the account depositor',
       },
       medical_serious: {
         title: 'Serious illness',
         info: 'Treatment of a serious disease for you, your spouse or your child, with a doctor’s certification. Medical reliefs share one limit.',
         examples: 'Cancer · Heart disease · Kidney failure · Stroke',
+        allowed:
+          'Doctor-certified serious diseases (cancer, heart, kidney, stroke)\nHospitalisation, surgery & specialist medication (self, spouse, child)',
+        not_allowed:
+          'Routine clinic visits for minor illnesses\nVitamins, supplements or cosmetic surgery\nAmounts already reimbursed by insurance or employer',
       },
       fertility: {
         title: 'Fertility treatment',
         info: 'Fertility treatment for you or your spouse. It shares the medical limit.',
         examples: 'IVF · IUI · Consultations',
+        allowed:
+          'IVF, IUI and specialist fertility consultations\nTreatments for you or your legally married spouse',
+        not_allowed:
+          'Treatments for unmarried individuals\nUnproven supplements or non-medical remedies\nReimbursed medical costs',
       },
       vaccination: {
         title: 'Vaccination',
         info: 'Vaccines registered with NPRA for you, your spouse or your child. It shares the medical limit.',
         examples: 'Flu · HPV · Hepatitis · Pneumococcal',
+        allowed:
+          'NPRA-registered vaccines (flu, HPV, hepatitis, pneumococcal)\nVaccines for you, your spouse or your child',
+        not_allowed:
+          'Unregistered vaccines or non-vaccine shots\nVaccines paid for parents (use Parents’ check-ups)',
       },
       dental: {
         title: 'Dental',
         info: 'Dental exams and treatment by a registered dentist for you, your spouse or your child. It shares the medical limit.',
         examples: 'Check-up · Scaling · Fillings · Braces',
+        allowed:
+          'Dental check-ups, scaling & polishing\nFillings, extractions, root canals & braces by a registered dentist',
+        not_allowed:
+          'Cosmetic whitening, veneers or aesthetic bonding\nToothbrushes, toothpaste or home dental kits',
       },
       checkup: {
         title: 'Check-up & mental health',
         info: 'Full medical check-ups, disease screening, self-test devices and mental health consultations. It shares the medical limit.',
         examples: 'Health screening · Blood test · Self-test kit · Counselling',
+        allowed:
+          'Complete medical check-ups & blood or disease screening\nSelf-test kits & mental health consultations with licensed specialists',
+        not_allowed:
+          'Single walk-in clinic visits for minor colds\nUncertified life coaching or spa wellness packages',
       },
       learning_disability: {
         title: 'Learning disability (child)',
         info: 'Diagnosis, early intervention and rehabilitation in Malaysia for a child aged 18 or under. It shares the medical limit.',
         examples: 'Autism · ADHD · Speech therapy · Occupational therapy',
+        allowed:
+          'Assessment & diagnosis in Malaysia for child aged 18 or under\nEarly intervention & therapy (speech, occupational, autism, ADHD)',
+        not_allowed:
+          'Services outside Malaysia or for children over 18\nRegular school tuition or uncertified tutoring',
       },
       postnatal: {
         title: 'Post-natal care',
         info: 'Post-natal care at a registered centre or by a licensed provider. It shares the medical limit.',
         examples: 'Confinement centre · Post-natal care',
+        allowed:
+          'Post-natal care at a registered confinement centre\nLicensed post-natal home care or nursing',
+        not_allowed:
+          'Unregistered babysitters or domestic helpers\nBaby clothes, formula milk or general groceries',
       },
       breastfeeding: {
         title: 'Breastfeeding equipment',
         info: 'For a working mother with a child aged 2 or under: a breast pump, ice packs, milk storage and a cooler bag. Not if you file jointly in your husband’s name.',
         examples: 'Breast pump · Ice packs · Milk bags · Cooler bag',
+        allowed:
+          'Breast pump kit, ice packs, milk storage bags & cooler bag\nWorking mothers with a child aged 2 or under (once every 2 years)',
+        not_allowed:
+          'Formula milk, bottles, sterilisers or nursing clothes\nFiling jointly in your husband’s name',
       },
       breastfeeding_medical: {
         title: 'Breastfeeding equipment',
         info: 'For a child aged 2 or under: a breast pump, ice packs, milk storage and a cooler bag. It counts every year, within the medical limit.',
         examples: 'Breast pump · Ice packs · Milk bags · Cooler bag',
+        allowed:
+          'Breast pump kit, ice packs, milk storage bags & cooler bag\nFor a child aged 2 or under (counts within the medical cap)',
+        not_allowed:
+          'Formula milk, feeding bottles, sterilisers or nursing wear\nClaims for children over age 2',
       },
       parents_medical: {
         title: 'Parents’ medical & care',
         info: 'Medical, dental, special needs and carer costs in Malaysia for parents or grandparents living here, with a doctor’s certification.',
         examples: 'Treatment · Carer · Dental · Nursing home',
+        allowed:
+          'Doctor-certified medical, dental & special-needs care in Malaysia\nRegistered carer or nursing home for parents or grandparents',
+        not_allowed:
+          'Treatment outside Malaysia or without doctor certification\nGeneral living costs, allowances or supplements',
       },
       parents_medical_2027: {
         title: 'Parents’ medical & care',
         info: 'Medical, dental, special needs and carer costs in Malaysia for parents or grandparents living here. Treatment needs a doctor’s certification; carer costs don’t.',
         examples: 'Treatment · Carer · Dental · Nursing home',
+        allowed:
+          'Medical, dental & special-needs care in Malaysia (doctor-certified)\nCarer or nursing home costs (no doctor’s letter needed from YA2027)',
+        not_allowed:
+          'Treatment or care outside Malaysia\nGeneral living expenses, allowances or supplements',
       },
       parents_checkup: {
         title: 'Parents’ check-ups & vaccines',
         info: 'Complete medical check-ups and vaccines for your parents. It shares the parents’ limit.',
         examples: 'Health screening · Blood test · Flu vaccine',
+        allowed:
+          'Complete medical check-ups & blood screenings for parents\nNPRA-registered vaccines for parents in Malaysia',
+        not_allowed:
+          'Routine clinic visits for minor illnesses\nVitamins, supplements or optical glasses',
       },
       disability_equipment: {
         title: 'Disability equipment',
         info: 'Basic supporting equipment for a disabled you, spouse, child or parent registered with JKM. Glasses do not count.',
         examples: 'Wheelchair · Hearing aid · Dialysis machine',
+        allowed:
+          'Wheelchairs, hearing aids, prosthetic limbs & dialysis machines\nFor JKM-registered OKU self, spouse, child or parent',
+        not_allowed:
+          'Eyeglasses, contact lenses or standard furniture\nEquipment for people not registered as OKU with JKM',
       },
       education: {
         title: 'Education fees (self)',
         info: 'Your own fees at a recognised institution for law, accounting, Islamic finance, technical, vocational, scientific or technology courses, or a Master’s or PhD in any field.',
         examples: 'Degree · Master’s · PhD · Professional course',
+        allowed:
+          'Law, accounting, Islamic finance, tech, vocational or science courses\nAny Master’s or PhD at a recognised institution (self only)',
+        not_allowed:
+          'Undergraduate degrees in non-qualifying fields (e.g. arts)\nCourses for your spouse or children\nBooks, laptops or employer-paid fees',
       },
       education_2027: {
         title: 'Education fees (self)',
         info: 'Your own fees for any recognised course, from certificate to PhD, in any field.',
         examples: 'Certificate · Degree · Master’s · PhD',
+        allowed:
+          'Any recognised course from certificate to PhD in any field\nYour own tuition fees at a recognised institution',
+        not_allowed:
+          'Unrecognised institutions or hobby classes\nBooks, laptops, accommodation or employer-paid fees',
       },
       upskilling: {
         title: 'Upskilling courses',
         info: 'Upskilling courses recognised by the Department of Skills Development (JPK). It shares the education limit.',
         examples: 'JPK course · Certification · Workshop',
+        allowed:
+          'Upskilling & self-enhancement courses recognised by JPK\nOfficial course fees & workshops for yourself',
+        not_allowed:
+          'Unaccredited online videos or hobby workshops\nEmployer-sponsored or reimbursed courses',
       },
       education_tvet: {
         title: 'TVET programmes',
         info: 'Recognised TVET programmes for you or your spouse. It shares the education limit.',
         examples: 'Vocational certificate · Technical course',
+        allowed:
+          'Recognised TVET vocational & technical programmes\nQualifying courses for yourself or your spouse',
+        not_allowed:
+          'Unrecognised workshops or courses for children\nTools, travel or employer-reimbursed fees',
       },
       education_course: {
         title: 'Courses & child tuition',
         info: 'Courses, training or classes not related to your job for you or your spouse, or your child’s classes or tuition in STEM, arts, languages or religion. It shares the education limit.',
         examples: 'Short course · Language class · Coding class · Tuition',
+        allowed:
+          'Non-job courses or classes for you or your spouse\nChild’s STEM, arts, language or religious classes & tuition',
+        not_allowed:
+          'Regular school fees (use Childcare for TASKA/TADIKA)\nEmployer-paid training or unreceipted private lessons',
       },
       lifestyle: {
         title: 'Lifestyle',
         info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet bills in your name, and self-improvement courses you attend.',
         examples: 'Books · Phone & computer · Internet · Courses',
+        allowed:
+          'Books, e-books, journals & magazines\nPersonal phone, computer or tablet\nHome internet bill in your name & self-improvement courses',
+        not_allowed:
+          'Devices used for business or resale\nStreaming apps (Netflix, Spotify) & gaming\nPhone cases, accessories, repairs or warranties',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
         info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet and AI app subscriptions in your name, adopting a pet from a licensed shelter, and pet vaccines or neutering by a vet.',
         examples: 'Books · Phone & computer · Internet · AI apps · Pets',
+        allowed:
+          'Books, personal phone, computer or tablet & home internet\nAI app subscriptions in your name\nLicensed shelter pet adoption, vet vaccines & neutering',
+        not_allowed:
+          'Business devices, accessories or repairs\nStreaming & entertainment subscriptions\nPet food, grooming, toys or buying pets from breeders',
       },
       sports: {
         title: 'Sports',
         info: 'Sports equipment, court or facility rental, entry fees for licensed competitions, gym memberships and training, for you and your family.',
         examples: 'Gym · Court rental · Equipment · Race entry',
+        allowed:
+          'Sports equipment, gym memberships & sports training\nCourt or sports facility rentals\nEntry fees for licensed competitions (self & family)',
+        not_allowed:
+          'Casual sportswear, swimwear or everyday sneakers\nMotorised sports, e-sports or social club dining\nNon-licensed fun runs or events',
       },
       sports_shoes: {
         title: 'Sports shoes',
         info: 'Sports shoes for you or your family. It shares the sports limit.',
         examples: 'Running shoes · Court shoes',
+        allowed:
+          'Running shoes, court shoes & dedicated sports footwear\nFor yourself, your spouse or your child',
+        not_allowed:
+          'Casual sneakers, leather shoes or sandals\nSocks, insoles or non-sports footwear',
       },
       tourism: {
         title: 'Domestic tourism',
         info: 'Entrance fees to attractions in Malaysia (museums, theme parks, zoos, national parks) and cultural or arts programmes. Hotels and tour packages do not count.',
         examples: 'Museum · Theme park · Zoo · National park',
+        allowed:
+          'Entrance tickets to Malaysian attractions (museums, zoos, theme parks)\nNational parks & local cultural or arts programmes',
+        not_allowed:
+          'Hotels, resorts, flights & petrol\nFood, souvenirs or tour packages\nOverseas attractions',
       },
       childcare: {
         title: 'Childcare fees',
         info: 'Fees at a registered TASKA or TADIKA for a child aged 6 or under, or a registered daycare or transit centre for a child aged 12 or under. A couple filing separately: only one of you claims.',
         examples: 'TASKA · TADIKA · Daycare · Transit centre',
+        allowed:
+          'Registered TASKA or TADIKA fees (child aged 6 or under)\nRegistered daycare or transit centre fees (child aged 12 or under)',
+        not_allowed:
+          'Unregistered babysitters, nannies or domestic helpers\nPrimary school fees, uniforms or transport\nBoth parents claiming when filing separately',
       },
       sustainability: {
         title: 'EV charging & green home',
         info: 'Buying, installing or renting an EV charger, or an EV charging subscription, for your own car; a food waste composter or grinder; and home CCTV. Not for business use.',
         examples: 'EV charger · Charging plan · Composter · Home CCTV',
+        allowed:
+          'Personal EV charger purchase, installation, rental or subscription\nHousehold food-waste composter & home CCTV',
+        not_allowed:
+          'Commercial or business-use EV chargers & CCTV\nSolar panels, air-conditioners or regular appliances',
       },
       home_loan_interest: {
         title: 'First home loan interest',
         info: 'For Malaysian citizens: interest on the loan for your first home, bought on an agreement signed in 2025 to 2027. Not if you rent it out. Use your bank’s loan statement.',
         examples: 'Loan statement',
+        allowed:
+          'Housing loan interest on your first home (SPA signed 2025-2027)\nMalaysian citizens living in the property (3 consecutive years)',
+        not_allowed:
+          'Loan principal repayments, stamp duty or legal fees\nSecond homes, investment properties or rented-out homes',
       },
       business_income: {
         title: 'Business income',
         info: 'What your business or freelance work earned this year.',
         examples: 'Sales · Client payments · Commissions',
+        allowed:
+          'Sales, freelance invoices, consulting fees & commissions\nAll gross business revenue earned in the year',
+        not_allowed:
+          'Employment salary (enter under Income & tax paid)\nPersonal transfers, loans or capital injections',
       },
       business_expense: {
         title: 'Business expenses',
         info: 'Costs wholly and only for the business. Private and capital spending do not count.',
         examples: 'Supplies · Software · Ads · Courier',
+        allowed:
+          'Costs wholly and exclusively for your business\nSoftware, supplies, advertising, courier & workspace costs',
+        not_allowed:
+          'Personal or household spending\nCapital assets (claim capital allowance instead) & fines',
       },
       rental_income: {
         title: 'Rental income',
         info: 'Rent received this year.',
         examples: 'Monthly rent',
+        allowed:
+          'Monthly rent & advance rent received this year\nShort-term rental income from your property',
+        not_allowed: 'Refundable security & utility deposits\nProperty sale proceeds',
       },
       rental_expense: {
         title: 'Rental expenses',
         info: 'Assessment tax, quit rent, fire insurance, loan interest, repairs and rent collection costs. First-letting costs and renovations do not count.',
         examples: 'Assessment · Quit rent · Insurance · Repairs',
+        allowed:
+          'Assessment tax, quit rent, fire insurance & loan interest\nRepairs, maintenance & rent collection costs',
+        not_allowed:
+          'Renovations, upgrades or buying new furniture\nFirst-time agent fees & legal costs to get the first tenant',
       },
       donations: {
         title: 'Donations to approved bodies',
         info: 'Gifts to approved charities, approved sports or national projects, and wakaf, with an official receipt. Together they count up to 10% of your income.',
         examples: 'Approved charity · Wakaf · Sports body',
+        allowed:
+          'Cash gifts to LHDN-approved charities (s44(6) receipt)\nApproved sports, national projects & wakaf (up to 10% of income)',
+        not_allowed:
+          'Crowdfunding, informal appeals or non-approved charities\nDonations in kind (clothes, food) or gifts with no official receipt',
       },
       donations_government: {
         title: 'Gifts to the government',
         info: 'Cash gifts to the federal or a state government, or a local authority, with an official receipt. They count in full.',
         examples: 'Government fund · State fund · Local council',
+        allowed:
+          'Cash gifts to the federal or state government\nCash gifts to a local authority with an official receipt',
+        not_allowed:
+          'Taxes, fines, assessment bills or statutory fees\nPolitical party donations or unreceipted gifts',
       },
       zakat: {
         title: 'Zakat & fitrah',
         info: 'Zakat and fitrah paid this year come off your tax itself, up to the tax.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat & fitrah paid to an official religious authority\nRebates your tax payable ringgit-for-ringgit',
+        not_allowed:
+          'Informal charity (sadaqah) without an official zakat receipt\nRefunds beyond your actual tax payable',
       },
       sg_earned_income: {
         title: 'Earned income',
         info: 'Automatic relief on earned income (employment or business), by age and disability. Capped at your earned income.',
+        allowed:
+          'Singapore tax residents with employment or trade income\nHigher tier for age 55+, 60+ or disability (capped at earned income)',
+        not_allowed:
+          'Non-residents or passive-only income (rental, interest)\nAmounts above your actual net earned income',
       },
       sg_spouse: {
         title: 'Spouse',
         info: 'For supporting a legally married spouse whose annual income did not exceed S$8,000.',
+        allowed:
+          'Legally married spouse living with or supported by you\nSpouse’s annual income of S$8,000 or less',
+        not_allowed:
+          'Spouse earning over S$8,000 in the year\nCommon-law partners or former spouses',
       },
       sg_spouse_disabled: {
         title: 'Spouse (disability)',
         info: 'For supporting a physically or mentally disabled spouse. No income limit applies.',
+        allowed:
+          'Legally married spouse with a physical or mental disability\nNo spouse income limit applies',
+        not_allowed: 'Unmarried partners or claiming regular spouse relief too',
       },
       sg_children: {
         title: 'Qualifying & disabled children',
         info: 'S$4,000 per qualifying child (unmarried, under 16 or studying full-time, income S$8,000 or less) and S$7,500 per disabled child. May be shared with your spouse.',
+        allowed:
+          'Unmarried child under 16 or studying full-time (income ≤ S$8,000)\nHigher S$7,500 tier for an unmarried disabled child',
+        not_allowed:
+          'Married children or working children earning over S$8,000\nExceeding S$50,000 per child combined with WMCR',
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
         info: 'Fixed dollar relief for Singapore Citizen children born or adopted from 1 Jan 2024: S$8,000 (1st), S$10,000 (2nd) and S$12,000 (3rd+). Total WMCR is capped at 100% of your earned income, and combined QCR/HCR and WMCR is capped at S$50,000 per child.',
+        allowed:
+          'Married, divorced or widowed working mothers\nFixed S$8k / S$10k / S$12k for Singapore Citizen children born from 2024',
+        not_allowed:
+          'Single mothers, fathers or non-Singapore Citizen children\nPassive-only income without earned income',
       },
       sg_wmcr_percent: {
         title: 'Working mother’s child relief',
         info: 'Percentage of your earned income for Singapore Citizen children born or adopted before 1 Jan 2024: 15% (1st), 20% (2nd), 25% (3rd+), up to 100% total and S$50,000 per child with QCR/HCR. Add your income to calculate it.',
+        allowed:
+          'Married, divorced or widowed working mothers\n15% / 20% / 25% of earned income for SC children born before 2024',
+        not_allowed:
+          'Single mothers, fathers or non-Singapore Citizen children\nTotal WMCR above 100% of earned income',
       },
       sg_wmcr_mixed: {
         title: 'Working mother’s child relief',
         info: 'Combines percentage relief (15% / 20% / 25% of earned income) for Singapore Citizen children born before 2024 with fixed relief (S$8,000 / S$10,000 / S$12,000) for children born from 2024. Capped at 100% of your earned income in total, and S$50,000 per child with QCR/HCR.',
+        allowed:
+          'Working mothers with SC children born both before and from 2024\nCombines percentage (pre-2024) and fixed dollar (2024+) tiers',
+        not_allowed:
+          'Single mothers, fathers or non-Singapore Citizen children\nExceeding 100% of earned income or S$50k per child with QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Grandparent caregiver',
         info: 'S$3,000 for working mothers whose parent, grandparent, parent-in-law or grandparent-in-law in Singapore cares for a Singapore Citizen child aged 12 or under (or disabled) and earned S$8,000 or less.',
+        allowed:
+          'Working mother whose parent or grandparent in Singapore cares for a child\nSC child aged 12 or under (or disabled); caregiver income ≤ S$8,000',
+        not_allowed:
+          'Caregiver living abroad or earning over S$8,000\nClaiming for more than one caregiver or non-SC child',
       },
       sg_parents: {
         title: 'Parent relief',
         info: 'For supporting up to 2 eligible parents, parents-in-law, grandparents or grandparents-in-law living in Singapore (S$9,000 / S$5,500, or S$14,000 / S$10,000 if disabled).',
+        allowed:
+          'Supporting up to 2 parents or grandparents living in Singapore\nAged 55+ with income ≤ S$8,000 (or disabled; spend ≥ S$2k if not staying)',
+        not_allowed:
+          'More than 2 dependants or parents living overseas\nClaiming the same parent twice without sharing',
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (disability)',
         info: 'S$5,500 for each physically or mentally disabled sibling or sibling-in-law living in Singapore whom you support. If not living with you, you must have spent at least S$2,000 supporting them.',
+        allowed:
+          'Supporting a disabled sibling or sibling-in-law living in Singapore\nMust spend at least S$2,000 if they do not live with you',
+        not_allowed:
+          'Siblings living outside Singapore\nClaiming when another family member already claimed them',
       },
       sg_nsman: {
         title: 'NSman relief',
         info: 'Granted automatically by IRAS from MINDEF, SPF or SCDF records: S$1,500 to S$5,000 for NSman Self, or S$750 for NSman Wife or Parent (whichever is higher).',
+        allowed:
+          'Automatically granted from MINDEF, SPF or SCDF records\nS$1,500-S$5,000 (Self) or S$750 (SC Wife/Parent)',
+        not_allowed:
+          'Stacking NSman Self with NSman Wife or Parent relief\nNon-Singapore Citizen wives or parents',
       },
       sg_cpf_employee: {
         title: 'CPF (employee)',
         info: 'Compulsory employee CPF contributions on Ordinary and Additional Wages up to the statutory CPF salary ceiling (S$102,000 a year). Auto-included if your employer is on AIS.',
         examples: 'IR8A · CPF statement · Payslips',
+        allowed:
+          'Compulsory employee CPF on Ordinary & Additional Wages\nUp to the S$102,000 annual wage ceiling (auto-included on AIS)',
+        not_allowed:
+          'Employer’s CPF contributions\nVoluntary CPF top-ups (claim under CPF cash top-up)',
       },
       sg_cpf_self_employed: {
         title: 'CPF & MediSave (self-employed)',
         info: 'Full relief on compulsory MediSave contributions, plus voluntary CPF contributions capped at the lowest of actual contributions, 37% of Net Trade Income, or S$37,740.',
         examples: 'CPF statement · MediSave payment',
+        allowed:
+          'Compulsory MediSave contributions\nVoluntary CPF contributions up to 37% of Net Trade Income (max S$37,740)',
+        not_allowed:
+          'CPF contributions beyond the S$37,740 annual CPF limit\nContributions made for another person',
       },
       sg_cpf_topup_self: {
         title: 'CPF cash top-up (self)',
         info: 'Cash top-ups to your own Special, Retirement or MediSave account by 31 December, up to S$8,000. Top-ups matched by MRSS or MMSS do not qualify.',
         examples: 'RSTU top-up · MediSave top-up',
+        allowed:
+          'Cash top-ups to your own Special, Retirement or MediSave account\nCompleted by 31 December (up to S$8,000)',
+        not_allowed:
+          'Top-ups matched by MRSS or MMSS\nCPF-to-CPF transfers or top-ups above the Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'CPF cash top-up (family)',
         info: 'Cash top-ups to parents, grandparents, parents-in-law, grandparents-in-law, spouse or siblings by 31 December, up to S$8,000. Spouse or sibling income must be S$8,000 or less (unless disabled). Matched MRSS/MMSS top-ups do not qualify.',
         examples: 'Parents RA top-up · Family MediSave top-up',
+        allowed:
+          'Cash top-ups to parents, grandparents, spouse or siblings by 31 Dec\nSpouse or sibling income ≤ S$8,000 (unless disabled)',
+        not_allowed:
+          'Top-ups matched by MRSS or MMSS\nTop-ups to children’s CPF accounts or working spouse earning over S$8,000',
       },
       sg_srs: {
         title: 'SRS contributions',
         info: 'Voluntary contributions to your Supplementary Retirement Scheme account (DBS, OCBC or UOB) made by 31 December. Capped at S$15,300 for Citizens and PRs, or S$35,700 for foreigners.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Voluntary contributions to your DBS, OCBC or UOB SRS account\nMade by 31 December (S$15,300 Citizen/PR; S$35,700 foreigner)',
+        not_allowed:
+          'Contributions made after 31 December\nInvestments bought inside SRS (only the cash deposit counts)',
       },
       sg_life_insurance: {
         title: 'Life insurance',
         info: 'Premiums paid on your own or your spouse’s life insurance policy, only if your compulsory employee or self-employed CPF is under S$5,000. Capped at the lowest of S$5,000 minus CPF, 7% of insured value, or premiums paid.',
         examples: 'Term life · Whole life policy',
+        allowed:
+          'Life insurance premiums on yourself or your spouse\nOnly when your compulsory CPF is under S$5,000',
+        not_allowed:
+          'Anyone with S$5,000+ in compulsory CPF contributions\nMedical, travel or accident-only policies',
       },
       sg_employment_expense: {
         title: 'Employment expenses',
         info: 'Unreimbursed expenses wholly and exclusively incurred for your work, such as mandatory professional body subscriptions or extra utilities from required work from home. Union fees do not qualify.',
         examples: 'Professional subscription · Work-from-home utilities',
+        allowed:
+          'Unreimbursed costs wholly & exclusively for work\nMandatory professional body fees & extra WFH utilities',
+        not_allowed:
+          'Commuting to work, meals, work attire or union fees\nEquipment setup costs or employer-reimbursed expenses',
       },
       sg_rental_expense: {
         title: 'Rental expenses',
         info: 'Claim IRAS’s 15% deemed rental expenses plus actual mortgage interest, or claim actual allowable expenses (property tax, fire insurance, repairs, agent fees and mortgage interest).',
         examples: 'Mortgage interest · Property tax · Repairs · Agent fee',
+        allowed:
+          'IRAS 15% deemed expenses plus actual mortgage interest\nOr actual property tax, fire insurance, repairs, agent fees & interest',
+        not_allowed:
+          'Initial renovation, furniture or first-time letting costs\nCapital improvements or expenses while living in the property',
       },
       sg_donations: {
         title: 'Donations (250% deduction)',
         info: 'Cash donations to approved Institutions of a Public Character (IPCs) or the Singapore Government give a 250% tax deduction (2.5x your donation) and do not count toward the S$80,000 relief cap. Excess deductions carry forward up to 5 years.',
         examples: 'Approved IPC · Community Chest · Verified charity',
+        allowed:
+          'Cash donations to approved IPCs or the Singapore Government\nGives 250% tax deduction, outside the S$80,000 relief cap',
+        not_allowed:
+          'Overseas charities or non-IPC fundraisers\nDonations with a benefit in return (e.g. concert tickets, lucky draws)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Your available Parenthood Tax Rebate (PTR) balance from myTax Portal (S$5,000 for 1st child, S$10,000 for 2nd, S$20,000 for 3rd+). Offsets your tax dollar-for-dollar; unused balance carries forward.',
         examples: 'myTax Portal PTR balance',
+        allowed:
+          'Available Parenthood Tax Rebate balance from myTax Portal\nS$5k (1st), S$10k (2nd), S$20k (3rd+) for Singapore Citizen children',
+        not_allowed:
+          'Non-Singapore Citizen children\nCash refunds (unused balance carries forward to future years)',
       },
     },
     more_reliefs: 'More reliefs ({{count}})',

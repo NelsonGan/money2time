@@ -1616,7 +1616,10 @@
       "disclaimer": "공개된 LHDN 규정에 따른 예상치일 뿐입니다. 세금 공제는 대신 신고해 주지 않으며 전문가의 조언을 대체하지 않습니다.",
       "disclaimerSg": "공개된 IRAS 규정에 따른 예상치일 뿐입니다. 세금 공제는 대신 신고해 주지 않으며 전문가의 조언을 대체하지 않습니다.",
       "filed": "신고 완료",
-      "filedOn": "{date}에 신고함"
+      "filedOn": "{date}에 신고함",
+      "whatCounts": "공제 대상 안내",
+      "allowed": "공제 가능",
+      "notAllowed": "공제 불가"
     },
     "splits": {
       "emptyTitle": "더치페이가 없어요",

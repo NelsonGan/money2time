@@ -206,6 +206,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'status/cloud-upload': { icon: CloudUpload, tone: 'primary' },
   'status/goal-target': { icon: Target, tone: 'primary' },
   'status/ignored': { icon: BellOff, tone: 'muted' },
+  'status/not-allowed': { icon: CircleX, tone: 'destructive' },
   'status/sorted': { icon: Inbox, tone: 'success' },
   'status/success': { icon: CircleCheck, tone: 'success' },
 

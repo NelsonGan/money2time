@@ -3600,6 +3600,15 @@ const fil = {
       adjustments: 'Mga donasyon at zakat',
       sg_adjustments: 'Mga donasyon at rebate',
     },
+    section_note: {
+      spending:
+        'Itabi ang mga resibo: i-tap ang isang relief para makita kung ano ang pasok at hindi pasok.',
+      statements: 'Gamitin ang annual statement o payslip mo: hindi na kailangan ng resibo.',
+      business: 'Itabi ang mga invoice at resibo; hindi kasama ang personal at capital na gastos.',
+      adjustments: 'Kailangan ng opisyal na resibo: nagpapababa ng taxable income o buwis.',
+      sg_adjustments: 'Mga aprubadong donasyon sa IPC (250% bawas) at Parenthood Tax Rebate (PTR).',
+      automatic: 'Kusang inilalapat mula sa mga sagot sa profile mo: wala nang kailangang idagdag.',
+    },
     automatic_badge: 'Awtomatiko',
     full_badge: 'Puno',
     add: 'Idagdag',
@@ -3645,6 +3654,9 @@ const fil = {
       once_in_window:
         'Ang ilan dito ay puwede lang i-claim nang isang beses sa loob ng ilang taon.',
       three_years: 'Sa tatlong sunod na taon mula sa unang taon na nagbayad ka ng interes.',
+      guide_title: 'Ano ang pasok',
+      allowed_label: 'Pasok',
+      not_allowed_label: 'Hindi pasok',
     },
     picker: {
       title: 'Idagdag sa {{line}}',
@@ -3933,343 +3945,624 @@ const fil = {
       medical: {
         title: 'Medikal',
         info: 'Iisang limit na {{cap}} ang hati ng mga medical relief na ito. May sarili ring limit ang bawat isa sa loob nito.',
+        allowed:
+          'Paggamot sa malubhang sakit at fertility treatment\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak',
+        not_allowed:
+          'Mga cosmetic procedure o pagpapaputi ng ngipin\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina',
       },
       epf_life: {
         title: 'EPF at life insurance',
         info: 'Iisang limit na {{cap}} ang hati ng EPF at life insurance o takaful, may sariling limit ang bawat isa sa loob nito.',
+        allowed:
+          'Mandatory at boluntaryong kontribusyon sa EPF\nPremium ng life insurance o family takaful\nBoluntaryong dagdag sa EPF sa ilalim ng limitasyon ng life insurance',
+        not_allowed:
+          'Bahagi ng employer sa kontribusyon sa EPF\nMga polisiyang para lang sa medical o investment\nPremium na binayaran para sa magulang o kapatid',
       },
       education: {
         title: 'Edukasyon',
         info: 'Iisang limit na {{cap}} ang hati ng bayad sa edukasyon at mga kurso.',
+        allowed:
+          'Kinikilalang bayarin sa kolehiyo at propesyonal na kurso (sarili)\nMga programang upskilling na kinikilala ng JPK at TVET\nMga aprubadong kurso (mula YA2027, kasama ang tuition ng anak)',
+        not_allowed:
+          'Mga hindi kinikilalang institusyon o hobby club\nMga libro, laptop, o pamasahe para sa pagsusulit\nBayarin sa kursong ni-reimburse ng employer',
       },
       sports: {
         title: 'Palakasan',
         info: 'Iisang limit na {{cap}} ang hati ng gastos sa palakasan.',
+        allowed:
+          'Gamit sa sports, gym membership, at coaching\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)',
+        not_allowed:
+          'Kaswal na sportswear o pang-araw-araw na damit\nMotorised sports, e-sports, o kainan sa club\nMga social event na walang lisensya',
       },
       parents: {
         title: 'Mga magulang',
         info: 'Iisang limit na {{cap}} ang hati ng gastos sa medikal at pag-aalaga ng mga magulang mo. Binibilang ang mga check-up at bakuna hanggang sa sarili nilang limit sa loob nito.',
+        allowed:
+          'Pangangalagang medikal at dental sa Malaysia para sa magulang\nGastos sa tagapag-alaga, nursing home, at special needs\nKumpletong medical check-up at bakuna',
+        not_allowed:
+          'Paggamot o pag-aalaga sa labas ng Malaysia\nKaraniwang gastusin sa bahay o baon\nMga bitamina, supplement, o salamin sa mata',
       },
     },
     lines: {
       individual: {
         title: 'Indibidwal',
         info: 'Natatanggap ito ng bawat residenteng indibidwal. Walang kailangang i-claim.',
+        allowed:
+          'Mga tax resident ng Malaysia (182+ araw sa Malaysia)\nKusang inilalapat nang isang beses kada tax return',
+        not_allowed: 'Mga non-resident (may flat na 30% buwis at walang tax relief)',
       },
       disabled_self: {
         title: 'Indibidwal na may kapansanan',
         info: 'Para sa taong rehistradong OKU sa JKM. Itago ang OKU card mo.',
+        allowed:
+          'Mga indibidwal na rehistrado bilang OKU sa JKM\nIkinakaltas bukod pa sa individual relief',
+        not_allowed: 'Mga kondisyong hindi rehistrado at walang JKM OKU card',
       },
       spouse: {
         title: 'Asawa',
         info: 'Para sa asawang walang kita, o kapag magkasama kayong nagfa-file. Hindi kung kumita ng higit RM4,000 sa ibang bansa ang asawa mo (maliban kung may kapansanan ang asawa mo).',
+        allowed: 'Legal na asawang walang kita\nAsawa kapag nag-file ng joint assessment',
+        not_allowed:
+          'Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner o asawang nagtatrabaho at hiwalay mag-file',
       },
       alimony: {
         title: 'Alimony sa dating asawa',
         info: 'Ang binayaran mo sa ilalim ng pormal na kasunduan o utos ng korte. Kasamang gumagamit ito ng limit ng spouse relief, kaya binibilang lang ito kapag hindi mo iyon kinlaim.',
         examples: 'Utos ng korte · Kasunduan sa diborsyo',
+        allowed:
+          'Sustento sa dating asawa ayon sa utos ng korte\nBayad ayon sa pormal na kasunduan sa diborsyo',
+        not_allowed:
+          'Boluntaryong bigay nang walang pormal na kasunduan\nPag-claim nito kasabay ng spouse relief',
       },
       disabled_spouse: {
         title: 'Asawang may kapansanan',
         info: 'Dagdag sa spouse relief, para sa asawang rehistradong OKU sa JKM.',
+        allowed: 'Asawang rehistrado bilang OKU sa JKM\nIkinakaltas bukod pa sa spouse relief',
+        not_allowed:
+          'Kapansanang hindi rehistrado at walang JKM OKU card\nPag-claim kung hindi kwalipikado sa spouse relief',
       },
       children: {
         title: 'Mga anak',
         info: 'May halaga bawat anak, ayon sa edad, pag-aaral at kapansanan. Isang magulang ang nagki-claim sa bawat anak, o tig-kalahati kapag naghahati sa gastos ang mga diborsyadong magulang.',
+        allowed:
+          'Mga anak na walang asawa at wala pang 18 taong gulang\n18+ na full-time na nag-aaral sa pre-U, diploma, o degree\nAnak na may kapansanan (kahit anong edad; mas mataas kung nag-aaral)',
+        not_allowed:
+          'Mga anak na may asawa o kumikita nang lampas sa relief\nParehong magulang na nag-claim ng buong relief para sa parehong anak',
       },
       epf: {
         title: 'EPF',
         info: 'Ang mga kontribusyon mo sa EPF, sapilitan man o kusang-loob, mula sa EPF statement o EA form mo. Kasamang gumagamit ito ng limit ng life insurance.',
         examples: 'EA form · EPF statement · i-Saraan',
+        allowed:
+          'Mandatory employee EPF na nasa EA form mo\nBoluntaryong kontribusyon sa EPF (hal. i-Saraan, sariling hulog)',
+        not_allowed: 'Bahagi ng employer sa EPF\nMga kontribusyong binayaran para sa ibang tao',
       },
       life_insurance: {
         title: 'Life insurance at takaful',
         info: 'Mga premium para sa life insurance o family takaful ng sarili mo, asawa o anak, at boluntaryong dagdag na EPF na lampas sa limit ng linya ng EPF. Kasamang gumagamit ito ng limit ng EPF.',
         examples: 'Life policy · Family takaful · Boluntaryong dagdag na EPF',
+        allowed:
+          'Premium ng life insurance o family takaful (sarili, asawa, anak)\nBoluntaryong dagdag sa EPF na lampas sa limitasyon ng EPF',
+        not_allowed:
+          'Polisiyang medical-only o travel insurance\nMga polisiya para sa magulang o kapatid',
       },
       prs: {
         title: 'Pribadong retirement scheme',
         info: 'Mga kontribusyon sa aprubadong PRS o deferred annuity, mula sa taunang statement ng provider mo.',
         examples: 'PRS · Deferred annuity',
+        allowed:
+          'Kontribusyon sa aprubadong Private Retirement Scheme (PRS)\nAprubadong premium ng deferred annuity',
+        not_allowed:
+          'Unit trusts, shares, o fixed deposits\nMga pribadong savings plan na hindi aprubado',
       },
       edu_med_insurance: {
         title: 'Insurance sa edukasyon at medikal',
         info: 'Mga premium para sa education o medical insurance ng sarili mo, asawa o anak. Hindi binibilang ang travel insurance.',
         examples: 'Medical card · Education policy',
+        allowed:
+          'Medical at health insurance (medical card)\nEducation insurance para sa iyo, asawa, o anak',
+        not_allowed:
+          'Travel, sasakyan, bahay, o personal accident insurance\nMga polisiyang sumasakop sa magulang o kapatid',
       },
       socso: {
         title: 'SOCSO at EIS',
         info: 'Ang mga kontribusyon mo sa SOCSO (PERKESO) at EIS, sa EA form o payslip mo.',
         examples: 'EA form · Mga payslip',
+        allowed:
+          'Kontribusyon ng empleyado sa SOCSO (PERKESO)\nKontribusyon sa Employment Insurance System (EIS)',
+        not_allowed:
+          'Bahagi ng employer sa SOCSO o EIS\nMulta sa huling bayad o hindi kaugnay na kaltas',
       },
       lindung: {
         title: 'Kusang-loob na PERKESO LINDUNG',
         info: 'Mga kontribusyon sa kusang-loob na PERKESO LINDUNG scheme, dagdag sa SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong kontribusyon sa programang LINDUNG Kendiri',
+        not_allowed:
+          "Karaniwang mandatory SOCSO (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance",
       },
       sspn: {
         title: 'Ipon sa SSPN',
         info: 'Netong deposito sa SSPN para sa edukasyon ng anak mo: mga deposito sa taon bawas ang mga withdrawal. Hindi binibilang ang mga withdrawal para sa mas mataas na edukasyon ng anak mo. Ang nagdeposito lang ang puwedeng mag-claim.',
         examples: 'SSPN statement',
+        allowed:
+          'Netong taunang deposito sa SSPN para sa anak mo\nHindi ibinabawas ang mga withdrawal para sa mas mataas na edukasyon',
+        not_allowed:
+          'Mga depositong kinuha para sa hindi pang-edukasyon na gamit\nPag-claim kung hindi ikaw ang nakalistang depositor ng account',
       },
       medical_serious: {
         title: 'Malubhang sakit',
         info: 'Pagpapagamot ng malubhang sakit ng sarili mo, asawa o anak, na may sertipikasyon ng doktor. Iisang limit ang gamit ng mga medical relief.',
         examples: 'Kanser · Sakit sa puso · Pagkabigo ng bato · Stroke',
+        allowed:
+          'Malubhang sakit na sertipikado ng doktor (kanser, puso, bato, stroke)\nPagkakaospital, operasyon, at gamot ng espesyalista (sarili, asawa, anak)',
+        not_allowed:
+          'Karaniwang pagpunta sa klinika para sa maliliit na sakit\nBitamina, supplement, o cosmetic surgery\nHalagang ni-reimburse na ng insurance o employer',
       },
       fertility: {
         title: 'Fertility treatment',
         info: 'Fertility treatment para sa iyo o sa asawa mo. Kasamang gumagamit ito ng medical limit.',
         examples: 'IVF · IUI · Mga konsultasyon',
+        allowed:
+          'IVF, IUI, at konsultasyon sa espesyalista sa fertility\nPaggamot para sa iyo o sa legal mong asawa',
+        not_allowed:
+          'Paggamot para sa mga hindi kasal\nHindi napatunayang supplement o hindi medikal na lunas\nGastos medikal na ni-reimburse na',
       },
       vaccination: {
         title: 'Bakuna',
         info: 'Mga bakunang rehistrado sa NPRA para sa iyo, asawa o anak. Kasamang gumagamit ito ng medical limit.',
         examples: 'Trangkaso · HPV · Hepatitis · Pneumococcal',
+        allowed:
+          'Mga bakunang rehistrado sa NPRA (flu, HPV, hepatitis, pneumococcal)\nBakuna para sa iyo, sa asawa mo, o sa anak mo',
+        not_allowed:
+          "Hindi rehistradong bakuna o turok na hindi bakuna\nBakuna para sa magulang (gamitin ang 'Check-up at bakuna ng magulang')",
       },
       dental: {
         title: 'Dental',
         info: 'Mga dental exam at gamutan ng rehistradong dentista para sa iyo, asawa o anak. Kasamang gumagamit ito ng medical limit.',
         examples: 'Check-up · Paglilinis · Pasta · Braces',
+        allowed:
+          'Dental check-up, paglilinis (scaling at polishing)\nPasta, bunot, root canal, at braces mula sa rehistradong dentista',
+        not_allowed:
+          'Cosmetic whitening, veneers, o aesthetic bonding\nSepilyo, toothpaste, o pang-bahay na dental kit',
       },
       checkup: {
         title: 'Check-up at mental health',
         info: 'Buong medical check-up, pag-screen ng sakit, mga self-test device at konsultasyon sa mental health. Kasamang gumagamit ito ng medical limit.',
         examples: 'Health screening · Blood test · Self-test kit · Counselling',
+        allowed:
+          'Kumpletong medical check-up at blood o disease screening\nSelf-test kits at konsultasyon sa mental health sa lisensyadong espesyalista',
+        not_allowed:
+          'Minsanang walk-in sa klinika para sa simpleng sipon\nHindi sertipikadong life coaching o spa wellness package',
       },
       learning_disability: {
         title: 'Learning disability (anak)',
         info: 'Diagnosis, maagang interbensyon at rehabilitasyon sa Malaysia para sa anak na 18 pababa. Kasamang gumagamit ito ng medical limit.',
         examples: 'Autism · ADHD · Speech therapy · Occupational therapy',
+        allowed:
+          'Pagsusuri at diagnosis sa Malaysia para sa batang 18 pababa\nMaagang interbensyon at therapy (speech, occupational, autism, ADHD)',
+        not_allowed:
+          'Serbisyo sa labas ng Malaysia o para sa batang higit 18\nKaraniwang tuition sa eskwela o hindi sertipikadong tutor',
       },
       postnatal: {
         title: 'Post-natal care',
         info: 'Post-natal care sa rehistradong sentro o ng lisensyadong provider. Kasamang gumagamit ito ng medical limit.',
         examples: 'Confinement centre · Post-natal care',
+        allowed:
+          'Post-natal care sa rehistradong confinement centre\nLisensyadong post-natal home care o nursing',
+        not_allowed:
+          'Hindi rehistradong yaya o kasambahay\nDamit ng sanggol, formula milk, o karaniwang grocery',
       },
       breastfeeding: {
         title: 'Gamit sa pagpapasuso',
         info: 'Para sa inang nagtatrabaho na may anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag. Hindi kung magkasama kayong nagfa-file sa pangalan ng asawa mo.',
         examples: 'Breast pump · Ice pack · Milk bag · Cooler bag',
+        allowed:
+          'Breast pump kit, ice packs, milk storage bags, at cooler bag\nMga nagtatrabahong ina na may anak na 2 taong gulang pababa (minsan kada 2 taon)',
+        not_allowed:
+          'Formula milk, bote, steriliser, o damit pang-nursing\nJoint filing na nakapangalan sa asawang lalaki',
       },
       breastfeeding_medical: {
         title: 'Gamit sa pagpapasuso',
         info: 'Para sa anak na 2 pababa: breast pump, ice pack, lalagyan ng gatas at cooler bag. Nabibilang ito bawat taon, sa loob ng medical limit.',
         examples: 'Breast pump · Ice pack · Milk bag · Cooler bag',
+        allowed:
+          'Breast pump kit, ice packs, milk storage bags, at cooler bag\nPara sa anak na 2 taong gulang pababa (saklaw ng limitasyon sa medical)',
+        not_allowed:
+          'Formula milk, bote ng gatas, steriliser, o damit pang-nursing\nPag-claim para sa anak na lampas 2 taong gulang',
       },
       parents_medical: {
         title: 'Medikal at pag-aalaga sa magulang',
         info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito, na may sertipikasyon ng doktor.',
         examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+        allowed:
+          'Medikal, dental, at special-needs care sa Malaysia na sertipikado ng doktor\nRehistradong tagapag-alaga o nursing home para sa magulang o lolo’t lola',
+        not_allowed:
+          'Paggamot sa labas ng Malaysia o walang sertipikasyon ng doktor\nKaraniwang gastusin, allowance, o supplement',
       },
       parents_medical_2027: {
         title: 'Medikal at pag-aalaga sa magulang',
         info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito. Kailangan ng sertipikasyon ng doktor ang gamutan; hindi ito kailangan sa gastos ng tagapag-alaga.',
         examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
+        allowed:
+          'Medikal, dental, at special-needs care sa Malaysia (sertipikado ng doktor)\nGastos sa tagapag-alaga o nursing home (hindi na kailangan ng sulat ng doktor mula YA2027)',
+        not_allowed:
+          'Paggamot o pag-aalaga sa labas ng Malaysia\nKaraniwang gastusin sa bahay, allowance, o supplement',
       },
       parents_checkup: {
         title: 'Check-up at bakuna ng magulang',
         info: 'Buong medical check-up at bakuna para sa mga magulang mo. Kasamang gumagamit ito ng limit ng mga magulang.',
         examples: 'Health screening · Blood test · Bakuna sa trangkaso',
+        allowed:
+          'Kumpletong medical check-up at blood screening para sa magulang\nMga bakunang rehistrado sa NPRA para sa magulang sa Malaysia',
+        not_allowed:
+          'Karaniwang pagpunta sa klinika para sa maliliit na sakit\nBitamina, supplement, o salamin sa mata',
       },
       disability_equipment: {
         title: 'Kagamitan para sa kapansanan',
         info: 'Pangunahing kagamitang pantulong para sa iyo, asawa, anak o magulang na may kapansanan at rehistrado sa JKM. Hindi binibilang ang salamin sa mata.',
         examples: 'Wheelchair · Hearing aid · Dialysis machine',
+        allowed:
+          'Wheelchair, hearing aid, prosthetic limb, at dialysis machine\nPara sa sarili, asawa, anak, o magulang na rehistradong OKU sa JKM',
+        not_allowed:
+          'Salamin sa mata, contact lens, o karaniwang muwebles\nKagamitan para sa mga hindi rehistrado bilang OKU sa JKM',
       },
       education: {
         title: 'Bayad sa edukasyon (sarili)',
         info: 'Ang sarili mong bayad sa kinikilalang institusyon para sa mga kursong batas, accounting, Islamic finance, teknikal, bokasyonal, siyensya o teknolohiya, o Master o PhD sa anumang larangan.',
         examples: 'Degree · Master · PhD · Propesyonal na kurso',
+        allowed:
+          'Mga kursong batas, accounting, Islamic finance, tech, bokasyonal, o agham\nAnumang Master’s o PhD sa kinikilalang institusyon (sarili lang)',
+        not_allowed:
+          'Undergraduate degree sa hindi saklaw na larangan (hal. arts)\nMga kurso para sa asawa o anak\nLibro, laptop, o bayaring sagot ng employer',
       },
       education_2027: {
         title: 'Bayad sa edukasyon (sarili)',
         info: 'Ang sarili mong bayad para sa anumang kinikilalang kurso, mula certificate hanggang PhD, sa anumang larangan.',
         examples: 'Certificate · Degree · Master · PhD',
+        allowed:
+          'Anumang kinikilalang kurso mula certificate hanggang PhD sa kahit anong larangan\nSariling tuition fee sa kinikilalang institusyon',
+        not_allowed:
+          'Hindi kinikilalang institusyon o hobby class\nLibro, laptop, tirahan, o bayaring sagot ng employer',
       },
       upskilling: {
         title: 'Mga kursong upskilling',
         info: 'Mga kursong upskilling na kinikilala ng Department of Skills Development (JPK). Kasamang gumagamit ito ng education limit.',
         examples: 'JPK course · Sertipikasyon · Workshop',
+        allowed:
+          'Mga kursong upskilling at self-enhancement na kinikilala ng JPK\nOpisyal na bayarin sa kurso at workshop para sa sarili',
+        not_allowed:
+          'Hindi accredited na online video o hobby workshop\nMga kursong sagot o ni-reimburse ng employer',
       },
       education_tvet: {
         title: 'Mga programang TVET',
         info: 'Mga kinikilalang programang TVET para sa iyo o sa asawa mo. Kasamang gumagamit ito ng education limit.',
         examples: 'Vocational certificate · Teknikal na kurso',
+        allowed:
+          'Mga kinikilalang bokasyonal at teknikal na programang TVET\nMga kwalipikadong kurso para sa sarili o asawa',
+        not_allowed:
+          'Hindi kinikilalang workshop o kurso para sa mga anak\nMga kasangkapan, pamasahe, o bayaring ni-reimburse ng employer',
       },
       education_course: {
         title: 'Mga kurso at tuition ng anak',
         info: 'Mga kurso, training o klase na walang kaugnayan sa trabaho mo para sa iyo o sa asawa mo, o mga klase o tuition ng anak mo sa STEM, sining, wika o relihiyon. Kasamang gumagamit ito ng education limit.',
         examples: 'Maikling kurso · Klase sa wika · Coding class · Tuition',
+        allowed:
+          'Mga kurso o klase na hindi pang-trabaho para sa iyo o sa asawa mo\nKlase sa STEM, sining, wika, o relihiyon at tuition ng anak',
+        not_allowed:
+          "Regular na tuition sa paaralan (gamitin ang 'Bayad sa childcare' para sa TASKA/TADIKA)\nTraining na sagot ng employer o pribadong klase na walang resibo",
       },
       lifestyle: {
         title: 'Lifestyle',
         info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, at mga kursong self-improvement na dinaluhan mo.',
         examples: 'Mga libro · Phone at computer · Internet · Mga kurso',
+        allowed:
+          'Mga libro, e-book, journal, at magasin\nPersonal na telepono, computer, o tablet\nBill ng internet sa bahay na nakapangalan sa iyo at self-improvement course',
+        not_allowed:
+          'Mga device na pang-negosyo o ibebenta ulit\nStreaming apps (Netflix, Spotify) at paglalaro\nCase ng telepono, accessories, pagpapagawa, o warranty',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
         info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, internet at subscription sa AI app sa pangalan mo, pag-ampon ng alagang hayop mula sa lisensyadong shelter, at bakuna o pagkapon ng alagang hayop ng beterinaryo.',
         examples: 'Mga libro · Phone at computer · Internet · AI apps · Mga alagang hayop',
+        allowed:
+          'Libro, personal na telepono, computer o tablet, at internet sa bahay\nSubscription sa AI app na nakapangalan sa iyo\nPag-ampon ng alaga mula sa lisensyadong shelter, bakuna at kapon sa vet',
+        not_allowed:
+          'Device na pang-negosyo, accessories, o pagpapagawa\nMga subscription sa streaming at entertainment\nPagkain ng alaga, grooming, laruan, o pagbili mula sa breeder',
       },
       sports: {
         title: 'Palakasan',
         info: 'Kagamitang pang-sports, upa sa court o pasilidad, entry fee sa lisensyadong kompetisyon, gym membership at training, para sa iyo at sa pamilya mo.',
         examples: 'Gym · Upa sa court · Kagamitan · Entry sa karera',
+        allowed:
+          'Gamit sa sports, gym membership, at pagsasanay sa sports\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)',
+        not_allowed:
+          'Kaswal na sportswear, swimwear, o pang-araw-araw na sneakers\nMotorised sports, e-sports, o kainan sa social club\nHindi lisensyadong fun run o event',
       },
       sports_shoes: {
         title: 'Sapatos pang-sports',
         info: 'Sapatos pang-sports para sa iyo o sa pamilya mo. Kasamang gumagamit ito ng sports limit.',
         examples: 'Running shoes · Court shoes',
+        allowed:
+          'Running shoes, court shoes, at sapatos na sadyang pang-sports\nPara sa sarili, asawa, o anak',
+        not_allowed:
+          'Kaswal na sneakers, sapatos na balat, o sandalyas\nMedyas, insoles, o sapatos na hindi pang-sports',
       },
       tourism: {
         title: 'Lokal na turismo',
         info: 'Entrance fee sa mga atraksyon sa Malaysia (museo, theme park, zoo, pambansang parke) at mga programang pangkultura o sining. Hindi binibilang ang hotel at tour package.',
         examples: 'Museo · Theme park · Zoo · Pambansang parke',
+        allowed:
+          'Entrance ticket sa mga atraksyon sa Malaysia (museo, zoo, theme park)\nPambansang parke at lokal na programang kultural o pansining',
+        not_allowed:
+          'Hotel, resort, pamasahe sa eroplano, at gasolina\nPagkain, pasalubong, o tour package\nMga atraksyon sa ibang bansa',
       },
       childcare: {
         title: 'Bayad sa childcare',
         info: 'Bayad sa rehistradong TASKA o TADIKA para sa anak na 6 pababa, o sa rehistradong daycare o transit centre para sa anak na 12 pababa. Kung magkahiwalay kayong nagfa-file, isa lang sa inyo ang puwedeng mag-claim.',
         examples: 'TASKA · TADIKA · Daycare · Transit centre',
+        allowed:
+          'Bayad sa rehistradong TASKA o TADIKA (anak na 6 pababa)\nBayad sa rehistradong daycare o transit centre (anak na 12 pababa)',
+        not_allowed:
+          'Hindi rehistradong yaya, nanny, o kasambahay\nTuition sa elementarya, uniporme, o service\nParehong magulang na nag-claim kapag hiwalay ang pag-file',
       },
       sustainability: {
         title: 'EV charging at berdeng tahanan',
         info: 'Pagbili, pagkakabit o pag-upa ng EV charger, o subscription sa EV charging, para sa sarili mong sasakyan; composter o food waste grinder; at CCTV sa bahay. Hindi para sa gamit sa negosyo.',
         examples: 'EV charger · Charging plan · Composter · Home CCTV',
+        allowed:
+          'Pagbili, pagkabit, pag-upa, o subscription ng personal na EV charger\nFood-waste composter sa bahay at home CCTV',
+        not_allowed:
+          'Pang-komersyo o pang-negosyong EV charger at CCTV\nSolar panel, aircon, o karaniwang gamit sa bahay',
       },
       home_loan_interest: {
         title: 'Interes sa loan ng unang bahay',
         info: 'Para sa mga mamamayang Malaysian: interes sa loan para sa una mong bahay, binili sa kasunduang nilagdaan noong 2025 hanggang 2027. Hindi kung pinaparentahan mo ito. Gamitin ang loan statement ng bangko mo.',
         examples: 'Loan statement',
+        allowed:
+          'Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nMga mamamayan ng Malaysia na nakatira sa bahay (3 magkakasunod na taon)',
+        not_allowed:
+          'Bayad sa prinsipal ng loan, stamp duty, o bayad sa abogado\nPangalawang bahay, investment property, o bahay na pinapaupahan',
       },
       business_income: {
         title: 'Kita sa negosyo',
         info: 'Ang kinita ng negosyo o freelance na trabaho mo ngayong taon.',
         examples: 'Benta · Bayad ng kliyente · Komisyon',
+        allowed:
+          'Benta, freelance invoice, consulting fee, at komisyon\nLahat ng kabuuang kita ng negosyo sa loob ng taon',
+        not_allowed:
+          "Sahod mula sa trabaho (ilagay sa 'Kita at buwis na nabayaran')\nPersonal na padala, utang, o dagdag na puhunan",
       },
       business_expense: {
         title: 'Gastos sa negosyo',
         info: 'Mga gastos na para lamang sa negosyo. Hindi binibilang ang pribado at kapital na gastos.',
         examples: 'Supplies · Software · Ads · Courier',
+        allowed:
+          'Mga gastos na buo at eksklusibo para lang sa negosyo mo\nSoftware, supplies, advertising, courier, at gastos sa workspace',
+        not_allowed:
+          'Personal o pambahay na gastos\nCapital assets (i-claim bilang capital allowance) at mga multa',
       },
       rental_income: {
         title: 'Kita sa upa',
         info: 'Upa na natanggap ngayong taon.',
         examples: 'Buwanang upa',
+        allowed:
+          'Buwanang upa at paunang upa na natanggap ngayong taon\nKita mula sa panandaliang pagpapaupa ng ari-arian mo',
+        not_allowed: 'Refundable na security at utility deposit\nPinagbentahan ng ari-arian',
       },
       rental_expense: {
         title: 'Gastos sa paupahan',
         info: 'Assessment tax, quit rent, fire insurance, interes ng loan, pagkukumpuni at gastos sa pangongolekta ng upa. Hindi binibilang ang gastos sa unang pagpapaupa at renovation.',
         examples: 'Assessment · Quit rent · Insurance · Pagkukumpuni',
+        allowed:
+          'Assessment tax, quit rent, fire insurance, at interes ng loan\nPagkukumpuni, maintenance, at gastos sa paniningil ng upa',
+        not_allowed:
+          'Renovation, upgrade, o pagbili ng bagong muwebles\nUnang bayad sa ahente at legal na gastos para makahanap ng unang nangungupahan',
       },
       donations: {
         title: 'Mga donasyon sa aprubadong grupo',
         info: 'Mga regalo sa aprubadong charity, aprubadong proyektong pampalakasan o pambansa, at wakaf, na may opisyal na resibo. Magkakasama, binibilang ang mga ito hanggang 10% ng kita mo.',
         examples: 'Aprubadong charity · Wakaf · Sports body',
+        allowed:
+          'Cash na donasyon sa mga charity na aprubado ng LHDN (resibo ng s44(6))\nAprubadong sports, pambansang proyekto, at wakaf (hanggang 10% ng kita)',
+        not_allowed:
+          'Crowdfunding, impormal na panawagan, o hindi aprubadong charity\nDonasyong gamit o pagkain, o bigay na walang opisyal na resibo',
       },
       donations_government: {
         title: 'Mga regalo sa gobyerno',
         info: 'Mga cash na regalo sa pederal o state na gobyerno, o lokal na awtoridad, na may opisyal na resibo. Buo itong binibilang.',
         examples: 'Pondo ng gobyerno · Pondo ng estado · Lokal na konseho',
+        allowed:
+          'Cash na donasyon sa gobyerno ng pederasyon o estado\nCash na donasyon sa lokal na awtoridad na may opisyal na resibo',
+        not_allowed:
+          'Buwis, multa, assessment bill, o statutory fee\nDonasyon sa partidong pulitikal o bigay na walang resibo',
       },
       zakat: {
         title: 'Zakat at fitrah',
         info: 'Ang zakat at fitrah na binayaran ngayong taon ay ibinabawas mismo sa buwis, hanggang sa halaga ng buwis.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat at fitrah na binayaran sa opisyal na awtoridad panrelihiyon\nDirektang ibinabawas ringgit-para-sa-ringgit sa buwis na babayaran',
+        not_allowed:
+          'Impormal na kawanggawa (sadaqah) na walang opisyal na resibo ng zakat\nRefund na lampas sa aktwal mong babayarang buwis',
       },
       sg_earned_income: {
         title: 'Earned income',
         info: 'Awtomatikong relief sa earned income (trabaho o negosyo), ayon sa edad at kapansanan. Limitado sa earned income mo.',
+        allowed:
+          'Mga tax resident ng Singapore na may kita mula sa trabaho o negosyo\nMas mataas na antas para sa edad 55+, 60+, o may kapansanan (hanggang sa earned income)',
+        not_allowed:
+          'Mga non-resident o passive income lang (upa, interes)\nHalagang lampas sa aktwal mong net earned income',
       },
       sg_spouse: {
         title: 'Asawa',
         info: 'Para sa pagsuporta sa legal na asawa na hindi lumagpas sa S$8,000 ang taunang kita.',
+        allowed:
+          'Legal na asawang kasama mo sa bahay o sinusuportahan mo\nTaunang kita ng asawa na S$8,000 o mas mababa',
+        not_allowed:
+          'Asawang kumikita ng mahigit S$8,000 sa loob ng taon\nHindi kasal na partner o dating asawa',
       },
       sg_spouse_disabled: {
         title: 'Asawa (may kapansanan)',
         info: 'Para sa pagsuporta sa asawang may pisikal o mental na kapansanan. Walang limitasyon sa kita.',
+        allowed:
+          'Legal na asawang may pisikal o mental na kapansanan\nWalang limitasyon sa kita ng asawa',
+        not_allowed: 'Hindi kasal na partner o sabay na pag-claim ng regular na spouse relief',
       },
       sg_children: {
         title: 'Kwalipikado at may kapansanang anak',
         info: 'S$4,000 bawat kwalipikadong anak (walang asawa, wala pang 16 o nag-aaral nang full-time, kita S$8,000 o mas mababa) at S$7,500 bawat anak na may kapansanan. Puwedeng paghatian ng mag-asawa.',
+        allowed:
+          'Anak na walang asawa, wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nMas mataas na S$7,500 para sa anak na walang asawa at may kapansanan',
+        not_allowed:
+          'Anak na may asawa o nagtatrabaho at kumikita ng mahigit S$8,000\nLampas sa S$50,000 bawat anak kapag pinagsama sa WMCR',
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
         info: 'Nakapirming halagang bawas para sa mga anak na Singapore Citizen na ipinanganak o inampon mula 1 Ene 2024: S$8,000 (una), S$10,000 (pangalawa) at S$12,000 (pangatlo+). Ang kabuuang WMCR ay may limitasyon na 100% ng iyong kinitang kita, at ang pinagsamang QCR/HCR at WMCR ay hanggang S$50,000 bawat anak.',
+        allowed:
+          'Mga nagtatrabahong ina na kasal, diborsyado, o biyuda\nFixed na S$8k / S$10k / S$12k para sa anak na Singapore Citizen na ipinanganak mula 2024',
+        not_allowed:
+          'Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nPassive income lang nang walang earned income',
       },
       sg_wmcr_percent: {
         title: 'Working mother’s child relief',
         info: 'Porsiyento ng earned income mo para sa mga anak na Singapore Citizen na ipinanganak o inampon bago ang 1 Ene 2024: 15% (ika-1), 20% (ika-2), 25% (ika-3+), hanggang 100% kabuuan at S$50,000 bawat anak kasama ng QCR/HCR. Idagdag ang kita mo para makalkula ito.',
+        allowed:
+          'Mga nagtatrabahong ina na kasal, diborsyado, o biyuda\n15% / 20% / 25% ng earned income para sa anak na SC na ipinanganak bago ang 2024',
+        not_allowed:
+          'Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nKabuuang WMCR na lampas sa 100% ng earned income',
       },
       sg_wmcr_mixed: {
         title: 'Working mother’s child relief',
         info: 'Pinagsasama ang porsyentong bawas (15% / 20% / 25% ng kinitang kita) para sa mga anak na Singapore Citizen na ipinanganak bago ang 2024 at nakapirming bawas (S$8,000 / S$10,000 / S$12,000) para sa mga ipinanganak mula 2024. Limitado sa 100% ng iyong kinitang kita sa kabuuan at S$50,000 bawat anak kasama ang QCR/HCR.',
+        allowed:
+          'Nagtatrabahong ina na may mga anak na SC na ipinanganak bago at mula 2024\nPinagsasama ang porsyento (bago 2024) at fixed na halaga (2024+)',
+        not_allowed:
+          'Single mother na hindi kailanman nakasal, ama, o anak na hindi Singapore Citizen\nLampas sa 100% ng earned income o S$50k bawat anak kasama ang QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Grandparent caregiver',
         info: 'S$3,000 para sa mga nagtatrabahong ina na ang magulang, lolo o lola, biyenan o lolo/lola sa asawa sa Singapore ay nag-aalaga ng anak na Singapore Citizen na 12 pababa (o may kapansanan) at kumita ng S$8,000 o mas mababa.',
+        allowed:
+          'Nagtatrabahong ina na ang magulang o lolo’t lola sa Singapore ang nag-aalaga ng anak\nAnak na SC na 12 pababa (o may kapansanan); kita ng tagapag-alaga ≤ S$8,000',
+        not_allowed:
+          'Tagapag-alagang nakatira sa ibang bansa o kumikita ng mahigit S$8,000\nPag-claim ng higit sa isang tagapag-alaga o anak na hindi SC',
       },
       sg_parents: {
         title: 'Parent relief',
         info: 'Para sa pagsuporta sa hanggang 2 kwalipikadong magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore (S$9,000 / S$5,500, o S$14,000 / S$10,000 kung may kapansanan).',
+        allowed:
+          'Pagsuporta sa hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita ≤ S$8,000 (o may kapansanan; gastos ≥ S$2k kung hindi kasama sa bahay)',
+        not_allowed:
+          'Higit sa 2 dependent o magulang na nakatira sa ibang bansa\nDobleng pag-claim sa parehong magulang nang walang hatian',
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (may kapansanan)',
         info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore na iyong sinusuportahan. Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
+        allowed:
+          'Pagsuporta sa kapatid o bayaw/hipag na may kapansanan sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi kasama sa bahay',
+        not_allowed:
+          'Kapatid na nakatira sa labas ng Singapore\nPag-claim kung may ibang kapamilya nang nag-claim para sa kanila',
       },
       sg_nsman: {
         title: 'NSman relief',
         info: 'Awtomatikong ibinibigay ng IRAS mula sa mga rekord ng MINDEF, SPF o SCDF: S$1,500 hanggang S$5,000 para sa NSman Self, o S$750 para sa NSman Wife o Parent (alinman ang mas mataas).',
+        allowed:
+          'Kusang ibinibigay batay sa talaan ng MINDEF, SPF, o SCDF\nS$1,500-S$5,000 (Sarili) o S$750 (Asawa/Magulang na SC)',
+        not_allowed:
+          'Pagsasabay ng NSman Self sa NSman Wife o Parent relief\nAsawa o magulang na hindi Singapore Citizen',
       },
       sg_cpf_employee: {
         title: 'CPF (empleyado)',
         info: 'Sapilitang kontribusyon ng empleyado sa CPF para sa Ordinary at Additional Wages hanggang sa statutory CPF salary ceiling (S$102,000 kada taon). Awtomatikong kasama kung nasa AIS ang employer mo.',
         examples: 'IR8A · CPF statement · Mga payslip',
+        allowed:
+          'Compulsory employee CPF sa Ordinary at Additional Wages\nHanggang S$102,000 taunang wage ceiling (kusang kasama sa AIS)',
+        not_allowed:
+          "Kontribusyon ng employer sa CPF\nBoluntaryong dagdag sa CPF (i-claim sa 'CPF cash top-up')",
       },
       sg_cpf_self_employed: {
         title: 'CPF at MediSave (self-employed)',
         info: 'Buong relief sa sapilitang kontribusyon sa MediSave, dagdag ang boluntaryong kontribusyon sa CPF na limitado sa pinakamababa sa aktwal na kontribusyon, 37% ng Net Trade Income, o S$37,740.',
         examples: 'CPF statement · Bayad sa MediSave',
+        allowed:
+          'Compulsory na kontribusyon sa MediSave\nBoluntaryong CPF hanggang 37% ng Net Trade Income (hanggang S$37,740)',
+        not_allowed:
+          'Kontribusyon sa CPF na lampas sa S$37,740 taunang limitasyon\nKontribusyong binayaran para sa ibang tao',
       },
       sg_cpf_topup_self: {
         title: 'CPF cash top-up (sarili)',
         info: 'Mga cash top-up sa sarili mong Special, Retirement o MediSave account bago ang 31 Disyembre, hanggang S$8,000. Hindi kwalipikado ang mga top-up na may katapat mula sa MRSS o MMSS.',
         examples: 'RSTU top-up · MediSave top-up',
+        allowed:
+          'Cash top-up sa sarili mong Special, Retirement, o MediSave account\nNakumpleto hanggang Disyembre 31 (hanggang S$8,000)',
+        not_allowed:
+          'Mga top-up na may katumbas mula sa MRSS o MMSS\nCPF-to-CPF transfer o top-up na lampas sa Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'CPF cash top-up (pamilya)',
         info: 'Mga cash top-up para sa mga magulang, lolo at lola, biyenan, lolo/lola sa asawa, asawa o mga kapatid bago ang 31 Disyembre, hanggang S$8,000. Dapat S$8,000 o mas mababa ang kita ng asawa o kapatid (maliban kung may kapansanan). Hindi kwalipikado ang mga katapat na top-up sa MRSS/MMSS.',
         examples: 'RA top-up ng magulang · MediSave top-up ng pamilya',
+        allowed:
+          'Cash top-up para sa magulang, lolo’t lola, asawa, o kapatid hanggang Dis 31\nKita ng asawa o kapatid ≤ S$8,000 (maliban kung may kapansanan)',
+        not_allowed:
+          'Mga top-up na may katumbas mula sa MRSS o MMSS\nTop-up sa CPF ng anak o asawang kumikita ng mahigit S$8,000',
       },
       sg_srs: {
         title: 'Mga kontribusyon sa SRS',
         info: 'Mga boluntaryong kontribusyon sa Supplementary Retirement Scheme (SRS) account mo (DBS, OCBC o UOB) bago ang 31 Disyembre. Limitado sa S$15,300 para sa mga Citizen at PR, o S$35,700 para sa mga dayuhan.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Boluntaryong hulog sa SRS account mo sa DBS, OCBC, o UOB\nNagawa hanggang Disyembre 31 (S$15,300 Citizen/PR; S$35,700 dayuhan)',
+        not_allowed:
+          'Mga hulog na ginawa pagkatapos ng Disyembre 31\nMga investment na binili sa loob ng SRS (cash deposit lang ang binibilang)',
       },
       sg_life_insurance: {
         title: 'Life insurance',
         info: 'Mga premium na binayaran para sa life insurance policy mo o ng asawa mo, kung wala pang S$5,000 ang sapilitang CPF mo bilang empleyado o self-employed. Limitado sa pinakamababa sa S$5,000 bawas ang CPF, 7% ng insured value, o binayarang premium.',
         examples: 'Term life · Whole life policy',
+        allowed:
+          'Premium ng life insurance para sa sarili o asawa\nKapag mas mababa lang sa S$5,000 ang compulsory CPF mo',
+        not_allowed:
+          'Sinumang may S$5,000+ na compulsory CPF\nMga polisiyang medical, travel, o accident lang',
       },
       sg_employment_expense: {
         title: 'Mga gastos sa trabaho',
         info: 'Mga gastos na hindi na-reimburse at para lamang sa trabaho mo, gaya ng sapilitang bayad sa propesyonal na samahan o dagdag na kuryente at tubig mula sa inuutos na work from home. Hindi kwalipikado ang union fees.',
         examples: 'Propesyonal na subscription · Utilities sa work-from-home',
+        allowed:
+          'Hindi ni-reimburse na gastos na buo at eksklusibo para sa trabaho\nMandatory fee sa propesyonal na samahan at dagdag na kuryente/tubig sa WFH',
+        not_allowed:
+          'Pamasahe sa trabaho, pagkain, uniporme, o bayad sa unyon\nGastos sa pag-set up ng kagamitan o gastos na ni-reimburse ng employer',
       },
       sg_rental_expense: {
         title: 'Mga gastos sa paupahan',
         info: 'I-claim ang 15% deemed rental expenses ng IRAS dagdag ang aktwal na interes sa mortgage, o i-claim ang aktwal na pinapayagang gastos (property tax, fire insurance, pagkukumpuni, agent fee at interes sa mortgage).',
         examples: 'Interes sa mortgage · Property tax · Pagkukumpuni · Agent fee',
+        allowed:
+          '15% deemed expenses ng IRAS dagdag ang aktwal na mortgage interest\nO aktwal na property tax, fire insurance, pagkukumpuni, bayad sa ahente, at interes',
+        not_allowed:
+          'Paunang renovation, muwebles, o unang gastos sa pagpapaupa\nCapital improvements o gastos habang ikaw ang nakatira sa bahay',
       },
       sg_donations: {
         title: 'Mga donasyon (250% bawas)',
         info: 'Ang mga cash na donasyon sa aprubadong Institutions of a Public Character (IPCs) o sa Pamahalaan ng Singapore ay nagbibigay ng 250% tax deduction (2.5x ng donasyon mo) at hindi binibilang sa S$80,000 na limitasyon ng relief. Naililipat ang sobrang bawas hanggang 5 taon.',
         examples: 'Aprubadong IPC · Community Chest · Beripikadong charity',
+        allowed:
+          'Cash na donasyon sa aprubadong IPC o Gobyerno ng Singapore\nMay 250% tax deduction, hiwalay sa S$80,000 relief cap',
+        not_allowed:
+          'Charity sa ibang bansa o fundraiser na hindi IPC\nDonasyong may kapalit na benepisyo (hal. tiket sa konsiyerto, raffle)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Ang available mong balanse ng Parenthood Tax Rebate (PTR) mula sa myTax Portal (S$5,000 para sa ika-1 anak, S$10,000 para sa ika-2, S$20,000 para sa ika-3+). Binabawasan nito ang buwis mo nang dolyar-sa-dolyar; naililipat ang hindi nagamit na balanse.',
         examples: 'Balanse ng PTR sa myTax Portal',
+        allowed:
+          'Natitirang balanse ng Parenthood Tax Rebate (PTR) mula sa myTax Portal\nS$5k (una), S$10k (pangalawa), S$20k (pangatlo+) para sa anak na Singapore Citizen',
+        not_allowed:
+          'Anak na hindi Singapore Citizen\nCash refund (ililipat sa mga susunod na taon ang hindi nagamit na balanse)',
       },
     },
     more_reliefs: 'Iba pang relief ({{count}})',

@@ -1616,7 +1616,10 @@
       "disclaimer": "Solo stime, dalle regole LHDN pubblicate. Detrazioni fiscali non presenta la dichiarazione per te e non sostituisce una consulenza.",
       "disclaimerSg": "Solo stime, dalle regole IRAS pubblicate. Detrazioni fiscali non presenta la dichiarazione per te e non sostituisce una consulenza.",
       "filed": "Presentata",
-      "filedOn": "Presentata il {date}"
+      "filedOn": "Presentata il {date}",
+      "whatCounts": "Cosa conta",
+      "allowed": "Ammesso",
+      "notAllowed": "Non ammesso"
     },
     "splits": {
       "emptyTitle": "Nessun conto diviso",

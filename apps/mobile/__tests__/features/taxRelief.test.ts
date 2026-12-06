@@ -37,6 +37,7 @@ import { overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
 import { taxOnIncome } from '~/features/taxRelief/lib/rules';
 import type { TaxProfile } from '~/features/taxRelief/types';
+import en from '~/lib/i18n/locales/en';
 
 const answers = (patch: Partial<MalaysiaAnswers> = {}): MalaysiaAnswers => ({
   ...DEFAULT_MALAYSIA_ANSWERS,
@@ -909,5 +910,87 @@ describe('Singapore (IRAS YA2027 / YA2028)', () => {
       ['due', '2027-04-15'],
     ]);
     expect(plan[0]?.params).toMatchObject({ year: 'YA2027', name: 'Me' });
+  });
+});
+
+describe('tax relief allowed and not-allowed notes', () => {
+  it('provides non-empty allowed and not_allowed examples for every MY and SG line, group, and section', () => {
+    const myAll = answers({
+      marital: 'married',
+      spouseIncome: 'none',
+      spouseDisabled: true,
+      disabled: true,
+      incomeTypes: ['salary', 'business', 'rental', 'investment'],
+      children: {
+        under18: 1,
+        preUniversity: 0,
+        higherEducation: 0,
+        disabled: 0,
+        disabledStudying: 0,
+      },
+      youngestChild: 'upTo2',
+      parents: true,
+      firstHome: 'upTo500k',
+      zakat: true,
+    });
+    const linesCatalog = en.tax_relief.lines as Record<
+      string,
+      { allowed?: string; not_allowed?: string }
+    >;
+    const groupsCatalog = en.tax_relief.groups as Record<
+      string,
+      { allowed?: string; not_allowed?: string }
+    >;
+
+    for (const table of [YA2026, YA2027]) {
+      const rules = malaysiaRules(table, myAll);
+      for (const line of rules.lines) {
+        const copy = linesCatalog[line.copyKey ?? line.key];
+        expect(copy?.allowed?.trim().length).toBeGreaterThan(0);
+        expect(copy?.not_allowed?.trim().length).toBeGreaterThan(0);
+      }
+      for (const group of rules.groups) {
+        const copy = groupsCatalog[group.key];
+        expect(copy?.allowed?.trim().length).toBeGreaterThan(0);
+        expect(copy?.not_allowed?.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    const sgAll: SingaporeAnswers = {
+      ...DEFAULT_SINGAPORE_ANSWERS,
+      marital: 'married',
+      disabled: true,
+      incomeTypes: ['salary', 'business', 'rental', 'investment'],
+      spouseSupport: 'disabled_spouse',
+      children: { qualifying: 2, disabled: 1 },
+      workingMother: true,
+      wmcrPre2024: 1,
+      wmcrFrom2024: 1,
+      grandparentCaregiver: true,
+      hasPtr: true,
+      parents: { staying: 1, notStaying: 1, stayingDisabled: 0, notStayingDisabled: 0 },
+      disabledSiblings: 1,
+      nsmanSelf: 'general_active',
+      nsmanFamily: 'parent',
+    };
+    for (const table of [SG_YA2027, SG_YA2028]) {
+      const rules = singaporeRules(table, sgAll);
+      for (const line of rules.lines) {
+        const copy = linesCatalog[line.copyKey ?? line.key];
+        expect(copy?.allowed?.trim().length).toBeGreaterThan(0);
+        expect(copy?.not_allowed?.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    for (const sectionKey of [
+      'spending',
+      'statements',
+      'business',
+      'adjustments',
+      'sg_adjustments',
+      'automatic',
+    ] as const) {
+      expect(en.tax_relief.section_note[sectionKey].trim().length).toBeGreaterThan(0);
+    }
   });
 });

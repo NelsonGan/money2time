@@ -1616,7 +1616,10 @@
       "disclaimer": "Anggaran sahaja, mengikut peraturan LHDN yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.",
       "disclaimerSg": "Anggaran sahaja, mengikut peraturan IRAS yang diterbitkan. Pelepasan Cukai tidak memfailkan untuk anda dan bukan pengganti nasihat.",
       "filed": "Difailkan",
-      "filedOn": "Difailkan pada {date}"
+      "filedOn": "Difailkan pada {date}",
+      "whatCounts": "Apa yang dikira",
+      "allowed": "Dibenarkan",
+      "notAllowed": "Tidak dibenarkan"
     },
     "splits": {
       "emptyTitle": "Tiada bil dikongsi",

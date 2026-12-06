@@ -1616,7 +1616,10 @@
       "disclaimer": "Tylko szacunki, według opublikowanych zasad LHDN. Ulgi podatkowe nie składają zeznania za Ciebie i nie zastępują porady.",
       "disclaimerSg": "Tylko szacunki, według opublikowanych zasad IRAS. Ulgi podatkowe nie składają zeznania za Ciebie i nie zastępują porady.",
       "filed": "Złożone",
-      "filedOn": "Złożono {date}"
+      "filedOn": "Złożono {date}",
+      "whatCounts": "Co się kwalifikuje",
+      "allowed": "Dozwolone",
+      "notAllowed": "Niedozwolone"
     },
     "splits": {
       "emptyTitle": "Brak wspólnych rachunków",

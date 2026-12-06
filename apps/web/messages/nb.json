@@ -1616,7 +1616,10 @@
       "disclaimer": "Bare beregninger, basert på publiserte regler fra LHDN. Skattefradrag leverer ikke for deg og erstatter ikke rådgivning.",
       "disclaimerSg": "Bare beregninger, basert på publiserte regler fra IRAS. Skattefradrag leverer ikke for deg og erstatter ikke rådgivning.",
       "filed": "Levert",
-      "filedOn": "Levert {date}"
+      "filedOn": "Levert {date}",
+      "whatCounts": "Hva som teller",
+      "allowed": "Godkjent",
+      "notAllowed": "Ikke godkjent"
     },
     "splits": {
       "emptyTitle": "Ingen delte regninger",

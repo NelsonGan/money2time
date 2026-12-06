@@ -1616,7 +1616,10 @@
       "disclaimer": "Estimations seulement, selon les règles de LHDN telles que publiées. Tax Relief ne dépose rien pour vous et ne remplace pas un conseil.",
       "disclaimerSg": "Estimations seulement, selon les règles d’IRAS telles que publiées. Tax Relief ne dépose rien pour vous et ne remplace pas un conseil.",
       "filed": "Déposée",
-      "filedOn": "Déposée le {date}"
+      "filedOn": "Déposée le {date}",
+      "whatCounts": "Ce qui compte",
+      "allowed": "Admissible",
+      "notAllowed": "Non admissible"
     },
     "splits": {
       "emptyTitle": "Aucune note partagée",

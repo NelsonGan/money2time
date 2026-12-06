@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { dayKeyOf, parseLocalDate } from "@/lib/backup/dates";
-import { taxGroupTitle, taxLineTitle, taxSectionName } from "@/lib/tax/copy";
+import { taxGroupGuide, taxGroupTitle, taxLineGuide, taxLineTitle, taxSectionName, taxSectionNote } from "@/lib/tax/copy";
 import { overviewEntries, taxCountryRules, type TaxLineSection, type TaxOverviewEntry } from "@/lib/tax/engine";
 import { defaultTaxProfile, nextDeadline, type TaxBookEntry, type TaxClaimView, type TaxProfileView } from "@/lib/tax/model";
 
@@ -252,18 +252,25 @@ function ProfileBody({ entry, view }: { entry: TaxBookEntry; view: TaxProfileVie
               <span aria-hidden="true" />
               <span className="text-right">{t("columns.items")}</span>
             </div>
-            {sections.map(({ section, rows }) => (
-              <section key={section} className="mt-3 first:mt-2">
-                <h3 className="px-3 pb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(sectionKey(section), locale)}</h3>
-                <ul className="divide-y divide-border/60">
-                  {rows.map((row) => (
-                    <li key={row.key}>
-                      <LineRow entry={row} title={titleOf(row)} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+            {sections.map(({ section, rows }) => {
+              const sKey = sectionKey(section);
+              const note = taxSectionNote(sKey, locale);
+              return (
+                <section key={section} className="mt-3 first:mt-2">
+                  <div className="px-3 pb-1.5">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-foreground-muted">{taxSectionName(sKey, locale)}</h3>
+                    {note ? <p className="mt-0.5 text-[12px] text-foreground-soft">{note}</p> : null}
+                  </div>
+                  <ul className="divide-y divide-border/60">
+                    {rows.map((row) => (
+                      <li key={row.key}>
+                        <LineRow entry={row} title={titleOf(row)} money={money} active={selected?.key === row.key} onSelect={() => setChosenKey(row.key)} />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
           </div>
         </Card>
 
@@ -404,13 +411,59 @@ function LineClaims({
 }) {
   const t = useTranslations("dashboard.tax");
   const tc = useTranslations("dashboard.common");
+  const locale = useLocale();
   const { fullModel } = useDashboard();
   const f = useFormat();
   // A group lists every claim under its lines; receipts follow each claim's own line.
   const subtitle = entry.cap != null ? t("ofCap", { used: money(entry.used), cap: money(entry.cap) }) : t("total", { amount: money(entry.used) });
+  const guide = entry.kind === "group" ? taxGroupGuide(entry.key, locale) : taxLineGuide(entry.first.line, locale);
+  const hasGuide = guide.allowed.length > 0 || guide.notAllowed.length > 0;
 
   return (
     <Card title={`${title} · ${t("columns.claimed")}`} subtitle={claims.length > 0 ? `${subtitle} · ${t("items", { count: claims.length })}` : subtitle}>
+      {hasGuide ? (
+        <div className="mb-4 space-y-2.5 border-b border-border/60 pb-4">
+          <p className="text-[12.5px] font-extrabold tracking-[-0.01em] text-foreground">{t("whatCounts")}</p>
+          <div className="grid gap-2.5 @[360px]:grid-cols-2">
+            {guide.allowed.length > 0 ? (
+              <div className="rounded-2xl bg-success-soft/80 px-3.5 py-3">
+                <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-success">
+                  <span aria-hidden="true" className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success text-[10px] font-black text-white">
+                    ✓
+                  </span>
+                  {t("allowed")}
+                </p>
+                <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug text-foreground">
+                  {guide.allowed.map((item) => (
+                    <li key={item} className="flex items-start gap-1.5">
+                      <span aria-hidden="true" className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-success/70" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {guide.notAllowed.length > 0 ? (
+              <div className="rounded-2xl bg-error-soft/80 px-3.5 py-3">
+                <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-error">
+                  <span aria-hidden="true" className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-error text-[10px] font-black text-white">
+                    ×
+                  </span>
+                  {t("notAllowed")}
+                </p>
+                <ul className="mt-1.5 space-y-1 text-[12.5px] leading-snug text-foreground">
+                  {guide.notAllowed.map((item) => (
+                    <li key={item} className="flex items-start gap-1.5">
+                      <span aria-hidden="true" className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-error/70" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {entry.automatic ? (
         <p className="text-[13.5px] text-foreground-soft">{t("automaticHint")}</p>
       ) : claims.length === 0 ? (
