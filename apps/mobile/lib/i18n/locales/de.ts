@@ -3606,13 +3606,13 @@ const de = {
     },
     section_note: {
       spending:
-        'Belege aufbewahren: tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.',
-      statements: 'Nutze Jahresabrechnungen oder Gehaltszettel: keine Belege nötig.',
+        'Belege aufbewahren. Tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.',
+      statements: 'Nutze deine Jahresabrechnungen oder Gehaltszettel. Kein Beleg nötig.',
       business: 'Rechnungen und Belege aufbewahren; Privat- und Kapitalausgaben zählen nicht.',
       adjustments:
-        'Offizielle Belege erforderlich: mindert das steuerpflichtige Einkommen oder die Steuer.',
+        'Offizieller Beleg erforderlich. Mindert das steuerpflichtige Einkommen oder die Steuer.',
       sg_adjustments: 'Anerkannte IPC-Spenden (250 % Abzug) und Parenthood Tax Rebate (PTR).',
-      automatic: 'Wird aus deinen Profilangaben angewendet: nichts hinzuzufügen.',
+      automatic: 'Wird aus deinen Profilangaben übernommen. Nichts hinzuzufügen.',
     },
     automatic_badge: 'Automatisch',
     full_badge: 'Voll',
@@ -3949,9 +3949,9 @@ const de = {
         title: 'Medizin',
         info: 'Diese medizinischen Erleichterungen teilen sich eine Grenze von {{cap}}. Jede hat darin zusätzlich ihre eigene Grenze.',
         allowed:
-          'Schwere Krankheiten & Kinderwunschbehandlungen\nNPRA-registrierte Impfungen & Zahnbehandlungen\nKomplett-Check-ups, psychische Gesundheit & Lernstörungen bei Kindern',
+          'Schwere Krankheiten & Kinderwunschbehandlungen (Ehepaare)\nNPRA-registrierte Impfungen & Zahnbehandlungen\nKomplett-Check-ups, psychische Gesundheit & Lernstörungen bei Kindern',
         not_allowed:
-          'Kosmetische Eingriffe oder Zahnaufhellung\nNormale Arztbesuche bei leichten Erkältungen\nRezeptfreie Nahrungsergänzungsmittel oder Vitamine',
+          'Kosmetische Eingriffe\nRoutinebesuche in der Praxis bei leichten Erkältungen\nRezeptfreie Nahrungsergänzungsmittel oder Vitamine',
       },
       epf_life: {
         title: 'EPF & Lebensversicherung',
@@ -3973,9 +3973,9 @@ const de = {
         title: 'Sport',
         info: 'Sportausgaben teilen sich eine Grenze von {{cap}}.',
         allowed:
-          'Sportausrüstung, Fitnessstudio-Mitgliedschaften & Coaching\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
+          'Sportgeräte, Fitnessstudio-Mitgliedschaften & Training\nMiete von Plätzen oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
         not_allowed:
-          'Freizeit-Sportkleidung oder Alltagskleidung\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Freizeitveranstaltungen',
+          'Sportkleidung oder Alltagskleidung\nMotorisierte Zweiräder (E-Bikes)\nNicht lizenzierte gesellige Veranstaltungen',
       },
       parents: {
         title: 'Eltern',
@@ -4007,7 +4007,7 @@ const de = {
         allowed:
           'Rechtmäßig verheirateter Ehepartner ohne Einkommen\nEhepartner bei gemeinsamer Veranlagung',
         not_allowed:
-          'Ehepartner mit über RM4.000 Auslandseinkommen (außer bei Behinderung)\nUnverheiratete Partner oder getrennt veranlagter berufstätiger Ehepartner',
+          'Ehepartner mit über RM4.000 Auslandseinkommen (außer bei Behinderung)\nUnverheiratete Partner oder Ehepartner mit getrennt veranlagtem Einkommen',
       },
       alimony: {
         title: 'Unterhalt an die frühere Ehefrau',
@@ -4079,9 +4079,9 @@ const de = {
         info: 'Beiträge zu einem freiwilligen PERKESO-LINDUNG-Programm, zusätzlich zu SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Freiwillige Beiträge zu PERKESO LINDUNG 24 Jam\nFreiwillige Beiträge zum Programm LINDUNG Kendiri',
+          'Freiwillige Beiträge zu PERKESO LINDUNG 24 Jam\nFreiwillige LINDUNG Kendiri in nicht verpflichtenden Sektoren',
         not_allowed:
-          'Reguläre SOCSO-Pflichtbeiträge (unter SOCSO & EIS angeben)\nPrivate Unfallversicherungen',
+          'Pflicht-SOCSO oder LINDUNG Kendiri (unter SOCSO & EIS angeben)\nPrivate Unfallversicherungen',
       },
       sspn: {
         title: 'SSPN-Sparen',
@@ -4106,9 +4106,9 @@ const de = {
         info: 'Kinderwunschbehandlung für dich oder deinen Partner. Teilt sich die medizinische Grenze.',
         examples: 'IVF · IUI · Beratungen',
         allowed:
-          'IVF, IUI und fachärztliche Kinderwunschberatungen\nBehandlungen für dich oder deinen rechtmäßig verheirateten Ehepartner',
+          'IVF, IUI und Kinderwunsch-Fachberatung\nBehandlung für dich oder deinen Ehepartner (nur Ehepaare)',
         not_allowed:
-          'Behandlungen für unverheiratete Personen\nNicht belegte Präparate oder nicht-medizinische Mittel\nErstattete Behandlungskosten',
+          'Behandlung, wenn du unverheiratet bist\nUnbewiesene Nahrungsergänzungsmittel oder nicht-medizinische Mittel\nErstattete Behandlungskosten',
       },
       vaccination: {
         title: 'Impfung',
@@ -4124,9 +4124,9 @@ const de = {
         info: 'Zahnuntersuchungen und -behandlungen bei einem registrierten Zahnarzt für dich, deinen Partner oder dein Kind. Teilt sich die medizinische Grenze.',
         examples: 'Kontrolle · Zahnreinigung · Füllungen · Zahnspange',
         allowed:
-          'Zahnkontrollen, Zahnsteinentfernung & Politur\nFüllungen, Extraktionen, Wurzelbehandlungen & Zahnspangen beim zugelassenen Zahnarzt',
+          'Zahnvorsorge, Zahnsteinentfernung & Politur\nFüllungen, Zahnentfernungen, Wurzelbehandlungen, Zahnersatz & Zahnspangen durch registrierte Zahnärzte',
         not_allowed:
-          'Kosmetisches Bleaching, Veneers oder ästhetisches Bonding\nZahnbürsten, Zahnpasta oder Zahnsets für zu Hause',
+          'Zahnbürsten, Zahnpasta oder Zahnpflege-Sets für zu Hause\nVon Versicherung oder Arbeitgeber erstattete Beträge',
       },
       checkup: {
         title: 'Vorsorge & psychische Gesundheit',
@@ -4187,7 +4187,7 @@ const de = {
         info: 'Kosten für Medizin, Zahnarzt, besonderen Bedarf und Pflegekräfte in Malaysia für Eltern oder Großeltern, die hier leben. Behandlung braucht eine ärztliche Bescheinigung, Pflegekosten nicht.',
         examples: 'Behandlung · Pflegekraft · Zahnarzt · Pflegeheim',
         allowed:
-          'Medizinische, zahnärztliche & besondere Pflege in Malaysia (ärztlich bescheinigt)\nPflegekraft- oder Pflegeheimkosten (ab YA2027 kein ärztliches Attest nötig)',
+          'Medizinische, zahnärztliche & besondere Pflege in Malaysia (ärztlich bescheinigt)\nKosten für Pflegekraft oder Pflegeheim mit Belegen (kein Arztbrief nötig)',
         not_allowed:
           'Behandlung oder Pflege außerhalb Malaysias\nAllgemeine Lebenshaltungskosten, Zuwendungen oder Nahrungsergänzungsmittel',
       },
@@ -4259,9 +4259,9 @@ const de = {
         info: 'Für dich, deinen Partner oder dein Kind: Bücher und Zeitschriften, Computer, Smartphone oder Tablet ohne geschäftliche Nutzung, Internetrechnungen auf deinen Namen und Kurse zur Selbstentwicklung, die du besuchst.',
         examples: 'Bücher · Handy & Computer · Internet · Kurse',
         allowed:
-          'Bücher, E-Books, Fachzeitschriften & Magazine\nPrivates Smartphone, Computer oder Tablet\nHeim-Internet auf deinen Namen & Weiterbildungskurse',
+          'Bücher, E-Books, Fachzeitschriften, Magazine & Zeitungen\nPrivates Handy, Computer oder Tablet\nInternetrechnung auf deinen Namen & Weiterbildungskurse',
         not_allowed:
-          'Geräte für geschäftliche Nutzung oder Weiterverkauf\nStreaming-Apps (Netflix, Spotify) & Gaming\nHandyhüllen, Zubehör, Reparaturen oder Garantien',
+          'Geräte für geschäftliche Zwecke\nStreaming-Apps (Netflix, Spotify) & Gaming\nZubehör, Reparaturen oder Garantieverlängerungen',
       },
       lifestyle_2027: {
         title: 'Lebensstil',
@@ -4277,9 +4277,9 @@ const de = {
         info: 'Sportausrüstung, Miete von Plätzen oder Anlagen, Startgebühren für lizenzierte Wettkämpfe, Fitnessstudio-Mitgliedschaften und Training für dich und deine Familie.',
         examples: 'Fitnessstudio · Platzmiete · Ausrüstung · Rennstartgeld',
         allowed:
-          'Sportausrüstung, Fitnessstudio-Mitgliedschaften & Sporttraining\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
+          'Sportgeräte, Fitnessstudio-Mitgliedschaften & Sporttraining\nMiete von Plätzen oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)',
         not_allowed:
-          'Freizeit-Sportkleidung, Bademode oder Alltagssneaker\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Spaßläufe oder Events',
+          'Sportkleidung, Badebekleidung oder Alltags-Sneaker\nMotorisierte Zweiräder (E-Bikes)\nNicht lizenzierte Fun-Runs oder Veranstaltungen',
       },
       sports_shoes: {
         title: 'Sportschuhe',
@@ -4322,9 +4322,9 @@ const de = {
         info: 'Für malaysische Staatsbürger: Zinsen auf das Darlehen für dein erstes Eigenheim, gekauft mit einem 2025 bis 2027 unterzeichneten Vertrag. Nicht, wenn du es vermietest. Nimm den Darlehensauszug deiner Bank.',
         examples: 'Darlehensauszug',
         allowed:
-          'Hypothekenzinsen für das erste Eigenheim (Kaufvertrag/SPA 2025-2027)\nMalaysische Staatsbürger, die selbst darin wohnen (3 Jahre in Folge)',
+          'Zinsen für dein erstes Eigenheim (SPA unterzeichnet 2025-2027)\n3 Jahre in Folge ab dem ersten Jahr mit Zinszahlung',
         not_allowed:
-          'Tilgungsraten, Stempelsteuer oder Anwaltsgebühren\nZweitwohnsitze, Anlageimmobilien oder vermietete Immobilien',
+          'Tilgungsraten, Stempelsteuer oder Rechtskosten\nZweitwohnungen oder zur Einkommenserzielung vermietete Immobilien',
       },
       business_income: {
         title: 'Gewerbeeinkommen',
@@ -4400,24 +4400,25 @@ const de = {
         title: 'Ehepartner',
         info: 'Für die Unterstützung eines rechtlich verheirateten Ehepartners, dessen Jahreseinkommen S$8,000 nicht überstieg.',
         allowed:
-          'Rechtmäßig verheirateter Ehepartner, der bei dir lebt oder von dir unterhalten wird\nJahreseinkommen des Ehepartners höchstens S$8.000',
+          'Rechtmäßig verheirateter Ehepartner, der mit dir lebt oder von dir unterhalten wird\nEinkommen des Ehepartners im Vorjahr von S$8.000 oder weniger',
         not_allowed:
-          'Ehepartner mit Jahreseinkommen über S$8.000\nLebensgefährten oder ehemalige Ehepartner',
+          'Ehepartner mit über S$8.000 Einkommen, einschließlich Auslandseinkommen\nGeschiedene Ehepartner, auch wenn du Unterhalt zahlst',
       },
       sg_spouse_disabled: {
         title: 'Ehepartner (Behinderung)',
         info: 'Für die Unterstützung eines körperlich oder geistig behinderten Ehepartners. Es gilt keine Einkommensgrenze.',
         allowed:
           'Rechtmäßig verheirateter Ehepartner mit körperlicher oder geistiger Behinderung\nKeine Einkommensgrenze für den Ehepartner',
-        not_allowed: 'Unverheiratete Partner oder gleichzeitiger regulärer Ehepartner-Freibetrag',
+        not_allowed:
+          'Geschiedene Ehepartner oder unverheiratete Partner\nGleichzeitiger Antrag auf den regulären Spouse Relief',
       },
       sg_children: {
         title: 'Berechtigte & behinderte Kinder',
         info: 'S$4,000 je berechtigtem Kind (unverheiratet, unter 16 oder im Vollzeitstudium, Einkommen S$8,000 oder weniger) und S$7,500 je Kind mit Behinderung. Kann mit dem Ehepartner geteilt werden.',
         allowed:
-          'Unverheiratetes Kind unter 16 oder im Vollzeitstudium (Einkommen ≤ S$8.000)\nHöherer Satz von S$7.500 für unverheiratetes Kind mit Behinderung',
+          'Unverheiratetes Kind unter 16 oder im Vollzeitstudium (Einkommen ≤ S$8.000)\nUnverheiratetes Kind mit Behinderung: S$7.500, keine Alters- oder Einkommensgrenze',
         not_allowed:
-          'Verheiratete Kinder oder berufstätige Kinder mit Einkommen über S$8.000\nÜber S$50.000 pro Kind zusammen mit WMCR',
+          'Verheiratete Kinder oder berechtigte Kinder mit Einkommen über S$8.000\nÜber S$50.000 pro Kind zusammen mit WMCR',
       },
       sg_wmcr: {
         title: 'Erleichterung für berufstätige Mütter',
@@ -4455,17 +4456,17 @@ const de = {
         title: 'Eltern-Erleichterung',
         info: 'Für die Unterstützung von bis zu 2 berechtigten Eltern, Schwiegereltern, Großeltern oder Großeltern des Partners in Singapur (S$9,000 / S$5,500, oder S$14,000 / S$10,000 bei Behinderung).',
         allowed:
-          'Unterstützung von bis zu 2 in Singapur lebenden Eltern oder Großeltern\nAlter 55+ mit Einkommen ≤ S$8.000 (oder behindert; ≥ S$2k Ausgaben bei getrenntem Wohnen)',
+          'Bis zu 2 in Singapur lebende Eltern oder Großeltern\nAb 55 mit Einkommen von S$8.000 oder weniger, oder behindert (keine Alters- oder Einkommensprüfung)\nLeben mit dir zusammen, oder du gibst S$2.000+ für sie aus',
         not_allowed:
-          'Mehr als 2 Angehörige oder im Ausland lebende Eltern\nDoppelte Geltendmachung desselben Elternteils ohne Aufteilung',
+          'Mehr als 2 Angehörige oder im Ausland lebende Eltern\nEinen Elternteil ohne Einigung über die Aufteilung gemeinsam geltend machen',
       },
       sg_disabled_siblings: {
         title: 'Geschwister-Erleichterung (Behinderung)',
         info: 'S$5,500 für jedes körperlich oder geistig behinderte Geschwisterkind oder angeheiratete Geschwisterkind in Singapur, das du unterstützt. Wenn es nicht bei dir wohnt, musst du mindestens S$2,000 für den Unterhalt aufgewendet haben.',
         allowed:
-          'Unterstützung eines in Singapur lebenden Geschwisters oder Schwagers/Schwägerin mit Behinderung\nMindestens S$2.000 Ausgaben erforderlich, wenn nicht im selben Haushalt',
+          'Unterstützung eines behinderten Geschwisters oder Schwagers/einer Schwägerin in Singapur\nMindestens S$2.000 Ausgaben, wenn sie nicht bei dir wohnen',
         not_allowed:
-          'Geschwister mit Wohnsitz außerhalb Singapurs\nGeltendmachung, wenn ein anderes Familienmitglied sie bereits angegeben hat',
+          'Geschwister außerhalb Singapurs\nGeschwister, für die jemand anderes bereits einen anderen Freibetrag geltend macht',
       },
       sg_nsman: {
         title: 'NSman-Erleichterung',
@@ -4473,7 +4474,7 @@ const de = {
         allowed:
           'Automatisch anhand von MINDEF-, SPF- oder SCDF-Daten gewährt\nS$1.500-S$5.000 (selbst) oder S$750 (SC-Ehefrau/Elternteil)',
         not_allowed:
-          'Kombination von NSman-Selbst- mit NSman-Ehefrau- oder Eltern-Freibetrag\nEhefrauen oder Eltern ohne Singapur-Staatsbürgerschaft',
+          'NSman-Freibetrag für Ehefrau und Elternteil zugleich (nur der höhere gilt)\nEhefrauen oder Eltern ohne Singapur-Staatsbürgerschaft',
       },
       sg_cpf_employee: {
         title: 'CPF (Arbeitnehmer)',
@@ -4527,16 +4528,16 @@ const de = {
         allowed:
           'Lebensversicherungsprämien für dich oder deinen Ehepartner\nNur wenn deine Pflicht-CPF-Beiträge unter S$5.000 liegen',
         not_allowed:
-          'Personen mit S$5.000+ an Pflicht-CPF-Beiträgen\nReine Kranken-, Reise- oder Unfallversicherungen',
+          'Alle mit Pflicht-CPF-Beiträgen ab S$5.000\nPolicen für dein Kind oder reine Kranken- oder Reiseversicherungen',
       },
       sg_employment_expense: {
         title: 'Werbungskosten',
         info: 'Nicht erstattete Ausgaben, die ausschließlich für deine Arbeit entstanden sind, wie verpflichtende Beiträge an Berufsverbände oder zusätzliche Nebenkosten bei vorgeschriebenem Homeoffice. Gewerkschaftsbeiträge zählen nicht.',
         examples: 'Berufsverband · Homeoffice-Nebenkosten',
         allowed:
-          'Nicht erstattete Kosten ausschließlich & vollständig für die Arbeit\nPflichtbeiträge zu Berufsverbänden & zusätzliche Homeoffice-Nebenkosten',
+          'Nicht erstattete Kosten, ausschließlich und vollständig für die Arbeit\nPflichtbeiträge an Berufsverbände & zusätzliche Nebenkosten im Homeoffice',
         not_allowed:
-          'Arbeitsweg, Mahlzeiten, Arbeitskleidung oder Gewerkschaftsbeiträge\nEinrichtungskosten für Ausstattung oder vom Arbeitgeber erstattete Ausgaben',
+          'Pendeln, Mahlzeiten, Arbeitskleidung oder Gewerkschaftsbeiträge\nLaptops, Handys oder andere Geräte sowie erstattete Kosten',
       },
       sg_rental_expense: {
         title: 'Mietausgaben',

@@ -3573,13 +3573,13 @@ const pt = {
       sg_adjustments: 'Doações e abatimentos',
     },
     section_note: {
-      spending: 'Guarde os recibos: toque em uma dedução para ver o que entra e o que não entra.',
-      statements: 'Use seus informes anuais ou holerites: não precisa de recibo.',
+      spending: 'Guarde os recibos. Toque em uma dedução para ver o que entra e o que não entra.',
+      statements: 'Use seus informes anuais ou holerites. Não precisa de recibo.',
       business: 'Guarde faturas e recibos; gastos pessoais e de capital não entram.',
-      adjustments: 'Recibos oficiais obrigatórios: reduz a renda tributável ou o imposto.',
+      adjustments: 'Recibo oficial obrigatório. Reduz a renda tributável ou o imposto.',
       sg_adjustments:
         'Doações para IPCs aprovadas (dedução de 250%) e Parenthood Tax Rebate (PTR).',
-      automatic: 'Aplicado com base nas respostas do seu perfil: nada a adicionar.',
+      automatic: 'Aplicado com base nas respostas do seu perfil. Nada a adicionar.',
     },
     automatic_badge: 'Automática',
     full_badge: 'Cheia',
@@ -3907,9 +3907,9 @@ const pt = {
         title: 'Médicas',
         info: 'Estas deduções médicas dividem um limite de {{cap}}. Cada uma também tem um limite próprio dentro dele.',
         allowed:
-          'Doenças graves e tratamento de fertilidade\nVacinas registradas na NPRA e atendimento odontológico\nCheck-ups completos, saúde mental e transtornos de aprendizagem infantil',
+          'Doenças graves e tratamento de fertilidade (casais casados)\nVacinas registradas na NPRA e cuidados odontológicos\nCheck-ups completos, saúde mental e dificuldades de aprendizagem infantil',
         not_allowed:
-          'Procedimentos estéticos ou clareamento dental\nConsultas de rotina para resfriados leves\nSuplementos ou vitaminas sem receita',
+          'Procedimentos estéticos\nConsultas de rotina por resfriados leves\nSuplementos ou vitaminas sem receita',
       },
       epf_life: {
         title: 'EPF e seguro de vida',
@@ -3931,9 +3931,9 @@ const pt = {
         title: 'Esportes',
         info: 'Os gastos com esportes dividem um limite de {{cap}}.',
         allowed:
-          'Equipamentos esportivos, academia e treinamento\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (próprio e família)',
+          'Equipamentos esportivos, mensalidades de academia e treinador\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (você e família)',
         not_allowed:
-          'Roupas esportivas casuais ou do dia a dia\nEsportes motorizados, e-sports ou refeições em clubes\nEventos sociais sem licença',
+          'Roupas esportivas ou do dia a dia\nBicicletas motorizadas de duas rodas (e-bikes)\nEventos sociais sem licença',
       },
       parents: {
         title: 'Pais',
@@ -3963,7 +3963,7 @@ const pt = {
         info: 'Para cônjuge sem renda, ou quando vocês declaram em conjunto. Não se o cônjuge ganhou mais de RM4,000 no exterior (a menos que o cônjuge tenha deficiência).',
         allowed: 'Cônjuge legalmente casado sem renda\nCônjuge em declaração conjunta',
         not_allowed:
-          'Cônjuge com renda superior a RM4,000 no exterior (salvo deficiência)\nParceiros não casados ou cônjuge que trabalha e declara em separado',
+          'Cônjuge com renda superior a RM4,000 no exterior (salvo deficiência)\nParceiros não casados, ou cônjuge com renda tributada separadamente',
       },
       alimony: {
         title: 'Pensão à ex-esposa',
@@ -4036,9 +4036,9 @@ const pt = {
         info: 'Contribuições a um plano voluntário PERKESO LINDUNG, além do SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Contribuições voluntárias ao PERKESO LINDUNG 24 Jam\nContribuições voluntárias ao plano LINDUNG Kendiri',
+          'Contribuições voluntárias ao PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri voluntário em setores não obrigatórios',
         not_allowed:
-          'SOCSO obrigatório padrão (declare em SOCSO e EIS)\nApólices privadas de acidentes pessoais',
+          'SOCSO obrigatório ou LINDUNG Kendiri (declare em SOCSO e EIS)\nSeguros particulares de acidentes pessoais',
       },
       sspn: {
         title: 'Poupança SSPN',
@@ -4063,9 +4063,9 @@ const pt = {
         info: 'Tratamento de fertilidade para você ou seu cônjuge. Divide o limite médico.',
         examples: 'FIV · IIU · Consultas',
         allowed:
-          'FIV (IVF), IUI e consultas especializadas de fertilidade\nTratamentos para você ou seu cônjuge legalmente casado',
+          'FIV, IIU e consultas com especialistas em fertilidade\nTratamento para você ou seu cônjuge (somente casais casados)',
         not_allowed:
-          'Tratamentos para pessoas não casadas\nSuplementos sem comprovação ou remédios não médicos\nCustos médicos reembolsados',
+          'Tratamento se você não é casado\nSuplementos sem comprovação ou remédios não médicos\nCustos médicos reembolsados',
       },
       vaccination: {
         title: 'Vacinação',
@@ -4081,9 +4081,9 @@ const pt = {
         info: 'Exames e tratamentos com dentista registrado para você, seu cônjuge ou seu filho. Divide o limite médico.',
         examples: 'Revisão · Limpeza · Obturações · Aparelho',
         allowed:
-          'Consultas odontológicas, limpeza e polimento\nRestaurações, extrações, canal e aparelho por dentista registrado',
+          'Check-ups odontológicos, raspagem e polimento\nObturações, extrações, tratamentos de canal, próteses e aparelhos por dentista registrado',
         not_allowed:
-          'Clareamento estético, lentes de contato dentais ou estética\nEscovas, pasta de dente ou kits caseiros',
+          'Escovas de dente, pasta de dente ou kits dentais caseiros\nValores reembolsados pelo seguro ou pelo empregador',
       },
       checkup: {
         title: 'Check-up e saúde mental',
@@ -4144,7 +4144,7 @@ const pt = {
         info: 'Custos médicos, odontológicos, de necessidades especiais e de cuidador na Malásia para pais ou avós que moram lá. Tratamento exige atestado médico; custos de cuidador não.',
         examples: 'Tratamento · Cuidador · Dentista · Casa de repouso',
         allowed:
-          'Atendimento médico, odontológico e necessidades especiais na Malásia (com laudo médico)\nCustos de cuidador ou casa de repouso (sem carta médica a partir do YA2027)',
+          'Atendimento médico, odontológico e de necessidades especiais na Malásia (com laudo médico)\nCustos de cuidador ou casa de repouso com recibos (sem carta médica)',
         not_allowed:
           'Tratamento ou cuidados fora da Malásia\nDespesas gerais de sustento, mesadas ou suplementos',
       },
@@ -4216,9 +4216,9 @@ const pt = {
         info: 'Para você, seu cônjuge ou seu filho: livros e revistas, computador, celular ou tablet que não sejam do negócio, contas de internet no seu nome e cursos de desenvolvimento pessoal que você frequenta.',
         examples: 'Livros · Celular e computador · Internet · Cursos',
         allowed:
-          'Livros, e-books, periódicos e revistas\nCelular, computador ou tablet pessoal\nInternet residencial no seu nome e cursos de desenvolvimento pessoal',
+          'Livros, e-books, periódicos, revistas e jornais\nCelular, computador ou tablet pessoal\nConta de internet no seu nome e cursos de desenvolvimento pessoal',
         not_allowed:
-          'Aparelhos de uso comercial ou para revenda\nApps de streaming (Netflix, Spotify) e jogos\nCapas, acessórios, consertos ou garantias',
+          'Dispositivos usados no negócio\nApps de streaming (Netflix, Spotify) e jogos\nAcessórios, reparos ou garantias estendidas',
       },
       lifestyle_2027: {
         title: 'Estilo de vida',
@@ -4234,9 +4234,9 @@ const pt = {
         info: 'Equipamentos esportivos, aluguel de quadras ou instalações, inscrições em competições licenciadas, academia e treinos, para você e sua família.',
         examples: 'Academia · Aluguel de quadra · Equipamentos · Inscrição em corrida',
         allowed:
-          'Equipamentos esportivos, academia e treinamento esportivo\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (próprio e família)',
+          'Equipamentos esportivos, mensalidades de academia e treinamento esportivo\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (você e família)',
         not_allowed:
-          'Roupas esportivas casuais, moda praia ou tênis do dia a dia\nEsportes motorizados, e-sports ou refeições em clubes sociais\nCorridas recreativas ou eventos sem licença',
+          'Roupas esportivas, trajes de banho ou tênis do dia a dia\nBicicletas motorizadas de duas rodas (e-bikes)\nCorridas ou eventos sem licença',
       },
       sports_shoes: {
         title: 'Calçados esportivos',
@@ -4279,9 +4279,9 @@ const pt = {
         info: 'Para cidadãos malaios: juros do financiamento do seu primeiro imóvel, comprado por contrato assinado de 2025 a 2027. Não vale se você aluga o imóvel. Use o extrato do financiamento do seu banco.',
         examples: 'Extrato do financiamento',
         allowed:
-          'Juros do financiamento do primeiro imóvel (SPA assinado em 2025-2027)\nCidadãos malaios morando no imóvel (3 anos consecutivos)',
+          'Juros do financiamento do primeiro imóvel (SPA assinado em 2025-2027)\n3 anos seguidos a partir do primeiro ano em que você paga juros',
         not_allowed:
-          'Amortização do principal, imposto de selo ou taxas jurídicas\nSegundos imóveis, imóveis de investimento ou alugados',
+          'Amortização do principal, imposto de selo ou custos legais\nSegundos imóveis, ou imóvel alugado para gerar renda',
       },
       business_income: {
         title: 'Receita do negócio',
@@ -4358,24 +4358,25 @@ const pt = {
         title: 'Cônjuge',
         info: 'Para sustentar um cônjuge legalmente casado cuja renda anual não ultrapassou S$8,000.',
         allowed:
-          'Cônjuge legalmente casado que mora com você ou é seu dependente\nRenda anual do cônjuge de S$8,000 ou menos',
+          'Cônjuge legalmente casado que mora com você ou é seu dependente\nRenda do cônjuge no ano anterior de S$8,000 ou menos',
         not_allowed:
-          'Cônjuge com renda acima de S$8,000 no ano\nUnião estável informal ou ex-cônjuges',
+          'Cônjuge com renda superior a S$8,000, incluindo renda do exterior\nCônjuges divorciados, mesmo que você pague pensão',
       },
       sg_spouse_disabled: {
         title: 'Cônjuge (deficiência)',
         info: 'Para sustentar um cônjuge com deficiência física ou mental. Não há limite de renda.',
         allowed:
-          'Cônjuge legalmente casado com deficiência física ou mental\nNão há limite de renda do cônjuge',
-        not_allowed: 'Parceiros não casados ou acumular com a dedução normal de cônjuge',
+          'Cônjuge legalmente casado com deficiência física ou mental\nSem limite de renda do cônjuge',
+        not_allowed:
+          'Cônjuges divorciados ou parceiros não casados\nSolicitar também a dedução Spouse Relief comum',
       },
       sg_children: {
         title: 'Filhos elegíveis e com deficiência',
         info: 'S$4,000 por filho elegível (solteiro, menor de 16 anos ou estudante em tempo integral, renda de S$8,000 ou menos) e S$7,500 por filho com deficiência. Pode ser dividido com seu cônjuge.',
         allowed:
-          'Filho solteiro menor de 16 anos ou estudante em tempo integral (renda ≤ S$8,000)\nFaixa maior de S$7,500 para filho solteiro com deficiência',
+          'Filho solteiro menor de 16 anos ou estudante em tempo integral (renda ≤ S$8,000)\nFilho solteiro com deficiência: S$7,500, sem limite de idade ou renda',
         not_allowed:
-          'Filhos casados ou que trabalham e ganham mais de S$8,000\nUltrapassar S$50,000 por filho somando com WMCR',
+          'Filhos casados, ou filho elegível com renda superior a S$8,000\nMais de S$50,000 por filho somando com WMCR',
       },
       sg_wmcr: {
         title: 'Dedução de filho para mãe trabalhadora',
@@ -4413,9 +4414,9 @@ const pt = {
         title: 'Dedução para pais',
         info: 'Para sustentar até 2 pais, sogros, avós ou avós por afinidade elegíveis que moram em Singapura (S$9,000 / S$5,500, ou S$14,000 / S$10,000 se tiverem deficiência).',
         allowed:
-          'Sustentar até 2 pais ou avós residentes em Singapura\n55+ com renda ≤ S$8,000 (ou deficiência; gasto ≥ S$2k se não morarem juntos)',
+          'Até 2 pais ou avós residentes em Singapura\n55+ com renda de S$8,000 ou menos, ou deficiência (sem teste de idade ou renda)\nMoram com você, ou você gastou S$2,000+ com eles',
         not_allowed:
-          'Mais de 2 dependentes ou pais que moram no exterior\nDeduzir o mesmo familiar duas vezes sem divisão',
+          'Mais de 2 dependentes, ou pais que moram no exterior\nCompartilhar um dos pais sem acordo sobre a divisão',
       },
       sg_disabled_siblings: {
         title: 'Dedução para irmãos (deficiência)',
@@ -4423,7 +4424,7 @@ const pt = {
         allowed:
           'Sustentar irmão ou cunhado com deficiência residente em Singapura\nÉ preciso gastar pelo menos S$2,000 se não morar com você',
         not_allowed:
-          'Irmãos residentes fora de Singapura\nPedir quando outro familiar já o declarou',
+          'Irmãos que moram fora de Singapura\nIrmão por quem outra pessoa já pede outra dedução',
       },
       sg_nsman: {
         title: 'Dedução NSman',
@@ -4431,7 +4432,7 @@ const pt = {
         allowed:
           'Concedida automaticamente pelos registros do MINDEF, SPF ou SCDF\nS$1,500-S$5,000 (próprio) ou S$750 (esposa/pai/mãe cidadão de Singapura)',
         not_allowed:
-          'Acumular NSman próprio com NSman de esposa ou pais\nEsposas ou pais que não sejam cidadãos de Singapura',
+          'Acumular as deduções NSman de esposa e pais (vale só a maior)\nEsposas ou pais que não sejam cidadãos de Singapura',
       },
       sg_cpf_employee: {
         title: 'CPF (empregado)',
@@ -4485,7 +4486,7 @@ const pt = {
         allowed:
           'Prêmios de seguro de vida para você ou seu cônjuge\nSomente quando seu CPF obrigatório for inferior a S$5,000',
         not_allowed:
-          'Quem tem S$5,000+ em contribuições obrigatórias ao CPF\nApólices apenas médicas, de viagem ou de acidentes',
+          'Qualquer pessoa com S$5,000+ em contribuições CPF obrigatórias\nApólices para seu filho, ou cobertura apenas médica ou de viagem',
       },
       sg_employment_expense: {
         title: 'Despesas de emprego',
@@ -4494,7 +4495,7 @@ const pt = {
         allowed:
           'Despesas não reembolsadas exclusiva e integralmente ligadas ao trabalho\nTaxas obrigatórias de conselhos profissionais e custos extras de home office',
         not_allowed:
-          'Deslocamento ao trabalho, refeições, vestuário ou taxas sindicais\nCustos de montagem de equipamento ou despesas reembolsadas pelo empregador',
+          'Deslocamento, refeições, roupas de trabalho ou taxas sindicais\nNotebooks, celulares ou outros equipamentos, e despesas reembolsadas',
       },
       sg_rental_expense: {
         title: 'Despesas de aluguel',

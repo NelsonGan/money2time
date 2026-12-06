@@ -3602,12 +3602,12 @@ const fil = {
     },
     section_note: {
       spending:
-        'Itabi ang mga resibo: i-tap ang isang relief para makita kung ano ang pasok at hindi pasok.',
-      statements: 'Gamitin ang annual statement o payslip mo: hindi na kailangan ng resibo.',
+        'Itabi ang mga resibo. I-tap ang isang relief para makita kung ano ang pasok at hindi pasok.',
+      statements: 'Gamitin ang annual statement o payslip mo. Hindi na kailangan ng resibo.',
       business: 'Itabi ang mga invoice at resibo; hindi kasama ang personal at capital na gastos.',
-      adjustments: 'Kailangan ng opisyal na resibo: nagpapababa ng taxable income o buwis.',
+      adjustments: 'Kailangan ng opisyal na resibo. Nagpapababa ng taxable income o buwis.',
       sg_adjustments: 'Mga aprubadong donasyon sa IPC (250% bawas) at Parenthood Tax Rebate (PTR).',
-      automatic: 'Kusang inilalapat mula sa mga sagot sa profile mo: wala nang kailangang idagdag.',
+      automatic: 'Kusang inilalapat mula sa mga sagot sa profile mo. Wala nang idadagdag.',
     },
     automatic_badge: 'Awtomatiko',
     full_badge: 'Puno',
@@ -3946,9 +3946,9 @@ const fil = {
         title: 'Medikal',
         info: 'Iisang limit na {{cap}} ang hati ng mga medical relief na ito. May sarili ring limit ang bawat isa sa loob nito.',
         allowed:
-          'Paggamot sa malubhang sakit at fertility treatment\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak',
+          'Paggamot sa malubhang sakit at fertility treatment (mag-asawa)\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak',
         not_allowed:
-          'Mga cosmetic procedure o pagpapaputi ng ngipin\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina',
+          'Mga cosmetic procedure\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina',
       },
       epf_life: {
         title: 'EPF at life insurance',
@@ -3970,9 +3970,9 @@ const fil = {
         title: 'Palakasan',
         info: 'Iisang limit na {{cap}} ang hati ng gastos sa palakasan.',
         allowed:
-          'Gamit sa sports, gym membership, at coaching\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)',
+          'Sports gear, gym membership at coaching\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)',
         not_allowed:
-          'Kaswal na sportswear o pang-araw-araw na damit\nMotorised sports, e-sports, o kainan sa club\nMga social event na walang lisensya',
+          'Sportswear o pang-araw-araw na damit\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga social event na walang lisensya',
       },
       parents: {
         title: 'Mga magulang',
@@ -4003,7 +4003,7 @@ const fil = {
         info: 'Para sa asawang walang kita, o kapag magkasama kayong nagfa-file. Hindi kung kumita ng higit RM4,000 sa ibang bansa ang asawa mo (maliban kung may kapansanan ang asawa mo).',
         allowed: 'Legal na asawang walang kita\nAsawa kapag nag-file ng joint assessment',
         not_allowed:
-          'Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner o asawang nagtatrabaho at hiwalay mag-file',
+          'Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner, o asawang hiwalay ang assessment ng kita',
       },
       alimony: {
         title: 'Alimony sa dating asawa',
@@ -4078,9 +4078,9 @@ const fil = {
         info: 'Mga kontribusyon sa kusang-loob na PERKESO LINDUNG scheme, dagdag sa SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong kontribusyon sa programang LINDUNG Kendiri',
+          'Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong LINDUNG Kendiri sa mga sektor na hindi mandatory',
         not_allowed:
-          "Karaniwang mandatory SOCSO (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance",
+          "Mandatory na SOCSO o LINDUNG Kendiri (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance",
       },
       sspn: {
         title: 'Ipon sa SSPN',
@@ -4105,9 +4105,9 @@ const fil = {
         info: 'Fertility treatment para sa iyo o sa asawa mo. Kasamang gumagamit ito ng medical limit.',
         examples: 'IVF · IUI · Mga konsultasyon',
         allowed:
-          'IVF, IUI, at konsultasyon sa espesyalista sa fertility\nPaggamot para sa iyo o sa legal mong asawa',
+          'IVF, IUI, at konsultasyon sa fertility specialist\nGamutan para sa iyo o sa asawa mo (mag-asawa lang)',
         not_allowed:
-          'Paggamot para sa mga hindi kasal\nHindi napatunayang supplement o hindi medikal na lunas\nGastos medikal na ni-reimburse na',
+          'Gamutan kung hindi ka kasal\nHindi napatunayang supplement o hindi medikal na lunas\nMga gastusing medikal na na-reimburse',
       },
       vaccination: {
         title: 'Bakuna',
@@ -4123,9 +4123,9 @@ const fil = {
         info: 'Mga dental exam at gamutan ng rehistradong dentista para sa iyo, asawa o anak. Kasamang gumagamit ito ng medical limit.',
         examples: 'Check-up · Paglilinis · Pasta · Braces',
         allowed:
-          'Dental check-up, paglilinis (scaling at polishing)\nPasta, bunot, root canal, at braces mula sa rehistradong dentista',
+          'Dental check-up, scaling at polishing\nPasta, bunot, root canal, pustiso at braces mula sa rehistradong dentista',
         not_allowed:
-          'Cosmetic whitening, veneers, o aesthetic bonding\nSepilyo, toothpaste, o pang-bahay na dental kit',
+          'Toothbrush, toothpaste o home dental kit\nMga halagang na-reimburse ng insurance o employer mo',
       },
       checkup: {
         title: 'Check-up at mental health',
@@ -4186,9 +4186,9 @@ const fil = {
         info: 'Gastos sa medikal, dental, espesyal na pangangailangan at tagapag-alaga sa Malaysia para sa mga magulang o lolo at lola na nakatira dito. Kailangan ng sertipikasyon ng doktor ang gamutan; hindi ito kailangan sa gastos ng tagapag-alaga.',
         examples: 'Gamutan · Tagapag-alaga · Dental · Nursing home',
         allowed:
-          'Medikal, dental, at special-needs care sa Malaysia (sertipikado ng doktor)\nGastos sa tagapag-alaga o nursing home (hindi na kailangan ng sulat ng doktor mula YA2027)',
+          'Medikal, dental at special-needs na pangangalaga sa Malaysia (may sertipikasyon ng doktor)\nGastos sa caregiver o nursing home na may resibo (hindi kailangan ng sulat ng doktor)',
         not_allowed:
-          'Paggamot o pag-aalaga sa labas ng Malaysia\nKaraniwang gastusin sa bahay, allowance, o supplement',
+          'Gamutan o pangangalaga sa labas ng Malaysia\nPangkalahatang gastusin sa pamumuhay, allowance o supplement',
       },
       parents_checkup: {
         title: 'Check-up at bakuna ng magulang',
@@ -4258,9 +4258,9 @@ const fil = {
         info: 'Para sa iyo, asawa o anak: mga libro at magasin, computer, smartphone o tablet na hindi gamit sa negosyo, bayarin sa internet sa pangalan mo, at mga kursong self-improvement na dinaluhan mo.',
         examples: 'Mga libro · Phone at computer · Internet · Mga kurso',
         allowed:
-          'Mga libro, e-book, journal, at magasin\nPersonal na telepono, computer, o tablet\nBill ng internet sa bahay na nakapangalan sa iyo at self-improvement course',
+          'Mga libro, e-book, journal, magazine at pahayagan\nPersonal na telepono, computer o tablet\nInternet bill sa pangalan mo at mga kursong pang-self-improvement',
         not_allowed:
-          'Mga device na pang-negosyo o ibebenta ulit\nStreaming apps (Netflix, Spotify) at paglalaro\nCase ng telepono, accessories, pagpapagawa, o warranty',
+          'Mga device na ginagamit sa negosyo\nMga streaming app (Netflix, Spotify) at gaming\nMga accessory, pagpapaayos o extended warranty',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
@@ -4276,9 +4276,9 @@ const fil = {
         info: 'Kagamitang pang-sports, upa sa court o pasilidad, entry fee sa lisensyadong kompetisyon, gym membership at training, para sa iyo at sa pamilya mo.',
         examples: 'Gym · Upa sa court · Kagamitan · Entry sa karera',
         allowed:
-          'Gamit sa sports, gym membership, at pagsasanay sa sports\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)',
+          'Sports equipment, gym membership at sports training\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)',
         not_allowed:
-          'Kaswal na sportswear, swimwear, o pang-araw-araw na sneakers\nMotorised sports, e-sports, o kainan sa social club\nHindi lisensyadong fun run o event',
+          'Sportswear, swimwear o pang-araw-araw na sneakers\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga fun run o event na walang lisensya',
       },
       sports_shoes: {
         title: 'Sapatos pang-sports',
@@ -4321,9 +4321,9 @@ const fil = {
         info: 'Para sa mga mamamayang Malaysian: interes sa loan para sa una mong bahay, binili sa kasunduang nilagdaan noong 2025 hanggang 2027. Hindi kung pinaparentahan mo ito. Gamitin ang loan statement ng bangko mo.',
         examples: 'Loan statement',
         allowed:
-          'Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nMga mamamayan ng Malaysia na nakatira sa bahay (3 magkakasunod na taon)',
+          'Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nSa loob ng 3 magkakasunod na taon mula sa unang taon ng pagbabayad mo ng interes',
         not_allowed:
-          'Bayad sa prinsipal ng loan, stamp duty, o bayad sa abogado\nPangalawang bahay, investment property, o bahay na pinapaupahan',
+          'Bayad sa prinsipal ng loan, stamp duty o bayad sa abogado\nPangalawang bahay, o bahay na pinaparenta para kumita',
       },
       business_income: {
         title: 'Kita sa negosyo',
@@ -4399,24 +4399,25 @@ const fil = {
         title: 'Asawa',
         info: 'Para sa pagsuporta sa legal na asawa na hindi lumagpas sa S$8,000 ang taunang kita.',
         allowed:
-          'Legal na asawang kasama mo sa bahay o sinusuportahan mo\nTaunang kita ng asawa na S$8,000 o mas mababa',
+          'Legal na asawang kasama mo o sinusuportahan mo\nKita ng asawa noong nakaraang taon na S$8,000 o mas mababa',
         not_allowed:
-          'Asawang kumikita ng mahigit S$8,000 sa loob ng taon\nHindi kasal na partner o dating asawa',
+          'Asawang kumikita ng mahigit S$8,000, kasama ang kita sa ibang bansa\nMga hiniwalayang asawa, kahit nagbabayad ka ng alimony',
       },
       sg_spouse_disabled: {
         title: 'Asawa (may kapansanan)',
         info: 'Para sa pagsuporta sa asawang may pisikal o mental na kapansanan. Walang limitasyon sa kita.',
         allowed:
           'Legal na asawang may pisikal o mental na kapansanan\nWalang limitasyon sa kita ng asawa',
-        not_allowed: 'Hindi kasal na partner o sabay na pag-claim ng regular na spouse relief',
+        not_allowed:
+          'Mga hiniwalayang asawa o hindi kasal na partner\nPag-claim din ng regular na Spouse Relief',
       },
       sg_children: {
         title: 'Kwalipikado at may kapansanang anak',
         info: 'S$4,000 bawat kwalipikadong anak (walang asawa, wala pang 16 o nag-aaral nang full-time, kita S$8,000 o mas mababa) at S$7,500 bawat anak na may kapansanan. Puwedeng paghatian ng mag-asawa.',
         allowed:
-          'Anak na walang asawa, wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nMas mataas na S$7,500 para sa anak na walang asawa at may kapansanan',
+          'Hindi kasal na anak na wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nHindi kasal na anak na may kapansanan: S$7,500, walang limitasyon sa edad o kita',
         not_allowed:
-          'Anak na may asawa o nagtatrabaho at kumikita ng mahigit S$8,000\nLampas sa S$50,000 bawat anak kapag pinagsama sa WMCR',
+          'Mga anak na kasal, o kwalipikadong anak na kumikita ng higit S$8,000\nHigit S$50,000 bawat anak kasama ang WMCR',
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
@@ -4454,17 +4455,17 @@ const fil = {
         title: 'Parent relief',
         info: 'Para sa pagsuporta sa hanggang 2 kwalipikadong magulang, biyenan, lolo at lola, o lolo/lola sa asawa na nakatira sa Singapore (S$9,000 / S$5,500, o S$14,000 / S$10,000 kung may kapansanan).',
         allowed:
-          'Pagsuporta sa hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita ≤ S$8,000 (o may kapansanan; gastos ≥ S$2k kung hindi kasama sa bahay)',
+          'Hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita na S$8,000 o mas mababa, o may kapansanan (walang pagsubok sa edad o kita)\nKasama mo sa bahay, o gumastos ka ng S$2,000+ para sa kanila',
         not_allowed:
-          'Higit sa 2 dependent o magulang na nakatira sa ibang bansa\nDobleng pag-claim sa parehong magulang nang walang hatian',
+          'Higit sa 2 dependent, o magulang na nakatira sa ibang bansa\nPagbabahagi ng magulang nang walang kasunduan sa hatian',
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (may kapansanan)',
         info: 'S$5,500 para sa bawat kapatid o bayaw/hipag na may pisikal o mental na kapansanan na nakatira sa Singapore na iyong sinusuportahan. Kung hindi nakatira sa iyo, dapat nakagastos ka ng hindi bababa sa S$2,000 para suportahan sila.',
         allowed:
-          'Pagsuporta sa kapatid o bayaw/hipag na may kapansanan sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi kasama sa bahay',
+          'Pagsuporta sa kapatid o bayaw/hipag na may kapansanan na nakatira sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi mo sila kasama sa bahay',
         not_allowed:
-          'Kapatid na nakatira sa labas ng Singapore\nPag-claim kung may ibang kapamilya nang nag-claim para sa kanila',
+          'Mga kapatid na nakatira sa labas ng Singapore\nKapatid na may ibang relief nang na-claim ang iba',
       },
       sg_nsman: {
         title: 'NSman relief',
@@ -4472,7 +4473,7 @@ const fil = {
         allowed:
           'Kusang ibinibigay batay sa talaan ng MINDEF, SPF, o SCDF\nS$1,500-S$5,000 (Sarili) o S$750 (Asawa/Magulang na SC)',
         not_allowed:
-          'Pagsasabay ng NSman Self sa NSman Wife o Parent relief\nAsawa o magulang na hindi Singapore Citizen',
+          'Parehong NSman Wife at Parent relief (mas mataas lang ang ilalapat)\nAsawa o magulang na hindi Singapore Citizen',
       },
       sg_cpf_employee: {
         title: 'CPF (empleyado)',
@@ -4524,18 +4525,18 @@ const fil = {
         info: 'Mga premium na binayaran para sa life insurance policy mo o ng asawa mo, kung wala pang S$5,000 ang sapilitang CPF mo bilang empleyado o self-employed. Limitado sa pinakamababa sa S$5,000 bawas ang CPF, 7% ng insured value, o binayarang premium.',
         examples: 'Term life · Whole life policy',
         allowed:
-          'Premium ng life insurance para sa sarili o asawa\nKapag mas mababa lang sa S$5,000 ang compulsory CPF mo',
+          'Premium ng life insurance para sa sarili o asawa mo\nKapag ang mandatory CPF mo ay mas mababa sa S$5,000 lang',
         not_allowed:
-          'Sinumang may S$5,000+ na compulsory CPF\nMga polisiyang medical, travel, o accident lang',
+          'Sinumang may S$5,000+ na mandatory CPF contribution\nMga polisiya para sa anak mo, o medikal o travel-only na coverage',
       },
       sg_employment_expense: {
         title: 'Mga gastos sa trabaho',
         info: 'Mga gastos na hindi na-reimburse at para lamang sa trabaho mo, gaya ng sapilitang bayad sa propesyonal na samahan o dagdag na kuryente at tubig mula sa inuutos na work from home. Hindi kwalipikado ang union fees.',
         examples: 'Propesyonal na subscription · Utilities sa work-from-home',
         allowed:
-          'Hindi ni-reimburse na gastos na buo at eksklusibo para sa trabaho\nMandatory fee sa propesyonal na samahan at dagdag na kuryente/tubig sa WFH',
+          'Mga gastos na hindi na-reimburse na buo at para lang sa trabaho\nMandatory na bayad sa professional body at dagdag na utilities sa WFH',
         not_allowed:
-          'Pamasahe sa trabaho, pagkain, uniporme, o bayad sa unyon\nGastos sa pag-set up ng kagamitan o gastos na ni-reimburse ng employer',
+          'Pagko-commute, pagkain, damit pantrabaho o bayad sa union\nMga laptop, telepono o iba pang gamit, at mga na-reimburse na gastos',
       },
       sg_rental_expense: {
         title: 'Mga gastos sa paupahan',

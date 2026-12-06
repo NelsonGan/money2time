@@ -3595,13 +3595,13 @@ const fr = {
       sg_adjustments: 'Dons et abattements',
     },
     section_note: {
-      spending: 'Conservez vos reçus: touchez un allègement pour voir ce qui compte ou non.',
-      statements: 'Utilisez vos relevés annuels ou fiches de paie: aucun reçu requis.',
+      spending: 'Conservez vos reçus. Touchez un allègement pour voir ce qui compte ou non.',
+      statements: 'Utilisez vos relevés annuels ou fiches de paie. Aucun reçu requis.',
       business:
         'Conservez factures et reçus ; les dépenses privées et d’investissement ne comptent pas.',
-      adjustments: 'Reçus officiels requis: réduit le revenu imposable ou l’impôt.',
+      adjustments: 'Reçu officiel requis. Réduit le revenu imposable ou l’impôt.',
       sg_adjustments: 'Dons aux IPC agréés (déduction de 250%) et Parenthood Tax Rebate (PTR).',
-      automatic: 'Appliqué selon vos réponses de profil: rien à ajouter.',
+      automatic: 'Appliqué selon vos réponses de profil. Rien à ajouter.',
     },
     automatic_badge: 'Automatique',
     full_badge: 'Plafond atteint',
@@ -3940,9 +3940,9 @@ const fr = {
         title: 'Santé',
         info: 'Ces allègements santé partagent un seul plafond de {{cap}}. Chacun a aussi son propre plafond à l’intérieur.',
         allowed:
-          'Maladies graves et traitements de fertilité\nVaccins enregistrés NPRA et soins dentaires\nBilans complets, santé mentale et troubles d’apprentissage de l’enfant',
+          'Maladie grave & traitement de fertilité (couples mariés)\nVaccins enregistrés NPRA & soins dentaires\nBilans complets, santé mentale & troubles d’apprentissage de l’enfant',
         not_allowed:
-          'Actes esthétiques ou blanchiment des dents\nConsultations courantes pour rhumes bénins\nCompléments alimentaires ou vitamines sans ordonnance',
+          'Actes esthétiques\nConsultations courantes pour un petit rhume\nCompléments ou vitamines sans ordonnance',
       },
       epf_life: {
         title: 'EPF et assurance vie',
@@ -3964,9 +3964,9 @@ const fr = {
         title: 'Sport',
         info: 'Les dépenses de sport partagent un seul plafond de {{cap}}.',
         allowed:
-          'Équipement sportif, abonnements salle de sport et coaching\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)',
+          'Équipement sportif, abonnements de salle & coaching\nLocation de courts ou d’installations sportives\nFrais d’inscription aux compétitions agréées (vous & famille)',
         not_allowed:
-          'Tenues décontractées ou vêtements du quotidien\nSports motorisés, e-sport ou restauration en club\nÉvénements sociaux non agréés',
+          'Vêtements de sport ou tenues du quotidien\nVélos à deux roues motorisés (vélos électriques)\nÉvénements conviviaux non agréés',
       },
       parents: {
         title: 'Parents',
@@ -3997,7 +3997,7 @@ const fr = {
         info: 'Pour un conjoint sans revenus, ou si vous déclarez ensemble. Pas si votre conjoint a gagné plus de RM4,000 à l’étranger (sauf si votre conjoint est handicapé).',
         allowed: 'Conjoint légalement marié sans revenu\nConjoint en cas de déclaration commune',
         not_allowed:
-          'Conjoint gagnant plus de RM4,000 à l’étranger (sauf handicap)\nPartenaires non mariés ou conjoint actif imposé séparément',
+          'Conjoint gagnant plus de RM4,000 à l’étranger (sauf handicap)\nPartenaires non mariés, ou conjoint dont le revenu est imposé séparément',
       },
       alimony: {
         title: 'Pension à l’ex-épouse',
@@ -4071,9 +4071,9 @@ const fr = {
         info: 'Cotisations à un régime volontaire PERKESO LINDUNG, en plus de SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Cotisations volontaires PERKESO LINDUNG 24 Jam\nCotisations volontaires au régime LINDUNG Kendiri',
+          'Cotisations volontaires PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontaire dans les secteurs non obligatoires',
         not_allowed:
-          'SOCSO obligatoire classique (à déclarer sous SOCSO et EIS)\nAssurances privées accidents personnels',
+          'SOCSO obligatoire ou LINDUNG Kendiri (à déclarer sous SOCSO & EIS)\nAssurances accidents personnelles privées',
       },
       sspn: {
         title: 'Épargne SSPN',
@@ -4098,9 +4098,9 @@ const fr = {
         info: 'Traitement de fertilité pour vous ou votre conjoint. Partage le plafond médical.',
         examples: 'FIV · IIU · Consultations',
         allowed:
-          'FIV (IVF), insémination (IUI) et consultations spécialisées en fertilité\nTraitements pour vous ou votre conjoint légalement marié',
+          'FIV, IIU et consultations de spécialistes de la fertilité\nTraitement pour vous ou votre conjoint (couples mariés uniquement)',
         not_allowed:
-          'Traitements pour personnes non mariées\nCompléments non prouvés ou remèdes non médicaux\nFrais médicaux remboursés',
+          'Traitement si vous n’êtes pas marié\nCompléments non prouvés ou remèdes non médicaux\nFrais médicaux remboursés',
       },
       vaccination: {
         title: 'Vaccination',
@@ -4116,9 +4116,9 @@ const fr = {
         info: 'Examens et soins dentaires chez un dentiste agréé pour vous, votre conjoint ou votre enfant. Partage le plafond médical.',
         examples: 'Contrôle · Détartrage · Plombages · Appareil dentaire',
         allowed:
-          'Bilans dentaires, détartrage et polissage\nPlombages, extractions, dévitalisations et appareils par un dentiste agréé',
+          'Contrôles dentaires, détartrage & polissage\nPlombages, extractions, dévitalisations, prothèses & appareils par un dentiste agréé',
         not_allowed:
-          'Blanchiment esthétique, facettes ou collage esthétique\nBrosses à dents, dentifrice ou kits dentaires maison',
+          'Brosses à dents, dentifrice ou kits dentaires à domicile\nMontants remboursés par l’assurance ou l’employeur',
       },
       checkup: {
         title: 'Bilan de santé et santé mentale',
@@ -4179,7 +4179,7 @@ const fr = {
         info: 'Frais médicaux, dentaires, de besoins spéciaux et d’aidant en Malaisie pour des parents ou grands-parents qui y vivent. Le traitement exige un certificat médical, pas l’aidant.',
         examples: 'Traitement · Aidant · Dentiste · Maison de retraite',
         allowed:
-          'Soins médicaux, dentaires et besoins spécifiques en Malaisie (certifiés par un médecin)\nFrais d’aidant ou de maison de retraite (certificat médical non requis dès YA2027)',
+          'Soins médicaux, dentaires & besoins spécifiques en Malaisie (certifiés par un médecin)\nFrais d’aidant ou de maison de retraite avec reçus (pas de lettre médicale requise)',
         not_allowed:
           'Traitements ou soins hors de Malaisie\nFrais de subsistance courants, allocations ou compléments',
       },
@@ -4251,9 +4251,9 @@ const fr = {
         info: 'Pour vous, votre conjoint ou votre enfant : livres et magazines, ordinateur, smartphone ou tablette non utilisés pour l’activité, factures internet à votre nom et cours de développement personnel que vous suivez.',
         examples: 'Livres · Téléphone et ordinateur · Internet · Cours',
         allowed:
-          'Livres, e-books, revues et magazines\nTéléphone, ordinateur ou tablette personnels\nInternet résidentiel à votre nom et cours de développement personnel',
+          'Livres, e-books, revues, magazines & journaux\nTéléphone, ordinateur ou tablette personnels\nFacture internet à votre nom & cours de développement personnel',
         not_allowed:
-          'Appareils à usage professionnel ou destinés à la revente\nApps de streaming (Netflix, Spotify) et jeux vidéo\nCoques, accessoires, réparations ou garanties',
+          'Appareils utilisés pour l’activité professionnelle\nApplis de streaming (Netflix, Spotify) & jeux vidéo\nAccessoires, réparations ou extensions de garantie',
       },
       lifestyle_2027: {
         title: 'Mode de vie',
@@ -4269,9 +4269,9 @@ const fr = {
         info: 'Équipement sportif, location de terrains ou d’installations, droits d’inscription à des compétitions agréées, abonnements de salle et entraînement, pour vous et votre famille.',
         examples: 'Salle de sport · Location de terrain · Équipement · Inscription course',
         allowed:
-          'Équipement sportif, abonnements salle de sport et entraînements\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)',
+          'Équipement sportif, abonnements de salle & entraînement sportif\nLocation de courts ou d’installations sportives\nFrais d’inscription aux compétitions agréées (vous & famille)',
         not_allowed:
-          'Tenues décontractées, maillots de bain ou baskets de ville\nSports motorisés, e-sport ou restauration en club\nCourses loisirs ou événements non agréés',
+          'Vêtements de sport, maillots de bain ou baskets du quotidien\nVélos à deux roues motorisés (vélos électriques)\nCourses ou événements non agréés',
       },
       sports_shoes: {
         title: 'Chaussures de sport',
@@ -4314,9 +4314,9 @@ const fr = {
         info: 'Pour les citoyens malaisiens : intérêts du prêt pour votre première maison, achetée avec un contrat signé de 2025 à 2027. Pas si vous la louez. Utilisez le relevé de prêt de votre banque.',
         examples: 'Relevé de prêt',
         allowed:
-          'Intérêts d’emprunt pour votre premier logement (SPA signé en 2025-2027)\nCitoyens malaisiens occupant le logement (3 années consécutives)',
+          'Intérêts d’emprunt pour votre premier logement (SPA signé en 2025-2027)\n3 années consécutives à partir de la première année d’intérêts payés',
         not_allowed:
-          'Remboursement du capital, droits de timbre ou frais juridiques\nRésidences secondaires, biens locatifs ou d’investissement',
+          'Remboursement du capital, droits de timbre ou frais juridiques\nRésidences secondaires, ou logement loué pour en tirer un revenu',
       },
       business_income: {
         title: 'Revenus de l’activité',
@@ -4393,23 +4393,25 @@ const fr = {
         title: 'Conjoint',
         info: 'Pour subvenir aux besoins d’un conjoint légalement marié dont le revenu annuel n’a pas dépassé S$8,000.',
         allowed:
-          'Conjoint légalement marié vivant avec vous ou à votre charge\nRevenu annuel du conjoint inférieur ou égal à S$8,000',
-        not_allowed: 'Conjoint gagnant plus de S$8,000 dans l’année\nConcubins ou ex-conjoints',
+          'Conjoint légalement marié vivant avec vous ou à votre charge\nRevenu annuel du conjoint de l’année précédente inférieur ou égal à S$8,000',
+        not_allowed:
+          'Conjoint gagnant plus de S$8,000, revenus étrangers inclus\nConjoints divorcés, même si vous versez une pension alimentaire',
       },
       sg_spouse_disabled: {
         title: 'Conjoint (handicap)',
         info: 'Pour subvenir aux besoins d’un conjoint atteint d’un handicap physique ou mental. Aucun plafond de revenu ne s’applique.',
         allowed:
-          'Conjoint légalement marié en situation de handicap physique ou mental\nAucun plafond de revenu du conjoint ne s’applique',
-        not_allowed: 'Partenaires non mariés ou cumul avec l’allègement conjoint classique',
+          'Conjoint légalement marié avec un handicap physique ou mental\nAucune limite de revenu pour le conjoint',
+        not_allowed:
+          'Conjoints divorcés ou partenaires non mariés\nDemander aussi l’allègement Conjoint ordinaire',
       },
       sg_children: {
         title: 'Enfants éligibles et handicapés',
         info: 'S$4,000 par enfant éligible (célibataire, moins de 16 ans ou étudiant à temps plein, revenu de S$8,000 ou moins) et S$7,500 par enfant handicapé. Peut être partagé avec votre conjoint.',
         allowed:
-          'Enfant célibataire de moins de 16 ans ou étudiant à temps plein (revenu ≤ S$8,000)\nPalier majoré de S$7,500 pour un enfant célibataire handicapé',
+          'Enfant célibataire de moins de 16 ans ou étudiant à temps plein (revenu ≤ S$8,000)\nEnfant célibataire handicapé : S$7,500, sans limite d’âge ni de revenu',
         not_allowed:
-          'Enfants mariés ou actifs gagnant plus de S$8,000\nDépassement de S$50,000 par enfant cumulé avec la WMCR',
+          'Enfants mariés, ou enfant éligible gagnant plus de S$8,000\nPlus de S$50,000 par enfant avec la WMCR',
       },
       sg_wmcr: {
         title: 'Allègement enfant pour mère active',
@@ -4447,9 +4449,9 @@ const fr = {
         title: 'Allègement pour parents',
         info: 'Pour soutenir jusqu’à 2 parents, beaux-parents, grands-parents ou grands-parents par alliance éligibles vivant à Singapour (S$9,000 / S$5,500, ou S$14,000 / S$10,000 en cas de handicap).',
         allowed:
-          'Soutien jusqu’à 2 parents ou grands-parents vivant à Singapour\n55 ans et plus avec revenu ≤ S$8,000 (ou handicap ; ≥ S$2k de soutien si non cohabitant)',
+          'Jusqu’à 2 parents ou grands-parents vivant à Singapour\n55 ans et plus avec un revenu inférieur ou égal à S$8,000, ou handicap (sans test d’âge ni de revenu)\nVivant avec vous, ou vous avez dépensé S$2,000+ pour eux',
         not_allowed:
-          'Plus de 2 personnes à charge ou parents vivant à l’étranger\nDéclarer le même parent deux fois sans partage',
+          'Plus de 2 personnes à charge, ou parents vivant à l’étranger\nPartager un parent sans accord sur la répartition',
       },
       sg_disabled_siblings: {
         title: 'Allègement frère/sœur (handicap)',
@@ -4457,7 +4459,7 @@ const fr = {
         allowed:
           'Soutien d’un frère, d’une sœur ou d’un beau-frère/belle-sœur handicapé vivant à Singapour\nDépense minimale de S$2,000 s’ils ne vivent pas avec vous',
         not_allowed:
-          'Fratrie vivant hors de Singapour\nDemande si un autre membre de la famille l’a déjà déclaré',
+          'Frères et sœurs vivant hors de Singapour\nFrère ou sœur pour qui quelqu’un d’autre réclame déjà un autre allègement',
       },
       sg_nsman: {
         title: 'Allègement NSman',
@@ -4465,7 +4467,7 @@ const fr = {
         allowed:
           'Accordé automatiquement selon les registres MINDEF, SPF ou SCDF\nS$1,500-S$5,000 (soi-même) ou S$750 (épouse/parent citoyen de Singapour)',
         not_allowed:
-          'Cumuler NSman (soi-même) avec l’allègement NSman épouse ou parent\nÉpouses ou parents non citoyens de Singapour',
+          'Allègements NSman épouse et parent cumulés (seul le plus élevé s’applique)\nÉpouses ou parents non citoyens de Singapour',
       },
       sg_cpf_employee: {
         title: 'CPF (salarié)',
@@ -4519,7 +4521,7 @@ const fr = {
         allowed:
           'Primes d’assurance-vie pour vous-même ou votre conjoint\nUniquement si votre CPF obligatoire est inférieure à S$5,000',
         not_allowed:
-          'Personnes ayant S$5,000+ de cotisations CPF obligatoires\nAssurances uniquement médicales, voyage ou accidents',
+          'Toute personne avec S$5,000+ de cotisations CPF obligatoires\nContrats pour votre enfant, ou couverture médicale ou voyage seule',
       },
       sg_employment_expense: {
         title: 'Frais professionnels',
@@ -4528,7 +4530,7 @@ const fr = {
         allowed:
           'Frais non remboursés engagés exclusivement pour le travail\nCotisations professionnelles obligatoires et surcoûts télétravail',
         not_allowed:
-          'Trajets domicile-travail, repas, tenues professionnelles ou cotisations syndicales\nFrais d’équipement ou dépenses remboursées par l’employeur',
+          'Trajets domicile-travail, repas, tenues de travail ou cotisations syndicales\nOrdinateurs, téléphones ou autre matériel, et frais remboursés',
       },
       sg_rental_expense: {
         title: 'Dépenses locatives',

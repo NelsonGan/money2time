@@ -3567,12 +3567,12 @@ const id = {
       sg_adjustments: 'Donasi & rebat',
     },
     section_note: {
-      spending: 'Simpan kwitansi: ketuk keringanan untuk melihat apa yang termasuk dan tidak.',
-      statements: 'Pakai laporan tahunan atau slip gaji Anda: tanpa kwitansi.',
+      spending: 'Simpan kwitansi. Ketuk keringanan untuk melihat apa yang termasuk dan tidak.',
+      statements: 'Pakai laporan tahunan atau slip gaji Anda. Tanpa kwitansi.',
       business: 'Simpan faktur dan kwitansi; pengeluaran pribadi dan modal tidak dihitung.',
-      adjustments: 'Wajib kwitansi resmi: mengurangi penghasilan kena pajak atau pajak.',
+      adjustments: 'Perlu kwitansi resmi. Mengurangi penghasilan kena pajak atau pajak.',
       sg_adjustments: 'Donasi IPC yang disetujui (pengurangan 250%) dan Parenthood Tax Rebate.',
-      automatic: 'Diterapkan dari jawaban profil Anda: tidak perlu ditambah.',
+      automatic: 'Diterapkan dari jawaban profil Anda. Tidak perlu menambah apa pun.',
     },
     automatic_badge: 'Otomatis',
     full_badge: 'Penuh',
@@ -3901,9 +3901,9 @@ const id = {
         title: 'Medis',
         info: 'Keringanan medis ini berbagi satu batas {{cap}}. Masing-masing juga punya batas sendiri di dalamnya.',
         allowed:
-          'Pengobatan penyakit serius & kesuburan\nVaksin terdaftar NPRA & perawatan gigi\nCheck-up lengkap, kesehatan mental & gangguan belajar anak',
+          'Pengobatan penyakit serius & program kehamilan (pasangan menikah)\nVaksin terdaftar NPRA & perawatan gigi\nCheck-up lengkap, kesehatan mental & gangguan belajar anak',
         not_allowed:
-          'Prosedur kosmetik atau pemutihan gigi\nKunjungan klinik biasa untuk flu ringan\nSuplemen atau vitamin bebas',
+          'Prosedur kosmetik\nKunjungan klinik rutin untuk flu ringan\nSuplemen atau vitamin bebas',
       },
       epf_life: {
         title: 'EPF & asuransi jiwa',
@@ -3925,9 +3925,9 @@ const id = {
         title: 'Olahraga',
         info: 'Pengeluaran olahraga berbagi satu batas {{cap}}.',
         allowed:
-          'Peralatan olahraga, keanggotaan gym & pelatihan\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran lomba berlisensi (sendiri & keluarga)',
+          'Perlengkapan olahraga, keanggotaan gym & pelatih\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran kompetisi berlisensi (sendiri & keluarga)',
         not_allowed:
-          'Pakaian olahraga kasual atau pakaian sehari-hari\nOlahraga bermotor, e-sports, atau makan di klub\nAcara sosial tanpa lisensi',
+          'Pakaian olahraga atau pakaian sehari-hari\nSepeda roda dua bermotor (sepeda listrik)\nAcara sosial tanpa lisensi',
       },
       parents: {
         title: 'Orang tua',
@@ -3958,7 +3958,7 @@ const id = {
         allowed:
           'Pasangan sah secara hukum tanpa penghasilan\nPasangan saat melapor dengan penilaian bersama',
         not_allowed:
-          'Pasangan berpenghasilan di atas RM4,000 di luar negeri (kecuali disabilitas)\nPasangan belum menikah atau pasangan bekerja yang melapor terpisah',
+          'Pasangan berpenghasilan di atas RM4,000 di luar negeri (kecuali disabilitas)\nPasangan belum menikah, atau pasangan dengan penghasilan yang dinilai terpisah',
       },
       alimony: {
         title: 'Tunjangan untuk mantan istri',
@@ -4031,9 +4031,10 @@ const id = {
         title: 'PERKESO LINDUNG sukarela',
         info: 'Iuran skema PERKESO LINDUNG sukarela, di luar SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
-        allowed: 'Iuran sukarela PERKESO LINDUNG 24 Jam\nIuran sukarela skema LINDUNG Kendiri',
+        allowed:
+          'Iuran sukarela PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri sukarela di sektor non-wajib',
         not_allowed:
-          'SOCSO wajib standar (klaim di bawah SOCSO & EIS)\nPolis kecelakaan diri swasta',
+          'SOCSO atau LINDUNG Kendiri wajib (klaim di bawah SOCSO & EIS)\nPolis kecelakaan diri swasta',
       },
       sspn: {
         title: 'Tabungan SSPN',
@@ -4058,9 +4059,9 @@ const id = {
         info: 'Perawatan kesuburan untuk Anda atau pasangan. Berbagi batas medis.',
         examples: 'Bayi tabung · IUI · Konsultasi',
         allowed:
-          'Bayi tabung (IVF), IUI, dan konsultasi kesuburan spesialis\nPerawatan untuk Anda atau pasangan sah secara hukum',
+          'IVF, IUI, dan konsultasi spesialis kesuburan\nPerawatan untuk Anda atau pasangan (hanya pasangan menikah)',
         not_allowed:
-          'Perawatan untuk individu belum menikah\nSuplemen tidak terbukti atau pengobatan non-medis\nBiaya medis yang sudah diganti',
+          'Perawatan jika Anda belum menikah\nSuplemen yang belum terbukti atau pengobatan nonmedis\nBiaya medis yang diganti',
       },
       vaccination: {
         title: 'Vaksinasi',
@@ -4076,9 +4077,9 @@ const id = {
         info: 'Pemeriksaan dan perawatan gigi oleh dokter gigi terdaftar untuk Anda, pasangan atau anak. Berbagi batas medis.',
         examples: 'Pemeriksaan · Scaling · Tambal · Behel',
         allowed:
-          'Pemeriksaan gigi, scaling & pemolesan\nTambal, cabut, perawatan saluran akar & behel oleh dokter gigi terdaftar',
+          'Pemeriksaan gigi, scaling & pemolesan\nTambal gigi, cabut gigi, perawatan saluran akar, gigi palsu & behel oleh dokter gigi terdaftar',
         not_allowed:
-          'Pemutihan kosmetik, veneer, atau perawatan estetika\nSikat gigi, pasta gigi, atau perlengkapan gigi rumahan',
+          'Sikat gigi, pasta gigi, atau kit gigi di rumah\nJumlah yang diganti asuransi atau perusahaan Anda',
       },
       checkup: {
         title: 'Check-up & kesehatan mental',
@@ -4139,9 +4140,9 @@ const id = {
         info: 'Biaya medis, gigi, kebutuhan khusus dan perawat di Malaysia untuk orang tua atau kakek-nenek yang tinggal di sini. Pengobatan butuh surat keterangan dokter; biaya perawat tidak.',
         examples: 'Pengobatan · Perawat · Dokter gigi · Panti jompo',
         allowed:
-          'Perawatan medis, gigi & kebutuhan khusus di Malaysia (dengan surat dokter)\nBiaya perawat atau panti jompo (tanpa surat dokter mulai YA2027)',
+          'Perawatan medis, gigi & kebutuhan khusus di Malaysia (disertifikasi dokter)\nBiaya perawat atau panti jompo dengan kwitansi (tidak perlu surat dokter)',
         not_allowed:
-          'Pengobatan atau perawatan di luar Malaysia\nBiaya hidup harian, uang bulanan, atau suplemen',
+          'Pengobatan atau perawatan di luar Malaysia\nBiaya hidup umum, uang saku, atau suplemen',
       },
       parents_checkup: {
         title: 'Check-up & vaksin orang tua',
@@ -4211,9 +4212,9 @@ const id = {
         info: 'Untuk Anda, pasangan atau anak: buku dan majalah, komputer, ponsel atau tablet yang tidak untuk usaha, tagihan internet atas nama Anda, dan kursus pengembangan diri yang Anda ikuti.',
         examples: 'Buku · Ponsel & komputer · Internet · Kursus',
         allowed:
-          'Buku, e-book, jurnal & majalah\nPonsel, komputer, atau tablet pribadi\nTagihan internet rumah atas nama Anda & kursus pengembangan diri',
+          'Buku, e-book, jurnal, majalah & koran\nPonsel, komputer, atau tablet pribadi\nTagihan internet atas nama Anda & kursus pengembangan diri',
         not_allowed:
-          'Perangkat untuk usaha atau dijual kembali\nAplikasi streaming (Netflix, Spotify) & game\nCasing ponsel, aksesori, perbaikan, atau garansi',
+          'Perangkat yang dipakai untuk bisnis\nAplikasi streaming (Netflix, Spotify) & game\nAksesori, perbaikan, atau garansi tambahan',
       },
       lifestyle_2027: {
         title: 'Gaya hidup',
@@ -4229,9 +4230,9 @@ const id = {
         info: 'Peralatan olahraga, sewa lapangan atau fasilitas, biaya pendaftaran lomba berlisensi, keanggotaan gym dan pelatihan, untuk Anda dan keluarga.',
         examples: 'Gym · Sewa lapangan · Peralatan · Biaya lomba lari',
         allowed:
-          'Peralatan olahraga, keanggotaan gym & pelatihan olahraga\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran lomba berlisensi (sendiri & keluarga)',
+          'Peralatan olahraga, keanggotaan gym & pelatihan olahraga\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran kompetisi berlisensi (sendiri & keluarga)',
         not_allowed:
-          'Pakaian olahraga kasual, pakaian renang, atau sepatu kasual\nOlahraga bermotor, e-sports, atau makan di klub sosial\nLomba lari santai atau acara tanpa lisensi',
+          'Pakaian olahraga, pakaian renang, atau sneakers sehari-hari\nSepeda roda dua bermotor (sepeda listrik)\nFun run atau acara tanpa lisensi',
       },
       sports_shoes: {
         title: 'Sepatu olahraga',
@@ -4274,9 +4275,9 @@ const id = {
         info: 'Untuk warga negara Malaysia: bunga pinjaman untuk rumah pertama Anda, dibeli dengan perjanjian yang ditandatangani pada 2025 sampai 2027. Tidak berlaku jika disewakan. Pakai laporan pinjaman dari bank Anda.',
         examples: 'Laporan pinjaman',
         allowed:
-          'Bunga KPR rumah pertama Anda (perjanjian jual beli 2025-2027)\nWarga negara Malaysia yang menempati rumah itu (3 tahun berturut-turut)',
+          'Bunga KPR rumah pertama Anda (SPA ditandatangani 2025-2027)\nSelama 3 tahun berturut-turut sejak tahun pertama Anda membayar bunga',
         not_allowed:
-          'Cicilan pokok pinjaman, bea meterai, atau biaya hukum\nRumah kedua, properti investasi, atau rumah yang disewakan',
+          'Cicilan pokok pinjaman, bea meterai, atau biaya hukum\nRumah kedua, atau rumah yang disewakan untuk penghasilan',
       },
       business_income: {
         title: 'Penghasilan usaha',
@@ -4353,24 +4354,25 @@ const id = {
         title: 'Pasangan',
         info: 'Untuk menanggung pasangan sah secara hukum dengan penghasilan tahunan tidak lebih dari S$8,000.',
         allowed:
-          'Pasangan sah yang tinggal bersama atau ditanggung oleh Anda\nPenghasilan tahunan pasangan S$8,000 atau kurang',
+          'Pasangan sah yang tinggal bersama atau Anda tanggung\nPenghasilan pasangan tahun lalu S$8,000 atau kurang',
         not_allowed:
-          'Pasangan berpenghasilan di atas S$8,000 dalam setahun\nPasangan tidak resmi atau mantan pasangan',
+          'Pasangan berpenghasilan di atas S$8,000, termasuk penghasilan luar negeri\nPasangan yang sudah bercerai, meski Anda membayar tunjangan',
       },
       sg_spouse_disabled: {
         title: 'Pasangan (disabilitas)',
         info: 'Untuk menanggung pasangan penyandang disabilitas fisik atau mental. Tidak ada batas penghasilan.',
         allowed:
-          'Pasangan sah penyandang disabilitas fisik atau mental\nTidak ada batas penghasilan pasangan',
-        not_allowed: 'Pasangan belum menikah atau ikut mengklaim keringanan pasangan biasa',
+          'Pasangan sah dengan disabilitas fisik atau mental\nTidak ada batas penghasilan pasangan',
+        not_allowed:
+          'Pasangan yang sudah bercerai atau pasangan belum menikah\nMengklaim Spouse Relief biasa sekaligus',
       },
       sg_children: {
         title: 'Anak memenuhi syarat & disabilitas',
         info: 'S$4,000 per anak yang memenuhi syarat (belum menikah, di bawah 16 atau sekolah penuh waktu, penghasilan S$8,000 atau kurang) dan S$7,500 per anak penyandang disabilitas. Bisa dibagi dengan pasangan.',
         allowed:
-          'Anak belum menikah di bawah 16 atau sekolah penuh waktu (penghasilan ≤ S$8,000)\nBatas lebih tinggi S$7,500 untuk anak disabilitas belum menikah',
+          'Anak belum menikah di bawah 16 tahun atau kuliah penuh waktu (penghasilan ≤ S$8,000)\nAnak disabilitas belum menikah: S$7,500, tanpa batas usia atau penghasilan',
         not_allowed:
-          'Anak sudah menikah atau bekerja dengan penghasilan di atas S$8,000\nMelebihi S$50,000 per anak jika digabung dengan WMCR',
+          'Anak yang sudah menikah, atau anak memenuhi syarat berpenghasilan di atas S$8,000\nLebih dari S$50,000 per anak bersama WMCR',
       },
       sg_wmcr: {
         title: 'Keringanan anak ibu bekerja',
@@ -4408,17 +4410,17 @@ const id = {
         title: 'Keringanan orang tua',
         info: 'Untuk menanggung hingga 2 orang tua, mertua, kakek-nenek, atau kakek-nenek mertua yang memenuhi syarat dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika disabilitas).',
         allowed:
-          'Menanggung hingga 2 orang tua atau kakek-nenek di Singapura\nUsia 55+ dengan penghasilan ≤ S$8,000 (atau disabilitas; belanja ≥ S$2k jika tak serumah)',
+          'Hingga 2 orang tua atau kakek-nenek yang tinggal di Singapura\nUsia 55+ berpenghasilan S$8,000 atau kurang, atau disabilitas (tanpa uji usia atau penghasilan)\nTinggal bersama Anda, atau Anda mengeluarkan S$2,000+ untuk mereka',
         not_allowed:
-          'Lebih dari 2 tanggungan atau orang tua tinggal di luar negeri\nMengklaim orang tua yang sama dua kali tanpa berbagi',
+          'Lebih dari 2 tanggungan, atau orang tua tinggal di luar negeri\nBerbagi satu orang tua tanpa kesepakatan pembagian',
       },
       sg_disabled_siblings: {
         title: 'Keringanan saudara (disabilitas)',
         info: 'S$5,500 untuk setiap saudara kandung atau ipar penyandang disabilitas fisik atau mental di Singapura yang Anda nafkahi. Jika tidak tinggal bersama Anda, Anda harus telah mengeluarkan setidaknya S$2,000 untuk menafkahi mereka.',
         allowed:
-          'Menafkahi saudara kandung atau ipar disabilitas di Singapura\nWajib mengeluarkan minimal S$2,000 jika tidak tinggal bersama Anda',
+          'Menanggung saudara atau ipar disabilitas yang tinggal di Singapura\nHarus mengeluarkan minimal S$2,000 jika tidak tinggal bersama Anda',
         not_allowed:
-          'Saudara yang tinggal di luar Singapura\nMengklaim jika anggota keluarga lain sudah mengklaimnya',
+          'Saudara yang tinggal di luar Singapura\nSaudara yang sudah diklaim orang lain untuk keringanan lain',
       },
       sg_nsman: {
         title: 'Keringanan NSman',
@@ -4426,7 +4428,7 @@ const id = {
         allowed:
           'Diberikan otomatis dari catatan MINDEF, SPF, atau SCDF\nS$1,500-S$5,000 (Diri sendiri) atau S$750 (Istri/Orang Tua Warga Negara Singapura)',
         not_allowed:
-          'Menggabungkan NSman Diri sendiri dengan NSman Istri atau Orang Tua\nIstri atau orang tua bukan Warga Negara Singapura',
+          'Keringanan NSman Istri dan Orang Tua sekaligus (hanya yang lebih tinggi berlaku)\nIstri atau orang tua bukan Warga Negara Singapura',
       },
       sg_cpf_employee: {
         title: 'CPF (karyawan)',
@@ -4478,18 +4480,18 @@ const id = {
         info: 'Premi yang dibayar untuk polis asuransi jiwa Anda sendiri atau pasangan, hanya jika CPF wajib karyawan atau wiraswasta Anda di bawah S$5,000. Dibatasi nilai terendah antara S$5,000 dikurangi CPF, 7% nilai pertanggungan, atau premi yang dibayar.',
         examples: 'Asuransi jiwa berjangka · Polis seumur hidup',
         allowed:
-          'Premi asuransi jiwa untuk Anda sendiri atau pasangan\nHanya jika CPF wajib Anda di bawah S$5,000',
+          'Premi asuransi jiwa untuk Anda atau pasangan\nHanya jika CPF wajib Anda di bawah S$5,000',
         not_allowed:
-          'Siapa pun dengan iuran CPF wajib S$5,000 ke atas\nPolis khusus kesehatan, perjalanan, atau kecelakaan',
+          'Siapa pun dengan iuran CPF wajib S$5,000+\nPolis untuk anak Anda, atau perlindungan medis atau perjalanan saja',
       },
       sg_employment_expense: {
         title: 'Pengeluaran kerja',
         info: 'Pengeluaran yang tidak diganti dan sepenuhnya serta khusus untuk pekerjaan Anda, seperti iuran wajib organisasi profesi atau tambahan listrik/air akibat kewajiban bekerja dari rumah. Iuran serikat pekerja tidak termasuk.',
         examples: 'Langganan profesi · Utilitas kerja dari rumah',
         allowed:
-          'Biaya tidak diganti yang sepenuhnya & khusus untuk pekerjaan\nIuran wajib organisasi profesi & tambahan utilitas WFH',
+          'Biaya tanpa penggantian yang sepenuhnya & semata-mata untuk pekerjaan\nIuran wajib organisasi profesi & utilitas WFH tambahan',
         not_allowed:
-          'Ongkos ke kantor, makan, pakaian kerja, atau iuran serikat pekerja\nBiaya penyiapan peralatan atau pengeluaran yang diganti pemberi kerja',
+          'Perjalanan pulang-pergi, makan, pakaian kerja, atau iuran serikat\nLaptop, ponsel, atau peralatan lain, dan biaya yang diganti',
       },
       sg_rental_expense: {
         title: 'Pengeluaran sewa',

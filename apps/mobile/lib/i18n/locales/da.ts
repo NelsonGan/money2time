@@ -3555,13 +3555,13 @@ const da = {
     },
     section_note: {
       spending:
-        'Gem kvitteringer: tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.',
-      statements: 'Brug dine årsopgørelser eller lønsedler: ingen kvittering nødvendig.',
+        'Gem kvitteringer. Tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.',
+      statements: 'Brug dine årsopgørelser eller lønsedler. Ingen kvittering nødvendig.',
       business:
         'Gem fakturaer og kvitteringer; private udgifter og anlægsinvesteringer tæller ikke.',
-      adjustments: 'Officielle kvitteringer kræves: sænker skattepligtig indkomst eller skat.',
+      adjustments: 'Officiel kvittering kræves. Sænker skattepligtig indkomst eller skat.',
       sg_adjustments: 'Godkendte IPC-donationer (250 % fradrag) og Parenthood Tax Rebate (PTR).',
-      automatic: 'Anvendt ud fra dine profilsvar: intet skal tilføjes.',
+      automatic: 'Anvendt ud fra dine profilsvar. Intet at tilføje.',
     },
     automatic_badge: 'Automatisk',
     full_badge: 'Fuld',
@@ -3894,9 +3894,9 @@ const da = {
         title: 'Medicinsk',
         info: 'Disse medicinske fradrag deler én grænse på {{cap}}. Hvert har også sin egen grænse inden for den.',
         allowed:
-          'Alvorlig sygdom & fertilitetsbehandling\nNPRA-registrerede vaccinationer & tandpleje\nFuld helbredsundersøgelse, mental sundhed & indlæringsvanskeligheder hos børn',
+          'Alvorlig sygdom & fertilitetsbehandling (gifte par)\nNPRA-registrerede vaccinationer & tandpleje\nFulde helbredstjek, mental sundhed & indlæringsvanskeligheder hos børn',
         not_allowed:
-          'Kosmetiske indgreb eller tandblegning\nAlmindelige lægebesøg ved let forkølelse\nHåndkøbstilskud eller vitaminer',
+          'Kosmetiske indgreb\nAlmindelige klinikbesøg ved lette forkølelser\nReceptfri kosttilskud eller vitaminer',
       },
       epf_life: {
         title: 'EPF & livsforsikring',
@@ -3918,9 +3918,9 @@ const da = {
         title: 'Sport',
         info: 'Udgifter til sport deler én grænse på {{cap}}.',
         allowed:
-          'Sportsudstyr, fitnessmedlemskaber & træning\nLeje af baner eller sportsfaciliteter\nStartgebyrer til licenserede konkurrencer (selv & familie)',
+          'Sportsudstyr, fitnessmedlemskaber & coaching\nLeje af baner eller sportsfaciliteter\nTilmeldingsgebyrer til licenserede konkurrencer (dig selv & familie)',
         not_allowed:
-          'Hverdagssportstøj eller almindeligt tøj\nMotorsport, e-sport eller klubspisning\nIkke-licenserede sociale arrangementer',
+          'Sportstøj eller hverdagstøj\nMotoriserede tohjulede cykler (e-cykler)\nIkke-licenserede sociale arrangementer',
       },
       parents: {
         title: 'Forældre',
@@ -3950,7 +3950,7 @@ const da = {
         info: 'For en ægtefælle uden indkomst, eller når I indberetter sammen. Ikke hvis din ægtefælle tjente over RM4,000 i udlandet (medmindre din ægtefælle har et handicap).',
         allowed: 'Lovligt gift ægtefælle uden indkomst\nÆgtefælle ved sambeskatning',
         not_allowed:
-          'Ægtefælle med over RM4.000 i udenlandsk indkomst (medmindre handicappet)\nUgifte partnere eller separat arbejdende ægtefælle',
+          'Ægtefælle med over RM4.000 i udenlandsk indkomst (medmindre handicappet)\nUgifte partnere, eller en ægtefælle med separat beskattet indkomst',
       },
       alimony: {
         title: 'Underholdsbidrag til tidligere hustru',
@@ -4023,9 +4023,9 @@ const da = {
         info: 'Bidrag til en frivillig PERKESO LINDUNG-ordning, oven i SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Frivillige bidrag til PERKESO LINDUNG 24 Jam\nFrivillige bidrag til ordningen LINDUNG Kendiri',
+          'Frivillige PERKESO LINDUNG 24 Jam-bidrag\nFrivillig LINDUNG Kendiri i ikke-obligatoriske sektorer',
         not_allowed:
-          'Almindelig obligatorisk SOCSO (angiv under SOCSO & EIS)\nPrivate ulykkesforsikringer',
+          'Obligatorisk SOCSO eller LINDUNG Kendiri (fradrag under SOCSO & EIS)\nPrivate ulykkesforsikringer',
       },
       sspn: {
         title: 'SSPN-opsparing',
@@ -4050,9 +4050,9 @@ const da = {
         info: 'Fertilitetsbehandling for dig eller din ægtefælle. Deler den medicinske grænse.',
         examples: 'IVF · IUI · Konsultationer',
         allowed:
-          'IVF, IUI og specialistkonsultationer for fertilitet\nBehandlinger for dig eller din lovligt gifte ægtefælle',
+          'IVF, IUI og fertilitetskonsultationer hos speciallæge\nBehandling til dig eller din ægtefælle (kun gifte par)',
         not_allowed:
-          'Behandlinger for ugifte personer\nUdokumenterede tilskud eller ikke-medicinske midler\nRefunderede lægeudgifter',
+          'Behandling, hvis du er ugift\nIkke-dokumenterede kosttilskud eller ikke-medicinske midler\nRefunderede lægeudgifter',
       },
       vaccination: {
         title: 'Vaccination',
@@ -4068,9 +4068,9 @@ const da = {
         info: 'Tandundersøgelser og behandling hos en registreret tandlæge for dig, din ægtefælle eller dit barn. Deler den medicinske grænse.',
         examples: 'Eftersyn · Tandrens · Fyldninger · Tandbøjle',
         allowed:
-          'Tandeftersyn, tandrensning & polering\nFyldninger, udtrækninger, rodbehandlinger & bøjler hos autoriseret tandlæge',
+          'Tandeftersyn, tandstensfjernelse & polering\nFyldninger, udtrækninger, rodbehandlinger, tandproteser & tandbøjle hos en registreret tandlæge',
         not_allowed:
-          'Kosmetisk tandblegning, facader eller æstetisk bonding\nTandbørster, tandpasta eller hjemmetandplejesæt',
+          'Tandbørster, tandpasta eller tandplejesæt til hjemmet\nBeløb refunderet af forsikring eller arbejdsgiver',
       },
       checkup: {
         title: 'Sundhedstjek & mental sundhed',
@@ -4131,7 +4131,7 @@ const da = {
         info: 'Udgifter til læge, tandlæge, særlige behov og plejer i Malaysia for forældre eller bedsteforældre, der bor her. Behandling kræver lægeattest, udgifter til plejer gør ikke.',
         examples: 'Behandling · Plejer · Tandlæge · Plejehjem',
         allowed:
-          'Læge-, tand- & specialpleje i Malaysia (lægeattesteret)\nUdgifter til plejer eller plejehjem (intet lægebrev krævet fra YA2027)',
+          'Læge-, tand- & specialpleje i Malaysia (lægeattesteret)\nUdgifter til plejer eller plejehjem med kvitteringer (intet lægebrev kræves)',
         not_allowed:
           'Behandling eller pleje uden for Malaysia\nAlmindelige leveomkostninger, lommepenge eller kosttilskud',
       },
@@ -4203,9 +4203,9 @@ const da = {
         info: 'For dig, din ægtefælle eller dit barn: bøger og magasiner, en computer, smartphone eller tablet, der ikke bruges erhvervsmæssigt, internetregninger i dit navn og selvudviklingskurser, du deltager i.',
         examples: 'Bøger · Telefon & computer · Internet · Kurser',
         allowed:
-          'Bøger, e-bøger, tidsskrifter & magasiner\nPrivat telefon, computer eller tablet\nHjemmeinternet i dit navn & selvudviklingskurser',
+          'Bøger, e-bøger, tidsskrifter, magasiner & aviser\nPersonlig telefon, computer eller tablet\nInternetregning i dit navn & kurser til selvudvikling',
         not_allowed:
-          'Enheder til erhverv eller videresalg\nStreamingapps (Netflix, Spotify) & gaming\nTelefoncovers, tilbehør, reparationer eller garantier',
+          'Enheder brugt til erhverv\nStreamingapps (Netflix, Spotify) & gaming\nTilbehør, reparationer eller udvidet garanti',
       },
       lifestyle_2027: {
         title: 'Livsstil',
@@ -4221,9 +4221,9 @@ const da = {
         info: 'Sportsudstyr, leje af baner eller faciliteter, startgebyrer til licenserede konkurrencer, fitnessmedlemskaber og træning for dig og din familie.',
         examples: 'Fitness · Baneleje · Udstyr · Løbstilmelding',
         allowed:
-          'Sportsudstyr, fitnessmedlemskaber & sportstræning\nLeje af baner eller sportsfaciliteter\nStartgebyrer til licenserede konkurrencer (selv & familie)',
+          'Sportsudstyr, fitnessmedlemskaber & sportstræning\nLeje af baner eller sportsfaciliteter\nTilmeldingsgebyrer til licenserede konkurrencer (dig selv & familie)',
         not_allowed:
-          'Hverdagssportstøj, badetøj eller almindelige sneakers\nMotorsport, e-sport eller klubspisning\nIkke-licenserede motionsløb eller arrangementer',
+          'Sportstøj, badetøj eller hverdagssneakers\nMotoriserede tohjulede cykler (e-cykler)\nIkke-licenserede motionsløb eller arrangementer',
       },
       sports_shoes: {
         title: 'Sportssko',
@@ -4266,9 +4266,9 @@ const da = {
         info: 'For malaysiske statsborgere: renter på lånet til dit første hjem, købt på en aftale underskrevet i 2025 til 2027. Ikke hvis du udlejer det. Brug din banks lånoversigt.',
         examples: 'Lånoversigt',
         allowed:
-          'Boliglånsrenter på din første bolig (købsaftale/SPA 2025-2027)\nMalaysiske statsborgere, der bor i boligen (3 år i træk)',
+          'Renter på dit første boliglån (SPA underskrevet 2025-2027)\n3 år i træk fra det første år, du betaler renter',
         not_allowed:
-          'Afdrag på hovedstol, stempelafgift eller advokatsalær\nSekundærboliger, investeringsejendomme eller udlejede boliger',
+          'Afdrag på lånets hovedstol, stempelafgift eller advokatomkostninger\nAndre boliger, eller en bolig udlejet for indtægt',
       },
       business_income: {
         title: 'Erhvervsindkomst',
@@ -4345,24 +4345,25 @@ const da = {
         title: 'Ægtefælle',
         info: 'For forsørgelse af en lovformeligt gift ægtefælle, hvis årlige indkomst ikke oversteg S$8,000.',
         allowed:
-          'Lovligt gift ægtefælle, der bor med eller forsørges af dig\nÆgtefællens årsindkomst på højst S$8.000',
+          'Lovligt gift ægtefælle, der bor med dig eller forsørges af dig\nÆgtefællens indkomst sidste år på højst S$8.000',
         not_allowed:
-          'Ægtefælle med indkomst over S$8.000 i året\nSamlevende partnere eller tidligere ægtefæller',
+          'Ægtefælle med over S$8.000 i indkomst, inklusive udenlandsk indkomst\nFraskilte ægtefæller, selv om du betaler underhold',
       },
       sg_spouse_disabled: {
         title: 'Ægtefælle (handicap)',
         info: 'For forsørgelse af en ægtefælle med fysisk eller psykisk handicap. Ingen indkomstgrænse gælder.',
         allowed:
           'Lovligt gift ægtefælle med fysisk eller psykisk handicap\nIngen indkomstgrænse for ægtefællen',
-        not_allowed: 'Ugifte partnere eller samtidigt krav om almindeligt ægtefællefradrag',
+        not_allowed:
+          'Fraskilte ægtefæller eller ugifte partnere\nSamtidigt krav på almindeligt Spouse Relief',
       },
       sg_children: {
         title: 'Berettigede børn & børn med handicap',
         info: 'S$4,000 pr. berettiget barn (ugift, under 16 eller fuldtidsstuderende, indkomst S$8,000 eller derunder) og S$7,500 pr. barn med handicap. Kan deles med din ægtefælle.',
         allowed:
-          'Ugift barn under 16 eller fuldtidsstuderende (indkomst ≤ S$8.000)\nHøjere sats på S$7.500 for et ugift handicappet barn',
+          'Ugift barn under 16 eller fuldtidsstuderende (indkomst ≤ S$8.000)\nUgift handicappet barn: S$7.500, ingen alders- eller indkomstgrænse',
         not_allowed:
-          'Gifte børn eller arbejdende børn med indkomst over S$8.000\nOver S$50.000 pr. barn samlet med WMCR',
+          'Gifte børn, eller et berettiget barn med indkomst over S$8.000\nOver S$50.000 pr. barn sammen med WMCR',
       },
       sg_wmcr: {
         title: 'Arbejdende mors børnefradrag',
@@ -4400,9 +4401,9 @@ const da = {
         title: 'Forældrefradrag',
         info: 'For forsørgelse af op til 2 berettigede forældre, svigerforældre, bedsteforældre eller ægtefælles bedsteforældre bosat i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 ved handicap).',
         allowed:
-          'Forsørgelse af op til 2 forældre eller bedsteforældre bosat i Singapore\nAlder 55+ med indkomst ≤ S$8.000 (eller handicappet; udgift ≥ S$2k hvis ikke samboende)',
+          'Op til 2 forældre eller bedsteforældre bosat i Singapore\nAlder 55+ med indkomst på højst S$8.000, eller handicappet (ingen alders- eller indkomsttest)\nBor hos dig, eller du brugte S$2.000+ på dem',
         not_allowed:
-          'Mere end 2 forsørgede eller forældre bosat i udlandet\nAt kræve samme forælder to gange uden deling',
+          'Mere end 2 forsørgede, eller forældre bosat i udlandet\nDeling af en forælder uden aftale om fordelingen',
       },
       sg_disabled_siblings: {
         title: 'Søskendefradrag (handicap)',
@@ -4410,7 +4411,7 @@ const da = {
         allowed:
           'Forsørgelse af handicappet søskende eller svoger/svigerinde bosat i Singapore\nSkal bruge mindst S$2.000, hvis de ikke bor hos dig',
         not_allowed:
-          'Søskende bosat uden for Singapore\nFradrag når et andet familiemedlem allerede har krævet dem',
+          'Søskende bosat uden for Singapore\nSøskende, som en anden allerede har krævet et andet fradrag for',
       },
       sg_nsman: {
         title: 'NSman-fradrag',
@@ -4418,7 +4419,7 @@ const da = {
         allowed:
           'Tildeles automatisk fra MINDEF-, SPF- eller SCDF-registre\nS$1.500-S$5.000 (selv) eller S$750 (SC-hustru/forælder)',
         not_allowed:
-          'At kombinere NSman Selv med NSman Hustru- eller Forældrefradrag\nHustruer eller forældre uden singaporeansk statsborgerskab',
+          'NSman-fradrag for hustru og forælder samtidigt (kun det højeste gælder)\nHustruer eller forældre uden singaporeansk statsborgerskab',
       },
       sg_cpf_employee: {
         title: 'CPF (lønmodtager)',
@@ -4470,9 +4471,9 @@ const da = {
         info: 'Præmier betalt på din egen eller din ægtefælles livsforsikringspolice, kun hvis dit obligatoriske CPF som lønmodtager eller selvstændig er under S$5,000. Begrænset til det laveste af S$5,000 minus CPF, 7% af forsikringssummen eller betalte præmier.',
         examples: 'Risikolivsforsikring · Livspolice',
         allowed:
-          'Livsforsikringspræmier på dig selv eller din ægtefælle\nKun når din obligatoriske CPF er under S$5.000',
+          'Livsforsikringspræmier på dig eller din ægtefælle\nKun når din obligatoriske CPF er under S$5.000',
         not_allowed:
-          'Alle med S$5.000+ i obligatoriske CPF-bidrag\nRene syge-, rejse- eller ulykkesforsikringer',
+          'Alle med S$5.000+ i obligatoriske CPF-bidrag\nPolicer på dit barn, eller kun medicinsk dækning eller rejsedækning',
       },
       sg_employment_expense: {
         title: 'Lønmodtagerudgifter',
@@ -4481,7 +4482,7 @@ const da = {
         allowed:
           'Ikke-refunderede udgifter afholdt helt & udelukkende til arbejdet\nObligatoriske gebyrer til professionsforeninger & ekstra forbrugsudgifter ved hjemmearbejde',
         not_allowed:
-          'Pendling, måltider, arbejdstøj eller fagforeningskontingent\nOpsætningsudgifter til udstyr eller arbejdsgiverrefunderede udgifter',
+          'Pendling, måltider, arbejdstøj eller fagforeningskontingent\nBærbare computere, telefoner eller andet udstyr og refunderede udgifter',
       },
       sg_rental_expense: {
         title: 'Udlejningsudgifter',

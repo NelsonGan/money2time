@@ -3561,13 +3561,13 @@ const pl = {
       sg_adjustments: 'Darowizny i zniżki',
     },
     section_note: {
-      spending: 'Zachowaj paragony: dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.',
-      statements: 'Użyj rocznych zestawień lub pasków wypłat: paragony nie są potrzebne.',
+      spending: 'Zachowaj paragony. Dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.',
+      statements: 'Użyj rocznych zestawień lub pasków wypłat. Paragony nie są potrzebne.',
       business: 'Zachowaj faktury i paragony; wydatki prywatne i kapitałowe się nie wliczają.',
-      adjustments: 'Wymagane oficjalne pokwitowania: obniża dochód do opodatkowania lub podatek.',
+      adjustments: 'Wymagane oficjalne pokwitowanie. Obniża dochód do opodatkowania lub podatek.',
       sg_adjustments:
         'Zatwierdzone darowizny na IPC (odliczenie 250%) oraz ulga PTR (Parenthood Tax Rebate).',
-      automatic: 'Naliczane automatycznie na podstawie Twojego profilu: nic nie trzeba dodawać.',
+      automatic: 'Naliczane automatycznie na podstawie Twojego profilu. Nic nie trzeba dodawać.',
     },
     automatic_badge: 'Automatyczne',
     full_badge: 'Pełne',
@@ -3899,9 +3899,9 @@ const pl = {
         title: 'Medyczne',
         info: 'Te ulgi medyczne dzielą jeden limit {{cap}}. Każda ma też własny limit w jego ramach.',
         allowed:
-          'Leczenie poważnych chorób i niepłodności\nSzczepienia zarejestrowane w NPRA i opieka stomatologiczna\nPełne badania kontrolne, zdrowie psychiczne i trudności w uczeniu się u dziecka',
+          'Ciężka choroba i leczenie niepłodności (małżeństwa)\nSzczepienia zarejestrowane w NPRA i opieka stomatologiczna\nPełne badania kontrolne, zdrowie psychiczne i trudności w uczeniu się u dziecka',
         not_allowed:
-          'Zabiegi kosmetyczne i wybielanie zębów\nRutynowe wizyty lekarskie przy lekkich przeziębieniach\nSuplementy diety i witaminy bez recepty',
+          'Zabiegi kosmetyczne\nRutynowe wizyty w przychodni przy lekkim przeziębieniu\nSuplementy lub witaminy bez recepty',
       },
       epf_life: {
         title: 'EPF i ubezpieczenie na życie',
@@ -3923,9 +3923,9 @@ const pl = {
         title: 'Sport',
         info: 'Wydatki na sport dzielą jeden limit {{cap}}.',
         allowed:
-          'Sprzęt sportowy, karnety na siłownię i treningi\nWynajem kortów i obiektów sportowych\nWpisowe na licencjonowane zawody (dla siebie i rodziny)',
+          'Sprzęt sportowy, karnety na siłownię i trener\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)',
         not_allowed:
-          'Odzież sportowa na co dzień i obuwie codzienne\nSporty motorowe, e-sport i gastronomia w klubach\nNielicencjonowane wydarzenia towarzyskie',
+          'Odzież sportowa lub codzienna\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane imprezy towarzyskie',
       },
       parents: {
         title: 'Rodzice',
@@ -3955,7 +3955,7 @@ const pl = {
         info: 'Dla małżonka bez dochodu lub przy wspólnym rozliczeniu. Nie, jeśli małżonek zarobił za granicą ponad RM4,000 (chyba że małżonek ma niepełnosprawność).',
         allowed: 'Prawny małżonek bez dochodu\nMałżonek przy wspólnym rozliczeniu podatkowym',
         not_allowed:
-          'Małżonek zarabiający za granicą powyżej RM 4 000 (chyba że ma niepełnosprawność)\nPartnerzy bez ślubu lub oddzielnie pracujący małżonek',
+          'Małżonek zarabiający za granicą powyżej RM 4 000 (chyba że ma niepełnosprawność)\nPartnerzy bez ślubu lub małżonek z dochodem opodatkowanym osobno',
       },
       alimony: {
         title: 'Alimenty dla byłej żony',
@@ -4030,8 +4030,9 @@ const pl = {
         info: 'Składki na dobrowolny program PERKESO LINDUNG, ponad SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Dobrowolne składki PERKESO LINDUNG 24 Jam\nDobrowolne składki w programie LINDUNG Kendiri',
-        not_allowed: 'Standardowe obowiązkowe SOCSO (rozlicz pod SOCSO i EIS)\nPrywatne polisy NNW',
+          'Dobrowolne składki PERKESO LINDUNG 24 Jam\nDobrowolny LINDUNG Kendiri w sektorach nieobjętych obowiązkiem',
+        not_allowed:
+          'Obowiązkowy SOCSO lub LINDUNG Kendiri (rozlicz w SOCSO i EIS)\nPrywatne ubezpieczenia od nieszczęśliwych wypadków',
       },
       sspn: {
         title: 'Oszczędności SSPN',
@@ -4056,9 +4057,9 @@ const pl = {
         info: 'Leczenie niepłodności dla Ciebie lub małżonka. Dzieli limit medyczny.',
         examples: 'IVF · IUI · Konsultacje',
         allowed:
-          'IVF, IUI oraz specjalistyczne konsultacje leczenia niepłodności\nZabiegi dla Ciebie lub Twojego prawnego małżonka',
+          'IVF, IUI i konsultacje ze specjalistą od niepłodności\nLeczenie dla Ciebie lub małżonka (tylko małżeństwa)',
         not_allowed:
-          'Leczenie dla osób niebędących w związku małżeńskim\nNiepotwierdzone suplementy i niemedyczne metody\nZwrócone koszty leczenia',
+          'Leczenie, jeśli nie jesteś w związku małżeńskim\nNieudowodnione suplementy lub środki niemedyczne\nZwrócone koszty leczenia',
       },
       vaccination: {
         title: 'Szczepienia',
@@ -4074,9 +4075,9 @@ const pl = {
         info: 'Badania i leczenie zębów u zarejestrowanego dentysty dla Ciebie, małżonka lub dziecka. Dzieli limit medyczny.',
         examples: 'Przegląd · Skaling · Plomby · Aparat',
         allowed:
-          'Przeglądy stomatologiczne, skaling i polerowanie\nPlomby, ekstrakcje, leczenie kanałowe i aparaty u zarejestrowanego dentysty',
+          'Przeglądy stomatologiczne, skaling i polerowanie\nPlomby, ekstrakcje, leczenie kanałowe, protezy i aparaty u zarejestrowanego dentysty',
         not_allowed:
-          'Kosmetyczne wybielanie, licówki i bonding estetyczny\nSzczoteczki, pasty do zębów i domowe zestawy stomatologiczne',
+          'Szczoteczki, pasty do zębów lub domowe zestawy dentystyczne\nKwoty zwrócone przez ubezpieczenie lub pracodawcę',
       },
       checkup: {
         title: 'Badania kontrolne i zdrowie psychiczne',
@@ -4137,7 +4138,7 @@ const pl = {
         info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna w Malezji dla rodziców lub dziadków mieszkających tu. Leczenie wymaga zaświadczenia lekarza, koszty opiekuna nie.',
         examples: 'Leczenie · Opiekun · Stomatolog · Dom opieki',
         allowed:
-          'Opieka medyczna, stomatologiczna i specjalnych potrzeb w Malezji (z zaświadczeniem lekarskim)\nKoszty opiekuna lub domu opieki (od YA2027 bez zaświadczenia lekarskiego)',
+          'Opieka medyczna, stomatologiczna i specjalna w Malezji (z zaświadczeniem lekarskim)\nKoszty opiekuna lub domu opieki z rachunkami (bez zaświadczenia lekarskiego)',
         not_allowed:
           'Leczenie lub opieka poza Malezją\nOgólne koszty utrzymania, zapomogi i suplementy',
       },
@@ -4209,9 +4210,9 @@ const pl = {
         info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, rachunki za internet na Twoje nazwisko i kursy rozwoju osobistego, w których uczestniczysz.',
         examples: 'Książki · Telefon i komputer · Internet · Kursy',
         allowed:
-          'Książki, e-booki, czasopisma i magazyny\nOsobisty telefon, komputer lub tablet\nDomowy internet na Twoje nazwisko i kursy samorozwoju',
+          'Książki, e-booki, czasopisma naukowe, magazyny i gazety\nOsobisty telefon, komputer lub tablet\nRachunek za internet na Twoje nazwisko i kursy rozwoju osobistego',
         not_allowed:
-          'Sprzęt kupiony do firmy lub na odsprzedaż\nPlatformy streamingowe (Netflix, Spotify) i gry\nEtui, akcesoria, naprawy i gwarancje',
+          'Urządzenia używane w firmie\nAplikacje streamingowe (Netflix, Spotify) i gry\nAkcesoria, naprawy lub rozszerzone gwarancje',
       },
       lifestyle_2027: {
         title: 'Styl życia',
@@ -4227,9 +4228,9 @@ const pl = {
         info: 'Sprzęt sportowy, wynajem kortów lub obiektów, opłaty startowe w licencjonowanych zawodach, karnety na siłownię i treningi, dla Ciebie i rodziny.',
         examples: 'Siłownia · Wynajem kortu · Sprzęt · Opłata startowa',
         allowed:
-          'Sprzęt sportowy, karnety na siłownię i treningi sportowe\nWynajem kortów i obiektów sportowych\nWpisowe na licencjonowane zawody (dla siebie i rodziny)',
+          'Sprzęt sportowy, karnety na siłownię i treningi sportowe\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)',
         not_allowed:
-          'Codzienna odzież sportowa, stroje kąpielowe i zwykłe sneakersy\nSporty motorowe, e-sport i gastronomia w klubach towarzyskich\nNielicencjonowane biegi rekreacyjne i wydarzenia',
+          'Odzież sportowa, stroje kąpielowe lub codzienne trampki\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane biegi towarzyskie lub imprezy',
       },
       sports_shoes: {
         title: 'Obuwie sportowe',
@@ -4272,9 +4273,9 @@ const pl = {
         info: 'Dla obywateli Malezji: odsetki od kredytu na pierwsze mieszkanie, kupione na podstawie umowy podpisanej w latach 2025 do 2027. Nie, jeśli je wynajmujesz. Użyj zestawienia kredytu z banku.',
         examples: 'Zestawienie kredytu',
         allowed:
-          'Odsetki od kredytu hipotecznego na pierwsze mieszkanie (umowa SPA z lat 2025-2027)\nObywatele Malezji mieszkający w nieruchomości (3 kolejne lata)',
+          'Odsetki od kredytu na pierwsze mieszkanie (SPA podpisana w 2025-2027)\n3 kolejne lata od pierwszego roku płacenia odsetek',
         not_allowed:
-          'Spłata kapitału kredytu, opłata skarbowa i koszty prawne\nDrugie mieszkanie, nieruchomości inwestycyjne i wynajmowane',
+          'Spłata kapitału, opłata skarbowa lub koszty prawne\nDrugie mieszkania lub nieruchomość wynajmowana dla dochodu',
       },
       business_income: {
         title: 'Przychód z firmy',
@@ -4350,24 +4351,25 @@ const pl = {
         title: 'Małżonek',
         info: 'Za utrzymywanie prawnie poślubionego małżonka, którego roczny dochód nie przekroczył S$8,000.',
         allowed:
-          'Prawny małżonek mieszkający z Tobą lub będący na Twoim utrzymaniu\nRoczny dochód małżonka nieprzekraczający S$ 8 000',
+          'Prawny małżonek mieszkający z Tobą lub będący na Twoim utrzymaniu\nDochód małżonka z poprzedniego roku do S$ 8 000',
         not_allowed:
-          'Małżonek zarabiający powyżej S$ 8 000 rocznie\nPartnerzy bez ślubu i byli małżonkowie',
+          'Małżonek zarabiający powyżej S$ 8 000, łącznie z dochodami zagranicznymi\nRozwiedzeni małżonkowie, nawet jeśli płacisz alimenty',
       },
       sg_spouse_disabled: {
         title: 'Małżonek (niepełnosprawność)',
         info: 'Za utrzymywanie małżonka z niepełnosprawnością fizyczną lub psychiczną. Nie obowiązuje limit dochodu.',
         allowed:
-          'Prawny małżonek z niepełnosprawnością fizyczną lub umysłową\nBrak limitu dochodu małżonka',
-        not_allowed: 'Partnerzy bez ślubu lub jednoczesne korzystanie ze zwykłej ulgi na małżonka',
+          'Prawny małżonek z niepełnosprawnością fizyczną lub psychiczną\nBrak limitu dochodu małżonka',
+        not_allowed:
+          'Rozwiedzeni małżonkowie lub partnerzy bez ślubu\nRównoczesne ubieganie się o zwykłą ulgę Spouse Relief',
       },
       sg_children: {
         title: 'Dzieci kwalifikujące się i z niepełnosprawnością',
         info: 'S$4,000 na kwalifikujące się dziecko (stanu wolnego, poniżej 16 lat lub uczące się w pełnym wymiarze, dochód S$8,000 lub mniejszy) i S$7,500 na dziecko z niepełnosprawnością. Można dzielić z małżonkiem.',
         allowed:
-          'Niezamężne/nieżonate dziecko poniżej 16 lat lub uczące się stacjonarnie (dochód ≤ S$ 8 000)\nWyższy próg S$ 7 500 dla niezamężnego/nieżonatego dziecka z niepełnosprawnością',
+          'Dziecko niebędące w związku małżeńskim, poniżej 16 lat lub uczące się stacjonarnie (dochód ≤ S$ 8 000)\nDziecko z niepełnosprawnością, niebędące w związku małżeńskim: S$ 7 500, bez limitu wieku i dochodu',
         not_allowed:
-          'Dzieci w związku małżeńskim lub zarabiające powyżej S$ 8 000\nPrzekroczenie S$ 50 000 na dziecko łącznie z WMCR',
+          'Dzieci w związku małżeńskim lub uprawnione dziecko zarabiające powyżej S$ 8 000\nPowyżej S$ 50 000 na dziecko łącznie z WMCR',
       },
       sg_wmcr: {
         title: 'Ulga na dziecko dla pracującej matki',
@@ -4405,9 +4407,9 @@ const pl = {
         title: 'Ulga na rodziców',
         info: 'Za utrzymywanie do 2 uprawnionych rodziców, teściów, dziadków lub dziadków małżonka mieszkających w Singapurze (S$9,000 / S$5,500, lub S$14,000 / S$10,000 przy niepełnosprawności).',
         allowed:
-          'Utrzymywanie do 2 rodziców lub dziadków mieszkających w Singapurze\nWiek 55+ i dochód ≤ S$ 8 000 (lub niepełnosprawność; wydatki ≥ S$ 2 tys., jeśli nie mieszkacie razem)',
+          'Do 2 rodziców lub dziadków mieszkających w Singapurze\nWiek 55+ i dochód do S$ 8 000 lub niepełnosprawność (bez limitu wieku i dochodu)\nMieszkają z Tobą lub wydatki na nich wynoszą S$ 2 000+',
         not_allowed:
-          'Więcej niż 2 podopiecznych lub rodzice mieszkający za granicą\nPodwójne odliczenie tego samego rodzica bez podziału ulgi',
+          'Więcej niż 2 osoby na utrzymaniu lub rodzice mieszkający za granicą\nWspólne ubieganie się o tego samego rodzica bez ustalenia podziału',
       },
       sg_disabled_siblings: {
         title: 'Ulga na rodzeństwo (niepełnosprawność)',
@@ -4415,7 +4417,7 @@ const pl = {
         allowed:
           'Utrzymywanie niepełnosprawnego rodzeństwa lub szwagra/szwagierki w Singapurze\nWydatki co najmniej S$ 2 000, jeśli nie mieszkacie razem',
         not_allowed:
-          'Rodzeństwo mieszkające poza Singapurem\nOdliczenie, gdy inny członek rodziny już je rozliczył',
+          'Rodzeństwo mieszkające poza Singapurem\nRodzeństwo, na które ktoś inny już ubiega się o inną ulgę',
       },
       sg_nsman: {
         title: 'Ulga NSman',
@@ -4423,7 +4425,7 @@ const pl = {
         allowed:
           'Przyznawane automatycznie z rejestrów MINDEF, SPF lub SCDF\nS$ 1 500-S$ 5 000 (dla siebie) lub S$ 750 (żona/rodzic z obywatelstwem Singapuru)',
         not_allowed:
-          'Łączenie ulgi NSman (dla siebie) z ulgą dla żony lub rodzica NSman\nŻony lub rodzice bez obywatelstwa Singapuru',
+          'Łączenie ulg NSman dla żony i rodzica (obowiązuje tylko wyższa)\nŻony lub rodzice bez obywatelstwa Singapuru',
       },
       sg_cpf_employee: {
         title: 'CPF (pracownik)',
@@ -4477,7 +4479,7 @@ const pl = {
         allowed:
           'Składki na ubezpieczenie na życie dla siebie lub małżonka\nTylko gdy obowiązkowe składki CPF wynoszą poniżej S$ 5 000',
         not_allowed:
-          'Osoby z obowiązkowymi składkami CPF wynoszącymi S$ 5 000 lub więcej\nPolisy wyłącznie medyczne, turystyczne lub NNW',
+          'Osoby z obowiązkowymi składkami CPF od S$ 5 000\nPolisy na dziecko lub ochrona wyłącznie medyczna albo podróżna',
       },
       sg_employment_expense: {
         title: 'Koszty zatrudnienia',
@@ -4486,7 +4488,7 @@ const pl = {
         allowed:
           'Niezwrócone koszty poniesione w całości i wyłącznie na pracę\nObowiązkowe składki izb zawodowych i dodatkowe media przy pracy zdalnej',
         not_allowed:
-          'Dojazdy do pracy, posiłki, odzież do pracy i składki związkowe\nKoszty zakupu sprzętu i wydatki zwracane przez pracodawcę',
+          'Dojazdy, posiłki, odzież robocza lub składki związkowe\nLaptopy, telefony lub inny sprzęt oraz zwrócone koszty',
       },
       sg_rental_expense: {
         title: 'Koszty wynajmu',

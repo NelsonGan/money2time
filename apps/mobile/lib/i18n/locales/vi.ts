@@ -3528,14 +3528,15 @@ const vi = {
       sg_adjustments: 'Quyên góp & giảm thuế',
     },
     section_note: {
-      spending: 'Giữ lại hóa đơn: nhấn vào từng mục để xem khoản nào được tính và không được tính.',
-      statements: 'Dùng sao kê năm hoặc phiếu lương: không cần hóa đơn.',
+      spending:
+        'Giữ lại hóa đơn. Nhấn vào từng mục giảm trừ để xem khoản nào được tính và không được tính.',
+      statements: 'Dùng sao kê năm hoặc phiếu lương. Không cần hóa đơn.',
       business:
         'Giữ lại hóa đơn và chứng từ; chi tiêu cá nhân và chi phí đầu tư tài sản cố định không được tính.',
-      adjustments: 'Cần biên lai chính thức: giúp giảm thu nhập chịu thuế hoặc số thuế phải nộp.',
+      adjustments: 'Cần biên lai chính thức. Giúp giảm thu nhập chịu thuế hoặc số thuế phải nộp.',
       sg_adjustments:
         'Quyên góp cho tổ chức IPC được duyệt (khấu trừ 250%) và Parenthood Tax Rebate (PTR).',
-      automatic: 'Tự động áp dụng từ thông tin hồ sơ của bạn: không cần nhập thêm.',
+      automatic: 'Tự động áp dụng từ câu trả lời trong hồ sơ. Không cần nhập thêm.',
     },
     automatic_badge: 'Tự động',
     full_badge: 'Đã đủ',
@@ -3862,9 +3863,9 @@ const vi = {
         title: 'Y tế',
         info: 'Các khoản giảm trừ y tế này dùng chung một hạn mức {{cap}}. Mỗi khoản cũng có hạn mức riêng bên trong.',
         allowed:
-          'Điều trị bệnh hiểm nghèo & hỗ trợ sinh sản\nTiêm vắc-xin được NPRA đăng ký & chăm sóc nha khoa\nKhám tổng quát, sức khỏe tâm thần & hỗ trợ trẻ khuyết tật học tập',
+          'Điều trị bệnh hiểm nghèo & hỗ trợ sinh sản (cặp vợ chồng đã kết hôn)\nTiêm vắc-xin được NPRA đăng ký & chăm sóc nha khoa\nKhám tổng quát, sức khỏe tâm thần & hỗ trợ trẻ khuyết tật học tập',
         not_allowed:
-          'Thủ thuật thẩm mỹ hoặc tẩy trắng răng\nKhám phòng mạch thông thường do cảm nhẹ\nThực phẩm chức năng hoặc vitamin mua không cần đơn',
+          'Thủ thuật thẩm mỹ\nKhám phòng mạch thông thường do cảm nhẹ\nThực phẩm chức năng hoặc vitamin mua không cần đơn',
       },
       epf_life: {
         title: 'EPF & bảo hiểm nhân thọ',
@@ -3886,9 +3887,9 @@ const vi = {
         title: 'Thể thao',
         info: 'Chi tiêu thể thao dùng chung một hạn mức {{cap}}.',
         allowed:
-          'Dụng cụ thể thao, thẻ hội viên phòng gym & thuê huấn luyện viên\nThuê sân bãi hoặc cơ sở tập luyện thể thao\nLệ phí tham gia giải đấu được cấp phép (bản thân & gia đình)',
+          'Dụng cụ thể thao, thẻ phòng gym & huấn luyện\nThuê sân hoặc cơ sở thể thao\nPhí tham gia giải đấu có cấp phép (bản thân & gia đình)',
         not_allowed:
-          'Quần áo thể thao mặc thường ngày hoặc trang phục dạo phố\nThể thao mô tô, e-sports hoặc ăn uống tại câu lạc bộ\nSự kiện giao lưu không được cấp phép',
+          'Quần áo thể thao hoặc trang phục hằng ngày\nXe đạp hai bánh có động cơ (xe đạp điện)\nSự kiện giao lưu không có cấp phép',
       },
       parents: {
         title: 'Cha mẹ',
@@ -3918,7 +3919,7 @@ const vi = {
         info: 'Dành cho vợ/chồng không có thu nhập, hoặc khi khai chung. Không áp dụng nếu vợ/chồng kiếm trên RM4,000 ở nước ngoài (trừ khi vợ/chồng bị khuyết tật).',
         allowed: 'Vợ/chồng kết hôn hợp pháp không có thu nhập\nVợ/chồng khi khai thuế chung',
         not_allowed:
-          'Vợ/chồng có thu nhập nước ngoài trên RM4.000 (trừ trường hợp khuyết tật)\nBạn đời chưa kết hôn hoặc vợ/chồng có thu nhập khai thuế riêng',
+          'Vợ/chồng có thu nhập nước ngoài trên RM4.000 (trừ trường hợp khuyết tật)\nBạn đời chưa kết hôn, hoặc vợ/chồng có thu nhập được tính thuế riêng',
       },
       alimony: {
         title: 'Cấp dưỡng cho vợ cũ',
@@ -3993,9 +3994,9 @@ const vi = {
         info: 'Khoản đóng vào chương trình PERKESO LINDUNG tự nguyện, ngoài SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Đóng góp tự nguyện PERKESO LINDUNG 24 Jam\nĐóng góp tự nguyện chương trình LINDUNG Kendiri',
+          'Đóng góp tự nguyện PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri tự nguyện ở các ngành không bắt buộc',
         not_allowed:
-          "SOCSO bắt buộc thông thường (khai trong mục 'SOCSO & EIS')\nHợp đồng bảo hiểm tai nạn cá nhân tư nhân",
+          "SOCSO hoặc LINDUNG Kendiri bắt buộc (khai trong mục 'SOCSO & EIS')\nHợp đồng bảo hiểm tai nạn cá nhân tư nhân",
       },
       sspn: {
         title: 'Tiết kiệm SSPN',
@@ -4020,9 +4021,9 @@ const vi = {
         info: 'Điều trị hiếm muộn cho bạn hoặc vợ/chồng. Dùng chung hạn mức y tế.',
         examples: 'IVF · IUI · Khám tư vấn',
         allowed:
-          'IVF, IUI và khám tư vấn hiếm muộn chuyên khoa\nĐiều trị cho bạn hoặc vợ/chồng kết hôn hợp pháp',
+          'IVF, IUI và tư vấn chuyên khoa hiếm muộn\nĐiều trị cho bạn hoặc vợ/chồng (chỉ vợ chồng đã kết hôn)',
         not_allowed:
-          'Điều trị cho người chưa kết hôn\nThực phẩm bổ sung chưa kiểm chứng hoặc liệu pháp phi y khoa\nChi phí y tế đã được hoàn trả',
+          'Điều trị nếu bạn chưa kết hôn\nThực phẩm chức năng chưa được chứng minh hoặc phương pháp ngoài y tế\nChi phí y tế đã được hoàn trả',
       },
       vaccination: {
         title: 'Tiêm chủng',
@@ -4038,9 +4039,9 @@ const vi = {
         info: 'Khám và điều trị răng bởi nha sĩ có đăng ký cho bạn, vợ/chồng hoặc con. Dùng chung hạn mức y tế.',
         examples: 'Khám · Lấy cao răng · Trám răng · Niềng răng',
         allowed:
-          'Khám răng, cạo vôi & đánh bóng răng\nTrám răng, nhổ răng, điều trị tủy & niềng răng bởi nha sĩ có giấy phép',
+          'Khám răng, cạo vôi & đánh bóng\nTrám răng, nhổ răng, điều trị tủy, răng giả & niềng răng do nha sĩ đã đăng ký thực hiện',
         not_allowed:
-          'Tẩy trắng răng thẩm mỹ, dán sứ veneer hoặc đắp thẩm mỹ\nBàn chải, kem đánh răng hoặc bộ chăm sóc răng tại nhà',
+          'Bàn chải, kem đánh răng hoặc bộ dụng cụ nha khoa tại nhà\nSố tiền đã được bảo hiểm hoặc công ty hoàn trả',
       },
       checkup: {
         title: 'Khám sức khỏe & sức khỏe tâm thần',
@@ -4101,9 +4102,9 @@ const vi = {
         info: 'Chi phí y tế, nha khoa, nhu cầu đặc biệt và người chăm sóc tại Malaysia cho cha mẹ hoặc ông bà sống ở đây. Điều trị cần xác nhận của bác sĩ, chi phí người chăm sóc thì không.',
         examples: 'Điều trị · Người chăm sóc · Nha khoa · Viện dưỡng lão',
         allowed:
-          'Chăm sóc y tế, nha khoa & nhu cầu đặc biệt tại Malaysia (bác sĩ xác nhận)\nChi phí người chăm sóc hoặc viện dưỡng lão (từ YA2027 không cần giấy bác sĩ)',
+          'Chăm sóc y tế, nha khoa & nhu cầu đặc biệt tại Malaysia (có bác sĩ xác nhận)\nChi phí người chăm sóc hoặc viện dưỡng lão có biên lai (không cần thư bác sĩ)',
         not_allowed:
-          'Điều trị hoặc chăm sóc ngoài Malaysia\nChi phí sinh hoạt chung, tiền chu cấp hoặc thực phẩm chức năng',
+          'Điều trị hoặc chăm sóc ngoài Malaysia\nChi phí sinh hoạt chung, tiền trợ cấp hoặc thực phẩm chức năng',
       },
       parents_checkup: {
         title: 'Khám sức khỏe & vắc-xin cho cha mẹ',
@@ -4173,9 +4174,9 @@ const vi = {
         info: 'Cho bạn, vợ/chồng hoặc con: sách báo, máy tính, điện thoại thông minh hoặc máy tính bảng không dùng cho kinh doanh, hóa đơn internet đứng tên bạn và các khóa phát triển bản thân bạn tham dự.',
         examples: 'Sách · Điện thoại & máy tính · Internet · Khóa học',
         allowed:
-          'Sách, sách điện tử, tạp chí học thuật & báo tạp chí\nĐiện thoại, máy tính hoặc máy tính bảng dùng cá nhân\nCước internet tại nhà đứng tên bạn & khóa phát triển bản thân',
+          'Sách, sách điện tử, tạp chí chuyên ngành, tạp chí & báo\nĐiện thoại, máy tính hoặc máy tính bảng cá nhân\nCước internet đứng tên bạn & khóa học phát triển bản thân',
         not_allowed:
-          'Thiết bị phục vụ kinh doanh hoặc mua để bán lại\nỨng dụng giải trí (Netflix, Spotify) & trò chơi\nỐp lưng, phụ kiện, sửa chữa hoặc gói bảo hành',
+          'Thiết bị dùng cho kinh doanh\nỨng dụng phát trực tuyến (Netflix, Spotify) & trò chơi\nPhụ kiện, sửa chữa hoặc bảo hành mở rộng',
       },
       lifestyle_2027: {
         title: 'Lối sống',
@@ -4191,9 +4192,9 @@ const vi = {
         info: 'Dụng cụ thể thao, thuê sân hoặc cơ sở, phí tham gia giải đấu có giấy phép, thẻ phòng tập và huấn luyện, cho bạn và gia đình.',
         examples: 'Phòng tập · Thuê sân · Dụng cụ · Phí chạy giải',
         allowed:
-          'Dụng cụ thể thao, thẻ phòng gym & học phí tập luyện thể thao\nThuê sân hoặc cơ sở thể thao\nLệ phí giải đấu được cấp phép (bản thân & gia đình)',
+          'Dụng cụ thể thao, thẻ phòng gym & huấn luyện thể thao\nThuê sân hoặc cơ sở thể thao\nPhí tham gia giải đấu có cấp phép (bản thân & gia đình)',
         not_allowed:
-          'Đồ thể thao mặc thường ngày, đồ bơi hoặc giày thể thao thời trang\nThể thao mô tô, e-sports hoặc ăn uống tại câu lạc bộ\nGiải chạy phong trào hoặc sự kiện không được cấp phép',
+          'Quần áo thể thao, đồ bơi hoặc giày thể thao đi hằng ngày\nXe đạp hai bánh có động cơ (xe đạp điện)\nGiải chạy vui hoặc sự kiện không có cấp phép',
       },
       sports_shoes: {
         title: 'Giày thể thao',
@@ -4236,9 +4237,9 @@ const vi = {
         info: 'Dành cho công dân Malaysia: lãi của khoản vay mua căn nhà đầu tiên, theo hợp đồng ký trong 2025 đến 2027. Không áp dụng nếu bạn cho thuê. Dùng sao kê khoản vay của ngân hàng.',
         examples: 'Sao kê khoản vay',
         allowed:
-          'Lãi vay mua căn nhà đầu tiên (hợp đồng SPA ký giai đoạn 2025-2027)\nCông dân Malaysia trực tiếp sinh sống tại căn nhà (3 năm liên tiếp)',
+          'Lãi vay mua căn nhà đầu tiên (hợp đồng SPA ký giai đoạn 2025-2027)\nTrong 3 năm liên tiếp kể từ năm đầu bạn trả lãi',
         not_allowed:
-          'Tiền trả nợ gốc, thuế tem hoặc phí luật sư\nNhà thứ hai, bất động sản đầu tư hoặc nhà cho thuê',
+          'Trả nợ gốc, thuế tem hoặc phí luật sư\nNhà thứ hai, hoặc nhà cho thuê để lấy thu nhập',
       },
       business_income: {
         title: 'Thu nhập kinh doanh',
@@ -4315,24 +4316,25 @@ const vi = {
         title: 'Vợ/chồng',
         info: 'Dành cho việc chu cấp vợ/chồng kết hôn hợp pháp có thu nhập hằng năm không vượt quá S$8,000.',
         allowed:
-          'Vợ/chồng kết hôn hợp pháp sống cùng hoặc do bạn phụng dưỡng\nThu nhập năm của vợ/chồng từ S$8.000 trở xuống',
+          'Vợ/chồng kết hôn hợp pháp sống cùng hoặc do bạn cấp dưỡng\nThu nhập năm trước của vợ/chồng từ S$8.000 trở xuống',
         not_allowed:
-          'Vợ/chồng có thu nhập trên S$8.000 trong năm\nSống chung không kết hôn hoặc vợ/chồng cũ',
+          'Vợ/chồng có thu nhập trên S$8.000, kể cả thu nhập nước ngoài\nVợ/chồng đã ly hôn, dù bạn trả tiền cấp dưỡng',
       },
       sg_spouse_disabled: {
         title: 'Vợ/chồng (khuyết tật)',
         info: 'Dành cho việc chu cấp vợ/chồng khuyết tật thể chất hoặc tinh thần. Không giới hạn thu nhập.',
         allowed:
-          'Vợ/chồng kết hôn hợp pháp bị khuyết tật thể chất hoặc tâm thần\nKhông áp dụng giới hạn thu nhập của vợ/chồng',
-        not_allowed: 'Bạn đời chưa kết hôn hoặc khai kèm giảm trừ vợ/chồng thông thường',
+          'Vợ/chồng kết hôn hợp pháp bị khuyết tật thể chất hoặc tinh thần\nKhông giới hạn thu nhập của vợ/chồng',
+        not_allowed:
+          'Vợ/chồng đã ly hôn hoặc bạn đời chưa kết hôn\nĐồng thời khai Spouse Relief thông thường',
       },
       sg_children: {
         title: 'Con đủ điều kiện & con khuyết tật',
         info: 'S$4,000 cho mỗi con đủ điều kiện (chưa kết hôn, dưới 16 tuổi hoặc học toàn thời gian, thu nhập từ S$8,000 trở xuống) và S$7,500 cho mỗi con khuyết tật. Có thể chia sẻ với vợ/chồng.',
         allowed:
-          'Con chưa kết hôn dưới 16 tuổi hoặc học toàn thời gian (thu nhập ≤ S$8.000)\nMức cao hơn S$7.500 cho con khuyết tật chưa kết hôn',
+          'Con chưa kết hôn dưới 16 tuổi hoặc học toàn thời gian (thu nhập ≤ S$8.000)\nCon khuyết tật chưa kết hôn: S$7.500, không giới hạn tuổi hay thu nhập',
         not_allowed:
-          'Con đã kết hôn hoặc con đi làm thu nhập trên S$8.000\nVượt S$50.000 mỗi con khi cộng gộp với WMCR',
+          'Con đã kết hôn, hoặc con đủ điều kiện có thu nhập trên S$8.000\nTrên S$50.000 mỗi con khi cộng với WMCR',
       },
       sg_wmcr: {
         title: 'Giảm trừ cho mẹ đi làm có con',
@@ -4370,17 +4372,17 @@ const vi = {
         title: 'Giảm trừ cha mẹ',
         info: 'Dành cho việc chu cấp tối đa 2 người cha mẹ, cha mẹ vợ/chồng, ông bà hoặc ông bà vợ/chồng đủ điều kiện sống tại Singapore (S$9,000 / S$5,500, hoặc S$14,000 / S$10,000 nếu bị khuyết tật).',
         allowed:
-          'Phụng dưỡng tối đa 2 cha mẹ hoặc ông bà sống tại Singapore\nTừ 55 tuổi trở lên, thu nhập ≤ S$8.000 (hoặc khuyết tật; chi ≥ S$2k nếu không sống chung)',
+          'Tối đa 2 cha mẹ hoặc ông bà sống tại Singapore\nTừ 55 tuổi, thu nhập S$8.000 trở xuống, hoặc khuyết tật (không xét tuổi và thu nhập)\nSống cùng bạn, hoặc bạn chi từ S$2.000 cho họ',
         not_allowed:
-          'Hơn 2 người phụ thuộc hoặc cha mẹ sống ở nước ngoài\nKê khai trùng một người cha/mẹ mà không chia sẻ mức giảm trừ',
+          'Hơn 2 người phụ thuộc, hoặc cha mẹ sống ở nước ngoài\nChia sẻ một người cha/mẹ mà không thỏa thuận cách chia',
       },
       sg_disabled_siblings: {
         title: 'Giảm trừ anh chị em (khuyết tật)',
         info: 'S$5,500 cho mỗi anh chị em ruột hoặc anh chị em vợ/chồng bị khuyết tật thể chất hoặc tinh thần tại Singapore mà bạn chu cấp. Nếu không sống cùng bạn, bạn phải chi ít nhất S$2,000 để chu cấp cho họ.',
         allowed:
-          'Phụng dưỡng anh chị em (hoặc anh chị em bên vợ/chồng) khuyết tật sống tại Singapore\nPhải chi ít nhất S$2.000 nếu không sống chung nhà',
+          'Phụng dưỡng anh chị em hoặc anh chị em vợ/chồng bị khuyết tật sống tại Singapore\nPhải chi ít nhất S$2.000 nếu họ không sống cùng bạn',
         not_allowed:
-          'Anh chị em sống ngoài Singapore\nKê khai khi thành viên khác trong gia đình đã khai cho họ',
+          'Anh chị em sống ngoài Singapore\nAnh chị em đã được người khác khai một khoản giảm trừ khác',
       },
       sg_nsman: {
         title: 'Giảm trừ NSman',
@@ -4388,7 +4390,7 @@ const vi = {
         allowed:
           'Tự động cấp dựa trên hồ sơ từ MINDEF, SPF hoặc SCDF\nS$1.500-S$5.000 (bản thân) hoặc S$750 (vợ/cha mẹ quốc tịch Singapore)',
         not_allowed:
-          'Cộng dồn giảm trừ NSman bản thân với giảm trừ vợ hoặc cha mẹ\nVợ hoặc cha mẹ không mang quốc tịch Singapore',
+          'Khai đồng thời giảm trừ NSman Vợ và Cha mẹ (chỉ áp dụng mức cao hơn)\nVợ hoặc cha mẹ không mang quốc tịch Singapore',
       },
       sg_cpf_employee: {
         title: 'CPF (người lao động)',
@@ -4440,18 +4442,18 @@ const vi = {
         info: 'Phí bảo hiểm nhân thọ của bạn hoặc vợ/chồng, chỉ áp dụng nếu khoản đóng CPF bắt buộc (người lao động hoặc tự kinh doanh) dưới S$5,000. Tối đa bằng mức thấp nhất giữa S$5,000 trừ CPF, 7% giá trị bảo hiểm, hoặc phí đã đóng.',
         examples: 'Bảo hiểm tử kỳ · Bảo hiểm trọn đời',
         allowed:
-          'Phí bảo hiểm nhân thọ cho bản thân hoặc vợ/chồng\nChỉ áp dụng khi tổng CPF bắt buộc của bạn dưới S$5.000',
+          'Phí bảo hiểm nhân thọ cho bản thân hoặc vợ/chồng\nChỉ khi CPF bắt buộc của bạn dưới S$5.000',
         not_allowed:
-          'Người có đóng góp CPF bắt buộc từ S$5.000 trở lên\nHợp đồng chỉ bảo hiểm y tế, du lịch hoặc tai nạn',
+          'Người có đóng góp CPF bắt buộc từ S$5.000 trở lên\nHợp đồng cho con bạn, hoặc bảo hiểm chỉ y tế hoặc du lịch',
       },
       sg_employment_expense: {
         title: 'Chi phí công việc',
         info: 'Các chi phí chưa được hoàn trả phát sinh hoàn toàn và duy nhất cho công việc, như hội phí hiệp hội chuyên môn bắt buộc hoặc tiền điện nước phát sinh thêm khi buộc phải làm việc tại nhà. Phí công đoàn không đủ điều kiện.',
         examples: 'Hội phí chuyên môn · Điện nước làm việc tại nhà',
         allowed:
-          'Chi phí chưa được hoàn trả phát sinh hoàn toàn & duy nhất cho công việc\nPhí hiệp hội nghề nghiệp bắt buộc & tiền điện nước tăng thêm khi làm việc tại nhà',
+          'Chi phí không được hoàn trả, dùng hoàn toàn và riêng cho công việc\nPhí hội nghề nghiệp bắt buộc & tiền điện nước phát sinh khi làm việc tại nhà',
         not_allowed:
-          'Chi phí đi lại làm việc, ăn uống, trang phục công sở hoặc phí công đoàn\nChi phí mua sắm thiết bị ban đầu hoặc khoản đã được công ty hoàn trả',
+          'Đi lại, ăn uống, trang phục công sở hoặc phí công đoàn\nLaptop, điện thoại hoặc thiết bị khác, và chi phí đã được hoàn trả',
       },
       sg_rental_expense: {
         title: 'Chi phí cho thuê',

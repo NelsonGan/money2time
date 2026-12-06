@@ -99,7 +99,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Lovligt gift ægtefælle uden indkomst\nÆgtefælle ved sambeskatning",
-        "notAllowed": "Ægtefælle med over RM4.000 i udenlandsk indkomst (medmindre handicappet)\nUgifte partnere eller separat arbejdende ægtefælle"
+        "notAllowed": "Ægtefælle med over RM4.000 i udenlandsk indkomst (medmindre handicappet)\nUgifte partnere, eller en ægtefælle med separat beskattet indkomst"
       },
       "alimony": {
         "allowed": "Betalinger til en tidligere hustru efter retskendelse\nBetalinger ifølge en formel skilsmisseaftale",
@@ -134,8 +134,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Arbejdsgiverens SOCSO- eller EIS-andel\nRykkergebyrer eller uvedkommende træk"
       },
       "lindung": {
-        "allowed": "Frivillige bidrag til PERKESO LINDUNG 24 Jam\nFrivillige bidrag til ordningen LINDUNG Kendiri",
-        "notAllowed": "Almindelig obligatorisk SOCSO (angiv under SOCSO & EIS)\nPrivate ulykkesforsikringer"
+        "allowed": "Frivillige PERKESO LINDUNG 24 Jam-bidrag\nFrivillig LINDUNG Kendiri i ikke-obligatoriske sektorer",
+        "notAllowed": "Obligatorisk SOCSO eller LINDUNG Kendiri (fradrag under SOCSO & EIS)\nPrivate ulykkesforsikringer"
       },
       "sspn": {
         "allowed": "Årlige nettoindskud på SSPN til dit barn\nHævninger til videregående uddannelse trækkes ikke fra",
@@ -146,16 +146,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Almindelige klinikbesøg ved mindre sygdomme\nVitaminer, kosttilskud eller kosmetisk kirurgi\nBeløb allerede refunderet af forsikring eller arbejdsgiver"
       },
       "fertility": {
-        "allowed": "IVF, IUI og specialistkonsultationer for fertilitet\nBehandlinger for dig eller din lovligt gifte ægtefælle",
-        "notAllowed": "Behandlinger for ugifte personer\nUdokumenterede tilskud eller ikke-medicinske midler\nRefunderede lægeudgifter"
+        "allowed": "IVF, IUI og fertilitetskonsultationer hos speciallæge\nBehandling til dig eller din ægtefælle (kun gifte par)",
+        "notAllowed": "Behandling, hvis du er ugift\nIkke-dokumenterede kosttilskud eller ikke-medicinske midler\nRefunderede lægeudgifter"
       },
       "vaccination": {
         "allowed": "NPRA-registrerede vacciner (influenza, HPV, hepatitis, pneumokok)\nVacciner til dig, din ægtefælle eller dit barn",
         "notAllowed": "Uregistrerede vacciner eller andre injektioner\nVacciner betalt for forældre (brug Forældres helbredstjek)"
       },
       "dental": {
-        "allowed": "Tandeftersyn, tandrensning & polering\nFyldninger, udtrækninger, rodbehandlinger & bøjler hos autoriseret tandlæge",
-        "notAllowed": "Kosmetisk tandblegning, facader eller æstetisk bonding\nTandbørster, tandpasta eller hjemmetandplejesæt"
+        "allowed": "Tandeftersyn, tandstensfjernelse & polering\nFyldninger, udtrækninger, rodbehandlinger, tandproteser & tandbøjle hos en registreret tandlæge",
+        "notAllowed": "Tandbørster, tandpasta eller tandplejesæt til hjemmet\nBeløb refunderet af forsikring eller arbejdsgiver"
       },
       "checkup": {
         "allowed": "Fulde helbredstjek & blod- eller sygdomsscreening\nSelvtestsæt & psykolog- eller psykiaterkonsultationer hos autoriserede fagfolk",
@@ -182,7 +182,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Behandling uden for Malaysia eller uden lægeattest\nAlmindelige leveomkostninger, lommepenge eller kosttilskud"
       },
       "parents_medical_2027": {
-        "allowed": "Læge-, tand- & specialpleje i Malaysia (lægeattesteret)\nUdgifter til plejer eller plejehjem (intet lægebrev krævet fra YA2027)",
+        "allowed": "Læge-, tand- & specialpleje i Malaysia (lægeattesteret)\nUdgifter til plejer eller plejehjem med kvitteringer (intet lægebrev kræves)",
         "notAllowed": "Behandling eller pleje uden for Malaysia\nAlmindelige leveomkostninger, lommepenge eller kosttilskud"
       },
       "parents_checkup": {
@@ -214,16 +214,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Almindelige skolepenge (brug Børnepasning til TASKA/TADIKA)\nArbejdsgiverbetalt træning eller privatundervisning uden kvittering"
       },
       "lifestyle": {
-        "allowed": "Bøger, e-bøger, tidsskrifter & magasiner\nPrivat telefon, computer eller tablet\nHjemmeinternet i dit navn & selvudviklingskurser",
-        "notAllowed": "Enheder til erhverv eller videresalg\nStreamingapps (Netflix, Spotify) & gaming\nTelefoncovers, tilbehør, reparationer eller garantier"
+        "allowed": "Bøger, e-bøger, tidsskrifter, magasiner & aviser\nPersonlig telefon, computer eller tablet\nInternetregning i dit navn & kurser til selvudvikling",
+        "notAllowed": "Enheder brugt til erhverv\nStreamingapps (Netflix, Spotify) & gaming\nTilbehør, reparationer eller udvidet garanti"
       },
       "lifestyle_2027": {
         "allowed": "Bøger, privat telefon, computer eller tablet & hjemmeinternet\nAI-app-abonnementer i dit navn\nAdoption fra godkendt dyreinternat, dyrlægevacciner & neutralisering",
         "notAllowed": "Erhvervsenheder, tilbehør eller reparationer\nStreaming- & underholdningsabonnementer\nDyrefoder, pleje, legetøj eller køb fra opdrættere"
       },
       "sports": {
-        "allowed": "Sportsudstyr, fitnessmedlemskaber & sportstræning\nLeje af baner eller sportsfaciliteter\nStartgebyrer til licenserede konkurrencer (selv & familie)",
-        "notAllowed": "Hverdagssportstøj, badetøj eller almindelige sneakers\nMotorsport, e-sport eller klubspisning\nIkke-licenserede motionsløb eller arrangementer"
+        "allowed": "Sportsudstyr, fitnessmedlemskaber & sportstræning\nLeje af baner eller sportsfaciliteter\nTilmeldingsgebyrer til licenserede konkurrencer (dig selv & familie)",
+        "notAllowed": "Sportstøj, badetøj eller hverdagssneakers\nMotoriserede tohjulede cykler (e-cykler)\nIkke-licenserede motionsløb eller arrangementer"
       },
       "sports_shoes": {
         "allowed": "Løbesko, indendørssko & dedikeret sportsfodtøj\nTil dig selv, din ægtefælle eller dit barn",
@@ -242,8 +242,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Erhvervsmæssige elbilsladere & CCTV\nSolceller, aircondition eller almindelige hvidevarer"
       },
       "home_loan_interest": {
-        "allowed": "Boliglånsrenter på din første bolig (købsaftale/SPA 2025-2027)\nMalaysiske statsborgere, der bor i boligen (3 år i træk)",
-        "notAllowed": "Afdrag på hovedstol, stempelafgift eller advokatsalær\nSekundærboliger, investeringsejendomme eller udlejede boliger"
+        "allowed": "Renter på dit første boliglån (SPA underskrevet 2025-2027)\n3 år i træk fra det første år, du betaler renter",
+        "notAllowed": "Afdrag på lånets hovedstol, stempelafgift eller advokatomkostninger\nAndre boliger, eller en bolig udlejet for indtægt"
       },
       "business_income": {
         "allowed": "Salg, freelancefakturaer, konsulenthonorarer & provisioner\nAl brutto erhvervsomsætning optjent i året",
@@ -278,16 +278,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Ikke-bosatte eller rent passiv indkomst (leje, renter)\nBeløb over din faktiske netto arbejdsindkomst"
       },
       "sg_spouse": {
-        "allowed": "Lovligt gift ægtefælle, der bor med eller forsørges af dig\nÆgtefællens årsindkomst på højst S$8.000",
-        "notAllowed": "Ægtefælle med indkomst over S$8.000 i året\nSamlevende partnere eller tidligere ægtefæller"
+        "allowed": "Lovligt gift ægtefælle, der bor med dig eller forsørges af dig\nÆgtefællens indkomst sidste år på højst S$8.000",
+        "notAllowed": "Ægtefælle med over S$8.000 i indkomst, inklusive udenlandsk indkomst\nFraskilte ægtefæller, selv om du betaler underhold"
       },
       "sg_spouse_disabled": {
         "allowed": "Lovligt gift ægtefælle med fysisk eller psykisk handicap\nIngen indkomstgrænse for ægtefællen",
-        "notAllowed": "Ugifte partnere eller samtidigt krav om almindeligt ægtefællefradrag"
+        "notAllowed": "Fraskilte ægtefæller eller ugifte partnere\nSamtidigt krav på almindeligt Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Ugift barn under 16 eller fuldtidsstuderende (indkomst ≤ S$8.000)\nHøjere sats på S$7.500 for et ugift handicappet barn",
-        "notAllowed": "Gifte børn eller arbejdende børn med indkomst over S$8.000\nOver S$50.000 pr. barn samlet med WMCR"
+        "allowed": "Ugift barn under 16 eller fuldtidsstuderende (indkomst ≤ S$8.000)\nUgift handicappet barn: S$7.500, ingen alders- eller indkomstgrænse",
+        "notAllowed": "Gifte børn, eller et berettiget barn med indkomst over S$8.000\nOver S$50.000 pr. barn sammen med WMCR"
       },
       "sg_wmcr": {
         "allowed": "Gifte, fraskilte eller enke-arbejdende mødre\nFast S$8k / S$10k / S$12k for børn med singaporeansk statsborgerskab født fra 2024",
@@ -306,16 +306,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Pasningsperson bosat i udlandet eller med indkomst over S$8.000\nFradrag for mere end én pasningsperson eller ikke-SC-barn"
       },
       "sg_parents": {
-        "allowed": "Forsørgelse af op til 2 forældre eller bedsteforældre bosat i Singapore\nAlder 55+ med indkomst ≤ S$8.000 (eller handicappet; udgift ≥ S$2k hvis ikke samboende)",
-        "notAllowed": "Mere end 2 forsørgede eller forældre bosat i udlandet\nAt kræve samme forælder to gange uden deling"
+        "allowed": "Op til 2 forældre eller bedsteforældre bosat i Singapore\nAlder 55+ med indkomst på højst S$8.000, eller handicappet (ingen alders- eller indkomsttest)\nBor hos dig, eller du brugte S$2.000+ på dem",
+        "notAllowed": "Mere end 2 forsørgede, eller forældre bosat i udlandet\nDeling af en forælder uden aftale om fordelingen"
       },
       "sg_disabled_siblings": {
         "allowed": "Forsørgelse af handicappet søskende eller svoger/svigerinde bosat i Singapore\nSkal bruge mindst S$2.000, hvis de ikke bor hos dig",
-        "notAllowed": "Søskende bosat uden for Singapore\nFradrag når et andet familiemedlem allerede har krævet dem"
+        "notAllowed": "Søskende bosat uden for Singapore\nSøskende, som en anden allerede har krævet et andet fradrag for"
       },
       "sg_nsman": {
         "allowed": "Tildeles automatisk fra MINDEF-, SPF- eller SCDF-registre\nS$1.500-S$5.000 (selv) eller S$750 (SC-hustru/forælder)",
-        "notAllowed": "At kombinere NSman Selv med NSman Hustru- eller Forældrefradrag\nHustruer eller forældre uden singaporeansk statsborgerskab"
+        "notAllowed": "NSman-fradrag for hustru og forælder samtidigt (kun det højeste gælder)\nHustruer eller forældre uden singaporeansk statsborgerskab"
       },
       "sg_cpf_employee": {
         "allowed": "Obligatorisk medarbejder-CPF på ordinær & supplerende løn\nOp til det årlige lønloft på S$102.000 (automatisk med i AIS)",
@@ -338,12 +338,12 @@ export const TAX_COPY: Record<
         "notAllowed": "Indbetalinger foretaget efter 31. december\nInvesteringer købt inde i SRS (kun kontantindskuddet tæller)"
       },
       "sg_life_insurance": {
-        "allowed": "Livsforsikringspræmier på dig selv eller din ægtefælle\nKun når din obligatoriske CPF er under S$5.000",
-        "notAllowed": "Alle med S$5.000+ i obligatoriske CPF-bidrag\nRene syge-, rejse- eller ulykkesforsikringer"
+        "allowed": "Livsforsikringspræmier på dig eller din ægtefælle\nKun når din obligatoriske CPF er under S$5.000",
+        "notAllowed": "Alle med S$5.000+ i obligatoriske CPF-bidrag\nPolicer på dit barn, eller kun medicinsk dækning eller rejsedækning"
       },
       "sg_employment_expense": {
         "allowed": "Ikke-refunderede udgifter afholdt helt & udelukkende til arbejdet\nObligatoriske gebyrer til professionsforeninger & ekstra forbrugsudgifter ved hjemmearbejde",
-        "notAllowed": "Pendling, måltider, arbejdstøj eller fagforeningskontingent\nOpsætningsudgifter til udstyr eller arbejdsgiverrefunderede udgifter"
+        "notAllowed": "Pendling, måltider, arbejdstøj eller fagforeningskontingent\nBærbare computere, telefoner eller andet udstyr og refunderede udgifter"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15 % standardfradrag plus faktiske realkreditrenter\nEller faktisk ejendomsskat, brandforsikring, reparationer, mæglergebyrer & renter",
@@ -367,12 +367,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gaver & nedslag"
     },
     "sectionNotes": {
-      "spending": "Gem kvitteringer: tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.",
-      "statements": "Brug dine årsopgørelser eller lønsedler: ingen kvittering nødvendig.",
+      "spending": "Gem kvitteringer. Tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.",
+      "statements": "Brug dine årsopgørelser eller lønsedler. Ingen kvittering nødvendig.",
       "business": "Gem fakturaer og kvitteringer; private udgifter og anlægsinvesteringer tæller ikke.",
-      "adjustments": "Officielle kvitteringer kræves: sænker skattepligtig indkomst eller skat.",
+      "adjustments": "Officiel kvittering kræves. Sænker skattepligtig indkomst eller skat.",
       "sg_adjustments": "Godkendte IPC-donationer (250 % fradrag) og Parenthood Tax Rebate (PTR).",
-      "automatic": "Anvendt ud fra dine profilsvar: intet skal tilføjes."
+      "automatic": "Anvendt ud fra dine profilsvar. Intet at tilføje."
     },
     "groups": {
       "medical": "Medicinsk",
@@ -383,8 +383,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Alvorlig sygdom & fertilitetsbehandling\nNPRA-registrerede vaccinationer & tandpleje\nFuld helbredsundersøgelse, mental sundhed & indlæringsvanskeligheder hos børn",
-        "notAllowed": "Kosmetiske indgreb eller tandblegning\nAlmindelige lægebesøg ved let forkølelse\nHåndkøbstilskud eller vitaminer"
+        "allowed": "Alvorlig sygdom & fertilitetsbehandling (gifte par)\nNPRA-registrerede vaccinationer & tandpleje\nFulde helbredstjek, mental sundhed & indlæringsvanskeligheder hos børn",
+        "notAllowed": "Kosmetiske indgreb\nAlmindelige klinikbesøg ved lette forkølelser\nReceptfri kosttilskud eller vitaminer"
       },
       "epf_life": {
         "allowed": "Obligatoriske & frivillige EPF-bidrag\nPræmier på livsforsikring eller familie-takaful\nFrivillige EPF-indbetalinger under livsforsikringsloftet",
@@ -395,8 +395,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Ikke-godkendte institutioner eller hobbyklubber\nBøger, bærbare eller rejseudgifter til eksamen\nKursusgebyrer refunderet af arbejdsgiver"
       },
       "sports": {
-        "allowed": "Sportsudstyr, fitnessmedlemskaber & træning\nLeje af baner eller sportsfaciliteter\nStartgebyrer til licenserede konkurrencer (selv & familie)",
-        "notAllowed": "Hverdagssportstøj eller almindeligt tøj\nMotorsport, e-sport eller klubspisning\nIkke-licenserede sociale arrangementer"
+        "allowed": "Sportsudstyr, fitnessmedlemskaber & coaching\nLeje af baner eller sportsfaciliteter\nTilmeldingsgebyrer til licenserede konkurrencer (dig selv & familie)",
+        "notAllowed": "Sportstøj eller hverdagstøj\nMotoriserede tohjulede cykler (e-cykler)\nIkke-licenserede sociale arrangementer"
       },
       "parents": {
         "allowed": "Læge- & tandbehandling i Malaysia for forældre\nPlejer, plejehjem & udgifter til særlige behov\nFulde helbredstjek & vacciner",
@@ -485,7 +485,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Rechtmäßig verheirateter Ehepartner ohne Einkommen\nEhepartner bei gemeinsamer Veranlagung",
-        "notAllowed": "Ehepartner mit über RM4.000 Auslandseinkommen (außer bei Behinderung)\nUnverheiratete Partner oder getrennt veranlagter berufstätiger Ehepartner"
+        "notAllowed": "Ehepartner mit über RM4.000 Auslandseinkommen (außer bei Behinderung)\nUnverheiratete Partner oder Ehepartner mit getrennt veranlagtem Einkommen"
       },
       "alimony": {
         "allowed": "Zahlungen an eine Ex-Ehefrau aufgrund eines Gerichtsurteils\nZahlungen gemäß einer formellen Scheidungsvereinbarung",
@@ -520,8 +520,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Arbeitgeberanteil an SOCSO oder EIS\nSäumniszuschläge oder fremde Abzüge"
       },
       "lindung": {
-        "allowed": "Freiwillige Beiträge zu PERKESO LINDUNG 24 Jam\nFreiwillige Beiträge zum Programm LINDUNG Kendiri",
-        "notAllowed": "Reguläre SOCSO-Pflichtbeiträge (unter SOCSO & EIS angeben)\nPrivate Unfallversicherungen"
+        "allowed": "Freiwillige Beiträge zu PERKESO LINDUNG 24 Jam\nFreiwillige LINDUNG Kendiri in nicht verpflichtenden Sektoren",
+        "notAllowed": "Pflicht-SOCSO oder LINDUNG Kendiri (unter SOCSO & EIS angeben)\nPrivate Unfallversicherungen"
       },
       "sspn": {
         "allowed": "Jährliche Nettoeinzahlungen in SSPN für dein Kind\nAbhebungen für die Hochschulbildung werden nicht abgezogen",
@@ -532,16 +532,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Normale Arztbesuche bei leichten Erkrankungen\nVitamine, Nahrungsergänzungsmittel oder Schönheits-OPs\nBereits von Versicherung oder Arbeitgeber erstattete Beträge"
       },
       "fertility": {
-        "allowed": "IVF, IUI und fachärztliche Kinderwunschberatungen\nBehandlungen für dich oder deinen rechtmäßig verheirateten Ehepartner",
-        "notAllowed": "Behandlungen für unverheiratete Personen\nNicht belegte Präparate oder nicht-medizinische Mittel\nErstattete Behandlungskosten"
+        "allowed": "IVF, IUI und Kinderwunsch-Fachberatung\nBehandlung für dich oder deinen Ehepartner (nur Ehepaare)",
+        "notAllowed": "Behandlung, wenn du unverheiratet bist\nUnbewiesene Nahrungsergänzungsmittel oder nicht-medizinische Mittel\nErstattete Behandlungskosten"
       },
       "vaccination": {
         "allowed": "NPRA-registrierte Impfstoffe (Grippe, HPV, Hepatitis, Pneumokokken)\nImpfungen für dich, deinen Ehepartner oder dein Kind",
         "notAllowed": "Nicht registrierte Impfstoffe oder andere Injektionen\nImpfungen für Eltern (unter Vorsorge für Eltern angeben)"
       },
       "dental": {
-        "allowed": "Zahnkontrollen, Zahnsteinentfernung & Politur\nFüllungen, Extraktionen, Wurzelbehandlungen & Zahnspangen beim zugelassenen Zahnarzt",
-        "notAllowed": "Kosmetisches Bleaching, Veneers oder ästhetisches Bonding\nZahnbürsten, Zahnpasta oder Zahnsets für zu Hause"
+        "allowed": "Zahnvorsorge, Zahnsteinentfernung & Politur\nFüllungen, Zahnentfernungen, Wurzelbehandlungen, Zahnersatz & Zahnspangen durch registrierte Zahnärzte",
+        "notAllowed": "Zahnbürsten, Zahnpasta oder Zahnpflege-Sets für zu Hause\nVon Versicherung oder Arbeitgeber erstattete Beträge"
       },
       "checkup": {
         "allowed": "Komplette medizinische Check-ups & Blut- oder Krankheits-Screenings\nSelbsttest-Kits & psychologische Beratungen bei zugelassenen Fachkräften",
@@ -568,7 +568,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Behandlung außerhalb Malaysias oder ohne ärztliche Bescheinigung\nAllgemeine Lebenshaltungskosten, Zuwendungen oder Nahrungsergänzungsmittel"
       },
       "parents_medical_2027": {
-        "allowed": "Medizinische, zahnärztliche & besondere Pflege in Malaysia (ärztlich bescheinigt)\nPflegekraft- oder Pflegeheimkosten (ab YA2027 kein ärztliches Attest nötig)",
+        "allowed": "Medizinische, zahnärztliche & besondere Pflege in Malaysia (ärztlich bescheinigt)\nKosten für Pflegekraft oder Pflegeheim mit Belegen (kein Arztbrief nötig)",
         "notAllowed": "Behandlung oder Pflege außerhalb Malaysias\nAllgemeine Lebenshaltungskosten, Zuwendungen oder Nahrungsergänzungsmittel"
       },
       "parents_checkup": {
@@ -600,16 +600,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Reguläres Schulgeld (Kinderbetreuung für TASKA/TADIKA nutzen)\nVom Arbeitgeber bezahlte Schulungen oder Privatunterricht ohne Beleg"
       },
       "lifestyle": {
-        "allowed": "Bücher, E-Books, Fachzeitschriften & Magazine\nPrivates Smartphone, Computer oder Tablet\nHeim-Internet auf deinen Namen & Weiterbildungskurse",
-        "notAllowed": "Geräte für geschäftliche Nutzung oder Weiterverkauf\nStreaming-Apps (Netflix, Spotify) & Gaming\nHandyhüllen, Zubehör, Reparaturen oder Garantien"
+        "allowed": "Bücher, E-Books, Fachzeitschriften, Magazine & Zeitungen\nPrivates Handy, Computer oder Tablet\nInternetrechnung auf deinen Namen & Weiterbildungskurse",
+        "notAllowed": "Geräte für geschäftliche Zwecke\nStreaming-Apps (Netflix, Spotify) & Gaming\nZubehör, Reparaturen oder Garantieverlängerungen"
       },
       "lifestyle_2027": {
         "allowed": "Bücher, privates Smartphone, Computer oder Tablet & Heim-Internet\nKI-App-Abos auf deinen Namen\nHaustieradoption aus zugelassenem Tierheim, Tierarzt-Impfungen & Kastration",
         "notAllowed": "Geschäftsgeräte, Zubehör oder Reparaturen\nStreaming- & Unterhaltungsabos\nTierfutter, Pflege, Spielzeug oder Kauf beim Züchter"
       },
       "sports": {
-        "allowed": "Sportausrüstung, Fitnessstudio-Mitgliedschaften & Sporttraining\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)",
-        "notAllowed": "Freizeit-Sportkleidung, Bademode oder Alltagssneaker\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Spaßläufe oder Events"
+        "allowed": "Sportgeräte, Fitnessstudio-Mitgliedschaften & Sporttraining\nMiete von Plätzen oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)",
+        "notAllowed": "Sportkleidung, Badebekleidung oder Alltags-Sneaker\nMotorisierte Zweiräder (E-Bikes)\nNicht lizenzierte Fun-Runs oder Veranstaltungen"
       },
       "sports_shoes": {
         "allowed": "Laufschuhe, Hallenschuhe & spezielle Sportschuhe\nFür dich, deinen Ehepartner oder dein Kind",
@@ -628,8 +628,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Gewerbliche E-Auto-Ladegeräte & CCTV\nSolaranlagen, Klimaanlagen oder normale Haushaltsgeräte"
       },
       "home_loan_interest": {
-        "allowed": "Hypothekenzinsen für das erste Eigenheim (Kaufvertrag/SPA 2025-2027)\nMalaysische Staatsbürger, die selbst darin wohnen (3 Jahre in Folge)",
-        "notAllowed": "Tilgungsraten, Stempelsteuer oder Anwaltsgebühren\nZweitwohnsitze, Anlageimmobilien oder vermietete Immobilien"
+        "allowed": "Zinsen für dein erstes Eigenheim (SPA unterzeichnet 2025-2027)\n3 Jahre in Folge ab dem ersten Jahr mit Zinszahlung",
+        "notAllowed": "Tilgungsraten, Stempelsteuer oder Rechtskosten\nZweitwohnungen oder zur Einkommenserzielung vermietete Immobilien"
       },
       "business_income": {
         "allowed": "Verkäufe, Freelance-Rechnungen, Beratungshonorare & Provisionen\nAlle im Jahr erzielten Brutto-Geschäftseinnahmen",
@@ -664,16 +664,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Nichtansässige oder rein passive Einkünfte (Miete, Zinsen)\nBeträge über deinem tatsächlichen Netto-Erwerbseinkommen"
       },
       "sg_spouse": {
-        "allowed": "Rechtmäßig verheirateter Ehepartner, der bei dir lebt oder von dir unterhalten wird\nJahreseinkommen des Ehepartners höchstens S$8.000",
-        "notAllowed": "Ehepartner mit Jahreseinkommen über S$8.000\nLebensgefährten oder ehemalige Ehepartner"
+        "allowed": "Rechtmäßig verheirateter Ehepartner, der mit dir lebt oder von dir unterhalten wird\nEinkommen des Ehepartners im Vorjahr von S$8.000 oder weniger",
+        "notAllowed": "Ehepartner mit über S$8.000 Einkommen, einschließlich Auslandseinkommen\nGeschiedene Ehepartner, auch wenn du Unterhalt zahlst"
       },
       "sg_spouse_disabled": {
         "allowed": "Rechtmäßig verheirateter Ehepartner mit körperlicher oder geistiger Behinderung\nKeine Einkommensgrenze für den Ehepartner",
-        "notAllowed": "Unverheiratete Partner oder gleichzeitiger regulärer Ehepartner-Freibetrag"
+        "notAllowed": "Geschiedene Ehepartner oder unverheiratete Partner\nGleichzeitiger Antrag auf den regulären Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Unverheiratetes Kind unter 16 oder im Vollzeitstudium (Einkommen ≤ S$8.000)\nHöherer Satz von S$7.500 für unverheiratetes Kind mit Behinderung",
-        "notAllowed": "Verheiratete Kinder oder berufstätige Kinder mit Einkommen über S$8.000\nÜber S$50.000 pro Kind zusammen mit WMCR"
+        "allowed": "Unverheiratetes Kind unter 16 oder im Vollzeitstudium (Einkommen ≤ S$8.000)\nUnverheiratetes Kind mit Behinderung: S$7.500, keine Alters- oder Einkommensgrenze",
+        "notAllowed": "Verheiratete Kinder oder berechtigte Kinder mit Einkommen über S$8.000\nÜber S$50.000 pro Kind zusammen mit WMCR"
       },
       "sg_wmcr": {
         "allowed": "Verheiratete, geschiedene oder verwitwete berufstätige Mütter\nFestbetrag S$8k / S$10k / S$12k für Kinder mit Singapur-Staatsbürgerschaft ab Jahrgang 2024",
@@ -692,16 +692,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Betreuungsperson im Ausland oder mit Einkommen über S$8.000\nAnspruch für mehr als eine Betreuungsperson oder ein Nicht-SC-Kind"
       },
       "sg_parents": {
-        "allowed": "Unterstützung von bis zu 2 in Singapur lebenden Eltern oder Großeltern\nAlter 55+ mit Einkommen ≤ S$8.000 (oder behindert; ≥ S$2k Ausgaben bei getrenntem Wohnen)",
-        "notAllowed": "Mehr als 2 Angehörige oder im Ausland lebende Eltern\nDoppelte Geltendmachung desselben Elternteils ohne Aufteilung"
+        "allowed": "Bis zu 2 in Singapur lebende Eltern oder Großeltern\nAb 55 mit Einkommen von S$8.000 oder weniger, oder behindert (keine Alters- oder Einkommensprüfung)\nLeben mit dir zusammen, oder du gibst S$2.000+ für sie aus",
+        "notAllowed": "Mehr als 2 Angehörige oder im Ausland lebende Eltern\nEinen Elternteil ohne Einigung über die Aufteilung gemeinsam geltend machen"
       },
       "sg_disabled_siblings": {
-        "allowed": "Unterstützung eines in Singapur lebenden Geschwisters oder Schwagers/Schwägerin mit Behinderung\nMindestens S$2.000 Ausgaben erforderlich, wenn nicht im selben Haushalt",
-        "notAllowed": "Geschwister mit Wohnsitz außerhalb Singapurs\nGeltendmachung, wenn ein anderes Familienmitglied sie bereits angegeben hat"
+        "allowed": "Unterstützung eines behinderten Geschwisters oder Schwagers/einer Schwägerin in Singapur\nMindestens S$2.000 Ausgaben, wenn sie nicht bei dir wohnen",
+        "notAllowed": "Geschwister außerhalb Singapurs\nGeschwister, für die jemand anderes bereits einen anderen Freibetrag geltend macht"
       },
       "sg_nsman": {
         "allowed": "Automatisch anhand von MINDEF-, SPF- oder SCDF-Daten gewährt\nS$1.500-S$5.000 (selbst) oder S$750 (SC-Ehefrau/Elternteil)",
-        "notAllowed": "Kombination von NSman-Selbst- mit NSman-Ehefrau- oder Eltern-Freibetrag\nEhefrauen oder Eltern ohne Singapur-Staatsbürgerschaft"
+        "notAllowed": "NSman-Freibetrag für Ehefrau und Elternteil zugleich (nur der höhere gilt)\nEhefrauen oder Eltern ohne Singapur-Staatsbürgerschaft"
       },
       "sg_cpf_employee": {
         "allowed": "Pflicht-Arbeitnehmer-CPF auf reguläres & zusätzliches Gehalt\nBis zur Jahresgehaltsgrenze von S$102.000 (automatisch über AIS erfasst)",
@@ -725,11 +725,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Lebensversicherungsprämien für dich oder deinen Ehepartner\nNur wenn deine Pflicht-CPF-Beiträge unter S$5.000 liegen",
-        "notAllowed": "Personen mit S$5.000+ an Pflicht-CPF-Beiträgen\nReine Kranken-, Reise- oder Unfallversicherungen"
+        "notAllowed": "Alle mit Pflicht-CPF-Beiträgen ab S$5.000\nPolicen für dein Kind oder reine Kranken- oder Reiseversicherungen"
       },
       "sg_employment_expense": {
-        "allowed": "Nicht erstattete Kosten ausschließlich & vollständig für die Arbeit\nPflichtbeiträge zu Berufsverbänden & zusätzliche Homeoffice-Nebenkosten",
-        "notAllowed": "Arbeitsweg, Mahlzeiten, Arbeitskleidung oder Gewerkschaftsbeiträge\nEinrichtungskosten für Ausstattung oder vom Arbeitgeber erstattete Ausgaben"
+        "allowed": "Nicht erstattete Kosten, ausschließlich und vollständig für die Arbeit\nPflichtbeiträge an Berufsverbände & zusätzliche Nebenkosten im Homeoffice",
+        "notAllowed": "Pendeln, Mahlzeiten, Arbeitskleidung oder Gewerkschaftsbeiträge\nLaptops, Handys oder andere Geräte sowie erstattete Kosten"
       },
       "sg_rental_expense": {
         "allowed": "Pauschaler IRAS-Abzug von 15 % plus tatsächliche Hypothekenzinsen\nOder tatsächliche Grundsteuer, Feuerversicherung, Reparaturen, Maklergebühren & Zinsen",
@@ -753,12 +753,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Spenden & Steuerrabatte"
     },
     "sectionNotes": {
-      "spending": "Belege aufbewahren: tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.",
-      "statements": "Nutze Jahresabrechnungen oder Gehaltszettel: keine Belege nötig.",
+      "spending": "Belege aufbewahren. Tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.",
+      "statements": "Nutze deine Jahresabrechnungen oder Gehaltszettel. Kein Beleg nötig.",
       "business": "Rechnungen und Belege aufbewahren; Privat- und Kapitalausgaben zählen nicht.",
-      "adjustments": "Offizielle Belege erforderlich: mindert das steuerpflichtige Einkommen oder die Steuer.",
+      "adjustments": "Offizieller Beleg erforderlich. Mindert das steuerpflichtige Einkommen oder die Steuer.",
       "sg_adjustments": "Anerkannte IPC-Spenden (250 % Abzug) und Parenthood Tax Rebate (PTR).",
-      "automatic": "Wird aus deinen Profilangaben angewendet: nichts hinzuzufügen."
+      "automatic": "Wird aus deinen Profilangaben übernommen. Nichts hinzuzufügen."
     },
     "groups": {
       "medical": "Medizin",
@@ -769,8 +769,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Schwere Krankheiten & Kinderwunschbehandlungen\nNPRA-registrierte Impfungen & Zahnbehandlungen\nKomplett-Check-ups, psychische Gesundheit & Lernstörungen bei Kindern",
-        "notAllowed": "Kosmetische Eingriffe oder Zahnaufhellung\nNormale Arztbesuche bei leichten Erkältungen\nRezeptfreie Nahrungsergänzungsmittel oder Vitamine"
+        "allowed": "Schwere Krankheiten & Kinderwunschbehandlungen (Ehepaare)\nNPRA-registrierte Impfungen & Zahnbehandlungen\nKomplett-Check-ups, psychische Gesundheit & Lernstörungen bei Kindern",
+        "notAllowed": "Kosmetische Eingriffe\nRoutinebesuche in der Praxis bei leichten Erkältungen\nRezeptfreie Nahrungsergänzungsmittel oder Vitamine"
       },
       "epf_life": {
         "allowed": "Pflicht- und freiwillige EPF-Beiträge\nLebensversicherungs- oder Familien-Takaful-Prämien\nFreiwillige EPF-Einzahlungen im Rahmen des Lebensversicherungslimits",
@@ -781,8 +781,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Nicht anerkannte Einrichtungen oder Hobbyvereine\nBücher, Laptops oder Prüfungsreisekosten\nVom Arbeitgeber erstattete Kursgebühren"
       },
       "sports": {
-        "allowed": "Sportausrüstung, Fitnessstudio-Mitgliedschaften & Coaching\nMiete für Sportplätze oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)",
-        "notAllowed": "Freizeit-Sportkleidung oder Alltagskleidung\nMotorsport, E-Sports oder Club-Gastronomie\nNicht lizenzierte Freizeitveranstaltungen"
+        "allowed": "Sportgeräte, Fitnessstudio-Mitgliedschaften & Training\nMiete von Plätzen oder Sportanlagen\nStartgebühren für lizenzierte Wettkämpfe (selbst & Familie)",
+        "notAllowed": "Sportkleidung oder Alltagskleidung\nMotorisierte Zweiräder (E-Bikes)\nNicht lizenzierte gesellige Veranstaltungen"
       },
       "parents": {
         "allowed": "Medizinische & zahnärztliche Behandlung der Eltern in Malaysia\nPflegekraft, Pflegeheim & Kosten für besonderen Pflegebedarf\nKomplette Vorsorgeuntersuchungen & Impfungen",
@@ -871,7 +871,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Legally married spouse with no income\nSpouse when filing under joint assessment",
-        "notAllowed": "Spouse earning over RM4,000 abroad (unless disabled)\nUnmarried partners or separate working spouse"
+        "notAllowed": "Spouse earning over RM4,000 abroad (unless disabled)\nUnmarried partners, or a spouse with income assessed separately"
       },
       "alimony": {
         "allowed": "Payments to a former wife under a court order\nPayments under a formal divorce agreement",
@@ -906,8 +906,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Employer’s SOCSO or EIS share\nLate-payment penalties or unrelated deductions"
       },
       "lindung": {
-        "allowed": "Voluntary PERKESO LINDUNG 24 Jam contributions\nVoluntary LINDUNG Kendiri scheme contributions",
-        "notAllowed": "Standard mandatory SOCSO (claim under SOCSO & EIS)\nPrivate personal accident policies"
+        "allowed": "Voluntary PERKESO LINDUNG 24 Jam contributions\nVoluntary LINDUNG Kendiri in non-mandatory sectors",
+        "notAllowed": "Mandatory SOCSO or LINDUNG Kendiri (claim under SOCSO & EIS)\nPrivate personal accident policies"
       },
       "sspn": {
         "allowed": "Net annual deposits into SSPN for your child\nWithdrawals for higher education are not deducted",
@@ -918,16 +918,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Routine clinic visits for minor illnesses\nVitamins, supplements or cosmetic surgery\nAmounts already reimbursed by insurance or employer"
       },
       "fertility": {
-        "allowed": "IVF, IUI and specialist fertility consultations\nTreatments for you or your legally married spouse",
-        "notAllowed": "Treatments for unmarried individuals\nUnproven supplements or non-medical remedies\nReimbursed medical costs"
+        "allowed": "IVF, IUI and specialist fertility consultations\nTreatment for you or your spouse (married couples only)",
+        "notAllowed": "Treatment if you are unmarried\nUnproven supplements or non-medical remedies\nReimbursed medical costs"
       },
       "vaccination": {
         "allowed": "NPRA-registered vaccines (flu, HPV, hepatitis, pneumococcal)\nVaccines for you, your spouse or your child",
         "notAllowed": "Unregistered vaccines or non-vaccine shots\nVaccines paid for parents (use Parents’ check-ups)"
       },
       "dental": {
-        "allowed": "Dental check-ups, scaling & polishing\nFillings, extractions, root canals & braces by a registered dentist",
-        "notAllowed": "Cosmetic whitening, veneers or aesthetic bonding\nToothbrushes, toothpaste or home dental kits"
+        "allowed": "Dental check-ups, scaling & polishing\nFillings, extractions, root canals, dentures & braces by a registered dentist",
+        "notAllowed": "Toothbrushes, toothpaste or home dental kits\nAmounts reimbursed by insurance or your employer"
       },
       "checkup": {
         "allowed": "Complete medical check-ups & blood or disease screening\nSelf-test kits & mental health consultations with licensed specialists",
@@ -954,7 +954,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Treatment outside Malaysia or without doctor certification\nGeneral living costs, allowances or supplements"
       },
       "parents_medical_2027": {
-        "allowed": "Medical, dental & special-needs care in Malaysia (doctor-certified)\nCarer or nursing home costs (no doctor’s letter needed from YA2027)",
+        "allowed": "Medical, dental & special-needs care in Malaysia (doctor-certified)\nCarer or nursing home costs with receipts (no doctor’s letter needed)",
         "notAllowed": "Treatment or care outside Malaysia\nGeneral living expenses, allowances or supplements"
       },
       "parents_checkup": {
@@ -986,8 +986,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Regular school fees (use Childcare for TASKA/TADIKA)\nEmployer-paid training or unreceipted private lessons"
       },
       "lifestyle": {
-        "allowed": "Books, e-books, journals & magazines\nPersonal phone, computer or tablet\nHome internet bill in your name & self-improvement courses",
-        "notAllowed": "Devices used for business or resale\nStreaming apps (Netflix, Spotify) & gaming\nPhone cases, accessories, repairs or warranties"
+        "allowed": "Books, e-books, journals, magazines & newspapers\nPersonal phone, computer or tablet\nInternet bill in your name & self-improvement courses",
+        "notAllowed": "Devices used for business\nStreaming apps (Netflix, Spotify) & gaming\nAccessories, repairs or extended warranties"
       },
       "lifestyle_2027": {
         "allowed": "Books, personal phone, computer or tablet & home internet\nAI app subscriptions in your name\nLicensed shelter pet adoption, vet vaccines & neutering",
@@ -995,7 +995,7 @@ export const TAX_COPY: Record<
       },
       "sports": {
         "allowed": "Sports equipment, gym memberships & sports training\nCourt or sports facility rentals\nEntry fees for licensed competitions (self & family)",
-        "notAllowed": "Casual sportswear, swimwear or everyday sneakers\nMotorised sports, e-sports or social club dining\nNon-licensed fun runs or events"
+        "notAllowed": "Sportswear, swimwear or everyday sneakers\nMotorised two-wheel bicycles (e-bikes)\nNon-licensed fun runs or events"
       },
       "sports_shoes": {
         "allowed": "Running shoes, court shoes & dedicated sports footwear\nFor yourself, your spouse or your child",
@@ -1014,8 +1014,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Commercial or business-use EV chargers & CCTV\nSolar panels, air-conditioners or regular appliances"
       },
       "home_loan_interest": {
-        "allowed": "Housing loan interest on your first home (SPA signed 2025-2027)\nMalaysian citizens living in the property (3 consecutive years)",
-        "notAllowed": "Loan principal repayments, stamp duty or legal fees\nSecond homes, investment properties or rented-out homes"
+        "allowed": "Interest on your first home loan (SPA signed 2025-2027)\nFor 3 years in a row from the first year you pay interest",
+        "notAllowed": "Loan principal repayments, stamp duty or legal fees\nSecond homes, or a home rented out for income"
       },
       "business_income": {
         "allowed": "Sales, freelance invoices, consulting fees & commissions\nAll gross business revenue earned in the year",
@@ -1050,16 +1050,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Non-residents or passive-only income (rental, interest)\nAmounts above your actual net earned income"
       },
       "sg_spouse": {
-        "allowed": "Legally married spouse living with or supported by you\nSpouse’s annual income of S$8,000 or less",
-        "notAllowed": "Spouse earning over S$8,000 in the year\nCommon-law partners or former spouses"
+        "allowed": "Legally married spouse living with or supported by you\nSpouse’s previous-year income of S$8,000 or less",
+        "notAllowed": "Spouse earning over S$8,000, foreign income included\nDivorced spouses, even if you pay alimony"
       },
       "sg_spouse_disabled": {
         "allowed": "Legally married spouse with a physical or mental disability\nNo spouse income limit applies",
-        "notAllowed": "Unmarried partners or claiming regular spouse relief too"
+        "notAllowed": "Divorced spouses or unmarried partners\nClaiming regular Spouse Relief as well"
       },
       "sg_children": {
-        "allowed": "Unmarried child under 16 or studying full-time (income ≤ S$8,000)\nHigher S$7,500 tier for an unmarried disabled child",
-        "notAllowed": "Married children or working children earning over S$8,000\nExceeding S$50,000 per child combined with WMCR"
+        "allowed": "Unmarried child under 16 or studying full-time (income ≤ S$8,000)\nUnmarried disabled child: S$7,500, no age or income limit",
+        "notAllowed": "Married children, or a qualifying child earning over S$8,000\nOver S$50,000 per child together with WMCR"
       },
       "sg_wmcr": {
         "allowed": "Married, divorced or widowed working mothers\nFixed S$8k / S$10k / S$12k for Singapore Citizen children born from 2024",
@@ -1078,16 +1078,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Caregiver living abroad or earning over S$8,000\nClaiming for more than one caregiver or non-SC child"
       },
       "sg_parents": {
-        "allowed": "Supporting up to 2 parents or grandparents living in Singapore\nAged 55+ with income ≤ S$8,000 (or disabled; spend ≥ S$2k if not staying)",
-        "notAllowed": "More than 2 dependants or parents living overseas\nClaiming the same parent twice without sharing"
+        "allowed": "Up to 2 parents or grandparents living in Singapore\nAged 55+ earning S$8,000 or less, or disabled (no age or income test)\nLiving with you, or you spent S$2,000+ on them",
+        "notAllowed": "More than 2 dependants, or parents living overseas\nSharing a parent without agreeing on the split"
       },
       "sg_disabled_siblings": {
         "allowed": "Supporting a disabled sibling or sibling-in-law living in Singapore\nMust spend at least S$2,000 if they do not live with you",
-        "notAllowed": "Siblings living outside Singapore\nClaiming when another family member already claimed them"
+        "notAllowed": "Siblings living outside Singapore\nA sibling someone else already claims another relief for"
       },
       "sg_nsman": {
         "allowed": "Automatically granted from MINDEF, SPF or SCDF records\nS$1,500-S$5,000 (Self) or S$750 (SC Wife/Parent)",
-        "notAllowed": "Stacking NSman Self with NSman Wife or Parent relief\nNon-Singapore Citizen wives or parents"
+        "notAllowed": "Both NSman Wife and Parent relief (only the higher applies)\nNon-Singapore Citizen wives or parents"
       },
       "sg_cpf_employee": {
         "allowed": "Compulsory employee CPF on Ordinary & Additional Wages\nUp to the S$102,000 annual wage ceiling (auto-included on AIS)",
@@ -1111,11 +1111,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Life insurance premiums on yourself or your spouse\nOnly when your compulsory CPF is under S$5,000",
-        "notAllowed": "Anyone with S$5,000+ in compulsory CPF contributions\nMedical, travel or accident-only policies"
+        "notAllowed": "Anyone with S$5,000+ in compulsory CPF contributions\nPolicies on your child, or medical or travel-only cover"
       },
       "sg_employment_expense": {
         "allowed": "Unreimbursed costs wholly & exclusively for work\nMandatory professional body fees & extra WFH utilities",
-        "notAllowed": "Commuting to work, meals, work attire or union fees\nEquipment setup costs or employer-reimbursed expenses"
+        "notAllowed": "Commuting, meals, work attire or union fees\nLaptops, phones or other equipment, and reimbursed costs"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15% deemed expenses plus actual mortgage interest\nOr actual property tax, fire insurance, repairs, agent fees & interest",
@@ -1139,12 +1139,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donations & rebates"
     },
     "sectionNotes": {
-      "spending": "Keep receipts: tap a relief to see what counts and what doesn’t.",
-      "statements": "Use your annual statements or payslips: no receipt needed.",
+      "spending": "Keep receipts. Tap a relief to see what counts and what doesn’t.",
+      "statements": "Use your annual statements or payslips. No receipt needed.",
       "business": "Keep invoices and receipts; private and capital spending don’t count.",
-      "adjustments": "Official receipts required: reduces chargeable income or tax.",
+      "adjustments": "Needs an official receipt. Reduces your chargeable income or tax.",
       "sg_adjustments": "Approved IPC donations (250% deduction) and Parenthood Tax Rebate.",
-      "automatic": "Applied from your profile answers: nothing to add."
+      "automatic": "Applied from your profile answers. Nothing to add."
     },
     "groups": {
       "medical": "Medical",
@@ -1155,8 +1155,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Serious illness & fertility treatment\nNPRA-registered vaccinations & dental care\nFull check-ups, mental health & child learning disability",
-        "notAllowed": "Cosmetic procedures or teeth whitening\nRoutine clinic visits for minor colds\nOver-the-counter supplements or vitamins"
+        "allowed": "Serious illness & fertility treatment (married couples)\nNPRA-registered vaccinations & dental care\nFull check-ups, mental health & child learning disability",
+        "notAllowed": "Cosmetic procedures\nRoutine clinic visits for minor colds\nOver-the-counter supplements or vitamins"
       },
       "epf_life": {
         "allowed": "Mandatory & voluntary EPF contributions\nLife insurance or family takaful premiums\nVoluntary EPF top-ups under life insurance limit",
@@ -1168,7 +1168,7 @@ export const TAX_COPY: Record<
       },
       "sports": {
         "allowed": "Sports gear, gym memberships & coaching\nCourt or sports facility rentals\nLicensed competition entry fees (self & family)",
-        "notAllowed": "Casual sportswear or everyday attire\nMotorised sports, e-sports or club dining\nNon-licensed social events"
+        "notAllowed": "Sportswear or everyday attire\nMotorised two-wheel bicycles (e-bikes)\nNon-licensed social events"
       },
       "parents": {
         "allowed": "Medical & dental care in Malaysia for parents\nCarer, nursing home & special-needs costs\nComplete medical check-ups & vaccines",
@@ -1257,7 +1257,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Cónyuge legalmente casado sin ingresos\nCónyuge en declaración conjunta",
-        "notAllowed": "Cónyuge con más de RM4,000 de ingresos en el extranjero (salvo discapacidad)\nParejas no casadas o cónyuge trabajador en declaración separada"
+        "notAllowed": "Cónyuge con más de RM4,000 de ingresos en el extranjero (salvo discapacidad)\nParejas no casadas, o cónyuge con ingresos tributados por separado"
       },
       "alimony": {
         "allowed": "Pagos a una exesposa por orden judicial\nPagos según un acuerdo formal de divorcio",
@@ -1292,8 +1292,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Parte del empleador de SOCSO o EIS\nRecargos por mora o deducciones no relacionadas"
       },
       "lindung": {
-        "allowed": "Aportaciones voluntarias a PERKESO LINDUNG 24 Jam\nAportaciones voluntarias al plan LINDUNG Kendiri",
-        "notAllowed": "SOCSO obligatorio estándar (decláralo en SOCSO y EIS)\nPólizas privadas de accidentes personales"
+        "allowed": "Cotizaciones voluntarias a PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri voluntario en sectores no obligatorios",
+        "notAllowed": "SOCSO obligatorio o LINDUNG Kendiri (declara en SOCSO y EIS)\nSeguros privados de accidentes personales"
       },
       "sspn": {
         "allowed": "Depósitos anuales netos en SSPN para tu hijo\nLos retiros para educación superior no se descuentan",
@@ -1304,16 +1304,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Consultas rutinarias por dolencias leves\nVitaminas, suplementos o cirugía estética\nImportes ya reembolsados por seguro o empleador"
       },
       "fertility": {
-        "allowed": "FIV (IVF), IUI y consultas especializadas de fertilidad\nTratamientos para ti o tu cónyuge legalmente casado",
-        "notAllowed": "Tratamientos para personas no casadas\nSuplementos sin respaldo o remedios no médicos\nGastos médicos reembolsados"
+        "allowed": "FIV, IIU y consultas con especialistas en fertilidad\nTratamiento para ti o tu cónyuge (solo parejas casadas)",
+        "notAllowed": "Tratamiento si no estás casado\nSuplementos sin eficacia probada o remedios no médicos\nGastos médicos reembolsados"
       },
       "vaccination": {
         "allowed": "Vacunas registradas en NPRA (gripe, VPH/HPV, hepatitis, neumococo)\nVacunas para ti, tu cónyuge o tu hijo",
         "notAllowed": "Vacunas no registradas o inyecciones no vacunales\nVacunas pagadas para padres (usa Chequeos y vacunas de tus padres)"
       },
       "dental": {
-        "allowed": "Revisiones dentales, limpieza y pulido\nEmpastes, extracciones, endodoncias y ortodoncia por dentista colegiado",
-        "notAllowed": "Blanqueamiento estético, carillas o estética dental\nCepillos, pasta dental o kits caseros"
+        "allowed": "Revisiones dentales, limpieza y pulido\nEmpastes, extracciones, endodoncias, prótesis y ortodoncia por un dentista registrado",
+        "notAllowed": "Cepillos de dientes, pasta dental o kits dentales caseros\nImportes reembolsados por el seguro o tu empresa"
       },
       "checkup": {
         "allowed": "Chequeos médicos completos y análisis o cribados de enfermedades\nPruebas de autodiagnóstico y consultas de salud mental con especialistas titulados",
@@ -1340,7 +1340,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Tratamientos fuera de Malasia o sin certificado médico\nGastos generales de manutención, mesadas o suplementos"
       },
       "parents_medical_2027": {
-        "allowed": "Atención médica, dental y de necesidades especiales en Malasia (con certificado médico)\nCostes de cuidador o residencia (sin carta médica desde YA2027)",
+        "allowed": "Atención médica, dental y de necesidades especiales en Malasia (con certificado médico)\nCostes de cuidador o residencia con recibos (no hace falta carta médica)",
         "notAllowed": "Tratamientos o cuidados fuera de Malasia\nGastos generales de manutención, mesadas o suplementos"
       },
       "parents_checkup": {
@@ -1372,16 +1372,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Cuotas escolares ordinarias (usa Cuidado infantil para TASKA/TADIKA)\nFormación pagada por el empleador o clases particulares sin recibo"
       },
       "lifestyle": {
-        "allowed": "Libros, libros electrónicos, revistas y publicaciones\nTeléfono, ordenador o tableta personales\nInternet en casa a tu nombre y cursos de superación personal",
-        "notAllowed": "Dispositivos de uso empresarial o para reventa\nApps de streaming (Netflix, Spotify) y videojuegos\nFundas, accesorios, reparaciones o garantías"
+        "allowed": "Libros, e-books, revistas especializadas, revistas y periódicos\nTeléfono, ordenador o tableta personal\nFactura de internet a tu nombre y cursos de desarrollo personal",
+        "notAllowed": "Dispositivos usados para el negocio\nApps de streaming (Netflix, Spotify) y videojuegos\nAccesorios, reparaciones o garantías ampliadas"
       },
       "lifestyle_2027": {
         "allowed": "Libros, teléfono, ordenador o tableta personales e internet en casa\nSuscripciones de apps de IA a tu nombre\nAdopción de mascotas en refugios con licencia, vacunas y esterilización",
         "notAllowed": "Dispositivos de empresa, accesorios o reparaciones\nSuscripciones de streaming y entretenimiento\nComida, peluquería, juguetes o compra de mascotas a criadores"
       },
       "sports": {
-        "allowed": "Equipamiento deportivo, gimnasios y entrenamiento deportivo\nAlquiler de pistas o instalaciones deportivas\nInscripciones a competiciones con licencia (propio y familia)",
-        "notAllowed": "Ropa deportiva casual, bañadores o zapatillas de diario\nDeportes de motor, e-sports o comidas en clubes sociales\nCarreras recreativas o eventos sin licencia"
+        "allowed": "Equipamiento deportivo, cuotas de gimnasio y entrenamiento deportivo\nAlquiler de pistas o instalaciones deportivas\nInscripción en competiciones con licencia (tú y tu familia)",
+        "notAllowed": "Ropa deportiva, bañadores o zapatillas de diario\nBicicletas motorizadas de dos ruedas (e-bikes)\nCarreras populares o eventos sin licencia"
       },
       "sports_shoes": {
         "allowed": "Zapatillas de running, de pista y calzado deportivo específico\nPara ti, tu cónyuge o tu hijo",
@@ -1400,8 +1400,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Cargadores EV y CCTV de uso comercial o empresarial\nPaneles solares, aires acondicionados o electrodomésticos comunes"
       },
       "home_loan_interest": {
-        "allowed": "Intereses hipotecarios de tu primera vivienda (SPA firmado en 2025-2027)\nCiudadanos malasios que residen en la vivienda (3 años seguidos)",
-        "notAllowed": "Amortización de capital, impuesto de timbre o gastos legales\nSegundas viviendas, propiedades de inversión o alquiladas"
+        "allowed": "Intereses hipotecarios de tu primera vivienda (SPA firmado en 2025-2027)\n3 años seguidos desde el primer año en que pagas intereses",
+        "notAllowed": "Amortización del capital, impuesto de timbre o gastos legales\nSegundas viviendas, o una vivienda alquilada para obtener ingresos"
       },
       "business_income": {
         "allowed": "Ventas, facturas freelance, honorarios de consultoría y comisiones\nTodos los ingresos brutos del negocio obtenidos en el año",
@@ -1436,16 +1436,16 @@ export const TAX_COPY: Record<
         "notAllowed": "No residentes o ingresos solo pasivos (alquileres, intereses)\nImportes que superen tu ingreso laboral neto real"
       },
       "sg_spouse": {
-        "allowed": "Cónyuge legalmente casado que vive contigo o depende de ti\nIngresos anuales del cónyuge de S$8,000 o menos",
-        "notAllowed": "Cónyuge que gana más de S$8,000 en el año\nParejas de hecho o excónyuges"
+        "allowed": "Cónyuge legalmente casado que vive contigo o depende de ti\nIngresos del cónyuge del año anterior de S$8,000 o menos",
+        "notAllowed": "Cónyuge con más de S$8,000 de ingresos, incluidos los del extranjero\nCónyuges divorciados, aunque pagues pensión"
       },
       "sg_spouse_disabled": {
-        "allowed": "Cónyuge legalmente casado con discapacidad física o mental\nNo aplica límite de ingresos del cónyuge",
-        "notAllowed": "Parejas no casadas o reclamar también la desgravación normal de cónyuge"
+        "allowed": "Cónyuge legalmente casado con discapacidad física o mental\nSin límite de ingresos del cónyuge",
+        "notAllowed": "Cónyuges divorciados o parejas no casadas\nSolicitar también la desgravación Spouse Relief normal"
       },
       "sg_children": {
-        "allowed": "Hijo soltero menor de 16 años o estudiante a tiempo completo (ingresos ≤ S$8,000)\nTramo superior de S$7,500 para hijo soltero con discapacidad",
-        "notAllowed": "Hijos casados o trabajadores que ganen más de S$8,000\nSuperar S$50,000 por hijo combinando con WMCR"
+        "allowed": "Hijo soltero menor de 16 años o estudiante a tiempo completo (ingresos ≤ S$8,000)\nHijo soltero con discapacidad: S$7,500, sin límite de edad ni ingresos",
+        "notAllowed": "Hijos casados, o hijo elegible con ingresos superiores a S$8,000\nMás de S$50,000 por hijo junto con WMCR"
       },
       "sg_wmcr": {
         "allowed": "Madres trabajadoras casadas, divorciadas o viudas\nMonto fijo S$8k / S$10k / S$12k por hijos ciudadanos de Singapur nacidos desde 2024",
@@ -1464,16 +1464,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Cuidador que vive en el extranjero o gana más de S$8,000\nReclamar por más de un cuidador o hijo no ciudadano de Singapur"
       },
       "sg_parents": {
-        "allowed": "Mantener hasta 2 padres o abuelos residentes en Singapur\n55+ con ingresos ≤ S$8,000 (o discapacidad; gasto ≥ S$2k si no conviven)",
-        "notAllowed": "Más de 2 dependientes o padres residentes en el extranjero\nReclamar al mismo progenitor dos veces sin compartirlo"
+        "allowed": "Hasta 2 padres o abuelos residentes en Singapur\n55+ con ingresos de S$8,000 o menos, o discapacidad (sin prueba de edad ni ingresos)\nViven contigo, o gastaste S$2,000+ en ellos",
+        "notAllowed": "Más de 2 dependientes, o padres que viven en el extranjero\nCompartir un progenitor sin acordar el reparto"
       },
       "sg_disabled_siblings": {
         "allowed": "Mantener a un hermano o cuñado con discapacidad residente en Singapur\nDebes aportar al menos S$2,000 si no vive contigo",
-        "notAllowed": "Hermanos residentes fuera de Singapur\nReclamarlo cuando otro familiar ya lo incluyó"
+        "notAllowed": "Hermanos que viven fuera de Singapur\nUn hermano por quien otra persona ya reclama otra desgravación"
       },
       "sg_nsman": {
         "allowed": "Concedida automáticamente según registros de MINDEF, SPF o SCDF\nS$1,500-S$5,000 (propio) o S$750 (esposa/progenitor ciudadano de Singapur)",
-        "notAllowed": "Acumular NSman propio con NSman de esposa o progenitor\nEsposas o progenitores que no sean ciudadanos de Singapur"
+        "notAllowed": "Acumular las desgravaciones NSman de esposa y progenitor (solo se aplica la mayor)\nEsposas o progenitores que no sean ciudadanos de Singapur"
       },
       "sg_cpf_employee": {
         "allowed": "CPF obligatorio del empleado sobre Ordinary & Additional Wages\nHasta el tope salarial anual de S$102,000 (incluido automáticamente en AIS)",
@@ -1497,11 +1497,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Primas de seguro de vida para ti o tu cónyuge\nSolo cuando tu CPF obligatorio sea inferior a S$5,000",
-        "notAllowed": "Quienes tengan S$5,000+ en aportaciones CPF obligatorias\nPólizas solo médicas, de viaje o de accidentes"
+        "notAllowed": "Cualquiera con S$5,000+ de aportaciones CPF obligatorias\nPólizas de tu hijo, o cobertura solo médica o de viaje"
       },
       "sg_employment_expense": {
         "allowed": "Gastos no reembolsados exclusiva e íntegramente por trabajo\nCuotas profesionales obligatorias y gastos extra de suministros por teletrabajo",
-        "notAllowed": "Traslados al trabajo, comidas, ropa laboral o cuotas sindicales\nCostes de instalación de equipo o gastos reembolsados por el empleador"
+        "notAllowed": "Desplazamientos, comidas, ropa de trabajo o cuotas sindicales\nPortátiles, teléfonos u otro equipo, y gastos reembolsados"
       },
       "sg_rental_expense": {
         "allowed": "Gasto presunto del 15% de IRAS más intereses hipotecarios reales\nO impuesto predial, seguro de incendios, reparaciones, agencia e intereses reales",
@@ -1525,12 +1525,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donaciones y bonificaciones"
     },
     "sectionNotes": {
-      "spending": "Guarda los recibos: toca una desgravación para ver qué cuenta y qué no.",
-      "statements": "Usa tus certificados anuales o nóminas: no necesitas recibo.",
+      "spending": "Guarda los recibos. Toca una desgravación para ver qué cuenta y qué no.",
+      "statements": "Usa tus certificados anuales o nóminas. No necesitas recibo.",
       "business": "Guarda facturas y recibos; los gastos personales y de capital no cuentan.",
-      "adjustments": "Se requieren recibos oficiales: reduce la base imponible o el impuesto.",
+      "adjustments": "Se requiere recibo oficial. Reduce la base imponible o el impuesto.",
       "sg_adjustments": "Donaciones a IPC aprobadas (deducción del 250%) y Parenthood Tax Rebate (PTR).",
-      "automatic": "Se aplica según tus respuestas del perfil: no hay nada que añadir."
+      "automatic": "Se aplica según tus respuestas del perfil. No hay nada que añadir."
     },
     "groups": {
       "medical": "Médico",
@@ -1541,8 +1541,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Enfermedades graves y tratamientos de fertilidad\nVacunas registradas en NPRA y atención dental\nChequeos completos, salud mental y trastornos de aprendizaje infantil",
-        "notAllowed": "Procedimientos estéticos o blanqueamiento dental\nConsultas rutinarias por resfriados leves\nSuplementos o vitaminas sin receta"
+        "allowed": "Enfermedad grave y tratamiento de fertilidad (parejas casadas)\nVacunas registradas en NPRA y atención dental\nChequeos completos, salud mental y dificultades de aprendizaje infantil",
+        "notAllowed": "Procedimientos cosméticos\nVisitas rutinarias a la clínica por resfriados leves\nSuplementos o vitaminas sin receta"
       },
       "epf_life": {
         "allowed": "Aportaciones obligatorias y voluntarias al EPF\nPrimas de seguro de vida o takaful familiar\nAportaciones voluntarias al EPF dentro del límite de seguro de vida",
@@ -1553,8 +1553,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Instituciones no reconocidas o clubes de ocio\nLibros, portátiles o viajes para exámenes\nCuotas de cursos reembolsadas por el empleador"
       },
       "sports": {
-        "allowed": "Equipamiento deportivo, gimnasios y entrenamiento\nAlquiler de pistas o instalaciones deportivas\nInscripciones a competiciones con licencia (propio y familia)",
-        "notAllowed": "Ropa deportiva informal o prendas de diario\nDeportes de motor, e-sports o comidas en clubes\nEventos sociales sin licencia"
+        "allowed": "Equipamiento deportivo, cuotas de gimnasio y entrenador\nAlquiler de pistas o instalaciones deportivas\nInscripción en competiciones con licencia (tú y tu familia)",
+        "notAllowed": "Ropa deportiva o de diario\nBicicletas motorizadas de dos ruedas (e-bikes)\nEventos sociales sin licencia"
       },
       "parents": {
         "allowed": "Atención médica y dental en Malasia para padres\nCostes de cuidadores, residencias y necesidades especiales\nChequeos médicos completos y vacunas",
@@ -1643,7 +1643,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Legal na asawang walang kita\nAsawa kapag nag-file ng joint assessment",
-        "notAllowed": "Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner o asawang nagtatrabaho at hiwalay mag-file"
+        "notAllowed": "Asawang kumikita ng mahigit RM4,000 sa ibang bansa (maliban kung may kapansanan)\nHindi kasal na partner, o asawang hiwalay ang assessment ng kita"
       },
       "alimony": {
         "allowed": "Sustento sa dating asawa ayon sa utos ng korte\nBayad ayon sa pormal na kasunduan sa diborsyo",
@@ -1678,8 +1678,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Bahagi ng employer sa SOCSO o EIS\nMulta sa huling bayad o hindi kaugnay na kaltas"
       },
       "lindung": {
-        "allowed": "Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong kontribusyon sa programang LINDUNG Kendiri",
-        "notAllowed": "Karaniwang mandatory SOCSO (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance"
+        "allowed": "Boluntaryong kontribusyon sa PERKESO LINDUNG 24 Jam\nBoluntaryong LINDUNG Kendiri sa mga sektor na hindi mandatory",
+        "notAllowed": "Mandatory na SOCSO o LINDUNG Kendiri (i-claim sa 'SOCSO at EIS')\nPribadong personal accident insurance"
       },
       "sspn": {
         "allowed": "Netong taunang deposito sa SSPN para sa anak mo\nHindi ibinabawas ang mga withdrawal para sa mas mataas na edukasyon",
@@ -1690,16 +1690,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Karaniwang pagpunta sa klinika para sa maliliit na sakit\nBitamina, supplement, o cosmetic surgery\nHalagang ni-reimburse na ng insurance o employer"
       },
       "fertility": {
-        "allowed": "IVF, IUI, at konsultasyon sa espesyalista sa fertility\nPaggamot para sa iyo o sa legal mong asawa",
-        "notAllowed": "Paggamot para sa mga hindi kasal\nHindi napatunayang supplement o hindi medikal na lunas\nGastos medikal na ni-reimburse na"
+        "allowed": "IVF, IUI, at konsultasyon sa fertility specialist\nGamutan para sa iyo o sa asawa mo (mag-asawa lang)",
+        "notAllowed": "Gamutan kung hindi ka kasal\nHindi napatunayang supplement o hindi medikal na lunas\nMga gastusing medikal na na-reimburse"
       },
       "vaccination": {
         "allowed": "Mga bakunang rehistrado sa NPRA (flu, HPV, hepatitis, pneumococcal)\nBakuna para sa iyo, sa asawa mo, o sa anak mo",
         "notAllowed": "Hindi rehistradong bakuna o turok na hindi bakuna\nBakuna para sa magulang (gamitin ang 'Check-up at bakuna ng magulang')"
       },
       "dental": {
-        "allowed": "Dental check-up, paglilinis (scaling at polishing)\nPasta, bunot, root canal, at braces mula sa rehistradong dentista",
-        "notAllowed": "Cosmetic whitening, veneers, o aesthetic bonding\nSepilyo, toothpaste, o pang-bahay na dental kit"
+        "allowed": "Dental check-up, scaling at polishing\nPasta, bunot, root canal, pustiso at braces mula sa rehistradong dentista",
+        "notAllowed": "Toothbrush, toothpaste o home dental kit\nMga halagang na-reimburse ng insurance o employer mo"
       },
       "checkup": {
         "allowed": "Kumpletong medical check-up at blood o disease screening\nSelf-test kits at konsultasyon sa mental health sa lisensyadong espesyalista",
@@ -1726,8 +1726,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Paggamot sa labas ng Malaysia o walang sertipikasyon ng doktor\nKaraniwang gastusin, allowance, o supplement"
       },
       "parents_medical_2027": {
-        "allowed": "Medikal, dental, at special-needs care sa Malaysia (sertipikado ng doktor)\nGastos sa tagapag-alaga o nursing home (hindi na kailangan ng sulat ng doktor mula YA2027)",
-        "notAllowed": "Paggamot o pag-aalaga sa labas ng Malaysia\nKaraniwang gastusin sa bahay, allowance, o supplement"
+        "allowed": "Medikal, dental at special-needs na pangangalaga sa Malaysia (may sertipikasyon ng doktor)\nGastos sa caregiver o nursing home na may resibo (hindi kailangan ng sulat ng doktor)",
+        "notAllowed": "Gamutan o pangangalaga sa labas ng Malaysia\nPangkalahatang gastusin sa pamumuhay, allowance o supplement"
       },
       "parents_checkup": {
         "allowed": "Kumpletong medical check-up at blood screening para sa magulang\nMga bakunang rehistrado sa NPRA para sa magulang sa Malaysia",
@@ -1758,16 +1758,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Regular na tuition sa paaralan (gamitin ang 'Bayad sa childcare' para sa TASKA/TADIKA)\nTraining na sagot ng employer o pribadong klase na walang resibo"
       },
       "lifestyle": {
-        "allowed": "Mga libro, e-book, journal, at magasin\nPersonal na telepono, computer, o tablet\nBill ng internet sa bahay na nakapangalan sa iyo at self-improvement course",
-        "notAllowed": "Mga device na pang-negosyo o ibebenta ulit\nStreaming apps (Netflix, Spotify) at paglalaro\nCase ng telepono, accessories, pagpapagawa, o warranty"
+        "allowed": "Mga libro, e-book, journal, magazine at pahayagan\nPersonal na telepono, computer o tablet\nInternet bill sa pangalan mo at mga kursong pang-self-improvement",
+        "notAllowed": "Mga device na ginagamit sa negosyo\nMga streaming app (Netflix, Spotify) at gaming\nMga accessory, pagpapaayos o extended warranty"
       },
       "lifestyle_2027": {
         "allowed": "Libro, personal na telepono, computer o tablet, at internet sa bahay\nSubscription sa AI app na nakapangalan sa iyo\nPag-ampon ng alaga mula sa lisensyadong shelter, bakuna at kapon sa vet",
         "notAllowed": "Device na pang-negosyo, accessories, o pagpapagawa\nMga subscription sa streaming at entertainment\nPagkain ng alaga, grooming, laruan, o pagbili mula sa breeder"
       },
       "sports": {
-        "allowed": "Gamit sa sports, gym membership, at pagsasanay sa sports\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)",
-        "notAllowed": "Kaswal na sportswear, swimwear, o pang-araw-araw na sneakers\nMotorised sports, e-sports, o kainan sa social club\nHindi lisensyadong fun run o event"
+        "allowed": "Sports equipment, gym membership at sports training\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)",
+        "notAllowed": "Sportswear, swimwear o pang-araw-araw na sneakers\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga fun run o event na walang lisensya"
       },
       "sports_shoes": {
         "allowed": "Running shoes, court shoes, at sapatos na sadyang pang-sports\nPara sa sarili, asawa, o anak",
@@ -1786,8 +1786,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Pang-komersyo o pang-negosyong EV charger at CCTV\nSolar panel, aircon, o karaniwang gamit sa bahay"
       },
       "home_loan_interest": {
-        "allowed": "Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nMga mamamayan ng Malaysia na nakatira sa bahay (3 magkakasunod na taon)",
-        "notAllowed": "Bayad sa prinsipal ng loan, stamp duty, o bayad sa abogado\nPangalawang bahay, investment property, o bahay na pinapaupahan"
+        "allowed": "Interes sa housing loan para sa unang bahay (SPA nilagdaan 2025-2027)\nSa loob ng 3 magkakasunod na taon mula sa unang taon ng pagbabayad mo ng interes",
+        "notAllowed": "Bayad sa prinsipal ng loan, stamp duty o bayad sa abogado\nPangalawang bahay, o bahay na pinaparenta para kumita"
       },
       "business_income": {
         "allowed": "Benta, freelance invoice, consulting fee, at komisyon\nLahat ng kabuuang kita ng negosyo sa loob ng taon",
@@ -1822,16 +1822,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Mga non-resident o passive income lang (upa, interes)\nHalagang lampas sa aktwal mong net earned income"
       },
       "sg_spouse": {
-        "allowed": "Legal na asawang kasama mo sa bahay o sinusuportahan mo\nTaunang kita ng asawa na S$8,000 o mas mababa",
-        "notAllowed": "Asawang kumikita ng mahigit S$8,000 sa loob ng taon\nHindi kasal na partner o dating asawa"
+        "allowed": "Legal na asawang kasama mo o sinusuportahan mo\nKita ng asawa noong nakaraang taon na S$8,000 o mas mababa",
+        "notAllowed": "Asawang kumikita ng mahigit S$8,000, kasama ang kita sa ibang bansa\nMga hiniwalayang asawa, kahit nagbabayad ka ng alimony"
       },
       "sg_spouse_disabled": {
         "allowed": "Legal na asawang may pisikal o mental na kapansanan\nWalang limitasyon sa kita ng asawa",
-        "notAllowed": "Hindi kasal na partner o sabay na pag-claim ng regular na spouse relief"
+        "notAllowed": "Mga hiniwalayang asawa o hindi kasal na partner\nPag-claim din ng regular na Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Anak na walang asawa, wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nMas mataas na S$7,500 para sa anak na walang asawa at may kapansanan",
-        "notAllowed": "Anak na may asawa o nagtatrabaho at kumikita ng mahigit S$8,000\nLampas sa S$50,000 bawat anak kapag pinagsama sa WMCR"
+        "allowed": "Hindi kasal na anak na wala pang 16 o full-time na nag-aaral (kita ≤ S$8,000)\nHindi kasal na anak na may kapansanan: S$7,500, walang limitasyon sa edad o kita",
+        "notAllowed": "Mga anak na kasal, o kwalipikadong anak na kumikita ng higit S$8,000\nHigit S$50,000 bawat anak kasama ang WMCR"
       },
       "sg_wmcr": {
         "allowed": "Mga nagtatrabahong ina na kasal, diborsyado, o biyuda\nFixed na S$8k / S$10k / S$12k para sa anak na Singapore Citizen na ipinanganak mula 2024",
@@ -1850,16 +1850,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Tagapag-alagang nakatira sa ibang bansa o kumikita ng mahigit S$8,000\nPag-claim ng higit sa isang tagapag-alaga o anak na hindi SC"
       },
       "sg_parents": {
-        "allowed": "Pagsuporta sa hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita ≤ S$8,000 (o may kapansanan; gastos ≥ S$2k kung hindi kasama sa bahay)",
-        "notAllowed": "Higit sa 2 dependent o magulang na nakatira sa ibang bansa\nDobleng pag-claim sa parehong magulang nang walang hatian"
+        "allowed": "Hanggang 2 magulang o lolo’t lola na nakatira sa Singapore\nEdad 55+ na may kita na S$8,000 o mas mababa, o may kapansanan (walang pagsubok sa edad o kita)\nKasama mo sa bahay, o gumastos ka ng S$2,000+ para sa kanila",
+        "notAllowed": "Higit sa 2 dependent, o magulang na nakatira sa ibang bansa\nPagbabahagi ng magulang nang walang kasunduan sa hatian"
       },
       "sg_disabled_siblings": {
-        "allowed": "Pagsuporta sa kapatid o bayaw/hipag na may kapansanan sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi kasama sa bahay",
-        "notAllowed": "Kapatid na nakatira sa labas ng Singapore\nPag-claim kung may ibang kapamilya nang nag-claim para sa kanila"
+        "allowed": "Pagsuporta sa kapatid o bayaw/hipag na may kapansanan na nakatira sa Singapore\nKailangang gumastos ng hindi bababa sa S$2,000 kung hindi mo sila kasama sa bahay",
+        "notAllowed": "Mga kapatid na nakatira sa labas ng Singapore\nKapatid na may ibang relief nang na-claim ang iba"
       },
       "sg_nsman": {
         "allowed": "Kusang ibinibigay batay sa talaan ng MINDEF, SPF, o SCDF\nS$1,500-S$5,000 (Sarili) o S$750 (Asawa/Magulang na SC)",
-        "notAllowed": "Pagsasabay ng NSman Self sa NSman Wife o Parent relief\nAsawa o magulang na hindi Singapore Citizen"
+        "notAllowed": "Parehong NSman Wife at Parent relief (mas mataas lang ang ilalapat)\nAsawa o magulang na hindi Singapore Citizen"
       },
       "sg_cpf_employee": {
         "allowed": "Compulsory employee CPF sa Ordinary at Additional Wages\nHanggang S$102,000 taunang wage ceiling (kusang kasama sa AIS)",
@@ -1882,12 +1882,12 @@ export const TAX_COPY: Record<
         "notAllowed": "Mga hulog na ginawa pagkatapos ng Disyembre 31\nMga investment na binili sa loob ng SRS (cash deposit lang ang binibilang)"
       },
       "sg_life_insurance": {
-        "allowed": "Premium ng life insurance para sa sarili o asawa\nKapag mas mababa lang sa S$5,000 ang compulsory CPF mo",
-        "notAllowed": "Sinumang may S$5,000+ na compulsory CPF\nMga polisiyang medical, travel, o accident lang"
+        "allowed": "Premium ng life insurance para sa sarili o asawa mo\nKapag ang mandatory CPF mo ay mas mababa sa S$5,000 lang",
+        "notAllowed": "Sinumang may S$5,000+ na mandatory CPF contribution\nMga polisiya para sa anak mo, o medikal o travel-only na coverage"
       },
       "sg_employment_expense": {
-        "allowed": "Hindi ni-reimburse na gastos na buo at eksklusibo para sa trabaho\nMandatory fee sa propesyonal na samahan at dagdag na kuryente/tubig sa WFH",
-        "notAllowed": "Pamasahe sa trabaho, pagkain, uniporme, o bayad sa unyon\nGastos sa pag-set up ng kagamitan o gastos na ni-reimburse ng employer"
+        "allowed": "Mga gastos na hindi na-reimburse na buo at para lang sa trabaho\nMandatory na bayad sa professional body at dagdag na utilities sa WFH",
+        "notAllowed": "Pagko-commute, pagkain, damit pantrabaho o bayad sa union\nMga laptop, telepono o iba pang gamit, at mga na-reimburse na gastos"
       },
       "sg_rental_expense": {
         "allowed": "15% deemed expenses ng IRAS dagdag ang aktwal na mortgage interest\nO aktwal na property tax, fire insurance, pagkukumpuni, bayad sa ahente, at interes",
@@ -1911,12 +1911,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Mga donasyon at rebate"
     },
     "sectionNotes": {
-      "spending": "Itabi ang mga resibo: i-tap ang isang relief para makita kung ano ang pasok at hindi pasok.",
-      "statements": "Gamitin ang annual statement o payslip mo: hindi na kailangan ng resibo.",
+      "spending": "Itabi ang mga resibo. I-tap ang isang relief para makita kung ano ang pasok at hindi pasok.",
+      "statements": "Gamitin ang annual statement o payslip mo. Hindi na kailangan ng resibo.",
       "business": "Itabi ang mga invoice at resibo; hindi kasama ang personal at capital na gastos.",
-      "adjustments": "Kailangan ng opisyal na resibo: nagpapababa ng taxable income o buwis.",
+      "adjustments": "Kailangan ng opisyal na resibo. Nagpapababa ng taxable income o buwis.",
       "sg_adjustments": "Mga aprubadong donasyon sa IPC (250% bawas) at Parenthood Tax Rebate (PTR).",
-      "automatic": "Kusang inilalapat mula sa mga sagot sa profile mo: wala nang kailangang idagdag."
+      "automatic": "Kusang inilalapat mula sa mga sagot sa profile mo. Wala nang idadagdag."
     },
     "groups": {
       "medical": "Medikal",
@@ -1927,8 +1927,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Paggamot sa malubhang sakit at fertility treatment\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak",
-        "notAllowed": "Mga cosmetic procedure o pagpapaputi ng ngipin\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina"
+        "allowed": "Paggamot sa malubhang sakit at fertility treatment (mag-asawa)\nMga bakunang rehistrado sa NPRA at dental care\nKumpletong check-up, mental health, at learning disability ng anak",
+        "notAllowed": "Mga cosmetic procedure\nKaraniwang pagpunta sa klinika dahil sa simpleng sipon\nMga over-the-counter na supplement o bitamina"
       },
       "epf_life": {
         "allowed": "Mandatory at boluntaryong kontribusyon sa EPF\nPremium ng life insurance o family takaful\nBoluntaryong dagdag sa EPF sa ilalim ng limitasyon ng life insurance",
@@ -1939,8 +1939,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Mga hindi kinikilalang institusyon o hobby club\nMga libro, laptop, o pamasahe para sa pagsusulit\nBayarin sa kursong ni-reimburse ng employer"
       },
       "sports": {
-        "allowed": "Gamit sa sports, gym membership, at coaching\nUpa sa court o pasilidad pang-sports\nEntry fee sa lisensyadong kompetisyon (sarili at pamilya)",
-        "notAllowed": "Kaswal na sportswear o pang-araw-araw na damit\nMotorised sports, e-sports, o kainan sa club\nMga social event na walang lisensya"
+        "allowed": "Sports gear, gym membership at coaching\nPagrenta ng court o sports facility\nBayad sa pagsali sa lisensyadong kompetisyon (ikaw at pamilya)",
+        "notAllowed": "Sportswear o pang-araw-araw na damit\nMotorized na dalawang-gulong na bisikleta (e-bike)\nMga social event na walang lisensya"
       },
       "parents": {
         "allowed": "Pangangalagang medikal at dental sa Malaysia para sa magulang\nGastos sa tagapag-alaga, nursing home, at special needs\nKumpletong medical check-up at bakuna",
@@ -2029,7 +2029,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Conjoint légalement marié sans revenu\nConjoint en cas de déclaration commune",
-        "notAllowed": "Conjoint gagnant plus de RM4,000 à l’étranger (sauf handicap)\nPartenaires non mariés ou conjoint actif imposé séparément"
+        "notAllowed": "Conjoint gagnant plus de RM4,000 à l’étranger (sauf handicap)\nPartenaires non mariés, ou conjoint dont le revenu est imposé séparément"
       },
       "alimony": {
         "allowed": "Pension versée à une ex-épouse sur décision de justice\nVersements prévus par une convention de divorce officielle",
@@ -2064,8 +2064,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Part employeur SOCSO ou EIS\nPénalités de retard ou retenues sans rapport"
       },
       "lindung": {
-        "allowed": "Cotisations volontaires PERKESO LINDUNG 24 Jam\nCotisations volontaires au régime LINDUNG Kendiri",
-        "notAllowed": "SOCSO obligatoire classique (à déclarer sous SOCSO et EIS)\nAssurances privées accidents personnels"
+        "allowed": "Cotisations volontaires PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontaire dans les secteurs non obligatoires",
+        "notAllowed": "SOCSO obligatoire ou LINDUNG Kendiri (à déclarer sous SOCSO & EIS)\nAssurances accidents personnelles privées"
       },
       "sspn": {
         "allowed": "Dépôts annuels nets sur le compte SSPN de votre enfant\nLes retraits pour études supérieures ne sont pas déduits",
@@ -2076,16 +2076,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Consultations courantes pour affections bénignes\nVitamines, compléments ou chirurgie esthétique\nMontants déjà remboursés par une assurance ou l’employeur"
       },
       "fertility": {
-        "allowed": "FIV (IVF), insémination (IUI) et consultations spécialisées en fertilité\nTraitements pour vous ou votre conjoint légalement marié",
-        "notAllowed": "Traitements pour personnes non mariées\nCompléments non prouvés ou remèdes non médicaux\nFrais médicaux remboursés"
+        "allowed": "FIV, IIU et consultations de spécialistes de la fertilité\nTraitement pour vous ou votre conjoint (couples mariés uniquement)",
+        "notAllowed": "Traitement si vous n’êtes pas marié\nCompléments non prouvés ou remèdes non médicaux\nFrais médicaux remboursés"
       },
       "vaccination": {
         "allowed": "Vaccins enregistrés NPRA (grippe, HPV, hépatite, pneumocoque)\nVaccins pour vous, votre conjoint ou votre enfant",
         "notAllowed": "Vaccins non enregistrés ou injections non vaccinales\nVaccins payés pour les parents (utiliser Bilans et vaccins des parents)"
       },
       "dental": {
-        "allowed": "Bilans dentaires, détartrage et polissage\nPlombages, extractions, dévitalisations et appareils par un dentiste agréé",
-        "notAllowed": "Blanchiment esthétique, facettes ou collage esthétique\nBrosses à dents, dentifrice ou kits dentaires maison"
+        "allowed": "Contrôles dentaires, détartrage & polissage\nPlombages, extractions, dévitalisations, prothèses & appareils par un dentiste agréé",
+        "notAllowed": "Brosses à dents, dentifrice ou kits dentaires à domicile\nMontants remboursés par l’assurance ou l’employeur"
       },
       "checkup": {
         "allowed": "Bilans médicaux complets et dépistages sanguins ou de maladies\nAutotests et consultations en santé mentale chez un spécialiste agréé",
@@ -2112,7 +2112,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Soins hors de Malaisie ou sans certificat médical\nFrais de subsistance courants, allocations ou compléments"
       },
       "parents_medical_2027": {
-        "allowed": "Soins médicaux, dentaires et besoins spécifiques en Malaisie (certifiés par un médecin)\nFrais d’aidant ou de maison de retraite (certificat médical non requis dès YA2027)",
+        "allowed": "Soins médicaux, dentaires & besoins spécifiques en Malaisie (certifiés par un médecin)\nFrais d’aidant ou de maison de retraite avec reçus (pas de lettre médicale requise)",
         "notAllowed": "Traitements ou soins hors de Malaisie\nFrais de subsistance courants, allocations ou compléments"
       },
       "parents_checkup": {
@@ -2144,16 +2144,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Frais scolaires ordinaires (utiliser Frais de garde d’enfants pour TASKA/TADIKA)\nFormations payées par l’employeur ou cours particuliers sans reçu"
       },
       "lifestyle": {
-        "allowed": "Livres, e-books, revues et magazines\nTéléphone, ordinateur ou tablette personnels\nInternet résidentiel à votre nom et cours de développement personnel",
-        "notAllowed": "Appareils à usage professionnel ou destinés à la revente\nApps de streaming (Netflix, Spotify) et jeux vidéo\nCoques, accessoires, réparations ou garanties"
+        "allowed": "Livres, e-books, revues, magazines & journaux\nTéléphone, ordinateur ou tablette personnels\nFacture internet à votre nom & cours de développement personnel",
+        "notAllowed": "Appareils utilisés pour l’activité professionnelle\nApplis de streaming (Netflix, Spotify) & jeux vidéo\nAccessoires, réparations ou extensions de garantie"
       },
       "lifestyle_2027": {
         "allowed": "Livres, téléphone/ordinateur/tablette personnels et internet à domicile\nAbonnements d’applications d’IA à votre nom\nAdoption en refuge agréé, vaccins vétérinaires et stérilisation",
         "notAllowed": "Appareils professionnels, accessoires ou réparations\nAbonnements de streaming et divertissement\nNourriture, toilettage, jouets ou achat d’animaux chez un éleveur"
       },
       "sports": {
-        "allowed": "Équipement sportif, abonnements salle de sport et entraînements\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)",
-        "notAllowed": "Tenues décontractées, maillots de bain ou baskets de ville\nSports motorisés, e-sport ou restauration en club\nCourses loisirs ou événements non agréés"
+        "allowed": "Équipement sportif, abonnements de salle & entraînement sportif\nLocation de courts ou d’installations sportives\nFrais d’inscription aux compétitions agréées (vous & famille)",
+        "notAllowed": "Vêtements de sport, maillots de bain ou baskets du quotidien\nVélos à deux roues motorisés (vélos électriques)\nCourses ou événements non agréés"
       },
       "sports_shoes": {
         "allowed": "Chaussures de course, de terrain et chaussures de sport dédiées\nPour vous-même, votre conjoint ou votre enfant",
@@ -2172,8 +2172,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Bornes EV et CCTV à usage commercial ou professionnel\nPanneaux solaires, climatiseurs ou électroménager courant"
       },
       "home_loan_interest": {
-        "allowed": "Intérêts d’emprunt pour votre premier logement (SPA signé en 2025-2027)\nCitoyens malaisiens occupant le logement (3 années consécutives)",
-        "notAllowed": "Remboursement du capital, droits de timbre ou frais juridiques\nRésidences secondaires, biens locatifs ou d’investissement"
+        "allowed": "Intérêts d’emprunt pour votre premier logement (SPA signé en 2025-2027)\n3 années consécutives à partir de la première année d’intérêts payés",
+        "notAllowed": "Remboursement du capital, droits de timbre ou frais juridiques\nRésidences secondaires, ou logement loué pour en tirer un revenu"
       },
       "business_income": {
         "allowed": "Ventes, factures freelance, honoraires de conseil et commissions\nTout le chiffre d’affaires brut réalisé dans l’année",
@@ -2208,16 +2208,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Non-résidents ou revenus uniquement passifs (loyers, intérêts)\nMontants dépassant votre revenu d’activité net réel"
       },
       "sg_spouse": {
-        "allowed": "Conjoint légalement marié vivant avec vous ou à votre charge\nRevenu annuel du conjoint inférieur ou égal à S$8,000",
-        "notAllowed": "Conjoint gagnant plus de S$8,000 dans l’année\nConcubins ou ex-conjoints"
+        "allowed": "Conjoint légalement marié vivant avec vous ou à votre charge\nRevenu annuel du conjoint de l’année précédente inférieur ou égal à S$8,000",
+        "notAllowed": "Conjoint gagnant plus de S$8,000, revenus étrangers inclus\nConjoints divorcés, même si vous versez une pension alimentaire"
       },
       "sg_spouse_disabled": {
-        "allowed": "Conjoint légalement marié en situation de handicap physique ou mental\nAucun plafond de revenu du conjoint ne s’applique",
-        "notAllowed": "Partenaires non mariés ou cumul avec l’allègement conjoint classique"
+        "allowed": "Conjoint légalement marié avec un handicap physique ou mental\nAucune limite de revenu pour le conjoint",
+        "notAllowed": "Conjoints divorcés ou partenaires non mariés\nDemander aussi l’allègement Conjoint ordinaire"
       },
       "sg_children": {
-        "allowed": "Enfant célibataire de moins de 16 ans ou étudiant à temps plein (revenu ≤ S$8,000)\nPalier majoré de S$7,500 pour un enfant célibataire handicapé",
-        "notAllowed": "Enfants mariés ou actifs gagnant plus de S$8,000\nDépassement de S$50,000 par enfant cumulé avec la WMCR"
+        "allowed": "Enfant célibataire de moins de 16 ans ou étudiant à temps plein (revenu ≤ S$8,000)\nEnfant célibataire handicapé : S$7,500, sans limite d’âge ni de revenu",
+        "notAllowed": "Enfants mariés, ou enfant éligible gagnant plus de S$8,000\nPlus de S$50,000 par enfant avec la WMCR"
       },
       "sg_wmcr": {
         "allowed": "Mères actives mariées, divorcées ou veuves\nMontant fixe S$8k / S$10k / S$12k pour enfants citoyens de Singapour nés dès 2024",
@@ -2236,16 +2236,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Aidant vivant à l’étranger ou gagnant plus de S$8,000\nDemande pour plus d’un aidant ou un enfant non citoyen de Singapour"
       },
       "sg_parents": {
-        "allowed": "Soutien jusqu’à 2 parents ou grands-parents vivant à Singapour\n55 ans et plus avec revenu ≤ S$8,000 (ou handicap ; ≥ S$2k de soutien si non cohabitant)",
-        "notAllowed": "Plus de 2 personnes à charge ou parents vivant à l’étranger\nDéclarer le même parent deux fois sans partage"
+        "allowed": "Jusqu’à 2 parents ou grands-parents vivant à Singapour\n55 ans et plus avec un revenu inférieur ou égal à S$8,000, ou handicap (sans test d’âge ni de revenu)\nVivant avec vous, ou vous avez dépensé S$2,000+ pour eux",
+        "notAllowed": "Plus de 2 personnes à charge, ou parents vivant à l’étranger\nPartager un parent sans accord sur la répartition"
       },
       "sg_disabled_siblings": {
         "allowed": "Soutien d’un frère, d’une sœur ou d’un beau-frère/belle-sœur handicapé vivant à Singapour\nDépense minimale de S$2,000 s’ils ne vivent pas avec vous",
-        "notAllowed": "Fratrie vivant hors de Singapour\nDemande si un autre membre de la famille l’a déjà déclaré"
+        "notAllowed": "Frères et sœurs vivant hors de Singapour\nFrère ou sœur pour qui quelqu’un d’autre réclame déjà un autre allègement"
       },
       "sg_nsman": {
         "allowed": "Accordé automatiquement selon les registres MINDEF, SPF ou SCDF\nS$1,500-S$5,000 (soi-même) ou S$750 (épouse/parent citoyen de Singapour)",
-        "notAllowed": "Cumuler NSman (soi-même) avec l’allègement NSman épouse ou parent\nÉpouses ou parents non citoyens de Singapour"
+        "notAllowed": "Allègements NSman épouse et parent cumulés (seul le plus élevé s’applique)\nÉpouses ou parents non citoyens de Singapour"
       },
       "sg_cpf_employee": {
         "allowed": "CPF salariale obligatoire sur Ordinary & Additional Wages\nJusqu’au plafond annuel de S$102,000 (inclus automatiquement via AIS)",
@@ -2269,11 +2269,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Primes d’assurance-vie pour vous-même ou votre conjoint\nUniquement si votre CPF obligatoire est inférieure à S$5,000",
-        "notAllowed": "Personnes ayant S$5,000+ de cotisations CPF obligatoires\nAssurances uniquement médicales, voyage ou accidents"
+        "notAllowed": "Toute personne avec S$5,000+ de cotisations CPF obligatoires\nContrats pour votre enfant, ou couverture médicale ou voyage seule"
       },
       "sg_employment_expense": {
         "allowed": "Frais non remboursés engagés exclusivement pour le travail\nCotisations professionnelles obligatoires et surcoûts télétravail",
-        "notAllowed": "Trajets domicile-travail, repas, tenues professionnelles ou cotisations syndicales\nFrais d’équipement ou dépenses remboursées par l’employeur"
+        "notAllowed": "Trajets domicile-travail, repas, tenues de travail ou cotisations syndicales\nOrdinateurs, téléphones ou autre matériel, et frais remboursés"
       },
       "sg_rental_expense": {
         "allowed": "Forfait IRAS de 15% de frais plus intérêts hypothécaires réels\nOu taxe foncière, assurance incendie, réparations, frais d’agence et intérêts réels",
@@ -2297,12 +2297,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Dons et abattements"
     },
     "sectionNotes": {
-      "spending": "Conservez vos reçus: touchez un allègement pour voir ce qui compte ou non.",
-      "statements": "Utilisez vos relevés annuels ou fiches de paie: aucun reçu requis.",
+      "spending": "Conservez vos reçus. Touchez un allègement pour voir ce qui compte ou non.",
+      "statements": "Utilisez vos relevés annuels ou fiches de paie. Aucun reçu requis.",
       "business": "Conservez factures et reçus ; les dépenses privées et d’investissement ne comptent pas.",
-      "adjustments": "Reçus officiels requis: réduit le revenu imposable ou l’impôt.",
+      "adjustments": "Reçu officiel requis. Réduit le revenu imposable ou l’impôt.",
       "sg_adjustments": "Dons aux IPC agréés (déduction de 250%) et Parenthood Tax Rebate (PTR).",
-      "automatic": "Appliqué selon vos réponses de profil: rien à ajouter."
+      "automatic": "Appliqué selon vos réponses de profil. Rien à ajouter."
     },
     "groups": {
       "medical": "Santé",
@@ -2313,8 +2313,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Maladies graves et traitements de fertilité\nVaccins enregistrés NPRA et soins dentaires\nBilans complets, santé mentale et troubles d’apprentissage de l’enfant",
-        "notAllowed": "Actes esthétiques ou blanchiment des dents\nConsultations courantes pour rhumes bénins\nCompléments alimentaires ou vitamines sans ordonnance"
+        "allowed": "Maladie grave & traitement de fertilité (couples mariés)\nVaccins enregistrés NPRA & soins dentaires\nBilans complets, santé mentale & troubles d’apprentissage de l’enfant",
+        "notAllowed": "Actes esthétiques\nConsultations courantes pour un petit rhume\nCompléments ou vitamines sans ordonnance"
       },
       "epf_life": {
         "allowed": "Cotisations EPF obligatoires et volontaires\nPrimes d’assurance-vie ou de takaful familial\nVersements EPF volontaires dans le plafond assurance-vie",
@@ -2325,8 +2325,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Établissements non reconnus ou clubs de loisirs\nLivres, ordinateurs portables ou frais de déplacement aux examens\nFrais de formation remboursés par l’employeur"
       },
       "sports": {
-        "allowed": "Équipement sportif, abonnements salle de sport et coaching\nLocation de terrains ou d’installations sportives\nFrais d’inscription à des compétitions agréées (soi et famille)",
-        "notAllowed": "Tenues décontractées ou vêtements du quotidien\nSports motorisés, e-sport ou restauration en club\nÉvénements sociaux non agréés"
+        "allowed": "Équipement sportif, abonnements de salle & coaching\nLocation de courts ou d’installations sportives\nFrais d’inscription aux compétitions agréées (vous & famille)",
+        "notAllowed": "Vêtements de sport ou tenues du quotidien\nVélos à deux roues motorisés (vélos électriques)\nÉvénements conviviaux non agréés"
       },
       "parents": {
         "allowed": "Soins médicaux et dentaires en Malaisie pour les parents\nFrais d’aidant, maison de retraite et besoins spécifiques\nBilans médicaux complets et vaccins",
@@ -2415,7 +2415,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "कानूनी रूप से विवाहित जीवनसाथी जिसकी कोई आय न हो\nसंयुक्त कर निर्धारण (joint assessment) के तहत जीवनसाथी",
-        "notAllowed": "विदेश में RM4,000 से अधिक कमाने वाला जीवनसाथी (दिव्यांग होने को छोड़कर)\nअविवाहित साथी या अलग से काम करने वाला जीवनसाथी"
+        "notAllowed": "विदेश में RM4,000 से अधिक कमाने वाला जीवनसाथी (दिव्यांग होने को छोड़कर)\nअविवाहित साथी, या अलग से कर निर्धारित आय वाला जीवनसाथी"
       },
       "alimony": {
         "allowed": "अदालती आदेश के तहत पूर्व पत्नी को भुगतान\nऔपचारिक तलाक समझौते के तहत भुगतान",
@@ -2450,8 +2450,8 @@ export const TAX_COPY: Record<
         "notAllowed": "नियोक्ता का SOCSO या EIS हिस्सा\nविलंब शुल्क या असंबंधित कटौतियां"
       },
       "lindung": {
-        "allowed": "स्वैच्छिक PERKESO LINDUNG 24 Jam योगदान\nस्वैच्छिक LINDUNG Kendiri योजना योगदान",
-        "notAllowed": "सामान्य अनिवार्य SOCSO (SOCSO और EIS के तहत दावा करें)\nनिजी व्यक्तिगत दुर्घटना बीमा पॉलिसी"
+        "allowed": "स्वैच्छिक PERKESO LINDUNG 24 Jam योगदान\nगैर-अनिवार्य क्षेत्रों में स्वैच्छिक LINDUNG Kendiri",
+        "notAllowed": "अनिवार्य SOCSO या LINDUNG Kendiri (SOCSO और EIS के तहत दावा करें)\nनिजी व्यक्तिगत दुर्घटना बीमा पॉलिसी"
       },
       "sspn": {
         "allowed": "अपने बच्चे के लिए SSPN में शुद्ध वार्षिक जमा\nउच्च शिक्षा के लिए की गई निकासी को घटाया नहीं जाता",
@@ -2462,16 +2462,16 @@ export const TAX_COPY: Record<
         "notAllowed": "सामान्य बीमारियों के लिए नियमित क्लिनिक विज़िट\nविटामिन, सप्लीमेंट या कॉस्मेटिक सर्जरी\nबीमा या नियोक्ता द्वारा पहले ही प्रतिपूर्ति की गई राशि"
       },
       "fertility": {
-        "allowed": "IVF, IUI और विशेषज्ञ प्रजनन परामर्श\nस्वयं या कानूनी रूप से विवाहित जीवनसाथी का उपचार",
-        "notAllowed": "अविवाहित व्यक्तियों के लिए उपचार\nअप्रमाणित सप्लीमेंट या गैर-चिकित्सीय उपाय\nप्रतिपूर्ति (reimbursed) किए गए चिकित्सा खर्च"
+        "allowed": "IVF, IUI और फर्टिलिटी विशेषज्ञ परामर्श\nआपका या आपके जीवनसाथी का उपचार (केवल विवाहित दंपती)",
+        "notAllowed": "अविवाहित होने पर उपचार\nअप्रमाणित सप्लीमेंट या गैर-चिकित्सीय उपाय\nवापस मिली (reimbursed) चिकित्सा लागत"
       },
       "vaccination": {
         "allowed": "NPRA-पंजीकृत टीके (फ्लू, HPV, हेपेटाइटिस, न्यूमोकोकल)\nस्वयं, जीवनसाथी या बच्चे के लिए टीके",
         "notAllowed": "अपंजीकृत टीके या गैर-टीका इंजेक्शन\nमाता-पिता के लिए चुकाए गए टीके (माता-पिता की जांच में दावा करें)"
       },
       "dental": {
-        "allowed": "दंत जांच, स्केलिंग और पॉलिशिंग\nपंजीकृत दंत चिकित्सक द्वारा फिलिंग, दांत निकालना, रूट कैनाल और ब्रेसेज़",
-        "notAllowed": "कॉस्मेटिक व्हाइटनिंग, वेनीर्स या एस्थेटिक बॉन्डिंग\nटूथब्रश, टूथपेस्ट या घरेलू डेंटल किट"
+        "allowed": "दांतों की जांच, स्केलिंग और पॉलिशिंग\nपंजीकृत दंत चिकित्सक द्वारा फिलिंग, दांत निकालना, रूट कैनाल, डेन्चर और ब्रेसेस",
+        "notAllowed": "टूथब्रश, टूथपेस्ट या घरेलू दंत किट\nबीमा या नियोक्ता से वापस मिली राशि"
       },
       "checkup": {
         "allowed": "पूर्ण स्वास्थ्य जांच और रक्त या रोग स्क्रीनिंग\nसेल्फ-टेस्ट किट और लाइसेंस प्राप्त विशेषज्ञों के साथ मानसिक स्वास्थ्य परामर्श",
@@ -2498,7 +2498,7 @@ export const TAX_COPY: Record<
         "notAllowed": "मलेशिया के बाहर या डॉक्टर के प्रमाणपत्र के बिना उपचार\nसामान्य जीवन-यापन खर्च, भत्ते या सप्लीमेंट"
       },
       "parents_medical_2027": {
-        "allowed": "मलेशिया में चिकित्सा, दंत और विशेष देखभाल (डॉक्टर द्वारा प्रमाणित)\nकेयरर या नर्सिंग होम खर्च (YA2027 से डॉक्टर के पत्र की आवश्यकता नहीं)",
+        "allowed": "मलेशिया में चिकित्सा, दंत और विशेष ज़रूरतों की देखभाल (डॉक्टर द्वारा प्रमाणित)\nरसीद सहित देखभालकर्ता या नर्सिंग होम का खर्च (डॉक्टर का पत्र ज़रूरी नहीं)",
         "notAllowed": "मलेशिया के बाहर उपचार या देखभाल\nसामान्य जीवन-यापन खर्च, भत्ते या सप्लीमेंट"
       },
       "parents_checkup": {
@@ -2530,16 +2530,16 @@ export const TAX_COPY: Record<
         "notAllowed": "नियमित स्कूल फीस (TASKA/TADIKA के लिए चाइल्डकेयर छूट चुनें)\nनियोक्ता द्वारा चुकाया गया प्रशिक्षण या बिना रसीद की निजी कक्षाएं"
       },
       "lifestyle": {
-        "allowed": "किताबें, ई-बुक्स, जर्नल और पत्रिकाएं\nनिजी फोन, कंप्यूटर या टैबलेट\nआपके नाम पर घरेलू इंटरनेट बिल और स्व-विकास पाठ्यक्रम",
-        "notAllowed": "व्यापार या पुनर्विक्रय के लिए उपयोग किए जाने वाले उपकरण\nस्ट्रीमिंग ऐप (Netflix, Spotify) और गेमिंग\nफोन केस, एक्सेसरीज़, मरम्मत या वारंटी"
+        "allowed": "किताबें, ई-बुक, जर्नल, पत्रिकाएं और अखबार\nनिजी फोन, कंप्यूटर या टैबलेट\nआपके नाम का इंटरनेट बिल और स्व-विकास पाठ्यक्रम",
+        "notAllowed": "व्यवसाय के लिए उपयोग किए जाने वाले उपकरण\nस्ट्रीमिंग ऐप (Netflix, Spotify) और गेमिंग\nएक्सेसरी, मरम्मत या एक्सटेंडेड वारंटी"
       },
       "lifestyle_2027": {
         "allowed": "किताबें, निजी फोन, कंप्यूटर या टैबलेट और घरेलू इंटरनेट\nआपके नाम पर AI ऐप सब्सक्रिप्शन\nलाइसेंस प्राप्त शेल्टर से पालतू गोद लेना, पशु चिकित्सा टीके और नसबंदी",
         "notAllowed": "व्यावसायिक उपकरण, एक्सेसरीज़ या मरम्मत\nस्ट्रीमिंग और मनोरंजन सब्सक्रिप्शन\nपालतू भोजन, ग्रूमिंग, खिलौने या ब्रीडर से पालतू खरीदना"
       },
       "sports": {
-        "allowed": "खेल उपकरण, जिम सदस्यता और खेल प्रशिक्षण\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं का प्रवेश शुल्क (स्वयं और परिवार)",
-        "notAllowed": "कैजुअल स्पोर्ट्सवियर, स्विमवियर या रोज़मर्रा के स्नीकर्स\nमोटर खेल, ई-स्पोर्ट्स या सोशल क्लब डाइनिंग\nगैर-लाइसेंस प्राप्त फन रन या कार्यक्रम"
+        "allowed": "खेल उपकरण, जिम सदस्यता और खेल प्रशिक्षण\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं की प्रवेश फीस (स्वयं और परिवार)",
+        "notAllowed": "स्पोर्ट्सवियर, स्विमवियर या रोज़ाना पहनने के स्नीकर्स\nमोटर वाली दोपहिया साइकिल (ई-बाइक)\nबिना लाइसेंस वाली फन रन या आयोजन"
       },
       "sports_shoes": {
         "allowed": "रनिंग शूज़, कोर्ट शूज़ और विशेष खेल के जूते\nस्वयं, जीवनसाथी या बच्चे के लिए",
@@ -2558,8 +2558,8 @@ export const TAX_COPY: Record<
         "notAllowed": "व्यावसायिक या बिज़नेस उपयोग के EV चार्जर और CCTV\nसोलर पैनल, एयर कंडीशनर या सामान्य उपकरण"
       },
       "home_loan_interest": {
-        "allowed": "अपने पहले घर पर होम लोन का ब्याज (2025-2027 में हस्ताक्षरित SPA)\nसंपत्ति में रहने वाले मलेशियाई नागरिक (लगातार 3 वर्ष)",
-        "notAllowed": "लोन मूलधन की अदायगी, स्टांप ड्यूटी या कानूनी शुल्क\nदूसरा घर, निवेश संपत्ति या किराए पर दिया गया घर"
+        "allowed": "अपने पहले घर पर होम लोन का ब्याज (2025-2027 में हस्ताक्षरित SPA)\nब्याज देने के पहले वर्ष से लगातार 3 वर्ष",
+        "notAllowed": "लोन मूलधन की अदायगी, स्टांप ड्यूटी या कानूनी शुल्क\nदूसरा घर, या आय के लिए किराए पर दिया गया घर"
       },
       "business_income": {
         "allowed": "बिक्री, फ्रीलांस इनवॉइस, परामर्श शुल्क और कमीशन\nवर्ष में अर्जित सभी सकल व्यावसायिक आय",
@@ -2594,16 +2594,16 @@ export const TAX_COPY: Record<
         "notAllowed": "गैर-निवासी या केवल निष्क्रिय आय (किराया, ब्याज)\nआपकी वास्तविक शुद्ध अर्जित आय से अधिक राशि"
       },
       "sg_spouse": {
-        "allowed": "कानूनी रूप से विवाहित जीवनसाथी जो आपके साथ रहते हैं या आप पर आश्रित हैं\nजीवनसाथी की वार्षिक आय S$8,000 या उससे कम",
-        "notAllowed": "वर्ष में S$8,000 से अधिक कमाने वाला जीवनसाथी\nलिव-इन साथी या पूर्व जीवनसाथी"
+        "allowed": "कानूनी रूप से विवाहित जीवनसाथी जो आपके साथ रहता हो या आप पर निर्भर हो\nजीवनसाथी की पिछले वर्ष की आय S$8,000 या उससे कम",
+        "notAllowed": "S$8,000 से अधिक कमाने वाला जीवनसाथी, विदेशी आय सहित\nतलाकशुदा जीवनसाथी, भले ही आप गुज़ारा भत्ता देते हों"
       },
       "sg_spouse_disabled": {
-        "allowed": "शारीरिक या मानसिक दिव्यांगता वाला कानूनी रूप से विवाहित जीवनसाथी\nजीवनसाथी की आय की कोई सीमा लागू नहीं होती",
-        "notAllowed": "अविवाहित साथी या साथ में सामान्य जीवनसाथी छूट का दावा करना"
+        "allowed": "शारीरिक या मानसिक दिव्यांगता वाला कानूनी रूप से विवाहित जीवनसाथी\nजीवनसाथी की आय की कोई सीमा नहीं",
+        "notAllowed": "तलाकशुदा जीवनसाथी या अविवाहित साथी\nसाथ में सामान्य Spouse Relief का दावा करना"
       },
       "sg_children": {
-        "allowed": "16 वर्ष से कम या पूर्णकालिक पढ़ाई करने वाला अविवाहित बच्चा (आय ≤ S$8,000)\nअविवाहित दिव्यांग बच्चे के लिए उच्च S$7,500 सीमा",
-        "notAllowed": "विवाहित बच्चे या S$8,000 से अधिक कमाने वाले कामकाजी बच्चे\nWMCR के साथ मिलाकर प्रति बच्चा S$50,000 से अधिक"
+        "allowed": "16 वर्ष से कम या पूर्णकालिक पढ़ाई करने वाला अविवाहित बच्चा (आय ≤ S$8,000)\nअविवाहित दिव्यांग बच्चा: S$7,500, आयु या आय की कोई सीमा नहीं",
+        "notAllowed": "विवाहित बच्चे, या S$8,000 से अधिक कमाने वाला पात्र बच्चा\nWMCR के साथ मिलाकर प्रति बच्चा S$50,000 से अधिक"
       },
       "sg_wmcr": {
         "allowed": "विवाहित, तलाकशुदा या विधवा कामकाजी माताएं\n2024 से जन्मे सिंगापुर नागरिक बच्चों के लिए निश्चित S$8k / S$10k / S$12k",
@@ -2622,16 +2622,16 @@ export const TAX_COPY: Record<
         "notAllowed": "विदेश में रहने वाला या S$8,000 से अधिक कमाने वाला देखभालकर्ता\nएक से अधिक देखभालकर्ता या गैर-SC बच्चे के लिए दावा"
       },
       "sg_parents": {
-        "allowed": "सिंगापुर में रहने वाले अधिकतम 2 माता-पिता या दादा-दादी/नाना-नानी का भरण-पोषण\n55+ आयु और आय ≤ S$8,000 (या दिव्यांग; साथ न रहने पर खर्च ≥ S$2k)",
-        "notAllowed": "2 से अधिक आश्रित या विदेश में रहने वाले माता-पिता\nसाझा किए बिना एक ही माता-पिता पर दो बार दावा करना"
+        "allowed": "सिंगापुर में रहने वाले अधिकतम 2 माता-पिता या दादा-दादी/नाना-नानी\n55+ आयु और आय S$8,000 या उससे कम, या दिव्यांग (आयु या आय की जांच नहीं)\nआपके साथ रहते हों, या आपने उन पर S$2,000+ खर्च किए हों",
+        "notAllowed": "2 से अधिक आश्रित, या विदेश में रहने वाले माता-पिता\nबंटवारे पर सहमति के बिना एक ही माता-पिता को साझा करना"
       },
       "sg_disabled_siblings": {
-        "allowed": "सिंगापुर में रहने वाले दिव्यांग भाई-बहन या साले/साली/ननद/देवर का भरण-पोषण\nयदि वे आपके साथ नहीं रहते हैं तो कम से कम S$2,000 खर्च करना आवश्यक है",
-        "notAllowed": "सिंगापुर के बाहर रहने वाले भाई-बहन\nजब परिवार का कोई अन्य सदस्य पहले ही उन पर दावा कर चुका हो"
+        "allowed": "सिंगापुर में रहने वाले दिव्यांग भाई-बहन या साले/साली/देवर/ननद का भरण-पोषण\nसाथ न रहने पर कम से कम S$2,000 खर्च करना ज़रूरी",
+        "notAllowed": "सिंगापुर के बाहर रहने वाले भाई-बहन\nऐसे भाई-बहन जिनके लिए कोई और पहले से दूसरी छूट का दावा कर चुका हो"
       },
       "sg_nsman": {
         "allowed": "MINDEF, SPF या SCDF रिकॉर्ड से स्वतः प्रदान किया जाता है\nS$1,500-S$5,000 (स्वयं) या S$750 (SC पत्नी/माता-पिता)",
-        "notAllowed": "NSman स्वयं छूट को NSman पत्नी या माता-पिता छूट के साथ जोड़ना\nगैर-सिंगापुर नागरिक पत्नी या माता-पिता"
+        "notAllowed": "NSman पत्नी और माता-पिता दोनों की छूट (केवल अधिक वाली लागू होती है)\nगैर-सिंगापुर नागरिक पत्नी या माता-पिता"
       },
       "sg_cpf_employee": {
         "allowed": "Ordinary और Additional Wages पर अनिवार्य कर्मचारी CPF\nS$102,000 वार्षिक वेतन सीमा तक (AIS में स्वतः शामिल)",
@@ -2654,12 +2654,12 @@ export const TAX_COPY: Record<
         "notAllowed": "31 दिसंबर के बाद किए गए योगदान\nSRS के भीतर खरीदे गए निवेश (केवल नकद जमा ही गिना जाता है)"
       },
       "sg_life_insurance": {
-        "allowed": "स्वयं या जीवनसाथी के जीवन बीमा का प्रीमियम\nकेवल तभी जब आपका अनिवार्य CPF S$5,000 से कम हो",
-        "notAllowed": "जिनका अनिवार्य CPF योगदान S$5,000 या उससे अधिक है\nकेवल मेडिकल, यात्रा या दुर्घटना बीमा पॉलिसी"
+        "allowed": "आपके या आपके जीवनसाथी के जीवन बीमा प्रीमियम\nकेवल तब जब आपका अनिवार्य CPF S$5,000 से कम हो",
+        "notAllowed": "अनिवार्य CPF योगदान S$5,000+ वाला कोई भी व्यक्ति\nआपके बच्चे की पॉलिसी, या केवल चिकित्सा या यात्रा कवर"
       },
       "sg_employment_expense": {
-        "allowed": "पूरी तरह और विशेष रूप से काम के लिए किए गए गैर-प्रतिपूर्ति खर्च\nअनिवार्य पेशेवर निकाय शुल्क और अतिरिक्त WFH यूटिलिटी बिल",
-        "notAllowed": "काम पर आने-जाने का खर्च, भोजन, कार्य वस्त्र या यूनियन शुल्क\nउपकरण सेटअप लागत या नियोक्ता द्वारा प्रतिपूर्ति खर्च"
+        "allowed": "बिना प्रतिपूर्ति के ऐसे खर्च जो पूरी तरह और केवल काम के लिए हों\nअनिवार्य पेशेवर निकाय शुल्क और WFH के अतिरिक्त उपयोगिता खर्च",
+        "notAllowed": "आना-जाना, भोजन, काम के कपड़े या यूनियन शुल्क\nलैपटॉप, फोन या अन्य उपकरण, और प्रतिपूर्ति किए गए खर्च"
       },
       "sg_rental_expense": {
         "allowed": "IRAS का 15% अनुमानित खर्च और वास्तविक मॉर्गेज ब्याज\nया वास्तविक संपत्ति कर, अग्नि बीमा, मरम्मत, एजेंट शुल्क और ब्याज",
@@ -2683,12 +2683,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "दान और रिबेट"
     },
     "sectionNotes": {
-      "spending": "रसीदें संभालकर रखें: किसी छूट पर टैप करके देखें कि क्या मान्य है और क्या नहीं।",
-      "statements": "अपने वार्षिक स्टेटमेंट या पेस्लिप का उपयोग करें: रसीद की आवश्यकता नहीं है।",
+      "spending": "रसीदें संभालकर रखें। किसी छूट पर टैप करके देखें कि क्या मान्य है और क्या नहीं।",
+      "statements": "अपने वार्षिक स्टेटमेंट या पेस्लिप का उपयोग करें। रसीद की आवश्यकता नहीं है।",
       "business": "इनवॉइस और रसीदें रखें; निजी और पूंजीगत खर्च शामिल नहीं होते।",
-      "adjustments": "आधिकारिक रसीद आवश्यक है: कर योग्य आय या कर को कम करता है।",
+      "adjustments": "आधिकारिक रसीद ज़रूरी है। कर योग्य आय या कर को कम करता है।",
       "sg_adjustments": "स्वीकृत IPC दान (250% कटौती) और Parenthood Tax Rebate (PTR)।",
-      "automatic": "आपके प्रोफ़ाइल के उत्तरों से स्वतः लागू: कुछ जोड़ने की ज़रूरत नहीं।"
+      "automatic": "आपके प्रोफ़ाइल के उत्तरों से स्वतः लागू। कुछ जोड़ने की ज़रूरत नहीं।"
     },
     "groups": {
       "medical": "चिकित्सा",
@@ -2699,8 +2699,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "गंभीर बीमारी और प्रजनन (फर्टिलिटी) उपचार\nNPRA-पंजीकृत टीके और दंत चिकित्सा\nपूर्ण स्वास्थ्य जांच, मानसिक स्वास्थ्य और बच्चे की सीखने की अक्षमता",
-        "notAllowed": "कॉस्मेटिक प्रक्रियाएं या दांत सफेद कराना\nसामान्य सर्दी-जुकाम के लिए क्लिनिक विज़िट\nबिना प्रिस्क्रिप्शन वाले सप्लीमेंट या विटामिन"
+        "allowed": "गंभीर बीमारी और प्रजनन (फर्टिलिटी) उपचार (विवाहित दंपती)\nNPRA-पंजीकृत टीके और दंत चिकित्सा\nपूर्ण स्वास्थ्य जांच, मानसिक स्वास्थ्य और बच्चे की सीखने की अक्षमता",
+        "notAllowed": "कॉस्मेटिक प्रक्रियाएं\nमामूली सर्दी-जुकाम के लिए सामान्य क्लिनिक विज़िट\nबिना प्रिस्क्रिप्शन वाले सप्लीमेंट या विटामिन"
       },
       "epf_life": {
         "allowed": "अनिवार्य और स्वैच्छिक EPF योगदान\nजीवन बीमा या फैमिली तकाफुल प्रीमियम\nजीवन बीमा सीमा के तहत स्वैच्छिक EPF टॉप-अप",
@@ -2711,8 +2711,8 @@ export const TAX_COPY: Record<
         "notAllowed": "गैर-मान्यता प्राप्त संस्थान या शौकिया क्लब\nकिताबें, लैपटॉप या परीक्षा यात्रा खर्च\nनियोक्ता द्वारा प्रतिपूर्ति (reimbursed) किए गए पाठ्यक्रम शुल्क"
       },
       "sports": {
-        "allowed": "खेल उपकरण, जिम सदस्यता और कोचिंग\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं का प्रवेश शुल्क (स्वयं और परिवार)",
-        "notAllowed": "कैजुअल स्पोर्ट्सवियर या रोज़मर्रा के कपड़े\nमोटर खेल, ई-स्पोर्ट्स या क्लब डाइनिंग\nगैर-लाइसेंस प्राप्त सामाजिक कार्यक्रम"
+        "allowed": "खेल उपकरण, जिम सदस्यता और कोचिंग\nकोर्ट या खेल सुविधा का किराया\nलाइसेंस प्राप्त प्रतियोगिताओं की प्रवेश फीस (स्वयं और परिवार)",
+        "notAllowed": "स्पोर्ट्सवियर या रोज़मर्रा के कपड़े\nमोटर वाली दोपहिया साइकिल (ई-बाइक)\nबिना लाइसेंस वाले सामाजिक आयोजन"
       },
       "parents": {
         "allowed": "मलेशिया में माता-पिता के लिए चिकित्सा और दंत उपचार\nकेयरर, नर्सिंग होम और विशेष देखभाल का खर्च\nपूर्ण स्वास्थ्य जांच और टीकाकरण",
@@ -2801,7 +2801,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Pasangan sah secara hukum tanpa penghasilan\nPasangan saat melapor dengan penilaian bersama",
-        "notAllowed": "Pasangan berpenghasilan di atas RM4,000 di luar negeri (kecuali disabilitas)\nPasangan belum menikah atau pasangan bekerja yang melapor terpisah"
+        "notAllowed": "Pasangan berpenghasilan di atas RM4,000 di luar negeri (kecuali disabilitas)\nPasangan belum menikah, atau pasangan dengan penghasilan yang dinilai terpisah"
       },
       "alimony": {
         "allowed": "Pembayaran ke mantan istri berdasarkan putusan pengadilan\nPembayaran berdasarkan perjanjian perceraian resmi",
@@ -2836,8 +2836,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Porsi SOCSO atau EIS pemberi kerja\nDenda keterlambatan atau potongan tidak terkait"
       },
       "lindung": {
-        "allowed": "Iuran sukarela PERKESO LINDUNG 24 Jam\nIuran sukarela skema LINDUNG Kendiri",
-        "notAllowed": "SOCSO wajib standar (klaim di bawah SOCSO & EIS)\nPolis kecelakaan diri swasta"
+        "allowed": "Iuran sukarela PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri sukarela di sektor non-wajib",
+        "notAllowed": "SOCSO atau LINDUNG Kendiri wajib (klaim di bawah SOCSO & EIS)\nPolis kecelakaan diri swasta"
       },
       "sspn": {
         "allowed": "Setoran bersih tahunan ke SSPN untuk anak Anda\nPenarikan untuk pendidikan tinggi tidak mengurangi klaim",
@@ -2848,16 +2848,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Kunjungan klinik biasa untuk penyakit ringan\nVitamin, suplemen, atau bedah kosmetik\nJumlah yang sudah diganti asuransi atau pemberi kerja"
       },
       "fertility": {
-        "allowed": "Bayi tabung (IVF), IUI, dan konsultasi kesuburan spesialis\nPerawatan untuk Anda atau pasangan sah secara hukum",
-        "notAllowed": "Perawatan untuk individu belum menikah\nSuplemen tidak terbukti atau pengobatan non-medis\nBiaya medis yang sudah diganti"
+        "allowed": "IVF, IUI, dan konsultasi spesialis kesuburan\nPerawatan untuk Anda atau pasangan (hanya pasangan menikah)",
+        "notAllowed": "Perawatan jika Anda belum menikah\nSuplemen yang belum terbukti atau pengobatan nonmedis\nBiaya medis yang diganti"
       },
       "vaccination": {
         "allowed": "Vaksin terdaftar NPRA (flu, HPV, hepatitis, pneumokokus)\nVaksin untuk Anda, pasangan, atau anak",
         "notAllowed": "Vaksin tidak terdaftar atau suntikan non-vaksin\nVaksin untuk orang tua (pakai Check-up & vaksin orang tua)"
       },
       "dental": {
-        "allowed": "Pemeriksaan gigi, scaling & pemolesan\nTambal, cabut, perawatan saluran akar & behel oleh dokter gigi terdaftar",
-        "notAllowed": "Pemutihan kosmetik, veneer, atau perawatan estetika\nSikat gigi, pasta gigi, atau perlengkapan gigi rumahan"
+        "allowed": "Pemeriksaan gigi, scaling & pemolesan\nTambal gigi, cabut gigi, perawatan saluran akar, gigi palsu & behel oleh dokter gigi terdaftar",
+        "notAllowed": "Sikat gigi, pasta gigi, atau kit gigi di rumah\nJumlah yang diganti asuransi atau perusahaan Anda"
       },
       "checkup": {
         "allowed": "Pemeriksaan kesehatan lengkap & tes darah atau skrining penyakit\nAlat tes mandiri & konsultasi kesehatan mental dengan spesialis berlisensi",
@@ -2884,8 +2884,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Pengobatan di luar Malaysia atau tanpa surat keterangan dokter\nBiaya hidup harian, uang bulanan, atau suplemen"
       },
       "parents_medical_2027": {
-        "allowed": "Perawatan medis, gigi & kebutuhan khusus di Malaysia (dengan surat dokter)\nBiaya perawat atau panti jompo (tanpa surat dokter mulai YA2027)",
-        "notAllowed": "Pengobatan atau perawatan di luar Malaysia\nBiaya hidup harian, uang bulanan, atau suplemen"
+        "allowed": "Perawatan medis, gigi & kebutuhan khusus di Malaysia (disertifikasi dokter)\nBiaya perawat atau panti jompo dengan kwitansi (tidak perlu surat dokter)",
+        "notAllowed": "Pengobatan atau perawatan di luar Malaysia\nBiaya hidup umum, uang saku, atau suplemen"
       },
       "parents_checkup": {
         "allowed": "Check-up kesehatan lengkap & skrining darah untuk orang tua\nVaksin terdaftar NPRA untuk orang tua di Malaysia",
@@ -2916,16 +2916,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Biaya sekolah reguler (pakai Biaya penitipan anak untuk TASKA/TADIKA)\nPelatihan dibayar pemberi kerja atau les privat tanpa kwitansi"
       },
       "lifestyle": {
-        "allowed": "Buku, e-book, jurnal & majalah\nPonsel, komputer, atau tablet pribadi\nTagihan internet rumah atas nama Anda & kursus pengembangan diri",
-        "notAllowed": "Perangkat untuk usaha atau dijual kembali\nAplikasi streaming (Netflix, Spotify) & game\nCasing ponsel, aksesori, perbaikan, atau garansi"
+        "allowed": "Buku, e-book, jurnal, majalah & koran\nPonsel, komputer, atau tablet pribadi\nTagihan internet atas nama Anda & kursus pengembangan diri",
+        "notAllowed": "Perangkat yang dipakai untuk bisnis\nAplikasi streaming (Netflix, Spotify) & game\nAksesori, perbaikan, atau garansi tambahan"
       },
       "lifestyle_2027": {
         "allowed": "Buku, ponsel pribadi, komputer atau tablet & internet rumah\nLangganan aplikasi AI atas nama Anda\nAdopsi hewan dari penampungan berlisensi, vaksin & sterilisasi dokter hewan",
         "notAllowed": "Perangkat usaha, aksesori, atau perbaikan\nLangganan streaming & hiburan\nMakanan hewan, grooming, mainan, atau membeli hewan dari peternak"
       },
       "sports": {
-        "allowed": "Peralatan olahraga, keanggotaan gym & pelatihan olahraga\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran lomba berlisensi (sendiri & keluarga)",
-        "notAllowed": "Pakaian olahraga kasual, pakaian renang, atau sepatu kasual\nOlahraga bermotor, e-sports, atau makan di klub sosial\nLomba lari santai atau acara tanpa lisensi"
+        "allowed": "Peralatan olahraga, keanggotaan gym & pelatihan olahraga\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran kompetisi berlisensi (sendiri & keluarga)",
+        "notAllowed": "Pakaian olahraga, pakaian renang, atau sneakers sehari-hari\nSepeda roda dua bermotor (sepeda listrik)\nFun run atau acara tanpa lisensi"
       },
       "sports_shoes": {
         "allowed": "Sepatu lari, sepatu lapangan & sepatu olahraga khusus\nUntuk Anda, pasangan, atau anak Anda",
@@ -2944,8 +2944,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Charger EV & CCTV untuk keperluan komersial atau usaha\nPanel surya, AC, atau peralatan rumah tangga biasa"
       },
       "home_loan_interest": {
-        "allowed": "Bunga KPR rumah pertama Anda (perjanjian jual beli 2025-2027)\nWarga negara Malaysia yang menempati rumah itu (3 tahun berturut-turut)",
-        "notAllowed": "Cicilan pokok pinjaman, bea meterai, atau biaya hukum\nRumah kedua, properti investasi, atau rumah yang disewakan"
+        "allowed": "Bunga KPR rumah pertama Anda (SPA ditandatangani 2025-2027)\nSelama 3 tahun berturut-turut sejak tahun pertama Anda membayar bunga",
+        "notAllowed": "Cicilan pokok pinjaman, bea meterai, atau biaya hukum\nRumah kedua, atau rumah yang disewakan untuk penghasilan"
       },
       "business_income": {
         "allowed": "Penjualan, faktur freelance, biaya konsultasi & komisi\nSeluruh pendapatan usaha kotor yang diperoleh tahun ini",
@@ -2980,16 +2980,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Bukan penduduk atau hanya penghasilan pasif (sewa, bunga)\nJumlah di atas penghasilan kerja bersih aktual Anda"
       },
       "sg_spouse": {
-        "allowed": "Pasangan sah yang tinggal bersama atau ditanggung oleh Anda\nPenghasilan tahunan pasangan S$8,000 atau kurang",
-        "notAllowed": "Pasangan berpenghasilan di atas S$8,000 dalam setahun\nPasangan tidak resmi atau mantan pasangan"
+        "allowed": "Pasangan sah yang tinggal bersama atau Anda tanggung\nPenghasilan pasangan tahun lalu S$8,000 atau kurang",
+        "notAllowed": "Pasangan berpenghasilan di atas S$8,000, termasuk penghasilan luar negeri\nPasangan yang sudah bercerai, meski Anda membayar tunjangan"
       },
       "sg_spouse_disabled": {
-        "allowed": "Pasangan sah penyandang disabilitas fisik atau mental\nTidak ada batas penghasilan pasangan",
-        "notAllowed": "Pasangan belum menikah atau ikut mengklaim keringanan pasangan biasa"
+        "allowed": "Pasangan sah dengan disabilitas fisik atau mental\nTidak ada batas penghasilan pasangan",
+        "notAllowed": "Pasangan yang sudah bercerai atau pasangan belum menikah\nMengklaim Spouse Relief biasa sekaligus"
       },
       "sg_children": {
-        "allowed": "Anak belum menikah di bawah 16 atau sekolah penuh waktu (penghasilan ≤ S$8,000)\nBatas lebih tinggi S$7,500 untuk anak disabilitas belum menikah",
-        "notAllowed": "Anak sudah menikah atau bekerja dengan penghasilan di atas S$8,000\nMelebihi S$50,000 per anak jika digabung dengan WMCR"
+        "allowed": "Anak belum menikah di bawah 16 tahun atau kuliah penuh waktu (penghasilan ≤ S$8,000)\nAnak disabilitas belum menikah: S$7,500, tanpa batas usia atau penghasilan",
+        "notAllowed": "Anak yang sudah menikah, atau anak memenuhi syarat berpenghasilan di atas S$8,000\nLebih dari S$50,000 per anak bersama WMCR"
       },
       "sg_wmcr": {
         "allowed": "Ibu bekerja yang menikah, bercerai, atau janda\nTetap S$8k / S$10k / S$12k untuk anak Warga Negara Singapura lahir mulai 2024",
@@ -3008,16 +3008,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Pengasuh tinggal di luar negeri atau berpenghasilan di atas S$8,000\nMengklaim lebih dari satu pengasuh atau anak bukan Warga Negara Singapura"
       },
       "sg_parents": {
-        "allowed": "Menanggung hingga 2 orang tua atau kakek-nenek di Singapura\nUsia 55+ dengan penghasilan ≤ S$8,000 (atau disabilitas; belanja ≥ S$2k jika tak serumah)",
-        "notAllowed": "Lebih dari 2 tanggungan atau orang tua tinggal di luar negeri\nMengklaim orang tua yang sama dua kali tanpa berbagi"
+        "allowed": "Hingga 2 orang tua atau kakek-nenek yang tinggal di Singapura\nUsia 55+ berpenghasilan S$8,000 atau kurang, atau disabilitas (tanpa uji usia atau penghasilan)\nTinggal bersama Anda, atau Anda mengeluarkan S$2,000+ untuk mereka",
+        "notAllowed": "Lebih dari 2 tanggungan, atau orang tua tinggal di luar negeri\nBerbagi satu orang tua tanpa kesepakatan pembagian"
       },
       "sg_disabled_siblings": {
-        "allowed": "Menafkahi saudara kandung atau ipar disabilitas di Singapura\nWajib mengeluarkan minimal S$2,000 jika tidak tinggal bersama Anda",
-        "notAllowed": "Saudara yang tinggal di luar Singapura\nMengklaim jika anggota keluarga lain sudah mengklaimnya"
+        "allowed": "Menanggung saudara atau ipar disabilitas yang tinggal di Singapura\nHarus mengeluarkan minimal S$2,000 jika tidak tinggal bersama Anda",
+        "notAllowed": "Saudara yang tinggal di luar Singapura\nSaudara yang sudah diklaim orang lain untuk keringanan lain"
       },
       "sg_nsman": {
         "allowed": "Diberikan otomatis dari catatan MINDEF, SPF, atau SCDF\nS$1,500-S$5,000 (Diri sendiri) atau S$750 (Istri/Orang Tua Warga Negara Singapura)",
-        "notAllowed": "Menggabungkan NSman Diri sendiri dengan NSman Istri atau Orang Tua\nIstri atau orang tua bukan Warga Negara Singapura"
+        "notAllowed": "Keringanan NSman Istri dan Orang Tua sekaligus (hanya yang lebih tinggi berlaku)\nIstri atau orang tua bukan Warga Negara Singapura"
       },
       "sg_cpf_employee": {
         "allowed": "CPF wajib karyawan atas Upah Biasa & Tambahan\nHingga batas upah tahunan S$102,000 (otomatis masuk lewat AIS)",
@@ -3040,12 +3040,12 @@ export const TAX_COPY: Record<
         "notAllowed": "Iuran yang dilakukan setelah 31 Desember\nInvestasi yang dibeli di dalam SRS (hanya setoran tunai yang dihitung)"
       },
       "sg_life_insurance": {
-        "allowed": "Premi asuransi jiwa untuk Anda sendiri atau pasangan\nHanya jika CPF wajib Anda di bawah S$5,000",
-        "notAllowed": "Siapa pun dengan iuran CPF wajib S$5,000 ke atas\nPolis khusus kesehatan, perjalanan, atau kecelakaan"
+        "allowed": "Premi asuransi jiwa untuk Anda atau pasangan\nHanya jika CPF wajib Anda di bawah S$5,000",
+        "notAllowed": "Siapa pun dengan iuran CPF wajib S$5,000+\nPolis untuk anak Anda, atau perlindungan medis atau perjalanan saja"
       },
       "sg_employment_expense": {
-        "allowed": "Biaya tidak diganti yang sepenuhnya & khusus untuk pekerjaan\nIuran wajib organisasi profesi & tambahan utilitas WFH",
-        "notAllowed": "Ongkos ke kantor, makan, pakaian kerja, atau iuran serikat pekerja\nBiaya penyiapan peralatan atau pengeluaran yang diganti pemberi kerja"
+        "allowed": "Biaya tanpa penggantian yang sepenuhnya & semata-mata untuk pekerjaan\nIuran wajib organisasi profesi & utilitas WFH tambahan",
+        "notAllowed": "Perjalanan pulang-pergi, makan, pakaian kerja, atau iuran serikat\nLaptop, ponsel, atau peralatan lain, dan biaya yang diganti"
       },
       "sg_rental_expense": {
         "allowed": "Biaya anggapan 15% IRAS ditambah bunga KPR aktual\nAtau pajak properti, asuransi kebakaran, perbaikan, komisi agen & bunga aktual",
@@ -3069,12 +3069,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donasi & rebat"
     },
     "sectionNotes": {
-      "spending": "Simpan kwitansi: ketuk keringanan untuk melihat apa yang termasuk dan tidak.",
-      "statements": "Pakai laporan tahunan atau slip gaji Anda: tanpa kwitansi.",
+      "spending": "Simpan kwitansi. Ketuk keringanan untuk melihat apa yang termasuk dan tidak.",
+      "statements": "Pakai laporan tahunan atau slip gaji Anda. Tanpa kwitansi.",
       "business": "Simpan faktur dan kwitansi; pengeluaran pribadi dan modal tidak dihitung.",
-      "adjustments": "Wajib kwitansi resmi: mengurangi penghasilan kena pajak atau pajak.",
+      "adjustments": "Perlu kwitansi resmi. Mengurangi penghasilan kena pajak atau pajak.",
       "sg_adjustments": "Donasi IPC yang disetujui (pengurangan 250%) dan Parenthood Tax Rebate.",
-      "automatic": "Diterapkan dari jawaban profil Anda: tidak perlu ditambah."
+      "automatic": "Diterapkan dari jawaban profil Anda. Tidak perlu menambah apa pun."
     },
     "groups": {
       "medical": "Medis",
@@ -3085,8 +3085,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Pengobatan penyakit serius & kesuburan\nVaksin terdaftar NPRA & perawatan gigi\nCheck-up lengkap, kesehatan mental & gangguan belajar anak",
-        "notAllowed": "Prosedur kosmetik atau pemutihan gigi\nKunjungan klinik biasa untuk flu ringan\nSuplemen atau vitamin bebas"
+        "allowed": "Pengobatan penyakit serius & program kehamilan (pasangan menikah)\nVaksin terdaftar NPRA & perawatan gigi\nCheck-up lengkap, kesehatan mental & gangguan belajar anak",
+        "notAllowed": "Prosedur kosmetik\nKunjungan klinik rutin untuk flu ringan\nSuplemen atau vitamin bebas"
       },
       "epf_life": {
         "allowed": "Iuran EPF wajib & sukarela\nPremi asuransi jiwa atau takaful keluarga\nSetoran sukarela EPF di bawah batas asuransi jiwa",
@@ -3097,8 +3097,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Lembaga tidak diakui atau klub hobi\nBuku, laptop, atau biaya perjalanan ujian\nBiaya kursus yang diganti pemberi kerja"
       },
       "sports": {
-        "allowed": "Peralatan olahraga, keanggotaan gym & pelatihan\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran lomba berlisensi (sendiri & keluarga)",
-        "notAllowed": "Pakaian olahraga kasual atau pakaian sehari-hari\nOlahraga bermotor, e-sports, atau makan di klub\nAcara sosial tanpa lisensi"
+        "allowed": "Perlengkapan olahraga, keanggotaan gym & pelatih\nSewa lapangan atau fasilitas olahraga\nBiaya pendaftaran kompetisi berlisensi (sendiri & keluarga)",
+        "notAllowed": "Pakaian olahraga atau pakaian sehari-hari\nSepeda roda dua bermotor (sepeda listrik)\nAcara sosial tanpa lisensi"
       },
       "parents": {
         "allowed": "Perawatan medis & gigi di Malaysia untuk orang tua\nBiaya perawat, panti jompo & kebutuhan khusus\nCheck-up medis lengkap & vaksin",
@@ -3187,7 +3187,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Coniuge legalmente sposato senza reddito\nConiuge in caso di dichiarazione congiunta",
-        "notAllowed": "Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati o coniuge lavoratore con dichiarazione separata"
+        "notAllowed": "Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati, o coniuge con reddito tassato separatamente"
       },
       "alimony": {
         "allowed": "Assegni all’ex moglie stabiliti dal tribunale\nPagamenti in base a un accordo formale di divorzio",
@@ -3222,8 +3222,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Quota SOCSO o EIS del datore di lavoro\nSanzioni per ritardi o trattenute non correlate"
       },
       "lindung": {
-        "allowed": "Contributi volontari PERKESO LINDUNG 24 Jam\nContributi volontari al piano LINDUNG Kendiri",
-        "notAllowed": "SOCSO obbligatorio standard (inseriscilo in SOCSO ed EIS)\nPolizze private contro gli infortuni"
+        "allowed": "Contributi volontari PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontario nei settori non obbligatori",
+        "notAllowed": "SOCSO obbligatorio o LINDUNG Kendiri (richiedi sotto SOCSO e EIS)\nAssicurazioni private contro gli infortuni"
       },
       "sspn": {
         "allowed": "Versamenti netti annuali nel conto SSPN per tuo figlio\nI prelievi per studi superiori non vengono sottratti",
@@ -3234,16 +3234,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Visite di routine per disturbi lievi\nVitamine, integratori o chirurgia estetica\nImporti già rimborsati da assicurazione o datore di lavoro"
       },
       "fertility": {
-        "allowed": "FIVET (IVF), IUI e consulenze specialistiche per la fertilità\nTrattamenti per te o per il coniuge legalmente sposato",
-        "notAllowed": "Trattamenti per persone non sposate\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate"
+        "allowed": "FIV, IUI e consulti con specialisti della fertilità\nTrattamento per te o il tuo coniuge (solo coppie sposate)",
+        "notAllowed": "Trattamento se non sei sposato\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate"
       },
       "vaccination": {
         "allowed": "Vaccini registrati NPRA (influenza, HPV, epatite, pneumococco)\nVaccini per te, il coniuge o il figlio",
         "notAllowed": "Vaccini non registrati o iniezioni non vaccinali\nVaccini pagati per i genitori (usa Check-up e vaccini dei genitori)"
       },
       "dental": {
-        "allowed": "Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni e apparecchi da un dentista abilitato",
-        "notAllowed": "Sbiancamento estetico, faccette o bonding estetico\nSpazzolini, dentifricio o kit dentali domestici"
+        "allowed": "Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni, protesi e apparecchi da dentista registrato",
+        "notAllowed": "Spazzolini, dentifricio o kit dentali per la casa\nImporti rimborsati da assicurazione o datore di lavoro"
       },
       "checkup": {
         "allowed": "Check-up medici completi e analisi o screening diagnostici\nTest di autodiagnosi e sedute di salute mentale con specialisti abilitati",
@@ -3270,8 +3270,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Cure fuori dalla Malaysia o senza certificato medico\nSpese generali di vita, assegni di mantenimento o integratori"
       },
       "parents_medical_2027": {
-        "allowed": "Cure mediche, dentistiche e bisogni speciali in Malaysia (con certificato medico)\nSpese per badante o casa di riposo (senza lettera medica dal YA2027)",
-        "notAllowed": "Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni di mantenimento o integratori"
+        "allowed": "Cure mediche, dentistiche e per bisogni speciali in Malaysia (certificate da un medico)\nCosti di badante o casa di riposo con ricevute (nessuna lettera medica richiesta)",
+        "notAllowed": "Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni o integratori"
       },
       "parents_checkup": {
         "allowed": "Check-up medici completi ed esami del sangue per i genitori\nVaccini registrati NPRA per i genitori in Malaysia",
@@ -3302,16 +3302,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Rette scolastiche ordinarie (usa Rette per l’infanzia per TASKA/TADIKA)\nFormazione pagata dal datore di lavoro o lezioni private senza ricevuta"
       },
       "lifestyle": {
-        "allowed": "Libri, e-book, riviste e periodici\nSmartphone, computer o tablet personali\nInternet domestico a tuo nome e corsi di crescita personale",
-        "notAllowed": "Dispositivi aziendali o destinati alla rivendita\nApp di streaming (Netflix, Spotify) e videogiochi\nCover, accessori, riparazioni o garanzie"
+        "allowed": "Libri, e-book, riviste specializzate, riviste e giornali\nTelefono, computer o tablet personale\nBolletta internet a tuo nome e corsi di crescita personale",
+        "notAllowed": "Dispositivi usati per l’attività\nApp di streaming (Netflix, Spotify) e videogiochi\nAccessori, riparazioni o garanzie estese"
       },
       "lifestyle_2027": {
         "allowed": "Libri, smartphone, computer o tablet personali e internet domestico\nAbbonamenti ad app di IA a tuo nome\nAdozione in canili/rifugi autorizzati, vaccini veterinari e sterilizzazione",
         "notAllowed": "Dispositivi aziendali, accessori o riparazioni\nAbbonamenti streaming e intrattenimento\nCibo per animali, toelettatura, giochi o acquisto da allevatori"
       },
       "sports": {
-        "allowed": "Attrezzatura sportiva, abbonamenti in palestra e allenamento\nAffitto di campi o impianti sportivi\nQuote d’iscrizione a gare autorizzate (per sé e famiglia)",
-        "notAllowed": "Abbigliamento sportivo casual, costumi o sneakers da passeggio\nSport motoristici, e-sport o ristorazione nei circoli\nCorse amatoriali o eventi non autorizzati"
+        "allowed": "Attrezzatura sportiva, abbonamenti in palestra e allenamento sportivo\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)",
+        "notAllowed": "Abbigliamento sportivo, costumi da bagno o sneaker di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nCorse amatoriali o eventi senza licenza"
       },
       "sports_shoes": {
         "allowed": "Scarpe da corsa, da campo e calzature sportive dedicate\nPer te, il tuo coniuge o tuo figlio",
@@ -3330,8 +3330,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Colonnine EV e CCTV a uso commerciale o aziendale\nPannelli solari, condizionatori o elettrodomestici comuni"
       },
       "home_loan_interest": {
-        "allowed": "Interessi del mutuo prima casa (contratto SPA firmato 2025-2027)\nCittadini malesi residenti nell’immobile (3 anni consecutivi)",
-        "notAllowed": "Quota capitale del mutuo, imposta di bollo o spese legali\nSeconde case, immobili da investimento o affittati"
+        "allowed": "Interessi del mutuo prima casa (SPA firmato 2025-2027)\n3 anni consecutivi dal primo anno in cui paghi interessi",
+        "notAllowed": "Rimborso del capitale, imposta di bollo o spese legali\nSeconde case, o immobile affittato per reddito"
       },
       "business_income": {
         "allowed": "Vendite, fatture freelance, consulenze e provvigioni\nTutti i ricavi lordi d’impresa percepiti nell’anno",
@@ -3366,16 +3366,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Non residenti o redditi solo passivi (affitti, interessi)\nImporti superiori al reddito da lavoro netto effettivo"
       },
       "sg_spouse": {
-        "allowed": "Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge pari o inferiore a S$8,000",
-        "notAllowed": "Coniuge che guadagna oltre S$8,000 nell’anno\nConviventi di fatto o ex coniugi"
+        "allowed": "Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge dell’anno precedente pari o inferiore a S$8,000",
+        "notAllowed": "Coniuge con reddito superiore a S$8,000, compreso quello estero\nConiugi divorziati, anche se paghi gli alimenti"
       },
       "sg_spouse_disabled": {
-        "allowed": "Coniuge legalmente sposato con disabilità fisica o mentale\nNon si applica alcun limite di reddito del coniuge",
-        "notAllowed": "Partner non sposati o cumulo con la detrazione coniuge ordinaria"
+        "allowed": "Coniuge legalmente sposato con disabilità fisica o mentale\nNessun limite di reddito del coniuge",
+        "notAllowed": "Coniugi divorziati o partner non sposati\nRichiedere anche la detrazione Spouse Relief ordinaria"
       },
       "sg_children": {
-        "allowed": "Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFascia maggiore di S$7,500 per figlio non sposato con disabilità",
-        "notAllowed": "Figli sposati o lavoratori con reddito superiore a S$8,000\nSuperare S$50,000 per figlio cumulati con WMCR"
+        "allowed": "Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFiglio non sposato con disabilità: S$7,500, nessun limite di età o reddito",
+        "notAllowed": "Figli sposati, o figlio idoneo con reddito superiore a S$8,000\nOltre S$50,000 per figlio insieme a WMCR"
       },
       "sg_wmcr": {
         "allowed": "Madri lavoratrici sposate, divorziate o vedove\nImporto fisso S$8k / S$10k / S$12k per figli cittadini di Singapore nati dal 2024",
@@ -3394,16 +3394,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Caregiver residente all’estero o con reddito oltre S$8,000\nRichiesta per più di un caregiver o figlio non cittadino di Singapore"
       },
       "sg_parents": {
-        "allowed": "Sostegno fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito ≤ S$8,000 (o disabilità; spesa ≥ S$2k se non conviventi)",
-        "notAllowed": "Più di 2 familiari a carico o genitori residenti all’estero\nDetrarre lo stesso genitore due volte senza condivisione"
+        "allowed": "Fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito di S$8,000 o meno, o disabilità (nessun test di età o reddito)\nConviventi, oppure hai speso S$2,000+ per loro",
+        "notAllowed": "Più di 2 persone a carico, o genitori residenti all’estero\nCondividere un genitore senza accordo sulla ripartizione"
       },
       "sg_disabled_siblings": {
         "allowed": "Sostegno a un fratello/sorella o cognato con disabilità residente a Singapore\nDevi spendere almeno S$2,000 se non convive con te",
-        "notAllowed": "Fratelli residenti fuori da Singapore\nRichiesta se già detratto da un altro familiare"
+        "notAllowed": "Fratelli o sorelle residenti fuori Singapore\nUn fratello o sorella per cui qualcun altro richiede già un’altra detrazione"
       },
       "sg_nsman": {
         "allowed": "Concessa automaticamente dai registri MINDEF, SPF o SCDF\nS$1,500-S$5,000 (personale) o S$750 (moglie/genitore cittadino di Singapore)",
-        "notAllowed": "Cumulare NSman personale con NSman moglie o genitore\nMogli o genitori non cittadini di Singapore"
+        "notAllowed": "Cumulare le detrazioni NSman moglie e genitore (si applica solo la più alta)\nMogli o genitori non cittadini di Singapore"
       },
       "sg_cpf_employee": {
         "allowed": "CPF obbligatorio del dipendente su Ordinary & Additional Wages\nFino al tetto salariale annuo di S$102,000 (incluso in automatico via AIS)",
@@ -3427,11 +3427,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Premi di assicurazione vita per te o il tuo coniuge\nSolo se il tuo CPF obbligatorio è inferiore a S$5,000",
-        "notAllowed": "Chi ha S$5,000+ di contributi CPF obbligatori\nPolizze solo mediche, di viaggio o contro gli infortuni"
+        "notAllowed": "Chiunque abbia S$5,000+ di contributi CPF obbligatori\nPolizze per tuo figlio, o coperture solo mediche o di viaggio"
       },
       "sg_employment_expense": {
         "allowed": "Spese non rimborsate sostenute esclusivamente per lavoro\nQuote obbligatorie di ordini professionali e costi extra utenze da lavoro da remoto",
-        "notAllowed": "Spostamenti casa-lavoro, pasti, abiti da lavoro o quote sindacali\nCosti di allestimento attrezzature o spese rimborsate dal datore di lavoro"
+        "notAllowed": "Pendolarismo, pasti, abbigliamento da lavoro o quote sindacali\nLaptop, telefoni o altre attrezzature, e spese rimborsate"
       },
       "sg_rental_expense": {
         "allowed": "Spese forfettarie IRAS del 15% più interessi reali del mutuo\nOppure imposta immobiliare, assicurazione incendio, riparazioni, agenzia e interessi reali",
@@ -3455,12 +3455,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Donazioni e sgravi"
     },
     "sectionNotes": {
-      "spending": "Conserva le ricevute: tocca una detrazione per vedere cosa conta e cosa no.",
-      "statements": "Usa i riepiloghi annuali o le buste paga: nessuna ricevuta richiesta.",
+      "spending": "Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.",
+      "statements": "Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.",
       "business": "Conserva fatture e ricevute; le spese private e in conto capitale non contano.",
-      "adjustments": "Ricevute ufficiali richieste: riduce il reddito imponibile o l’imposta.",
+      "adjustments": "Ricevuta ufficiale richiesta. Riduce il reddito imponibile o l’imposta.",
       "sg_adjustments": "Donazioni a IPC approvati (deduzione del 250%) e Parenthood Tax Rebate (PTR).",
-      "automatic": "Applicata in base alle risposte del profilo: nulla da aggiungere."
+      "automatic": "Applicata in base alle risposte del profilo. Nulla da aggiungere."
     },
     "groups": {
       "medical": "Spese mediche",
@@ -3471,8 +3471,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Malattie gravi e trattamenti per la fertilità\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli",
-        "notAllowed": "Interventi estetici o sbiancamento dentale\nVisite di routine per lievi raffreddori\nIntegratori o vitamine da banco"
+        "allowed": "Malattie gravi e trattamenti per la fertilità (coppie sposate)\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli",
+        "notAllowed": "Procedure estetiche\nVisite ambulatoriali di routine per raffreddori lievi\nIntegratori o vitamine da banco"
       },
       "epf_life": {
         "allowed": "Contributi EPF obbligatori e volontari\nPremi per assicurazione vita o takaful familiare\nVersamenti EPF volontari entro il limite dell’assicurazione vita",
@@ -3483,8 +3483,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Istituti non riconosciuti o club hobbistici\nLibri, portatili o spese di viaggio per esami\nCosti dei corsi rimborsati dal datore di lavoro"
       },
       "sports": {
-        "allowed": "Attrezzatura sportiva, abbonamenti in palestra e allenamenti\nAffitto di campi o impianti sportivi\nQuote d’iscrizione a gare autorizzate (per sé e famiglia)",
-        "notAllowed": "Abbigliamento sportivo casual o di uso quotidiano\nSport motoristici, e-sport o ristorazione nei club\nEventi sociali non autorizzati"
+        "allowed": "Attrezzatura sportiva, abbonamenti in palestra e coaching\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)",
+        "notAllowed": "Abbigliamento sportivo o di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nEventi sociali senza licenza"
       },
       "parents": {
         "allowed": "Cure mediche e dentistiche in Malaysia per i genitori\nSpese per badanti, case di riposo e bisogni speciali\nCheck-up medici completi e vaccini",
@@ -3573,7 +3573,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "収入のない法律上の配偶者\n合算申告を選択した場合の配偶者",
-        "notAllowed": "国外で RM4,000 超の収入がある配偶者（障害がある場合を除く）\n事実婚パートナーや個別申告で収入のある配偶者"
+        "notAllowed": "国外で RM4,000 超の収入がある配偶者（障害がある場合を除く）\n未婚のパートナー、または個別に課税される所得のある配偶者"
       },
       "alimony": {
         "allowed": "裁判所命令に基づく元妻への扶養料\n正式な離婚合意書に基づく支払い",
@@ -3608,8 +3608,8 @@ export const TAX_COPY: Record<
         "notAllowed": "雇用主負担分の SOCSO・EIS\n延滞ペナルティや関係のない控除"
       },
       "lindung": {
-        "allowed": "PERKESO LINDUNG 24 Jam の任意拠出\nLINDUNG Kendiri スキームの任意拠出",
-        "notAllowed": "通常の強制 SOCSO（「SOCSO と EIS」で申告）\n民間の傷害保険"
+        "allowed": "PERKESO LINDUNG 24 Jam の任意拠出\n加入義務のない業種での LINDUNG Kendiri の任意拠出",
+        "notAllowed": "強制の SOCSO または LINDUNG Kendiri（「SOCSO と EIS」で申告）\n民間の傷害保険"
       },
       "sspn": {
         "allowed": "子ども名義の SSPN への年間純預入額\n高等教育目的の引き出しは差し引かれません",
@@ -3620,16 +3620,16 @@ export const TAX_COPY: Record<
         "notAllowed": "軽症での通常クリニック受診\nビタミン剤、サプリメント、美容整形\n保険や雇用主から補填済みの金額"
       },
       "fertility": {
-        "allowed": "IVF、IUI および専門医による不妊治療の診察\n本人または法律上の配偶者への治療",
-        "notAllowed": "未婚者の治療\n医学的根拠のないサプリや民間療法\n保険等で補填済みの医療費"
+        "allowed": "体外受精（IVF）、人工授精（IUI）、不妊専門医の診察\n本人または配偶者の治療（既婚夫婦のみ）",
+        "notAllowed": "未婚の場合の治療\n効果が証明されていないサプリメントや医療外の療法\n払い戻しを受けた医療費"
       },
       "vaccination": {
         "allowed": "NPRA 登録ワクチン（インフル、HPV、肝炎、肺炎球菌など）\n本人・配偶者・子の予防接種",
         "notAllowed": "未登録ワクチンやワクチン以外の注射\n親の予防接種（「親の健診と予防接種」で申告）"
       },
       "dental": {
-        "allowed": "歯科検診、スケーリング・クリーニング\n登録歯科医による虫歯治療、抜歯、根管治療、矯正",
-        "notAllowed": "ホワイトニング、ラミネートベニア等の審美処置\n歯ブラシ、歯磨き粉、家庭用ケア用品"
+        "allowed": "歯科検診、スケーリング、研磨\n登録歯科医による充填、抜歯、根管治療、入れ歯、矯正",
+        "notAllowed": "歯ブラシ、歯磨き粉、家庭用デンタルキット\n保険や勤務先から払い戻された金額"
       },
       "checkup": {
         "allowed": "総合健康診断および血液・疾患スクリーニング\nセルフ検査キットと資格を持つ専門家へのメンタル相談",
@@ -3656,8 +3656,8 @@ export const TAX_COPY: Record<
         "notAllowed": "マレーシア国外での治療、または医師の認定がないもの\n一般生活費、仕送り、サプリメント"
       },
       "parents_medical_2027": {
-        "allowed": "マレーシア国内での医療・歯科・特別支援ケア（医師認定）\n介護者・介護施設費用（YA2027 以降は医師の診断書不要）",
-        "notAllowed": "マレーシア国外での治療や介護\n一般生活費、仕送り、サプリメント"
+        "allowed": "マレーシア国内の医療、歯科、特別なケア（医師の証明あり）\n領収書のある介護者や介護施設の費用（医師の書面は不要）",
+        "notAllowed": "マレーシア国外での治療やケア\n一般的な生活費、手当、サプリメント"
       },
       "parents_checkup": {
         "allowed": "親の総合健康診断および血液スクリーニング\nマレーシア国内での親への NPRA 登録ワクチン接種",
@@ -3688,16 +3688,16 @@ export const TAX_COPY: Record<
         "notAllowed": "通常の学校授業料（TASKA/TADIKA は「保育料」を使用）\n雇用主負担の研修や領収書のない個人レッスン"
       },
       "lifestyle": {
-        "allowed": "書籍、電子書籍、専門誌、雑誌\n個人用のスマートフォン、パソコン、タブレット\n本人名義の自宅インターネット料金・自己啓発講座",
-        "notAllowed": "業務用または転売目的の端末\n動画・音楽配信（Netflix、Spotify）やゲーム\nスマホケース、周辺機器、修理費、保証料"
+        "allowed": "書籍、電子書籍、雑誌、新聞\n個人用のスマートフォン、パソコン、タブレット\n本人名義のインターネット料金と自己啓発コース",
+        "notAllowed": "事業に使うデバイス\n動画・音楽配信アプリ（Netflix、Spotify）やゲーム\nアクセサリー、修理、延長保証"
       },
       "lifestyle_2027": {
         "allowed": "書籍、個人用スマホ・PC・タブレット、自宅インターネット\n本人名義の AI アプリサブスクリプション\n認可シェルターでのペット譲渡、動物病院ワクチン・避妊去勢",
         "notAllowed": "業務用端末、周辺機器、修理費\n動画・エンタメ系サブスクリプション\nペットフード、トリミング、おもちゃ、ブリーダーからの購入"
       },
       "sports": {
-        "allowed": "スポーツ用品、ジム会費、スポーツ指導料\nコートやスポーツ施設の利用料\n認可された大会の参加費（本人・家族）",
-        "notAllowed": "普段着のスポーツウェア、水着、日常スニーカー\nモータースポーツ、e スポーツ、クラブでの飲食\n無認可のファンランやイベント"
+        "allowed": "スポーツ用品、ジム会費、スポーツ指導\nコートやスポーツ施設の利用料\n公認大会の参加費（本人と家族）",
+        "notAllowed": "スポーツウェア、水着、普段履きのスニーカー\n原動機付き二輪自転車（電動バイク）\n非公認のファンランやイベント"
       },
       "sports_shoes": {
         "allowed": "ランニングシューズ、コートシューズなど専用スポーツ靴\n本人・配偶者・子ども用",
@@ -3716,8 +3716,8 @@ export const TAX_COPY: Record<
         "notAllowed": "商業・業務用の EV 充電器および防犯カメラ\n太陽光パネル、エアコン、一般家電"
       },
       "home_loan_interest": {
-        "allowed": "初回購入住宅の住宅ローン利息（2025〜2027 年に SPA 締結）\n本人が居住するマレーシア国民（連続 3 年間）",
-        "notAllowed": "ローン元本返済、印紙税、弁護士費用\n2 軒目、投資用物件、賃貸に出している住宅"
+        "allowed": "初回購入住宅の住宅ローン利息（2025〜2027 年に SPA 締結）\n利息を初めて支払った年から連続 3 年間",
+        "notAllowed": "ローン元本返済、印紙税、弁護士費用\n2 軒目の住宅、または賃貸収入を得ている住宅"
       },
       "business_income": {
         "allowed": "売上、フリーランス請求額、コンサル料、手数料収入\n当年中に得た事業総収入のすべて",
@@ -3752,16 +3752,16 @@ export const TAX_COPY: Record<
         "notAllowed": "非居住者、または不労所得のみ（家賃・利息など）\n実際の純勤労所得を超える金額"
       },
       "sg_spouse": {
-        "allowed": "同居または扶養している法律上の配偶者\n配偶者の年間所得が S$8,000 以下",
-        "notAllowed": "年間所得が S$8,000 を超える配偶者\n事実婚パートナーまたは元配偶者"
+        "allowed": "同居中または扶養している法律上の配偶者\n配偶者の前年の所得が S$8,000 以下",
+        "notAllowed": "S$8,000 超の所得がある配偶者（海外所得を含む）\n離婚した配偶者（扶養料を支払っていても対象外）"
       },
       "sg_spouse_disabled": {
-        "allowed": "身体または精神に障害のある法律上の配偶者\n配偶者の所得制限はなし",
-        "notAllowed": "未婚パートナー、または通常の配偶者控除との併用"
+        "allowed": "身体または精神に障害のある法律上の配偶者\n配偶者の所得制限なし",
+        "notAllowed": "離婚した配偶者や未婚のパートナー\n通常の Spouse Relief との併用"
       },
       "sg_children": {
-        "allowed": "16 歳未満または全日制在学の未婚の子（所得 S$8,000 以下）\n障害のある未婚の子は S$7,500 の上位枠",
-        "notAllowed": "既婚の子、または所得が S$8,000 を超える就労中の子\nWMCR と合算して子 1 人あたり S$50,000 を超える控除"
+        "allowed": "16 歳未満または全日制で就学中の未婚の子（所得 ≤ S$8,000）\n障害のある未婚の子：S$7,500、年齢・所得制限なし",
+        "notAllowed": "既婚の子、または所得が S$8,000 超の対象の子\nWMCR と合わせて 1 人あたり S$50,000 超"
       },
       "sg_wmcr": {
         "allowed": "既婚・離婚・死別の働く母親\n2024 年以降生まれのシンガポール市民の子に定額 S$8k / S$10k / S$12k",
@@ -3780,16 +3780,16 @@ export const TAX_COPY: Record<
         "notAllowed": "国外在住または所得 S$8,000 超の介護者\n複数名の介護者、または市民以外の子に対する申請"
       },
       "sg_parents": {
-        "allowed": "シンガポール在住の親・祖父母を最大 2 名まで扶養\n55 歳以上で所得 S$8,000 以下（障害者は年齢不問、別居時は S$2k 以上支出）",
-        "notAllowed": "3 名以上の扶養親族、または海外在住の親\n分割せず同じ親を重複申請すること"
+        "allowed": "シンガポール在住の親・祖父母を最大 2 名まで\n55 歳以上で所得 S$8,000 以下、または障害あり（年齢・所得の要件なし）\n同居、または S$2,000 以上を支出",
+        "notAllowed": "扶養親族が 3 名以上、または海外在住の親\n分割に合意せず同じ親を共有して申請"
       },
       "sg_disabled_siblings": {
-        "allowed": "シンガポール在住の障害のある兄弟姉妹（義理含む）の扶養\n別居の場合は年間 S$2,000 以上の扶養支出が必要",
-        "notAllowed": "シンガポール国外に住む兄弟姉妹\n他の家族がすでに控除を申請している場合"
+        "allowed": "シンガポール在住の障害のある兄弟姉妹・義理の兄弟姉妹を扶養\n別居の場合は S$2,000 以上の支出が必要",
+        "notAllowed": "シンガポール国外に住む兄弟姉妹\n他の人がすでに別の控除を申請している兄弟姉妹"
       },
       "sg_nsman": {
         "allowed": "MINDEF、SPF、SCDF の記録に基づき自動適用\n本人 S$1,500〜S$5,000、市民の妻・親は S$750",
-        "notAllowed": "NSman 本人控除と妻・親控除の併用\nシンガポール市民でない妻や親"
+        "notAllowed": "NSman の妻控除と親控除の併用（高い方のみ適用）\nシンガポール市民でない妻や親"
       },
       "sg_cpf_employee": {
         "allowed": "通常賃金・賞与に対する強制従業員 CPF 拠出\n年間賃金上限 S$102,000 まで（AIS で自動反映）",
@@ -3812,12 +3812,12 @@ export const TAX_COPY: Record<
         "notAllowed": "12 月 31 日を過ぎてからの拠出\nSRS 口座内での投資商品購入（現金入金のみ対象）"
       },
       "sg_life_insurance": {
-        "allowed": "本人または配偶者の生命保険料\n強制 CPF 拠出額が S$5,000 未満の場合のみ対象",
-        "notAllowed": "強制 CPF 拠出額が S$5,000 以上の人\n医療・旅行・傷害専用の保険"
+        "allowed": "本人または配偶者の生命保険料\n強制 CPF が S$5,000 未満の場合のみ",
+        "notAllowed": "強制 CPF 拠出額が S$5,000 以上の人\n子どもの保険、または医療・旅行のみの保障"
       },
       "sg_employment_expense": {
-        "allowed": "業務のためだけに負担した未精算経費\n必須の専門団体会費や在宅勤務に伴う追加光熱費",
-        "notAllowed": "通勤費、食事代、仕事着、労働組合費\n機器の初期導入費や雇用主から精算された経費"
+        "allowed": "仕事のためだけに支出した、払い戻しのない費用\n加入必須の専門職団体の会費、在宅勤務による追加の光熱費",
+        "notAllowed": "通勤、食事、仕事用の服装、組合費\nノートパソコン、携帯電話などの機器、および払い戻された費用"
       },
       "sg_rental_expense": {
         "allowed": "IRAS の 15% みなし経費＋実額の住宅ローン利息\nまたは実額の固定資産税・火災保険・修繕費・仲介手数料・利息",
@@ -3841,10 +3841,10 @@ export const TAX_COPY: Record<
       "sg_adjustments": "寄付と税額控除"
     },
     "sectionNotes": {
-      "spending": "領収書を保管しましょう。項目をタップすると対象・対象外を確認できます。",
+      "spending": "領収書を保管しましょう。項目をタップすると、対象・対象外を確認できます。",
       "statements": "年間明細や給与明細を使用します。領収書は不要です。",
       "business": "請求書と領収書を保管してください。私的支出や資本的支出は対象外です。",
-      "adjustments": "公式領収書が必要です。課税所得または税額を減額できます。",
+      "adjustments": "公式領収書が必要です。課税所得または税額を減らせます。",
       "sg_adjustments": "認定 IPC への寄付（250% 控除）と Parenthood Tax Rebate（PTR）。",
       "automatic": "プロフィールの回答から自動適用されます。入力は不要です。"
     },
@@ -3857,8 +3857,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "重病治療および不妊治療\nNPRA 登録の予防接種と歯科治療\n総合健診、メンタルヘルス、子どもの学習障害支援",
-        "notAllowed": "美容施術や歯のホワイトニング\n軽い風邪などの通常受診\n市販のサプリメントやビタミン剤"
+        "allowed": "重病治療および不妊治療（既婚夫婦）\nNPRA 登録の予防接種と歯科治療\n総合健診、メンタルヘルス、子どもの学習障害",
+        "notAllowed": "美容施術\n軽い風邪での通常の受診\n市販のサプリメントやビタミン剤"
       },
       "epf_life": {
         "allowed": "EPF の強制・任意拠出\n生命保険またはファミリー・タカフルの保険料\n生命保険枠内の任意 EPF 追加拠出",
@@ -3869,8 +3869,8 @@ export const TAX_COPY: Record<
         "notAllowed": "未認定の教育機関や趣味の教室\n書籍・ノート PC・受験のための旅費\n雇用主から補助・精算された受講料"
       },
       "sports": {
-        "allowed": "スポーツ用品、ジム会費、コーチ指導料\nコートやスポーツ施設の利用料\n認可された大会の参加費（本人・家族）",
-        "notAllowed": "普段着のスポーツウェアや日常服\nモータースポーツ、e スポーツ、クラブでの飲食\n無認可の交流イベント"
+        "allowed": "スポーツ用品、ジム会費、コーチング\nコートやスポーツ施設の利用料\n公認大会の参加費（本人と家族）",
+        "notAllowed": "スポーツウェアや普段着\n原動機付き二輪自転車（電動バイク）\n非公認の親睦イベント"
       },
       "parents": {
         "allowed": "マレーシア国内での親の医療・歯科治療\n介護者・介護施設・特別支援にかかる費用\n総合健康診断および予防接種",
@@ -3959,7 +3959,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "소득이 없는 법률상 배우자\n합산 신고 시 배우자",
-        "notAllowed": "해외 소득이 RM4,000을 초과하는 배우자(장애인 제외)\n사실혼 파트너 또는 별도 신고하는 근로 배우자"
+        "notAllowed": "해외 소득이 RM4,000을 초과하는 배우자(장애인 제외)\n사실혼 파트너 또는 소득을 별도로 과세하는 배우자"
       },
       "alimony": {
         "allowed": "법원 명령에 따라 전처에게 지급하는 부양비\n공식 이혼 합의서에 따른 지급액",
@@ -3994,8 +3994,8 @@ export const TAX_COPY: Record<
         "notAllowed": "고용주 부담분 SOCSO 또는 EIS\n연체료 또는 무관한 급여 공제"
       },
       "lindung": {
-        "allowed": "자발적 PERKESO LINDUNG 24 Jam 납입금\n자발적 LINDUNG Kendiri 제도 납입금",
-        "notAllowed": "일반 의무 SOCSO('SOCSO 및 EIS' 항목에서 신청)\n민간 상해 보험"
+        "allowed": "자발적 PERKESO LINDUNG 24 Jam 납입금\n의무가 아닌 업종의 자발적 LINDUNG Kendiri 납입금",
+        "notAllowed": "의무 SOCSO 또는 LINDUNG Kendiri('SOCSO 및 EIS' 항목에서 신청)\n민간 상해 보험"
       },
       "sspn": {
         "allowed": "자녀 명의 SSPN 연간 순납입액\n고등교육 목적 인출액은 차감되지 않음",
@@ -4006,16 +4006,16 @@ export const TAX_COPY: Record<
         "notAllowed": "경미한 질환의 일반 의원 진료\n비타민, 영양제 또는 미용 성형\n보험사나 회사에서 이미 보전받은 금액"
       },
       "fertility": {
-        "allowed": "IVF, IUI 및 난임 전문의 상담·치료\n본인 또는 법률상 배우자 대상 치료",
-        "notAllowed": "미혼자의 난임 치료\n검증되지 않은 보조제 또는 비의료 요법\n보험 등으로 보전받은 의료비"
+        "allowed": "시험관(IVF), 인공수정(IUI) 및 난임 전문의 상담\n본인 또는 배우자 치료(기혼 부부만)",
+        "notAllowed": "미혼인 경우의 치료\n효과가 입증되지 않은 영양제 또는 비의료 요법\n환급받은 의료비"
       },
       "vaccination": {
         "allowed": "NPRA 등록 백신(독감, HPV, 간염, 폐렴구균 등)\n본인, 배우자, 자녀의 예방접종",
         "notAllowed": "미등록 백신 또는 비백신 주사\n부모님 예방접종('부모님 건강검진 및 예방접종' 항목 사용)"
       },
       "dental": {
-        "allowed": "치과 검진, 스케일링 및 폴리싱\n등록 치과의사의 충치 치료, 발치, 신경치료 및 교정",
-        "notAllowed": "미용 미백, 라미네이트 또는 심미 레진\n칫솔, 치약 또는 가정용 치아 관리 키트"
+        "allowed": "치과 검진, 스케일링 및 연마\n등록 치과의사의 충전, 발치, 신경치료, 틀니 및 교정",
+        "notAllowed": "칫솔, 치약 또는 가정용 치과 키트\n보험이나 회사에서 환급받은 금액"
       },
       "checkup": {
         "allowed": "종합건강검진 및 혈액·질환 선별 검사\n자가진단 키트 및 공인 전문가 정신건강 상담",
@@ -4042,8 +4042,8 @@ export const TAX_COPY: Record<
         "notAllowed": "해외 치료 또는 의사 인증이 없는 경우\n일반 생활비, 용돈 또는 영양제"
       },
       "parents_medical_2027": {
-        "allowed": "말레이시아 내 의료·치과·특수 돌봄(의사 인증)\n간병인·요양원 비용(YA2027부터 의사 소견서 불필요)",
-        "notAllowed": "말레이시아 외 해외 진료 및 돌봄\n일반 생활비, 용돈 또는 영양제"
+        "allowed": "말레이시아 내 의료, 치과 및 특수 돌봄(의사 확인)\n영수증이 있는 간병인 또는 요양원 비용(의사 소견서 불필요)",
+        "notAllowed": "말레이시아 밖의 치료 또는 돌봄\n일반 생활비, 용돈 또는 영양제"
       },
       "parents_checkup": {
         "allowed": "부모님 종합건강검진 및 혈액 선별 검사\n말레이시아 내 부모님 대상 NPRA 등록 백신 접종",
@@ -4074,16 +4074,16 @@ export const TAX_COPY: Record<
         "notAllowed": "일반 학교 수업료(TASKA/TADIKA는 '보육비' 사용)\n회사 부담 교육 또는 영수증 없는 개인 과외"
       },
       "lifestyle": {
-        "allowed": "도서, 전자책, 학술지 및 잡지\n개인용 스마트폰, 컴퓨터 또는 태블릿\n본인 명의 가정용 인터넷 요금 및 자기계발 강좌",
-        "notAllowed": "업무용 또는 재판매 목적의 기기\n스트리밍 앱(Netflix, Spotify) 및 게임\n휴대폰 케이스, 액세서리, 수리비 또는 보증료"
+        "allowed": "도서, 전자책, 학술지, 잡지 및 신문\n개인용 휴대폰, 컴퓨터 또는 태블릿\n본인 명의 인터넷 요금 및 자기계발 강좌",
+        "notAllowed": "사업용 기기\n스트리밍 앱(Netflix, Spotify) 및 게임\n액세서리, 수리 또는 연장 보증"
       },
       "lifestyle_2027": {
         "allowed": "도서, 개인용 폰·PC·태블릿 및 가정용 인터넷\n본인 명의 AI 앱 구독료\n인가 보호소 반려동물 입양, 예방접종 및 중성화 수술",
         "notAllowed": "업무용 기기, 액세서리 또는 수리비\n스트리밍 및 엔터테인먼트 구독료\n사료, 미용, 장난감 또는 브리더 분양 비용"
       },
       "sports": {
-        "allowed": "스포츠 장비, 헬스장 회원권 및 스포츠 강습\n코트 또는 체육 시설 대관료\n인가된 대회 참가비(본인 및 가족)",
-        "notAllowed": "일상용 스포츠웨어, 수영복 또는 일반 운동화\n모터스포츠, e스포츠 또는 클럽 식음료비\n비인가 친선 러닝 또는 행사"
+        "allowed": "스포츠 용품, 헬스장 회원권 및 스포츠 강습\n코트 또는 스포츠 시설 대관\n공인 대회 참가비(본인 및 가족)",
+        "notAllowed": "운동복, 수영복 또는 일상용 스니커즈\n원동기 장착 이륜 자전거(전기 자전거)\n비공인 펀런 또는 행사"
       },
       "sports_shoes": {
         "allowed": "러닝화, 코트화 등 전용 스포츠 신발\n본인, 배우자 또는 자녀용",
@@ -4102,8 +4102,8 @@ export const TAX_COPY: Record<
         "notAllowed": "상업·업무용 EV 충전기 및 CCTV\n태양광 패널, 에어컨 또는 일반 가전제품"
       },
       "home_loan_interest": {
-        "allowed": "생애 첫 주택 담보대출 이자(2025~2027년 SPA 체결)\n실거주 말레이시아 시민권자(3년 연속 적용)",
-        "notAllowed": "대출 원금 상환, 인지세 또는 변호사 비용\n두 번째 주택, 투자용 또는 임대 주택"
+        "allowed": "생애 첫 주택 담보대출 이자(2025~2027년 SPA 체결)\n이자를 처음 낸 해부터 3년 연속",
+        "notAllowed": "대출 원금 상환, 인지세 또는 변호사 비용\n두 번째 주택 또는 임대 수익을 위한 주택"
       },
       "business_income": {
         "allowed": "매출, 프리랜서 청구액, 컨설팅비 및 커미션\n해당 연도에 발생한 모든 사업 총수입",
@@ -4138,16 +4138,16 @@ export const TAX_COPY: Record<
         "notAllowed": "비거주자 또는 비근로 소득만 있는 경우(임대료, 이자)\n실제 순근로소득을 초과하는 금액"
       },
       "sg_spouse": {
-        "allowed": "함께 거주하거나 부양하는 법률상 배우자\n배우자 연간 소득이 S$8,000 이하",
-        "notAllowed": "연간 소득이 S$8,000을 초과하는 배우자\n사실혼 파트너 또는 전 배우자"
+        "allowed": "동거 중이거나 본인이 부양하는 법률상 배우자\n배우자의 전년도 소득 S$8,000 이하",
+        "notAllowed": "해외 소득을 포함해 S$8,000를 초과하는 배우자\n위자료를 지급하더라도 이혼한 배우자"
       },
       "sg_spouse_disabled": {
-        "allowed": "신체적 또는 정신적 장애가 있는 법률상 배우자\n배우자 소득 제한 없음",
-        "notAllowed": "미혼 파트너 또는 일반 배우자 공제와 중복 신청"
+        "allowed": "신체적 또는 정신적 장애가 있는 법률상 배우자\n배우자 소득 한도 없음",
+        "notAllowed": "이혼한 배우자 또는 사실혼 파트너\n일반 배우자 공제와 중복 신청"
       },
       "sg_children": {
-        "allowed": "만 16세 미만 또는 정규 재학 중인 미혼 자녀(소득 S$8,000 이하)\n장애가 있는 미혼 자녀는 S$7,500 상위 한도",
-        "notAllowed": "기혼 자녀 또는 소득이 S$8,000을 초과하는 취업 자녀\nWMCR과 합산해 자녀 1인당 S$50,000 초과"
+        "allowed": "만 16세 미만이거나 전일제 재학 중인 미혼 자녀(소득 ≤ S$8,000)\n장애가 있는 미혼 자녀: S$7,500, 나이·소득 제한 없음",
+        "notAllowed": "기혼 자녀 또는 소득이 S$8,000를 초과하는 자녀\nWMCR과 합산해 자녀 1인당 S$50,000 초과"
       },
       "sg_wmcr": {
         "allowed": "기혼, 이혼 또는 사별한 근로 여성(어머니)\n2024년 이후 출생 싱가포르 시민권 자녀 정액 S$8k / S$10k / S$12k",
@@ -4166,16 +4166,16 @@ export const TAX_COPY: Record<
         "notAllowed": "해외 거주 또는 소득 S$8,000 초과 돌봄자\n2명 이상의 돌봄자 또는 비시민권 자녀 신청"
       },
       "sg_parents": {
-        "allowed": "싱가포르 거주 부모님 또는 조부모님 최대 2명 부양\n만 55세 이상 소득 S$8,000 이하(장애 시 연령 무관, 비동거 시 S$2k 이상 지출)",
-        "notAllowed": "부양가족 2명 초과 또는 해외 거주 부모님\n분할 없이 동일 부모님을 중복 신청"
+        "allowed": "싱가포르 거주 부모님 또는 조부모님 최대 2명\n만 55세 이상으로 소득 S$8,000 이하이거나 장애인(나이·소득 요건 없음)\n동거하거나 S$2,000 이상 지출",
+        "notAllowed": "부양가족 2명 초과 또는 해외 거주 부모님\n분할 합의 없이 같은 부모님을 공동 신청"
       },
       "sg_disabled_siblings": {
-        "allowed": "싱가포르 거주 장애 형제자매(배우자 형제자매 포함) 부양\n비동거 시 연 최소 S$2,000 이상 지출 필요",
-        "notAllowed": "싱가포르 외 거주 형제자매\n다른 가족 구성원이 이미 공제 신청한 경우"
+        "allowed": "싱가포르 거주 장애 형제자매 또는 그 배우자 부양\n동거하지 않으면 최소 S$2,000 지출 필요",
+        "notAllowed": "싱가포르 밖에 사는 형제자매\n다른 사람이 이미 다른 공제를 신청한 형제자매"
       },
       "sg_nsman": {
         "allowed": "MINDEF, SPF 또는 SCDF 기록에 따라 자동 적용\n본인 S$1,500-S$5,000 또는 시민권 배우자·부모 S$750",
-        "notAllowed": "NSman 본인 공제와 배우자·부모 공제 중복 적용\n비싱가포르 시민권 배우자 또는 부모"
+        "notAllowed": "NSman 배우자 공제와 부모 공제 동시 적용(더 높은 쪽만 적용)\n비싱가포르 시민권 배우자 또는 부모"
       },
       "sg_cpf_employee": {
         "allowed": "통상임금 및 추가임금에 대한 근로자 의무 CPF 납입\n연간 임금 상한 S$102,000까지(AIS 자동 반영)",
@@ -4198,12 +4198,12 @@ export const TAX_COPY: Record<
         "notAllowed": "12월 31일 이후 납입분\nSRS 계좌 내 투자 상품 매수(현금 입금액만 인정)"
       },
       "sg_life_insurance": {
-        "allowed": "본인 또는 배우자의 생명보험료\n의무 CPF 납입액이 S$5,000 미만인 경우에만 해당",
-        "notAllowed": "의무 CPF 납입액이 S$5,000 이상인 경우\n의료, 여행 또는 상해 전용 보험"
+        "allowed": "본인 또는 배우자의 생명보험료\n의무 CPF가 S$5,000 미만일 때만",
+        "notAllowed": "의무 CPF 납입액이 S$5,000 이상인 경우\n자녀 보험, 또는 의료·여행 전용 보장"
       },
       "sg_employment_expense": {
-        "allowed": "업무 수행만을 위해 직접 부담한 미보전 비용\n필수 전문 협회 회비 및 재택근무 추가 공과금",
-        "notAllowed": "출퇴근 교통비, 식비, 근무복 또는 노조 회비\n장비 초기 설치비 또는 회사에서 보전받은 비용"
+        "allowed": "업무만을 위해 지출한 환급받지 않은 비용\n의무 전문가 단체 회비 및 추가 재택근무 공과금",
+        "notAllowed": "통근, 식사, 업무용 의복 또는 노조비\n노트북, 휴대폰 등 장비 및 환급받은 비용"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15% 간주 경비 + 실제 모기지 이자\n또는 실제 재산세, 화재보험, 수리비, 중개수수료 및 이자",
@@ -4228,11 +4228,11 @@ export const TAX_COPY: Record<
     },
     "sectionNotes": {
       "spending": "영수증을 보관하세요. 항목을 탭하면 공제 가능 여부를 확인할 수 있습니다.",
-      "statements": "연간 명세서나 급여명세서를 사용하세요. 별도 영수증은 필요 없습니다.",
+      "statements": "연간 명세서나 급여명세서를 사용하세요. 영수증은 필요 없습니다.",
       "business": "인보이스와 영수증을 보관하세요. 개인 지출과 자본적 지출은 제외됩니다.",
-      "adjustments": "공식 영수증이 필요하며 과세소득 또는 납부세액을 줄여 줍니다.",
+      "adjustments": "공식 영수증이 필요합니다. 과세소득 또는 세액을 줄여 줍니다.",
       "sg_adjustments": "승인된 IPC 기부금(250% 공제) 및 Parenthood Tax Rebate(PTR).",
-      "automatic": "프로필 응답을 바탕으로 자동 적용되며 별도 입력이 필요 없습니다."
+      "automatic": "프로필 응답을 바탕으로 자동 적용됩니다. 추가할 내용이 없습니다."
     },
     "groups": {
       "medical": "의료",
@@ -4243,8 +4243,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "중대 질환 및 난임 치료\nNPRA 등록 예방접종 및 치과 진료\n종합건강검진, 정신건강 및 자녀 학습장애 지원",
-        "notAllowed": "미용 시술 또는 치아 미백\n가벼운 감기 등 일반 외래 진료\n일반 의약품 영양제 또는 비타민"
+        "allowed": "중대 질환 및 난임 치료(기혼 부부)\nNPRA 등록 예방접종 및 치과 진료\n종합건강검진, 정신건강 및 자녀 학습장애",
+        "notAllowed": "미용 시술\n가벼운 감기로 인한 일반 외래 진료\n일반 의약품 영양제 또는 비타민"
       },
       "epf_life": {
         "allowed": "의무 및 자발적 EPF 납입금\n생명보험 또는 가족 타카풀 보험료\n생명보험 한도 내 자발적 EPF 추가 납입",
@@ -4255,8 +4255,8 @@ export const TAX_COPY: Record<
         "notAllowed": "미승인 교육기관 또는 취미 동호회\n도서, 노트북, 시험 응시용 교통비\n회사에서 보전받은 수강료"
       },
       "sports": {
-        "allowed": "스포츠 장비, 헬스장 회원권 및 강습비\n코트 또는 체육 시설 대관료\n인가된 대회 참가비(본인 및 가족)",
-        "notAllowed": "일상용 스포츠웨어 또는 평상복\n모터스포츠, e스포츠 또는 클럽 식음료비\n비인가 친목 행사"
+        "allowed": "스포츠 용품, 헬스장 회원권 및 코칭\n코트 또는 스포츠 시설 대관\n공인 대회 참가비(본인 및 가족)",
+        "notAllowed": "운동복 또는 일상복\n원동기 장착 이륜 자전거(전기 자전거)\n비공인 친목 행사"
       },
       "parents": {
         "allowed": "말레이시아 내 부모님 의료 및 치과 진료\n간병인, 요양원 및 특수 돌봄 비용\n종합건강검진 및 예방접종",
@@ -4345,7 +4345,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Pasangan berkahwin sah tanpa pendapatan\nPasangan apabila memfailkan bawah taksiran bersama",
-        "notAllowed": "Pasangan berpendapatan lebih RM4,000 di luar negara (kecuali OKU)\nPasangan belum berkahwin atau pasangan bekerja yang memfailkan berasingan"
+        "notAllowed": "Pasangan berpendapatan lebih RM4,000 di luar negara (kecuali OKU)\nPasangan belum berkahwin, atau pasangan dengan pendapatan ditaksir berasingan"
       },
       "alimony": {
         "allowed": "Bayaran kepada bekas isteri di bawah perintah mahkamah\nBayaran di bawah perjanjian perceraian rasmi",
@@ -4380,8 +4380,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Caruman PERKESO atau SIP bahagian majikan\nPenalti lewat bayar atau potongan tidak berkaitan"
       },
       "lindung": {
-        "allowed": "Caruman sukarela PERKESO LINDUNG 24 Jam\nCaruman sukarela skim LINDUNG Kendiri",
-        "notAllowed": "Caruman PERKESO wajib biasa (tuntut di bawah PERKESO & SIP)\nPolisi kemalangan diri swasta"
+        "allowed": "Caruman sukarela PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri sukarela dalam sektor tidak wajib",
+        "notAllowed": "PERKESO wajib atau LINDUNG Kendiri (tuntut di bawah PERKESO & SIP)\nPolisi kemalangan diri swasta"
       },
       "sspn": {
         "allowed": "Simpanan bersih tahunan ke dalam SSPN untuk anak anda\nPengeluaran untuk pengajian tinggi tidak ditolak",
@@ -4392,16 +4392,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Lawatan klinik biasa untuk penyakit ringan\nVitamin, suplemen atau pembedahan kosmetik\nJumlah yang telah dibayar balik oleh insurans atau majikan"
       },
       "fertility": {
-        "allowed": "IVF, IUI dan konsultasi kesuburan pakar\nRawatan untuk anda atau pasangan berkahwin sah",
-        "notAllowed": "Rawatan untuk individu belum berkahwin\nSuplemen tidak terbukti atau rawatan bukan perubatan\nKos perubatan yang telah dibayar balik"
+        "allowed": "IVF, IUI dan konsultasi pakar kesuburan\nRawatan untuk anda atau pasangan (pasangan berkahwin sahaja)",
+        "notAllowed": "Rawatan jika anda belum berkahwin\nSuplemen tidak terbukti atau remedi bukan perubatan\nKos perubatan yang diganti"
       },
       "vaccination": {
         "allowed": "Vaksin berdaftar NPRA (selesema, HPV, hepatitis, pneumokokus)\nVaksin untuk anda, pasangan atau anak",
         "notAllowed": "Vaksin tidak berdaftar atau suntikan bukan vaksin\nVaksin untuk ibu bapa (guna Pemeriksaan & vaksin ibu bapa)"
       },
       "dental": {
-        "allowed": "Pemeriksaan gigi, scaling & penggilapan\nTampalan, cabutan, rawatan akar & pendakap gigi oleh doktor gigi berdaftar",
-        "notAllowed": "Pemutihan kosmetik, veneer atau rawatan estetik\nBerus gigi, ubat gigi atau kit pergigian di rumah"
+        "allowed": "Pemeriksaan gigi, penskaleran & pemolisan\nTampalan, cabutan, rawatan akar, gigi palsu & pendakap oleh doktor gigi berdaftar",
+        "notAllowed": "Berus gigi, ubat gigi atau kit pergigian di rumah\nJumlah yang diganti oleh insurans atau majikan anda"
       },
       "checkup": {
         "allowed": "Pemeriksaan perubatan lengkap & ujian darah atau saringan penyakit\nKit ujian kendiri & konsultasi kesihatan mental dengan pakar berlesen",
@@ -4428,8 +4428,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Rawatan di luar Malaysia atau tanpa perakuan doktor\nKos sara hidup biasa, elaun atau suplemen"
       },
       "parents_medical_2027": {
-        "allowed": "Rawatan perubatan, pergigian & keperluan khas di Malaysia (diperakui doktor)\nKos penjaga atau rumah jagaan (tiada surat doktor diperlukan mulai YA2027)",
-        "notAllowed": "Rawatan atau penjagaan di luar Malaysia\nPerbelanjaan sara hidup biasa, elaun atau suplemen"
+        "allowed": "Penjagaan perubatan, pergigian & keperluan khas di Malaysia (diperakui doktor)\nKos penjaga atau rumah jagaan dengan resit (surat doktor tidak diperlukan)",
+        "notAllowed": "Rawatan atau penjagaan di luar Malaysia\nBelanja sara hidup am, elaun atau suplemen"
       },
       "parents_checkup": {
         "allowed": "Pemeriksaan kesihatan lengkap & saringan darah untuk ibu bapa\nVaksin berdaftar NPRA untuk ibu bapa di Malaysia",
@@ -4460,16 +4460,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Yuran sekolah biasa (guna Yuran penjagaan anak untuk TASKA/TADIKA)\nLatihan dibayar majikan atau kelas persendirian tanpa resit"
       },
       "lifestyle": {
-        "allowed": "Buku, e-buku, jurnal & majalah\nTelefon, komputer atau tablet peribadi\nBil internet rumah atas nama anda & kursus pembangunan diri",
-        "notAllowed": "Peranti untuk perniagaan atau jualan semula\nAplikasi penstriman (Netflix, Spotify) & permainan video\nSarung telefon, aksesori, pembaikan atau jaminan"
+        "allowed": "Buku, e-buku, jurnal, majalah & akhbar\nTelefon, komputer atau tablet peribadi\nBil internet atas nama anda & kursus pembangunan diri",
+        "notAllowed": "Peranti yang digunakan untuk perniagaan\nApl penstriman (Netflix, Spotify) & permainan\nAksesori, pembaikan atau waranti lanjutan"
       },
       "lifestyle_2027": {
         "allowed": "Buku, telefon peribadi, komputer atau tablet & internet rumah\nLangganan aplikasi AI atas nama anda\nPengambilan haiwan pusat perlindungan berlesen, vaksin & pengembirian vet",
         "notAllowed": "Peranti perniagaan, aksesori atau pembaikan\nLangganan penstriman & hiburan\nMakanan haiwan, dandanan, mainan atau membeli haiwan dari pembiak"
       },
       "sports": {
-        "allowed": "Peralatan sukan, keahlian gim & latihan sukan\nSewa gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)",
-        "notAllowed": "Pakaian sukan kasual, pakaian renang atau kasut kasual harian\nSukan bermotor, e-sukan atau makan di kelab sosial\nLarian santai atau acara tanpa lesen"
+        "allowed": "Peralatan sukan, keahlian gim & latihan sukan\nSewaan gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)",
+        "notAllowed": "Pakaian sukan, pakaian renang atau kasut sneaker harian\nBasikal dua roda bermotor (e-bike)\nLari santai atau acara tanpa lesen"
       },
       "sports_shoes": {
         "allowed": "Kasut lari, kasut gelanggang & kasut sukan khusus\nUntuk anda, pasangan atau anak anda",
@@ -4488,8 +4488,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Pengecas EV & CCTV untuk kegunaan komersial atau perniagaan\nPanel solar, penyaman udara atau perkakas biasa"
       },
       "home_loan_interest": {
-        "allowed": "Faedah pinjaman perumahan rumah pertama (SPA ditandatangani 2025-2027)\nWarganegara Malaysia yang mendiami rumah tersebut (3 tahun berturut-turut)",
-        "notAllowed": "Bayaran balik prinsipal pinjaman, duti setem atau yuran guaman\nRumah kedua, hartanah pelaburan atau rumah yang disewakan"
+        "allowed": "Faedah pinjaman rumah pertama anda (SPA ditandatangani 2025-2027)\nSelama 3 tahun berturut-turut dari tahun pertama anda membayar faedah",
+        "notAllowed": "Bayaran balik prinsipal pinjaman, duti setem atau yuran guaman\nRumah kedua, atau rumah yang disewakan untuk pendapatan"
       },
       "business_income": {
         "allowed": "Jualan, invois kerja bebas, yuran rundingan & komisen\nSemua hasil kasar perniagaan yang diperoleh sepanjang tahun",
@@ -4524,16 +4524,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Bukan pemastautin atau pendapatan pasif sahaja (sewaan, faedah)\nJumlah melebihi pendapatan diperoleh bersih sebenar anda"
       },
       "sg_spouse": {
-        "allowed": "Pasangan berkahwin sah yang tinggal bersama atau disara oleh anda\nPendapatan tahunan pasangan S$8,000 atau kurang",
-        "notAllowed": "Pasangan berpendapatan lebih S$8,000 dalam setahun\nPasangan tidak berkahwin sah atau bekas pasangan"
+        "allowed": "Pasangan berkahwin sah yang tinggal bersama atau ditanggung anda\nPendapatan pasangan tahun lepas S$8,000 atau kurang",
+        "notAllowed": "Pasangan berpendapatan lebih S$8,000, termasuk pendapatan luar negara\nPasangan yang telah bercerai, walaupun anda membayar nafkah"
       },
       "sg_spouse_disabled": {
-        "allowed": "Pasangan berkahwin sah yang kurang upaya fizikal atau mental\nTiada had pendapatan pasangan dikenakan",
-        "notAllowed": "Pasangan belum berkahwin atau turut menuntut pelepasan pasangan biasa"
+        "allowed": "Pasangan berkahwin sah yang mempunyai kecacatan fizikal atau mental\nTiada had pendapatan pasangan",
+        "notAllowed": "Pasangan yang telah bercerai atau pasangan belum berkahwin\nMenuntut Pelepasan Pasangan biasa sekali gus"
       },
       "sg_children": {
-        "allowed": "Anak belum berkahwin bawah 16 tahun atau belajar sepenuh masa (pendapatan ≤ S$8,000)\nKadar lebih tinggi S$7,500 bagi anak kurang upaya belum berkahwin",
-        "notAllowed": "Anak sudah berkahwin atau bekerja dengan pendapatan melebihi S$8,000\nMelebihi S$50,000 seorang anak apabila digabungkan dengan WMCR"
+        "allowed": "Anak belum berkahwin di bawah 16 tahun atau belajar sepenuh masa (pendapatan ≤ S$8,000)\nAnak OKU belum berkahwin: S$7,500, tiada had umur atau pendapatan",
+        "notAllowed": "Anak berkahwin, atau anak layak berpendapatan lebih S$8,000\nLebih S$50,000 setiap anak bersama WMCR"
       },
       "sg_wmcr": {
         "allowed": "Ibu bekerja yang berkahwin, bercerai atau balu\nKadar tetap S$8k / S$10k / S$12k bagi anak Warganegara Singapura lahir mulai 2024",
@@ -4552,16 +4552,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Penjaga tinggal di luar negara atau berpendapatan melebihi S$8,000\nMenuntut lebih daripada seorang penjaga atau anak bukan Warganegara Singapura"
       },
       "sg_parents": {
-        "allowed": "Menyara sehingga 2 ibu bapa atau datuk nenek yang tinggal di Singapura\nBerumur 55+ dengan pendapatan ≤ S$8,000 (atau OKU; belanja ≥ S$2k jika tidak serumah)",
-        "notAllowed": "Lebih daripada 2 tanggungan atau ibu bapa tinggal di luar negara\nMenuntut ibu bapa yang sama dua kali tanpa berkongsi"
+        "allowed": "Sehingga 2 ibu bapa atau datuk nenek yang tinggal di Singapura\nBerumur 55+ berpendapatan S$8,000 atau kurang, atau OKU (tiada ujian umur atau pendapatan)\nTinggal bersama anda, atau anda berbelanja S$2,000+ untuk mereka",
+        "notAllowed": "Lebih daripada 2 tanggungan, atau ibu bapa tinggal di luar negara\nBerkongsi seorang ibu bapa tanpa persetujuan pembahagian"
       },
       "sg_disabled_siblings": {
-        "allowed": "Menyara adik-beradik atau ipar kurang upaya yang tinggal di Singapura\nMesti membelanjakan sekurang-kurangnya S$2,000 jika tidak tinggal bersama",
-        "notAllowed": "Adik-beradik yang tinggal di luar Singapura\nMenuntut apabila ahli keluarga lain sudah menuntutnya"
+        "allowed": "Menyara adik-beradik atau ipar OKU yang tinggal di Singapura\nPerlu berbelanja sekurang-kurangnya S$2,000 jika mereka tidak tinggal bersama anda",
+        "notAllowed": "Adik-beradik yang tinggal di luar Singapura\nAdik-beradik yang sudah dituntut orang lain untuk pelepasan lain"
       },
       "sg_nsman": {
         "allowed": "Diberikan automatik daripada rekod MINDEF, SPF atau SCDF\nS$1,500-S$5,000 (Sendiri) atau S$750 (Isteri/Ibu Bapa Warganegara Singapura)",
-        "notAllowed": "Menggabungkan NSman Sendiri dengan pelepasan Isteri atau Ibu Bapa NSman\nIsteri atau ibu bapa bukan Warganegara Singapura"
+        "notAllowed": "Pelepasan Isteri dan Ibu Bapa NSman serentak (hanya yang lebih tinggi terpakai)\nIsteri atau ibu bapa bukan Warganegara Singapura"
       },
       "sg_cpf_employee": {
         "allowed": "CPF pekerja wajib ke atas Upah Biasa & Tambahan\nSehingga had gaji tahunan S$102,000 (dimasukkan automatik melalui AIS)",
@@ -4585,11 +4585,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Premium insurans hayat untuk diri anda atau pasangan\nHanya apabila CPF wajib anda di bawah S$5,000",
-        "notAllowed": "Sesiapa dengan caruman CPF wajib S$5,000 ke atas\nPolisi perubatan, perjalanan atau kemalangan sahaja"
+        "notAllowed": "Sesiapa dengan caruman CPF wajib S$5,000+\nPolisi untuk anak anda, atau perlindungan perubatan atau perjalanan sahaja"
       },
       "sg_employment_expense": {
-        "allowed": "Kos tidak dibayar balik sepenuhnya & semata-mata untuk kerja\nYuran badan profesional wajib & utiliti tambahan bekerja dari rumah",
-        "notAllowed": "Perjalanan ke tempat kerja, makanan, pakaian kerja atau yuran kesatuan\nKos penyediaan peralatan atau perbelanjaan dibayar balik majikan"
+        "allowed": "Kos tidak diganti yang semata-mata untuk kerja\nYuran badan profesional wajib & utiliti WFH tambahan",
+        "notAllowed": "Ulang-alik, makanan, pakaian kerja atau yuran kesatuan\nLaptop, telefon atau peralatan lain, dan kos yang diganti"
       },
       "sg_rental_expense": {
         "allowed": "Perbelanjaan andaian 15% IRAS ditambah faedah gadai janji sebenar\nAtau cukai harta, insurans kebakaran, pembaikan, yuran ejen & faedah sebenar",
@@ -4613,12 +4613,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Derma & rebat"
     },
     "sectionNotes": {
-      "spending": "Simpan resit: ketik pelepasan untuk lihat apa yang dikira dan tidak.",
-      "statements": "Guna penyata tahunan atau slip gaji anda: tiada resit diperlukan.",
+      "spending": "Simpan resit. Ketik pelepasan untuk lihat apa yang dikira dan tidak.",
+      "statements": "Guna penyata tahunan atau slip gaji anda. Tiada resit diperlukan.",
       "business": "Simpan invois dan resit; perbelanjaan peribadi dan modal tidak dikira.",
-      "adjustments": "Resit rasmi diperlukan: mengurangkan pendapatan bercukai atau cukai.",
+      "adjustments": "Perlukan resit rasmi. Mengurangkan pendapatan bercukai atau cukai.",
       "sg_adjustments": "Derma IPC diluluskan (potongan 250%) dan Rebat Cukai Keibubapaan.",
-      "automatic": "Digunakan daripada jawapan profil anda: tiada apa perlu ditambah."
+      "automatic": "Digunakan daripada jawapan profil anda. Tiada apa perlu ditambah."
     },
     "groups": {
       "medical": "Perubatan",
@@ -4629,8 +4629,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Rawatan penyakit serius & kesuburan\nVaksin berdaftar NPRA & rawatan pergigian\nPemeriksaan penuh, kesihatan mental & masalah pembelajaran anak",
-        "notAllowed": "Prosedur kosmetik atau pemutihan gigi\nLawatan klinik biasa untuk demam atau selesema ringan\nSuplemen atau vitamin belian kaunter"
+        "allowed": "Rawatan penyakit serius & kesuburan (pasangan berkahwin)\nVaksin berdaftar NPRA & rawatan pergigian\nPemeriksaan penuh, kesihatan mental & masalah pembelajaran anak",
+        "notAllowed": "Prosedur kosmetik\nLawatan klinik biasa untuk selesema ringan\nSuplemen atau vitamin belian kaunter"
       },
       "epf_life": {
         "allowed": "Caruman KWSP wajib & sukarela\nPremium insurans hayat atau takaful keluarga\nTambahan KWSP sukarela di bawah had insurans hayat",
@@ -4641,8 +4641,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Institusi tidak diiktiraf atau kelab hobi\nBuku, komputer riba atau kos perjalanan peperiksaan\nYuran kursus yang dibayar balik oleh majikan"
       },
       "sports": {
-        "allowed": "Peralatan sukan, keahlian gim & latihan\nSewa gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)",
-        "notAllowed": "Pakaian sukan kasual atau pakaian harian\nSukan bermotor, e-sukan atau makan di kelab\nAcara sosial tanpa lesen"
+        "allowed": "Peralatan sukan, keahlian gim & jurulatih\nSewaan gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)",
+        "notAllowed": "Pakaian sukan atau pakaian harian\nBasikal dua roda bermotor (e-bike)\nAcara sosial tanpa lesen"
       },
       "parents": {
         "allowed": "Rawatan perubatan & pergigian di Malaysia untuk ibu bapa\nKos penjaga, rumah jagaan & keperluan khas\nPemeriksaan kesihatan lengkap & vaksin",
@@ -4731,7 +4731,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Lovlig gift ektefelle uten inntekt\nEktefelle ved felles ligning",
-        "notAllowed": "Ektefelle som tjener over RM4 000 i utlandet (med mindre funksjonshemmet)\nUgifte samboere eller separat arbeidende ektefelle"
+        "notAllowed": "Ektefelle som tjener over RM4 000 i utlandet (med mindre funksjonshemmet)\nUgifte partnere, eller en ektefelle med separat skattlagt inntekt"
       },
       "alimony": {
         "allowed": "Utbetalinger til tidligere kone etter rettskjennelse\nUtbetalinger etter en formell skilsmisseavtale",
@@ -4766,8 +4766,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Arbeidsgivers SOCSO- eller EIS-andel\nForsinkelsesgebyrer eller uvedkommende trekk"
       },
       "lindung": {
-        "allowed": "Frivillige bidrag til PERKESO LINDUNG 24 Jam\nFrivillige bidrag til ordningen LINDUNG Kendiri",
-        "notAllowed": "Standard obligatorisk SOCSO (før under SOCSO og EIS)\nPrivate ulykkesforsikringer"
+        "allowed": "Frivillige PERKESO LINDUNG 24 Jam-bidrag\nFrivillig LINDUNG Kendiri i ikke-obligatoriske sektorer",
+        "notAllowed": "Obligatorisk SOCSO eller LINDUNG Kendiri (krev under SOCSO & EIS)\nPrivate ulykkesforsikringer"
       },
       "sspn": {
         "allowed": "Årlige nettoinnskudd i SSPN for barnet ditt\nUttak til høyere utdanning trekkes ikke fra",
@@ -4778,16 +4778,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Vanlige klinikkbesøk for mindre sykdommer\nVitaminer, kosttilskudd eller kosmetisk kirurgi\nBeløp allerede refundert av forsikring eller arbeidsgiver"
       },
       "fertility": {
-        "allowed": "IVF, IUI og spesialistkonsultasjoner for fertilitet\nBehandlinger for deg eller din lovlig gifte ektefelle",
-        "notAllowed": "Behandlinger for ugifte personer\nUdokumenterte tilskudd eller ikke-medisinske midler\nRefunderte medisinske utgifter"
+        "allowed": "IVF, IUI og fertilitetskonsultasjoner hos spesialist\nBehandling for deg eller ektefellen din (kun gifte par)",
+        "notAllowed": "Behandling hvis du er ugift\nUdokumenterte kosttilskudd eller ikke-medisinske midler\nRefunderte medisinske utgifter"
       },
       "vaccination": {
         "allowed": "NPRA-registrerte vaksiner (influensa, HPV, hepatitt, pneumokokk)\nVaksiner til deg, ektefelle eller barn",
         "notAllowed": "Uregistrerte vaksiner eller andre injeksjoner\nVaksiner betalt for foreldre (bruk Helsesjekk foreldre)"
       },
       "dental": {
-        "allowed": "Tannlegekontroll, fjerning av tannstein og polering\nFyllinger, trekking, rotfylling og regulering hos registrert tannlege",
-        "notAllowed": "Kosmetisk bleking, skallfasetter eller estetisk bonding\nTannbørster, tannkrem eller hjemmesett for tannpleie"
+        "allowed": "Tannundersøkelser, tannsteinfjerning & polering\nFyllinger, trekking, rotfyllinger, tannproteser & tannregulering hos registrert tannlege",
+        "notAllowed": "Tannbørster, tannkrem eller tannpleiesett til hjemmebruk\nBeløp refundert av forsikring eller arbeidsgiver"
       },
       "checkup": {
         "allowed": "Komplette helsesjekker og blod- eller sykdomsscreening\nSelvtestsett og psykiske helsekonsultasjoner hos autoriserte spesialister",
@@ -4814,7 +4814,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Behandling utenfor Malaysia eller uten legeattest\nVanlige levekostnader, pengegaver eller kosttilskudd"
       },
       "parents_medical_2027": {
-        "allowed": "Lege-, tann- og spesialomsorg i Malaysia (legeattestert)\nUtgifter til pleier eller sykehjem (ingen legeerklæring kreves fra YA2027)",
+        "allowed": "Lege-, tann- og spesialomsorg i Malaysia (legeattestert)\nUtgifter til pleier eller sykehjem med kvitteringer (ingen legeerklæring kreves)",
         "notAllowed": "Behandling eller pleie utenfor Malaysia\nVanlige levekostnader, pengegaver eller kosttilskudd"
       },
       "parents_checkup": {
@@ -4846,16 +4846,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Vanlige skolepenger (bruk Barnepass for TASKA/TADIKA)\nArbeidsgiverbetalt opplæring eller privattimer uten kvittering"
       },
       "lifestyle": {
-        "allowed": "Bøker, e-bøker, tidsskrifter og magasiner\nPrivat telefon, datamaskin eller nettbrett\nHjemmeinternett i ditt navn og selvutviklingskurs",
-        "notAllowed": "Enheter brukt i næring eller til videresalg\nStrømmeapper (Netflix, Spotify) og gaming\nMobildeksler, tilbehør, reparasjoner eller garantier"
+        "allowed": "Bøker, e-bøker, tidsskrifter, magasiner & aviser\nPersonlig telefon, datamaskin eller nettbrett\nInternettregning i ditt navn & kurs for selvutvikling",
+        "notAllowed": "Enheter brukt i næringsvirksomhet\nStrømmeapper (Netflix, Spotify) & spill\nTilbehør, reparasjoner eller utvidet garanti"
       },
       "lifestyle_2027": {
         "allowed": "Bøker, privat telefon, datamaskin eller nettbrett og hjemmeinternett\nKI-app-abonnementer i ditt navn\nAdopsjon fra godkjent dyresenter, veterinærvaksiner og kastrering",
         "notAllowed": "Næringsenheter, tilbehør eller reparasjoner\nStrømme- og underholdningsabonnementer\nDyrefôr, stell, leker eller kjøp fra oppdrettere"
       },
       "sports": {
-        "allowed": "Sportsutstyr, treningssentermedlemskap og idrettstrening\nLeie av baner eller idrettsanlegg\nPåmeldingsavgifter til lisensierte konkurranser (selv og familie)",
-        "notAllowed": "Fritidssportstøy, badetøy eller hverdagssneakers\nMotorsport, e-sport eller klubbspising\nIkke-lisensierte mosjonsløp eller arrangementer"
+        "allowed": "Sportsutstyr, treningsmedlemskap & sportstrening\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)",
+        "notAllowed": "Treningsklær, badetøy eller hverdagssko\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte mosjonsløp eller arrangementer"
       },
       "sports_shoes": {
         "allowed": "Løpesko, hallsko og spesialiserte sportssko\nFor deg selv, ektefelle eller barn",
@@ -4874,8 +4874,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Kommersielle eller nærings-elbilladere og CCTV\nSolcellepaneler, klimaanlegg eller vanlige hvitevarer"
       },
       "home_loan_interest": {
-        "allowed": "Boliglånsrenter på din første bolig (kjøpsavtale/SPA signert 2025-2027)\nMalaysiske statsborgere som bor i boligen (3 år på rad)",
-        "notAllowed": "Avdrag på hovedstol, dokumentavgift eller advokatsalær\nSekundærboliger, investeringseiendommer eller utleide boliger"
+        "allowed": "Renter på ditt første boliglån (SPA signert 2025-2027)\n3 år på rad fra det første året du betaler renter",
+        "notAllowed": "Avdrag på lånet, stempelavgift eller juridiske kostnader\nAndre boliger, eller en bolig utleid for inntekt"
       },
       "business_income": {
         "allowed": "Salg, frilansfakturaer, konsulenthonorarer og provisjoner\nAll brutto næringsomsetning opptjent i året",
@@ -4910,16 +4910,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Ikke-bosatte eller kun passiv inntekt (utleie, renter)\nBeløp over din faktiske netto arbeidsinntekt"
       },
       "sg_spouse": {
-        "allowed": "Lovlig gift ektefelle som bor hos eller forsørges av deg\nEktefellens årsinntekt på S$8 000 eller mindre",
-        "notAllowed": "Ektefelle som tjener over S$8 000 i året\nSamboere eller tidligere ektefeller"
+        "allowed": "Lovlig gift ektefelle som bor hos eller forsørges av deg\nEktefellens inntekt i fjor på S$8 000 eller mindre",
+        "notAllowed": "Ektefelle med over S$8 000 i inntekt, inkludert utenlandsk inntekt\nSkilte ektefeller, selv om du betaler underholdsbidrag"
       },
       "sg_spouse_disabled": {
-        "allowed": "Lovlig gift ektefelle med fysisk eller psykisk funksjonsnedsettelse\nIngen inntektsgrense for ektefellen",
-        "notAllowed": "Ugifte partnere eller å kreve vanlig ektefellefradrag i tillegg"
+        "allowed": "Lovlig gift ektefelle med fysisk eller psykisk funksjonshemming\nIngen inntektsgrense for ektefellen",
+        "notAllowed": "Skilte ektefeller eller ugifte partnere\nSamtidig krav på vanlig Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Ugift barn under 16 eller fulltidsstudent (inntekt ≤ S$8 000)\nHøyere sats på S$7 500 for ugift funksjonshemmet barn",
-        "notAllowed": "Gifte barn eller arbeidende barn som tjener over S$8 000\nOver S$50 000 per barn samlet med WMCR"
+        "allowed": "Ugift barn under 16 eller fulltidsstudent (inntekt ≤ S$8 000)\nUgift funksjonshemmet barn: S$7 500, ingen alders- eller inntektsgrense",
+        "notAllowed": "Gifte barn, eller et kvalifisert barn med inntekt over S$8 000\nOver S$50 000 per barn sammen med WMCR"
       },
       "sg_wmcr": {
         "allowed": "Gifte, skilte eller enke yrkesaktive mødre\nFast S$8k / S$10k / S$12k for barn med singaporsk statsborgerskap født fra 2024",
@@ -4938,16 +4938,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Omsorgsperson bosatt i utlandet eller som tjener over S$8 000\nKrav for mer enn én omsorgsperson eller ikke-SC-barn"
       },
       "sg_parents": {
-        "allowed": "Forsørgelse av opptil 2 foreldre eller besteforeldre bosatt i Singapore\nAlder 55+ med inntekt ≤ S$8 000 (eller funksjonshemmet; utgift ≥ S$2k hvis ikke samboende)",
-        "notAllowed": "Flere enn 2 forsørgede eller foreldre bosatt i utlandet\nÅ kreve samme forelder to ganger uten deling"
+        "allowed": "Opptil 2 foreldre eller besteforeldre bosatt i Singapore\nAlder 55+ med inntekt på S$8 000 eller mindre, eller funksjonshemmet (ingen alders- eller inntektstest)\nBor hos deg, eller du brukte S$2 000+ på dem",
+        "notAllowed": "Mer enn 2 forsørgede, eller foreldre bosatt i utlandet\nDeling av en forelder uten avtale om fordelingen"
       },
       "sg_disabled_siblings": {
         "allowed": "Forsørgelse av funksjonshemmet søsken eller svoger/svigerinne bosatt i Singapore\nMå bruke minst S$2 000 hvis de ikke bor hos deg",
-        "notAllowed": "Søsken bosatt utenfor Singapore\nFradrag når et annet familiemedlem allerede har krevd dem"
+        "notAllowed": "Søsken bosatt utenfor Singapore\nSøsken som en annen allerede har krevd et annet fradrag for"
       },
       "sg_nsman": {
         "allowed": "Innvilges automatisk fra MINDEF-, SPF- eller SCDF-registre\nS$1 500-S$5 000 (selv) eller S$750 (SC-kone/forelder)",
-        "notAllowed": "Å kombinere NSman Selv med NSman Kone- eller Foreldrefradrag\nKoner eller foreldre uten singaporsk statsborgerskap"
+        "notAllowed": "NSman-fradrag for kone og forelder samtidig (bare det høyeste gjelder)\nKoner eller foreldre uten singaporsk statsborgerskap"
       },
       "sg_cpf_employee": {
         "allowed": "Obligatorisk arbeidstaker-CPF på ordinær og tilleggslønn\nOpptil årlig lønnstak på S$102 000 (inkluderes automatisk i AIS)",
@@ -4971,11 +4971,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Livsforsikringspremier på deg selv eller ektefellen\nKun når din obligatoriske CPF er under S$5 000",
-        "notAllowed": "Alle med S$5 000+ i obligatoriske CPF-bidrag\nRene helse-, reise- eller ulykkespoliser"
+        "notAllowed": "Alle med S$5 000+ i obligatoriske CPF-bidrag\nPoliser på barnet ditt, eller kun medisinsk dekning eller reisedekning"
       },
       "sg_employment_expense": {
         "allowed": "Ikke-refunderte kostnader utelukkende og fullt ut for jobben\nObligatoriske gebyrer til profesjonsorganisasjoner og ekstra utgifter ved hjemmekontor",
-        "notAllowed": "Pendling, måltider, arbeidstøy eller fagforeningskontingent\nOppsettskostnader for utstyr eller arbeidsgiverrefunderte utgifter"
+        "notAllowed": "Pendling, måltider, arbeidsklær eller fagforeningskontingent\nBærbare datamaskiner, telefoner eller annet utstyr, og refunderte kostnader"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15 % sjablongfradrag pluss faktiske boliglånsrenter\nEller faktisk eiendomsskatt, brannforsikring, reparasjoner, meglergebyr og renter",
@@ -4999,12 +4999,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gaver og skattereduksjoner"
     },
     "sectionNotes": {
-      "spending": "Ta vare på kvitteringer: trykk på et fradrag for å se hva som teller og ikke.",
-      "statements": "Bruk årsoppgaver eller lønnsslipper: ingen kvittering nødvendig.",
+      "spending": "Ta vare på kvitteringer. Trykk på et fradrag for å se hva som teller og ikke.",
+      "statements": "Bruk årsoppgaver eller lønnsslipper. Ingen kvittering nødvendig.",
       "business": "Ta vare på fakturaer og kvitteringer; private og kapitalutgifter teller ikke.",
-      "adjustments": "Offisielle kvitteringer kreves: reduserer skattbar inntekt eller skatt.",
+      "adjustments": "Offisiell kvittering kreves. Reduserer skattbar inntekt eller skatt.",
       "sg_adjustments": "Godkjente IPC-donasjoner (250 % fradrag) og Parenthood Tax Rebate (PTR).",
-      "automatic": "Lagt til fra profilsvarene dine: ingenting å legge til."
+      "automatic": "Lagt til fra profilsvarene dine. Ingenting å legge til."
     },
     "groups": {
       "medical": "Medisinsk",
@@ -5015,8 +5015,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Alvorlig sykdom og fertilitetsbehandling\nNPRA-registrerte vaksiner og tannbehandling\nFull helsesjekk, psykisk helse og lærevansker hos barn",
-        "notAllowed": "Kosmetiske inngrep eller tannbleking\nVanlige legebesøk for lette forkjølelser\nReseptfrie kosttilskudd eller vitaminer"
+        "allowed": "Alvorlig sykdom & fertilitetsbehandling (gifte par)\nNPRA-registrerte vaksiner & tannpleie\nFull helsesjekk, psykisk helse & lærevansker hos barn",
+        "notAllowed": "Kosmetiske inngrep\nVanlige legebesøk ved lett forkjølelse\nReseptfrie kosttilskudd eller vitaminer"
       },
       "epf_life": {
         "allowed": "Obligatoriske og frivillige EPF-bidrag\nPremier på livsforsikring eller familie-takaful\nFrivillige EPF-innskudd innenfor livsforsikringsgrensen",
@@ -5027,8 +5027,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Ikke-godkjente institusjoner eller hobbyklubber\nBøker, PC-er eller reiseutgifter til eksamen\nKursavgifter refundert av arbeidsgiver"
       },
       "sports": {
-        "allowed": "Sportsutstyr, treningssentermedlemskap og coaching\nLeie av baner eller idrettsanlegg\nPåmeldingsavgifter til lisensierte konkurranser (selv og familie)",
-        "notAllowed": "Fritidssportstøy eller hverdagsklær\nMotorsport, e-sport eller klubbspising\nIkke-lisensierte sosiale arrangementer"
+        "allowed": "Sportsutstyr, treningsmedlemskap & coaching\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)",
+        "notAllowed": "Treningsklær eller hverdagsklær\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte sosiale arrangementer"
       },
       "parents": {
         "allowed": "Lege- og tannbehandling i Malaysia for foreldre\nPleier, sykehjem og utgifter til særskilte behov\nKomplette helsesjekker og vaksiner",
@@ -5117,7 +5117,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Wettelijk gehuwde echtgenoot zonder inkomen\nEchtgenoot bij gezamenlijke aangifte",
-        "notAllowed": "Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners of apart werkende echtgenoot"
+        "notAllowed": "Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners, of een echtgenoot met apart belast inkomen"
       },
       "alimony": {
         "allowed": "Betalingen aan een ex-echtgenote volgens rechterlijk bevel\nBetalingen volgens een formele scheidingsovereenkomst",
@@ -5152,8 +5152,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Werkgeversdeel van SOCSO of EIS\nBoetes voor te late betaling of overige inhoudingen"
       },
       "lindung": {
-        "allowed": "Vrijwillige bijdragen PERKESO LINDUNG 24 Jam\nVrijwillige bijdragen aan regeling LINDUNG Kendiri",
-        "notAllowed": "Standaard verplichte SOCSO (claim onder SOCSO & EIS)\nParticuliere ongevallenverzekeringen"
+        "allowed": "Vrijwillige PERKESO LINDUNG 24 Jam-bijdragen\nVrijwillige LINDUNG Kendiri in niet-verplichte sectoren",
+        "notAllowed": "Verplichte SOCSO of LINDUNG Kendiri (claim onder SOCSO & EIS)\nPrivé-ongevallenverzekeringen"
       },
       "sspn": {
         "allowed": "Jaarlijkse nettostortingen in SSPN voor je kind\nOpnames voor hoger onderwijs worden niet afgetrokken",
@@ -5164,16 +5164,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Gewone huisartsbezoeken voor lichte klachten\nVitamines, supplementen of cosmetische chirurgie\nBedragen al vergoed door verzekering of werkgever"
       },
       "fertility": {
-        "allowed": "IVF, IUI en specialistische vruchtbaarheidsconsulten\nBehandelingen voor jou of je wettelijk gehuwde partner",
-        "notAllowed": "Behandelingen voor ongehuwde personen\nOnbewezen supplementen of niet-medische middelen\nVergoede medische kosten"
+        "allowed": "IVF, IUI en vruchtbaarheidsconsulten bij specialisten\nBehandeling voor jou of je echtgenoot (alleen gehuwde stellen)",
+        "notAllowed": "Behandeling als je ongehuwd bent\nNiet-bewezen supplementen of niet-medische middelen\nVergoede medische kosten"
       },
       "vaccination": {
         "allowed": "NPRA-geregistreerde vaccins (griep, HPV, hepatitis, pneumokokken)\nVaccins voor jou, je partner of je kind",
         "notAllowed": "Niet-geregistreerde vaccins of andere injecties\nVaccins betaald voor ouders (gebruik Check-ups ouders)"
       },
       "dental": {
-        "allowed": "Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen & beugels bij erkende tandarts",
-        "notAllowed": "Cosmetisch bleken, facings of esthetische bonding\nTandenborstels, tandpasta of tandsets voor thuis"
+        "allowed": "Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen, kunstgebitten & beugels door een geregistreerde tandarts",
+        "notAllowed": "Tandenborstels, tandpasta of tandverzorgingssets voor thuis\nBedragen vergoed door verzekering of werkgever"
       },
       "checkup": {
         "allowed": "Volledige medische check-ups & bloed- of ziektescreening\nZelftests & consulten geestelijke gezondheid bij erkende specialisten",
@@ -5200,7 +5200,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Behandeling buiten Maleisië of zonder doktersverklaring\nAlgemene kosten van levensonderhoud, zakgeld of supplementen"
       },
       "parents_medical_2027": {
-        "allowed": "Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten verzorger of verpleeghuis (vanaf YA2027 geen doktersbrief nodig)",
+        "allowed": "Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten voor verzorger of verpleeghuis met bonnen (geen doktersbrief nodig)",
         "notAllowed": "Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud, zakgeld of supplementen"
       },
       "parents_checkup": {
@@ -5232,16 +5232,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Regulier schoolgeld (gebruik Kinderopvang voor TASKA/TADIKA)\nDoor werkgever betaalde training of privélessen zonder bon"
       },
       "lifestyle": {
-        "allowed": "Boeken, e-books, vakbladen & tijdschriften\nPersoonlijke telefoon, computer of tablet\nThuisinternet op jouw naam & zelfontwikkelingscursussen",
-        "notAllowed": "Apparaten voor zakelijk gebruik of doorverkoop\nStreamingapps (Netflix, Spotify) & gaming\nTelefoonhoesjes, accessoires, reparaties of garanties"
+        "allowed": "Boeken, e-books, tijdschriften & kranten\nPersoonlijke telefoon, computer of tablet\nInternetrekening op jouw naam & cursussen voor zelfontwikkeling",
+        "notAllowed": "Apparaten voor zakelijk gebruik\nStreamingapps (Netflix, Spotify) & gaming\nAccessoires, reparaties of verlengde garantie"
       },
       "lifestyle_2027": {
         "allowed": "Boeken, persoonlijke telefoon, computer of tablet & thuisinternet\nAI-app-abonnementen op jouw naam\nHuisdieradoptie uit erkend asiel, dierenartsvaccins & sterilisatie",
         "notAllowed": "Zakelijke apparaten, accessoires of reparaties\nStreaming- & entertainmentabonnementen\nDierenvoer, trimmen, speelgoed of aankoop bij fokkers"
       },
       "sports": {
-        "allowed": "Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van sportvelden of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (zelf & gezin)",
-        "notAllowed": "Vrijetijdssportkleding, zwemkleding of alledaagse sneakers\nGemotoriseerde sporten, e-sports of clubdiners\nNiet-erkende fun runs of evenementen"
+        "allowed": "Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)",
+        "notAllowed": "Sportkleding, zwemkleding of dagelijkse sneakers\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende fun runs of evenementen"
       },
       "sports_shoes": {
         "allowed": "Hardloopschoenen, zaalschoenen & speciale sportschoenen\nVoor jezelf, je partner of je kind",
@@ -5260,8 +5260,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Commerciële of zakelijke EV-laders & CCTV\nZonnepanelen, airco's of gewone huishoudapparaten"
       },
       "home_loan_interest": {
-        "allowed": "Hypotheekrente op je eerste woning (koopcontract/SPA 2025-2027)\nMaleisische staatsburgers die er zelf wonen (3 opeenvolgende jaren)",
-        "notAllowed": "Aflossing hoofdsom, overdrachtsbelasting of juridische kosten\nTweede woningen, beleggingspanden of verhuurde woningen"
+        "allowed": "Hypotheekrente op je eerste woning (SPA getekend 2025-2027)\n3 jaar achter elkaar vanaf het eerste jaar waarin je rente betaalt",
+        "notAllowed": "Aflossing van de hoofdsom, zegelrecht of juridische kosten\nTweede woningen, of een woning die je verhuurt voor inkomsten"
       },
       "business_income": {
         "allowed": "Verkoop, freelancefacturen, advieskosten & commissies\nAlle bruto bedrijfsomzet verdiend in het jaar",
@@ -5296,16 +5296,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Niet-inwoners of uitsluitend passief inkomen (huur, rente)\nBedragen boven je werkelijke netto arbeidsinkomen"
       },
       "sg_spouse": {
-        "allowed": "Wettelijk gehuwde partner die bij je woont of door jou wordt onderhouden\nJaarinkomen partner maximaal S$8.000",
-        "notAllowed": "Partner met meer dan S$8.000 inkomen in het jaar\nSamenwonende partners of ex-echtgenoten"
+        "allowed": "Wettelijk gehuwde echtgenoot die bij je woont of door jou wordt onderhouden\nInkomen van de echtgenoot vorig jaar van S$8.000 of minder",
+        "notAllowed": "Echtgenoot met meer dan S$8.000 inkomen, inclusief buitenlands inkomen\nGescheiden echtgenoten, ook als je alimentatie betaalt"
       },
       "sg_spouse_disabled": {
-        "allowed": "Wettelijk gehuwde partner met een lichamelijke of geestelijke handicap\nGeen inkomensgrens voor de partner",
-        "notAllowed": "Ongehuwde partners of ook reguliere partneraftrek claimen"
+        "allowed": "Wettelijk gehuwde echtgenoot met een lichamelijke of geestelijke beperking\nGeen inkomensgrens voor de echtgenoot",
+        "notAllowed": "Gescheiden echtgenoten of ongehuwde partners\nOok de gewone Spouse Relief claimen"
       },
       "sg_children": {
-        "allowed": "Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nHoger tarief van S$7.500 voor een ongehuwd gehandicapt kind",
-        "notAllowed": "Gehuwde kinderen of werkende kinderen met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR"
+        "allowed": "Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nOngehuwd gehandicapt kind: S$7.500, geen leeftijds- of inkomensgrens",
+        "notAllowed": "Gehuwde kinderen, of een kwalificerend kind met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR"
       },
       "sg_wmcr": {
         "allowed": "Gehuwde, gescheiden of verweduwde werkende moeders\nVast bedrag S$8k / S$10k / S$12k voor Singaporese kinderen geboren vanaf 2024",
@@ -5324,16 +5324,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Verzorger in het buitenland of met inkomen boven S$8.000\nClaimen voor meer dan één verzorger of niet-SC-kind"
       },
       "sg_parents": {
-        "allowed": "Onderhoud van max. 2 ouders of grootouders woonachtig in Singapore\n55+ met inkomen ≤ S$8.000 (of gehandicapt; ≥ S$2k uitgaven indien niet inwonend)",
-        "notAllowed": "Meer dan 2 afhankelijken of ouders in het buitenland\nDezelfde ouder dubbel claimen zonder verdeling"
+        "allowed": "Max. 2 ouders of grootouders die in Singapore wonen\n55+ met inkomen van S$8.000 of minder, of gehandicapt (geen leeftijds- of inkomenstoets)\nWonen bij je, of je gaf S$2.000+ aan hen uit",
+        "notAllowed": "Meer dan 2 gezinsleden, of ouders die in het buitenland wonen\nEen ouder delen zonder afspraak over de verdeling"
       },
       "sg_disabled_siblings": {
         "allowed": "Onderhoud van een gehandicapte broer, zus of zwager/schoonzus in Singapore\nMinstens S$2.000 uitgeven als zij niet bij je wonen",
-        "notAllowed": "Broers of zussen buiten Singapore\nClaimen als een ander familielid hen al heeft geclaimd"
+        "notAllowed": "Broers of zussen die buiten Singapore wonen\nEen broer of zus waarvoor iemand anders al een andere aftrek claimt"
       },
       "sg_nsman": {
         "allowed": "Automatisch toegekend op basis van MINDEF-, SPF- of SCDF-gegevens\nS$1.500-S$5.000 (zelf) of S$750 (SC-echtgenote/ouder)",
-        "notAllowed": "NSman Zelf stapelen met NSman Echtgenote- of Ouderaftrek\nNiet-Singaporese echtgenotes of ouders"
+        "notAllowed": "NSman-aftrek voor echtgenote en ouder samen (alleen de hoogste geldt)\nNiet-Singaporese echtgenotes of ouders"
       },
       "sg_cpf_employee": {
         "allowed": "Verplichte werknemers-CPF over gewoon & aanvullend loon\nTot het jaarloonplafond van S$102.000 (automatisch via AIS)",
@@ -5356,12 +5356,12 @@ export const TAX_COPY: Record<
         "notAllowed": "Stortingen gedaan na 31 december\nBeleggingen gekocht binnen SRS (alleen de geldstorting telt)"
       },
       "sg_life_insurance": {
-        "allowed": "Levensverzekeringspremies voor jezelf of je partner\nAlleen als je verplichte CPF onder S$5.000 ligt",
-        "notAllowed": "Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nAlleen medische, reis- of ongevallenpolissen"
+        "allowed": "Levensverzekeringspremies voor jezelf of je echtgenoot\nAlleen als je verplichte CPF onder S$5.000 ligt",
+        "notAllowed": "Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nPolissen voor je kind, of alleen medische of reisdekking"
       },
       "sg_employment_expense": {
         "allowed": "Niet-vergoede kosten volledig & uitsluitend voor het werk\nVerplichte beroepsverenigingskosten & extra thuiswerk-nutskosten",
-        "notAllowed": "Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nOpstartkosten voor apparatuur of door werkgever vergoede kosten"
+        "notAllowed": "Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nLaptops, telefoons of andere apparatuur, en vergoede kosten"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15% forfaitaire kosten plus werkelijke hypotheekrente\nOf werkelijke onroerendezaakbelasting, brandverzekering, reparaties, makelaarskosten & rente",
@@ -5385,12 +5385,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Giften en kortingen"
     },
     "sectionNotes": {
-      "spending": "Bewaar bonnen: tik op een aftrekpost om te zien wat wel en niet telt.",
-      "statements": "Gebruik je jaaropgaven of loonstroken: geen bon nodig.",
+      "spending": "Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.",
+      "statements": "Gebruik je jaaropgaven of loonstroken. Geen bon nodig.",
       "business": "Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.",
-      "adjustments": "Officiële kwitanties vereist: verlaagt je belastbaar inkomen of belasting.",
+      "adjustments": "Officiële kwitantie nodig. Verlaagt je belastbaar inkomen of belasting.",
       "sg_adjustments": "Erkende IPC-donaties (250% aftrek) en Parenthood Tax Rebate (PTR).",
-      "automatic": "Toegepast op basis van je profielantwoorden: niets toe te voegen."
+      "automatic": "Toegepast op basis van je profielantwoorden. Niets toe te voegen."
     },
     "groups": {
       "medical": "Medisch",
@@ -5401,8 +5401,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Ernstige ziekten & vruchtbaarheidsbehandelingen\nNPRA-geregistreerde vaccinaties & tandheelkunde\nVolledige check-ups, geestelijke gezondheid & leerstoornis bij kind",
-        "notAllowed": "Cosmetische ingrepen of tanden bleken\nGewone huisartsbezoeken voor lichte verkoudheden\nVrij verkrijgbare supplementen of vitamines"
+        "allowed": "Ernstige ziekte & vruchtbaarheidsbehandeling (gehuwde stellen)\nNPRA-geregistreerde vaccinaties & tandheelkundige zorg\nVolledige check-ups, geestelijke gezondheid & leerstoornis van kinderen",
+        "notAllowed": "Cosmetische ingrepen\nReguliere kliniekbezoeken voor lichte verkoudheid\nSupplementen of vitamines zonder recept"
       },
       "epf_life": {
         "allowed": "Verplichte & vrijwillige EPF-bijdragen\nPremies voor levensverzekering of familie-takaful\nVrijwillige EPF-stortingen binnen de levensverzekeringslimiet",
@@ -5413,8 +5413,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Niet-erkende instellingen of hobbyclubs\nBoeken, laptops of reiskosten voor examens\nDoor werkgever vergoede cursuskosten"
       },
       "sports": {
-        "allowed": "Sportuitrusting, sportschoolabonnementen & coaching\nHuur van sportvelden of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (zelf & gezin)",
-        "notAllowed": "Vrijetijdssportkleding of dagelijkse kleding\nGemotoriseerde sporten, e-sports of clubdiners\nNiet-erkende recreatieve evenementen"
+        "allowed": "Sportuitrusting, sportschoolabonnementen & coaching\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)",
+        "notAllowed": "Sportkleding of dagelijkse kleding\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende sociale evenementen"
       },
       "parents": {
         "allowed": "Medische & tandheelkundige zorg in Maleisië voor ouders\nVerzorger, verpleeghuis & kosten voor speciale zorg\nVolledige medische check-ups & vaccinaties",
@@ -5503,7 +5503,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Prawny małżonek bez dochodu\nMałżonek przy wspólnym rozliczeniu podatkowym",
-        "notAllowed": "Małżonek zarabiający za granicą powyżej RM 4 000 (chyba że ma niepełnosprawność)\nPartnerzy bez ślubu lub oddzielnie pracujący małżonek"
+        "notAllowed": "Małżonek zarabiający za granicą powyżej RM 4 000 (chyba że ma niepełnosprawność)\nPartnerzy bez ślubu lub małżonek z dochodem opodatkowanym osobno"
       },
       "alimony": {
         "allowed": "Alimenty na byłą żonę zasądzone przez sąd\nPłatności na podstawie formalnej umowy rozwodowej",
@@ -5538,8 +5538,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Część składek SOCSO lub EIS opłacana przez pracodawcę\nKary za opóźnienia lub niezwiązane potrącenia"
       },
       "lindung": {
-        "allowed": "Dobrowolne składki PERKESO LINDUNG 24 Jam\nDobrowolne składki w programie LINDUNG Kendiri",
-        "notAllowed": "Standardowe obowiązkowe SOCSO (rozlicz pod SOCSO i EIS)\nPrywatne polisy NNW"
+        "allowed": "Dobrowolne składki PERKESO LINDUNG 24 Jam\nDobrowolny LINDUNG Kendiri w sektorach nieobjętych obowiązkiem",
+        "notAllowed": "Obowiązkowy SOCSO lub LINDUNG Kendiri (rozlicz w SOCSO i EIS)\nPrywatne ubezpieczenia od nieszczęśliwych wypadków"
       },
       "sspn": {
         "allowed": "Roczne wpłaty netto na konto SSPN dla dziecka\nWypłaty na studia wyższe nie są potrącane",
@@ -5550,16 +5550,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Rutynowe wizyty przy lekkich dolegliwościach\nWitaminy, suplementy i chirurgia plastyczna\nKwoty już zwrócone przez ubezpieczyciela lub pracodawcę"
       },
       "fertility": {
-        "allowed": "IVF, IUI oraz specjalistyczne konsultacje leczenia niepłodności\nZabiegi dla Ciebie lub Twojego prawnego małżonka",
-        "notAllowed": "Leczenie dla osób niebędących w związku małżeńskim\nNiepotwierdzone suplementy i niemedyczne metody\nZwrócone koszty leczenia"
+        "allowed": "IVF, IUI i konsultacje ze specjalistą od niepłodności\nLeczenie dla Ciebie lub małżonka (tylko małżeństwa)",
+        "notAllowed": "Leczenie, jeśli nie jesteś w związku małżeńskim\nNieudowodnione suplementy lub środki niemedyczne\nZwrócone koszty leczenia"
       },
       "vaccination": {
         "allowed": "Szczepionki zarejestrowane w NPRA (grypa, HPV, WZW, pneumokoki)\nSzczepienia dla Ciebie, małżonka lub dziecka",
         "notAllowed": "Niezarejestrowane szczepionki i zastrzyki inne niż szczepienia\nSzczepienia dla rodziców (użyj pozycji Badania rodziców)"
       },
       "dental": {
-        "allowed": "Przeglądy stomatologiczne, skaling i polerowanie\nPlomby, ekstrakcje, leczenie kanałowe i aparaty u zarejestrowanego dentysty",
-        "notAllowed": "Kosmetyczne wybielanie, licówki i bonding estetyczny\nSzczoteczki, pasty do zębów i domowe zestawy stomatologiczne"
+        "allowed": "Przeglądy stomatologiczne, skaling i polerowanie\nPlomby, ekstrakcje, leczenie kanałowe, protezy i aparaty u zarejestrowanego dentysty",
+        "notAllowed": "Szczoteczki, pasty do zębów lub domowe zestawy dentystyczne\nKwoty zwrócone przez ubezpieczenie lub pracodawcę"
       },
       "checkup": {
         "allowed": "Pełne badania kontrolne oraz badania krwi i przesiewowe\nTesty do samodzielnego wykonania i konsultacje zdrowia psychicznego u licencjonowanych specjalistów",
@@ -5586,7 +5586,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Leczenie poza Malezją lub bez zaświadczenia lekarskiego\nOgólne koszty utrzymania, zapomogi i suplementy"
       },
       "parents_medical_2027": {
-        "allowed": "Opieka medyczna, stomatologiczna i specjalnych potrzeb w Malezji (z zaświadczeniem lekarskim)\nKoszty opiekuna lub domu opieki (od YA2027 bez zaświadczenia lekarskiego)",
+        "allowed": "Opieka medyczna, stomatologiczna i specjalna w Malezji (z zaświadczeniem lekarskim)\nKoszty opiekuna lub domu opieki z rachunkami (bez zaświadczenia lekarskiego)",
         "notAllowed": "Leczenie lub opieka poza Malezją\nOgólne koszty utrzymania, zapomogi i suplementy"
       },
       "parents_checkup": {
@@ -5618,16 +5618,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Zwykłe czesne szkolne (dla TASKA/TADIKA użyj ulgi na opiekę nad dzieckiem)\nSzkolenia opłacane przez pracodawcę i prywatne lekcje bez rachunku"
       },
       "lifestyle": {
-        "allowed": "Książki, e-booki, czasopisma i magazyny\nOsobisty telefon, komputer lub tablet\nDomowy internet na Twoje nazwisko i kursy samorozwoju",
-        "notAllowed": "Sprzęt kupiony do firmy lub na odsprzedaż\nPlatformy streamingowe (Netflix, Spotify) i gry\nEtui, akcesoria, naprawy i gwarancje"
+        "allowed": "Książki, e-booki, czasopisma naukowe, magazyny i gazety\nOsobisty telefon, komputer lub tablet\nRachunek za internet na Twoje nazwisko i kursy rozwoju osobistego",
+        "notAllowed": "Urządzenia używane w firmie\nAplikacje streamingowe (Netflix, Spotify) i gry\nAkcesoria, naprawy lub rozszerzone gwarancje"
       },
       "lifestyle_2027": {
         "allowed": "Książki, osobisty telefon, komputer lub tablet oraz domowy internet\nSubskrypcje aplikacji AI na Twoje nazwisko\nAdopcja zwierzęcia z licencjonowanego schroniska, szczepienia weterynaryjne i kastracja/sterylizacja",
         "notAllowed": "Sprzęt firmowy, akcesoria i naprawy\nSubskrypcje streamingowe i rozrywkowe\nKarma, pielęgnacja, zabawki i zakup zwierząt od hodowców"
       },
       "sports": {
-        "allowed": "Sprzęt sportowy, karnety na siłownię i treningi sportowe\nWynajem kortów i obiektów sportowych\nWpisowe na licencjonowane zawody (dla siebie i rodziny)",
-        "notAllowed": "Codzienna odzież sportowa, stroje kąpielowe i zwykłe sneakersy\nSporty motorowe, e-sport i gastronomia w klubach towarzyskich\nNielicencjonowane biegi rekreacyjne i wydarzenia"
+        "allowed": "Sprzęt sportowy, karnety na siłownię i treningi sportowe\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)",
+        "notAllowed": "Odzież sportowa, stroje kąpielowe lub codzienne trampki\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane biegi towarzyskie lub imprezy"
       },
       "sports_shoes": {
         "allowed": "Buty do biegania, na kort i specjalistyczne obuwie sportowe\nDla Ciebie, małżonka lub dziecka",
@@ -5646,8 +5646,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Komercyjne lub firmowe ładowarki EV i CCTV\nPanele słoneczne, klimatyzatory i zwykły sprzęt AGD"
       },
       "home_loan_interest": {
-        "allowed": "Odsetki od kredytu hipotecznego na pierwsze mieszkanie (umowa SPA z lat 2025-2027)\nObywatele Malezji mieszkający w nieruchomości (3 kolejne lata)",
-        "notAllowed": "Spłata kapitału kredytu, opłata skarbowa i koszty prawne\nDrugie mieszkanie, nieruchomości inwestycyjne i wynajmowane"
+        "allowed": "Odsetki od kredytu na pierwsze mieszkanie (SPA podpisana w 2025-2027)\n3 kolejne lata od pierwszego roku płacenia odsetek",
+        "notAllowed": "Spłata kapitału, opłata skarbowa lub koszty prawne\nDrugie mieszkania lub nieruchomość wynajmowana dla dochodu"
       },
       "business_income": {
         "allowed": "Sprzedaż, faktury freelancerskie, konsulting i prowizje\nCały przychód brutto firmy uzyskany w ciągu roku",
@@ -5682,16 +5682,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Nierezydenci i wyłącznie dochód pasywny (najem, odsetki)\nKwoty przekraczające rzeczywisty dochód zarobkowy netto"
       },
       "sg_spouse": {
-        "allowed": "Prawny małżonek mieszkający z Tobą lub będący na Twoim utrzymaniu\nRoczny dochód małżonka nieprzekraczający S$ 8 000",
-        "notAllowed": "Małżonek zarabiający powyżej S$ 8 000 rocznie\nPartnerzy bez ślubu i byli małżonkowie"
+        "allowed": "Prawny małżonek mieszkający z Tobą lub będący na Twoim utrzymaniu\nDochód małżonka z poprzedniego roku do S$ 8 000",
+        "notAllowed": "Małżonek zarabiający powyżej S$ 8 000, łącznie z dochodami zagranicznymi\nRozwiedzeni małżonkowie, nawet jeśli płacisz alimenty"
       },
       "sg_spouse_disabled": {
-        "allowed": "Prawny małżonek z niepełnosprawnością fizyczną lub umysłową\nBrak limitu dochodu małżonka",
-        "notAllowed": "Partnerzy bez ślubu lub jednoczesne korzystanie ze zwykłej ulgi na małżonka"
+        "allowed": "Prawny małżonek z niepełnosprawnością fizyczną lub psychiczną\nBrak limitu dochodu małżonka",
+        "notAllowed": "Rozwiedzeni małżonkowie lub partnerzy bez ślubu\nRównoczesne ubieganie się o zwykłą ulgę Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Niezamężne/nieżonate dziecko poniżej 16 lat lub uczące się stacjonarnie (dochód ≤ S$ 8 000)\nWyższy próg S$ 7 500 dla niezamężnego/nieżonatego dziecka z niepełnosprawnością",
-        "notAllowed": "Dzieci w związku małżeńskim lub zarabiające powyżej S$ 8 000\nPrzekroczenie S$ 50 000 na dziecko łącznie z WMCR"
+        "allowed": "Dziecko niebędące w związku małżeńskim, poniżej 16 lat lub uczące się stacjonarnie (dochód ≤ S$ 8 000)\nDziecko z niepełnosprawnością, niebędące w związku małżeńskim: S$ 7 500, bez limitu wieku i dochodu",
+        "notAllowed": "Dzieci w związku małżeńskim lub uprawnione dziecko zarabiające powyżej S$ 8 000\nPowyżej S$ 50 000 na dziecko łącznie z WMCR"
       },
       "sg_wmcr": {
         "allowed": "Zamężne, rozwiedzione lub owdowiałe pracujące mamy\nStałe S$ 8 tys. / S$ 10 tys. / S$ 12 tys. za dzieci z obywatelstwem Singapuru urodzone od 2024 r.",
@@ -5710,16 +5710,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Opiekun mieszkający za granicą lub zarabiający powyżej S$ 8 000\nOdliczenie za więcej niż jednego opiekuna lub dziecko bez obywatelstwa Singapuru"
       },
       "sg_parents": {
-        "allowed": "Utrzymywanie do 2 rodziców lub dziadków mieszkających w Singapurze\nWiek 55+ i dochód ≤ S$ 8 000 (lub niepełnosprawność; wydatki ≥ S$ 2 tys., jeśli nie mieszkacie razem)",
-        "notAllowed": "Więcej niż 2 podopiecznych lub rodzice mieszkający za granicą\nPodwójne odliczenie tego samego rodzica bez podziału ulgi"
+        "allowed": "Do 2 rodziców lub dziadków mieszkających w Singapurze\nWiek 55+ i dochód do S$ 8 000 lub niepełnosprawność (bez limitu wieku i dochodu)\nMieszkają z Tobą lub wydatki na nich wynoszą S$ 2 000+",
+        "notAllowed": "Więcej niż 2 osoby na utrzymaniu lub rodzice mieszkający za granicą\nWspólne ubieganie się o tego samego rodzica bez ustalenia podziału"
       },
       "sg_disabled_siblings": {
         "allowed": "Utrzymywanie niepełnosprawnego rodzeństwa lub szwagra/szwagierki w Singapurze\nWydatki co najmniej S$ 2 000, jeśli nie mieszkacie razem",
-        "notAllowed": "Rodzeństwo mieszkające poza Singapurem\nOdliczenie, gdy inny członek rodziny już je rozliczył"
+        "notAllowed": "Rodzeństwo mieszkające poza Singapurem\nRodzeństwo, na które ktoś inny już ubiega się o inną ulgę"
       },
       "sg_nsman": {
         "allowed": "Przyznawane automatycznie z rejestrów MINDEF, SPF lub SCDF\nS$ 1 500-S$ 5 000 (dla siebie) lub S$ 750 (żona/rodzic z obywatelstwem Singapuru)",
-        "notAllowed": "Łączenie ulgi NSman (dla siebie) z ulgą dla żony lub rodzica NSman\nŻony lub rodzice bez obywatelstwa Singapuru"
+        "notAllowed": "Łączenie ulg NSman dla żony i rodzica (obowiązuje tylko wyższa)\nŻony lub rodzice bez obywatelstwa Singapuru"
       },
       "sg_cpf_employee": {
         "allowed": "Obowiązkowe składki CPF pracownika od wynagrodzenia zwykłego i dodatkowego\nDo rocznego pułapu wynagrodzenia S$ 102 000 (uwzględniane automatycznie w AIS)",
@@ -5743,11 +5743,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Składki na ubezpieczenie na życie dla siebie lub małżonka\nTylko gdy obowiązkowe składki CPF wynoszą poniżej S$ 5 000",
-        "notAllowed": "Osoby z obowiązkowymi składkami CPF wynoszącymi S$ 5 000 lub więcej\nPolisy wyłącznie medyczne, turystyczne lub NNW"
+        "notAllowed": "Osoby z obowiązkowymi składkami CPF od S$ 5 000\nPolisy na dziecko lub ochrona wyłącznie medyczna albo podróżna"
       },
       "sg_employment_expense": {
         "allowed": "Niezwrócone koszty poniesione w całości i wyłącznie na pracę\nObowiązkowe składki izb zawodowych i dodatkowe media przy pracy zdalnej",
-        "notAllowed": "Dojazdy do pracy, posiłki, odzież do pracy i składki związkowe\nKoszty zakupu sprzętu i wydatki zwracane przez pracodawcę"
+        "notAllowed": "Dojazdy, posiłki, odzież robocza lub składki związkowe\nLaptopy, telefony lub inny sprzęt oraz zwrócone koszty"
       },
       "sg_rental_expense": {
         "allowed": "Ryczałtowe koszty IRAS 15% plus faktyczne odsetki hipoteczne\nLub faktyczny podatek od nieruchomości, ubezpieczenie od ognia, naprawy, prowizje i odsetki",
@@ -5771,12 +5771,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Darowizny i zniżki"
     },
     "sectionNotes": {
-      "spending": "Zachowaj paragony: dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.",
-      "statements": "Użyj rocznych zestawień lub pasków wypłat: paragony nie są potrzebne.",
+      "spending": "Zachowaj paragony. Dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.",
+      "statements": "Użyj rocznych zestawień lub pasków wypłat. Paragony nie są potrzebne.",
       "business": "Zachowaj faktury i paragony; wydatki prywatne i kapitałowe się nie wliczają.",
-      "adjustments": "Wymagane oficjalne pokwitowania: obniża dochód do opodatkowania lub podatek.",
+      "adjustments": "Wymagane oficjalne pokwitowanie. Obniża dochód do opodatkowania lub podatek.",
       "sg_adjustments": "Zatwierdzone darowizny na IPC (odliczenie 250%) oraz ulga PTR (Parenthood Tax Rebate).",
-      "automatic": "Naliczane automatycznie na podstawie Twojego profilu: nic nie trzeba dodawać."
+      "automatic": "Naliczane automatycznie na podstawie Twojego profilu. Nic nie trzeba dodawać."
     },
     "groups": {
       "medical": "Medyczne",
@@ -5787,8 +5787,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Leczenie poważnych chorób i niepłodności\nSzczepienia zarejestrowane w NPRA i opieka stomatologiczna\nPełne badania kontrolne, zdrowie psychiczne i trudności w uczeniu się u dziecka",
-        "notAllowed": "Zabiegi kosmetyczne i wybielanie zębów\nRutynowe wizyty lekarskie przy lekkich przeziębieniach\nSuplementy diety i witaminy bez recepty"
+        "allowed": "Ciężka choroba i leczenie niepłodności (małżeństwa)\nSzczepienia zarejestrowane w NPRA i opieka stomatologiczna\nPełne badania kontrolne, zdrowie psychiczne i trudności w uczeniu się u dziecka",
+        "notAllowed": "Zabiegi kosmetyczne\nRutynowe wizyty w przychodni przy lekkim przeziębieniu\nSuplementy lub witaminy bez recepty"
       },
       "epf_life": {
         "allowed": "Obowiązkowe i dobrowolne składki EPF\nSkładki na ubezpieczenie na życie lub rodzinny takaful\nDobrowolne dopłaty do EPF w ramach limitu ubezpieczenia na życie",
@@ -5799,8 +5799,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Nieuznawane placówki i kluby hobbystyczne\nKsiążki, laptopy i koszty dojazdu na egzaminy\nOpłaty za kursy zwracane przez pracodawcę"
       },
       "sports": {
-        "allowed": "Sprzęt sportowy, karnety na siłownię i treningi\nWynajem kortów i obiektów sportowych\nWpisowe na licencjonowane zawody (dla siebie i rodziny)",
-        "notAllowed": "Odzież sportowa na co dzień i obuwie codzienne\nSporty motorowe, e-sport i gastronomia w klubach\nNielicencjonowane wydarzenia towarzyskie"
+        "allowed": "Sprzęt sportowy, karnety na siłownię i trener\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)",
+        "notAllowed": "Odzież sportowa lub codzienna\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane imprezy towarzyskie"
       },
       "parents": {
         "allowed": "Opieka medyczna i stomatologiczna rodziców w Malezji\nKoszty opiekuna, domu opieki i specjalnych potrzeb\nPełne badania kontrolne i szczepienia",
@@ -5889,7 +5889,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Cônjuge legalmente casado sem renda\nCônjuge em declaração conjunta",
-        "notAllowed": "Cônjuge com renda superior a RM4,000 no exterior (salvo deficiência)\nParceiros não casados ou cônjuge que trabalha e declara em separado"
+        "notAllowed": "Cônjuge com renda superior a RM4,000 no exterior (salvo deficiência)\nParceiros não casados, ou cônjuge com renda tributada separadamente"
       },
       "alimony": {
         "allowed": "Pensão paga à ex-esposa por ordem judicial\nPagamentos previstos em acordo formal de divórcio",
@@ -5924,8 +5924,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Parte do empregador no SOCSO ou EIS\nMultas por atraso ou descontos sem relação"
       },
       "lindung": {
-        "allowed": "Contribuições voluntárias ao PERKESO LINDUNG 24 Jam\nContribuições voluntárias ao plano LINDUNG Kendiri",
-        "notAllowed": "SOCSO obrigatório padrão (declare em SOCSO e EIS)\nApólices privadas de acidentes pessoais"
+        "allowed": "Contribuições voluntárias ao PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri voluntário em setores não obrigatórios",
+        "notAllowed": "SOCSO obrigatório ou LINDUNG Kendiri (declare em SOCSO e EIS)\nSeguros particulares de acidentes pessoais"
       },
       "sspn": {
         "allowed": "Depósitos líquidos anuais no SSPN para seu filho\nSaques para ensino superior não são abatidos",
@@ -5936,16 +5936,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Consultas de rotina para problemas leves\nVitaminas, suplementos ou cirurgia estética\nValores já reembolsados por seguro ou empregador"
       },
       "fertility": {
-        "allowed": "FIV (IVF), IUI e consultas especializadas de fertilidade\nTratamentos para você ou seu cônjuge legalmente casado",
-        "notAllowed": "Tratamentos para pessoas não casadas\nSuplementos sem comprovação ou remédios não médicos\nCustos médicos reembolsados"
+        "allowed": "FIV, IIU e consultas com especialistas em fertilidade\nTratamento para você ou seu cônjuge (somente casais casados)",
+        "notAllowed": "Tratamento se você não é casado\nSuplementos sem comprovação ou remédios não médicos\nCustos médicos reembolsados"
       },
       "vaccination": {
         "allowed": "Vacinas registradas na NPRA (gripe, HPV, hepatite, pneumocócica)\nVacinas para você, seu cônjuge ou seu filho",
         "notAllowed": "Vacinas não registradas ou injeções que não sejam vacinas\nVacinas pagas para os pais (use Check-ups e vacinas dos pais)"
       },
       "dental": {
-        "allowed": "Consultas odontológicas, limpeza e polimento\nRestaurações, extrações, canal e aparelho por dentista registrado",
-        "notAllowed": "Clareamento estético, lentes de contato dentais ou estética\nEscovas, pasta de dente ou kits caseiros"
+        "allowed": "Check-ups odontológicos, raspagem e polimento\nObturações, extrações, tratamentos de canal, próteses e aparelhos por dentista registrado",
+        "notAllowed": "Escovas de dente, pasta de dente ou kits dentais caseiros\nValores reembolsados pelo seguro ou pelo empregador"
       },
       "checkup": {
         "allowed": "Check-ups médicos completos e exames de sangue ou rastreamento\nAutotestes e consultas de saúde mental com especialistas licenciados",
@@ -5972,7 +5972,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Tratamento fora da Malásia ou sem atestado médico\nDespesas gerais de sustento, mesadas ou suplementos"
       },
       "parents_medical_2027": {
-        "allowed": "Atendimento médico, odontológico e necessidades especiais na Malásia (com laudo médico)\nCustos de cuidador ou casa de repouso (sem carta médica a partir do YA2027)",
+        "allowed": "Atendimento médico, odontológico e de necessidades especiais na Malásia (com laudo médico)\nCustos de cuidador ou casa de repouso com recibos (sem carta médica)",
         "notAllowed": "Tratamento ou cuidados fora da Malásia\nDespesas gerais de sustento, mesadas ou suplementos"
       },
       "parents_checkup": {
@@ -6004,16 +6004,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Mensalidade escolar comum (use Mensalidade de creche para TASKA/TADIKA)\nTreinamento pago pelo empregador ou aulas particulares sem recibo"
       },
       "lifestyle": {
-        "allowed": "Livros, e-books, periódicos e revistas\nCelular, computador ou tablet pessoal\nInternet residencial no seu nome e cursos de desenvolvimento pessoal",
-        "notAllowed": "Aparelhos de uso comercial ou para revenda\nApps de streaming (Netflix, Spotify) e jogos\nCapas, acessórios, consertos ou garantias"
+        "allowed": "Livros, e-books, periódicos, revistas e jornais\nCelular, computador ou tablet pessoal\nConta de internet no seu nome e cursos de desenvolvimento pessoal",
+        "notAllowed": "Dispositivos usados no negócio\nApps de streaming (Netflix, Spotify) e jogos\nAcessórios, reparos ou garantias estendidas"
       },
       "lifestyle_2027": {
         "allowed": "Livros, celular, computador ou tablet pessoal e internet residencial\nAssinaturas de apps de IA no seu nome\nAdoção de pets em abrigos licenciados, vacinas veterinárias e castração",
         "notAllowed": "Aparelhos comerciais, acessórios ou consertos\nAssinaturas de streaming e entretenimento\nRação, banho e tosa, brinquedos ou compra de criadores"
       },
       "sports": {
-        "allowed": "Equipamentos esportivos, academia e treinamento esportivo\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (próprio e família)",
-        "notAllowed": "Roupas esportivas casuais, moda praia ou tênis do dia a dia\nEsportes motorizados, e-sports ou refeições em clubes sociais\nCorridas recreativas ou eventos sem licença"
+        "allowed": "Equipamentos esportivos, mensalidades de academia e treinamento esportivo\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (você e família)",
+        "notAllowed": "Roupas esportivas, trajes de banho ou tênis do dia a dia\nBicicletas motorizadas de duas rodas (e-bikes)\nCorridas ou eventos sem licença"
       },
       "sports_shoes": {
         "allowed": "Tênis de corrida, de quadra e calçados esportivos específicos\nPara você, seu cônjuge ou seu filho",
@@ -6032,8 +6032,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Carregadores EV e CCTV de uso comercial ou empresarial\nPainéis solares, ar-condicionado ou eletrodomésticos comuns"
       },
       "home_loan_interest": {
-        "allowed": "Juros do financiamento do primeiro imóvel (SPA assinado em 2025-2027)\nCidadãos malaios morando no imóvel (3 anos consecutivos)",
-        "notAllowed": "Amortização do principal, imposto de selo ou taxas jurídicas\nSegundos imóveis, imóveis de investimento ou alugados"
+        "allowed": "Juros do financiamento do primeiro imóvel (SPA assinado em 2025-2027)\n3 anos seguidos a partir do primeiro ano em que você paga juros",
+        "notAllowed": "Amortização do principal, imposto de selo ou custos legais\nSegundos imóveis, ou imóvel alugado para gerar renda"
       },
       "business_income": {
         "allowed": "Vendas, faturas freelance, honorários de consultoria e comissões\nToda a receita bruta empresarial obtida no ano",
@@ -6068,16 +6068,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Não residentes ou renda apenas passiva (aluguéis, juros)\nValores acima da sua renda líquida real do trabalho"
       },
       "sg_spouse": {
-        "allowed": "Cônjuge legalmente casado que mora com você ou é seu dependente\nRenda anual do cônjuge de S$8,000 ou menos",
-        "notAllowed": "Cônjuge com renda acima de S$8,000 no ano\nUnião estável informal ou ex-cônjuges"
+        "allowed": "Cônjuge legalmente casado que mora com você ou é seu dependente\nRenda do cônjuge no ano anterior de S$8,000 ou menos",
+        "notAllowed": "Cônjuge com renda superior a S$8,000, incluindo renda do exterior\nCônjuges divorciados, mesmo que você pague pensão"
       },
       "sg_spouse_disabled": {
-        "allowed": "Cônjuge legalmente casado com deficiência física ou mental\nNão há limite de renda do cônjuge",
-        "notAllowed": "Parceiros não casados ou acumular com a dedução normal de cônjuge"
+        "allowed": "Cônjuge legalmente casado com deficiência física ou mental\nSem limite de renda do cônjuge",
+        "notAllowed": "Cônjuges divorciados ou parceiros não casados\nSolicitar também a dedução Spouse Relief comum"
       },
       "sg_children": {
-        "allowed": "Filho solteiro menor de 16 anos ou estudante em tempo integral (renda ≤ S$8,000)\nFaixa maior de S$7,500 para filho solteiro com deficiência",
-        "notAllowed": "Filhos casados ou que trabalham e ganham mais de S$8,000\nUltrapassar S$50,000 por filho somando com WMCR"
+        "allowed": "Filho solteiro menor de 16 anos ou estudante em tempo integral (renda ≤ S$8,000)\nFilho solteiro com deficiência: S$7,500, sem limite de idade ou renda",
+        "notAllowed": "Filhos casados, ou filho elegível com renda superior a S$8,000\nMais de S$50,000 por filho somando com WMCR"
       },
       "sg_wmcr": {
         "allowed": "Mães trabalhadoras casadas, divorciadas ou viúvas\nValor fixo S$8k / S$10k / S$12k para filhos cidadãos de Singapura nascidos a partir de 2024",
@@ -6096,16 +6096,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Cuidador que mora no exterior ou ganha mais de S$8,000\nPedir para mais de um cuidador ou filho não cidadão de Singapura"
       },
       "sg_parents": {
-        "allowed": "Sustentar até 2 pais ou avós residentes em Singapura\n55+ com renda ≤ S$8,000 (ou deficiência; gasto ≥ S$2k se não morarem juntos)",
-        "notAllowed": "Mais de 2 dependentes ou pais que moram no exterior\nDeduzir o mesmo familiar duas vezes sem divisão"
+        "allowed": "Até 2 pais ou avós residentes em Singapura\n55+ com renda de S$8,000 ou menos, ou deficiência (sem teste de idade ou renda)\nMoram com você, ou você gastou S$2,000+ com eles",
+        "notAllowed": "Mais de 2 dependentes, ou pais que moram no exterior\nCompartilhar um dos pais sem acordo sobre a divisão"
       },
       "sg_disabled_siblings": {
         "allowed": "Sustentar irmão ou cunhado com deficiência residente em Singapura\nÉ preciso gastar pelo menos S$2,000 se não morar com você",
-        "notAllowed": "Irmãos residentes fora de Singapura\nPedir quando outro familiar já o declarou"
+        "notAllowed": "Irmãos que moram fora de Singapura\nIrmão por quem outra pessoa já pede outra dedução"
       },
       "sg_nsman": {
         "allowed": "Concedida automaticamente pelos registros do MINDEF, SPF ou SCDF\nS$1,500-S$5,000 (próprio) ou S$750 (esposa/pai/mãe cidadão de Singapura)",
-        "notAllowed": "Acumular NSman próprio com NSman de esposa ou pais\nEsposas ou pais que não sejam cidadãos de Singapura"
+        "notAllowed": "Acumular as deduções NSman de esposa e pais (vale só a maior)\nEsposas ou pais que não sejam cidadãos de Singapura"
       },
       "sg_cpf_employee": {
         "allowed": "CPF obrigatório do funcionário sobre Ordinary & Additional Wages\nAté o teto salarial anual de S$102,000 (incluído automaticamente via AIS)",
@@ -6129,11 +6129,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Prêmios de seguro de vida para você ou seu cônjuge\nSomente quando seu CPF obrigatório for inferior a S$5,000",
-        "notAllowed": "Quem tem S$5,000+ em contribuições obrigatórias ao CPF\nApólices apenas médicas, de viagem ou de acidentes"
+        "notAllowed": "Qualquer pessoa com S$5,000+ em contribuições CPF obrigatórias\nApólices para seu filho, ou cobertura apenas médica ou de viagem"
       },
       "sg_employment_expense": {
         "allowed": "Despesas não reembolsadas exclusiva e integralmente ligadas ao trabalho\nTaxas obrigatórias de conselhos profissionais e custos extras de home office",
-        "notAllowed": "Deslocamento ao trabalho, refeições, vestuário ou taxas sindicais\nCustos de montagem de equipamento ou despesas reembolsadas pelo empregador"
+        "notAllowed": "Deslocamento, refeições, roupas de trabalho ou taxas sindicais\nNotebooks, celulares ou outros equipamentos, e despesas reembolsadas"
       },
       "sg_rental_expense": {
         "allowed": "Despesa presumida de 15% da IRAS mais juros reais da hipoteca\nOu imposto predial, seguro incêndio, reparos, corretagem e juros reais",
@@ -6157,12 +6157,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Doações e abatimentos"
     },
     "sectionNotes": {
-      "spending": "Guarde os recibos: toque em uma dedução para ver o que entra e o que não entra.",
-      "statements": "Use seus informes anuais ou holerites: não precisa de recibo.",
+      "spending": "Guarde os recibos. Toque em uma dedução para ver o que entra e o que não entra.",
+      "statements": "Use seus informes anuais ou holerites. Não precisa de recibo.",
       "business": "Guarde faturas e recibos; gastos pessoais e de capital não entram.",
-      "adjustments": "Recibos oficiais obrigatórios: reduz a renda tributável ou o imposto.",
+      "adjustments": "Recibo oficial obrigatório. Reduz a renda tributável ou o imposto.",
       "sg_adjustments": "Doações para IPCs aprovadas (dedução de 250%) e Parenthood Tax Rebate (PTR).",
-      "automatic": "Aplicado com base nas respostas do seu perfil: nada a adicionar."
+      "automatic": "Aplicado com base nas respostas do seu perfil. Nada a adicionar."
     },
     "groups": {
       "medical": "Médicas",
@@ -6173,8 +6173,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Doenças graves e tratamento de fertilidade\nVacinas registradas na NPRA e atendimento odontológico\nCheck-ups completos, saúde mental e transtornos de aprendizagem infantil",
-        "notAllowed": "Procedimentos estéticos ou clareamento dental\nConsultas de rotina para resfriados leves\nSuplementos ou vitaminas sem receita"
+        "allowed": "Doenças graves e tratamento de fertilidade (casais casados)\nVacinas registradas na NPRA e cuidados odontológicos\nCheck-ups completos, saúde mental e dificuldades de aprendizagem infantil",
+        "notAllowed": "Procedimentos estéticos\nConsultas de rotina por resfriados leves\nSuplementos ou vitaminas sem receita"
       },
       "epf_life": {
         "allowed": "Contribuições obrigatórias e voluntárias ao EPF\nPrêmios de seguro de vida ou takaful familiar\nAportes voluntários ao EPF dentro do limite de seguro de vida",
@@ -6185,8 +6185,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Instituições não reconhecidas ou clubes de hobby\nLivros, notebooks ou viagens para provas\nCursos reembolsados pelo empregador"
       },
       "sports": {
-        "allowed": "Equipamentos esportivos, academia e treinamento\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (próprio e família)",
-        "notAllowed": "Roupas esportivas casuais ou do dia a dia\nEsportes motorizados, e-sports ou refeições em clubes\nEventos sociais sem licença"
+        "allowed": "Equipamentos esportivos, mensalidades de academia e treinador\nAluguel de quadras ou instalações esportivas\nTaxas de inscrição em competições licenciadas (você e família)",
+        "notAllowed": "Roupas esportivas ou do dia a dia\nBicicletas motorizadas de duas rodas (e-bikes)\nEventos sociais sem licença"
       },
       "parents": {
         "allowed": "Atendimento médico e odontológico na Malásia para os pais\nCuidador, casa de repouso e necessidades especiais\nCheck-ups médicos completos e vacinas",
@@ -6275,7 +6275,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Официальный супруг(а) без дохода\nСупруг(а) при подаче совместной декларации",
-        "notAllowed": "Супруг(а) с доходом за рубежом свыше RM 4 000 (кроме лиц с инвалидностью)\nНезарегистрированный брак или отдельно работающий супруг(а)"
+        "notAllowed": "Супруг(а) с доходом за рубежом свыше RM 4 000 (кроме лиц с инвалидностью)\nНезарегистрированный брак или супруг(а) с отдельно облагаемым доходом"
       },
       "alimony": {
         "allowed": "Выплаты бывшей супруге по решению суда\nВыплаты по официальному соглашению о разводе",
@@ -6310,8 +6310,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Доля SOCSO или EIS от работодателя\nПени за просрочку и несвязанные удержания"
       },
       "lindung": {
-        "allowed": "Добровольные взносы в PERKESO LINDUNG 24 Jam\nДобровольные взносы в программу LINDUNG Kendiri",
-        "notAllowed": "Стандартные обязательные взносы SOCSO (укажите в SOCSO и EIS)\nЧастные полисы от несчастных случаев"
+        "allowed": "Добровольные взносы PERKESO LINDUNG 24 Jam\nДобровольный LINDUNG Kendiri в секторах без обязательного участия",
+        "notAllowed": "Обязательный SOCSO или LINDUNG Kendiri (заявляйте в SOCSO и EIS)\nЧастные полисы от несчастных случаев"
       },
       "sspn": {
         "allowed": "Чистые годовые взносы в SSPN для ребёнка\nСнятия на высшее образование не вычитаются",
@@ -6322,16 +6322,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Обычные визиты в клинику при лёгких болезнях\nВитамины, БАДы и пластическая хирургия\nСуммы, уже возмещённые страховкой или работодателем"
       },
       "fertility": {
-        "allowed": "ЭКО (IVF), ВМИ (IUI) и консультации репродуктолога\nЛечение для вас или официального супруга(и)",
-        "notAllowed": "Лечение для лиц, не состоящих в браке\nНедоказанные добавки и немедицинские средства\nВозмещённые медицинские расходы"
+        "allowed": "ЭКО, ВМИ и консультации специалистов по бесплодию\nЛечение для вас или супруга(и) (только супружеские пары)",
+        "notAllowed": "Лечение, если вы не состоите в браке\nНедоказанные БАДы или немедицинские средства\nВозмещённые медицинские расходы"
       },
       "vaccination": {
         "allowed": "Вакцины, зарегистрированные в NPRA (грипп, ВПЧ, гепатит, пневмококк)\nВакцинация для вас, супруга(и) или ребёнка",
         "notAllowed": "Незарегистрированные вакцины и иные инъекции\nВакцины для родителей (укажите в «Медосмотр родителей»)"
       },
       "dental": {
-        "allowed": "Осмотры у стоматолога, чистка и полировка\nПломбы, удаление, лечение каналов и брекеты у лицензированного врача",
-        "notAllowed": "Косметическое отбеливание, виниры и эстетическая реставрация\nЗубные щётки, пасты и домашние наборы для ухода"
+        "allowed": "Осмотры у стоматолога, снятие налёта и полировка\nПломбы, удаление, лечение каналов, протезы и брекеты у зарегистрированного стоматолога",
+        "notAllowed": "Зубные щётки, паста или домашние стоматологические наборы\nСуммы, возмещённые страховкой или работодателем"
       },
       "checkup": {
         "allowed": "Полный медосмотр, анализы крови и скрининг заболеваний\nЭкспресс-тесты и консультации по ментальному здоровью у лицензированных специалистов",
@@ -6358,7 +6358,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Лечение за пределами Малайзии или без справки врача\nОбычные расходы на жизнь, пособия и БАДы"
       },
       "parents_medical_2027": {
-        "allowed": "Медицина, стоматология и особый уход в Малайзии (со справкой врача)\nСиделка или дом престарелых (с YA2027 справка врача не требуется)",
+        "allowed": "Медицина, стоматология и особый уход в Малайзии (со справкой врача)\nСиделка или дом престарелых с чеками (справка врача не нужна)",
         "notAllowed": "Лечение или уход за пределами Малайзии\nОбычные расходы на жизнь, пособия и БАДы"
       },
       "parents_checkup": {
@@ -6390,16 +6390,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Обычная школьная плата (для TASKA/TADIKA используйте «Уход за детьми»)\nОбучение за счёт работодателя и частные уроки без квитанции"
       },
       "lifestyle": {
-        "allowed": "Книги, электронные книги, журналы и периодика\nЛичный телефон, компьютер или планшет\nДомашний интернет на ваше имя и курсы саморазвития",
-        "notAllowed": "Устройства для бизнеса или перепродажи\nСтриминговые сервисы (Netflix, Spotify) и игры\nЧехлы, аксессуары, ремонт и гарантии"
+        "allowed": "Книги, электронные книги, журналы и газеты\nЛичный телефон, компьютер или планшет\nСчёт за интернет на ваше имя и курсы саморазвития",
+        "notAllowed": "Устройства для бизнеса\nСтриминговые приложения (Netflix, Spotify) и игры\nАксессуары, ремонт или расширенная гарантия"
       },
       "lifestyle_2027": {
         "allowed": "Книги, личный телефон, компьютер или планшет и домашний интернет\nПодписки на ИИ-приложения на ваше имя\nУсыновление питомца из лицензированного приюта, ветвакцинация и стерилизация",
         "notAllowed": "Устройства для бизнеса, аксессуары и ремонт\nПодписки на стриминг и развлечения\nКорм, груминг, игрушки и покупка питомцев у заводчиков"
       },
       "sports": {
-        "allowed": "Спортинвентарь, абонементы в зал и спортивные тренировки\nАренда кортов и спортивных площадок\nВзносы на лицензированные соревнования (для себя и семьи)",
-        "notAllowed": "Повседневная спортивная одежда, купальники и обычные кроссовки\nМотоспорт, киберспорт и питание в клубах\nНелицензированные любительские забеги и мероприятия"
+        "allowed": "Спортивный инвентарь, абонементы в зал и спортивные тренировки\nАренда кортов или спортивных объектов\nВзносы за участие в лицензированных соревнованиях (за себя и семью)",
+        "notAllowed": "Спортивная одежда, купальники или повседневные кроссовки\nДвухколёсные велосипеды с мотором (электровелосипеды)\nНелицензированные забеги или мероприятия"
       },
       "sports_shoes": {
         "allowed": "Беговые кроссовки, обувь для корта и специализированная спортивная обувь\nДля вас, супруга(и) или ребёнка",
@@ -6418,8 +6418,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Коммерческие или офисные зарядки для электромобилей и CCTV\nСолнечные панели, кондиционеры и обычная бытовая техника"
       },
       "home_loan_interest": {
-        "allowed": "Проценты по ипотеке на первое жильё (договор SPA подписан в 2025-2027 гг.)\nГраждане Малайзии, проживающие в этом жилье (3 года подряд)",
-        "notAllowed": "Погашение основного долга, гербовый сбор и юридические услуги\nВторое жильё, инвестиционная или сдаваемая в аренду недвижимость"
+        "allowed": "Проценты по ипотеке на первое жильё (договор SPA подписан в 2025-2027 гг.)\n3 года подряд, начиная с первого года уплаты процентов",
+        "notAllowed": "Погашение основного долга, гербовый сбор или юридические расходы\nВторое жильё или недвижимость, сдаваемая в аренду ради дохода"
       },
       "business_income": {
         "allowed": "Продажи, счета за фриланс, консалтинг и комиссионные\nВесь валовой доход от бизнеса за год",
@@ -6454,16 +6454,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Нерезиденты или только пассивный доход (аренда, проценты)\nСуммы выше фактического чистого заработанного дохода"
       },
       "sg_spouse": {
-        "allowed": "Официальный супруг(а), проживающий(ая) с вами или на вашем иждивении\nГодовой доход супруга(и) не превышает S$ 8 000",
-        "notAllowed": "Супруг(а) с годовым доходом выше S$ 8 000\nНезарегистрированный партнёр или бывший супруг(а)"
+        "allowed": "Официальный супруг(а), живущий(ая) с вами или на вашем иждивении\nДоход супруга(и) за прошлый год не более S$ 8 000",
+        "notAllowed": "Супруг(а) с доходом свыше S$ 8 000, включая зарубежный\nРазведённые супруги, даже если вы платите алименты"
       },
       "sg_spouse_disabled": {
-        "allowed": "Официальный супруг(а) с физической или ментальной инвалидностью\nОграничение по доходу супруга(и) не применяется",
-        "notAllowed": "Незарегистрированный партнёр или совмещение с обычным вычетом на супруга(у)"
+        "allowed": "Официальный супруг(а) с физической или психической инвалидностью\nБез ограничения по доходу супруга(и)",
+        "notAllowed": "Разведённые супруги или незарегистрированные партнёры\nОдновременная подача на обычный вычет Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Не состоящий в браке ребёнок до 16 лет или на очном обучении (доход ≤ S$ 8 000)\nПовышенный вычет S$ 7 500 для не состоящего в браке ребёнка с инвалидностью",
-        "notAllowed": "Дети в браке или работающие дети с доходом свыше S$ 8 000\nПревышение S$ 50 000 на ребёнка в сумме с WMCR"
+        "allowed": "Не состоящий в браке ребёнок до 16 лет или на очном обучении (доход ≤ S$ 8 000)\nНе состоящий в браке ребёнок с инвалидностью: S$ 7 500, без ограничений по возрасту и доходу",
+        "notAllowed": "Дети в браке или подходящий ребёнок с доходом свыше S$ 8 000\nСвыше S$ 50 000 на ребёнка в сумме с WMCR"
       },
       "sg_wmcr": {
         "allowed": "Замужние, разведённые или овдовевшие работающие матери\nФиксированные S$ 8 тыс. / S$ 10 тыс. / S$ 12 тыс. за детей — граждан Сингапура, рождённых с 2024 г.",
@@ -6482,16 +6482,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Опекун, живущий за рубежом или зарабатывающий более S$ 8 000\nЗаявление более чем за одного опекуна или за ребёнка без гражданства Сингапура"
       },
       "sg_parents": {
-        "allowed": "Содержание до 2 родителей или бабушек/дедушек, проживающих в Сингапуре\nВозраст 55+ и доход ≤ S$ 8 000 (или инвалидность; расходы ≥ S$ 2 тыс. при раздельном проживании)",
-        "notAllowed": "Более 2 иждивенцев или родители, живущие за границей\nДвойной вычет за одного родителя без распределения"
+        "allowed": "До 2 родителей или бабушек/дедушек, проживающих в Сингапуре\nВозраст 55+ и доход до S$ 8 000 или инвалидность (без проверки возраста и дохода)\nЖивут с вами или вы потратили на них S$ 2 000+",
+        "notAllowed": "Более 2 иждивенцев или родители, живущие за границей\nОдин родитель на двоих без согласованного раздела"
       },
       "sg_disabled_siblings": {
-        "allowed": "Содержание брата/сестры или родственника со стороны супруга с инвалидностью в Сингапуре\nРасходы не менее S$ 2 000 при раздельном проживании",
-        "notAllowed": "Братья и сёстры, проживающие за пределами Сингапура\nЗаявление вычета, если другой член семьи уже заявил его"
+        "allowed": "Содержание брата или сестры (или их супруга) с инвалидностью в Сингапуре\nРасходы не менее S$ 2 000, если они живут отдельно",
+        "notAllowed": "Братья и сёстры, живущие за пределами Сингапура\nБрат или сестра, на которых кто-то уже заявил другой вычет"
       },
       "sg_nsman": {
-        "allowed": "Назначается автоматически по данным MINDEF, SPF или SCDF\nS$ 1 500-S$ 5 000 (для себя) или S$ 750 (жена/родитель — гражданин Сингапура)",
-        "notAllowed": "Суммирование личного вычета NSman с вычетом жены или родителя NSman\nЖёны или родители без гражданства Сингапура"
+        "allowed": "Назначается автоматически по данным MINDEF, SPF или SCDF\nS$ 1 500-S$ 5 000 (для себя) или S$ 750 (жена/родитель, гражданин Сингапура)",
+        "notAllowed": "Одновременные вычеты NSman для жены и родителя (действует только больший)\nЖёны или родители без гражданства Сингапура"
       },
       "sg_cpf_employee": {
         "allowed": "Обязательные взносы работника в CPF с основной и дополнительной зарплаты\nДо годового потолка зарплаты S$ 102 000 (автоматически передаётся через AIS)",
@@ -6515,11 +6515,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Взносы по страхованию жизни для себя или супруга(и)\nТолько если обязательные взносы в CPF меньше S$ 5 000",
-        "notAllowed": "При обязательных взносах в CPF от S$ 5 000 и выше\nПолисы только для медицины, поездок или от несчастных случаев"
+        "notAllowed": "Те, у кого обязательные взносы в CPF от S$ 5 000\nПолисы на ребёнка или только медицинская или туристическая страховка"
       },
       "sg_employment_expense": {
-        "allowed": "Невозмещённые расходы, понесённые исключительно для работы\nОбязательные членские взносы в профорганизации и доп. коммуналка при удалённой работе",
-        "notAllowed": "Проезд на работу, питание, рабочая одежда и профсоюзные взносы\nПокупка оборудования и расходы, возмещённые работодателем"
+        "allowed": "Невозмещённые расходы, понесённые полностью и исключительно для работы\nОбязательные взносы в профессиональные организации и доп. коммунальные расходы при удалённой работе",
+        "notAllowed": "Поездки на работу, питание, рабочая одежда или профсоюзные взносы\nНоутбуки, телефоны или другое оборудование и возмещённые расходы"
       },
       "sg_rental_expense": {
         "allowed": "Условные расходы IRAS 15% плюс фактические проценты по ипотеке\nИли фактический налог на недвижимость, страховка от пожара, ремонт, комиссия и проценты",
@@ -6543,12 +6543,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Пожертвования и скидки"
     },
     "sectionNotes": {
-      "spending": "Сохраняйте чеки — нажмите на вычет, чтобы увидеть, что подходит, а что нет.",
-      "statements": "Используйте годовые выписки или расчётные листки — чеки не нужны.",
+      "spending": "Сохраняйте чеки. Нажмите на вычет, чтобы увидеть, что подходит, а что нет.",
+      "statements": "Используйте годовые выписки или расчётные листки. Чеки не нужны.",
       "business": "Сохраняйте счета и чеки; личные и капитальные расходы не учитываются.",
-      "adjustments": "Нужны официальные квитанции — уменьшает налогооблагаемый доход или налог.",
+      "adjustments": "Нужна официальная квитанция. Уменьшает налогооблагаемый доход или налог.",
       "sg_adjustments": "Одобренные пожертвования в IPC (вычет 250%) и родительская налоговая скидка PTR.",
-      "automatic": "Применяется автоматически по данным профиля — добавлять ничего не нужно."
+      "automatic": "Применяется автоматически по данным профиля. Добавлять ничего не нужно."
     },
     "groups": {
       "medical": "Медицина",
@@ -6559,8 +6559,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Лечение тяжёлых заболеваний и бесплодия\nВакцинация (одобренная NPRA) и стоматология\nПолный чекап, ментальное здоровье и нарушения обучения у ребёнка",
-        "notAllowed": "Косметологические процедуры и отбеливание зубов\nОбычные визиты в клинику при лёгкой простуде\nБАДы и витамины без рецепта"
+        "allowed": "Тяжёлые заболевания и лечение бесплодия (супружеские пары)\nВакцинация, зарегистрированная в NPRA, и стоматология\nПолные обследования, психическое здоровье и трудности в обучении у ребёнка",
+        "notAllowed": "Косметические процедуры\nОбычные визиты в клинику при лёгкой простуде\nБАДы или витамины без рецепта"
       },
       "epf_life": {
         "allowed": "Обязательные и добровольные взносы в EPF\nВзносы по страхованию жизни или семейному такафулу\nДобровольные пополнения EPF в рамках лимита страхования жизни",
@@ -6571,8 +6571,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Непризнанные учебные заведения и клубы по интересам\nКниги, ноутбуки и расходы на поездки на экзамены\nКурсы, компенсированные работодателем"
       },
       "sports": {
-        "allowed": "Спортинвентарь, абонементы в зал и тренировки\nАренда кортов и спортивных площадок\nВзносы за участие в лицензированных соревнованиях (для себя и семьи)",
-        "notAllowed": "Повседневная спортивная одежда и обувь\nМотоспорт, киберспорт и питание в клубах\nНелицензированные любительские мероприятия"
+        "allowed": "Спортивный инвентарь, абонементы в зал и тренер\nАренда кортов или спортивных объектов\nВзносы за участие в лицензированных соревнованиях (за себя и семью)",
+        "notAllowed": "Спортивная или повседневная одежда\nДвухколёсные велосипеды с мотором (электровелосипеды)\nНелицензированные светские мероприятия"
       },
       "parents": {
         "allowed": "Медицинская и стоматологическая помощь родителям в Малайзии\nСиделка, дом престарелых и расходы на особые потребности\nПолный медосмотр и вакцинация",
@@ -6661,7 +6661,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Lagligt gift make/maka utan inkomst\nMake/maka vid gemensam beskattning",
-        "notAllowed": "Make/maka med över RM4,000 i utlandsinkomst (om inte funktionsnedsatt)\nOgifta partner eller separat taxerad arbetande make/maka"
+        "notAllowed": "Make/maka med över RM4,000 i utlandsinkomst (om inte funktionsnedsatt)\nOgifta partner, eller make/maka med separat beskattad inkomst"
       },
       "alimony": {
         "allowed": "Underhåll till tidigare hustru enligt domstolsbeslut\nBetalningar enligt formellt skilsmässoavtal",
@@ -6696,8 +6696,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Arbetsgivarens SOCSO- eller EIS-andel\nFörseningsavgifter eller orelaterade avdrag"
       },
       "lindung": {
-        "allowed": "Frivilliga PERKESO LINDUNG 24 Jam-inbetalningar\nFrivilliga inbetalningar till LINDUNG Kendiri",
-        "notAllowed": "Vanlig obligatorisk SOCSO (ange under SOCSO och EIS)\nPrivata olycksfallsförsäkringar"
+        "allowed": "Frivilliga PERKESO LINDUNG 24 Jam-avgifter\nFrivillig LINDUNG Kendiri i icke-obligatoriska sektorer",
+        "notAllowed": "Obligatorisk SOCSO eller LINDUNG Kendiri (yrka under SOCSO & EIS)\nPrivata olycksfallsförsäkringar"
       },
       "sspn": {
         "allowed": "Årliga nettoinsättningar till SSPN för ditt barn\nUttag för högre utbildning räknas inte av",
@@ -6708,16 +6708,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Rutinmässiga klinikbesök för lättare sjukdomar\nVitaminer, kosttillskott eller kosmetisk kirurgi\nBelopp som redan ersatts av försäkring eller arbetsgivare"
       },
       "fertility": {
-        "allowed": "IVF, IUI och specialistkonsultationer för fertilitet\nBehandlingar för dig eller din lagligt gifta make/maka",
-        "notAllowed": "Behandlingar för ogifta personer\nObevisade kosttillskott eller icke-medicinska kurer\nErsatta vårdkostnader"
+        "allowed": "IVF, IUI och fertilitetsrådgivning hos specialist\nBehandling för dig eller din make/maka (endast gifta par)",
+        "notAllowed": "Behandling om du är ogift\nObevisade kosttillskott eller icke-medicinska botemedel\nErsatta sjukvårdskostnader"
       },
       "vaccination": {
         "allowed": "NPRA-registrerade vaccin (influensa, HPV, hepatit, pneumokocker)\nVaccin för dig, din make/maka eller ditt barn",
         "notAllowed": "Oregistrerade vaccin eller injektioner som inte är vaccin\nVaccin betalda för föräldrar (använd Föräldrars hälsokontroller och vaccin)"
       },
       "dental": {
-        "allowed": "Tandkontroller, tandstensborttagning och polering\nLagningar, utdragningar, rotfyllningar och tandställning hos legitimerad tandläkare",
-        "notAllowed": "Kosmetisk tandblekning, skalfasader eller estetisk bonding\nTandborstar, tandkräm eller tandvårdskit för hemmabruk"
+        "allowed": "Tandundersökningar, tandstensborttagning & polering\nFyllningar, extraktioner, rotbehandlingar, tandproteser & tandställning hos registrerad tandläkare",
+        "notAllowed": "Tandborstar, tandkräm eller tandvårdskit för hemmet\nBelopp som ersatts av försäkring eller arbetsgivare"
       },
       "checkup": {
         "allowed": "Fullständiga hälsokontroller samt blod- eller sjukdomsscreening\nSjälvtester och besök för psykisk hälsa hos legitimerad specialist",
@@ -6744,7 +6744,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Behandling utanför Malaysia eller utan läkarintyg\nAllmänna levnadskostnader, understöd eller kosttillskott"
       },
       "parents_medical_2027": {
-        "allowed": "Sjukvård, tandvård och vård för särskilda behov i Malaysia (läkarintygad)\nKostnader för vårdare eller äldreboende (inget läkarintyg krävs från YA2027)",
+        "allowed": "Sjukvård, tandvård och vård för särskilda behov i Malaysia (läkarintygad)\nKostnader för vårdare eller äldreboende med kvitton (inget läkarintyg krävs)",
         "notAllowed": "Behandling eller vård utanför Malaysia\nAllmänna levnadskostnader, understöd eller kosttillskott"
       },
       "parents_checkup": {
@@ -6776,16 +6776,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Vanliga skolavgifter (använd Avgifter för barnomsorg för TASKA/TADIKA)\nArbetsgivarbetald utbildning eller privatlektioner utan kvitto"
       },
       "lifestyle": {
-        "allowed": "Böcker, e-böcker, tidskrifter och magasin\nPrivat telefon, dator eller surfplatta\nHemma-internet i ditt namn samt självutvecklingskurser",
-        "notAllowed": "Enheter för företag eller vidareförsäljning\nStreamingtjänster (Netflix, Spotify) och spel\nMobilskal, tillbehör, reparationer eller garantier"
+        "allowed": "Böcker, e-böcker, tidskrifter, magasin & tidningar\nPrivat telefon, dator eller surfplatta\nInternetfaktura i ditt namn & kurser för självutveckling",
+        "notAllowed": "Enheter som används i näringsverksamhet\nStreamingappar (Netflix, Spotify) & spel\nTillbehör, reparationer eller förlängd garanti"
       },
       "lifestyle_2027": {
         "allowed": "Böcker, privat telefon, dator eller surfplatta och hemma-internet\nPrenumerationer på AI-appar i ditt namn\nAdoption från licensierat djurhem, veterinärvaccin och kastrering",
         "notAllowed": "Företagsenheter, tillbehör eller reparationer\nStreaming- och underhållningsprenumerationer\nDjurfoder, pälsvård, leksaker eller köp från uppfödare"
       },
       "sports": {
-        "allowed": "Sportutrustning, gymmedlemskap och idrottsträning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)",
-        "notAllowed": "Vardagliga träningskläder, badkläder eller vardagssneakers\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade motionslopp eller evenemang"
+        "allowed": "Sportutrustning, gymmedlemskap & sportträning\nHyra av banor eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (dig själv & familj)",
+        "notAllowed": "Sportkläder, badkläder eller vardagssneakers\nMotordrivna tvåhjulingar (elcyklar)\nMotionslopp eller evenemang utan licens"
       },
       "sports_shoes": {
         "allowed": "Löparskor, inomhusskor och dedikerade sportskor\nFör dig själv, din make/maka eller ditt barn",
@@ -6804,8 +6804,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Kommersiella elbilsladdare och CCTV för företag\nSolpaneler, luftkonditionering eller vanliga vitvaror"
       },
       "home_loan_interest": {
-        "allowed": "Bolåneränta för din första bostad (köpeavtal/SPA signerat 2025-2027)\nMalaysiska medborgare som bor i bostaden (3 år i rad)",
-        "notAllowed": "Amortering, stämpelskatt eller juridiska avgifter\nAndra bostäder, investeringsfastigheter eller uthyrda bostäder"
+        "allowed": "Ränta på ditt första bolån (SPA undertecknat 2025-2027)\n3 år i följd från det första året du betalar ränta",
+        "notAllowed": "Amorteringar, stämpelskatt eller juridiska avgifter\nAndra bostäder, eller en bostad som hyrs ut för inkomst"
       },
       "business_income": {
         "allowed": "Försäljning, frilansfakturor, konsultarvoden och provisioner\nAll bruttointäkt från näringsverksamhet under året",
@@ -6840,16 +6840,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Icke-bosatta eller enbart passiva inkomster (hyra, ränta)\nBelopp som överstiger din faktiska nettoarbetsinkomst"
       },
       "sg_spouse": {
-        "allowed": "Lagligt gift make/maka som bor med dig eller försörjs av dig\nMake/makas årsinkomst på högst S$8,000",
-        "notAllowed": "Make/maka som tjänar över S$8,000 under året\nSambo eller tidigare make/maka"
+        "allowed": "Lagligt gift make/maka som bor med dig eller försörjs av dig\nMake/makas inkomst förra året på högst S$8,000",
+        "notAllowed": "Make/maka med över S$8,000 i inkomst, inklusive utlandsinkomst\nSkilda makar, även om du betalar underhåll"
       },
       "sg_spouse_disabled": {
-        "allowed": "Lagligt gift make/maka med fysisk eller psykisk funktionsnedsättning\nIngen inkomstgräns för make/maka gäller",
-        "notAllowed": "Ogifta partner eller att även begära vanligt make/maka-avdrag"
+        "allowed": "Lagligt gift make/maka med fysisk eller psykisk funktionsnedsättning\nIngen inkomstgräns för make/maka",
+        "notAllowed": "Skilda makar eller ogifta partner\nSamtidigt yrkande på vanligt Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Ogift barn under 16 eller som studerar heltid (inkomst ≤ S$8,000)\nHögre nivå på S$7,500 för ogift barn med funktionsnedsättning",
-        "notAllowed": "Gifta barn eller arbetande barn med inkomst över S$8,000\nAtt överstiga S$50,000 per barn tillsammans med WMCR"
+        "allowed": "Ogift barn under 16 eller som studerar heltid (inkomst ≤ S$8,000)\nOgift barn med funktionsnedsättning: S$7,500, ingen ålders- eller inkomstgräns",
+        "notAllowed": "Gifta barn, eller ett kvalificerat barn med inkomst över S$8,000\nÖver S$50,000 per barn tillsammans med WMCR"
       },
       "sg_wmcr": {
         "allowed": "Gifta, skilda eller änkeblivna yrkesarbetande mammor\nFasta S$8k / S$10k / S$12k för barn med singaporianskt medborgarskap födda från 2024",
@@ -6868,16 +6868,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Vårdare som bor utomlands eller tjänar över S$8,000\nAvdrag för fler än en vårdare eller barn utan singaporianskt medborgarskap"
       },
       "sg_parents": {
-        "allowed": "Försörjer upp till 2 föräldrar eller mor-/farföräldrar bosatta i Singapore\n55+ med inkomst ≤ S$8,000 (eller funktionsnedsatt; minst S$2k i stöd vid separat boende)",
-        "notAllowed": "Fler än 2 anhöriga eller föräldrar bosatta utomlands\nAtt dra av för samma förälder dubbelt utan fördelning"
+        "allowed": "Upp till 2 föräldrar eller mor-/farföräldrar bosatta i Singapore\nÅlder 55+ med inkomst på högst S$8,000, eller funktionsnedsatt (inget ålders- eller inkomsttest)\nBor med dig, eller du lade S$2,000+ på dem",
+        "notAllowed": "Fler än 2 anhöriga, eller föräldrar bosatta utomlands\nAtt dela en förälder utan överenskommelse om fördelningen"
       },
       "sg_disabled_siblings": {
         "allowed": "Försörjer ett funktionsnedsatt syskon eller svåger/svägerska bosatt i Singapore\nMåste ge minst S$2,000 i stöd om personen inte bor med dig",
-        "notAllowed": "Syskon bosatta utanför Singapore\nAvdrag om en annan familjemedlem redan gjort avdrag för personen"
+        "notAllowed": "Syskon bosatta utanför Singapore\nSyskon som någon annan redan yrkar ett annat avdrag för"
       },
       "sg_nsman": {
         "allowed": "Beviljas automatiskt från MINDEF-, SPF- eller SCDF-register\nS$1,500-S$5,000 (själv) eller S$750 (fru/förälder med singaporianskt medborgarskap)",
-        "notAllowed": "Kombinera NSman (själv) med NSman-avdrag för fru eller förälder\nFru eller föräldrar utan singaporianskt medborgarskap"
+        "notAllowed": "NSman-avdrag för fru och förälder samtidigt (bara det högsta gäller)\nFru eller föräldrar utan singaporianskt medborgarskap"
       },
       "sg_cpf_employee": {
         "allowed": "Obligatorisk anställds CPF på Ordinary & Additional Wages\nUpp till årligt lönetak på S$102,000 (ingår automatiskt via AIS)",
@@ -6901,11 +6901,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Livförsäkringspremier för dig själv eller din make/maka\nEndast när din obligatoriska CPF är under S$5,000",
-        "notAllowed": "Alla med S$5,000+ i obligatoriska CPF-inbetalningar\nEnbart sjukvårds-, rese- eller olycksfallsförsäkringar"
+        "notAllowed": "Alla med S$5,000+ i obligatoriska CPF-avgifter\nFörsäkringar för ditt barn, eller enbart sjukvårds- eller reseskydd"
       },
       "sg_employment_expense": {
         "allowed": "Oersatta kostnader helt och uteslutande för arbetet\nObligatoriska avgifter till yrkesförbund och extra hemkontorskostnader",
-        "notAllowed": "Pendling till jobbet, måltider, arbetskläder eller fackföreningsavgifter\nKostnader för utrustningsköp eller utgifter ersatta av arbetsgivaren"
+        "notAllowed": "Pendling, måltider, arbetskläder eller fackavgifter\nBärbara datorer, telefoner eller annan utrustning, och ersatta kostnader"
       },
       "sg_rental_expense": {
         "allowed": "IRAS schablonavdrag på 15% plus faktisk bolåneränta\nEller faktisk fastighetsskatt, brandförsäkring, reparationer, mäklararvode och ränta",
@@ -6929,12 +6929,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Gåvor och skattereduktioner"
     },
     "sectionNotes": {
-      "spending": "Spara kvitton: tryck på ett avdrag för att se vad som räknas och inte.",
-      "statements": "Använd dina årsbesked eller lönebesked: inget kvitto behövs.",
+      "spending": "Spara kvitton. Tryck på ett avdrag för att se vad som räknas och inte.",
+      "statements": "Använd dina årsbesked eller lönebesked. Inget kvitto behövs.",
       "business": "Spara fakturor och kvitton; privata utgifter och kapitalutgifter räknas inte.",
-      "adjustments": "Officiella kvitton krävs: minskar beskattningsbar inkomst eller skatt.",
+      "adjustments": "Officiellt kvitto krävs. Minskar beskattningsbar inkomst eller skatt.",
       "sg_adjustments": "Godkända IPC-donationer (250% avdrag) och Parenthood Tax Rebate (PTR).",
-      "automatic": "Tillämpas utifrån dina profilsvar: inget att lägga till."
+      "automatic": "Tillämpas utifrån dina profilsvar. Inget att lägga till."
     },
     "groups": {
       "medical": "Medicinskt",
@@ -6945,8 +6945,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Allvarlig sjukdom och fertilitetsbehandling\nNPRA-registrerade vaccin och tandvård\nFullständiga hälsokontroller, psykisk hälsa och barns inlärningssvårigheter",
-        "notAllowed": "Kosmetiska ingrepp eller tandblekning\nRutinmässiga läkarbesök för lättare förkylningar\nReceptfria kosttillskott eller vitaminer"
+        "allowed": "Allvarlig sjukdom & fertilitetsbehandling (gifta par)\nNPRA-registrerade vaccinationer & tandvård\nFullständiga hälsokontroller, psykisk hälsa & inlärningssvårigheter hos barn",
+        "notAllowed": "Kosmetiska ingrepp\nVanliga vårdbesök vid lindriga förkylningar\nReceptfria kosttillskott eller vitaminer"
       },
       "epf_life": {
         "allowed": "Obligatoriska och frivilliga EPF-inbetalningar\nPremier för livförsäkring eller familje-takaful\nFrivilliga EPF-insättningar inom gränsen för livförsäkring",
@@ -6957,8 +6957,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Icke erkända lärosäten eller hobbyklubbar\nBöcker, bärbara datorer eller resekostnader till prov\nKursavgifter som arbetsgivaren ersatt"
       },
       "sports": {
-        "allowed": "Sportutrustning, gymmedlemskap och träning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)",
-        "notAllowed": "Vardagliga träningskläder eller vardagsplagg\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade sociala evenemang"
+        "allowed": "Sportutrustning, gymmedlemskap & coachning\nHyra av banor eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (dig själv & familj)",
+        "notAllowed": "Sportkläder eller vardagskläder\nMotordrivna tvåhjulingar (elcyklar)\nEvenemang utan licens"
       },
       "parents": {
         "allowed": "Läkar- och tandvård i Malaysia för föräldrar\nKostnader för vårdare, äldreboende och särskilda behov\nFullständiga hälsokontroller och vaccin",
@@ -7047,7 +7047,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "คู่สมรสที่จดทะเบียนถูกต้องตามกฎหมายและไม่มีรายได้\nคู่สมรสเมื่อยื่นแบบประเมินภาษีร่วมกัน",
-        "notAllowed": "คู่สมรสที่มีรายได้ต่างประเทศเกิน RM4,000 (เว้นแต่เป็นผู้พิการ)\nคู่ชีวิตที่ไม่ได้จดทะเบียน หรือคู่สมรสที่มีรายได้และยื่นแยก"
+        "notAllowed": "คู่สมรสที่มีรายได้ต่างประเทศเกิน RM4,000 (เว้นแต่เป็นผู้พิการ)\nคู่ชีวิตที่ไม่ได้จดทะเบียน หรือคู่สมรสที่มีรายได้ซึ่งประเมินภาษีแยก"
       },
       "alimony": {
         "allowed": "ค่าเลี้ยงดูอดีตภรรยาตามคำสั่งศาล\nเงินจ่ายตามข้อตกลงการหย่าอย่างเป็นทางการ",
@@ -7082,8 +7082,8 @@ export const TAX_COPY: Record<
         "notAllowed": "เงินสมทบ SOCSO หรือ EIS ส่วนของนายจ้าง\nค่าปรับชำระล่าช้าหรือรายการหักที่ไม่เกี่ยวข้อง"
       },
       "lindung": {
-        "allowed": "เงินสมทบภาคสมัครใจ PERKESO LINDUNG 24 Jam\nเงินสมทบภาคสมัครใจโครงการ LINDUNG Kendiri",
-        "notAllowed": "SOCSO ภาคบังคับทั่วไป (ให้ยื่นในรายการ 'SOCSO และ EIS')\nกรมธรรม์ประกันอุบัติเหตุส่วนบุคคลของเอกชน"
+        "allowed": "เงินสมทบภาคสมัครใจ PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri ภาคสมัครใจในภาคส่วนที่ไม่บังคับ",
+        "notAllowed": "SOCSO หรือ LINDUNG Kendiri ภาคบังคับ (ให้ยื่นในรายการ 'SOCSO และ EIS')\nกรมธรรม์ประกันอุบัติเหตุส่วนบุคคลของเอกชน"
       },
       "sspn": {
         "allowed": "ยอดฝากสุทธิรายปีเข้าบัญชี SSPN เพื่อบุตรของคุณ\nการถอนเพื่อการศึกษาต่อระดับอุดมศึกษาจะไม่ถูกนำมาหักออก",
@@ -7094,16 +7094,16 @@ export const TAX_COPY: Record<
         "notAllowed": "ไปคลินิกทั่วไปสำหรับอาการเจ็บป่วยเล็กน้อย\nวิตามิน อาหารเสริม หรือศัลยกรรมความงาม\nยอดที่ประกันหรือนายจ้างจ่ายชดเชยให้แล้ว"
       },
       "fertility": {
-        "allowed": "IVF, IUI และการปรึกษาแพทย์เฉพาะทางด้านมีบุตรยาก\nการรักษาสำหรับคุณหรือคู่สมรสที่จดทะเบียนถูกต้องตามกฎหมาย",
-        "notAllowed": "การรักษาสำหรับบุคคลที่ยังไม่สมรส\nอาหารเสริมที่ไม่มีหลักฐานยืนยันหรือวิธีรักษาที่ไม่ใช่ทางการแพทย์\nค่ารักษาพยาบาลที่เบิกคืนได้แล้ว"
+        "allowed": "IVF, IUI และการปรึกษาแพทย์เฉพาะทางด้านภาวะมีบุตรยาก\nการรักษาของคุณหรือคู่สมรส (เฉพาะคู่สมรสที่จดทะเบียน)",
+        "notAllowed": "การรักษาหากคุณไม่ได้สมรส\nอาหารเสริมที่ไม่มีหลักฐานรองรับหรือวิธีรักษานอกแพทย์\nค่ารักษาพยาบาลที่ได้รับเบิกคืนแล้ว"
       },
       "vaccination": {
         "allowed": "วัคซีนที่ขึ้นทะเบียน NPRA (ไข้หวัดใหญ่, HPV, ไวรัสตับอักเสบ, ปอดอักเสบ)\nวัคซีนสำหรับตนเอง คู่สมรส หรือบุตร",
         "notAllowed": "วัคซีนที่ไม่ได้ขึ้นทะเบียนหรือยาฉีดที่ไม่ใช่วัคซีน\nวัคซีนที่จ่ายให้พ่อแม่ (ให้ใช้รายการ 'ตรวจสุขภาพและวัคซีนของพ่อแม่')"
       },
       "dental": {
-        "allowed": "ตรวจสุขภาพฟัน ขูดหินปูน และขัดฟัน\nอุดฟัน ถอนฟัน รักษารากฟัน และจัดฟันโดยทันตแพทย์ที่ขึ้นทะเบียน",
-        "notAllowed": "ฟอกสีฟันเพื่อความงาม วีเนียร์ หรือการเคลือบฟันเพื่อความสวยงาม\nแปรงสีฟัน ยาสีฟัน หรือชุดดูแลฟันใช้ที่บ้าน"
+        "allowed": "ตรวจฟัน ขูดหินปูนและขัดฟัน\nอุดฟัน ถอนฟัน รักษารากฟัน ฟันปลอม และจัดฟันโดยทันตแพทย์ที่ขึ้นทะเบียน",
+        "notAllowed": "แปรงสีฟัน ยาสีฟัน หรือชุดดูแลฟันที่บ้าน\nจำนวนที่ประกันหรือนายจ้างจ่ายคืนให้แล้ว"
       },
       "checkup": {
         "allowed": "ตรวจสุขภาพชุดใหญ่ และการตรวจเลือดหรือคัดกรองโรค\nชุดตรวจคัดกรองด้วยตนเอง และการปรึกษาสุขภาพจิตกับผู้เชี่ยวชาญที่มีใบอนุญาต",
@@ -7130,8 +7130,8 @@ export const TAX_COPY: Record<
         "notAllowed": "การรักษานอกมาเลเซีย หรือไม่มีใบรับรองแพทย์\nค่าครองชีพทั่วไป เงินรายเดือน หรืออาหารเสริม"
       },
       "parents_medical_2027": {
-        "allowed": "ค่ารักษาพยาบาล ทำฟัน และการดูแลพิเศษในมาเลเซีย (แพทย์รับรอง)\nค่าผู้ดูแลหรือบ้านพักผู้สูงอายุ (ตั้งแต่ YA2027 ไม่ต้องใช้ใบรับรองแพทย์)",
-        "notAllowed": "การรักษาหรือดูแลนอกประเทศมาเลเซีย\nค่าครองชีพทั่วไป เงินรายเดือน หรืออาหารเสริม"
+        "allowed": "การดูแลทางการแพทย์ ทันตกรรม และความต้องการพิเศษในมาเลเซีย (มีแพทย์รับรอง)\nค่าผู้ดูแลหรือบ้านพักคนชราที่มีใบเสร็จ (ไม่ต้องมีจดหมายแพทย์)",
+        "notAllowed": "การรักษาหรือการดูแลนอกมาเลเซีย\nค่าครองชีพทั่วไป เงินช่วยเหลือ หรืออาหารเสริม"
       },
       "parents_checkup": {
         "allowed": "ตรวจสุขภาพชุดใหญ่และการตรวจคัดกรองเลือดสำหรับพ่อแม่\nวัคซีนที่ขึ้นทะเบียน NPRA สำหรับพ่อแม่ในมาเลเซีย",
@@ -7162,16 +7162,16 @@ export const TAX_COPY: Record<
         "notAllowed": "ค่าเล่าเรียนโรงเรียนปกติ (ใช้ 'ค่าเลี้ยงดูเด็ก' สำหรับ TASKA/TADIKA)\nการอบรมที่นายจ้างจ่ายให้ หรือเรียนส่วนตัวที่ไม่มีใบเสร็จ"
       },
       "lifestyle": {
-        "allowed": "หนังสือ อีบุ๊ก วารสาร และนิตยสาร\nโทรศัพท์ คอมพิวเตอร์ หรือแท็บเล็ตสำหรับใช้ส่วนตัว\nค่าอินเทอร์เน็ตบ้านในชื่อคุณ และคอร์สพัฒนาตนเอง",
-        "notAllowed": "อุปกรณ์ที่ใช้เพื่อธุรกิจหรือนำไปขายต่อ\nแอปสตรีมมิง (Netflix, Spotify) และเกม\nเคสโทรศัพท์ อุปกรณ์เสริม ค่าซ่อม หรือประกันเครื่อง"
+        "allowed": "หนังสือ e-book วารสาร นิตยสาร และหนังสือพิมพ์\nโทรศัพท์ คอมพิวเตอร์ หรือแท็บเล็ตส่วนตัว\nค่าอินเทอร์เน็ตในชื่อคุณและคอร์สพัฒนาตนเอง",
+        "notAllowed": "อุปกรณ์ที่ใช้ในธุรกิจ\nแอปสตรีมมิง (Netflix, Spotify) และเกม\nอุปกรณ์เสริม ค่าซ่อม หรือประกันขยายระยะเวลา"
       },
       "lifestyle_2027": {
         "allowed": "หนังสือ มือถือ คอมพิวเตอร์ แท็บเล็ตส่วนตัว และอินเทอร์เน็ตบ้าน\nค่าสมาชิกแอป AI ในชื่อคุณ\nรับเลี้ยงสัตว์จากศูนย์พักพิงที่ได้รับอนุญาต ค่าวัคซีนและทำหมันสัตวแพทย์",
         "notAllowed": "อุปกรณ์ใช้ในธุรกิจ อุปกรณ์เสริม หรือค่าซ่อม\nค่าสมาชิกสตรีมมิงและความบันเทิง\nอาหารสัตว์ ค่ากรูมมิง ของเล่น หรือซื้อสัตว์จากฟาร์มเพาะพันธุ์"
       },
       "sports": {
-        "allowed": "อุปกรณ์กีฬา ค่าสมาชิกฟิตเนส และการฝึกสอนกีฬา\nค่าเช่าสนามหรือสถานที่เล่นกีฬา\nค่าสมัครแข่งขันที่ได้รับอนุญาต (ตนเองและครอบครัว)",
-        "notAllowed": "ชุดกีฬาลำลอง ชุดว่ายน้ำ หรือรองเท้าผ้าใบใส่ทั่วไป\nกีฬามอเตอร์สปอร์ต อีสปอร์ต หรือค่าอาหารในคลับสังคม\nงานวิ่งเพื่อสุขภาพหรือกิจกรรมที่ไม่ได้รับอนุญาต"
+        "allowed": "อุปกรณ์กีฬา สมาชิกฟิตเนส และการฝึกกีฬา\nค่าเช่าสนามหรือสิ่งอำนวยความสะดวกด้านกีฬา\nค่าสมัครแข่งขันที่ได้รับอนุญาต (ตนเองและครอบครัว)",
+        "notAllowed": "ชุดกีฬา ชุดว่ายน้ำ หรือรองเท้าผ้าใบใส่ทั่วไป\nจักรยานสองล้อติดมอเตอร์ (จักรยานไฟฟ้า)\nงานวิ่งหรืออีเวนต์ที่ไม่ได้รับอนุญาต"
       },
       "sports_shoes": {
         "allowed": "รองเท้าวิ่ง รองเท้าคอร์ท และรองเท้ากีฬาเฉพาะทาง\nสำหรับตนเอง คู่สมรส หรือบุตร",
@@ -7190,8 +7190,8 @@ export const TAX_COPY: Record<
         "notAllowed": "เครื่องชาร์จ EV และ CCTV เพื่อการพาณิชย์หรือธุรกิจ\nแผงโซลาร์เซลล์ เครื่องปรับอากาศ หรือเครื่องใช้ไฟฟ้าทั่วไป"
       },
       "home_loan_interest": {
-        "allowed": "ดอกเบี้ยสินเชื่อบ้านหลังแรก (เซ็นสัญญา SPA ปี 2025-2027)\nพลเมืองมาเลเซียที่พักอาศัยในบ้านนั้นจริง (3 ปีติดต่อกัน)",
-        "notAllowed": "การผ่อนเงินต้น อากรแสตมป์ หรือค่าทนายความ\nบ้านหลังที่สอง อสังหาฯ เพื่อการลงทุน หรือบ้านที่ปล่อยเช่า"
+        "allowed": "ดอกเบี้ยสินเชื่อบ้านหลังแรก (เซ็นสัญญา SPA ปี 2025-2027)\nต่อเนื่อง 3 ปีนับจากปีแรกที่คุณจ่ายดอกเบี้ย",
+        "notAllowed": "การผ่อนเงินต้น อากรแสตมป์ หรือค่าทนายความ\nบ้านหลังที่สอง หรือบ้านที่ปล่อยเช่าเพื่อหารายได้"
       },
       "business_income": {
         "allowed": "ยอดขาย บิลงานฟรีแลนซ์ ค่าที่ปรึกษา และค่าคอมมิชชัน\nรายได้รวมทางธุรกิจทั้งหมดที่ได้รับในปีภาษี",
@@ -7226,16 +7226,16 @@ export const TAX_COPY: Record<
         "notAllowed": "ผู้ไม่มีถิ่นที่อยู่ หรือมีเฉพาะรายได้แบบ Passive (ค่าเช่า ดอกเบี้ย)\nจำนวนที่เกินกว่ารายได้สุทธิจากการทำงานจริง"
       },
       "sg_spouse": {
-        "allowed": "คู่สมรสที่จดทะเบียนถูกต้องตามกฎหมายซึ่งอยู่ร่วมกันหรือคุณดูแล\nคู่สมรสมีรายได้ต่อปีไม่เกิน S$8,000",
-        "notAllowed": "คู่สมรสที่มีรายได้เกิน S$8,000 ในปีภาษี\nคู่ชีวิตที่ไม่ได้จดทะเบียนสมรสหรืออดีตคู่สมรส"
+        "allowed": "คู่สมรสที่จดทะเบียนอยู่ร่วมกับคุณหรือคุณเลี้ยงดู\nรายได้ของคู่สมรสปีก่อน S$8,000 หรือต่ำกว่า",
+        "notAllowed": "คู่สมรสที่มีรายได้เกิน S$8,000 รวมรายได้ต่างประเทศ\nคู่สมรสที่หย่าแล้ว แม้คุณจ่ายค่าเลี้ยงดู"
       },
       "sg_spouse_disabled": {
-        "allowed": "คู่สมรสที่จดทะเบียนถูกต้องตามกฎหมายซึ่งมีความพิการทางกายหรือจิตใจ\nไม่จำกัดเพดานรายได้ของคู่สมรส",
-        "notAllowed": "คู่ชีวิตที่ไม่ได้สมรส หรือใช้ควบคู่กับค่าลดหย่อนคู่สมรสปกติ"
+        "allowed": "คู่สมรสที่จดทะเบียนและมีความพิการทางร่างกายหรือจิตใจ\nไม่จำกัดรายได้ของคู่สมรส",
+        "notAllowed": "คู่สมรสที่หย่าแล้วหรือคู่ชีวิตที่ไม่ได้จดทะเบียน\nขอ Spouse Relief ปกติซ้อนด้วย"
       },
       "sg_children": {
-        "allowed": "บุตรยังไม่สมรสอายุต่ำกว่า 16 ปีหรือเรียนเต็มเวลา (รายได้ ≤ S$8,000)\nวงเงินสูงขึ้น S$7,500 สำหรับบุตรผู้พิการที่ยังไม่สมรส",
-        "notAllowed": "บุตรที่สมรสแล้ว หรือบุตรทำงานที่มีรายได้เกิน S$8,000\nเกิน S$50,000 ต่อบุตรหนึ่งคนเมื่อรวมกับ WMCR"
+        "allowed": "บุตรที่ยังไม่สมรสอายุต่ำกว่า 16 ปีหรือเรียนเต็มเวลา (รายได้ ≤ S$8,000)\nบุตรพิการที่ยังไม่สมรส: S$7,500 ไม่จำกัดอายุหรือรายได้",
+        "notAllowed": "บุตรที่สมรสแล้ว หรือบุตรที่เข้าเกณฑ์แต่มีรายได้เกิน S$8,000\nเกิน S$50,000 ต่อบุตรรวมกับ WMCR"
       },
       "sg_wmcr": {
         "allowed": "คุณแม่ทำงานที่สมรส หย่าร้าง หรือเป็นม่าย\nจำนวนคงที่ S$8k / S$10k / S$12k สำหรับบุตรสัญชาติสิงคโปร์ที่เกิดตั้งแต่ปี 2024",
@@ -7254,16 +7254,16 @@ export const TAX_COPY: Record<
         "notAllowed": "ผู้ดูแลอาศัยอยู่ต่างประเทศหรือมีรายได้เกิน S$8,000\nขอใช้สิทธิ์ผู้ดูแลมากกว่า 1 คน หรือบุตรที่ไม่ได้ถือสัญชาติสิงคโปร์"
       },
       "sg_parents": {
-        "allowed": "อุปการะพ่อแม่หรือปู่ย่าตายายที่อาศัยในสิงคโปร์สูงสุด 2 คน\nอายุ 55+ รายได้ ≤ S$8,000 (หรือพิการ หากไม่ได้อยู่ด้วยกันต้องจ่าย ≥ S$2k)",
-        "notAllowed": "ผู้อยู่ในอุปการะเกิน 2 คน หรือพ่อแม่ที่อาศัยอยู่ต่างประเทศ\nยื่นซ้ำสำหรับพ่อแม่คนเดียวกันโดยไม่ได้ตกลงแบ่งสิทธิ์"
+        "allowed": "พ่อแม่หรือปู่ย่าตายายที่อาศัยในสิงคโปร์สูงสุด 2 คน\nอายุ 55+ รายได้ S$8,000 หรือต่ำกว่า หรือพิการ (ไม่จำกัดอายุและรายได้)\nอยู่กับคุณ หรือคุณจ่ายให้ S$2,000+",
+        "notAllowed": "ผู้อยู่ในอุปการะเกิน 2 คน หรือพ่อแม่ที่อาศัยอยู่ต่างประเทศ\nใช้สิทธิ์พ่อแม่คนเดียวกันร่วมกันโดยไม่ตกลงแบ่งสิทธิ์"
       },
       "sg_disabled_siblings": {
-        "allowed": "อุปการะพี่น้องหรือพี่น้องของคู่สมรสที่พิการและอาศัยในสิงคโปร์\nต้องจ่ายค่าอุปการะอย่างน้อย S$2,000 หากไม่ได้พักอาศัยด้วยกัน",
-        "notAllowed": "พี่น้องที่อาศัยอยู่นอกประเทศสิงคโปร์\nการขอใช้สิทธิ์เมื่อสมาชิกครอบครัวคนอื่นใช้สิทธิ์ไปแล้ว"
+        "allowed": "อุปการะพี่น้องหรือพี่น้องของคู่สมรสที่พิการและอาศัยในสิงคโปร์\nต้องจ่ายอย่างน้อย S$2,000 หากไม่ได้อยู่กับคุณ",
+        "notAllowed": "พี่น้องที่อาศัยอยู่นอกสิงคโปร์\nพี่น้องที่มีคนอื่นขอลดหย่อนอื่นไว้แล้ว"
       },
       "sg_nsman": {
         "allowed": "ระบบให้สิทธิ์อัตโนมัติจากข้อมูลของ MINDEF, SPF หรือ SCDF\nS$1,500-S$5,000 (ตนเอง) หรือ S$750 (ภรรยา/พ่อแม่สัญชาติสิงคโปร์)",
-        "notAllowed": "ใช้สิทธิ์ NSman ตนเองซ้อนกับสิทธิ์ภรรยาหรือพ่อแม่\nภรรยาหรือพ่อแม่ที่ไม่ได้ถือสัญชาติสิงคโปร์"
+        "notAllowed": "ใช้สิทธิ์ NSman ภรรยาและพ่อแม่พร้อมกัน (ใช้ได้เฉพาะอันที่สูงกว่า)\nภรรยาหรือพ่อแม่ที่ไม่ได้ถือสัญชาติสิงคโปร์"
       },
       "sg_cpf_employee": {
         "allowed": "เงินสมทบ CPF ภาคบังคับของลูกจ้างจากค่าจ้างปกติและค่าจ้างเพิ่มเติม\nสูงสุดตามเพดานค่าจ้างปีละ S$102,000 (ส่งข้อมูลอัตโนมัติผ่าน AIS)",
@@ -7286,12 +7286,12 @@ export const TAX_COPY: Record<
         "notAllowed": "เงินสมทบที่ฝากหลังวันที่ 31 ธันวาคม\nการซื้อสินทรัพย์ลงทุนภายใน SRS (นับเฉพาะเงินสดที่ฝากเข้า)"
       },
       "sg_life_insurance": {
-        "allowed": "เบี้ยประกันชีวิตสำหรับตนเองหรือคู่สมรส\nใช้ได้เฉพาะเมื่อเงินสมทบ CPF ภาคบังคับของคุณต่ำกว่า S$5,000",
-        "notAllowed": "ผู้ที่มีเงินสมทบ CPF ภาคบังคับตั้งแต่ S$5,000 ขึ้นไป\nกรมธรรม์ประกันสุขภาพ เดินทาง หรืออุบัติเหตุอย่างเดียว"
+        "allowed": "เบี้ยประกันชีวิตของตนเองหรือคู่สมรส\nเฉพาะเมื่อ CPF ภาคบังคับของคุณต่ำกว่า S$5,000",
+        "notAllowed": "ผู้ที่มีเงินสมทบ CPF ภาคบังคับ S$5,000 ขึ้นไป\nกรมธรรม์ของบุตร หรือประกันสุขภาพหรือการเดินทางอย่างเดียว"
       },
       "sg_employment_expense": {
-        "allowed": "ค่าใช้จ่ายเพื่อการทำงานโดยตรงและทั้งหมดที่ไม่ได้เบิกคืน\nค่าสมาชิกสมาคมวิชาชีพภาคบังคับ และค่าสาธารณูปโภคเพิ่มเติมจากการทำงานที่บ้าน (WFH)",
-        "notAllowed": "ค่าเดินทางไปทำงาน ค่าอาหาร ชุดทำงาน หรือค่าสมาชิกสหภาพ\nค่าติดตั้งอุปกรณ์เริ่มต้น หรือค่าใช้จ่ายที่นายจ้างชดเชยให้แล้ว"
+        "allowed": "ค่าใช้จ่ายที่ไม่ได้รับเบิกคืนซึ่งใช้เพื่องานโดยเฉพาะทั้งหมด\nค่าสมาชิกองค์กรวิชาชีพที่บังคับ และค่าสาธารณูปโภคเพิ่มจากการทำงานที่บ้าน",
+        "notAllowed": "ค่าเดินทาง ค่าอาหาร เสื้อผ้าทำงาน หรือค่าสหภาพ\nแล็ปท็อป โทรศัพท์ หรืออุปกรณ์อื่น และค่าใช้จ่ายที่ได้รับเบิกคืน"
       },
       "sg_rental_expense": {
         "allowed": "หักค่าใช้จ่ายเหมา IRAS 15% บวกดอกเบี้ยสินเชื่อบ้านตามจริง\nหรือหักตามจริง: ภาษีทรัพย์สิน ประกันอัคคีภัย ค่าซ่อม ค่านายหน้า และดอกเบี้ย",
@@ -7315,12 +7315,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "เงินบริจาคและส่วนลดภาษี"
     },
     "sectionNotes": {
-      "spending": "เก็บใบเสร็จไว้: แตะแต่ละรายการเพื่อดูว่าอะไรลดหย่อนได้และไม่ได้",
-      "statements": "ใช้ใบแจ้งยอดประจำปีหรือสลิปเงินเดือน: ไม่ต้องใช้ใบเสร็จ",
+      "spending": "เก็บใบเสร็จไว้ แตะรายการลดหย่อนเพื่อดูว่าอะไรนับและไม่นับ",
+      "statements": "ใช้ใบแจ้งยอดประจำปีหรือสลิปเงินเดือน ไม่ต้องใช้ใบเสร็จ",
       "business": "เก็บใบแจ้งหนี้และใบเสร็จไว้ ค่าใช้จ่ายส่วนตัวและรายจ่ายฝ่ายทุนไม่นับรวม",
-      "adjustments": "ต้องมีใบเสร็จอย่างเป็นทางการ: ช่วยลดเงินได้พึงประเมินหรือภาษี",
+      "adjustments": "ต้องมีใบเสร็จอย่างเป็นทางการ ช่วยลดเงินได้พึงประเมินหรือภาษี",
       "sg_adjustments": "เงินบริจาคให้ IPC ที่ได้รับอนุมัติ (หักลดหย่อน 250%) และ Parenthood Tax Rebate (PTR)",
-      "automatic": "คำนวณให้อัตโนมัติจากข้อมูลโปรไฟล์: ไม่ต้องกรอกเพิ่ม"
+      "automatic": "คำนวณให้อัตโนมัติจากคำตอบในโปรไฟล์ ไม่ต้องเพิ่มอะไร"
     },
     "groups": {
       "medical": "การแพทย์",
@@ -7331,8 +7331,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "การรักษาโรคร้ายแรงและการรักษาภาวะมีบุตรยาก\nวัคซีนที่ขึ้นทะเบียน NPRA และการทำฟัน\nตรวจสุขภาพชุดใหญ่ สุขภาพจิต และความบกพร่องทางการเรียนรู้ของบุตร",
-        "notAllowed": "หัตถการเสริมความงามหรือการฟอกสีฟัน\nไปคลินิกทั่วไปสำหรับหวัดหรืออาการเล็กน้อย\nอาหารเสริมหรือวิตามินที่ซื้อเองตามร้านขายยา"
+        "allowed": "การรักษาโรคร้ายแรงและภาวะมีบุตรยาก (คู่สมรสที่จดทะเบียน)\nวัคซีนที่ขึ้นทะเบียน NPRA และการทำฟัน\nตรวจสุขภาพชุดใหญ่ สุขภาพจิต และความบกพร่องทางการเรียนรู้ของบุตร",
+        "notAllowed": "หัตถการเสริมความงาม\nไปคลินิกทั่วไปสำหรับหวัดเล็กน้อย\nอาหารเสริมหรือวิตามินที่ซื้อเองตามร้านขายยา"
       },
       "epf_life": {
         "allowed": "เงินสมทบ EPF ภาคบังคับและภาคสมัครใจ\nเบี้ยประกันชีวิตหรือตะกาฟุลครอบครัว\nเงินสมทบ EPF ภาคสมัครใจเพิ่มภายใต้วงเงินประกันชีวิต",
@@ -7343,8 +7343,8 @@ export const TAX_COPY: Record<
         "notAllowed": "สถาบันที่ไม่ได้รับการรับรองหรือชมรมงานอดิเรก\nหนังสือ แล็ปท็อป หรือค่าเดินทางไปสอบ\nค่าคอร์สที่นายจ้างออกให้หรือเบิกคืนได้"
       },
       "sports": {
-        "allowed": "อุปกรณ์กีฬา ค่าสมาชิกฟิตเนส และค่าโค้ชฝึกสอน\nค่าเช่าสนามหรือสถานที่เล่นกีฬา\nค่าสมัครแข่งขันที่ได้รับอนุญาต (ตนเองและครอบครัว)",
-        "notAllowed": "ชุดกีฬาลำลองหรือเสื้อผ้าใส่ประจำวัน\nกีฬามอเตอร์สปอร์ต อีสปอร์ต หรือค่าอาหารในคลับ\nกิจกรรมสังสรรค์ที่ไม่ได้รับอนุญาต"
+        "allowed": "อุปกรณ์กีฬา สมาชิกฟิตเนส และค่าโค้ช\nค่าเช่าสนามหรือสิ่งอำนวยความสะดวกด้านกีฬา\nค่าสมัครแข่งขันที่ได้รับอนุญาต (ตนเองและครอบครัว)",
+        "notAllowed": "ชุดกีฬาหรือเสื้อผ้าใส่ทั่วไป\nจักรยานสองล้อติดมอเตอร์ (จักรยานไฟฟ้า)\nงานสังสรรค์ที่ไม่ได้รับอนุญาต"
       },
       "parents": {
         "allowed": "ค่ารักษาพยาบาลและทำฟันในมาเลเซียสำหรับพ่อแม่\nค่าผู้ดูแล บ้านพักผู้สูงอายุ และการดูแลความต้องการพิเศษ\nการตรวจสุขภาพชุดใหญ่และวัคซีน",
@@ -7433,7 +7433,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Geliri olmayan resmî nikâhlı eş\nOrtak beyanname verirken eş",
-        "notAllowed": "Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya ayrı çalışan eş"
+        "notAllowed": "Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya geliri ayrı vergilendirilen eş"
       },
       "alimony": {
         "allowed": "Mahkeme kararıyla eski eşe yapılan ödemeler\nResmî boşanma anlaşması kapsamındaki ödemeler",
@@ -7468,8 +7468,8 @@ export const TAX_COPY: Record<
         "notAllowed": "İşverenin SOCSO veya EIS payı\nGecikme cezaları veya ilgisiz kesintiler"
       },
       "lindung": {
-        "allowed": "Gönüllü PERKESO LINDUNG 24 Jam katkıları\nGönüllü LINDUNG Kendiri programı katkıları",
-        "notAllowed": "Standart zorunlu SOCSO (SOCSO ve EIS altında talep edin)\nÖzel ferdi kaza poliçeleri"
+        "allowed": "Gönüllü PERKESO LINDUNG 24 Jam katkıları\nZorunlu olmayan sektörlerde gönüllü LINDUNG Kendiri",
+        "notAllowed": "Zorunlu SOCSO veya LINDUNG Kendiri (SOCSO ve EIS altında talep edin)\nÖzel kişisel kaza sigortaları"
       },
       "sspn": {
         "allowed": "Çocuğunuz için SSPN’ye yapılan yıllık net yatırımlar\nYükseköğrenim için yapılan çekimler düşülmez",
@@ -7480,16 +7480,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Hafif hastalıklar için rutin klinik ziyaretleri\nVitamin, takviye veya estetik ameliyat\nSigorta veya işveren tarafından zaten karşılanan tutarlar"
       },
       "fertility": {
-        "allowed": "IVF, IUI ve uzman doğurganlık muayeneleri\nKendiniz veya resmî nikâhlı eşiniz için tedaviler",
-        "notAllowed": "Evli olmayan bireyler için tedaviler\nKanıtlanmamış takviyeler veya tıbbi olmayan yöntemler\nGeri ödenen tıbbi masraflar"
+        "allowed": "IVF, IUI ve doğurganlık uzmanı muayeneleri\nSizin veya eşinizin tedavisi (yalnızca evli çiftler)",
+        "notAllowed": "Evli değilseniz tedavi\nKanıtlanmamış takviyeler veya tıbbi olmayan çözümler\nGeri ödenen tıbbi giderler"
       },
       "vaccination": {
         "allowed": "NPRA onaylı aşılar (grip, HPV, hepatit, pnömokok)\nKendiniz, eşiniz veya çocuğunuz için aşılar",
         "notAllowed": "Kayıtsız aşılar veya aşı dışı enjeksiyonlar\nEbeveynler için ödenen aşılar (Ebeveyn sağlık kontrollerini kullanın)"
       },
       "dental": {
-        "allowed": "Diş muayenesi, diş taşı temizliği ve polisaj\nKayıtlı diş hekimince yapılan dolgu, çekim, kanal tedavisi ve diş teli",
-        "notAllowed": "Kozmetik beyazlatma, kaplama (veneer) veya estetik bonding\nDiş fırçası, diş macunu veya ev tipi bakım kitleri"
+        "allowed": "Diş kontrolleri, diş taşı temizliği ve cilalama\nKayıtlı diş hekimi tarafından dolgu, çekim, kanal tedavisi, protez ve tel tedavisi",
+        "notAllowed": "Diş fırçaları, diş macunu veya evde diş bakım setleri\nSigorta veya işveren tarafından geri ödenen tutarlar"
       },
       "checkup": {
         "allowed": "Tam kapsamlı check-up, kan testi veya hastalık taramaları\nKendi kendine test kitleri ve lisanslı uzmanlarla ruh sağlığı görüşmeleri",
@@ -7516,7 +7516,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Malezya dışındaki veya doktor raporu olmayan tedaviler\nGenel yaşam giderleri, harçlık veya takviyeler"
       },
       "parents_medical_2027": {
-        "allowed": "Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nBakıcı veya huzurevi giderleri (YA2027’den itibaren doktor raporu gerekmez)",
+        "allowed": "Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nFişli bakıcı veya huzurevi giderleri (doktor mektubu gerekmez)",
         "notAllowed": "Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri, harçlık veya takviyeler"
       },
       "parents_checkup": {
@@ -7548,16 +7548,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Normal okul ücretleri (TASKA/TADIKA için Çocuk Bakımı’nı kullanın)\nİşveren ödemeli eğitimler veya makbuzsuz özel dersler"
       },
       "lifestyle": {
-        "allowed": "Kitap, e-kitap, dergi ve süreli yayınlar\nKişisel telefon, bilgisayar veya tablet\nAdınıza kayıtlı ev interneti faturası ve kişisel gelişim kursları",
-        "notAllowed": "İş veya yeniden satış amaçlı cihazlar\nYayın platformları (Netflix, Spotify) ve oyunlar\nTelefon kılıfı, aksesuar, tamir veya garanti"
+        "allowed": "Kitaplar, e-kitaplar, dergiler ve gazeteler\nKişisel telefon, bilgisayar veya tablet\nAdınıza internet faturası ve kişisel gelişim kursları",
+        "notAllowed": "İş için kullanılan cihazlar\nYayın uygulamaları (Netflix, Spotify) ve oyunlar\nAksesuarlar, onarımlar veya uzatılmış garanti"
       },
       "lifestyle_2027": {
         "allowed": "Kitap, kişisel telefon, bilgisayar veya tablet ve ev interneti\nAdınıza kayıtlı yapay zekâ uygulama abonelikleri\nLisanslı barınaktan evcil hayvan sahiplenme, veteriner aşısı ve kısırlaştırma",
         "notAllowed": "İş cihazları, aksesuarlar veya tamirler\nYayın ve eğlence abonelikleri\nMama, bakım, oyuncak veya yetiştiricilerden hayvan satın alma"
       },
       "sports": {
-        "allowed": "Spor ekipmanı, spor salonu üyeliği ve spor eğitimleri\nKort veya spor tesisi kiralama\nLisanslı yarışma katılım ücretleri (kendiniz ve aileniz için)",
-        "notAllowed": "Günlük spor giyim, mayo veya gündelik spor ayakkabılar\nMotor sporları, e-spor veya sosyal kulüp yemekleri\nLisanssız eğlence koşuları veya etkinlikler"
+        "allowed": "Spor ekipmanı, spor salonu üyeliği ve spor antrenmanı\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)",
+        "notAllowed": "Spor kıyafeti, mayo veya günlük spor ayakkabı\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız eğlence koşuları veya etkinlikler"
       },
       "sports_shoes": {
         "allowed": "Koşu ayakkabısı, kort ayakkabısı ve özel spor ayakkabıları\nKendiniz, eşiniz veya çocuğunuz için",
@@ -7576,8 +7576,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Ticari veya iş amaçlı EV şarj cihazları ve CCTV\nGüneş panelleri, klimalar veya standart ev aletleri"
       },
       "home_loan_interest": {
-        "allowed": "İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nMülkte ikamet eden Malezya vatandaşları (art arda 3 yıl)",
-        "notAllowed": "Kredi anapara ödemeleri, damga vergisi veya hukuki ücretler\nİkinci ev, yatırım amaçlı veya kiraya verilen konutlar"
+        "allowed": "İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nFaiz ödediğiniz ilk yıldan itibaren art arda 3 yıl",
+        "notAllowed": "Kredi anapara ödemeleri, damga vergisi veya hukuki giderler\nİkinci evler veya gelir için kiraya verilen ev"
       },
       "business_income": {
         "allowed": "Satışlar, serbest çalışma faturaları, danışmanlık ücretleri ve komisyonlar\nYıl içinde elde edilen tüm brüt iş geliri",
@@ -7612,16 +7612,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Mukim olmayanlar veya yalnızca pasif gelir (kira, faiz)\nGerçek net kazanılan gelirinizi aşan tutarlar"
       },
       "sg_spouse": {
-        "allowed": "Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin yıllık geliri S$ 8.000 veya daha az",
-        "notAllowed": "Yıllık geliri S$ 8.000’i aşan eş\nNikâhsız partnerler veya eski eşler"
+        "allowed": "Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin geçen yılki geliri S$ 8.000 veya daha az",
+        "notAllowed": "Yurt dışı gelir dahil S$ 8.000’den fazla kazanan eş\nNafaka ödeseniz bile boşanmış eşler"
       },
       "sg_spouse_disabled": {
-        "allowed": "Fiziksel veya zihinsel engeli bulunan resmî nikâhlı eş\nEş için gelir sınırı uygulanmaz",
-        "notAllowed": "Evli olmayan partnerler veya normal eş indirimini de talep etmek"
+        "allowed": "Bedensel veya zihinsel engeli olan resmî nikâhlı eş\nEş için gelir sınırı yok",
+        "notAllowed": "Boşanmış eşler veya evli olmayan partnerler\nNormal Spouse Relief’i de talep etmek"
       },
       "sg_children": {
-        "allowed": "16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk için S$ 7.500 yüksek kademe",
-        "notAllowed": "Evli çocuklar veya S$ 8.000 üzeri kazanan çalışan çocuklar\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak"
+        "allowed": "16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk: S$ 7.500, yaş veya gelir sınırı yok",
+        "notAllowed": "Evli çocuklar veya S$ 8.000’den fazla kazanan uygun çocuk\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak"
       },
       "sg_wmcr": {
         "allowed": "Evli, boşanmış veya dul çalışan anneler\n2024 ve sonrası doğumlu Singapur vatandaşı çocuklar için sabit S$ 8 bin / S$ 10 bin / S$ 12 bin",
@@ -7640,16 +7640,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Yurt dışında yaşayan veya S$ 8.000’den fazla kazanan bakıcı\nBirden fazla bakıcı veya Singapur vatandaşı olmayan çocuk için talep"
       },
       "sg_parents": {
-        "allowed": "Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbabaya destek\n55+ yaş ve gelir ≤ S$ 8.000 (veya engelli; ayrı yaşıyorsa harcama ≥ S$ 2 bin)",
-        "notAllowed": "2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşmadan aynı ebeveyn için iki kez talep etmek"
+        "allowed": "Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbaba\n55+ yaş ve gelir S$ 8.000 veya altı ya da engelli (yaş veya gelir testi yok)\nSizinle yaşıyor veya onlara S$ 2.000+ harcadınız",
+        "notAllowed": "2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşım üzerinde anlaşmadan aynı ebeveyni birlikte talep etmek"
       },
       "sg_disabled_siblings": {
         "allowed": "Singapur’da yaşayan engelli kardeş veya eşin kardeşine destek\nSizinle yaşamıyorsa en az S$ 2.000 harcama yapılmalıdır",
-        "notAllowed": "Singapur dışında yaşayan kardeşler\nBaşka bir aile üyesi zaten talep etmişken başvurmak"
+        "notAllowed": "Singapur dışında yaşayan kardeşler\nBaşkasının zaten başka bir indirim talep ettiği kardeş"
       },
       "sg_nsman": {
         "allowed": "MINDEF, SPF veya SCDF kayıtlarından otomatik tanımlanır\nS$ 1.500-S$ 5.000 (Kendisi) veya S$ 750 (Singapur vatandaşı eş/ebeveyn)",
-        "notAllowed": "NSman (Kendisi) indirimini NSman Eş veya Ebeveyn indirimiyle birleştirmek\nSingapur vatandaşı olmayan eşler veya ebeveynler"
+        "notAllowed": "NSman Eş ve Ebeveyn indirimlerini birlikte almak (yalnızca yüksek olan geçerli)\nSingapur vatandaşı olmayan eşler veya ebeveynler"
       },
       "sg_cpf_employee": {
         "allowed": "Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları\nYıllık S$ 102.000 ücret tavanına kadar (AIS’te otomatik dahil)",
@@ -7673,11 +7673,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Kendiniz veya eşiniz için hayat sigortası primleri\nYalnızca zorunlu CPF katkınız S$ 5.000’in altındaysa",
-        "notAllowed": "S$ 5.000 ve üzeri zorunlu CPF katkısı olan herkes\nYalnızca sağlık, seyahat veya kaza poliçeleri"
+        "notAllowed": "Zorunlu CPF katkısı S$ 5.000+ olan herkes\nÇocuğunuza ait poliçeler veya yalnızca sağlık ya da seyahat teminatı"
       },
       "sg_employment_expense": {
         "allowed": "Tamamen ve yalnızca iş için yapılan geri ödenmemiş giderler\nZorunlu meslek odası aidatları ve evden çalışma ek faturaları",
-        "notAllowed": "İşe gidiş-geliş, yemek, iş kıyafeti veya sendika aidatları\nEkipman kurulum giderleri veya işverence karşılanan masraflar"
+        "notAllowed": "İşe gidiş geliş, yemek, iş kıyafeti veya sendika aidatları\nDizüstü bilgisayarlar, telefonlar veya diğer ekipmanlar ve geri ödenen giderler"
       },
       "sg_rental_expense": {
         "allowed": "IRAS %15 götürü gider artı gerçek konut kredisi faizi\nVeya gerçek emlak vergisi, yangın sigortası, onarım, emlakçı ücreti ve faiz",
@@ -7701,12 +7701,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Bağışlar ve vergi indirimleri"
     },
     "sectionNotes": {
-      "spending": "Fişlerinizi saklayın: neyin dahil olup olmadığını görmek için bir indirime dokunun.",
-      "statements": "Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın: fiş gerekmez.",
+      "spending": "Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.",
+      "statements": "Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.",
       "business": "Fatura ve fişleri saklayın; kişisel ve sermaye harcamaları dahil değildir.",
-      "adjustments": "Resmî makbuz gerekir: vergiye tabi geliri veya vergiyi azaltır.",
+      "adjustments": "Resmî makbuz gerekir. Vergiye tabi geliri veya vergiyi azaltır.",
       "sg_adjustments": "Onaylı IPC bağışları (%250 indirim) ve Ebeveynlik Vergi İadesi (PTR).",
-      "automatic": "Profil yanıtlarınıza göre otomatik uygulanır: eklemeniz gereken bir şey yok."
+      "automatic": "Profil yanıtlarınıza göre otomatik uygulanır. Eklemeniz gereken bir şey yok."
     },
     "groups": {
       "medical": "Sağlık",
@@ -7717,8 +7717,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Ciddi hastalık ve doğurganlık tedavisi\nNPRA onaylı aşılar ve diş bakımı\nTam kapsamlı check-up, ruh sağlığı ve çocuk öğrenme güçlüğü",
-        "notAllowed": "Kozmetik işlemler veya diş beyazlatma\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler"
+        "allowed": "Ağır hastalık ve doğurganlık tedavisi (evli çiftler)\nNPRA kayıtlı aşılar ve diş bakımı\nKapsamlı check-up, ruh sağlığı ve çocukta öğrenme güçlüğü",
+        "notAllowed": "Estetik işlemler\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler"
       },
       "epf_life": {
         "allowed": "Zorunlu ve gönüllü EPF katkıları\nHayat sigortası veya aile tekafül primleri\nHayat sigortası limiti kapsamında gönüllü EPF ek katkıları",
@@ -7729,8 +7729,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Tanınmayan kurumlar veya hobi kulüpleri\nKitap, dizüstü bilgisayar veya sınav ulaşım masrafları\nİşveren tarafından geri ödenen kurs ücretleri"
       },
       "sports": {
-        "allowed": "Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kiralama\nLisanslı yarışma katılım ücretleri (kendiniz ve aileniz için)",
-        "notAllowed": "Günlük spor giyim veya gündelik kıyafetler\nMotor sporları, e-spor veya kulüp yemekleri\nLisanssız sosyal etkinlikler"
+        "allowed": "Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)",
+        "notAllowed": "Spor kıyafeti veya günlük giyim\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız sosyal etkinlikler"
       },
       "parents": {
         "allowed": "Malezya’da ebeveynler için tıbbi ve diş bakımı\nBakıcı, huzurevi ve özel gereksinim giderleri\nTam kapsamlı sağlık kontrolleri ve aşılar",
@@ -7819,7 +7819,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Офіційний чоловік/дружина без доходу\nЧоловік/дружина при поданні спільної декларації",
-        "notAllowed": "Чоловік/дружина з доходом за кордоном понад RM 4 000 (крім осіб з інвалідністю)\nНезареєстровані партнери або окремо працюючий чоловік/дружина"
+        "notAllowed": "Чоловік/дружина з доходом за кордоном понад RM 4 000 (крім осіб з інвалідністю)\nНезареєстровані партнери або чоловік/дружина з окремо оподатковуваним доходом"
       },
       "alimony": {
         "allowed": "Виплати колишній дружині за рішенням суду\nВиплати за офіційною угодою про розлучення",
@@ -7854,8 +7854,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Частка SOCSO або EIS від роботодавця\nШтрафи за прострочення та непов’язані утримання"
       },
       "lindung": {
-        "allowed": "Добровільні внески до PERKESO LINDUNG 24 Jam\nДобровільні внески за програмою LINDUNG Kendiri",
-        "notAllowed": "Стандартні обов’язкові внески SOCSO (вкажіть у SOCSO та EIS)\nПриватні поліси від нещасних випадків"
+        "allowed": "Добровільні внески PERKESO LINDUNG 24 Jam\nДобровільний LINDUNG Kendiri в секторах без обов’язкової участі",
+        "notAllowed": "Обов’язковий SOCSO або LINDUNG Kendiri (заявляйте в SOCSO та EIS)\nПриватні поліси від нещасних випадків"
       },
       "sspn": {
         "allowed": "Чисті річні внески до SSPN для дитини\nЗняття на вищу освіту не вираховуються",
@@ -7866,16 +7866,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Звичайні візити до клініки при легких хворобах\nВітаміни, БАДи та косметична хірургія\nСуми, вже відшкодовані страховкою або роботодавцем"
       },
       "fertility": {
-        "allowed": "ЕКЗ (IVF), ВМІ (IUI) та консультації репродуктолога\nЛікування для вас або офіційного чоловіка/дружини",
-        "notAllowed": "Лікування для осіб поза шлюбом\nНедоведені добавки та немедичні засоби\nВідшкодовані медичні витрати"
+        "allowed": "ЕКЗ, ВМІ та консультації спеціалістів із безпліддя\nЛікування для вас або чоловіка/дружини (лише подружні пари)",
+        "notAllowed": "Лікування, якщо ви не перебуваєте в шлюбі\nНедоведені БАДи або немедичні засоби\nВідшкодовані медичні витрати"
       },
       "vaccination": {
         "allowed": "Вакцини, зареєстровані в NPRA (грип, ВПЛ, гепатит, пневмокок)\nЩеплення для вас, чоловіка/дружини або дитини",
         "notAllowed": "Незареєстровані вакцини та інші ін’єкції\nЩеплення для батьків (вкажіть у «Медогляд батьків»)"
       },
       "dental": {
-        "allowed": "Огляди стоматолога, чищення та полірування\nПломби, видалення, лікування каналів і брекети у зареєстрованого лікаря",
-        "notAllowed": "Косметичне відбілювання, вініри та естетичний бондинг\nЗубні щітки, пасти та домашні набори для догляду"
+        "allowed": "Огляди в стоматолога, зняття нальоту та полірування\nПломби, видалення, лікування каналів, протези та брекети в зареєстрованого стоматолога",
+        "notAllowed": "Зубні щітки, паста або домашні стоматологічні набори\nСуми, відшкодовані страховкою або роботодавцем"
       },
       "checkup": {
         "allowed": "Повний медогляд, аналізи крові та скринінг хвороб\nЕкспрес-тести й консультації з психічного здоров’я у ліцензованих фахівців",
@@ -7902,7 +7902,7 @@ export const TAX_COPY: Record<
         "notAllowed": "Лікування за межами Малайзії або без довідки лікаря\nЗагальні витрати на життя, допомога та БАДи"
       },
       "parents_medical_2027": {
-        "allowed": "Медицина, стоматологія та особливий догляд у Малайзії (з довідкою лікаря)\nДоглядальниця або будинок для літніх (з YA2027 довідка лікаря не потрібна)",
+        "allowed": "Медицина, стоматологія та особливий догляд у Малайзії (з довідкою лікаря)\nДоглядальниця або будинок для літніх людей із чеками (довідка лікаря не потрібна)",
         "notAllowed": "Лікування чи догляд за межами Малайзії\nЗагальні витрати на життя, допомога та БАДи"
       },
       "parents_checkup": {
@@ -7934,16 +7934,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Звичайна шкільна плата (для TASKA/TADIKA використовуйте «Догляд за дітьми»)\nНавчання коштом роботодавця та приватні уроки без квитанції"
       },
       "lifestyle": {
-        "allowed": "Книги, електронні книги, журнали та періодика\nОсобистий телефон, комп’ютер або планшет\nДомашній інтернет на ваше ім’я та курси саморозвитку",
-        "notAllowed": "Пристрої для бізнесу або перепродажу\nСтримінгові сервіси (Netflix, Spotify) та ігри\nЧохли, аксесуари, ремонт і гарантії"
+        "allowed": "Книги, електронні книги, журнали та газети\nОсобистий телефон, комп’ютер або планшет\nРахунок за інтернет на ваше ім’я та курси саморозвитку",
+        "notAllowed": "Пристрої для бізнесу\nСтрімінгові застосунки (Netflix, Spotify) та ігри\nАксесуари, ремонт або розширена гарантія"
       },
       "lifestyle_2027": {
         "allowed": "Книги, особистий телефон, комп’ютер або планшет і домашній інтернет\nПідписки на ШІ-додатки на ваше ім’я\nУсиновлення тварини з ліцензованого притулку, ветвакцинація та стерилізація",
         "notAllowed": "Пристрої для бізнесу, аксесуари та ремонт\nПідписки на стримінг і розваги\nКорм, грумінг, іграшки та купівля тварин у заводчиків"
       },
       "sports": {
-        "allowed": "Спортінвентар, абонементи в зал і спортивні тренування\nОренда кортів і спортивних майданчиків\nВнески на ліцензовані змагання (для себе та сім’ї)",
-        "notAllowed": "Повсякденний спортивний одяг, купальники та звичайні кросівки\nМотоспорт, кіберспорт і харчування в клубах\nНеліцензовані аматорські забіги та події"
+        "allowed": "Спортивний інвентар, абонементи до залу та спортивні тренування\nОренда кортів або спортивних об’єктів\nВнески за участь у ліцензованих змаганнях (за себе та родину)",
+        "notAllowed": "Спортивний одяг, купальники або повсякденні кросівки\nДвоколісні велосипеди з мотором (електровелосипеди)\nНеліцензовані забіги або заходи"
       },
       "sports_shoes": {
         "allowed": "Бігові кросівки, взуття для корту та спеціалізоване спортивне взуття\nДля вас, чоловіка/дружини або дитини",
@@ -7962,8 +7962,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Комерційні чи офісні зарядки для електромобілів і CCTV\nСонячні панелі, кондиціонери та звичайна побутова техніка"
       },
       "home_loan_interest": {
-        "allowed": "Відсотки за іпотекою на перше житло (договір SPA підписано у 2025-2027 рр.)\nГромадяни Малайзії, які проживають у цьому житлі (3 роки поспіль)",
-        "notAllowed": "Погашення основної суми кредиту, гербовий збір і юридичні витрати\nДруге житло, інвестиційна або орендована нерухомість"
+        "allowed": "Відсотки за іпотекою на перше житло (договір SPA підписано у 2025-2027 рр.)\n3 роки поспіль, починаючи з першого року сплати відсотків",
+        "notAllowed": "Погашення основного боргу, гербовий збір або юридичні витрати\nДруге житло або нерухомість, яку здають в оренду заради доходу"
       },
       "business_income": {
         "allowed": "Продажі, рахунки за фриланс, консалтинг і комісійні\nВесь валовий дохід від бізнесу за рік",
@@ -7998,16 +7998,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Нерезиденти або лише пасивний дохід (оренда, відсотки)\nСуми понад фактичний чистий зароблений дохід"
       },
       "sg_spouse": {
-        "allowed": "Офіційний чоловік/дружина, що проживає з вами або на вашому утриманні\nРічний дохід чоловіка/дружини не перевищує S$ 8 000",
-        "notAllowed": "Чоловік/дружина з річним доходом понад S$ 8 000\nЦивільні партнери або колишні чоловік/дружина"
+        "allowed": "Офіційний чоловік/дружина, що проживає з вами або на вашому утриманні\nДохід чоловіка/дружини за минулий рік не більше S$ 8 000",
+        "notAllowed": "Чоловік/дружина з доходом понад S$ 8 000, включно із закордонним\nРозлучені подружжя, навіть якщо ви сплачуєте аліменти"
       },
       "sg_spouse_disabled": {
-        "allowed": "Офіційний чоловік/дружина з фізичною або ментальною інвалідністю\nОбмеження за доходом чоловіка/дружини не застосовується",
-        "notAllowed": "Незареєстровані партнери або поєднання зі звичайною пільгою на чоловіка/дружину"
+        "allowed": "Офіційний чоловік/дружина з фізичною або психічною інвалідністю\nБез обмеження доходу чоловіка/дружини",
+        "notAllowed": "Розлучені подружжя або незареєстровані партнери\nОдночасна подача на звичайну пільгу Spouse Relief"
       },
       "sg_children": {
-        "allowed": "Неодружена дитина до 16 років або на денному навчанні (дохід ≤ S$ 8 000)\nВищий ліміт S$ 7 500 для неодруженої дитини з інвалідністю",
-        "notAllowed": "Одружені діти або працюючі діти з доходом понад S$ 8 000\nПеревищення S$ 50 000 на дитину разом із WMCR"
+        "allowed": "Неодружена дитина до 16 років або на денному навчанні (дохід ≤ S$ 8 000)\nНеодружена дитина з інвалідністю: S$ 7 500, без обмежень за віком і доходом",
+        "notAllowed": "Одружені діти або відповідна дитина з доходом понад S$ 8 000\nПонад S$ 50 000 на дитину разом із WMCR"
       },
       "sg_wmcr": {
         "allowed": "Одружені, розлучені або овдовілі працюючі матері\nФіксовані S$ 8 тис. / S$ 10 тис. / S$ 12 тис. за дітей — громадян Сінгапуру, народжених із 2024 р.",
@@ -8026,16 +8026,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Доглядач, що живе за кордоном або заробляє понад S$ 8 000\nЗаявлення більш ніж за одного доглядача або за дитину без громадянства Сінгапуру"
       },
       "sg_parents": {
-        "allowed": "Утримання до 2 батьків або бабусь/дідусів, які проживають у Сінгапурі\nВік 55+ і дохід ≤ S$ 8 000 (або інвалідність; витрати ≥ S$ 2 тис. при окремому проживанні)",
-        "notAllowed": "Понад 2 утриманців або батьки, що живуть за кордоном\nПодвійне заявлення того самого батька/матері без розподілу"
+        "allowed": "До 2 батьків або бабусь/дідусів, які проживають у Сінгапурі\nВік 55+ і дохід до S$ 8 000 або інвалідність (без перевірки віку й доходу)\nПроживають з вами або ви витратили на них S$ 2 000+",
+        "notAllowed": "Понад 2 утриманці або батьки, що живуть за кордоном\nОдин із батьків на двох без узгодженого розподілу"
       },
       "sg_disabled_siblings": {
-        "allowed": "Утримання брата/сестри чи родича з боку чоловіка/дружини з інвалідністю в Сінгапурі\nВитрати не менше S$ 2 000 при окремому проживанні",
-        "notAllowed": "Брати й сестри, які живуть за межами Сінгапуру\nЗаявлення пільги, якщо інший член сім’ї вже заявив її"
+        "allowed": "Утримання брата чи сестри (або їхнього чоловіка/дружини) з інвалідністю в Сінгапурі\nВитрати не менше S$ 2 000, якщо вони живуть окремо",
+        "notAllowed": "Брати й сестри, що живуть за межами Сінгапуру\nБрат або сестра, на яких хтось уже заявив іншу пільгу"
       },
       "sg_nsman": {
-        "allowed": "Надається автоматично за даними MINDEF, SPF або SCDF\nS$ 1 500-S$ 5 000 (для себе) або S$ 750 (дружина/батько/мати — громадянин Сінгапуру)",
-        "notAllowed": "Поєднання особистої пільги NSman із пільгою для дружини чи батьків NSman\nДружини або батьки без громадянства Сінгапуру"
+        "allowed": "Надається автоматично за даними MINDEF, SPF або SCDF\nS$ 1 500-S$ 5 000 (для себе) або S$ 750 (дружина/батько/мати, громадянин Сінгапуру)",
+        "notAllowed": "Одночасні пільги NSman для дружини та батьків (діє лише більша)\nДружини або батьки без громадянства Сінгапуру"
       },
       "sg_cpf_employee": {
         "allowed": "Обов’язкові внески працівника до CPF з основної та додаткової зарплати\nДо річної стелі зарплати S$ 102 000 (автоматично передається через AIS)",
@@ -8059,11 +8059,11 @@ export const TAX_COPY: Record<
       },
       "sg_life_insurance": {
         "allowed": "Внески за страхування життя для себе або чоловіка/дружини\nЛише якщо обов’язкові внески до CPF менші за S$ 5 000",
-        "notAllowed": "При обов’язкових внесках до CPF від S$ 5 000 і більше\nПоліси лише для медицини, подорожей або від нещасних випадків"
+        "notAllowed": "Ті, у кого обов’язкові внески до CPF від S$ 5 000\nПоліси на дитину або лише медичне чи туристичне страхування"
       },
       "sg_employment_expense": {
-        "allowed": "Невідшкодовані витрати, понесені виключно для роботи\nОбов’язкові внески до профорганізацій і дод. комунальні витрати при віддаленій роботі",
-        "notAllowed": "Проїзд на роботу, харчування, робочий одяг і профспілкові внески\nВитрати на обладнання та витрати, відшкодовані роботодавцем"
+        "allowed": "Невідшкодовані витрати, понесені повністю й виключно для роботи\nОбов’язкові внески до профорганізацій і дод. комунальні витрати при віддаленій роботі",
+        "notAllowed": "Поїздки на роботу, харчування, робочий одяг або профспілкові внески\nНоутбуки, телефони чи інше обладнання та відшкодовані витрати"
       },
       "sg_rental_expense": {
         "allowed": "Умовні витрати IRAS 15% плюс фактичні відсотки за іпотекою\nАбо фактичний податок на нерухомість, страхування від пожежі, ремонт, комісія та відсотки",
@@ -8087,12 +8087,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Пожертви та знижки"
     },
     "sectionNotes": {
-      "spending": "Зберігайте чеки — торкніться пільги, щоб побачити, що підходить, а що ні.",
-      "statements": "Використовуйте річні виписки або розрахункові листки — чеки не потрібні.",
+      "spending": "Зберігайте чеки. Торкніться пільги, щоб побачити, що підходить, а що ні.",
+      "statements": "Використовуйте річні виписки або розрахункові листки. Чеки не потрібні.",
       "business": "Зберігайте рахунки та чеки; особисті й капітальні витрати не враховуються.",
-      "adjustments": "Потрібні офіційні квитанції — зменшує оподатковуваний дохід або податок.",
+      "adjustments": "Потрібна офіційна квитанція. Зменшує оподатковуваний дохід або податок.",
       "sg_adjustments": "Схвалені пожертви до IPC (відрахування 250%) та батьківська податкова знижка PTR.",
-      "automatic": "Застосовується автоматично за даними вашого профілю — додавати нічого не потрібно."
+      "automatic": "Застосовується автоматично за даними вашого профілю. Додавати нічого не потрібно."
     },
     "groups": {
       "medical": "Медицина",
@@ -8103,8 +8103,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Лікування тяжких хвороб і безпліддя\nЩеплення, зареєстровані в NPRA, та стоматологія\nПовний медогляд, психічне здоров’я та труднощі в навчанні у дитини",
-        "notAllowed": "Косметологічні процедури та відбілювання зубів\nЗвичайні візити до клініки при легкій застуді\nБАДи та вітаміни без рецепта"
+        "allowed": "Тяжкі захворювання та лікування безпліддя (подружні пари)\nВакцинація, зареєстрована в NPRA, та стоматологія\nПовні обстеження, психічне здоров’я та труднощі в навчанні дитини",
+        "notAllowed": "Косметичні процедури\nЗвичайні візити до клініки при легкій застуді\nБАДи або вітаміни без рецепта"
       },
       "epf_life": {
         "allowed": "Обов’язкові та добровільні внески до EPF\nВнески за страхування життя або сімейний такафул\nДобровільні поповнення EPF у межах ліміту страхування життя",
@@ -8115,8 +8115,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Невизнані заклади та гуртки за інтересами\nКниги, ноутбуки та витрати на проїзд на іспити\nПлата за курси, відшкодована роботодавцем"
       },
       "sports": {
-        "allowed": "Спортінвентар, абонементи в зал і тренування\nОренда кортів і спортивних майданчиків\nВнески за участь у ліцензованих змаганнях (для себе та сім’ї)",
-        "notAllowed": "Повсякденний спортивний одяг і взуття\nМотоспорт, кіберспорт і харчування в клубах\nНеліцензовані аматорські заходи"
+        "allowed": "Спортивний інвентар, абонементи до залу та тренер\nОренда кортів або спортивних об’єктів\nВнески за участь у ліцензованих змаганнях (за себе та родину)",
+        "notAllowed": "Спортивний або повсякденний одяг\nДвоколісні велосипеди з мотором (електровелосипеди)\nНеліцензовані світські заходи"
       },
       "parents": {
         "allowed": "Медична та стоматологічна допомога батькам у Малайзії\nДоглядальниця, будинок для літніх людей і витрати на особливі потреби\nПовний медогляд і щеплення",
@@ -8205,7 +8205,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "Vợ/chồng kết hôn hợp pháp không có thu nhập\nVợ/chồng khi khai thuế chung",
-        "notAllowed": "Vợ/chồng có thu nhập nước ngoài trên RM4.000 (trừ trường hợp khuyết tật)\nBạn đời chưa kết hôn hoặc vợ/chồng có thu nhập khai thuế riêng"
+        "notAllowed": "Vợ/chồng có thu nhập nước ngoài trên RM4.000 (trừ trường hợp khuyết tật)\nBạn đời chưa kết hôn, hoặc vợ/chồng có thu nhập được tính thuế riêng"
       },
       "alimony": {
         "allowed": "Tiền cấp dưỡng cho vợ cũ theo phán quyết của tòa án\nKhoản thanh toán theo thỏa thuận ly hôn chính thức",
@@ -8240,8 +8240,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Phần đóng SOCSO hoặc EIS của người sử dụng lao động\nTiền phạt chậm nộp hoặc các khoản khấu trừ không liên quan"
       },
       "lindung": {
-        "allowed": "Đóng góp tự nguyện PERKESO LINDUNG 24 Jam\nĐóng góp tự nguyện chương trình LINDUNG Kendiri",
-        "notAllowed": "SOCSO bắt buộc thông thường (khai trong mục 'SOCSO & EIS')\nHợp đồng bảo hiểm tai nạn cá nhân tư nhân"
+        "allowed": "Đóng góp tự nguyện PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri tự nguyện ở các ngành không bắt buộc",
+        "notAllowed": "SOCSO hoặc LINDUNG Kendiri bắt buộc (khai trong mục 'SOCSO & EIS')\nHợp đồng bảo hiểm tai nạn cá nhân tư nhân"
       },
       "sspn": {
         "allowed": "Số tiền gửi ròng hằng năm vào tài khoản SSPN cho con bạn\nKhoản rút để học đại học/cao đẳng không bị trừ đi",
@@ -8252,16 +8252,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Khám phòng mạch thông thường cho bệnh nhẹ\nVitamin, thực phẩm chức năng hoặc phẫu thuật thẩm mỹ\nKhoản đã được bảo hiểm hoặc công ty thanh toán lại"
       },
       "fertility": {
-        "allowed": "IVF, IUI và khám tư vấn hiếm muộn chuyên khoa\nĐiều trị cho bạn hoặc vợ/chồng kết hôn hợp pháp",
-        "notAllowed": "Điều trị cho người chưa kết hôn\nThực phẩm bổ sung chưa kiểm chứng hoặc liệu pháp phi y khoa\nChi phí y tế đã được hoàn trả"
+        "allowed": "IVF, IUI và tư vấn chuyên khoa hiếm muộn\nĐiều trị cho bạn hoặc vợ/chồng (chỉ vợ chồng đã kết hôn)",
+        "notAllowed": "Điều trị nếu bạn chưa kết hôn\nThực phẩm chức năng chưa được chứng minh hoặc phương pháp ngoài y tế\nChi phí y tế đã được hoàn trả"
       },
       "vaccination": {
         "allowed": "Vắc-xin được NPRA đăng ký (cúm, HPV, viêm gan, phế cầu)\nTiêm vắc-xin cho bản thân, vợ/chồng hoặc con",
         "notAllowed": "Vắc-xin chưa đăng ký hoặc mũi tiêm không phải vắc-xin\nVắc-xin trả cho cha mẹ (dùng mục 'Khám sức khỏe & vắc-xin cho cha mẹ')"
       },
       "dental": {
-        "allowed": "Khám răng, cạo vôi & đánh bóng răng\nTrám răng, nhổ răng, điều trị tủy & niềng răng bởi nha sĩ có giấy phép",
-        "notAllowed": "Tẩy trắng răng thẩm mỹ, dán sứ veneer hoặc đắp thẩm mỹ\nBàn chải, kem đánh răng hoặc bộ chăm sóc răng tại nhà"
+        "allowed": "Khám răng, cạo vôi & đánh bóng\nTrám răng, nhổ răng, điều trị tủy, răng giả & niềng răng do nha sĩ đã đăng ký thực hiện",
+        "notAllowed": "Bàn chải, kem đánh răng hoặc bộ dụng cụ nha khoa tại nhà\nSố tiền đã được bảo hiểm hoặc công ty hoàn trả"
       },
       "checkup": {
         "allowed": "Khám sức khỏe tổng quát & xét nghiệm máu, tầm soát bệnh\nBộ tự xét nghiệm & tư vấn sức khỏe tâm thần với chuyên gia được cấp phép",
@@ -8288,8 +8288,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Điều trị ngoài Malaysia hoặc không có xác nhận của bác sĩ\nChi phí sinh hoạt chung, tiền chu cấp hoặc thực phẩm chức năng"
       },
       "parents_medical_2027": {
-        "allowed": "Chăm sóc y tế, nha khoa & nhu cầu đặc biệt tại Malaysia (bác sĩ xác nhận)\nChi phí người chăm sóc hoặc viện dưỡng lão (từ YA2027 không cần giấy bác sĩ)",
-        "notAllowed": "Điều trị hoặc chăm sóc ngoài Malaysia\nChi phí sinh hoạt chung, tiền chu cấp hoặc thực phẩm chức năng"
+        "allowed": "Chăm sóc y tế, nha khoa & nhu cầu đặc biệt tại Malaysia (có bác sĩ xác nhận)\nChi phí người chăm sóc hoặc viện dưỡng lão có biên lai (không cần thư bác sĩ)",
+        "notAllowed": "Điều trị hoặc chăm sóc ngoài Malaysia\nChi phí sinh hoạt chung, tiền trợ cấp hoặc thực phẩm chức năng"
       },
       "parents_checkup": {
         "allowed": "Khám sức khỏe tổng quát & xét nghiệm tầm soát máu cho cha mẹ\nTiêm vắc-xin được NPRA đăng ký cho cha mẹ tại Malaysia",
@@ -8320,16 +8320,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Học phí trường chính quy (dùng 'Phí giữ trẻ' cho TASKA/TADIKA)\nĐào tạo công ty trả hoặc học kèm không có hóa đơn"
       },
       "lifestyle": {
-        "allowed": "Sách, sách điện tử, tạp chí học thuật & báo tạp chí\nĐiện thoại, máy tính hoặc máy tính bảng dùng cá nhân\nCước internet tại nhà đứng tên bạn & khóa phát triển bản thân",
-        "notAllowed": "Thiết bị phục vụ kinh doanh hoặc mua để bán lại\nỨng dụng giải trí (Netflix, Spotify) & trò chơi\nỐp lưng, phụ kiện, sửa chữa hoặc gói bảo hành"
+        "allowed": "Sách, sách điện tử, tạp chí chuyên ngành, tạp chí & báo\nĐiện thoại, máy tính hoặc máy tính bảng cá nhân\nCước internet đứng tên bạn & khóa học phát triển bản thân",
+        "notAllowed": "Thiết bị dùng cho kinh doanh\nỨng dụng phát trực tuyến (Netflix, Spotify) & trò chơi\nPhụ kiện, sửa chữa hoặc bảo hành mở rộng"
       },
       "lifestyle_2027": {
         "allowed": "Sách, điện thoại/máy tính/máy tính bảng cá nhân & internet tại nhà\nGói đăng ký ứng dụng AI đứng tên bạn\nNhận nuôi thú cưng từ trại cứu hộ được cấp phép, tiêm phòng & triệt sản thú y",
         "notAllowed": "Thiết bị kinh doanh, phụ kiện hoặc chi phí sửa chữa\nGói đăng ký xem phim, nghe nhạc & giải trí\nThức ăn, cắt tỉa lông, đồ chơi hoặc mua thú cưng từ trại giống"
       },
       "sports": {
-        "allowed": "Dụng cụ thể thao, thẻ phòng gym & học phí tập luyện thể thao\nThuê sân hoặc cơ sở thể thao\nLệ phí giải đấu được cấp phép (bản thân & gia đình)",
-        "notAllowed": "Đồ thể thao mặc thường ngày, đồ bơi hoặc giày thể thao thời trang\nThể thao mô tô, e-sports hoặc ăn uống tại câu lạc bộ\nGiải chạy phong trào hoặc sự kiện không được cấp phép"
+        "allowed": "Dụng cụ thể thao, thẻ phòng gym & huấn luyện thể thao\nThuê sân hoặc cơ sở thể thao\nPhí tham gia giải đấu có cấp phép (bản thân & gia đình)",
+        "notAllowed": "Quần áo thể thao, đồ bơi hoặc giày thể thao đi hằng ngày\nXe đạp hai bánh có động cơ (xe đạp điện)\nGiải chạy vui hoặc sự kiện không có cấp phép"
       },
       "sports_shoes": {
         "allowed": "Giày chạy bộ, giày sân đấu & giày thể thao chuyên dụng\nCho bản thân, vợ/chồng hoặc con bạn",
@@ -8348,8 +8348,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Bộ sạc EV & CCTV dùng cho thương mại hoặc kinh doanh\nTấm pin năng lượng mặt trời, máy lạnh hoặc đồ gia dụng thông thường"
       },
       "home_loan_interest": {
-        "allowed": "Lãi vay mua căn nhà đầu tiên (hợp đồng SPA ký giai đoạn 2025-2027)\nCông dân Malaysia trực tiếp sinh sống tại căn nhà (3 năm liên tiếp)",
-        "notAllowed": "Tiền trả nợ gốc, thuế tem hoặc phí luật sư\nNhà thứ hai, bất động sản đầu tư hoặc nhà cho thuê"
+        "allowed": "Lãi vay mua căn nhà đầu tiên (hợp đồng SPA ký giai đoạn 2025-2027)\nTrong 3 năm liên tiếp kể từ năm đầu bạn trả lãi",
+        "notAllowed": "Trả nợ gốc, thuế tem hoặc phí luật sư\nNhà thứ hai, hoặc nhà cho thuê để lấy thu nhập"
       },
       "business_income": {
         "allowed": "Doanh thu bán hàng, hóa đơn freelance, phí tư vấn & hoa hồng\nToàn bộ tổng doanh thu kinh doanh phát sinh trong năm",
@@ -8384,16 +8384,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Người không cư trú hoặc chỉ có thu nhập thụ động (tiền thuê, lãi suất)\nPhần vượt quá thu nhập kiếm được ròng thực tế"
       },
       "sg_spouse": {
-        "allowed": "Vợ/chồng kết hôn hợp pháp sống cùng hoặc do bạn phụng dưỡng\nThu nhập năm của vợ/chồng từ S$8.000 trở xuống",
-        "notAllowed": "Vợ/chồng có thu nhập trên S$8.000 trong năm\nSống chung không kết hôn hoặc vợ/chồng cũ"
+        "allowed": "Vợ/chồng kết hôn hợp pháp sống cùng hoặc do bạn cấp dưỡng\nThu nhập năm trước của vợ/chồng từ S$8.000 trở xuống",
+        "notAllowed": "Vợ/chồng có thu nhập trên S$8.000, kể cả thu nhập nước ngoài\nVợ/chồng đã ly hôn, dù bạn trả tiền cấp dưỡng"
       },
       "sg_spouse_disabled": {
-        "allowed": "Vợ/chồng kết hôn hợp pháp bị khuyết tật thể chất hoặc tâm thần\nKhông áp dụng giới hạn thu nhập của vợ/chồng",
-        "notAllowed": "Bạn đời chưa kết hôn hoặc khai kèm giảm trừ vợ/chồng thông thường"
+        "allowed": "Vợ/chồng kết hôn hợp pháp bị khuyết tật thể chất hoặc tinh thần\nKhông giới hạn thu nhập của vợ/chồng",
+        "notAllowed": "Vợ/chồng đã ly hôn hoặc bạn đời chưa kết hôn\nĐồng thời khai Spouse Relief thông thường"
       },
       "sg_children": {
-        "allowed": "Con chưa kết hôn dưới 16 tuổi hoặc học toàn thời gian (thu nhập ≤ S$8.000)\nMức cao hơn S$7.500 cho con khuyết tật chưa kết hôn",
-        "notAllowed": "Con đã kết hôn hoặc con đi làm thu nhập trên S$8.000\nVượt S$50.000 mỗi con khi cộng gộp với WMCR"
+        "allowed": "Con chưa kết hôn dưới 16 tuổi hoặc học toàn thời gian (thu nhập ≤ S$8.000)\nCon khuyết tật chưa kết hôn: S$7.500, không giới hạn tuổi hay thu nhập",
+        "notAllowed": "Con đã kết hôn, hoặc con đủ điều kiện có thu nhập trên S$8.000\nTrên S$50.000 mỗi con khi cộng với WMCR"
       },
       "sg_wmcr": {
         "allowed": "Mẹ đi làm đã kết hôn, ly hôn hoặc góa chồng\nMức cố định S$8k / S$10k / S$12k cho con quốc tịch Singapore sinh từ 2024",
@@ -8412,16 +8412,16 @@ export const TAX_COPY: Record<
         "notAllowed": "Người chăm sóc sống ở nước ngoài hoặc thu nhập trên S$8.000\nKê khai nhiều hơn một người chăm sóc hoặc con không mang quốc tịch Singapore"
       },
       "sg_parents": {
-        "allowed": "Phụng dưỡng tối đa 2 cha mẹ hoặc ông bà sống tại Singapore\nTừ 55 tuổi trở lên, thu nhập ≤ S$8.000 (hoặc khuyết tật; chi ≥ S$2k nếu không sống chung)",
-        "notAllowed": "Hơn 2 người phụ thuộc hoặc cha mẹ sống ở nước ngoài\nKê khai trùng một người cha/mẹ mà không chia sẻ mức giảm trừ"
+        "allowed": "Tối đa 2 cha mẹ hoặc ông bà sống tại Singapore\nTừ 55 tuổi, thu nhập S$8.000 trở xuống, hoặc khuyết tật (không xét tuổi và thu nhập)\nSống cùng bạn, hoặc bạn chi từ S$2.000 cho họ",
+        "notAllowed": "Hơn 2 người phụ thuộc, hoặc cha mẹ sống ở nước ngoài\nChia sẻ một người cha/mẹ mà không thỏa thuận cách chia"
       },
       "sg_disabled_siblings": {
-        "allowed": "Phụng dưỡng anh chị em (hoặc anh chị em bên vợ/chồng) khuyết tật sống tại Singapore\nPhải chi ít nhất S$2.000 nếu không sống chung nhà",
-        "notAllowed": "Anh chị em sống ngoài Singapore\nKê khai khi thành viên khác trong gia đình đã khai cho họ"
+        "allowed": "Phụng dưỡng anh chị em hoặc anh chị em vợ/chồng bị khuyết tật sống tại Singapore\nPhải chi ít nhất S$2.000 nếu họ không sống cùng bạn",
+        "notAllowed": "Anh chị em sống ngoài Singapore\nAnh chị em đã được người khác khai một khoản giảm trừ khác"
       },
       "sg_nsman": {
         "allowed": "Tự động cấp dựa trên hồ sơ từ MINDEF, SPF hoặc SCDF\nS$1.500-S$5.000 (bản thân) hoặc S$750 (vợ/cha mẹ quốc tịch Singapore)",
-        "notAllowed": "Cộng dồn giảm trừ NSman bản thân với giảm trừ vợ hoặc cha mẹ\nVợ hoặc cha mẹ không mang quốc tịch Singapore"
+        "notAllowed": "Khai đồng thời giảm trừ NSman Vợ và Cha mẹ (chỉ áp dụng mức cao hơn)\nVợ hoặc cha mẹ không mang quốc tịch Singapore"
       },
       "sg_cpf_employee": {
         "allowed": "Đóng góp CPF bắt buộc của nhân viên trên Lương cơ bản & Lương bổ sung\nTối đa theo trần lương năm S$102.000 (tự động đưa vào qua AIS)",
@@ -8444,12 +8444,12 @@ export const TAX_COPY: Record<
         "notAllowed": "Khoản đóng góp thực hiện sau ngày 31/12\nKhoản đầu tư mua bên trong SRS (chỉ tính tiền mặt nạp vào)"
       },
       "sg_life_insurance": {
-        "allowed": "Phí bảo hiểm nhân thọ cho bản thân hoặc vợ/chồng\nChỉ áp dụng khi tổng CPF bắt buộc của bạn dưới S$5.000",
-        "notAllowed": "Người có đóng góp CPF bắt buộc từ S$5.000 trở lên\nHợp đồng chỉ bảo hiểm y tế, du lịch hoặc tai nạn"
+        "allowed": "Phí bảo hiểm nhân thọ cho bản thân hoặc vợ/chồng\nChỉ khi CPF bắt buộc của bạn dưới S$5.000",
+        "notAllowed": "Người có đóng góp CPF bắt buộc từ S$5.000 trở lên\nHợp đồng cho con bạn, hoặc bảo hiểm chỉ y tế hoặc du lịch"
       },
       "sg_employment_expense": {
-        "allowed": "Chi phí chưa được hoàn trả phát sinh hoàn toàn & duy nhất cho công việc\nPhí hiệp hội nghề nghiệp bắt buộc & tiền điện nước tăng thêm khi làm việc tại nhà",
-        "notAllowed": "Chi phí đi lại làm việc, ăn uống, trang phục công sở hoặc phí công đoàn\nChi phí mua sắm thiết bị ban đầu hoặc khoản đã được công ty hoàn trả"
+        "allowed": "Chi phí không được hoàn trả, dùng hoàn toàn và riêng cho công việc\nPhí hội nghề nghiệp bắt buộc & tiền điện nước phát sinh khi làm việc tại nhà",
+        "notAllowed": "Đi lại, ăn uống, trang phục công sở hoặc phí công đoàn\nLaptop, điện thoại hoặc thiết bị khác, và chi phí đã được hoàn trả"
       },
       "sg_rental_expense": {
         "allowed": "Chi phí ấn định 15% của IRAS cộng lãi vay mua nhà thực tế\nHoặc chi phí thực tế: thuế bất động sản, bảo hiểm cháy nổ, sửa chữa, môi giới & lãi vay",
@@ -8473,12 +8473,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "Quyên góp & giảm thuế"
     },
     "sectionNotes": {
-      "spending": "Giữ lại hóa đơn: nhấn vào từng mục để xem khoản nào được tính và không được tính.",
-      "statements": "Dùng sao kê năm hoặc phiếu lương: không cần hóa đơn.",
+      "spending": "Giữ lại hóa đơn. Nhấn vào từng mục giảm trừ để xem khoản nào được tính và không được tính.",
+      "statements": "Dùng sao kê năm hoặc phiếu lương. Không cần hóa đơn.",
       "business": "Giữ lại hóa đơn và chứng từ; chi tiêu cá nhân và chi phí đầu tư tài sản cố định không được tính.",
-      "adjustments": "Cần biên lai chính thức: giúp giảm thu nhập chịu thuế hoặc số thuế phải nộp.",
+      "adjustments": "Cần biên lai chính thức. Giúp giảm thu nhập chịu thuế hoặc số thuế phải nộp.",
       "sg_adjustments": "Quyên góp cho tổ chức IPC được duyệt (khấu trừ 250%) và Parenthood Tax Rebate (PTR).",
-      "automatic": "Tự động áp dụng từ thông tin hồ sơ của bạn: không cần nhập thêm."
+      "automatic": "Tự động áp dụng từ câu trả lời trong hồ sơ. Không cần nhập thêm."
     },
     "groups": {
       "medical": "Y tế",
@@ -8489,8 +8489,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "Điều trị bệnh hiểm nghèo & hỗ trợ sinh sản\nTiêm vắc-xin được NPRA đăng ký & chăm sóc nha khoa\nKhám tổng quát, sức khỏe tâm thần & hỗ trợ trẻ khuyết tật học tập",
-        "notAllowed": "Thủ thuật thẩm mỹ hoặc tẩy trắng răng\nKhám phòng mạch thông thường do cảm nhẹ\nThực phẩm chức năng hoặc vitamin mua không cần đơn"
+        "allowed": "Điều trị bệnh hiểm nghèo & hỗ trợ sinh sản (cặp vợ chồng đã kết hôn)\nTiêm vắc-xin được NPRA đăng ký & chăm sóc nha khoa\nKhám tổng quát, sức khỏe tâm thần & hỗ trợ trẻ khuyết tật học tập",
+        "notAllowed": "Thủ thuật thẩm mỹ\nKhám phòng mạch thông thường do cảm nhẹ\nThực phẩm chức năng hoặc vitamin mua không cần đơn"
       },
       "epf_life": {
         "allowed": "Đóng góp EPF bắt buộc & tự nguyện\nPhí bảo hiểm nhân thọ hoặc takaful gia đình\nNạp thêm EPF tự nguyện trong hạn mức bảo hiểm nhân thọ",
@@ -8501,8 +8501,8 @@ export const TAX_COPY: Record<
         "notAllowed": "Cơ sở chưa được công nhận hoặc câu lạc bộ sở thích\nSách vở, laptop hoặc chi phí đi lại dự thi\nHọc phí đã được công ty hoàn trả"
       },
       "sports": {
-        "allowed": "Dụng cụ thể thao, thẻ hội viên phòng gym & thuê huấn luyện viên\nThuê sân bãi hoặc cơ sở tập luyện thể thao\nLệ phí tham gia giải đấu được cấp phép (bản thân & gia đình)",
-        "notAllowed": "Quần áo thể thao mặc thường ngày hoặc trang phục dạo phố\nThể thao mô tô, e-sports hoặc ăn uống tại câu lạc bộ\nSự kiện giao lưu không được cấp phép"
+        "allowed": "Dụng cụ thể thao, thẻ phòng gym & huấn luyện\nThuê sân hoặc cơ sở thể thao\nPhí tham gia giải đấu có cấp phép (bản thân & gia đình)",
+        "notAllowed": "Quần áo thể thao hoặc trang phục hằng ngày\nXe đạp hai bánh có động cơ (xe đạp điện)\nSự kiện giao lưu không có cấp phép"
       },
       "parents": {
         "allowed": "Khám chữa bệnh & nha khoa tại Malaysia cho cha mẹ\nChi phí người chăm sóc, viện dưỡng lão & nhu cầu đặc biệt\nKhám sức khỏe tổng quát & tiêm vắc-xin",
@@ -8591,7 +8591,7 @@ export const TAX_COPY: Record<
       },
       "spouse": {
         "allowed": "没有收入的合法配偶\n采用联合报税时的配偶",
-        "notAllowed": "在海外年收入超过 RM4,000 的配偶（残障除外）\n未婚伴侣或分开报税的在职配偶"
+        "notAllowed": "在海外年收入超过 RM4,000 的配偶（残障除外）\n未婚伴侣，或收入单独评税的配偶"
       },
       "alimony": {
         "allowed": "依法院命令支付给前妻的赡养费\n依正式离婚协议支付的款项",
@@ -8626,8 +8626,8 @@ export const TAX_COPY: Record<
         "notAllowed": "雇主的 SOCSO 或 EIS 份额\n滞纳金或无关扣款"
       },
       "lindung": {
-        "allowed": "PERKESO LINDUNG 24 Jam 自愿供款\nLINDUNG Kendiri 自愿计划供款",
-        "notAllowed": "常规强制 SOCSO（请申报在 SOCSO 与 EIS 项下）\n私人个人意外保单"
+        "allowed": "PERKESO LINDUNG 24 Jam 自愿供款\n非强制行业的 LINDUNG Kendiri 自愿供款",
+        "notAllowed": "强制性 SOCSO 或 LINDUNG Kendiri（请申报在 SOCSO 与 EIS 项下）\n私人个人意外保单"
       },
       "sspn": {
         "allowed": "当年为孩子存入 SSPN 的净存款额\n用于高等教育的提款不会扣减额度",
@@ -8638,16 +8638,16 @@ export const TAX_COPY: Record<
         "notAllowed": "轻微病症的普通诊所看诊\n维他命、保健品或美容手术\n已由保险或雇主报销的金额"
       },
       "fertility": {
-        "allowed": "试管婴儿（IVF）、人工授精（IUI）及专科生育诊疗\n本人或合法配偶的治疗",
-        "notAllowed": "未婚人士的生育治疗\n未经证实的保健品或非医疗偏方\n已获报销的医疗费用"
+        "allowed": "试管婴儿（IVF）、人工授精（IUI）及生育专科咨询\n本人或配偶的治疗（仅限已婚夫妇）",
+        "notAllowed": "未婚者的治疗\n未经证实的保健品或非医疗疗法\n已获报销的医疗费用"
       },
       "vaccination": {
         "allowed": "NPRA 注册疫苗（流感、HPV、肝炎、肺炎球菌）\n本人、配偶或子女接种的疫苗",
         "notAllowed": "未注册疫苗或非疫苗注射\n为父母支付的疫苗（请申报在父母的体检与疫苗）"
       },
       "dental": {
-        "allowed": "牙科检查、洗牙及抛光\n注册牙医进行的补牙、拔牙、根管治疗及牙套",
-        "notAllowed": "美容美白、贴面或美学粘合\n牙刷、牙膏或家用洁牙套装"
+        "allowed": "牙科检查、洗牙及抛光\n注册牙医提供的补牙、拔牙、根管治疗、假牙及牙套",
+        "notAllowed": "牙刷、牙膏或家用牙科套装\n保险或雇主已报销的金额"
       },
       "checkup": {
         "allowed": "全面体检及验血或疾病筛查\n自我检测套装及持牌专科心理健康咨询",
@@ -8674,8 +8674,8 @@ export const TAX_COPY: Record<
         "notAllowed": "在马来西亚境外或无医生证明的治疗\n日常家用、零用钱或保健品"
       },
       "parents_medical_2027": {
-        "allowed": "在马来西亚的医疗、牙科及特殊需求照护（需医生证明）\n看护或老人院费用（YA2027 起无需医生证明信）",
-        "notAllowed": "在马来西亚境外的治疗或看护\n日常家用、零用钱或保健品"
+        "allowed": "在马来西亚的医疗、牙科及特殊需求照护（医生证明）\n有收据的看护或疗养院费用（无需医生证明信）",
+        "notAllowed": "在马来西亚境外的治疗或照护\n一般生活开支、津贴或保健品"
       },
       "parents_checkup": {
         "allowed": "为父母进行的全面体检及验血筛查\n父母在马来西亚接种的 NPRA 注册疫苗",
@@ -8706,16 +8706,16 @@ export const TAX_COPY: Record<
         "notAllowed": "常规学校学费（TASKA/TADIKA 请申报在托儿费）\n雇主付费培训或无收据私教课"
       },
       "lifestyle": {
-        "allowed": "书籍、电子书、期刊及杂志\n个人手机、电脑或平板电脑\n本人名下的家用网络费及自我提升课程",
-        "notAllowed": "用于生意或转售的设备\n串流应用（Netflix、Spotify）及游戏\n手机壳、配件、维修或保修"
+        "allowed": "书籍、电子书、期刊、杂志及报纸\n个人手机、电脑或平板\n本人名下的网络费用及自我提升课程",
+        "notAllowed": "用于业务的设备\n流媒体应用（Netflix、Spotify）及游戏\n配件、维修或延长保修"
       },
       "lifestyle_2027": {
         "allowed": "书籍、个人手机、电脑或平板及家用网络\n本人名下的 AI 应用订阅\n持牌收容所领养宠物、兽医疫苗及结扎",
         "notAllowed": "商用设备、配件或维修\n串流及娱乐订阅\n宠物食品、美容、玩具或向繁殖商购买宠物"
       },
       "sports": {
-        "allowed": "运动器材、健身房会员及体育培训\n球场或运动设施租金\n持牌比赛报名费（本人及家人）",
-        "notAllowed": "休闲运动服、泳衣或日常休闲鞋\n机动运动、电竞或社交俱乐部餐饮\n无牌照的趣味跑或活动"
+        "allowed": "运动器材、健身房会籍及运动训练\n场地或运动设施租用\n认可比赛报名费（本人及家人）",
+        "notAllowed": "运动服、泳衣或日常运动鞋\n电动两轮自行车（e-bike）\n非认可的趣味跑或活动"
       },
       "sports_shoes": {
         "allowed": "跑鞋、球场鞋及专用运动鞋\n供本人、配偶或子女使用",
@@ -8734,8 +8734,8 @@ export const TAX_COPY: Record<
         "notAllowed": "商用或营业用途的电动车充电器及闭路电视\n太阳能板、冷气机或普通家电"
       },
       "home_loan_interest": {
-        "allowed": "首套住房贷款利息（2025-2027 年签署买卖合约）\n自住该房产的马来西亚公民（连续 3 年）",
-        "notAllowed": "贷款本金偿还、印花税或律师费\n第二套房产、投资房产或出租房屋"
+        "allowed": "首套住房贷款利息（2025-2027 年签署 SPA）\n自首次支付利息的年份起连续 3 年",
+        "notAllowed": "贷款本金偿还、印花税或律师费\n第二套房产，或出租赚取收入的房屋"
       },
       "business_income": {
         "allowed": "销售额、自由职业发票、咨询费及佣金\n当年赚取的所有生意总营收",
@@ -8770,16 +8770,16 @@ export const TAX_COPY: Record<
         "notAllowed": "非居民或仅有被动收入（租金、利息）\n超过实际净劳动收入的金额"
       },
       "sg_spouse": {
-        "allowed": "与你同住或由你供养的合法配偶\n配偶年收入不超过 S$8,000",
-        "notAllowed": "当年收入超过 S$8,000 的配偶\n非婚同居伴侣或前配偶"
+        "allowed": "与你同住或由你供养的合法配偶\n配偶上一年收入为 S$8,000 或以下",
+        "notAllowed": "收入超过 S$8,000 的配偶（含海外收入）\n已离异的配偶，即使你支付赡养费"
       },
       "sg_spouse_disabled": {
-        "allowed": "身体或精神残障的合法配偶\n不受配偶收入上限限制",
-        "notAllowed": "未婚伴侣或同时申报普通配偶减免"
+        "allowed": "有身体或精神残障的合法配偶\n不设配偶收入上限",
+        "notAllowed": "已离异的配偶或未婚伴侣\n同时申报一般配偶减免"
       },
       "sg_children": {
-        "allowed": "16 岁以下或全职就学的未婚子女（收入 ≤ S$8,000）\n未婚残障子女享更高的 S$7,500 额度",
-        "notAllowed": "已婚子女或收入超过 S$8,000 的在职子女\n与 WMCR 合计超过每名子女 S$50,000"
+        "allowed": "未婚且未满 16 岁或全日制就读的子女（收入 ≤ S$8,000）\n未婚残障子女：S$7,500，不限年龄或收入",
+        "notAllowed": "已婚子女，或收入超过 S$8,000 的合资格子女\n与 WMCR 合计每名子女超过 S$50,000"
       },
       "sg_wmcr": {
         "allowed": "已婚、离婚或丧偶的在职母亲\n2024 年起出生的新加坡公民子女固定 S$8k / S$10k / S$12k",
@@ -8798,16 +8798,16 @@ export const TAX_COPY: Record<
         "notAllowed": "看护者住在海外或收入超过 S$8,000\n申报超过一位看护者或非新加坡公民子女"
       },
       "sg_parents": {
-        "allowed": "供养最多 2 位住在新加坡的父母或祖父母\n55 岁+ 且收入 ≤ S$8,000（或残障；未同住须花费 ≥ S$2k）",
-        "notAllowed": "超过 2 位受养人或住在海外的父母\n未经分摊而重复申报同一位父母"
+        "allowed": "供养最多 2 位住在新加坡的父母或祖父母\n55 岁以上且收入 S$8,000 或以下，或残障（无年龄及收入限制）\n与你同住，或你为其花费 S$2,000 以上",
+        "notAllowed": "超过 2 位受养人，或住在海外的父母\n未协议分摊而共同申报同一位父母"
       },
       "sg_disabled_siblings": {
-        "allowed": "供养住在新加坡的残障兄弟姐妹或配偶兄弟姐妹\n若未同住，须花费至少 S$2,000 供养",
-        "notAllowed": "住在新加坡境外的兄弟姐妹\n已有其他家庭成员申报过的受养人"
+        "allowed": "供养住在新加坡的残障兄弟姐妹或姻亲兄弟姐妹\n若未同住，须至少花费 S$2,000",
+        "notAllowed": "住在新加坡境外的兄弟姐妹\n已有他人为其申报其他减免的兄弟姐妹"
       },
       "sg_nsman": {
         "allowed": "根据 MINDEF、SPF 或 SCDF 记录自动核发\nS$1,500-S$5,000（本人）或 S$750（新加坡公民妻子/父母）",
-        "notAllowed": "将战备军人本人与战备军人妻子或父母减免叠加\n非新加坡公民的妻子或父母"
+        "notAllowed": "同时申报战备军人妻子及父母减免（仅适用较高者）\n非新加坡公民的妻子或父母"
       },
       "sg_cpf_employee": {
         "allowed": "普通工资与额外工资的强制性雇员 CPF\n上限为每年 S$102,000 薪金顶限（通过 AIS 自动纳入）",
@@ -8830,12 +8830,12 @@ export const TAX_COPY: Record<
         "notAllowed": "12 月 31 日之后缴付的供款\n在 SRS 内购买的投资产品（仅现金存入计入）"
       },
       "sg_life_insurance": {
-        "allowed": "本人或配偶的人寿保险保费\n仅限强制 CPF 供款低于 S$5,000 时适用",
-        "notAllowed": "强制 CPF 供款达 S$5,000 及以上者\n纯医疗、旅游或意外保单"
+        "allowed": "为本人或配偶投保的人寿保险保费\n仅限强制性 CPF 缴款低于 S$5,000 时",
+        "notAllowed": "强制性 CPF 缴款达 S$5,000 以上者\n为子女投保的保单，或仅限医疗或旅游的保障"
       },
       "sg_employment_expense": {
-        "allowed": "完全且专门因工作而产生、未获报销的开销\n强制性专业团体年费及居家办公额外水电费",
-        "notAllowed": "上下班通勤、膳食、工作服或工会会费\n设备购置安装费或雇主已报销的开销"
+        "allowed": "完全且专为工作而支付、未获报销的费用\n强制性专业团体会费及额外在家办公水电费",
+        "notAllowed": "通勤、餐费、工作服装或工会费\n笔记本电脑、手机或其他设备，以及已报销的费用"
       },
       "sg_rental_expense": {
         "allowed": "IRAS 15% 推定开销加实际房贷利息\n或实际产业税、火险、维修、中介费及房贷利息",
@@ -8859,12 +8859,12 @@ export const TAX_COPY: Record<
       "sg_adjustments": "捐款与回扣"
     },
     "sectionNotes": {
-      "spending": "保留收据：点选任一减免项，查看哪些可申报、哪些不可。",
-      "statements": "使用年度结单或薪资单：无需收据。",
+      "spending": "保留收据。点选任一减免项，查看哪些可申报、哪些不可。",
+      "statements": "使用年度结单或薪资单。无需收据。",
       "business": "保留发票和收据；私人及资本性开支不计入。",
-      "adjustments": "需正式收据：可减少应课税收入或直接抵扣税款。",
+      "adjustments": "需要正式收据。可减少应课税收入或税款。",
       "sg_adjustments": "认可 IPC 捐款（250% 扣税）及家长税务回扣。",
-      "automatic": "根据你的档案答案自动计入：无需额外添加。"
+      "automatic": "根据你的档案答案自动计入。无需添加。"
     },
     "groups": {
       "medical": "医疗",
@@ -8875,8 +8875,8 @@ export const TAX_COPY: Record<
     },
     "groupNotes": {
       "medical": {
-        "allowed": "严重疾病及生育治疗\nNPRA 注册疫苗及牙科治疗\n全面体检、心理健康及儿童学习障碍治疗",
-        "notAllowed": "美容疗程或牙齿美白\n因小感冒等轻微病症的普通诊所看诊\n非处方保健品或维他命"
+        "allowed": "严重疾病及生育治疗（已婚夫妇）\nNPRA 注册疫苗及牙科治疗\n全面体检、心理健康及儿童学习障碍治疗",
+        "notAllowed": "美容疗程\n因轻微感冒的普通诊所看诊\n非处方保健品或维他命"
       },
       "epf_life": {
         "allowed": "强制及自愿 EPF 公积金供款\n人寿保险或家庭 takaful 保费\n计入寿险上限内的自愿 EPF 增存",
@@ -8887,8 +8887,8 @@ export const TAX_COPY: Record<
         "notAllowed": "非认可院校或兴趣班社团\n书籍、手提电脑或考试交通费\n雇主已报销的课程费"
       },
       "sports": {
-        "allowed": "运动器材、健身房会员及教练培训\n球场或体育设施租金\n持牌赛事报名费（本人及家人）",
-        "notAllowed": "休闲运动服或日常穿着\n机动运动、电竞或俱乐部餐饮\n无牌照的社交康乐活动"
+        "allowed": "运动器材、健身房会籍及教练课程\n场地或运动设施租用\n认可比赛报名费（本人及家人）",
+        "notAllowed": "运动服饰或日常服装\n电动两轮自行车（e-bike）\n非认可的联谊活动"
       },
       "parents": {
         "allowed": "父母在马来西亚的医疗及牙科费用\n看护、老人院及特殊需求费用\n全面体检及疫苗接种",

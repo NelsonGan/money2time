@@ -3539,12 +3539,12 @@ const en = {
       sg_adjustments: 'Donations & rebates',
     },
     section_note: {
-      spending: 'Keep receipts: tap a relief to see what counts and what doesn’t.',
-      statements: 'Use your annual statements or payslips: no receipt needed.',
+      spending: 'Keep receipts. Tap a relief to see what counts and what doesn’t.',
+      statements: 'Use your annual statements or payslips. No receipt needed.',
       business: 'Keep invoices and receipts; private and capital spending don’t count.',
-      adjustments: 'Official receipts required: reduces chargeable income or tax.',
+      adjustments: 'Needs an official receipt. Reduces your chargeable income or tax.',
       sg_adjustments: 'Approved IPC donations (250% deduction) and Parenthood Tax Rebate.',
-      automatic: 'Applied from your profile answers: nothing to add.',
+      automatic: 'Applied from your profile answers. Nothing to add.',
     },
     automatic_badge: 'Automatic',
     full_badge: 'Full',
@@ -3873,9 +3873,9 @@ const en = {
         title: 'Medical',
         info: 'These medical reliefs share one {{cap}} limit. Each also has its own limit inside it.',
         allowed:
-          'Serious illness & fertility treatment\nNPRA-registered vaccinations & dental care\nFull check-ups, mental health & child learning disability',
+          'Serious illness & fertility treatment (married couples)\nNPRA-registered vaccinations & dental care\nFull check-ups, mental health & child learning disability',
         not_allowed:
-          'Cosmetic procedures or teeth whitening\nRoutine clinic visits for minor colds\nOver-the-counter supplements or vitamins',
+          'Cosmetic procedures\nRoutine clinic visits for minor colds\nOver-the-counter supplements or vitamins',
       },
       epf_life: {
         title: 'EPF & life insurance',
@@ -3899,7 +3899,7 @@ const en = {
         allowed:
           'Sports gear, gym memberships & coaching\nCourt or sports facility rentals\nLicensed competition entry fees (self & family)',
         not_allowed:
-          'Casual sportswear or everyday attire\nMotorised sports, e-sports or club dining\nNon-licensed social events',
+          'Sportswear or everyday attire\nMotorised two-wheel bicycles (e-bikes)\nNon-licensed social events',
       },
       parents: {
         title: 'Parents',
@@ -3929,7 +3929,7 @@ const en = {
         info: 'For a spouse with no income, or when you file jointly. Not if your spouse earned over RM4,000 abroad (unless your spouse is disabled).',
         allowed: 'Legally married spouse with no income\nSpouse when filing under joint assessment',
         not_allowed:
-          'Spouse earning over RM4,000 abroad (unless disabled)\nUnmarried partners or separate working spouse',
+          'Spouse earning over RM4,000 abroad (unless disabled)\nUnmarried partners, or a spouse with income assessed separately',
       },
       alimony: {
         title: 'Alimony to former wife',
@@ -4002,9 +4002,9 @@ const en = {
         info: 'Contributions to a voluntary PERKESO LINDUNG scheme, on top of SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Voluntary PERKESO LINDUNG 24 Jam contributions\nVoluntary LINDUNG Kendiri scheme contributions',
+          'Voluntary PERKESO LINDUNG 24 Jam contributions\nVoluntary LINDUNG Kendiri in non-mandatory sectors',
         not_allowed:
-          'Standard mandatory SOCSO (claim under SOCSO & EIS)\nPrivate personal accident policies',
+          'Mandatory SOCSO or LINDUNG Kendiri (claim under SOCSO & EIS)\nPrivate personal accident policies',
       },
       sspn: {
         title: 'SSPN savings',
@@ -4029,9 +4029,9 @@ const en = {
         info: 'Fertility treatment for you or your spouse. It shares the medical limit.',
         examples: 'IVF · IUI · Consultations',
         allowed:
-          'IVF, IUI and specialist fertility consultations\nTreatments for you or your legally married spouse',
+          'IVF, IUI and specialist fertility consultations\nTreatment for you or your spouse (married couples only)',
         not_allowed:
-          'Treatments for unmarried individuals\nUnproven supplements or non-medical remedies\nReimbursed medical costs',
+          'Treatment if you are unmarried\nUnproven supplements or non-medical remedies\nReimbursed medical costs',
       },
       vaccination: {
         title: 'Vaccination',
@@ -4047,9 +4047,9 @@ const en = {
         info: 'Dental exams and treatment by a registered dentist for you, your spouse or your child. It shares the medical limit.',
         examples: 'Check-up · Scaling · Fillings · Braces',
         allowed:
-          'Dental check-ups, scaling & polishing\nFillings, extractions, root canals & braces by a registered dentist',
+          'Dental check-ups, scaling & polishing\nFillings, extractions, root canals, dentures & braces by a registered dentist',
         not_allowed:
-          'Cosmetic whitening, veneers or aesthetic bonding\nToothbrushes, toothpaste or home dental kits',
+          'Toothbrushes, toothpaste or home dental kits\nAmounts reimbursed by insurance or your employer',
       },
       checkup: {
         title: 'Check-up & mental health',
@@ -4110,7 +4110,7 @@ const en = {
         info: 'Medical, dental, special needs and carer costs in Malaysia for parents or grandparents living here. Treatment needs a doctor’s certification; carer costs don’t.',
         examples: 'Treatment · Carer · Dental · Nursing home',
         allowed:
-          'Medical, dental & special-needs care in Malaysia (doctor-certified)\nCarer or nursing home costs (no doctor’s letter needed from YA2027)',
+          'Medical, dental & special-needs care in Malaysia (doctor-certified)\nCarer or nursing home costs with receipts (no doctor’s letter needed)',
         not_allowed:
           'Treatment or care outside Malaysia\nGeneral living expenses, allowances or supplements',
       },
@@ -4182,9 +4182,9 @@ const en = {
         info: 'For you, your spouse or your child: books and magazines, a computer, smartphone or tablet not used for business, internet bills in your name, and self-improvement courses you attend.',
         examples: 'Books · Phone & computer · Internet · Courses',
         allowed:
-          'Books, e-books, journals & magazines\nPersonal phone, computer or tablet\nHome internet bill in your name & self-improvement courses',
+          'Books, e-books, journals, magazines & newspapers\nPersonal phone, computer or tablet\nInternet bill in your name & self-improvement courses',
         not_allowed:
-          'Devices used for business or resale\nStreaming apps (Netflix, Spotify) & gaming\nPhone cases, accessories, repairs or warranties',
+          'Devices used for business\nStreaming apps (Netflix, Spotify) & gaming\nAccessories, repairs or extended warranties',
       },
       lifestyle_2027: {
         title: 'Lifestyle',
@@ -4202,7 +4202,7 @@ const en = {
         allowed:
           'Sports equipment, gym memberships & sports training\nCourt or sports facility rentals\nEntry fees for licensed competitions (self & family)',
         not_allowed:
-          'Casual sportswear, swimwear or everyday sneakers\nMotorised sports, e-sports or social club dining\nNon-licensed fun runs or events',
+          'Sportswear, swimwear or everyday sneakers\nMotorised two-wheel bicycles (e-bikes)\nNon-licensed fun runs or events',
       },
       sports_shoes: {
         title: 'Sports shoes',
@@ -4245,9 +4245,9 @@ const en = {
         info: 'For Malaysian citizens: interest on the loan for your first home, bought on an agreement signed in 2025 to 2027. Not if you rent it out. Use your bank’s loan statement.',
         examples: 'Loan statement',
         allowed:
-          'Housing loan interest on your first home (SPA signed 2025-2027)\nMalaysian citizens living in the property (3 consecutive years)',
+          'Interest on your first home loan (SPA signed 2025-2027)\nFor 3 years in a row from the first year you pay interest',
         not_allowed:
-          'Loan principal repayments, stamp duty or legal fees\nSecond homes, investment properties or rented-out homes',
+          'Loan principal repayments, stamp duty or legal fees\nSecond homes, or a home rented out for income',
       },
       business_income: {
         title: 'Business income',
@@ -4323,24 +4323,25 @@ const en = {
         title: 'Spouse',
         info: 'For supporting a legally married spouse whose annual income did not exceed S$8,000.',
         allowed:
-          'Legally married spouse living with or supported by you\nSpouse’s annual income of S$8,000 or less',
+          'Legally married spouse living with or supported by you\nSpouse’s previous-year income of S$8,000 or less',
         not_allowed:
-          'Spouse earning over S$8,000 in the year\nCommon-law partners or former spouses',
+          'Spouse earning over S$8,000, foreign income included\nDivorced spouses, even if you pay alimony',
       },
       sg_spouse_disabled: {
         title: 'Spouse (disability)',
         info: 'For supporting a physically or mentally disabled spouse. No income limit applies.',
         allowed:
           'Legally married spouse with a physical or mental disability\nNo spouse income limit applies',
-        not_allowed: 'Unmarried partners or claiming regular spouse relief too',
+        not_allowed:
+          'Divorced spouses or unmarried partners\nClaiming regular Spouse Relief as well',
       },
       sg_children: {
         title: 'Qualifying & disabled children',
         info: 'S$4,000 per qualifying child (unmarried, under 16 or studying full-time, income S$8,000 or less) and S$7,500 per disabled child. May be shared with your spouse.',
         allowed:
-          'Unmarried child under 16 or studying full-time (income ≤ S$8,000)\nHigher S$7,500 tier for an unmarried disabled child',
+          'Unmarried child under 16 or studying full-time (income ≤ S$8,000)\nUnmarried disabled child: S$7,500, no age or income limit',
         not_allowed:
-          'Married children or working children earning over S$8,000\nExceeding S$50,000 per child combined with WMCR',
+          'Married children, or a qualifying child earning over S$8,000\nOver S$50,000 per child together with WMCR',
       },
       sg_wmcr: {
         title: 'Working mother’s child relief',
@@ -4378,9 +4379,9 @@ const en = {
         title: 'Parent relief',
         info: 'For supporting up to 2 eligible parents, parents-in-law, grandparents or grandparents-in-law living in Singapore (S$9,000 / S$5,500, or S$14,000 / S$10,000 if disabled).',
         allowed:
-          'Supporting up to 2 parents or grandparents living in Singapore\nAged 55+ with income ≤ S$8,000 (or disabled; spend ≥ S$2k if not staying)',
+          'Up to 2 parents or grandparents living in Singapore\nAged 55+ earning S$8,000 or less, or disabled (no age or income test)\nLiving with you, or you spent S$2,000+ on them',
         not_allowed:
-          'More than 2 dependants or parents living overseas\nClaiming the same parent twice without sharing',
+          'More than 2 dependants, or parents living overseas\nSharing a parent without agreeing on the split',
       },
       sg_disabled_siblings: {
         title: 'Sibling relief (disability)',
@@ -4388,7 +4389,7 @@ const en = {
         allowed:
           'Supporting a disabled sibling or sibling-in-law living in Singapore\nMust spend at least S$2,000 if they do not live with you',
         not_allowed:
-          'Siblings living outside Singapore\nClaiming when another family member already claimed them',
+          'Siblings living outside Singapore\nA sibling someone else already claims another relief for',
       },
       sg_nsman: {
         title: 'NSman relief',
@@ -4396,7 +4397,7 @@ const en = {
         allowed:
           'Automatically granted from MINDEF, SPF or SCDF records\nS$1,500-S$5,000 (Self) or S$750 (SC Wife/Parent)',
         not_allowed:
-          'Stacking NSman Self with NSman Wife or Parent relief\nNon-Singapore Citizen wives or parents',
+          'Both NSman Wife and Parent relief (only the higher applies)\nNon-Singapore Citizen wives or parents',
       },
       sg_cpf_employee: {
         title: 'CPF (employee)',
@@ -4450,7 +4451,7 @@ const en = {
         allowed:
           'Life insurance premiums on yourself or your spouse\nOnly when your compulsory CPF is under S$5,000',
         not_allowed:
-          'Anyone with S$5,000+ in compulsory CPF contributions\nMedical, travel or accident-only policies',
+          'Anyone with S$5,000+ in compulsory CPF contributions\nPolicies on your child, or medical or travel-only cover',
       },
       sg_employment_expense: {
         title: 'Employment expenses',
@@ -4459,7 +4460,7 @@ const en = {
         allowed:
           'Unreimbursed costs wholly & exclusively for work\nMandatory professional body fees & extra WFH utilities',
         not_allowed:
-          'Commuting to work, meals, work attire or union fees\nEquipment setup costs or employer-reimbursed expenses',
+          'Commuting, meals, work attire or union fees\nLaptops, phones or other equipment, and reimbursed costs',
       },
       sg_rental_expense: {
         title: 'Rental expenses',

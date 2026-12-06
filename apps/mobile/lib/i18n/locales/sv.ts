@@ -3554,12 +3554,12 @@ const sv = {
       sg_adjustments: 'Gåvor och skattereduktioner',
     },
     section_note: {
-      spending: 'Spara kvitton: tryck på ett avdrag för att se vad som räknas och inte.',
-      statements: 'Använd dina årsbesked eller lönebesked: inget kvitto behövs.',
+      spending: 'Spara kvitton. Tryck på ett avdrag för att se vad som räknas och inte.',
+      statements: 'Använd dina årsbesked eller lönebesked. Inget kvitto behövs.',
       business: 'Spara fakturor och kvitton; privata utgifter och kapitalutgifter räknas inte.',
-      adjustments: 'Officiella kvitton krävs: minskar beskattningsbar inkomst eller skatt.',
+      adjustments: 'Officiellt kvitto krävs. Minskar beskattningsbar inkomst eller skatt.',
       sg_adjustments: 'Godkända IPC-donationer (250% avdrag) och Parenthood Tax Rebate (PTR).',
-      automatic: 'Tillämpas utifrån dina profilsvar: inget att lägga till.',
+      automatic: 'Tillämpas utifrån dina profilsvar. Inget att lägga till.',
     },
     automatic_badge: 'Automatiskt',
     full_badge: 'Fullt',
@@ -3891,9 +3891,9 @@ const sv = {
         title: 'Medicinskt',
         info: 'Dessa medicinska avdrag delar en gräns på {{cap}}. Varje avdrag har också en egen gräns inom den.',
         allowed:
-          'Allvarlig sjukdom och fertilitetsbehandling\nNPRA-registrerade vaccin och tandvård\nFullständiga hälsokontroller, psykisk hälsa och barns inlärningssvårigheter',
+          'Allvarlig sjukdom & fertilitetsbehandling (gifta par)\nNPRA-registrerade vaccinationer & tandvård\nFullständiga hälsokontroller, psykisk hälsa & inlärningssvårigheter hos barn',
         not_allowed:
-          'Kosmetiska ingrepp eller tandblekning\nRutinmässiga läkarbesök för lättare förkylningar\nReceptfria kosttillskott eller vitaminer',
+          'Kosmetiska ingrepp\nVanliga vårdbesök vid lindriga förkylningar\nReceptfria kosttillskott eller vitaminer',
       },
       epf_life: {
         title: 'EPF och livförsäkring',
@@ -3915,9 +3915,9 @@ const sv = {
         title: 'Sport',
         info: 'Sportutgifter delar en gräns på {{cap}}.',
         allowed:
-          'Sportutrustning, gymmedlemskap och träning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)',
+          'Sportutrustning, gymmedlemskap & coachning\nHyra av banor eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (dig själv & familj)',
         not_allowed:
-          'Vardagliga träningskläder eller vardagsplagg\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade sociala evenemang',
+          'Sportkläder eller vardagskläder\nMotordrivna tvåhjulingar (elcyklar)\nEvenemang utan licens',
       },
       parents: {
         title: 'Föräldrar',
@@ -3948,7 +3948,7 @@ const sv = {
         info: 'För en make/maka utan inkomst, eller när ni deklarerar gemensamt. Inte om din make/maka tjänade över RM4,000 utomlands (om inte din make/maka har en funktionsnedsättning).',
         allowed: 'Lagligt gift make/maka utan inkomst\nMake/maka vid gemensam beskattning',
         not_allowed:
-          'Make/maka med över RM4,000 i utlandsinkomst (om inte funktionsnedsatt)\nOgifta partner eller separat taxerad arbetande make/maka',
+          'Make/maka med över RM4,000 i utlandsinkomst (om inte funktionsnedsatt)\nOgifta partner, eller make/maka med separat beskattad inkomst',
       },
       alimony: {
         title: 'Underhåll till tidigare fru',
@@ -4022,9 +4022,9 @@ const sv = {
         info: 'Inbetalningar till en frivillig PERKESO LINDUNG-plan, utöver SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Frivilliga PERKESO LINDUNG 24 Jam-inbetalningar\nFrivilliga inbetalningar till LINDUNG Kendiri',
+          'Frivilliga PERKESO LINDUNG 24 Jam-avgifter\nFrivillig LINDUNG Kendiri i icke-obligatoriska sektorer',
         not_allowed:
-          'Vanlig obligatorisk SOCSO (ange under SOCSO och EIS)\nPrivata olycksfallsförsäkringar',
+          'Obligatorisk SOCSO eller LINDUNG Kendiri (yrka under SOCSO & EIS)\nPrivata olycksfallsförsäkringar',
       },
       sspn: {
         title: 'SSPN-sparande',
@@ -4049,9 +4049,9 @@ const sv = {
         info: 'Fertilitetsbehandling för dig eller din make/maka. Delar den medicinska gränsen.',
         examples: 'IVF · IUI · Konsultationer',
         allowed:
-          'IVF, IUI och specialistkonsultationer för fertilitet\nBehandlingar för dig eller din lagligt gifta make/maka',
+          'IVF, IUI och fertilitetsrådgivning hos specialist\nBehandling för dig eller din make/maka (endast gifta par)',
         not_allowed:
-          'Behandlingar för ogifta personer\nObevisade kosttillskott eller icke-medicinska kurer\nErsatta vårdkostnader',
+          'Behandling om du är ogift\nObevisade kosttillskott eller icke-medicinska botemedel\nErsatta sjukvårdskostnader',
       },
       vaccination: {
         title: 'Vaccination',
@@ -4067,9 +4067,9 @@ const sv = {
         info: 'Tandundersökningar och behandling hos en registrerad tandläkare för dig, din make/maka eller ditt barn. Delar den medicinska gränsen.',
         examples: 'Kontroll · Tandsten · Fyllningar · Tandställning',
         allowed:
-          'Tandkontroller, tandstensborttagning och polering\nLagningar, utdragningar, rotfyllningar och tandställning hos legitimerad tandläkare',
+          'Tandundersökningar, tandstensborttagning & polering\nFyllningar, extraktioner, rotbehandlingar, tandproteser & tandställning hos registrerad tandläkare',
         not_allowed:
-          'Kosmetisk tandblekning, skalfasader eller estetisk bonding\nTandborstar, tandkräm eller tandvårdskit för hemmabruk',
+          'Tandborstar, tandkräm eller tandvårdskit för hemmet\nBelopp som ersatts av försäkring eller arbetsgivare',
       },
       checkup: {
         title: 'Hälsokontroll och psykisk hälsa',
@@ -4130,7 +4130,7 @@ const sv = {
         info: 'Kostnader för sjukvård, tandvård, särskilda behov och vårdare i Malaysia för föräldrar eller far- och morföräldrar som bor här. Behandling kräver läkarintyg, vårdare gör det inte.',
         examples: 'Behandling · Vårdare · Tandvård · Vårdhem',
         allowed:
-          'Sjukvård, tandvård och vård för särskilda behov i Malaysia (läkarintygad)\nKostnader för vårdare eller äldreboende (inget läkarintyg krävs från YA2027)',
+          'Sjukvård, tandvård och vård för särskilda behov i Malaysia (läkarintygad)\nKostnader för vårdare eller äldreboende med kvitton (inget läkarintyg krävs)',
         not_allowed:
           'Behandling eller vård utanför Malaysia\nAllmänna levnadskostnader, understöd eller kosttillskott',
       },
@@ -4202,9 +4202,9 @@ const sv = {
         info: 'För dig, din make/maka eller ditt barn: böcker och tidskrifter, en dator, smartphone eller surfplatta som inte används i företaget, internetavgifter i ditt namn och kurser för personlig utveckling som du går.',
         examples: 'Böcker · Telefon och dator · Internet · Kurser',
         allowed:
-          'Böcker, e-böcker, tidskrifter och magasin\nPrivat telefon, dator eller surfplatta\nHemma-internet i ditt namn samt självutvecklingskurser',
+          'Böcker, e-böcker, tidskrifter, magasin & tidningar\nPrivat telefon, dator eller surfplatta\nInternetfaktura i ditt namn & kurser för självutveckling',
         not_allowed:
-          'Enheter för företag eller vidareförsäljning\nStreamingtjänster (Netflix, Spotify) och spel\nMobilskal, tillbehör, reparationer eller garantier',
+          'Enheter som används i näringsverksamhet\nStreamingappar (Netflix, Spotify) & spel\nTillbehör, reparationer eller förlängd garanti',
       },
       lifestyle_2027: {
         title: 'Livsstil',
@@ -4220,9 +4220,9 @@ const sv = {
         info: 'Sportutrustning, hyra av banor eller anläggningar, anmälningsavgifter till licensierade tävlingar, gymkort och träning, för dig och din familj.',
         examples: 'Gym · Banhyra · Utrustning · Loppavgift',
         allowed:
-          'Sportutrustning, gymmedlemskap och idrottsträning\nHyra av planer eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (själv och familj)',
+          'Sportutrustning, gymmedlemskap & sportträning\nHyra av banor eller idrottsanläggningar\nAnmälningsavgifter till licensierade tävlingar (dig själv & familj)',
         not_allowed:
-          'Vardagliga träningskläder, badkläder eller vardagssneakers\nMotorsport, e-sport eller restaurangbesök på klubb\nIcke licensierade motionslopp eller evenemang',
+          'Sportkläder, badkläder eller vardagssneakers\nMotordrivna tvåhjulingar (elcyklar)\nMotionslopp eller evenemang utan licens',
       },
       sports_shoes: {
         title: 'Sportskor',
@@ -4265,9 +4265,9 @@ const sv = {
         info: 'För malaysiska medborgare: ränta på lånet för din första bostad, köpt enligt ett avtal som skrevs under 2025 till 2027. Inte om du hyr ut den. Använd bankens låneutdrag.',
         examples: 'Låneutdrag',
         allowed:
-          'Bolåneränta för din första bostad (köpeavtal/SPA signerat 2025-2027)\nMalaysiska medborgare som bor i bostaden (3 år i rad)',
+          'Ränta på ditt första bolån (SPA undertecknat 2025-2027)\n3 år i följd från det första året du betalar ränta',
         not_allowed:
-          'Amortering, stämpelskatt eller juridiska avgifter\nAndra bostäder, investeringsfastigheter eller uthyrda bostäder',
+          'Amorteringar, stämpelskatt eller juridiska avgifter\nAndra bostäder, eller en bostad som hyrs ut för inkomst',
       },
       business_income: {
         title: 'Företagsinkomst',
@@ -4344,23 +4344,25 @@ const sv = {
         title: 'Make/maka',
         info: 'För att försörja en lagligt gift make/maka vars årsinkomst inte översteg S$8,000.',
         allowed:
-          'Lagligt gift make/maka som bor med dig eller försörjs av dig\nMake/makas årsinkomst på högst S$8,000',
-        not_allowed: 'Make/maka som tjänar över S$8,000 under året\nSambo eller tidigare make/maka',
+          'Lagligt gift make/maka som bor med dig eller försörjs av dig\nMake/makas inkomst förra året på högst S$8,000',
+        not_allowed:
+          'Make/maka med över S$8,000 i inkomst, inklusive utlandsinkomst\nSkilda makar, även om du betalar underhåll',
       },
       sg_spouse_disabled: {
         title: 'Make/maka (funktionsnedsättning)',
         info: 'För att försörja en make/maka med fysisk eller psykisk funktionsnedsättning. Ingen inkomstgräns gäller.',
         allowed:
-          'Lagligt gift make/maka med fysisk eller psykisk funktionsnedsättning\nIngen inkomstgräns för make/maka gäller',
-        not_allowed: 'Ogifta partner eller att även begära vanligt make/maka-avdrag',
+          'Lagligt gift make/maka med fysisk eller psykisk funktionsnedsättning\nIngen inkomstgräns för make/maka',
+        not_allowed:
+          'Skilda makar eller ogifta partner\nSamtidigt yrkande på vanligt Spouse Relief',
       },
       sg_children: {
         title: 'Berättigande och funktionsnedsatta barn',
         info: 'S$4,000 per berättigande barn (ogift, under 16 eller heltidsstuderande, inkomst S$8,000 eller mindre) och S$7,500 per barn med funktionsnedsättning. Kan delas med din make/maka.',
         allowed:
-          'Ogift barn under 16 eller som studerar heltid (inkomst ≤ S$8,000)\nHögre nivå på S$7,500 för ogift barn med funktionsnedsättning',
+          'Ogift barn under 16 eller som studerar heltid (inkomst ≤ S$8,000)\nOgift barn med funktionsnedsättning: S$7,500, ingen ålders- eller inkomstgräns',
         not_allowed:
-          'Gifta barn eller arbetande barn med inkomst över S$8,000\nAtt överstiga S$50,000 per barn tillsammans med WMCR',
+          'Gifta barn, eller ett kvalificerat barn med inkomst över S$8,000\nÖver S$50,000 per barn tillsammans med WMCR',
       },
       sg_wmcr: {
         title: 'Yrkesarbetande mammas barnavdrag',
@@ -4398,9 +4400,9 @@ const sv = {
         title: 'Föräldraavdrag',
         info: 'För att försörja upp till 2 berättigade föräldrar, svärföräldrar eller far-/morföräldrar bosatta i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 vid funktionsnedsättning).',
         allowed:
-          'Försörjer upp till 2 föräldrar eller mor-/farföräldrar bosatta i Singapore\n55+ med inkomst ≤ S$8,000 (eller funktionsnedsatt; minst S$2k i stöd vid separat boende)',
+          'Upp till 2 föräldrar eller mor-/farföräldrar bosatta i Singapore\nÅlder 55+ med inkomst på högst S$8,000, eller funktionsnedsatt (inget ålders- eller inkomsttest)\nBor med dig, eller du lade S$2,000+ på dem',
         not_allowed:
-          'Fler än 2 anhöriga eller föräldrar bosatta utomlands\nAtt dra av för samma förälder dubbelt utan fördelning',
+          'Fler än 2 anhöriga, eller föräldrar bosatta utomlands\nAtt dela en förälder utan överenskommelse om fördelningen',
       },
       sg_disabled_siblings: {
         title: 'Syskonavdrag (funktionsnedsättning)',
@@ -4408,7 +4410,7 @@ const sv = {
         allowed:
           'Försörjer ett funktionsnedsatt syskon eller svåger/svägerska bosatt i Singapore\nMåste ge minst S$2,000 i stöd om personen inte bor med dig',
         not_allowed:
-          'Syskon bosatta utanför Singapore\nAvdrag om en annan familjemedlem redan gjort avdrag för personen',
+          'Syskon bosatta utanför Singapore\nSyskon som någon annan redan yrkar ett annat avdrag för',
       },
       sg_nsman: {
         title: 'NSman-avdrag',
@@ -4416,7 +4418,7 @@ const sv = {
         allowed:
           'Beviljas automatiskt från MINDEF-, SPF- eller SCDF-register\nS$1,500-S$5,000 (själv) eller S$750 (fru/förälder med singaporianskt medborgarskap)',
         not_allowed:
-          'Kombinera NSman (själv) med NSman-avdrag för fru eller förälder\nFru eller föräldrar utan singaporianskt medborgarskap',
+          'NSman-avdrag för fru och förälder samtidigt (bara det högsta gäller)\nFru eller föräldrar utan singaporianskt medborgarskap',
       },
       sg_cpf_employee: {
         title: 'CPF (anställd)',
@@ -4470,7 +4472,7 @@ const sv = {
         allowed:
           'Livförsäkringspremier för dig själv eller din make/maka\nEndast när din obligatoriska CPF är under S$5,000',
         not_allowed:
-          'Alla med S$5,000+ i obligatoriska CPF-inbetalningar\nEnbart sjukvårds-, rese- eller olycksfallsförsäkringar',
+          'Alla med S$5,000+ i obligatoriska CPF-avgifter\nFörsäkringar för ditt barn, eller enbart sjukvårds- eller reseskydd',
       },
       sg_employment_expense: {
         title: 'Utgifter i tjänsten',
@@ -4479,7 +4481,7 @@ const sv = {
         allowed:
           'Oersatta kostnader helt och uteslutande för arbetet\nObligatoriska avgifter till yrkesförbund och extra hemkontorskostnader',
         not_allowed:
-          'Pendling till jobbet, måltider, arbetskläder eller fackföreningsavgifter\nKostnader för utrustningsköp eller utgifter ersatta av arbetsgivaren',
+          'Pendling, måltider, arbetskläder eller fackavgifter\nBärbara datorer, telefoner eller annan utrustning, och ersatta kostnader',
       },
       sg_rental_expense: {
         title: 'Uthyrningsutgifter',

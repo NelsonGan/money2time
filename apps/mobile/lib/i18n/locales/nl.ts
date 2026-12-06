@@ -3589,12 +3589,12 @@ const nl = {
       sg_adjustments: 'Giften en kortingen',
     },
     section_note: {
-      spending: 'Bewaar bonnen: tik op een aftrekpost om te zien wat wel en niet telt.',
-      statements: 'Gebruik je jaaropgaven of loonstroken: geen bon nodig.',
+      spending: 'Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.',
+      statements: 'Gebruik je jaaropgaven of loonstroken. Geen bon nodig.',
       business: 'Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.',
-      adjustments: 'Officiële kwitanties vereist: verlaagt je belastbaar inkomen of belasting.',
+      adjustments: 'Officiële kwitantie nodig. Verlaagt je belastbaar inkomen of belasting.',
       sg_adjustments: 'Erkende IPC-donaties (250% aftrek) en Parenthood Tax Rebate (PTR).',
-      automatic: 'Toegepast op basis van je profielantwoorden: niets toe te voegen.',
+      automatic: 'Toegepast op basis van je profielantwoorden. Niets toe te voegen.',
     },
     automatic_badge: 'Automatisch',
     full_badge: 'Vol',
@@ -3927,9 +3927,9 @@ const nl = {
         title: 'Medisch',
         info: 'Deze medische aftrekposten delen één limiet van {{cap}}. Elk heeft daarbinnen ook een eigen limiet.',
         allowed:
-          'Ernstige ziekten & vruchtbaarheidsbehandelingen\nNPRA-geregistreerde vaccinaties & tandheelkunde\nVolledige check-ups, geestelijke gezondheid & leerstoornis bij kind',
+          'Ernstige ziekte & vruchtbaarheidsbehandeling (gehuwde stellen)\nNPRA-geregistreerde vaccinaties & tandheelkundige zorg\nVolledige check-ups, geestelijke gezondheid & leerstoornis van kinderen',
         not_allowed:
-          'Cosmetische ingrepen of tanden bleken\nGewone huisartsbezoeken voor lichte verkoudheden\nVrij verkrijgbare supplementen of vitamines',
+          'Cosmetische ingrepen\nReguliere kliniekbezoeken voor lichte verkoudheid\nSupplementen of vitamines zonder recept',
       },
       epf_life: {
         title: 'EPF en levensverzekering',
@@ -3951,9 +3951,9 @@ const nl = {
         title: 'Sport',
         info: 'Sportuitgaven delen één limiet van {{cap}}.',
         allowed:
-          'Sportuitrusting, sportschoolabonnementen & coaching\nHuur van sportvelden of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (zelf & gezin)',
+          'Sportuitrusting, sportschoolabonnementen & coaching\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)',
         not_allowed:
-          'Vrijetijdssportkleding of dagelijkse kleding\nGemotoriseerde sporten, e-sports of clubdiners\nNiet-erkende recreatieve evenementen',
+          'Sportkleding of dagelijkse kleding\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende sociale evenementen',
       },
       parents: {
         title: 'Ouders',
@@ -3984,7 +3984,7 @@ const nl = {
         allowed:
           'Wettelijk gehuwde echtgenoot zonder inkomen\nEchtgenoot bij gezamenlijke aangifte',
         not_allowed:
-          'Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners of apart werkende echtgenoot',
+          'Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners, of een echtgenoot met apart belast inkomen',
       },
       alimony: {
         title: 'Alimentatie aan ex-vrouw',
@@ -4057,9 +4057,9 @@ const nl = {
         info: 'Bijdragen aan een vrijwillige PERKESO LINDUNG-regeling, bovenop SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Vrijwillige bijdragen PERKESO LINDUNG 24 Jam\nVrijwillige bijdragen aan regeling LINDUNG Kendiri',
+          'Vrijwillige PERKESO LINDUNG 24 Jam-bijdragen\nVrijwillige LINDUNG Kendiri in niet-verplichte sectoren',
         not_allowed:
-          'Standaard verplichte SOCSO (claim onder SOCSO & EIS)\nParticuliere ongevallenverzekeringen',
+          'Verplichte SOCSO of LINDUNG Kendiri (claim onder SOCSO & EIS)\nPrivé-ongevallenverzekeringen',
       },
       sspn: {
         title: 'SSPN-sparen',
@@ -4084,9 +4084,9 @@ const nl = {
         info: 'Vruchtbaarheidsbehandeling voor jou of je partner. Deelt de medische limiet.',
         examples: 'IVF · IUI · Consulten',
         allowed:
-          'IVF, IUI en specialistische vruchtbaarheidsconsulten\nBehandelingen voor jou of je wettelijk gehuwde partner',
+          'IVF, IUI en vruchtbaarheidsconsulten bij specialisten\nBehandeling voor jou of je echtgenoot (alleen gehuwde stellen)',
         not_allowed:
-          'Behandelingen voor ongehuwde personen\nOnbewezen supplementen of niet-medische middelen\nVergoede medische kosten',
+          'Behandeling als je ongehuwd bent\nNiet-bewezen supplementen of niet-medische middelen\nVergoede medische kosten',
       },
       vaccination: {
         title: 'Vaccinatie',
@@ -4102,9 +4102,9 @@ const nl = {
         info: 'Gebitscontroles en behandelingen door een geregistreerde tandarts voor jou, je partner of je kind. Deelt de medische limiet.',
         examples: 'Controle · Gebitsreiniging · Vullingen · Beugel',
         allowed:
-          'Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen & beugels bij erkende tandarts',
+          'Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen, kunstgebitten & beugels door een geregistreerde tandarts',
         not_allowed:
-          'Cosmetisch bleken, facings of esthetische bonding\nTandenborstels, tandpasta of tandsets voor thuis',
+          'Tandenborstels, tandpasta of tandverzorgingssets voor thuis\nBedragen vergoed door verzekering of werkgever',
       },
       checkup: {
         title: 'Check-up en geestelijke gezondheid',
@@ -4165,7 +4165,7 @@ const nl = {
         info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen. Behandeling vraagt een verklaring van een arts; kosten van een verzorger niet.',
         examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
         allowed:
-          'Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten verzorger of verpleeghuis (vanaf YA2027 geen doktersbrief nodig)',
+          'Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten voor verzorger of verpleeghuis met bonnen (geen doktersbrief nodig)',
         not_allowed:
           'Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud, zakgeld of supplementen',
       },
@@ -4237,9 +4237,9 @@ const nl = {
         info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam en cursussen voor zelfontwikkeling die je volgt.',
         examples: 'Boeken · Telefoon en computer · Internet · Cursussen',
         allowed:
-          'Boeken, e-books, vakbladen & tijdschriften\nPersoonlijke telefoon, computer of tablet\nThuisinternet op jouw naam & zelfontwikkelingscursussen',
+          'Boeken, e-books, tijdschriften & kranten\nPersoonlijke telefoon, computer of tablet\nInternetrekening op jouw naam & cursussen voor zelfontwikkeling',
         not_allowed:
-          'Apparaten voor zakelijk gebruik of doorverkoop\nStreamingapps (Netflix, Spotify) & gaming\nTelefoonhoesjes, accessoires, reparaties of garanties',
+          'Apparaten voor zakelijk gebruik\nStreamingapps (Netflix, Spotify) & gaming\nAccessoires, reparaties of verlengde garantie',
       },
       lifestyle_2027: {
         title: 'Levensstijl',
@@ -4255,9 +4255,9 @@ const nl = {
         info: 'Sportuitrusting, huur van banen of faciliteiten, inschrijfgeld voor erkende wedstrijden, sportschoolabonnementen en training, voor jou en je gezin.',
         examples: 'Sportschool · Baanhuur · Uitrusting · Wedstrijdinschrijving',
         allowed:
-          'Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van sportvelden of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (zelf & gezin)',
+          'Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)',
         not_allowed:
-          'Vrijetijdssportkleding, zwemkleding of alledaagse sneakers\nGemotoriseerde sporten, e-sports of clubdiners\nNiet-erkende fun runs of evenementen',
+          'Sportkleding, zwemkleding of dagelijkse sneakers\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende fun runs of evenementen',
       },
       sports_shoes: {
         title: 'Sportschoenen',
@@ -4300,9 +4300,9 @@ const nl = {
         info: 'Voor Maleisische staatsburgers: rente op de lening voor je eerste woning, gekocht met een overeenkomst uit 2025 tot 2027. Niet als je de woning verhuurt. Gebruik het leningoverzicht van je bank.',
         examples: 'Leningoverzicht',
         allowed:
-          'Hypotheekrente op je eerste woning (koopcontract/SPA 2025-2027)\nMaleisische staatsburgers die er zelf wonen (3 opeenvolgende jaren)',
+          'Hypotheekrente op je eerste woning (SPA getekend 2025-2027)\n3 jaar achter elkaar vanaf het eerste jaar waarin je rente betaalt',
         not_allowed:
-          'Aflossing hoofdsom, overdrachtsbelasting of juridische kosten\nTweede woningen, beleggingspanden of verhuurde woningen',
+          'Aflossing van de hoofdsom, zegelrecht of juridische kosten\nTweede woningen, of een woning die je verhuurt voor inkomsten',
       },
       business_income: {
         title: 'Bedrijfsinkomsten',
@@ -4378,24 +4378,25 @@ const nl = {
         title: 'Partner',
         info: 'Voor het onderhouden van een wettig gehuwde partner van wie het jaarinkomen niet hoger was dan S$8,000.',
         allowed:
-          'Wettelijk gehuwde partner die bij je woont of door jou wordt onderhouden\nJaarinkomen partner maximaal S$8.000',
+          'Wettelijk gehuwde echtgenoot die bij je woont of door jou wordt onderhouden\nInkomen van de echtgenoot vorig jaar van S$8.000 of minder',
         not_allowed:
-          'Partner met meer dan S$8.000 inkomen in het jaar\nSamenwonende partners of ex-echtgenoten',
+          'Echtgenoot met meer dan S$8.000 inkomen, inclusief buitenlands inkomen\nGescheiden echtgenoten, ook als je alimentatie betaalt',
       },
       sg_spouse_disabled: {
         title: 'Partner (beperking)',
         info: 'Voor het onderhouden van een partner met een lichamelijke of verstandelijke beperking. Er geldt geen inkomensgrens.',
         allowed:
-          'Wettelijk gehuwde partner met een lichamelijke of geestelijke handicap\nGeen inkomensgrens voor de partner',
-        not_allowed: 'Ongehuwde partners of ook reguliere partneraftrek claimen',
+          'Wettelijk gehuwde echtgenoot met een lichamelijke of geestelijke beperking\nGeen inkomensgrens voor de echtgenoot',
+        not_allowed:
+          'Gescheiden echtgenoten of ongehuwde partners\nOok de gewone Spouse Relief claimen',
       },
       sg_children: {
         title: 'In aanmerking komende kinderen en kinderen met beperking',
         info: 'S$4,000 per in aanmerking komend kind (ongehuwd, onder 16 of voltijdstuderend, inkomen S$8,000 of minder) en S$7,500 per kind met een beperking. Kan worden gedeeld met je partner.',
         allowed:
-          'Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nHoger tarief van S$7.500 voor een ongehuwd gehandicapt kind',
+          'Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nOngehuwd gehandicapt kind: S$7.500, geen leeftijds- of inkomensgrens',
         not_allowed:
-          'Gehuwde kinderen of werkende kinderen met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR',
+          'Gehuwde kinderen, of een kwalificerend kind met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR',
       },
       sg_wmcr: {
         title: 'Kinderaftrek voor werkende moeder',
@@ -4433,9 +4434,9 @@ const nl = {
         title: 'Ouderaftrek',
         info: 'Voor het ondersteunen van maximaal 2 in aanmerking komende ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen (S$9,000 / S$5,500, of S$14,000 / S$10,000 bij een beperking).',
         allowed:
-          'Onderhoud van max. 2 ouders of grootouders woonachtig in Singapore\n55+ met inkomen ≤ S$8.000 (of gehandicapt; ≥ S$2k uitgaven indien niet inwonend)',
+          'Max. 2 ouders of grootouders die in Singapore wonen\n55+ met inkomen van S$8.000 of minder, of gehandicapt (geen leeftijds- of inkomenstoets)\nWonen bij je, of je gaf S$2.000+ aan hen uit',
         not_allowed:
-          'Meer dan 2 afhankelijken of ouders in het buitenland\nDezelfde ouder dubbel claimen zonder verdeling',
+          'Meer dan 2 gezinsleden, of ouders die in het buitenland wonen\nEen ouder delen zonder afspraak over de verdeling',
       },
       sg_disabled_siblings: {
         title: 'Aftrek voor broers/zussen (beperking)',
@@ -4443,7 +4444,7 @@ const nl = {
         allowed:
           'Onderhoud van een gehandicapte broer, zus of zwager/schoonzus in Singapore\nMinstens S$2.000 uitgeven als zij niet bij je wonen',
         not_allowed:
-          'Broers of zussen buiten Singapore\nClaimen als een ander familielid hen al heeft geclaimd',
+          'Broers of zussen die buiten Singapore wonen\nEen broer of zus waarvoor iemand anders al een andere aftrek claimt',
       },
       sg_nsman: {
         title: 'NSman-aftrek',
@@ -4451,7 +4452,7 @@ const nl = {
         allowed:
           'Automatisch toegekend op basis van MINDEF-, SPF- of SCDF-gegevens\nS$1.500-S$5.000 (zelf) of S$750 (SC-echtgenote/ouder)',
         not_allowed:
-          'NSman Zelf stapelen met NSman Echtgenote- of Ouderaftrek\nNiet-Singaporese echtgenotes of ouders',
+          'NSman-aftrek voor echtgenote en ouder samen (alleen de hoogste geldt)\nNiet-Singaporese echtgenotes of ouders',
       },
       sg_cpf_employee: {
         title: 'CPF (werknemer)',
@@ -4503,9 +4504,9 @@ const nl = {
         info: 'Premies betaald voor je eigen levensverzekering of die van je partner, alleen als je verplichte werknemers- of zelfstandigen-CPF lager is dan S$5,000. Gemaximeerd op het laagste van S$5,000 minus CPF, 7% van de verzekerde waarde of betaalde premies.',
         examples: 'Overlijdensrisicoverzekering · Levensverzekering',
         allowed:
-          'Levensverzekeringspremies voor jezelf of je partner\nAlleen als je verplichte CPF onder S$5.000 ligt',
+          'Levensverzekeringspremies voor jezelf of je echtgenoot\nAlleen als je verplichte CPF onder S$5.000 ligt',
         not_allowed:
-          'Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nAlleen medische, reis- of ongevallenpolissen',
+          'Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nPolissen voor je kind, of alleen medische of reisdekking',
       },
       sg_employment_expense: {
         title: 'Werkkosten (loondienst)',
@@ -4514,7 +4515,7 @@ const nl = {
         allowed:
           'Niet-vergoede kosten volledig & uitsluitend voor het werk\nVerplichte beroepsverenigingskosten & extra thuiswerk-nutskosten',
         not_allowed:
-          'Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nOpstartkosten voor apparatuur of door werkgever vergoede kosten',
+          'Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nLaptops, telefoons of andere apparatuur, en vergoede kosten',
       },
       sg_rental_expense: {
         title: 'Verhuurkosten',

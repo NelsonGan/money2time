@@ -3563,12 +3563,12 @@ const tr = {
     },
     section_note: {
       spending:
-        'Fişlerinizi saklayın: neyin dahil olup olmadığını görmek için bir indirime dokunun.',
-      statements: 'Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın: fiş gerekmez.',
+        'Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.',
+      statements: 'Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.',
       business: 'Fatura ve fişleri saklayın; kişisel ve sermaye harcamaları dahil değildir.',
-      adjustments: 'Resmî makbuz gerekir: vergiye tabi geliri veya vergiyi azaltır.',
+      adjustments: 'Resmî makbuz gerekir. Vergiye tabi geliri veya vergiyi azaltır.',
       sg_adjustments: 'Onaylı IPC bağışları (%250 indirim) ve Ebeveynlik Vergi İadesi (PTR).',
-      automatic: 'Profil yanıtlarınıza göre otomatik uygulanır: eklemeniz gereken bir şey yok.',
+      automatic: 'Profil yanıtlarınıza göre otomatik uygulanır. Eklemeniz gereken bir şey yok.',
     },
     automatic_badge: 'Otomatik',
     full_badge: 'Dolu',
@@ -3898,9 +3898,9 @@ const tr = {
         title: 'Sağlık',
         info: 'Bu sağlık indirimleri {{cap}} tutarında tek bir limiti paylaşır. Her birinin bunun içinde kendi limiti de vardır.',
         allowed:
-          'Ciddi hastalık ve doğurganlık tedavisi\nNPRA onaylı aşılar ve diş bakımı\nTam kapsamlı check-up, ruh sağlığı ve çocuk öğrenme güçlüğü',
+          'Ağır hastalık ve doğurganlık tedavisi (evli çiftler)\nNPRA kayıtlı aşılar ve diş bakımı\nKapsamlı check-up, ruh sağlığı ve çocukta öğrenme güçlüğü',
         not_allowed:
-          'Kozmetik işlemler veya diş beyazlatma\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler',
+          'Estetik işlemler\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler',
       },
       epf_life: {
         title: 'EPF ve hayat sigortası',
@@ -3922,9 +3922,9 @@ const tr = {
         title: 'Spor',
         info: 'Spor harcamaları {{cap}} tutarında tek bir limiti paylaşır.',
         allowed:
-          'Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kiralama\nLisanslı yarışma katılım ücretleri (kendiniz ve aileniz için)',
+          'Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)',
         not_allowed:
-          'Günlük spor giyim veya gündelik kıyafetler\nMotor sporları, e-spor veya kulüp yemekleri\nLisanssız sosyal etkinlikler',
+          'Spor kıyafeti veya günlük giyim\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız sosyal etkinlikler',
       },
       parents: {
         title: 'Anne baba',
@@ -3954,7 +3954,7 @@ const tr = {
         info: 'Geliri olmayan eş için veya ortak beyanda. Eşiniz yurt dışında RM4,000’den fazla kazandıysa geçerli değil (eşiniz engelli değilse).',
         allowed: 'Geliri olmayan resmî nikâhlı eş\nOrtak beyanname verirken eş',
         not_allowed:
-          'Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya ayrı çalışan eş',
+          'Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya geliri ayrı vergilendirilen eş',
       },
       alimony: {
         title: 'Eski eşe nafaka',
@@ -4026,9 +4026,9 @@ const tr = {
         info: 'SOCSO’ya ek olarak gönüllü bir PERKESO LINDUNG planına katkılar.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Gönüllü PERKESO LINDUNG 24 Jam katkıları\nGönüllü LINDUNG Kendiri programı katkıları',
+          'Gönüllü PERKESO LINDUNG 24 Jam katkıları\nZorunlu olmayan sektörlerde gönüllü LINDUNG Kendiri',
         not_allowed:
-          'Standart zorunlu SOCSO (SOCSO ve EIS altında talep edin)\nÖzel ferdi kaza poliçeleri',
+          'Zorunlu SOCSO veya LINDUNG Kendiri (SOCSO ve EIS altında talep edin)\nÖzel kişisel kaza sigortaları',
       },
       sspn: {
         title: 'SSPN tasarrufu',
@@ -4053,9 +4053,9 @@ const tr = {
         info: 'Sizin veya eşinizin doğurganlık tedavisi. Sağlık sınırını paylaşır.',
         examples: 'IVF · IUI · Muayeneler',
         allowed:
-          'IVF, IUI ve uzman doğurganlık muayeneleri\nKendiniz veya resmî nikâhlı eşiniz için tedaviler',
+          'IVF, IUI ve doğurganlık uzmanı muayeneleri\nSizin veya eşinizin tedavisi (yalnızca evli çiftler)',
         not_allowed:
-          'Evli olmayan bireyler için tedaviler\nKanıtlanmamış takviyeler veya tıbbi olmayan yöntemler\nGeri ödenen tıbbi masraflar',
+          'Evli değilseniz tedavi\nKanıtlanmamış takviyeler veya tıbbi olmayan çözümler\nGeri ödenen tıbbi giderler',
       },
       vaccination: {
         title: 'Aşılama',
@@ -4071,9 +4071,9 @@ const tr = {
         info: 'Kayıtlı bir diş hekiminde sizin, eşinizin veya çocuğunuzun diş muayenesi ve tedavisi. Sağlık sınırını paylaşır.',
         examples: 'Kontrol · Diş taşı temizliği · Dolgu · Tel tedavisi',
         allowed:
-          'Diş muayenesi, diş taşı temizliği ve polisaj\nKayıtlı diş hekimince yapılan dolgu, çekim, kanal tedavisi ve diş teli',
+          'Diş kontrolleri, diş taşı temizliği ve cilalama\nKayıtlı diş hekimi tarafından dolgu, çekim, kanal tedavisi, protez ve tel tedavisi',
         not_allowed:
-          'Kozmetik beyazlatma, kaplama (veneer) veya estetik bonding\nDiş fırçası, diş macunu veya ev tipi bakım kitleri',
+          'Diş fırçaları, diş macunu veya evde diş bakım setleri\nSigorta veya işveren tarafından geri ödenen tutarlar',
       },
       checkup: {
         title: 'Check-up ve ruh sağlığı',
@@ -4134,7 +4134,7 @@ const tr = {
         info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları. Tedavi için doktor onayı gerekir, bakıcı masrafları için gerekmez.',
         examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
         allowed:
-          'Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nBakıcı veya huzurevi giderleri (YA2027’den itibaren doktor raporu gerekmez)',
+          'Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nFişli bakıcı veya huzurevi giderleri (doktor mektubu gerekmez)',
         not_allowed:
           'Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri, harçlık veya takviyeler',
       },
@@ -4206,9 +4206,9 @@ const tr = {
         info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları ve katıldığınız kişisel gelişim kursları.',
         examples: 'Kitaplar · Telefon ve bilgisayar · İnternet · Kurslar',
         allowed:
-          'Kitap, e-kitap, dergi ve süreli yayınlar\nKişisel telefon, bilgisayar veya tablet\nAdınıza kayıtlı ev interneti faturası ve kişisel gelişim kursları',
+          'Kitaplar, e-kitaplar, dergiler ve gazeteler\nKişisel telefon, bilgisayar veya tablet\nAdınıza internet faturası ve kişisel gelişim kursları',
         not_allowed:
-          'İş veya yeniden satış amaçlı cihazlar\nYayın platformları (Netflix, Spotify) ve oyunlar\nTelefon kılıfı, aksesuar, tamir veya garanti',
+          'İş için kullanılan cihazlar\nYayın uygulamaları (Netflix, Spotify) ve oyunlar\nAksesuarlar, onarımlar veya uzatılmış garanti',
       },
       lifestyle_2027: {
         title: 'Yaşam tarzı',
@@ -4225,9 +4225,9 @@ const tr = {
         info: 'Sizin ve ailenizin spor ekipmanı, kort veya tesis kirası, lisanslı yarışma katılım ücretleri, spor salonu üyelikleri ve antrenman.',
         examples: 'Spor salonu · Kort kirası · Ekipman · Yarış kaydı',
         allowed:
-          'Spor ekipmanı, spor salonu üyeliği ve spor eğitimleri\nKort veya spor tesisi kiralama\nLisanslı yarışma katılım ücretleri (kendiniz ve aileniz için)',
+          'Spor ekipmanı, spor salonu üyeliği ve spor antrenmanı\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)',
         not_allowed:
-          'Günlük spor giyim, mayo veya gündelik spor ayakkabılar\nMotor sporları, e-spor veya sosyal kulüp yemekleri\nLisanssız eğlence koşuları veya etkinlikler',
+          'Spor kıyafeti, mayo veya günlük spor ayakkabı\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız eğlence koşuları veya etkinlikler',
       },
       sports_shoes: {
         title: 'Spor ayakkabısı',
@@ -4270,9 +4270,9 @@ const tr = {
         info: 'Malezya vatandaşları için: 2025 ile 2027 arasında imzalanan sözleşmeyle aldığınız ilk evin kredi faizi. Kiraya veriyorsanız geçerli değil. Bankanızın kredi ekstresini kullanın.',
         examples: 'Kredi ekstresi',
         allowed:
-          'İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nMülkte ikamet eden Malezya vatandaşları (art arda 3 yıl)',
+          'İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nFaiz ödediğiniz ilk yıldan itibaren art arda 3 yıl',
         not_allowed:
-          'Kredi anapara ödemeleri, damga vergisi veya hukuki ücretler\nİkinci ev, yatırım amaçlı veya kiraya verilen konutlar',
+          'Kredi anapara ödemeleri, damga vergisi veya hukuki giderler\nİkinci evler veya gelir için kiraya verilen ev',
       },
       business_income: {
         title: 'İş geliri',
@@ -4348,23 +4348,24 @@ const tr = {
         title: 'Eş',
         info: 'Yıllık geliri S$8,000’i aşmayan yasal olarak evli olduğunuz eşinize bakıyorsanız geçerlidir.',
         allowed:
-          'Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin yıllık geliri S$ 8.000 veya daha az',
-        not_allowed: 'Yıllık geliri S$ 8.000’i aşan eş\nNikâhsız partnerler veya eski eşler',
+          'Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin geçen yılki geliri S$ 8.000 veya daha az',
+        not_allowed:
+          'Yurt dışı gelir dahil S$ 8.000’den fazla kazanan eş\nNafaka ödeseniz bile boşanmış eşler',
       },
       sg_spouse_disabled: {
         title: 'Eş (engellilik)',
         info: 'Fiziksel veya zihinsel engelli bir eşe bakıyorsanız geçerlidir. Gelir sınırı uygulanmaz.',
-        allowed:
-          'Fiziksel veya zihinsel engeli bulunan resmî nikâhlı eş\nEş için gelir sınırı uygulanmaz',
-        not_allowed: 'Evli olmayan partnerler veya normal eş indirimini de talep etmek',
+        allowed: 'Bedensel veya zihinsel engeli olan resmî nikâhlı eş\nEş için gelir sınırı yok',
+        not_allowed:
+          'Boşanmış eşler veya evli olmayan partnerler\nNormal Spouse Relief’i de talep etmek',
       },
       sg_children: {
         title: 'Uygun ve engelli çocuklar',
         info: 'Uygun çocuk başına S$4,000 (bekâr, 16 yaş altı veya tam zamanlı öğrenci, geliri S$8,000 veya altı) ve engelli çocuk başına S$7,500. Eşinizle paylaşılabilir.',
         allowed:
-          '16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk için S$ 7.500 yüksek kademe',
+          '16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk: S$ 7.500, yaş veya gelir sınırı yok',
         not_allowed:
-          'Evli çocuklar veya S$ 8.000 üzeri kazanan çalışan çocuklar\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak',
+          'Evli çocuklar veya S$ 8.000’den fazla kazanan uygun çocuk\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak',
       },
       sg_wmcr: {
         title: 'Çalışan anne çocuk indirimi',
@@ -4402,9 +4403,9 @@ const tr = {
         title: 'Anne baba indirimi',
         info: 'Singapur’da yaşayan en fazla 2 uygun anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabaya bakmak için (S$9,000 / S$5,500 veya engelliyse S$14,000 / S$10,000).',
         allowed:
-          'Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbabaya destek\n55+ yaş ve gelir ≤ S$ 8.000 (veya engelli; ayrı yaşıyorsa harcama ≥ S$ 2 bin)',
+          'Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbaba\n55+ yaş ve gelir S$ 8.000 veya altı ya da engelli (yaş veya gelir testi yok)\nSizinle yaşıyor veya onlara S$ 2.000+ harcadınız',
         not_allowed:
-          '2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşmadan aynı ebeveyn için iki kez talep etmek',
+          '2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşım üzerinde anlaşmadan aynı ebeveyni birlikte talep etmek',
       },
       sg_disabled_siblings: {
         title: 'Kardeş indirimi (engellilik)',
@@ -4412,7 +4413,7 @@ const tr = {
         allowed:
           'Singapur’da yaşayan engelli kardeş veya eşin kardeşine destek\nSizinle yaşamıyorsa en az S$ 2.000 harcama yapılmalıdır',
         not_allowed:
-          'Singapur dışında yaşayan kardeşler\nBaşka bir aile üyesi zaten talep etmişken başvurmak',
+          'Singapur dışında yaşayan kardeşler\nBaşkasının zaten başka bir indirim talep ettiği kardeş',
       },
       sg_nsman: {
         title: 'NSman indirimi',
@@ -4420,7 +4421,7 @@ const tr = {
         allowed:
           'MINDEF, SPF veya SCDF kayıtlarından otomatik tanımlanır\nS$ 1.500-S$ 5.000 (Kendisi) veya S$ 750 (Singapur vatandaşı eş/ebeveyn)',
         not_allowed:
-          'NSman (Kendisi) indirimini NSman Eş veya Ebeveyn indirimiyle birleştirmek\nSingapur vatandaşı olmayan eşler veya ebeveynler',
+          'NSman Eş ve Ebeveyn indirimlerini birlikte almak (yalnızca yüksek olan geçerli)\nSingapur vatandaşı olmayan eşler veya ebeveynler',
       },
       sg_cpf_employee: {
         title: 'CPF (çalışan)',
@@ -4474,7 +4475,7 @@ const tr = {
         allowed:
           'Kendiniz veya eşiniz için hayat sigortası primleri\nYalnızca zorunlu CPF katkınız S$ 5.000’in altındaysa',
         not_allowed:
-          'S$ 5.000 ve üzeri zorunlu CPF katkısı olan herkes\nYalnızca sağlık, seyahat veya kaza poliçeleri',
+          'Zorunlu CPF katkısı S$ 5.000+ olan herkes\nÇocuğunuza ait poliçeler veya yalnızca sağlık ya da seyahat teminatı',
       },
       sg_employment_expense: {
         title: 'İstihdam giderleri',
@@ -4483,7 +4484,7 @@ const tr = {
         allowed:
           'Tamamen ve yalnızca iş için yapılan geri ödenmemiş giderler\nZorunlu meslek odası aidatları ve evden çalışma ek faturaları',
         not_allowed:
-          'İşe gidiş-geliş, yemek, iş kıyafeti veya sendika aidatları\nEkipman kurulum giderleri veya işverence karşılanan masraflar',
+          'İşe gidiş geliş, yemek, iş kıyafeti veya sendika aidatları\nDizüstü bilgisayarlar, telefonlar veya diğer ekipmanlar ve geri ödenen giderler',
       },
       sg_rental_expense: {
         title: 'Kira giderleri',

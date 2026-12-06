@@ -3569,13 +3569,13 @@ const it = {
       sg_adjustments: 'Donazioni e sgravi',
     },
     section_note: {
-      spending: 'Conserva le ricevute: tocca una detrazione per vedere cosa conta e cosa no.',
-      statements: 'Usa i riepiloghi annuali o le buste paga: nessuna ricevuta richiesta.',
+      spending: 'Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.',
+      statements: 'Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.',
       business: 'Conserva fatture e ricevute; le spese private e in conto capitale non contano.',
-      adjustments: 'Ricevute ufficiali richieste: riduce il reddito imponibile o l’imposta.',
+      adjustments: 'Ricevuta ufficiale richiesta. Riduce il reddito imponibile o l’imposta.',
       sg_adjustments:
         'Donazioni a IPC approvati (deduzione del 250%) e Parenthood Tax Rebate (PTR).',
-      automatic: 'Applicata in base alle risposte del profilo: nulla da aggiungere.',
+      automatic: 'Applicata in base alle risposte del profilo. Nulla da aggiungere.',
     },
     automatic_badge: 'Automatica',
     full_badge: 'Al massimo',
@@ -3908,9 +3908,9 @@ const it = {
         title: 'Spese mediche',
         info: 'Queste detrazioni mediche condividono un unico limite di {{cap}}. Ognuna ha anche un proprio limite al suo interno.',
         allowed:
-          'Malattie gravi e trattamenti per la fertilità\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli',
+          'Malattie gravi e trattamenti per la fertilità (coppie sposate)\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli',
         not_allowed:
-          'Interventi estetici o sbiancamento dentale\nVisite di routine per lievi raffreddori\nIntegratori o vitamine da banco',
+          'Procedure estetiche\nVisite ambulatoriali di routine per raffreddori lievi\nIntegratori o vitamine da banco',
       },
       epf_life: {
         title: 'EPF e assicurazione vita',
@@ -3932,9 +3932,9 @@ const it = {
         title: 'Sport',
         info: 'Le spese sportive condividono un unico limite di {{cap}}.',
         allowed:
-          'Attrezzatura sportiva, abbonamenti in palestra e allenamenti\nAffitto di campi o impianti sportivi\nQuote d’iscrizione a gare autorizzate (per sé e famiglia)',
+          'Attrezzatura sportiva, abbonamenti in palestra e coaching\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)',
         not_allowed:
-          'Abbigliamento sportivo casual o di uso quotidiano\nSport motoristici, e-sport o ristorazione nei club\nEventi sociali non autorizzati',
+          'Abbigliamento sportivo o di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nEventi sociali senza licenza',
       },
       parents: {
         title: 'Genitori',
@@ -3966,7 +3966,7 @@ const it = {
         allowed:
           'Coniuge legalmente sposato senza reddito\nConiuge in caso di dichiarazione congiunta',
         not_allowed:
-          'Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati o coniuge lavoratore con dichiarazione separata',
+          'Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati, o coniuge con reddito tassato separatamente',
       },
       alimony: {
         title: 'Mantenimento all’ex moglie',
@@ -4042,9 +4042,9 @@ const it = {
         info: 'Contributi a un piano volontario PERKESO LINDUNG, oltre a SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
         allowed:
-          'Contributi volontari PERKESO LINDUNG 24 Jam\nContributi volontari al piano LINDUNG Kendiri',
+          'Contributi volontari PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontario nei settori non obbligatori',
         not_allowed:
-          'SOCSO obbligatorio standard (inseriscilo in SOCSO ed EIS)\nPolizze private contro gli infortuni',
+          'SOCSO obbligatorio o LINDUNG Kendiri (richiedi sotto SOCSO e EIS)\nAssicurazioni private contro gli infortuni',
       },
       sspn: {
         title: 'Risparmio SSPN',
@@ -4069,9 +4069,9 @@ const it = {
         info: 'Cure per la fertilità tue o del coniuge. Condivide il limite medico.',
         examples: 'FIVET · IUI · Visite',
         allowed:
-          'FIVET (IVF), IUI e consulenze specialistiche per la fertilità\nTrattamenti per te o per il coniuge legalmente sposato',
+          'FIV, IUI e consulti con specialisti della fertilità\nTrattamento per te o il tuo coniuge (solo coppie sposate)',
         not_allowed:
-          'Trattamenti per persone non sposate\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate',
+          'Trattamento se non sei sposato\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate',
       },
       vaccination: {
         title: 'Vaccinazioni',
@@ -4087,9 +4087,9 @@ const it = {
         info: 'Visite e cure da un dentista registrato per te, il coniuge o i figli. Condivide il limite medico.',
         examples: 'Controllo · Igiene · Otturazioni · Apparecchio',
         allowed:
-          'Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni e apparecchi da un dentista abilitato',
+          'Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni, protesi e apparecchi da dentista registrato',
         not_allowed:
-          'Sbiancamento estetico, faccette o bonding estetico\nSpazzolini, dentifricio o kit dentali domestici',
+          'Spazzolini, dentifricio o kit dentali per la casa\nImporti rimborsati da assicurazione o datore di lavoro',
       },
       checkup: {
         title: 'Check-up e salute mentale',
@@ -4150,9 +4150,9 @@ const it = {
         info: 'Spese mediche, dentistiche, bisogni speciali e assistenza in Malaysia per genitori o nonni che vivono qui. Le cure richiedono un certificato del medico; l’assistenza no.',
         examples: 'Cure · Badante · Dentista · Casa di riposo',
         allowed:
-          'Cure mediche, dentistiche e bisogni speciali in Malaysia (con certificato medico)\nSpese per badante o casa di riposo (senza lettera medica dal YA2027)',
+          'Cure mediche, dentistiche e per bisogni speciali in Malaysia (certificate da un medico)\nCosti di badante o casa di riposo con ricevute (nessuna lettera medica richiesta)',
         not_allowed:
-          'Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni di mantenimento o integratori',
+          'Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni o integratori',
       },
       parents_checkup: {
         title: 'Check-up e vaccini dei genitori',
@@ -4222,9 +4222,9 @@ const it = {
         info: 'Per te, il coniuge o i figli: libri e riviste, computer, smartphone o tablet non usati per l’attività, bollette internet a tuo nome e corsi di crescita personale che frequenti.',
         examples: 'Libri · Telefono e computer · Internet · Corsi',
         allowed:
-          'Libri, e-book, riviste e periodici\nSmartphone, computer o tablet personali\nInternet domestico a tuo nome e corsi di crescita personale',
+          'Libri, e-book, riviste specializzate, riviste e giornali\nTelefono, computer o tablet personale\nBolletta internet a tuo nome e corsi di crescita personale',
         not_allowed:
-          'Dispositivi aziendali o destinati alla rivendita\nApp di streaming (Netflix, Spotify) e videogiochi\nCover, accessori, riparazioni o garanzie',
+          'Dispositivi usati per l’attività\nApp di streaming (Netflix, Spotify) e videogiochi\nAccessori, riparazioni o garanzie estese',
       },
       lifestyle_2027: {
         title: 'Stile di vita',
@@ -4240,9 +4240,9 @@ const it = {
         info: 'Attrezzatura sportiva, affitto di campi o impianti, iscrizioni a gare autorizzate, palestra e allenamento, per te e la tua famiglia.',
         examples: 'Palestra · Affitto campo · Attrezzatura · Iscrizione gara',
         allowed:
-          'Attrezzatura sportiva, abbonamenti in palestra e allenamento\nAffitto di campi o impianti sportivi\nQuote d’iscrizione a gare autorizzate (per sé e famiglia)',
+          'Attrezzatura sportiva, abbonamenti in palestra e allenamento sportivo\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)',
         not_allowed:
-          'Abbigliamento sportivo casual, costumi o sneakers da passeggio\nSport motoristici, e-sport o ristorazione nei circoli\nCorse amatoriali o eventi non autorizzati',
+          'Abbigliamento sportivo, costumi da bagno o sneaker di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nCorse amatoriali o eventi senza licenza',
       },
       sports_shoes: {
         title: 'Scarpe sportive',
@@ -4285,9 +4285,9 @@ const it = {
         info: 'Per i cittadini malesi: interessi sul mutuo della prima casa, acquistata con un contratto firmato dal 2025 al 2027. Non se la affitti. Usa l’estratto del mutuo della banca.',
         examples: 'Estratto del mutuo',
         allowed:
-          'Interessi del mutuo prima casa (contratto SPA firmato 2025-2027)\nCittadini malesi residenti nell’immobile (3 anni consecutivi)',
+          'Interessi del mutuo prima casa (SPA firmato 2025-2027)\n3 anni consecutivi dal primo anno in cui paghi interessi',
         not_allowed:
-          'Quota capitale del mutuo, imposta di bollo o spese legali\nSeconde case, immobili da investimento o affittati',
+          'Rimborso del capitale, imposta di bollo o spese legali\nSeconde case, o immobile affittato per reddito',
       },
       business_income: {
         title: 'Ricavi dell’attività',
@@ -4364,24 +4364,25 @@ const it = {
         title: 'Coniuge',
         info: 'Per il mantenimento di un coniuge legalmente sposato il cui reddito annuo non ha superato S$8,000.',
         allowed:
-          'Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge pari o inferiore a S$8,000',
+          'Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge dell’anno precedente pari o inferiore a S$8,000',
         not_allowed:
-          'Coniuge che guadagna oltre S$8,000 nell’anno\nConviventi di fatto o ex coniugi',
+          'Coniuge con reddito superiore a S$8,000, compreso quello estero\nConiugi divorziati, anche se paghi gli alimenti',
       },
       sg_spouse_disabled: {
         title: 'Coniuge (disabilità)',
         info: 'Per il mantenimento di un coniuge con disabilità fisica o mentale. Non si applica alcun limite di reddito.',
         allowed:
-          'Coniuge legalmente sposato con disabilità fisica o mentale\nNon si applica alcun limite di reddito del coniuge',
-        not_allowed: 'Partner non sposati o cumulo con la detrazione coniuge ordinaria',
+          'Coniuge legalmente sposato con disabilità fisica o mentale\nNessun limite di reddito del coniuge',
+        not_allowed:
+          'Coniugi divorziati o partner non sposati\nRichiedere anche la detrazione Spouse Relief ordinaria',
       },
       sg_children: {
         title: 'Figli idonei e con disabilità',
         info: 'S$4,000 per figlio idoneo (non sposato, sotto i 16 anni o studente a tempo pieno, reddito S$8,000 o inferiore) e S$7,500 per figlio con disabilità. Può essere condiviso con il coniuge.',
         allowed:
-          'Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFascia maggiore di S$7,500 per figlio non sposato con disabilità',
+          'Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFiglio non sposato con disabilità: S$7,500, nessun limite di età o reddito',
         not_allowed:
-          'Figli sposati o lavoratori con reddito superiore a S$8,000\nSuperare S$50,000 per figlio cumulati con WMCR',
+          'Figli sposati, o figlio idoneo con reddito superiore a S$8,000\nOltre S$50,000 per figlio insieme a WMCR',
       },
       sg_wmcr: {
         title: 'Detrazione figli per madre lavoratrice',
@@ -4419,9 +4420,9 @@ const it = {
         title: 'Detrazione per genitori',
         info: 'Per il mantenimento di massimo 2 genitori, suoceri, nonni o nonni acquisiti idonei residenti a Singapore (S$9,000 / S$5,500, oppure S$14,000 / S$10,000 in caso di disabilità).',
         allowed:
-          'Sostegno fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito ≤ S$8,000 (o disabilità; spesa ≥ S$2k se non conviventi)',
+          'Fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito di S$8,000 o meno, o disabilità (nessun test di età o reddito)\nConviventi, oppure hai speso S$2,000+ per loro',
         not_allowed:
-          'Più di 2 familiari a carico o genitori residenti all’estero\nDetrarre lo stesso genitore due volte senza condivisione',
+          'Più di 2 persone a carico, o genitori residenti all’estero\nCondividere un genitore senza accordo sulla ripartizione',
       },
       sg_disabled_siblings: {
         title: 'Detrazione per fratelli (disabilità)',
@@ -4429,7 +4430,7 @@ const it = {
         allowed:
           'Sostegno a un fratello/sorella o cognato con disabilità residente a Singapore\nDevi spendere almeno S$2,000 se non convive con te',
         not_allowed:
-          'Fratelli residenti fuori da Singapore\nRichiesta se già detratto da un altro familiare',
+          'Fratelli o sorelle residenti fuori Singapore\nUn fratello o sorella per cui qualcun altro richiede già un’altra detrazione',
       },
       sg_nsman: {
         title: 'Detrazione NSman',
@@ -4437,7 +4438,7 @@ const it = {
         allowed:
           'Concessa automaticamente dai registri MINDEF, SPF o SCDF\nS$1,500-S$5,000 (personale) o S$750 (moglie/genitore cittadino di Singapore)',
         not_allowed:
-          'Cumulare NSman personale con NSman moglie o genitore\nMogli o genitori non cittadini di Singapore',
+          'Cumulare le detrazioni NSman moglie e genitore (si applica solo la più alta)\nMogli o genitori non cittadini di Singapore',
       },
       sg_cpf_employee: {
         title: 'CPF (dipendente)',
@@ -4491,7 +4492,7 @@ const it = {
         allowed:
           'Premi di assicurazione vita per te o il tuo coniuge\nSolo se il tuo CPF obbligatorio è inferiore a S$5,000',
         not_allowed:
-          'Chi ha S$5,000+ di contributi CPF obbligatori\nPolizze solo mediche, di viaggio o contro gli infortuni',
+          'Chiunque abbia S$5,000+ di contributi CPF obbligatori\nPolizze per tuo figlio, o coperture solo mediche o di viaggio',
       },
       sg_employment_expense: {
         title: 'Spese di lavoro dipendente',
@@ -4500,7 +4501,7 @@ const it = {
         allowed:
           'Spese non rimborsate sostenute esclusivamente per lavoro\nQuote obbligatorie di ordini professionali e costi extra utenze da lavoro da remoto',
         not_allowed:
-          'Spostamenti casa-lavoro, pasti, abiti da lavoro o quote sindacali\nCosti di allestimento attrezzature o spese rimborsate dal datore di lavoro',
+          'Pendolarismo, pasti, abbigliamento da lavoro o quote sindacali\nLaptop, telefoni o altre attrezzature, e spese rimborsate',
       },
       sg_rental_expense: {
         title: 'Spese di affitto',
