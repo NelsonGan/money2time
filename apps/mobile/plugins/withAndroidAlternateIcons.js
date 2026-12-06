@@ -2,7 +2,7 @@ const {
   AndroidConfig,
   withAndroidColorsNight,
   withAndroidManifest,
-} = require('@expo/config-plugins');
+} = require('expo/config-plugins');
 
 const { assignColorValue } = AndroidConfig.Colors;
 const { getMainApplicationOrThrow } = AndroidConfig.Manifest;

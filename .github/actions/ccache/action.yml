@@ -90,7 +90,7 @@ runs:
             # every time.
             echo "compiler_check = content"
             if [ "$RUNNER_OS" = Linux ]; then
-              # Headers come out of a fresh `npm ci` and code generation with
+              # Headers come out of a fresh `pnpm install` and code generation with
               # new timestamps on every build; without this ccache distrusts
               # them.
               echo "sloppiness = include_file_mtime,include_file_ctime,time_macros"
@@ -147,9 +147,9 @@ runs:
       uses: actions/cache/restore@v5
       with:
         path: ~/.ccache
-        key: ccache-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ccache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
         restore-keys: |
-          ccache-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}-
+          ccache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}-
           ccache-${{ runner.os }}-
 
     # After the restore, not before: the counters live inside the cache, so a

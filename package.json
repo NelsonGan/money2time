@@ -1,0 +1,30 @@
+{
+  "name": "money2time-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@shopify/react-native-skia",
+      "esbuild",
+      "sharp",
+      "unrs-resolver",
+      "workerd"
+    ],
+    "patchedDependencies": {
+      "@react-native-firebase/app@26.4.0": "patches/@react-native-firebase__app@26.4.0.patch",
+      "@shopify/flash-list@2.3.2": "patches/@shopify__flash-list@2.3.2.patch",
+      "@tursodatabase/sync-react-native@0.8.3": "patches/@tursodatabase__sync-react-native@0.8.3.patch",
+      "expo-background-task@58.0.11": "patches/expo-background-task@58.0.11.patch",
+      "expo-camera@58.0.12": "patches/expo-camera@58.0.12.patch",
+      "expo-image-picker@58.0.10": "patches/expo-image-picker@58.0.10.patch",
+      "expo-sharing@58.0.20": "patches/expo-sharing@58.0.20.patch",
+      "expo-task-manager@58.0.12": "patches/expo-task-manager@58.0.12.patch",
+      "react-native-cloud-storage@3.0.0": "patches/react-native-cloud-storage@3.0.0.patch",
+      "react-native-gesture-handler@3.3.0": "patches/react-native-gesture-handler@3.3.0.patch",
+      "react-native-pager-view@9.0.7": "patches/react-native-pager-view@9.0.7.patch"
+    }
+  }
+}

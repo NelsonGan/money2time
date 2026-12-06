@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('@expo/config-plugins');
+const { AndroidConfig, withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
 /**
  * Android payment alerts: a NotificationListenerService that copies the text of

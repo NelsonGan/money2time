@@ -12,7 +12,7 @@ name: CI / CD
 # leaves required checks pending forever).
 #
 # `checks`, `lint` and `bundle` run side by side on their own runners, all
-# from the node_modules cache in .github/actions/node-deps, and `test` is the
+# from the pnpm store cache in .github/actions/node-deps, and `test` is the
 # one check that says all three passed.
 
 # Give each run a clear title in the Actions list so production, PR, manual,
@@ -72,7 +72,7 @@ jobs:
   # Classifies the diff into the three flags the jobs below gate on:
   #   app     — anything that can reach the mobile binary (gates the
   #             production store build)
-  #   checks  — anything the app's `npm run check` / `npm test` can see (the
+  #   checks  — anything the app's `pnpm run check` / `pnpm test` can see (the
   #             `checks` and `lint` jobs), i.e. everything outside apps/web/
   #             and apps/app-studio/. prettier only sees apps/mobile, the
   #             root docs and .github/, but jest, the typecheck and eslint's
@@ -176,7 +176,7 @@ jobs:
           echo "app=$app | checks=$checks | bundle=$bundle"
           printf 'app=%s\nchecks=%s\nbundle=%s\n' "$app" "$checks" "$bundle" >> "$GITHUB_OUTPUT"
 
-  # `npm run check` (typecheck, lint, format) and `npm test`, split over two
+  # `pnpm run check` (typecheck, lint, format) and `pnpm test`, split over two
   # runners because lint takes almost as long as the other three together.
   # Running the three checks side by side on one runner was tried first and
   # saved almost nothing: they compete for the same cores, and finished in
@@ -216,21 +216,22 @@ jobs:
             apps/cloudflare
             apps/mobile
             apps/web/src/lib/album/keywords
+            patches
 
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
-          node-version: 22
+          node-version: 24
 
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Check formatting
-        run: npm run format:check
+        run: pnpm run format:check
 
       - name: Run tests
-        run: npm test
+        run: pnpm test
 
   lint:
     name: Lint
@@ -254,22 +255,21 @@ jobs:
             .github
             apps/cloudflare
             apps/mobile
+            patches
 
-      # `checks` saves the node_modules cache; this job only reads it.
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
-          node-version: 22
-          save: false
+          node-version: 24
 
-      # `checks` and this job together are `npm run check`, taken apart. If
+      # `checks` and this job together are `pnpm run check`, taken apart. If
       # package.json's `check` script changes, this fails until the two jobs
       # are brought in line, instead of CI quietly checking less than
-      # `npm run check` does.
-      - name: Check that these jobs still match `npm run check`
+      # `pnpm run check` does.
+      - name: Check that these jobs still match `pnpm run check`
         run: |
-          expected='npm run typecheck && npm run lint && npm run format:check'
+          expected='pnpm run typecheck && pnpm run lint && pnpm run format:check'
           actual=$(node -p "require('./package.json').scripts.check")
           if [ "$actual" != "$expected" ]; then
             echo "::error::package.json's \"check\" script is now '$actual'. Bring the checks and lint jobs in .github/workflows/deploy.yml in line with it, then update this guard."
@@ -278,7 +278,7 @@ jobs:
 
       # Two threads, because this job has the runner to itself.
       - name: Lint
-        run: npm run lint -- --concurrency 2
+        run: pnpm run lint --concurrency 2
 
   # Typecheck and jest never run Metro, so without this a PR that breaks the
   # bundle (an import or asset only Metro resolves) would first fail in the
@@ -315,6 +315,7 @@ jobs:
           sparse-checkout: |
             .github
             apps/mobile
+            patches
 
       # Metro keeps each file's transformed output in a cache directory
       # (EXPO_METRO_CACHE_OUTPUT_DIR below; a temporary folder otherwise),
@@ -337,23 +338,21 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/metro-cache
-          key: metro-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
+          key: metro-${{ runner.os }}-${{ matrix.platform }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/mobile/babel.config.js', 'apps/mobile/metro.config.js', 'apps/mobile/tailwind.config.js', 'apps/mobile/global.css', 'apps/mobile/scripts/babel/**', 'apps/mobile/scripts/metro/**') }}
           lookup-only: ${{ github.event_name == 'push' }}
 
-      # `checks` saves the node_modules cache; this job only reads it.
       - name: Set up dependencies
         if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
-          node-version: 22
-          save: false
+          node-version: 24
 
       - name: Bundle app
         if: github.event_name == 'pull_request' || steps.metro.outputs.cache-hit != 'true'
         env:
           EXPO_METRO_CACHE_OUTPUT_DIR: ${{ runner.temp }}/metro-cache
-        run: npx expo export --platform ${{ matrix.platform }} --output-dir "$RUNNER_TEMP/expo-export"
+        run: pnpm exec expo export --platform ${{ matrix.platform }} --output-dir "$RUNNER_TEMP/expo-export"
 
   # The one check to read on a pull request: green means `checks`, `lint` and
   # both `bundle` jobs passed (or `bundle` had nothing to do). They are separate jobs
@@ -587,7 +586,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
 
       # What `pod install` downloads (Firebase, Google Sign-In and the other
       # pods that are not in node_modules). No fallback either, for the same
@@ -598,7 +597,7 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/Library/Caches/CocoaPods
-          key: cocoapods-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}
+          key: cocoapods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
 
       # Most of a store build is compiling native code that did not change
       # since the last one. See the action for how the cache is switched on.
@@ -654,15 +653,16 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/.cache/xcode-compilation-cache
-          key: swift-cache-${{ runner.os }}-xcode-${{ steps.swift-setup.outputs.xcode }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}
+          key: swift-cache-${{ runner.os }}-xcode-${{ steps.swift-setup.outputs.xcode }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}
 
       # eas-cli reads the app config from this checkout, which needs
-      # node_modules here; EAS then installs again in its own copy.
+      # node_modules here; EAS then runs `pnpm install --frozen-lockfile` in
+      # its own copy and reuses the same warm pnpm store.
       - name: Set up dependencies
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
-          node-version: 22
+          node-version: 24
 
       # After the dependencies: the action exports EXPO_TOKEN (build and submit
       # to both stores) to every later step, so dependency install scripts run
@@ -689,20 +689,6 @@ jobs:
         with:
           path: ~/.npm/_npx
           key: eas-local-build-plugin-${{ runner.os }}-${{ runner.arch }}-${{ env.EAS_CLI_VERSION }}
-
-      # EAS runs `npm ci` again in its own copy of the project, and that
-      # install downloaded every package from the registry on every build: 79
-      # seconds on Android and 137 on iOS (the job's own install comes from
-      # the node_modules cache and leaves npm's download cache empty). This
-      # keeps npm's download cache for it. npm checks every package it takes
-      # from there against the lockfile's integrity hash. No fallback, for the
-      # same reason as Gradle's: npm never trims it.
-      - name: Restore npm's download cache
-        id: npm-cache
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.npm/_cacache
-          key: npm-cache-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/mobile/package-lock.json') }}
 
       # The release build runs R8 in the 4 GB Gradle daemon (plus a Kotlin
       # daemon) while CMake compiles the app's native code for four ABIs. On
@@ -748,7 +734,7 @@ jobs:
           # EAS runs `expo doctor` before prebuild, 9 to 17 seconds a build,
           # and only ever turns what it finds into a warning on the build: it
           # cannot fail it, and nobody reads the warnings of a green release.
-          # Run `npx expo-doctor` in apps/mobile by hand after a dependency
+          # Run `pnpm exec expo-doctor` in apps/mobile by hand after a dependency
           # upgrade instead.
           EAS_BUILD_DISABLE_EXPO_DOCTOR_STEP: '1'
         run: |
@@ -781,7 +767,7 @@ jobs:
       - name: Save the compiler cache
         uses: ./.github/actions/ccache/save
 
-      # After a build that worked only: these three are saved once per name
+      # After a build that worked only: these two are saved once per name
       # and never again, so one saved half-filled by a build that stopped
       # early would stay half-filled until the name changes.
       - name: Save the Swift compilation cache
@@ -799,14 +785,6 @@ jobs:
         with:
           path: ~/.npm/_npx
           key: ${{ steps.npx-cache.outputs.cache-primary-key }}
-
-      - name: Save npm's download cache
-        if: steps.build.outcome == 'success' && steps.npm-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.npm/_cacache
-          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
 
       - name: Report peak memory and disk
         if: always() && matrix.platform == 'android'
@@ -864,7 +842,7 @@ jobs:
         uses: ./.github/actions/node-deps
         with:
           directory: apps/mobile
-          node-version: 22
+          node-version: 24
 
       - name: Set up EAS CLI
         uses: expo/expo-github-action@v9

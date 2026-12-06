@@ -44,4 +44,4 @@ runs:
       uses: actions/cache/save@v5
       with:
         path: ~/.ccache
-        key: ccache-${{ runner.os }}-${{ hashFiles('apps/mobile/package-lock.json', 'apps/mobile/patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        key: ccache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**') }}-${{ github.run_id }}-${{ github.run_attempt }}

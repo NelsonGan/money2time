@@ -1,62 +1,42 @@
-name: Set up Node.js and an app's dependencies
+name: Set up pnpm, Node.js and an app's dependencies
 description: >-
-  Sets up Node.js and one app's node_modules. The folder is restored from the
-  cache while the app's lockfile, package.json and patches are unchanged, and
-  installed with `npm ci` (then saved) when they are not.
+  Sets up pnpm (pinned by root packageManager) and Node.js with a per-app pnpm
+  store cache, then installs the requested workspace package with
+  `pnpm install --frozen-lockfile --filter`.
 
-# Caches node_modules itself, not npm's download cache: with ~/.npm restored,
-# `npm ci` still has to unpack every package and run the install hooks, which
-# was most of the minute it took the app. The key covers everything `npm ci`
-# reads, so a hit is the same tree `npm ci` would build:
-#   - package-lock.json, the versions
-#   - package.json, the lifecycle scripts (the app's postinstall runs
-#     patch-package)
-#   - patches/, what patch-package writes into node_modules (only the app has
-#     any)
-#   - the OS, CPU and Node major, for packages with native binaries
-# The cache is saved right after the install rather than at the end of the job,
-# so a job whose checks fail still leaves it for the next run.
+# Caches the pnpm store per app (keyed on pnpm-lock.yaml and that app's
+# package.json): a filtered install fills the store with only that app's
+# dependency graph, so naming the cache after the lockfile alone would let a
+# small filtered job overwrite the store cache that the mobile jobs restore.
+# Keeping the pnpm store warm also lets `eas build --local`'s own
+# `pnpm install --frozen-lockfile` reuse the cached packages without a separate
+# download cache.
 #
-# The calling job must check out .github/ (for this file) and the app.
+# The calling job must check out .github/ (for this file), the root workspace
+# files (package.json, pnpm-workspace.yaml, pnpm-lock.yaml), patches/, and the
+# app directory.
 inputs:
   directory:
-    description: The app's directory, such as apps/mobile.
+    description: The workspace package directory, such as apps/mobile.
     required: true
   node-version:
-    description: The Node.js major version. It is part of the cache key.
+    description: The Node.js major version.
     required: true
-  save:
-    description: >-
-      Whether this job saves the cache after installing. Set it to false in all
-      but one of the jobs that install the same app side by side, so they do
-      not all upload the same folder.
-    default: 'true'
 runs:
   using: composite
   steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
     - name: Set up Node.js
       uses: actions/setup-node@v5
       with:
         node-version: ${{ inputs.node-version }}
-        # node_modules is cached below; npm's download cache is not needed too.
-        package-manager-cache: false
-
-    - name: Restore node_modules
-      id: cache
-      uses: actions/cache/restore@v5
-      with:
-        path: ${{ inputs.directory }}/node_modules
-        key: node-modules-${{ inputs.directory }}-${{ runner.os }}-${{ runner.arch }}-node${{ inputs.node-version }}-${{ hashFiles(format('{0}/package.json', inputs.directory), format('{0}/package-lock.json', inputs.directory), format('{0}/patches/**', inputs.directory)) }}
+        cache: pnpm
+        cache-dependency-path: |
+          pnpm-lock.yaml
+          ${{ inputs.directory }}/package.json
 
     - name: Install dependencies
-      if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
-      working-directory: ${{ inputs.directory }}
-      run: npm ci
-
-    - name: Save node_modules
-      if: steps.cache.outputs.cache-hit != 'true' && inputs.save == 'true'
-      uses: actions/cache/save@v5
-      with:
-        path: ${{ inputs.directory }}/node_modules
-        key: ${{ steps.cache.outputs.cache-primary-key }}
+      run: pnpm install --frozen-lockfile --filter "./${{ inputs.directory }}..."

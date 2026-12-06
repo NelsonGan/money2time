@@ -1,7 +1,7 @@
-diff --git a/node_modules/@tursodatabase/sync-react-native/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java b/node_modules/@tursodatabase/sync-react-native/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
+diff --git a/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java b/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
 index 3f36283..b943559 100644
---- a/node_modules/@tursodatabase/sync-react-native/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
-+++ b/node_modules/@tursodatabase/sync-react-native/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
+--- a/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
++++ b/android/src/main/java/com/turso/sync/reactnative/TursoBridge.java
 @@ -24,12 +24,16 @@ public class TursoBridge {
    private native void clearStateNativeJsi();
  
@@ -21,10 +21,10 @@ index 3f36283..b943559 100644
  
      // getDatabasePath(...) returns file path - so we pass dummy value and remove it
      // after to get directory path
-diff --git a/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.h b/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.h
+diff --git a/ios/TursoModule.h b/ios/TursoModule.h
 index de769be..d794be4 100644
---- a/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.h
-+++ b/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.h
+--- a/ios/TursoModule.h
++++ b/ios/TursoModule.h
 @@ -2,7 +2,9 @@
  #import <React/RCTBridgeModule.h>
  #import <React/RCTInvalidating.h>
@@ -36,10 +36,10 @@ index de769be..d794be4 100644
  
  @property (nonatomic, assign) BOOL setBridgeOnMainQueue;
  
-diff --git a/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.mm b/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.mm
+diff --git a/ios/TursoModule.mm b/ios/TursoModule.mm
 index b8219b8..3e603ff 100644
---- a/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.mm
-+++ b/node_modules/@tursodatabase/sync-react-native/ios/TursoModule.mm
+--- a/ios/TursoModule.mm
++++ b/ios/TursoModule.mm
 @@ -1,13 +1,22 @@
  #import "TursoModule.h"
  
@@ -132,10 +132,10 @@ index b8219b8..3e603ff 100644
  }
  
  @end
-diff --git a/node_modules/@tursodatabase/sync-react-native/src/internal/ioProcessor.ts b/node_modules/@tursodatabase/sync-react-native/src/internal/ioProcessor.ts
+diff --git a/src/internal/ioProcessor.ts b/src/internal/ioProcessor.ts
 index d0dce26..ccfe980 100644
---- a/node_modules/@tursodatabase/sync-react-native/src/internal/ioProcessor.ts
-+++ b/node_modules/@tursodatabase/sync-react-native/src/internal/ioProcessor.ts
+--- a/src/internal/ioProcessor.ts
++++ b/src/internal/ioProcessor.ts
 @@ -221,8 +221,14 @@ async function processHttpRequest(item: NativeSyncIoItem, context: IoContext): P
    // Set status code
    item.setStatus(response.status);

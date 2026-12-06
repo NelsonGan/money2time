@@ -157,11 +157,11 @@ House style (`__tests__/features/tutorials.test.ts` checks ids, images and dashe
 
 ```bash
 node scripts/sync-tutorials-web.mjs      # into ../web (apps/web), or --web <path>
-npm run check && npm test
+pnpm run check && pnpm test
 ```
 
-Then in `apps/web` (after `npm ci`): `node scripts/upload-media.mjs` to publish the screenshots
-to its R2 bucket, then `npm run lint && npm run build && npm run typecheck`. The website change
+Then in `apps/web` (after `pnpm install --frozen-lockfile --filter ./apps/web...`): `node scripts/upload-media.mjs` to publish the screenshots
+to its R2 bucket, then `pnpm run lint && pnpm run build && pnpm run typecheck`. The website change
 goes in the same PR.
 
 Never hand-edit `src/lib/tutorials.generated.ts` or `media/tutorials/` — this script owns them.
