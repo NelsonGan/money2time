@@ -13,7 +13,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'log-an-expense-1',
         title: 'Tap the orange plus',
-        body: 'It sits above the tab bar on every screen, so you never have to go looking for it.',
+        body: 'It floats above the tab bar on the Calendar. If you take Calendar out of the bar, it moves to your home page.',
       },
       {
         image: 'log-an-expense-2',
@@ -36,8 +36,18 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
     id: 'the-add-button',
     category: 'logging',
     title: 'Set up the plus button',
-    summary: 'Make the plus open your favorite entry screen, and pre-pick a category.',
-    keywords: ['plus', 'fab', 'shortcut', 'default account', 'quick entry settings', 'add button'],
+    summary:
+      'Make the plus open your favorite entry screen, and teach voice and text entry your categories.',
+    keywords: [
+      'plus',
+      'fab',
+      'shortcut',
+      'default account',
+      'quick entry settings',
+      'add button',
+      'long press',
+      'keyword',
+    ],
     steps: [
       {
         image: 'the-add-button-1',
@@ -47,12 +57,12 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'the-add-button-2',
         title: 'Skip the menu',
-        body: 'Turn off "Show options when adding" and the plus goes straight to one entry screen instead of asking first.',
+        body: 'Turn off "Show options when adding" and the plus skips the menu. Then choose what a tap opens and what a long press opens, such as Quick entry and Scan receipt.',
       },
       {
         image: 'the-add-button-3',
-        title: 'Pre-pick a category',
-        body: 'Give each shortcut a category. Tap Food and the amount is already filed before you type it.',
+        title: 'Teach it your words',
+        body: 'Each category has a list of words. When you say or type "groceries" in voice or text entry, the entry lands in Groceries without you picking it.',
       },
     ],
   },
@@ -60,8 +70,17 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
     id: 'transfers',
     category: 'logging',
     title: 'Move money between accounts',
-    summary: 'Record a transfer so neither side counts as spending.',
-    keywords: ['transfer', 'move money', 'between accounts', 'top up', 'withdraw', 'savings'],
+    summary: 'Record a transfer so neither side counts as spending, with any fee on top.',
+    keywords: [
+      'transfer',
+      'move money',
+      'between accounts',
+      'top up',
+      'withdraw',
+      'savings',
+      'fee',
+      'count as expense',
+    ],
     steps: [
       {
         image: 'transfers-1',
@@ -71,7 +90,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'transfers-2',
         title: 'Switch to Transfer',
-        body: 'The third tab at the top. Categories disappear, because a transfer is not spending.',
+        body: 'The third tab at the top. Categories disappear, because a transfer is not spending unless you say so.',
       },
       {
         image: 'transfers-3',
@@ -87,6 +106,16 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
         image: 'transfers-5',
         title: 'It shows both sides',
         body: 'The entry reads "Daily Checking to Japan trip", so you can see where the money went months later.',
+      },
+      {
+        image: 'transfers-6',
+        title: 'Add a fee if one was charged',
+        body: 'Tap Fee and type what the bank or wallet took. Pick which side paid it and a category, and only the fee counts as spending.',
+      },
+      {
+        image: 'transfers-7',
+        title: 'Or count the whole thing',
+        body: 'The sliders button opens Count as expense. Turn it on for money sent to family or a savings pot you think of as spent, and pick the category it lands in.',
       },
     ],
   },
@@ -119,7 +148,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
     category: 'logging',
     title: 'Scan a receipt',
     summary: 'Snap a photo and let the app read the amount, merchant, and date.',
-    keywords: ['receipt', 'scan', 'camera', 'photo', 'ocr', 'bill', 'attach'],
+    keywords: ['receipt', 'scan', 'camera', 'photo', 'ocr', 'bill', 'attach', 'activity'],
     steps: [
       {
         image: 'scan-a-receipt-1',
@@ -133,8 +162,8 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'scan-a-receipt-3',
-        title: 'Review what it read',
-        body: 'The amount, merchant, and date come back filled in. Change anything that looks wrong, then save.',
+        title: 'Let it save itself',
+        body: 'You can keep using the app while it reads. The circle above the plus counts what is working; tap it to open the saved expense and fix anything it got wrong.',
       },
       {
         image: 'scan-a-receipt-4',
@@ -168,7 +197,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'find-a-transaction-3',
         title: 'Narrow it with filters',
-        body: 'The sliders icon next to search hides accounts or categories you do not want in the list.',
+        body: 'The sliders icon next to search filters by type, account, category, and amount, and changes the sort order.',
       },
       {
         image: 'find-a-transaction-4',
@@ -188,7 +217,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'automations-1',
         title: 'Open Automation',
-        body: 'Settings, then Automation. Three set-ups live here: card payments, screenshots, and a plain new entry.',
+        body: 'Settings, then Automation. Card payments, bank notifications, screenshots, and a plain new entry each have a set-up here.',
       },
       {
         image: 'automations-2',
@@ -230,7 +259,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'review-notifications-2',
         title: 'Say what each one was',
-        body: 'Tap Income, Expense or Ignore. The amount and account come from the notification; tap the amount to change anything first.',
+        body: 'Tap Income, Expense, or Ignore, or use the All buttons to clear a pile at once. The amount and account come from the notification. Leave halfway and Review later keeps the rest waiting.',
       },
       {
         image: 'review-notifications-3',
@@ -248,8 +277,20 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
     id: 'bulk-edit',
     category: 'logging',
     title: 'Change many entries at once',
-    summary: 'Fix a date, add a note, or delete a batch without opening each one.',
-    keywords: ['bulk', 'multiple', 'select', 'batch', 'many', 'mass', 'delete', 'long press'],
+    summary:
+      'Move a batch to another account, fix a date, add a note, or delete without opening each one.',
+    keywords: [
+      'bulk',
+      'multiple',
+      'select',
+      'batch',
+      'many',
+      'mass',
+      'delete',
+      'long press',
+      'duplicate',
+      'move account',
+    ],
     steps: [
       {
         image: 'bulk-edit-1',
@@ -264,7 +305,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'bulk-edit-3',
         title: 'Edit them together',
-        body: 'The pencil sets one date or one note across every entry you picked. Anything you leave alone stays as it was.',
+        body: 'The pencil sets one account, date, or note across every entry you picked. Anything you leave alone stays as it was. The button next to it duplicates them.',
       },
       {
         image: 'bulk-edit-4',
@@ -307,7 +348,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'fix-a-balance-1',
         title: 'Open the account and type the real number',
-        body: 'Settings, then Accounts, then the account. Current balance takes whatever your bank says.',
+        body: 'Settings, then Accounts, then the account. Current balance near the bottom takes whatever your bank says.',
       },
       {
         image: 'fix-a-balance-2',

@@ -1,3 +1,5 @@
+import { PRO_LIMITS } from '~/constants/proLimits';
+
 import type { Tutorial } from './types';
 
 export const SHARE_TUTORIALS: Tutorial[] = [
@@ -6,7 +8,19 @@ export const SHARE_TUTORIALS: Tutorial[] = [
     category: 'share',
     title: 'Split a bill with friends',
     summary: 'Record who owes whom, straight from the entry screen.',
-    keywords: ['split', 'share', 'friends', 'owe', 'divide', 'group', 'dinner', 'tax'],
+    keywords: [
+      'split',
+      'share',
+      'friends',
+      'owe',
+      'divide',
+      'group',
+      'dinner',
+      'tax',
+      'percentage',
+      'shares',
+      'uneven',
+    ],
     steps: [
       {
         image: 'split-a-bill-1',
@@ -20,8 +34,8 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       },
       {
         image: 'split-a-bill-3',
-        title: 'Split evenly or by hand',
-        body: 'Leave Split evenly on for an even share. Turn it off and type each amount yourself.',
+        title: 'Choose how to split it',
+        body: 'Amount splits evenly or by typed amounts. % splits by percentage, Shares by parts (two shares for the one who ate twice as much), and +/\u2212 adds or takes a little from an even split.',
       },
       {
         image: 'split-a-bill-6',
@@ -36,7 +50,7 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'split-a-bill-5',
         title: 'Spot it on the calendar',
-        body: 'A split entry is marked in the list. The full amount left your account, and the shares are tracked separately.',
+        body: `A split entry is marked in the list. If you paid, the full amount left your account and the shares are tracked separately. If a friend paid, only your share counts. The free plan keeps ${PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS} unsettled bills at a time.`,
       },
     ],
   },
@@ -75,6 +89,56 @@ export const SHARE_TUTORIALS: Tutorial[] = [
     ],
   },
   {
+    id: 'split-a-trip',
+    category: 'share',
+    title: 'Split a trip with friends',
+    summary:
+      'Share every bill of a holiday between the people on it and see who owes whom at the end.',
+    keywords: [
+      'trip',
+      'holiday',
+      'vacation',
+      'travel',
+      'group',
+      'groups',
+      'shared album',
+      'invite',
+      'simplify debts',
+    ],
+    steps: [
+      {
+        image: 'split-a-trip-1',
+        title: 'Add the people to the album',
+        body: 'On New Album, Split with adds everyone on the trip. A saved friend group adds them all in one tap. This all stays on your phone.',
+      },
+      {
+        image: 'split-a-trip-2',
+        title: 'Add bills from the album',
+        body: 'The plus on the album page logs an entry straight into it.',
+      },
+      {
+        image: 'split-a-trip-3',
+        title: 'Everyone is already in the split',
+        body: 'The album\u2019s people fill the split for you. Change who paid, or switch to %, Shares, or +/\u2212 for an uneven bill.',
+      },
+      {
+        image: 'split-a-trip-4',
+        title: 'See who owes whom',
+        body: 'Balances adds up every bill in the album. Tap a row to settle up when someone pays you back.',
+      },
+      {
+        image: 'split-a-trip-5',
+        title: 'Want friends to add bills too?',
+        body: 'Start a Group instead, from the Groups tab. A group lives online: everyone adds their own bills and sees the same balances.',
+      },
+      {
+        image: 'split-a-trip-6',
+        title: 'Create it and invite them',
+        body: 'Sign in, name the group, and share the invite link from People. Friends join in the app or at groups.money2time.com. Simplify group debts keeps the paybacks to as few as possible.',
+      },
+    ],
+  },
+  {
     id: 'settle-up',
     category: 'share',
     title: 'See who owes what and settle up',
@@ -90,6 +154,9 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       'who owes you',
       'you owe',
       'qr',
+      'friend groups',
+      'part payment',
+      'paid back',
     ],
     steps: [
       {
@@ -100,22 +167,32 @@ export const SHARE_TUTORIALS: Tutorial[] = [
       {
         image: 'settle-up-2',
         title: 'By person or by bill',
-        body: 'By person nets everything between you and one friend into a single figure, whichever way it is owed. By transaction lists it bill by bill.',
+        body: 'Person nets everything between you and one friend into a single figure, whichever way it is owed. Transactions lists it bill by bill.',
       },
       {
         image: 'settle-up-3',
-        title: 'Mark it paid',
-        body: 'Tap a person to see their bills. Mark paid clears one, and the payback account picker says where the money went. Settle up clears everything between you in one go.',
+        title: 'Open a person',
+        body: 'Tap a person to see their bills, then tap a bill. Settle up at the bottom clears everything between you in one go.',
+      },
+      {
+        image: 'settle-up-8',
+        title: 'Mark it paid, all or part',
+        body: 'Mark paid on a bill opens the amount, filled in with what they owe. Lower it when they pay back in parts, and Paid to says which account the money went into.',
       },
       {
         image: 'settle-up-4',
         title: 'Send a receipt',
-        body: 'Tap Send receipt to share an image of what they owe.',
+        body: 'The paper plane next to Settle up shares an image of what they owe.',
       },
       {
         image: 'settle-up-5',
         title: 'Add your payment QR',
         body: 'The receipt carries the itemized list. Attach your own payment QR code in settings and it shows up here, so they can pay from the picture.',
+      },
+      {
+        image: 'settle-up-6',
+        title: 'Save the people you split with',
+        body: `The people button at the top opens Friend groups. Save your flatmates or travel crew once, then add them all to a bill or an album in one tap. The free plan includes ${PRO_LIMITS.FREE_MAX_FRIEND_GROUPS} groups.`,
       },
     ],
   },
@@ -123,8 +200,19 @@ export const SHARE_TUTORIALS: Tutorial[] = [
     id: 'reimbursements',
     category: 'share',
     title: 'Claim back an expense',
-    summary: 'Flag something you paid for that is coming back to you.',
-    keywords: ['reimbursement', 'claim', 'expense report', 'work expense', 'refund', 'pending'],
+    summary:
+      'Flag something you paid for that is coming back to you, and export the list for your claim.',
+    pro: true,
+    keywords: [
+      'reimbursement',
+      'claim',
+      'expense report',
+      'work expense',
+      'refund',
+      'pending',
+      'export',
+      'spreadsheet',
+    ],
     steps: [
       {
         image: 'reimbursements-1',
@@ -145,6 +233,11 @@ export const SHARE_TUTORIALS: Tutorial[] = [
         image: 'reimbursements-4',
         title: 'Claim it when it lands',
         body: 'Tap Claim and the money is recorded back into the account you choose.',
+      },
+      {
+        image: 'reimbursements-5',
+        title: 'Send your claims',
+        body: 'The share button at the top exports everything still pending as a spreadsheet, ready to attach to an expense report.',
       },
     ],
   },

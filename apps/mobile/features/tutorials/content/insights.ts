@@ -16,7 +16,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'calendar-1',
         title: 'A month of daily totals',
-        body: 'Each cell shows what came in and what went out that day. Tap the month title in the top left to zoom out.',
+        body: 'Each cell shows what came in and what went out that day. The year in the top left zooms out, and the month in the middle jumps to any month.',
       },
       {
         image: 'calendar-2',
@@ -26,7 +26,7 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'calendar-3',
         title: 'Income and expense for the month',
-        body: 'The two cards at the top total the month you are on. Tap either to filter the list below.',
+        body: 'The two cards at the top total the month you are on. Tap one to hide its figure, and pick what each card shows in Settings, then Display.',
       },
     ],
   },
@@ -40,12 +40,12 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'insights-1',
         title: 'Open the Insights tab',
-        body: 'Breakdown is the default: one slice per category for the month you are on. Switch between Expense and Income with the tabs under the title.',
+        body: 'Breakdown is the default: one slice per category for the month you are on, with each album as its own line. Switch between Expense and Income with the tabs under the title.',
       },
       {
         image: 'insights-2',
         title: 'Switch the chart',
-        body: 'The icon in the top left lists everything on offer, from savings rate and budgets to Trends, where expense, income, a category or your assets get a line chart you can scrub.',
+        body: 'The icon in the top left lists everything on offer: Review Spending, Savings Rate, Budgeting, and with Pro, Trends, where expense, income, a category or your assets get a line chart you can scrub.',
       },
       {
         image: 'insights-3',
@@ -62,8 +62,8 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
   {
     id: 'review',
     category: 'insights',
-    title: 'Check your pace for the month',
-    summary: 'Are you spending faster than usual? Review Spending answers that.',
+    title: 'Look back on a week, month, or year',
+    summary: 'How did the last one go, and how does it compare? Review Spending answers that.',
     keywords: [
       'review',
       'pace',
@@ -73,6 +73,8 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       'saved',
       'savings rate',
       'compare',
+      'last month',
+      'recap',
     ],
     steps: [
       {
@@ -83,17 +85,46 @@ export const INSIGHTS_TUTORIALS: Tutorial[] = [
       {
         image: 'review-2',
         title: 'Pick a window',
-        body: 'The strip of dates under the header moves you between periods. Tap the filter button in the top right to switch between week, month, and year, or to leave an account or category out of the report.',
+        body: 'The strip under the header moves between finished periods; the one still running opens once it ends. The filter button switches between week, month, and year, or leaves an account or category out.',
       },
       {
         image: 'review-3',
         title: 'Read in and out',
-        body: 'What came in, what went out, and what you kept. The percentage next to Spent compares it with your usual.',
+        body: 'What came in, what went out, and what you kept. The percentage next to Spent compares it with the period before.',
       },
       {
         image: 'review-4',
         title: 'Check the pace bar',
-        body: 'Green means you are under your usual for this point in the month. The categories below show which ones are driving it.',
+        body: 'Pace measures the period against your budget, or against your usual when there is no budget. The categories below show which ones drove it.',
+      },
+    ],
+  },
+  {
+    id: 'spending-map',
+    category: 'insights',
+    title: 'See where you spend on a map',
+    summary: 'Tag expenses with the place you paid, then see every spot and what it cost.',
+    keywords: ['location', 'place', 'map', 'gps', 'where', 'merchant', 'auto-tag', 'geotag'],
+    steps: [
+      {
+        image: 'spending-map-1',
+        title: 'Turn on Locations',
+        body: 'Money2Time offers it after you log a few expenses. You can also switch it on in Settings, then Personalize, then Locations.',
+      },
+      {
+        image: 'spending-map-2',
+        title: 'New expenses get a place',
+        body: 'With Auto-tag on, the place you are at fills itself in. Tap Location in the entry\u2019s options to search for another place, drop a pin, or remove it.',
+      },
+      {
+        image: 'spending-map-3',
+        title: 'Open the Spending map',
+        body: 'The map button at the top of the Calendar, or Settings, then Spending map.',
+      },
+      {
+        image: 'spending-map-4',
+        title: 'Read it by month, year, or all time',
+        body: 'Each pin shows what you spent there. The list underneath shows each place, and the arrows move between periods.',
       },
     ],
   },

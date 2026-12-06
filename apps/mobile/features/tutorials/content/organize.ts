@@ -8,12 +8,23 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
     category: 'organize',
     title: 'Set up your accounts',
     summary: 'Add your bank, cash, and cards, then group them so the list stays readable.',
-    keywords: ['account', 'wallet', 'bank', 'credit card', 'balance', 'group', 'logo'],
+    keywords: [
+      'account',
+      'wallet',
+      'bank',
+      'credit card',
+      'balance',
+      'group',
+      'logo',
+      'note',
+      'archive',
+      'hide',
+    ],
     steps: [
       {
         image: 'accounts-1',
         title: 'See where you stand',
-        body: 'The Accounts tab totals everything you own and everything you owe into one net figure.',
+        body: 'The Accounts tab totals everything you own and everything you owe into one net figure. The eye on the card hides it.',
       },
       {
         image: 'accounts-2',
@@ -23,12 +34,12 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-6',
         title: 'Add one',
-        body: `The plus in the top right. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts.`,
+        body: `The plus on a group adds an account straight into it. The free plan includes ${PRO_LIMITS.FREE_MAX_ACCOUNTS} accounts.`,
       },
       {
         image: 'accounts-4',
         title: 'Fill in the details',
-        body: 'Debit for cash and current accounts, Credit for cards, Loan for money you owe. Set the starting balance so the running total is right.',
+        body: 'Debit for cash and current accounts, Credit for cards, Loan for money you owe. Add a note such as whose account it is, and set the starting balance so the running total is right.',
       },
       {
         image: 'accounts-7',
@@ -38,7 +49,7 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'accounts-3',
         title: 'Group them',
-        body: 'Everyday, Savings, Credit. Drag the handle on the left to reorder, and use a group plus to add straight into it.',
+        body: 'The plus in the top right creates a group: Everyday, Savings, Credit. Drag the handle on the left to reorder. An account you closed can be archived from its page instead of deleted.',
       },
       {
         image: 'accounts-5',
@@ -110,12 +121,12 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'recurring-2',
         title: 'See the monthly damage',
-        body: 'The top adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day.',
+        body: 'Recurring commitments adds up everything that repeats, plus what is left to pay this month and the yearly cost. Below it, a timeline of what is due when, and a seven day strip you can tap to narrow it to one day.',
       },
       {
         image: 'recurring-3',
         title: 'Add a rule',
-        body: 'The plus in the bottom right. It is the same form as a normal entry, with a date and an amount. The free plan includes five rules.',
+        body: 'The plus in the bottom right. It is the same form as a normal entry, so a repeating transfer can carry a fee or count as an expense too. The free plan includes five rules.',
       },
       {
         image: 'recurring-4',
@@ -139,17 +150,27 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
     category: 'organize',
     title: 'Group a trip into an album',
     summary: 'Pull a holiday or project together and see what it cost as one number.',
-    keywords: ['album', 'trip', 'holiday', 'vacation', 'travel', 'project', 'event', 'map'],
+    keywords: [
+      'album',
+      'trip',
+      'holiday',
+      'vacation',
+      'travel',
+      'project',
+      'event',
+      'map',
+      'auto-add',
+    ],
     steps: [
       {
         image: 'albums-1',
         title: 'Open the Albums tab',
-        body: 'Tap the plus in the top right to start one. The free plan includes three albums.',
+        body: 'Tap the plus in the top right to start one. Groups next door is for trips shared with friends, and both count toward the three albums the free plan includes.',
       },
       {
         image: 'albums-2',
         title: 'Name it and add a cover',
-        body: 'A photo from your library makes the album easy to spot later. Dates are optional.',
+        body: 'Give it a name and an icon, and a photo from your library makes it easy to spot later. Dates are optional. Split with adds the people on the trip.',
       },
       {
         image: 'albums-3',
@@ -164,12 +185,12 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'albums-5',
         title: 'See what it cost',
-        body: 'The album totals itself and breaks the spend down by category. Transactions lists every entry.',
+        body: 'The album totals itself and breaks the spend down by category. Transactions lists every entry, and Balances appears once you split it with people.',
       },
       {
         image: 'albums-7',
         title: 'Let it fill itself',
-        body: 'Set Auto-add new transactions to this album and everything you log lands in it until you switch it off.',
+        body: 'Tap Auto-add new transactions under the list and pick an album or group. Everything you log lands in it until you set it back to Off.',
       },
       {
         image: 'albums-6',
@@ -291,7 +312,15 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
     category: 'organize',
     title: 'Track a credit card',
     summary: 'Set the statement and due days, then pay the card off in one tap.',
-    keywords: ['credit card', 'statement', 'due date', 'billing cycle', 'pay card', 'minimum'],
+    keywords: [
+      'credit card',
+      'statement',
+      'due date',
+      'billing cycle',
+      'pay card',
+      'minimum',
+      'reminder',
+    ],
     steps: [
       {
         image: 'credit-cards-1',
@@ -301,12 +330,12 @@ export const ORGANIZE_TUTORIALS: Tutorial[] = [
       {
         image: 'credit-cards-2',
         title: 'Enter the two days',
-        body: 'Statement day is when the bill is cut, due day is when it has to be paid. Both are on your last statement.',
+        body: 'Statement day is when the bill is cut, due day is when it has to be paid. Both are on your last statement. If your bank says "due 20 days after the statement", pick Days after statement.',
       },
       {
         image: 'credit-cards-3',
         title: 'They show up on the card',
-        body: 'The Accounts tab now says when the statement closes and when payment is due, so neither has to live in your head.',
+        body: 'The Accounts tab now says when the statement closes and when payment is due, and Card bill due in Notifications reminds you the day before.',
       },
       {
         image: 'credit-cards-4',

@@ -55,6 +55,12 @@ const TUTORIAL_ICON: Record<string, ClayIconName> = {
   loans: 'money-time/invoice',
   notifications: 'settings/notifications',
   'update-your-pay': 'money-time/chart-up',
+  'change-the-bottom-bar': 'nav/grid',
+  'instalment-plans': 'settings/instalments',
+  'tax-relief': 'settings/tax-relief',
+  'split-a-trip': 'settings/groups',
+  'spending-map': 'ui/map',
+  'web-dashboard': 'insights/growth-analysis',
 };
 
 /** Used when a new tutorial lands before its icon does. */
