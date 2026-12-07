@@ -146,16 +146,26 @@ test('the sign-in lookup of an Apple or Google account uses an index, not a scan
   const db = schemaDb(t);
   const { internalAdapter } = await getAuth(authEnv(db)).$context;
   const key = { providerId: 'apple', accountId: 'synthetic-apple-sub' };
-  await internalAdapter.findAccountByKey(key);
-  await internalAdapter.findAccountOwnerByKey(key);
-
-  const lookups = db.queries.filter((sql) => /from "account" where/i.test(sql));
-  assert.ok(lookups.length > 0, 'Better Auth no longer looks accounts up this way');
+  const accountQueriesOf = async (lookup: () => Promise<unknown>) => {
+    const from = db.queries.length;
+    await lookup();
+    return db.queries.slice(from).filter((sql) => /from "account"/i.test(sql));
+  };
+  const lookups = [
+    ...(await accountQueriesOf(() => internalAdapter.findAccountByKey(key))),
+    ...(await accountQueriesOf(() => internalAdapter.findAccountOwnerByKey(key))),
+  ];
+  // Each lookup reads the account table: otherwise Better Auth changed how it looks accounts up.
+  assert.equal(lookups.length, 2, lookups.join('\n'));
   for (const sql of lookups) {
     const plan = db.sqlite.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[];
     const details = plan.map((step) => step.detail);
+    // A SCAN reads every account, even through an index; a SEARCH on both columns reads one.
     assert.ok(
-      !details.some((detail) => /^SCAN "?account"?\b(?! USING)/.test(detail)),
+      !details.some((detail) => /^SCAN "?account"?\b/.test(detail)) &&
+        details.some((detail) =>
+          /^SEARCH "?account"? USING INDEX \S+ \(providerId=\? AND accountId=\?\)/.test(detail),
+        ),
       `${sql}\n${details.join('\n')}`,
     );
   }
