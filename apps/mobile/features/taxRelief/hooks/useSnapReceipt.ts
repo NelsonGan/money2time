@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { useApp } from '~/context/AppContext';
 import { useProGate } from '~/hooks/useProGate';
@@ -12,6 +12,7 @@ import {
   type ReceiptSource,
 } from '~/services/receiptPicker';
 import { deleteReceiptImage } from '~/services/userAssets';
+import { choiceAlertButtons } from '~/utils/choiceAlert';
 
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import type { TaxClaimView } from './useTaxProfileView';
@@ -49,21 +50,29 @@ export function useReceiptPrompt() {
         void triggerHaptic('success');
         onSaved(result.path, source);
       };
-      Alert.alert(title, subtitle, [
-        {
-          text: I18n.t('transactions.editor.receipt.take_photo'),
-          onPress: () => void pick('camera'),
-        },
-        {
-          text: I18n.t('transactions.editor.receipt.choose_from_library'),
-          onPress: () => void pick('library'),
-        },
-        {
-          text: I18n.t('transactions.editor.receipt.choose_file'),
-          onPress: () => void pick('file'),
-        },
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-      ]);
+      Alert.alert(
+        title,
+        subtitle,
+        choiceAlertButtons(
+          Platform.OS,
+          [
+            {
+              text: I18n.t('transactions.editor.receipt.take_photo'),
+              onPress: () => void pick('camera'),
+            },
+            {
+              text: I18n.t('transactions.editor.receipt.choose_from_library'),
+              onPress: () => void pick('library'),
+            },
+            {
+              text: I18n.t('transactions.editor.receipt.choose_file'),
+              onPress: () => void pick('file'),
+            },
+          ],
+          { text: I18n.t('common.cancel'), style: 'cancel' },
+        ),
+        { cancelable: true },
+      );
     },
     [checkLimit, getReceiptCount],
   );

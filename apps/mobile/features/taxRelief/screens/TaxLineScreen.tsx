@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Camera, ChevronRight, CircleCheck } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
@@ -16,6 +16,7 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { getReceiptUri, saveReceiptImage } from '~/services/userAssets';
+import { choiceAlertButtons } from '~/utils/choiceAlert';
 
 import { TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
@@ -117,56 +118,69 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           },
         ],
       );
+    const cancel = { text: I18n.t('common.cancel'), style: 'cancel' } as const;
     if (!transaction) {
-      Alert.alert(claim.label ?? lineTitle(line), undefined, [
-        {
-          text: I18n.t('tax_relief.line.edit_amount'),
-          onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
-        },
-        ...(claim.receiptUri
-          ? [
-              {
-                text: I18n.t('tax_relief.receipt'),
-                onPress: () => setViewerClaimId(claim.id),
-              },
-            ]
-          : []),
-        {
-          text: I18n.t('tax_relief.line.remove'),
-          style: 'destructive',
-          onPress: remove,
-        },
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-      ]);
+      Alert.alert(
+        claim.label ?? lineTitle(line),
+        undefined,
+        choiceAlertButtons(
+          Platform.OS,
+          [
+            {
+              text: I18n.t('tax_relief.line.edit_amount'),
+              onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
+            },
+            ...(claim.receiptUri
+              ? [
+                  {
+                    text: I18n.t('tax_relief.receipt'),
+                    onPress: () => setViewerClaimId(claim.id),
+                  },
+                ]
+              : []),
+            {
+              text: I18n.t('tax_relief.line.remove'),
+              style: 'destructive',
+              onPress: remove,
+            },
+          ],
+          cancel,
+        ),
+        { cancelable: true },
+      );
       return;
     }
     Alert.alert(
       transaction.note?.trim() || transaction.categoryName || lineTitle(line),
       undefined,
-      [
-        {
-          text: I18n.t('tax_relief.line.open_transaction'),
-          onPress: () =>
-            navigation.navigate('EditTransaction', {
-              transactionId: transaction.id,
-            }),
-        },
-        claim.amount != null
-          ? {
-              text: I18n.t('tax_relief.line.claim_all'),
-              onPress: () => updateTaxClaim(claim.id, { amount: null }),
-            }
-          : {
-              text: I18n.t('tax_relief.line.claim_part'),
-              onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
-            },
-        {
-          text: I18n.t('tax_relief.line.remove'),
-          style: 'destructive',
-          onPress: remove,
-        },
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-      ],
+      choiceAlertButtons(
+        Platform.OS,
+        [
+          {
+            text: I18n.t('tax_relief.line.open_transaction'),
+            onPress: () =>
+              navigation.navigate('EditTransaction', {
+                transactionId: transaction.id,
+              }),
+          },
+          claim.amount != null
+            ? {
+                text: I18n.t('tax_relief.line.claim_all'),
+                onPress: () => updateTaxClaim(claim.id, { amount: null }),
+              }
+            : {
+                text: I18n.t('tax_relief.line.claim_part'),
+                onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
+              },
+          {
+            text: I18n.t('tax_relief.line.remove'),
+            style: 'destructive',
+            onPress: remove,
+          },
+        ],
+        cancel,
+      ),
+      { cancelable: true },
     );
   };
 
