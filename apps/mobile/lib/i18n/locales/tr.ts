@@ -5098,7 +5098,7 @@ const tr = {
       this_year: 'Bu yıl {{title}} için ne kadar harcadım?',
       this_week: 'Bu hafta ne kadar harcadım?',
       busiest_days: 'Haftanın hangi günleri en çok harcıyorum?',
-      top_share: "{{category}} harcamalarımın %{{share}}'i. Bu, normale göre nasıl?",
+      top_share: '{{category}} %{{share}}: normale göre nasıl?',
       income_sources: '{{period}} döneminde gelirim nereden geldi?',
       spending_trend: 'Harcamalarım artıyor mu, azalıyor mu?',
       income_trend: 'Gelirim artıyor mu, azalıyor mu?',

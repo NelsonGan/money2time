@@ -119,8 +119,11 @@ interface RecurringScreenProps {
   onOpenEditor: (ruleId?: string) => void;
   /** The gear in the header: Recurring settings. */
   onOpenSettings: () => void;
-  /** A question under the list: ask the assistant about these payments. */
-  onOpenAssistant?: (question: string) => void;
+  /**
+   * A question under the list: ask the assistant about these payments, quoting
+   * the next few by name.
+   */
+  onOpenAssistant?: (question: string, detail: string) => void;
   useNativeBackGesture?: boolean;
 }
 
@@ -517,6 +520,12 @@ export function RecurringScreen({
     }
   }, []);
 
+  // The next payments by name, quoted above a question asked from here.
+  const upcomingNames = rows.flatMap((row) => (row.kind === 'timelineCard' ? [row.card.name] : []));
+  const recurringDetail =
+    upcomingNames.slice(0, 3).join(', ') +
+    (upcomingNames.length > 3 ? ` +${upcomingNames.length - 3}` : '');
+
   const content = (
     <SettingsPageLayout>
       <View style={styles.headerWrap}>
@@ -547,7 +556,7 @@ export function RecurringScreen({
                 String(I18n.t('assistant.context.recurring_hours')),
                 String(I18n.t('assistant.context.recurring_total')),
               ]}
-              onAsk={onOpenAssistant}
+              onAsk={(question) => onOpenAssistant(question, recurringDetail)}
             />
           ) : undefined
         }

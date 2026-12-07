@@ -6,6 +6,7 @@ import { buildContextBlock } from '~/features/assistant/engine/context';
 import { toolResultText } from '~/features/assistant/engine/serialize';
 import { ASSISTANT_TOOL_NAMES, runAssistantTool } from '~/features/assistant/engine/tools';
 import { type Dataset, isToolError } from '~/features/assistant/engine/types';
+import { questionWithQuote } from '~/features/assistant/lib/quote';
 
 // require, not import: the app's typecheck does not know Workers types.
 const worker = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/tools');
@@ -210,5 +211,19 @@ describe('AssistantConversation', () => {
     expect(new Set(requests.map((request) => request.questionId))).toEqual(
       new Set(['question-123']),
     );
+  });
+});
+
+describe('questionWithQuote', () => {
+  it('puts the page a question came from in front of it', () => {
+    expect(
+      questionWithQuote('How does that compare with usual?', {
+        title: 'Breakdown · December 2026',
+        detail: 'Home · RM2,422.90 · 31%',
+      }),
+    ).toBe(
+      '[Asked from Breakdown · December 2026: Home · RM2,422.90 · 31%]\nHow does that compare with usual?',
+    );
+    expect(questionWithQuote('How much have I spent?')).toBe('How much have I spent?');
   });
 });

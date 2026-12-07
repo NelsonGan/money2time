@@ -5001,7 +5001,7 @@ const ja = {
       this_year: '今年、{{title}}にいくら使った?',
       this_week: '今週はいくら使った?',
       busiest_days: '何曜日に一番お金を使っている?',
-      top_share: '{{category}}は支出の{{share}}%です。いつもと比べてどうですか？',
+      top_share: '{{category}}の{{share}}%はいつもと比べて？',
       income_sources: '{{period}}の収入はどこから来ましたか？',
       spending_trend: '支出は増えていますか、減っていますか？',
       income_trend: '収入は増えていますか、減っていますか？',

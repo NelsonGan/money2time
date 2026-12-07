@@ -5091,8 +5091,7 @@ const nb = {
       this_year: 'Hvor mye har jeg brukt på {{title}} i år?',
       this_week: 'Hvor mye har jeg brukt denne uken?',
       busiest_days: 'Hvilke ukedager bruker jeg mest penger?',
-      top_share:
-        '{{category}} er {{share}} % av forbruket mitt. Hvordan er det sammenlignet med vanlig?',
+      top_share: '{{category}} på {{share}} %: sammenlignet med vanlig?',
       income_sources: 'Hvor kom inntekten min fra i {{period}}?',
       spending_trend: 'Går forbruket mitt opp eller ned?',
       income_trend: 'Går inntekten min opp eller ned?',

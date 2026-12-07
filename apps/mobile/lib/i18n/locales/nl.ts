@@ -5133,7 +5133,7 @@ const nl = {
       this_year: 'Hoeveel heb ik dit jaar uitgegeven aan {{title}}?',
       this_week: 'Hoeveel heb ik deze week uitgegeven?',
       busiest_days: 'Op welke dagen van de week geef ik het meest uit?',
-      top_share: '{{category}} is {{share}}% van mijn uitgaven. Hoe verhoudt dat zich tot normaal?',
+      top_share: '{{category}} op {{share}}%: vergeleken met normaal?',
       income_sources: 'Waar kwam mijn inkomen vandaan in {{period}}?',
       spending_trend: 'Gaan mijn uitgaven omhoog of omlaag?',
       income_trend: 'Gaat mijn inkomen omhoog of omlaag?',

@@ -1073,8 +1073,8 @@ function MainShellScreen({
   }, [navigation]);
 
   const openRecurringAssistant = useCallback(
-    (question?: string) =>
-      navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT, question }),
+    (question: string, detail: string) =>
+      navigation.navigate('Assistant', { context: recurringAssistantContext(detail), question }),
     [navigation],
   );
   const openAssistant = useCallback(
@@ -2900,10 +2900,15 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
-const RECURRING_ASSISTANT_CONTEXT = {
-  source: 'recurring',
-  description: 'The Recurring page: subscriptions, bills and other repeating entries.',
-};
+/** The Recurring page as the assistant's context, quoting its next payments. */
+function recurringAssistantContext(detail: string): AssistantEntryContext {
+  return {
+    source: 'recurring',
+    description: 'The Recurring page: subscriptions, bills and other repeating entries.',
+    label: String(I18n.t('recurring.title')),
+    detail: detail || undefined,
+  };
+}
 
 function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
   const backToMain = () => navigation.popTo('Main');
@@ -2956,8 +2961,8 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
-      onOpenAssistant={(question) =>
-        navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT, question })
+      onOpenAssistant={(question, detail) =>
+        navigation.navigate('Assistant', { context: recurringAssistantContext(detail), question })
       }
       useNativeBackGesture
     />

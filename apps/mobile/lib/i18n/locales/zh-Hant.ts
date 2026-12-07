@@ -4787,7 +4787,7 @@ const zhHant = {
       this_year: '今年我在{{title}}上花了多少錢？',
       this_week: '這週我花了多少錢？',
       busiest_days: '我一週裡哪幾天花得最多？',
-      top_share: '{{category}}佔我支出的{{share}}%，和平時相比如何？',
+      top_share: '{{category}}佔{{share}}%，和平時比如何？',
       income_sources: '{{period}}我的收入來自哪裡？',
       spending_trend: '我的支出是在增加還是減少？',
       income_trend: '我的收入是在增加還是減少？',

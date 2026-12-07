@@ -46,11 +46,17 @@ export function TimeChart({
   const valueKey = dataset.columns.some((c) => c.key === 'net_worth') ? 'net_worth' : 'value';
   const labelFormat = dataset.columns.find((c) => c.key === 'label')?.format ?? 'text';
   const rows = dataset.rows;
+  const flows = [
+    { key: 'income', color: colors.success, values: rows.map((r) => Number(r.income) || 0) },
+    { key: 'expense', color: colors.coral, values: rows.map((r) => Number(r.expense) || 0) },
+  ];
+  // A flow that is zero all along (no income in a category's spending) is
+  // left out, so it draws no empty columns and no "↑ RM0.00" in the legend.
+  const drawnFlows = flows.filter((flow) => flow.values.some((value) => value !== 0));
   const series = cashflow
-    ? [
-        { key: 'income', color: colors.success, values: rows.map((r) => Number(r.income) || 0) },
-        { key: 'expense', color: colors.coral, values: rows.map((r) => Number(r.expense) || 0) },
-      ]
+    ? drawnFlows.length
+      ? drawnFlows
+      : flows.slice(1)
     : [{ key: valueKey, color: colors.primary, values: rows.map((r) => Number(r[valueKey]) || 0) }];
   const all = series.flatMap((s) => s.values);
   const min = Math.min(0, ...all);
@@ -178,7 +184,7 @@ export function TimeChart({
           </Text>
         </View>
       ) : null}
-      {cashflow ? (
+      {cashflow && series.length > 1 ? (
         <View className="mb-1 flex-row gap-3">
           {series.map((s) => (
             <View key={s.key} className="flex-row items-center gap-1.5">

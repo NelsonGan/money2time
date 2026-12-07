@@ -5161,7 +5161,7 @@ const fil = {
       this_year: 'Magkano ang nagastos ko sa {{title}} ngayong taon?',
       this_week: 'Magkano ang nagastos ko ngayong linggo?',
       busiest_days: 'Anong mga araw ng linggo ako pinakamaraming gumagastos?',
-      top_share: '{{share}}% ng gastos ko ay {{category}}. Paano ito kumpara sa karaniwan?',
+      top_share: '{{category}} sa {{share}}%: paano kumpara sa karaniwan?',
       income_sources: 'Saan nanggaling ang kita ko noong {{period}}?',
       spending_trend: 'Tumataas ba o bumababa ang gastos ko?',
       income_trend: 'Tumataas ba o bumababa ang kita ko?',

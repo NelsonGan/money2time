@@ -5098,8 +5098,7 @@ const da = {
       this_year: 'Hvor meget har jeg brugt på {{title}} i år?',
       this_week: 'Hvor meget har jeg brugt i denne uge?',
       busiest_days: 'Hvilke ugedage bruger jeg flest penge på?',
-      top_share:
-        '{{category}} er {{share}} % af mit forbrug. Hvordan er det i forhold til normalt?',
+      top_share: '{{category}} på {{share}} %: hvordan i forhold til normalt?',
       income_sources: 'Hvor kom min indkomst fra i {{period}}?',
       spending_trend: 'Stiger eller falder mit forbrug?',
       income_trend: 'Stiger eller falder min indkomst?',

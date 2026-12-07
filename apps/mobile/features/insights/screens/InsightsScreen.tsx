@@ -4746,7 +4746,7 @@ export function InsightsScreen({
   const renderAskPrompt = (
     pageData: InsightPageData,
     questions: (period: string) => string[],
-    subject?: string,
+    shown: { subject?: string; detail?: string } = {},
     className = 'mt-3',
   ) => {
     if (!askAvailable) return null;
@@ -4763,7 +4763,8 @@ export function InsightsScreen({
               description: `Insights page "${page}" for ${period}.`,
               label: page,
               period,
-              subject,
+              subject: shown.subject,
+              detail: shown.detail,
             },
             question,
           )
@@ -5194,7 +5195,12 @@ export function InsightsScreen({
                     ),
                 String(I18n.t('assistant.context.what_changed', { period })),
               ],
-              topSlice?.name,
+              topSlice
+                ? {
+                    subject: topSlice.name,
+                    detail: `${topSlice.name} · ${formatAmount(topSlice.amount, settings)} · ${Math.round(topSlice.pct)}%`,
+                  }
+                : {},
             )}
           </View>
         }
@@ -5755,7 +5761,7 @@ export function InsightsScreen({
                               }),
                     ),
                   ],
-                  undefined,
+                  { detail: `${selectedBucket.title} · ${formatAmount(selectedValue, settings)}` },
                   '',
                 )
               : null}

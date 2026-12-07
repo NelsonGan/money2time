@@ -5093,7 +5093,7 @@ const sv = {
       this_year: 'Hur mycket har jag spenderat på {{title}} i år?',
       this_week: 'Hur mycket har jag spenderat den här veckan?',
       busiest_days: 'Vilka veckodagar spenderar jag mest?',
-      top_share: '{{category}} är {{share}} % av mina utgifter. Hur är det jämfört med vanligt?',
+      top_share: '{{category}} på {{share}} %: jämfört med vanligt?',
       income_sources: 'Var kom min inkomst ifrån under {{period}}?',
       spending_trend: 'Ökar eller minskar mina utgifter?',
       income_trend: 'Ökar eller minskar min inkomst?',

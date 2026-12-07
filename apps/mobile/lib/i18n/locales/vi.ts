@@ -5066,7 +5066,7 @@ const vi = {
       this_year: 'Năm nay tôi đã chi bao nhiêu cho {{title}}?',
       this_week: 'Tuần này tôi đã chi bao nhiêu?',
       busiest_days: 'Tôi chi nhiều nhất vào những ngày nào trong tuần?',
-      top_share: '{{category}} chiếm {{share}}% chi tiêu của tôi. So với bình thường thì thế nào?',
+      top_share: '{{category}} {{share}}%: so với thường lệ?',
       income_sources: 'Thu nhập của tôi trong {{period}} đến từ đâu?',
       spending_trend: 'Chi tiêu của tôi đang tăng hay giảm?',
       income_trend: 'Thu nhập của tôi đang tăng hay giảm?',

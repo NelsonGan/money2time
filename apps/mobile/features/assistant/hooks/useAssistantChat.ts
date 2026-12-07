@@ -9,6 +9,7 @@ import { type CreditsState, StepError, type StepErrorCode } from '../agent/proto
 import { parseAnswer, type ParsedAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
+import { type AssistantQuote, questionWithQuote } from '../lib/quote';
 import { forgetAssistantChat, saveAssistantChat, takeAssistantChat } from '../lib/savedChat';
 import {
   fetchAssistantCredits,
@@ -21,6 +22,7 @@ export interface AssistantTurn {
   /** Also the question's id at the Worker: a retry under it costs no second credit. */
   id: string;
   question: string;
+  quote?: AssistantQuote;
   status: 'running' | 'done' | 'error';
   /** Tool names of the step running now, for the progress line. */
   working: string[];
@@ -31,6 +33,8 @@ export interface AssistantTurn {
 export interface AskOptions {
   /** How the question was asked, for analytics. */
   via: 'typed' | 'suggestion' | 'followup' | 'context';
+  /** The page it was asked from, quoted above the question. */
+  quote?: AssistantQuote;
 }
 
 interface SavedChat {
@@ -40,7 +44,7 @@ interface SavedChat {
   contextSent: boolean;
 }
 
-export { forgetAssistantChat };
+export { type AssistantQuote, forgetAssistantChat };
 
 /**
  * One assistant conversation: the questions and answers on screen, the
@@ -123,12 +127,15 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
       if (!text || busyRef.current) return;
       busyRef.current = true;
       const id = retryOf ?? newId();
+      const asked: AssistantTurn = {
+        id,
+        question: text,
+        quote: options.quote,
+        status: 'running',
+        working: [],
+      };
       setTurns((list) =>
-        retryOf
-          ? list.map((turn) =>
-              turn.id === retryOf ? { id, question: text, status: 'running', working: [] } : turn,
-            )
-          : [...list, { id, question: text, status: 'running', working: [] }],
+        retryOf ? list.map((turn) => (turn.id === retryOf ? asked : turn)) : [...list, asked],
       );
       const controller = new AbortController();
       abortRef.current = controller;
@@ -143,7 +150,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
             groupNames,
           });
       try {
-        const result = await chat.ask(text, {
+        const result = await chat.ask(questionWithQuote(text, options.quote), {
           questionId: id,
           context,
           signal: controller.signal,
@@ -195,7 +202,9 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const retry = useCallback(
     (turnId: string) => {
       const turn = turnsRef.current.find((item) => item.id === turnId);
-      if (turn?.status === 'error') void ask(turn.question, { via: 'typed' }, turn.id);
+      if (turn?.status === 'error') {
+        void ask(turn.question, { via: 'typed', quote: turn.quote }, turn.id);
+      }
     },
     [ask],
   );

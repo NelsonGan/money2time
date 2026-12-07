@@ -29,7 +29,11 @@ import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
 import { formatDayKey } from '../components/format';
 import type { OpenTarget } from '../engine/types';
-import { type AssistantTurn, useAssistantChat } from '../hooks/useAssistantChat';
+import {
+  type AssistantQuote,
+  type AssistantTurn,
+  useAssistantChat,
+} from '../hooks/useAssistantChat';
 import { useAssistantData } from '../hooks/useAssistantData';
 import {
   type AssistantEntryContext,
@@ -69,7 +73,7 @@ function resetDate(credits: CreditsState): string {
 
 function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPress: () => void }) {
   const colors = useThemeColors();
-  if (!credits) return null;
+  if (!credits) return <View />;
   const empty = credits.remaining <= 0;
   const tone = empty ? colors.error : colors.primary;
   return (
@@ -78,9 +82,10 @@ function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPre
       accessibilityLabel={I18n.t('assistant.credits_left', { count: credits.remaining })}
       onPress={onPress}
       hitSlop={8}
-      className="flex-row items-center gap-1 px-1 py-1.5 active:opacity-60"
+      className="flex-row items-center gap-1 rounded-full px-2 py-1 active:opacity-60"
+      style={{ backgroundColor: withColorAlpha(tone, 0.08) }}
     >
-      <Sparkles size={13} color={tone} />
+      <Sparkles size={12} color={tone} />
       <Text variant="caption" style={{ color: tone }}>
         {I18n.t('assistant.credits_short', { count: credits.remaining })}
       </Text>
@@ -93,7 +98,7 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
   return (
     <Animated.View
       entering={FadeInDown.duration(180)}
-      className="mx-5 mb-2 gap-2 rounded-2xl bg-card p-3.5"
+      className="mb-2 gap-2 rounded-2xl border border-border/40 bg-card p-3.5"
     >
       <Text variant="bodyStrong">
         {I18n.t('assistant.credits_title', { count: credits.remaining, limit: credits.limit })}
@@ -153,6 +158,32 @@ function QuestionList({
           <ChevronRight size={16} color={colors.textMuted} />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+/** The page a question was asked from, as a reply quote inside its bubble. */
+function QuoteBlock({ quote }: { quote: AssistantQuote }) {
+  const colors = useThemeColors();
+  return (
+    <View
+      className="mb-1.5 mt-0.5 flex-row gap-2 rounded-xl py-1.5 pl-2 pr-3"
+      style={{ backgroundColor: withColorAlpha(colors.background, 0.65) }}
+    >
+      <View
+        className="w-[3px] self-stretch rounded-full"
+        style={{ backgroundColor: colors.primary }}
+      />
+      <View className="min-w-0 shrink">
+        <Text variant="caption" style={{ color: colors.primary }} numberOfLines={1}>
+          {quote.title}
+        </Text>
+        {quote.detail ? (
+          <Text variant="caption" tone="muted" numberOfLines={2}>
+            {quote.detail}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -275,6 +306,7 @@ function TurnView({
         style={{ backgroundColor: withColorAlpha(colors.primary, 0.1) }}
         {...REPLAY_PRIVATE}
       >
+        {turn.quote ? <QuoteBlock quote={turn.quote} /> : null}
         <Text variant="body" style={{ color: colors.text }}>
           {turn.question}
         </Text>
@@ -364,6 +396,13 @@ export function AssistantScreen({
   const [showCredits, setShowCredits] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const askedInitial = useRef(false);
+  const contextLine = [context?.label ?? context?.subject, context?.period]
+    .filter(Boolean)
+    .join(' · ');
+  const pageQuote = useMemo<AssistantQuote | undefined>(
+    () => (contextLine ? { title: contextLine, detail: context?.detail } : undefined),
+    [contextLine, context?.detail],
+  );
 
   const suggestions = useMemo(() => startSuggestions(getData()), [getData]);
   const pageSuggestions = useMemo(() => contextSuggestions(context), [context]);
@@ -375,9 +414,9 @@ export function AssistantScreen({
   useEffect(() => {
     if (initialQuestion && !askedInitial.current) {
       askedInitial.current = true;
-      void ask(initialQuestion, { via: 'context' });
+      void ask(initialQuestion, { via: 'context', quote: pageQuote });
     }
-  }, [ask, initialQuestion]);
+  }, [ask, initialQuestion, pageQuote]);
 
   // While a question runs, follow it to the end; when its answer lands, bring
   // the question to the top so the answer reads from its headline down.
@@ -404,7 +443,10 @@ export function AssistantScreen({
     Keyboard.dismiss();
     setDraft('');
     setShowCredits(false);
-    void ask(question.slice(0, MAX_QUESTION), { via });
+    void ask(question.slice(0, MAX_QUESTION), {
+      via,
+      quote: via === 'context' ? pageQuote : undefined,
+    });
   };
 
   const actions = useMemo(
@@ -439,9 +481,6 @@ export function AssistantScreen({
   const inputPad = useAnimatedStyle(() => ({
     paddingBottom: Math.max(restPad, -keyboard.height.value + 10),
   }));
-  const contextLine = [context?.label ?? context?.subject, context?.period]
-    .filter(Boolean)
-    .join(' · ');
   const canSend = draft.trim().length > 0 && !busy;
 
   return (
@@ -451,26 +490,22 @@ export function AssistantScreen({
         onBack={onBack}
         infoTooltip={I18n.t('assistant.info')}
         rightAccessory={
-          <View className="flex-row items-center gap-2">
-            {turns.length ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={I18n.t('assistant.new_chat')}
-                onPress={() => {
-                  void triggerHaptic('selection');
-                  reset();
-                }}
-                hitSlop={8}
-                className="h-9 w-9 items-center justify-center rounded-full bg-card"
-              >
-                <SquarePen size={16} color={colors.textMuted} />
-              </Pressable>
-            ) : null}
-            <CreditsPill credits={credits} onPress={() => setShowCredits((open) => !open)} />
-          </View>
+          turns.length ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('assistant.new_chat')}
+              onPress={() => {
+                void triggerHaptic('selection');
+                reset();
+              }}
+              hitSlop={8}
+              className="h-9 w-9 items-center justify-center rounded-full bg-card"
+            >
+              <SquarePen size={16} color={colors.textMuted} />
+            </Pressable>
+          ) : undefined
         }
       />
-      {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
       <ScrollView
         ref={scrollRef}
         className="flex-1"
@@ -512,53 +547,45 @@ export function AssistantScreen({
         )}
       </ScrollView>
       <Animated.View className="px-4 pt-2" style={inputPad}>
+        {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
+        {/* The question, then a row under it: credits left, send. */}
         <View
-          className="rounded-[26px] border bg-card py-1.5 pl-3 pr-1.5"
+          className="rounded-[24px] border bg-card px-2.5 pb-2 pt-1.5"
           style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
         >
-          {contextLine ? (
-            <View
-              className="ml-0.5 mt-1 self-start rounded-full px-2.5 py-0.5"
-              style={{ backgroundColor: withColorAlpha(colors.textMuted, 0.1) }}
-            >
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {contextLine}
-              </Text>
-            </View>
-          ) : null}
-          <View className="flex-row items-end gap-2">
-            <TextInput
-              {...REPLAY_PRIVATE}
-              value={draft}
-              onChangeText={setDraft}
-              placeholder={I18n.t('assistant.placeholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              maxLength={MAX_QUESTION}
-              submitBehavior="submit"
-              returnKeyType="send"
-              onSubmitEditing={() => submit(draft, 'typed')}
-              style={{
-                flex: 1,
-                maxHeight: 110,
-                paddingVertical: 8,
-                paddingHorizontal: 4,
-                fontFamily: FONT.regular,
-                fontSize: 16,
-                color: colors.text,
-              }}
-            />
+          <TextInput
+            {...REPLAY_PRIVATE}
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={I18n.t('assistant.placeholder')}
+            placeholderTextColor={colors.textMuted}
+            multiline
+            maxLength={MAX_QUESTION}
+            submitBehavior="submit"
+            returnKeyType="send"
+            onSubmitEditing={() => submit(draft, 'typed')}
+            style={{
+              maxHeight: 110,
+              paddingVertical: 6,
+              paddingHorizontal: 6,
+              fontFamily: FONT.regular,
+              fontSize: 16,
+              color: colors.text,
+            }}
+          />
+          <View className="flex-row items-center justify-between pl-1 pt-1">
+            <CreditsPill credits={credits} onPress={() => setShowCredits((open) => !open)} />
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={I18n.t('assistant.send')}
               disabled={!canSend}
               onPress={() => submit(draft, 'typed')}
-              className="h-9 w-9 items-center justify-center rounded-full"
+              className="h-8 w-8 items-center justify-center rounded-full"
               style={{
                 backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
               }}
             >
-              <ArrowUp size={18} color={colors.background} />
+              <ArrowUp size={17} color={colors.background} />
             </Pressable>
           </View>
         </View>

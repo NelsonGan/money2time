@@ -1,4 +1,3 @@
-import { ChevronRight } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
 
 import { ClayIcon, Text } from '~/components/ui';
@@ -16,45 +15,35 @@ interface AskPromptProps {
 }
 
 /**
- * The assistant's way into a page: a quiet row under the page's own content
- * with a question or two about it. Tapping one asks it straight away.
+ * The assistant's way into a page: small question pills under the page's own
+ * content. Tapping one asks it straight away, quoting what the page showed.
  */
 export function AskPrompt({ questions, onAsk, className }: AskPromptProps) {
   const colors = useThemeColors();
   const shown = questions.filter(Boolean).slice(0, 2);
   if (!shown.length) return null;
-  const ask = (question: string) => {
-    void triggerHaptic('selection');
-    onAsk(question);
-  };
   return (
-    <View
-      className={cn('flex-row gap-3 rounded-2xl px-3.5 py-3', className)}
-      style={{ backgroundColor: withColorAlpha(colors.primary, 0.05) }}
-    >
-      <ClayIcon name="ui/ask" size={28} />
-      <View className="min-w-0 flex-1">
-        <Text variant="caption" tone="muted">
-          {I18n.t('assistant.ask_button')}
-        </Text>
-        {shown.map((question, index) => (
+    <View className={cn('flex-row items-start gap-2', className)}>
+      <View className="pt-1">
+        <ClayIcon name="ui/ask" size={22} />
+      </View>
+      <View className="min-w-0 flex-1 flex-row flex-wrap gap-2">
+        {shown.map((question) => (
           <Pressable
             key={question}
             accessibilityRole="button"
+            accessibilityLabel={`${I18n.t('assistant.ask_button')}: ${question}`}
             accessibilityHint={I18n.t('assistant.ask_hint')}
-            onPress={() => ask(question)}
-            hitSlop={{ top: 4, bottom: 4 }}
-            className="flex-row items-center gap-2 py-1 active:opacity-60"
+            onPress={() => {
+              void triggerHaptic('selection');
+              onAsk(question);
+            }}
+            className="max-w-full rounded-2xl px-3 py-1.5 active:opacity-60"
+            style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
           >
-            <Text
-              variant={index === 0 ? 'body' : 'caption'}
-              tone={index === 0 ? undefined : 'muted'}
-              className="min-w-0 flex-1"
-              numberOfLines={2}
-            >
+            <Text variant="caption" style={{ color: colors.primary }} numberOfLines={2}>
               {question}
             </Text>
-            <ChevronRight size={14} color={colors.textMuted} />
           </Pressable>
         ))}
       </View>

@@ -20,6 +20,11 @@ export interface AssistantEntryContext {
   label?: string;
   /** The period the page shows, in words ("November 2026"). */
   period?: string;
+  /**
+   * What the page showed, in one line ("Home · RM2,422.90 · 31%"). Quoted with
+   * a question asked from the page, so the question is not read on its own.
+   */
+  detail?: string;
 }
 
 /**

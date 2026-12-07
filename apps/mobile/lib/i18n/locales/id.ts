@@ -5111,8 +5111,7 @@ const id = {
       this_year: 'Berapa yang sudah kukeluarkan untuk {{title}} tahun ini?',
       this_week: 'Berapa pengeluaranku minggu ini?',
       busiest_days: 'Hari apa dalam seminggu aku paling banyak berbelanja?',
-      top_share:
-        '{{category}} adalah {{share}}% dari pengeluaran saya. Bagaimana dibanding biasanya?',
+      top_share: '{{category}} {{share}}%: dibanding biasanya?',
       income_sources: 'Dari mana pemasukan saya pada {{period}}?',
       spending_trend: 'Apakah pengeluaran saya naik atau turun?',
       income_trend: 'Apakah pemasukan saya naik atau turun?',

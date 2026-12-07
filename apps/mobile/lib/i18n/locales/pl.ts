@@ -5104,8 +5104,7 @@ const pl = {
       this_year: 'Ile wydałem na {{title}} w tym roku?',
       this_week: 'Ile wydałem w tym tygodniu?',
       busiest_days: 'W które dni tygodnia wydaję najwięcej?',
-      top_share:
-        '{{category}} to {{share}}% moich wydatków. Jak to wypada na tle zwykłego poziomu?',
+      top_share: '{{category}} {{share}}%: jak na tle zwykle?',
       income_sources: 'Skąd pochodził mój dochód w okresie {{period}}?',
       spending_trend: 'Czy moje wydatki rosną, czy maleją?',
       income_trend: 'Czy mój dochód rośnie, czy maleje?',

@@ -4858,6 +4858,11 @@ export function AccountsScreen({
                         source: 'accounts',
                         description: 'The Accounts page: balances, net worth and savings goals.',
                         label: String(I18n.t('accounts.title')),
+                        // Not quoted while the person keeps the figure hidden.
+                        detail:
+                          hideAccountBalances || hideNetAssetsOnly
+                            ? undefined
+                            : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`,
                       },
                       question,
                     )

@@ -5128,8 +5128,7 @@ const ms = {
       this_year: 'Berapa banyak saya telah berbelanja untuk {{title}} tahun ini?',
       this_week: 'Berapa banyak saya telah berbelanja minggu ini?',
       busiest_days: 'Hari apakah dalam seminggu saya paling banyak berbelanja?',
-      top_share:
-        '{{category}} ialah {{share}}% daripada perbelanjaan saya. Bagaimana berbanding kebiasaannya?',
+      top_share: '{{category}} {{share}}%: berbanding biasa?',
       income_sources: 'Dari mana datangnya pendapatan saya pada {{period}}?',
       spending_trend: 'Adakah perbelanjaan saya meningkat atau menurun?',
       income_trend: 'Adakah pendapatan saya meningkat atau menurun?',

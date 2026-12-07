@@ -4966,7 +4966,7 @@ const ko = {
       this_year: '올해 {{title}}에 얼마나 썼어요?',
       this_week: '이번 주에 얼마나 썼어요?',
       busiest_days: '무슨 요일에 돈을 가장 많이 써요?',
-      top_share: '{{category}}이(가) 지출의 {{share}}%예요. 평소와 비교하면 어떤가요?',
+      top_share: '{{category}} {{share}}%, 평소와 비교하면?',
       income_sources: '{{period}}에 수입은 어디서 들어왔나요?',
       spending_trend: '지출이 늘고 있나요, 줄고 있나요?',
       income_trend: '수입이 늘고 있나요, 줄고 있나요?',
