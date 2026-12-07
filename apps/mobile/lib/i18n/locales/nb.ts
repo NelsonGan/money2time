@@ -4520,6 +4520,14 @@ const nb = {
       to_file: 'Skal leveres',
       filed: 'Levert',
     },
+    history: {
+      title: 'Innleveringshistorikk',
+      empty: 'Meldinger du markerer som levert, vises her.',
+      refund: 'Tilbakebetaling',
+      due: 'Restskatt',
+      even: 'Ingenting å betale',
+      claimed: 'Fradrag',
+    },
     guide: {
       my_sign_in:
         'Logg inn på MyTax med IC-nummeret ditt. Første gang? Søk om et digitalt sertifikat i MyTax: e-KYC i MyTax-appen, eller e-CP55D på nett.',

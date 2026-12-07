@@ -4532,6 +4532,14 @@ const id = {
       to_file: 'Belum dilaporkan',
       filed: 'Dilaporkan',
     },
+    history: {
+      title: 'Riwayat pelaporan',
+      empty: 'SPT yang kamu tandai sebagai dilaporkan muncul di sini.',
+      refund: 'Lebih bayar',
+      due: 'Kurang bayar',
+      even: 'Tidak ada yang dibayar',
+      claimed: 'Diklaim',
+    },
     guide: {
       my_sign_in:
         'Masuk ke MyTax dengan nomor IC Anda. Pertama kali? Ajukan sertifikat digital di MyTax: e-KYC di aplikasi MyTax, atau e-CP55D di web.',

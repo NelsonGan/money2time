@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   ClipboardList,
+  History,
   Lock,
   MoreHorizontal,
   Plus,
@@ -35,6 +36,7 @@ import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
 
+import { TaxFilingHistorySheet } from '../components/TaxFilingHistorySheet';
 import { TaxLineRow } from '../components/TaxLineRow';
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
@@ -43,6 +45,9 @@ import { groupTitle, lineTitle, profileLabel, sectionNote } from '../lib/copy';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from '../lib/overview';
 import { useSelectedTaxProfile } from '../lib/selectedProfile';
+
+/** The header buttons sit 8pt apart: sideways slop stays under half that so their taps never overlap. */
+const HEADER_BUTTON_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
 
 interface TaxReliefScreenProps {
   /** Omitted when the page sits in the bottom bar, which hides the back button. */
@@ -68,6 +73,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
   const [profile, selectProfile] = useSelectedTaxProfile(taxProfiles);
   const view = useTaxProfileView(profile?.id);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const startNewProfile = useCallback(() => {
     setSwitcherOpen(false);
@@ -111,15 +117,29 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
         )}`}
         rightAccessory={
           profile && !sharedLedger ? (
-            <Pressable
-              onPress={openActions}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('tax_relief.more_actions')}
-              className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
-            >
-              <MoreHorizontal size={18} color={themeColors.textMuted} />
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  setHistoryOpen(true);
+                }}
+                hitSlop={HEADER_BUTTON_SLOP}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('tax_relief.history.title')}
+                className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+              >
+                <History size={18} color={themeColors.textMuted} />
+              </Pressable>
+              <Pressable
+                onPress={openActions}
+                hitSlop={HEADER_BUTTON_SLOP}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('tax_relief.more_actions')}
+                className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+              >
+                <MoreHorizontal size={18} color={themeColors.textMuted} />
+              </Pressable>
+            </View>
           ) : undefined
         }
       />
@@ -268,6 +288,17 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
           </Pressable>
         </View>
       </BottomSheetModal>
+
+      <TaxFilingHistorySheet
+        visible={historyOpen}
+        profiles={taxProfiles}
+        selectedId={profile?.id ?? null}
+        onSelect={(id) => {
+          selectProfile(id);
+          setHistoryOpen(false);
+        }}
+        onClose={() => setHistoryOpen(false)}
+      />
     </SettingsPageLayout>
   );
 }

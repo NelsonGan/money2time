@@ -4525,6 +4525,14 @@ const tr = {
       to_file: 'Beyan edilecek',
       filed: 'Beyan edildi',
     },
+    history: {
+      title: 'Beyan geçmişi',
+      empty: 'Beyan edildi olarak işaretlediğin beyannameler burada görünür.',
+      refund: 'İade',
+      due: 'Ödenecek',
+      even: 'Ödenecek yok',
+      claimed: 'İndirim',
+    },
     guide: {
       my_sign_in:
         "IC numaranla MyTax'e giriş yap. İlk kez mi? MyTax'te dijital sertifika başvurusu yap: MyTax uygulamasında e-KYC veya web'de e-CP55D.",

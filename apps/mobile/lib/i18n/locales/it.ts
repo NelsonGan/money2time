@@ -4542,6 +4542,14 @@ const it = {
       to_file: 'Da presentare',
       filed: 'Presentata',
     },
+    history: {
+      title: 'Storico dichiarazioni',
+      empty: 'Le dichiarazioni segnate come presentate compaiono qui.',
+      refund: 'Rimborso',
+      due: 'Da versare',
+      even: 'Niente da pagare',
+      claimed: 'Detratto',
+    },
     guide: {
       my_sign_in:
         'Accedi a MyTax con il tuo numero IC. Prima volta? Richiedi un certificato digitale in MyTax: e-KYC nell’app MyTax, o e-CP55D sul web.',

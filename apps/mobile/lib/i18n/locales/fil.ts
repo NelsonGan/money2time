@@ -4577,6 +4577,14 @@ const fil = {
       to_file: 'I-file pa',
       filed: 'Na-file',
     },
+    history: {
+      title: 'Kasaysayan ng pag-file',
+      empty: 'Lalabas dito ang mga return na minarkahan mong na-file.',
+      refund: 'Refund',
+      due: 'Babayaran',
+      even: 'Walang babayaran',
+      claimed: 'Na-claim',
+    },
     guide: {
       my_sign_in:
         'Mag-sign in sa MyTax gamit ang IC number mo. Unang beses? Mag-apply ng digital certificate sa MyTax: e-KYC sa MyTax app, o e-CP55D sa web.',

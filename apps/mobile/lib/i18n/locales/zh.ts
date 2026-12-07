@@ -4248,6 +4248,14 @@ const zh = {
       to_file: '待报税',
       filed: '已报税',
     },
+    history: {
+      title: '报税记录',
+      empty: '标记为已报税的申报会显示在这里。',
+      refund: '退税',
+      due: '应缴',
+      even: '无需缴税',
+      claimed: '已申报扣除',
+    },
     guide: {
       my_sign_in:
         '用 IC 号码登录 MyTax。第一次？请在 MyTax 申请数码证书：在 MyTax 应用程序用 e-KYC，或在网页用 e-CP55D。',

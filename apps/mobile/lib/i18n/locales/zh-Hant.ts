@@ -4249,6 +4249,14 @@ const zhHant = {
       to_file: '待報稅',
       filed: '已報稅',
     },
+    history: {
+      title: '報稅紀錄',
+      empty: '標記為已報稅的申報會顯示在這裡。',
+      refund: '退稅',
+      due: '應繳',
+      even: '無需繳稅',
+      claimed: '已申報扣除',
+    },
     guide: {
       my_sign_in:
         '用 IC 號碼登入 MyTax。第一次？請在 MyTax 申請數碼證書：在 MyTax 應用程式用 e-KYC，或在網頁用 e-CP55D。',

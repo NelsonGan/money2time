@@ -4556,6 +4556,14 @@ const nl = {
       to_file: 'Te doen',
       filed: 'Ingediend',
     },
+    history: {
+      title: 'Aangiftegeschiedenis',
+      empty: 'Aangiftes die je als ingediend markeert, verschijnen hier.',
+      refund: 'Teruggave',
+      due: 'Te betalen',
+      even: 'Niets te betalen',
+      claimed: 'Afgetrokken',
+    },
     guide: {
       my_sign_in:
         'Log in bij MyTax met je IC-nummer. Voor het eerst? Vraag een digitaal certificaat aan in MyTax: e-KYC in de MyTax-app, of e-CP55D op het web.',
