@@ -261,9 +261,9 @@
           "image": "./assets/splash.png",
           "backgroundColor": "#FAF7F0",
           "resizeMode": "contain",
-          "imageWidth": 200,
+          "imageWidth": 192,
           "ios": {
-            "enableFullScreenImage_legacy": true
+            "imageWidth": 260
           }
         }
       ],
