@@ -89,6 +89,7 @@ export const CLAY_ICON_SOURCES = {
   'status/not-allowed': require('../assets/clay-icons/status/not-allowed.png'),
   'status/sorted': require('../assets/clay-icons/status/sorted.png'),
   'status/success': require('../assets/clay-icons/status/success.png'),
+  'ui/ask': require('../assets/clay-icons/ui/ask.png'),
   'ui/calendar': require('../assets/clay-icons/ui/calendar.png'),
   'ui/checklist': require('../assets/clay-icons/ui/checklist.png'),
   'ui/eye-off': require('../assets/clay-icons/ui/eye-off.png'),

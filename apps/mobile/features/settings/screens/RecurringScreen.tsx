@@ -1,4 +1,4 @@
-import { Settings2, Sparkles } from 'lucide-react-native';
+import { Settings2 } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { AskPrompt } from '~/features/assistant/components/AskPrompt';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import {
   RecurringCommitmentCard,
@@ -118,8 +119,8 @@ interface RecurringScreenProps {
   onOpenEditor: (ruleId?: string) => void;
   /** The gear in the header: Recurring settings. */
   onOpenSettings: () => void;
-  /** The sparkle in the header: ask the assistant about these payments. */
-  onOpenAssistant?: () => void;
+  /** A question under the list: ask the assistant about these payments. */
+  onOpenAssistant?: (question: string) => void;
   useNativeBackGesture?: boolean;
 }
 
@@ -523,22 +524,12 @@ export function RecurringScreen({
           className="px-0 pb-3 pt-5"
           onBack={onBack}
           title={I18n.t('recurring.title')}
-          fitActions
           rightAccessory={
-            <View className="flex-row items-center gap-2">
-              {onOpenAssistant && isAssistantAvailable() ? (
-                <HeaderIconButton
-                  onPress={onOpenAssistant}
-                  icon={<Sparkles size={18} color={themeColors.primary} />}
-                  label={I18n.t('assistant.ask_button')}
-                />
-              ) : null}
-              <HeaderIconButton
-                onPress={onOpenSettings}
-                icon={<Settings2 size={18} color={themeColors.textMuted} />}
-                label={I18n.t('recurring.settings_title')}
-              />
-            </View>
+            <HeaderIconButton
+              onPress={onOpenSettings}
+              icon={<Settings2 size={18} color={themeColors.textMuted} />}
+              label={I18n.t('recurring.settings_title')}
+            />
           }
         />
       </View>
@@ -548,6 +539,18 @@ export function RecurringScreen({
         contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
+        ListFooterComponent={
+          onOpenAssistant && isAssistantAvailable() && rows.length > 0 ? (
+            <AskPrompt
+              className="mt-4"
+              questions={[
+                String(I18n.t('assistant.context.recurring_hours')),
+                String(I18n.t('assistant.context.recurring_total')),
+              ]}
+              onAsk={onOpenAssistant}
+            />
+          ) : undefined
+        }
         renderItem={renderRow}
         initialNumToRender={14}
         maxToRenderPerBatch={14}

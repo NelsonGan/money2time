@@ -1,10 +1,11 @@
-import { ArrowUp, ChevronRight, RotateCcw, Sparkles } from 'lucide-react-native';
+import { ArrowUp, ChevronRight, RotateCcw, Sparkles, SquarePen } from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Keyboard,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
+  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -76,9 +77,8 @@ function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPre
       accessibilityRole="button"
       accessibilityLabel={I18n.t('assistant.credits_left', { count: credits.remaining })}
       onPress={onPress}
-      hitSlop={6}
-      className="flex-row items-center gap-1 rounded-full px-2.5 py-1.5"
-      style={{ backgroundColor: withColorAlpha(tone, 0.12) }}
+      hitSlop={8}
+      className="flex-row items-center gap-1 px-1 py-1.5 active:opacity-60"
     >
       <Sparkles size={13} color={tone} />
       <Text variant="caption" style={{ color: tone }}>
@@ -120,53 +120,75 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
   );
 }
 
-function SuggestionCard({ suggestion, onPress }: { suggestion: Suggestion; onPress: () => void }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="flex-row items-center gap-3 rounded-2xl border border-border/40 bg-card px-3.5 py-3 active:opacity-80"
-    >
-      <ClayIcon name={suggestion.icon} size={36} />
-      <Text variant="friendly" className="min-w-0 flex-1" numberOfLines={2}>
-        {suggestion.question}
-      </Text>
-      <ChevronRight size={18} color={colors.textMuted} />
-    </Pressable>
-  );
-}
-
-function Chip({
-  label,
+/** Questions to tap: one card, a row each, hairlines between. */
+function QuestionList({
+  suggestions,
   onPress,
-  icon,
 }: {
-  label: string;
-  onPress: () => void;
-  icon?: Suggestion['icon'];
+  suggestions: Suggestion[];
+  onPress: (question: string) => void;
 }) {
   const colors = useThemeColors();
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      className="max-w-full flex-row items-center gap-1.5 rounded-full border px-3 py-2 active:opacity-80"
-      style={{
-        borderColor: withColorAlpha(colors.primary, 0.35),
-        backgroundColor: withColorAlpha(colors.primary, 0.06),
-      }}
-    >
-      {icon ? <ClayIcon name={icon} size={18} /> : null}
-      <Text
-        variant="caption"
-        className="shrink"
-        style={{ color: colors.primary }}
-        numberOfLines={2}
-      >
-        {label}
+    <View className="overflow-hidden rounded-2xl border border-border/40 bg-card">
+      {suggestions.map((suggestion, index) => (
+        <Pressable
+          key={suggestion.question}
+          accessibilityRole="button"
+          onPress={() => onPress(suggestion.question)}
+          className="flex-row items-center gap-3 px-3.5 py-3 active:opacity-70"
+          style={
+            index > 0
+              ? {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderTopColor: withColorAlpha(colors.border, 0.8),
+                }
+              : undefined
+          }
+        >
+          <ClayIcon name={suggestion.icon} size={28} />
+          <Text variant="body" className="min-w-0 flex-1" numberOfLines={2}>
+            {suggestion.question}
+          </Text>
+          <ChevronRight size={16} color={colors.textMuted} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** What to ask next, under the latest answer: quiet rows, not buttons. */
+function FollowUps({
+  followups,
+  onAsk,
+}: {
+  followups: string[];
+  onAsk: (question: string) => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <View className="pt-2">
+      <Text variant="caption" tone="muted" className="pb-1">
+        {I18n.t('assistant.ask_next')}
       </Text>
-    </Pressable>
+      {followups.map((followup, index) => (
+        <Pressable
+          key={`${index}-${followup}`}
+          accessibilityRole="button"
+          onPress={() => onAsk(followup)}
+          className="flex-row items-center gap-2 py-2.5 active:opacity-60"
+          style={{
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: withColorAlpha(colors.border, 0.8),
+          }}
+        >
+          <Text variant="body" className="min-w-0 flex-1" numberOfLines={2}>
+            {followup}
+          </Text>
+          <ChevronRight size={16} color={colors.primary} />
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -184,9 +206,9 @@ function StartState({
   const firstName = userName?.split(/\s+/)[0] ?? null;
   return (
     <Animated.View entering={FadeIn.duration(220)} className="gap-5 px-5 pb-6">
-      <View className="items-center gap-2 pt-2">
-        <Mascot name="presenting" size={104} />
-        <Text variant="headingSm" className="text-center">
+      <View className="items-center gap-1 pt-1">
+        <Mascot name="presenting" size={84} />
+        <Text variant="subheading" className="text-center">
           {firstName
             ? I18n.t('assistant.greeting_name', { name: firstName })
             : I18n.t('assistant.greeting')}
@@ -194,32 +216,23 @@ function StartState({
       </View>
       {pageSuggestions.length ? (
         <View className="gap-2">
-          <Text variant="label" tone="muted">
+          <Text variant="label" tone="muted" className="px-1">
             {I18n.t('assistant.from_this_page')}
           </Text>
-          <View className="flex-row flex-wrap gap-2">
-            {pageSuggestions.map((suggestion) => (
-              <Chip
-                key={suggestion.question}
-                label={suggestion.question}
-                icon={suggestion.icon}
-                onPress={() => onAsk(suggestion.question, 'context')}
-              />
-            ))}
-          </View>
+          <QuestionList
+            suggestions={pageSuggestions}
+            onPress={(question) => onAsk(question, 'context')}
+          />
         </View>
       ) : null}
       <View className="gap-2">
-        <Text variant="label" tone="muted">
+        <Text variant="label" tone="muted" className="px-1">
           {I18n.t('assistant.try_asking')}
         </Text>
-        {suggestions.map((suggestion) => (
-          <SuggestionCard
-            key={suggestion.question}
-            suggestion={suggestion}
-            onPress={() => onAsk(suggestion.question, 'suggestion')}
-          />
-        ))}
+        <QuestionList
+          suggestions={suggestions}
+          onPress={(question) => onAsk(question, 'suggestion')}
+        />
       </View>
     </Animated.View>
   );
@@ -227,6 +240,7 @@ function StartState({
 
 function TurnView({
   turn,
+  first,
   last,
   datasets,
   symbol,
@@ -237,6 +251,7 @@ function TurnView({
   onUpgrade,
 }: {
   turn: AssistantTurn;
+  first: boolean;
   last: boolean;
   datasets: ReturnType<typeof useAssistantChat>['datasets'];
   symbol: string;
@@ -248,10 +263,16 @@ function TurnView({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="gap-3 px-5 pb-4">
+    <View className="gap-4 px-5 pb-5">
+      {first ? null : (
+        <View
+          className="mb-1 h-px"
+          style={{ backgroundColor: withColorAlpha(colors.border, 0.5) }}
+        />
+      )}
       <View
-        className="max-w-[85%] self-end rounded-3xl rounded-br-lg px-4 py-2.5"
-        style={{ backgroundColor: withColorAlpha(colors.primary, 0.12) }}
+        className="max-w-[82%] self-end rounded-[20px] rounded-br-md px-3.5 py-2"
+        style={{ backgroundColor: withColorAlpha(colors.primary, 0.1) }}
         {...REPLAY_PRIVATE}
       >
         <Text variant="body" style={{ color: colors.text }}>
@@ -260,7 +281,7 @@ function TurnView({
       </View>
       {turn.status === 'running' ? (
         <Animated.View entering={FadeIn.duration(200)} className="flex-row items-center gap-2.5">
-          <Mascot name="searching" size={44} />
+          <Mascot name="searching" size={36} />
           <Text variant="caption" tone="muted">
             {workingLabel(turn.working)}
           </Text>
@@ -274,6 +295,7 @@ function TurnView({
               datasets={datasets}
               symbol={symbol}
               actions={actions}
+              avatar={<ClayIcon name="ui/ask" size={28} />}
             />
           ) : (
             <Text variant="body" tone="muted">
@@ -281,15 +303,7 @@ function TurnView({
             </Text>
           )}
           {last && turn.answer.followups.length ? (
-            <View className="flex-row flex-wrap gap-2 pt-1">
-              {turn.answer.followups.map((followup, index) => (
-                <Chip
-                  key={`${index}-${followup}`}
-                  label={followup}
-                  onPress={() => onAsk(followup)}
-                />
-              ))}
-            </View>
+            <FollowUps followups={turn.answer.followups} onAsk={onAsk} />
           ) : null}
         </Animated.View>
       ) : null}
@@ -449,7 +463,7 @@ export function AssistantScreen({
                 hitSlop={8}
                 className="h-9 w-9 items-center justify-center rounded-full bg-card"
               >
-                <RotateCcw size={16} color={colors.textMuted} />
+                <SquarePen size={16} color={colors.textMuted} />
               </Pressable>
             ) : null}
             <CreditsPill credits={credits} onPress={() => setShowCredits((open) => !open)} />
@@ -479,6 +493,7 @@ export function AssistantScreen({
             >
               <TurnView
                 turn={turn}
+                first={index === 0}
                 last={index === turns.length - 1}
                 datasets={datasets}
                 symbol={settings.currencySymbol}
@@ -496,60 +511,56 @@ export function AssistantScreen({
           ))
         )}
       </ScrollView>
-      <Animated.View className="gap-2 px-4 pt-2" style={inputPad}>
-        {contextLine ? (
-          <View className="flex-row items-center gap-2 px-6">
+      <Animated.View className="px-4 pt-2" style={inputPad}>
+        <View
+          className="rounded-[26px] border bg-card py-1.5 pl-3 pr-1.5"
+          style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+        >
+          {contextLine ? (
             <View
-              className="h-px flex-1"
-              style={{ backgroundColor: withColorAlpha(colors.border, 0.6) }}
-            />
-            <View className="rounded-full bg-card px-3 py-1">
+              className="ml-0.5 mt-1 self-start rounded-full px-2.5 py-0.5"
+              style={{ backgroundColor: withColorAlpha(colors.textMuted, 0.1) }}
+            >
               <Text variant="caption" tone="muted" numberOfLines={1}>
                 {contextLine}
               </Text>
             </View>
-            <View
-              className="h-px flex-1"
-              style={{ backgroundColor: withColorAlpha(colors.border, 0.6) }}
+          ) : null}
+          <View className="flex-row items-end gap-2">
+            <TextInput
+              {...REPLAY_PRIVATE}
+              value={draft}
+              onChangeText={setDraft}
+              placeholder={I18n.t('assistant.placeholder')}
+              placeholderTextColor={colors.textMuted}
+              multiline
+              maxLength={MAX_QUESTION}
+              submitBehavior="submit"
+              returnKeyType="send"
+              onSubmitEditing={() => submit(draft, 'typed')}
+              style={{
+                flex: 1,
+                maxHeight: 110,
+                paddingVertical: 8,
+                paddingHorizontal: 4,
+                fontFamily: FONT.regular,
+                fontSize: 16,
+                color: colors.text,
+              }}
             />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('assistant.send')}
+              disabled={!canSend}
+              onPress={() => submit(draft, 'typed')}
+              className="h-9 w-9 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
+              }}
+            >
+              <ArrowUp size={18} color={colors.background} />
+            </Pressable>
           </View>
-        ) : null}
-        <View
-          className="flex-row items-end gap-2 rounded-3xl border bg-card py-1.5 pl-4 pr-1.5"
-          style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
-        >
-          <TextInput
-            {...REPLAY_PRIVATE}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={I18n.t('assistant.placeholder')}
-            placeholderTextColor={colors.textMuted}
-            multiline
-            maxLength={MAX_QUESTION}
-            submitBehavior="submit"
-            returnKeyType="send"
-            onSubmitEditing={() => submit(draft, 'typed')}
-            style={{
-              flex: 1,
-              maxHeight: 110,
-              paddingVertical: 8,
-              fontFamily: FONT.regular,
-              fontSize: 16,
-              color: colors.text,
-            }}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('assistant.send')}
-            disabled={!canSend}
-            onPress={() => submit(draft, 'typed')}
-            className="h-10 w-10 items-center justify-center rounded-full"
-            style={{
-              backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
-            }}
-          >
-            <ArrowUp size={20} color={colors.background} />
-          </Pressable>
         </View>
       </Animated.View>
     </SettingsPageLayout>

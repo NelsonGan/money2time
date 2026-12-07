@@ -5105,6 +5105,8 @@ const fr = {
     greeting_name: 'Bonjour {{name}}, que voulez-vous savoir ?',
     from_this_page: 'Depuis cette page',
     try_asking: 'Essayez de demander',
+    ask_next: 'Demander ensuite',
+    ask_hint: 'Pose cette question à l’assistant',
     placeholder: 'Posez une question sur votre argent',
     send: 'Envoyer',
     retry: 'Réessayer',
@@ -5157,6 +5159,12 @@ const fr = {
       this_year: 'Combien ai-je dépensé pour {{title}} cette année ?',
       this_week: 'Combien ai-je dépensé cette semaine ?',
       busiest_days: 'Quels jours de la semaine dépensé-je le plus ?',
+      top_share:
+        '{{category}} représente {{share}} % de mes dépenses. Comment ça se compare à d’habitude ?',
+      income_sources: 'D’où venaient mes revenus en {{period}} ?',
+      spending_trend: 'Mes dépenses augmentent-elles ou baissent-elles ?',
+      income_trend: 'Mes revenus augmentent-ils ou baissent-ils ?',
+      owe: 'Combien est-ce que je dois sur mes cartes et prêts ?',
     },
   },
 };

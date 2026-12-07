@@ -44,7 +44,16 @@ function Rich({ text, bold }: { text: string; bold: string }) {
   );
 }
 
-function Prose({ text, headline }: { text: string; headline: boolean }) {
+function Prose({
+  text,
+  headline,
+  avatar,
+}: {
+  text: string;
+  headline: boolean;
+  /** Beside the headline: who is answering. */
+  avatar?: ReactNode;
+}) {
   const colors = useThemeColors();
   const lines = text
     .split('\n')
@@ -72,13 +81,16 @@ function Prose({ text, headline }: { text: string; headline: boolean }) {
           heading = heading.replace(/\*\*/g, '');
         if (headline && index === 0) {
           return (
-            <Text
-              key={index}
-              variant="headingSm"
-              style={{ fontFamily: FONT.semibold, fontWeight: '600' }}
-            >
-              <Rich text={heading} bold={FONT.extrabold} />
-            </Text>
+            <View key={index} className="flex-row items-start gap-2.5 pb-0.5">
+              {avatar ? <View className="pt-0.5">{avatar}</View> : null}
+              <Text
+                variant="subheading"
+                className="min-w-0 flex-1"
+                style={{ fontFamily: FONT.semibold, fontWeight: '600' }}
+              >
+                <Rich text={heading} bold={FONT.extrabold} />
+              </Text>
+            </View>
           );
         }
         return (
@@ -182,11 +194,13 @@ export function AnswerView({
   datasets,
   symbol,
   actions,
+  avatar,
 }: {
   answer: ParsedAnswer;
   datasets: ReadonlyMap<string, Dataset>;
   symbol: string;
   actions: AnswerActions;
+  avatar?: ReactNode;
 }) {
   let firstText = true;
   return (
@@ -195,7 +209,14 @@ export function AnswerView({
         if (part.kind === 'text') {
           const headline = firstText;
           firstText = false;
-          return <Prose key={index} text={part.text} headline={headline} />;
+          return (
+            <Prose
+              key={index}
+              text={part.text}
+              headline={headline}
+              avatar={headline ? avatar : undefined}
+            />
+          );
         }
         if (part.kind === 'chart') {
           return (

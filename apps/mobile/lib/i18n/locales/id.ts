@@ -5058,6 +5058,8 @@ const id = {
     greeting_name: 'Hai {{name}}, apa yang ingin kamu ketahui?',
     from_this_page: 'Dari halaman ini',
     try_asking: 'Coba tanyakan',
+    ask_next: 'Tanya berikutnya',
+    ask_hint: 'Menanyakan pertanyaan ini ke asisten',
     placeholder: 'Tanya soal uangmu',
     send: 'Kirim',
     retry: 'Coba lagi',
@@ -5109,6 +5111,12 @@ const id = {
       this_year: 'Berapa yang sudah kukeluarkan untuk {{title}} tahun ini?',
       this_week: 'Berapa pengeluaranku minggu ini?',
       busiest_days: 'Hari apa dalam seminggu aku paling banyak berbelanja?',
+      top_share:
+        '{{category}} adalah {{share}}% dari pengeluaran saya. Bagaimana dibanding biasanya?',
+      income_sources: 'Dari mana pemasukan saya pada {{period}}?',
+      spending_trend: 'Apakah pengeluaran saya naik atau turun?',
+      income_trend: 'Apakah pemasukan saya naik atau turun?',
+      owe: 'Berapa utang saya di kartu dan pinjaman?',
     },
   },
 };

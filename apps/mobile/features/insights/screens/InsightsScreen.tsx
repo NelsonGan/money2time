@@ -7,7 +7,6 @@ import {
   Landmark,
   PiggyBank,
   Smile,
-  Sparkles,
   Star,
   TrendingDown,
   TrendingUp,
@@ -58,7 +57,6 @@ import {
   CategoryEmoji,
   CategoryPickerSheet,
   ClayIcon,
-  HeaderIconButton,
   SelectionFilterField,
   Text,
   ThemeModal,
@@ -83,6 +81,7 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
+import { AskPrompt } from '~/features/assistant/components/AskPrompt';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { BudgetPagerView } from '~/features/budget/screens';
@@ -2515,8 +2514,8 @@ interface InsightsScreenProps {
   }) => void;
   onOpenPeriodBudgetEditor: (budgetId: string) => void;
   onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
-  /** Open the assistant about this page (the sparkle in the header). */
-  onOpenAssistant?: (context: AssistantEntryContext) => void;
+  /** Ask the assistant a question about this page (the prompt under its content). */
+  onOpenAssistant?: (context: AssistantEntryContext, question?: string) => void;
   activityBreakdownInsightRequest?: {
     insightType: NavigableInsightType;
     anchorDateKey?: string;
@@ -4742,6 +4741,37 @@ export function InsightsScreen({
     );
   };
 
+  // ---- Ask: a question or two about the page, under what it shows ----
+  const askAvailable = !!onOpenAssistant && isAssistantAvailable();
+  const renderAskPrompt = (
+    pageData: InsightPageData,
+    questions: (period: string) => string[],
+    subject?: string,
+    className = 'mt-3',
+  ) => {
+    if (!askAvailable) return null;
+    const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
+    const period = String(periodLabel(displayPeriodPreset, pageData.range, activeLocale));
+    return (
+      <AskPrompt
+        className={className}
+        questions={questions(period)}
+        onAsk={(question) =>
+          onOpenAssistant?.(
+            {
+              source: 'insights',
+              description: `Insights page "${page}" for ${period}.`,
+              label: page,
+              period,
+              subject,
+            },
+            question,
+          )
+        }
+      />
+    );
+  };
+
   const renderBreakdownPane = (pageData: BreakdownPageData) => {
     type BreakdownPieSlice = {
       id: string;
@@ -4785,6 +4815,10 @@ export function InsightsScreen({
     const activeSlice = activeBreakdownSliceId
       ? (pagePieData.find((item) => item.id === activeBreakdownSliceId) ?? null)
       : null;
+    const topSlice = pagePieData.reduce<BreakdownPieSlice | null>(
+      (top, item) => (!top || item.amount > top.amount ? item : top),
+      null,
+    );
     const pieLayoutBleed = Math.max(24, spacing.screenHorizontal * 2);
     const pieSideMargin = 14;
     // The pie lives in the left pane on the open iPhone Duo.
@@ -5147,6 +5181,21 @@ export function InsightsScreen({
                 </Pressable>
               );
             })}
+            {renderAskPrompt(
+              pageData,
+              (period) => [
+                isIncomeBreakdown || !topSlice
+                  ? String(I18n.t('assistant.context.income_sources', { period }))
+                  : String(
+                      I18n.t('assistant.context.top_share', {
+                        category: topSlice.name,
+                        share: Math.round(topSlice.pct),
+                      }),
+                    ),
+                String(I18n.t('assistant.context.what_changed', { period })),
+              ],
+              topSlice?.name,
+            )}
           </View>
         }
       />
@@ -5687,6 +5736,29 @@ export function InsightsScreen({
         }
         secondary={
           <View className="gap-3">
+            {selectedBucket && !isComparing
+              ? renderAskPrompt(
+                  pageData,
+                  () => [
+                    String(
+                      I18n.t('assistant.context.what_changed', { period: selectedBucket.title }),
+                    ),
+                    String(
+                      kind === 'expense'
+                        ? I18n.t('assistant.context.spending_trend')
+                        : kind === 'income'
+                          ? I18n.t('assistant.context.income_trend')
+                          : kind === 'asset'
+                            ? I18n.t('assistant.context.net_worth_change')
+                            : I18n.t('assistant.context.biggest_period', {
+                                period: selectedBucket.title,
+                              }),
+                    ),
+                  ],
+                  undefined,
+                  '',
+                )
+              : null}
             {compareSummary}
             {isBalance ? null : (
               <TrendMonthTransactions
@@ -6841,24 +6913,31 @@ export function InsightsScreen({
     },
     [effectivePeriodPreset, periodPresetByInsight, selectedInsightType, setActiveBreakdownSlice],
   );
-  const showAsk = !!onOpenAssistant && isAssistantAvailable() && !isSelectionMode;
-  // The header's right-hand control (filters or templates); without one the
-  // sparkle takes its place.
-  const hasHeaderControl = isReviewView || isBudgetView || displayHasInsightsFilters;
-  const handleOpenAssistant = () => {
-    const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
-    const period = isReviewView
-      ? undefined
-      : isMonthPagerView
-        ? monthPagerLabel
-        : activePeriodLabel;
-    onOpenAssistant?.({
-      source: isBudgetView ? 'budget' : 'insights',
-      description: `Insights page "${page}"${period ? ` for ${period}` : ''}.`,
-      label: page,
-      period,
-    });
-  };
+  const budgetAskFooter = useMemo(() => {
+    if (!onOpenAssistant || !isAssistantAvailable()) return undefined;
+    const page = String(I18n.t('insights.budget'));
+    return (
+      <AskPrompt
+        className="mt-4"
+        questions={[
+          String(I18n.t('assistant.context.budget_per_day')),
+          String(I18n.t('assistant.context.budget_over')),
+        ]}
+        onAsk={(question) =>
+          onOpenAssistant(
+            {
+              source: 'budget',
+              description: `Insights page "${page}" for ${monthPagerLabel}.`,
+              label: page,
+              period: monthPagerLabel,
+            },
+            question,
+          )
+        }
+      />
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
+  }, [activeLocale, monthPagerLabel, onOpenAssistant]);
   const handleOpenFiltersModal = useCallback(() => {
     setIsPeriodPickerOpen(false);
     setIsFilterModalOpen(true);
@@ -6991,8 +7070,6 @@ export function InsightsScreen({
                         </View>
                       </Pressable>
                     </View>
-                    {/* Matches the sparkle on the right, so the title stays centred. */}
-                    {showAsk && hasHeaderControl ? <View className="w-10" /> : null}
                     {/* The title with its period right under it: one header, not a
                   title row plus a separate period bar. */}
                     <View className="flex-1 items-center px-1">
@@ -7033,20 +7110,9 @@ export function InsightsScreen({
                         />
                       )}
                     </View>
-                    {showAsk ? (
-                      <HeaderIconButton
-                        onPress={handleOpenAssistant}
-                        icon={<Sparkles size={18} color={themeColors.primary} />}
-                        label={String(I18n.t('assistant.ask_button'))}
-                      />
-                    ) : null}
                     {/* Every insight type puts a 40px control here, which is what keeps
                 the title above centred between it and the type selector. */}
-                    <View
-                      className={
-                        showAsk && !hasHeaderControl ? 'hidden' : 'w-10 items-end justify-center'
-                      }
-                    >
+                    <View className="w-10 items-end justify-center">
                       {isReviewView ? (
                         <FilterIconButton
                           onPress={openReviewFilters}
@@ -7144,6 +7210,7 @@ export function InsightsScreen({
                     onOpenDrilldown={onOpenDrilldown}
                     onActiveMonthLabelChange={setMonthPagerLabel}
                     onEdgesChange={handleMonthPagerEdgesChange}
+                    footer={budgetAskFooter}
                   />
                 </TransactionsKeptBy>
               ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (

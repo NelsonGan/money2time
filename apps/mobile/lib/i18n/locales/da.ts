@@ -5045,6 +5045,8 @@ const da = {
     greeting_name: 'Hej {{name}}, hvad vil du gerne vide?',
     from_this_page: 'Fra denne side',
     try_asking: 'Prøv at spørge',
+    ask_next: 'Spørg videre',
+    ask_hint: 'Stiller assistenten dette spørgsmål',
     placeholder: 'Spørg om dine penge',
     send: 'Send',
     retry: 'Prøv igen',
@@ -5096,6 +5098,12 @@ const da = {
       this_year: 'Hvor meget har jeg brugt på {{title}} i år?',
       this_week: 'Hvor meget har jeg brugt i denne uge?',
       busiest_days: 'Hvilke ugedage bruger jeg flest penge på?',
+      top_share:
+        '{{category}} er {{share}} % af mit forbrug. Hvordan er det i forhold til normalt?',
+      income_sources: 'Hvor kom min indkomst fra i {{period}}?',
+      spending_trend: 'Stiger eller falder mit forbrug?',
+      income_trend: 'Stiger eller falder min indkomst?',
+      owe: 'Hvor meget skylder jeg på mine kort og lån?',
     },
   },
 };

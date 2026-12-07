@@ -5051,6 +5051,8 @@ const pl = {
     greeting_name: 'Cześć, {{name}}! Co chcesz wiedzieć?',
     from_this_page: 'Z tej strony',
     try_asking: 'Spróbuj zapytać',
+    ask_next: 'Zapytaj dalej',
+    ask_hint: 'Zadaje asystentowi to pytanie',
     placeholder: 'Zapytaj o swoje pieniądze',
     send: 'Wyślij',
     retry: 'Spróbuj ponownie',
@@ -5102,6 +5104,12 @@ const pl = {
       this_year: 'Ile wydałem na {{title}} w tym roku?',
       this_week: 'Ile wydałem w tym tygodniu?',
       busiest_days: 'W które dni tygodnia wydaję najwięcej?',
+      top_share:
+        '{{category}} to {{share}}% moich wydatków. Jak to wypada na tle zwykłego poziomu?',
+      income_sources: 'Skąd pochodził mój dochód w okresie {{period}}?',
+      spending_trend: 'Czy moje wydatki rosną, czy maleją?',
+      income_trend: 'Czy mój dochód rośnie, czy maleje?',
+      owe: 'Ile jestem winien na kartach i pożyczkach?',
     },
   },
 };

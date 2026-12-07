@@ -9,7 +9,6 @@ import {
   GripVertical,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
   Wallet,
   X,
@@ -68,6 +67,7 @@ import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { AskPrompt } from '~/features/assistant/components/AskPrompt';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
@@ -298,7 +298,6 @@ function AccountsSummaryBlock({
   onPressNetAssets,
   hidden = false,
   onToggleHidden,
-  onAsk,
   inline = false,
 }: {
   assets: number;
@@ -311,8 +310,6 @@ function AccountsSummaryBlock({
   hidden?: boolean;
   /** The card's own eye. Omitted while the page's eye masks every balance. */
   onToggleHidden?: () => void;
-  /** The sparkle beside the eye: ask the assistant about these accounts. */
-  onAsk?: () => void;
   /**
    * Net assets, assets and debt in one row across the wide page: net assets
    * a third of it on iPad, half on the open Duo (`'halves'`), so the divider
@@ -377,23 +374,6 @@ function AccountsSummaryBlock({
             })}
           </View>
         </Pressable>
-        {onAsk ? (
-          <Pressable
-            onPress={() => {
-              void triggerHaptic('selection');
-              onAsk();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('assistant.ask_button')}
-            className={cn(
-              'absolute top-2.5 h-7 w-7 items-center justify-center rounded-full bg-primary/10 active:opacity-70',
-              onToggleHidden ? 'right-12' : 'right-3',
-            )}
-          >
-            <Sparkles size={14} color={themeColors.primary} strokeWidth={2.2} />
-          </Pressable>
-        ) : null}
         {onToggleHidden ? (
           <Pressable
             onPress={() => {
@@ -3362,8 +3342,8 @@ interface AccountsScreenProps {
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
   onOpenSettings?: () => void;
   onOpenNetAssetsInsight?: () => void;
-  /** The sparkle on the net assets card: ask the assistant about the accounts. */
-  onOpenAssistant?: (context: AssistantEntryContext) => void;
+  /** A question under the accounts: ask the assistant about them. */
+  onOpenAssistant?: (context: AssistantEntryContext, question?: string) => void;
   onOpenAccountEditor?: (params?: { accountId?: string; presetGroupName?: string }) => void;
   onOpenPayCreditCard?: (accountId: string) => void;
   onOpenCreateGroup?: () => void;
@@ -4824,16 +4804,6 @@ export function AccountsScreen({
               onPressNetAssets={onOpenNetAssetsInsight}
               hidden={hideNetAssetsOnly}
               onToggleHidden={hideAccountBalances ? undefined : toggleHideNetAssets}
-              onAsk={
-                onOpenAssistant && isAssistantAvailable()
-                  ? () =>
-                      onOpenAssistant({
-                        source: 'accounts',
-                        description: 'The Accounts page: balances, net worth and savings goals.',
-                        label: String(I18n.t('accounts.title')),
-                      })
-                  : undefined
-              }
               inline={overviewColumns.columns === 2 && (onFold ? 'halves' : true)}
             />
           </MonthControlsHeader>
@@ -4868,6 +4838,33 @@ export function AccountsScreen({
             onRenderBalanceNode={renderVisibleBalanceNode}
             columns={overviewColumns.columns}
             contentMaxWidth={overviewColumns.maxWidth}
+            footer={
+              onOpenAssistant && isAssistantAvailable() && stackAccounts.length > 0 ? (
+                <AskPrompt
+                  className="mt-4"
+                  questions={[
+                    String(I18n.t('assistant.context.net_worth_change')),
+                    stackAccounts.some((account) => account.type === 'goal')
+                      ? String(I18n.t('assistant.context.goals'))
+                      : stackAccounts.some(
+                            (account) => account.type === 'credit' || account.type === 'loan',
+                          )
+                        ? String(I18n.t('assistant.context.owe'))
+                        : '',
+                  ]}
+                  onAsk={(question) =>
+                    onOpenAssistant(
+                      {
+                        source: 'accounts',
+                        description: 'The Accounts page: balances, net worth and savings goals.',
+                        label: String(I18n.t('accounts.title')),
+                      },
+                      question,
+                    )
+                  }
+                />
+              ) : null
+            }
           />
         </>
       )}

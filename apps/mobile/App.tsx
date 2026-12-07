@@ -1073,12 +1073,13 @@ function MainShellScreen({
   }, [navigation]);
 
   const openRecurringAssistant = useCallback(
-    () => navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT }),
+    (question?: string) =>
+      navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT, question }),
     [navigation],
   );
   const openAssistant = useCallback(
-    (context?: AssistantEntryContext) =>
-      navigation.navigate('Assistant', context ? { context } : undefined),
+    (context?: AssistantEntryContext, question?: string) =>
+      navigation.navigate('Assistant', context ? { context, question } : { question }),
     [navigation],
   );
   const openRecurringEditor = useCallback(
@@ -2955,8 +2956,8 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
-      onOpenAssistant={() =>
-        navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT })
+      onOpenAssistant={(question) =>
+        navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT, question })
       }
       useNativeBackGesture
     />
