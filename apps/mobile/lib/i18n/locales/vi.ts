@@ -210,7 +210,7 @@ const vi = {
       title: 'Album chung giờ là Nhóm',
       groups: {
         title: 'Album chung giờ là Nhóm',
-        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại group.money2time.com, và các liên kết mời cũ vẫn dùng được.',
+        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại group.money2time.com.',
       },
     },
     location_tagging: {

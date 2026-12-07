@@ -47,7 +47,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "settle-up": "2026-12-06",
   "spending-map": "2026-12-06",
   "split-a-bill": "2026-12-06",
-  "split-a-trip": "2026-12-06",
+  "split-a-trip": "2026-12-07",
   "tax-relief": "2026-12-06",
   "the-add-button": "2026-12-06",
   transfers: "2026-12-06",
@@ -98,7 +98,7 @@ const routes: Route[] = [
   {
     path: "/privacy",
     changeFrequency: "yearly",
-    lastModified: "2026-12-03",
+    lastModified: "2026-12-07",
     priority: 0.3,
   },
   {

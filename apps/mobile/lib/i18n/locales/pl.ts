@@ -211,7 +211,7 @@ const pl = {
       title: 'Udostępnione albumy to teraz Grupy',
       groups: {
         title: 'Udostępnione albumy to teraz Grupy',
-        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na group.money2time.com, a stare linki z zaproszeniem nadal działają.',
+        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na group.money2time.com.',
       },
     },
     location_tagging: {

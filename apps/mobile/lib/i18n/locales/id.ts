@@ -209,7 +209,7 @@ const id = {
       title: 'Album bersama kini menjadi Grup',
       groups: {
         title: 'Album bersama kini menjadi Grup',
-        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di group.money2time.com, dan tautan undangan lama tetap berfungsi.',
+        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di group.money2time.com.',
       },
     },
     location_tagging: {

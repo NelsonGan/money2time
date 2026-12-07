@@ -213,7 +213,7 @@ const de = {
       title: 'Geteilte Alben heißen jetzt Gruppen',
       groups: {
         title: 'Geteilte Alben heißen jetzt Gruppen',
-        body: 'Alben, die du mit Freunden teilst, haben jetzt einen eigenen Tab Gruppen neben Alben. Tippe in Gruppen auf +, um eine mit Freunden zu starten, oder in Alben auf + für ein eigenes Album. Freunde ohne die App treten jetzt über group.money2time.com bei, und alte Einladungslinks funktionieren weiterhin.',
+        body: 'Alben, die du mit Freunden teilst, haben jetzt einen eigenen Tab Gruppen neben Alben. Tippe in Gruppen auf +, um eine mit Freunden zu starten, oder in Alben auf + für ein eigenes Album. Freunde ohne die App treten jetzt über group.money2time.com bei.',
       },
     },
     location_tagging: {

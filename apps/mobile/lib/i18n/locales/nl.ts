@@ -212,7 +212,7 @@ const nl = {
       title: 'Gedeelde albums heten nu Groepen',
       groups: {
         title: 'Gedeelde albums heten nu Groepen',
-        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via group.money2time.com, en oude uitnodigingslinks werken nog steeds.',
+        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via group.money2time.com.',
       },
     },
     location_tagging: {

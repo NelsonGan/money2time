@@ -211,7 +211,7 @@ const tr = {
       title: 'Paylaşılan albümler artık Gruplar',
       groups: {
         title: 'Paylaşılan albümler artık Gruplar',
-        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık group.money2time.com üzerinden katılıyor ve eski davet bağlantıları hâlâ çalışıyor.",
+        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık group.money2time.com üzerinden katılıyor.",
       },
     },
     location_tagging: {

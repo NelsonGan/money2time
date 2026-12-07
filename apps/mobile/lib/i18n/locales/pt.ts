@@ -211,7 +211,7 @@ const pt = {
       title: 'Álbuns compartilhados agora são Grupos',
       groups: {
         title: 'Álbuns compartilhados agora são Grupos',
-        body: 'Os álbuns que você compartilha com amigos agora têm a própria aba Grupos, ao lado de Álbuns. Toque em + em Grupos para criar um com amigos, ou em + em Álbuns para um álbum só seu. Amigos sem o app agora entram em group.money2time.com, e os links de convite antigos continuam funcionando.',
+        body: 'Os álbuns que você compartilha com amigos agora têm a própria aba Grupos, ao lado de Álbuns. Toque em + em Grupos para criar um com amigos, ou em + em Álbuns para um álbum só seu. Amigos sem o app agora entram em group.money2time.com.',
       },
     },
     location_tagging: {

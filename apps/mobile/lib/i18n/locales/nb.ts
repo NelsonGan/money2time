@@ -211,7 +211,7 @@ const nb = {
       title: 'Delte album heter nå Grupper',
       groups: {
         title: 'Delte album heter nå Grupper',
-        body: 'Album du deler med venner, har nå sin egen fane, Grupper, ved siden av Album. Trykk på + i Grupper for å starte en med venner, eller + i Album for et eget album. Venner uten appen blir nå med på group.money2time.com, og gamle invitasjonslenker virker fortsatt.',
+        body: 'Album du deler med venner, har nå sin egen fane, Grupper, ved siden av Album. Trykk på + i Grupper for å starte en med venner, eller + i Album for et eget album. Venner uten appen blir nå med på group.money2time.com.',
       },
     },
     location_tagging: {

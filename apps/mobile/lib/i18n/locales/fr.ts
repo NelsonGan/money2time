@@ -212,7 +212,7 @@ const fr = {
       title: 'Les albums partagés deviennent Groupes',
       groups: {
         title: 'Les albums partagés deviennent Groupes',
-        body: "Les albums que vous partagez avec vos amis ont désormais leur propre onglet Groupes, à côté de l'onglet Albums. Touchez + dans Groupes pour en créer un avec vos amis, ou + dans Albums pour un album rien qu'à vous. Les amis sans l'app rejoignent désormais le groupe sur group.money2time.com, et les anciens liens d'invitation fonctionnent toujours.",
+        body: "Les albums que vous partagez avec vos amis ont désormais leur propre onglet Groupes, à côté de l'onglet Albums. Touchez + dans Groupes pour en créer un avec vos amis, ou + dans Albums pour un album rien qu'à vous. Les amis sans l'app rejoignent désormais le groupe sur group.money2time.com.",
       },
     },
     location_tagging: {

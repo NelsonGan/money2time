@@ -212,7 +212,7 @@ const it = {
       title: 'Gli album condivisi ora sono Gruppi',
       groups: {
         title: 'Gli album condivisi ora sono Gruppi',
-        body: "Gli album che condividi con gli amici ora hanno una scheda tutta loro, Gruppi, accanto ad Album. Tocca + in Gruppi per crearne uno con gli amici, oppure + in Album per un album tutto tuo. Gli amici senza l'app ora si uniscono su group.money2time.com e i vecchi link di invito funzionano ancora.",
+        body: "Gli album che condividi con gli amici ora hanno una scheda tutta loro, Gruppi, accanto ad Album. Tocca + in Gruppi per crearne uno con gli amici, oppure + in Album per un album tutto tuo. Gli amici senza l'app ora si uniscono su group.money2time.com.",
       },
     },
     location_tagging: {

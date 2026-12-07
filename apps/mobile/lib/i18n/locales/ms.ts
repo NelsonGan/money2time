@@ -210,7 +210,7 @@ const ms = {
       title: 'Album kongsi kini dikenali sebagai Kumpulan',
       groups: {
         title: 'Album kongsi kini dikenali sebagai Kumpulan',
-        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di group.money2time.com, dan pautan jemputan lama masih berfungsi.',
+        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di group.money2time.com.',
       },
     },
     location_tagging: {

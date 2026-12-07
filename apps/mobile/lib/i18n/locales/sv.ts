@@ -212,7 +212,7 @@ const sv = {
       title: 'Delade album heter nu Grupper',
       groups: {
         title: 'Delade album heter nu Grupper',
-        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på group.money2time.com, och gamla inbjudningslänkar fungerar fortfarande.',
+        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på group.money2time.com.',
       },
     },
     location_tagging: {

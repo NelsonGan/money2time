@@ -34,6 +34,9 @@ export function isGroupsHost(hostname: string): boolean {
   return hostname.startsWith("group.");
 }
 
+/** `next.config.ts`'s host match for the groups host's security headers. */
+export const GROUPS_HOST_PATTERN = "group\\..*";
+
 const IOS_PATTERN = /iphone|ipad|ipod/i;
 const ANDROID_PATTERN = /android/i;
 // Windows Phone user agents advertise "Android" for site compatibility.
