@@ -30,6 +30,12 @@ name = "NOTIFICATION_LIMITER"
 namespace_id = "2406"
 simple = { limit = 30, period = 60 }
 
+# Steps of the money assistant (POST /assistant); a question takes 2-3.
+[[ratelimits]]
+name = "ASSISTANT_LIMITER"
+namespace_id = "2407"
+simple = { limit = 40, period = 60 }
+
 # D1 database for the entitlement cache + rate-limit counters
 # (schema: apps/cloudflare/d1/receipt-scanner/schema.sql).
 [[d1_databases]]
@@ -111,6 +117,17 @@ NOTIFICATION_FREE_LIMIT = "40"
 NOTIFICATION_FREE_INTERVAL = "100year"
 NOTIFICATION_PRO_LIMIT = "3000"
 NOTIFICATION_PRO_INTERVAL = "month"
+# The money assistant (POST /assistant; src/assistant). One question is one
+# credit; each plan's allowance starts again every calendar month (UTC). One
+# user's own allowance goes in assistant_credit_overrides, extra credits
+# (support's gifts, and bought credits later) in assistant_credit_grants; see
+# the README. The model is MODEL unless ASSISTANT_MODEL is set; the backup runs
+# where Claude is refused (CLAUDE_BLOCKED_COUNTRIES) or when it fails.
+ASSISTANT_FREE_CREDITS = "10"
+ASSISTANT_PRO_CREDITS = "300"
+ASSISTANT_BACKUP_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+ASSISTANT_MAX_STEPS = "6"
+ASSISTANT_REASONING = "low"
 # PostHog AI observability: one `$ai_generation` per OpenRouter call (model,
 # tokens, cost, latency, errors; never the image, prompt or result). The project
 # token is a public, write-only ingestion key shipped in the app too, so it is a

@@ -1,4 +1,4 @@
-import { Settings2 } from 'lucide-react-native';
+import { Settings2, Sparkles } from 'lucide-react-native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import {
   RecurringCommitmentCard,
   type RecurringCommitmentCardProps,
@@ -117,6 +118,8 @@ interface RecurringScreenProps {
   onOpenEditor: (ruleId?: string) => void;
   /** The gear in the header: Recurring settings. */
   onOpenSettings: () => void;
+  /** The sparkle in the header: ask the assistant about these payments. */
+  onOpenAssistant?: () => void;
   useNativeBackGesture?: boolean;
 }
 
@@ -124,6 +127,7 @@ export function RecurringScreen({
   onBack,
   onOpenEditor,
   onOpenSettings,
+  onOpenAssistant,
   useNativeBackGesture = false,
 }: RecurringScreenProps) {
   const themeColors = useThemeColors();
@@ -520,11 +524,20 @@ export function RecurringScreen({
           onBack={onBack}
           title={I18n.t('recurring.title')}
           rightAccessory={
-            <HeaderIconButton
-              onPress={onOpenSettings}
-              icon={<Settings2 size={18} color={themeColors.textMuted} />}
-              label={I18n.t('recurring.settings_title')}
-            />
+            <View className="flex-row items-center gap-2">
+              {onOpenAssistant && isAssistantAvailable() ? (
+                <HeaderIconButton
+                  onPress={onOpenAssistant}
+                  icon={<Sparkles size={18} color={themeColors.primary} />}
+                  label={I18n.t('assistant.ask_button')}
+                />
+              ) : null}
+              <HeaderIconButton
+                onPress={onOpenSettings}
+                icon={<Settings2 size={18} color={themeColors.textMuted} />}
+                label={I18n.t('recurring.settings_title')}
+              />
+            </View>
           }
         />
       </View>

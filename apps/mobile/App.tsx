@@ -77,6 +77,8 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
 import { AutoLogLimitPrompt } from '~/features/autoLog/components/AutoLogLimitPrompt';
 import { PaymentAlertSync } from '~/features/autoLog/components/PaymentAlertSync';
@@ -259,7 +261,7 @@ import {
   markPromptVisible,
 } from '~/services/globalPromptCoordinator';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
-import { requestFocusInsight } from '~/services/insightsNavigation';
+import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
 import { subscribeNotificationResponses } from '~/services/notifications';
 import { subscribeOpenPaymentAlerts } from '~/services/paymentAlertsNavigation';
@@ -1070,6 +1072,14 @@ function MainShellScreen({
     navigation.navigate('SettingsAccounts');
   }, [navigation]);
 
+  const openRecurringAssistant = useCallback(
+    () => navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT }),
+    [navigation],
+  );
+  const openAssistant = useCallback(
+    (context?: AssistantEntryContext) => navigation.navigate('Assistant', context ? { context } : undefined),
+    [navigation],
+  );
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1228,9 +1238,11 @@ function MainShellScreen({
         onOpenPayCreditCard={openPayCreditCard}
         onOpenCreateGroup={openAccountGroupEditor}
         onOpenNetAssetsInsight={openNetAssetsInsight}
+        onOpenAssistant={openAssistant}
       />
     ),
     [
+      openAssistant,
       accountsResetToken,
       accountsScrollTopToken,
       openAccountDetail,
@@ -1447,6 +1459,8 @@ function MainShellScreen({
               onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
               onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
               onCreateCustomBudget={openCustomBudgetCreator}
+              onOpenAssistant={openAssistant}
+              assistantAboveFab={showsTransactionFab('insights', navTabs)}
               activityBreakdownInsightRequest={activityBreakdownInsightRequest}
             />
           </MountedTab>
@@ -1513,6 +1527,7 @@ function MainShellScreen({
             <MemoRecurringScreen
               onOpenEditor={openRecurringEditor}
               onOpenSettings={openRecurringSettings}
+              onOpenAssistant={openRecurringAssistant}
             />
           </MountedTab>
         ) : null}
@@ -2884,6 +2899,48 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
+const RECURRING_ASSISTANT_CONTEXT = {
+  source: 'recurring',
+  description: 'The Recurring page: subscriptions, bills and other repeating entries.',
+};
+
+function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
+  const backToMain = () => navigation.popTo('Main');
+  return (
+    <AssistantScreen
+      context={route.params?.context ?? null}
+      initialQuestion={route.params?.question}
+      onBack={() => navigation.goBack()}
+      onOpenTarget={(target) => {
+        switch (target.screen) {
+          case 'insights':
+            backToMain();
+            requestOpenTab('insights');
+            if (target.insight) requestFocusInsight(target.insight);
+            return;
+          case 'budget':
+            backToMain();
+            requestOpenBudget();
+            return;
+          case 'recurring':
+            navigation.navigate('SettingsRecurring');
+            return;
+          case 'accounts':
+            backToMain();
+            requestOpenTab('accounts');
+            return;
+          case 'transaction':
+            navigation.navigate('EditTransaction', { transactionId: target.id });
+            return;
+        }
+      }}
+      onOpenTransaction={(transaction) => navigation.navigate('EditTransaction', { transactionId: transaction.id })}
+      onOpenRecurringRule={(ruleId) => navigation.navigate('RecurringEditor', { ruleId })}
+      onUpgrade={() => navigation.navigate('ProPaywall', { source: 'assistant_credits' })}
+    />
+  );
+}
+
 function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'SettingsRecurring'>) {
   return (
     <RecurringScreen
@@ -2896,6 +2953,7 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
+      onOpenAssistant={() => navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT })}
       useNativeBackGesture
     />
   );
@@ -3642,6 +3700,7 @@ function AppContent() {
             <RootStack.Screen name="AccountGroupEditor" component={AccountGroupEditorRouteScreen} />
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
+            <RootStack.Screen name="Assistant" component={AssistantRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
             <RootStack.Screen
               name="SettingsRecurringSettings"

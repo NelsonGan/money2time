@@ -1,0 +1,315 @@
+// POST /assistant: one model step of the in-app money assistant.
+// POST /assistant/credits: the user's credits, without a step.
+//
+// The phone runs the loop: it sends the conversation, this route asks the
+// model for the next step and returns it; when that step calls tools, the
+// phone runs them on its own data and sends the results in the next request.
+// Nothing about the conversation is stored here, only the credit it used.
+// Read-only today: the tools only read. Write actions will be tools the app
+// turns into proposals the user confirms, offered only to apps that say they
+// can (`capabilities`).
+
+import {
+  claudeBlockedIn,
+  type Env,
+  json,
+  log,
+  logError,
+  requestCountry,
+  verifyAppUser,
+} from '../index';
+import { AiTrace, readSessionId } from '../posthog';
+import { getEntitlement } from '../revenuecat';
+import { chargeQuestion, countStep, readCredits, type CreditsState } from './credits';
+import { chatRequest, type ConversationMessage, fromCompletion, type StepResult } from './model';
+import { ASSISTANT_PROMPT_VERSION, ASSISTANT_SYSTEM_PROMPT } from './prompt';
+import { toolsFor } from './tools';
+
+export interface AssistantEnv {
+  /** The assistant's model; default MODEL (Claude Haiku). */
+  ASSISTANT_MODEL?: string;
+  /** Tried when ASSISTANT_MODEL fails, and first where Claude is refused. */
+  ASSISTANT_BACKUP_MODEL?: string;
+  /** Model steps one question may take (default 6). The last one cannot call tools. */
+  ASSISTANT_MAX_STEPS?: string;
+  /**
+   * off | low | medium: Claude's thinking effort. With thinking on, its
+   * reasoning travels back and forth with the app between steps.
+   */
+  ASSISTANT_REASONING?: string;
+  ASSISTANT_LIMITER?: RateLimit;
+  /**
+   * Local development only (.dev.vars): send steps to dev/assistant-bridge.mjs,
+   * which answers with Claude Haiku through `claude -p` on a Claude subscription.
+   */
+  ASSISTANT_DEV_BRIDGE?: string;
+}
+
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
+const STEP_TIMEOUT_MS = 40000;
+const MAX_TOKENS = 1600;
+const MAX_MESSAGES = 120;
+const MAX_BODY_CHARS = 400_000;
+const QUESTION_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+interface StepBody {
+  appUserId: string;
+  conversationId: string;
+  questionId: string;
+  messages: ConversationMessage[];
+  toolset: number;
+  capabilities: string[];
+}
+
+function readBody(raw: unknown): StepBody | string {
+  if (!raw || typeof raw !== 'object') return 'invalid_body';
+  const body = raw as Record<string, unknown>;
+  if (typeof body.appUserId !== 'string' || !body.appUserId || body.appUserId.length > 200) {
+    return 'missing_app_user_id';
+  }
+  if (typeof body.questionId !== 'string' || !QUESTION_ID.test(body.questionId)) return 'invalid_question_id';
+  const conversationId = typeof body.conversationId === 'string' ? body.conversationId.slice(0, 64) : '';
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) {
+    return 'invalid_messages';
+  }
+  for (const message of body.messages as unknown[]) {
+    if (!message || typeof message !== 'object') return 'invalid_messages';
+    const { role, content } = message as { role?: unknown; content?: unknown };
+    if ((role !== 'user' && role !== 'assistant') || !Array.isArray(content)) return 'invalid_messages';
+    for (const block of content as { type?: unknown }[]) {
+      const type = block?.type;
+      const ok =
+        role === 'user'
+          ? type === 'text' || type === 'tool_result'
+          : type === 'text' || type === 'tool_use' || type === 'reasoning';
+      if (!ok) return 'invalid_messages';
+    }
+  }
+  const last = body.messages[body.messages.length - 1] as { role: string };
+  if (last.role !== 'user') return 'invalid_messages';
+  return {
+    appUserId: body.appUserId,
+    conversationId,
+    questionId: body.questionId,
+    messages: body.messages as ConversationMessage[],
+    toolset: Number(body.toolset) || 1,
+    capabilities: Array.isArray(body.capabilities)
+      ? body.capabilities.filter((c): c is string => typeof c === 'string')
+      : ['read'],
+  };
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) throw new Error('too_long');
+  return JSON.parse(text);
+}
+
+export async function handleAssistantCredits(request: Request, env: Env): Promise<Response> {
+  let raw: unknown;
+  try {
+    raw = await readJson(request);
+  } catch {
+    return json({ error: 'invalid_json' }, 400);
+  }
+  const appUserId = (raw as { appUserId?: unknown })?.appUserId;
+  if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
+  if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
+  const { isPro } = await getEntitlement(appUserId, env);
+  const { credits } = await readCredits(env, appUserId, isPro, new Date());
+  return json({ credits }, 200);
+}
+
+export async function handleAssistantStep(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const reqId = crypto.randomUUID();
+  const startedAt = Date.now();
+  let raw: unknown;
+  try {
+    raw = await readJson(request);
+  } catch (error) {
+    const tooLong = error instanceof Error && error.message === 'too_long';
+    return json({ error: tooLong ? 'too_long' : 'invalid_json' }, tooLong ? 413 : 400);
+  }
+  const body = readBody(raw);
+  if (typeof body === 'string') {
+    logError('bad_request', { reqId, route: 'assistant', error: body });
+    return json({ error: body }, 400);
+  }
+  if (!(await verifyAppUser(request, body.appUserId, env))) {
+    logError('bad_signature', { reqId, route: 'assistant', appUserId: body.appUserId });
+    return json({ error: 'unauthorized' }, 401);
+  }
+
+  const now = new Date();
+  const { isPro } = await getEntitlement(body.appUserId, env);
+  const { credits, question } = await readCredits(env, body.appUserId, isPro, now, body.questionId);
+  if (!question.charged && credits.remaining <= 0) {
+    log('assistant_no_credits', { reqId, appUserId: body.appUserId, isPro, limit: credits.limit });
+    return json({ error: 'no_credits', credits }, 402);
+  }
+  const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
+  const step = question.steps + 1;
+  if (step > maxSteps) return json({ error: 'too_many_steps', credits }, 429);
+
+  const tools = toolsFor(body.toolset, body.capabilities);
+  // The last step may not call tools, so every question ends in an answer.
+  const finalStep = step === maxSteps;
+  const trace = new AiTrace(
+    reqId,
+    body.appUserId,
+    {
+      is_pro: isPro,
+      assistant_step: step,
+      assistant_prompt_version: ASSISTANT_PROMPT_VERSION,
+      assistant_toolset: body.toolset,
+    },
+    readSessionId(request),
+  );
+  let result: StepResult;
+  let model: string;
+  try {
+    ({ result, model } = await runStep(env, reqId, body, tools, finalStep, requestCountry(request), trace, step));
+  } catch (error) {
+    ctx.waitUntil(trace.flush(env));
+    const message = error instanceof Error ? error.message : String(error);
+    const capacity = /429|overloaded|capacity|concurren/i.test(message);
+    logError('assistant_failed', { reqId, appUserId: body.appUserId, step, capacity, error: message.slice(0, 300) });
+    return json({ error: capacity ? 'capacity' : 'failed' }, capacity ? 429 : 502);
+  }
+  ctx.waitUntil(trace.flush(env));
+
+  // A new question costs its credit now that it has an answer or a tool call.
+  let after: CreditsState = credits;
+  if (!question.charged) {
+    after = (await chargeQuestion(env, body.appUserId, body.questionId, credits, now)) ?? credits;
+  } else {
+    ctx.waitUntil(countStep(env, body.appUserId, body.questionId).then(() => undefined));
+  }
+  log('assistant_step', {
+    reqId,
+    appUserId: body.appUserId,
+    step,
+    model,
+    stop: result.stopReason,
+    tools: result.content.filter((block) => block.type === 'tool_use').map((block) => (block as { name: string }).name),
+    promptTokens: result.usage?.prompt_tokens,
+    cachedTokens: result.usage?.prompt_tokens_details?.cached_tokens,
+    outputTokens: result.usage?.completion_tokens,
+    remaining: after.remaining,
+    ms: Date.now() - startedAt,
+  });
+  return json({ content: result.content, stopReason: result.stopReason, credits: after }, 200);
+}
+
+interface Choice {
+  model: string;
+  anthropic: boolean;
+  isBackup: boolean;
+}
+
+function modelChain(env: Env, country: string | null): Choice[] {
+  const primary = env.ASSISTANT_MODEL?.trim() || env.MODEL?.trim() || 'anthropic/claude-haiku-5.5';
+  const backup = env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
+  const blocked = claudeBlockedIn(env, country);
+  return [primary, backup]
+    .filter((model, i, all) => all.indexOf(model) === i)
+    .map((model, i) => ({ model, anthropic: /^~?anthropic\//i.test(model), isBackup: i > 0 }))
+    .filter((choice) => !(choice.anthropic && blocked));
+}
+
+async function runStep(
+  env: Env,
+  reqId: string,
+  body: StepBody,
+  tools: ReturnType<typeof toolsFor>,
+  finalStep: boolean,
+  country: string | null,
+  trace: AiTrace,
+  step: number,
+): Promise<{ result: StepResult; model: string }> {
+  const allowed = new Set(tools.map((tool) => tool.name));
+  if (env.ASSISTANT_DEV_BRIDGE) {
+    const res = await fetch(`${env.ASSISTANT_DEV_BRIDGE.replace(/\/$/, '')}/step`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        conversationId: body.conversationId || body.questionId,
+        system: ASSISTANT_SYSTEM_PROMPT,
+        tools: finalStep ? [] : tools,
+        messages: body.messages,
+      }),
+    });
+    const out = (await res.json()) as { content?: StepResult['content']; stop_reason?: string; error?: string };
+    if (!res.ok) throw new Error(`bridge ${res.status}: ${out.error ?? ''}`);
+    return {
+      result: { content: out.content ?? [], stopReason: out.stop_reason === 'tool_use' ? 'tool_use' : 'end_turn' },
+      model: 'dev-bridge',
+    };
+  }
+  const reasoning = (['off', 'low', 'medium'] as const).find((r) => r === env.ASSISTANT_REASONING) ?? 'low';
+  let lastError: unknown = new Error('no model');
+  for (const choice of modelChain(env, country)) {
+    const calledAt = Date.now();
+    let httpStatus: number | undefined;
+    let usage: StepResult['usage'];
+    let failure: string | undefined;
+    try {
+      const request = chatRequest({
+        model: choice.model,
+        anthropic: choice.anthropic,
+        system: ASSISTANT_SYSTEM_PROMPT,
+        tools,
+        messages: body.messages,
+        maxTokens: MAX_TOKENS,
+        reasoning,
+      });
+      if (finalStep) request.tool_choice = 'none';
+      const res = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://money2time.com',
+          'X-Title': 'Money2Time',
+        },
+        signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+        body: JSON.stringify(request),
+      });
+      httpStatus = res.status;
+      if (!res.ok) {
+        // Error bodies can quote the input, which is the user's data: status only.
+        throw new Error(`openrouter ${res.status}`);
+      }
+      const result = fromCompletion(await res.json(), allowed);
+      usage = result.usage;
+      if (choice.anthropic && usage?.is_byok === false) logError('byok_billed_to_credits', { reqId, model: choice.model });
+      if (!result.content.length) throw new Error('empty answer');
+      return { result, model: choice.model };
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      lastError = error;
+      log('assistant_model_failed', { reqId, model: choice.model, error: failure.slice(0, 200) });
+    } finally {
+      trace.recordGeneration({
+        model: choice.model,
+        spanName: 'assistant_step',
+        startedAt: calledAt,
+        endedAt: Date.now(),
+        httpStatus,
+        usage,
+        maxTokens: MAX_TOKENS,
+        isBackupModel: choice.isBackup,
+        attempt: step,
+        prompt: { name: 'assistant', version: ASSISTANT_PROMPT_VERSION, source: 'bundled' },
+        promptCache: choice.anthropic ? 'shared' : undefined,
+        error: failure,
+      });
+    }
+  }
+  throw lastError;
+}

@@ -4,6 +4,7 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
 
@@ -25,6 +26,8 @@ export interface AddTransactionInitialValues {
 
 export type RootStackParamList = {
   Main: undefined;
+  /** Ask about your money; `context` is the page it was opened from. */
+  Assistant: { context?: AssistantEntryContext; question?: string } | undefined;
   AddTransaction:
     | {
         initialAccountId?: string;

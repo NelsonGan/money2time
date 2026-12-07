@@ -18,6 +18,7 @@
     "format": "prettier --write . \"../../*.md\" ../../.github",
     "format:check": "prettier --check . \"../../*.md\" ../../.github",
     "test": "jest",
+    "assistant:eval": "jest -c scripts/assistant-eval/jest.config.js",
     "eas-build-post-install": "[ -z \"$POSTHOG_CLI_API_KEY\" ] || npm install --global @posthog/cli@0.18.10"
   },
   "dependencies": {

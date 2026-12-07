@@ -1,0 +1,119 @@
+import { I18n } from '~/lib/i18n';
+import { formatHoursCompact } from '~/utils/formatters';
+
+import type { Cell, ColumnFormat } from '../engine/types';
+
+/** Money the way answers write it: no cents from 100 up (RM4,812), cents below (RM12.50). */
+export function formatMoney(value: number, symbol: string, options: { signed?: boolean } = {}): string {
+  const abs = Math.abs(value);
+  const digits = abs >= 100 ? 0 : 2;
+  const text = abs.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const sign = value < 0 ? '−' : options.signed && value > 0 ? '+' : '';
+  return `${sign}${symbol}${text}`;
+}
+
+/** Short money for axis labels and tight tiles: RM4.8k. */
+export function formatMoneyShort(value: number, symbol: string): string {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '−' : '';
+  if (abs >= 1_000_000) return `${sign}${symbol}${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
+  if (abs >= 10_000) return `${sign}${symbol}${Math.round(abs / 1000)}k`;
+  if (abs >= 1000) return `${sign}${symbol}${(abs / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  return `${sign}${symbol}${Math.round(abs)}`;
+}
+
+export function formatPercent(value: number, options: { signed?: boolean } = {}): string {
+  const pct = Math.round(value * 100);
+  return `${options.signed && pct > 0 ? '+' : ''}${pct}%`;
+}
+
+const ENGLISH_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function locale(): string {
+  return I18n.locale || 'en';
+}
+
+function dateOf(dayKey: string): Date {
+  const [y, m, d] = dayKey.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+/** "Nov 2026", or "Nov" when `short`. */
+export function formatMonthKey(monthKey: string, short = false): string {
+  const date = dateOf(`${monthKey}-01`);
+  return new Intl.DateTimeFormat(locale(), short ? { month: 'short' } : { month: 'short', year: 'numeric' }).format(
+    date,
+  );
+}
+
+/** "3 Nov". */
+export function formatDayKey(dayKey: string, withYear = false): string {
+  return new Intl.DateTimeFormat(
+    locale(),
+    withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' },
+  ).format(dateOf(dayKey));
+}
+
+/** A tool's English weekday name, in the app's language ("Mon"). */
+export function formatWeekday(label: string, style: 'short' | 'narrow' = 'short'): string {
+  const index = ENGLISH_WEEKDAYS.indexOf(label);
+  if (index < 0) return label;
+  // 2023-01-01 was a Sunday.
+  return new Intl.DateTimeFormat(locale(), { weekday: style }).format(new Date(2023, 0, 1 + index));
+}
+
+/** A row label as the app shows it, by the column's format. */
+export function formatLabel(value: Cell, format: ColumnFormat, short = false): string {
+  if (value === null || value === undefined) return '';
+  const text = String(value);
+  switch (format) {
+    case 'month':
+      return /^\d{4}-\d{2}$/.test(text) ? formatMonthKey(text, short) : text;
+    case 'date':
+    case 'week':
+      return /^\d{4}-\d{2}-\d{2}$/.test(text) ? formatDayKey(text) : text;
+    case 'weekday':
+      return formatWeekday(text);
+    default:
+      return text;
+  }
+}
+
+/** Any cell, formatted for a table. */
+export function formatCell(
+  value: Cell,
+  format: ColumnFormat,
+  symbol: string,
+  hourSettings?: { workdayDisplayEnabled?: boolean; workingHoursPerDay?: number },
+): string {
+  if (value === null || value === undefined || value === '') return '–';
+  if (typeof value === 'boolean') return value ? '✓' : '–';
+  switch (format) {
+    case 'money':
+      return typeof value === 'number' ? formatMoney(value, symbol) : String(value);
+    case 'signed_money':
+      return typeof value === 'number' ? formatMoney(value, symbol, { signed: true }) : String(value);
+    case 'hours':
+      return typeof value === 'number' ? formatHoursCompact(value, hourSettings) : String(value);
+    case 'percent':
+      return typeof value === 'number' ? formatPercent(value) : String(value);
+    case 'count':
+      return typeof value === 'number' ? value.toLocaleString(locale()) : String(value);
+    default:
+      return formatLabel(value, format);
+  }
+}
+
+/** A stat tile's value, by its unit. */
+export function formatStat(value: number, unit: 'money' | 'hours' | 'count' | 'percent', symbol: string): string {
+  switch (unit) {
+    case 'money':
+      return formatMoney(value, symbol);
+    case 'hours':
+      return formatHoursCompact(value);
+    case 'percent':
+      return formatPercent(Math.abs(value) > 1.5 ? value / 100 : value);
+    case 'count':
+      return Math.round(value).toLocaleString(locale());
+  }
+}

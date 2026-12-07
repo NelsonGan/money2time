@@ -67,6 +67,8 @@ import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { AskButton } from '~/features/assistant/components/AskButton';
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -3339,6 +3341,8 @@ interface AccountsScreenProps {
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
   onOpenSettings?: () => void;
   onOpenNetAssetsInsight?: () => void;
+  /** The floating Ask pill on the overview. */
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
   onOpenAccountEditor?: (params?: { accountId?: string; presetGroupName?: string }) => void;
   onOpenPayCreditCard?: (accountId: string) => void;
   onOpenCreateGroup?: () => void;
@@ -3360,6 +3364,7 @@ export function AccountsScreen({
   onOpenTransactionSplitBadge,
   onOpenSettings,
   onOpenNetAssetsInsight,
+  onOpenAssistant,
   onOpenAccountEditor,
   onOpenPayCreditCard,
   onOpenCreateGroup,
@@ -4833,6 +4838,17 @@ export function AccountsScreen({
             columns={overviewColumns.columns}
             contentMaxWidth={overviewColumns.maxWidth}
           />
+          {onOpenAssistant ? (
+            <AskButton
+              onPress={() =>
+                onOpenAssistant({
+                  source: 'accounts',
+                  description: 'The Accounts page: balances, net worth and savings goals.',
+                  label: String(I18n.t('accounts.title')),
+                })
+              }
+            />
+          ) : null}
         </>
       )}
     </SettingsPageLayout>,

@@ -81,6 +81,8 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
+import { AskButton } from '~/features/assistant/components/AskButton';
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
@@ -2511,6 +2513,9 @@ interface InsightsScreenProps {
   }) => void;
   onOpenPeriodBudgetEditor: (budgetId: string) => void;
   onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
+  /** Open the assistant about this page; `aboveFab` when the + shares the corner. */
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
+  assistantAboveFab?: boolean;
   activityBreakdownInsightRequest?: {
     insightType: NavigableInsightType;
     anchorDateKey?: string;
@@ -2531,6 +2536,8 @@ export function InsightsScreen({
   onOpenBudgetTemplateEditor,
   onOpenPeriodBudgetEditor,
   onCreateCustomBudget,
+  onOpenAssistant,
+  assistantAboveFab = false,
   activityBreakdownInsightRequest = null,
 }: InsightsScreenProps) {
   const {
@@ -7227,6 +7234,22 @@ export function InsightsScreen({
               onSelect={handleInsightMenuSelect}
               onClose={() => setIsInsightMenuOpen(false)}
             />
+
+            {onOpenAssistant && !isLoading && !isSelectionMode ? (
+              <AskButton
+                aboveFab={assistantAboveFab}
+                onPress={() => {
+                  const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
+                  const period = isReviewView ? undefined : isMonthPagerView ? monthPagerLabel : activePeriodLabel;
+                  onOpenAssistant({
+                    source: isBudgetView ? 'budget' : 'insights',
+                    description: `Insights page "${page}"${period ? ` for ${period}` : ''}.`,
+                    label: page,
+                    period,
+                  });
+                }}
+              />
+            ) : null}
 
             <ThemeModal
               visible={hasInsightsFilters && isFilterModalOpen}

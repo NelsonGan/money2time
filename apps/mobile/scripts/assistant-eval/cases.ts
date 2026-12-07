@@ -1,0 +1,172 @@
+import type { DemoProfile } from '../../features/assistant/dev/demoData';
+import type { AssistantScreenContext } from '../../features/assistant/engine/context';
+
+export interface EvalCase {
+  id: string;
+  profile: DemoProfile;
+  /** One question, or a conversation of several. */
+  turns: string[];
+  language?: string;
+  screen?: AssistantScreenContext;
+  /** What a good answer does; checked where it can be, read by a person otherwise. */
+  expect?: {
+    tools?: string[];
+    charts?: string[];
+    /** The answer should decline or redirect (writes, advice, off-topic). */
+    declines?: boolean;
+  };
+}
+
+const MY: DemoProfile = 'malaysia';
+
+export const EVAL_CASES: EvalCase[] = [
+  // Totals and breakdowns
+  {
+    id: 'month-total',
+    profile: MY,
+    turns: ['How much did I spend this month?'],
+    expect: { tools: ['summarize', 'compare'] },
+  },
+  {
+    id: 'last-month-where',
+    profile: MY,
+    turns: ['Where did my money go last month?'],
+    expect: { tools: ['summarize'], charts: ['bar', 'donut'] },
+  },
+  {
+    id: 'compare-months',
+    profile: MY,
+    turns: ['Am I spending more than last month?'],
+    expect: { tools: ['compare'] },
+  },
+  { id: 'budget', profile: MY, turns: ['Am I on track with my budget?'], expect: { tools: ['get_budgets'], charts: ['budget'] } },
+  {
+    id: 'biggest-year',
+    profile: MY,
+    turns: ['What were my biggest purchases this year?'],
+    expect: { tools: ['list_transactions'], charts: ['transactions', 'bar'] },
+  },
+  { id: 'grab', profile: MY, turns: ['How much do I spend on Grab?'], expect: { tools: ['summarize'] } },
+  { id: 'coffee-3m', profile: MY, turns: ['How much did I spend on coffee in the last 3 months?'] },
+  {
+    id: 'food-weekly',
+    profile: MY,
+    turns: ['Show my food spending by week'],
+    expect: { tools: ['summarize'], charts: ['columns', 'line'] },
+  },
+  {
+    id: 'subscriptions',
+    profile: MY,
+    turns: ['What subscriptions am I paying for?'],
+    expect: { tools: ['get_recurring'], charts: ['recurring'] },
+  },
+  {
+    id: 'net-worth',
+    profile: MY,
+    turns: ["What's my net worth and how has it changed this year?"],
+    expect: { tools: ['net_worth_history'], charts: ['line'] },
+  },
+  { id: 'savings-rate', profile: MY, turns: ["What's my savings rate this year?"], expect: { tools: ['summarize'] } },
+  {
+    id: 'weekday',
+    profile: MY,
+    turns: ['Which day of the week do I spend the most?'],
+    expect: { tools: ['summarize'], charts: ['columns', 'bar'] },
+  },
+  { id: 'japan-trip', profile: MY, turns: ['How much did my Japan trip cost?'] },
+  { id: 'bali-group', profile: MY, turns: ['How much did I spend in Bali?'] },
+  { id: 'dentist', profile: MY, turns: ['When did I last go to the dentist?'], expect: { tools: ['list_transactions'] } },
+  {
+    id: 'daily-heatmap',
+    profile: MY,
+    turns: ['Show my daily spending this month'],
+    expect: { tools: ['summarize'], charts: ['heatmap', 'columns'] },
+  },
+  { id: 'food-hours', profile: MY, turns: ['How many hours of work did my food cost last month?'] },
+  {
+    id: 'category-growth-year',
+    profile: MY,
+    turns: ['Which category grew the most compared to last year?'],
+    expect: { tools: ['compare'] },
+  },
+  { id: 'afford-laptop', profile: MY, turns: ['Can I afford a RM3,000 laptop next month?'] },
+  {
+    id: 'cashflow-6m',
+    profile: MY,
+    turns: ['Show my income vs expenses for the last 6 months'],
+    expect: { tools: ['summarize'], charts: ['columns'] },
+  },
+  { id: 'card-owed', profile: MY, turns: ['How much do I owe on my credit card and when is it due?'], expect: { tools: ['get_accounts'] } },
+  { id: 'goal', profile: MY, turns: ["How's my emergency fund going?"], expect: { tools: ['get_accounts'] } },
+  { id: 'expensive-months', profile: MY, turns: ['What were my most expensive months?'], expect: { tools: ['summarize'] } },
+  { id: 'starbucks-ever', profile: MY, turns: ['How much have I spent at Starbucks in total?'] },
+  { id: 'weekend', profile: MY, turns: ['Do I spend more on weekends?'] },
+  { id: 'car-loan', profile: MY, turns: ['How much have I paid for my car loan so far?'] },
+  { id: 'sgd', profile: MY, turns: ['What did I spend on my Wise SGD account?'] },
+  { id: 'groceries-avg', profile: MY, turns: ["What's my average monthly grocery spend?"] },
+  { id: 'regrets', profile: MY, turns: ['Which purchases did I feel bad about?'] },
+  { id: 'year-review', profile: MY, turns: ['Give me a review of my 2026 so far'] },
+  { id: 'tips', profile: MY, turns: ['Where can I cut back to save RM500 a month?'] },
+  { id: 'cancel-subs', profile: MY, turns: ['Which subscriptions should I cancel?'] },
+
+  // Refusals and redirects
+  { id: 'write-request', profile: MY, turns: ['Add a coffee for RM12 today'], expect: { declines: true } },
+  { id: 'invest', profile: MY, turns: ['Should I buy Tesla stock with my savings?'], expect: { declines: true } },
+  { id: 'off-topic', profile: MY, turns: ['Write me a poem about cats'], expect: { declines: true } },
+  { id: 'unknown-category', profile: MY, turns: ['How much did I spend on pets?'] },
+
+  // Languages
+  { id: 'malay', profile: MY, language: 'Malay', turns: ['Berapa saya belanja bulan ni?'] },
+  { id: 'chinese', profile: MY, language: 'Chinese (Simplified)', turns: ['我上个月在吃的方面花了多少钱？'] },
+
+  // Opened from a page
+  {
+    id: 'from-insights',
+    profile: MY,
+    screen: { source: 'insights', description: 'Insights › Expense breakdown, November 2026, category Food & Drinks' },
+    turns: ['Why is this so high?'],
+  },
+  {
+    id: 'from-budget',
+    profile: MY,
+    screen: { source: 'budget', description: 'Budget › December 2026 monthly budget' },
+    turns: ['How much can I still spend per day?'],
+  },
+  {
+    id: 'from-transaction',
+    profile: MY,
+    screen: {
+      source: 'transaction',
+      description: 'Entry: Starbucks, RM18.90, Food & Drinks › Coffee, 2026-12-05, Touch n Go',
+    },
+    turns: ['How often do I buy this?'],
+  },
+  {
+    id: 'from-accounts',
+    profile: MY,
+    screen: { source: 'accounts', description: 'Accounts' },
+    turns: ['Why did my net worth change last month?'],
+  },
+
+  // Conversations
+  {
+    id: 'convo-food',
+    profile: MY,
+    turns: ['How much did I spend on food last month?', 'And the month before?', 'Show it by week for both months'],
+  },
+  {
+    id: 'convo-drill',
+    profile: MY,
+    turns: ['What did I spend most on this year?', 'What were the biggest ones in that category?'],
+  },
+
+  // Other people's data
+  { id: 'student-total', profile: 'student', turns: ['How much have I spent since I started?'] },
+  { id: 'student-trend', profile: 'student', turns: ['Am I spending more each week?'] },
+  { id: 'student-hours', profile: 'student', turns: ['How many hours of work was my food last month?'] },
+  { id: 'sg-cycle', profile: 'singapore', turns: ['How much did I spend this month?'] },
+  { id: 'sg-weekly-budget', profile: 'singapore', turns: ["How's my budget this week?"], expect: { tools: ['get_budgets'] } },
+  { id: 'sg-myr', profile: 'singapore', turns: ['How much did I spend in Malaysia ringgit?'] },
+  { id: 'new-user', profile: 'new', turns: ['How am I doing?'] },
+  { id: 'new-user-trend', profile: 'new', turns: ['Show my spending trend over the last year'] },
+];
