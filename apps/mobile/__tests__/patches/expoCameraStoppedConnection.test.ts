@@ -11,7 +11,7 @@ import path from 'node:path';
  * exception, which Swift cannot catch, so the app crashed instead of the
  * capture promise rejecting.
  *
- * patches/expo-camera@58.0.12.patch guards that the connection is active and
+ * patches/expo-camera@58.0.14.patch guards that the connection is active and
  * enabled (throwing CameraNotReadyException), and wraps capturePhoto in
  * EXUtilities.catchException so a stop after the guard still becomes a
  * rejected promise. This reads the installed module so the fix is noticed if
