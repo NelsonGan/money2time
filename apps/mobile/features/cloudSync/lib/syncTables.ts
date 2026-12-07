@@ -184,6 +184,8 @@ export function isUserAssetRelativePath(rel: string): boolean {
  */
 export const ASSET_COLUMNS: Readonly<Partial<Record<SyncTable, readonly string[]>>> = {
   transactions: ['receipt_uri'],
+  // A typed-in tax claim's receipt (migration 104).
+  tax_claims: ['receipt_uri'],
   receipt_splits: ['receipt_image_uri'],
   albums: ['cover_photo_uri', 'icon'],
   accounts: ['logo_id', 'card_design', 'goal_cover_uri', 'goal_emoji'],

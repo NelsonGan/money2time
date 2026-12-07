@@ -1,5 +1,5 @@
 // Images (receipts, album and goal covers, custom icons, avatar, payment QR)
-// in R2. Each set of synced data has its own space: a user's personal cloud
+// and PDF receipts in R2. Each set of synced data has its own space: a user's personal cloud
 // copy under `u/<userId>/`, a shared ledger under `l/<sharedLedgerId>/`. The
 // asset path after the prefix is the same relative path the app stores in its
 // rows (`receipts/<uuid>.jpg`), so a synced row finds its image under the
@@ -75,8 +75,16 @@ export function isKnownMediaFolder(path: string): boolean {
   return slash > 0 && KNOWN_MEDIA_FOLDERS.has(path.slice(0, slash));
 }
 
+/** File types other than images, and the only folder each may be stored in. */
+const DOCUMENT_TYPES: Record<string, { contentType: string; folder: string }> = {
+  // A receipt attached as a PDF (an e-invoice, a hospital bill).
+  pdf: { contentType: 'application/pdf', folder: 'receipts' },
+};
+
 export function contentTypeFor(path: string): string | null {
   const ext = path.split('.').pop()?.toLowerCase() ?? '';
+  const document = DOCUMENT_TYPES[ext];
+  if (document) return path.startsWith(`${document.folder}/`) ? document.contentType : null;
   return CONTENT_TYPES[ext] ?? null;
 }
 

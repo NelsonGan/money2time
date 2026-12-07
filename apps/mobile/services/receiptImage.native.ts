@@ -16,7 +16,7 @@
  * the aspect ratio — the whole receipt is scaled down, never cropped or
  * stretched. The source dimensions come from the caller (both expo-camera and
  * expo-image-picker return width/height), so no extra decode is needed to
- * measure the image.
+ * measure the image, except for a file pick, which has none.
  */
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
@@ -45,9 +45,16 @@ export async function downscaleReceiptForStorage(
   kind: ReceiptImageKind = 'photo',
 ): Promise<string> {
   try {
-    const width = source.width ?? 0;
-    const height = source.height ?? 0;
-    const maxEdge = receiptMaxEdge(source, kind);
+    let width = source.width ?? 0;
+    let height = source.height ?? 0;
+    // An image picked from Files comes without its size: decode it once to
+    // measure, so a large scan is still scaled down.
+    if (width <= 0 || height <= 0) {
+      const probe = await ImageManipulator.manipulate(uri).renderAsync();
+      width = probe.width;
+      height = probe.height;
+    }
+    const maxEdge = receiptMaxEdge({ width, height }, kind);
     const context = ImageManipulator.manipulate(uri);
 
     // Only scale down, and only along the longer edge so the aspect ratio is

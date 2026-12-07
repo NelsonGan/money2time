@@ -4,6 +4,7 @@ import { Images, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { CategoryEmoji } from '~/components/ui';
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { Text } from '~/components/ui/text';
@@ -35,6 +36,12 @@ interface InlineReceiptCameraProps {
   albumPickLimit?: number;
   /** Several album picks, in the order picked, not yet in the receipt store. */
   onPickedBatch?: (assets: PickedReceiptAsset[]) => void;
+  /**
+   * A receipt picked from Files (a PDF or an image), already in the receipt
+   * store. When set, a Files button sits beside the album: for attaching a
+   * receipt, not for scanning, which reads photos only.
+   */
+  onFilePicked?: (path: string) => void;
   /** Dismiss without capturing. When omitted, no close control is drawn — the
    *  host supplies its own (e.g. the sheet header's back button). */
   onClose?: () => void;
@@ -102,6 +109,7 @@ export function InlineReceiptCamera({
   onCaptured,
   albumPickLimit = 1,
   onPickedBatch,
+  onFilePicked,
   onClose,
   horizontalInset = 16,
 }: InlineReceiptCameraProps) {
@@ -110,7 +118,7 @@ export function InlineReceiptCamera({
   const cameraRef = useRef<CameraView>(null);
   // Which action is in flight. Both disable the controls, but only a capture
   // shows the shutter spinner — opening the album must not flash it.
-  const [busyAction, setBusyAction] = useState<'capture' | 'album' | null>(null);
+  const [busyAction, setBusyAction] = useState<'capture' | 'album' | 'file' | null>(null);
   const busy = busyAction != null;
   // True once the preview is ready — takePictureAsync before this can reject on
   // some devices, so the shutter stays disabled until then.
@@ -232,6 +240,23 @@ export function InlineReceiptCamera({
     setBusyAction(null);
   }, [albumPickLimit, finishWith, onPickedBatch]);
 
+  const handleFile = useCallback(async () => {
+    if (inFlightRef.current || doneRef.current || !onFilePicked) return;
+    inFlightRef.current = true;
+    void triggerHaptic('selection');
+    setBusyAction('file');
+    const picked = await pickAndSaveReceiptImage('file');
+    if (picked.status === 'saved' && !doneRef.current) {
+      doneRef.current = true;
+      onFilePicked(picked.path);
+      return;
+    }
+    inFlightRef.current = false;
+    setBusyAction(null);
+  }, [onFilePicked]);
+
+  // The side slots match, so the shutter stays centred with the Files button.
+  const sideWidth = onFilePicked ? 96 : 48;
   const granted = permission?.granted ?? false;
   const holding = capturedUri != null;
 
@@ -314,15 +339,28 @@ export function InlineReceiptCamera({
         </View>
       ) : (
         <View className="flex-row items-center pt-4">
-          <Pressable
-            onPress={() => void handleAlbum()}
-            disabled={busy}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('receiptScan.camera_album')}
-            className="h-12 w-12 items-center justify-center active:opacity-70"
-          >
-            <ClayIcon name="entry/image-plus" size={46} flatSize={26} flat={{ icon: Images }} />
-          </Pressable>
+          <View className="flex-row items-center" style={{ width: sideWidth }}>
+            <Pressable
+              onPress={() => void handleAlbum()}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('receiptScan.camera_album')}
+              className="h-12 w-12 items-center justify-center active:opacity-70"
+            >
+              <ClayIcon name="entry/image-plus" size={46} flatSize={26} flat={{ icon: Images }} />
+            </Pressable>
+            {onFilePicked ? (
+              <Pressable
+                onPress={() => void handleFile()}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={I18n.t('transactions.editor.receipt.choose_file')}
+                className="h-12 w-12 items-center justify-center active:opacity-70"
+              >
+                <CategoryEmoji icon="document" size={38} />
+              </Pressable>
+            ) : null}
+          </View>
 
           <View className="flex-1 items-center">
             <Pressable
@@ -347,7 +385,7 @@ export function InlineReceiptCamera({
             </Pressable>
           </View>
 
-          <View className="h-12 w-12 items-center justify-center">
+          <View className="h-12 items-end justify-center" style={{ width: sideWidth }}>
             {onClose ? (
               <Pressable
                 onPress={onClose}

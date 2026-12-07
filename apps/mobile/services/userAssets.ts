@@ -20,7 +20,8 @@ import { newId } from '~/utils/id';
  *     item-icons/<id>.<ext>      ← items.icon_id
  *     payment-qr/<id>.<ext>      ← settings.payment_qr_uri
  *     receipts/<id>.<ext>        ← transactions.receipt_uri,
- *                                  receipt_splits.receipt_image_uri
+ *                                  receipt_splits.receipt_image_uri,
+ *                                  tax_claims.receipt_uri
  *     subscription-logos/<id>.<ext> ← recurring_rules.logo_id
  *
  * Logo/icon kinds are referenced with a `custom:` prefix followed by the path
@@ -71,6 +72,22 @@ function kindDir(kind: string): Directory {
 
 function ensureDir(dir: Directory) {
   if (!dir.exists) dir.create({ intermediates: true });
+}
+
+/** A receipt keeps its PDF extension; any other file is stored as an image. */
+function receiptExtensionFor(uri: string): string {
+  return rawExtension(uri) === 'pdf' ? 'pdf' : extensionFor(uri);
+}
+
+function rawExtension(uri: string): string {
+  const raw = uri.split('?')[0].split('#')[0];
+  const name = raw.slice(raw.lastIndexOf('/') + 1);
+  return name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
+}
+
+/** Whether a stored receipt (`receipts/x.pdf`) or its file uri is a PDF, not a photo. */
+export function isPdfReceipt(pathOrUri?: string | null): boolean {
+  return !!pathOrUri && rawExtension(pathOrUri) === 'pdf';
 }
 
 function extensionFor(uri: string): string {
@@ -219,11 +236,12 @@ export function sourceFileExists(sourceUri: string): boolean {
   }
 }
 
-/** Copies a picked image into the receipt store, returning its relative path
- *  (e.g. `receipts/9f3c.jpg`) for persistence on the transaction row. */
-export function saveReceiptImage(sourceUri: string): string {
+/** Copies a picked image or PDF into the receipt store, returning its relative
+ *  path (e.g. `receipts/9f3c.jpg`, `receipts/9f3c.pdf`) for the row. `asPdf`
+ *  names a PDF whose source file has no `.pdf` extension. */
+export function saveReceiptImage(sourceUri: string, asPdf = false): string {
   ensureDir(kindDir(RECEIPTS_KIND));
-  const fileName = `${newId()}.${extensionFor(sourceUri)}`;
+  const fileName = `${newId()}.${asPdf ? 'pdf' : receiptExtensionFor(sourceUri)}`;
   const dest = new File(Paths.document, ROOT, RECEIPTS_KIND, fileName);
   new File(sourceUri).copySync(dest);
   return `${RECEIPTS_KIND}/${fileName}`;
@@ -240,7 +258,7 @@ export function copyReceiptImage(relativePath?: string | null): string | null {
   const source = new File(Paths.document, ROOT, ...relativePath.split('/'));
   if (!source.exists) return null;
   ensureDir(kindDir(RECEIPTS_KIND));
-  const fileName = `${newId()}.${extensionFor(relativePath)}`;
+  const fileName = `${newId()}.${receiptExtensionFor(relativePath)}`;
   const dest = new File(Paths.document, ROOT, RECEIPTS_KIND, fileName);
   source.copySync(dest);
   return `${RECEIPTS_KIND}/${fileName}`;
@@ -266,6 +284,7 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   jpeg: 'image/jpeg',
   webp: 'image/webp',
   heic: 'image/heic',
+  pdf: 'application/pdf',
 };
 
 /**
@@ -280,7 +299,7 @@ export async function readReceiptBase64(
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
   if (!file.exists) return null;
   const base64 = await file.base64();
-  const mime = MIME_BY_EXTENSION[extensionFor(relativePath)] ?? 'image/jpeg';
+  const mime = MIME_BY_EXTENSION[receiptExtensionFor(relativePath)] ?? 'image/jpeg';
   return { base64, mime };
 }
 
@@ -295,7 +314,7 @@ export function receiptFileForUpload(
   if (!relativePath || relativePath.includes('..') || relativePath.startsWith('/')) return null;
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
   if (!file.exists) return null;
-  const mime = MIME_BY_EXTENSION[extensionFor(relativePath)] ?? 'image/jpeg';
+  const mime = MIME_BY_EXTENSION[receiptExtensionFor(relativePath)] ?? 'image/jpeg';
   return { mime, size: file.size ?? 0, read: () => file.bytes() };
 }
 

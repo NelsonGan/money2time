@@ -314,6 +314,8 @@ export type TaxClaimRow = Row & {
   label?: string | null;
   date?: string | null;
   note?: string | null;
+  /** A typed-in amount's receipt photo (the app's migration 104); absent from an older app. */
+  receipt_uri?: string | null;
 };
 
 export type UserAsset = { path: string; base64: string };

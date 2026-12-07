@@ -9,16 +9,18 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import { CategoryEmoji, FatButton, SettingsHeader, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
+import { ReceiptViewerModal } from '~/features/transactions/components/editor';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import { getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 
 import { TaxAmountSheet } from '../components/TaxAmountSheet';
 import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
 import { TaxPill, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
-import { useSnapReceipt } from '../hooks/useSnapReceipt';
+import { replaceClaimReceipt, useReceiptPrompt, useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { lineCopy, lineGuide, lineTitle } from '../lib/copy';
 import { taxSavingFor } from '../lib/estimate';
@@ -36,7 +38,7 @@ type AmountSheet = { mode: 'manual' } | { mode: 'edit'; claim: TaxClaimView } | 
 /**
  * One line of a tax profile: how much of its limit is used, what counts (behind
  * the ⓘ), and every claim with its receipt status, a Snap button for one
- * missing its receipt.
+ * missing its receipt (an entry's, or a typed-in amount's own).
  */
 export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -44,12 +46,16 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const isPro = useIsPro();
   const { addManualTaxClaim, updateTaxClaim, removeTaxClaims } = useApp();
   const view = useTaxProfileView(profileId);
-  const snapReceipt = useSnapReceipt();
+  const snapReceipt = useSnapReceipt(view?.rules.currency ?? '');
+  const askForReceipt = useReceiptPrompt();
   const [amountSheet, setAmountSheet] = useState<AmountSheet>(null);
+  // The typed-in claim whose receipt photo is open.
+  const [viewerClaimId, setViewerClaimId] = useState<string | null>(null);
 
   const line = view?.lineByKey.get(lineKey) ?? null;
   const result = view?.resultByLine.get(lineKey) ?? null;
   const claims = useMemo(() => view?.claimsByLine.get(lineKey) ?? [], [lineKey, view]);
+  const viewerClaim = claims.find((entry) => entry.claim.id === viewerClaimId)?.claim ?? null;
   if (!view || !line || !result) {
     return (
       <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -77,6 +83,10 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';
   const amountFirst = statementLine || (line.kind === 'rebate' && !line.needsReceipt);
+  // The amount sheet is for an amount typed in (not part of an entry).
+  const typedIn =
+    amountSheet?.mode === 'manual' ||
+    (amountSheet?.mode === 'edit' && !amountSheet.claim.transaction);
 
   const ruleNotes = [
     statementLine ? I18n.t(view.country.copy.statementHint) : '',
@@ -113,6 +123,14 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
           text: I18n.t('tax_relief.line.edit_amount'),
           onPress: () => setAmountSheet({ mode: 'edit', claim: claimView }),
         },
+        ...(claim.receiptUri
+          ? [
+              {
+                text: I18n.t('tax_relief.receipt'),
+                onPress: () => setViewerClaimId(claim.id),
+              },
+            ]
+          : []),
         {
           text: I18n.t('tax_relief.line.remove'),
           style: 'destructive',
@@ -242,7 +260,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
                       needsReceipt={line.needsReceipt}
                       fallbackTitle={lineTitle(line)}
                       onPress={() => openClaimActions(claimView)}
-                      onSnap={() => claimView.transaction && snapReceipt(claimView.transaction)}
+                      onSnap={() => snapReceipt(claimView)}
                     />
                   ))}
                 </View>
@@ -282,15 +300,14 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
       <TaxAmountSheet
         visible={!!amountSheet}
         currency={currency}
-        withLabel={
-          amountSheet?.mode === 'manual' ||
-          (amountSheet?.mode === 'edit' && !amountSheet.claim.transaction)
-        }
+        withLabel={typedIn}
+        withReceipt={typedIn && line.needsReceipt}
         descriptionPlaceholder={I18n.t(view.country.copy.amountPlaceholder)}
         initialAmount={amountSheet?.mode === 'edit' ? amountSheet.claim.value : null}
         initialLabel={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.label : null}
+        initialReceiptUri={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.receiptUri : null}
         onClose={() => setAmountSheet(null)}
-        onSave={(amount, label) => {
+        onSave={(amount, label, receiptUri) => {
           const sheet = amountSheet;
           setAmountSheet(null);
           if (!sheet) return;
@@ -300,6 +317,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
               amount,
               label,
               date: `${view.profile.year}-12-31`,
+              receiptUri,
             });
             void trackEvent(AnalyticsEvents.TAX_CLAIMS_ADDED, {
               line: line.key,
@@ -308,10 +326,52 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             });
             return;
           }
-          updateTaxClaim(sheet.claim.claim.id, {
-            amount,
-            ...(sheet.claim.transaction ? {} : { label }),
+          const { claim } = sheet.claim;
+          if (sheet.claim.transaction) {
+            updateTaxClaim(claim.id, { amount });
+            return;
+          }
+          updateTaxClaim(claim.id, { amount, label });
+          if (receiptUri !== claim.receiptUri) {
+            replaceClaimReceipt(updateTaxClaim, claim, receiptUri);
+          }
+        }}
+      />
+
+      <ReceiptViewerModal
+        visible={!!viewerClaim?.receiptUri}
+        fileUri={getReceiptUri(viewerClaim?.receiptUri)}
+        onClose={() => setViewerClaimId(null)}
+        onReplace={() => {
+          const claim = viewerClaim;
+          if (!claim) return;
+          askForReceipt({
+            title: I18n.t('transactions.editor.receipt.label'),
+            replacing: true,
+            onSaved: (path, source) => {
+              replaceClaimReceipt(updateTaxClaim, claim, path);
+              void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, { source, target: 'amount' });
+            },
           });
+        }}
+        onCrop={(croppedFileUri) => {
+          if (!viewerClaim) return;
+          replaceClaimReceipt(updateTaxClaim, viewerClaim, saveReceiptImage(croppedFileUri));
+        }}
+        onRemove={() => {
+          const claim = viewerClaim;
+          if (!claim) return;
+          Alert.alert(I18n.t('transactions.editor.receipt.remove_title'), undefined, [
+            { text: I18n.t('common.cancel'), style: 'cancel' },
+            {
+              text: I18n.t('transactions.editor.receipt.remove'),
+              style: 'destructive',
+              onPress: () => {
+                replaceClaimReceipt(updateTaxClaim, claim, null);
+                setViewerClaimId(null);
+              },
+            },
+          ]);
         }}
       />
     </View>
@@ -360,7 +420,7 @@ function ClaimRow({
               {formatTaxDate(date)}
             </Text>
           ) : null}
-          {transaction && needsReceipt ? (
+          {needsReceipt ? (
             view.missingReceipt ? (
               <Pressable
                 onPress={onSnap}
