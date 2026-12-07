@@ -307,7 +307,5 @@ export const config = {
     "/sitemap.xml",
     // Every path on the apex, files and `/download` included, to redirect it.
     { source: "/:path*", has: [{ type: "host", value: "money2time\\.com" }] },
-    // Likewise every path on groups' old `album.` host, `/api` included.
-    { source: "/:path*", has: [{ type: "host", value: "album\\..+" }] },
   ],
 };
