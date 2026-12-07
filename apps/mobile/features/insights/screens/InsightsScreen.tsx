@@ -6323,10 +6323,22 @@ export function InsightsScreen({
     setShowBulkUpdate(false);
   }, [displaySelectedInsightType, activePeriodLabel]);
 
+  // The people the split strips draw (names, colours, who is picked): the
+  // pages are memoized on their data, which does not change when only the
+  // ledger's people do (a profile synced in, a rename, a ledger just shared).
+  const personScopeSignature = useMemo(() => {
+    if (!personScope) return '';
+    const people = [...personScope.styleByKey].map(
+      ([key, style]) =>
+        `${key}:${style.label}:${style.person.color}:${style.person.avatarUri ?? ''}`,
+    );
+    return [personScope.selectedKey ?? '', personScope.peopleOrder.join(','), ...people].join(';');
+  }, [personScope]);
   const paneRenderVersion = useMemo(
     () =>
       [
         activeBreakdownSliceId ?? '',
+        personScopeSignature,
         activeLocale,
         settings.currencySymbol,
         settings.displayMode,
@@ -6354,6 +6366,7 @@ export function InsightsScreen({
       ].join('|'),
     [
       activeBreakdownSliceId,
+      personScopeSignature,
       activeLocale,
       assetHistoryScrubMonthByYear,
       savingsScrubMonthByYear,

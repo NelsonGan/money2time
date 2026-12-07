@@ -30,7 +30,11 @@ import {
   BudgetRings,
 } from '~/features/budget/components/BudgetRings';
 import { BudgetTemplatePickerSheet } from '~/features/budget/components/BudgetTemplatePickerSheet';
-import { budgetRate, withBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
+import {
+  budgetRate,
+  budgetSpendValue,
+  withBudgetCurrency,
+} from '~/features/budget/lib/budgetCurrency';
 import {
   type BudgetMonthPage,
   buildBudgetMonthPage,
@@ -276,7 +280,9 @@ function BudgetCategoryRow({
               color={barColor}
               trackColor={withColorAlpha(barColor, 0.14)}
               height={6}
-              personParts={personParts}
+              // An over line keeps its red fill: that is the warning. The
+              // people split shows on lines still within budget.
+              personParts={line.isOver ? undefined : personParts}
               personScope={personScope}
             />
             <View className="flex-row items-center gap-2">
@@ -870,6 +876,27 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         const remainingInMain = focusRate != null ? remaining * focusRate : null;
         const unconvertedCount = focusModel?.summary.unconvertedCount ?? 0;
         const focusRows = showPersonSplit && focusModel ? expensesInRange(focusModel.range) : null;
+        // The card's split covers only what the budget counts (its lines, its
+        // albums, the rest only when it counts unbudgeted spending), valued
+        // as the budget values it, so the parts add up to its spent figure.
+        const focusParts: PersonAmount[] = (() => {
+          if (!personScope || !focusRows || !focusBudget || !focusModel) return [];
+          const budgetedRoots = new Set(
+            focusModel.summary.categories.map((line) => line.categoryId),
+          );
+          const spendRate = budgetRate(focusBudget, rateTable);
+          return splitByPerson(
+            focusRows.filter((row) => {
+              if (albumIdOf(row.id) || focusModel.summary.countUnbudgeted) return true;
+              if (!row.categoryId) return false;
+              const rootId = categoriesById.get(row.categoryId)?.parentId ?? row.categoryId;
+              return budgetedRoots.has(rootId);
+            }),
+            (row) => budgetSpendValue(row, focusBudget.currency, spendRate) ?? 0,
+            personScope.personKeyOf,
+            personScope.peopleOrder,
+          ).parts;
+        })();
 
         const leftBlock = (
           <>
@@ -1003,8 +1030,8 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                 {personScope && focusRows ? (
                   <PersonSplitStrip
                     scope={personScope}
-                    parts={personPartsOf(focusRows)}
-                    formatValue={(value) => money(value, settings)}
+                    parts={focusParts}
+                    formatValue={(value) => money(value, focusSettings)}
                     className="mt-3"
                   />
                 ) : null}
@@ -1145,6 +1172,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         );
       },
       [
+        albumIdOf,
         albumLines,
         openAlbumDrilldown,
         budgetTemplates.length,

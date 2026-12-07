@@ -31,6 +31,12 @@ export const PersonScopeChips = memo(function PersonScopeChipsImpl({
     void triggerHaptic('selection');
     select(key);
   };
+  // Someone who left can still be picked from a split strip: they get a chip
+  // while picked, so the row always shows whose page this is.
+  const chipKeys =
+    selectedKey !== null && !peopleOrder.includes(selectedKey)
+      ? [...peopleOrder, selectedKey]
+      : peopleOrder;
   const dots = peopleOrder
     .slice(0, EVERYONE_DOTS)
     .map((key) => styleByKey.get(key)?.person.color)
@@ -88,7 +94,7 @@ export const PersonScopeChips = memo(function PersonScopeChipsImpl({
           {I18n.t('household.everyone')}
         </Text>
       </Pressable>
-      {peopleOrder.map((key) => {
+      {chipKeys.map((key) => {
         const style = styleByKey.get(key);
         if (!style) return null;
         const selected = key === selectedKey;
