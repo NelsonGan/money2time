@@ -27,7 +27,10 @@ export function subscribeToRevenueCatCustomerStateUpdates(
   return () => {};
 }
 
-export async function trackRevenueCatPaywallImpression(_paywallId: string): Promise<boolean> {
+export async function trackRevenueCatPaywallImpression(
+  _paywallId: string,
+  _offeringIdentifier: string,
+): Promise<boolean> {
   return false;
 }
 

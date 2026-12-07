@@ -870,11 +870,6 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
     return () => clearTimeout(timeoutId);
   }, [flashMessage]);
 
-  // RevenueCat counts a paywall viewer only from an impression (its price
-  // experiments filter on it), sent once a visit when prices are on screen.
-  // The "you're all set" face shows none, so it is not a view of the offering.
-  const revenueCatImpressionSentRef = useRef(false);
-
   // A paywall that loads with nothing to buy cannot convert, and in the funnel
   // it would otherwise look like an ordinary dismissal.
   const loadPlans = useCallback(async () => {
@@ -884,18 +879,29 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
         source: paywallSource,
         variant: viewVariant,
       });
-      return;
-    }
-    if (viewVariant !== 'already_pro' && !revenueCatImpressionSentRef.current) {
-      revenueCatImpressionSentRef.current = true;
-      revenueCatImpressionSentRef.current =
-        await trackRevenueCatPaywallImpression(REVENUECAT_PAYWALL_ID);
     }
   }, [paywallSource, refresh, viewVariant]);
 
   useEffect(() => {
     void loadPlans();
   }, [loadPlans]);
+
+  // RevenueCat counts a paywall viewer only from an impression (its price
+  // experiments filter on it): one a visit, once this customer's status is
+  // settled and the face on screen shows the offering's prices — the plans,
+  // or a subscriber's Lifetime upgrade. "You're all set" shows none. A send
+  // that could not go out (offering not loaded yet) retries when it changes.
+  const showsOfferingPrices =
+    isStatusKnown && !!offering?.packages.length && (!isPro || canOfferLifetimeUpgrade);
+  const shownOfferingId = showsOfferingPrices ? (offering?.identifier ?? null) : null;
+  const revenueCatImpressionSentRef = useRef(false);
+  useEffect(() => {
+    if (!shownOfferingId || revenueCatImpressionSentRef.current) return;
+    revenueCatImpressionSentRef.current = true;
+    void trackRevenueCatPaywallImpression(REVENUECAT_PAYWALL_ID, shownOfferingId).then((sent) => {
+      if (!sent) revenueCatImpressionSentRef.current = false;
+    });
+  }, [shownOfferingId, offering]);
 
   useEffect(() => {
     let cancelled = false;

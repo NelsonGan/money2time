@@ -89,11 +89,13 @@ let loginPromise: Promise<void> | null = null;
 let desiredRevenueCatAppUserId: string | null = null;
 let activeRevenueCatAppUserId: string | null = null;
 /**
- * The store offering the paywall last loaded for the current App User ID, so a
- * paywall impression names exactly the offering (and experiment variant) the
- * customer was shown. Null until real products load; never the DEV mock.
+ * The store offerings loaded for one App User ID, by identifier, so a paywall
+ * impression names exactly the offering (and experiment variant) on screen.
+ * Only real products are kept, never the DEV mock, and a later failed load
+ * leaves them alone: the screen still shows what last loaded.
  */
-let shownOffering: { appUserId: string; offering: PurchasesOffering } | null = null;
+let loadedOfferings: { appUserId: string; byIdentifier: Map<string, PurchasesOffering> } | null =
+  null;
 let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
@@ -782,6 +784,8 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
 
   try {
     await ensureRevenueCatConfigured();
+    // The customer these offerings (and their experiment variant) belong to.
+    const appUserId = activeRevenueCatAppUserId;
     const offerings = await Purchases.getOfferings();
 
     const offering = environment.offeringIdentifier
@@ -789,11 +793,14 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
       : offerings.current;
 
     if (!offering || offering.availablePackages.length === 0) {
-      shownOffering = null;
       return mockOfferingFallback('no available packages');
     }
-    if (activeRevenueCatAppUserId) {
-      shownOffering = { appUserId: activeRevenueCatAppUserId, offering };
+    // A login that finished meanwhile switched customers: keep nothing.
+    if (appUserId && appUserId === activeRevenueCatAppUserId) {
+      if (loadedOfferings?.appUserId !== appUserId) {
+        loadedOfferings = { appUserId, byIdentifier: new Map() };
+      }
+      loadedOfferings.byIdentifier.set(offering.identifier, offering);
     }
 
     const iosIntroEligibility = await getIosIntroEligibility(offering.availablePackages);
@@ -819,24 +826,29 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
       packages,
     };
   } catch (error) {
-    shownOffering = null;
     return mockOfferingFallback(error instanceof Error ? error.message : 'getOfferings failed');
   }
 }
 
 /**
  * Tells RevenueCat the customer is looking at our own (non-RevenueCat)
- * paywall. Experiments count only customers with an impression as paywall
- * viewers, so without it every enrolled customer reads as "not exposed".
- * Sends nothing until the offering the paywall shows has loaded for the
- * current customer (so the impression carries that offering and its
- * experiment context), and never throws: analytics must not break the paywall.
+ * paywall showing `offeringIdentifier`. Experiments count only customers with
+ * an impression as paywall viewers, so without it every enrolled customer
+ * reads as "not exposed". Sends nothing unless that offering loaded from the
+ * store for the current customer (so the impression carries it and its
+ * experiment context; the DEV mock never qualifies), and never throws:
+ * analytics must not break the paywall.
  */
-export async function trackRevenueCatPaywallImpression(paywallId: string): Promise<boolean> {
-  const shown = shownOffering;
-  if (!configured || !shown || shown.appUserId !== desiredRevenueCatAppUserId) return false;
+export async function trackRevenueCatPaywallImpression(
+  paywallId: string,
+  offeringIdentifier: string,
+): Promise<boolean> {
+  const appUserId = desiredRevenueCatAppUserId;
+  if (!configured || !appUserId || loadedOfferings?.appUserId !== appUserId) return false;
+  const offering = loadedOfferings.byIdentifier.get(offeringIdentifier);
+  if (!offering) return false;
   try {
-    await Purchases.trackCustomPaywallImpression({ paywallId, offering: shown.offering });
+    await Purchases.trackCustomPaywallImpression({ paywallId, offering });
     return true;
   } catch {
     // Older native builds lack the method; the impression is best effort.
