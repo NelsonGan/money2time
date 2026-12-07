@@ -213,7 +213,7 @@ const de = {
       title: 'Geteilte Alben heißen jetzt Gruppen',
       groups: {
         title: 'Geteilte Alben heißen jetzt Gruppen',
-        body: 'Alben, die du mit Freunden teilst, haben jetzt einen eigenen Tab Gruppen neben Alben. Tippe in Gruppen auf +, um eine mit Freunden zu starten, oder in Alben auf + für ein eigenes Album. Freunde ohne die App treten jetzt über groups.money2time.com bei, und alte Einladungslinks funktionieren weiterhin.',
+        body: 'Alben, die du mit Freunden teilst, haben jetzt einen eigenen Tab Gruppen neben Alben. Tippe in Gruppen auf +, um eine mit Freunden zu starten, oder in Alben auf + für ein eigenes Album. Freunde ohne die App treten jetzt über group.money2time.com bei.',
       },
     },
     location_tagging: {
@@ -227,7 +227,7 @@ const de = {
       title: 'Gruppen und geteilte Rechnungen',
       sharedAlbums: {
         title: 'Eine Reise mit Freunden in einer Gruppe aufteilen',
-        body: "Geht's auf Reisen? Öffne in Alben den Bereich Gruppen und tippe auf +, um eine zu starten, und schick dann den Einladungslink unter Personen. Alle können Rechnungen hinzufügen, jede wird erst einmal gleichmäßig geteilt, und Salden zeigt, wer wem was schuldet. Freunde ohne die App können auf groups.money2time.com beitreten und Rechnungen hinzufügen.",
+        body: "Geht's auf Reisen? Öffne in Alben den Bereich Gruppen und tippe auf +, um eine zu starten, und schick dann den Einladungslink unter Personen. Alle können Rechnungen hinzufügen, jede wird erst einmal gleichmäßig geteilt, und Salden zeigt, wer wem was schuldet. Freunde ohne die App können auf group.money2time.com beitreten und Rechnungen hinzufügen.",
       },
       friendPaid: {
         title: 'Rechnung teilen, die ein Freund bezahlt hat',

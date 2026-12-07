@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Integritetspolicy",
-    "lastUpdated": "Senast uppdaterad: 3 december 2026",
+    "lastUpdated": "Senast uppdaterad: 7 december 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,7 +356,7 @@
       {
         "title": "Översikt",
         "paragraphs": [
-          "Money2Time (appen) är en app för privatekonomi som omvandlar dina utgifter till motsvarande tid baserat på din timlön. Den drivs av Money2Time-teamet (vi, oss). Den här policyn förklarar vilka data appen, money2time.com, Webbpanelen (app.money2time.com) och delade album på webben (groups.money2time.com) samlar in, hur de används, lagras och delas, och vilka val och rättigheter du har i fråga om dessa data.",
+          "Money2Time (appen) är en app för privatekonomi som omvandlar dina utgifter till motsvarande tid baserat på din timlön. Den drivs av Money2Time-teamet (vi, oss). Den här policyn förklarar vilka data appen, money2time.com, Webbpanelen (app.money2time.com) och delade album på webben (group.money2time.com) samlar in, hur de används, lagras och delas, och vilka val och rättigheter du har i fråga om dessa data.",
           "Vi säljer inte dina personliga eller ekonomiska data, och vi visar inga annonser. Det enda sätt vi använder data för annonsering på är att mäta våra egna annonser på Facebook, Instagram och TikTok, enligt beskrivningen under Annonsmätning nedan, och det omfattar aldrig de transaktioner eller andra ekonomiska uppgifter som du för i appen."
         ]
       },
@@ -453,7 +453,7 @@
             "paragraphs": [
               "På money2time.com använder vi PostHog och Google Analytics för att mäta pseudonyma sidvisningar och en begränsad uppsättning interaktioner, till exempel klick på appnedladdning, val av guide och resultat från kontaktformuläret. Tjänsterna kan använda webbläsarlagring eller cookies och behandla teknisk information, inklusive ungefärlig region, enhets- och webbläsartyp samt hänvisande webbplats. Användar- och händelsedata i Google Analytics lagras i upp till 14 månader.",
               "I Webbpanelen (app.money2time.com) mäter samma tjänster vilka sidor i panelen du öppnar, när en webbläsare kopplas eller kopplas bort, om överföringar från din telefon och ändringar du gör lyckas, och när en Pro-funktion erbjuds. När din telefon har skickat sina data kopplas dessa händelser till telefonens slumpmässiga app-ID, så att din användning av panelen och appen räknas som en pseudonym användare tills du kopplar bort webbläsaren. Panelen håller detta åtskilt från resten av money2time.com, så att dina besök på andra sidor inte kopplas till den. Händelser från panelen innehåller aldrig dina ekonomiska uppgifter, och besök på panelen spelas aldrig in som sessionsuppspelningar.",
-              "I delade album på webben (groups.money2time.com) mäter samma tjänster sidvisningar, inloggningar och den inloggningsmetod som används, att gå med i ett album, ändringar och att öppna ett album i appen. Dessa händelser innehåller aldrig ditt namn, din e-postadress eller innehållet i dina album, och besök på album spelas aldrig in som sessionsuppspelningar.",
+              "I delade album på webben (group.money2time.com) mäter samma tjänster sidvisningar, inloggningar och den inloggningsmetod som används, att gå med i ett album, ändringar och att öppna ett album i appen. Dessa händelser innehåller aldrig ditt namn, din e-postadress eller innehållet i dina album, och besök på album spelas aldrig in som sessionsuppspelningar.",
               "PostHog kan också spela in ett litet urval av besök på webbplatsen som sessionsuppspelningar där alla formulärfält är dolda, och tar emot en rapport när ett fel uppstår på en sida.",
               "Vi skickar inte innehåll från kontaktformuläret, söktext i guider, ekonomiska data, e-postadresser, fullständiga URL-frågesträngar eller data för annonsering eller personalisering. Omdirigeringen /download lägger inte till din IP-adress eller user-agent-sträng i analyshändelsen. Webbplatsanalys laddas inte när Do Not Track är aktiverat i webbläsaren."
             ]
@@ -471,7 +471,7 @@
             "title": "Data som vi får åtkomst till",
             "lists": [
               [
-                "Google Sign-In (i appen och på groups.money2time.com): ditt Google-konto-ID, din e-postadress och om den är verifierad, ditt namn och adressen till din profilbild, via omfången openid, email och profile.",
+                "Google Sign-In (i appen och på group.money2time.com): ditt Google-konto-ID, din e-postadress och om den är verifierad, ditt namn och adressen till din profilbild, via omfången openid, email och profile.",
                 "Google Drive (endast om du väljer Google Drive för säkerhetskopior): när du ansluter Google Drive loggas du in hos Google i appen med samma omfång openid, email och profile, så att appen kan visa vilket Google-konto dina säkerhetskopior sparas till, och omfånget drive.file läggs till, som låter appen se och hantera endast de säkerhetskopior som den själv skapar. Appen kan inte se några andra filer i din Drive. Dessa profildata stannar på din enhet om du inte också använder dem för att logga in på ett Money2Time-konto."
               ]
             ]
@@ -533,7 +533,7 @@
           "Du kan säkerhetskopiera dina data till Google Drive eller iCloud, manuellt eller automatiskt varje dag. Säkerhetskopior sparas från din telefon direkt till ditt eget Google Drive- eller iCloud-konto, och vi tar aldrig emot dem. Du kan också när som helst exportera alla dina data som en JSON-fil, som delas med enhetens inbyggda delningsfunktion, och importera en tidigare Money2Time-säkerhetskopia eller data från appen Money Manager. Import ersätter alla befintliga data på din enhet.",
           "Webbpanelen är valfri. För att använda den öppnar du app.money2time.com på en dator och skannar koden som visas där med appen. Din telefon och den webbläsaren kommer sedan överens om en krypteringsnyckel som bara de två har. Medan appens skärm för Webbpanel och webbläsaren båda är öppna skickar appen en kopia av dina data till webbläsaren (samma data som i en export, med logotyper, ikoner och omslagsfoton som du har lagt till, men inte kvittofoton eller QR-koder för betalning), end-to-end-krypterad med AES-256-GCM. Den går via en server som vi driver på Cloudflare, som för det krypterade datat vidare allteftersom det kommer och inte lagrar det. Vi kan inte läsa det.",
           "Webbläsaren behåller den senaste kopian den fick, fortfarande krypterad, i sitt eget lagringsutrymme tillsammans med nyckeln, tills du kopplar bort den i webbläsaren eller i appen. Ändringar som du gör i panelen skickas tillbaka till din telefon, krypterade på samma sätt, och appen sparar dem bara medan dess skärm för Webbpanel är öppen och bara från en webbläsare som du har tillåtit att göra ändringar. Din telefon berättar också för webbläsaren om du har Money2Time Pro, så att den kan låsa upp Pro-paneler, och sitt slumpmässiga app-ID, för panelens användningsanalys. Webbpanelen kräver inget konto, och servern som för dina data vidare sparar ingen uppgift om vilka telefoner och webbläsare som är kopplade.",
-          "På groups.money2time.com kan du logga in med Google eller en e-postkod för att visa och redigera de delade album som du är med i. Webbplatsen håller dig inloggad med en säker cookie i upp till ett år."
+          "På group.money2time.com kan du logga in med Google eller en e-postkod för att visa och redigera de delade album som du är med i. Webbplatsen håller dig inloggad med en säker cookie i upp till ett år."
         ]
       },
       {

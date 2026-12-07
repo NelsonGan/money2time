@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 import { MEDIA_ORIGIN } from "./src/lib/media";
+import { GROUPS_HOST_PATTERN } from "./src/lib/platform";
 
 const relayOrigin = new URL(
   process.env.NEXT_PUBLIC_WEB_DASHBOARD_RELAY_URL || "https://workers-web-dashboard.money2time.com",
@@ -31,7 +32,7 @@ const dashboardPolicy = [
 ].join("; ");
 
 /**
- * groups.money2time.com, where friends without the app join a group (a shared
+ * group.money2time.com, where friends without the app join a group (a shared
  * album) and use it. It runs this site's own scripts, Google's sign-in button and
  * Cloudflare's Turnstile check (each in its own frame), and GA4; it reaches
  * only itself (its `/api`, in front of the cloud-sync Worker), Google's
@@ -116,7 +117,7 @@ const nextConfig: NextConfig = {
       // The marketing site: no framing by other sites, no MIME sniffing.
       {
         source: "/:path*",
-        missing: [{ type: "host" as const, value: "(app|groups)\\..*" }],
+        missing: [{ type: "host" as const, value: `(app\\..*|${GROUPS_HOST_PATTERN})` }],
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -138,7 +139,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/:path*",
-        has: [{ type: "host" as const, value: "groups\\..*" }],
+        has: [{ type: "host" as const, value: GROUPS_HOST_PATTERN }],
         headers: [
           { key: "Content-Security-Policy", value: albumPolicy },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

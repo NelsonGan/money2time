@@ -211,7 +211,7 @@ const da = {
       title: 'Delte album hedder nu Grupper',
       groups: {
         title: 'Delte album hedder nu Grupper',
-        body: 'Album, du deler med venner, har nu deres egen fane, Grupper, ved siden af Album. Tryk på + i Grupper for at starte en med venner, eller + i Album for at lave dit eget album. Venner uden appen deltager nu på groups.money2time.com, og gamle invitationslinks virker stadig.',
+        body: 'Album, du deler med venner, har nu deres egen fane, Grupper, ved siden af Album. Tryk på + i Grupper for at starte en med venner, eller + i Album for at lave dit eget album. Venner uden appen deltager nu på group.money2time.com.',
       },
     },
     location_tagging: {
@@ -225,7 +225,7 @@ const da = {
       title: 'Grupper og delte regninger',
       sharedAlbums: {
         title: 'Del en rejse med venner i en gruppe',
-        body: 'Skal I ud at rejse? Åbn Grupper i Album, og tryk på + for at starte en, og send så invitationslinket fra Personer. Alle kan tilføje regninger, hver regning deles ligeligt fra start, og Mellemværender viser, hvem der skylder hvem. Venner uden appen kan deltage og tilføje regninger på groups.money2time.com.',
+        body: 'Skal I ud at rejse? Åbn Grupper i Album, og tryk på + for at starte en, og send så invitationslinket fra Personer. Alle kan tilføje regninger, hver regning deles ligeligt fra start, og Mellemværender viser, hvem der skylder hvem. Venner uden appen kan deltage og tilføje regninger på group.money2time.com.',
       },
       friendPaid: {
         title: 'Del en regning, en ven betalte',

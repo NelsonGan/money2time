@@ -13,7 +13,7 @@ import { SignInHero } from "./sign-in";
 import { Icon, Mascot, Spinner } from "./ui";
 
 /**
- * groups.money2time.com on its own: the visitor's shared albums once signed
+ * group.money2time.com on its own: the visitor's shared albums once signed
  * in, else what the site is for and the way in. Albums are started in the
  * app; here they are joined with a link and used.
  */

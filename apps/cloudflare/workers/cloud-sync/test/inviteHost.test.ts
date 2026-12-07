@@ -8,7 +8,7 @@ import { inviteOrigin } from '../src/ledgers.ts';
 const env = {
   BETTER_AUTH_URL: 'https://workers-cloud-sync.money2time.com',
   INVITE_URL: 'https://ledger.money2time.com',
-  ALBUM_INVITE_URL: 'https://groups.money2time.com',
+  ALBUM_INVITE_URL: 'https://group.money2time.com',
 } as Env;
 const code = 'AbCdEfGhIjKlMnOpQrSt_-12';
 
@@ -19,7 +19,7 @@ test('the ledger host opens invite links', async () => {
 });
 
 test("the groups host is the website's: this Worker opens no invite there", async () => {
-  for (const host of ['groups.money2time.com', 'album.money2time.com']) {
+  for (const host of ['group.money2time.com', 'groups.money2time.com', 'album.money2time.com']) {
     const res = await worker.fetch(new Request(`https://${host}/join/${code}`), env);
     assert.equal(res.status, 404, host);
   }
@@ -42,7 +42,7 @@ test('the invite host serves neither sign-in nor the API', async () => {
 
 test('ledger links go on the ledger host and album links on the groups host', () => {
   assert.equal(inviteOrigin(env, 'ledger'), 'https://ledger.money2time.com');
-  assert.equal(inviteOrigin(env, 'album'), 'https://groups.money2time.com');
+  assert.equal(inviteOrigin(env, 'album'), 'https://group.money2time.com');
   const noAlbumHost = { ...env, ALBUM_INVITE_URL: undefined } as Env;
   assert.equal(inviteOrigin(noAlbumHost, 'album'), 'https://ledger.money2time.com');
   const noInviteHosts = { BETTER_AUTH_URL: env.BETTER_AUTH_URL } as Env;

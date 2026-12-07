@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { CSRF_HEADER } from "./csrf.ts";
 import { handleAlbumApi, SESSION_COOKIE, type Upstream } from "./server.ts";
 
-const ORIGIN = "https://groups.money2time.com";
+const ORIGIN = "https://group.money2time.com";
 const CODE = "AbCdEfGhIjKlMnOpQrSt_-12";
 
 /** A stand-in for the cloud-sync Worker that records every call. */

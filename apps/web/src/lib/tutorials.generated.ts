@@ -1512,7 +1512,7 @@ export const TUTORIALS: Tutorial[] = [
         {
           "image": "split-a-trip-6",
           "title": "Create it and invite them",
-          "body": "Sign in, name the group, and share the invite link from People. Friends join in the app or at groups.money2time.com. Simplify group debts keeps the paybacks to as few as possible."
+          "body": "Sign in, name the group, and share the invite link from People. Friends join in the app or at group.money2time.com. Simplify group debts keeps the paybacks to as few as possible."
         }
       ]
     },

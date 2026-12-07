@@ -2,7 +2,7 @@ import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
 
 /**
  * The one Worker that serves www.money2time.com, the Web Dashboard at
- * app.money2time.com and groups (shared albums) at groups.money2time.com.
+ * app.money2time.com and groups (shared albums) at group.money2time.com.
  * vinext builds it with Vite, and `cf` deploys it from this file, so this is where every binding, domain and runtime flag lives. There
  * is no `wrangler.jsonc`.
  */
@@ -31,13 +31,12 @@ export default defineConfig({
     },
 
     /*
-     * `www` is the site, `app` the Web Dashboard and `groups` groups (shared
-     * albums); `album`, groups' first host, only `308`s every path to
-     * `groups`, since invite links already sent point there (`src/proxy.ts`
-     * tells them all apart). Each is a custom domain, so Cloudflare keeps its
-     * DNS record.
+     * `www` is the site, `app` the Web Dashboard and `group` groups (shared
+     * albums); `src/proxy.ts` tells them apart. Each is a custom domain, so
+     * Cloudflare keeps its DNS record. A deploy detaches any custom domain
+     * left off this list.
      */
-    domains: ["www.money2time.com", "app.money2time.com", "groups.money2time.com", "album.money2time.com"],
+    domains: ["www.money2time.com", "app.money2time.com", "group.money2time.com"],
 
     /*
      * The apex only `308`s to `www` (`src/proxy.ts`). It reaches the Worker
@@ -62,7 +61,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       /*
        * The cloud-sync Worker (apps/cloudflare/workers/cloud-sync): accounts
-       * and shared albums, for groups.money2time.com's API (`src/app/api`).
+       * and shared albums, for group.money2time.com's API (`src/app/api`).
        * A binding rather than a fetch, so it runs in the same place and the
        * visitor's address reaches the Worker's rate limits.
        */

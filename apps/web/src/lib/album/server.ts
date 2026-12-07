@@ -1,5 +1,5 @@
 /**
- * The shared-album website's API (`/api/*` on groups.money2time.com): a thin,
+ * The shared-album website's API (`/api/*` on group.money2time.com): a thin,
  * allowlisted front for the cloud-sync Worker, which holds the accounts and
  * the albums. The browser never sees a session token: signing in stores the
  * Worker's token in an HttpOnly cookie on this host, and every call here

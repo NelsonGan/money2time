@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Política de privacidad",
-    "lastUpdated": "Última actualización: 3 de diciembre de 2026",
+    "lastUpdated": "Última actualización: 7 de diciembre de 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,7 +356,7 @@
       {
         "title": "Resumen",
         "paragraphs": [
-          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona el equipo de Money2Time (nosotros). Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (groups.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
+          "Money2Time (la App) es una app de finanzas personales que convierte tus gastos en equivalentes de tiempo según tu salario por hora. La gestiona el equipo de Money2Time (nosotros). Esta política explica qué datos recopilan la App, money2time.com, el Panel web (app.money2time.com) y los álbumes compartidos en la web (group.money2time.com), cómo se usan, almacenan y comparten, y tus opciones y derechos respecto de esos datos.",
           "No vendemos tus datos personales ni financieros, y no mostramos anuncios. La única forma en que usamos datos con fines publicitarios es para medir nuestros propios anuncios en Facebook, Instagram y TikTok, como se describe más abajo en Medición de anuncios, y eso nunca incluye las transacciones ni otros registros financieros que guardas en la App."
         ]
       },
@@ -453,7 +453,7 @@
             "paragraphs": [
               "En money2time.com usamos PostHog y Google Analytics para medir visitas de página seudónimas y un conjunto limitado de interacciones, como clics para descargar la app, selección de tutoriales y resultados del formulario de contacto. Estos servicios pueden usar el almacenamiento del navegador o cookies y procesar información técnica, como la región aproximada, el tipo de dispositivo y navegador y el sitio de referencia. Los datos de usuarios y eventos de Google Analytics se conservan hasta 14 meses.",
               "En el Panel web (app.money2time.com), los mismos servicios miden qué páginas del panel abres, cuándo se vincula o desvincula un navegador, si las transferencias desde tu móvil y los cambios que haces se completan, y cuándo se ofrece una función Pro. Una vez que tu móvil ha enviado sus datos, estos eventos se vinculan al identificador aleatorio de la App de ese móvil, de modo que tu uso del panel y de la app cuenta como un único usuario seudónimo hasta que desvincules el navegador. El panel mantiene esto separado del resto de money2time.com, así que tus visitas a otras páginas no se vinculan con él. Los eventos del panel nunca incluyen tus datos financieros, y las visitas al panel nunca se graban como repeticiones de sesión.",
-              "En los álbumes compartidos en la web (groups.money2time.com), los mismos servicios miden las visitas a páginas, los inicios de sesión y el método de inicio de sesión utilizado, la unión a un álbum, las ediciones y la apertura de un álbum en la App. Estos eventos nunca incluyen tu nombre, tu dirección de correo electrónico ni el contenido de tus álbumes, y las visitas a los álbumes nunca se graban como repeticiones de sesión.",
+              "En los álbumes compartidos en la web (group.money2time.com), los mismos servicios miden las visitas a páginas, los inicios de sesión y el método de inicio de sesión utilizado, la unión a un álbum, las ediciones y la apertura de un álbum en la App. Estos eventos nunca incluyen tu nombre, tu dirección de correo electrónico ni el contenido de tus álbumes, y las visitas a los álbumes nunca se graban como repeticiones de sesión.",
               "PostHog también puede grabar una pequeña muestra de visitas al sitio web como repeticiones de sesión con todos los campos de formulario ocultos, y recibe un informe cuando se produce un error en una página.",
               "No enviamos el contenido del formulario de contacto, el texto de búsqueda de tutoriales, datos financieros, direcciones de correo electrónico, cadenas de consulta completas de URL ni datos para publicidad o personalización. La redirección /download no añade tu dirección IP ni la cadena de agente de usuario a su evento analítico. La analítica del sitio no se carga cuando la opción Do Not Track del navegador está activada."
             ]
@@ -471,7 +471,7 @@
             "title": "Datos a los que accedemos",
             "lists": [
               [
-                "Inicio de sesión con Google (en la App y en groups.money2time.com): el ID de tu cuenta de Google, tu dirección de correo electrónico y si está verificada, tu nombre y la dirección de tu foto de perfil, mediante los ámbitos openid, email y profile.",
+                "Inicio de sesión con Google (en la App y en group.money2time.com): el ID de tu cuenta de Google, tu dirección de correo electrónico y si está verificada, tu nombre y la dirección de tu foto de perfil, mediante los ámbitos openid, email y profile.",
                 "Google Drive (solo si eliges Google Drive para las copias de seguridad): al conectar Google Drive, inicias sesión con Google en la App con los mismos ámbitos openid, email y profile, para que la App pueda mostrar a qué cuenta de Google van tus copias de seguridad, y se añade el ámbito drive.file, que permite a la App ver y gestionar únicamente los archivos de copia de seguridad que crea. La App no puede ver ningún otro archivo de tu Drive. Estos datos de perfil permanecen en tu dispositivo, salvo que también los uses para iniciar sesión en una cuenta de Money2Time."
               ]
             ]
@@ -533,7 +533,7 @@
           "Puedes hacer copias de seguridad de tus datos en Google Drive o iCloud, de forma manual o automática cada día. Las copias de seguridad se guardan desde tu móvil directamente en tu propia cuenta de Google Drive o iCloud, y nunca las recibimos. También puedes exportar todos tus datos como archivo JSON en cualquier momento, que se comparte mediante la funcionalidad nativa para compartir de tu dispositivo, e importar una copia de seguridad anterior de Money2Time o datos de la app Money Manager. La importación reemplaza todos los datos existentes en tu dispositivo.",
           "El Panel web es opcional. Para usarlo, abres app.money2time.com en un ordenador y escaneas con la App el código que muestra. Tu móvil y ese navegador acuerdan entonces una clave de cifrado que solo tienen los dos. Mientras la pantalla Panel web de la App y el navegador están abiertos a la vez, la App envía al navegador una copia de tus datos (los mismos datos que una exportación, con los logotipos, iconos y fotos de portada que hayas añadido, pero sin fotos de recibos ni códigos QR de pago), cifrada de extremo a extremo con AES-256-GCM. Viaja a través de un servidor que operamos en Cloudflare, el cual hace pasar los datos cifrados a medida que llegan y no los almacena. No podemos leerlos.",
           "El navegador conserva la última copia que recibió, todavía cifrada, en su propio almacenamiento junto con la clave, hasta que lo desvincules en el navegador o en la App. Los cambios que haces en el panel vuelven a tu móvil, cifrados de la misma manera, y la App solo los guarda mientras su pantalla Panel web está abierta y únicamente si proceden de un navegador al que hayas permitido hacer cambios. Tu móvil también le indica al navegador si tienes Money2Time Pro, para que pueda desbloquear los paneles Pro, y su identificador aleatorio de la App, para las analíticas de uso del panel. El Panel web no necesita cuenta, y el servidor que transmite tus datos no guarda ningún registro de qué móviles y navegadores están vinculados.",
-          "En groups.money2time.com puedes iniciar sesión con Google o con un código enviado por correo electrónico para ver y editar los álbumes compartidos de los que formas parte. El sitio mantiene tu sesión iniciada con una cookie segura durante un máximo de un año."
+          "En group.money2time.com puedes iniciar sesión con Google o con un código enviado por correo electrónico para ver y editar los álbumes compartidos de los que formas parte. El sitio mantiene tu sesión iniciada con una cookie segura durante un máximo de un año."
         ]
       },
       {

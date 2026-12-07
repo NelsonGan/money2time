@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Chính sách quyền riêng tư",
-    "lastUpdated": "Cập nhật lần cuối: ngày 3 tháng 12 năm 2026",
+    "lastUpdated": "Cập nhật lần cuối: ngày 7 tháng 12 năm 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,7 +356,7 @@
       {
         "title": "Tổng quan",
         "paragraphs": [
-          "Money2Time (Ứng dụng) là ứng dụng tài chính cá nhân chuyển chi tiêu của bạn thành giá trị thời gian tương đương dựa trên lương theo giờ của bạn. Ứng dụng do đội ngũ Money2Time (chúng tôi) vận hành. Chính sách này giải thích Ứng dụng, money2time.com, Bảng điều khiển web (app.money2time.com) và album chung trên web (groups.money2time.com) thu thập dữ liệu nào, dữ liệu đó được sử dụng, lưu trữ và chia sẻ như thế nào, cũng như các lựa chọn và quyền của bạn đối với dữ liệu đó.",
+          "Money2Time (Ứng dụng) là ứng dụng tài chính cá nhân chuyển chi tiêu của bạn thành giá trị thời gian tương đương dựa trên lương theo giờ của bạn. Ứng dụng do đội ngũ Money2Time (chúng tôi) vận hành. Chính sách này giải thích Ứng dụng, money2time.com, Bảng điều khiển web (app.money2time.com) và album chung trên web (group.money2time.com) thu thập dữ liệu nào, dữ liệu đó được sử dụng, lưu trữ và chia sẻ như thế nào, cũng như các lựa chọn và quyền của bạn đối với dữ liệu đó.",
           "Chúng tôi không bán dữ liệu cá nhân hoặc dữ liệu tài chính của bạn và không hiển thị quảng cáo. Cách duy nhất chúng tôi sử dụng dữ liệu cho mục đích quảng cáo là đo lường quảng cáo của chính chúng tôi trên Facebook, Instagram và TikTok, như được mô tả trong mục Đo lường quảng cáo bên dưới, và việc này không bao giờ bao gồm các giao dịch hay hồ sơ tài chính khác mà bạn lưu trong Ứng dụng."
         ]
       },
@@ -453,7 +453,7 @@
             "paragraphs": [
               "Trên money2time.com, chúng tôi dùng PostHog và Google Analytics để đo lượt xem trang dưới dạng bút danh và một số tương tác giới hạn, chẳng hạn lượt nhấp tải ứng dụng, chọn bài hướng dẫn và kết quả của biểu mẫu liên hệ. Các dịch vụ này có thể dùng bộ nhớ trình duyệt hoặc cookie và xử lý thông tin kỹ thuật gồm khu vực gần đúng, loại thiết bị và trình duyệt, cùng trang giới thiệu. Dữ liệu người dùng và sự kiện trong Google Analytics được lưu giữ tối đa 14 tháng.",
               "Trên Bảng điều khiển web (app.money2time.com), chính các dịch vụ này đo những trang bảng điều khiển bạn mở, thời điểm một trình duyệt được liên kết hoặc hủy liên kết, việc truyền dữ liệu từ điện thoại cũng như các thay đổi bạn thực hiện có thành công hay không, và thời điểm một tính năng Pro được giới thiệu. Sau khi điện thoại của bạn đã gửi dữ liệu, các sự kiện này được liên kết với mã định danh ứng dụng ngẫu nhiên của điện thoại đó, nên việc bạn dùng bảng điều khiển và ứng dụng được tính là một người dùng dưới dạng bút danh cho đến khi bạn hủy liên kết trình duyệt. Bảng điều khiển tách riêng dữ liệu này khỏi phần còn lại của money2time.com, nên các lượt truy cập của bạn vào những trang khác không được liên kết với nó. Sự kiện của bảng điều khiển không bao giờ chứa dữ liệu tài chính của bạn, và các lượt truy cập bảng điều khiển không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
-              "Trên các album chia sẻ trên web (groups.money2time.com), chính các dịch vụ này đo lượt xem trang, lượt đăng nhập và phương thức đăng nhập được dùng, việc tham gia album, các chỉnh sửa và việc mở album trong Ứng dụng. Các sự kiện này không bao giờ chứa tên, địa chỉ email của bạn hay nội dung trong album của bạn, và các lượt truy cập album không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
+              "Trên các album chia sẻ trên web (group.money2time.com), chính các dịch vụ này đo lượt xem trang, lượt đăng nhập và phương thức đăng nhập được dùng, việc tham gia album, các chỉnh sửa và việc mở album trong Ứng dụng. Các sự kiện này không bao giờ chứa tên, địa chỉ email của bạn hay nội dung trong album của bạn, và các lượt truy cập album không bao giờ được ghi lại dưới dạng bản phát lại phiên.",
               "PostHog cũng có thể ghi lại một mẫu nhỏ các lượt truy cập trang web dưới dạng bản phát lại phiên với mọi ô biểu mẫu đều bị che, và nhận báo cáo khi một trang gặp lỗi.",
               "Chúng tôi không gửi nội dung biểu mẫu liên hệ, văn bản tìm kiếm bài hướng dẫn, dữ liệu tài chính, địa chỉ email, toàn bộ chuỗi truy vấn URL hoặc dữ liệu dùng cho quảng cáo hay cá nhân hóa. Chuyển hướng /download không thêm địa chỉ IP hoặc chuỗi user-agent của bạn vào sự kiện phân tích. Phân tích trang web không tải khi cài đặt Do Not Track của trình duyệt được bật."
             ]
@@ -471,7 +471,7 @@
             "title": "Dữ liệu chúng tôi truy cập",
             "lists": [
               [
-                "Google Sign-In (trong Ứng dụng và trên groups.money2time.com): ID tài khoản Google, địa chỉ email và trạng thái đã xác minh hay chưa, tên và địa chỉ ảnh hồ sơ của bạn, thông qua các phạm vi openid, email và profile.",
+                "Google Sign-In (trong Ứng dụng và trên group.money2time.com): ID tài khoản Google, địa chỉ email và trạng thái đã xác minh hay chưa, tên và địa chỉ ảnh hồ sơ của bạn, thông qua các phạm vi openid, email và profile.",
                 "Google Drive (chỉ khi bạn chọn Google Drive để sao lưu): việc kết nối Google Drive sẽ đăng nhập bạn vào Google trong Ứng dụng với cùng các phạm vi openid, email và profile, để Ứng dụng có thể cho biết bản sao lưu của bạn được lưu vào tài khoản Google nào, đồng thời thêm phạm vi drive.file, cho phép Ứng dụng chỉ xem và quản lý các tệp sao lưu do chính Ứng dụng tạo. Ứng dụng không thể xem bất kỳ tệp nào khác trong Drive của bạn. Dữ liệu hồ sơ này chỉ ở trên thiết bị của bạn, trừ khi bạn cũng dùng nó để đăng nhập vào tài khoản Money2Time."
               ]
             ]
@@ -533,7 +533,7 @@
           "Bạn có thể sao lưu dữ liệu lên Google Drive hoặc iCloud, thủ công hoặc tự động mỗi ngày. Bản sao lưu được lưu trực tiếp từ điện thoại vào tài khoản Google Drive hoặc iCloud của chính bạn, và chúng tôi không bao giờ nhận được chúng. Bạn cũng có thể xuất toàn bộ dữ liệu dưới dạng tệp JSON bất cứ lúc nào, chia sẻ bằng chức năng chia sẻ gốc trên thiết bị, và nhập một bản sao lưu Money2Time trước đó hoặc dữ liệu từ ứng dụng Money Manager. Việc nhập sẽ thay thế toàn bộ dữ liệu hiện có trên thiết bị của bạn.",
           "Bảng điều khiển web là tùy chọn. Để dùng, bạn mở app.money2time.com trên máy tính và quét mã hiển thị ở đó bằng Ứng dụng. Điện thoại của bạn và trình duyệt đó sau đó thống nhất một khóa mã hóa mà chỉ hai bên nắm giữ. Khi màn hình Bảng điều khiển web trong Ứng dụng và trình duyệt cùng đang mở, Ứng dụng gửi cho trình duyệt một bản sao dữ liệu của bạn (cùng dữ liệu như khi xuất, kèm logo, biểu tượng và ảnh bìa bạn đã thêm, nhưng không gồm ảnh hóa đơn hay mã QR thanh toán), được mã hóa đầu cuối bằng AES-256-GCM. Dữ liệu đi qua một máy chủ do chúng tôi vận hành trên Cloudflare; máy chủ này chuyển tiếp dữ liệu đã mã hóa ngay khi nhận được và không lưu trữ. Chúng tôi không thể đọc được dữ liệu đó.",
           "Trình duyệt giữ bản sao cuối cùng nhận được, vẫn ở dạng mã hóa, trong bộ nhớ riêng của nó cùng với khóa, cho đến khi bạn hủy liên kết trong trình duyệt hoặc trong Ứng dụng. Các thay đổi bạn thực hiện trên bảng điều khiển được gửi ngược lại điện thoại, được mã hóa theo cùng cách đó, và Ứng dụng chỉ lưu chúng khi màn hình Bảng điều khiển web của Ứng dụng đang mở và chỉ từ trình duyệt bạn đã cho phép thay đổi. Điện thoại của bạn cũng cho trình duyệt biết bạn có Money2Time Pro hay không, để mở khóa các bảng điều khiển Pro, cùng mã định danh ứng dụng ngẫu nhiên của điện thoại, để phục vụ phân tích sử dụng bảng điều khiển. Bảng điều khiển web không cần tài khoản, và máy chủ chuyển tiếp dữ liệu của bạn không lưu bất kỳ hồ sơ nào về những điện thoại và trình duyệt đã được liên kết.",
-          "Trên groups.money2time.com, bạn có thể đăng nhập bằng Google hoặc mã gửi qua email để xem và chỉnh sửa các album chung mà bạn là thành viên. Trang web duy trì trạng thái đăng nhập của bạn bằng một cookie bảo mật trong tối đa một năm."
+          "Trên group.money2time.com, bạn có thể đăng nhập bằng Google hoặc mã gửi qua email để xem và chỉnh sửa các album chung mà bạn là thành viên. Trang web duy trì trạng thái đăng nhập của bạn bằng một cookie bảo mật trong tối đa một năm."
         ]
       },
       {

@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Dasar Privasi",
-    "lastUpdated": "Kemas kini terakhir: 3 Disember 2026",
+    "lastUpdated": "Kemas kini terakhir: 7 Disember 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,7 +356,7 @@
       {
         "title": "Gambaran Keseluruhan",
         "paragraphs": [
-          "Money2Time (Aplikasi) ialah aplikasi kewangan peribadi yang menukar perbelanjaan anda kepada padanan masa berdasarkan gaji sejam anda. Aplikasi ini dikendalikan oleh pasukan Money2Time (kami). Dasar ini menerangkan data yang dikumpulkan oleh Aplikasi, money2time.com, Papan Pemuka Web (app.money2time.com) dan album dikongsi di web (groups.money2time.com), cara data itu digunakan, disimpan dan dikongsi, serta pilihan dan hak anda berkaitan data tersebut.",
+          "Money2Time (Aplikasi) ialah aplikasi kewangan peribadi yang menukar perbelanjaan anda kepada padanan masa berdasarkan gaji sejam anda. Aplikasi ini dikendalikan oleh pasukan Money2Time (kami). Dasar ini menerangkan data yang dikumpulkan oleh Aplikasi, money2time.com, Papan Pemuka Web (app.money2time.com) dan album dikongsi di web (group.money2time.com), cara data itu digunakan, disimpan dan dikongsi, serta pilihan dan hak anda berkaitan data tersebut.",
           "Kami tidak menjual data peribadi atau kewangan anda, dan kami tidak memaparkan iklan. Satu-satunya cara kami menggunakan data untuk pengiklanan adalah untuk mengukur iklan kami sendiri di Facebook, Instagram dan TikTok, seperti yang diterangkan dalam Pengukuran Iklan di bawah, dan ini tidak pernah termasuk transaksi atau rekod kewangan lain yang anda simpan dalam Aplikasi."
         ]
       },
@@ -453,7 +453,7 @@
             "paragraphs": [
               "Di money2time.com, kami menggunakan PostHog dan Google Analytics untuk mengukur paparan halaman samaran serta set interaksi yang terhad, seperti klik muat turun aplikasi, pemilihan tutorial dan hasil borang hubungan. Perkhidmatan ini mungkin menggunakan storan pelayar atau kuki dan memproses maklumat teknikal termasuk anggaran rantau, jenis peranti dan pelayar, serta laman perujuk. Data pengguna dan acara Google Analytics disimpan sehingga 14 bulan.",
               "Di Papan Pemuka Web (app.money2time.com), perkhidmatan yang sama mengukur halaman papan pemuka yang anda buka, bila pelayar dipautkan atau dinyahpaut, sama ada pemindahan dari telefon anda dan perubahan yang anda buat berjaya, dan bila ciri Pro ditawarkan. Sebaik sahaja telefon anda menghantar datanya, acara ini dipautkan kepada pengecam aplikasi rawak telefon itu, jadi penggunaan papan pemuka dan aplikasi anda dikira sebagai seorang pengguna samaran sehingga anda menyahpaut pelayar. Papan pemuka mengasingkan perkara ini daripada bahagian lain money2time.com, jadi lawatan anda ke halaman lain tidak dipautkan kepadanya. Acara papan pemuka tidak pernah mengandungi data kewangan anda, dan lawatan ke papan pemuka tidak pernah dirakam sebagai main semula sesi.",
-              "Pada album dikongsi di web (groups.money2time.com), perkhidmatan yang sama mengukur paparan halaman, log masuk dan kaedah log masuk yang digunakan, penyertaan album, suntingan, dan pembukaan album dalam Aplikasi. Acara ini tidak pernah mengandungi nama, alamat e-mel atau kandungan album anda, dan lawatan ke album tidak pernah dirakam sebagai main semula sesi.",
+              "Pada album dikongsi di web (group.money2time.com), perkhidmatan yang sama mengukur paparan halaman, log masuk dan kaedah log masuk yang digunakan, penyertaan album, suntingan, dan pembukaan album dalam Aplikasi. Acara ini tidak pernah mengandungi nama, alamat e-mel atau kandungan album anda, dan lawatan ke album tidak pernah dirakam sebagai main semula sesi.",
               "PostHog juga boleh merakam sampel kecil lawatan laman web sebagai main semula sesi dengan setiap medan borang disembunyikan, dan menerima laporan apabila berlaku ralat pada sesuatu halaman.",
               "Kami tidak menghantar kandungan borang hubungan, teks carian tutorial, data kewangan, alamat e-mel, rentetan pertanyaan URL penuh atau data untuk pengiklanan atau pemperibadian. Ubah hala /download tidak menambahkan alamat IP atau rentetan user-agent anda pada acara analitiknya. Analitik laman web tidak dimuatkan apabila tetapan Do Not Track pelayar anda diaktifkan."
             ]
@@ -471,7 +471,7 @@
             "title": "Data yang Kami Akses",
             "lists": [
               [
-                "Google Sign-In (dalam Aplikasi dan di groups.money2time.com): ID akaun Google anda, alamat e-mel dan sama ada ia telah disahkan, nama, dan alamat gambar profil, melalui skop openid, email dan profile.",
+                "Google Sign-In (dalam Aplikasi dan di group.money2time.com): ID akaun Google anda, alamat e-mel dan sama ada ia telah disahkan, nama, dan alamat gambar profil, melalui skop openid, email dan profile.",
                 "Google Drive (hanya jika anda memilih Google Drive untuk sandaran): menyambungkan Google Drive akan melog masuk anda ke Google dalam Aplikasi dengan skop openid, email dan profile yang sama, supaya Aplikasi dapat menunjukkan akaun Google yang menjadi destinasi sandaran anda, dan menambah skop drive.file, yang membenarkan Aplikasi melihat dan mengurus hanya fail sandaran yang diciptanya. Aplikasi tidak dapat melihat sebarang fail lain dalam Drive anda. Data profil ini kekal pada peranti anda melainkan anda turut menggunakannya untuk log masuk ke akaun Money2Time."
               ]
             ]
@@ -533,7 +533,7 @@
           "Anda boleh menyandarkan data anda ke Google Drive atau iCloud, secara manual atau secara automatik setiap hari. Sandaran disimpan dari telefon anda terus ke akaun Google Drive atau iCloud anda sendiri, dan kami tidak pernah menerimanya. Anda juga boleh mengeksport semua data anda sebagai fail JSON pada bila-bila masa, yang dikongsi menggunakan fungsi perkongsian natif peranti anda, dan mengimport sandaran Money2Time terdahulu atau data daripada aplikasi Money Manager. Pengimportan menggantikan semua data sedia ada pada peranti anda.",
           "Papan Pemuka Web adalah pilihan. Untuk menggunakannya, anda membuka app.money2time.com pada komputer dan mengimbas kod yang dipaparkannya dengan Aplikasi. Telefon anda dan pelayar itu kemudian bersetuju atas kunci penyulitan yang hanya dipegang oleh kedua-duanya. Selagi skrin Papan Pemuka Web dalam Aplikasi dan pelayar sama-sama dibuka, Aplikasi menghantar kepada pelayar satu salinan data anda (data yang sama seperti eksport, dengan logo, ikon dan foto muka depan yang anda tambah, tetapi tanpa foto resit atau kod QR pembayaran), disulitkan hujung ke hujung dengan AES-256-GCM. Ia melalui pelayan yang kami jalankan di Cloudflare, yang menyampaikan data tersulit itu sebaik sahaja ia diterima dan tidak menyimpannya. Kami tidak dapat membacanya.",
           "Pelayar menyimpan salinan terakhir yang diterimanya, masih tersulit, dalam storannya sendiri bersama kunci, sehingga anda menyahpautnya dalam pelayar atau dalam Aplikasi. Perubahan yang anda buat dalam papan pemuka dihantar balik ke telefon anda, disulitkan dengan cara yang sama, dan Aplikasi hanya menyimpannya semasa skrin Papan Pemuka Webnya dibuka dan hanya daripada pelayar yang anda benarkan membuat perubahan. Telefon anda juga memberitahu pelayar sama ada anda mempunyai Money2Time Pro, supaya ia dapat membuka papan pemuka Pro, serta pengecam aplikasi rawaknya, untuk analitik penggunaan papan pemuka. Papan Pemuka Web tidak memerlukan akaun, dan pelayan yang menyampaikan data anda tidak menyimpan rekod telefon dan pelayar mana yang dipautkan.",
-          "Di groups.money2time.com, anda boleh log masuk dengan Google atau kod e-mel untuk melihat dan mengedit album dikongsi yang anda sertai. Laman ini mengekalkan anda dalam keadaan log masuk dengan kuki selamat sehingga satu tahun."
+          "Di group.money2time.com, anda boleh log masuk dengan Google atau kod e-mel untuk melihat dan mengedit album dikongsi yang anda sertai. Laman ini mengekalkan anda dalam keadaan log masuk dengan kuki selamat sehingga satu tahun."
         ]
       },
       {

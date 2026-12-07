@@ -212,7 +212,7 @@ const es = {
       title: 'Los álbumes compartidos ahora son Grupos',
       groups: {
         title: 'Los álbumes compartidos ahora son Grupos',
-        body: 'Los álbumes que compartes con amigos ahora tienen su propia pestaña Grupos, junto a Álbumes. Toca + en Grupos para crear uno con amigos, o + en Álbumes para un álbum solo tuyo. Los amigos sin la app ahora se unen en groups.money2time.com, y los enlaces de invitación antiguos siguen funcionando.',
+        body: 'Los álbumes que compartes con amigos ahora tienen su propia pestaña Grupos, junto a Álbumes. Toca + en Grupos para crear uno con amigos, o + en Álbumes para un álbum solo tuyo. Los amigos sin la app ahora se unen en group.money2time.com.',
       },
     },
     location_tagging: {
@@ -226,7 +226,7 @@ const es = {
       title: 'Grupos y gastos divididos',
       sharedAlbums: {
         title: 'Divide un viaje con amigos en un grupo',
-        body: '¿Te vas de viaje? En Álbumes, abre Grupos y toca + para crear uno, y luego envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en groups.money2time.com.',
+        body: '¿Te vas de viaje? En Álbumes, abre Grupos y toca + para crear uno, y luego envía el enlace de invitación desde Personas. Todos pueden añadir gastos, cada uno empieza dividido a partes iguales y Saldos muestra quién debe a quién. Los amigos sin la app pueden unirse y añadir gastos en group.money2time.com.',
       },
       friendPaid: {
         title: 'Divide un gasto que pagó un amigo',

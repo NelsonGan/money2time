@@ -212,7 +212,7 @@ const fr = {
       title: 'Les albums partagés deviennent Groupes',
       groups: {
         title: 'Les albums partagés deviennent Groupes',
-        body: "Les albums que vous partagez avec vos amis ont désormais leur propre onglet Groupes, à côté de l'onglet Albums. Touchez + dans Groupes pour en créer un avec vos amis, ou + dans Albums pour un album rien qu'à vous. Les amis sans l'app rejoignent désormais le groupe sur groups.money2time.com, et les anciens liens d'invitation fonctionnent toujours.",
+        body: "Les albums que vous partagez avec vos amis ont désormais leur propre onglet Groupes, à côté de l'onglet Albums. Touchez + dans Groupes pour en créer un avec vos amis, ou + dans Albums pour un album rien qu'à vous. Les amis sans l'app rejoignent désormais le groupe sur group.money2time.com.",
       },
     },
     location_tagging: {
@@ -226,7 +226,7 @@ const fr = {
       title: 'Groupes et factures partagées',
       sharedAlbums: {
         title: "Partagez les frais d'un voyage entre amis dans un groupe",
-        body: "Vous partez en voyage ? Dans Albums, ouvrez Groupes et touchez + pour en créer un, puis envoyez le lien d'invitation depuis Personnes. Chacun ajoute des dépenses, chacune est d'abord partagée à parts égales, et Soldes indique qui doit quoi à qui. Les amis sans l'app peuvent rejoindre le groupe et ajouter des dépenses sur groups.money2time.com.",
+        body: "Vous partez en voyage ? Dans Albums, ouvrez Groupes et touchez + pour en créer un, puis envoyez le lien d'invitation depuis Personnes. Chacun ajoute des dépenses, chacune est d'abord partagée à parts égales, et Soldes indique qui doit quoi à qui. Les amis sans l'app peuvent rejoindre le groupe et ajouter des dépenses sur group.money2time.com.",
       },
       friendPaid: {
         title: 'Partager une facture payée par un ami',

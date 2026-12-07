@@ -130,7 +130,7 @@ type DashboardView =
   | "mood";
 
 /**
- * Groups on the web (groups.money2time.com; shared albums in the code)
+ * Groups on the web (group.money2time.com; shared albums in the code)
  * describe what a visitor did, never what is in the group: no names, amounts,
  * titles, invite codes or album ids.
  */

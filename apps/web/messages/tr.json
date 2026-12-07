@@ -346,7 +346,7 @@
   },
   "privacy": {
     "title": "Gizlilik Politikası",
-    "lastUpdated": "Son güncelleme: 3 Aralık 2026",
+    "lastUpdated": "Son güncelleme: 7 Aralık 2026",
     "links": {
       "userDataPolicy": "Google API Services User Data Policy",
       "googlePermissions": "myaccount.google.com/permissions",
@@ -356,7 +356,7 @@
       {
         "title": "Genel Bakış",
         "paragraphs": [
-          "Money2Time (Uygulama), harcamalarınızı saatlik ücretinize göre zaman karşılıklarına dönüştüren bir kişisel finans uygulamasıdır. Uygulama Money2Time ekibi (biz) tarafından işletilir. Bu politika; Uygulamanın, money2time.com'un, Web Gösterge Paneli'nin (app.money2time.com) ve web'deki paylaşılan albümlerin (groups.money2time.com) hangi verileri topladığını, bu verilerin nasıl kullanıldığını, saklandığını ve paylaşıldığını, ayrıca bu verilerle ilgili seçeneklerinizi ve haklarınızı açıklar.",
+          "Money2Time (Uygulama), harcamalarınızı saatlik ücretinize göre zaman karşılıklarına dönüştüren bir kişisel finans uygulamasıdır. Uygulama Money2Time ekibi (biz) tarafından işletilir. Bu politika; Uygulamanın, money2time.com'un, Web Gösterge Paneli'nin (app.money2time.com) ve web'deki paylaşılan albümlerin (group.money2time.com) hangi verileri topladığını, bu verilerin nasıl kullanıldığını, saklandığını ve paylaşıldığını, ayrıca bu verilerle ilgili seçeneklerinizi ve haklarınızı açıklar.",
           "Kişisel veya finansal verilerinizi satmayız ve reklam göstermeyiz. Verileri reklam amacıyla kullandığımız tek durum, aşağıda Reklam Ölçümü bölümünde açıklandığı gibi Facebook, Instagram ve TikTok'taki kendi reklamlarımızı ölçmektir ve bu, Uygulama'da tuttuğunuz işlemleri veya diğer finansal kayıtları hiçbir zaman kapsamaz."
         ]
       },
@@ -453,7 +453,7 @@
             "paragraphs": [
               "money2time.com'da, takma adlı sayfa görüntülemelerini ve uygulama indirme tıklamaları, eğitim seçimi ve iletişim formu sonuçları gibi sınırlı sayıdaki etkileşimi ölçmek için PostHog ve Google Analytics kullanırız. Bu hizmetler tarayıcı depolamasını veya çerezleri kullanabilir ve yaklaşık bölge, cihaz ve tarayıcı türü ile yönlendiren site gibi teknik bilgileri işleyebilir. Google Analytics kullanıcı ve etkinlik verileri en fazla 14 ay saklanır.",
               "Web Gösterge Paneli'nde (app.money2time.com) aynı hizmetler hangi pano sayfalarını açtığınızı, bir tarayıcının ne zaman bağlandığını veya bağlantısının kaldırıldığını, telefonunuzdan yapılan aktarımlar ile yaptığınız değişikliklerin başarılı olup olmadığını ve bir Pro özelliğinin ne zaman sunulduğunu ölçer. Telefonunuz verilerini gönderdikten sonra bu etkinlikler o telefonun rastgele uygulama tanımlayıcısıyla ilişkilendirilir; böylece pano ve uygulama kullanımınız, tarayıcının bağlantısını kaldırana kadar tek bir takma adlı kullanıcı olarak sayılır. Pano bunu money2time.com'un geri kalanından ayrı tutar; bu nedenle diğer sayfalara yaptığınız ziyaretler onunla ilişkilendirilmez. Pano etkinlikleri finansal verilerinizi asla içermez ve pano ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
-              "Web'deki paylaşılan albümlerde (groups.money2time.com) aynı hizmetler sayfa görüntülemelerini, girişleri ve kullanılan giriş yöntemini, bir albüme katılmayı, düzenlemeleri ve bir albümün Uygulamada açılmasını ölçer. Bu etkinlikler adınızı, e-posta adresinizi veya albümlerinizin içeriğini asla içermez ve albüm ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
+              "Web'deki paylaşılan albümlerde (group.money2time.com) aynı hizmetler sayfa görüntülemelerini, girişleri ve kullanılan giriş yöntemini, bir albüme katılmayı, düzenlemeleri ve bir albümün Uygulamada açılmasını ölçer. Bu etkinlikler adınızı, e-posta adresinizi veya albümlerinizin içeriğini asla içermez ve albüm ziyaretleri asla oturum tekrarı olarak kaydedilmez.",
               "PostHog ayrıca web sitesi ziyaretlerinin küçük bir örneğini her form alanı gizlenmiş oturum tekrarları olarak kaydedebilir ve bir sayfada hata oluştuğunda rapor alır.",
               "İletişim formu içeriğini, eğitim arama metnini, finansal verileri, e-posta adreslerini, tam URL sorgu dizelerini veya reklam ya da kişiselleştirme amaçlı verileri göndermeyiz. /download yönlendirmesi IP adresinizi veya user-agent dizenizi analiz etkinliğine eklemez. Tarayıcınızın Do Not Track ayarı etkin olduğunda web sitesi analizi yüklenmez."
             ]
@@ -471,7 +471,7 @@
             "title": "Eriştiğimiz Veriler",
             "lists": [
               [
-                "Google ile Giriş (Uygulamada ve groups.money2time.com'da): openid, email ve profile kapsamları aracılığıyla Google hesap kimliğiniz, e-posta adresiniz ve doğrulanıp doğrulanmadığı, adınız ve profil fotoğrafı adresiniz.",
+                "Google ile Giriş (Uygulamada ve group.money2time.com'da): openid, email ve profile kapsamları aracılığıyla Google hesap kimliğiniz, e-posta adresiniz ve doğrulanıp doğrulanmadığı, adınız ve profil fotoğrafı adresiniz.",
                 "Google Drive (yalnızca yedekler için Google Drive'ı seçerseniz): Google Drive'ı bağladığınızda, Uygulamanın yedeklerinizin hangi Google hesabına gittiğini gösterebilmesi için Uygulamada aynı openid, email ve profile kapsamlarıyla Google'a giriş yaparsınız; ayrıca Uygulamanın yalnızca kendi oluşturduğu yedek dosyalarını görmesine ve yönetmesine izin veren drive.file kapsamı eklenir. Uygulama, Drive'ınızdaki başka hiçbir dosyayı göremez. Bu profil verileri, bunları bir Money2Time hesabına giriş yapmak için de kullanmadığınız sürece cihazınızda kalır."
               ]
             ]
@@ -533,7 +533,7 @@
           "Verilerinizi elle veya her gün otomatik olarak Google Drive'a ya da iCloud'a yedekleyebilirsiniz. Yedekler telefonunuzdan doğrudan kendi Google Drive veya iCloud hesabınıza kaydedilir ve bunları hiçbir zaman almayız. Ayrıca tüm verilerinizi istediğiniz zaman, cihazınızın yerel paylaşım işlevi kullanılarak paylaşılan bir JSON dosyası olarak dışa aktarabilir; önceki bir Money2Time yedeğini veya Money Manager uygulamasındaki verileri içe aktarabilirsiniz. İçe aktarma, cihazınızdaki mevcut tüm verilerin yerini alır.",
           "Web Gösterge Paneli isteğe bağlıdır. Kullanmak için bir bilgisayarda app.money2time.com adresini açar ve gösterdiği kodu Uygulama ile tararsınız. Ardından telefonunuz ve o tarayıcı, yalnızca ikisinin sahip olduğu bir şifreleme anahtarı üzerinde anlaşır. Uygulamanın Web Gösterge Paneli ekranı ve tarayıcı birlikte açıkken Uygulama, tarayıcıya verilerinizin bir kopyasını (dışa aktarımla aynı veriler; eklediğiniz logolar, simgeler ve kapak fotoğrafları dahil, ancak fiş fotoğrafları ve ödeme QR kodları hariç) AES-256-GCM ile uçtan uca şifrelenmiş olarak gönderir. Veriler, Cloudflare üzerinde işlettiğimiz bir sunucudan geçer; sunucu şifreli veriyi geldiği gibi iletir ve saklamaz. Verileri okuyamayız.",
           "Tarayıcı, aldığı son kopyayı hâlâ şifreli olarak, anahtarla birlikte kendi depolama alanında; siz tarayıcıda veya Uygulamada bağlantısını kaldırana kadar tutar. Panoda yaptığınız değişiklikler aynı şekilde şifrelenerek telefonunuza geri gönderilir; Uygulama bunları yalnızca Web Gösterge Paneli ekranı açıkken ve yalnızca değişiklik yapmasına izin verdiğiniz bir tarayıcıdan geldiğinde kaydeder. Telefonunuz ayrıca tarayıcıya, Pro panoların kilidi açılabilsin diye Money2Time Pro'ya sahip olup olmadığınızı ve panonun kullanım analizi için rastgele uygulama tanımlayıcısını bildirir. Web Gösterge Paneli hesap gerektirmez ve verilerinizi ileten sunucu, hangi telefonların ve tarayıcıların bağlı olduğuna dair hiçbir kayıt tutmaz.",
-          "groups.money2time.com'da, üyesi olduğunuz paylaşılan albümleri görüntülemek ve düzenlemek için Google ile veya bir e-posta koduyla giriş yapabilirsiniz. Site, güvenli bir çerezle oturumunuzu en fazla bir yıl açık tutar."
+          "group.money2time.com'da, üyesi olduğunuz paylaşılan albümleri görüntülemek ve düzenlemek için Google ile veya bir e-posta koduyla giriş yapabilirsiniz. Site, güvenli bir çerezle oturumunuzu en fazla bir yıl açık tutar."
         ]
       },
       {

@@ -1,7 +1,7 @@
 type MobilePlatform = "android" | "ios";
 export type DownloadTarget = "app_store" | "google_play" | "none";
 
-const PRODUCTION_HOSTS = new Set(["money2time.com", "www.money2time.com", "app.money2time.com", "groups.money2time.com"]);
+const PRODUCTION_HOSTS = new Set(["money2time.com", "www.money2time.com", "app.money2time.com", "group.money2time.com"]);
 
 /**
  * The Web Dashboard lives on its own host. The same Next.js app
@@ -25,29 +25,17 @@ export function isAppHost(hostname: string): boolean {
 /**
  * Groups on the web (shared albums in the code): where a group's invite link
  * opens, and where someone without the app joins and uses the group.
- * `src/proxy.ts` sends every page on a `groups.` host to the album route;
- * `groups.localhost` stands in for it in development.
+ * `src/proxy.ts` sends every page on a `group.` host to the album route;
+ * `group.localhost` stands in for it in development.
  */
-export const GROUPS_ORIGIN = "https://groups.money2time.com";
+export const GROUPS_ORIGIN = "https://group.money2time.com";
 
 export function isGroupsHost(hostname: string): boolean {
-  return hostname.startsWith("groups.");
+  return hostname.startsWith("group.");
 }
 
-/**
- * Groups were on album.money2time.com until December 2026, and invite links
- * already sent still point there, so every path on an `album.` host goes,
- * with its query, to the same address on the `groups.` host:
- * https://groups.money2time.com in production, and `groups.localhost` on the
- * same port in development. `host` is the Host header, port included.
- */
-export function legacyAlbumHostRedirect(host: string, pathAndQuery: string): string | undefined {
-  const match = /^album\.([^:]+)(:\d+)?$/i.exec(host);
-  if (!match) return undefined;
-  const groupsHost = `groups.${match[1].toLowerCase()}`;
-  if (isProductionHost(groupsHost)) return `${GROUPS_ORIGIN}${pathAndQuery}`;
-  return `http://${groupsHost}${match[2] ?? ""}${pathAndQuery}`;
-}
+/** `next.config.ts`'s host match for the groups host's security headers. */
+export const GROUPS_HOST_PATTERN = "group\\..*";
 
 const IOS_PATTERN = /iphone|ipad|ipod/i;
 const ANDROID_PATTERN = /android/i;
