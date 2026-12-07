@@ -48,7 +48,7 @@ export function isGoogleDriveConfigured(): boolean {
 // Without this restore, every backup after the first app restart saw a null
 // access token, reported the Drive provider as unavailable, and silently fell
 // back to a local backup.
-let restorePromise: Promise<boolean> | null = null;
+let restorePromise: Promise<{ restored: boolean; idToken: string | null }> | null = null;
 
 /**
  * Whether the account let this app reach Drive. Google's consent screen lets
@@ -89,17 +89,20 @@ export async function ensureGoogleSession(opts?: { force?: boolean }): Promise<b
   return (await getGoogleDriveSessionState(opts)) === 'connected';
 }
 
-/**
- * Rebuilds the remembered Google session, whatever it may reach. Cloud Sync's
- * sign-in only needs its ID token, so it must not depend on Drive access.
- */
-async function restoreGoogleSession(opts?: {
+type RestoreSessionResult =
+  | { status: 'restored'; idToken: string | null }
+  | { status: 'signed_out' | 'failed'; idToken: null };
+
+async function restoreGoogleSessionDetailed(opts?: {
   force?: boolean;
   purpose?: 'drive' | 'sign_in';
-}): Promise<'restored' | 'signed_out' | 'failed'> {
+}): Promise<RestoreSessionResult> {
   configureOnce(opts?.purpose);
-  if (!opts?.force && GoogleSignin.getCurrentUser()) return 'restored';
-  if (!GoogleSignin.hasPreviousSignIn()) return 'signed_out';
+  if (!opts?.force) {
+    const current = GoogleSignin.getCurrentUser();
+    if (current) return { status: 'restored', idToken: current.idToken ?? null };
+  }
+  if (!GoogleSignin.hasPreviousSignIn()) return { status: 'signed_out', idToken: null };
 
   // Dedupe concurrent restores — the settings screen, `listAllBackups` and a
   // backup run can all ask at the same time, and each `signInSilently()` is a
@@ -108,11 +111,14 @@ async function restoreGoogleSession(opts?: {
     const promise = (async () => {
       try {
         const result = await GoogleSignin.signInSilently();
-        return result.type === 'success';
+        if (result.type === 'success') {
+          return { restored: true, idToken: result.data.idToken ?? null };
+        }
+        return { restored: false, idToken: null };
       } catch {
         // Revoked access, expired refresh token, offline. The caller falls
         // back; an interactive sign-in is needed to recover.
-        return false;
+        return { restored: false, idToken: null };
       }
     })();
     restorePromise = promise;
@@ -120,7 +126,21 @@ async function restoreGoogleSession(opts?: {
       if (restorePromise === promise) restorePromise = null;
     });
   }
-  return (await restorePromise) ? 'restored' : 'failed';
+  const outcome = await restorePromise;
+  return outcome.restored
+    ? { status: 'restored', idToken: outcome.idToken }
+    : { status: 'failed', idToken: null };
+}
+
+/**
+ * Rebuilds the remembered Google session, whatever it may reach. Cloud Sync's
+ * sign-in only needs its ID token, so it must not depend on Drive access.
+ */
+async function restoreGoogleSession(opts?: {
+  force?: boolean;
+  purpose?: 'drive' | 'sign_in';
+}): Promise<'restored' | 'signed_out' | 'failed'> {
+  return (await restoreGoogleSessionDetailed(opts)).status;
 }
 
 export async function getGoogleAccountEmail(): Promise<string | null> {
@@ -276,21 +296,79 @@ export async function getGoogleAccessToken(): Promise<string | null> {
   }
 }
 
+export type GoogleIdTokenSource = 'silent' | 'interactive';
+
+export type GoogleSilentFailure =
+  | 'restore_failed'
+  | 'token_read_failed'
+  | 'token_missing'
+  | 'token_expired';
+
 export type GoogleIdTokenResult =
-  | { ok: true; idToken: string }
-  | { ok: false; reason: 'cancelled' | 'unavailable' | 'error'; message?: string };
+  | {
+      ok: true;
+      idToken: string;
+      source: GoogleIdTokenSource;
+      hadGoogleAccount: boolean;
+    }
+  | {
+      ok: false;
+      reason: 'cancelled' | 'unavailable' | 'error';
+      message?: string;
+      code?: string;
+      hadGoogleAccount?: boolean;
+      silentFailure?: GoogleSilentFailure;
+    };
+
+/**
+ * Margin before a JWT's `exp` inside which we treat a cached ID token as
+ * already expired so the Worker does not reject it on arrival.
+ */
+const ID_TOKEN_EXPIRY_MARGIN_MS = 30_000;
+
+/**
+ * True when `token` decodes as a JWT whose `exp` is already past (or within
+ * `ID_TOKEN_EXPIRY_MARGIN_MS`). Android's Google SDK can hand back a cached
+ * ID token from an earlier sign-in; Better Auth refuses an expired one, so we
+ * fall through to an interactive sign-in instead of posting a dead token.
+ * Non-JWT strings return false.
+ */
+function isJwtExpired(token: string, now = Date.now()): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const payload = JSON.parse(atob(padded)) as { exp?: unknown };
+    return (
+      typeof payload.exp === 'number' &&
+      Number.isFinite(payload.exp) &&
+      payload.exp * 1000 <= now + ID_TOKEN_EXPIRY_MARGIN_MS
+    );
+  } catch {
+    return false;
+  }
+}
 
 /**
  * A fresh Google ID token for Cloud Sync sign-in. The Google SDK holds one
  * signed-in account, shared with Drive backup:
  * - A Google account is remembered (Drive backup signed it in, whether or not
- *   Drive access was granted): restore that session and use its ID token.
- * - Otherwise: sign in once without the Drive scope (no Drive consent screen),
- *   take the token, and sign out again so Drive backup still asks for its own
- *   access when the user turns it on.
+ *   Drive access was granted): try restoring that session silently first and
+ *   take its fresh ID token (preferring the token returned by `signInSilently`
+ *   before falling back to `getTokens`). If silent restore fails or only hands
+ *   back an expired/missing token, fall back to an interactive sign-in using
+ *   the same scope and keep the session signed in so Drive backups stay intact.
+ * - Otherwise: sign in interactively without the Drive scope (no Drive consent
+ *   screen), take the token, and sign out again so Drive backup still asks for
+ *   its own access when the user turns it on.
  */
-export async function getGoogleIdToken(): Promise<GoogleIdTokenResult> {
-  if (!WEB_CLIENT_ID) return { ok: false, reason: 'unavailable', message: 'not configured' };
+export async function getGoogleIdToken(opts?: {
+  interactive?: boolean;
+}): Promise<GoogleIdTokenResult> {
+  if (!WEB_CLIENT_ID) {
+    return { ok: false, reason: 'unavailable', code: 'NOT_CONFIGURED', message: 'not configured' };
+  }
   configureOnce();
   const hadGoogleAccount = GoogleSignin.hasPreviousSignIn();
   // Android's silent sign-in fails with SIGN_IN_REQUIRED when the SDK asks for
@@ -299,37 +377,88 @@ export async function getGoogleIdToken(): Promise<GoogleIdTokenResult> {
   // account's scopes before the restore; on iOS `getCurrentUser()` is empty
   // until then, and its restore does not depend on the configured scopes.
   const purpose = hasDriveAccess(GoogleSignin.getCurrentUser()) ? 'drive' : 'sign_in';
-  if ((await restoreGoogleSession({ force: true, purpose })) === 'restored') {
-    try {
-      // Its own read, after the restore above, but never beside a backup's.
-      const tokens = await queueTokenCall(() => GoogleSignin.getTokens());
-      if (tokens.idToken) return { ok: true, idToken: tokens.idToken };
-    } catch {
-      // Fall through to an interactive sign-in.
+  let silentFailure: GoogleSilentFailure | undefined;
+
+  if (hadGoogleAccount && !opts?.interactive) {
+    const restored = await restoreGoogleSessionDetailed({ force: true, purpose });
+    if (restored.status === 'restored') {
+      if (restored.idToken && !isJwtExpired(restored.idToken)) {
+        return { ok: true, idToken: restored.idToken, source: 'silent', hadGoogleAccount };
+      }
+      if (restored.idToken) {
+        silentFailure = 'token_expired';
+      }
+      try {
+        // Its own read, after the restore above, but never beside a backup's.
+        const tokens = await queueTokenCall(() => GoogleSignin.getTokens());
+        if (tokens.idToken && !isJwtExpired(tokens.idToken)) {
+          return { ok: true, idToken: tokens.idToken, source: 'silent', hadGoogleAccount };
+        }
+        silentFailure = tokens.idToken ? 'token_expired' : (silentFailure ?? 'token_missing');
+      } catch {
+        silentFailure = silentFailure ?? 'token_read_failed';
+      }
+    } else if (restored.status === 'failed') {
+      silentFailure = 'restore_failed';
     }
   }
-  // A Google account is remembered but could not be restored (offline, token
-  // refresh): stop here rather than sign it out below and disconnect backups.
-  if (hadGoogleAccount) {
-    return { ok: false, reason: 'error', message: 'google session unavailable' };
-  }
-  configureOnce('sign_in');
+
+  // Keep Drive scope when a remembered account already has it so interactive
+  // re-auth does not strip Drive access from Auto Backup. Re-check after
+  // silent restore in case cold-start restore populated the account's scopes.
+  const interactivePurpose =
+    hadGoogleAccount && hasDriveAccess(GoogleSignin.getCurrentUser()) ? 'drive' : 'sign_in';
+  configureOnce(interactivePurpose);
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     const result = await GoogleSignin.signIn();
     if (result.type !== 'success') return { ok: false, reason: 'cancelled' };
-    const idToken = result.data.idToken;
-    if (!idToken) return { ok: false, reason: 'error', message: 'no id token' };
-    return { ok: true, idToken };
+    let idToken = result.data.idToken ?? null;
+    if (!idToken) {
+      try {
+        idToken = (await queueTokenCall(() => GoogleSignin.getTokens())).idToken ?? null;
+      } catch {
+        idToken = null;
+      }
+    }
+    if (!idToken) {
+      return {
+        ok: false,
+        reason: 'error',
+        code: 'NO_ID_TOKEN',
+        message: 'no id token',
+        hadGoogleAccount,
+        silentFailure,
+      };
+    }
+    return { ok: true, idToken, source: 'interactive', hadGoogleAccount };
   } catch (e) {
-    const code = (e as { code?: string })?.code;
+    const code = (e as { code?: unknown })?.code;
+    const codeStr = typeof code === 'string' || typeof code === 'number' ? String(code) : undefined;
     if (code === statusCodes.SIGN_IN_CANCELLED) return { ok: false, reason: 'cancelled' };
     if (code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-      return { ok: false, reason: 'unavailable', message: 'Google Play Services unavailable' };
+      return {
+        ok: false,
+        reason: 'unavailable',
+        code: codeStr,
+        message: 'Google Play Services unavailable',
+        hadGoogleAccount,
+        silentFailure,
+      };
     }
-    return { ok: false, reason: 'error', message: e instanceof Error ? e.message : String(e) };
+    return {
+      ok: false,
+      reason: 'error',
+      code: codeStr,
+      message: e instanceof Error ? e.message : String(e),
+      hadGoogleAccount,
+      silentFailure,
+    };
   } finally {
-    await GoogleSignin.signOut().catch(() => undefined);
+    sharedTokenRead = null;
+    if (!hadGoogleAccount) {
+      await GoogleSignin.signOut().catch(() => undefined);
+    }
     restorePromise = null;
   }
 }

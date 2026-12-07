@@ -70,7 +70,6 @@ import {
   sendAppleAuthorization,
   sendEmailCode as apiSendEmailCode,
   signInWithEmailCode,
-  signInWithIdToken,
   type SyncCredentials,
 } from './services/cloudSyncApi';
 import {
@@ -82,7 +81,11 @@ import {
   type StoredSession,
 } from './services/cloudSyncSession';
 import { LIVE_DEVICE_ID, startLiveSync } from './services/liveSync';
-import { NATIVE_PROVIDERS, type NativeProvider } from './services/nativeSignIn';
+import {
+  authenticateWithNativeProvider,
+  type NativeProvider,
+  reportSignInError,
+} from './services/nativeSignIn';
 import { finishPendingSignOut, unlinkAndEndSession } from './services/pendingSignOut';
 import {
   listLedgerShares,
@@ -1037,33 +1040,50 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithNative = useCallback(
     async (provider: NativeProvider): Promise<'ok' | 'cancelled'> => {
-      const result = await NATIVE_PROVIDERS[provider].signIn();
-      if (!result.ok) {
-        if (result.reason === 'cancelled') return 'cancelled';
-        throw new Error(result.message ?? result.reason);
-      }
-      const signedIn = await signInWithIdToken(result);
-      if (result.authorizationCode) {
+      const outcome = await authenticateWithNativeProvider(provider);
+      if (!outcome.ok) return 'cancelled';
+      if (outcome.authorizationCode) {
         // Apple only, best effort: without it, deleting the account cannot
         // revoke Apple's tokens.
-        void sendAppleAuthorization(signedIn.token, result.authorizationCode).catch(
+        void sendAppleAuthorization(outcome.signedIn.token, outcome.authorizationCode).catch(
           () => undefined,
         );
       }
-      await completeSignIn(signedIn.token, signedIn.user, provider);
+      try {
+        await completeSignIn(outcome.signedIn.token, outcome.signedIn.user, provider);
+      } catch (error) {
+        reportSignInError(error, { stage: 'complete_sign_in', provider });
+        throw error;
+      }
       return 'ok';
     },
     [completeSignIn],
   );
 
   const sendEmailCode = useCallback(async (email: string, captchaToken?: string) => {
-    await apiSendEmailCode(email.trim().toLowerCase(), captchaToken);
+    try {
+      await apiSendEmailCode(email.trim().toLowerCase(), captchaToken);
+    } catch (error) {
+      reportSignInError(error, { stage: 'send_email_code', provider: 'email' });
+      throw error;
+    }
   }, []);
 
   const verifyEmailCode = useCallback(
     async (email: string, code: string) => {
-      const signedIn = await signInWithEmailCode(email.trim().toLowerCase(), code.trim());
-      await completeSignIn(signedIn.token, signedIn.user, 'email');
+      let signedIn: Awaited<ReturnType<typeof signInWithEmailCode>>;
+      try {
+        signedIn = await signInWithEmailCode(email.trim().toLowerCase(), code.trim());
+      } catch (error) {
+        reportSignInError(error, { stage: 'verify_email_code', provider: 'email' });
+        throw error;
+      }
+      try {
+        await completeSignIn(signedIn.token, signedIn.user, 'email');
+      } catch (error) {
+        reportSignInError(error, { stage: 'complete_sign_in', provider: 'email' });
+        throw error;
+      }
     },
     [completeSignIn],
   );
