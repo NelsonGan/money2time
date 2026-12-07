@@ -4681,6 +4681,7 @@ const uk = {
     show_for: 'Показати аналітику для',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Показує сторінку лише для цієї людини',
+    split_toggle_hint: 'Показує або приховує суму кожної людини',
   },
   shared_ledgers: {
     member_fallback: 'Учасник',

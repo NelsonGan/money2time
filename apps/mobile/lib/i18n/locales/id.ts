@@ -4690,6 +4690,7 @@ const id = {
     show_for: 'Tampilkan analisis untuk',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Menampilkan halaman ini hanya untuk orang ini',
+    split_toggle_hint: 'Menampilkan atau menyembunyikan jumlah tiap orang',
   },
   shared_ledgers: {
     member_fallback: 'Anggota',

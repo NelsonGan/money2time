@@ -4556,6 +4556,7 @@ const ko = {
     show_for: '인사이트 대상',
     person_value: '{{name}}: {{value}}',
     show_person_hint: '이 사람의 내역만 보여 줘요',
+    split_toggle_hint: '각 사람의 금액을 표시하거나 숨깁니다',
   },
   shared_ledgers: {
     member_fallback: '멤버',

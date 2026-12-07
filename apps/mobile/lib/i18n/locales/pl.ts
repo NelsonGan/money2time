@@ -4685,6 +4685,7 @@ const pl = {
     show_for: 'Pokaż statystyki dla',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Pokazuje tę stronę tylko dla tej osoby',
+    split_toggle_hint: 'Pokazuje lub ukrywa kwotę każdej osoby',
   },
   shared_ledgers: {
     member_fallback: 'Członek',

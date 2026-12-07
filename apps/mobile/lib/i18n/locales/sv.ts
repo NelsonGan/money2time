@@ -4679,6 +4679,7 @@ const sv = {
     show_for: 'Visa insikter för',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Visar sidan bara för den här personen',
+    split_toggle_hint: 'Visar eller döljer varje persons belopp',
   },
   shared_ledgers: {
     member_fallback: 'Medlem',

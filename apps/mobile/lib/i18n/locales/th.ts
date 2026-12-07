@@ -4591,6 +4591,7 @@ const th = {
     show_for: 'ดูข้อมูลของ',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'แสดงหน้านี้เฉพาะของคนนี้',
+    split_toggle_hint: 'แสดงหรือซ่อนยอดของแต่ละคน',
   },
   shared_ledgers: {
     member_fallback: 'สมาชิก',

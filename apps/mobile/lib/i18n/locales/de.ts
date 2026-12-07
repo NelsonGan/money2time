@@ -4740,6 +4740,7 @@ const de = {
     show_for: 'Auswertung anzeigen für',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Zeigt diese Seite nur für diese Person',
+    split_toggle_hint: 'Zeigt oder verbirgt den Betrag jeder Person',
   },
   shared_ledgers: {
     member_fallback: 'Mitglied',

@@ -4655,6 +4655,7 @@ const en = {
     show_for: 'Show insights for',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Shows this page for them only',
+    split_toggle_hint: "Shows or hides each person's amount",
   },
   shared_ledgers: {
     member_fallback: 'Member',

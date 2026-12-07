@@ -4677,6 +4677,7 @@ const nb = {
     show_for: 'Vis innsikt for',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Viser siden bare for denne personen',
+    split_toggle_hint: 'Viser eller skjuler beløpet til hver person',
   },
   shared_ledgers: {
     member_fallback: 'Medlem',

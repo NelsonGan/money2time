@@ -1,6 +1,7 @@
 import {
   OWNER_KEY,
   pickedPersonKey,
+  sharePercents,
   splitByPerson,
 } from '~/features/sharedLedgers/lib/personScope';
 
@@ -77,5 +78,17 @@ describe('pickedPersonKey', () => {
   it('drops a pick made in another ledger, or of someone gone', () => {
     expect(pickedPersonKey('trip', { ledgerId: 'home', key: 'user-a' }, known)).toBeNull();
     expect(pickedPersonKey('home', { ledgerId: 'home', key: 'user-left' }, known)).toBeNull();
+  });
+});
+
+describe('sharePercents', () => {
+  it('adds up to 100, the biggest remainders rounding up', () => {
+    expect(sharePercents([3, 2, 3])).toEqual([38, 25, 37]);
+    expect(sharePercents([5026.75, 1913.75, 942.45])).toEqual([64, 24, 12]);
+    expect(sharePercents([1, 1, 1])).toEqual([34, 33, 33]);
+  });
+
+  it('is all zeros with nothing to share', () => {
+    expect(sharePercents([0, 0])).toEqual([0, 0]);
   });
 });

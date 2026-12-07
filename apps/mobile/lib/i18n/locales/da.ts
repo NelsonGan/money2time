@@ -4681,6 +4681,7 @@ const da = {
     show_for: 'Vis indsigt for',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Viser kun siden for denne person',
+    split_toggle_hint: 'Viser eller skjuler hver persons beløb',
   },
   shared_ledgers: {
     member_fallback: 'Medlem',

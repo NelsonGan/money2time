@@ -4733,6 +4733,7 @@ const fr = {
     show_for: 'Afficher les statistiques de',
     person_value: '{{name}} : {{value}}',
     show_person_hint: 'Affiche cette page pour cette personne uniquement',
+    split_toggle_hint: 'Affiche ou masque le montant de chaque personne',
   },
   shared_ledgers: {
     member_fallback: 'Membre',

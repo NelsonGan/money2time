@@ -4701,6 +4701,7 @@ const it = {
     show_for: 'Mostra statistiche per',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Mostra questa pagina solo per questa persona',
+    split_toggle_hint: "Mostra o nasconde l'importo di ogni persona",
   },
   shared_ledgers: {
     member_fallback: 'Membro',

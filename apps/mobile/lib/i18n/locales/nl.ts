@@ -4714,6 +4714,7 @@ const nl = {
     show_for: 'Inzichten tonen voor',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Toont deze pagina alleen voor deze persoon',
+    split_toggle_hint: 'Toont of verbergt het bedrag van elke persoon',
   },
   shared_ledgers: {
     member_fallback: 'Lid',

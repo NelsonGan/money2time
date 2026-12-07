@@ -4682,6 +4682,7 @@ const tr = {
     show_for: 'Analizleri göster:',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Bu sayfayı yalnızca bu kişi için gösterir',
+    split_toggle_hint: 'Her kişinin tutarını gösterir veya gizler',
   },
   shared_ledgers: {
     member_fallback: 'Üye',

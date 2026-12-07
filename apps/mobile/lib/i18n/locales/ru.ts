@@ -4681,6 +4681,7 @@ const ru = {
     show_for: 'Показать аналитику для',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Показывает страницу только для этого человека',
+    split_toggle_hint: 'Показывает или скрывает сумму каждого человека',
   },
   shared_ledgers: {
     member_fallback: 'Участник',

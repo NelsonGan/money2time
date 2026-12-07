@@ -4704,6 +4704,7 @@ const es = {
     show_for: 'Ver estadísticas de',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Muestra esta página solo para esta persona',
+    split_toggle_hint: 'Muestra u oculta el importe de cada persona',
   },
   shared_ledgers: {
     member_fallback: 'Miembro',

@@ -107,3 +107,25 @@ export function pickedPersonKey(
   if (!openLedgerId || !pick || pick.ledgerId !== openLedgerId) return null;
   return known.has(pick.key) ? pick.key : null;
 }
+
+/**
+ * Whole-number percent shares of `amounts` that add up to exactly 100
+ * (largest remainder), so a legend never reads 38% + 25% + 38%. All zeros
+ * when there is nothing to share.
+ */
+export function sharePercents(amounts: readonly number[]): number[] {
+  const total = amounts.reduce((sum, amount) => sum + Math.max(0, amount), 0);
+  if (!(total > 0)) return amounts.map(() => 0);
+  const exact = amounts.map((amount) => (Math.max(0, amount) / total) * 100);
+  const shares = exact.map(Math.floor);
+  let left = 100 - shares.reduce((sum, share) => sum + share, 0);
+  const byRemainder = exact
+    .map((value, index) => ({ index, remainder: value - Math.floor(value) }))
+    .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+  for (const { index } of byRemainder) {
+    if (left <= 0) break;
+    shares[index]! += 1;
+    left -= 1;
+  }
+  return shares;
+}

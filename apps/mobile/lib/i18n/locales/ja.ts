@@ -4588,6 +4588,7 @@ const ja = {
     show_for: '表示する人',
     person_value: '{{name}}：{{value}}',
     show_person_hint: 'この人の分だけを表示します',
+    split_toggle_hint: '各メンバーの金額を表示・非表示にします',
   },
   shared_ledgers: {
     member_fallback: 'メンバー',

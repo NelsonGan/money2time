@@ -4739,6 +4739,7 @@ const fil = {
     show_for: 'Ipakita ang insights para kay',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Ipinapakita ang page na ito para sa kanya lang',
+    split_toggle_hint: 'Ipinapakita o itinatago ang halaga ng bawat tao',
   },
   shared_ledgers: {
     member_fallback: 'Miyembro',

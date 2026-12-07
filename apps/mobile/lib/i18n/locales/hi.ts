@@ -4650,6 +4650,7 @@ const hi = {
     show_for: 'इनसाइट्स दिखाएँ',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'यह पेज सिर्फ़ इनके लिए दिखाता है',
+    split_toggle_hint: 'हर व्यक्ति की राशि दिखाता या छिपाता है',
   },
   shared_ledgers: {
     member_fallback: 'सदस्य',

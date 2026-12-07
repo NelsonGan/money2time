@@ -4398,6 +4398,7 @@ const zh = {
     show_for: '查看对象',
     person_value: '{{name}}：{{value}}',
     show_person_hint: '仅显示此人的数据',
+    split_toggle_hint: '显示或隐藏每个人的金额',
   },
   shared_ledgers: {
     member_fallback: '成员',

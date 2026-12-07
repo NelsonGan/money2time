@@ -4650,6 +4650,7 @@ const vi = {
     show_for: 'Xem thống kê của',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Chỉ hiện trang này cho người này',
+    split_toggle_hint: 'Hiện hoặc ẩn số tiền của từng người',
   },
   shared_ledgers: {
     member_fallback: 'Thành viên',

@@ -4704,6 +4704,7 @@ const ms = {
     show_for: 'Tunjukkan analisis untuk',
     person_value: '{{name}}: {{value}}',
     show_person_hint: 'Tunjukkan halaman ini untuk orang ini sahaja',
+    split_toggle_hint: 'Tunjukkan atau sembunyikan jumlah setiap orang',
   },
   shared_ledgers: {
     member_fallback: 'Ahli',

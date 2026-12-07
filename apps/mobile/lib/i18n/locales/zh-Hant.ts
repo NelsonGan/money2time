@@ -4399,6 +4399,7 @@ const zhHant = {
     show_for: '檢視對象',
     person_value: '{{name}}：{{value}}',
     show_person_hint: '僅顯示此人的資料',
+    split_toggle_hint: '顯示或隱藏每個人的金額',
   },
   shared_ledgers: {
     member_fallback: '成員',
