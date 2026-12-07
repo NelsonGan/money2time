@@ -11,6 +11,7 @@ circle 2/3 of its 288dp canvas (192dp across), so app.json draws the banner
 Requires Pillow. Run from apps/mobile: python3 scripts/generate-splash.py
 """
 
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -23,13 +24,16 @@ OUT = MOBILE / "assets/splash.png"
 TILE = 460  # icon tile height in px; keeps the 243 px wordmark at or below its source size
 GAP = round(TILE * 0.26)
 WORD_H = round(TILE * 0.52)
-PAD = 56  # room for the shadow, equal on every side so the lockup stays centred
+SHADOW_OFFSET = round(TILE * 0.03)  # the tile's shadow drops this far
+SHADOW_BLUR = TILE * 0.035  # Gaussian radius; the shadow fades out by about 3 radii
+# Room for the whole shadow, equal on every side so the lockup stays centred.
+PAD = math.ceil(SHADOW_OFFSET + 3 * SHADOW_BLUR)
 SUPERSAMPLE = 4
 
 
 def main() -> None:
     src = Image.open(ICON).convert("RGBA")
-    # The icon art carries its own tile ~4% in from the edge: crop to it so the
+    # The icon art carries its own tile ~4.5% in from the edge: crop to it so the
     # banner shows one rounded tile, not two.
     inset = round(src.width * 0.045)
     icon = src.crop((inset, inset, src.width - inset, src.height - inset))
@@ -53,8 +57,8 @@ def main() -> None:
     shadow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     tile_shadow = Image.new("RGBA", (TILE, TILE), (26, 46, 42, 0))
     tile_shadow.putalpha(mask.point(lambda a: round(a * 0.16)))
-    shadow.alpha_composite(tile_shadow, (PAD, PAD + round(TILE * 0.04)))
-    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(TILE * 0.06)))
+    shadow.alpha_composite(tile_shadow, (PAD, PAD + SHADOW_OFFSET))
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(SHADOW_BLUR)))
 
     canvas.alpha_composite(icon, (PAD, PAD))
     canvas.alpha_composite(word, (PAD + TILE + GAP, PAD + (TILE - WORD_H) // 2))
