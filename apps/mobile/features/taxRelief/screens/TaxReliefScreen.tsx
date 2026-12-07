@@ -39,7 +39,7 @@ import { TaxLineRow } from '../components/TaxLineRow';
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { groupTitle, lineTitle, profileLabel } from '../lib/copy';
+import { groupTitle, lineTitle, profileLabel, sectionNote } from '../lib/copy';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from '../lib/overview';
 import { useSelectedTaxProfile } from '../lib/selectedProfile';
@@ -362,18 +362,25 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
         </View>
       ) : null}
 
-      {sections.map(({ section, entries }) => (
-        <View key={section}>
-          <TaxSectionLabel
-            title={I18n.t(
-              section === 'adjustments'
-                ? view.country.copy.adjustmentsSection
-                : `tax_relief.section.${section}`,
-            )}
-          />
-          {renderEntries(entries)}
-        </View>
-      ))}
+      {sections.map(({ section, entries }) => {
+        const key =
+          section === 'adjustments'
+            ? (view.country.copy.adjustmentsSection.split('.').pop() ?? section)
+            : section;
+        return (
+          <View key={section}>
+            <TaxSectionLabel
+              title={I18n.t(
+                section === 'adjustments'
+                  ? view.country.copy.adjustmentsSection
+                  : `tax_relief.section.${section}`,
+              )}
+              subtitle={sectionNote(key) || undefined}
+            />
+            {renderEntries(entries)}
+          </View>
+        );
+      })}
 
       {more.length > 0 ? (
         <>

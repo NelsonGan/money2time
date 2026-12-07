@@ -3560,6 +3560,15 @@ const pl = {
       adjustments: 'Darowizny i zakat',
       sg_adjustments: 'Darowizny i zniżki',
     },
+    section_note: {
+      spending: 'Zachowaj paragony. Dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.',
+      statements: 'Użyj rocznych zestawień lub pasków wypłat. Paragony nie są potrzebne.',
+      business: 'Zachowaj faktury i paragony; wydatki prywatne i kapitałowe się nie wliczają.',
+      adjustments: 'Wymagane oficjalne pokwitowanie. Obniża dochód do opodatkowania lub podatek.',
+      sg_adjustments:
+        'Zatwierdzone darowizny na IPC (odliczenie 250%) oraz ulga PTR (Parenthood Tax Rebate).',
+      automatic: 'Naliczane automatycznie na podstawie Twojego profilu. Nic nie trzeba dodawać.',
+    },
     automatic_badge: 'Automatyczne',
     full_badge: 'Pełne',
     add: 'Dodaj',
@@ -3602,6 +3611,9 @@ const pl = {
       once_two_years: 'Do odliczenia raz na dwa lata. Pomiń, jeśli odliczono w zeszłym roku.',
       once_in_window: 'Część z tych wydatków można odliczyć tylko raz w ciągu kilku lat.',
       three_years: 'Przez trzy lata z rzędu, od pierwszego roku spłacania odsetek.',
+      guide_title: 'Co się kwalifikuje',
+      allowed_label: 'Dozwolone',
+      not_allowed_label: 'Niedozwolone',
     },
     picker: {
       title: 'Dodaj do: {{line}}',
@@ -3886,343 +3898,624 @@ const pl = {
       medical: {
         title: 'Medyczne',
         info: 'Te ulgi medyczne dzielą jeden limit {{cap}}. Każda ma też własny limit w jego ramach.',
+        allowed:
+          'Ciężka choroba i leczenie niepłodności (małżeństwa)\nSzczepienia zarejestrowane w NPRA i opieka stomatologiczna\nPełne badania kontrolne, zdrowie psychiczne i trudności w uczeniu się u dziecka',
+        not_allowed:
+          'Zabiegi kosmetyczne\nRutynowe wizyty w przychodni przy lekkim przeziębieniu\nSuplementy lub witaminy bez recepty',
       },
       epf_life: {
         title: 'EPF i ubezpieczenie na życie',
         info: 'EPF i ubezpieczenie na życie lub takaful dzielą jeden limit {{cap}}, a każde ma własny limit w jego ramach.',
+        allowed:
+          'Obowiązkowe i dobrowolne składki EPF\nSkładki na ubezpieczenie na życie lub rodzinny takaful\nDobrowolne dopłaty do EPF w ramach limitu ubezpieczenia na życie',
+        not_allowed:
+          'Część składek EPF opłacana przez pracodawcę\nPolisy wyłącznie medyczne lub wyłącznie inwestycyjne\nSkładki opłacane za rodziców lub rodzeństwo',
       },
       education: {
         title: 'Edukacja',
         info: 'Opłaty za naukę i kursy dzielą jeden limit {{cap}}.',
+        allowed:
+          'Uznane studia wyższe i kursy zawodowe (dla siebie)\nKursy doskonalenia zawodowego uznane przez JPK i programy TVET\nZatwierdzone kursy (od YA2027 także czesne dziecka)',
+        not_allowed:
+          'Nieuznawane placówki i kluby hobbystyczne\nKsiążki, laptopy i koszty dojazdu na egzaminy\nOpłaty za kursy zwracane przez pracodawcę',
       },
       sports: {
         title: 'Sport',
         info: 'Wydatki na sport dzielą jeden limit {{cap}}.',
+        allowed:
+          'Sprzęt sportowy, karnety na siłownię i trener\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)',
+        not_allowed:
+          'Odzież sportowa lub codzienna\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane imprezy towarzyskie',
       },
       parents: {
         title: 'Rodzice',
         info: 'Koszty leczenia i opieki nad rodzicami dzielą jeden limit {{cap}}. Badania kontrolne i szczepienia liczą się do własnego limitu w jego ramach.',
+        allowed:
+          'Opieka medyczna i stomatologiczna rodziców w Malezji\nKoszty opiekuna, domu opieki i specjalnych potrzeb\nPełne badania kontrolne i szczepienia',
+        not_allowed:
+          'Leczenie lub opieka poza Malezją\nOgólne koszty utrzymania i kieszonkowe\nWitaminy, suplementy i okulary korekcyjne',
       },
     },
     lines: {
       individual: {
         title: 'Podatnik',
         info: 'Każdy rezydent to dostaje. Nie musisz nic odliczać.',
+        allowed:
+          'Rezydenci podatkowi Malezji (182+ dni w Malezji)\nStosowane automatycznie raz na zeznanie',
+        not_allowed: 'Nierezydenci (stała stawka 30% bez ulg)',
       },
       disabled_self: {
         title: 'Osoba z niepełnosprawnością',
         info: 'Dla osoby zarejestrowanej w JKM jako OKU. Zachowaj kartę OKU.',
+        allowed: 'Osoby zarejestrowane jako OKU w JKM\nOdliczane dodatkowo obok ulgi indywidualnej',
+        not_allowed: 'Niezarejestrowane schorzenia bez karty OKU z JKM',
       },
       spouse: {
         title: 'Małżonek',
         info: 'Dla małżonka bez dochodu lub przy wspólnym rozliczeniu. Nie, jeśli małżonek zarobił za granicą ponad RM4,000 (chyba że małżonek ma niepełnosprawność).',
+        allowed: 'Prawny małżonek bez dochodu\nMałżonek przy wspólnym rozliczeniu podatkowym',
+        not_allowed:
+          'Małżonek zarabiający za granicą powyżej RM 4 000 (chyba że ma niepełnosprawność)\nPartnerzy bez ślubu lub małżonek z dochodem opodatkowanym osobno',
       },
       alimony: {
         title: 'Alimenty dla byłej żony',
         info: 'Kwota zapłacona na podstawie formalnej umowy lub nakazu sądu. Dzieli limit z ulgą na małżonka, więc liczy się tylko wtedy, gdy nie odliczasz tamtej.',
         examples: 'Nakaz sądu · Umowa rozwodowa',
+        allowed:
+          'Alimenty na byłą żonę zasądzone przez sąd\nPłatności na podstawie formalnej umowy rozwodowej',
+        not_allowed: 'Dobrowolne wpłaty bez formalnej umowy\nŁączenie z ulgą na małżonka',
       },
       disabled_spouse: {
         title: 'Małżonek z niepełnosprawnością',
         info: 'Dodatkowo do ulgi na małżonka, dla małżonka zarejestrowanego w JKM jako OKU.',
+        allowed:
+          'Małżonek zarejestrowany jako OKU w JKM\nOdliczane dodatkowo obok ulgi na małżonka',
+        not_allowed:
+          'Niezarejestrowana niepełnosprawność bez karty OKU z JKM\nOdliczenie bez prawa do ulgi na małżonka',
       },
       children: {
         title: 'Dzieci',
         info: 'Kwota na dziecko, zależna od wieku, nauki i niepełnosprawności. Każde dziecko odlicza jedno z rodziców, a po połowie, gdy rozwiedzeni rodzice dzielą koszty.',
+        allowed:
+          'Niezamężne/nieżonate dzieci poniżej 18. roku życia\nDzieci 18+ uczące się stacjonarnie (pre-U, dyplom, studia)\nDzieci z niepełnosprawnością (w każdym wieku, wyższy próg przy nauce)',
+        not_allowed:
+          'Dzieci w związku małżeńskim lub zarabiające powyżej kwoty ulgi\nKorzystanie z pełnej ulgi przez oboje rodziców na to samo dziecko',
       },
       epf: {
         title: 'EPF',
         info: 'Twoje składki EPF, obowiązkowe lub dobrowolne, z zestawienia EPF lub formularza EA. Dzieli limit z ubezpieczeniem na życie.',
         examples: 'Formularz EA · Zestawienie EPF · i-Saraan',
+        allowed:
+          'Obowiązkowe składki EPF pracownika z formularza EA\nDobrowolne składki EPF (np. i-Saraan, wpłaty własne)',
+        not_allowed: 'Część EPF opłacana przez pracodawcę\nSkładki wpłacane w imieniu innej osoby',
       },
       life_insurance: {
         title: 'Ubezpieczenie na życie i takaful',
         info: 'Składki na ubezpieczenie na życie lub rodzinny takaful dla Ciebie, małżonka lub dziecka oraz dobrowolne dopłaty do EPF ponad limit pozycji EPF. Dzieli limit z EPF.',
         examples: 'Polisa na życie · Rodzinny takaful · Dobrowolna dopłata do EPF',
+        allowed:
+          'Składki na ubezpieczenie na życie lub rodzinny takaful (dla siebie, małżonka, dziecka)\nDobrowolne dopłaty EPF powyżej limitu pozycji EPF',
+        not_allowed:
+          'Polisy wyłącznie medyczne lub turystyczne\nPolisy dla rodziców lub rodzeństwa',
       },
       prs: {
         title: 'Prywatny program emerytalny',
         info: 'Wpłaty do zatwierdzonego PRS lub odroczonej renty, z rocznego zestawienia dostawcy.',
         examples: 'PRS · Odroczona renta',
+        allowed:
+          'Wpłaty do zatwierdzonego programu PRS (Private Retirement Scheme)\nSkładki na zatwierdzone renty odroczone',
+        not_allowed:
+          'Fundusze powiernicze, akcje i lokaty terminowe\nNiezatwierdzone prywatne plany oszczędnościowe',
       },
       edu_med_insurance: {
         title: 'Ubezpieczenie edukacyjne i medyczne',
         info: 'Składki na ubezpieczenie edukacyjne lub medyczne dla Ciebie, małżonka lub dziecka. Ubezpieczenie podróżne się nie liczy.',
         examples: 'Karta medyczna · Polisa edukacyjna',
+        allowed:
+          'Ubezpieczenie medyczne i zdrowotne (karta medyczna)\nUbezpieczenie edukacyjne dla siebie, małżonka lub dziecka',
+        not_allowed:
+          'Ubezpieczenie turystyczne, komunikacyjne, domu lub NNW\nPolisy obejmujące rodziców lub rodzeństwo',
       },
       socso: {
         title: 'SOCSO i EIS',
         info: 'Twoje składki SOCSO (PERKESO) i EIS, z formularza EA lub pasków wypłat.',
         examples: 'Formularz EA · Paski wypłat',
+        allowed:
+          'Składki pracownicze SOCSO (PERKESO)\nSkładki na system ubezpieczeń od bezrobocia EIS',
+        not_allowed:
+          'Część składek SOCSO lub EIS opłacana przez pracodawcę\nKary za opóźnienia lub niezwiązane potrącenia',
       },
       lindung: {
         title: 'Dobrowolne PERKESO LINDUNG',
         info: 'Składki na dobrowolny program PERKESO LINDUNG, ponad SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Dobrowolne składki PERKESO LINDUNG 24 Jam\nDobrowolny LINDUNG Kendiri w sektorach nieobjętych obowiązkiem',
+        not_allowed:
+          'Obowiązkowy SOCSO lub LINDUNG Kendiri (rozlicz w SOCSO i EIS)\nPrywatne ubezpieczenia od nieszczęśliwych wypadków',
       },
       sspn: {
         title: 'Oszczędności SSPN',
         info: 'Wpłaty netto na SSPN na edukację dziecka: wpłaty w roku minus wypłaty. Wypłaty na wyższą edukację dziecka się nie liczą. Odlicza tylko wpłacający.',
         examples: 'Zestawienie SSPN',
+        allowed:
+          'Roczne wpłaty netto na konto SSPN dla dziecka\nWypłaty na studia wyższe nie są potrącane',
+        not_allowed:
+          'Środki wypłacone na cele niezwiązane z edukacją\nOdliczenie, gdy nie jesteś wpłacającym na konto',
       },
       medical_serious: {
         title: 'Poważna choroba',
         info: 'Leczenie poważnej choroby u Ciebie, małżonka lub dziecka, z zaświadczeniem lekarza. Ulgi medyczne dzielą jeden limit.',
         examples: 'Rak · Choroba serca · Niewydolność nerek · Udar',
+        allowed:
+          'Poważne choroby potwierdzone przez lekarza (rak, serce, nerki, udar)\nHospitalizacja, operacje i leki specjalistyczne (dla siebie, małżonka, dziecka)',
+        not_allowed:
+          'Rutynowe wizyty przy lekkich dolegliwościach\nWitaminy, suplementy i chirurgia plastyczna\nKwoty już zwrócone przez ubezpieczyciela lub pracodawcę',
       },
       fertility: {
         title: 'Leczenie niepłodności',
         info: 'Leczenie niepłodności dla Ciebie lub małżonka. Dzieli limit medyczny.',
         examples: 'IVF · IUI · Konsultacje',
+        allowed:
+          'IVF, IUI i konsultacje ze specjalistą od niepłodności\nLeczenie dla Ciebie lub małżonka (tylko małżeństwa)',
+        not_allowed:
+          'Leczenie, jeśli nie jesteś w związku małżeńskim\nNieudowodnione suplementy lub środki niemedyczne\nZwrócone koszty leczenia',
       },
       vaccination: {
         title: 'Szczepienia',
         info: 'Szczepionki zarejestrowane w NPRA dla Ciebie, małżonka lub dziecka. Dzieli limit medyczny.',
         examples: 'Grypa · HPV · Wirusowe zapalenie wątroby · Pneumokoki',
+        allowed:
+          'Szczepionki zarejestrowane w NPRA (grypa, HPV, WZW, pneumokoki)\nSzczepienia dla Ciebie, małżonka lub dziecka',
+        not_allowed:
+          'Niezarejestrowane szczepionki i zastrzyki inne niż szczepienia\nSzczepienia dla rodziców (użyj pozycji Badania rodziców)',
       },
       dental: {
         title: 'Stomatologia',
         info: 'Badania i leczenie zębów u zarejestrowanego dentysty dla Ciebie, małżonka lub dziecka. Dzieli limit medyczny.',
         examples: 'Przegląd · Skaling · Plomby · Aparat',
+        allowed:
+          'Przeglądy stomatologiczne, skaling i polerowanie\nPlomby, ekstrakcje, leczenie kanałowe, protezy i aparaty u zarejestrowanego dentysty',
+        not_allowed:
+          'Szczoteczki, pasty do zębów lub domowe zestawy dentystyczne\nKwoty zwrócone przez ubezpieczenie lub pracodawcę',
       },
       checkup: {
         title: 'Badania kontrolne i zdrowie psychiczne',
         info: 'Pełne badania kontrolne, badania przesiewowe, urządzenia do samodzielnych testów i konsultacje w sprawie zdrowia psychicznego. Dzieli limit medyczny.',
         examples: 'Badania profilaktyczne · Badanie krwi · Zestaw do testu · Poradnictwo',
+        allowed:
+          'Pełne badania kontrolne oraz badania krwi i przesiewowe\nTesty do samodzielnego wykonania i konsultacje zdrowia psychicznego u licencjonowanych specjalistów',
+        not_allowed:
+          'Pojedyncze wizyty w przychodni przy lekkim przeziębieniu\nNiecertyfikowany life coaching i pakiety spa',
       },
       learning_disability: {
         title: 'Trudności w uczeniu się (dziecko)',
         info: 'Diagnoza, wczesna interwencja i rehabilitacja w Malezji dla dziecka w wieku do 18 lat. Dzieli limit medyczny.',
         examples: 'Autyzm · ADHD · Logopedia · Terapia zajęciowa',
+        allowed:
+          'Ocena i diagnoza w Malezji dla dziecka do 18. roku życia\nWczesna interwencja i terapia (logopedia, terapia zajęciowa, autyzm, ADHD)',
+        not_allowed:
+          'Usługi poza Malezją lub dla dzieci powyżej 18. roku życia\nZwykłe czesne szkolne i niecertyfikowane korepetycje',
       },
       postnatal: {
         title: 'Opieka poporodowa',
         info: 'Opieka poporodowa w zarejestrowanym ośrodku lub u licencjonowanego usługodawcy. Dzieli limit medyczny.',
         examples: 'Ośrodek dla matek po porodzie · Opieka poporodowa',
+        allowed:
+          'Opieka poporodowa w zarejestrowanym ośrodku połogowym\nLicencjonowana domowa opieka poporodowa lub pielęgniarska',
+        not_allowed:
+          'Niezarejestrowane opiekunki i pomoce domowe\nUbranka dziecięce, mleko modyfikowane i zwykłe zakupy',
       },
       breastfeeding: {
         title: 'Sprzęt do karmienia piersią',
         info: 'Dla pracującej matki z dzieckiem w wieku do 2 lat: laktator, wkłady chłodzące, pojemniki na mleko i torba termiczna. Nie, jeśli rozliczacie się wspólnie na nazwisko męża.',
         examples: 'Laktator · Wkłady chłodzące · Woreczki na mleko · Torba termiczna',
+        allowed:
+          'Zestaw laktatora, wkłady chłodzące, woreczki na pokarm i torba termoizolacyjna\nPracujące mamy z dzieckiem do 2. roku życia (raz na 2 lata)',
+        not_allowed:
+          'Mleko modyfikowane, butelki, sterylizatory i odzież do karmienia\nWspólne rozliczenie na nazwisko męża',
       },
       breastfeeding_medical: {
         title: 'Sprzęt do karmienia piersią',
         info: 'Dla dziecka w wieku do 2 lat: laktator, wkłady chłodzące, pojemniki na mleko i torba termiczna. Liczy się co roku, w ramach limitu medycznego.',
         examples: 'Laktator · Wkłady chłodzące · Woreczki na mleko · Torba termiczna',
+        allowed:
+          'Zestaw laktatora, wkłady chłodzące, woreczki na pokarm i torba termoizolacyjna\nDla dziecka do 2. roku życia (wlicza się do limitu medycznego)',
+        not_allowed:
+          'Mleko modyfikowane, butelki, sterylizatory i odzież do karmienia\nOdliczenia dla dzieci powyżej 2. roku życia',
       },
       parents_medical: {
         title: 'Leczenie i opieka nad rodzicami',
         info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna w Malezji dla rodziców lub dziadków mieszkających tu, z zaświadczeniem lekarza.',
         examples: 'Leczenie · Opiekun · Stomatolog · Dom opieki',
+        allowed:
+          'Opieka medyczna, stomatologiczna i specjalnych potrzeb w Malezji (z zaświadczeniem lekarskim)\nZarejestrowany opiekun lub dom opieki dla rodziców albo dziadków',
+        not_allowed:
+          'Leczenie poza Malezją lub bez zaświadczenia lekarskiego\nOgólne koszty utrzymania, zapomogi i suplementy',
       },
       parents_medical_2027: {
         title: 'Leczenie i opieka nad rodzicami',
         info: 'Koszty leczenia, stomatologii, specjalnych potrzeb i opiekuna w Malezji dla rodziców lub dziadków mieszkających tu. Leczenie wymaga zaświadczenia lekarza, koszty opiekuna nie.',
         examples: 'Leczenie · Opiekun · Stomatolog · Dom opieki',
+        allowed:
+          'Opieka medyczna, stomatologiczna i specjalna w Malezji (z zaświadczeniem lekarskim)\nKoszty opiekuna lub domu opieki z rachunkami (bez zaświadczenia lekarskiego)',
+        not_allowed:
+          'Leczenie lub opieka poza Malezją\nOgólne koszty utrzymania, zapomogi i suplementy',
       },
       parents_checkup: {
         title: 'Badania kontrolne i szczepienia rodziców',
         info: 'Pełne badania kontrolne i szczepienia dla Twoich rodziców. Dzielą limit na rodziców.',
         examples: 'Badanie profilaktyczne · Badanie krwi · Szczepionka na grypę',
+        allowed:
+          'Pełne badania kontrolne i badania krwi dla rodziców\nSzczepionki zarejestrowane w NPRA dla rodziców w Malezji',
+        not_allowed:
+          'Rutynowe wizyty przy lekkich dolegliwościach\nWitaminy, suplementy i okulary korekcyjne',
       },
       disability_equipment: {
         title: 'Sprzęt dla osób z niepełnosprawnością',
         info: 'Podstawowy sprzęt wspierający dla Ciebie, małżonka, dziecka lub rodzica z niepełnosprawnością, zarejestrowanych w JKM. Okulary się nie liczą.',
         examples: 'Wózek inwalidzki · Aparat słuchowy · Aparat do dializ',
+        allowed:
+          'Wózki inwalidzkie, aparaty słuchowe, protezy kończyn i dializatory\nDla zarejestrowanej jako OKU w JKM osoby: siebie, małżonka, dziecka lub rodzica',
+        not_allowed:
+          'Okulary, soczewki kontaktowe i zwykłe meble\nSprzęt dla osób niezarejestrowanych jako OKU w JKM',
       },
       education: {
         title: 'Opłaty za naukę (własne)',
         info: 'Twoje własne opłaty w uznanej placówce za kursy z prawa, księgowości, finansów islamskich, techniczne, zawodowe, naukowe lub technologiczne albo za magisterkę czy doktorat z dowolnej dziedziny.',
         examples: 'Studia · Magisterka · Doktorat · Kurs zawodowy',
+        allowed:
+          'Kierunki: prawo, rachunkowość, finanse islamskie, IT, zawodowe lub ścisłe\nDowolne studia magisterskie lub doktoranckie na uznanej uczelni (tylko dla siebie)',
+        not_allowed:
+          'Studia licencjackie na nieobjętych kierunkach (np. artystycznych)\nKursy dla małżonka lub dzieci\nKsiążki, laptopy i opłaty pokrywane przez pracodawcę',
       },
       education_2027: {
         title: 'Opłaty za naukę (własne)',
         info: 'Twoje własne opłaty za dowolny uznany kurs, od certyfikatu po doktorat, z dowolnej dziedziny.',
         examples: 'Certyfikat · Studia · Magisterka · Doktorat',
+        allowed:
+          'Dowolny uznany kurs od certyfikatu po doktorat na każdym kierunku\nWłasne czesne w uznanej placówce',
+        not_allowed:
+          'Nieuznawane placówki i zajęcia hobbystyczne\nKsiążki, laptopy, zakwaterowanie i opłaty pokrywane przez pracodawcę',
       },
       upskilling: {
         title: 'Kursy podnoszące kwalifikacje',
         info: 'Kursy podnoszące kwalifikacje uznane przez Department of Skills Development (JPK). Dzielą limit na naukę.',
         examples: 'Kurs JPK · Certyfikacja · Warsztaty',
+        allowed:
+          'Kursy podnoszenia kwalifikacji i rozwoju osobistego uznane przez JPK\nOficjalne opłaty za kursy i warsztaty dla siebie',
+        not_allowed:
+          'Nieakredytowane nagrania wideo i warsztaty hobbystyczne\nKursy sponsorowane lub zwracane przez pracodawcę',
       },
       education_tvet: {
         title: 'Programy TVET',
         info: 'Uznane programy TVET dla Ciebie lub małżonka. Dzieli limit na naukę.',
         examples: 'Certyfikat zawodowy · Kurs techniczny',
+        allowed:
+          'Uznane programy zawodowe i techniczne TVET\nKwalifikujące się kursy dla Ciebie lub małżonka',
+        not_allowed:
+          'Nieuznawane warsztaty i kursy dla dzieci\nNarzędzia, dojazdy i opłaty zwracane przez pracodawcę',
       },
       education_course: {
         title: 'Kursy i korepetycje dla dzieci',
         info: 'Kursy, szkolenia lub zajęcia niezwiązane z Twoją pracą, dla Ciebie lub małżonka, albo zajęcia czy korepetycje dziecka z STEM, sztuki, języków lub religii. Dzieli limit na naukę.',
         examples: 'Krótki kurs · Lekcje języka · Zajęcia z programowania · Korepetycje',
+        allowed:
+          'Kursy i zajęcia niezwiązane z pracą dla Ciebie lub małżonka\nZajęcia STEM, artystyczne, językowe, religijne i korepetycje dziecka',
+        not_allowed:
+          'Zwykłe czesne szkolne (dla TASKA/TADIKA użyj ulgi na opiekę nad dzieckiem)\nSzkolenia opłacane przez pracodawcę i prywatne lekcje bez rachunku',
       },
       lifestyle: {
         title: 'Styl życia',
         info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, rachunki za internet na Twoje nazwisko i kursy rozwoju osobistego, w których uczestniczysz.',
         examples: 'Książki · Telefon i komputer · Internet · Kursy',
+        allowed:
+          'Książki, e-booki, czasopisma naukowe, magazyny i gazety\nOsobisty telefon, komputer lub tablet\nRachunek za internet na Twoje nazwisko i kursy rozwoju osobistego',
+        not_allowed:
+          'Urządzenia używane w firmie\nAplikacje streamingowe (Netflix, Spotify) i gry\nAkcesoria, naprawy lub rozszerzone gwarancje',
       },
       lifestyle_2027: {
         title: 'Styl życia',
         info: 'Dla Ciebie, małżonka lub dziecka: książki i czasopisma, komputer, smartfon lub tablet nieużywane w firmie, internet i subskrypcje aplikacji AI na Twoje nazwisko, adopcja zwierzaka z licencjonowanego schroniska oraz szczepienia i sterylizacja zwierzaka u weterynarza.',
         examples: 'Książki · Telefon i komputer · Internet · Aplikacje AI · Zwierzaki',
+        allowed:
+          'Książki, osobisty telefon, komputer lub tablet oraz domowy internet\nSubskrypcje aplikacji AI na Twoje nazwisko\nAdopcja zwierzęcia z licencjonowanego schroniska, szczepienia weterynaryjne i kastracja/sterylizacja',
+        not_allowed:
+          'Sprzęt firmowy, akcesoria i naprawy\nSubskrypcje streamingowe i rozrywkowe\nKarma, pielęgnacja, zabawki i zakup zwierząt od hodowców',
       },
       sports: {
         title: 'Sport',
         info: 'Sprzęt sportowy, wynajem kortów lub obiektów, opłaty startowe w licencjonowanych zawodach, karnety na siłownię i treningi, dla Ciebie i rodziny.',
         examples: 'Siłownia · Wynajem kortu · Sprzęt · Opłata startowa',
+        allowed:
+          'Sprzęt sportowy, karnety na siłownię i treningi sportowe\nWynajem kortów lub obiektów sportowych\nOpłaty startowe w licencjonowanych zawodach (Ty i rodzina)',
+        not_allowed:
+          'Odzież sportowa, stroje kąpielowe lub codzienne trampki\nRowery dwukołowe z napędem (e-bike)\nNielicencjonowane biegi towarzyskie lub imprezy',
       },
       sports_shoes: {
         title: 'Obuwie sportowe',
         info: 'Obuwie sportowe dla Ciebie lub rodziny. Dzieli limit na sport.',
         examples: 'Buty do biegania · Buty halowe',
+        allowed:
+          'Buty do biegania, na kort i specjalistyczne obuwie sportowe\nDla Ciebie, małżonka lub dziecka',
+        not_allowed:
+          'Codzienne sneakersy, buty skórzane i sandały\nSkarpety, wkładki i obuwie niesportowe',
       },
       tourism: {
         title: 'Turystyka krajowa',
         info: 'Bilety wstępu do atrakcji w Malezji (muzea, parki rozrywki, zoo, parki narodowe) oraz programy kulturalne i artystyczne. Hotele i wycieczki zorganizowane się nie liczą.',
         examples: 'Muzeum · Park rozrywki · Zoo · Park narodowy',
+        allowed:
+          'Bilety wstępu do atrakcji w Malezji (muzea, zoo, parki rozrywki)\nParki narodowe oraz lokalne wydarzenia kulturalne i artystyczne',
+        not_allowed:
+          'Hotele, kurorty, loty i paliwo\nJedzenie, pamiątki i wycieczki zorganizowane\nAtrakcje za granicą',
       },
       childcare: {
         title: 'Opłaty za opiekę nad dzieckiem',
         info: 'Opłaty w zarejestrowanym TASKA lub TADIKA dla dziecka w wieku do 6 lat albo w zarejestrowanym żłobku lub świetlicy dla dziecka w wieku do 12 lat. Przy osobnych zeznaniach odlicza tylko jedno z Was.',
         examples: 'TASKA · TADIKA · Żłobek · Świetlica',
+        allowed:
+          'Opłaty za zarejestrowane placówki TASKA lub TADIKA (dziecko do 6 lat)\nOpłaty za zarejestrowaną świetlicę lub żłobek (dziecko do 12 lat)',
+        not_allowed:
+          'Niezarejestrowane opiekunki, nianie i pomoce domowe\nCzesne w szkole podstawowej, mundurki i dojazdy\nOdliczanie przez oboje rodziców przy rozliczeniu osobnym',
       },
       sustainability: {
         title: 'Ładowanie EV i zielony dom',
         info: 'Zakup, instalacja lub wynajem ładowarki EV albo subskrypcja ładowania EV do własnego samochodu; kompostownik lub młynek do resztek jedzenia; oraz kamera w domu. Nie do użytku firmowego.',
         examples: 'Ładowarka EV · Abonament na ładowanie · Kompostownik · Kamera w domu',
+        allowed:
+          'Zakup, montaż, wynajem lub abonament osobistej ładowarki EV\nDomowy kompostownik odpadów spożywczych i domowy monitoring CCTV',
+        not_allowed:
+          'Komercyjne lub firmowe ładowarki EV i CCTV\nPanele słoneczne, klimatyzatory i zwykły sprzęt AGD',
       },
       home_loan_interest: {
         title: 'Odsetki od kredytu na pierwsze mieszkanie',
         info: 'Dla obywateli Malezji: odsetki od kredytu na pierwsze mieszkanie, kupione na podstawie umowy podpisanej w latach 2025 do 2027. Nie, jeśli je wynajmujesz. Użyj zestawienia kredytu z banku.',
         examples: 'Zestawienie kredytu',
+        allowed:
+          'Odsetki od kredytu na pierwsze mieszkanie (SPA podpisana w 2025-2027)\n3 kolejne lata od pierwszego roku płacenia odsetek',
+        not_allowed:
+          'Spłata kapitału, opłata skarbowa lub koszty prawne\nDrugie mieszkania lub nieruchomość wynajmowana dla dochodu',
       },
       business_income: {
         title: 'Przychód z firmy',
         info: 'Ile w tym roku zarobiła Twoja firma lub praca freelance.',
         examples: 'Sprzedaż · Płatności od klientów · Prowizje',
+        allowed:
+          'Sprzedaż, faktury freelancerskie, konsulting i prowizje\nCały przychód brutto firmy uzyskany w ciągu roku',
+        not_allowed:
+          'Wynagrodzenie z etatu (wpisz w sekcji Dochody i zapłacony podatek)\nPrywatne przelewy, pożyczki i dokapitalizowanie',
       },
       business_expense: {
         title: 'Koszty firmy',
         info: 'Koszty ponoszone w całości i wyłącznie na firmę. Wydatki prywatne i kapitałowe się nie liczą.',
         examples: 'Materiały · Oprogramowanie · Reklamy · Kurier',
+        allowed:
+          'Koszty poniesione w całości i wyłącznie na cele działalności\nOprogramowanie, materiały, reklama, kurierzy i miejsce pracy',
+        not_allowed:
+          'Wydatki osobiste lub domowe\nŚrodki trwałe (rozlicz jako amortyzację kapitałową) oraz grzywny',
       },
       rental_income: {
         title: 'Przychód z wynajmu',
         info: 'Czynsz otrzymany w tym roku.',
         examples: 'Miesięczny czynsz',
+        allowed:
+          'Miesięczny czynsz i czynsz pobrany z góry w tym roku\nPrzychody z najmu krótkoterminowego nieruchomości',
+        not_allowed: 'Zwrotne kaucje i depozyty za media\nWpływy ze sprzedaży nieruchomości',
       },
       rental_expense: {
         title: 'Koszty wynajmu',
         info: 'Podatek lokalny, quit rent, ubezpieczenie od ognia, odsetki od kredytu, naprawy i koszty poboru czynszu. Koszty pierwszego wynajęcia i remonty się nie liczą.',
         examples: 'Podatek lokalny · Quit rent · Ubezpieczenie · Naprawy',
+        allowed:
+          'Podatek lokalny, quit rent, ubezpieczenie od ognia i odsetki od kredytu\nNaprawy, konserwacja i koszty ściągania czynszu',
+        not_allowed:
+          'Remonty ulepszające, modernizacje i zakup nowych mebli\nPierwsza prowizja pośrednika i koszty prawne pozyskania pierwszego najemcy',
       },
       donations: {
         title: 'Darowizny na rzecz zatwierdzonych organizacji',
         info: 'Darowizny na zatwierdzone organizacje charytatywne, zatwierdzone projekty sportowe lub krajowe oraz wakaf, z oficjalnym potwierdzeniem. Razem liczą się do 10% dochodu.',
         examples: 'Zatwierdzona organizacja charytatywna · Wakaf · Organizacja sportowa',
+        allowed:
+          'Darowizny pieniężne na organizacje zatwierdzone przez LHDN (pokwitowanie s44(6))\nZatwierdzone cele sportowe, projekty krajowe i wakaf (do 10% dochodu)',
+        not_allowed:
+          'Zbiórki społecznościowe, nieformalne zrzutki i niezatwierdzone organizacje\nDarowizny rzeczowe (odzież, żywność) oraz wpłaty bez oficjalnego pokwitowania',
       },
       donations_government: {
         title: 'Darowizny dla państwa',
         info: 'Darowizny pieniężne na rzecz rządu federalnego, stanowego lub władz lokalnych, z oficjalnym potwierdzeniem. Liczą się w całości.',
         examples: 'Fundusz państwowy · Fundusz stanowy · Rada lokalna',
+        allowed:
+          'Darowizny pieniężne na rzecz rządu federalnego lub stanowego\nDarowizny pieniężne dla władz lokalnych z oficjalnym pokwitowaniem',
+        not_allowed:
+          'Podatki, mandaty, rachunki komunalne i opłaty ustawowe\nDarowizny na partie polityczne i wpłaty bez pokwitowania',
       },
       zakat: {
         title: 'Zakat i fitrah',
         info: 'Zakat i fitrah zapłacone w tym roku pomniejszają sam podatek, do jego wysokości.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat i fitrah wpłacone do oficjalnej instytucji religijnej\nObniża należny podatek w stosunku 1:1',
+        not_allowed:
+          'Nieformalna jałmużna (sadaqah) bez oficjalnego pokwitowania zakat\nZwrot przekraczający faktycznie należny podatek',
       },
       sg_earned_income: {
         title: 'Dochód z pracy',
         info: 'Automatyczna ulga od dochodu z pracy (zatrudnienie lub działalność), zależna od wieku i niepełnosprawności. Ograniczona do Twojego dochodu z pracy.',
+        allowed:
+          'Rezydenci podatkowi Singapuru z dochodem z pracy lub działalności\nWyższy próg dla wieku 55+, 60+ lub niepełnosprawności (do wysokości dochodu zarobkowego)',
+        not_allowed:
+          'Nierezydenci i wyłącznie dochód pasywny (najem, odsetki)\nKwoty przekraczające rzeczywisty dochód zarobkowy netto',
       },
       sg_spouse: {
         title: 'Małżonek',
         info: 'Za utrzymywanie prawnie poślubionego małżonka, którego roczny dochód nie przekroczył S$8,000.',
+        allowed:
+          'Prawny małżonek mieszkający z Tobą lub będący na Twoim utrzymaniu\nDochód małżonka z poprzedniego roku do S$ 8 000',
+        not_allowed:
+          'Małżonek zarabiający powyżej S$ 8 000, łącznie z dochodami zagranicznymi\nRozwiedzeni małżonkowie, nawet jeśli płacisz alimenty',
       },
       sg_spouse_disabled: {
         title: 'Małżonek (niepełnosprawność)',
         info: 'Za utrzymywanie małżonka z niepełnosprawnością fizyczną lub psychiczną. Nie obowiązuje limit dochodu.',
+        allowed:
+          'Prawny małżonek z niepełnosprawnością fizyczną lub psychiczną\nBrak limitu dochodu małżonka',
+        not_allowed:
+          'Rozwiedzeni małżonkowie lub partnerzy bez ślubu\nRównoczesne ubieganie się o zwykłą ulgę Spouse Relief',
       },
       sg_children: {
         title: 'Dzieci kwalifikujące się i z niepełnosprawnością',
         info: 'S$4,000 na kwalifikujące się dziecko (stanu wolnego, poniżej 16 lat lub uczące się w pełnym wymiarze, dochód S$8,000 lub mniejszy) i S$7,500 na dziecko z niepełnosprawnością. Można dzielić z małżonkiem.',
+        allowed:
+          'Dziecko niebędące w związku małżeńskim, poniżej 16 lat lub uczące się stacjonarnie (dochód ≤ S$ 8 000)\nDziecko z niepełnosprawnością, niebędące w związku małżeńskim: S$ 7 500, bez limitu wieku i dochodu',
+        not_allowed:
+          'Dzieci w związku małżeńskim lub uprawnione dziecko zarabiające powyżej S$ 8 000\nPowyżej S$ 50 000 na dziecko łącznie z WMCR',
       },
       sg_wmcr: {
         title: 'Ulga na dziecko dla pracującej matki',
         info: 'Stała kwota ulgi dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych od 1 sty 2024: S$8,000 (1.), S$10,000 (2.) i S$12,000 (3.+). Łączna ulga WMCR ma limit 100% Twojego dochodu z pracy, a QCR/HCR razem z WMCR ma limit S$50,000 na dziecko.',
+        allowed:
+          'Zamężne, rozwiedzione lub owdowiałe pracujące mamy\nStałe S$ 8 tys. / S$ 10 tys. / S$ 12 tys. za dzieci z obywatelstwem Singapuru urodzone od 2024 r.',
+        not_allowed:
+          'Samotne matki (panny), ojcowie i dzieci bez obywatelstwa Singapuru\nWyłącznie dochód pasywny bez dochodu zarobkowego',
       },
       sg_wmcr_percent: {
         title: 'Ulga na dziecko dla pracującej matki',
         info: 'Procent Twojego dochodu z pracy dla dzieci z obywatelstwem Singapuru urodzonych lub adoptowanych przed 1 sty 2024: 15% (1.), 20% (2.), 25% (3.+), do 100% łącznie i S$50,000 na dziecko wraz z QCR/HCR. Dodaj dochód, aby to obliczyć.',
+        allowed:
+          'Zamężne, rozwiedzione lub owdowiałe pracujące mamy\n15% / 20% / 25% dochodu zarobkowego za dzieci z obywatelstwem Singapuru urodzone przed 2024 r.',
+        not_allowed:
+          'Samotne matki (panny), ojcowie i dzieci bez obywatelstwa Singapuru\nŁączna ulga WMCR powyżej 100% dochodu zarobkowego',
       },
       sg_wmcr_mixed: {
         title: 'Ulga na dziecko dla pracującej matki',
         info: 'Łączy ulgę procentową (15% / 20% / 25% dochodu z pracy) dla dzieci z obywatelstwem Singapuru urodzonych przed 2024 ze stałą kwotą (S$8,000 / S$10,000 / S$12,000) dla urodzonych od 2024. Limit to 100% dochodu z pracy łącznie oraz S$50,000 na dziecko z QCR/HCR.',
+        allowed:
+          'Pracujące mamy z dziećmi z obywatelstwem Singapuru urodzonymi przed 2024 r. i od 2024 r.\nŁączy progi procentowe (przed 2024 r.) i kwotowe (od 2024 r.)',
+        not_allowed:
+          'Samotne matki (panny), ojcowie i dzieci bez obywatelstwa Singapuru\nPrzekroczenie 100% dochodu zarobkowego lub S$ 50 tys. na dziecko łącznie z QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Dziadek lub babcia jako opiekun',
         info: 'S$3,000 dla pracujących matek, których rodzic, dziadek, teść lub dziadek małżonka w Singapurze opiekuje się dzieckiem z obywatelstwem Singapuru w wieku 12 lat lub młodszym (lub z niepełnosprawnością) i zarobił S$8,000 lub mniej.',
+        allowed:
+          'Pracująca mama, której rodzic lub dziadek w Singapurze opiekuje się dzieckiem\nDziecko z obywatelstwem Singapuru do 12 lat (lub z niepełnosprawnością); dochód opiekuna ≤ S$ 8 000',
+        not_allowed:
+          'Opiekun mieszkający za granicą lub zarabiający powyżej S$ 8 000\nOdliczenie za więcej niż jednego opiekuna lub dziecko bez obywatelstwa Singapuru',
       },
       sg_parents: {
         title: 'Ulga na rodziców',
         info: 'Za utrzymywanie do 2 uprawnionych rodziców, teściów, dziadków lub dziadków małżonka mieszkających w Singapurze (S$9,000 / S$5,500, lub S$14,000 / S$10,000 przy niepełnosprawności).',
+        allowed:
+          'Do 2 rodziców lub dziadków mieszkających w Singapurze\nWiek 55+ i dochód do S$ 8 000 lub niepełnosprawność (bez limitu wieku i dochodu)\nMieszkają z Tobą lub wydatki na nich wynoszą S$ 2 000+',
+        not_allowed:
+          'Więcej niż 2 osoby na utrzymaniu lub rodzice mieszkający za granicą\nWspólne ubieganie się o tego samego rodzica bez ustalenia podziału',
       },
       sg_disabled_siblings: {
         title: 'Ulga na rodzeństwo (niepełnosprawność)',
         info: 'S$5,500 za każde rodzeństwo lub szwagra/szwagierkę z niepełnosprawnością fizyczną lub umysłową mieszkających w Singapurze na Twoim utrzymaniu. Jeśli nie mieszkają z Tobą, musisz wydać co najmniej S$2,000 na ich utrzymanie.',
+        allowed:
+          'Utrzymywanie niepełnosprawnego rodzeństwa lub szwagra/szwagierki w Singapurze\nWydatki co najmniej S$ 2 000, jeśli nie mieszkacie razem',
+        not_allowed:
+          'Rodzeństwo mieszkające poza Singapurem\nRodzeństwo, na które ktoś inny już ubiega się o inną ulgę',
       },
       sg_nsman: {
         title: 'Ulga NSman',
         info: 'Przyznawana automatycznie przez IRAS na podstawie rejestrów MINDEF, SPF lub SCDF: od S$1,500 do S$5,000 dla samego NSman lub S$750 dla żony albo rodzica NSman (obowiązuje wyższa kwota).',
+        allowed:
+          'Przyznawane automatycznie z rejestrów MINDEF, SPF lub SCDF\nS$ 1 500-S$ 5 000 (dla siebie) lub S$ 750 (żona/rodzic z obywatelstwem Singapuru)',
+        not_allowed:
+          'Łączenie ulg NSman dla żony i rodzica (obowiązuje tylko wyższa)\nŻony lub rodzice bez obywatelstwa Singapuru',
       },
       sg_cpf_employee: {
         title: 'CPF (pracownik)',
         info: 'Obowiązkowe składki pracownika na CPF od wynagrodzeń zwykłych i dodatkowych do ustawowego pułapu wynagrodzeń CPF (S$102,000 rocznie). Uwzględniane automatycznie, jeśli pracodawca jest w AIS.',
         examples: 'IR8A · Zestawienie CPF · Paski wypłat',
+        allowed:
+          'Obowiązkowe składki CPF pracownika od wynagrodzenia zwykłego i dodatkowego\nDo rocznego pułapu wynagrodzenia S$ 102 000 (uwzględniane automatycznie w AIS)',
+        not_allowed:
+          'Składki CPF opłacane przez pracodawcę\nDobrowolne dopłaty do CPF (rozlicz jako dopłatę gotówkową do CPF)',
       },
       sg_cpf_self_employed: {
         title: 'CPF i MediSave (samozatrudniony)',
         info: 'Pełna ulga od obowiązkowych składek MediSave oraz dobrowolnych składek CPF do najniższej z kwot: rzeczywistych składek, 37% Net Trade Income lub S$37,740.',
         examples: 'Zestawienie CPF · Wpłata MediSave',
+        allowed:
+          'Obowiązkowe składki MediSave\nDobrowolne składki CPF do 37% dochodu netto z działalności (maks. S$ 37 740)',
+        not_allowed:
+          'Składki CPF powyżej rocznego limitu S$ 37 740\nSkładki opłacone za inną osobę',
       },
       sg_cpf_topup_self: {
         title: 'Dopłata gotówkowa CPF (własna)',
         info: 'Dopłaty gotówkowe na własne konto Special, Retirement lub MediSave do 31 grudnia, maksymalnie S$8,000. Dopłaty z dopasowaniem MRSS lub MMSS nie kwalifikują się.',
         examples: 'Dopłata RSTU · Dopłata MediSave',
+        allowed:
+          'Dopłaty gotówkowe na własne konto Special, Retirement lub MediSave\nWpłacone do 31 grudnia (do S$ 8 000)',
+        not_allowed:
+          'Dopłaty objęte dopłatą państwową MRSS lub MMSS\nTransfery między kontami CPF i dopłaty ponad Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Dopłata gotówkowa CPF (rodzina)',
         info: 'Dopłaty gotówkowe dla rodziców, dziadków, teściów, dziadków małżonka, małżonka lub rodzeństwa do 31 grudnia, maksymalnie S$8,000. Dochód małżonka lub rodzeństwa musi wynosić S$8,000 lub mniej (chyba że ma niepełnosprawność). Dopłaty z dopasowaniem MRSS/MMSS nie kwalifikują się.',
         examples: 'Dopłata RA rodziców · Rodzinna dopłata MediSave',
+        allowed:
+          'Dopłaty gotówkowe na konta rodziców, dziadków, małżonka lub rodzeństwa do 31 grudnia\nDochód małżonka lub rodzeństwa ≤ S$ 8 000 (chyba że ma niepełnosprawność)',
+        not_allowed:
+          'Dopłaty objęte dopłatą państwową MRSS lub MMSS\nDopłaty na konta CPF dzieci lub pracującego małżonka z dochodem powyżej S$ 8 000',
       },
       sg_srs: {
         title: 'Wpłaty na SRS',
         info: 'Dobrowolne wpłaty na konto Supplementary Retirement Scheme (DBS, OCBC lub UOB) dokonane do 31 grudnia. Limit S$15,300 dla obywateli i PR lub S$35,700 dla cudzoziemców.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Dobrowolne wpłaty na Twoje konto SRS w DBS, OCBC lub UOB\nWpłacone do 31 grudnia (S$ 15 300 obywatel/PR; S$ 35 700 obcokrajowiec)',
+        not_allowed:
+          'Wpłaty dokonane po 31 grudnia\nInwestycje kupione w ramach SRS (liczy się tylko wpłata gotówkowa)',
       },
       sg_life_insurance: {
         title: 'Ubezpieczenie na życie',
         info: 'Składki opłacone na własną polisę na życie lub polisę małżonka, wyłącznie jeśli Twój obowiązkowy CPF pracowniczy lub samozatrudnionego wynosi poniżej S$5,000. Limit to najniższa z kwot: S$5,000 minus CPF, 7% sumy ubezpieczenia lub zapłacone składki.',
         examples: 'Terminowe na życie · Całożyciowe',
+        allowed:
+          'Składki na ubezpieczenie na życie dla siebie lub małżonka\nTylko gdy obowiązkowe składki CPF wynoszą poniżej S$ 5 000',
+        not_allowed:
+          'Osoby z obowiązkowymi składkami CPF od S$ 5 000\nPolisy na dziecko lub ochrona wyłącznie medyczna albo podróżna',
       },
       sg_employment_expense: {
         title: 'Koszty zatrudnienia',
         info: 'Niezwrócone wydatki poniesione wyłącznie i w całości w związku z pracą, takie jak obowiązkowe składki na organizacje zawodowe lub dodatkowe opłaty za media przy wymaganym home office. Składki związkowe się nie kwalifikują.',
         examples: 'Składka zawodowa · Media przy pracy zdalnej',
+        allowed:
+          'Niezwrócone koszty poniesione w całości i wyłącznie na pracę\nObowiązkowe składki izb zawodowych i dodatkowe media przy pracy zdalnej',
+        not_allowed:
+          'Dojazdy, posiłki, odzież robocza lub składki związkowe\nLaptopy, telefony lub inny sprzęt oraz zwrócone koszty',
       },
       sg_rental_expense: {
         title: 'Koszty wynajmu',
         info: 'Odlicz 15% zryczałtowanych kosztów najmu IRAS plus rzeczywiste odsetki od kredytu hipotecznego albo rzeczywiste dopuszczalne koszty (podatek od nieruchomości, ubezpieczenie od ognia, naprawy, prowizje agencji i odsetki od kredytu hipotecznego).',
         examples: 'Odsetki hipoteczne · Podatek od nieruchomości · Naprawy · Prowizja agencji',
+        allowed:
+          'Ryczałtowe koszty IRAS 15% plus faktyczne odsetki hipoteczne\nLub faktyczny podatek od nieruchomości, ubezpieczenie od ognia, naprawy, prowizje i odsetki',
+        not_allowed:
+          'Początkowy remont, meble i koszty pozyskania pierwszego najemcy\nUlepszenia kapitałowe i wydatki w czasie zamieszkiwania w lokalu',
       },
       sg_donations: {
         title: 'Darowizny (odliczenie 250%)',
         info: 'Darowizny pieniężne na zatwierdzone Institutions of a Public Character (IPC) lub rząd Singapuru dają odliczenie podatkowe 250% (2,5x darowizny) i nie wliczają się do limitu ulg S$80,000. Nadwyżka przechodzi na kolejne lata do 5 lat.',
         examples: 'Zatwierdzone IPC · Community Chest · Zweryfikowana fundacja',
+        allowed:
+          'Darowizny pieniężne na zatwierdzone organizacje IPC lub rząd Singapuru\nOdliczenie 250% poza limitem ulg S$ 80 000',
+        not_allowed:
+          'Zagraniczne fundacje i zbiórki bez statusu IPC\nDarowizny ze świadczeniem wzajemnym (np. bilety na koncert, loterie)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Dostępne saldo Parenthood Tax Rebate (PTR) z myTax Portal (S$5,000 na 1. dziecko, S$10,000 na 2., S$20,000 na 3.+). Obniża podatek dolar za dolar; niewykorzystane saldo przechodzi dalej.',
         examples: 'Saldo PTR w myTax Portal',
+        allowed:
+          'Dostępne saldo ulgi PTR (Parenthood Tax Rebate) w myTax Portal\nS$ 5 tys. (1.), S$ 10 tys. (2.), S$ 20 tys. (3.+) za dzieci z obywatelstwem Singapuru',
+        not_allowed:
+          'Dzieci bez obywatelstwa Singapuru\nZwrot w gotówce (niewykorzystane saldo przechodzi na kolejne lata)',
       },
     },
     more_reliefs: 'Więcej ulg ({{count}})',

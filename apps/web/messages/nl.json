@@ -1616,7 +1616,10 @@
       "disclaimer": "Alleen schattingen, volgens de LHDN-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.",
       "disclaimerSg": "Alleen schattingen, volgens de IRAS-regels zoals gepubliceerd. Belastingaftrek doet geen aangifte voor je en vervangt geen advies.",
       "filed": "Ingediend",
-      "filedOn": "Aangifte gedaan op {date}"
+      "filedOn": "Aangifte gedaan op {date}",
+      "whatCounts": "Wat telt mee",
+      "allowed": "Toegestaan",
+      "notAllowed": "Niet toegestaan"
     },
     "splits": {
       "emptyTitle": "Geen gedeelde rekeningen",

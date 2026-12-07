@@ -3573,6 +3573,14 @@ const ms = {
       adjustments: 'Derma & zakat',
       sg_adjustments: 'Derma & rebat',
     },
+    section_note: {
+      spending: 'Simpan resit. Ketik pelepasan untuk lihat apa yang dikira dan tidak.',
+      statements: 'Guna penyata tahunan atau slip gaji anda. Tiada resit diperlukan.',
+      business: 'Simpan invois dan resit; perbelanjaan peribadi dan modal tidak dikira.',
+      adjustments: 'Perlukan resit rasmi. Mengurangkan pendapatan bercukai atau cukai.',
+      sg_adjustments: 'Derma IPC diluluskan (potongan 250%) dan Rebat Cukai Keibubapaan.',
+      automatic: 'Digunakan daripada jawapan profil anda. Tiada apa perlu ditambah.',
+    },
     automatic_badge: 'Automatik',
     full_badge: 'Penuh',
     add: 'Tambah',
@@ -3616,6 +3624,9 @@ const ms = {
         'Boleh dituntut sekali setiap dua tahun. Langkau jika anda menuntutnya tahun lepas.',
       once_in_window: 'Sebahagian daripada ini hanya boleh dituntut sekali dalam beberapa tahun.',
       three_years: 'Selama tiga tahun berturut-turut dari tahun pertama anda membayar faedah.',
+      guide_title: 'Apa yang dikira',
+      allowed_label: 'Dibenarkan',
+      not_allowed_label: 'Tidak dibenarkan',
     },
     picker: {
       title: 'Tambah ke {{line}}',
@@ -3899,343 +3910,626 @@ const ms = {
       medical: {
         title: 'Perubatan',
         info: 'Pelepasan perubatan ini berkongsi satu had {{cap}}. Setiap satu juga mempunyai had sendiri di dalamnya.',
+        allowed:
+          'Rawatan penyakit serius & kesuburan (pasangan berkahwin)\nVaksin berdaftar NPRA & rawatan pergigian\nPemeriksaan penuh, kesihatan mental & masalah pembelajaran anak',
+        not_allowed:
+          'Prosedur kosmetik\nLawatan klinik biasa untuk selesema ringan\nSuplemen atau vitamin belian kaunter',
       },
       epf_life: {
         title: 'KWSP & insurans hayat',
         info: 'KWSP dan insurans hayat atau takaful berkongsi satu had {{cap}}, dengan had sendiri bagi setiap satu di dalamnya.',
+        allowed:
+          'Caruman KWSP wajib & sukarela\nPremium insurans hayat atau takaful keluarga\nTambahan KWSP sukarela di bawah had insurans hayat',
+        not_allowed:
+          'Caruman KWSP bahagian majikan\nPolisi perubatan sahaja atau pelaburan sahaja\nPremium yang dibayar untuk ibu bapa atau adik-beradik',
       },
       education: {
         title: 'Pendidikan',
         info: 'Yuran pendidikan dan kursus berkongsi satu had {{cap}}.',
+        allowed:
+          'Yuran pengajian tinggi & profesional diiktiraf (sendiri)\nKursus peningkatan kemahiran & TVET diiktiraf JPK\nKursus diluluskan (YA2027 menambah tuisyen anak)',
+        not_allowed:
+          'Institusi tidak diiktiraf atau kelab hobi\nBuku, komputer riba atau kos perjalanan peperiksaan\nYuran kursus yang dibayar balik oleh majikan',
       },
       sports: {
         title: 'Sukan',
         info: 'Perbelanjaan sukan berkongsi satu had {{cap}}.',
+        allowed:
+          'Peralatan sukan, keahlian gim & jurulatih\nSewaan gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)',
+        not_allowed:
+          'Pakaian sukan atau pakaian harian\nBasikal dua roda bermotor (e-bike)\nAcara sosial tanpa lesen',
       },
       parents: {
         title: 'Ibu bapa',
         info: 'Kos perubatan dan penjagaan ibu bapa anda berkongsi satu had {{cap}}. Pemeriksaan kesihatan dan vaksin dikira sehingga had tersendiri di dalamnya.',
+        allowed:
+          'Rawatan perubatan & pergigian di Malaysia untuk ibu bapa\nKos penjaga, rumah jagaan & keperluan khas\nPemeriksaan kesihatan lengkap & vaksin',
+        not_allowed:
+          'Rawatan atau penjagaan di luar Malaysia\nPerbelanjaan sara hidup harian atau wang saku\nVitamin, suplemen atau cermin mata',
       },
     },
     lines: {
       individual: {
         title: 'Individu',
         info: 'Setiap individu pemastautin mendapat ini. Tiada apa untuk dituntut.',
+        allowed:
+          'Pemastautin cukai Malaysia (182+ hari di Malaysia)\nDiberikan secara automatik sekali bagi setiap borang cukai',
+        not_allowed: 'Bukan pemastautin (dicukai kadar rata 30% tanpa pelepasan)',
       },
       disabled_self: {
         title: 'Individu kurang upaya',
         info: 'Untuk orang yang berdaftar sebagai OKU dengan JKM. Simpan kad OKU anda.',
+        allowed:
+          'Individu berdaftar sebagai OKU dengan JKM\nDituntut tambahan kepada pelepasan individu',
+        not_allowed: 'Keadaan tidak berdaftar tanpa kad OKU JKM',
       },
       spouse: {
         title: 'Pasangan',
         info: 'Untuk pasangan tanpa pendapatan, atau apabila anda memfailkan secara bersama. Tidak jika pasangan anda berpendapatan lebih RM4,000 di luar negara (kecuali pasangan anda OKU).',
+        allowed:
+          'Pasangan berkahwin sah tanpa pendapatan\nPasangan apabila memfailkan bawah taksiran bersama',
+        not_allowed:
+          'Pasangan berpendapatan lebih RM4,000 di luar negara (kecuali OKU)\nPasangan belum berkahwin, atau pasangan dengan pendapatan ditaksir berasingan',
       },
       alimony: {
         title: 'Nafkah kepada bekas isteri',
         info: 'Jumlah yang anda bayar di bawah perjanjian rasmi atau perintah mahkamah. Ia berkongsi had dengan pelepasan pasangan, jadi ia dikira hanya apabila anda tidak menuntut pelepasan itu.',
         examples: 'Perintah mahkamah · Perjanjian perceraian',
+        allowed:
+          'Bayaran kepada bekas isteri di bawah perintah mahkamah\nBayaran di bawah perjanjian perceraian rasmi',
+        not_allowed:
+          'Bayaran sukarela tanpa perjanjian rasmi\nMenuntut bersama dengan pelepasan pasangan',
       },
       disabled_spouse: {
         title: 'Pasangan kurang upaya',
         info: 'Tambahan kepada pelepasan pasangan, untuk pasangan yang berdaftar sebagai OKU dengan JKM.',
+        allowed:
+          'Pasangan berdaftar sebagai OKU dengan JKM\nDituntut tambahan kepada pelepasan pasangan',
+        not_allowed:
+          'Kecacatan tidak berdaftar tanpa kad OKU JKM\nMenuntut tanpa layak pelepasan pasangan',
       },
       children: {
         title: 'Anak',
         info: 'Jumlah bagi setiap anak, mengikut umur, pengajian dan kurang upaya. Setiap anak dituntut oleh seorang ibu atau bapa, atau separuh setiap seorang apabila ibu bapa yang bercerai berkongsi kos.',
+        allowed:
+          'Anak belum berkahwin berumur bawah 18 tahun\n18+ belajar sepenuh masa pra-U, diploma atau ijazah\nAnak OKU (sebarang umur, kadar lebih tinggi jika belajar)',
+        not_allowed:
+          'Anak sudah berkahwin atau berpendapatan melebihi pelepasan\nKedua-dua ibu bapa menuntut pelepasan penuh bagi anak yang sama',
       },
       epf: {
         title: 'KWSP',
         info: 'Caruman KWSP anda, wajib atau sukarela, daripada penyata KWSP atau Borang EA. Ia berkongsi had dengan insurans hayat.',
         examples: 'Borang EA · Penyata KWSP · i-Saraan',
+        allowed:
+          'Caruman KWSP pekerja wajib pada Borang EA anda\nCaruman KWSP sukarela (cth. i-Saraan, caruman sendiri)',
+        not_allowed: 'Caruman KWSP bahagian majikan\nCaruman yang dibayar bagi pihak orang lain',
       },
       life_insurance: {
         title: 'Insurans hayat & takaful',
         info: 'Premium insurans hayat atau takaful keluarga untuk diri anda, pasangan atau anak, dan tambahan KWSP secara sukarela melebihi had baris KWSP. Ia berkongsi had dengan KWSP.',
         examples: 'Polisi hayat · Takaful keluarga · Tambahan KWSP sukarela',
+        allowed:
+          'Premium insurans hayat atau takaful keluarga (sendiri, pasangan, anak)\nTambahan KWSP sukarela melebihi had baris KWSP',
+        not_allowed:
+          'Polisi insurans perubatan sahaja atau perjalanan\nPolisi untuk ibu bapa atau adik-beradik',
       },
       prs: {
         title: 'Skim persaraan swasta',
         info: 'Caruman kepada PRS atau anuiti tertunda yang diluluskan, daripada penyata tahunan penyedia anda.',
         examples: 'PRS · Anuiti tertunda',
+        allowed:
+          'Caruman ke Skim Persaraan Swasta (PRS) yang diluluskan\nPremium anuiti tertunda yang diluluskan',
+        not_allowed:
+          'Unit amanah, saham atau simpanan tetap\nPelan simpanan swasta yang tidak diluluskan',
       },
       edu_med_insurance: {
         title: 'Insurans pendidikan & perubatan',
         info: 'Premium insurans pendidikan atau perubatan untuk anda, pasangan atau anak. Insurans perjalanan tidak dikira.',
         examples: 'Kad perubatan · Polisi pendidikan',
+        allowed:
+          'Insurans perubatan & kesihatan (kad perubatan)\nInsurans pendidikan untuk anda, pasangan atau anak',
+        not_allowed:
+          'Insurans perjalanan, kenderaan, rumah atau kemalangan diri\nPolisi yang melindungi ibu bapa atau adik-beradik',
       },
       socso: {
         title: 'PERKESO & SIP',
         info: 'Caruman PERKESO dan EIS anda, pada Borang EA atau slip gaji.',
         examples: 'Borang EA · Slip gaji',
+        allowed: 'Caruman PERKESO (SOCSO) pekerja\nCaruman Sistem Insurans Pekerjaan (SIP / EIS)',
+        not_allowed:
+          'Caruman PERKESO atau SIP bahagian majikan\nPenalti lewat bayar atau potongan tidak berkaitan',
       },
       lindung: {
         title: 'PERKESO LINDUNG sukarela',
         info: 'Caruman kepada skim PERKESO LINDUNG sukarela, tambahan kepada PERKESO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Caruman sukarela PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri sukarela dalam sektor tidak wajib',
+        not_allowed:
+          'PERKESO wajib atau LINDUNG Kendiri (tuntut di bawah PERKESO & SIP)\nPolisi kemalangan diri swasta',
       },
       sspn: {
         title: 'Simpanan SSPN',
         info: 'Simpanan bersih dalam SSPN untuk pendidikan anak: deposit dalam tahun tolak pengeluaran. Pengeluaran untuk pengajian tinggi anak anda tidak dikira. Hanya penyimpan yang menuntut.',
         examples: 'Penyata SSPN',
+        allowed:
+          'Simpanan bersih tahunan ke dalam SSPN untuk anak anda\nPengeluaran untuk pengajian tinggi tidak ditolak',
+        not_allowed:
+          'Simpanan yang dikeluarkan untuk kegunaan bukan pendidikan\nMenuntut jika anda bukan penyimpan akaun tersebut',
       },
       medical_serious: {
         title: 'Penyakit serius',
         info: 'Rawatan penyakit serius untuk anda, pasangan atau anak, dengan perakuan doktor. Pelepasan perubatan berkongsi satu had.',
         examples: 'Kanser · Penyakit jantung · Kegagalan buah pinggang · Strok',
+        allowed:
+          'Penyakit serius diperakui doktor (kanser, jantung, buah pinggang, strok)\nKemasukan hospital, pembedahan & ubat pakar (sendiri, pasangan, anak)',
+        not_allowed:
+          'Lawatan klinik biasa untuk penyakit ringan\nVitamin, suplemen atau pembedahan kosmetik\nJumlah yang telah dibayar balik oleh insurans atau majikan',
       },
       fertility: {
         title: 'Rawatan kesuburan',
         info: 'Rawatan kesuburan untuk anda atau pasangan. Ia berkongsi had perubatan.',
         examples: 'IVF · IUI · Konsultasi',
+        allowed:
+          'IVF, IUI dan konsultasi pakar kesuburan\nRawatan untuk anda atau pasangan (pasangan berkahwin sahaja)',
+        not_allowed:
+          'Rawatan jika anda belum berkahwin\nSuplemen tidak terbukti atau remedi bukan perubatan\nKos perubatan yang diganti',
       },
       vaccination: {
         title: 'Vaksinasi',
         info: 'Vaksin berdaftar dengan NPRA untuk anda, pasangan atau anak. Ia berkongsi had perubatan.',
         examples: 'Selesema · HPV · Hepatitis · Pneumokokus',
+        allowed:
+          'Vaksin berdaftar NPRA (selesema, HPV, hepatitis, pneumokokus)\nVaksin untuk anda, pasangan atau anak',
+        not_allowed:
+          'Vaksin tidak berdaftar atau suntikan bukan vaksin\nVaksin untuk ibu bapa (guna Pemeriksaan & vaksin ibu bapa)',
       },
       dental: {
         title: 'Pergigian',
         info: 'Pemeriksaan dan rawatan pergigian oleh doktor gigi berdaftar untuk anda, pasangan atau anak. Ia berkongsi had perubatan.',
         examples: 'Pemeriksaan · Scaling · Tampalan · Pendakap gigi',
+        allowed:
+          'Pemeriksaan gigi, penskaleran & pemolisan\nTampalan, cabutan, rawatan akar, gigi palsu & pendakap oleh doktor gigi berdaftar',
+        not_allowed:
+          'Berus gigi, ubat gigi atau kit pergigian di rumah\nJumlah yang diganti oleh insurans atau majikan anda',
       },
       checkup: {
         title: 'Pemeriksaan & kesihatan mental',
         info: 'Pemeriksaan perubatan penuh, saringan penyakit, alat ujian kendiri dan konsultasi kesihatan mental. Ia berkongsi had perubatan.',
         examples: 'Saringan kesihatan · Ujian darah · Kit ujian kendiri · Kaunseling',
+        allowed:
+          'Pemeriksaan perubatan lengkap & ujian darah atau saringan penyakit\nKit ujian kendiri & konsultasi kesihatan mental dengan pakar berlesen',
+        not_allowed:
+          'Lawatan klinik biasa untuk demam atau selesema ringan\nBimbingan hidup tidak bertauliah atau pakej spa kesihatan',
       },
       learning_disability: {
         title: 'Masalah pembelajaran (anak)',
         info: 'Diagnosis, intervensi awal dan pemulihan di Malaysia untuk anak berumur 18 tahun ke bawah. Ia berkongsi had perubatan.',
         examples: 'Autisme · ADHD · Terapi pertuturan · Terapi cara kerja',
+        allowed:
+          'Penilaian & diagnosis di Malaysia untuk anak berumur 18 tahun ke bawah\nIntervensi awal & terapi (pertuturan, cara kerja, autisme, ADHD)',
+        not_allowed:
+          'Perkhidmatan di luar Malaysia atau untuk anak melebihi 18 tahun\nTuisyen sekolah biasa atau kelas bimbingan tidak bertauliah',
       },
       postnatal: {
         title: 'Penjagaan lepas bersalin',
         info: 'Penjagaan lepas bersalin di pusat berdaftar atau oleh penyedia berlesen. Ia berkongsi had perubatan.',
         examples: 'Pusat berpantang · Penjagaan lepas bersalin',
+        allowed:
+          'Penjagaan lepas bersalin di pusat berpantang berdaftar\nPenjagaan atau kejururawatan lepas bersalin di rumah berlesen',
+        not_allowed:
+          'Pengasuh atau pembantu rumah tidak berdaftar\nPakaian bayi, susu formula atau barangan runcit biasa',
       },
       breastfeeding: {
         title: 'Peralatan penyusuan',
         info: 'Untuk ibu bekerja dengan anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk. Tidak jika anda memfailkan secara bersama atas nama suami anda.',
         examples: 'Pam susu · Ice pack · Beg susu · Beg penyejuk',
+        allowed:
+          'Kit pam susu, ice pack, beg simpanan susu & beg penyejuk\nIbu bekerja dengan anak berumur 2 tahun ke bawah (sekali setiap 2 tahun)',
+        not_allowed:
+          'Susu formula, botol susu, pensteril atau pakaian menyusu\nMemfailkan taksiran bersama atas nama suami anda',
       },
       breastfeeding_medical: {
         title: 'Peralatan penyusuan',
         info: 'Untuk anak berumur 2 tahun ke bawah: pam susu, ice pack, bekas simpanan susu dan beg penyejuk. Dikira setiap tahun, dalam had perubatan.',
         examples: 'Pam susu · Ice pack · Beg susu · Beg penyejuk',
+        allowed:
+          'Kit pam susu, ice pack, beg simpanan susu & beg penyejuk\nUntuk anak berumur 2 tahun ke bawah (dikira dalam had perubatan)',
+        not_allowed:
+          'Susu formula, botol susu, pensteril atau pakaian menyusu\nTuntutan untuk anak berumur melebihi 2 tahun',
       },
       parents_medical: {
         title: 'Perubatan & penjagaan ibu bapa',
         info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini, dengan perakuan doktor.',
         examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+        allowed:
+          'Rawatan perubatan, pergigian & keperluan khas di Malaysia diperakui doktor\nPenjaga berdaftar atau rumah jagaan untuk ibu bapa atau datuk nenek',
+        not_allowed:
+          'Rawatan di luar Malaysia atau tanpa perakuan doktor\nKos sara hidup biasa, elaun atau suplemen',
       },
       parents_medical_2027: {
         title: 'Perubatan & penjagaan ibu bapa',
         info: 'Kos perubatan, pergigian, keperluan khas dan penjaga di Malaysia untuk ibu bapa atau datuk nenek yang tinggal di sini. Rawatan memerlukan perakuan doktor; kos penjaga tidak.',
         examples: 'Rawatan · Penjaga · Pergigian · Rumah jagaan',
+        allowed:
+          'Penjagaan perubatan, pergigian & keperluan khas di Malaysia (diperakui doktor)\nKos penjaga atau rumah jagaan dengan resit (surat doktor tidak diperlukan)',
+        not_allowed:
+          'Rawatan atau penjagaan di luar Malaysia\nBelanja sara hidup am, elaun atau suplemen',
       },
       parents_checkup: {
         title: 'Pemeriksaan & vaksin ibu bapa',
         info: 'Pemeriksaan kesihatan lengkap dan vaksin untuk ibu bapa anda. Ia berkongsi had ibu bapa.',
         examples: 'Saringan kesihatan · Ujian darah · Vaksin selesema',
+        allowed:
+          'Pemeriksaan kesihatan lengkap & saringan darah untuk ibu bapa\nVaksin berdaftar NPRA untuk ibu bapa di Malaysia',
+        not_allowed:
+          'Lawatan klinik biasa untuk penyakit ringan\nVitamin, suplemen atau cermin mata',
       },
       disability_equipment: {
         title: 'Peralatan kurang upaya',
         info: 'Peralatan sokongan asas untuk anda, pasangan, anak atau ibu bapa kurang upaya yang berdaftar dengan JKM. Cermin mata tidak dikira.',
         examples: 'Kerusi roda · Alat bantu pendengaran · Mesin dialisis',
+        allowed:
+          'Kerusi roda, alat bantu pendengaran, anggota palsu & mesin dialisis\nUntuk diri, pasangan, anak atau ibu bapa OKU berdaftar JKM',
+        not_allowed:
+          'Cermin mata, kanta lekap atau perabot biasa\nPeralatan untuk individu tidak berdaftar sebagai OKU dengan JKM',
       },
       education: {
         title: 'Yuran pendidikan (sendiri)',
         info: 'Yuran anda sendiri di institusi diiktiraf untuk kursus undang-undang, perakaunan, kewangan Islam, teknikal, vokasional, sains atau teknologi, atau Sarjana atau PhD dalam apa jua bidang.',
         examples: 'Ijazah · Sarjana · PhD · Kursus profesional',
+        allowed:
+          'Kursus undang-undang, perakaunan, kewangan Islam, teknologi, vokasional atau sains\nSebarang Sarjana atau PhD di institusi diiktiraf (sendiri sahaja)',
+        not_allowed:
+          'Ijazah sarjana muda dalam bidang tidak layak (cth. seni)\nKursus untuk pasangan atau anak anda\nBuku, komputer riba atau yuran dibayar majikan',
       },
       education_2027: {
         title: 'Yuran pendidikan (sendiri)',
         info: 'Yuran anda sendiri untuk mana-mana kursus diiktiraf, dari sijil hingga PhD, dalam apa jua bidang.',
         examples: 'Sijil · Ijazah · Sarjana · PhD',
+        allowed:
+          'Sebarang kursus diiktiraf dari sijil hingga PhD dalam apa jua bidang\nYuran pengajian anda sendiri di institusi diiktiraf',
+        not_allowed:
+          'Institusi tidak diiktiraf atau kelas hobi\nBuku, komputer riba, penginapan atau yuran dibayar majikan',
       },
       upskilling: {
         title: 'Kursus peningkatan kemahiran',
         info: 'Kursus peningkatan kemahiran yang diiktiraf oleh Jabatan Pembangunan Kemahiran (JPK). Ia berkongsi had pendidikan.',
         examples: 'Kursus JPK · Pensijilan · Bengkel',
+        allowed:
+          'Kursus peningkatan kemahiran & pembangunan diri diiktiraf JPK\nYuran kursus rasmi & bengkel untuk diri anda',
+        not_allowed:
+          'Video dalam talian tidak bertauliah atau bengkel hobi\nKursus tajaan atau dibayar balik oleh majikan',
       },
       education_tvet: {
         title: 'Program TVET',
         info: 'Program TVET diiktiraf untuk anda atau pasangan. Ia berkongsi had pendidikan.',
         examples: 'Sijil vokasional · Kursus teknikal',
+        allowed:
+          'Program vokasional & teknikal TVET yang diiktiraf\nKursus layak untuk anda atau pasangan anda',
+        not_allowed:
+          'Bengkel tidak diiktiraf atau kursus untuk anak\nAlatan, perjalanan atau yuran dibayar balik oleh majikan',
       },
       education_course: {
         title: 'Kursus & tuisyen anak',
         info: 'Kursus, latihan atau kelas yang tidak berkaitan dengan kerja anda untuk anda atau pasangan, atau kelas atau tuisyen anak anda dalam STEM, seni, bahasa atau agama. Ia berkongsi had pendidikan.',
         examples: 'Kursus pendek · Kelas bahasa · Kelas pengekodan · Tuisyen',
+        allowed:
+          'Kursus atau kelas bukan berkaitan kerja untuk anda atau pasangan\nKelas & tuisyen STEM, seni, bahasa atau agama untuk anak',
+        not_allowed:
+          'Yuran sekolah biasa (guna Yuran penjagaan anak untuk TASKA/TADIKA)\nLatihan dibayar majikan atau kelas persendirian tanpa resit',
       },
       lifestyle: {
         title: 'Gaya hidup',
         info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, bil internet atas nama anda, dan kursus pembangunan diri yang anda hadiri.',
         examples: 'Buku · Telefon & komputer · Internet · Kursus',
+        allowed:
+          'Buku, e-buku, jurnal, majalah & akhbar\nTelefon, komputer atau tablet peribadi\nBil internet atas nama anda & kursus pembangunan diri',
+        not_allowed:
+          'Peranti yang digunakan untuk perniagaan\nApl penstriman (Netflix, Spotify) & permainan\nAksesori, pembaikan atau waranti lanjutan',
       },
       lifestyle_2027: {
         title: 'Gaya hidup',
         info: 'Untuk anda, pasangan atau anak: buku dan majalah, komputer, telefon pintar atau tablet yang bukan untuk perniagaan, internet dan langganan aplikasi AI atas nama anda, pengambilan haiwan peliharaan dari pusat perlindungan berlesen, serta vaksin atau pengembirian haiwan peliharaan oleh doktor haiwan.',
         examples: 'Buku · Telefon & komputer · Internet · Aplikasi AI · Haiwan peliharaan',
+        allowed:
+          'Buku, telefon peribadi, komputer atau tablet & internet rumah\nLangganan aplikasi AI atas nama anda\nPengambilan haiwan pusat perlindungan berlesen, vaksin & pengembirian vet',
+        not_allowed:
+          'Peranti perniagaan, aksesori atau pembaikan\nLangganan penstriman & hiburan\nMakanan haiwan, dandanan, mainan atau membeli haiwan dari pembiak',
       },
       sports: {
         title: 'Sukan',
         info: 'Peralatan sukan, sewa gelanggang atau kemudahan, yuran penyertaan pertandingan berlesen, keahlian gim dan latihan, untuk anda dan keluarga.',
         examples: 'Gim · Sewa gelanggang · Peralatan · Yuran larian',
+        allowed:
+          'Peralatan sukan, keahlian gim & latihan sukan\nSewaan gelanggang atau kemudahan sukan\nYuran penyertaan pertandingan berlesen (sendiri & keluarga)',
+        not_allowed:
+          'Pakaian sukan, pakaian renang atau kasut sneaker harian\nBasikal dua roda bermotor (e-bike)\nLari santai atau acara tanpa lesen',
       },
       sports_shoes: {
         title: 'Kasut sukan',
         info: 'Kasut sukan untuk anda atau keluarga. Ia berkongsi had sukan.',
         examples: 'Kasut lari · Kasut gelanggang',
+        allowed:
+          'Kasut lari, kasut gelanggang & kasut sukan khusus\nUntuk anda, pasangan atau anak anda',
+        not_allowed:
+          'Kasut kasual, kasut kulit atau sandal\nStokin, tapak dalam atau kasut bukan sukan',
       },
       tourism: {
         title: 'Pelancongan domestik',
         info: 'Yuran masuk ke tarikan di Malaysia (muzium, taman tema, zoo, taman negara) dan program budaya atau seni. Hotel dan pakej pelancongan tidak dikira.',
         examples: 'Muzium · Taman tema · Zoo · Taman negara',
+        allowed:
+          'Tiket masuk ke tarikan Malaysia (muzium, zoo, taman tema)\nTaman negara & program budaya atau seni tempatan',
+        not_allowed:
+          'Hotel, resort, penerbangan & petrol\nMakanan, cenderamata atau pakej pelancongan\nTarikan di luar negara',
       },
       childcare: {
         title: 'Yuran penjagaan anak',
         info: 'Yuran di TASKA atau TADIKA berdaftar untuk anak berumur 6 tahun ke bawah, atau taska atau pusat transit berdaftar untuk anak berumur 12 tahun ke bawah. Pasangan yang memfailkan secara berasingan: hanya seorang daripada anda yang menuntut.',
         examples: 'TASKA · TADIKA · Taska · Pusat transit',
+        allowed:
+          'Yuran TASKA atau TADIKA berdaftar (anak berumur 6 tahun ke bawah)\nYuran pusat jagaan atau transit berdaftar (anak berumur 12 tahun ke bawah)',
+        not_allowed:
+          'Pengasuh atau pembantu rumah tidak berdaftar\nYuran sekolah rendah, pakaian seragam atau pengangkutan\nKedua-dua ibu bapa menuntut apabila memfailkan berasingan',
       },
       sustainability: {
         title: 'Pengecasan EV & rumah hijau',
         info: 'Pembelian, pemasangan atau sewaan pengecas EV, atau langganan pengecasan EV, untuk kereta anda sendiri; pengkompos atau pengisar sisa makanan; dan CCTV rumah. Bukan untuk kegunaan perniagaan.',
         examples: 'Pengecas EV · Pelan pengecasan · Pengkompos · CCTV rumah',
+        allowed:
+          'Pembelian, pemasangan, sewaan atau langganan pengecas EV peribadi\nPengkompos sisa makanan isi rumah & CCTV rumah',
+        not_allowed:
+          'Pengecas EV & CCTV untuk kegunaan komersial atau perniagaan\nPanel solar, penyaman udara atau perkakas biasa',
       },
       home_loan_interest: {
         title: 'Faedah pinjaman rumah pertama',
         info: 'Untuk warganegara Malaysia: faedah ke atas pinjaman rumah pertama anda, dibeli dengan perjanjian yang ditandatangani pada 2025 hingga 2027. Tidak jika anda menyewakannya. Guna penyata pinjaman bank anda.',
         examples: 'Penyata pinjaman',
+        allowed:
+          'Faedah pinjaman rumah pertama anda (SPA ditandatangani 2025-2027)\nSelama 3 tahun berturut-turut dari tahun pertama anda membayar faedah',
+        not_allowed:
+          'Bayaran balik prinsipal pinjaman, duti setem atau yuran guaman\nRumah kedua, atau rumah yang disewakan untuk pendapatan',
       },
       business_income: {
         title: 'Pendapatan perniagaan',
         info: 'Apa yang diperoleh perniagaan atau kerja bebas anda tahun ini.',
         examples: 'Jualan · Bayaran pelanggan · Komisen',
+        allowed:
+          'Jualan, invois kerja bebas, yuran rundingan & komisen\nSemua hasil kasar perniagaan yang diperoleh sepanjang tahun',
+        not_allowed:
+          'Gaji pekerjaan (masukkan di bawah Pendapatan & cukai dibayar)\nPindahan peribadi, pinjaman atau suntikan modal',
       },
       business_expense: {
         title: 'Perbelanjaan perniagaan',
         info: 'Kos yang semata-mata untuk perniagaan. Perbelanjaan peribadi dan modal tidak dikira.',
         examples: 'Bekalan · Perisian · Iklan · Kurier',
+        allowed:
+          'Kos yang ditanggung sepenuhnya dan semata-mata untuk perniagaan\nPerisian, bekalan, iklan, kurier & kos ruang kerja',
+        not_allowed:
+          'Perbelanjaan peribadi atau isi rumah\nAset modal (tuntut elaun modal) & denda',
       },
       rental_income: {
         title: 'Pendapatan sewaan',
         info: 'Sewa yang diterima tahun ini.',
         examples: 'Sewa bulanan',
+        allowed:
+          'Sewa bulanan & sewa pendahuluan yang diterima tahun ini\nPendapatan sewaan jangka pendek daripada hartanah anda',
+        not_allowed: 'Deposit keselamatan & utiliti yang boleh dipulangkan\nHasil jualan hartanah',
       },
       rental_expense: {
         title: 'Perbelanjaan sewaan',
         info: 'Cukai pintu, cukai tanah, insurans kebakaran, faedah pinjaman, pembaikan dan kos kutipan sewa. Kos penyewaan pertama dan pengubahsuaian tidak dikira.',
         examples: 'Cukai pintu · Cukai tanah · Insurans · Pembaikan',
+        allowed:
+          'Cukai pintu, cukai tanah, insurans kebakaran & faedah pinjaman\nPembaikan, penyelenggaraan & kos kutipan sewa',
+        not_allowed:
+          'Pengubahsuaian, naik taraf atau pembelian perabot baharu\nYuran ejen pertama kali & kos guaman untuk penyewa pertama',
       },
       donations: {
         title: 'Derma kepada badan diluluskan',
         info: 'Sumbangan kepada badan amal diluluskan, projek sukan atau nasional diluluskan, dan wakaf, dengan resit rasmi. Kesemuanya dikira sehingga 10% pendapatan anda.',
         examples: 'Badan amal diluluskan · Wakaf · Badan sukan',
+        allowed:
+          'Derma tunai kepada badan amal diluluskan LHDN (resit s44(6))\nProjek sukan, nasional diluluskan & wakaf (sehingga 10% pendapatan)',
+        not_allowed:
+          'Dana khalayak, rayuan tidak rasmi atau badan amal tidak diluluskan\nSumbangan barangan (pakaian, makanan) atau tanpa resit rasmi',
       },
       donations_government: {
         title: 'Sumbangan kepada kerajaan',
         info: 'Sumbangan tunai kepada kerajaan persekutuan atau negeri, atau pihak berkuasa tempatan, dengan resit rasmi. Ia dikira sepenuhnya.',
         examples: 'Dana kerajaan · Dana negeri · Majlis tempatan',
+        allowed:
+          'Sumbangan tunai kepada kerajaan persekutuan atau negeri\nSumbangan tunai kepada pihak berkuasa tempatan dengan resit rasmi',
+        not_allowed:
+          'Cukai, denda, bil cukai pintu atau yuran berkanun\nDerma parti politik atau sumbangan tanpa resit',
       },
       zakat: {
         title: 'Zakat & fitrah',
         info: 'Zakat dan fitrah yang dibayar tahun ini ditolak daripada cukai itu sendiri, setakat jumlah cukai.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat & fitrah yang dibayar kepada pihak berkuasa agama rasmi\nRebat cukai kena dibayar anda ringgit demi ringgit',
+        not_allowed:
+          'Sedekah tidak rasmi tanpa resit zakat rasmi\nBayaran balik melebihi cukai sebenar yang perlu dibayar',
       },
       sg_earned_income: {
         title: 'Pendapatan diperoleh',
         info: 'Pelepasan automatik ke atas pendapatan diperoleh (pekerjaan atau perniagaan), mengikut umur dan kecacatan. Dihadkan kepada pendapatan diperoleh anda.',
+        allowed:
+          'Pemastautin cukai Singapura dengan pendapatan pekerjaan atau dagangan\nKadar lebih tinggi bagi umur 55+, 60+ atau kurang upaya (had pendapatan diperoleh)',
+        not_allowed:
+          'Bukan pemastautin atau pendapatan pasif sahaja (sewaan, faedah)\nJumlah melebihi pendapatan diperoleh bersih sebenar anda',
       },
       sg_spouse: {
         title: 'Pasangan',
         info: 'Untuk menyara pasangan yang berkahwin secara sah dengan pendapatan tahunan tidak melebihi S$8,000.',
+        allowed:
+          'Pasangan berkahwin sah yang tinggal bersama atau ditanggung anda\nPendapatan pasangan tahun lepas S$8,000 atau kurang',
+        not_allowed:
+          'Pasangan berpendapatan lebih S$8,000, termasuk pendapatan luar negara\nPasangan yang telah bercerai, walaupun anda membayar nafkah',
       },
       sg_spouse_disabled: {
         title: 'Pasangan (kurang upaya)',
         info: 'Untuk menyara pasangan yang kurang upaya fizikal atau mental. Tiada had pendapatan dikenakan.',
+        allowed:
+          'Pasangan berkahwin sah yang mempunyai kecacatan fizikal atau mental\nTiada had pendapatan pasangan',
+        not_allowed:
+          'Pasangan yang telah bercerai atau pasangan belum berkahwin\nMenuntut Pelepasan Pasangan biasa sekali gus',
       },
       sg_children: {
         title: 'Anak layak & kurang upaya',
         info: 'S$4,000 bagi setiap anak layak (belum berkahwin, bawah 16 atau belajar sepenuh masa, pendapatan S$8,000 atau kurang) dan S$7,500 bagi setiap anak kurang upaya. Boleh dikongsi dengan pasangan anda.',
+        allowed:
+          'Anak belum berkahwin di bawah 16 tahun atau belajar sepenuh masa (pendapatan ≤ S$8,000)\nAnak OKU belum berkahwin: S$7,500, tiada had umur atau pendapatan',
+        not_allowed:
+          'Anak berkahwin, atau anak layak berpendapatan lebih S$8,000\nLebih S$50,000 setiap anak bersama WMCR',
       },
       sg_wmcr: {
         title: 'Pelepasan anak ibu bekerja',
         info: 'Pelepasan jumlah tetap untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat mulai 1 Jan 2024: S$8,000 (ke-1), S$10,000 (ke-2) dan S$12,000 (ke-3+). Jumlah WMCR dihadkan kepada 100% pendapatan diperoleh anda, dan gabungan QCR/HCR serta WMCR dihadkan kepada S$50,000 seorang anak.',
+        allowed:
+          'Ibu bekerja yang berkahwin, bercerai atau balu\nKadar tetap S$8k / S$10k / S$12k bagi anak Warganegara Singapura lahir mulai 2024',
+        not_allowed:
+          'Ibu tunggal belum berkahwin, bapa atau anak bukan Warganegara Singapura\nPendapatan pasif sahaja tanpa pendapatan diperoleh',
       },
       sg_wmcr_percent: {
         title: 'Pelepasan anak ibu bekerja',
         info: 'Peratusan pendapatan diperoleh anda untuk anak Warganegara Singapura yang lahir atau diambil sebagai anak angkat sebelum 1 Jan 2024: 15% (ke-1), 20% (ke-2), 25% (ke-3+), sehingga jumlah 100% dan S$50,000 bagi setiap anak bersama QCR/HCR. Tambah pendapatan anda untuk mengiranya.',
+        allowed:
+          'Ibu bekerja yang berkahwin, bercerai atau balu\n15% / 20% / 25% pendapatan diperoleh bagi anak Warganegara Singapura lahir sebelum 2024',
+        not_allowed:
+          'Ibu tunggal belum berkahwin, bapa atau anak bukan Warganegara Singapura\nJumlah WMCR melebihi 100% pendapatan diperoleh',
       },
       sg_wmcr_mixed: {
         title: 'Pelepasan anak ibu bekerja',
         info: 'Menggabungkan pelepasan peratusan (15% / 20% / 25% daripada pendapatan diperoleh) untuk anak Warganegara Singapura yang lahir sebelum 2024 dengan pelepasan tetap (S$8,000 / S$10,000 / S$12,000) untuk anak lahir mulai 2024. Dihadkan kepada 100% pendapatan diperoleh secara keseluruhan dan S$50,000 seorang anak bersama QCR/HCR.',
+        allowed:
+          'Ibu bekerja dengan anak Warganegara Singapura lahir sebelum dan mulai 2024\nGabungan kadar peratusan (pra-2024) dan jumlah tetap (2024+)',
+        not_allowed:
+          'Ibu tunggal belum berkahwin, bapa atau anak bukan Warganegara Singapura\nMelebihi 100% pendapatan diperoleh atau S$50k seorang anak dengan QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Penjaga datuk nenek',
         info: 'S$3,000 untuk ibu bekerja yang ibu bapa, datuk nenek, ibu bapa mentua atau datuk nenek mentua di Singapura menjaga anak Warganegara Singapura berumur 12 tahun ke bawah (atau kurang upaya) dan berpendapatan S$8,000 atau kurang.',
+        allowed:
+          'Ibu bekerja yang ibu bapa atau datuk neneknya di Singapura menjaga anak\nAnak Warganegara Singapura berumur 12 tahun ke bawah (atau OKU); pendapatan penjaga ≤ S$8,000',
+        not_allowed:
+          'Penjaga tinggal di luar negara atau berpendapatan melebihi S$8,000\nMenuntut lebih daripada seorang penjaga atau anak bukan Warganegara Singapura',
       },
       sg_parents: {
         title: 'Pelepasan ibu bapa',
         info: 'Untuk menyara sehingga 2 orang ibu bapa, ibu bapa mentua, datuk nenek atau datuk nenek mentua yang layak dan tinggal di Singapura (S$9,000 / S$5,500, atau S$14,000 / S$10,000 jika kurang upaya).',
+        allowed:
+          'Sehingga 2 ibu bapa atau datuk nenek yang tinggal di Singapura\nBerumur 55+ berpendapatan S$8,000 atau kurang, atau OKU (tiada ujian umur atau pendapatan)\nTinggal bersama anda, atau anda berbelanja S$2,000+ untuk mereka',
+        not_allowed:
+          'Lebih daripada 2 tanggungan, atau ibu bapa tinggal di luar negara\nBerkongsi seorang ibu bapa tanpa persetujuan pembahagian',
       },
       sg_disabled_siblings: {
         title: 'Pelepasan adik-beradik (kurang upaya)',
         info: 'S$5,500 bagi setiap adik-beradik atau ipar yang kurang upaya fizikal atau mental yang tinggal di Singapura dan anda sara. Jika tidak tinggal bersama anda, anda mesti membelanjakan sekurang-kurangnya S$2,000 untuk menyara mereka.',
+        allowed:
+          'Menyara adik-beradik atau ipar OKU yang tinggal di Singapura\nPerlu berbelanja sekurang-kurangnya S$2,000 jika mereka tidak tinggal bersama anda',
+        not_allowed:
+          'Adik-beradik yang tinggal di luar Singapura\nAdik-beradik yang sudah dituntut orang lain untuk pelepasan lain',
       },
       sg_nsman: {
         title: 'Pelepasan NSman',
         info: 'Diberikan secara automatik oleh IRAS daripada rekod MINDEF, SPF atau SCDF: S$1,500 hingga S$5,000 untuk NSman Sendiri, atau S$750 untuk Isteri atau Ibu Bapa NSman (yang mana lebih tinggi).',
+        allowed:
+          'Diberikan automatik daripada rekod MINDEF, SPF atau SCDF\nS$1,500-S$5,000 (Sendiri) atau S$750 (Isteri/Ibu Bapa Warganegara Singapura)',
+        not_allowed:
+          'Pelepasan Isteri dan Ibu Bapa NSman serentak (hanya yang lebih tinggi terpakai)\nIsteri atau ibu bapa bukan Warganegara Singapura',
       },
       sg_cpf_employee: {
         title: 'CPF (pekerja)',
         info: 'Caruman CPF pekerja wajib ke atas Upah Biasa dan Tambahan sehingga had gaji CPF berkanun (S$102,000 setahun). Dimasukkan secara automatik jika majikan anda menyertai AIS.',
         examples: 'IR8A · Penyata CPF · Slip gaji',
+        allowed:
+          'CPF pekerja wajib ke atas Upah Biasa & Tambahan\nSehingga had gaji tahunan S$102,000 (dimasukkan automatik melalui AIS)',
+        not_allowed:
+          'Caruman CPF bahagian majikan\nTambahan CPF sukarela (tuntut di bawah Tambahan tunai CPF)',
       },
       sg_cpf_self_employed: {
         title: 'CPF & MediSave (bekerja sendiri)',
         info: 'Pelepasan penuh ke atas caruman MediSave wajib, ditambah caruman CPF sukarela yang dihadkan kepada nilai terendah antara caruman sebenar, 37% daripada Pendapatan Dagangan Bersih, atau S$37,740.',
         examples: 'Penyata CPF · Bayaran MediSave',
+        allowed:
+          'Caruman MediSave wajib\nCaruman CPF sukarela sehingga 37% Pendapatan Dagangan Bersih (maks. S$37,740)',
+        not_allowed:
+          'Caruman CPF melebihi had tahunan CPF S$37,740\nCaruman yang dibuat untuk orang lain',
       },
       sg_cpf_topup_self: {
         title: 'Tambahan tunai CPF (sendiri)',
         info: 'Tambahan tunai ke Akaun Khas, Persaraan atau MediSave anda sendiri sebelum 31 Disember, sehingga S$8,000. Tambahan yang dipadankan oleh MRSS atau MMSS tidak layak.',
         examples: 'Tambahan RSTU · Tambahan MediSave',
+        allowed:
+          'Tambahan tunai ke Akaun Khas, Persaraan atau MediSave sendiri\nSelesai sebelum 31 Disember (sehingga S$8,000)',
+        not_allowed:
+          'Tambahan yang dipadankan oleh MRSS atau MMSS\nPindahan CPF-ke-CPF atau tambahan melebihi Jumlah Persaraan Penuh / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Tambahan tunai CPF (keluarga)',
         info: 'Tambahan tunai kepada ibu bapa, datuk nenek, ibu bapa mentua, datuk nenek mentua, pasangan atau adik-beradik sebelum 31 Disember, sehingga S$8,000. Pendapatan pasangan atau adik-beradik mestilah S$8,000 atau kurang (kecuali kurang upaya). Tambahan yang dipadankan MRSS/MMSS tidak layak.',
         examples: 'Tambahan RA ibu bapa · Tambahan MediSave keluarga',
+        allowed:
+          'Tambahan tunai kepada ibu bapa, datuk nenek, pasangan atau adik-beradik sebelum 31 Dis\nPendapatan pasangan atau adik-beradik ≤ S$8,000 (kecuali kurang upaya)',
+        not_allowed:
+          'Tambahan yang dipadankan oleh MRSS atau MMSS\nTambahan ke akaun CPF anak atau pasangan bekerja berpendapatan lebih S$8,000',
       },
       sg_srs: {
         title: 'Caruman SRS',
         info: 'Caruman sukarela ke akaun Skim Persaraan Tambahan (SRS) anda (DBS, OCBC atau UOB) yang dibuat sebelum 31 Disember. Dihadkan kepada S$15,300 untuk Warganegara dan PR, atau S$35,700 untuk warga asing.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Caruman sukarela ke akaun SRS DBS, OCBC atau UOB anda\nDibuat sebelum 31 Disember (S$15,300 Warganegara/PR; S$35,700 warga asing)',
+        not_allowed:
+          'Caruman yang dibuat selepas 31 Disember\nPelaburan dibeli dalam SRS (hanya deposit tunai yang dikira)',
       },
       sg_life_insurance: {
         title: 'Insurans hayat',
         info: 'Premium yang dibayar untuk polisi insurans hayat anda sendiri atau pasangan anda, hanya jika CPF pekerja wajib atau bekerja sendiri anda di bawah S$5,000. Dihadkan kepada nilai terendah antara S$5,000 tolak CPF, 7% daripada nilai diinsuranskan, atau premium yang dibayar.',
         examples: 'Insurans hayat bertempoh · Polisi seumur hidup',
+        allowed:
+          'Premium insurans hayat untuk diri anda atau pasangan\nHanya apabila CPF wajib anda di bawah S$5,000',
+        not_allowed:
+          'Sesiapa dengan caruman CPF wajib S$5,000+\nPolisi untuk anak anda, atau perlindungan perubatan atau perjalanan sahaja',
       },
       sg_employment_expense: {
         title: 'Perbelanjaan pekerjaan',
         info: 'Perbelanjaan yang tidak dibayar balik dan ditanggung sepenuhnya serta semata-mata untuk kerja anda, seperti yuran langganan badan profesional wajib atau utiliti tambahan daripada kerja dari rumah yang diwajibkan. Yuran kesatuan sekerja tidak layak.',
         examples: 'Langganan profesional · Utiliti kerja dari rumah',
+        allowed:
+          'Kos tidak diganti yang semata-mata untuk kerja\nYuran badan profesional wajib & utiliti WFH tambahan',
+        not_allowed:
+          'Ulang-alik, makanan, pakaian kerja atau yuran kesatuan\nLaptop, telefon atau peralatan lain, dan kos yang diganti',
       },
       sg_rental_expense: {
         title: 'Perbelanjaan sewaan',
         info: 'Tuntut perbelanjaan sewaan andaian 15% IRAS ditambah faedah gadai janji sebenar, atau tuntut perbelanjaan sebenar yang dibenarkan (cukai harta, insurans kebakaran, pembaikan, yuran ejen dan faedah gadai janji).',
         examples: 'Faedah gadai janji · Cukai harta · Pembaikan · Yuran ejen',
+        allowed:
+          'Perbelanjaan andaian 15% IRAS ditambah faedah gadai janji sebenar\nAtau cukai harta, insurans kebakaran, pembaikan, yuran ejen & faedah sebenar',
+        not_allowed:
+          'Pengubahsuaian awal, perabot atau kos penyewaan pertama kali\nPenambahbaikan modal atau perbelanjaan semasa mendiami hartanah itu',
       },
       sg_donations: {
         title: 'Derma (potongan 250%)',
         info: 'Derma tunai kepada Institusi Bertaraf Awam (IPC) yang diluluskan atau Kerajaan Singapura memberikan potongan cukai 250% (2.5x derma anda) dan tidak dikira dalam had pelepasan S$80,000. Potongan berlebihan dibawa ke hadapan sehingga 5 tahun.',
         examples: 'IPC diluluskan · Community Chest · Badan amal disahkan',
+        allowed:
+          'Derma tunai kepada IPC diluluskan atau Kerajaan Singapura\nMemberi potongan cukai 250%, di luar had pelepasan S$80,000',
+        not_allowed:
+          'Badan amal luar negara atau kutipan dana bukan IPC\nDerma yang menerima balasan (cth. tiket konsert, cabutan bertuah)',
       },
       sg_ptr: {
         title: 'Rebat cukai keibubapaan',
         info: 'Baki Rebat Cukai Keibubapaan (PTR) anda yang tersedia daripada myTax Portal (S$5,000 untuk anak ke-1, S$10,000 untuk ke-2, S$20,000 untuk ke-3+). Mengimbangi cukai anda dolar demi dolar; baki tidak digunakan dibawa ke hadapan.',
         examples: 'Baki PTR myTax Portal',
+        allowed:
+          'Baki Rebat Cukai Keibubapaan yang tersedia daripada myTax Portal\nS$5k (ke-1), S$10k (ke-2), S$20k (ke-3+) untuk anak Warganegara Singapura',
+        not_allowed:
+          'Anak bukan Warganegara Singapura\nBayaran balik tunai (baki tidak digunakan dibawa ke tahun hadapan)',
       },
     },
     more_reliefs: 'Lagi pelepasan ({{count}})',

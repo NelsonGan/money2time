@@ -1616,7 +1616,10 @@
       "disclaimer": "仅为估算，依据 LHDN 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。",
       "disclaimerSg": "仅为估算，依据 IRAS 公布的规定。税务减免功能不会替你报税，也不能取代专业意见。",
       "filed": "已报税",
-      "filedOn": "{date} 已报税"
+      "filedOn": "{date} 已报税",
+      "whatCounts": "哪些可申报",
+      "allowed": "可申报",
+      "notAllowed": "不可申报"
     },
     "splits": {
       "emptyTitle": "没有分摊账单",

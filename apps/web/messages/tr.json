@@ -1616,7 +1616,10 @@
       "disclaimer": "Yalnızca tahmindir, yayımlanan LHDN kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.",
       "disclaimerSg": "Yalnızca tahmindir, yayımlanan IRAS kurallarına göredir. Vergi İndirimi sizin yerinize beyan vermez ve tavsiye yerine geçmez.",
       "filed": "Beyan edildi",
-      "filedOn": "{date} tarihinde beyan edildi"
+      "filedOn": "{date} tarihinde beyan edildi",
+      "whatCounts": "Neler dahil",
+      "allowed": "Geçerli",
+      "notAllowed": "Geçersiz"
     },
     "splits": {
       "emptyTitle": "Bölüşülen hesap yok",

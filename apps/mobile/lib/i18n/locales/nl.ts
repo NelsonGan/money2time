@@ -3588,6 +3588,14 @@ const nl = {
       adjustments: 'Giften en zakat',
       sg_adjustments: 'Giften en kortingen',
     },
+    section_note: {
+      spending: 'Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.',
+      statements: 'Gebruik je jaaropgaven of loonstroken. Geen bon nodig.',
+      business: 'Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.',
+      adjustments: 'Officiële kwitantie nodig. Verlaagt je belastbaar inkomen of belasting.',
+      sg_adjustments: 'Erkende IPC-donaties (250% aftrek) en Parenthood Tax Rebate (PTR).',
+      automatic: 'Toegepast op basis van je profielantwoorden. Niets toe te voegen.',
+    },
     automatic_badge: 'Automatisch',
     full_badge: 'Vol',
     add: 'Toevoegen',
@@ -3630,6 +3638,9 @@ const nl = {
         'Eens per twee jaar te claimen. Sla het over als je het vorig jaar hebt geclaimd.',
       once_in_window: 'Sommige hiervan kun je maar één keer in een aantal jaren claimen.',
       three_years: 'Drie jaar op rij, vanaf het eerste jaar waarin je rente betaalt.',
+      guide_title: 'Wat telt mee',
+      allowed_label: 'Toegestaan',
+      not_allowed_label: 'Niet toegestaan',
     },
     picker: {
       title: 'Toevoegen aan {{line}}',
@@ -3915,343 +3926,623 @@ const nl = {
       medical: {
         title: 'Medisch',
         info: 'Deze medische aftrekposten delen één limiet van {{cap}}. Elk heeft daarbinnen ook een eigen limiet.',
+        allowed:
+          'Ernstige ziekte & vruchtbaarheidsbehandeling (gehuwde stellen)\nNPRA-geregistreerde vaccinaties & tandheelkundige zorg\nVolledige check-ups, geestelijke gezondheid & leerstoornis van kinderen',
+        not_allowed:
+          'Cosmetische ingrepen\nReguliere kliniekbezoeken voor lichte verkoudheid\nSupplementen of vitamines zonder recept',
       },
       epf_life: {
         title: 'EPF en levensverzekering',
         info: 'EPF en levensverzekering of takaful delen één limiet van {{cap}}, elk met een eigen limiet daarbinnen.',
+        allowed:
+          'Verplichte & vrijwillige EPF-bijdragen\nPremies voor levensverzekering of familie-takaful\nVrijwillige EPF-stortingen binnen de levensverzekeringslimiet',
+        not_allowed:
+          'Werkgeversdeel van EPF-bijdragen\nPolissen voor alleen medische zorg of alleen beleggingen\nPremies betaald voor ouders of broers/zussen',
       },
       education: {
         title: 'Onderwijs',
         info: 'Onderwijskosten en cursussen delen één limiet van {{cap}}.',
+        allowed:
+          'Erkend hoger & beroepsonderwijs (zelf)\nDoor JPK erkende bijscholing & TVET-opleidingen\nErkende cursussen (vanaf YA2027 incl. bijles voor kinderen)',
+        not_allowed:
+          'Niet-erkende instellingen of hobbyclubs\nBoeken, laptops of reiskosten voor examens\nDoor werkgever vergoede cursuskosten',
       },
       sports: {
         title: 'Sport',
         info: 'Sportuitgaven delen één limiet van {{cap}}.',
+        allowed:
+          'Sportuitrusting, sportschoolabonnementen & coaching\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)',
+        not_allowed:
+          'Sportkleding of dagelijkse kleding\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende sociale evenementen',
       },
       parents: {
         title: 'Ouders',
         info: 'De medische en zorgkosten van je ouders delen één limiet van {{cap}}. Check-ups en vaccins tellen mee tot hun eigen limiet daarbinnen.',
+        allowed:
+          'Medische & tandheelkundige zorg in Maleisië voor ouders\nVerzorger, verpleeghuis & kosten voor speciale zorg\nVolledige medische check-ups & vaccinaties',
+        not_allowed:
+          'Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud of zakgeld\nVitamines, supplementen of brillen',
       },
     },
     lines: {
       individual: {
         title: 'Persoon',
         info: 'Elke inwoner krijgt dit. Je hoeft niets te claimen.',
+        allowed:
+          'Fiscaal inwoners van Maleisië (182+ dagen in Maleisië)\nAutomatisch één keer per aangifte toegepast',
+        not_allowed: 'Niet-inwoners (belast tegen een vast tarief van 30% zonder aftrekposten)',
       },
       disabled_self: {
         title: 'Persoon met een beperking',
         info: 'Voor wie bij JKM als OKU is geregistreerd. Bewaar je OKU-kaart.',
+        allowed: 'Personen geregistreerd als OKU bij JKM\nBovenop de persoonlijke basisaftrek',
+        not_allowed: 'Niet-geregistreerde beperkingen zonder JKM OKU-kaart',
       },
       spouse: {
         title: 'Partner',
         info: 'Voor een partner zonder inkomen, of als je gezamenlijk aangifte doet. Niet als je partner meer dan RM4,000 in het buitenland verdiende (tenzij je partner een beperking heeft).',
+        allowed:
+          'Wettelijk gehuwde echtgenoot zonder inkomen\nEchtgenoot bij gezamenlijke aangifte',
+        not_allowed:
+          'Echtgenoot met meer dan RM4.000 buitenlands inkomen (tenzij gehandicapt)\nOngehuwde partners, of een echtgenoot met apart belast inkomen',
       },
       alimony: {
         title: 'Alimentatie aan ex-vrouw',
         info: 'Wat je betaalde op grond van een formele overeenkomst of rechterlijke uitspraak. Deelt een limiet met de partneraftrek, dus het telt alleen als je die niet claimt.',
         examples: 'Rechterlijke uitspraak · Scheidingsovereenkomst',
+        allowed:
+          'Betalingen aan een ex-echtgenote volgens rechterlijk bevel\nBetalingen volgens een formele scheidingsovereenkomst',
+        not_allowed:
+          'Vrijwillige betalingen zonder formele overeenkomst\nCombineren met de echtgenootaftrek',
       },
       disabled_spouse: {
         title: 'Partner met een beperking',
         info: 'Bovenop de partneraftrek, voor een partner die bij JKM als OKU is geregistreerd.',
+        allowed: 'Echtgenoot geregistreerd als OKU bij JKM\nBovenop de echtgenootaftrek',
+        not_allowed:
+          'Niet-geregistreerde beperkingen zonder JKM OKU-kaart\nClaimen zonder recht op echtgenootaftrek',
       },
       children: {
         title: 'Kinderen',
         info: 'Een bedrag per kind, naar leeftijd, studie en beperking. Elk kind wordt door één ouder geclaimd, of voor de helft door elk als gescheiden ouders de kosten delen.',
+        allowed:
+          'Ongehuwde kinderen onder de 18\n18+ in voltijd vooropleiding, diploma of graad\nGehandicapte kinderen (elke leeftijd, hoger tarief bij studie)',
+        not_allowed:
+          'Gehuwde kinderen of kinderen met inkomen boven de aftrek\nBeide ouders die volledige aftrek claimen voor hetzelfde kind',
       },
       epf: {
         title: 'EPF',
         info: 'Je EPF-bijdragen, verplicht of vrijwillig, uit je EPF-overzicht of EA-formulier. Deelt een limiet met levensverzekering.',
         examples: 'EA-formulier · EPF-overzicht · i-Saraan',
+        allowed:
+          'Verplichte werknemers-EPF op je EA-formulier\nVrijwillige EPF-bijdragen (bijv. i-Saraan, eigen storting)',
+        not_allowed: 'Werkgeversdeel van EPF\nBijdragen betaald namens iemand anders',
       },
       life_insurance: {
         title: 'Levensverzekering en takaful',
         info: 'Premies voor een levensverzekering of familietakaful voor jezelf, je partner of je kind, en vrijwillige EPF-bijstortingen boven de limiet van de EPF-regel. Deelt een limiet met EPF.',
         examples: 'Levenspolis · Familietakaful · Vrijwillige EPF-bijstorting',
+        allowed:
+          'Premies levensverzekering of familie-takaful (zelf, partner, kind)\nVrijwillige EPF-stortingen boven de EPF-limiet',
+        not_allowed: 'Alleen medische of reisverzekeringen\nPolissen voor ouders of broers/zussen',
       },
       prs: {
         title: 'Privé-pensioenregeling',
         info: 'Bijdragen aan een erkende PRS of uitgestelde lijfrente, uit het jaaroverzicht van je aanbieder.',
         examples: 'PRS · Uitgestelde lijfrente',
+        allowed:
+          'Stortingen in een erkend Private Retirement Scheme (PRS)\nPremies voor erkende uitgestelde lijfrente',
+        not_allowed:
+          "Beleggingsfondsen, aandelen of termijndeposito's\nNiet-erkende particuliere spaarplannen",
       },
       edu_med_insurance: {
         title: 'Studie- en zorgverzekering',
         info: 'Premies voor een studie- of zorgverzekering voor jou, je partner of je kind. Reisverzekering telt niet.',
         examples: 'Zorgpas · Studiepolis',
+        allowed:
+          'Ziektekosten- & zorgverzekering (medical card)\nStudieverzekering voor jou, partner of kind',
+        not_allowed:
+          'Reis-, auto-, woon- of ongevallenverzekering\nPolissen voor ouders of broers/zussen',
       },
       socso: {
         title: 'SOCSO en EIS',
         info: 'Je SOCSO- (PERKESO) en EIS-bijdragen, op je EA-formulier of loonstroken.',
         examples: 'EA-formulier · Loonstroken',
+        allowed: 'Werknemersbijdragen SOCSO (PERKESO)\nBijdragen Employment Insurance System (EIS)',
+        not_allowed:
+          'Werkgeversdeel van SOCSO of EIS\nBoetes voor te late betaling of overige inhoudingen',
       },
       lindung: {
         title: 'Vrijwillige PERKESO LINDUNG',
         info: 'Bijdragen aan een vrijwillige PERKESO LINDUNG-regeling, bovenop SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Vrijwillige PERKESO LINDUNG 24 Jam-bijdragen\nVrijwillige LINDUNG Kendiri in niet-verplichte sectoren',
+        not_allowed:
+          'Verplichte SOCSO of LINDUNG Kendiri (claim onder SOCSO & EIS)\nPrivé-ongevallenverzekeringen',
       },
       sspn: {
         title: 'SSPN-sparen',
         info: 'Netto stortingen op SSPN voor de opleiding van je kind: stortingen in het jaar min opnames. Opnames voor de hogere opleiding van je kind tellen niet mee. Alleen de storter claimt.',
         examples: 'SSPN-overzicht',
+        allowed:
+          'Jaarlijkse nettostortingen in SSPN voor je kind\nOpnames voor hoger onderwijs worden niet afgetrokken',
+        not_allowed:
+          'Opgenomen stortingen voor niet-educatieve doeleinden\nClaimen als jij niet de rekeningstorter bent',
       },
       medical_serious: {
         title: 'Ernstige ziekte',
         info: 'Behandeling van een ernstige ziekte van jou, je partner of je kind, met een verklaring van een arts. Medische aftrekposten delen één limiet.',
         examples: 'Kanker · Hartziekte · Nierfalen · Beroerte',
+        allowed:
+          'Door arts bevestigde ernstige ziekten (kanker, hart, nieren, beroerte)\nZiekenhuisopname, operatie & specialistische medicatie (zelf, partner, kind)',
+        not_allowed:
+          'Gewone huisartsbezoeken voor lichte klachten\nVitamines, supplementen of cosmetische chirurgie\nBedragen al vergoed door verzekering of werkgever',
       },
       fertility: {
         title: 'Vruchtbaarheidsbehandeling',
         info: 'Vruchtbaarheidsbehandeling voor jou of je partner. Deelt de medische limiet.',
         examples: 'IVF · IUI · Consulten',
+        allowed:
+          'IVF, IUI en vruchtbaarheidsconsulten bij specialisten\nBehandeling voor jou of je echtgenoot (alleen gehuwde stellen)',
+        not_allowed:
+          'Behandeling als je ongehuwd bent\nNiet-bewezen supplementen of niet-medische middelen\nVergoede medische kosten',
       },
       vaccination: {
         title: 'Vaccinatie',
         info: 'Vaccins die bij NPRA zijn geregistreerd, voor jou, je partner of je kind. Deelt de medische limiet.',
         examples: 'Griep · HPV · Hepatitis · Pneumokokken',
+        allowed:
+          'NPRA-geregistreerde vaccins (griep, HPV, hepatitis, pneumokokken)\nVaccins voor jou, je partner of je kind',
+        not_allowed:
+          'Niet-geregistreerde vaccins of andere injecties\nVaccins betaald voor ouders (gebruik Check-ups ouders)',
       },
       dental: {
         title: 'Tandarts',
         info: 'Gebitscontroles en behandelingen door een geregistreerde tandarts voor jou, je partner of je kind. Deelt de medische limiet.',
         examples: 'Controle · Gebitsreiniging · Vullingen · Beugel',
+        allowed:
+          'Tandartscontroles, tandsteen verwijderen & polijsten\nVullingen, extracties, wortelkanaalbehandelingen, kunstgebitten & beugels door een geregistreerde tandarts',
+        not_allowed:
+          'Tandenborstels, tandpasta of tandverzorgingssets voor thuis\nBedragen vergoed door verzekering of werkgever',
       },
       checkup: {
         title: 'Check-up en geestelijke gezondheid',
         info: 'Volledige medische check-ups, ziektescreening, zelftests en consulten voor geestelijke gezondheid. Deelt de medische limiet.',
         examples: 'Gezondheidsscreening · Bloedtest · Zelftest · Counseling',
+        allowed:
+          'Volledige medische check-ups & bloed- of ziektescreening\nZelftests & consulten geestelijke gezondheid bij erkende specialisten',
+        not_allowed:
+          'Losse huisartsbezoeken voor lichte verkoudheden\nNiet-gecertificeerde lifecoaching of wellnesspakketten',
       },
       learning_disability: {
         title: 'Leerstoornis (kind)',
         info: 'Diagnose, vroege interventie en revalidatie in Maleisië voor een kind van 18 of jonger. Deelt de medische limiet.',
         examples: 'Autisme · ADHD · Logopedie · Ergotherapie',
+        allowed:
+          'Onderzoek & diagnose in Maleisië voor kind van 18 jaar of jonger\nVroege interventie & therapie (logopedie, ergotherapie, autisme, ADHD)',
+        not_allowed:
+          'Diensten buiten Maleisië of voor kinderen ouder dan 18\nRegulier schoolgeld of niet-gecertificeerde bijles',
       },
       postnatal: {
         title: 'Kraamzorg',
         info: 'Kraamzorg in een geregistreerd centrum of door een erkende aanbieder. Deelt de medische limiet.',
         examples: 'Kraamcentrum · Kraamzorg',
+        allowed:
+          'Kraamzorg in een geregistreerd kraamcentrum (confinement centre)\nErkende kraamzorg of verpleging aan huis',
+        not_allowed:
+          'Niet-geregistreerde oppassers of huishoudelijke hulpen\nBabykleding, flesvoeding of gewone boodschappen',
       },
       breastfeeding: {
         title: 'Borstvoedingsspullen',
         info: 'Voor een werkende moeder met een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas. Niet als je gezamenlijk aangifte doet op naam van je man.',
         examples: 'Borstkolf · Koelelementen · Melkzakjes · Koeltas',
+        allowed:
+          'Borstkolfset, koelelementen, moedermelkzakjes & koeltas\nWerkende moeders met een kind van 2 jaar of jonger (eens per 2 jaar)',
+        not_allowed:
+          'Flesvoeding, flesjes, sterilisatoren of voedingskleding\nGezamenlijke aangifte op naam van je echtgenoot',
       },
       breastfeeding_medical: {
         title: 'Borstvoedingsspullen',
         info: 'Voor een kind van 2 of jonger: een borstkolf, koelelementen, melkopslag en een koeltas. Telt elk jaar mee, binnen de medische limiet.',
         examples: 'Borstkolf · Koelelementen · Melkzakjes · Koeltas',
+        allowed:
+          'Borstkolfset, koelelementen, moedermelkzakjes & koeltas\nVoor een kind van 2 jaar of jonger (telt mee binnen het medische plafond)',
+        not_allowed:
+          'Flesvoeding, babyflesjes, sterilisatoren of voedingskleding\nClaims voor kinderen ouder dan 2 jaar',
       },
       parents_medical: {
         title: 'Medisch en zorg voor ouders',
         info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen, met een verklaring van een arts.',
         examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+        allowed:
+          'Door arts bevestigde medische, tandheelkundige & speciale zorg in Maleisië\nGeregistreerde verzorger of verpleeghuis voor ouders of grootouders',
+        not_allowed:
+          'Behandeling buiten Maleisië of zonder doktersverklaring\nAlgemene kosten van levensonderhoud, zakgeld of supplementen',
       },
       parents_medical_2027: {
         title: 'Medisch en zorg voor ouders',
         info: 'Medische kosten, tandarts, bijzondere behoeften en mantelzorg in Maleisië voor ouders of grootouders die daar wonen. Behandeling vraagt een verklaring van een arts; kosten van een verzorger niet.',
         examples: 'Behandeling · Verzorger · Tandarts · Verpleeghuis',
+        allowed:
+          'Medische, tandheelkundige & speciale zorg in Maleisië (door arts bevestigd)\nKosten voor verzorger of verpleeghuis met bonnen (geen doktersbrief nodig)',
+        not_allowed:
+          'Behandeling of zorg buiten Maleisië\nAlgemene kosten van levensonderhoud, zakgeld of supplementen',
       },
       parents_checkup: {
         title: 'Check-ups en vaccins voor ouders',
         info: 'Volledige medische check-ups en vaccins voor je ouders. Deelt de limiet voor ouders.',
         examples: 'Gezondheidscheck · Bloedonderzoek · Griepprik',
+        allowed:
+          'Volledige medische check-ups & bloedscreenings voor ouders\nNPRA-geregistreerde vaccins voor ouders in Maleisië',
+        not_allowed:
+          'Gewone huisartsbezoeken voor lichte klachten\nVitamines, supplementen of brillen',
       },
       disability_equipment: {
         title: 'Hulpmiddelen bij beperking',
         info: 'Basishulpmiddelen voor jou, je partner, kind of ouder met een beperking en een JKM-registratie. Brillen tellen niet.',
         examples: 'Rolstoel · Gehoorapparaat · Dialyseapparaat',
+        allowed:
+          'Rolstoelen, gehoorapparaten, prothesen & dialyseapparaten\nVoor bij JKM geregistreerde OKU (zelf, partner, kind of ouder)',
+        not_allowed:
+          'Brillen, contactlenzen of standaard meubels\nHulpmiddelen voor personen niet geregistreerd als OKU bij JKM',
       },
       education: {
         title: 'Studiekosten (jezelf)',
         info: 'Je eigen collegegeld bij een erkende instelling voor rechten, boekhouden, islamitische financiën, technische, beroeps-, wetenschappelijke of technologische opleidingen, of een master of PhD in elk vakgebied.',
         examples: 'Bachelor · Master · PhD · Beroepsopleiding',
+        allowed:
+          'Opleidingen recht, accountancy, islamitische financiering, techniek, beroeps- of bètavakken\nElke master of PhD aan een erkende instelling (alleen zelf)',
+        not_allowed:
+          'Bacheloropleidingen in niet-kwalificerende richtingen (bijv. kunst)\nOpleidingen voor je partner of kinderen\nBoeken, laptops of door werkgever betaalde kosten',
       },
       education_2027: {
         title: 'Studiekosten (jezelf)',
         info: 'Je eigen collegegeld voor elke erkende opleiding, van certificaat tot PhD, in elk vakgebied.',
         examples: 'Certificaat · Bachelor · Master · PhD',
+        allowed:
+          'Elke erkende opleiding van certificaat tot PhD in elk vakgebied\nJe eigen collegegeld aan een erkende instelling',
+        not_allowed:
+          'Niet-erkende instellingen of hobbycursussen\nBoeken, laptops, huisvesting of door werkgever betaalde kosten',
       },
       upskilling: {
         title: 'Bijscholingscursussen',
         info: 'Bijscholingscursussen die door het Department of Skills Development (JPK) zijn erkend. Deelt de studielimiet.',
         examples: 'JPK-cursus · Certificering · Workshop',
+        allowed:
+          'Door JPK erkende bijscholings- & zelfontwikkelingscursussen\nOfficiële cursuskosten & workshops voor jezelf',
+        not_allowed:
+          "Niet-geaccrediteerde online video's of hobbyworkshops\nDoor werkgever gesponsorde of vergoede cursussen",
       },
       education_tvet: {
         title: 'TVET-opleidingen',
         info: 'Erkende TVET-opleidingen voor jou of je partner. Deelt de studielimiet.',
         examples: 'Beroepscertificaat · Technische cursus',
+        allowed:
+          'Erkende beroeps- en technische TVET-opleidingen\nKwalificerende cursussen voor jou of je partner',
+        not_allowed:
+          'Niet-erkende workshops of cursussen voor kinderen\nGereedschap, reiskosten of door werkgever vergoede kosten',
       },
       education_course: {
         title: 'Cursussen en bijles voor kinderen',
         info: 'Cursussen, trainingen of lessen die niet met je werk te maken hebben, voor jou of je partner, of lessen of bijles van je kind in STEM, kunst, talen of religie. Deelt de studielimiet.',
         examples: 'Korte cursus · Taalles · Programmeerles · Bijles',
+        allowed:
+          'Niet-werkgerelateerde cursussen of lessen voor jou of je partner\nSTEM-, kunst-, taal- of religielessen & bijles voor je kind',
+        not_allowed:
+          'Regulier schoolgeld (gebruik Kinderopvang voor TASKA/TADIKA)\nDoor werkgever betaalde training of privélessen zonder bon',
       },
       lifestyle: {
         title: 'Levensstijl',
         info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internetrekeningen op jouw naam en cursussen voor zelfontwikkeling die je volgt.',
         examples: 'Boeken · Telefoon en computer · Internet · Cursussen',
+        allowed:
+          'Boeken, e-books, tijdschriften & kranten\nPersoonlijke telefoon, computer of tablet\nInternetrekening op jouw naam & cursussen voor zelfontwikkeling',
+        not_allowed:
+          'Apparaten voor zakelijk gebruik\nStreamingapps (Netflix, Spotify) & gaming\nAccessoires, reparaties of verlengde garantie',
       },
       lifestyle_2027: {
         title: 'Levensstijl',
         info: 'Voor jou, je partner of je kind: boeken en tijdschriften, een computer, smartphone of tablet die niet voor het bedrijf is, internet en abonnementen op AI-apps op jouw naam, een huisdier adopteren uit een erkend asiel, en vaccins of sterilisatie van een huisdier door een dierenarts.',
         examples: 'Boeken · Telefoon en computer · Internet · AI-apps · Huisdieren',
+        allowed:
+          'Boeken, persoonlijke telefoon, computer of tablet & thuisinternet\nAI-app-abonnementen op jouw naam\nHuisdieradoptie uit erkend asiel, dierenartsvaccins & sterilisatie',
+        not_allowed:
+          'Zakelijke apparaten, accessoires of reparaties\nStreaming- & entertainmentabonnementen\nDierenvoer, trimmen, speelgoed of aankoop bij fokkers',
       },
       sports: {
         title: 'Sport',
         info: 'Sportuitrusting, huur van banen of faciliteiten, inschrijfgeld voor erkende wedstrijden, sportschoolabonnementen en training, voor jou en je gezin.',
         examples: 'Sportschool · Baanhuur · Uitrusting · Wedstrijdinschrijving',
+        allowed:
+          'Sportuitrusting, sportschoolabonnementen & sporttraining\nHuur van banen of sportfaciliteiten\nInschrijfgeld voor erkende wedstrijden (jezelf & gezin)',
+        not_allowed:
+          'Sportkleding, zwemkleding of dagelijkse sneakers\nGemotoriseerde tweewielers (e-bikes)\nNiet-erkende fun runs of evenementen',
       },
       sports_shoes: {
         title: 'Sportschoenen',
         info: 'Sportschoenen voor jou of je gezin. Deelt de sportlimiet.',
         examples: 'Hardloopschoenen · Zaalschoenen',
+        allowed:
+          'Hardloopschoenen, zaalschoenen & speciale sportschoenen\nVoor jezelf, je partner of je kind',
+        not_allowed:
+          'Casual sneakers, leren schoenen of sandalen\nSokken, inlegzolen of alledaags schoeisel',
       },
       tourism: {
         title: 'Binnenlands toerisme',
         info: 'Toegangsprijzen voor attracties in Maleisië (musea, pretparken, dierentuinen, nationale parken) en culturele of kunstprogramma’s. Hotels en rondreizen tellen niet.',
         examples: 'Museum · Pretpark · Dierentuin · Nationaal park',
+        allowed:
+          "Toegangskaarten voor Maleisische attracties (musea, dierentuinen, pretparken)\nNationale parken & lokale cultuur- of kunstprogramma's",
+        not_allowed:
+          'Hotels, resorts, vluchten & benzine\nEten, souvenirs of pakketreizen\nBuitenlandse attracties',
       },
       childcare: {
         title: 'Kinderopvang',
         info: 'Kosten bij een geregistreerde TASKA of TADIKA voor een kind van 6 of jonger, of een geregistreerde crèche of opvangcentrum voor een kind van 12 of jonger. Bij apart aangifte doen claimt slechts één van jullie.',
         examples: 'TASKA · TADIKA · Crèche · Opvangcentrum',
+        allowed:
+          'Kosten geregistreerde TASKA of TADIKA (kind van 6 jaar of jonger)\nKosten geregistreerde opvang of BSO (kind van 12 jaar of jonger)',
+        not_allowed:
+          "Niet-geregistreerde oppassers, nanny's of huishoudelijke hulpen\nBasisschoolgeld, uniformen of schoolvervoer\nBeide ouders die claimen bij gescheiden aangifte",
       },
       sustainability: {
         title: 'EV-laden en groen huis',
         info: 'Een EV-lader kopen, installeren of huren, of een EV-laadabonnement, voor je eigen auto; een composteerder of afvalmaler voor etensresten; en een camera voor thuis. Niet voor zakelijk gebruik.',
         examples: 'EV-lader · Laadabonnement · Composteerder · Thuiscamera',
+        allowed:
+          'Aankoop, installatie, huur of abonnement voor persoonlijke EV-lader\nHuishoudelijke voedselcomposteerder & thuis-CCTV',
+        not_allowed:
+          "Commerciële of zakelijke EV-laders & CCTV\nZonnepanelen, airco's of gewone huishoudapparaten",
       },
       home_loan_interest: {
         title: 'Rente op lening eerste woning',
         info: 'Voor Maleisische staatsburgers: rente op de lening voor je eerste woning, gekocht met een overeenkomst uit 2025 tot 2027. Niet als je de woning verhuurt. Gebruik het leningoverzicht van je bank.',
         examples: 'Leningoverzicht',
+        allowed:
+          'Hypotheekrente op je eerste woning (SPA getekend 2025-2027)\n3 jaar achter elkaar vanaf het eerste jaar waarin je rente betaalt',
+        not_allowed:
+          'Aflossing van de hoofdsom, zegelrecht of juridische kosten\nTweede woningen, of een woning die je verhuurt voor inkomsten',
       },
       business_income: {
         title: 'Bedrijfsinkomsten',
         info: 'Wat je bedrijf of freelancewerk dit jaar opleverde.',
         examples: 'Verkoop · Betalingen van klanten · Commissies',
+        allowed:
+          'Verkoop, freelancefacturen, advieskosten & commissies\nAlle bruto bedrijfsomzet verdiend in het jaar',
+        not_allowed:
+          'Salaris uit loondienst (vul in bij Inkomen & betaalde belasting)\nPrivéoverboekingen, leningen of kapitaalinjecties',
       },
       business_expense: {
         title: 'Bedrijfskosten',
         info: 'Kosten die volledig en uitsluitend voor het bedrijf zijn. Privé- en kapitaaluitgaven tellen niet.',
         examples: 'Benodigdheden · Software · Advertenties · Koerier',
+        allowed:
+          'Kosten volledig en uitsluitend voor je bedrijf\nSoftware, kantoorbenodigdheden, reclame, koerier & werkplekkosten',
+        not_allowed:
+          'Privé- of huishouduitgaven\nKapitaalgoederen (claim in plaats daarvan afschrijving) & boetes',
       },
       rental_income: {
         title: 'Huurinkomsten',
         info: 'Huur die je dit jaar hebt ontvangen.',
         examples: 'Maandelijkse huur',
+        allowed:
+          'Maandelijkse huur & vooruitbetaalde huur dit jaar ontvangen\nKortetermijn-huurinkomsten uit je woning',
+        not_allowed: 'Terugbetaalbare borg & nutswaarborgen\nOpbrengst uit woningverkoop',
       },
       rental_expense: {
         title: 'Verhuurkosten',
         info: 'Onroerendzaakbelasting, grondrente, brandverzekering, hypotheekrente, reparaties en incassokosten van huur. Kosten voor de eerste verhuur en verbouwingen tellen niet.',
         examples: 'Onroerendzaakbelasting · Grondrente · Verzekering · Reparaties',
+        allowed:
+          'Onroerendezaakbelasting, erfpacht (quit rent), brandverzekering & hypotheekrente\nReparaties, onderhoud & kosten voor huurincasso',
+        not_allowed:
+          'Renovaties, upgrades of aankoop van nieuwe meubels\nMakelaars- & juridische kosten om de eerste huurder te vinden',
       },
       donations: {
         title: 'Giften aan erkende instanties',
         info: 'Giften aan erkende goede doelen, erkende sport- of nationale projecten en wakaf, met een officiële bon. Samen tellen ze mee tot 10% van je inkomen.',
         examples: 'Erkend goed doel · Wakaf · Sportorganisatie',
+        allowed:
+          'Geldgiften aan door LHDN erkende goede doelen (s44(6)-kwitantie)\nErkende sport-, nationale projecten & wakaf (tot 10% van het inkomen)',
+        not_allowed:
+          'Crowdfunding, informele acties of niet-erkende doelen\nGiften in natura (kleding, voedsel) of giften zonder officiële kwitantie',
       },
       donations_government: {
         title: 'Giften aan de overheid',
         info: 'Geldgiften aan de federale overheid, een deelstaat of een lokaal bestuur, met een officiële bon. Ze tellen volledig mee.',
         examples: 'Overheidsfonds · Deelstaatfonds · Gemeenteraad',
+        allowed:
+          'Geldgiften aan de federale of deelstaatregering\nGeldgiften aan een lokale overheid met officiële kwitantie',
+        not_allowed:
+          'Belastingen, boetes, aanslagen of wettelijke heffingen\nDonaties aan politieke partijen of giften zonder kwitantie',
       },
       zakat: {
         title: 'Zakat en fitrah',
         info: 'Zakat en fitrah die dit jaar zijn betaald, gaan van de belasting zelf af, tot het bedrag van de belasting.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat & fitrah betaald aan een officiële religieuze autoriteit\nVerlaagt je te betalen belasting ringgit voor ringgit',
+        not_allowed:
+          'Informele liefdadigheid (sadaqah) zonder officiële zakat-kwitantie\nTeruggaven boven je werkelijk te betalen belasting',
       },
       sg_earned_income: {
         title: 'Arbeidsinkomen',
         info: 'Automatische aftrek op arbeidsinkomen (loondienst of bedrijf), naar leeftijd en beperking. Begrensd tot je arbeidsinkomen.',
+        allowed:
+          'Fiscaal inwoners van Singapore met loon- of bedrijfsinkomen\nHoger tarief voor 55+, 60+ of handicap (gemaximeerd op arbeidsinkomen)',
+        not_allowed:
+          'Niet-inwoners of uitsluitend passief inkomen (huur, rente)\nBedragen boven je werkelijke netto arbeidsinkomen',
       },
       sg_spouse: {
         title: 'Partner',
         info: 'Voor het onderhouden van een wettig gehuwde partner van wie het jaarinkomen niet hoger was dan S$8,000.',
+        allowed:
+          'Wettelijk gehuwde echtgenoot die bij je woont of door jou wordt onderhouden\nInkomen van de echtgenoot vorig jaar van S$8.000 of minder',
+        not_allowed:
+          'Echtgenoot met meer dan S$8.000 inkomen, inclusief buitenlands inkomen\nGescheiden echtgenoten, ook als je alimentatie betaalt',
       },
       sg_spouse_disabled: {
         title: 'Partner (beperking)',
         info: 'Voor het onderhouden van een partner met een lichamelijke of verstandelijke beperking. Er geldt geen inkomensgrens.',
+        allowed:
+          'Wettelijk gehuwde echtgenoot met een lichamelijke of geestelijke beperking\nGeen inkomensgrens voor de echtgenoot',
+        not_allowed:
+          'Gescheiden echtgenoten of ongehuwde partners\nOok de gewone Spouse Relief claimen',
       },
       sg_children: {
         title: 'In aanmerking komende kinderen en kinderen met beperking',
         info: 'S$4,000 per in aanmerking komend kind (ongehuwd, onder 16 of voltijdstuderend, inkomen S$8,000 of minder) en S$7,500 per kind met een beperking. Kan worden gedeeld met je partner.',
+        allowed:
+          'Ongehuwd kind onder 16 of voltijd studerend (inkomen ≤ S$8.000)\nOngehuwd gehandicapt kind: S$7.500, geen leeftijds- of inkomensgrens',
+        not_allowed:
+          'Gehuwde kinderen, of een kwalificerend kind met inkomen boven S$8.000\nMeer dan S$50.000 per kind samen met WMCR',
       },
       sg_wmcr: {
         title: 'Kinderaftrek voor werkende moeder',
         info: 'Vast bedrag voor kinderen met de Singaporese nationaliteit, geboren of geadopteerd vanaf 1 jan. 2024: S$8,000 (1e), S$10,000 (2e) en S$12,000 (3e+). De totale WMCR is gemaximeerd op 100% van je arbeidsinkomen, en QCR/HCR plus WMCR op S$50,000 per kind.',
+        allowed:
+          'Gehuwde, gescheiden of verweduwde werkende moeders\nVast bedrag S$8k / S$10k / S$12k voor Singaporese kinderen geboren vanaf 2024',
+        not_allowed:
+          'Alleenstaande moeders, vaders of niet-Singaporese kinderen\nUitsluitend passief inkomen zonder arbeidsinkomen',
       },
       sg_wmcr_percent: {
         title: 'Kinderaftrek voor werkende moeder',
         info: 'Percentage van je arbeidsinkomen voor kinderen met de Singaporese nationaliteit geboren of geadopteerd vóór 1 jan. 2024: 15% (1e), 20% (2e), 25% (3e+), tot 100% totaal en S$50,000 per kind met QCR/HCR. Voeg je inkomen toe om dit te berekenen.',
+        allowed:
+          'Gehuwde, gescheiden of verweduwde werkende moeders\n15% / 20% / 25% van het arbeidsinkomen voor SC-kinderen geboren vóór 2024',
+        not_allowed:
+          'Alleenstaande moeders, vaders of niet-Singaporese kinderen\nTotale WMCR boven 100% van het arbeidsinkomen',
       },
       sg_wmcr_mixed: {
         title: 'Kinderaftrek voor werkende moeder',
         info: 'Combineert procentuele aftrek (15% / 20% / 25% van het arbeidsinkomen) voor Singaporese kinderen geboren vóór 2024 met vaste aftrek (S$8,000 / S$10,000 / S$12,000) voor kinderen geboren vanaf 2024. Gemaximeerd op 100% van je arbeidsinkomen in totaal en S$50,000 per kind samen met QCR/HCR.',
+        allowed:
+          'Werkende moeders met SC-kinderen geboren zowel vóór als vanaf 2024\nCombineert percentage- (vóór 2024) en vaste bedrag-schijven (2024+)',
+        not_allowed:
+          'Alleenstaande moeders, vaders of niet-Singaporese kinderen\nBoven 100% van het arbeidsinkomen of S$50k per kind met QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Grootouder als verzorger',
         info: 'S$3,000 voor werkende moeders van wie een ouder, grootouder, schoonouder of aangetrouwde grootouder in Singapore zorgt voor een kind met de Singaporese nationaliteit van 12 jaar of jonger (of met een beperking) en S$8,000 of minder verdiende.',
+        allowed:
+          'Werkende moeder wier ouder of grootouder in Singapore voor het kind zorgt\nSC-kind van 12 jaar of jonger (of gehandicapt); inkomen verzorger ≤ S$8.000',
+        not_allowed:
+          'Verzorger in het buitenland of met inkomen boven S$8.000\nClaimen voor meer dan één verzorger of niet-SC-kind',
       },
       sg_parents: {
         title: 'Ouderaftrek',
         info: 'Voor het ondersteunen van maximaal 2 in aanmerking komende ouders, schoonouders, grootouders of aangetrouwde grootouders die in Singapore wonen (S$9,000 / S$5,500, of S$14,000 / S$10,000 bij een beperking).',
+        allowed:
+          'Max. 2 ouders of grootouders die in Singapore wonen\n55+ met inkomen van S$8.000 of minder, of gehandicapt (geen leeftijds- of inkomenstoets)\nWonen bij je, of je gaf S$2.000+ aan hen uit',
+        not_allowed:
+          'Meer dan 2 gezinsleden, of ouders die in het buitenland wonen\nEen ouder delen zonder afspraak over de verdeling',
       },
       sg_disabled_siblings: {
         title: 'Aftrek voor broers/zussen (beperking)',
         info: 'S$5,500 voor elke lichamelijk of verstandelijk beperkte broer, zus of zwager/schoonzus in Singapore die je ondersteunt. Als die niet bij je woont, moet je minstens S$2,000 aan onderhoud hebben besteed.',
+        allowed:
+          'Onderhoud van een gehandicapte broer, zus of zwager/schoonzus in Singapore\nMinstens S$2.000 uitgeven als zij niet bij je wonen',
+        not_allowed:
+          'Broers of zussen die buiten Singapore wonen\nEen broer of zus waarvoor iemand anders al een andere aftrek claimt',
       },
       sg_nsman: {
         title: 'NSman-aftrek',
         info: 'Automatisch toegekend door IRAS uit gegevens van MINDEF, SPF of SCDF: S$1,500 tot S$5,000 voor NSman zelf, of S$750 voor NSman-echtgenote of -ouder (het hoogste bedrag geldt).',
+        allowed:
+          'Automatisch toegekend op basis van MINDEF-, SPF- of SCDF-gegevens\nS$1.500-S$5.000 (zelf) of S$750 (SC-echtgenote/ouder)',
+        not_allowed:
+          'NSman-aftrek voor echtgenote en ouder samen (alleen de hoogste geldt)\nNiet-Singaporese echtgenotes of ouders',
       },
       sg_cpf_employee: {
         title: 'CPF (werknemer)',
         info: 'Verplichte werknemersbijdragen aan CPF over gewoon en aanvullend loon tot het wettelijke CPF-salarisplafond (S$102,000 per jaar). Automatisch opgenomen als je werkgever meedoet aan AIS.',
         examples: 'IR8A · CPF-overzicht · Loonstroken',
+        allowed:
+          'Verplichte werknemers-CPF over gewoon & aanvullend loon\nTot het jaarloonplafond van S$102.000 (automatisch via AIS)',
+        not_allowed:
+          'Werkgeversbijdragen CPF\nVrijwillige CPF-stortingen (claim onder CPF-contante storting)',
       },
       sg_cpf_self_employed: {
         title: 'CPF en MediSave (zelfstandige)',
         info: 'Volledige aftrek op verplichte MediSave-bijdragen, plus vrijwillige CPF-bijdragen gemaximeerd op het laagste van werkelijke bijdragen, 37% van Net Trade Income of S$37,740.',
         examples: 'CPF-overzicht · MediSave-betaling',
+        allowed:
+          'Verplichte MediSave-bijdragen\nVrijwillige CPF-bijdragen tot 37% van netto bedrijfsinkomen (max. S$37.740)',
+        not_allowed:
+          'CPF-bijdragen boven de jaarlijkse CPF-limiet van S$37.740\nBijdragen gedaan voor iemand anders',
       },
       sg_cpf_topup_self: {
         title: 'CPF-bijstorting in contanten (zelf)',
         info: 'Contante bijstortingen op je eigen Special-, Retirement- of MediSave-rekening vóór 31 december, tot S$8,000. Bijstortingen met matching door MRSS of MMSS tellen niet mee.',
         examples: 'RSTU-bijstorting · MediSave-bijstorting',
+        allowed:
+          'Contante stortingen op je eigen Special-, Retirement- of MediSave-rekening\nVoltooid uiterlijk 31 december (tot S$8.000)',
+        not_allowed:
+          'Stortingen gematcht door MRSS of MMSS\nCPF-naar-CPF-overboekingen of stortingen boven Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'CPF-bijstorting in contanten (familie)',
         info: 'Contante bijstortingen voor ouders, grootouders, schoonouders, aangetrouwde grootouders, partner of broers/zussen vóór 31 december, tot S$8,000. Het inkomen van partner of broer/zus moet S$8,000 of minder zijn (tenzij beperkt). Gematchte MRSS/MMSS-bijstortingen tellen niet mee.',
         examples: 'RA-bijstorting ouders · MediSave-bijstorting familie',
+        allowed:
+          'Contante stortingen uiterlijk 31 dec voor ouders, grootouders, partner of broers/zussen\nInkomen partner of broer/zus ≤ S$8.000 (tenzij gehandicapt)',
+        not_allowed:
+          'Stortingen gematcht door MRSS of MMSS\nStortingen op CPF-rekeningen van kinderen of voor partner met inkomen boven S$8.000',
       },
       sg_srs: {
         title: 'SRS-bijdragen',
         info: 'Vrijwillige bijdragen aan je Supplementary Retirement Scheme-rekening (DBS, OCBC of UOB) vóór 31 december. Gemaximeerd op S$15,300 voor staatsburgers en PR’s, of S$35,700 voor buitenlanders.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Vrijwillige stortingen op je SRS-rekening bij DBS, OCBC of UOB\nGedaan uiterlijk 31 december (S$15.300 burger/PR; S$35.700 buitenlander)',
+        not_allowed:
+          'Stortingen gedaan na 31 december\nBeleggingen gekocht binnen SRS (alleen de geldstorting telt)',
       },
       sg_life_insurance: {
         title: 'Levensverzekering',
         info: 'Premies betaald voor je eigen levensverzekering of die van je partner, alleen als je verplichte werknemers- of zelfstandigen-CPF lager is dan S$5,000. Gemaximeerd op het laagste van S$5,000 minus CPF, 7% van de verzekerde waarde of betaalde premies.',
         examples: 'Overlijdensrisicoverzekering · Levensverzekering',
+        allowed:
+          'Levensverzekeringspremies voor jezelf of je echtgenoot\nAlleen als je verplichte CPF onder S$5.000 ligt',
+        not_allowed:
+          'Iedereen met S$5.000+ aan verplichte CPF-bijdragen\nPolissen voor je kind, of alleen medische of reisdekking',
       },
       sg_employment_expense: {
         title: 'Werkkosten (loondienst)',
         info: 'Niet-vergoede kosten die geheel en uitsluitend voor je werk zijn gemaakt, zoals verplichte bijdragen aan beroepsorganisaties of extra nutsvoorzieningen bij verplicht thuiswerken. Vakbondscontributie telt niet mee.',
         examples: 'Beroepsbijdrage · Nutsvoorzieningen thuiswerk',
+        allowed:
+          'Niet-vergoede kosten volledig & uitsluitend voor het werk\nVerplichte beroepsverenigingskosten & extra thuiswerk-nutskosten',
+        not_allowed:
+          'Woon-werkverkeer, maaltijden, werkkleding of vakbondscontributie\nLaptops, telefoons of andere apparatuur, en vergoede kosten',
       },
       sg_rental_expense: {
         title: 'Verhuurkosten',
         info: 'Claim IRAS’ 15% forfaitaire verhuurkosten plus werkelijke hypotheekrente, of claim werkelijke aftrekbare kosten (onroerendzaakbelasting, brandverzekering, reparaties, makelaarskosten en hypotheekrente).',
         examples: 'Hypotheekrente · Onroerendzaakbelasting · Reparaties · Makelaarskosten',
+        allowed:
+          'IRAS 15% forfaitaire kosten plus werkelijke hypotheekrente\nOf werkelijke onroerendezaakbelasting, brandverzekering, reparaties, makelaarskosten & rente',
+        not_allowed:
+          'Eerste renovatie, meubels of kosten voor eerste verhuur\nKapitaalverbeteringen of kosten tijdens eigen bewoning',
       },
       sg_donations: {
         title: 'Giften (250% aftrek)',
         info: 'Geldgiften aan erkende Institutions of a Public Character (IPC’s) of de Singaporese overheid geven een belastingaftrek van 250% (2,5x je gift) en tellen niet mee voor de aftreklimiet van S$80,000. Overschotten zijn tot 5 jaar overdraagbaar.',
         examples: 'Erkende IPC · Community Chest · Geverifieerd goed doel',
+        allowed:
+          "Geldgiften aan erkende IPC's of de regering van Singapore\nGeeft 250% belastingaftrek, buiten het aftrekplafond van S$80.000",
+        not_allowed:
+          'Buitenlandse goede doelen of niet-IPC-inzamelingen\nDonaties met tegenprestatie (bijv. concertkaartjes, loterijen)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Je beschikbare Parenthood Tax Rebate-tegoed (PTR) uit myTax Portal (S$5,000 voor het 1e kind, S$10,000 voor het 2e, S$20,000 voor het 3e+). Verrekent je belasting dollar voor dollar; ongebruikt tegoed schuift door.',
         examples: 'PTR-tegoed in myTax Portal',
+        allowed:
+          'Beschikbaar Parenthood Tax Rebate (PTR)-saldo uit myTax Portal\nS$5k (1e), S$10k (2e), S$20k (3e+) voor Singaporese kinderen',
+        not_allowed:
+          'Niet-Singaporese kinderen\nContante teruggave (ongebruikt saldo schuift door naar volgende jaren)',
       },
     },
     more_reliefs: 'Meer aftrekposten ({{count}})',

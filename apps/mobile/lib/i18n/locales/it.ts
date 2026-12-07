@@ -3568,6 +3568,15 @@ const it = {
       adjustments: 'Donazioni e zakat',
       sg_adjustments: 'Donazioni e sgravi',
     },
+    section_note: {
+      spending: 'Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.',
+      statements: 'Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.',
+      business: 'Conserva fatture e ricevute; le spese private e in conto capitale non contano.',
+      adjustments: 'Ricevuta ufficiale richiesta. Riduce il reddito imponibile o l’imposta.',
+      sg_adjustments:
+        'Donazioni a IPC approvati (deduzione del 250%) e Parenthood Tax Rebate (PTR).',
+      automatic: 'Applicata in base alle risposte del profilo. Nulla da aggiungere.',
+    },
     automatic_badge: 'Automatica',
     full_badge: 'Al massimo',
     add: 'Aggiungi',
@@ -3611,6 +3620,9 @@ const it = {
         'Si può richiedere una volta ogni due anni. Salta se l’hai richiesta l’anno scorso.',
       once_in_window: 'Alcune di queste si possono richiedere una sola volta in alcuni anni.',
       three_years: 'Per tre anni di fila dal primo anno in cui paghi interessi.',
+      guide_title: 'Cosa conta',
+      allowed_label: 'Ammesso',
+      not_allowed_label: 'Non ammesso',
     },
     picker: {
       title: 'Aggiungi a {{line}}',
@@ -3895,343 +3907,628 @@ const it = {
       medical: {
         title: 'Spese mediche',
         info: 'Queste detrazioni mediche condividono un unico limite di {{cap}}. Ognuna ha anche un proprio limite al suo interno.',
+        allowed:
+          'Malattie gravi e trattamenti per la fertilità (coppie sposate)\nVaccini registrati NPRA e cure dentistiche\nCheck-up completi, salute mentale e disturbi dell’apprendimento dei figli',
+        not_allowed:
+          'Procedure estetiche\nVisite ambulatoriali di routine per raffreddori lievi\nIntegratori o vitamine da banco',
       },
       epf_life: {
         title: 'EPF e assicurazione vita',
         info: 'EPF e assicurazione vita o takaful condividono un unico limite di {{cap}}, ciascuno con un proprio limite al suo interno.',
+        allowed:
+          'Contributi EPF obbligatori e volontari\nPremi per assicurazione vita o takaful familiare\nVersamenti EPF volontari entro il limite dell’assicurazione vita',
+        not_allowed:
+          'Quota di contributi EPF del datore di lavoro\nPolizze solo mediche o solo di investimento\nPremi pagati per genitori o fratelli',
       },
       education: {
         title: 'Istruzione',
         info: 'Le rette e i corsi condividono un unico limite di {{cap}}.',
+        allowed:
+          'Rette universitarie e professionali riconosciute (personali)\nCorsi di aggiornamento riconosciuti JPK e programmi TVET\nCorsi approvati (dal YA2027 include le lezioni per i figli)',
+        not_allowed:
+          'Istituti non riconosciuti o club hobbistici\nLibri, portatili o spese di viaggio per esami\nCosti dei corsi rimborsati dal datore di lavoro',
       },
       sports: {
         title: 'Sport',
         info: 'Le spese sportive condividono un unico limite di {{cap}}.',
+        allowed:
+          'Attrezzatura sportiva, abbonamenti in palestra e coaching\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)',
+        not_allowed:
+          'Abbigliamento sportivo o di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nEventi sociali senza licenza',
       },
       parents: {
         title: 'Genitori',
         info: 'Le spese mediche e di assistenza dei tuoi genitori condividono un unico limite di {{cap}}. Check-up e vaccini contano fino al loro limite all’interno.',
+        allowed:
+          'Cure mediche e dentistiche in Malaysia per i genitori\nSpese per badanti, case di riposo e bisogni speciali\nCheck-up medici completi e vaccini',
+        not_allowed:
+          'Cure o assistenza fuori dalla Malaysia\nSpese di sostentamento generali o paghette\nVitamine, integratori o occhiali da vista',
       },
     },
     lines: {
       individual: {
         title: 'Persona',
         info: 'Spetta a ogni residente. Non c’è nulla da richiedere.',
+        allowed:
+          'Residenti fiscali in Malaysia (182+ giorni in Malaysia)\nApplicata automaticamente una volta per dichiarazione',
+        not_allowed: 'Non residenti (tassati con aliquota fissa del 30% senza detrazioni)',
       },
       disabled_self: {
         title: 'Persona con disabilità',
         info: 'Per chi è registrato come OKU presso JKM. Conserva la tessera OKU.',
+        allowed:
+          'Persone registrate come OKU presso il JKM\nSi aggiunge alla detrazione individuale',
+        not_allowed: 'Condizioni non registrate senza tessera OKU del JKM',
       },
       spouse: {
         title: 'Coniuge',
         info: 'Per un coniuge senza reddito, o se presentate la dichiarazione congiunta. Non se il coniuge ha guadagnato più di RM4,000 all’estero (a meno che il coniuge sia disabile).',
+        allowed:
+          'Coniuge legalmente sposato senza reddito\nConiuge in caso di dichiarazione congiunta',
+        not_allowed:
+          'Coniuge con oltre RM4,000 di reddito estero (salvo disabilità)\nPartner non sposati, o coniuge con reddito tassato separatamente',
       },
       alimony: {
         title: 'Mantenimento all’ex moglie',
         info: 'Quanto hai pagato con un accordo formale o un ordine del tribunale. Condivide un limite con la detrazione per il coniuge, quindi conta solo se non detrai quella.',
         examples: 'Ordine del tribunale · Accordo di divorzio',
+        allowed:
+          'Assegni all’ex moglie stabiliti dal tribunale\nPagamenti in base a un accordo formale di divorzio',
+        not_allowed:
+          'Pagamenti volontari senza accordo formale\nCumulo con la detrazione per coniuge',
       },
       disabled_spouse: {
         title: 'Coniuge con disabilità',
         info: 'In aggiunta alla detrazione per il coniuge, per un coniuge registrato come OKU presso JKM.',
+        allowed:
+          'Coniuge registrato come OKU presso il JKM\nSi aggiunge alla detrazione per coniuge',
+        not_allowed:
+          'Disabilità non registrate senza tessera OKU del JKM\nRichiesta senza diritto alla detrazione per coniuge',
       },
       children: {
         title: 'Figli',
         info: 'Un importo per figlio, in base a età, studi e disabilità. Ogni figlio è richiesto da un solo genitore, o metà ciascuno se i genitori divorziati dividono le spese.',
+        allowed:
+          'Figli non sposati sotto i 18 anni\n18+ a tempo pieno in corsi pre-universitari, diplomi o lauree\nFigli con disabilità (ogni età, fascia più alta se studiano)',
+        not_allowed:
+          'Figli sposati o con reddito oltre la soglia di detrazione\nEntrambi i genitori che richiedono l’intera detrazione per lo stesso figlio',
       },
       epf: {
         title: 'EPF',
         info: 'I tuoi contributi EPF, obbligatori o volontari, dall’estratto EPF o dal modulo EA. Condivide un limite con l’assicurazione sulla vita.',
         examples: 'Modulo EA · Estratto EPF · i-Saraan',
+        allowed:
+          'EPF obbligatorio del dipendente sul modulo EA\nContributi EPF volontari (es. i-Saraan, versamento autonomo)',
+        not_allowed:
+          'Quota EPF del datore di lavoro\nContributi versati per conto di un’altra persona',
       },
       life_insurance: {
         title: 'Assicurazione vita e takaful',
         info: 'Premi di assicurazione sulla vita o takaful familiare per te, il coniuge o i figli, e versamenti volontari all’EPF oltre il limite della voce EPF. Condivide un limite con EPF.',
         examples: 'Polizza vita · Takaful familiare · Versamento volontario EPF',
+        allowed:
+          'Premi assicurazione vita o takaful familiare (sé, coniuge, figlio)\nVersamenti EPF volontari oltre il limite della voce EPF',
+        not_allowed: 'Polizze solo mediche o di viaggio\nPolizze per genitori o fratelli',
       },
       prs: {
         title: 'Piano pensionistico privato',
         info: 'Contributi a un PRS approvato o a una rendita differita, dall’estratto annuale del fornitore.',
         examples: 'PRS · Rendita differita',
+        allowed:
+          'Contributi a un Private Retirement Scheme (PRS) approvato\nPremi di rendita differita approvata',
+        not_allowed:
+          'Fondi comuni, azioni o depositi vincolati\nPiani di risparmio privati non approvati',
       },
       edu_med_insurance: {
         title: 'Assicurazione studi e sanitaria',
         info: 'Premi di assicurazione per studi o spese mediche per te, il coniuge o i figli. L’assicurazione di viaggio non conta.',
         examples: 'Tessera sanitaria · Polizza studi',
+        allowed:
+          'Assicurazione medica e sanitaria (medical card)\nAssicurazione istruzione per te, coniuge o figlio',
+        not_allowed:
+          'Assicurazioni viaggio, auto, casa o infortuni personali\nPolizze a copertura di genitori o fratelli',
       },
       socso: {
         title: 'SOCSO ed EIS',
         info: 'I tuoi contributi SOCSO (PERKESO) ed EIS, sul modulo EA o sulle buste paga.',
         examples: 'Modulo EA · Buste paga',
+        allowed:
+          'Contributi SOCSO (PERKESO) del dipendente\nContributi all’Employment Insurance System (EIS)',
+        not_allowed:
+          'Quota SOCSO o EIS del datore di lavoro\nSanzioni per ritardi o trattenute non correlate',
       },
       lindung: {
         title: 'PERKESO LINDUNG volontario',
         info: 'Contributi a un piano volontario PERKESO LINDUNG, oltre a SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Contributi volontari PERKESO LINDUNG 24 Jam\nLINDUNG Kendiri volontario nei settori non obbligatori',
+        not_allowed:
+          'SOCSO obbligatorio o LINDUNG Kendiri (richiedi sotto SOCSO e EIS)\nAssicurazioni private contro gli infortuni',
       },
       sspn: {
         title: 'Risparmio SSPN',
         info: 'Depositi netti su SSPN per gli studi dei figli: depositi dell’anno meno prelievi. I prelievi per l’istruzione superiore dei figli non contano. Richiede solo chi deposita.',
         examples: 'Estratto SSPN',
+        allowed:
+          'Versamenti netti annuali nel conto SSPN per tuo figlio\nI prelievi per studi superiori non vengono sottratti',
+        not_allowed:
+          'Versamenti prelevati per scopi non educativi\nRichiesta se non sei il depositante del conto',
       },
       medical_serious: {
         title: 'Malattia grave',
         info: 'Cure per una malattia grave tua, del coniuge o dei figli, con certificato del medico. Le detrazioni mediche condividono un limite.',
         examples: 'Cancro · Malattie cardiache · Insufficienza renale · Ictus',
+        allowed:
+          'Malattie gravi certificate dal medico (tumori, cuore, reni, ictus)\nRicoveri, interventi e farmaci specialistici (sé, coniuge, figlio)',
+        not_allowed:
+          'Visite di routine per disturbi lievi\nVitamine, integratori o chirurgia estetica\nImporti già rimborsati da assicurazione o datore di lavoro',
       },
       fertility: {
         title: 'Cure per la fertilità',
         info: 'Cure per la fertilità tue o del coniuge. Condivide il limite medico.',
         examples: 'FIVET · IUI · Visite',
+        allowed:
+          'FIV, IUI e consulti con specialisti della fertilità\nTrattamento per te o il tuo coniuge (solo coppie sposate)',
+        not_allowed:
+          'Trattamento se non sei sposato\nIntegratori non provati o rimedi non medici\nSpese mediche rimborsate',
       },
       vaccination: {
         title: 'Vaccinazioni',
         info: 'Vaccini registrati presso NPRA per te, il coniuge o i figli. Condivide il limite medico.',
         examples: 'Influenza · HPV · Epatite · Pneumococco',
+        allowed:
+          'Vaccini registrati NPRA (influenza, HPV, epatite, pneumococco)\nVaccini per te, il coniuge o il figlio',
+        not_allowed:
+          'Vaccini non registrati o iniezioni non vaccinali\nVaccini pagati per i genitori (usa Check-up e vaccini dei genitori)',
       },
       dental: {
         title: 'Dentista',
         info: 'Visite e cure da un dentista registrato per te, il coniuge o i figli. Condivide il limite medico.',
         examples: 'Controllo · Igiene · Otturazioni · Apparecchio',
+        allowed:
+          'Controlli dentistici, detartrasi e lucidatura\nOtturazioni, estrazioni, devitalizzazioni, protesi e apparecchi da dentista registrato',
+        not_allowed:
+          'Spazzolini, dentifricio o kit dentali per la casa\nImporti rimborsati da assicurazione o datore di lavoro',
       },
       checkup: {
         title: 'Check-up e salute mentale',
         info: 'Check-up medici completi, screening, dispositivi di autodiagnosi e consulti di salute mentale. Condivide il limite medico.',
         examples: 'Screening · Esami del sangue · Kit di autotest · Counselling',
+        allowed:
+          'Check-up medici completi e analisi o screening diagnostici\nTest di autodiagnosi e sedute di salute mentale con specialisti abilitati',
+        not_allowed:
+          'Singole visite ambulatoriali per lievi raffreddori\nLife coaching non certificato o pacchetti spa',
       },
       learning_disability: {
         title: 'Disturbi dell’apprendimento (figlio)',
         info: 'Diagnosi, intervento precoce e riabilitazione in Malaysia per un figlio fino a 18 anni. Condivide il limite medico.',
         examples: 'Autismo · ADHD · Logopedia · Terapia occupazionale',
+        allowed:
+          'Valutazione e diagnosi in Malaysia per figlio fino a 18 anni\nIntervento precoce e terapie (logopedia, terapia occupazionale, autismo, ADHD)',
+        not_allowed:
+          'Servizi fuori dalla Malaysia o per figli oltre i 18 anni\nRette scolastiche ordinarie o ripetizioni non certificate',
       },
       postnatal: {
         title: 'Assistenza post-parto',
         info: 'Assistenza post-parto in un centro registrato o da un operatore autorizzato. Condivide il limite medico.',
         examples: 'Centro di convalescenza · Assistenza post-parto',
+        allowed:
+          'Assistenza post-parto presso un centro registrato\nAssistenza post-parto o infermieristica a domicilio autorizzata',
+        not_allowed:
+          'Babysitter non registrate o collaboratori domestici\nVestiti per neonati, latte artificiale o spesa generica',
       },
       breastfeeding: {
         title: 'Attrezzature per l’allattamento',
         info: 'Per una madre che lavora con un figlio fino a 2 anni: tiralatte, ghiaccio sintetico, contenitori per il latte e borsa frigo. Non se presentate la dichiarazione congiunta a nome del marito.',
         examples: 'Tiralatte · Ghiaccio sintetico · Sacchetti per latte · Borsa frigo',
+        allowed:
+          'Kit tiralatte, ghiaccioli, sacchetti per latte e borsa termica\nMadri lavoratrici con figlio fino a 2 anni (una volta ogni 2 anni)',
+        not_allowed:
+          'Latte artificiale, biberon, sterilizzatori o abbigliamento premaman/allattamento\nDichiarazione congiunta a nome del marito',
       },
       breastfeeding_medical: {
         title: 'Attrezzature per l’allattamento',
         info: 'Per un figlio fino a 2 anni: tiralatte, ghiaccio sintetico, contenitori per il latte e borsa frigo. Conta ogni anno, entro il limite medico.',
         examples: 'Tiralatte · Ghiaccio sintetico · Sacchetti per latte · Borsa frigo',
+        allowed:
+          'Kit tiralatte, ghiaccioli, sacchetti per latte e borsa termica\nPer figlio fino a 2 anni (rientra nel tetto medico)',
+        not_allowed:
+          'Latte artificiale, biberon, sterilizzatori o abbigliamento per allattamento\nRichieste per figli oltre i 2 anni',
       },
       parents_medical: {
         title: 'Spese mediche e assistenza dei genitori',
         info: 'Spese mediche, dentistiche, bisogni speciali e assistenza in Malaysia per genitori o nonni che vivono qui, con certificato del medico.',
         examples: 'Cure · Badante · Dentista · Casa di riposo',
+        allowed:
+          'Cure mediche, dentistiche e bisogni speciali in Malaysia con certificato medico\nBadante registrata o casa di riposo per genitori o nonni',
+        not_allowed:
+          'Cure fuori dalla Malaysia o senza certificato medico\nSpese generali di vita, assegni di mantenimento o integratori',
       },
       parents_medical_2027: {
         title: 'Spese mediche e assistenza dei genitori',
         info: 'Spese mediche, dentistiche, bisogni speciali e assistenza in Malaysia per genitori o nonni che vivono qui. Le cure richiedono un certificato del medico; l’assistenza no.',
         examples: 'Cure · Badante · Dentista · Casa di riposo',
+        allowed:
+          'Cure mediche, dentistiche e per bisogni speciali in Malaysia (certificate da un medico)\nCosti di badante o casa di riposo con ricevute (nessuna lettera medica richiesta)',
+        not_allowed:
+          'Cure o assistenza fuori dalla Malaysia\nSpese generali di vita, assegni o integratori',
       },
       parents_checkup: {
         title: 'Check-up e vaccini dei genitori',
         info: 'Check-up medici completi e vaccini per i tuoi genitori. Condivide il limite dei genitori.',
         examples: 'Screening · Esami del sangue · Vaccino antinfluenzale',
+        allowed:
+          'Check-up medici completi ed esami del sangue per i genitori\nVaccini registrati NPRA per i genitori in Malaysia',
+        not_allowed:
+          'Visite di routine per disturbi lievi\nVitamine, integratori o occhiali da vista',
       },
       disability_equipment: {
         title: 'Ausili per la disabilità',
         info: 'Ausili di base per te, il coniuge, un figlio o un genitore con disabilità registrato presso JKM. Gli occhiali non contano.',
         examples: 'Sedia a rotelle · Apparecchio acustico · Macchina per dialisi',
+        allowed:
+          'Sedie a rotelle, apparecchi acustici, protesi e macchinari per dialisi\nPer sé, coniuge, figlio o genitore registrato OKU presso il JKM',
+        not_allowed:
+          'Occhiali, lenti a contatto o mobili standard\nAttrezzature per persone non registrate come OKU presso il JKM',
       },
       education: {
         title: 'Rette scolastiche (tue)',
         info: 'Le tue rette presso un istituto riconosciuto per corsi di legge, contabilità, finanza islamica, tecnici, professionali, scientifici o tecnologici, o un master o dottorato in qualsiasi campo.',
         examples: 'Laurea · Master · Dottorato · Corso professionale',
+        allowed:
+          'Corsi di diritto, contabilità, finanza islamica, tech, formazione pro o scienze\nQualsiasi Master o dottorato in un istituto riconosciuto (solo personale)',
+        not_allowed:
+          'Lauree triennali in ambiti non idonei (es. arti)\nCorsi per coniuge o figli\nLibri, portatili o rette pagate dal datore di lavoro',
       },
       education_2027: {
         title: 'Rette scolastiche (tue)',
         info: 'Le tue rette per qualsiasi corso riconosciuto, dal certificato al dottorato, in qualsiasi campo.',
         examples: 'Certificato · Laurea · Master · Dottorato',
+        allowed:
+          'Qualsiasi corso riconosciuto dal certificato al dottorato in ogni disciplina\nLe tue rette presso un istituto riconosciuto',
+        not_allowed:
+          'Istituti non riconosciuti o corsi hobbistici\nLibri, portatili, alloggio o rette pagate dal datore di lavoro',
       },
       upskilling: {
         title: 'Corsi di aggiornamento',
         info: 'Corsi di aggiornamento riconosciuti dal Dipartimento per lo Sviluppo delle Competenze (JPK). Condivide il limite per l’istruzione.',
         examples: 'Corso JPK · Certificazione · Workshop',
+        allowed:
+          'Corsi di aggiornamento e crescita personale riconosciuti dal JPK\nQuote ufficiali di corsi e workshop per te',
+        not_allowed:
+          'Video online non accreditati o workshop hobbistici\nCorsi sponsorizzati o rimborsati dal datore di lavoro',
       },
       education_tvet: {
         title: 'Programmi TVET',
         info: 'Programmi TVET riconosciuti per te o il coniuge. Condivide il limite per l’istruzione.',
         examples: 'Certificato professionale · Corso tecnico',
+        allowed:
+          'Programmi professionali e tecnici TVET riconosciuti\nCorsi idonei per te o per il tuo coniuge',
+        not_allowed:
+          'Workshop non riconosciuti o corsi per figli\nStrumenti, viaggi o spese rimborsate dal datore di lavoro',
       },
       education_course: {
         title: 'Corsi e lezioni dei figli',
         info: 'Corsi, formazione o lezioni non legati al tuo lavoro per te o il coniuge, o le lezioni dei figli di STEM, arte, lingue o religione. Condivide il limite per l’istruzione.',
         examples: 'Corso breve · Corso di lingua · Corso di coding · Ripetizioni',
+        allowed:
+          'Corsi o lezioni non lavorative per te o il coniuge\nCorsi STEM, artistici, linguistici o religiosi e ripetizioni per figli',
+        not_allowed:
+          'Rette scolastiche ordinarie (usa Rette per l’infanzia per TASKA/TADIKA)\nFormazione pagata dal datore di lavoro o lezioni private senza ricevuta',
       },
       lifestyle: {
         title: 'Stile di vita',
         info: 'Per te, il coniuge o i figli: libri e riviste, computer, smartphone o tablet non usati per l’attività, bollette internet a tuo nome e corsi di crescita personale che frequenti.',
         examples: 'Libri · Telefono e computer · Internet · Corsi',
+        allowed:
+          'Libri, e-book, riviste specializzate, riviste e giornali\nTelefono, computer o tablet personale\nBolletta internet a tuo nome e corsi di crescita personale',
+        not_allowed:
+          'Dispositivi usati per l’attività\nApp di streaming (Netflix, Spotify) e videogiochi\nAccessori, riparazioni o garanzie estese',
       },
       lifestyle_2027: {
         title: 'Stile di vita',
         info: 'Per te, il coniuge o i figli: libri e riviste, computer, smartphone o tablet non usati per l’attività, internet e abbonamenti ad app di IA a tuo nome, adozione di un animale da un rifugio autorizzato e vaccini o sterilizzazione dell’animale dal veterinario.',
         examples: 'Libri · Telefono e computer · Internet · App di IA · Animali',
+        allowed:
+          'Libri, smartphone, computer o tablet personali e internet domestico\nAbbonamenti ad app di IA a tuo nome\nAdozione in canili/rifugi autorizzati, vaccini veterinari e sterilizzazione',
+        not_allowed:
+          'Dispositivi aziendali, accessori o riparazioni\nAbbonamenti streaming e intrattenimento\nCibo per animali, toelettatura, giochi o acquisto da allevatori',
       },
       sports: {
         title: 'Sport',
         info: 'Attrezzatura sportiva, affitto di campi o impianti, iscrizioni a gare autorizzate, palestra e allenamento, per te e la tua famiglia.',
         examples: 'Palestra · Affitto campo · Attrezzatura · Iscrizione gara',
+        allowed:
+          'Attrezzatura sportiva, abbonamenti in palestra e allenamento sportivo\nAffitto di campi o impianti sportivi\nQuote di iscrizione a gare con licenza (te e famiglia)',
+        not_allowed:
+          'Abbigliamento sportivo, costumi da bagno o sneaker di tutti i giorni\nBiciclette a due ruote motorizzate (e-bike)\nCorse amatoriali o eventi senza licenza',
       },
       sports_shoes: {
         title: 'Scarpe sportive',
         info: 'Scarpe sportive per te o la tua famiglia. Condivide il limite per lo sport.',
         examples: 'Scarpe da corsa · Scarpe da campo',
+        allowed:
+          'Scarpe da corsa, da campo e calzature sportive dedicate\nPer te, il tuo coniuge o tuo figlio',
+        not_allowed:
+          'Sneakers casual, scarpe in pelle o sandali\nCalze, solette o calzature non sportive',
       },
       tourism: {
         title: 'Turismo interno',
         info: 'Biglietti d’ingresso ad attrazioni in Malaysia (musei, parchi a tema, zoo, parchi nazionali) e programmi culturali o artistici. Hotel e pacchetti turistici non contano.',
         examples: 'Museo · Parco a tema · Zoo · Parco nazionale',
+        allowed:
+          'Biglietti d’ingresso ad attrazioni in Malaysia (musei, zoo, parchi a tema)\nParchi nazionali e programmi culturali o artistici locali',
+        not_allowed:
+          'Hotel, resort, voli e carburante\nCibo, souvenir o pacchetti turistici\nAttrazioni all’estero',
       },
       childcare: {
         title: 'Rette per l’infanzia',
         info: 'Rette di un TASKA o TADIKA registrato per un figlio fino a 6 anni, o di un asilo nido o centro doposcuola registrato per un figlio fino a 12 anni. Se presentate la dichiarazione separata, detrae solo uno di voi.',
         examples: 'TASKA · TADIKA · Asilo nido · Doposcuola',
+        allowed:
+          'Rette di TASKA o TADIKA registrati (figlio fino a 6 anni)\nRette di asili o centri doposcuola registrati (figlio fino a 12 anni)',
+        not_allowed:
+          'Babysitter non registrate, tate o collaboratori domestici\nRette scuola primaria, divise o trasporto\nRichiesta da entrambi i genitori con dichiarazione separata',
       },
       sustainability: {
         title: 'Ricarica EV e casa green',
         info: 'Acquisto, installazione o noleggio di un caricatore EV, o un abbonamento di ricarica EV, per la tua auto; compostiera o tritarifiuti alimentari; e videosorveglianza domestica. Non per uso aziendale.',
         examples: 'Caricatore EV · Piano di ricarica · Compostiera · Videosorveglianza',
+        allowed:
+          'Acquisto, installazione, noleggio o abbonamento di colonnina EV personale\nCompostiera domestica per rifiuti organici e videosorveglianza (CCTV) domestica',
+        not_allowed:
+          'Colonnine EV e CCTV a uso commerciale o aziendale\nPannelli solari, condizionatori o elettrodomestici comuni',
       },
       home_loan_interest: {
         title: 'Interessi sul mutuo prima casa',
         info: 'Per i cittadini malesi: interessi sul mutuo della prima casa, acquistata con un contratto firmato dal 2025 al 2027. Non se la affitti. Usa l’estratto del mutuo della banca.',
         examples: 'Estratto del mutuo',
+        allowed:
+          'Interessi del mutuo prima casa (SPA firmato 2025-2027)\n3 anni consecutivi dal primo anno in cui paghi interessi',
+        not_allowed:
+          'Rimborso del capitale, imposta di bollo o spese legali\nSeconde case, o immobile affittato per reddito',
       },
       business_income: {
         title: 'Ricavi dell’attività',
         info: 'Quanto ha guadagnato quest’anno la tua attività o il tuo lavoro freelance.',
         examples: 'Vendite · Pagamenti dei clienti · Commissioni',
+        allowed:
+          'Vendite, fatture freelance, consulenze e provvigioni\nTutti i ricavi lordi d’impresa percepiti nell’anno',
+        not_allowed:
+          'Stipendio da dipendente (inseriscilo in Reddito e imposte pagate)\nBonifici personali, prestiti o conferimenti di capitale',
       },
       business_expense: {
         title: 'Spese dell’attività',
         info: 'Costi sostenuti interamente e solo per l’attività. Le spese private e in conto capitale non contano.',
         examples: 'Forniture · Software · Pubblicità · Corriere',
+        allowed:
+          'Spese sostenute esclusivamente per l’attività\nSoftware, forniture, pubblicità, spedizioni e spazio di lavoro',
+        not_allowed:
+          'Spese personali o domestiche\nBeni strumentali (usa gli ammortamenti fiscali) e multe',
       },
       rental_income: {
         title: 'Redditi da affitto',
         info: 'Affitti incassati quest’anno.',
         examples: 'Affitto mensile',
+        allowed:
+          'Canoni mensili e affitti anticipati ricevuti nell’anno\nRedditi da affitti brevi del tuo immobile',
+        not_allowed:
+          'Depositi cauzionali e cauzioni utenze rimborsabili\nProventi dalla vendita dell’immobile',
       },
       rental_expense: {
         title: 'Spese di affitto',
         info: 'Tasse locali, imposta fondiaria, assicurazione incendio, interessi del mutuo, riparazioni e costi di riscossione dell’affitto. I costi della prima locazione e le ristrutturazioni non contano.',
         examples: 'Tasse locali · Imposta fondiaria · Assicurazione · Riparazioni',
+        allowed:
+          'Imposta immobiliare, canone fondiario, assicurazione incendio e interessi mutuo\nRiparazioni, manutenzione e spese di riscossione affitti',
+        not_allowed:
+          'Ristrutturazioni, migliorie o acquisto di mobili nuovi\nProvvigioni d’agenzia e spese legali per il primo inquilino',
       },
       donations: {
         title: 'Donazioni a enti approvati',
         info: 'Donazioni a enti benefici approvati, progetti sportivi o nazionali approvati e wakaf, con ricevuta ufficiale. Insieme contano fino al 10% del reddito.',
         examples: 'Ente benefico approvato · Wakaf · Ente sportivo',
+        allowed:
+          'Donazioni in denaro a enti approvati LHDN (ricevuta s44(6))\nSport approvati, progetti nazionali e wakaf (fino al 10% del reddito)',
+        not_allowed:
+          'Crowdfunding, raccolte informali o enti non approvati\nDonazioni in natura (vestiti, cibo) o senza ricevuta ufficiale',
       },
       donations_government: {
         title: 'Donazioni allo Stato',
         info: 'Donazioni in denaro al governo federale, a un governo statale o a un’autorità locale, con ricevuta ufficiale. Contano per intero.',
         examples: 'Fondo statale · Fondo dello stato · Consiglio locale',
+        allowed:
+          'Donazioni in denaro al governo federale o statale\nDonazioni in denaro a un ente locale con ricevuta ufficiale',
+        not_allowed:
+          'Tasse, multe, imposte locali o tariffe obbligatorie\nDonazioni a partiti politici o senza ricevuta',
       },
       zakat: {
         title: 'Zakat e fitrah',
         info: 'Zakat e fitrah pagate quest’anno si sottraggono dall’imposta stessa, fino all’importo dell’imposta.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat e fitrah pagate a un’autorità religiosa ufficiale\nRiduce l’imposta dovuta ringgit per ringgit',
+        not_allowed:
+          'Beneficenza informale (sadaqah) senza ricevuta zakat ufficiale\nRimborsi oltre l’imposta effettivamente dovuta',
       },
       sg_earned_income: {
         title: 'Reddito da lavoro',
         info: 'Detrazione automatica sul reddito da lavoro (dipendente o d’impresa), in base a età e disabilità. Limitata al tuo reddito da lavoro.',
+        allowed:
+          'Residenti fiscali a Singapore con reddito da lavoro o impresa\nFascia maggiore per 55+, 60+ o disabilità (entro il reddito da lavoro)',
+        not_allowed:
+          'Non residenti o redditi solo passivi (affitti, interessi)\nImporti superiori al reddito da lavoro netto effettivo',
       },
       sg_spouse: {
         title: 'Coniuge',
         info: 'Per il mantenimento di un coniuge legalmente sposato il cui reddito annuo non ha superato S$8,000.',
+        allowed:
+          'Coniuge legalmente sposato convivente o a tuo carico\nReddito annuo del coniuge dell’anno precedente pari o inferiore a S$8,000',
+        not_allowed:
+          'Coniuge con reddito superiore a S$8,000, compreso quello estero\nConiugi divorziati, anche se paghi gli alimenti',
       },
       sg_spouse_disabled: {
         title: 'Coniuge (disabilità)',
         info: 'Per il mantenimento di un coniuge con disabilità fisica o mentale. Non si applica alcun limite di reddito.',
+        allowed:
+          'Coniuge legalmente sposato con disabilità fisica o mentale\nNessun limite di reddito del coniuge',
+        not_allowed:
+          'Coniugi divorziati o partner non sposati\nRichiedere anche la detrazione Spouse Relief ordinaria',
       },
       sg_children: {
         title: 'Figli idonei e con disabilità',
         info: 'S$4,000 per figlio idoneo (non sposato, sotto i 16 anni o studente a tempo pieno, reddito S$8,000 o inferiore) e S$7,500 per figlio con disabilità. Può essere condiviso con il coniuge.',
+        allowed:
+          'Figlio non sposato sotto i 16 anni o studente a tempo pieno (reddito ≤ S$8,000)\nFiglio non sposato con disabilità: S$7,500, nessun limite di età o reddito',
+        not_allowed:
+          'Figli sposati, o figlio idoneo con reddito superiore a S$8,000\nOltre S$50,000 per figlio insieme a WMCR',
       },
       sg_wmcr: {
         title: 'Detrazione figli per madre lavoratrice',
         info: 'Detrazione fissa per figli cittadini di Singapore nati o adottati dal 1° gen 2024: S$8,000 (1°), S$10,000 (2°) e S$12,000 (3°+). Il totale WMCR è limitato al 100% del reddito da lavoro, e QCR/HCR più WMCR ha un tetto di S$50,000 per figlio.',
+        allowed:
+          'Madri lavoratrici sposate, divorziate o vedove\nImporto fisso S$8k / S$10k / S$12k per figli cittadini di Singapore nati dal 2024',
+        not_allowed:
+          'Madri nubili, padri o figli non cittadini di Singapore\nRedditi solo passivi senza reddito da lavoro',
       },
       sg_wmcr_percent: {
         title: 'Detrazione figli per madre lavoratrice',
         info: 'Percentuale del tuo reddito da lavoro per figli cittadini di Singapore nati o adottati prima del 1° gen. 2024: 15% (1°), 20% (2°), 25% (3°+), fino al 100% totale e S$50,000 per figlio con QCR/HCR. Aggiungi il tuo reddito per calcolarla.',
+        allowed:
+          'Madri lavoratrici sposate, divorziate o vedove\n15% / 20% / 25% del reddito da lavoro per figli cittadini di Singapore nati prima del 2024',
+        not_allowed:
+          'Madri nubili, padri o figli non cittadini di Singapore\nWMCR totale oltre il 100% del reddito da lavoro',
       },
       sg_wmcr_mixed: {
         title: 'Detrazione figli per madre lavoratrice',
         info: 'Combina la detrazione percentuale (15% / 20% / 25% del reddito da lavoro) per i figli cittadini di Singapore nati prima del 2024 con quella fissa (S$8,000 / S$10,000 / S$12,000) per i nati dal 2024. Limitata al 100% del reddito da lavoro in totale e a S$50,000 per figlio con QCR/HCR.',
+        allowed:
+          'Madri lavoratrici con figli cittadini di Singapore nati sia prima sia dal 2024\nCombina fasce percentuali (pre-2024) e fisse (dal 2024)',
+        not_allowed:
+          'Madri nubili, padri o figli non cittadini di Singapore\nOltre il 100% del reddito da lavoro o S$50k per figlio con QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Nonno caregiver',
         info: 'S$3,000 per le madri lavoratrici il cui genitore, nonno, suocero o nonno acquisito a Singapore si occupa di un figlio cittadino di Singapore di 12 anni o meno (o con disabilità) e ha guadagnato S$8,000 o meno.',
+        allowed:
+          'Madre lavoratrice il cui genitore o nonno a Singapore accudisce il figlio\nFiglio cittadino di Singapore ≤ 12 anni (o disabile); reddito caregiver ≤ S$8,000',
+        not_allowed:
+          'Caregiver residente all’estero o con reddito oltre S$8,000\nRichiesta per più di un caregiver o figlio non cittadino di Singapore',
       },
       sg_parents: {
         title: 'Detrazione per genitori',
         info: 'Per il mantenimento di massimo 2 genitori, suoceri, nonni o nonni acquisiti idonei residenti a Singapore (S$9,000 / S$5,500, oppure S$14,000 / S$10,000 in caso di disabilità).',
+        allowed:
+          'Fino a 2 genitori o nonni residenti a Singapore\n55+ con reddito di S$8,000 o meno, o disabilità (nessun test di età o reddito)\nConviventi, oppure hai speso S$2,000+ per loro',
+        not_allowed:
+          'Più di 2 persone a carico, o genitori residenti all’estero\nCondividere un genitore senza accordo sulla ripartizione',
       },
       sg_disabled_siblings: {
         title: 'Detrazione per fratelli (disabilità)',
         info: 'S$5,500 per ogni fratello, sorella o cognato con disabilità fisica o mentale residente a Singapore a tuo carico. Se non vive con te, devi aver speso almeno S$2,000 per mantenerlo.',
+        allowed:
+          'Sostegno a un fratello/sorella o cognato con disabilità residente a Singapore\nDevi spendere almeno S$2,000 se non convive con te',
+        not_allowed:
+          'Fratelli o sorelle residenti fuori Singapore\nUn fratello o sorella per cui qualcun altro richiede già un’altra detrazione',
       },
       sg_nsman: {
         title: 'Detrazione NSman',
         info: 'Concessa automaticamente da IRAS dai registri MINDEF, SPF o SCDF: da S$1,500 a S$5,000 per NSman diretto, oppure S$750 per moglie o genitore di NSman (si applica l’importo maggiore).',
+        allowed:
+          'Concessa automaticamente dai registri MINDEF, SPF o SCDF\nS$1,500-S$5,000 (personale) o S$750 (moglie/genitore cittadino di Singapore)',
+        not_allowed:
+          'Cumulare le detrazioni NSman moglie e genitore (si applica solo la più alta)\nMogli o genitori non cittadini di Singapore',
       },
       sg_cpf_employee: {
         title: 'CPF (dipendente)',
         info: 'Contributi CPF obbligatori del dipendente su retribuzioni ordinarie e aggiuntive fino al massimale salariale CPF di legge (S$102,000 l’anno). Inclusi automaticamente se il datore di lavoro aderisce ad AIS.',
         examples: 'IR8A · Estratto CPF · Buste paga',
+        allowed:
+          'CPF obbligatorio del dipendente su Ordinary & Additional Wages\nFino al tetto salariale annuo di S$102,000 (incluso in automatico via AIS)',
+        not_allowed:
+          'Contributi CPF del datore di lavoro\nVersamenti CPF volontari (inserisci in Versamento in contanti CPF)',
       },
       sg_cpf_self_employed: {
         title: 'CPF e MediSave (autonomo)',
         info: 'Detrazione integrale sui contributi MediSave obbligatori, più contributi CPF volontari limitati al minore tra contributi effettivi, 37% del Net Trade Income o S$37,740.',
         examples: 'Estratto CPF · Pagamento MediSave',
+        allowed:
+          'Contributi MediSave obbligatori\nContributi CPF volontari fino al 37% del reddito d’impresa netto (max S$37,740)',
+        not_allowed:
+          'Contributi CPF oltre il limite annuo di S$37,740\nContributi versati per un’altra persona',
       },
       sg_cpf_topup_self: {
         title: 'Versamento in contanti CPF (personale)',
         info: 'Versamenti in contanti sul proprio conto Special, Retirement o MediSave entro il 31 dicembre, fino a S$8,000. I versamenti integrati da MRSS o MMSS non sono idonei.',
         examples: 'Versamento RSTU · Versamento MediSave',
+        allowed:
+          'Versamenti in contanti sul proprio conto Special, Retirement o MediSave\nCompletati entro il 31 dicembre (fino a S$8,000)',
+        not_allowed:
+          'Versamenti abbinati da MRSS o MMSS\nTrasferimenti CPF-CPF o versamenti oltre Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Versamento in contanti CPF (famiglia)',
         info: 'Versamenti in contanti per genitori, nonni, suoceri, nonni acquisiti, coniuge o fratelli entro il 31 dicembre, fino a S$8,000. Il reddito del coniuge o del fratello/sorella deve essere S$8,000 o inferiore (salvo disabilità). I versamenti integrati MRSS/MMSS non sono idonei.',
         examples: 'Versamento RA genitori · Versamento MediSave famiglia',
+        allowed:
+          'Versamenti in contanti per genitori, nonni, coniuge o fratelli entro il 31 dic\nReddito del coniuge o fratello ≤ S$8,000 (salvo disabilità)',
+        not_allowed:
+          'Versamenti abbinati da MRSS o MMSS\nVersamenti sui conti CPF dei figli o per coniuge con reddito oltre S$8,000',
       },
       sg_srs: {
         title: 'Contributi SRS',
         info: 'Contributi volontari sul tuo conto Supplementary Retirement Scheme (DBS, OCBC o UOB) effettuati entro il 31 dicembre. Massimale di S$15,300 per cittadini e PR, o S$35,700 per stranieri.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Contributi volontari sul tuo conto SRS presso DBS, OCBC o UOB\nEffettuati entro il 31 dicembre (S$15,300 cittadino/PR; S$35,700 straniero)',
+        not_allowed:
+          'Contributi effettuati dopo il 31 dicembre\nInvestimenti acquistati nel SRS (conta solo il versamento in contanti)',
       },
       sg_life_insurance: {
         title: 'Assicurazione sulla vita',
         info: 'Premi pagati per la tua polizza vita o quella del coniuge, solo se il CPF obbligatorio da dipendente o autonomo è inferiore a S$5,000. Limitato al minore tra S$5,000 meno il CPF, il 7% del capitale assicurato o i premi pagati.',
         examples: 'Temporanea caso morte · Polizza vita intera',
+        allowed:
+          'Premi di assicurazione vita per te o il tuo coniuge\nSolo se il tuo CPF obbligatorio è inferiore a S$5,000',
+        not_allowed:
+          'Chiunque abbia S$5,000+ di contributi CPF obbligatori\nPolizze per tuo figlio, o coperture solo mediche o di viaggio',
       },
       sg_employment_expense: {
         title: 'Spese di lavoro dipendente',
         info: 'Spese non rimborsate sostenute interamente ed esclusivamente per il lavoro, come quote obbligatorie ad albi professionali o utenze extra per lavoro da casa obbligatorio. Le quote sindacali non sono idonee.',
         examples: 'Quota professionale · Utenze lavoro da casa',
+        allowed:
+          'Spese non rimborsate sostenute esclusivamente per lavoro\nQuote obbligatorie di ordini professionali e costi extra utenze da lavoro da remoto',
+        not_allowed:
+          'Pendolarismo, pasti, abbigliamento da lavoro o quote sindacali\nLaptop, telefoni o altre attrezzature, e spese rimborsate',
       },
       sg_rental_expense: {
         title: 'Spese di affitto',
         info: 'Richiedi le spese forfettarie di affitto del 15% di IRAS più gli interessi reali del mutuo, oppure richiedi le spese effettive ammissibili (imposta immobiliare, assicurazione incendio, riparazioni, provvigioni d’agenzia e interessi del mutuo).',
         examples: 'Interessi mutuo · Imposta immobiliare · Riparazioni · Agenzia',
+        allowed:
+          'Spese forfettarie IRAS del 15% più interessi reali del mutuo\nOppure imposta immobiliare, assicurazione incendio, riparazioni, agenzia e interessi reali',
+        not_allowed:
+          'Ristrutturazione iniziale, mobili o costi della prima locazione\nMigliorie in conto capitale o spese mentre abiti nell’immobile',
       },
       sg_donations: {
         title: 'Donazioni (deduzione del 250%)',
         info: 'Le donazioni in denaro a Institutions of a Public Character (IPC) approvate o al Governo di Singapore danno una deduzione fiscale del 250% (2,5x la donazione) e non rientrano nel tetto di detrazione di S$80,000. L’eccedenza si riporta fino a 5 anni.',
         examples: 'IPC approvato · Community Chest · Ente verificato',
+        allowed:
+          'Donazioni in denaro a IPC approvati o al Governo di Singapore\nDà diritto a deduzione fiscale del 250%, fuori dal tetto di S$80,000',
+        not_allowed:
+          'Enti esteri o raccolte fondi senza status IPC\nDonazioni con benefici in cambio (es. biglietti per concerti, lotterie)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'Il tuo saldo disponibile di Parenthood Tax Rebate (PTR) da myTax Portal (S$5,000 per il 1° figlio, S$10,000 per il 2°, S$20,000 dal 3°+). Riduce l’imposta dollaro per dollaro; il saldo inutilizzato si riporta.',
         examples: 'Saldo PTR su myTax Portal',
+        allowed:
+          'Saldo disponibile del Parenthood Tax Rebate (PTR) su myTax Portal\nS$5k (1°), S$10k (2°), S$20k (3°+) per figli cittadini di Singapore',
+        not_allowed:
+          'Figli non cittadini di Singapore\nRimborsi in contanti (il saldo inutilizzato si riporta agli anni successivi)',
       },
     },
     more_reliefs: 'Altre detrazioni ({{count}})',

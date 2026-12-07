@@ -10,9 +10,10 @@ import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 
 import { TaxLineRow } from '../components/TaxLineRow';
+import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
 import { TaxProgressBar } from '../components/TaxUi';
 import { useTaxProfileView } from '../hooks/useTaxProfileView';
-import { groupTitle, lineTitle } from '../lib/copy';
+import { groupGuide, groupTitle, lineTitle } from '../lib/copy';
 import { formatTaxMoney } from '../lib/format';
 
 interface TaxGroupScreenProps {
@@ -43,6 +44,10 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
   const money = (amount: number) => formatTaxMoney(amount, view.rules.currency);
   const used = members.reduce((total, member) => total + member.allowed, 0);
   const left = Math.max(0, group.cap - used);
+  const guide = groupGuide(groupKey);
+  const groupInfo = I18n.t(`tax_relief.groups.${groupKey}.info`, {
+    cap: money(group.cap),
+  });
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -50,9 +55,7 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
         <SettingsHeader
           className="px-5 pt-5 pb-3"
           title={groupTitle(groupKey)}
-          infoTooltip={I18n.t(`tax_relief.groups.${groupKey}.info`, {
-            cap: money(group.cap),
-          })}
+          infoTooltip={groupInfo}
           onBack={onClose}
         />
         <ScrollView
@@ -110,6 +113,13 @@ export function TaxGroupScreen({ profileId, groupKey, onClose }: TaxGroupScreenP
               );
             })}
           </View>
+
+          <TaxRuleGuideCard
+            allowed={guide.allowed}
+            notAllowed={guide.notAllowed}
+            footer={groupInfo}
+            className="mt-5"
+          />
         </ScrollView>
       </TabletContentContainer>
     </View>

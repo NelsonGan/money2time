@@ -16,10 +16,11 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 
 import { TaxAmountSheet } from '../components/TaxAmountSheet';
+import { TaxRuleGuideCard } from '../components/TaxRuleGuideCard';
 import { TaxPill, TaxProgressBar, TaxSectionLabel } from '../components/TaxUi';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxClaimView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { lineCopy, lineTitle } from '../lib/copy';
+import { lineCopy, lineGuide, lineTitle } from '../lib/copy';
 import { taxSavingFor } from '../lib/estimate';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { isReliefLine } from '../lib/rules';
@@ -73,20 +74,20 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
     isPro && result.remaining
       ? taxSavingFor(view.rules, view.estimate, view.income, line.key, result.remaining)
       : 0;
-  const examples = lineCopy(line, 'examples');
+  const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';
   const amountFirst = statementLine || (line.kind === 'rebate' && !line.needsReceipt);
 
-  const info = [
-    lineCopy(line, 'info'),
+  const ruleNotes = [
     statementLine ? I18n.t(view.country.copy.statementHint) : '',
     sharedCap && sharedCap !== cap
       ? I18n.t('tax_relief.line.shared_limit', { cap: money(sharedCap) })
       : '',
     line.limitNote ? I18n.t(`tax_relief.line.${line.limitNote}`) : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+  ].filter(Boolean);
+
+  const info = [lineCopy(line, 'info'), ...ruleNotes].filter(Boolean).join('\n\n');
+  const guideFooter = ruleNotes.join(' ');
 
   const openPicker = () => navigation.navigate('TaxClaimPicker', { profileId, lineKey: line.key });
 
@@ -215,11 +216,11 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
             </View>
           </View>
 
-          {examples ? (
-            <Text variant="caption" tone="muted" className="mt-3 px-1">
-              {examples}
-            </Text>
-          ) : null}
+          <TaxRuleGuideCard
+            allowed={guide.allowed}
+            notAllowed={guide.notAllowed}
+            footer={guideFooter || undefined}
+          />
 
           {!auto ? (
             <>

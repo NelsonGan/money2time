@@ -1616,7 +1616,10 @@
       "disclaimer": "Nur Schätzungen, nach den veröffentlichten LHDN-Regeln. Tax Relief reicht nichts für dich ein und ersetzt keine Beratung.",
       "disclaimerSg": "Nur Schätzungen, nach den veröffentlichten IRAS-Regeln. Tax Relief reicht nichts für dich ein und ersetzt keine Beratung.",
       "filed": "Eingereicht",
-      "filedOn": "Eingereicht am {date}"
+      "filedOn": "Eingereicht am {date}",
+      "whatCounts": "Was zählt",
+      "allowed": "Zulässig",
+      "notAllowed": "Nicht zulässig"
     },
     "splits": {
       "emptyTitle": "Keine geteilten Rechnungen",

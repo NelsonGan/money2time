@@ -1616,7 +1616,10 @@
       "disclaimer": "Estimates only, from LHDN rules as published. Tax Relief does not file for you or replace advice.",
       "disclaimerSg": "Estimates only, from IRAS rules as published. Tax Relief does not file for you or replace advice.",
       "filed": "Filed",
-      "filedOn": "Filed on {date}"
+      "filedOn": "Filed on {date}",
+      "whatCounts": "What counts",
+      "allowed": "Allowed",
+      "notAllowed": "Not allowed"
     },
     "splits": {
       "emptyTitle": "No split bills",

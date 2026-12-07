@@ -3552,6 +3552,14 @@ const nb = {
       adjustments: 'Gaver og zakat',
       sg_adjustments: 'Gaver og skattereduksjoner',
     },
+    section_note: {
+      spending: 'Ta vare på kvitteringer. Trykk på et fradrag for å se hva som teller og ikke.',
+      statements: 'Bruk årsoppgaver eller lønnsslipper. Ingen kvittering nødvendig.',
+      business: 'Ta vare på fakturaer og kvitteringer; private og kapitalutgifter teller ikke.',
+      adjustments: 'Offisiell kvittering kreves. Reduserer skattbar inntekt eller skatt.',
+      sg_adjustments: 'Godkjente IPC-donasjoner (250 % fradrag) og Parenthood Tax Rebate (PTR).',
+      automatic: 'Lagt til fra profilsvarene dine. Ingenting å legge til.',
+    },
     automatic_badge: 'Automatisk',
     full_badge: 'Fullt',
     add: 'Legg til',
@@ -3594,6 +3602,9 @@ const nb = {
       once_two_years: 'Kan kreves én gang hvert andre år. Hopp over hvis du krevde det i fjor.',
       once_in_window: 'Noen av disse kan bare kreves én gang over noen år.',
       three_years: 'I tre år på rad fra det første året du betaler renter.',
+      guide_title: 'Hva som teller',
+      allowed_label: 'Godkjent',
+      not_allowed_label: 'Ikke godkjent',
     },
     picker: {
       title: 'Legg til i {{line}}',
@@ -3880,343 +3891,622 @@ const nb = {
       medical: {
         title: 'Medisinsk',
         info: 'Disse medisinske fradragene deler én grense på {{cap}}. Hvert av dem har også sin egen grense innenfor.',
+        allowed:
+          'Alvorlig sykdom & fertilitetsbehandling (gifte par)\nNPRA-registrerte vaksiner & tannpleie\nFull helsesjekk, psykisk helse & lærevansker hos barn',
+        not_allowed:
+          'Kosmetiske inngrep\nVanlige legebesøk ved lett forkjølelse\nReseptfrie kosttilskudd eller vitaminer',
       },
       epf_life: {
         title: 'EPF og livsforsikring',
         info: 'EPF og livsforsikring eller takaful deler én grense på {{cap}}, og hver har sin egen grense innenfor.',
+        allowed:
+          'Obligatoriske og frivillige EPF-bidrag\nPremier på livsforsikring eller familie-takaful\nFrivillige EPF-innskudd innenfor livsforsikringsgrensen',
+        not_allowed:
+          'Arbeidsgivers andel av EPF-bidrag\nRene helse- eller investeringspoliser\nPremier betalt for foreldre eller søsken',
       },
       education: {
         title: 'Utdanning',
         info: 'Utdanningsavgifter og kurs deler én grense på {{cap}}.',
+        allowed:
+          'Godkjente høyere og faglige studieavgifter (selv)\nJPK-godkjente oppkvalifiserings- og TVET-programmer\nGodkjente kurs (YA2027 legger til undervisning for barn)',
+        not_allowed:
+          'Ikke-godkjente institusjoner eller hobbyklubber\nBøker, PC-er eller reiseutgifter til eksamen\nKursavgifter refundert av arbeidsgiver',
       },
       sports: {
         title: 'Sport',
         info: 'Utgifter til sport deler én grense på {{cap}}.',
+        allowed:
+          'Sportsutstyr, treningsmedlemskap & coaching\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)',
+        not_allowed:
+          'Treningsklær eller hverdagsklær\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte sosiale arrangementer',
       },
       parents: {
         title: 'Foreldre',
         info: 'Foreldrenes utgifter til helse og omsorg deler én grense på {{cap}}. Helsesjekker og vaksiner teller opptil sin egen grense innenfor den.',
+        allowed:
+          'Lege- og tannbehandling i Malaysia for foreldre\nPleier, sykehjem og utgifter til særskilte behov\nKomplette helsesjekker og vaksiner',
+        not_allowed:
+          'Behandling eller pleie utenfor Malaysia\nVanlige levekostnader eller lommepenger\nVitaminer, kosttilskudd eller briller',
       },
     },
     lines: {
       individual: {
         title: 'Person',
         info: 'Alle bosatte får dette. Du trenger ikke kreve noe.',
+        allowed:
+          'Skattemessig bosatte i Malaysia (182+ dager i Malaysia)\nBrukes automatisk én gang per skattemelding',
+        not_allowed: 'Ikke-bosatte (skattlegges flatt med 30 % uten fradrag)',
       },
       disabled_self: {
         title: 'Person med funksjonsnedsettelse',
         info: 'For en person registrert som OKU hos JKM. Ta vare på OKU-kortet.',
+        allowed: 'Personer registrert som OKU hos JKM\nKreves i tillegg til personfradraget',
+        not_allowed: 'Uregistrerte tilstander uten JKM OKU-kort',
       },
       spouse: {
         title: 'Ektefelle',
         info: 'For en ektefelle uten inntekt, eller når dere leverer sammen. Ikke hvis ektefellen tjente over RM4,000 i utlandet (med mindre ektefellen har funksjonsnedsettelse).',
+        allowed: 'Lovlig gift ektefelle uten inntekt\nEktefelle ved felles ligning',
+        not_allowed:
+          'Ektefelle som tjener over RM4 000 i utlandet (med mindre funksjonshemmet)\nUgifte partnere, eller en ektefelle med separat skattlagt inntekt',
       },
       alimony: {
         title: 'Underholdsbidrag til tidligere kone',
         info: 'Det du betalte etter en formell avtale eller rettskjennelse. Deler en grense med ektefellefradraget, så det teller bare når du ikke krever det.',
         examples: 'Rettskjennelse · Skilsmisseavtale',
+        allowed:
+          'Utbetalinger til tidligere kone etter rettskjennelse\nUtbetalinger etter en formell skilsmisseavtale',
+        not_allowed: 'Frivillige betalinger uten formell avtale\nKombinere med ektefellefradrag',
       },
       disabled_spouse: {
         title: 'Ektefelle med funksjonsnedsettelse',
         info: 'I tillegg til ektefellefradraget, for en ektefelle registrert som OKU hos JKM.',
+        allowed: 'Ektefelle registrert som OKU hos JKM\nKreves i tillegg til ektefellefradraget',
+        not_allowed:
+          'Uregistrerte funksjonsnedsettelser uten JKM OKU-kort\nKrav uten rett til ektefellefradrag',
       },
       children: {
         title: 'Barn',
         info: 'Et beløp per barn, etter alder, utdanning og funksjonsnedsettelse. Hvert barn kreves av én forelder, eller halvparten hver når skilte foreldre deler utgiftene.',
+        allowed:
+          'Ugifte barn under 18 år\n18+ i fulltids forberedende utdanning, diplom eller grad\nFunksjonshemmede barn (alle aldre, høyere sats under utdanning)',
+        not_allowed:
+          'Gifte barn eller barn med inntekt over fradraget\nAt begge foreldre krever fullt fradrag for samme barn',
       },
       epf: {
         title: 'EPF',
         info: 'EPF-innskuddene dine, obligatoriske eller frivillige, fra EPF-utskriften eller EA-skjemaet. Deler en grense med livsforsikring.',
         examples: 'EA-skjema · EPF-utskrift · i-Saraan',
+        allowed:
+          'Obligatorisk arbeidstaker-EPF på EA-skjemaet ditt\nFrivillige EPF-bidrag (f.eks. i-Saraan, egeninnskudd)',
+        not_allowed: 'Arbeidsgivers EPF-andel\nBidrag betalt på vegne av noen andre',
       },
       life_insurance: {
         title: 'Livsforsikring og takaful',
         info: 'Premier for livsforsikring eller familietakaful for deg selv, ektefellen eller barnet, og frivillig EPF-påfyll utover grensen for EPF-linjen. Deler en grense med EPF.',
         examples: 'Livsforsikring · Familietakaful · Frivillig EPF-påfyll',
+        allowed:
+          'Premier på livsforsikring eller familie-takaful (selv, ektefelle, barn)\nFrivillige EPF-innskudd over EPF-grensen',
+        not_allowed: 'Rene helse- eller reiseforsikringer\nPoliser for foreldre eller søsken',
       },
       prs: {
         title: 'Privat pensjonsordning',
         info: 'Innskudd i en godkjent PRS eller utsatt livrente, fra leverandørens årsutskrift.',
         examples: 'PRS · Utsatt livrente',
+        allowed:
+          'Bidrag til et godkjent Private Retirement Scheme (PRS)\nGodkjente premier på utsatt livrente',
+        not_allowed:
+          'Verdipapirfond, aksjer eller fastrenteinnskudd\nIkke-godkjente private spareordninger',
       },
       edu_med_insurance: {
         title: 'Utdannings- og helseforsikring',
         info: 'Premier for utdannings- eller helseforsikring for deg, ektefellen eller barnet. Reiseforsikring teller ikke.',
         examples: 'Helsekort · Utdanningsforsikring',
+        allowed:
+          'Helse- og sykeforsikring (medical card)\nUtdanningsforsikring for deg, ektefelle eller barn',
+        not_allowed:
+          'Reise-, bil-, bolig- eller ulykkesforsikring\nPoliser som dekker foreldre eller søsken',
       },
       socso: {
         title: 'SOCSO og EIS',
         info: 'SOCSO- (PERKESO) og EIS-innskuddene dine, på EA-skjemaet eller lønnsslippene.',
         examples: 'EA-skjema · Lønnsslipper',
+        allowed:
+          'Arbeidstakerbidrag til SOCSO (PERKESO)\nBidrag til Employment Insurance System (EIS)',
+        not_allowed:
+          'Arbeidsgivers SOCSO- eller EIS-andel\nForsinkelsesgebyrer eller uvedkommende trekk',
       },
       lindung: {
         title: 'Frivillig PERKESO LINDUNG',
         info: 'Innskudd i en frivillig PERKESO LINDUNG-ordning, i tillegg til SOCSO.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Frivillige PERKESO LINDUNG 24 Jam-bidrag\nFrivillig LINDUNG Kendiri i ikke-obligatoriske sektorer',
+        not_allowed:
+          'Obligatorisk SOCSO eller LINDUNG Kendiri (krev under SOCSO & EIS)\nPrivate ulykkesforsikringer',
       },
       sspn: {
         title: 'SSPN-sparing',
         info: 'Netto innskudd i SSPN til barnets utdanning: innskudd i året minus uttak. Uttak til barnets høyere utdanning teller ikke. Bare den som setter inn, kan kreve.',
         examples: 'SSPN-utskrift',
+        allowed:
+          'Årlige nettoinnskudd i SSPN for barnet ditt\nUttak til høyere utdanning trekkes ikke fra',
+        not_allowed:
+          'Innskudd tatt ut til annet enn utdanning\nFradrag når du ikke er kontoinnskyter',
       },
       medical_serious: {
         title: 'Alvorlig sykdom',
         info: 'Behandling av en alvorlig sykdom hos deg, ektefellen eller barnet, med legeattest. Medisinske fradrag deler én grense.',
         examples: 'Kreft · Hjertesykdom · Nyresvikt · Hjerneslag',
+        allowed:
+          'Legeattesterte alvorlige sykdommer (kreft, hjerte, nyre, hjerneslag)\nSykehusinnleggelse, operasjon og spesialistmedisiner (selv, ektefelle, barn)',
+        not_allowed:
+          'Vanlige klinikkbesøk for mindre sykdommer\nVitaminer, kosttilskudd eller kosmetisk kirurgi\nBeløp allerede refundert av forsikring eller arbeidsgiver',
       },
       fertility: {
         title: 'Fertilitetsbehandling',
         info: 'Fertilitetsbehandling for deg eller ektefellen. Deler den medisinske grensen.',
         examples: 'IVF · IUI · Konsultasjoner',
+        allowed:
+          'IVF, IUI og fertilitetskonsultasjoner hos spesialist\nBehandling for deg eller ektefellen din (kun gifte par)',
+        not_allowed:
+          'Behandling hvis du er ugift\nUdokumenterte kosttilskudd eller ikke-medisinske midler\nRefunderte medisinske utgifter',
       },
       vaccination: {
         title: 'Vaksinasjon',
         info: 'Vaksiner registrert hos NPRA for deg, ektefellen eller barnet. Deler den medisinske grensen.',
         examples: 'Influensa · HPV · Hepatitt · Pneumokokk',
+        allowed:
+          'NPRA-registrerte vaksiner (influensa, HPV, hepatitt, pneumokokk)\nVaksiner til deg, ektefelle eller barn',
+        not_allowed:
+          'Uregistrerte vaksiner eller andre injeksjoner\nVaksiner betalt for foreldre (bruk Helsesjekk foreldre)',
       },
       dental: {
         title: 'Tannlege',
         info: 'Tannundersøkelser og behandling hos registrert tannlege for deg, ektefellen eller barnet. Deler den medisinske grensen.',
         examples: 'Kontroll · Tannrens · Fyllinger · Tannregulering',
+        allowed:
+          'Tannundersøkelser, tannsteinfjerning & polering\nFyllinger, trekking, rotfyllinger, tannproteser & tannregulering hos registrert tannlege',
+        not_allowed:
+          'Tannbørster, tannkrem eller tannpleiesett til hjemmebruk\nBeløp refundert av forsikring eller arbeidsgiver',
       },
       checkup: {
         title: 'Helsesjekk og psykisk helse',
         info: 'Fulle helsesjekker, sykdomsscreening, utstyr til selvtesting og samtaler om psykisk helse. Deler den medisinske grensen.',
         examples: 'Helsescreening · Blodprøve · Selvtest · Samtaleterapi',
+        allowed:
+          'Komplette helsesjekker og blod- eller sykdomsscreening\nSelvtestsett og psykiske helsekonsultasjoner hos autoriserte spesialister',
+        not_allowed:
+          'Enkelte legebesøk for lette forkjølelser\nUsertifisert livscoaching eller spa-velværepakker',
       },
       learning_disability: {
         title: 'Lærevansker (barn)',
         info: 'Diagnose, tidlig innsats og rehabilitering i Malaysia for et barn på 18 år eller yngre. Deler den medisinske grensen.',
         examples: 'Autisme · ADHD · Logopedi · Ergoterapi',
+        allowed:
+          'Utredning og diagnose i Malaysia for barn 18 år eller yngre\nTidlig innsats og terapi (logopedi, ergoterapi, autisme, ADHD)',
+        not_allowed:
+          'Tjenester utenfor Malaysia eller for barn over 18\nVanlig skolepenger eller usertifisert leksehjelp',
       },
       postnatal: {
         title: 'Barselomsorg',
         info: 'Barselomsorg ved et registrert senter eller av en lisensiert leverandør. Deler den medisinske grensen.',
         examples: 'Barselsenter · Barselomsorg',
+        allowed:
+          'Barselomsorg ved et registrert barselsenter (confinement centre)\nAutorisert barselhjemmepleie eller sykepleie',
+        not_allowed:
+          'Uregistrerte barnevakter eller hushjelp\nBabyklær, morsmelkerstatning eller vanlige dagligvarer',
       },
       breastfeeding: {
         title: 'Utstyr til amming',
         info: 'For en yrkesaktiv mor med barn på 2 år eller yngre: brystpumpe, kjøleelementer, oppbevaring av melk og kjølebag. Ikke hvis dere leverer sammen i ektemannens navn.',
         examples: 'Brystpumpe · Kjøleelementer · Melkeposer · Kjølebag',
+        allowed:
+          'Brystpumpesett, kjøleelementer, melkeposer og kjølebag\nYrkesaktive mødre med barn på 2 år eller yngre (én gang hvert 2. år)',
+        not_allowed:
+          'Morsmelkerstatning, tåteflasker, sterilisatorer eller ammeklær\nFelles ligning i ektemannens navn',
       },
       breastfeeding_medical: {
         title: 'Utstyr til amming',
         info: 'For et barn på 2 år eller yngre: brystpumpe, kjøleelementer, oppbevaring av melk og kjølebag. Teller hvert år, innenfor den medisinske grensen.',
         examples: 'Brystpumpe · Kjøleelementer · Melkeposer · Kjølebag',
+        allowed:
+          'Brystpumpesett, kjøleelementer, melkeposer og kjølebag\nFor barn på 2 år eller yngre (teller innenfor helsegrensen)',
+        not_allowed:
+          'Morsmelkerstatning, tåteflasker, sterilisatorer eller ammeklær\nKrav for barn over 2 år',
       },
       parents_medical: {
         title: 'Foreldres helse og omsorg',
         info: 'Utgifter til medisin, tannlege, særlige behov og hjelper i Malaysia for foreldre eller besteforeldre som bor her, med legeattest.',
         examples: 'Behandling · Hjelper · Tannlege · Sykehjem',
+        allowed:
+          'Legeattestert lege-, tann- og spesialomsorg i Malaysia\nRegistrert pleier eller sykehjem for foreldre eller besteforeldre',
+        not_allowed:
+          'Behandling utenfor Malaysia eller uten legeattest\nVanlige levekostnader, pengegaver eller kosttilskudd',
       },
       parents_medical_2027: {
         title: 'Foreldres helse og omsorg',
         info: 'Utgifter til medisin, tannlege, særlige behov og hjelper i Malaysia for foreldre eller besteforeldre som bor her. Behandling krever legeattest, hjelper gjør ikke det.',
         examples: 'Behandling · Hjelper · Tannlege · Sykehjem',
+        allowed:
+          'Lege-, tann- og spesialomsorg i Malaysia (legeattestert)\nUtgifter til pleier eller sykehjem med kvitteringer (ingen legeerklæring kreves)',
+        not_allowed:
+          'Behandling eller pleie utenfor Malaysia\nVanlige levekostnader, pengegaver eller kosttilskudd',
       },
       parents_checkup: {
         title: 'Foreldres helsesjekker og vaksiner',
         info: 'Fullstendige helsesjekker og vaksiner for foreldrene dine. Deler foreldregrensen.',
         examples: 'Helsesjekk · Blodprøve · Influensavaksine',
+        allowed:
+          'Komplette helsesjekker og blodscreeninger for foreldre\nNPRA-registrerte vaksiner for foreldre i Malaysia',
+        not_allowed:
+          'Vanlige klinikkbesøk for mindre sykdommer\nVitaminer, kosttilskudd eller briller',
       },
       disability_equipment: {
         title: 'Hjelpemidler',
         info: 'Grunnleggende hjelpemidler for deg, ektefellen, barnet eller en forelder med funksjonsnedsettelse registrert hos JKM. Briller teller ikke.',
         examples: 'Rullestol · Høreapparat · Dialysemaskin',
+        allowed:
+          'Rullestoler, høreapparater, proteser og dialysemaskiner\nFor JKM-registrert OKU (selv, ektefelle, barn eller forelder)',
+        not_allowed:
+          'Briller, kontaktlinser eller vanlige møbler\nUtstyr til personer som ikke er registrert som OKU hos JKM',
       },
       education: {
         title: 'Studieavgifter (egne)',
         info: 'Dine egne avgifter ved en anerkjent institusjon for kurs i jus, regnskap, islamsk finans, teknikk, yrkesfag, naturvitenskap eller teknologi, eller en master eller PhD i et hvilket som helst fag.',
         examples: 'Grad · Master · PhD · Faglig kurs',
+        allowed:
+          'Jus, regnskap, islamsk finans, teknologi, yrkesfag eller realfag\nEnhver master eller PhD ved en godkjent institusjon (kun selv)',
+        not_allowed:
+          'Bachelorgrader i ikke-godkjente fag (f.eks. kunst)\nKurs for ektefelle eller barn\nBøker, PC-er eller avgifter betalt av arbeidsgiver',
       },
       education_2027: {
         title: 'Studieavgifter (egne)',
         info: 'Dine egne avgifter for et hvilket som helst anerkjent kurs, fra sertifikat til PhD, i et hvilket som helst fag.',
         examples: 'Sertifikat · Grad · Master · PhD',
+        allowed:
+          'Ethvert godkjent kurs fra sertifikat til PhD i alle fagfelt\nDine egne studieavgifter ved en godkjent institusjon',
+        not_allowed:
+          'Ikke-godkjente institusjoner eller hobbykurs\nBøker, PC-er, bolig eller avgifter betalt av arbeidsgiver',
       },
       upskilling: {
         title: 'Kompetansekurs',
         info: 'Kompetansekurs anerkjent av Department of Skills Development (JPK). Deler grensen for utdanning.',
         examples: 'JPK-kurs · Sertifisering · Workshop',
+        allowed:
+          'Oppkvalifiserings- og selvutviklingskurs godkjent av JPK\nOffisielle kursavgifter og workshops for deg selv',
+        not_allowed:
+          'Ikke-akkrediterte nettvideoer eller hobbyworkshops\nKurs sponset eller refundert av arbeidsgiver',
       },
       education_tvet: {
         title: 'TVET-programmer',
         info: 'Anerkjente TVET-programmer for deg eller ektefellen. Deler grensen for utdanning.',
         examples: 'Yrkessertifikat · Teknisk kurs',
+        allowed:
+          'Godkjente yrkesfaglige og tekniske TVET-programmer\nKvalifiserende kurs for deg eller din ektefelle',
+        not_allowed:
+          'Ikke-godkjente workshops eller kurs for barn\nVerktøy, reise eller avgifter refundert av arbeidsgiver',
       },
       education_course: {
         title: 'Kurs og barnas undervisning',
         info: 'Kurs, opplæring eller undervisning som ikke er knyttet til jobben din, for deg eller ektefellen, eller barnets undervisning i STEM, kunst, språk eller religion. Deler grensen for utdanning.',
         examples: 'Kort kurs · Språkkurs · Kodekurs · Leksehjelp',
+        allowed:
+          'Ikke-jobbrelaterte kurs eller timer for deg eller ektefelle\nBarnets STEM-, kunst-, språk- eller religionskurs og undervisning',
+        not_allowed:
+          'Vanlige skolepenger (bruk Barnepass for TASKA/TADIKA)\nArbeidsgiverbetalt opplæring eller privattimer uten kvittering',
       },
       lifestyle: {
         title: 'Livsstil',
         info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internettregninger i ditt navn og kurs for egenutvikling som du deltar på.',
         examples: 'Bøker · Telefon og datamaskin · Internett · Kurs',
+        allowed:
+          'Bøker, e-bøker, tidsskrifter, magasiner & aviser\nPersonlig telefon, datamaskin eller nettbrett\nInternettregning i ditt navn & kurs for selvutvikling',
+        not_allowed:
+          'Enheter brukt i næringsvirksomhet\nStrømmeapper (Netflix, Spotify) & spill\nTilbehør, reparasjoner eller utvidet garanti',
       },
       lifestyle_2027: {
         title: 'Livsstil',
         info: 'For deg, ektefellen eller barnet: bøker og blader, datamaskin, smarttelefon eller nettbrett som ikke brukes i virksomhet, internett og abonnement på AI-apper i ditt navn, adopsjon av et kjæledyr fra et lisensiert dyrehjem, og vaksiner eller sterilisering av kjæledyr hos veterinær.',
         examples: 'Bøker · Telefon og datamaskin · Internett · AI-apper · Kjæledyr',
+        allowed:
+          'Bøker, privat telefon, datamaskin eller nettbrett og hjemmeinternett\nKI-app-abonnementer i ditt navn\nAdopsjon fra godkjent dyresenter, veterinærvaksiner og kastrering',
+        not_allowed:
+          'Næringsenheter, tilbehør eller reparasjoner\nStrømme- og underholdningsabonnementer\nDyrefôr, stell, leker eller kjøp fra oppdrettere',
       },
       sports: {
         title: 'Sport',
         info: 'Sportsutstyr, leie av bane eller anlegg, startavgifter for lisensierte konkurranser, treningssenter og trening, for deg og familien.',
         examples: 'Treningssenter · Banoleie · Utstyr · Startavgift',
+        allowed:
+          'Sportsutstyr, treningsmedlemskap & sportstrening\nLeie av baner eller sportsfasiliteter\nPåmeldingsavgifter til lisensierte konkurranser (deg selv & familie)',
+        not_allowed:
+          'Treningsklær, badetøy eller hverdagssko\nMotoriserte tohjulssykler (el-sykler)\nIkke-lisensierte mosjonsløp eller arrangementer',
       },
       sports_shoes: {
         title: 'Sportssko',
         info: 'Sportssko til deg eller familien. Deler grensen for sport.',
         examples: 'Joggesko · Banesko',
+        allowed: 'Løpesko, hallsko og spesialiserte sportssko\nFor deg selv, ektefelle eller barn',
+        not_allowed:
+          'Hverdagssneakers, skinnsko eller sandaler\nSokker, innleggssåler eller hverdagssko',
       },
       tourism: {
         title: 'Innenlands turisme',
         info: 'Inngangsbilletter til severdigheter i Malaysia (museer, fornøyelsesparker, dyreparker, nasjonalparker) og kultur- eller kunstprogrammer. Hoteller og pakketurer teller ikke.',
         examples: 'Museum · Fornøyelsespark · Dyrepark · Nasjonalpark',
+        allowed:
+          'Inngangsbilletter til malaysiske attraksjoner (museer, dyreparker, fornøyelsesparker)\nNasjonalparker og lokale kultur- eller kunstprogrammer',
+        not_allowed:
+          'Hoteller, resorter, flyreiser og bensin\nMat, suvenirer eller pakkereiser\nUtenlandske attraksjoner',
       },
       childcare: {
         title: 'Barnepass',
         info: 'Avgifter ved en registrert TASKA eller TADIKA for et barn på 6 år eller yngre, eller en registrert barnehage eller SFO for et barn på 12 år eller yngre. Hvis dere leverer hver for dere, kan bare én av dere kreve.',
         examples: 'TASKA · TADIKA · Barnehage · SFO',
+        allowed:
+          'Avgifter til registrert TASKA eller TADIKA (barn 6 år eller yngre)\nAvgifter til registrert barnehage eller SFO (barn 12 år eller yngre)',
+        not_allowed:
+          'Uregistrerte barnevakter, dagmammaer eller hushjelp\nBarneskoleavgifter, uniformer eller transport\nAt begge foreldre krever fradrag ved separat ligning',
       },
       sustainability: {
         title: 'Elbillading og grønn bolig',
         info: 'Kjøp, installasjon eller leie av elbillader, eller abonnement på elbillading, til din egen bil; kompostbeholder eller kvern for matavfall; og overvåkingskamera hjemme. Ikke til bruk i virksomhet.',
         examples: 'Elbillader · Ladeabonnement · Kompostbeholder · Overvåkingskamera',
+        allowed:
+          'Kjøp, installasjon, leie eller abonnement på privat elbillader\nMatavfallskomposterer for hjemmet og hjemme-CCTV',
+        not_allowed:
+          'Kommersielle eller nærings-elbilladere og CCTV\nSolcellepaneler, klimaanlegg eller vanlige hvitevarer',
       },
       home_loan_interest: {
         title: 'Renter på første boliglån',
         info: 'For malaysiske statsborgere: renter på lånet til din første bolig, kjøpt med en avtale signert i 2025 til 2027. Ikke hvis du leier den ut. Bruk lånekontoutskriften fra banken.',
         examples: 'Lånekontoutskrift',
+        allowed:
+          'Renter på ditt første boliglån (SPA signert 2025-2027)\n3 år på rad fra det første året du betaler renter',
+        not_allowed:
+          'Avdrag på lånet, stempelavgift eller juridiske kostnader\nAndre boliger, eller en bolig utleid for inntekt',
       },
       business_income: {
         title: 'Inntekt fra virksomhet',
         info: 'Det virksomheten eller frilansjobben din har tjent i år.',
         examples: 'Salg · Betalinger fra kunder · Provisjon',
+        allowed:
+          'Salg, frilansfakturaer, konsulenthonorarer og provisjoner\nAll brutto næringsomsetning opptjent i året',
+        not_allowed:
+          'Lønnsinntekt (før under Inntekt og betalt skatt)\nPrivate overføringer, lån eller kapitalinnskudd',
       },
       business_expense: {
         title: 'Utgifter i virksomhet',
         info: 'Kostnader som utelukkende er for virksomheten. Private utgifter og kapitalutgifter teller ikke.',
         examples: 'Rekvisita · Programvare · Annonser · Frakt',
+        allowed:
+          'Kostnader utelukkende og fullt ut for virksomheten din\nProgramvare, rekvisita, annonsering, budtjenester og arbeidsplasskostnader',
+        not_allowed:
+          'Private eller husholdningsutgifter\nAnleggsmidler (krev avskrivning/capital allowance i stedet) og bøter',
       },
       rental_income: {
         title: 'Leieinntekt',
         info: 'Leie mottatt i år.',
         examples: 'Månedlig leie',
+        allowed:
+          'Månedlig husleie og forskuddsleie mottatt i år\nKorttidsleieinntekter fra eiendommen din',
+        not_allowed:
+          'Refunderbare depositumer og forbruksdepositumer\nSalgsinntekter ved boligsalg',
       },
       rental_expense: {
         title: 'Utgifter ved utleie',
         info: 'Kommunale avgifter, tomteskatt, brannforsikring, lånerenter, reparasjoner og kostnader til innkreving av leie. Kostnader ved første utleie og oppussing teller ikke.',
         examples: 'Kommunale avgifter · Tomteskatt · Forsikring · Reparasjoner',
+        allowed:
+          'Eiendomsskatt, festeavgift (quit rent), brannforsikring og lånerenter\nReparasjoner, vedlikehold og leieinnkrevingskostnader',
+        not_allowed:
+          'Oppussing, oppgraderinger eller kjøp av nye møbler\nMegler- og advokatutgifter for å skaffe første leietaker',
       },
       donations: {
         title: 'Gaver til godkjente organisasjoner',
         info: 'Gaver til godkjent veldedighet, godkjente idretts- eller nasjonale prosjekter og wakaf, med offisiell kvittering. Til sammen teller de opptil 10 % av inntekten din.',
         examples: 'Godkjent veldedighet · Wakaf · Idrettsorganisasjon',
+        allowed:
+          'Pengegaver til LHDN-godkjente veldedige organisasjoner (s44(6)-kvittering)\nGodkjente idretts-, nasjonale prosjekter og wakaf (opptil 10 % av inntekten)',
+        not_allowed:
+          'Folkefinansiering, uformelle innsamlinger eller ikke-godkjente organisasjoner\nGaver i naturalia (klær, mat) eller gaver uten offisiell kvittering',
       },
       donations_government: {
         title: 'Gaver til staten',
         info: 'Kontantgaver til den føderale regjeringen, en delstatsregjering eller en lokal myndighet, med offisiell kvittering. De teller fullt ut.',
         examples: 'Statlig fond · Delstatsfond · Kommune',
+        allowed:
+          'Pengegaver til den føderale eller delstatlige regjeringen\nPengegaver til en lokal myndighet med offisiell kvittering',
+        not_allowed:
+          'Skatter, bøter, eiendomsavgifter eller lovpålagte gebyrer\nDonasjoner til politiske partier eller gaver uten kvittering',
       },
       zakat: {
         title: 'Zakat og fitrah',
         info: 'Zakat og fitrah betalt i år trekkes fra selve skatten, opptil skattebeløpet.',
         examples: 'Zakat · Fitrah',
+        allowed:
+          'Zakat og fitrah betalt til en offisiell religiøs myndighet\nReduserer skyldig skatt ringgit for ringgit',
+        not_allowed:
+          'Uformell veldedighet (sadaqah) uten offisiell zakat-kvittering\nTilbakebetaling ut over faktisk skyldig skatt',
       },
       sg_earned_income: {
         title: 'Arbeidsinntekt',
         info: 'Automatisk fradrag på arbeidsinntekt (lønn eller næring), etter alder og funksjonsnedsettelse. Begrenset til arbeidsinntekten din.',
+        allowed:
+          'Skattemessig bosatte i Singapore med lønns- eller næringsinntekt\nHøyere sats for 55+, 60+ eller funksjonshemming (begrenset til arbeidsinntekt)',
+        not_allowed:
+          'Ikke-bosatte eller kun passiv inntekt (utleie, renter)\nBeløp over din faktiske netto arbeidsinntekt',
       },
       sg_spouse: {
         title: 'Ektefelle',
         info: 'For å forsørge en lovlig gift ektefelle med årsinntekt på høyst S$8,000.',
+        allowed:
+          'Lovlig gift ektefelle som bor hos eller forsørges av deg\nEktefellens inntekt i fjor på S$8 000 eller mindre',
+        not_allowed:
+          'Ektefelle med over S$8 000 i inntekt, inkludert utenlandsk inntekt\nSkilte ektefeller, selv om du betaler underholdsbidrag',
       },
       sg_spouse_disabled: {
         title: 'Ektefelle (funksjonsnedsettelse)',
         info: 'For å forsørge en ektefelle med fysisk eller psykisk funksjonsnedsettelse. Ingen inntektsgrense gjelder.',
+        allowed:
+          'Lovlig gift ektefelle med fysisk eller psykisk funksjonshemming\nIngen inntektsgrense for ektefellen',
+        not_allowed:
+          'Skilte ektefeller eller ugifte partnere\nSamtidig krav på vanlig Spouse Relief',
       },
       sg_children: {
         title: 'Kvalifiserende og funksjonsnedsatte barn',
         info: 'S$4,000 per kvalifiserende barn (ugift, under 16 eller i fulltidsstudier, inntekt S$8,000 eller mindre) og S$7,500 per barn med funksjonsnedsettelse. Kan deles med ektefellen.',
+        allowed:
+          'Ugift barn under 16 eller fulltidsstudent (inntekt ≤ S$8 000)\nUgift funksjonshemmet barn: S$7 500, ingen alders- eller inntektsgrense',
+        not_allowed:
+          'Gifte barn, eller et kvalifisert barn med inntekt over S$8 000\nOver S$50 000 per barn sammen med WMCR',
       },
       sg_wmcr: {
         title: 'Yrkesaktiv mors barnefradrag',
         info: 'Fast beløpsfradrag for barn med singaporsk statsborgerskap født eller adoptert fra 1. jan. 2024: S$8,000 (1.), S$10,000 (2.) og S$12,000 (3.+). Samlet WMCR er begrenset til 100% av arbeidsinntekten din, og samlet QCR/HCR og WMCR til S$50,000 per barn.',
+        allowed:
+          'Gifte, skilte eller enke yrkesaktive mødre\nFast S$8k / S$10k / S$12k for barn med singaporsk statsborgerskap født fra 2024',
+        not_allowed:
+          'Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nKun passiv inntekt uten arbeidsinntekt',
       },
       sg_wmcr_percent: {
         title: 'Yrkesaktiv mors barnefradrag',
         info: 'Prosentandel av arbeidsinntekten din for barn med singaporsk statsborgerskap født eller adoptert før 1. jan. 2024: 15 % (1.), 20 % (2.), 25 % (3.+), opptil 100 % totalt og S$50,000 per barn med QCR/HCR. Legg til inntekten din for å beregne det.',
+        allowed:
+          'Gifte, skilte eller enke yrkesaktive mødre\n15 % / 20 % / 25 % av arbeidsinntekt for SC-barn født før 2024',
+        not_allowed:
+          'Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nSamlet WMCR over 100 % av arbeidsinntekten',
       },
       sg_wmcr_mixed: {
         title: 'Yrkesaktiv mors barnefradrag',
         info: 'Kombinerer prosentfradrag (15% / 20% / 25% av arbeidsinntekt) for singaporske barn født før 2024 med fast fradrag (S$8,000 / S$10,000 / S$12,000) for barn født fra 2024. Begrenset til 100% av arbeidsinntekten din totalt og S$50,000 per barn med QCR/HCR.',
+        allowed:
+          'Yrkesaktive mødre med SC-barn født både før og fra 2024\nKombinerer prosent- (før 2024) og faste dollarsatser (2024+)',
+        not_allowed:
+          'Ugifte alenemødre, fedre eller barn uten singaporsk statsborgerskap\nOver 100 % av arbeidsinntekten eller S$50k per barn med QCR/HCR',
       },
       sg_grandparent_caregiver: {
         title: 'Besteforelder som omsorgsperson',
         info: 'S$3,000 for yrkesaktive mødre der en forelder, besteforelder, svigerforelder eller ektefellens besteforelder i Singapore passer et barn med singaporsk statsborgerskap på 12 år eller yngre (eller funksjonsnedsatt) og tjente S$8,000 eller mindre.',
+        allowed:
+          'Yrkesaktiv mor hvis forelder eller besteforelder i Singapore passer barnet\nSC-barn 12 år eller yngre (eller funksjonshemmet); omsorgspersons inntekt ≤ S$8 000',
+        not_allowed:
+          'Omsorgsperson bosatt i utlandet eller som tjener over S$8 000\nKrav for mer enn én omsorgsperson eller ikke-SC-barn',
       },
       sg_parents: {
         title: 'Foreldrefradrag',
         info: 'For å forsørge opptil 2 kvalifiserte foreldre, svigerforeldre, besteforeldre eller ektefellens besteforeldre bosatt i Singapore (S$9,000 / S$5,500, eller S$14,000 / S$10,000 ved funksjonsnedsettelse).',
+        allowed:
+          'Opptil 2 foreldre eller besteforeldre bosatt i Singapore\nAlder 55+ med inntekt på S$8 000 eller mindre, eller funksjonshemmet (ingen alders- eller inntektstest)\nBor hos deg, eller du brukte S$2 000+ på dem',
+        not_allowed:
+          'Mer enn 2 forsørgede, eller foreldre bosatt i utlandet\nDeling av en forelder uten avtale om fordelingen',
       },
       sg_disabled_siblings: {
         title: 'Søskenfradrag (funksjonsnedsettelse)',
         info: 'S$5,500 for hvert søsken eller svigerinne/svoger med fysisk eller psykisk funksjonsnedsettelse i Singapore som du forsørger. Hvis de ikke bor hos deg, må du ha brukt minst S$2,000 på å forsørge dem.',
+        allowed:
+          'Forsørgelse av funksjonshemmet søsken eller svoger/svigerinne bosatt i Singapore\nMå bruke minst S$2 000 hvis de ikke bor hos deg',
+        not_allowed:
+          'Søsken bosatt utenfor Singapore\nSøsken som en annen allerede har krevd et annet fradrag for',
       },
       sg_nsman: {
         title: 'NSman-fradrag',
         info: 'Gis automatisk av IRAS fra MINDEF-, SPF- eller SCDF-registre: S$1,500 til S$5,000 for NSman Self, eller S$750 for NSman Wife eller Parent (det høyeste beløpet gjelder).',
+        allowed:
+          'Innvilges automatisk fra MINDEF-, SPF- eller SCDF-registre\nS$1 500-S$5 000 (selv) eller S$750 (SC-kone/forelder)',
+        not_allowed:
+          'NSman-fradrag for kone og forelder samtidig (bare det høyeste gjelder)\nKoner eller foreldre uten singaporsk statsborgerskap',
       },
       sg_cpf_employee: {
         title: 'CPF (ansatt)',
         info: 'Obligatoriske ansattbidrag til CPF på ordinær og ekstra lønn opptil den lovfestede CPF-lønnsgrensen (S$102,000 i året). Automatisk inkludert hvis arbeidsgiveren din er på AIS.',
         examples: 'IR8A · CPF-utskrift · Lønnsslipper',
+        allowed:
+          'Obligatorisk arbeidstaker-CPF på ordinær og tilleggslønn\nOpptil årlig lønnstak på S$102 000 (inkluderes automatisk i AIS)',
+        not_allowed:
+          'Arbeidsgivers CPF-bidrag\nFrivillige CPF-innskudd (før under CPF kontantinnskudd)',
       },
       sg_cpf_self_employed: {
         title: 'CPF og MediSave (selvstendig)',
         info: 'Fullt fradrag for obligatoriske MediSave-innbetalinger, pluss frivillige CPF-innskudd begrenset til det laveste av faktiske innskudd, 37 % av netto næringsinntekt eller S$37,740.',
         examples: 'CPF-utskrift · MediSave-betaling',
+        allowed:
+          'Obligatoriske MediSave-bidrag\nFrivillige CPF-bidrag opptil 37 % av netto næringsinntekt (maks. S$37 740)',
+        not_allowed:
+          'CPF-bidrag over den årlige CPF-grensen på S$37 740\nBidrag betalt for en annen person',
       },
       sg_cpf_topup_self: {
         title: 'Kontant CPF-innskudd (selv)',
         info: 'Kontante innskudd til din egen Special-, Retirement- eller MediSave-konto innen 31. desember, opptil S$8,000. Innskudd matchet av MRSS eller MMSS kvalifiserer ikke.',
         examples: 'RSTU-innskudd · MediSave-innskudd',
+        allowed:
+          'Kontantinnskudd til egen Special-, Retirement- eller MediSave-konto\nFullført innen 31. desember (opptil S$8 000)',
+        not_allowed:
+          'Innskudd matchet av MRSS eller MMSS\nCPF-til-CPF-overføringer eller innskudd over Full Retirement Sum / BHS',
       },
       sg_cpf_topup_family: {
         title: 'Kontant CPF-innskudd (familie)',
         info: 'Kontante innskudd til foreldre, besteforeldre, svigerforeldre, ektefellens besteforeldre, ektefelle eller søsken innen 31. desember, opptil S$8,000. Ektefellens eller søskenets inntekt må være S$8,000 eller mindre (med mindre de har funksjonsnedsettelse). Matchede MRSS/MMSS-innskudd kvalifiserer ikke.',
         examples: 'Foreldres RA-innskudd · Familie MediSave-innskudd',
+        allowed:
+          'Kontantinnskudd innen 31. des. til foreldre, besteforeldre, ektefelle eller søsken\nInntekt for ektefelle eller søsken ≤ S$8 000 (med mindre funksjonshemmet)',
+        not_allowed:
+          'Innskudd matchet av MRSS eller MMSS\nInnskudd til barns CPF-kontoer eller arbeidende ektefelle som tjener over S$8 000',
       },
       sg_srs: {
         title: 'SRS-innskudd',
         info: 'Frivillige innskudd til din Supplementary Retirement Scheme-konto (DBS, OCBC eller UOB) gjort innen 31. desember. Begrenset til S$15,300 for statsborgere og PR, eller S$35,700 for utlendinger.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'Frivillige bidrag til din SRS-konto hos DBS, OCBC eller UOB\nInnbetalt innen 31. desember (S$15 300 borger/PR; S$35 700 utlending)',
+        not_allowed:
+          'Innbetalinger gjort etter 31. desember\nInvesteringer kjøpt inne i SRS (kun kontantinnskuddet teller)',
       },
       sg_life_insurance: {
         title: 'Livsforsikring',
         info: 'Premier betalt på din egen eller ektefellens livsforsikring, bare hvis dine obligatoriske CPF-innskudd som ansatt eller selvstendig er under S$5,000. Begrenset til det laveste av S$5,000 minus CPF, 7 % av forsikringsverdien eller betalte premier.',
         examples: 'Risikolivsforsikring · Livspolise',
+        allowed:
+          'Livsforsikringspremier på deg selv eller ektefellen\nKun når din obligatoriske CPF er under S$5 000',
+        not_allowed:
+          'Alle med S$5 000+ i obligatoriske CPF-bidrag\nPoliser på barnet ditt, eller kun medisinsk dekning eller reisedekning',
       },
       sg_employment_expense: {
         title: 'Arbeidsutgifter',
         info: 'Ikke-refunderte utgifter som utelukkende er pådratt for arbeidet, som obligatorisk medlemskap i fagorganisasjoner eller ekstra strøm og internett ved pålagt hjemmekontor. Fagforeningskontingent kvalifiserer ikke.',
         examples: 'Faglig abonnement · Utgifter ved hjemmekontor',
+        allowed:
+          'Ikke-refunderte kostnader utelukkende og fullt ut for jobben\nObligatoriske gebyrer til profesjonsorganisasjoner og ekstra utgifter ved hjemmekontor',
+        not_allowed:
+          'Pendling, måltider, arbeidsklær eller fagforeningskontingent\nBærbare datamaskiner, telefoner eller annet utstyr, og refunderte kostnader',
       },
       sg_rental_expense: {
         title: 'Utgifter ved utleie',
         info: 'Krev IRAS sine 15 % sjablongmessige utleieutgifter pluss faktiske boliglånsrenter, eller krev faktiske fradragsberettigede utgifter (eiendomsskatt, brannforsikring, reparasjoner, meglerhonorar og boliglånsrenter).',
         examples: 'Boliglånsrenter · Eiendomsskatt · Reparasjoner · Meglerhonorar',
+        allowed:
+          'IRAS 15 % sjablongfradrag pluss faktiske boliglånsrenter\nEller faktisk eiendomsskatt, brannforsikring, reparasjoner, meglergebyr og renter',
+        not_allowed:
+          'Første oppussing, møbler eller kostnader ved førstegangsutleie\nKapitalforbedringer eller utgifter mens du selv bor i boligen',
       },
       sg_donations: {
         title: 'Gaver (250 % fradrag)',
         info: 'Kontantgaver til godkjente Institutions of a Public Character (IPC) eller Singapores regjering gir 250 % skattefradrag (2,5x gaven din) og teller ikke mot fradragsgrensen på S$80,000. Overskytende fradrag fremføres i opptil 5 år.',
         examples: 'Godkjent IPC · Community Chest · Verifisert veldedighet',
+        allowed:
+          'Kontantdonasjoner til godkjente IPC-er eller Singapores regjering\nGir 250 % skattefradrag, utenfor fradragsgrensen på S$80 000',
+        not_allowed:
+          'Utenlandske veldedige organisasjoner eller ikke-IPC-innsamlinger\nDonasjoner med motytelse (f.eks. konsertbilletter, loddtrekninger)',
       },
       sg_ptr: {
         title: 'Skattereduksjon for foreldre (PTR)',
         info: 'Din tilgjengelige Parenthood Tax Rebate (PTR)-saldo fra myTax Portal (S$5,000 for 1. barn, S$10,000 for 2., S$20,000 for 3.+). Trekkes dollar for dollar fra skatten; ubrukt saldo overføres videre.',
         examples: 'myTax Portal PTR-saldo',
+        allowed:
+          'Tilgjengelig Parenthood Tax Rebate (PTR)-saldo fra myTax Portal\nS$5k (1.), S$10k (2.), S$20k (3.+) for barn med singaporsk statsborgerskap',
+        not_allowed:
+          'Barn uten singaporsk statsborgerskap\nKontant utbetaling (ubrukt saldo overføres til kommende år)',
       },
     },
     more_reliefs: 'Flere fradrag ({{count}})',

@@ -1616,7 +1616,10 @@
       "disclaimer": "Chỉ là ước tính, theo quy định LHDN đã công bố. Giảm trừ thuế không khai thuế thay bạn và không thay thế tư vấn.",
       "disclaimerSg": "Chỉ là ước tính, theo quy định IRAS đã công bố. Giảm trừ thuế không khai thuế thay bạn và không thay thế tư vấn.",
       "filed": "Đã nộp",
-      "filedOn": "Đã nộp ngày {date}"
+      "filedOn": "Đã nộp ngày {date}",
+      "whatCounts": "Khoản được tính",
+      "allowed": "Được tính",
+      "notAllowed": "Không được tính"
     },
     "splits": {
       "emptyTitle": "Chưa có hóa đơn chia",

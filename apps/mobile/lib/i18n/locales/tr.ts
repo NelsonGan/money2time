@@ -3561,6 +3561,15 @@ const tr = {
       adjustments: 'Bağışlar ve zakat',
       sg_adjustments: 'Bağışlar ve vergi indirimleri',
     },
+    section_note: {
+      spending:
+        'Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.',
+      statements: 'Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.',
+      business: 'Fatura ve fişleri saklayın; kişisel ve sermaye harcamaları dahil değildir.',
+      adjustments: 'Resmî makbuz gerekir. Vergiye tabi geliri veya vergiyi azaltır.',
+      sg_adjustments: 'Onaylı IPC bağışları (%250 indirim) ve Ebeveynlik Vergi İadesi (PTR).',
+      automatic: 'Profil yanıtlarınıza göre otomatik uygulanır. Eklemeniz gereken bir şey yok.',
+    },
     automatic_badge: 'Otomatik',
     full_badge: 'Dolu',
     add: 'Ekle',
@@ -3602,6 +3611,9 @@ const tr = {
       once_two_years: 'İki yılda bir beyan edilebilir. Geçen yıl beyan ettiyseniz atlayın.',
       once_in_window: 'Bunların bir kısmı birkaç yılda yalnızca bir kez beyan edilebilir.',
       three_years: 'Faiz ödediğiniz ilk yıldan başlayarak üç yıl üst üste.',
+      guide_title: 'Neler dahil',
+      allowed_label: 'Geçerli',
+      not_allowed_label: 'Geçersiz',
     },
     picker: {
       title: '{{line}} kalemine ekle',
@@ -3885,344 +3897,621 @@ const tr = {
       medical: {
         title: 'Sağlık',
         info: 'Bu sağlık indirimleri {{cap}} tutarında tek bir limiti paylaşır. Her birinin bunun içinde kendi limiti de vardır.',
+        allowed:
+          'Ağır hastalık ve doğurganlık tedavisi (evli çiftler)\nNPRA kayıtlı aşılar ve diş bakımı\nKapsamlı check-up, ruh sağlığı ve çocukta öğrenme güçlüğü',
+        not_allowed:
+          'Estetik işlemler\nHafif soğuk algınlığı için rutin klinik ziyaretleri\nReçetesiz takviyeler veya vitaminler',
       },
       epf_life: {
         title: 'EPF ve hayat sigortası',
         info: 'EPF ile hayat sigortası veya takaful {{cap}} tutarında tek bir limiti paylaşır, her birinin bunun içinde kendi limiti vardır.',
+        allowed:
+          'Zorunlu ve gönüllü EPF katkıları\nHayat sigortası veya aile tekafül primleri\nHayat sigortası limiti kapsamında gönüllü EPF ek katkıları',
+        not_allowed:
+          'İşverenin EPF katkı payı\nYalnızca sağlık veya yalnızca yatırım amaçlı poliçeler\nEbeveynler veya kardeşler için ödenen primler',
       },
       education: {
         title: 'Eğitim',
         info: 'Eğitim ücretleri ve kurslar {{cap}} tutarında tek bir limiti paylaşır.',
+        allowed:
+          'Tanınan yükseköğrenim ve mesleki eğitim ücretleri (kendiniz için)\nJPK onaylı beceri geliştirme ve TVET programları\nOnaylı kurslar (YA2027’de çocuk eğitim ücretleri eklenir)',
+        not_allowed:
+          'Tanınmayan kurumlar veya hobi kulüpleri\nKitap, dizüstü bilgisayar veya sınav ulaşım masrafları\nİşveren tarafından geri ödenen kurs ücretleri',
       },
       sports: {
         title: 'Spor',
         info: 'Spor harcamaları {{cap}} tutarında tek bir limiti paylaşır.',
+        allowed:
+          'Spor ekipmanı, spor salonu üyeliği ve antrenörlük\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)',
+        not_allowed:
+          'Spor kıyafeti veya günlük giyim\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız sosyal etkinlikler',
       },
       parents: {
         title: 'Anne baba',
         info: 'Anne babanızın sağlık ve bakım masrafları {{cap}} tutarında tek bir limiti paylaşır. Check-up ve aşılar bunun içinde kendi limitlerine kadar sayılır.',
+        allowed:
+          'Malezya’da ebeveynler için tıbbi ve diş bakımı\nBakıcı, huzurevi ve özel gereksinim giderleri\nTam kapsamlı sağlık kontrolleri ve aşılar',
+        not_allowed:
+          'Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri veya harçlık\nVitamin, takviye veya numaralı gözlükler',
       },
     },
     lines: {
       individual: {
         title: 'Kişi',
         info: 'Her mukim kişiye verilir. Beyan edecek bir şey yok.',
+        allowed:
+          'Malezya vergi mukimleri (Malezya’da 182+ gün)\nBeyanname başına bir kez otomatik uygulanır',
+        not_allowed: 'Mukim olmayanlar (indirim olmadan sabit %30 vergi)',
       },
       disabled_self: {
         title: 'Engelli kişi',
         info: 'JKM’de OKU olarak kayıtlı kişi için. OKU kartınızı saklayın.',
+        allowed: 'JKM’de OKU olarak kayıtlı bireyler\nBireysel indirime ek olarak talep edilir',
+        not_allowed: 'JKM OKU kartı olmadan kayıtsız durumlar',
       },
       spouse: {
         title: 'Eş',
         info: 'Geliri olmayan eş için veya ortak beyanda. Eşiniz yurt dışında RM4,000’den fazla kazandıysa geçerli değil (eşiniz engelli değilse).',
+        allowed: 'Geliri olmayan resmî nikâhlı eş\nOrtak beyanname verirken eş',
+        not_allowed:
+          'Yurt dışında RM 4.000’den fazla kazanan eş (engelli değilse)\nEvli olmayan partnerler veya geliri ayrı vergilendirilen eş',
       },
       alimony: {
         title: 'Eski eşe nafaka',
         info: 'Resmi anlaşma veya mahkeme kararı gereği ödedikleriniz. Eş indirimiyle sınırı paylaşır, bu yüzden yalnızca eş indirimini talep etmiyorsanız sayılır.',
         examples: 'Mahkeme kararı · Boşanma anlaşması',
+        allowed:
+          'Mahkeme kararıyla eski eşe yapılan ödemeler\nResmî boşanma anlaşması kapsamındaki ödemeler',
+        not_allowed: 'Resmî anlaşma olmadan gönüllü ödemeler\nEş indirimiyle birlikte talep etmek',
       },
       disabled_spouse: {
         title: 'Engelli eş',
         info: 'Eş indiriminin üstüne, JKM’de OKU olarak kayıtlı eş için.',
+        allowed: 'JKM’de OKU olarak kayıtlı eş\nEş indirimine ek olarak talep edilir',
+        not_allowed:
+          'JKM OKU kartı olmadan kayıtsız engellilik\nGeçerli eş indirimi olmadan talep etmek',
       },
       children: {
         title: 'Çocuklar',
         info: 'Çocuk başına yaşa, eğitime ve engele göre bir tutar. Her çocuğu bir ebeveyn beyan eder; boşanmış ebeveynler masrafı paylaşıyorsa yarı yarıya.',
+        allowed:
+          '18 yaş altı bekâr çocuklar\n18+ tam zamanlı hazırlık (pre-U), ön lisans veya lisans öğrencileri\nEngelli çocuklar (her yaşta; okuyorsa daha yüksek kademe)',
+        not_allowed:
+          'Evli çocuklar veya indirim tutarından fazla kazanan çocuklar\nAynı çocuk için her iki ebeveynin de tam indirim talep etmesi',
       },
       epf: {
         title: 'EPF',
         info: 'Zorunlu veya gönüllü EPF katkılarınız, EPF ekstresinden veya EA formundan. Hayat sigortasıyla sınırı paylaşır.',
         examples: 'EA formu · EPF ekstresi · i-Saraan',
+        allowed:
+          'EA formunuzdaki zorunlu çalışan EPF katkıları\nGönüllü EPF katkıları (ör. i-Saraan, bireysel katkı)',
+        not_allowed: 'İşverenin EPF payı\nBaşka biri adına ödenen katkılar',
       },
       life_insurance: {
         title: 'Hayat sigortası ve takaful',
         info: 'Kendiniz, eşiniz veya çocuğunuz için hayat sigortası veya aile takaful primleri ve EPF satırının limitini aşan gönüllü EPF ek ödemeleri. EPF ile sınırı paylaşır.',
         examples: 'Hayat poliçesi · Aile takaful · Gönüllü EPF ek ödemesi',
+        allowed:
+          'Hayat sigortası veya aile tekafül primleri (kendiniz, eş, çocuk)\nEPF satır limitini aşan gönüllü EPF ek katkıları',
+        not_allowed:
+          'Yalnızca sağlık veya seyahat sigortası poliçeleri\nEbeveynler veya kardeşler için poliçeler',
       },
       prs: {
         title: 'Özel emeklilik planı',
         info: 'Onaylı bir PRS veya ertelenmiş yıllığa katkılar, sağlayıcınızın yıllık ekstresinden.',
         examples: 'PRS · Ertelenmiş yıllık',
+        allowed:
+          'Onaylı Özel Emeklilik Planı (PRS) katkıları\nOnaylı ertelenmiş yıllık gelir sigortası primleri',
+        not_allowed:
+          'Yatırım fonları, hisse senetleri veya vadeli mevduatlar\nOnaysız özel birikim planları',
       },
       edu_med_insurance: {
         title: 'Eğitim ve sağlık sigortası',
         info: 'Sizin, eşinizin veya çocuğunuzun eğitim ya da sağlık sigortası primleri. Seyahat sigortası sayılmaz.',
         examples: 'Sağlık kartı · Eğitim poliçesi',
+        allowed:
+          'Tıbbi ve sağlık sigortası (sağlık kartı)\nKendiniz, eşiniz veya çocuğunuz için eğitim sigortası',
+        not_allowed:
+          'Seyahat, araç, konut veya ferdi kaza sigortası\nEbeveynleri veya kardeşleri kapsayan poliçeler',
       },
       socso: {
         title: 'SOCSO ve EIS',
         info: 'SOCSO (PERKESO) ve EIS katkılarınız, EA formunuzda veya maaş bordronuzda.',
         examples: 'EA formu · Maaş bordrosu',
+        allowed: 'Çalışan SOCSO (PERKESO) katkıları\nİşsizlik Sigortası Sistemi (EIS) katkıları',
+        not_allowed: 'İşverenin SOCSO veya EIS payı\nGecikme cezaları veya ilgisiz kesintiler',
       },
       lindung: {
         title: 'Gönüllü PERKESO LINDUNG',
         info: 'SOCSO’ya ek olarak gönüllü bir PERKESO LINDUNG planına katkılar.',
         examples: 'LINDUNG 24 Jam · LINDUNG Kendiri',
+        allowed:
+          'Gönüllü PERKESO LINDUNG 24 Jam katkıları\nZorunlu olmayan sektörlerde gönüllü LINDUNG Kendiri',
+        not_allowed:
+          'Zorunlu SOCSO veya LINDUNG Kendiri (SOCSO ve EIS altında talep edin)\nÖzel kişisel kaza sigortaları',
       },
       sspn: {
         title: 'SSPN tasarrufu',
         info: 'Çocuğunuzun eğitimi için SSPN’ye yapılan net mevduat: yıl içindeki mevduat eksi çekimler. Çocuğunuzun yükseköğrenimi için yapılan çekimler sayılmaz. Yalnızca mevduatı yatıran beyan eder.',
         examples: 'SSPN ekstresi',
+        allowed:
+          'Çocuğunuz için SSPN’ye yapılan yıllık net yatırımlar\nYükseköğrenim için yapılan çekimler düşülmez',
+        not_allowed:
+          'Eğitim dışı amaçla çekilen yatırımlar\nHesaba para yatıran kişi siz değilken talep etmek',
       },
       medical_serious: {
         title: 'Ciddi hastalık',
         info: 'Sizin, eşinizin veya çocuğunuzun ciddi bir hastalığının tedavisi, doktor onayıyla. Sağlık indirimleri tek bir sınırı paylaşır.',
         examples: 'Kanser · Kalp hastalığı · Böbrek yetmezliği · İnme',
+        allowed:
+          'Doktor onaylı ciddi hastalıklar (kanser, kalp, böbrek, felç)\nHastane yatışı, ameliyat ve uzman ilaçları (kendiniz, eş, çocuk)',
+        not_allowed:
+          'Hafif hastalıklar için rutin klinik ziyaretleri\nVitamin, takviye veya estetik ameliyat\nSigorta veya işveren tarafından zaten karşılanan tutarlar',
       },
       fertility: {
         title: 'Doğurganlık tedavisi',
         info: 'Sizin veya eşinizin doğurganlık tedavisi. Sağlık sınırını paylaşır.',
         examples: 'IVF · IUI · Muayeneler',
+        allowed:
+          'IVF, IUI ve doğurganlık uzmanı muayeneleri\nSizin veya eşinizin tedavisi (yalnızca evli çiftler)',
+        not_allowed:
+          'Evli değilseniz tedavi\nKanıtlanmamış takviyeler veya tıbbi olmayan çözümler\nGeri ödenen tıbbi giderler',
       },
       vaccination: {
         title: 'Aşılama',
         info: 'Sizin, eşinizin veya çocuğunuzun NPRA’ya kayıtlı aşıları. Sağlık sınırını paylaşır.',
         examples: 'Grip · HPV · Hepatit · Pnömokok',
+        allowed:
+          'NPRA onaylı aşılar (grip, HPV, hepatit, pnömokok)\nKendiniz, eşiniz veya çocuğunuz için aşılar',
+        not_allowed:
+          'Kayıtsız aşılar veya aşı dışı enjeksiyonlar\nEbeveynler için ödenen aşılar (Ebeveyn sağlık kontrollerini kullanın)',
       },
       dental: {
         title: 'Diş',
         info: 'Kayıtlı bir diş hekiminde sizin, eşinizin veya çocuğunuzun diş muayenesi ve tedavisi. Sağlık sınırını paylaşır.',
         examples: 'Kontrol · Diş taşı temizliği · Dolgu · Tel tedavisi',
+        allowed:
+          'Diş kontrolleri, diş taşı temizliği ve cilalama\nKayıtlı diş hekimi tarafından dolgu, çekim, kanal tedavisi, protez ve tel tedavisi',
+        not_allowed:
+          'Diş fırçaları, diş macunu veya evde diş bakım setleri\nSigorta veya işveren tarafından geri ödenen tutarlar',
       },
       checkup: {
         title: 'Check-up ve ruh sağlığı',
         info: 'Tam sağlık kontrolleri, hastalık taramaları, kendi kendine test cihazları ve ruh sağlığı danışmanlığı. Sağlık sınırını paylaşır.',
         examples: 'Sağlık taraması · Kan tahlili · Kendi kendine test seti · Danışmanlık',
+        allowed:
+          'Tam kapsamlı check-up, kan testi veya hastalık taramaları\nKendi kendine test kitleri ve lisanslı uzmanlarla ruh sağlığı görüşmeleri',
+        not_allowed:
+          'Hafif soğuk algınlığı için tek seferlik klinik ziyaretleri\nSertifikasız yaşam koçluğu veya spa paketleri',
       },
       learning_disability: {
         title: 'Öğrenme güçlüğü (çocuk)',
         info: '18 yaş ve altı bir çocuk için Malezya’da tanı, erken müdahale ve rehabilitasyon. Sağlık sınırını paylaşır.',
         examples: 'Otizm · ADHD · Konuşma terapisi · Ergoterapi',
+        allowed:
+          '18 yaş ve altı çocuk için Malezya’da değerlendirme ve tanı\nErken müdahale ve terapi (konuşma, ergoterapi, otizm, DEHB)',
+        not_allowed:
+          'Malezya dışındaki veya 18 yaş üstü çocuklar için hizmetler\nNormal okul ücretleri veya sertifikasız özel dersler',
       },
       postnatal: {
         title: 'Doğum sonrası bakım',
         info: 'Kayıtlı bir merkezde veya lisanslı bir sağlayıcıdan doğum sonrası bakım. Sağlık sınırını paylaşır.',
         examples: 'Lohusa merkezi · Doğum sonrası bakım',
+        allowed:
+          'Kayıtlı lohusalık merkezinde doğum sonrası bakım\nLisanslı evde doğum sonrası bakım veya hemşirelik',
+        not_allowed:
+          'Kayıtsız bebek bakıcıları veya ev yardımcıları\nBebek kıyafeti, mama veya genel market harcamaları',
       },
       breastfeeding: {
         title: 'Emzirme ekipmanı',
         info: '2 yaş ve altı çocuğu olan çalışan anne için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta. Eşinizin adına ortak beyan veriyorsanız geçerli değil.',
         examples: 'Süt pompası · Buz aküsü · Süt poşeti · Soğutucu çanta',
+        allowed:
+          'Göğüs pompası seti, buz aküsü, süt saklama poşeti ve soğutucu çanta\n2 yaş ve altı çocuğu olan çalışan anneler (2 yılda bir)',
+        not_allowed:
+          'Mama, biberon, sterilizatör veya emzirme kıyafeti\nEşinizin adına ortak beyanname vermek',
       },
       breastfeeding_medical: {
         title: 'Emzirme ekipmanı',
         info: '2 yaş ve altı çocuk için: süt pompası, buz aküsü, süt saklama poşeti ve soğutucu çanta. Her yıl sayılır, sağlık sınırı içinde.',
         examples: 'Süt pompası · Buz aküsü · Süt poşeti · Soğutucu çanta',
+        allowed:
+          'Göğüs pompası seti, buz aküsü, süt saklama poşeti ve soğutucu çanta\n2 yaş ve altı çocuk için (tıbbi harcama limitine dahil)',
+        not_allowed:
+          'Mama, biberon, sterilizatör veya emzirme kıyafeti\n2 yaşından büyük çocuklar için talepler',
       },
       parents_medical: {
         title: 'Anne babanın sağlık ve bakımı',
         info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları, doktor onayıyla.',
         examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+        allowed:
+          'Malezya’da doktor onaylı tıbbi, diş ve özel gereksinim bakımı\nEbeveynler veya büyükanne/büyükbaba için kayıtlı bakıcı veya huzurevi',
+        not_allowed:
+          'Malezya dışındaki veya doktor raporu olmayan tedaviler\nGenel yaşam giderleri, harçlık veya takviyeler',
       },
       parents_medical_2027: {
         title: 'Anne babanın sağlık ve bakımı',
         info: 'Burada yaşayan anne baba veya büyükanne ve büyükbaba için Malezya’daki sağlık, diş, özel ihtiyaç ve bakıcı masrafları. Tedavi için doktor onayı gerekir, bakıcı masrafları için gerekmez.',
         examples: 'Tedavi · Bakıcı · Diş · Huzurevi',
+        allowed:
+          'Malezya’da tıbbi, diş ve özel gereksinim bakımı (doktor onaylı)\nFişli bakıcı veya huzurevi giderleri (doktor mektubu gerekmez)',
+        not_allowed:
+          'Malezya dışındaki tedavi veya bakım\nGenel yaşam giderleri, harçlık veya takviyeler',
       },
       parents_checkup: {
         title: 'Anne babanın check-up ve aşıları',
         info: 'Anne babanız için tam sağlık kontrolleri ve aşılar. Anne baba limitini paylaşır.',
         examples: 'Sağlık taraması · Kan tahlili · Grip aşısı',
+        allowed:
+          'Ebeveynler için tam kapsamlı check-up ve kan taramaları\nMalezya’da ebeveynler için NPRA onaylı aşılar',
+        not_allowed:
+          'Hafif hastalıklar için rutin klinik ziyaretleri\nVitamin, takviye veya numaralı gözlükler',
       },
       disability_equipment: {
         title: 'Engelli ekipmanı',
         info: 'JKM’ye kayıtlı engelli siz, eşiniz, çocuğunuz veya anne babanız için temel destek ekipmanı. Gözlük sayılmaz.',
         examples: 'Tekerlekli sandalye · İşitme cihazı · Diyaliz makinesi',
+        allowed:
+          'Tekerlekli sandalye, işitme cihazı, protez uzuv ve diyaliz makineleri\nJKM’de OKU kayıtlı kendiniz, eşiniz, çocuğunuz veya ebeveyniniz için',
+        not_allowed:
+          'Gözlük, kontakt lens veya standart mobilya\nJKM’de OKU olarak kayıtlı olmayan kişiler için ekipman',
       },
       education: {
         title: 'Eğitim ücretleri (kendiniz)',
         info: 'Tanınmış bir kurumda hukuk, muhasebe, İslami finans, teknik, mesleki, bilim veya teknoloji kursları ya da her alanda yüksek lisans veya doktora için kendi ücretleriniz.',
         examples: 'Lisans · Yüksek lisans · Doktora · Mesleki kurs',
+        allowed:
+          'Hukuk, muhasebe, İslami finans, teknoloji, mesleki veya fen kursları\nTanınan kurumlarda her alanda yüksek lisans veya doktora (sadece kendiniz)',
+        not_allowed:
+          'Kapsam dışı alanlarda lisans programları (ör. sanat)\nEşiniz veya çocuklarınız için kurslar\nKitap, dizüstü bilgisayar veya işveren ödemeli ücretler',
       },
       education_2027: {
         title: 'Eğitim ücretleri (kendiniz)',
         info: 'Sertifikadan doktoraya, her alandaki tanınmış herhangi bir kurs için kendi ücretleriniz.',
         examples: 'Sertifika · Lisans · Yüksek lisans · Doktora',
+        allowed:
+          'Herhangi bir alanda sertifikadan doktoraya kadar tanınan her program\nTanınan bir kurumda kendi öğrenim ücretleriniz',
+        not_allowed:
+          'Tanınmayan kurumlar veya hobi dersleri\nKitap, dizüstü bilgisayar, konaklama veya işveren ödemeli ücretler',
       },
       upskilling: {
         title: 'Beceri geliştirme kursları',
         info: 'Beceri Geliştirme Dairesi’nin (JPK) tanıdığı beceri geliştirme kursları. Eğitim sınırını paylaşır.',
         examples: 'JPK kursu · Sertifika · Atölye',
+        allowed:
+          'JPK tarafından tanınan beceri geliştirme ve kişisel gelişim kursları\nKendiniz için resmî kurs ücretleri ve atölyeler',
+        not_allowed:
+          'Akredite olmayan çevrimiçi videolar veya hobi atölyeleri\nİşveren destekli veya geri ödenen kurslar',
       },
       education_tvet: {
         title: 'TVET programları',
         info: 'Sizin veya eşinizin tanınmış TVET programları. Eğitim sınırını paylaşır.',
         examples: 'Mesleki sertifika · Teknik kurs',
+        allowed:
+          'Tanınan TVET mesleki ve teknik programları\nKendiniz veya eşiniz için uygun kurslar',
+        not_allowed:
+          'Tanınmayan atölyeler veya çocuklar için kurslar\nAletler, ulaşım veya işverence geri ödenen ücretler',
       },
       education_course: {
         title: 'Kurslar ve çocuk dersleri',
         info: 'Sizin veya eşinizin işiyle ilgisi olmayan kurslar, eğitimler veya dersler, ya da çocuğunuzun STEM, sanat, dil veya din dersleri ya da özel dersleri. Eğitim sınırını paylaşır.',
         examples: 'Kısa kurs · Dil kursu · Kodlama kursu · Özel ders',
+        allowed:
+          'Kendiniz veya eşiniz için iş dışı kurs ve dersler\nÇocuğun STEM, sanat, dil veya din dersleri ve etütleri',
+        not_allowed:
+          'Normal okul ücretleri (TASKA/TADIKA için Çocuk Bakımı’nı kullanın)\nİşveren ödemeli eğitimler veya makbuzsuz özel dersler',
       },
       lifestyle: {
         title: 'Yaşam tarzı',
         info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet faturaları ve katıldığınız kişisel gelişim kursları.',
         examples: 'Kitaplar · Telefon ve bilgisayar · İnternet · Kurslar',
+        allowed:
+          'Kitaplar, e-kitaplar, dergiler ve gazeteler\nKişisel telefon, bilgisayar veya tablet\nAdınıza internet faturası ve kişisel gelişim kursları',
+        not_allowed:
+          'İş için kullanılan cihazlar\nYayın uygulamaları (Netflix, Spotify) ve oyunlar\nAksesuarlar, onarımlar veya uzatılmış garanti',
       },
       lifestyle_2027: {
         title: 'Yaşam tarzı',
         info: 'Sizin, eşinizin veya çocuğunuzun: kitap ve dergiler, iş için kullanılmayan bilgisayar, akıllı telefon veya tablet, adınıza internet ve yapay zekâ uygulaması abonelikleri, lisanslı bir barınaktan evcil hayvan sahiplenme ve veteriner tarafından yapılan evcil hayvan aşısı veya kısırlaştırma.',
         examples:
           'Kitaplar · Telefon ve bilgisayar · İnternet · Yapay zekâ uygulamaları · Evcil hayvan',
+        allowed:
+          'Kitap, kişisel telefon, bilgisayar veya tablet ve ev interneti\nAdınıza kayıtlı yapay zekâ uygulama abonelikleri\nLisanslı barınaktan evcil hayvan sahiplenme, veteriner aşısı ve kısırlaştırma',
+        not_allowed:
+          'İş cihazları, aksesuarlar veya tamirler\nYayın ve eğlence abonelikleri\nMama, bakım, oyuncak veya yetiştiricilerden hayvan satın alma',
       },
       sports: {
         title: 'Spor',
         info: 'Sizin ve ailenizin spor ekipmanı, kort veya tesis kirası, lisanslı yarışma katılım ücretleri, spor salonu üyelikleri ve antrenman.',
         examples: 'Spor salonu · Kort kirası · Ekipman · Yarış kaydı',
+        allowed:
+          'Spor ekipmanı, spor salonu üyeliği ve spor antrenmanı\nKort veya spor tesisi kirası\nLisanslı yarışma kayıt ücretleri (kendiniz ve aile)',
+        not_allowed:
+          'Spor kıyafeti, mayo veya günlük spor ayakkabı\nMotorlu iki tekerlekli bisikletler (e-bisiklet)\nLisanssız eğlence koşuları veya etkinlikler',
       },
       sports_shoes: {
         title: 'Spor ayakkabısı',
         info: 'Sizin veya ailenizin spor ayakkabıları. Spor sınırını paylaşır.',
         examples: 'Koşu ayakkabısı · Kort ayakkabısı',
+        allowed:
+          'Koşu ayakkabısı, kort ayakkabısı ve özel spor ayakkabıları\nKendiniz, eşiniz veya çocuğunuz için',
+        not_allowed:
+          'Günlük sneaker, deri ayakkabı veya sandalet\nÇorap, tabanlık veya spor dışı ayakkabılar',
       },
       tourism: {
         title: 'Yurt içi turizm',
         info: 'Malezya’daki mekânların giriş ücretleri (müzeler, tema parkları, hayvanat bahçeleri, milli parklar) ile kültür veya sanat programları. Oteller ve tur paketleri sayılmaz.',
         examples: 'Müze · Tema parkı · Hayvanat bahçesi · Milli park',
+        allowed:
+          'Malezya’daki turistik yerlere giriş biletleri (müze, hayvanat bahçesi, tema parkı)\nMillî parklar ve yerel kültür veya sanat programları',
+        not_allowed:
+          'Otel, tatil köyü, uçuş ve akaryakıt\nYemek, hediyelik eşya veya tur paketleri\nYurt dışındaki turistik yerler',
       },
       childcare: {
         title: 'Çocuk bakım ücretleri',
         info: '6 yaş ve altı bir çocuk için kayıtlı bir TASKA veya TADIKA, ya da 12 yaş ve altı bir çocuk için kayıtlı bir kreş veya okul sonrası bakım merkezinin ücretleri. Ayrı beyan veren çiftlerde yalnızca biriniz talep eder.',
         examples: 'TASKA · TADIKA · Kreş · Okul sonrası merkezi',
+        allowed:
+          'Kayıtlı TASKA veya TADIKA ücretleri (6 yaş ve altı çocuk)\nKayıtlı kreş veya etüt merkezi ücretleri (12 yaş ve altı çocuk)',
+        not_allowed:
+          'Kayıtsız bakıcılar, dadılar veya ev yardımcıları\nİlkokul ücretleri, üniforma veya servis\nAyrı beyannamede her iki ebeveynin de talep etmesi',
       },
       sustainability: {
         title: 'Elektrikli araç şarjı ve yeşil ev',
         info: 'Kendi aracınız için elektrikli araç şarj cihazı satın alma, kurma veya kiralama ya da şarj aboneliği; gıda atığı kompost veya öğütücü cihazı; ve ev güvenlik kamerası. İş için kullanılmamalı.',
         examples: 'Şarj cihazı · Şarj aboneliği · Kompost makinesi · Ev güvenlik kamerası',
+        allowed:
+          'Kişisel elektrikli araç (EV) şarj cihazı alımı, kurulumu, kiralama veya aboneliği\nEv tipi gıda atığı kompost cihazı ve ev güvenlik kamerası (CCTV)',
+        not_allowed:
+          'Ticari veya iş amaçlı EV şarj cihazları ve CCTV\nGüneş panelleri, klimalar veya standart ev aletleri',
       },
       home_loan_interest: {
         title: 'İlk ev kredisi faizi',
         info: 'Malezya vatandaşları için: 2025 ile 2027 arasında imzalanan sözleşmeyle aldığınız ilk evin kredi faizi. Kiraya veriyorsanız geçerli değil. Bankanızın kredi ekstresini kullanın.',
         examples: 'Kredi ekstresi',
+        allowed:
+          'İlk evinizin konut kredisi faizi (2025-2027 arası imzalanan SPA)\nFaiz ödediğiniz ilk yıldan itibaren art arda 3 yıl',
+        not_allowed:
+          'Kredi anapara ödemeleri, damga vergisi veya hukuki giderler\nİkinci evler veya gelir için kiraya verilen ev',
       },
       business_income: {
         title: 'İş geliri',
         info: 'İşinizin veya serbest çalışmanızın bu yıl kazandığı gelir.',
         examples: 'Satışlar · Müşteri ödemeleri · Komisyonlar',
+        allowed:
+          'Satışlar, serbest çalışma faturaları, danışmanlık ücretleri ve komisyonlar\nYıl içinde elde edilen tüm brüt iş geliri',
+        not_allowed:
+          'Maaşlı çalışma geliri (Gelir ve ödenen vergi altına girin)\nKişisel transferler, krediler veya sermaye enjeksiyonları',
       },
       business_expense: {
         title: 'İş giderleri',
         info: 'Yalnızca ve tamamen iş için yapılan masraflar. Kişisel ve sermaye harcamaları sayılmaz.',
         examples: 'Malzeme · Yazılım · Reklam · Kurye',
+        allowed:
+          'Tamamen ve yalnızca işiniz için yapılan giderler\nYazılım, sarf malzemesi, reklam, kurye ve çalışma alanı masrafları',
+        not_allowed:
+          'Kişisel veya ev harcamaları\nSermaye varlıkları (yerine amortisman talep edin) ve para cezaları',
       },
       rental_income: {
         title: 'Kira geliri',
         info: 'Bu yıl alınan kira.',
         examples: 'Aylık kira',
+        allowed:
+          'Bu yıl alınan aylık kira ve peşin kira\nMülkünüzden elde edilen kısa dönem kira geliri',
+        not_allowed: 'İade edilebilir depozito ve fatura güvence bedelleri\nMülk satış gelirleri',
       },
       rental_expense: {
         title: 'Kira giderleri',
         info: 'Emlak vergisi (assessment), arazi kirası (quit rent), yangın sigortası, kredi faizi, onarımlar ve kira tahsil masrafları. İlk kiralama masrafları ve tadilat sayılmaz.',
         examples: 'Emlak vergisi · Arazi kirası · Sigorta · Onarım',
+        allowed:
+          'Emlak vergisi, quit rent, yangın sigortası ve kredi faizi\nOnarım, bakım ve kira tahsilat giderleri',
+        not_allowed:
+          'Tadilat, iyileştirme veya yeni mobilya alımı\nİlk kiracıyı bulmak için ödenen ilk emlakçı ve hukuk ücretleri',
       },
       donations: {
         title: 'Onaylı kuruluşlara bağışlar',
         info: 'Onaylı hayır kurumlarına, onaylı spor veya ulusal projelere ve wakaf’a resmi makbuzla yapılan bağışlar. Birlikte gelirinizin %10’una kadar sayılır.',
         examples: 'Onaylı hayır kurumu · Wakaf · Spor kuruluşu',
+        allowed:
+          'LHDN onaylı hayır kurumlarına nakit bağışlar (s44(6) makbuzu)\nOnaylı spor, ulusal projeler ve vakıf (gelirin %10’una kadar)',
+        not_allowed:
+          'Kitlesel fonlama, resmî olmayan kampanyalar veya onaysız kurumlar\nAyni bağışlar (giysi, gıda) veya resmî makbuzsuz bağışlar',
       },
       donations_government: {
         title: 'Hükümete bağışlar',
         info: 'Federal veya eyalet hükümetine ya da yerel yönetime resmi makbuzla yapılan nakit bağışlar. Tamamı sayılır.',
         examples: 'Devlet fonu · Eyalet fonu · Belediye',
+        allowed:
+          'Federal veya eyalet hükümetine nakit bağışlar\nResmî makbuzlu yerel yönetim nakit bağışları',
+        not_allowed:
+          'Vergiler, cezalar, belediye faturaları veya yasal harçlar\nSiyasi parti bağışları veya makbuzsuz bağışlar',
       },
       zakat: {
         title: 'Zakat ve fitrah',
         info: 'Bu yıl ödenen zakat ve fitrah, verginin kendisinden düşülür, vergi tutarına kadar.',
         examples: 'Zakat · Fitre',
+        allowed:
+          'Resmî dinî kuruma ödenen zekât ve fitre\nÖdenecek verginizden bire bir mahsup edilir',
+        not_allowed:
+          'Resmî zekât makbuzu olmayan gayriresmî bağış (sadaka)\nGerçekte ödenecek vergiyi aşan iadeler',
       },
       sg_earned_income: {
         title: 'Kazanılmış gelir',
         info: 'Yaşa ve engel durumuna göre kazanılmış gelir (ücretli çalışma veya iş) için otomatik indirim. Kazanılmış gelirinizle sınırlıdır.',
+        allowed:
+          'Maaş veya ticari geliri olan Singapur vergi mukimleri\n55+, 60+ yaş veya engellilik için yüksek kademe (kazanılan gelirle sınırlı)',
+        not_allowed:
+          'Mukim olmayanlar veya yalnızca pasif gelir (kira, faiz)\nGerçek net kazanılan gelirinizi aşan tutarlar',
       },
       sg_spouse: {
         title: 'Eş',
         info: 'Yıllık geliri S$8,000’i aşmayan yasal olarak evli olduğunuz eşinize bakıyorsanız geçerlidir.',
+        allowed:
+          'Sizinle yaşayan veya geçimini sağladığınız resmî nikâhlı eş\nEşin geçen yılki geliri S$ 8.000 veya daha az',
+        not_allowed:
+          'Yurt dışı gelir dahil S$ 8.000’den fazla kazanan eş\nNafaka ödeseniz bile boşanmış eşler',
       },
       sg_spouse_disabled: {
         title: 'Eş (engellilik)',
         info: 'Fiziksel veya zihinsel engelli bir eşe bakıyorsanız geçerlidir. Gelir sınırı uygulanmaz.',
+        allowed: 'Bedensel veya zihinsel engeli olan resmî nikâhlı eş\nEş için gelir sınırı yok',
+        not_allowed:
+          'Boşanmış eşler veya evli olmayan partnerler\nNormal Spouse Relief’i de talep etmek',
       },
       sg_children: {
         title: 'Uygun ve engelli çocuklar',
         info: 'Uygun çocuk başına S$4,000 (bekâr, 16 yaş altı veya tam zamanlı öğrenci, geliri S$8,000 veya altı) ve engelli çocuk başına S$7,500. Eşinizle paylaşılabilir.',
+        allowed:
+          '16 yaş altı veya tam zamanlı okuyan bekâr çocuk (gelir ≤ S$ 8.000)\nBekâr engelli çocuk: S$ 7.500, yaş veya gelir sınırı yok',
+        not_allowed:
+          'Evli çocuklar veya S$ 8.000’den fazla kazanan uygun çocuk\nWMCR ile birlikte çocuk başına S$ 50.000’i aşmak',
       },
       sg_wmcr: {
         title: 'Çalışan anne çocuk indirimi',
         info: '1 Oca 2024 ve sonrasında doğan veya evlat edinilen Singapur vatandaşı çocuklar için sabit indirim: S$8,000 (1.), S$10,000 (2.) ve S$12,000 (3.+). Toplam WMCR kazanılmış gelirinizin %100’ü ile, QCR/HCR ve WMCR toplamı ise çocuk başına S$50,000 ile sınırlıdır.',
+        allowed:
+          'Evli, boşanmış veya dul çalışan anneler\n2024 ve sonrası doğumlu Singapur vatandaşı çocuklar için sabit S$ 8 bin / S$ 10 bin / S$ 12 bin',
+        not_allowed:
+          'Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelir olmadan yalnızca pasif gelir',
       },
       sg_wmcr_percent: {
         title: 'Çalışan anne çocuk indirimi',
         info: '1 Oca 2024 öncesinde doğan veya evlat edinilen Singapur vatandaşı çocuklar için kazanılmış gelirinizin yüzdesi: %15 (1.), %20 (2.), %25 (3.+), toplamda en fazla %100 ve QCR/HCR ile çocuk başına S$50,000 sınırına kadar. Hesaplamak için gelirinizi ekleyin.',
+        allowed:
+          'Evli, boşanmış veya dul çalışan anneler\n2024 öncesi doğumlu Singapur vatandaşı çocuklar için kazanılan gelirin %15 / %20 / %25’i',
+        not_allowed:
+          'Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelirin %100’ünü aşan toplam WMCR',
       },
       sg_wmcr_mixed: {
         title: 'Çalışan anne çocuk indirimi',
         info: '2024 öncesi doğan Singapur vatandaşı çocuklar için yüzdelik indirimi (kazanılmış gelirin %15 / %20 / %25’i) 2024 ve sonrası doğan çocuklar için sabit indirimle (S$8,000 / S$10,000 / S$12,000) birleştirir. Toplamda kazanılmış gelirinizin %100’ü ve QCR/HCR ile çocuk başına S$50,000 ile sınırlıdır.',
+        allowed:
+          'Hem 2024 öncesi hem 2024 ve sonrası doğumlu Singapur vatandaşı çocukları olan çalışan anneler\nYüzdelik (2024 öncesi) ve sabit tutarlı (2024+) kademeleri birleştirir',
+        not_allowed:
+          'Hiç evlenmemiş anneler, babalar veya Singapur vatandaşı olmayan çocuklar\nKazanılan gelirin %100’ünü veya QCR/HCR ile çocuk başına S$ 50 bini aşmak',
       },
       sg_grandparent_caregiver: {
         title: 'Büyükanne/büyükbaba bakıcı',
         info: 'Singapur’daki ebeveyniniz, büyükanne/büyükbabanız, kayınvalide/kayınpederiniz veya eşinizin büyükanne/büyükbabası 12 yaş ve altı (veya engelli) Singapur vatandaşı çocuğa bakıyorsa ve geliri S$8,000 veya altındaysa çalışan anneler için S$3,000.',
+        allowed:
+          'Singapur’daki ebeveyni veya büyükanne/büyükbabası çocuğuna bakan çalışan anne\n12 yaş ve altı (veya engelli) Singapur vatandaşı çocuk; bakıcı geliri ≤ S$ 8.000',
+        not_allowed:
+          'Yurt dışında yaşayan veya S$ 8.000’den fazla kazanan bakıcı\nBirden fazla bakıcı veya Singapur vatandaşı olmayan çocuk için talep',
       },
       sg_parents: {
         title: 'Anne baba indirimi',
         info: 'Singapur’da yaşayan en fazla 2 uygun anne baba, kayınvalide/kayınpeder, büyükanne veya büyükbabaya bakmak için (S$9,000 / S$5,500 veya engelliyse S$14,000 / S$10,000).',
+        allowed:
+          'Singapur’da yaşayan en fazla 2 ebeveyn veya büyükanne/büyükbaba\n55+ yaş ve gelir S$ 8.000 veya altı ya da engelli (yaş veya gelir testi yok)\nSizinle yaşıyor veya onlara S$ 2.000+ harcadınız',
+        not_allowed:
+          '2’den fazla bakmakla yükümlü olunan kişi veya yurt dışında yaşayan ebeveynler\nPaylaşım üzerinde anlaşmadan aynı ebeveyni birlikte talep etmek',
       },
       sg_disabled_siblings: {
         title: 'Kardeş indirimi (engellilik)',
         info: 'Singapur’da yaşayan ve bakımını üstlendiğiniz her fiziksel veya zihinsel engelli kardeş ya da eşin kardeşi için S$5,500. Sizinle yaşamıyorlarsa, bakımları için en az S$2,000 harcamış olmanız gerekir.',
+        allowed:
+          'Singapur’da yaşayan engelli kardeş veya eşin kardeşine destek\nSizinle yaşamıyorsa en az S$ 2.000 harcama yapılmalıdır',
+        not_allowed:
+          'Singapur dışında yaşayan kardeşler\nBaşkasının zaten başka bir indirim talep ettiği kardeş',
       },
       sg_nsman: {
         title: 'NSman indirimi',
         info: 'MINDEF, SPF veya SCDF kayıtlarından IRAS tarafından otomatik verilir: NSman kendisi için S$1,500 ile S$5,000 arası, veya NSman Eşi ya da Ebeveyni için S$750 (hangisi daha yüksekse).',
+        allowed:
+          'MINDEF, SPF veya SCDF kayıtlarından otomatik tanımlanır\nS$ 1.500-S$ 5.000 (Kendisi) veya S$ 750 (Singapur vatandaşı eş/ebeveyn)',
+        not_allowed:
+          'NSman Eş ve Ebeveyn indirimlerini birlikte almak (yalnızca yüksek olan geçerli)\nSingapur vatandaşı olmayan eşler veya ebeveynler',
       },
       sg_cpf_employee: {
         title: 'CPF (çalışan)',
         info: 'Yasal CPF maaş tavanına (yıllık S$102,000) kadar Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları. İşvereniniz AIS kapsamındaysa otomatik eklenir.',
         examples: 'IR8A · CPF ekstresi · Maaş bordrosu',
+        allowed:
+          'Normal ve Ek Ücretler üzerinden zorunlu çalışan CPF katkıları\nYıllık S$ 102.000 ücret tavanına kadar (AIS’te otomatik dahil)',
+        not_allowed:
+          'İşverenin CPF katkıları\nGönüllü CPF ek katkıları (CPF nakit ek katkısı altında talep edin)',
       },
       sg_cpf_self_employed: {
         title: 'CPF ve MediSave (serbest meslek)',
         info: 'Zorunlu MediSave katkılarında tam indirim, artı fiili katkılar, Net Ticari Gelirin %37’si veya S$37,740 tutarlarından en düşüğü ile sınırlı gönüllü CPF katkıları.',
         examples: 'CPF ekstresi · MediSave ödemesi',
+        allowed:
+          'Zorunlu MediSave katkıları\nNet Ticari Gelirin %37’sine kadar gönüllü CPF katkıları (maks. S$ 37.740)',
+        not_allowed:
+          'Yıllık S$ 37.740 CPF limitini aşan CPF katkıları\nBaşkası için yapılan katkılar',
       },
       sg_cpf_topup_self: {
         title: 'CPF nakit ek ödeme (kendiniz)',
         info: '31 Aralık’a kadar kendi Special, Retirement veya MediSave hesabınıza yapılan S$8,000’e kadar nakit ek ödemeler. MRSS veya MMSS tarafından eşleştirilen ek ödemeler uygun değildir.',
         examples: 'RSTU ek ödemesi · MediSave ek ödemesi',
+        allowed:
+          'Kendi Special, Retirement veya MediSave hesabınıza nakit ek katkılar\n31 Aralık’a kadar tamamlanan (S$ 8.000’e kadar)',
+        not_allowed:
+          'MRSS veya MMSS eşleştirmeli ek katkılar\nCPF’den CPF’ye transferler veya Full Retirement Sum / BHS üzeri katkılar',
       },
       sg_cpf_topup_family: {
         title: 'CPF nakit ek ödeme (aile)',
         info: '31 Aralık’a kadar anne baba, büyükanne/büyükbaba, kayınvalide/kayınpeder, eş veya kardeşlere yapılan S$8,000’e kadar nakit ek ödemeler. Eşin veya kardeşin geliri S$8,000 veya altında olmalıdır (engelli olmadıkça). Eşleştirilen MRSS/MMSS ek ödemeleri uygun değildir.',
         examples: 'Anne baba RA ek ödemesi · Aile MediSave ek ödemesi',
+        allowed:
+          '31 Aralık’a kadar ebeveyn, büyükanne/büyükbaba, eş veya kardeş hesaplarına nakit ek katkılar\nEş veya kardeş geliri ≤ S$ 8.000 (engelli değilse)',
+        not_allowed:
+          'MRSS veya MMSS eşleştirmeli ek katkılar\nÇocukların CPF hesaplarına veya S$ 8.000 üzeri kazanan eşe yapılan ek katkılar',
       },
       sg_srs: {
         title: 'SRS katkıları',
         info: '31 Aralık’a kadar Supplementary Retirement Scheme hesabınıza (DBS, OCBC veya UOB) yapılan gönüllü katkılar. Vatandaşlar ve PR’lar için S$15,300 veya yabancılar için S$35,700 ile sınırlıdır.',
         examples: 'DBS SRS · OCBC SRS · UOB SRS',
+        allowed:
+          'DBS, OCBC veya UOB SRS hesabınıza gönüllü katkılar\n31 Aralık’a kadar yapılan (Vatandaş/PR S$ 15.300; yabancı S$ 35.700)',
+        not_allowed:
+          '31 Aralık’tan sonra yapılan katkılar\nSRS içinde alınan yatırımlar (yalnızca nakit yatırma geçerlidir)',
       },
       sg_life_insurance: {
         title: 'Hayat sigortası',
         info: 'Yalnızca zorunlu çalışan veya serbest meslek CPF’niz S$5,000’in altındaysa kendi veya eşinizin hayat sigortası poliçesi için ödenen primler. S$5,000 eksi CPF, sigorta değerinin %7’si veya ödenen primlerden en düşüğü ile sınırlıdır.',
         examples: 'Süreli hayat · Tam hayat poliçesi',
+        allowed:
+          'Kendiniz veya eşiniz için hayat sigortası primleri\nYalnızca zorunlu CPF katkınız S$ 5.000’in altındaysa',
+        not_allowed:
+          'Zorunlu CPF katkısı S$ 5.000+ olan herkes\nÇocuğunuza ait poliçeler veya yalnızca sağlık ya da seyahat teminatı',
       },
       sg_employment_expense: {
         title: 'İstihdam giderleri',
         info: 'Zorunlu meslek kuruluşu aidatları veya zorunlu evden çalışma nedeniyle oluşan ek fatura giderleri gibi tamamen ve yalnızca işiniz için yapılan, geri ödenmemiş giderler. Sendika aidatları uygun değildir.',
         examples: 'Mesleki abonelik · Evden çalışma faturaları',
+        allowed:
+          'Tamamen ve yalnızca iş için yapılan geri ödenmemiş giderler\nZorunlu meslek odası aidatları ve evden çalışma ek faturaları',
+        not_allowed:
+          'İşe gidiş geliş, yemek, iş kıyafeti veya sendika aidatları\nDizüstü bilgisayarlar, telefonlar veya diğer ekipmanlar ve geri ödenen giderler',
       },
       sg_rental_expense: {
         title: 'Kira giderleri',
         info: 'IRAS’ın %15 varsayılan kira giderini ve fiili konut kredisi faizini beyan edin ya da fiili izin verilen giderleri (emlak vergisi, yangın sigortası, onarımlar, emlakçı komisyonu ve konut kredisi faizi) beyan edin.',
         examples: 'Konut kredisi faizi · Emlak vergisi · Onarımlar · Emlakçı ücreti',
+        allowed:
+          'IRAS %15 götürü gider artı gerçek konut kredisi faizi\nVeya gerçek emlak vergisi, yangın sigortası, onarım, emlakçı ücreti ve faiz',
+        not_allowed:
+          'İlk tadilat, mobilya veya ilk kiralama giderleri\nSermaye iyileştirmeleri veya mülkte otururken yapılan masraflar',
       },
       sg_donations: {
         title: 'Bağışlar (%250 indirim)',
         info: 'Onaylı Institutions of a Public Character (IPC) kuruluşlarına veya Singapur Hükümeti’ne yapılan nakit bağışlar %250 vergi indirimi (bağışınızın 2,5 katı) sağlar ve S$80,000 indirim sınırına dahil edilmez. Aşan indirimler 5 yıla kadar devreder.',
         examples: 'Onaylı IPC · Community Chest · Doğrulanmış hayır kurumu',
+        allowed:
+          'Onaylı IPC’lere veya Singapur Hükümeti’ne nakit bağışlar\nS$ 80.000 indirim tavanı dışında %250 vergi indirimi sağlar',
+        not_allowed:
+          'Yurt dışı hayır kurumları veya IPC dışı bağış kampanyaları\nKarşılığında menfaat sağlanan bağışlar (ör. konser bileti, çekiliş)',
       },
       sg_ptr: {
         title: 'Parenthood tax rebate',
         info: 'myTax Portal’daki kullanılabilir Parenthood Tax Rebate (PTR) bakiyeniz (1. çocuk için S$5,000, 2. için S$10,000, 3.+ için S$20,000). Verginizden bire bir düşülür; kullanılmayan bakiye devreder.',
         examples: 'myTax Portal PTR bakiyesi',
+        allowed:
+          'myTax Portal’daki kullanılabilir Ebeveynlik Vergi İadesi (PTR) bakiyesi\nSingapur vatandaşı çocuklar için S$ 5 bin (1.), S$ 10 bin (2.), S$ 20 bin (3.+)',
+        not_allowed:
+          'Singapur vatandaşı olmayan çocuklar\nNakit iade (kullanılmayan bakiye sonraki yıllara devreder)',
       },
     },
     more_reliefs: 'Diğer indirimler ({{count}})',

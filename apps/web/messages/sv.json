@@ -1616,7 +1616,10 @@
       "disclaimer": "Endast uppskattningar, enligt LHDN:s publicerade regler. Skatteavdrag deklarerar inte åt dig och ersätter inte rådgivning.",
       "disclaimerSg": "Endast uppskattningar, enligt IRAS publicerade regler. Skatteavdrag deklarerar inte åt dig och ersätter inte rådgivning.",
       "filed": "Inlämnad",
-      "filedOn": "Inlämnad {date}"
+      "filedOn": "Inlämnad {date}",
+      "whatCounts": "Vad som räknas",
+      "allowed": "Godkänt",
+      "notAllowed": "Inte godkänt"
     },
     "splits": {
       "emptyTitle": "Inga delade notor",

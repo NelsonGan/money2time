@@ -1616,7 +1616,10 @@
       "disclaimer": "Kun overslag, efter LHDN-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.",
       "disclaimerSg": "Kun overslag, efter IRAS-regler som offentliggjort. Tax Relief indberetter ikke for dig og erstatter ikke rådgivning.",
       "filed": "Indberettet",
-      "filedOn": "Indberettet {date}"
+      "filedOn": "Indberettet {date}",
+      "whatCounts": "Hvad tæller med",
+      "allowed": "Godkendt",
+      "notAllowed": "Ikke godkendt"
     },
     "splits": {
       "emptyTitle": "Ingen delte regninger",

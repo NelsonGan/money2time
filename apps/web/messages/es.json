@@ -1616,7 +1616,10 @@
       "disclaimer": "Solo estimaciones, según las normas de LHDN publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.",
       "disclaimerSg": "Solo estimaciones, según las normas de IRAS publicadas. Tax Relief no presenta la declaración por ti ni sustituye el asesoramiento.",
       "filed": "Presentada",
-      "filedOn": "Presentada el {date}"
+      "filedOn": "Presentada el {date}",
+      "whatCounts": "Qué cuenta",
+      "allowed": "Permitido",
+      "notAllowed": "No permitido"
     },
     "splits": {
       "emptyTitle": "Sin gastos compartidos",

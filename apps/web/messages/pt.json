@@ -1616,7 +1616,10 @@
       "disclaimer": "Apenas estimativas, segundo as regras da LHDN como publicadas. As Deduções fiscais não fazem a declaração por você nem substituem aconselhamento.",
       "disclaimerSg": "Apenas estimativas, segundo as regras da IRAS como publicadas. As Deduções fiscais não fazem a declaração por você nem substituem aconselhamento.",
       "filed": "Declarado",
-      "filedOn": "Declarado em {date}"
+      "filedOn": "Declarado em {date}",
+      "whatCounts": "O que entra",
+      "allowed": "Permitido",
+      "notAllowed": "Não permitido"
     },
     "splits": {
       "emptyTitle": "Nenhuma conta dividida",

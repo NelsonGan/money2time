@@ -1616,7 +1616,10 @@
       "disclaimer": "Pagtatantya lang, batay sa mga patakaran ng LHDN na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.",
       "disclaimerSg": "Pagtatantya lang, batay sa mga patakaran ng IRAS na nailathala. Hindi nagfa-file para sa iyo ang Tax Relief at hindi ito kapalit ng payo.",
       "filed": "Na-file",
-      "filedOn": "Na-file noong {date}"
+      "filedOn": "Na-file noong {date}",
+      "whatCounts": "Ano ang pasok",
+      "allowed": "Pasok",
+      "notAllowed": "Hindi pasok"
     },
     "splits": {
       "emptyTitle": "Walang hating bayarin",
