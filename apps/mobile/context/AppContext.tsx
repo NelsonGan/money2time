@@ -812,6 +812,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
       label?: string | null;
       date?: string | null;
       note?: string | null;
+      /** A typed-in amount's receipt photo. */
+      receiptUri?: string | null;
     },
   ) => void;
   removeTaxClaims: (ids: string[]) => void;

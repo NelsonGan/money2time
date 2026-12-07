@@ -23,7 +23,7 @@ export interface TaxClaimView {
   transaction: TransactionWithRelations | null;
   /** In the profile's currency; null when the entry cannot be valued. */
   value: number | null;
-  /** An entry on a line that needs receipts, with no receipt photo. */
+  /** A claim on a line that needs receipts, with no receipt photo (on its entry, or its own for an amount typed in). */
   missingReceipt: boolean;
 }
 
@@ -122,7 +122,8 @@ function buildTaxProfileView(
       claim,
       transaction,
       value,
-      missingReceipt: !!transaction && line.needsReceipt && !transaction.receiptUri,
+      missingReceipt:
+        line.needsReceipt && !(transaction ? transaction.receiptUri : claim.receiptUri),
     };
     const list = claimsByLine.get(claim.reliefKey) ?? [];
     list.push(view);

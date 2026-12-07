@@ -52,11 +52,11 @@ export type TaxClaimView = {
   value: number | null;
   /** Only part of the entry is claimed. */
   partial: boolean;
-  /** The entry carries a receipt photo. */
+  /** It has a receipt photo: on its entry, or its own for an amount typed in. */
   hasReceipt: boolean;
   /** Its line asks for receipts. */
   needsReceipt: boolean;
-  /** An entry on a line that needs receipts, with none. */
+  /** A claim on a line that needs receipts, with none. */
   missingReceipt: boolean;
 };
 
@@ -155,7 +155,7 @@ export function taxProfileView(
     if (transactionId && (!transaction || transaction.type !== line.entryType || !inTaxYear(transaction, profile.year))) continue;
     const amount = claim.amount ?? null;
     const value = claimValue({ amount, transactionId }, entryValue);
-    const hasReceipt = !!transaction?.receipt_uri;
+    const hasReceipt = transaction ? !!transaction.receipt_uri : !!claim.receipt_uri;
     const view: TaxClaimView = {
       id: claim.id,
       reliefKey: claim.relief_key,
@@ -166,7 +166,7 @@ export function taxProfileView(
       partial: !!transaction && amount != null,
       hasReceipt,
       needsReceipt: line.needsReceipt,
-      missingReceipt: !!transaction && line.needsReceipt && !hasReceipt,
+      missingReceipt: line.needsReceipt && !hasReceipt,
     };
     const list = claimsByLine.get(claim.relief_key) ?? [];
     list.push(view);

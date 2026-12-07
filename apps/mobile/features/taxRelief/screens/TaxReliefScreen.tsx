@@ -306,7 +306,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
 function ProfileBody({ view }: { view: TaxProfileView }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const themeColors = useThemeColors();
-  const snapReceipt = useSnapReceipt();
+  const snapReceipt = useSnapReceipt(view.rules.currency);
   const { profile, rules, estimate, filing, missingReceipts } = view;
   const [showMore, setShowMore] = useState(false);
   const money = (amount: number) => formatTaxMoney(amount, rules.currency);
@@ -380,7 +380,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
           </Text>
           <Pressable
             onPress={() => {
-              const next = missingReceipts[0]?.transaction;
+              const next = missingReceipts[0];
               if (next) snapReceipt(next);
             }}
             accessibilityRole="button"

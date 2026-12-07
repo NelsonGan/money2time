@@ -149,7 +149,8 @@ test("claims list newest first, with their receipts and values", () => {
   assert.deepEqual(
     lifestyle.map((c) => [c.id, c.value, c.hasReceipt, c.missingReceipt]),
     [
-      ["c5", 200, false, false],
+      // Typed in on a receipt line with no photo of its own: missing too.
+      ["c5", 200, false, true],
       ["c2", 156, false, true],
       ["c1", 1_299, true, false],
     ],
@@ -158,10 +159,22 @@ test("claims list newest first, with their receipts and values", () => {
   assert.equal(view.claimsByLine.get("checkup")![0].value, null);
   // Set aside: a line the answers do not give, and entries the line cannot take.
   assert.equal(view.claimsByLine.has("zakat"), false);
-  // Books, the racket, the dentist and the clinic: entries on receipt lines with no photo.
-  assert.deepEqual(view.missingReceipts.map((c) => c.id).sort(), ["c10", "c2", "c6", "c8"]);
-  // EPF is a statement: no receipt needed.
+  // Books, the racket, the dentist and the clinic (entries), and the gym app
+  // (typed in): claims on receipt lines with no photo.
+  assert.deepEqual(view.missingReceipts.map((c) => c.id).sort(), ["c10", "c2", "c5", "c6", "c8"]);
+  // EPF is a statement: no receipt needed, typed in or not.
   assert.equal(view.claimsByLine.get("epf")![0].missingReceipt, false);
+});
+
+test("a typed-in amount's own receipt photo counts as its receipt", () => {
+  const data = backup();
+  const gym = data.tables.tax_claims!.find((c) => c.id === "c5")!;
+  gym.receipt_uri = "receipts/gym.jpg";
+  const view = taxBook(data.tables, "MYR")[0].view!;
+  const claim = view.claimsByLine.get("lifestyle")!.find((c) => c.id === "c5")!;
+  assert.equal(claim.hasReceipt, true);
+  assert.equal(claim.missingReceipt, false);
+  assert.equal(view.missingReceipts.some((c) => c.id === "c5"), false);
 });
 
 test("a backup from an app without Tax Relief still opens, with no profiles", () => {

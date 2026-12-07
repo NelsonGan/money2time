@@ -13,6 +13,7 @@ const BACKFILL_DONE_KEY = 'userAssetGc.backfillDone.v1';
  *
  *   - `transactions.receipt_uri`          → `receipts/…`
  *   - `receipt_splits.receipt_image_uri`  → `receipts/…`
+ *   - `tax_claims.receipt_uri`            → `receipts/…`
  *   - `albums.cover_photo_uri`            → `album-covers/…`
  *   - `albums.icon`                       → `custom:category-icons/…`
  *   - `accounts.goal_cover_uri`           → `goal-covers/…`
@@ -54,6 +55,9 @@ export function collectReferencedAssetPaths(): Set<string> {
   );
   collect(
     `SELECT receipt_image_uri AS v FROM receipt_splits WHERE deleted_at IS NULL AND receipt_image_uri IS NOT NULL`,
+  );
+  collect(
+    `SELECT receipt_uri AS v FROM tax_claims WHERE deleted_at IS NULL AND receipt_uri IS NOT NULL`,
   );
   collect(
     `SELECT cover_photo_uri AS v FROM albums WHERE deleted_at IS NULL AND cover_photo_uri IS NOT NULL`,
