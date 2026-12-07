@@ -542,6 +542,7 @@ function SpentCard({
           scope={personScope}
           parts={personParts}
           formatValue={(value) => money(value, settings)}
+          align="start"
           className="mt-3"
         />
       ) : null}

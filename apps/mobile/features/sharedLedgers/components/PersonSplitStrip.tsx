@@ -23,18 +23,23 @@ import { ShareBar } from './ShareBar';
  * `showBar` off leaves just the line, for a figure that is not a sum of the
  * people's parts (a savings rate): the line then gives each person's own
  * figure rather than a share.
+ *
+ * `align` "start" suits a card whose figure is left-aligned (Review's Spent):
+ * the names start under the bar's left end and the chevron sits at its right.
  */
 export const PersonSplitStrip = memo(function PersonSplitStripImpl({
   scope,
   parts,
   formatValue,
   showBar = true,
+  align = 'center',
   className,
 }: {
   scope: PersonScope;
   parts: readonly PersonAmount[];
   formatValue: (amount: number) => string;
   showBar?: boolean;
+  align?: 'center' | 'start';
   className?: string;
 }) {
   const themeColors = useThemeColors();
@@ -78,7 +83,7 @@ export const PersonSplitStrip = memo(function PersonSplitStripImpl({
           .join(', ')}
         accessibilityHint={I18n.t('household.split_toggle_hint')}
         hitSlop={{ top: 6, bottom: 6 }}
-        style={styles.line}
+        style={align === 'start' ? styles.lineStart : styles.line}
         className="active:opacity-60"
       >
         {people.map((person) => (
@@ -92,6 +97,7 @@ export const PersonSplitStrip = memo(function PersonSplitStripImpl({
             </Text>
           </View>
         ))}
+        {align === 'start' ? <View style={styles.spacer} /> : null}
         <Chevron size={14} color={themeColors.muted} strokeWidth={2.25} />
       </Pressable>
       {expanded ? (
@@ -146,6 +152,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     maxWidth: '100%',
     columnGap: 12,
+  },
+  lineStart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    columnGap: 12,
+  },
+  spacer: {
+    flex: 1,
+    marginLeft: -12,
   },
   entry: {
     flexDirection: 'row',
