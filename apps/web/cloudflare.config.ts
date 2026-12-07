@@ -31,13 +31,13 @@ export default defineConfig({
     },
 
     /*
-     * `www` is the site, `app` the Web Dashboard and `groups` groups (shared
+     * `www` is the site, `app` the Web Dashboard and `group` groups (shared
      * albums); `album`, groups' first host, only `308`s every path to
-     * `groups`, since invite links already sent point there (`src/proxy.ts`
+     * `group`, since invite links already sent point there (`src/proxy.ts`
      * tells them all apart). Each is a custom domain, so Cloudflare keeps its
-     * DNS record.
+     * DNS record. A deploy detaches any custom domain left off this list.
      */
-    domains: ["www.money2time.com", "app.money2time.com", "group.money2time.com", "groups.money2time.com", "album.money2time.com"],
+    domains: ["www.money2time.com", "app.money2time.com", "group.money2time.com", "album.money2time.com"],
 
     /*
      * The apex only `308`s to `www` (`src/proxy.ts`). It reaches the Worker

@@ -227,7 +227,7 @@ export default function proxy(request: NextRequest) {
   if (host === APEX_HOST) {
     return NextResponse.redirect(new URL(`${pathname}${request.nextUrl.search}`, WWW_ORIGIN), 308);
   }
-  // Groups' old hosts (album., groups.): invite links already sent still point there.
+  // Groups' old host: invite links already sent still point there.
   const groups = legacyGroupHostRedirect(hostHeader, `${pathname}${request.nextUrl.search}`);
   if (groups) return NextResponse.redirect(groups, 308);
 

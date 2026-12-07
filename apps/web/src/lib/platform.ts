@@ -35,15 +35,14 @@ export function isGroupsHost(hostname: string): boolean {
 }
 
 /**
- * Groups were on album.money2time.com until early December 2026, then on
- * groups.money2time.com until later that month, and invite links already sent
- * still point at both, so every path on an `album.` or `groups.` host goes,
+ * Groups were on album.money2time.com until December 2026, and invite links
+ * already sent still point there, so every path on an `album.` host goes,
  * with its query, to the same address on the `group.` host:
  * https://group.money2time.com in production, and `group.localhost` on the
  * same port in development. `host` is the Host header, port included.
  */
 export function legacyGroupHostRedirect(host: string, pathAndQuery: string): string | undefined {
-  const match = /^(?:album|groups)\.([^:]+)(:\d+)?$/i.exec(host);
+  const match = /^album\.([^:]+)(:\d+)?$/i.exec(host);
   if (!match) return undefined;
   const groupHost = `group.${match[1].toLowerCase()}`;
   if (isProductionHost(groupHost)) return `${GROUPS_ORIGIN}${pathAndQuery}`;
