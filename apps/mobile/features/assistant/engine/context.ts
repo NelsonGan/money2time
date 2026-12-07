@@ -1,7 +1,23 @@
-import { categoryNameList, currentMonthKey, hasWage, money, monthRange, txDay, weekdayOf } from './data';
+import {
+  categoryNameList,
+  currentMonthKey,
+  hasWage,
+  money,
+  monthRange,
+  txDay,
+  weekdayOf,
+} from './data';
 import type { AssistantData } from './types';
 
-const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 /** Where the user opened the assistant from, described for the model. */
 export interface AssistantScreenContext {
@@ -75,7 +91,8 @@ export function buildContextBlock(data: AssistantData, options: ContextOptions):
   const incomeNames = categoryNameList(income);
   if (expenseNames) lines.push(`Expense categories: ${expenseNames}.`);
   if (incomeNames) lines.push(`Income categories: ${incomeNames}.`);
-  if (options.groupNames?.length) lines.push(`Groups (shared bills): ${options.groupNames.join('; ')}.`);
+  if (options.groupNames?.length)
+    lines.push(`Groups (shared bills): ${options.groupNames.join('; ')}.`);
 
   const budgets = data.periodBudgets.filter((b) => !b.deletedAt);
   if (budgets.length) {

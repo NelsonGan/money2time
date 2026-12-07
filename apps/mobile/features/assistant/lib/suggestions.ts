@@ -28,19 +28,31 @@ export interface AssistantEntryContext {
  * a wage. The first is always about this month.
  */
 export function startSuggestions(data: AssistantData): Suggestion[] {
-  const out: Suggestion[] = [{ icon: 'insights/money-bags', question: I18n.t('assistant.suggest.month_total') }];
+  const out: Suggestion[] = [
+    { icon: 'insights/money-bags', question: I18n.t('assistant.suggest.month_total') },
+  ];
   const hasLastMonth = data.transactions.length > 20;
-  if (hasLastMonth) out.push({ icon: 'insights/pie-chart', question: I18n.t('assistant.suggest.where_last_month') });
+  if (hasLastMonth)
+    out.push({
+      icon: 'insights/pie-chart',
+      question: I18n.t('assistant.suggest.where_last_month'),
+    });
   if (data.periodBudgets.some((budget) => !budget.deletedAt)) {
     out.push({ icon: 'settings/budget', question: I18n.t('assistant.suggest.budget') });
   }
-  if (data.recurringRules.some((rule) => !rule.deletedAt && rule.isActive && rule.type === 'expense')) {
+  if (
+    data.recurringRules.some((rule) => !rule.deletedAt && rule.isActive && rule.type === 'expense')
+  ) {
     out.push({ icon: 'settings/recurring', question: I18n.t('assistant.suggest.subscriptions') });
   }
   if (data.hourlyRateForDate(data.today) > 0) {
-    out.push({ icon: 'money-time/alarm-clock-coin', question: I18n.t('assistant.suggest.hours_food') });
+    out.push({
+      icon: 'money-time/alarm-clock-coin',
+      question: I18n.t('assistant.suggest.hours_food'),
+    });
   }
-  if (hasLastMonth) out.push({ icon: 'insights/revenue-growth', question: I18n.t('assistant.suggest.compare') });
+  if (hasLastMonth)
+    out.push({ icon: 'insights/revenue-growth', question: I18n.t('assistant.suggest.compare') });
   out.push({ icon: 'money-time/receipt', question: I18n.t('assistant.suggest.biggest') });
   return out.slice(0, 5);
 }
@@ -49,16 +61,23 @@ export function startSuggestions(data: AssistantData): Suggestion[] {
 export function contextSuggestions(context: AssistantEntryContext | null): Suggestion[] {
   if (!context) return [];
   const { subject, period } = context;
-  const t = (key: string, params?: Record<string, string>) => I18n.t(`assistant.context.${key}`, params);
+  const t = (key: string, params?: Record<string, string>) =>
+    I18n.t(`assistant.context.${key}`, params);
   switch (context.source) {
     case 'insights':
       return subject
         ? [
-            { icon: 'insights/growth-analysis', question: t('why_category', { category: subject }) },
+            {
+              icon: 'insights/growth-analysis',
+              question: t('why_category', { category: subject }),
+            },
             { icon: 'money-time/receipt', question: t('biggest_category', { category: subject }) },
           ]
         : [
-            { icon: 'insights/growth-analysis', question: t('what_changed', { period: period ?? '' }) },
+            {
+              icon: 'insights/growth-analysis',
+              question: t('what_changed', { period: period ?? '' }),
+            },
             { icon: 'money-time/receipt', question: t('biggest_period', { period: period ?? '' }) },
           ];
     case 'budget':

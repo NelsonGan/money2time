@@ -29,11 +29,13 @@ export function StatTiles({ items, symbol }: { items: StatItem[]; symbol: string
             key={`${item.label}-${index}`}
             className="min-w-0 flex-1 rounded-2xl border px-3 py-2.5"
             style={{
-              borderColor: lead ? withColorAlpha(colors.primary, 0.35) : withColorAlpha(colors.border, 0.5),
+              borderColor: lead
+                ? withColorAlpha(colors.primary, 0.35)
+                : withColorAlpha(colors.border, 0.5),
               backgroundColor: lead ? withColorAlpha(colors.primary, 0.08) : colors.card,
             }}
           >
-            <Text variant="caption" tone="muted" numberOfLines={1}>
+            <Text variant="caption" tone="muted" numberOfLines={2}>
               {item.label}
             </Text>
             <Text

@@ -2,7 +2,7 @@ import { newId as randomId } from '~/utils/id';
 
 import { toolResultText } from '../engine/serialize';
 import { runAssistantTool } from '../engine/tools';
-import { type AssistantData, type Dataset,isToolError } from '../engine/types';
+import { type AssistantData, type Dataset, isToolError } from '../engine/types';
 import {
   ASSISTANT_CAPABILITIES,
   ASSISTANT_TOOLSET_VERSION,
@@ -68,7 +68,11 @@ export class AssistantConversation {
    */
   async ask(
     question: string,
-    options: { context?: string; signal?: AbortSignal; onProgress?: (event: ProgressEvent) => void } = {},
+    options: {
+      context?: string;
+      signal?: AbortSignal;
+      onProgress?: (event: ProgressEvent) => void;
+    } = {},
   ): Promise<QuestionResult> {
     const questionId = randomId();
     const content: { type: 'text'; text: string }[] = [];
@@ -110,8 +114,20 @@ export class AssistantConversation {
         const text = toolResultText(output);
         const ok = !isToolError(output);
         if (ok) this.datasets.set(ref, output);
-        toolCalls.push({ name: use.name, input: use.input ?? {}, ref, ok, size: text.length, ms: Date.now() - started });
-        return { type: 'tool_result', tool_use_id: use.id, content: text, ...(ok ? {} : { is_error: true }) };
+        toolCalls.push({
+          name: use.name,
+          input: use.input ?? {},
+          ref,
+          ok,
+          size: text.length,
+          ms: Date.now() - started,
+        });
+        return {
+          type: 'tool_result',
+          tool_use_id: use.id,
+          content: text,
+          ...(ok ? {} : { is_error: true }),
+        };
       });
       messages.push({ role: 'user', content: results });
     }
@@ -142,7 +158,9 @@ export class AssistantConversation {
     const context = first.role === 'user' ? first.content.slice(0, -1) : [];
     const rest = messages.slice(cut);
     if (!context.length || rest[0]?.role !== 'user') return rest;
-    return [{ role: 'user', content: [...context, ...rest[0].content] } as ConversationMessage, ...rest.slice(1)];
+    return [
+      { role: 'user', content: [...context, ...rest[0].content] } as ConversationMessage,
+      ...rest.slice(1),
+    ];
   }
 }
-

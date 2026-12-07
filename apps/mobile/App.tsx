@@ -1077,7 +1077,8 @@ function MainShellScreen({
     [navigation],
   );
   const openAssistant = useCallback(
-    (context?: AssistantEntryContext) => navigation.navigate('Assistant', context ? { context } : undefined),
+    (context?: AssistantEntryContext) =>
+      navigation.navigate('Assistant', context ? { context } : undefined),
     [navigation],
   );
   const openRecurringEditor = useCallback(
@@ -2934,7 +2935,9 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
             return;
         }
       }}
-      onOpenTransaction={(transaction) => navigation.navigate('EditTransaction', { transactionId: transaction.id })}
+      onOpenTransaction={(transaction) =>
+        navigation.navigate('EditTransaction', { transactionId: transaction.id })
+      }
       onOpenRecurringRule={(ruleId) => navigation.navigate('RecurringEditor', { ruleId })}
       onUpgrade={() => navigation.navigate('ProPaywall', { source: 'assistant_credits' })}
     />
@@ -2953,7 +2956,9 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
-      onOpenAssistant={() => navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT })}
+      onOpenAssistant={() =>
+        navigation.navigate('Assistant', { context: RECURRING_ASSISTANT_CONTEXT })
+      }
       useNativeBackGesture
     />
   );

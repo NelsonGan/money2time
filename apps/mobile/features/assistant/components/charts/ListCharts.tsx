@@ -37,7 +37,12 @@ export function TransactionRows({
       workdayDisplayEnabled: settings.workdayDisplayEnabled,
       workingHoursPerDay: settings.workingHoursPerDay,
     }),
-    [settings.currencySymbol, settings.displayMode, settings.workdayDisplayEnabled, settings.workingHoursPerDay],
+    [
+      settings.currencySymbol,
+      settings.displayMode,
+      settings.workdayDisplayEnabled,
+      settings.workingHoursPerDay,
+    ],
   );
   const rows = dataset.rows
     .map((row) => (typeof row._id === 'string' ? byId.get(row._id) : undefined))
@@ -64,7 +69,10 @@ export function TransactionRows({
 
 function Progress({ value, color }: { value: number; color: string }) {
   return (
-    <View className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: withColorAlpha(color, 0.14) }}>
+    <View
+      className="h-2 overflow-hidden rounded-full"
+      style={{ backgroundColor: withColorAlpha(color, 0.14) }}
+    >
       <View
         className="h-2 rounded-full"
         style={{ width: `${Math.min(100, Math.max(2, value * 100))}%`, backgroundColor: color }}
@@ -74,13 +82,22 @@ function Progress({ value, color }: { value: number; color: string }) {
 }
 
 /** Budget lines with how much of each is used; over budget in the warning colour. */
-export function BudgetBars({ dataset, symbol, limit }: { dataset: Dataset; symbol: string; limit?: number }) {
+export function BudgetBars({
+  dataset,
+  symbol,
+  limit,
+}: {
+  dataset: Dataset;
+  symbol: string;
+  limit?: number;
+}) {
   const colors = useThemeColors();
   const meta = dataset.meta;
   const totalUsed = typeof meta.used === 'number' ? meta.used : null;
   const timeUsed = typeof meta.time_used === 'number' ? meta.time_used : null;
   const lines = dataset.rows.filter((row) => typeof row.used === 'number').slice(0, limit ?? 8);
-  const tone = (used: number) => (used > 1 ? colors.error : used > (timeUsed ?? 1) + 0.1 ? colors.accent : colors.success);
+  const tone = (used: number) =>
+    used > 1 ? colors.error : used > (timeUsed ?? 1) + 0.1 ? colors.accent : colors.success;
   return (
     <View className="gap-3" {...REPLAY_PRIVATE}>
       {totalUsed !== null ? (
@@ -99,19 +116,30 @@ export function BudgetBars({ dataset, symbol, limit }: { dataset: Dataset; symbo
       {lines.map((row, index) => {
         const used = Number(row.used);
         return (
-          <View key={`${String(row._key ?? row.label)}-${index}`} className="flex-row items-center gap-2.5">
+          <View
+            key={`${String(row._key ?? row.label)}-${index}`}
+            className="flex-row items-center gap-2.5"
+          >
             <View className="h-7 w-7 items-center justify-center">
               <CategoryEmoji icon={typeof row._icon === 'string' ? row._icon : null} size={22} />
             </View>
             <View className="min-w-0 flex-1 gap-1">
               <View className="flex-row items-baseline gap-2">
-                <Text variant="caption" numberOfLines={1} className="min-w-0 flex-1" style={{ color: colors.text }}>
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className="min-w-0 flex-1"
+                  style={{ color: colors.text }}
+                >
                   {String(row.label)}
                 </Text>
                 <Text variant="caption" tone="muted">
                   {`${formatMoney(Number(row.spent) || 0, symbol)} / ${formatMoney(Number(row.budget) || 0, symbol)}`}
                 </Text>
-                <Text variant="caption" style={{ color: tone(used), minWidth: 36, textAlign: 'right' }}>
+                <Text
+                  variant="caption"
+                  style={{ color: tone(used), minWidth: 36, textAlign: 'right' }}
+                >
                   {formatPercent(used)}
                 </Text>
               </View>
@@ -127,7 +155,15 @@ export function BudgetBars({ dataset, symbol, limit }: { dataset: Dataset; symbo
 const ACCOUNT_TYPES: AccountType[] = ['debit', 'credit', 'goal', 'loan'];
 
 /** Balances, savings goals with their progress, and what is owed on cards and loans. */
-export function AccountsList({ dataset, symbol, limit }: { dataset: Dataset; symbol: string; limit?: number }) {
+export function AccountsList({
+  dataset,
+  symbol,
+  limit,
+}: {
+  dataset: Dataset;
+  symbol: string;
+  limit?: number;
+}) {
   const colors = useThemeColors();
   const { accounts } = useApp();
   const byId = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
@@ -136,7 +172,9 @@ export function AccountsList({ dataset, symbol, limit }: { dataset: Dataset; sym
     <View className="gap-3" {...REPLAY_PRIVATE}>
       {rows.map((row, index) => {
         const account = typeof row._id === 'string' ? byId.get(row._id) : undefined;
-        const type = ACCOUNT_TYPES.includes(row.type as AccountType) ? (row.type as AccountType) : 'debit';
+        const type = ACCOUNT_TYPES.includes(row.type as AccountType)
+          ? (row.type as AccountType)
+          : 'debit';
         const owed = row.owed === true;
         const progress = typeof row.progress === 'number' ? row.progress : null;
         const currency = typeof row.currency === 'string' ? row.currency : undefined;
@@ -144,8 +182,18 @@ export function AccountsList({ dataset, symbol, limit }: { dataset: Dataset; sym
         return (
           <View key={`${String(row._id ?? row.name)}-${index}`} className="gap-1.5">
             <View className="flex-row items-center gap-2.5">
-              <AccountLogo logoId={account?.logoId ?? null} type={type} goalEmoji={account?.goalEmoji ?? null} size={28} />
-              <Text variant="caption" numberOfLines={1} className="min-w-0 flex-1" style={{ color: colors.text }}>
+              <AccountLogo
+                logoId={account?.logoId ?? null}
+                type={type}
+                goalEmoji={account?.goalEmoji ?? null}
+                size={28}
+              />
+              <Text
+                variant="caption"
+                numberOfLines={1}
+                className="min-w-0 flex-1"
+                style={{ color: colors.text }}
+              >
                 {String(row.name)}
               </Text>
               <Text variant="caption" style={{ color: owed ? colors.error : colors.text }}>
@@ -155,7 +203,10 @@ export function AccountsList({ dataset, symbol, limit }: { dataset: Dataset; sym
             {progress !== null ? (
               <View className="flex-row items-center gap-2 pl-[38px]">
                 <View className="flex-1">
-                  <Progress value={progress} color={progress >= 1 ? colors.success : colors.primary} />
+                  <Progress
+                    value={progress}
+                    color={progress >= 1 ? colors.success : colors.primary}
+                  />
                 </View>
                 <Text variant="caption" tone="muted">
                   {`${formatPercent(progress)} · ${formatMoney(Number(row.target) || 0, symbol)}`}
@@ -205,23 +256,34 @@ export function RecurringList({
             className="flex-row items-center gap-2.5 py-1.5"
           >
             <View className="h-8 w-8 items-center justify-center">
-              {logo ? <SubscriptionLogo logoId={logo} size={28} /> : <CategoryEmoji icon={icon} size={24} />}
+              {logo ? (
+                <SubscriptionLogo logoId={logo} size={28} />
+              ) : (
+                <CategoryEmoji icon={icon} size={24} />
+              )}
             </View>
             <View className="min-w-0 flex-1">
               <Text variant="caption" numberOfLines={1} style={{ color: colors.text }}>
                 {String(row.name)}
               </Text>
               <Text variant="caption" tone="muted" numberOfLines={1}>
-                {[next ? I18n.t('assistant.next_on', { date: next }) : null].filter(Boolean).join(' · ')}
+                {[next ? I18n.t('assistant.next_on', { date: next }) : null]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
             </View>
             <View className="items-end">
               <Text variant="caption" style={{ color: colors.text }}>
                 {formatMoney(Number(row.amount) || 0, symbol)}
               </Text>
-              <Text variant="caption" tone="muted">
-                {I18n.t('assistant.per_month_short', { amount: formatMoney(Number(row.per_month) || 0, symbol) })}
-              </Text>
+              {/* The monthly cost only when it differs (a yearly or weekly payment). */}
+              {Math.abs((Number(row.per_month) || 0) - (Number(row.amount) || 0)) >= 0.01 ? (
+                <Text variant="caption" tone="muted">
+                  {I18n.t('assistant.per_month_short', {
+                    amount: formatMoney(Number(row.per_month) || 0, symbol),
+                  })}
+                </Text>
+              ) : null}
             </View>
           </Pressable>
         );

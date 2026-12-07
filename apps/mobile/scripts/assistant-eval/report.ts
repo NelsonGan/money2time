@@ -1,13 +1,16 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parseAnswer, resolveChart, type ChartSpec } from '../../features/assistant/answer/parse';
+import { type ChartSpec, parseAnswer, resolveChart } from '../../features/assistant/answer/parse';
 import { modelView } from '../../features/assistant/engine/serialize';
 import type { Dataset } from '../../features/assistant/engine/types';
 import type { CaseResult } from './run.eval';
 
 const esc = (value: unknown) =>
-  String(value ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  String(value ?? '').replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+  );
 
 function inline(text: string): string {
   return esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
@@ -38,7 +41,9 @@ function chart(spec: ChartSpec, datasets: Record<string, Dataset>): string {
       .map(
         (item) =>
           `<div class="stat"><small>${esc(item.label)}</small><b>${esc(item.value)} ${esc(item.unit)}</b>${
-            item.change != null ? `<i>${item.change > 0 ? '+' : ''}${Math.round(item.change * 100)}%</i>` : ''
+            item.change != null
+              ? `<i>${item.change > 0 ? '+' : ''}${Math.round(item.change * 100)}%</i>`
+              : ''
           }</div>`,
       )
       .join('')}</div>`;
@@ -48,9 +53,16 @@ function chart(spec: ChartSpec, datasets: Record<string, Dataset>): string {
   const drawn = resolveChart(spec, dataset);
   const view = modelView(dataset) as { cols: string[]; rows: unknown[][] };
   const rows = view.rows.slice(0, spec.limit ?? 14);
-  const valueCol = ['value', 'diff', 'net_worth', 'spent', 'balance', 'amount', 'per_month', 'expense'].find((key) =>
-    view.cols.includes(key),
-  );
+  const valueCol = [
+    'value',
+    'diff',
+    'net_worth',
+    'spent',
+    'balance',
+    'amount',
+    'per_month',
+    'expense',
+  ].find((key) => view.cols.includes(key));
   const vi = valueCol ? view.cols.indexOf(valueCol) : -1;
   const max = vi >= 0 ? Math.max(1, ...rows.map((row) => Math.abs(Number(row[vi]) || 0))) : 1;
   const body = rows
@@ -70,14 +82,19 @@ function chart(spec: ChartSpec, datasets: Record<string, Dataset>): string {
   }</small></div><table><tr>${view.cols.map((col) => `<th>${esc(col)}</th>`).join('')}${vi >= 0 ? '<th></th>' : ''}</tr>${body}</table></div>`;
 }
 
-export function writeReport(out: string, results: CaseResult[], meta: { system: string; effort: string }): string {
+export function writeReport(
+  out: string,
+  results: CaseResult[],
+  meta: { system: string; effort: string },
+): string {
   const turns = results.flatMap((result) => result.turns);
   const checkNames = [...new Set(turns.flatMap((turn) => turn.checks.map((check) => check.name)))];
   const rate = (name: string) => {
     const relevant = turns.flatMap((turn) => turn.checks.filter((check) => check.name === name));
     return `${relevant.filter((check) => check.ok).length}/${relevant.length}`;
   };
-  const avg = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
+  const avg = (values: number[]) =>
+    values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
   const usage = turns.flatMap((turn) => turn.usage);
   const lastUsage = turns.map((turn) => turn.usage.at(-1)).filter(Boolean);
   const stats = {
@@ -90,7 +107,10 @@ export function writeReport(out: string, results: CaseResult[], meta: { system: 
     avgPromptPerStep: Math.round(avg(usage.map((u) => u.input + u.cacheRead + u.cacheWrite))),
     cacheReadShare: (
       usage.reduce((s, u) => s + u.cacheRead, 0) /
-      Math.max(1, usage.reduce((s, u) => s + u.input + u.cacheRead + u.cacheWrite, 0))
+      Math.max(
+        1,
+        usage.reduce((s, u) => s + u.input + u.cacheRead + u.cacheWrite, 0),
+      )
     ).toFixed(2),
   };
   const summary = [

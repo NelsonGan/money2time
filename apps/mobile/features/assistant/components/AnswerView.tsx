@@ -46,7 +46,10 @@ function Rich({ text, bold }: { text: string; bold: string }) {
 
 function Prose({ text, headline }: { text: string; headline: boolean }) {
   const colors = useThemeColors();
-  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean);
+  const lines = text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
   return (
     <View className="gap-1.5" {...REPLAY_PRIVATE}>
       {lines.map((line, index) => {
@@ -65,10 +68,15 @@ function Prose({ text, headline }: { text: string; headline: boolean }) {
         }
         // A heading's marks, and a headline bolded whole (it is already large).
         let heading = line.replace(/^#+\s*/, '');
-        if (headline && index === 0 && /^\*\*[^*]+\*\*[.!?]?$/.test(heading)) heading = heading.replace(/\*\*/g, '');
+        if (headline && index === 0 && /^\*\*[^*]+\*\*[.!?]?$/.test(heading))
+          heading = heading.replace(/\*\*/g, '');
         if (headline && index === 0) {
           return (
-            <Text key={index} variant="headingSm" style={{ fontFamily: FONT.semibold, fontWeight: '600' }}>
+            <Text
+              key={index}
+              variant="headingSm"
+              style={{ fontFamily: FONT.semibold, fontWeight: '600' }}
+            >
               <Rich text={heading} bold={FONT.extrabold} />
             </Text>
           );
@@ -134,12 +142,18 @@ function Chart({
       return card(<DonutChart dataset={dataset} limit={spec.limit} symbol={symbol} />);
     case 'line':
     case 'columns':
-      return card(<TimeChart dataset={dataset} mode={type} average={spec.average} symbol={symbol} />);
+      return card(
+        <TimeChart dataset={dataset} mode={type} average={spec.average} symbol={symbol} />,
+      );
     case 'heatmap':
       return card(<Heatmap dataset={dataset} symbol={symbol} />);
     case 'transactions':
       return card(
-        <TransactionRows dataset={dataset} limit={spec.limit} onOpenTransaction={actions.onOpenTransaction} />,
+        <TransactionRows
+          dataset={dataset}
+          limit={spec.limit}
+          onOpenTransaction={actions.onOpenTransaction}
+        />,
         true,
       );
     case 'budget':
@@ -148,10 +162,17 @@ function Chart({
       return card(<AccountsList dataset={dataset} symbol={symbol} limit={spec.limit} />);
     case 'recurring':
       return card(
-        <RecurringList dataset={dataset} symbol={symbol} limit={spec.limit} onOpenRule={actions.onOpenRecurringRule} />,
+        <RecurringList
+          dataset={dataset}
+          symbol={symbol}
+          limit={spec.limit}
+          onOpenRule={actions.onOpenRecurringRule}
+        />,
       );
     default:
-      return card(<DataTable dataset={dataset} columns={spec.columns} limit={spec.limit} symbol={symbol} />);
+      return card(
+        <DataTable dataset={dataset} columns={spec.columns} limit={spec.limit} symbol={symbol} />,
+      );
   }
 }
 
@@ -177,7 +198,15 @@ export function AnswerView({
           return <Prose key={index} text={part.text} headline={headline} />;
         }
         if (part.kind === 'chart') {
-          return <Chart key={index} spec={part.spec} datasets={datasets} symbol={symbol} actions={actions} />;
+          return (
+            <Chart
+              key={index}
+              spec={part.spec}
+              datasets={datasets}
+              symbol={symbol}
+              actions={actions}
+            />
+          );
         }
         return null;
       })}

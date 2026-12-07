@@ -15,10 +15,20 @@ const VALUE_KEYS = ['value', 'per_month', 'amount', 'spent', 'balance', 'net_wor
  * difference per group of a comparison (diverging: more spent in the warning
  * colour, less in green) or any list with an amount.
  */
-export function BarRows({ dataset, limit, symbol }: { dataset: Dataset; limit?: number; symbol: string }) {
+export function BarRows({
+  dataset,
+  limit,
+  symbol,
+}: {
+  dataset: Dataset;
+  limit?: number;
+  symbol: string;
+}) {
   const colors = useThemeColors();
   const comparison = dataset.kind === 'comparison';
-  const valueKey = comparison ? 'diff' : (VALUE_KEYS.find((key) => dataset.columns.some((c) => c.key === key)) ?? 'value');
+  const valueKey = comparison
+    ? 'diff'
+    : (VALUE_KEYS.find((key) => dataset.columns.some((c) => c.key === key)) ?? 'value');
   const labelKey = dataset.columns.some((c) => c.key === 'label')
     ? 'label'
     : dataset.columns.some((c) => c.key === 'title')
@@ -42,7 +52,10 @@ export function BarRows({ dataset, limit, symbol }: { dataset: Dataset; limit?: 
         const share = typeof row.share === 'number' ? row.share : null;
         const icon = typeof row._icon === 'string' ? row._icon : null;
         return (
-          <View key={`${String(row._key ?? row[labelKey])}-${index}`} className="flex-row items-center gap-2.5">
+          <View
+            key={`${String(row._key ?? row[labelKey])}-${index}`}
+            className="flex-row items-center gap-2.5"
+          >
             {icon ? (
               <View className="h-8 w-8 items-center justify-center">
                 <CategoryEmoji icon={icon} size={26} />
@@ -50,7 +63,12 @@ export function BarRows({ dataset, limit, symbol }: { dataset: Dataset; limit?: 
             ) : null}
             <View className="min-w-0 flex-1 gap-1">
               <View className="flex-row items-baseline gap-2">
-                <Text variant="caption" numberOfLines={1} className="min-w-0 flex-1" style={{ color: colors.text }}>
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className="min-w-0 flex-1"
+                  style={{ color: colors.text }}
+                >
                   {formatLabel(row[labelKey], labelFormat)}
                 </Text>
                 <Text

@@ -116,7 +116,9 @@ function readCharts(body: string, type?: ChartType): AnswerPart[] {
   const list = Array.isArray(value) ? value : [value];
   return list.map((item) => {
     const withType =
-      type && item && typeof item === 'object' && !('type' in item) ? { ...(item as object), type } : item;
+      type && item && typeof item === 'object' && !('type' in item)
+        ? { ...(item as object), type }
+        : item;
     const spec = toSpec(withType);
     return spec ? { kind: 'chart', spec } : { kind: 'chart_error', raw: JSON.stringify(item) };
   });
@@ -132,9 +134,12 @@ function toSpec(value: unknown): ChartSpec | null {
   if (typeof raw.title === 'string' && raw.title.trim()) spec.title = raw.title.trim();
   if (typeof raw.limit === 'number' && raw.limit > 0) spec.limit = Math.floor(raw.limit);
   if (raw.average === true) spec.average = true;
-  if (Array.isArray(raw.columns)) spec.columns = raw.columns.filter((c): c is string => typeof c === 'string');
+  if (Array.isArray(raw.columns))
+    spec.columns = raw.columns.filter((c): c is string => typeof c === 'string');
   if (type === 'stats') {
-    const items = Array.isArray(raw.items) ? raw.items.map(toStat).filter((s): s is StatItem => !!s) : [];
+    const items = Array.isArray(raw.items)
+      ? raw.items.map(toStat).filter((s): s is StatItem => !!s)
+      : [];
     if (!items.length) return null;
     spec.items = items.slice(0, 3);
   } else if (!spec.ref) {

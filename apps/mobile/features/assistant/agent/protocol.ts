@@ -4,8 +4,18 @@
 // Blocks follow Anthropic's Messages format.
 
 export type TextBlock = { type: 'text'; text: string };
-export type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: Record<string, unknown> };
-export type ToolResultBlock = { type: 'tool_result'; tool_use_id: string; content: string; is_error?: boolean };
+export type ToolUseBlock = {
+  type: 'tool_use';
+  id: string;
+  name: string;
+  input: Record<string, unknown>;
+};
+export type ToolResultBlock = {
+  type: 'tool_result';
+  tool_use_id: string;
+  content: string;
+  is_error?: boolean;
+};
 /** The model's reasoning for a step: opaque, kept only to send back with the step's tool results. */
 export type ReasoningBlock = { type: 'reasoning'; details: unknown[] };
 export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;

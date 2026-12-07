@@ -31,7 +31,8 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
   while (cells.length % 7) cells.push(null);
   const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
   const peak = days.reduce((best, d) => (d.value > best.value ? d : best), days[0]);
-  const today = typeof dataset.meta.in_progress_until === 'string' ? dataset.meta.in_progress_until : null;
+  const today =
+    typeof dataset.meta.in_progress_until === 'string' ? dataset.meta.in_progress_until : null;
 
   return (
     <View {...REPLAY_PRIVATE}>
@@ -64,7 +65,10 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
                   {cell ? (
                     <Text
                       variant="caption"
-                      style={{ fontSize: 10, color: strength > 0.55 ? colors.background : colors.textMuted }}
+                      style={{
+                        fontSize: 10,
+                        color: strength > 0.55 ? colors.background : colors.textMuted,
+                      }}
                     >
                       {Number(cell.day.slice(8))}
                     </Text>

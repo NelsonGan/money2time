@@ -523,6 +523,7 @@ export function RecurringScreen({
           className="px-0 pb-3 pt-5"
           onBack={onBack}
           title={I18n.t('recurring.title')}
+          fitActions
           rightAccessory={
             <View className="flex-row items-center gap-2">
               {onOpenAssistant && isAssistantAvailable() ? (

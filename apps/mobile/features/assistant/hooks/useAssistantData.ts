@@ -57,7 +57,12 @@ export function useAssistantData(): {
   latest.current = { app, transactions, accountBalances, albumLines };
 
   const getData = useCallback((): AssistantData => {
-    const { app: a, transactions: txs, accountBalances: balances, albumLines: lines } = latest.current;
+    const {
+      app: a,
+      transactions: txs,
+      accountBalances: balances,
+      albumLines: lines,
+    } = latest.current;
     const { settings } = a;
     return {
       today: dayKeyFromDateLocal(new Date()),

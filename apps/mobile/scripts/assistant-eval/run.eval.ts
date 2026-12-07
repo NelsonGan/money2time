@@ -20,7 +20,7 @@ import { demoAssistantData } from '../../features/assistant/dev/demoAssistantDat
 import { buildContextBlock } from '../../features/assistant/engine/context';
 import type { Dataset } from '../../features/assistant/engine/types';
 import { EVAL_CASES, type EvalCase } from './cases';
-import { gradeTurn, type Check, type StepUsage, type TurnRecord } from './grade';
+import { type Check, gradeTurn, type StepUsage, type TurnRecord } from './grade';
 import { writeReport } from './report';
 
 const WORKER_SRC = '../../../cloudflare/workers/receipt-scanner/src';
@@ -37,7 +37,11 @@ const ONLY = process.env.EVAL_ONLY?.split(',').map((id: string) => id.trim());
 const REPO = resolve(__dirname, '../../../..');
 const OUT =
   process.env.EVAL_OUT ??
-  join(REPO, '.github/pr-assets/ai-assistant/eval', new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19));
+  join(
+    REPO,
+    '.github/pr-assets/ai-assistant/eval',
+    new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19),
+  );
 
 export interface CaseResult {
   testCase: EvalCase;
@@ -71,7 +75,8 @@ function bridgeTransport(usage: StepUsage[]): StepTransport {
         output: u.output_tokens ?? 0,
       });
     }
-    if (body.total_usage && usage.length) usage[usage.length - 1].output = body.total_usage.output_tokens ?? 0;
+    if (body.total_usage && usage.length)
+      usage[usage.length - 1].output = body.total_usage.output_tokens ?? 0;
     return {
       content: body.content,
       stopReason: body.stop_reason === 'tool_use' ? 'tool_use' : 'end_turn',
@@ -94,10 +99,27 @@ async function runCase(testCase: EvalCase): Promise<CaseResult> {
     const started = Date.now();
     let record: TurnRecord;
     try {
-      const result = await conversation.ask(question, { context: index === 0 ? context : undefined });
-      record = { question, text: result.text, toolCalls: result.toolCalls, steps: result.steps, ms: 0, usage: [...usage] };
+      const result = await conversation.ask(question, {
+        context: index === 0 ? context : undefined,
+      });
+      record = {
+        question,
+        text: result.text,
+        toolCalls: result.toolCalls,
+        steps: result.steps,
+        ms: 0,
+        usage: [...usage],
+      };
     } catch (error) {
-      record = { question, text: '', toolCalls: [], steps: 0, ms: 0, usage: [], error: String(error) };
+      record = {
+        question,
+        text: '',
+        toolCalls: [],
+        steps: 0,
+        ms: 0,
+        usage: [],
+        error: String(error),
+      };
     }
     record.ms = Date.now() - started;
     const checks = gradeTurn(
@@ -109,26 +131,38 @@ async function runCase(testCase: EvalCase): Promise<CaseResult> {
     );
     turns.push({ ...record, checks });
     const failed = checks.filter((check) => !check.ok).map((check) => check.name);
-    console.log(`${testCase.id}#${index + 1} ${record.ms}ms ${record.steps} steps ${failed.length ? `FAIL ${failed.join(',')}` : 'ok'}`);
+    process.stdout.write(
+      `${testCase.id}#${index + 1} ${record.ms}ms ${record.steps} steps ${failed.length ? `FAIL ${failed.join(',')}` : 'ok'}\n`,
+    );
   }
   return { testCase, turns, datasets: Object.fromEntries(conversation.datasets), context };
 }
 
-test('assistant eval', async () => {
-  const cases = EVAL_CASES.filter((testCase) => !ONLY || ONLY.includes(testCase.id));
-  const results: CaseResult[] = new Array(cases.length);
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(CONCURRENCY, cases.length) }, async () => {
-      while (next < cases.length) {
-        const index = next++;
-        results[index] = await runCase(cases[index]);
-      }
-    }),
-  );
-  mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, 'results.json'), JSON.stringify({ system: SYSTEM, today: TODAY, results }, null, 2));
-  const summary = writeReport(OUT, results, { system: SYSTEM, effort: process.env.EVAL_EFFORT ?? 'default' });
-  console.log(summary);
-  console.log(`report: ${join(OUT, 'report.html')}`);
-}, 60 * 60_000);
+test(
+  'assistant eval',
+  async () => {
+    const cases = EVAL_CASES.filter((testCase) => !ONLY || ONLY.includes(testCase.id));
+    const results: CaseResult[] = new Array(cases.length);
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: Math.min(CONCURRENCY, cases.length) }, async () => {
+        while (next < cases.length) {
+          const index = next++;
+          results[index] = await runCase(cases[index]);
+        }
+      }),
+    );
+    mkdirSync(OUT, { recursive: true });
+    writeFileSync(
+      join(OUT, 'results.json'),
+      JSON.stringify({ system: SYSTEM, today: TODAY, results }, null, 2),
+    );
+    const summary = writeReport(OUT, results, {
+      system: SYSTEM,
+      effort: process.env.EVAL_EFFORT ?? 'default',
+    });
+    process.stdout.write(`${summary}\n`);
+    process.stdout.write(`report: ${join(OUT, 'report.html')}\n`);
+  },
+  60 * 60_000,
+);

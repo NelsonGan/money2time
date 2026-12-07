@@ -79,7 +79,9 @@ describe('assistant credits', () => {
     await ask('q1');
     await ask('q1');
     expect((await readCredits(env, USER, false, NOW)).credits.used).toBe(1);
-    const row = db.prepare('SELECT steps FROM assistant_questions WHERE question_id = ?').get('q1') as {
+    const row = db
+      .prepare('SELECT steps FROM assistant_questions WHERE question_id = ?')
+      .get('q1') as {
       steps: number;
     };
     expect(row.steps).toBe(3);
@@ -119,12 +121,27 @@ describe('assistant credits', () => {
   it('spends extra credits only after the allowance, soonest to expire first', async () => {
     const later = NOW.getTime() + 30 * 86_400_000;
     const sooner = NOW.getTime() + 86_400_000;
-    await grantCredits(env, { appUserId: USER, credits: 2, source: 'purchase', reference: 'txn-1', expiresAt: later }, NOW);
-    await grantCredits(env, { appUserId: USER, credits: 1, source: 'gift', reference: 'gift-1', expiresAt: sooner }, NOW);
-    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({ remaining: 6, extra: 3 });
+    await grantCredits(
+      env,
+      { appUserId: USER, credits: 2, source: 'purchase', reference: 'txn-1', expiresAt: later },
+      NOW,
+    );
+    await grantCredits(
+      env,
+      { appUserId: USER, credits: 1, source: 'gift', reference: 'gift-1', expiresAt: sooner },
+      NOW,
+    );
+    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({
+      remaining: 6,
+      extra: 3,
+    });
 
     for (const id of ['q1', 'q2', 'q3']) await ask(id);
-    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({ used: 3, extra: 3, remaining: 3 });
+    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({
+      used: 3,
+      extra: 3,
+      remaining: 3,
+    });
 
     await ask('q4');
     const grants = db

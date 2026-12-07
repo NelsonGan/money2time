@@ -23,7 +23,9 @@ describe('assistant tools', () => {
   });
 
   it('offers only read tools to an app that can only read', () => {
-    const names = worker.toolsFor(worker.ASSISTANT_TOOLSET, ['read']).map((tool: { name: string }) => tool.name);
+    const names = worker
+      .toolsFor(worker.ASSISTANT_TOOLSET, ['read'])
+      .map((tool: { name: string }) => tool.name);
     expect(names.sort()).toEqual([...worker.ASSISTANT_TOOL_NAMES].sort());
     expect(worker.toolsFor(worker.ASSISTANT_TOOLSET, [])).toEqual([]);
   });
@@ -38,7 +40,12 @@ describe('assistant tools', () => {
   });
 
   it('lists the biggest entries first, with ids the app opens', () => {
-    const list = run('list_transactions', { sort: 'amount_desc', limit: 5, from: '2026-11', to: '2026-11' });
+    const list = run('list_transactions', {
+      sort: 'amount_desc',
+      limit: 5,
+      from: '2026-11',
+      to: '2026-11',
+    });
     expect(list.rows).toHaveLength(5);
     const amounts = list.rows.map((row) => Math.abs(Number(row.amount)));
     expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
@@ -71,7 +78,11 @@ describe('assistant tools', () => {
   });
 
   it('starts a conversation with a short context block', () => {
-    const block = buildContextBlock(data, { language: 'English', userName: 'Aiman', groupNames: ['Bali Trip'] });
+    const block = buildContextBlock(data, {
+      language: 'English',
+      userName: 'Aiman',
+      groupNames: ['Bali Trip'],
+    });
     expect(block).toContain(TODAY);
     expect(block.length).toBeLessThan(4_000);
   });
@@ -107,7 +118,9 @@ describe('parseAnswer', () => {
 
   it('draws a chart that does not fit its data as the next best thing', () => {
     const breakdown = run('summarize', { from: '2026-11', to: '2026-11' });
-    expect(resolveChart({ type: 'donut', ref: 'r1' }, breakdown)).toBe(breakdown.rows.length > 8 ? 'bar' : 'donut');
+    expect(resolveChart({ type: 'donut', ref: 'r1' }, breakdown)).toBe(
+      breakdown.rows.length > 8 ? 'bar' : 'donut',
+    );
     expect(resolveChart({ type: 'line', ref: 'r1' }, breakdown)).toBe('table');
   });
 });

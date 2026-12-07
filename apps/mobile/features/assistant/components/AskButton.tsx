@@ -18,7 +18,13 @@ import { isAssistantAvailable } from '../services/assistantApi';
  * page shows. It sits where the + sits on Calendar (above the + when this page
  * has one too), so it never covers the page's own controls.
  */
-export function AskButton({ onPress, aboveFab = false }: { onPress: () => void; aboveFab?: boolean }) {
+export function AskButton({
+  onPress,
+  aboveFab = false,
+}: {
+  onPress: () => void;
+  aboveFab?: boolean;
+}) {
   const colors = useThemeColors();
   const { bottom } = useSafeAreaInsets();
   const { navPlacement } = useDeviceLayout();
@@ -47,7 +53,7 @@ export function AskButton({ onPress, aboveFab = false }: { onPress: () => void; 
       >
         <Sparkles size={18} color="#FFFFFF" />
         <View>
-          <Text variant="bodyStrong" style={{ color: "#FFFFFF" }}>
+          <Text variant="bodyStrong" style={{ color: '#FFFFFF' }}>
             {I18n.t('assistant.ask_button')}
           </Text>
         </View>

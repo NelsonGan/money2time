@@ -7239,8 +7239,14 @@ export function InsightsScreen({
               <AskButton
                 aboveFab={assistantAboveFab}
                 onPress={() => {
-                  const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
-                  const period = isReviewView ? undefined : isMonthPagerView ? monthPagerLabel : activePeriodLabel;
+                  const page = String(
+                    I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`),
+                  );
+                  const period = isReviewView
+                    ? undefined
+                    : isMonthPagerView
+                      ? monthPagerLabel
+                      : activePeriodLabel;
                   onOpenAssistant({
                     source: isBudgetView ? 'budget' : 'insights',
                     description: `Insights page "${page}"${period ? ` for ${period}` : ''}.`,

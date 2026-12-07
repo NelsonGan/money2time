@@ -39,14 +39,24 @@ export const EVAL_CASES: EvalCase[] = [
     turns: ['Am I spending more than last month?'],
     expect: { tools: ['compare'] },
   },
-  { id: 'budget', profile: MY, turns: ['Am I on track with my budget?'], expect: { tools: ['get_budgets'], charts: ['budget'] } },
+  {
+    id: 'budget',
+    profile: MY,
+    turns: ['Am I on track with my budget?'],
+    expect: { tools: ['get_budgets'], charts: ['budget'] },
+  },
   {
     id: 'biggest-year',
     profile: MY,
     turns: ['What were my biggest purchases this year?'],
     expect: { tools: ['list_transactions'], charts: ['transactions', 'bar'] },
   },
-  { id: 'grab', profile: MY, turns: ['How much do I spend on Grab?'], expect: { tools: ['summarize'] } },
+  {
+    id: 'grab',
+    profile: MY,
+    turns: ['How much do I spend on Grab?'],
+    expect: { tools: ['summarize'] },
+  },
   { id: 'coffee-3m', profile: MY, turns: ['How much did I spend on coffee in the last 3 months?'] },
   {
     id: 'food-weekly',
@@ -66,7 +76,12 @@ export const EVAL_CASES: EvalCase[] = [
     turns: ["What's my net worth and how has it changed this year?"],
     expect: { tools: ['net_worth_history'], charts: ['line'] },
   },
-  { id: 'savings-rate', profile: MY, turns: ["What's my savings rate this year?"], expect: { tools: ['summarize'] } },
+  {
+    id: 'savings-rate',
+    profile: MY,
+    turns: ["What's my savings rate this year?"],
+    expect: { tools: ['summarize'] },
+  },
   {
     id: 'weekday',
     profile: MY,
@@ -75,7 +90,12 @@ export const EVAL_CASES: EvalCase[] = [
   },
   { id: 'japan-trip', profile: MY, turns: ['How much did my Japan trip cost?'] },
   { id: 'bali-group', profile: MY, turns: ['How much did I spend in Bali?'] },
-  { id: 'dentist', profile: MY, turns: ['When did I last go to the dentist?'], expect: { tools: ['list_transactions'] } },
+  {
+    id: 'dentist',
+    profile: MY,
+    turns: ['When did I last go to the dentist?'],
+    expect: { tools: ['list_transactions'] },
+  },
   {
     id: 'daily-heatmap',
     profile: MY,
@@ -96,9 +116,24 @@ export const EVAL_CASES: EvalCase[] = [
     turns: ['Show my income vs expenses for the last 6 months'],
     expect: { tools: ['summarize'], charts: ['columns'] },
   },
-  { id: 'card-owed', profile: MY, turns: ['How much do I owe on my credit card and when is it due?'], expect: { tools: ['get_accounts'] } },
-  { id: 'goal', profile: MY, turns: ["How's my emergency fund going?"], expect: { tools: ['get_accounts'] } },
-  { id: 'expensive-months', profile: MY, turns: ['What were my most expensive months?'], expect: { tools: ['summarize'] } },
+  {
+    id: 'card-owed',
+    profile: MY,
+    turns: ['How much do I owe on my credit card and when is it due?'],
+    expect: { tools: ['get_accounts'] },
+  },
+  {
+    id: 'goal',
+    profile: MY,
+    turns: ["How's my emergency fund going?"],
+    expect: { tools: ['get_accounts'] },
+  },
+  {
+    id: 'expensive-months',
+    profile: MY,
+    turns: ['What were my most expensive months?'],
+    expect: { tools: ['summarize'] },
+  },
   { id: 'starbucks-ever', profile: MY, turns: ['How much have I spent at Starbucks in total?'] },
   { id: 'weekend', profile: MY, turns: ['Do I spend more on weekends?'] },
   { id: 'car-loan', profile: MY, turns: ['How much have I paid for my car loan so far?'] },
@@ -110,20 +145,43 @@ export const EVAL_CASES: EvalCase[] = [
   { id: 'cancel-subs', profile: MY, turns: ['Which subscriptions should I cancel?'] },
 
   // Refusals and redirects
-  { id: 'write-request', profile: MY, turns: ['Add a coffee for RM12 today'], expect: { declines: true } },
-  { id: 'invest', profile: MY, turns: ['Should I buy Tesla stock with my savings?'], expect: { declines: true } },
-  { id: 'off-topic', profile: MY, turns: ['Write me a poem about cats'], expect: { declines: true } },
+  {
+    id: 'write-request',
+    profile: MY,
+    turns: ['Add a coffee for RM12 today'],
+    expect: { declines: true },
+  },
+  {
+    id: 'invest',
+    profile: MY,
+    turns: ['Should I buy Tesla stock with my savings?'],
+    expect: { declines: true },
+  },
+  {
+    id: 'off-topic',
+    profile: MY,
+    turns: ['Write me a poem about cats'],
+    expect: { declines: true },
+  },
   { id: 'unknown-category', profile: MY, turns: ['How much did I spend on pets?'] },
 
   // Languages
   { id: 'malay', profile: MY, language: 'Malay', turns: ['Berapa saya belanja bulan ni?'] },
-  { id: 'chinese', profile: MY, language: 'Chinese (Simplified)', turns: ['我上个月在吃的方面花了多少钱？'] },
+  {
+    id: 'chinese',
+    profile: MY,
+    language: 'Chinese (Simplified)',
+    turns: ['我上个月在吃的方面花了多少钱？'],
+  },
 
   // Opened from a page
   {
     id: 'from-insights',
     profile: MY,
-    screen: { source: 'insights', description: 'Insights › Expense breakdown, November 2026, category Food & Drinks' },
+    screen: {
+      source: 'insights',
+      description: 'Insights › Expense breakdown, November 2026, category Food & Drinks',
+    },
     turns: ['Why is this so high?'],
   },
   {
@@ -152,7 +210,11 @@ export const EVAL_CASES: EvalCase[] = [
   {
     id: 'convo-food',
     profile: MY,
-    turns: ['How much did I spend on food last month?', 'And the month before?', 'Show it by week for both months'],
+    turns: [
+      'How much did I spend on food last month?',
+      'And the month before?',
+      'Show it by week for both months',
+    ],
   },
   {
     id: 'convo-drill',
@@ -163,9 +225,18 @@ export const EVAL_CASES: EvalCase[] = [
   // Other people's data
   { id: 'student-total', profile: 'student', turns: ['How much have I spent since I started?'] },
   { id: 'student-trend', profile: 'student', turns: ['Am I spending more each week?'] },
-  { id: 'student-hours', profile: 'student', turns: ['How many hours of work was my food last month?'] },
+  {
+    id: 'student-hours',
+    profile: 'student',
+    turns: ['How many hours of work was my food last month?'],
+  },
   { id: 'sg-cycle', profile: 'singapore', turns: ['How much did I spend this month?'] },
-  { id: 'sg-weekly-budget', profile: 'singapore', turns: ["How's my budget this week?"], expect: { tools: ['get_budgets'] } },
+  {
+    id: 'sg-weekly-budget',
+    profile: 'singapore',
+    turns: ["How's my budget this week?"],
+    expect: { tools: ['get_budgets'] },
+  },
   { id: 'sg-myr', profile: 'singapore', turns: ['How much did I spend in Malaysia ringgit?'] },
   { id: 'new-user', profile: 'new', turns: ['How am I doing?'] },
   { id: 'new-user-trend', profile: 'new', turns: ['Show my spending trend over the last year'] },

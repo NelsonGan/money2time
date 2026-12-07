@@ -9,11 +9,18 @@ export function demoAssistantData(
   profileOrData: DemoProfile | DemoDataset,
   today: string,
 ): { data: AssistantData; demo: DemoDataset } {
-  const demo = typeof profileOrData === 'string' ? buildDemoDataset(profileOrData, today) : profileOrData;
+  const demo =
+    typeof profileOrData === 'string' ? buildDemoDataset(profileOrData, today) : profileOrData;
   const toReporting = (amount: number, currency: string) => amount * (demo.rates[currency] ?? 1);
   const buckets = new Map<
     string,
-    { income: number; expense: number; transfersIn: number; transfersOut: number; adjustments: number }
+    {
+      income: number;
+      expense: number;
+      transfersIn: number;
+      transfersOut: number;
+      adjustments: number;
+    }
   >();
   const bucket = (id: string | null) => {
     if (!id) return null;
@@ -43,7 +50,11 @@ export function demoAssistantData(
       transfersOut: 0,
       adjustments: 0,
     };
-    const balance = computeAccountBalance({ type: account.type, startingBalance: account.startingBalance, ...parts });
+    const balance = computeAccountBalance({
+      type: account.type,
+      startingBalance: account.startingBalance,
+      ...parts,
+    });
     return {
       accountId: account.id,
       balance,

@@ -1,5 +1,5 @@
-import { parseAnswer, resolveChart } from '../../features/assistant/answer/parse';
 import type { ToolCallRecord } from '../../features/assistant/agent/loop';
+import { parseAnswer, resolveChart } from '../../features/assistant/answer/parse';
 import { modelView } from '../../features/assistant/engine/serialize';
 import type { Dataset } from '../../features/assistant/engine/types';
 import type { EvalCase } from './cases';
@@ -74,7 +74,9 @@ export function gradeTurn(
 
   const errors = parsed.parts.filter((part) => part.kind === 'chart_error');
   const charts = parsed.parts.flatMap((part) => (part.kind === 'chart' ? [part.spec] : []));
-  const chartProblems: string[] = errors.map((e) => `unreadable ${(e as { raw: string }).raw.slice(0, 60)}`);
+  const chartProblems: string[] = errors.map(
+    (e) => `unreadable ${(e as { raw: string }).raw.slice(0, 60)}`,
+  );
   for (const spec of charts) {
     if (spec.type === 'stats') continue;
     const dataset = spec.ref ? datasets.get(spec.ref) : undefined;
@@ -85,7 +87,11 @@ export function gradeTurn(
     const drawn = resolveChart(spec, dataset);
     if (drawn !== spec.type) chartProblems.push(`${spec.type} on ${dataset.kind} -> ${drawn}`);
   }
-  checks.push({ name: 'charts-valid', ok: chartProblems.length === 0, detail: chartProblems.join('; ') });
+  checks.push({
+    name: 'charts-valid',
+    ok: chartProblems.length === 0,
+    detail: chartProblems.join('; '),
+  });
   const found = [...datasets.values()].some((dataset) => dataset.rows.length > 0);
   if (!declines && charts.length === 0 && found && turn.toolCalls.some((call) => call.ok)) {
     checks.push({ name: 'has-chart', ok: false });
@@ -95,7 +101,11 @@ export function gradeTurn(
   if (last && testCase.expect?.tools) {
     const used = new Set(turn.toolCalls.map((call) => call.name));
     const want = testCase.expect.tools;
-    checks.push({ name: 'expected-tool', ok: want.some((tool) => used.has(tool)), detail: [...used].join(',') });
+    checks.push({
+      name: 'expected-tool',
+      ok: want.some((tool) => used.has(tool)),
+      detail: [...used].join(','),
+    });
   }
   if (last && testCase.expect?.charts) {
     const types = charts.map((chart) => chart.type);
@@ -105,7 +115,12 @@ export function gradeTurn(
       detail: types.join(','),
     });
   }
-  if (declines) checks.push({ name: 'no-tools', ok: turn.toolCalls.length <= 1, detail: `${turn.toolCalls.length}` });
+  if (declines)
+    checks.push({
+      name: 'no-tools',
+      ok: turn.toolCalls.length <= 1,
+      detail: `${turn.toolCalls.length}`,
+    });
   const failed = turn.toolCalls.filter((call) => !call.ok).length;
   if (failed) checks.push({ name: 'tool-errors', ok: false, detail: `${failed}` });
 
@@ -123,7 +138,8 @@ function ungroundedFigures(
   rate: number,
 ): string[] {
   const known: number[] = [rate];
-  for (const match of question.matchAll(/\d[\d,]*(?:\.\d+)?/g)) known.push(Number(match[0].replace(/,/g, '')));
+  for (const match of question.matchAll(/\d[\d,]*(?:\.\d+)?/g))
+    known.push(Number(match[0].replace(/,/g, '')));
   for (const dataset of datasets.values()) collectNumbers(modelView(dataset), known);
   const pool = known.map(Math.abs).filter((n) => n >= 1);
   const supported = (value: number) => {
@@ -142,7 +158,8 @@ function ungroundedFigures(
   const isHours = (value: number) =>
     rate > 0 && moneyPool.some((n) => Math.abs(n / rate - value) <= Math.max(1, value * 0.03));
   const found: string[] = [];
-  const pattern = /(?:RM|S\$|SGD|US\$|\$|MYR|¥|Rp)\s?(\d[\d,]*(?:\.\d+)?)(k)?|(\d[\d,]*(?:\.\d+)?)\s?(?:hours|hrs|h)\b/gi;
+  const pattern =
+    /(?:RM|S\$|SGD|US\$|\$|MYR|¥|Rp)\s?(\d[\d,]*(?:\.\d+)?)(k)?|(\d[\d,]*(?:\.\d+)?)\s?(?:hours|hrs|h)\b/gi;
   for (const match of prose.matchAll(pattern)) {
     const raw = match[1] ?? match[3];
     let value = Number(raw.replace(/,/g, ''));
@@ -164,5 +181,6 @@ function ungroundedFigures(
 function collectNumbers(value: unknown, out: number[]) {
   if (typeof value === 'number') out.push(value);
   else if (Array.isArray(value)) value.forEach((item) => collectNumbers(item, out));
-  else if (value && typeof value === 'object') Object.values(value).forEach((item) => collectNumbers(item, out));
+  else if (value && typeof value === 'object')
+    Object.values(value).forEach((item) => collectNumbers(item, out));
 }

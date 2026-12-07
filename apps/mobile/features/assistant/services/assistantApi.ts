@@ -105,8 +105,15 @@ function readBlocks(value: unknown): AssistantBlock[] {
       blocks.push({ type: 'text', text: block.text });
     } else if (block.type === 'reasoning' && Array.isArray(block.details)) {
       blocks.push({ type: 'reasoning', details: block.details });
-    } else if (block.type === 'tool_use' && typeof block.id === 'string' && typeof block.name === 'string') {
-      const input = block.input && typeof block.input === 'object' ? (block.input as Record<string, unknown>) : {};
+    } else if (
+      block.type === 'tool_use' &&
+      typeof block.id === 'string' &&
+      typeof block.name === 'string'
+    ) {
+      const input =
+        block.input && typeof block.input === 'object'
+          ? (block.input as Record<string, unknown>)
+          : {};
       blocks.push({ type: 'tool_use', id: block.id, name: block.name, input });
     }
   }
@@ -116,10 +123,12 @@ function readBlocks(value: unknown): AssistantBlock[] {
 /** A transport for AssistantConversation, signed as this app user. */
 export function workerTransport(appUserId: string) {
   return async (request: StepRequest, signal?: AbortSignal): Promise<StepResponse> => {
-    const payload = (await post('/assistant', { appUserId, ...request }, STEP_TIMEOUT_MS, signal)) as Record<
-      string,
-      unknown
-    >;
+    const payload = (await post(
+      '/assistant',
+      { appUserId, ...request },
+      STEP_TIMEOUT_MS,
+      signal,
+    )) as Record<string, unknown>;
     const stop = payload?.stopReason;
     return {
       content: readBlocks(payload?.content),

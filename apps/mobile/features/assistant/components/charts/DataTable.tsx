@@ -26,7 +26,9 @@ export function DataTable({
   const colors = useThemeColors();
   const { settings } = useApp();
   const known = new Map(dataset.columns.map((column) => [column.key, column.format]));
-  const keys = (columns?.filter((key) => !key.startsWith('_') && dataset.rows.some((row) => key in row)) ?? []).slice(0, 5);
+  const keys = (
+    columns?.filter((key) => !key.startsWith('_') && dataset.rows.some((row) => key in row)) ?? []
+  ).slice(0, 5);
   const shown = keys.length ? keys : dataset.columns.map((column) => column.key).slice(0, 4);
   const rows = dataset.rows.slice(0, limit ?? 12);
   const hourSettings = {
@@ -43,14 +45,22 @@ export function DataTable({
               variant="caption"
               tone="muted"
               numberOfLines={1}
-              style={{ flex: i === 0 ? 1.6 : 1, minWidth: i === 0 ? 110 : 74, textAlign: NUMERIC.has(known.get(key) ?? 'text') ? 'right' : 'left' }}
+              style={{
+                flex: i === 0 ? 1.6 : 1,
+                minWidth: i === 0 ? 110 : 74,
+                textAlign: NUMERIC.has(known.get(key) ?? 'text') ? 'right' : 'left',
+              }}
             >
               {key.replace(/_/g, ' ')}
             </Text>
           ))}
         </View>
         {rows.map((row, r) => (
-          <View key={r} className="flex-row py-1.5" style={{ borderBottomWidth: r < rows.length - 1 ? 0.5 : 0, borderColor: colors.border }}>
+          <View
+            key={r}
+            className="flex-row py-1.5"
+            style={{ borderBottomWidth: r < rows.length - 1 ? 0.5 : 0, borderColor: colors.border }}
+          >
             {shown.map((key, i) => {
               const format = known.get(key) ?? (typeof row[key] === 'number' ? 'count' : 'text');
               return (

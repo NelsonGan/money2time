@@ -128,7 +128,9 @@ interface Filters {
 
 function readCurrencies(value: unknown): Set<string> | null {
   const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
-  const codes = list.filter((c): c is string => typeof c === 'string' && /^[a-z]{3}$/i.test(c.trim()));
+  const codes = list.filter(
+    (c): c is string => typeof c === 'string' && /^[a-z]{3}$/i.test(c.trim()),
+  );
   return codes.length ? new Set(codes.map((c) => c.trim().toUpperCase())) : null;
 }
 
@@ -160,8 +162,10 @@ function passes(item: FlowItem, filters: Filters): boolean {
   }
   if (filters.excluded && row.categoryId && filters.excluded.has(row.categoryId)) return false;
   if (filters.accounts && !(row.accountId && filters.accounts.has(row.accountId))) return false;
-  if (filters.search && !matchesSearch(item.tx, filters.search, filters.groupOf(item.tx))) return false;
-  if (filters.currencies && !filters.currencies.has((item.tx.currency ?? '').toUpperCase())) return false;
+  if (filters.search && !matchesSearch(item.tx, filters.search, filters.groupOf(item.tx)))
+    return false;
+  if (filters.currencies && !filters.currencies.has((item.tx.currency ?? '').toUpperCase()))
+    return false;
   if (filters.min !== undefined && item.value < filters.min) return false;
   if (filters.max !== undefined && item.value > filters.max) return false;
   if (filters.sentiment && item.tx.sentiment !== filters.sentiment) return false;
@@ -216,7 +220,12 @@ function groupKeyOf(data: AssistantData, item: FlowItem, group: GroupBy): GroupK
       const name = row.categoryParentName
         ? `${row.categoryParentName} › ${row.categoryName ?? ''}`
         : (row.categoryName ?? 'Uncategorized');
-      return { key: row.categoryId, label: name, icon: row.categoryIcon, categoryId: row.categoryId };
+      return {
+        key: row.categoryId,
+        label: name,
+        icon: row.categoryIcon,
+        categoryId: row.categoryId,
+      };
     }
     case 'account': {
       const account = data.accounts.find((a) => a.id === row.accountId);
@@ -341,7 +350,9 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (typeof type !== 'string') return type;
   const filters = readFilters(data, input);
   if (isToolError(filters as ToolOutput)) return filters as ToolError;
-  const defaultRange = filtersAskAllTime(input) ? { from: firstDay(data), to: data.today } : undefined;
+  const defaultRange = filtersAskAllTime(input)
+    ? { from: firstDay(data), to: data.today }
+    : undefined;
   const range = readRange(data, input, defaultRange);
   if ('error' in range) return range;
   const group = readGroup(input.group_by, type === 'cashflow' ? 'month' : 'category');
@@ -473,7 +484,9 @@ function savedRatio(income: number, expense: number): number | null {
 /** A search (words or currencies) with no dates looks across all history. */
 function filtersAskAllTime(input: Input): boolean {
   return (
-    input.from === undefined && input.to === undefined && (!!str(input.search) || input.currencies !== undefined)
+    input.from === undefined &&
+    input.to === undefined &&
+    (!!str(input.search) || input.currencies !== undefined)
   );
 }
 
@@ -501,16 +514,34 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   if ('error' in baseline) return { error: `baseline: ${baseline.error}` };
   const group = readGroup(input.group_by, 'category');
   if (typeof group !== 'string') return group;
-  if (TIME_GROUPS.has(group)) return { error: 'compare groups by a category-like field; use summarize for a time series' };
+  if (TIME_GROUPS.has(group))
+    return { error: 'compare groups by a category-like field; use summarize for a time series' };
 
   const a = bucketize(data, collect(data, period, type, filters as Filters), group, period);
   const b = bucketize(data, collect(data, baseline, type, filters as Filters), group, baseline);
-  const byKey = new Map<string, { label: string; icon?: string | null; cat?: string | null; a: number; b: number }>();
-  for (const bucket of a) byKey.set(bucket.key, { label: bucket.label, icon: bucket.icon, cat: bucket.categoryId, a: bucket.value, b: 0 });
+  const byKey = new Map<
+    string,
+    { label: string; icon?: string | null; cat?: string | null; a: number; b: number }
+  >();
+  for (const bucket of a)
+    byKey.set(bucket.key, {
+      label: bucket.label,
+      icon: bucket.icon,
+      cat: bucket.categoryId,
+      a: bucket.value,
+      b: 0,
+    });
   for (const bucket of b) {
     const entry = byKey.get(bucket.key);
     if (entry) entry.b = bucket.value;
-    else byKey.set(bucket.key, { label: bucket.label, icon: bucket.icon, cat: bucket.categoryId, a: 0, b: bucket.value });
+    else
+      byKey.set(bucket.key, {
+        label: bucket.label,
+        icon: bucket.icon,
+        cat: bucket.categoryId,
+        a: 0,
+        b: bucket.value,
+      });
   }
   const limit = clampInt(input.limit, 10, 1, 40);
   const entries = [...byKey.entries()].sort(
@@ -569,7 +600,10 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     ],
     rows,
     meta,
-    open: { screen: 'insights', insight: type === 'income' ? 'income_breakdown' : 'expense_breakdown' },
+    open: {
+      screen: 'insights',
+      insight: type === 'income' ? 'income_breakdown' : 'expense_breakdown',
+    },
   };
 }
 
@@ -683,7 +717,10 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
     return {
       error: `No ${period} budget covers ${day}`,
       hint: kinds.length
-        ? `Budgets exist for: ${kinds.join(', ')}; latest ${live.map((b) => b.periodKey).sort().at(-1)}`
+        ? `Budgets exist for: ${kinds.join(', ')}; latest ${live
+            .map((b) => b.periodKey)
+            .sort()
+            .at(-1)}`
         : 'The user has not set up any budget',
     };
   }
@@ -711,11 +748,22 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
   });
   rows.sort((x, y) => Number(y.used ?? 0) - Number(x.used ?? 0));
   if (summary.unbudgetedSpent > 0) {
-    rows.push({ _key: 'unbudgeted', label: 'Not budgeted', budget: null, spent: money(summary.unbudgetedSpent), left: null, used: null });
+    rows.push({
+      _key: 'unbudgeted',
+      label: 'Not budgeted',
+      budget: null,
+      spent: money(summary.unbudgetedSpent),
+      left: null,
+      used: null,
+    });
   }
   const totalDays = daysBetween(range.start, range.end) + 1;
   const ongoing = data.today >= range.start && data.today <= range.end;
-  const elapsed = ongoing ? daysBetween(range.start, data.today) + 1 : data.today > range.end ? totalDays : 0;
+  const elapsed = ongoing
+    ? daysBetween(range.start, data.today) + 1
+    : data.today > range.end
+      ? totalDays
+      : 0;
   const meta: Record<string, Cell> = {
     period: budget.period,
     period_key: budget.periodKey,
@@ -845,7 +893,11 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
     if (type === 'expense' && (isIncome || spend === 0)) continue;
     if (type === 'income' && !isIncome) continue;
     const amount = isIncome ? data.toReporting(rule.amount, rule.currency) : spend;
-    const perMonth = recurringAmountPerMonth(amount, rule.recurrencePattern, rule.recurrenceInterval);
+    const perMonth = recurringAmountPerMonth(
+      amount,
+      rule.recurrencePattern,
+      rule.recurrenceInterval,
+    );
     if (rule.isActive) monthly += perMonth;
     const unit = PATTERN_UNIT[rule.recurrencePattern] ?? rule.recurrencePattern;
     const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
@@ -860,7 +912,11 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       per_month: money(perMonth),
       per_year: money(perMonth * 12),
       category: category?.name ?? null,
-      kind: rule.instalmentCount ? 'instalment' : rule.type === 'transfer' ? 'repayment' : 'subscription',
+      kind: rule.instalmentCount
+        ? 'instalment'
+        : rule.type === 'transfer'
+          ? 'repayment'
+          : 'subscription',
       active: rule.isActive,
     });
   }
@@ -893,7 +949,8 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
   const months = clampInt(input.months, 12, 2, 60);
   const last = currentMonthKey(data);
   const included = data.accounts.filter(
-    (a) => !a.deletedAt && a.includeInTotals && !a.archivedAt && !a.goalArchivedAt && !a.loanArchivedAt,
+    (a) =>
+      !a.deletedAt && a.includeInTotals && !a.archivedAt && !a.goalArchivedAt && !a.loanArchivedAt,
   );
   const ledger = buildAssetHistoryLedger({
     accounts: included,
@@ -959,6 +1016,8 @@ export function runAssistantTool(
   try {
     return tool(data, (input && typeof input === 'object' ? input : {}) as Input, ref);
   } catch (caught) {
-    return { error: `The tool failed: ${caught instanceof Error ? caught.message : String(caught)}` };
+    return {
+      error: `The tool failed: ${caught instanceof Error ? caught.message : String(caught)}`,
+    };
   }
 }

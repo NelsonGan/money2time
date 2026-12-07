@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  Line,
+  LinearGradient,
+  Path,
+  Rect,
+  Stop,
+  Text as SvgText,
+} from 'react-native-svg';
 
 import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -61,7 +70,9 @@ export function TimeChart({
   if (width > 0 && n > 0) {
     if (mode === 'line' && !cashflow) {
       const points = primary.map((value, i) => [x(i), y(value)] as const);
-      const line = points.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+      const line = points
+        .map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`)
+        .join(' ');
       const area = `${line} L${points[n - 1][0].toFixed(1)},${y(min)} L${points[0][0].toFixed(1)},${y(min)} Z`;
       const marked = new Set([peakIndex, n - 1]);
       content = (
@@ -73,10 +84,24 @@ export function TimeChart({
             </LinearGradient>
           </Defs>
           <Path d={area} fill="url(#assistantArea)" />
-          <Path d={line} stroke={colors.primary} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
+          <Path
+            d={line}
+            stroke={colors.primary}
+            strokeWidth={2.5}
+            fill="none"
+            strokeLinejoin="round"
+          />
           {n <= 24
             ? points.map(([px, py], i) => (
-                <Circle key={i} cx={px} cy={py} r={marked.has(i) ? 4 : 2.5} fill={colors.card} stroke={colors.primary} strokeWidth={2} />
+                <Circle
+                  key={i}
+                  cx={px}
+                  cy={py}
+                  r={marked.has(i) ? 4 : 2.5}
+                  fill={colors.card}
+                  stroke={colors.primary}
+                  strokeWidth={2}
+                />
               ))
             : null}
           {[...marked].map((i) => (
@@ -140,7 +165,14 @@ export function TimeChart({
     <View>
       {average && avg !== null ? (
         <View className="mb-1 flex-row items-center gap-1.5">
-          <View style={{ width: 14, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: colors.textMuted }} />
+          <View
+            style={{
+              width: 14,
+              borderTopWidth: 1.5,
+              borderStyle: 'dashed',
+              borderColor: colors.textMuted,
+            }}
+          />
           <Text {...REPLAY_PRIVATE} variant="caption" tone="muted">
             {formatMoney(avg, symbol)}
           </Text>
@@ -152,7 +184,9 @@ export function TimeChart({
             <View key={s.key} className="flex-row items-center gap-1.5">
               <View className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
               <Text variant="caption" tone="muted">
-                {s.key === 'income' ? `↑ ${formatMoney(Number(dataset.meta.income) || 0, symbol)}` : `↓ ${formatMoney(Number(dataset.meta.expense) || 0, symbol)}`}
+                {s.key === 'income'
+                  ? `↑ ${formatMoney(Number(dataset.meta.income) || 0, symbol)}`
+                  : `↓ ${formatMoney(Number(dataset.meta.expense) || 0, symbol)}`}
               </Text>
             </View>
           ))}
@@ -162,7 +196,15 @@ export function TimeChart({
         <Svg width="100%" height={HEIGHT}>
           <Line x1={0} x2={width} y1={y(min)} y2={y(min)} stroke={colors.border} strokeWidth={1} />
           {average && avg !== null && width > 0 ? (
-            <Line x1={0} x2={width} y1={y(avg)} y2={y(avg)} stroke={colors.textMuted} strokeWidth={1.2} strokeDasharray="5,4" />
+            <Line
+              x1={0}
+              x2={width}
+              y1={y(avg)}
+              y2={y(avg)}
+              stroke={colors.textMuted}
+              strokeWidth={1.2}
+              strokeDasharray="5,4"
+            />
           ) : null}
           {content}
           {width > 0

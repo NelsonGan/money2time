@@ -4,10 +4,17 @@ import { formatHoursCompact } from '~/utils/formatters';
 import type { Cell, ColumnFormat } from '../engine/types';
 
 /** Money the way answers write it: no cents from 100 up (RM4,812), cents below (RM12.50). */
-export function formatMoney(value: number, symbol: string, options: { signed?: boolean } = {}): string {
+export function formatMoney(
+  value: number,
+  symbol: string,
+  options: { signed?: boolean } = {},
+): string {
   const abs = Math.abs(value);
   const digits = abs >= 100 ? 0 : 2;
-  const text = abs.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const text = abs.toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
   const sign = value < 0 ? '−' : options.signed && value > 0 ? '+' : '';
   return `${sign}${symbol}${text}`;
 }
@@ -16,7 +23,8 @@ export function formatMoney(value: number, symbol: string, options: { signed?: b
 export function formatMoneyShort(value: number, symbol: string): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? '−' : '';
-  if (abs >= 1_000_000) return `${sign}${symbol}${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
+  if (abs >= 1_000_000)
+    return `${sign}${symbol}${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
   if (abs >= 10_000) return `${sign}${symbol}${Math.round(abs / 1000)}k`;
   if (abs >= 1000) return `${sign}${symbol}${(abs / 1000).toFixed(1).replace(/\.0$/, '')}k`;
   return `${sign}${symbol}${Math.round(abs)}`;
@@ -27,7 +35,15 @@ export function formatPercent(value: number, options: { signed?: boolean } = {})
   return `${options.signed && pct > 0 ? '+' : ''}${pct}%`;
 }
 
-const ENGLISH_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ENGLISH_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 function locale(): string {
   return I18n.locale || 'en';
@@ -41,16 +57,19 @@ function dateOf(dayKey: string): Date {
 /** "Nov 2026", or "Nov" when `short`. */
 export function formatMonthKey(monthKey: string, short = false): string {
   const date = dateOf(`${monthKey}-01`);
-  return new Intl.DateTimeFormat(locale(), short ? { month: 'short' } : { month: 'short', year: 'numeric' }).format(
-    date,
-  );
+  return new Intl.DateTimeFormat(
+    locale(),
+    short ? { month: 'short' } : { month: 'short', year: 'numeric' },
+  ).format(date);
 }
 
 /** "3 Nov". */
 export function formatDayKey(dayKey: string, withYear = false): string {
   return new Intl.DateTimeFormat(
     locale(),
-    withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' },
+    withYear
+      ? { day: 'numeric', month: 'short', year: 'numeric' }
+      : { day: 'numeric', month: 'short' },
   ).format(dateOf(dayKey));
 }
 
@@ -92,7 +111,9 @@ export function formatCell(
     case 'money':
       return typeof value === 'number' ? formatMoney(value, symbol) : String(value);
     case 'signed_money':
-      return typeof value === 'number' ? formatMoney(value, symbol, { signed: true }) : String(value);
+      return typeof value === 'number'
+        ? formatMoney(value, symbol, { signed: true })
+        : String(value);
     case 'hours':
       return typeof value === 'number' ? formatHoursCompact(value, hourSettings) : String(value);
     case 'percent':
@@ -105,7 +126,11 @@ export function formatCell(
 }
 
 /** A stat tile's value, by its unit. */
-export function formatStat(value: number, unit: 'money' | 'hours' | 'count' | 'percent', symbol: string): string {
+export function formatStat(
+  value: number,
+  unit: 'money' | 'hours' | 'count' | 'percent',
+  symbol: string,
+): string {
   switch (unit) {
     case 'money':
       return formatMoney(value, symbol);

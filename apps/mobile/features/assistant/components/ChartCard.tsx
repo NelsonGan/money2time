@@ -11,7 +11,10 @@ interface ChartCardProps {
   openLabel?: string;
   onOpen?: () => void;
   children: React.ReactNode;
-  /** Charts that bring their own padding (lists of rows) set this. */
+  /**
+   * Lists whose rows are cards of their own (entries, as on Calendar): no card
+   * around them, just the title above, so it is not a card in a card.
+   */
   flush?: boolean;
 }
 
@@ -20,9 +23,15 @@ export function ChartCard({ title, openLabel, onOpen, children, flush }: ChartCa
   const colors = useThemeColors();
   const header = title || (onOpen && openLabel);
   return (
-    <View className="overflow-hidden rounded-3xl border border-border/40 bg-card">
+    <View
+      className={flush ? 'gap-2' : 'overflow-hidden rounded-3xl border border-border/40 bg-card'}
+    >
       {header ? (
-        <View className="flex-row items-center gap-2 px-4 pt-3.5">
+        <View
+          className={
+            flush ? 'flex-row items-center gap-2 px-1' : 'flex-row items-center gap-2 px-4 pt-3.5'
+          }
+        >
           <Text variant="bodyStrong" numberOfLines={2} className="min-w-0 flex-1">
             {title ?? ''}
           </Text>
@@ -41,7 +50,7 @@ export function ChartCard({ title, openLabel, onOpen, children, flush }: ChartCa
           ) : null}
         </View>
       ) : null}
-      <View className={flush ? 'pb-1 pt-1' : 'px-4 pb-4 pt-3'}>{children}</View>
+      <View className={flush ? undefined : 'px-4 pb-4 pt-3'}>{children}</View>
     </View>
   );
 }

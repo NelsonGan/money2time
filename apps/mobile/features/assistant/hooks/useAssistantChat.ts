@@ -5,10 +5,14 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 
 import { AssistantConversation } from '../agent/loop';
 import { type CreditsState, StepError, type StepErrorCode } from '../agent/protocol';
-import { parseAnswer,type ParsedAnswer } from '../answer/parse';
+import { parseAnswer, type ParsedAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
-import { fetchAssistantCredits, isAssistantAvailable, workerTransport } from '../services/assistantApi';
+import {
+  fetchAssistantCredits,
+  isAssistantAvailable,
+  workerTransport,
+} from '../services/assistantApi';
 import { assistantLanguage, useAssistantData } from './useAssistantData';
 
 export interface AssistantTurn {
@@ -27,6 +31,35 @@ export interface AskOptions {
 }
 
 /**
+ * The last conversation, kept for a while after the screen closes, so
+ * following a chart's "Open in …" and coming back finds it again. Only for the
+ * same user; opened from another page, that page's context goes with the next
+ * question. "New chat" drops it. It stays in memory: chats are
+ * never written to the database or the backup.
+ */
+interface SavedChat {
+  key: string;
+  source: string;
+  turns: AssistantTurn[];
+  conversation: AssistantConversation;
+  contextSent: boolean;
+  at: number;
+}
+const KEEP_MS = 30 * 60_000;
+let savedChat: SavedChat | null = null;
+
+function takeSavedChat(key: string): SavedChat | null {
+  const chat = savedChat;
+  savedChat = null;
+  return chat && chat.key === key && Date.now() - chat.at < KEEP_MS ? chat : null;
+}
+
+/** Forgets the kept conversation (sign-out, data reset). */
+export function forgetAssistantChat() {
+  savedChat = null;
+}
+
+/**
  * One assistant conversation: the questions and answers on screen, the
  * credits left, and the conversation the model sees (which stays on the
  * phone; the Worker keeps none of it).
@@ -35,11 +68,38 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const { settings } = useApp();
   const appUserId = settings.appUserId;
   const { getData, userName, groupNames } = useAssistantData();
-  const [turns, setTurns] = useState<AssistantTurn[]>([]);
+  const key = appUserId ?? '';
+  const source = screen?.source ?? 'direct';
+  const [restored] = useState(() => takeSavedChat(key));
+  const [turns, setTurns] = useState<AssistantTurn[]>(
+    () => restored?.turns.filter((turn) => turn.status !== 'running') ?? [],
+  );
   const [credits, setCredits] = useState<CreditsState | null>(null);
-  const conversationRef = useRef<AssistantConversation | null>(null);
+  const conversationRef = useRef<AssistantConversation | null>(restored?.conversation ?? null);
   const abortRef = useRef<AbortController | null>(null);
-  const contextSentRef = useRef(false);
+  const contextSentRef = useRef(restored?.source === source ? restored.contextSent : false);
+  const turnsRef = useRef(turns);
+  turnsRef.current = turns;
+
+  // Keep the conversation when the screen closes; a question still running is
+  // dropped (its step is aborted below and costs nothing if it never answered).
+  useEffect(
+    () => () => {
+      const kept = turnsRef.current.filter((turn) => turn.status !== 'running');
+      savedChat =
+        kept.length && conversationRef.current
+          ? {
+              key,
+              source,
+              turns: kept,
+              conversation: conversationRef.current,
+              contextSent: contextSentRef.current,
+              at: Date.now(),
+            }
+          : null;
+    },
+    [key, source],
+  );
   const busy = turns.some((turn) => turn.status === 'running');
 
   const conversation = useCallback(() => {
@@ -107,7 +167,9 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
           tool_errors: result.toolCalls.filter((call) => !call.ok).length,
           tools: [...new Set(result.toolCalls.map((call) => call.name))].join(','),
           charts: charts.length,
-          chart_types: charts.map((part) => (part.kind === 'chart' ? part.spec.type : '')).join(','),
+          chart_types: charts
+            .map((part) => (part.kind === 'chart' ? part.spec.type : ''))
+            .join(','),
           followups: answer.followups.length,
           empty: answer.parts.length === 0,
           ms: Date.now() - started,
@@ -135,6 +197,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   /** Starts over: a new conversation, the context sent again. */
   const reset = useCallback(() => {
     abortRef.current?.abort();
+    savedChat = null;
     conversationRef.current = null;
     contextSentRef.current = false;
     setTurns([]);
