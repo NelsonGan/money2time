@@ -5,8 +5,9 @@ import path from 'node:path';
  * Expo SDK was built against (what `expo install --check` reports, read from
  * the same bundledNativeModules.json, offline).
  *
- * A mismatch still compiles, because each pod is linked against headers rather
- * than the exact binary it runs with, and only fails when the app starts. The
+ * A mismatch still builds: expo-modules-core is a dynamic framework, so a
+ * class it uses but React Native lacks is only looked up, and missed, when the
+ * app launches. The
  * pnpm migration (#853) re-resolved `expo` to 58.0.26, whose expo-modules-core
  * 58.1.0 uses RCTStatusBarAppearance, while react-native stayed at 0.88.0,
  * which does not have it. Every iOS build from 671 to 674 was killed by dyld
