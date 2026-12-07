@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Пошук",
       "noMatch": "Нічого не знайдено"
+    },
+    "people": {
+      "everyone": "Усі",
+      "showFor": "Показати панель для",
+      "personValue": "{name}: {value}",
+      "toggle": "Показує або приховує суму кожної людини",
+      "showPerson": "Показати лише записи: {name}"
     }
   },
   "album": {

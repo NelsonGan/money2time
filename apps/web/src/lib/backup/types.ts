@@ -105,6 +105,11 @@ export type TransactionRow = Row & {
    */
   album_group_id?: string | null;
   /**
+   * Who added the entry in a shared ledger: their Cloud Sync account id, or
+   * null for the ledger's owner. Absent from a personal ledger's rows.
+   */
+  member_id?: string | null;
+  /**
    * The shared album's category the entry is under (the app's migration 094,
    * `ALBUM_CATEGORIES`): a bill's, kept after the user leaves the album.
    * Absent from an older app.
@@ -347,6 +352,28 @@ export type BackupTables = {
   web_album_activity?: WebAlbumActivityRow[];
   /** The album's categories, in order; absent from an older app (the eight defaults). */
   web_album_categories?: WebAlbumCategoryRow[];
+  /**
+   * The open shared ledger's people, sent only by an app that shows Insights
+   * per person (the app's `webDashboardLedgerPeople.ts`); never in a backup,
+   * and absent outside a shared ledger. See `people.ts`.
+   */
+  web_ledger_people?: WebLedgerPersonRow[];
+};
+
+/** One of a shared ledger's people, as the phone shows them. */
+export type WebLedgerPersonRow = {
+  /** What an entry's `member_id` counts under: the account id, or `owner`. */
+  id: string;
+  member_id?: string | null;
+  name?: string | null;
+  /** The short name the app's chips and legends use. */
+  label?: string | null;
+  color?: string | null;
+  role?: string | null;
+  is_self?: boolean | null;
+  /** False for someone no longer in the ledger who still has entries. */
+  current?: boolean | null;
+  sort_order?: number | null;
 };
 
 /** One of a shared album's categories, as the album has it now (the app's `AlbumCategoryDef`). */

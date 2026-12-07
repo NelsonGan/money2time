@@ -102,6 +102,7 @@ export function Kpi({
   sub,
   delta,
   tone,
+  split,
 }: {
   icon: string;
   label: ReactNode;
@@ -109,6 +110,8 @@ export function Kpi({
   sub?: ReactNode;
   delta?: ReactNode;
   tone?: "income" | "expense" | "neutral";
+  /** Each shared-ledger person's part of the figure (`PeopleSplit`), across the card's foot. */
+  split?: ReactNode;
 }) {
   const bar = tone === "income" ? "bg-success" : tone === "expense" ? "bg-primary" : "bg-accent";
   return (
@@ -123,6 +126,7 @@ export function Kpi({
           {delta ? <div className="mt-2">{delta}</div> : null}
         </div>
       </div>
+      {split}
     </section>
   );
 }

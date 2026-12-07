@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Maghanap",
       "noMatch": "Walang tugma"
+    },
+    "people": {
+      "everyone": "Lahat",
+      "showFor": "Ipakita ang dashboard para kay",
+      "personValue": "{name}: {value}",
+      "toggle": "Ipinapakita o itinatago ang halaga ng bawat tao",
+      "showPerson": "Ipakita lang ang mga entry ni {name}"
     }
   },
   "album": {

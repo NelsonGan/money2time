@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "検索",
       "noMatch": "一致する項目がありません"
+    },
+    "people": {
+      "everyone": "全員",
+      "showFor": "ダッシュボードの表示対象",
+      "personValue": "{name}：{value}",
+      "toggle": "各メンバーの金額を表示または非表示にします",
+      "showPerson": "{name}の記録だけを表示"
     }
   },
   "album": {

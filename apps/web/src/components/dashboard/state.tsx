@@ -131,6 +131,12 @@ type Ctx = {
   fullModel: Model;
   filters: Filters;
   setFilters: (filters: Filters) => void;
+  /**
+   * The shared-ledger person the page shows (`Person.key`), or null for
+   * everyone. Applied only on the pages in `PERSON_VIEWS`.
+   */
+  person: string | null;
+  setPerson: (person: string | null) => void;
   /** Amounts masked, for a screen others can see. */
   hidden: boolean;
   setHidden: (hidden: boolean) => void;

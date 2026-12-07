@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "ค้นหา",
       "noMatch": "ไม่พบรายการที่ตรงกัน"
+    },
+    "people": {
+      "everyone": "ทุกคน",
+      "showFor": "แสดงแดชบอร์ดของ",
+      "personValue": "{name}: {value}",
+      "toggle": "แสดงหรือซ่อนยอดของแต่ละคน",
+      "showPerson": "แสดงเฉพาะรายการของ {name}"
     }
   },
   "album": {

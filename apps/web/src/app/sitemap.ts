@@ -52,7 +52,7 @@ const TUTORIAL_UPDATED_DATES: Record<string, string> = {
   "the-add-button": "2026-12-06",
   transfers: "2026-12-06",
   "update-your-pay": "2026-12-06",
-  "web-dashboard": "2026-12-06",
+  "web-dashboard": "2026-12-07",
   widgets: "2026-10-02",
 };
 

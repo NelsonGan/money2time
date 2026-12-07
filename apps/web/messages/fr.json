@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Rechercher",
       "noMatch": "Aucun résultat"
+    },
+    "people": {
+      "everyone": "Tout le monde",
+      "showFor": "Afficher le tableau de bord pour",
+      "personValue": "{name} : {value}",
+      "toggle": "Affiche ou masque le montant de chaque personne",
+      "showPerson": "Afficher seulement les opérations de {name}"
     }
   },
   "album": {

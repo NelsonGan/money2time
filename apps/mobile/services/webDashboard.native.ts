@@ -36,6 +36,7 @@ import {
   listGroupSettlements,
 } from '~/features/albums/services/albumGroupStore';
 import { listAlbumShares } from '~/features/cloudSync/services/sharedLedgerStore';
+import { getLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { buildBackupData, yieldToEventLoop } from '~/services/dataManagementService';
@@ -63,6 +64,7 @@ import {
   type ProFeature,
   readEditRequest,
 } from './webDashboardEdits';
+import { withWebDashboardLedgerPeople } from './webDashboardLedgerPeople';
 import {
   type LinkDeps,
   LinkError,
@@ -432,9 +434,11 @@ async function buildTransfer(
     { currencies: features.includes('budget-currencies') },
   );
   // Shared albums' members and activity, for a page that can show them.
-  const data = features.includes('shared-albums')
+  const withAlbums = features.includes('shared-albums')
     ? withWebDashboardAlbumGroups(backup, readAlbumGroups())
     : backup;
+  // A shared ledger's people, so its pages can be shown or split by person.
+  const data = withWebDashboardLedgerPeople(withAlbums, getLedgerPeople());
   await yieldToEventLoop();
   // A copy from before an app update that changed the backup's format is
   // not patched. Either way every row is serialized once, and that index is

@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Cari",
       "noMatch": "Tiada padanan"
+    },
+    "people": {
+      "everyone": "Semua",
+      "showFor": "Tunjukkan papan pemuka untuk",
+      "personValue": "{name}: {value}",
+      "toggle": "Menunjukkan atau menyembunyikan amaun setiap orang",
+      "showPerson": "Tunjukkan catatan {name} sahaja"
     }
   },
   "album": {

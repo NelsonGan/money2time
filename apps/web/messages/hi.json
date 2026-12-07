@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "खोजें",
       "noMatch": "कोई मेल नहीं"
+    },
+    "people": {
+      "everyone": "सभी",
+      "showFor": "डैशबोर्ड इनके लिए दिखाएँ",
+      "personValue": "{name}: {value}",
+      "toggle": "हर व्यक्ति की राशि दिखाता या छिपाता है",
+      "showPerson": "केवल {name} की एंट्री दिखाएँ"
     }
   },
   "album": {

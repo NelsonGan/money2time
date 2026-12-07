@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Cerca",
       "noMatch": "Nessun risultato"
+    },
+    "people": {
+      "everyone": "Tutti",
+      "showFor": "Mostra la dashboard per",
+      "personValue": "{name}: {value}",
+      "toggle": "Mostra o nasconde l'importo di ogni persona",
+      "showPerson": "Mostra solo i movimenti di {name}"
     }
   },
   "album": {

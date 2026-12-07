@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Tìm kiếm",
       "noMatch": "Không có kết quả"
+    },
+    "people": {
+      "everyone": "Mọi người",
+      "showFor": "Hiển thị bảng điều khiển cho",
+      "personValue": "{name}: {value}",
+      "toggle": "Hiện hoặc ẩn số tiền của từng người",
+      "showPerson": "Chỉ hiện giao dịch của {name}"
     }
   },
   "album": {

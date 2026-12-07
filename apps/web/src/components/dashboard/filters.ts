@@ -104,3 +104,22 @@ export function applyFilters(model: Model, filters: Filters): Model {
     // list then always agree.
   };
 }
+
+/**
+ * The model with only one shared-ledger person's entries, as the app's
+ * Insights show a page for one person: every total, chart and list follows.
+ * Balances stay whole, since an account's money belongs to nobody in
+ * particular. Unchanged when `person` is null or not in this data.
+ */
+export function applyPerson(model: Model, person: string | null): Model {
+  if (!person || !model.people.some((p) => p.key === person)) return model;
+  const txs = model.txs.filter((tx) => tx.person === person);
+  const kept = new Set(txs.map((tx) => tx.id));
+  return {
+    ...model,
+    txs,
+    txById: new Map(txs.map((tx) => [tx.id, tx])),
+    trips: model.trips.map((trip) => ({ ...trip, txIds: trip.txIds.filter((id) => kept.has(id)) })),
+    paybackRows: model.paybackRows.filter((row) => row.person === person),
+  };
+}

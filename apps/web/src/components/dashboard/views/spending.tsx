@@ -12,6 +12,7 @@ import { BarChart } from "../charts/bar-chart";
 import { Donut } from "../charts/donut";
 import { EXPENSE_COLOR, OTHER_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
+import { PeopleSplit, partsByPerson } from "../people";
 import { ZERO, addAmt, useDashboard, useFormat, useMonthLabels, usePeriodTxs, type Amt } from "../state";
 import { Card, CategoryGlyph, Delta, Empty, Kpi, RankRow, SliceGlyph, useSliceName } from "../ui";
 import { TxList } from "./transactions";
@@ -30,6 +31,7 @@ export function BreakdownView({ kind }: { kind: "spending" | "earning" }) {
   const rows = useMemo(() => current.filter((tx) => tx[kind]), [current, kind]);
   const prevRows = useMemo(() => previous.filter((tx) => tx[kind]), [previous, kind]);
   const now = useMemo(() => totals(rows), [rows]);
+  const personParts = useMemo(() => partsByPerson(model.people, rows), [model.people, rows]);
   const before = useMemo(() => totals(prevRows), [prevRows]);
   const total = kind === "spending" ? now.spend : now.income;
   const totalBefore = kind === "spending" ? before.spend : before.income;
@@ -102,6 +104,7 @@ export function BreakdownView({ kind }: { kind: "spending" | "earning" }) {
           value={f.value(total)}
           sub={f.other(total)}
           delta={<Delta current={total.money} previous={totalBefore.money} invert={isSpending} formatPercent={f.percent} label={tc("vsPrevious")} />}
+          split={<PeopleSplit parts={personParts} />}
         />
         <Kpi icon="money-time/calendar-clock" tone="neutral" label={t("perDay")} value={f.value({ money: total.money / days, hours: total.hours / days })} sub={t("overDays", { count: days })} />
         <Kpi icon="money-time/receipt" tone="neutral" label={t("count")} value={f.number(count)} sub={t("avgEach", { amount: f.value({ money: total.money / Math.max(1, count), hours: total.hours / Math.max(1, count) }) })} />
