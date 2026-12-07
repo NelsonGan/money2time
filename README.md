@@ -867,18 +867,29 @@ carries placeholders).
 - **Model:** `ASSISTANT_MODEL` (default `MODEL`, Claude Haiku through
   OpenRouter, Anthropic BYOK), then `ASSISTANT_BACKUP_MODEL`; Claude is skipped
   in `CLAUDE_BLOCKED_COUNTRIES` as for scans. `ASSISTANT_REASONING` (`low`) sets
-  the reasoning effort; the reasoning comes back to the app and is sent again
-  with the tool results of the same question only. At most
+  the reasoning effort; Claude's reasoning comes back to the app and stays in
+  the conversation (a backup model's is never sent to Claude). At most
   `ASSISTANT_MAX_STEPS` (6) steps a question; the last may not call tools.
+  A request is capped at 150,000 characters (20,000 a block), well below the
+  100K-token price step.
 - **Caching:** the tools and the system prompt (`src/assistant/prompt.ts`) are
   the same for every user and carry a 1-hour cache breakpoint; the
-  conversation gets an automatic one, so each step reads the previous one
-  from the cache (measured ~85% of prompt tokens read from cache).
+  conversation gets an automatic one, so each step and the next question
+  read the conversation so far from the cache. The app never edits earlier
+  messages, and cuts long chats in one jump (after 6 questions or 60,000
+  characters it keeps the last 2 and the context), so the cut costs one
+  cache write, not one per question. ~85% of prompt tokens were cache reads in
+  the bridge eval; `assistant_step` logs `cachedTokens` and `cacheWriteTokens`
+  to check it in production.
 - **Write-ready:** the app sends `toolset` and `capabilities` (`["read"]` today);
   `toolsFor()` offers only the tools the app can run. Write tools will need a
   new capability and come back as proposals the user confirms on the phone.
-- **Credits:** one question is one credit however many steps it takes, charged
-  on its first successful step (a failed answer costs nothing). Free and Pro
+- **Credits:** one question is one credit however many steps it takes. Its
+  first step takes the credit before the model is called, with one atomic
+  write guarded by the limit, so requests sent at once cannot overspend; a
+  step that fails gives back what it took, and the app retries a failed
+  question under the same `questionId`, so a question that never gets an
+  answer costs nothing. Free and Pro
   get `ASSISTANT_FREE_CREDITS` (10) and `ASSISTANT_PRO_CREDITS` (300) a month,
   starting again on the 1st (UTC). `402 { "error": "no_credits" }` when none are
   left; `POST /assistant/credits` returns the balance. `ASSISTANT_LIMITER`

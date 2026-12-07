@@ -29,7 +29,9 @@ export function DataTable({
   const keys = (
     columns?.filter((key) => !key.startsWith('_') && dataset.rows.some((row) => key in row)) ?? []
   ).slice(0, 5);
-  const shown = keys.length ? keys : dataset.columns.map((column) => column.key).slice(0, 4);
+  const shown = [
+    ...new Set(keys.length ? keys : dataset.columns.map((column) => column.key).slice(0, 4)),
+  ];
   const rows = dataset.rows.slice(0, limit ?? 12);
   const hourSettings = {
     workdayDisplayEnabled: settings.workdayDisplayEnabled,

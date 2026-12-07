@@ -1461,7 +1461,6 @@ function MainShellScreen({
               onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
               onCreateCustomBudget={openCustomBudgetCreator}
               onOpenAssistant={openAssistant}
-              assistantAboveFab={showsTransactionFab('insights', navTabs)}
               activityBreakdownInsightRequest={activityBreakdownInsightRequest}
             />
           </MountedTab>

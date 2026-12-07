@@ -7,6 +7,7 @@ import {
   Landmark,
   PiggyBank,
   Smile,
+  Sparkles,
   Star,
   TrendingDown,
   TrendingUp,
@@ -57,6 +58,7 @@ import {
   CategoryEmoji,
   CategoryPickerSheet,
   ClayIcon,
+  HeaderIconButton,
   SelectionFilterField,
   Text,
   ThemeModal,
@@ -81,8 +83,8 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
-import { AskButton } from '~/features/assistant/components/AskButton';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
@@ -2513,9 +2515,8 @@ interface InsightsScreenProps {
   }) => void;
   onOpenPeriodBudgetEditor: (budgetId: string) => void;
   onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
-  /** Open the assistant about this page; `aboveFab` when the + shares the corner. */
+  /** Open the assistant about this page (the sparkle in the header). */
   onOpenAssistant?: (context: AssistantEntryContext) => void;
-  assistantAboveFab?: boolean;
   activityBreakdownInsightRequest?: {
     insightType: NavigableInsightType;
     anchorDateKey?: string;
@@ -2537,7 +2538,6 @@ export function InsightsScreen({
   onOpenPeriodBudgetEditor,
   onCreateCustomBudget,
   onOpenAssistant,
-  assistantAboveFab = false,
   activityBreakdownInsightRequest = null,
 }: InsightsScreenProps) {
   const {
@@ -6841,6 +6841,24 @@ export function InsightsScreen({
     },
     [effectivePeriodPreset, periodPresetByInsight, selectedInsightType, setActiveBreakdownSlice],
   );
+  const showAsk = !!onOpenAssistant && isAssistantAvailable() && !isSelectionMode;
+  // The header's right-hand control (filters or templates); without one the
+  // sparkle takes its place.
+  const hasHeaderControl = isReviewView || isBudgetView || displayHasInsightsFilters;
+  const handleOpenAssistant = () => {
+    const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
+    const period = isReviewView
+      ? undefined
+      : isMonthPagerView
+        ? monthPagerLabel
+        : activePeriodLabel;
+    onOpenAssistant?.({
+      source: isBudgetView ? 'budget' : 'insights',
+      description: `Insights page "${page}"${period ? ` for ${period}` : ''}.`,
+      label: page,
+      period,
+    });
+  };
   const handleOpenFiltersModal = useCallback(() => {
     setIsPeriodPickerOpen(false);
     setIsFilterModalOpen(true);
@@ -6973,6 +6991,8 @@ export function InsightsScreen({
                         </View>
                       </Pressable>
                     </View>
+                    {/* Matches the sparkle on the right, so the title stays centred. */}
+                    {showAsk && hasHeaderControl ? <View className="w-10" /> : null}
                     {/* The title with its period right under it: one header, not a
                   title row plus a separate period bar. */}
                     <View className="flex-1 items-center px-1">
@@ -7013,9 +7033,20 @@ export function InsightsScreen({
                         />
                       )}
                     </View>
+                    {showAsk ? (
+                      <HeaderIconButton
+                        onPress={handleOpenAssistant}
+                        icon={<Sparkles size={18} color={themeColors.primary} />}
+                        label={String(I18n.t('assistant.ask_button'))}
+                      />
+                    ) : null}
                     {/* Every insight type puts a 40px control here, which is what keeps
                 the title above centred between it and the type selector. */}
-                    <View className="w-10 items-end justify-center">
+                    <View
+                      className={
+                        showAsk && !hasHeaderControl ? 'hidden' : 'w-10 items-end justify-center'
+                      }
+                    >
                       {isReviewView ? (
                         <FilterIconButton
                           onPress={openReviewFilters}
@@ -7234,28 +7265,6 @@ export function InsightsScreen({
               onSelect={handleInsightMenuSelect}
               onClose={() => setIsInsightMenuOpen(false)}
             />
-
-            {onOpenAssistant && !isLoading && !isSelectionMode ? (
-              <AskButton
-                aboveFab={assistantAboveFab}
-                onPress={() => {
-                  const page = String(
-                    I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`),
-                  );
-                  const period = isReviewView
-                    ? undefined
-                    : isMonthPagerView
-                      ? monthPagerLabel
-                      : activePeriodLabel;
-                  onOpenAssistant({
-                    source: isBudgetView ? 'budget' : 'insights',
-                    description: `Insights page "${page}"${period ? ` for ${period}` : ''}.`,
-                    label: page,
-                    period,
-                  });
-                }}
-              />
-            ) : null}
 
             <ThemeModal
               visible={hasInsightsFilters && isFilterModalOpen}

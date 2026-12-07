@@ -282,8 +282,12 @@ function TurnView({
           )}
           {last && turn.answer.followups.length ? (
             <View className="flex-row flex-wrap gap-2 pt-1">
-              {turn.answer.followups.map((followup) => (
-                <Chip key={followup} label={followup} onPress={() => onAsk(followup)} />
+              {turn.answer.followups.map((followup, index) => (
+                <Chip
+                  key={`${index}-${followup}`}
+                  label={followup}
+                  onPress={() => onAsk(followup)}
+                />
               ))}
             </View>
           ) : null}
@@ -341,7 +345,7 @@ export function AssistantScreen({
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
   const { getData, userName } = useAssistantData();
-  const { turns, credits, busy, ask, reset, datasets } = useAssistantChat(context);
+  const { turns, credits, busy, ask, retry, reset, datasets } = useAssistantChat(context);
   const [draft, setDraft] = useState('');
   const [showCredits, setShowCredits] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -421,7 +425,6 @@ export function AssistantScreen({
   const inputPad = useAnimatedStyle(() => ({
     paddingBottom: Math.max(restPad, -keyboard.height.value + 10),
   }));
-  const lastQuestion = turns.at(-1)?.question;
   const contextLine = [context?.label ?? context?.subject, context?.period]
     .filter(Boolean)
     .join(' · ');
@@ -482,7 +485,11 @@ export function AssistantScreen({
                 credits={credits}
                 actions={actions}
                 onAsk={(question) => submit(question, 'followup')}
-                onRetry={() => lastQuestion && submit(lastQuestion, 'typed')}
+                onRetry={() => {
+                  if (busy) return;
+                  void triggerHaptic('selection');
+                  retry(turn.id);
+                }}
                 onUpgrade={onUpgrade}
               />
             </View>

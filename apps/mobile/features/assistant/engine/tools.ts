@@ -508,9 +508,12 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (isToolError(filters as ToolOutput)) return filters as ToolError;
   const thisMonth = monthRange(data, currentMonthKey(data));
   const lastMonth = monthRange(data, shiftMonthKey(currentMonthKey(data), -1));
-  const period = readRange(data, (input.period ?? {}) as Input, thisMonth);
+  // A bare string ("2026-11") is that one period.
+  const asRange = (value: unknown): Input =>
+    typeof value === 'string' ? { from: value, to: value } : ((value ?? {}) as Input);
+  const period = readRange(data, asRange(input.period), thisMonth);
   if ('error' in period) return { error: `period: ${period.error}` };
-  const baseline = readRange(data, (input.baseline ?? {}) as Input, lastMonth);
+  const baseline = readRange(data, asRange(input.baseline), lastMonth);
   if ('error' in baseline) return { error: `baseline: ${baseline.error}` };
   const group = readGroup(input.group_by, 'category');
   if (typeof group !== 'string') return group;
@@ -815,15 +818,16 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
     if (account.deletedAt) continue;
     const archived = !!(account.archivedAt || account.goalArchivedAt || account.loanArchivedAt);
     if (archived && !includeArchived) continue;
-    if (types && !types.has(account.type)) continue;
     const balance = balanceById.get(account.id);
     const native = balance?.balance ?? account.startingBalance;
     const reporting = balance?.convertedBalance ?? data.toReporting(native, account.currency);
+    // Net worth always counts every account, whatever the filter shows.
     if (account.includeInTotals && !archived) {
       const contribution = getNetAssetContribution(account.type, reporting);
       if (contribution >= 0) assets += contribution;
       else liabilities -= contribution;
     }
+    if (types && !types.has(account.type)) continue;
     const row: Row = {
       _id: account.id,
       _logo: account.logoId ?? null,
@@ -884,6 +888,7 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
   const onlyIds = (only as { ids: Set<string> } | null)?.ids ?? null;
   const rows: Row[] = [];
   let monthly = 0;
+  let monthlyIncome = 0;
   for (const rule of data.recurringRules) {
     if (rule.deletedAt) continue;
     if (activeOnly && !rule.isActive) continue;
@@ -898,7 +903,10 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       rule.recurrencePattern,
       rule.recurrenceInterval,
     );
-    if (rule.isActive) monthly += perMonth;
+    if (rule.isActive) {
+      if (isIncome) monthlyIncome += perMonth;
+      else monthly += perMonth;
+    }
     const unit = PATTERN_UNIT[rule.recurrencePattern] ?? rule.recurrencePattern;
     const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
     rows.push({
@@ -933,11 +941,20 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       { key: 'category', format: 'text' },
     ],
     rows,
+    // Bills and income are never added together: with type all, the totals
+    // are the bills' and income has its own.
     meta: {
       type,
       count: rows.length,
-      per_month_total: money(monthly),
-      per_year_total: money(monthly * 12),
+      ...(type === 'income'
+        ? { per_month_total: money(monthlyIncome), per_year_total: money(monthlyIncome * 12) }
+        : { per_month_total: money(monthly), per_year_total: money(monthly * 12) }),
+      ...(type === 'all'
+        ? {
+            income_per_month_total: money(monthlyIncome),
+            net_per_month: money(monthlyIncome - monthly),
+          }
+        : {}),
     },
     open: { screen: 'recurring' },
   };
@@ -1013,6 +1030,11 @@ export function runAssistantTool(
 ): ToolOutput {
   const tool = TOOLS[name];
   if (!tool) return { error: `Unknown tool ${name}` };
+  if (input && typeof input === 'object' && '_invalid_arguments' in input) {
+    return {
+      error: 'The arguments were not valid JSON. Call the tool again with valid arguments.',
+    };
+  }
   try {
     return tool(data, (input && typeof input === 'object' ? input : {}) as Input, ref);
   } catch (caught) {

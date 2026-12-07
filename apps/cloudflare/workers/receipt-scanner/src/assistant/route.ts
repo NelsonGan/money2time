@@ -20,7 +20,7 @@ import {
 } from '../index';
 import { AiTrace, readSessionId } from '../posthog';
 import { getEntitlement } from '../revenuecat';
-import { chargeQuestion, countStep, readCredits, type CreditsState } from './credits';
+import { claimStep, readCredits, releaseStep } from './credits';
 import { chatRequest, type ConversationMessage, fromCompletion, type StepResult } from './model';
 import { ASSISTANT_PROMPT_VERSION, ASSISTANT_SYSTEM_PROMPT } from './prompt';
 import { toolsFor } from './tools';
@@ -48,9 +48,14 @@ export interface AssistantEnv {
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
 const STEP_TIMEOUT_MS = 40000;
-const MAX_TOKENS = 1600;
+// Thinking at low effort takes up to ~1K of this; the answer needs ~400.
+const MAX_TOKENS = 3000;
 const MAX_MESSAGES = 120;
-const MAX_BODY_CHARS = 400_000;
+// The app trims the conversation to well under this (a tool result is <12K
+// characters). It keeps a request far below 100K tokens, where the price
+// steps up, so a modified client cannot use the route as a big prompt proxy.
+const MAX_BODY_CHARS = 150_000;
+const MAX_BLOCK_CHARS = 20_000;
 const QUESTION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 interface StepBody {
@@ -77,13 +82,15 @@ function readBody(raw: unknown): StepBody | string {
     if (!message || typeof message !== 'object') return 'invalid_messages';
     const { role, content } = message as { role?: unknown; content?: unknown };
     if ((role !== 'user' && role !== 'assistant') || !Array.isArray(content)) return 'invalid_messages';
-    for (const block of content as { type?: unknown }[]) {
+    for (const block of content as { type?: unknown; text?: unknown; content?: unknown }[]) {
       const type = block?.type;
       const ok =
         role === 'user'
           ? type === 'text' || type === 'tool_result'
           : type === 'text' || type === 'tool_use' || type === 'reasoning';
       if (!ok) return 'invalid_messages';
+      const text = type === 'text' ? block.text : type === 'tool_result' ? block.content : '';
+      if (typeof text === 'string' && text.length > MAX_BLOCK_CHARS) return 'too_long';
     }
   }
   const last = body.messages[body.messages.length - 1] as { role: string };
@@ -116,9 +123,14 @@ export async function handleAssistantCredits(request: Request, env: Env): Promis
   const appUserId = (raw as { appUserId?: unknown })?.appUserId;
   if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
   if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
-  const { isPro } = await getEntitlement(appUserId, env);
-  const { credits } = await readCredits(env, appUserId, isPro, new Date());
-  return json({ credits }, 200);
+  try {
+    const { isPro } = await getEntitlement(appUserId, env);
+    const { credits } = await readCredits(env, appUserId, isPro, new Date());
+    return json({ credits }, 200);
+  } catch (error) {
+    logError('assistant_credits_error', { appUserId, error: String(error).slice(0, 300) });
+    return json({ error: 'failed' }, 503);
+  }
 }
 
 export async function handleAssistantStep(
@@ -138,33 +150,52 @@ export async function handleAssistantStep(
   const body = readBody(raw);
   if (typeof body === 'string') {
     logError('bad_request', { reqId, route: 'assistant', error: body });
-    return json({ error: body }, 400);
+    return json({ error: body }, body === 'too_long' ? 413 : 400);
   }
   if (!(await verifyAppUser(request, body.appUserId, env))) {
     logError('bad_signature', { reqId, route: 'assistant', appUserId: body.appUserId });
     return json({ error: 'unauthorized' }, 401);
   }
 
+  try {
+    return await step(request, env, ctx, body, reqId, startedAt);
+  } catch (error) {
+    // D1 or RevenueCat failing: a JSON answer the app understands.
+    logError('assistant_error', { reqId, appUserId: body.appUserId, error: String(error).slice(0, 300) });
+    return json({ error: 'failed' }, 503);
+  }
+}
+
+async function step(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  body: StepBody,
+  reqId: string,
+  startedAt: number,
+): Promise<Response> {
   const now = new Date();
   const { isPro } = await getEntitlement(body.appUserId, env);
-  const { credits, question } = await readCredits(env, body.appUserId, isPro, now, body.questionId);
-  if (!question.charged && credits.remaining <= 0) {
-    log('assistant_no_credits', { reqId, appUserId: body.appUserId, isPro, limit: credits.limit });
-    return json({ error: 'no_credits', credits }, 402);
-  }
   const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
-  const step = question.steps + 1;
-  if (step > maxSteps) return json({ error: 'too_many_steps', credits }, 429);
+  const claim = await claimStep(env, body.appUserId, isPro, body.questionId, maxSteps, now);
+  if (!claim.ok) {
+    if (claim.reason === 'no_credits') {
+      log('assistant_no_credits', { reqId, appUserId: body.appUserId, isPro, limit: claim.credits.limit });
+      return json({ error: 'no_credits', credits: claim.credits }, 402);
+    }
+    return json({ error: 'too_many_steps', credits: claim.credits }, 409);
+  }
+  const stepNumber = claim.step;
 
   const tools = toolsFor(body.toolset, body.capabilities);
   // The last step may not call tools, so every question ends in an answer.
-  const finalStep = step === maxSteps;
+  const finalStep = stepNumber === maxSteps;
   const trace = new AiTrace(
     reqId,
     body.appUserId,
     {
       is_pro: isPro,
-      assistant_step: step,
+      assistant_step: stepNumber,
       assistant_prompt_version: ASSISTANT_PROMPT_VERSION,
       assistant_toolset: body.toolset,
     },
@@ -173,37 +204,39 @@ export async function handleAssistantStep(
   let result: StepResult;
   let model: string;
   try {
-    ({ result, model } = await runStep(env, reqId, body, tools, finalStep, requestCountry(request), trace, step));
+    ({ result, model } = await runStep(env, reqId, body, tools, finalStep, requestCountry(request), trace, stepNumber));
   } catch (error) {
     ctx.waitUntil(trace.flush(env));
+    // The step never answered: it costs nothing.
+    const credits = await releaseStep(env, body.appUserId, body.questionId, claim, now).catch(() => claim.credits);
     const message = error instanceof Error ? error.message : String(error);
     const capacity = /429|overloaded|capacity|concurren/i.test(message);
-    logError('assistant_failed', { reqId, appUserId: body.appUserId, step, capacity, error: message.slice(0, 300) });
-    return json({ error: capacity ? 'capacity' : 'failed' }, capacity ? 429 : 502);
+    logError('assistant_failed', {
+      reqId,
+      appUserId: body.appUserId,
+      step: stepNumber,
+      capacity,
+      error: message.slice(0, 300),
+    });
+    return json({ error: capacity ? 'capacity' : 'failed', credits }, capacity ? 429 : 502);
   }
   ctx.waitUntil(trace.flush(env));
 
-  // A new question costs its credit now that it has an answer or a tool call.
-  let after: CreditsState = credits;
-  if (!question.charged) {
-    after = (await chargeQuestion(env, body.appUserId, body.questionId, credits, now)) ?? credits;
-  } else {
-    ctx.waitUntil(countStep(env, body.appUserId, body.questionId).then(() => undefined));
-  }
   log('assistant_step', {
     reqId,
     appUserId: body.appUserId,
-    step,
+    step: stepNumber,
     model,
     stop: result.stopReason,
     tools: result.content.filter((block) => block.type === 'tool_use').map((block) => (block as { name: string }).name),
     promptTokens: result.usage?.prompt_tokens,
     cachedTokens: result.usage?.prompt_tokens_details?.cached_tokens,
+    cacheWriteTokens: result.usage?.prompt_tokens_details?.cache_write_tokens,
     outputTokens: result.usage?.completion_tokens,
-    remaining: after.remaining,
+    remaining: claim.credits.remaining,
     ms: Date.now() - startedAt,
   });
-  return json({ content: result.content, stopReason: result.stopReason, credits: after }, 200);
+  return json({ content: result.content, stopReason: result.stopReason, credits: claim.credits }, 200);
 }
 
 interface Choice {
@@ -242,6 +275,7 @@ async function runStep(
         system: ASSISTANT_SYSTEM_PROMPT,
         tools: finalStep ? [] : tools,
         messages: body.messages,
+        effort: env.ASSISTANT_REASONING === 'off' ? undefined : env.ASSISTANT_REASONING || 'low',
       }),
     });
     const out = (await res.json()) as { content?: StepResult['content']; stop_reason?: string; error?: string };
@@ -285,7 +319,7 @@ async function runStep(
         // Error bodies can quote the input, which is the user's data: status only.
         throw new Error(`openrouter ${res.status}`);
       }
-      const result = fromCompletion(await res.json(), allowed);
+      const result = fromCompletion(await res.json(), allowed, choice.anthropic);
       usage = result.usage;
       if (choice.anthropic && usage?.is_byok === false) logError('byok_billed_to_credits', { reqId, model: choice.model });
       if (!result.content.length) throw new Error('empty answer');

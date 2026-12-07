@@ -17,7 +17,7 @@ export type ToolResultBlock = {
   is_error?: boolean;
 };
 /** The model's reasoning for a step: opaque, kept only to send back with the step's tool results. */
-export type ReasoningBlock = { type: 'reasoning'; details: unknown[] };
+export type ReasoningBlock = { type: 'reasoning'; details: unknown[]; source?: string };
 export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;
 
 export type ConversationMessage =

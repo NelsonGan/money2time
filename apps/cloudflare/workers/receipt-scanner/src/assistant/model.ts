@@ -21,7 +21,7 @@ export type ToolResultBlock = { type: 'tool_result'; tool_use_id: string; conten
  * results, as Claude requires when it thought before calling tools. Opaque to
  * the app; only Claude reads it.
  */
-export type ReasoningBlock = { type: 'reasoning'; details: unknown[] };
+export type ReasoningBlock = { type: 'reasoning'; details: unknown[]; source?: 'anthropic' | 'other' };
 export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;
 export type ConversationMessage =
   | { role: 'user'; content: (TextBlock | ToolResultBlock)[] }
@@ -93,8 +93,12 @@ export function toChatMessages(messages: ConversationMessage[], withReasoning = 
         .map((block) => block.text)
         .join('\n\n');
       const calls = message.content.filter((block): block is ToolUseBlock => block.type === 'tool_use');
+      // Only Claude's own reasoning goes back to Claude: a backup model's
+      // would be rejected.
       const reasoning = withReasoning
-        ? message.content.flatMap((block) => (block.type === 'reasoning' ? block.details : []))
+        ? message.content.flatMap((block) =>
+            block.type === 'reasoning' && block.source === 'anthropic' ? block.details : [],
+          )
         : [];
       out.push({
         role: 'assistant',
@@ -137,23 +141,30 @@ interface ChatCompletion {
   usage?: OpenRouterUsage;
 }
 
-/** The answer as blocks. Tool calls with arguments that are not JSON get `{}`. */
-export function fromCompletion(completion: ChatCompletion, allowed: Set<string>): StepResult {
+/**
+ * The answer as blocks. A tool call whose arguments are not a JSON object gets
+ * `{ _invalid_arguments: true }`, which the app answers with an error the
+ * model can retry from (every tool's arguments are optional, so `{}` would
+ * quietly run it on its defaults).
+ */
+export function fromCompletion(completion: ChatCompletion, allowed: Set<string>, anthropic = true): StepResult {
   const choice = completion.choices?.[0];
   const content: AssistantBlock[] = [];
   const details = choice?.message?.reasoning_details;
-  if (Array.isArray(details) && details.length) content.push({ type: 'reasoning', details });
+  if (Array.isArray(details) && details.length) {
+    content.push({ type: 'reasoning', details, source: anthropic ? 'anthropic' : 'other' });
+  }
   const text = choice?.message?.content?.trim();
   if (text) content.push({ type: 'text', text });
   for (const [index, call] of (choice?.message?.tool_calls ?? []).entries()) {
     const name = call.function?.name ?? '';
     if (!allowed.has(name)) continue;
-    let input: Record<string, unknown> = {};
+    let input: Record<string, unknown> = { _invalid_arguments: true };
     try {
       const parsed = JSON.parse(call.function?.arguments || '{}');
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) input = parsed;
     } catch {
-      // The app answers a bad call with an error the model can retry from.
+      // Left marked invalid.
     }
     content.push({ type: 'tool_use', id: call.id || `call_${index}`, name, input });
   }

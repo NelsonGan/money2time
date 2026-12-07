@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useApp } from '~/context/AppContext';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
+import { newId } from '~/utils/id';
 
 import { AssistantConversation } from '../agent/loop';
 import { type CreditsState, StepError, type StepErrorCode } from '../agent/protocol';
 import { parseAnswer, type ParsedAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
+import { forgetAssistantChat, saveAssistantChat, takeAssistantChat } from '../lib/savedChat';
 import {
   fetchAssistantCredits,
   isAssistantAvailable,
@@ -16,6 +18,7 @@ import {
 import { assistantLanguage, useAssistantData } from './useAssistantData';
 
 export interface AssistantTurn {
+  /** Also the question's id at the Worker: a retry under it costs no second credit. */
   id: string;
   question: string;
   status: 'running' | 'done' | 'error';
@@ -30,34 +33,14 @@ export interface AskOptions {
   via: 'typed' | 'suggestion' | 'followup' | 'context';
 }
 
-/**
- * The last conversation, kept for a while after the screen closes, so
- * following a chart's "Open in …" and coming back finds it again. Only for the
- * same user; opened from another page, that page's context goes with the next
- * question. "New chat" drops it. It stays in memory: chats are
- * never written to the database or the backup.
- */
 interface SavedChat {
-  key: string;
   source: string;
   turns: AssistantTurn[];
   conversation: AssistantConversation;
   contextSent: boolean;
-  at: number;
-}
-const KEEP_MS = 30 * 60_000;
-let savedChat: SavedChat | null = null;
-
-function takeSavedChat(key: string): SavedChat | null {
-  const chat = savedChat;
-  savedChat = null;
-  return chat && chat.key === key && Date.now() - chat.at < KEEP_MS ? chat : null;
 }
 
-/** Forgets the kept conversation (sign-out, data reset). */
-export function forgetAssistantChat() {
-  savedChat = null;
-}
+export { forgetAssistantChat };
 
 /**
  * One assistant conversation: the questions and answers on screen, the
@@ -68,9 +51,10 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const { settings } = useApp();
   const appUserId = settings.appUserId;
   const { getData, userName, groupNames } = useAssistantData();
-  const key = appUserId ?? '';
+  // A chat belongs to one user's one ledger.
+  const key = `${appUserId ?? ''}:${settings.activeLedgerId ?? ''}`;
   const source = screen?.source ?? 'direct';
-  const [restored] = useState(() => takeSavedChat(key));
+  const [restored] = useState(() => takeAssistantChat<SavedChat>(key));
   const [turns, setTurns] = useState<AssistantTurn[]>(
     () => restored?.turns.filter((turn) => turn.status !== 'running') ?? [],
   );
@@ -86,26 +70,30 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   useEffect(
     () => () => {
       const kept = turnsRef.current.filter((turn) => turn.status !== 'running');
-      savedChat =
+      saveAssistantChat<SavedChat>(
+        key,
         kept.length && conversationRef.current
           ? {
-              key,
               source,
               turns: kept,
               conversation: conversationRef.current,
               contextSent: contextSentRef.current,
-              at: Date.now(),
             }
-          : null;
+          : null,
+      );
     },
     [key, source],
   );
   const busy = turns.some((turn) => turn.status === 'running');
+  // Set at once on a tap, so a quick second tap cannot start another question.
+  const busyRef = useRef(false);
 
   const conversation = useCallback(() => {
     if (!conversationRef.current) {
       conversationRef.current = new AssistantConversation(workerTransport(appUserId), getData);
     }
+    // A kept conversation reads this screen's (current) data.
+    conversationRef.current.useData(getData);
     return conversationRef.current;
   }, [appUserId, getData]);
 
@@ -130,11 +118,18 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     setTurns((list) => list.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
 
   const ask = useCallback(
-    async (question: string, options: AskOptions) => {
+    async (question: string, options: AskOptions, retryOf?: string) => {
       const text = question.trim();
-      if (!text || busy) return;
-      const id = `${Date.now()}`;
-      setTurns((list) => [...list, { id, question: text, status: 'running', working: [] }]);
+      if (!text || busyRef.current) return;
+      busyRef.current = true;
+      const id = retryOf ?? newId();
+      setTurns((list) =>
+        retryOf
+          ? list.map((turn) =>
+              turn.id === retryOf ? { id, question: text, status: 'running', working: [] } : turn,
+            )
+          : [...list, { id, question: text, status: 'running', working: [] }],
+      );
       const controller = new AbortController();
       abortRef.current = controller;
       const started = Date.now();
@@ -149,6 +144,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
           });
       try {
         const result = await chat.ask(text, {
+          questionId: id,
           context,
           signal: controller.signal,
           onProgress: (event) => update(id, { working: event.names }),
@@ -189,15 +185,25 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
         }
       } finally {
         if (abortRef.current === controller) abortRef.current = null;
+        busyRef.current = false;
       }
     },
-    [busy, conversation, getData, groupNames, screen, turns.length, userName],
+    [conversation, getData, groupNames, screen, turns.length, userName],
+  );
+
+  /** Asks a failed question again under its id, so it costs no second credit. */
+  const retry = useCallback(
+    (turnId: string) => {
+      const turn = turnsRef.current.find((item) => item.id === turnId);
+      if (turn?.status === 'error') void ask(turn.question, { via: 'typed' }, turn.id);
+    },
+    [ask],
   );
 
   /** Starts over: a new conversation, the context sent again. */
   const reset = useCallback(() => {
     abortRef.current?.abort();
-    savedChat = null;
+    forgetAssistantChat();
     conversationRef.current = null;
     contextSentRef.current = false;
     setTurns([]);
@@ -210,5 +216,5 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     [turns],
   );
 
-  return { turns, credits, busy, ask, reset, datasets };
+  return { turns, credits, busy, ask, retry, reset, datasets };
 }

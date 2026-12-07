@@ -60,7 +60,12 @@ export function parseAnswer(text: string): ParsedAnswer {
   let followups: string[] = [];
   let last = 0;
   const pushText = (chunk: string) => {
-    const trimmed = chunk.replace(/\n{3,}/g, '\n\n').trim();
+    const trimmed = chunk
+      // Bold written as HTML is drawn like Markdown bold; other tags go.
+      .replace(/<(b|strong)>(.*?)<\/\1>/gi, '**$2**')
+      .replace(/<\/?[a-z][^>]*>/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
     if (trimmed) parts.push({ kind: 'text', text: trimmed });
   };
   for (const match of text.matchAll(FENCE)) {

@@ -127,16 +127,16 @@ function startQuestion(session, { system, tools, question, model, effort }) {
     'stream-json',
     '--verbose',
   ];
-  // Production sends Claude no thinking (ASSISTANT_REASONING=off); "low" or
-  // "medium" try it with thinking on at that effort.
+  // Production thinks at ASSISTANT_REASONING's effort (low); the Worker passes
+  // it on. Without one, thinking is asked off (the CLI may still think a little).
   const thinking = effort && effort !== 'off';
   if (thinking) args.push('--effort', effort);
   if (session.claudeSessionId) args.push('--resume', session.claudeSessionId);
-  const proc = spawn('claude', args, {
-    cwd: dir,
-    stdio: ['pipe', 'pipe', 'pipe'],
-    env: thinking ? process.env : { ...process.env, MAX_THINKING_TOKENS: '0' },
-  });
+  // The Claude subscription only: an API key in the environment would bill the API.
+  const env = { ...process.env };
+  for (const key of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL']) delete env[key];
+  if (!thinking) env.MAX_THINKING_TOKENS = '0';
+  const proc = spawn('claude', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], env });
   session.proc = proc;
   session.usage = [];
   proc.stdin.end(question);
@@ -157,6 +157,10 @@ function startQuestion(session, { system, tools, question, model, effort }) {
         continue;
       }
       if (message.type === 'system' && message.session_id) session.claudeSessionId = message.session_id;
+      if (message.type === 'system' && message.subtype === 'init' && message.apiKeySource && message.apiKeySource !== 'none') {
+        console.error(`[bridge] claude is using an API key (${message.apiKeySource}), not the subscription: stopping`);
+        proc.kill();
+      }
       if (message.type === 'assistant' && process.env.BRIDGE_DEBUG) {
         console.log('[stream]', message.message?.id?.slice(-6), (message.message?.content ?? []).map((b) => b.type).join(','), 'stop', message.message?.stop_reason, 'usage', JSON.stringify(message.message?.usage?.output_tokens));
       }

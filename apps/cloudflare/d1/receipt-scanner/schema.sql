@@ -121,12 +121,14 @@ CREATE TABLE IF NOT EXISTS assistant_usage (
 
 CREATE INDEX IF NOT EXISTS idx_assistant_usage_expires ON assistant_usage (expires_at);
 
--- Questions charged in the last two days: a question is charged once, on its
--- first successful step, and `steps` caps how many model steps it may take.
+-- Questions charged in the last two days: a question takes its credit once, on
+-- its first step (given back if that step fails), and `steps` caps how many
+-- model steps it may take. `grant_id` is the grant it was charged to, if any.
 CREATE TABLE IF NOT EXISTS assistant_questions (
   app_user_id TEXT    NOT NULL,
   question_id TEXT    NOT NULL,
   charged_to  TEXT    NOT NULL CHECK (charged_to IN ('allowance', 'grant')),
+  grant_id    TEXT,
   steps       INTEGER NOT NULL DEFAULT 1,
   created_at  INTEGER NOT NULL,
   expires_at  INTEGER NOT NULL,

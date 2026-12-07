@@ -9,9 +9,10 @@
 //   be grants (source 'purchase', reference = the store transaction, unique so
 //   a purchase is never granted twice); support can grant them by hand today.
 //
-// A question is charged on its first successful step, once
-// (assistant_questions remembers it, which also caps its steps), so a retry or
-// a failed answer never costs a credit. Tables: apps/cloudflare/d1/receipt-scanner/schema.sql.
+// A question takes its credit on its first step, once (assistant_questions
+// remembers it, which also caps its steps). A step that fails gives back what
+// it took, and the app retries a failed question under the same id, so a
+// question that never gets an answer costs nothing. Tables: apps/cloudflare/d1/receipt-scanner/schema.sql.
 
 import type { Env } from '../index';
 import { type Interval, toInterval, windowEnd, windowStart } from '../interval';
@@ -53,7 +54,8 @@ function interval(env: Env): Interval {
 }
 
 function planAllowance(env: Env, isPro: boolean): number {
-  const raw = Number(isPro ? env.ASSISTANT_PRO_CREDITS : env.ASSISTANT_FREE_CREDITS);
+  const setting = (isPro ? env.ASSISTANT_PRO_CREDITS : env.ASSISTANT_FREE_CREDITS)?.trim();
+  const raw = setting ? Number(setting) : NaN;
   return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : isPro ? DEFAULT_PRO : DEFAULT_FREE;
 }
 
@@ -99,62 +101,173 @@ export async function readCredits(
   };
 }
 
+/** What a step may do: run (and whether it just took this question's credit), or why not. */
+export type StepClaim =
+  | {
+      ok: true;
+      /** This step's number within its question (1 = the first). */
+      step: number;
+      credits: CreditsState;
+      /** Set when this step took the question's credit; a failed step gives it back. */
+      charged?: { to: 'allowance' } | { to: 'grant'; grantId: string };
+    }
+  | { ok: false; reason: 'no_credits' | 'too_many_steps'; credits: CreditsState };
+
 /**
- * Charges a new question one credit, from the allowance while it lasts and
- * then from the grant that expires first. Returns the credits after, or null
- * when this question was already charged (a concurrent retry got there first).
+ * Claims one model step of a question, before the model is called. The first
+ * step of a new question takes its credit, from the allowance while it lasts
+ * and then from the grant that expires first; later steps only count. Every
+ * write is one atomic statement guarded by its limit, so requests sent at once
+ * can never spend more than the user has. When the step then fails,
+ * `releaseStep` gives back what it took, so a question that never answered
+ * costs nothing and a retry of the same question id is free.
  */
-export async function chargeQuestion(
+export async function claimStep(
+  env: Env,
+  appUserId: string,
+  isPro: boolean,
+  questionId: string,
+  maxSteps: number,
+  now: Date,
+): Promise<StepClaim> {
+  const { credits, question } = await readCredits(env, appUserId, isPro, now, questionId);
+  if (question.charged) return countStep(env, appUserId, questionId, maxSteps, credits);
+  if (credits.remaining <= 0) return { ok: false, reason: 'no_credits', credits };
+
+  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+  const nowMs = now.getTime();
+  const period = interval(env);
+  let after: CreditsState;
+  let charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>;
+  const usage = await db
+    .prepare(
+      `INSERT INTO assistant_usage (app_user_id, interval_unit, window_start, count, expires_at)
+       SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
+       ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + 1
+         WHERE count < ?5
+       RETURNING count`,
+    )
+    .bind(appUserId, period.unit, windowStart(period, now), windowEnd(period, now), credits.limit)
+    .first<{ count: number }>();
+  if (usage) {
+    charged = { to: 'allowance' };
+    after = { ...credits, used: usage.count, remaining: Math.max(0, credits.limit - usage.count) + credits.extra };
+  } else {
+    const grant = await db
+      .prepare(
+        `UPDATE assistant_credit_grants SET remaining = remaining - 1
+          WHERE remaining > 0
+            AND id = (SELECT id FROM assistant_credit_grants
+                       WHERE app_user_id = ?1 AND remaining > 0
+                         AND (expires_at IS NULL OR expires_at > ?2)
+                       ORDER BY expires_at IS NULL, expires_at, created_at LIMIT 1)
+          RETURNING id`,
+      )
+      .bind(appUserId, nowMs)
+      .first<{ id: string }>();
+    if (!grant) {
+      return { ok: false, reason: 'no_credits', credits: { ...credits, used: credits.limit, extra: 0, remaining: 0 } };
+    }
+    charged = { to: 'grant', grantId: grant.id };
+    const extra = Math.max(0, credits.extra - 1);
+    after = { ...credits, used: Math.max(credits.used, credits.limit), extra, remaining: extra };
+  }
+
+  const inserted = await db
+    .prepare(
+      `INSERT INTO assistant_questions (app_user_id, question_id, charged_to, grant_id, steps, created_at, expires_at)
+       VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6)
+       ON CONFLICT(app_user_id, question_id) DO NOTHING`,
+    )
+    .bind(
+      appUserId,
+      questionId,
+      charged.to,
+      charged.to === 'grant' ? charged.grantId : null,
+      nowMs,
+      nowMs + QUESTION_TTL_MS,
+    )
+    .run();
+  if (!inserted.meta.changes) {
+    // Another request charged this question first: give this credit back.
+    await refund(env, appUserId, charged, now);
+    return countStep(env, appUserId, questionId, maxSteps, credits);
+  }
+  return { ok: true, step: 1, credits: after, charged };
+}
+
+async function countStep(
   env: Env,
   appUserId: string,
   questionId: string,
+  maxSteps: number,
   credits: CreditsState,
-  now: Date,
-): Promise<CreditsState | null> {
-  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
-  const nowMs = now.getTime();
-  const fromAllowance = credits.used < credits.limit;
-  const inserted = await db
-    .prepare(
-      `INSERT INTO assistant_questions (app_user_id, question_id, charged_to, steps, created_at, expires_at)
-       VALUES (?1, ?2, ?3, 1, ?4, ?5)
-       ON CONFLICT(app_user_id, question_id) DO NOTHING`,
-    )
-    .bind(appUserId, questionId, fromAllowance ? 'allowance' : 'grant', nowMs, nowMs + QUESTION_TTL_MS)
-    .run();
-  if (!inserted.meta.changes) return null;
-  if (fromAllowance) {
-    const period = interval(env);
-    await db
-      .prepare(
-        `INSERT INTO assistant_usage (app_user_id, interval_unit, window_start, count, expires_at)
-         VALUES (?1, ?2, ?3, 1, ?4)
-         ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + 1`,
-      )
-      .bind(appUserId, period.unit, windowStart(period, now), windowEnd(period, now))
-      .run();
-    return { ...credits, used: credits.used + 1, remaining: Math.max(0, credits.remaining - 1) };
-  }
-  await db
-    .prepare(
-      `UPDATE assistant_credit_grants SET remaining = remaining - 1
-        WHERE id = (SELECT id FROM assistant_credit_grants
-                     WHERE app_user_id = ?1 AND remaining > 0
-                       AND (expires_at IS NULL OR expires_at > ?2)
-                     ORDER BY expires_at IS NULL, expires_at, created_at LIMIT 1)`,
-    )
-    .bind(appUserId, nowMs)
-    .run();
-  return { ...credits, extra: Math.max(0, credits.extra - 1), remaining: Math.max(0, credits.remaining - 1) };
+): Promise<StepClaim> {
+  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+    `UPDATE assistant_questions SET steps = steps + 1
+      WHERE app_user_id = ?1 AND question_id = ?2 AND steps < ?3
+      RETURNING steps`,
+  )
+    .bind(appUserId, questionId, maxSteps)
+    .first<{ steps: number }>();
+  return row ? { ok: true, step: row.steps, credits } : { ok: false, reason: 'too_many_steps', credits };
 }
 
-/** Counts one more step of a question already charged. */
-export function countStep(env: Env, appUserId: string, questionId: string) {
-  return env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
-    'UPDATE assistant_questions SET steps = steps + 1 WHERE app_user_id = ?1 AND question_id = ?2',
-  )
+async function refund(
+  env: Env,
+  appUserId: string,
+  charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>,
+  now: Date,
+) {
+  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+  if (charged.to === 'grant') {
+    await db
+      .prepare('UPDATE assistant_credit_grants SET remaining = MIN(credits, remaining + 1) WHERE id = ?1')
+      .bind(charged.grantId)
+      .run();
+    return;
+  }
+  const period = interval(env);
+  await db
+    .prepare(
+      `UPDATE assistant_usage SET count = count - 1
+        WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3 AND count > 0`,
+    )
+    .bind(appUserId, period.unit, windowStart(period, now))
+    .run();
+}
+
+/**
+ * Gives back what a failed step claimed: its credit when it was the
+ * question's first step (and forgets the question), or else its step.
+ */
+export async function releaseStep(
+  env: Env,
+  appUserId: string,
+  questionId: string,
+  claim: Extract<StepClaim, { ok: true }>,
+  now: Date,
+): Promise<CreditsState> {
+  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+  if (!claim.charged) {
+    await db
+      .prepare(
+        `UPDATE assistant_questions SET steps = steps - 1
+          WHERE app_user_id = ?1 AND question_id = ?2 AND steps > 1`,
+      )
+      .bind(appUserId, questionId)
+      .run();
+    return claim.credits;
+  }
+  await db
+    .prepare('DELETE FROM assistant_questions WHERE app_user_id = ?1 AND question_id = ?2')
     .bind(appUserId, questionId)
     .run();
+  await refund(env, appUserId, claim.charged, now);
+  const { credits } = claim;
+  return claim.charged.to === 'allowance'
+    ? { ...credits, used: Math.max(0, credits.used - 1), remaining: credits.remaining + 1 }
+    : { ...credits, extra: credits.extra + 1, remaining: credits.remaining + 1 };
 }
 
 /**

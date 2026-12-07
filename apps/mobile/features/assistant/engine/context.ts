@@ -103,6 +103,8 @@ export function buildContextBlock(data: AssistantData, options: ContextOptions):
   }
   const recurring = data.recurringRules.filter((r) => !r.deletedAt && r.isActive).length;
   if (recurring) lines.push(`Recurring entries: ${recurring} active.`);
-  if (options.screen?.description) lines.push(`Opened from: ${options.screen.description}.`);
+  if (options.screen?.description) {
+    lines.push(`Opened from: ${options.screen.description.replace(/\.$/, '')}.`);
+  }
   return `<context>\n${lines.join('\n')}\n</context>`;
 }

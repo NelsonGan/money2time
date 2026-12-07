@@ -1,3 +1,5 @@
+import { AssistantConversation } from '~/features/assistant/agent/loop';
+import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
 import { parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '~/features/assistant/engine/context';
@@ -77,6 +79,36 @@ describe('assistant tools', () => {
     }
   });
 
+  it('keeps net worth whole when only some account types are listed', () => {
+    const all = run('get_accounts');
+    const cards = run('get_accounts', { types: ['credit'] });
+    expect(cards.rows.every((row) => row.type === 'credit')).toBe(true);
+    expect(cards.meta.net_worth).toBe(all.meta.net_worth);
+  });
+
+  it('never adds recurring income to the bills total', () => {
+    const bills = run('get_recurring', { type: 'expense' });
+    const income = run('get_recurring', { type: 'income' });
+    const both = run('get_recurring', { type: 'all' });
+    expect(both.meta.per_month_total).toBe(bills.meta.per_month_total);
+    expect(both.meta.income_per_month_total).toBe(income.meta.per_month_total);
+  });
+
+  it('compares months given as plain strings', () => {
+    const fromStrings = run('compare', { period: '2026-11', baseline: '2026-10' });
+    const fromRanges = run('compare', {
+      period: { from: '2026-11', to: '2026-11' },
+      baseline: { from: '2026-10', to: '2026-10' },
+    });
+    expect(fromStrings.meta).toEqual(fromRanges.meta);
+  });
+
+  it('answers a call with broken arguments with an error, not the defaults', () => {
+    expect(
+      isToolError(runAssistantTool(data, 'summarize', { _invalid_arguments: true }, 'r1')),
+    ).toBe(true);
+  });
+
   it('starts a conversation with a short context block', () => {
     const block = buildContextBlock(data, {
       language: 'English',
@@ -106,6 +138,11 @@ describe('parseAnswer', () => {
     expect(answer.followups).toEqual(['And October?', 'Biggest meals?']);
   });
 
+  it('draws HTML bold as bold and drops other tags', () => {
+    const { parts } = parseAnswer('Spending is <b>RM3,676</b> so far.<br>');
+    expect(parts).toEqual([{ kind: 'text', text: 'Spending is **RM3,676** so far.' }]);
+  });
+
   it('reads a chart written with its type as the fence language', () => {
     const answer = parseAnswer('```stats\n{"items":[{"label":"Nov","value":12}]}\n```');
     expect(answer.parts[0]).toMatchObject({ kind: 'chart', spec: { type: 'stats' } });
@@ -122,5 +159,56 @@ describe('parseAnswer', () => {
       breakdown.rows.length > 8 ? 'bar' : 'donut',
     );
     expect(resolveChart({ type: 'line', ref: 'r1' }, breakdown)).toBe('table');
+  });
+});
+
+describe('AssistantConversation', () => {
+  function scripted() {
+    const requests: StepRequest[] = [];
+    let n = 0;
+    const transport = async (request: StepRequest): Promise<StepResponse> => {
+      requests.push(JSON.parse(JSON.stringify(request)));
+      n++;
+      // Odd steps call a tool (with reasoning), even steps answer.
+      return n % 2
+        ? {
+            content: [
+              { type: 'reasoning', details: [{ n }], source: 'anthropic' },
+              { type: 'tool_use', id: `t${n}`, name: 'summarize', input: {} },
+            ],
+            stopReason: 'tool_use',
+          }
+        : { content: [{ type: 'text', text: `Answer ${n}` }], stopReason: 'end_turn' };
+    };
+    return { requests, chat: new AssistantConversation(transport, () => data) };
+  }
+
+  it('sends earlier questions exactly as before, so they read from the cache', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('First?', { context: '<context>x</context>' });
+    await chat.ask('Second?');
+    const firstAnswerStep = requests[1].messages;
+    const nextQuestion = requests[2].messages;
+    expect(nextQuestion.slice(0, firstAnswerStep.length)).toEqual(firstAnswerStep);
+  });
+
+  it('cuts the history in one jump and keeps the context in front', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Q1', { context: '<context>x</context>' });
+    for (let i = 2; i <= 7; i++) await chat.ask(`Q${i}`);
+    const last = requests.at(-1)!.messages;
+    const first = last[0];
+    expect(first.role).toBe('user');
+    expect(first.content[0]).toEqual({ type: 'text', text: '<context>x</context>' });
+    expect(JSON.stringify(last)).not.toContain('Q1"');
+    expect(JSON.stringify(last)).toContain('Q5');
+  });
+
+  it('keeps the question id it is given, for a free retry', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Again?', { questionId: 'question-123' });
+    expect(new Set(requests.map((request) => request.questionId))).toEqual(
+      new Set(['question-123']),
+    );
   });
 });
