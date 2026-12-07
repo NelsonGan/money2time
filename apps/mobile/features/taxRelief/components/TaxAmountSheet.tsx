@@ -1,12 +1,27 @@
+import { Image } from 'expo-image';
+import { Camera, CircleCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, TextInput, type TextInputInstance, View } from 'react-native';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FatButton, Text } from '~/components/ui';
+import { CategoryEmoji, FatButton, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
+import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
+import { triggerHaptic } from '~/services/haptics';
+import type { ReceiptSource } from '~/services/receiptPicker';
+import { deleteReceiptImage, getReceiptUri, isPdfReceipt } from '~/services/userAssets';
 
+import { useReceiptPrompt } from '../hooks/useSnapReceipt';
 import { parseTaxAmount } from '../lib/format';
 
 interface TaxAmountSheetProps {
@@ -14,48 +29,113 @@ interface TaxAmountSheetProps {
   currency: string;
   /** Asks for a description too: an amount typed in, not part of an entry. */
   withLabel: boolean;
+  /** Asks for a receipt photo too: a typed-in amount on a line that needs receipts. */
+  withReceipt?: boolean;
   descriptionPlaceholder?: string;
   initialAmount?: number | null;
   initialLabel?: string | null;
+  initialReceiptUri?: string | null;
   onClose: () => void;
-  onSave: (amount: number, label: string) => void;
+  /** `receiptUri`: the photo to keep (null for none); the caller deletes a replaced one. */
+  onSave: (amount: number, label: string, receiptUri: string | null) => void;
 }
 
-/** Types in an amount claimed (and, for a typed-in claim, what it is). */
+/**
+ * Types in an amount claimed (and, for a typed-in claim, what it is and, on a
+ * line that needs receipts, its receipt photo).
+ */
 export function TaxAmountSheet({
   visible,
   currency,
   withLabel,
+  withReceipt = false,
   descriptionPlaceholder,
   initialAmount,
   initialLabel,
+  initialReceiptUri,
   onClose,
   onSave,
 }: TaxAmountSheetProps) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const askForReceipt = useReceiptPrompt();
   const [amountText, setAmountText] = useState('');
   const [label, setLabel] = useState('');
+  const [receiptUri, setReceiptUri] = useState<string | null>(null);
+  // Photos taken in this sheet and not yet saved with a claim: dropped on close.
+  const pickedRef = useRef<string[]>([]);
+  // Where the last pick came from, for the analytics event sent on save.
+  const sourceRef = useRef<ReceiptSource>('camera');
   const amountInputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
     if (!visible) return;
     setAmountText(initialAmount != null ? String(initialAmount) : '');
     setLabel(initialLabel ?? '');
-  }, [initialAmount, initialLabel, visible]);
+    setReceiptUri(initialReceiptUri ?? null);
+    pickedRef.current = [];
+  }, [initialAmount, initialLabel, initialReceiptUri, visible]);
 
   const parsed = parseTaxAmount(amountText);
   const valid = parsed > 0 && (!withLabel || !!label.trim());
+  const keptReceipt = withReceipt ? receiptUri : (initialReceiptUri ?? null);
+
+  const dropPicked = (keep: string | null) => {
+    for (const path of pickedRef.current) if (path !== keep) deleteReceiptImage(path);
+    pickedRef.current = [];
+  };
+
+  const close = () => {
+    dropPicked(null);
+    onClose();
+  };
 
   const save = () => {
     if (!valid) return;
-    onSave(Math.round(parsed * 100) / 100, label.trim());
+    dropPicked(keptReceipt);
+    // Counted once it is kept with the claim, not when picked: closing the
+    // sheet drops a pick.
+    if (withReceipt && keptReceipt && keptReceipt !== (initialReceiptUri ?? null)) {
+      void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, {
+        source: sourceRef.current,
+        target: 'amount',
+      });
+    }
+    onSave(Math.round(parsed * 100) / 100, label.trim(), keptReceipt);
   };
+
+  const pickReceipt = () =>
+    askForReceipt({
+      title: I18n.t('transactions.editor.receipt.label'),
+      // Swapping the one this claim holds (or a pick not saved yet) adds none.
+      replacing: !!receiptUri || !!initialReceiptUri,
+      onSaved: (path, source) => {
+        pickedRef.current.push(path);
+        sourceRef.current = source;
+        setReceiptUri(path);
+      },
+      onBlocked: close,
+    });
+
+  const openReceiptActions = () => {
+    void triggerHaptic('selection');
+    Alert.alert(I18n.t('transactions.editor.receipt.label'), undefined, [
+      { text: I18n.t('transactions.editor.receipt.replace'), onPress: pickReceipt },
+      {
+        text: I18n.t('transactions.editor.receipt.remove'),
+        style: 'destructive',
+        onPress: () => setReceiptUri(null),
+      },
+      { text: I18n.t('common.cancel'), style: 'cancel' },
+    ]);
+  };
+
+  const receiptFileUri = receiptUri ? getReceiptUri(receiptUri) : null;
 
   return (
     <BottomSheetModal
       visible={visible}
-      onClose={onClose}
+      onClose={close}
       avoidKeyboard
       maxHeight="92%"
       style={{ paddingBottom: Math.max(insets.bottom, 16) + 4 }}
@@ -113,6 +193,52 @@ export function TaxAmountSheet({
               })}
             />
           </View>
+          {withReceipt ? (
+            <View className="gap-1.5">
+              <Text variant="caption" tone="muted">
+                {I18n.t('transactions.editor.receipt.label')}
+              </Text>
+              {receiptUri ? (
+                <Pressable
+                  onPress={openReceiptActions}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('transactions.editor.receipt.label')}
+                  className="flex-row items-center gap-3 rounded-2xl border border-border/40 bg-card p-2 active:opacity-70"
+                >
+                  {receiptFileUri && isPdfReceipt(receiptFileUri) ? (
+                    <View className="h-12 w-12 items-center justify-center rounded-xl bg-secondary/60">
+                      <CategoryEmoji icon="document" size={32} />
+                    </View>
+                  ) : receiptFileUri ? (
+                    <Image
+                      source={{ uri: receiptFileUri }}
+                      style={{ width: 48, height: 48, borderRadius: 12 }}
+                      contentFit="cover"
+                      {...REPLAY_PRIVATE}
+                    />
+                  ) : null}
+                  <CircleCheck size={16} color={themeColors.success} />
+                  <Text variant="body" tone="success" className="flex-1">
+                    {I18n.t('tax_relief.receipt')}
+                  </Text>
+                  <Text variant="caption" tone="primary" className="pr-2 font-semibold">
+                    {I18n.t('transactions.editor.receipt.replace')}
+                  </Text>
+                </Pressable>
+              ) : (
+                <Pressable
+                  onPress={pickReceipt}
+                  accessibilityRole="button"
+                  className="flex-row items-center justify-center gap-2 rounded-2xl border border-dashed border-border/60 bg-card px-4 py-3 active:opacity-70"
+                >
+                  <Camera size={18} color={themeColors.primary} />
+                  <Text variant="bodyStrong" tone="primary">
+                    {I18n.t('tax_relief.snap_receipt')}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+          ) : null}
           <FatButton
             label={I18n.t('common.save')}
             onPress={save}

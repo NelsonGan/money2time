@@ -49,6 +49,7 @@ export function toTaxClaim(row: TaxClaimRow): TaxClaim {
     label: row.label ?? null,
     date: row.date ?? null,
     note: row.note ?? null,
+    receiptUri: row.receiptUri ?? null,
     createdAt: row.createdAt,
   };
 }
@@ -67,6 +68,7 @@ export interface ManualTaxClaimInput {
   label: string;
   date?: string | null;
   note?: string | null;
+  receiptUri?: string | null;
 }
 
 function inTransaction(work: () => void) {
@@ -231,6 +233,7 @@ class TaxReliefRepository {
             label: null,
             date: null,
             note: null,
+            receiptUri: null,
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
@@ -254,6 +257,7 @@ class TaxReliefRepository {
         label: input.label,
         date: input.date ?? null,
         note: input.note ?? null,
+        receiptUri: input.receiptUri ?? null,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,
@@ -270,6 +274,7 @@ class TaxReliefRepository {
       label?: string | null;
       date?: string | null;
       note?: string | null;
+      receiptUri?: string | null;
     },
   ) {
     getDb()

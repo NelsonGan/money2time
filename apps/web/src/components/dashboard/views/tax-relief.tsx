@@ -494,7 +494,7 @@ function LineClaims({
                       <span className="text-[12.5px] font-semibold text-foreground-muted">{t("notConverted", { currency })}</span>
                     )}
                   </span>
-                  {tx && claim.needsReceipt ? (
+                  {claim.needsReceipt ? (
                     claim.hasReceipt ? (
                       <Pill tone="good">
                         <span aria-hidden="true">✓</span>

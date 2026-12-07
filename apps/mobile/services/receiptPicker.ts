@@ -1,3 +1,5 @@
+import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 
@@ -5,6 +7,12 @@ import { I18n } from '~/lib/i18n';
 import { withReportedOverlay } from '~/services/overlayPresence';
 import { downscaleReceiptForStorage } from '~/services/receiptImage';
 import { saveReceiptImage } from '~/services/userAssets';
+
+/** Where a receipt comes from: the camera, the photo library, or a file (a PDF or an image). */
+export type ReceiptSource = 'camera' | 'library' | 'file';
+
+/** Cloud Sync stores files up to 15 MB (the cloud-sync Worker's `MAX_BYTES`). */
+const MAX_RECEIPT_FILE_BYTES = 15 * 1024 * 1024;
 
 /**
  * Outcome of a receipt pick. Callers that offer an automatic camera→library
@@ -58,9 +66,8 @@ async function ensurePickerPermission(source: 'camera' | 'library'): Promise<boo
  * Shared by the transaction editor, the Receipts page, and the scan flow so the
  * permission + picker + save flow lives in one place.
  */
-export async function pickAndSaveReceiptImage(
-  source: 'camera' | 'library',
-): Promise<PickReceiptResult> {
+export async function pickAndSaveReceiptImage(source: ReceiptSource): Promise<PickReceiptResult> {
+  if (source === 'file') return pickAndSaveReceiptFile();
   try {
     if (!(await ensurePickerPermission(source))) return { status: 'denied' };
     const result =
@@ -111,6 +118,42 @@ export async function pickReceiptAssets(limit: number): Promise<PickReceiptAsset
         .slice(0, limit)
         .map((asset) => ({ uri: asset.uri, width: asset.width, height: asset.height })),
     };
+  } catch {
+    Alert.alert(I18n.t('accounts.logo.upload_failed'));
+    return { status: 'failed' };
+  }
+}
+
+/**
+ * Opens the system file picker for a receipt kept as a file: a PDF (an
+ * e-invoice, a hospital bill) is stored as it is, an image like a photo pick.
+ * Same results as {@link pickAndSaveReceiptImage}; no permission is needed.
+ */
+async function pickAndSaveReceiptFile(): Promise<PickReceiptResult> {
+  try {
+    const result = await withReportedOverlay(() =>
+      DocumentPicker.getDocumentAsync({
+        type: ['application/pdf', 'image/*'],
+        copyToCacheDirectory: true,
+        multiple: false,
+      }),
+    );
+    const asset = result.canceled ? null : result.assets?.[0];
+    if (!asset) return { status: 'cancelled' };
+    const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(asset.name ?? '');
+    if (!pdf) {
+      return {
+        status: 'saved',
+        path: await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }),
+      };
+    }
+    // Some file providers report no size: read the copy's own.
+    const size = asset.size ?? new File(asset.uri).size;
+    if (size > MAX_RECEIPT_FILE_BYTES) {
+      Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
+      return { status: 'failed' };
+    }
+    return { status: 'saved', path: saveReceiptImage(asset.uri, true) };
   } catch {
     Alert.alert(I18n.t('accounts.logo.upload_failed'));
     return { status: 'failed' };

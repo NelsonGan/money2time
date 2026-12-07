@@ -809,6 +809,8 @@ export const taxClaimsTable = sqliteTable('tax_claims', {
   label: text('label'),
   date: text('date'),
   note: text('note'),
+  // A typed-in amount's receipt photo (`receipts/x.jpg`); an entry's stays on the entry.
+  receiptUri: text('receipt_uri'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   deletedAt: text('deleted_at'),

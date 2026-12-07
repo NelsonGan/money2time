@@ -33,5 +33,7 @@ export interface TaxClaim {
   /** A typed-in amount's date (YYYY-MM-DD). */
   date: string | null;
   note: string | null;
+  /** A typed-in amount's receipt photo (`receipts/x.jpg`); an entry's is on the entry. */
+  receiptUri: string | null;
   createdAt: string;
 }

@@ -4,11 +4,12 @@ import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { Text, TimeValueInline } from '~/components/ui';
+import { CategoryEmoji, Text, TimeValueInline } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { usePressScale } from '~/hooks/usePressScale';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { isPdfReceipt } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
 import { formatShortDate } from '~/utils/formatters';
 
@@ -75,8 +76,16 @@ export const ReceiptCard = memo(function ReceiptCardImpl({
         style={[animatedStyle, { aspectRatio: 3 / 4 }]}
         className="overflow-hidden rounded-2xl border border-border/40 shadow-soft"
       >
-        {/* Receipt image, or a placeholder when the file is missing. */}
-        {effectiveReceiptFileUri ? (
+        {/* Receipt image, a document tile for a PDF, or a placeholder when the
+            file is missing. */}
+        {effectiveReceiptFileUri && isPdfReceipt(effectiveReceiptFileUri) ? (
+          <View className="flex-1 items-center justify-center gap-1 bg-secondary pb-10">
+            <CategoryEmoji icon="document" size={56} />
+            <Text variant="label" tone="muted">
+              PDF
+            </Text>
+          </View>
+        ) : effectiveReceiptFileUri ? (
           <Image
             {...REPLAY_PRIVATE}
             source={{ uri: effectiveReceiptFileUri }}

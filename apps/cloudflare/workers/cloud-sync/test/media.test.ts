@@ -4,7 +4,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
 import type { Env } from '../src/env.ts';
-import { deleteAllMedia, existingMedia, getMedia, putMedia, userSpace } from '../src/media.ts';
+import {
+  contentTypeFor,
+  deleteAllMedia,
+  existingMedia,
+  getMedia,
+  putMedia,
+  userSpace,
+} from '../src/media.ts';
 
 // The error R2 threw in production on 2026-11-06 (PostHog 01a1ae5f, 01a1ae9d).
 const R2_INTERNAL = 'We encountered an internal error. Please try again. (10001)';
@@ -235,4 +242,12 @@ test('bundled logo and card-design folders return 404 without touching R2', asyn
   const putUnknown = await putMedia(env, space, 'malaysia/maybank.jpg', upload());
   assert.equal(putUnknown.status, 400);
   assert.equal(r2.calls.put, 0);
+});
+
+test('a PDF is stored as a receipt only, and served as a PDF', () => {
+  assert.equal(contentTypeFor('receipts/a1.pdf'), 'application/pdf');
+  assert.equal(contentTypeFor('receipts/a1.jpg'), 'image/jpeg');
+  // Every other folder holds images: a PDF there is refused.
+  assert.equal(contentTypeFor('album-covers/a1.pdf'), null);
+  assert.equal(contentTypeFor('avatars/a1.pdf'), null);
 });

@@ -105,6 +105,30 @@ describe('tax relief storage', () => {
     expect(live.n).toBe(0);
   });
 
+  it('keeps a typed-in amount’s receipt photo on the claim (migration 104)', () => {
+    const id = newProfile();
+    const withPhoto = taxReliefRepository.addManualClaim(id, {
+      reliefKey: 'medical_serious',
+      amount: 850,
+      label: 'Clinic bill',
+      receiptUri: 'receipts/clinic.jpg',
+    });
+    const without = taxReliefRepository.addManualClaim(id, {
+      reliefKey: 'lifestyle',
+      amount: 120,
+      label: 'Gym',
+    });
+    const claim = (claimId: string) =>
+      taxReliefRepository.listClaims().find((entry) => entry.id === claimId);
+    expect(claim(withPhoto)?.receiptUri).toBe('receipts/clinic.jpg');
+    expect(claim(without)?.receiptUri).toBeNull();
+
+    taxReliefRepository.updateClaim(without, { receiptUri: 'receipts/gym.jpg' });
+    expect(claim(without)?.receiptUri).toBe('receipts/gym.jpg');
+    taxReliefRepository.updateClaim(withPhoto, { receiptUri: null });
+    expect(claim(withPhoto)?.receiptUri).toBeNull();
+  });
+
   it('shows only the open ledger’s profiles', () => {
     newProfile();
     setActiveLedgerId('work');
