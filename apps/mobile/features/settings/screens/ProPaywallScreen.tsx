@@ -53,6 +53,7 @@ import {
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatPackage,
+  trackRevenueCatPaywallImpression,
 } from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
@@ -60,6 +61,9 @@ import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
+
+/** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
+const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
 
 interface ProPaywallScreenProps {
   onClose: () => void;
@@ -881,6 +885,23 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
   useEffect(() => {
     void loadPlans();
   }, [loadPlans]);
+
+  // RevenueCat counts a paywall viewer only from an impression (its price
+  // experiments filter on it): one a visit, once this customer's status is
+  // settled and the face on screen shows the offering's prices — the plans,
+  // or a subscriber's Lifetime upgrade. "You're all set" shows none. A send
+  // that could not go out (offering not loaded yet) retries when it changes.
+  const showsOfferingPrices =
+    isStatusKnown && !!offering?.packages.length && (!isPro || canOfferLifetimeUpgrade);
+  const shownOfferingId = showsOfferingPrices ? (offering?.identifier ?? null) : null;
+  const revenueCatImpressionSentRef = useRef(false);
+  useEffect(() => {
+    if (!shownOfferingId || revenueCatImpressionSentRef.current) return;
+    revenueCatImpressionSentRef.current = true;
+    void trackRevenueCatPaywallImpression(REVENUECAT_PAYWALL_ID, shownOfferingId).then((sent) => {
+      if (!sent) revenueCatImpressionSentRef.current = false;
+    });
+  }, [shownOfferingId, offering]);
 
   useEffect(() => {
     let cancelled = false;

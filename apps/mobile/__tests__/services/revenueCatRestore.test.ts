@@ -26,6 +26,7 @@ jest.mock('react-native-purchases', () => ({
     getOfferings: jest.fn(),
     purchasePackage: jest.fn(),
     restorePurchases: jest.fn(),
+    trackCustomPaywallImpression: jest.fn(async () => {}),
     syncPurchasesForResult: jest.fn(),
     checkTrialOrIntroductoryPriceEligibility: jest.fn(),
     setFirebaseAppInstanceID: jest.fn(),
@@ -1400,5 +1401,117 @@ describe('native Pro offering trials', () => {
     });
 
     expect((await service.fetchRevenueCatOfferings())?.packages[0]?.freeTrial).toBeNull();
+  });
+});
+
+describe('RevenueCat paywall impressions', () => {
+  const pro = {
+    identifier: 'pro_v2',
+    availablePackages: [
+      {
+        identifier: '$rc_annual',
+        packageType: 'ANNUAL',
+        product: {
+          identifier: 'm2t_pro_annual_v2',
+          priceString: 'RM99.90',
+          pricePerMonthString: 'RM8.33',
+          price: 99.9,
+          currencyCode: 'MYR',
+          subscriptionPeriod: 'P1Y',
+          introPrice: null,
+          defaultOption: null,
+        },
+      },
+    ],
+  };
+  const track = (service: ReturnType<typeof setup>['service'], offering = 'pro_v2') =>
+    service.trackRevenueCatPaywallImpression('m2t_pro_paywall', offering);
+
+  it('names the offering on screen, experiment context included', async () => {
+    const { sdk, service } = setup();
+    sdk.trackCustomPaywallImpression.mockClear();
+    sdk.getOfferings.mockResolvedValue({ current: pro, all: { pro_v2: pro } });
+
+    await service.fetchRevenueCatOfferings();
+
+    await expect(track(service)).resolves.toBe(true);
+    expect(sdk.trackCustomPaywallImpression).toHaveBeenCalledWith({
+      paywallId: 'm2t_pro_paywall',
+      offering: pro,
+    });
+  });
+
+  it('sends nothing for an offering that never loaded from the store', async () => {
+    const { sdk, service } = setup();
+    sdk.trackCustomPaywallImpression.mockClear();
+
+    await expect(track(service)).resolves.toBe(false);
+
+    sdk.getOfferings.mockResolvedValue({ current: pro, all: {} });
+    await service.fetchRevenueCatOfferings();
+
+    // The DEV mock (or any other offering) is not what loaded.
+    await expect(track(service, 'dev-mock')).resolves.toBe(false);
+    expect(sdk.trackCustomPaywallImpression).not.toHaveBeenCalled();
+  });
+
+  it('still names the shown offering after a later load fails', async () => {
+    const { sdk, service } = setup();
+    sdk.trackCustomPaywallImpression.mockClear();
+    sdk.getOfferings.mockResolvedValue({ current: pro, all: {} });
+    await service.fetchRevenueCatOfferings();
+    sdk.getOfferings.mockRejectedValue(new Error('offline'));
+    await service.fetchRevenueCatOfferings();
+
+    await expect(track(service)).resolves.toBe(true);
+    expect(sdk.trackCustomPaywallImpression).toHaveBeenCalledWith(
+      expect.objectContaining({ offering: pro }),
+    );
+  });
+
+  it('drops an offering loaded for a different customer', async () => {
+    const { sdk, service } = setup();
+    sdk.trackCustomPaywallImpression.mockClear();
+    sdk.getOfferings.mockResolvedValue({ current: pro, all: {} });
+    await service.fetchRevenueCatOfferings();
+
+    service.setRevenueCatAppUserId('m2t_other_account');
+
+    await expect(track(service)).resolves.toBe(false);
+    expect(sdk.trackCustomPaywallImpression).not.toHaveBeenCalled();
+  });
+
+  it('keeps nothing when the customer changes while offerings load', async () => {
+    const { sdk, service } = setup();
+    sdk.trackCustomPaywallImpression.mockClear();
+    sdk.logIn.mockResolvedValue({});
+    // Configure as the first customer.
+    sdk.getOfferings.mockResolvedValue({ current: null, all: {} });
+    await service.fetchRevenueCatOfferings();
+
+    let resolveOfferings: (value: unknown) => void = () => {};
+    sdk.getOfferings.mockImplementationOnce(
+      () => new Promise((resolve) => (resolveOfferings = resolve)),
+    );
+    const loading = service.fetchRevenueCatOfferings();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Another login finishes while the first customer's offerings are in flight.
+    sdk.getOfferings.mockResolvedValue({ current: null, all: {} });
+    service.setRevenueCatAppUserId('m2t_other_account');
+    await service.fetchRevenueCatOfferings();
+    resolveOfferings({ current: pro, all: {} });
+    await loading;
+
+    await expect(track(service)).resolves.toBe(false);
+    expect(sdk.trackCustomPaywallImpression).not.toHaveBeenCalled();
+  });
+
+  it('never throws when the native build lacks the method', async () => {
+    const { sdk, service } = setup();
+    sdk.getOfferings.mockResolvedValue({ current: pro, all: {} });
+    await service.fetchRevenueCatOfferings();
+    sdk.trackCustomPaywallImpression.mockRejectedValueOnce(new TypeError('not a function'));
+
+    await expect(track(service)).resolves.toBe(false);
   });
 });
