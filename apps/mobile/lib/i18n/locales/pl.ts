@@ -211,7 +211,7 @@ const pl = {
       title: 'Udostępnione albumy to teraz Grupy',
       groups: {
         title: 'Udostępnione albumy to teraz Grupy',
-        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na groups.money2time.com, a stare linki z zaproszeniem nadal działają.',
+        body: 'Albumy udostępniane znajomym mają teraz własną kartę „Grupy” obok „Albumy”. Stuknij + w „Grupy”, aby utworzyć grupę ze znajomymi, albo + w „Albumy”, aby utworzyć własny album. Znajomi bez aplikacji dołączają teraz na group.money2time.com, a stare linki z zaproszeniem nadal działają.',
       },
     },
     location_tagging: {
@@ -225,7 +225,7 @@ const pl = {
       title: 'Grupy i dzielenie rachunków',
       sharedAlbums: {
         title: 'Podziel koszty wyjazdu ze znajomymi w grupie',
-        body: 'Jedziecie na wyjazd? W „Albumy” otwórz „Grupy” i stuknij +, aby utworzyć grupę, a potem wyślij link z zaproszeniem z ekranu „Osoby”. Każdy może dodawać rachunki, każdy z nich jest od razu dzielony po równo, a „Rozliczenia” pokazują, kto ile komu jest winien. Znajomi bez aplikacji mogą dołączyć i dodawać rachunki na groups.money2time.com.',
+        body: 'Jedziecie na wyjazd? W „Albumy” otwórz „Grupy” i stuknij +, aby utworzyć grupę, a potem wyślij link z zaproszeniem z ekranu „Osoby”. Każdy może dodawać rachunki, każdy z nich jest od razu dzielony po równo, a „Rozliczenia” pokazują, kto ile komu jest winien. Znajomi bez aplikacji mogą dołączyć i dodawać rachunki na group.money2time.com.',
       },
       friendPaid: {
         title: 'Podziel rachunek zapłacony przez znajomego',

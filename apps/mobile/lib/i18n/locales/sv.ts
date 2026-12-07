@@ -212,7 +212,7 @@ const sv = {
       title: 'Delade album heter nu Grupper',
       groups: {
         title: 'Delade album heter nu Grupper',
-        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på groups.money2time.com, och gamla inbjudningslänkar fungerar fortfarande.',
+        body: 'Album som du delar med vänner har nu en egen flik, Grupper, bredvid Album. Tryck på + i Grupper för att starta en med vänner, eller + i Album för ett eget album. Vänner utan appen går nu med på group.money2time.com, och gamla inbjudningslänkar fungerar fortfarande.',
       },
     },
     location_tagging: {
@@ -226,7 +226,7 @@ const sv = {
       title: 'Grupper och delade notor',
       sharedAlbums: {
         title: 'Dela upp en resa med vänner i en grupp',
-        body: 'Ska ni ut och resa? Öppna Grupper i Album och tryck på + för att starta en, och skicka sedan inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på groups.money2time.com.',
+        body: 'Ska ni ut och resa? Öppna Grupper i Album och tryck på + för att starta en, och skicka sedan inbjudningslänken från Personer. Alla kan lägga till notor, varje nota delas lika från början och Mellanhavanden visar vem som är skyldig vem. Vänner utan appen kan gå med och lägga till notor på group.money2time.com.',
       },
       friendPaid: {
         title: 'Dela en nota som en vän betalade',

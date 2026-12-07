@@ -171,7 +171,7 @@ describe('feature announcement state', () => {
       for (const name of [
         strings.albums.title,
         strings.albums.tab_groups,
-        'groups.money2time.com',
+        'group.money2time.com',
       ]) {
         expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
       }
@@ -247,7 +247,7 @@ describe('feature announcement state', () => {
         strings.albums.title,
         strings.albums.tab_groups,
         strings.albums.people.title,
-        'groups.money2time.com',
+        'group.money2time.com',
       ]) {
         expect([locale, body]).toEqual([locale, expect.stringContaining(name)]);
       }

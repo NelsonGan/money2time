@@ -352,11 +352,11 @@ export function AlbumIconsShowcase({ width }: ShowcaseProps) {
 /** The people who joined the sample album, after the user. */
 const ALBUM_FRIENDS = ['Aisha', 'Ben', 'Chen'] as const;
 /** A sample invite link, shaped as the real ones are. */
-const SAMPLE_INVITE = 'groups.money2time.com/join/8KQ2MX';
+const SAMPLE_INVITE = 'group.money2time.com/join/8KQ2MX';
 const SAMPLE_BILL = { emoji: '🏝️', title: 'Villa', amount: 480, payer: 'Aisha' } as const;
 
 /** A trip group with friends: its people on the card, New Group with the
- *  invite link, and a friend's bill as groups.money2time.com shows it to
+ *  invite link, and a friend's bill as group.money2time.com shows it to
  *  someone without the app. */
 export function SharedAlbumsShowcase({ width }: ShowcaseProps) {
   const colors = useThemeColors();
@@ -459,7 +459,7 @@ export function SharedAlbumsShowcase({ width }: ShowcaseProps) {
         <View className="flex-row items-center justify-center gap-1.5 bg-secondary/50 py-1.5">
           <Globe size={12} color={colors.textMuted} />
           <Text variant="caption" tone="muted" className="text-[11px]">
-            groups.money2time.com
+            group.money2time.com
           </Text>
         </View>
         <View className="flex-row items-center gap-2.5 px-3.5 py-2">

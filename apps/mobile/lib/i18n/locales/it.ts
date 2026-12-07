@@ -212,7 +212,7 @@ const it = {
       title: 'Gli album condivisi ora sono Gruppi',
       groups: {
         title: 'Gli album condivisi ora sono Gruppi',
-        body: "Gli album che condividi con gli amici ora hanno una scheda tutta loro, Gruppi, accanto ad Album. Tocca + in Gruppi per crearne uno con gli amici, oppure + in Album per un album tutto tuo. Gli amici senza l'app ora si uniscono su groups.money2time.com e i vecchi link di invito funzionano ancora.",
+        body: "Gli album che condividi con gli amici ora hanno una scheda tutta loro, Gruppi, accanto ad Album. Tocca + in Gruppi per crearne uno con gli amici, oppure + in Album per un album tutto tuo. Gli amici senza l'app ora si uniscono su group.money2time.com e i vecchi link di invito funzionano ancora.",
       },
     },
     location_tagging: {
@@ -226,7 +226,7 @@ const it = {
       title: 'Gruppi e conti divisi',
       sharedAlbums: {
         title: 'Dividi un viaggio con gli amici in un gruppo',
-        body: "Partite per un viaggio? In Album apri Gruppi e tocca + per crearne uno, poi manda il link di invito da Persone. Tutti aggiungono spese, ognuna parte divisa in parti uguali e Saldi mostra chi deve a chi. Gli amici senza l'app possono unirsi e aggiungere spese su groups.money2time.com.",
+        body: "Partite per un viaggio? In Album apri Gruppi e tocca + per crearne uno, poi manda il link di invito da Persone. Tutti aggiungono spese, ognuna parte divisa in parti uguali e Saldi mostra chi deve a chi. Gli amici senza l'app possono unirsi e aggiungere spese su group.money2time.com.",
       },
       friendPaid: {
         title: 'Dividi un conto pagato da un amico',

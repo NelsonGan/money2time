@@ -210,7 +210,7 @@ const vi = {
       title: 'Album chung giờ là Nhóm',
       groups: {
         title: 'Album chung giờ là Nhóm',
-        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại groups.money2time.com, và các liên kết mời cũ vẫn dùng được.',
+        body: 'Các album bạn chia sẻ với bạn bè giờ có tab Nhóm riêng, nằm cạnh Album. Chạm + trong Nhóm để tạo nhóm với bạn bè, hoặc + trong Album để tạo album của riêng bạn. Bạn bè không có ứng dụng giờ tham gia tại group.money2time.com, và các liên kết mời cũ vẫn dùng được.',
       },
     },
     location_tagging: {
@@ -224,7 +224,7 @@ const vi = {
       title: 'Nhóm và chia hóa đơn',
       sharedAlbums: {
         title: 'Chia chi phí chuyến đi với bạn bè trong một nhóm',
-        body: 'Sắp đi du lịch? Trong Album, mở Nhóm và chạm + để tạo một nhóm, rồi gửi liên kết mời từ Mọi người. Ai cũng có thể thêm hóa đơn, mỗi hóa đơn được chia đều ngay từ đầu, và Công nợ cho biết ai nợ ai. Bạn bè không có ứng dụng vẫn có thể tham gia và thêm hóa đơn tại groups.money2time.com.',
+        body: 'Sắp đi du lịch? Trong Album, mở Nhóm và chạm + để tạo một nhóm, rồi gửi liên kết mời từ Mọi người. Ai cũng có thể thêm hóa đơn, mỗi hóa đơn được chia đều ngay từ đầu, và Công nợ cho biết ai nợ ai. Bạn bè không có ứng dụng vẫn có thể tham gia và thêm hóa đơn tại group.money2time.com.',
       },
       friendPaid: {
         title: 'Chia hóa đơn do bạn bè trả',

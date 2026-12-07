@@ -211,7 +211,7 @@ const pt = {
       title: 'Álbuns compartilhados agora são Grupos',
       groups: {
         title: 'Álbuns compartilhados agora são Grupos',
-        body: 'Os álbuns que você compartilha com amigos agora têm a própria aba Grupos, ao lado de Álbuns. Toque em + em Grupos para criar um com amigos, ou em + em Álbuns para um álbum só seu. Amigos sem o app agora entram em groups.money2time.com, e os links de convite antigos continuam funcionando.',
+        body: 'Os álbuns que você compartilha com amigos agora têm a própria aba Grupos, ao lado de Álbuns. Toque em + em Grupos para criar um com amigos, ou em + em Álbuns para um álbum só seu. Amigos sem o app agora entram em group.money2time.com, e os links de convite antigos continuam funcionando.',
       },
     },
     location_tagging: {
@@ -225,7 +225,7 @@ const pt = {
       title: 'Grupos e contas divididas',
       sharedAlbums: {
         title: 'Divida uma viagem com amigos em um grupo',
-        body: 'Vai viajar? Em Álbuns, abra Grupos e toque em + para criar um, depois envie o link de convite em Pessoas. Todos podem adicionar contas, cada uma começa dividida igualmente, e Saldos mostra quem deve a quem. Amigos sem o app podem entrar e adicionar contas em groups.money2time.com.',
+        body: 'Vai viajar? Em Álbuns, abra Grupos e toque em + para criar um, depois envie o link de convite em Pessoas. Todos podem adicionar contas, cada uma começa dividida igualmente, e Saldos mostra quem deve a quem. Amigos sem o app podem entrar e adicionar contas em group.money2time.com.',
       },
       friendPaid: {
         title: 'Divida uma conta que um amigo pagou',

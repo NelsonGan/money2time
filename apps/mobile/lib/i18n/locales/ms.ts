@@ -210,7 +210,7 @@ const ms = {
       title: 'Album kongsi kini dikenali sebagai Kumpulan',
       groups: {
         title: 'Album kongsi kini dikenali sebagai Kumpulan',
-        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di groups.money2time.com, dan pautan jemputan lama masih berfungsi.',
+        body: 'Album yang anda kongsi dengan rakan kini ada tab Kumpulan sendiri, di sebelah Album. Ketik + pada Kumpulan untuk memulakannya bersama rakan, atau + pada Album untuk album anda sendiri. Rakan tanpa aplikasi kini menyertai di group.money2time.com, dan pautan jemputan lama masih berfungsi.',
       },
     },
     location_tagging: {
@@ -224,7 +224,7 @@ const ms = {
       title: 'Kumpulan dan bil dibahagi',
       sharedAlbums: {
         title: 'Bahagi kos percutian dengan rakan dalam kumpulan',
-        body: 'Nak bercuti? Dalam Album, buka Kumpulan dan ketik + untuk memulakannya, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di groups.money2time.com.',
+        body: 'Nak bercuti? Dalam Album, buka Kumpulan dan ketik + untuk memulakannya, kemudian hantar pautan jemputan dari Orang. Semua orang boleh menambah bil, setiap bil dibahagi sama rata dari awal, dan Hutang piutang menunjukkan siapa berhutang dengan siapa. Rakan tanpa aplikasi boleh menyertai dan menambah bil di group.money2time.com.',
       },
       friendPaid: {
         title: 'Bahagi bil yang dibayar kawan',

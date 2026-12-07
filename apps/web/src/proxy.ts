@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isLocale, routing, type Locale } from "./i18n/routing";
-import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost, legacyAlbumHostRedirect } from "./lib/platform";
+import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost, legacyGroupHostRedirect } from "./lib/platform";
 import { SITE_URL } from "./lib/seo";
 
 /*
@@ -198,7 +198,7 @@ function appHostResponse(request: NextRequest) {
 }
 
 /**
- * groups.money2time.com is one page in the visitor's language: an invite
+ * group.money2time.com is one page in the visitor's language: an invite
  * (`/join/<code>`), the groups list (`/`) or a group (`/a/<share>`), which
  * the page reads from the address itself. Unlike the dashboard host it keeps
  * a locale prefix out of the path, since an invite link is shared as it is.
@@ -227,8 +227,8 @@ export default function proxy(request: NextRequest) {
   if (host === APEX_HOST) {
     return NextResponse.redirect(new URL(`${pathname}${request.nextUrl.search}`, WWW_ORIGIN), 308);
   }
-  // Groups' old host: invite links already sent still point there.
-  const groups = legacyAlbumHostRedirect(hostHeader, `${pathname}${request.nextUrl.search}`);
+  // Groups' old hosts (album., groups.): invite links already sent still point there.
+  const groups = legacyGroupHostRedirect(hostHeader, `${pathname}${request.nextUrl.search}`);
   if (groups) return NextResponse.redirect(groups, 308);
 
   if (isAppHost(host)) {

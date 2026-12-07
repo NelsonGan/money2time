@@ -211,7 +211,7 @@ const tr = {
       title: 'Paylaşılan albümler artık Gruplar',
       groups: {
         title: 'Paylaşılan albümler artık Gruplar',
-        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık groups.money2time.com üzerinden katılıyor ve eski davet bağlantıları hâlâ çalışıyor.",
+        body: "Arkadaşlarınla paylaştığın albümlerin artık Albümler'in yanında kendi Gruplar sekmesi var. Arkadaşlarınla bir grup başlatmak için Gruplar'da +'ya, kendine ait bir albüm için Albümler'de +'ya dokun. Uygulaması olmayan arkadaşlar artık group.money2time.com üzerinden katılıyor ve eski davet bağlantıları hâlâ çalışıyor.",
       },
     },
     location_tagging: {
@@ -225,7 +225,7 @@ const tr = {
       title: 'Gruplar ve bölünen hesaplar',
       sharedAlbums: {
         title: 'Bir seyahati arkadaşlarınla bir grupta böl',
-        body: "Seyahate mi çıkıyorsun? Albümler'de Gruplar'ı aç ve bir grup başlatmak için +'ya dokun, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar groups.money2time.com'da katılıp hesap ekleyebilir.",
+        body: "Seyahate mi çıkıyorsun? Albümler'de Gruplar'ı aç ve bir grup başlatmak için +'ya dokun, ardından davet bağlantısını Kişiler'den gönder. Herkes hesap ekleyebilir, her hesap başta eşit bölünür ve kimin kime borçlu olduğunu Bakiyeler'de görürsün. Uygulaması olmayan arkadaşlar group.money2time.com'da katılıp hesap ekleyebilir.",
       },
       friendPaid: {
         title: 'Bir arkadaşın ödediği hesabı böl',

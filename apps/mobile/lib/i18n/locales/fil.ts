@@ -211,7 +211,7 @@ const fil = {
       title: 'Mga Grupo na ang mga shared na album',
       groups: {
         title: 'Mga Grupo na ang mga shared na album',
-        body: 'May sarili nang tab na Mga Grupo ang mga album na ibinabahagi mo sa mga kaibigan, katabi ng Mga Album. I-tap ang + sa Mga Grupo para magsimula ng isa kasama ang mga kaibigan, o ang + sa Mga Album para sa sarili mong album. Sumasali na ngayon ang mga kaibigang walang app sa groups.money2time.com, at gumagana pa rin ang mga lumang invite link.',
+        body: 'May sarili nang tab na Mga Grupo ang mga album na ibinabahagi mo sa mga kaibigan, katabi ng Mga Album. I-tap ang + sa Mga Grupo para magsimula ng isa kasama ang mga kaibigan, o ang + sa Mga Album para sa sarili mong album. Sumasali na ngayon ang mga kaibigang walang app sa group.money2time.com, at gumagana pa rin ang mga lumang invite link.',
       },
     },
     location_tagging: {
@@ -225,7 +225,7 @@ const fil = {
       title: 'Mga grupo at hatian ng bill',
       sharedAlbums: {
         title: 'Hatiin ang biyahe sa mga kaibigan sa isang grupo',
-        body: 'May biyahe ba kayo? Sa Mga Album, buksan ang Mga Grupo at i-tap ang + para magsimula ng isa, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa groups.money2time.com.',
+        body: 'May biyahe ba kayo? Sa Mga Album, buksan ang Mga Grupo at i-tap ang + para magsimula ng isa, saka ipadala ang invite link mula sa Mga tao. Lahat ay puwedeng magdagdag ng bill, pantay na hati ang bawat isa sa simula, at makikita sa Mga Balanse kung sino ang may utang kanino. Puwedeng sumali at magdagdag ng bill ang mga kaibigang walang app sa group.money2time.com.',
       },
       friendPaid: {
         title: 'Hatiin ang bill na binayaran ng kaibigan',

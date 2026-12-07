@@ -31,7 +31,7 @@ const dashboardPolicy = [
 ].join("; ");
 
 /**
- * groups.money2time.com, where friends without the app join a group (a shared
+ * group.money2time.com, where friends without the app join a group (a shared
  * album) and use it. It runs this site's own scripts, Google's sign-in button and
  * Cloudflare's Turnstile check (each in its own frame), and GA4; it reaches
  * only itself (its `/api`, in front of the cloud-sync Worker), Google's

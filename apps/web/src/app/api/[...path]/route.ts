@@ -4,7 +4,7 @@ import { handleAlbumApi, type Upstream } from "@/lib/album/server";
 import { isGroupsHost } from "@/lib/platform";
 
 /**
- * The groups website's API, on groups.money2time.com only
+ * The groups website's API, on group.money2time.com only
  * (`src/lib/album/server.ts`). It reaches the cloud-sync Worker over the
  * `CLOUD_SYNC` service binding; in development, `NEXT_PUBLIC_CLOUD_SYNC_URL`
  * points it at a local `wrangler dev` instead.

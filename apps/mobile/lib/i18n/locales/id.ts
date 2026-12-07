@@ -209,7 +209,7 @@ const id = {
       title: 'Album bersama kini menjadi Grup',
       groups: {
         title: 'Album bersama kini menjadi Grup',
-        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di groups.money2time.com, dan tautan undangan lama tetap berfungsi.',
+        body: 'Album yang kamu bagikan dengan teman kini punya tab Grup sendiri, di sebelah Album. Ketuk + di Grup untuk membuatnya bersama teman, atau + di Album untuk album milikmu sendiri. Teman tanpa aplikasi kini bergabung di group.money2time.com, dan tautan undangan lama tetap berfungsi.',
       },
     },
     location_tagging: {
@@ -223,7 +223,7 @@ const id = {
       title: 'Grup dan bagi tagihan',
       sharedAlbums: {
         title: 'Bagi biaya perjalanan dengan teman dalam grup',
-        body: 'Mau jalan-jalan? Di Album, buka Grup dan ketuk + untuk membuatnya, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di groups.money2time.com.',
+        body: 'Mau jalan-jalan? Di Album, buka Grup dan ketuk + untuk membuatnya, lalu kirim tautan undangan dari Orang. Semua orang bisa menambah tagihan, setiap tagihan langsung dibagi rata, dan Utang piutang menunjukkan siapa berutang kepada siapa. Teman tanpa aplikasi bisa bergabung dan menambah tagihan di group.money2time.com.',
       },
       friendPaid: {
         title: 'Bagi tagihan yang dibayar teman',

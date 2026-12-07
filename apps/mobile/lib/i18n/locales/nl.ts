@@ -212,7 +212,7 @@ const nl = {
       title: 'Gedeelde albums heten nu Groepen',
       groups: {
         title: 'Gedeelde albums heten nu Groepen',
-        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via groups.money2time.com, en oude uitnodigingslinks werken nog steeds.',
+        body: 'Albums die je met vrienden deelt, hebben nu een eigen tabblad Groepen, naast Albums. Tik op + in Groepen om er een met vrienden te starten, of op + in Albums voor een eigen album. Vrienden zonder de app doen nu mee via group.money2time.com, en oude uitnodigingslinks werken nog steeds.',
       },
     },
     location_tagging: {
@@ -226,7 +226,7 @@ const nl = {
       title: 'Groepen en gesplitste rekeningen',
       sharedAlbums: {
         title: 'Verdeel een reis met vrienden in een groep',
-        body: 'Op reis? Open in Albums het tabblad Groepen en tik op + om er een te starten, en stuur dan de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op groups.money2time.com.',
+        body: 'Op reis? Open in Albums het tabblad Groepen en tik op + om er een te starten, en stuur dan de uitnodigingslink vanuit Personen. Iedereen kan rekeningen toevoegen, elke rekening wordt eerst gelijk verdeeld en Saldi laat zien wie wie wat schuldig is. Vrienden zonder de app kunnen meedoen en rekeningen toevoegen op group.money2time.com.',
       },
       friendPaid: {
         title: 'Een rekening splitsen die een vriend betaalde',

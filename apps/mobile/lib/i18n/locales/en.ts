@@ -186,7 +186,7 @@ const en = {
       title: 'Shared albums are now Groups',
       groups: {
         title: 'Shared albums are now Groups',
-        body: 'Albums you share with friends now have their own Groups tab, next to Albums. Tap + on Groups to start one with friends, or + on Albums for an album of your own. Friends without the app now join at groups.money2time.com, and old invite links still work.',
+        body: 'Albums you share with friends now have their own Groups tab, next to Albums. Tap + on Groups to start one with friends, or + on Albums for an album of your own. Friends without the app now join at group.money2time.com, and old invite links still work.',
       },
     },
     location_tagging: {
@@ -200,7 +200,7 @@ const en = {
       title: 'Groups and split bills',
       sharedAlbums: {
         title: 'Split a trip with friends in a group',
-        body: 'Going on a trip? In Albums, open Groups and tap + to start one, then send the invite link from People. Everyone adds bills, each one starts split evenly, and Balances shows who owes whom. Friends without the app can join and add bills at groups.money2time.com.',
+        body: 'Going on a trip? In Albums, open Groups and tap + to start one, then send the invite link from People. Everyone adds bills, each one starts split evenly, and Balances shows who owes whom. Friends without the app can join and add bills at group.money2time.com.',
       },
       friendPaid: {
         title: 'Split a bill a friend paid',

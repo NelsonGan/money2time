@@ -7,7 +7,7 @@ import { GROUPS_ORIGIN } from "@/lib/platform";
 import { pageOpenGraph, pageTwitter, SITE_METADATA_BASE } from "@/lib/seo";
 
 /**
- * Served at groups.money2time.com, which `src/proxy.ts` rewrites to this route:
+ * Served at group.money2time.com, which `src/proxy.ts` rewrites to this route:
  * shared albums for friends without the app. Invites and albums are private,
  * so the page is out of every index.
  */
