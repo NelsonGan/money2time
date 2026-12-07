@@ -5093,13 +5093,11 @@ const fr = {
     info: 'Posez toutes vos questions sur votre argent. Les réponses viennent des entrées, des budgets et des comptes de ce téléphone, présentées en graphiques et en tableaux. L’assistant lit seulement vos données et ne les modifie jamais. Chaque question utilise un crédit, et les crédits sont réinitialisés chaque mois.',
     new_chat: 'Nouvelle discussion',
     credits_short: '{{count}} restants',
+    credits_count: '{{count}} sur {{limit}} restantes',
+    credits_resets: 'Renouvelé le {{date}}',
+    credits_extra_short: '+{{count}} en plus',
+    credits_pro: 'Passer à Pro',
     credits_left: '{{count}} questions restantes ce mois-ci',
-    credits_title: '{{count}} questions restantes sur {{limit}}',
-    credits_body_free:
-      'L’offre gratuite inclut {{limit}} questions par mois. Elles sont réinitialisées le {{date}}.',
-    credits_body_pro:
-      'Pro inclut {{limit}} questions par mois. Elles sont réinitialisées le {{date}}.',
-    credits_extra: 'Vous avez aussi {{count}} crédits supplémentaires.',
     credits_upgrade: 'Posez-en plus avec Pro',
     greeting: 'Que voulez-vous savoir ?',
     greeting_name: 'Bonjour {{name}}, que voulez-vous savoir ?',

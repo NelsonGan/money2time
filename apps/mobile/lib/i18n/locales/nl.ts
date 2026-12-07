@@ -5067,13 +5067,11 @@ const nl = {
     info: 'Vraag alles over je geld. De antwoorden komen uit de posten, budgetten en rekeningen op deze telefoon en worden getoond als grafieken en tabellen. De assistent leest alleen je gegevens en wijzigt nooit iets. Elke vraag kost één tegoed, en tegoeden worden elke maand opnieuw ingesteld.',
     new_chat: 'Nieuwe chat',
     credits_short: '{{count}} over',
+    credits_count: 'Nog {{count}} van {{limit}}',
+    credits_resets: 'Reset op {{date}}',
+    credits_extra_short: '+{{count}} extra',
+    credits_pro: 'Neem Pro',
     credits_left: 'Nog {{count}} vragen deze maand',
-    credits_title: 'Nog {{count}} van {{limit}} vragen',
-    credits_body_free:
-      'Gratis bevat {{limit}} vragen per maand. Ze worden op {{date}} opnieuw ingesteld.',
-    credits_body_pro:
-      'Pro bevat {{limit}} vragen per maand. Ze worden op {{date}} opnieuw ingesteld.',
-    credits_extra: 'Je hebt ook {{count}} extra tegoeden.',
     credits_upgrade: 'Vraag meer met Pro',
     greeting: 'Wat wil je weten?',
     greeting_name: 'Hoi {{name}}, wat wil je weten?',

@@ -68,7 +68,7 @@ function workingLabel(names: string[]): string {
 }
 
 function resetDate(credits: CreditsState): string {
-  return formatDayKey(credits.resetsAt.slice(0, 10), true);
+  return formatDayKey(credits.resetsAt.slice(0, 10));
 }
 
 function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPress: () => void }) {
@@ -93,34 +93,56 @@ function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPre
   );
 }
 
+/** The month's questions at a glance: how many are left, a bar, the reset day. */
 function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade: () => void }) {
   const colors = useThemeColors();
+  const empty = credits.remaining <= 0;
+  const ratio = credits.limit > 0 ? Math.min(1, credits.remaining / credits.limit) : 0;
   return (
     <Animated.View
       entering={FadeInDown.duration(180)}
-      className="mb-2 gap-2 rounded-2xl border border-border/40 bg-card p-3.5"
+      className="mb-2 w-4/5 gap-2 self-start rounded-2xl border bg-card px-3.5 py-3"
+      style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
     >
-      <Text variant="bodyStrong">
-        {I18n.t('assistant.credits_title', { count: credits.remaining, limit: credits.limit })}
-      </Text>
-      <Text variant="caption" tone="muted">
-        {I18n.t(
-          credits.plan === 'pro' ? 'assistant.credits_body_pro' : 'assistant.credits_body_free',
-          {
-            limit: credits.limit,
-            date: resetDate(credits),
-          },
-        )}
-        {credits.extra > 0 ? ` ${I18n.t('assistant.credits_extra', { count: credits.extra })}` : ''}
-      </Text>
-      {credits.plan === 'free' ? (
-        <Pressable onPress={onUpgrade} className="flex-row items-center self-start">
-          <Text variant="caption" style={{ color: colors.primary }}>
-            {I18n.t('assistant.credits_upgrade')}
-          </Text>
-          <ChevronRight size={14} color={colors.primary} />
-        </Pressable>
-      ) : null}
+      <View className="flex-row items-baseline justify-between gap-3">
+        <Text variant="caption" style={empty ? { color: colors.error } : undefined}>
+          {I18n.t('assistant.credits_count', { count: credits.remaining, limit: credits.limit })}
+          {credits.extra > 0 ? (
+            <Text variant="caption" tone="muted">
+              {`  ${I18n.t('assistant.credits_extra_short', { count: credits.extra })}`}
+            </Text>
+          ) : null}
+        </Text>
+        <Text variant="caption" tone="muted">
+          {I18n.t('assistant.credits_resets', { date: resetDate(credits) })}
+        </Text>
+      </View>
+      <View className="flex-row items-center gap-3">
+        <View
+          className="h-1.5 flex-1 overflow-hidden rounded-full"
+          style={{ backgroundColor: withColorAlpha(colors.primary, 0.12) }}
+        >
+          <View
+            className="h-1.5 rounded-full"
+            style={{
+              width: `${ratio * 100}%`,
+              backgroundColor: empty ? colors.error : colors.primary,
+            }}
+          />
+        </View>
+        {credits.plan === 'free' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onUpgrade}
+            hitSlop={8}
+            className="active:opacity-60"
+          >
+            <Text variant="caption" style={{ color: colors.primary }}>
+              {I18n.t('assistant.credits_pro')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
     </Animated.View>
   );
 }

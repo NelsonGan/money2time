@@ -5097,13 +5097,11 @@ const de = {
     info: 'Frag alles rund ums Geld. Die Antworten stammen aus den Einträgen, Budgets und Konten auf diesem Handy und werden als Diagramme und Tabellen dargestellt. Der Assistent liest deine Daten nur und ändert nie etwas. Jede Frage kostet ein Guthaben, und die Guthaben werden jeden Monat zurückgesetzt.',
     new_chat: 'Neuer Chat',
     credits_short: '{{count}} übrig',
+    credits_count: 'Noch {{count}} von {{limit}}',
+    credits_resets: 'Neu ab {{date}}',
+    credits_extra_short: '+{{count}} extra',
+    credits_pro: 'Pro holen',
     credits_left: 'Noch {{count}} Fragen in diesem Monat',
-    credits_title: 'Noch {{count}} von {{limit}} Fragen',
-    credits_body_free:
-      'Kostenlos sind {{limit}} Fragen pro Monat enthalten. Sie werden am {{date}} zurückgesetzt.',
-    credits_body_pro:
-      'Pro enthält {{limit}} Fragen pro Monat. Sie werden am {{date}} zurückgesetzt.',
-    credits_extra: 'Du hast außerdem {{count}} zusätzliche Guthaben.',
     credits_upgrade: 'Mehr fragen mit Pro',
     greeting: 'Was möchtest du wissen?',
     greeting_name: 'Hallo {{name}}, was möchtest du wissen?',

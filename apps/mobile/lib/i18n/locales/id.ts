@@ -5046,13 +5046,11 @@ const id = {
     info: 'Tanyakan apa saja tentang uangmu. Jawaban berasal dari catatan, anggaran, dan akun di ponsel ini, lalu ditampilkan sebagai grafik dan tabel. Asisten hanya membaca datamu dan tidak pernah mengubahnya. Setiap pertanyaan memakai satu kredit, dan kredit diatur ulang setiap bulan.',
     new_chat: 'Obrolan baru',
     credits_short: 'Sisa {{count}}',
+    credits_count: 'Sisa {{count}} dari {{limit}}',
+    credits_resets: 'Direset {{date}}',
+    credits_extra_short: '+{{count}} tambahan',
+    credits_pro: 'Dapatkan Pro',
     credits_left: 'Sisa {{count}} pertanyaan bulan ini',
-    credits_title: 'Sisa {{count}} dari {{limit}} pertanyaan',
-    credits_body_free:
-      'Paket Gratis mencakup {{limit}} pertanyaan per bulan. Akan diatur ulang pada {{date}}.',
-    credits_body_pro:
-      'Pro mencakup {{limit}} pertanyaan per bulan. Akan diatur ulang pada {{date}}.',
-    credits_extra: 'Kamu juga punya {{count}} kredit tambahan.',
     credits_upgrade: 'Tanya lebih banyak dengan Pro',
     greeting: 'Apa yang ingin kamu ketahui?',
     greeting_name: 'Hai {{name}}, apa yang ingin kamu ketahui?',
