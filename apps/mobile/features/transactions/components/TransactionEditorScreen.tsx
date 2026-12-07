@@ -2757,6 +2757,9 @@ export function TransactionEditorScreen({
         hadPersistedSplits: hasInitialSplits,
       });
       const useSplitsPath = splitSaveRoute === 'splits';
+      // Whether this save adds an unsettled split bill. A bulk save lands after
+      // a short delay, so the next entry's free-limit check counts it here.
+      let addsUnsettledBill = false;
 
       if (useSplitsPath && submitPayload) {
         // Sum only UNPAID splits (Me + outstanding friends). Paid splits are
@@ -2798,7 +2801,7 @@ export function TransactionEditorScreen({
 
         // Offline album defaults put the editor in split mode before the usual
         // Split Bill opening gate runs. Check before writing the unsettled bill.
-        const addsUnsettledBill = friendPayer
+        addsUnsettledBill = friendPayer
           ? owesFriendPayer && (Number(splits.find((s) => s.isSelf)?.amount) || 0) > paidBack
           : splits.some((s) => !s.isSelf && !s.paid && Number(s.amount) > 0);
         if (
@@ -2929,7 +2932,9 @@ export function TransactionEditorScreen({
           type === 'expense' &&
           !groupBill &&
           defaultSplitRows &&
-          (isPro || getUnpaidSplitBillCount() < PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS)
+          (isPro ||
+            getUnpaidSplitBillCount() + (addsUnsettledBill ? 1 : 0) <
+              PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS)
             ? defaultSplitRows.map((row) => ({ ...row, id: newId() }))
             : null;
         if (splitMode || albumSplitRows) {
