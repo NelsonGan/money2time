@@ -57,9 +57,9 @@ export async function isAppleSignInAvailable(): Promise<boolean> {
 async function signInWithApple(): Promise<NativeSignInResult> {
   // Apple puts the SHA-256 of the nonce in the token; the Worker gets the raw
   // nonce and checks the hash, so a token cannot be replayed into another sign-in.
-  const nonce = Crypto.randomUUID();
-  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
   try {
+    const nonce = Crypto.randomUUID();
+    const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
     const credential = await AppleAuthentication.signInAsync({
       requestedScopes: [
         AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
@@ -205,22 +205,30 @@ export async function authenticateWithNativeProvider(
   const exchangeIdToken = deps.exchangeIdToken ?? signInWithIdToken;
   const report = deps.report ?? reportSignInError;
 
-  let result = await signIn(provider);
+  const reportNativeFailure = (
+    failed: Extract<NativeSignInResult, { ok: false }>,
+    stage: 'native_token' | 'native_token_retry',
+    retriedInteractive?: boolean,
+  ): Error => {
+    const error = new Error(failed.message ?? failed.reason);
+    report(error, {
+      stage,
+      provider,
+      reason: failed.reason,
+      nativeCode: failed.code,
+      hadGoogleAccount: failed.hadGoogleAccount,
+      silentFailure: failed.silentFailure,
+      ...(retriedInteractive ? { retriedInteractive } : {}),
+    });
+    return error;
+  };
+
+  const result = await signIn(provider);
   if (!result.ok) {
     if (result.reason === 'cancelled') return { ok: false, cancelled: true };
-    const error = new Error(result.message ?? result.reason);
-    report(error, {
-      stage: 'native_token',
-      provider,
-      reason: result.reason,
-      nativeCode: result.code,
-      hadGoogleAccount: result.hadGoogleAccount,
-      silentFailure: result.silentFailure,
-    });
-    throw error;
+    throw reportNativeFailure(result, 'native_token');
   }
 
-  let retriedInteractive = false;
   try {
     const signedIn = await exchangeIdToken(result);
     return { ok: true, signedIn, authorizationCode: result.authorizationCode ?? null };
@@ -229,30 +237,18 @@ export async function authenticateWithNativeProvider(
       const retried = await signIn('google', { interactive: true });
       if (!retried.ok) {
         if (retried.reason === 'cancelled') return { ok: false, cancelled: true };
-        const retryError = new Error(retried.message ?? retried.reason);
-        report(retryError, {
-          stage: 'native_token_retry',
-          provider,
-          reason: retried.reason,
-          nativeCode: retried.code,
-          hadGoogleAccount: retried.hadGoogleAccount,
-          silentFailure: retried.silentFailure,
-          retriedInteractive: true,
-        });
-        throw retryError;
+        throw reportNativeFailure(retried, 'native_token_retry', true);
       }
-      result = retried;
-      retriedInteractive = true;
       try {
-        const signedIn = await exchangeIdToken(result);
-        return { ok: true, signedIn, authorizationCode: result.authorizationCode ?? null };
+        const signedIn = await exchangeIdToken(retried);
+        return { ok: true, signedIn, authorizationCode: retried.authorizationCode ?? null };
       } catch (retryExchangeError) {
         report(retryExchangeError, {
           stage: 'id_token_exchange',
           provider,
-          tokenSource: result.tokenSource,
-          hadGoogleAccount: result.hadGoogleAccount,
-          retriedInteractive,
+          tokenSource: retried.tokenSource,
+          hadGoogleAccount: retried.hadGoogleAccount,
+          retriedInteractive: true,
         });
         throw retryExchangeError;
       }
@@ -263,7 +259,7 @@ export async function authenticateWithNativeProvider(
       provider,
       tokenSource: result.tokenSource,
       hadGoogleAccount: result.hadGoogleAccount,
-      retriedInteractive,
+      retriedInteractive: false,
     });
     throw error;
   }

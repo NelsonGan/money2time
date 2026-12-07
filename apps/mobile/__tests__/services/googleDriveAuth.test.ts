@@ -652,9 +652,9 @@ describe('token calls on Android', () => {
   });
 });
 
-function jwtWithExp(expSeconds: number): string {
+function jwtWithExp(expSeconds: number, extra: Record<string, unknown> = {}): string {
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
-  const payload = Buffer.from(JSON.stringify({ exp: expSeconds })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ exp: expSeconds, ...extra })).toString('base64url');
   return `${header}.${payload}.sig`;
 }
 
@@ -815,6 +815,66 @@ describe('getGoogleIdToken', () => {
     });
     expect(googleSignin.signInSilently).not.toHaveBeenCalled();
     expect(googleSignin.signIn).toHaveBeenCalledTimes(1);
+    expect(googleSignin.signOut).not.toHaveBeenCalled();
+  });
+
+  it('decodes expiry on JWTs containing non-ASCII display names', async () => {
+    const expiredUtf8Jwt = jwtWithExp(Math.floor(Date.now() / 1000) - 60, {
+      name: '陈小明 🐥',
+    });
+    const freshUtf8Jwt = jwtWithExp(Math.floor(Date.now() / 1000) + 3600, {
+      name: '陈小明 🐥',
+    });
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(WITH_DRIVE);
+    googleSignin.signInSilently.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: expiredUtf8Jwt },
+    });
+    googleSignin.getTokens.mockResolvedValue({ idToken: expiredUtf8Jwt, accessToken: 'access' });
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { ...WITH_DRIVE, idToken: freshUtf8Jwt },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: freshUtf8Jwt,
+      source: 'interactive',
+      hadGoogleAccount: true,
+    });
+    expect(googleSignin.signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops Drive scope on interactive fallback if silent restore revealed no Drive access', async () => {
+    const withoutDrive: MockUser = {
+      user: { email: 'someone@example.com' },
+      scopes: ['openid', 'https://www.googleapis.com/auth/userinfo.email'],
+    };
+    googleSignin.hasPreviousSignIn.mockReturnValue(true);
+    googleSignin.getCurrentUser.mockReturnValue(null);
+    googleSignin.signInSilently.mockImplementation(async () => {
+      googleSignin.getCurrentUser.mockReturnValue(withoutDrive);
+      return { type: 'success', data: withoutDrive };
+    });
+    googleSignin.getTokens.mockRejectedValue(new Error('token read failed'));
+    googleSignin.hasPlayServices.mockResolvedValue(true);
+    googleSignin.signIn.mockResolvedValue({
+      type: 'success',
+      data: { ...withoutDrive, idToken: 'interactive-no-drive-token' },
+    });
+    const auth = loadConfiguredAuth();
+
+    await expect(auth.getGoogleIdToken()).resolves.toEqual({
+      ok: true,
+      idToken: 'interactive-no-drive-token',
+      source: 'interactive',
+      hadGoogleAccount: true,
+    });
+    const lastConfigure = googleSignin.configure.mock.lastCall?.[0] as { scopes?: string[] };
+    expect(lastConfigure.scopes).toBeUndefined();
     expect(googleSignin.signOut).not.toHaveBeenCalled();
   });
 });

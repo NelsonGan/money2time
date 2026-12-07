@@ -340,7 +340,11 @@ function isJwtExpired(token: string, now = Date.now()): boolean {
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
     const payload = JSON.parse(atob(padded)) as { exp?: unknown };
-    return typeof payload.exp === 'number' && payload.exp * 1000 <= now + ID_TOKEN_EXPIRY_MARGIN_MS;
+    return (
+      typeof payload.exp === 'number' &&
+      Number.isFinite(payload.exp) &&
+      payload.exp * 1000 <= now + ID_TOKEN_EXPIRY_MARGIN_MS
+    );
   } catch {
     return false;
   }
@@ -400,8 +404,11 @@ export async function getGoogleIdToken(opts?: {
   }
 
   // Keep Drive scope when a remembered account already has it so interactive
-  // re-auth does not strip Drive access from Auto Backup.
-  configureOnce(hadGoogleAccount ? purpose : 'sign_in');
+  // re-auth does not strip Drive access from Auto Backup. Re-check after
+  // silent restore in case cold-start restore populated the account's scopes.
+  const interactivePurpose =
+    hadGoogleAccount && hasDriveAccess(GoogleSignin.getCurrentUser()) ? 'drive' : 'sign_in';
+  configureOnce(interactivePurpose);
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     const result = await GoogleSignin.signIn();
@@ -448,6 +455,7 @@ export async function getGoogleIdToken(opts?: {
       silentFailure,
     };
   } finally {
+    sharedTokenRead = null;
     if (!hadGoogleAccount) {
       await GoogleSignin.signOut().catch(() => undefined);
     }
