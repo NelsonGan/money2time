@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { ClayIcon, Text } from '~/components/ui';
@@ -21,6 +21,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { pickAndSaveReceiptImage, type ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
+import { choiceAlertButtons } from '~/utils/choiceAlert';
 import { financialMonthKeyForIso, monthCycleOf } from '~/utils/financialMonth';
 import {
   dayKeyFromIsoLocal,
@@ -112,21 +113,29 @@ export function ReceiptsScreen({
     const tx = viewerTx;
     if (!tx) return;
     void triggerHaptic('selection');
-    Alert.alert(I18n.t('transactions.editor.receipt.label'), undefined, [
-      {
-        text: I18n.t('transactions.editor.receipt.take_photo'),
-        onPress: () => void pickReceiptFrom('camera', tx),
-      },
-      {
-        text: I18n.t('transactions.editor.receipt.choose_from_library'),
-        onPress: () => void pickReceiptFrom('library', tx),
-      },
-      {
-        text: I18n.t('transactions.editor.receipt.choose_file'),
-        onPress: () => void pickReceiptFrom('file', tx),
-      },
-      { text: I18n.t('common.cancel'), style: 'cancel' },
-    ]);
+    Alert.alert(
+      I18n.t('transactions.editor.receipt.label'),
+      undefined,
+      choiceAlertButtons(
+        Platform.OS,
+        [
+          {
+            text: I18n.t('transactions.editor.receipt.take_photo'),
+            onPress: () => void pickReceiptFrom('camera', tx),
+          },
+          {
+            text: I18n.t('transactions.editor.receipt.choose_from_library'),
+            onPress: () => void pickReceiptFrom('library', tx),
+          },
+          {
+            text: I18n.t('transactions.editor.receipt.choose_file'),
+            onPress: () => void pickReceiptFrom('file', tx),
+          },
+        ],
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+      ),
+      { cancelable: true },
+    );
   }, [pickReceiptFrom, viewerTx]);
 
   const handleRemoveReceipt = useCallback(() => {
