@@ -53,6 +53,7 @@ import {
   isRevenueCatCustomerStateSubscriber,
   type RevenueCatCustomerState,
   type RevenueCatPackage,
+  trackRevenueCatPaywallImpression,
 } from '~/services/revenueCat';
 import { recordProPurchase } from '~/services/reviewPrompt';
 import { isSpeechRecognitionAvailable } from '~/services/speechRecognition';
@@ -60,6 +61,9 @@ import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 import { openStoreSubscriptions } from '~/utils/subscriptionSettings';
+
+/** How RevenueCat names this paywall in its impressions (one paywall, every entry point). */
+const REVENUECAT_PAYWALL_ID = 'm2t_pro_paywall';
 
 interface ProPaywallScreenProps {
   onClose: () => void;
@@ -866,6 +870,11 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
     return () => clearTimeout(timeoutId);
   }, [flashMessage]);
 
+  // RevenueCat counts a paywall viewer only from an impression (its price
+  // experiments filter on it), sent once a visit when prices are on screen.
+  // The "you're all set" face shows none, so it is not a view of the offering.
+  const revenueCatImpressionSentRef = useRef(false);
+
   // A paywall that loads with nothing to buy cannot convert, and in the funnel
   // it would otherwise look like an ordinary dismissal.
   const loadPlans = useCallback(async () => {
@@ -875,6 +884,12 @@ export function ProPaywallScreen({ onClose, source, flashMessage }: ProPaywallSc
         source: paywallSource,
         variant: viewVariant,
       });
+      return;
+    }
+    if (viewVariant !== 'already_pro' && !revenueCatImpressionSentRef.current) {
+      revenueCatImpressionSentRef.current = true;
+      revenueCatImpressionSentRef.current =
+        await trackRevenueCatPaywallImpression(REVENUECAT_PAYWALL_ID);
     }
   }, [paywallSource, refresh, viewVariant]);
 

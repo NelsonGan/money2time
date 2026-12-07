@@ -9,6 +9,7 @@ import Purchases, {
   PURCHASES_ERROR_CODE,
   type PurchasesError,
   type PurchasesIntroPrice,
+  type PurchasesOffering,
   type PurchasesPackage,
   RECURRENCE_MODE,
   type SubscriptionOption,
@@ -87,6 +88,12 @@ let configured = false;
 let loginPromise: Promise<void> | null = null;
 let desiredRevenueCatAppUserId: string | null = null;
 let activeRevenueCatAppUserId: string | null = null;
+/**
+ * The store offering the paywall last loaded for the current App User ID, so a
+ * paywall impression names exactly the offering (and experiment variant) the
+ * customer was shown. Null until real products load; never the DEV mock.
+ */
+let shownOffering: { appUserId: string; offering: PurchasesOffering } | null = null;
 let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
@@ -782,7 +789,11 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
       : offerings.current;
 
     if (!offering || offering.availablePackages.length === 0) {
+      shownOffering = null;
       return mockOfferingFallback('no available packages');
+    }
+    if (activeRevenueCatAppUserId) {
+      shownOffering = { appUserId: activeRevenueCatAppUserId, offering };
     }
 
     const iosIntroEligibility = await getIosIntroEligibility(offering.availablePackages);
@@ -808,7 +819,28 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
       packages,
     };
   } catch (error) {
+    shownOffering = null;
     return mockOfferingFallback(error instanceof Error ? error.message : 'getOfferings failed');
+  }
+}
+
+/**
+ * Tells RevenueCat the customer is looking at our own (non-RevenueCat)
+ * paywall. Experiments count only customers with an impression as paywall
+ * viewers, so without it every enrolled customer reads as "not exposed".
+ * Sends nothing until the offering the paywall shows has loaded for the
+ * current customer (so the impression carries that offering and its
+ * experiment context), and never throws: analytics must not break the paywall.
+ */
+export async function trackRevenueCatPaywallImpression(paywallId: string): Promise<boolean> {
+  const shown = shownOffering;
+  if (!configured || !shown || shown.appUserId !== desiredRevenueCatAppUserId) return false;
+  try {
+    await Purchases.trackCustomPaywallImpression({ paywallId, offering: shown.offering });
+    return true;
+  } catch {
+    // Older native builds lack the method; the impression is best effort.
+    return false;
   }
 }
 
