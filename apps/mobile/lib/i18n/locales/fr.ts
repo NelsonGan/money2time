@@ -4571,6 +4571,14 @@ const fr = {
       to_file: 'À déposer',
       filed: 'Déposée',
     },
+    history: {
+      title: 'Historique des déclarations',
+      empty: 'Les déclarations marquées comme déposées apparaissent ici.',
+      refund: 'Remboursement',
+      due: 'À payer',
+      even: 'Rien à payer',
+      claimed: 'Déduit',
+    },
     guide: {
       my_sign_in:
         'Connectez-vous à MyTax avec votre numéro IC. Première fois ? Demandez un certificat numérique dans MyTax : e-KYC dans l’app MyTax, ou e-CP55D sur le web.',

@@ -4536,6 +4536,14 @@ const pt = {
       to_file: 'A declarar',
       filed: 'Declarado',
     },
+    history: {
+      title: 'Histórico de declarações',
+      empty: 'As declarações que marcar como declaradas aparecem aqui.',
+      refund: 'Reembolso',
+      due: 'A pagar',
+      even: 'Nada a pagar',
+      claimed: 'Deduzido',
+    },
     guide: {
       my_sign_in:
         'Entre no MyTax com seu número de IC. Primeira vez? Solicite um certificado digital no MyTax: e-KYC no app MyTax ou e-CP55D na web.',

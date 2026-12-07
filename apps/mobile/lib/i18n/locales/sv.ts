@@ -4522,6 +4522,14 @@ const sv = {
       to_file: 'Att deklarera',
       filed: 'Inlämnad',
     },
+    history: {
+      title: 'Deklarationshistorik',
+      empty: 'Deklarationer du markerar som inlämnade visas här.',
+      refund: 'Återbäring',
+      due: 'Kvarskatt',
+      even: 'Inget att betala',
+      claimed: 'Avdrag',
+    },
     guide: {
       my_sign_in:
         'Logga in på MyTax med ditt IC-nummer. Första gången? Ansök om ett digitalt certifikat i MyTax: e-KYC i MyTax-appen, eller e-CP55D på webben.',

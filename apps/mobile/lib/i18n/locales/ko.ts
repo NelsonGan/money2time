@@ -4401,6 +4401,14 @@ const ko = {
       to_file: '신고 예정',
       filed: '신고 완료',
     },
+    history: {
+      title: '신고 내역',
+      empty: '신고 완료로 표시한 신고가 여기에 표시됩니다.',
+      refund: '환급',
+      due: '납부',
+      even: '납부할 세금 없음',
+      claimed: '공제액',
+    },
     guide: {
       my_sign_in:
         'IC 번호로 MyTax에 로그인하세요. 처음이라면 MyTax에서 디지털 인증서를 신청하세요. MyTax 앱에서는 e-KYC, 웹에서는 e-CP55D를 사용합니다.',

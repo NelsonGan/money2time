@@ -4435,6 +4435,14 @@ const ja = {
       to_file: '未申告',
       filed: '申告済み',
     },
+    history: {
+      title: '申告履歴',
+      empty: '申告済みにした申告がここに表示されます。',
+      refund: '還付',
+      due: '納付',
+      even: '納付なし',
+      claimed: '控除額',
+    },
     guide: {
       my_sign_in:
         'IC 番号で MyTax にサインインします。初めての場合は、MyTax でデジタル証明書を申請してください。MyTax アプリでは e-KYC、ウェブでは e-CP55D を使います。',

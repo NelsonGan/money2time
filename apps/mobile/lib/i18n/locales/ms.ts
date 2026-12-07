@@ -4543,6 +4543,14 @@ const ms = {
       to_file: 'Perlu difailkan',
       filed: 'Difailkan',
     },
+    history: {
+      title: 'Sejarah pemfailan',
+      empty: 'Penyata yang anda tandakan sebagai difailkan dipaparkan di sini.',
+      refund: 'Bayaran balik',
+      due: 'Cukai perlu dibayar',
+      even: 'Tiada bayaran',
+      claimed: 'Dituntut',
+    },
     guide: {
       my_sign_in:
         'Log masuk ke MyTax dengan no. MyKad/IC anda. Kali pertama? Mohon sijil digital dalam MyTax: e-KYC dalam aplikasi MyTax, atau e-CP55D di web.',

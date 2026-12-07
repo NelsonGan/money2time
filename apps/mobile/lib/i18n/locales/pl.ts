@@ -4529,6 +4529,14 @@ const pl = {
       to_file: 'Do złożenia',
       filed: 'Złożone',
     },
+    history: {
+      title: 'Historia zeznań',
+      empty: 'Tu pojawią się zeznania oznaczone jako złożone.',
+      refund: 'Zwrot',
+      due: 'Do zapłaty',
+      even: 'Nic do zapłaty',
+      claimed: 'Odliczono',
+    },
     guide: {
       my_sign_in:
         'Zaloguj się do MyTax numerem IC. Pierwszy raz? Złóż wniosek o certyfikat cyfrowy w MyTax: e-KYC w aplikacji MyTax albo e-CP55D w sieci.',

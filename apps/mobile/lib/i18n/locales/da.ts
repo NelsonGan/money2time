@@ -4523,6 +4523,14 @@ const da = {
       to_file: 'Skal indberettes',
       filed: 'Indberettet',
     },
+    history: {
+      title: 'Indberetningshistorik',
+      empty: 'Selvangivelser, du markerer som indberettet, vises her.',
+      refund: 'Tilbagebetaling',
+      due: 'Restskat',
+      even: 'Intet at betale',
+      claimed: 'Fradrag',
+    },
     guide: {
       my_sign_in:
         'Log ind på MyTax med dit IC-nummer. Første gang? Ansøg om et digitalt certifikat i MyTax: e-KYC i MyTax-appen eller e-CP55D på nettet.',

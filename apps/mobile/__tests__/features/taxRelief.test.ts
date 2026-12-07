@@ -33,6 +33,7 @@ import {
   taxSavingFor,
 } from '~/features/taxRelief/lib/estimate';
 import { parseTaxAmount } from '~/features/taxRelief/lib/format';
+import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
 import { overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
 import { taxOnIncome } from '~/features/taxRelief/lib/rules';
@@ -470,6 +471,49 @@ describe('overview rows', () => {
     );
     expect(main.find((entry) => entry.key === 'tourism')?.used).toBe(85);
     expect(more.some((entry) => entry.key === 'tourism')).toBe(false);
+  });
+});
+
+describe('filing history', () => {
+  const profile = (id: string, year: number, filedAt: string | null): TaxProfile => ({
+    id,
+    country: 'MY',
+    year,
+    name: 'Me',
+    answers: {},
+    income: {},
+    filedAt,
+    sortOrder: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  });
+
+  it('lists only filed returns, newest year first, then the latest filed', () => {
+    const list = filedTaxProfiles([
+      profile('old', 2025, '2026-04-20T00:00:00.000Z'),
+      profile('open', 2027, null),
+      profile('early', 2026, '2027-03-02T00:00:00.000Z'),
+      profile('late', 2026, '2027-04-10T00:00:00.000Z'),
+    ]);
+    expect(list.map((entry) => entry.id)).toEqual(['late', 'early', 'old']);
+  });
+
+  it('shows the refund or tax due with Pro, else the reliefs claimed', () => {
+    const estimate = { balance: -1885, hasIncome: true, claimedReliefs: 8500 };
+    expect(taxHistoryFigure(estimate, true)).toEqual({ kind: 'refund', amount: 1885 });
+    expect(taxHistoryFigure({ ...estimate, balance: 320 }, true)).toEqual({
+      kind: 'due',
+      amount: 320,
+    });
+    expect(taxHistoryFigure({ ...estimate, balance: 0 }, true)).toEqual({
+      kind: 'even',
+      amount: 0,
+    });
+    expect(taxHistoryFigure(estimate, false)).toEqual({ kind: 'claimed', amount: 8500 });
+    expect(taxHistoryFigure({ ...estimate, hasIncome: false }, true)).toEqual({
+      kind: 'claimed',
+      amount: 8500,
+    });
   });
 });
 

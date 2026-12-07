@@ -4540,6 +4540,14 @@ const es = {
       to_file: 'Por presentar',
       filed: 'Presentada',
     },
+    history: {
+      title: 'Historial de declaraciones',
+      empty: 'Las declaraciones que marques como presentadas aparecen aquí.',
+      refund: 'Devolución',
+      due: 'A pagar',
+      even: 'Nada que pagar',
+      claimed: 'Deducido',
+    },
     guide: {
       my_sign_in:
         'Inicia sesión en MyTax con tu número de IC. ¿Primera vez? Solicita un certificado digital en MyTax: e-KYC en la app MyTax o e-CP55D en la web.',

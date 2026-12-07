@@ -4501,6 +4501,14 @@ const en = {
       to_file: 'To file',
       filed: 'Filed',
     },
+    history: {
+      title: 'Filing history',
+      empty: 'Returns you mark as filed appear here.',
+      refund: 'Refund',
+      due: 'Tax due',
+      even: 'Nothing to pay',
+      claimed: 'Claimed',
+    },
     guide: {
       my_sign_in:
         'Sign in to MyTax with your IC number. First time? Apply for a digital certificate in MyTax: e-KYC in the MyTax app, or e-CP55D on the web.',

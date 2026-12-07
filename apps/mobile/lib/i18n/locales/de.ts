@@ -4578,6 +4578,14 @@ const de = {
       to_file: 'Einzureichen',
       filed: 'Eingereicht',
     },
+    history: {
+      title: 'Verlauf',
+      empty: 'Erklärungen, die du als eingereicht markierst, erscheinen hier.',
+      refund: 'Erstattung',
+      due: 'Nachzahlung',
+      even: 'Nichts zu zahlen',
+      claimed: 'Geltend gemacht',
+    },
     guide: {
       my_sign_in:
         'Melde dich bei MyTax mit deiner IC-Nummer an. Zum ersten Mal? Beantrage ein digitales Zertifikat in MyTax: e-KYC in der MyTax-App oder e-CP55D im Web.',

@@ -4494,6 +4494,14 @@ const vi = {
       to_file: 'Cần nộp',
       filed: 'Đã nộp',
     },
+    history: {
+      title: 'Lịch sử quyết toán',
+      empty: 'Các tờ khai bạn đánh dấu đã nộp sẽ hiện ở đây.',
+      refund: 'Hoàn thuế',
+      due: 'Phải nộp',
+      even: 'Không phải nộp',
+      claimed: 'Đã khấu trừ',
+    },
     guide: {
       my_sign_in:
         'Đăng nhập MyTax bằng số IC. Lần đầu? Đăng ký chứng thư số trong MyTax: e-KYC trong ứng dụng MyTax, hoặc e-CP55D trên web.',
