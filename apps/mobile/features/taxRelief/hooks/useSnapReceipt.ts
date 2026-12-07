@@ -16,26 +16,29 @@ import { deleteReceiptImage } from '~/services/userAssets';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import type { TaxClaimView } from './useTaxProfileView';
 
+/** What {@link useReceiptPrompt}'s prompt asks for, and what it does with the answer. */
+export interface ReceiptPromptOptions {
+  title: string;
+  subtitle?: string;
+  /** Gets the stored receipt's path and where it came from. */
+  onSaved: (path: string, source: ReceiptSource) => void;
+  /** Runs when the free limit opens the paywall instead, so a sheet can close out of its way. */
+  onBlocked?: () => void;
+  /** Swapping a receipt already kept: the count does not grow, so the free limit does not apply. */
+  replacing?: boolean;
+}
+
 /**
  * Asks camera, library or a file (a PDF or an image) for a receipt, as the
- * Receipts page does,
- * under the same free receipt limit (typed-in claims' receipts count too).
- * `onSaved` gets the stored photo's path. `onBlocked` runs when the limit
- * opens the paywall instead, so a sheet can close out of its way.
+ * Receipts page does, under the same free receipt limit.
  */
 export function useReceiptPrompt() {
-  const { getReceiptCount, taxClaims } = useApp();
+  const { getReceiptCount } = useApp();
   const { checkLimit } = useProGate();
 
   return useCallback(
-    (
-      title: string,
-      subtitle: string | undefined,
-      onSaved: (path: string, source: ReceiptSource) => void,
-      onBlocked?: () => void,
-    ) => {
-      const count = getReceiptCount() + taxClaims.filter((claim) => claim.receiptUri).length;
-      if (!checkLimit('receipts', count)) {
+    ({ title, subtitle, onSaved, onBlocked, replacing = false }: ReceiptPromptOptions) => {
+      if (!replacing && !checkLimit('receipts', getReceiptCount())) {
         onBlocked?.();
         return;
       }
@@ -62,7 +65,7 @@ export function useReceiptPrompt() {
         { text: I18n.t('common.cancel'), style: 'cancel' },
       ]);
     },
-    [checkLimit, getReceiptCount, taxClaims],
+    [checkLimit, getReceiptCount],
   );
 }
 
@@ -90,12 +93,12 @@ export function useSnapReceipt(currency: string) {
           ]
             .filter(Boolean)
             .join(' · ') || undefined;
-      askForReceipt(
-        name
+      askForReceipt({
+        title: name
           ? I18n.t('tax_relief.snap_title', { name })
           : I18n.t('transactions.editor.receipt.label'),
         subtitle,
-        (path, source) => {
+        onSaved: (path, source) => {
           if (transaction) updateTransaction(transaction.id, { receiptUri: path });
           else updateTaxClaim(claim.id, { receiptUri: path });
           void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, {
@@ -103,7 +106,7 @@ export function useSnapReceipt(currency: string) {
             target: transaction ? 'entry' : 'amount',
           });
         },
-      );
+      });
     },
     [askForReceipt, currency, updateTaxClaim, updateTransaction],
   );

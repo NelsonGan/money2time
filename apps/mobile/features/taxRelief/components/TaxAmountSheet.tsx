@@ -18,6 +18,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
+import type { ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, isPdfReceipt } from '~/services/userAssets';
 
 import { useReceiptPrompt } from '../hooks/useSnapReceipt';
@@ -63,6 +64,8 @@ export function TaxAmountSheet({
   const [receiptUri, setReceiptUri] = useState<string | null>(null);
   // Photos taken in this sheet and not yet saved with a claim: dropped on close.
   const pickedRef = useRef<string[]>([]);
+  // Where the last pick came from, for the analytics event sent on save.
+  const sourceRef = useRef<ReceiptSource>('camera');
   const amountInputRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
@@ -90,20 +93,29 @@ export function TaxAmountSheet({
   const save = () => {
     if (!valid) return;
     dropPicked(keptReceipt);
+    // Counted once it is kept with the claim, not when picked: closing the
+    // sheet drops a pick.
+    if (withReceipt && keptReceipt && keptReceipt !== (initialReceiptUri ?? null)) {
+      void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, {
+        source: sourceRef.current,
+        target: 'amount',
+      });
+    }
     onSave(Math.round(parsed * 100) / 100, label.trim(), keptReceipt);
   };
 
   const pickReceipt = () =>
-    askForReceipt(
-      I18n.t('transactions.editor.receipt.label'),
-      undefined,
-      (path, source) => {
+    askForReceipt({
+      title: I18n.t('transactions.editor.receipt.label'),
+      // Swapping the one this claim holds (or a pick not saved yet) adds none.
+      replacing: !!receiptUri || !!initialReceiptUri,
+      onSaved: (path, source) => {
         pickedRef.current.push(path);
+        sourceRef.current = source;
         setReceiptUri(path);
-        void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, { source, target: 'amount' });
       },
-      close,
-    );
+      onBlocked: close,
+    });
 
   const openReceiptActions = () => {
     void triggerHaptic('selection');

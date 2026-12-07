@@ -192,7 +192,8 @@ export function ReceiptViewerModal({
           <>
             <View className="flex-1 items-center justify-center">
               {effectiveFileUri && pdf ? (
-                <ReceiptPdfView fileUri={effectiveFileUri} />
+                // Keyed, so a replaced PDF loads afresh after one that failed.
+                <ReceiptPdfView key={effectiveFileUri} fileUri={effectiveFileUri} />
               ) : effectiveFileUri ? (
                 <Image
                   {...REPLAY_PRIVATE}

@@ -299,7 +299,7 @@ export async function readReceiptBase64(
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
   if (!file.exists) return null;
   const base64 = await file.base64();
-  const mime = MIME_BY_EXTENSION[extensionFor(relativePath)] ?? 'image/jpeg';
+  const mime = MIME_BY_EXTENSION[receiptExtensionFor(relativePath)] ?? 'image/jpeg';
   return { base64, mime };
 }
 
@@ -314,7 +314,7 @@ export function receiptFileForUpload(
   if (!relativePath || relativePath.includes('..') || relativePath.startsWith('/')) return null;
   const file = new File(Paths.document, ROOT, ...relativePath.split('/'));
   if (!file.exists) return null;
-  const mime = MIME_BY_EXTENSION[extensionFor(relativePath)] ?? 'image/jpeg';
+  const mime = MIME_BY_EXTENSION[receiptExtensionFor(relativePath)] ?? 'image/jpeg';
   return { mime, size: file.size ?? 0, read: () => file.bytes() };
 }
 

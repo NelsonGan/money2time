@@ -345,9 +345,13 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
         onReplace={() => {
           const claim = viewerClaim;
           if (!claim) return;
-          askForReceipt(I18n.t('transactions.editor.receipt.label'), undefined, (path, source) => {
-            replaceClaimReceipt(updateTaxClaim, claim, path);
-            void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, { source, target: 'amount' });
+          askForReceipt({
+            title: I18n.t('transactions.editor.receipt.label'),
+            replacing: true,
+            onSaved: (path, source) => {
+              replaceClaimReceipt(updateTaxClaim, claim, path);
+              void trackEvent(AnalyticsEvents.TAX_RECEIPT_SNAPPED, { source, target: 'amount' });
+            },
           });
         }}
         onCrop={(croppedFileUri) => {

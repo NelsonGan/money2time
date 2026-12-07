@@ -1013,9 +1013,9 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   /** Non-reactive count of currently-loaded (non-deleted) transactions. Lets
    *  consumers gate on activity without subscribing to transaction churn. */
   getTransactionCount: () => number;
-  /** Non-reactive count of transactions carrying a receipt image. Lets the
-   *  editor gate receipt uploads on the free-plan limit without subscribing
-   *  to transaction churn. */
+  /** Non-reactive count of receipts kept: on transactions and on typed-in tax
+   *  amounts. Lets the editor gate receipt uploads on the free-plan limit
+   *  without subscribing to transaction churn. */
   getReceiptCount: () => number;
   /** Non-reactive count of transactions that are still unsettled split bills.
    *  Lets the editor gate free-plan split-bill creation without subscribing to
@@ -2187,6 +2187,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const taxProfiles = useStableData(taxProfilesState);
   const [taxClaimsState, setTaxClaims] = useState<TaxClaim[]>([]);
   const taxClaims = useStableData(taxClaimsState);
+  const taxClaimsRef = useRef<TaxClaim[]>(taxClaims);
+  taxClaimsRef.current = taxClaims;
   const [itemsState, setItems] = useState<Item[]>([]);
   const items = useStableData(itemsState);
   const [budgetTemplatesState, setBudgetTemplates] = useState<BudgetTemplate[]>([]);
@@ -7966,8 +7968,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Non-reactive count of transactions that carry a receipt image, read on
   // demand so the editor can gate receipt uploads on the free-plan limit
   // without subscribing to transaction churn.
+  // Typed-in tax amounts keep their own receipt (migration 104); those count too.
   const getReceiptCount = useCallback(
-    () => transactionsRef.current.reduce((total, tx) => (tx.receiptUri ? total + 1 : total), 0),
+    () =>
+      transactionsRef.current.reduce((total, tx) => (tx.receiptUri ? total + 1 : total), 0) +
+      taxClaimsRef.current.reduce((total, claim) => (claim.receiptUri ? total + 1 : total), 0),
     [],
   );
 

@@ -1,4 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 
@@ -146,7 +147,9 @@ async function pickAndSaveReceiptFile(): Promise<PickReceiptResult> {
         path: await saveReceiptAsset({ uri: asset.uri, width: 0, height: 0 }),
       };
     }
-    if ((asset.size ?? 0) > MAX_RECEIPT_FILE_BYTES) {
+    // Some file providers report no size: read the copy's own.
+    const size = asset.size ?? new File(asset.uri).size;
+    if (size > MAX_RECEIPT_FILE_BYTES) {
       Alert.alert(I18n.t('transactions.editor.receipt.file_too_large'));
       return { status: 'failed' };
     }
