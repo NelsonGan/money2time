@@ -271,10 +271,6 @@ const de = {
         title: 'Geteilte Bücher',
         body: 'Teile ein Buch mit bis zu 5 Personen, um das Haushaltsbudget gemeinsam zu führen. Alle tragen ein und sehen die Einträge auf dem eigenen Handy. Beitreten ist kostenlos; Teilen braucht Pro.',
       },
-      household: {
-        title: 'Einblicke für den Haushalt',
-        body: 'Öffne ein geteiltes Buch und dann Einblicke > Haushalt: Dort siehst du, was ihr jeden Monat gemeinsam ausgegeben habt, den Anteil jeder Person und wer welche Kategorien übernimmt.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Autoprüfung und mehr',
@@ -1229,7 +1225,6 @@ const de = {
     note: 'Notiz',
   },
   insights: {
-    household: 'Haushalt',
     breakdown: 'Aufschlüsselung',
     trends: 'Trends',
     tabs: {
@@ -4741,16 +4736,10 @@ const de = {
     renew_pro: 'Pro verlängern',
   },
   household: {
-    alone_hint:
-      'Bisher nur du. Sobald andere beitreten und Einträge hinzufügen, siehst du hier den Anteil jeder Person.',
-    spent_together: 'Gemeinsam ausgegeben',
-    who_covers: 'Wer zahlt was',
-    trend: 'Letzte 6 Monate',
-    biggest: 'Größte Einträge',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Noch nichts ausgegeben',
-    empty_body: 'Hier erscheinen die Ausgaben aller, Person für Person.',
+    everyone: 'Alle',
+    show_for: 'Auswertung anzeigen für',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Zeigt diese Seite nur für diese Person',
   },
   shared_ledgers: {
     member_fallback: 'Mitglied',

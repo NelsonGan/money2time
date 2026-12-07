@@ -69,7 +69,6 @@ export interface FeatureAnnouncementPage {
     | 'autoReview'
     | 'insightsRedesign'
     | 'instalmentPlans'
-    | 'householdInsights'
     | 'periodBudgets'
     | 'splitPartPayments'
     | 'batchScan'

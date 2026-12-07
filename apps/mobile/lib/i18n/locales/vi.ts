@@ -268,10 +268,6 @@ const vi = {
         title: 'Sổ dùng chung',
         body: 'Chia sẻ sổ với tối đa 5 người và cùng quản lý ngân sách gia đình. Mọi người thêm mục và xem trên điện thoại của mình. Tham gia miễn phí; chia sẻ cần Pro.',
       },
-      household: {
-        title: 'Thống kê hộ gia đình',
-        body: 'Mở một sổ dùng chung, rồi vào Thống kê > Hộ gia đình để xem mỗi tháng cả nhà đã chi bao nhiêu, phần của từng người và ai chi cho danh mục nào.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Tự động xem lại và hơn thế nữa',
@@ -1214,7 +1210,6 @@ const vi = {
     note: 'Ghi chú',
   },
   insights: {
-    household: 'Hộ gia đình',
     breakdown: 'Phân tích',
     trends: 'Xu hướng',
     tabs: {
@@ -4651,16 +4646,10 @@ const vi = {
     renew_pro: 'Gia hạn Pro',
   },
   household: {
-    alone_hint:
-      'Hiện mới chỉ có bạn. Khi người khác tham gia và thêm khoản chi, phần của từng người sẽ hiện ở đây.',
-    spent_together: 'Chi tiêu chung',
-    who_covers: 'Ai chi cho gì',
-    trend: '6 tháng gần nhất',
-    biggest: 'Khoản lớn nhất',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Chưa có chi tiêu',
-    empty_body: 'Chi tiêu của từng người sẽ hiện ở đây.',
+    everyone: 'Mọi người',
+    show_for: 'Xem thống kê của',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Chỉ hiện trang này cho người này',
   },
   shared_ledgers: {
     member_fallback: 'Thành viên',

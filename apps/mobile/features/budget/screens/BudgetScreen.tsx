@@ -57,6 +57,9 @@ import {
 } from '~/features/budget/lib/format';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens/InsightsDrilldownScreen';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
+import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
+import { type PersonScope, usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
+import { type PersonAmount, splitByPerson } from '~/features/sharedLedgers/lib/personScope';
 import {
   type MonthPagerEdges,
   type MonthPagerHandle,
@@ -95,22 +98,47 @@ function ProgressBar({
   color,
   trackColor,
   height,
+  personParts,
+  personScope,
 }: {
   ratio: number;
   color: string;
   trackColor: string;
   height: number;
+  /** In a shared ledger shown for everyone: the fill split into who spent it. */
+  personParts?: PersonAmount[];
+  personScope?: PersonScope | null;
 }) {
   const clamped = Math.max(0, Math.min(ratio, 1));
+  const parts = personScope && personParts && personParts.length > 1 ? personParts : null;
+  const partsTotal = parts ? parts.reduce((sum, part) => sum + part.amount, 0) : 0;
   return (
     <View
       className="w-full overflow-hidden rounded-full"
       style={{ height, backgroundColor: trackColor }}
     >
-      <View
-        className="rounded-full"
-        style={{ height, width: `${clamped * 100}%`, backgroundColor: color }}
-      />
+      {parts && personScope && partsTotal > 0 ? (
+        <View
+          className="flex-row overflow-hidden rounded-full"
+          style={{ height, width: `${clamped * 100}%` }}
+        >
+          {parts.map((part, position) => (
+            <View
+              key={part.personKey}
+              style={{
+                flex: part.amount / partsTotal,
+                marginLeft: position === 0 ? 0 : 1.5,
+                backgroundColor: personScope.styleByKey.get(part.personKey)?.person.color ?? color,
+              }}
+            />
+          ))}
+        </View>
+      ) : (
+        <View
+          className="rounded-full"
+          style={{ height, width: `${clamped * 100}%`, backgroundColor: color }}
+        />
+      )}
     </View>
   );
 }
@@ -189,8 +217,13 @@ function BudgetCategoryRow({
   themeColors,
   onPress,
   onPressChild,
+  personParts,
+  personScope,
 }: {
   line: BudgetCategoryProgress;
+  /** Who spent the line's amount, in a shared ledger shown for everyone. */
+  personParts?: PersonAmount[];
+  personScope?: PersonScope | null;
   /** Chart palette colour, by the line's place in the budget. */
   color: string;
   first: boolean;
@@ -243,6 +276,8 @@ function BudgetCategoryRow({
               color={barColor}
               trackColor={withColorAlpha(barColor, 0.14)}
               height={6}
+              personParts={personParts}
+              personScope={personScope}
             />
             <View className="flex-row items-center gap-2">
               <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1 text-[11px]">
@@ -584,6 +619,36 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       [categories],
     );
 
+    // A shared ledger shown for everyone: who spent what, on the budget card
+    // and in each line's bar. Valued like the lines, in the main currency.
+    const personScope = usePersonScope();
+    const showPersonSplit = personScope !== null && personScope.selectedKey === null;
+    const personPartsOf = useCallback(
+      (rows: TransactionWithRelations[]): PersonAmount[] =>
+        personScope && showPersonSplit
+          ? splitByPerson(
+              rows,
+              (row) => row.reportingAmount ?? row.amount,
+              personScope.personKeyOf,
+              personScope.peopleOrder,
+            ).parts
+          : [],
+      [personScope, showPersonSplit],
+    );
+    // A line's expenses: its root and the subcategories under it, albums aside
+    // (an album's expenses are on its own row), as its drilldown lists them.
+    const lineRowsOf = useCallback(
+      (rows: TransactionWithRelations[], categoryId: string | null) =>
+        rows.filter((transaction) => {
+          if (albumIdOf(transaction.id)) return false;
+          if (categoryId === null) return !transaction.categoryId;
+          if (!transaction.categoryId) return false;
+          const parentId = categoriesById.get(transaction.categoryId)?.parentId;
+          return (parentId ?? transaction.categoryId) === categoryId;
+        }),
+      [albumIdOf, categoriesById],
+    );
+
     // Tap-through to the transactions behind a line: a root includes its
     // subcategories' spend, a subcategory only its own, and `null` is the
     // uncategorized bucket. Unlike the breakdown pie, tapping a parent goes
@@ -804,6 +869,7 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         const focusRate = focusBudget?.currency ? budgetRate(focusBudget, rateTable) : null;
         const remainingInMain = focusRate != null ? remaining * focusRate : null;
         const unconvertedCount = focusModel?.summary.unconvertedCount ?? 0;
+        const focusRows = showPersonSplit && focusModel ? expensesInRange(focusModel.range) : null;
 
         const leftBlock = (
           <>
@@ -934,6 +1000,15 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                   </BudgetRings>
                 </View>
 
+                {personScope && focusRows ? (
+                  <PersonSplitStrip
+                    scope={personScope}
+                    parts={personPartsOf(focusRows)}
+                    formatValue={(value) => money(value, settings)}
+                    className="mt-3"
+                  />
+                ) : null}
+
                 {/* Spending in other currencies a budget without a rate
                     cannot count, so its figures are not trusted silently. */}
                 {unconvertedCount > 0 && focusBudget.currency ? (
@@ -1004,6 +1079,10 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                     settings={focusSettings}
                     themeColors={themeColors}
                     onPress={() => openCategoryDrilldown(focusModel.range, line.categoryId, true)}
+                    personScope={personScope}
+                    personParts={
+                      focusRows ? personPartsOf(lineRowsOf(focusRows, line.categoryId)) : undefined
+                    }
                     onPressChild={(childId) =>
                       openCategoryDrilldown(focusModel.range, childId, false)
                     }
@@ -1069,6 +1148,11 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         albumLines,
         openAlbumDrilldown,
         budgetTemplates.length,
+        expensesInRange,
+        lineRowsOf,
+        personPartsOf,
+        personScope,
+        showPersonSplit,
         isWide,
         wideColumns.maxWidth,
         categoriesById,

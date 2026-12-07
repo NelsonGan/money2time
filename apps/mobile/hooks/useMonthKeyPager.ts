@@ -11,7 +11,7 @@ export interface MonthPagerEdges {
   atEnd: boolean;
 }
 
-/** What an Insights month page (Budget, Household) gives the header above it. */
+/** What an Insights month page (Budget) gives the header above it. */
 export interface MonthPagerHandle {
   scrollToRelative: (direction: 1 | -1) => void;
   /** Open the month wheel, for the host header's month label. */
@@ -24,7 +24,7 @@ function sameKeys(a: readonly string[], b: readonly string[]): boolean {
 
 /**
  * A horizontal pager over month keys ('YYYY-MM', oldest first), the parts the
- * Budget and Household pages share on top of `useMonthPager`:
+ * Budget page needs on top of `useMonthPager`:
  *
  * - `months` stays the same array while its keys do, so an edit that does not
  *   move the pager's ends does not rebuild every page;

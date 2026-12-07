@@ -244,10 +244,6 @@ const en = {
         title: 'Shared ledgers',
         body: 'Share a ledger with up to 5 people and keep the household budget together. Everyone adds entries and sees them on their own phone. Joining is free; sharing needs Pro.',
       },
-      household: {
-        title: 'Household insights',
-        body: "Open a shared ledger, then Insights > Household to see what you spent together each month, each person's part and who covers which categories.",
-      },
     },
     auto_review_insights_instalments: {
       title: 'Auto-review and more',
@@ -1193,7 +1189,6 @@ const en = {
     note: 'Note',
   },
   insights: {
-    household: 'Household',
     breakdown: 'Breakdown',
     trends: 'Trends',
     tabs: {
@@ -4656,15 +4651,10 @@ const en = {
     renew_pro: 'Renew Pro',
   },
   household: {
-    alone_hint: "Only you so far. Once others join and add entries, each person's part shows here.",
-    spent_together: 'Spent together',
-    who_covers: 'Who covers what',
-    trend: 'Last 6 months',
-    biggest: 'Biggest entries',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Nothing spent yet',
-    empty_body: "Everyone's spending shows up here, person by person.",
+    everyone: 'Everyone',
+    show_for: 'Show insights for',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Shows this page for them only',
   },
   shared_ledgers: {
     member_fallback: 'Member',

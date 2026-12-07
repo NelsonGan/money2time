@@ -269,10 +269,6 @@ const pt = {
         title: 'Livros compartilhados',
         body: 'Compartilhe um livro com até 5 pessoas e cuidem juntos do orçamento da casa. Todos adicionam lançamentos e veem no próprio celular. Entrar é grátis; compartilhar exige Pro.',
       },
-      household: {
-        title: 'Análises da casa',
-        body: 'Abra um livro compartilhado e depois Análises > Casa para ver o que vocês gastaram juntos a cada mês, a parte de cada pessoa e quem cobre cada categoria.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Revisão automática e mais',
@@ -1220,7 +1216,6 @@ const pt = {
     note: 'Nota',
   },
   insights: {
-    household: 'Casa',
     breakdown: 'Detalhamento',
     trends: 'Tendências',
     tabs: {
@@ -4696,16 +4691,10 @@ const pt = {
     renew_pro: 'Renovar Pro',
   },
   household: {
-    alone_hint:
-      'Por enquanto, só você. Quando outros entrarem e adicionarem lançamentos, a parte de cada pessoa aparece aqui.',
-    spent_together: 'Gasto em conjunto',
-    who_covers: 'Quem paga o quê',
-    trend: 'Últimos 6 meses',
-    biggest: 'Maiores lançamentos',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Nada gasto ainda',
-    empty_body: 'Aqui aparecem os gastos de cada pessoa.',
+    everyone: 'Todos',
+    show_for: 'Ver estatísticas de',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Mostra esta página só para esta pessoa',
   },
   shared_ledgers: {
     member_fallback: 'Membro',

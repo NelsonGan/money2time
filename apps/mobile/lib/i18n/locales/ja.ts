@@ -269,10 +269,6 @@ const ja = {
         title: '共有帳簿',
         body: '最大5人と帳簿を共有して、家計を一緒に管理できます。全員が記録を追加し、自分のスマホで確認できます。参加は無料、共有にはProが必要です。',
       },
-      household: {
-        title: '世帯のインサイト',
-        body: '共有帳簿を開き、インサイト > 世帯で、毎月一緒に使った金額、一人ひとりの分、誰がどのカテゴリを負担しているかを確認できます。',
-      },
     },
     auto_review_insights_instalments: {
       title: '自動確認ほか',
@@ -1212,7 +1208,6 @@ const ja = {
     note: 'メモ',
   },
   insights: {
-    household: '世帯',
     breakdown: '内訳',
     trends: '推移',
     tabs: {
@@ -4589,16 +4584,10 @@ const ja = {
     renew_pro: 'Proを更新',
   },
   household: {
-    alone_hint:
-      '今はあなただけです。ほかの人が参加して記録を追加すると、ここに一人ひとりの分が表示されます。',
-    spent_together: '一緒に使った金額',
-    who_covers: '誰が何を負担しているか',
-    trend: '過去6か月',
-    biggest: '大きな支出',
-    person_share: '{{name}}: {{amount}}、{{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'まだ支出はありません',
-    empty_body: 'メンバーごとの支出がここに表示されます。',
+    everyone: '全員',
+    show_for: '表示する人',
+    person_value: '{{name}}：{{value}}',
+    show_person_hint: 'この人の分だけを表示します',
   },
   shared_ledgers: {
     member_fallback: 'メンバー',

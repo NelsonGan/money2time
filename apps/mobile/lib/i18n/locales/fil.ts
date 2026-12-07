@@ -269,10 +269,6 @@ const fil = {
         title: 'Mga shared ledger',
         body: 'Ibahagi ang ledger sa hanggang 5 tao at sabay na hawakan ang badyet ng sambahayan. Lahat ay nagdadagdag ng entry at nakikita ito sa sarili nilang phone. Libre ang pagsali; kailangan ng Pro para magbahagi.',
       },
-      household: {
-        title: 'Insights ng sambahayan',
-        body: 'Buksan ang isang shared ledger, saka pumunta sa Insights > Sambahayan para makita ang nagastos ninyo nang magkasama bawat buwan, ang bahagi ng bawat isa at kung sino ang sumasagot sa bawat kategorya.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Auto-review at iba pa',
@@ -1221,7 +1217,6 @@ const fil = {
     note: 'Tala',
   },
   insights: {
-    household: 'Sambahayan',
     breakdown: 'Breakdown',
     trends: 'Mga Trend',
     tabs: {
@@ -4740,16 +4735,10 @@ const fil = {
     renew_pro: 'I-renew ang Pro',
   },
   household: {
-    alone_hint:
-      'Ikaw pa lang sa ngayon. Kapag may sumali at nagdagdag ng entry, makikita rito ang bahagi ng bawat isa.',
-    spent_together: 'Nagastos nang magkasama',
-    who_covers: 'Sino ang sumasagot sa ano',
-    trend: 'Huling 6 na buwan',
-    biggest: 'Pinakamalalaking entry',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Wala pang gastos',
-    empty_body: 'Makikita rito ang gastos ng bawat isa.',
+    everyone: 'Lahat',
+    show_for: 'Ipakita ang insights para kay',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Ipinapakita ang page na ito para sa kanya lang',
   },
   shared_ledgers: {
     member_fallback: 'Miyembro',

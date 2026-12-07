@@ -270,10 +270,6 @@ const nl = {
         title: 'Gedeelde boeken',
         body: 'Deel een boek met maximaal 5 mensen en houd samen het huishoudbudget bij. Iedereen voegt posten toe en ziet ze op de eigen telefoon. Meedoen is gratis; delen vraagt Pro.',
       },
-      household: {
-        title: 'Inzichten voor het huishouden',
-        body: 'Open een gedeeld boek en daarna Inzichten > Huishouden om te zien wat jullie elke maand samen uitgaven, ieders deel en wie welke categorieën betaalt.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Autocontrole en meer',
@@ -1223,7 +1219,6 @@ const nl = {
     note: 'Notitie',
   },
   insights: {
-    household: 'Huishouden',
     breakdown: 'Verdeling',
     trends: 'Trends',
     tabs: {
@@ -4715,16 +4710,10 @@ const nl = {
     renew_pro: 'Pro verlengen',
   },
   household: {
-    alone_hint:
-      'Voorlopig alleen jij. Zodra anderen meedoen en boekingen toevoegen, zie je hier ieders deel.',
-    spent_together: 'Samen uitgegeven',
-    who_covers: 'Wie betaalt wat',
-    trend: 'Laatste 6 maanden',
-    biggest: 'Grootste boekingen',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Nog niets uitgegeven',
-    empty_body: 'Hier zie je wat iedereen uitgeeft, per persoon.',
+    everyone: 'Iedereen',
+    show_for: 'Inzichten tonen voor',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Toont deze pagina alleen voor deze persoon',
   },
   shared_ledgers: {
     member_fallback: 'Lid',

@@ -269,10 +269,6 @@ const pl = {
         title: 'Wspólne księgi',
         body: 'Udostępnij księgę maksymalnie 5 osobom i prowadźcie razem domowy budżet. Każdy dodaje wpisy i widzi je na swoim telefonie. Dołączenie jest bezpłatne; udostępnianie wymaga Pro.',
       },
-      household: {
-        title: 'Analizy gospodarstwa domowego',
-        body: 'Otwórz wspólną księgę, a potem Analizy > Gospodarstwo domowe, aby zobaczyć, ile razem wydaliście w każdym miesiącu, część każdej osoby i kto pokrywa które kategorie.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Autosprawdzanie i nie tylko',
@@ -1221,7 +1217,6 @@ const pl = {
     note: 'Notatka',
   },
   insights: {
-    household: 'Gospodarstwo domowe',
     breakdown: 'Podział',
     trends: 'Trendy',
     tabs: {
@@ -4686,16 +4681,10 @@ const pl = {
     renew_pro: 'Odnów Pro',
   },
   household: {
-    alone_hint:
-      'Na razie tylko Ty. Gdy inni dołączą i dodadzą wpisy, zobaczysz tu część każdej osoby.',
-    spent_together: 'Wydane razem',
-    who_covers: 'Kto pokrywa co',
-    trend: 'Ostatnie 6 miesięcy',
-    biggest: 'Największe wpisy',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Jeszcze nic nie wydano',
-    empty_body: 'Tutaj widać wydatki każdej osoby.',
+    everyone: 'Wszyscy',
+    show_for: 'Pokaż statystyki dla',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Pokazuje tę stronę tylko dla tej osoby',
   },
   shared_ledgers: {
     member_fallback: 'Członek',

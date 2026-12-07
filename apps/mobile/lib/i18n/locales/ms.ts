@@ -268,10 +268,6 @@ const ms = {
         title: 'Buku dikongsi',
         body: 'Kongsi buku dengan sehingga 5 orang dan urus bajet isi rumah bersama. Semua orang menambah catatan dan melihatnya pada telefon sendiri. Menyertai adalah percuma; berkongsi memerlukan Pro.',
       },
-      household: {
-        title: 'Wawasan isi rumah',
-        body: 'Buka buku dikongsi, kemudian Wawasan > Isi rumah untuk melihat perbelanjaan bersama setiap bulan, bahagian setiap orang dan siapa menanggung kategori mana.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Semakan automatik dan banyak lagi',
@@ -1219,7 +1215,6 @@ const ms = {
     note: 'Nota',
   },
   insights: {
-    household: 'Isi rumah',
     breakdown: 'Pecahan',
     trends: 'Trend',
     tabs: {
@@ -4705,16 +4700,10 @@ const ms = {
     renew_pro: 'Perbaharui Pro',
   },
   household: {
-    alone_hint:
-      'Hanya anda buat masa ini. Apabila orang lain menyertai dan menambah catatan, bahagian setiap orang dipaparkan di sini.',
-    spent_together: 'Dibelanjakan bersama',
-    who_covers: 'Siapa tanggung apa',
-    trend: '6 bulan lepas',
-    biggest: 'Catatan terbesar',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Belum ada perbelanjaan',
-    empty_body: 'Perbelanjaan setiap orang dipaparkan di sini.',
+    everyone: 'Semua',
+    show_for: 'Tunjukkan analisis untuk',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Tunjukkan halaman ini untuk orang ini sahaja',
   },
   shared_ledgers: {
     member_fallback: 'Ahli',

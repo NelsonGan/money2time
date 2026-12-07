@@ -240,10 +240,6 @@ const zhHant = {
         title: '共享帳本',
         body: '與最多 5 人共享帳本，一起管理家庭預算。每個人都能新增記錄，並在自己的手機上看到。加入免費，共享需要 Pro。',
       },
-      household: {
-        title: '家庭洞察',
-        body: '開啟共享帳本，再進入「洞察 > 家庭」，就能看到每月一起花了多少、每個人的部分，以及誰負擔哪些分類。',
-      },
     },
     auto_review_insights_instalments: {
       title: '自動確認等新功能',
@@ -1179,7 +1175,6 @@ const zhHant = {
     note: '備註',
   },
   insights: {
-    household: '家庭',
     breakdown: '明細',
     trends: '趨勢',
     tabs: {
@@ -4400,15 +4395,10 @@ const zhHant = {
     renew_pro: '續訂 Pro',
   },
   household: {
-    alone_hint: '目前只有你。其他人加入並新增記錄後，這裡會顯示每個人的部分。',
-    spent_together: '共同支出',
-    who_covers: '誰負擔什麼',
-    trend: '最近 6 個月',
-    biggest: '最大支出',
-    person_share: '{{name}}：{{amount}}，{{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: '還沒有支出',
-    empty_body: '每個人的支出會顯示在這裡。',
+    everyone: '所有人',
+    show_for: '檢視對象',
+    person_value: '{{name}}：{{value}}',
+    show_person_hint: '僅顯示此人的資料',
   },
   shared_ledgers: {
     member_fallback: '成員',
