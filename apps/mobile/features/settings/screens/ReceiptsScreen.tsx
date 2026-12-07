@@ -18,7 +18,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import { pickAndSaveReceiptImage } from '~/services/receiptPicker';
+import { pickAndSaveReceiptImage, type ReceiptSource } from '~/services/receiptPicker';
 import { deleteReceiptImage, getReceiptUri, saveReceiptImage } from '~/services/userAssets';
 import type { TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso, monthCycleOf } from '~/utils/financialMonth';
@@ -97,7 +97,7 @@ export function ReceiptsScreen({
   // Attach a picked image to an already-persisted transaction, then delete the
   // old file. Eager (no draft/commit machinery — the row is already saved).
   const pickReceiptFrom = useCallback(
-    async (source: 'camera' | 'library', tx: TransactionWithRelations) => {
+    async (source: ReceiptSource, tx: TransactionWithRelations) => {
       const result = await pickAndSaveReceiptImage(source);
       if (result.status !== 'saved') return;
       const next = result.path;
@@ -120,6 +120,10 @@ export function ReceiptsScreen({
       {
         text: I18n.t('transactions.editor.receipt.choose_from_library'),
         onPress: () => void pickReceiptFrom('library', tx),
+      },
+      {
+        text: I18n.t('transactions.editor.receipt.choose_file'),
+        onPress: () => void pickReceiptFrom('file', tx),
       },
       { text: I18n.t('common.cancel'), style: 'cancel' },
     ]);

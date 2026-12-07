@@ -96,6 +96,8 @@ const PHOTO_MIME_TYPES: Record<string, string> = {
   jpeg: 'image/jpeg',
   webp: 'image/webp',
   heic: 'image/heic',
+  // A receipt attached as a PDF.
+  pdf: 'application/pdf',
 };
 
 export const iCloudProvider = {

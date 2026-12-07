@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { Crop, Download, ImageOff, Trash2, X } from 'lucide-react-native';
+import * as Sharing from 'expo-sharing';
+import { Crop, Download, ImageOff, Share2, Trash2, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,9 +10,12 @@ import { ThemeModal } from '~/components/ui/theme-modal';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
+import { withReportedOverlay } from '~/services/overlayPresence';
 import { saveReceiptToPhotoLibrary } from '~/services/receiptLibrary';
+import { isPdfReceipt } from '~/services/userAssets';
 
 import { ReceiptCropEditor } from './ReceiptCropEditor';
+import { ReceiptPdfView } from './ReceiptPdfView';
 
 interface ReceiptViewerModalProps {
   visible: boolean;
@@ -66,6 +70,26 @@ export function ReceiptViewerModal({
       setReceiptSaving(false);
     }
   }, [visible]);
+
+  const pdf = isPdfReceipt(effectiveFileUri);
+
+  // A PDF goes out through the share sheet (Save to Files, a PDF app): it is
+  // not a photo for the photo library.
+  const handleSharePdf = async () => {
+    if (!effectiveFileUri) return;
+    void triggerHaptic('selection');
+    try {
+      if (!(await Sharing.isAvailableAsync())) return;
+      await withReportedOverlay(() =>
+        Sharing.shareAsync(effectiveFileUri, {
+          mimeType: 'application/pdf',
+          UTI: 'com.adobe.pdf',
+        }),
+      );
+    } catch {
+      // Dismissed or nothing to share with: the viewer stays as it was.
+    }
+  };
 
   const handleSaveReceipt = async () => {
     if (!effectiveFileUri || receiptSaving) return;
@@ -167,7 +191,9 @@ export function ReceiptViewerModal({
         ) : (
           <>
             <View className="flex-1 items-center justify-center">
-              {effectiveFileUri ? (
+              {effectiveFileUri && pdf ? (
+                <ReceiptPdfView fileUri={effectiveFileUri} />
+              ) : effectiveFileUri ? (
                 <Image
                   {...REPLAY_PRIVATE}
                   source={{ uri: effectiveFileUri }}
@@ -182,7 +208,20 @@ export function ReceiptViewerModal({
               )}
             </View>
             <View className="flex-row gap-3 px-5 py-4">
-              {effectiveFileUri && Platform.OS !== 'web' ? (
+              {effectiveFileUri && pdf ? (
+                <Pressable
+                  onPress={() => void handleSharePdf()}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('transactions.editor.receipt.share')}
+                  className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white/15 py-3.5"
+                >
+                  <Share2 size={16} color="#FFFFFF" />
+                  <Text variant="bodyStrong" style={{ color: '#FFFFFF' }}>
+                    {I18n.t('transactions.editor.receipt.share')}
+                  </Text>
+                </Pressable>
+              ) : null}
+              {effectiveFileUri && !pdf && Platform.OS !== 'web' ? (
                 <Pressable
                   onPress={() => void handleSaveReceipt()}
                   disabled={receiptSaving}
@@ -201,7 +240,7 @@ export function ReceiptViewerModal({
                   </Text>
                 </Pressable>
               ) : null}
-              {effectiveFileUri && Platform.OS !== 'web' ? (
+              {effectiveFileUri && !pdf && Platform.OS !== 'web' ? (
                 <Pressable
                   onPress={() => {
                     void triggerHaptic('selection');

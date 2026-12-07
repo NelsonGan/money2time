@@ -5494,6 +5494,7 @@ export function TransactionEditorScreen({
                     <InlineReceiptCamera
                       viewfinderHeight={numpadBodyHeight + 12}
                       onCaptured={handleReceiptCaptured}
+                      onFilePicked={handleReceiptCaptured}
                       onClose={closeReceiptCamera}
                     />
                   </Suspense>

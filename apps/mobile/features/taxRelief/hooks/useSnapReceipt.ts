@@ -6,14 +6,19 @@ import { useProGate } from '~/hooks/useProGate';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
-import { pickAndSaveReceiptImage, type PickReceiptResult } from '~/services/receiptPicker';
+import {
+  pickAndSaveReceiptImage,
+  type PickReceiptResult,
+  type ReceiptSource,
+} from '~/services/receiptPicker';
 import { deleteReceiptImage } from '~/services/userAssets';
 
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import type { TaxClaimView } from './useTaxProfileView';
 
 /**
- * Asks camera or library for a receipt photo, as the Receipts page does,
+ * Asks camera, library or a file (a PDF or an image) for a receipt, as the
+ * Receipts page does,
  * under the same free receipt limit (typed-in claims' receipts count too).
  * `onSaved` gets the stored photo's path. `onBlocked` runs when the limit
  * opens the paywall instead, so a sheet can close out of its way.
@@ -26,7 +31,7 @@ export function useReceiptPrompt() {
     (
       title: string,
       subtitle: string | undefined,
-      onSaved: (path: string, source: 'camera' | 'library') => void,
+      onSaved: (path: string, source: ReceiptSource) => void,
       onBlocked?: () => void,
     ) => {
       const count = getReceiptCount() + taxClaims.filter((claim) => claim.receiptUri).length;
@@ -35,7 +40,7 @@ export function useReceiptPrompt() {
         return;
       }
       void triggerHaptic('selection');
-      const pick = async (source: 'camera' | 'library') => {
+      const pick = async (source: ReceiptSource) => {
         const result: PickReceiptResult = await pickAndSaveReceiptImage(source);
         if (result.status !== 'saved') return;
         void triggerHaptic('success');
@@ -49,6 +54,10 @@ export function useReceiptPrompt() {
         {
           text: I18n.t('transactions.editor.receipt.choose_from_library'),
           onPress: () => void pick('library'),
+        },
+        {
+          text: I18n.t('transactions.editor.receipt.choose_file'),
+          onPress: () => void pick('file'),
         },
         { text: I18n.t('common.cancel'), style: 'cancel' },
       ]);

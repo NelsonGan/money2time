@@ -11,14 +11,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FatButton, Text } from '~/components/ui';
+import { CategoryEmoji, FatButton, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
-import { deleteReceiptImage, getReceiptUri } from '~/services/userAssets';
+import { deleteReceiptImage, getReceiptUri, isPdfReceipt } from '~/services/userAssets';
 
 import { useReceiptPrompt } from '../hooks/useSnapReceipt';
 import { parseTaxAmount } from '../lib/format';
@@ -193,7 +193,11 @@ export function TaxAmountSheet({
                   accessibilityLabel={I18n.t('transactions.editor.receipt.label')}
                   className="flex-row items-center gap-3 rounded-2xl border border-border/40 bg-card p-2 active:opacity-70"
                 >
-                  {receiptFileUri ? (
+                  {receiptFileUri && isPdfReceipt(receiptFileUri) ? (
+                    <View className="h-12 w-12 items-center justify-center rounded-xl bg-secondary/60">
+                      <CategoryEmoji icon="document" size={32} />
+                    </View>
+                  ) : receiptFileUri ? (
                     <Image
                       source={{ uri: receiptFileUri }}
                       style={{ width: 48, height: 48, borderRadius: 12 }}
