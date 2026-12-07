@@ -462,14 +462,14 @@ export function SettleUpScreen({
     );
   };
 
-  // Albums answer for their own bills, so both tabs list the albums with
+  // Groups answer for their own bills, so both tabs list the groups with
   // something owed first: without them the Transactions tab would read as
-  // empty while an album still has money open.
+  // empty while a group still has money open.
   const renderAlbumSection = (followedBy: string | null) =>
     albumBalances.length > 0 ? (
       <>
         <Text variant="label" tone="muted" className="pb-1">
-          {I18n.t('albums.title')}
+          {I18n.t('albums.tab_groups')}
         </Text>
         {albumBalances.map(renderAlbumCard)}
         {followedBy ? (
