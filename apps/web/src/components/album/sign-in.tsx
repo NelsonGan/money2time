@@ -20,8 +20,8 @@ import { Button, Icon, Mascot } from "./ui";
 const GOOGLE_CLIENT_ID = "229377044166-862vte0l859hsifla83k0q1rhjtcs9h0.apps.googleusercontent.com";
 /**
  * The Services ID the Worker accepts Apple's web ID tokens from. Its domain
- * and return URL are group.money2time.com's (the old album host only
- * redirects there), so the button shows on that host only.
+ * and return URL are group.money2time.com's, so the button shows on
+ * that host only.
  */
 const APPLE_SERVICES_ID = "com.nelsongan.money2time.web";
 const APPLE_HOST = "group.money2time.com";

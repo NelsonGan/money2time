@@ -34,21 +34,6 @@ export function isGroupsHost(hostname: string): boolean {
   return hostname.startsWith("group.");
 }
 
-/**
- * Groups were on album.money2time.com until December 2026, and invite links
- * already sent still point there, so every path on an `album.` host goes,
- * with its query, to the same address on the `group.` host:
- * https://group.money2time.com in production, and `group.localhost` on the
- * same port in development. `host` is the Host header, port included.
- */
-export function legacyGroupHostRedirect(host: string, pathAndQuery: string): string | undefined {
-  const match = /^album\.([^:]+)(:\d+)?$/i.exec(host);
-  if (!match) return undefined;
-  const groupHost = `group.${match[1].toLowerCase()}`;
-  if (isProductionHost(groupHost)) return `${GROUPS_ORIGIN}${pathAndQuery}`;
-  return `http://${groupHost}${match[2] ?? ""}${pathAndQuery}`;
-}
-
 const IOS_PATTERN = /iphone|ipad|ipod/i;
 const ANDROID_PATTERN = /android/i;
 // Windows Phone user agents advertise "Android" for site compatibility.

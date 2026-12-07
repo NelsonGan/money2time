@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { isLocale, routing, type Locale } from "./i18n/routing";
-import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost, legacyGroupHostRedirect } from "./lib/platform";
+import { APP_ORIGIN, GROUPS_ORIGIN, isAppHost, isGroupsHost, isProductionHost } from "./lib/platform";
 import { SITE_URL } from "./lib/seo";
 
 /*
@@ -227,10 +227,6 @@ export default function proxy(request: NextRequest) {
   if (host === APEX_HOST) {
     return NextResponse.redirect(new URL(`${pathname}${request.nextUrl.search}`, WWW_ORIGIN), 308);
   }
-  // Groups' old host: invite links already sent still point there.
-  const groups = legacyGroupHostRedirect(hostHeader, `${pathname}${request.nextUrl.search}`);
-  if (groups) return NextResponse.redirect(groups, 308);
-
   if (isAppHost(host)) {
     // The marketing site's robots.txt and sitemap are not this host's: it has
     // one page, and that page says noindex itself.
