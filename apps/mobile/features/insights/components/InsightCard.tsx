@@ -7,9 +7,9 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { withColorAlpha } from '~/utils/color';
 
 /**
- * One shell for every section of a card-stacked insights page (Review,
- * Household): a real title in the foreground, optional meta on the right,
- * then content. The titles used to be muted uppercase micro-labels, which at
+ * One shell for every section of a card-stacked insights page (Review): a
+ * real title in the foreground, optional meta on the right, then content.
+ * The titles used to be muted uppercase micro-labels, which at
  * caption weight read as washed-out placeholder text rather than headings,
  * and gave seven cards no hierarchy between them.
  */

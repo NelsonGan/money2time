@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Buscar",
       "noMatch": "Sin resultados"
+    },
+    "people": {
+      "everyone": "Todos",
+      "showFor": "Mostrar el panel de",
+      "personValue": "{name}: {value}",
+      "toggle": "Muestra u oculta el importe de cada persona",
+      "showPerson": "Mostrar solo los movimientos de {name}"
     }
   },
   "album": {

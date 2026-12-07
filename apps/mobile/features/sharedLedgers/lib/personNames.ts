@@ -1,5 +1,5 @@
 // How a person in a shared ledger is named where space is short. Pure, so
-// the Household numbers (householdMath.ts) can use it without the app.
+// the people helpers (personScope.ts) can use it without the app.
 
 /**
  * A person's first name, for the compact line on a transaction row. A first

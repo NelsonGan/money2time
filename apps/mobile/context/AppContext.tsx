@@ -9308,6 +9308,34 @@ export function TransactionsWhileVisible({
 }
 
 /**
+ * Gives the tree below it only the transactions `keep` accepts, in
+ * `transactions` and `filteredTransactions`: the Insights pages of a shared
+ * ledger viewed for one person read their own transactions through this.
+ * Balances are left alone. A null `keep` passes the state through unchanged.
+ */
+export function TransactionsKeptBy({
+  keep,
+  children,
+}: {
+  keep: ((transaction: TransactionWithRelations) => boolean) | null;
+  children: React.ReactNode;
+}) {
+  const live = useContext(TransactionsContext);
+  const value = useMemo(
+    () =>
+      live && keep
+        ? {
+            ...live,
+            transactions: live.transactions.filter(keep),
+            filteredTransactions: live.filteredTransactions.filter(keep),
+          }
+        : live,
+    [keep, live],
+  );
+  return <TransactionsContext.Provider value={value}>{children}</TransactionsContext.Provider>;
+}
+
+/**
  * Subscribe to volatile transaction-derived state (transactions,
  * filteredTransactions, accountBalances, filters). Components that do NOT need
  * this data should use `useApp()` instead so they don't re-render on every

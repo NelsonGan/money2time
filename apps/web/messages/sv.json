@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Sök",
       "noMatch": "Inga träffar"
+    },
+    "people": {
+      "everyone": "Alla",
+      "showFor": "Visa översikten för",
+      "personValue": "{name}: {value}",
+      "toggle": "Visar eller döljer varje persons belopp",
+      "showPerson": "Visa bara poster från {name}"
     }
   },
   "album": {

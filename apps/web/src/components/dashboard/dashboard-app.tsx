@@ -27,8 +27,8 @@ import { applyPatch } from "@/lib/cloud/patch";
 import { BrowserSession, CHUNK_BYTES, phoneTakesAlbumCategories, phoneTakesBudgetCurrencies, phoneTakesCountedTransferRules, phoneTakesCreditDueDaysAfter, phoneTakesEndedAlbumDelete, phoneTakesSharedAlbums, reopen, type BrowserState, type LinkedPhone, type Received } from "@/lib/cloud/relay";
 
 import { LinkScreen } from "./link-screen";
-import { isViewId, type ViewId } from "./nav";
-import { applyFilters, NO_FILTERS, readFilters, type Filters } from "./filters";
+import { isViewId, PERSON_VIEWS, type ViewId } from "./nav";
+import { applyFilters, applyPerson, NO_FILTERS, readFilters, type Filters } from "./filters";
 import {
   DashboardProvider,
   isProPreset,
@@ -624,7 +624,14 @@ export function DashboardApp() {
   const ready = phase.kind === "linked" ? phase.ready : null;
   const cached = ready?.cached ?? null;
   const fullModel = ready?.model ?? null;
-  const model = useMemo(() => (fullModel ? applyFilters(fullModel, filters) : null), [fullModel, filters]);
+  // A person picked on a page made of entries; the other pages show everyone.
+  const [chosenPerson, setPerson] = useState<string | null>(null);
+  const person = fullModel && chosenPerson && fullModel.people.some((p) => p.key === chosenPerson) ? chosenPerson : null;
+  const personApplies = PERSON_VIEWS.includes(view);
+  const model = useMemo(
+    () => (fullModel ? applyPerson(applyFilters(fullModel, filters), personApplies ? person : null) : null),
+    [fullModel, filters, person, personApplies],
+  );
 
   // The remembered preset, ending at the data's latest month, until one is chosen.
   // A free account falls back to a month when the remembered period is one only Pro shows.
@@ -739,6 +746,8 @@ export function DashboardApp() {
             fullModel,
             filters,
             setFilters,
+            person,
+            setPerson,
             hidden,
             setHidden,
             mode,
@@ -751,7 +760,7 @@ export function DashboardApp() {
             link: linkState,
           }
         : null,
-    [model, fullModel, filters, setFilters, hidden, setHidden, mode, setMode, period, setPeriod, resolved, assets, navigate, linkState],
+    [model, fullModel, filters, setFilters, person, hidden, setHidden, mode, setMode, period, setPeriod, resolved, assets, navigate, linkState],
   );
 
   if (phase.kind === "checking") return <Checking />;

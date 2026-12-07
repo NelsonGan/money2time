@@ -324,7 +324,7 @@ describe('feature announcement state', () => {
     expect(PRO_LIMITS.FREE_MAX_BUDGET_TEMPLATES).toBe(1);
   });
 
-  it('announces Cloud Sync, shared ledgers and Household insights on both platforms', () => {
+  it('announces Cloud Sync and shared ledgers on both platforms', () => {
     const latest = getFeatureAnnouncementById('cloud_sync_shared_ledgers_2026_11')!;
     expect(latest).toMatchObject({
       id: 'cloud_sync_shared_ledgers_2026_11',
@@ -332,14 +332,11 @@ describe('feature announcement state', () => {
       pages: [
         { key: 'cloudSync', visual: 'cloudSync', cta: 'openCloudSync' },
         { key: 'sharedLedgers', visual: 'sharedLedgers', cta: 'openLedgers' },
-        // No button: Household only shows in a shared ledger, so Done it is.
-        { key: 'household', visual: 'householdInsights' },
       ],
     });
-    expect(latest.pages[2]?.cta).toBeUndefined();
     expect(latest.requiresCapability).toBeUndefined();
-    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
-    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(2);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(2);
   });
 
   it('writes the Cloud Sync announcement without dashes, in every language', () => {

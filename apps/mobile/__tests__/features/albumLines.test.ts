@@ -28,11 +28,6 @@ import { buildBudgetSummary } from '~/features/budget/lib/budgetMath';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { buildReviewSummary } from '~/features/review/lib/reviewMath';
 import { lastCompletedPeriod } from '~/features/review/lib/reviewPeriods';
-import {
-  buildHouseholdIndex,
-  buildHouseholdMonth,
-  OWNER_KEY,
-} from '~/features/sharedLedgers/lib/householdMath';
 import type { AlbumActivity, Category, PeriodBudget, TransactionWithRelations } from '~/types';
 
 // Albums as their own line in the category lists, and a shared album's fixed
@@ -565,7 +560,7 @@ describe('album spending in a budget', () => {
   });
 });
 
-describe('album lines in Review and Household', () => {
+describe('album lines in Review', () => {
   it('Review lists an album as one line, its entries under it alone', () => {
     const period = lastCompletedPeriod({
       zoom: 'week',
@@ -594,34 +589,5 @@ describe('album lines in Review and Household', () => {
     expect(summary.categories[0].album).toBe(album);
     expect(summary.expense).toBe(95);
     expect(summary.income).toBe(99);
-  });
-
-  it('Household lists an album as one line, its entries under it alone', () => {
-    const rows = [
-      { id: 'a', categoryId: 'food', amount: 30 },
-      { id: 'b', categoryId: 'food', amount: 50 },
-      { id: 'c', categoryId: 'transport', amount: 15 },
-    ].map((row) => ({
-      ...row,
-      type: 'expense' as const,
-      reportingAmount: null,
-      date: '2026-10-03T10:00:00',
-      memberId: null,
-      deletedAt: null,
-    }));
-    const index = buildHouseholdIndex(rows, () => OWNER_KEY, 1);
-    const month = buildHouseholdMonth({
-      index,
-      monthKey: '2026-10',
-      peopleOrder: [OWNER_KEY],
-      categoriesById: BY_ID,
-      albumIdOf: (id) => (id === 'b' ? 'bali' : null),
-    });
-    expect(month.categories.map((row) => [row.id, row.amount, row.transactionIds])).toEqual([
-      [albumLineId('bali'), 50, ['b']],
-      ['food', 30, ['a']],
-      ['transport', 15, ['c']],
-    ]);
-    expect(month.total).toBe(95);
   });
 });

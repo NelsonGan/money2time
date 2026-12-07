@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Cari",
       "noMatch": "Tidak ada yang cocok"
+    },
+    "people": {
+      "everyone": "Semua",
+      "showFor": "Tampilkan dasbor untuk",
+      "personValue": "{name}: {value}",
+      "toggle": "Menampilkan atau menyembunyikan jumlah tiap orang",
+      "showPerson": "Tampilkan hanya catatan {name}"
     }
   },
   "album": {

@@ -23,6 +23,7 @@ import { FREE_MAX_RECURRING_RULES } from "../pro-limits";
 import { LoanEditor } from "../edit/loan-editor";
 import { EditUnavailable } from "../editing";
 import { usePaywall } from "../paywall";
+import { PeopleSplit } from "../people";
 import { hoursAt, offersEdits, useDashboard, useFormat } from "../state";
 import { AccountLogo, AlbumGlyph, Card, CategoryGlyph, ClayImg, Empty, Kpi, Pill, Progress, Select, SubscriptionLogo } from "../ui";
 
@@ -39,6 +40,18 @@ export function BudgetsView() {
   const budget = available.find((b) => b.month === monthKey) ?? fallback ?? null;
   const byMonth = useMemo(() => expensesByMonth(model), [model]);
   const summary = useMemo(() => (budget ? budgetSummary(model, budget, byMonth) : null), [model, budget, byMonth]);
+  // Each shared-ledger person's part of what the budget counts, in its currency, so the parts add up to its spent figure.
+  const spentByPerson = useMemo(
+    () =>
+      budget && model.people.length > 1
+        ? model.people.flatMap((person) => {
+            const theirs = new Map([...byMonth].map(([month, txs]) => [month, txs.filter((tx) => tx.person === person.key)]));
+            const spent = budgetSummary(model, budget, theirs).totalSpent;
+            return spent !== 0 ? [{ key: person.key, spent }] : [];
+          })
+        : [],
+    [model, budget, byMonth],
+  );
   // In the main currency, so months budgeted in different currencies compare;
   // a month whose currency has no rate at all is left out.
   const history = useMemo(
@@ -105,7 +118,14 @@ export function BudgetsView() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon="settings/budget" tone="neutral" label={t("budget")} value={val(summary.total)} sub={f.monthLong(budget.month)} />
-        <Kpi icon="money-time/wallet-out" tone="expense" label={t("spent")} value={val(summary.totalSpent)} sub={t("ofBudget", { pct: f.percent(summary.total ? summary.totalSpent / summary.total : 0) })} />
+        <Kpi
+          icon="money-time/wallet-out"
+          tone="expense"
+          label={t("spent")}
+          value={val(summary.totalSpent)}
+          sub={t("ofBudget", { pct: f.percent(summary.total ? summary.totalSpent / summary.total : 0) })}
+          split={<PeopleSplit parts={spentByPerson.map(({ key, spent }) => ({ key, amt: { money: spent, hours: hrs(spent) } }))} format={(amt) => val(amt.money)} />}
+        />
         <Kpi
           icon={remaining >= 0 ? "insights/piggy-bank-coins" : "status/warning"}
           tone={remaining >= 0 ? "income" : "expense"}

@@ -1,5 +1,5 @@
 // The colour each person in a shared ledger is drawn in: the disc behind
-// their initial on every row, and their part of the Household charts. Picked
+// their initial on every row, and their part of each Insights page. Picked
 // from their account id, so it is the same on every phone.
 
 // Soft, mid-tone discs that keep a white initial readable in both themes.

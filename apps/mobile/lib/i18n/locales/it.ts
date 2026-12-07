@@ -270,10 +270,6 @@ const it = {
         title: 'Registri condivisi',
         body: 'Condividi un registro con fino a 5 persone e gestite insieme il budget di casa. Tutti aggiungono voci e le vedono sul proprio telefono. Unirsi è gratis; condividere richiede Pro.',
       },
-      household: {
-        title: 'Analisi della famiglia',
-        body: 'Apri un registro condiviso, poi Analisi > Famiglia per vedere quanto avete speso insieme ogni mese, la parte di ognuno e chi copre quali categorie.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Revisione automatica e altro',
@@ -1224,7 +1220,6 @@ const it = {
     note: 'Nota',
   },
   insights: {
-    household: 'Famiglia',
     breakdown: 'Ripartizione',
     trends: 'Andamenti',
     tabs: {
@@ -4705,16 +4700,11 @@ const it = {
     renew_pro: 'Rinnova Pro',
   },
   household: {
-    alone_hint:
-      'Per ora solo tu. Quando altri si uniranno e aggiungeranno voci, qui vedrai la parte di ognuno.',
-    spent_together: 'Speso insieme',
-    who_covers: 'Chi copre cosa',
-    trend: 'Ultimi 6 mesi',
-    biggest: 'Voci più grandi',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Ancora nessuna spesa',
-    empty_body: 'Qui compaiono le spese di ognuno, persona per persona.',
+    everyone: 'Tutti',
+    show_for: 'Mostra statistiche per',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Mostra questa pagina solo per questa persona',
+    split_toggle_hint: "Mostra o nasconde l'importo di ogni persona",
   },
   shared_ledgers: {
     member_fallback: 'Membro',

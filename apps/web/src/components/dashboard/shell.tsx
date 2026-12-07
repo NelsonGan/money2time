@@ -7,7 +7,8 @@ import { Wordmark } from "@/components/brand";
 
 import { FilterButton, HideAmountsButton } from "./controls";
 import { EditStatusBadge } from "./editing";
-import { NAV, PERIODLESS, VIEW_IDS, type ViewId } from "./nav";
+import { NAV, PERIODLESS, PERSON_VIEWS, VIEW_IDS, type ViewId } from "./nav";
+import { PersonPicker } from "./people";
 import { PaywallProvider, usePaywall } from "./paywall";
 import { PRESETS, isProPreset, presetEnd, stepPeriod, useDashboard, useFormat, useTransfer, type Preset } from "./state";
 import { ClayImg, Segmented, TransferBar } from "./ui";
@@ -338,6 +339,7 @@ function TopBar({ view, onMenu }: { view: ViewId; onMenu: () => void }) {
             </div>
           </>
         )}
+        {PERSON_VIEWS.includes(view) ? <PersonPicker /> : null}
         <div className="ml-auto flex items-center gap-2">
           <FilterButton />
           <HideAmountsButton />

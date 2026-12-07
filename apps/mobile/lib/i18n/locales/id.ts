@@ -267,10 +267,6 @@ const id = {
         title: 'Buku bersama',
         body: 'Bagikan buku dengan hingga 5 orang dan kelola anggaran rumah tangga bersama. Semua orang menambah catatan dan melihatnya di ponsel masing-masing. Bergabung gratis; berbagi perlu Pro.',
       },
-      household: {
-        title: 'Wawasan rumah tangga',
-        body: 'Buka buku bersama, lalu Wawasan > Rumah tangga untuk melihat pengeluaran bersama tiap bulan, bagian tiap orang, dan siapa menanggung kategori apa.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Tinjauan otomatis dan lainnya',
@@ -1220,7 +1216,6 @@ const id = {
     note: 'Catatan',
   },
   insights: {
-    household: 'Rumah tangga',
     breakdown: 'Rincian',
     trends: 'Tren',
     tabs: {
@@ -4694,16 +4689,11 @@ const id = {
     renew_pro: 'Perpanjang Pro',
   },
   household: {
-    alone_hint:
-      'Baru kamu sejauh ini. Setelah orang lain bergabung dan menambah catatan, bagian tiap orang muncul di sini.',
-    spent_together: 'Dibelanjakan bersama',
-    who_covers: 'Siapa menanggung apa',
-    trend: '6 bulan terakhir',
-    biggest: 'Catatan terbesar',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Belum ada pengeluaran',
-    empty_body: 'Pengeluaran setiap orang muncul di sini.',
+    everyone: 'Semua',
+    show_for: 'Tampilkan analisis untuk',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Menampilkan halaman ini hanya untuk orang ini',
+    split_toggle_hint: 'Menampilkan atau menyembunyikan jumlah tiap orang',
   },
   shared_ledgers: {
     member_fallback: 'Anggota',

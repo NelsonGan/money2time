@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Søk",
       "noMatch": "Ingen treff"
+    },
+    "people": {
+      "everyone": "Alle",
+      "showFor": "Vis dashbordet for",
+      "personValue": "{name}: {value}",
+      "toggle": "Viser eller skjuler beløpet til hver person",
+      "showPerson": "Vis bare oppføringene til {name}"
     }
   },
   "album": {

@@ -29,6 +29,7 @@ import { paidWithoutTransfer, paybackNote } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
+import { peopleOf, personKeyOf, type Person } from "./people";
 import { highlightsRecurringRuns, isRecurringRun, planRuleIdsOf, recurringRuleFee } from "./recurring-run";
 import {
   accrueReducingBalance,
@@ -110,6 +111,11 @@ export type Tx = {
    * expense is then the user's own share, owed to that friend.
    */
   paidBy?: string;
+  /**
+   * Who in a shared ledger the entry is (`Person.key`); absent outside one,
+   * or from an app that does not send the ledger's people.
+   */
+  person?: string;
   /**
    * The user's side of a shared album's bill: the group's id, which is its
    * album's (the app's `albumGroupId`). The bill is everyone's in the album,
@@ -360,6 +366,8 @@ export type Model = {
   currencies: string[];
   /** The backup's tables as the phone sent them, for editors that need a row as stored. */
   raw: BackupFile["tables"];
+  /** A shared ledger's people, for showing a page for one of them or split by them; none otherwise. */
+  people: Person[];
 };
 
 /** The added currencies the app's settings list, or none. */
@@ -541,6 +549,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   const albumByTx = albumOfEntries(live(t.album_transactions).filter((link) => albumIds.has(link.album_id)));
   // Instalment plans, whose payments are runs but not tinted (`isRecurringRun`).
   const planRuleIds = planRuleIdsOf(t.recurring_rules);
+  const people = peopleOf(t.web_ledger_people);
   const txs: Tx[] = [];
   for (const row of txRows) {
     const date = parseLocalDate(row.date);
@@ -609,6 +618,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       ...(isAlbumCategoryKey(row.album_category) && typeof row.album_category_name === "string" && row.album_category_name.trim() ? { albumCategoryName: row.album_category_name.slice(0, 64) } : null),
       ...(isAlbumCategoryKey(row.album_category) && typeof row.album_category_icon === "string" && ALBUM_CATEGORY_ICON.test(row.album_category_icon) ? { albumCategoryIcon: row.album_category_icon } : null),
       ...(place ? { place } : null),
+      ...(people.length ? { person: personKeyOf(row.member_id, people) } : null),
     });
   }
   txs.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -1055,6 +1065,8 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       countsAsExpense: false,
       toAmount: null,
       payback: "row",
+      // The bill's person, so a page for one person shows only their bills' paybacks.
+      ...(bill.person ? { person: bill.person } : null),
     });
   }
   paybackRows.sort((a, b) => b.date.getTime() - a.date.getTime());
@@ -1093,6 +1105,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
     toBase,
     movements,
     raw: t,
+    people,
     groups: groups
       .map((g, i) => ({ id: g.id, name: g.name, order: g.sort_order ?? i, updatedAt: g.updated_at ?? null }))
       .sort((a, b) => a.order - b.order)

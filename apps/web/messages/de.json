@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Suchen",
       "noMatch": "Keine Treffer"
+    },
+    "people": {
+      "everyone": "Alle",
+      "showFor": "Dashboard anzeigen für",
+      "personValue": "{name}: {value}",
+      "toggle": "Zeigt oder verbirgt den Betrag jeder Person",
+      "showPerson": "Nur Einträge von {name} anzeigen"
     }
   },
   "album": {

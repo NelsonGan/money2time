@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Søg",
       "noMatch": "Ingen resultater"
+    },
+    "people": {
+      "everyone": "Alle",
+      "showFor": "Vis dashboardet for",
+      "personValue": "{name}: {value}",
+      "toggle": "Viser eller skjuler hver persons beløb",
+      "showPerson": "Vis kun {name}s poster"
     }
   },
   "album": {

@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Zoeken",
       "noMatch": "Geen resultaten"
+    },
+    "people": {
+      "everyone": "Iedereen",
+      "showFor": "Dashboard tonen voor",
+      "personValue": "{name}: {value}",
+      "toggle": "Toont of verbergt het bedrag van elke persoon",
+      "showPerson": "Alleen de boekingen van {name} tonen"
     }
   },
   "album": {

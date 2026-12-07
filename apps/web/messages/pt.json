@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Pesquisar",
       "noMatch": "Nenhum resultado"
+    },
+    "people": {
+      "everyone": "Todos",
+      "showFor": "Mostrar o painel de",
+      "personValue": "{name}: {value}",
+      "toggle": "Mostra ou oculta o valor de cada pessoa",
+      "showPerson": "Mostrar só os lançamentos de {name}"
     }
   },
   "album": {

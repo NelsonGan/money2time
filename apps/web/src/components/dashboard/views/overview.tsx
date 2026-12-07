@@ -11,6 +11,7 @@ import { Donut } from "../charts/donut";
 import { LineChart } from "../charts/line-chart";
 import { EXPENSE_COLOR, INCOME_COLOR, NET_COLOR, OTHER_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
+import { PeopleSplit, partsByPerson } from "../people";
 import { useDashboard, useFormat, useMonthLabels, usePeriodTxs, hoursAt } from "../state";
 import { AccountLogo, Card, CategoryGlyph, ClayImg, Delta, Empty, Kpi, RankRow, SliceGlyph, SubscriptionLogo, useAccountTypeLabel, useSliceName } from "../ui";
 
@@ -24,6 +25,8 @@ export function OverviewView() {
 
   const now = useMemo(() => totals(current), [current]);
   const before = useMemo(() => totals(previous), [previous]);
+  const spendParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.spending)), [model.people, current]);
+  const incomeParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.earning)), [model.people, current]);
   const netWorth = model.accounts.filter((a) => a.includeInTotals).reduce((sum, a) => sum + a.netBase, 0);
   const netWorthHours = hoursAt(model, netWorth);
 
@@ -64,6 +67,7 @@ export function OverviewView() {
           value={f.value(now.spend)}
           sub={<OtherUnit text={f.other(now.spend)} mode={mode} />}
           delta={<Delta current={now.spend.money} previous={before.spend.money} invert formatPercent={f.percent} label={tc("vsPrevious")} />}
+          split={<PeopleSplit parts={spendParts} />}
         />
         <Kpi
           icon="insights/money-bags"
@@ -72,6 +76,7 @@ export function OverviewView() {
           value={f.value(now.income)}
           sub={<OtherUnit text={f.other(now.income)} mode={mode} />}
           delta={<Delta current={now.income.money} previous={before.income.money} formatPercent={f.percent} label={tc("vsPrevious")} />}
+          split={<PeopleSplit parts={incomeParts} />}
         />
         <Kpi
           icon="insights/piggy-bank-coins"

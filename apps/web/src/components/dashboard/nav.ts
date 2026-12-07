@@ -60,3 +60,10 @@ export function isViewId(value: string): value is ViewId {
 
 /** Views whose figures do not depend on the period picker. */
 export const PERIODLESS: ViewId[] = ["categories", "accounts", "goals", "items", "splits", "recurring", "trips", "tax-relief"];
+
+/**
+ * The pages a shared ledger can show for one person or split by person, as
+ * the app's Insights: the ones made of entries. The rest (balances, goals,
+ * lists of what is set up) always show everyone.
+ */
+export const PERSON_VIEWS: ViewId[] = ["overview", "transactions", "calendar", "cash-flow", "spending", "income", "trends", "time", "mood", "budgets"];

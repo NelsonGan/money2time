@@ -269,10 +269,6 @@ const nb = {
         title: 'Delte regnskap',
         body: 'Del et regnskap med opptil 5 personer og hold husholdningsbudsjettet sammen. Alle legger inn poster og ser dem på sin egen telefon. Å bli med er gratis; deling krever Pro.',
       },
-      household: {
-        title: 'Innsikt for husholdningen',
-        body: 'Åpne et delt regnskap og gå til Innsikt > Husholdning for å se hva dere har brukt sammen hver måned, hver persons andel og hvem som dekker hvilke kategorier.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Autogjennomgang og mer',
@@ -1220,7 +1216,6 @@ const nb = {
     note: 'Notat',
   },
   insights: {
-    household: 'Husholdning',
     breakdown: 'Fordeling',
     trends: 'Trender',
     tabs: {
@@ -4681,16 +4676,11 @@ const nb = {
     renew_pro: 'Forny Pro',
   },
   household: {
-    alone_hint:
-      'Bare deg foreløpig. Når andre blir med og legger til poster, vises hver persons andel her.',
-    spent_together: 'Brukt sammen',
-    who_covers: 'Hvem dekker hva',
-    trend: 'Siste 6 måneder',
-    biggest: 'Største poster',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Ingenting brukt ennå',
-    empty_body: 'Her vises hva hver person bruker.',
+    everyone: 'Alle',
+    show_for: 'Vis innsikt for',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Viser siden bare for denne personen',
+    split_toggle_hint: 'Viser eller skjuler beløpet til hver person',
   },
   shared_ledgers: {
     member_fallback: 'Medlem',

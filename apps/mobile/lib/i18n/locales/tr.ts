@@ -269,10 +269,6 @@ const tr = {
         title: 'Paylaşılan defterler',
         body: 'Bir defteri en fazla 5 kişiyle paylaş ve ev bütçesini birlikte tutun. Herkes kayıt ekler ve kendi telefonunda görür. Katılmak ücretsiz; paylaşmak için Pro gerekir.',
       },
-      household: {
-        title: 'Hane analizleri',
-        body: 'Paylaşılan bir defteri aç, sonra Analizler > Hane bölümünde her ay birlikte ne harcadığınızı, herkesin payını ve hangi kategoriyi kimin karşıladığını gör.',
-      },
     },
     auto_review_insights_instalments: {
       title: 'Otomatik inceleme ve daha fazlası',
@@ -1220,7 +1216,6 @@ const tr = {
     note: 'Not',
   },
   insights: {
-    household: 'Hane',
     breakdown: 'Dağılım',
     trends: 'Trendler',
     tabs: {
@@ -4686,16 +4681,11 @@ const tr = {
     renew_pro: "Pro'yu yenile",
   },
   household: {
-    alone_hint:
-      'Şimdilik yalnızca sen varsın. Başkaları katılıp kayıt ekledikçe herkesin payı burada görünür.',
-    spent_together: 'Birlikte harcanan',
-    who_covers: 'Kim neyi karşılıyor',
-    trend: 'Son 6 ay',
-    biggest: 'En büyük kayıtlar',
-    person_share: '{{name}}: {{amount}}, {{percent}}',
-    person_month: '{{name}} · {{month}}',
-    empty_title: 'Henüz harcama yok',
-    empty_body: 'Herkesin harcaması burada kişi kişi görünür.',
+    everyone: 'Herkes',
+    show_for: 'Analizleri göster:',
+    person_value: '{{name}}: {{value}}',
+    show_person_hint: 'Bu sayfayı yalnızca bu kişi için gösterir',
+    split_toggle_hint: 'Her kişinin tutarını gösterir veya gizler',
   },
   shared_ledgers: {
     member_fallback: 'Üye',

@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "搜索",
       "noMatch": "没有匹配项"
+    },
+    "people": {
+      "everyone": "所有人",
+      "showFor": "仪表板显示对象",
+      "personValue": "{name}：{value}",
+      "toggle": "显示或隐藏每个人的金额",
+      "showPerson": "只显示{name}的记录"
     }
   },
   "album": {

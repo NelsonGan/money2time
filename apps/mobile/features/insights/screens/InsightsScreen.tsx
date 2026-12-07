@@ -75,7 +75,7 @@ import { type ColorPalette, LIST_BOTTOM_PADDING, spacing } from '~/constants/des
 import { LONG_RANGE_PAGER_CENTER_INDEX, LONG_RANGE_PAGER_TOTAL_SLOTS } from '~/constants/pager';
 import { PRO_TREND_TYPES, type ProTrendType } from '~/constants/proLimits';
 import { UTILITY_ICON_SOURCES } from '~/constants/utilityIcons';
-import { useApp, useTransactions } from '~/context/AppContext';
+import { TransactionsKeptBy, useApp, useTransactions } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
@@ -122,6 +122,7 @@ import {
 } from '~/features/insights/components/TrendSummary';
 import {
   INSIGHT_GROUP_MEMBERS,
+  INSIGHT_MENU_ENTRIES,
   type InsightGroupId,
   insightGroupOf,
   insightMenuEntryOf,
@@ -129,7 +130,6 @@ import {
   isInsightGroupId,
   type LastInsightTypeByGroup,
   parseLastInsightTypeByGroup,
-  visibleInsightMenuEntries,
 } from '~/features/insights/insightGroups';
 import {
   buildSavingsIncludePredicate,
@@ -154,8 +154,15 @@ import {
 } from '~/features/review/lib/reviewFilters';
 import type { ReviewZoom } from '~/features/review/lib/reviewPeriods';
 import { ReviewPagerView, type ReviewPagerViewHandle } from '~/features/review/screens';
+import { PersonScopeChips } from '~/features/sharedLedgers/components/PersonScopeChips';
+import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
+import { ShareBar } from '~/features/sharedLedgers/components/ShareBar';
+import {
+  PersonScopeContext,
+  usePersonScopeState,
+} from '~/features/sharedLedgers/hooks/usePersonScope';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
-import { HouseholdPagerView } from '~/features/sharedLedgers/screens/HouseholdPagerView';
+import { splitByPerson } from '~/features/sharedLedgers/lib/personScope';
 import {
   ActivityTransactionList,
   buildBulkUpdateInputs,
@@ -242,9 +249,6 @@ const INSIGHT_TYPES = [
   // Review is a full-page takeover like `budget`: it owns its own period rail
   // and only ever shows completed weeks/months/years.
   'review',
-  // Household is a full-page takeover too (its own month pager), listed only
-  // while the open ledger is shared.
-  'household',
   'expense_breakdown',
   'income_breakdown',
   'savings_rate',
@@ -273,14 +277,6 @@ const INSIGHT_TYPE_VISUALS = {
   // Review renders the `calendar-clock` image icon (see INSIGHT_TYPE_ICON_NAME),
   // so this Lucide fallback is never drawn; it exists only to satisfy the map.
   review: {
-    Icon: PiggyBank,
-    tint: '#B1525F',
-    background: '#FCE7EA',
-    border: '#F0C3CB',
-  },
-  // Household renders the `household` image icon (see INSIGHT_TYPE_ICON_NAME),
-  // so this Lucide fallback is never drawn; it exists only to satisfy the map.
-  household: {
     Icon: PiggyBank,
     tint: '#B1525F',
     background: '#FCE7EA',
@@ -354,7 +350,6 @@ const INSIGHT_TYPE_VISUALS = {
 
 const INSIGHT_TYPE_ICON_NAME: Record<InsightType, string> = {
   review: 'calendar-clock',
-  household: 'household',
   expense_breakdown: 'wallet-cash',
   income_breakdown: 'wallet-cash-blue',
   savings_rate: 'piggy-bank-coins',
@@ -618,11 +613,6 @@ const INSIGHT_FILTER_CONFIG: Partial<Record<InsightType, InsightFilterConfig>> =
   // fixedPeriodPreset hides the header's period picker. The value is unused.
   review: {
     fixedPeriodPreset: 'week',
-    allowAccountFilter: false,
-  },
-  // Like budget: its own month pager drives the header, so no filters.
-  household: {
-    fixedPeriodPreset: 'month',
     allowAccountFilter: false,
   },
   expense_breakdown: {
@@ -2563,13 +2553,23 @@ export function InsightsScreen({
   const isPro = useIsPro();
   const proTrendTypeSet = useMemo(() => new Set<string>(PRO_TREND_TYPES), []);
 
-  const allTransactions = rawTransactions;
+  // A shared ledger's pages can be viewed for one person (the chips under
+  // the header): every page below then reads only that person's entries.
+  // Asset history reads `rawTransactions`, since balances are the accounts'
+  // and belong to nobody in particular.
+  const ledgerPeople = useOpenLedgerPeople();
+  const personScope = usePersonScopeState(ledgerPeople, rawTransactions);
+  const keepPersonRow = personScope?.keep ?? null;
+  const allTransactions = useMemo(
+    () => (keepPersonRow ? rawTransactions.filter(keepPersonRow) : rawTransactions),
+    [keepPersonRow, rawTransactions],
+  );
   const monthCycle = monthCycleOf(settings);
   const { transactionDayKeyById, transactionMonthKeyById } = useMemo(() => {
     const dayKeyById = new Map<string, string>();
     const monthKeyById = new Map<string, string>();
 
-    allTransactions.forEach((transaction) => {
+    rawTransactions.forEach((transaction) => {
       dayKeyById.set(transaction.id, dayKeyFromIsoLocal(transaction.date));
       monthKeyById.set(transaction.id, financialMonthKeyForIso(transaction.date, monthCycle));
     });
@@ -2578,7 +2578,7 @@ export function InsightsScreen({
       transactionDayKeyById: dayKeyById,
       transactionMonthKeyById: monthKeyById,
     };
-  }, [allTransactions, monthCycle]);
+  }, [rawTransactions, monthCycle]);
   const themeColors = useThemeColors();
   const isDark = useResolvedTheme() === 'dark';
   const activeLocale = settings.locale ?? I18n.locale ?? 'en';
@@ -2703,8 +2703,8 @@ export function InsightsScreen({
   const [periodPickerAnchorRect, setPeriodPickerAnchorRect] =
     useState<PeriodPickerAnchorRect | null>(null);
   const [isInsightMenuOpen, setIsInsightMenuOpen] = useState(false);
-  // Budget and Household are month pagers shown in place of the period pager,
-  // one at a time, so the header drives whichever is open through one handle.
+  // Budget is a month pager shown in place of the period pager, so the header
+  // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
@@ -2721,8 +2721,6 @@ export function InsightsScreen({
     [],
   );
   const monthPagerRef = useRef<MonthPagerHandle>(null);
-  // Household is only for a shared ledger: off the menu otherwise.
-  const isSharedLedger = useOpenLedgerPeople() !== null;
   // The review page's zoom and exclusions live here so its filter button can
   // sit in the header and its choices ride along in the insights preferences;
   // the page itself still owns which period is selected.
@@ -2785,7 +2783,7 @@ export function InsightsScreen({
   // One entry per page, with Breakdown and Trends each standing for their tabs.
   const insightTypeOptions = useMemo(
     () =>
-      visibleInsightMenuEntries(isSharedLedger).map((entry) => {
+      INSIGHT_MENU_ENTRIES.map((entry) => {
         const iconType: InsightType = isInsightGroupId(entry)
           ? INSIGHT_GROUP_MEMBERS[entry][0]
           : entry;
@@ -2799,7 +2797,7 @@ export function InsightsScreen({
           badge: !isPro && isLocked ? String(I18n.t('pro.badge')) : undefined,
         };
       }),
-    [isPro, isSharedLedger, proTrendTypeSet],
+    [isPro, proTrendTypeSet],
   );
   const horizontalListRef = useRef<FlatList<number> | null>(null);
   const isChartScrubLockedRef = useRef(false);
@@ -3374,13 +3372,13 @@ export function InsightsScreen({
     if (selectedInsightType !== 'asset_history') return EMPTY_ASSET_HISTORY_LEDGER;
     return buildAssetHistoryLedger({
       accounts: includedAssetHistoryAccounts,
-      transactions: allTransactions,
+      transactions: rawTransactions,
       monthKeyOf: (transaction) =>
         transactionMonthKeyById.get(transaction.id) ??
         financialMonthKeyForIso(transaction.date, monthCycle),
     });
   }, [
-    allTransactions,
+    rawTransactions,
     includedAssetHistoryAccounts,
     selectedInsightType,
     transactionMonthKeyById,
@@ -3458,10 +3456,10 @@ export function InsightsScreen({
         weekStartsOn,
         monthCycle,
       );
-      // Budget, review and household render their own full-page takeover, never the period
+      // Budget and review render their own full-page takeover, never the period
       // pager, so this cached page is never displayed — return an empty
       // breakdown to keep it cheap (no transaction scan) and well-typed.
-      if (insightType === 'budget' || insightType === 'review' || insightType === 'household') {
+      if (insightType === 'budget' || insightType === 'review') {
         return {
           kind: 'breakdown',
           range,
@@ -4278,10 +4276,9 @@ export function InsightsScreen({
   // still-selected budget for one render).
   const isBudgetView = displaySelectedInsightType === 'budget';
   const isReviewView = displaySelectedInsightType === 'review';
-  const isHouseholdView = displaySelectedInsightType === 'household';
   // The takeovers replace the pager body and drive the header's controls.
-  const isTakeoverView = isBudgetView || isReviewView || isHouseholdView;
-  const isMonthPagerView = isBudgetView || isHouseholdView;
+  const isTakeoverView = isBudgetView || isReviewView;
+  const isMonthPagerView = isBudgetView;
   // Open iPhone Duo. The paged insights split across the panes, with the
   // header over the left one; Budget, Review and the locked Pro preview are
   // single pages, so they sit in a readable column instead.
@@ -4656,6 +4653,88 @@ export function InsightsScreen({
     }
   }, []);
 
+  // A row's value as the pages count it: hours in time mode, else money in
+  // the reporting currency. The split strips sum the same, so the people's
+  // parts add up to the figure above them.
+  const personSplitValueOf = useCallback(
+    (transaction: TransactionWithRelations) =>
+      settings.displayMode === 'time'
+        ? getDisplayValueForTransaction(transaction)
+        : (transaction.reportingAmount ?? transaction.amount),
+    [getDisplayValueForTransaction, settings.displayMode],
+  );
+  const personSplitOf = (
+    rows: Iterable<TransactionWithRelations> | undefined,
+    valueOf: (transaction: TransactionWithRelations) => number = personSplitValueOf,
+  ) =>
+    personScope && personScope.selectedKey === null && rows
+      ? splitByPerson(rows, valueOf, personScope.personKeyOf, personScope.peopleOrder).parts
+      : [];
+  // Under a page's headline in a shared ledger shown for everyone: each
+  // person's part of it. Nothing for one person, or a ledger not shared.
+  // `count` splits a count of entries (Expense sentiment) rather than amounts.
+  const renderPersonSplit = (
+    rows: Iterable<TransactionWithRelations> | undefined,
+    className?: string,
+    count = false,
+  ) => {
+    const parts = personSplitOf(rows, count ? () => 1 : personSplitValueOf);
+    if (!personScope || parts.length < 2) return null;
+    return (
+      <PersonSplitStrip
+        scope={personScope}
+        parts={parts}
+        formatValue={count ? formatCountValue : formatTrendTooltipValue}
+        className={className}
+      />
+    );
+  };
+  // A thin bar under a list row: who its amount came from.
+  const renderPersonShareBar = (rows: Iterable<TransactionWithRelations> | undefined) => {
+    const parts = personSplitOf(rows);
+    if (!personScope || parts.length < 2) return null;
+    return (
+      <View className="mt-1.5">
+        <ShareBar parts={parts} styleByKey={personScope.styleByKey} height={3} />
+      </View>
+    );
+  };
+
+  // Savings rate for everyone: each person's own rate, as a rate is not a
+  // sum of the people's parts. Someone with no income has no rate.
+  const renderPersonSavingsRates = (rows: readonly TransactionWithRelations[]) => {
+    if (!personScope || personScope.selectedKey !== null) return null;
+    const { personKeyOf, peopleOrder } = personScope;
+    const income = splitByPerson(
+      rows.filter((row) => row.type === 'income'),
+      personSplitValueOf,
+      personKeyOf,
+      peopleOrder,
+    ).parts;
+    if (income.length < 2) return null;
+    const expenseByPerson = new Map(
+      splitByPerson(
+        rows.filter((row) => row.type === 'expense'),
+        personSplitValueOf,
+        personKeyOf,
+        peopleOrder,
+      ).parts.map((part) => [part.personKey, part.amount]),
+    );
+    const rates = income.map((part) => ({
+      personKey: part.personKey,
+      amount: ((part.amount - (expenseByPerson.get(part.personKey) ?? 0)) / part.amount) * 100,
+    }));
+    return (
+      <PersonSplitStrip
+        scope={personScope}
+        parts={rates}
+        showBar={false}
+        formatValue={(value) => formatSavingsRatePercentLabel(Number(value.toFixed(1)))}
+        className="px-2"
+      />
+    );
+  };
+
   const renderBreakdownPane = (pageData: BreakdownPageData) => {
     type BreakdownPieSlice = {
       id: string;
@@ -4818,6 +4897,7 @@ export function InsightsScreen({
                   }}
                 />
               </View>
+              {renderPersonSplit(pageData.filteredForRange, 'mt-1.5 px-2')}
 
               <View className="mt-2 w-full items-center overflow-visible">
                 {pagePieData.length > 0 ? (
@@ -5056,6 +5136,7 @@ export function InsightsScreen({
                       </View>
                     </View>
                   </View>
+                  {renderPersonShareBar(pageData.breakdownTransactionsById.get(item.id))}
                 </Pressable>
               );
             })}
@@ -5552,6 +5633,8 @@ export function InsightsScreen({
                 badge={badge}
               />
             )}
+            {/* The selected month's amount, person by person. */}
+            {isComparing || isBalance ? null : renderPersonSplit(selectedTransactions, 'px-4')}
             <View
               style={lineChartSectionStyle}
               onTouchStart={lockChartScrub}
@@ -5707,6 +5790,7 @@ export function InsightsScreen({
                   : null
               }
             />
+            {renderPersonSplit(pageData.filteredForRange, 'px-2', true)}
             <View
               style={lineChartSectionStyle}
               onTouchStart={lockChartScrub}
@@ -5864,6 +5948,7 @@ export function InsightsScreen({
                 }
                 badge={badge}
               />
+              {renderPersonSavingsRates(pageData.filteredForRange)}
               <View
                 style={lineChartSectionStyle}
                 onTouchStart={lockChartScrub}
@@ -6238,10 +6323,22 @@ export function InsightsScreen({
     setShowBulkUpdate(false);
   }, [displaySelectedInsightType, activePeriodLabel]);
 
+  // The people the split strips draw (names, colours, who is picked): the
+  // pages are memoized on their data, which does not change when only the
+  // ledger's people do (a profile synced in, a rename, a ledger just shared).
+  const personScopeSignature = useMemo(() => {
+    if (!personScope) return '';
+    const people = [...personScope.styleByKey].map(
+      ([key, style]) =>
+        `${key}:${style.label}:${style.person.color}:${style.person.avatarUri ?? ''}`,
+    );
+    return [personScope.selectedKey ?? '', personScope.peopleOrder.join(','), ...people].join(';');
+  }, [personScope]);
   const paneRenderVersion = useMemo(
     () =>
       [
         activeBreakdownSliceId ?? '',
+        personScopeSignature,
         activeLocale,
         settings.currencySymbol,
         settings.displayMode,
@@ -6269,6 +6366,7 @@ export function InsightsScreen({
       ].join('|'),
     [
       activeBreakdownSliceId,
+      personScopeSignature,
       activeLocale,
       assetHistoryScrubMonthByYear,
       savingsScrubMonthByYear,
@@ -6736,13 +6834,6 @@ export function InsightsScreen({
     },
     [effectivePeriodPreset, periodPresetByInsight, selectedInsightType, setActiveBreakdownSlice],
   );
-  // Household has nothing to show once the ledger is no longer shared (or a
-  // deep link asked for it in a ledger that never was): open Review instead.
-  useEffect(() => {
-    if (selectedInsightType === 'household' && !isSharedLedger) {
-      handleInsightTypeChange('review');
-    }
-  }, [handleInsightTypeChange, isSharedLedger, selectedInsightType]);
   const handleOpenFiltersModal = useCallback(() => {
     setIsPeriodPickerOpen(false);
     setIsFilterModalOpen(true);
@@ -6829,765 +6920,791 @@ export function InsightsScreen({
     },
     [onOpenDrilldown],
   );
+  // Who the page is about, under its header, on every page that is about
+  // entries: not asset history, which is about the accounts' balances, and
+  // those belong to nobody in particular.
+  const personScopeChips =
+    personScope &&
+    displaySelectedInsightType !== 'asset_history' &&
+    !isLockedProTrend &&
+    !isSelectionMode ? (
+      <PersonScopeChips scope={personScope} />
+    ) : null;
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View style={[styles.flexOne, { paddingLeft: column.left, paddingRight: column.right }]}>
-        <ContentFrameProvider width={column.width} height={height} onFold={foldPage !== null}>
-          <View
-            // Above the pages: a Skia chart is not clipped by its scroll view, so
-            // a scrolled chart would otherwise draw over the header.
-            style={
-              splitPanes ? [styles.splitHeader, { width: splitPanes.left }] : styles.stackedHeader
-            }
-            onLayout={splitPanes ? handleSplitHeaderLayout : undefined}
-          >
-            <MonthControlsHeader
-              contentMaxWidth={widePageMaxWidth}
-              titleNode={
-                <View className="flex-row items-center gap-2">
-                  <View ref={insightsTypeSelectorRef}>
-                    <Pressable
-                      onPress={openInsightMenu}
-                      accessibilityRole="button"
-                      accessibilityLabel={I18n.t('insights.insight_type')}
-                      accessibilityValue={{
-                        text: String(
+    <PersonScopeContext.Provider value={personScope}>
+      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+        <View style={[styles.flexOne, { paddingLeft: column.left, paddingRight: column.right }]}>
+          <ContentFrameProvider width={column.width} height={height} onFold={foldPage !== null}>
+            <View
+              // Above the pages: a Skia chart is not clipped by its scroll view, so
+              // a scrolled chart would otherwise draw over the header.
+              style={
+                splitPanes ? [styles.splitHeader, { width: splitPanes.left }] : styles.stackedHeader
+              }
+              onLayout={splitPanes ? handleSplitHeaderLayout : undefined}
+            >
+              <MonthControlsHeader
+                contentMaxWidth={widePageMaxWidth}
+                titleNode={
+                  <View className="flex-row items-center gap-2">
+                    <View ref={insightsTypeSelectorRef}>
+                      <Pressable
+                        onPress={openInsightMenu}
+                        accessibilityRole="button"
+                        accessibilityLabel={I18n.t('insights.insight_type')}
+                        accessibilityValue={{
+                          text: String(
+                            I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`),
+                          ),
+                        }}
+                        accessibilityState={{ expanded: isInsightMenuOpen }}
+                        className="h-10 w-10 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 shadow-soft active:scale-90"
+                      >
+                        {renderInsightTypeIcon(displaySelectedInsightType)}
+                        <View className="absolute -bottom-1 -right-1 h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
+                          <ChevronDown size={11} color="#FFFFFF" strokeWidth={3} />
+                        </View>
+                      </Pressable>
+                    </View>
+                    {/* The title with its period right under it: one header, not a
+                  title row plus a separate period bar. */}
+                    <View className="flex-1 items-center px-1">
+                      <Text
+                        variant={width < 380 ? 'subheading' : 'headingSm'}
+                        numberOfLines={1}
+                        className="text-center tracking-tight"
+                      >
+                        {String(
                           I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`),
-                        ),
+                        )}
+                      </Text>
+                      {isReviewView ? null : (
+                        <InsightPeriodSwitcher
+                          label={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
+                          onPrevious={
+                            isMonthPagerView
+                              ? () => monthPagerRef.current?.scrollToRelative(-1)
+                              : handlePrevMonth
+                          }
+                          onNext={
+                            isMonthPagerView
+                              ? () => monthPagerRef.current?.scrollToRelative(1)
+                              : handleNextMonth
+                          }
+                          onPressLabel={
+                            isMonthPagerView
+                              ? () => monthPagerRef.current?.openMonthPicker()
+                              : isTakeoverView || displayPeriodPreset === 'lifetime'
+                                ? undefined
+                                : handleOpenPeriodPicker
+                          }
+                          disableArrows={!isTakeoverView && displayPeriodPreset === 'lifetime'}
+                          disablePrevious={isMonthPagerView && monthPagerEdges.atStart}
+                          disableNext={isMonthPagerView && monthPagerEdges.atEnd}
+                          labelRef={periodPickerTriggerRef}
+                          onLabelLayout={handlePeriodPickerTriggerLayout}
+                        />
+                      )}
+                    </View>
+                    {/* Every insight type puts a 40px control here, which is what keeps
+                the title above centred between it and the type selector. */}
+                    <View className="w-10 items-end justify-center">
+                      {isReviewView ? (
+                        <FilterIconButton
+                          onPress={openReviewFilters}
+                          count={reviewFilterCount(reviewFilters)}
+                        />
+                      ) : isBudgetView ? (
+                        <Pressable
+                          onPress={() => {
+                            void triggerHaptic('selection');
+                            onOpenBudgetTemplates();
+                          }}
+                          hitSlop={8}
+                          accessibilityRole="button"
+                          accessibilityLabel={I18n.t('budget.templates_title')}
+                          className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
+                        >
+                          <ClayIcon name="ui/filter-sliders" size={24} flatSize={18} />
+                        </Pressable>
+                      ) : displayHasInsightsFilters ? (
+                        <FilterIconButton
+                          onPress={handleOpenFiltersModal}
+                          count={displayInsightsFilterCount}
+                        />
+                      ) : null}
+                    </View>
+                  </View>
+                }
+                subNavigation={
+                  displayInsightGroup ? (
+                    <View className="gap-2">
+                      <InsightSubTabs
+                        options={insightGroupTabOptions}
+                        selectedValue={displaySelectedInsightType}
+                        onSelect={handleInsightTabSelect}
+                        accessibilityLabel={String(I18n.t(`insights.${displayInsightGroup}`))}
+                      />
+                      {personScopeChips}
+                      {displaySelectedInsightType === 'category_trend' &&
+                      isPro &&
+                      !isSelectionMode ? (
+                        <CategoryTrendChips
+                          options={categoryTrendChipOptions}
+                          primaryId={effectiveCategoryTrendCategoryId}
+                          compareId={effectiveCategoryTrendCompareId}
+                          primaryColor={CATEGORY_TREND_PRIMARY_COLOR}
+                          compareColor={CATEGORY_TREND_COMPARE_COLOR}
+                          isPickingCompare={isPickingCategoryCompare}
+                          onSelect={handleCategoryChipSelect}
+                          onToggleCompare={handleToggleCategoryCompare}
+                          onRemoveCompare={handleRemoveCategoryCompare}
+                        />
+                      ) : null}
+                    </View>
+                  ) : (
+                    (personScopeChips ?? undefined)
+                  )
+                }
+                // The period sits under the title (InsightPeriodSwitcher), so the
+                // header's own month capsule is not drawn.
+                monthLabel={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
+                onPrevMonth={handlePrevMonth}
+                onNextMonth={handleNextMonth}
+                hideNavigation
+              />
+            </View>
+
+            <View className="flex-1 overflow-hidden bg-background">
+              {isLoading ? (
+                <View className="flex-1 items-center justify-center">
+                  <LoadingDots size="large" />
+                  <Text variant="friendly" tone="muted" className="mt-3">
+                    {I18n.t('insights.loading')}
+                  </Text>
+                </View>
+              ) : isReviewView ? (
+                // Review and Budget read their own transactions: for one person,
+                // only theirs.
+                <TransactionsKeptBy keep={keepPersonRow}>
+                  <ReviewPagerView
+                    ref={reviewPagerRef}
+                    zoom={reviewZoom}
+                    onZoomChange={setReviewZoom}
+                    filters={reviewFilters}
+                    onFiltersChange={setReviewFilters}
+                    onOpenTransaction={onOpenTransaction}
+                  />
+                </TransactionsKeptBy>
+              ) : isBudgetView ? (
+                <TransactionsKeptBy keep={keepPersonRow}>
+                  <BudgetPagerView
+                    ref={monthPagerRef}
+                    onOpenTemplateEditor={onOpenBudgetTemplateEditor}
+                    onOpenBudgetEditor={onOpenPeriodBudgetEditor}
+                    onCreateCustomBudget={onCreateCustomBudget}
+                    onOpenDrilldown={onOpenDrilldown}
+                    onActiveMonthLabelChange={setMonthPagerLabel}
+                    onEdgesChange={handleMonthPagerEdgesChange}
+                  />
+                </TransactionsKeptBy>
+              ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (
+                // Locked Pro trend: every pager page would just render the paywall
+                // overlay, so skip the horizontal VirtualizedList (4801 slots) entirely
+                // and mount a single static overlay. Mounting that windowed list — with
+                // its layout pass — during the cold-start preload was a large chunk of
+                // the launch commit, especially on the New-Architecture iOS simulator.
+                <View className="flex-1">
+                  <TabletContentContainer>
+                    <ProTrendPreviewOverlay onUpgrade={handleTrendUpgrade} />
+                  </TabletContentContainer>
+                </View>
+              ) : (
+                <FlatList
+                  ref={horizontalListRef}
+                  data={insightsPagerSlots}
+                  keyExtractor={insightsPagerKeyExtractor}
+                  style={INSIGHTS_LIST_STYLE}
+                  horizontal
+                  pagingEnabled
+                  disableIntervalMomentum
+                  scrollEnabled={
+                    !isChartScrubbing && !isSelectionMode && displayPeriodPreset !== 'lifetime'
+                  }
+                  bounces={false}
+                  directionalLockEnabled
+                  decelerationRate="fast"
+                  showsHorizontalScrollIndicator={false}
+                  overScrollMode="never"
+                  nestedScrollEnabled
+                  // FlatList defaults clipping to true on Android. Nested scrollable
+                  // pages can stay detached after a swipe, leaving the chart blank.
+                  // Disable it explicitly; windowSize still limits mounted pages.
+                  removeClippedSubviews={false}
+                  initialNumToRender={3}
+                  maxToRenderPerBatch={3}
+                  windowSize={3}
+                  renderItem={renderInsightsWindowPage}
+                  initialScrollIndex={INSIGHTS_PAGER_CENTER_INDEX}
+                  getItemLayout={getHorizontalItemLayout}
+                  onScroll={handleHorizontalScroll}
+                  scrollEventThrottle={16}
+                  onScrollBeginDrag={handleHorizontalScrollBeginDrag}
+                  onScrollEndDrag={handleHorizontalScrollEndDrag}
+                  onMomentumScrollEnd={handleHorizontalMomentumEnd}
+                  onScrollToIndexFailed={handleHorizontalScrollToIndexFailed}
+                />
+              )}
+
+              {isSelectionMode ? (
+                <TransactionSelectionToolbar
+                  selectedCount={selectedTransactionCount}
+                  totalNode={
+                    settings.displayMode === 'time' ? (
+                      <TimeValueInline
+                        value={selectedTransactionTotalLabel}
+                        variant="label"
+                        iconColor={themeColors.text}
+                      />
+                    ) : (
+                      <Text variant="label" className="text-foreground">
+                        {selectedTransactionTotalLabel}
+                      </Text>
+                    )
+                  }
+                  onCancel={clearSelection}
+                  onDuplicate={
+                    duplicableSelectedTransactions.length > 0
+                      ? handleOpenDuplicatePicker
+                      : undefined
+                  }
+                  onEdit={handleOpenBulkUpdate}
+                  onDelete={handleDeleteSelectedTransactions}
+                />
+              ) : null}
+            </View>
+
+            <BulkEditTransactionsSheet
+              visible={showBulkUpdate}
+              selectedCount={selectedTransactionCount}
+              categoryTypes={selectionCategoryTypes}
+              offerAccount={selectionCanChangeAccount}
+              onClose={handleCloseBulkUpdate}
+              onApply={handleApplyBulkUpdate}
+            />
+
+            <DuplicateTransactionsDatePicker
+              visible={showDuplicatePicker}
+              transactions={duplicableSelectedTransactions}
+              onClose={() => setShowDuplicatePicker(false)}
+              onDuplicated={handleDuplicated}
+            />
+
+            <PeriodPickerPopover
+              visible={isPeriodPickerOpen}
+              anchorRect={periodPickerAnchorRect}
+              screenWidth={width}
+              screenHeight={height}
+              locale={activeLocale}
+              weekStartsOn={weekStartsOn}
+              monthCycle={monthCycle}
+              currentPreset={effectivePeriodPreset}
+              currentAnchorDate={currentPeriodState.anchorDate}
+              currentCustomStart={customStart}
+              currentCustomEnd={customEnd}
+              currentCustomDateField={activeCustomDateField}
+              onClose={() => setIsPeriodPickerOpen(false)}
+              onCommit={applyPeriodPickerSelection}
+            />
+
+            <InsightTypeMenuPopover
+              visible={isInsightMenuOpen}
+              anchorRect={insightMenuAnchorRect}
+              screenWidth={width}
+              screenHeight={height}
+              options={insightTypeOptions}
+              selectedValue={insightMenuEntryOf(displaySelectedInsightType)}
+              onSelect={handleInsightMenuSelect}
+              onClose={() => setIsInsightMenuOpen(false)}
+            />
+
+            <ThemeModal
+              visible={hasInsightsFilters && isFilterModalOpen}
+              animationType="slide"
+              presentationStyle="pageSheet"
+              onRequestClose={() => {
+                if (activeInsightsFilterPicker) {
+                  setActiveInsightsFilterPicker(null);
+                  return;
+                }
+                setIsFilterModalOpen(false);
+              }}
+            >
+              <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+                <View style={styles.insightsFilterModalHeader}>
+                  <View>
+                    <Text variant="subheading">{I18n.t('insights.filters.title')}</Text>
+                  </View>
+                  <View className="flex-row items-center gap-2">
+                    <Pressable
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        resetInsightsFilters();
                       }}
-                      accessibilityState={{ expanded: isInsightMenuOpen }}
-                      className="h-10 w-10 items-center justify-center rounded-full border-2 border-primary/40 bg-primary/10 shadow-soft active:scale-90"
+                      className="bg-secondary/70"
+                      style={styles.insightsFilterActionButton}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('common.reset')}
                     >
-                      {renderInsightTypeIcon(displaySelectedInsightType)}
-                      <View className="absolute -bottom-1 -right-1 h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-background bg-primary shadow-sm">
-                        <ChevronDown size={11} color="#FFFFFF" strokeWidth={3} />
-                      </View>
+                      <Text variant="caption" tone="muted">
+                        {I18n.t('common.reset')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        setIsFilterModalOpen(false);
+                      }}
+                      className="bg-secondary"
+                      style={styles.insightsFilterActionButton}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('common.done')}
+                    >
+                      <Text variant="caption" tone="muted">
+                        {I18n.t('common.done')}
+                      </Text>
                     </Pressable>
                   </View>
-                  {/* The title with its period right under it: one header, not a
-                  title row plus a separate period bar. */}
-                  <View className="flex-1 items-center px-1">
-                    <Text
-                      variant={width < 380 ? 'subheading' : 'headingSm'}
-                      numberOfLines={1}
-                      className="text-center tracking-tight"
-                    >
-                      {String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`))}
-                    </Text>
-                    {isReviewView ? null : (
-                      <InsightPeriodSwitcher
-                        label={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
-                        onPrevious={
-                          isMonthPagerView
-                            ? () => monthPagerRef.current?.scrollToRelative(-1)
-                            : handlePrevMonth
-                        }
-                        onNext={
-                          isMonthPagerView
-                            ? () => monthPagerRef.current?.scrollToRelative(1)
-                            : handleNextMonth
-                        }
-                        onPressLabel={
-                          isMonthPagerView
-                            ? () => monthPagerRef.current?.openMonthPicker()
-                            : isTakeoverView || displayPeriodPreset === 'lifetime'
-                              ? undefined
-                              : handleOpenPeriodPicker
-                        }
-                        disableArrows={!isTakeoverView && displayPeriodPreset === 'lifetime'}
-                        disablePrevious={isMonthPagerView && monthPagerEdges.atStart}
-                        disableNext={isMonthPagerView && monthPagerEdges.atEnd}
-                        labelRef={periodPickerTriggerRef}
-                        onLabelLayout={handlePeriodPickerTriggerLayout}
-                      />
-                    )}
-                  </View>
-                  {/* Every insight type puts a 40px control here, which is what keeps
-                the title above centred between it and the type selector. */}
-                  <View className="w-10 items-end justify-center">
-                    {isReviewView ? (
-                      <FilterIconButton
-                        onPress={openReviewFilters}
-                        count={reviewFilterCount(reviewFilters)}
-                      />
-                    ) : isBudgetView ? (
-                      <Pressable
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          onOpenBudgetTemplates();
-                        }}
-                        hitSlop={8}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('budget.templates_title')}
-                        className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
+                </View>
+
+                <ScrollView
+                  className="flex-1"
+                  contentContainerStyle={INSIGHTS_FILTER_MODAL_CONTENT_STYLE}
+                >
+                  {hasPeriodFilter ? (
+                    <View className="gap-2.5">
+                      <Text variant="caption" tone="muted">
+                        {I18n.t('insights.filters.period')}
+                      </Text>
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.insightsFilterPillsContent}
                       >
-                        <ClayIcon name="ui/filter-sliders" size={24} flatSize={18} />
-                      </Pressable>
-                    ) : displayHasInsightsFilters ? (
-                      <FilterIconButton
-                        onPress={handleOpenFiltersModal}
-                        count={displayInsightsFilterCount}
-                      />
-                    ) : null}
-                  </View>
-                </View>
-              }
-              subNavigation={
-                displayInsightGroup ? (
-                  <View className="gap-2">
-                    <InsightSubTabs
-                      options={insightGroupTabOptions}
-                      selectedValue={displaySelectedInsightType}
-                      onSelect={handleInsightTabSelect}
-                      accessibilityLabel={String(I18n.t(`insights.${displayInsightGroup}`))}
-                    />
-                    {displaySelectedInsightType === 'category_trend' &&
-                    isPro &&
-                    !isSelectionMode ? (
-                      <CategoryTrendChips
-                        options={categoryTrendChipOptions}
-                        primaryId={effectiveCategoryTrendCategoryId}
-                        compareId={effectiveCategoryTrendCompareId}
-                        primaryColor={CATEGORY_TREND_PRIMARY_COLOR}
-                        compareColor={CATEGORY_TREND_COMPARE_COLOR}
-                        isPickingCompare={isPickingCategoryCompare}
-                        onSelect={handleCategoryChipSelect}
-                        onToggleCompare={handleToggleCategoryCompare}
-                        onRemoveCompare={handleRemoveCategoryCompare}
-                      />
-                    ) : null}
-                  </View>
-                ) : undefined
-              }
-              // The period sits under the title (InsightPeriodSwitcher), so the
-              // header's own month capsule is not drawn.
-              monthLabel={isMonthPagerView ? monthPagerLabel : activePeriodLabel}
-              onPrevMonth={handlePrevMonth}
-              onNextMonth={handleNextMonth}
-              hideNavigation
-            />
-          </View>
-
-          <View className="flex-1 overflow-hidden bg-background">
-            {isLoading ? (
-              <View className="flex-1 items-center justify-center">
-                <LoadingDots size="large" />
-                <Text variant="friendly" tone="muted" className="mt-3">
-                  {I18n.t('insights.loading')}
-                </Text>
-              </View>
-            ) : isReviewView ? (
-              <ReviewPagerView
-                ref={reviewPagerRef}
-                zoom={reviewZoom}
-                onZoomChange={setReviewZoom}
-                filters={reviewFilters}
-                onFiltersChange={setReviewFilters}
-                onOpenTransaction={onOpenTransaction}
-              />
-            ) : isHouseholdView ? (
-              <HouseholdPagerView
-                ref={monthPagerRef}
-                onOpenDrilldown={onOpenDrilldown}
-                onOpenTransaction={onOpenTransaction}
-                onActiveMonthLabelChange={setMonthPagerLabel}
-                onEdgesChange={handleMonthPagerEdgesChange}
-              />
-            ) : isBudgetView ? (
-              <BudgetPagerView
-                ref={monthPagerRef}
-                onOpenTemplateEditor={onOpenBudgetTemplateEditor}
-                onOpenBudgetEditor={onOpenPeriodBudgetEditor}
-                onCreateCustomBudget={onCreateCustomBudget}
-                onOpenDrilldown={onOpenDrilldown}
-                onActiveMonthLabelChange={setMonthPagerLabel}
-                onEdgesChange={handleMonthPagerEdgesChange}
-              />
-            ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (
-              // Locked Pro trend: every pager page would just render the paywall
-              // overlay, so skip the horizontal VirtualizedList (4801 slots) entirely
-              // and mount a single static overlay. Mounting that windowed list — with
-              // its layout pass — during the cold-start preload was a large chunk of
-              // the launch commit, especially on the New-Architecture iOS simulator.
-              <View className="flex-1">
-                <TabletContentContainer>
-                  <ProTrendPreviewOverlay onUpgrade={handleTrendUpgrade} />
-                </TabletContentContainer>
-              </View>
-            ) : (
-              <FlatList
-                ref={horizontalListRef}
-                data={insightsPagerSlots}
-                keyExtractor={insightsPagerKeyExtractor}
-                style={INSIGHTS_LIST_STYLE}
-                horizontal
-                pagingEnabled
-                disableIntervalMomentum
-                scrollEnabled={
-                  !isChartScrubbing && !isSelectionMode && displayPeriodPreset !== 'lifetime'
-                }
-                bounces={false}
-                directionalLockEnabled
-                decelerationRate="fast"
-                showsHorizontalScrollIndicator={false}
-                overScrollMode="never"
-                nestedScrollEnabled
-                // FlatList defaults clipping to true on Android. Nested scrollable
-                // pages can stay detached after a swipe, leaving the chart blank.
-                // Disable it explicitly; windowSize still limits mounted pages.
-                removeClippedSubviews={false}
-                initialNumToRender={3}
-                maxToRenderPerBatch={3}
-                windowSize={3}
-                renderItem={renderInsightsWindowPage}
-                initialScrollIndex={INSIGHTS_PAGER_CENTER_INDEX}
-                getItemLayout={getHorizontalItemLayout}
-                onScroll={handleHorizontalScroll}
-                scrollEventThrottle={16}
-                onScrollBeginDrag={handleHorizontalScrollBeginDrag}
-                onScrollEndDrag={handleHorizontalScrollEndDrag}
-                onMomentumScrollEnd={handleHorizontalMomentumEnd}
-                onScrollToIndexFailed={handleHorizontalScrollToIndexFailed}
-              />
-            )}
-
-            {isSelectionMode ? (
-              <TransactionSelectionToolbar
-                selectedCount={selectedTransactionCount}
-                totalNode={
-                  settings.displayMode === 'time' ? (
-                    <TimeValueInline
-                      value={selectedTransactionTotalLabel}
-                      variant="label"
-                      iconColor={themeColors.text}
-                    />
-                  ) : (
-                    <Text variant="label" className="text-foreground">
-                      {selectedTransactionTotalLabel}
-                    </Text>
-                  )
-                }
-                onCancel={clearSelection}
-                onDuplicate={
-                  duplicableSelectedTransactions.length > 0 ? handleOpenDuplicatePicker : undefined
-                }
-                onEdit={handleOpenBulkUpdate}
-                onDelete={handleDeleteSelectedTransactions}
-              />
-            ) : null}
-          </View>
-
-          <BulkEditTransactionsSheet
-            visible={showBulkUpdate}
-            selectedCount={selectedTransactionCount}
-            categoryTypes={selectionCategoryTypes}
-            offerAccount={selectionCanChangeAccount}
-            onClose={handleCloseBulkUpdate}
-            onApply={handleApplyBulkUpdate}
-          />
-
-          <DuplicateTransactionsDatePicker
-            visible={showDuplicatePicker}
-            transactions={duplicableSelectedTransactions}
-            onClose={() => setShowDuplicatePicker(false)}
-            onDuplicated={handleDuplicated}
-          />
-
-          <PeriodPickerPopover
-            visible={isPeriodPickerOpen}
-            anchorRect={periodPickerAnchorRect}
-            screenWidth={width}
-            screenHeight={height}
-            locale={activeLocale}
-            weekStartsOn={weekStartsOn}
-            monthCycle={monthCycle}
-            currentPreset={effectivePeriodPreset}
-            currentAnchorDate={currentPeriodState.anchorDate}
-            currentCustomStart={customStart}
-            currentCustomEnd={customEnd}
-            currentCustomDateField={activeCustomDateField}
-            onClose={() => setIsPeriodPickerOpen(false)}
-            onCommit={applyPeriodPickerSelection}
-          />
-
-          <InsightTypeMenuPopover
-            visible={isInsightMenuOpen}
-            anchorRect={insightMenuAnchorRect}
-            screenWidth={width}
-            screenHeight={height}
-            options={insightTypeOptions}
-            selectedValue={insightMenuEntryOf(displaySelectedInsightType)}
-            onSelect={handleInsightMenuSelect}
-            onClose={() => setIsInsightMenuOpen(false)}
-          />
-
-          <ThemeModal
-            visible={hasInsightsFilters && isFilterModalOpen}
-            animationType="slide"
-            presentationStyle="pageSheet"
-            onRequestClose={() => {
-              if (activeInsightsFilterPicker) {
-                setActiveInsightsFilterPicker(null);
-                return;
-              }
-              setIsFilterModalOpen(false);
-            }}
-          >
-            <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-              <View style={styles.insightsFilterModalHeader}>
-                <View>
-                  <Text variant="subheading">{I18n.t('insights.filters.title')}</Text>
-                </View>
-                <View className="flex-row items-center gap-2">
-                  <Pressable
-                    onPress={() => {
-                      void triggerHaptic('selection');
-                      resetInsightsFilters();
-                    }}
-                    className="bg-secondary/70"
-                    style={styles.insightsFilterActionButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={I18n.t('common.reset')}
-                  >
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('common.reset')}
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => {
-                      void triggerHaptic('selection');
-                      setIsFilterModalOpen(false);
-                    }}
-                    className="bg-secondary"
-                    style={styles.insightsFilterActionButton}
-                    accessibilityRole="button"
-                    accessibilityLabel={I18n.t('common.done')}
-                  >
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('common.done')}
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-
-              <ScrollView
-                className="flex-1"
-                contentContainerStyle={INSIGHTS_FILTER_MODAL_CONTENT_STYLE}
-              >
-                {hasPeriodFilter ? (
-                  <View className="gap-2.5">
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('insights.filters.period')}
-                    </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.insightsFilterPillsContent}
-                    >
-                      {(activeInsightFilterConfig.allowedPeriodPresets ?? PERIOD_TABS).map(
-                        (tab) => (
-                          <FilterPill
-                            key={tab}
-                            label={I18n.t(
-                              tab === 'lifetime'
-                                ? 'insights.period.all_time'
-                                : `insights.period.${tab}`,
-                            )}
-                            active={periodPreset === tab}
-                            onPress={() => {
-                              if (tab === 'week' && periodPreset !== 'week') {
-                                const currentRange = getPeriodRange(
-                                  effectivePeriodPreset,
-                                  currentPeriodState.anchorDate,
-                                  currentPeriodState.customStart,
-                                  currentPeriodState.customEnd,
-                                  weekStartsOn,
-                                  monthCycle,
-                                );
-                                setAnchorDate(resolveWeekAnchorDateFromRange(currentRange));
-                              }
-                              setPeriodPreset(tab);
-                              if (tab === 'custom') setActiveCustomDateField('start');
-                            }}
-                          />
-                        ),
-                      )}
-                    </ScrollView>
-                    {periodPreset === 'custom' ? (
-                      <View className="gap-2">
-                        <View className="flex-row gap-2">
-                          <Pressable
-                            onPress={() => {
-                              void triggerHaptic('selection');
-                              setActiveCustomDateField('start');
-                              setFilterCustomDateModalVisible(true);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel={I18n.t('insights.filters.start')}
-                            className="flex-1 rounded-xl border border-border/30 bg-card px-3 py-2.5"
-                          >
-                            <Text variant="label" tone="muted">
-                              {I18n.t('insights.filters.start')}
-                            </Text>
-                            <Text variant="caption" className="mt-0.5">
-                              {customStart}
-                            </Text>
-                          </Pressable>
-                          <Pressable
-                            onPress={() => {
-                              void triggerHaptic('selection');
-                              setActiveCustomDateField('end');
-                              setFilterCustomDateModalVisible(true);
-                            }}
-                            accessibilityRole="button"
-                            accessibilityLabel={I18n.t('insights.filters.end')}
-                            className="flex-1 rounded-xl border border-border/30 bg-card px-3 py-2.5"
-                          >
-                            <Text variant="label" tone="muted">
-                              {I18n.t('insights.filters.end')}
-                            </Text>
-                            <Text variant="caption" className="mt-0.5">
-                              {customEnd}
-                            </Text>
-                          </Pressable>
+                        {(activeInsightFilterConfig.allowedPeriodPresets ?? PERIOD_TABS).map(
+                          (tab) => (
+                            <FilterPill
+                              key={tab}
+                              label={I18n.t(
+                                tab === 'lifetime'
+                                  ? 'insights.period.all_time'
+                                  : `insights.period.${tab}`,
+                              )}
+                              active={periodPreset === tab}
+                              onPress={() => {
+                                if (tab === 'week' && periodPreset !== 'week') {
+                                  const currentRange = getPeriodRange(
+                                    effectivePeriodPreset,
+                                    currentPeriodState.anchorDate,
+                                    currentPeriodState.customStart,
+                                    currentPeriodState.customEnd,
+                                    weekStartsOn,
+                                    monthCycle,
+                                  );
+                                  setAnchorDate(resolveWeekAnchorDateFromRange(currentRange));
+                                }
+                                setPeriodPreset(tab);
+                                if (tab === 'custom') setActiveCustomDateField('start');
+                              }}
+                            />
+                          ),
+                        )}
+                      </ScrollView>
+                      {periodPreset === 'custom' ? (
+                        <View className="gap-2">
+                          <View className="flex-row gap-2">
+                            <Pressable
+                              onPress={() => {
+                                void triggerHaptic('selection');
+                                setActiveCustomDateField('start');
+                                setFilterCustomDateModalVisible(true);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={I18n.t('insights.filters.start')}
+                              className="flex-1 rounded-xl border border-border/30 bg-card px-3 py-2.5"
+                            >
+                              <Text variant="label" tone="muted">
+                                {I18n.t('insights.filters.start')}
+                              </Text>
+                              <Text variant="caption" className="mt-0.5">
+                                {customStart}
+                              </Text>
+                            </Pressable>
+                            <Pressable
+                              onPress={() => {
+                                void triggerHaptic('selection');
+                                setActiveCustomDateField('end');
+                                setFilterCustomDateModalVisible(true);
+                              }}
+                              accessibilityRole="button"
+                              accessibilityLabel={I18n.t('insights.filters.end')}
+                              className="flex-1 rounded-xl border border-border/30 bg-card px-3 py-2.5"
+                            >
+                              <Text variant="label" tone="muted">
+                                {I18n.t('insights.filters.end')}
+                              </Text>
+                              <Text variant="caption" className="mt-0.5">
+                                {customEnd}
+                              </Text>
+                            </Pressable>
+                          </View>
                         </View>
-                      </View>
-                    ) : null}
-                  </View>
-                ) : null}
+                      ) : null}
+                    </View>
+                  ) : null}
 
-                {hasAccountFilter ? (
-                  <View className="gap-2.5">
-                    <Text variant="caption" tone="muted">
-                      {I18n.t('insights.filters.accounts')}
-                    </Text>
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={styles.insightsFilterPillsContent}
-                    >
-                      <FilterPill
-                        label={I18n.t('insights.filters.all')}
-                        active={selectedAccountIds.length === 0}
-                        onPress={() => setSelectedAccountIds([])}
-                      />
-                      {accountOptions.map((a) => (
+                  {hasAccountFilter ? (
+                    <View className="gap-2.5">
+                      <Text variant="caption" tone="muted">
+                        {I18n.t('insights.filters.accounts')}
+                      </Text>
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.insightsFilterPillsContent}
+                      >
                         <FilterPill
-                          key={a.id}
-                          label={a.name}
-                          active={selectedAccountIds.includes(a.id)}
-                          onPress={() =>
-                            setSelectedAccountIds((prev) => toggleStringId(prev, a.id))
-                          }
+                          label={I18n.t('insights.filters.all')}
+                          active={selectedAccountIds.length === 0}
+                          onPress={() => setSelectedAccountIds([])}
                         />
-                      ))}
-                    </ScrollView>
-                  </View>
-                ) : null}
+                        {accountOptions.map((a) => (
+                          <FilterPill
+                            key={a.id}
+                            label={a.name}
+                            active={selectedAccountIds.includes(a.id)}
+                            onPress={() =>
+                              setSelectedAccountIds((prev) => toggleStringId(prev, a.id))
+                            }
+                          />
+                        ))}
+                      </ScrollView>
+                    </View>
+                  ) : null}
 
-                {hasAssetHistoryAccountExclusionFilter ? (
-                  <SelectionFilterField
-                    label={I18n.t('insights.filters.accounts')}
-                    mode={filterModeOf(insightsFilterModes, 'assetHistoryAccounts')}
-                    count={assetHistoryPickedAccountIds.length}
-                    emptyLabel={I18n.t('common.none')}
-                    onModeChange={(mode) => {
-                      setInsightsFilterMode('assetHistoryAccounts', mode);
-                      // Include counts the shown accounts and reads none as "All",
-                      // so with every account hidden the row would claim "All" over
-                      // an empty chart. Bring them back instead, which is what
-                      // "All" promises.
-                      if (
-                        mode === 'include' &&
-                        excludedAssetHistoryAccountIds.length === assetHistoryAccountOptions.length
-                      ) {
-                        setAssetHistoryAccountOverrides(
-                          includeAllAssetHistoryAccounts(assetHistoryAccountOptions),
-                        );
-                      }
-                    }}
-                    onPress={() => setActiveInsightsFilterPicker('assetHistoryAccounts')}
-                  />
-                ) : null}
-
-                {hasExpenseTrendExclusionFilter ? (
-                  <View className="gap-3">
+                  {hasAssetHistoryAccountExclusionFilter ? (
                     <SelectionFilterField
                       label={I18n.t('insights.filters.accounts')}
-                      mode={filterModeOf(insightsFilterModes, 'expenseTrendAccounts')}
-                      count={excludedExpenseTrendAccountIds.length}
+                      mode={filterModeOf(insightsFilterModes, 'assetHistoryAccounts')}
+                      count={assetHistoryPickedAccountIds.length}
                       emptyLabel={I18n.t('common.none')}
-                      onModeChange={(mode) => setInsightsFilterMode('expenseTrendAccounts', mode)}
-                      onPress={() => setActiveInsightsFilterPicker('expenseTrendAccounts')}
+                      onModeChange={(mode) => {
+                        setInsightsFilterMode('assetHistoryAccounts', mode);
+                        // Include counts the shown accounts and reads none as "All",
+                        // so with every account hidden the row would claim "All" over
+                        // an empty chart. Bring them back instead, which is what
+                        // "All" promises.
+                        if (
+                          mode === 'include' &&
+                          excludedAssetHistoryAccountIds.length ===
+                            assetHistoryAccountOptions.length
+                        ) {
+                          setAssetHistoryAccountOverrides(
+                            includeAllAssetHistoryAccounts(assetHistoryAccountOptions),
+                          );
+                        }
+                      }}
+                      onPress={() => setActiveInsightsFilterPicker('assetHistoryAccounts')}
                     />
-                    <SelectionFilterField
-                      label={I18n.t('insights.filters.expense_categories')}
-                      mode={filterModeOf(insightsFilterModes, 'expenseTrendExpenseCategories')}
-                      count={excludedExpenseTrendExpenseCategoryIds.length}
-                      emptyLabel={I18n.t('common.none')}
-                      onModeChange={(mode) =>
-                        setInsightsFilterMode('expenseTrendExpenseCategories', mode)
-                      }
-                      onPress={() => setActiveInsightsFilterPicker('expenseTrendExpenseCategories')}
-                    />
-                  </View>
-                ) : null}
+                  ) : null}
 
-                {hasIncomeTrendExclusionFilter ? (
-                  <View className="gap-3">
+                  {hasExpenseTrendExclusionFilter ? (
+                    <View className="gap-3">
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.accounts')}
+                        mode={filterModeOf(insightsFilterModes, 'expenseTrendAccounts')}
+                        count={excludedExpenseTrendAccountIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) => setInsightsFilterMode('expenseTrendAccounts', mode)}
+                        onPress={() => setActiveInsightsFilterPicker('expenseTrendAccounts')}
+                      />
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.expense_categories')}
+                        mode={filterModeOf(insightsFilterModes, 'expenseTrendExpenseCategories')}
+                        count={excludedExpenseTrendExpenseCategoryIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) =>
+                          setInsightsFilterMode('expenseTrendExpenseCategories', mode)
+                        }
+                        onPress={() =>
+                          setActiveInsightsFilterPicker('expenseTrendExpenseCategories')
+                        }
+                      />
+                    </View>
+                  ) : null}
+
+                  {hasIncomeTrendExclusionFilter ? (
+                    <View className="gap-3">
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.accounts')}
+                        mode={filterModeOf(insightsFilterModes, 'incomeTrendAccounts')}
+                        count={excludedIncomeTrendAccountIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) => setInsightsFilterMode('incomeTrendAccounts', mode)}
+                        onPress={() => setActiveInsightsFilterPicker('incomeTrendAccounts')}
+                      />
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.income_categories')}
+                        mode={filterModeOf(insightsFilterModes, 'incomeTrendIncomeCategories')}
+                        count={excludedIncomeTrendIncomeCategoryIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) =>
+                          setInsightsFilterMode('incomeTrendIncomeCategories', mode)
+                        }
+                        onPress={() => setActiveInsightsFilterPicker('incomeTrendIncomeCategories')}
+                      />
+                    </View>
+                  ) : null}
+
+                  {hasCategoryTrendExclusionFilter ? (
                     <SelectionFilterField
                       label={I18n.t('insights.filters.accounts')}
-                      mode={filterModeOf(insightsFilterModes, 'incomeTrendAccounts')}
-                      count={excludedIncomeTrendAccountIds.length}
+                      mode={filterModeOf(insightsFilterModes, 'categoryTrendAccounts')}
+                      count={excludedCategoryTrendAccountIds.length}
                       emptyLabel={I18n.t('common.none')}
-                      onModeChange={(mode) => setInsightsFilterMode('incomeTrendAccounts', mode)}
-                      onPress={() => setActiveInsightsFilterPicker('incomeTrendAccounts')}
+                      onModeChange={(mode) => setInsightsFilterMode('categoryTrendAccounts', mode)}
+                      onPress={() => setActiveInsightsFilterPicker('categoryTrendAccounts')}
                     />
-                    <SelectionFilterField
-                      label={I18n.t('insights.filters.income_categories')}
-                      mode={filterModeOf(insightsFilterModes, 'incomeTrendIncomeCategories')}
-                      count={excludedIncomeTrendIncomeCategoryIds.length}
-                      emptyLabel={I18n.t('common.none')}
-                      onModeChange={(mode) =>
-                        setInsightsFilterMode('incomeTrendIncomeCategories', mode)
-                      }
-                      onPress={() => setActiveInsightsFilterPicker('incomeTrendIncomeCategories')}
-                    />
-                  </View>
-                ) : null}
+                  ) : null}
 
-                {hasCategoryTrendExclusionFilter ? (
-                  <SelectionFilterField
-                    label={I18n.t('insights.filters.accounts')}
-                    mode={filterModeOf(insightsFilterModes, 'categoryTrendAccounts')}
-                    count={excludedCategoryTrendAccountIds.length}
-                    emptyLabel={I18n.t('common.none')}
-                    onModeChange={(mode) => setInsightsFilterMode('categoryTrendAccounts', mode)}
-                    onPress={() => setActiveInsightsFilterPicker('categoryTrendAccounts')}
-                  />
-                ) : null}
-
-                {hasExpenseBreakdownExclusionFilter ? (
-                  <SelectionFilterField
-                    label={I18n.t('insights.filters.expense_categories')}
-                    mode={filterModeOf(insightsFilterModes, 'expenseBreakdownCategories')}
-                    count={excludedExpenseBreakdownCategoryIds.length}
-                    emptyLabel={I18n.t('common.none')}
-                    onModeChange={(mode) =>
-                      setInsightsFilterMode('expenseBreakdownCategories', mode)
-                    }
-                    onPress={() => setActiveInsightsFilterPicker('expenseBreakdownCategories')}
-                  />
-                ) : null}
-
-                {hasIncomeBreakdownExclusionFilter ? (
-                  <SelectionFilterField
-                    label={I18n.t('insights.filters.income_categories')}
-                    mode={filterModeOf(insightsFilterModes, 'incomeBreakdownCategories')}
-                    count={excludedIncomeBreakdownCategoryIds.length}
-                    emptyLabel={I18n.t('common.none')}
-                    onModeChange={(mode) =>
-                      setInsightsFilterMode('incomeBreakdownCategories', mode)
-                    }
-                    onPress={() => setActiveInsightsFilterPicker('incomeBreakdownCategories')}
-                  />
-                ) : null}
-
-                {hasSavingsCategoryExclusionFilter ? (
-                  <View className="gap-3">
-                    <SelectionFilterField
-                      label={I18n.t('insights.filters.income_categories')}
-                      mode={filterModeOf(insightsFilterModes, 'savingsIncomeCategories')}
-                      count={excludedSavingsIncomeCategoryIds.length}
-                      emptyLabel={I18n.t('common.none')}
-                      onModeChange={(mode) =>
-                        setInsightsFilterMode('savingsIncomeCategories', mode)
-                      }
-                      onPress={() => setActiveInsightsFilterPicker('savingsIncomeCategories')}
-                    />
+                  {hasExpenseBreakdownExclusionFilter ? (
                     <SelectionFilterField
                       label={I18n.t('insights.filters.expense_categories')}
-                      mode={filterModeOf(insightsFilterModes, 'savingsExpenseCategories')}
-                      count={excludedSavingsExpenseCategoryIds.length}
+                      mode={filterModeOf(insightsFilterModes, 'expenseBreakdownCategories')}
+                      count={excludedExpenseBreakdownCategoryIds.length}
                       emptyLabel={I18n.t('common.none')}
                       onModeChange={(mode) =>
-                        setInsightsFilterMode('savingsExpenseCategories', mode)
+                        setInsightsFilterMode('expenseBreakdownCategories', mode)
                       }
-                      onPress={() => setActiveInsightsFilterPicker('savingsExpenseCategories')}
+                      onPress={() => setActiveInsightsFilterPicker('expenseBreakdownCategories')}
                     />
-                  </View>
-                ) : null}
-              </ScrollView>
-              <AccountPickerSheet
-                overlay
-                visible={activeInsightsFilterPicker === 'assetHistoryAccounts'}
-                onClose={closeInsightsFilterPicker}
-                accounts={assetHistoryAccountOptions}
-                accountGroups={accountGroups}
-                selectedIds={assetHistoryPickedAccountIds}
-                onToggleSelect={(accountId) => {
-                  const account = assetHistoryAccountOptions.find((item) => item.id === accountId);
-                  if (!account) return;
-                  setAssetHistoryAccountOverrides((previous) => {
-                    if (assetHistoryIncludeMode && assetHistoryPickedAccountIds.length === 0) {
-                      return showOnlyAssetHistoryAccount(assetHistoryAccountOptions, account.id);
-                    }
-                    const next = toggleAssetHistoryAccount(previous, account);
-                    // In include mode an empty pick means "all", so unticking the
-                    // last shown account brings every account back rather than
-                    // leaving a chart with nothing on it.
-                    return assetHistoryIncludeMode &&
-                      assetHistoryExcludedAccountIds(assetHistoryAccountOptions, next).length ===
-                        assetHistoryAccountOptions.length
-                      ? includeAllAssetHistoryAccounts(assetHistoryAccountOptions)
-                      : next;
-                  });
-                }}
-                onClear={() =>
-                  setAssetHistoryAccountOverrides(
-                    includeAllAssetHistoryAccounts(assetHistoryAccountOptions),
-                  )
-                }
-              />
-              <AccountPickerSheet
-                overlay
-                visible={activeInsightsFilterPicker === 'expenseTrendAccounts'}
-                onClose={closeInsightsFilterPicker}
-                accounts={accounts}
-                accountGroups={accountGroups}
-                selectedIds={excludedExpenseTrendAccountIds}
-                onToggleSelect={(accountId) =>
-                  setExcludedExpenseTrendAccountIds((previous) =>
-                    toggleStringId(previous, accountId),
-                  )
-                }
-                onClear={() => setExcludedExpenseTrendAccountIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'expenseTrendExpenseCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsExpenseCategoryPicker.parents}
-                childByParent={savingsExpenseCategoryPicker.childByParent}
-                selectedCategoryIds={excludedExpenseTrendExpenseCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedExpenseTrendExpenseCategoryIds((previous) =>
-                    toggleStringId(previous, categoryId),
-                  )
-                }
-                onClear={() => setExcludedExpenseTrendExpenseCategoryIds([])}
-              />
-              <AccountPickerSheet
-                overlay
-                visible={activeInsightsFilterPicker === 'incomeTrendAccounts'}
-                onClose={closeInsightsFilterPicker}
-                accounts={accounts}
-                accountGroups={accountGroups}
-                selectedIds={excludedIncomeTrendAccountIds}
-                onToggleSelect={(accountId) =>
-                  setExcludedIncomeTrendAccountIds((previous) =>
-                    toggleStringId(previous, accountId),
-                  )
-                }
-                onClear={() => setExcludedIncomeTrendAccountIds([])}
-              />
-              <AccountPickerSheet
-                overlay
-                visible={activeInsightsFilterPicker === 'categoryTrendAccounts'}
-                onClose={closeInsightsFilterPicker}
-                accounts={accounts}
-                accountGroups={accountGroups}
-                selectedIds={excludedCategoryTrendAccountIds}
-                onToggleSelect={(accountId) =>
-                  setExcludedCategoryTrendAccountIds((previous) =>
-                    toggleStringId(previous, accountId),
-                  )
-                }
-                onClear={() => setExcludedCategoryTrendAccountIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'incomeTrendIncomeCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsIncomeCategoryPicker.parents}
-                childByParent={savingsIncomeCategoryPicker.childByParent}
-                selectedCategoryIds={excludedIncomeTrendIncomeCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedIncomeTrendIncomeCategoryIds((previous) =>
-                    toggleStringId(previous, categoryId),
-                  )
-                }
-                onClear={() => setExcludedIncomeTrendIncomeCategoryIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'expenseBreakdownCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsExpenseCategoryPicker.parents}
-                childByParent={savingsExpenseCategoryPicker.childByParent}
-                selectedCategoryIds={excludedExpenseBreakdownCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedExpenseBreakdownCategoryIds((prev) => toggleStringId(prev, categoryId))
-                }
-                onClear={() => setExcludedExpenseBreakdownCategoryIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'incomeBreakdownCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsIncomeCategoryPicker.parents}
-                childByParent={savingsIncomeCategoryPicker.childByParent}
-                selectedCategoryIds={excludedIncomeBreakdownCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedIncomeBreakdownCategoryIds((prev) => toggleStringId(prev, categoryId))
-                }
-                onClear={() => setExcludedIncomeBreakdownCategoryIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'savingsIncomeCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsIncomeCategoryPicker.parents}
-                childByParent={savingsIncomeCategoryPicker.childByParent}
-                selectedCategoryIds={excludedSavingsIncomeCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedSavingsIncomeCategoryIds((prev) => toggleStringId(prev, categoryId))
-                }
-                onClear={() => setExcludedSavingsIncomeCategoryIds([])}
-              />
-              <CategoryPickerSheet
-                overlay
-                allowParentSelection
-                visible={activeInsightsFilterPicker === 'savingsExpenseCategories'}
-                onClose={closeInsightsFilterPicker}
-                parents={savingsExpenseCategoryPicker.parents}
-                childByParent={savingsExpenseCategoryPicker.childByParent}
-                selectedCategoryIds={excludedSavingsExpenseCategoryIds}
-                onToggleSelect={(categoryId) =>
-                  setExcludedSavingsExpenseCategoryIds((prev) => toggleStringId(prev, categoryId))
-                }
-                onClear={() => setExcludedSavingsExpenseCategoryIds([])}
-              />
-              <DatePickerModal
-                visible={filterCustomDateModalVisible}
-                value={activeCustomDateField === 'start' ? customStart : customEnd}
-                showQuickDays={false}
-                overlay
-                onSelect={(value) => {
-                  handleCustomDateSelect(activeCustomDateField, value);
-                  setFilterCustomDateModalVisible(false);
-                }}
-                onClose={() => setFilterCustomDateModalVisible(false)}
-              />
-            </SafeAreaView>
-          </ThemeModal>
-        </ContentFrameProvider>
-      </View>
-    </SafeAreaView>
+                  ) : null}
+
+                  {hasIncomeBreakdownExclusionFilter ? (
+                    <SelectionFilterField
+                      label={I18n.t('insights.filters.income_categories')}
+                      mode={filterModeOf(insightsFilterModes, 'incomeBreakdownCategories')}
+                      count={excludedIncomeBreakdownCategoryIds.length}
+                      emptyLabel={I18n.t('common.none')}
+                      onModeChange={(mode) =>
+                        setInsightsFilterMode('incomeBreakdownCategories', mode)
+                      }
+                      onPress={() => setActiveInsightsFilterPicker('incomeBreakdownCategories')}
+                    />
+                  ) : null}
+
+                  {hasSavingsCategoryExclusionFilter ? (
+                    <View className="gap-3">
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.income_categories')}
+                        mode={filterModeOf(insightsFilterModes, 'savingsIncomeCategories')}
+                        count={excludedSavingsIncomeCategoryIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) =>
+                          setInsightsFilterMode('savingsIncomeCategories', mode)
+                        }
+                        onPress={() => setActiveInsightsFilterPicker('savingsIncomeCategories')}
+                      />
+                      <SelectionFilterField
+                        label={I18n.t('insights.filters.expense_categories')}
+                        mode={filterModeOf(insightsFilterModes, 'savingsExpenseCategories')}
+                        count={excludedSavingsExpenseCategoryIds.length}
+                        emptyLabel={I18n.t('common.none')}
+                        onModeChange={(mode) =>
+                          setInsightsFilterMode('savingsExpenseCategories', mode)
+                        }
+                        onPress={() => setActiveInsightsFilterPicker('savingsExpenseCategories')}
+                      />
+                    </View>
+                  ) : null}
+                </ScrollView>
+                <AccountPickerSheet
+                  overlay
+                  visible={activeInsightsFilterPicker === 'assetHistoryAccounts'}
+                  onClose={closeInsightsFilterPicker}
+                  accounts={assetHistoryAccountOptions}
+                  accountGroups={accountGroups}
+                  selectedIds={assetHistoryPickedAccountIds}
+                  onToggleSelect={(accountId) => {
+                    const account = assetHistoryAccountOptions.find(
+                      (item) => item.id === accountId,
+                    );
+                    if (!account) return;
+                    setAssetHistoryAccountOverrides((previous) => {
+                      if (assetHistoryIncludeMode && assetHistoryPickedAccountIds.length === 0) {
+                        return showOnlyAssetHistoryAccount(assetHistoryAccountOptions, account.id);
+                      }
+                      const next = toggleAssetHistoryAccount(previous, account);
+                      // In include mode an empty pick means "all", so unticking the
+                      // last shown account brings every account back rather than
+                      // leaving a chart with nothing on it.
+                      return assetHistoryIncludeMode &&
+                        assetHistoryExcludedAccountIds(assetHistoryAccountOptions, next).length ===
+                          assetHistoryAccountOptions.length
+                        ? includeAllAssetHistoryAccounts(assetHistoryAccountOptions)
+                        : next;
+                    });
+                  }}
+                  onClear={() =>
+                    setAssetHistoryAccountOverrides(
+                      includeAllAssetHistoryAccounts(assetHistoryAccountOptions),
+                    )
+                  }
+                />
+                <AccountPickerSheet
+                  overlay
+                  visible={activeInsightsFilterPicker === 'expenseTrendAccounts'}
+                  onClose={closeInsightsFilterPicker}
+                  accounts={accounts}
+                  accountGroups={accountGroups}
+                  selectedIds={excludedExpenseTrendAccountIds}
+                  onToggleSelect={(accountId) =>
+                    setExcludedExpenseTrendAccountIds((previous) =>
+                      toggleStringId(previous, accountId),
+                    )
+                  }
+                  onClear={() => setExcludedExpenseTrendAccountIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'expenseTrendExpenseCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsExpenseCategoryPicker.parents}
+                  childByParent={savingsExpenseCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedExpenseTrendExpenseCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedExpenseTrendExpenseCategoryIds((previous) =>
+                      toggleStringId(previous, categoryId),
+                    )
+                  }
+                  onClear={() => setExcludedExpenseTrendExpenseCategoryIds([])}
+                />
+                <AccountPickerSheet
+                  overlay
+                  visible={activeInsightsFilterPicker === 'incomeTrendAccounts'}
+                  onClose={closeInsightsFilterPicker}
+                  accounts={accounts}
+                  accountGroups={accountGroups}
+                  selectedIds={excludedIncomeTrendAccountIds}
+                  onToggleSelect={(accountId) =>
+                    setExcludedIncomeTrendAccountIds((previous) =>
+                      toggleStringId(previous, accountId),
+                    )
+                  }
+                  onClear={() => setExcludedIncomeTrendAccountIds([])}
+                />
+                <AccountPickerSheet
+                  overlay
+                  visible={activeInsightsFilterPicker === 'categoryTrendAccounts'}
+                  onClose={closeInsightsFilterPicker}
+                  accounts={accounts}
+                  accountGroups={accountGroups}
+                  selectedIds={excludedCategoryTrendAccountIds}
+                  onToggleSelect={(accountId) =>
+                    setExcludedCategoryTrendAccountIds((previous) =>
+                      toggleStringId(previous, accountId),
+                    )
+                  }
+                  onClear={() => setExcludedCategoryTrendAccountIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'incomeTrendIncomeCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsIncomeCategoryPicker.parents}
+                  childByParent={savingsIncomeCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedIncomeTrendIncomeCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedIncomeTrendIncomeCategoryIds((previous) =>
+                      toggleStringId(previous, categoryId),
+                    )
+                  }
+                  onClear={() => setExcludedIncomeTrendIncomeCategoryIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'expenseBreakdownCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsExpenseCategoryPicker.parents}
+                  childByParent={savingsExpenseCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedExpenseBreakdownCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedExpenseBreakdownCategoryIds((prev) =>
+                      toggleStringId(prev, categoryId),
+                    )
+                  }
+                  onClear={() => setExcludedExpenseBreakdownCategoryIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'incomeBreakdownCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsIncomeCategoryPicker.parents}
+                  childByParent={savingsIncomeCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedIncomeBreakdownCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedIncomeBreakdownCategoryIds((prev) =>
+                      toggleStringId(prev, categoryId),
+                    )
+                  }
+                  onClear={() => setExcludedIncomeBreakdownCategoryIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'savingsIncomeCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsIncomeCategoryPicker.parents}
+                  childByParent={savingsIncomeCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedSavingsIncomeCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedSavingsIncomeCategoryIds((prev) => toggleStringId(prev, categoryId))
+                  }
+                  onClear={() => setExcludedSavingsIncomeCategoryIds([])}
+                />
+                <CategoryPickerSheet
+                  overlay
+                  allowParentSelection
+                  visible={activeInsightsFilterPicker === 'savingsExpenseCategories'}
+                  onClose={closeInsightsFilterPicker}
+                  parents={savingsExpenseCategoryPicker.parents}
+                  childByParent={savingsExpenseCategoryPicker.childByParent}
+                  selectedCategoryIds={excludedSavingsExpenseCategoryIds}
+                  onToggleSelect={(categoryId) =>
+                    setExcludedSavingsExpenseCategoryIds((prev) => toggleStringId(prev, categoryId))
+                  }
+                  onClear={() => setExcludedSavingsExpenseCategoryIds([])}
+                />
+                <DatePickerModal
+                  visible={filterCustomDateModalVisible}
+                  value={activeCustomDateField === 'start' ? customStart : customEnd}
+                  showQuickDays={false}
+                  overlay
+                  onSelect={(value) => {
+                    handleCustomDateSelect(activeCustomDateField, value);
+                    setFilterCustomDateModalVisible(false);
+                  }}
+                  onClose={() => setFilterCustomDateModalVisible(false)}
+                />
+              </SafeAreaView>
+            </ThemeModal>
+          </ContentFrameProvider>
+        </View>
+      </SafeAreaView>
+    </PersonScopeContext.Provider>
   );
 }

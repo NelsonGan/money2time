@@ -32,6 +32,9 @@ import { budgetCoveringDay } from '~/features/budget/lib/budgetPeriods';
 import { useGoals } from '~/features/goals/useGoals';
 import { InsightCard, SpendDeltaPill } from '~/features/insights/components/InsightCard';
 import { filterSpendingTransactions } from '~/features/reimbursements/lib/reimbursementMath';
+import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
+import { usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
+import { type PersonAmount, splitByPerson } from '~/features/sharedLedgers/lib/personScope';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -69,6 +72,7 @@ import {
 import {
   budgetKeyOfPeriod,
   listCompletedPeriods,
+  periodContains,
   type ReviewPeriod,
   type ReviewZoom,
   shiftPeriod,
@@ -261,6 +265,24 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       spendingTransactions,
     ]);
 
+    // A shared ledger shown for everyone: each person's part of the period's
+    // spending, under the Spent figure.
+    const personScope = usePersonScope();
+    const personParts = useMemo<PersonAmount[]>(() => {
+      if (!personScope || personScope.selectedKey !== null || !period) return [];
+      return splitByPerson(
+        spendingTransactions.filter(
+          (row) =>
+            !row.deletedAt &&
+            row.type === 'expense' &&
+            periodContains(period, dayKeyFromIsoLocal(row.date)),
+        ),
+        (row) => row.reportingAmount ?? row.amount,
+        personScope.personKeyOf,
+        personScope.peopleOrder,
+      ).parts;
+    }, [period, personScope, spendingTransactions]);
+
     const goals = useGoals().active;
     // A goal is an account, so the account filter takes goals off the page
     // too (an excluded goal, or every goal not picked in include mode). Without
@@ -315,7 +337,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
 
     const periodCards = (
       <>
-        <SpentCard summary={summary} />
+        <SpentCard summary={summary} personParts={personParts} />
         <FlowCard summary={summary} />
         <TrendCard summary={summary} />
         <PaceCard summary={summary} />
@@ -496,9 +518,16 @@ function PeriodRail({
 
 // The cards, each in the shared `InsightCard` shell (insights/components)
 
-function SpentCard({ summary }: { summary: ReviewSummary }) {
+function SpentCard({
+  summary,
+  personParts,
+}: {
+  summary: ReviewSummary;
+  personParts: PersonAmount[];
+}) {
   const { settings } = useApp();
   const { delta } = summary;
+  const personScope = usePersonScope();
 
   return (
     // The period lives here rather than on its own line above the cards: it is
@@ -508,6 +537,15 @@ function SpentCard({ summary }: { summary: ReviewSummary }) {
         <Text variant="display">{money(summary.expense, settings)}</Text>
         {delta ? <SpendDeltaPill changeRatio={delta.changeRatio} /> : null}
       </View>
+      {personScope ? (
+        <PersonSplitStrip
+          scope={personScope}
+          parts={personParts}
+          formatValue={(value) => money(value, settings)}
+          align="start"
+          className="mt-3"
+        />
+      ) : null}
     </InsightCard>
   );
 }

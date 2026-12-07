@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Search",
       "noMatch": "No matches"
+    },
+    "people": {
+      "everyone": "Everyone",
+      "showFor": "Show the dashboard for",
+      "personValue": "{name}: {value}",
+      "toggle": "Shows or hides each person's amount",
+      "showPerson": "Show only {name}'s entries"
     }
   },
   "album": {

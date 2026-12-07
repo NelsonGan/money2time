@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "Ara",
       "noMatch": "Eşleşme yok"
+    },
+    "people": {
+      "everyone": "Herkes",
+      "showFor": "Paneli göster:",
+      "personValue": "{name}: {value}",
+      "toggle": "Her kişinin tutarını gösterir veya gizler",
+      "showPerson": "Yalnızca {name} kayıtlarını göster"
     }
   },
   "album": {

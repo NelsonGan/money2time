@@ -2450,6 +2450,13 @@
     "dropdown": {
       "search": "검색",
       "noMatch": "일치하는 항목 없음"
+    },
+    "people": {
+      "everyone": "모두",
+      "showFor": "대시보드 표시 대상",
+      "personValue": "{name}: {value}",
+      "toggle": "각 사람의 금액을 표시하거나 숨깁니다",
+      "showPerson": "{name}님의 내역만 보기"
     }
   },
   "album": {

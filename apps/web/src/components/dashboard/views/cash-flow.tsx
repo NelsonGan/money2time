@@ -11,6 +11,7 @@ import { LineChart } from "../charts/line-chart";
 import { Sankey } from "../charts/sankey";
 import { EXPENSE_COLOR, INCOME_COLOR, NET_COLOR, OTHER_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
+import { PeopleSplit, partsByPerson } from "../people";
 import { useDashboard, useFormat, useMonthLabels, usePeriodTxs } from "../state";
 import { Card, Delta, Empty, Kpi, useSliceName } from "../ui";
 
@@ -21,6 +22,8 @@ export function CashFlowView() {
   const f = useFormat();
   const { current, previous } = usePeriodTxs();
   const now = useMemo(() => totals(current), [current]);
+  const spendParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.spending)), [model.people, current]);
+  const incomeParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.earning)), [model.people, current]);
   const before = useMemo(() => totals(previous), [previous]);
 
   const single = resolved.months.length === 1;
@@ -63,8 +66,8 @@ export function CashFlowView() {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon="money-time/wallet-in" tone="income" label={tc("income")} value={f.value(now.income)} sub={f.other(now.income)} delta={<Delta current={now.income.money} previous={before.income.money} formatPercent={f.percent} label={tc("vsPrevious")} />} />
-        <Kpi icon="money-time/wallet-out" tone="expense" label={tc("spending")} value={f.value(now.spend)} sub={f.other(now.spend)} delta={<Delta current={now.spend.money} previous={before.spend.money} invert formatPercent={f.percent} label={tc("vsPrevious")} />} />
+        <Kpi icon="money-time/wallet-in" tone="income" label={tc("income")} value={f.value(now.income)} sub={f.other(now.income)} delta={<Delta current={now.income.money} previous={before.income.money} formatPercent={f.percent} label={tc("vsPrevious")} />} split={<PeopleSplit parts={incomeParts} />} />
+        <Kpi icon="money-time/wallet-out" tone="expense" label={tc("spending")} value={f.value(now.spend)} sub={f.other(now.spend)} delta={<Delta current={now.spend.money} previous={before.spend.money} invert formatPercent={f.percent} label={tc("vsPrevious")} />} split={<PeopleSplit parts={spendParts} />} />
         <Kpi icon="money-time/balance-scale" tone="neutral" label={tc("net")} value={f.value(now.net, { signed: true })} sub={now.savingsRate !== null ? t("savingsRate", { rate: f.percent(now.savingsRate) }) : t("noIncome")} />
         <Kpi icon="insights/revenue-growth" tone="neutral" label={single ? t("netPerDay") : t("avgNet")} value={single ? f.value({ money: now.net.money / pastDays, hours: now.net.hours / pastDays }, { signed: true }) : f.value(avgNet, { signed: true })} sub={single ? t("daysCount", { count: pastDays }) : t("monthsCount", { count: elapsedMonths })} />
       </div>
