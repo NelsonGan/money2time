@@ -98,7 +98,7 @@ export function TaxFilingHistorySheet({
                   <View className="items-end">
                     <Text
                       variant="bodyStrong"
-                      style={figure.kind === 'refund' ? { color: themeColors.success } : undefined}
+                      tone={figure.kind === 'refund' ? 'success' : 'default'}
                     >
                       {formatTaxMoney(figure.amount, rules.currency, true)}
                     </Text>

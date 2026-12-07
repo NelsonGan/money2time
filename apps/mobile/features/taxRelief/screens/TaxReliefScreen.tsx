@@ -46,6 +46,9 @@ import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from '../lib/overview';
 import { useSelectedTaxProfile } from '../lib/selectedProfile';
 
+/** The header buttons sit 8pt apart: sideways slop stays under half that so their taps never overlap. */
+const HEADER_BUTTON_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
+
 interface TaxReliefScreenProps {
   /** Omitted when the page sits in the bottom bar, which hides the back button. */
   onBack?: () => void;
@@ -120,7 +123,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
                   void triggerHaptic('selection');
                   setHistoryOpen(true);
                 }}
-                hitSlop={8}
+                hitSlop={HEADER_BUTTON_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('tax_relief.history.title')}
                 className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
@@ -129,7 +132,7 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
               </Pressable>
               <Pressable
                 onPress={openActions}
-                hitSlop={8}
+                hitSlop={HEADER_BUTTON_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel={I18n.t('tax_relief.more_actions')}
                 className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
