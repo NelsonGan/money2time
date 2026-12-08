@@ -458,6 +458,18 @@ function AlbumListPage({
   const themeColors = useThemeColors();
   const reportBottomNavScroll = useBottomNavScrollReporter();
   const [showArchived, setShowArchived] = useState(false);
+  // The Auto-add row floats over the list's end: the list scrolls under it
+  // and keeps room to bring its last card above it.
+  const [footerHeight, setFooterHeight] = useState(0);
+  const floatingFooter = (
+    <View
+      pointerEvents="box-none"
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+      onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+    >
+      {footer}
+    </View>
+  );
   const { current, archived } = list;
   const empty =
     kind === 'groups' ? (
@@ -480,7 +492,7 @@ function AlbumListPage({
         <View className="flex-1" style={{ paddingTop: headerHeight }}>
           {empty}
         </View>
-        {footer}
+        {floatingFooter}
       </>
     );
   }
@@ -495,7 +507,7 @@ function AlbumListPage({
         contentContainerStyle={{
           paddingHorizontal: SCREEN_PADDING,
           paddingTop: headerHeight + 6,
-          paddingBottom: 24,
+          paddingBottom: footerHeight + 16,
         }}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
@@ -575,7 +587,7 @@ function AlbumListPage({
           </View>
         ) : null}
       </Animated.ScrollView>
-      {footer}
+      {floatingFooter}
     </>
   );
 }
@@ -589,14 +601,15 @@ interface ActiveAlbumFooterProps {
 }
 
 /**
- * "Auto-add new transactions", pinned under a list, with the Assistant button
- * beside it: floating over the page it would cover the card or push it up.
+ * "Auto-add new transactions", floating over the end of a list, with the
+ * Assistant button beside it.
  */
 function ActiveAlbumFooter({ width, album, onPress, onOpenAssistant }: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
   return (
     <View
-      className="bg-background pt-2"
+      pointerEvents="box-none"
+      className="pt-2"
       style={{ paddingBottom: bottomNavInset + 4, paddingHorizontal: SCREEN_PADDING }}
     >
       <View className="flex-row items-center gap-3" style={width ? { width } : undefined}>
