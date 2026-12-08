@@ -29,7 +29,6 @@ import { AccountLogo, Text, useSettingsBottomNavInset } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { springPresets } from '~/constants/motion';
 import { useResolvedTheme } from '~/context/ThemeContext';
-import { useAssistantFabInset } from '~/features/assistant/components/AssistantFabSlot';
 import {
   CardDesignBackground,
   cardDesignInk,
@@ -1237,10 +1236,9 @@ export function AccountCardStack({
   const themeColors = useThemeColors();
   // Base spacing.lg, not the full 100px flow-mode clearance — the nav inset
   // already covers the bar, so stacking both over-pads the scroll end.
-  // Plus the floating Assistant button's height, so the last expanded card's
-  // buttons scroll clear of it.
-  const assistantFabInset = useAssistantFabInset();
-  const bottomNavInset = useSettingsBottomNavInset(spacing.lg + assistantFabInset);
+  // The inset includes the floating Assistant button, so the last expanded
+  // card's buttons scroll clear of it.
+  const bottomNavInset = useSettingsBottomNavInset(spacing.lg);
   const reportBottomNavScroll = useBottomNavScrollReporter();
   const [expandedAccountId, setExpandedAccountId] = useState<string | null>(null);
 

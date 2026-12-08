@@ -438,7 +438,8 @@ function BudgetAlbumRows({
   );
 }
 
-export type BudgetMonthWhen = 'past' | 'current' | 'future';
+/** Whether the active month is past, current or future; `none` when it has no budget. */
+export type BudgetMonthWhen = 'past' | 'current' | 'future' | 'none';
 
 interface BudgetPagerViewProps {
   onOpenTemplateEditor: (params?: {
@@ -453,7 +454,7 @@ interface BudgetPagerViewProps {
   /** Reports the active month's label so the embedding host (Insights) can
    *  drive the pager from its own header controls. */
   onActiveMonthLabelChange?: (label: string) => void;
-  /** Reports whether the active month is past, current or future (for the Assistant's questions). */
+  /** Reports when the active month is, or that it has no budget (for the Assistant's questions). */
   onActiveMonthWhenChange?: (when: BudgetMonthWhen) => void;
   /** Reports whether the pager is at its first or last month, for the header's arrows. */
   onEdgesChange?: (edges: MonthPagerEdges) => void;
@@ -726,8 +727,18 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [clock, todayKey],
     );
-    const activeMonthWhen: BudgetMonthWhen =
-      activeMonth < thisMonthKey ? 'past' : activeMonth > thisMonthKey ? 'future' : 'current';
+    const activeModel = pageByMonth.get(activeMonth);
+    const activeHasBudget = Boolean(
+      activeModel &&
+      (activeModel.month || activeModel.year || activeModel.weeks.some((week) => week.budget)),
+    );
+    const activeMonthWhen: BudgetMonthWhen = !activeHasBudget
+      ? 'none'
+      : activeMonth < thisMonthKey
+        ? 'past'
+        : activeMonth > thisMonthKey
+          ? 'future'
+          : 'current';
     useEffect(() => {
       onActiveMonthWhenChange?.(activeMonthWhen);
     }, [activeMonthWhen, onActiveMonthWhenChange]);

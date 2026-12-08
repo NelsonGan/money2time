@@ -158,7 +158,9 @@ export function useAssistantChat(
     const chat = conversationRef.current;
     const first = turns[0];
     if (!chat || !first || !getAssistantPrefs().keepHistory) return;
-    saveThread({
+    // Only a chat that is listed can be "deleted while open": a failed write
+    // must not make the next change to the list wipe this chat.
+    const saved = saveThread({
       id: chat.id,
       key,
       title: first.question,
@@ -168,7 +170,7 @@ export function useAssistantChat(
       turns,
       conversation: chat.snapshot(),
     });
-    savedRef.current = true;
+    if (saved) savedRef.current = true;
   }, [busy, key, turns, unsaved]);
   // Set at once on a tap, so a quick second tap cannot start another question.
   const busyRef = useRef(false);
@@ -329,7 +331,8 @@ export function useAssistantChat(
   /**
    * Opens a chat kept in Chats, to read it or carry on with it. Returns how
    * many questions it holds, or null when it cannot be opened. The chat open
-   * now is left as it is (a question may still be running in it).
+   * now stays in Chats as last saved; a question still running in it is
+   * dropped, as New chat drops it.
    */
   const openThread = useCallback(
     (id: string): number | null => {

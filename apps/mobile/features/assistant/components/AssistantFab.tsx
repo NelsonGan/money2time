@@ -14,11 +14,12 @@ import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
+import { ASSISTANT_FAB_SIZE } from '../lib/fabInset';
 import type { AssistantPage } from '../lib/pages';
 import type { AssistantEntryContext } from '../lib/suggestions';
 import { QuestionList } from './QuestionList';
 
-export const ASSISTANT_FAB_SIZE = 50;
+export { ASSISTANT_FAB_SIZE };
 
 interface AssistantFabProps {
   /** What the page under the button shows. */

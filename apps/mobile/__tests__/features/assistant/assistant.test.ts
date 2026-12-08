@@ -164,6 +164,13 @@ describe('parseAnswer', () => {
     expect(answer.followups).toEqual(['What changed in December 2026?', 'Show my savings goals']);
   });
 
+  it('keeps prose after inline triple backticks followed by punctuation', () => {
+    const answer = parseAnswer('The total is ```RM5```.\nFood led the month.');
+    expect(answer.parts).toEqual([
+      { kind: 'text', text: 'The total is ```RM5```.\nFood led the month.' },
+    ]);
+  });
+
   it('reads a chart whose JSON starts on the fence line', () => {
     const answer = parseAnswer('```chart {"type":"bar","ref":"r1"}\n```');
     expect(answer.parts).toEqual([{ kind: 'chart', spec: { type: 'bar', ref: 'r1' } }]);

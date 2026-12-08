@@ -162,13 +162,14 @@ export function loadThread(id: string): SavedThread | null {
   }
 }
 
-export function saveThread(thread: SavedThread) {
+/** Writes the chat and lists it; false when the file could not be written. */
+export function saveThread(thread: SavedThread): boolean {
   try {
     const folder = dir();
     if (!folder.exists) folder.create({ intermediates: true, idempotent: true });
     threadFile(thread.id).writeSync(JSON.stringify(thread));
   } catch {
-    return;
+    return false;
   }
   const summary: ThreadSummary = {
     id: thread.id,
@@ -181,6 +182,7 @@ export function saveThread(thread: SavedThread) {
   const { list, dropped } = upsertSummary(readIndex(), summary);
   for (const id of dropped) deleteFile(id);
   writeIndex(list);
+  return true;
 }
 
 function deleteFile(id: string) {

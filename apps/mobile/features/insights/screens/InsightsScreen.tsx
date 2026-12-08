@@ -81,6 +81,7 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
+import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { type BudgetMonthWhen, BudgetPagerView } from '~/features/budget/screens';
@@ -2405,13 +2406,17 @@ const InsightsWindowPage = React.memo(
     onScrollNearEnd: (pageData: InsightPageData) => void;
   }) {
     const bottomNavInset = useBottomNavContentInset();
+    // The floating Assistant button sits over the page's trailing corner: the
+    // last row scrolls clear of it (only in the tab shell, where it shows).
+    const assistantFabInset = useAssistantFabInset();
+    const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
     const reportBottomNavScroll = useBottomNavScrollReporter();
     const contentStyle = useMemo(
       () => ({
         ...INSIGHTS_SCROLL_CONTENT_STYLE,
-        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset,
+        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset + fabInset,
       }),
-      [bottomNavInset],
+      [bottomNavInset, fabInset],
     );
     const handleScroll = useCallback(
       (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -2708,7 +2713,7 @@ export function InsightsScreen({
   // Budget is a month pager shown in place of the period pager, so the header
   // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
-  // Past, current or future: what the Assistant's budget questions can ask.
+  // Past, current, future or no budget: what the Assistant's budget questions can ask.
   const [monthPagerWhen, setMonthPagerWhen] = useState<BudgetMonthWhen>('current');
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
@@ -4341,7 +4346,7 @@ export function InsightsScreen({
         },
         // What is left to spend, or what may go over, only while the budget runs.
         questions:
-          monthPagerWhen === 'past'
+          monthPagerWhen === 'past' || monthPagerWhen === 'none'
             ? [t('what_changed', { period: label || page })]
             : monthPagerWhen === 'future'
               ? [t('budget_over')]

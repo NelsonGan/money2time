@@ -49,30 +49,47 @@ function emit() {
   listeners.forEach((listener) => listener());
 }
 
-// Read once at start-up; until then (a few ms) the defaults show.
-let changedBeforeLoad = false;
+function persist() {
+  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)).catch(() => {
+    // Best effort: the choice holds until the app restarts.
+  });
+}
+
+// Read once at start-up; until then (a few ms) the defaults show. A switch
+// changed before that keeps its new value; the others take the stored ones.
+let loaded = false;
+const changedBeforeLoad = new Set<keyof AssistantPrefs>();
 void AsyncStorage.getItem(STORAGE_KEY)
   .then((raw) => {
-    if (changedBeforeLoad) return;
-    prefs = parseAssistantPrefs(raw);
-    emit();
+    const stored = parseAssistantPrefs(raw);
+    const next = { ...stored };
+    for (const key of changedBeforeLoad) next[key] = prefs[key];
+    prefs = next;
+    if (changedBeforeLoad.size) persist();
   })
   .catch(() => {
     // The defaults stay.
+  })
+  .finally(() => {
+    loaded = true;
+    emit();
   });
 
 export function getAssistantPrefs(): AssistantPrefs {
   return prefs;
 }
 
+/** Whether the stored settings have been read (the defaults show until then). */
+function getAssistantPrefsLoaded(): boolean {
+  return loaded;
+}
+
 export function setAssistantPref<K extends keyof AssistantPrefs>(key: K, value: AssistantPrefs[K]) {
   if (prefs[key] === value) return;
-  changedBeforeLoad = true;
+  if (!loaded) changedBeforeLoad.add(key);
   prefs = { ...prefs, [key]: value };
   emit();
-  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)).catch(() => {
-    // Best effort: the choice holds until the app restarts.
-  });
+  persist();
 }
 
 function subscribe(listener: () => void) {
@@ -82,4 +99,12 @@ function subscribe(listener: () => void) {
 
 export function useAssistantPrefs(): AssistantPrefs {
   return useSyncExternalStore(subscribe, getAssistantPrefs, getAssistantPrefs);
+}
+
+/**
+ * Whether the stored settings are in: the floating button waits for them, so
+ * it does not flash on for someone who turned it off.
+ */
+export function useAssistantPrefsLoaded(): boolean {
+  return useSyncExternalStore(subscribe, getAssistantPrefsLoaded, getAssistantPrefsLoaded);
 }

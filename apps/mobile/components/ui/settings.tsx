@@ -8,6 +8,7 @@ import { TabletContentContainer } from '~/components/layout/TabletContentContain
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useIsFlatIcons, useResolvedTheme } from '~/context/ThemeContext';
+import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -32,9 +33,11 @@ export const SETTINGS_LIST_BOTTOM_PADDING = LIST_BOTTOM_PADDING;
  */
 export function useSettingsBottomNavInset(basePadding: number = SETTINGS_FORM_BOTTOM_PADDING) {
   const inset = useBottomNavContentInset();
+  // In the tab shell the floating Assistant button can sit over the last row.
+  const assistantFabInset = useAssistantFabInset();
   return React.useMemo(
-    () => (inset > 0 ? { paddingBottom: basePadding + inset } : undefined),
-    [basePadding, inset],
+    () => (inset > 0 ? { paddingBottom: basePadding + inset + assistantFabInset } : undefined),
+    [assistantFabInset, basePadding, inset],
   );
 }
 

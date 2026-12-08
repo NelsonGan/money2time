@@ -21,6 +21,7 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -584,10 +585,13 @@ interface ActiveAlbumFooterProps {
 /** "Auto-add new transactions", pinned under a list. */
 function ActiveAlbumFooter({ width, album, onPress }: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
+  // Clear of the floating Assistant button, which shows with the tab bar.
+  const assistantFabInset = useAssistantFabInset();
+  const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
   return (
     <View
       className="bg-background pt-2"
-      style={{ paddingBottom: bottomNavInset + 4, paddingHorizontal: SCREEN_PADDING }}
+      style={{ paddingBottom: bottomNavInset + fabInset + 4, paddingHorizontal: SCREEN_PADDING }}
     >
       <View style={width ? { width } : undefined}>
         <AutoAddAlbumCard album={album} onPress={onPress} />

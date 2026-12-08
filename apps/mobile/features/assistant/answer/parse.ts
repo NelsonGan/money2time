@@ -48,9 +48,10 @@ export interface ParsedAnswer {
 
 // The language, then anything else on the fence's line: the model sometimes
 // writes stray characters after it (```followups">), which must not leave the
-// block on screen as text. Only stray symbols or JSON, though: prose after an
-// inline ```code``` ("``` is the total") is not a fence opening.
-const FENCE = /```([a-zA-Z_-]*)([^\S\n]*(?:[^\w\s`][^\n`]*)?)\n([\s\S]*?)(?:```|$)/g;
+// block on screen as text. Only stray symbols or JSON after a language,
+// though: prose or punctuation after an inline ```code``` ("``` is the
+// total", "```.") is not a fence opening.
+const FENCE = /```(?:([a-zA-Z_-]+)([^\S\n]*(?:[^\w\s`][^\n`]*)?)|[^\S\n]*)\n([\s\S]*?)(?:```|$)/g;
 const UNITS: StatUnit[] = ['money', 'hours', 'count', 'percent'];
 
 /**
@@ -75,9 +76,9 @@ export function parseAnswer(text: string): ParsedAnswer {
   for (const match of text.matchAll(FENCE)) {
     pushText(text.slice(last, match.index));
     last = (match.index ?? 0) + match[0].length;
-    const language = match[1].toLowerCase();
+    const language = (match[1] ?? '').toLowerCase();
     // JSON started on the fence's own line belongs to the body.
-    const sameLine = match[2].trim();
+    const sameLine = (match[2] ?? '').trim();
     const body = (/^[[{]/.test(sameLine) ? `${sameLine}\n${match[3]}` : match[3]).trim();
     if (language === 'followups') {
       followups = readFollowups(body);

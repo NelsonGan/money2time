@@ -601,9 +601,11 @@ export function AssistantScreen({
   const { settings } = useApp();
   const prefs = useAssistantPrefs();
   // A question from a page, or New chat in Chats, starts a new chat; the one
-  // before stays in Chats.
+  // before stays in Chats. With chats not kept, a page question joins the open
+  // chat instead: a new one would throw it away.
+  const pageQuestionsNewChat = prefs.pageQuestionsNewChat && prefs.keepHistory;
   const [startFresh] = useState(
-    () => !!newChatRequested || (!!initialQuestion && prefs.pageQuestionsNewChat),
+    () => !!newChatRequested || (!!initialQuestion && pageQuestionsNewChat),
   );
   const {
     turns,
@@ -650,10 +652,10 @@ export function AssistantScreen({
     if (signedIn && initialQuestion && askedKey && askedInitial.current !== askedKey) {
       const firstAsk = askedInitial.current === null;
       askedInitial.current = askedKey;
-      if (!firstAsk && turnCount > 0 && prefs.pageQuestionsNewChat) reset();
+      if (!firstAsk && turnCount > 0 && pageQuestionsNewChat) reset();
       void ask(initialQuestion, { via: 'context', quote: pageQuote });
     }
-  }, [ask, askedKey, initialQuestion, pageQuote, prefs.pageQuestionsNewChat, reset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ask, askedKey, initialQuestion, pageQuote, pageQuestionsNewChat, reset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A chat picked in Chats, or New chat there: once per pick.
   const pickedAt = useRef<number | null>(null);
