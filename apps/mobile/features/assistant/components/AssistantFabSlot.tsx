@@ -35,7 +35,8 @@ interface AssistantFabSlotProps {
 export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlotProps) {
   const { bottom: safeBottom } = useSafeAreaInsets();
   const { isTablet, navPlacement, navEdge, navRailInset } = useDeviceLayout();
-  const followNav = useFollowFloatingNavStyle();
+  // The + stays put as the bar minimizes; so does the row beside it.
+  const followNav = useFollowFloatingNavStyle(!besidePlus);
   const raised = besidePlus ? ADD_FAB_BOTTOM_GAP + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 : 0;
   return (
     <Animated.View
@@ -49,8 +50,7 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
           bottom: getFloatingNavReservedInset(safeBottom, navPlacement) + raised,
         },
         navPlacement === 'side' && { [navEdge]: navRailInset },
-        // The + stays put as the bar minimizes; so does the row beside it.
-        !besidePlus && followNav,
+        followNav,
       ]}
     >
       <View

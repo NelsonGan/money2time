@@ -3,6 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ColumnCornerView } from '~/components/layout/ColumnGutter';
+import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import {
   AddIconButton,
@@ -39,10 +40,8 @@ type DisplayPeriod = 'hourly' | 'weekly' | 'monthly' | 'yearly';
 
 const WEEKS_PER_MONTH = 4.33;
 const WEEKS_PER_YEAR = 52;
-const FLOATING_ADD_SIZE = 60;
-const FLOATING_ADD_BOTTOM_GAP = spacing.md;
-const HOURLY_LIST_BOTTOM_PADDING =
-  SETTINGS_LIST_BOTTOM_PADDING + FLOATING_ADD_SIZE + FLOATING_ADD_BOTTOM_GAP;
+// The + sits where Home's does, so the Assistant button lines up with it.
+const HOURLY_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ADD_FAB_BOTTOM_GAP;
 
 /**
  * Weekly take-home is the same number whether derived from the true or base rate,
@@ -274,11 +273,11 @@ export function HourlyValueScreen({
         pointerEvents="box-none"
         style={[
           styles.floatingAddButtonContainer,
-          { bottom: bottomNavContentInset + FLOATING_ADD_BOTTOM_GAP },
+          { bottom: bottomNavContentInset + ADD_FAB_BOTTOM_GAP },
         ]}
       >
         <AddIconButton
-          size={FLOATING_ADD_SIZE}
+          size={ADD_FAB_SIZE}
           haptic="medium"
           accessibilityLabel={I18n.t('settings.hourly_add_title')}
           onPress={handleAddWageMonth}

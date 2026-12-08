@@ -1331,6 +1331,9 @@ function MainShellScreen({
     activeTab === 'recurring' ||
     (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
+  // A page with its own + in that corner: Recurring, or Hourly value (a month's wage).
+  const ownPlusOnScreen =
+    recurringOnScreen || (activeTab === 'settings' && settingsCurrentScreen === 'HourlyValue');
   // The Assistant button floats in the bottom-left corner of every main page,
   // across from the +; Albums places its own beside its Auto-add card. With
   // the side rail (iPad, open iPhone Duo) it is an item in the rail instead.
@@ -1341,9 +1344,12 @@ function MainShellScreen({
   // The page keeps room at its end for the floating button, unless a + in the
   // other corner already keeps room for that row.
   const assistantFabNeedsRoom =
-    !sideRail && activeTab !== 'albums' && !showAddFab && !recurringOnScreen;
+    !sideRail && activeTab !== 'albums' && !showAddFab && !ownPlusOnScreen;
   const assistantEnabled = useAssistantFabEnabled();
   const [railAssistantOpen, setRailAssistantOpen] = useState(false);
+  // Folding the iPhone Duo takes the rail (and its sheet) away: closed, so it
+  // does not pop up again when the phone is opened.
+  if (railAssistantOpen && !sideRail) setRailAssistantOpen(false);
   const openRailAssistant = useCallback(() => {
     void triggerHaptic('selection');
     setRailAssistantOpen(true);
@@ -1637,7 +1643,7 @@ function MainShellScreen({
             {activeTab !== 'albums' ? (
               <AssistantFabSlot
                 tab={assistantTab}
-                besidePlus={(showAddFab && !sideRail) || recurringOnScreen}
+                besidePlus={(showAddFab && !sideRail) || ownPlusOnScreen}
               >
                 {activeTab === 'calendar' && showCalendarTodayButton ? (
                   <TodayJumpFab onPress={requestCalendarGoToToday} />

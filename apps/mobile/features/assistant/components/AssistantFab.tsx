@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ArrowUp, ChevronRight, History } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -46,6 +46,8 @@ const TOP_CLEARANCE = 72;
 const LIFT_SNAP = 16;
 /** How far a vertical flick carries the button, per point per second of speed. */
 const LIFT_MOMENTUM = 0.08;
+/** How far a finger moves on the button before it is a drag, not a tap. */
+const DRAG_START = 10;
 
 interface AssistantFabProps {
   /** The main page the button sits on. */
@@ -89,6 +91,9 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Hidden (turned off, or the iPhone Duo opened to the side rail): the sheet
+  // closes with it, so it does not pop up again when the button comes back.
+  if (sheetOpen && !visible) setSheetOpen(false);
 
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
@@ -119,23 +124,33 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
     offset.value = animate ? withSpring(next, SPRING) : next;
   }, [offset, target, tuckDistance, tucked, visible]);
   // Dragged on another page (or before a restart): go to the same height.
+  // Moving to a page whose row sits higher or lower, it stays where it is on
+  // screen instead of springing there.
+  const lastRaised = useRef(raised);
   useEffect(() => {
+    const rowMoved = lastRaised.current !== raised;
+    lastRaised.current = raised;
     const next = Math.min(savedLift, maxLift.value);
     if (liftTarget.value === next) return;
     liftTarget.value = next;
-    lift.value = withSpring(next, SPRING);
-  }, [lift, liftTarget, maxLift, savedLift]);
-  const measureMaxLift = () => {
+    lift.value = rowMoved ? next : withSpring(next, SPRING);
+  }, [lift, liftTarget, maxLift, raised, savedLift]);
+  const measureMaxLift = useCallback(() => {
     slotRef.current?.measureInWindow((_x, y) => {
       if (!y) return;
       maxLift.value = Math.max(0, y - insets.top - TOP_CLEARANCE);
-      // A smaller screen or a taller row than where it was dragged: keep it below the header.
+      // A smaller screen or a higher row than where it was dragged: keep it below the header.
       if (lift.value > maxLift.value) {
         liftTarget.value = maxLift.value;
         lift.value = maxLift.value;
       }
     });
-  };
+  }, [insets.top, lift, liftTarget, maxLift]);
+  // The row moves without a new layout when the page beside it changes.
+  useEffect(() => {
+    const frame = requestAnimationFrame(measureMaxLift);
+    return () => cancelAnimationFrame(frame);
+  }, [measureMaxLift, raised]);
 
   const gesture = useMemo(() => {
     const setLift = (value: number) => setAssistantPref('fabLift', value && value + raised);
@@ -158,8 +173,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
     const hitSlop = { right: 12, top: 6, bottom: 6 };
     const pan = Gesture.Pan()
       .hitSlop(hitSlop)
-      .activeOffsetX([-10, 10])
-      .activeOffsetY([-10, 10])
+      .activeOffsetY([-DRAG_START, DRAG_START])
       .onBegin(() => {
         dragStart.value = offset.value;
         liftStart.value = lift.value;
@@ -188,15 +202,20 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
               : raw;
       })
       .onEnd((event) => {
-        // It stays at the height it was let go at, carried a little by a flick;
-        // close to its place above the tab bar, it settles back there.
-        const liftVelocity = -event.velocityY;
-        const thrown = lift.value + liftVelocity * LIFT_MOMENTUM;
-        const settled = Math.round(Math.min(maxLift.value, Math.max(0, thrown)));
-        const nextLift = settled < LIFT_SNAP ? 0 : settled;
-        liftTarget.value = nextLift;
-        lift.value = withSpring(nextLift, { ...SPRING, velocity: liftVelocity });
-        scheduleOnRN(setLift, nextLift);
+        if (Math.abs(event.translationY) < DRAG_START) {
+          // A sideways swipe: the height stays as it was.
+          lift.value = withSpring(liftTarget.value, SPRING);
+        } else {
+          // It stays at the height it was let go at, carried a little by a
+          // flick; close to its place in the row, it settles back there.
+          const liftVelocity = -event.velocityY;
+          const thrown = lift.value + liftVelocity * LIFT_MOMENTUM;
+          const settled = Math.round(Math.min(maxLift.value, Math.max(0, thrown)));
+          const nextLift = settled < LIFT_SNAP ? 0 : settled;
+          liftTarget.value = nextLift;
+          lift.value = withSpring(nextLift, { ...SPRING, velocity: liftVelocity });
+          scheduleOnRN(setLift, nextLift);
+        }
         if (!canTuck) return;
         // Sideways a flick decides; otherwise wherever it is let go, past halfway tucks.
         const velocity = -event.velocityX;
@@ -206,9 +225,12 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
         offset.value = withSpring(next, { ...SPRING, velocity });
         scheduleOnRN(setTucked, tuck);
       });
+    // Where it cannot be tucked, a sideways swipe is left to the page (a pager).
+    if (canTuck) pan.activeOffsetX([-DRAG_START, DRAG_START]);
+    else pan.failOffsetX([-DRAG_START, DRAG_START]);
     const tap = Gesture.Tap()
       .hitSlop(hitSlop)
-      .maxDistance(10)
+      .maxDistance(DRAG_START)
       .onBegin(() => {
         pressed.value = withTiming(1, { duration: 90 });
       })
