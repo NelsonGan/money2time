@@ -64,7 +64,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
-import { discardAttachment } from '../lib/attachmentFiles';
+import { discardAttachment, discardCacheFile } from '../lib/attachmentFiles';
 import { type AttachmentSource, pdfAttachment, pickAttachments } from '../lib/attachmentPicker';
 import {
   type AttachmentProblem,
@@ -80,6 +80,7 @@ import {
   contextSuggestions,
   startSuggestions,
   type Suggestion,
+  withoutRepeats,
 } from '../lib/suggestions';
 
 export interface AssistantScreenProps {
@@ -303,6 +304,7 @@ function StartState({
   onAsk: (question: string, via: 'suggestion' | 'context') => void;
 }) {
   const firstName = userName?.split(/\s+/)[0] ?? null;
+  const general = withoutRepeats(suggestions, pageSuggestions);
   return (
     <Animated.View entering={FadeIn.duration(220)} className="gap-5 px-5 pb-6">
       <View className="items-center gap-1 pt-1">
@@ -324,15 +326,17 @@ function StartState({
           />
         </View>
       ) : null}
-      <View className="gap-2">
-        <Text variant="label" tone="muted" className="px-1">
-          {I18n.t('assistant.try_asking')}
-        </Text>
-        <QuestionList
-          suggestions={suggestions}
-          onPress={(question) => onAsk(question, 'suggestion')}
-        />
-      </View>
+      {general.length ? (
+        <View className="gap-2">
+          <Text variant="label" tone="muted" className="px-1">
+            {I18n.t('assistant.try_asking')}
+          </Text>
+          <QuestionList
+            suggestions={general}
+            onPress={(question) => onAsk(question, 'suggestion')}
+          />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -681,8 +685,14 @@ function Composer({
       </GlassSurface>
       <PdfPasswordSheet
         pdf={locked}
-        onClose={() => setLocked(null)}
+        onClose={() => {
+          // The picker's copy of the locked PDF: closed without opening it.
+          if (locked) discardCacheFile(locked.uri);
+          setLocked(null);
+        }}
         onResult={(pdf, result) => {
+          // Opened (an open copy is attached) or refused: its locked copy goes.
+          discardCacheFile(pdf.uri);
           setLocked(null);
           if (result.status === 'unlocked') {
             add([pdfAttachment(pdf.name, result.uri, result.size)]);

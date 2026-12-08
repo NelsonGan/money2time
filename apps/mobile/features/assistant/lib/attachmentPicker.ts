@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { withReportedOverlay } from '~/services/overlayPresence';
 import { newId } from '~/utils/id';
 
+import { discardAttachment, discardCacheFile } from './attachmentFiles';
 import {
   type AttachmentProblem,
   type ChatAttachment,
@@ -55,6 +56,8 @@ async function shrinkPhoto(
   }
   const image = await context.renderAsync();
   const out = await image.saveAsync({ compress: IMAGE_COMPRESS, format: SaveFormat.JPEG });
+  // The picker's full-size copy is not needed once the shrunk one exists.
+  if (out.uri !== uri) discardCacheFile(uri);
   return {
     id: newId(),
     kind: 'image',
@@ -95,6 +98,8 @@ async function pickPhotos(
     try {
       attachments.push(await shrinkPhoto(asset.uri, name, asset));
     } catch {
+      attachments.forEach(discardAttachment);
+      assets.forEach((other) => discardCacheFile(other.uri));
       return { status: 'problem', problem: 'unreadable', name };
     }
   }
@@ -113,6 +118,9 @@ async function pickFile(): Promise<PickAttachmentsResult> {
   if (!asset) return { status: 'cancelled' };
   const name = asset.name?.trim() || 'File';
   const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(name);
+  // The picker's copy goes unless it is the attachment itself or the locked
+  // PDF still to be opened (the screen discards that one).
+  let keepCopy = false;
   try {
     if (!pdf) return { status: 'picked', attachments: [await shrinkPhoto(asset.uri, name)] };
     const file = new File(asset.uri);
@@ -127,12 +135,16 @@ async function pickFile(): Promise<PickAttachmentsResult> {
         return { status: 'picked', attachments: [pdfAttachment(name, open.uri, open.size)] };
       }
       if (open.status === 'problem') return { status: 'problem', problem: open.problem, name };
+      keepCopy = true;
       return { status: 'locked', name, uri: asset.uri };
     }
     if (problem) return { status: 'problem', problem, name };
+    keepCopy = true;
     return { status: 'picked', attachments: [pdfAttachment(name, asset.uri, size)] };
   } catch {
     return { status: 'problem', problem: 'unreadable', name };
+  } finally {
+    if (!keepCopy) discardCacheFile(asset.uri);
   }
 }
 

@@ -65,6 +65,20 @@ export function startSuggestions(data: AssistantData): Suggestion[] {
   return out.slice(0, 5);
 }
 
+/**
+ * The general questions not already offered by the page (Calendar's page
+ * questions are the same as the general ones for this month), so the start
+ * screen never lists one question twice.
+ */
+export function withoutRepeats(
+  suggestions: readonly Suggestion[],
+  shown: readonly Suggestion[],
+): Suggestion[] {
+  const key = (question: string) => question.trim().replace(/\s+/g, ' ').toLowerCase();
+  const seen = new Set(shown.map((item) => key(item.question)));
+  return suggestions.filter((item) => !seen.has(key(item.question)));
+}
+
 /** Questions about the page the assistant was opened from. */
 export function contextSuggestions(context: AssistantEntryContext | null): Suggestion[] {
   if (!context) return [];
