@@ -14,7 +14,10 @@ export interface AssistantPage {
   questions: string[];
 }
 
-const pages = new Map<string, AssistantPage>();
+// Per tab, every mounted page that tells it, latest last: the same page can be
+// mounted twice (Accounts as a tab and as an account's detail, Recurring as a
+// tab and in Settings), and the one closing must not erase the other's.
+const pages = new Map<string, AssistantPage[]>();
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -33,21 +36,26 @@ function subscribe(listener: () => void) {
 export function useAssistantPage(tab: string, page: AssistantPage | null) {
   useEffect(() => {
     if (!page) return;
-    pages.set(tab, page);
+    pages.set(tab, [...(pages.get(tab) ?? []), page]);
     emit();
     return () => {
-      if (pages.get(tab) !== page) return;
-      pages.delete(tab);
+      const rest = (pages.get(tab) ?? []).filter((item) => item !== page);
+      if (rest.length) pages.set(tab, rest);
+      else pages.delete(tab);
       emit();
     };
   }, [page, tab]);
+}
+
+function latestPage(tab: string): AssistantPage | null {
+  return pages.get(tab)?.at(-1) ?? null;
 }
 
 /** What `tab` says it shows, or null. */
 export function useAssistantPageFor(tab: string): AssistantPage | null {
   return useSyncExternalStore(
     subscribe,
-    () => pages.get(tab) ?? null,
-    () => pages.get(tab) ?? null,
+    () => latestPage(tab),
+    () => latestPage(tab),
   );
 }

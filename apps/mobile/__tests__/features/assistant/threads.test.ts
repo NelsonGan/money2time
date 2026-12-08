@@ -5,6 +5,7 @@ import { AssistantConversation } from '~/features/assistant/agent/loop';
 import type { StepTransport } from '~/features/assistant/agent/protocol';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import {
+  chatGroupOf,
   MAX_THREADS,
   parseIndex,
   type ThreadSummary,
@@ -69,5 +70,18 @@ describe('a kept conversation', () => {
     // The earlier question and its tool result went along with the new one.
     expect(sent).toHaveLength(5);
     expect(JSON.stringify(sent)).toContain('Where did my money go?');
+  });
+});
+
+describe('chatGroupOf', () => {
+  const now = new Date(2026, 11, 8, 13, 0);
+  const at = (month: number, day: number, hour = 9) => new Date(2026, month, day, hour).getTime();
+
+  it('groups chats under the headings ChatGPT uses', () => {
+    expect(chatGroupOf(at(11, 8, 0), now)).toBe('today');
+    expect(chatGroupOf(at(11, 7, 23), now)).toBe('yesterday');
+    expect(chatGroupOf(at(11, 2), now)).toBe('week');
+    expect(chatGroupOf(at(10, 12), now)).toBe('month');
+    expect(chatGroupOf(at(9, 20), now)).toBe('2026-10');
   });
 });

@@ -522,7 +522,7 @@ export function RecurringScreen({
   // What the page shows, for the floating Assistant button's questions.
   const assistantPage = useMemo<AssistantPage | null>(
     () =>
-      isAssistantAvailable() && rows.length > 0
+      isAssistantAvailable()
         ? {
             context: {
               source: 'recurring',
@@ -530,10 +530,14 @@ export function RecurringScreen({
               label: String(I18n.t('recurring.title')),
               detail: recurringDetail || undefined,
             },
-            questions: [
-              String(I18n.t('assistant.context.recurring_hours')),
-              String(I18n.t('assistant.context.recurring_total')),
-            ],
+            // No rules yet: nothing to ask about, so the sheet keeps only its box.
+            questions:
+              rows.length > 0
+                ? [
+                    String(I18n.t('assistant.context.recurring_hours')),
+                    String(I18n.t('assistant.context.recurring_total')),
+                  ]
+                : [],
           }
         : null,
     [recurringDetail, rows.length],

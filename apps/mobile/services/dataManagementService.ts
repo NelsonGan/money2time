@@ -4,6 +4,7 @@ import * as Sharing from 'expo-sharing';
 
 import { oneLinkPerEntry } from '~/features/albums/lib/albumLines';
 import { forgetAssistantChat } from '~/features/assistant/lib/savedChat';
+import { deleteAllThreads } from '~/features/assistant/lib/threads';
 import {
   inLedgersSql,
   isLedgerScoped,
@@ -844,6 +845,8 @@ export function applyBackupData(
     options.beforeCommit?.();
     sqlite.execSync('COMMIT');
     resetAutomationCaptureData(currentAppUserId);
+    // The kept chats talk about the data the restore just replaced.
+    deleteAllThreads();
 
     // Restore user-uploaded assets (custom logos, …) outside the DB transaction.
     let failedPhotos = 0;

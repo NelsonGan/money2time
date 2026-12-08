@@ -48,8 +48,9 @@ export interface ParsedAnswer {
 
 // The language, then anything else on the fence's line: the model sometimes
 // writes stray characters after it (```followups">), which must not leave the
-// block on screen as text.
-const FENCE = /```([a-zA-Z_-]*)([^\n]*)\n([\s\S]*?)(?:```|$)/g;
+// block on screen as text. Only stray symbols or JSON, though: prose after an
+// inline ```code``` ("``` is the total") is not a fence opening.
+const FENCE = /```([a-zA-Z_-]*)([^\S\n]*(?:[^\w\s`][^\n`]*)?)\n([\s\S]*?)(?:```|$)/g;
 const UNITS: StatUnit[] = ['money', 'hours', 'count', 'percent'];
 
 /**

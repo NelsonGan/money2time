@@ -76,6 +76,7 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
     onAsk({ ...page.context, questions: page.questions }, question?.trim() || undefined);
   };
   const canSend = draft.trim().length > 0;
+  const questions = page.questions.filter(Boolean).slice(0, 3);
 
   return (
     <>
@@ -112,7 +113,7 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
         visible={open}
         onClose={() => setOpen(false)}
         avoidKeyboard
-        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        style={{ paddingBottom: insets.bottom + 12 }}
       >
         <View className="gap-4 px-5 pt-1">
           <View className="flex-row items-center gap-2">
@@ -137,14 +138,13 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
             </Pressable>
           </View>
           <PageQuote context={page.context} />
-          <View className="items-start gap-2">
-            {page.questions
-              .filter(Boolean)
-              .slice(0, 3)
-              .map((question) => (
+          {questions.length ? (
+            <View className="items-start gap-2">
+              {questions.map((question) => (
                 <QuestionPill key={question} question={question} onPress={() => ask(question)} />
               ))}
-          </View>
+            </View>
+          ) : null}
           <View
             className="flex-row items-end gap-2 rounded-[22px] border bg-card py-1.5 pl-4 pr-1.5"
             style={{ borderColor: withColorAlpha(colors.border, 0.7) }}

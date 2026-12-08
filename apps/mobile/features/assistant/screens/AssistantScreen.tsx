@@ -698,8 +698,9 @@ export function AssistantScreen({
     if (!askedAt || pickedAt.current === askedAt) return;
     if (threadId) {
       pickedAt.current = askedAt;
-      if (openThread(threadId)) {
-        void trackEvent(AnalyticsEvents.ASSISTANT_CHAT_REOPENED, {});
+      const questions = openThread(threadId);
+      if (questions !== null) {
+        void trackEvent(AnalyticsEvents.ASSISTANT_CHAT_REOPENED, { questions });
       }
     } else if (newChatRequested) {
       pickedAt.current = askedAt;
@@ -783,7 +784,8 @@ export function AssistantScreen({
   );
 
   const keyboard = useReanimatedKeyboardAnimation();
-  const restPad = Math.max(insets.bottom, 12);
+  // Clear of the home indicator with room to breathe, as in Claude and ChatGPT.
+  const restPad = insets.bottom + 12;
   const inputPad = useAnimatedStyle(() => ({
     paddingBottom: Math.max(restPad, -keyboard.height.value + 10),
   }));

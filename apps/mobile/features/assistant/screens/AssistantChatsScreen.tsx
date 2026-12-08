@@ -1,13 +1,15 @@
-import { Settings2, SquarePen, Trash2 } from 'lucide-react-native';
-import { useMemo, useSyncExternalStore } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Search, Settings2, SquarePen, X } from 'lucide-react-native';
+import { useMemo, useState, useSyncExternalStore } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '~/components/feedback/Mascot';
 import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { HeaderIconButton, SettingsHeader, SettingsPageLayout } from '~/components/ui/settings';
+import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
 import { useApp } from '~/context/AppContext';
+import { monthKeyLabel } from '~/features/budget/lib/format';
 import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
 import { useSignedIn } from '~/features/cloudSync/components/SignInGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -15,10 +17,17 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
+import { FONT } from '~/utils/fonts';
 
 import { formatDayKey } from '../components/format';
 import { currentAssistantThreadId } from '../lib/savedChat';
-import { deleteThread, listThreads, subscribeThreads, type ThreadSummary } from '../lib/threads';
+import {
+  chatGroupOf,
+  deleteThread,
+  listThreads,
+  subscribeThreads,
+  type ThreadSummary,
+} from '../lib/threads';
 
 interface AssistantChatsScreenProps {
   onBack: () => void;
@@ -27,30 +36,23 @@ interface AssistantChatsScreenProps {
   onOpenSettings: () => void;
 }
 
-type DayGroup = 'today' | 'yesterday' | 'earlier';
-
 function dayKey(at: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 }
 
-function groupOf(at: number, now: Date): DayGroup {
-  const day = dayKey(new Date(at));
-  if (day === dayKey(now)) return 'today';
-  const yesterday = new Date(now);
-  yesterday.setDate(now.getDate() - 1);
-  return day === dayKey(yesterday) ? 'yesterday' : 'earlier';
-}
-
-/** The time for today's and yesterday's chats, the date for older ones. */
-function whenLabel(at: number, group: DayGroup, locale: string): string {
+/** The time for today's chats, the weekday this week, the date before that. */
+function whenLabel(at: number, group: string, locale: string): string {
   const date = new Date(at);
-  if (group !== 'earlier') {
-    try {
+  try {
+    if (group === 'today') {
       return date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
-    } catch {
-      return date.toLocaleTimeString();
     }
+    if (group === 'yesterday' || group === 'week') {
+      return date.toLocaleDateString(locale, { weekday: 'short' });
+    }
+  } catch {
+    // An unknown locale: fall through to the plain date.
   }
   return formatDayKey(dayKey(date));
 }
@@ -75,8 +77,10 @@ function listVersion() {
 }
 
 /**
- * Assistant › Chats: the chats kept on this phone, newest first and grouped
- * by day, to open again or delete. The gear opens the Assistant's settings.
+ * Assistant › Chats, laid out like ChatGPT's history: a search field, New
+ * chat, then plain one-line rows newest first under day headings. Tap a row
+ * to carry on with it; long-press it to delete it. The gear opens the
+ * Assistant's settings.
  */
 export function AssistantChatsScreen({
   onBack,
@@ -90,18 +94,36 @@ export function AssistantChatsScreen({
   const threads = useThreads();
   const currentId = currentAssistantThreadId();
   const locale = settings.locale ?? I18n.locale ?? 'en';
+  const [query, setQuery] = useState('');
 
   const groups = useMemo(() => {
     const now = new Date();
-    const out: { group: DayGroup; items: ThreadSummary[] }[] = [];
+    const needle = query.trim().toLocaleLowerCase();
+    const out: { group: string; items: ThreadSummary[] }[] = [];
     for (const thread of threads) {
-      const group = groupOf(thread.updatedAt, now);
+      if (needle && !thread.title.toLocaleLowerCase().includes(needle)) continue;
+      const group = chatGroupOf(thread.updatedAt, now);
       const last = out.at(-1);
       if (last?.group === group) last.items.push(thread);
       else out.push({ group, items: [thread] });
     }
     return out;
-  }, [threads]);
+  }, [query, threads]);
+
+  const groupTitle = (group: string): string => {
+    switch (group) {
+      case 'today':
+        return String(I18n.t('common.today'));
+      case 'yesterday':
+        return String(I18n.t('common.yesterday'));
+      case 'week':
+        return String(I18n.t('assistant.chats_week'));
+      case 'month':
+        return String(I18n.t('assistant.chats_month'));
+      default:
+        return monthKeyLabel(group, locale);
+    }
+  };
 
   const remove = (thread: ThreadSummary) => {
     void triggerHaptic('warning');
@@ -118,10 +140,9 @@ export function AssistantChatsScreen({
     ]);
   };
 
-  const groupTitle: Record<DayGroup, string> = {
-    today: String(I18n.t('common.today')),
-    yesterday: String(I18n.t('common.yesterday')),
-    earlier: String(I18n.t('assistant.chats_earlier')),
+  const newChat = () => {
+    void triggerHaptic('selection');
+    onNewChat();
   };
 
   return (
@@ -137,7 +158,51 @@ export function AssistantChatsScreen({
           />
         }
       />
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }}>
+      <ScrollView
+        className="flex-1"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+      >
+        {threads.length > 0 ? (
+          <View className="px-5 pb-1 pt-1">
+            <View style={[styles.search, { backgroundColor: withColorAlpha(colors.text, 0.05) }]}>
+              <Search size={17} color={colors.textMuted} />
+              <TextInput
+                {...REPLAY_PRIVATE}
+                value={query}
+                onChangeText={setQuery}
+                placeholder={I18n.t('assistant.chats_search')}
+                placeholderTextColor={colors.textMuted}
+                returnKeyType="search"
+                autoCorrect={false}
+                style={[SINGLE_LINE_TEXT_INPUT_STYLE, styles.searchInput, { color: colors.text }]}
+              />
+              {query.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('common.clear')}
+                  onPress={() => setQuery('')}
+                  hitSlop={8}
+                >
+                  <X size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={newChat}
+          className="mx-3 mt-2 flex-row items-center gap-3 rounded-2xl px-3 py-3 active:opacity-60"
+        >
+          <SquarePen size={20} color={colors.primary} />
+          <Text variant="bodyStrong" style={{ color: colors.primary }}>
+            {I18n.t('assistant.new_chat')}
+          </Text>
+        </Pressable>
+
         {threads.length === 0 ? (
           <View className="items-center gap-2 px-8 pt-16">
             <Mascot name="presenting" size={84} />
@@ -145,90 +210,79 @@ export function AssistantChatsScreen({
               {I18n.t('assistant.chats_empty')}
             </Text>
           </View>
+        ) : groups.length === 0 ? (
+          <Text variant="body" tone="muted" className="px-6 pt-6">
+            {I18n.t('assistant.chats_no_match')}
+          </Text>
         ) : (
-          <View className="gap-5 px-5 pt-2">
-            {groups.map(({ group, items }) => (
-              <View key={group} className="gap-2">
-                <Text variant="label" tone="muted" className="px-1">
-                  {groupTitle[group]}
-                </Text>
-                <View className="overflow-hidden rounded-2xl border border-border/45 bg-card">
-                  {items.map((thread, index) => (
-                    <View
-                      key={thread.id}
-                      className="flex-row items-center"
-                      style={
-                        index > 0
-                          ? {
-                              borderTopWidth: StyleSheet.hairlineWidth,
-                              borderTopColor: withColorAlpha(colors.border, 0.8),
-                            }
-                          : undefined
-                      }
+          groups.map(({ group, items }) => (
+            <View key={group} className="mt-4">
+              <Text variant="caption" tone="muted" className="px-6 pb-1 font-semibold">
+                {groupTitle(group)}
+              </Text>
+              {items.map((thread) => {
+                const current = thread.id === currentId;
+                return (
+                  <Pressable
+                    key={thread.id}
+                    accessibilityRole="button"
+                    accessibilityHint={I18n.t('assistant.chats_delete_hint')}
+                    accessibilityActions={[
+                      { name: 'delete', label: String(I18n.t('common.delete')) },
+                    ]}
+                    onAccessibilityAction={(event) => {
+                      if (event.nativeEvent.actionName === 'delete') remove(thread);
+                    }}
+                    onPress={() => {
+                      void triggerHaptic('selection');
+                      onOpenThread(thread.id);
+                    }}
+                    onLongPress={() => remove(thread)}
+                    delayLongPress={350}
+                    className="mx-3 flex-row items-center gap-3 rounded-2xl px-3 py-3 active:opacity-60"
+                    style={
+                      current ? { backgroundColor: withColorAlpha(colors.primary, 0.1) } : undefined
+                    }
+                  >
+                    <Text
+                      variant="body"
+                      numberOfLines={1}
+                      className="min-w-0 flex-1"
+                      {...REPLAY_PRIVATE}
                     >
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => {
-                          void triggerHaptic('selection');
-                          onOpenThread(thread.id);
-                        }}
-                        className="min-w-0 flex-1 flex-row items-center gap-2.5 py-3 pl-3.5 active:opacity-70"
-                      >
-                        {/* The open chat's dot; every row keeps its slot so titles line up. */}
-                        <View
-                          className="h-2 w-2 rounded-full"
-                          style={{
-                            backgroundColor:
-                              thread.id === currentId ? colors.primary : 'transparent',
-                          }}
-                        />
-                        <View className="min-w-0 flex-1 gap-0.5">
-                          <Text variant="body" numberOfLines={2} {...REPLAY_PRIVATE}>
-                            {thread.title}
-                          </Text>
-                          <Text variant="caption" tone="muted">
-                            {`${I18n.t(
-                              thread.questions === 1
-                                ? 'assistant.chats_questions_one'
-                                : 'assistant.chats_questions_other',
-                              { count: thread.questions },
-                            )} · ${whenLabel(thread.updatedAt, group, locale)}`}
-                          </Text>
-                        </View>
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('assistant.chats_delete_title')}
-                        onPress={() => remove(thread)}
-                        hitSlop={6}
-                        className="h-11 w-11 items-center justify-center active:opacity-60"
-                      >
-                        <Trash2 size={17} color={colors.textMuted} />
-                      </Pressable>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ))}
-          </View>
+                      {thread.title}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      tone="muted"
+                      style={{ fontFamily: FONT.regular, fontWeight: '400' }}
+                    >
+                      {whenLabel(thread.updatedAt, group, locale)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))
         )}
       </ScrollView>
-      <View className="px-5 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            void triggerHaptic('selection');
-            onNewChat();
-          }}
-          className="h-12 flex-row items-center justify-center gap-2 rounded-2xl active:opacity-70"
-          style={{ backgroundColor: withColorAlpha(colors.primary, 0.1) }}
-        >
-          <SquarePen size={17} color={colors.primary} />
-          <Text variant="bodyStrong" style={{ color: colors.primary }}>
-            {I18n.t('assistant.new_chat')}
-          </Text>
-        </Pressable>
-      </View>
     </SettingsPageLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  search: {
+    alignItems: 'center',
+    borderRadius: 14,
+    flexDirection: 'row',
+    gap: 10,
+    height: 44,
+    paddingHorizontal: 14,
+  },
+  searchInput: {
+    flex: 1,
+    height: '100%',
+    fontSize: 16,
+    fontFamily: FONT.regular,
+  },
+});

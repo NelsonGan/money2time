@@ -4053,7 +4053,9 @@ export function AccountsScreen({
   }, [accounts]);
 
   // What the page shows, for the floating Assistant button's questions.
-  const hasGoals = accounts.some((account) => account.type === 'goal' && !account.deletedAt);
+  const hasGoals = accounts.some(
+    (account) => account.type === 'goal' && !account.deletedAt && !isAccountArchived(account),
+  );
   const hasDebt = stackAccounts.some(
     (account) => account.type === 'credit' || account.type === 'loan',
   );
@@ -4062,21 +4064,22 @@ export function AccountsScreen({
       ? undefined
       : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`;
   const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (managementOnly || !isAssistantAvailable() || stackAccounts.length === 0) return null;
+    if (managementOnly || !isAssistantAvailable()) return null;
     const t = (key: string) => String(I18n.t(`assistant.context.${key}`));
+    // With no accounts yet there is nothing here to ask about: the sheet keeps
+    // only its box, rather than the tabs' general questions.
+    const hasAccounts = stackAccounts.length > 0;
     return {
       context: {
         source: 'accounts',
         description: 'The Accounts page: balances, net worth and savings goals.',
         label: String(I18n.t('accounts.title')),
         // Not quoted while the person keeps the figure hidden.
-        detail: netAssetsDetail,
+        detail: hasAccounts ? netAssetsDetail : undefined,
       },
-      questions: [
-        t('net_worth_change'),
-        ...(hasGoals ? [t('goals')] : []),
-        ...(hasDebt ? [t('owe')] : []),
-      ],
+      questions: hasAccounts
+        ? [t('net_worth_change'), ...(hasGoals ? [t('goals')] : []), ...(hasDebt ? [t('owe')] : [])]
+        : [],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [hasDebt, hasGoals, managementOnly, netAssetsDetail, stackAccounts.length, settings.locale]);

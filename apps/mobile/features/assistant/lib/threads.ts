@@ -52,6 +52,29 @@ const INDEX = 'index.json';
 
 // ── The list, as pure functions (tested) ─────────────────────────────────────
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function localDayKey(at: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+}
+
+/**
+ * Which heading a chat sits under, as ChatGPT groups its history: Today,
+ * Yesterday, Previous 7 days, Previous 30 days, then one heading per month.
+ */
+export function chatGroupOf(at: number, now: Date): string {
+  const day = localDayKey(new Date(at));
+  if (day === localDayKey(now)) return 'today';
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (day === localDayKey(yesterday)) return 'yesterday';
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (at >= startOfToday - 7 * DAY_MS) return 'week';
+  if (at >= startOfToday - 30 * DAY_MS) return 'month';
+  return day.slice(0, 7);
+}
+
 /** The list with `summary` first (newest first), at most MAX_THREADS long. */
 export function upsertSummary(
   list: readonly ThreadSummary[],
@@ -198,5 +221,17 @@ export function deleteAllThreads(key?: string) {
     [[], []],
   );
   gone.forEach((item) => deleteFile(item.id));
+  writeIndex(kept);
+}
+
+/** Deletes the kept chats about one ledger (any account's); the other ledgers keep theirs. */
+export function deleteLedgerThreads(ledgerId: string) {
+  forgetAssistantChat();
+  setCurrentAssistantThreadId(null);
+  const suffix = `:${ledgerId}`;
+  const list = readIndex();
+  const kept = list.filter((item) => !item.key.endsWith(suffix));
+  if (kept.length === list.length) return;
+  list.filter((item) => item.key.endsWith(suffix)).forEach((item) => deleteFile(item.id));
   writeIndex(kept);
 }

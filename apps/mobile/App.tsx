@@ -2969,8 +2969,21 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
   return (
     <AssistantChatsScreen
       onBack={() => navigation.goBack()}
-      onOpenThread={(threadId) => navigation.popTo('Assistant', { threadId, askedAt: Date.now() })}
-      onNewChat={() => navigation.popTo('Assistant', { newChat: true, askedAt: Date.now() })}
+      // `source: 'chats'` for Assistant Opened; there is no page to quote.
+      onOpenThread={(threadId) =>
+        navigation.popTo('Assistant', {
+          context: { source: 'chats' },
+          threadId,
+          askedAt: Date.now(),
+        })
+      }
+      onNewChat={() =>
+        navigation.popTo('Assistant', {
+          context: { source: 'chats' },
+          newChat: true,
+          askedAt: Date.now(),
+        })
+      }
       onOpenSettings={() => navigation.navigate('AssistantSettings')}
     />
   );

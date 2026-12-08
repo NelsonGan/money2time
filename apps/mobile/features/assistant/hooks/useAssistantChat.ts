@@ -326,11 +326,18 @@ export function useAssistantChat(
     setTurns([]);
   }, []);
 
-  /** Opens a chat kept in Chats, to read it or carry on with it. */
+  /**
+   * Opens a chat kept in Chats, to read it or carry on with it. Returns how
+   * many questions it holds, or null when it cannot be opened. The chat open
+   * now is left as it is (a question may still be running in it).
+   */
   const openThread = useCallback(
-    (id: string): boolean => {
+    (id: string): number | null => {
+      if (turnsRef.current.length && conversationRef.current?.id === id) {
+        return turnsRef.current.length;
+      }
       const thread = loadThread(id);
-      if (!thread || thread.key !== key) return false;
+      if (!thread || thread.key !== key) return null;
       abortRef.current?.abort();
       busyRef.current = false;
       conversationRef.current = new AssistantConversation(
@@ -342,8 +349,9 @@ export function useAssistantChat(
       contextSentRef.current = false;
       createdAtRef.current = thread.createdAt;
       savedRef.current = true;
-      setTurns(thread.turns.filter((turn) => turn.status !== 'running'));
-      return true;
+      const kept = thread.turns.filter((turn) => turn.status !== 'running');
+      setTurns(kept);
+      return kept.length;
     },
     [appUserId, getData, key, sessionToken],
   );

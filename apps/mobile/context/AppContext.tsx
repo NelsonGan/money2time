@@ -88,7 +88,7 @@ import {
   writeGroup,
 } from '~/features/albums/services/albumGroupWrites';
 import { forgetAssistantChat } from '~/features/assistant/lib/savedChat';
-import { deleteAllThreads } from '~/features/assistant/lib/threads';
+import { deleteAllThreads, deleteLedgerThreads } from '~/features/assistant/lib/threads';
 import { parsePaymentAlertPrefs, serializePaymentAlertPrefs } from '~/features/autoLog/lib/prefs';
 import { persistAutoLogTransaction } from '~/features/autoLog/persistTransaction';
 import { budgetRateToFreeze, storedBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
@@ -1865,9 +1865,9 @@ function purgeAllData() {
 
 /** Replaces the open ledger's data only; the other ledgers keep theirs. */
 function purgeDataForImport() {
-  // The assistant's chats talk about the data being replaced.
+  // The assistant's chats about this ledger talk about the data being replaced.
   forgetAssistantChat();
-  deleteAllThreads();
+  deleteLedgerThreads(getActiveLedgerId());
   const db = getDb();
   const sqlite = getSQLite();
   const ledgerId = getActiveLedgerId();
@@ -1916,7 +1916,7 @@ function purgeOpenLedgerData() {
 /** Clears the open ledger's transactions only. */
 function purgeTransactionsOnly() {
   forgetAssistantChat();
-  deleteAllThreads();
+  deleteLedgerThreads(getActiveLedgerId());
   const db = getDb();
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   // Capture links cannot survive deletion of the entire ledger.

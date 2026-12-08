@@ -83,7 +83,7 @@ import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
-import { BudgetPagerView } from '~/features/budget/screens';
+import { type BudgetMonthWhen, BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
   type AssetHistoryAccountOverrides,
@@ -2708,6 +2708,8 @@ export function InsightsScreen({
   // Budget is a month pager shown in place of the period pager, so the header
   // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
+  // Past, current or future: what the Assistant's budget questions can ask.
+  const [monthPagerWhen, setMonthPagerWhen] = useState<BudgetMonthWhen>('current');
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
     atStart: false,
@@ -4337,7 +4339,13 @@ export function InsightsScreen({
           label: page,
           period: label || undefined,
         },
-        questions: [t('budget_per_day'), t('budget_over')],
+        // What is left to spend, or what may go over, only while the budget runs.
+        questions:
+          monthPagerWhen === 'past'
+            ? [t('what_changed', { period: label || page })]
+            : monthPagerWhen === 'future'
+              ? [t('budget_over')]
+              : [t('budget_per_day'), t('budget_over')],
       };
     }
     const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
@@ -4393,6 +4401,7 @@ export function InsightsScreen({
     displaySelectedInsightType,
     getCachedPageData,
     monthPagerLabel,
+    monthPagerWhen,
     settings,
   ]);
   useAssistantPage('insights', assistantPage);
@@ -7182,6 +7191,7 @@ export function InsightsScreen({
                     onCreateCustomBudget={onCreateCustomBudget}
                     onOpenDrilldown={onOpenDrilldown}
                     onActiveMonthLabelChange={setMonthPagerLabel}
+                    onActiveMonthWhenChange={setMonthPagerWhen}
                     onEdgesChange={handleMonthPagerEdgesChange}
                   />
                 </TransactionsKeptBy>

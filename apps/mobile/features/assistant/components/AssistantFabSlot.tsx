@@ -14,6 +14,15 @@ import { ASSISTANT_FAB_SIZE, AssistantFab } from './AssistantFab';
 const FAB_BOTTOM_GAP = 12;
 const PAIR_GAP = 12;
 
+/**
+ * Extra room a page's scroll content needs at its end so the floating
+ * Assistant button never covers its last row (0 when the button is off).
+ */
+export function useAssistantFabInset(): number {
+  const prefs = useAssistantPrefs();
+  return prefs.floatingButton && isAssistantAvailable() ? ASSISTANT_FAB_SIZE + FAB_BOTTOM_GAP : 0;
+}
+
 interface AssistantFabSlotProps {
   /** The main page on screen. */
   tab: string;
