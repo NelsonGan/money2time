@@ -57,7 +57,7 @@ interface SavedChat {
 }
 
 export interface ChatOptions {
-  /** Start a new chat, not the one kept from a moment ago (opened from a page). */
+  /** Start a new chat, not the one kept from a moment ago (a question from a page). */
   fresh?: boolean;
 }
 

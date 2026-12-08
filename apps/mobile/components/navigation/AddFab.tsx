@@ -30,7 +30,9 @@ interface AddFabButtonProps {
 export const ADD_FAB_SIZE = 60;
 /** The flat + sits inside a primary disc, which reads smaller than bare clay. */
 const FLAT_FAB_SIZE = 56;
-const FAB_BOTTOM_GAP = 12;
+/** The + row's gap above the tab bar's clearance. */
+export const ADD_FAB_BOTTOM_GAP = 12;
+const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
 export const ADD_FAB_RIGHT_MARGIN = spacing.lg;
 const FAB_RIGHT_MARGIN = ADD_FAB_RIGHT_MARGIN;
 

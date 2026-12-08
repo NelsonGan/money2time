@@ -5113,6 +5113,7 @@ const it = {
     },
     open: 'Apri l’Assistente',
     chats: 'Chat',
+    page_placeholder: 'Chiedi di questa pagina',
     chats_empty: 'Ancora nessuna chat',
     chats_search: 'Cerca chat',
     chats_week: 'Ultimi 7 giorni',
@@ -5126,10 +5127,10 @@ const it = {
       section_chat: 'Chat',
       floating: 'Pulsante Assistente',
       floating_info:
-        'Un piccolo pulsante sulle pagine principali senza +, o l’ultima voce della barra laterale su iPad. Apre l’Assistente con domande su ciò che la pagina mostra.',
+        'Un piccolo pulsante in basso a sinistra in ogni pagina principale, o l’ultima voce della barra laterale su iPad. Apre domande su ciò che la pagina mostra.',
       new_chat: 'Le domande da una pagina aprono una nuova chat',
       new_chat_info:
-        'Aprire l’Assistente da una pagina, o fare una domanda da lì, avvia una nuova chat. Quella precedente resta in Chat.',
+        'Una domanda posta da una pagina apre una nuova chat. Quella precedente resta in Chat.',
       ask_next: 'Mostra «Chiedi poi»',
       ask_next_info:
         'Le domande suggerite sopra la casella della domanda sono aperte. Puoi comunque chiuderle lì.',

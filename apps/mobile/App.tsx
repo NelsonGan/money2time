@@ -77,12 +77,9 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
-import {
-  AssistantFabSlot,
-  useRailAssistant,
-} from '~/features/assistant/components/AssistantFabSlot';
-import { AssistantFabShownContext } from '~/features/assistant/lib/fabInset';
-import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { AssistantPageSheet } from '~/features/assistant/components/AssistantFab';
+import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
+import { AssistantFabRoomContext, useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
 import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
 import { AssistantSettingsScreen } from '~/features/assistant/screens/AssistantSettingsScreen';
@@ -268,6 +265,7 @@ import {
   markPromptHidden,
   markPromptVisible,
 } from '~/services/globalPromptCoordinator';
+import { triggerHaptic } from '~/services/haptics';
 import { subscribeOpenHourlyValueRequest } from '~/services/hourlyValueNavigation';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
 import { startMetaAppEvents } from '~/services/metaAppEvents';
@@ -1087,11 +1085,6 @@ function MainShellScreen({
       }),
     [navigation],
   );
-  const openAssistantFromPage = useCallback(
-    (context: AssistantEntryContext) =>
-      navigation.navigate('Assistant', { context, fromPage: true }),
-    [navigation],
-  );
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1338,22 +1331,23 @@ function MainShellScreen({
     activeTab === 'recurring' ||
     (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
-  // With the side rail (iPad, open iPhone Duo) the Assistant is an item in
-  // the rail, on every page. With the bottom bar its button floats over a
-  // page only where no + owns the corner, and not on Settings or Albums (whose
-  // button sits beside its Auto-add card).
+  // The Assistant button floats in the bottom-left corner of every main page,
+  // across from the +; Albums places its own beside its Auto-add card. With
+  // the side rail (iPad, open iPhone Duo) it is an item in the rail instead.
+  // Both open the same sheet about the page on screen.
   const sideRail = navPlacement === 'side';
-  const railAssistant = useRailAssistant(
-    activeTab,
-    openAssistantFromPage,
-    openAssistantFromSettings,
-  );
-  const showAssistantFab =
-    !sideRail &&
-    activeTab !== 'settings' &&
-    activeTab !== 'albums' &&
-    !showAddFab &&
-    !recurringOnScreen;
+  // Recurring pushed in Settings asks about Recurring, not Settings.
+  const assistantTab = recurringOnScreen ? 'recurring' : activeTab;
+  // The page keeps room at its end for the floating button, unless a + in the
+  // other corner already keeps room for that row.
+  const assistantFabNeedsRoom =
+    !sideRail && activeTab !== 'albums' && !showAddFab && !recurringOnScreen;
+  const assistantEnabled = useAssistantFabEnabled();
+  const [railAssistantOpen, setRailAssistantOpen] = useState(false);
+  const openRailAssistant = useCallback(() => {
+    void triggerHaptic('selection');
+    setRailAssistantOpen(true);
+  }, []);
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1422,7 +1416,7 @@ function MainShellScreen({
   }, [activeTab, onVisibleScreenChange, settingsCurrentScreen]);
 
   return (
-    <AssistantFabShownContext.Provider value={showAssistantFab}>
+    <AssistantFabRoomContext.Provider value={assistantFabNeedsRoom}>
       <View className="flex-1 bg-background">
         {/* Margin, not padding, clears the rail: the tab slots are absolutely positioned. */}
         <View
@@ -1502,8 +1496,6 @@ function MainShellScreen({
                 onOpenCreateAlbum={openCreateAlbum}
                 onOpenCreateGroup={openCreateGroup}
                 onOpenAlbumDetail={openAlbumDetail}
-                // With the side rail the Assistant is in the rail, not beside Auto-add.
-                onOpenAssistant={sideRail ? undefined : openAssistantFromPage}
               />
             </MountedTab>
           ) : null}
@@ -1630,7 +1622,7 @@ function MainShellScreen({
               activeTab={activeTab}
               onTabChange={handleTabChange}
               onRailPillEnd={setRailPillEnd}
-              onOpenAssistant={sideRail ? railAssistant : undefined}
+              onOpenAssistant={sideRail && assistantEnabled ? openRailAssistant : undefined}
             />
             {showAddFab ? (
               <AddFab
@@ -1642,11 +1634,15 @@ function MainShellScreen({
                 accessibilityLabel={I18n.t('onboarding.bootstrap.add_transaction')}
               />
             ) : null}
-            {activeTab === 'calendar' && showCalendarTodayButton ? (
-              <TodayJumpFab onPress={requestCalendarGoToToday} />
-            ) : null}
-            {showAssistantFab ? (
-              <AssistantFabSlot tab={activeTab} onOpen={openAssistantFromPage} />
+            {activeTab !== 'albums' ? (
+              <AssistantFabSlot
+                tab={assistantTab}
+                besidePlus={(showAddFab && !sideRail) || recurringOnScreen}
+              >
+                {activeTab === 'calendar' && showCalendarTodayButton ? (
+                  <TodayJumpFab onPress={requestCalendarGoToToday} />
+                ) : null}
+              </AssistantFabSlot>
             ) : null}
           </>
         ) : null}
@@ -1667,6 +1663,14 @@ function MainShellScreen({
           selectedAccountId={defaultEntryAccountId}
           onSelectAccount={handleSelectDefaultAccount}
         />
+
+        {sideRail ? (
+          <AssistantPageSheet
+            tab={assistantTab}
+            visible={railAssistantOpen}
+            onClose={() => setRailAssistantOpen(false)}
+          />
+        ) : null}
 
         {voiceEnabled ? (
           <VoiceQuickAddOverlay
@@ -1691,7 +1695,7 @@ function MainShellScreen({
 
         {warmupQuickAdd ? <QuickAddWarmup /> : null}
       </View>
-    </AssistantFabShownContext.Provider>
+    </AssistantFabRoomContext.Provider>
   );
 }
 
@@ -2940,7 +2944,6 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       askedAt={route.params?.askedAt}
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
-      fromPage={route.params?.fromPage}
       onBack={() => navigation.goBack()}
       onOpenChats={() => navigation.navigate('AssistantChats')}
       onOpenSettings={() => navigation.navigate('AssistantSettings')}

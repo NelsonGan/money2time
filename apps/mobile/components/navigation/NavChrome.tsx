@@ -39,8 +39,9 @@ export interface TabNavProps {
    */
   onRailPillEnd?: (y: number) => void;
   /**
-   * Side rail only: opens the Assistant, shown as the pill's last item, under
-   * a divider (it is an action, not a page). Absent when the Assistant is off.
+   * Side rail only: opens the Assistant's sheet about the page on screen,
+   * shown as the pill's last item, under a divider (it is an action, not a
+   * page). Absent when the Assistant is off.
    */
   onOpenAssistant?: () => void;
 }

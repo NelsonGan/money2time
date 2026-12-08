@@ -5118,6 +5118,7 @@ const ms = {
     },
     open: 'Buka Pembantu',
     chats: 'Sembang',
+    page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada sembang',
     chats_search: 'Cari sembang',
     chats_week: '7 hari lepas',
@@ -5131,10 +5132,10 @@ const ms = {
       section_chat: 'Sembang',
       floating: 'Butang Pembantu',
       floating_info:
-        'Butang kecil pada halaman utama yang tiada +, atau item terakhir dalam bar tab sisi pada iPad. Ia membuka Pembantu dengan soalan tentang apa yang ditunjukkan halaman.',
+        'Butang kecil di bahagian kiri bawah setiap halaman utama, atau item terakhir dalam bar tab sisi pada iPad. Ia membuka soalan tentang apa yang ditunjukkan halaman.',
       new_chat: 'Soalan halaman mula sembang baharu',
       new_chat_info:
-        'Membuka Pembantu dari halaman, atau bertanya dari situ, memulakan sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
+        'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
       ask_next: 'Tunjukkan soalan Tanya seterusnya',
       ask_next_info:
         'Cadangan soalan seterusnya di atas kotak soalan dibuka. Anda masih boleh melipatnya di sana.',

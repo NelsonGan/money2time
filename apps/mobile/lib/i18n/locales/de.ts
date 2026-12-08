@@ -5152,6 +5152,7 @@ const de = {
     },
     open: 'Assistent öffnen',
     chats: 'Chats',
+    page_placeholder: 'Frag etwas zu dieser Seite',
     chats_empty: 'Noch keine Chats',
     chats_search: 'Chats durchsuchen',
     chats_week: 'Letzte 7 Tage',
@@ -5165,10 +5166,10 @@ const de = {
       section_chat: 'Chat',
       floating: 'Assistent-Taste',
       floating_info:
-        'Eine kleine Taste auf den Hauptseiten ohne + oder der letzte Eintrag in der seitlichen Tab-Leiste auf dem iPad. Sie öffnet den Assistenten mit Fragen zu dem, was die Seite zeigt.',
+        'Eine kleine Taste unten links auf jeder Hauptseite oder der letzte Eintrag in der seitlichen Tab-Leiste auf dem iPad. Sie öffnet Fragen zu dem, was die Seite zeigt.',
       new_chat: 'Fragen von Seiten starten einen neuen Chat',
       new_chat_info:
-        'Den Assistenten von einer Seite aus zu öffnen oder dort zu fragen, startet einen neuen Chat. Der vorige bleibt in Chats.',
+        'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
       ask_next: '„Als Nächstes fragen“ anzeigen',
       ask_next_info:
         'Vorgeschlagene nächste Fragen über dem Fragefeld sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',

@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 import { isAssistantAvailable } from '../services/assistantApi';
-import { useAssistantPrefs } from './prefs';
+import { useAssistantPrefs, useAssistantPrefsLoaded } from './prefs';
 
 /** The floating Assistant button's diameter. */
 export const ASSISTANT_FAB_SIZE = 50;
@@ -9,15 +9,22 @@ export const ASSISTANT_FAB_SIZE = 50;
 const CONTENT_GAP = 8;
 
 /**
- * Whether the tab shell shows the floating Assistant button over the page on
- * screen: not where a + owns the corner, nor on Settings or Albums.
+ * Whether the page on screen keeps room at its end for the floating Assistant
+ * button. Not where a + sits in the other corner (the page already keeps room
+ * for that row, which the button's row fits in), nor with the side rail (the
+ * Assistant is in the rail) or on Albums (it keeps its own).
  */
-export const AssistantFabShownContext = createContext(true);
+export const AssistantFabRoomContext = createContext(true);
 
-/** Whether the floating Assistant button is on at all (setting and service). */
+/**
+ * Whether the Assistant button (floating, or the side rail's item) is on: the
+ * service is set up and the person has not turned it off. Waits for the
+ * stored settings, so it does not flash on for someone who turned it off.
+ */
 export function useAssistantFabEnabled(): boolean {
   const prefs = useAssistantPrefs();
-  return prefs.floatingButton && isAssistantAvailable();
+  const loaded = useAssistantPrefsLoaded();
+  return loaded && prefs.floatingButton && isAssistantAvailable();
 }
 
 /**
@@ -28,6 +35,6 @@ export function useAssistantFabEnabled(): boolean {
  */
 export function useAssistantFabInset(): number {
   const enabled = useAssistantFabEnabled();
-  const shown = useContext(AssistantFabShownContext);
-  return shown && enabled ? ASSISTANT_FAB_SIZE + CONTENT_GAP : 0;
+  const needsRoom = useContext(AssistantFabRoomContext);
+  return needsRoom && enabled ? ASSISTANT_FAB_SIZE + CONTENT_GAP : 0;
 }
