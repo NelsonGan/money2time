@@ -4789,8 +4789,9 @@ const zhHant = {
       title: '助理設定',
       section_pages: '在頁面上',
       section_chat: '對話',
-      floating: '浮動助理按鈕',
-      floating_info: '沒有 + 的主頁面上的小按鈕，開啟助理並附上關於目前頁面內容的問題。',
+      floating: '助理按鈕',
+      floating_info:
+        '沒有 + 的主頁面上的小按鈕，在 iPad 上則是側邊分頁列的最後一項。開啟助理並附上關於目前頁面內容的問題。',
       new_chat: '頁面提問開啟新對話',
       new_chat_info: '從頁面開啟助理或從頁面提問，都會開始新對話，之前的對話保留在「對話」中。',
       ask_next: '顯示「接著問」問題',

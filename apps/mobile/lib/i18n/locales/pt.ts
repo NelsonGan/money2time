@@ -5118,9 +5118,9 @@ const pt = {
       title: 'Definições do Assistente',
       section_pages: 'Nas páginas',
       section_chat: 'Conversa',
-      floating: 'Botão flutuante do Assistente',
+      floating: 'Botão do Assistente',
       floating_info:
-        'Um botão pequeno nas páginas principais sem +. Abre o Assistente com perguntas sobre o que a página mostra.',
+        'Um botão pequeno nas páginas principais sem +, ou o último item da barra lateral no iPad. Abre o Assistente com perguntas sobre o que a página mostra.',
       new_chat: 'Perguntas de uma página abrem uma nova conversa',
       new_chat_info:
         'Abrir o Assistente a partir de uma página, ou perguntar a partir dela, inicia uma nova conversa. A anterior fica em Conversas.',

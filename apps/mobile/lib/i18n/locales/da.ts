@@ -5100,9 +5100,9 @@ const da = {
       title: 'Assistent-indstillinger',
       section_pages: 'På sider',
       section_chat: 'Chat',
-      floating: 'Svævende Assistent-knap',
+      floating: 'Assistent-knap',
       floating_info:
-        'En lille knap på hovedsiderne uden +. Den åbner Assistenten med spørgsmål om det, siden viser.',
+        'En lille knap på hovedsiderne uden +, eller det sidste punkt i sidebjælken på iPad. Den åbner Assistenten med spørgsmål om det, siden viser.',
       new_chat: 'Spørgsmål fra en side starter en ny chat',
       new_chat_info:
         'Når du åbner Assistenten fra en side eller spørger derfra, starter en ny chat. Den forrige bliver i Chats.',

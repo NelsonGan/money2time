@@ -5124,9 +5124,9 @@ const it = {
       title: 'Impostazioni Assistente',
       section_pages: 'Nelle pagine',
       section_chat: 'Chat',
-      floating: 'Pulsante Assistente fluttuante',
+      floating: 'Pulsante Assistente',
       floating_info:
-        'Un piccolo pulsante sulle pagine principali senza +. Apre l’Assistente con domande su ciò che la pagina mostra.',
+        'Un piccolo pulsante sulle pagine principali senza +, o l’ultima voce della barra laterale su iPad. Apre l’Assistente con domande su ciò che la pagina mostra.',
       new_chat: 'Le domande da una pagina aprono una nuova chat',
       new_chat_info:
         'Aprire l’Assistente da una pagina, o fare una domanda da lì, avvia una nuova chat. Quella precedente resta in Chat.',

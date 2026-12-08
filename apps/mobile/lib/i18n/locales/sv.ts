@@ -5096,9 +5096,9 @@ const sv = {
       title: 'Assistentinställningar',
       section_pages: 'På sidor',
       section_chat: 'Chatt',
-      floating: 'Flytande Assistent-knapp',
+      floating: 'Assistent-knapp',
       floating_info:
-        'En liten knapp på huvudsidorna utan +. Den öppnar Assistenten med frågor om det sidan visar.',
+        'En liten knapp på huvudsidorna utan +, eller det sista objektet i sidofältet på iPad. Den öppnar Assistenten med frågor om det sidan visar.',
       new_chat: 'Frågor från en sida startar en ny chatt',
       new_chat_info:
         'Att öppna Assistenten från en sida, eller fråga därifrån, startar en ny chatt. Den förra finns kvar i Chattar.',

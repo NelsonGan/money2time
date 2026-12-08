@@ -5094,9 +5094,9 @@ const nb = {
       title: 'Assistent-innstillinger',
       section_pages: 'På sider',
       section_chat: 'Chat',
-      floating: 'Flytende Assistent-knapp',
+      floating: 'Assistent-knapp',
       floating_info:
-        'En liten knapp på hovedsidene uten +. Den åpner Assistenten med spørsmål om det siden viser.',
+        'En liten knapp på hovedsidene uten +, eller det siste punktet i sidefeltet på iPad. Den åpner Assistenten med spørsmål om det siden viser.',
       new_chat: 'Spørsmål fra en side starter en ny chat',
       new_chat_info:
         'Å åpne Assistenten fra en side, eller spørre derfra, starter en ny chat. Den forrige blir værende i Chatter.',

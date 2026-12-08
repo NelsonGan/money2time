@@ -5101,9 +5101,9 @@ const tr = {
       title: 'Asistan ayarları',
       section_pages: 'Sayfalarda',
       section_chat: 'Sohbet',
-      floating: 'Kayan Asistan düğmesi',
+      floating: 'Asistan düğmesi',
       floating_info:
-        '+ olmayan ana sayfalarda küçük bir düğme. Asistanı sayfanın gösterdikleriyle ilgili sorularla açar.',
+        "+ olmayan ana sayfalarda küçük bir düğme ya da iPad'de yan sekme çubuğundaki son öğe. Asistanı sayfanın gösterdikleriyle ilgili sorularla açar.",
       new_chat: 'Sayfadan sorulanlar yeni sohbet başlatır',
       new_chat_info:
         "Asistanı bir sayfadan açmak ya da oradan soru sormak yeni bir sohbet başlatır. Önceki sohbet Sohbetler'de kalır.",

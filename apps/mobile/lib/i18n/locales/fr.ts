@@ -5159,9 +5159,9 @@ const fr = {
       title: 'Réglages de l’Assistant',
       section_pages: 'Sur les pages',
       section_chat: 'Discussion',
-      floating: 'Bouton flottant de l’Assistant',
+      floating: 'Bouton de l’Assistant',
       floating_info:
-        'Un petit bouton sur les pages principales sans +. Il ouvre l’Assistant avec des questions sur ce que la page affiche.',
+        'Un petit bouton sur les pages principales sans +, ou le dernier élément de la barre latérale sur iPad. Il ouvre l’Assistant avec des questions sur ce que la page affiche.',
       new_chat: 'Les questions d’une page ouvrent une nouvelle discussion',
       new_chat_info:
         'Ouvrir l’Assistant depuis une page, ou y poser une question, lance une nouvelle discussion. La précédente reste dans Discussions.',

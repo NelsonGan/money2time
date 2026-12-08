@@ -5163,9 +5163,9 @@ const de = {
       title: 'Assistent-Einstellungen',
       section_pages: 'Auf Seiten',
       section_chat: 'Chat',
-      floating: 'Schwebende Assistent-Taste',
+      floating: 'Assistent-Taste',
       floating_info:
-        'Eine kleine Taste auf den Hauptseiten ohne +. Sie öffnet den Assistenten mit Fragen zu dem, was die Seite zeigt.',
+        'Eine kleine Taste auf den Hauptseiten ohne + oder der letzte Eintrag in der seitlichen Tab-Leiste auf dem iPad. Sie öffnet den Assistenten mit Fragen zu dem, was die Seite zeigt.',
       new_chat: 'Fragen von Seiten starten einen neuen Chat',
       new_chat_info:
         'Den Assistenten von einer Seite aus zu öffnen oder dort zu fragen, startet einen neuen Chat. Der vorige bleibt in Chats.',

@@ -5112,9 +5112,9 @@ const id = {
       title: 'Pengaturan Asisten',
       section_pages: 'Di halaman',
       section_chat: 'Obrolan',
-      floating: 'Tombol Asisten mengambang',
+      floating: 'Tombol Asisten',
       floating_info:
-        'Tombol kecil di halaman utama yang tidak punya +. Membuka Asisten dengan pertanyaan tentang isi halaman.',
+        'Tombol kecil di halaman utama yang tidak punya +, atau item terakhir di bilah tab samping pada iPad. Membuka Asisten dengan pertanyaan tentang isi halaman.',
       new_chat: 'Pertanyaan halaman memulai obrolan baru',
       new_chat_info:
         'Membuka Asisten dari halaman, atau bertanya dari sana, memulai obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
