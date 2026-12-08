@@ -4876,6 +4876,9 @@ const ms = {
     ai_scope_income: 'Merekod pendapatan sahaja',
     ai_scope_both: 'Merekod perbelanjaan dan pendapatan',
     ai_get_unlimited: 'Dapatkan tanpa had dengan Pro',
+    ai_skip_duplicates: 'Langkau pendua',
+    ai_skip_duplicates_info:
+      'Sesetengah bank menghantar dua pemberitahuan untuk satu pembayaran, atau menghantar yang sama sekali lagi. Apabila ini dihidupkan, pembayaran direkodkan sekali dan pemberitahuan tambahan diabaikan; anda boleh membuat asal. Matikan jika anda kerap membayar jumlah yang sama di tempat yang sama dalam beberapa minit.',
     ai_done_title: 'Disusun untuk anda',
     ai_logged_count: '%{count} direkod',
     ai_ignored_count: '%{count} diabaikan',
@@ -4890,6 +4893,7 @@ const ms = {
     ai_reason_not_completed: 'Tidak selesai',
     ai_reason_own_transfer: 'Pindahan akaun sendiri',
     ai_reason_not_money: 'Bukan pembayaran',
+    ai_reason_duplicate: 'Sudah direkodkan',
     ai_banner_reviewing_one: 'Menyemak 1 pemberitahuan…',
     ai_banner_reviewing_other: 'Menyemak %{count} pemberitahuan…',
     ai_banner_done_one: '1 pemberitahuan disusun untuk anda',

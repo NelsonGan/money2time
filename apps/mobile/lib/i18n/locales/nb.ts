@@ -4846,6 +4846,9 @@ const nb = {
     ai_scope_income: 'Fører bare inntekter',
     ai_scope_both: 'Fører utgifter og inntekter',
     ai_get_unlimited: 'Få ubegrenset med Pro',
+    ai_skip_duplicates: 'Hopp over duplikater',
+    ai_skip_duplicates_info:
+      'Noen banker sender to varsler for én betaling, eller sender det samme på nytt. Når dette er på, loggføres betalingen én gang og det ekstra varselet ignoreres, noe du kan angre. Slå det av hvis du ofte betaler samme beløp på samme sted med få minutters mellomrom.',
     ai_done_title: 'Sortert for deg',
     ai_logged_count: '%{count} registrert',
     ai_ignored_count: '%{count} ignorert',
@@ -4860,6 +4863,7 @@ const nb = {
     ai_reason_not_completed: 'Ikke fullført',
     ai_reason_own_transfer: 'Overføring mellom egne kontoer',
     ai_reason_not_money: 'Ikke en betaling',
+    ai_reason_duplicate: 'Allerede loggført',
     ai_banner_reviewing_one: 'Går gjennom 1 varsel…',
     ai_banner_reviewing_other: 'Går gjennom %{count} varsler…',
     ai_banner_done_one: '1 varsel sortert for deg',

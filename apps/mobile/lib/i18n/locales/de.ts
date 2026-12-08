@@ -4910,6 +4910,9 @@ const de = {
     ai_scope_income: 'Erfasst nur Einnahmen',
     ai_scope_both: 'Erfasst Ausgaben und Einnahmen',
     ai_get_unlimited: 'Mit Pro unbegrenzt nutzen',
+    ai_skip_duplicates: 'Duplikate überspringen',
+    ai_skip_duplicates_info:
+      'Manche Banken senden für eine Zahlung zwei Benachrichtigungen oder dieselbe noch einmal. Ist dies aktiviert, wird die Zahlung einmal erfasst und die zusätzliche Benachrichtigung ignoriert; das kannst du rückgängig machen. Schalte es aus, wenn du oft denselben Betrag am selben Ort im Abstand weniger Minuten zahlst.',
     ai_done_title: 'Für dich sortiert',
     ai_logged_count: '%{count} erfasst',
     ai_ignored_count: '%{count} ignoriert',
@@ -4924,6 +4927,7 @@ const de = {
     ai_reason_not_completed: 'Nicht abgeschlossen',
     ai_reason_own_transfer: 'Eigene Überweisung',
     ai_reason_not_money: 'Keine Zahlung',
+    ai_reason_duplicate: 'Bereits erfasst',
     ai_banner_reviewing_one: '1 Benachrichtigung wird geprüft…',
     ai_banner_reviewing_other: '%{count} Benachrichtigungen werden geprüft…',
     ai_banner_done_one: '1 Benachrichtigung für dich sortiert',

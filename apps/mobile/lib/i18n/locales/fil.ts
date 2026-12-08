@@ -4911,6 +4911,9 @@ const fil = {
     ai_scope_income: 'Kita lang ang itinatala',
     ai_scope_both: 'Itinatala ang gastos at kita',
     ai_get_unlimited: 'Walang limitasyon gamit ang Pro',
+    ai_skip_duplicates: 'Laktawan ang mga duplicate',
+    ai_skip_duplicates_info:
+      'May mga bangkong nagpapadala ng dalawang notification para sa isang bayad, o ipinapadala ulit ang pareho. Kapag naka-on ito, isang beses lang itatala ang bayad at hindi papansinin ang sobrang notification; puwede mo itong i-undo. I-off ito kung madalas kang magbayad ng parehong halaga sa parehong lugar nang ilang minuto lang ang pagitan.',
     ai_done_title: 'Naayos na para sa iyo',
     ai_logged_count: '%{count} na-log',
     ai_ignored_count: '%{count} hindi pinansin',
@@ -4925,6 +4928,7 @@ const fil = {
     ai_reason_not_completed: 'Hindi natuloy',
     ai_reason_own_transfer: 'Sariling transfer',
     ai_reason_not_money: 'Hindi bayad',
+    ai_reason_duplicate: 'Naitala na',
     ai_banner_reviewing_one: 'Nire-review ang 1 notification…',
     ai_banner_reviewing_other: 'Nire-review ang %{count} notification…',
     ai_banner_done_one: '1 notification ang naayos para sa iyo',

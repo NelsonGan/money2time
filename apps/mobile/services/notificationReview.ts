@@ -1,6 +1,11 @@
 import type { CreateTransactionMeta } from '~/context/AppContext';
 import { isPayableAccount } from '~/features/autoLog/lib/binding';
 import { resolveAlertCategory } from '~/features/autoLog/lib/categorize';
+import {
+  findLoggedNotificationTwin,
+  NOTIFICATION_REPOST_WINDOW,
+  type NotificationLogRef,
+} from '~/features/autoLog/lib/dedupe';
 import { findAlertSource } from '~/features/autoLog/lib/prefs';
 import { matchCategoryByKeywords } from '~/features/transactions/utils/categoryKeywords';
 import { getActiveLedgerId } from '~/lib/db/ledgerScope';
@@ -137,7 +142,11 @@ export function resolveNotificationReviews(
         result.completed++;
         continue;
       }
-      if (stored?.status === 'ignored' || stored?.status === 'dismissed') {
+      if (
+        stored?.status === 'ignored' ||
+        stored?.status === 'dismissed' ||
+        stored?.status === 'duplicate'
+      ) {
         await recordNotificationScan(deps.appUserId, { ...entry, result: 'none' }, deps.generation);
         result.completed++;
         continue;
@@ -256,6 +265,36 @@ export interface NotificationAiApplySummary {
   ignored: number;
   /** Left for the user: AI was unsure, or the type is not set to log automatically. */
   kept: number;
+  /** Not logged: the payment was already logged from another notification. */
+  duplicates: number;
+}
+
+/**
+ * Payments already logged from notifications (or another automation) around
+ * `capturedAt`, as their transactions now read: an edited amount counts, a
+ * deleted one is gone.
+ */
+function loggedNotificationsNear(capturedAt: string): NotificationLogRef[] {
+  const since = new Date(Date.parse(capturedAt) - NOTIFICATION_REPOST_WINDOW).toISOString();
+  return paymentAlertCapturesRepository.listSince(since).flatMap((capture) => {
+    if (capture.status !== 'logged' || !capture.transactionId) return [];
+    const saved = transactionsRepository.getById(capture.transactionId);
+    if (!saved?.accountId || (saved.type !== 'expense' && saved.type !== 'income')) return [];
+    return [
+      {
+        captureId: capture.id,
+        sourceKey: capture.sourceKey,
+        sourceLabel: capture.sourceLabel,
+        capturedAt: capture.capturedAt,
+        dedupeKey: capture.dedupeKey,
+        type: saved.type,
+        amount: saved.amount,
+        currency: saved.currency,
+        accountId: saved.accountId,
+        note: saved.note,
+      },
+    ];
+  });
 }
 
 /** The local amount candidate matching AI's amount; AI may only pick, never invent, money. */
@@ -283,13 +322,24 @@ export function applyNotificationAiResults(
   now: () => Date = () => new Date(),
 ): Promise<NotificationAiApplySummary> {
   const work = decisions.then(async () => {
-    const summary: NotificationAiApplySummary = { expense: 0, income: 0, ignored: 0, kept: 0 };
+    const summary: NotificationAiApplySummary = {
+      expense: 0,
+      income: 0,
+      ignored: 0,
+      kept: 0,
+      duplicates: 0,
+    };
     const isCurrent = () =>
       deps.getCurrent().appUserId === deps.appUserId &&
       getNotificationScanHistoryGeneration(deps.appUserId) === deps.generation;
     if (!isCurrent()) return summary;
     const rows = await readNotificationScanHistory(deps.appUserId);
-    for (const result of results) {
+    // Oldest first, so of two alerts for one payment the first is the one logged.
+    const capturedAt = new Map(rows.map((row) => [row.id, Date.parse(row.capturedAt)]));
+    const ordered = [...results].sort(
+      (a, b) => (capturedAt.get(a.id) ?? 0) - (capturedAt.get(b.id) ?? 0),
+    );
+    for (const result of ordered) {
       if (!isCurrent()) break;
       const entry = rows.find((row) => row.id === result.id && row.result === 'pending');
       if (!entry || entry.ai) continue;
@@ -385,6 +435,47 @@ export function applyNotificationAiResults(
         named?.id ??
         suggestNotificationCategory(entry, type, live.categories, live.quickEntryPrefs);
       const note = result.note?.trim() || notificationNote(entry);
+      const twin =
+        live.paymentAlertPrefs?.aiReview.skipDuplicates === false
+          ? null
+          : findLoggedNotificationTwin(
+              {
+                captureId: entry.id,
+                sourceKey: stored.sourceKey,
+                sourceLabel: stored.sourceLabel ?? entry.sourceLabel,
+                capturedAt: entry.capturedAt,
+                dedupeKey: stored.dedupeKey,
+                type,
+                amount: amount.amount,
+                currency: amount.currency,
+                accountId: account.id,
+                note,
+              },
+              loggedNotificationsNear(entry.capturedAt),
+            );
+      if (twin) {
+        // Shown under "Sorted for you" as a duplicate; Undo brings it back to review.
+        paymentAlertCapturesRepository.update(entry.id, {
+          status: 'duplicate',
+          reason: 'duplicate',
+          duplicateOf: twin.captureId,
+          title: null,
+          body: null,
+        });
+        await recordNotificationScan(
+          deps.appUserId,
+          {
+            ...entry,
+            result: 'none',
+            selectedAmount: amount,
+            accountId: account.id,
+            ai: { decision: 'ignore', reason: 'duplicate', applied: true, seen: false, reviewedAt },
+          },
+          deps.generation,
+        );
+        summary.duplicates++;
+        continue;
+      }
       const transactionId = live.createTransaction(
         {
           type,
@@ -456,6 +547,7 @@ export function undoNotificationAiReview(
       status: 'pending',
       reason: 'mode_review',
       transactionId: null,
+      duplicateOf: null,
     });
     const transactionId = entry.transactionId ?? stored.transactionId;
     if (transactionId && transactionsRepository.getById(transactionId)) {

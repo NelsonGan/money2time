@@ -4884,6 +4884,9 @@ const nl = {
     ai_scope_income: 'Legt alleen inkomsten vast',
     ai_scope_both: 'Legt uitgaven en inkomsten vast',
     ai_get_unlimited: 'Neem Pro voor onbeperkt',
+    ai_skip_duplicates: 'Dubbele overslaan',
+    ai_skip_duplicates_info:
+      'Sommige banken sturen twee meldingen voor één betaling, of sturen dezelfde opnieuw. Als dit aanstaat, wordt de betaling één keer vastgelegd en wordt de extra melding genegeerd; dat kun je ongedaan maken. Zet het uit als je vaak hetzelfde bedrag op dezelfde plek binnen een paar minuten betaalt.',
     ai_done_title: 'Voor je gesorteerd',
     ai_logged_count: '%{count} vastgelegd',
     ai_ignored_count: '%{count} genegeerd',
@@ -4899,6 +4902,7 @@ const nl = {
     ai_reason_not_completed: 'Niet voltooid',
     ai_reason_own_transfer: 'Eigen overboeking',
     ai_reason_not_money: 'Geen betaling',
+    ai_reason_duplicate: 'Al vastgelegd',
     ai_banner_reviewing_one: '1 melding controleren…',
     ai_banner_reviewing_other: '%{count} meldingen controleren…',
     ai_banner_done_one: '1 melding voor je gesorteerd',

@@ -274,3 +274,70 @@ export function findDuplicate(
 
   return { kind: 'none', supersedesCaptureId: null };
 }
+
+// ---------------------------------------------------------------------------
+// Auto-review: a notification about to be logged, against the ones already
+// logged. Banks often announce one payment twice (MAE posts a second alert, or
+// posts the same one again minutes later), and each copy reaches review.
+
+/** The same text from the same app this close together is the alert posted again. */
+export const NOTIFICATION_REPOST_WINDOW = 60 * MINUTE;
+/** A second, differently worded alert for one payment arrives within minutes. */
+export const NOTIFICATION_TWIN_WINDOW = 10 * MINUTE;
+
+export interface NotificationLogRef {
+  captureId: string;
+  sourceKey: string;
+  /** The app's name, which stands in for the merchant when none was read. */
+  sourceLabel: string | null;
+  capturedAt: string;
+  dedupeKey: string | null;
+  type: 'expense' | 'income';
+  amount: number;
+  currency: string;
+  accountId: string;
+  /** The saved note: the merchant, or the app's name when none was read. */
+  note: string | null;
+}
+
+/** A merchant name that says something: not empty, and not just the app's name. */
+function merchantOf(ref: NotificationLogRef): string {
+  const note = normalizedName(ref.note);
+  return note && note !== normalizedName(ref.sourceLabel) ? note : '';
+}
+
+/** One name inside the other as whole words ("xcz mala hotpot" in "xcz mala hotpot kd"). */
+function relatedMerchants(a: string, b: string): boolean {
+  if (!a || !b) return true;
+  return ` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `);
+}
+
+/**
+ * The logged notification `incoming` repeats, if any: same account, type and
+ * amount, and either the same text from the same app within the hour, or a
+ * matching merchant (or none read) within minutes. Two separate purchases of
+ * one amount at one shop minutes apart also match; the setting that skips
+ * duplicates can be turned off for that, and each skip can be undone.
+ */
+export function findLoggedNotificationTwin(
+  incoming: NotificationLogRef,
+  logged: readonly NotificationLogRef[],
+): NotificationLogRef | null {
+  const at = timeOf(incoming.capturedAt);
+  const merchant = merchantOf(incoming);
+  let best: { ref: NotificationLogRef; gap: number } | null = null;
+  for (const ref of logged) {
+    if (ref.captureId === incoming.captureId) continue;
+    if (ref.type !== incoming.type || ref.accountId !== incoming.accountId) continue;
+    if (!sameMoney(ref, incoming)) continue;
+    const gap = Math.abs(timeOf(ref.capturedAt) - at);
+    const repost =
+      ref.sourceKey === incoming.sourceKey &&
+      !!ref.dedupeKey &&
+      ref.dedupeKey === incoming.dedupeKey &&
+      gap <= NOTIFICATION_REPOST_WINDOW;
+    const twin = gap <= NOTIFICATION_TWIN_WINDOW && relatedMerchants(merchant, merchantOf(ref));
+    if ((repost || twin) && (!best || gap < best.gap)) best = { ref, gap };
+  }
+  return best?.ref ?? null;
+}

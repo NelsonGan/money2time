@@ -4852,6 +4852,9 @@ const tr = {
     ai_scope_income: 'Yalnızca gelirleri kaydeder',
     ai_scope_both: 'Gider ve gelirleri kaydeder',
     ai_get_unlimited: 'Pro ile sınırsız kullanın',
+    ai_skip_duplicates: 'Yinelenenleri atla',
+    ai_skip_duplicates_info:
+      'Bazı bankalar tek bir ödeme için iki bildirim gönderir ya da aynısını yeniden gönderir. Bu açıkken ödeme bir kez kaydedilir ve fazladan bildirim yok sayılır; bunu geri alabilirsiniz. Aynı yerde aynı tutarı birkaç dakika arayla sık sık ödüyorsanız kapatın.',
     ai_done_title: 'Sizin için halledildi',
     ai_logged_count: '%{count} kaydedildi',
     ai_ignored_count: '%{count} yok sayıldı',
@@ -4866,6 +4869,7 @@ const tr = {
     ai_reason_not_completed: 'Tamamlanmadı',
     ai_reason_own_transfer: 'Kendi hesabınıza transfer',
     ai_reason_not_money: 'Ödeme değil',
+    ai_reason_duplicate: 'Zaten kaydedildi',
     ai_banner_reviewing_one: '1 bildirim inceleniyor…',
     ai_banner_reviewing_other: '%{count} bildirim inceleniyor…',
     ai_banner_done_one: '1 bildirim sizin için halledildi',

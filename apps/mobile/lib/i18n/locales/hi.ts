@@ -4817,6 +4817,9 @@ const hi = {
     ai_scope_income: 'केवल आय दर्ज करता है',
     ai_scope_both: 'खर्च और आय दर्ज करता है',
     ai_get_unlimited: 'Pro के साथ असीमित पाएं',
+    ai_skip_duplicates: 'डुप्लिकेट छोड़ें',
+    ai_skip_duplicates_info:
+      'कुछ बैंक एक भुगतान के लिए दो सूचनाएँ भेजते हैं, या वही सूचना दोबारा भेजते हैं। इसे चालू रखने पर भुगतान एक बार दर्ज होता है और अतिरिक्त सूचना अनदेखी की जाती है, जिसे आप पूर्ववत कर सकते हैं। अगर आप अक्सर कुछ ही मिनटों के अंतर पर एक ही जगह एक ही राशि चुकाते हैं, तो इसे बंद करें।',
     ai_done_title: 'आपके लिए छांटी गईं',
     ai_logged_count: '%{count} दर्ज',
     ai_ignored_count: '%{count} अनदेखी',
@@ -4831,6 +4834,7 @@ const hi = {
     ai_reason_not_completed: 'पूरा नहीं हुआ',
     ai_reason_own_transfer: 'अपना ट्रांसफर',
     ai_reason_not_money: 'भुगतान नहीं',
+    ai_reason_duplicate: 'पहले से दर्ज',
     ai_banner_reviewing_one: '1 सूचना की जांच हो रही है…',
     ai_banner_reviewing_other: '%{count} सूचनाओं की जांच हो रही है…',
     ai_banner_done_one: 'आपके लिए 1 सूचना छांटी गई',

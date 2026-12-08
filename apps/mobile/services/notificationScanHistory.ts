@@ -12,7 +12,9 @@ export type NotificationAiIgnoreReason =
   | 'balance'
   | 'not_completed'
   | 'own_transfer'
-  | 'not_money';
+  | 'not_money'
+  /** Set on the phone, not by AI: the payment was already logged from another notification. */
+  | 'duplicate';
 const AI_DECISIONS: readonly NotificationAiDecision[] = ['expense', 'income', 'ignore', 'unsure'];
 const AI_REASONS: readonly NotificationAiIgnoreReason[] = [
   'otp',
@@ -21,6 +23,7 @@ const AI_REASONS: readonly NotificationAiIgnoreReason[] = [
   'not_completed',
   'own_transfer',
   'not_money',
+  'duplicate',
 ];
 /** What AI auto-review said about a notification. Its presence means it was sent once. */
 export interface NotificationAiReview {

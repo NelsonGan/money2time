@@ -4856,6 +4856,9 @@ const pl = {
     ai_scope_income: 'Zapisuje tylko przychody',
     ai_scope_both: 'Zapisuje wydatki i przychody',
     ai_get_unlimited: 'Bez limitu z Pro',
+    ai_skip_duplicates: 'Pomijaj duplikaty',
+    ai_skip_duplicates_info:
+      'Niektóre banki wysyłają dwa powiadomienia o jednej płatności albo wysyłają to samo ponownie. Gdy to jest włączone, płatność zapisuje się raz, a dodatkowe powiadomienie jest ignorowane; możesz to cofnąć. Wyłącz, jeśli często płacisz tę samą kwotę w tym samym miejscu w odstępie kilku minut.',
     ai_done_title: 'Posortowane za Ciebie',
     ai_logged_count: 'Zapisano: %{count}',
     ai_ignored_count: 'Pominięto: %{count}',
@@ -4870,6 +4873,7 @@ const pl = {
     ai_reason_not_completed: 'Niezrealizowana',
     ai_reason_own_transfer: 'Przelew własny',
     ai_reason_not_money: 'To nie płatność',
+    ai_reason_duplicate: 'Już zapisano',
     ai_banner_reviewing_one: 'Sprawdzanie 1 powiadomienia…',
     ai_banner_reviewing_other: 'Sprawdzanie powiadomień: %{count}…',
     ai_banner_done_one: 'Posortowano 1 powiadomienie',

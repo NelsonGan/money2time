@@ -234,7 +234,7 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
   const budget =
     quota && !quota.isPro && !first.isPro ? notificationAiRemaining(quota) : candidates.length;
   const queue = candidates.slice(0, budget);
-  const totals = { reviewed: 0, expense: 0, income: 0, ignored: 0, kept: 0 };
+  const totals = { reviewed: 0, expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 0 };
   const reviewDeps = () => ({
     appUserId,
     generation,
@@ -323,6 +323,7 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
     totals.income += applied.income;
     totals.ignored += applied.ignored;
     totals.kept += applied.kept;
+    totals.duplicates += applied.duplicates;
     const left = queue.length - start - batch.length;
     if (left > 0) setStatus({ reviewing: left });
     if (response.skipped.length > 0) break;
@@ -334,7 +335,9 @@ async function reviewOnce(deps: NotificationAiReviewDeps) {
       income: totals.income,
       ignored: totals.ignored,
       kept: totals.kept,
+      duplicates: totals.duplicates,
       log_types: prefs.logTypes,
+      skip_duplicates: prefs.skipDuplicates,
       is_pro: quota?.isPro ?? false,
     });
   }
