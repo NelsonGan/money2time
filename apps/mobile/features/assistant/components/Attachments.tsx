@@ -81,7 +81,7 @@ export function ComposerAttachments({
     >
       {attachments.map((attachment) => (
         <View key={attachment.id} style={{ paddingTop: 4, paddingRight: 4 }}>
-          <Thumb attachment={attachment} size={56} />
+          <Thumb attachment={attachment} size={64} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={I18n.t('assistant.attach_remove', { name: attachment.name })}
@@ -107,7 +107,7 @@ export function SentAttachments({ attachments }: { attachments: readonly ChatAtt
         <Thumb
           key={attachment.id}
           attachment={attachment}
-          size={attachment.kind === 'pdf' ? 60 : 112}
+          size={attachment.kind === 'pdf' ? 60 : 144}
         />
       ))}
     </View>
