@@ -5069,10 +5069,8 @@ const uk = {
       net: 'Чистими',
       income: 'Доходи',
       spending: 'Витрати',
-      entries_one: '{{count}} запис',
-      entries_other: '{{count}} записів',
-      entries_few: '{{count}} записи',
-      entries_many: '{{count}} записів',
+      entries_one: 'Записів: {{count}}',
+      entries_other: 'Записів: {{count}}',
       columns: {
         name: 'Назва',
         category: 'Категорія',

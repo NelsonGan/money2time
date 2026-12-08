@@ -5070,10 +5070,8 @@ const ru = {
       net: 'Чистыми',
       income: 'Доходы',
       spending: 'Расходы',
-      entries_one: '{{count}} запись',
-      entries_other: '{{count}} записей',
-      entries_few: '{{count}} записи',
-      entries_many: '{{count}} записей',
+      entries_one: 'Записей: {{count}}',
+      entries_other: 'Записей: {{count}}',
       columns: {
         name: 'Название',
         category: 'Категория',

@@ -5075,10 +5075,8 @@ const pl = {
       net: 'Netto',
       income: 'Przychody',
       spending: 'Wydatki',
-      entries_one: '{{count}} wpis',
-      entries_other: '{{count}} wpisów',
-      entries_few: '{{count}} wpisy',
-      entries_many: '{{count}} wpisów',
+      entries_one: 'Wpisy: {{count}}',
+      entries_other: 'Wpisy: {{count}}',
       columns: {
         name: 'Nazwa',
         category: 'Kategoria',
