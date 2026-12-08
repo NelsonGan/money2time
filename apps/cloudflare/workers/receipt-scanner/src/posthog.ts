@@ -127,12 +127,19 @@ export class AiTrace {
           role: 'user',
           content: record.spanName.startsWith('receipt_')
             ? '[receipt image and prompt withheld]'
-            : '[prompt and notification text withheld]',
+            : record.spanName.startsWith('assistant')
+              ? '[question and financial data withheld]'
+              : '[prompt and notification text withheld]',
         },
       ],
       $ai_output_choices: record.error
         ? []
-        : [{ role: 'assistant', content: '[scan result withheld]' }],
+        : [
+            {
+              role: 'assistant',
+              content: record.spanName.startsWith('assistant') ? '[answer withheld]' : '[scan result withheld]',
+            },
+          ],
       ...(this.sessionId ? { $session_id: this.sessionId, $ai_session_id: this.sessionId } : {}),
       is_backup_model: record.isBackupModel,
       attempt: record.attempt,

@@ -7,6 +7,9 @@
 // returns the parsed transactions. The OpenRouter key lives only in this
 // Worker's secrets — never in the app.
 
+import type { CreditsEnv } from './assistant/credits';
+import { type AssistantEnv, handleAssistantCredits, handleAssistantStep } from './assistant/route';
+import { pruneCreditStatements } from './assistant/credits';
 import { AiTrace, type OpenRouterUsage, type PostHogEnv, readSessionId } from './posthog';
 import type { PromptEnv, ResolvedPrompt } from './prompts';
 import {
@@ -31,8 +34,16 @@ import {
   type ScanMode,
   type ScannedReceiptDetail,
 } from './scanModes';
+import {
+  ANTHROPIC_ONLY,
+  anthropicBilledToCredits,
+  isAnthropicModel,
+  markAnthropicBilledToCredits,
+  OPENROUTER_URL,
+  SHARED_PROMPT_CACHE,
+} from './openrouter';
 
-export interface Env extends PostHogEnv, PromptEnv {
+export interface Env extends PostHogEnv, PromptEnv, AssistantEnv, CreditsEnv {
   // Rate-limit counters + entitlement cache (schema in apps/cloudflare/d1/receipt-scanner/schema.sql).
   MONEY2TIME_D1_RECEIPT_SCANNER: D1Database;
   OPENROUTER_API_KEY: string;
@@ -82,37 +93,9 @@ export interface Env extends PostHogEnv, PromptEnv {
   IMAGE_DETAIL?: string;
 }
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 // Fallback for an unset MODEL / BACKUP_MODEL.
 const DEFAULT_BACKUP_MODEL = 'google/gemma-3-4b-it';
-// An Anthropic model runs on our own Anthropic key (BYOK) and never on
-// OpenRouter credits, whichever slot it is in. OpenRouter also serves Claude
-// from Bedrock, Vertex, Azure and Claude Platform on AWS, on its own accounts
-// and so on credits, so the request names Anthropic alone and allows no other
-// provider. The Anthropic key in OpenRouter (Settings, Integrations) must also
-// be set never to use shared capacity, or a rate-limited key runs on
-// OpenRouter's own Anthropic account instead of failing; no request field can
-// say that. `byokBroken` checks both.
-const ANTHROPIC_ONLY = { only: ['anthropic'], allow_fallbacks: false };
-// Set when an Anthropic answer says our key did not pay for it, so OpenRouter
-// charged credits. The rest of this isolate's scans skip Anthropic models
-// rather than risk another; a new isolate tries them again. The routing above
-// rules this out, so it only fires if that routing stops holding.
-let byokBroken = false;
 const INFERENCE_TIMEOUT_MS = 45000;
-// Claude's prompt text, ahead of the receipt, goes in Anthropic's prompt cache:
-// a hit is a tenth of the input price, a write 1.25x it for 5 minutes or 2x for
-// an hour. The templates end with the user's settings (USER_SETTINGS_HEADING),
-// so the text above them is the same for every user and is cached once for
-// all: any user's scan keeps it warm. A scan follows another of its mode
-// within an hour 100% (screenshot), 99% (quick) and 74% (itemized) of the time
-// but within 5 minutes only 98%, 75% and 35%, which makes the hour the cheaper
-// of the two for every mode. A hosted template from before the settings moved
-// to the end has no shared part, so the whole prompt is cached per user, where
-// the same user repeats within 5 minutes 36-40% of the time and barely more
-// within an hour: 5 minutes is the cheaper there (22% hits to repay against
-// over 52%).
-const SHARED_PROMPT_CACHE = { type: 'ephemeral', ttl: '1h' };
 const PER_USER_PROMPT_CACHE = { type: 'ephemeral' };
 // Hosted prompts (name@version) already logged as having no shared part, so a
 // `production` label left on a pre-split template shows in Workers Logs once
@@ -195,10 +178,10 @@ interface ScannedTransaction {
 }
 
 // One JSON line per event (keyed by reqId) for Workers Logs.
-function log(event: string, data: Record<string, unknown>): void {
+export function log(event: string, data: Record<string, unknown>): void {
   console.log(JSON.stringify({ event, ...data }));
 }
-function logError(event: string, data: Record<string, unknown>): void {
+export function logError(event: string, data: Record<string, unknown>): void {
   console.error(JSON.stringify({ event, ...data }));
 }
 
@@ -215,6 +198,13 @@ export default {
     }
     if (request.method === 'POST' && url.pathname === '/notifications/quota') {
       return handleNotifications(request, env, ctx, true);
+    }
+    if (request.method === 'POST' && url.pathname === '/assistant') {
+      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
+      return handleAssistantStep(request, env, ctx);
+    }
+    if (request.method === 'POST' && url.pathname === '/assistant/credits') {
+      return handleAssistantCredits(request, env);
     }
     if (request.method !== 'POST' || url.pathname !== '/scan') {
       return json({ error: 'not_found' }, 404);
@@ -596,6 +586,7 @@ async function pruneExpired(env: Env): Promise<void> {
       db.prepare('DELETE FROM notification_review_usage WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM notification_review_charged WHERE expires_at <= ?1').bind(now),
       db.prepare('DELETE FROM quota_overrides WHERE expires_at <= ?1').bind(now),
+      ...pruneCreditStatements(env, now),
     ]);
     log('prune_expired', { now });
   } catch (err) {
@@ -627,7 +618,7 @@ function validate(body: ScanRequest): string | null {
 }
 
 /** The caller's country as Cloudflare places their IP (ISO code), or null. */
-function requestCountry(request: Request): string | null {
+export function requestCountry(request: Request): string | null {
   const country = (request.cf as { country?: unknown } | undefined)?.country;
   return typeof country === 'string' && country ? country : null;
 }
@@ -687,6 +678,11 @@ function base64FromBytes(bytes: Uint8Array): string {
 }
 
 async function verifySignature(request: Request, body: ScanRequest, env: Env): Promise<boolean> {
+  return verifyAppUser(request, body.appUserId, env);
+}
+
+/** Whether the request is signed for this app user (see verifySignature). */
+export async function verifyAppUser(request: Request, appUserId: string, env: Env): Promise<boolean> {
   // Trim to match the client; a stray trailing newline would otherwise reject
   // every request. A whitespace-only secret counts as unset.
   const secret = env.MONEY2TIME_REQUEST_SIGNING_KEY?.trim();
@@ -699,7 +695,7 @@ async function verifySignature(request: Request, body: ScanRequest, env: Env): P
   const ts = Number(timestamp);
   if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > SIGNATURE_MAX_SKEW_MS) return false;
 
-  const expected = await hmacHex(secret, `${timestamp}.${body.appUserId}`);
+  const expected = await hmacHex(secret, `${timestamp}.${appUserId}`);
   return timingSafeEqual(expected, signature);
 }
 
@@ -747,16 +743,10 @@ interface ModelChoice {
   provider: 'openrouter' | 'workers-ai';
 }
 
-// OpenRouter's `~anthropic/…-latest` aliases are Claude too, so they get the
-// same lock.
-function isAnthropicModel(model: string): boolean {
-  return /^~?anthropic\//i.test(model);
-}
-
 // True when the user's country (Cloudflare's `request.cf.country`) is one
 // where OpenRouter refuses Claude. The refusal follows where the user is, not
 // where the Worker runs: pinning the Worker to Singapore changed nothing.
-function claudeBlockedIn(env: Env, country: string | null): boolean {
+export function claudeBlockedIn(env: Env, country: string | null): boolean {
   if (!country) return false;
   return (env.CLAUDE_BLOCKED_COUNTRIES ?? '')
     .split(',')
@@ -775,7 +765,7 @@ function resolveModels(env: Env, imageType: string | null, country: string | nul
   const primary = env.MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const backup = env.BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const second = env.SECOND_BACKUP_MODEL?.trim();
-  const skipClaude = byokBroken || !imageType || claudeBlockedIn(env, country);
+  const skipClaude = anthropicBilledToCredits() || !imageType || claudeBlockedIn(env, country);
   const chain = [primary, backup, second]
     .filter((model, i, all): model is string => !!model && all.indexOf(model) === i)
     .map(
@@ -969,7 +959,7 @@ async function completeScan(
     };
     usage = completion?.usage;
     if (choice.byok && usage?.is_byok === false) {
-      byokBroken = true;
+      markAnthropicBilledToCredits();
       logError('byok_billed_to_credits', { reqId, model });
     } else if (choice.byok && typeof usage?.is_byok !== 'boolean') {
       // Nothing to check against: who paid for this call is unknown.
@@ -1275,7 +1265,7 @@ function normalizeRow(input: unknown, now: Date): ScannedTransaction | null {
   };
 }
 
-function json(data: unknown, status: number): Response {
+export function json(data: unknown, status: number): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },

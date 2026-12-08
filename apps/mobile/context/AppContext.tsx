@@ -87,6 +87,7 @@ import {
   isExpectedGroupWriteError,
   writeGroup,
 } from '~/features/albums/services/albumGroupWrites';
+import { forgetAssistantChat } from '~/features/assistant/lib/savedChat';
 import { parsePaymentAlertPrefs, serializePaymentAlertPrefs } from '~/features/autoLog/lib/prefs';
 import { persistAutoLogTransaction } from '~/features/autoLog/persistTransaction';
 import { budgetRateToFreeze, storedBudgetCurrency } from '~/features/budget/lib/budgetCurrency';
@@ -1845,6 +1846,8 @@ function trackSplitBillCreated(splits: readonly { isSelf: boolean; isPayer?: boo
 
 /** Erases the user's own data. Shared ledgers stay (see `deletePersonalLedgerRows`). */
 function purgeAllData() {
+  // The assistant's kept chat talks about the data being erased.
+  forgetAssistantChat();
   // Budgets go too: a surviving default template would recreate a ghost
   // budget (pointing at deleted categories) on the very next load.
   deletePersonalLedgerRows();
@@ -1860,6 +1863,8 @@ function purgeAllData() {
 
 /** Replaces the open ledger's data only; the other ledgers keep theirs. */
 function purgeDataForImport() {
+  // The assistant's kept chat talks about the data being replaced.
+  forgetAssistantChat();
   const db = getDb();
   const sqlite = getSQLite();
   const ledgerId = getActiveLedgerId();
@@ -1907,6 +1912,7 @@ function purgeOpenLedgerData() {
 
 /** Clears the open ledger's transactions only. */
 function purgeTransactionsOnly() {
+  forgetAssistantChat();
   const db = getDb();
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   // Capture links cannot survive deletion of the entire ledger.

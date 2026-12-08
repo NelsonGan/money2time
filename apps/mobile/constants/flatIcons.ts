@@ -40,6 +40,7 @@ import {
   MapPinned,
   Meh,
   MessageCircle,
+  MessageCircleQuestionMark,
   Mic,
   MousePointerClick,
   Newspaper,
@@ -210,6 +211,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'status/success': { icon: CircleCheck, tone: 'success' },
 
   // ui/ — generic interface chrome
+  'ui/ask': { icon: MessageCircleQuestionMark, tone: 'primary' },
   'ui/calendar': { icon: Calendar, tone: 'primary' },
   'ui/checklist': { icon: ListChecks, tone: 'primary' },
   'ui/eye-off': { icon: EyeOff, tone: 'muted' },

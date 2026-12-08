@@ -1,0 +1,400 @@
+// POST /assistant: one model step of the in-app money assistant.
+// POST /assistant/credits: the user's credits, without a step.
+//
+// The phone runs the loop: it sends the conversation, this route asks the
+// model for the next step and returns it; when that step calls tools, the
+// phone runs them on its own data and sends the results in the next request.
+// Nothing about the conversation is stored here, only the credit it used.
+// Read-only today: the tools only read. Write actions will be tools the app
+// turns into proposals the user confirms, offered only to apps that say they
+// can (`capabilities`).
+//
+// Only a signed-in app may ask: the request carries the Cloud Sync session
+// token (no need to turn sync on), and credits belong to that account, so
+// they follow it across phones and reinstalls.
+
+import { claudeBlockedIn, type Env, json, log, logError, requestCountry, verifyAppUser } from '../index';
+import { anthropicBilledToCredits, isAnthropicModel, markAnthropicBilledToCredits, OPENROUTER_URL } from '../openrouter';
+import { AiTrace, readSessionId } from '../posthog';
+import { getEntitlement } from '../revenuecat';
+import { claimStep, readCredits, releaseStep } from './credits';
+import { chatRequest, type ConversationMessage, fromCompletion, type StepResult } from './model';
+import { ASSISTANT_PROMPT_VERSION, ASSISTANT_SYSTEM_PROMPT } from './prompt';
+import { toolsFor } from './tools';
+
+export interface AssistantEnv {
+  /** The assistant's model; default MODEL (Claude Haiku). */
+  ASSISTANT_MODEL?: string;
+  /** Tried when ASSISTANT_MODEL fails, and first where Claude is refused. */
+  ASSISTANT_BACKUP_MODEL?: string;
+  /** Model steps one question may take (default 6). The last one cannot call tools. */
+  ASSISTANT_MAX_STEPS?: string;
+  /**
+   * off | low | medium: Claude's thinking effort. With thinking on, its
+   * reasoning travels back and forth with the app between steps.
+   */
+  ASSISTANT_REASONING?: string;
+  ASSISTANT_LIMITER?: RateLimit;
+  /**
+   * Local development only (.dev.vars): send steps to dev/assistant-bridge.mjs,
+   * which answers with Claude Haiku through `claude -p` on a Claude subscription.
+   */
+  ASSISTANT_DEV_BRIDGE?: string;
+}
+
+const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
+const STEP_TIMEOUT_MS = 40000;
+// Thinking at low effort takes up to ~1K of this; the answer needs ~400.
+const MAX_TOKENS = 3000;
+const MAX_MESSAGES = 120;
+// The app trims the conversation to well under this (a tool result is <12K
+// characters). It keeps a request far below 100K tokens, where the price
+// steps up, so a modified client cannot use the route as a big prompt proxy.
+const MAX_BODY_CHARS = 150_000;
+const MAX_BLOCK_CHARS = 20_000;
+const QUESTION_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+interface StepBody {
+  appUserId: string;
+  conversationId: string;
+  questionId: string;
+  /** The app's step number in this attempt (a retry starts at 1 again), when sent. */
+  step?: number;
+  messages: ConversationMessage[];
+  toolset: number;
+  capabilities: string[];
+}
+
+function readBody(raw: unknown): StepBody | string {
+  if (!raw || typeof raw !== 'object') return 'invalid_body';
+  const body = raw as Record<string, unknown>;
+  if (typeof body.appUserId !== 'string' || !body.appUserId || body.appUserId.length > 200) {
+    return 'missing_app_user_id';
+  }
+  if (typeof body.questionId !== 'string' || !QUESTION_ID.test(body.questionId)) return 'invalid_question_id';
+  const conversationId = typeof body.conversationId === 'string' ? body.conversationId.slice(0, 64) : '';
+  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) {
+    return 'invalid_messages';
+  }
+  for (const message of body.messages as unknown[]) {
+    if (!message || typeof message !== 'object') return 'invalid_messages';
+    const { role, content } = message as { role?: unknown; content?: unknown };
+    if ((role !== 'user' && role !== 'assistant') || !Array.isArray(content)) return 'invalid_messages';
+    for (const block of content as Record<string, unknown>[]) {
+      if (!block || typeof block !== 'object') return 'invalid_messages';
+      const type = block.type;
+      const ok =
+        role === 'user'
+          ? (type === 'text' && typeof block.text === 'string') ||
+            (type === 'tool_result' && typeof block.tool_use_id === 'string' && typeof block.content === 'string')
+          : (type === 'text' && typeof block.text === 'string') ||
+            (type === 'tool_use' &&
+              typeof block.id === 'string' &&
+              typeof block.name === 'string' &&
+              !!block.input &&
+              typeof block.input === 'object') ||
+            (type === 'reasoning' && Array.isArray(block.details));
+      if (!ok) return 'invalid_messages';
+      const text = type === 'text' ? block.text : type === 'tool_result' ? block.content : '';
+      if (typeof text === 'string' && text.length > MAX_BLOCK_CHARS) return 'too_long';
+    }
+  }
+  const last = body.messages[body.messages.length - 1] as { role: string };
+  if (last.role !== 'user') return 'invalid_messages';
+  return {
+    appUserId: body.appUserId,
+    conversationId,
+    questionId: body.questionId,
+    step: Number.isInteger(body.step) && (body.step as number) > 0 ? (body.step as number) : undefined,
+    messages: body.messages as ConversationMessage[],
+    toolset: Number(body.toolset) || 1,
+    capabilities: Array.isArray(body.capabilities)
+      ? body.capabilities.filter((c): c is string => typeof c === 'string')
+      : ['read'],
+  };
+}
+
+/**
+ * The signed-in account of the request's session token (`Authorization: Bearer`),
+ * or null when it has none or it is not a live session. The cloud-sync Worker
+ * answers, through the same binding the Pro check uses.
+ */
+async function signedInAccount(request: Request, env: Env): Promise<string | null> {
+  const header = request.headers.get('authorization') ?? '';
+  const token = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim();
+  if (!token) return null;
+  if (!env.CLOUD_SYNC_PRO) throw new Error('accounts unavailable');
+  return env.CLOUD_SYNC_PRO.accountForSession(token);
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  // Refuse a large body before reading it (a JSON character is at least one byte).
+  if (Number(request.headers.get('content-length')) > MAX_BODY_CHARS * 4) throw new Error('too_long');
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) throw new Error('too_long');
+  return JSON.parse(text);
+}
+
+export async function handleAssistantCredits(request: Request, env: Env): Promise<Response> {
+  let raw: unknown;
+  try {
+    raw = await readJson(request);
+  } catch {
+    return json({ error: 'invalid_json' }, 400);
+  }
+  const appUserId = (raw as { appUserId?: unknown })?.appUserId;
+  if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
+  if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
+  try {
+    const [accountId, { isPro }] = await Promise.all([signedInAccount(request, env), getEntitlement(appUserId, env)]);
+    if (!accountId) return json({ error: 'sign_in' }, 401);
+    const { credits } = await readCredits(env, accountId, isPro, new Date());
+    return json({ credits }, 200);
+  } catch (error) {
+    logError('assistant_credits_error', { appUserId, error: String(error).slice(0, 300) });
+    return json({ error: 'failed' }, 503);
+  }
+}
+
+export async function handleAssistantStep(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
+  const reqId = crypto.randomUUID();
+  const startedAt = Date.now();
+  let raw: unknown;
+  try {
+    raw = await readJson(request);
+  } catch (error) {
+    const tooLong = error instanceof Error && error.message === 'too_long';
+    return json({ error: tooLong ? 'too_long' : 'invalid_json' }, tooLong ? 413 : 400);
+  }
+  const body = readBody(raw);
+  if (typeof body === 'string') {
+    logError('bad_request', { reqId, route: 'assistant', error: body });
+    return json({ error: body }, body === 'too_long' ? 413 : 400);
+  }
+  if (!(await verifyAppUser(request, body.appUserId, env))) {
+    logError('bad_signature', { reqId, route: 'assistant', appUserId: body.appUserId });
+    return json({ error: 'unauthorized' }, 401);
+  }
+
+  try {
+    const [accountId, { isPro }] = await Promise.all([
+      signedInAccount(request, env),
+      getEntitlement(body.appUserId, env),
+    ]);
+    if (!accountId) return json({ error: 'sign_in' }, 401);
+    return await step(request, env, ctx, body, accountId, isPro, reqId, startedAt);
+  } catch (error) {
+    // D1, RevenueCat or the accounts Worker failing: a JSON answer the app understands.
+    logError('assistant_error', { reqId, appUserId: body.appUserId, error: String(error).slice(0, 300) });
+    return json({ error: 'failed' }, 503);
+  }
+}
+
+async function step(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  body: StepBody,
+  accountId: string,
+  isPro: boolean,
+  reqId: string,
+  startedAt: number,
+): Promise<Response> {
+  const now = new Date();
+  const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
+  // Room for one full retry of a question: a retry starts its steps again.
+  const claim = await claimStep(env, accountId, isPro, body.questionId, maxSteps * 2, now);
+  if (!claim.ok) {
+    if (claim.reason === 'no_credits') {
+      log('assistant_no_credits', { reqId, appUserId: body.appUserId, accountId, isPro, limit: claim.credits.limit });
+      return json({ error: 'no_credits', credits: claim.credits }, 402);
+    }
+    return json({ error: 'too_many_steps', credits: claim.credits }, 409);
+  }
+  // The app's own count, so a retry gets its tool steps again; the Worker's
+  // count still ends a question that runs on past its budget.
+  const stepNumber = Math.min(body.step ?? claim.step, claim.step);
+
+  const tools = toolsFor(body.toolset, body.capabilities);
+  // The last step may not call tools, so every question ends in an answer.
+  const finalStep = stepNumber >= maxSteps || claim.step >= maxSteps * 2;
+  const trace = new AiTrace(
+    reqId,
+    body.appUserId,
+    {
+      is_pro: isPro,
+      assistant_step: stepNumber,
+      assistant_prompt_version: ASSISTANT_PROMPT_VERSION,
+      assistant_toolset: body.toolset,
+    },
+    readSessionId(request),
+  );
+  let result: StepResult;
+  let model: string;
+  try {
+    ({ result, model } = await runStep(env, reqId, body, tools, finalStep, requestCountry(request), trace, stepNumber));
+  } catch (error) {
+    ctx.waitUntil(trace.flush(env));
+    // The step never answered: it costs nothing.
+    const credits = await releaseStep(env, accountId, body.questionId, claim, now).catch(() => claim.credits);
+    const message = error instanceof Error ? error.message : String(error);
+    const capacity = error instanceof ModelError && error.status === 429;
+    logError('assistant_failed', {
+      reqId,
+      appUserId: body.appUserId,
+      step: stepNumber,
+      capacity,
+      error: message.slice(0, 300),
+    });
+    return json({ error: capacity ? 'capacity' : 'failed', credits }, capacity ? 429 : 502);
+  }
+  ctx.waitUntil(trace.flush(env));
+
+  log('assistant_step', {
+    reqId,
+    appUserId: body.appUserId,
+    step: stepNumber,
+    model,
+    stop: result.stopReason,
+    tools: result.content.filter((block) => block.type === 'tool_use').map((block) => (block as { name: string }).name),
+    promptTokens: result.usage?.prompt_tokens,
+    cachedTokens: result.usage?.prompt_tokens_details?.cached_tokens,
+    cacheWriteTokens: result.usage?.prompt_tokens_details?.cache_write_tokens,
+    outputTokens: result.usage?.completion_tokens,
+    remaining: claim.credits.remaining,
+    ms: Date.now() - startedAt,
+  });
+  return json({ content: result.content, stopReason: result.stopReason, credits: claim.credits }, 200);
+}
+
+/** A model call that failed with an HTTP status (429: the model is out of capacity). */
+class ModelError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+interface Choice {
+  model: string;
+  anthropic: boolean;
+  isBackup: boolean;
+}
+
+function modelChain(env: Env, country: string | null): Choice[] {
+  const primary = env.ASSISTANT_MODEL?.trim() || env.MODEL?.trim() || 'anthropic/claude-haiku-5.5';
+  const backup = env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
+  // As for scans: no Claude where it is refused, or once one was billed to credits.
+  const skipClaude = claudeBlockedIn(env, country) || anthropicBilledToCredits();
+  return [primary, backup]
+    .filter((model, i, all) => all.indexOf(model) === i)
+    .map((model, i) => ({ model, anthropic: isAnthropicModel(model), isBackup: i > 0 }))
+    .filter((choice) => !(choice.anthropic && skipClaude));
+}
+
+async function runStep(
+  env: Env,
+  reqId: string,
+  body: StepBody,
+  tools: ReturnType<typeof toolsFor>,
+  finalStep: boolean,
+  country: string | null,
+  trace: AiTrace,
+  step: number,
+): Promise<{ result: StepResult; model: string }> {
+  // The last step answers: a tool call a model makes anyway is dropped.
+  const allowed = new Set(finalStep ? [] : tools.map((tool) => tool.name));
+  if (env.ASSISTANT_DEV_BRIDGE) {
+    const res = await fetch(`${env.ASSISTANT_DEV_BRIDGE.replace(/\/$/, '')}/step`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        conversationId: body.conversationId || body.questionId,
+        system: ASSISTANT_SYSTEM_PROMPT,
+        tools: finalStep ? [] : tools,
+        messages: body.messages,
+        effort: env.ASSISTANT_REASONING === 'off' ? undefined : env.ASSISTANT_REASONING || 'low',
+      }),
+    });
+    const out = (await res.json()) as { content?: StepResult['content']; stop_reason?: string; error?: string };
+    if (!res.ok) throw new ModelError(`bridge ${res.status}: ${out.error ?? ''}`, res.status);
+    return {
+      result: { content: out.content ?? [], stopReason: out.stop_reason === 'tool_use' ? 'tool_use' : 'end_turn' },
+      model: 'dev-bridge',
+    };
+  }
+  const reasoning = (['off', 'low', 'medium'] as const).find((r) => r === env.ASSISTANT_REASONING) ?? 'low';
+  let lastError: unknown = new Error('no model');
+  for (const choice of modelChain(env, country)) {
+    const calledAt = Date.now();
+    let httpStatus: number | undefined;
+    let usage: StepResult['usage'];
+    let failure: string | undefined;
+    try {
+      const request = chatRequest({
+        model: choice.model,
+        anthropic: choice.anthropic,
+        system: ASSISTANT_SYSTEM_PROMPT,
+        tools,
+        messages: body.messages,
+        maxTokens: MAX_TOKENS,
+        reasoning,
+      });
+      if (finalStep) request.tool_choice = 'none';
+      const res = await fetch(OPENROUTER_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://money2time.com',
+          'X-Title': 'Money2Time',
+        },
+        signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+        body: JSON.stringify(request),
+      });
+      httpStatus = res.status;
+      if (!res.ok) {
+        // Error bodies can quote the input, which is the user's data: status only.
+        throw new ModelError(`openrouter ${res.status}`, res.status);
+      }
+      // A parse error quotes the body, which can hold the user's data: a fixed message.
+      const completion = await res.json().catch(() => {
+        throw new Error('openrouter invalid json');
+      });
+      const result = fromCompletion(completion as Parameters<typeof fromCompletion>[0], allowed, choice.anthropic);
+      usage = result.usage;
+      if (choice.anthropic && usage?.is_byok === false) {
+        markAnthropicBilledToCredits();
+        logError('byok_billed_to_credits', { reqId, model: choice.model });
+      }
+      if (!result.content.length) throw new Error('empty answer');
+      return { result, model: choice.model };
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+      lastError = error;
+      log('assistant_model_failed', { reqId, model: choice.model, error: failure.slice(0, 200) });
+    } finally {
+      trace.recordGeneration({
+        model: choice.model,
+        spanName: 'assistant_step',
+        startedAt: calledAt,
+        endedAt: Date.now(),
+        httpStatus,
+        usage,
+        maxTokens: MAX_TOKENS,
+        isBackupModel: choice.isBackup,
+        attempt: step,
+        prompt: { name: 'assistant', version: ASSISTANT_PROMPT_VERSION, source: 'bundled' },
+        promptCache: choice.anthropic ? 'shared' : undefined,
+        error: failure,
+      });
+    }
+  }
+  throw lastError;
+}

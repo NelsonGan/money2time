@@ -4,6 +4,7 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
 
@@ -25,6 +26,15 @@ export interface AddTransactionInitialValues {
 
 export type RootStackParamList = {
   Main: undefined;
+  /** Ask about your money; `context` is the page it was opened from. */
+  Assistant:
+    | {
+        context?: AssistantEntryContext;
+        question?: string;
+        /** Tells a new tap from the last one when an open chat is asked again. */
+        askedAt?: number;
+      }
+    | undefined;
   AddTransaction:
     | {
         initialAccountId?: string;

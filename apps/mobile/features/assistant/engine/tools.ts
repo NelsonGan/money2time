@@ -1,0 +1,1129 @@
+import { buildBudgetSummary } from '~/features/budget/lib/budgetMath';
+import { budgetCoveringDay, budgetPeriodRange } from '~/features/budget/lib/budgetPeriods';
+import {
+  assetHistoryTotalForMonth,
+  buildAssetHistoryLedger,
+} from '~/features/insights/assetHistory';
+import type { BudgetPeriod, TransactionWithRelations } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
+import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
+import { recurringAmountPerMonth, recurringRunSpend } from '~/utils/recurringRules';
+
+import {
+  addDays,
+  currentMonthKey,
+  type DayRange,
+  daysBetween,
+  type Flow,
+  flowOf,
+  hasWage,
+  hours,
+  hoursOf,
+  matchesSearch,
+  money,
+  monthKeyOf,
+  monthRange,
+  payeeKey,
+  ratio,
+  readRange,
+  resolveAccounts,
+  resolveCategories,
+  rootCategoryOf,
+  shiftMonthKey,
+  titleOf,
+  txDay,
+  WEEKDAY_NAMES,
+  weekdayOf,
+  weekStartOf,
+} from './data';
+import type {
+  AssistantData,
+  Cell,
+  Column,
+  ColumnFormat,
+  Row,
+  ToolError,
+  ToolOutput,
+} from './types';
+import { isToolError } from './types';
+
+type Input = Record<string, unknown>;
+
+/** Groups a breakdown or series can be cut by. */
+const GROUPS = [
+  'none',
+  'category',
+  'subcategory',
+  'account',
+  'payee',
+  'place',
+  'sentiment',
+  'year',
+  'month',
+  'week',
+  'day',
+  'weekday',
+] as const;
+type GroupBy = (typeof GROUPS)[number];
+const TIME_GROUPS = new Set<GroupBy>(['year', 'month', 'week', 'day']);
+
+/** Days a `day` series may span, so one call cannot return thousands of rows. */
+const MAX_DAY_ROWS = 400;
+/** The longest week and month series a tool returns, so a result stays a few KB. */
+const MAX_WEEK_ROWS = 160;
+const MAX_MONTH_ROWS = 180;
+const MAX_LIST = 50;
+
+interface FlowItem {
+  tx: TransactionWithRelations;
+  /** The row as spending sees it (a counted repayment reads as an expense on its funding account). */
+  row: TransactionWithRelations;
+  flow: Flow;
+  value: number;
+  day: string;
+}
+
+function str(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function num(value: unknown): number | undefined {
+  const n = typeof value === 'string' ? Number(value) : value;
+  return typeof n === 'number' && Number.isFinite(n) ? n : undefined;
+}
+
+function clampInt(value: unknown, fallback: number, min: number, max: number): number {
+  const n = num(value);
+  if (n === undefined) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function readGroup(value: unknown, fallback: GroupBy): GroupBy | ToolError {
+  if (value === undefined || value === null || value === '') return fallback;
+  if (typeof value === 'string' && (GROUPS as readonly string[]).includes(value)) {
+    return value as GroupBy;
+  }
+  return { error: `group_by must be one of ${GROUPS.join(', ')}` };
+}
+
+/** The earliest live entry, so an open-ended search covers all history. */
+function firstDay(data: AssistantData): string {
+  let first = data.today;
+  for (const tx of data.transactions) {
+    if (tx.deletedAt) continue;
+    const day = txDay(tx);
+    if (day < first) first = day;
+  }
+  return first;
+}
+
+interface Filters {
+  categories: Set<string> | null;
+  excluded: Set<string> | null;
+  accounts: Set<string> | null;
+  search: string | undefined;
+  /** Group (album) name of an entry, which a search also matches. */
+  groupOf: (tx: TransactionWithRelations) => string | null;
+  /** Original currencies (ISO codes) the entry was paid in. */
+  currencies: Set<string> | null;
+  min: number | undefined;
+  max: number | undefined;
+  sentiment: string | undefined;
+}
+
+function readCurrencies(value: unknown): Set<string> | null {
+  const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+  const codes = list.filter(
+    (c): c is string => typeof c === 'string' && /^[a-z]{3}$/i.test(c.trim()),
+  );
+  return codes.length ? new Set(codes.map((c) => c.trim().toUpperCase())) : null;
+}
+
+function readFilters(data: AssistantData, input: Input): Filters | ToolError {
+  const categories = resolveCategories(data, input.categories);
+  if (categories && isToolError(categories as ToolOutput)) return categories as ToolError;
+  const excluded = resolveCategories(data, input.exclude_categories);
+  if (excluded && isToolError(excluded as ToolOutput)) return excluded as ToolError;
+  const accounts = resolveAccounts(data, input.accounts);
+  if (accounts && isToolError(accounts as ToolOutput)) return accounts as ToolError;
+  const sentiment = str(input.sentiment);
+  return {
+    categories: (categories as { ids: Set<string> } | null)?.ids ?? null,
+    excluded: (excluded as { ids: Set<string> } | null)?.ids ?? null,
+    accounts: (accounts as { ids: Set<string> } | null)?.ids ?? null,
+    search: str(input.search),
+    groupOf: (tx) => data.albumOf?.(tx.id)?.name ?? null,
+    currencies: readCurrencies(input.currencies),
+    min: num(input.min_amount),
+    max: num(input.max_amount),
+    sentiment: sentiment && ['happy', 'neutral', 'sad'].includes(sentiment) ? sentiment : undefined,
+  };
+}
+
+function passes(item: FlowItem, filters: Filters): boolean {
+  const { row } = item;
+  if (filters.categories && !(row.categoryId && filters.categories.has(row.categoryId))) {
+    return false;
+  }
+  if (filters.excluded && row.categoryId && filters.excluded.has(row.categoryId)) return false;
+  if (filters.accounts && !(row.accountId && filters.accounts.has(row.accountId))) return false;
+  if (filters.search && !matchesSearch(item.tx, filters.search, filters.groupOf(item.tx)))
+    return false;
+  if (filters.currencies && !filters.currencies.has((item.tx.currency ?? '').toUpperCase()))
+    return false;
+  if (filters.min !== undefined && item.value < filters.min) return false;
+  if (filters.max !== undefined && item.value > filters.max) return false;
+  if (filters.sentiment && item.tx.sentiment !== filters.sentiment) return false;
+  return true;
+}
+
+function collect(
+  data: AssistantData,
+  range: DayRange,
+  wanted: Flow | 'both',
+  filters: Filters,
+): FlowItem[] {
+  const items: FlowItem[] = [];
+  for (const tx of data.transactions) {
+    const day = txDay(tx);
+    if (day < range.from || day > range.to) continue;
+    const flow = flowOf(data, tx);
+    if (!flow) continue;
+    if (wanted !== 'both' && flow.flow !== wanted) continue;
+    const item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
+    if (passes(item, filters)) items.push(item);
+  }
+  return items;
+}
+
+const WEEKDAYS = WEEKDAY_NAMES.map((name) => name.slice(0, 3));
+
+interface GroupKey {
+  key: string;
+  label: string;
+  icon?: string | null;
+  categoryId?: string | null;
+}
+
+function groupKeyOf(data: AssistantData, item: FlowItem, group: GroupBy): GroupKey {
+  const { row, tx } = item;
+  switch (group) {
+    case 'none':
+      return { key: 'all', label: 'Total' };
+    case 'category': {
+      // Like the Insights breakdown: an entry in a group (album) counts on
+      // that group's own line, everything else on its root category.
+      const album = data.albumOf?.(tx.id);
+      if (album) return { key: `album:${album.id}`, label: album.name, icon: null };
+      const root = rootCategoryOf(data, row);
+      return root
+        ? { key: root.id, label: root.name, icon: root.icon, categoryId: root.id }
+        : { key: 'none', label: 'Uncategorized' };
+    }
+    case 'subcategory': {
+      if (!row.categoryId) return { key: 'none', label: 'Uncategorized' };
+      const name = row.categoryParentName
+        ? `${row.categoryParentName} › ${row.categoryName ?? ''}`
+        : (row.categoryName ?? 'Uncategorized');
+      return {
+        key: row.categoryId,
+        label: name,
+        icon: row.categoryIcon,
+        categoryId: row.categoryId,
+      };
+    }
+    case 'account': {
+      const account = data.accounts.find((a) => a.id === row.accountId);
+      return { key: row.accountId ?? 'none', label: account?.name ?? 'No account' };
+    }
+    case 'payee': {
+      const title = titleOf(tx);
+      const key = payeeKey(title);
+      return key ? { key, label: title } : { key: 'none', label: 'No title' };
+    }
+    case 'place':
+      return tx.placeName
+        ? { key: tx.placeName.toLowerCase(), label: tx.placeName }
+        : { key: 'none', label: 'No place' };
+    case 'sentiment':
+      return { key: tx.sentiment, label: tx.sentiment };
+    case 'year':
+      // Calendar years, like the year ranges: a payday cycle would put late
+      // December in next year's January and split a single year in two.
+      return { key: item.day.slice(0, 4), label: item.day.slice(0, 4) };
+    case 'month': {
+      const month = monthKeyOf(data, tx);
+      return { key: month, label: month };
+    }
+    case 'week': {
+      const week = weekStartOf(item.day, data.weekStartsOn);
+      return { key: week, label: week };
+    }
+    case 'day':
+      return { key: item.day, label: item.day };
+    case 'weekday': {
+      const weekday = weekdayOf(item.day);
+      return { key: String((weekday - data.weekStartsOn + 7) % 7), label: WEEKDAYS[weekday] };
+    }
+  }
+}
+
+/** An error the model can act on when a time series would run too long to send. */
+function seriesTooLong(group: GroupBy, range: DayRange): ToolError | null {
+  const days = daysBetween(range.from, range.to);
+  if (group === 'day' && days >= MAX_DAY_ROWS) {
+    return { error: `group_by day covers at most ${MAX_DAY_ROWS} days; use week or month` };
+  }
+  if (group === 'week' && days / 7 >= MAX_WEEK_ROWS) {
+    return { error: `group_by week covers at most ${MAX_WEEK_ROWS} weeks; use month` };
+  }
+  if (group === 'month' && days / 30.44 >= MAX_MONTH_ROWS) {
+    return { error: `group_by month covers at most ${MAX_MONTH_ROWS} months; use year` };
+  }
+  return null;
+}
+
+/** Every bucket of a time series in the range, so empty months read as 0, not as missing. */
+function timeBuckets(data: AssistantData, group: GroupBy, range: DayRange): GroupKey[] {
+  const keys: GroupKey[] = [];
+  if (group === 'day') {
+    for (let day = range.from; day <= range.to && keys.length < MAX_DAY_ROWS; ) {
+      keys.push({ key: day, label: day });
+      day = addDays(day, 1);
+    }
+  } else if (group === 'week') {
+    for (let week = weekStartOf(range.from, data.weekStartsOn); week <= range.to; ) {
+      keys.push({ key: week, label: week });
+      week = addDays(week, 7);
+    }
+  } else if (group === 'month') {
+    const last = monthKeyOf(data, { date: range.to });
+    for (let month = monthKeyOf(data, { date: range.from }); month <= last; ) {
+      keys.push({ key: month, label: month });
+      month = shiftMonthKey(month, 1);
+    }
+  } else if (group === 'year') {
+    for (let year = Number(range.from.slice(0, 4)); year <= Number(range.to.slice(0, 4)); year++) {
+      keys.push({ key: String(year), label: String(year) });
+    }
+  } else if (group === 'weekday') {
+    for (let i = 0; i < 7; i++) {
+      keys.push({ key: String(i), label: WEEKDAYS[(i + data.weekStartsOn) % 7] });
+    }
+  }
+  return keys;
+}
+
+function labelFormat(group: GroupBy): ColumnFormat {
+  if (group === 'month') return 'month';
+  if (group === 'week') return 'week';
+  if (group === 'day') return 'date';
+  if (group === 'weekday') return 'weekday';
+  return 'text';
+}
+
+interface Bucket extends GroupKey {
+  value: number;
+  count: number;
+  hours: number;
+  income: number;
+  expense: number;
+}
+
+function bucketize(
+  data: AssistantData,
+  items: FlowItem[],
+  group: GroupBy,
+  range: DayRange,
+): Bucket[] {
+  const buckets = new Map<string, Bucket>();
+  const ensure = (key: GroupKey) => {
+    let bucket = buckets.get(key.key);
+    if (!bucket) {
+      bucket = { ...key, value: 0, count: 0, hours: 0, income: 0, expense: 0 };
+      buckets.set(key.key, bucket);
+    }
+    return bucket;
+  };
+  if (TIME_GROUPS.has(group) || group === 'weekday') {
+    timeBuckets(data, group, range).forEach(ensure);
+  }
+  for (const item of items) {
+    const bucket = ensure(groupKeyOf(data, item, group));
+    bucket.count += 1;
+    if (item.flow === 'income') bucket.income += item.value;
+    else bucket.expense += item.value;
+    bucket.value += item.value;
+    bucket.hours += hoursOf(data, item.tx, item.value);
+  }
+  return [...buckets.values()];
+}
+
+function readFlow(value: unknown): 'expense' | 'income' | 'cashflow' | ToolError {
+  if (value === undefined || value === null || value === '') return 'expense';
+  if (value === 'expense' || value === 'income' || value === 'cashflow') return value;
+  return { error: 'type must be expense, income or cashflow' };
+}
+
+// ── summarize ────────────────────────────────────────────────────────────────
+
+function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const type = readFlow(input.type);
+  if (typeof type !== 'string') return type;
+  const filters = readFilters(data, input);
+  if (isToolError(filters as ToolOutput)) return filters as ToolError;
+  const defaultRange = filtersAskAllTime(input)
+    ? { from: firstDay(data), to: data.today }
+    : undefined;
+  const range = readRange(data, input, defaultRange);
+  if ('error' in range) return range;
+  const group = readGroup(input.group_by, type === 'cashflow' ? 'month' : 'category');
+  if (typeof group !== 'string') return group;
+  const tooLong = seriesTooLong(group, range);
+  if (tooLong) return tooLong;
+  const items = collect(data, range, type === 'cashflow' ? 'both' : type, filters as Filters);
+  const buckets = bucketize(data, items, group, range);
+  const isTime = TIME_GROUPS.has(group) || group === 'weekday';
+  const wage = hasWage(data);
+  const meta: Record<string, Cell> = { type, from: range.from, to: range.to, group_by: group };
+  if (range.to > data.today && range.from <= data.today) meta.in_progress_until = data.today;
+
+  if (type === 'cashflow') {
+    let shown = buckets;
+    if (!isTime) {
+      buckets.sort((a, b) => b.income + b.expense - (a.income + a.expense));
+      const limit = clampInt(input.limit, 12, 1, MAX_LIST);
+      if (buckets.length > limit) {
+        const rest = buckets.slice(limit - 1);
+        shown = [
+          ...buckets.slice(0, limit - 1),
+          {
+            key: 'other',
+            label: `Other (${rest.length})`,
+            value: rest.reduce((sum, b) => sum + b.value, 0),
+            count: rest.reduce((sum, b) => sum + b.count, 0),
+            hours: rest.reduce((sum, b) => sum + b.hours, 0),
+            income: rest.reduce((sum, b) => sum + b.income, 0),
+            expense: rest.reduce((sum, b) => sum + b.expense, 0),
+          },
+        ];
+      }
+    }
+    const rows: Row[] = shown.map((b) => ({
+      _key: b.key,
+      label: b.label,
+      income: money(b.income),
+      expense: money(b.expense),
+      net: money(b.income - b.expense),
+      saved: savedRatio(b.income, b.expense),
+    }));
+    const income = buckets.reduce((s, b) => s + b.income, 0);
+    const expense = buckets.reduce((s, b) => s + b.expense, 0);
+    Object.assign(meta, {
+      income: money(income),
+      expense: money(expense),
+      net: money(income - expense),
+      saved: savedRatio(income, expense),
+    });
+    return {
+      ref,
+      kind: 'cashflow',
+      columns: [
+        { key: 'label', format: labelFormat(group) },
+        { key: 'income', format: 'money' },
+        { key: 'expense', format: 'money' },
+        { key: 'net', format: 'signed_money' },
+        { key: 'saved', format: 'percent' },
+      ],
+      rows,
+      meta,
+      open: { screen: 'insights', insight: 'savings_rate' },
+    };
+  }
+
+  const total = buckets.reduce((s, b) => s + b.value, 0);
+  const totalHours = buckets.reduce((s, b) => s + b.hours, 0);
+  if (isTime) {
+    if (group !== 'weekday') buckets.sort((a, b) => a.key.localeCompare(b.key));
+    else buckets.sort((a, b) => Number(a.key) - Number(b.key));
+  } else {
+    buckets.sort((a, b) => b.value - a.value);
+  }
+  const limit = clampInt(input.limit, isTime ? MAX_DAY_ROWS : 12, 1, MAX_DAY_ROWS);
+  let shown = buckets;
+  if (!isTime && buckets.length > limit) {
+    shown = buckets.slice(0, limit - 1);
+    const rest = buckets.slice(limit - 1);
+    shown.push({
+      key: 'other',
+      label: `Other (${rest.length})`,
+      value: rest.reduce((s, b) => s + b.value, 0),
+      count: rest.reduce((s, b) => s + b.count, 0),
+      hours: rest.reduce((s, b) => s + b.hours, 0),
+      income: 0,
+      expense: 0,
+    });
+  }
+  const rows: Row[] = shown.map((b) => {
+    const row: Row = {
+      _key: b.key,
+      label: b.label,
+      value: money(b.value),
+      count: b.count,
+    };
+    if (!isTime) row.share = ratio(b.value, total);
+    if (wage) row.hours = hours(b.hours);
+    if (b.icon) row._icon = b.icon;
+    if (b.categoryId) row._categoryId = b.categoryId;
+    return row;
+  });
+  const columns: Column[] = [
+    { key: 'label', format: labelFormat(group) },
+    { key: 'value', format: 'money' },
+    { key: 'count', format: 'count' },
+  ];
+  if (!isTime) columns.push({ key: 'share', format: 'percent' });
+  if (wage) columns.push({ key: 'hours', format: 'hours' });
+  Object.assign(meta, { total: money(total), count: items.length });
+  if (wage) meta.hours = hours(totalHours);
+  if (isTime && buckets.length > 0) {
+    // The average leaves out a bucket still running, which would drag it down.
+    const complete = buckets.filter((b) => !isOngoingBucket(data, group, b.key));
+    const base = complete.length > 0 ? complete : buckets;
+    meta.average = money(base.reduce((s, b) => s + b.value, 0) / base.length);
+    const peak = buckets.reduce((best, b) => (b.value > best.value ? b : best), buckets[0]);
+    meta.peak = peak.label;
+  }
+  const days = daysBetween(range.from, range.to < data.today ? range.to : data.today) + 1;
+  if (days > 0) meta.per_day = money(total / days);
+  return {
+    ref,
+    kind: isTime ? 'series' : 'breakdown',
+    columns,
+    rows,
+    meta,
+    open: {
+      screen: 'insights',
+      insight: isTime
+        ? type === 'income'
+          ? 'income_trend'
+          : 'expense_trend'
+        : type === 'income'
+          ? 'income_breakdown'
+          : 'expense_breakdown',
+    },
+  };
+}
+
+/** Savings rate; null when there is too little income for a rate to mean anything. */
+function savedRatio(income: number, expense: number): number | null {
+  const value = ratio(income - expense, income);
+  return value === null || value < -1 ? null : value;
+}
+
+/** A search (words or currencies) with no dates looks across all history. */
+function filtersAskAllTime(input: Input): boolean {
+  return (
+    input.from === undefined &&
+    input.to === undefined &&
+    (!!str(input.search) || input.currencies !== undefined)
+  );
+}
+
+function isOngoingBucket(data: AssistantData, group: GroupBy, key: string): boolean {
+  if (group === 'month') return key === currentMonthKey(data);
+  if (group === 'week') return key === weekStartOf(data.today, data.weekStartsOn);
+  if (group === 'year') return key === data.today.slice(0, 4);
+  if (group === 'day') return key === data.today;
+  return false;
+}
+
+// ── compare ──────────────────────────────────────────────────────────────────
+
+function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const type = readFlow(input.type);
+  if (typeof type !== 'string') return type;
+  if (type === 'cashflow') return { error: 'compare takes type expense or income' };
+  const filters = readFilters(data, input);
+  if (isToolError(filters as ToolOutput)) return filters as ToolError;
+  const thisMonth = monthRange(data, currentMonthKey(data));
+  const lastMonth = monthRange(data, shiftMonthKey(currentMonthKey(data), -1));
+  // A bare string ("2026-11") is that one period.
+  const asRange = (value: unknown): Input =>
+    typeof value === 'string' ? { from: value, to: value } : ((value ?? {}) as Input);
+  const period = readRange(data, asRange(input.period), thisMonth);
+  if ('error' in period) return { error: `period: ${period.error}` };
+  const baseline = readRange(data, asRange(input.baseline), lastMonth);
+  if ('error' in baseline) return { error: `baseline: ${baseline.error}` };
+  const group = readGroup(input.group_by, 'category');
+  if (typeof group !== 'string') return group;
+  if (TIME_GROUPS.has(group))
+    return { error: 'compare groups by a category-like field; use summarize for a time series' };
+
+  const a = bucketize(data, collect(data, period, type, filters as Filters), group, period);
+  const b = bucketize(data, collect(data, baseline, type, filters as Filters), group, baseline);
+  const byKey = new Map<
+    string,
+    { label: string; icon?: string | null; cat?: string | null; a: number; b: number }
+  >();
+  for (const bucket of a)
+    byKey.set(bucket.key, {
+      label: bucket.label,
+      icon: bucket.icon,
+      cat: bucket.categoryId,
+      a: bucket.value,
+      b: 0,
+    });
+  for (const bucket of b) {
+    const entry = byKey.get(bucket.key);
+    if (entry) entry.b = bucket.value;
+    else
+      byKey.set(bucket.key, {
+        label: bucket.label,
+        icon: bucket.icon,
+        cat: bucket.categoryId,
+        a: 0,
+        b: bucket.value,
+      });
+  }
+  const limit = clampInt(input.limit, 10, 1, 40);
+  const entries = [...byKey.entries()].sort(
+    ([, x], [, y]) => Math.abs(y.a - y.b) - Math.abs(x.a - x.b),
+  );
+  const rows: Row[] = entries.slice(0, limit).map(([key, e]) => {
+    const row: Row = {
+      _key: key,
+      label: e.label,
+      period: money(e.a),
+      baseline: money(e.b),
+      diff: money(e.a - e.b),
+      change: ratio(e.a - e.b, e.b),
+    };
+    if (e.icon) row._icon = e.icon;
+    if (e.cat) row._categoryId = e.cat;
+    return row;
+  });
+  const totalA = a.reduce((s, x) => s + x.value, 0);
+  const totalB = b.reduce((s, x) => s + x.value, 0);
+  const meta: Record<string, Cell> = {
+    type,
+    period_from: period.from,
+    period_to: period.to,
+    baseline_from: baseline.from,
+    baseline_to: baseline.to,
+    period_total: money(totalA),
+    baseline_total: money(totalB),
+    diff: money(totalA - totalB),
+    change: ratio(totalA - totalB, totalB),
+  };
+  // A period still running is compared fairly: the baseline up to the same day.
+  if (period.to >= data.today && period.from <= data.today) {
+    const elapsed = daysBetween(period.from, data.today);
+    const sameDay = addDays(baseline.from, elapsed);
+    const upTo = sameDay < baseline.to ? sameDay : baseline.to;
+    const partial = collect(data, { from: baseline.from, to: upTo }, type, filters as Filters);
+    meta.period_in_progress = true;
+    meta.days_elapsed = elapsed + 1;
+    meta.baseline_same_point_total = money(partial.reduce((s, x) => s + x.value, 0));
+  }
+  if (hasWage(data)) {
+    meta.diff_hours = hours(
+      a.reduce((s, x) => s + x.hours, 0) - b.reduce((s, x) => s + x.hours, 0),
+    );
+  }
+  return {
+    ref,
+    kind: 'comparison',
+    columns: [
+      { key: 'label', format: 'text' },
+      { key: 'period', format: 'money' },
+      { key: 'baseline', format: 'money' },
+      { key: 'diff', format: 'signed_money' },
+      { key: 'change', format: 'percent' },
+    ],
+    rows,
+    meta,
+    open: {
+      screen: 'insights',
+      insight: type === 'income' ? 'income_breakdown' : 'expense_breakdown',
+    },
+  };
+}
+
+// ── list_transactions ────────────────────────────────────────────────────────
+
+function listTransactions(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const type = str(input.type) ?? 'expense';
+  if (!['expense', 'income', 'transfer', 'all'].includes(type)) {
+    return { error: 'type must be expense, income, transfer or all' };
+  }
+  const read = readFilters(data, input);
+  if (isToolError(read as ToolOutput)) return read as ToolError;
+  const filters = read as Filters;
+  const allTime = input.from === undefined && input.to === undefined;
+  const range = readRange(
+    data,
+    input,
+    allTime && (str(input.search) || filters.categories || filters.accounts || filters.currencies)
+      ? { from: firstDay(data), to: data.today }
+      : undefined,
+  );
+  if ('error' in range) return range;
+  const sort = str(input.sort) ?? 'date_desc';
+  const limit = clampInt(input.limit, 10, 1, MAX_LIST);
+
+  const items: FlowItem[] = [];
+  // What each listed entry is, for type all: spending, income or a transfer.
+  const kindOf = new Map<FlowItem, 'expense' | 'income' | 'transfer'>();
+  for (const tx of data.transactions) {
+    if (tx.deletedAt) continue;
+    const day = txDay(tx);
+    if (day < range.from || day > range.to) continue;
+    const flow = flowOf(data, tx);
+    let item: FlowItem | null = null;
+    if (flow && (type === 'all' || type === flow.flow)) {
+      item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
+    } else if (!flow && tx.type === 'transfer' && (type === 'transfer' || type === 'all')) {
+      item = { tx, row: tx, flow: 'expense', value: data.toReporting(tx.amount, tx.currency), day };
+    }
+    if (item && passes(item, filters)) {
+      items.push(item);
+      kindOf.set(item, flow ? flow.flow : 'transfer');
+    }
+  }
+  const byDate = (x: FlowItem, y: FlowItem) =>
+    x.day === y.day ? x.tx.createdAt.localeCompare(y.tx.createdAt) : x.day.localeCompare(y.day);
+  items.sort((x, y) => {
+    switch (sort) {
+      case 'date_asc':
+        return byDate(x, y);
+      case 'amount_desc':
+        return y.value - x.value;
+      case 'amount_asc':
+        return x.value - y.value;
+      default:
+        return byDate(y, x);
+    }
+  });
+  const wage = hasWage(data);
+  const rows: Row[] = items.slice(0, limit).map((item) => {
+    const { tx, row, value, day } = item;
+    const account = data.accounts.find((a) => a.id === (row.accountId ?? tx.fromAccountId));
+    const out: Row = {
+      _id: tx.id,
+      _type: tx.type,
+      date: day,
+      title: titleOf(tx),
+      category: tx.categoryParentName
+        ? `${tx.categoryParentName} › ${tx.categoryName ?? ''}`
+        : (tx.categoryName ?? (tx.type === 'transfer' ? 'Transfer' : '')),
+      account: account?.name ?? null,
+      amount: money(value),
+    };
+    // Mixed lists say what each row is: amounts are unsigned.
+    if (type === 'all') out.type = kindOf.get(item) ?? null;
+    if (tx.currency !== data.currency) out.original = `${tx.amount} ${tx.currency}`;
+    if (tx.placeName && tx.placeName !== out.title) out.place = tx.placeName;
+    if (wage) out.hours = hours(hoursOf(data, tx, value));
+    if (tx.categoryIcon) out._icon = tx.categoryIcon;
+    return out;
+  });
+  const columns: Column[] = [
+    { key: 'date', format: 'date' },
+    { key: 'title', format: 'text' },
+    { key: 'category', format: 'text' },
+    { key: 'account', format: 'text' },
+    { key: 'amount', format: 'money' },
+  ];
+  if (wage) columns.push({ key: 'hours', format: 'hours' });
+  const meta: Record<string, Cell> = {
+    from: range.from,
+    to: range.to,
+    matched: items.length,
+    shown: rows.length,
+    sort,
+  };
+  if (type === 'all') {
+    // Spending, income and transfers never add up to one meaningful total.
+    const totalOf = (kind: 'expense' | 'income' | 'transfer') =>
+      money(items.filter((x) => kindOf.get(x) === kind).reduce((s, x) => s + x.value, 0));
+    meta.spending_total = totalOf('expense');
+    meta.income_total = totalOf('income');
+    meta.transfer_total = totalOf('transfer');
+  } else {
+    meta.matched_total = money(items.reduce((s, x) => s + x.value, 0));
+  }
+  return { ref, kind: 'transactions', columns, rows, meta };
+}
+
+// ── get_budgets ──────────────────────────────────────────────────────────────
+
+function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const period = (str(input.period) ?? 'month') as BudgetPeriod;
+  if (!['week', 'month', 'year'].includes(period)) {
+    return { error: 'period must be week, month or year' };
+  }
+  const date = str(input.date) ?? data.today;
+  const day = /^\d{4}-\d{2}$/.test(date) ? monthRange(data, date).from : date;
+  const live = data.periodBudgets.filter((b) => !b.deletedAt);
+  const budget = budgetCoveringDay(live, period, day, data.monthCycle);
+  if (!budget) {
+    const kinds = [...new Set(live.map((b) => b.period))];
+    return {
+      error: `No ${period} budget covers ${day}`,
+      hint: kinds.length
+        ? `Budgets exist for: ${kinds.join(', ')}; latest ${live
+            .map((b) => b.periodKey)
+            .sort()
+            .at(-1)}`
+        : 'The user has not set up any budget',
+    };
+  }
+  const summary = buildBudgetSummary({
+    budget,
+    transactions: data.transactions.filter((tx) => !tx.deletedAt) as TransactionWithRelations[],
+    categories: data.categories.filter((c) => !c.deletedAt),
+    monthCycle: data.monthCycle,
+    albumIdOf: data.albumOf ? (id) => data.albumOf?.(id)?.id ?? null : undefined,
+  });
+  if (!summary) return { error: 'No budget' };
+  const range = budgetPeriodRange(budget.period, budget.periodKey, data.monthCycle);
+  const byId = new Map(data.categories.map((c) => [c.id, c]));
+  const rows: Row[] = summary.categories.map((line) => {
+    const category = byId.get(line.categoryId);
+    return {
+      _categoryId: line.categoryId,
+      _icon: category?.icon ?? null,
+      label: category?.name ?? 'Category',
+      budget: money(line.budgeted),
+      spent: money(line.spent),
+      left: money(line.remaining),
+      used: ratio(line.spent, line.budgeted),
+      line: 'budget',
+    };
+  });
+  rows.sort((x, y) => Number(y.used ?? 0) - Number(x.used ?? 0));
+  // Spending outside the lines, named, so an answer can say where it went:
+  // categories with no line (counted in the total only when the budget says
+  // so) and groups (always counted, never in a category line).
+  for (const line of summary.unbudgeted) {
+    const category = line.categoryId ? byId.get(line.categoryId) : undefined;
+    rows.push({
+      _key: `unbudgeted:${line.categoryId ?? ''}`,
+      _icon: category?.icon ?? null,
+      label: category?.name ?? 'Uncategorized',
+      budget: null,
+      spent: money(line.spent),
+      left: null,
+      used: null,
+      line: 'not budgeted',
+    });
+  }
+  if (summary.albums.length) {
+    const wanted = new Set(summary.albums.map((album) => album.albumId));
+    const albumNames = new Map<string, string>();
+    for (const tx of data.transactions) {
+      const album = data.albumOf?.(tx.id);
+      if (album && wanted.has(album.id)) albumNames.set(album.id, album.name);
+      if (albumNames.size === wanted.size) break;
+    }
+    for (const album of summary.albums) {
+      rows.push({
+        _key: `group:${album.albumId}`,
+        label: albumNames.get(album.albumId) ?? 'Group',
+        budget: null,
+        spent: money(album.spent),
+        left: null,
+        used: null,
+        line: 'group',
+      });
+    }
+  }
+  const totalDays = daysBetween(range.start, range.end) + 1;
+  const ongoing = data.today >= range.start && data.today <= range.end;
+  const elapsed = ongoing
+    ? daysBetween(range.start, data.today) + 1
+    : data.today > range.end
+      ? totalDays
+      : 0;
+  const meta: Record<string, Cell> = {
+    period: budget.period,
+    period_key: budget.periodKey,
+    from: range.start,
+    to: range.end,
+    total_budget: money(summary.totalBudget),
+    spent: money(summary.totalSpent),
+    left: money(summary.remaining),
+    over_by: money(summary.exceededBy),
+    used: ratio(summary.totalSpent, summary.totalBudget),
+    days_elapsed: elapsed,
+    days_total: totalDays,
+    time_used: ratio(elapsed, totalDays),
+    counts_unbudgeted: summary.countUnbudgeted,
+    unbudgeted_spent: money(summary.unbudgetedSpent),
+    group_spent: money(summary.albumSpent),
+  };
+  // No straight-line projection: rent paid on the 1st would make it several
+  // times the real month. Used against time_used says the pace instead.
+  if (ongoing && elapsed > 0) {
+    meta.safe_per_day = money(Math.max(0, summary.remaining) / (totalDays - elapsed + 1));
+  }
+  if (budget.currency && budget.currency !== data.currency) meta.currency = budget.currency;
+  return {
+    ref,
+    kind: 'budget',
+    columns: [
+      { key: 'label', format: 'text' },
+      { key: 'budget', format: 'money' },
+      { key: 'spent', format: 'money' },
+      { key: 'left', format: 'signed_money' },
+      { key: 'used', format: 'percent' },
+    ],
+    rows,
+    meta,
+    open: { screen: 'budget' },
+  };
+}
+
+// ── get_accounts ─────────────────────────────────────────────────────────────
+
+function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const types = Array.isArray(input.types)
+    ? new Set(input.types.filter((t): t is string => typeof t === 'string'))
+    : null;
+  const includeArchived = input.include_archived === true;
+  const balanceById = new Map(data.accountBalances.map((b) => [b.accountId, b]));
+  let assets = 0;
+  let liabilities = 0;
+  const rows: Row[] = [];
+  for (const account of data.accounts) {
+    if (account.deletedAt) continue;
+    const archived = isAccountArchived(account);
+    if (archived && !includeArchived) continue;
+    const balance = balanceById.get(account.id);
+    const native = balance?.balance ?? account.startingBalance;
+    const reporting = balance?.convertedBalance ?? data.toReporting(native, account.currency);
+    // Net worth always counts every account, whatever the filter shows.
+    if (account.includeInTotals && !archived) {
+      const contribution = getNetAssetContribution(account.type, reporting);
+      if (contribution >= 0) assets += contribution;
+      else liabilities -= contribution;
+    }
+    if (types && !types.has(account.type)) continue;
+    const row: Row = {
+      _id: account.id,
+      _logo: account.logoId ?? null,
+      name: account.name,
+      type: account.type,
+      balance: money(native),
+      currency: account.currency,
+      owed: isLiabilityAccountType(account.type),
+    };
+    if (account.currency !== data.currency) row.balance_reporting = money(reporting);
+    if (account.type === 'goal' && account.goalTargetAmount) {
+      row.target = money(account.goalTargetAmount);
+      row.progress = ratio(native, account.goalTargetAmount);
+      row.target_date = account.goalTargetDate ?? null;
+    }
+    if (account.type === 'loan') {
+      row.monthly_payment = account.loanMonthlyPayment ?? null;
+      row.original = account.loanOriginalPrincipal ?? null;
+    }
+    if (account.type === 'credit') row.due_day = account.creditDueDay ?? null;
+    if (account.note) row.note = account.note;
+    rows.push(row);
+  }
+  return {
+    ref,
+    kind: 'accounts',
+    columns: [
+      { key: 'name', format: 'text' },
+      { key: 'type', format: 'text' },
+      { key: 'balance', format: 'money' },
+      { key: 'progress', format: 'percent' },
+    ],
+    rows,
+    meta: {
+      net_worth: money(assets - liabilities),
+      assets: money(assets),
+      liabilities: money(liabilities),
+      count: rows.length,
+    },
+    open: { screen: 'accounts' },
+  };
+}
+
+// ── get_recurring ────────────────────────────────────────────────────────────
+
+const PATTERN_UNIT: Record<string, string> = {
+  daily: 'day',
+  weekly: 'week',
+  monthly: 'month',
+  yearly: 'year',
+};
+
+function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const type = str(input.type) ?? 'expense';
+  if (!['expense', 'income', 'all'].includes(type)) {
+    return { error: 'type must be expense, income or all' };
+  }
+  const activeOnly = input.include_inactive !== true;
+  const only = resolveCategories(data, input.categories);
+  if (only && isToolError(only as ToolOutput)) return only as ToolError;
+  const onlyIds = (only as { ids: Set<string> } | null)?.ids ?? null;
+  const rows: Row[] = [];
+  let monthly = 0;
+  let monthlyIncome = 0;
+  for (const rule of data.recurringRules) {
+    if (rule.deletedAt) continue;
+    if (activeOnly && !rule.isActive) continue;
+    if (onlyIds && !(rule.categoryId && onlyIds.has(rule.categoryId))) continue;
+    const spend = recurringRunSpend(rule, data.toReporting);
+    const isIncome = rule.type === 'income';
+    if (type === 'expense' && (isIncome || spend === 0)) continue;
+    if (type === 'income' && !isIncome) continue;
+    const amount = isIncome ? data.toReporting(rule.amount, rule.currency) : spend;
+    const perMonth = recurringAmountPerMonth(
+      amount,
+      rule.recurrencePattern,
+      rule.recurrenceInterval,
+    );
+    if (rule.isActive) {
+      if (isIncome) monthlyIncome += perMonth;
+      else monthly += perMonth;
+    }
+    const unit = PATTERN_UNIT[rule.recurrencePattern] ?? rule.recurrencePattern;
+    const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
+    rows.push({
+      _id: rule.id,
+      _logo: rule.logoId ?? null,
+      _icon: category?.icon ?? null,
+      name: rule.name || rule.note || category?.name || 'Recurring',
+      amount: money(amount),
+      every: rule.recurrenceInterval > 1 ? `${rule.recurrenceInterval} ${unit}s` : unit,
+      next: rule.nextRunDate ? txDay({ date: rule.nextRunDate }) : null,
+      per_month: money(perMonth),
+      per_year: money(perMonth * 12),
+      category: category?.name ?? null,
+      kind: rule.instalmentCount
+        ? 'instalment'
+        : rule.type === 'transfer'
+          ? 'repayment'
+          : 'subscription',
+      active: rule.isActive,
+    });
+  }
+  rows.sort((x, y) => Number(y.per_month) - Number(x.per_month));
+  return {
+    ref,
+    kind: 'recurring',
+    columns: [
+      { key: 'name', format: 'text' },
+      { key: 'amount', format: 'money' },
+      { key: 'every', format: 'text' },
+      { key: 'next', format: 'date' },
+      { key: 'per_month', format: 'money' },
+      { key: 'category', format: 'text' },
+    ],
+    rows,
+    // Bills and income are never added together: with type all, the totals
+    // are the bills' and income has its own.
+    meta: {
+      type,
+      count: rows.length,
+      ...(type === 'income'
+        ? { per_month_total: money(monthlyIncome), per_year_total: money(monthlyIncome * 12) }
+        : { per_month_total: money(monthly), per_year_total: money(monthly * 12) }),
+      ...(type === 'all'
+        ? {
+            income_per_month_total: money(monthlyIncome),
+            net_per_month: money(monthlyIncome - monthly),
+          }
+        : {}),
+    },
+    open: { screen: 'recurring' },
+  };
+}
+
+// ── net_worth_history ────────────────────────────────────────────────────────
+
+function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const months = clampInt(input.months, 12, 2, 60);
+  const last = currentMonthKey(data);
+  // The accounts Insights' Asset History counts by default: archived ones
+  // too, since they held money in the months before they were closed.
+  const included = data.accounts.filter((a) => !a.deletedAt && a.includeInTotals);
+  const ledger = buildAssetHistoryLedger({
+    accounts: included,
+    transactions: data.transactions.filter((tx) => !tx.deletedAt),
+    monthKeyOf: (tx) => monthKeyOf(data, tx),
+  });
+  const rows: Row[] = [];
+  let previous: number | null = null;
+  for (let i = months - 1; i >= 0; i--) {
+    const monthKey = shiftMonthKey(last, -i);
+    const total = assetHistoryTotalForMonth(ledger, {
+      monthKey,
+      monthEndDayKey: monthRange(data, monthKey).to,
+      todayDayKey: data.today,
+      toReportingCurrency: data.toReporting,
+    });
+    rows.push({
+      label: monthKey,
+      net_worth: money(total),
+      change: previous === null ? null : money(total - previous),
+    });
+    previous = total;
+  }
+  const first = Number(rows[0]?.net_worth ?? 0);
+  const end = Number(rows.at(-1)?.net_worth ?? 0);
+  return {
+    ref,
+    kind: 'series',
+    columns: [
+      { key: 'label', format: 'month' },
+      { key: 'net_worth', format: 'money' },
+      { key: 'change', format: 'signed_money' },
+    ],
+    rows,
+    meta: { start: money(first), end: money(end), change: money(end - first), months },
+    open: { screen: 'insights', insight: 'asset_history' },
+  };
+}
+
+// ── dispatch ─────────────────────────────────────────────────────────────────
+
+const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => ToolOutput> = {
+  summarize,
+  compare,
+  list_transactions: listTransactions,
+  get_budgets: getBudgets,
+  get_accounts: getAccounts,
+  get_recurring: getRecurring,
+  net_worth_history: netWorthHistory,
+};
+
+export const ASSISTANT_TOOL_NAMES = Object.keys(TOOLS);
+
+/** Runs one tool call. Never throws: a failure is an error the model can read and recover from. */
+export function runAssistantTool(
+  data: AssistantData,
+  name: string,
+  input: unknown,
+  ref: string,
+): ToolOutput {
+  const tool = TOOLS[name];
+  if (!tool) return { error: `Unknown tool ${name}` };
+  if (input && typeof input === 'object' && '_invalid_arguments' in input) {
+    return {
+      error: 'The arguments were not valid JSON. Call the tool again with valid arguments.',
+    };
+  }
+  try {
+    return tool(data, (input && typeof input === 'object' ? input : {}) as Input, ref);
+  } catch (caught) {
+    return {
+      error: `The tool failed: ${caught instanceof Error ? caught.message : String(caught)}`,
+    };
+  }
+}

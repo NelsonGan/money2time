@@ -1,0 +1,321 @@
+import { AssistantConversation } from '~/features/assistant/agent/loop';
+import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
+import { groundStat, parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
+import { splitFigures } from '~/features/assistant/components/format';
+import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
+import { buildContextBlock } from '~/features/assistant/engine/context';
+import { toolResultText } from '~/features/assistant/engine/serialize';
+import { ASSISTANT_TOOL_NAMES, runAssistantTool } from '~/features/assistant/engine/tools';
+import { type Dataset, isToolError } from '~/features/assistant/engine/types';
+import { questionWithQuote } from '~/features/assistant/lib/quote';
+
+// require, not import: the app's typecheck does not know Workers types.
+const worker = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/tools');
+
+const TODAY = '2026-12-07';
+const { data } = demoAssistantData('malaysia', TODAY);
+
+function run(name: string, input: Record<string, unknown> = {}): Dataset {
+  const output = runAssistantTool(data, name, input, 'r1');
+  if (isToolError(output)) throw new Error(`${name}: ${output.error}`);
+  return output;
+}
+
+describe('assistant tools', () => {
+  it('runs exactly the tools the Worker offers the model', () => {
+    expect([...ASSISTANT_TOOL_NAMES].sort()).toEqual([...worker.ASSISTANT_TOOL_NAMES].sort());
+  });
+
+  it('offers only read tools to an app that can only read', () => {
+    const names = worker
+      .toolsFor(worker.ASSISTANT_TOOLSET, ['read'])
+      .map((tool: { name: string }) => tool.name);
+    expect(names.sort()).toEqual([...worker.ASSISTANT_TOOL_NAMES].sort());
+    expect(worker.toolsFor(worker.ASSISTANT_TOOLSET, [])).toEqual([]);
+  });
+
+  it('adds up a month the same way category by category and in total', () => {
+    const month = run('summarize', { from: '2026-11', to: '2026-11' });
+    expect(month.kind).toBe('breakdown');
+    const sum = month.rows.reduce((total, row) => total + Number(row.value), 0);
+    expect(sum).toBeCloseTo(Number(month.meta.total), 2);
+    const shares = month.rows.reduce((total, row) => total + Number(row.share ?? 0), 0);
+    expect(shares).toBeCloseTo(1, 2);
+  });
+
+  it('lists the biggest entries first, with ids the app opens', () => {
+    const list = run('list_transactions', {
+      sort: 'amount_desc',
+      limit: 5,
+      from: '2026-11',
+      to: '2026-11',
+    });
+    expect(list.rows).toHaveLength(5);
+    const amounts = list.rows.map((row) => Math.abs(Number(row.amount)));
+    expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
+    const ids = new Set(data.transactions.map((tx) => tx.id));
+    for (const row of list.rows) expect(ids.has(String(row._id))).toBe(true);
+  });
+
+  it('finds a trip by its group name', () => {
+    const trip = run('list_transactions', { search: 'bali', limit: 50 });
+    expect(trip.rows.length).toBeGreaterThan(0);
+  });
+
+  it('answers a misspelt category with the names it knows', () => {
+    const output = runAssistantTool(data, 'summarize', { categories: ['Foood'] }, 'r1');
+    expect(isToolError(output) ? output.hint : '').toMatch(/Food/);
+  });
+
+  it('keeps every result small enough to send back', () => {
+    for (const [name, input] of [
+      ['summarize', { group_by: 'month', from: '2025-01', to: '2026-12' }],
+      ['list_transactions', { limit: 200 }],
+      ['get_recurring', {}],
+      ['get_accounts', {}],
+      ['get_budgets', {}],
+      ['net_worth_history', { months: 24 }],
+      ['compare', {}],
+    ] as const) {
+      expect(toolResultText(run(name, input)).length).toBeLessThan(12_000);
+    }
+  });
+
+  it('names the budget spending outside the lines, groups included', () => {
+    const november = run('get_budgets', { date: '2026-11' });
+    const outside = november.rows.filter((row) => row.line !== 'budget');
+    expect(outside.map((row) => row.label)).toContain('Bali Trip');
+    const named = outside.reduce((sum, row) => sum + Number(row.spent), 0);
+    expect(named).toBeCloseTo(
+      Number(november.meta.unbudgeted_spent) + Number(november.meta.group_spent),
+      1,
+    );
+  });
+
+  it('keeps net worth whole when only some account types are listed', () => {
+    const all = run('get_accounts');
+    const cards = run('get_accounts', { types: ['credit'] });
+    expect(cards.rows.every((row) => row.type === 'credit')).toBe(true);
+    expect(cards.meta.net_worth).toBe(all.meta.net_worth);
+  });
+
+  it('never adds recurring income to the bills total', () => {
+    const bills = run('get_recurring', { type: 'expense' });
+    const income = run('get_recurring', { type: 'income' });
+    const both = run('get_recurring', { type: 'all' });
+    expect(both.meta.per_month_total).toBe(bills.meta.per_month_total);
+    expect(both.meta.income_per_month_total).toBe(income.meta.per_month_total);
+  });
+
+  it('compares months given as plain strings', () => {
+    const fromStrings = run('compare', { period: '2026-11', baseline: '2026-10' });
+    const fromRanges = run('compare', {
+      period: { from: '2026-11', to: '2026-11' },
+      baseline: { from: '2026-10', to: '2026-10' },
+    });
+    expect(fromStrings.meta).toEqual(fromRanges.meta);
+  });
+
+  it('answers a call with broken arguments with an error, not the defaults', () => {
+    expect(
+      isToolError(runAssistantTool(data, 'summarize', { _invalid_arguments: true }, 'r1')),
+    ).toBe(true);
+  });
+
+  it('starts a conversation with a short context block', () => {
+    const block = buildContextBlock(data, {
+      language: 'English',
+      userName: 'Aiman',
+      groupNames: ['Bali Trip'],
+    });
+    expect(block).toContain(TODAY);
+    expect(block.length).toBeLessThan(4_000);
+  });
+});
+
+describe('parseAnswer', () => {
+  it('splits an answer into its headline, charts and follow-ups', () => {
+    const answer = parseAnswer(
+      [
+        'You spent **RM2,610** on food in November.',
+        '```chart',
+        '{"type":"donut","ref":"r1","title":"Food"}',
+        '```',
+        '- Mostly eating out.',
+        '```followups',
+        '["And October?","Biggest meals?"]',
+        '```',
+      ].join('\n'),
+    );
+    expect(answer.parts.map((part) => part.kind)).toEqual(['text', 'chart', 'text']);
+    expect(answer.followups).toEqual(['And October?', 'Biggest meals?']);
+  });
+
+  it('draws HTML bold as bold and drops other tags', () => {
+    const { parts } = parseAnswer('Spending is <b>RM3,676</b> so far.<br>');
+    expect(parts).toEqual([{ kind: 'text', text: 'Spending is **RM3,676** so far.' }]);
+  });
+
+  it('reads a chart written with its type as the fence language', () => {
+    const answer = parseAnswer('```stats\n{"items":[{"label":"Nov","value":12}]}\n```');
+    expect(answer.parts[0]).toMatchObject({ kind: 'chart', spec: { type: 'stats' } });
+  });
+
+  it('keeps a broken chart out of the answer instead of failing', () => {
+    const answer = parseAnswer('Total **RM5**.\n```chart\n{"type":"bar"\n```');
+    expect(answer.parts.map((part) => part.kind)).toEqual(['text', 'chart_error']);
+  });
+
+  it('draws a chart that does not fit its data as the next best thing', () => {
+    const breakdown = run('summarize', { from: '2026-11', to: '2026-11' });
+    expect(resolveChart({ type: 'donut', ref: 'r1' }, breakdown)).toBe(
+      breakdown.rows.length > 8 ? 'bar' : 'donut',
+    );
+    expect(resolveChart({ type: 'line', ref: 'r1' }, breakdown)).toBe('table');
+  });
+});
+
+describe('AssistantConversation', () => {
+  function scripted() {
+    const requests: StepRequest[] = [];
+    let n = 0;
+    const transport = async (request: StepRequest): Promise<StepResponse> => {
+      requests.push(JSON.parse(JSON.stringify(request)));
+      n++;
+      // Odd steps call a tool (with reasoning), even steps answer.
+      return n % 2
+        ? {
+            content: [
+              { type: 'reasoning', details: [{ n }], source: 'anthropic' },
+              { type: 'tool_use', id: `t${n}`, name: 'summarize', input: {} },
+            ],
+            stopReason: 'tool_use',
+          }
+        : { content: [{ type: 'text', text: `Answer ${n}` }], stopReason: 'end_turn' };
+    };
+    return { requests, chat: new AssistantConversation(transport, () => data) };
+  }
+
+  it('sends earlier questions exactly as before, so they read from the cache', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('First?', { context: '<context>x</context>' });
+    await chat.ask('Second?');
+    const firstAnswerStep = requests[1].messages;
+    const nextQuestion = requests[2].messages;
+    expect(nextQuestion.slice(0, firstAnswerStep.length)).toEqual(firstAnswerStep);
+  });
+
+  it('cuts the history in one jump and keeps the context in front', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Q1', { context: '<context>x</context>' });
+    for (let i = 2; i <= 7; i++) await chat.ask(`Q${i}`);
+    const last = requests.at(-1)!.messages;
+    const first = last[0];
+    expect(first.role).toBe('user');
+    expect(first.content[0]).toEqual({ type: 'text', text: '<context>x</context>' });
+    expect(JSON.stringify(last)).not.toContain('Q1"');
+    expect(JSON.stringify(last)).toContain('Q5');
+  });
+
+  it('drops the reasoning a cut would invalidate, then only adds to the history', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Q1', { context: '<context>x</context>' });
+    for (let i = 2; i <= 7; i++) await chat.ask(`Q${i}`);
+    const cutAt = requests.findIndex((request) =>
+      JSON.stringify(request.messages).includes('"Q7"'),
+    );
+    const kept = requests[cutAt].messages.slice(0, -1);
+    expect(JSON.stringify(kept)).not.toContain('reasoning');
+    // Reasoning from the question asked after the cut is kept and resent.
+    expect(JSON.stringify(requests.at(-1)!.messages.at(-2))).toContain('reasoning');
+    await chat.ask('Q8');
+    const before = requests[requests.length - 3].messages;
+    const after = requests.at(-2)!.messages;
+    expect(after.slice(0, before.length)).toEqual(before);
+  });
+
+  it('keeps the question id it is given, for a free retry', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Again?', { questionId: 'question-123' });
+    expect(new Set(requests.map((request) => request.questionId))).toEqual(
+      new Set(['question-123']),
+    );
+  });
+});
+
+describe('questionWithQuote', () => {
+  it('puts the page a question came from in front of it', () => {
+    expect(
+      questionWithQuote('How does that compare with usual?', {
+        title: 'Breakdown · December 2026',
+        detail: 'Home · RM2,422.90 · 31%',
+      }),
+    ).toBe(
+      '[Asked from Breakdown · December 2026: Home · RM2,422.90 · 31%]\nHow does that compare with usual?',
+    );
+    expect(questionWithQuote('How much have I spent?')).toBe('How much have I spent?');
+  });
+});
+
+describe('splitFigures', () => {
+  const figures = (text: string, symbol = 'RM') =>
+    splitFigures(text, symbol)
+      .filter((piece) => piece.figure)
+      .map((piece) => piece.text);
+
+  it('finds money and percentages, not the full stop after them', () => {
+    expect(figures('Home stayed between RM2,316 and RM2,423.')).toEqual(['RM2,316', 'RM2,423']);
+    expect(figures('Home averaged about 39% of spending, up +4 %.')).toEqual(['39%', '+4 %']);
+    expect(figures('Spent −RM12.50 less, S$45 and €1,200.50 abroad', 'RM')).toEqual([
+      '−RM12.50',
+      'S$45',
+      '€1,200.50',
+    ]);
+  });
+
+  it('leaves plain counts, years and codes as words', () => {
+    expect(figures('In the last 13 months of 2026, Q3 was quiet')).toEqual([]);
+    expect(figures('From RM10-RM20 a week, 5-8% of it')).toEqual(['RM10', 'RM20', '8%']);
+  });
+
+  it('knows the ledger symbol, before or after the number', () => {
+    expect(figures('Wydano 120 zł i 30,50 zł', 'zł')).toEqual(['120 zł', '30,50 zł']);
+    expect(figures('Rp50.000 for parking', 'Rp')).toEqual(['Rp50.000']);
+  });
+
+  it('keeps every character in order', () => {
+    const text = 'Total RM7,883 is 12% above **usual**.';
+    expect(
+      splitFigures(text, 'RM')
+        .map((piece) => piece.text)
+        .join(''),
+    ).toBe(text);
+  });
+});
+
+describe('groundStat', () => {
+  const numbers = [4812.37, 0.31, 2.0, 18, -120.5];
+
+  it('keeps figures from tool results, rounded as answers write them', () => {
+    expect(groundStat({ label: 'Nov', value: 4812, unit: 'money' }, numbers)?.value).toBe(4812);
+    expect(groundStat({ label: 'Refund', value: 120.5, unit: 'money' }, numbers)?.value).toBe(
+      120.5,
+    );
+    expect(groundStat({ label: 'Entries', value: 18, unit: 'count' }, numbers)?.value).toBe(18);
+  });
+
+  it('drops a figure the model worked out itself', () => {
+    expect(groundStat({ label: 'Average', value: 267.35, unit: 'money' }, numbers)).toBeNull();
+  });
+
+  it('reads a percentage as a fraction or as written', () => {
+    expect(groundStat({ label: 'Share', value: 31, unit: 'percent' }, numbers)?.value).toBe(0.31);
+    expect(groundStat({ label: 'Share', value: 0.31, unit: 'percent' }, numbers)?.value).toBe(0.31);
+    expect(groundStat({ label: 'Rise', value: 2, unit: 'percent' }, numbers)?.value).toBe(2);
+  });
+
+  it('leaves off a change that is not in the results', () => {
+    const item = groundStat({ label: 'Nov', value: 4812, unit: 'money', change: 0.77 }, numbers);
+    expect(item).toMatchObject({ value: 4812, change: null });
+  });
+});

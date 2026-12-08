@@ -17,6 +17,8 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { AskPrompt } from '~/features/assistant/components/AskPrompt';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import {
   RecurringCommitmentCard,
   type RecurringCommitmentCardProps,
@@ -117,6 +119,11 @@ interface RecurringScreenProps {
   onOpenEditor: (ruleId?: string) => void;
   /** The gear in the header: Recurring settings. */
   onOpenSettings: () => void;
+  /**
+   * A question under the list: ask the assistant about these payments, quoting
+   * the next few by name.
+   */
+  onOpenAssistant?: (question: string, detail: string) => void;
   useNativeBackGesture?: boolean;
 }
 
@@ -124,6 +131,7 @@ export function RecurringScreen({
   onBack,
   onOpenEditor,
   onOpenSettings,
+  onOpenAssistant,
   useNativeBackGesture = false,
 }: RecurringScreenProps) {
   const themeColors = useThemeColors();
@@ -512,6 +520,12 @@ export function RecurringScreen({
     }
   }, []);
 
+  // The next payments by name, quoted above a question asked from here.
+  const upcomingNames = rows.flatMap((row) => (row.kind === 'timelineCard' ? [row.card.name] : []));
+  const recurringDetail =
+    upcomingNames.slice(0, 3).join(', ') +
+    (upcomingNames.length > 3 ? ` +${upcomingNames.length - 3}` : '');
+
   const content = (
     <SettingsPageLayout>
       <View style={styles.headerWrap}>
@@ -534,6 +548,18 @@ export function RecurringScreen({
         contentContainerStyle={[styles.listContent, { paddingBottom: listBottomPadding }]}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
+        ListFooterComponent={
+          onOpenAssistant && isAssistantAvailable() && rows.length > 0 ? (
+            <AskPrompt
+              className="mt-4"
+              questions={[
+                String(I18n.t('assistant.context.recurring_hours')),
+                String(I18n.t('assistant.context.recurring_total')),
+              ]}
+              onAsk={(question) => onOpenAssistant(question, recurringDetail)}
+            />
+          ) : undefined
+        }
         renderItem={renderRow}
         initialNumToRender={14}
         maxToRenderPerBatch={14}
