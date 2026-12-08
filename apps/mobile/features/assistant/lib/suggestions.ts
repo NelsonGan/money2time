@@ -2,6 +2,7 @@ import type { ClayIconName } from '~/components/ui/ClayIcon';
 import { I18n } from '~/lib/i18n';
 
 import type { AssistantData } from '../engine/types';
+import type { AssistantPage } from './pages';
 
 export interface Suggestion {
   icon: ClayIconName;
@@ -25,6 +26,8 @@ export interface AssistantEntryContext {
    * a question asked from the page, so the question is not read on its own.
    */
   detail?: string;
+  /** The page's own questions, offered again on the start screen. */
+  questions?: string[];
 }
 
 /**
@@ -65,6 +68,12 @@ export function startSuggestions(data: AssistantData): Suggestion[] {
 /** Questions about the page the assistant was opened from. */
 export function contextSuggestions(context: AssistantEntryContext | null): Suggestion[] {
   if (!context) return [];
+  if (context.questions?.length) {
+    return context.questions
+      .filter(Boolean)
+      .slice(0, 3)
+      .map((question) => ({ icon: 'ui/ask', question }));
+  }
   const { subject, period } = context;
   const t = (key: string, params?: Record<string, string>) =>
     I18n.t(`assistant.context.${key}`, params);
@@ -103,4 +112,64 @@ export function contextSuggestions(context: AssistantEntryContext | null): Sugge
     default:
       return [];
   }
+}
+
+const TAB_LABEL_KEYS: Record<string, string> = {
+  calendar: 'nav.tab_calendar',
+  accounts: 'nav.tab_accounts',
+  insights: 'nav.tab_insights',
+  albums: 'nav.tab_albums',
+  goals: 'nav.tab_goals',
+  recurring: 'nav.tab_recurring',
+  instalments: 'nav.tab_instalments',
+  reimbursements: 'nav.tab_reimbursements',
+  receipts: 'nav.tab_receipts',
+  settleUp: 'nav.tab_settle_up',
+  taxRelief: 'nav.tab_tax_relief',
+};
+
+/** For the model: what each main page is, when the page says nothing more. */
+const TAB_DESCRIPTIONS: Record<string, string> = {
+  calendar: 'The Calendar page: entries day by day for the current month.',
+  accounts: 'The Accounts page: balances, goals and loans.',
+  insights: 'The Insights page: spending and income charts.',
+  albums: 'The Albums page: albums and groups of shared entries (trips, events, households).',
+  goals: 'The Goals page: savings goals and their progress.',
+  recurring: 'The Recurring page: subscriptions, bills and other repeating entries.',
+  instalments: 'The Instalments page: instalment plans and what is left to pay.',
+  reimbursements: 'The Reimbursements page: expenses waiting to be paid back.',
+  receipts: 'The Receipts page: scanned receipts.',
+  settleUp: 'The Balances page: what friends owe and are owed for shared bills.',
+  taxRelief: 'The Tax Relief page: tax relief claims for the year.',
+};
+
+/**
+ * What a main page offers when it says nothing about itself: its name, a line
+ * for the model and two or three questions its kind of data answers.
+ */
+export function tabPage(tab: string): AssistantPage | null {
+  const labelKey = TAB_LABEL_KEYS[tab];
+  if (!labelKey) return null;
+  const s = (key: string) => String(I18n.t(`assistant.${key}`));
+  const questions: Record<string, string[]> = {
+    calendar: [s('suggest.month_total'), s('suggest.biggest'), s('suggest.compare')],
+    accounts: [s('context.net_worth_change'), s('context.owe'), s('context.goals')],
+    insights: [s('suggest.where_last_month'), s('context.spending_trend'), s('suggest.compare')],
+    albums: [s('context.albums_most'), s('suggest.biggest')],
+    goals: [s('context.goals'), s('context.net_worth_change')],
+    recurring: [s('context.recurring_total'), s('context.recurring_hours')],
+    instalments: [s('context.owe'), s('suggest.month_total')],
+    reimbursements: [s('suggest.biggest'), s('suggest.month_total')],
+    receipts: [s('suggest.biggest'), s('suggest.month_total')],
+    settleUp: [s('suggest.biggest'), s('suggest.month_total')],
+    taxRelief: [s('suggest.biggest'), s('suggest.month_total')],
+  };
+  return {
+    context: {
+      source: tab,
+      description: TAB_DESCRIPTIONS[tab],
+      label: String(I18n.t(labelKey)),
+    },
+    questions: questions[tab] ?? [],
+  };
 }

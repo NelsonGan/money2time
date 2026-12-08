@@ -57,6 +57,7 @@ export const CLAY_ICON_SOURCES = {
   'settings/accounts': require('../assets/clay-icons/settings/accounts.png'),
   'settings/albums': require('../assets/clay-icons/settings/albums.png'),
   'settings/app-lock': require('../assets/clay-icons/settings/app-lock.png'),
+  'settings/assistant': require('../assets/clay-icons/settings/assistant.png'),
   'settings/auto-log': require('../assets/clay-icons/settings/auto-log.png'),
   'settings/budget': require('../assets/clay-icons/settings/budget.png'),
   'settings/categories': require('../assets/clay-icons/settings/categories.png'),

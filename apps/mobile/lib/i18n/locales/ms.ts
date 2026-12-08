@@ -5089,6 +5089,36 @@ const ms = {
     open_budget: 'Buka Bajet',
     open_recurring: 'Buka Berulang',
     open_accounts: 'Buka Akaun',
+    open: 'Buka Pembantu',
+    chats: 'Sembang',
+    page_placeholder: 'Tanya tentang halaman ini',
+    chats_empty: 'Belum ada sembang',
+    chats_search: 'Cari sembang',
+    chats_week: '7 hari lepas',
+    chats_month: '30 hari lepas',
+    chats_no_match: 'Tiada sembang sepadan',
+    chats_delete_hint: 'Tekan lama untuk padam',
+    chats_delete_title: 'Padam sembang ini?',
+    settings: {
+      title: 'Tetapan Pembantu',
+      section_pages: 'Pada halaman',
+      section_chat: 'Sembang',
+      floating: 'Butang Pembantu terapung',
+      floating_info:
+        'Butang kecil di atas halaman utama. Ia membuka soalan tentang apa yang ditunjukkan halaman.',
+      new_chat: 'Soalan halaman mula sembang baharu',
+      new_chat_info:
+        'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
+      ask_next: 'Tunjukkan soalan Tanya seterusnya',
+      ask_next_info:
+        'Cadangan soalan seterusnya di bawah jawapan terkini dibuka. Anda masih boleh melipatnya di sana.',
+      history: 'Simpan sejarah sembang',
+      history_info:
+        'Sembang disimpan pada telefon ini supaya anda boleh membukanya semula dari Sembang. Ia tidak pernah disandarkan atau disegerakkan.',
+      delete_all: 'Padam semua sembang',
+      delete_all_title: 'Padam semua sembang?',
+      delete_all_message: 'Ia dipadam daripada telefon ini. Ini tidak boleh dibuat asal.',
+    },
     working: {
       thinking: 'Sedang berfikir…',
       entries: 'Menyemak catatan anda…',
@@ -5132,6 +5162,7 @@ const ms = {
       spending_trend: 'Adakah perbelanjaan saya meningkat atau menurun?',
       income_trend: 'Adakah pendapatan saya meningkat atau menurun?',
       owe: 'Berapa banyak hutang saya pada kad dan pinjaman?',
+      albums_most: 'Album mana yang paling mahal?',
     },
   },
 };

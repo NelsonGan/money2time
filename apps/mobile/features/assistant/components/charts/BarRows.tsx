@@ -1,12 +1,13 @@
 import { View } from 'react-native';
 
-import { CategoryEmoji, Text } from '~/components/ui';
+import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useThemeColors } from '~/hooks/useThemeColors';
 
 import type { Dataset } from '../../engine/types';
 import { formatLabel, formatMoney, formatPercent } from '../format';
 import { ProgressBar } from './ProgressBar';
+import { rowHasIcon, RowIcon } from './RowIcon';
 
 const VALUE_KEYS = ['value', 'per_month', 'amount', 'spent', 'balance', 'net_worth', 'expense'];
 
@@ -40,6 +41,8 @@ export function BarRows({
     .slice(0, limit ?? (comparison ? 8 : 10));
   const max = Math.max(1, ...rows.map((row) => Math.abs(Number(row[valueKey]))));
   const income = dataset.meta.type === 'income';
+  // Rows line up: one without an icon ("Other") keeps the icon's room.
+  const anyIcon = rows.some(rowHasIcon);
 
   return (
     <View className="gap-3">
@@ -50,15 +53,14 @@ export function BarRows({
         const good = comparison ? (income ? value > 0 : value < 0) : false;
         const barColor = comparison ? (good ? colors.success : colors.error) : colors.primary;
         const share = typeof row.share === 'number' ? row.share : null;
-        const icon = typeof row._icon === 'string' ? row._icon : null;
         return (
           <View
             key={`${String(row._key ?? row[labelKey])}-${index}`}
             className="flex-row items-center gap-2.5"
           >
-            {icon ? (
+            {anyIcon ? (
               <View className="h-8 w-8 items-center justify-center">
-                <CategoryEmoji icon={icon} size={26} />
+                {rowHasIcon(row) ? <RowIcon row={row} size={26} /> : null}
               </View>
             ) : null}
             <View className="min-w-0 flex-1 gap-1">

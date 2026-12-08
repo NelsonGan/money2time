@@ -5066,6 +5066,35 @@ const pl = {
     open_budget: 'Otwórz Budżet',
     open_recurring: 'Otwórz Cykliczne',
     open_accounts: 'Otwórz Konta',
+    open: 'Otwórz Asystenta',
+    chats: 'Czaty',
+    page_placeholder: 'Zapytaj o tę stronę',
+    chats_empty: 'Brak czatów',
+    chats_search: 'Szukaj czatów',
+    chats_week: 'Ostatnie 7 dni',
+    chats_month: 'Ostatnie 30 dni',
+    chats_no_match: 'Brak pasujących czatów',
+    chats_delete_hint: 'Przytrzymaj, aby usunąć',
+    chats_delete_title: 'Usunąć ten czat?',
+    settings: {
+      title: 'Ustawienia Asystenta',
+      section_pages: 'Na stronach',
+      section_chat: 'Czat',
+      floating: 'Pływający przycisk Asystenta',
+      floating_info:
+        'Mały przycisk nad głównymi stronami. Otwiera pytania o to, co pokazuje strona.',
+      new_chat: 'Pytania ze strony zaczynają nowy czat',
+      new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
+      ask_next: 'Pokazuj „Zapytaj dalej”',
+      ask_next_info:
+        'Sugerowane kolejne pytania pod ostatnią odpowiedzią są rozwinięte. Nadal możesz je tam zwinąć.',
+      history: 'Zachowuj historię czatów',
+      history_info:
+        'Czaty zostają na tym telefonie, by można je było ponownie otworzyć z Czatów. Nigdy nie są kopiowane ani synchronizowane.',
+      delete_all: 'Usuń wszystkie czaty',
+      delete_all_title: 'Usunąć wszystkie czaty?',
+      delete_all_message: 'Zostaną usunięte z tego telefonu. Nie można tego cofnąć.',
+    },
     working: {
       thinking: 'Myślę…',
       entries: 'Przeglądam Twoje wpisy…',
@@ -5108,6 +5137,7 @@ const pl = {
       spending_trend: 'Czy moje wydatki rosną, czy maleją?',
       income_trend: 'Czy mój dochód rośnie, czy maleje?',
       owe: 'Ile jestem winien na kartach i pożyczkach?',
+      albums_most: 'Które albumy kosztują mnie najwięcej?',
     },
   },
 };

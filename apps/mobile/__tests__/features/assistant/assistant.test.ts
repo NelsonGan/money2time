@@ -151,6 +151,31 @@ describe('parseAnswer', () => {
     expect(answer.followups).toEqual(['And October?', 'Biggest meals?']);
   });
 
+  it('reads a follow-ups block with stray characters after its language', () => {
+    const answer = parseAnswer(
+      [
+        'November was the only month to fall.',
+        '```followups">',
+        '["What changed in December 2026?","Show my savings goals"]',
+        '```',
+      ].join('\n'),
+    );
+    expect(answer.parts).toEqual([{ kind: 'text', text: 'November was the only month to fall.' }]);
+    expect(answer.followups).toEqual(['What changed in December 2026?', 'Show my savings goals']);
+  });
+
+  it('keeps prose after inline triple backticks followed by punctuation', () => {
+    const answer = parseAnswer('The total is ```RM5```.\nFood led the month.');
+    expect(answer.parts).toEqual([
+      { kind: 'text', text: 'The total is ```RM5```.\nFood led the month.' },
+    ]);
+  });
+
+  it('reads a chart whose JSON starts on the fence line', () => {
+    const answer = parseAnswer('```chart {"type":"bar","ref":"r1"}\n```');
+    expect(answer.parts).toEqual([{ kind: 'chart', spec: { type: 'bar', ref: 'r1' } }]);
+  });
+
   it('draws HTML bold as bold and drops other tags', () => {
     const { parts } = parseAnswer('Spending is <b>RM3,676</b> so far.<br>');
     expect(parts).toEqual([{ kind: 'text', text: 'Spending is **RM3,676** so far.' }]);

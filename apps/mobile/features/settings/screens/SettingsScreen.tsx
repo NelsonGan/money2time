@@ -116,6 +116,8 @@ interface SettingsScreenProps {
   onOpenTaxRelief: () => void;
   onOpenWidgets: () => void;
   onOpenWidgetPreviews?: () => void;
+  /** The Assistant; absent where it is not available. */
+  onOpenAssistant?: () => void;
   onCreateLedger: () => void;
   onManageLedgers: () => void;
 }
@@ -155,6 +157,7 @@ export function SettingsScreen({
   onOpenTaxRelief,
   onOpenWidgets,
   onOpenWidgetPreviews,
+  onOpenAssistant,
   onCreateLedger,
   onManageLedgers,
 }: SettingsScreenProps) {
@@ -584,6 +587,13 @@ export function SettingsScreen({
                   label={I18n.t('settings.notifications')}
                   onPress={onOpenNotifications}
                 />
+                {onOpenAssistant ? (
+                  <SettingsGridTile
+                    icon={<ClayIcon name="settings/assistant" size={34} flatSize={20} />}
+                    label={I18n.t('assistant.title')}
+                    onPress={onOpenAssistant}
+                  />
+                ) : null}
                 {/* The hub holds nothing but the Live Activity today, so on
                   Android it would open an empty page. */}
                 {isLiveActivityAvailable ? (

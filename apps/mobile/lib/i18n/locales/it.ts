@@ -5084,6 +5084,36 @@ const it = {
     open_budget: 'Apri Budget',
     open_recurring: 'Apri Ricorrenti',
     open_accounts: 'Apri Conti',
+    open: 'Apri l’Assistente',
+    chats: 'Chat',
+    page_placeholder: 'Chiedi di questa pagina',
+    chats_empty: 'Ancora nessuna chat',
+    chats_search: 'Cerca chat',
+    chats_week: 'Ultimi 7 giorni',
+    chats_month: 'Ultimi 30 giorni',
+    chats_no_match: 'Nessuna chat corrisponde',
+    chats_delete_hint: 'Tieni premuto per eliminare',
+    chats_delete_title: 'Eliminare questa chat?',
+    settings: {
+      title: 'Impostazioni Assistente',
+      section_pages: 'Nelle pagine',
+      section_chat: 'Chat',
+      floating: 'Pulsante Assistente fluttuante',
+      floating_info:
+        'Un piccolo pulsante sulle pagine principali. Apre domande su ciò che la pagina mostra.',
+      new_chat: 'Le domande da una pagina aprono una nuova chat',
+      new_chat_info:
+        'Una domanda posta da una pagina apre una nuova chat. Quella precedente resta in Chat.',
+      ask_next: 'Mostra «Chiedi poi»',
+      ask_next_info:
+        'Le domande suggerite sotto l’ultima risposta sono aperte. Puoi comunque chiuderle lì.',
+      history: 'Conserva cronologia chat',
+      history_info:
+        'Le chat restano su questo telefono per riaprirle da Chat. Non vengono mai salvate in backup né sincronizzate.',
+      delete_all: 'Elimina tutte le chat',
+      delete_all_title: 'Eliminare tutte le chat?',
+      delete_all_message: 'Verranno eliminate da questo telefono. Non si può annullare.',
+    },
     working: {
       thinking: 'Sto pensando…',
       entries: 'Sfoglio le tue voci…',
@@ -5126,6 +5156,7 @@ const it = {
       spending_trend: 'Le mie spese stanno salendo o scendendo?',
       income_trend: 'Le mie entrate stanno salendo o scendendo?',
       owe: 'Quanto devo su carte e prestiti?',
+      albums_most: 'Quali album mi costano di più?',
     },
   },
 };

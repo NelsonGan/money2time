@@ -78,6 +78,7 @@ interface SettingsStackProps {
   /** `source` names the entry point, for the paywall funnel's attribution. */
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
+  onOpenAssistant?: () => void;
   onOpenFriendGroups: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
@@ -102,6 +103,7 @@ function SettingsHomeRoute({
   scrollToTopToken,
   onOpenProPaywall,
   onOpenSettleUp,
+  onOpenAssistant,
   onOpenInstalments,
   onOpenTutorials,
   onOpenSpendingMap,
@@ -109,6 +111,7 @@ function SettingsHomeRoute({
   scrollToTopToken: number;
   onOpenProPaywall: (source: string) => void;
   onOpenSettleUp: () => void;
+  onOpenAssistant?: () => void;
   onOpenInstalments: () => void;
   onOpenTutorials: () => void;
   onOpenSpendingMap: () => void;
@@ -148,6 +151,7 @@ function SettingsHomeRoute({
       onOpenProManagement={() => navigation.navigate('ProManagement')}
       onOpenShareAndEarn={() => navigation.navigate('ShareAndEarn')}
       onOpenSettleUp={onOpenSettleUp}
+      onOpenAssistant={onOpenAssistant}
       onOpenTutorials={onOpenTutorials}
       onCreateLedger={() => navigation.navigate('LedgerEditor')}
       onManageLedgers={() => navigation.navigate('Ledgers')}
@@ -168,6 +172,7 @@ export function SettingsStack({
   onOpenWageEditor,
   onOpenProPaywall,
   onOpenSettleUp,
+  onOpenAssistant,
   onOpenFriendGroups,
   onOpenInstalments,
   onOpenTutorials,
@@ -249,6 +254,7 @@ export function SettingsStack({
               scrollToTopToken={scrollToTopToken}
               onOpenProPaywall={onOpenProPaywall}
               onOpenSettleUp={onOpenSettleUp}
+              onOpenAssistant={onOpenAssistant}
               onOpenInstalments={onOpenInstalments}
               onOpenTutorials={onOpenTutorials}
               onOpenSpendingMap={onOpenSpendingMap}

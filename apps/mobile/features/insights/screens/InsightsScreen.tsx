@@ -81,10 +81,10 @@ import { useResolvedTheme } from '~/context/ThemeContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
-import { AskPrompt } from '~/features/assistant/components/AskPrompt';
-import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
-import { BudgetPagerView } from '~/features/budget/screens';
+import { type BudgetMonthWhen, BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
   type AssetHistoryAccountOverrides,
@@ -2406,13 +2406,17 @@ const InsightsWindowPage = React.memo(
     onScrollNearEnd: (pageData: InsightPageData) => void;
   }) {
     const bottomNavInset = useBottomNavContentInset();
+    // The floating Assistant button sits over the page's trailing corner: the
+    // last row scrolls clear of it (only in the tab shell, where it shows).
+    const assistantFabInset = useAssistantFabInset();
+    const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
     const reportBottomNavScroll = useBottomNavScrollReporter();
     const contentStyle = useMemo(
       () => ({
         ...INSIGHTS_SCROLL_CONTENT_STYLE,
-        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset,
+        paddingBottom: INSIGHTS_SCROLL_CONTENT_STYLE.paddingBottom + bottomNavInset + fabInset,
       }),
-      [bottomNavInset],
+      [bottomNavInset, fabInset],
     );
     const handleScroll = useCallback(
       (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -2514,8 +2518,6 @@ interface InsightsScreenProps {
   }) => void;
   onOpenPeriodBudgetEditor: (budgetId: string) => void;
   onCreateCustomBudget: (period: BudgetPeriod, periodKey: string) => void;
-  /** Ask the assistant a question about this page (the prompt under its content). */
-  onOpenAssistant?: (context: AssistantEntryContext, question?: string) => void;
   activityBreakdownInsightRequest?: {
     insightType: NavigableInsightType;
     anchorDateKey?: string;
@@ -2536,7 +2538,6 @@ export function InsightsScreen({
   onOpenBudgetTemplateEditor,
   onOpenPeriodBudgetEditor,
   onCreateCustomBudget,
-  onOpenAssistant,
   activityBreakdownInsightRequest = null,
 }: InsightsScreenProps) {
   const {
@@ -2712,6 +2713,8 @@ export function InsightsScreen({
   // Budget is a month pager shown in place of the period pager, so the header
   // drives it through this handle.
   const [monthPagerLabel, setMonthPagerLabel] = useState('');
+  // Past, current, future or no budget: what the Assistant's budget questions can ask.
+  const [monthPagerWhen, setMonthPagerWhen] = useState<BudgetMonthWhen>('current');
   // Dims the header's arrow at the pager's first or last month.
   const [monthPagerEdges, setMonthPagerEdges] = useState<MonthPagerEdges>({
     atStart: false,
@@ -4325,6 +4328,88 @@ export function InsightsScreen({
     : effectivePeriodPreset;
   const displayCurrentPeriodState =
     pendingActivityBreakdownTarget?.periodState ?? currentPeriodState;
+  // What the page shows, for the floating Assistant button's questions.
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (!isAssistantAvailable()) return null;
+    const type = displaySelectedInsightType;
+    const page = String(I18n.t(`insights.${insightMenuEntryOf(type)}`));
+    const t = (key: string, params?: Record<string, string | number>) =>
+      String(I18n.t(`assistant.context.${key}`, params));
+    if (type === 'budget') {
+      const label = monthPagerLabel;
+      return {
+        context: {
+          source: 'budget',
+          description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
+          label: page,
+          period: label || undefined,
+        },
+        // What is left to spend, or what may go over, only while the budget runs.
+        questions:
+          monthPagerWhen === 'past' || monthPagerWhen === 'none'
+            ? [t('what_changed', { period: label || page })]
+            : monthPagerWhen === 'future'
+              ? [t('budget_over')]
+              : [t('budget_per_day'), t('budget_over')],
+      };
+    }
+    const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
+    const period = String(periodLabel(displayPeriodPreset, pageData.range, activeLocale));
+    const context = {
+      source: 'insights',
+      description: `Insights page "${page}" for ${period}.`,
+      label: page,
+      period,
+    };
+    if ('categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
+      const rows = pageData.categoryRows.filter(
+        (row) => Number.isFinite(row.amount) && row.amount > 0,
+      );
+      const total = rows.reduce((sum, row) => sum + row.amount, 0);
+      const top = rows.reduce<(typeof rows)[number] | null>(
+        (best, row) => (!best || row.amount > best.amount ? row : best),
+        null,
+      );
+      const income = type === 'income_breakdown';
+      const share = top && total > 0 ? Math.round((top.amount / total) * 100) : 0;
+      return {
+        context: {
+          ...context,
+          // Start-screen questions about a subject are about spending, not income.
+          subject: income || !top ? undefined : top.label,
+          detail: top
+            ? `${top.label} · ${formatAmount(top.amount, settings)} · ${share}%`
+            : undefined,
+        },
+        questions: [
+          income || !top
+            ? t('income_sources', { period })
+            : t('top_share', { category: top.label, share }),
+          t('what_changed', { period }),
+          income ? t('income_trend') : t('biggest_period', { period }),
+        ],
+      };
+    }
+    const trend =
+      type === 'income_trend'
+        ? t('income_trend')
+        : type === 'asset_history'
+          ? t('net_worth_change')
+          : type === 'expense_trend' || type === 'category_trend'
+            ? t('spending_trend')
+            : t('biggest_period', { period });
+    return { context, questions: [t('what_changed', { period }), trend] };
+  }, [
+    activeLocale,
+    displayCurrentPeriodState,
+    displayPeriodPreset,
+    displaySelectedInsightType,
+    getCachedPageData,
+    monthPagerLabel,
+    monthPagerWhen,
+    settings,
+  ]);
+  useAssistantPage('insights', assistantPage);
   const displayCommittedPageIndex = pendingActivityBreakdownTarget
     ? INSIGHTS_PAGER_CENTER_INDEX
     : committedPageIndex;
@@ -4741,38 +4826,6 @@ export function InsightsScreen({
     );
   };
 
-  // ---- Ask: a question or two about the page, under what it shows ----
-  const askAvailable = !!onOpenAssistant && isAssistantAvailable();
-  const renderAskPrompt = (
-    pageData: InsightPageData,
-    questions: (period: string) => string[],
-    shown: { subject?: string; detail?: string } = {},
-    className = 'mt-3',
-  ) => {
-    if (!askAvailable) return null;
-    const page = String(I18n.t(`insights.${insightMenuEntryOf(displaySelectedInsightType)}`));
-    const period = String(periodLabel(displayPeriodPreset, pageData.range, activeLocale));
-    return (
-      <AskPrompt
-        className={className}
-        questions={questions(period)}
-        onAsk={(question) =>
-          onOpenAssistant?.(
-            {
-              source: 'insights',
-              description: `Insights page "${page}" for ${period}.`,
-              label: page,
-              period,
-              subject: shown.subject,
-              detail: shown.detail,
-            },
-            question,
-          )
-        }
-      />
-    );
-  };
-
   const renderBreakdownPane = (pageData: BreakdownPageData) => {
     type BreakdownPieSlice = {
       id: string;
@@ -4816,10 +4869,6 @@ export function InsightsScreen({
     const activeSlice = activeBreakdownSliceId
       ? (pagePieData.find((item) => item.id === activeBreakdownSliceId) ?? null)
       : null;
-    const topSlice = pagePieData.reduce<BreakdownPieSlice | null>(
-      (top, item) => (!top || item.amount > top.amount ? item : top),
-      null,
-    );
     const pieLayoutBleed = Math.max(24, spacing.screenHorizontal * 2);
     const pieSideMargin = 14;
     // The pie lives in the left pane on the open iPhone Duo.
@@ -5182,27 +5231,6 @@ export function InsightsScreen({
                 </Pressable>
               );
             })}
-            {renderAskPrompt(
-              pageData,
-              (period) => [
-                isIncomeBreakdown || !topSlice
-                  ? String(I18n.t('assistant.context.income_sources', { period }))
-                  : String(
-                      I18n.t('assistant.context.top_share', {
-                        category: topSlice.name,
-                        share: Math.round(topSlice.pct),
-                      }),
-                    ),
-                String(I18n.t('assistant.context.what_changed', { period })),
-              ],
-              topSlice
-                ? {
-                    // Start-screen questions about a subject are about spending, not income.
-                    subject: isIncomeBreakdown ? undefined : topSlice.name,
-                    detail: `${topSlice.name} · ${formatAmount(topSlice.amount, settings)} · ${Math.round(topSlice.pct)}%`,
-                  }
-                : {},
-            )}
           </View>
         }
       />
@@ -5743,29 +5771,6 @@ export function InsightsScreen({
         }
         secondary={
           <View className="gap-3">
-            {selectedBucket && !isComparing
-              ? renderAskPrompt(
-                  pageData,
-                  () => [
-                    String(
-                      I18n.t('assistant.context.what_changed', { period: selectedBucket.title }),
-                    ),
-                    String(
-                      kind === 'expense'
-                        ? I18n.t('assistant.context.spending_trend')
-                        : kind === 'income'
-                          ? I18n.t('assistant.context.income_trend')
-                          : kind === 'asset'
-                            ? I18n.t('assistant.context.net_worth_change')
-                            : I18n.t('assistant.context.biggest_period', {
-                                period: selectedBucket.title,
-                              }),
-                    ),
-                  ],
-                  { detail: `${selectedBucket.title} · ${formatAmount(selectedValue, settings)}` },
-                  '',
-                )
-              : null}
             {compareSummary}
             {isBalance ? null : (
               <TrendMonthTransactions
@@ -6920,44 +6925,6 @@ export function InsightsScreen({
     },
     [effectivePeriodPreset, periodPresetByInsight, selectedInsightType, setActiveBreakdownSlice],
   );
-  // A function of the page, so swiping months does not redraw every page.
-  const budgetAskFooter = useMemo(() => {
-    if (!onOpenAssistant || !isAssistantAvailable()) return undefined;
-    const page = String(I18n.t('insights.budget'));
-    const renderBudgetAsk = ({
-      label,
-      when,
-    }: {
-      label: string;
-      when: 'past' | 'current' | 'future';
-    }) => (
-      <AskPrompt
-        className="mt-4"
-        questions={
-          // What is left to spend, or what may go over, only while the budget runs.
-          when === 'past'
-            ? [String(I18n.t('assistant.context.what_changed', { period: label }))]
-            : [
-                when === 'current' ? String(I18n.t('assistant.context.budget_per_day')) : '',
-                String(I18n.t('assistant.context.budget_over')),
-              ]
-        }
-        onAsk={(question) =>
-          onOpenAssistant(
-            {
-              source: 'budget',
-              description: `Insights page "${page}" for ${label}.`,
-              label: page,
-              period: label,
-            },
-            question,
-          )
-        }
-      />
-    );
-    return renderBudgetAsk;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
-  }, [activeLocale, onOpenAssistant]);
   const handleOpenFiltersModal = useCallback(() => {
     setIsPeriodPickerOpen(false);
     setIsFilterModalOpen(true);
@@ -7229,8 +7196,8 @@ export function InsightsScreen({
                     onCreateCustomBudget={onCreateCustomBudget}
                     onOpenDrilldown={onOpenDrilldown}
                     onActiveMonthLabelChange={setMonthPagerLabel}
+                    onActiveMonthWhenChange={setMonthPagerWhen}
                     onEdgesChange={handleMonthPagerEdgesChange}
-                    footer={budgetAskFooter}
                   />
                 </TransactionsKeptBy>
               ) : !isPro && proTrendTypeSet.has(displaySelectedInsightType) ? (

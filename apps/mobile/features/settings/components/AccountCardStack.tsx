@@ -71,8 +71,6 @@ interface AccountCardStackProps {
   creditSummaryByAccountId: Map<string, CreditSummary>;
   loanSummaryByAccountId: Map<string, LoanCardSummary>;
   scrollViewRef?: React.RefObject<ScrollViewInstance | null>;
-  /** Under the accounts: the assistant's questions about them. */
-  footer?: React.ReactNode;
   settings: UserSettings;
   trueHourlyRate: number;
   hideBalances: boolean;
@@ -1232,13 +1230,14 @@ export function AccountCardStack({
   onRenderBalanceNode,
   columns = 1,
   contentMaxWidth,
-  footer,
 }: AccountCardStackProps) {
   const resolvedTheme = useResolvedTheme();
   const isDark = resolvedTheme === 'dark';
   const themeColors = useThemeColors();
   // Base spacing.lg, not the full 100px flow-mode clearance — the nav inset
   // already covers the bar, so stacking both over-pads the scroll end.
+  // The inset includes the floating Assistant button, so the last expanded
+  // card's buttons scroll clear of it.
   const bottomNavInset = useSettingsBottomNavInset(spacing.lg);
   const reportBottomNavScroll = useBottomNavScrollReporter();
   const [expandedAccountId, setExpandedAccountId] = useState<string | null>(null);
@@ -1435,8 +1434,6 @@ export function AccountCardStack({
       ) : (
         sections.map(renderSection)
       )}
-
-      {footer}
 
       {archivedCount > 0 ? (
         // No layout transition while the section folds: the toggle follows the

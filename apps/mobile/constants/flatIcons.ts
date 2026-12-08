@@ -189,6 +189,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/news': { icon: Newspaper, tone: 'primary' },
   'settings/instalments': { icon: CalendarRange, tone: 'primary' },
   'settings/notifications': { icon: Bell, tone: 'primary' },
+  'settings/assistant': { icon: MessageCircleQuestionMark, tone: 'primary' },
   'settings/pro': { icon: Crown, tone: 'primary' },
   'settings/profile': { icon: UserRound, tone: 'primary' },
   'settings/quick-entry': { icon: Zap, tone: 'primary' },

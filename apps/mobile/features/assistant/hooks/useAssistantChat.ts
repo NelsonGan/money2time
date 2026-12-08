@@ -7,12 +7,25 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { newId } from '~/utils/id';
 
 import { AssistantConversation } from '../agent/loop';
-import { type CreditsState, StepError, type StepErrorCode } from '../agent/protocol';
-import { parseAnswer, type ParsedAnswer } from '../answer/parse';
+import { type CreditsState, StepError } from '../agent/protocol';
+import { parseAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
+import { getAssistantPrefs } from '../lib/prefs';
 import { type AssistantQuote, questionWithQuote } from '../lib/quote';
-import { forgetAssistantChat, saveAssistantChat, takeAssistantChat } from '../lib/savedChat';
+import {
+  forgetAssistantChat,
+  saveAssistantChat,
+  setCurrentAssistantThreadId,
+  takeAssistantChat,
+} from '../lib/savedChat';
+import {
+  listThreads,
+  loadThread,
+  saveThread,
+  subscribeThreads,
+  type ThreadTurn,
+} from '../lib/threads';
 import {
   fetchAssistantCredits,
   isAssistantAvailable,
@@ -20,17 +33,12 @@ import {
 } from '../services/assistantApi';
 import { assistantLanguage, useAssistantData } from './useAssistantData';
 
-export interface AssistantTurn {
-  /** Also the question's id at the Worker: a retry under it costs no second credit. */
-  id: string;
-  question: string;
-  quote?: AssistantQuote;
-  status: 'running' | 'done' | 'error';
-  /** Tool names of the step running now, for the progress line. */
-  working: string[];
-  answer?: ParsedAnswer;
-  error?: StepErrorCode;
-}
+/**
+ * A question and its answer. Its id is also the question's id at the Worker:
+ * a retry under it costs no second credit. `working` holds the tool names of
+ * the step running now, for the progress line.
+ */
+export type AssistantTurn = ThreadTurn;
 
 export interface AskOptions {
   /** How the question was asked, for analytics. */
@@ -45,6 +53,12 @@ interface SavedChat {
   turns: AssistantTurn[];
   conversation: AssistantConversation;
   contextSent: boolean;
+  createdAt: number;
+}
+
+export interface ChatOptions {
+  /** Start a new chat, not the one kept from a moment ago (a question from a page). */
+  fresh?: boolean;
 }
 
 export type { AssistantQuote };
@@ -56,7 +70,10 @@ const NO_DATASETS: ReadonlyMap<string, Dataset> = new Map();
  * credits left, and the conversation the model sees (which stays on the
  * phone; the Worker keeps none of it).
  */
-export function useAssistantChat(screen: AssistantScreenContext | null) {
+export function useAssistantChat(
+  screen: AssistantScreenContext | null,
+  chatOptions: ChatOptions = {},
+) {
   const { settings } = useApp();
   const appUserId = settings.appUserId;
   const { getData, userName, groupNames } = useAssistantData();
@@ -72,7 +89,10 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   // The context goes again when the chat is picked up from another page (or
   // the same page for another period).
   const page = screen?.description ?? screen?.source ?? 'direct';
-  const [restored] = useState(() => takeAssistantChat<SavedChat>(key));
+  const [restored] = useState(() => {
+    const kept = takeAssistantChat<SavedChat>(key);
+    return chatOptions.fresh ? null : kept;
+  });
   const [turns, setTurns] = useState<AssistantTurn[]>(
     () => restored?.turns.filter((turn) => turn.status !== 'running') ?? [],
   );
@@ -80,8 +100,11 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const conversationRef = useRef<AssistantConversation | null>(restored?.conversation ?? null);
   const abortRef = useRef<AbortController | null>(null);
   const contextSentRef = useRef(restored?.page === page ? restored.contextSent : false);
+  const createdAtRef = useRef(restored?.createdAt ?? Date.now());
   const turnsRef = useRef(turns);
   turnsRef.current = turns;
+  // Set when a question settles, so the chat is written to Chats once after it.
+  const [unsaved, setUnsaved] = useState(false);
 
   // Keep the conversation when the screen closes; a question still running is
   // dropped (its step is aborted below and costs nothing if it never answered).
@@ -96,6 +119,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
               turns: kept,
               conversation: conversationRef.current,
               contextSent: contextSentRef.current,
+              createdAt: createdAtRef.current,
             }
           : null,
       );
@@ -103,6 +127,51 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     [key, page],
   );
   const busy = turns.some((turn) => turn.status === 'running');
+
+  // The open chat, for Chats to mark (and to forget when it is deleted there).
+  const threadId = turns.length ? (conversationRef.current?.id ?? null) : null;
+  useEffect(() => setCurrentAssistantThreadId(threadId), [threadId]);
+  // Deleted in Chats (or all of them in settings) while open under it: start over.
+  const savedRef = useRef(
+    !!restored && listThreads(key).some((thread) => thread.id === restored.conversation.id),
+  );
+  useEffect(
+    () =>
+      subscribeThreads(() => {
+        const id = conversationRef.current?.id;
+        if (!savedRef.current || !id) return;
+        if (listThreads(key).some((thread) => thread.id === id)) return;
+        savedRef.current = false;
+        abortRef.current?.abort();
+        busyRef.current = false;
+        conversationRef.current = null;
+        contextSentRef.current = false;
+        setTurns([]);
+      }),
+    [key],
+  );
+
+  // Kept in Chats once a question settles (when the person keeps their chats).
+  useEffect(() => {
+    if (!unsaved || busy) return;
+    setUnsaved(false);
+    const chat = conversationRef.current;
+    const first = turns[0];
+    if (!chat || !first || !getAssistantPrefs().keepHistory) return;
+    // Only a chat that is listed can be "deleted while open": a failed write
+    // must not make the next change to the list wipe this chat.
+    const saved = saveThread({
+      id: chat.id,
+      key,
+      title: first.question,
+      createdAt: createdAtRef.current,
+      updatedAt: Date.now(),
+      questions: turns.length,
+      turns,
+      conversation: chat.snapshot(),
+    });
+    if (saved) savedRef.current = true;
+  }, [busy, key, turns, unsaved]);
   // Set at once on a tap, so a quick second tap cannot start another question.
   const busyRef = useRef(false);
 
@@ -146,6 +215,8 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     busyRef.current = false;
     conversationRef.current = null;
     contextSentRef.current = false;
+    createdAtRef.current = Date.now();
+    savedRef.current = false;
     setTurns([]);
   }, [key]);
 
@@ -226,6 +297,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
         if (abortRef.current === controller) {
           abortRef.current = null;
           busyRef.current = false;
+          if (!controller.signal.aborted) setUnsaved(true);
         }
       }
     },
@@ -251,8 +323,41 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     forgetAssistantChat();
     conversationRef.current = null;
     contextSentRef.current = false;
+    createdAtRef.current = Date.now();
+    savedRef.current = false;
     setTurns([]);
   }, []);
+
+  /**
+   * Opens a chat kept in Chats, to read it or carry on with it. Returns how
+   * many questions it holds, or null when it cannot be opened. The chat open
+   * now stays in Chats as last saved; a question still running in it is
+   * dropped, as New chat drops it.
+   */
+  const openThread = useCallback(
+    (id: string): number | null => {
+      if (turnsRef.current.length && conversationRef.current?.id === id) {
+        return turnsRef.current.length;
+      }
+      const thread = loadThread(id);
+      if (!thread || thread.key !== key) return null;
+      abortRef.current?.abort();
+      busyRef.current = false;
+      conversationRef.current = new AssistantConversation(
+        workerTransport(appUserId, sessionToken),
+        getData,
+        thread.conversation,
+      );
+      // Its dates may be days old: the next question carries today's context.
+      contextSentRef.current = false;
+      createdAtRef.current = thread.createdAt;
+      savedRef.current = true;
+      const kept = thread.turns.filter((turn) => turn.status !== 'running');
+      setTurns(kept);
+      return kept.length;
+    },
+    [appUserId, getData, key, sessionToken],
+  );
 
   // The conversation's own map, passed as is so finished answers do not redraw
   // while a question runs: it only grows, and a turn's answer lands after its
@@ -266,6 +371,11 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     ask,
     retry,
     reset,
+    openThread,
+    /** The open chat's id in Chats, once it has a question. */
+    threadId,
+    /** The account and ledger the chats belong to. */
+    threadKey: key,
     datasets,
     signedIn: !!accountId,
     getData,

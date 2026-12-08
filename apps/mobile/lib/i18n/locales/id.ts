@@ -5072,6 +5072,35 @@ const id = {
     open_budget: 'Buka Anggaran',
     open_recurring: 'Buka Berulang',
     open_accounts: 'Buka Akun',
+    open: 'Buka Asisten',
+    chats: 'Obrolan',
+    page_placeholder: 'Tanya tentang halaman ini',
+    chats_empty: 'Belum ada obrolan',
+    chats_search: 'Cari obrolan',
+    chats_week: '7 hari terakhir',
+    chats_month: '30 hari terakhir',
+    chats_no_match: 'Tidak ada obrolan yang cocok',
+    chats_delete_hint: 'Tekan lama untuk menghapus',
+    chats_delete_title: 'Hapus obrolan ini?',
+    settings: {
+      title: 'Pengaturan Asisten',
+      section_pages: 'Di halaman',
+      section_chat: 'Obrolan',
+      floating: 'Tombol Asisten mengambang',
+      floating_info: 'Tombol kecil di atas halaman utama. Membuka pertanyaan tentang isi halaman.',
+      new_chat: 'Pertanyaan halaman memulai obrolan baru',
+      new_chat_info:
+        'Pertanyaan dari halaman membuka obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
+      ask_next: 'Tampilkan pertanyaan Tanya berikutnya',
+      ask_next_info:
+        'Saran pertanyaan berikutnya di bawah jawaban terakhir terbuka. Anda tetap bisa melipatnya di sana.',
+      history: 'Simpan riwayat obrolan',
+      history_info:
+        'Obrolan disimpan di ponsel ini agar bisa dibuka lagi dari Obrolan. Tidak pernah dicadangkan atau disinkronkan.',
+      delete_all: 'Hapus semua obrolan',
+      delete_all_title: 'Hapus semua obrolan?',
+      delete_all_message: 'Obrolan dihapus dari ponsel ini. Ini tidak bisa dibatalkan.',
+    },
     working: {
       thinking: 'Sedang berpikir…',
       entries: 'Menelusuri catatanmu…',
@@ -5114,6 +5143,7 @@ const id = {
       spending_trend: 'Apakah pengeluaran saya naik atau turun?',
       income_trend: 'Apakah pemasukan saya naik atau turun?',
       owe: 'Berapa utang saya di kartu dan pinjaman?',
+      albums_most: 'Album mana yang paling mahal?',
     },
   },
 };

@@ -5123,6 +5123,37 @@ const de = {
     open_budget: 'Budget öffnen',
     open_recurring: 'Wiederkehrend öffnen',
     open_accounts: 'Konten öffnen',
+    open: 'Assistent öffnen',
+    chats: 'Chats',
+    page_placeholder: 'Frag etwas zu dieser Seite',
+    chats_empty: 'Noch keine Chats',
+    chats_search: 'Chats durchsuchen',
+    chats_week: 'Letzte 7 Tage',
+    chats_month: 'Letzte 30 Tage',
+    chats_no_match: 'Keine passenden Chats',
+    chats_delete_hint: 'Zum Löschen lange drücken',
+    chats_delete_title: 'Diesen Chat löschen?',
+    settings: {
+      title: 'Assistent-Einstellungen',
+      section_pages: 'Auf Seiten',
+      section_chat: 'Chat',
+      floating: 'Schwebende Assistent-Taste',
+      floating_info:
+        'Eine kleine Taste über den Hauptseiten. Sie öffnet Fragen zu dem, was die Seite zeigt.',
+      new_chat: 'Fragen von Seiten starten einen neuen Chat',
+      new_chat_info:
+        'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
+      ask_next: '„Als Nächstes fragen“ anzeigen',
+      ask_next_info:
+        'Vorgeschlagene nächste Fragen unter der letzten Antwort sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',
+      history: 'Chatverlauf behalten',
+      history_info:
+        'Chats bleiben auf diesem Handy, damit du sie unter Chats wieder öffnen kannst. Sie werden nie gesichert oder synchronisiert.',
+      delete_all: 'Alle Chats löschen',
+      delete_all_title: 'Alle Chats löschen?',
+      delete_all_message:
+        'Sie werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.',
+    },
     working: {
       thinking: 'Denke nach…',
       entries: 'Durchsuche deine Einträge…',
@@ -5166,6 +5197,7 @@ const de = {
       spending_trend: 'Steigen oder sinken meine Ausgaben?',
       income_trend: 'Steigt oder sinkt mein Einkommen?',
       owe: 'Wie viel schulde ich auf meinen Karten und Krediten?',
+      albums_most: 'Welche Alben kosten mich am meisten?',
     },
   },
 };

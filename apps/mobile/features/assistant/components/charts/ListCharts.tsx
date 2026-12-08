@@ -14,6 +14,7 @@ import { currencySymbolForCode } from '~/utils/currency';
 import type { Dataset } from '../../engine/types';
 import { formatCell, formatDayKey, formatMoney, formatPercent } from '../format';
 import { ProgressBar } from './ProgressBar';
+import { RowIcon } from './RowIcon';
 
 /**
  * Entries as the Calendar shows them: the app's own transaction rows, looked
@@ -108,7 +109,7 @@ export function BudgetBars({
             className="flex-row items-center gap-2.5"
           >
             <View className="h-7 w-7 items-center justify-center">
-              <CategoryEmoji icon={typeof row._icon === 'string' ? row._icon : null} size={22} />
+              <RowIcon row={row} size={22} />
             </View>
             <View className="min-w-0 flex-1 gap-1">
               <View className="flex-row items-baseline gap-2">

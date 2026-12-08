@@ -5028,6 +5028,36 @@ const en = {
     open_budget: 'Open Budget',
     open_recurring: 'Open Recurring',
     open_accounts: 'Open Accounts',
+    open: 'Open the Assistant',
+    chats: 'Chats',
+    page_placeholder: 'Ask about this page',
+    chats_empty: 'No chats yet',
+    chats_search: 'Search chats',
+    chats_week: 'Previous 7 days',
+    chats_month: 'Previous 30 days',
+    chats_no_match: 'No chats match',
+    chats_delete_hint: 'Long-press to delete',
+    chats_delete_title: 'Delete this chat?',
+    settings: {
+      title: 'Assistant settings',
+      section_pages: 'On pages',
+      section_chat: 'Chat',
+      floating: 'Floating Assistant button',
+      floating_info:
+        'A small button over the main pages. It opens questions about what the page shows.',
+      new_chat: 'Page questions start a new chat',
+      new_chat_info:
+        'A question asked from a page opens a new chat. The chat before it stays in Chats.',
+      ask_next: 'Show Ask next questions',
+      ask_next_info:
+        'Suggested next questions under the latest answer start open. You can still fold them there.',
+      history: 'Keep chat history',
+      history_info:
+        'Chats are kept on this phone so you can open them again from Chats. They are never backed up or synced.',
+      delete_all: 'Delete all chats',
+      delete_all_title: 'Delete all chats?',
+      delete_all_message: 'They are deleted from this phone. This cannot be undone.',
+    },
     working: {
       thinking: 'Thinking…',
       entries: 'Looking through your entries…',
@@ -5070,6 +5100,7 @@ const en = {
       spending_trend: 'Is my spending going up or down?',
       income_trend: 'Is my income going up or down?',
       owe: 'How much do I owe on my cards and loans?',
+      albums_most: 'Which albums cost me the most?',
     },
   },
 };

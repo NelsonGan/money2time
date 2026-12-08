@@ -1,4 +1,4 @@
-export { BudgetPagerView } from './BudgetScreen';
+export { type BudgetMonthWhen, BudgetPagerView } from './BudgetScreen';
 export { BudgetTemplateEditorScreen } from './BudgetTemplateEditorScreen';
 export { BudgetTemplatesScreen } from './BudgetTemplatesScreen';
 export { CategoryAllocationScreen } from './CategoryAllocationScreen';

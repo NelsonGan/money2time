@@ -46,6 +46,16 @@ export interface QuestionResult {
 
 export type ProgressEvent = { kind: 'tools'; names: string[] };
 
+/** A conversation as kept on the phone (Chats), to pick up again later. */
+export interface ConversationState {
+  id: string;
+  messages: ConversationMessage[];
+  starts: number[];
+  carried?: string;
+  refCount: number;
+  datasets: [string, Dataset][];
+}
+
 /**
  * A conversation with the assistant. It holds the messages and every dataset
  * the tools returned (charts refer to them by ref), runs the tools on the
@@ -65,8 +75,28 @@ export class AssistantConversation {
   constructor(
     private readonly transport: StepTransport,
     private getData: () => AssistantData,
+    state?: ConversationState,
   ) {
-    this.id = randomId();
+    this.id = state?.id ?? randomId();
+    if (state) {
+      this.messages = state.messages;
+      this.starts = state.starts;
+      this.carried = state.carried;
+      this.refCount = state.refCount;
+      for (const [ref, dataset] of state.datasets) this.datasets.set(ref, dataset);
+    }
+  }
+
+  /** Everything needed to carry on later; the charts' data included. */
+  snapshot(): ConversationState {
+    return {
+      id: this.id,
+      messages: this.messages,
+      starts: this.starts,
+      ...(this.carried ? { carried: this.carried } : {}),
+      refCount: this.refCount,
+      datasets: [...this.datasets.entries()],
+    };
   }
 
   /**

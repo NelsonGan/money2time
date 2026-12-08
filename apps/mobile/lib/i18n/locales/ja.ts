@@ -4964,6 +4964,35 @@ const ja = {
     open_budget: '予算を開く',
     open_recurring: '定期を開く',
     open_accounts: '口座を開く',
+    open: 'アシスタントを開く',
+    chats: 'チャット',
+    page_placeholder: 'このページについて質問',
+    chats_empty: 'チャットはまだありません',
+    chats_search: 'チャットを検索',
+    chats_week: '過去7日間',
+    chats_month: '過去30日間',
+    chats_no_match: '一致するチャットはありません',
+    chats_delete_hint: '長押しで削除',
+    chats_delete_title: 'このチャットを削除しますか？',
+    settings: {
+      title: 'アシスタント設定',
+      section_pages: 'ページ上',
+      section_chat: 'チャット',
+      floating: 'フローティングアシスタントボタン',
+      floating_info: 'メインページ上の小さなボタン。ページの内容についての質問を開きます。',
+      new_chat: 'ページからの質問で新しいチャット',
+      new_chat_info:
+        'ページから質問すると新しいチャットが開きます。前のチャットはチャット一覧に残ります。',
+      ask_next: '「次に聞く」の質問を表示',
+      ask_next_info:
+        '最新の回答の下にある次の質問の候補を開いた状態で表示します。そこで折りたたむこともできます。',
+      history: 'チャット履歴を保存',
+      history_info:
+        'チャットはこのスマホに保存され、チャット一覧から再び開けます。バックアップや同期はされません。',
+      delete_all: 'すべてのチャットを削除',
+      delete_all_title: 'すべてのチャットを削除しますか？',
+      delete_all_message: 'このスマホから削除されます。元に戻せません。',
+    },
     working: {
       thinking: '考え中…',
       entries: '記録を確認しています…',
@@ -5006,6 +5035,7 @@ const ja = {
       spending_trend: '支出は増えていますか、減っていますか？',
       income_trend: '収入は増えていますか、減っていますか？',
       owe: 'カードとローンの借入はいくらですか？',
+      albums_most: 'どのアルバムに一番お金がかかった？',
     },
   },
 };

@@ -5119,6 +5119,36 @@ const fr = {
     open_budget: 'Ouvrir Budget',
     open_recurring: 'Ouvrir Récurrents',
     open_accounts: 'Ouvrir Comptes',
+    open: 'Ouvrir l’Assistant',
+    chats: 'Discussions',
+    page_placeholder: 'Poser une question sur cette page',
+    chats_empty: 'Aucune discussion pour l’instant',
+    chats_search: 'Rechercher des discussions',
+    chats_week: '7 derniers jours',
+    chats_month: '30 derniers jours',
+    chats_no_match: 'Aucune discussion ne correspond',
+    chats_delete_hint: 'Appui long pour supprimer',
+    chats_delete_title: 'Supprimer cette discussion ?',
+    settings: {
+      title: 'Réglages de l’Assistant',
+      section_pages: 'Sur les pages',
+      section_chat: 'Discussion',
+      floating: 'Bouton flottant de l’Assistant',
+      floating_info:
+        'Un petit bouton sur les pages principales. Il ouvre des questions sur ce que la page affiche.',
+      new_chat: 'Les questions d’une page ouvrent une nouvelle discussion',
+      new_chat_info:
+        'Une question posée depuis une page ouvre une nouvelle discussion. La précédente reste dans Discussions.',
+      ask_next: 'Afficher « À demander ensuite »',
+      ask_next_info:
+        'Les questions suivantes suggérées sous la dernière réponse sont dépliées. Vous pouvez toujours les replier là.',
+      history: 'Garder l’historique',
+      history_info:
+        'Les discussions restent sur ce téléphone pour les rouvrir depuis Discussions. Elles ne sont jamais sauvegardées ni synchronisées.',
+      delete_all: 'Supprimer toutes les discussions',
+      delete_all_title: 'Supprimer toutes les discussions ?',
+      delete_all_message: 'Elles seront supprimées de ce téléphone. Action irréversible.',
+    },
     working: {
       thinking: 'Réflexion…',
       entries: 'Je parcours vos entrées…',
@@ -5162,6 +5192,7 @@ const fr = {
       spending_trend: 'Mes dépenses augmentent-elles ou baissent-elles ?',
       income_trend: 'Mes revenus augmentent-ils ou baissent-ils ?',
       owe: 'Combien est-ce que je dois sur mes cartes et prêts ?',
+      albums_most: 'Quels albums me coûtent le plus ?',
     },
   },
 };

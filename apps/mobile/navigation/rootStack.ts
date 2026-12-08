@@ -33,8 +33,15 @@ export type RootStackParamList = {
         question?: string;
         /** Tells a new tap from the last one when an open chat is asked again. */
         askedAt?: number;
+        /** A chat from Chats to open (with `askedAt`). */
+        threadId?: string;
+        /** Start a new chat (with `askedAt`). */
+        newChat?: boolean;
       }
     | undefined;
+  /** The Assistant's kept chats. */
+  AssistantChats: undefined;
+  AssistantSettings: undefined;
   AddTransaction:
     | {
         initialAccountId?: string;
