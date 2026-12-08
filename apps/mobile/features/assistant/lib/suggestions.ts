@@ -176,3 +176,39 @@ export function tabPage(tab: string): AssistantPage | null {
     questions: questions[tab] ?? [],
   };
 }
+
+/**
+ * An account's page: questions about that account alone, by its kind (what a
+ * card or loan owes, what left a bank account), and a line telling the model
+ * which account the page shows. `balance` is the balance as the page shows it.
+ */
+export function accountPage(
+  account: { name: string; type: string },
+  period: string,
+  balance?: string,
+): AssistantPage {
+  const t = (key: string) =>
+    String(I18n.t(`assistant.context.${key}`, { account: account.name, period }));
+  const owes = account.type === 'credit' || account.type === 'loan';
+  const kind =
+    account.type === 'credit'
+      ? 'credit card'
+      : account.type === 'loan'
+        ? 'loan'
+        : account.type === 'goal'
+          ? 'savings goal'
+          : 'account';
+  return {
+    context: {
+      source: 'account',
+      description: `The page of one ${kind}, "${account.name}": its balance and its entries for ${period}. Questions here are about this account unless they say otherwise.`,
+      subject: account.name,
+      label: account.name,
+      period,
+      detail: balance,
+    },
+    questions: owes
+      ? [t('account_owe'), t('account_spent'), t('account_biggest')]
+      : [t('account_spent'), t('account_balance'), t('account_biggest')],
+  };
+}

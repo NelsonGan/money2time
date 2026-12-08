@@ -3,6 +3,8 @@
 // tools, so the conversation lives on the phone and travels with each step.
 // Blocks follow Anthropic's Messages format.
 
+import type { ChatAttachment } from '../lib/attachmentRules';
+
 export type TextBlock = { type: 'text'; text: string };
 export type ToolUseBlock = {
   type: 'tool_use';
@@ -20,8 +22,29 @@ export type ToolResultBlock = {
 export type ReasoningBlock = { type: 'reasoning'; details: unknown[]; source?: string };
 export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;
 
+/**
+ * A photo or PDF attached to a question, as the phone keeps it: the file
+ * stays on the phone, and the transport reads it into an image or document
+ * block for each request (the Worker keeps nothing).
+ */
+export type AttachmentBlock = { type: 'attachment'; attachment: ChatAttachment };
+/** An attachment as the Worker gets it. */
+export type ImageBlock = { type: 'image'; media_type: 'image/jpeg'; data: string };
+export type DocumentBlock = {
+  type: 'document';
+  media_type: 'application/pdf';
+  data: string;
+  name: string;
+};
+export type UserBlock = TextBlock | ToolResultBlock | AttachmentBlock;
+
 export type ConversationMessage =
-  | { role: 'user'; content: (TextBlock | ToolResultBlock)[] }
+  | { role: 'user'; content: UserBlock[] }
+  | { role: 'assistant'; content: AssistantBlock[] };
+
+/** A conversation message as it travels: attachments read into image and document blocks. */
+export type WireMessage =
+  | { role: 'user'; content: (TextBlock | ToolResultBlock | ImageBlock | DocumentBlock)[] }
   | { role: 'assistant'; content: AssistantBlock[] };
 
 /**

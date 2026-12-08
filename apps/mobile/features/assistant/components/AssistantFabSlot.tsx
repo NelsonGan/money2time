@@ -3,11 +3,7 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  ADD_FAB_BOTTOM_GAP,
-  ADD_FAB_RIGHT_MARGIN,
-  ADD_FAB_SIZE,
-} from '~/components/navigation/AddFab';
+import { ADD_FAB_RIGHT_MARGIN } from '~/components/navigation/AddFab';
 import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
 import { getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
@@ -18,7 +14,11 @@ import { AssistantFab } from './AssistantFab';
 interface AssistantFabSlotProps {
   /** The main page on screen. */
   tab: string;
-  /** A + floats in the other corner: the row sits on its centre line. */
+  /**
+   * A + floats in the other corner. The row sits at the same height either
+   * way (the + is centred on it), but beside a + it stays put as the bar
+   * minimizes, as the + does.
+   */
   besidePlus: boolean;
   /** Floats in the same row, right after the button (Home's Today pill). */
   children?: ReactNode;
@@ -26,8 +26,9 @@ interface AssistantFabSlotProps {
 
 /**
  * The floating row in a main page's bottom-left corner: at the content's
- * leading edge, on the centre line of the + in the other corner, or just
- * above the tab bar (following it down as it minimizes) where there is none.
+ * leading edge, just above the tab bar's clearance on every page, with the +
+ * in the other corner (where there is one) on its centre line. Without a + it
+ * follows the bar down as it minimizes.
  * It holds the Assistant button, then Home's Today pill. With the side rail
  * the Assistant is an item in the rail instead, so only the pill floats here,
  * beside the rail.
@@ -37,7 +38,6 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
   const { isTablet, navPlacement, navEdge, navRailInset } = useDeviceLayout();
   // The + stays put as the bar minimizes; so does the row beside it.
   const followNav = useFollowFloatingNavStyle(!besidePlus);
-  const raised = besidePlus ? ADD_FAB_BOTTOM_GAP + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 : 0;
   return (
     <Animated.View
       pointerEvents="box-none"
@@ -47,7 +47,7 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
           left: 0,
           right: 0,
           zIndex: 10,
-          bottom: getFloatingNavReservedInset(safeBottom, navPlacement) + raised,
+          bottom: getFloatingNavReservedInset(safeBottom, navPlacement),
         },
         navPlacement === 'side' && { [navEdge]: navRailInset },
         followNav,
@@ -67,11 +67,7 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
         ]}
       >
         {/* On a tablet the content column's edge is not the screen's: no tucking. */}
-        <AssistantFab
-          tab={tab}
-          edgeInset={isTablet ? undefined : ADD_FAB_RIGHT_MARGIN}
-          raised={raised}
-        />
+        <AssistantFab tab={tab} edgeInset={isTablet ? undefined : ADD_FAB_RIGHT_MARGIN} />
         {children}
       </View>
     </Animated.View>

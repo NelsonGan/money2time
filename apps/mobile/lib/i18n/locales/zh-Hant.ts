@@ -4829,6 +4829,19 @@ const zhHant = {
       compare: '這個月和上個月比起來如何？',
       biggest: '這個月我最大的幾筆支出是什麼？',
     },
+    attach: '附件',
+    attach_title: '加入照片或 PDF',
+    attach_remove: '移除 {{name}}',
+    attach_problem_title: '無法加入此檔案',
+    attach_locked_title: '此 PDF 已加密',
+    attach_locked:
+      '「{{name}}」需要密碼才能開啟，因此助理無法讀取。請另存一份沒有密碼的副本，再加入該副本。',
+    attach_too_large: 'PDF 不能超過 {{size}} MB，請選擇較小的檔案。',
+    attach_total_too_large:
+      '一則訊息中的檔案合計不能超過 {{size}} MB，請移除一個或選擇較小的檔案。',
+    attach_too_many_pages: 'PDF 最多 {{count}} 頁，請選擇較短的檔案。',
+    attach_limit: '每則訊息最多可加入 {{count}} 個檔案。',
+    attach_unreadable: '無法讀取此檔案，請試試 PDF 或照片。',
     context: {
       why_category: '我在{{category}}上的支出有什麼變化？',
       biggest_category: '我在{{category}}上最大的幾筆支出是什麼？',
@@ -4846,6 +4859,10 @@ const zhHant = {
       income_trend: '我的收入是在增加還是減少？',
       owe: '我的信用卡和貸款一共欠多少？',
       albums_most: '哪些相簿花費最多？',
+      account_owe: '我在{{account}}上還欠多少？',
+      account_spent: '{{period}}我從{{account}}花了多少？',
+      account_balance: '{{account}}的餘額有什麼變化？',
+      account_biggest: '{{account}}最大的幾筆付款是什麼？',
     },
   },
 };

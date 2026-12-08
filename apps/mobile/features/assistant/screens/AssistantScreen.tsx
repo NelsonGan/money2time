@@ -8,6 +8,7 @@ import {
   Copy,
   History,
   type LucideIcon,
+  Plus,
   RotateCcw,
   Settings,
   Sparkles,
@@ -15,15 +16,16 @@ import {
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Keyboard,
   type LayoutChangeEvent,
+  Platform,
   Pressable,
-  ScrollView,
   type ScrollViewInstance,
   TextInput,
   View,
 } from 'react-native';
-import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -46,11 +48,13 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { TransactionWithRelations } from '~/types';
+import { choiceAlertButtons } from '~/utils/choiceAlert';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
 import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
+import { ComposerAttachments, SentAttachments } from '../components/Attachments';
 import { ChartScrollLockContext } from '../components/charts/interaction';
 import { ProgressBar } from '../components/charts/ProgressBar';
 import { formatDayKey } from '../components/format';
@@ -62,6 +66,15 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
+import { type AttachmentSource, pickAttachments } from '../lib/attachmentPicker';
+import {
+  type AttachmentProblem,
+  type ChatAttachment,
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS,
+  MAX_PDF_MB,
+  MAX_PDF_PAGES,
+} from '../lib/attachmentRules';
 import { setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import {
   type AssistantEntryContext,
@@ -92,6 +105,8 @@ export interface AssistantScreenProps {
 }
 
 const MAX_QUESTION = 500;
+/** Room between the question box and the keyboard, while it is up. */
+const KEYBOARD_GAP = 10;
 
 /** What the assistant is doing while a step runs, by the tools it called. */
 function workingLabel(names: string[]): string {
@@ -452,15 +467,22 @@ const TurnView = React.memo(function Turn({
   const colors = useThemeColors();
   return (
     <View className={first ? 'gap-4 px-5 pb-6' : 'gap-4 px-5 pb-6 pt-4'}>
-      <View
-        className="max-w-[85%] self-end rounded-[22px] px-4 py-2.5"
-        style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
-        {...REPLAY_PRIVATE}
-      >
-        {turn.quote ? <QuoteBlock quote={turn.quote} /> : null}
-        <Text variant="body" style={{ color: colors.text }}>
-          {turn.question}
-        </Text>
+      <View className="gap-2">
+        {turn.attachments?.length ? <SentAttachments attachments={turn.attachments} /> : null}
+        {turn.question || turn.quote ? (
+          <View
+            className="max-w-[85%] self-end rounded-[22px] px-4 py-2.5"
+            style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
+            {...REPLAY_PRIVATE}
+          >
+            {turn.quote ? <QuoteBlock quote={turn.quote} /> : null}
+            {turn.question ? (
+              <Text variant="body" style={{ color: colors.text }}>
+                {turn.question}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </View>
       {turn.status === 'running' ? <WorkingLine label={workingLabel(turn.working)} /> : null}
       {turn.status === 'done' && turn.answer ? (
@@ -506,9 +528,33 @@ const TurnView = React.memo(function Turn({
   );
 });
 
+/** Why a file was not attached, as the person reads it. */
+function showAttachmentProblem(problem: AttachmentProblem | 'limit' | 'total', name: string) {
+  void triggerHaptic('warning');
+  const title = I18n.t(
+    problem === 'locked' ? 'assistant.attach_locked_title' : 'assistant.attach_problem_title',
+  );
+  const message =
+    problem === 'locked'
+      ? I18n.t('assistant.attach_locked', { name })
+      : problem === 'too_large'
+        ? I18n.t('assistant.attach_too_large', { size: MAX_PDF_MB })
+        : problem === 'total'
+          ? I18n.t('assistant.attach_total_too_large', {
+              size: MAX_ATTACHMENT_BYTES / (1024 * 1024),
+            })
+          : problem === 'too_many_pages'
+            ? I18n.t('assistant.attach_too_many_pages', { count: MAX_PDF_PAGES })
+            : problem === 'limit'
+              ? I18n.t('assistant.attach_limit', { count: MAX_ATTACHMENTS })
+              : I18n.t('assistant.attach_unreadable');
+  Alert.alert(title, message);
+}
+
 /**
- * The question box: the text on top, a row under it with the credits left and
- * send. It keeps its own text, so typing does not redraw the chat above.
+ * The question box: the files waiting to go, the text, and a row under it
+ * with + (attach a photo or PDF), the credits left and send. It keeps its own
+ * text and files, so typing does not redraw the chat above.
  */
 function Composer({
   busy,
@@ -518,14 +564,75 @@ function Composer({
 }: {
   busy: boolean;
   credits: CreditsState | null;
-  onSend: (question: string) => boolean;
+  onSend: (question: string, attachments: ChatAttachment[]) => boolean;
   onToggleCredits: () => void;
 }) {
   const colors = useThemeColors();
   const [draft, setDraft] = useState('');
-  const canSend = draft.trim().length > 0 && !busy;
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
+  const [picking, setPicking] = useState(false);
+  const canSend = (draft.trim().length > 0 || attachments.length > 0) && !busy && !picking;
   const send = () => {
-    if (onSend(draft)) setDraft('');
+    if (!canSend) return;
+    if (onSend(draft, attachments)) {
+      setDraft('');
+      setAttachments([]);
+    }
+  };
+  const room = MAX_ATTACHMENTS - attachments.length;
+  const pick = async (source: AttachmentSource) => {
+    setPicking(true);
+    try {
+      const result = await pickAttachments(source, room);
+      if (result.status === 'denied') {
+        Alert.alert(
+          I18n.t('accounts.logo.permission_title'),
+          I18n.t('accounts.logo.permission_message'),
+        );
+      } else if (result.status === 'problem') {
+        showAttachmentProblem(result.problem, result.name);
+      } else if (result.status === 'picked') {
+        // The box cannot change while a picker is up: `attachments` is current.
+        const next = [...attachments, ...result.attachments].slice(0, MAX_ATTACHMENTS);
+        if (next.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) {
+          showAttachmentProblem('total', '');
+        } else {
+          setAttachments(next);
+        }
+      }
+    } finally {
+      setPicking(false);
+    }
+  };
+  const attach = () => {
+    void triggerHaptic('selection');
+    if (room <= 0) {
+      showAttachmentProblem('limit', '');
+      return;
+    }
+    Alert.alert(
+      I18n.t('assistant.attach_title'),
+      undefined,
+      choiceAlertButtons(
+        Platform.OS,
+        [
+          {
+            text: I18n.t('transactions.editor.receipt.take_photo'),
+            onPress: () => void pick('camera'),
+          },
+          {
+            text: I18n.t('transactions.editor.receipt.choose_from_library'),
+            onPress: () => void pick('library'),
+          },
+          {
+            text: I18n.t('transactions.editor.receipt.choose_file'),
+            onPress: () => void pick('file'),
+          },
+        ],
+        { text: I18n.t('common.cancel'), style: 'cancel' },
+      ),
+      { cancelable: true },
+    );
   };
   return (
     <View
@@ -539,6 +646,10 @@ function Composer({
         elevation: 4,
       }}
     >
+      <ComposerAttachments
+        attachments={attachments}
+        onRemove={(id) => setAttachments((list) => list.filter((file) => file.id !== id))}
+      />
       <TextInput
         {...REPLAY_PRIVATE}
         value={draft}
@@ -560,7 +671,20 @@ function Composer({
         }}
       />
       <View className="flex-row items-center justify-between pl-1 pt-1">
-        <CreditsPill credits={credits} onPress={onToggleCredits} />
+        <View className="flex-row items-center gap-2">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('assistant.attach')}
+            onPress={attach}
+            disabled={picking}
+            hitSlop={8}
+            className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
+            style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
+          >
+            <Plus size={18} color={colors.text} />
+          </Pressable>
+          <CreditsPill credits={credits} onPress={onToggleCredits} />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={I18n.t('assistant.send')}
@@ -712,14 +836,19 @@ export function AssistantScreen({
 
   /** Asks a question; false when it cannot be asked now (one is still running). */
   const submit = useCallback(
-    (question: string, via: 'typed' | 'suggestion' | 'followup' | 'context'): boolean => {
-      if (busy || !question.trim()) return false;
+    (
+      question: string,
+      via: 'typed' | 'suggestion' | 'followup' | 'context',
+      attachments: ChatAttachment[] = [],
+    ): boolean => {
+      if (busy || (!question.trim() && !attachments.length)) return false;
       void triggerHaptic('selection');
       Keyboard.dismiss();
       setShowCredits(false);
       void ask(question.slice(0, MAX_QUESTION), {
         via,
         quote: via === 'context' ? pageQuote : undefined,
+        attachments,
       });
       return true;
     },
@@ -766,12 +895,12 @@ export function AssistantScreen({
     [onOpenRecurringRule, onOpenTarget, onOpenTransaction],
   );
 
-  const keyboard = useReanimatedKeyboardAnimation();
   // Clear of the home indicator with room to breathe, as in Claude and ChatGPT.
   const restPad = insets.bottom + 12;
-  const inputPad = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(restPad, -keyboard.height.value + 10),
-  }));
+  // With the keyboard up the question box rides 10 pt above it, and the chat
+  // lifts by as much, so the latest message stays in view above the box (as
+  // in Messages, ChatGPT and Claude) instead of disappearing under it.
+  const keyboardOffset = restPad - KEYBOARD_GAP;
 
   return (
     <SettingsPageLayout>
@@ -804,8 +933,10 @@ export function AssistantScreen({
         }
       />
       <ChartScrollLockContext.Provider value={chartScrollLock}>
-        <ScrollView
+        <KeyboardChatScrollView
           ref={scrollRef}
+          offset={keyboardOffset}
+          keyboardLiftBehavior="always"
           scrollEnabled={!chartScrubbing}
           onLayout={onChatLayout}
           onScroll={(event) => {
@@ -818,7 +949,8 @@ export function AssistantScreen({
           className="flex-1"
           contentContainerStyle={{ paddingTop: 8, paddingBottom: signedIn ? 16 : restPad + 16 }}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
+          // iOS lets the keyboard follow a drag down, as Messages does.
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
         >
           {!signedIn ? (
             <SignedOutState />
@@ -854,10 +986,13 @@ export function AssistantScreen({
               </View>
             ))
           )}
-        </ScrollView>
+        </KeyboardChatScrollView>
       </ChartScrollLockContext.Provider>
       {signedIn ? (
-        <Animated.View className="px-4 pt-2" style={inputPad}>
+        <KeyboardStickyView
+          offset={{ opened: keyboardOffset }}
+          style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: restPad }}
+        >
           {!busy && last?.status === 'done' && last.answer?.followups.length ? (
             <FollowUps
               followups={last.answer.followups}
@@ -870,10 +1005,10 @@ export function AssistantScreen({
           <Composer
             busy={busy}
             credits={credits}
-            onSend={(question) => submit(question, 'typed')}
+            onSend={(question, attachments) => submit(question, 'typed', attachments)}
             onToggleCredits={() => setShowCredits((open) => !open)}
           />
-        </Animated.View>
+        </KeyboardStickyView>
       ) : null}
     </SettingsPageLayout>
   );

@@ -5144,6 +5144,19 @@ const tr = {
       compare: 'Bu ay geçen aya göre nasıl?',
       biggest: 'Bu ayki en büyük harcamalarım neydi?',
     },
+    attach: 'Ekle',
+    attach_title: 'Fotoğraf veya PDF ekle',
+    attach_remove: '{{name}} kaldır',
+    attach_problem_title: 'Bu dosya eklenemiyor',
+    attach_locked_title: 'Bu PDF kilitli',
+    attach_locked:
+      '“{{name}}” açılmak için şifre istiyor, bu yüzden Asistan onu okuyamıyor. Şifresiz bir kopyasını kaydedip onu ekleyin.',
+    attach_too_large: 'PDF’ler en fazla {{size}} MB olabilir. Daha küçük bir dosya seçin.',
+    attach_total_too_large:
+      'Bir mesajdaki dosyalar toplamda en fazla {{size}} MB olabilir. Birini kaldırın veya daha küçüklerini seçin.',
+    attach_too_many_pages: 'PDF’ler en fazla {{count}} sayfa olabilir. Daha kısa bir dosya seçin.',
+    attach_limit: 'Bir mesaja en fazla {{count}} dosya ekleyebilirsiniz.',
+    attach_unreadable: 'Bu dosya okunamadı. Bir PDF veya fotoğraf deneyin.',
     context: {
       why_category: '{{category}} harcamalarım nasıl değişti?',
       biggest_category: '{{category}} kategorisindeki en büyük harcamalarım neydi?',
@@ -5161,6 +5174,10 @@ const tr = {
       income_trend: 'Gelirim artıyor mu, azalıyor mu?',
       owe: 'Kartlarıma ve kredilerime ne kadar borcum var?',
       albums_most: 'Hangi albümler bana en pahalıya mal oldu?',
+      account_owe: '{{account}} için ne kadar borcum var?',
+      account_spent: '{{period}} döneminde {{account}} hesabından ne kadar harcadım?',
+      account_balance: '{{account}} bakiyem nasıl değişti?',
+      account_biggest: '{{account}} ile yaptığım en büyük ödemeler nelerdi?',
     },
   },
 };

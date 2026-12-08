@@ -11,6 +11,8 @@ import { type CreditsState, StepError } from '../agent/protocol';
 import { parseAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
+import { keepAttachments, pruneChatAttachments } from '../lib/attachmentFiles';
+import type { ChatAttachment } from '../lib/attachmentRules';
 import { getAssistantPrefs } from '../lib/prefs';
 import { type AssistantQuote, questionWithQuote } from '../lib/quote';
 import {
@@ -20,6 +22,7 @@ import {
   takeAssistantChat,
 } from '../lib/savedChat';
 import {
+  listAllThreadIds,
   listThreads,
   loadThread,
   saveThread,
@@ -45,7 +48,16 @@ export interface AskOptions {
   via: 'typed' | 'suggestion' | 'followup' | 'context';
   /** The page it was asked from, quoted above the question. */
   quote?: AssistantQuote;
+  /** Photos and PDFs attached to it (temporary copies; kept with the chat once asked). */
+  attachments?: readonly ChatAttachment[];
 }
+
+/**
+ * What the model reads when a question is only files: the person sent a
+ * photo or a PDF without a word, as one does in ChatGPT.
+ */
+const FILES_ONLY_QUESTION =
+  'Look at what I attached and tell me what matters in it for my money (amounts, dates, who and what).';
 
 interface SavedChat {
   /** The page the context block was last sent for. */
@@ -91,7 +103,10 @@ export function useAssistantChat(
   const page = screen?.description ?? screen?.source ?? 'direct';
   const [restored] = useState(() => {
     const kept = takeAssistantChat<SavedChat>(key);
-    return chatOptions.fresh ? null : kept;
+    const chat = chatOptions.fresh ? null : kept;
+    // The files of chats that are gone (not kept in Chats, not this one).
+    pruneChatAttachments(new Set([...listAllThreadIds(), ...(chat ? [chat.conversation.id] : [])]));
+    return chat;
   });
   const [turns, setTurns] = useState<AssistantTurn[]>(
     () => restored?.turns.filter((turn) => turn.status !== 'running') ?? [],
@@ -163,7 +178,7 @@ export function useAssistantChat(
     const saved = saveThread({
       id: chat.id,
       key,
-      title: first.question,
+      title: first.question || first.attachments?.map((file) => file.name).join(', ') || '',
       createdAt: createdAtRef.current,
       updatedAt: Date.now(),
       questions: turns.length,
@@ -226,13 +241,15 @@ export function useAssistantChat(
   const ask = useCallback(
     async (question: string, options: AskOptions, retryOf?: string) => {
       const text = question.trim();
-      if (!text || busyRef.current || !accountId) return;
+      const files = options.attachments ?? [];
+      if ((!text && !files.length) || busyRef.current || !accountId) return;
       busyRef.current = true;
       const id = retryOf ?? newId();
       const asked: AssistantTurn = {
         id,
         question: text,
         quote: options.quote,
+        ...(files.length ? { attachments: [...files] } : {}),
         status: 'running',
         working: [],
       };
@@ -252,12 +269,19 @@ export function useAssistantChat(
             groupNames,
           });
       try {
-        const result = await chat.ask(questionWithQuote(text, options.quote), {
-          questionId: id,
-          context,
-          signal: controller.signal,
-          onProgress: (event) => update(id, { working: event.names }),
-        });
+        // Kept with the chat first, so they outlive the picker's temporary copies.
+        const attachments = await keepAttachments(chat.id, files);
+        if (attachments.length) update(id, { attachments });
+        const result = await chat.ask(
+          questionWithQuote(text || FILES_ONLY_QUESTION, options.quote),
+          {
+            questionId: id,
+            attachments,
+            context,
+            signal: controller.signal,
+            onProgress: (event) => update(id, { working: event.names }),
+          },
+        );
         contextSentRef.current = true;
         if (result.credits) setCredits(result.credits);
         const answer = parseAnswer(result.text);
@@ -279,6 +303,7 @@ export function useAssistantChat(
           empty: answer.parts.length === 0,
           ms: Date.now() - started,
           credits_left: result.credits?.remaining ?? null,
+          attachments: files.length,
         });
       } catch (error) {
         const code = error instanceof StepError ? error.code : 'failed';
@@ -290,6 +315,7 @@ export function useAssistantChat(
             via: options.via,
             code,
             ms: Date.now() - started,
+            attachments: files.length,
           });
         }
       } finally {
@@ -309,7 +335,11 @@ export function useAssistantChat(
     (turnId: string) => {
       const turn = turnsRef.current.find((item) => item.id === turnId);
       if (turn?.status === 'error') {
-        void ask(turn.question, { via: 'typed', quote: turn.quote }, turn.id);
+        void ask(
+          turn.question,
+          { via: 'typed', quote: turn.quote, attachments: turn.attachments },
+          turn.id,
+        );
       }
     },
     [ask],

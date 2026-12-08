@@ -5137,6 +5137,19 @@ const nb = {
       compare: 'Hvordan er denne måneden sammenlignet med forrige måned?',
       biggest: 'Hva var de største utgiftene mine denne måneden?',
     },
+    attach: 'Legg ved',
+    attach_title: 'Legg ved et bilde eller en PDF',
+    attach_remove: 'Fjern {{name}}',
+    attach_problem_title: 'Filen kan ikke legges ved',
+    attach_locked_title: 'Denne PDF-en er låst',
+    attach_locked:
+      '«{{name}}» krever passord for å åpnes, så Assistenten kan ikke lese den. Lagre en kopi uten passord og legg ved den.',
+    attach_too_large: 'PDF-er kan være opptil {{size}} MB. Velg en mindre.',
+    attach_total_too_large:
+      'Filene i én melding kan til sammen være opptil {{size}} MB. Fjern en, eller velg mindre filer.',
+    attach_too_many_pages: 'PDF-er kan ha opptil {{count}} sider. Velg en kortere.',
+    attach_limit: 'Du kan legge ved opptil {{count}} filer i én melding.',
+    attach_unreadable: 'Filen kunne ikke leses. Prøv en PDF eller et bilde.',
     context: {
       why_category: 'Hvordan har utgiftene mine til {{category}} endret seg?',
       biggest_category: 'Hva var de største utgiftene mine til {{category}}?',
@@ -5154,6 +5167,10 @@ const nb = {
       income_trend: 'Går inntekten min opp eller ned?',
       owe: 'Hvor mye skylder jeg på kort og lån?',
       albums_most: 'Hvilke album koster meg mest?',
+      account_owe: 'Hvor mye skylder jeg på {{account}}?',
+      account_spent: 'Hva brukte jeg fra {{account}} i {{period}}?',
+      account_balance: 'Hvordan har saldoen på {{account}} endret seg?',
+      account_biggest: 'Hva var mine største betalinger med {{account}}?',
     },
   },
 };

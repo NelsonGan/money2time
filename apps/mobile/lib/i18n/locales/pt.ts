@@ -5162,6 +5162,19 @@ const pt = {
       compare: 'Como este mês se compara ao mês passado?',
       biggest: 'Quais foram os meus maiores gastos neste mês?',
     },
+    attach: 'Anexar',
+    attach_title: 'Anexar uma foto ou um PDF',
+    attach_remove: 'Remover {{name}}',
+    attach_problem_title: 'Não é possível anexar este arquivo',
+    attach_locked_title: 'Este PDF está bloqueado',
+    attach_locked:
+      '“{{name}}” precisa de senha para abrir, então o Assistente não consegue lê-lo. Salve uma cópia sem senha e anexe essa.',
+    attach_too_large: 'PDFs podem ter até {{size}} MB. Escolha um menor.',
+    attach_total_too_large:
+      'Os arquivos de uma mensagem podem somar até {{size}} MB. Remova um ou escolha arquivos menores.',
+    attach_too_many_pages: 'PDFs podem ter até {{count}} páginas. Escolha um mais curto.',
+    attach_limit: 'Você pode anexar até {{count}} arquivos por mensagem.',
+    attach_unreadable: 'Não foi possível ler este arquivo. Tente um PDF ou uma foto.',
     context: {
       why_category: 'Como os meus gastos com {{category}} mudaram?',
       biggest_category: 'Quais foram os meus maiores gastos com {{category}}?',
@@ -5179,6 +5192,10 @@ const pt = {
       income_trend: 'Minha renda está subindo ou descendo?',
       owe: 'Quanto devo nos meus cartões e empréstimos?',
       albums_most: 'Quais álbuns me custam mais?',
+      account_owe: 'Quanto devo em {{account}}?',
+      account_spent: 'Quanto gastei de {{account}} em {{period}}?',
+      account_balance: 'Como mudou o saldo de {{account}}?',
+      account_biggest: 'Quais foram meus maiores pagamentos com {{account}}?',
     },
   },
 };

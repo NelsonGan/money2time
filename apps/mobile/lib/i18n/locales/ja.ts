@@ -5047,6 +5047,19 @@ const ja = {
       compare: '今月は先月と比べてどう?',
       biggest: '今月の大きな支出は?',
     },
+    attach: '添付',
+    attach_title: '写真またはPDFを添付',
+    attach_remove: '{{name}}を削除',
+    attach_problem_title: 'このファイルは添付できません',
+    attach_locked_title: 'このPDFはロックされています',
+    attach_locked:
+      '「{{name}}」は開くのにパスワードが必要なため、アシスタントが読み取れません。パスワードなしのコピーを保存して、そちらを添付してください。',
+    attach_too_large: 'PDFは{{size}}MBまでです。小さいファイルを選んでください。',
+    attach_total_too_large:
+      '1つのメッセージのファイルは合計{{size}}MBまでです。どれかを外すか、小さいファイルを選んでください。',
+    attach_too_many_pages: 'PDFは{{count}}ページまでです。短いファイルを選んでください。',
+    attach_limit: '1つのメッセージに添付できるファイルは{{count}}個までです。',
+    attach_unreadable: 'このファイルを読み取れませんでした。PDFか写真でお試しください。',
     context: {
       why_category: '{{category}}の支出はどう変わった?',
       biggest_category: '{{category}}の大きな支出は?',
@@ -5064,6 +5077,10 @@ const ja = {
       income_trend: '収入は増えていますか、減っていますか？',
       owe: 'カードとローンの借入はいくらですか？',
       albums_most: 'どのアルバムに一番お金がかかった？',
+      account_owe: '{{account}}の残債はいくら？',
+      account_spent: '{{period}}に{{account}}からいくら使った？',
+      account_balance: '{{account}}の残高はどう変わった？',
+      account_biggest: '{{account}}での大きな支払いは？',
     },
   },
 };

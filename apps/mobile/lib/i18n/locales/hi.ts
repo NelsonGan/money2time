@@ -5105,6 +5105,19 @@ const hi = {
       compare: 'यह महीना पिछले महीने से कैसा रहा?',
       biggest: 'इस महीने मेरे सबसे बड़े खर्च कौन से थे?',
     },
+    attach: 'अटैच करें',
+    attach_title: 'फ़ोटो या PDF अटैच करें',
+    attach_remove: '{{name}} हटाएँ',
+    attach_problem_title: 'यह फ़ाइल अटैच नहीं हो सकती',
+    attach_locked_title: 'यह PDF लॉक है',
+    attach_locked:
+      '“{{name}}” खोलने के लिए पासवर्ड चाहिए, इसलिए सहायक इसे पढ़ नहीं सकता। बिना पासवर्ड वाली कॉपी सेव करके उसे अटैच करें।',
+    attach_too_large: 'PDF अधिकतम {{size}} MB का हो सकता है। छोटी फ़ाइल चुनें।',
+    attach_total_too_large:
+      'एक मैसेज की फ़ाइलें कुल मिलाकर {{size}} MB तक हो सकती हैं। एक हटाएँ या छोटी फ़ाइलें चुनें।',
+    attach_too_many_pages: 'PDF में अधिकतम {{count}} पेज हो सकते हैं। छोटी फ़ाइल चुनें।',
+    attach_limit: 'एक मैसेज में आप {{count}} फ़ाइलें तक अटैच कर सकते हैं।',
+    attach_unreadable: 'यह फ़ाइल पढ़ी नहीं जा सकी। PDF या फ़ोटो आज़माएँ।',
     context: {
       why_category: '{{category}} पर मेरा खर्च कैसे बदला है?',
       biggest_category: '{{category}} पर मेरे सबसे बड़े खर्च कौन से थे?',
@@ -5122,6 +5135,10 @@ const hi = {
       income_trend: 'मेरी आय बढ़ रही है या घट रही है?',
       owe: 'मेरे कार्ड और लोन पर कितना बकाया है?',
       albums_most: 'किन एल्बम पर सबसे ज़्यादा खर्च हुआ?',
+      account_owe: '{{account}} पर मेरा कितना बकाया है?',
+      account_spent: '{{period}} में मैंने {{account}} से कितना खर्च किया?',
+      account_balance: 'मेरे {{account}} का बैलेंस कैसे बदला?',
+      account_biggest: '{{account}} से मेरे सबसे बड़े भुगतान कौन-से थे?',
     },
   },
 };

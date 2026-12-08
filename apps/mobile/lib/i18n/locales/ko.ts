@@ -5010,6 +5010,19 @@ const ko = {
       compare: '이번 달은 지난달과 비교하면 어때요?',
       biggest: '이번 달 가장 큰 지출은 뭐였어요?',
     },
+    attach: '첨부',
+    attach_title: '사진 또는 PDF 첨부',
+    attach_remove: '{{name}} 삭제',
+    attach_problem_title: '이 파일을 첨부할 수 없어요',
+    attach_locked_title: '잠긴 PDF예요',
+    attach_locked:
+      '“{{name}}”은(는) 열려면 비밀번호가 필요해서 어시스턴트가 읽을 수 없어요. 비밀번호 없는 사본을 저장해 첨부해 주세요.',
+    attach_too_large: 'PDF는 최대 {{size}}MB까지 가능해요. 더 작은 파일을 선택하세요.',
+    attach_total_too_large:
+      '한 메시지의 파일은 합쳐서 최대 {{size}}MB까지 가능해요. 하나를 빼거나 더 작은 파일을 선택하세요.',
+    attach_too_many_pages: 'PDF는 최대 {{count}}페이지까지 가능해요. 더 짧은 파일을 선택하세요.',
+    attach_limit: '한 메시지에 파일을 최대 {{count}}개까지 첨부할 수 있어요.',
+    attach_unreadable: '이 파일을 읽을 수 없어요. PDF나 사진으로 시도해 보세요.',
     context: {
       why_category: '{{category}} 지출은 어떻게 달라졌어요?',
       biggest_category: '{{category}}에서 가장 큰 지출은 뭐였어요?',
@@ -5027,6 +5040,10 @@ const ko = {
       income_trend: '수입이 늘고 있나요, 줄고 있나요?',
       owe: '카드와 대출에 갚을 돈이 얼마나 있나요?',
       albums_most: '어떤 앨범에 가장 많이 썼나요?',
+      account_owe: '{{account}}에 갚을 돈은 얼마인가요?',
+      account_spent: '{{period}}에 {{account}}에서 얼마를 썼나요?',
+      account_balance: '{{account}} 잔액은 어떻게 변했나요?',
+      account_biggest: '{{account}}로 낸 가장 큰 결제는 뭐였나요?',
     },
   },
 };

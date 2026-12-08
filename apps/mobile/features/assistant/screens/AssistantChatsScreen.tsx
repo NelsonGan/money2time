@@ -1,6 +1,10 @@
-import { Search, Settings2, SquarePen, X } from 'lucide-react-native';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { Search, Settings2, SquarePen, Trash2, X } from 'lucide-react-native';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import ReanimatedSwipeable, {
+  type SwipeableMethods,
+} from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '~/components/feedback/Mascot';
@@ -76,11 +80,77 @@ function listVersion() {
   return version;
 }
 
+/** Width of the red Delete a row shows when swiped left. */
+const DELETE_ACTION_WIDTH = 84;
+
+/**
+ * A chat's row, which swipes left to show Delete as in Mail and Messages;
+ * tapping Delete deletes the chat (the swipe was the confirmation).
+ */
+/**
+ * The red Delete behind a chat row. Hidden until the row moves: at rest its
+ * colour would show as a red hairline round the row's rounded corners.
+ */
+function DeleteAction({
+  progress,
+  onPress,
+}: {
+  progress: SharedValue<number>;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  const shown = useAnimatedStyle(() => ({ opacity: progress.value > 0.01 ? 1 : 0 }));
+  return (
+    <Animated.View style={[{ width: DELETE_ACTION_WIDTH, backgroundColor: colors.error }, shown]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={I18n.t('common.delete')}
+        onPress={onPress}
+        className="flex-1 items-center justify-center gap-1"
+      >
+        <Trash2 size={17} color="#FFFFFF" />
+        <Text variant="caption" className="font-medium text-white">
+          {I18n.t('common.delete')}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function SwipeToDelete({
+  children,
+  onDelete,
+}: {
+  children: React.ReactNode;
+  onDelete: () => void;
+}) {
+  const colors = useThemeColors();
+  const swipeRef = useRef<SwipeableMethods>(null);
+  const remove = () => {
+    swipeRef.current?.close();
+    void triggerHaptic('warning');
+    onDelete();
+  };
+  return (
+    <ReanimatedSwipeable
+      ref={swipeRef}
+      friction={1.5}
+      rightThreshold={DELETE_ACTION_WIDTH / 2}
+      overshootRight={false}
+      containerStyle={styles.swipeContainer}
+      renderRightActions={(progress) => <DeleteAction progress={progress} onPress={remove} />}
+    >
+      {/* Opaque, so the Delete under it shows only as the row moves. */}
+      <View style={{ backgroundColor: colors.background }}>{children}</View>
+    </ReanimatedSwipeable>
+  );
+}
+
 /**
  * Assistant › Chats, laid out like ChatGPT's history: a search field, New
  * chat, then plain one-line rows newest first under day headings. Tap a row
- * to carry on with it; long-press it to delete it. The gear opens the
- * Assistant's settings.
+ * to carry on with it; swipe it left to delete it, or long-press it to be
+ * asked first. The gear opens the Assistant's settings.
  */
 export function AssistantChatsScreen({
   onBack,
@@ -125,6 +195,10 @@ export function AssistantChatsScreen({
     }
   };
 
+  const deleteNow = (thread: ThreadSummary) => {
+    deleteThread(thread.id);
+    void trackEvent(AnalyticsEvents.ASSISTANT_CHATS_DELETED, { scope: 'one' });
+  };
   const remove = (thread: ThreadSummary) => {
     void triggerHaptic('warning');
     Alert.alert(String(I18n.t('assistant.chats_delete_title')), thread.title, [
@@ -132,10 +206,7 @@ export function AssistantChatsScreen({
       {
         text: String(I18n.t('common.delete')),
         style: 'destructive',
-        onPress: () => {
-          deleteThread(thread.id);
-          void trackEvent(AnalyticsEvents.ASSISTANT_CHATS_DELETED, { scope: 'one' });
-        },
+        onPress: () => deleteNow(thread),
       },
     ]);
   };
@@ -223,43 +294,46 @@ export function AssistantChatsScreen({
               {items.map((thread) => {
                 const current = thread.id === currentId;
                 return (
-                  <Pressable
-                    key={thread.id}
-                    accessibilityRole="button"
-                    accessibilityHint={I18n.t('assistant.chats_delete_hint')}
-                    accessibilityActions={[
-                      { name: 'delete', label: String(I18n.t('common.delete')) },
-                    ]}
-                    onAccessibilityAction={(event) => {
-                      if (event.nativeEvent.actionName === 'delete') remove(thread);
-                    }}
-                    onPress={() => {
-                      void triggerHaptic('selection');
-                      onOpenThread(thread.id);
-                    }}
-                    onLongPress={() => remove(thread)}
-                    delayLongPress={350}
-                    className="mx-3 flex-row items-center gap-3 rounded-2xl px-3 py-3 active:opacity-60"
-                    style={
-                      current ? { backgroundColor: withColorAlpha(colors.primary, 0.1) } : undefined
-                    }
-                  >
-                    <Text
-                      variant="body"
-                      numberOfLines={1}
-                      className="min-w-0 flex-1"
-                      {...REPLAY_PRIVATE}
+                  <SwipeToDelete key={thread.id} onDelete={() => deleteNow(thread)}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityHint={I18n.t('assistant.chats_delete_hint')}
+                      accessibilityActions={[
+                        { name: 'delete', label: String(I18n.t('common.delete')) },
+                      ]}
+                      onAccessibilityAction={(event) => {
+                        if (event.nativeEvent.actionName === 'delete') remove(thread);
+                      }}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        onOpenThread(thread.id);
+                      }}
+                      onLongPress={() => remove(thread)}
+                      delayLongPress={350}
+                      className="flex-row items-center gap-3 px-3 py-3 active:opacity-60"
+                      style={
+                        current
+                          ? { backgroundColor: withColorAlpha(colors.primary, 0.1) }
+                          : undefined
+                      }
                     >
-                      {thread.title}
-                    </Text>
-                    <Text
-                      variant="caption"
-                      tone="muted"
-                      style={{ fontFamily: FONT.regular, fontWeight: '400' }}
-                    >
-                      {whenLabel(thread.updatedAt, group, locale)}
-                    </Text>
-                  </Pressable>
+                      <Text
+                        variant="body"
+                        numberOfLines={1}
+                        className="min-w-0 flex-1"
+                        {...REPLAY_PRIVATE}
+                      >
+                        {thread.title}
+                      </Text>
+                      <Text
+                        variant="caption"
+                        tone="muted"
+                        style={{ fontFamily: FONT.regular, fontWeight: '400' }}
+                      >
+                        {whenLabel(thread.updatedAt, group, locale)}
+                      </Text>
+                    </Pressable>
+                  </SwipeToDelete>
                 );
               })}
             </View>
@@ -271,6 +345,11 @@ export function AssistantChatsScreen({
 }
 
 const styles = StyleSheet.create({
+  swipeContainer: {
+    borderRadius: 16,
+    marginHorizontal: 12,
+    overflow: 'hidden',
+  },
   search: {
     alignItems: 'center',
     borderRadius: 14,

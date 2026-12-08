@@ -5155,6 +5155,19 @@ const id = {
       compare: 'Bagaimana bulan ini dibandingkan bulan lalu?',
       biggest: 'Apa saja pengeluaran terbesarku bulan ini?',
     },
+    attach: 'Lampirkan',
+    attach_title: 'Lampirkan foto atau PDF',
+    attach_remove: 'Hapus {{name}}',
+    attach_problem_title: 'File ini tidak bisa dilampirkan',
+    attach_locked_title: 'PDF ini terkunci',
+    attach_locked:
+      '“{{name}}” butuh kata sandi untuk dibuka, jadi Asisten tidak bisa membacanya. Simpan salinan tanpa kata sandi lalu lampirkan itu.',
+    attach_too_large: 'PDF maksimal {{size}} MB. Pilih yang lebih kecil.',
+    attach_total_too_large:
+      'Total file dalam satu pesan maksimal {{size}} MB. Hapus salah satu atau pilih yang lebih kecil.',
+    attach_too_many_pages: 'PDF maksimal {{count}} halaman. Pilih yang lebih pendek.',
+    attach_limit: 'Kamu bisa melampirkan hingga {{count}} file per pesan.',
+    attach_unreadable: 'File ini tidak bisa dibaca. Coba PDF atau foto.',
     context: {
       why_category: 'Bagaimana pengeluaranku untuk {{category}} berubah?',
       biggest_category: 'Apa saja pengeluaran terbesarku untuk {{category}}?',
@@ -5172,6 +5185,10 @@ const id = {
       income_trend: 'Apakah pemasukan saya naik atau turun?',
       owe: 'Berapa utang saya di kartu dan pinjaman?',
       albums_most: 'Album mana yang paling mahal?',
+      account_owe: 'Berapa utang saya di {{account}}?',
+      account_spent: 'Berapa yang kuhabiskan dari {{account}} di {{period}}?',
+      account_balance: 'Bagaimana saldo {{account}} berubah?',
+      account_biggest: 'Apa saja pembayaran terbesarku dengan {{account}}?',
     },
   },
 };

@@ -4828,6 +4828,19 @@ const zh = {
       compare: '这个月和上个月比怎么样？',
       biggest: '这个月我最大的几笔支出是什么？',
     },
+    attach: '附件',
+    attach_title: '添加照片或 PDF',
+    attach_remove: '移除 {{name}}',
+    attach_problem_title: '无法添加此文件',
+    attach_locked_title: '此 PDF 已加密',
+    attach_locked:
+      '“{{name}}”需要密码才能打开，因此助手无法读取。请另存一份不带密码的副本，再添加该副本。',
+    attach_too_large: 'PDF 不能超过 {{size}} MB，请选择更小的文件。',
+    attach_total_too_large:
+      '一条消息中的文件总计不能超过 {{size}} MB，请移除一个或选择更小的文件。',
+    attach_too_many_pages: 'PDF 最多 {{count}} 页，请选择更短的文件。',
+    attach_limit: '每条消息最多可添加 {{count}} 个文件。',
+    attach_unreadable: '无法读取此文件，请试试 PDF 或照片。',
     context: {
       why_category: '我在{{category}}上的支出有什么变化？',
       biggest_category: '我在{{category}}上最大的几笔支出是什么？',
@@ -4845,6 +4858,10 @@ const zh = {
       income_trend: '我的收入是在增加还是减少？',
       owe: '我的信用卡和贷款一共欠多少？',
       albums_most: '哪些相册花费最多？',
+      account_owe: '我在{{account}}上还欠多少？',
+      account_spent: '{{period}}我从{{account}}花了多少？',
+      account_balance: '{{account}}的余额有什么变化？',
+      account_biggest: '{{account}}最大的几笔支付是什么？',
     },
   },
 };

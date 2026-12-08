@@ -5111,6 +5111,19 @@ const en = {
       compare: 'How does this month compare to last month?',
       biggest: 'What were my biggest expenses this month?',
     },
+    attach: 'Attach',
+    attach_title: 'Attach a photo or PDF',
+    attach_remove: 'Remove {{name}}',
+    attach_problem_title: "Can't attach this file",
+    attach_locked_title: 'This PDF is locked',
+    attach_locked:
+      '“{{name}}” needs a password to open, so the Assistant can’t read it. Save a copy without the password and attach that.',
+    attach_too_large: 'PDFs can be up to {{size}} MB. Choose a smaller one.',
+    attach_total_too_large:
+      'Files in one message can add up to {{size}} MB. Remove one or choose smaller ones.',
+    attach_too_many_pages: 'PDFs can have up to {{count}} pages. Choose a shorter one.',
+    attach_limit: 'You can attach up to {{count}} files in one message.',
+    attach_unreadable: 'This file couldn’t be read. Try a PDF or a photo.',
     context: {
       why_category: 'How has my {{category}} spending changed?',
       biggest_category: 'What were my biggest {{category}} expenses?',
@@ -5128,6 +5141,10 @@ const en = {
       income_trend: 'Is my income going up or down?',
       owe: 'How much do I owe on my cards and loans?',
       albums_most: 'Which albums cost me the most?',
+      account_owe: 'How much do I owe on {{account}}?',
+      account_spent: 'What did I spend from {{account}} in {{period}}?',
+      account_balance: 'How has my {{account}} balance changed?',
+      account_biggest: 'What were my biggest {{account}} payments?',
     },
   },
 };

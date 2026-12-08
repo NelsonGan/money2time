@@ -5138,6 +5138,19 @@ const sv = {
       compare: 'Hur ser den här månaden ut jämfört med förra månaden?',
       biggest: 'Vilka var mina största utgifter den här månaden?',
     },
+    attach: 'Bifoga',
+    attach_title: 'Bifoga ett foto eller en PDF',
+    attach_remove: 'Ta bort {{name}}',
+    attach_problem_title: 'Filen kan inte bifogas',
+    attach_locked_title: 'Den här PDF:en är låst',
+    attach_locked:
+      '”{{name}}” kräver lösenord för att öppnas, så Assistenten kan inte läsa den. Spara en kopia utan lösenord och bifoga den.',
+    attach_too_large: 'PDF:er får vara upp till {{size}} MB. Välj en mindre.',
+    attach_total_too_large:
+      'Filerna i ett meddelande får tillsammans vara upp till {{size}} MB. Ta bort en eller välj mindre filer.',
+    attach_too_many_pages: 'PDF:er får ha upp till {{count}} sidor. Välj en kortare.',
+    attach_limit: 'Du kan bifoga upp till {{count}} filer per meddelande.',
+    attach_unreadable: 'Filen kunde inte läsas. Prova en PDF eller ett foto.',
     context: {
       why_category: 'Hur har mina utgifter för {{category}} förändrats?',
       biggest_category: 'Vilka var mina största utgifter för {{category}}?',
@@ -5155,6 +5168,10 @@ const sv = {
       income_trend: 'Ökar eller minskar min inkomst?',
       owe: 'Hur mycket är jag skyldig på kort och lån?',
       albums_most: 'Vilka album kostar mig mest?',
+      account_owe: 'Hur mycket är jag skyldig på {{account}}?',
+      account_spent: 'Vad spenderade jag från {{account}} under {{period}}?',
+      account_balance: 'Hur har saldot på {{account}} förändrats?',
+      account_biggest: 'Vilka var mina största betalningar med {{account}}?',
     },
   },
 };

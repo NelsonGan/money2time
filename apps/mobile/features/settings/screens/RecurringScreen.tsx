@@ -4,7 +4,7 @@ import { Alert, FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
-import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
+import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
 import {
@@ -60,7 +60,7 @@ import {
 } from '~/utils/recurringRules';
 
 const MS_PER_DAY = 86_400_000;
-/** Space between the + and what it sits above (the bar, or the home indicator). */
+/** Space between the + and the home indicator, on the root-stack page (no bar there). */
 const FAB_BOTTOM_GAP = 12;
 /** Days in the pill strip above the timeline. */
 const WEEK_LENGTH = 7;
@@ -133,7 +133,8 @@ export function RecurringScreen({
   // shell, above the home indicator on the root-stack page (no bar there).
   const navInset = useBottomNavContentInset();
   const { bottom: safeBottom } = useSafeAreaInsets();
-  const fabBottom = (navInset > 0 ? navInset : safeBottom) + FAB_BOTTOM_GAP;
+  // Over the bar it sits on the floating row's centre line, beside the Assistant button.
+  const fabBottom = navInset > 0 ? navInset + ADD_FAB_BOTTOM_GAP : safeBottom + FAB_BOTTOM_GAP;
   // The last card can scroll clear of the +.
   const listBottomPadding = fabBottom + ADD_FAB_SIZE + SETTINGS_LIST_BOTTOM_PADDING;
   const {

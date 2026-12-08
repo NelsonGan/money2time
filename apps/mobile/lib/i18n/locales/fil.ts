@@ -5207,6 +5207,19 @@ const fil = {
       compare: 'Paano ihambing ang buwang ito sa nakaraang buwan?',
       biggest: 'Ano ang pinakamalalaki kong gastos ngayong buwan?',
     },
+    attach: 'Mag-attach',
+    attach_title: 'Mag-attach ng litrato o PDF',
+    attach_remove: 'Alisin ang {{name}}',
+    attach_problem_title: 'Hindi ma-attach ang file na ito',
+    attach_locked_title: 'Naka-lock ang PDF na ito',
+    attach_locked:
+      'Kailangan ng password para mabuksan ang “{{name}}”, kaya hindi ito mabasa ng Assistant. Mag-save ng kopyang walang password at iyon ang i-attach.',
+    attach_too_large: 'Hanggang {{size}} MB lang ang PDF. Pumili ng mas maliit.',
+    attach_total_too_large:
+      'Hanggang {{size}} MB lang ang kabuuan ng mga file sa isang mensahe. Mag-alis ng isa o pumili ng mas maliliit.',
+    attach_too_many_pages: 'Hanggang {{count}} pahina lang ang PDF. Pumili ng mas maikli.',
+    attach_limit: 'Hanggang {{count}} file ang maa-attach mo sa isang mensahe.',
+    attach_unreadable: 'Hindi mabasa ang file na ito. Subukan ang PDF o litrato.',
     context: {
       why_category: 'Paano nagbago ang gastos ko sa {{category}}?',
       biggest_category: 'Ano ang pinakamalalaki kong gastos sa {{category}}?',
@@ -5224,6 +5237,10 @@ const fil = {
       income_trend: 'Tumataas ba o bumababa ang kita ko?',
       owe: 'Magkano ang utang ko sa mga card at loan ko?',
       albums_most: 'Aling mga album ang pinakamalaki ang gastos ko?',
+      account_owe: 'Magkano ang utang ko sa {{account}}?',
+      account_spent: 'Magkano ang ginastos ko mula sa {{account}} noong {{period}}?',
+      account_balance: 'Paano nagbago ang balanse ng {{account}}?',
+      account_biggest: 'Ano ang pinakamalalaking bayad ko gamit ang {{account}}?',
     },
   },
 };

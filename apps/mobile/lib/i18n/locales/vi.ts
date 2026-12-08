@@ -5111,6 +5111,19 @@ const vi = {
       compare: 'Tháng này so với tháng trước thế nào?',
       biggest: 'Các khoản chi lớn nhất của tôi tháng này là gì?',
     },
+    attach: 'Đính kèm',
+    attach_title: 'Đính kèm ảnh hoặc PDF',
+    attach_remove: 'Xóa {{name}}',
+    attach_problem_title: 'Không thể đính kèm tệp này',
+    attach_locked_title: 'PDF này bị khóa',
+    attach_locked:
+      '“{{name}}” cần mật khẩu để mở nên Trợ lý không đọc được. Hãy lưu một bản không có mật khẩu rồi đính kèm bản đó.',
+    attach_too_large: 'PDF tối đa {{size}} MB. Hãy chọn tệp nhỏ hơn.',
+    attach_total_too_large:
+      'Tổng các tệp trong một tin nhắn tối đa {{size}} MB. Hãy bỏ bớt một tệp hoặc chọn tệp nhỏ hơn.',
+    attach_too_many_pages: 'PDF tối đa {{count}} trang. Hãy chọn tệp ngắn hơn.',
+    attach_limit: 'Bạn có thể đính kèm tối đa {{count}} tệp mỗi tin nhắn.',
+    attach_unreadable: 'Không đọc được tệp này. Hãy thử PDF hoặc ảnh.',
     context: {
       why_category: 'Chi tiêu cho {{category}} của tôi đã thay đổi thế nào?',
       biggest_category: 'Các khoản chi lớn nhất cho {{category}} của tôi là gì?',
@@ -5128,6 +5141,10 @@ const vi = {
       income_trend: 'Thu nhập của tôi đang tăng hay giảm?',
       owe: 'Tôi đang nợ bao nhiêu trên thẻ và khoản vay?',
       albums_most: 'Album nào tốn của tôi nhiều nhất?',
+      account_owe: 'Tôi còn nợ {{account}} bao nhiêu?',
+      account_spent: 'Tôi đã chi từ {{account}} bao nhiêu trong {{period}}?',
+      account_balance: 'Số dư {{account}} của tôi thay đổi thế nào?',
+      account_biggest: 'Những khoản thanh toán lớn nhất bằng {{account}} là gì?',
     },
   },
 };

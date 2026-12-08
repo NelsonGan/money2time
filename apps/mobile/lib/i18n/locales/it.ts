@@ -5167,6 +5167,19 @@ const it = {
       compare: 'Come va questo mese rispetto al mese scorso?',
       biggest: 'Quali sono state le mie spese più grandi questo mese?',
     },
+    attach: 'Allega',
+    attach_title: 'Allega una foto o un PDF',
+    attach_remove: 'Rimuovi {{name}}',
+    attach_problem_title: 'Impossibile allegare questo file',
+    attach_locked_title: 'Questo PDF è protetto',
+    attach_locked:
+      '«{{name}}» richiede una password per aprirsi, quindi l’Assistente non può leggerlo. Salva una copia senza password e allega quella.',
+    attach_too_large: 'I PDF possono pesare fino a {{size}} MB. Scegline uno più leggero.',
+    attach_total_too_large:
+      'I file di un messaggio possono pesare fino a {{size}} MB in totale. Rimuovine uno o scegline di più leggeri.',
+    attach_too_many_pages: 'I PDF possono avere fino a {{count}} pagine. Scegline uno più breve.',
+    attach_limit: 'Puoi allegare fino a {{count}} file per messaggio.',
+    attach_unreadable: 'Impossibile leggere questo file. Prova con un PDF o una foto.',
     context: {
       why_category: 'Come sono cambiate le mie spese per {{category}}?',
       biggest_category: 'Quali sono state le mie spese più grandi per {{category}}?',
@@ -5184,6 +5197,10 @@ const it = {
       income_trend: 'Le mie entrate stanno salendo o scendendo?',
       owe: 'Quanto devo su carte e prestiti?',
       albums_most: 'Quali album mi costano di più?',
+      account_owe: 'Quanto devo su {{account}}?',
+      account_spent: 'Quanto ho speso da {{account}} in {{period}}?',
+      account_balance: 'Com’è cambiato il saldo di {{account}}?',
+      account_biggest: 'Quali sono stati i miei pagamenti più grandi con {{account}}?',
     },
   },
 };

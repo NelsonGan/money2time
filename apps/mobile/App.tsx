@@ -1082,6 +1082,8 @@ function MainShellScreen({
     () =>
       navigation.navigate('Assistant', {
         context: { source: 'settings', description: 'Settings, the app settings page.' },
+        // A Settings row opens a page: it slides in from the side like its neighbours.
+        asPage: true,
       }),
     [navigation],
   );
@@ -3779,8 +3781,11 @@ function AppContent() {
             <RootStack.Screen
               name="Assistant"
               component={AssistantRouteScreen}
-              // It pulls up over the page it was opened from.
-              options={{ animation: 'slide_from_bottom' }}
+              // It pulls up over the page it was opened from; from a Settings
+              // row it opens like any other settings page.
+              options={({ route }) => ({
+                animation: route.params?.asPage ? 'default' : 'slide_from_bottom',
+              })}
             />
             <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
             <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />

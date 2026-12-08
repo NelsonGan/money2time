@@ -5203,6 +5203,20 @@ const fr = {
       compare: 'Comment ce mois-ci se compare-t-il au mois dernier ?',
       biggest: 'Quelles ont été mes plus grosses dépenses ce mois-ci ?',
     },
+    attach: 'Joindre',
+    attach_title: 'Joindre une photo ou un PDF',
+    attach_remove: 'Retirer {{name}}',
+    attach_problem_title: 'Impossible de joindre ce fichier',
+    attach_locked_title: 'Ce PDF est verrouillé',
+    attach_locked:
+      '« {{name}} » demande un mot de passe pour s’ouvrir, l’Assistant ne peut donc pas le lire. Enregistrez une copie sans mot de passe et joignez-la.',
+    attach_too_large: 'Les PDF peuvent peser jusqu’à {{size}} Mo. Choisissez-en un plus léger.',
+    attach_total_too_large:
+      'Les fichiers d’un message peuvent peser jusqu’à {{size}} Mo au total. Retirez-en un ou choisissez-en de plus légers.',
+    attach_too_many_pages:
+      'Les PDF peuvent compter jusqu’à {{count}} pages. Choisissez-en un plus court.',
+    attach_limit: 'Vous pouvez joindre jusqu’à {{count}} fichiers par message.',
+    attach_unreadable: 'Ce fichier n’a pas pu être lu. Essayez un PDF ou une photo.',
     context: {
       why_category: 'Comment mes dépenses en {{category}} ont-elles évolué ?',
       biggest_category: 'Quelles ont été mes plus grosses dépenses en {{category}} ?',
@@ -5220,6 +5234,10 @@ const fr = {
       income_trend: 'Mes revenus augmentent-ils ou baissent-ils ?',
       owe: 'Combien est-ce que je dois sur mes cartes et prêts ?',
       albums_most: 'Quels albums me coûtent le plus ?',
+      account_owe: 'Combien est-ce que je dois sur {{account}} ?',
+      account_spent: 'Combien ai-je dépensé depuis {{account}} en {{period}} ?',
+      account_balance: 'Comment le solde de {{account}} a-t-il évolué ?',
+      account_biggest: 'Quels ont été mes plus gros paiements avec {{account}} ?',
     },
   },
 };
