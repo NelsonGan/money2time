@@ -1,7 +1,8 @@
 import { AssistantConversation } from '~/features/assistant/agent/loop';
 import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
 import { groundStat, parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
-import { splitFigures } from '~/features/assistant/components/format';
+import { columnTitle, compareCells } from '~/features/assistant/components/charts/table';
+import { formatRange, splitFigures } from '~/features/assistant/components/format';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '~/features/assistant/engine/context';
 import { toolResultText } from '~/features/assistant/engine/serialize';
@@ -24,6 +25,22 @@ function run(name: string, input: Record<string, unknown> = {}): Dataset {
 describe('assistant tools', () => {
   it('runs exactly the tools the Worker offers the model', () => {
     expect([...ASSISTANT_TOOL_NAMES].sort()).toEqual([...worker.ASSISTANT_TOOL_NAMES].sort());
+  });
+
+  it('offers split_by and the charts that draw it only to apps that know them', () => {
+    const prompt = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/prompt');
+    const summarize = (toolset: number) =>
+      worker
+        .toolsFor(toolset, ['read'])
+        .find((tool: { name: string }) => tool.name === 'summarize');
+    expect(summarize(1).input_schema.properties.split_by).toBeUndefined();
+    expect(summarize(1).description).not.toMatch(/split_by/);
+    expect(summarize(2).input_schema.properties.split_by).toBeDefined();
+    expect(prompt.assistantSystemPrompt(1)).not.toMatch(/stacked/);
+    expect(prompt.assistantSystemPrompt(2)).toMatch(/- stacked:/);
+    expect(prompt.assistantPromptVersion(1)).toBe(4);
+    // An app from the future gets the newest the Worker knows.
+    expect(prompt.assistantSystemPrompt(99)).toBe(prompt.ASSISTANT_SYSTEM_PROMPT);
   });
 
   it('offers only read tools to an app that can only read', () => {
@@ -191,6 +208,29 @@ describe('parseAnswer', () => {
     expect(answer.parts.map((part) => part.kind)).toEqual(['text', 'chart_error']);
   });
 
+  it('reads the names a model may use for a chart under another name', () => {
+    const parsed = parseAnswer(
+      'Hi\n```chart\n{"type":"pie","ref":"r1"}\n```\n```chart\n{"type":"stacked_columns","ref":"r2"}\n```',
+    );
+    expect(
+      parsed.parts.map((part) => (part.kind === 'chart' ? part.spec.type : part.kind)),
+    ).toEqual(['text', 'donut', 'stacked']);
+  });
+
+  it('stacks a split series and draws an unsplit one as columns', () => {
+    const split = run('summarize', {
+      from: '2026-06',
+      to: '2026-11',
+      group_by: 'month',
+      split_by: 'category',
+    });
+    const plain = run('summarize', { from: '2026-06', to: '2026-11', group_by: 'month' });
+    expect(resolveChart({ type: 'stacked', ref: 'r1' }, split)).toBe('stacked');
+    expect(resolveChart({ type: 'stacked', ref: 'r1' }, plain)).toBe('columns');
+    const cashflow = run('summarize', { type: 'cashflow', from: '2026-06', to: '2026-11' });
+    expect(resolveChart({ type: 'line', ref: 'r1' }, cashflow)).toBe('columns');
+  });
+
   it('draws a chart that does not fit its data as the next best thing', () => {
     const breakdown = run('summarize', { from: '2026-11', to: '2026-11' });
     expect(resolveChart({ type: 'donut', ref: 'r1' }, breakdown)).toBe(
@@ -326,7 +366,10 @@ describe('groundStat', () => {
     expect(groundStat({ label: 'Refund', value: 120.5, unit: 'money' }, numbers)?.value).toBe(
       120.5,
     );
-    expect(groundStat({ label: 'Entries', value: 18, unit: 'count' }, numbers)?.value).toBe(18);
+    expect(
+      groundStat({ label: 'assistant.chart.columns.entries', value: 18, unit: 'count' }, numbers)
+        ?.value,
+    ).toBe(18);
   });
 
   it('drops a figure the model worked out itself', () => {
@@ -342,5 +385,59 @@ describe('groundStat', () => {
   it('leaves off a change that is not in the results', () => {
     const item = groundStat({ label: 'Nov', value: 4812, unit: 'money', change: 0.77 }, numbers);
     expect(item).toMatchObject({ value: 4812, change: null });
+  });
+});
+
+describe('table columns', () => {
+  it('names the usual columns and the label after the grouping', () => {
+    expect(columnTitle('label', { group_by: 'category' })).toBe('assistant.chart.columns.category');
+    expect(columnTitle('label', { group_by: 'month' })).toBe('assistant.chart.columns.period');
+    expect(columnTitle('label', { group_by: 'none' })).toBe('assistant.chart.columns.name');
+    expect(columnTitle('label', { _group_by: 'payee' })).toBe('assistant.chart.columns.payee');
+    expect(columnTitle('value', { group_by: 'category' })).toBe('assistant.chart.columns.amount');
+    expect(columnTitle('count', {})).toBe('assistant.chart.columns.entries');
+    expect(columnTitle('net_worth', {})).toBe('Net worth');
+    // Split columns are named after the user's groups, which can match built-ins.
+    expect(columnTitle('constructor', {})).toBe('Constructor');
+    expect(columnTitle('label', { group_by: 'toString' })).toBe('assistant.chart.columns.name');
+  });
+
+  it("names a comparison's amounts after their periods", () => {
+    const meta = {
+      period_from: '2026-11-01',
+      period_to: '2026-11-30',
+      baseline_from: '2026-10-01',
+      baseline_to: '2026-10-31',
+    };
+    expect(columnTitle('period', meta)).toBe(formatRange('2026-11-01', '2026-11-30'));
+    expect(columnTitle('baseline', meta)).toBe(formatRange('2026-10-01', '2026-10-31'));
+    // The same days a year apart keep their years apart.
+    const yearApart = {
+      period_from: '2026-12-01',
+      period_to: '2026-12-08',
+      baseline_from: '2025-12-01',
+      baseline_to: '2025-12-08',
+    };
+    expect(columnTitle('period', yearApart)).not.toBe(columnTitle('baseline', yearApart));
+  });
+
+  it('sorts numbers by size and keeps blanks last', () => {
+    const cells = [3, null, 10, 1];
+    expect([...cells].sort(compareCells)).toEqual([1, 3, 10, null]);
+    expect(['b', '', 'a'].sort(compareCells)).toEqual(['a', 'b', '']);
+  });
+});
+
+describe('formatRange', () => {
+  it('reads whole months and years as one label, and adds years when asked', () => {
+    expect(formatRange('2026-11-01', '2026-11-30')).toBe(
+      formatRange('2026-11-01', '2026-11-30', true),
+    );
+    expect(formatRange('2026-01-01', '2026-12-31')).toBe('2026');
+    const plain = formatRange('2026-12-01', '2026-12-08');
+    expect(plain).toBe(formatRange('2025-12-01', '2025-12-08'));
+    expect(formatRange('2026-12-01', '2026-12-08', true)).not.toBe(
+      formatRange('2025-12-01', '2025-12-08', true),
+    );
   });
 });

@@ -58,6 +58,50 @@ export function formatDayKey(dayKey: string, withYear = false): string {
   ).format(dateOf(dayKey));
 }
 
+/**
+ * A tool's date range as a legend reads it: "Nov 2026" for a calendar month,
+ * "2026" for a calendar year, else "1 Nov – 8 Nov" (or one day; with the
+ * years when `withYear`).
+ */
+export function formatRange(
+  from: Cell | undefined,
+  to: Cell | undefined,
+  withYear = false,
+): string {
+  if (typeof from !== 'string' || typeof to !== 'string') return '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return '';
+  if (from === to) return formatDayKey(from, withYear);
+  const [y, m] = to.split('-').map(Number);
+  const lastOfMonth = new Date(y, m, 0).getDate();
+  if (
+    from.slice(0, 7) === to.slice(0, 7) &&
+    from.endsWith('-01') &&
+    Number(to.slice(8)) === lastOfMonth
+  )
+    return formatMonthKey(from.slice(0, 7));
+  if (from.slice(0, 4) === to.slice(0, 4) && from.endsWith('-01-01') && to.endsWith('-12-31'))
+    return from.slice(0, 4);
+  return `${formatDayKey(from, withYear)} – ${formatDayKey(to, withYear)}`;
+}
+
+/**
+ * A comparison's two periods as its legend and table name them: "Nov 2026"
+ * and "Oct 2026", with years when both read the same ("1 Dec – 8 Dec" a
+ * year apart).
+ */
+export function comparisonLabels(meta: Record<string, Cell>): {
+  period: string;
+  baseline: string;
+} {
+  const period = formatRange(meta.period_from, meta.period_to);
+  const baseline = formatRange(meta.baseline_from, meta.baseline_to);
+  if (!period || period !== baseline) return { period, baseline };
+  return {
+    period: formatRange(meta.period_from, meta.period_to, true),
+    baseline: formatRange(meta.baseline_from, meta.baseline_to, true),
+  };
+}
+
 /** A weekday (0 = Sunday) in the app's language: "Mon". */
 export function formatWeekdayIndex(index: number, style: 'short' | 'narrow' = 'short'): string {
   // 2023-01-01 was a Sunday.

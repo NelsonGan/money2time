@@ -49,6 +49,7 @@ import { FONT } from '~/utils/fonts';
 
 import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
+import { ChartScrollLockContext } from '../components/charts/interaction';
 import { ProgressBar } from '../components/charts/ProgressBar';
 import { formatDayKey } from '../components/format';
 import { QuestionList } from '../components/QuestionList';
@@ -628,6 +629,13 @@ export function AssistantScreen({
     setAssistantPref('followupsOpen', !followupsOpen);
   }, [followupsOpen]);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // A chart being scrubbed holds the chat still, so a drag that drifts
+  // up or down keeps reading the chart instead of scrolling away.
+  const [chartScrubbing, setChartScrubbing] = useState(false);
+  const chartScrollLock = useMemo(
+    () => ({ lock: () => setChartScrubbing(true), unlock: () => setChartScrubbing(false) }),
+    [],
+  );
   const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
   const askedInitial = useRef<string | null>(null);
   const contextLine = [context?.label ?? context?.subject, context?.period]
@@ -780,51 +788,54 @@ export function AssistantScreen({
           ) : undefined
         }
       />
-      <ScrollView
-        ref={scrollRef}
-        className="flex-1"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: signedIn ? 16 : restPad + 16 }}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        {!signedIn ? (
-          <SignedOutState />
-        ) : turns.length === 0 ? (
-          // Opened with a question: no start screen flashing before it shows.
-          askedKey && askedInitial.current !== askedKey ? null : (
-            <StartState
-              userName={userName}
-              suggestions={suggestions}
-              pageSuggestions={pageSuggestions}
-              onAsk={(question, via) => submit(question, via)}
-            />
-          )
-        ) : (
-          turns.map((turn, index) => (
-            <View
-              key={turn.id}
-              onLayout={(event) => turnTops.current.set(turn.id, event.nativeEvent.layout.y)}
-            >
-              <TurnView
-                turn={turn}
-                first={index === 0}
-                last={index === turns.length - 1}
-                datasets={datasets}
-                symbol={settings.currencySymbol}
-                credits={credits}
-                actions={actions}
-                followupsOpen={index === turns.length - 1 && followupsOpen}
-                onToggleFollowups={toggleFollowups}
-                onAsk={submit}
-                onRetry={onRetry}
-                onNewChat={newChat}
-                onUpgrade={onUpgrade}
-                onSignIn={onSignIn}
+      <ChartScrollLockContext.Provider value={chartScrollLock}>
+        <ScrollView
+          ref={scrollRef}
+          scrollEnabled={!chartScrubbing}
+          className="flex-1"
+          contentContainerStyle={{ paddingTop: 8, paddingBottom: signedIn ? 16 : restPad + 16 }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {!signedIn ? (
+            <SignedOutState />
+          ) : turns.length === 0 ? (
+            // Opened with a question: no start screen flashing before it shows.
+            askedKey && askedInitial.current !== askedKey ? null : (
+              <StartState
+                userName={userName}
+                suggestions={suggestions}
+                pageSuggestions={pageSuggestions}
+                onAsk={(question, via) => submit(question, via)}
               />
-            </View>
-          ))
-        )}
-      </ScrollView>
+            )
+          ) : (
+            turns.map((turn, index) => (
+              <View
+                key={turn.id}
+                onLayout={(event) => turnTops.current.set(turn.id, event.nativeEvent.layout.y)}
+              >
+                <TurnView
+                  turn={turn}
+                  first={index === 0}
+                  last={index === turns.length - 1}
+                  datasets={datasets}
+                  symbol={settings.currencySymbol}
+                  credits={credits}
+                  actions={actions}
+                  followupsOpen={index === turns.length - 1 && followupsOpen}
+                  onToggleFollowups={toggleFollowups}
+                  onAsk={submit}
+                  onRetry={onRetry}
+                  onNewChat={newChat}
+                  onUpgrade={onUpgrade}
+                  onSignIn={onSignIn}
+                />
+              </View>
+            ))
+          )}
+        </ScrollView>
+      </ChartScrollLockContext.Provider>
       {signedIn ? (
         <Animated.View className="px-4 pt-2" style={inputPad}>
           {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
