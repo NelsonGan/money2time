@@ -10,12 +10,15 @@ import {
 } from '~/components/navigation/floatingNav';
 import {
   NAV_OVERLAY_Z_INDEX,
+  NavActionItem,
+  NavDivider,
   NavItem,
   NavSurface,
   type TabNavProps,
   useTabPressHandler,
 } from '~/components/navigation/NavChrome';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { I18n } from '~/lib/i18n';
 
 /**
  * The tab bar on iPhone Duo and iPad. The Duo moves app bars into a strip
@@ -23,9 +26,16 @@ import { useDeviceLayout } from '~/hooks/useDeviceLayout';
  * down that strip here with the + button at the foot. On iPad the rail is a
  * sidebar at the top of the leading edge, with the + under it. AddFab
  * positions itself into the slot kept for it, and the pill stays put whether
- * or not the + is showing, so the tabs never jump when switching pages.
+ * or not the + is showing, so the tabs never jump when switching pages. The
+ * rail has room for the Assistant too: the pill's last item, under a divider.
  */
-export function SideNavRail({ tabs, activeTab, onTabChange, onRailPillEnd }: TabNavProps) {
+export function SideNavRail({
+  tabs,
+  activeTab,
+  onTabChange,
+  onRailPillEnd,
+  onOpenAssistant,
+}: TabNavProps) {
   const { top: safeTop, bottom: safeBottom } = useSafeAreaInsets();
   const { navEdge, navRailInset, navRailAlign, isFloatingWindow } = useDeviceLayout();
   const handleTabPress = useTabPressHandler(onTabChange);
@@ -62,6 +72,18 @@ export function SideNavRail({ tabs, activeTab, onTabChange, onRailPillEnd }: Tab
               onPressTab={handleTabPress}
             />
           ))}
+          {onOpenAssistant ? (
+            <>
+              <NavDivider />
+              <NavActionItem
+                icon="ui/ask"
+                // The ask artwork has more room around it than the tab glyphs.
+                size={32}
+                label={I18n.t('assistant.open')}
+                onPress={onOpenAssistant}
+              />
+            </>
+          ) : null}
         </NavSurface>
       </View>
     </View>

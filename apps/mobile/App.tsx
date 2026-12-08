@@ -77,7 +77,10 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
-import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
+import {
+  AssistantFabSlot,
+  useRailAssistant,
+} from '~/features/assistant/components/AssistantFabSlot';
 import { AssistantFabShownContext } from '~/features/assistant/lib/fabInset';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
@@ -1335,13 +1338,22 @@ function MainShellScreen({
     activeTab === 'recurring' ||
     (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
-  // The Assistant button floats over a page only where no + owns the corner,
-  // and not on Settings or Albums (whose button sits beside its Auto-add card).
-  // With the side rail (iPad, open iPhone Duo) the + lives in the rail, so the
-  // corner is free on Calendar too.
-  const plusInCorner = showAddFab && navPlacement !== 'side';
+  // With the side rail (iPad, open iPhone Duo) the Assistant is an item in
+  // the rail, on every page. With the bottom bar its button floats over a
+  // page only where no + owns the corner, and not on Settings or Albums (whose
+  // button sits beside its Auto-add card).
+  const sideRail = navPlacement === 'side';
+  const railAssistant = useRailAssistant(
+    activeTab,
+    openAssistantFromPage,
+    openAssistantFromSettings,
+  );
   const showAssistantFab =
-    activeTab !== 'settings' && activeTab !== 'albums' && !plusInCorner && !recurringOnScreen;
+    !sideRail &&
+    activeTab !== 'settings' &&
+    activeTab !== 'albums' &&
+    !showAddFab &&
+    !recurringOnScreen;
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1490,7 +1502,8 @@ function MainShellScreen({
                 onOpenCreateAlbum={openCreateAlbum}
                 onOpenCreateGroup={openCreateGroup}
                 onOpenAlbumDetail={openAlbumDetail}
-                onOpenAssistant={openAssistantFromPage}
+                // With the side rail the Assistant is in the rail, not beside Auto-add.
+                onOpenAssistant={sideRail ? undefined : openAssistantFromPage}
               />
             </MountedTab>
           ) : null}
@@ -1617,6 +1630,7 @@ function MainShellScreen({
               activeTab={activeTab}
               onTabChange={handleTabChange}
               onRailPillEnd={setRailPillEnd}
+              onOpenAssistant={sideRail ? railAssistant : undefined}
             />
             {showAddFab ? (
               <AddFab
