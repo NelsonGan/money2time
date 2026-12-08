@@ -605,9 +605,10 @@ function splitSeries(
   const rest = ranked.length - kept.length;
   const used = new Set<string>();
   const uniqueKey = (label: string) => {
-    let key = label.startsWith('_') ? label.slice(1) || 'Other' : label;
-    if (RESERVED_KEYS.has(key.toLowerCase())) key = `${key} `;
-    for (let n = 2; used.has(key); n++) key = `${label} (${n})`;
+    let base = label.startsWith('_') ? label.slice(1) || 'Other' : label;
+    if (RESERVED_KEYS.has(base.toLowerCase())) base = `${base} `;
+    let key = base;
+    for (let n = 2; used.has(key); n++) key = `${base} (${n})`;
     used.add(key);
     return key;
   };
