@@ -38,6 +38,11 @@ export interface TabNavProps {
    * measured from the top of the window, so the + can sit right under it.
    */
   onRailPillEnd?: (y: number) => void;
+  /**
+   * Side rail only: opens the Assistant, shown as the pill's last item, under
+   * a divider (it is an action, not a page). Absent when the Assistant is off.
+   */
+  onOpenAssistant?: () => void;
 }
 
 // Calendar zoom layers use positive z-indices and extend beneath the tab bar.
@@ -238,6 +243,58 @@ export const NavItem = memo(function NavItemImpl({
     </View>
   );
 });
+
+/**
+ * An item in the pill that does something instead of switching pages (the
+ * Assistant, in the side rail): a resting tab's glyph, size and press.
+ */
+export function NavActionItem({
+  icon,
+  label,
+  size = ICON_SIZE,
+  onPress,
+}: {
+  icon: ClayIconName;
+  label: string;
+  /** Artwork drawn with more room around it than the tab glyphs takes a larger size. */
+  size?: number;
+  onPress: () => void;
+}) {
+  const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.85 });
+  const themeColors = useThemeColors();
+  return (
+    <Animated.View style={animatedStyle}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        className="items-center justify-center rounded-2xl my-0.5"
+        style={{ height: NAV_ITEM_EXTENT }}
+      >
+        <ClayIcon
+          name={icon}
+          size={size}
+          opacity={ICON_OPACITY_RESTING}
+          flatSize={ICON_SIZE - 2}
+          flatColor={themeColors.textMuted}
+        />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** A short line across a vertical pill, between its pages and an action. */
+export function NavDivider() {
+  const themeColors = useThemeColors();
+  return (
+    <View
+      className="self-center my-1 rounded-full"
+      style={{ width: 24, height: 1.5, backgroundColor: themeColors.border }}
+    />
+  );
+}
 
 /**
  * The bar's pill: Liquid Glass where the OS has it, else a blurred

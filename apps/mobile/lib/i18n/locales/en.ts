@@ -5068,9 +5068,9 @@ const en = {
       title: 'Assistant settings',
       section_pages: 'On pages',
       section_chat: 'Chat',
-      floating: 'Floating Assistant button',
+      floating: 'Assistant button',
       floating_info:
-        'A small button on the main pages that have no +. It opens the Assistant with questions about what the page shows.',
+        'A small button on the main pages that have no +, or the last item in the side tab bar on iPad. It opens the Assistant with questions about what the page shows.',
       new_chat: 'Page questions start a new chat',
       new_chat_info:
         'Opening the Assistant from a page, or asking from one, starts a new chat. The chat before it stays in Chats.',

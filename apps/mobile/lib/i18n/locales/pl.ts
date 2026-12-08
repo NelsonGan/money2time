@@ -5106,9 +5106,9 @@ const pl = {
       title: 'Ustawienia Asystenta',
       section_pages: 'Na stronach',
       section_chat: 'Czat',
-      floating: 'Pływający przycisk Asystenta',
+      floating: 'Przycisk Asystenta',
       floating_info:
-        'Mały przycisk na głównych stronach bez +. Otwiera Asystenta z pytaniami o to, co pokazuje strona.',
+        'Mały przycisk na głównych stronach bez + albo ostatnia pozycja bocznego paska kart na iPadzie. Otwiera Asystenta z pytaniami o to, co pokazuje strona.',
       new_chat: 'Pytania ze strony zaczynają nowy czat',
       new_chat_info:
         'Otwarcie Asystenta ze strony lub zadanie z niej pytania zaczyna nowy czat. Poprzedni zostaje w Czatach.',

@@ -5133,9 +5133,9 @@ const nl = {
       title: 'Assistent-instellingen',
       section_pages: "Op pagina's",
       section_chat: 'Chat',
-      floating: 'Zwevende Assistent-knop',
+      floating: 'Assistent-knop',
       floating_info:
-        "Een kleine knop op de hoofdpagina's zonder +. Opent de Assistent met vragen over wat de pagina toont.",
+        "Een kleine knop op de hoofdpagina's zonder +, of het laatste item in de zijbalk op de iPad. Opent de Assistent met vragen over wat de pagina toont.",
       new_chat: 'Vragen vanaf een pagina starten een nieuwe chat',
       new_chat_info:
         'De Assistent openen vanaf een pagina, of daar iets vragen, start een nieuwe chat. De vorige blijft in Chats.',

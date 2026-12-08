@@ -5128,9 +5128,9 @@ const es = {
       title: 'Ajustes del Asistente',
       section_pages: 'En las páginas',
       section_chat: 'Chat',
-      floating: 'Botón flotante del Asistente',
+      floating: 'Botón del Asistente',
       floating_info:
-        'Un botón pequeño en las páginas principales sin +. Abre el Asistente con preguntas sobre lo que muestra la página.',
+        'Un botón pequeño en las páginas principales sin +, o el último elemento de la barra lateral en el iPad. Abre el Asistente con preguntas sobre lo que muestra la página.',
       new_chat: 'Las preguntas de una página abren un chat nuevo',
       new_chat_info:
         'Abrir el Asistente desde una página, o preguntar desde ella, inicia un chat nuevo. El anterior queda en Chats.',

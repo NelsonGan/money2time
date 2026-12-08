@@ -5129,9 +5129,9 @@ const ms = {
       title: 'Tetapan Pembantu',
       section_pages: 'Pada halaman',
       section_chat: 'Sembang',
-      floating: 'Butang Pembantu terapung',
+      floating: 'Butang Pembantu',
       floating_info:
-        'Butang kecil pada halaman utama yang tiada +. Ia membuka Pembantu dengan soalan tentang apa yang ditunjukkan halaman.',
+        'Butang kecil pada halaman utama yang tiada +, atau item terakhir dalam bar tab sisi pada iPad. Ia membuka Pembantu dengan soalan tentang apa yang ditunjukkan halaman.',
       new_chat: 'Soalan halaman mula sembang baharu',
       new_chat_info:
         'Membuka Pembantu dari halaman, atau bertanya dari situ, memulakan sembang baharu. Sembang sebelumnya kekal dalam Sembang.',

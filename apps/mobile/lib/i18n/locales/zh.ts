@@ -4788,8 +4788,9 @@ const zh = {
       title: '助手设置',
       section_pages: '在页面上',
       section_chat: '对话',
-      floating: '浮动助手按钮',
-      floating_info: '没有 + 的主页面上的小按钮，打开助手并附上关于当前页面内容的问题。',
+      floating: '助手按钮',
+      floating_info:
+        '没有 + 的主页面上的小按钮，在 iPad 上则是侧边标签栏的最后一项。打开助手并附上关于当前页面内容的问题。',
       new_chat: '页面提问开启新对话',
       new_chat_info: '从页面打开助手或从页面提问，都会开始新对话，之前的对话保留在“对话”中。',
       ask_next: '显示“接着问”问题',

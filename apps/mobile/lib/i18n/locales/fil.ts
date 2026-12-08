@@ -5163,9 +5163,9 @@ const fil = {
       title: 'Mga setting ng Assistant',
       section_pages: 'Sa mga page',
       section_chat: 'Chat',
-      floating: 'Lumulutang na button ng Assistant',
+      floating: 'Button ng Assistant',
       floating_info:
-        'Maliit na button sa mga pangunahing page na walang +. Binubuksan nito ang Assistant na may mga tanong tungkol sa ipinapakita ng page.',
+        'Maliit na button sa mga pangunahing page na walang +, o ang huling item sa side tab bar sa iPad. Binubuksan nito ang Assistant na may mga tanong tungkol sa ipinapakita ng page.',
       new_chat: 'Bagong chat ang mga tanong mula sa page',
       new_chat_info:
         'Ang pagbukas ng Assistant mula sa isang page, o pagtanong mula rito, ay nagsisimula ng bagong chat. Nananatili sa Mga chat ang naunang chat.',

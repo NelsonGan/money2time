@@ -5068,9 +5068,9 @@ const vi = {
       title: 'Cài đặt Trợ lý',
       section_pages: 'Trên các trang',
       section_chat: 'Trò chuyện',
-      floating: 'Nút Trợ lý nổi',
+      floating: 'Nút Trợ lý',
       floating_info:
-        'Nút nhỏ trên các trang chính không có nút +. Mở Trợ lý với các câu hỏi về nội dung trang.',
+        'Nút nhỏ trên các trang chính không có nút +, hoặc mục cuối trong thanh tab bên cạnh trên iPad. Mở Trợ lý với các câu hỏi về nội dung trang.',
       new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
       new_chat_info:
         'Mở Trợ lý từ một trang, hoặc hỏi từ trang đó, sẽ bắt đầu cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
