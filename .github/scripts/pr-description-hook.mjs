@@ -18,8 +18,11 @@ try {
 }
 const raw = input?.tool_input?.command ?? input?.tool_input?.cmd ?? '';
 const command = Array.isArray(raw) ? raw.join(' ') : String(raw);
-if (!/\bgit\b[^\n;&|]*\bpush\b/.test(command) || /--dry-run|--delete|\s-d\s/.test(command))
-  process.exit(0);
+// `git` as the command itself (not words inside a heredoc or a message), with
+// optional global flags such as `-C <dir>`, then `push`.
+const push =
+  /(?:^|[;&|(]\s*)git(?:\s+-C\s+\S+|\s+-c\s+\S+|\s+--[\w-]+(?:=\S+)?)*\s+push\b(?![^\n;&|]*(?:--dry-run|--delete|\s-d\b))/m;
+if (!push.test(command)) process.exit(0);
 
 const cwd = input.cwd || process.cwd();
 const run = (file, args) =>
