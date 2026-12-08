@@ -5221,6 +5221,10 @@ const fil = {
     attach_too_many_pages: 'Hanggang {{count}} pahina lang ang PDF. Pumili ng mas maikli.',
     attach_limit: 'Hanggang {{count}} file ang maa-attach mo sa isang mensahe.',
     attach_unreadable: 'Hindi mabasa ang file na ito. Subukan ang PDF o litrato.',
+    attach_camera_denied:
+      'Payagan ang access sa camera sa Settings para kumuha ng litrato para sa assistant.',
+    attach_photos_denied:
+      'Payagan ang access sa photo library sa Settings para mag-attach ng litrato.',
     context: {
       why_category: 'Paano nagbago ang gastos ko sa {{category}}?',
       biggest_category: 'Ano ang pinakamalalaki kong gastos sa {{category}}?',

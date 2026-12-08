@@ -108,6 +108,8 @@ function blocks(tokens: Token[]): MdBlock[] {
       case 'hr':
         return [{ kind: 'rule' }];
       case 'space':
+      // A link reference definition ([1]: https://…) lives in the links that use it.
+      case 'def':
         return [];
       case 'html': {
         const text = stripTags((token as Tokens.HTML).text).trim();

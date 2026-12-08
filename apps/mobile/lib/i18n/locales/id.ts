@@ -5169,6 +5169,8 @@ const id = {
     attach_too_many_pages: 'PDF maksimal {{count}} halaman. Pilih yang lebih pendek.',
     attach_limit: 'Kamu bisa melampirkan hingga {{count}} file per pesan.',
     attach_unreadable: 'File ini tidak bisa dibaca. Coba PDF atau foto.',
+    attach_camera_denied: 'Izinkan akses kamera di Pengaturan untuk mengambil foto bagi asisten.',
+    attach_photos_denied: 'Izinkan akses galeri foto di Pengaturan untuk melampirkan foto.',
     context: {
       why_category: 'Bagaimana pengeluaranku untuk {{category}} berubah?',
       biggest_category: 'Apa saja pengeluaran terbesarku untuk {{category}}?',

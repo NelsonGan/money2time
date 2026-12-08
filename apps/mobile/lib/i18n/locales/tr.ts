@@ -5158,6 +5158,9 @@ const tr = {
     attach_too_many_pages: 'PDF’ler en fazla {{count}} sayfa olabilir. Daha kısa bir dosya seçin.',
     attach_limit: 'Bir mesaja en fazla {{count}} dosya ekleyebilirsiniz.',
     attach_unreadable: 'Bu dosya okunamadı. Bir PDF veya fotoğraf deneyin.',
+    attach_camera_denied:
+      'Asistan için fotoğraf çekmek üzere Ayarlar’dan kamera erişimine izin verin.',
+    attach_photos_denied: 'Fotoğraf eklemek için Ayarlar’dan fotoğraf arşivi erişimine izin verin.',
     context: {
       why_category: '{{category}} harcamalarım nasıl değişti?',
       biggest_category: '{{category}} kategorisindeki en büyük harcamalarım neydi?',

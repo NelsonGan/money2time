@@ -4843,6 +4843,8 @@ const zh = {
     attach_too_many_pages: 'PDF 最多 {{count}} 页，请选择更短的文件。',
     attach_limit: '每条消息最多可添加 {{count}} 个文件。',
     attach_unreadable: '无法读取此文件，请试试 PDF 或照片。',
+    attach_camera_denied: '请在“设置”中允许访问相机，才能为助手拍照。',
+    attach_photos_denied: '请在“设置”中允许访问照片图库，才能附加照片。',
     context: {
       why_category: '我在{{category}}上的支出有什么变化？',
       biggest_category: '我在{{category}}上最大的几笔支出是什么？',

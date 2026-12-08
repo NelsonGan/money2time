@@ -5156,6 +5156,8 @@ const da = {
     attach_too_many_pages: 'PDF’er må højst have {{count}} sider. Vælg en kortere.',
     attach_limit: 'Du kan vedhæfte op til {{count}} filer i én besked.',
     attach_unreadable: 'Filen kunne ikke læses. Prøv en PDF eller et foto.',
+    attach_camera_denied: 'Giv kameraadgang i Indstillinger for at tage et foto til assistenten.',
+    attach_photos_denied: 'Giv adgang til fotobiblioteket i Indstillinger for at vedhæfte et foto.',
     context: {
       why_category: 'Hvordan har mit forbrug på {{category}} ændret sig?',
       biggest_category: 'Hvad var mine største udgifter på {{category}}?',

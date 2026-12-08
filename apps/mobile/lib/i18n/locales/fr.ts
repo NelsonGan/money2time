@@ -5218,6 +5218,10 @@ const fr = {
       'Les PDF peuvent compter jusqu’à {{count}} pages. Choisissez-en un plus court.',
     attach_limit: 'Vous pouvez joindre jusqu’à {{count}} fichiers par message.',
     attach_unreadable: 'Ce fichier n’a pas pu être lu. Essayez un PDF ou une photo.',
+    attach_camera_denied:
+      'Autorisez l’accès à l’appareil photo dans Réglages pour prendre une photo pour l’assistant.',
+    attach_photos_denied:
+      'Autorisez l’accès à la photothèque dans Réglages pour joindre une photo.',
     context: {
       why_category: 'Comment mes dépenses en {{category}} ont-elles évolué ?',
       biggest_category: 'Quelles ont été mes plus grosses dépenses en {{category}} ?',

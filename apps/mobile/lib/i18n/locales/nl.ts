@@ -5190,6 +5190,10 @@ const nl = {
     attach_too_many_pages: 'Pdf’s mogen tot {{count}} pagina’s hebben. Kies een kortere.',
     attach_limit: 'Je kunt tot {{count}} bestanden per bericht bijvoegen.',
     attach_unreadable: 'Dit bestand kon niet worden gelezen. Probeer een pdf of een foto.',
+    attach_camera_denied:
+      'Sta cameratoegang toe in Instellingen om een foto voor de assistent te maken.',
+    attach_photos_denied:
+      'Sta toegang tot de fotobibliotheek toe in Instellingen om een foto bij te voegen.',
     context: {
       why_category: 'Hoe zijn mijn uitgaven aan {{category}} veranderd?',
       biggest_category: 'Wat waren mijn grootste uitgaven aan {{category}}?',

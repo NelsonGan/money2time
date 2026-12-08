@@ -5125,6 +5125,8 @@ const en = {
     attach_too_many_pages: 'PDFs can have up to {{count}} pages. Choose a shorter one.',
     attach_limit: 'You can attach up to {{count}} files in one message.',
     attach_unreadable: 'This file couldn’t be read. Try a PDF or a photo.',
+    attach_camera_denied: 'Allow camera access in Settings to take a photo for the assistant.',
+    attach_photos_denied: 'Allow photo library access in Settings to attach a photo.',
     context: {
       why_category: 'How has my {{category}} spending changed?',
       biggest_category: 'What were my biggest {{category}} expenses?',

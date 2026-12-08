@@ -87,7 +87,12 @@ function Inline({ nodes, style }: { nodes: MdInline[]; style: MdStyle }) {
           case 'strong':
             return (
               <RNText key={i} style={style.emphasis}>
-                {inlineText(node.children)}
+                {node.children.every((child) => child.kind === 'text') ? (
+                  inlineText(node.children)
+                ) : (
+                  // A link or code inside the bold keeps working as one.
+                  <Inline nodes={node.children} style={style} />
+                )}
               </RNText>
             );
           case 'em':

@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { marked } from 'marked';
+import { Marked } from 'marked';
 
 import { type ChartSpec, parseAnswer, resolveChart } from '../../features/assistant/answer/parse';
 import { modelView } from '../../features/assistant/engine/serialize';
@@ -14,10 +14,16 @@ const esc = (value: unknown) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
   );
 
+// Raw HTML from the model is shown as text, as the app does; code keeps its `<`.
+const markdown = new Marked({
+  gfm: true,
+  breaks: true,
+  renderer: { html: ({ text }) => esc(text) },
+});
+
 /** An answer's prose as the app draws it: Markdown, one line per thought. */
 function prose(text: string): string {
-  // Raw HTML from the model is shown as text, as the app does.
-  return marked.parse(text.replace(/</g, '&lt;'), { gfm: true, breaks: true, async: false });
+  return markdown.parse(text, { async: false });
 }
 
 function chart(spec: ChartSpec, datasets: Record<string, Dataset>): string {

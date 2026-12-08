@@ -5151,6 +5151,9 @@ const nb = {
     attach_too_many_pages: 'PDF-er kan ha opptil {{count}} sider. Velg en kortere.',
     attach_limit: 'Du kan legge ved opptil {{count}} filer i én melding.',
     attach_unreadable: 'Filen kunne ikke leses. Prøv en PDF eller et bilde.',
+    attach_camera_denied: 'Gi kameratilgang i Innstillinger for å ta et bilde til assistenten.',
+    attach_photos_denied:
+      'Gi tilgang til bildebiblioteket i Innstillinger for å legge ved et bilde.',
     context: {
       why_category: 'Hvordan har utgiftene mine til {{category}} endret seg?',
       biggest_category: 'Hva var de største utgiftene mine til {{category}}?',

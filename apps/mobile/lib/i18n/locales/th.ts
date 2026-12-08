@@ -5058,6 +5058,8 @@ const th = {
     attach_too_many_pages: 'PDF มีได้ไม่เกิน {{count}} หน้า เลือกไฟล์ที่สั้นกว่านี้',
     attach_limit: 'แนบได้สูงสุด {{count}} ไฟล์ต่อข้อความ',
     attach_unreadable: 'อ่านไฟล์นี้ไม่ได้ ลองใช้ PDF หรือรูปภาพ',
+    attach_camera_denied: 'อนุญาตการเข้าถึงกล้องในการตั้งค่าเพื่อถ่ายรูปให้ผู้ช่วย',
+    attach_photos_denied: 'อนุญาตการเข้าถึงคลังรูปภาพในการตั้งค่าเพื่อแนบรูป',
     context: {
       why_category: 'รายจ่ายหมวด{{category}}ของฉันเปลี่ยนไปอย่างไร',
       biggest_category: 'รายจ่ายก้อนใหญ่ในหมวด{{category}}ของฉันมีอะไรบ้าง',

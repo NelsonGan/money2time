@@ -143,6 +143,23 @@ describe('Assistant Markdown', () => {
     ]);
   });
 
+  it('keeps autolinks through the answer parser, and drops link definitions', () => {
+    const [part] = parseAnswer('Visit <https://example.com> or <help@example.com>').parts;
+    expect(part).toEqual({
+      kind: 'text',
+      text: 'Visit <https://example.com> or <help@example.com>',
+    });
+    const [block] = parseMarkdown('Visit <https://example.com> or <help@example.com>');
+    const inline = (block as Extract<MdBlock, { kind: 'paragraph' }>).inline;
+    expect(inline.filter((node) => node.kind === 'link')).toMatchObject([
+      { href: 'https://example.com' },
+      { href: 'mailto:help@example.com' },
+    ]);
+    expect(outline(parseMarkdown('See [the site][1].\n\n[1]: https://example.com'))).toEqual([
+      ['p', 'See the site.'],
+    ]);
+  });
+
   it('keeps a code block the model wrote as code, between the prose', () => {
     const { parts } = parseAnswer('Use this formula:\n```\nsave = income - spend\n```\nDone.');
     expect(

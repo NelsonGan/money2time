@@ -1,5 +1,6 @@
+import { File } from 'expo-file-system/next';
 import { Eye, EyeOff, LockKeyhole } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +18,16 @@ import { unlockPdf, type UnlockResult } from '../lib/pdfUnlock';
 export interface LockedPdf {
   name: string;
   uri: string;
+}
+
+/** Deletes an open copy nobody will attach: it must not linger in the cache. */
+function discardUnlocked(uri: string) {
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // The system clears its cache in time.
+  }
 }
 
 /**
@@ -50,6 +61,10 @@ export function PdfPasswordSheet({
     setBusy(false);
   }, [pdf]);
 
+  // The PDF on screen now: one closed while it was unlocking is not attached.
+  const shownPdf = useRef(pdf);
+  shownPdf.current = pdf;
+
   const unlock = async () => {
     if (!pdf || !password || busy) return;
     setBusy(true);
@@ -58,6 +73,10 @@ export function PdfPasswordSheet({
       problem: 'unreadable',
     }));
     setBusy(false);
+    if (shownPdf.current !== pdf) {
+      if (result.status === 'unlocked') discardUnlocked(result.uri);
+      return;
+    }
     if (result.status === 'wrong_password') {
       void triggerHaptic('error');
       setWrong(true);

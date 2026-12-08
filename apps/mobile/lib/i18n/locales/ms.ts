@@ -5187,6 +5187,8 @@ const ms = {
     attach_too_many_pages: 'PDF boleh ada sehingga {{count}} halaman. Pilih yang lebih pendek.',
     attach_limit: 'Anda boleh melampirkan sehingga {{count}} fail dalam satu mesej.',
     attach_unreadable: 'Fail ini tidak dapat dibaca. Cuba PDF atau foto.',
+    attach_camera_denied: 'Benarkan akses kamera dalam Tetapan untuk mengambil foto bagi pembantu.',
+    attach_photos_denied: 'Benarkan akses pustaka foto dalam Tetapan untuk melampirkan foto.',
     context: {
       why_category: 'Bagaimana perbelanjaan saya untuk {{category}} berubah?',
       biggest_category: 'Apakah perbelanjaan terbesar saya untuk {{category}}?',

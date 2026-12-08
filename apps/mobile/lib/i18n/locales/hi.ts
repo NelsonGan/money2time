@@ -5119,6 +5119,9 @@ const hi = {
     attach_too_many_pages: 'PDF में अधिकतम {{count}} पेज हो सकते हैं। छोटी फ़ाइल चुनें।',
     attach_limit: 'एक मैसेज में आप {{count}} फ़ाइलें तक अटैच कर सकते हैं।',
     attach_unreadable: 'यह फ़ाइल पढ़ी नहीं जा सकी। PDF या फ़ोटो आज़माएँ।',
+    attach_camera_denied:
+      'असिस्टेंट के लिए फ़ोटो लेने हेतु सेटिंग्स में कैमरा एक्सेस की अनुमति दें।',
+    attach_photos_denied: 'फ़ोटो जोड़ने के लिए सेटिंग्स में फ़ोटो लाइब्रेरी एक्सेस की अनुमति दें।',
     context: {
       why_category: '{{category}} पर मेरा खर्च कैसे बदला है?',
       biggest_category: '{{category}} पर मेरे सबसे बड़े खर्च कौन से थे?',

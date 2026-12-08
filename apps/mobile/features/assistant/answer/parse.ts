@@ -66,7 +66,10 @@ export function parseAnswer(text: string): ParsedAnswer {
     const trimmed = chunk
       // Bold written as HTML is drawn like Markdown bold; other tags go.
       .replace(/<(b|strong)>(.*?)<\/\1>/gi, '**$2**')
-      .replace(/<\/?[a-z][^>]*>/gi, '')
+      // Markdown autolinks (<https://…>, <name@mail.com>) are links, not tags.
+      .replace(/<\/?[a-z][^>]*>/gi, (tag) =>
+        /^<(?:(?:https?|mailto|tel):[^\s<>]+|[^\s@<>]+@[^\s@<>]+)>$/i.test(tag) ? tag : '',
+      )
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     if (trimmed) parts.push({ kind: 'text', text: trimmed });

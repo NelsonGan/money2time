@@ -84,10 +84,6 @@ function listVersion() {
 const DELETE_ACTION_WIDTH = 84;
 
 /**
- * A chat's row, which swipes left to show Delete as in Mail and Messages;
- * tapping Delete deletes the chat (the swipe was the confirmation).
- */
-/**
  * The red Delete behind a chat row. Hidden until the row moves: at rest its
  * colour would show as a red hairline round the row's rounded corners.
  */
@@ -117,6 +113,10 @@ function DeleteAction({
   );
 }
 
+/**
+ * A chat's row, which swipes left to show Delete as in Mail and Messages;
+ * tapping Delete deletes the chat (the swipe was the confirmation).
+ */
 function SwipeToDelete({
   children,
   onDelete,

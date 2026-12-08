@@ -44,9 +44,26 @@ export async function keepAttachments(
     const fileName = `${safeId(attachment.id)}.${attachment.kind === 'pdf' ? 'pdf' : 'jpg'}`;
     const target = new File(folder, fileName);
     if (!target.exists) await new File(attachment.uri).copy(target);
+    // The chat's copy is the one that counts now: deleting the chat deletes it.
+    discardAttachment(attachment);
     kept.push({ ...attachment, path: [...FILES_DIR, safeId(chatId), fileName].join('/') });
   }
   return kept;
+}
+
+/**
+ * Deletes an attachment's temporary copy in the cache (the picker's, a shrunk
+ * photo or an unlocked PDF), once it is kept with its chat or taken out of the
+ * question box, so no copy of the file outlives the chat.
+ */
+export function discardAttachment(attachment: ChatAttachment) {
+  try {
+    if (attachment.path || !attachment.uri.startsWith(Paths.cache.uri)) return;
+    const file = new File(attachment.uri);
+    if (file.exists) file.delete();
+  } catch {
+    // The system clears its cache in time.
+  }
 }
 
 /** Deletes a chat's files. */

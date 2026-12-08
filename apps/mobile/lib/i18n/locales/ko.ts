@@ -5024,6 +5024,8 @@ const ko = {
     attach_too_many_pages: 'PDF는 최대 {{count}}페이지까지 가능해요. 더 짧은 파일을 선택하세요.',
     attach_limit: '한 메시지에 파일을 최대 {{count}}개까지 첨부할 수 있어요.',
     attach_unreadable: '이 파일을 읽을 수 없어요. PDF나 사진으로 시도해 보세요.',
+    attach_camera_denied: '어시스턴트에 보낼 사진을 찍으려면 설정에서 카메라 접근을 허용하세요.',
+    attach_photos_denied: '사진을 첨부하려면 설정에서 사진 보관함 접근을 허용하세요.',
     context: {
       why_category: '{{category}} 지출은 어떻게 달라졌어요?',
       biggest_category: '{{category}}에서 가장 큰 지출은 뭐였어요?',

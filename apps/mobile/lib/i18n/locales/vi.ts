@@ -5125,6 +5125,8 @@ const vi = {
     attach_too_many_pages: 'PDF tối đa {{count}} trang. Hãy chọn tệp ngắn hơn.',
     attach_limit: 'Bạn có thể đính kèm tối đa {{count}} tệp mỗi tin nhắn.',
     attach_unreadable: 'Không đọc được tệp này. Hãy thử PDF hoặc ảnh.',
+    attach_camera_denied: 'Hãy cho phép truy cập camera trong Cài đặt để chụp ảnh cho trợ lý.',
+    attach_photos_denied: 'Hãy cho phép truy cập thư viện ảnh trong Cài đặt để đính kèm ảnh.',
     context: {
       why_category: 'Chi tiêu cho {{category}} của tôi đã thay đổi thế nào?',
       biggest_category: 'Các khoản chi lớn nhất cho {{category}} của tôi là gì?',

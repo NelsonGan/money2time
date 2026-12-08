@@ -5181,6 +5181,10 @@ const it = {
     attach_too_many_pages: 'I PDF possono avere fino a {{count}} pagine. Scegline uno più breve.',
     attach_limit: 'Puoi allegare fino a {{count}} file per messaggio.',
     attach_unreadable: 'Impossibile leggere questo file. Prova con un PDF o una foto.',
+    attach_camera_denied:
+      'Consenti l’accesso alla fotocamera in Impostazioni per scattare una foto per l’assistente.',
+    attach_photos_denied:
+      'Consenti l’accesso alla libreria foto in Impostazioni per allegare una foto.',
     context: {
       why_category: 'Come sono cambiate le mie spese per {{category}}?',
       biggest_category: 'Quali sono state le mie spese più grandi per {{category}}?',

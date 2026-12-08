@@ -64,6 +64,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
+import { discardAttachment } from '../lib/attachmentFiles';
 import { type AttachmentSource, pdfAttachment, pickAttachments } from '../lib/attachmentPicker';
 import {
   type AttachmentProblem,
@@ -528,6 +529,7 @@ function Composer({
   const add = (files: ChatAttachment[]) => {
     const next = [...attachments, ...files].slice(0, MAX_ATTACHMENTS);
     if (next.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) {
+      files.forEach(discardAttachment);
       showAttachmentProblem('total');
     } else {
       setAttachments(next);
@@ -539,8 +541,16 @@ function Composer({
       const result = await pickAttachments(source, room);
       if (result.status === 'denied') {
         Alert.alert(
-          I18n.t('accounts.logo.permission_title'),
-          I18n.t('accounts.logo.permission_message'),
+          I18n.t(
+            source === 'camera'
+              ? 'receiptScan.camera_permission_title'
+              : 'accounts.logo.permission_title',
+          ),
+          I18n.t(
+            source === 'camera'
+              ? 'assistant.attach_camera_denied'
+              : 'assistant.attach_photos_denied',
+          ),
         );
       } else if (result.status === 'problem') {
         showAttachmentProblem(result.problem);
@@ -621,7 +631,10 @@ function Composer({
         >
           <ComposerAttachments
             attachments={attachments}
-            onRemove={(id) => setAttachments((list) => list.filter((file) => file.id !== id))}
+            onRemove={(id) => {
+              attachments.filter((file) => file.id === id).forEach(discardAttachment);
+              setAttachments((list) => list.filter((file) => file.id !== id));
+            }}
           />
           {/* The field keeps its place in this row, so it keeps focus as the box opens. */}
           <View className="flex-row items-center gap-1.5">

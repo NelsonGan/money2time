@@ -5061,6 +5061,10 @@ const ja = {
     attach_too_many_pages: 'PDFは{{count}}ページまでです。短いファイルを選んでください。',
     attach_limit: '1つのメッセージに添付できるファイルは{{count}}個までです。',
     attach_unreadable: 'このファイルを読み取れませんでした。PDFか写真でお試しください。',
+    attach_camera_denied:
+      'アシスタント用に写真を撮るには、設定でカメラへのアクセスを許可してください。',
+    attach_photos_denied:
+      '写真を添付するには、設定で写真ライブラリへのアクセスを許可してください。',
     context: {
       why_category: '{{category}}の支出はどう変わった?',
       biggest_category: '{{category}}の大きな支出は?',

@@ -4844,6 +4844,8 @@ const zhHant = {
     attach_too_many_pages: 'PDF 最多 {{count}} 頁，請選擇較短的檔案。',
     attach_limit: '每則訊息最多可加入 {{count}} 個檔案。',
     attach_unreadable: '無法讀取此檔案，請試試 PDF 或照片。',
+    attach_camera_denied: '請在「設定」中允許取用相機，才能為助理拍照。',
+    attach_photos_denied: '請在「設定」中允許取用照片圖庫，才能附加照片。',
     context: {
       why_category: '我在{{category}}上的支出有什麼變化？',
       biggest_category: '我在{{category}}上最大的幾筆支出是什麼？',

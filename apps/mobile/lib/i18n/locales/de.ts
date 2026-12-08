@@ -5223,6 +5223,10 @@ const de = {
     attach_limit: 'Du kannst bis zu {{count}} Dateien pro Nachricht anhängen.',
     attach_unreadable:
       'Diese Datei konnte nicht gelesen werden. Versuche es mit einem PDF oder Foto.',
+    attach_camera_denied:
+      'Erlaube den Kamerazugriff in den Einstellungen, um ein Foto für den Assistenten aufzunehmen.',
+    attach_photos_denied:
+      'Erlaube den Zugriff auf die Fotomediathek in den Einstellungen, um ein Foto anzuhängen.',
     context: {
       why_category: 'Wie haben sich meine Ausgaben für {{category}} verändert?',
       biggest_category: 'Was waren meine größten Ausgaben für {{category}}?',

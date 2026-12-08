@@ -5152,6 +5152,10 @@ const sv = {
     attach_too_many_pages: 'PDF:er får ha upp till {{count}} sidor. Välj en kortare.',
     attach_limit: 'Du kan bifoga upp till {{count}} filer per meddelande.',
     attach_unreadable: 'Filen kunde inte läsas. Prova en PDF eller ett foto.',
+    attach_camera_denied:
+      'Tillåt kameraåtkomst i Inställningar för att ta en bild till assistenten.',
+    attach_photos_denied:
+      'Tillåt åtkomst till bildbiblioteket i Inställningar för att bifoga en bild.',
     context: {
       why_category: 'Hur har mina utgifter för {{category}} förändrats?',
       biggest_category: 'Vilka var mina största utgifter för {{category}}?',

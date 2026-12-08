@@ -5162,6 +5162,10 @@ const pl = {
     attach_too_many_pages: 'Maksymalna liczba stron PDF: {{count}}. Wybierz krótszy.',
     attach_limit: 'Maksymalna liczba plików w jednej wiadomości: {{count}}.',
     attach_unreadable: 'Nie udało się odczytać pliku. Spróbuj PDF lub zdjęcia.',
+    attach_camera_denied:
+      'Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie dla asystenta.',
+    attach_photos_denied:
+      'Zezwól na dostęp do biblioteki zdjęć w Ustawieniach, aby załączyć zdjęcie.',
     context: {
       why_category: 'Jak zmieniły się moje wydatki na {{category}}?',
       biggest_category: 'Jakie były moje największe wydatki na {{category}}?',
