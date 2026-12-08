@@ -64,7 +64,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
-import { discardAttachment } from '../lib/attachmentFiles';
+import { discardAttachment, discardCacheFile } from '../lib/attachmentFiles';
 import { type AttachmentSource, pdfAttachment, pickAttachments } from '../lib/attachmentPicker';
 import {
   type AttachmentProblem,
@@ -324,15 +324,17 @@ function StartState({
           />
         </View>
       ) : null}
-      <View className="gap-2">
-        <Text variant="label" tone="muted" className="px-1">
-          {I18n.t('assistant.try_asking')}
-        </Text>
-        <QuestionList
-          suggestions={suggestions}
-          onPress={(question) => onAsk(question, 'suggestion')}
-        />
-      </View>
+      {suggestions.length ? (
+        <View className="gap-2">
+          <Text variant="label" tone="muted" className="px-1">
+            {I18n.t('assistant.try_asking')}
+          </Text>
+          <QuestionList
+            suggestions={suggestions}
+            onPress={(question) => onAsk(question, 'suggestion')}
+          />
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -515,11 +517,29 @@ function Composer({
   const [picking, setPicking] = useState(false);
   const [focused, setFocused] = useState(false);
   const [locked, setLocked] = useState<LockedPdf | null>(null);
+  // Files still in the box (or a locked PDF waiting for its password) when the
+  // box goes away: their temporary copies go with it.
+  const leftovers = useRef<{ attachments: ChatAttachment[]; locked: LockedPdf | null }>({
+    attachments: [],
+    locked: null,
+  });
+  useEffect(() => {
+    leftovers.current = { attachments, locked };
+  }, [attachments, locked]);
+  useEffect(
+    () => () => {
+      leftovers.current.attachments.forEach(discardAttachment);
+      if (leftovers.current.locked) discardCacheFile(leftovers.current.locked.uri);
+    },
+    [],
+  );
   const expanded = focused || draft.length > 0 || attachments.length > 0;
   const canSend = (draft.trim().length > 0 || attachments.length > 0) && !busy && !picking;
   const send = () => {
     if (!canSend) return;
     if (onSend(draft, attachments)) {
+      // Sent: the chat keeps these now, so leaving must not delete them.
+      leftovers.current = { attachments: [], locked: leftovers.current.locked };
       setDraft('');
       setAttachments([]);
     }
@@ -527,11 +547,13 @@ function Composer({
   const room = MAX_ATTACHMENTS - attachments.length;
   /** Adds picked files, unless they would take the question over its size. */
   const add = (files: ChatAttachment[]) => {
-    const next = [...attachments, ...files].slice(0, MAX_ATTACHMENTS);
+    const all = [...attachments, ...files];
+    const next = all.slice(0, MAX_ATTACHMENTS);
     if (next.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) {
       files.forEach(discardAttachment);
       showAttachmentProblem('total');
     } else {
+      all.slice(MAX_ATTACHMENTS).forEach(discardAttachment);
       setAttachments(next);
     }
   };
@@ -681,8 +703,14 @@ function Composer({
       </GlassSurface>
       <PdfPasswordSheet
         pdf={locked}
-        onClose={() => setLocked(null)}
+        onClose={() => {
+          // The picker's copy of the locked PDF: closed without opening it.
+          if (locked) discardCacheFile(locked.uri);
+          setLocked(null);
+        }}
         onResult={(pdf, result) => {
+          // Opened (an open copy is attached) or refused: its locked copy goes.
+          discardCacheFile(pdf.uri);
           setLocked(null);
           if (result.status === 'unlocked') {
             add([pdfAttachment(pdf.name, result.uri, result.size)]);
@@ -756,8 +784,12 @@ export function AssistantScreen({
     [contextLine, context?.detail],
   );
 
-  const suggestions = useMemo(() => startSuggestions(getData()), [getData]);
   const pageSuggestions = useMemo(() => contextSuggestions(context), [context]);
+  // General questions the page does not already offer.
+  const suggestions = useMemo(
+    () => startSuggestions(getData(), pageSuggestions),
+    [getData, pageSuggestions],
+  );
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.ASSISTANT_OPENED, { source: context?.source ?? 'direct' });

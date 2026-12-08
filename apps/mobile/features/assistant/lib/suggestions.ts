@@ -33,9 +33,13 @@ export interface AssistantEntryContext {
 /**
  * Starter questions for the empty screen, picked for what this person's data
  * can answer: no budget question without a budget, no hours question without
- * a wage. The first is always about this month.
+ * a wage. The first is always about this month. Questions already `shown` for
+ * the page are left out before the list is cut, so others take their place.
  */
-export function startSuggestions(data: AssistantData): Suggestion[] {
+export function startSuggestions(
+  data: AssistantData,
+  shown: readonly Suggestion[] = [],
+): Suggestion[] {
   const out: Suggestion[] = [
     { icon: 'insights/money-bags', question: I18n.t('assistant.suggest.month_total') },
   ];
@@ -62,7 +66,21 @@ export function startSuggestions(data: AssistantData): Suggestion[] {
   if (hasLastMonth)
     out.push({ icon: 'insights/revenue-growth', question: I18n.t('assistant.suggest.compare') });
   out.push({ icon: 'money-time/receipt', question: I18n.t('assistant.suggest.biggest') });
-  return out.slice(0, 5);
+  return withoutRepeats(out, shown).slice(0, 5);
+}
+
+/**
+ * The general questions not already offered by the page (Calendar's page
+ * questions are the same as the general ones for this month), so the start
+ * screen never lists one question twice.
+ */
+export function withoutRepeats(
+  suggestions: readonly Suggestion[],
+  shown: readonly Suggestion[],
+): Suggestion[] {
+  const key = (question: string) => question.trim().replace(/\s+/g, ' ').toLowerCase();
+  const seen = new Set(shown.map((item) => key(item.question)));
+  return suggestions.filter((item) => !seen.has(key(item.question)));
 }
 
 /** Questions about the page the assistant was opened from. */

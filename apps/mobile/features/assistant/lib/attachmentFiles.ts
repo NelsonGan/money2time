@@ -57,9 +57,18 @@ export async function keepAttachments(
  * question box, so no copy of the file outlives the chat.
  */
 export function discardAttachment(attachment: ChatAttachment) {
+  if (!attachment.path) discardCacheFile(attachment.uri);
+}
+
+/**
+ * Deletes a file the app copied into its cache: a picker's copy of a photo or
+ * PDF, once it has been shrunk, unlocked or refused. Files outside the cache
+ * (the photo library's own) are never touched.
+ */
+export function discardCacheFile(uri: string) {
   try {
-    if (attachment.path || !attachment.uri.startsWith(Paths.cache.uri)) return;
-    const file = new File(attachment.uri);
+    if (!uri.startsWith(Paths.cache.uri)) return;
+    const file = new File(uri);
     if (file.exists) file.delete();
   } catch {
     // The system clears its cache in time.
