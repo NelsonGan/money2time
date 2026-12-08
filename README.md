@@ -690,9 +690,9 @@ linked, the account Pro, one of its 5 places, and never an account other than
 the one the App User ID is linked to. `entitlement_cache` keeps the phone's own
 Pro for an hour, the account's for 5 minutes, free for a minute; the
 `entitlement` log line says which (`proSource`). If D1 fails to read or write
-that cache, the Worker logs `entitlement_cache_failed` and answers from
-RevenueCat without caching the result, so the scan still goes through. The
-binding failing or taking over 8 seconds counts as not Pro. A refusal for a phone the app counts as Pro
+that cache, the Worker logs `entitlement_cache_failed`, answers from RevenueCat
+without caching the result and goes on to the quota check, which still needs
+D1. The binding failing or taking over 8 seconds counts as not Pro. A refusal for a phone the app counts as Pro
 leaves an error card ("Couldn't confirm Pro, try again") and re-checks the
 account, rather than a paywall that would say "You're on Pro" (what users saw
 before December 2026).
