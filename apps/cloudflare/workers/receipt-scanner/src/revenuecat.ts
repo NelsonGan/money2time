@@ -41,14 +41,16 @@ export interface AccountProService {
 
 // Whether the App User ID has Pro, its own or its account's, cached in D1 (1h
 // its own Pro, 5 min the account's, 60s free). Fails closed to isPro:false on
-// any error.
+// any error. The D1 table is only a cache: when D1 drops a query, the answer
+// comes from RevenueCat and goes uncached rather than failing the request.
 export async function getEntitlement(appUserId: string, env: Env): Promise<EntitlementResult> {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
   const now = Date.now();
   const cached = await db
     .prepare('SELECT is_pro FROM entitlement_cache WHERE app_user_id = ?1 AND expires_at > ?2')
     .bind(appUserId, now)
-    .first<{ is_pro: number }>();
+    .first<{ is_pro: number }>()
+    .catch((error: unknown) => cacheFailed('read', error));
   if (cached) return { isPro: cached.is_pro === 1 };
 
   // Asked together, so a free phone waits for the slower of the two, not both.
@@ -71,8 +73,20 @@ export async function getEntitlement(appUserId: string, env: Env): Promise<Entit
        ON CONFLICT(app_user_id) DO UPDATE SET is_pro = ?2, expires_at = ?3`,
     )
     .bind(appUserId, isPro ? 1 : 0, now + ttl)
-    .run();
+    .run()
+    .catch((error: unknown) => cacheFailed('write', error));
   return { isPro, source };
+}
+
+function cacheFailed(op: 'read' | 'write', error: unknown): null {
+  console.error(
+    JSON.stringify({
+      event: 'entitlement_cache_failed',
+      op,
+      message: error instanceof Error ? error.message : 'unknown',
+    }),
+  );
+  return null;
 }
 
 // Whether the install gets Pro through its Cloud Sync account. Fails closed
