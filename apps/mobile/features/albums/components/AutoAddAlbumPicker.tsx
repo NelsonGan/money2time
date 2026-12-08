@@ -23,6 +23,9 @@ import { formatAlbumMonthYear } from '../utils';
 /** From this many albums and groups the sheet offers a search field. */
 const SEARCH_FROM = 6;
 const TILE = 40;
+/** The floating Auto-add pill: as tall as the Assistant button beside it. */
+const CARD_HEIGHT = 50;
+const CARD_TILE = 34;
 
 /**
  * An album's tile in the auto-add picker: the icon the user picked for it,
@@ -91,19 +94,20 @@ export function AutoAddAlbumCard({ album, onPress }: AutoAddAlbumCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${I18n.t('albums.auto_add_title')}, ${value}`}
       className={cn(
-        'flex-row items-center gap-3 rounded-[20px] border py-2.5 pl-2.5 pr-3.5 shadow-soft active:opacity-80',
+        'flex-row items-center gap-2.5 rounded-full border py-1 pl-2 pr-3.5 shadow-soft active:opacity-80',
         on ? 'border-primary/25 bg-card' : 'border-border/40 bg-card',
       )}
+      style={{ minHeight: CARD_HEIGHT }}
     >
       <View>
         {album ? (
-          <AlbumTile album={album} />
+          <AlbumTile album={album} size={CARD_TILE} />
         ) : (
           <View
-            className="items-center justify-center rounded-xl bg-secondary/60"
-            style={{ width: TILE, height: TILE }}
+            className="items-center justify-center rounded-[10px] bg-secondary/60"
+            style={{ width: CARD_TILE, height: CARD_TILE }}
           >
-            <Sparkles size={18} color={themeColors.textMuted} />
+            <Sparkles size={16} color={themeColors.textMuted} />
           </View>
         )}
         {on ? (
@@ -118,7 +122,12 @@ export function AutoAddAlbumCard({ album, onPress }: AutoAddAlbumCardProps) {
         <Text variant="caption" tone="muted" numberOfLines={2}>
           {I18n.t('albums.auto_add_title')}
         </Text>
-        <Text variant="bodyStrong" tone={on ? 'default' : 'muted'} numberOfLines={1}>
+        <Text
+          variant="bodyStrong"
+          tone={on ? 'default' : 'muted'}
+          numberOfLines={1}
+          className="text-[15px] leading-5"
+        >
           {value}
         </Text>
       </View>

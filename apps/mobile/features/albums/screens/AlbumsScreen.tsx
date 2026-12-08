@@ -14,6 +14,7 @@ import Sortable from 'react-native-sortables';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
+import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
 import {
   useBottomNavContentInset,
   useBottomNavMinimize,
@@ -461,14 +462,16 @@ function AlbumListPage({
   // The Auto-add row floats over the list's end: the list scrolls under it
   // and keeps room to bring its last card above it.
   const [footerHeight, setFooterHeight] = useState(0);
+  // It moves down with the tab bar as the bar minimizes on scroll.
+  const followNav = useFollowFloatingNavStyle();
   const floatingFooter = (
-    <View
+    <Animated.View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}
+      style={[{ position: 'absolute', left: 0, right: 0, bottom: 0 }, followNav]}
       onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
     >
       {footer}
-    </View>
+    </Animated.View>
   );
   const { current, archived } = list;
   const empty =
@@ -607,16 +610,24 @@ interface ActiveAlbumFooterProps {
 function ActiveAlbumFooter({ width, album, onPress, onOpenAssistant }: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
   return (
+    // Just above the tab bar, on its own clearance, like the floating buttons.
     <View
       pointerEvents="box-none"
       className="pt-2"
-      style={{ paddingBottom: bottomNavInset + 4, paddingHorizontal: SCREEN_PADDING }}
+      style={{ paddingBottom: bottomNavInset, paddingHorizontal: SCREEN_PADDING }}
     >
       <View className="flex-row items-center gap-3" style={width ? { width } : undefined}>
         <View className="min-w-0 flex-1">
           <AutoAddAlbumCard album={album} onPress={onPress} />
         </View>
-        {onOpenAssistant ? <AssistantFab tab="albums" onOpen={onOpenAssistant} /> : null}
+        {onOpenAssistant ? (
+          // Beside the left column in two columns, not at the screen's edge: no tucking.
+          <AssistantFab
+            tab="albums"
+            edgeInset={width ? undefined : SCREEN_PADDING}
+            onOpen={onOpenAssistant}
+          />
+        ) : null}
       </View>
     </View>
   );
