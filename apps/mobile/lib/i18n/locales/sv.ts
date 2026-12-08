@@ -5040,6 +5040,9 @@ const sv = {
     greeting_name: 'Hej {{name}}, vad vill du veta?',
     from_this_page: 'Från den här sidan',
     try_asking: 'Prova att fråga',
+    sign_in_title: 'Logga in för att använda Assistenten',
+    sign_in:
+      'Dina frågor använder kontots krediter, på alla telefoner. Cloud Sync kan vara avstängt.',
     ask_next: 'Fråga vidare',
     ask_hint: 'Ställer frågan till assistenten',
     placeholder: 'Fråga om dina pengar',
@@ -5064,6 +5067,7 @@ const sv = {
     error: {
       empty: 'Jag kunde inte ta fram ett svar. Prova att fråga på ett annat sätt.',
       failed: 'Något gick fel. Kontrollera anslutningen och försök igen.',
+      sign_in: 'Du är utloggad. Logga in igen för att fortsätta fråga.',
       busy: 'För många frågor samtidigt. Vänta en stund och försök igen.',
       too_long: 'Den här chatten börjar bli lång. Starta en ny chatt för att fortsätta fråga.',
       no_credits_free: 'Du har använt den här månadens gratisfrågor.',

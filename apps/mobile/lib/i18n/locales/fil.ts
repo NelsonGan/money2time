@@ -5107,6 +5107,9 @@ const fil = {
     greeting_name: 'Hi {{name}}, ano ang gusto mong malaman?',
     from_this_page: 'Mula sa page na ito',
     try_asking: 'Subukang itanong',
+    sign_in_title: 'Mag-sign in para gamitin ang Assistant',
+    sign_in:
+      'Gumagamit ang mga tanong mo ng credits ng account mo, sa kahit anong phone. Puwedeng manatiling naka-off ang Cloud Sync.',
     ask_next: 'Itanong susunod',
     ask_hint: 'Itinatanong ito sa assistant',
     placeholder: 'Magtanong tungkol sa pera mo',
@@ -5131,6 +5134,7 @@ const fil = {
     error: {
       empty: 'Hindi ako nakabuo ng sagot. Subukang itanong sa ibang paraan.',
       failed: 'May nangyaring mali. Suriin ang koneksyon mo at subukan ulit.',
+      sign_in: 'Naka-sign out ka. Mag-sign in ulit para makapagtanong pa.',
       busy: 'Sobrang daming tanong nang sabay-sabay. Maghintay sandali at subukan ulit.',
       too_long: 'Humahaba na ang chat na ito. Magsimula ng bagong chat para makapagtanong pa.',
       no_credits_free: 'Naubos mo na ang libreng tanong ngayong buwan.',

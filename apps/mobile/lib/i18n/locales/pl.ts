@@ -5050,6 +5050,9 @@ const pl = {
     greeting_name: 'Cześć, {{name}}! Co chcesz wiedzieć?',
     from_this_page: 'Z tej strony',
     try_asking: 'Spróbuj zapytać',
+    sign_in_title: 'Zaloguj się, aby korzystać z Asystenta',
+    sign_in:
+      'Twoje pytania zużywają kredyty Twojego konta, na każdym telefonie. Cloud Sync może pozostać wyłączony.',
     ask_next: 'Zapytaj dalej',
     ask_hint: 'Zadaje asystentowi to pytanie',
     placeholder: 'Zapytaj o swoje pieniądze',
@@ -5074,6 +5077,7 @@ const pl = {
     error: {
       empty: 'Nie udało mi się przygotować odpowiedzi. Spróbuj zapytać inaczej.',
       failed: 'Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.',
+      sign_in: 'Wylogowano Cię. Zaloguj się ponownie, aby dalej pytać.',
       busy: 'Zbyt wiele pytań naraz. Poczekaj chwilę i spróbuj ponownie.',
       too_long: 'Ten czat robi się długi. Rozpocznij nowy czat, aby pytać dalej.',
       no_credits_free: 'Wykorzystano darmowe pytania z tego miesiąca.',

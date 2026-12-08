@@ -5062,6 +5062,9 @@ const pt = {
     greeting_name: 'Olá, {{name}}! O que você gostaria de saber?',
     from_this_page: 'Desta página',
     try_asking: 'Experimente perguntar',
+    sign_in_title: 'Entre para usar o Assistente',
+    sign_in:
+      'Suas perguntas usam os créditos da sua conta, em qualquer celular. O Cloud Sync pode ficar desligado.',
     ask_next: 'Perguntar a seguir',
     ask_hint: 'Faz esta pergunta ao assistente',
     placeholder: 'Pergunte sobre o seu dinheiro',
@@ -5086,6 +5089,7 @@ const pt = {
     error: {
       empty: 'Não consegui montar uma resposta. Tente perguntar de outro jeito.',
       failed: 'Algo deu errado. Verifique a sua conexão e tente novamente.',
+      sign_in: 'Você saiu da conta. Entre de novo para continuar perguntando.',
       busy: 'Muitas perguntas ao mesmo tempo. Aguarde um instante e tente novamente.',
       too_long:
         'Esta conversa está ficando longa. Inicie uma nova conversa para continuar perguntando.',

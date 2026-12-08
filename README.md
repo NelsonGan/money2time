@@ -128,7 +128,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `APP_ICON_CHANGED`                 | `App Icon Changed`                 | `m2t_app_icon_changed`                 | Yes     | An alternate app icon is successfully selected; each change.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `icon`                                                                                                                                                                                                               | [features/settings/screens/AppIconScreen.tsx](apps/mobile/features/settings/screens/AppIconScreen.tsx)                                 |
 | `TAX_COUNTRY_REQUESTED`            | `Tax Country Requested`            | `m2t_tax_country_requested`            | Yes     | Tax Relief setup: Request on Discord is tapped for a country Tax Relief does not support yet (or Other country); each tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `country` (ISO code, or `other`)                                                                                                                                                                                     | [features/taxRelief/screens/TaxProfileSetupScreen.tsx](apps/mobile/features/taxRelief/screens/TaxProfileSetupScreen.tsx)               |
 | `ASSISTANT_QUESTION_ANSWERED`      | `Assistant Question Answered`      | `m2t_assistant_question_answered`      | Yes     | The assistant answers a question; each answer, follow-ups included. Feature adoption trigger for `assistant`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `source` (page it was opened from), `via` (`typed`, `suggestion`, `followup`, `context`), `turn`, `steps`, `tool_calls`, `tool_errors`, `tools`, `charts`, `chart_types`, `followups`, `empty`, `ms`, `credits_left` | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
-| `ASSISTANT_QUESTION_FAILED`        | `Assistant Question Failed`        | `m2t_assistant_question_failed`        | Yes     | A question gets no answer: out of credits, rate limited, too long, the Worker unavailable or failed; each failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `source`, `via`, `code` (`no_credits`, `rate_limited`, `too_long`, `unavailable`, `unsupported_app`, `failed`), `ms`                                                                                                 | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
+| `ASSISTANT_QUESTION_FAILED`        | `Assistant Question Failed`        | `m2t_assistant_question_failed`        | Yes     | A question gets no answer: out of credits, rate limited, too long, the Worker unavailable or failed; each failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `source`, `via`, `code` (`sign_in`, `no_credits`, `rate_limited`, `too_long`, `unavailable`, `failed`), `ms`                                                                                                         | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
 
 #### PostHog and GA4: data, backup and satisfaction
 
@@ -887,6 +887,14 @@ carries placeholders).
 - **Write-ready:** the app sends `toolset` and `capabilities` (`["read"]` today);
   `toolsFor()` offers only the tools the app can run. Write tools will need a
   new capability and come back as proposals the user confirms on the phone.
+- **Signed in only:** the app sends its Cloud Sync session token
+  (`Authorization: Bearer`; signing in is enough, sync can stay off) beside the
+  usual App User ID signature. The Worker asks cloud-sync which account it
+  belongs to (`AccountPro.accountForSession`, over the `CLOUD_SYNC_PRO`
+  binding) and answers `401 { "error": "sign_in" }` without one. Credits
+  belong to that account, so they follow it across phones and reinstalls; Pro
+  still comes from the install or the account, as for scans. Deploy cloud-sync
+  with or before this Worker.
 - **Credits:** one question is one credit however many steps it takes. Its
   first step takes the credit before the model is called, with one atomic
   write guarded by the limit, so requests sent at once cannot overspend; a
@@ -901,17 +909,20 @@ carries placeholders).
 
 ```bash
 D1="pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command"
-# 100 questions a month for one user, whatever their plan ('free' or 'pro' for one plan only)
-$D1 "INSERT INTO assistant_credit_overrides (app_user_id, plan, monthly_limit, expires_at, note, created_at)
-  VALUES ('m2t_…', 'any', 100, NULL, 'tester', unixepoch() * 1000)
-  ON CONFLICT (app_user_id, plan) DO UPDATE SET monthly_limit = excluded.monthly_limit,
+# an account's id, by its email
+pnpm exec wrangler d1 execute money2time-cloud-sync-auth --remote \
+  --command "SELECT id FROM user WHERE email = 'someone@example.com'"
+# 100 questions a month for one account, whatever their plan ('free' or 'pro' for one plan only)
+$D1 "INSERT INTO assistant_credit_overrides (account_id, plan, monthly_limit, expires_at, note, created_at)
+  VALUES ('<account id>', 'any', 100, NULL, 'tester', unixepoch() * 1000)
+  ON CONFLICT (account_id, plan) DO UPDATE SET monthly_limit = excluded.monthly_limit,
     expires_at = excluded.expires_at, note = excluded.note"
 # 20 extra credits, spent after the month's allowance; reference makes it idempotent
 # (a store purchase will use its transaction id)
-$D1 "INSERT INTO assistant_credit_grants (id, app_user_id, credits, remaining, source, reference, expires_at, note, created_at)
-  VALUES (lower(hex(randomblob(16))), 'm2t_…', 20, 20, 'gift', 'support-2026-12-07-1', NULL, 'apology', unixepoch() * 1000)"
-# where a user stands
-$D1 "SELECT * FROM assistant_usage WHERE app_user_id = 'm2t_…' ORDER BY window_start DESC LIMIT 3"
+$D1 "INSERT INTO assistant_credit_grants (id, account_id, credits, remaining, source, reference, expires_at, note, created_at)
+  VALUES (lower(hex(randomblob(16))), '<account id>', 20, 20, 'gift', 'support-2026-12-07-1', NULL, 'apology', unixepoch() * 1000)"
+# where an account stands
+$D1 "SELECT * FROM assistant_usage WHERE account_id = '<account id>' ORDER BY window_start DESC LIMIT 3"
 ```
 
 **Local testing on the Claude subscription.** `dev/assistant-bridge.mjs` runs

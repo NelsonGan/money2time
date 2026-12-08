@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useApp } from '~/context/AppContext';
+import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
+import { useSignedIn } from '~/features/cloudSync/components/SignInGate';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { newId } from '~/utils/id';
 
@@ -55,8 +57,15 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const { settings } = useApp();
   const appUserId = settings.appUserId;
   const { getData, userName, groupNames } = useAssistantData();
-  // A chat belongs to one user's one ledger.
-  const key = `${appUserId ?? ''}:${settings.activeLedgerId ?? ''}`;
+  // Only a signed-in account may ask; its credits are the account's.
+  const sync = useCloudSync();
+  const signedIn = useSignedIn();
+  const accountId = signedIn ? (sync.user?.id ?? null) : null;
+  const sessionTokenRef = useRef(sync.getSessionToken);
+  sessionTokenRef.current = sync.getSessionToken;
+  const sessionToken = useCallback(() => sessionTokenRef.current(), []);
+  // A chat belongs to one account's one ledger.
+  const key = `${accountId ?? ''}:${settings.activeLedgerId ?? ''}`;
   const source = screen?.source ?? 'direct';
   const [restored] = useState(() => takeAssistantChat<SavedChat>(key));
   const [turns, setTurns] = useState<AssistantTurn[]>(
@@ -94,17 +103,21 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
 
   const conversation = useCallback(() => {
     if (!conversationRef.current) {
-      conversationRef.current = new AssistantConversation(workerTransport(appUserId), getData);
+      conversationRef.current = new AssistantConversation(
+        workerTransport(appUserId, sessionToken),
+        getData,
+      );
     }
     // A kept conversation reads this screen's (current) data.
     conversationRef.current.useData(getData);
     return conversationRef.current;
-  }, [appUserId, getData]);
+  }, [appUserId, getData, sessionToken]);
 
   useEffect(() => {
-    if (!isAssistantAvailable() || !appUserId) return;
+    setCredits(null);
+    if (!isAssistantAvailable() || !appUserId || !accountId) return;
     let cancelled = false;
-    fetchAssistantCredits(appUserId)
+    fetchAssistantCredits(appUserId, sessionToken)
       .then((next) => {
         if (!cancelled && next) setCredits(next);
       })
@@ -114,7 +127,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     return () => {
       cancelled = true;
     };
-  }, [appUserId]);
+  }, [accountId, appUserId, sessionToken]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -137,7 +150,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const ask = useCallback(
     async (question: string, options: AskOptions, retryOf?: string) => {
       const text = question.trim();
-      if (!text || busyRef.current) return;
+      if (!text || busyRef.current || !accountId) return;
       busyRef.current = true;
       const id = retryOf ?? newId();
       const asked: AssistantTurn = {
@@ -211,7 +224,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
         }
       }
     },
-    [conversation, getData, groupNames, screen, userName],
+    [accountId, conversation, getData, groupNames, screen, userName],
   );
 
   /** Asks a failed question again under its id, so it costs no second credit. */
@@ -243,5 +256,5 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     [turns],
   );
 
-  return { turns, credits, busy, ask, retry, reset, datasets };
+  return { turns, credits, busy, ask, retry, reset, datasets, signedIn: !!accountId };
 }

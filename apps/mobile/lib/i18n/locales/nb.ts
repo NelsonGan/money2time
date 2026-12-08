@@ -5038,6 +5038,9 @@ const nb = {
     greeting_name: 'Hei {{name}}, hva vil du vite?',
     from_this_page: 'Fra denne siden',
     try_asking: 'Prøv å spørre',
+    sign_in_title: 'Logg inn for å bruke Assistent',
+    sign_in:
+      'Spørsmålene dine bruker kontoens kreditter, på alle telefoner. Cloud Sync kan være av.',
     ask_next: 'Spør videre',
     ask_hint: 'Stiller assistenten dette spørsmålet',
     placeholder: 'Spør om pengene dine',
@@ -5062,6 +5065,7 @@ const nb = {
     error: {
       empty: 'Jeg klarte ikke å lage et svar. Prøv å spørre på en annen måte.',
       failed: 'Noe gikk galt. Sjekk tilkoblingen din og prøv igjen.',
+      sign_in: 'Du er logget ut. Logg inn igjen for å fortsette å spørre.',
       busy: 'For mange spørsmål samtidig. Vent litt og prøv igjen.',
       too_long: 'Denne chatten begynner å bli lang. Start en ny chat for å fortsette.',
       no_credits_free: 'Du har brukt månedens gratis spørsmål.',

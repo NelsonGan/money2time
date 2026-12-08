@@ -61,7 +61,13 @@ export interface StepResponse {
   credits?: CreditsState;
 }
 
-export type StepErrorCode = 'no_credits' | 'rate_limited' | 'unavailable' | 'too_long' | 'failed';
+export type StepErrorCode =
+  | 'sign_in'
+  | 'no_credits'
+  | 'rate_limited'
+  | 'unavailable'
+  | 'too_long'
+  | 'failed';
 
 export class StepError extends Error {
   constructor(

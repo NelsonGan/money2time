@@ -5103,6 +5103,9 @@ const fr = {
     greeting_name: 'Bonjour {{name}}, que voulez-vous savoir ?',
     from_this_page: 'Depuis cette page',
     try_asking: 'Essayez de demander',
+    sign_in_title: 'Connectez-vous pour utiliser l’Assistant',
+    sign_in:
+      'Vos questions utilisent les crédits de votre compte, sur n’importe quel téléphone. Cloud Sync peut rester désactivé.',
     ask_next: 'Demander ensuite',
     ask_hint: 'Pose cette question à l’assistant',
     placeholder: 'Posez une question sur votre argent',
@@ -5127,6 +5130,7 @@ const fr = {
     error: {
       empty: 'Je n’ai pas réussi à formuler une réponse. Essayez de poser la question autrement.',
       failed: 'Une erreur s’est produite. Vérifiez votre connexion et réessayez.',
+      sign_in: 'Vous êtes déconnecté. Reconnectez-vous pour continuer à poser des questions.',
       busy: 'Trop de questions en même temps. Patientez un instant et réessayez.',
       too_long: 'Cette discussion devient longue. Démarrez une nouvelle discussion pour continuer.',
       no_credits_free: 'Vous avez utilisé les questions gratuites de ce mois-ci.',

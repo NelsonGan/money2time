@@ -105,18 +105,20 @@ CREATE TABLE IF NOT EXISTS quota_overrides (
 );
 
 -- The money assistant (POST /assistant): one question is one credit, however
--- many model steps it takes. See workers/receipt-scanner/src/assistant/credits.ts.
+-- many model steps it takes. Credits belong to the signed-in Cloud Sync account
+-- (`account_id`, the cloud-sync Worker's user id), so they follow it across
+-- phones. See workers/receipt-scanner/src/assistant/credits.ts.
 
 -- Credits used per period (ASSISTANT_CREDITS_INTERVAL, a calendar month by
 -- default), the same shape as scan_usage.
 CREATE TABLE IF NOT EXISTS assistant_usage (
-  app_user_id   TEXT    NOT NULL,
+  account_id    TEXT    NOT NULL,
   interval_unit TEXT    NOT NULL
                 CHECK (interval_unit IN ('day', 'week', 'month', 'year')),
   window_start  INTEGER NOT NULL,
   count         INTEGER NOT NULL DEFAULT 0,
   expires_at    INTEGER NOT NULL,
-  PRIMARY KEY (app_user_id, interval_unit, window_start)
+  PRIMARY KEY (account_id, interval_unit, window_start)
 );
 
 CREATE INDEX IF NOT EXISTS idx_assistant_usage_expires ON assistant_usage (expires_at);
@@ -125,30 +127,30 @@ CREATE INDEX IF NOT EXISTS idx_assistant_usage_expires ON assistant_usage (expir
 -- its first step (given back if that step fails), and `steps` caps how many
 -- model steps it may take. `grant_id` is the grant it was charged to, if any.
 CREATE TABLE IF NOT EXISTS assistant_questions (
-  app_user_id TEXT    NOT NULL,
+  account_id  TEXT    NOT NULL,
   question_id TEXT    NOT NULL,
   charged_to  TEXT    NOT NULL CHECK (charged_to IN ('allowance', 'grant')),
   grant_id    TEXT,
   steps       INTEGER NOT NULL DEFAULT 1,
   created_at  INTEGER NOT NULL,
   expires_at  INTEGER NOT NULL,
-  PRIMARY KEY (app_user_id, question_id)
+  PRIMARY KEY (account_id, question_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_assistant_questions_expires ON assistant_questions (expires_at);
 
--- One user's own allowance per period in place of their plan's
+-- One account's own allowance per period in place of their plan's
 -- (ASSISTANT_FREE_CREDITS / ASSISTANT_PRO_CREDITS): for a plan ('free', 'pro')
 -- or whichever they are on ('any'). A plan-specific row wins over 'any'.
 -- `expires_at` is epoch-ms, NULL = until removed; `note` says who asked and why.
 CREATE TABLE IF NOT EXISTS assistant_credit_overrides (
-  app_user_id   TEXT    NOT NULL,
+  account_id    TEXT    NOT NULL,
   plan          TEXT    NOT NULL DEFAULT 'any' CHECK (plan IN ('any', 'free', 'pro')),
   monthly_limit INTEGER NOT NULL CHECK (monthly_limit >= 0),
   expires_at    INTEGER,
   note          TEXT,
   created_at    INTEGER NOT NULL,
-  PRIMARY KEY (app_user_id, plan)
+  PRIMARY KEY (account_id, plan)
 );
 
 -- Extra credits on top of the allowance, spent once it is used up, the grant
@@ -157,7 +159,7 @@ CREATE TABLE IF NOT EXISTS assistant_credit_overrides (
 -- grants them by hand with source 'gift'. Rows are kept as the record.
 CREATE TABLE IF NOT EXISTS assistant_credit_grants (
   id          TEXT    PRIMARY KEY,
-  app_user_id TEXT    NOT NULL,
+  account_id  TEXT    NOT NULL,
   credits     INTEGER NOT NULL CHECK (credits > 0),
   remaining   INTEGER NOT NULL CHECK (remaining >= 0),
   source      TEXT    NOT NULL CHECK (source IN ('purchase', 'gift', 'promo')),
@@ -168,4 +170,4 @@ CREATE TABLE IF NOT EXISTS assistant_credit_grants (
 );
 
 CREATE INDEX IF NOT EXISTS idx_assistant_credit_grants_user
-  ON assistant_credit_grants (app_user_id, remaining);
+  ON assistant_credit_grants (account_id, remaining);

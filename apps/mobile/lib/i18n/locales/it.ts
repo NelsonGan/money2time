@@ -5068,6 +5068,9 @@ const it = {
     greeting_name: 'Ciao {{name}}, cosa vorresti sapere?',
     from_this_page: 'Da questa pagina',
     try_asking: 'Prova a chiedere',
+    sign_in_title: 'Accedi per usare l’Assistente',
+    sign_in:
+      'Le tue domande usano i crediti del tuo account, su qualsiasi telefono. Cloud Sync può restare disattivato.',
     ask_next: 'Chiedi ancora',
     ask_hint: 'Fa questa domanda all’assistente',
     placeholder: 'Chiedi dei tuoi soldi',
@@ -5092,6 +5095,7 @@ const it = {
     error: {
       empty: 'Non sono riuscito a preparare una risposta. Prova a chiedere in un altro modo.',
       failed: 'Qualcosa è andato storto. Controlla la connessione e riprova.',
+      sign_in: 'Sei disconnesso. Accedi di nuovo per continuare a chiedere.',
       busy: 'Troppe domande tutte insieme. Aspetta un attimo e riprova.',
       too_long: 'Questa chat sta diventando lunga. Avvia una nuova chat per continuare a chiedere.',
       no_credits_free: 'Hai usato le domande gratuite di questo mese.',

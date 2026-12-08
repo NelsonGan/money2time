@@ -2946,6 +2946,11 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       }
       onOpenRecurringRule={(ruleId) => navigation.navigate('RecurringEditor', { ruleId })}
       onUpgrade={() => navigation.navigate('ProPaywall', { source: 'assistant_credits' })}
+      onSignIn={() => {
+        backToMain();
+        requestOpenTab('settings');
+        requestOpenSettingsScreen('Account');
+      }}
     />
   );
 }

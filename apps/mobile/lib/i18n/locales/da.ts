@@ -5044,6 +5044,9 @@ const da = {
     greeting_name: 'Hej {{name}}, hvad vil du gerne vide?',
     from_this_page: 'Fra denne side',
     try_asking: 'Prøv at spørge',
+    sign_in_title: 'Log ind for at bruge Assistent',
+    sign_in:
+      'Dine spørgsmål bruger din kontos kreditter på alle telefoner. Cloud Sync kan forblive slået fra.',
     ask_next: 'Spørg videre',
     ask_hint: 'Stiller assistenten dette spørgsmål',
     placeholder: 'Spørg om dine penge',
@@ -5068,6 +5071,7 @@ const da = {
     error: {
       empty: 'Jeg kunne ikke finde et svar. Prøv at spørge på en anden måde.',
       failed: 'Noget gik galt. Tjek din forbindelse, og prøv igen.',
+      sign_in: 'Du er logget ud. Log ind igen for at blive ved med at spørge.',
       busy: 'For mange spørgsmål på én gang. Vent lidt, og prøv igen.',
       too_long: 'Denne chat er ved at blive lang. Start en ny chat for at fortsætte.',
       no_credits_free: 'Du har brugt denne måneds gratis spørgsmål.',

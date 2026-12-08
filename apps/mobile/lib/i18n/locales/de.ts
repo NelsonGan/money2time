@@ -5107,6 +5107,9 @@ const de = {
     greeting_name: 'Hallo {{name}}, was möchtest du wissen?',
     from_this_page: 'Von dieser Seite',
     try_asking: 'Probier mal',
+    sign_in_title: 'Melde dich an, um den Assistenten zu nutzen',
+    sign_in:
+      'Deine Fragen nutzen die Credits deines Kontos, auf jedem Handy. Cloud Sync kann aus bleiben.',
     ask_next: 'Als Nächstes fragen',
     ask_hint: 'Stellt dem Assistenten diese Frage',
     placeholder: 'Frag zu deinem Geld',
@@ -5131,6 +5134,7 @@ const de = {
     error: {
       empty: 'Ich konnte keine Antwort finden. Frag es bitte anders.',
       failed: 'Etwas ist schiefgelaufen. Prüfe deine Verbindung und versuche es erneut.',
+      sign_in: 'Du bist abgemeldet. Melde dich erneut an, um weiter zu fragen.',
       busy: 'Zu viele Fragen auf einmal. Warte einen Moment und versuche es erneut.',
       too_long: 'Dieser Chat wird lang. Starte einen neuen Chat, um weiterzufragen.',
       no_credits_free: 'Du hast die kostenlosen Fragen dieses Monats aufgebraucht.',

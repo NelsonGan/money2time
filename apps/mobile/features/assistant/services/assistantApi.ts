@@ -1,7 +1,8 @@
 /**
  * Talks to the receipt-scanner Worker's assistant routes: POST /assistant runs
- * one model step, POST /assistant/credits reads the user's credits. Requests
- * are signed like scans; the Worker meters credits per question.
+ * one model step, POST /assistant/credits reads the account's credits. Requests
+ * are signed like scans and carry the Cloud Sync session token: only a
+ * signed-in app may ask, and credits belong to the account.
  */
 import { signingHeaders } from '~/services/requestSigning';
 import { getErrorMessage } from '~/utils/errorHandling';
@@ -43,7 +44,11 @@ export function parseCredits(value: unknown): CreditsState | undefined {
   };
 }
 
+/** The signed-in account's session token, as the Cloud Sync context gives it. */
+export type SessionToken = () => Promise<string>;
+
 function errorCode(status: number, error: string | undefined): StepErrorCode {
+  if (error === 'sign_in') return 'sign_in';
   if (status === 402 || error === 'no_credits') return 'no_credits';
   if (error === 'too_long' || status === 413) return 'too_long';
   if (status === 429) return 'rate_limited';
@@ -54,11 +59,18 @@ function errorCode(status: number, error: string | undefined): StepErrorCode {
 async function post(
   path: string,
   body: Record<string, unknown> & { appUserId: string },
+  sessionToken: SessionToken,
   timeoutMs: number,
   signal?: AbortSignal,
 ): Promise<unknown> {
   const base = apiBaseUrl();
   if (!base) throw new StepError('unavailable', 'The assistant is not configured.');
+  let token: string;
+  try {
+    token = await sessionToken();
+  } catch {
+    throw new StepError('sign_in', 'Not signed in.');
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const abort = () => controller.abort();
@@ -66,7 +78,11 @@ async function post(
   try {
     const response = await fetch(`${base}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...signingHeaders(body.appUserId) },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...signingHeaders(body.appUserId),
+      },
       signal: controller.signal,
       body: JSON.stringify(body),
     });
@@ -125,12 +141,13 @@ function readBlocks(value: unknown): AssistantBlock[] {
   return blocks;
 }
 
-/** A transport for AssistantConversation, signed as this app user. */
-export function workerTransport(appUserId: string) {
+/** A transport for AssistantConversation, signed as this app user and its account. */
+export function workerTransport(appUserId: string, sessionToken: SessionToken) {
   return async (request: StepRequest, signal?: AbortSignal): Promise<StepResponse> => {
     const payload = (await post(
       '/assistant',
       { appUserId, ...request },
+      sessionToken,
       STEP_TIMEOUT_MS,
       signal,
     )) as Record<string, unknown>;
@@ -144,9 +161,15 @@ export function workerTransport(appUserId: string) {
   };
 }
 
-export async function fetchAssistantCredits(appUserId: string): Promise<CreditsState | null> {
-  const payload = (await post('/assistant/credits', { appUserId }, CREDITS_TIMEOUT_MS)) as {
-    credits?: unknown;
-  };
+export async function fetchAssistantCredits(
+  appUserId: string,
+  sessionToken: SessionToken,
+): Promise<CreditsState | null> {
+  const payload = (await post(
+    '/assistant/credits',
+    { appUserId },
+    sessionToken,
+    CREDITS_TIMEOUT_MS,
+  )) as { credits?: unknown };
   return parseCredits(payload?.credits) ?? null;
 }

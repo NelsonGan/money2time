@@ -1,6 +1,8 @@
 import {
   ArrowUp,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CornerDownRight,
   RotateCcw,
   Sparkles,
@@ -17,13 +19,14 @@ import {
   View,
 } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
-import Animated, { FadeIn, FadeInDown, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '~/components/feedback/Mascot';
 import { ClayIcon, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
+import { SignInGate } from '~/features/cloudSync/components/SignInGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
@@ -60,9 +63,13 @@ export interface AssistantScreenProps {
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
   onOpenRecurringRule: (ruleId: string) => void;
   onUpgrade: () => void;
+  /** Opens Account to sign in again, when the Worker no longer knows the session. */
+  onSignIn: () => void;
 }
 
 const MAX_QUESTION = 500;
+// Whether "Ask next" is open, kept while the app runs: folded once, it stays folded.
+let followupsOpenChoice = true;
 
 /** What the assistant is doing while a step runs, by the tools it called. */
 function workingLabel(names: string[]): string {
@@ -229,40 +236,80 @@ function QuoteBlock({ quote }: { quote: AssistantQuote }) {
   );
 }
 
-/** What to ask next, under the latest answer: soft pills, as on the pages' question card. */
+/**
+ * What to ask next, under the latest answer: soft pills, as on the pages'
+ * question card, under a header that folds them away (and says how many).
+ */
 function FollowUps({
   followups,
+  open,
+  onToggle,
   onAsk,
 }: {
   followups: string[];
+  open: boolean;
+  onToggle: () => void;
   onAsk: (question: string) => void;
 }) {
   const colors = useThemeColors();
+  const Chevron = open ? ChevronUp : ChevronDown;
   return (
     <View className="items-start gap-2 pt-2">
-      <Text variant="caption" tone="muted" className="px-0.5">
-        {I18n.t('assistant.ask_next')}
-      </Text>
-      {followups.map((followup, index) => (
-        <Pressable
-          key={`${index}-${followup}`}
-          accessibilityRole="button"
-          onPress={() => onAsk(followup)}
-          className="max-w-full flex-row items-center gap-2 rounded-xl py-2 pl-2.5 pr-3 active:opacity-60"
-          style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        hitSlop={10}
+        className="flex-row items-center gap-1 px-0.5 active:opacity-60"
+      >
+        <Text variant="caption" tone="muted">
+          {`${I18n.t('assistant.ask_next')} · ${followups.length}`}
+        </Text>
+        <Chevron size={14} color={colors.textMuted} />
+      </Pressable>
+      {open ? (
+        <Animated.View
+          entering={FadeInDown.duration(180)}
+          exiting={FadeOut.duration(120)}
+          className="max-w-full items-start gap-2"
         >
-          <CornerDownRight size={15} color={colors.primary} />
-          <Text
-            variant="body"
-            className="shrink text-[15px] leading-5"
-            style={{ color: colors.primary, fontFamily: FONT.medium, fontWeight: '500' }}
-            numberOfLines={2}
-          >
-            {followup}
-          </Text>
-        </Pressable>
-      ))}
+          {followups.map((followup, index) => (
+            <Pressable
+              key={`${index}-${followup}`}
+              accessibilityRole="button"
+              onPress={() => onAsk(followup)}
+              className="max-w-full flex-row items-center gap-2 rounded-xl py-2 pl-2.5 pr-3 active:opacity-60"
+              style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
+            >
+              <CornerDownRight size={15} color={colors.primary} />
+              <Text
+                variant="body"
+                className="shrink text-[15px] leading-5"
+                style={{ color: colors.primary, fontFamily: FONT.medium, fontWeight: '500' }}
+                numberOfLines={2}
+              >
+                {followup}
+              </Text>
+            </Pressable>
+          ))}
+        </Animated.View>
+      ) : null}
     </View>
+  );
+}
+
+/** Signed out: the Assistant needs an account (its credits are the account's). */
+function SignedOutState() {
+  return (
+    <Animated.View entering={FadeIn.duration(220)} className="gap-4 px-5 pb-6">
+      <View className="items-center gap-1 pt-1">
+        <Mascot name="presenting" size={84} />
+        <Text variant="subheading" className="text-center">
+          {I18n.t('assistant.sign_in_title')}
+        </Text>
+      </View>
+      <SignInGate prompt={I18n.t('assistant.sign_in')} />
+    </Animated.View>
   );
 }
 
@@ -320,10 +367,13 @@ const TurnView = React.memo(function Turn({
   symbol,
   credits,
   actions,
+  followupsOpen,
+  onToggleFollowups,
   onAsk,
   onRetry,
   onNewChat,
   onUpgrade,
+  onSignIn,
 }: {
   turn: AssistantTurn;
   first: boolean;
@@ -332,10 +382,13 @@ const TurnView = React.memo(function Turn({
   symbol: string;
   credits: CreditsState | null;
   actions: React.ComponentProps<typeof AnswerView>['actions'];
+  followupsOpen: boolean;
+  onToggleFollowups: () => void;
   onAsk: (question: string, via: 'followup') => void;
   onRetry: (turnId: string) => void;
   onNewChat: () => void;
   onUpgrade: () => void;
+  onSignIn: () => void;
 }) {
   const colors = useThemeColors();
   return (
@@ -381,6 +434,8 @@ const TurnView = React.memo(function Turn({
           {last && turn.answer.followups.length ? (
             <FollowUps
               followups={turn.answer.followups}
+              open={followupsOpen}
+              onToggle={onToggleFollowups}
               onAsk={(question) => onAsk(question, 'followup')}
             />
           ) : null}
@@ -398,11 +453,13 @@ const TurnView = React.memo(function Turn({
                     date: credits ? resetDate(credits) : '',
                   })
                 : I18n.t('assistant.error.no_credits_free')
-              : turn.error === 'rate_limited'
-                ? I18n.t('assistant.error.busy')
-                : turn.error === 'too_long'
-                  ? I18n.t('assistant.error.too_long')
-                  : I18n.t('assistant.error.failed')}
+              : turn.error === 'sign_in'
+                ? I18n.t('assistant.error.sign_in')
+                : turn.error === 'rate_limited'
+                  ? I18n.t('assistant.error.busy')
+                  : turn.error === 'too_long'
+                    ? I18n.t('assistant.error.too_long')
+                    : I18n.t('assistant.error.failed')}
           </Text>
           {turn.error === 'no_credits' && credits?.plan !== 'pro' ? (
             <Pressable
@@ -413,6 +470,18 @@ const TurnView = React.memo(function Turn({
             >
               <Text variant="bodyStrong" style={{ color: colors.primary }}>
                 {I18n.t('assistant.credits_upgrade')}
+              </Text>
+              <ChevronRight size={16} color={colors.primary} />
+            </Pressable>
+          ) : turn.error === 'sign_in' ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onSignIn}
+              hitSlop={8}
+              className="flex-row items-center self-start"
+            >
+              <Text variant="bodyStrong" style={{ color: colors.primary }}>
+                {I18n.t('settings.account_sign_in')}
               </Text>
               <ChevronRight size={16} color={colors.primary} />
             </Pressable>
@@ -523,13 +592,22 @@ export function AssistantScreen({
   onOpenTransaction,
   onOpenRecurringRule,
   onUpgrade,
+  onSignIn,
 }: AssistantScreenProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
   const { getData, userName } = useAssistantData();
-  const { turns, credits, busy, ask, retry, reset, datasets } = useAssistantChat(context);
+  const { turns, credits, busy, ask, retry, reset, datasets, signedIn } = useAssistantChat(context);
   const [showCredits, setShowCredits] = useState(false);
+  const [followupsOpen, setFollowupsOpen] = useState(followupsOpenChoice);
+  const toggleFollowups = useCallback(() => {
+    void triggerHaptic('selection');
+    setFollowupsOpen((open) => {
+      followupsOpenChoice = !open;
+      return !open;
+    });
+  }, []);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
   const askedInitial = useRef<string | null>(null);
@@ -548,12 +626,13 @@ export function AssistantScreen({
     void trackEvent(AnalyticsEvents.ASSISTANT_OPENED, { source: context?.source ?? 'direct' });
   }, [context?.source]);
 
+  // Asked once signed in, when the page's question led to the sign-in first.
   useEffect(() => {
-    if (initialQuestion && askedKey && askedInitial.current !== askedKey) {
+    if (signedIn && initialQuestion && askedKey && askedInitial.current !== askedKey) {
       askedInitial.current = askedKey;
       void ask(initialQuestion, { via: 'context', quote: pageQuote });
     }
-  }, [ask, askedKey, initialQuestion, pageQuote]);
+  }, [ask, askedKey, initialQuestion, pageQuote, signedIn]);
 
   // While a question runs, follow it to the end; when its answer lands, bring
   // the question to the top so the answer reads from its headline down.
@@ -643,7 +722,7 @@ export function AssistantScreen({
         onBack={onBack}
         infoTooltip={I18n.t('assistant.info')}
         rightAccessory={
-          turns.length ? (
+          signedIn && turns.length ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={I18n.t('assistant.new_chat')}
@@ -659,11 +738,13 @@ export function AssistantScreen({
       <ScrollView
         ref={scrollRef}
         className="flex-1"
-        contentContainerStyle={{ paddingTop: 8, paddingBottom: 16 }}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: signedIn ? 16 : restPad + 16 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {turns.length === 0 ? (
+        {!signedIn ? (
+          <SignedOutState />
+        ) : turns.length === 0 ? (
           // Opened with a question: no start screen flashing before it shows.
           askedKey && askedInitial.current !== askedKey ? null : (
             <StartState
@@ -687,24 +768,29 @@ export function AssistantScreen({
                 symbol={settings.currencySymbol}
                 credits={credits}
                 actions={actions}
+                followupsOpen={index === turns.length - 1 && followupsOpen}
+                onToggleFollowups={toggleFollowups}
                 onAsk={submit}
                 onRetry={onRetry}
                 onNewChat={newChat}
                 onUpgrade={onUpgrade}
+                onSignIn={onSignIn}
               />
             </View>
           ))
         )}
       </ScrollView>
-      <Animated.View className="px-4 pt-2" style={inputPad}>
-        {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
-        <Composer
-          busy={busy}
-          credits={credits}
-          onSend={(question) => submit(question, 'typed')}
-          onToggleCredits={() => setShowCredits((open) => !open)}
-        />
-      </Animated.View>
+      {signedIn ? (
+        <Animated.View className="px-4 pt-2" style={inputPad}>
+          {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
+          <Composer
+            busy={busy}
+            credits={credits}
+            onSend={(question) => submit(question, 'typed')}
+            onToggleCredits={() => setShowCredits((open) => !open)}
+          />
+        </Animated.View>
+      ) : null}
     </SettingsPageLayout>
   );
 }

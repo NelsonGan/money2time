@@ -5056,6 +5056,9 @@ const id = {
     greeting_name: 'Hai {{name}}, apa yang ingin kamu ketahui?',
     from_this_page: 'Dari halaman ini',
     try_asking: 'Coba tanyakan',
+    sign_in_title: 'Masuk untuk memakai Asisten',
+    sign_in:
+      'Pertanyaan Anda memakai kredit akun Anda, di ponsel mana pun. Cloud Sync boleh tetap mati.',
     ask_next: 'Tanya berikutnya',
     ask_hint: 'Menanyakan pertanyaan ini ke asisten',
     placeholder: 'Tanya soal uangmu',
@@ -5080,6 +5083,7 @@ const id = {
     error: {
       empty: 'Aku tidak bisa menyusun jawaban. Coba tanyakan dengan cara lain.',
       failed: 'Terjadi kesalahan. Periksa koneksimu lalu coba lagi.',
+      sign_in: 'Anda sudah keluar. Masuk lagi untuk terus bertanya.',
       busy: 'Terlalu banyak pertanyaan sekaligus. Tunggu sebentar lalu coba lagi.',
       too_long: 'Obrolan ini sudah panjang. Mulai obrolan baru untuk lanjut bertanya.',
       no_credits_free: 'Pertanyaan gratis bulan ini sudah habis.',

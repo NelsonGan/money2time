@@ -5013,6 +5013,8 @@ const en = {
     greeting_name: 'Hi {{name}}, what would you like to know?',
     from_this_page: 'From this page',
     try_asking: 'Try asking',
+    sign_in_title: 'Sign in to use the Assistant',
+    sign_in: "Your questions use your account's credits, on any phone. Cloud Sync can stay off.",
     ask_next: 'Ask next',
     ask_hint: 'Asks the assistant this question',
     placeholder: 'Ask about your money',
@@ -5037,6 +5039,7 @@ const en = {
     error: {
       empty: "I couldn't put an answer together. Try asking another way.",
       failed: 'Something went wrong. Check your connection and try again.',
+      sign_in: "You're signed out. Sign in again to keep asking.",
       busy: 'Too many questions at once. Wait a moment and try again.',
       too_long: 'This chat is getting long. Start a new chat to keep asking.',
       no_credits_free: "You've used this month's free questions.",

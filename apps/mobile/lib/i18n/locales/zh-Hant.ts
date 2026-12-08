@@ -4734,6 +4734,8 @@ const zhHant = {
     greeting_name: '你好，{{name}}，你想了解什麼？',
     from_this_page: '來自此頁面',
     try_asking: '試著問問',
+    sign_in_title: '登入以使用助理',
+    sign_in: '提問會使用你帳戶的額度，任何手機都通用。雲端同步可以保持關閉。',
     ask_next: '接著問',
     ask_hint: '向助理提出這個問題',
     placeholder: '詢問你的錢',
@@ -4758,6 +4760,7 @@ const zhHant = {
     error: {
       empty: '我沒能整理出答案。換個方式問問吧。',
       failed: '發生了一點問題。請檢查網路連線後再試一次。',
+      sign_in: '你已登出。請重新登入後繼續提問。',
       busy: '同時提問的人太多了。請稍候片刻後再試一次。',
       too_long: '這個對話越來越長了。開始新對話即可繼續提問。',
       no_credits_free: '你已用完本月的免費提問次數。',

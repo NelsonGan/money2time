@@ -5012,6 +5012,9 @@ const vi = {
     greeting_name: 'Chào {{name}}, bạn muốn biết điều gì?',
     from_this_page: 'Từ trang này',
     try_asking: 'Thử hỏi',
+    sign_in_title: 'Đăng nhập để dùng Trợ lý',
+    sign_in:
+      'Câu hỏi dùng tín dụng của tài khoản bạn, trên mọi điện thoại. Có thể để tắt Cloud Sync.',
     ask_next: 'Hỏi tiếp',
     ask_hint: 'Hỏi trợ lý câu này',
     placeholder: 'Hỏi về tiền của bạn',
@@ -5036,6 +5039,7 @@ const vi = {
     error: {
       empty: 'Mình chưa soạn được câu trả lời. Hãy thử hỏi theo cách khác.',
       failed: 'Đã xảy ra lỗi. Hãy kiểm tra kết nối và thử lại.',
+      sign_in: 'Bạn đã đăng xuất. Đăng nhập lại để tiếp tục hỏi.',
       busy: 'Có quá nhiều câu hỏi cùng lúc. Hãy chờ một lát rồi thử lại.',
       too_long: 'Cuộc trò chuyện này đã khá dài. Hãy bắt đầu một cuộc trò chuyện mới để hỏi tiếp.',
       no_credits_free: 'Bạn đã dùng hết số câu hỏi miễn phí của tháng này.',

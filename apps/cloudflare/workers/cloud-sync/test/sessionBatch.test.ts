@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test, type TestContext } from 'node:test';
 
+import { AccountPro } from '../src/accountProEntrypoint.ts';
 import type { Env } from '../src/env.ts';
 import worker from '../src/index.ts';
 import { seal } from '../src/secretBox.ts';
@@ -362,4 +363,19 @@ test('an expired session is rejected with 401 and sliding renewal runs in waitUn
     .run(new Date(Date.now() - 1000).toISOString(), 'sess-1');
   const expired = await f.call('/v1/ledgers?albums=1');
   assert.equal(expired.status, 401);
+});
+
+test('AccountPro.accountForSession: the account behind a live session token, as the app sends it', async (t) => {
+  const { env, flushBg } = await fixture(t);
+  const ctx = { waitUntil() {} } as unknown as ExecutionContext;
+  const accounts = new AccountPro(ctx, env);
+  const token = 'raw-token-0123456789abcdef012345';
+  const sig = createHmac('sha256', SECRET).update(token).digest('base64');
+  assert.equal(await accounts.accountForSession(token), 'u1');
+  assert.equal(await accounts.accountForSession(`${token}.${sig}`), 'u1');
+  assert.equal(await accounts.accountForSession(`${token}.forged`), null);
+  assert.equal(await accounts.accountForSession('no-such-session-token-0123456789'), null);
+  assert.equal(await accounts.accountForSession(''), null);
+  assert.equal(await accounts.accountForSession('x'.repeat(5000)), null);
+  await flushBg();
 });

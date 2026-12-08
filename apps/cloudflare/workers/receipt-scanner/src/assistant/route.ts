@@ -8,6 +8,10 @@
 // Read-only today: the tools only read. Write actions will be tools the app
 // turns into proposals the user confirms, offered only to apps that say they
 // can (`capabilities`).
+//
+// Only a signed-in app may ask: the request carries the Cloud Sync session
+// token (no need to turn sync on), and credits belong to that account, so
+// they follow it across phones and reinstalls.
 
 import {
   claudeBlockedIn,
@@ -118,6 +122,19 @@ function readBody(raw: unknown): StepBody | string {
   };
 }
 
+/**
+ * The signed-in account of the request's session token (`Authorization: Bearer`),
+ * or null when it has none or it is not a live session. The cloud-sync Worker
+ * answers, through the same binding the Pro check uses.
+ */
+async function signedInAccount(request: Request, env: Env): Promise<string | null> {
+  const header = request.headers.get('authorization') ?? '';
+  const token = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim();
+  if (!token) return null;
+  if (!env.CLOUD_SYNC_PRO) throw new Error('accounts unavailable');
+  return env.CLOUD_SYNC_PRO.accountForSession(token);
+}
+
 async function readJson(request: Request): Promise<unknown> {
   // Refuse a large body before reading it (a JSON character is at least one byte).
   if (Number(request.headers.get('content-length')) > MAX_BODY_CHARS * 4) throw new Error('too_long');
@@ -137,8 +154,10 @@ export async function handleAssistantCredits(request: Request, env: Env): Promis
   if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
   if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
   try {
+    const accountId = await signedInAccount(request, env);
+    if (!accountId) return json({ error: 'sign_in' }, 401);
     const { isPro } = await getEntitlement(appUserId, env);
-    const { credits } = await readCredits(env, appUserId, isPro, new Date());
+    const { credits } = await readCredits(env, accountId, isPro, new Date());
     return json({ credits }, 200);
   } catch (error) {
     logError('assistant_credits_error', { appUserId, error: String(error).slice(0, 300) });
@@ -171,9 +190,11 @@ export async function handleAssistantStep(
   }
 
   try {
-    return await step(request, env, ctx, body, reqId, startedAt);
+    const accountId = await signedInAccount(request, env);
+    if (!accountId) return json({ error: 'sign_in' }, 401);
+    return await step(request, env, ctx, body, accountId, reqId, startedAt);
   } catch (error) {
-    // D1 or RevenueCat failing: a JSON answer the app understands.
+    // D1, RevenueCat or the accounts Worker failing: a JSON answer the app understands.
     logError('assistant_error', { reqId, appUserId: body.appUserId, error: String(error).slice(0, 300) });
     return json({ error: 'failed' }, 503);
   }
@@ -184,6 +205,7 @@ async function step(
   env: Env,
   ctx: ExecutionContext,
   body: StepBody,
+  accountId: string,
   reqId: string,
   startedAt: number,
 ): Promise<Response> {
@@ -191,10 +213,10 @@ async function step(
   const { isPro } = await getEntitlement(body.appUserId, env);
   const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
   // Room for one full retry of a question: a retry starts its steps again.
-  const claim = await claimStep(env, body.appUserId, isPro, body.questionId, maxSteps * 2, now);
+  const claim = await claimStep(env, accountId, isPro, body.questionId, maxSteps * 2, now);
   if (!claim.ok) {
     if (claim.reason === 'no_credits') {
-      log('assistant_no_credits', { reqId, appUserId: body.appUserId, isPro, limit: claim.credits.limit });
+      log('assistant_no_credits', { reqId, appUserId: body.appUserId, accountId, isPro, limit: claim.credits.limit });
       return json({ error: 'no_credits', credits: claim.credits }, 402);
     }
     return json({ error: 'too_many_steps', credits: claim.credits }, 409);
@@ -224,7 +246,7 @@ async function step(
   } catch (error) {
     ctx.waitUntil(trace.flush(env));
     // The step never answered: it costs nothing.
-    const credits = await releaseStep(env, body.appUserId, body.questionId, claim, now).catch(() => claim.credits);
+    const credits = await releaseStep(env, accountId, body.questionId, claim, now).catch(() => claim.credits);
     const message = error instanceof Error ? error.message : String(error);
     const capacity = /429|overloaded|capacity|concurren/i.test(message);
     logError('assistant_failed', {

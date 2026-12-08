@@ -1,5 +1,5 @@
 // Assistant credits against the real D1 schema, on Node's SQLite: the plan's
-// monthly allowance, per-user overrides, extra credits (grants) and the
+// monthly allowance, per-account overrides, extra credits (grants) and the
 // one-charge-per-question rule, with steps claimed before the model runs and
 // given back when it fails.
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const {
 } = require('../../../cloudflare/workers/receipt-scanner/src/assistant/credits');
 
 const SCHEMA = join(__dirname, '../../../cloudflare/d1/receipt-scanner/schema.sql');
-const USER = 'm2t_curious';
+const ACCOUNT = 'acct_curious';
 const NOW = new Date('2026-12-07T08:00:00Z');
 
 // Just enough of D1's prepare/bind/first/run API over a SQLite database.
@@ -53,32 +53,32 @@ const MAX_STEPS = 6;
 
 /** One step of a question: its credits after, or null when it may not run. */
 async function ask(questionId: string, isPro = false, now = NOW) {
-  const claim = await claimStep(env, USER, isPro, questionId, MAX_STEPS, now);
+  const claim = await claimStep(env, ACCOUNT, isPro, questionId, MAX_STEPS, now);
   return claim.ok ? claim.credits : null;
 }
 
 async function used() {
-  return (await readCredits(env, USER, false, NOW)).credits.used;
+  return (await readCredits(env, ACCOUNT, false, NOW)).credits.used;
 }
 
 function override(plan: 'free' | 'pro' | 'any', limit: number, expiresAt: number | null = null) {
   db.prepare(
-    `INSERT INTO assistant_credit_overrides (app_user_id, plan, monthly_limit, expires_at, note, created_at)
+    `INSERT INTO assistant_credit_overrides (account_id, plan, monthly_limit, expires_at, note, created_at)
      VALUES (?, ?, ?, ?, 'tester', ?)`,
-  ).run(USER, plan, limit, expiresAt, NOW.getTime());
+  ).run(ACCOUNT, plan, limit, expiresAt, NOW.getTime());
 }
 
 describe('assistant credits', () => {
   it('treats an empty allowance setting as unset', async () => {
     env = { ...(env as object), ASSISTANT_FREE_CREDITS: '' } as never;
-    expect((await readCredits(env, USER, false, NOW)).credits.limit).toBe(10);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.limit).toBe(10);
   });
 
   it('gives each plan its monthly allowance, resetting on the 1st', async () => {
-    const free = await readCredits(env, USER, false, NOW);
+    const free = await readCredits(env, ACCOUNT, false, NOW);
     expect(free.credits).toMatchObject({ plan: 'free', limit: 3, used: 0, remaining: 3, extra: 0 });
     expect(free.credits.resetsAt).toBe('2027-01-01T00:00:00.000Z');
-    const pro = await readCredits(env, USER, true, NOW);
+    const pro = await readCredits(env, ACCOUNT, true, NOW);
     expect(pro.credits).toMatchObject({ plan: 'pro', limit: 300, remaining: 300 });
   });
 
@@ -97,8 +97,8 @@ describe('assistant credits', () => {
 
   it('never charges the same question twice, even when two steps race', async () => {
     const claims = await Promise.all([
-      claimStep(env, USER, false, 'q1', MAX_STEPS, NOW),
-      claimStep(env, USER, false, 'q1', MAX_STEPS, NOW),
+      claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW),
+      claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW),
     ]);
     expect(claims.every((claim: { ok: boolean }) => claim.ok)).toBe(true);
     expect(await used()).toBe(1);
@@ -107,7 +107,7 @@ describe('assistant credits', () => {
   it('never spends more than the allowance when new questions arrive at once', async () => {
     const claims = await Promise.all(
       ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map((id) =>
-        claimStep(env, USER, false, id, MAX_STEPS, NOW),
+        claimStep(env, ACCOUNT, false, id, MAX_STEPS, NOW),
       ),
     );
     expect(claims.filter((claim: { ok: boolean }) => claim.ok)).toHaveLength(3);
@@ -115,30 +115,30 @@ describe('assistant credits', () => {
   });
 
   it('gives the credit back when the first step fails, so a retry under the id is the only charge', async () => {
-    const first = await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW);
+    const first = await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW);
     expect(await used()).toBe(1);
-    await releaseStep(env, USER, 'q1', first, NOW);
+    await releaseStep(env, ACCOUNT, 'q1', first, NOW);
     expect(await used()).toBe(0);
     await ask('q1');
-    const later = await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW);
+    const later = await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW);
     expect(later).toMatchObject({ ok: true, step: 2 });
     // A later step failing only gives its step back.
-    await releaseStep(env, USER, 'q1', later, NOW);
+    await releaseStep(env, ACCOUNT, 'q1', later, NOW);
     expect(await used()).toBe(1);
-    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({ step: 2 });
+    expect(await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW)).toMatchObject({ step: 2 });
   });
 
   it('keeps the credit when the charging step fails after another request stepped on the id', async () => {
-    const first = await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW);
+    const first = await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW);
     // A second request under the same id runs while the first is still out.
-    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
+    expect(await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
       ok: true,
       step: 2,
     });
-    await releaseStep(env, USER, 'q1', first as Extract<typeof first, { ok: true }>, NOW);
+    await releaseStep(env, ACCOUNT, 'q1', first as Extract<typeof first, { ok: true }>, NOW);
     // The other request's answer was not free: the credit stays spent.
     expect(await used()).toBe(1);
-    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
+    expect(await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
       ok: true,
       step: 2,
     });
@@ -146,7 +146,7 @@ describe('assistant credits', () => {
 
   it('caps the steps of one question', async () => {
     for (let step = 1; step <= MAX_STEPS; step++) expect(await ask('q1')).not.toBeNull();
-    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
+    expect(await claimStep(env, ACCOUNT, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
       ok: false,
       reason: 'too_many_steps',
     });
@@ -161,16 +161,16 @@ describe('assistant credits', () => {
 
   it("uses a user's override for their plan in place of the plan's allowance", async () => {
     override('free', 50);
-    expect((await readCredits(env, USER, false, NOW)).credits.limit).toBe(50);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.limit).toBe(50);
     // A plan-specific override wins over one for any plan.
     override('any', 7);
-    expect((await readCredits(env, USER, false, NOW)).credits.limit).toBe(50);
-    expect((await readCredits(env, USER, true, NOW)).credits.limit).toBe(7);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.limit).toBe(50);
+    expect((await readCredits(env, ACCOUNT, true, NOW)).credits.limit).toBe(7);
   });
 
   it('ignores an expired override', async () => {
     override('any', 50, NOW.getTime() - 1);
-    expect((await readCredits(env, USER, false, NOW)).credits.limit).toBe(3);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.limit).toBe(3);
   });
 
   it('spends extra credits only after the allowance, soonest to expire first', async () => {
@@ -178,21 +178,21 @@ describe('assistant credits', () => {
     const sooner = NOW.getTime() + 86_400_000;
     await grantCredits(
       env,
-      { appUserId: USER, credits: 2, source: 'purchase', reference: 'txn-1', expiresAt: later },
+      { accountId: ACCOUNT, credits: 2, source: 'purchase', reference: 'txn-1', expiresAt: later },
       NOW,
     );
     await grantCredits(
       env,
-      { appUserId: USER, credits: 1, source: 'gift', reference: 'gift-1', expiresAt: sooner },
+      { accountId: ACCOUNT, credits: 1, source: 'gift', reference: 'gift-1', expiresAt: sooner },
       NOW,
     );
-    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits).toMatchObject({
       remaining: 6,
       extra: 3,
     });
 
     for (const id of ['q1', 'q2', 'q3']) await ask(id);
-    expect((await readCredits(env, USER, false, NOW)).credits).toMatchObject({
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits).toMatchObject({
       used: 3,
       extra: 3,
       remaining: 3,
@@ -208,16 +208,21 @@ describe('assistant credits', () => {
     ]);
 
     // A failed first step paid from a grant puts the credit back on it.
-    const claim = await claimStep(env, USER, false, 'q5', MAX_STEPS, NOW);
+    const claim = await claimStep(env, ACCOUNT, false, 'q5', MAX_STEPS, NOW);
     expect(claim.charged).toMatchObject({ to: 'grant' });
-    await releaseStep(env, USER, 'q5', claim, NOW);
-    expect((await readCredits(env, USER, false, NOW)).credits.extra).toBe(2);
+    await releaseStep(env, ACCOUNT, 'q5', claim, NOW);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.extra).toBe(2);
   });
 
   it('grants a purchase once, however often it is reported', async () => {
-    const grant = { appUserId: USER, credits: 20, source: 'purchase' as const, reference: 'txn-9' };
+    const grant = {
+      accountId: ACCOUNT,
+      credits: 20,
+      source: 'purchase' as const,
+      reference: 'txn-9',
+    };
     expect(await grantCredits(env, grant, NOW)).toBe(true);
     expect(await grantCredits(env, grant, NOW)).toBe(false);
-    expect((await readCredits(env, USER, false, NOW)).credits.extra).toBe(20);
+    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.extra).toBe(20);
   });
 });

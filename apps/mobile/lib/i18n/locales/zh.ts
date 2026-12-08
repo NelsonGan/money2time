@@ -4733,6 +4733,8 @@ const zh = {
     greeting_name: '你好，{{name}}，你想了解什么？',
     from_this_page: '来自此页面',
     try_asking: '试着问问',
+    sign_in_title: '登录以使用助手',
+    sign_in: '提问会使用你账户的额度，任何手机都通用。云同步可以保持关闭。',
     ask_next: '接着问',
     ask_hint: '向助手提出这个问题',
     placeholder: '询问你的钱',
@@ -4757,6 +4759,7 @@ const zh = {
     error: {
       empty: '我没能整理出答案。换个方式问问吧。',
       failed: '出了点问题。请检查网络连接后重试。',
+      sign_in: '你已退出登录。请重新登录后继续提问。',
       busy: '同时提问的人太多了。请稍等片刻后重试。',
       too_long: '这个对话越来越长了。开始新对话即可继续提问。',
       no_credits_free: '你已用完本月的免费提问次数。',

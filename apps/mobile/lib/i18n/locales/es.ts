@@ -5072,6 +5072,9 @@ const es = {
     greeting_name: 'Hola, {{name}}. ¿Qué te gustaría saber?',
     from_this_page: 'De esta página',
     try_asking: 'Prueba a preguntar',
+    sign_in_title: 'Inicia sesión para usar el Asistente',
+    sign_in:
+      'Tus preguntas usan los créditos de tu cuenta, en cualquier teléfono. Cloud Sync puede seguir desactivado.',
     ask_next: 'Pregunta después',
     ask_hint: 'Hace esta pregunta al asistente',
     placeholder: 'Pregunta sobre tu dinero',
@@ -5096,6 +5099,7 @@ const es = {
     error: {
       empty: 'No pude armar una respuesta. Prueba a preguntar de otra forma.',
       failed: 'Algo salió mal. Revisa tu conexión e inténtalo de nuevo.',
+      sign_in: 'Has cerrado sesión. Vuelve a iniciar sesión para seguir preguntando.',
       busy: 'Demasiadas preguntas a la vez. Espera un momento e inténtalo de nuevo.',
       too_long: 'Este chat se está haciendo largo. Empieza un chat nuevo para seguir preguntando.',
       no_credits_free: 'Has usado las preguntas gratis de este mes.',

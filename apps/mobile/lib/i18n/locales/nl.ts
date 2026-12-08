@@ -5077,6 +5077,9 @@ const nl = {
     greeting_name: 'Hoi {{name}}, wat wil je weten?',
     from_this_page: 'Van deze pagina',
     try_asking: 'Probeer te vragen',
+    sign_in_title: 'Log in om de Assistent te gebruiken',
+    sign_in:
+      'Je vragen gebruiken de credits van je account, op elke telefoon. Cloud Sync mag uit blijven.',
     ask_next: 'Vraag verder',
     ask_hint: 'Stelt de assistent deze vraag',
     placeholder: 'Vraag iets over je geld',
@@ -5101,6 +5104,7 @@ const nl = {
     error: {
       empty: 'Ik kon geen antwoord samenstellen. Probeer het anders te vragen.',
       failed: 'Er ging iets mis. Controleer je verbinding en probeer het opnieuw.',
+      sign_in: 'Je bent uitgelogd. Log opnieuw in om verder te vragen.',
       busy: 'Te veel vragen tegelijk. Wacht even en probeer het opnieuw.',
       too_long: 'Deze chat wordt lang. Begin een nieuwe chat om verder te vragen.',
       no_credits_free: 'Je hebt de gratis vragen van deze maand gebruikt.',

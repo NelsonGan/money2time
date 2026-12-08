@@ -62,7 +62,7 @@ function planAllowance(env: Env, isPro: boolean): number {
 /** The user's credits now, and how far this question has gone. One round trip. */
 export async function readCredits(
   env: Env,
-  appUserId: string,
+  accountId: string,
   isPro: boolean,
   now: Date,
   questionId?: string,
@@ -72,18 +72,18 @@ export async function readCredits(
   const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
     `SELECT
        (SELECT count FROM assistant_usage
-         WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3) AS used,
+         WHERE account_id = ?1 AND interval_unit = ?2 AND window_start = ?3) AS used,
        (SELECT monthly_limit FROM assistant_credit_overrides
-         WHERE app_user_id = ?1 AND plan IN ('any', ?4)
+         WHERE account_id = ?1 AND plan IN ('any', ?4)
            AND (expires_at IS NULL OR expires_at > ?5)
          ORDER BY plan = 'any' LIMIT 1) AS override,
        (SELECT COALESCE(SUM(remaining), 0) FROM assistant_credit_grants
-         WHERE app_user_id = ?1 AND remaining > 0
+         WHERE account_id = ?1 AND remaining > 0
            AND (expires_at IS NULL OR expires_at > ?5)) AS extra,
        (SELECT steps FROM assistant_questions
-         WHERE app_user_id = ?1 AND question_id = ?6) AS steps`,
+         WHERE account_id = ?1 AND question_id = ?6) AS steps`,
   )
-    .bind(appUserId, period.unit, windowStart(period, now), isPro ? 'pro' : 'free', nowMs, questionId ?? '')
+    .bind(accountId, period.unit, windowStart(period, now), isPro ? 'pro' : 'free', nowMs, questionId ?? '')
     .first<{ used: number | null; override: number | null; extra: number | null; steps: number | null }>();
   const limit = row?.override ?? planAllowance(env, isPro);
   const used = row?.used ?? 0;
@@ -124,14 +124,14 @@ export type StepClaim =
  */
 export async function claimStep(
   env: Env,
-  appUserId: string,
+  accountId: string,
   isPro: boolean,
   questionId: string,
   maxSteps: number,
   now: Date,
 ): Promise<StepClaim> {
-  const { credits, question } = await readCredits(env, appUserId, isPro, now, questionId);
-  if (question.charged) return countStep(env, appUserId, questionId, maxSteps, credits);
+  const { credits, question } = await readCredits(env, accountId, isPro, now, questionId);
+  if (question.charged) return countStep(env, accountId, questionId, maxSteps, credits);
   if (credits.remaining <= 0) return { ok: false, reason: 'no_credits', credits };
 
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
@@ -141,13 +141,13 @@ export async function claimStep(
   let charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>;
   const usage = await db
     .prepare(
-      `INSERT INTO assistant_usage (app_user_id, interval_unit, window_start, count, expires_at)
+      `INSERT INTO assistant_usage (account_id, interval_unit, window_start, count, expires_at)
        SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
-       ON CONFLICT(app_user_id, interval_unit, window_start) DO UPDATE SET count = count + 1
+       ON CONFLICT(account_id, interval_unit, window_start) DO UPDATE SET count = count + 1
          WHERE count < ?5
        RETURNING count`,
     )
-    .bind(appUserId, period.unit, windowStart(period, now), windowEnd(period, now), credits.limit)
+    .bind(accountId, period.unit, windowStart(period, now), windowEnd(period, now), credits.limit)
     .first<{ count: number }>();
   if (usage) {
     charged = { to: 'allowance' };
@@ -158,12 +158,12 @@ export async function claimStep(
         `UPDATE assistant_credit_grants SET remaining = remaining - 1
           WHERE remaining > 0
             AND id = (SELECT id FROM assistant_credit_grants
-                       WHERE app_user_id = ?1 AND remaining > 0
+                       WHERE account_id = ?1 AND remaining > 0
                          AND (expires_at IS NULL OR expires_at > ?2)
                        ORDER BY expires_at IS NULL, expires_at, created_at LIMIT 1)
           RETURNING id`,
       )
-      .bind(appUserId, nowMs)
+      .bind(accountId, nowMs)
       .first<{ id: string }>();
     if (!grant) {
       return { ok: false, reason: 'no_credits', credits: { ...credits, used: credits.limit, extra: 0, remaining: 0 } };
@@ -175,12 +175,12 @@ export async function claimStep(
 
   const inserted = await db
     .prepare(
-      `INSERT INTO assistant_questions (app_user_id, question_id, charged_to, grant_id, steps, created_at, expires_at)
+      `INSERT INTO assistant_questions (account_id, question_id, charged_to, grant_id, steps, created_at, expires_at)
        VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6)
-       ON CONFLICT(app_user_id, question_id) DO NOTHING`,
+       ON CONFLICT(account_id, question_id) DO NOTHING`,
     )
     .bind(
-      appUserId,
+      accountId,
       questionId,
       charged.to,
       charged.to === 'grant' ? charged.grantId : null,
@@ -190,32 +190,32 @@ export async function claimStep(
     .run();
   if (!inserted.meta.changes) {
     // Another request charged this question first: give this credit back.
-    await refund(env, appUserId, charged, now);
-    return countStep(env, appUserId, questionId, maxSteps, credits);
+    await refund(env, accountId, charged, now);
+    return countStep(env, accountId, questionId, maxSteps, credits);
   }
   return { ok: true, step: 1, credits: after, charged };
 }
 
 async function countStep(
   env: Env,
-  appUserId: string,
+  accountId: string,
   questionId: string,
   maxSteps: number,
   credits: CreditsState,
 ): Promise<StepClaim> {
   const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
     `UPDATE assistant_questions SET steps = steps + 1
-      WHERE app_user_id = ?1 AND question_id = ?2 AND steps < ?3
+      WHERE account_id = ?1 AND question_id = ?2 AND steps < ?3
       RETURNING steps`,
   )
-    .bind(appUserId, questionId, maxSteps)
+    .bind(accountId, questionId, maxSteps)
     .first<{ steps: number }>();
   return row ? { ok: true, step: row.steps, credits } : { ok: false, reason: 'too_many_steps', credits };
 }
 
 async function refund(
   env: Env,
-  appUserId: string,
+  accountId: string,
   charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>,
   now: Date,
 ) {
@@ -231,9 +231,9 @@ async function refund(
   await db
     .prepare(
       `UPDATE assistant_usage SET count = count - 1
-        WHERE app_user_id = ?1 AND interval_unit = ?2 AND window_start = ?3 AND count > 0`,
+        WHERE account_id = ?1 AND interval_unit = ?2 AND window_start = ?3 AND count > 0`,
     )
-    .bind(appUserId, period.unit, windowStart(period, now))
+    .bind(accountId, period.unit, windowStart(period, now))
     .run();
 }
 
@@ -243,7 +243,7 @@ async function refund(
  */
 export async function releaseStep(
   env: Env,
-  appUserId: string,
+  accountId: string,
   questionId: string,
   claim: Extract<StepClaim, { ok: true }>,
   now: Date,
@@ -253,9 +253,9 @@ export async function releaseStep(
     await db
       .prepare(
         `UPDATE assistant_questions SET steps = steps - 1
-          WHERE app_user_id = ?1 AND question_id = ?2 AND steps > 1`,
+          WHERE account_id = ?1 AND question_id = ?2 AND steps > 1`,
       )
-      .bind(appUserId, questionId)
+      .bind(accountId, questionId)
       .run();
     return claim.credits;
   }
@@ -263,22 +263,22 @@ export async function releaseStep(
   // request has stepped on the same id since, the credit stays spent.
   const forgotten = await db
     .prepare(
-      `DELETE FROM assistant_questions WHERE app_user_id = ?1 AND question_id = ?2 AND steps = 1
+      `DELETE FROM assistant_questions WHERE account_id = ?1 AND question_id = ?2 AND steps = 1
        RETURNING question_id`,
     )
-    .bind(appUserId, questionId)
+    .bind(accountId, questionId)
     .first();
   if (!forgotten) {
     await db
       .prepare(
         `UPDATE assistant_questions SET steps = steps - 1
-          WHERE app_user_id = ?1 AND question_id = ?2 AND steps > 1`,
+          WHERE account_id = ?1 AND question_id = ?2 AND steps > 1`,
       )
-      .bind(appUserId, questionId)
+      .bind(accountId, questionId)
       .run();
     return claim.credits;
   }
-  await refund(env, appUserId, claim.charged, now);
+  await refund(env, accountId, claim.charged, now);
   const { credits } = claim;
   return claim.charged.to === 'allowance'
     ? { ...credits, used: Math.max(0, credits.used - 1), remaining: credits.remaining + 1 }
@@ -292,7 +292,7 @@ export async function releaseStep(
 export async function grantCredits(
   env: Env,
   grant: {
-    appUserId: string;
+    accountId: string;
     credits: number;
     source: 'purchase' | 'gift' | 'promo';
     reference: string;
@@ -303,13 +303,13 @@ export async function grantCredits(
 ): Promise<boolean> {
   const result = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
     `INSERT INTO assistant_credit_grants
-       (id, app_user_id, credits, remaining, source, reference, expires_at, note, created_at)
+       (id, account_id, credits, remaining, source, reference, expires_at, note, created_at)
      VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
      ON CONFLICT(reference) DO NOTHING`,
   )
     .bind(
       crypto.randomUUID(),
-      grant.appUserId,
+      grant.accountId,
       grant.credits,
       grant.source,
       grant.reference,

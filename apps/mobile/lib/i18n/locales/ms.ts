@@ -5073,6 +5073,9 @@ const ms = {
     greeting_name: 'Hai {{name}}, apa yang anda ingin tahu?',
     from_this_page: 'Daripada halaman ini',
     try_asking: 'Cuba tanya',
+    sign_in_title: 'Log masuk untuk guna Pembantu',
+    sign_in:
+      'Soalan anda guna kredit akaun anda, di mana-mana telefon. Cloud Sync boleh kekal mati.',
     ask_next: 'Tanya seterusnya',
     ask_hint: 'Tanya pembantu soalan ini',
     placeholder: 'Tanya tentang wang anda',
@@ -5097,6 +5100,7 @@ const ms = {
     error: {
       empty: 'Saya tidak dapat menyediakan jawapan. Cuba tanya dengan cara lain.',
       failed: 'Sesuatu tidak kena. Semak sambungan anda dan cuba lagi.',
+      sign_in: 'Anda telah dilog keluar. Log masuk semula untuk terus bertanya.',
       busy: 'Terlalu banyak soalan serentak. Tunggu sebentar dan cuba lagi.',
       too_long: 'Sembang ini sudah panjang. Mulakan sembang baharu untuk terus bertanya.',
       no_credits_free: 'Anda telah menggunakan soalan percuma bulan ini.',

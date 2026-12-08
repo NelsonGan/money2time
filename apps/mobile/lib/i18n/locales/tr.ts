@@ -5045,6 +5045,9 @@ const tr = {
     greeting_name: 'Merhaba {{name}}, ne öğrenmek istersiniz?',
     from_this_page: 'Bu sayfadan',
     try_asking: 'Şunu sormayı deneyin',
+    sign_in_title: 'Asistanı kullanmak için giriş yap',
+    sign_in:
+      'Soruların hesabının kredilerini kullanır, her telefonda. Cloud Sync kapalı kalabilir.',
     ask_next: 'Sonra sor',
     ask_hint: 'Bu soruyu asistana sorar',
     placeholder: 'Paranız hakkında sorun',
@@ -5069,6 +5072,7 @@ const tr = {
     error: {
       empty: 'Bir yanıt oluşturamadım. Başka bir şekilde sormayı deneyin.',
       failed: 'Bir şeyler ters gitti. Bağlantınızı kontrol edip tekrar deneyin.',
+      sign_in: 'Çıkış yaptın. Sormaya devam etmek için yeniden giriş yap.',
       busy: 'Aynı anda çok fazla soru soruldu. Biraz bekleyip tekrar deneyin.',
       too_long: 'Bu sohbet uzuyor. Sormaya devam etmek için yeni bir sohbet başlatın.',
       no_credits_free: 'Bu ayın ücretsiz sorularını kullandınız.',
