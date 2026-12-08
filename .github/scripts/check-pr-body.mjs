@@ -32,9 +32,11 @@ const REWRITE =
   'Rewrite the whole description for the branch as it is now (create-pr skill): ' +
   'from the full diff against the base, with screenshots of screens that changed recaptured ' +
   'and anything that no longer applies removed, then end it with `<!-- describes <head sha> -->`.';
+const sameCommit = (a, b) =>
+  a.toLowerCase().startsWith(b.toLowerCase()) || b.toLowerCase().startsWith(a.toLowerCase());
 const describes = /<!--\s*describes\s+([0-9a-f]{7,40})\s*-->/i.exec(body)?.[1];
 if (head && !describes) problems.push(`no \`<!-- describes ${head} -->\` line. ${REWRITE}`);
-else if (head && !head.startsWith(describes.toLowerCase()))
+else if (head && !sameCommit(head, describes))
   problems.push(
     `the description was written for ${describes}, the branch is now at ${head}. ${REWRITE}`,
   );
