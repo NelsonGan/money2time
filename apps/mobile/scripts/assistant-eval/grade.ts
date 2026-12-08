@@ -64,11 +64,6 @@ export function gradeTurn(
       !/^\*\*.*\*\*$/.test(line.trim());
     checks.push({ name: 'headline', ok, detail: line.slice(0, 80) });
   }
-  checks.push({
-    name: 'followups',
-    ok: parsed.followups.length >= 2 && parsed.followups.length <= 3,
-    detail: `${parsed.followups.length}`,
-  });
   const banned = prose.match(BANNED);
   checks.push({ name: 'no-internals', ok: !banned, detail: banned?.[0] });
 

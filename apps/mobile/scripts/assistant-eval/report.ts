@@ -1,6 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { marked } from 'marked';
+
 import { type ChartSpec, parseAnswer, resolveChart } from '../../features/assistant/answer/parse';
 import { modelView } from '../../features/assistant/engine/serialize';
 import type { Dataset } from '../../features/assistant/engine/types';
@@ -12,27 +14,10 @@ const esc = (value: unknown) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
   );
 
-function inline(text: string): string {
-  return esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-}
-
+/** An answer's prose as the app draws it: Markdown, one line per thought. */
 function prose(text: string): string {
-  const lines = text.split('\n');
-  let html = '';
-  let list = false;
-  for (const line of lines) {
-    const bullet = line.match(/^\s*[-*•]\s+(.*)/);
-    if (bullet) {
-      if (!list) html += '<ul>';
-      list = true;
-      html += `<li>${inline(bullet[1])}</li>`;
-      continue;
-    }
-    if (list) html += '</ul>';
-    list = false;
-    if (line.trim()) html += `<p>${inline(line)}</p>`;
-  }
-  return list ? `${html}</ul>` : html;
+  // Raw HTML from the model is shown as text, as the app does.
+  return marked.parse(text.replace(/</g, '&lt;'), { gfm: true, breaks: true, async: false });
 }
 
 function chart(spec: ChartSpec, datasets: Record<string, Dataset>): string {
@@ -150,8 +135,7 @@ export function writeReport(
             .map((u) => `in ${u.input}+${u.cacheRead}r+${u.cacheWrite}w out ${u.output}`)
             .join(' | ');
           return `<div class="turn"><div class="q">${esc(turn.question)}</div><div class="calls">${calls}</div>
-<div class="phone">${answer || `<p class="err">${esc(turn.error ?? 'no answer')}</p>`}
-<div class="chips">${parsed.followups.map((f) => `<span>${esc(f)}</span>`).join('')}</div></div>
+<div class="phone">${answer || `<p class="err">${esc(turn.error ?? 'no answer')}</p>`}</div>
 <div class="meta">${turn.ms} ms · ${turn.steps} steps · ${esc(tokens)}</div><div>${checks}</div>
 <details><summary>raw</summary><pre>${esc(turn.text)}</pre></details></div>`;
         })

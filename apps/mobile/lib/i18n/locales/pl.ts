@@ -5057,7 +5057,6 @@ const pl = {
     sign_in_title: 'Zaloguj się, aby korzystać z Asystenta',
     sign_in:
       'Twoje pytania zużywają kredyty Twojego konta, na każdym telefonie. Cloud Sync może pozostać wyłączony.',
-    ask_next: 'Zapytaj dalej',
     ask_hint: 'Zadaje asystentowi to pytanie',
     placeholder: 'Zapytaj o swoje pieniądze',
     send: 'Wyślij',
@@ -5112,9 +5111,6 @@ const pl = {
         'Mały przycisk w lewym dolnym rogu każdej głównej strony albo ostatnia pozycja bocznego paska kart na iPadzie. Otwiera pytania o to, co pokazuje strona.',
       new_chat: 'Pytania ze strony zaczynają nowy czat',
       new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
-      ask_next: 'Pokazuj „Zapytaj dalej”',
-      ask_next_info:
-        'Sugerowane kolejne pytania nad polem pytania są rozwinięte. Nadal możesz je tam zwinąć.',
       history: 'Zachowuj historię czatów',
       history_info:
         'Czaty zostają na tym telefonie, by można je było ponownie otworzyć z Czatów. Nigdy nie są kopiowane ani synchronizowane.',
@@ -5153,8 +5149,13 @@ const pl = {
     attach_remove: 'Usuń {{name}}',
     attach_problem_title: 'Nie można załączyć tego pliku',
     attach_locked_title: 'Ten PDF jest zablokowany',
-    attach_locked:
-      '„{{name}}” wymaga hasła do otwarcia, więc Asystent nie może go odczytać. Zapisz kopię bez hasła i załącz ją.',
+    pdf_password_message:
+      '„{{name}}” wymaga hasła. Wpisz je, aby dołączyć PDF; hasło zostaje na tym telefonie.',
+    pdf_password_placeholder: 'Hasło',
+    pdf_password_wrong: 'To hasło nie zadziałało. Spróbuj ponownie.',
+    pdf_password_unlock: 'Odblokuj',
+    pdf_password_show: 'Pokaż hasło',
+    pdf_password_hide: 'Ukryj hasło',
     attach_too_large: 'PDF może mieć maksymalnie {{size}} MB. Wybierz mniejszy.',
     attach_total_too_large:
       'Pliki w jednej wiadomości mogą mieć łącznie maksymalnie {{size}} MB. Usuń jeden lub wybierz mniejsze.',

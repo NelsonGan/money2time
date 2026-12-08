@@ -24,3 +24,25 @@ export function getLiquidGlassNavView(): GlassNavView | null {
 
   return cachedGlassView;
 }
+
+type BlurNavView = typeof import('expo-blur').BlurView;
+let cachedBlurNavView: BlurNavView | null | undefined;
+
+/** The blurred fallback behind glass surfaces where Liquid Glass is missing (iOS only). */
+export function getBlurNavView(): BlurNavView | null {
+  if (cachedBlurNavView !== undefined) return cachedBlurNavView;
+  cachedBlurNavView = null;
+  // expo-blur 58 only blurs on Android inside an explicit BlurTargetView and
+  // otherwise draws just its tint, so Android uses the solid fallback surface.
+  // (expo-blur 15 blurred the whole window instead, which crashed release
+  // builds when R8 renamed the class it scoped to; see the keep-rules test.)
+  if (Platform.OS === 'android') return cachedBlurNavView;
+  try {
+    // Older binaries may have Liquid Glass but not the newer blur module.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    cachedBlurNavView = (require('expo-blur') as typeof import('expo-blur')).BlurView;
+  } catch {
+    // Keep the translucent surface available until a native rebuild arrives.
+  }
+  return cachedBlurNavView;
+}

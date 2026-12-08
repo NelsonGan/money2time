@@ -5019,7 +5019,6 @@ const en = {
     try_asking: 'Try asking',
     sign_in_title: 'Sign in to use the Assistant',
     sign_in: "Your questions use your account's credits, on any phone. Cloud Sync can stay off.",
-    ask_next: 'Ask next',
     ask_hint: 'Asks the assistant this question',
     placeholder: 'Ask about your money',
     send: 'Send',
@@ -5075,9 +5074,6 @@ const en = {
       new_chat: 'Page questions start a new chat',
       new_chat_info:
         'A question asked from a page opens a new chat. The chat before it stays in Chats.',
-      ask_next: 'Show Ask next questions',
-      ask_next_info:
-        'Suggested next questions above the question box start open. You can still fold them there.',
       history: 'Keep chat history',
       history_info:
         'Chats are kept on this phone so you can open them again from Chats. They are never backed up or synced.',
@@ -5116,8 +5112,13 @@ const en = {
     attach_remove: 'Remove {{name}}',
     attach_problem_title: "Can't attach this file",
     attach_locked_title: 'This PDF is locked',
-    attach_locked:
-      '“{{name}}” needs a password to open, so the Assistant can’t read it. Save a copy without the password and attach that.',
+    pdf_password_message:
+      '“{{name}}” needs a password to open. Enter it to attach the PDF; the password stays on this phone.',
+    pdf_password_placeholder: 'Password',
+    pdf_password_wrong: 'That password didn’t work. Try again.',
+    pdf_password_unlock: 'Unlock',
+    pdf_password_show: 'Show password',
+    pdf_password_hide: 'Hide password',
     attach_too_large: 'PDFs can be up to {{size}} MB. Choose a smaller one.',
     attach_total_too_large:
       'Files in one message can add up to {{size}} MB. Remove one or choose smaller ones.',

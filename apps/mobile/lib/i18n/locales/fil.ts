@@ -5114,7 +5114,6 @@ const fil = {
     sign_in_title: 'Mag-sign in para gamitin ang Assistant',
     sign_in:
       'Gumagamit ang mga tanong mo ng credits ng account mo, sa kahit anong phone. Puwedeng manatiling naka-off ang Cloud Sync.',
-    ask_next: 'Itanong susunod',
     ask_hint: 'Itinatanong ito sa assistant',
     placeholder: 'Magtanong tungkol sa pera mo',
     send: 'Ipadala',
@@ -5170,9 +5169,6 @@ const fil = {
       new_chat: 'Bagong chat ang mga tanong mula sa page',
       new_chat_info:
         'Ang tanong mula sa isang page ay nagbubukas ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
-      ask_next: 'Ipakita ang mga tanong sa Itanong susunod',
-      ask_next_info:
-        'Bukas ang mga mungkahing susunod na tanong sa itaas ng kahon ng tanong. Maaari mo pa rin itong itiklop doon.',
       history: 'Itago ang history ng chat',
       history_info:
         'Nakatago sa phone na ito ang mga chat para mabuksan muli mula sa Mga chat. Hindi ito kailanman bina-back up o sini-sync.',
@@ -5212,8 +5208,13 @@ const fil = {
     attach_remove: 'Alisin ang {{name}}',
     attach_problem_title: 'Hindi ma-attach ang file na ito',
     attach_locked_title: 'Naka-lock ang PDF na ito',
-    attach_locked:
-      'Kailangan ng password para mabuksan ang “{{name}}”, kaya hindi ito mabasa ng Assistant. Mag-save ng kopyang walang password at iyon ang i-attach.',
+    pdf_password_message:
+      'Kailangan ng password para mabuksan ang “{{name}}”. Ilagay ito para ma-attach ang PDF; mananatili sa phone na ito ang password.',
+    pdf_password_placeholder: 'Password',
+    pdf_password_wrong: 'Hindi gumana ang password na iyon. Subukan ulit.',
+    pdf_password_unlock: 'I-unlock',
+    pdf_password_show: 'Ipakita ang password',
+    pdf_password_hide: 'Itago ang password',
     attach_too_large: 'Hanggang {{size}} MB lang ang PDF. Pumili ng mas maliit.',
     attach_total_too_large:
       'Hanggang {{size}} MB lang ang kabuuan ng mga file sa isang mensahe. Mag-alis ng isa o pumili ng mas maliliit.',

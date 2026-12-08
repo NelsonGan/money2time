@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo } from 'react';
-import { Platform, Pressable, View, type ViewStyle } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
 
 import {
@@ -9,7 +9,7 @@ import {
   SettingsIcon,
   WalletIcon,
 } from '~/components/icons/NavIcons';
-import { getLiquidGlassNavView } from '~/components/navigation/liquidGlass';
+import { getBlurNavView, getLiquidGlassNavView } from '~/components/navigation/liquidGlass';
 import { navTabIcon, type TabName } from '~/components/navigation/navTabs';
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
 import { useIsFlatIcons, useResolvedTheme } from '~/context/ThemeContext';
@@ -162,27 +162,6 @@ const NAV_ITEM_EXTENT = 58;
 const ICON_SIZE = 26;
 const ICON_SIZE_ACTIVE = 30;
 const ICON_OPACITY_RESTING = 0.72;
-
-type BlurNavView = typeof import('expo-blur').BlurView;
-let cachedBlurNavView: BlurNavView | null | undefined;
-
-function getBlurNavView(): BlurNavView | null {
-  if (cachedBlurNavView !== undefined) return cachedBlurNavView;
-  cachedBlurNavView = null;
-  // expo-blur 58 only blurs on Android inside an explicit BlurTargetView and
-  // otherwise draws just its tint, so Android uses the solid fallback surface.
-  // (expo-blur 15 blurred the whole window instead, which crashed release
-  // builds when R8 renamed the class it scoped to; see the keep-rules test.)
-  if (Platform.OS === 'android') return cachedBlurNavView;
-  try {
-    // Older binaries may have Liquid Glass but not the newer blur module.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    cachedBlurNavView = (require('expo-blur') as typeof import('expo-blur')).BlurView;
-  } catch {
-    // Keep the translucent surface available until a native rebuild arrives.
-  }
-  return cachedBlurNavView;
-}
 
 export const NavItem = memo(function NavItemImpl({
   tab,

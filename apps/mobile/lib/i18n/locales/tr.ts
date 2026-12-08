@@ -5052,7 +5052,6 @@ const tr = {
     sign_in_title: 'Asistanı kullanmak için giriş yap',
     sign_in:
       'Soruların hesabının kredilerini kullanır, her telefonda. Cloud Sync kapalı kalabilir.',
-    ask_next: 'Sonra sor',
     ask_hint: 'Bu soruyu asistana sorar',
     placeholder: 'Paranız hakkında sorun',
     send: 'Gönder',
@@ -5108,9 +5107,6 @@ const tr = {
       new_chat: 'Sayfadan sorulanlar yeni sohbet başlatır',
       new_chat_info:
         "Bir sayfadan sorulan soru yeni bir sohbet açar. Önceki sohbet Sohbetler'de kalır.",
-      ask_next: 'Sonra sor sorularını göster',
-      ask_next_info:
-        'Soru kutusunun üstündeki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',
       history: 'Sohbet geçmişini sakla',
       history_info:
         "Sohbetler bu telefonda saklanır, böylece Sohbetler'den yeniden açabilirsiniz. Asla yedeklenmez veya eşitlenmez.",
@@ -5149,8 +5145,13 @@ const tr = {
     attach_remove: '{{name}} kaldır',
     attach_problem_title: 'Bu dosya eklenemiyor',
     attach_locked_title: 'Bu PDF kilitli',
-    attach_locked:
-      '“{{name}}” açılmak için şifre istiyor, bu yüzden Asistan onu okuyamıyor. Şifresiz bir kopyasını kaydedip onu ekleyin.',
+    pdf_password_message:
+      '“{{name}}” açmak için parola istiyor. PDF’yi eklemek için parolayı gir; parola bu telefonda kalır.',
+    pdf_password_placeholder: 'Parola',
+    pdf_password_wrong: 'Bu parola işe yaramadı. Tekrar dene.',
+    pdf_password_unlock: 'Kilidi aç',
+    pdf_password_show: 'Parolayı göster',
+    pdf_password_hide: 'Parolayı gizle',
     attach_too_large: 'PDF’ler en fazla {{size}} MB olabilir. Daha küçük bir dosya seçin.',
     attach_total_too_large:
       'Bir mesajdaki dosyalar toplamda en fazla {{size}} MB olabilir. Birini kaldırın veya daha küçüklerini seçin.',

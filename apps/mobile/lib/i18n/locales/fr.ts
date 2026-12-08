@@ -5110,7 +5110,6 @@ const fr = {
     sign_in_title: 'Connectez-vous pour utiliser l’Assistant',
     sign_in:
       'Vos questions utilisent les crédits de votre compte, sur n’importe quel téléphone. Cloud Sync peut rester désactivé.',
-    ask_next: 'Demander ensuite',
     ask_hint: 'Pose cette question à l’assistant',
     placeholder: 'Posez une question sur votre argent',
     send: 'Envoyer',
@@ -5166,9 +5165,6 @@ const fr = {
       new_chat: 'Les questions d’une page ouvrent une nouvelle discussion',
       new_chat_info:
         'Une question posée depuis une page ouvre une nouvelle discussion. La précédente reste dans Discussions.',
-      ask_next: 'Afficher « À demander ensuite »',
-      ask_next_info:
-        'Les questions suivantes suggérées au-dessus du champ de question sont dépliées. Vous pouvez toujours les replier là.',
       history: 'Garder l’historique',
       history_info:
         'Les discussions restent sur ce téléphone pour les rouvrir depuis Discussions. Elles ne sont jamais sauvegardées ni synchronisées.',
@@ -5208,8 +5204,13 @@ const fr = {
     attach_remove: 'Retirer {{name}}',
     attach_problem_title: 'Impossible de joindre ce fichier',
     attach_locked_title: 'Ce PDF est verrouillé',
-    attach_locked:
-      '« {{name}} » demande un mot de passe pour s’ouvrir, l’Assistant ne peut donc pas le lire. Enregistrez une copie sans mot de passe et joignez-la.',
+    pdf_password_message:
+      '« {{name}} » demande un mot de passe. Saisissez-le pour joindre le PDF ; le mot de passe reste sur ce téléphone.',
+    pdf_password_placeholder: 'Mot de passe',
+    pdf_password_wrong: 'Ce mot de passe n’a pas fonctionné. Réessayez.',
+    pdf_password_unlock: 'Déverrouiller',
+    pdf_password_show: 'Afficher le mot de passe',
+    pdf_password_hide: 'Masquer le mot de passe',
     attach_too_large: 'Les PDF peuvent peser jusqu’à {{size}} Mo. Choisissez-en un plus léger.',
     attach_total_too_large:
       'Les fichiers d’un message peuvent peser jusqu’à {{size}} Mo au total. Retirez-en un ou choisissez-en de plus légers.',

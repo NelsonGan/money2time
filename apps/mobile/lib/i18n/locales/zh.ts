@@ -4739,7 +4739,6 @@ const zh = {
     try_asking: '试着问问',
     sign_in_title: '登录以使用助手',
     sign_in: '提问会使用你账户的额度，任何手机都通用。云同步可以保持关闭。',
-    ask_next: '接着问',
     ask_hint: '向助手提出这个问题',
     placeholder: '询问你的钱',
     send: '发送',
@@ -4794,8 +4793,6 @@ const zh = {
         '每个主页面左下角的小按钮，在 iPad 上则是侧边标签栏的最后一项。打开关于当前页面内容的问题。',
       new_chat: '页面提问开启新对话',
       new_chat_info: '从页面提出的问题会开启新对话，之前的对话保留在“对话”中。',
-      ask_next: '显示“接着问”问题',
-      ask_next_info: '问题框上方的建议问题默认展开，你仍可在那里收起。',
       history: '保留对话记录',
       history_info: '对话保存在这部手机上，可从“对话”中再次打开。它们不会被备份或同步。',
       delete_all: '删除所有对话',
@@ -4833,8 +4830,13 @@ const zh = {
     attach_remove: '移除 {{name}}',
     attach_problem_title: '无法添加此文件',
     attach_locked_title: '此 PDF 已加密',
-    attach_locked:
-      '“{{name}}”需要密码才能打开，因此助手无法读取。请另存一份不带密码的副本，再添加该副本。',
+    pdf_password_message:
+      '“{{name}}”需要密码才能打开。输入密码即可附加此 PDF，密码只留在这部手机上。',
+    pdf_password_placeholder: '密码',
+    pdf_password_wrong: '密码不正确，请重试。',
+    pdf_password_unlock: '解锁',
+    pdf_password_show: '显示密码',
+    pdf_password_hide: '隐藏密码',
     attach_too_large: 'PDF 不能超过 {{size}} MB，请选择更小的文件。',
     attach_total_too_large:
       '一条消息中的文件总计不能超过 {{size}} MB，请移除一个或选择更小的文件。',

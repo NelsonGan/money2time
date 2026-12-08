@@ -5047,7 +5047,6 @@ const sv = {
     sign_in_title: 'Logga in för att använda Assistenten',
     sign_in:
       'Dina frågor använder kontots krediter, på alla telefoner. Cloud Sync kan vara avstängt.',
-    ask_next: 'Fråga vidare',
     ask_hint: 'Ställer frågan till assistenten',
     placeholder: 'Fråga om dina pengar',
     send: 'Skicka',
@@ -5102,9 +5101,6 @@ const sv = {
         'En liten knapp nere till vänster på varje huvudsida, eller det sista objektet i sidofältet på iPad. Den öppnar frågor om det sidan visar.',
       new_chat: 'Frågor från en sida startar en ny chatt',
       new_chat_info: 'En fråga från en sida öppnar en ny chatt. Den förra finns kvar i Chattar.',
-      ask_next: 'Visa ”Fråga sedan”',
-      ask_next_info:
-        'Föreslagna nästa frågor ovanför frågefältet är utfällda. Du kan fortfarande fälla ihop dem där.',
       history: 'Spara chatthistorik',
       history_info:
         'Chattar sparas på den här telefonen så att du kan öppna dem igen i Chattar. De säkerhetskopieras eller synkas aldrig.',
@@ -5143,8 +5139,13 @@ const sv = {
     attach_remove: 'Ta bort {{name}}',
     attach_problem_title: 'Filen kan inte bifogas',
     attach_locked_title: 'Den här PDF:en är låst',
-    attach_locked:
-      '”{{name}}” kräver lösenord för att öppnas, så Assistenten kan inte läsa den. Spara en kopia utan lösenord och bifoga den.',
+    pdf_password_message:
+      '”{{name}}” kräver ett lösenord. Ange det för att bifoga PDF:en; lösenordet stannar på den här telefonen.',
+    pdf_password_placeholder: 'Lösenord',
+    pdf_password_wrong: 'Lösenordet fungerade inte. Försök igen.',
+    pdf_password_unlock: 'Lås upp',
+    pdf_password_show: 'Visa lösenord',
+    pdf_password_hide: 'Dölj lösenord',
     attach_too_large: 'PDF:er får vara upp till {{size}} MB. Välj en mindre.',
     attach_total_too_large:
       'Filerna i ett meddelande får tillsammans vara upp till {{size}} MB. Ta bort en eller välj mindre filer.',

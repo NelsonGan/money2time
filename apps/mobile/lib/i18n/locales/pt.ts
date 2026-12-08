@@ -5069,7 +5069,6 @@ const pt = {
     sign_in_title: 'Entre para usar o Assistente',
     sign_in:
       'Suas perguntas usam os créditos da sua conta, em qualquer celular. O Cloud Sync pode ficar desligado.',
-    ask_next: 'Perguntar a seguir',
     ask_hint: 'Faz esta pergunta ao assistente',
     placeholder: 'Pergunte sobre o seu dinheiro',
     send: 'Enviar',
@@ -5125,9 +5124,6 @@ const pt = {
       new_chat: 'Perguntas de uma página abrem uma nova conversa',
       new_chat_info:
         'Uma pergunta feita numa página abre uma nova conversa. A anterior fica em Conversas.',
-      ask_next: 'Mostrar «Perguntar a seguir»',
-      ask_next_info:
-        'As perguntas sugeridas acima da caixa de pergunta ficam abertas. Ainda pode recolhê-las aí.',
       history: 'Guardar histórico',
       history_info:
         'As conversas ficam neste telemóvel para as abrir de novo em Conversas. Nunca são copiadas nem sincronizadas.',
@@ -5167,8 +5163,13 @@ const pt = {
     attach_remove: 'Remover {{name}}',
     attach_problem_title: 'Não é possível anexar este arquivo',
     attach_locked_title: 'Este PDF está bloqueado',
-    attach_locked:
-      '“{{name}}” precisa de senha para abrir, então o Assistente não consegue lê-lo. Salve uma cópia sem senha e anexe essa.',
+    pdf_password_message:
+      '“{{name}}” precisa de senha para abrir. Digite-a para anexar o PDF; a senha fica neste telefone.',
+    pdf_password_placeholder: 'Senha',
+    pdf_password_wrong: 'Essa senha não funcionou. Tente de novo.',
+    pdf_password_unlock: 'Desbloquear',
+    pdf_password_show: 'Mostrar senha',
+    pdf_password_hide: 'Ocultar senha',
     attach_too_large: 'PDFs podem ter até {{size}} MB. Escolha um menor.',
     attach_total_too_large:
       'Os arquivos de uma mensagem podem somar até {{size}} MB. Remova um ou escolha arquivos menores.',

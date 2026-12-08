@@ -4740,7 +4740,6 @@ const zhHant = {
     try_asking: '試著問問',
     sign_in_title: '登入以使用助理',
     sign_in: '提問會使用你帳戶的額度，任何手機都通用。雲端同步可以保持關閉。',
-    ask_next: '接著問',
     ask_hint: '向助理提出這個問題',
     placeholder: '詢問你的錢',
     send: '傳送',
@@ -4795,8 +4794,6 @@ const zhHant = {
         '每個主頁面左下角的小按鈕，在 iPad 上則是側邊分頁列的最後一項。開啟關於目前頁面內容的問題。',
       new_chat: '頁面提問開啟新對話',
       new_chat_info: '從頁面提出的問題會開啟新對話，之前的對話保留在「對話」中。',
-      ask_next: '顯示「接著問」問題',
-      ask_next_info: '問題框上方的建議問題預設展開，你仍可在那裡收合。',
       history: '保留對話紀錄',
       history_info: '對話儲存在這支手機上，可從「對話」中再次開啟。它們不會被備份或同步。',
       delete_all: '刪除所有對話',
@@ -4834,8 +4831,13 @@ const zhHant = {
     attach_remove: '移除 {{name}}',
     attach_problem_title: '無法加入此檔案',
     attach_locked_title: '此 PDF 已加密',
-    attach_locked:
-      '「{{name}}」需要密碼才能開啟，因此助理無法讀取。請另存一份沒有密碼的副本，再加入該副本。',
+    pdf_password_message:
+      '「{{name}}」需要密碼才能開啟。輸入密碼即可附加此 PDF，密碼只留在這支手機上。',
+    pdf_password_placeholder: '密碼',
+    pdf_password_wrong: '密碼不正確，請再試一次。',
+    pdf_password_unlock: '解鎖',
+    pdf_password_show: '顯示密碼',
+    pdf_password_hide: '隱藏密碼',
     attach_too_large: 'PDF 不能超過 {{size}} MB，請選擇較小的檔案。',
     attach_total_too_large:
       '一則訊息中的檔案合計不能超過 {{size}} MB，請移除一個或選擇較小的檔案。',

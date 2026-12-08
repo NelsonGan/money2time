@@ -45,7 +45,7 @@ export type AssistantTurn = ThreadTurn;
 
 export interface AskOptions {
   /** How the question was asked, for analytics. */
-  via: 'typed' | 'suggestion' | 'followup' | 'context';
+  via: 'typed' | 'suggestion' | 'context';
   /** The page it was asked from, quoted above the question. */
   quote?: AssistantQuote;
   /** Photos and PDFs attached to it (temporary copies; kept with the chat once asked). */
@@ -299,7 +299,6 @@ export function useAssistantChat(
           chart_types: charts
             .map((part) => (part.kind === 'chart' ? part.spec.type : ''))
             .join(','),
-          followups: answer.followups.length,
           empty: answer.parts.length === 0,
           ms: Date.now() - started,
           credits_left: result.credits?.remaining ?? null,

@@ -5080,7 +5080,6 @@ const ms = {
     sign_in_title: 'Log masuk untuk guna Pembantu',
     sign_in:
       'Soalan anda guna kredit akaun anda, di mana-mana telefon. Cloud Sync boleh kekal mati.',
-    ask_next: 'Tanya seterusnya',
     ask_hint: 'Tanya pembantu soalan ini',
     placeholder: 'Tanya tentang wang anda',
     send: 'Hantar',
@@ -5136,9 +5135,6 @@ const ms = {
       new_chat: 'Soalan halaman mula sembang baharu',
       new_chat_info:
         'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
-      ask_next: 'Tunjukkan soalan Tanya seterusnya',
-      ask_next_info:
-        'Cadangan soalan seterusnya di atas kotak soalan dibuka. Anda masih boleh melipatnya di sana.',
       history: 'Simpan sejarah sembang',
       history_info:
         'Sembang disimpan pada telefon ini supaya anda boleh membukanya semula dari Sembang. Ia tidak pernah disandarkan atau disegerakkan.',
@@ -5178,8 +5174,13 @@ const ms = {
     attach_remove: 'Buang {{name}}',
     attach_problem_title: 'Fail ini tidak dapat dilampirkan',
     attach_locked_title: 'PDF ini berkunci',
-    attach_locked:
-      '“{{name}}” memerlukan kata laluan untuk dibuka, jadi Pembantu tidak dapat membacanya. Simpan salinan tanpa kata laluan dan lampirkan salinan itu.',
+    pdf_password_message:
+      '“{{name}}” memerlukan kata laluan untuk dibuka. Masukkannya untuk melampirkan PDF; kata laluan kekal di telefon ini.',
+    pdf_password_placeholder: 'Kata laluan',
+    pdf_password_wrong: 'Kata laluan itu tidak berjaya. Cuba lagi.',
+    pdf_password_unlock: 'Buka kunci',
+    pdf_password_show: 'Tunjukkan kata laluan',
+    pdf_password_hide: 'Sembunyikan kata laluan',
     attach_too_large: 'PDF boleh sehingga {{size}} MB. Pilih yang lebih kecil.',
     attach_total_too_large:
       'Jumlah fail dalam satu mesej boleh sehingga {{size}} MB. Buang satu atau pilih yang lebih kecil.',

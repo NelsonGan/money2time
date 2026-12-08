@@ -5019,7 +5019,6 @@ const vi = {
     sign_in_title: 'Đăng nhập để dùng Trợ lý',
     sign_in:
       'Câu hỏi dùng tín dụng của tài khoản bạn, trên mọi điện thoại. Có thể để tắt Cloud Sync.',
-    ask_next: 'Hỏi tiếp',
     ask_hint: 'Hỏi trợ lý câu này',
     placeholder: 'Hỏi về tiền của bạn',
     send: 'Gửi',
@@ -5075,9 +5074,6 @@ const vi = {
       new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
       new_chat_info:
         'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
-      ask_next: 'Hiện câu hỏi Hỏi tiếp',
-      ask_next_info:
-        'Các câu hỏi gợi ý phía trên ô câu hỏi được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
       history: 'Lưu lịch sử trò chuyện',
       history_info:
         'Cuộc trò chuyện được lưu trên điện thoại này để mở lại từ mục Cuộc trò chuyện. Không bao giờ được sao lưu hay đồng bộ.',
@@ -5116,8 +5112,13 @@ const vi = {
     attach_remove: 'Xóa {{name}}',
     attach_problem_title: 'Không thể đính kèm tệp này',
     attach_locked_title: 'PDF này bị khóa',
-    attach_locked:
-      '“{{name}}” cần mật khẩu để mở nên Trợ lý không đọc được. Hãy lưu một bản không có mật khẩu rồi đính kèm bản đó.',
+    pdf_password_message:
+      '“{{name}}” cần mật khẩu để mở. Nhập mật khẩu để đính kèm PDF; mật khẩu chỉ ở trên điện thoại này.',
+    pdf_password_placeholder: 'Mật khẩu',
+    pdf_password_wrong: 'Mật khẩu không đúng. Hãy thử lại.',
+    pdf_password_unlock: 'Mở khóa',
+    pdf_password_show: 'Hiện mật khẩu',
+    pdf_password_hide: 'Ẩn mật khẩu',
     attach_too_large: 'PDF tối đa {{size}} MB. Hãy chọn tệp nhỏ hơn.',
     attach_total_too_large:
       'Tổng các tệp trong một tin nhắn tối đa {{size}} MB. Hãy bỏ bớt một tệp hoặc chọn tệp nhỏ hơn.',

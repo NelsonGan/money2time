@@ -14,11 +14,14 @@ module.exports = {
     '\\.(png|jpg|jpeg|gif|webp|svg)$': '<rootDir>/__tests__/__mocks__/imageAsset.ts',
     '^~/(.*)$': '<rootDir>/$1',
   },
-  // @noble/* (the Web Dashboard's crypto) and supercluster with its kdbush
-  // (the spending map's clustering) ship ES modules only; compile them like
+  // @noble/* (the Web Dashboard's crypto), supercluster with its kdbush
+  // (the spending map's clustering) and marked (the Assistant's Markdown)
+  // ship ES modules only; compile them like
   // the app's own sources. The leading `(?!\.pnpm/)` lets pnpm's virtual store
   // paths fall through to the nested `node_modules/<pkg>` segment.
-  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/))'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!\\.pnpm/)(?!(@noble/|supercluster/|kdbush/|marked/))',
+  ],
   transform: {
     '^.+\\.[tj]sx?$': [
       'ts-jest',

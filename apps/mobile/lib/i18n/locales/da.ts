@@ -5051,7 +5051,6 @@ const da = {
     sign_in_title: 'Log ind for at bruge Assistent',
     sign_in:
       'Dine spørgsmål bruger din kontos kreditter på alle telefoner. Cloud Sync kan forblive slået fra.',
-    ask_next: 'Spørg videre',
     ask_hint: 'Stiller assistenten dette spørgsmål',
     placeholder: 'Spørg om dine penge',
     send: 'Send',
@@ -5106,9 +5105,6 @@ const da = {
         'En lille knap nederst til venstre på hver hovedside, eller det sidste punkt i sidebjælken på iPad. Den åbner spørgsmål om det, siden viser.',
       new_chat: 'Spørgsmål fra en side starter en ny chat',
       new_chat_info: 'Et spørgsmål fra en side åbner en ny chat. Den forrige bliver i Chats.',
-      ask_next: 'Vis »Spørg derefter«',
-      ask_next_info:
-        'Foreslåede næste spørgsmål over spørgsmålsfeltet er foldet ud. Du kan stadig folde dem sammen der.',
       history: 'Gem chathistorik',
       history_info:
         'Chats gemmes på denne telefon, så du kan åbne dem igen fra Chats. De sikkerhedskopieres eller synkroniseres aldrig.',
@@ -5147,8 +5143,13 @@ const da = {
     attach_remove: 'Fjern {{name}}',
     attach_problem_title: 'Filen kan ikke vedhæftes',
     attach_locked_title: 'Denne PDF er låst',
-    attach_locked:
-      '“{{name}}” kræver en adgangskode, så Assistenten kan ikke læse den. Gem en kopi uden adgangskode, og vedhæft den.',
+    pdf_password_message:
+      '“{{name}}” kræver en adgangskode. Indtast den for at vedhæfte PDF’en; adgangskoden bliver på denne telefon.',
+    pdf_password_placeholder: 'Adgangskode',
+    pdf_password_wrong: 'Adgangskoden virkede ikke. Prøv igen.',
+    pdf_password_unlock: 'Lås op',
+    pdf_password_show: 'Vis adgangskode',
+    pdf_password_hide: 'Skjul adgangskode',
     attach_too_large: 'PDF’er må højst fylde {{size}} MB. Vælg en mindre.',
     attach_total_too_large:
       'Filerne i én besked må højst fylde {{size}} MB tilsammen. Fjern en, eller vælg mindre filer.',

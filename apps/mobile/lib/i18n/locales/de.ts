@@ -5114,7 +5114,6 @@ const de = {
     sign_in_title: 'Melde dich an, um den Assistenten zu nutzen',
     sign_in:
       'Deine Fragen nutzen die Credits deines Kontos, auf jedem Handy. Cloud Sync kann aus bleiben.',
-    ask_next: 'Als Nächstes fragen',
     ask_hint: 'Stellt dem Assistenten diese Frage',
     placeholder: 'Frag zu deinem Geld',
     send: 'Senden',
@@ -5170,9 +5169,6 @@ const de = {
       new_chat: 'Fragen von Seiten starten einen neuen Chat',
       new_chat_info:
         'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
-      ask_next: '„Als Nächstes fragen“ anzeigen',
-      ask_next_info:
-        'Vorgeschlagene nächste Fragen über dem Fragefeld sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',
       history: 'Chatverlauf behalten',
       history_info:
         'Chats bleiben auf diesem Handy, damit du sie unter Chats wieder öffnen kannst. Sie werden nie gesichert oder synchronisiert.',
@@ -5213,8 +5209,13 @@ const de = {
     attach_remove: '{{name}} entfernen',
     attach_problem_title: 'Datei kann nicht angehängt werden',
     attach_locked_title: 'Dieses PDF ist gesperrt',
-    attach_locked:
-      '„{{name}}“ lässt sich nur mit Passwort öffnen, daher kann der Assistent es nicht lesen. Speichere eine Kopie ohne Passwort und hänge diese an.',
+    pdf_password_message:
+      '„{{name}}“ braucht ein Passwort. Gib es ein, um das PDF anzuhängen; das Passwort bleibt auf diesem Handy.',
+    pdf_password_placeholder: 'Passwort',
+    pdf_password_wrong: 'Das Passwort hat nicht funktioniert. Versuch es noch einmal.',
+    pdf_password_unlock: 'Entsperren',
+    pdf_password_show: 'Passwort anzeigen',
+    pdf_password_hide: 'Passwort ausblenden',
     attach_too_large: 'PDFs dürfen bis zu {{size}} MB groß sein. Wähle ein kleineres.',
     attach_total_too_large:
       'Die Dateien einer Nachricht dürfen zusammen bis zu {{size}} MB groß sein. Entferne eine oder wähle kleinere.',

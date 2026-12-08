@@ -14,6 +14,7 @@ import {
   MAX_PDF_BYTES,
   pdfProblem,
 } from './attachmentRules';
+import { unlockPdf } from './pdfUnlock';
 
 /** Picking photos and PDFs for a question (the rules are in attachmentRules.ts). */
 
@@ -23,7 +24,14 @@ export type PickAttachmentsResult =
   | { status: 'picked'; attachments: ChatAttachment[] }
   | { status: 'cancelled' }
   | { status: 'denied' }
-  | { status: 'problem'; problem: AttachmentProblem; name: string };
+  | { status: 'problem'; problem: AttachmentProblem; name: string }
+  /** A PDF that needs its password: ask for it, then `unlockPdf(uri, password)`. */
+  | { status: 'locked'; name: string; uri: string };
+
+/** The attachment for a PDF that opens: picked as is, or an unlocked copy. */
+export function pdfAttachment(name: string, uri: string, size: number): ChatAttachment {
+  return { id: newId(), kind: 'pdf', name, mime: 'application/pdf', uri, size };
+}
 
 // ── Picking ──────────────────────────────────────────────────────────────────
 
@@ -112,20 +120,17 @@ async function pickFile(): Promise<PickAttachmentsResult> {
     const size = asset.size ?? file.size ?? 0;
     if (size > MAX_PDF_BYTES) return { status: 'problem', problem: 'too_large', name };
     const problem = pdfProblem(await file.bytes());
+    if (problem === 'locked') {
+      // Locked only against changes, it opens with no password: no need to ask.
+      const open = await unlockPdf(asset.uri, '');
+      if (open.status === 'unlocked') {
+        return { status: 'picked', attachments: [pdfAttachment(name, open.uri, open.size)] };
+      }
+      if (open.status === 'problem') return { status: 'problem', problem: open.problem, name };
+      return { status: 'locked', name, uri: asset.uri };
+    }
     if (problem) return { status: 'problem', problem, name };
-    return {
-      status: 'picked',
-      attachments: [
-        {
-          id: newId(),
-          kind: 'pdf',
-          name,
-          mime: 'application/pdf',
-          uri: asset.uri,
-          size,
-        },
-      ],
-    };
+    return { status: 'picked', attachments: [pdfAttachment(name, asset.uri, size)] };
   } catch {
     return { status: 'problem', problem: 'unreadable', name };
   }

@@ -1,14 +1,32 @@
-import { ChartColumn, type LucideIcon, PiggyBank, Repeat, Wallet } from 'lucide-react-native';
-import type { ReactNode } from 'react';
-import { Text as RNText, type TextStyle, View } from 'react-native';
+import {
+  ChartColumn,
+  type LucideIcon,
+  PiggyBank,
+  Repeat,
+  Square,
+  SquareCheck,
+  Wallet,
+} from 'lucide-react-native';
+import { type ReactNode, useMemo } from 'react';
+import {
+  Linking,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text as RNText,
+  type TextStyle,
+  View,
+} from 'react-native';
 
 import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { TransactionWithRelations } from '~/types';
+import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
+import { inlineText, type MdBlock, type MdInline, parseMarkdown } from '../answer/markdown';
 import {
   type ChartSpec,
   datasetNumbers,
@@ -35,96 +53,322 @@ export interface AnswerActions {
   onOpenRecurringRule: (ruleId: string) => void;
 }
 
+/** How answer text is drawn: the theme's colours and the figure styles. */
+interface MdStyle {
+  colors: ReturnType<typeof useThemeColors>;
+  symbol: string;
+  /** Amounts, percentages and `**bold**` in this line. */
+  emphasis: TextStyle;
+}
+
+const CODE_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
 /**
- * A line of an answer, with its figures standing out: `**bold**` the model marked,
- * and every amount and percentage, drawn in `emphasis` over the line's words.
+ * A line's inline Markdown, with its figures standing out: `**bold**` the
+ * model marked, and every amount and percentage, drawn in `emphasis` over the
+ * line's words. Plain RN text inherits the line's size; the app's Text would
+ * reset it to body.
  */
-function Rich({ text, symbol, emphasis }: { text: string; symbol: string; emphasis: TextStyle }) {
-  const pieces = text
-    .split(/(\*\*[^*]+\*\*)/g)
-    .filter(Boolean)
-    .flatMap((piece) =>
-      piece.startsWith('**') && piece.endsWith('**') && piece.length > 4
-        ? [{ text: piece.slice(2, -2), figure: true }]
-        : splitFigures(piece.replace(/\*\*/g, ''), symbol),
-    );
+function Inline({ nodes, style }: { nodes: MdInline[]; style: MdStyle }) {
   return (
     <>
-      {pieces.map((piece, i) =>
-        piece.figure ? (
-          // Plain RN text inherits the line's size; the app's Text would reset it to body.
-          <RNText key={i} style={emphasis}>
-            {piece.text}
-          </RNText>
-        ) : (
-          piece.text
-        ),
-      )}
+      {nodes.map((node, i) => {
+        switch (node.kind) {
+          case 'text':
+            return splitFigures(node.text, style.symbol).map((piece, j) =>
+              piece.figure ? (
+                <RNText key={`${i}.${j}`} style={style.emphasis}>
+                  {piece.text}
+                </RNText>
+              ) : (
+                piece.text
+              ),
+            );
+          case 'strong':
+            return (
+              <RNText key={i} style={style.emphasis}>
+                {inlineText(node.children)}
+              </RNText>
+            );
+          case 'em':
+            return (
+              <RNText key={i} style={{ fontStyle: 'italic' }}>
+                <Inline nodes={node.children} style={style} />
+              </RNText>
+            );
+          case 'del':
+            return (
+              <RNText key={i} style={{ textDecorationLine: 'line-through' }}>
+                <Inline nodes={node.children} style={style} />
+              </RNText>
+            );
+          case 'code':
+            return (
+              <RNText
+                key={i}
+                style={{
+                  fontFamily: CODE_FONT,
+                  fontSize: 14,
+                  color: style.colors.text,
+                  backgroundColor: withColorAlpha(style.colors.text, 0.06),
+                }}
+              >
+                {node.text}
+              </RNText>
+            );
+          case 'link':
+            return (
+              <RNText
+                key={i}
+                accessibilityRole="link"
+                onPress={() => void Linking.openURL(node.href).catch(() => undefined)}
+                style={{ color: style.colors.primary, textDecorationLine: 'underline' }}
+              >
+                <Inline nodes={node.children} style={style} />
+              </RNText>
+            );
+          default:
+            return '\n';
+        }
+      })}
     </>
   );
 }
 
-function Prose({ text, headline, symbol }: { text: string; headline: boolean; symbol: string }) {
-  const colors = useThemeColors();
-  const noteFigure: TextStyle = {
-    color: colors.text,
-    fontFamily: FONT.semibold,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
-  };
-  const lines = text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
+/**
+ * A table the model wrote, like a data table: numbers right-aligned, one line
+ * per cell, scrolling sideways when wider than the screen. Laid out column by
+ * column, so every cell of a column shares its width.
+ */
+function MdTable({ block, style }: { block: Extract<MdBlock, { kind: 'table' }>; style: MdStyle }) {
+  const { colors } = style;
+  const last = block.rows.length - 1;
   return (
-    <View className="gap-1.5" {...REPLAY_PRIVATE}>
-      {lines.map((line, index) => {
-        const bullet = line.match(/^[-*•]\s+(.*)$/);
-        if (bullet) {
-          return (
-            <View key={index} className="flex-row gap-2 pr-1">
-              <Text variant="body" style={{ color: colors.primary }}>
-                •
-              </Text>
-              <Text variant="body" className="min-w-0 flex-1" style={{ color: colors.textSoft }}>
-                <Rich text={bullet[1]} symbol={symbol} emphasis={noteFigure} />
-              </Text>
-            </View>
-          );
-        }
-        // A heading's marks, and a headline bolded whole (only its figure stands out).
-        let heading = line.replace(/^#+\s*/, '');
-        if (headline && index === 0 && /^\*\*[^*]+\*\*[.!?]?$/.test(heading))
-          heading = heading.replace(/\*\*/g, '');
-        if (headline && index === 0) {
-          return (
-            <View key={index} className="pb-0.5">
-              <Text
-                variant="friendly"
-                style={{ fontFamily: FONT.semibold, fontWeight: '600', color: colors.text }}
-              >
-                <Rich
-                  text={heading}
-                  symbol={symbol}
-                  emphasis={{
-                    color: colors.primary,
-                    fontFamily: FONT.bold,
-                    fontWeight: '700',
-                    fontVariant: ['tabular-nums'],
+    <View className="overflow-hidden rounded-3xl border border-border/45 bg-card py-3">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16 }}
+      >
+        <View className="flex-1 flex-row">
+          {block.header.map((header, c) => {
+            const align = columnAlign(block, c);
+            // The gap sits inside the cells, so the row lines run unbroken.
+            const pad = c < block.header.length - 1 ? 16 : 0;
+            return (
+              <View key={c} style={{ flexGrow: c === 0 ? 1.4 : 1 }}>
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className="border-b border-border/40 pb-1.5"
+                  style={{
+                    color: colors.textMuted,
+                    fontFamily: FONT.semibold,
+                    textAlign: align,
+                    paddingRight: pad,
                   }}
-                />
-              </Text>
-            </View>
-          );
-        }
-        return (
-          <Text key={index} variant="body" style={{ color: colors.textSoft }}>
-            <Rich text={heading} symbol={symbol} emphasis={noteFigure} />
-          </Text>
-        );
-      })}
+                >
+                  {inlineText(header) || ' '}
+                </Text>
+                {block.rows.map((row, r) => (
+                  <Text
+                    key={r}
+                    variant="caption"
+                    numberOfLines={1}
+                    className="py-1.5"
+                    style={{
+                      color: colors.text,
+                      textAlign: align,
+                      paddingRight: pad,
+                      borderBottomWidth: r < last ? StyleSheet.hairlineWidth : 0,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    {row[c]?.length ? <Inline nodes={row[c]} style={style} /> : ' '}
+                  </Text>
+                ))}
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
     </View>
   );
+}
+
+/** A column's stated alignment, else right when every cell is a figure. */
+function columnAlign(
+  block: Extract<MdBlock, { kind: 'table' }>,
+  column: number,
+): 'left' | 'center' | 'right' {
+  const stated = block.align[column];
+  if (stated) return stated;
+  const cells = block.rows.map((row) => inlineText(row[column] ?? []).trim()).filter(Boolean);
+  return cells.length && cells.every((cell) => FIGURE_CELL.test(cell)) ? 'right' : 'left';
+}
+
+/** A cell that is one figure: an amount, a percentage, hours or a count. */
+const FIGURE_CELL = /^[+−-]?[^\d\s]{0,3}\s?[\d.,]+\s?(?:%|[kKM]|h|hrs?|hours?)?$/;
+
+function MdBlocks({ blocks, style }: { blocks: MdBlock[]; style: MdStyle }) {
+  return (
+    <>
+      {blocks.map((block, i) => (
+        <MdBlockView key={i} block={block} style={style} />
+      ))}
+    </>
+  );
+}
+
+function MdBlockView({ block, style }: { block: MdBlock; style: MdStyle }) {
+  const { colors } = style;
+  switch (block.kind) {
+    case 'paragraph':
+      return (
+        <Text variant="body" style={{ color: colors.textSoft }}>
+          <Inline nodes={block.inline} style={style} />
+        </Text>
+      );
+    case 'heading':
+      return (
+        <Text
+          variant={block.level <= 2 ? 'friendly' : 'body'}
+          className="pt-1"
+          style={{ color: colors.text, fontFamily: FONT.semibold, fontWeight: '600' }}
+          accessibilityRole="header"
+        >
+          <Inline nodes={block.inline} style={style} />
+        </Text>
+      );
+    case 'list':
+      return (
+        <View className="gap-1.5">
+          {block.items.map((item, i) => (
+            <View key={i} className="flex-row gap-2 pr-1">
+              {item.checked !== null ? (
+                <View className="pt-1">
+                  {item.checked ? (
+                    <SquareCheck size={17} color={colors.primary} />
+                  ) : (
+                    <Square size={17} color={colors.textMuted} />
+                  )}
+                </View>
+              ) : (
+                <Text
+                  variant="body"
+                  style={{
+                    color: colors.primary,
+                    minWidth: block.ordered ? 20 : undefined,
+                    fontVariant: ['tabular-nums'],
+                  }}
+                >
+                  {block.ordered ? `${block.start + i}.` : '•'}
+                </Text>
+              )}
+              <View className="min-w-0 flex-1 gap-1">
+                <MdBlocks blocks={item.blocks} style={style} />
+              </View>
+            </View>
+          ))}
+        </View>
+      );
+    case 'table':
+      return <MdTable block={block} style={style} />;
+    case 'quote':
+      return (
+        <View
+          className="gap-1.5 py-0.5 pl-3"
+          style={{ borderLeftWidth: 3, borderLeftColor: withColorAlpha(colors.primary, 0.45) }}
+        >
+          <MdBlocks blocks={block.blocks} style={style} />
+        </View>
+      );
+    case 'code':
+      return (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="rounded-2xl"
+          style={{ backgroundColor: withColorAlpha(colors.text, 0.05) }}
+          contentContainerStyle={{ padding: 12 }}
+        >
+          <RNText
+            style={{ fontFamily: CODE_FONT, fontSize: 13, lineHeight: 19, color: colors.text }}
+          >
+            {block.text}
+          </RNText>
+        </ScrollView>
+      );
+    default:
+      return (
+        <View
+          className="my-1"
+          style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }}
+        />
+      );
+  }
+}
+
+/**
+ * An answer's prose, as Markdown. The first line of the answer is its
+ * headline: larger, with its key figure in the theme colour.
+ */
+function Prose({ text, headline, symbol }: { text: string; headline: boolean; symbol: string }) {
+  const colors = useThemeColors();
+  const blocks = useMemo(() => parseMarkdown(text), [text]);
+  const style: MdStyle = {
+    colors,
+    symbol,
+    emphasis: {
+      color: colors.text,
+      fontFamily: FONT.semibold,
+      fontWeight: '600',
+      fontVariant: ['tabular-nums'],
+    },
+  };
+  const first = blocks[0];
+  const lead =
+    headline && first && (first.kind === 'paragraph' || first.kind === 'heading')
+      ? first.inline
+      : null;
+  return (
+    // Drawn afresh on a theme change: Android drops a nested text's strike
+    // and underline when only its colours change.
+    <View key={colors.text} className="gap-1.5" {...REPLAY_PRIVATE}>
+      {lead ? (
+        <View className="pb-0.5">
+          <Text
+            variant="friendly"
+            style={{ fontFamily: FONT.semibold, fontWeight: '600', color: colors.text }}
+          >
+            <Inline
+              nodes={unboldWhole(lead)}
+              style={{
+                ...style,
+                emphasis: {
+                  color: colors.primary,
+                  fontFamily: FONT.bold,
+                  fontWeight: '700',
+                  fontVariant: ['tabular-nums'],
+                },
+              }}
+            />
+          </Text>
+        </View>
+      ) : null}
+      <MdBlocks blocks={lead ? blocks.slice(1) : blocks} style={style} />
+    </View>
+  );
+}
+
+/** A headline bolded whole: only its figure stands out, not every word. */
+function unboldWhole(nodes: MdInline[]): MdInline[] {
+  const [only, rest] = nodes;
+  const tail = nodes.length === 2 && rest.kind === 'text' && /^[.!?]$/.test(rest.text.trim());
+  if (only?.kind === 'strong' && (nodes.length === 1 || tail)) {
+    return [...only.children, ...nodes.slice(1)];
+  }
+  return nodes;
 }
 
 /** Where a chart's data lives in the app: the footer's label and icon. */

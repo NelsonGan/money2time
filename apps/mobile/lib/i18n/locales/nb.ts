@@ -5045,7 +5045,6 @@ const nb = {
     sign_in_title: 'Logg inn for å bruke Assistent',
     sign_in:
       'Spørsmålene dine bruker kontoens kreditter, på alle telefoner. Cloud Sync kan være av.',
-    ask_next: 'Spør videre',
     ask_hint: 'Stiller assistenten dette spørsmålet',
     placeholder: 'Spør om pengene dine',
     send: 'Send',
@@ -5101,9 +5100,6 @@ const nb = {
       new_chat: 'Spørsmål fra en side starter en ny chat',
       new_chat_info:
         'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
-      ask_next: 'Vis «Spør deretter»',
-      ask_next_info:
-        'Foreslåtte neste spørsmål over spørsmålsfeltet er åpne. Du kan fortsatt brette dem sammen der.',
       history: 'Behold chatthistorikk',
       history_info:
         'Chatter lagres på denne telefonen så du kan åpne dem igjen fra Chatter. De sikkerhetskopieres eller synkroniseres aldri.',
@@ -5142,8 +5138,13 @@ const nb = {
     attach_remove: 'Fjern {{name}}',
     attach_problem_title: 'Filen kan ikke legges ved',
     attach_locked_title: 'Denne PDF-en er låst',
-    attach_locked:
-      '«{{name}}» krever passord for å åpnes, så Assistenten kan ikke lese den. Lagre en kopi uten passord og legg ved den.',
+    pdf_password_message:
+      '«{{name}}» krever passord. Skriv det inn for å legge ved PDF-en; passordet blir på denne telefonen.',
+    pdf_password_placeholder: 'Passord',
+    pdf_password_wrong: 'Passordet fungerte ikke. Prøv igjen.',
+    pdf_password_unlock: 'Lås opp',
+    pdf_password_show: 'Vis passord',
+    pdf_password_hide: 'Skjul passord',
     attach_too_large: 'PDF-er kan være opptil {{size}} MB. Velg en mindre.',
     attach_total_too_large:
       'Filene i én melding kan til sammen være opptil {{size}} MB. Fjern en, eller velg mindre filer.',
