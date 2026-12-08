@@ -5144,7 +5144,7 @@ const de = {
         'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
       ask_next: '„Als Nächstes fragen“ anzeigen',
       ask_next_info:
-        'Vorgeschlagene nächste Fragen unter der letzten Antwort sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',
+        'Vorgeschlagene nächste Fragen über dem Fragefeld sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',
       history: 'Chatverlauf behalten',
       history_info:
         'Chats bleiben auf diesem Handy, damit du sie unter Chats wieder öffnen kannst. Sie werden nie gesichert oder synchronisiert.',

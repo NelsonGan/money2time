@@ -5140,7 +5140,7 @@ const fr = {
         'Une question posée depuis une page ouvre une nouvelle discussion. La précédente reste dans Discussions.',
       ask_next: 'Afficher « À demander ensuite »',
       ask_next_info:
-        'Les questions suivantes suggérées sous la dernière réponse sont dépliées. Vous pouvez toujours les replier là.',
+        'Les questions suivantes suggérées au-dessus du champ de question sont dépliées. Vous pouvez toujours les replier là.',
       history: 'Garder l’historique',
       history_info:
         'Les discussions restent sur ce téléphone pour les rouvrir depuis Discussions. Elles ne sont jamais sauvegardées ni synchronisées.',

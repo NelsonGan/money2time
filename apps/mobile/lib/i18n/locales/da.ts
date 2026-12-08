@@ -5079,7 +5079,7 @@ const da = {
       new_chat_info: 'Et spørgsmål fra en side åbner en ny chat. Den forrige bliver i Chats.',
       ask_next: 'Vis »Spørg derefter«',
       ask_next_info:
-        'Foreslåede næste spørgsmål under det seneste svar er foldet ud. Du kan stadig folde dem sammen der.',
+        'Foreslåede næste spørgsmål over spørgsmålsfeltet er foldet ud. Du kan stadig folde dem sammen der.',
       history: 'Gem chathistorik',
       history_info:
         'Chats gemmes på denne telefon, så du kan åbne dem igen fra Chats. De sikkerhedskopieres eller synkroniseres aldrig.',

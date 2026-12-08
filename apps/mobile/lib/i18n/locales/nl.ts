@@ -5113,7 +5113,7 @@ const nl = {
       new_chat_info: 'Een vraag vanaf een pagina opent een nieuwe chat. De vorige blijft in Chats.',
       ask_next: 'Vragen bij ‘Hierna vragen’ tonen',
       ask_next_info:
-        'Voorgestelde vervolgvragen onder het laatste antwoord staan open. Je kunt ze daar nog inklappen.',
+        'Voorgestelde vervolgvragen boven het vraagveld staan open. Je kunt ze daar nog inklappen.',
       history: 'Chatgeschiedenis bewaren',
       history_info:
         'Chats blijven op deze telefoon zodat je ze via Chats opnieuw kunt openen. Ze worden nooit geback-upt of gesynchroniseerd.',

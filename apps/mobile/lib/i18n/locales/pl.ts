@@ -5086,7 +5086,7 @@ const pl = {
       new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
       ask_next: 'Pokazuj „Zapytaj dalej”',
       ask_next_info:
-        'Sugerowane kolejne pytania pod ostatnią odpowiedzią są rozwinięte. Nadal możesz je tam zwinąć.',
+        'Sugerowane kolejne pytania nad polem pytania są rozwinięte. Nadal możesz je tam zwinąć.',
       history: 'Zachowuj historię czatów',
       history_info:
         'Czaty zostają na tym telefonie, by można je było ponownie otworzyć z Czatów. Nigdy nie są kopiowane ani synchronizowane.',

@@ -16,6 +16,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Keyboard,
+  type LayoutChangeEvent,
   Pressable,
   ScrollView,
   type ScrollViewInstance,
@@ -261,8 +262,10 @@ function WorkingLine({ label }: { label: string }) {
 }
 
 /**
- * What to ask next, under the latest answer: soft pills, as on the pages'
- * question card, under a header that folds them away (and says how many).
+ * What to ask next after the latest answer, docked on the question box: soft
+ * pills, as on the pages' question card, over a small tab that folds them
+ * away (and says how many). Folding only shrinks the dock, so it never leaves
+ * a hole in the chat.
  */
 function FollowUps({
   followups,
@@ -276,21 +279,13 @@ function FollowUps({
   onAsk: (question: string) => void;
 }) {
   const colors = useThemeColors();
-  const Chevron = open ? ChevronUp : ChevronDown;
+  const Chevron = open ? ChevronDown : ChevronUp;
   return (
-    <View className="items-start gap-2 pt-2">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={onToggle}
-        hitSlop={10}
-        className="flex-row items-center gap-1 px-0.5 active:opacity-60"
-      >
-        <Text variant="caption" tone="muted">
-          {`${I18n.t('assistant.ask_next')} · ${followups.length}`}
-        </Text>
-        <Chevron size={14} color={colors.textMuted} />
-      </Pressable>
+    <Animated.View
+      entering={FadeIn.duration(200)}
+      exiting={FadeOut.duration(120)}
+      className="items-start gap-2 pb-2"
+    >
       {open ? (
         <Animated.View
           entering={FadeInDown.duration(180)}
@@ -306,7 +301,20 @@ function FollowUps({
           ))}
         </Animated.View>
       ) : null}
-    </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        hitSlop={8}
+        className="flex-row items-center gap-1 rounded-full py-1.5 pl-3 pr-2.5 active:opacity-60"
+        style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
+      >
+        <Text variant="caption" tone="muted">
+          {`${I18n.t('assistant.ask_next')} · ${followups.length}`}
+        </Text>
+        <Chevron size={14} color={colors.textMuted} />
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -425,9 +433,6 @@ const TurnView = React.memo(function Turn({
   symbol,
   credits,
   actions,
-  followupsOpen,
-  onToggleFollowups,
-  onAsk,
   onRetry,
   onNewChat,
   onUpgrade,
@@ -440,9 +445,6 @@ const TurnView = React.memo(function Turn({
   symbol: string;
   credits: CreditsState | null;
   actions: React.ComponentProps<typeof AnswerView>['actions'];
-  followupsOpen: boolean;
-  onToggleFollowups: () => void;
-  onAsk: (question: string, via: 'followup') => void;
   onRetry: (turnId: string) => void;
   onNewChat: () => void;
   onUpgrade: () => void;
@@ -477,14 +479,6 @@ const TurnView = React.memo(function Turn({
             </Text>
           )}
           <AnswerActions answer={turn.answer} />
-          {last && turn.answer.followups.length ? (
-            <FollowUps
-              followups={turn.answer.followups}
-              open={followupsOpen}
-              onToggle={onToggleFollowups}
-              onAsk={(question) => onAsk(question, 'followup')}
-            />
-          ) : null}
         </Animated.View>
       ) : null}
       {turn.status === 'error' ? (
@@ -635,6 +629,19 @@ export function AssistantScreen({
     setAssistantPref('followupsOpen', !followupsOpen);
   }, [followupsOpen]);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  // Ask next unfolding or folding on the question box changes the chat's
+  // height: when the chat sat at its end, it stays at its end.
+  const scrollY = useRef(0);
+  const viewportHeight = useRef(0);
+  const contentHeight = useRef(0);
+  const onChatLayout = useCallback((event: LayoutChangeEvent) => {
+    const height = event.nativeEvent.layout.height;
+    const atEnd = scrollY.current >= contentHeight.current - viewportHeight.current - 24;
+    viewportHeight.current = height;
+    if (atEnd && contentHeight.current > height) {
+      scrollRef.current?.scrollToEnd({ animated: false });
+    }
+  }, []);
   const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
   const askedInitial = useRef<string | null>(null);
   const contextLine = [context?.label ?? context?.subject, context?.period]
@@ -794,6 +801,14 @@ export function AssistantScreen({
       />
       <ScrollView
         ref={scrollRef}
+        onLayout={onChatLayout}
+        onScroll={(event) => {
+          scrollY.current = event.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
+        onContentSizeChange={(_width, height) => {
+          contentHeight.current = height;
+        }}
         className="flex-1"
         contentContainerStyle={{ paddingTop: 8, paddingBottom: signedIn ? 16 : restPad + 16 }}
         keyboardShouldPersistTaps="handled"
@@ -825,9 +840,6 @@ export function AssistantScreen({
                 symbol={settings.currencySymbol}
                 credits={credits}
                 actions={actions}
-                followupsOpen={index === turns.length - 1 && followupsOpen}
-                onToggleFollowups={toggleFollowups}
-                onAsk={submit}
                 onRetry={onRetry}
                 onNewChat={newChat}
                 onUpgrade={onUpgrade}
@@ -839,6 +851,14 @@ export function AssistantScreen({
       </ScrollView>
       {signedIn ? (
         <Animated.View className="px-4 pt-2" style={inputPad}>
+          {!busy && last?.status === 'done' && last.answer?.followups.length ? (
+            <FollowUps
+              followups={last.answer.followups}
+              open={followupsOpen}
+              onToggle={toggleFollowups}
+              onAsk={(question) => submit(question, 'followup')}
+            />
+          ) : null}
           {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
           <Composer
             busy={busy}

@@ -5082,7 +5082,7 @@ const tr = {
         "Bir sayfadan sorulan soru yeni bir sohbet açar. Önceki sohbet Sohbetler'de kalır.",
       ask_next: 'Sonra sor sorularını göster',
       ask_next_info:
-        'Son yanıtın altındaki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',
+        'Soru kutusunun üstündeki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',
       history: 'Sohbet geçmişini sakla',
       history_info:
         "Sohbetler bu telefonda saklanır, böylece Sohbetler'den yeniden açabilirsiniz. Asla yedeklenmez veya eşitlenmez.",

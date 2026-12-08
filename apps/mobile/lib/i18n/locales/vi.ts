@@ -5048,7 +5048,7 @@ const vi = {
         'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
       ask_next: 'Hiện câu hỏi Hỏi tiếp',
       ask_next_info:
-        'Các câu hỏi gợi ý dưới câu trả lời mới nhất được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
+        'Các câu hỏi gợi ý phía trên ô câu hỏi được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
       history: 'Lưu lịch sử trò chuyện',
       history_info:
         'Cuộc trò chuyện được lưu trên điện thoại này để mở lại từ mục Cuộc trò chuyện. Không bao giờ được sao lưu hay đồng bộ.',

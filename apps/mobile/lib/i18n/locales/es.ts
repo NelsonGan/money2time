@@ -5109,7 +5109,7 @@ const es = {
         'Una pregunta hecha desde una página abre un chat nuevo. El anterior queda en Chats.',
       ask_next: 'Mostrar «Pregunta después»',
       ask_next_info:
-        'Las preguntas sugeridas bajo la última respuesta aparecen abiertas. Puedes plegarlas allí.',
+        'Las preguntas sugeridas sobre el cuadro de pregunta aparecen abiertas. Puedes plegarlas allí.',
       history: 'Guardar historial de chats',
       history_info:
         'Los chats se guardan en este teléfono para abrirlos otra vez desde Chats. Nunca se respaldan ni se sincronizan.',

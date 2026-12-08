@@ -5105,7 +5105,7 @@ const it = {
         'Una domanda posta da una pagina apre una nuova chat. Quella precedente resta in Chat.',
       ask_next: 'Mostra «Chiedi poi»',
       ask_next_info:
-        'Le domande suggerite sotto l’ultima risposta sono aperte. Puoi comunque chiuderle lì.',
+        'Le domande suggerite sopra la casella della domanda sono aperte. Puoi comunque chiuderle lì.',
       history: 'Conserva cronologia chat',
       history_info:
         'Le chat restano su questo telefono per riaprirle da Chat. Non vengono mai salvate in backup né sincronizzate.',

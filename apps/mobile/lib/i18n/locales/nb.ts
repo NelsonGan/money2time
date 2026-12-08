@@ -5074,7 +5074,7 @@ const nb = {
         'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
       ask_next: 'Vis «Spør deretter»',
       ask_next_info:
-        'Foreslåtte neste spørsmål under det siste svaret er åpne. Du kan fortsatt brette dem sammen der.',
+        'Foreslåtte neste spørsmål over spørsmålsfeltet er åpne. Du kan fortsatt brette dem sammen der.',
       history: 'Behold chatthistorikk',
       history_info:
         'Chatter lagres på denne telefonen så du kan åpne dem igjen fra Chatter. De sikkerhetskopieres eller synkroniseres aldri.',

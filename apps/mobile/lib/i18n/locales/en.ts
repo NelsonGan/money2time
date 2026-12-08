@@ -5049,7 +5049,7 @@ const en = {
         'A question asked from a page opens a new chat. The chat before it stays in Chats.',
       ask_next: 'Show Ask next questions',
       ask_next_info:
-        'Suggested next questions under the latest answer start open. You can still fold them there.',
+        'Suggested next questions above the question box start open. You can still fold them there.',
       history: 'Keep chat history',
       history_info:
         'Chats are kept on this phone so you can open them again from Chats. They are never backed up or synced.',

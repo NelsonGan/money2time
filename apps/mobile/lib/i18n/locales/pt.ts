@@ -5099,7 +5099,7 @@ const pt = {
         'Uma pergunta feita numa página abre uma nova conversa. A anterior fica em Conversas.',
       ask_next: 'Mostrar «Perguntar a seguir»',
       ask_next_info:
-        'As perguntas sugeridas sob a última resposta ficam abertas. Ainda pode recolhê-las aí.',
+        'As perguntas sugeridas acima da caixa de pergunta ficam abertas. Ainda pode recolhê-las aí.',
       history: 'Guardar histórico',
       history_info:
         'As conversas ficam neste telemóvel para as abrir de novo em Conversas. Nunca são copiadas nem sincronizadas.',

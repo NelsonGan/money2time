@@ -5144,7 +5144,7 @@ const fil = {
         'Ang tanong mula sa isang page ay nagbubukas ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
       ask_next: 'Ipakita ang mga tanong sa Itanong susunod',
       ask_next_info:
-        'Bukas ang mga mungkahing susunod na tanong sa ilalim ng pinakabagong sagot. Maaari mo pa rin itong itiklop doon.',
+        'Bukas ang mga mungkahing susunod na tanong sa itaas ng kahon ng tanong. Maaari mo pa rin itong itiklop doon.',
       history: 'Itago ang history ng chat',
       history_info:
         'Nakatago sa phone na ito ang mga chat para mabuksan muli mula sa Mga chat. Hindi ito kailanman bina-back up o sini-sync.',

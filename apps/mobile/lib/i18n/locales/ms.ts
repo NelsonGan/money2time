@@ -5110,7 +5110,7 @@ const ms = {
         'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
       ask_next: 'Tunjukkan soalan Tanya seterusnya',
       ask_next_info:
-        'Cadangan soalan seterusnya di bawah jawapan terkini dibuka. Anda masih boleh melipatnya di sana.',
+        'Cadangan soalan seterusnya di atas kotak soalan dibuka. Anda masih boleh melipatnya di sana.',
       history: 'Simpan sejarah sembang',
       history_info:
         'Sembang disimpan pada telefon ini supaya anda boleh membukanya semula dari Sembang. Ia tidak pernah disandarkan atau disegerakkan.',

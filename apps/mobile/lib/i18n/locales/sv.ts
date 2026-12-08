@@ -5075,7 +5075,7 @@ const sv = {
       new_chat_info: 'En fråga från en sida öppnar en ny chatt. Den förra finns kvar i Chattar.',
       ask_next: 'Visa ”Fråga sedan”',
       ask_next_info:
-        'Föreslagna nästa frågor under det senaste svaret är utfällda. Du kan fortfarande fälla ihop dem där.',
+        'Föreslagna nästa frågor ovanför frågefältet är utfällda. Du kan fortfarande fälla ihop dem där.',
       history: 'Spara chatthistorik',
       history_info:
         'Chattar sparas på den här telefonen så att du kan öppna dem igen i Chattar. De säkerhetskopieras eller synkas aldrig.',

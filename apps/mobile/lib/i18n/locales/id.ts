@@ -5092,7 +5092,7 @@ const id = {
         'Pertanyaan dari halaman membuka obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
       ask_next: 'Tampilkan pertanyaan Tanya berikutnya',
       ask_next_info:
-        'Saran pertanyaan berikutnya di bawah jawaban terakhir terbuka. Anda tetap bisa melipatnya di sana.',
+        'Saran pertanyaan berikutnya di atas kotak pertanyaan terbuka. Anda tetap bisa melipatnya di sana.',
       history: 'Simpan riwayat obrolan',
       history_info:
         'Obrolan disimpan di ponsel ini agar bisa dibuka lagi dari Obrolan. Tidak pernah dicadangkan atau disinkronkan.',
