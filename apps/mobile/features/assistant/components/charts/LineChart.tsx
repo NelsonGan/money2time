@@ -13,7 +13,7 @@ import { withColorAlpha } from '~/utils/color';
 import type { Dataset } from '../../engine/types';
 import { formatLabel, formatMoney, formatMoneyShort } from '../format';
 import { LegendChips, seriesColor, toggleHidden } from './ChartParts';
-import { seriesLabel } from './ColumnChart';
+import { lastReachedIndex, seriesLabel } from './ColumnChart';
 import { useChartScrollLock } from './interaction';
 
 /** The plot itself; the tooltip's rows come on top of it. */
@@ -41,9 +41,10 @@ export function LineChart({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const labelFormat = dataset.columns.find((c) => c.key === 'label')?.format ?? 'text';
   const rows = dataset.rows;
-  const [selectedKey, setSelectedKey] = useState<string | null>(
-    rows.length ? String(rows[rows.length - 1]._key ?? rows.length - 1) : null,
-  );
+  const [selectedKey, setSelectedKey] = useState<string | null>(() => {
+    const index = lastReachedIndex(dataset);
+    return index >= 0 ? String(rows[index]._key ?? index) : null;
+  });
   const balance = dataset.columns.some((c) => c.key === 'net_worth');
 
   const buckets = useMemo<TrendLineChartBucket[]>(
@@ -76,7 +77,12 @@ export function LineChart({
   }, [balance, colors.primary, colors.textMuted, dataset, rows]);
   const series = useMemo(() => all.filter((s) => !hidden.has(s.key)), [all, hidden]);
   const avg =
-    average && series.length === 1 && !balance && typeof dataset.meta.average === 'number'
+    // The average is the total's: never drawn over one group of a split.
+    average &&
+    !dataset.series?.length &&
+    series.length === 1 &&
+    !balance &&
+    typeof dataset.meta.average === 'number'
       ? dataset.meta.average
       : null;
   const formatValue = useCallback((value: number) => formatMoney(value, symbol), [symbol]);

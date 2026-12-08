@@ -2,7 +2,7 @@ import { AssistantConversation } from '~/features/assistant/agent/loop';
 import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
 import { groundStat, parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
 import { columnTitle, compareCells } from '~/features/assistant/components/charts/table';
-import { splitFigures } from '~/features/assistant/components/format';
+import { formatRange, splitFigures } from '~/features/assistant/components/format';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '~/features/assistant/engine/context';
 import { toolResultText } from '~/features/assistant/engine/serialize';
@@ -396,11 +396,28 @@ describe('table columns', () => {
     expect(columnTitle('value', 'category')).toBe('assistant.chart.columns.amount');
     expect(columnTitle('count', undefined)).toBe('assistant.chart.columns.entries');
     expect(columnTitle('net_worth', undefined)).toBe('Net worth');
+    // Split columns are named after the user's groups, which can match built-ins.
+    expect(columnTitle('constructor', undefined)).toBe('Constructor');
+    expect(columnTitle('label', 'toString')).toBe('assistant.chart.columns.name');
   });
 
   it('sorts numbers by size and keeps blanks last', () => {
     const cells = [3, null, 10, 1];
     expect([...cells].sort(compareCells)).toEqual([1, 3, 10, null]);
     expect(['b', '', 'a'].sort(compareCells)).toEqual(['a', 'b', '']);
+  });
+});
+
+describe('formatRange', () => {
+  it('reads whole months and years as one label, and adds years when asked', () => {
+    expect(formatRange('2026-11-01', '2026-11-30')).toBe(
+      formatRange('2026-11-01', '2026-11-30', true),
+    );
+    expect(formatRange('2026-01-01', '2026-12-31')).toBe('2026');
+    const plain = formatRange('2026-12-01', '2026-12-08');
+    expect(plain).toBe(formatRange('2025-12-01', '2025-12-08'));
+    expect(formatRange('2026-12-01', '2026-12-08', true)).not.toBe(
+      formatRange('2025-12-01', '2025-12-08', true),
+    );
   });
 });

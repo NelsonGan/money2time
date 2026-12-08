@@ -33,6 +33,9 @@ const COLUMN_NAMES: Record<string, string> = {
   change: 'change',
   diff: 'change',
 };
+/** A key's usual name; split columns are named after the user's own groups ("constructor"). */
+const ownName = (key: string): string | undefined =>
+  Object.prototype.hasOwnProperty.call(COLUMN_NAMES, key) ? COLUMN_NAMES[key] : undefined;
 const TIME_GROUPS = new Set(['year', 'month', 'week', 'day', 'weekday']);
 
 /**
@@ -45,8 +48,8 @@ export function columnTitle(key: string, groupBy: unknown): string {
     key === 'label'
       ? TIME_GROUPS.has(group)
         ? 'period'
-        : (COLUMN_NAMES[group] ?? 'name')
-      : COLUMN_NAMES[key];
+        : (ownName(group) ?? 'name')
+      : ownName(key);
   if (name) return I18n.t(`assistant.chart.columns.${name}`);
   const text = key.replace(/_/g, ' ');
   return text.charAt(0).toUpperCase() + text.slice(1);

@@ -207,7 +207,7 @@ export function resolveChart(spec: ChartSpec, dataset: Dataset): ChartType {
     if (dataset.rows.length > 60) return 'line';
     if (spec.type === 'stacked' && !dataset.series?.length) return 'columns';
   }
-  // A line or columns of a split series also draw each group.
+  // Cashflow has no line of its own: income beside spending as columns.
   if (spec.type === 'line' && dataset.kind === 'cashflow') return 'columns';
   return DRAWS[spec.type].includes(dataset.kind) ? spec.type : 'table';
 }

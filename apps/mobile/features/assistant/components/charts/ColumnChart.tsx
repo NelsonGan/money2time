@@ -71,7 +71,9 @@ export function columnSeries(
         key: info.key,
         label: info.key,
         color: seriesColor(info, index, colors.textMuted),
-        values: rows.map((r) => Math.max(0, Number(r[info.key]) || 0)),
+        // Raw amounts: a group refunded more than it cost in a period stays
+        // negative for the tooltip; only the stacks leave it out.
+        values: rows.map((r) => Number(r[info.key]) || 0),
       })),
     };
   }
@@ -89,10 +91,26 @@ export function columnSeries(
   };
 }
 
+/**
+ * The bucket picked at first: the last one, or the last one already reached
+ * when the range runs on past today (the rest of this year is still empty).
+ */
+export function lastReachedIndex(dataset: Dataset): number {
+  const rows = dataset.rows;
+  const today = dataset.meta.in_progress_until;
+  const group = dataset.meta.group_by;
+  if (typeof today !== 'string' || !['year', 'month', 'week', 'day'].includes(String(group)))
+    return rows.length - 1;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    // Bucket keys (2026, 2026-12, 2026-12-08) start no later than today's day key.
+    if (String(rows[i]._key ?? rows[i].label) <= today) return i;
+  }
+  return rows.length - 1;
+}
+
 /** What a single series is: spending, income or net worth. */
 export function seriesLabel(dataset: Dataset): string {
-  if (dataset.columns.some((c) => c.key === 'net_worth'))
-    return I18n.t('assistant.chart.net_worth');
+  if (dataset.columns.some((c) => c.key === 'net_worth')) return I18n.t('assistant.net_worth');
   return dataset.meta.type === 'income'
     ? I18n.t('assistant.chart.income')
     : I18n.t('assistant.chart.spending');
@@ -121,7 +139,7 @@ export function ColumnChart({
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const rows = dataset.rows;
   const n = rows.length;
-  const [selected, setSelected] = useState(n - 1);
+  const [selected, setSelected] = useState(() => lastReachedIndex(dataset));
   const { series: all, mode: rawMode } = useMemo(
     () => columnSeries(dataset, colors),
     [dataset, colors],
@@ -144,8 +162,15 @@ export function ColumnChart({
   const height = top + PLOT_HEIGHT + X_AXIS_HEIGHT;
 
   const totals = rows.map((_, i) => series.reduce((sum, s) => sum + s.values[i], 0));
+  // The stacks' heights: only the groups with money in that period add up.
+  const stackTops = rows.map((_, i) =>
+    series.reduce((sum, s) => sum + Math.max(0, s.values[i]), 0),
+  );
   const scale = buildTrendLineScale(
-    [...(mode === 'stacked' ? [totals] : series.map((s) => s.values)), avg === null ? [] : [avg]],
+    [
+      ...(mode === 'stacked' ? [stackTops] : series.map((s) => s.values)),
+      avg === null ? [] : [avg],
+    ],
     { zeroBased: true },
   );
   const y = (value: number) => valueToY(value, scale, top, PLOT_HEIGHT);
@@ -171,7 +196,7 @@ export function ColumnChart({
     const total =
       mode === 'stacked'
         ? { label: I18n.t('assistant.chart.total'), value: formatMoney(totals[pick], symbol) }
-        : mode === 'grouped' && series.length === 2
+        : dataset.kind === 'cashflow' && series.length === 2
           ? {
               label: I18n.t('assistant.chart.net'),
               value: formatMoney(series[0].values[pick] - series[1].values[pick], symbol, {
@@ -241,7 +266,7 @@ export function ColumnChart({
                 if (mode === 'stacked') {
                   let base = 0;
                   return series.map((s, k) => {
-                    const value = s.values[i];
+                    const value = Math.max(0, s.values[i]);
                     const bottom = y(base);
                     base += value;
                     const topY = y(base);
