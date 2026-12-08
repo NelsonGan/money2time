@@ -5117,6 +5117,7 @@ const es = {
     },
     open: 'Abrir el Asistente',
     chats: 'Chats',
+    page_placeholder: 'Pregunta sobre esta página',
     chats_empty: 'Aún no hay chats',
     chats_search: 'Buscar chats',
     chats_week: 'Últimos 7 días',
@@ -5130,10 +5131,10 @@ const es = {
       section_chat: 'Chat',
       floating: 'Botón del Asistente',
       floating_info:
-        'Un botón pequeño en las páginas principales sin +, o el último elemento de la barra lateral en el iPad. Abre el Asistente con preguntas sobre lo que muestra la página.',
+        'Un botón pequeño abajo a la izquierda en cada página principal, o el último elemento de la barra lateral en el iPad. Abre preguntas sobre lo que muestra la página.',
       new_chat: 'Las preguntas de una página abren un chat nuevo',
       new_chat_info:
-        'Abrir el Asistente desde una página, o preguntar desde ella, inicia un chat nuevo. El anterior queda en Chats.',
+        'Una pregunta hecha desde una página abre un chat nuevo. El anterior queda en Chats.',
       ask_next: 'Mostrar «Pregunta después»',
       ask_next_info:
         'Las preguntas sugeridas sobre el cuadro de pregunta aparecen abiertas. Puedes plegarlas allí.',

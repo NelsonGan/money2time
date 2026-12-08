@@ -5057,6 +5057,7 @@ const en = {
     },
     open: 'Open the Assistant',
     chats: 'Chats',
+    page_placeholder: 'Ask about this page',
     chats_empty: 'No chats yet',
     chats_search: 'Search chats',
     chats_week: 'Previous 7 days',
@@ -5070,10 +5071,10 @@ const en = {
       section_chat: 'Chat',
       floating: 'Assistant button',
       floating_info:
-        'A small button on the main pages that have no +, or the last item in the side tab bar on iPad. It opens the Assistant with questions about what the page shows.',
+        'A small button at the bottom left of every main page, or the last item in the side tab bar on iPad. It opens questions about what the page shows.',
       new_chat: 'Page questions start a new chat',
       new_chat_info:
-        'Opening the Assistant from a page, or asking from one, starts a new chat. The chat before it stays in Chats.',
+        'A question asked from a page opens a new chat. The chat before it stays in Chats.',
       ask_next: 'Show Ask next questions',
       ask_next_info:
         'Suggested next questions above the question box start open. You can still fold them there.',

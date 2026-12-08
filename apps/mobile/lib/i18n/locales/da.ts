@@ -5089,6 +5089,7 @@ const da = {
     },
     open: 'Åbn Assistenten',
     chats: 'Chats',
+    page_placeholder: 'Spørg om denne side',
     chats_empty: 'Ingen chats endnu',
     chats_search: 'Søg i chats',
     chats_week: 'Sidste 7 dage',
@@ -5102,10 +5103,9 @@ const da = {
       section_chat: 'Chat',
       floating: 'Assistent-knap',
       floating_info:
-        'En lille knap på hovedsiderne uden +, eller det sidste punkt i sidebjælken på iPad. Den åbner Assistenten med spørgsmål om det, siden viser.',
+        'En lille knap nederst til venstre på hver hovedside, eller det sidste punkt i sidebjælken på iPad. Den åbner spørgsmål om det, siden viser.',
       new_chat: 'Spørgsmål fra en side starter en ny chat',
-      new_chat_info:
-        'Når du åbner Assistenten fra en side eller spørger derfra, starter en ny chat. Den forrige bliver i Chats.',
+      new_chat_info: 'Et spørgsmål fra en side åbner en ny chat. Den forrige bliver i Chats.',
       ask_next: 'Vis »Spørg derefter«',
       ask_next_info:
         'Foreslåede næste spørgsmål over spørgsmålsfeltet er foldet ud. Du kan stadig folde dem sammen der.',

@@ -5057,6 +5057,7 @@ const vi = {
     },
     open: 'Mở Trợ lý',
     chats: 'Cuộc trò chuyện',
+    page_placeholder: 'Hỏi về trang này',
     chats_empty: 'Chưa có cuộc trò chuyện',
     chats_search: 'Tìm cuộc trò chuyện',
     chats_week: '7 ngày qua',
@@ -5070,10 +5071,10 @@ const vi = {
       section_chat: 'Trò chuyện',
       floating: 'Nút Trợ lý',
       floating_info:
-        'Nút nhỏ trên các trang chính không có nút +, hoặc mục cuối trong thanh tab bên cạnh trên iPad. Mở Trợ lý với các câu hỏi về nội dung trang.',
+        'Nút nhỏ ở góc dưới bên trái mỗi trang chính, hoặc mục cuối trong thanh tab bên cạnh trên iPad. Mở các câu hỏi về nội dung trang.',
       new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
       new_chat_info:
-        'Mở Trợ lý từ một trang, hoặc hỏi từ trang đó, sẽ bắt đầu cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
+        'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
       ask_next: 'Hiện câu hỏi Hỏi tiếp',
       ask_next_info:
         'Các câu hỏi gợi ý phía trên ô câu hỏi được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',

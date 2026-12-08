@@ -126,6 +126,7 @@ const TAB_LABEL_KEYS: Record<string, string> = {
   receipts: 'nav.tab_receipts',
   settleUp: 'nav.tab_settle_up',
   taxRelief: 'nav.tab_tax_relief',
+  settings: 'nav.tab_settings',
 };
 
 /** For the model: what each main page is, when the page says nothing more. */
@@ -141,6 +142,7 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
   receipts: 'The Receipts page: scanned receipts.',
   settleUp: 'The Balances page: what friends owe and are owed for shared bills.',
   taxRelief: 'The Tax Relief page: tax relief claims for the year.',
+  settings: 'The Settings page: the app settings.',
 };
 
 /**
@@ -163,6 +165,7 @@ export function tabPage(tab: string): AssistantPage | null {
     receipts: [s('suggest.biggest'), s('suggest.month_total')],
     settleUp: [s('suggest.biggest'), s('suggest.month_total')],
     taxRelief: [s('suggest.biggest'), s('suggest.month_total')],
+    settings: [s('suggest.month_total'), s('suggest.biggest'), s('suggest.compare')],
   };
   return {
     context: {

@@ -30,14 +30,15 @@ const FLOATING_MINIMIZE_TOP_DROP =
 /**
  * For something floating just above the bottom bar: moves it down with the
  * bar's top edge as the bar minimizes on scroll, so the gap between them stays
- * the same. Does nothing with the side rail.
+ * the same. Does nothing with the side rail, or while `enabled` is false (it
+ * stays attached either way, so turning it off puts the thing back in place).
  */
-export function useFollowFloatingNavStyle() {
+export function useFollowFloatingNavStyle(enabled = true) {
   const { minimizeProgress } = useBottomNavMinimize();
   const { navPlacement } = useDeviceLayout();
   const staticProgress = useSharedValue(0);
   const progress = minimizeProgress ?? staticProgress;
-  const follows = navPlacement === 'bottom';
+  const follows = enabled && navPlacement === 'bottom';
   return useAnimatedStyle(() => ({
     transform: [{ translateY: follows ? progress.value * FLOATING_MINIMIZE_TOP_DROP : 0 }],
   }));

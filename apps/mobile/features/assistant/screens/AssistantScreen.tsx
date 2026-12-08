@@ -80,8 +80,6 @@ export interface AssistantScreenProps {
   threadId?: string;
   /** Start a new chat (asked from Chats at `askedAt`). */
   newChat?: boolean;
-  /** Opened from a page's Assistant button, which shows that page's questions. */
-  fromPage?: boolean;
   onBack: () => void;
   onOpenChats: () => void;
   onOpenSettings: () => void;
@@ -587,7 +585,6 @@ export function AssistantScreen({
   askedAt,
   threadId,
   newChat: newChatRequested,
-  fromPage,
   onBack,
   onOpenChats,
   onOpenSettings,
@@ -601,13 +598,12 @@ export function AssistantScreen({
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
   const prefs = useAssistantPrefs();
-  // Opening from a page's button (its questions lead the empty chat), a
-  // question from a page, or New chat in Chats starts a new chat; the one
-  // before stays in Chats. With chats not kept, a page joins the open chat
-  // instead: a new one would throw it away.
+  // A question from a page, or New chat in Chats, starts a new chat; the one
+  // before stays in Chats. With chats not kept, a page question joins the open
+  // chat instead: a new one would throw it away.
   const pageQuestionsNewChat = prefs.pageQuestionsNewChat && prefs.keepHistory;
   const [startFresh] = useState(
-    () => !!newChatRequested || ((!!initialQuestion || !!fromPage) && pageQuestionsNewChat),
+    () => !!newChatRequested || (!!initialQuestion && pageQuestionsNewChat),
   );
   const {
     turns,

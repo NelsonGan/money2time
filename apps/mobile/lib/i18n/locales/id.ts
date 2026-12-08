@@ -5101,6 +5101,7 @@ const id = {
     },
     open: 'Buka Asisten',
     chats: 'Obrolan',
+    page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada obrolan',
     chats_search: 'Cari obrolan',
     chats_week: '7 hari terakhir',
@@ -5114,10 +5115,10 @@ const id = {
       section_chat: 'Obrolan',
       floating: 'Tombol Asisten',
       floating_info:
-        'Tombol kecil di halaman utama yang tidak punya +, atau item terakhir di bilah tab samping pada iPad. Membuka Asisten dengan pertanyaan tentang isi halaman.',
+        'Tombol kecil di kiri bawah setiap halaman utama, atau item terakhir di bilah tab samping pada iPad. Membuka pertanyaan tentang isi halaman.',
       new_chat: 'Pertanyaan halaman memulai obrolan baru',
       new_chat_info:
-        'Membuka Asisten dari halaman, atau bertanya dari sana, memulai obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
+        'Pertanyaan dari halaman membuka obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
       ask_next: 'Tampilkan pertanyaan Tanya berikutnya',
       ask_next_info:
         'Saran pertanyaan berikutnya di atas kotak pertanyaan terbuka. Anda tetap bisa melipatnya di sana.',

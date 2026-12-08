@@ -5095,6 +5095,7 @@ const pl = {
     },
     open: 'Otwórz Asystenta',
     chats: 'Czaty',
+    page_placeholder: 'Zapytaj o tę stronę',
     chats_empty: 'Brak czatów',
     chats_search: 'Szukaj czatów',
     chats_week: 'Ostatnie 7 dni',
@@ -5108,10 +5109,9 @@ const pl = {
       section_chat: 'Czat',
       floating: 'Przycisk Asystenta',
       floating_info:
-        'Mały przycisk na głównych stronach bez + albo ostatnia pozycja bocznego paska kart na iPadzie. Otwiera Asystenta z pytaniami o to, co pokazuje strona.',
+        'Mały przycisk w lewym dolnym rogu każdej głównej strony albo ostatnia pozycja bocznego paska kart na iPadzie. Otwiera pytania o to, co pokazuje strona.',
       new_chat: 'Pytania ze strony zaczynają nowy czat',
-      new_chat_info:
-        'Otwarcie Asystenta ze strony lub zadanie z niej pytania zaczyna nowy czat. Poprzedni zostaje w Czatach.',
+      new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
       ask_next: 'Pokazuj „Zapytaj dalej”',
       ask_next_info:
         'Sugerowane kolejne pytania nad polem pytania są rozwinięte. Nadal możesz je tam zwinąć.',

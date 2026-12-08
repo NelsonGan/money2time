@@ -5083,6 +5083,7 @@ const nb = {
     },
     open: 'Åpne Assistenten',
     chats: 'Chatter',
+    page_placeholder: 'Spør om denne siden',
     chats_empty: 'Ingen chatter ennå',
     chats_search: 'Søk i chatter',
     chats_week: 'Siste 7 dager',
@@ -5096,10 +5097,10 @@ const nb = {
       section_chat: 'Chat',
       floating: 'Assistent-knapp',
       floating_info:
-        'En liten knapp på hovedsidene uten +, eller det siste punktet i sidefeltet på iPad. Den åpner Assistenten med spørsmål om det siden viser.',
+        'En liten knapp nede til venstre på hver hovedside, eller det siste punktet i sidefeltet på iPad. Den åpner spørsmål om det siden viser.',
       new_chat: 'Spørsmål fra en side starter en ny chat',
       new_chat_info:
-        'Å åpne Assistenten fra en side, eller spørre derfra, starter en ny chat. Den forrige blir værende i Chatter.',
+        'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
       ask_next: 'Vis «Spør deretter»',
       ask_next_info:
         'Foreslåtte neste spørsmål over spørsmålsfeltet er åpne. Du kan fortsatt brette dem sammen der.',

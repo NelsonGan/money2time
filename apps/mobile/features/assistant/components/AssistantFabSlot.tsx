@@ -1,37 +1,43 @@
-import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ADD_FAB_RIGHT_MARGIN } from '~/components/navigation/AddFab';
+import {
+  ADD_FAB_BOTTOM_GAP,
+  ADD_FAB_RIGHT_MARGIN,
+  ADD_FAB_SIZE,
+} from '~/components/navigation/AddFab';
 import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
 import { getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
-import { triggerHaptic } from '~/services/haptics';
 
-import { useAssistantFabEnabled } from '../lib/fabInset';
-import { useAssistantPageFor } from '../lib/pages';
-import { useAssistantPrefsLoaded } from '../lib/prefs';
-import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
+import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE } from '../lib/fabInset';
 import { AssistantFab } from './AssistantFab';
 
 interface AssistantFabSlotProps {
   /** The main page on screen. */
   tab: string;
-  onOpen: (context: AssistantEntryContext) => void;
+  /** A + floats in the other corner: the row sits on its centre line. */
+  besidePlus: boolean;
+  /** Floats in the same row, right after the button (Home's Today pill). */
+  children?: ReactNode;
 }
 
 /**
- * Where the floating Assistant button sits over a main page with the bottom
- * tab bar: just above the bar (following it down as it minimizes), at the
- * content's trailing edge. Only pages without a + show it; the + owns that
- * corner. With the side rail the Assistant is an item in the rail instead
- * (useRailAssistant).
+ * The floating row in a main page's bottom-left corner: at the content's
+ * leading edge, on the centre line of the + in the other corner, or just
+ * above the tab bar (following it down as it minimizes) where there is none.
+ * It holds the Assistant button, then Home's Today pill. With the side rail
+ * the Assistant is an item in the rail instead, so only the pill floats here,
+ * beside the rail.
  */
-export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
+export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlotProps) {
   const { bottom: safeBottom } = useSafeAreaInsets();
-  const { isTablet, navPlacement } = useDeviceLayout();
-  const followNav = useFollowFloatingNavStyle();
+  const { isTablet, navPlacement, navEdge, navRailInset } = useDeviceLayout();
+  // The + stays put as the bar minimizes; so does the row beside it.
+  const followNav = useFollowFloatingNavStyle(!besidePlus);
+  const raised = besidePlus ? ADD_FAB_BOTTOM_GAP + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 : 0;
   return (
     <Animated.View
       pointerEvents="box-none"
@@ -41,15 +47,22 @@ export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
           left: 0,
           right: 0,
           zIndex: 10,
-          bottom: getFloatingNavReservedInset(safeBottom, navPlacement),
+          bottom: getFloatingNavReservedInset(safeBottom, navPlacement) + raised,
         },
+        navPlacement === 'side' && { [navEdge]: navRailInset },
         followNav,
       ]}
     >
       <View
         pointerEvents="box-none"
         style={[
-          { flexDirection: 'row', justifyContent: 'flex-end', paddingRight: ADD_FAB_RIGHT_MARGIN },
+          {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: ASSISTANT_FAB_ROW_GAP,
+            height: ASSISTANT_FAB_SIZE,
+            paddingLeft: ADD_FAB_RIGHT_MARGIN,
+          },
           isTablet && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },
         ]}
       >
@@ -57,34 +70,10 @@ export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
         <AssistantFab
           tab={tab}
           edgeInset={isTablet ? undefined : ADD_FAB_RIGHT_MARGIN}
-          onOpen={onOpen}
+          raised={raised}
         />
+        {children}
       </View>
     </Animated.View>
   );
-}
-
-/**
- * The side rail's Assistant item (iPad, open iPhone Duo): opens the Assistant
- * about the page on screen, as the floating button does, or a plain Assistant
- * on a page without questions of its own (Settings). Undefined while the
- * button is turned off in Assistant settings, so the rail leaves it out.
- */
-export function useRailAssistant(
-  tab: string,
-  onOpen: (context: AssistantEntryContext) => void,
-  onOpenPlain: () => void,
-): (() => void) | undefined {
-  const enabled = useAssistantFabEnabled();
-  const prefsLoaded = useAssistantPrefsLoaded();
-  const registered = useAssistantPageFor(tab);
-  const page = useMemo(() => registered ?? tabPage(tab), [registered, tab]);
-  return useMemo(() => {
-    if (!prefsLoaded || !enabled) return undefined;
-    return () => {
-      void triggerHaptic('selection');
-      if (page) onOpen({ ...page.context, questions: page.questions });
-      else onOpenPlain();
-    };
-  }, [enabled, onOpen, onOpenPlain, page, prefsLoaded]);
 }
