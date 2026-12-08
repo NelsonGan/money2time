@@ -5,7 +5,7 @@
 // (check-pr-body.mjs) and, if not, tells the agent to rewrite it now, while it
 // still remembers the change.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,19 +27,11 @@ if (!pushed) process.exit(0);
 
 // The push runs where the command put it: after a `cd <dir>`, or in `git -C <dir>`.
 const before = command.slice(0, pushed.index + pushed[0].length);
-const dirs = [
-  ...before.matchAll(
-    /(?:^|[;&|(]\s*)cd\s+("[^"]+"|'[^']+'|\S+)|\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)/gm,
-  ),
-];
-const cwd = dirs.reduce(
-  (dir, match) =>
-    resolve(
-      dir,
-      (match[1] ?? match[2]).replace(/^["']|["']$/g, '').replace(/^~(?=\/|$)/, homedir()),
-    ),
-  input.cwd || process.cwd(),
-);
+const dirs = [...before.matchAll(/(?:^|[;&|(]\s*)(?:cd|git\s+-C)\s+("[^"]+"|'[^']+'|\S+)/gm)];
+const cwd = dirs.reduce((dir, match) => {
+  const next = resolve(dir, match[1].replace(/^["']|["']$/g, '').replace(/^~(?=\/|$)/, homedir()));
+  return existsSync(next) ? next : dir;
+}, input.cwd || process.cwd());
 const run = (file, args) =>
   execFileSync(file, args, { cwd, encoding: 'utf8', timeout: 20_000, stdio: 'pipe' }).trim();
 
