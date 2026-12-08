@@ -6,7 +6,7 @@ name: PR description
 # it red until the description is rewritten for the new head, and editing the
 # description reruns it. It gates nothing else. The rules are in
 # .github/scripts/check-pr-body.mjs and the create-pr skill.
-run-name: PR description · #${{ github.event.number }}
+run-name: 'PR description · #${{ github.event.number }}'
 
 on:
   pull_request:
