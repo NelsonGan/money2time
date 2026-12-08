@@ -902,7 +902,8 @@ carries placeholders).
   split or a cashflow. Tapping a donut slice moves it out and names it in the
   middle; tapping a bar row shows its entries and hours, or both periods of a
   comparison. Tapping a heatmap day names it, and tapping a table header sorts
-  by that column.
+  by that column. Table headers use translated names for the usual columns
+  (`assistant.chart.columns`); a `label` column is named after the grouping.
 - **Signed in only:** the app sends its Cloud Sync session token
   (`Authorization: Bearer`; signing in is enough, sync can stay off) beside the
   usual App User ID signature. The Worker asks cloud-sync which account it

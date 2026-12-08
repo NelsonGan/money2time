@@ -570,10 +570,15 @@ function splitSeries(
     return { error: `split_by must be one of ${[...SPLIT_GROUPS].join(', ')}` };
   }
   const limit = clampInt(input.split_limit, 5, 1, 8);
+  // Splitting named categories ("Food, Transport and Lifestyle") counts a
+  // group's (album's) entries in their own category, or a trip would take a
+  // line of its own that the question never asked about.
+  const keyData =
+    by === 'category' && input.categories !== undefined ? { ...data, albumOf: undefined } : data;
   const totals = new Map<string, GroupKey & { total: number }>();
   const cells: { time: string; id: string; value: number }[] = [];
   for (const item of items) {
-    const key = groupKeyOf(data, item, by);
+    const key = groupKeyOf(keyData, item, by);
     const entry = totals.get(key.key) ?? { ...key, total: 0 };
     entry.total += item.value;
     totals.set(key.key, entry);

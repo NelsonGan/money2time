@@ -135,7 +135,11 @@ export function ColumnChart({
       : null;
 
   const plotWidth = Math.max(0, width - AXIS_WIDTH);
-  const tipRows = mode === 'single' ? 1 : series.length;
+  // A split's tooltip names only the groups with money in that period, so
+  // room is kept for the busiest one.
+  const inTooltip = (i: number) =>
+    mode === 'stacked' ? series.filter((s) => s.values[i] !== 0) : series;
+  const tipRows = mode === 'single' ? 1 : Math.max(1, ...rows.map((_, i) => inTooltip(i).length));
   const top = tooltipHeight(tipRows, mode !== 'single') + GAP;
   const height = top + PLOT_HEIGHT + X_AXIS_HEIGHT;
 
@@ -158,7 +162,7 @@ export function ColumnChart({
   const tooltip = (() => {
     if (pick < 0 || width === 0) return null;
     const title = formatLabel(rows[pick].label, labelFormat);
-    const rowsOut: TooltipRow[] = series.map((s) => ({
+    const rowsOut: TooltipRow[] = inTooltip(pick).map((s) => ({
       key: s.key,
       label: s.label,
       value: formatMoney(s.values[pick], symbol),

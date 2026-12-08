@@ -163,11 +163,13 @@ export function BarRows({
                     value={Math.max(0.02, Math.abs(Number(row.period) || 0) / max)}
                     color={colors.primary}
                     thin
+                    track={false}
                   />
                   <ProgressBar
                     value={Math.max(0.02, Math.abs(Number(row.baseline) || 0) / max)}
                     color={baselineColor}
                     thin
+                    track={false}
                   />
                 </View>
               ) : (

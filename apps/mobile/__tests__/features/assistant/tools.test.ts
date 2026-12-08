@@ -162,3 +162,23 @@ describe('summarize split_by', () => {
     expect(breakdown.series).toBeUndefined();
   });
 });
+
+describe('summarize split_by with named categories', () => {
+  it('keeps group (album) entries in their own category', () => {
+    const range = { from: '2026-01', to: '2026-12' };
+    // Every fifth entry belongs to a trip group.
+    const trip = new Set(data.transactions.filter((_, i) => i % 5 === 0).map((tx) => tx.id));
+    const withTrip: AssistantData = {
+      ...data,
+      albumOf: (id) => (trip.has(id) ? { id: 'trip', name: 'Trip' } : null),
+    };
+    const split = { ...range, group_by: 'month', split_by: 'category', split_limit: 8 };
+    expect(run('summarize', split, withTrip).series?.some((s) => s.key === 'Trip')).toBe(true);
+    const names = run('summarize', range)
+      .rows.filter((row) => row._categoryId)
+      .slice(0, 3)
+      .map((row) => String(row.label));
+    const result = run('summarize', { ...split, categories: names }, withTrip);
+    expect((result.series ?? []).map((s) => s.key).sort()).toEqual([...names].sort());
+  });
+});

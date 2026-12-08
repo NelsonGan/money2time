@@ -119,7 +119,10 @@ export function DonutChart({
               >
                 {formatMoneyShort(Number(chosen.value), symbol)}
               </Text>
-              <Text variant="caption" style={{ color: chartCategoryColor(picked), fontSize: 11 }}>
+              <Text
+                variant="caption"
+                style={{ color: colors.textSoft, fontSize: 11, fontFamily: FONT.semibold }}
+              >
                 {formatPercent(share(picked))}
               </Text>
             </>

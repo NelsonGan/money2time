@@ -1,6 +1,7 @@
 import { AssistantConversation } from '~/features/assistant/agent/loop';
 import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
 import { groundStat, parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
+import { columnTitle, compareCells } from '~/features/assistant/components/charts/table';
 import { splitFigures } from '~/features/assistant/components/format';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '~/features/assistant/engine/context';
@@ -365,7 +366,10 @@ describe('groundStat', () => {
     expect(groundStat({ label: 'Refund', value: 120.5, unit: 'money' }, numbers)?.value).toBe(
       120.5,
     );
-    expect(groundStat({ label: 'Entries', value: 18, unit: 'count' }, numbers)?.value).toBe(18);
+    expect(
+      groundStat({ label: 'assistant.chart.columns.entries', value: 18, unit: 'count' }, numbers)
+        ?.value,
+    ).toBe(18);
   });
 
   it('drops a figure the model worked out itself', () => {
@@ -381,5 +385,22 @@ describe('groundStat', () => {
   it('leaves off a change that is not in the results', () => {
     const item = groundStat({ label: 'Nov', value: 4812, unit: 'money', change: 0.77 }, numbers);
     expect(item).toMatchObject({ value: 4812, change: null });
+  });
+});
+
+describe('table columns', () => {
+  it('names the usual columns and the label after the grouping', () => {
+    expect(columnTitle('label', 'category')).toBe('assistant.chart.columns.category');
+    expect(columnTitle('label', 'month')).toBe('assistant.chart.columns.period');
+    expect(columnTitle('label', 'none')).toBe('assistant.chart.columns.name');
+    expect(columnTitle('value', 'category')).toBe('assistant.chart.columns.amount');
+    expect(columnTitle('count', undefined)).toBe('assistant.chart.columns.entries');
+    expect(columnTitle('net_worth', undefined)).toBe('Net worth');
+  });
+
+  it('sorts numbers by size and keeps blanks last', () => {
+    const cells = [3, null, 10, 1];
+    expect([...cells].sort(compareCells)).toEqual([1, 3, 10, null]);
+    expect(['b', '', 'a'].sort(compareCells)).toEqual(['a', 'b', '']);
   });
 });

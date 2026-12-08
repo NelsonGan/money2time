@@ -7,22 +7,12 @@ import { useApp } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { triggerHaptic } from '~/services/haptics';
 
-import type { Cell, Dataset } from '../../engine/types';
+import type { Dataset } from '../../engine/types';
 import { formatCell } from '../format';
+import { columnTitle, compareCells, isBlank } from './table';
 
 /** Formats drawn right-aligned, as numbers. */
 const NUMERIC = new Set(['money', 'signed_money', 'hours', 'count', 'percent']);
-
-/** Orders cells: numbers by size, text alphabetically, blanks last. */
-const isBlank = (cell: Cell | undefined) => cell === null || cell === undefined || cell === '';
-
-export function compareCells(a: Cell | undefined, b: Cell | undefined): number {
-  const blankA = isBlank(a);
-  const blankB = isBlank(b);
-  if (blankA || blankB) return blankA === blankB ? 0 : blankA ? 1 : -1;
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return String(a).localeCompare(String(b));
-}
 
 /**
  * Any result as a compact table, the columns the model picked (or the
@@ -70,11 +60,12 @@ export function DataTable({
           {shown.map((key, i) => {
             const numeric = NUMERIC.has(known.get(key) ?? 'text');
             const active = sort?.key === key;
+            const title = columnTitle(key, dataset.meta.group_by);
             return (
               <Pressable
                 key={key}
                 accessibilityRole="button"
-                accessibilityLabel={key.replace(/_/g, ' ')}
+                accessibilityLabel={title}
                 accessibilityState={{ selected: active }}
                 hitSlop={{ top: 8, bottom: 4 }}
                 onPress={() => {
@@ -97,7 +88,7 @@ export function DataTable({
                     textAlign: numeric ? 'right' : 'left',
                   }}
                 >
-                  {`${key.replace(/_/g, ' ')}${active ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}`}
+                  {`${title}${active ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}`}
                 </Text>
               </Pressable>
             );
