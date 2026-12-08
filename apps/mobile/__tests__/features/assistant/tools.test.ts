@@ -1,4 +1,6 @@
+import { lastReachedIndex } from '~/features/assistant/components/charts/selection';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
+import { modelView } from '~/features/assistant/engine/serialize';
 import { runAssistantTool } from '~/features/assistant/engine/tools';
 import { type AssistantData, type Dataset, isToolError } from '~/features/assistant/engine/types';
 
@@ -69,6 +71,24 @@ describe('time series', () => {
       payday,
     );
     expect(year.rows.map((row) => row.label)).toEqual(['2025']);
+  });
+
+  it('opens a chart on the bucket holding today, payday months included', () => {
+    for (const on of [data, { ...data, today: '2026-12-27', monthCycle: 25 }]) {
+      const year = run(
+        'summarize',
+        { group_by: 'month', from: '2026-01-01', to: '2026-12-31' },
+        on,
+      );
+      const current = year.meta._current;
+      expect(typeof current).toBe('string');
+      expect(year.rows[lastReachedIndex(year)]._key).toBe(current);
+      // App-only meta never reaches the model.
+      expect(modelView(year)).not.toHaveProperty('_current');
+    }
+    const past = run('summarize', { group_by: 'month', from: '2025-01-01', to: '2025-12-31' });
+    expect(past.meta._current).toBeUndefined();
+    expect(lastReachedIndex(past)).toBe(past.rows.length - 1);
   });
 
   it('refuses a series too long to send, saying what to use instead', () => {

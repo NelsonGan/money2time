@@ -60,7 +60,7 @@ export function DataTable({
           {shown.map((key, i) => {
             const numeric = NUMERIC.has(known.get(key) ?? 'text');
             const active = sort?.key === key;
-            const title = columnTitle(key, dataset.meta.group_by);
+            const title = columnTitle(key, dataset.meta);
             return (
               <Pressable
                 key={key}

@@ -11,7 +11,7 @@ import { withColorAlpha } from '~/utils/color';
 import { formatHoursCompact } from '~/utils/formatters';
 
 import type { Dataset, Row } from '../../engine/types';
-import { formatLabel, formatMoney, formatPercent, formatRange } from '../format';
+import { comparisonLabels, formatLabel, formatMoney, formatPercent } from '../format';
 import { ProgressBar } from './ProgressBar';
 import { rowHasIcon, RowIcon } from './RowIcon';
 
@@ -61,15 +61,9 @@ export function BarRows({
   // Rows line up: one without an icon ("Other") keeps the icon's room.
   const anyIcon = rows.some(rowHasIcon);
   const baselineColor = withColorAlpha(colors.textMuted, 0.4);
-  let periodLabel = comparison ? formatRange(dataset.meta.period_from, dataset.meta.period_to) : '';
-  let baselineLabel = comparison
-    ? formatRange(dataset.meta.baseline_from, dataset.meta.baseline_to)
-    : '';
-  // The same days a year apart ("1 Dec – 8 Dec" twice) are told apart by their years.
-  if (periodLabel && periodLabel === baselineLabel) {
-    periodLabel = formatRange(dataset.meta.period_from, dataset.meta.period_to, true);
-    baselineLabel = formatRange(dataset.meta.baseline_from, dataset.meta.baseline_to, true);
-  }
+  const { period: periodLabel, baseline: baselineLabel } = comparison
+    ? comparisonLabels(dataset.meta)
+    : { period: '', baseline: '' };
   const hourSettings = {
     workdayDisplayEnabled: settings.workdayDisplayEnabled,
     workingHoursPerDay: settings.workingHoursPerDay,

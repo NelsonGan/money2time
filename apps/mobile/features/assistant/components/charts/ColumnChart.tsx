@@ -25,6 +25,7 @@ import {
   type TooltipRow,
 } from './ChartParts';
 import { useScrub } from './interaction';
+import { lastReachedIndex } from './selection';
 
 const AXIS_WIDTH = 46;
 const PLOT_HEIGHT = 150;
@@ -89,23 +90,6 @@ export function columnSeries(
       },
     ],
   };
-}
-
-/**
- * The bucket picked at first: the last one, or the last one already reached
- * when the range runs on past today (the rest of this year is still empty).
- */
-export function lastReachedIndex(dataset: Dataset): number {
-  const rows = dataset.rows;
-  const today = dataset.meta.in_progress_until;
-  const group = dataset.meta.group_by;
-  if (typeof today !== 'string' || !['year', 'month', 'week', 'day'].includes(String(group)))
-    return rows.length - 1;
-  for (let i = rows.length - 1; i >= 0; i--) {
-    // Bucket keys (2026, 2026-12, 2026-12-08) start no later than today's day key.
-    if (String(rows[i]._key ?? rows[i].label) <= today) return i;
-  }
-  return rows.length - 1;
 }
 
 /** What a single series is: spending, income or net worth. */

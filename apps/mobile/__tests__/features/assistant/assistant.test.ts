@@ -390,15 +390,35 @@ describe('groundStat', () => {
 
 describe('table columns', () => {
   it('names the usual columns and the label after the grouping', () => {
-    expect(columnTitle('label', 'category')).toBe('assistant.chart.columns.category');
-    expect(columnTitle('label', 'month')).toBe('assistant.chart.columns.period');
-    expect(columnTitle('label', 'none')).toBe('assistant.chart.columns.name');
-    expect(columnTitle('value', 'category')).toBe('assistant.chart.columns.amount');
-    expect(columnTitle('count', undefined)).toBe('assistant.chart.columns.entries');
-    expect(columnTitle('net_worth', undefined)).toBe('Net worth');
+    expect(columnTitle('label', { group_by: 'category' })).toBe('assistant.chart.columns.category');
+    expect(columnTitle('label', { group_by: 'month' })).toBe('assistant.chart.columns.period');
+    expect(columnTitle('label', { group_by: 'none' })).toBe('assistant.chart.columns.name');
+    expect(columnTitle('label', { _group_by: 'payee' })).toBe('assistant.chart.columns.payee');
+    expect(columnTitle('value', { group_by: 'category' })).toBe('assistant.chart.columns.amount');
+    expect(columnTitle('count', {})).toBe('assistant.chart.columns.entries');
+    expect(columnTitle('net_worth', {})).toBe('Net worth');
     // Split columns are named after the user's groups, which can match built-ins.
-    expect(columnTitle('constructor', undefined)).toBe('Constructor');
-    expect(columnTitle('label', 'toString')).toBe('assistant.chart.columns.name');
+    expect(columnTitle('constructor', {})).toBe('Constructor');
+    expect(columnTitle('label', { group_by: 'toString' })).toBe('assistant.chart.columns.name');
+  });
+
+  it("names a comparison's amounts after their periods", () => {
+    const meta = {
+      period_from: '2026-11-01',
+      period_to: '2026-11-30',
+      baseline_from: '2026-10-01',
+      baseline_to: '2026-10-31',
+    };
+    expect(columnTitle('period', meta)).toBe(formatRange('2026-11-01', '2026-11-30'));
+    expect(columnTitle('baseline', meta)).toBe(formatRange('2026-10-01', '2026-10-31'));
+    // The same days a year apart keep their years apart.
+    const yearApart = {
+      period_from: '2026-12-01',
+      period_to: '2026-12-08',
+      baseline_from: '2025-12-01',
+      baseline_to: '2025-12-08',
+    };
+    expect(columnTitle('period', yearApart)).not.toBe(columnTitle('baseline', yearApart));
   });
 
   it('sorts numbers by size and keeps blanks last', () => {

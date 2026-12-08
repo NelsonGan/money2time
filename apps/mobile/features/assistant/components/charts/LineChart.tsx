@@ -13,8 +13,9 @@ import { withColorAlpha } from '~/utils/color';
 import type { Dataset } from '../../engine/types';
 import { formatLabel, formatMoney, formatMoneyShort } from '../format';
 import { LegendChips, seriesColor, toggleHidden } from './ChartParts';
-import { lastReachedIndex, seriesLabel } from './ColumnChart';
+import { seriesLabel } from './ColumnChart';
 import { useChartScrollLock } from './interaction';
+import { lastReachedIndex } from './selection';
 
 /** The plot itself; the tooltip's rows come on top of it. */
 const PLOT_HEIGHT = 150;

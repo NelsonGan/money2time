@@ -292,6 +292,15 @@ function seriesTooLong(group: GroupBy, range: DayRange): ToolError | null {
   return null;
 }
 
+/** The key of the time bucket that holds today, as `timeBuckets` writes it. */
+function currentBucketKey(data: AssistantData, group: GroupBy): string | null {
+  if (group === 'day') return data.today;
+  if (group === 'week') return weekStartOf(data.today, data.weekStartsOn);
+  if (group === 'month') return monthKeyOf(data, { date: data.today });
+  if (group === 'year') return data.today.slice(0, 4);
+  return null;
+}
+
 /** Every bucket of a time series in the range, so empty months read as 0, not as missing. */
 function timeBuckets(data: AssistantData, group: GroupBy, range: DayRange): GroupKey[] {
   const keys: GroupKey[] = [];
@@ -395,7 +404,13 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   const isTime = TIME_GROUPS.has(group) || group === 'weekday';
   const wage = hasWage(data);
   const meta: Record<string, Cell> = { type, from: range.from, to: range.to, group_by: group };
-  if (range.to > data.today && range.from <= data.today) meta.in_progress_until = data.today;
+  if (range.to > data.today && range.from <= data.today) {
+    meta.in_progress_until = data.today;
+    // The bucket holding today, for the app's charts to open on (a payday
+    // cycle's month can start before or after the calendar month).
+    const current = currentBucketKey(data, group);
+    if (current) meta._current = current;
+  }
 
   if (type === 'cashflow') {
     let shown = buckets;
@@ -724,6 +739,8 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     baseline_total: money(totalB),
     diff: money(totalA - totalB),
     change: ratio(totalA - totalB, totalB),
+    // App-only: names the table's first column ("Category").
+    _group_by: group,
   };
   // A period still running is compared fairly: the baseline up to the same day.
   if (period.to >= data.today && period.from <= data.today) {

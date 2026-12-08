@@ -1,6 +1,7 @@
 import { I18n } from '~/lib/i18n';
 
 import type { Cell } from '../../engine/types';
+import { comparisonLabels } from '../format';
 
 /** Orders cells: numbers by size, text alphabetically, blanks last. */
 export const isBlank = (cell: Cell | undefined) =>
@@ -39,10 +40,16 @@ const ownName = (key: string): string | undefined =>
 const TIME_GROUPS = new Set(['year', 'month', 'week', 'day', 'weekday']);
 
 /**
- * A column's header: a translated name for the usual keys ("label" is named
- * after what the rows are grouped by), otherwise the key itself.
+ * A column's header: a comparison's two amounts are named after their
+ * periods ("Nov 2026"), the usual keys get a translated name ("label" is
+ * named after what the rows are grouped by), and anything else shows its key.
  */
-export function columnTitle(key: string, groupBy: unknown): string {
+export function columnTitle(key: string, meta: Record<string, Cell>): string {
+  if ((key === 'period' || key === 'baseline') && typeof meta.period_from === 'string') {
+    const labels = comparisonLabels(meta);
+    if (labels[key]) return labels[key];
+  }
+  const groupBy = meta.group_by ?? meta._group_by;
   const group = typeof groupBy === 'string' ? groupBy : '';
   const name =
     key === 'label'

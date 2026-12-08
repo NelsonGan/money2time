@@ -84,6 +84,24 @@ export function formatRange(
   return `${formatDayKey(from, withYear)} – ${formatDayKey(to, withYear)}`;
 }
 
+/**
+ * A comparison's two periods as its legend and table name them: "Nov 2026"
+ * and "Oct 2026", with years when both read the same ("1 Dec – 8 Dec" a
+ * year apart).
+ */
+export function comparisonLabels(meta: Record<string, Cell>): {
+  period: string;
+  baseline: string;
+} {
+  const period = formatRange(meta.period_from, meta.period_to);
+  const baseline = formatRange(meta.baseline_from, meta.baseline_to);
+  if (!period || period !== baseline) return { period, baseline };
+  return {
+    period: formatRange(meta.period_from, meta.period_to, true),
+    baseline: formatRange(meta.baseline_from, meta.baseline_to, true),
+  };
+}
+
 /** A weekday (0 = Sunday) in the app's language: "Mon". */
 export function formatWeekdayIndex(index: number, style: 'short' | 'narrow' = 'short'): string {
   // 2023-01-01 was a Sunday.
