@@ -2,7 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ArrowUp, ChevronRight, History } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -28,7 +28,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
-import { ASSISTANT_FAB_SIZE, useAssistantFabEnabled } from '../lib/fabInset';
+import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE, useAssistantFabEnabled } from '../lib/fabInset';
 import { type AssistantPage, useAssistantPageFor } from '../lib/pages';
 import { getAssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
@@ -40,6 +40,12 @@ const TUCKED_SLIVER = 20;
 const RUBBER_BAND = 0.22;
 /** Settles like a thrown sheet: quick, with a small overshoot, carrying the swipe's speed. */
 const SPRING = { damping: 19, stiffness: 230, mass: 0.9 };
+/** Room kept between the highest the button can be dragged and the safe area: the page's header. */
+const TOP_CLEARANCE = 72;
+/** Let go this close to its place above the tab bar, it settles back there. */
+const LIFT_SNAP = 16;
+/** How far a vertical flick carries the button, per point per second of speed. */
+const LIFT_MOMENTUM = 0.08;
 
 interface AssistantFabProps {
   /** The main page the button sits on. */
@@ -54,21 +60,29 @@ interface AssistantFabProps {
    * around it can hold still instead of taking the swipe.
    */
   onHoldChange?: (held: boolean) => void;
+  /**
+   * How much higher its row sits than on the other pages (on a +'s centre
+   * line). The saved height counts from the lower row, so a dragged button
+   * stays at the same height from page to page.
+   */
+  raised?: number;
 }
 
 /**
  * The Assistant's way in from a main page: a small round button in the
  * bottom-left corner. Tapping it opens a sheet with questions about what the
  * page shows and a box to ask something else about it; either opens the
- * Assistant with the page as its context. Swiping it toward the left edge
- * tucks it away, like a stashed picture-in-picture video: it springs off
- * screen, leaving a sliver with a chevron (remembered). Swiping the sliver
- * back or tapping it brings the button out. Hidden when the person turned it
- * off in Assistant settings, and with the side rail, which has the Assistant
- * as an item.
+ * Assistant with the page as its context. It can be dragged like a
+ * picture-in-picture video: up or down to any height between the tab bar and
+ * the page's header, where it stays, and toward the left edge to tuck it away,
+ * where it springs off screen leaving a sliver with a chevron. Swiping the
+ * sliver back or tapping it brings the button out. Both are remembered across
+ * pages and launches. Hidden when the person turned it off in Assistant
+ * settings, and with the side rail, which has the Assistant as an item.
  */
-export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps) {
+export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: AssistantFabProps) {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const prefs = useAssistantPrefs();
   const { navPlacement } = useDeviceLayout();
   const visible = useAssistantFabEnabled() && navPlacement !== 'side';
@@ -84,6 +98,14 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
   // Where the button is heading, so the saved choice does not restart a throw.
   const target = useSharedValue(tucked ? tuckDistance : 0);
   const dragStart = useSharedValue(0);
+  // How far the button has been dragged up from its place in the row, and the
+  // most it can go (measured once the row is laid out).
+  const savedLift = Math.max(0, prefs.fabLift - raised);
+  const lift = useSharedValue(savedLift);
+  const liftTarget = useSharedValue(savedLift);
+  const liftStart = useSharedValue(0);
+  const maxLift = useSharedValue(Number.MAX_SAFE_INTEGER);
+  const slotRef = useRef<ViewInstance | null>(null);
   const pressed = useSharedValue(0);
   // Until it first shows (the saved settings still loading), it takes its
   // place without a spring, so a tucked button does not slide away on launch.
@@ -96,8 +118,27 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
     target.value = next;
     offset.value = animate ? withSpring(next, SPRING) : next;
   }, [offset, target, tuckDistance, tucked, visible]);
+  // Dragged on another page (or before a restart): go to the same height.
+  useEffect(() => {
+    const next = Math.min(savedLift, maxLift.value);
+    if (liftTarget.value === next) return;
+    liftTarget.value = next;
+    lift.value = withSpring(next, SPRING);
+  }, [lift, liftTarget, maxLift, savedLift]);
+  const measureMaxLift = () => {
+    slotRef.current?.measureInWindow((_x, y) => {
+      if (!y) return;
+      maxLift.value = Math.max(0, y - insets.top - TOP_CLEARANCE);
+      // A smaller screen or a taller row than where it was dragged: keep it below the header.
+      if (lift.value > maxLift.value) {
+        liftTarget.value = maxLift.value;
+        lift.value = maxLift.value;
+      }
+    });
+  };
 
   const gesture = useMemo(() => {
+    const setLift = (value: number) => setAssistantPref('fabLift', value && value + raised);
     const setTucked = (value: boolean) => {
       // Let go where it was: nothing changes, so no tick.
       if (getAssistantPrefs().fabTucked === value) return;
@@ -116,18 +157,27 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
     // A little extra room to grab the thin sliver when it is tucked.
     const hitSlop = { right: 12, top: 6, bottom: 6 };
     const pan = Gesture.Pan()
-      .enabled(canTuck)
       .hitSlop(hitSlop)
       .activeOffsetX([-10, 10])
-      .failOffsetY([-12, 12])
+      .activeOffsetY([-10, 10])
       .onBegin(() => {
         dragStart.value = offset.value;
+        liftStart.value = lift.value;
         if (onHoldChange) scheduleOnRN(onHoldChange, true);
       })
       .onFinalize(() => {
         if (onHoldChange) scheduleOnRN(onHoldChange, false);
       })
       .onUpdate((event) => {
+        // Up is a higher lift, with a rubber band past the tab bar and the header.
+        const rawLift = liftStart.value - event.translationY;
+        lift.value =
+          rawLift < 0
+            ? rawLift * RUBBER_BAND
+            : rawLift > maxLift.value
+              ? maxLift.value + (rawLift - maxLift.value) * RUBBER_BAND
+              : rawLift;
+        if (!canTuck) return;
         // Toward the left edge is toward tucked.
         const raw = dragStart.value - event.translationX;
         offset.value =
@@ -138,7 +188,17 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
               : raw;
       })
       .onEnd((event) => {
-        // A flick decides; otherwise wherever it is let go, past halfway tucks.
+        // It stays at the height it was let go at, carried a little by a flick;
+        // close to its place above the tab bar, it settles back there.
+        const liftVelocity = -event.velocityY;
+        const thrown = lift.value + liftVelocity * LIFT_MOMENTUM;
+        const settled = Math.round(Math.min(maxLift.value, Math.max(0, thrown)));
+        const nextLift = settled < LIFT_SNAP ? 0 : settled;
+        liftTarget.value = nextLift;
+        lift.value = withSpring(nextLift, { ...SPRING, velocity: liftVelocity });
+        scheduleOnRN(setLift, nextLift);
+        if (!canTuck) return;
+        // Sideways a flick decides; otherwise wherever it is let go, past halfway tucks.
         const velocity = -event.velocityX;
         const tuck = velocity > 350 || (velocity > -350 && offset.value > tuckDistance / 2);
         const next = tuck ? tuckDistance : 0;
@@ -159,17 +219,41 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
         scheduleOnRN(tapped);
       });
     return Gesture.Race(pan, tap);
-  }, [canTuck, dragStart, offset, onHoldChange, pressed, target, tuckDistance, tucked]);
+  }, [
+    canTuck,
+    dragStart,
+    lift,
+    liftStart,
+    liftTarget,
+    maxLift,
+    offset,
+    onHoldChange,
+    pressed,
+    raised,
+    target,
+    tuckDistance,
+    tucked,
+  ]);
 
-  // The slot follows the button between its two resting places; an overshoot
-  // moves only the button, so a row beside it does not wobble.
-  const slotStyle = useAnimatedStyle(() => ({
-    width: ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value)),
-  }));
+  // The slot follows the button between its two resting places, and gives
+  // its room (and the gap after it) to the row once the button is lifted out
+  // of it. An overshoot moves only the button, so the row does not wobble.
+  const slotStyle = useAnimatedStyle(() => {
+    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
+    const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
+    return { width: out * (1 - lifted), marginRight: -ASSISTANT_FAB_ROW_GAP * lifted };
+  });
   const buttonStyle = useAnimatedStyle(() => {
+    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
     const overshoot = offset.value - Math.min(tuckDistance, Math.max(0, offset.value));
+    const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
     return {
-      transform: [{ translateX: -overshoot }, { scale: 1 - pressed.value * 0.08 }],
+      transform: [
+        // Held where it was as the slot under it narrows.
+        { translateX: out * lifted - overshoot },
+        { translateY: -lift.value },
+        { scale: 1 - pressed.value * 0.08 },
+      ],
     };
   });
   // Going away, the icon shrinks and fades; a chevron in the sliver left on
@@ -198,6 +282,8 @@ export function AssistantFab({ tab, edgeInset, onHoldChange }: AssistantFabProps
   return (
     <>
       <Animated.View
+        ref={slotRef}
+        onLayout={measureMaxLift}
         entering={ZoomIn.duration(180)}
         exiting={ZoomOut.duration(140)}
         style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}

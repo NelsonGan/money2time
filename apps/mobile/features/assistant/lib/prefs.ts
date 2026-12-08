@@ -17,7 +17,14 @@ export interface AssistantPrefs {
   keepHistory: boolean;
   /** The floating button was swiped half off screen, toward the edge. */
   fabTucked: boolean;
+  /** How far the floating button was dragged up from its place above the tab bar, in points. */
+  fabLift: number;
 }
+
+/** The settings that are switches in Assistant settings. */
+export type AssistantSwitch = {
+  [K in keyof AssistantPrefs]: AssistantPrefs[K] extends boolean ? K : never;
+}[keyof AssistantPrefs];
 
 export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
   floatingButton: true,
@@ -25,6 +32,7 @@ export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
   followupsOpen: true,
   keepHistory: true,
   fabTucked: false,
+  fabLift: 0,
 };
 
 const STORAGE_KEY = 'money2time.assistant.prefs';
@@ -40,7 +48,12 @@ export function parseAssistantPrefs(raw: string | null): AssistantPrefs {
     const stored = value as Record<string, unknown>;
     const out = { ...DEFAULT_ASSISTANT_PREFS };
     for (const key of Object.keys(out) as (keyof AssistantPrefs)[]) {
-      if (typeof stored[key] === 'boolean') out[key] = stored[key];
+      const saved = stored[key];
+      if (typeof out[key] === 'boolean' && typeof saved === 'boolean') {
+        Object.assign(out, { [key]: saved });
+      } else if (typeof out[key] === 'number' && typeof saved === 'number' && isFinite(saved)) {
+        Object.assign(out, { [key]: Math.max(0, saved) });
+      }
     }
     return out;
   } catch {
@@ -66,7 +79,7 @@ void AsyncStorage.getItem(STORAGE_KEY)
   .then((raw) => {
     const stored = parseAssistantPrefs(raw);
     const next = { ...stored };
-    for (const key of changedBeforeLoad) next[key] = prefs[key];
+    for (const key of changedBeforeLoad) Object.assign(next, { [key]: prefs[key] });
     prefs = next;
     if (changedBeforeLoad.size) persist();
   })

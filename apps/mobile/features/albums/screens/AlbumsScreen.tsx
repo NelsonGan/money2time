@@ -23,6 +23,7 @@ import {
 import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
+import { ASSISTANT_FAB_ROW_GAP } from '~/features/assistant/lib/fabInset';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -646,7 +647,10 @@ function ActiveAlbumFooter({ width, album, onPress, onAssistantHold }: ActiveAlb
       className="pt-2"
       style={{ paddingBottom: bottomNavInset, paddingHorizontal: SCREEN_PADDING }}
     >
-      <View className="flex-row items-center gap-3" style={width ? { width } : undefined}>
+      <View
+        className="flex-row items-center"
+        style={[{ gap: ASSISTANT_FAB_ROW_GAP }, width ? { width } : undefined]}
+      >
         {/* In two columns the page's edge is not always the screen's: no tucking. */}
         <AssistantFab
           tab="albums"

@@ -14,7 +14,12 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 
-import { type AssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
+import {
+  type AssistantPrefs,
+  type AssistantSwitch,
+  setAssistantPref,
+  useAssistantPrefs,
+} from '../lib/prefs';
 import { forgetAssistantChat } from '../lib/savedChat';
 import { deleteAllThreads } from '../lib/threads';
 
@@ -23,7 +28,7 @@ function SwitchCard({
   rows,
   prefs,
 }: {
-  rows: { key: keyof AssistantPrefs; label: string; info: string }[];
+  rows: { key: AssistantSwitch; label: string; info: string }[];
   prefs: AssistantPrefs;
 }) {
   const colors = useThemeColors();

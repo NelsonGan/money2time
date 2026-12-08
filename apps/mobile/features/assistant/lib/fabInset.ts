@@ -5,6 +5,8 @@ import { useAssistantPrefs, useAssistantPrefsLoaded } from './prefs';
 
 /** The floating Assistant button's diameter. */
 export const ASSISTANT_FAB_SIZE = 50;
+/** The gap between the button and what floats in its row (Home's Today pill, Albums' Auto-add). */
+export const ASSISTANT_FAB_ROW_GAP = 12;
 /** Room kept between the button and the last row of a page it floats over. */
 const CONTENT_GAP = 8;
 
