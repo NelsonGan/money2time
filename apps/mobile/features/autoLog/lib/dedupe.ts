@@ -280,8 +280,12 @@ export function findDuplicate(
 // logged. Banks often announce one payment twice (MAE posts a second alert, or
 // posts the same one again minutes later), and each copy reaches review.
 
-/** The same text from the same app this close together is the alert posted again. */
-export const NOTIFICATION_REPOST_WINDOW = 60 * MINUTE;
+/**
+ * The same notification (same Android key) with the same text this close
+ * together is the alert posted again. Two purchases each get their own alert,
+ * so identical text alone (a fare, a top-up) never counts past the twin window.
+ */
+export const NOTIFICATION_REPOST_WINDOW = 30 * MINUTE;
 /** A second, differently worded alert for one payment arrives within minutes. */
 export const NOTIFICATION_TWIN_WINDOW = 10 * MINUTE;
 
@@ -292,6 +296,8 @@ export interface NotificationLogRef {
   sourceLabel: string | null;
   capturedAt: string;
   dedupeKey: string | null;
+  /** The notification's own key on Android; null on iOS. */
+  nativeKey: string | null;
   type: 'expense' | 'income';
   amount: number;
   currency: string;
@@ -314,8 +320,8 @@ function relatedMerchants(a: string, b: string): boolean {
 
 /**
  * The logged notification `incoming` repeats, if any: same account, type and
- * amount, and either the same text from the same app within the hour, or a
- * matching merchant (or none read) within minutes. Two separate purchases of
+ * amount, and either the same notification posted again with the same text
+ * within half an hour, or a matching merchant (or none read) within minutes. Two separate purchases of
  * one amount at one shop minutes apart also match; the setting that skips
  * duplicates can be turned off for that, and each skip can be undone.
  */
@@ -335,6 +341,8 @@ export function findLoggedNotificationTwin(
       ref.sourceKey === incoming.sourceKey &&
       !!ref.dedupeKey &&
       ref.dedupeKey === incoming.dedupeKey &&
+      !!ref.nativeKey &&
+      ref.nativeKey === incoming.nativeKey &&
       gap <= NOTIFICATION_REPOST_WINDOW;
     const twin = gap <= NOTIFICATION_TWIN_WINDOW && relatedMerchants(merchant, merchantOf(ref));
     if ((repost || twin) && (!best || gap < best.gap)) best = { ref, gap };

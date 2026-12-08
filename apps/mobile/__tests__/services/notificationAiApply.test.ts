@@ -564,3 +564,58 @@ describe('applyNotificationAiResults: duplicates', () => {
     expect(summary.duplicates).toBe(0);
   });
 });
+
+describe('undoNotificationAiReview: skipped copies', () => {
+  it('brings the copies skipped against an undone payment back to review', async () => {
+    const original = pending({
+      result: 'expense',
+      transactionId: 'tx',
+      ai: { decision: 'expense', applied: true, seen: true, reviewedAt: NOW.toISOString() },
+    });
+    const copy = pending({
+      id: 'two',
+      result: 'none',
+      ai: {
+        decision: 'ignore',
+        reason: 'duplicate',
+        applied: true,
+        seen: false,
+        reviewedAt: NOW.toISOString(),
+      },
+    });
+    jest.mocked(readNotificationScanHistory).mockResolvedValue([original, copy]);
+    jest.mocked(paymentAlertCapturesRepository.getById).mockReturnValue({
+      id: 'one',
+      status: 'logged',
+      transactionId: 'tx',
+      capturedAt: '2026-11-02T08:00:00.000Z',
+    } as never);
+    jest.mocked(paymentAlertCapturesRepository.update).mockImplementation(() => undefined);
+    jest.mocked(paymentAlertCapturesRepository.listSince).mockReturnValue([
+      { id: 'two', status: 'duplicate', duplicateOf: 'one' },
+      { id: 'three', status: 'duplicate', duplicateOf: 'other' },
+    ] as never);
+
+    await undoNotificationAiReview('one', { ...deps(), deleteTransaction });
+
+    expect(paymentAlertCapturesRepository.update).toHaveBeenCalledWith('two', {
+      status: 'pending',
+      reason: 'mode_review',
+      duplicateOf: null,
+    });
+    expect(paymentAlertCapturesRepository.update).not.toHaveBeenCalledWith(
+      'three',
+      expect.anything(),
+    );
+    expect(recordNotificationScan).toHaveBeenCalledWith(
+      'user',
+      expect.objectContaining({
+        id: 'two',
+        result: 'pending',
+        ai: expect.objectContaining({ reason: 'duplicate', undone: true, applied: false }),
+      }),
+      0,
+      true,
+    );
+  });
+});

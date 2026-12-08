@@ -275,9 +275,13 @@ export interface NotificationAiApplySummary {
  * deleted one is gone.
  */
 function loggedNotificationsNear(capturedAt: string): NotificationLogRef[] {
-  const since = new Date(Date.parse(capturedAt) - NOTIFICATION_REPOST_WINDOW).toISOString();
+  const at = Date.parse(capturedAt);
+  if (Number.isNaN(at)) return [];
+  const since = new Date(at - NOTIFICATION_REPOST_WINDOW).toISOString();
   return paymentAlertCapturesRepository.listSince(since).flatMap((capture) => {
     if (capture.status !== 'logged' || !capture.transactionId) return [];
+    // listSince has no upper bound: skip later captures before reading their transactions.
+    if (Date.parse(capture.capturedAt) - at > NOTIFICATION_REPOST_WINDOW) return [];
     const saved = transactionsRepository.getById(capture.transactionId);
     if (!saved?.accountId || (saved.type !== 'expense' && saved.type !== 'income')) return [];
     return [
@@ -287,6 +291,7 @@ function loggedNotificationsNear(capturedAt: string): NotificationLogRef[] {
         sourceLabel: capture.sourceLabel,
         capturedAt: capture.capturedAt,
         dedupeKey: capture.dedupeKey,
+        nativeKey: capture.nativeKey,
         type: saved.type,
         amount: saved.amount,
         currency: saved.currency,
@@ -334,7 +339,8 @@ export function applyNotificationAiResults(
       getNotificationScanHistoryGeneration(deps.appUserId) === deps.generation;
     if (!isCurrent()) return summary;
     const rows = await readNotificationScanHistory(deps.appUserId);
-    // Oldest first, so of two alerts for one payment the first is the one logged.
+    // Oldest first, so of two alerts for one payment in this batch the first is
+    // the one logged. Across batches (sent newest first) the later one may be.
     const capturedAt = new Map(rows.map((row) => [row.id, Date.parse(row.capturedAt)]));
     const ordered = [...results].sort(
       (a, b) => (capturedAt.get(a.id) ?? 0) - (capturedAt.get(b.id) ?? 0),
@@ -445,6 +451,7 @@ export function applyNotificationAiResults(
                 sourceLabel: stored.sourceLabel ?? entry.sourceLabel,
                 capturedAt: entry.capturedAt,
                 dedupeKey: stored.dedupeKey,
+                nativeKey: stored.nativeKey,
                 type,
                 amount: amount.amount,
                 currency: amount.currency,
@@ -564,6 +571,35 @@ export function undoNotificationAiReview(
       deps.generation,
       true,
     );
+    // Alerts skipped as copies of this payment go back to review with it: with
+    // the original undone, one of them may be the payment to keep.
+    const since = Date.parse(stored.capturedAt) - NOTIFICATION_REPOST_WINDOW;
+    if (!Number.isNaN(since)) {
+      for (const twin of paymentAlertCapturesRepository.listSince(new Date(since).toISOString())) {
+        if (twin.status !== 'duplicate' || twin.duplicateOf !== id) continue;
+        const twinEntry = rows.find((row) => row.id === twin.id);
+        // Without its history row it could not be shown in To review: leave it.
+        if (!twinEntry) continue;
+        paymentAlertCapturesRepository.update(twin.id, {
+          status: 'pending',
+          reason: 'mode_review',
+          duplicateOf: null,
+        });
+        await recordNotificationScan(
+          deps.appUserId,
+          {
+            ...twinEntry,
+            result: 'pending',
+            transactionId: null,
+            ...(twinEntry.ai
+              ? { ai: { ...twinEntry.ai, applied: false, seen: true, undone: true } }
+              : {}),
+          },
+          deps.generation,
+          true,
+        );
+      }
+    }
     return true;
   });
   decisions = work.catch(() => undefined);

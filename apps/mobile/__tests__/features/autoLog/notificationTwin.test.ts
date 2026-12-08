@@ -6,6 +6,7 @@ const ref = (overrides: Partial<NotificationLogRef> = {}): NotificationLogRef =>
   sourceLabel: 'MAE',
   capturedAt: '2026-12-08T04:00:00.000Z',
   dedupeKey: 'same-text',
+  nativeKey: '0|com.maybank2u.life|7|null|10123',
   type: 'expense',
   amount: 10,
   currency: 'MYR',
@@ -21,11 +22,25 @@ describe('findLoggedNotificationTwin', () => {
     expect(findLoggedNotificationTwin(incoming(), [ref()])?.captureId).toBe('logged');
   });
 
-  it('finds the same text from the same app up to an hour later', () => {
-    const later = incoming({ capturedAt: '2026-12-08T04:55:00.000Z', note: 'TRC Frozen' });
+  it('finds the same notification posted again up to half an hour later', () => {
+    const later = incoming({ capturedAt: '2026-12-08T04:28:00.000Z', note: 'TRC Frozen' });
     expect(findLoggedNotificationTwin(later, [ref()])?.captureId).toBe('logged');
-    const nextDay = incoming({ capturedAt: '2026-12-09T04:00:00.000Z' });
-    expect(findLoggedNotificationTwin(nextDay, [ref()])).toBeNull();
+    const tooLate = incoming({ capturedAt: '2026-12-08T04:45:00.000Z' });
+    expect(findLoggedNotificationTwin(tooLate, [ref()])).toBeNull();
+  });
+
+  it('keeps a second purchase whose own alert reads the same, past a few minutes', () => {
+    // A fare paid twice: identical text, but a new notification each time.
+    const fare = { dedupeKey: 'fare-text', note: null, amount: 1.2 };
+    const second = incoming({
+      ...fare,
+      nativeKey: '0|com.maybank2u.life|8|null|10123',
+      capturedAt: '2026-12-08T04:20:00.000Z',
+    });
+    expect(findLoggedNotificationTwin(second, [ref(fare)])).toBeNull();
+    // Within minutes it is still taken for a second alert of one payment.
+    const soon = incoming({ ...fare, nativeKey: '0|com.maybank2u.life|8|null|10123' });
+    expect(findLoggedNotificationTwin(soon, [ref(fare)])?.captureId).toBe('logged');
   });
 
   it('finds a second, differently worded alert for the same shop within minutes', () => {

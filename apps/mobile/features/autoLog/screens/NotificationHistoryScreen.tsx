@@ -720,8 +720,9 @@ function NotificationReviewCard({
             ) : null}
             <Pencil size={13} color={colors.textMuted} />
           </Pressable>
-        ) : logged && selected.amount ? (
-          // An ignored notification moved no money; its figures may be a code or balance.
+        ) : (logged || entry.ai?.reason === 'duplicate') && selected.amount ? (
+          // An ignored notification moved no money; its figures may be a code or
+          // balance. A skipped duplicate keeps its amount (muted) to match it up.
           <Text
             variant="bodyStrong"
             tone={tone}
