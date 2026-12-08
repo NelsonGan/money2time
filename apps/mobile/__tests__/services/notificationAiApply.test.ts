@@ -22,7 +22,11 @@ jest.mock('~/services/notificationScanHistory', () => ({
   getNotificationScanHistoryGeneration: jest.fn(() => 0),
 }));
 jest.mock('~/lib/repositories/paymentAlertCapturesRepository', () => ({
-  paymentAlertCapturesRepository: { getById: jest.fn(), update: jest.fn() },
+  paymentAlertCapturesRepository: {
+    getById: jest.fn(),
+    update: jest.fn(),
+    listSince: jest.fn(() => []),
+  },
 }));
 jest.mock('~/lib/repositories/transactionsRepository', () => ({
   transactionsRepository: { getById: jest.fn(() => null) },
@@ -97,7 +101,7 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 1, income: 0, ignored: 0, kept: 0 });
+    expect(summary).toEqual({ expense: 1, income: 0, ignored: 0, kept: 0, duplicates: 0 });
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'expense',
@@ -198,7 +202,7 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 1 });
+    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 1, duplicates: 0 });
     expect(create).not.toHaveBeenCalled();
     expect(recordNotificationScan).toHaveBeenCalledWith(
       'user',
@@ -233,6 +237,7 @@ describe('applyNotificationAiResults', () => {
             sources: {
               'android_notification:com.maybank': { accountId: 'a1' },
             },
+            aiReview: { enabled: true, logTypes: 'both', skipDuplicates: true },
           } as never,
         }),
       },
@@ -278,7 +283,7 @@ describe('applyNotificationAiResults', () => {
       deps(),
       () => NOW,
     );
-    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 0 });
+    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 0 });
     expect(create).not.toHaveBeenCalled();
     expect(recordNotificationScan).toHaveBeenCalledWith(
       'user',
@@ -364,6 +369,7 @@ describe('undoNotificationAiReview', () => {
       status: 'pending',
       reason: 'mode_review',
       transactionId: null,
+      duplicateOf: null,
     });
     expect(deleteTransaction).toHaveBeenCalledWith('tx');
     expect(recordNotificationScan).toHaveBeenCalledWith(
@@ -397,5 +403,219 @@ describe('undoNotificationAiReview', () => {
     const undone = await undoNotificationAiReview('one', { ...deps(), deleteTransaction });
     expect(undone).toBe(false);
     expect(paymentAlertCapturesRepository.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('applyNotificationAiResults: duplicates', () => {
+  const STARBUCKS = { id: 'one', decision: 'expense' as const, amount: 14.5, currency: 'MYR' };
+  /** An in-memory captures table, so a payment logged in the loop is seen by the next one. */
+  function capturesTable(
+    rows: Record<string, { status: string; transactionId: string | null; capturedAt: string }>,
+  ) {
+    const table = Object.fromEntries(
+      Object.entries(rows).map(([id, row]) => [
+        id,
+        { id, sourceKey: 'com.maybank2u.life', sourceLabel: 'MAE', dedupeKey: 'k1', ...row },
+      ]),
+    );
+    jest
+      .mocked(paymentAlertCapturesRepository.getById)
+      .mockImplementation((id) => (table[id] ?? null) as never);
+    jest
+      .mocked(paymentAlertCapturesRepository.update)
+      .mockImplementation((id, input) => void Object.assign(table[id], input));
+    jest
+      .mocked(paymentAlertCapturesRepository.listSince)
+      .mockImplementation(() => Object.values(table) as never);
+    return table;
+  }
+  const savedStarbucks = {
+    id: 'tx0',
+    type: 'expense',
+    amount: 14.5,
+    currency: 'MYR',
+    accountId: 'a1',
+    note: 'STARBUCKS',
+  };
+
+  it('skips a payment already logged from an earlier alert, and says why', async () => {
+    const table = capturesTable({
+      zero: { status: 'logged', transactionId: 'tx0', capturedAt: '2026-11-02T07:58:00.000Z' },
+      one: { status: 'pending', transactionId: null, capturedAt: '2026-11-02T08:00:00.000Z' },
+    });
+    jest
+      .mocked(transactionsRepository.getById)
+      .mockImplementation((id) => (id === 'tx0' ? savedStarbucks : null) as never);
+
+    const summary = await applyNotificationAiResults(
+      [{ ...STARBUCKS, note: 'Starbucks' }],
+      'both',
+      deps(),
+      () => NOW,
+    );
+
+    expect(summary).toEqual({ expense: 0, income: 0, ignored: 0, kept: 0, duplicates: 1 });
+    expect(create).not.toHaveBeenCalled();
+    expect(table.one).toMatchObject({
+      status: 'duplicate',
+      reason: 'duplicate',
+      duplicateOf: 'zero',
+    });
+    expect(recordNotificationScan).toHaveBeenCalledWith(
+      'user',
+      expect.objectContaining({
+        result: 'none',
+        ai: {
+          decision: 'ignore',
+          reason: 'duplicate',
+          applied: true,
+          seen: false,
+          reviewedAt: NOW.toISOString(),
+        },
+      }),
+      0,
+    );
+  });
+
+  it('logs it anyway when the user turned skipping duplicates off', async () => {
+    capturesTable({
+      zero: { status: 'logged', transactionId: 'tx0', capturedAt: '2026-11-02T07:58:00.000Z' },
+      one: { status: 'pending', transactionId: null, capturedAt: '2026-11-02T08:00:00.000Z' },
+    });
+    jest
+      .mocked(transactionsRepository.getById)
+      .mockImplementation((id) => (id === 'tx0' ? savedStarbucks : null) as never);
+    const base = deps();
+    const summary = await applyNotificationAiResults([STARBUCKS], 'both', {
+      ...base,
+      getCurrent: () => ({
+        ...base.getCurrent(),
+        paymentAlertPrefs: {
+          version: 1,
+          alertsEnabled: true,
+          sources: {},
+          ignorePhrases: [],
+          aiReview: { enabled: true, logTypes: 'both', skipDuplicates: false },
+        },
+      }),
+    });
+
+    expect(summary.expense).toBe(1);
+    expect(summary.duplicates).toBe(0);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs the first of two alerts in one batch and skips the second', async () => {
+    const table = capturesTable({
+      one: { status: 'pending', transactionId: null, capturedAt: '2026-11-02T08:00:00.000Z' },
+      two: { status: 'pending', transactionId: null, capturedAt: '2026-11-02T08:03:00.000Z' },
+    });
+    jest
+      .mocked(readNotificationScanHistory)
+      .mockResolvedValue([
+        pending({ id: 'two', capturedAt: '2026-11-02T08:03:00.000Z' }),
+        pending(),
+      ]);
+    jest
+      .mocked(transactionsRepository.getById)
+      .mockImplementation((id) => (id === 'tx' ? { ...savedStarbucks, id: 'tx' } : null) as never);
+
+    // Newest first, as the Worker answers the run's newest-first batch.
+    const summary = await applyNotificationAiResults(
+      [
+        { ...STARBUCKS, id: 'two', note: 'STARBUCKS' },
+        { ...STARBUCKS, note: 'STARBUCKS' },
+      ],
+      'both',
+      deps(),
+      () => NOW,
+    );
+
+    expect(summary).toEqual({ expense: 1, income: 0, ignored: 0, kept: 0, duplicates: 1 });
+    expect(table.one).toMatchObject({ status: 'logged', transactionId: 'tx' });
+    expect(table.two).toMatchObject({ status: 'duplicate', duplicateOf: 'one' });
+  });
+
+  it('logs a different shop paid the same amount minutes later', async () => {
+    capturesTable({
+      zero: { status: 'logged', transactionId: 'tx0', capturedAt: '2026-11-02T07:58:00.000Z' },
+      one: { status: 'pending', transactionId: null, capturedAt: '2026-11-02T08:00:00.000Z' },
+    });
+    // Different text, so a different fingerprint.
+    jest.mocked(paymentAlertCapturesRepository.getById).mockReturnValue({
+      id: 'one',
+      status: 'pending',
+      transactionId: null,
+      sourceKey: 'com.maybank2u.life',
+      dedupeKey: 'k2',
+    } as never);
+    jest
+      .mocked(transactionsRepository.getById)
+      .mockImplementation((id) => (id === 'tx0' ? savedStarbucks : null) as never);
+
+    const summary = await applyNotificationAiResults(
+      [{ ...STARBUCKS, note: 'Family Mart' }],
+      'both',
+      deps(),
+      () => NOW,
+    );
+
+    expect(summary.expense).toBe(1);
+    expect(summary.duplicates).toBe(0);
+  });
+});
+
+describe('undoNotificationAiReview: skipped copies', () => {
+  it('brings the copies skipped against an undone payment back to review', async () => {
+    const original = pending({
+      result: 'expense',
+      transactionId: 'tx',
+      ai: { decision: 'expense', applied: true, seen: true, reviewedAt: NOW.toISOString() },
+    });
+    const copy = pending({
+      id: 'two',
+      result: 'none',
+      ai: {
+        decision: 'ignore',
+        reason: 'duplicate',
+        applied: true,
+        seen: false,
+        reviewedAt: NOW.toISOString(),
+      },
+    });
+    jest.mocked(readNotificationScanHistory).mockResolvedValue([original, copy]);
+    jest.mocked(paymentAlertCapturesRepository.getById).mockReturnValue({
+      id: 'one',
+      status: 'logged',
+      transactionId: 'tx',
+      capturedAt: '2026-11-02T08:00:00.000Z',
+    } as never);
+    jest.mocked(paymentAlertCapturesRepository.update).mockImplementation(() => undefined);
+    jest.mocked(paymentAlertCapturesRepository.listSince).mockReturnValue([
+      { id: 'two', status: 'duplicate', duplicateOf: 'one' },
+      { id: 'three', status: 'duplicate', duplicateOf: 'other' },
+    ] as never);
+
+    await undoNotificationAiReview('one', { ...deps(), deleteTransaction });
+
+    expect(paymentAlertCapturesRepository.update).toHaveBeenCalledWith('two', {
+      status: 'pending',
+      reason: 'mode_review',
+      duplicateOf: null,
+    });
+    expect(paymentAlertCapturesRepository.update).not.toHaveBeenCalledWith(
+      'three',
+      expect.anything(),
+    );
+    expect(recordNotificationScan).toHaveBeenCalledWith(
+      'user',
+      expect.objectContaining({
+        id: 'two',
+        result: 'pending',
+        ai: expect.objectContaining({ reason: 'duplicate', undone: true, applied: false }),
+      }),
+      0,
+      true,
+    );
   });
 });

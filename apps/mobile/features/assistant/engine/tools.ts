@@ -42,6 +42,7 @@ import type {
   Column,
   ColumnFormat,
   Row,
+  SeriesInfo,
   ToolError,
   ToolOutput,
 } from './types';
@@ -291,6 +292,15 @@ function seriesTooLong(group: GroupBy, range: DayRange): ToolError | null {
   return null;
 }
 
+/** The key of the time bucket that holds today, as `timeBuckets` writes it. */
+function currentBucketKey(data: AssistantData, group: GroupBy): string | null {
+  if (group === 'day') return data.today;
+  if (group === 'week') return weekStartOf(data.today, data.weekStartsOn);
+  if (group === 'month') return monthKeyOf(data, { date: data.today });
+  if (group === 'year') return data.today.slice(0, 4);
+  return null;
+}
+
 /** Every bucket of a time series in the range, so empty months read as 0, not as missing. */
 function timeBuckets(data: AssistantData, group: GroupBy, range: DayRange): GroupKey[] {
   const keys: GroupKey[] = [];
@@ -394,7 +404,13 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   const isTime = TIME_GROUPS.has(group) || group === 'weekday';
   const wage = hasWage(data);
   const meta: Record<string, Cell> = { type, from: range.from, to: range.to, group_by: group };
-  if (range.to > data.today && range.from <= data.today) meta.in_progress_until = data.today;
+  if (range.to > data.today && range.from <= data.today) {
+    meta.in_progress_until = data.today;
+    // The bucket holding today, for the app's charts to open on (a payday
+    // cycle's month can start before or after the calendar month).
+    const current = currentBucketKey(data, group);
+    if (current) meta._current = current;
+  }
 
   if (type === 'cashflow') {
     let shown = buckets;
@@ -472,13 +488,16 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
       expense: 0,
     });
   }
+  const split = isTime ? splitSeries(data, items, group, input) : null;
+  if (split && isToolError(split as ToolOutput)) return split as ToolError;
+  const splitBy = split as SplitResult | null;
   const rows: Row[] = shown.map((b) => {
-    const row: Row = {
-      _key: b.key,
-      label: b.label,
-      value: money(b.value),
-      count: b.count,
-    };
+    const row: Row = { _key: b.key, label: b.label };
+    if (splitBy) {
+      for (const s of splitBy.series) row[s.key] = money(splitBy.values.get(b.key)?.get(s.id) ?? 0);
+    }
+    row.value = money(b.value);
+    row.count = b.count;
     if (!isTime) row.share = ratio(b.value, total);
     if (wage) row.hours = hours(b.hours);
     if (b.icon) row._icon = b.icon;
@@ -488,6 +507,7 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   });
   const columns: Column[] = [
     { key: 'label', format: labelFormat(group) },
+    ...(splitBy?.series.map((s): Column => ({ key: s.key, format: 'money' })) ?? []),
     { key: 'value', format: 'money' },
     { key: 'count', format: 'count' },
   ];
@@ -505,12 +525,14 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   }
   const days = daysBetween(range.from, range.to < data.today ? range.to : data.today) + 1;
   if (days > 0) meta.per_day = money(total / days);
+  if (splitBy) meta.split_by = splitBy.group;
   return {
     ref,
     kind: isTime ? 'series' : 'breakdown',
     columns,
     rows,
     meta,
+    ...(splitBy ? { series: splitBy.series.map(({ id: _id, ...rest }) => rest) } : {}),
     open: {
       screen: 'insights',
       insight: isTime
@@ -522,6 +544,90 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
           : 'expense_breakdown',
     },
   };
+}
+
+/** Groups a time series can be split into, one line or stack per group. */
+const SPLIT_GROUPS = new Set<GroupBy>([
+  'category',
+  'subcategory',
+  'account',
+  'payee',
+  'place',
+  'sentiment',
+]);
+/** Keys a series column may not take, since the row already uses them. */
+const RESERVED_KEYS = new Set(['label', 'value', 'count', 'hours', 'share']);
+
+interface SplitResult {
+  group: GroupBy;
+  /** In the order drawn: the biggest first, "Other" last. `key` is the row key (the label). */
+  series: (SeriesInfo & { id: string })[];
+  /** Time bucket key → series id → total. */
+  values: Map<string, Map<string, number>>;
+}
+
+/**
+ * A time series cut into its biggest groups (`split_by`): one column per
+ * group, named by the group, so the chart can stack or draw a line for each.
+ * Groups past `split_limit` (default 5, at most 8) add up to one "Other".
+ */
+function splitSeries(
+  data: AssistantData,
+  items: FlowItem[],
+  group: GroupBy,
+  input: Input,
+): SplitResult | ToolError | null {
+  if (input.split_by === undefined || input.split_by === null || input.split_by === 'none')
+    return null;
+  const by = readGroup(input.split_by, 'category');
+  if (typeof by !== 'string') return by;
+  if (!SPLIT_GROUPS.has(by)) {
+    return { error: `split_by must be one of ${[...SPLIT_GROUPS].join(', ')}` };
+  }
+  const limit = clampInt(input.split_limit, 5, 1, 8);
+  // Splitting named categories ("Food, Transport and Lifestyle") counts a
+  // group's (album's) entries in their own category, or a trip would take a
+  // line of its own that the question never asked about.
+  const keyData =
+    by === 'category' && input.categories !== undefined ? { ...data, albumOf: undefined } : data;
+  const totals = new Map<string, GroupKey & { total: number }>();
+  const cells: { time: string; id: string; value: number }[] = [];
+  for (const item of items) {
+    const key = groupKeyOf(keyData, item, by);
+    const entry = totals.get(key.key) ?? { ...key, total: 0 };
+    entry.total += item.value;
+    totals.set(key.key, entry);
+    cells.push({ time: groupKeyOf(data, item, group).key, id: key.key, value: item.value });
+  }
+  const ranked = [...totals.values()].sort((a, b) => b.total - a.total);
+  const kept = ranked.length > limit ? ranked.slice(0, limit - 1) : ranked;
+  const keptIds = new Set(kept.map((entry) => entry.key));
+  const rest = ranked.length - kept.length;
+  const used = new Set<string>();
+  const uniqueKey = (label: string) => {
+    let base = label.startsWith('_') ? label.slice(1) || 'Other' : label;
+    if (RESERVED_KEYS.has(base.toLowerCase())) base = `${base} `;
+    let key = base;
+    for (let n = 2; used.has(key); n++) key = `${base} (${n})`;
+    used.add(key);
+    return key;
+  };
+  const series: SplitResult['series'] = kept.map((entry) => {
+    const info: SplitResult['series'][number] = { id: entry.key, key: uniqueKey(entry.label) };
+    if (entry.icon) info.icon = entry.icon;
+    if (entry.album) info.album = true;
+    if (entry.categoryId) info.categoryId = entry.categoryId;
+    return info;
+  });
+  if (rest > 0) series.push({ id: '__other', key: uniqueKey(`Other (${rest})`), other: true });
+  const values = new Map<string, Map<string, number>>();
+  for (const cell of cells) {
+    const id = keptIds.has(cell.id) ? cell.id : '__other';
+    const row = values.get(cell.time) ?? new Map<string, number>();
+    row.set(id, (row.get(id) ?? 0) + cell.value);
+    values.set(cell.time, row);
+  }
+  return { group: by, series, values };
 }
 
 /** Savings rate; null when there is too little income for a rate to mean anything. */
@@ -634,6 +740,8 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     baseline_total: money(totalB),
     diff: money(totalA - totalB),
     change: ratio(totalA - totalB, totalB),
+    // App-only: names the table's first column ("Category").
+    _group_by: group,
   };
   // A period still running is compared fairly: the baseline up to the same day.
   if (period.to >= data.today && period.from <= data.today) {

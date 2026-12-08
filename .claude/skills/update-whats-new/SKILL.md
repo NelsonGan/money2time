@@ -153,7 +153,8 @@ cd "$(git rev-parse --show-toplevel)"
 git add apps/app-studio/src/data/appDescriptions.ts apps/app-studio/src/data/whatsNewQuotes.json
 git commit -m "Update What's New for the <slug> release across all locales"
 git push -u origin HEAD
-gh pr create --title "Update What's New for the <slug> release across all locales" --body "..."
+gh pr create --title "Update What's New for the <slug> release across all locales" \
+  --body "...<!-- describes $(git rev-parse HEAD) -->"
 ```
 
 A change confined to `apps/app-studio` and the skills runs only the `App Studio` workflow and

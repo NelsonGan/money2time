@@ -266,6 +266,8 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
       if (undone) {
         void trackEvent(AnalyticsEvents.NOTIFICATION_AI_REVIEW_UNDONE, {
           decision: entry.ai?.decision ?? 'unknown',
+          // `duplicate`: a skipped duplicate the user says was a real payment.
+          ...(entry.ai?.reason ? { reason: entry.ai.reason } : {}),
         });
       } else {
         setUndoingId(null);
@@ -718,8 +720,9 @@ function NotificationReviewCard({
             ) : null}
             <Pencil size={13} color={colors.textMuted} />
           </Pressable>
-        ) : logged && selected.amount ? (
-          // An ignored notification moved no money; its figures may be a code or balance.
+        ) : (logged || entry.ai?.reason === 'duplicate') && selected.amount ? (
+          // An ignored notification moved no money; its figures may be a code or
+          // balance. A skipped duplicate keeps its amount (muted) to match it up.
           <Text
             variant="bodyStrong"
             tone={tone}
@@ -932,6 +935,8 @@ function SortedRow({
   const account = accounts.find((item) => item.id === (transaction?.accountId ?? entry.accountId));
   const title = ignored ? source : transaction?.note?.trim() || source;
   const reason = entry.ai?.reason;
+  // A skipped duplicate shows its amount, muted, so it can be matched to the one logged.
+  const shownAmount = !ignored || reason === 'duplicate' ? (entry.selectedAmount ?? null) : null;
   const subtitle = ignored
     ? reason
       ? `${I18n.t('payment_alerts.history_none')} · ${I18n.t(`payment_alerts.ai_reason_${reason}`)}`
@@ -968,13 +973,13 @@ function SortedRow({
           </View>
         </Pressable>
         <View className="flex-row items-center gap-2.5">
-          {!ignored && entry.selectedAmount ? (
+          {shownAmount ? (
             <Text
               variant="bodyStrong"
-              tone={entry.result === 'income' ? 'success' : 'error'}
+              tone={ignored ? 'muted' : entry.result === 'income' ? 'success' : 'error'}
               numberOfLines={1}
             >
-              {money(entry.selectedAmount.amount, entry.selectedAmount.currency)}
+              {money(shownAmount.amount, shownAmount.currency)}
             </Text>
           ) : null}
           {canUndo ? <UndoButton disabled={busy} onPress={onUndo} /> : null}

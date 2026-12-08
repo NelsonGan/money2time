@@ -100,7 +100,22 @@ export interface Dataset {
   rows: Row[];
   /** Totals and facts about the whole result (period, total, count, averages). */
   meta: Record<string, Cell>;
+  /**
+   * A time series split by a group (`split_by`): the row keys holding each
+   * group's amount, biggest first. The rows' `value` is still the total.
+   */
+  series?: SeriesInfo[];
   open?: OpenTarget;
+}
+
+/** One group of a split series: its row key (the group's name) and how to draw it. */
+export interface SeriesInfo {
+  key: string;
+  icon?: string | null;
+  album?: boolean;
+  categoryId?: string | null;
+  /** The groups past the limit, added up. */
+  other?: boolean;
 }
 
 export interface ToolError {

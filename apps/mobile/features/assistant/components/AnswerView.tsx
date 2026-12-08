@@ -20,12 +20,13 @@ import {
 import type { Dataset, OpenTarget } from '../engine/types';
 import { ChartCard } from './ChartCard';
 import { BarRows } from './charts/BarRows';
+import { ColumnChart } from './charts/ColumnChart';
 import { DataTable } from './charts/DataTable';
 import { DonutChart } from './charts/DonutChart';
 import { Heatmap } from './charts/Heatmap';
+import { LineChart } from './charts/LineChart';
 import { AccountsList, BudgetBars, RecurringList, TransactionRows } from './charts/ListCharts';
 import { StatTiles } from './charts/StatTiles';
-import { TimeChart } from './charts/TimeChart';
 import { splitFigures } from './format';
 
 export interface AnswerActions {
@@ -184,9 +185,16 @@ function Chart({
     case 'donut':
       return card(<DonutChart dataset={dataset} limit={spec.limit} symbol={symbol} />);
     case 'line':
+      return card(<LineChart dataset={dataset} average={spec.average} symbol={symbol} />);
     case 'columns':
+    case 'stacked':
       return card(
-        <TimeChart dataset={dataset} mode={type} average={spec.average} symbol={symbol} />,
+        <ColumnChart
+          dataset={dataset}
+          average={spec.average}
+          symbol={symbol}
+          stacked={type === 'stacked'}
+        />,
       );
     case 'heatmap':
       return card(<Heatmap dataset={dataset} symbol={symbol} />);

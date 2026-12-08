@@ -5,6 +5,7 @@ describe('AI auto-review prefs', () => {
     expect(parsePaymentAlertPrefs('{"version":1,"alertsEnabled":true}').aiReview).toEqual({
       enabled: false,
       logTypes: 'expense',
+      skipDuplicates: true,
     });
   });
 
@@ -12,18 +13,18 @@ describe('AI auto-review prefs', () => {
     expect(
       parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, logTypes: 'both' } }))
         .aiReview,
-    ).toEqual({ enabled: true, logTypes: 'both' });
+    ).toEqual({ enabled: true, logTypes: 'both', skipDuplicates: true });
   });
 
   it('keeps valid settings and repairs invalid ones field by field', () => {
     expect(
       parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, logTypes: 'income' } }))
         .aiReview,
-    ).toEqual({ enabled: true, logTypes: 'income' });
+    ).toEqual({ enabled: true, logTypes: 'income', skipDuplicates: true });
     expect(
       parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: 'yes', logTypes: 'all' } }))
         .aiReview,
-    ).toEqual({ enabled: false, logTypes: 'expense' });
+    ).toEqual({ enabled: false, logTypes: 'expense', skipDuplicates: true });
   });
 
   it('drops an account filter saved by an earlier build: every linked account is covered', () => {
@@ -31,6 +32,17 @@ describe('AI auto-review prefs', () => {
       parsePaymentAlertPrefs(
         JSON.stringify({ aiReview: { enabled: true, logTypes: 'both', accountIds: ['a1'] } }),
       ).aiReview,
-    ).toEqual({ enabled: true, logTypes: 'both' });
+    ).toEqual({ enabled: true, logTypes: 'both', skipDuplicates: true });
+  });
+
+  it('skips duplicates unless the user turned it off', () => {
+    expect(
+      parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, skipDuplicates: false } }))
+        .aiReview.skipDuplicates,
+    ).toBe(false);
+    expect(
+      parsePaymentAlertPrefs(JSON.stringify({ aiReview: { enabled: true, skipDuplicates: 'no' } }))
+        .aiReview.skipDuplicates,
+    ).toBe(true);
   });
 });

@@ -1,4 +1,6 @@
+import { lastReachedIndex } from '~/features/assistant/components/charts/selection';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
+import { modelView } from '~/features/assistant/engine/serialize';
 import { runAssistantTool } from '~/features/assistant/engine/tools';
 import { type AssistantData, type Dataset, isToolError } from '~/features/assistant/engine/types';
 
@@ -71,6 +73,24 @@ describe('time series', () => {
     expect(year.rows.map((row) => row.label)).toEqual(['2025']);
   });
 
+  it('opens a chart on the bucket holding today, payday months included', () => {
+    for (const on of [data, { ...data, today: '2026-12-27', monthCycle: 25 }]) {
+      const year = run(
+        'summarize',
+        { group_by: 'month', from: '2026-01-01', to: '2026-12-31' },
+        on,
+      );
+      const current = year.meta._current;
+      expect(typeof current).toBe('string');
+      expect(year.rows[lastReachedIndex(year)]._key).toBe(current);
+      // App-only meta never reaches the model.
+      expect(modelView(year)).not.toHaveProperty('_current');
+    }
+    const past = run('summarize', { group_by: 'month', from: '2025-01-01', to: '2025-12-31' });
+    expect(past.meta._current).toBeUndefined();
+    expect(lastReachedIndex(past)).toBe(past.rows.length - 1);
+  });
+
   it('refuses a series too long to send, saying what to use instead', () => {
     expect(error('summarize', { group_by: 'month', from: '1900-01-01', to: TODAY })).toMatch(
       /use year/,
@@ -119,5 +139,66 @@ describe('group (album) lines', () => {
     expect(compared.rows.find((row) => row.label === 'Danang Trip')).toMatchObject({
       _album: true,
     });
+  });
+});
+
+describe('summarize split_by', () => {
+  const months = { from: '2026-06', to: '2026-11', group_by: 'month', split_by: 'category' };
+
+  it('splits each month into its biggest groups, adding up to the total', () => {
+    const result = run('summarize', months);
+    expect(result.kind).toBe('series');
+    expect(result.meta.split_by).toBe('category');
+    const series = result.series ?? [];
+    expect(series.length).toBeGreaterThan(1);
+    expect(series.length).toBeLessThanOrEqual(5);
+    for (const row of result.rows) {
+      const parts = series.reduce((sum, s) => sum + Number(row[s.key]), 0);
+      expect(parts).toBeCloseTo(Number(row.value), 1);
+    }
+    // The columns name each group, so the model reads them as they are.
+    expect(result.columns.map((c) => c.key)).toEqual([
+      'label',
+      ...series.map((s) => s.key),
+      'value',
+      'count',
+      ...(result.columns.some((c) => c.key === 'hours') ? ['hours'] : []),
+    ]);
+  });
+
+  it('puts the groups past the limit into one Other, last', () => {
+    const result = run('summarize', { ...months, split_limit: 3 });
+    const series = result.series ?? [];
+    expect(series).toHaveLength(3);
+    expect(series[2].other).toBe(true);
+    expect(series[2].key).toMatch(/^Other \(\d+\)$/);
+    expect(series.slice(0, 2).every((s) => !s.other)).toBe(true);
+  });
+
+  it('only splits by a group, and leaves a breakdown alone', () => {
+    expect(error('summarize', { ...months, split_by: 'week' })).toMatch(/split_by/);
+    const breakdown = run('summarize', { from: '2026-11', to: '2026-11', split_by: 'account' });
+    expect(breakdown.kind).toBe('breakdown');
+    expect(breakdown.series).toBeUndefined();
+  });
+});
+
+describe('summarize split_by with named categories', () => {
+  it('keeps group (album) entries in their own category', () => {
+    const range = { from: '2026-01', to: '2026-12' };
+    // Every fifth entry belongs to a trip group.
+    const trip = new Set(data.transactions.filter((_, i) => i % 5 === 0).map((tx) => tx.id));
+    const withTrip: AssistantData = {
+      ...data,
+      albumOf: (id) => (trip.has(id) ? { id: 'trip', name: 'Trip' } : null),
+    };
+    const split = { ...range, group_by: 'month', split_by: 'category', split_limit: 8 };
+    expect(run('summarize', split, withTrip).series?.some((s) => s.key === 'Trip')).toBe(true);
+    const names = run('summarize', range)
+      .rows.filter((row) => row._categoryId)
+      .slice(0, 3)
+      .map((row) => String(row.label));
+    const result = run('summarize', { ...split, categories: names }, withTrip);
+    expect((result.series ?? []).map((s) => s.key).sort()).toEqual([...names].sort());
   });
 });

@@ -26,5 +26,9 @@ export function modelView(dataset: Dataset): Record<string, unknown> {
   const rows = dataset.rows.map((row) =>
     cols.map((key): Cell => (row[key] === undefined ? null : row[key])),
   );
-  return { ref: dataset.ref, kind: dataset.kind, ...dataset.meta, cols, rows };
+  // App-only meta (`_current`) stays on the phone like the row fields.
+  const meta = Object.fromEntries(
+    Object.entries(dataset.meta).filter(([key]) => !key.startsWith('_')),
+  );
+  return { ref: dataset.ref, kind: dataset.kind, ...meta, cols, rows };
 }

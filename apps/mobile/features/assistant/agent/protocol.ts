@@ -30,7 +30,7 @@ export type ConversationMessage =
  * Write actions will be a new capability ('propose'): the model's write tools
  * come back as proposals the user confirms on the phone.
  */
-export const ASSISTANT_TOOLSET_VERSION = 1;
+export const ASSISTANT_TOOLSET_VERSION = 2;
 export const ASSISTANT_CAPABILITIES = ['read'] as const;
 
 export interface StepRequest {

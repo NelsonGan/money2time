@@ -339,7 +339,9 @@ export function FormSwitchRow({ label, info, value, onValueChange }: FormSwitchR
           void triggerHaptic('selection');
           onValueChange(next);
         }}
-        trackColor={{ true: themeColors.primary }}
+        trackColor={{ false: `${themeColors.border}80`, true: themeColors.primary }}
+        // Android's default thumb is the Material accent, not the theme's.
+        thumbColor="#FFFFFF"
       />
     </View>
   );

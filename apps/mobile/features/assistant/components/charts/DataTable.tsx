@@ -1,17 +1,24 @@
-import { ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { triggerHaptic } from '~/services/haptics';
 
 import type { Dataset } from '../../engine/types';
 import { formatCell } from '../format';
+import { columnTitle, compareCells, isBlank } from './table';
 
 /** Formats drawn right-aligned, as numbers. */
 const NUMERIC = new Set(['money', 'signed_money', 'hours', 'count', 'percent']);
 
-/** Any result as a compact table, the columns the model picked (or the dataset's own). */
+/**
+ * Any result as a compact table, the columns the model picked (or the
+ * dataset's own). Tapping a column's header sorts by it (numbers biggest
+ * first); tapping again reverses it.
+ */
 export function DataTable({
   dataset,
   columns,
@@ -32,7 +39,16 @@ export function DataTable({
   const shown = [
     ...new Set(keys.length ? keys : dataset.columns.map((column) => column.key).slice(0, 4)),
   ];
-  const rows = dataset.rows.slice(0, limit ?? 12);
+  const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
+  const sorted = sort
+    ? [...dataset.rows].sort((a, b) => {
+        const order = compareCells(a[sort.key], b[sort.key]);
+        // Blanks stay last either way.
+        const blank = isBlank(a[sort.key]) || isBlank(b[sort.key]);
+        return blank ? order : order * sort.dir;
+      })
+    : dataset.rows;
+  const rows = sorted.slice(0, limit ?? 12);
   const hourSettings = {
     workdayDisplayEnabled: settings.workdayDisplayEnabled,
     workingHoursPerDay: settings.workingHoursPerDay,
@@ -41,21 +57,42 @@ export function DataTable({
     <ScrollView horizontal showsHorizontalScrollIndicator={false} {...REPLAY_PRIVATE}>
       <View style={{ minWidth: '100%' }}>
         <View className="flex-row border-b border-border/40 pb-1.5">
-          {shown.map((key, i) => (
-            <Text
-              key={key}
-              variant="caption"
-              tone="muted"
-              numberOfLines={1}
-              style={{
-                flex: i === 0 ? 1.6 : 1,
-                minWidth: i === 0 ? 110 : 74,
-                textAlign: NUMERIC.has(known.get(key) ?? 'text') ? 'right' : 'left',
-              }}
-            >
-              {key.replace(/_/g, ' ')}
-            </Text>
-          ))}
+          {shown.map((key, i) => {
+            const numeric = NUMERIC.has(known.get(key) ?? 'text');
+            const active = sort?.key === key;
+            const title = columnTitle(key, dataset.meta);
+            return (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={title}
+                accessibilityState={{ selected: active }}
+                hitSlop={{ top: 8, bottom: 4 }}
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  setSort(
+                    active ? { key, dir: sort.dir === 1 ? -1 : 1 } : { key, dir: numeric ? -1 : 1 },
+                  );
+                }}
+                style={{
+                  flex: i === 0 ? 1.6 : 1,
+                  minWidth: i === 0 ? 110 : 74,
+                }}
+                className="active:opacity-60"
+              >
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  style={{
+                    color: active ? colors.text : colors.textMuted,
+                    textAlign: numeric ? 'right' : 'left',
+                  }}
+                >
+                  {`${title}${active ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}`}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
         {rows.map((row, r) => (
           <View

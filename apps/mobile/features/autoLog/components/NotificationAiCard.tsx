@@ -5,6 +5,7 @@ import { Alert, Pressable, Switch, View } from 'react-native';
 import {
   Button,
   ClayIcon,
+  FormSwitchRow,
   InfoTooltipButton,
   PromptSheet,
   SegmentedToggle,
@@ -209,7 +210,8 @@ export function NotificationAiCard() {
 }
 
 /**
- * Which types auto-review may log. Every linked account is covered: each
+ * Which types auto-review may log, and whether it skips a payment already
+ * logged from another notification. Every linked account is covered: each
  * notification goes to the account its app or shortcut is linked to. Changes
  * save as they are made.
  */
@@ -252,6 +254,12 @@ function NotificationAiSettingsSheet({
             }))}
           />
         </View>
+        <FormSwitchRow
+          label={I18n.t('payment_alerts.ai_skip_duplicates')}
+          info={I18n.t('payment_alerts.ai_skip_duplicates_info')}
+          value={prefs.skipDuplicates}
+          onValueChange={(skipDuplicates) => onChange({ ...prefs, skipDuplicates })}
+        />
         {free ? (
           <View className="gap-2">
             <Text variant="caption" tone="muted">

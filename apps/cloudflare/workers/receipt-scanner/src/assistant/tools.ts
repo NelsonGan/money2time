@@ -66,11 +66,28 @@ const GROUP_BY = {
   ],
 };
 
+// Toolset 2: summarize splits a time series by a group, for stacked columns
+// and one line per group.
+const SPLIT = {
+  split_by: {
+    type: 'string',
+    enum: ['category', 'subcategory', 'account', 'payee', 'place', 'sentiment'],
+    description:
+      'With a time group_by: also splits each bucket by this group, one column per group (its name) beside the total, for stacked columns or one line per group.',
+  },
+  split_limit: {
+    type: 'integer',
+    description: 'Most groups in a split; the rest add up to "Other". Default 5, at most 8.',
+  },
+};
+const SPLIT_NOTE =
+  ' split_by with a time group_by gives each bucket\'s amount per group (the biggest groups, the rest as "Other").';
+
 export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   {
     name: 'summarize',
     description:
-      'Totals of spending or income for a date range, grouped. group_by a category-like field gives a ranked breakdown with each group\'s share; group_by year/month/week/day/weekday gives a time series with every bucket filled (0 when empty) plus its average and peak. type cashflow gives income, expense, net and savings rate per group (default by month). Amounts are in the reporting currency and follow the app\'s rules (refunds, loan repayments counted as spending). Rows include hours of work when the user set a wage. Default range: the current month.',
+      'Totals of spending or income for a date range, grouped. group_by a category-like field gives a ranked breakdown with each group\'s share; group_by year/month/week/day/weekday gives a time series with every bucket filled (0 when empty) plus its average and peak. type cashflow gives income, expense, net and savings rate per group (default by month). Amounts are in the reporting currency and follow the app\'s rules (refunds, loan repayments counted as spending). Rows include hours of work when the user set a wage. Default range: the current month.' + SPLIT_NOTE,
     input_schema: {
       type: 'object',
       properties: {
@@ -79,6 +96,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
         to: DATE,
         group_by: { ...GROUP_BY, description: 'Default category (cashflow: month). payee groups by entry title.' },
         limit: { type: 'integer', description: 'Most groups in a breakdown; the rest become "Other". Default 12.' },
+        ...SPLIT,
         ...FILTERS,
       },
     },
@@ -178,16 +196,32 @@ export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
 
 /**
  * The newest toolset this Worker knows. An app sends the toolset it was built
- * with and gets only tools from it, so adding a tool here never sends an
- * older app a call it cannot run. Toolset 1: the read-only tools above.
+ * with and gets only what it can run, so changing a tool here never sends an
+ * older app a call or a chart it cannot draw (the prompt follows the toolset
+ * too, see prompt.ts). Toolset 1: the read-only tools above, without split_by.
+ * Toolset 2: summarize's split_by, and the charts that draw it.
  */
-export const ASSISTANT_TOOLSET = 1;
-const TOOLSETS: Record<number, string[]> = { 1: ASSISTANT_TOOL_NAMES };
+export const ASSISTANT_TOOLSET = 2;
+
+/** The tools as toolset 1 apps know them: summarize without split_by. */
+const TOOLS_V1: AssistantToolDefinition[] = ASSISTANT_TOOLS.map((tool) => {
+  if (tool.name !== 'summarize') return tool;
+  const properties = { ...(tool.input_schema.properties as Record<string, unknown>) };
+  for (const key of Object.keys(SPLIT)) delete properties[key];
+  return {
+    ...tool,
+    description: tool.description.replace(SPLIT_NOTE, ''),
+    input_schema: { ...tool.input_schema, properties },
+  };
+});
+
+/** Clamps whatever an app sent to a toolset this Worker knows. */
+export function toolsetOf(toolset: number): number {
+  return Math.min(Math.max(1, Math.floor(toolset) || 1), ASSISTANT_TOOLSET);
+}
 
 /** The tools to offer an app with this toolset and these capabilities ('read'; later 'propose'). */
 export function toolsFor(toolset: number, capabilities: string[]): AssistantToolDefinition[] {
   if (!capabilities.includes('read')) return [];
-  const version = Math.min(Math.max(1, Math.floor(toolset) || 1), ASSISTANT_TOOLSET);
-  const names = new Set(TOOLSETS[version]);
-  return ASSISTANT_TOOLS.filter((tool) => names.has(tool.name));
+  return toolsetOf(toolset) === 1 ? TOOLS_V1 : ASSISTANT_TOOLS;
 }

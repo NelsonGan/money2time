@@ -1856,6 +1856,11 @@ export type NotificationAiLogTypes = 'both' | 'expense' | 'income';
 export interface NotificationAiReviewPrefs {
   enabled: boolean;
   logTypes: NotificationAiLogTypes;
+  /**
+   * Skip a payment already logged from another notification: the same alert
+   * posted again, or a second alert for it. On unless the user turns it off.
+   */
+  skipDuplicates: boolean;
 }
 
 /**
