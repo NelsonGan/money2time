@@ -36,14 +36,14 @@ const run = (file, args) =>
   execFileSync(file, args, { cwd, encoding: 'utf8', timeout: 20_000, stdio: 'pipe' }).trim();
 
 let pr;
-let head;
 try {
-  pr = JSON.parse(run('gh', ['pr', 'view', '--json', 'number,state,body']));
-  head = run('git', ['rev-parse', 'HEAD']);
+  pr = JSON.parse(run('gh', ['pr', 'view', '--json', 'number,state,body,headRefOid']));
 } catch {
   process.exit(0); // no PR for this branch, or gh/git unavailable
 }
 if (pr.state !== 'OPEN') process.exit(0);
+// What GitHub has, not the local HEAD: a rejected push changed nothing.
+const head = pr.headRefOid;
 
 const checker = join(dirname(fileURLToPath(import.meta.url)), 'check-pr-body.mjs');
 const bodyFile = join(tmpdir(), `pr-${pr.number}-body.md`);

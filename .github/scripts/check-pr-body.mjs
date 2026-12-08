@@ -34,7 +34,8 @@ const REWRITE =
   'and anything that no longer applies removed, then end it with `<!-- describes <head sha> -->`.';
 const sameCommit = (a, b) =>
   a.toLowerCase().startsWith(b.toLowerCase()) || b.toLowerCase().startsWith(a.toLowerCase());
-const describes = /<!--\s*describes\s+([0-9a-f]{7,40})\s*-->/i.exec(body)?.[1];
+// The last one counts: an earlier one may be an example quoted in the text.
+const describes = [...body.matchAll(/<!--\s*describes\s+([0-9a-f]{7,40})\s*-->/gi)].at(-1)?.[1];
 if (head && !describes) problems.push(`no \`<!-- describes ${head} -->\` line. ${REWRITE}`);
 else if (head && !sameCommit(head, describes))
   problems.push(
