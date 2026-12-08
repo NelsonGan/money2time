@@ -5113,7 +5113,6 @@ const it = {
     },
     open: 'Apri l’Assistente',
     chats: 'Chat',
-    page_placeholder: 'Chiedi di questa pagina',
     chats_empty: 'Ancora nessuna chat',
     chats_search: 'Cerca chat',
     chats_week: 'Ultimi 7 giorni',
@@ -5127,13 +5126,13 @@ const it = {
       section_chat: 'Chat',
       floating: 'Pulsante Assistente fluttuante',
       floating_info:
-        'Un piccolo pulsante sulle pagine principali. Apre domande su ciò che la pagina mostra.',
+        'Un piccolo pulsante sulle pagine principali senza +. Apre l’Assistente con domande su ciò che la pagina mostra.',
       new_chat: 'Le domande da una pagina aprono una nuova chat',
       new_chat_info:
-        'Una domanda posta da una pagina apre una nuova chat. Quella precedente resta in Chat.',
+        'Aprire l’Assistente da una pagina, o fare una domanda da lì, avvia una nuova chat. Quella precedente resta in Chat.',
       ask_next: 'Mostra «Chiedi poi»',
       ask_next_info:
-        'Le domande suggerite sotto l’ultima risposta sono aperte. Puoi comunque chiuderle lì.',
+        'Le domande suggerite sopra la casella della domanda sono aperte. Puoi comunque chiuderle lì.',
       history: 'Conserva cronologia chat',
       history_info:
         'Le chat restano su questo telefono per riaprirle da Chat. Non vengono mai salvate in backup né sincronizzate.',

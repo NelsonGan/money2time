@@ -14,6 +14,7 @@ import Sortable from 'react-native-sortables';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
+import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
 import {
   useBottomNavContentInset,
   useBottomNavMinimize,
@@ -21,7 +22,9 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
+import { ASSISTANT_FAB_SIZE, AssistantFab } from '~/features/assistant/components/AssistantFab';
+import { useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -45,12 +48,16 @@ interface AlbumsScreenProps {
   /** New Group: a shared album, from the Groups tab. */
   onOpenCreateGroup: () => void;
   onOpenAlbumDetail: (albumId: string) => void;
+  /** Opens the Assistant about this page, from the button beside Auto-add. */
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
 }
 
 type AlbumsTab = AlbumKind | 'map';
 
 const GRID_GAP = 14;
 const SCREEN_PADDING = 18;
+/** The map's fit button (h-11). */
+const MAP_FIT_BUTTON_SIZE = 44;
 /** The tab bar's side padding, kept clear when a tab is scrolled into view. */
 const TAB_BAR_PADDING = 20;
 
@@ -59,6 +66,7 @@ export function AlbumsScreen({
   onOpenCreateAlbum,
   onOpenCreateGroup,
   onOpenAlbumDetail,
+  onOpenAssistant,
 }: AlbumsScreenProps) {
   const { albums, activeAlbumId, setActiveAlbum, reorderAlbums } = useApp();
   // Album totals are read through the identity-stable `getAlbumStats`; the
@@ -98,6 +106,8 @@ export function AlbumsScreen({
   const wideColumns = useWideTabColumns();
   // The first frame's estimate, until the page measures itself.
   const [pageWidth, setPageWidth] = useState(Math.min(windowWidth, wideColumns.maxWidth ?? 640));
+  // A finger on the Assistant button: the pager holds still so the button gets the swipe.
+  const [assistantHeld, setAssistantHeld] = useState(false);
   const [pageHeight, setPageHeight] = useState(0);
   // Defer mounting the (native, GL-backed) map until the user first swipes
   // toward or taps the Map tab, then keep it mounted. Avoids paying the map's
@@ -322,8 +332,23 @@ export function AlbumsScreen({
       width={isTwoColumn ? cardWidth : undefined}
       album={activeAlbum}
       onPress={() => setAutoAddOpen(true)}
+      onOpenAssistant={onOpenAssistant}
+      onAssistantHold={setAssistantHeld}
     />
   );
+
+  // The Map page has no Auto-add row: the Assistant button floats alone in
+  // the same spot, and the map's fit button stacks above it, on its centre.
+  const bottomNavInset = useBottomNavContentInset();
+  const followNav = useFollowFloatingNavStyle();
+  const assistantFabEnabled = useAssistantFabEnabled();
+  const mapFitButton =
+    onOpenAssistant && assistantFabEnabled
+      ? {
+          right: SCREEN_PADDING + (ASSISTANT_FAB_SIZE - MAP_FIT_BUTTON_SIZE) / 2,
+          bottom: bottomNavInset + ASSISTANT_FAB_SIZE + 12,
+        }
+      : undefined;
 
   const listPage = (kind: AlbumKind, scrollRef: AnimatedRef<Animated.ScrollView>) => (
     <View key={kind} style={{ width: pageWidth, height: pageHeight }}>
@@ -361,6 +386,8 @@ export function AlbumsScreen({
               // Opens on the chosen tab; later moves scroll there themselves.
               contentOffset={pagerStartRef.current ?? undefined}
               pagingEnabled
+              // A swipe on the Assistant button tucks it; the pages hold still.
+              scrollEnabled={!assistantHeld}
               directionalLockEnabled
               nestedScrollEnabled
               showsHorizontalScrollIndicator={false}
@@ -388,7 +415,34 @@ export function AlbumsScreen({
                     active={tab === 'map'}
                     headerHeight={headerHeight}
                     statsVersion={statsVersion}
+                    fitButtonPosition={mapFitButton}
                   />
+                ) : null}
+                {onOpenAssistant ? (
+                  <Animated.View
+                    pointerEvents="box-none"
+                    style={[
+                      {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        flexDirection: 'row',
+                        justifyContent: 'flex-end',
+                        paddingBottom: bottomNavInset,
+                        paddingHorizontal: SCREEN_PADDING,
+                      },
+                      followNav,
+                    ]}
+                  >
+                    {/* In two columns the page's edge is not the screen's: no tucking. */}
+                    <AssistantFab
+                      tab="albums"
+                      edgeInset={isTwoColumn ? undefined : SCREEN_PADDING}
+                      onOpen={onOpenAssistant}
+                      onHoldChange={setAssistantHeld}
+                    />
+                  </Animated.View>
                 ) : null}
               </View>
             </ScrollView>
@@ -453,6 +507,20 @@ function AlbumListPage({
   const themeColors = useThemeColors();
   const reportBottomNavScroll = useBottomNavScrollReporter();
   const [showArchived, setShowArchived] = useState(false);
+  // The Auto-add row floats over the list's end: the list scrolls under it
+  // and keeps room to bring its last card above it.
+  const [footerHeight, setFooterHeight] = useState(0);
+  // It moves down with the tab bar as the bar minimizes on scroll.
+  const followNav = useFollowFloatingNavStyle();
+  const floatingFooter = (
+    <Animated.View
+      pointerEvents="box-none"
+      style={[{ position: 'absolute', left: 0, right: 0, bottom: 0 }, followNav]}
+      onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+    >
+      {footer}
+    </Animated.View>
+  );
   const { current, archived } = list;
   const empty =
     kind === 'groups' ? (
@@ -472,10 +540,11 @@ function AlbumListPage({
   if (current.length === 0 && archived.length === 0) {
     return (
       <>
-        <View className="flex-1" style={{ paddingTop: headerHeight }}>
+        {/* Kept clear of the floating Auto-add row, which no longer takes room. */}
+        <View className="flex-1" style={{ paddingTop: headerHeight, paddingBottom: footerHeight }}>
           {empty}
         </View>
-        {footer}
+        {floatingFooter}
       </>
     );
   }
@@ -490,7 +559,7 @@ function AlbumListPage({
         contentContainerStyle={{
           paddingHorizontal: SCREEN_PADDING,
           paddingTop: headerHeight + 6,
-          paddingBottom: 24,
+          paddingBottom: footerHeight + 16,
         }}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
@@ -570,7 +639,7 @@ function AlbumListPage({
           </View>
         ) : null}
       </Animated.ScrollView>
-      {footer}
+      {floatingFooter}
     </>
   );
 }
@@ -580,21 +649,43 @@ interface ActiveAlbumFooterProps {
   width?: number;
   album: Album | null;
   onPress: () => void;
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
+  /** While a finger is on the Assistant button. */
+  onAssistantHold?: (held: boolean) => void;
 }
 
-/** "Auto-add new transactions", pinned under a list. */
-function ActiveAlbumFooter({ width, album, onPress }: ActiveAlbumFooterProps) {
+/**
+ * "Auto-add new transactions", floating over the end of a list, with the
+ * Assistant button beside it.
+ */
+function ActiveAlbumFooter({
+  width,
+  album,
+  onPress,
+  onOpenAssistant,
+  onAssistantHold,
+}: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
-  // Clear of the floating Assistant button, which shows with the tab bar.
-  const assistantFabInset = useAssistantFabInset();
-  const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
   return (
+    // Just above the tab bar, on its own clearance, like the floating buttons.
     <View
-      className="bg-background pt-2"
-      style={{ paddingBottom: bottomNavInset + fabInset + 4, paddingHorizontal: SCREEN_PADDING }}
+      pointerEvents="box-none"
+      className="pt-2"
+      style={{ paddingBottom: bottomNavInset, paddingHorizontal: SCREEN_PADDING }}
     >
-      <View style={width ? { width } : undefined}>
-        <AutoAddAlbumCard album={album} onPress={onPress} />
+      <View className="flex-row items-center gap-3" style={width ? { width } : undefined}>
+        <View className="min-w-0 flex-1">
+          <AutoAddAlbumCard album={album} onPress={onPress} />
+        </View>
+        {onOpenAssistant ? (
+          // Beside the left column in two columns, not at the screen's edge: no tucking.
+          <AssistantFab
+            tab="albums"
+            edgeInset={width ? undefined : SCREEN_PADDING}
+            onOpen={onOpenAssistant}
+            onHoldChange={onAssistantHold}
+          />
+        ) : null}
       </View>
     </View>
   );

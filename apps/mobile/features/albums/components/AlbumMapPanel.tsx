@@ -31,6 +31,8 @@ interface AlbumMapPanelProps {
   headerHeight?: number;
   /** See AlbumCard: changes when the album totals may have, so the pins re-read them. */
   statsVersion: unknown;
+  /** Where the map's fit button sits, when the Assistant button holds its corner. */
+  fitButtonPosition?: { right: number; bottom: number };
 }
 
 /**
@@ -43,6 +45,7 @@ export function AlbumMapPanel({
   active,
   headerHeight = 0,
   statsVersion,
+  fitButtonPosition,
 }: AlbumMapPanelProps) {
   const { locatedAlbums, activeAlbumId, getAlbumStats, settings } = useApp();
   const themeColors = useThemeColors();
@@ -138,7 +141,12 @@ export function AlbumMapPanel({
           </View>
         }
       >
-        <AlbumMapView pins={pins} startAlbumId={startAlbumId} onSelectAlbum={onOpenAlbumDetail} />
+        <AlbumMapView
+          pins={pins}
+          startAlbumId={startAlbumId}
+          onSelectAlbum={onOpenAlbumDetail}
+          fitButtonPosition={fitButtonPosition}
+        />
       </Suspense>
     </AppErrorBoundary>
   );

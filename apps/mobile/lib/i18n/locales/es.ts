@@ -5117,7 +5117,6 @@ const es = {
     },
     open: 'Abrir el Asistente',
     chats: 'Chats',
-    page_placeholder: 'Pregunta sobre esta página',
     chats_empty: 'Aún no hay chats',
     chats_search: 'Buscar chats',
     chats_week: 'Últimos 7 días',
@@ -5131,13 +5130,13 @@ const es = {
       section_chat: 'Chat',
       floating: 'Botón flotante del Asistente',
       floating_info:
-        'Un botón pequeño sobre las páginas principales. Abre preguntas sobre lo que muestra la página.',
+        'Un botón pequeño en las páginas principales sin +. Abre el Asistente con preguntas sobre lo que muestra la página.',
       new_chat: 'Las preguntas de una página abren un chat nuevo',
       new_chat_info:
-        'Una pregunta hecha desde una página abre un chat nuevo. El anterior queda en Chats.',
+        'Abrir el Asistente desde una página, o preguntar desde ella, inicia un chat nuevo. El anterior queda en Chats.',
       ask_next: 'Mostrar «Pregunta después»',
       ask_next_info:
-        'Las preguntas sugeridas bajo la última respuesta aparecen abiertas. Puedes plegarlas allí.',
+        'Las preguntas sugeridas sobre el cuadro de pregunta aparecen abiertas. Puedes plegarlas allí.',
       history: 'Guardar historial de chats',
       history_info:
         'Los chats se guardan en este teléfono para abrirlos otra vez desde Chats. Nunca se respaldan ni se sincronizan.',

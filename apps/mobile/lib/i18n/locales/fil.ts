@@ -5152,7 +5152,6 @@ const fil = {
     },
     open: 'Buksan ang Assistant',
     chats: 'Mga chat',
-    page_placeholder: 'Magtanong tungkol sa page na ito',
     chats_empty: 'Wala pang chat',
     chats_search: 'Maghanap ng chat',
     chats_week: 'Nakaraang 7 araw',
@@ -5166,13 +5165,13 @@ const fil = {
       section_chat: 'Chat',
       floating: 'Lumulutang na button ng Assistant',
       floating_info:
-        'Maliit na button sa ibabaw ng mga pangunahing page. Binubuksan nito ang mga tanong tungkol sa ipinapakita ng page.',
+        'Maliit na button sa mga pangunahing page na walang +. Binubuksan nito ang Assistant na may mga tanong tungkol sa ipinapakita ng page.',
       new_chat: 'Bagong chat ang mga tanong mula sa page',
       new_chat_info:
-        'Ang tanong mula sa isang page ay nagbubukas ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
+        'Ang pagbukas ng Assistant mula sa isang page, o pagtanong mula rito, ay nagsisimula ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
       ask_next: 'Ipakita ang mga tanong sa Itanong susunod',
       ask_next_info:
-        'Bukas ang mga mungkahing susunod na tanong sa ilalim ng pinakabagong sagot. Maaari mo pa rin itong itiklop doon.',
+        'Bukas ang mga mungkahing susunod na tanong sa itaas ng kahon ng tanong. Maaari mo pa rin itong itiklop doon.',
       history: 'Itago ang history ng chat',
       history_info:
         'Nakatago sa phone na ito ang mga chat para mabuksan muli mula sa Mga chat. Hindi ito kailanman bina-back up o sini-sync.',

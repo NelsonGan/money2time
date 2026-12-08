@@ -15,6 +15,8 @@ export interface AssistantPrefs {
   followupsOpen: boolean;
   /** Chats are kept on this phone, to open again from Chats. */
   keepHistory: boolean;
+  /** The floating button was swiped half off screen, toward the edge. */
+  fabTucked: boolean;
 }
 
 export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
@@ -22,6 +24,7 @@ export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
   pageQuestionsNewChat: true,
   followupsOpen: true,
   keepHistory: true,
+  fabTucked: false,
 };
 
 const STORAGE_KEY = 'money2time.assistant.prefs';

@@ -5095,7 +5095,6 @@ const pl = {
     },
     open: 'Otwórz Asystenta',
     chats: 'Czaty',
-    page_placeholder: 'Zapytaj o tę stronę',
     chats_empty: 'Brak czatów',
     chats_search: 'Szukaj czatów',
     chats_week: 'Ostatnie 7 dni',
@@ -5109,12 +5108,13 @@ const pl = {
       section_chat: 'Czat',
       floating: 'Pływający przycisk Asystenta',
       floating_info:
-        'Mały przycisk nad głównymi stronami. Otwiera pytania o to, co pokazuje strona.',
+        'Mały przycisk na głównych stronach bez +. Otwiera Asystenta z pytaniami o to, co pokazuje strona.',
       new_chat: 'Pytania ze strony zaczynają nowy czat',
-      new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
+      new_chat_info:
+        'Otwarcie Asystenta ze strony lub zadanie z niej pytania zaczyna nowy czat. Poprzedni zostaje w Czatach.',
       ask_next: 'Pokazuj „Zapytaj dalej”',
       ask_next_info:
-        'Sugerowane kolejne pytania pod ostatnią odpowiedzią są rozwinięte. Nadal możesz je tam zwinąć.',
+        'Sugerowane kolejne pytania nad polem pytania są rozwinięte. Nadal możesz je tam zwinąć.',
       history: 'Zachowuj historię czatów',
       history_info:
         'Czaty zostają na tym telefonie, by można je było ponownie otworzyć z Czatów. Nigdy nie są kopiowane ani synchronizowane.',

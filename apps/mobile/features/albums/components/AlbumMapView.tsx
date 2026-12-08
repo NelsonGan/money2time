@@ -29,6 +29,8 @@ interface AlbumMapViewProps {
    */
   startAlbumId?: string | null;
   onSelectAlbum: (albumId: string) => void;
+  /** Where the fit button sits, when something else holds its usual corner. */
+  fitButtonPosition?: { right: number; bottom: number };
 }
 
 // Albums placed in the same city share identical coordinates (the picker snaps
@@ -267,7 +269,12 @@ function AlbumStackSheet({
   );
 }
 
-export function AlbumMapView({ pins, startAlbumId, onSelectAlbum }: AlbumMapViewProps) {
+export function AlbumMapView({
+  pins,
+  startAlbumId,
+  onSelectAlbum,
+  fitButtonPosition,
+}: AlbumMapViewProps) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
@@ -349,8 +356,8 @@ export function AlbumMapView({ pins, startAlbumId, onSelectAlbum }: AlbumMapView
           onPress={fitAll}
           accessibilityRole="button"
           accessibilityLabel={I18n.t('locations.map_fit')}
-          className="absolute right-4 h-11 w-11 items-center justify-center rounded-full border border-border/40 bg-card shadow-soft active:opacity-80"
-          style={{ bottom: Math.max(insets.bottom, 16) + 96 }}
+          className="absolute h-11 w-11 items-center justify-center rounded-full border border-border/40 bg-card shadow-soft active:opacity-80"
+          style={fitButtonPosition ?? { right: 16, bottom: Math.max(insets.bottom, 16) + 96 }}
         >
           <Maximize2 size={18} color={themeColors.text} />
         </Pressable>

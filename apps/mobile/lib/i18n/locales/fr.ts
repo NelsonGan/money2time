@@ -5148,7 +5148,6 @@ const fr = {
     },
     open: 'Ouvrir l’Assistant',
     chats: 'Discussions',
-    page_placeholder: 'Poser une question sur cette page',
     chats_empty: 'Aucune discussion pour l’instant',
     chats_search: 'Rechercher des discussions',
     chats_week: '7 derniers jours',
@@ -5162,13 +5161,13 @@ const fr = {
       section_chat: 'Discussion',
       floating: 'Bouton flottant de l’Assistant',
       floating_info:
-        'Un petit bouton sur les pages principales. Il ouvre des questions sur ce que la page affiche.',
+        'Un petit bouton sur les pages principales sans +. Il ouvre l’Assistant avec des questions sur ce que la page affiche.',
       new_chat: 'Les questions d’une page ouvrent une nouvelle discussion',
       new_chat_info:
-        'Une question posée depuis une page ouvre une nouvelle discussion. La précédente reste dans Discussions.',
+        'Ouvrir l’Assistant depuis une page, ou y poser une question, lance une nouvelle discussion. La précédente reste dans Discussions.',
       ask_next: 'Afficher « À demander ensuite »',
       ask_next_info:
-        'Les questions suivantes suggérées sous la dernière réponse sont dépliées. Vous pouvez toujours les replier là.',
+        'Les questions suivantes suggérées au-dessus du champ de question sont dépliées. Vous pouvez toujours les replier là.',
       history: 'Garder l’historique',
       history_info:
         'Les discussions restent sur ce téléphone pour les rouvrir depuis Discussions. Elles ne sont jamais sauvegardées ni synchronisées.',

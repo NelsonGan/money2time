@@ -78,6 +78,7 @@ import {
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
 import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
+import { AssistantFabShownContext } from '~/features/assistant/lib/fabInset';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
 import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
@@ -1076,16 +1077,6 @@ function MainShellScreen({
     navigation.navigate('SettingsAccounts');
   }, [navigation]);
 
-  const openAssistant = useCallback(
-    (context?: AssistantEntryContext, question?: string) =>
-      navigation.navigate('Assistant', {
-        context,
-        question,
-        // Each tap asks once, also in a chat that is already open.
-        askedAt: Date.now(),
-      }),
-    [navigation],
-  );
   const openAssistantFromSettings = useCallback(
     () =>
       navigation.navigate('Assistant', {
@@ -1093,7 +1084,11 @@ function MainShellScreen({
       }),
     [navigation],
   );
-  const openAssistantChats = useCallback(() => navigation.navigate('AssistantChats'), [navigation]);
+  const openAssistantFromPage = useCallback(
+    (context: AssistantEntryContext) =>
+      navigation.navigate('Assistant', { context, fromPage: true }),
+    [navigation],
+  );
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1340,6 +1335,13 @@ function MainShellScreen({
     activeTab === 'recurring' ||
     (activeTab === 'settings' && settingsCurrentScreen === 'Recurring');
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
+  // The Assistant button floats over a page only where no + owns the corner,
+  // and not on Settings or Albums (whose button sits beside its Auto-add card).
+  // With the side rail (iPad, open iPhone Duo) the + lives in the rail, so the
+  // corner is free on Calendar too.
+  const plusInCorner = showAddFab && navPlacement !== 'side';
+  const showAssistantFab =
+    activeTab !== 'settings' && activeTab !== 'albums' && !plusInCorner && !recurringOnScreen;
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1408,276 +1410,274 @@ function MainShellScreen({
   }, [activeTab, onVisibleScreenChange, settingsCurrentScreen]);
 
   return (
-    <View className="flex-1 bg-background">
-      {/* Margin, not padding, clears the rail: the tab slots are absolutely positioned. */}
-      <View
-        style={[
-          styles.flex,
-          navRailInset > 0 &&
-            (navEdge === 'right' ? { marginRight: navRailInset } : { marginLeft: navRailInset }),
-        ]}
-      >
-        {hostsTab('accounts') ? (
-          <MountedTab
-            name="accounts"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'accounts'}
-            shouldPreload={preloadedTabs.has('accounts')}
-          >
-            <MemoAssetsTab
-              hideBalances={hideAccountBalances}
-              onToggleBalances={toggleHideAccountBalances}
-              resetToAccountsToken={accountsResetToken}
-              onAddItem={openItemEditorFromAssets}
-              onOpenAccountSettings={openAccountSettings}
-              onAddAccount={openNewAccount}
-              renderAccounts={renderAssetsAccounts}
-              renderGoals={renderAssetsGoals}
-              goalsActions={assetsGoalsActions}
-              renderItems={renderAssetsItems}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('calendar') ? (
-          <MountedTab
-            name="calendar"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'calendar'}
-            shouldPreload={preloadedTabs.has('calendar')}
-          >
-            <MemoCalendarScreen
-              resetToCurrentMonthToken={calendarResetToken}
-              goToDayRequest={calendarGoToDayRequest}
-              onOpenTransaction={openTransactionEditor}
-              onOpenTransactionSplitBadge={openTransactionSplitBill}
-              onSelectionModeChange={setIsCalendarSelectionMode}
-              onShowTodayButtonChange={setShowCalendarTodayButton}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('insights') ? (
-          <MountedTab
-            name="insights"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'insights'}
-            shouldPreload={preloadedTabs.has('insights')}
-          >
-            <MemoInsightsScreen
-              resetToCurrentMonthToken={insightsResetToMonthToken}
-              onOpenDrilldown={openInsightsDrilldown}
-              onOpenTransaction={openTransactionEditor}
-              onOpenProPaywall={openInsightsTrendPaywall}
-              onOpenBudgetTemplates={openBudgetTemplates}
-              onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
-              onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
-              onCreateCustomBudget={openCustomBudgetCreator}
-              activityBreakdownInsightRequest={activityBreakdownInsightRequest}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('albums') ? (
-          <MountedTab
-            name="albums"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'albums'}
-            shouldPreload={preloadedTabs.has('albums')}
-          >
-            <MemoAlbumsScreen
-              scrollToTopToken={albumsScrollTopToken}
-              onOpenCreateAlbum={openCreateAlbum}
-              onOpenCreateGroup={openCreateGroup}
-              onOpenAlbumDetail={openAlbumDetail}
-            />
-          </MountedTab>
-        ) : null}
-        <MountedTab
-          name="settings"
-          active={activeTab === 'settings'}
-          shouldPreload={preloadedTabs.has('settings')}
+    <AssistantFabShownContext.Provider value={showAssistantFab}>
+      <View className="flex-1 bg-background">
+        {/* Margin, not padding, clears the rail: the tab slots are absolutely positioned. */}
+        <View
+          style={[
+            styles.flex,
+            navRailInset > 0 &&
+              (navEdge === 'right' ? { marginRight: navRailInset } : { marginLeft: navRailInset }),
+          ]}
         >
-          <MemoSettingsStack
-            resetToRootToken={settingsResetToken}
-            scrollToTopToken={settingsScrollTopToken}
-            onOpenRecurringEditor={openRecurringEditor}
-            onOpenItemEditor={openItemEditor}
-            onOpenAccountEditor={openAccountEditor}
-            onOpenPayCreditCard={openPayCreditCard}
-            onOpenCreateGroup={openAccountGroupEditor}
-            onOpenCategoryEditor={openCategoryEditor}
-            onOpenCategoryIconPicker={openCategoryIconPicker}
-            onOpenWageEditor={openWageEditor}
-            onOpenProPaywall={openProPaywall}
-            onOpenSettleUp={openSettleUp}
-            onOpenAssistant={isAssistantAvailable() ? openAssistantFromSettings : undefined}
-            onOpenFriendGroups={openFriendGroups}
-            onOpenInstalments={openInstalments}
-            onOpenTutorials={openTutorials}
-            onOpenSpendingMap={openSpendingMap}
-            onOpenEditTransaction={openTransactionEditor}
-            onOpenAddTransaction={openAddTransactionDetailed}
-            onScreenChange={handleSettingsScreenChange}
-          />
-        </MountedTab>
-        {hostsTab('goals') ? (
+          {hostsTab('accounts') ? (
+            <MountedTab
+              name="accounts"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'accounts'}
+              shouldPreload={preloadedTabs.has('accounts')}
+            >
+              <MemoAssetsTab
+                hideBalances={hideAccountBalances}
+                onToggleBalances={toggleHideAccountBalances}
+                resetToAccountsToken={accountsResetToken}
+                onAddItem={openItemEditorFromAssets}
+                onOpenAccountSettings={openAccountSettings}
+                onAddAccount={openNewAccount}
+                renderAccounts={renderAssetsAccounts}
+                renderGoals={renderAssetsGoals}
+                goalsActions={assetsGoalsActions}
+                renderItems={renderAssetsItems}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('calendar') ? (
+            <MountedTab
+              name="calendar"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'calendar'}
+              shouldPreload={preloadedTabs.has('calendar')}
+            >
+              <MemoCalendarScreen
+                resetToCurrentMonthToken={calendarResetToken}
+                goToDayRequest={calendarGoToDayRequest}
+                onOpenTransaction={openTransactionEditor}
+                onOpenTransactionSplitBadge={openTransactionSplitBill}
+                onSelectionModeChange={setIsCalendarSelectionMode}
+                onShowTodayButtonChange={setShowCalendarTodayButton}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('insights') ? (
+            <MountedTab
+              name="insights"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'insights'}
+              shouldPreload={preloadedTabs.has('insights')}
+            >
+              <MemoInsightsScreen
+                resetToCurrentMonthToken={insightsResetToMonthToken}
+                onOpenDrilldown={openInsightsDrilldown}
+                onOpenTransaction={openTransactionEditor}
+                onOpenProPaywall={openInsightsTrendPaywall}
+                onOpenBudgetTemplates={openBudgetTemplates}
+                onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
+                onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
+                onCreateCustomBudget={openCustomBudgetCreator}
+                activityBreakdownInsightRequest={activityBreakdownInsightRequest}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('albums') ? (
+            <MountedTab
+              name="albums"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'albums'}
+              shouldPreload={preloadedTabs.has('albums')}
+            >
+              <MemoAlbumsScreen
+                scrollToTopToken={albumsScrollTopToken}
+                onOpenCreateAlbum={openCreateAlbum}
+                onOpenCreateGroup={openCreateGroup}
+                onOpenAlbumDetail={openAlbumDetail}
+                onOpenAssistant={openAssistantFromPage}
+              />
+            </MountedTab>
+          ) : null}
           <MountedTab
-            name="goals"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'goals'}
-            shouldPreload={preloadedTabs.has('goals')}
+            name="settings"
+            active={activeTab === 'settings'}
+            shouldPreload={preloadedTabs.has('settings')}
           >
-            <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
-          </MountedTab>
-        ) : null}
-        {hostsTab('recurring') ? (
-          <MountedTab
-            name="recurring"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'recurring'}
-            shouldPreload={preloadedTabs.has('recurring')}
-          >
-            <MemoRecurringScreen
-              onOpenEditor={openRecurringEditor}
-              onOpenSettings={openRecurringSettings}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('instalments') ? (
-          <MountedTab
-            name="instalments"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'instalments'}
-            shouldPreload={preloadedTabs.has('instalments')}
-          >
-            <MemoInstalmentPlansScreen
-              onOpenPlan={openInstalmentPlan}
-              onAddPlan={addInstalmentPlan}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('reimbursements') ? (
-          <MountedTab
-            name="reimbursements"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'reimbursements'}
-            shouldPreload={preloadedTabs.has('reimbursements')}
-          >
-            <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
-          </MountedTab>
-        ) : null}
-        {hostsTab('taxRelief') ? (
-          <MountedTab
-            name="taxRelief"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'taxRelief'}
-            shouldPreload={preloadedTabs.has('taxRelief')}
-          >
-            <MemoTaxReliefScreen />
-          </MountedTab>
-        ) : null}
-        {hostsTab('receipts') ? (
-          <MountedTab
-            name="receipts"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'receipts'}
-            shouldPreload={preloadedTabs.has('receipts')}
-          >
-            <MemoReceiptsScreen
-              onOpenEditTransaction={openTransactionEditor}
-              onOpenSettings={openReceiptSettings}
-            />
-          </MountedTab>
-        ) : null}
-        {hostsTab('settleUp') ? (
-          <MountedTab
-            name="settleUp"
-            resetKey={settings.activeLedgerId}
-            active={activeTab === 'settleUp'}
-            shouldPreload={preloadedTabs.has('settleUp')}
-          >
-            <MemoSettleUpScreen
-              onOpenPerson={openSettleUpPerson}
-              onOpenTransaction={openSettleUpTransaction}
-              onOpenAlbum={openAlbumDetail}
-              onOpenSettings={openSettleUpSettings}
+            <MemoSettingsStack
+              resetToRootToken={settingsResetToken}
+              scrollToTopToken={settingsScrollTopToken}
+              onOpenRecurringEditor={openRecurringEditor}
+              onOpenItemEditor={openItemEditor}
+              onOpenAccountEditor={openAccountEditor}
+              onOpenPayCreditCard={openPayCreditCard}
+              onOpenCreateGroup={openAccountGroupEditor}
+              onOpenCategoryEditor={openCategoryEditor}
+              onOpenCategoryIconPicker={openCategoryIconPicker}
+              onOpenWageEditor={openWageEditor}
+              onOpenProPaywall={openProPaywall}
+              onOpenSettleUp={openSettleUp}
+              onOpenAssistant={isAssistantAvailable() ? openAssistantFromSettings : undefined}
               onOpenFriendGroups={openFriendGroups}
-              onSplitReceipt={openSettleUpSplitReceipt}
+              onOpenInstalments={openInstalments}
+              onOpenTutorials={openTutorials}
+              onOpenSpendingMap={openSpendingMap}
+              onOpenEditTransaction={openTransactionEditor}
+              onOpenAddTransaction={openAddTransactionDetailed}
+              onScreenChange={handleSettingsScreenChange}
             />
           </MountedTab>
+          {hostsTab('goals') ? (
+            <MountedTab
+              name="goals"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'goals'}
+              shouldPreload={preloadedTabs.has('goals')}
+            >
+              <MemoGoalsTabScreen onOpenGoal={openGoalDetail} onOpenGoalEditor={openGoalEditor} />
+            </MountedTab>
+          ) : null}
+          {hostsTab('recurring') ? (
+            <MountedTab
+              name="recurring"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'recurring'}
+              shouldPreload={preloadedTabs.has('recurring')}
+            >
+              <MemoRecurringScreen
+                onOpenEditor={openRecurringEditor}
+                onOpenSettings={openRecurringSettings}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('instalments') ? (
+            <MountedTab
+              name="instalments"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'instalments'}
+              shouldPreload={preloadedTabs.has('instalments')}
+            >
+              <MemoInstalmentPlansScreen
+                onOpenPlan={openInstalmentPlan}
+                onAddPlan={addInstalmentPlan}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('reimbursements') ? (
+            <MountedTab
+              name="reimbursements"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'reimbursements'}
+              shouldPreload={preloadedTabs.has('reimbursements')}
+            >
+              <MemoReimbursementsScreen onOpenSettings={openReimbursementSettings} />
+            </MountedTab>
+          ) : null}
+          {hostsTab('taxRelief') ? (
+            <MountedTab
+              name="taxRelief"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'taxRelief'}
+              shouldPreload={preloadedTabs.has('taxRelief')}
+            >
+              <MemoTaxReliefScreen />
+            </MountedTab>
+          ) : null}
+          {hostsTab('receipts') ? (
+            <MountedTab
+              name="receipts"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'receipts'}
+              shouldPreload={preloadedTabs.has('receipts')}
+            >
+              <MemoReceiptsScreen
+                onOpenEditTransaction={openTransactionEditor}
+                onOpenSettings={openReceiptSettings}
+              />
+            </MountedTab>
+          ) : null}
+          {hostsTab('settleUp') ? (
+            <MountedTab
+              name="settleUp"
+              resetKey={settings.activeLedgerId}
+              active={activeTab === 'settleUp'}
+              shouldPreload={preloadedTabs.has('settleUp')}
+            >
+              <MemoSettleUpScreen
+                onOpenPerson={openSettleUpPerson}
+                onOpenTransaction={openSettleUpTransaction}
+                onOpenAlbum={openAlbumDetail}
+                onOpenSettings={openSettleUpSettings}
+                onOpenFriendGroups={openFriendGroups}
+                onSplitReceipt={openSettleUpSplitReceipt}
+              />
+            </MountedTab>
+          ) : null}
+        </View>
+
+        {!shouldHideBottomNav ? (
+          <>
+            <TabNav
+              tabs={navTabs}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onRailPillEnd={setRailPillEnd}
+            />
+            {showAddFab ? (
+              <AddFab
+                railPillEnd={railPillEnd}
+                onPress={handleFabPress}
+                onLongPress={holdAction === 'none' ? undefined : handleFabLongPress}
+                onLongPressEnd={holdIsVoice ? () => voiceHandleRef.current?.stop() : undefined}
+                showVoiceHint={false}
+                accessibilityLabel={I18n.t('onboarding.bootstrap.add_transaction')}
+              />
+            ) : null}
+            {activeTab === 'calendar' && showCalendarTodayButton ? (
+              <TodayJumpFab onPress={requestCalendarGoToToday} />
+            ) : null}
+            {showAssistantFab ? (
+              <AssistantFabSlot tab={activeTab} onOpen={openAssistantFromPage} />
+            ) : null}
+          </>
         ) : null}
-      </View>
 
-      {!shouldHideBottomNav ? (
-        <>
-          <TabNav
-            tabs={navTabs}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onRailPillEnd={setRailPillEnd}
-          />
-          {showAddFab ? (
-            <AddFab
-              railPillEnd={railPillEnd}
-              onPress={handleFabPress}
-              onLongPress={holdAction === 'none' ? undefined : handleFabLongPress}
-              onLongPressEnd={holdIsVoice ? () => voiceHandleRef.current?.stop() : undefined}
-              showVoiceHint={false}
-              accessibilityLabel={I18n.t('onboarding.bootstrap.add_transaction')}
-            />
-          ) : null}
-          {activeTab === 'calendar' && showCalendarTodayButton ? (
-            <TodayJumpFab onPress={requestCalendarGoToToday} />
-          ) : null}
-          {activeTab !== 'settings' ? (
-            <AssistantFabSlot
-              tab={activeTab}
-              plusInCorner={showAddFab || recurringOnScreen}
-              onAsk={openAssistant}
-              onOpenChats={openAssistantChats}
-            />
-          ) : null}
-        </>
-      ) : null}
-
-      <AddActionSheet
-        visible={addSheetVisible}
-        canStartTransaction={checkCanStartNewTransaction}
-        onClose={() => setAddSheetVisible(false)}
-        onQuick={openAddTransaction}
-        onFull={() => runAddAction('full')}
-        onSplitManual={openSplitManual}
-        onSettings={() => navigation.navigate('SettingsQuickEntry')}
-        onVoice={() => (checkCanStartNewTransaction() ? handleVoiceTap() : false)}
-        onVoiceStop={() => voiceHandleRef.current?.stop()}
-        onVoiceCancel={() => voiceHandleRef.current?.cancel()}
-        accounts={accounts}
-        accountGroups={accountGroups}
-        selectedAccountId={defaultEntryAccountId}
-        onSelectAccount={handleSelectDefaultAccount}
-      />
-
-      {voiceEnabled ? (
-        <VoiceQuickAddOverlay
-          handleRef={voiceHandleRef}
-          onEditDetailed={(input) => {
-            navigation.navigate('AddTransactionDetailed', {
-              initialAccountId: input.accountId ?? undefined,
-              initialValues: {
-                type: input.type,
-                amount: String(input.amount),
-                date: input.date,
-                accountId: input.accountId ?? null,
-                fromAccountId: null,
-                toAccountId: null,
-                categoryId: input.categoryId ?? null,
-                note: input.note ?? '',
-              },
-            });
-          }}
+        <AddActionSheet
+          visible={addSheetVisible}
+          canStartTransaction={checkCanStartNewTransaction}
+          onClose={() => setAddSheetVisible(false)}
+          onQuick={openAddTransaction}
+          onFull={() => runAddAction('full')}
+          onSplitManual={openSplitManual}
+          onSettings={() => navigation.navigate('SettingsQuickEntry')}
+          onVoice={() => (checkCanStartNewTransaction() ? handleVoiceTap() : false)}
+          onVoiceStop={() => voiceHandleRef.current?.stop()}
+          onVoiceCancel={() => voiceHandleRef.current?.cancel()}
+          accounts={accounts}
+          accountGroups={accountGroups}
+          selectedAccountId={defaultEntryAccountId}
+          onSelectAccount={handleSelectDefaultAccount}
         />
-      ) : null}
 
-      {warmupQuickAdd ? <QuickAddWarmup /> : null}
-    </View>
+        {voiceEnabled ? (
+          <VoiceQuickAddOverlay
+            handleRef={voiceHandleRef}
+            onEditDetailed={(input) => {
+              navigation.navigate('AddTransactionDetailed', {
+                initialAccountId: input.accountId ?? undefined,
+                initialValues: {
+                  type: input.type,
+                  amount: String(input.amount),
+                  date: input.date,
+                  accountId: input.accountId ?? null,
+                  fromAccountId: null,
+                  toAccountId: null,
+                  categoryId: input.categoryId ?? null,
+                  note: input.note ?? '',
+                },
+              });
+            }}
+          />
+        ) : null}
+
+        {warmupQuickAdd ? <QuickAddWarmup /> : null}
+      </View>
+    </AssistantFabShownContext.Provider>
   );
 }
 
@@ -2926,8 +2926,10 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       askedAt={route.params?.askedAt}
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
+      fromPage={route.params?.fromPage}
       onBack={() => navigation.goBack()}
       onOpenChats={() => navigation.navigate('AssistantChats')}
+      onOpenSettings={() => navigation.navigate('AssistantSettings')}
       onOpenTarget={(target) => {
         switch (target.screen) {
           case 'insights':
@@ -3751,7 +3753,12 @@ function AppContent() {
             <RootStack.Screen name="AccountGroupEditor" component={AccountGroupEditorRouteScreen} />
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
-            <RootStack.Screen name="Assistant" component={AssistantRouteScreen} />
+            <RootStack.Screen
+              name="Assistant"
+              component={AssistantRouteScreen}
+              // It pulls up over the page it was opened from.
+              options={{ animation: 'slide_from_bottom' }}
+            />
             <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
             <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />

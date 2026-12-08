@@ -37,6 +37,8 @@ export type RootStackParamList = {
         threadId?: string;
         /** Start a new chat (with `askedAt`). */
         newChat?: boolean;
+        /** Opened from a page's Assistant button: its questions lead a new chat. */
+        fromPage?: boolean;
       }
     | undefined;
   /** The Assistant's kept chats. */

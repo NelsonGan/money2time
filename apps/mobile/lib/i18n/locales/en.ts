@@ -5057,7 +5057,6 @@ const en = {
     },
     open: 'Open the Assistant',
     chats: 'Chats',
-    page_placeholder: 'Ask about this page',
     chats_empty: 'No chats yet',
     chats_search: 'Search chats',
     chats_week: 'Previous 7 days',
@@ -5071,13 +5070,13 @@ const en = {
       section_chat: 'Chat',
       floating: 'Floating Assistant button',
       floating_info:
-        'A small button over the main pages. It opens questions about what the page shows.',
+        'A small button on the main pages that have no +. It opens the Assistant with questions about what the page shows.',
       new_chat: 'Page questions start a new chat',
       new_chat_info:
-        'A question asked from a page opens a new chat. The chat before it stays in Chats.',
+        'Opening the Assistant from a page, or asking from one, starts a new chat. The chat before it stays in Chats.',
       ask_next: 'Show Ask next questions',
       ask_next_info:
-        'Suggested next questions under the latest answer start open. You can still fold them there.',
+        'Suggested next questions above the question box start open. You can still fold them there.',
       history: 'Keep chat history',
       history_info:
         'Chats are kept on this phone so you can open them again from Chats. They are never backed up or synced.',

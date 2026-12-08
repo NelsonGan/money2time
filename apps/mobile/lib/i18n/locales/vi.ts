@@ -5057,7 +5057,6 @@ const vi = {
     },
     open: 'Mở Trợ lý',
     chats: 'Cuộc trò chuyện',
-    page_placeholder: 'Hỏi về trang này',
     chats_empty: 'Chưa có cuộc trò chuyện',
     chats_search: 'Tìm cuộc trò chuyện',
     chats_week: '7 ngày qua',
@@ -5070,13 +5069,14 @@ const vi = {
       section_pages: 'Trên các trang',
       section_chat: 'Trò chuyện',
       floating: 'Nút Trợ lý nổi',
-      floating_info: 'Nút nhỏ trên các trang chính. Mở các câu hỏi về nội dung trang.',
+      floating_info:
+        'Nút nhỏ trên các trang chính không có nút +. Mở Trợ lý với các câu hỏi về nội dung trang.',
       new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
       new_chat_info:
-        'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
+        'Mở Trợ lý từ một trang, hoặc hỏi từ trang đó, sẽ bắt đầu cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
       ask_next: 'Hiện câu hỏi Hỏi tiếp',
       ask_next_info:
-        'Các câu hỏi gợi ý dưới câu trả lời mới nhất được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
+        'Các câu hỏi gợi ý phía trên ô câu hỏi được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
       history: 'Lưu lịch sử trò chuyện',
       history_info:
         'Cuộc trò chuyện được lưu trên điện thoại này để mở lại từ mục Cuộc trò chuyện. Không bao giờ được sao lưu hay đồng bộ.',

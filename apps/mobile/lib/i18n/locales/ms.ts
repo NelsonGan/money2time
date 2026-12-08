@@ -5118,7 +5118,6 @@ const ms = {
     },
     open: 'Buka Pembantu',
     chats: 'Sembang',
-    page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada sembang',
     chats_search: 'Cari sembang',
     chats_week: '7 hari lepas',
@@ -5132,13 +5131,13 @@ const ms = {
       section_chat: 'Sembang',
       floating: 'Butang Pembantu terapung',
       floating_info:
-        'Butang kecil di atas halaman utama. Ia membuka soalan tentang apa yang ditunjukkan halaman.',
+        'Butang kecil pada halaman utama yang tiada +. Ia membuka Pembantu dengan soalan tentang apa yang ditunjukkan halaman.',
       new_chat: 'Soalan halaman mula sembang baharu',
       new_chat_info:
-        'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
+        'Membuka Pembantu dari halaman, atau bertanya dari situ, memulakan sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
       ask_next: 'Tunjukkan soalan Tanya seterusnya',
       ask_next_info:
-        'Cadangan soalan seterusnya di bawah jawapan terkini dibuka. Anda masih boleh melipatnya di sana.',
+        'Cadangan soalan seterusnya di atas kotak soalan dibuka. Anda masih boleh melipatnya di sana.',
       history: 'Simpan sejarah sembang',
       history_info:
         'Sembang disimpan pada telefon ini supaya anda boleh membukanya semula dari Sembang. Ia tidak pernah disandarkan atau disegerakkan.',

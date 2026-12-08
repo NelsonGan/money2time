@@ -23,6 +23,25 @@ const FLOATING_NAV_MAX_WIDTH = 520;
 const FLOATING_MINIMIZE_SCALE = 0.88;
 const FLOATING_MINIMIZE_TRANSLATE_Y = 12;
 const FLOATING_MINIMIZE_OPACITY = 0.8;
+/** How far the bar's top edge drops when it is minimized (shrunk about its centre, then moved down). */
+const FLOATING_MINIMIZE_TOP_DROP =
+  (FLOATING_NAV_HEIGHT * (1 - FLOATING_MINIMIZE_SCALE)) / 2 + FLOATING_MINIMIZE_TRANSLATE_Y;
+
+/**
+ * For something floating just above the bottom bar: moves it down with the
+ * bar's top edge as the bar minimizes on scroll, so the gap between them stays
+ * the same. Does nothing with the side rail.
+ */
+export function useFollowFloatingNavStyle() {
+  const { minimizeProgress } = useBottomNavMinimize();
+  const { navPlacement } = useDeviceLayout();
+  const staticProgress = useSharedValue(0);
+  const progress = minimizeProgress ?? staticProgress;
+  const follows = navPlacement === 'bottom';
+  return useAnimatedStyle(() => ({
+    transform: [{ translateY: follows ? progress.value * FLOATING_MINIMIZE_TOP_DROP : 0 }],
+  }));
+}
 
 export function BottomNav({ tabs, activeTab, onTabChange }: TabNavProps) {
   const { bottom: safeBottom } = useSafeAreaInsets();
