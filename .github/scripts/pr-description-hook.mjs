@@ -6,8 +6,8 @@
 // still remembers the change.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 let input;
@@ -22,9 +22,24 @@ const command = Array.isArray(raw) ? raw.join(' ') : String(raw);
 // optional global flags such as `-C <dir>`, then `push`.
 const push =
   /(?:^|[;&|(]\s*)git(?:\s+-C\s+\S+|\s+-c\s+\S+|\s+--[\w-]+(?:=\S+)?)*\s+push\b(?![^\n;&|]*(?:--dry-run|--delete|\s-d\b))/m;
-if (!push.test(command)) process.exit(0);
+const pushed = push.exec(command);
+if (!pushed) process.exit(0);
 
-const cwd = input.cwd || process.cwd();
+// The push runs where the command put it: after a `cd <dir>`, or in `git -C <dir>`.
+const before = command.slice(0, pushed.index + pushed[0].length);
+const dirs = [
+  ...before.matchAll(
+    /(?:^|[;&|(]\s*)cd\s+("[^"]+"|'[^']+'|\S+)|\bgit\s+-C\s+("[^"]+"|'[^']+'|\S+)/gm,
+  ),
+];
+const cwd = dirs.reduce(
+  (dir, match) =>
+    resolve(
+      dir,
+      (match[1] ?? match[2]).replace(/^["']|["']$/g, '').replace(/^~(?=\/|$)/, homedir()),
+    ),
+  input.cwd || process.cwd(),
+);
 const run = (file, args) =>
   execFileSync(file, args, { cwd, encoding: 'utf8', timeout: 20_000, stdio: 'pipe' }).trim();
 
