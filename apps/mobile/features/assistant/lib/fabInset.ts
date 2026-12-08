@@ -14,6 +14,12 @@ const CONTENT_GAP = 8;
  */
 export const AssistantFabShownContext = createContext(true);
 
+/** Whether the floating Assistant button is on at all (setting and service). */
+export function useAssistantFabEnabled(): boolean {
+  const prefs = useAssistantPrefs();
+  return prefs.floatingButton && isAssistantAvailable();
+}
+
 /**
  * Extra room a main page's scroll content needs at its end so the floating
  * Assistant button never covers its last row (0 when the button is off). The
@@ -21,9 +27,7 @@ export const AssistantFabShownContext = createContext(true);
  * a small gap. Pages add it only where the tab bar shows, as the button does.
  */
 export function useAssistantFabInset(): number {
-  const prefs = useAssistantPrefs();
+  const enabled = useAssistantFabEnabled();
   const shown = useContext(AssistantFabShownContext);
-  return shown && prefs.floatingButton && isAssistantAvailable()
-    ? ASSISTANT_FAB_SIZE + CONTENT_GAP
-    : 0;
+  return shown && enabled ? ASSISTANT_FAB_SIZE + CONTENT_GAP : 0;
 }

@@ -22,7 +22,8 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { AssistantFab } from '~/features/assistant/components/AssistantFab';
+import { ASSISTANT_FAB_SIZE, AssistantFab } from '~/features/assistant/components/AssistantFab';
+import { useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
@@ -55,6 +56,8 @@ type AlbumsTab = AlbumKind | 'map';
 
 const GRID_GAP = 14;
 const SCREEN_PADDING = 18;
+/** The map's fit button (h-11). */
+const MAP_FIT_BUTTON_SIZE = 44;
 /** The tab bar's side padding, kept clear when a tab is scrolled into view. */
 const TAB_BAR_PADDING = 20;
 
@@ -334,6 +337,19 @@ export function AlbumsScreen({
     />
   );
 
+  // The Map page has no Auto-add row: the Assistant button floats alone in
+  // the same spot, and the map's fit button stacks above it, on its centre.
+  const bottomNavInset = useBottomNavContentInset();
+  const followNav = useFollowFloatingNavStyle();
+  const assistantFabEnabled = useAssistantFabEnabled();
+  const mapFitButton =
+    onOpenAssistant && assistantFabEnabled
+      ? {
+          right: SCREEN_PADDING + (ASSISTANT_FAB_SIZE - MAP_FIT_BUTTON_SIZE) / 2,
+          bottom: bottomNavInset + ASSISTANT_FAB_SIZE + 12,
+        }
+      : undefined;
+
   const listPage = (kind: AlbumKind, scrollRef: AnimatedRef<Animated.ScrollView>) => (
     <View key={kind} style={{ width: pageWidth, height: pageHeight }}>
       <AlbumListPage
@@ -399,7 +415,34 @@ export function AlbumsScreen({
                     active={tab === 'map'}
                     headerHeight={headerHeight}
                     statsVersion={statsVersion}
+                    fitButtonPosition={mapFitButton}
                   />
+                ) : null}
+                {onOpenAssistant ? (
+                  <Animated.View
+                    pointerEvents="box-none"
+                    style={[
+                      {
+                        position: 'absolute',
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        flexDirection: 'row',
+                        justifyContent: 'flex-end',
+                        paddingBottom: bottomNavInset,
+                        paddingHorizontal: SCREEN_PADDING,
+                      },
+                      followNav,
+                    ]}
+                  >
+                    {/* In two columns the page's edge is not the screen's: no tucking. */}
+                    <AssistantFab
+                      tab="albums"
+                      edgeInset={isTwoColumn ? undefined : SCREEN_PADDING}
+                      onOpen={onOpenAssistant}
+                      onHoldChange={setAssistantHeld}
+                    />
+                  </Animated.View>
                 ) : null}
               </View>
             </ScrollView>

@@ -1337,8 +1337,11 @@ function MainShellScreen({
   const showAddFab = showsTransactionFab(activeTab, navTabs) && !recurringOnScreen;
   // The Assistant button floats over a page only where no + owns the corner,
   // and not on Settings or Albums (whose button sits beside its Auto-add card).
+  // With the side rail (iPad, open iPhone Duo) the + lives in the rail, so the
+  // corner is free on Calendar too.
+  const plusInCorner = showAddFab && navPlacement !== 'side';
   const showAssistantFab =
-    activeTab !== 'settings' && activeTab !== 'albums' && !showAddFab && !recurringOnScreen;
+    activeTab !== 'settings' && activeTab !== 'albums' && !plusInCorner && !recurringOnScreen;
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||

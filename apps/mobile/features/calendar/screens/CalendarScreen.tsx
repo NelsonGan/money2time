@@ -30,6 +30,7 @@ import {
 } from '~/components/ui';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { monthKeyLabel } from '~/features/budget/lib/format';
@@ -1563,6 +1564,8 @@ export function CalendarScreen({
 
   // The activity circle floats over the list's end while it shows.
   const [activityCircleVisible, setActivityCircleVisible] = useState(false);
+  // With the side rail the Assistant button floats in the corner the + leaves.
+  const assistantFabInset = useAssistantFabInset();
   const renderListMonthPage = useCallback(
     ({ item }: { item: number }) => (
       <MonthPagerPage
@@ -1590,15 +1593,16 @@ export function CalendarScreen({
         fillLastSectionToViewport
         highlightOnCreate
         contentPaddingBottom={
-          activityCircleVisible
-            ? LIST_BOTTOM_PADDING + ACTIVITY_CIRCLE_CLEARANCE
-            : LIST_BOTTOM_PADDING
+          LIST_BOTTOM_PADDING +
+          assistantFabInset +
+          (activityCircleVisible ? ACTIVITY_CIRCLE_CLEARANCE : 0)
         }
       />
     ),
     [
       activeLocale,
       activityCircleVisible,
+      assistantFabInset,
       activeListMonthIndex,
       getDisplayValueForTransaction,
       getPageScrollToDayRef,

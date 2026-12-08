@@ -19,12 +19,18 @@ interface AssistantFabSlotProps {
 /**
  * Where the floating Assistant button sits over a main page: just above the
  * tab bar (following it down as it minimizes), at the content's trailing
- * edge. Only pages without a + show it; the + owns that corner.
+ * edge. Only pages without a + in that corner show it. With the side rail
+ * (iPad, open iPhone Duo) the content runs to the screen's edge, so the button
+ * sits in the screen's corner, clear of a rail on that side.
  */
 export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
   const { bottom: safeBottom } = useSafeAreaInsets();
-  const { isTablet, navPlacement } = useDeviceLayout();
+  const { isTablet, navPlacement, navEdge, navRailInset } = useDeviceLayout();
   const followNav = useFollowFloatingNavStyle();
+  const isRail = navPlacement === 'side';
+  const railOnRight = isRail && navEdge === 'right';
+  // A centred tablet column's edge is not the screen's, nor is a rail's: no tucking there.
+  const atScreenEdge = isRail ? !railOnRight : !isTablet;
   return (
     <Animated.View
       pointerEvents="box-none"
@@ -42,14 +48,18 @@ export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
       <View
         pointerEvents="box-none"
         style={[
-          { flexDirection: 'row', justifyContent: 'flex-end', paddingRight: ADD_FAB_RIGHT_MARGIN },
-          isTablet && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },
+          {
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+            paddingRight: ADD_FAB_RIGHT_MARGIN + (railOnRight ? navRailInset : 0),
+          },
+          isTablet &&
+            !isRail && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },
         ]}
       >
-        {/* On a tablet the content column's edge is not the screen's: no tucking. */}
         <AssistantFab
           tab={tab}
-          edgeInset={isTablet ? undefined : ADD_FAB_RIGHT_MARGIN}
+          edgeInset={atScreenEdge ? ADD_FAB_RIGHT_MARGIN : undefined}
           onOpen={onOpen}
         />
       </View>
