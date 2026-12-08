@@ -4751,7 +4751,6 @@ const zhHant = {
     open_accounts: '開啟帳戶',
     open: '打開助理',
     chats: '對話',
-    page_placeholder: '詢問此頁面',
     chats_empty: '還沒有對話',
     chats_search: '搜尋對話',
     chats_week: '過去 7 天',

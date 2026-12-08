@@ -5063,7 +5063,6 @@ const tr = {
     open_accounts: 'Hesapları aç',
     open: 'Asistanı aç',
     chats: 'Sohbetler',
-    page_placeholder: 'Bu sayfa hakkında sor',
     chats_empty: 'Henüz sohbet yok',
     chats_search: 'Sohbetlerde ara',
     chats_week: 'Son 7 gün',

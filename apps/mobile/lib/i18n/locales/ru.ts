@@ -5063,7 +5063,6 @@ const ru = {
     open_accounts: 'Открыть Счета',
     open: 'Открыть Ассистента',
     chats: 'Чаты',
-    page_placeholder: 'Спросить об этой странице',
     chats_empty: 'Чатов пока нет',
     chats_search: 'Поиск чатов',
     chats_week: 'Последние 7 дней',

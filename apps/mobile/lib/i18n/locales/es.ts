@@ -5090,7 +5090,6 @@ const es = {
     open_accounts: 'Abrir Cuentas',
     open: 'Abrir el Asistente',
     chats: 'Chats',
-    page_placeholder: 'Pregunta sobre esta página',
     chats_empty: 'Aún no hay chats',
     chats_search: 'Buscar chats',
     chats_week: 'Últimos 7 días',

@@ -5062,7 +5062,6 @@ const da = {
     open_accounts: 'Åbn Konti',
     open: 'Åbn Assistenten',
     chats: 'Chats',
-    page_placeholder: 'Spørg om denne side',
     chats_empty: 'Ingen chats endnu',
     chats_search: 'Søg i chats',
     chats_week: 'Sidste 7 dage',

@@ -5025,7 +5025,6 @@ const hi = {
     open_accounts: 'खाते खोलें',
     open: 'असिस्टेंट खोलें',
     chats: 'चैट',
-    page_placeholder: 'इस पेज के बारे में पूछें',
     chats_empty: 'अभी कोई चैट नहीं',
     chats_search: 'चैट खोजें',
     chats_week: 'पिछले 7 दिन',

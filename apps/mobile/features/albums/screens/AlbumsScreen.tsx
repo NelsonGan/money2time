@@ -21,7 +21,8 @@ import {
 } from '~/components/navigation/BottomNavMinimize';
 import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
+import { AssistantFab } from '~/features/assistant/components/AssistantFab';
+import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -45,6 +46,8 @@ interface AlbumsScreenProps {
   /** New Group: a shared album, from the Groups tab. */
   onOpenCreateGroup: () => void;
   onOpenAlbumDetail: (albumId: string) => void;
+  /** Opens the Assistant about this page, from the button beside Auto-add. */
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
 }
 
 type AlbumsTab = AlbumKind | 'map';
@@ -59,6 +62,7 @@ export function AlbumsScreen({
   onOpenCreateAlbum,
   onOpenCreateGroup,
   onOpenAlbumDetail,
+  onOpenAssistant,
 }: AlbumsScreenProps) {
   const { albums, activeAlbumId, setActiveAlbum, reorderAlbums } = useApp();
   // Album totals are read through the identity-stable `getAlbumStats`; the
@@ -322,6 +326,7 @@ export function AlbumsScreen({
       width={isTwoColumn ? cardWidth : undefined}
       album={activeAlbum}
       onPress={() => setAutoAddOpen(true)}
+      onOpenAssistant={onOpenAssistant}
     />
   );
 
@@ -580,21 +585,25 @@ interface ActiveAlbumFooterProps {
   width?: number;
   album: Album | null;
   onPress: () => void;
+  onOpenAssistant?: (context: AssistantEntryContext) => void;
 }
 
-/** "Auto-add new transactions", pinned under a list. */
-function ActiveAlbumFooter({ width, album, onPress }: ActiveAlbumFooterProps) {
+/**
+ * "Auto-add new transactions", pinned under a list, with the Assistant button
+ * beside it: floating over the page it would cover the card or push it up.
+ */
+function ActiveAlbumFooter({ width, album, onPress, onOpenAssistant }: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
-  // Clear of the floating Assistant button, which shows with the tab bar.
-  const assistantFabInset = useAssistantFabInset();
-  const fabInset = bottomNavInset > 0 ? assistantFabInset : 0;
   return (
     <View
       className="bg-background pt-2"
-      style={{ paddingBottom: bottomNavInset + fabInset + 4, paddingHorizontal: SCREEN_PADDING }}
+      style={{ paddingBottom: bottomNavInset + 4, paddingHorizontal: SCREEN_PADDING }}
     >
-      <View style={width ? { width } : undefined}>
-        <AutoAddAlbumCard album={album} onPress={onPress} />
+      <View className="flex-row items-center gap-3" style={width ? { width } : undefined}>
+        <View className="min-w-0 flex-1">
+          <AutoAddAlbumCard album={album} onPress={onPress} />
+        </View>
+        {onOpenAssistant ? <AssistantFab tab="albums" onOpen={onOpenAssistant} /> : null}
       </View>
     </View>
   );

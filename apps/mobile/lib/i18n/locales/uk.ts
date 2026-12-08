@@ -5062,7 +5062,6 @@ const uk = {
     open_accounts: 'Відкрити Рахунки',
     open: 'Відкрити Асистента',
     chats: 'Чати',
-    page_placeholder: 'Запитати про цю сторінку',
     chats_empty: 'Чатів ще немає',
     chats_search: 'Пошук чатів',
     chats_week: 'Останні 7 днів',

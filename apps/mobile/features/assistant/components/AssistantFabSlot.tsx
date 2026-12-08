@@ -1,45 +1,28 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ADD_FAB_RIGHT_MARGIN, ADD_FAB_SIZE } from '~/components/navigation/AddFab';
+import { ADD_FAB_RIGHT_MARGIN } from '~/components/navigation/AddFab';
 import { getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 
-import { ASSISTANT_FAB_BOTTOM_GAP as FAB_BOTTOM_GAP, ASSISTANT_FAB_SIZE } from '../lib/fabInset';
-import { useAssistantPageFor } from '../lib/pages';
-import { useAssistantPrefs, useAssistantPrefsLoaded } from '../lib/prefs';
-import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
-import { isAssistantAvailable } from '../services/assistantApi';
+import { ASSISTANT_FAB_BOTTOM_GAP } from '../lib/fabInset';
+import type { AssistantEntryContext } from '../lib/suggestions';
 import { AssistantFab } from './AssistantFab';
-
-const PAIR_GAP = 12;
 
 interface AssistantFabSlotProps {
   /** The main page on screen. */
   tab: string;
-  /** The + floats in the bottom corner on this page: the button sits beside it. */
-  plusInCorner: boolean;
-  onAsk: (context: AssistantEntryContext, question?: string) => void;
-  onOpenChats: () => void;
+  onOpen: (context: AssistantEntryContext) => void;
 }
 
 /**
- * Where the floating Assistant button sits over the main pages: in the + row
- * above the tab bar, at the trailing edge, or just before the + where the page
- * has one. Hidden when the person turned it off in Assistant settings.
+ * Where the floating Assistant button sits over a main page: above the tab
+ * bar, at the content's trailing edge. Only pages without a + show it; the +
+ * owns that corner.
  */
-export function AssistantFabSlot({ tab, plusInCorner, onAsk, onOpenChats }: AssistantFabSlotProps) {
-  const prefs = useAssistantPrefs();
-  const prefsLoaded = useAssistantPrefsLoaded();
-  const registered = useAssistantPageFor(tab);
+export function AssistantFabSlot({ tab, onOpen }: AssistantFabSlotProps) {
   const { bottom: safeBottom } = useSafeAreaInsets();
   const { isTablet, navPlacement } = useDeviceLayout();
-  const page = registered ?? tabPage(tab);
-  if (!prefsLoaded || !prefs.floatingButton || !isAssistantAvailable() || !page) return null;
-  // On the side rail Home's + lives in the rail, so the corner is free; the
-  // Recurring page's own + stays in its corner there too.
-  const besidePlus = plusInCorner && (navPlacement !== 'side' || tab === 'recurring');
-  const centre = (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2;
   return (
     <View
       pointerEvents="box-none"
@@ -48,21 +31,17 @@ export function AssistantFabSlot({ tab, plusInCorner, onAsk, onOpenChats }: Assi
         left: 0,
         right: 0,
         zIndex: 10,
-        bottom: getFloatingNavReservedInset(safeBottom, navPlacement) + FAB_BOTTOM_GAP + centre,
+        bottom: getFloatingNavReservedInset(safeBottom, navPlacement) + ASSISTANT_FAB_BOTTOM_GAP,
       }}
     >
       <View
         pointerEvents="box-none"
         style={[
-          {
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
-            paddingRight: ADD_FAB_RIGHT_MARGIN + (besidePlus ? ADD_FAB_SIZE + PAIR_GAP : centre),
-          },
+          { flexDirection: 'row', justifyContent: 'flex-end', paddingRight: ADD_FAB_RIGHT_MARGIN },
           isTablet && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },
         ]}
       >
-        <AssistantFab page={page} onAsk={onAsk} onOpenChats={onOpenChats} />
+        <AssistantFab tab={tab} onOpen={onOpen} />
       </View>
     </View>
   );

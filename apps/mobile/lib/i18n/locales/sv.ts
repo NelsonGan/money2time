@@ -5058,7 +5058,6 @@ const sv = {
     open_accounts: 'Öppna Konton',
     open: 'Öppna Assistenten',
     chats: 'Chattar',
-    page_placeholder: 'Fråga om den här sidan',
     chats_empty: 'Inga chattar än',
     chats_search: 'Sök chattar',
     chats_week: 'Senaste 7 dagarna',

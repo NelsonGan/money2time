@@ -5068,7 +5068,6 @@ const pl = {
     open_accounts: 'Otwórz Konta',
     open: 'Otwórz Asystenta',
     chats: 'Czaty',
-    page_placeholder: 'Zapytaj o tę stronę',
     chats_empty: 'Brak czatów',
     chats_search: 'Szukaj czatów',
     chats_week: 'Ostatnie 7 dni',

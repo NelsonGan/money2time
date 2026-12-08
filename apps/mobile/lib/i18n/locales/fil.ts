@@ -5125,7 +5125,6 @@ const fil = {
     open_accounts: 'Buksan ang Mga account',
     open: 'Buksan ang Assistant',
     chats: 'Mga chat',
-    page_placeholder: 'Magtanong tungkol sa page na ito',
     chats_empty: 'Wala pang chat',
     chats_search: 'Maghanap ng chat',
     chats_week: 'Nakaraang 7 araw',

@@ -5080,7 +5080,6 @@ const pt = {
     open_accounts: 'Abrir Contas',
     open: 'Abrir o Assistente',
     chats: 'Conversas',
-    page_placeholder: 'Pergunte sobre esta página',
     chats_empty: 'Ainda não há conversas',
     chats_search: 'Pesquisar conversas',
     chats_week: 'Últimos 7 dias',

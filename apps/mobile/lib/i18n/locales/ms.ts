@@ -5091,7 +5091,6 @@ const ms = {
     open_accounts: 'Buka Akaun',
     open: 'Buka Pembantu',
     chats: 'Sembang',
-    page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada sembang',
     chats_search: 'Cari sembang',
     chats_week: '7 hari lepas',

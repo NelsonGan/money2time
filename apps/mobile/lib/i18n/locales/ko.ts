@@ -4930,7 +4930,6 @@ const ko = {
     open_accounts: '계좌 열기',
     open: '어시스턴트 열기',
     chats: '채팅',
-    page_placeholder: '이 페이지에 대해 묻기',
     chats_empty: '아직 채팅이 없어요',
     chats_search: '채팅 검색',
     chats_week: '지난 7일',

@@ -5121,7 +5121,6 @@ const fr = {
     open_accounts: 'Ouvrir Comptes',
     open: 'Ouvrir l’Assistant',
     chats: 'Discussions',
-    page_placeholder: 'Poser une question sur cette page',
     chats_empty: 'Aucune discussion pour l’instant',
     chats_search: 'Rechercher des discussions',
     chats_week: '7 derniers jours',

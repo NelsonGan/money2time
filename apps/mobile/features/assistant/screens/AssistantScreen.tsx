@@ -9,6 +9,7 @@ import {
   History,
   type LucideIcon,
   RotateCcw,
+  Settings,
   Sparkles,
   SquarePen,
 } from 'lucide-react-native';
@@ -77,8 +78,11 @@ export interface AssistantScreenProps {
   threadId?: string;
   /** Start a new chat (asked from Chats at `askedAt`). */
   newChat?: boolean;
+  /** Opened from a page's Assistant button, which shows that page's questions. */
+  fromPage?: boolean;
   onBack: () => void;
   onOpenChats: () => void;
+  onOpenSettings: () => void;
   onOpenTarget: (target: OpenTarget) => void;
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
   onOpenRecurringRule: (ruleId: string) => void;
@@ -588,8 +592,10 @@ export function AssistantScreen({
   askedAt,
   threadId,
   newChat: newChatRequested,
+  fromPage,
   onBack,
   onOpenChats,
+  onOpenSettings,
   onOpenTarget,
   onOpenTransaction,
   onOpenRecurringRule,
@@ -600,12 +606,13 @@ export function AssistantScreen({
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
   const prefs = useAssistantPrefs();
-  // A question from a page, or New chat in Chats, starts a new chat; the one
-  // before stays in Chats. With chats not kept, a page question joins the open
-  // chat instead: a new one would throw it away.
+  // Opening from a page's button (its questions lead the empty chat), a
+  // question from a page, or New chat in Chats starts a new chat; the one
+  // before stays in Chats. With chats not kept, a page joins the open chat
+  // instead: a new one would throw it away.
   const pageQuestionsNewChat = prefs.pageQuestionsNewChat && prefs.keepHistory;
   const [startFresh] = useState(
-    () => !!newChatRequested || (!!initialQuestion && pageQuestionsNewChat),
+    () => !!newChatRequested || ((!!initialQuestion || !!fromPage) && pageQuestionsNewChat),
   );
   const {
     turns,
@@ -762,22 +769,27 @@ export function AssistantScreen({
         onBack={onBack}
         infoTooltip={I18n.t('assistant.info')}
         rightAccessory={
-          signedIn ? (
-            <>
+          <>
+            {signedIn ? (
               <HeaderIconButton
                 onPress={onOpenChats}
                 icon={<History size={18} color={colors.textMuted} />}
                 label={I18n.t('assistant.chats')}
               />
-              {turns.length ? (
-                <HeaderIconButton
-                  onPress={newChat}
-                  icon={<SquarePen size={17} color={colors.textMuted} />}
-                  label={I18n.t('assistant.new_chat')}
-                />
-              ) : null}
-            </>
-          ) : undefined
+            ) : null}
+            {signedIn && turns.length ? (
+              <HeaderIconButton
+                onPress={newChat}
+                icon={<SquarePen size={17} color={colors.textMuted} />}
+                label={I18n.t('assistant.new_chat')}
+              />
+            ) : null}
+            <HeaderIconButton
+              onPress={onOpenSettings}
+              icon={<Settings size={18} color={colors.textMuted} />}
+              label={I18n.t('assistant.settings.title')}
+            />
+          </>
         }
       />
       <ScrollView

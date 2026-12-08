@@ -5056,7 +5056,6 @@ const nb = {
     open_accounts: 'Åpne Kontoer',
     open: 'Åpne Assistenten',
     chats: 'Chatter',
-    page_placeholder: 'Spør om denne siden',
     chats_empty: 'Ingen chatter ennå',
     chats_search: 'Søk i chatter',
     chats_week: 'Siste 7 dager',

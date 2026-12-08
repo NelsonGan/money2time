@@ -1076,16 +1076,6 @@ function MainShellScreen({
     navigation.navigate('SettingsAccounts');
   }, [navigation]);
 
-  const openAssistant = useCallback(
-    (context?: AssistantEntryContext, question?: string) =>
-      navigation.navigate('Assistant', {
-        context,
-        question,
-        // Each tap asks once, also in a chat that is already open.
-        askedAt: Date.now(),
-      }),
-    [navigation],
-  );
   const openAssistantFromSettings = useCallback(
     () =>
       navigation.navigate('Assistant', {
@@ -1093,7 +1083,11 @@ function MainShellScreen({
       }),
     [navigation],
   );
-  const openAssistantChats = useCallback(() => navigation.navigate('AssistantChats'), [navigation]);
+  const openAssistantFromPage = useCallback(
+    (context: AssistantEntryContext) =>
+      navigation.navigate('Assistant', { context, fromPage: true }),
+    [navigation],
+  );
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1487,6 +1481,7 @@ function MainShellScreen({
               onOpenCreateAlbum={openCreateAlbum}
               onOpenCreateGroup={openCreateGroup}
               onOpenAlbumDetail={openAlbumDetail}
+              onOpenAssistant={openAssistantFromPage}
             />
           </MountedTab>
         ) : null}
@@ -1627,13 +1622,13 @@ function MainShellScreen({
           {activeTab === 'calendar' && showCalendarTodayButton ? (
             <TodayJumpFab onPress={requestCalendarGoToToday} />
           ) : null}
-          {activeTab !== 'settings' ? (
-            <AssistantFabSlot
-              tab={activeTab}
-              plusInCorner={showAddFab || recurringOnScreen}
-              onAsk={openAssistant}
-              onOpenChats={openAssistantChats}
-            />
+          {/* Not where a + is (it owns the corner), nor on Albums, whose
+              button sits beside its Auto-add card. */}
+          {activeTab !== 'settings' &&
+          activeTab !== 'albums' &&
+          !showAddFab &&
+          !recurringOnScreen ? (
+            <AssistantFabSlot tab={activeTab} onOpen={openAssistantFromPage} />
           ) : null}
         </>
       ) : null}
@@ -2926,8 +2921,10 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       askedAt={route.params?.askedAt}
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
+      fromPage={route.params?.fromPage}
       onBack={() => navigation.goBack()}
       onOpenChats={() => navigation.navigate('AssistantChats')}
+      onOpenSettings={() => navigation.navigate('AssistantSettings')}
       onOpenTarget={(target) => {
         switch (target.screen) {
           case 'insights':
@@ -3751,7 +3748,12 @@ function AppContent() {
             <RootStack.Screen name="AccountGroupEditor" component={AccountGroupEditorRouteScreen} />
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
-            <RootStack.Screen name="Assistant" component={AssistantRouteScreen} />
+            <RootStack.Screen
+              name="Assistant"
+              component={AssistantRouteScreen}
+              // It pulls up over the page it was opened from.
+              options={{ animation: 'slide_from_bottom' }}
+            />
             <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
             <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />

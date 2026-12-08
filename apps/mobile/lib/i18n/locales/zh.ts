@@ -4750,7 +4750,6 @@ const zh = {
     open_accounts: '打开账户',
     open: '打开助手',
     chats: '对话',
-    page_placeholder: '询问此页面',
     chats_empty: '还没有对话',
     chats_search: '搜索对话',
     chats_week: '过去 7 天',

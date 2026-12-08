@@ -4966,7 +4966,6 @@ const ja = {
     open_accounts: '口座を開く',
     open: 'アシスタントを開く',
     chats: 'チャット',
-    page_placeholder: 'このページについて質問',
     chats_empty: 'チャットはまだありません',
     chats_search: 'チャットを検索',
     chats_week: '過去7日間',

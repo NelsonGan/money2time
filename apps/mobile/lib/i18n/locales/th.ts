@@ -4965,7 +4965,6 @@ const th = {
     open_accounts: 'เปิดบัญชี',
     open: 'เปิดผู้ช่วย',
     chats: 'แชท',
-    page_placeholder: 'ถามเกี่ยวกับหน้านี้',
     chats_empty: 'ยังไม่มีแชท',
     chats_search: 'ค้นหาแชท',
     chats_week: '7 วันที่ผ่านมา',

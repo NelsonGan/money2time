@@ -5125,7 +5125,6 @@ const de = {
     open_accounts: 'Konten öffnen',
     open: 'Assistent öffnen',
     chats: 'Chats',
-    page_placeholder: 'Frag etwas zu dieser Seite',
     chats_empty: 'Noch keine Chats',
     chats_search: 'Chats durchsuchen',
     chats_week: 'Letzte 7 Tage',

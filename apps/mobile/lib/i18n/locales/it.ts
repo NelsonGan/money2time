@@ -5086,7 +5086,6 @@ const it = {
     open_accounts: 'Apri Conti',
     open: 'Apri l’Assistente',
     chats: 'Chat',
-    page_placeholder: 'Chiedi di questa pagina',
     chats_empty: 'Ancora nessuna chat',
     chats_search: 'Cerca chat',
     chats_week: 'Ultimi 7 giorni',

@@ -5030,7 +5030,6 @@ const en = {
     open_accounts: 'Open Accounts',
     open: 'Open the Assistant',
     chats: 'Chats',
-    page_placeholder: 'Ask about this page',
     chats_empty: 'No chats yet',
     chats_search: 'Search chats',
     chats_week: 'Previous 7 days',

@@ -5074,7 +5074,6 @@ const id = {
     open_accounts: 'Buka Akun',
     open: 'Buka Asisten',
     chats: 'Obrolan',
-    page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada obrolan',
     chats_search: 'Cari obrolan',
     chats_week: '7 hari terakhir',

@@ -5030,7 +5030,6 @@ const vi = {
     open_accounts: 'Mở Tài khoản',
     open: 'Mở Trợ lý',
     chats: 'Cuộc trò chuyện',
-    page_placeholder: 'Hỏi về trang này',
     chats_empty: 'Chưa có cuộc trò chuyện',
     chats_search: 'Tìm cuộc trò chuyện',
     chats_week: '7 ngày qua',

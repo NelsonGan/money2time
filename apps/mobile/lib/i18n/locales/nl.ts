@@ -5095,7 +5095,6 @@ const nl = {
     open_accounts: 'Rekeningen openen',
     open: 'Assistent openen',
     chats: 'Chats',
-    page_placeholder: 'Vraag iets over deze pagina',
     chats_empty: 'Nog geen chats',
     chats_search: 'Chats zoeken',
     chats_week: 'Afgelopen 7 dagen',
