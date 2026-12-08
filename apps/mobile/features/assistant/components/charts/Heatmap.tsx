@@ -1,19 +1,25 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 
 import { weekdayOf } from '../../engine/data';
 import type { Dataset } from '../../engine/types';
-import { formatMoney, formatWeekdayIndex } from '../format';
+import { formatDayKey, formatMoney, formatWeekdayIndex } from '../format';
 
-/** Daily spending as a calendar: one cell per day, darker for more. The top day is named below. */
+/**
+ * Daily spending as a calendar: one cell per day, darker for more. Tapping a
+ * day names it and its amount below; until then the top day is named.
+ */
 export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string }) {
   const colors = useThemeColors();
   const { settings } = useApp();
+  const [picked, setPicked] = useState<string | null>(null);
   const weekStart = settings.weekStartsOn ?? 1;
   const days = dataset.rows
     .map((row) => ({ day: String(row.label), value: Number(row.value) || 0 }))
@@ -25,6 +31,7 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
   while (cells.length % 7) cells.push(null);
   const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
   const peak = days.reduce((best, d) => (d.value > best.value ? d : best), days[0]);
+  const shown = days.find((d) => d.day === picked) ?? peak;
   const today =
     typeof dataset.meta.in_progress_until === 'string' ? dataset.meta.in_progress_until : null;
 
@@ -43,12 +50,27 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
             {week.map((cell, i) => {
               const future = cell && today ? cell.day > today : false;
               const strength = cell && !future ? cell.value / max : 0;
+              const on = !!cell && cell.day === shown.day;
               return (
-                <View
+                <Pressable
                   key={i}
+                  disabled={!cell || future}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    cell
+                      ? `${formatDayKey(cell.day)}, ${formatMoney(cell.value, symbol)}`
+                      : undefined
+                  }
+                  onPress={() => {
+                    if (!cell) return;
+                    void triggerHaptic('selection');
+                    setPicked(cell.day);
+                  }}
                   className="flex-1 items-center justify-center rounded-md"
                   style={{
                     aspectRatio: 1.25,
+                    borderWidth: on ? 2 : 0,
+                    borderColor: colors.text,
                     backgroundColor: !cell
                       ? 'transparent'
                       : future || cell.value === 0
@@ -67,15 +89,20 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
                       {Number(cell.day.slice(8))}
                     </Text>
                   ) : null}
-                </View>
+                </Pressable>
               );
             })}
           </View>
         ))}
       </View>
-      <Text variant="caption" tone="muted" className="mt-2">
-        {`${Number(peak.day.slice(8))} · ${formatMoney(peak.value, symbol)}`}
-      </Text>
+      <View className="mt-2.5 flex-row items-baseline justify-between">
+        <Text variant="caption" tone="muted">
+          {formatDayKey(shown.day)}
+        </Text>
+        <Text variant="caption" style={{ color: colors.text, fontVariant: ['tabular-nums'] }}>
+          {formatMoney(shown.value, symbol)}
+        </Text>
+      </View>
     </View>
   );
 }

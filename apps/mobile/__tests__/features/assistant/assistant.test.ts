@@ -26,6 +26,22 @@ describe('assistant tools', () => {
     expect([...ASSISTANT_TOOL_NAMES].sort()).toEqual([...worker.ASSISTANT_TOOL_NAMES].sort());
   });
 
+  it('offers split_by and the charts that draw it only to apps that know them', () => {
+    const prompt = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/prompt');
+    const summarize = (toolset: number) =>
+      worker
+        .toolsFor(toolset, ['read'])
+        .find((tool: { name: string }) => tool.name === 'summarize');
+    expect(summarize(1).input_schema.properties.split_by).toBeUndefined();
+    expect(summarize(1).description).not.toMatch(/split_by/);
+    expect(summarize(2).input_schema.properties.split_by).toBeDefined();
+    expect(prompt.assistantSystemPrompt(1)).not.toMatch(/stacked/);
+    expect(prompt.assistantSystemPrompt(2)).toMatch(/- stacked:/);
+    expect(prompt.assistantPromptVersion(1)).toBe(4);
+    // An app from the future gets the newest the Worker knows.
+    expect(prompt.assistantSystemPrompt(99)).toBe(prompt.ASSISTANT_SYSTEM_PROMPT);
+  });
+
   it('offers only read tools to an app that can only read', () => {
     const names = worker
       .toolsFor(worker.ASSISTANT_TOOLSET, ['read'])
@@ -189,6 +205,29 @@ describe('parseAnswer', () => {
   it('keeps a broken chart out of the answer instead of failing', () => {
     const answer = parseAnswer('Total **RM5**.\n```chart\n{"type":"bar"\n```');
     expect(answer.parts.map((part) => part.kind)).toEqual(['text', 'chart_error']);
+  });
+
+  it('reads the names a model may use for a chart under another name', () => {
+    const parsed = parseAnswer(
+      'Hi\n```chart\n{"type":"pie","ref":"r1"}\n```\n```chart\n{"type":"stacked_columns","ref":"r2"}\n```',
+    );
+    expect(
+      parsed.parts.map((part) => (part.kind === 'chart' ? part.spec.type : part.kind)),
+    ).toEqual(['text', 'donut', 'stacked']);
+  });
+
+  it('stacks a split series and draws an unsplit one as columns', () => {
+    const split = run('summarize', {
+      from: '2026-06',
+      to: '2026-11',
+      group_by: 'month',
+      split_by: 'category',
+    });
+    const plain = run('summarize', { from: '2026-06', to: '2026-11', group_by: 'month' });
+    expect(resolveChart({ type: 'stacked', ref: 'r1' }, split)).toBe('stacked');
+    expect(resolveChart({ type: 'stacked', ref: 'r1' }, plain)).toBe('columns');
+    const cashflow = run('summarize', { type: 'cashflow', from: '2026-06', to: '2026-11' });
+    expect(resolveChart({ type: 'line', ref: 'r1' }, cashflow)).toBe('columns');
   });
 
   it('draws a chart that does not fit its data as the next best thing', () => {

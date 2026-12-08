@@ -57,6 +57,8 @@ interface TrendLineChartProps {
   onSelectKey: (key: string) => void;
   onGestureStart?: () => void;
   onGestureEnd?: () => void;
+  /** Once a touch turns into a sideways scrub (not on every touch, unlike onGestureStart). */
+  onScrubStart?: () => void;
   formatValue: (value: number) => string;
   formatAxisValue: (value: number) => string;
   /** Draws a dashed reference line, labelled `averageLabel`. */
@@ -172,6 +174,7 @@ export const TrendLineChart = React.memo(
     onSelectKey,
     onGestureStart,
     onGestureEnd,
+    onScrubStart,
     formatValue,
     formatAxisValue,
     averageValue,
@@ -297,8 +300,8 @@ export const TrendLineChart = React.memo(
     // The gesture reads the latest data through a ref so the responder is built once.
     const latest = useRef({ buckets, series, plotWidth, selectedKey, onSelectKey });
     latest.current = { buckets, series, plotWidth, selectedKey, onSelectKey };
-    const gestureCallbacks = useRef({ onGestureStart, onGestureEnd });
-    gestureCallbacks.current = { onGestureStart, onGestureEnd };
+    const gestureCallbacks = useRef({ onGestureStart, onGestureEnd, onScrubStart });
+    gestureCallbacks.current = { onGestureStart, onGestureEnd, onScrubStart };
 
     const panResponder = useMemo(() => {
       const selectAt = (x: number) => {
@@ -335,6 +338,7 @@ export const TrendLineChart = React.memo(
             if (Math.abs(state.dx) < SCRUB_START_DISTANCE) return;
             if (Math.abs(state.dy) > Math.abs(state.dx)) return;
             isScrubbing = true;
+            gestureCallbacks.current.onScrubStart?.();
           }
           selectAt(event.nativeEvent.locationX);
         },

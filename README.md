@@ -887,9 +887,22 @@ carries placeholders).
   cache write, not one per question. ~85% of prompt tokens were cache reads in
   the bridge eval; `assistant_step` logs `cachedTokens` and `cacheWriteTokens`
   to check it in production.
-- **Write-ready:** the app sends `toolset` and `capabilities` (`["read"]` today);
-  `toolsFor()` offers only the tools the app can run. Write tools will need a
-  new capability and come back as proposals the user confirms on the phone.
+- **Toolsets:** the app sends `toolset` and `capabilities` (`["read"]` today).
+  `toolsFor()` offers only the tools the app can run, and
+  `assistantSystemPrompt()` lists only the charts it draws, so an older app
+  never gets a chart it would drop. Toolset 1 (prompt v4) is the first
+  release; toolset 2 (prompt v5) adds `summarize`'s `split_by` (a time series
+  split by category, account…) and the `stacked` chart. Each toolset's prompt
+  is a fixed string with its own cache entry. Write tools will need a new
+  capability and come back as proposals the user confirms on the phone.
+- **Charts:** the app draws them like Insights does. Line charts are Insights'
+  own trend chart. Line and column charts show a tooltip for the point under a
+  tap or a sideways drag, with a haptic tick (the chat stops scrolling only
+  once a drag turns sideways). Legend chips hide and show the series of a
+  split or a cashflow. Tapping a donut slice moves it out and names it in the
+  middle; tapping a bar row shows its entries and hours, or both periods of a
+  comparison. Tapping a heatmap day names it, and tapping a table header sorts
+  by that column.
 - **Signed in only:** the app sends its Cloud Sync session token
   (`Authorization: Bearer`; signing in is enough, sync can stay off) beside the
   usual App User ID signature. The Worker asks cloud-sync which account it

@@ -19,7 +19,7 @@ import { AiTrace, readSessionId } from '../posthog';
 import { getEntitlement } from '../revenuecat';
 import { claimStep, readCredits, releaseStep } from './credits';
 import { chatRequest, type ConversationMessage, fromCompletion, type StepResult } from './model';
-import { ASSISTANT_PROMPT_VERSION, ASSISTANT_SYSTEM_PROMPT } from './prompt';
+import { assistantPromptVersion, assistantSystemPrompt } from './prompt';
 import { toolsFor } from './tools';
 
 export interface AssistantEnv {
@@ -228,7 +228,7 @@ async function step(
     {
       is_pro: isPro,
       assistant_step: stepNumber,
-      assistant_prompt_version: ASSISTANT_PROMPT_VERSION,
+      assistant_prompt_version: assistantPromptVersion(body.toolset),
       assistant_toolset: body.toolset,
     },
     readSessionId(request),
@@ -316,7 +316,7 @@ async function runStep(
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         conversationId: body.conversationId || body.questionId,
-        system: ASSISTANT_SYSTEM_PROMPT,
+        system: assistantSystemPrompt(body.toolset),
         tools: finalStep ? [] : tools,
         messages: body.messages,
         effort: env.ASSISTANT_REASONING === 'off' ? undefined : env.ASSISTANT_REASONING || 'low',
@@ -340,7 +340,7 @@ async function runStep(
       const request = chatRequest({
         model: choice.model,
         anthropic: choice.anthropic,
-        system: ASSISTANT_SYSTEM_PROMPT,
+        system: assistantSystemPrompt(body.toolset),
         tools,
         messages: body.messages,
         maxTokens: MAX_TOKENS,
@@ -390,7 +390,7 @@ async function runStep(
         maxTokens: MAX_TOKENS,
         isBackupModel: choice.isBackup,
         attempt: step,
-        prompt: { name: 'assistant', version: ASSISTANT_PROMPT_VERSION, source: 'bundled' },
+        prompt: { name: 'assistant', version: assistantPromptVersion(body.toolset), source: 'bundled' },
         promptCache: choice.anthropic ? 'shared' : undefined,
         error: failure,
       });

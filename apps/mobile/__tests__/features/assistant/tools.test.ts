@@ -121,3 +121,44 @@ describe('group (album) lines', () => {
     });
   });
 });
+
+describe('summarize split_by', () => {
+  const months = { from: '2026-06', to: '2026-11', group_by: 'month', split_by: 'category' };
+
+  it('splits each month into its biggest groups, adding up to the total', () => {
+    const result = run('summarize', months);
+    expect(result.kind).toBe('series');
+    expect(result.meta.split_by).toBe('category');
+    const series = result.series ?? [];
+    expect(series.length).toBeGreaterThan(1);
+    expect(series.length).toBeLessThanOrEqual(5);
+    for (const row of result.rows) {
+      const parts = series.reduce((sum, s) => sum + Number(row[s.key]), 0);
+      expect(parts).toBeCloseTo(Number(row.value), 1);
+    }
+    // The columns name each group, so the model reads them as they are.
+    expect(result.columns.map((c) => c.key)).toEqual([
+      'label',
+      ...series.map((s) => s.key),
+      'value',
+      'count',
+      ...(result.columns.some((c) => c.key === 'hours') ? ['hours'] : []),
+    ]);
+  });
+
+  it('puts the groups past the limit into one Other, last', () => {
+    const result = run('summarize', { ...months, split_limit: 3 });
+    const series = result.series ?? [];
+    expect(series).toHaveLength(3);
+    expect(series[2].other).toBe(true);
+    expect(series[2].key).toMatch(/^Other \(\d+\)$/);
+    expect(series.slice(0, 2).every((s) => !s.other)).toBe(true);
+  });
+
+  it('only splits by a group, and leaves a breakdown alone', () => {
+    expect(error('summarize', { ...months, split_by: 'week' })).toMatch(/split_by/);
+    const breakdown = run('summarize', { from: '2026-11', to: '2026-11', split_by: 'account' });
+    expect(breakdown.kind).toBe('breakdown');
+    expect(breakdown.series).toBeUndefined();
+  });
+});

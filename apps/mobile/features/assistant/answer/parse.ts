@@ -7,6 +7,7 @@ export const CHART_TYPES = [
   'donut',
   'line',
   'columns',
+  'stacked',
   'heatmap',
   'transactions',
   'budget',
@@ -136,10 +137,20 @@ function readCharts(body: string, type?: ChartType): AnswerPart[] {
   });
 }
 
+/** Names a model may use for a chart the app draws under another name. */
+const ALIASES: Record<string, ChartType> = {
+  pie: 'donut',
+  area: 'line',
+  column: 'columns',
+  stacked_columns: 'stacked',
+  stacked_bar: 'stacked',
+};
+
 function toSpec(value: unknown): ChartSpec | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Record<string, unknown>;
-  const type = typeof raw.type === 'string' ? (raw.type.toLowerCase() as ChartType) : null;
+  const named = typeof raw.type === 'string' ? raw.type.toLowerCase() : null;
+  const type = named ? ((ALIASES[named] ?? named) as ChartType) : null;
   if (!type || !CHART_TYPES.includes(type)) return null;
   const spec: ChartSpec = { type };
   if (typeof raw.ref === 'string') spec.ref = raw.ref;
@@ -176,6 +187,7 @@ const DRAWS: Record<Exclude<ChartType, 'stats' | 'table'>, Dataset['kind'][]> = 
   donut: ['breakdown'],
   line: ['series'],
   columns: ['series', 'cashflow'],
+  stacked: ['series', 'cashflow'],
   heatmap: ['series'],
   transactions: ['transactions'],
   budget: ['budget'],
@@ -190,6 +202,13 @@ export function resolveChart(spec: ChartSpec, dataset: Dataset): ChartType {
     return dataset.kind === 'series' ? 'columns' : 'table';
   }
   if (spec.type === 'donut' && dataset.rows.length > 8) return 'bar';
+  // Too many columns to tell apart, or nothing to stack: the nearest chart that fits.
+  if ((spec.type === 'columns' || spec.type === 'stacked') && dataset.kind === 'series') {
+    if (dataset.rows.length > 60) return 'line';
+    if (spec.type === 'stacked' && !dataset.series?.length) return 'columns';
+  }
+  // A line or columns of a split series also draw each group.
+  if (spec.type === 'line' && dataset.kind === 'cashflow') return 'columns';
   return DRAWS[spec.type].includes(dataset.kind) ? spec.type : 'table';
 }
 
