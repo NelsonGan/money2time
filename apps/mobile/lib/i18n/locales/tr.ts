@@ -5076,10 +5076,10 @@ const tr = {
       section_chat: 'Sohbet',
       floating: 'Kayan Asistan düğmesi',
       floating_info:
-        'Ana sayfaların üzerinde küçük bir düğme. Sayfanın gösterdikleriyle ilgili soruları açar.',
+        '+ olmayan ana sayfalarda küçük bir düğme. Asistanı sayfanın gösterdikleriyle ilgili sorularla açar.',
       new_chat: 'Sayfadan sorulanlar yeni sohbet başlatır',
       new_chat_info:
-        "Bir sayfadan sorulan soru yeni bir sohbet açar. Önceki sohbet Sohbetler'de kalır.",
+        "Asistanı bir sayfadan açmak ya da oradan soru sormak yeni bir sohbet başlatır. Önceki sohbet Sohbetler'de kalır.",
       ask_next: 'Sonra sor sorularını göster',
       ask_next_info:
         'Soru kutusunun üstündeki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',

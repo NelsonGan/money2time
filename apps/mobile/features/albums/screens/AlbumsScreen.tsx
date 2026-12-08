@@ -103,6 +103,8 @@ export function AlbumsScreen({
   const wideColumns = useWideTabColumns();
   // The first frame's estimate, until the page measures itself.
   const [pageWidth, setPageWidth] = useState(Math.min(windowWidth, wideColumns.maxWidth ?? 640));
+  // A finger on the Assistant button: the pager holds still so the button gets the swipe.
+  const [assistantHeld, setAssistantHeld] = useState(false);
   const [pageHeight, setPageHeight] = useState(0);
   // Defer mounting the (native, GL-backed) map until the user first swipes
   // toward or taps the Map tab, then keep it mounted. Avoids paying the map's
@@ -328,6 +330,7 @@ export function AlbumsScreen({
       album={activeAlbum}
       onPress={() => setAutoAddOpen(true)}
       onOpenAssistant={onOpenAssistant}
+      onAssistantHold={setAssistantHeld}
     />
   );
 
@@ -367,6 +370,8 @@ export function AlbumsScreen({
               // Opens on the chosen tab; later moves scroll there themselves.
               contentOffset={pagerStartRef.current ?? undefined}
               pagingEnabled
+              // A swipe on the Assistant button tucks it; the pages hold still.
+              scrollEnabled={!assistantHeld}
               directionalLockEnabled
               nestedScrollEnabled
               showsHorizontalScrollIndicator={false}
@@ -492,7 +497,8 @@ function AlbumListPage({
   if (current.length === 0 && archived.length === 0) {
     return (
       <>
-        <View className="flex-1" style={{ paddingTop: headerHeight }}>
+        {/* Kept clear of the floating Auto-add row, which no longer takes room. */}
+        <View className="flex-1" style={{ paddingTop: headerHeight, paddingBottom: footerHeight }}>
           {empty}
         </View>
         {floatingFooter}
@@ -601,13 +607,21 @@ interface ActiveAlbumFooterProps {
   album: Album | null;
   onPress: () => void;
   onOpenAssistant?: (context: AssistantEntryContext) => void;
+  /** While a finger is on the Assistant button. */
+  onAssistantHold?: (held: boolean) => void;
 }
 
 /**
  * "Auto-add new transactions", floating over the end of a list, with the
  * Assistant button beside it.
  */
-function ActiveAlbumFooter({ width, album, onPress, onOpenAssistant }: ActiveAlbumFooterProps) {
+function ActiveAlbumFooter({
+  width,
+  album,
+  onPress,
+  onOpenAssistant,
+  onAssistantHold,
+}: ActiveAlbumFooterProps) {
   const bottomNavInset = useBottomNavContentInset();
   return (
     // Just above the tab bar, on its own clearance, like the floating buttons.
@@ -626,6 +640,7 @@ function ActiveAlbumFooter({ width, album, onPress, onOpenAssistant }: ActiveAlb
             tab="albums"
             edgeInset={width ? undefined : SCREEN_PADDING}
             onOpen={onOpenAssistant}
+            onHoldChange={onAssistantHold}
           />
         ) : null}
       </View>

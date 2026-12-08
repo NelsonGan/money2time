@@ -5093,10 +5093,10 @@ const pt = {
       section_chat: 'Conversa',
       floating: 'Botão flutuante do Assistente',
       floating_info:
-        'Um botão pequeno sobre as páginas principais. Abre perguntas sobre o que a página mostra.',
+        'Um botão pequeno nas páginas principais sem +. Abre o Assistente com perguntas sobre o que a página mostra.',
       new_chat: 'Perguntas de uma página abrem uma nova conversa',
       new_chat_info:
-        'Uma pergunta feita numa página abre uma nova conversa. A anterior fica em Conversas.',
+        'Abrir o Assistente a partir de uma página, ou perguntar a partir dela, inicia uma nova conversa. A anterior fica em Conversas.',
       ask_next: 'Mostrar «Perguntar a seguir»',
       ask_next_info:
         'As perguntas sugeridas acima da caixa de pergunta ficam abertas. Ainda pode recolhê-las aí.',

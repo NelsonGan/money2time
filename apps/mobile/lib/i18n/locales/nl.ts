@@ -5108,9 +5108,10 @@ const nl = {
       section_chat: 'Chat',
       floating: 'Zwevende Assistent-knop',
       floating_info:
-        "Een kleine knop boven de hoofdpagina's. Opent vragen over wat de pagina toont.",
+        "Een kleine knop op de hoofdpagina's zonder +. Opent de Assistent met vragen over wat de pagina toont.",
       new_chat: 'Vragen vanaf een pagina starten een nieuwe chat',
-      new_chat_info: 'Een vraag vanaf een pagina opent een nieuwe chat. De vorige blijft in Chats.',
+      new_chat_info:
+        'De Assistent openen vanaf een pagina, of daar iets vragen, start een nieuwe chat. De vorige blijft in Chats.',
       ask_next: 'Vragen bij ‘Hierna vragen’ tonen',
       ask_next_info:
         'Voorgestelde vervolgvragen boven het vraagveld staan open. Je kunt ze daar nog inklappen.',

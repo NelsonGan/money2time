@@ -5068,10 +5068,11 @@ const nb = {
       section_pages: 'På sider',
       section_chat: 'Chat',
       floating: 'Flytende Assistent-knapp',
-      floating_info: 'En liten knapp over hovedsidene. Den åpner spørsmål om det siden viser.',
+      floating_info:
+        'En liten knapp på hovedsidene uten +. Den åpner Assistenten med spørsmål om det siden viser.',
       new_chat: 'Spørsmål fra en side starter en ny chat',
       new_chat_info:
-        'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
+        'Å åpne Assistenten fra en side, eller spørre derfra, starter en ny chat. Den forrige blir værende i Chatter.',
       ask_next: 'Vis «Spør deretter»',
       ask_next_info:
         'Foreslåtte neste spørsmål over spørsmålsfeltet er åpne. Du kan fortsatt brette dem sammen der.',

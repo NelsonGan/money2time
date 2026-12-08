@@ -5104,10 +5104,10 @@ const ms = {
       section_chat: 'Sembang',
       floating: 'Butang Pembantu terapung',
       floating_info:
-        'Butang kecil di atas halaman utama. Ia membuka soalan tentang apa yang ditunjukkan halaman.',
+        'Butang kecil pada halaman utama yang tiada +. Ia membuka Pembantu dengan soalan tentang apa yang ditunjukkan halaman.',
       new_chat: 'Soalan halaman mula sembang baharu',
       new_chat_info:
-        'Soalan yang ditanya dari halaman membuka sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
+        'Membuka Pembantu dari halaman, atau bertanya dari situ, memulakan sembang baharu. Sembang sebelumnya kekal dalam Sembang.',
       ask_next: 'Tunjukkan soalan Tanya seterusnya',
       ask_next_info:
         'Cadangan soalan seterusnya di atas kotak soalan dibuka. Anda masih boleh melipatnya di sana.',

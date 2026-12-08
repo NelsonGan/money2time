@@ -5070,9 +5070,11 @@ const sv = {
       section_pages: 'På sidor',
       section_chat: 'Chatt',
       floating: 'Flytande Assistent-knapp',
-      floating_info: 'En liten knapp över huvudsidorna. Den öppnar frågor om det sidan visar.',
+      floating_info:
+        'En liten knapp på huvudsidorna utan +. Den öppnar Assistenten med frågor om det sidan visar.',
       new_chat: 'Frågor från en sida startar en ny chatt',
-      new_chat_info: 'En fråga från en sida öppnar en ny chatt. Den förra finns kvar i Chattar.',
+      new_chat_info:
+        'Att öppna Assistenten från en sida, eller fråga därifrån, startar en ny chatt. Den förra finns kvar i Chattar.',
       ask_next: 'Visa ”Fråga sedan”',
       ask_next_info:
         'Föreslagna nästa frågor ovanför frågefältet är utfällda. Du kan fortfarande fälla ihop dem där.',

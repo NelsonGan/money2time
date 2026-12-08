@@ -5138,10 +5138,10 @@ const de = {
       section_chat: 'Chat',
       floating: 'Schwebende Assistent-Taste',
       floating_info:
-        'Eine kleine Taste über den Hauptseiten. Sie öffnet Fragen zu dem, was die Seite zeigt.',
+        'Eine kleine Taste auf den Hauptseiten ohne +. Sie öffnet den Assistenten mit Fragen zu dem, was die Seite zeigt.',
       new_chat: 'Fragen von Seiten starten einen neuen Chat',
       new_chat_info:
-        'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
+        'Den Assistenten von einer Seite aus zu öffnen oder dort zu fragen, startet einen neuen Chat. Der vorige bleibt in Chats.',
       ask_next: '„Als Nächstes fragen“ anzeigen',
       ask_next_info:
         'Vorgeschlagene nächste Fragen über dem Fragefeld sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',

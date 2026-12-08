@@ -1,5 +1,5 @@
 import { ChevronLeft } from 'lucide-react-native';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -20,7 +20,12 @@ import { triggerHaptic } from '~/services/haptics';
 
 import { ASSISTANT_FAB_SIZE } from '../lib/fabInset';
 import { useAssistantPageFor } from '../lib/pages';
-import { setAssistantPref, useAssistantPrefs, useAssistantPrefsLoaded } from '../lib/prefs';
+import {
+  getAssistantPrefs,
+  setAssistantPref,
+  useAssistantPrefs,
+  useAssistantPrefsLoaded,
+} from '../lib/prefs';
 import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
 import { isAssistantAvailable } from '../services/assistantApi';
 
@@ -43,6 +48,11 @@ interface AssistantFabProps {
   edgeInset?: number;
   /** Opens the Assistant about this page; its questions show on the start screen. */
   onOpen: (context: AssistantEntryContext) => void;
+  /**
+   * Told while a finger is on a button that can be swiped, so a sideways pager
+   * around it can hold still instead of taking the swipe.
+   */
+  onHoldChange?: (held: boolean) => void;
 }
 
 /**
@@ -53,12 +63,14 @@ interface AssistantFabProps {
  * the sliver back or tapping it brings the button out. Hidden when the person
  * turned it off in Assistant settings.
  */
-export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
+export function AssistantFab({ tab, edgeInset, onOpen, onHoldChange }: AssistantFabProps) {
   const colors = useThemeColors();
   const prefs = useAssistantPrefs();
   const prefsLoaded = useAssistantPrefsLoaded();
   const registered = useAssistantPageFor(tab);
-  const page = registered ?? tabPage(tab);
+  // Built once per page, so the gesture below is not rebuilt on every render.
+  const page = useMemo(() => registered ?? tabPage(tab), [registered, tab]);
+  const visible = prefsLoaded && prefs.floatingButton && isAssistantAvailable() && !!page;
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
 
@@ -71,15 +83,22 @@ export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
   const target = useSharedValue(tucked ? tuckDistance : 0);
   const dragStart = useSharedValue(0);
   const pressed = useSharedValue(0);
+  // Until it first shows (the saved settings still loading), it takes its
+  // place without a spring, so a tucked button does not slide away on launch.
+  const wasVisible = useRef(visible);
   useEffect(() => {
+    const animate = wasVisible.current;
+    wasVisible.current = visible;
     const next = tucked ? tuckDistance : 0;
     if (target.value === next) return;
     target.value = next;
-    offset.value = withSpring(next, SPRING);
-  }, [offset, target, tuckDistance, tucked]);
+    offset.value = animate ? withSpring(next, SPRING) : next;
+  }, [offset, target, tuckDistance, tucked, visible]);
 
   const gesture = useMemo(() => {
     const setTucked = (value: boolean) => {
+      // Let go where it was: nothing changes, so no tick.
+      if (getAssistantPrefs().fabTucked === value) return;
       void triggerHaptic('light');
       setAssistantPref('fabTucked', value);
     };
@@ -102,6 +121,10 @@ export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
       .failOffsetY([-12, 12])
       .onBegin(() => {
         dragStart.value = offset.value;
+        if (onHoldChange) scheduleOnRN(onHoldChange, true);
+      })
+      .onFinalize(() => {
+        if (onHoldChange) scheduleOnRN(onHoldChange, false);
       })
       .onUpdate((event) => {
         const raw = dragStart.value + event.translationX;
@@ -134,7 +157,18 @@ export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
         scheduleOnRN(tapped);
       });
     return Gesture.Race(pan, tap);
-  }, [canTuck, dragStart, offset, onOpen, page, pressed, target, tuckDistance, tucked]);
+  }, [
+    canTuck,
+    dragStart,
+    offset,
+    onHoldChange,
+    onOpen,
+    page,
+    pressed,
+    target,
+    tuckDistance,
+    tucked,
+  ]);
 
   // The slot follows the button between its two resting places; an overshoot
   // moves only the button, so a row beside it does not wobble.
@@ -164,7 +198,11 @@ export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
     };
   });
 
-  if (!prefsLoaded || !prefs.floatingButton || !isAssistantAvailable() || !page) return null;
+  if (!visible || !page) return null;
+  const openFromAccessibility = () => {
+    void triggerHaptic('selection');
+    onOpen({ ...page.context, questions: page.questions });
+  };
 
   return (
     <Animated.View
@@ -177,8 +215,11 @@ export function AssistantFab({ tab, edgeInset, onOpen }: AssistantFabProps) {
           accessible
           accessibilityRole="button"
           accessibilityLabel={I18n.t('assistant.open')}
-          onAccessibilityTap={() => {
-            onOpen({ ...page.context, questions: page.questions });
+          // VoiceOver and TalkBack open it directly, tucked or not (the
+          // sliver's centre can be off screen, out of reach of a simulated tap).
+          accessibilityActions={[{ name: 'activate' }]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
           }}
           className="items-center justify-center rounded-full border border-border/40 bg-card"
           style={[

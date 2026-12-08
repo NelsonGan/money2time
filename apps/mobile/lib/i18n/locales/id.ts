@@ -5086,10 +5086,11 @@ const id = {
       section_pages: 'Di halaman',
       section_chat: 'Obrolan',
       floating: 'Tombol Asisten mengambang',
-      floating_info: 'Tombol kecil di atas halaman utama. Membuka pertanyaan tentang isi halaman.',
+      floating_info:
+        'Tombol kecil di halaman utama yang tidak punya +. Membuka Asisten dengan pertanyaan tentang isi halaman.',
       new_chat: 'Pertanyaan halaman memulai obrolan baru',
       new_chat_info:
-        'Pertanyaan dari halaman membuka obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
+        'Membuka Asisten dari halaman, atau bertanya dari sana, memulai obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
       ask_next: 'Tampilkan pertanyaan Tanya berikutnya',
       ask_next_info:
         'Saran pertanyaan berikutnya di atas kotak pertanyaan terbuka. Anda tetap bisa melipatnya di sana.',
