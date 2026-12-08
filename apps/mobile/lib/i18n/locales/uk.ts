@@ -4849,6 +4849,9 @@ const uk = {
     ai_scope_income: 'Записує лише доходи',
     ai_scope_both: 'Записує витрати й доходи',
     ai_get_unlimited: 'Без обмежень із Pro',
+    ai_skip_duplicates: 'Пропускати дублікати',
+    ai_skip_duplicates_info:
+      'Деякі банки надсилають два сповіщення про один платіж або повторюють те саме. Якщо ввімкнено, платіж записується один раз, а зайве сповіщення пропускається; це можна скасувати. Вимкніть, якщо часто платите ту саму суму в тому самому місці з різницею в кілька хвилин.',
     ai_done_title: 'Розібрано за вас',
     ai_logged_count: 'Записано: %{count}',
     ai_ignored_count: 'Пропущено: %{count}',
@@ -4863,6 +4866,7 @@ const uk = {
     ai_reason_not_completed: 'Не завершено',
     ai_reason_own_transfer: 'Переказ між своїми рахунками',
     ai_reason_not_money: 'Не платіж',
+    ai_reason_duplicate: 'Уже записано',
     ai_banner_reviewing_one: 'Перевіряємо 1 сповіщення…',
     ai_banner_reviewing_other: 'Перевіряємо сповіщення: %{count}…',
     ai_banner_done_one: 'Розібрано 1 сповіщення',

@@ -4861,6 +4861,9 @@ const id = {
     ai_scope_income: 'Hanya mencatat pemasukan',
     ai_scope_both: 'Mencatat pengeluaran dan pemasukan',
     ai_get_unlimited: 'Dapatkan tanpa batas dengan Pro',
+    ai_skip_duplicates: 'Lewati duplikat',
+    ai_skip_duplicates_info:
+      'Beberapa bank mengirim dua notifikasi untuk satu pembayaran, atau mengirim notifikasi yang sama lagi. Jika ini aktif, pembayaran dicatat sekali dan notifikasi tambahan diabaikan; Anda bisa membatalkannya. Matikan jika Anda sering membayar jumlah yang sama di tempat yang sama dalam selang beberapa menit.',
     ai_done_title: 'Sudah dipilah untuk Anda',
     ai_logged_count: '%{count} dicatat',
     ai_ignored_count: '%{count} diabaikan',
@@ -4875,6 +4878,7 @@ const id = {
     ai_reason_not_completed: 'Tidak selesai',
     ai_reason_own_transfer: 'Transfer ke akun sendiri',
     ai_reason_not_money: 'Bukan pembayaran',
+    ai_reason_duplicate: 'Sudah dicatat',
     ai_banner_reviewing_one: 'Meninjau 1 notifikasi…',
     ai_banner_reviewing_other: 'Meninjau %{count} notifikasi…',
     ai_banner_done_one: '1 notifikasi dipilah untuk Anda',

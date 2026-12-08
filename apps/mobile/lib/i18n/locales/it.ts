@@ -4872,6 +4872,9 @@ const it = {
     ai_scope_income: 'Registra solo le entrate',
     ai_scope_both: 'Registra spese ed entrate',
     ai_get_unlimited: 'Ottienile illimitate con Pro',
+    ai_skip_duplicates: 'Salta i duplicati',
+    ai_skip_duplicates_info:
+      'Alcune banche inviano due notifiche per un solo pagamento, o inviano di nuovo la stessa. Con questa opzione attiva, il pagamento viene registrato una volta e la notifica in più viene ignorata; puoi annullare. Disattivala se paghi spesso lo stesso importo nello stesso posto a pochi minuti di distanza.',
     ai_done_title: 'Smistate per te',
     ai_logged_count: '%{count} registrate',
     ai_ignored_count: '%{count} ignorate',
@@ -4886,6 +4889,7 @@ const it = {
     ai_reason_not_completed: 'Non completata',
     ai_reason_own_transfer: 'Trasferimento tra i tuoi conti',
     ai_reason_not_money: 'Non è un pagamento',
+    ai_reason_duplicate: 'Già registrato',
     ai_banner_reviewing_one: 'Revisione di 1 notifica…',
     ai_banner_reviewing_other: 'Revisione di %{count} notifiche…',
     ai_banner_done_one: '1 notifica smistata per te',

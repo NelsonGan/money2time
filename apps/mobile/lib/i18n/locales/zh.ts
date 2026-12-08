@@ -4552,6 +4552,9 @@ const zh = {
     ai_scope_income: '仅记录收入',
     ai_scope_both: '记录支出与收入',
     ai_get_unlimited: '升级 Pro，无限次使用',
+    ai_skip_duplicates: '跳过重复',
+    ai_skip_duplicates_info:
+      '有些银行会为同一笔付款发送两条通知，或重复发送同一条。开启后，这笔付款只记录一次，多出的通知会被忽略，你也可以撤销。如果你常在几分钟内于同一地点支付相同金额，请关闭此项。',
     ai_done_title: '已为你整理',
     ai_logged_count: '已记录 %{count}',
     ai_ignored_count: '已忽略 %{count}',
@@ -4566,6 +4569,7 @@ const zh = {
     ai_reason_not_completed: '未完成',
     ai_reason_own_transfer: '自己账户间转账',
     ai_reason_not_money: '不是付款',
+    ai_reason_duplicate: '已记录',
     ai_banner_reviewing_one: '正在确认 1 条通知…',
     ai_banner_reviewing_other: '正在确认 %{count} 条通知…',
     ai_banner_done_one: '已为你整理 1 条通知',

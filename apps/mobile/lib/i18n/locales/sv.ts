@@ -4847,6 +4847,9 @@ const sv = {
     ai_scope_income: 'Bokför bara inkomster',
     ai_scope_both: 'Bokför utgifter och inkomster',
     ai_get_unlimited: 'Skaffa obegränsat med Pro',
+    ai_skip_duplicates: 'Hoppa över dubbletter',
+    ai_skip_duplicates_info:
+      'Vissa banker skickar två aviseringar för en betalning, eller skickar samma igen. När detta är på loggas betalningen en gång och den extra aviseringen ignoreras, vilket du kan ångra. Stäng av om du ofta betalar samma belopp på samma ställe med några minuters mellanrum.',
     ai_done_title: 'Sorterat åt dig',
     ai_logged_count: '%{count} registrerade',
     ai_ignored_count: '%{count} ignorerade',
@@ -4861,6 +4864,7 @@ const sv = {
     ai_reason_not_completed: 'Inte genomförd',
     ai_reason_own_transfer: 'Egen överföring',
     ai_reason_not_money: 'Ingen betalning',
+    ai_reason_duplicate: 'Redan loggad',
     ai_banner_reviewing_one: 'Granskar 1 avisering…',
     ai_banner_reviewing_other: 'Granskar %{count} aviseringar…',
     ai_banner_done_one: '1 avisering sorterad åt dig',

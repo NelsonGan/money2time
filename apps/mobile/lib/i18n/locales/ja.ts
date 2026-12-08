@@ -4755,6 +4755,9 @@ const ja = {
     ai_scope_income: '収入のみ記録',
     ai_scope_both: '支出と収入を記録',
     ai_get_unlimited: 'Pro で無制限に',
+    ai_skip_duplicates: '重複をスキップ',
+    ai_skip_duplicates_info:
+      '銀行によっては、1件の支払いに通知を2件送ったり、同じ通知を再送したりします。オンにすると支払いは1回だけ記録され、余分な通知は無視されます（元に戻せます）。同じ場所で同じ金額を数分おきに支払うことが多い場合はオフにしてください。',
     ai_done_title: '整理済み',
     ai_logged_count: '%{count}件記録',
     ai_ignored_count: '%{count}件無視',
@@ -4769,6 +4772,7 @@ const ja = {
     ai_reason_not_completed: '未完了',
     ai_reason_own_transfer: '自分の口座間の振替',
     ai_reason_not_money: '支払い以外',
+    ai_reason_duplicate: '記録済み',
     ai_banner_reviewing_one: '通知 1 件を確認中…',
     ai_banner_reviewing_other: '通知 %{count} 件を確認中…',
     ai_banner_done_one: '通知 1 件を整理しました',

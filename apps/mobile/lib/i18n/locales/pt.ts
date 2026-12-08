@@ -4866,6 +4866,9 @@ const pt = {
     ai_scope_income: 'Registra só receitas',
     ai_scope_both: 'Registra despesas e receitas',
     ai_get_unlimited: 'Tenha ilimitado com o Pro',
+    ai_skip_duplicates: 'Ignorar duplicados',
+    ai_skip_duplicates_info:
+      'Alguns bancos enviam duas notificações para um só pagamento, ou enviam a mesma de novo. Com isto ativado, o pagamento é registrado uma vez e a notificação extra é ignorada; você pode desfazer. Desative se costuma pagar o mesmo valor no mesmo lugar com poucos minutos de diferença.',
     ai_done_title: 'Organizado para você',
     ai_logged_count: '%{count} registradas',
     ai_ignored_count: '%{count} ignoradas',
@@ -4880,6 +4883,7 @@ const pt = {
     ai_reason_not_completed: 'Não concluído',
     ai_reason_own_transfer: 'Transferência própria',
     ai_reason_not_money: 'Não é pagamento',
+    ai_reason_duplicate: 'Já registrado',
     ai_banner_reviewing_one: 'Revisando 1 notificação…',
     ai_banner_reviewing_other: 'Revisando %{count} notificações…',
     ai_banner_done_one: '1 notificação organizada para você',

@@ -4851,6 +4851,9 @@ const ru = {
     ai_scope_income: 'Записывает только доходы',
     ai_scope_both: 'Записывает расходы и доходы',
     ai_get_unlimited: 'Без ограничений с Pro',
+    ai_skip_duplicates: 'Пропускать дубликаты',
+    ai_skip_duplicates_info:
+      'Некоторые банки присылают два уведомления об одном платеже или повторяют то же самое. Если включено, платёж записывается один раз, а лишнее уведомление пропускается; это можно отменить. Выключите, если часто платите одну и ту же сумму в одном месте с разницей в несколько минут.',
     ai_done_title: 'Разобрано за вас',
     ai_logged_count: 'Записано: %{count}',
     ai_ignored_count: 'Пропущено: %{count}',
@@ -4865,6 +4868,7 @@ const ru = {
     ai_reason_not_completed: 'Не выполнено',
     ai_reason_own_transfer: 'Перевод между своими счетами',
     ai_reason_not_money: 'Не платёж',
+    ai_reason_duplicate: 'Уже записано',
     ai_banner_reviewing_one: 'Проверяем 1 уведомление…',
     ai_banner_reviewing_other: 'Проверяем уведомления: %{count}…',
     ai_banner_done_one: 'Разобрано 1 уведомление',

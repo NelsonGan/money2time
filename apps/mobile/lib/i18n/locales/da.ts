@@ -4850,6 +4850,9 @@ const da = {
     ai_scope_income: 'Registrerer kun indtægter',
     ai_scope_both: 'Registrerer udgifter og indtægter',
     ai_get_unlimited: 'Få ubegrænset med Pro',
+    ai_skip_duplicates: 'Spring dubletter over',
+    ai_skip_duplicates_info:
+      'Nogle banker sender to notifikationer for én betaling eller sender den samme igen. Når dette er slået til, logges betalingen én gang, og den ekstra notifikation ignoreres, hvilket du kan fortryde. Slå det fra, hvis du ofte betaler det samme beløb samme sted med få minutters mellemrum.',
     ai_done_title: 'Sorteret for dig',
     ai_logged_count: '%{count} registreret',
     ai_ignored_count: '%{count} ignoreret',
@@ -4864,6 +4867,7 @@ const da = {
     ai_reason_not_completed: 'Ikke gennemført',
     ai_reason_own_transfer: 'Egen overførsel',
     ai_reason_not_money: 'Ikke en betaling',
+    ai_reason_duplicate: 'Allerede logget',
     ai_banner_reviewing_one: 'Gennemgår 1 notifikation…',
     ai_banner_reviewing_other: 'Gennemgår %{count} notifikationer…',
     ai_banner_done_one: '1 notifikation sorteret for dig',

@@ -4722,6 +4722,9 @@ const ko = {
     ai_scope_income: '수입만 기록',
     ai_scope_both: '지출과 수입 기록',
     ai_get_unlimited: 'Pro로 무제한 이용',
+    ai_skip_duplicates: '중복 건너뛰기',
+    ai_skip_duplicates_info:
+      '일부 은행은 결제 한 건에 알림을 두 번 보내거나 같은 알림을 다시 보냅니다. 켜 두면 결제는 한 번만 기록되고 추가 알림은 무시되며, 실행 취소할 수 있습니다. 같은 곳에서 같은 금액을 몇 분 간격으로 자주 결제한다면 꺼 두세요.',
     ai_done_title: '정리 완료',
     ai_logged_count: '%{count}건 기록',
     ai_ignored_count: '%{count}건 무시',
@@ -4736,6 +4739,7 @@ const ko = {
     ai_reason_not_completed: '완료되지 않음',
     ai_reason_own_transfer: '내 계좌 간 이체',
     ai_reason_not_money: '결제 아님',
+    ai_reason_duplicate: '이미 기록됨',
     ai_banner_reviewing_one: '알림 1개 검토 중…',
     ai_banner_reviewing_other: '알림 %{count}개 검토 중…',
     ai_banner_done_one: '알림 1개를 정리했습니다',
