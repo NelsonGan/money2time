@@ -30,6 +30,9 @@ import {
 } from '~/components/ui';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
+import { monthKeyLabel } from '~/features/budget/lib/format';
 import {
   buildInsightsCategoryPickerData,
   type InsightsCategoryPickerData,
@@ -1135,6 +1138,28 @@ export function CalendarScreen({
     pagerAnchorMonth,
     (headerFollowsList ? activeListMonthIndex : activeMonthIndex) - MONTH_PAGER_CENTER_INDEX,
   );
+  // The month on screen, for the floating Assistant button's questions.
+  const visibleMonthKey = `${visibleMonth.year}-${String(visibleMonth.monthIndex + 1).padStart(2, '0')}`;
+  const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (!isAssistantAvailable()) return null;
+    const period = monthKeyLabel(visibleMonthKey, activeLocale);
+    const t = (key: string, params?: Record<string, string>) =>
+      String(I18n.t(`assistant.${key}`, params));
+    return {
+      context: {
+        source: 'calendar',
+        description: `The Calendar page: entries day by day for ${period}.`,
+        label: String(I18n.t('nav.tab_calendar')),
+        period,
+      },
+      questions:
+        visibleMonthKey === currentMonthKey
+          ? [t('suggest.month_total'), t('suggest.biggest'), t('suggest.compare')]
+          : [t('context.what_changed', { period }), t('context.biggest_period', { period })],
+    };
+  }, [activeLocale, currentMonthKey, visibleMonthKey]);
+  useAssistantPage('calendar', assistantPage);
   const handleMonthPicked = (year: number, monthIndex: number) => {
     setIsMonthPickerOpen(false);
     const onList = headerFollowsList;

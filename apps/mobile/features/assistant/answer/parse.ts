@@ -46,7 +46,10 @@ export interface ParsedAnswer {
   followups: string[];
 }
 
-const FENCE = /```([a-zA-Z_-]*)[^\S\n]*\n([\s\S]*?)(?:```|$)/g;
+// The language, then anything else on the fence's line: the model sometimes
+// writes stray characters after it (```followups">), which must not leave the
+// block on screen as text.
+const FENCE = /```([a-zA-Z_-]*)([^\n]*)\n([\s\S]*?)(?:```|$)/g;
 const UNITS: StatUnit[] = ['money', 'hours', 'count', 'percent'];
 
 /**
@@ -72,7 +75,9 @@ export function parseAnswer(text: string): ParsedAnswer {
     pushText(text.slice(last, match.index));
     last = (match.index ?? 0) + match[0].length;
     const language = match[1].toLowerCase();
-    const body = match[2].trim();
+    // JSON started on the fence's own line belongs to the body.
+    const sameLine = match[2].trim();
+    const body = (/^[[{]/.test(sameLine) ? `${sameLine}\n${match[3]}` : match[3]).trim();
     if (language === 'followups') {
       followups = readFollowups(body);
     } else if (language === 'chart' || (language === 'json' && /"type"\s*:/.test(body))) {

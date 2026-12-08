@@ -203,6 +203,8 @@ interface GroupKey {
   label: string;
   icon?: string | null;
   categoryId?: string | null;
+  /** A group's (album's) own line: drawn with the group's icon or initial. */
+  album?: boolean;
 }
 
 function groupKeyOf(data: AssistantData, item: FlowItem, group: GroupBy): GroupKey {
@@ -214,7 +216,13 @@ function groupKeyOf(data: AssistantData, item: FlowItem, group: GroupBy): GroupK
       // Like the Insights breakdown: an entry in a group (album) counts on
       // that group's own line, everything else on its root category.
       const album = data.albumOf?.(tx.id);
-      if (album) return { key: `album:${album.id}`, label: album.name, icon: null };
+      if (album)
+        return {
+          key: `album:${album.id}`,
+          label: album.name,
+          icon: album.icon ?? null,
+          album: true,
+        };
       const root = rootCategoryOf(data, row);
       return root
         ? { key: root.id, label: root.name, icon: root.icon, categoryId: root.id }
@@ -474,6 +482,7 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
     if (!isTime) row.share = ratio(b.value, total);
     if (wage) row.hours = hours(b.hours);
     if (b.icon) row._icon = b.icon;
+    if (b.album) row._album = true;
     if (b.categoryId) row._categoryId = b.categoryId;
     return row;
   });
@@ -564,12 +573,20 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   const b = bucketize(data, collect(data, baseline, type, filters as Filters), group, baseline);
   const byKey = new Map<
     string,
-    { label: string; icon?: string | null; cat?: string | null; a: number; b: number }
+    {
+      label: string;
+      icon?: string | null;
+      album?: boolean;
+      cat?: string | null;
+      a: number;
+      b: number;
+    }
   >();
   for (const bucket of a)
     byKey.set(bucket.key, {
       label: bucket.label,
       icon: bucket.icon,
+      album: bucket.album,
       cat: bucket.categoryId,
       a: bucket.value,
       b: 0,
@@ -581,6 +598,7 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
       byKey.set(bucket.key, {
         label: bucket.label,
         icon: bucket.icon,
+        album: bucket.album,
         cat: bucket.categoryId,
         a: 0,
         b: bucket.value,
@@ -600,6 +618,7 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
       change: ratio(e.a - e.b, e.b),
     };
     if (e.icon) row._icon = e.icon;
+    if (e.album) row._album = true;
     if (e.cat) row._categoryId = e.cat;
     return row;
   });
@@ -821,16 +840,19 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
   }
   if (summary.albums.length) {
     const wanted = new Set(summary.albums.map((album) => album.albumId));
-    const albumNames = new Map<string, string>();
+    const albumsById = new Map<string, { name: string; icon?: string | null }>();
     for (const tx of data.transactions) {
       const album = data.albumOf?.(tx.id);
-      if (album && wanted.has(album.id)) albumNames.set(album.id, album.name);
-      if (albumNames.size === wanted.size) break;
+      if (album && wanted.has(album.id)) albumsById.set(album.id, album);
+      if (albumsById.size === wanted.size) break;
     }
     for (const album of summary.albums) {
+      const found = albumsById.get(album.albumId);
       rows.push({
         _key: `group:${album.albumId}`,
-        label: albumNames.get(album.albumId) ?? 'Group',
+        _album: true,
+        _icon: found?.icon ?? null,
+        label: found?.name ?? 'Group',
         budget: null,
         spent: money(album.spent),
         left: null,

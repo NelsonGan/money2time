@@ -67,8 +67,7 @@ import { getAccountLogoMeta } from '~/constants/accountLogos';
 import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults';
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
-import { AskPrompt } from '~/features/assistant/components/AskPrompt';
-import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
@@ -3342,8 +3341,6 @@ interface AccountsScreenProps {
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
   onOpenSettings?: () => void;
   onOpenNetAssetsInsight?: () => void;
-  /** A question under the accounts: ask the assistant about them. */
-  onOpenAssistant?: (context: AssistantEntryContext, question?: string) => void;
   onOpenAccountEditor?: (params?: { accountId?: string; presetGroupName?: string }) => void;
   onOpenPayCreditCard?: (accountId: string) => void;
   onOpenCreateGroup?: () => void;
@@ -3365,7 +3362,6 @@ export function AccountsScreen({
   onOpenTransactionSplitBadge,
   onOpenSettings,
   onOpenNetAssetsInsight,
-  onOpenAssistant,
   onOpenAccountEditor,
   onOpenPayCreditCard,
   onOpenCreateGroup,
@@ -4055,6 +4051,36 @@ export function AccountsScreen({
     }
     return { stackAccounts: live, archivedAccounts: archived };
   }, [accounts]);
+
+  // What the page shows, for the floating Assistant button's questions.
+  const hasGoals = accounts.some((account) => account.type === 'goal' && !account.deletedAt);
+  const hasDebt = stackAccounts.some(
+    (account) => account.type === 'credit' || account.type === 'loan',
+  );
+  const netAssetsDetail =
+    hideAccountBalances || hideNetAssetsOnly
+      ? undefined
+      : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`;
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (managementOnly || !isAssistantAvailable() || stackAccounts.length === 0) return null;
+    const t = (key: string) => String(I18n.t(`assistant.context.${key}`));
+    return {
+      context: {
+        source: 'accounts',
+        description: 'The Accounts page: balances, net worth and savings goals.',
+        label: String(I18n.t('accounts.title')),
+        // Not quoted while the person keeps the figure hidden.
+        detail: netAssetsDetail,
+      },
+      questions: [
+        t('net_worth_change'),
+        ...(hasGoals ? [t('goals')] : []),
+        ...(hasDebt ? [t('owe')] : []),
+      ],
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
+  }, [hasDebt, hasGoals, managementOnly, netAssetsDetail, stackAccounts.length, settings.locale]);
+  useAssistantPage('accounts', assistantPage);
 
   const { accountGroupSections, groupCards, staticCards } = useMemo(() => {
     const knownNames = new Set<string>();
@@ -4838,38 +4864,6 @@ export function AccountsScreen({
             onRenderBalanceNode={renderVisibleBalanceNode}
             columns={overviewColumns.columns}
             contentMaxWidth={overviewColumns.maxWidth}
-            footer={
-              onOpenAssistant && isAssistantAvailable() && stackAccounts.length > 0 ? (
-                <AskPrompt
-                  className="mt-4"
-                  questions={[
-                    String(I18n.t('assistant.context.net_worth_change')),
-                    stackAccounts.some((account) => account.type === 'goal')
-                      ? String(I18n.t('assistant.context.goals'))
-                      : stackAccounts.some(
-                            (account) => account.type === 'credit' || account.type === 'loan',
-                          )
-                        ? String(I18n.t('assistant.context.owe'))
-                        : '',
-                  ]}
-                  onAsk={(question) =>
-                    onOpenAssistant(
-                      {
-                        source: 'accounts',
-                        description: 'The Accounts page: balances, net worth and savings goals.',
-                        label: String(I18n.t('accounts.title')),
-                        // Not quoted while the person keeps the figure hidden.
-                        detail:
-                          hideAccountBalances || hideNetAssetsOnly
-                            ? undefined
-                            : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`,
-                      },
-                      question,
-                    )
-                  }
-                />
-              ) : null
-            }
           />
         </>
       )}

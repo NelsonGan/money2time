@@ -77,8 +77,12 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
+import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
+import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
 import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
+import { AssistantSettingsScreen } from '~/features/assistant/screens/AssistantSettingsScreen';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
 import { AutoLogLimitPrompt } from '~/features/autoLog/components/AutoLogLimitPrompt';
 import { PaymentAlertSync } from '~/features/autoLog/components/PaymentAlertSync';
@@ -1072,16 +1076,24 @@ function MainShellScreen({
     navigation.navigate('SettingsAccounts');
   }, [navigation]);
 
-  const openRecurringAssistant = useCallback(
-    (question: string, detail: string) =>
-      navigation.navigate('Assistant', { context: recurringAssistantContext(detail), question }),
-    [navigation],
-  );
   const openAssistant = useCallback(
     (context?: AssistantEntryContext, question?: string) =>
-      navigation.navigate('Assistant', context ? { context, question } : { question }),
+      navigation.navigate('Assistant', {
+        context,
+        question,
+        // Each tap asks once, also in a chat that is already open.
+        askedAt: Date.now(),
+      }),
     [navigation],
   );
+  const openAssistantFromSettings = useCallback(
+    () =>
+      navigation.navigate('Assistant', {
+        context: { source: 'settings', description: 'Settings, the app settings page.' },
+      }),
+    [navigation],
+  );
+  const openAssistantChats = useCallback(() => navigation.navigate('AssistantChats'), [navigation]);
   const openRecurringEditor = useCallback(
     (ruleId?: string) => {
       if (ruleId) {
@@ -1240,11 +1252,9 @@ function MainShellScreen({
         onOpenPayCreditCard={openPayCreditCard}
         onOpenCreateGroup={openAccountGroupEditor}
         onOpenNetAssetsInsight={openNetAssetsInsight}
-        onOpenAssistant={openAssistant}
       />
     ),
     [
-      openAssistant,
       accountsResetToken,
       accountsScrollTopToken,
       openAccountDetail,
@@ -1461,7 +1471,6 @@ function MainShellScreen({
               onOpenBudgetTemplateEditor={openBudgetTemplateEditor}
               onOpenPeriodBudgetEditor={openPeriodBudgetEditor}
               onCreateCustomBudget={openCustomBudgetCreator}
-              onOpenAssistant={openAssistant}
               activityBreakdownInsightRequest={activityBreakdownInsightRequest}
             />
           </MountedTab>
@@ -1499,6 +1508,7 @@ function MainShellScreen({
             onOpenWageEditor={openWageEditor}
             onOpenProPaywall={openProPaywall}
             onOpenSettleUp={openSettleUp}
+            onOpenAssistant={isAssistantAvailable() ? openAssistantFromSettings : undefined}
             onOpenFriendGroups={openFriendGroups}
             onOpenInstalments={openInstalments}
             onOpenTutorials={openTutorials}
@@ -1528,7 +1538,6 @@ function MainShellScreen({
             <MemoRecurringScreen
               onOpenEditor={openRecurringEditor}
               onOpenSettings={openRecurringSettings}
-              onOpenAssistant={openRecurringAssistant}
             />
           </MountedTab>
         ) : null}
@@ -1617,6 +1626,14 @@ function MainShellScreen({
           ) : null}
           {activeTab === 'calendar' && showCalendarTodayButton ? (
             <TodayJumpFab onPress={requestCalendarGoToToday} />
+          ) : null}
+          {activeTab !== 'settings' ? (
+            <AssistantFabSlot
+              tab={activeTab}
+              plusInCorner={showAddFab || recurringOnScreen}
+              onAsk={openAssistant}
+              onOpenChats={openAssistantChats}
+            />
           ) : null}
         </>
       ) : null}
@@ -2900,16 +2917,6 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
-/** The Recurring page as the assistant's context, quoting its next payments. */
-function recurringAssistantContext(detail: string): AssistantEntryContext {
-  return {
-    source: 'recurring',
-    description: 'The Recurring page: subscriptions, bills and other repeating entries.',
-    label: String(I18n.t('recurring.title')),
-    detail: detail || undefined,
-  };
-}
-
 function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
   const backToMain = () => navigation.popTo('Main');
   return (
@@ -2917,7 +2924,10 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       context={route.params?.context ?? null}
       initialQuestion={route.params?.question}
       askedAt={route.params?.askedAt}
+      threadId={route.params?.threadId}
+      newChat={route.params?.newChat}
       onBack={() => navigation.goBack()}
+      onOpenChats={() => navigation.navigate('AssistantChats')}
       onOpenTarget={(target) => {
         switch (target.screen) {
           case 'insights':
@@ -2955,6 +2965,21 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
   );
 }
 
+function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
+  return (
+    <AssistantChatsScreen
+      onBack={() => navigation.goBack()}
+      onOpenThread={(threadId) => navigation.popTo('Assistant', { threadId, askedAt: Date.now() })}
+      onNewChat={() => navigation.popTo('Assistant', { newChat: true, askedAt: Date.now() })}
+      onOpenSettings={() => navigation.navigate('AssistantSettings')}
+    />
+  );
+}
+
+function AssistantSettingsRouteScreen({ navigation }: RootStackRouteProps<'AssistantSettings'>) {
+  return <AssistantSettingsScreen onBack={() => navigation.goBack()} />;
+}
+
 function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'SettingsRecurring'>) {
   return (
     <RecurringScreen
@@ -2967,14 +2992,6 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
-      // Recurring can be opened from an answer: go back to that chat, not a second one.
-      onOpenAssistant={(question, detail) =>
-        navigation.popTo('Assistant', {
-          context: recurringAssistantContext(detail),
-          question,
-          askedAt: Date.now(),
-        })
-      }
       useNativeBackGesture
     />
   );
@@ -3722,6 +3739,8 @@ function AppContent() {
             <RootStack.Screen name="CategoryEditor" component={CategoryEditorRouteScreen} />
             <RootStack.Screen name="SettingsAccounts" component={SettingsAccountsRouteScreen} />
             <RootStack.Screen name="Assistant" component={AssistantRouteScreen} />
+            <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
+            <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />
             <RootStack.Screen name="SettingsRecurring" component={SettingsRecurringRouteScreen} />
             <RootStack.Screen
               name="SettingsRecurringSettings"

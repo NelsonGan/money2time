@@ -97,3 +97,27 @@ describe('get_recurring', () => {
     expect(error('get_recurring', { type: 'bills' })).toMatch(/type must be/);
   });
 });
+
+describe('group (album) lines', () => {
+  it('marks a group line so the chart draws its icon', () => {
+    const inGroup = data.transactions.find((tx) => tx.type === 'expense' && !tx.deletedAt);
+    if (!inGroup) throw new Error('no expense');
+    const withGroup: AssistantData = {
+      ...data,
+      albumOf: (id) =>
+        id === inGroup.id ? { id: 'trip', name: 'Danang Trip', icon: 'emoji:✈️' } : null,
+    };
+    const day = inGroup.date.slice(0, 10);
+    const breakdown = run('summarize', { from: day, to: day }, withGroup);
+    const trip = breakdown.rows.find((row) => row.label === 'Danang Trip');
+    expect(trip).toMatchObject({ _album: true, _icon: 'emoji:✈️' });
+    const compared = run(
+      'compare',
+      { period: { from: day, to: day }, baseline: { from: '2020-01-01', to: '2020-01-01' } },
+      withGroup,
+    );
+    expect(compared.rows.find((row) => row.label === 'Danang Trip')).toMatchObject({
+      _album: true,
+    });
+  });
+});

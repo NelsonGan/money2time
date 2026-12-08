@@ -356,6 +356,10 @@ export const GA4_ONLY_EVENTS = {
   // Money assistant: where it is opened from (`source`), and taps on an answer's charts.
   ASSISTANT_OPENED: 'Assistant Opened',
   ASSISTANT_CHART_OPENED: 'Assistant Chart Opened',
+  // Chats kept on the phone, and the Assistant's settings.
+  ASSISTANT_CHAT_REOPENED: 'Assistant Chat Reopened',
+  ASSISTANT_CHATS_DELETED: 'Assistant Chats Deleted',
+  ASSISTANT_SETTING_CHANGED: 'Assistant Setting Changed',
 } as const;
 
 export const AnalyticsEvents = { ...POSTHOG_EVENTS, ...GA4_ONLY_EVENTS } as const;

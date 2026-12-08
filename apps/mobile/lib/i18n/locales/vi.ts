@@ -5028,6 +5028,33 @@ const vi = {
     open_budget: 'Mở Ngân sách',
     open_recurring: 'Mở Định kỳ',
     open_accounts: 'Mở Tài khoản',
+    open: 'Mở Trợ lý',
+    chats: 'Cuộc trò chuyện',
+    page_placeholder: 'Hỏi về trang này',
+    chats_empty: 'Chưa có cuộc trò chuyện',
+    chats_earlier: 'Trước đó',
+    chats_delete_title: 'Xóa cuộc trò chuyện này?',
+    chats_questions_one: '{{count}} câu hỏi',
+    chats_questions_other: '{{count}} câu hỏi',
+    settings: {
+      title: 'Cài đặt Trợ lý',
+      section_pages: 'Trên các trang',
+      section_chat: 'Trò chuyện',
+      floating: 'Nút Trợ lý nổi',
+      floating_info: 'Nút nhỏ trên các trang chính. Mở các câu hỏi về nội dung trang.',
+      new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
+      new_chat_info:
+        'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
+      ask_next: 'Hiện câu hỏi Hỏi tiếp',
+      ask_next_info:
+        'Các câu hỏi gợi ý dưới câu trả lời mới nhất được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
+      history: 'Lưu lịch sử trò chuyện',
+      history_info:
+        'Cuộc trò chuyện được lưu trên điện thoại này để mở lại từ mục Cuộc trò chuyện. Không bao giờ được sao lưu hay đồng bộ.',
+      delete_all: 'Xóa tất cả cuộc trò chuyện',
+      delete_all_title: 'Xóa tất cả cuộc trò chuyện?',
+      delete_all_message: 'Chúng sẽ bị xóa khỏi điện thoại này. Không thể hoàn tác.',
+    },
     working: {
       thinking: 'Đang suy nghĩ…',
       entries: 'Đang xem các khoản của bạn…',
@@ -5070,6 +5097,7 @@ const vi = {
       spending_trend: 'Chi tiêu của tôi đang tăng hay giảm?',
       income_trend: 'Thu nhập của tôi đang tăng hay giảm?',
       owe: 'Tôi đang nợ bao nhiêu trên thẻ và khoản vay?',
+      albums_most: 'Album nào tốn của tôi nhiều nhất?',
     },
   },
 };

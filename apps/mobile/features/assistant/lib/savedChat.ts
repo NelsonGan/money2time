@@ -32,3 +32,15 @@ export function takeAssistantChat<T>(key: string): T | null {
 export function forgetAssistantChat() {
   saved = null;
 }
+
+// The id of the chat open in the Assistant, or kept from it a moment ago:
+// Chats marks it, and deleting it there forgets the kept copy too.
+let currentThreadId: string | null = null;
+
+export function setCurrentAssistantThreadId(id: string | null) {
+  currentThreadId = id;
+}
+
+export function currentAssistantThreadId(): string | null {
+  return currentThreadId;
+}

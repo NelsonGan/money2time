@@ -1,0 +1,85 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
+/**
+ * The Assistant's settings (Assistant › Settings). They are this phone's
+ * preferences, like how the app looks, so they live in AsyncStorage and not in
+ * the ledger's settings (which a backup carries to another phone).
+ */
+export interface AssistantPrefs {
+  /** The floating Assistant button on the main pages. */
+  floatingButton: boolean;
+  /** A question tapped on a page starts a new chat (the old one stays in Chats). */
+  pageQuestionsNewChat: boolean;
+  /** "Ask next" under an answer is open; folding it there changes this too. */
+  followupsOpen: boolean;
+  /** Chats are kept on this phone, to open again from Chats. */
+  keepHistory: boolean;
+}
+
+export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
+  floatingButton: true,
+  pageQuestionsNewChat: true,
+  followupsOpen: true,
+  keepHistory: true,
+};
+
+const STORAGE_KEY = 'money2time.assistant.prefs';
+
+let prefs: AssistantPrefs = DEFAULT_ASSISTANT_PREFS;
+const listeners = new Set<() => void>();
+
+export function parseAssistantPrefs(raw: string | null): AssistantPrefs {
+  if (!raw) return DEFAULT_ASSISTANT_PREFS;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object') return DEFAULT_ASSISTANT_PREFS;
+    const stored = value as Record<string, unknown>;
+    const out = { ...DEFAULT_ASSISTANT_PREFS };
+    for (const key of Object.keys(out) as (keyof AssistantPrefs)[]) {
+      if (typeof stored[key] === 'boolean') out[key] = stored[key];
+    }
+    return out;
+  } catch {
+    return DEFAULT_ASSISTANT_PREFS;
+  }
+}
+
+function emit() {
+  listeners.forEach((listener) => listener());
+}
+
+// Read once at start-up; until then (a few ms) the defaults show.
+let changedBeforeLoad = false;
+void AsyncStorage.getItem(STORAGE_KEY)
+  .then((raw) => {
+    if (changedBeforeLoad) return;
+    prefs = parseAssistantPrefs(raw);
+    emit();
+  })
+  .catch(() => {
+    // The defaults stay.
+  });
+
+export function getAssistantPrefs(): AssistantPrefs {
+  return prefs;
+}
+
+export function setAssistantPref<K extends keyof AssistantPrefs>(key: K, value: AssistantPrefs[K]) {
+  if (prefs[key] === value) return;
+  changedBeforeLoad = true;
+  prefs = { ...prefs, [key]: value };
+  emit();
+  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)).catch(() => {
+    // Best effort: the choice holds until the app restarts.
+  });
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function useAssistantPrefs(): AssistantPrefs {
+  return useSyncExternalStore(subscribe, getAssistantPrefs, getAssistantPrefs);
+}

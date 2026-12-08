@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';
 
-import { CategoryEmoji, Text } from '~/components/ui';
+import { Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -9,6 +9,7 @@ import { withColorAlpha } from '~/utils/color';
 
 import type { Dataset } from '../../engine/types';
 import { formatMoney, formatMoneyShort, formatPercent } from '../format';
+import { rowHasIcon, RowIcon } from './RowIcon';
 
 const RADIUS = 62;
 
@@ -65,7 +66,7 @@ export function DonutChart({
               className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: chartCategoryColor(index) }}
             />
-            {typeof row._icon === 'string' ? <CategoryEmoji icon={row._icon} size={14} /> : null}
+            {rowHasIcon(row) ? <RowIcon row={row} size={14} /> : null}
             <Text
               variant="caption"
               numberOfLines={1}

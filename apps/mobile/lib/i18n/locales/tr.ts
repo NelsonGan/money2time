@@ -5061,6 +5061,34 @@ const tr = {
     open_budget: 'Bütçeyi aç',
     open_recurring: 'Tekrarlayanları aç',
     open_accounts: 'Hesapları aç',
+    open: 'Asistanı aç',
+    chats: 'Sohbetler',
+    page_placeholder: 'Bu sayfa hakkında sor',
+    chats_empty: 'Henüz sohbet yok',
+    chats_earlier: 'Daha önce',
+    chats_delete_title: 'Bu sohbet silinsin mi?',
+    chats_questions_one: '{{count}} soru',
+    chats_questions_other: '{{count}} soru',
+    settings: {
+      title: 'Asistan ayarları',
+      section_pages: 'Sayfalarda',
+      section_chat: 'Sohbet',
+      floating: 'Kayan Asistan düğmesi',
+      floating_info:
+        'Ana sayfaların üzerinde küçük bir düğme. Sayfanın gösterdikleriyle ilgili soruları açar.',
+      new_chat: 'Sayfadan sorulanlar yeni sohbet başlatır',
+      new_chat_info:
+        "Bir sayfadan sorulan soru yeni bir sohbet açar. Önceki sohbet Sohbetler'de kalır.",
+      ask_next: 'Sonra sor sorularını göster',
+      ask_next_info:
+        'Son yanıtın altındaki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',
+      history: 'Sohbet geçmişini sakla',
+      history_info:
+        "Sohbetler bu telefonda saklanır, böylece Sohbetler'den yeniden açabilirsiniz. Asla yedeklenmez veya eşitlenmez.",
+      delete_all: 'Tüm sohbetleri sil',
+      delete_all_title: 'Tüm sohbetler silinsin mi?',
+      delete_all_message: 'Bu telefondan silinirler. Bu işlem geri alınamaz.',
+    },
     working: {
       thinking: 'Düşünüyorum…',
       entries: 'Kayıtlarınıza bakıyorum…',
@@ -5103,6 +5131,7 @@ const tr = {
       spending_trend: 'Harcamalarım artıyor mu, azalıyor mu?',
       income_trend: 'Gelirim artıyor mu, azalıyor mu?',
       owe: 'Kartlarıma ve kredilerime ne kadar borcum var?',
+      albums_most: 'Hangi albümler bana en pahalıya mal oldu?',
     },
   },
 };

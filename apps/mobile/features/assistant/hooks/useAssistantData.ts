@@ -81,7 +81,7 @@ export function useAssistantData(): {
       hourlyRateForDate: a.getTrueHourlyRateForDate,
       albumOf: (id) => {
         const album = lines.albumOf(id);
-        return album ? { id: album.id, name: album.name } : null;
+        return album ? { id: album.id, name: album.name, icon: album.icon ?? null } : null;
       },
     };
   }, []);

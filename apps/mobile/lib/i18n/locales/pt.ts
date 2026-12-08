@@ -5078,6 +5078,34 @@ const pt = {
     open_budget: 'Abrir Orçamento',
     open_recurring: 'Abrir Recorrentes',
     open_accounts: 'Abrir Contas',
+    open: 'Abrir o Assistente',
+    chats: 'Conversas',
+    page_placeholder: 'Pergunte sobre esta página',
+    chats_empty: 'Ainda não há conversas',
+    chats_earlier: 'Anteriores',
+    chats_delete_title: 'Apagar esta conversa?',
+    chats_questions_one: '{{count}} pergunta',
+    chats_questions_other: '{{count}} perguntas',
+    settings: {
+      title: 'Definições do Assistente',
+      section_pages: 'Nas páginas',
+      section_chat: 'Conversa',
+      floating: 'Botão flutuante do Assistente',
+      floating_info:
+        'Um botão pequeno sobre as páginas principais. Abre perguntas sobre o que a página mostra.',
+      new_chat: 'Perguntas de uma página abrem uma nova conversa',
+      new_chat_info:
+        'Uma pergunta feita numa página abre uma nova conversa. A anterior fica em Conversas.',
+      ask_next: 'Mostrar «Perguntar a seguir»',
+      ask_next_info:
+        'As perguntas sugeridas sob a última resposta ficam abertas. Ainda pode recolhê-las aí.',
+      history: 'Guardar histórico',
+      history_info:
+        'As conversas ficam neste telemóvel para as abrir de novo em Conversas. Nunca são copiadas nem sincronizadas.',
+      delete_all: 'Apagar todas as conversas',
+      delete_all_title: 'Apagar todas as conversas?',
+      delete_all_message: 'Serão apagadas deste telemóvel. Não é possível anular.',
+    },
     working: {
       thinking: 'Pensando…',
       entries: 'Olhando os seus lançamentos…',
@@ -5121,6 +5149,7 @@ const pt = {
       spending_trend: 'Meus gastos estão subindo ou descendo?',
       income_trend: 'Minha renda está subindo ou descendo?',
       owe: 'Quanto devo nos meus cartões e empréstimos?',
+      albums_most: 'Quais álbuns me custam mais?',
     },
   },
 };

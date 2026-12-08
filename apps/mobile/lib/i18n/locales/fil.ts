@@ -5123,6 +5123,34 @@ const fil = {
     open_budget: 'Buksan ang Badyet',
     open_recurring: 'Buksan ang Paulit-ulit',
     open_accounts: 'Buksan ang Mga account',
+    open: 'Buksan ang Assistant',
+    chats: 'Mga chat',
+    page_placeholder: 'Magtanong tungkol sa page na ito',
+    chats_empty: 'Wala pang chat',
+    chats_earlier: 'Mas maaga',
+    chats_delete_title: 'Burahin ang chat na ito?',
+    chats_questions_one: '{{count}} tanong',
+    chats_questions_other: '{{count}} tanong',
+    settings: {
+      title: 'Mga setting ng Assistant',
+      section_pages: 'Sa mga page',
+      section_chat: 'Chat',
+      floating: 'Lumulutang na button ng Assistant',
+      floating_info:
+        'Maliit na button sa ibabaw ng mga pangunahing page. Binubuksan nito ang mga tanong tungkol sa ipinapakita ng page.',
+      new_chat: 'Bagong chat ang mga tanong mula sa page',
+      new_chat_info:
+        'Ang tanong mula sa isang page ay nagbubukas ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
+      ask_next: 'Ipakita ang mga tanong sa Itanong susunod',
+      ask_next_info:
+        'Bukas ang mga mungkahing susunod na tanong sa ilalim ng pinakabagong sagot. Maaari mo pa rin itong itiklop doon.',
+      history: 'Itago ang history ng chat',
+      history_info:
+        'Nakatago sa phone na ito ang mga chat para mabuksan muli mula sa Mga chat. Hindi ito kailanman bina-back up o sini-sync.',
+      delete_all: 'Burahin lahat ng chat',
+      delete_all_title: 'Burahin lahat ng chat?',
+      delete_all_message: 'Mabubura ang mga ito sa phone na ito. Hindi na ito maibabalik.',
+    },
     working: {
       thinking: 'Nag-iisip…',
       entries: 'Tinitingnan ang mga entry mo…',
@@ -5166,6 +5194,7 @@ const fil = {
       spending_trend: 'Tumataas ba o bumababa ang gastos ko?',
       income_trend: 'Tumataas ba o bumababa ang kita ko?',
       owe: 'Magkano ang utang ko sa mga card at loan ko?',
+      albums_most: 'Aling mga album ang pinakamalaki ang gastos ko?',
     },
   },
 };

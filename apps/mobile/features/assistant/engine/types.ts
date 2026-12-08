@@ -36,7 +36,7 @@ export interface AssistantData {
   /** The user's hourly value on a date in the reporting currency, or 0 when no wage is set. */
   hourlyRateForDate: (dateIso: string) => number;
   /** The group (album) an entry belongs to, shown as its own line the way Insights does. */
-  albumOf?: (transactionId: string) => { id: string; name: string } | null;
+  albumOf?: (transactionId: string) => { id: string; name: string; icon?: string | null } | null;
 }
 
 /** How a column's values read: the client formats each the way the app does. */

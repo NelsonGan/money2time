@@ -5093,6 +5093,33 @@ const nl = {
     open_budget: 'Budget openen',
     open_recurring: 'Terugkerend openen',
     open_accounts: 'Rekeningen openen',
+    open: 'Assistent openen',
+    chats: 'Chats',
+    page_placeholder: 'Vraag iets over deze pagina',
+    chats_empty: 'Nog geen chats',
+    chats_earlier: 'Eerder',
+    chats_delete_title: 'Deze chat verwijderen?',
+    chats_questions_one: '{{count}} vraag',
+    chats_questions_other: '{{count}} vragen',
+    settings: {
+      title: 'Assistent-instellingen',
+      section_pages: "Op pagina's",
+      section_chat: 'Chat',
+      floating: 'Zwevende Assistent-knop',
+      floating_info:
+        "Een kleine knop boven de hoofdpagina's. Opent vragen over wat de pagina toont.",
+      new_chat: 'Vragen vanaf een pagina starten een nieuwe chat',
+      new_chat_info: 'Een vraag vanaf een pagina opent een nieuwe chat. De vorige blijft in Chats.',
+      ask_next: 'Vragen bij ‘Hierna vragen’ tonen',
+      ask_next_info:
+        'Voorgestelde vervolgvragen onder het laatste antwoord staan open. Je kunt ze daar nog inklappen.',
+      history: 'Chatgeschiedenis bewaren',
+      history_info:
+        'Chats blijven op deze telefoon zodat je ze via Chats opnieuw kunt openen. Ze worden nooit geback-upt of gesynchroniseerd.',
+      delete_all: 'Alle chats verwijderen',
+      delete_all_title: 'Alle chats verwijderen?',
+      delete_all_message: 'Ze worden van deze telefoon verwijderd. Dit kan niet ongedaan worden.',
+    },
     working: {
       thinking: 'Aan het nadenken…',
       entries: 'Je posten doorzoeken…',
@@ -5136,6 +5163,7 @@ const nl = {
       spending_trend: 'Gaan mijn uitgaven omhoog of omlaag?',
       income_trend: 'Gaat mijn inkomen omhoog of omlaag?',
       owe: 'Hoeveel heb ik openstaan op mijn kaarten en leningen?',
+      albums_most: 'Welke albums kosten me het meest?',
     },
   },
 };

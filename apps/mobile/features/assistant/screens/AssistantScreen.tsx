@@ -1,8 +1,12 @@
+import * as Clipboard from 'expo-clipboard';
 import {
   ArrowUp,
+  Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Copy,
+  History,
   type LucideIcon,
   RotateCcw,
   Sparkles,
@@ -19,12 +23,21 @@ import {
   View,
 } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
-import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '~/components/feedback/Mascot';
 import { ClayIcon, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { HeaderIconButton } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
 import { SignInGate } from '~/features/cloudSync/components/SignInGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -46,6 +59,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
+import { setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import {
   type AssistantEntryContext,
   contextSuggestions,
@@ -59,7 +73,12 @@ export interface AssistantScreenProps {
   initialQuestion?: string;
   /** When that question was tapped: a chat already open asks each tap once. */
   askedAt?: number;
+  /** A chat from Chats to open (picked at `askedAt`). */
+  threadId?: string;
+  /** Start a new chat (asked from Chats at `askedAt`). */
+  newChat?: boolean;
   onBack: () => void;
+  onOpenChats: () => void;
   onOpenTarget: (target: OpenTarget) => void;
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
   onOpenRecurringRule: (ruleId: string) => void;
@@ -69,8 +88,6 @@ export interface AssistantScreenProps {
 }
 
 const MAX_QUESTION = 500;
-// Whether "Ask next" is open, kept while the app runs: folded once, it stays folded.
-let followupsOpenChoice = true;
 
 /** What the assistant is doing while a step runs, by the tools it called. */
 function workingLabel(names: string[]): string {
@@ -201,29 +218,78 @@ function QuestionList({
   );
 }
 
-/** The page a question was asked from, as a reply quote inside its bubble. */
+/** The page a question was asked from, as a muted line above it in its bubble. */
 function QuoteBlock({ quote }: { quote: AssistantQuote }) {
   const colors = useThemeColors();
   return (
-    <View
-      className="mb-1.5 mt-0.5 flex-row gap-2 rounded-xl py-1.5 pl-2 pr-3"
-      style={{ backgroundColor: withColorAlpha(colors.background, 0.65) }}
-    >
-      <View
-        className="w-[3px] self-stretch rounded-full"
-        style={{ backgroundColor: colors.primary }}
-      />
-      <View className="min-w-0 shrink">
-        <Text variant="caption" style={{ color: colors.primary }} numberOfLines={1}>
-          {quote.title}
-        </Text>
-        {quote.detail ? (
-          <Text variant="caption" tone="muted" numberOfLines={2}>
-            {quote.detail}
-          </Text>
-        ) : null}
-      </View>
+    <View className="mb-0.5 flex-row items-center gap-1.5">
+      <View className="h-3 w-[2px] rounded-full" style={{ backgroundColor: colors.primary }} />
+      <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+        {quote.title}
+      </Text>
     </View>
+  );
+}
+
+/** The answer's text, as plain text to paste elsewhere. */
+function answerText(answer: NonNullable<AssistantTurn['answer']>): string {
+  return answer.parts
+    .flatMap((part) => (part.kind === 'text' ? [part.text.replace(/\*\*/g, '')] : []))
+    .join('\n\n');
+}
+
+/** Under an answer, as in ChatGPT and Claude: small icon actions (copy). */
+function AnswerActions({ answer }: { answer: NonNullable<AssistantTurn['answer']> }) {
+  const colors = useThemeColors();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const text = answerText(answer);
+  if (!text) return null;
+  const Icon = copied ? Check : Copy;
+  return (
+    <View className="-ml-1.5 flex-row items-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={I18n.t(copied ? 'common.copied' : 'common.copy')}
+        onPress={() => {
+          void triggerHaptic('selection');
+          void Clipboard.setStringAsync(text);
+          setCopied(true);
+        }}
+        hitSlop={6}
+        className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
+      >
+        <Icon size={16} color={copied ? colors.success : colors.textMuted} />
+      </Pressable>
+    </View>
+  );
+}
+
+/** While a question runs: a softly pulsing dot and what the assistant is doing. */
+function WorkingLine({ label }: { label: string }) {
+  const colors = useThemeColors();
+  const pulse = useSharedValue(0.35);
+  useEffect(() => {
+    pulse.set(withRepeat(withTiming(1, { duration: 700 }), -1, true));
+  }, [pulse]);
+  const dotStyle = useAnimatedStyle(() => ({
+    opacity: pulse.get(),
+    transform: [{ scale: 0.8 + pulse.get() * 0.25 }],
+  }));
+  return (
+    <Animated.View entering={FadeIn.duration(200)} className="flex-row items-center gap-2.5 py-1">
+      <Animated.View
+        className="h-3 w-3 rounded-full"
+        style={[{ backgroundColor: colors.primary }, dotStyle]}
+      />
+      <Text variant="body" tone="muted">
+        {label}
+      </Text>
+    </Animated.View>
   );
 }
 
@@ -417,16 +483,10 @@ const TurnView = React.memo(function Turn({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="gap-4 px-5 pb-5">
-      {first ? null : (
-        <View
-          className="mb-1 h-px"
-          style={{ backgroundColor: withColorAlpha(colors.border, 0.5) }}
-        />
-      )}
+    <View className={first ? 'gap-4 px-5 pb-6' : 'gap-4 px-5 pb-6 pt-4'}>
       <View
-        className="max-w-[82%] self-end rounded-[20px] rounded-br-md px-3.5 py-2"
-        style={{ backgroundColor: withColorAlpha(colors.primary, 0.1) }}
+        className="max-w-[85%] self-end rounded-[22px] px-4 py-2.5"
+        style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
         {...REPLAY_PRIVATE}
       >
         {turn.quote ? <QuoteBlock quote={turn.quote} /> : null}
@@ -434,14 +494,7 @@ const TurnView = React.memo(function Turn({
           {turn.question}
         </Text>
       </View>
-      {turn.status === 'running' ? (
-        <Animated.View entering={FadeIn.duration(200)} className="flex-row items-center gap-2.5">
-          <Mascot name="searching" size={36} />
-          <Text variant="caption" tone="muted">
-            {workingLabel(turn.working)}
-          </Text>
-        </Animated.View>
-      ) : null}
+      {turn.status === 'running' ? <WorkingLine label={workingLabel(turn.working)} /> : null}
       {turn.status === 'done' && turn.answer ? (
         <Animated.View entering={FadeInDown.duration(240)} className="gap-3">
           {turn.answer.parts.length ? (
@@ -456,6 +509,7 @@ const TurnView = React.memo(function Turn({
               {I18n.t('assistant.error.empty')}
             </Text>
           )}
+          <AnswerActions answer={turn.answer} />
           {last && turn.answer.followups.length ? (
             <FollowUps
               followups={turn.answer.followups}
@@ -515,8 +569,15 @@ function Composer({
   };
   return (
     <View
-      className="rounded-[24px] border bg-card px-2.5 pb-2 pt-1.5"
-      style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+      className="rounded-[26px] border bg-card px-2.5 pb-2 pt-1.5"
+      style={{
+        borderColor: withColorAlpha(colors.border, 0.45),
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.08,
+        shadowRadius: 14,
+        elevation: 4,
+      }}
     >
       <TextInput
         {...REPLAY_PRIVATE}
@@ -562,7 +623,10 @@ export function AssistantScreen({
   context,
   initialQuestion,
   askedAt,
+  threadId,
+  newChat: newChatRequested,
   onBack,
+  onOpenChats,
   onOpenTarget,
   onOpenTransaction,
   onOpenRecurringRule,
@@ -572,17 +636,32 @@ export function AssistantScreen({
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
-  const { turns, credits, busy, ask, retry, reset, datasets, signedIn, getData, userName } =
-    useAssistantChat(context);
+  const prefs = useAssistantPrefs();
+  // A question from a page, or New chat in Chats, starts a new chat; the one
+  // before stays in Chats.
+  const [startFresh] = useState(
+    () => !!newChatRequested || (!!initialQuestion && prefs.pageQuestionsNewChat),
+  );
+  const {
+    turns,
+    credits,
+    busy,
+    ask,
+    retry,
+    reset,
+    openThread,
+    datasets,
+    signedIn,
+    getData,
+    userName,
+  } = useAssistantChat(context, { fresh: startFresh });
   const [showCredits, setShowCredits] = useState(false);
-  const [followupsOpen, setFollowupsOpen] = useState(followupsOpenChoice);
+  // Folding "Ask next" is remembered (Assistant settings shows the same choice).
+  const followupsOpen = prefs.followupsOpen;
   const toggleFollowups = useCallback(() => {
     void triggerHaptic('selection');
-    setFollowupsOpen((open) => {
-      followupsOpenChoice = !open;
-      return !open;
-    });
-  }, []);
+    setAssistantPref('followupsOpen', !followupsOpen);
+  }, [followupsOpen]);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
   const askedInitial = useRef<string | null>(null);
@@ -602,12 +681,31 @@ export function AssistantScreen({
   }, [context?.source]);
 
   // Asked once signed in, when the page's question led to the sign-in first.
+  // A question from a page while a chat is open here starts a new chat.
+  const turnCount = turns.length;
   useEffect(() => {
     if (signedIn && initialQuestion && askedKey && askedInitial.current !== askedKey) {
+      const firstAsk = askedInitial.current === null;
       askedInitial.current = askedKey;
+      if (!firstAsk && turnCount > 0 && prefs.pageQuestionsNewChat) reset();
       void ask(initialQuestion, { via: 'context', quote: pageQuote });
     }
-  }, [ask, askedKey, initialQuestion, pageQuote, signedIn]);
+  }, [ask, askedKey, initialQuestion, pageQuote, prefs.pageQuestionsNewChat, reset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A chat picked in Chats, or New chat there: once per pick.
+  const pickedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (!askedAt || pickedAt.current === askedAt) return;
+    if (threadId) {
+      pickedAt.current = askedAt;
+      if (openThread(threadId)) {
+        void trackEvent(AnalyticsEvents.ASSISTANT_CHAT_REOPENED, {});
+      }
+    } else if (newChatRequested) {
+      pickedAt.current = askedAt;
+      reset();
+    }
+  }, [askedAt, newChatRequested, openThread, reset, threadId]);
 
   // While a question runs, follow it to the end; when its answer lands, bring
   // the question to the top so the answer reads from its headline down.
@@ -697,16 +795,21 @@ export function AssistantScreen({
         onBack={onBack}
         infoTooltip={I18n.t('assistant.info')}
         rightAccessory={
-          signedIn && turns.length ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('assistant.new_chat')}
-              onPress={newChat}
-              hitSlop={8}
-              className="h-9 w-9 items-center justify-center rounded-full bg-card"
-            >
-              <SquarePen size={16} color={colors.textMuted} />
-            </Pressable>
+          signedIn ? (
+            <>
+              <HeaderIconButton
+                onPress={onOpenChats}
+                icon={<History size={18} color={colors.textMuted} />}
+                label={I18n.t('assistant.chats')}
+              />
+              {turns.length ? (
+                <HeaderIconButton
+                  onPress={newChat}
+                  icon={<SquarePen size={17} color={colors.textMuted} />}
+                  label={I18n.t('assistant.new_chat')}
+                />
+              ) : null}
+            </>
           ) : undefined
         }
       />

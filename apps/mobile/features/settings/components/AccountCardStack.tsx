@@ -71,8 +71,6 @@ interface AccountCardStackProps {
   creditSummaryByAccountId: Map<string, CreditSummary>;
   loanSummaryByAccountId: Map<string, LoanCardSummary>;
   scrollViewRef?: React.RefObject<ScrollViewInstance | null>;
-  /** Under the accounts: the assistant's questions about them. */
-  footer?: React.ReactNode;
   settings: UserSettings;
   trueHourlyRate: number;
   hideBalances: boolean;
@@ -1232,7 +1230,6 @@ export function AccountCardStack({
   onRenderBalanceNode,
   columns = 1,
   contentMaxWidth,
-  footer,
 }: AccountCardStackProps) {
   const resolvedTheme = useResolvedTheme();
   const isDark = resolvedTheme === 'dark';
@@ -1435,8 +1432,6 @@ export function AccountCardStack({
       ) : (
         sections.map(renderSection)
       )}
-
-      {footer}
 
       {archivedCount > 0 ? (
         // No layout transition while the section folds: the toggle follows the

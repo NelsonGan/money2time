@@ -5054,6 +5054,33 @@ const nb = {
     open_budget: 'Åpne Budsjett',
     open_recurring: 'Åpne Faste',
     open_accounts: 'Åpne Kontoer',
+    open: 'Åpne Assistenten',
+    chats: 'Chatter',
+    page_placeholder: 'Spør om denne siden',
+    chats_empty: 'Ingen chatter ennå',
+    chats_earlier: 'Tidligere',
+    chats_delete_title: 'Slette denne chatten?',
+    chats_questions_one: '{{count}} spørsmål',
+    chats_questions_other: '{{count}} spørsmål',
+    settings: {
+      title: 'Assistent-innstillinger',
+      section_pages: 'På sider',
+      section_chat: 'Chat',
+      floating: 'Flytende Assistent-knapp',
+      floating_info: 'En liten knapp over hovedsidene. Den åpner spørsmål om det siden viser.',
+      new_chat: 'Spørsmål fra en side starter en ny chat',
+      new_chat_info:
+        'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
+      ask_next: 'Vis «Spør deretter»',
+      ask_next_info:
+        'Foreslåtte neste spørsmål under det siste svaret er åpne. Du kan fortsatt brette dem sammen der.',
+      history: 'Behold chatthistorikk',
+      history_info:
+        'Chatter lagres på denne telefonen så du kan åpne dem igjen fra Chatter. De sikkerhetskopieres eller synkroniseres aldri.',
+      delete_all: 'Slett alle chatter',
+      delete_all_title: 'Slette alle chatter?',
+      delete_all_message: 'De slettes fra denne telefonen. Dette kan ikke angres.',
+    },
     working: {
       thinking: 'Tenker…',
       entries: 'Ser gjennom postene dine…',
@@ -5096,6 +5123,7 @@ const nb = {
       spending_trend: 'Går forbruket mitt opp eller ned?',
       income_trend: 'Går inntekten min opp eller ned?',
       owe: 'Hvor mye skylder jeg på kort og lån?',
+      albums_most: 'Hvilke album koster meg mest?',
     },
   },
 };
