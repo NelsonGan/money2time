@@ -1,0 +1,38 @@
+name: PR description
+
+# Fails while a pull request's description is out of date: written for an
+# older commit than the branch's head (its `<!-- describes <sha> -->` line), or
+# telling the story of review rounds instead of the final change. A push turns
+# it red until the description is rewritten for the new head, and editing the
+# description reruns it. It gates nothing else. The rules are in
+# .github/scripts/check-pr-body.mjs and the create-pr skill.
+run-name: PR description · #${{ github.event.number }}
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pr-description-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: PR description · Current
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+      - name: Check the description
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.md"
+          node .github/scripts/check-pr-body.mjs --file "$RUNNER_TEMP/body.md" --head "$HEAD_SHA"
