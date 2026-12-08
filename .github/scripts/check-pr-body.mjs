@@ -55,7 +55,8 @@ const HISTORY = [
   /^(?:#{1,6} |\*\*)?(?:Update[sd]?|Addendum)\b[^|\n]{0,30}:/,
 ];
 for (const line of prose.split('\n')) {
-  const words = line.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+  // Inline code quotes words rather than using them.
+  const words = line.replace(/!\[[^\]]*\]\([^)]*\)|`[^`]*`/g, '');
   const match = HISTORY.map((pattern) => pattern.exec(words)).find(Boolean);
   if (match)
     problems.push(
