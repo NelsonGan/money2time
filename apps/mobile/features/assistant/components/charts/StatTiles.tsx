@@ -31,7 +31,7 @@ export function StatTiles({ items, symbol }: { items: StatItem[]; symbol: string
             style={{
               borderColor: lead
                 ? withColorAlpha(colors.primary, 0.35)
-                : withColorAlpha(colors.border, 0.5),
+                : withColorAlpha(colors.border, 0.45),
               backgroundColor: lead ? withColorAlpha(colors.primary, 0.08) : colors.card,
             }}
           >

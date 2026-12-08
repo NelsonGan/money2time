@@ -1,11 +1,11 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ClayIcon, Text } from '~/components/ui';
-import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
-import { withColorAlpha } from '~/utils/color';
+
+import { QuestionPill } from './QuestionPill';
 
 interface AskPromptProps {
   /** One or two questions about what the page shows; the first leads. */
@@ -20,13 +20,14 @@ interface AskPromptProps {
  * Tapping one asks it straight away, quoting what the page showed.
  */
 export function AskPrompt({ questions, onAsk, className }: AskPromptProps) {
-  const colors = useThemeColors();
   const shown = questions.filter(Boolean).slice(0, 2);
   if (!shown.length) return null;
   return (
     <View
-      className={cn('gap-2.5 rounded-2xl border bg-card px-3.5 pb-3.5 pt-3', className)}
-      style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+      className={cn(
+        'gap-2.5 rounded-2xl border border-border/45 bg-card px-3.5 pb-3.5 pt-3',
+        className,
+      )}
     >
       <View className="flex-row items-center gap-1.5">
         <ClayIcon name="ui/ask" size={18} />
@@ -36,22 +37,14 @@ export function AskPrompt({ questions, onAsk, className }: AskPromptProps) {
       </View>
       <View className="items-start gap-2">
         {shown.map((question) => (
-          <Pressable
+          <QuestionPill
             key={question}
-            accessibilityRole="button"
-            accessibilityLabel={`${I18n.t('assistant.title')}: ${question}`}
-            accessibilityHint={I18n.t('assistant.ask_hint')}
+            question={question}
             onPress={() => {
               void triggerHaptic('selection');
               onAsk(question);
             }}
-            className="max-w-full rounded-xl px-3 py-2 active:opacity-60"
-            style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
-          >
-            <Text variant="caption" style={{ color: colors.primary }} numberOfLines={2}>
-              {question}
-            </Text>
-          </Pressable>
+          />
         ))}
       </View>
     </View>

@@ -6,15 +6,9 @@ import { useApp } from '~/context/AppContext';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { withColorAlpha } from '~/utils/color';
 
+import { weekdayOf } from '../../engine/data';
 import type { Dataset } from '../../engine/types';
-import { formatMoney, formatWeekday } from '../format';
-
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-function weekdayOf(dayKey: string): number {
-  const [y, m, d] = dayKey.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-}
+import { formatMoney, formatWeekdayIndex } from '../format';
 
 /** Daily spending as a calendar: one cell per day, darker for more. The top day is named below. */
 export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string }) {
@@ -39,7 +33,7 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
       <View className="mb-1 flex-row gap-1">
         {Array.from({ length: 7 }, (_, i) => (
           <Text key={i} variant="caption" tone="muted" className="flex-1 text-center">
-            {formatWeekday(WEEKDAYS[(i + weekStart) % 7], 'narrow')}
+            {formatWeekdayIndex((i + weekStart) % 7, 'narrow')}
           </Text>
         ))}
       </View>

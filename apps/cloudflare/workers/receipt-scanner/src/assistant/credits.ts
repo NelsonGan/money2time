@@ -102,6 +102,9 @@ export async function readCredits(
 }
 
 /** What a step may do: run (and whether it just took this question's credit), or why not. */
+/** Where a question's credit came from: the period's allowance, or a grant. */
+type Charge = { to: 'allowance' } | { to: 'grant'; grantId: string };
+
 export type StepClaim =
   | {
       ok: true;
@@ -109,7 +112,7 @@ export type StepClaim =
       step: number;
       credits: CreditsState;
       /** Set when this step took the question's credit; a failed step gives it back. */
-      charged?: { to: 'allowance' } | { to: 'grant'; grantId: string };
+      charged?: Charge;
     }
   | { ok: false; reason: 'no_credits' | 'too_many_steps'; credits: CreditsState };
 
@@ -138,7 +141,7 @@ export async function claimStep(
   const nowMs = now.getTime();
   const period = interval(env);
   let after: CreditsState;
-  let charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>;
+  let charged: Charge;
   const usage = await db
     .prepare(
       `INSERT INTO assistant_usage (account_id, interval_unit, window_start, count, expires_at)
@@ -216,7 +219,7 @@ async function countStep(
 async function refund(
   env: Env,
   accountId: string,
-  charged: NonNullable<Extract<StepClaim, { ok: true }>['charged']>,
+  charged: Charge,
   now: Date,
 ) {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
@@ -249,26 +252,18 @@ export async function releaseStep(
   now: Date,
 ): Promise<CreditsState> {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
-  if (!claim.charged) {
-    await db
-      .prepare(
-        `UPDATE assistant_questions SET steps = steps - 1
-          WHERE account_id = ?1 AND question_id = ?2 AND steps > 1`,
-      )
-      .bind(accountId, questionId)
-      .run();
-    return claim.credits;
-  }
   // Forget the question only while this step is its only one: when another
   // request has stepped on the same id since, the credit stays spent.
-  const forgotten = await db
-    .prepare(
-      `DELETE FROM assistant_questions WHERE account_id = ?1 AND question_id = ?2 AND steps = 1
-       RETURNING question_id`,
-    )
-    .bind(accountId, questionId)
-    .first();
-  if (!forgotten) {
+  const forgotten =
+    claim.charged &&
+    (await db
+      .prepare(
+        `DELETE FROM assistant_questions WHERE account_id = ?1 AND question_id = ?2 AND steps = 1
+         RETURNING question_id`,
+      )
+      .bind(accountId, questionId)
+      .first());
+  if (!claim.charged || !forgotten) {
     await db
       .prepare(
         `UPDATE assistant_questions SET steps = steps - 1

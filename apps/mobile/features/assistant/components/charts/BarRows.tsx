@@ -3,10 +3,10 @@ import { View } from 'react-native';
 import { CategoryEmoji, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useThemeColors } from '~/hooks/useThemeColors';
-import { withColorAlpha } from '~/utils/color';
 
 import type { Dataset } from '../../engine/types';
 import { formatLabel, formatMoney, formatPercent } from '../format';
+import { ProgressBar } from './ProgressBar';
 
 const VALUE_KEYS = ['value', 'per_month', 'amount', 'spent', 'balance', 'net_worth', 'expense'];
 
@@ -45,7 +45,7 @@ export function BarRows({
     <View className="gap-3">
       {rows.map((row, index) => {
         const value = Number(row[valueKey]);
-        const width = `${Math.max(3, (Math.abs(value) / max) * 100)}%` as const;
+        const fill = Math.max(0.03, Math.abs(value) / max);
         // For spending, more is the warning colour; for income, more is good.
         const good = comparison ? (income ? value > 0 : value < 0) : false;
         const barColor = comparison ? (good ? colors.success : colors.error) : colors.primary;
@@ -85,12 +85,7 @@ export function BarRows({
                   </Text>
                 ) : null}
               </View>
-              <View
-                className="h-2 overflow-hidden rounded-full"
-                style={{ backgroundColor: withColorAlpha(barColor, 0.12) }}
-              >
-                <View className="h-2 rounded-full" style={{ width, backgroundColor: barColor }} />
-              </View>
+              <ProgressBar value={fill} color={barColor} />
             </View>
           </View>
         );

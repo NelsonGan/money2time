@@ -3,7 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  CornerDownRight,
+  type LucideIcon,
   RotateCcw,
   Sparkles,
   SquarePen,
@@ -37,14 +37,15 @@ import { FONT } from '~/utils/fonts';
 
 import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
+import { ProgressBar } from '../components/charts/ProgressBar';
 import { formatDayKey } from '../components/format';
+import { QuestionPill } from '../components/QuestionPill';
 import type { OpenTarget } from '../engine/types';
 import {
   type AssistantQuote,
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
-import { useAssistantData } from '../hooks/useAssistantData';
 import {
   type AssistantEntryContext,
   contextSuggestions,
@@ -126,8 +127,7 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
   return (
     <Animated.View
       entering={FadeInDown.duration(180)}
-      className="mb-2 w-4/5 gap-2 self-start rounded-2xl border bg-card px-3.5 py-3"
-      style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+      className="mb-2 w-4/5 gap-2 self-start rounded-2xl border border-border/45 bg-card px-3.5 py-3"
     >
       <View className="flex-row items-baseline justify-between gap-3">
         <Text variant="caption" style={empty ? { color: colors.error } : undefined}>
@@ -143,17 +143,8 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
         </Text>
       </View>
       <View className="flex-row items-center gap-3">
-        <View
-          className="h-1.5 flex-1 overflow-hidden rounded-full"
-          style={{ backgroundColor: withColorAlpha(colors.primary, 0.12) }}
-        >
-          <View
-            className="h-1.5 rounded-full"
-            style={{
-              width: `${ratio * 100}%`,
-              backgroundColor: empty ? colors.error : colors.primary,
-            }}
-          />
+        <View className="flex-1">
+          <ProgressBar value={ratio} color={empty ? colors.error : colors.primary} thin />
         </View>
         {credits.plan === 'free' ? (
           <Pressable
@@ -183,7 +174,7 @@ function QuestionList({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="overflow-hidden rounded-2xl border border-border/40 bg-card">
+    <View className="overflow-hidden rounded-2xl border border-border/45 bg-card">
       {suggestions.map((suggestion, index) => (
         <Pressable
           key={suggestion.question}
@@ -274,23 +265,11 @@ function FollowUps({
           className="max-w-full items-start gap-2"
         >
           {followups.map((followup, index) => (
-            <Pressable
+            <QuestionPill
               key={`${index}-${followup}`}
-              accessibilityRole="button"
+              question={followup}
               onPress={() => onAsk(followup)}
-              className="max-w-full flex-row items-center gap-2 rounded-xl py-2 pl-2.5 pr-3 active:opacity-60"
-              style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
-            >
-              <CornerDownRight size={15} color={colors.primary} />
-              <Text
-                variant="body"
-                className="shrink text-[15px] leading-5"
-                style={{ color: colors.primary, fontFamily: FONT.medium, fontWeight: '500' }}
-                numberOfLines={2}
-              >
-                {followup}
-              </Text>
-            </Pressable>
+            />
           ))}
         </Animated.View>
       ) : null}
@@ -356,6 +335,52 @@ function StartState({
         />
       </View>
     </Animated.View>
+  );
+}
+
+function errorMessage(error: AssistantTurn['error'], credits: CreditsState | null): string {
+  switch (error) {
+    case 'no_credits':
+      return credits?.plan === 'pro'
+        ? I18n.t('assistant.error.no_credits_pro', { date: resetDate(credits) })
+        : I18n.t('assistant.error.no_credits_free');
+    case 'sign_in':
+      return I18n.t('assistant.error.sign_in');
+    case 'rate_limited':
+      return I18n.t('assistant.error.busy');
+    case 'too_long':
+      return I18n.t('assistant.error.too_long');
+    default:
+      return I18n.t('assistant.error.failed');
+  }
+}
+
+/** The action under an error: an accent link, with an icon before or a chevron after. */
+function TextLink({
+  label,
+  icon: Icon,
+  trailing,
+  onPress,
+}: {
+  label: string;
+  icon?: LucideIcon;
+  trailing?: boolean;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      hitSlop={8}
+      className="flex-row items-center gap-1.5 self-start"
+    >
+      {Icon ? <Icon size={14} color={colors.primary} /> : null}
+      <Text variant="bodyStrong" style={{ color: colors.primary }}>
+        {label}
+      </Text>
+      {trailing ? <ChevronRight size={16} color={colors.primary} /> : null}
+    </Pressable>
   );
 }
 
@@ -446,70 +471,20 @@ const TurnView = React.memo(function Turn({
           className="gap-2 rounded-2xl p-3.5"
           style={{ backgroundColor: withColorAlpha(colors.error, 0.08) }}
         >
-          <Text variant="body">
-            {turn.error === 'no_credits'
-              ? credits?.plan === 'pro'
-                ? I18n.t('assistant.error.no_credits_pro', {
-                    date: credits ? resetDate(credits) : '',
-                  })
-                : I18n.t('assistant.error.no_credits_free')
-              : turn.error === 'sign_in'
-                ? I18n.t('assistant.error.sign_in')
-                : turn.error === 'rate_limited'
-                  ? I18n.t('assistant.error.busy')
-                  : turn.error === 'too_long'
-                    ? I18n.t('assistant.error.too_long')
-                    : I18n.t('assistant.error.failed')}
-          </Text>
+          <Text variant="body">{errorMessage(turn.error, credits)}</Text>
           {turn.error === 'no_credits' && credits?.plan !== 'pro' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onUpgrade}
-              hitSlop={8}
-              className="flex-row items-center self-start"
-            >
-              <Text variant="bodyStrong" style={{ color: colors.primary }}>
-                {I18n.t('assistant.credits_upgrade')}
-              </Text>
-              <ChevronRight size={16} color={colors.primary} />
-            </Pressable>
+            <TextLink label={I18n.t('assistant.credits_upgrade')} onPress={onUpgrade} trailing />
           ) : turn.error === 'sign_in' ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={onSignIn}
-              hitSlop={8}
-              className="flex-row items-center self-start"
-            >
-              <Text variant="bodyStrong" style={{ color: colors.primary }}>
-                {I18n.t('settings.account_sign_in')}
-              </Text>
-              <ChevronRight size={16} color={colors.primary} />
-            </Pressable>
+            <TextLink label={I18n.t('settings.account_sign_in')} onPress={onSignIn} trailing />
           ) : turn.error === 'too_long' && last ? (
             // Asking again cannot help: the chat itself is too long.
-            <Pressable
-              accessibilityRole="button"
-              onPress={onNewChat}
-              hitSlop={8}
-              className="flex-row items-center gap-1.5 self-start"
-            >
-              <SquarePen size={14} color={colors.primary} />
-              <Text variant="bodyStrong" style={{ color: colors.primary }}>
-                {I18n.t('assistant.new_chat')}
-              </Text>
-            </Pressable>
+            <TextLink label={I18n.t('assistant.new_chat')} icon={SquarePen} onPress={onNewChat} />
           ) : turn.error !== 'no_credits' && last ? (
-            <Pressable
-              accessibilityRole="button"
+            <TextLink
+              label={I18n.t('assistant.retry')}
+              icon={RotateCcw}
               onPress={() => onRetry(turn.id)}
-              hitSlop={8}
-              className="flex-row items-center gap-1 self-start"
-            >
-              <RotateCcw size={14} color={colors.primary} />
-              <Text variant="bodyStrong" style={{ color: colors.primary }}>
-                {I18n.t('assistant.retry')}
-              </Text>
-            </Pressable>
+            />
           ) : null}
         </View>
       ) : null}
@@ -597,8 +572,8 @@ export function AssistantScreen({
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { settings } = useApp();
-  const { getData, userName } = useAssistantData();
-  const { turns, credits, busy, ask, retry, reset, datasets, signedIn } = useAssistantChat(context);
+  const { turns, credits, busy, ask, retry, reset, datasets, signedIn, getData, userName } =
+    useAssistantChat(context);
   const [showCredits, setShowCredits] = useState(false);
   const [followupsOpen, setFollowupsOpen] = useState(followupsOpenChoice);
   const toggleFollowups = useCallback(() => {

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
@@ -86,9 +86,9 @@ export function useAssistantData(): {
     };
   }, []);
 
-  return {
-    getData,
-    userName: app.settings.profileName?.trim() || null,
-    groupNames: app.albums.filter((album) => album.isActive).map((album) => album.name),
-  };
+  const groupNames = useMemo(
+    () => app.albums.filter((album) => album.isActive).map((album) => album.name),
+    [app.albums],
+  );
+  return { getData, userName: app.settings.profileName?.trim() || null, groupNames };
 }

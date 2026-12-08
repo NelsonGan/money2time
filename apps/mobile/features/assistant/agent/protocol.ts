@@ -57,7 +57,7 @@ export interface CreditsState {
 
 export interface StepResponse {
   content: AssistantBlock[];
-  stopReason: 'tool_use' | 'end_turn' | 'max_tokens' | 'max_steps';
+  stopReason: 'tool_use' | 'end_turn' | 'max_tokens';
   credits?: CreditsState;
 }
 

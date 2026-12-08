@@ -1,6 +1,7 @@
 import { I18n } from '~/lib/i18n';
-import { formatHoursCompact } from '~/utils/formatters';
+import { formatCompactCurrency, formatHoursCompact } from '~/utils/formatters';
 
+import { WEEKDAY_NAMES } from '../engine/data';
 import type { Cell, ColumnFormat } from '../engine/types';
 
 /** Money the way answers write it: no cents from 100 up (RM4,812), cents below (RM12.50). */
@@ -19,31 +20,15 @@ export function formatMoney(
   return `${sign}${symbol}${text}`;
 }
 
-/** Short money for axis labels and tight tiles: RM4.8k. */
+/** Short money for axis labels and tight tiles, as Insights writes it: RM4.8K. */
 export function formatMoneyShort(value: number, symbol: string): string {
-  const abs = Math.abs(value);
-  const sign = value < 0 ? '−' : '';
-  if (abs >= 1_000_000)
-    return `${sign}${symbol}${(abs / 1_000_000).toFixed(abs >= 10_000_000 ? 0 : 1)}M`;
-  if (abs >= 10_000) return `${sign}${symbol}${Math.round(abs / 1000)}k`;
-  if (abs >= 1000) return `${sign}${symbol}${(abs / 1000).toFixed(1).replace(/\.0$/, '')}k`;
-  return `${sign}${symbol}${Math.round(abs)}`;
+  return `${value < 0 ? '−' : ''}${formatCompactCurrency(Math.abs(value), symbol)}`;
 }
 
 export function formatPercent(value: number, options: { signed?: boolean } = {}): string {
   const pct = Math.round(value * 100);
   return `${options.signed && pct > 0 ? '+' : ''}${pct}%`;
 }
-
-const ENGLISH_WEEKDAYS = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
 
 function locale(): string {
   return I18n.locale || 'en';
@@ -73,12 +58,16 @@ export function formatDayKey(dayKey: string, withYear = false): string {
   ).format(dateOf(dayKey));
 }
 
-/** A tool's English weekday name, in the app's language ("Mon"). */
-export function formatWeekday(label: string, style: 'short' | 'narrow' = 'short'): string {
-  const index = ENGLISH_WEEKDAYS.indexOf(label);
-  if (index < 0) return label;
+/** A weekday (0 = Sunday) in the app's language: "Mon". */
+export function formatWeekdayIndex(index: number, style: 'short' | 'narrow' = 'short'): string {
   // 2023-01-01 was a Sunday.
   return new Intl.DateTimeFormat(locale(), { weekday: style }).format(new Date(2023, 0, 1 + index));
+}
+
+/** A tool's English weekday name ("Mon" or "Monday"), in the app's language. */
+export function formatWeekday(label: string, style: 'short' | 'narrow' = 'short'): string {
+  const index = WEEKDAY_NAMES.findIndex((name) => name === label || name.slice(0, 3) === label);
+  return index < 0 ? label : formatWeekdayIndex(index, style);
 }
 
 /** A row label as the app shows it, by the column's format. */

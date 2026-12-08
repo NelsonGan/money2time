@@ -85,7 +85,7 @@ export interface Env extends PostHogEnv, PromptEnv, AssistantEnv, CreditsEnv {
   IMAGE_DETAIL?: string;
 }
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 // Fallback for an unset MODEL / BACKUP_MODEL.
 const DEFAULT_BACKUP_MODEL = 'google/gemma-3-4b-it';
 // An Anthropic model runs on our own Anthropic key (BYOK) and never on
@@ -96,12 +96,18 @@ const DEFAULT_BACKUP_MODEL = 'google/gemma-3-4b-it';
 // be set never to use shared capacity, or a rate-limited key runs on
 // OpenRouter's own Anthropic account instead of failing; no request field can
 // say that. `byokBroken` checks both.
-const ANTHROPIC_ONLY = { only: ['anthropic'], allow_fallbacks: false };
+export const ANTHROPIC_ONLY = { only: ['anthropic'], allow_fallbacks: false };
 // Set when an Anthropic answer says our key did not pay for it, so OpenRouter
 // charged credits. The rest of this isolate's scans skip Anthropic models
 // rather than risk another; a new isolate tries them again. The routing above
 // rules this out, so it only fires if that routing stops holding.
 let byokBroken = false;
+/** Whether an Anthropic call in this isolate was billed to credits (see `byokBroken`). */
+export const anthropicBilledToCredits = () => byokBroken;
+/** An Anthropic answer said our key did not pay for it: skip Anthropic for the rest of this isolate. */
+export function markAnthropicBilledToCredits(): void {
+  byokBroken = true;
+}
 const INFERENCE_TIMEOUT_MS = 45000;
 // Claude's prompt text, ahead of the receipt, goes in Anthropic's prompt cache:
 // a hit is a tenth of the input price, a write 1.25x it for 5 minutes or 2x for
@@ -115,7 +121,7 @@ const INFERENCE_TIMEOUT_MS = 45000;
 // the same user repeats within 5 minutes 36-40% of the time and barely more
 // within an hour: 5 minutes is the cheaper there (22% hits to repay against
 // over 52%).
-const SHARED_PROMPT_CACHE = { type: 'ephemeral', ttl: '1h' };
+export const SHARED_PROMPT_CACHE = { type: 'ephemeral', ttl: '1h' };
 const PER_USER_PROMPT_CACHE = { type: 'ephemeral' };
 // Hosted prompts (name@version) already logged as having no shared part, so a
 // `production` label left on a pre-split template shows in Workers Logs once
@@ -765,7 +771,7 @@ interface ModelChoice {
 
 // OpenRouter's `~anthropic/…-latest` aliases are Claude too, so they get the
 // same lock.
-function isAnthropicModel(model: string): boolean {
+export function isAnthropicModel(model: string): boolean {
   return /^~?anthropic\//i.test(model);
 }
 

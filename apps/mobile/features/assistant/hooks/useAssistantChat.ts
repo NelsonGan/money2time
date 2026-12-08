@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useApp } from '~/context/AppContext';
 import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
@@ -40,13 +40,16 @@ export interface AskOptions {
 }
 
 interface SavedChat {
-  source: string;
+  /** The page the context block was last sent for. */
+  page: string;
   turns: AssistantTurn[];
   conversation: AssistantConversation;
   contextSent: boolean;
 }
 
-export { type AssistantQuote, forgetAssistantChat };
+export type { AssistantQuote };
+
+const NO_DATASETS: ReadonlyMap<string, Dataset> = new Map();
 
 /**
  * One assistant conversation: the questions and answers on screen, the
@@ -66,7 +69,9 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const sessionToken = useCallback(() => sessionTokenRef.current(), []);
   // A chat belongs to one account's one ledger.
   const key = `${accountId ?? ''}:${settings.activeLedgerId ?? ''}`;
-  const source = screen?.source ?? 'direct';
+  // The context goes again when the chat is picked up from another page (or
+  // the same page for another period).
+  const page = screen?.description ?? screen?.source ?? 'direct';
   const [restored] = useState(() => takeAssistantChat<SavedChat>(key));
   const [turns, setTurns] = useState<AssistantTurn[]>(
     () => restored?.turns.filter((turn) => turn.status !== 'running') ?? [],
@@ -74,7 +79,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   const [credits, setCredits] = useState<CreditsState | null>(null);
   const conversationRef = useRef<AssistantConversation | null>(restored?.conversation ?? null);
   const abortRef = useRef<AbortController | null>(null);
-  const contextSentRef = useRef(restored?.source === source ? restored.contextSent : false);
+  const contextSentRef = useRef(restored?.page === page ? restored.contextSent : false);
   const turnsRef = useRef(turns);
   turnsRef.current = turns;
 
@@ -87,7 +92,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
         key,
         kept.length && conversationRef.current
           ? {
-              source,
+              page,
               turns: kept,
               conversation: conversationRef.current,
               contextSent: contextSentRef.current,
@@ -95,7 +100,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
           : null,
       );
     },
-    [key, source],
+    [key, page],
   );
   const busy = turns.some((turn) => turn.status === 'running');
   // Set at once on a tap, so a quick second tap cannot start another question.
@@ -249,12 +254,21 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
     setTurns([]);
   }, []);
 
-  const datasets: ReadonlyMap<string, Dataset> = useMemo(
-    () => new Map(conversationRef.current?.datasets ?? []),
-    // The map grows as turns finish.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [turns],
-  );
+  // The conversation's own map, passed as is so finished answers do not redraw
+  // while a question runs: it only grows, and a turn's answer lands after its
+  // datasets do.
+  const datasets: ReadonlyMap<string, Dataset> = conversationRef.current?.datasets ?? NO_DATASETS;
 
-  return { turns, credits, busy, ask, retry, reset, datasets, signedIn: !!accountId };
+  return {
+    turns,
+    credits,
+    busy,
+    ask,
+    retry,
+    reset,
+    datasets,
+    signedIn: !!accountId,
+    getData,
+    userName,
+  };
 }

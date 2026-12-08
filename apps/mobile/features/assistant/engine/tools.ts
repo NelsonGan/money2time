@@ -5,6 +5,7 @@ import {
   buildAssetHistoryLedger,
 } from '~/features/insights/assetHistory';
 import type { BudgetPeriod, TransactionWithRelations } from '~/types';
+import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
 import { recurringAmountPerMonth, recurringRunSpend } from '~/utils/recurringRules';
 
@@ -31,6 +32,7 @@ import {
   shiftMonthKey,
   titleOf,
   txDay,
+  WEEKDAY_NAMES,
   weekdayOf,
   weekStartOf,
 } from './data';
@@ -194,7 +196,7 @@ function collect(
   return items;
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS = WEEKDAY_NAMES.map((name) => name.slice(0, 3));
 
 interface GroupKey {
   key: string;
@@ -866,7 +868,7 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
   const rows: Row[] = [];
   for (const account of data.accounts) {
     if (account.deletedAt) continue;
-    const archived = !!(account.archivedAt || account.goalArchivedAt || account.loanArchivedAt);
+    const archived = isAccountArchived(account);
     if (archived && !includeArchived) continue;
     const balance = balanceById.get(account.id);
     const native = balance?.balance ?? account.startingBalance;

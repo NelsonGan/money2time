@@ -9,6 +9,7 @@
 // breakpoint at the end of the conversation, so each later step of a question
 // (and the next question) reads the conversation so far from the cache.
 
+import { ANTHROPIC_ONLY, SHARED_PROMPT_CACHE } from '../index';
 import type { OpenRouterUsage } from '../posthog';
 import type { AssistantToolDefinition } from './tools';
 
@@ -44,8 +45,6 @@ type ChatMessage =
     }
   | { role: 'tool'; tool_call_id: string; content: string };
 
-const SHARED_CACHE = { type: 'ephemeral', ttl: '1h' };
-
 /** The request body for one step, for any model in the chain. */
 export function chatRequest(options: {
   model: string;
@@ -60,7 +59,7 @@ export function chatRequest(options: {
     {
       role: 'system',
       content: [
-        { type: 'text', text: options.system, ...(options.anthropic ? { cache_control: SHARED_CACHE } : {}) },
+        { type: 'text', text: options.system, ...(options.anthropic ? { cache_control: SHARED_PROMPT_CACHE } : {}) },
       ],
     },
     ...toChatMessages(options.messages, options.anthropic),
@@ -68,7 +67,7 @@ export function chatRequest(options: {
   return {
     model: options.model,
     ...(options.anthropic
-      ? { provider: { only: ['anthropic'], allow_fallbacks: false }, cache_control: { type: 'ephemeral' } }
+      ? { provider: ANTHROPIC_ONLY, cache_control: { type: 'ephemeral' } }
       : // The questions and the data are personal: only providers that keep neither.
         { provider: { data_collection: 'deny' }, temperature: 0.2 }),
     max_tokens: options.maxTokens,

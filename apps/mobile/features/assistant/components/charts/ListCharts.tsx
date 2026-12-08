@@ -4,14 +4,16 @@ import { Pressable, View } from 'react-native';
 import { AccountLogo, CategoryEmoji, SubscriptionLogo, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { usageColor, usagePercentLabel } from '~/features/budget/lib/format';
 import { TransactionItem } from '~/features/transactions/components';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { AccountType, TransactionWithRelations } from '~/types';
-import { withColorAlpha } from '~/utils/color';
+import { currencySymbolForCode } from '~/utils/currency';
 
 import type { Dataset } from '../../engine/types';
 import { formatCell, formatDayKey, formatMoney, formatPercent } from '../format';
+import { ProgressBar } from './ProgressBar';
 
 /**
  * Entries as the Calendar shows them: the app's own transaction rows, looked
@@ -67,20 +69,6 @@ export function TransactionRows({
   );
 }
 
-function Progress({ value, color }: { value: number; color: string }) {
-  return (
-    <View
-      className="h-2 overflow-hidden rounded-full"
-      style={{ backgroundColor: withColorAlpha(color, 0.14) }}
-    >
-      <View
-        className="h-2 rounded-full"
-        style={{ width: `${Math.min(100, Math.max(2, value * 100))}%`, backgroundColor: color }}
-      />
-    </View>
-  );
-}
-
 /** Budget lines with how much of each is used; over budget in the warning colour. */
 export function BudgetBars({
   dataset,
@@ -94,10 +82,9 @@ export function BudgetBars({
   const colors = useThemeColors();
   const meta = dataset.meta;
   const totalUsed = typeof meta.used === 'number' ? meta.used : null;
-  const timeUsed = typeof meta.time_used === 'number' ? meta.time_used : null;
   const lines = dataset.rows.filter((row) => typeof row.used === 'number').slice(0, limit ?? 8);
-  const tone = (used: number) =>
-    used > 1 ? colors.error : used > (timeUsed ?? 1) + 0.1 ? colors.accent : colors.success;
+  // The Budget page's colours and labels, so a line reads the same in both.
+  const tone = (used: number) => usageColor(used, colors);
   return (
     <View className="gap-3" {...REPLAY_PRIVATE}>
       {totalUsed !== null ? (
@@ -107,10 +94,10 @@ export function BudgetBars({
               {`${formatMoney(Number(meta.spent) || 0, symbol)} / ${formatMoney(Number(meta.total_budget) || 0, symbol)}`}
             </Text>
             <Text variant="caption" style={{ color: tone(totalUsed) }}>
-              {formatPercent(totalUsed)}
+              {usagePercentLabel(totalUsed)}
             </Text>
           </View>
-          <Progress value={totalUsed} color={tone(totalUsed)} />
+          <ProgressBar value={totalUsed} color={tone(totalUsed)} />
         </View>
       ) : null}
       {lines.map((row, index) => {
@@ -140,10 +127,10 @@ export function BudgetBars({
                   variant="caption"
                   style={{ color: tone(used), minWidth: 36, textAlign: 'right' }}
                 >
-                  {formatPercent(used)}
+                  {usagePercentLabel(used)}
                 </Text>
               </View>
-              <Progress value={used} color={tone(used)} />
+              <ProgressBar value={used} color={tone(used)} />
             </View>
           </View>
         );
@@ -197,13 +184,13 @@ export function AccountsList({
                 {String(row.name)}
               </Text>
               <Text variant="caption" style={{ color: owed ? colors.error : colors.text }}>
-                {`${owed ? '−' : ''}${formatCell(Math.abs(balance), 'money', currency && currency !== dataset.meta.currency ? `${currency} ` : symbol)}`}
+                {`${owed ? '−' : ''}${formatCell(Math.abs(balance), 'money', currency && currency !== dataset.meta.currency ? currencySymbolForCode(currency) : symbol)}`}
               </Text>
             </View>
             {progress !== null ? (
               <View className="flex-row items-center gap-2 pl-[38px]">
                 <View className="flex-1">
-                  <Progress
+                  <ProgressBar
                     value={progress}
                     color={progress >= 1 ? colors.success : colors.primary}
                   />

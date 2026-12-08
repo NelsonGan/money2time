@@ -52,7 +52,7 @@ export function ChartCard({
         )}
         style={{
           borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor: withColorAlpha(colors.border, 0.9),
+          borderTopColor: withColorAlpha(colors.border, 0.8),
         }}
       >
         {Icon ? <Icon size={17} color={colors.primary} strokeWidth={2.2} /> : null}
@@ -69,7 +69,7 @@ export function ChartCard({
     ) : null;
   return (
     <View
-      className={flush ? 'gap-2' : 'overflow-hidden rounded-3xl border border-border/40 bg-card'}
+      className={flush ? 'gap-2' : 'overflow-hidden rounded-3xl border border-border/45 bg-card'}
     >
       {title ? (
         <Text

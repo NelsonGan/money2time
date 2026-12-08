@@ -1863,6 +1863,8 @@ function purgeAllData() {
 
 /** Replaces the open ledger's data only; the other ledgers keep theirs. */
 function purgeDataForImport() {
+  // The assistant's kept chat talks about the data being replaced.
+  forgetAssistantChat();
   const db = getDb();
   const sqlite = getSQLite();
   const ledgerId = getActiveLedgerId();
@@ -1893,7 +1895,6 @@ function purgeDataForImport() {
 
 /** Everything in the open ledger, for starting it over in a new currency. */
 function purgeOpenLedgerData() {
-  forgetAssistantChat();
   purgeDataForImport();
   const db = getDb();
   getSQLite().runSync(
@@ -1911,6 +1912,7 @@ function purgeOpenLedgerData() {
 
 /** Clears the open ledger's transactions only. */
 function purgeTransactionsOnly() {
+  forgetAssistantChat();
   const db = getDb();
   db.delete(transactionsTable).where(inActiveLedger(transactionsTable)).run();
   // Capture links cannot survive deletion of the entire ledger.

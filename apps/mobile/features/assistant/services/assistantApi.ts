@@ -154,8 +154,7 @@ export function workerTransport(appUserId: string, sessionToken: SessionToken) {
     const stop = payload?.stopReason;
     return {
       content: readBlocks(payload?.content),
-      stopReason:
-        stop === 'tool_use' || stop === 'max_tokens' || stop === 'max_steps' ? stop : 'end_turn',
+      stopReason: stop === 'tool_use' || stop === 'max_tokens' ? stop : 'end_turn',
       credits: parseCredits(payload?.credits),
     };
   };

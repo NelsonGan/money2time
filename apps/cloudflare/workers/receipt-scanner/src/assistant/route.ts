@@ -14,11 +14,15 @@
 // they follow it across phones and reinstalls.
 
 import {
+  anthropicBilledToCredits,
   claudeBlockedIn,
   type Env,
+  isAnthropicModel,
   json,
   log,
   logError,
+  markAnthropicBilledToCredits,
+  OPENROUTER_URL,
   requestCountry,
   verifyAppUser,
 } from '../index';
@@ -49,7 +53,6 @@ export interface AssistantEnv {
   ASSISTANT_DEV_BRIDGE?: string;
 }
 
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
 const STEP_TIMEOUT_MS = 40000;
 // Thinking at low effort takes up to ~1K of this; the answer needs ~400.
@@ -154,9 +157,8 @@ export async function handleAssistantCredits(request: Request, env: Env): Promis
   if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
   if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
   try {
-    const accountId = await signedInAccount(request, env);
+    const [accountId, { isPro }] = await Promise.all([signedInAccount(request, env), getEntitlement(appUserId, env)]);
     if (!accountId) return json({ error: 'sign_in' }, 401);
-    const { isPro } = await getEntitlement(appUserId, env);
     const { credits } = await readCredits(env, accountId, isPro, new Date());
     return json({ credits }, 200);
   } catch (error) {
@@ -190,9 +192,12 @@ export async function handleAssistantStep(
   }
 
   try {
-    const accountId = await signedInAccount(request, env);
+    const [accountId, { isPro }] = await Promise.all([
+      signedInAccount(request, env),
+      getEntitlement(body.appUserId, env),
+    ]);
     if (!accountId) return json({ error: 'sign_in' }, 401);
-    return await step(request, env, ctx, body, accountId, reqId, startedAt);
+    return await step(request, env, ctx, body, accountId, isPro, reqId, startedAt);
   } catch (error) {
     // D1, RevenueCat or the accounts Worker failing: a JSON answer the app understands.
     logError('assistant_error', { reqId, appUserId: body.appUserId, error: String(error).slice(0, 300) });
@@ -206,11 +211,11 @@ async function step(
   ctx: ExecutionContext,
   body: StepBody,
   accountId: string,
+  isPro: boolean,
   reqId: string,
   startedAt: number,
 ): Promise<Response> {
   const now = new Date();
-  const { isPro } = await getEntitlement(body.appUserId, env);
   const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
   // Room for one full retry of a question: a retry starts its steps again.
   const claim = await claimStep(env, accountId, isPro, body.questionId, maxSteps * 2, now);
@@ -248,7 +253,7 @@ async function step(
     // The step never answered: it costs nothing.
     const credits = await releaseStep(env, accountId, body.questionId, claim, now).catch(() => claim.credits);
     const message = error instanceof Error ? error.message : String(error);
-    const capacity = /429|overloaded|capacity|concurren/i.test(message);
+    const capacity = error instanceof ModelError && error.status === 429;
     logError('assistant_failed', {
       reqId,
       appUserId: body.appUserId,
@@ -277,6 +282,16 @@ async function step(
   return json({ content: result.content, stopReason: result.stopReason, credits: claim.credits }, 200);
 }
 
+/** A model call that failed with an HTTP status (429: the model is out of capacity). */
+class ModelError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 interface Choice {
   model: string;
   anthropic: boolean;
@@ -286,11 +301,12 @@ interface Choice {
 function modelChain(env: Env, country: string | null): Choice[] {
   const primary = env.ASSISTANT_MODEL?.trim() || env.MODEL?.trim() || 'anthropic/claude-haiku-5.5';
   const backup = env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
-  const blocked = claudeBlockedIn(env, country);
+  // As for scans: no Claude where it is refused, or once one was billed to credits.
+  const skipClaude = claudeBlockedIn(env, country) || anthropicBilledToCredits();
   return [primary, backup]
     .filter((model, i, all) => all.indexOf(model) === i)
-    .map((model, i) => ({ model, anthropic: /^~?anthropic\//i.test(model), isBackup: i > 0 }))
-    .filter((choice) => !(choice.anthropic && blocked));
+    .map((model, i) => ({ model, anthropic: isAnthropicModel(model), isBackup: i > 0 }))
+    .filter((choice) => !(choice.anthropic && skipClaude));
 }
 
 async function runStep(
@@ -318,7 +334,7 @@ async function runStep(
       }),
     });
     const out = (await res.json()) as { content?: StepResult['content']; stop_reason?: string; error?: string };
-    if (!res.ok) throw new Error(`bridge ${res.status}: ${out.error ?? ''}`);
+    if (!res.ok) throw new ModelError(`bridge ${res.status}: ${out.error ?? ''}`, res.status);
     return {
       result: { content: out.content ?? [], stopReason: out.stop_reason === 'tool_use' ? 'tool_use' : 'end_turn' },
       model: 'dev-bridge',
@@ -356,7 +372,7 @@ async function runStep(
       httpStatus = res.status;
       if (!res.ok) {
         // Error bodies can quote the input, which is the user's data: status only.
-        throw new Error(`openrouter ${res.status}`);
+        throw new ModelError(`openrouter ${res.status}`, res.status);
       }
       // A parse error quotes the body, which can hold the user's data: a fixed message.
       const completion = await res.json().catch(() => {
@@ -364,7 +380,10 @@ async function runStep(
       });
       const result = fromCompletion(completion as Parameters<typeof fromCompletion>[0], allowed, choice.anthropic);
       usage = result.usage;
-      if (choice.anthropic && usage?.is_byok === false) logError('byok_billed_to_credits', { reqId, model: choice.model });
+      if (choice.anthropic && usage?.is_byok === false) {
+        markAnthropicBilledToCredits();
+        logError('byok_billed_to_credits', { reqId, model: choice.model });
+      }
       if (!result.content.length) throw new Error('empty answer');
       return { result, model: choice.model };
     } catch (error) {

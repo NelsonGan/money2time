@@ -42,6 +42,17 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
 }
 
+/** English weekday names, by `weekdayOf` (the tools and the model's context use them). */
+export const WEEKDAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
 /** 0 = Sunday … 6 = Saturday. */
 export function weekdayOf(dayKey: string): number {
   const [y, m, d] = partsOf(dayKey);

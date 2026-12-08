@@ -12,8 +12,11 @@ import {
   type ToolResultBlock,
 } from './protocol';
 
-/** Steps one question may take; the Worker enforces its own cap too. */
-export const MAX_STEPS = 6;
+/**
+ * A guard against a runaway loop only: the Worker sets the real limit, and its
+ * last step may not call tools, so a question ends in an answer before this.
+ */
+const MAX_STEPS = 12;
 /**
  * History: once this many questions (or characters) pile up, the conversation
  * sent to the model drops all but the last KEEP_QUESTIONS earlier ones in one
@@ -59,14 +62,12 @@ export class AssistantConversation {
   /** The latest context block, put back in front when the history is cut. */
   private context: { text: string; at: number } | null = null;
   private refCount = 0;
-  private questionCount = 0;
 
   constructor(
     private readonly transport: StepTransport,
     private getData: () => AssistantData,
-    id?: string,
   ) {
-    this.id = id ?? randomId();
+    this.id = randomId();
   }
 
   /**
@@ -76,10 +77,6 @@ export class AssistantConversation {
    */
   useData(getData: () => AssistantData) {
     this.getData = getData;
-  }
-
-  get hasStarted(): boolean {
-    return this.questionCount > 0;
   }
 
   /**
@@ -168,7 +165,6 @@ export class AssistantConversation {
     this.messages = messages;
     if (context) this.context = { text: context, at: start };
     this.starts.push(start);
-    this.questionCount++;
   }
 
   /** Cuts the history once it is long (see HISTORY_QUESTIONS), never between steps. */

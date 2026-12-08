@@ -1,3 +1,5 @@
+import { isAccountArchived } from '~/utils/accountArchive';
+
 import {
   categoryNameList,
   currentMonthKey,
@@ -5,19 +7,10 @@ import {
   money,
   monthRange,
   txDay,
+  WEEKDAY_NAMES,
   weekdayOf,
 } from './data';
 import type { AssistantData } from './types';
-
-const WEEKDAY_NAMES = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
 
 /** Where the user opened the assistant from, described for the model. */
 export interface AssistantScreenContext {
@@ -75,9 +68,7 @@ export function buildContextBlock(data: AssistantData, options: ContextOptions):
   }
   lines.push(count ? `Data: ${count} entries from ${first} to ${last}.` : 'Data: no entries yet.');
 
-  const accounts = data.accounts.filter(
-    (a) => !a.deletedAt && !a.archivedAt && !a.goalArchivedAt && !a.loanArchivedAt,
-  );
+  const accounts = data.accounts.filter((a) => !a.deletedAt && !isAccountArchived(a));
   if (accounts.length) {
     lines.push(
       `Accounts: ${accounts
