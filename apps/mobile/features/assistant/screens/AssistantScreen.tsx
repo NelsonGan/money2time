@@ -18,7 +18,6 @@ import {
   Pressable,
   ScrollView,
   type ScrollViewInstance,
-  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -35,7 +34,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Mascot } from '~/components/feedback/Mascot';
-import { ClayIcon, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
+import { SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { HeaderIconButton } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
@@ -52,6 +51,7 @@ import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
 import { ProgressBar } from '../components/charts/ProgressBar';
 import { formatDayKey } from '../components/format';
+import { QuestionList } from '../components/QuestionList';
 import { QuestionPill } from '../components/QuestionPill';
 import type { OpenTarget } from '../engine/types';
 import {
@@ -178,43 +178,6 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
         ) : null}
       </View>
     </Animated.View>
-  );
-}
-
-/** Questions to tap: one card, a row each, hairlines between. */
-function QuestionList({
-  suggestions,
-  onPress,
-}: {
-  suggestions: Suggestion[];
-  onPress: (question: string) => void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <View className="overflow-hidden rounded-2xl border border-border/45 bg-card">
-      {suggestions.map((suggestion, index) => (
-        <Pressable
-          key={suggestion.question}
-          accessibilityRole="button"
-          onPress={() => onPress(suggestion.question)}
-          className="flex-row items-center gap-3 px-3.5 py-3 active:opacity-70"
-          style={
-            index > 0
-              ? {
-                  borderTopWidth: StyleSheet.hairlineWidth,
-                  borderTopColor: withColorAlpha(colors.border, 0.8),
-                }
-              : undefined
-          }
-        >
-          <ClayIcon name={suggestion.icon} size={28} />
-          <Text variant="body" className="min-w-0 flex-1" numberOfLines={2}>
-            {suggestion.question}
-          </Text>
-          <ChevronRight size={16} color={colors.textMuted} />
-        </Pressable>
-      ))}
-    </View>
   );
 }
 

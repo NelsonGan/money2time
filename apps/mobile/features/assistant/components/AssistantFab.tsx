@@ -1,6 +1,6 @@
 import { ArrowUp, History } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ import { FONT } from '~/utils/fonts';
 
 import type { AssistantPage } from '../lib/pages';
 import type { AssistantEntryContext } from '../lib/suggestions';
-import { QuestionPill } from './QuestionPill';
+import { QuestionList } from './QuestionList';
 
 export const ASSISTANT_FAB_SIZE = 50;
 
@@ -34,10 +34,7 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
   const title = [context.label, context.period].filter(Boolean).join(' · ');
   if (!title) return null;
   return (
-    <View
-      className="flex-row gap-2.5 rounded-xl py-2 pl-2.5 pr-3"
-      style={{ backgroundColor: withColorAlpha(colors.text, 0.04) }}
-    >
+    <View className="flex-row gap-3 rounded-2xl border border-border/45 bg-card py-3 pl-3 pr-4">
       <View
         className="w-[3px] self-stretch rounded-full"
         style={{ backgroundColor: colors.primary }}
@@ -47,12 +44,21 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
           {title}
         </Text>
         {context.detail ? (
-          <Text variant="caption" tone="muted" numberOfLines={1} {...REPLAY_PRIVATE}>
+          <Text variant="body" tone="muted" numberOfLines={1} {...REPLAY_PRIVATE}>
             {context.detail}
           </Text>
         ) : null}
       </View>
     </View>
+  );
+}
+
+/** A small caps heading over a part of the sheet. */
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <Text variant="label" tone="muted" className="px-1">
+      {children}
+    </Text>
   );
 }
 
@@ -76,7 +82,11 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
     onAsk({ ...page.context, questions: page.questions }, question?.trim() || undefined);
   };
   const canSend = draft.trim().length > 0;
-  const questions = page.questions.filter(Boolean).slice(0, 3);
+  const questions = page.questions
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((question) => ({ icon: 'ui/ask' as const, question }));
+  const hasQuote = Boolean(page.context.label || page.context.period);
 
   return (
     <>
@@ -113,41 +123,63 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
         visible={open}
         onClose={() => setOpen(false)}
         avoidKeyboard
-        style={{ paddingBottom: insets.bottom + 12 }}
+        style={{ paddingBottom: insets.bottom + 16 }}
       >
-        <View className="gap-4 px-5 pt-1">
-          <View className="flex-row items-center gap-2">
-            <ClayIcon name="ui/ask" size={26} flatSize={20} />
-            <Text variant="subheading" className="flex-1">
-              {I18n.t('assistant.title')}
+        <View className="items-center pt-2.5">
+          <View className="h-1 w-10 rounded-full bg-border/60" />
+        </View>
+        <View className="flex-row items-center gap-2.5 px-5 pb-3.5 pt-3">
+          <ClayIcon name="settings/assistant" size={26} flatSize={20} />
+          <Text variant="subheading" className="flex-1" accessibilityRole="header">
+            {I18n.t('assistant.title')}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              void triggerHaptic('selection');
+              setOpen(false);
+              onOpenChats();
+            }}
+            hitSlop={8}
+            className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5 active:opacity-60"
+            style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
+          >
+            <History size={15} color={colors.text} />
+            <Text variant="caption" style={{ color: colors.text }}>
+              {I18n.t('assistant.chats')}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                void triggerHaptic('selection');
-                setOpen(false);
-                onOpenChats();
-              }}
-              hitSlop={10}
-              className="flex-row items-center gap-1.5 active:opacity-60"
-            >
-              <History size={16} color={colors.primary} />
-              <Text variant="bodyStrong" style={{ color: colors.primary }}>
-                {I18n.t('assistant.chats')}
-              </Text>
-            </Pressable>
-          </View>
-          <PageQuote context={page.context} />
+          </Pressable>
+        </View>
+        <View
+          className="mx-5"
+          style={{
+            height: StyleSheet.hairlineWidth,
+            backgroundColor: withColorAlpha(colors.border, 0.9),
+          }}
+        />
+        <View className="gap-5 px-5 pt-4">
+          {hasQuote ? (
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
+              <PageQuote context={page.context} />
+            </View>
+          ) : null}
           {questions.length ? (
-            <View className="items-start gap-2">
-              {questions.map((question) => (
-                <QuestionPill key={question} question={question} onPress={() => ask(question)} />
-              ))}
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
+              <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
             </View>
           ) : null}
           <View
-            className="flex-row items-end gap-2 rounded-[22px] border bg-card py-1.5 pl-4 pr-1.5"
-            style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+            className="flex-row items-end gap-2 rounded-[26px] border bg-card py-2 pl-4 pr-2"
+            style={{
+              borderColor: withColorAlpha(colors.border, 0.45),
+              shadowColor: '#000',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.08,
+              shadowRadius: 14,
+              elevation: 4,
+            }}
           >
             <TextInput
               {...REPLAY_PRIVATE}
@@ -163,7 +195,7 @@ export function AssistantFab({ page, onAsk, onOpenChats }: AssistantFabProps) {
               style={{
                 flex: 1,
                 maxHeight: 96,
-                paddingVertical: 7,
+                paddingVertical: 8,
                 fontFamily: FONT.regular,
                 fontSize: 16,
                 color: colors.text,
