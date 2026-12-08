@@ -251,6 +251,7 @@ export function RecurringList({
         return (
           <Pressable
             key={`${String(row._id ?? row.name)}-${index}`}
+            accessibilityRole={onOpenRule && typeof row._id === 'string' ? 'button' : undefined}
             disabled={!onOpenRule || typeof row._id !== 'string'}
             onPress={() => typeof row._id === 'string' && onOpenRule?.(row._id)}
             className="flex-row items-center gap-2.5 py-1.5"
@@ -266,11 +267,11 @@ export function RecurringList({
               <Text variant="caption" numberOfLines={1} style={{ color: colors.text }}>
                 {String(row.name)}
               </Text>
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {[next ? I18n.t('assistant.next_on', { date: next }) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
+              {next ? (
+                <Text variant="caption" tone="muted" numberOfLines={1}>
+                  {I18n.t('assistant.next_on', { date: next })}
+                </Text>
+              ) : null}
             </View>
             <View className="items-end">
               <Text variant="caption" style={{ color: colors.text }}>

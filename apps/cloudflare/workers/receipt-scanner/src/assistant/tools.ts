@@ -113,7 +113,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   {
     name: 'list_transactions',
     description:
-      'Individual entries (date, title, category, account, amount, hours) matching filters, for "what did I buy", "biggest purchases", "last time I…". Also gives how many matched and their total. Default range: the current month, or all history when searching by words, categories or accounts with no dates.',
+      'Individual entries (date, title, category, account, amount, hours) matching filters, for "what did I buy", "biggest purchases", "last time I…". Also gives how many matched and their total; with type all, separate spending, income and transfer totals and the type of each entry. Default range: the current month, or all history when searching by words, categories or accounts with no dates.',
     input_schema: {
       type: 'object',
       properties: {

@@ -259,10 +259,25 @@ export async function releaseStep(
       .run();
     return claim.credits;
   }
-  await db
-    .prepare('DELETE FROM assistant_questions WHERE app_user_id = ?1 AND question_id = ?2')
+  // Forget the question only while this step is its only one: when another
+  // request has stepped on the same id since, the credit stays spent.
+  const forgotten = await db
+    .prepare(
+      `DELETE FROM assistant_questions WHERE app_user_id = ?1 AND question_id = ?2 AND steps = 1
+       RETURNING question_id`,
+    )
     .bind(appUserId, questionId)
-    .run();
+    .first();
+  if (!forgotten) {
+    await db
+      .prepare(
+        `UPDATE assistant_questions SET steps = steps - 1
+          WHERE app_user_id = ?1 AND question_id = ?2 AND steps > 1`,
+      )
+      .bind(appUserId, questionId)
+      .run();
+    return claim.credits;
+  }
   await refund(env, appUserId, claim.charged, now);
   const { credits } = claim;
   return claim.charged.to === 'allowance'

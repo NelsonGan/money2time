@@ -104,7 +104,12 @@ function readBlocks(value: unknown): AssistantBlock[] {
     if (block.type === 'text' && typeof block.text === 'string') {
       blocks.push({ type: 'text', text: block.text });
     } else if (block.type === 'reasoning' && Array.isArray(block.details)) {
-      blocks.push({ type: 'reasoning', details: block.details });
+      // Its source says whether it may go back to the model (only Claude's own does).
+      blocks.push({
+        type: 'reasoning',
+        details: block.details,
+        ...(typeof block.source === 'string' ? { source: block.source } : {}),
+      });
     } else if (
       block.type === 'tool_use' &&
       typeof block.id === 'string' &&

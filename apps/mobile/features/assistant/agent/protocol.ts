@@ -37,6 +37,8 @@ export interface StepRequest {
   conversationId: string;
   /** One id per question: the first step of a new id uses a credit, later steps of it do not. */
   questionId: string;
+  /** This step's number within this attempt at the question (a retry starts at 1 again). */
+  step: number;
   messages: ConversationMessage[];
   toolset: number;
   capabilities: readonly string[];
@@ -59,13 +61,7 @@ export interface StepResponse {
   credits?: CreditsState;
 }
 
-export type StepErrorCode =
-  | 'no_credits'
-  | 'rate_limited'
-  | 'unavailable'
-  | 'too_long'
-  | 'unsupported_app'
-  | 'failed';
+export type StepErrorCode = 'no_credits' | 'rate_limited' | 'unavailable' | 'too_long' | 'failed';
 
 export class StepError extends Error {
   constructor(

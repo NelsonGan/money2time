@@ -16,7 +16,7 @@ export interface AssistantEntryContext {
   description?: string;
   /** The page's subject in words (a category, an account, an entry's title). */
   subject?: string;
-  /** The page's name as its header shows it ("Breakdown"), for the chip above the input. */
+  /** The page's name as its header shows it ("Breakdown"), quoted above the question. */
   label?: string;
   /** The period the page shows, in words ("November 2026"). */
   period?: string;
@@ -99,18 +99,6 @@ export function contextSuggestions(context: AssistantEntryContext | null): Sugge
       return [
         { icon: 'settings/recurring', question: t('recurring_total') },
         { icon: 'money-time/alarm-clock-coin', question: t('recurring_hours') },
-      ];
-    case 'transaction':
-      return subject
-        ? [
-            { icon: 'ui/search', question: t('how_often', { title: subject }) },
-            { icon: 'money-time/alarm-clock-coin', question: t('this_year', { title: subject }) },
-          ]
-        : [];
-    case 'calendar':
-      return [
-        { icon: 'ui/calendar', question: t('this_week') },
-        { icon: 'insights/growth-analysis', question: t('busiest_days') },
       ];
     default:
       return [];

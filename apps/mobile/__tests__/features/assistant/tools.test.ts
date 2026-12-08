@@ -1,0 +1,99 @@
+import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
+import { runAssistantTool } from '~/features/assistant/engine/tools';
+import { type AssistantData, type Dataset, isToolError } from '~/features/assistant/engine/types';
+
+const TODAY = '2026-12-07';
+const { data } = demoAssistantData('malaysia', TODAY);
+
+function run(name: string, input: Record<string, unknown> = {}, on: AssistantData = data): Dataset {
+  const output = runAssistantTool(on, name, input, 'r1');
+  if (isToolError(output)) throw new Error(`${name}: ${output.error}`);
+  return output;
+}
+
+function error(name: string, input: Record<string, unknown>): string {
+  const output = runAssistantTool(data, name, input, 'r1');
+  if (!isToolError(output)) throw new Error(`${name} did not fail`);
+  return output.error;
+}
+
+describe('list_transactions with type all', () => {
+  it('keeps spending, income and transfers apart', () => {
+    const range = { from: '2026-11-01', to: '2026-11-30' };
+    const all = run('list_transactions', { type: 'all', limit: 50, ...range });
+    expect(all.meta?.matched_total).toBeUndefined();
+    const total = (type: string) =>
+      Number(run('list_transactions', { type, ...range }).meta?.matched_total);
+    expect(all.meta?.spending_total).toBeCloseTo(total('expense'), 2);
+    expect(all.meta?.income_total).toBeCloseTo(total('income'), 2);
+    expect(all.meta?.transfer_total).toBeCloseTo(total('transfer'), 2);
+    expect(new Set(all.rows.map((row) => row.type))).toEqual(
+      new Set(['expense', 'income', 'transfer']),
+    );
+  });
+
+  it('leaves single-type lists as they were', () => {
+    const spending = run('list_transactions', { type: 'expense' });
+    expect(spending.meta?.matched_total).toEqual(expect.any(Number));
+    expect(spending.rows.every((row) => row.type === undefined)).toBe(true);
+  });
+});
+
+describe('category and account names', () => {
+  it('takes the one name a partial word starts, not every name holding it', () => {
+    const car = run('summarize', { categories: ['Car'], from: '2026-01-01', to: '2026-11-30' });
+    const loan = run('summarize', {
+      categories: ['Car Loan'],
+      from: '2026-01-01',
+      to: '2026-11-30',
+    });
+    expect(car.meta?.total).toEqual(loan.meta?.total);
+  });
+
+  it('asks for the full name when a partial one fits several', () => {
+    const names = data.categories.filter((c) => !c.deletedAt).map((c) => c.name);
+    const shared = ['in', 'an', 'ar'].find(
+      (part) => names.filter((name) => ` ${name.toLowerCase()}`.includes(` ${part}`)).length > 1,
+    );
+    if (!shared) return;
+    expect(error('summarize', { categories: [shared] })).toMatch(/More than one category/);
+  });
+});
+
+describe('time series', () => {
+  it('puts a calendar year in one row whatever day the month starts', () => {
+    const payday = { ...data, monthCycle: 25 };
+    const year = run(
+      'summarize',
+      { group_by: 'year', from: '2025-01-01', to: '2025-12-31' },
+      payday,
+    );
+    expect(year.rows.map((row) => row.label)).toEqual(['2025']);
+  });
+
+  it('refuses a series too long to send, saying what to use instead', () => {
+    expect(error('summarize', { group_by: 'month', from: '1900-01-01', to: TODAY })).toMatch(
+      /use year/,
+    );
+    expect(error('summarize', { group_by: 'week', from: '2000-01-01', to: TODAY })).toMatch(
+      /use month/,
+    );
+  });
+
+  it('caps cashflow by payee like any breakdown', () => {
+    const flow = run('summarize', {
+      type: 'cashflow',
+      group_by: 'payee',
+      from: '2025-01-01',
+      to: '2026-11-30',
+    });
+    expect(flow.rows.length).toBeLessThanOrEqual(12);
+    expect(String(flow.rows.at(-1)?.label)).toMatch(/^Other \(\d+\)$/);
+  });
+});
+
+describe('get_recurring', () => {
+  it('rejects an unknown type', () => {
+    expect(error('get_recurring', { type: 'bills' })).toMatch(/type must be/);
+  });
+});

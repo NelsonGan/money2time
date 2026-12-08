@@ -62,6 +62,8 @@ interface StepBody {
   appUserId: string;
   conversationId: string;
   questionId: string;
+  /** The app's step number in this attempt (a retry starts at 1 again), when sent. */
+  step?: number;
   messages: ConversationMessage[];
   toolset: number;
   capabilities: string[];
@@ -82,12 +84,20 @@ function readBody(raw: unknown): StepBody | string {
     if (!message || typeof message !== 'object') return 'invalid_messages';
     const { role, content } = message as { role?: unknown; content?: unknown };
     if ((role !== 'user' && role !== 'assistant') || !Array.isArray(content)) return 'invalid_messages';
-    for (const block of content as { type?: unknown; text?: unknown; content?: unknown }[]) {
-      const type = block?.type;
+    for (const block of content as Record<string, unknown>[]) {
+      if (!block || typeof block !== 'object') return 'invalid_messages';
+      const type = block.type;
       const ok =
         role === 'user'
-          ? type === 'text' || type === 'tool_result'
-          : type === 'text' || type === 'tool_use' || type === 'reasoning';
+          ? (type === 'text' && typeof block.text === 'string') ||
+            (type === 'tool_result' && typeof block.tool_use_id === 'string' && typeof block.content === 'string')
+          : (type === 'text' && typeof block.text === 'string') ||
+            (type === 'tool_use' &&
+              typeof block.id === 'string' &&
+              typeof block.name === 'string' &&
+              !!block.input &&
+              typeof block.input === 'object') ||
+            (type === 'reasoning' && Array.isArray(block.details));
       if (!ok) return 'invalid_messages';
       const text = type === 'text' ? block.text : type === 'tool_result' ? block.content : '';
       if (typeof text === 'string' && text.length > MAX_BLOCK_CHARS) return 'too_long';
@@ -99,6 +109,7 @@ function readBody(raw: unknown): StepBody | string {
     appUserId: body.appUserId,
     conversationId,
     questionId: body.questionId,
+    step: Number.isInteger(body.step) && (body.step as number) > 0 ? (body.step as number) : undefined,
     messages: body.messages as ConversationMessage[],
     toolset: Number(body.toolset) || 1,
     capabilities: Array.isArray(body.capabilities)
@@ -108,6 +119,8 @@ function readBody(raw: unknown): StepBody | string {
 }
 
 async function readJson(request: Request): Promise<unknown> {
+  // Refuse a large body before reading it (a JSON character is at least one byte).
+  if (Number(request.headers.get('content-length')) > MAX_BODY_CHARS * 4) throw new Error('too_long');
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) throw new Error('too_long');
   return JSON.parse(text);
@@ -177,7 +190,8 @@ async function step(
   const now = new Date();
   const { isPro } = await getEntitlement(body.appUserId, env);
   const maxSteps = Math.max(2, Number(env.ASSISTANT_MAX_STEPS) || 6);
-  const claim = await claimStep(env, body.appUserId, isPro, body.questionId, maxSteps, now);
+  // Room for one full retry of a question: a retry starts its steps again.
+  const claim = await claimStep(env, body.appUserId, isPro, body.questionId, maxSteps * 2, now);
   if (!claim.ok) {
     if (claim.reason === 'no_credits') {
       log('assistant_no_credits', { reqId, appUserId: body.appUserId, isPro, limit: claim.credits.limit });
@@ -185,11 +199,13 @@ async function step(
     }
     return json({ error: 'too_many_steps', credits: claim.credits }, 409);
   }
-  const stepNumber = claim.step;
+  // The app's own count, so a retry gets its tool steps again; the Worker's
+  // count still ends a question that runs on past its budget.
+  const stepNumber = Math.min(body.step ?? claim.step, claim.step);
 
   const tools = toolsFor(body.toolset, body.capabilities);
   // The last step may not call tools, so every question ends in an answer.
-  const finalStep = stepNumber === maxSteps;
+  const finalStep = stepNumber >= maxSteps || claim.step >= maxSteps * 2;
   const trace = new AiTrace(
     reqId,
     body.appUserId,
@@ -265,7 +281,8 @@ async function runStep(
   trace: AiTrace,
   step: number,
 ): Promise<{ result: StepResult; model: string }> {
-  const allowed = new Set(tools.map((tool) => tool.name));
+  // The last step answers: a tool call a model makes anyway is dropped.
+  const allowed = new Set(finalStep ? [] : tools.map((tool) => tool.name));
   if (env.ASSISTANT_DEV_BRIDGE) {
     const res = await fetch(`${env.ASSISTANT_DEV_BRIDGE.replace(/\/$/, '')}/step`, {
       method: 'POST',
@@ -319,7 +336,11 @@ async function runStep(
         // Error bodies can quote the input, which is the user's data: status only.
         throw new Error(`openrouter ${res.status}`);
       }
-      const result = fromCompletion(await res.json(), allowed, choice.anthropic);
+      // A parse error quotes the body, which can hold the user's data: a fixed message.
+      const completion = await res.json().catch(() => {
+        throw new Error('openrouter invalid json');
+      });
+      const result = fromCompletion(completion as Parameters<typeof fromCompletion>[0], allowed, choice.anthropic);
       usage = result.usage;
       if (choice.anthropic && usage?.is_byok === false) logError('byok_billed_to_credits', { reqId, model: choice.model });
       if (!result.content.length) throw new Error('empty answer');

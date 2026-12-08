@@ -31,7 +31,7 @@ export function AskPrompt({ questions, onAsk, className }: AskPromptProps) {
       <View className="flex-row items-center gap-1.5">
         <ClayIcon name="ui/ask" size={18} />
         <Text variant="label" tone="muted">
-          {I18n.t('assistant.ask_button')}
+          {I18n.t('assistant.title')}
         </Text>
       </View>
       <View className="items-start gap-2">
@@ -39,7 +39,7 @@ export function AskPrompt({ questions, onAsk, className }: AskPromptProps) {
           <Pressable
             key={question}
             accessibilityRole="button"
-            accessibilityLabel={`${I18n.t('assistant.ask_button')}: ${question}`}
+            accessibilityLabel={`${I18n.t('assistant.title')}: ${question}`}
             accessibilityHint={I18n.t('assistant.ask_hint')}
             onPress={() => {
               void triggerHaptic('selection');

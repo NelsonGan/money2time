@@ -454,7 +454,7 @@ interface BudgetPagerViewProps {
   /** Reports whether the pager is at its first or last month, for the header's arrows. */
   onEdgesChange?: (edges: MonthPagerEdges) => void;
   /** Under a month's budget: the assistant's questions about it. */
-  footer?: React.ReactNode;
+  footer?: (page: { label: string; when: 'past' | 'current' | 'future' }) => React.ReactNode;
 }
 
 /** A budget the page can show in its card and category list. */
@@ -1170,7 +1170,17 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                   {rightBlock}
                 </>
               )}
-              {focusModel ? footer : null}
+              {focusModel && footer
+                ? footer({
+                    label: monthKeyLabel(month, settings.locale),
+                    when:
+                      focusModel.range.end < todayKey
+                        ? 'past'
+                        : focusModel.range.start > todayKey
+                          ? 'future'
+                          : 'current',
+                  })
+                : null}
             </ScrollView>
           </View>
         );

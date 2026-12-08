@@ -1893,6 +1893,7 @@ function purgeDataForImport() {
 
 /** Everything in the open ledger, for starting it over in a new currency. */
 function purgeOpenLedgerData() {
+  forgetAssistantChat();
   purgeDataForImport();
   const db = getDb();
   getSQLite().runSync(

@@ -157,6 +157,35 @@ export function hasWage(data: AssistantData): boolean {
   return data.hourlyRateForDate(data.today) > 0;
 }
 
+/**
+ * The one item a partial name means: a name that starts with it, or has a word
+ * that does ("car" → "Car Loan", not "Healthcare"), else any name holding it.
+ * Several equally good matches mean none: the model is asked to pick.
+ */
+function partialMatch<T>(
+  items: readonly T[],
+  nameOf: (item: T) => string,
+  wanted: string,
+  alsoContained = false,
+  /** True for an item another candidate already covers (a subcategory of a matched parent). */
+  covered?: (item: T, others: readonly T[]) => boolean,
+): { match?: T; ambiguous: string[] } {
+  if (!wanted) return { ambiguous: [] };
+  const candidates = items.filter((item) => {
+    const name = normalize(nameOf(item));
+    return name.includes(wanted) || (alsoContained && name.length > 2 && wanted.includes(name));
+  });
+  const wordStart = candidates.filter((item) =>
+    ` ${normalize(nameOf(item))}`.includes(` ${wanted}`),
+  );
+  for (const all of [wordStart, candidates]) {
+    const tier = covered ? all.filter((item) => !covered(item, all)) : all;
+    if (tier.length === 1) return { match: tier[0], ambiguous: [] };
+    if (tier.length > 1) return { ambiguous: tier.map(nameOf) };
+  }
+  return { ambiguous: [] };
+}
+
 function normalize(text: string): string {
   return text
     .normalize('NFKD')
@@ -197,13 +226,23 @@ export function resolveCategories(
   const ids = new Set<string>();
   const labels: string[] = [];
   const missing: string[] = [];
+  const ambiguous: string[] = [];
   for (const name of list) {
     const wanted = normalize(name);
     let matches = categories.filter((c) => c.id === name || normalize(c.name) === wanted);
     if (matches.length === 0) {
-      matches = categories.filter(
-        (c) => normalize(c.name).includes(wanted) || wanted.includes(normalize(c.name)),
+      const partial = partialMatch(
+        categories,
+        (c) => c.name,
+        wanted,
+        true,
+        (c, others) => others.some((other) => other.id === c.parentId),
       );
+      if (partial.match) matches = [partial.match];
+      else if (partial.ambiguous.length) {
+        ambiguous.push(`"${name}" (${partial.ambiguous.join(', ')})`);
+        continue;
+      }
     }
     if (matches.length === 0) {
       missing.push(name);
@@ -214,6 +253,12 @@ export function resolveCategories(
       labels.push(match.name);
       for (const child of categories) if (child.parentId === match.id) ids.add(child.id);
     }
+  }
+  if (ambiguous.length > 0) {
+    return {
+      error: `More than one category matches ${ambiguous.join('; ')}: give the full name`,
+      hint: `Categories: ${categoryNameList(data)}`,
+    };
   }
   if (missing.length > 0) {
     return {
@@ -248,17 +293,29 @@ export function resolveAccounts(
   const ids = new Set<string>();
   const labels: string[] = [];
   const missing: string[] = [];
+  const ambiguous: string[] = [];
   for (const name of list) {
     const wanted = normalize(name);
     let matches = accounts.filter((a) => a.id === name || normalize(a.name) === wanted);
     if (matches.length === 0) {
-      matches = accounts.filter((a) => normalize(a.name).includes(wanted));
+      const partial = partialMatch(accounts, (a) => a.name, wanted);
+      if (partial.match) matches = [partial.match];
+      else if (partial.ambiguous.length) {
+        ambiguous.push(`"${name}" (${partial.ambiguous.join(', ')})`);
+        continue;
+      }
     }
     if (matches.length === 0) missing.push(name);
     for (const match of matches) {
       ids.add(match.id);
       labels.push(match.name);
     }
+  }
+  if (ambiguous.length > 0) {
+    return {
+      error: `More than one account matches ${ambiguous.join('; ')}: give the full name`,
+      hint: `Accounts: ${accounts.map((a) => a.name).join(', ')}`,
+    };
   }
   if (missing.length > 0) {
     return {

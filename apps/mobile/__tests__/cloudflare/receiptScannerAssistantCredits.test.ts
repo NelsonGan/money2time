@@ -128,6 +128,22 @@ describe('assistant credits', () => {
     expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({ step: 2 });
   });
 
+  it('keeps the credit when the charging step fails after another request stepped on the id', async () => {
+    const first = await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW);
+    // A second request under the same id runs while the first is still out.
+    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
+      ok: true,
+      step: 2,
+    });
+    await releaseStep(env, USER, 'q1', first as Extract<typeof first, { ok: true }>, NOW);
+    // The other request's answer was not free: the credit stays spent.
+    expect(await used()).toBe(1);
+    expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({
+      ok: true,
+      step: 2,
+    });
+  });
+
   it('caps the steps of one question', async () => {
     for (let step = 1; step <= MAX_STEPS; step++) expect(await ask('q1')).not.toBeNull();
     expect(await claimStep(env, USER, false, 'q1', MAX_STEPS, NOW)).toMatchObject({

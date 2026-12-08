@@ -2916,6 +2916,7 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
     <AssistantScreen
       context={route.params?.context ?? null}
       initialQuestion={route.params?.question}
+      askedAt={route.params?.askedAt}
       onBack={() => navigation.goBack()}
       onOpenTarget={(target) => {
         switch (target.screen) {
@@ -2961,8 +2962,13 @@ function SettingsRecurringRouteScreen({ navigation }: RootStackRouteProps<'Setti
         navigation.navigate('RecurringEditor');
       }}
       onOpenSettings={() => navigation.navigate('SettingsRecurringSettings')}
+      // Recurring can be opened from an answer: go back to that chat, not a second one.
       onOpenAssistant={(question, detail) =>
-        navigation.navigate('Assistant', { context: recurringAssistantContext(detail), question })
+        navigation.popTo('Assistant', {
+          context: recurringAssistantContext(detail),
+          question,
+          askedAt: Date.now(),
+        })
       }
       useNativeBackGesture
     />

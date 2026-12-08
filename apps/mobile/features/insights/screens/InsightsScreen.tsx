@@ -5197,7 +5197,8 @@ export function InsightsScreen({
               ],
               topSlice
                 ? {
-                    subject: topSlice.name,
+                    // Start-screen questions about a subject are about spending, not income.
+                    subject: isIncomeBreakdown ? undefined : topSlice.name,
                     detail: `${topSlice.name} · ${formatAmount(topSlice.amount, settings)} · ${Math.round(topSlice.pct)}%`,
                   }
                 : {},
@@ -6919,31 +6920,44 @@ export function InsightsScreen({
     },
     [effectivePeriodPreset, periodPresetByInsight, selectedInsightType, setActiveBreakdownSlice],
   );
+  // A function of the page, so swiping months does not redraw every page.
   const budgetAskFooter = useMemo(() => {
     if (!onOpenAssistant || !isAssistantAvailable()) return undefined;
     const page = String(I18n.t('insights.budget'));
-    return (
+    const renderBudgetAsk = ({
+      label,
+      when,
+    }: {
+      label: string;
+      when: 'past' | 'current' | 'future';
+    }) => (
       <AskPrompt
         className="mt-4"
-        questions={[
-          String(I18n.t('assistant.context.budget_per_day')),
-          String(I18n.t('assistant.context.budget_over')),
-        ]}
+        questions={
+          // What is left to spend, or what may go over, only while the budget runs.
+          when === 'past'
+            ? [String(I18n.t('assistant.context.what_changed', { period: label }))]
+            : [
+                when === 'current' ? String(I18n.t('assistant.context.budget_per_day')) : '',
+                String(I18n.t('assistant.context.budget_over')),
+              ]
+        }
         onAsk={(question) =>
           onOpenAssistant(
             {
               source: 'budget',
-              description: `Insights page "${page}" for ${monthPagerLabel}.`,
+              description: `Insights page "${page}" for ${label}.`,
               label: page,
-              period: monthPagerLabel,
+              period: label,
             },
             question,
           )
         }
       />
     );
+    return renderBudgetAsk;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
-  }, [activeLocale, monthPagerLabel, onOpenAssistant]);
+  }, [activeLocale, onOpenAssistant]);
   const handleOpenFiltersModal = useCallback(() => {
     setIsPeriodPickerOpen(false);
     setIsFilterModalOpen(true);

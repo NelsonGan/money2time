@@ -114,6 +114,7 @@ export class AssistantConversation {
         {
           conversationId: this.id,
           questionId,
+          step,
           messages: this.trimmed(messages),
           toolset: ASSISTANT_TOOLSET_VERSION,
           capabilities: ASSISTANT_CAPABILITIES,

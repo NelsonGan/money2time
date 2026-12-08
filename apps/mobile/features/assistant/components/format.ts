@@ -137,8 +137,42 @@ export function formatStat(
     case 'hours':
       return formatHoursCompact(value);
     case 'percent':
-      return formatPercent(Math.abs(value) > 1.5 ? value / 100 : value);
+      // A fraction: stat tiles are matched to the tools' fractions (see groundStat).
+      return formatPercent(value);
     case 'count':
       return Math.round(value).toLocaleString(locale());
   }
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const NUMBER = String.raw`\d(?:[\d,.]*\d)?`;
+// Codes (RM, USD), dollars (S$, $) and signs; a lone capital is a word ("Q3").
+const CURRENCY_SIGNS = String.raw`(?:[A-Z]{2,3}|[A-Z]?\$|[€£¥₹₩₱฿₫₺₪])`;
+
+/**
+ * Splits prose around its figures (money and percentages), so they can be drawn
+ * apart from the words: "Home was **RM2,316**, 31%" → words and figures in order.
+ */
+export function splitFigures(text: string, symbol: string): { text: string; figure: boolean }[] {
+  const own = symbol.trim() ? `|${escapeRegExp(symbol.trim())}` : '';
+  const pattern = new RegExp(
+    String.raw`[+−-]?(?:(?:${CURRENCY_SIGNS}${own})\s?${NUMBER}(?:\s?[kKM]\b)?|${NUMBER}\s?%|${NUMBER}\s?(?:${escapeRegExp(symbol.trim()) || '\\uFFFF'}))`,
+    'g',
+  );
+  const pieces: { text: string; figure: boolean }[] = [];
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    let start = match.index ?? 0;
+    const end = start + match[0].length;
+    // A figure starts a word: "MP4" stays a word, and in "RM10-RM20" the dash is not a sign.
+    if (start > 0 && /[\p{L}\d]/u.test(text[start - 1])) {
+      if (!/[+−-]/.test(match[0][0])) continue;
+      start += 1;
+    }
+    if (start > last) pieces.push({ text: text.slice(last, start), figure: false });
+    pieces.push({ text: text.slice(start, end), figure: true });
+    last = end;
+  }
+  if (last < text.length) pieces.push({ text: text.slice(last), figure: false });
+  return pieces;
 }

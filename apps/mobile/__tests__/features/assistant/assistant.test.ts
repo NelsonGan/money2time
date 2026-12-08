@@ -1,6 +1,7 @@
 import { AssistantConversation } from '~/features/assistant/agent/loop';
 import type { StepRequest, StepResponse } from '~/features/assistant/agent/protocol';
-import { parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
+import { groundStat, parseAnswer, resolveChart } from '~/features/assistant/answer/parse';
+import { splitFigures } from '~/features/assistant/components/format';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '~/features/assistant/engine/context';
 import { toolResultText } from '~/features/assistant/engine/serialize';
@@ -225,5 +226,68 @@ describe('questionWithQuote', () => {
       '[Asked from Breakdown · December 2026: Home · RM2,422.90 · 31%]\nHow does that compare with usual?',
     );
     expect(questionWithQuote('How much have I spent?')).toBe('How much have I spent?');
+  });
+});
+
+describe('splitFigures', () => {
+  const figures = (text: string, symbol = 'RM') =>
+    splitFigures(text, symbol)
+      .filter((piece) => piece.figure)
+      .map((piece) => piece.text);
+
+  it('finds money and percentages, not the full stop after them', () => {
+    expect(figures('Home stayed between RM2,316 and RM2,423.')).toEqual(['RM2,316', 'RM2,423']);
+    expect(figures('Home averaged about 39% of spending, up +4 %.')).toEqual(['39%', '+4 %']);
+    expect(figures('Spent −RM12.50 less, S$45 and €1,200.50 abroad', 'RM')).toEqual([
+      '−RM12.50',
+      'S$45',
+      '€1,200.50',
+    ]);
+  });
+
+  it('leaves plain counts, years and codes as words', () => {
+    expect(figures('In the last 13 months of 2026, Q3 was quiet')).toEqual([]);
+    expect(figures('From RM10-RM20 a week, 5-8% of it')).toEqual(['RM10', 'RM20', '8%']);
+  });
+
+  it('knows the ledger symbol, before or after the number', () => {
+    expect(figures('Wydano 120 zł i 30,50 zł', 'zł')).toEqual(['120 zł', '30,50 zł']);
+    expect(figures('Rp50.000 for parking', 'Rp')).toEqual(['Rp50.000']);
+  });
+
+  it('keeps every character in order', () => {
+    const text = 'Total RM7,883 is 12% above **usual**.';
+    expect(
+      splitFigures(text, 'RM')
+        .map((piece) => piece.text)
+        .join(''),
+    ).toBe(text);
+  });
+});
+
+describe('groundStat', () => {
+  const numbers = [4812.37, 0.31, 2.0, 18, -120.5];
+
+  it('keeps figures from tool results, rounded as answers write them', () => {
+    expect(groundStat({ label: 'Nov', value: 4812, unit: 'money' }, numbers)?.value).toBe(4812);
+    expect(groundStat({ label: 'Refund', value: 120.5, unit: 'money' }, numbers)?.value).toBe(
+      120.5,
+    );
+    expect(groundStat({ label: 'Entries', value: 18, unit: 'count' }, numbers)?.value).toBe(18);
+  });
+
+  it('drops a figure the model worked out itself', () => {
+    expect(groundStat({ label: 'Average', value: 267.35, unit: 'money' }, numbers)).toBeNull();
+  });
+
+  it('reads a percentage as a fraction or as written', () => {
+    expect(groundStat({ label: 'Share', value: 31, unit: 'percent' }, numbers)?.value).toBe(0.31);
+    expect(groundStat({ label: 'Share', value: 0.31, unit: 'percent' }, numbers)?.value).toBe(0.31);
+    expect(groundStat({ label: 'Rise', value: 2, unit: 'percent' }, numbers)?.value).toBe(2);
+  });
+
+  it('leaves off a change that is not in the results', () => {
+    const item = groundStat({ label: 'Nov', value: 4812, unit: 'money', change: 0.77 }, numbers);
+    expect(item).toMatchObject({ value: 4812, change: null });
   });
 });

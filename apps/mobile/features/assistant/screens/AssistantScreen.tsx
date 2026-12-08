@@ -1,5 +1,12 @@
-import { ArrowUp, ChevronRight, RotateCcw, Sparkles, SquarePen } from 'lucide-react-native';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowUp,
+  ChevronRight,
+  CornerDownRight,
+  RotateCcw,
+  Sparkles,
+  SquarePen,
+} from 'lucide-react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -46,6 +53,8 @@ export interface AssistantScreenProps {
   context: AssistantEntryContext | null;
   /** A question to ask straight away (a suggestion tapped on another page). */
   initialQuestion?: string;
+  /** When that question was tapped: a chat already open asks each tap once. */
+  askedAt?: number;
   onBack: () => void;
   onOpenTarget: (target: OpenTarget) => void;
   onOpenTransaction: (transaction: TransactionWithRelations) => void;
@@ -67,8 +76,12 @@ function workingLabel(names: string[]): string {
   return I18n.t('assistant.working.spending');
 }
 
+/** The reset day in the phone's time zone (the Worker resets at midnight UTC). */
 function resetDate(credits: CreditsState): string {
-  return formatDayKey(credits.resetsAt.slice(0, 10));
+  const at = new Date(credits.resetsAt);
+  if (Number.isNaN(at.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return formatDayKey(`${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`);
 }
 
 function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPress: () => void }) {
@@ -79,7 +92,10 @@ function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPre
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={I18n.t('assistant.credits_left', { count: credits.remaining })}
+      accessibilityLabel={I18n.t(
+        credits.remaining === 1 ? 'assistant.credits_left_one' : 'assistant.credits_left_other',
+        { count: credits.remaining },
+      )}
       onPress={onPress}
       hitSlop={8}
       className="flex-row items-center gap-1 rounded-full px-2 py-1 active:opacity-60"
@@ -97,7 +113,9 @@ function CreditsPill({ credits, onPress }: { credits: CreditsState | null; onPre
 function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade: () => void }) {
   const colors = useThemeColors();
   const empty = credits.remaining <= 0;
-  const ratio = credits.limit > 0 ? Math.min(1, credits.remaining / credits.limit) : 0;
+  // `remaining` includes extra credits: the bar is this month's allowance alone.
+  const monthLeft = Math.max(0, credits.limit - credits.used);
+  const ratio = credits.limit > 0 ? Math.min(1, monthLeft / credits.limit) : 0;
   return (
     <Animated.View
       entering={FadeInDown.duration(180)}
@@ -106,7 +124,7 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
     >
       <View className="flex-row items-baseline justify-between gap-3">
         <Text variant="caption" style={empty ? { color: colors.error } : undefined}>
-          {I18n.t('assistant.credits_count', { count: credits.remaining, limit: credits.limit })}
+          {I18n.t('assistant.credits_count', { count: monthLeft, limit: credits.limit })}
           {credits.extra > 0 ? (
             <Text variant="caption" tone="muted">
               {`  ${I18n.t('assistant.credits_extra_short', { count: credits.extra })}`}
@@ -133,6 +151,7 @@ function CreditsInfo({ credits, onUpgrade }: { credits: CreditsState; onUpgrade:
         {credits.plan === 'free' ? (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={I18n.t('assistant.credits_pro')}
             onPress={onUpgrade}
             hitSlop={8}
             className="active:opacity-60"
@@ -210,7 +229,7 @@ function QuoteBlock({ quote }: { quote: AssistantQuote }) {
   );
 }
 
-/** What to ask next, under the latest answer: quiet rows, not buttons. */
+/** What to ask next, under the latest answer: soft pills, as on the pages' question card. */
 function FollowUps({
   followups,
   onAsk,
@@ -220,8 +239,8 @@ function FollowUps({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="pt-2">
-      <Text variant="caption" tone="muted" className="pb-1">
+    <View className="items-start gap-2 pt-2">
+      <Text variant="caption" tone="muted" className="px-0.5">
         {I18n.t('assistant.ask_next')}
       </Text>
       {followups.map((followup, index) => (
@@ -229,16 +248,18 @@ function FollowUps({
           key={`${index}-${followup}`}
           accessibilityRole="button"
           onPress={() => onAsk(followup)}
-          className="flex-row items-center gap-2 py-2.5 active:opacity-60"
-          style={{
-            borderBottomWidth: StyleSheet.hairlineWidth,
-            borderBottomColor: withColorAlpha(colors.border, 0.8),
-          }}
+          className="max-w-full flex-row items-center gap-2 rounded-xl py-2 pl-2.5 pr-3 active:opacity-60"
+          style={{ backgroundColor: withColorAlpha(colors.primary, 0.08) }}
         >
-          <Text variant="body" className="min-w-0 flex-1" numberOfLines={2}>
+          <CornerDownRight size={15} color={colors.primary} />
+          <Text
+            variant="body"
+            className="shrink text-[15px] leading-5"
+            style={{ color: colors.primary, fontFamily: FONT.medium, fontWeight: '500' }}
+            numberOfLines={2}
+          >
             {followup}
           </Text>
-          <ChevronRight size={16} color={colors.primary} />
         </Pressable>
       ))}
     </View>
@@ -291,7 +312,7 @@ function StartState({
   );
 }
 
-function TurnView({
+const TurnView = React.memo(function Turn({
   turn,
   first,
   last,
@@ -301,6 +322,7 @@ function TurnView({
   actions,
   onAsk,
   onRetry,
+  onNewChat,
   onUpgrade,
 }: {
   turn: AssistantTurn;
@@ -310,8 +332,9 @@ function TurnView({
   symbol: string;
   credits: CreditsState | null;
   actions: React.ComponentProps<typeof AnswerView>['actions'];
-  onAsk: (question: string) => void;
-  onRetry: () => void;
+  onAsk: (question: string, via: 'followup') => void;
+  onRetry: (turnId: string) => void;
+  onNewChat: () => void;
   onUpgrade: () => void;
 }) {
   const colors = useThemeColors();
@@ -349,7 +372,6 @@ function TurnView({
               datasets={datasets}
               symbol={symbol}
               actions={actions}
-              avatar={<ClayIcon name="ui/ask" size={28} />}
             />
           ) : (
             <Text variant="body" tone="muted">
@@ -357,7 +379,10 @@ function TurnView({
             </Text>
           )}
           {last && turn.answer.followups.length ? (
-            <FollowUps followups={turn.answer.followups} onAsk={onAsk} />
+            <FollowUps
+              followups={turn.answer.followups}
+              onAsk={(question) => onAsk(question, 'followup')}
+            />
           ) : null}
         </Animated.View>
       ) : null}
@@ -380,14 +405,37 @@ function TurnView({
                   : I18n.t('assistant.error.failed')}
           </Text>
           {turn.error === 'no_credits' && credits?.plan !== 'pro' ? (
-            <Pressable onPress={onUpgrade} className="flex-row items-center self-start">
+            <Pressable
+              accessibilityRole="button"
+              onPress={onUpgrade}
+              hitSlop={8}
+              className="flex-row items-center self-start"
+            >
               <Text variant="bodyStrong" style={{ color: colors.primary }}>
                 {I18n.t('assistant.credits_upgrade')}
               </Text>
               <ChevronRight size={16} color={colors.primary} />
             </Pressable>
+          ) : turn.error === 'too_long' && last ? (
+            // Asking again cannot help: the chat itself is too long.
+            <Pressable
+              accessibilityRole="button"
+              onPress={onNewChat}
+              hitSlop={8}
+              className="flex-row items-center gap-1.5 self-start"
+            >
+              <SquarePen size={14} color={colors.primary} />
+              <Text variant="bodyStrong" style={{ color: colors.primary }}>
+                {I18n.t('assistant.new_chat')}
+              </Text>
+            </Pressable>
           ) : turn.error !== 'no_credits' && last ? (
-            <Pressable onPress={onRetry} className="flex-row items-center gap-1 self-start">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onRetry(turn.id)}
+              hitSlop={8}
+              className="flex-row items-center gap-1 self-start"
+            >
               <RotateCcw size={14} color={colors.primary} />
               <Text variant="bodyStrong" style={{ color: colors.primary }}>
                 {I18n.t('assistant.retry')}
@@ -398,11 +446,78 @@ function TurnView({
       ) : null}
     </View>
   );
+});
+
+/**
+ * The question box: the text on top, a row under it with the credits left and
+ * send. It keeps its own text, so typing does not redraw the chat above.
+ */
+function Composer({
+  busy,
+  credits,
+  onSend,
+  onToggleCredits,
+}: {
+  busy: boolean;
+  credits: CreditsState | null;
+  onSend: (question: string) => boolean;
+  onToggleCredits: () => void;
+}) {
+  const colors = useThemeColors();
+  const [draft, setDraft] = useState('');
+  const canSend = draft.trim().length > 0 && !busy;
+  const send = () => {
+    if (onSend(draft)) setDraft('');
+  };
+  return (
+    <View
+      className="rounded-[24px] border bg-card px-2.5 pb-2 pt-1.5"
+      style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
+    >
+      <TextInput
+        {...REPLAY_PRIVATE}
+        value={draft}
+        onChangeText={setDraft}
+        placeholder={I18n.t('assistant.placeholder')}
+        placeholderTextColor={colors.textMuted}
+        multiline
+        maxLength={MAX_QUESTION}
+        submitBehavior="submit"
+        returnKeyType="send"
+        onSubmitEditing={send}
+        style={{
+          maxHeight: 110,
+          paddingVertical: 6,
+          paddingHorizontal: 6,
+          fontFamily: FONT.regular,
+          fontSize: 16,
+          color: colors.text,
+        }}
+      />
+      <View className="flex-row items-center justify-between pl-1 pt-1">
+        <CreditsPill credits={credits} onPress={onToggleCredits} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={I18n.t('assistant.send')}
+          disabled={!canSend}
+          onPress={send}
+          hitSlop={8}
+          className="h-8 w-8 items-center justify-center rounded-full"
+          style={{
+            backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
+          }}
+        >
+          <ArrowUp size={17} color={colors.background} />
+        </Pressable>
+      </View>
+    </View>
+  );
 }
 
 export function AssistantScreen({
   context,
   initialQuestion,
+  askedAt,
   onBack,
   onOpenTarget,
   onOpenTransaction,
@@ -414,10 +529,10 @@ export function AssistantScreen({
   const { settings } = useApp();
   const { getData, userName } = useAssistantData();
   const { turns, credits, busy, ask, retry, reset, datasets } = useAssistantChat(context);
-  const [draft, setDraft] = useState('');
   const [showCredits, setShowCredits] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const askedInitial = useRef(false);
+  const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
+  const askedInitial = useRef<string | null>(null);
   const contextLine = [context?.label ?? context?.subject, context?.period]
     .filter(Boolean)
     .join(' · ');
@@ -434,11 +549,11 @@ export function AssistantScreen({
   }, [context?.source]);
 
   useEffect(() => {
-    if (initialQuestion && !askedInitial.current) {
-      askedInitial.current = true;
+    if (initialQuestion && askedKey && askedInitial.current !== askedKey) {
+      askedInitial.current = askedKey;
       void ask(initialQuestion, { via: 'context', quote: pageQuote });
     }
-  }, [ask, initialQuestion, pageQuote]);
+  }, [ask, askedKey, initialQuestion, pageQuote]);
 
   // While a question runs, follow it to the end; when its answer lands, bring
   // the question to the top so the answer reads from its headline down.
@@ -459,17 +574,34 @@ export function AssistantScreen({
     }
   }, [last?.id, last?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = (question: string, via: 'typed' | 'suggestion' | 'followup' | 'context') => {
-    if (busy || !question.trim()) return;
+  /** Asks a question; false when it cannot be asked now (one is still running). */
+  const submit = useCallback(
+    (question: string, via: 'typed' | 'suggestion' | 'followup' | 'context'): boolean => {
+      if (busy || !question.trim()) return false;
+      void triggerHaptic('selection');
+      Keyboard.dismiss();
+      setShowCredits(false);
+      void ask(question.slice(0, MAX_QUESTION), {
+        via,
+        quote: via === 'context' ? pageQuote : undefined,
+      });
+      return true;
+    },
+    [ask, busy, pageQuote],
+  );
+  const onRetry = useCallback(
+    (turnId: string) => {
+      if (busy) return;
+      void triggerHaptic('selection');
+      retry(turnId);
+    },
+    [busy, retry],
+  );
+  const newChat = useCallback(() => {
     void triggerHaptic('selection');
-    Keyboard.dismiss();
-    setDraft('');
     setShowCredits(false);
-    void ask(question.slice(0, MAX_QUESTION), {
-      via,
-      quote: via === 'context' ? pageQuote : undefined,
-    });
-  };
+    reset();
+  }, [reset]);
 
   const actions = useMemo(
     () => ({
@@ -503,7 +635,6 @@ export function AssistantScreen({
   const inputPad = useAnimatedStyle(() => ({
     paddingBottom: Math.max(restPad, -keyboard.height.value + 10),
   }));
-  const canSend = draft.trim().length > 0 && !busy;
 
   return (
     <SettingsPageLayout>
@@ -516,10 +647,7 @@ export function AssistantScreen({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={I18n.t('assistant.new_chat')}
-              onPress={() => {
-                void triggerHaptic('selection');
-                reset();
-              }}
+              onPress={newChat}
               hitSlop={8}
               className="h-9 w-9 items-center justify-center rounded-full bg-card"
             >
@@ -536,12 +664,15 @@ export function AssistantScreen({
         keyboardDismissMode="on-drag"
       >
         {turns.length === 0 ? (
-          <StartState
-            userName={userName}
-            suggestions={suggestions}
-            pageSuggestions={pageSuggestions}
-            onAsk={(question, via) => submit(question, via)}
-          />
+          // Opened with a question: no start screen flashing before it shows.
+          askedKey && askedInitial.current !== askedKey ? null : (
+            <StartState
+              userName={userName}
+              suggestions={suggestions}
+              pageSuggestions={pageSuggestions}
+              onAsk={(question, via) => submit(question, via)}
+            />
+          )
         ) : (
           turns.map((turn, index) => (
             <View
@@ -556,12 +687,9 @@ export function AssistantScreen({
                 symbol={settings.currencySymbol}
                 credits={credits}
                 actions={actions}
-                onAsk={(question) => submit(question, 'followup')}
-                onRetry={() => {
-                  if (busy) return;
-                  void triggerHaptic('selection');
-                  retry(turn.id);
-                }}
+                onAsk={submit}
+                onRetry={onRetry}
+                onNewChat={newChat}
                 onUpgrade={onUpgrade}
               />
             </View>
@@ -570,47 +698,12 @@ export function AssistantScreen({
       </ScrollView>
       <Animated.View className="px-4 pt-2" style={inputPad}>
         {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
-        {/* The question, then a row under it: credits left, send. */}
-        <View
-          className="rounded-[24px] border bg-card px-2.5 pb-2 pt-1.5"
-          style={{ borderColor: withColorAlpha(colors.border, 0.7) }}
-        >
-          <TextInput
-            {...REPLAY_PRIVATE}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={I18n.t('assistant.placeholder')}
-            placeholderTextColor={colors.textMuted}
-            multiline
-            maxLength={MAX_QUESTION}
-            submitBehavior="submit"
-            returnKeyType="send"
-            onSubmitEditing={() => submit(draft, 'typed')}
-            style={{
-              maxHeight: 110,
-              paddingVertical: 6,
-              paddingHorizontal: 6,
-              fontFamily: FONT.regular,
-              fontSize: 16,
-              color: colors.text,
-            }}
-          />
-          <View className="flex-row items-center justify-between pl-1 pt-1">
-            <CreditsPill credits={credits} onPress={() => setShowCredits((open) => !open)} />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={I18n.t('assistant.send')}
-              disabled={!canSend}
-              onPress={() => submit(draft, 'typed')}
-              className="h-8 w-8 items-center justify-center rounded-full"
-              style={{
-                backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
-              }}
-            >
-              <ArrowUp size={17} color={colors.background} />
-            </Pressable>
-          </View>
-        </View>
+        <Composer
+          busy={busy}
+          credits={credits}
+          onSend={(question) => submit(question, 'typed')}
+          onToggleCredits={() => setShowCredits((open) => !open)}
+        />
       </Animated.View>
     </SettingsPageLayout>
   );

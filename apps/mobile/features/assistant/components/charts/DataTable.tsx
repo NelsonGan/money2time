@@ -8,7 +8,7 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import type { Dataset } from '../../engine/types';
 import { formatCell } from '../format';
 
-/** Column names read in the app's language where there is a word for them. */
+/** Formats drawn right-aligned, as numbers. */
 const NUMERIC = new Set(['money', 'signed_money', 'hours', 'count', 'percent']);
 
 /** Any result as a compact table, the columns the model picked (or the dataset's own). */

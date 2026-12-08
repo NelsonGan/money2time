@@ -118,6 +118,19 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  // Another user or ledger (the screen stays mounted under pushed pages): its
+  // chat is not this one. The old chat was kept under its own key above.
+  const keyRef = useRef(key);
+  useEffect(() => {
+    if (keyRef.current === key) return;
+    keyRef.current = key;
+    abortRef.current?.abort();
+    busyRef.current = false;
+    conversationRef.current = null;
+    contextSentRef.current = false;
+    setTurns([]);
+  }, [key]);
+
   const update = (id: string, patch: Partial<AssistantTurn>) =>
     setTurns((list) => list.map((turn) => (turn.id === id ? { ...turn, ...patch } : turn)));
 
@@ -164,7 +177,7 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
         void trackEvent(AnalyticsEvents.ASSISTANT_QUESTION_ANSWERED, {
           source: screen?.source ?? 'direct',
           via: options.via,
-          turn: turns.length + 1,
+          turn: turnsRef.current.findIndex((turn) => turn.id === id) + 1,
           steps: result.steps,
           tool_calls: result.toolCalls.length,
           tool_errors: result.toolCalls.filter((call) => !call.ok).length,
@@ -191,11 +204,14 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
           });
         }
       } finally {
-        if (abortRef.current === controller) abortRef.current = null;
-        busyRef.current = false;
+        // A question dropped by New chat settles after the next one started: leave that one be.
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          busyRef.current = false;
+        }
       }
     },
-    [conversation, getData, groupNames, screen, turns.length, userName],
+    [conversation, getData, groupNames, screen, userName],
   );
 
   /** Asks a failed question again under its id, so it costs no second credit. */
@@ -212,6 +228,8 @@ export function useAssistantChat(screen: AssistantScreenContext | null) {
   /** Starts over: a new conversation, the context sent again. */
   const reset = useCallback(() => {
     abortRef.current?.abort();
+    // The aborted question settles later; a question asked now must not wait for it.
+    busyRef.current = false;
     forgetAssistantChat();
     conversationRef.current = null;
     contextSentRef.current = false;

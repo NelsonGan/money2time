@@ -185,3 +185,41 @@ export function resolveChart(spec: ChartSpec, dataset: Dataset): ChartType {
   if (spec.type === 'donut' && dataset.rows.length > 8) return 'bar';
   return DRAWS[spec.type].includes(dataset.kind) ? spec.type : 'table';
 }
+
+function close(a: number, b: number): boolean {
+  return Math.abs(a - b) <= Math.max(0.5, Math.abs(b) * 0.005);
+}
+
+/** Every number in this chat's tool results (rows and totals). */
+export function datasetNumbers(datasets: Iterable<Dataset>): number[] {
+  const numbers: number[] = [];
+  for (const dataset of datasets) {
+    for (const row of dataset.rows) {
+      for (const cell of Object.values(row)) if (typeof cell === 'number') numbers.push(cell);
+    }
+    for (const cell of Object.values(dataset.meta))
+      if (typeof cell === 'number') numbers.push(cell);
+  }
+  return numbers;
+}
+
+/**
+ * A stat tile only when its figure comes from a tool result (rounded as the
+ * answer writes it), so a figure the model worked out itself is never drawn.
+ * A percentage is matched as the fraction the tools return (0.31) or as
+ * written (31), and comes back as a fraction. A change that is not found is
+ * left off; the tile stays.
+ */
+export function groundStat(item: StatItem, numbers: readonly number[]): StatItem | null {
+  const found = (value: number) => numbers.some((n) => close(value, n) || close(-value, n));
+  // 0.31 or 31 for 31%; a large one is more likely written in percent, so try that first.
+  const fraction = (value: number) =>
+    (Math.abs(value) > 1.5 ? [value / 100, value] : [value, value / 100]).find((candidate) =>
+      numbers.some((n) => Math.abs(Math.abs(n) - Math.abs(candidate)) <= 0.005),
+    ) ?? null;
+  const value =
+    item.unit === 'percent' ? fraction(item.value) : found(item.value) ? item.value : null;
+  if (value === null) return null;
+  const change = item.change == null ? null : fraction(item.change);
+  return { ...item, value, change };
+}
