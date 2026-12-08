@@ -90,7 +90,10 @@ async function pickPhotos(
           orderedSelection: true,
         }),
   );
-  const assets = result.canceled ? [] : (result.assets ?? []).slice(0, room);
+  const picked = result.canceled ? [] : (result.assets ?? []);
+  // A picker that ignores the limit: the extra photos' copies go at once.
+  picked.slice(room).forEach((extra) => discardCacheFile(extra.uri));
+  const assets = picked.slice(0, room);
   if (!assets.length) return { status: 'cancelled' };
   const attachments: ChatAttachment[] = [];
   for (const asset of assets) {

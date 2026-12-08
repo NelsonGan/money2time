@@ -96,6 +96,22 @@ describe('pickAttachments temporary copies', () => {
     expect(files.has(attachment.uri)).toBe(true);
   });
 
+  it('deletes the copies of photos picked past the free slots', async () => {
+    const kept = `${CACHE}ImagePicker/one.jpg`;
+    const extra = `${CACHE}ImagePicker/two.jpg`;
+    files.set(kept, new Uint8Array(5000));
+    files.set(extra, new Uint8Array(5000));
+    libraryAssets.push(
+      { uri: kept, width: 400, height: 300, fileName: 'one.jpg' },
+      { uri: extra, width: 400, height: 300, fileName: 'two.jpg' },
+    );
+
+    const result = await pickAttachments('library', 1);
+
+    expect(result.status === 'picked' ? result.attachments : []).toHaveLength(1);
+    expect(files.has(extra)).toBe(false);
+  });
+
   it('never deletes a file outside the cache', async () => {
     const original = 'file:///photos/library/b.jpg';
     files.set(original, new Uint8Array(5000));

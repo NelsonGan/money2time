@@ -80,7 +80,6 @@ import {
   contextSuggestions,
   startSuggestions,
   type Suggestion,
-  withoutRepeats,
 } from '../lib/suggestions';
 
 export interface AssistantScreenProps {
@@ -304,7 +303,6 @@ function StartState({
   onAsk: (question: string, via: 'suggestion' | 'context') => void;
 }) {
   const firstName = userName?.split(/\s+/)[0] ?? null;
-  const general = withoutRepeats(suggestions, pageSuggestions);
   return (
     <Animated.View entering={FadeIn.duration(220)} className="gap-5 px-5 pb-6">
       <View className="items-center gap-1 pt-1">
@@ -326,13 +324,13 @@ function StartState({
           />
         </View>
       ) : null}
-      {general.length ? (
+      {suggestions.length ? (
         <View className="gap-2">
           <Text variant="label" tone="muted" className="px-1">
             {I18n.t('assistant.try_asking')}
           </Text>
           <QuestionList
-            suggestions={general}
+            suggestions={suggestions}
             onPress={(question) => onAsk(question, 'suggestion')}
           />
         </View>
@@ -519,11 +517,29 @@ function Composer({
   const [picking, setPicking] = useState(false);
   const [focused, setFocused] = useState(false);
   const [locked, setLocked] = useState<LockedPdf | null>(null);
+  // Files still in the box (or a locked PDF waiting for its password) when the
+  // box goes away: their temporary copies go with it.
+  const leftovers = useRef<{ attachments: ChatAttachment[]; locked: LockedPdf | null }>({
+    attachments: [],
+    locked: null,
+  });
+  useEffect(() => {
+    leftovers.current = { attachments, locked };
+  }, [attachments, locked]);
+  useEffect(
+    () => () => {
+      leftovers.current.attachments.forEach(discardAttachment);
+      if (leftovers.current.locked) discardCacheFile(leftovers.current.locked.uri);
+    },
+    [],
+  );
   const expanded = focused || draft.length > 0 || attachments.length > 0;
   const canSend = (draft.trim().length > 0 || attachments.length > 0) && !busy && !picking;
   const send = () => {
     if (!canSend) return;
     if (onSend(draft, attachments)) {
+      // Sent: the chat keeps these now, so leaving must not delete them.
+      leftovers.current = { attachments: [], locked: leftovers.current.locked };
       setDraft('');
       setAttachments([]);
     }
@@ -531,11 +547,13 @@ function Composer({
   const room = MAX_ATTACHMENTS - attachments.length;
   /** Adds picked files, unless they would take the question over its size. */
   const add = (files: ChatAttachment[]) => {
-    const next = [...attachments, ...files].slice(0, MAX_ATTACHMENTS);
+    const all = [...attachments, ...files];
+    const next = all.slice(0, MAX_ATTACHMENTS);
     if (next.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) {
       files.forEach(discardAttachment);
       showAttachmentProblem('total');
     } else {
+      all.slice(MAX_ATTACHMENTS).forEach(discardAttachment);
       setAttachments(next);
     }
   };
@@ -766,8 +784,12 @@ export function AssistantScreen({
     [contextLine, context?.detail],
   );
 
-  const suggestions = useMemo(() => startSuggestions(getData()), [getData]);
   const pageSuggestions = useMemo(() => contextSuggestions(context), [context]);
+  // General questions the page does not already offer.
+  const suggestions = useMemo(
+    () => startSuggestions(getData(), pageSuggestions),
+    [getData, pageSuggestions],
+  );
 
   useEffect(() => {
     void trackEvent(AnalyticsEvents.ASSISTANT_OPENED, { source: context?.source ?? 'direct' });
