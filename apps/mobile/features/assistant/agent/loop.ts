@@ -19,9 +19,9 @@ import {
 const MAX_STEPS = 12;
 /**
  * History: once this many questions (or characters) pile up, the conversation
- * sent to the model drops all but the last KEEP_QUESTIONS earlier ones in one
- * cut. Cutting in jumps, not one question at a time, keeps the start of the
- * conversation the same from question to question, so it reads from the cache.
+ * drops all but the last KEEP_QUESTIONS earlier ones in one cut. Cutting in
+ * jumps, not one question at a time, keeps the start of the conversation the
+ * same from question to question, so it reads from the cache.
  */
 const HISTORY_QUESTIONS = 6;
 const HISTORY_CHARS = 60_000;
@@ -54,13 +54,12 @@ export type ProgressEvent = { kind: 'tools'; names: string[] };
 export class AssistantConversation {
   readonly id: string;
   readonly datasets = new Map<string, Dataset>();
+  /** The conversation the model sees; only ever added to, except by a cut. */
   private messages: ConversationMessage[] = [];
   /** Index in `messages` where each question starts. */
   private starts: number[] = [];
-  /** Index in `messages` where the history sent to the model starts. */
-  private base = 0;
-  /** The latest context block, put back in front when the history is cut. */
-  private context: { text: string; at: number } | null = null;
+  /** The context block for the next question, when a cut kept no question. */
+  private carried: string | undefined;
   private refCount = 0;
 
   constructor(
@@ -97,11 +96,12 @@ export class AssistantConversation {
     } = {},
   ): Promise<QuestionResult> {
     const questionId = options.questionId ?? randomId();
+    this.cutHistory();
+    const context = options.context ?? this.carried;
     const content: { type: 'text'; text: string }[] = [];
-    if (options.context) content.push({ type: 'text', text: options.context });
+    if (context) content.push({ type: 'text', text: context });
     content.push({ type: 'text', text: question });
     const start = this.messages.length;
-    this.moveBase();
     const messages: ConversationMessage[] = [...this.messages, { role: 'user', content }];
     const toolCalls: ToolCallRecord[] = [];
     let credits: CreditsState | undefined;
@@ -112,7 +112,7 @@ export class AssistantConversation {
           conversationId: this.id,
           questionId,
           step,
-          messages: this.trimmed(messages),
+          messages,
           toolset: ASSISTANT_TOOLSET_VERSION,
           capabilities: ASSISTANT_CAPABILITIES,
         },
@@ -122,7 +122,7 @@ export class AssistantConversation {
       messages.push({ role: 'assistant', content: response.content });
       const uses = response.content.filter((block) => block.type === 'tool_use');
       if (response.stopReason !== 'tool_use' || uses.length === 0) {
-        this.commit(messages, start, options.context);
+        this.commit(messages, start);
         const text = response.content
           .filter((block) => block.type === 'text')
           .map((block) => block.text)
@@ -155,41 +155,64 @@ export class AssistantConversation {
       });
       messages.push({ role: 'user', content: results });
     }
-    this.commit(messages, start, options.context);
+    this.commit(messages, start);
     return { text: '', toolCalls, steps: MAX_STEPS, credits };
   }
 
-  private commit(messages: ConversationMessage[], start: number, context?: string) {
+  private commit(messages: ConversationMessage[], start: number) {
     // Kept as sent, reasoning included: changing earlier messages would make
     // the next question miss the cache from that point on.
     this.messages = messages;
-    if (context) this.context = { text: context, at: start };
     this.starts.push(start);
-  }
-
-  /** Cuts the history once it is long (see HISTORY_QUESTIONS), never between steps. */
-  private moveBase() {
-    const kept = this.starts.filter((start) => start >= this.base);
-    const chars = JSON.stringify(this.messages.slice(this.base)).length;
-    if (kept.length < HISTORY_QUESTIONS && chars < HISTORY_CHARS) return;
-    this.base =
-      kept.length > KEEP_QUESTIONS ? kept[kept.length - KEEP_QUESTIONS] : this.messages.length;
+    this.carried = undefined;
   }
 
   /**
-   * The conversation sent to the model: everything since the last cut, with
-   * the latest context block in front when the cut dropped it (it holds the
-   * dates and names the model needs).
+   * Cuts the history once it is long (see HISTORY_QUESTIONS), before a
+   * question and never between its steps. The first question kept gets the
+   * latest context block in front if it had none (it holds the dates and names
+   * the model needs); if the cut kept no question, the next question carries it.
+   *
+   * The kept turns lose Claude's reasoning: a reasoning block is valid only
+   * while everything sent before it is unchanged, which the cut breaks, and
+   * Claude drops (or refuses) one sent after a changed start.
    */
-  private trimmed(messages: ConversationMessage[]): ConversationMessage[] {
-    if (this.base === 0) return messages;
-    const rest = messages.slice(this.base);
-    const first = rest[0];
-    if (!this.context || this.context.at >= this.base || first?.role !== 'user') return rest;
-    if (first.content.length > 1) return rest; // it brings its own context
-    return [
-      { role: 'user', content: [{ type: 'text', text: this.context.text }, ...first.content] },
-      ...rest.slice(1),
-    ];
+  private cutHistory() {
+    const long =
+      this.starts.length >= HISTORY_QUESTIONS ||
+      JSON.stringify(this.messages).length >= HISTORY_CHARS;
+    if (!long) return;
+    const from =
+      this.starts.length > KEEP_QUESTIONS
+        ? this.starts[this.starts.length - KEEP_QUESTIONS]
+        : this.messages.length;
+    const context = this.contextBefore(from);
+    const kept = this.messages.slice(from).map(withoutReasoning);
+    this.starts = this.starts.filter((start) => start >= from).map((start) => start - from);
+    this.messages = kept;
+    const first = kept[0];
+    if (!first) this.carried = context;
+    else if (context && first.role === 'user' && first.content.length === 1) {
+      kept[0] = { role: 'user', content: [{ type: 'text', text: context }, ...first.content] };
+    }
   }
+
+  /** The context block of the latest question before `index` that had one. */
+  private contextBefore(index: number): string | undefined {
+    for (const start of this.starts.filter((at) => at < index).reverse()) {
+      const message = this.messages[start];
+      // A question is [context, question] or [question].
+      if (message?.role === 'user' && message.content.length > 1) {
+        const block = message.content[0];
+        if (block.type === 'text') return block.text;
+      }
+    }
+    return undefined;
+  }
+}
+
+function withoutReasoning(message: ConversationMessage): ConversationMessage {
+  return message.role === 'assistant'
+    ? { role: 'assistant', content: message.content.filter((block) => block.type !== 'reasoning') }
+    : message;
 }

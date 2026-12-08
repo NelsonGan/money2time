@@ -81,6 +81,17 @@ describe('assistant tools', () => {
     }
   });
 
+  it('names the budget spending outside the lines, groups included', () => {
+    const november = run('get_budgets', { date: '2026-11' });
+    const outside = november.rows.filter((row) => row.line !== 'budget');
+    expect(outside.map((row) => row.label)).toContain('Bali Trip');
+    const named = outside.reduce((sum, row) => sum + Number(row.spent), 0);
+    expect(named).toBeCloseTo(
+      Number(november.meta.unbudgeted_spent) + Number(november.meta.group_spent),
+      1,
+    );
+  });
+
   it('keeps net worth whole when only some account types are listed', () => {
     const all = run('get_accounts');
     const cards = run('get_accounts', { types: ['credit'] });
@@ -204,6 +215,23 @@ describe('AssistantConversation', () => {
     expect(first.content[0]).toEqual({ type: 'text', text: '<context>x</context>' });
     expect(JSON.stringify(last)).not.toContain('Q1"');
     expect(JSON.stringify(last)).toContain('Q5');
+  });
+
+  it('drops the reasoning a cut would invalidate, then only adds to the history', async () => {
+    const { requests, chat } = scripted();
+    await chat.ask('Q1', { context: '<context>x</context>' });
+    for (let i = 2; i <= 7; i++) await chat.ask(`Q${i}`);
+    const cutAt = requests.findIndex((request) =>
+      JSON.stringify(request.messages).includes('"Q7"'),
+    );
+    const kept = requests[cutAt].messages.slice(0, -1);
+    expect(JSON.stringify(kept)).not.toContain('reasoning');
+    // Reasoning from the question asked after the cut is kept and resent.
+    expect(JSON.stringify(requests.at(-1)!.messages.at(-2))).toContain('reasoning');
+    await chat.ask('Q8');
+    const before = requests[requests.length - 3].messages;
+    const after = requests.at(-2)!.messages;
+    expect(after.slice(0, before.length)).toEqual(before);
   });
 
   it('keeps the question id it is given, for a free retry', async () => {

@@ -799,18 +799,45 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
       spent: money(line.spent),
       left: money(line.remaining),
       used: ratio(line.spent, line.budgeted),
+      line: 'budget',
     };
   });
   rows.sort((x, y) => Number(y.used ?? 0) - Number(x.used ?? 0));
-  if (summary.unbudgetedSpent > 0) {
+  // Spending outside the lines, named, so an answer can say where it went:
+  // categories with no line (counted in the total only when the budget says
+  // so) and groups (always counted, never in a category line).
+  for (const line of summary.unbudgeted) {
+    const category = line.categoryId ? byId.get(line.categoryId) : undefined;
     rows.push({
-      _key: 'unbudgeted',
-      label: 'Not budgeted',
+      _key: `unbudgeted:${line.categoryId ?? ''}`,
+      _icon: category?.icon ?? null,
+      label: category?.name ?? 'Uncategorized',
       budget: null,
-      spent: money(summary.unbudgetedSpent),
+      spent: money(line.spent),
       left: null,
       used: null,
+      line: 'not budgeted',
     });
+  }
+  if (summary.albums.length) {
+    const wanted = new Set(summary.albums.map((album) => album.albumId));
+    const albumNames = new Map<string, string>();
+    for (const tx of data.transactions) {
+      const album = data.albumOf?.(tx.id);
+      if (album && wanted.has(album.id)) albumNames.set(album.id, album.name);
+      if (albumNames.size === wanted.size) break;
+    }
+    for (const album of summary.albums) {
+      rows.push({
+        _key: `group:${album.albumId}`,
+        label: albumNames.get(album.albumId) ?? 'Group',
+        budget: null,
+        spent: money(album.spent),
+        left: null,
+        used: null,
+        line: 'group',
+      });
+    }
   }
   const totalDays = daysBetween(range.start, range.end) + 1;
   const ongoing = data.today >= range.start && data.today <= range.end;
@@ -833,9 +860,12 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
     days_total: totalDays,
     time_used: ratio(elapsed, totalDays),
     counts_unbudgeted: summary.countUnbudgeted,
+    unbudgeted_spent: money(summary.unbudgetedSpent),
+    group_spent: money(summary.albumSpent),
   };
+  // No straight-line projection: rent paid on the 1st would make it several
+  // times the real month. Used against time_used says the pace instead.
   if (ongoing && elapsed > 0) {
-    meta.projected_spend = money((summary.totalSpent / elapsed) * totalDays);
     meta.safe_per_day = money(Math.max(0, summary.remaining) / (totalDays - elapsed + 1));
   }
   if (budget.currency && budget.currency !== data.currency) meta.currency = budget.currency;

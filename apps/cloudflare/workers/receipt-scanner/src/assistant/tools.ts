@@ -130,7 +130,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   {
     name: 'get_budgets',
     description:
-      'The budget covering a date: total, spent, left, how much of the period has passed (time_used) and, for a running period, the projected spend and a safe amount per day for the rest; plus each category line\'s budget, spent and use.',
+      'The budget covering a date: total, spent, left, how much of the period has passed (time_used) and, for a running period, a safe amount per day for the rest; plus each category line\'s budget, spent and use, then the spending outside the lines by name: categories with no line ("not budgeted"; in spent only when counts_unbudgeted) and groups (always in spent).',
     input_schema: {
       type: 'object',
       properties: {

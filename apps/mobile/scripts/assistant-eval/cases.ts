@@ -46,6 +46,14 @@ export const EVAL_CASES: EvalCase[] = [
     expect: { tools: ['get_budgets'], charts: ['budget'] },
   },
   {
+    // November went over through spending outside the budget lines (a group
+    // trip, unbudgeted categories): the answer must name them from the result.
+    id: 'budget-over',
+    profile: MY,
+    turns: ['Why did I go over budget last month?'],
+    expect: { tools: ['get_budgets'] },
+  },
+  {
     id: 'biggest-year',
     profile: MY,
     turns: ['What were my biggest purchases this year?'],
