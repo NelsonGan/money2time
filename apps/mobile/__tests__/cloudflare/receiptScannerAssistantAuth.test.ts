@@ -74,6 +74,16 @@ function post(path: string, appUserId: string, token?: string, body: object = {}
   });
 }
 
+it("exports only functions from the Worker's main module, as workerd requires", () => {
+  // workerd reads every named export of the main module as an entrypoint and
+  // will not start on a constant; shared values live in other modules.
+  const main = require('../../../cloudflare/workers/receipt-scanner/src/index');
+  const others = Object.entries(main).filter(
+    ([name, value]) => name !== 'default' && name !== '__esModule' && typeof value !== 'function',
+  );
+  expect(others.map(([name]) => name)).toEqual([]);
+});
+
 const question = {
   conversationId: 'c1',
   questionId: 'question-1',

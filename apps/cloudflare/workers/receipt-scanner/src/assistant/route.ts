@@ -13,19 +13,8 @@
 // token (no need to turn sync on), and credits belong to that account, so
 // they follow it across phones and reinstalls.
 
-import {
-  anthropicBilledToCredits,
-  claudeBlockedIn,
-  type Env,
-  isAnthropicModel,
-  json,
-  log,
-  logError,
-  markAnthropicBilledToCredits,
-  OPENROUTER_URL,
-  requestCountry,
-  verifyAppUser,
-} from '../index';
+import { claudeBlockedIn, type Env, json, log, logError, requestCountry, verifyAppUser } from '../index';
+import { anthropicBilledToCredits, isAnthropicModel, markAnthropicBilledToCredits, OPENROUTER_URL } from '../openrouter';
 import { AiTrace, readSessionId } from '../posthog';
 import { getEntitlement } from '../revenuecat';
 import { claimStep, readCredits, releaseStep } from './credits';

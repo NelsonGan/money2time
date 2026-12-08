@@ -9,7 +9,7 @@
 // breakpoint at the end of the conversation, so each later step of a question
 // (and the next question) reads the conversation so far from the cache.
 
-import { ANTHROPIC_ONLY, SHARED_PROMPT_CACHE } from '../index';
+import { ANTHROPIC_ONLY, SHARED_PROMPT_CACHE } from '../openrouter';
 import type { OpenRouterUsage } from '../posthog';
 import type { AssistantToolDefinition } from './tools';
 
