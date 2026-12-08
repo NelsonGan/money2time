@@ -5063,7 +5063,6 @@ const id = {
     sign_in_title: 'Masuk untuk memakai Asisten',
     sign_in:
       'Pertanyaan Anda memakai kredit akun Anda, di ponsel mana pun. Cloud Sync boleh tetap mati.',
-    ask_next: 'Tanya berikutnya',
     ask_hint: 'Menanyakan pertanyaan ini ke asisten',
     placeholder: 'Tanya soal uangmu',
     send: 'Kirim',
@@ -5119,9 +5118,6 @@ const id = {
       new_chat: 'Pertanyaan halaman memulai obrolan baru',
       new_chat_info:
         'Pertanyaan dari halaman membuka obrolan baru. Obrolan sebelumnya tetap ada di Obrolan.',
-      ask_next: 'Tampilkan pertanyaan Tanya berikutnya',
-      ask_next_info:
-        'Saran pertanyaan berikutnya di atas kotak pertanyaan terbuka. Anda tetap bisa melipatnya di sana.',
       history: 'Simpan riwayat obrolan',
       history_info:
         'Obrolan disimpan di ponsel ini agar bisa dibuka lagi dari Obrolan. Tidak pernah dicadangkan atau disinkronkan.',
@@ -5155,6 +5151,26 @@ const id = {
       compare: 'Bagaimana bulan ini dibandingkan bulan lalu?',
       biggest: 'Apa saja pengeluaran terbesarku bulan ini?',
     },
+    attach: 'Lampirkan',
+    attach_title: 'Lampirkan foto atau PDF',
+    attach_remove: 'Hapus {{name}}',
+    attach_problem_title: 'File ini tidak bisa dilampirkan',
+    attach_locked_title: 'PDF ini terkunci',
+    pdf_password_message:
+      '“{{name}}” perlu kata sandi untuk dibuka. Masukkan untuk melampirkan PDF; kata sandi tetap di ponsel ini.',
+    pdf_password_placeholder: 'Kata sandi',
+    pdf_password_wrong: 'Kata sandi itu salah. Coba lagi.',
+    pdf_password_unlock: 'Buka kunci',
+    pdf_password_show: 'Tampilkan kata sandi',
+    pdf_password_hide: 'Sembunyikan kata sandi',
+    attach_too_large: 'PDF maksimal {{size}} MB. Pilih yang lebih kecil.',
+    attach_total_too_large:
+      'Total file dalam satu pesan maksimal {{size}} MB. Hapus salah satu atau pilih yang lebih kecil.',
+    attach_too_many_pages: 'PDF maksimal {{count}} halaman. Pilih yang lebih pendek.',
+    attach_limit: 'Kamu bisa melampirkan hingga {{count}} file per pesan.',
+    attach_unreadable: 'File ini tidak bisa dibaca. Coba PDF atau foto.',
+    attach_camera_denied: 'Izinkan akses kamera di Pengaturan untuk mengambil foto bagi asisten.',
+    attach_photos_denied: 'Izinkan akses galeri foto di Pengaturan untuk melampirkan foto.',
     context: {
       why_category: 'Bagaimana pengeluaranku untuk {{category}} berubah?',
       biggest_category: 'Apa saja pengeluaran terbesarku untuk {{category}}?',
@@ -5172,6 +5188,10 @@ const id = {
       income_trend: 'Apakah pemasukan saya naik atau turun?',
       owe: 'Berapa utang saya di kartu dan pinjaman?',
       albums_most: 'Album mana yang paling mahal?',
+      account_owe: 'Berapa utang saya di {{account}}?',
+      account_spent: 'Berapa yang kuhabiskan dari {{account}} di {{period}}?',
+      account_balance: 'Bagaimana saldo {{account}} berubah?',
+      account_biggest: 'Apa saja pembayaran terbesarku dengan {{account}}?',
     },
   },
 };

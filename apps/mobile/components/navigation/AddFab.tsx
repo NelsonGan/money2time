@@ -30,8 +30,15 @@ interface AddFabButtonProps {
 export const ADD_FAB_SIZE = 60;
 /** The flat + sits inside a primary disc, which reads smaller than bare clay. */
 const FLAT_FAB_SIZE = 56;
-/** The + row's gap above the tab bar's clearance. */
-export const ADD_FAB_BOTTOM_GAP = 12;
+/**
+ * The floating row every main page has just above the tab bar's clearance:
+ * the Assistant button's height. The + sits on its centre line, so the two
+ * buttons line up across the screen and the Assistant button is at the same
+ * height on every page, with or without a + beside it.
+ */
+export const FLOATING_ROW_HEIGHT = 50;
+/** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */
+export const ADD_FAB_BOTTOM_GAP = (FLOATING_ROW_HEIGHT - ADD_FAB_SIZE) / 2;
 const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
 export const ADD_FAB_RIGHT_MARGIN = spacing.lg;
 const FAB_RIGHT_MARGIN = ADD_FAB_RIGHT_MARGIN;

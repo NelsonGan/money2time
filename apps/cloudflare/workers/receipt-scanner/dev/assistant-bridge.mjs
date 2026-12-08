@@ -87,7 +87,32 @@ function textOf(content) {
     .join('\n\n');
 }
 
-function startQuestion(session, { system, tools, question, model, effort }) {
+/**
+ * The question as Anthropic content blocks, when it carries photos or PDFs
+ * (which `claude -p` takes only as stream-json input); null for plain text.
+ */
+function richQuestion(content) {
+  if (!Array.isArray(content) || !content.some((block) => block.type === 'image' || block.type === 'document')) {
+    return null;
+  }
+  return content.flatMap((block) => {
+    if (block.type === 'image') {
+      return [{ type: 'image', source: { type: 'base64', media_type: block.media_type, data: block.data } }];
+    }
+    if (block.type === 'document') {
+      return [
+        {
+          type: 'document',
+          source: { type: 'base64', media_type: 'application/pdf', data: block.data },
+          ...(block.name ? { title: block.name } : {}),
+        },
+      ];
+    }
+    return block.type === 'text' && block.text ? [{ type: 'text', text: block.text }] : [];
+  });
+}
+
+function startQuestion(session, { system, tools, question, rich, model, effort }) {
   const dir = mkdtempSync(join(WORK, 'q-'));
   const toolsFile = join(dir, 'tools.json');
   writeFileSync(toolsFile, JSON.stringify(tools));
@@ -127,6 +152,7 @@ function startQuestion(session, { system, tools, question, model, effort }) {
     'stream-json',
     '--verbose',
   ];
+  if (rich) args.push('--input-format', 'stream-json');
   // Production thinks at ASSISTANT_REASONING's effort (low); the Worker passes
   // it on. Without one, thinking is asked off (the CLI may still think a little).
   const thinking = effort && effort !== 'off';
@@ -139,7 +165,9 @@ function startQuestion(session, { system, tools, question, model, effort }) {
   const proc = spawn('claude', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'], env });
   session.proc = proc;
   session.usage = [];
-  proc.stdin.end(question);
+  proc.stdin.end(
+    rich ? `${JSON.stringify({ type: 'user', message: { role: 'user', content: rich } })}\n` : question,
+  );
   let buffer = '';
   let stderr = '';
   let result = null;
@@ -267,7 +295,14 @@ async function handleStep(body) {
     session.blocks.clear();
     // A new question: the latest user message, which carries the context the
     // first time. Earlier turns live in the resumed Claude session.
-    startQuestion(session, { system, tools, question: textOf(last.content), model, effort });
+    startQuestion(session, {
+      system,
+      tools,
+      question: textOf(last.content),
+      rich: richQuestion(last.content),
+      model,
+      effort,
+    });
   }
   const event = await nextEvent(session);
   const usage = stepUsage(session);

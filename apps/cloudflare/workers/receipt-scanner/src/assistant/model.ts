@@ -16,6 +16,10 @@ import type { AssistantToolDefinition } from './tools';
 export type TextBlock = { type: 'text'; text: string };
 export type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: Record<string, unknown> };
 export type ToolResultBlock = { type: 'tool_result'; tool_use_id: string; content: string; is_error?: boolean };
+/** A photo attached to a question (the app sends JPEGs it has shrunk). */
+export type ImageBlock = { type: 'image'; media_type: string; data: string };
+/** A PDF attached to a question. */
+export type DocumentBlock = { type: 'document'; media_type: 'application/pdf'; data: string; name?: string };
 /**
  * Claude's reasoning for a step, as OpenRouter returns it (signed or
  * encrypted). The app keeps it and sends it back with the step's tool
@@ -25,8 +29,22 @@ export type ToolResultBlock = { type: 'tool_result'; tool_use_id: string; conten
 export type ReasoningBlock = { type: 'reasoning'; details: unknown[]; source?: 'anthropic' | 'other' };
 export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;
 export type ConversationMessage =
-  | { role: 'user'; content: (TextBlock | ToolResultBlock)[] }
+  | { role: 'user'; content: (TextBlock | ToolResultBlock | ImageBlock | DocumentBlock)[] }
   | { role: 'assistant'; content: AssistantBlock[] };
+
+/** Whether any question in the conversation carries a photo or a PDF. */
+export function hasAttachments(messages: ConversationMessage[]): { images: boolean; documents: boolean } {
+  let images = false;
+  let documents = false;
+  for (const message of messages) {
+    if (message.role !== 'user') continue;
+    for (const block of message.content) {
+      if (block.type === 'image') images = true;
+      else if (block.type === 'document') documents = true;
+    }
+  }
+  return { images, documents };
+}
 
 export interface StepResult {
   content: AssistantBlock[];
@@ -64,6 +82,8 @@ export function chatRequest(options: {
     },
     ...toChatMessages(options.messages, options.anthropic),
   ];
+  // Claude reads a PDF itself; another model gets OpenRouter's text of it.
+  const pdfText = !options.anthropic && hasAttachments(options.messages).documents;
   return {
     model: options.model,
     ...(options.anthropic
@@ -73,6 +93,7 @@ export function chatRequest(options: {
     max_tokens: options.maxTokens,
     reasoning: options.reasoning === 'off' ? { enabled: false } : { effort: options.reasoning },
     usage: { include: true },
+    ...(pdfText ? { plugins: [{ id: 'file-parser', pdf: { engine: 'pdf-text' } }] } : {}),
     parallel_tool_calls: true,
     tools: options.tools.map((tool) => ({
       type: 'function',
@@ -115,15 +136,23 @@ export function toChatMessages(messages: ConversationMessage[], withReasoning = 
       });
       continue;
     }
-    const texts: Record<string, unknown>[] = [];
+    // In the order sent: [context, ...files, question].
+    const parts: Record<string, unknown>[] = [];
     for (const block of message.content) {
       if (block.type === 'tool_result') {
         out.push({ role: 'tool', tool_call_id: block.tool_use_id, content: block.content || '(empty)' });
+      } else if (block.type === 'image') {
+        parts.push({ type: 'image_url', image_url: { url: `data:${block.media_type};base64,${block.data}` } });
+      } else if (block.type === 'document') {
+        parts.push({
+          type: 'file',
+          file: { filename: block.name || 'document.pdf', file_data: `data:application/pdf;base64,${block.data}` },
+        });
       } else if (block.text) {
-        texts.push({ type: 'text', text: block.text });
+        parts.push({ type: 'text', text: block.text });
       }
     }
-    if (texts.length) out.push({ role: 'user', content: texts });
+    if (parts.length) out.push({ role: 'user', content: parts });
   }
   return out;
 }

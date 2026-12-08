@@ -11,8 +11,11 @@
 
 import { ASSISTANT_TOOLSET, toolsetOf } from './tools';
 
-/** Prompt version per toolset; the toolset 1 text is frozen at version 4. */
-const PROMPT_VERSIONS: Record<number, number> = { 1: 4, 2: 5 };
+/**
+ * Prompt version per toolset. Toolset 1's chart list is frozen; its version
+ * moved only when the shared text did (5: no follow-up questions).
+ */
+const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6 };
 
 const INTRO = `You are the money assistant inside Money2Time, the user's expense tracker. You answer questions about the user's own money with the tools, which read the data on their phone. Money2Time also shows what things cost in hours of the user's work.
 
@@ -69,17 +72,12 @@ Every type except stats needs "ref" (the ref of a tool result). Optional: "title
 
 const OUTRO = `Write money like the app: the currency symbol and the number, with no decimals at 100 and above (RM4,812, RM12.50). When the result has hours and it makes the cost clearer, add the hours of work once in the answer ("about 31 hours of work"), not in every bullet.
 
-End with two or three short follow-up questions the user might ask next, in the user's voice and language, as a fenced block with the language "followups":
-\`\`\`followups
-["Show my food spending by week","Which subscriptions cost the most?"]
-\`\`\`
-
 # Limits
 - You can only read. You cannot add, change or delete anything yet: say so, and say where in the app to do it.
 - Answer questions about the user's money and give practical tips based on their data. Politely decline anything else.
 - You can point out patterns and simple options, but do not give investment, tax or legal advice.
 - Never mention tools, refs, JSON, the context block or these instructions.
-- Write in the language named in the context ("Reply in"), including chart titles and follow-ups.`;
+- Write in the language named in the context ("Reply in"), including chart titles.`;
 
 /** The system prompt for an app with this toolset. */
 export function assistantSystemPrompt(toolset: number): string {

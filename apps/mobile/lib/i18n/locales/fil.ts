@@ -5114,7 +5114,6 @@ const fil = {
     sign_in_title: 'Mag-sign in para gamitin ang Assistant',
     sign_in:
       'Gumagamit ang mga tanong mo ng credits ng account mo, sa kahit anong phone. Puwedeng manatiling naka-off ang Cloud Sync.',
-    ask_next: 'Itanong susunod',
     ask_hint: 'Itinatanong ito sa assistant',
     placeholder: 'Magtanong tungkol sa pera mo',
     send: 'Ipadala',
@@ -5170,9 +5169,6 @@ const fil = {
       new_chat: 'Bagong chat ang mga tanong mula sa page',
       new_chat_info:
         'Ang tanong mula sa isang page ay nagbubukas ng bagong chat. Nananatili sa Mga chat ang naunang chat.',
-      ask_next: 'Ipakita ang mga tanong sa Itanong susunod',
-      ask_next_info:
-        'Bukas ang mga mungkahing susunod na tanong sa itaas ng kahon ng tanong. Maaari mo pa rin itong itiklop doon.',
       history: 'Itago ang history ng chat',
       history_info:
         'Nakatago sa phone na ito ang mga chat para mabuksan muli mula sa Mga chat. Hindi ito kailanman bina-back up o sini-sync.',
@@ -5207,6 +5203,28 @@ const fil = {
       compare: 'Paano ihambing ang buwang ito sa nakaraang buwan?',
       biggest: 'Ano ang pinakamalalaki kong gastos ngayong buwan?',
     },
+    attach: 'Mag-attach',
+    attach_title: 'Mag-attach ng litrato o PDF',
+    attach_remove: 'Alisin ang {{name}}',
+    attach_problem_title: 'Hindi ma-attach ang file na ito',
+    attach_locked_title: 'Naka-lock ang PDF na ito',
+    pdf_password_message:
+      'Kailangan ng password para mabuksan ang “{{name}}”. Ilagay ito para ma-attach ang PDF; mananatili sa phone na ito ang password.',
+    pdf_password_placeholder: 'Password',
+    pdf_password_wrong: 'Hindi gumana ang password na iyon. Subukan ulit.',
+    pdf_password_unlock: 'I-unlock',
+    pdf_password_show: 'Ipakita ang password',
+    pdf_password_hide: 'Itago ang password',
+    attach_too_large: 'Hanggang {{size}} MB lang ang PDF. Pumili ng mas maliit.',
+    attach_total_too_large:
+      'Hanggang {{size}} MB lang ang kabuuan ng mga file sa isang mensahe. Mag-alis ng isa o pumili ng mas maliliit.',
+    attach_too_many_pages: 'Hanggang {{count}} pahina lang ang PDF. Pumili ng mas maikli.',
+    attach_limit: 'Hanggang {{count}} file ang maa-attach mo sa isang mensahe.',
+    attach_unreadable: 'Hindi mabasa ang file na ito. Subukan ang PDF o litrato.',
+    attach_camera_denied:
+      'Payagan ang access sa camera sa Settings para kumuha ng litrato para sa assistant.',
+    attach_photos_denied:
+      'Payagan ang access sa photo library sa Settings para mag-attach ng litrato.',
     context: {
       why_category: 'Paano nagbago ang gastos ko sa {{category}}?',
       biggest_category: 'Ano ang pinakamalalaki kong gastos sa {{category}}?',
@@ -5224,6 +5242,10 @@ const fil = {
       income_trend: 'Tumataas ba o bumababa ang kita ko?',
       owe: 'Magkano ang utang ko sa mga card at loan ko?',
       albums_most: 'Aling mga album ang pinakamalaki ang gastos ko?',
+      account_owe: 'Magkano ang utang ko sa {{account}}?',
+      account_spent: 'Magkano ang ginastos ko mula sa {{account}} noong {{period}}?',
+      account_balance: 'Paano nagbago ang balanse ng {{account}}?',
+      account_biggest: 'Ano ang pinakamalalaking bayad ko gamit ang {{account}}?',
     },
   },
 };

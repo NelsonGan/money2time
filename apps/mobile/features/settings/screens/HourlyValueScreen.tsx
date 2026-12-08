@@ -40,8 +40,11 @@ type DisplayPeriod = 'hourly' | 'weekly' | 'monthly' | 'yearly';
 
 const WEEKS_PER_MONTH = 4.33;
 const WEEKS_PER_YEAR = 52;
-// The + sits where Home's does, so the Assistant button lines up with it.
+// Over the bar the + sits where Home's does, so the Assistant button lines up with it.
 const HOURLY_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ADD_FAB_BOTTOM_GAP;
+/** The +'s gap above the screen's bottom on the root-stack page (no bar there). */
+const ROOT_FAB_BOTTOM_GAP = 12;
+const ROOT_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ROOT_FAB_BOTTOM_GAP;
 
 /**
  * Weekly take-home is the same number whether derived from the true or base rate,
@@ -76,7 +79,8 @@ const PERIOD_NOW_LABEL_KEY: Record<DisplayPeriod, string> = {
 
 const HISTORY_LIST_CONTENT_STYLE = {
   paddingHorizontal: SETTINGS_HORIZONTAL_PADDING,
-  paddingBottom: HOURLY_LIST_BOTTOM_PADDING,
+  // The root-stack page's; in the tab shell useSettingsBottomNavInset replaces it.
+  paddingBottom: ROOT_LIST_BOTTOM_PADDING,
 } as const;
 
 const styles = StyleSheet.create({
@@ -273,7 +277,12 @@ export function HourlyValueScreen({
         pointerEvents="box-none"
         style={[
           styles.floatingAddButtonContainer,
-          { bottom: bottomNavContentInset + ADD_FAB_BOTTOM_GAP },
+          {
+            bottom:
+              bottomNavContentInset > 0
+                ? bottomNavContentInset + ADD_FAB_BOTTOM_GAP
+                : ROOT_FAB_BOTTOM_GAP,
+          },
         ]}
       >
         <AddIconButton

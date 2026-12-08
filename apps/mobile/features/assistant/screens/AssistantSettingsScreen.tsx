@@ -108,10 +108,7 @@ export function AssistantSettingsScreen({ onBack }: { onBack: () => void }) {
           <SettingsSection className="mt-6 gap-2" title={t('section_chat')} showAccent={false}>
             <SwitchCard
               prefs={prefs}
-              rows={[
-                { key: 'followupsOpen', label: t('ask_next'), info: t('ask_next_info') },
-                { key: 'keepHistory', label: t('history'), info: t('history_info') },
-              ]}
+              rows={[{ key: 'keepHistory', label: t('history'), info: t('history_info') }]}
             />
           </SettingsSection>
           <Pressable

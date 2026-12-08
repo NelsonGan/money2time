@@ -63,11 +63,10 @@ interface AssistantFabProps {
    */
   onHoldChange?: (held: boolean) => void;
   /**
-   * How much higher its row sits than on the other pages (on a +'s centre
-   * line). The saved height counts from the lower row, so a dragged button
-   * stays at the same height from page to page.
+   * On a page outside the tab shell (an account's page): it shows with the
+   * side rail too, which is not on screen there.
    */
-  raised?: number;
+  standalone?: boolean;
 }
 
 /**
@@ -82,12 +81,12 @@ interface AssistantFabProps {
  * pages and launches. Hidden when the person turned it off in Assistant
  * settings, and with the side rail, which has the Assistant as an item.
  */
-export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: AssistantFabProps) {
+export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: AssistantFabProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const prefs = useAssistantPrefs();
   const { navPlacement } = useDeviceLayout();
-  const visible = useAssistantFabEnabled() && navPlacement !== 'side';
+  const visible = useAssistantFabEnabled() && (standalone || navPlacement !== 'side');
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -105,7 +104,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
   const dragStart = useSharedValue(0);
   // How far the button has been dragged up from its place in the row, and the
   // most it can go (measured once the row is laid out).
-  const savedLift = Math.max(0, prefs.fabLift - raised);
+  const savedLift = Math.max(0, prefs.fabLift);
   const lift = useSharedValue(savedLift);
   const liftTarget = useSharedValue(savedLift);
   const liftStart = useSharedValue(0);
@@ -124,17 +123,12 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
     offset.value = animate ? withSpring(next, SPRING) : next;
   }, [offset, target, tuckDistance, tucked, visible]);
   // Dragged on another page (or before a restart): go to the same height.
-  // Moving to a page whose row sits higher or lower, it stays where it is on
-  // screen instead of springing there.
-  const lastRaised = useRef(raised);
   useEffect(() => {
-    const rowMoved = lastRaised.current !== raised;
-    lastRaised.current = raised;
     const next = Math.min(savedLift, maxLift.value);
     if (liftTarget.value === next) return;
     liftTarget.value = next;
-    lift.value = rowMoved ? next : withSpring(next, SPRING);
-  }, [lift, liftTarget, maxLift, raised, savedLift]);
+    lift.value = withSpring(next, SPRING);
+  }, [lift, liftTarget, maxLift, savedLift]);
   const measureMaxLift = useCallback(() => {
     slotRef.current?.measureInWindow((_x, y) => {
       if (!y) return;
@@ -150,10 +144,10 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
   useEffect(() => {
     const frame = requestAnimationFrame(measureMaxLift);
     return () => cancelAnimationFrame(frame);
-  }, [measureMaxLift, raised]);
+  }, [measureMaxLift]);
 
   const gesture = useMemo(() => {
-    const setLift = (value: number) => setAssistantPref('fabLift', value && value + raised);
+    const setLift = (value: number) => setAssistantPref('fabLift', value);
     const setTucked = (value: boolean) => {
       // Let go where it was: nothing changes, so no tick.
       if (getAssistantPrefs().fabTucked === value) return;
@@ -251,7 +245,6 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, raised = 0 }: Assis
     offset,
     onHoldChange,
     pressed,
-    raised,
     target,
     tuckDistance,
     tucked,

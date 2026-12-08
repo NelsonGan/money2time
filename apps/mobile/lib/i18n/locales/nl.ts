@@ -5084,7 +5084,6 @@ const nl = {
     sign_in_title: 'Log in om de Assistent te gebruiken',
     sign_in:
       'Je vragen gebruiken de credits van je account, op elke telefoon. Cloud Sync mag uit blijven.',
-    ask_next: 'Vraag verder',
     ask_hint: 'Stelt de assistent deze vraag',
     placeholder: 'Vraag iets over je geld',
     send: 'Verstuur',
@@ -5139,9 +5138,6 @@ const nl = {
         'Een kleine knop linksonder op elke hoofdpagina, of het laatste item in de zijbalk op de iPad. Opent vragen over wat de pagina toont.',
       new_chat: 'Vragen vanaf een pagina starten een nieuwe chat',
       new_chat_info: 'Een vraag vanaf een pagina opent een nieuwe chat. De vorige blijft in Chats.',
-      ask_next: 'Vragen bij ‘Hierna vragen’ tonen',
-      ask_next_info:
-        'Voorgestelde vervolgvragen boven het vraagveld staan open. Je kunt ze daar nog inklappen.',
       history: 'Chatgeschiedenis bewaren',
       history_info:
         'Chats blijven op deze telefoon zodat je ze via Chats opnieuw kunt openen. Ze worden nooit geback-upt of gesynchroniseerd.',
@@ -5176,6 +5172,28 @@ const nl = {
       compare: 'Hoe verhoudt deze maand zich tot vorige maand?',
       biggest: 'Wat waren mijn grootste uitgaven deze maand?',
     },
+    attach: 'Bijvoegen',
+    attach_title: 'Foto of pdf bijvoegen',
+    attach_remove: '{{name}} verwijderen',
+    attach_problem_title: 'Dit bestand kan niet worden bijgevoegd',
+    attach_locked_title: 'Deze pdf is beveiligd',
+    pdf_password_message:
+      '“{{name}}” heeft een wachtwoord nodig. Vul het in om de pdf toe te voegen; het wachtwoord blijft op deze telefoon.',
+    pdf_password_placeholder: 'Wachtwoord',
+    pdf_password_wrong: 'Dat wachtwoord werkte niet. Probeer het opnieuw.',
+    pdf_password_unlock: 'Ontgrendelen',
+    pdf_password_show: 'Wachtwoord tonen',
+    pdf_password_hide: 'Wachtwoord verbergen',
+    attach_too_large: 'Pdf’s mogen tot {{size}} MB zijn. Kies een kleinere.',
+    attach_total_too_large:
+      'De bestanden in één bericht mogen samen tot {{size}} MB zijn. Verwijder er een of kies kleinere.',
+    attach_too_many_pages: 'Pdf’s mogen tot {{count}} pagina’s hebben. Kies een kortere.',
+    attach_limit: 'Je kunt tot {{count}} bestanden per bericht bijvoegen.',
+    attach_unreadable: 'Dit bestand kon niet worden gelezen. Probeer een pdf of een foto.',
+    attach_camera_denied:
+      'Sta cameratoegang toe in Instellingen om een foto voor de assistent te maken.',
+    attach_photos_denied:
+      'Sta toegang tot de fotobibliotheek toe in Instellingen om een foto bij te voegen.',
     context: {
       why_category: 'Hoe zijn mijn uitgaven aan {{category}} veranderd?',
       biggest_category: 'Wat waren mijn grootste uitgaven aan {{category}}?',
@@ -5193,6 +5211,10 @@ const nl = {
       income_trend: 'Gaat mijn inkomen omhoog of omlaag?',
       owe: 'Hoeveel heb ik openstaan op mijn kaarten en leningen?',
       albums_most: 'Welke albums kosten me het meest?',
+      account_owe: 'Hoeveel sta ik rood op {{account}}?',
+      account_spent: 'Wat heb ik in {{period}} van {{account}} uitgegeven?',
+      account_balance: 'Hoe is het saldo van {{account}} veranderd?',
+      account_biggest: 'Wat waren mijn grootste betalingen met {{account}}?',
     },
   },
 };

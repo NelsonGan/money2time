@@ -18,7 +18,7 @@ import { anthropicBilledToCredits, isAnthropicModel, markAnthropicBilledToCredit
 import { AiTrace, readSessionId } from '../posthog';
 import { getEntitlement } from '../revenuecat';
 import { claimStep, readCredits, releaseStep } from './credits';
-import { chatRequest, type ConversationMessage, fromCompletion, type StepResult } from './model';
+import { chatRequest, type ConversationMessage, fromCompletion, hasAttachments, type StepResult } from './model';
 import { assistantPromptVersion, assistantSystemPrompt } from './prompt';
 import { toolsFor } from './tools';
 
@@ -27,6 +27,11 @@ export interface AssistantEnv {
   ASSISTANT_MODEL?: string;
   /** Tried when ASSISTANT_MODEL fails, and first where Claude is refused. */
   ASSISTANT_BACKUP_MODEL?: string;
+  /**
+   * The backup for a conversation with a photo or a PDF in it: one that reads
+   * images (default BACKUP_MODEL, the scans' backup, which does).
+   */
+  ASSISTANT_VISION_BACKUP_MODEL?: string;
   /** Model steps one question may take (default 6). The last one cannot call tools. */
   ASSISTANT_MAX_STEPS?: string;
   /**
@@ -43,6 +48,7 @@ export interface AssistantEnv {
 }
 
 const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
+const DEFAULT_VISION_BACKUP_MODEL = 'qwen/qwen3.7-flash';
 const STEP_TIMEOUT_MS = 40000;
 // Thinking at low effort takes up to ~1K of this; the answer needs ~400.
 const MAX_TOKENS = 3000;
@@ -52,6 +58,13 @@ const MAX_MESSAGES = 120;
 // steps up, so a modified client cannot use the route as a big prompt proxy.
 const MAX_BODY_CHARS = 150_000;
 const MAX_BLOCK_CHARS = 20_000;
+// Photos and PDFs come on top, as base64: at most a question's worth (the app
+// lets one question carry 10 MB of files and drops earlier files past that),
+// and at most six files in the whole conversation.
+const MAX_ATTACHMENT_CHARS = 14_200_000;
+const MAX_ATTACHMENTS = 6;
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+const BASE64_START = /^[A-Za-z0-9+/]{16}/;
 const QUESTION_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 interface StepBody {
@@ -63,6 +76,8 @@ interface StepBody {
   messages: ConversationMessage[];
   toolset: number;
   capabilities: string[];
+  /** Characters of base64 the photos and PDFs take up. */
+  attachmentChars: number;
 }
 
 function readBody(raw: unknown): StepBody | string {
@@ -76,6 +91,8 @@ function readBody(raw: unknown): StepBody | string {
   if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) {
     return 'invalid_messages';
   }
+  let attachmentChars = 0;
+  let attachments = 0;
   for (const message of body.messages as unknown[]) {
     if (!message || typeof message !== 'object') return 'invalid_messages';
     const { role, content } = message as { role?: unknown; content?: unknown };
@@ -83,6 +100,18 @@ function readBody(raw: unknown): StepBody | string {
     for (const block of content as Record<string, unknown>[]) {
       if (!block || typeof block !== 'object') return 'invalid_messages';
       const type = block.type;
+      if (role === 'user' && (type === 'image' || type === 'document')) {
+        const mediaOk =
+          type === 'image' ? IMAGE_TYPES.has(String(block.media_type)) : block.media_type === 'application/pdf';
+        if (!mediaOk || typeof block.data !== 'string' || !BASE64_START.test(block.data)) return 'invalid_messages';
+        if (block.name !== undefined && (typeof block.name !== 'string' || block.name.length > 200)) {
+          return 'invalid_messages';
+        }
+        attachmentChars += block.data.length;
+        attachments++;
+        if (attachmentChars > MAX_ATTACHMENT_CHARS || attachments > MAX_ATTACHMENTS) return 'too_long';
+        continue;
+      }
       const ok =
         role === 'user'
           ? (type === 'text' && typeof block.text === 'string') ||
@@ -111,6 +140,7 @@ function readBody(raw: unknown): StepBody | string {
     capabilities: Array.isArray(body.capabilities)
       ? body.capabilities.filter((c): c is string => typeof c === 'string')
       : ['read'],
+    attachmentChars,
   };
 }
 
@@ -127,18 +157,19 @@ async function signedInAccount(request: Request, env: Env): Promise<string | nul
   return env.CLOUD_SYNC_PRO.accountForSession(token);
 }
 
-async function readJson(request: Request): Promise<unknown> {
+async function readJson(request: Request, attachments = false): Promise<{ value: unknown; chars: number }> {
   // Refuse a large body before reading it (a JSON character is at least one byte).
-  if (Number(request.headers.get('content-length')) > MAX_BODY_CHARS * 4) throw new Error('too_long');
+  const extra = attachments ? MAX_ATTACHMENT_CHARS : 0;
+  if (Number(request.headers.get('content-length')) > MAX_BODY_CHARS * 4 + extra) throw new Error('too_long');
   const text = await request.text();
-  if (text.length > MAX_BODY_CHARS) throw new Error('too_long');
-  return JSON.parse(text);
+  if (text.length > MAX_BODY_CHARS + extra) throw new Error('too_long');
+  return { value: JSON.parse(text), chars: text.length };
 }
 
 export async function handleAssistantCredits(request: Request, env: Env): Promise<Response> {
   let raw: unknown;
   try {
-    raw = await readJson(request);
+    raw = (await readJson(request)).value;
   } catch {
     return json({ error: 'invalid_json' }, 400);
   }
@@ -164,16 +195,20 @@ export async function handleAssistantStep(
   const reqId = crypto.randomUUID();
   const startedAt = Date.now();
   let raw: unknown;
+  let chars: number;
   try {
-    raw = await readJson(request);
+    ({ value: raw, chars } = await readJson(request, true));
   } catch (error) {
     const tooLong = error instanceof Error && error.message === 'too_long';
     return json({ error: tooLong ? 'too_long' : 'invalid_json' }, tooLong ? 413 : 400);
   }
   const body = readBody(raw);
-  if (typeof body === 'string') {
-    logError('bad_request', { reqId, route: 'assistant', error: body });
-    return json({ error: body }, body === 'too_long' ? 413 : 400);
+  // Everything but the files is held to the usual limit.
+  const tooLong = typeof body !== 'string' && chars - body.attachmentChars > MAX_BODY_CHARS;
+  if (typeof body === 'string' || tooLong) {
+    const error = typeof body === 'string' ? body : 'too_long';
+    logError('bad_request', { reqId, route: 'assistant', error });
+    return json({ error }, error === 'too_long' ? 413 : 400);
   }
   if (!(await verifyAppUser(request, body.appUserId, env))) {
     logError('bad_signature', { reqId, route: 'assistant', appUserId: body.appUserId });
@@ -287,9 +322,12 @@ interface Choice {
   isBackup: boolean;
 }
 
-function modelChain(env: Env, country: string | null): Choice[] {
+function modelChain(env: Env, country: string | null, files = false): Choice[] {
   const primary = env.ASSISTANT_MODEL?.trim() || env.MODEL?.trim() || 'anthropic/claude-haiku-5.5';
-  const backup = env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
+  // A photo or a PDF needs a backup that reads images (the scans' backup does).
+  const backup = files
+    ? env.ASSISTANT_VISION_BACKUP_MODEL?.trim() || env.BACKUP_MODEL?.trim() || DEFAULT_VISION_BACKUP_MODEL
+    : env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   // As for scans: no Claude where it is refused, or once one was billed to credits.
   const skipClaude = claudeBlockedIn(env, country) || anthropicBilledToCredits();
   return [primary, backup]
@@ -331,7 +369,8 @@ async function runStep(
   }
   const reasoning = (['off', 'low', 'medium'] as const).find((r) => r === env.ASSISTANT_REASONING) ?? 'low';
   let lastError: unknown = new Error('no model');
-  for (const choice of modelChain(env, country)) {
+  const files = hasAttachments(body.messages);
+  for (const choice of modelChain(env, country, files.images || files.documents)) {
     const calledAt = Date.now();
     let httpStatus: number | undefined;
     let usage: StepResult['usage'];

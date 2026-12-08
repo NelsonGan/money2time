@@ -5069,7 +5069,6 @@ const pt = {
     sign_in_title: 'Entre para usar o Assistente',
     sign_in:
       'Suas perguntas usam os créditos da sua conta, em qualquer celular. O Cloud Sync pode ficar desligado.',
-    ask_next: 'Perguntar a seguir',
     ask_hint: 'Faz esta pergunta ao assistente',
     placeholder: 'Pergunte sobre o seu dinheiro',
     send: 'Enviar',
@@ -5125,9 +5124,6 @@ const pt = {
       new_chat: 'Perguntas de uma página abrem uma nova conversa',
       new_chat_info:
         'Uma pergunta feita numa página abre uma nova conversa. A anterior fica em Conversas.',
-      ask_next: 'Mostrar «Perguntar a seguir»',
-      ask_next_info:
-        'As perguntas sugeridas acima da caixa de pergunta ficam abertas. Ainda pode recolhê-las aí.',
       history: 'Guardar histórico',
       history_info:
         'As conversas ficam neste telemóvel para as abrir de novo em Conversas. Nunca são copiadas nem sincronizadas.',
@@ -5162,6 +5158,27 @@ const pt = {
       compare: 'Como este mês se compara ao mês passado?',
       biggest: 'Quais foram os meus maiores gastos neste mês?',
     },
+    attach: 'Anexar',
+    attach_title: 'Anexar uma foto ou um PDF',
+    attach_remove: 'Remover {{name}}',
+    attach_problem_title: 'Não é possível anexar este arquivo',
+    attach_locked_title: 'Este PDF está bloqueado',
+    pdf_password_message:
+      '“{{name}}” precisa de senha para abrir. Digite-a para anexar o PDF; a senha fica neste telefone.',
+    pdf_password_placeholder: 'Senha',
+    pdf_password_wrong: 'Essa senha não funcionou. Tente de novo.',
+    pdf_password_unlock: 'Desbloquear',
+    pdf_password_show: 'Mostrar senha',
+    pdf_password_hide: 'Ocultar senha',
+    attach_too_large: 'PDFs podem ter até {{size}} MB. Escolha um menor.',
+    attach_total_too_large:
+      'Os arquivos de uma mensagem podem somar até {{size}} MB. Remova um ou escolha arquivos menores.',
+    attach_too_many_pages: 'PDFs podem ter até {{count}} páginas. Escolha um mais curto.',
+    attach_limit: 'Você pode anexar até {{count}} arquivos por mensagem.',
+    attach_unreadable: 'Não foi possível ler este arquivo. Tente um PDF ou uma foto.',
+    attach_camera_denied:
+      'Permita o acesso à câmera nos Ajustes para tirar uma foto para o assistente.',
+    attach_photos_denied: 'Permita o acesso à fototeca nos Ajustes para anexar uma foto.',
     context: {
       why_category: 'Como os meus gastos com {{category}} mudaram?',
       biggest_category: 'Quais foram os meus maiores gastos com {{category}}?',
@@ -5179,6 +5196,10 @@ const pt = {
       income_trend: 'Minha renda está subindo ou descendo?',
       owe: 'Quanto devo nos meus cartões e empréstimos?',
       albums_most: 'Quais álbuns me custam mais?',
+      account_owe: 'Quanto devo em {{account}}?',
+      account_spent: 'Quanto gastei de {{account}} em {{period}}?',
+      account_balance: 'Como mudou o saldo de {{account}}?',
+      account_biggest: 'Quais foram meus maiores pagamentos com {{account}}?',
     },
   },
 };

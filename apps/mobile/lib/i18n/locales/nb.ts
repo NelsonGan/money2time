@@ -5045,7 +5045,6 @@ const nb = {
     sign_in_title: 'Logg inn for å bruke Assistent',
     sign_in:
       'Spørsmålene dine bruker kontoens kreditter, på alle telefoner. Cloud Sync kan være av.',
-    ask_next: 'Spør videre',
     ask_hint: 'Stiller assistenten dette spørsmålet',
     placeholder: 'Spør om pengene dine',
     send: 'Send',
@@ -5101,9 +5100,6 @@ const nb = {
       new_chat: 'Spørsmål fra en side starter en ny chat',
       new_chat_info:
         'Et spørsmål fra en side åpner en ny chat. Den forrige blir værende i Chatter.',
-      ask_next: 'Vis «Spør deretter»',
-      ask_next_info:
-        'Foreslåtte neste spørsmål over spørsmålsfeltet er åpne. Du kan fortsatt brette dem sammen der.',
       history: 'Behold chatthistorikk',
       history_info:
         'Chatter lagres på denne telefonen så du kan åpne dem igjen fra Chatter. De sikkerhetskopieres eller synkroniseres aldri.',
@@ -5137,6 +5133,27 @@ const nb = {
       compare: 'Hvordan er denne måneden sammenlignet med forrige måned?',
       biggest: 'Hva var de største utgiftene mine denne måneden?',
     },
+    attach: 'Legg ved',
+    attach_title: 'Legg ved et bilde eller en PDF',
+    attach_remove: 'Fjern {{name}}',
+    attach_problem_title: 'Filen kan ikke legges ved',
+    attach_locked_title: 'Denne PDF-en er låst',
+    pdf_password_message:
+      '«{{name}}» krever passord. Skriv det inn for å legge ved PDF-en; passordet blir på denne telefonen.',
+    pdf_password_placeholder: 'Passord',
+    pdf_password_wrong: 'Passordet fungerte ikke. Prøv igjen.',
+    pdf_password_unlock: 'Lås opp',
+    pdf_password_show: 'Vis passord',
+    pdf_password_hide: 'Skjul passord',
+    attach_too_large: 'PDF-er kan være opptil {{size}} MB. Velg en mindre.',
+    attach_total_too_large:
+      'Filene i én melding kan til sammen være opptil {{size}} MB. Fjern en, eller velg mindre filer.',
+    attach_too_many_pages: 'PDF-er kan ha opptil {{count}} sider. Velg en kortere.',
+    attach_limit: 'Du kan legge ved opptil {{count}} filer i én melding.',
+    attach_unreadable: 'Filen kunne ikke leses. Prøv en PDF eller et bilde.',
+    attach_camera_denied: 'Gi kameratilgang i Innstillinger for å ta et bilde til assistenten.',
+    attach_photos_denied:
+      'Gi tilgang til bildebiblioteket i Innstillinger for å legge ved et bilde.',
     context: {
       why_category: 'Hvordan har utgiftene mine til {{category}} endret seg?',
       biggest_category: 'Hva var de største utgiftene mine til {{category}}?',
@@ -5154,6 +5171,10 @@ const nb = {
       income_trend: 'Går inntekten min opp eller ned?',
       owe: 'Hvor mye skylder jeg på kort og lån?',
       albums_most: 'Hvilke album koster meg mest?',
+      account_owe: 'Hvor mye skylder jeg på {{account}}?',
+      account_spent: 'Hva brukte jeg fra {{account}} i {{period}}?',
+      account_balance: 'Hvordan har saldoen på {{account}} endret seg?',
+      account_biggest: 'Hva var mine største betalinger med {{account}}?',
     },
   },
 };

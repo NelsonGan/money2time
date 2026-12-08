@@ -5057,7 +5057,6 @@ const pl = {
     sign_in_title: 'Zaloguj się, aby korzystać z Asystenta',
     sign_in:
       'Twoje pytania zużywają kredyty Twojego konta, na każdym telefonie. Cloud Sync może pozostać wyłączony.',
-    ask_next: 'Zapytaj dalej',
     ask_hint: 'Zadaje asystentowi to pytanie',
     placeholder: 'Zapytaj o swoje pieniądze',
     send: 'Wyślij',
@@ -5112,9 +5111,6 @@ const pl = {
         'Mały przycisk w lewym dolnym rogu każdej głównej strony albo ostatnia pozycja bocznego paska kart na iPadzie. Otwiera pytania o to, co pokazuje strona.',
       new_chat: 'Pytania ze strony zaczynają nowy czat',
       new_chat_info: 'Pytanie zadane ze strony otwiera nowy czat. Poprzedni zostaje w Czatach.',
-      ask_next: 'Pokazuj „Zapytaj dalej”',
-      ask_next_info:
-        'Sugerowane kolejne pytania nad polem pytania są rozwinięte. Nadal możesz je tam zwinąć.',
       history: 'Zachowuj historię czatów',
       history_info:
         'Czaty zostają na tym telefonie, by można je było ponownie otworzyć z Czatów. Nigdy nie są kopiowane ani synchronizowane.',
@@ -5148,6 +5144,28 @@ const pl = {
       compare: 'Jak ten miesiąc wypada na tle poprzedniego?',
       biggest: 'Jakie były moje największe wydatki w tym miesiącu?',
     },
+    attach: 'Załącz',
+    attach_title: 'Załącz zdjęcie lub PDF',
+    attach_remove: 'Usuń {{name}}',
+    attach_problem_title: 'Nie można załączyć tego pliku',
+    attach_locked_title: 'Ten PDF jest zablokowany',
+    pdf_password_message:
+      '„{{name}}” wymaga hasła. Wpisz je, aby dołączyć PDF; hasło zostaje na tym telefonie.',
+    pdf_password_placeholder: 'Hasło',
+    pdf_password_wrong: 'To hasło nie zadziałało. Spróbuj ponownie.',
+    pdf_password_unlock: 'Odblokuj',
+    pdf_password_show: 'Pokaż hasło',
+    pdf_password_hide: 'Ukryj hasło',
+    attach_too_large: 'PDF może mieć maksymalnie {{size}} MB. Wybierz mniejszy.',
+    attach_total_too_large:
+      'Pliki w jednej wiadomości mogą mieć łącznie maksymalnie {{size}} MB. Usuń jeden lub wybierz mniejsze.',
+    attach_too_many_pages: 'Maksymalna liczba stron PDF: {{count}}. Wybierz krótszy.',
+    attach_limit: 'Maksymalna liczba plików w jednej wiadomości: {{count}}.',
+    attach_unreadable: 'Nie udało się odczytać pliku. Spróbuj PDF lub zdjęcia.',
+    attach_camera_denied:
+      'Zezwól na dostęp do aparatu w Ustawieniach, aby zrobić zdjęcie dla asystenta.',
+    attach_photos_denied:
+      'Zezwól na dostęp do biblioteki zdjęć w Ustawieniach, aby załączyć zdjęcie.',
     context: {
       why_category: 'Jak zmieniły się moje wydatki na {{category}}?',
       biggest_category: 'Jakie były moje największe wydatki na {{category}}?',
@@ -5165,6 +5183,10 @@ const pl = {
       income_trend: 'Czy mój dochód rośnie, czy maleje?',
       owe: 'Ile jestem winien na kartach i pożyczkach?',
       albums_most: 'Które albumy kosztują mnie najwięcej?',
+      account_owe: 'Ile jestem winien na {{account}}?',
+      account_spent: 'Ile wydałem z {{account}} w okresie {{period}}?',
+      account_balance: 'Jak zmieniło się saldo {{account}}?',
+      account_biggest: 'Jakie były moje największe płatności z {{account}}?',
     },
   },
 };

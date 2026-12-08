@@ -38,7 +38,8 @@ describe('assistant tools', () => {
     expect(summarize(2).input_schema.properties.split_by).toBeDefined();
     expect(prompt.assistantSystemPrompt(1)).not.toMatch(/stacked/);
     expect(prompt.assistantSystemPrompt(2)).toMatch(/- stacked:/);
-    expect(prompt.assistantPromptVersion(1)).toBe(4);
+    expect(prompt.assistantPromptVersion(1)).toBe(5);
+    expect(prompt.ASSISTANT_SYSTEM_PROMPT).not.toMatch(/followups/);
     // An app from the future gets the newest the Worker knows.
     expect(prompt.assistantSystemPrompt(99)).toBe(prompt.ASSISTANT_SYSTEM_PROMPT);
   });
@@ -151,7 +152,7 @@ describe('assistant tools', () => {
 });
 
 describe('parseAnswer', () => {
-  it('splits an answer into its headline, charts and follow-ups', () => {
+  it('splits an answer into its headline and charts, dropping a stray follow-ups block', () => {
     const answer = parseAnswer(
       [
         'You spent **RM2,610** on food in November.',
@@ -165,10 +166,9 @@ describe('parseAnswer', () => {
       ].join('\n'),
     );
     expect(answer.parts.map((part) => part.kind)).toEqual(['text', 'chart', 'text']);
-    expect(answer.followups).toEqual(['And October?', 'Biggest meals?']);
   });
 
-  it('reads a follow-ups block with stray characters after its language', () => {
+  it('drops a follow-ups block with stray characters after its language', () => {
     const answer = parseAnswer(
       [
         'November was the only month to fall.',
@@ -178,7 +178,6 @@ describe('parseAnswer', () => {
       ].join('\n'),
     );
     expect(answer.parts).toEqual([{ kind: 'text', text: 'November was the only month to fall.' }]);
-    expect(answer.followups).toEqual(['What changed in December 2026?', 'Show my savings goals']);
   });
 
   it('keeps prose after inline triple backticks followed by punctuation', () => {

@@ -5019,7 +5019,6 @@ const en = {
     try_asking: 'Try asking',
     sign_in_title: 'Sign in to use the Assistant',
     sign_in: "Your questions use your account's credits, on any phone. Cloud Sync can stay off.",
-    ask_next: 'Ask next',
     ask_hint: 'Asks the assistant this question',
     placeholder: 'Ask about your money',
     send: 'Send',
@@ -5075,9 +5074,6 @@ const en = {
       new_chat: 'Page questions start a new chat',
       new_chat_info:
         'A question asked from a page opens a new chat. The chat before it stays in Chats.',
-      ask_next: 'Show Ask next questions',
-      ask_next_info:
-        'Suggested next questions above the question box start open. You can still fold them there.',
       history: 'Keep chat history',
       history_info:
         'Chats are kept on this phone so you can open them again from Chats. They are never backed up or synced.',
@@ -5111,6 +5107,26 @@ const en = {
       compare: 'How does this month compare to last month?',
       biggest: 'What were my biggest expenses this month?',
     },
+    attach: 'Attach',
+    attach_title: 'Attach a photo or PDF',
+    attach_remove: 'Remove {{name}}',
+    attach_problem_title: "Can't attach this file",
+    attach_locked_title: 'This PDF is locked',
+    pdf_password_message:
+      '“{{name}}” needs a password to open. Enter it to attach the PDF; the password stays on this phone.',
+    pdf_password_placeholder: 'Password',
+    pdf_password_wrong: 'That password didn’t work. Try again.',
+    pdf_password_unlock: 'Unlock',
+    pdf_password_show: 'Show password',
+    pdf_password_hide: 'Hide password',
+    attach_too_large: 'PDFs can be up to {{size}} MB. Choose a smaller one.',
+    attach_total_too_large:
+      'Files in one message can add up to {{size}} MB. Remove one or choose smaller ones.',
+    attach_too_many_pages: 'PDFs can have up to {{count}} pages. Choose a shorter one.',
+    attach_limit: 'You can attach up to {{count}} files in one message.',
+    attach_unreadable: 'This file couldn’t be read. Try a PDF or a photo.',
+    attach_camera_denied: 'Allow camera access in Settings to take a photo for the assistant.',
+    attach_photos_denied: 'Allow photo library access in Settings to attach a photo.',
     context: {
       why_category: 'How has my {{category}} spending changed?',
       biggest_category: 'What were my biggest {{category}} expenses?',
@@ -5128,6 +5144,10 @@ const en = {
       income_trend: 'Is my income going up or down?',
       owe: 'How much do I owe on my cards and loans?',
       albums_most: 'Which albums cost me the most?',
+      account_owe: 'How much do I owe on {{account}}?',
+      account_spent: 'What did I spend from {{account}} in {{period}}?',
+      account_balance: 'How has my {{account}} balance changed?',
+      account_biggest: 'What were my biggest {{account}} payments?',
     },
   },
 };

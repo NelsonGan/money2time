@@ -9,12 +9,16 @@ import { getErrorMessage } from '~/utils/errorHandling';
 
 import {
   type AssistantBlock,
+  type ConversationMessage,
   type CreditsState,
   StepError,
   type StepErrorCode,
   type StepRequest,
   type StepResponse,
+  type WireMessage,
 } from '../agent/protocol';
+import { attachmentBase64 } from '../lib/attachmentFiles';
+import type { ChatAttachment } from '../lib/attachmentRules';
 
 // The Worker gives a model call 40 s and may try a backup model.
 const STEP_TIMEOUT_MS = 90000;
@@ -141,12 +145,77 @@ function readBlocks(value: unknown): AssistantBlock[] {
   return blocks;
 }
 
+/** Files read for this transport's requests, by attachment id: every step of a question sends them. */
+type FileCache = Map<string, string | null>;
+/** The most file bytes (as base64) held in memory between steps. */
+const FILE_CACHE_CHARS = 24 * 1024 * 1024;
+
+async function readAttachment(cache: FileCache, attachment: ChatAttachment) {
+  if (cache.has(attachment.id)) return cache.get(attachment.id) ?? null;
+  const data = await attachmentBase64(attachment);
+  let held = [...cache.values()].reduce((sum, value) => sum + (value?.length ?? 0), 0);
+  // Oldest first, until the new one fits.
+  for (const key of cache.keys()) {
+    if (held + (data?.length ?? 0) <= FILE_CACHE_CHARS) break;
+    held -= cache.get(key)?.length ?? 0;
+    cache.delete(key);
+  }
+  cache.set(attachment.id, data);
+  return data;
+}
+
+/**
+ * The messages as they travel: each attachment read into an image or a
+ * document block. One no longer on the phone becomes a line saying so, so the
+ * rest of the chat still goes.
+ */
+export async function toWireMessages(
+  messages: readonly ConversationMessage[],
+  cache: FileCache = new Map(),
+): Promise<WireMessage[]> {
+  const out: WireMessage[] = [];
+  for (const message of messages) {
+    if (message.role === 'assistant') {
+      out.push(message);
+      continue;
+    }
+    const content: Extract<WireMessage, { role: 'user' }>['content'] = [];
+    for (const block of message.content) {
+      if (block.type !== 'attachment') {
+        content.push(block);
+        continue;
+      }
+      const { attachment } = block;
+      const data = await readAttachment(cache, attachment);
+      if (data === null) {
+        content.push({
+          type: 'text',
+          text: `[Attached ${attachment.kind === 'pdf' ? 'PDF' : 'photo'} "${attachment.name}": no longer on this phone]`,
+        });
+      } else if (attachment.kind === 'pdf') {
+        content.push({
+          type: 'document',
+          media_type: 'application/pdf',
+          data,
+          name: attachment.name,
+        });
+      } else {
+        content.push({ type: 'image', media_type: 'image/jpeg', data });
+      }
+    }
+    out.push({ role: 'user', content });
+  }
+  return out;
+}
+
 /** A transport for AssistantConversation, signed as this app user and its account. */
 export function workerTransport(appUserId: string, sessionToken: SessionToken) {
+  const files: FileCache = new Map();
   return async (request: StepRequest, signal?: AbortSignal): Promise<StepResponse> => {
+    const messages = await toWireMessages(request.messages, files);
     const payload = (await post(
       '/assistant',
-      { appUserId, ...request },
+      { appUserId, ...request, messages },
       sessionToken,
       STEP_TIMEOUT_MS,
       signal,

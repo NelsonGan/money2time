@@ -5047,7 +5047,6 @@ const sv = {
     sign_in_title: 'Logga in för att använda Assistenten',
     sign_in:
       'Dina frågor använder kontots krediter, på alla telefoner. Cloud Sync kan vara avstängt.',
-    ask_next: 'Fråga vidare',
     ask_hint: 'Ställer frågan till assistenten',
     placeholder: 'Fråga om dina pengar',
     send: 'Skicka',
@@ -5102,9 +5101,6 @@ const sv = {
         'En liten knapp nere till vänster på varje huvudsida, eller det sista objektet i sidofältet på iPad. Den öppnar frågor om det sidan visar.',
       new_chat: 'Frågor från en sida startar en ny chatt',
       new_chat_info: 'En fråga från en sida öppnar en ny chatt. Den förra finns kvar i Chattar.',
-      ask_next: 'Visa ”Fråga sedan”',
-      ask_next_info:
-        'Föreslagna nästa frågor ovanför frågefältet är utfällda. Du kan fortfarande fälla ihop dem där.',
       history: 'Spara chatthistorik',
       history_info:
         'Chattar sparas på den här telefonen så att du kan öppna dem igen i Chattar. De säkerhetskopieras eller synkas aldrig.',
@@ -5138,6 +5134,28 @@ const sv = {
       compare: 'Hur ser den här månaden ut jämfört med förra månaden?',
       biggest: 'Vilka var mina största utgifter den här månaden?',
     },
+    attach: 'Bifoga',
+    attach_title: 'Bifoga ett foto eller en PDF',
+    attach_remove: 'Ta bort {{name}}',
+    attach_problem_title: 'Filen kan inte bifogas',
+    attach_locked_title: 'Den här PDF:en är låst',
+    pdf_password_message:
+      '”{{name}}” kräver ett lösenord. Ange det för att bifoga PDF:en; lösenordet stannar på den här telefonen.',
+    pdf_password_placeholder: 'Lösenord',
+    pdf_password_wrong: 'Lösenordet fungerade inte. Försök igen.',
+    pdf_password_unlock: 'Lås upp',
+    pdf_password_show: 'Visa lösenord',
+    pdf_password_hide: 'Dölj lösenord',
+    attach_too_large: 'PDF:er får vara upp till {{size}} MB. Välj en mindre.',
+    attach_total_too_large:
+      'Filerna i ett meddelande får tillsammans vara upp till {{size}} MB. Ta bort en eller välj mindre filer.',
+    attach_too_many_pages: 'PDF:er får ha upp till {{count}} sidor. Välj en kortare.',
+    attach_limit: 'Du kan bifoga upp till {{count}} filer per meddelande.',
+    attach_unreadable: 'Filen kunde inte läsas. Prova en PDF eller ett foto.',
+    attach_camera_denied:
+      'Tillåt kameraåtkomst i Inställningar för att ta en bild till assistenten.',
+    attach_photos_denied:
+      'Tillåt åtkomst till bildbiblioteket i Inställningar för att bifoga en bild.',
     context: {
       why_category: 'Hur har mina utgifter för {{category}} förändrats?',
       biggest_category: 'Vilka var mina största utgifter för {{category}}?',
@@ -5155,6 +5173,10 @@ const sv = {
       income_trend: 'Ökar eller minskar min inkomst?',
       owe: 'Hur mycket är jag skyldig på kort och lån?',
       albums_most: 'Vilka album kostar mig mest?',
+      account_owe: 'Hur mycket är jag skyldig på {{account}}?',
+      account_spent: 'Vad spenderade jag från {{account}} under {{period}}?',
+      account_balance: 'Hur har saldot på {{account}} förändrats?',
+      account_biggest: 'Vilka var mina största betalningar med {{account}}?',
     },
   },
 };

@@ -5110,7 +5110,6 @@ const fr = {
     sign_in_title: 'Connectez-vous pour utiliser l’Assistant',
     sign_in:
       'Vos questions utilisent les crédits de votre compte, sur n’importe quel téléphone. Cloud Sync peut rester désactivé.',
-    ask_next: 'Demander ensuite',
     ask_hint: 'Pose cette question à l’assistant',
     placeholder: 'Posez une question sur votre argent',
     send: 'Envoyer',
@@ -5166,9 +5165,6 @@ const fr = {
       new_chat: 'Les questions d’une page ouvrent une nouvelle discussion',
       new_chat_info:
         'Une question posée depuis une page ouvre une nouvelle discussion. La précédente reste dans Discussions.',
-      ask_next: 'Afficher « À demander ensuite »',
-      ask_next_info:
-        'Les questions suivantes suggérées au-dessus du champ de question sont dépliées. Vous pouvez toujours les replier là.',
       history: 'Garder l’historique',
       history_info:
         'Les discussions restent sur ce téléphone pour les rouvrir depuis Discussions. Elles ne sont jamais sauvegardées ni synchronisées.',
@@ -5203,6 +5199,29 @@ const fr = {
       compare: 'Comment ce mois-ci se compare-t-il au mois dernier ?',
       biggest: 'Quelles ont été mes plus grosses dépenses ce mois-ci ?',
     },
+    attach: 'Joindre',
+    attach_title: 'Joindre une photo ou un PDF',
+    attach_remove: 'Retirer {{name}}',
+    attach_problem_title: 'Impossible de joindre ce fichier',
+    attach_locked_title: 'Ce PDF est verrouillé',
+    pdf_password_message:
+      '« {{name}} » demande un mot de passe. Saisissez-le pour joindre le PDF ; le mot de passe reste sur ce téléphone.',
+    pdf_password_placeholder: 'Mot de passe',
+    pdf_password_wrong: 'Ce mot de passe n’a pas fonctionné. Réessayez.',
+    pdf_password_unlock: 'Déverrouiller',
+    pdf_password_show: 'Afficher le mot de passe',
+    pdf_password_hide: 'Masquer le mot de passe',
+    attach_too_large: 'Les PDF peuvent peser jusqu’à {{size}} Mo. Choisissez-en un plus léger.',
+    attach_total_too_large:
+      'Les fichiers d’un message peuvent peser jusqu’à {{size}} Mo au total. Retirez-en un ou choisissez-en de plus légers.',
+    attach_too_many_pages:
+      'Les PDF peuvent compter jusqu’à {{count}} pages. Choisissez-en un plus court.',
+    attach_limit: 'Vous pouvez joindre jusqu’à {{count}} fichiers par message.',
+    attach_unreadable: 'Ce fichier n’a pas pu être lu. Essayez un PDF ou une photo.',
+    attach_camera_denied:
+      'Autorisez l’accès à l’appareil photo dans Réglages pour prendre une photo pour l’assistant.',
+    attach_photos_denied:
+      'Autorisez l’accès à la photothèque dans Réglages pour joindre une photo.',
     context: {
       why_category: 'Comment mes dépenses en {{category}} ont-elles évolué ?',
       biggest_category: 'Quelles ont été mes plus grosses dépenses en {{category}} ?',
@@ -5220,6 +5239,10 @@ const fr = {
       income_trend: 'Mes revenus augmentent-ils ou baissent-ils ?',
       owe: 'Combien est-ce que je dois sur mes cartes et prêts ?',
       albums_most: 'Quels albums me coûtent le plus ?',
+      account_owe: 'Combien est-ce que je dois sur {{account}} ?',
+      account_spent: 'Combien ai-je dépensé depuis {{account}} en {{period}} ?',
+      account_balance: 'Comment le solde de {{account}} a-t-il évolué ?',
+      account_biggest: 'Quels ont été mes plus gros paiements avec {{account}} ?',
     },
   },
 };

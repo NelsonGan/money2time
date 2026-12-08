@@ -4955,7 +4955,6 @@ const ja = {
     sign_in_title: 'サインインしてアシスタントを使う',
     sign_in:
       '質問にはアカウントのクレジットを使い、どのスマホでも共通です。クラウド同期はオフのままで大丈夫です。',
-    ask_next: '次に聞く',
     ask_hint: 'この質問をアシスタントに聞きます',
     placeholder: 'お金について質問',
     send: '送信',
@@ -5011,9 +5010,6 @@ const ja = {
       new_chat: 'ページからの質問で新しいチャット',
       new_chat_info:
         'ページから質問すると新しいチャットが開きます。前のチャットはチャット一覧に残ります。',
-      ask_next: '「次に聞く」の質問を表示',
-      ask_next_info:
-        '質問欄の上にある次の質問の候補を開いた状態で表示します。そこで折りたたむこともできます。',
       history: 'チャット履歴を保存',
       history_info:
         'チャットはこのスマホに保存され、チャット一覧から再び開けます。バックアップや同期はされません。',
@@ -5047,6 +5043,28 @@ const ja = {
       compare: '今月は先月と比べてどう?',
       biggest: '今月の大きな支出は?',
     },
+    attach: '添付',
+    attach_title: '写真またはPDFを添付',
+    attach_remove: '{{name}}を削除',
+    attach_problem_title: 'このファイルは添付できません',
+    attach_locked_title: 'このPDFはロックされています',
+    pdf_password_message:
+      '「{{name}}」を開くにはパスワードが必要です。入力するとPDFを添付できます。パスワードはこのスマホの外に出ません。',
+    pdf_password_placeholder: 'パスワード',
+    pdf_password_wrong: 'パスワードが違います。もう一度お試しください。',
+    pdf_password_unlock: 'ロック解除',
+    pdf_password_show: 'パスワードを表示',
+    pdf_password_hide: 'パスワードを隠す',
+    attach_too_large: 'PDFは{{size}}MBまでです。小さいファイルを選んでください。',
+    attach_total_too_large:
+      '1つのメッセージのファイルは合計{{size}}MBまでです。どれかを外すか、小さいファイルを選んでください。',
+    attach_too_many_pages: 'PDFは{{count}}ページまでです。短いファイルを選んでください。',
+    attach_limit: '1つのメッセージに添付できるファイルは{{count}}個までです。',
+    attach_unreadable: 'このファイルを読み取れませんでした。PDFか写真でお試しください。',
+    attach_camera_denied:
+      'アシスタント用に写真を撮るには、設定でカメラへのアクセスを許可してください。',
+    attach_photos_denied:
+      '写真を添付するには、設定で写真ライブラリへのアクセスを許可してください。',
     context: {
       why_category: '{{category}}の支出はどう変わった?',
       biggest_category: '{{category}}の大きな支出は?',
@@ -5064,6 +5082,10 @@ const ja = {
       income_trend: '収入は増えていますか、減っていますか？',
       owe: 'カードとローンの借入はいくらですか？',
       albums_most: 'どのアルバムに一番お金がかかった？',
+      account_owe: '{{account}}の残債はいくら？',
+      account_spent: '{{period}}に{{account}}からいくら使った？',
+      account_balance: '{{account}}の残高はどう変わった？',
+      account_biggest: '{{account}}での大きな支払いは？',
     },
   },
 };

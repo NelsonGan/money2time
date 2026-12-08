@@ -3,6 +3,8 @@ import { Directory, File, Paths } from 'expo-file-system/next';
 import type { ConversationState } from '../agent/loop';
 import type { StepErrorCode } from '../agent/protocol';
 import type { ParsedAnswer } from '../answer/parse';
+import { deleteAllChatAttachments, deleteChatAttachments } from './attachmentFiles';
+import type { ChatAttachment } from './attachmentRules';
 import type { AssistantQuote } from './quote';
 import {
   currentAssistantThreadId,
@@ -22,6 +24,8 @@ export interface ThreadTurn {
   id: string;
   question: string;
   quote?: AssistantQuote;
+  /** Photos and PDFs sent with the question. */
+  attachments?: ChatAttachment[];
   status: 'running' | 'done' | 'error';
   working: string[];
   answer?: ParsedAnswer;
@@ -141,6 +145,11 @@ function writeIndex(list: ThreadSummary[]) {
   listeners.forEach((listener) => listener());
 }
 
+/** Every kept chat's id, whoever's: their files stay. */
+export function listAllThreadIds(): string[] {
+  return readIndex().map((item) => item.id);
+}
+
 /** The chats of one account's ledger, newest first. */
 export function listThreads(key: string): ThreadSummary[] {
   return readIndex().filter((item) => item.key === key);
@@ -186,6 +195,7 @@ export function saveThread(thread: SavedThread): boolean {
 }
 
 function deleteFile(id: string) {
+  deleteChatAttachments(id);
   try {
     const file = threadFile(id);
     if (file.exists) file.delete();
@@ -209,6 +219,7 @@ export function deleteAllThreads(key?: string) {
   forgetAssistantChat();
   setCurrentAssistantThreadId(null);
   if (key === undefined) {
+    deleteAllChatAttachments();
     try {
       const folder = dir();
       if (folder.exists) folder.delete();

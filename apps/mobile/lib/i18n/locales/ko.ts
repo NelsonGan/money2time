@@ -4919,7 +4919,6 @@ const ko = {
     sign_in_title: '로그인하고 어시스턴트 사용하기',
     sign_in:
       '질문에는 계정의 크레딧이 쓰이며 어느 휴대폰에서나 같아요. 클라우드 동기화는 꺼 둬도 돼요.',
-    ask_next: '다음 질문',
     ask_hint: '어시스턴트에게 이 질문을 합니다',
     placeholder: '내 돈에 대해 질문하기',
     send: '보내기',
@@ -4974,9 +4973,6 @@ const ko = {
         '모든 주요 페이지 왼쪽 아래의 작은 버튼이며, iPad에서는 측면 탭 막대의 마지막 항목입니다. 페이지 내용에 대한 질문을 엽니다.',
       new_chat: '페이지 질문은 새 채팅으로',
       new_chat_info: '페이지에서 한 질문은 새 채팅을 엽니다. 이전 채팅은 채팅 목록에 남아요.',
-      ask_next: "'다음 질문' 표시",
-      ask_next_info:
-        '질문 입력란 위 추천 질문을 펼친 상태로 보여 줍니다. 그곳에서 접을 수도 있어요.',
       history: '채팅 기록 보관',
       history_info:
         '채팅은 이 휴대폰에 저장되어 채팅 목록에서 다시 열 수 있어요. 백업하거나 동기화하지 않습니다.',
@@ -5010,6 +5006,26 @@ const ko = {
       compare: '이번 달은 지난달과 비교하면 어때요?',
       biggest: '이번 달 가장 큰 지출은 뭐였어요?',
     },
+    attach: '첨부',
+    attach_title: '사진 또는 PDF 첨부',
+    attach_remove: '{{name}} 삭제',
+    attach_problem_title: '이 파일을 첨부할 수 없어요',
+    attach_locked_title: '잠긴 PDF예요',
+    pdf_password_message:
+      '“{{name}}” 파일을 열려면 비밀번호가 필요해요. 입력하면 PDF를 첨부할 수 있어요. 비밀번호는 이 휴대폰에만 남아요.',
+    pdf_password_placeholder: '비밀번호',
+    pdf_password_wrong: '비밀번호가 맞지 않아요. 다시 시도해 주세요.',
+    pdf_password_unlock: '잠금 해제',
+    pdf_password_show: '비밀번호 보기',
+    pdf_password_hide: '비밀번호 숨기기',
+    attach_too_large: 'PDF는 최대 {{size}}MB까지 가능해요. 더 작은 파일을 선택하세요.',
+    attach_total_too_large:
+      '한 메시지의 파일은 합쳐서 최대 {{size}}MB까지 가능해요. 하나를 빼거나 더 작은 파일을 선택하세요.',
+    attach_too_many_pages: 'PDF는 최대 {{count}}페이지까지 가능해요. 더 짧은 파일을 선택하세요.',
+    attach_limit: '한 메시지에 파일을 최대 {{count}}개까지 첨부할 수 있어요.',
+    attach_unreadable: '이 파일을 읽을 수 없어요. PDF나 사진으로 시도해 보세요.',
+    attach_camera_denied: '어시스턴트에 보낼 사진을 찍으려면 설정에서 카메라 접근을 허용하세요.',
+    attach_photos_denied: '사진을 첨부하려면 설정에서 사진 보관함 접근을 허용하세요.',
     context: {
       why_category: '{{category}} 지출은 어떻게 달라졌어요?',
       biggest_category: '{{category}}에서 가장 큰 지출은 뭐였어요?',
@@ -5027,6 +5043,10 @@ const ko = {
       income_trend: '수입이 늘고 있나요, 줄고 있나요?',
       owe: '카드와 대출에 갚을 돈이 얼마나 있나요?',
       albums_most: '어떤 앨범에 가장 많이 썼나요?',
+      account_owe: '{{account}}에 갚을 돈은 얼마인가요?',
+      account_spent: '{{period}}에 {{account}}에서 얼마를 썼나요?',
+      account_balance: '{{account}} 잔액은 어떻게 변했나요?',
+      account_biggest: '{{account}}로 낸 가장 큰 결제는 뭐였나요?',
     },
   },
 };

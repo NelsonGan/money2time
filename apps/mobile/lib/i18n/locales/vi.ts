@@ -5019,7 +5019,6 @@ const vi = {
     sign_in_title: 'Đăng nhập để dùng Trợ lý',
     sign_in:
       'Câu hỏi dùng tín dụng của tài khoản bạn, trên mọi điện thoại. Có thể để tắt Cloud Sync.',
-    ask_next: 'Hỏi tiếp',
     ask_hint: 'Hỏi trợ lý câu này',
     placeholder: 'Hỏi về tiền của bạn',
     send: 'Gửi',
@@ -5075,9 +5074,6 @@ const vi = {
       new_chat: 'Câu hỏi từ trang mở cuộc trò chuyện mới',
       new_chat_info:
         'Câu hỏi từ một trang sẽ mở cuộc trò chuyện mới. Cuộc trò chuyện trước vẫn ở trong mục Cuộc trò chuyện.',
-      ask_next: 'Hiện câu hỏi Hỏi tiếp',
-      ask_next_info:
-        'Các câu hỏi gợi ý phía trên ô câu hỏi được mở sẵn. Bạn vẫn có thể thu gọn ở đó.',
       history: 'Lưu lịch sử trò chuyện',
       history_info:
         'Cuộc trò chuyện được lưu trên điện thoại này để mở lại từ mục Cuộc trò chuyện. Không bao giờ được sao lưu hay đồng bộ.',
@@ -5111,6 +5107,26 @@ const vi = {
       compare: 'Tháng này so với tháng trước thế nào?',
       biggest: 'Các khoản chi lớn nhất của tôi tháng này là gì?',
     },
+    attach: 'Đính kèm',
+    attach_title: 'Đính kèm ảnh hoặc PDF',
+    attach_remove: 'Xóa {{name}}',
+    attach_problem_title: 'Không thể đính kèm tệp này',
+    attach_locked_title: 'PDF này bị khóa',
+    pdf_password_message:
+      '“{{name}}” cần mật khẩu để mở. Nhập mật khẩu để đính kèm PDF; mật khẩu chỉ ở trên điện thoại này.',
+    pdf_password_placeholder: 'Mật khẩu',
+    pdf_password_wrong: 'Mật khẩu không đúng. Hãy thử lại.',
+    pdf_password_unlock: 'Mở khóa',
+    pdf_password_show: 'Hiện mật khẩu',
+    pdf_password_hide: 'Ẩn mật khẩu',
+    attach_too_large: 'PDF tối đa {{size}} MB. Hãy chọn tệp nhỏ hơn.',
+    attach_total_too_large:
+      'Tổng các tệp trong một tin nhắn tối đa {{size}} MB. Hãy bỏ bớt một tệp hoặc chọn tệp nhỏ hơn.',
+    attach_too_many_pages: 'PDF tối đa {{count}} trang. Hãy chọn tệp ngắn hơn.',
+    attach_limit: 'Bạn có thể đính kèm tối đa {{count}} tệp mỗi tin nhắn.',
+    attach_unreadable: 'Không đọc được tệp này. Hãy thử PDF hoặc ảnh.',
+    attach_camera_denied: 'Hãy cho phép truy cập camera trong Cài đặt để chụp ảnh cho trợ lý.',
+    attach_photos_denied: 'Hãy cho phép truy cập thư viện ảnh trong Cài đặt để đính kèm ảnh.',
     context: {
       why_category: 'Chi tiêu cho {{category}} của tôi đã thay đổi thế nào?',
       biggest_category: 'Các khoản chi lớn nhất cho {{category}} của tôi là gì?',
@@ -5128,6 +5144,10 @@ const vi = {
       income_trend: 'Thu nhập của tôi đang tăng hay giảm?',
       owe: 'Tôi đang nợ bao nhiêu trên thẻ và khoản vay?',
       albums_most: 'Album nào tốn của tôi nhiều nhất?',
+      account_owe: 'Tôi còn nợ {{account}} bao nhiêu?',
+      account_spent: 'Tôi đã chi từ {{account}} bao nhiêu trong {{period}}?',
+      account_balance: 'Số dư {{account}} của tôi thay đổi thế nào?',
+      account_biggest: 'Những khoản thanh toán lớn nhất bằng {{account}} là gì?',
     },
   },
 };

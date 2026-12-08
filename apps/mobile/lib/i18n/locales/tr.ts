@@ -5052,7 +5052,6 @@ const tr = {
     sign_in_title: 'Asistanı kullanmak için giriş yap',
     sign_in:
       'Soruların hesabının kredilerini kullanır, her telefonda. Cloud Sync kapalı kalabilir.',
-    ask_next: 'Sonra sor',
     ask_hint: 'Bu soruyu asistana sorar',
     placeholder: 'Paranız hakkında sorun',
     send: 'Gönder',
@@ -5108,9 +5107,6 @@ const tr = {
       new_chat: 'Sayfadan sorulanlar yeni sohbet başlatır',
       new_chat_info:
         "Bir sayfadan sorulan soru yeni bir sohbet açar. Önceki sohbet Sohbetler'de kalır.",
-      ask_next: 'Sonra sor sorularını göster',
-      ask_next_info:
-        'Soru kutusunun üstündeki önerilen sorular açık gelir. Yine de orada katlayabilirsiniz.',
       history: 'Sohbet geçmişini sakla',
       history_info:
         "Sohbetler bu telefonda saklanır, böylece Sohbetler'den yeniden açabilirsiniz. Asla yedeklenmez veya eşitlenmez.",
@@ -5144,6 +5140,27 @@ const tr = {
       compare: 'Bu ay geçen aya göre nasıl?',
       biggest: 'Bu ayki en büyük harcamalarım neydi?',
     },
+    attach: 'Ekle',
+    attach_title: 'Fotoğraf veya PDF ekle',
+    attach_remove: '{{name}} kaldır',
+    attach_problem_title: 'Bu dosya eklenemiyor',
+    attach_locked_title: 'Bu PDF kilitli',
+    pdf_password_message:
+      '“{{name}}” açmak için parola istiyor. PDF’yi eklemek için parolayı gir; parola bu telefonda kalır.',
+    pdf_password_placeholder: 'Parola',
+    pdf_password_wrong: 'Bu parola işe yaramadı. Tekrar dene.',
+    pdf_password_unlock: 'Kilidi aç',
+    pdf_password_show: 'Parolayı göster',
+    pdf_password_hide: 'Parolayı gizle',
+    attach_too_large: 'PDF’ler en fazla {{size}} MB olabilir. Daha küçük bir dosya seçin.',
+    attach_total_too_large:
+      'Bir mesajdaki dosyalar toplamda en fazla {{size}} MB olabilir. Birini kaldırın veya daha küçüklerini seçin.',
+    attach_too_many_pages: 'PDF’ler en fazla {{count}} sayfa olabilir. Daha kısa bir dosya seçin.',
+    attach_limit: 'Bir mesaja en fazla {{count}} dosya ekleyebilirsiniz.',
+    attach_unreadable: 'Bu dosya okunamadı. Bir PDF veya fotoğraf deneyin.',
+    attach_camera_denied:
+      'Asistan için fotoğraf çekmek üzere Ayarlar’dan kamera erişimine izin verin.',
+    attach_photos_denied: 'Fotoğraf eklemek için Ayarlar’dan fotoğraf arşivi erişimine izin verin.',
     context: {
       why_category: '{{category}} harcamalarım nasıl değişti?',
       biggest_category: '{{category}} kategorisindeki en büyük harcamalarım neydi?',
@@ -5161,6 +5178,10 @@ const tr = {
       income_trend: 'Gelirim artıyor mu, azalıyor mu?',
       owe: 'Kartlarıma ve kredilerime ne kadar borcum var?',
       albums_most: 'Hangi albümler bana en pahalıya mal oldu?',
+      account_owe: '{{account}} için ne kadar borcum var?',
+      account_spent: '{{period}} döneminde {{account}} hesabından ne kadar harcadım?',
+      account_balance: '{{account}} bakiyem nasıl değişti?',
+      account_biggest: '{{account}} ile yaptığım en büyük ödemeler nelerdi?',
     },
   },
 };

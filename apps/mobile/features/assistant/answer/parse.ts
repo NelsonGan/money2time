@@ -44,11 +44,10 @@ export type AnswerPart =
 
 export interface ParsedAnswer {
   parts: AnswerPart[];
-  followups: string[];
 }
 
 // The language, then anything else on the fence's line: the model sometimes
-// writes stray characters after it (```followups">), which must not leave the
+// writes stray characters after it (```chart">), which must not leave the
 // block on screen as text. Only stray symbols or JSON after a language,
 // though: prose or punctuation after an inline ```code``` ("``` is the
 // total", "```.") is not a fence opening.
@@ -56,20 +55,21 @@ const FENCE = /```(?:([a-zA-Z_-]+)([^\S\n]*(?:[^\w\s`][^\n`]*)?)|[^\S\n]*)\n([\s
 const UNITS: StatUnit[] = ['money', 'hours', 'count', 'percent'];
 
 /**
- * Splits the model's answer into prose, chart requests and follow-up
- * questions. Tolerant: a chart block it cannot read becomes `chart_error`
- * (not shown to the user), a missing follow-ups block gives none, and an
+ * Splits the model's answer into prose and chart requests. Tolerant: a chart
+ * block it cannot read becomes `chart_error` (not shown to the user), and an
  * unclosed fence at the end is still read.
  */
 export function parseAnswer(text: string): ParsedAnswer {
   const parts: AnswerPart[] = [];
-  let followups: string[] = [];
   let last = 0;
   const pushText = (chunk: string) => {
     const trimmed = chunk
       // Bold written as HTML is drawn like Markdown bold; other tags go.
       .replace(/<(b|strong)>(.*?)<\/\1>/gi, '**$2**')
-      .replace(/<\/?[a-z][^>]*>/gi, '')
+      // Markdown autolinks (<https://…>, <name@mail.com>) are links, not tags.
+      .replace(/<\/?[a-z][^>]*>/gi, (tag) =>
+        /^<(?:(?:https?|mailto|tel):[^\s<>]+|[^\s@<>]+@[^\s@<>]+)>$/i.test(tag) ? tag : '',
+      )
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     if (trimmed) parts.push({ kind: 'text', text: trimmed });
@@ -82,38 +82,21 @@ export function parseAnswer(text: string): ParsedAnswer {
     const sameLine = (match[2] ?? '').trim();
     const body = (/^[[{]/.test(sameLine) ? `${sameLine}\n${match[3]}` : match[3]).trim();
     if (language === 'followups') {
-      followups = readFollowups(body);
+      // Suggested next questions are no longer shown: a model that still
+      // writes them must not leave them on screen as text.
+      continue;
     } else if (language === 'chart' || (language === 'json' && /"type"\s*:/.test(body))) {
       for (const spec of readCharts(body)) parts.push(spec);
     } else if ((CHART_TYPES as readonly string[]).includes(language)) {
       // ```stats {...}: the model named the chart type as the language.
       for (const spec of readCharts(body, language as ChartType)) parts.push(spec);
-    } else {
-      // Any other code block is shown as text; the model should not write one.
-      pushText(body);
+    } else if (body) {
+      // Any other code block stays one, drawn as code with the prose.
+      parts.push({ kind: 'text', text: `\`\`\`\n${body}\n\`\`\`` });
     }
   }
   pushText(text.slice(last));
-  return { parts, followups };
-}
-
-function readFollowups(body: string): string[] {
-  try {
-    const value = JSON.parse(body);
-    if (Array.isArray(value)) {
-      return value
-        .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
-        .map((item) => item.trim())
-        .slice(0, 3);
-    }
-  } catch {
-    // One question per line works too.
-  }
-  return body
-    .split('\n')
-    .map((line) => line.replace(/^[-*\d.)\s"]+|[",\s]+$/g, '').trim())
-    .filter(Boolean)
-    .slice(0, 3);
+  return { parts };
 }
 
 function readCharts(body: string, type?: ChartType): AnswerPart[] {

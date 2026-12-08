@@ -1,10 +1,12 @@
 import { createContext, useContext } from 'react';
 
+import { FLOATING_ROW_HEIGHT } from '~/components/navigation/AddFab';
+
 import { isAssistantAvailable } from '../services/assistantApi';
 import { useAssistantPrefs, useAssistantPrefsLoaded } from './prefs';
 
 /** The floating Assistant button's diameter. */
-export const ASSISTANT_FAB_SIZE = 50;
+export const ASSISTANT_FAB_SIZE = FLOATING_ROW_HEIGHT;
 /** The gap between the button and what floats in its row (Home's Today pill, Albums' Auto-add). */
 export const ASSISTANT_FAB_ROW_GAP = 12;
 /** Room kept between the button and the last row of a page it floats over. */

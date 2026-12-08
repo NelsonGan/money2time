@@ -11,8 +11,6 @@ export interface AssistantPrefs {
   floatingButton: boolean;
   /** A question tapped on a page starts a new chat (the old one stays in Chats). */
   pageQuestionsNewChat: boolean;
-  /** "Ask next" under an answer is open; folding it there changes this too. */
-  followupsOpen: boolean;
   /** Chats are kept on this phone, to open again from Chats. */
   keepHistory: boolean;
   /** The floating button was swiped half off screen, toward the edge. */
@@ -29,7 +27,6 @@ export type AssistantSwitch = {
 export const DEFAULT_ASSISTANT_PREFS: AssistantPrefs = {
   floatingButton: true,
   pageQuestionsNewChat: true,
-  followupsOpen: true,
   keepHistory: true,
   fabTucked: false,
   fabLift: 0,

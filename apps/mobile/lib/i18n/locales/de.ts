@@ -5114,7 +5114,6 @@ const de = {
     sign_in_title: 'Melde dich an, um den Assistenten zu nutzen',
     sign_in:
       'Deine Fragen nutzen die Credits deines Kontos, auf jedem Handy. Cloud Sync kann aus bleiben.',
-    ask_next: 'Als Nächstes fragen',
     ask_hint: 'Stellt dem Assistenten diese Frage',
     placeholder: 'Frag zu deinem Geld',
     send: 'Senden',
@@ -5170,9 +5169,6 @@ const de = {
       new_chat: 'Fragen von Seiten starten einen neuen Chat',
       new_chat_info:
         'Eine Frage von einer Seite öffnet einen neuen Chat. Der vorige bleibt in Chats.',
-      ask_next: '„Als Nächstes fragen“ anzeigen',
-      ask_next_info:
-        'Vorgeschlagene nächste Fragen über dem Fragefeld sind ausgeklappt. Du kannst sie dort weiterhin einklappen.',
       history: 'Chatverlauf behalten',
       history_info:
         'Chats bleiben auf diesem Handy, damit du sie unter Chats wieder öffnen kannst. Sie werden nie gesichert oder synchronisiert.',
@@ -5208,6 +5204,29 @@ const de = {
       compare: 'Wie schneidet dieser Monat im Vergleich zum letzten ab?',
       biggest: 'Was waren meine größten Ausgaben diesen Monat?',
     },
+    attach: 'Anhängen',
+    attach_title: 'Foto oder PDF anhängen',
+    attach_remove: '{{name}} entfernen',
+    attach_problem_title: 'Datei kann nicht angehängt werden',
+    attach_locked_title: 'Dieses PDF ist gesperrt',
+    pdf_password_message:
+      '„{{name}}“ braucht ein Passwort. Gib es ein, um das PDF anzuhängen; das Passwort bleibt auf diesem Handy.',
+    pdf_password_placeholder: 'Passwort',
+    pdf_password_wrong: 'Das Passwort hat nicht funktioniert. Versuch es noch einmal.',
+    pdf_password_unlock: 'Entsperren',
+    pdf_password_show: 'Passwort anzeigen',
+    pdf_password_hide: 'Passwort ausblenden',
+    attach_too_large: 'PDFs dürfen bis zu {{size}} MB groß sein. Wähle ein kleineres.',
+    attach_total_too_large:
+      'Die Dateien einer Nachricht dürfen zusammen bis zu {{size}} MB groß sein. Entferne eine oder wähle kleinere.',
+    attach_too_many_pages: 'PDFs dürfen bis zu {{count}} Seiten haben. Wähle ein kürzeres.',
+    attach_limit: 'Du kannst bis zu {{count}} Dateien pro Nachricht anhängen.',
+    attach_unreadable:
+      'Diese Datei konnte nicht gelesen werden. Versuche es mit einem PDF oder Foto.',
+    attach_camera_denied:
+      'Erlaube den Kamerazugriff in den Einstellungen, um ein Foto für den Assistenten aufzunehmen.',
+    attach_photos_denied:
+      'Erlaube den Zugriff auf die Fotomediathek in den Einstellungen, um ein Foto anzuhängen.',
     context: {
       why_category: 'Wie haben sich meine Ausgaben für {{category}} verändert?',
       biggest_category: 'Was waren meine größten Ausgaben für {{category}}?',
@@ -5225,6 +5244,10 @@ const de = {
       income_trend: 'Steigt oder sinkt mein Einkommen?',
       owe: 'Wie viel schulde ich auf meinen Karten und Krediten?',
       albums_most: 'Welche Alben kosten mich am meisten?',
+      account_owe: 'Wie viel schulde ich auf {{account}}?',
+      account_spent: 'Was habe ich im Zeitraum {{period}} von {{account}} ausgegeben?',
+      account_balance: 'Wie hat sich mein Saldo bei {{account}} verändert?',
+      account_biggest: 'Was waren meine größten Zahlungen mit {{account}}?',
     },
   },
 };

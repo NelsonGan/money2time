@@ -3,6 +3,7 @@ import { newId as randomId } from '~/utils/id';
 import { toolResultText } from '../engine/serialize';
 import { runAssistantTool } from '../engine/tools';
 import { type AssistantData, type Dataset, isToolError } from '../engine/types';
+import { type ChatAttachment, MAX_ATTACHMENT_BYTES } from '../lib/attachmentRules';
 import {
   ASSISTANT_CAPABILITIES,
   ASSISTANT_TOOLSET_VERSION,
@@ -10,6 +11,7 @@ import {
   type CreditsState,
   type StepTransport,
   type ToolResultBlock,
+  type UserBlock,
 } from './protocol';
 
 /**
@@ -25,6 +27,13 @@ const MAX_STEPS = 12;
  */
 const HISTORY_QUESTIONS = 6;
 const HISTORY_CHARS = 60_000;
+/**
+ * Attached files travel with every step of every later question. Once the
+ * earlier ones and the new question's add up to more than this, the history
+ * goes whole (its files with it), so a request never carries more than one
+ * question's worth of files (MAX_ATTACHMENT_BYTES) and the Worker's limit holds.
+ */
+const HISTORY_ATTACHMENTS = 6;
 const KEEP_QUESTIONS = 2;
 
 export interface ToolCallRecord {
@@ -123,13 +132,19 @@ export class AssistantConversation {
        * free: the Worker charges an id once.
        */
       questionId?: string;
+      /** Photos and PDFs the question is about, kept with the chat (keepAttachments). */
+      attachments?: readonly ChatAttachment[];
     } = {},
   ): Promise<QuestionResult> {
     const questionId = options.questionId ?? randomId();
-    this.cutHistory();
+    this.cutHistory(options.attachments ?? []);
     const context = options.context ?? this.carried;
-    const content: { type: 'text'; text: string }[] = [];
+    // [context, ...files, question]: the files before the words, as Anthropic advises.
+    const content: UserBlock[] = [];
     if (context) content.push({ type: 'text', text: context });
+    for (const attachment of options.attachments ?? []) {
+      content.push({ type: 'attachment', attachment });
+    }
     content.push({ type: 'text', text: question });
     const start = this.messages.length;
     const messages: ConversationMessage[] = [...this.messages, { role: 'user', content }];
@@ -207,13 +222,27 @@ export class AssistantConversation {
    * while everything sent before it is unchanged, which the cut breaks, and
    * Claude drops (or refuses) one sent after a changed start.
    */
-  private cutHistory() {
+  private cutHistory(incoming: readonly ChatAttachment[]) {
+    const files = [
+      ...this.messages.flatMap((message) =>
+        message.role === 'user'
+          ? message.content.flatMap((block) =>
+              block.type === 'attachment' ? [block.attachment] : [],
+            )
+          : [],
+      ),
+      ...incoming,
+    ];
+    const filesOver =
+      files.length > HISTORY_ATTACHMENTS ||
+      files.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES;
     const long =
+      filesOver ||
       this.starts.length >= HISTORY_QUESTIONS ||
       JSON.stringify(this.messages).length >= HISTORY_CHARS;
-    if (!long) return;
+    if (!long || !this.messages.length) return;
     const from =
-      this.starts.length > KEEP_QUESTIONS
+      !filesOver && this.starts.length > KEEP_QUESTIONS
         ? this.starts[this.starts.length - KEEP_QUESTIONS]
         : this.messages.length;
     const context = this.contextBefore(from);
@@ -222,7 +251,7 @@ export class AssistantConversation {
     this.messages = kept;
     const first = kept[0];
     if (!first) this.carried = context;
-    else if (context && first.role === 'user' && first.content.length === 1) {
+    else if (context && first.role === 'user' && !hasContext(first)) {
       kept[0] = { role: 'user', content: [{ type: 'text', text: context }, ...first.content] };
     }
   }
@@ -231,14 +260,18 @@ export class AssistantConversation {
   private contextBefore(index: number): string | undefined {
     for (const start of this.starts.filter((at) => at < index).reverse()) {
       const message = this.messages[start];
-      // A question is [context, question] or [question].
-      if (message?.role === 'user' && message.content.length > 1) {
+      if (message?.role === 'user' && hasContext(message)) {
         const block = message.content[0];
         if (block.type === 'text') return block.text;
       }
     }
     return undefined;
   }
+}
+
+/** A question is [context, ...files, question] or [...files, question]: does it lead with a context block? */
+function hasContext(message: Extract<ConversationMessage, { role: 'user' }>): boolean {
+  return message.content.length > 1 && message.content[0].type === 'text';
 }
 
 function withoutReasoning(message: ConversationMessage): ConversationMessage {
