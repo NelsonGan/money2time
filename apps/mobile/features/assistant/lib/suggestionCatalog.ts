@@ -3,11 +3,10 @@ import { CLAY_ICON_SOURCES, type ClayIconName } from '~/constants/clayIcons.gene
 import type { Suggestion } from './suggestions';
 
 /**
- * The suggested questions, as the receipt-scanner Worker serves them from D1
- * (GET /assistant/suggestions; the source is
- * apps/cloudflare/d1/receipt-scanner/assistant-suggestions/). They change
- * without an app release, so everything here reads them defensively: a
- * question this app cannot read is left out, never shown wrong.
+ * The suggested questions, as the assistant-suggestions Worker serves them from
+ * D1 (GET /suggestions; the source is apps/cloudflare/d1/assistant-suggestions/).
+ * They change without an app release, so everything here reads them
+ * defensively: a question this app cannot read is left out, never shown wrong.
  */
 
 /** What a page knows about what it shows: for conditions, and for {{blanks}} in the text. */

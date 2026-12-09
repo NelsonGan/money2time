@@ -3,7 +3,8 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { I18n } from '~/lib/i18n';
 
-import { fetchSuggestionCatalog, isAssistantAvailable } from '../services/assistantApi';
+import { isAssistantAvailable } from '../services/assistantApi';
+import { fetchSuggestionCatalog } from '../services/suggestionsApi';
 import type { AssistantPage } from './pages';
 import {
   catalogQuestions,
