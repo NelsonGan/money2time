@@ -191,9 +191,13 @@ function passes(item: FlowItem, filters: Filters): boolean {
  * result would be one line per album.
  */
 function groupingData(data: AssistantData, input: Input): AssistantData {
-  return input.albums !== undefined && input.albums !== null
-    ? { ...data, albumOf: undefined }
-    : data;
+  return namesAlbums(input) ? { ...data, albumOf: undefined } : data;
+}
+
+/** Whether the input names an album, the way resolveAlbums reads it (an empty list is none). */
+function namesAlbums(input: Input): boolean {
+  const names = Array.isArray(input.albums) ? input.albums : [input.albums];
+  return names.some((name) => typeof name === 'string' && name.trim().length > 0);
 }
 
 function collect(
@@ -661,7 +665,7 @@ function filtersAskAllTime(input: Input): boolean {
   return (
     input.from === undefined &&
     input.to === undefined &&
-    (!!str(input.search) || input.currencies !== undefined || input.albums !== undefined)
+    (!!str(input.search) || input.currencies !== undefined || namesAlbums(input))
   );
 }
 

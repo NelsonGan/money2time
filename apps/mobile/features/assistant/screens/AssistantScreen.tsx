@@ -50,6 +50,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
+import { discardAttachment } from '../lib/attachmentFiles';
 import type { ChatAttachment } from '../lib/attachmentRules';
 import { useAssistantPrefs } from '../lib/prefs';
 import {
@@ -529,18 +530,29 @@ export function AssistantScreen({
   // Asked once signed in, when the page's question led to the sign-in first.
   // A question from a page while a chat is open here starts a new chat.
   const turnCount = turns.length;
+  // The page sheet's files wait here until they are asked (after the sign-in):
+  // ones a later question replaces, or still waiting when the screen goes,
+  // have their temporary copies deleted.
+  const waitingFiles = useRef<readonly ChatAttachment[]>([]);
   useEffect(() => {
-    if (signedIn && askedKey && askedInitial.current !== askedKey) {
-      const firstAsk = askedInitial.current === null;
-      askedInitial.current = askedKey;
-      if (!firstAsk && turnCount > 0 && pageQuestionsNewChat) reset();
-      void ask(initialQuestion ?? '', {
-        via: 'context',
-        quote: pageQuote,
-        attachments: initialAttachments,
-      });
+    if (!askedKey || askedInitial.current === askedKey) return;
+    const files = initialAttachments ?? [];
+    if (waitingFiles.current !== files) {
+      waitingFiles.current.forEach(discardAttachment);
+      waitingFiles.current = files;
     }
+    if (!signedIn) return;
+    const firstAsk = askedInitial.current === null;
+    askedInitial.current = askedKey;
+    waitingFiles.current = [];
+    if (!firstAsk && turnCount > 0 && pageQuestionsNewChat) reset();
+    void ask(initialQuestion ?? '', {
+      via: 'context',
+      quote: pageQuote,
+      attachments: initialAttachments,
+    });
   }, [ask, askedKey, initialQuestion, pageQuote, pageQuestionsNewChat, reset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => waitingFiles.current.forEach(discardAttachment), []);
 
   // A chat picked in Chats, or New chat there: once per pick.
   const pickedAt = useRef<number | null>(null);

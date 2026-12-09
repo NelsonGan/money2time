@@ -68,6 +68,10 @@ export function useAssistantData(): {
     } = latest.current;
     const { settings } = a;
     const sharedIds = new Set(albumShares.map((share) => share.ledgerId));
+    // One pass over the entries for every album (not a scan per album): an
+    // album's ids still name deleted entries, so only loaded ones count.
+    const entryIds = a.getAlbumEntryIds();
+    const loaded = a.albums.length ? new Set(txs.map((tx) => tx.id)) : null;
     return {
       today: dayKeyFromDateLocal(new Date()),
       currency: settings.currencyCode,
@@ -101,7 +105,7 @@ export function useAssistantData(): {
           startDate: album.startDate,
           endDate: album.endDate,
           placeName: album.placeName,
-          transactionIds: a.getAlbumTransactions(album.id).map((tx) => tx.id),
+          transactionIds: (entryIds.get(album.id) ?? []).filter((id) => loaded?.has(id)),
         })),
     };
   }, []);

@@ -11,7 +11,7 @@ import { type CreditsState, StepError } from '../agent/protocol';
 import { parseAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
-import { keepAttachments, pruneChatAttachments } from '../lib/attachmentFiles';
+import { discardAttachment, keepAttachments, pruneChatAttachments } from '../lib/attachmentFiles';
 import type { ChatAttachment } from '../lib/attachmentRules';
 import { getAssistantPrefs } from '../lib/prefs';
 import { type AssistantQuote, questionWithQuote } from '../lib/quote';
@@ -242,7 +242,11 @@ export function useAssistantChat(
     async (question: string, options: AskOptions, retryOf?: string) => {
       const text = question.trim();
       const files = options.attachments ?? [];
-      if ((!text && !files.length) || busyRef.current || !accountId) return;
+      if ((!text && !files.length) || busyRef.current || !accountId) {
+        // Not asked: a new question's files go with it (a retry keeps its turn's).
+        if (!retryOf) files.forEach(discardAttachment);
+        return;
+      }
       busyRef.current = true;
       const id = retryOf ?? newId();
       const asked: AssistantTurn = {

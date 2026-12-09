@@ -337,6 +337,9 @@ export function resolveAccounts(
   return { ids, labels };
 }
 
+/** Album names an unknown-album error lists. */
+const MAX_HINT_ALBUMS = 30;
+
 /**
  * Entry ids of the albums and groups the model named, matched like accounts
  * (exact, then a unique partial name). Unknown names come back as an error
@@ -352,8 +355,13 @@ export function resolveAlbums(
   );
   if (list.length === 0) return null;
   const albums = data.albums ?? [];
+  // A capped list, like the context's: get_albums gives the rest.
+  const more = albums.length - MAX_HINT_ALBUMS;
   const hint = albums.length
-    ? `Albums and groups: ${albums.map((a) => a.name).join(', ')}`
+    ? `Albums and groups: ${albums
+        .slice(0, MAX_HINT_ALBUMS)
+        .map((a) => a.name)
+        .join(', ')}${more > 0 ? ` and ${more} more (get_albums lists them)` : ''}`
     : 'There are no albums or groups.';
   const ids = new Set<string>();
   const transactionIds = new Set<string>();

@@ -14,14 +14,15 @@ export interface AssistantToolDefinition {
 
 const DATE = {
   type: 'string',
-  description: 'YYYY-MM-DD, or YYYY-MM for a whole month (the user\'s month cycle), or YYYY.',
+  description: "YYYY-MM-DD, or YYYY-MM for a whole month (the user's month cycle), or YYYY.",
 };
 
 const FILTERS = {
   categories: {
     type: 'array',
     items: { type: 'string' },
-    description: 'Only these categories (names from the context; a parent includes its subcategories).',
+    description:
+      'Only these categories (names from the context; a parent includes its subcategories).',
   },
   exclude_categories: {
     type: 'array',
@@ -50,14 +51,19 @@ const FILTERS = {
 
 // Toolset 3: albums and groups. The albums filter looks inside named ones
 // (grouped by category, their entries count under their own categories).
-const ALBUM_FILTER = {
+const albumFilter = (range: string) => ({
   albums: {
     type: 'array',
     items: { type: 'string' },
-    description:
-      'Only entries in these albums or groups (names from the context), e.g. a trip by category. Without from/to it covers all history.',
+    description: `Only entries in these albums or groups (names from the context), e.g. a trip by category. ${range}`,
   },
-};
+});
+const ALBUM_FILTER = albumFilter('Without from/to it covers all history.');
+// compare reads period and baseline, never from/to: an album there is only
+// the part of it inside each range.
+const ALBUM_FILTER_COMPARE = albumFilter(
+  'Only the part inside period and baseline counts (default this month and last month).',
+);
 
 const GROUP_BY = {
   type: 'string',
@@ -98,15 +104,26 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   {
     name: 'summarize',
     description:
-      'Totals of spending or income for a date range, grouped. group_by a category-like field gives a ranked breakdown with each group\'s share; group_by year/month/week/day/weekday gives a time series with every bucket filled (0 when empty) plus its average and peak. type cashflow gives income, expense, net and savings rate per group (default by month). Amounts are in the reporting currency and follow the app\'s rules (refunds, loan repayments counted as spending). Rows include hours of work when the user set a wage. Default range: the current month.' + SPLIT_NOTE,
+      "Totals of spending or income for a date range, grouped. group_by a category-like field gives a ranked breakdown with each group's share; group_by year/month/week/day/weekday gives a time series with every bucket filled (0 when empty) plus its average and peak. type cashflow gives income, expense, net and savings rate per group (default by month). Amounts are in the reporting currency and follow the app's rules (refunds, loan repayments counted as spending). Rows include hours of work when the user set a wage. Default range: the current month." +
+      SPLIT_NOTE,
     input_schema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['expense', 'income', 'cashflow'], description: 'Default expense.' },
+        type: {
+          type: 'string',
+          enum: ['expense', 'income', 'cashflow'],
+          description: 'Default expense.',
+        },
         from: DATE,
         to: DATE,
-        group_by: { ...GROUP_BY, description: 'Default category (cashflow: month). payee groups by entry title.' },
-        limit: { type: 'integer', description: 'Most groups in a breakdown; the rest become "Other". Default 12.' },
+        group_by: {
+          ...GROUP_BY,
+          description: 'Default category (cashflow: month). payee groups by entry title.',
+        },
+        limit: {
+          type: 'integer',
+          description: 'Most groups in a breakdown; the rest become "Other". Default 12.',
+        },
         ...SPLIT,
         ...FILTERS,
         ...ALBUM_FILTER,
@@ -137,7 +154,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
         },
         limit: { type: 'integer', description: 'Most groups. Default 10.' },
         ...FILTERS,
-        ...ALBUM_FILTER,
+        ...ALBUM_FILTER_COMPARE,
       },
     },
   },
@@ -148,12 +165,20 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
     input_schema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['expense', 'income', 'transfer', 'all'], description: 'Default expense.' },
+        type: {
+          type: 'string',
+          enum: ['expense', 'income', 'transfer', 'all'],
+          description: 'Default expense.',
+        },
         from: DATE,
         to: DATE,
         sort: { type: 'string', enum: ['date_desc', 'date_asc', 'amount_desc', 'amount_asc'] },
         limit: { type: 'integer', description: 'Entries to return, 1-50. Default 10.' },
-        sentiment: { type: 'string', enum: ['happy', 'neutral', 'sad'], description: 'How the user felt about it.' },
+        sentiment: {
+          type: 'string',
+          enum: ['happy', 'neutral', 'sad'],
+          description: 'How the user felt about it.',
+        },
         ...FILTERS,
         ...ALBUM_FILTER,
       },
@@ -167,7 +192,10 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
       type: 'object',
       properties: {
         period: { type: 'string', enum: ['week', 'month', 'year'], description: 'Default month.' },
-        date: { type: 'string', description: 'A day (YYYY-MM-DD) or month (YYYY-MM) inside the period. Default today.' },
+        date: {
+          type: 'string',
+          description: 'A day (YYYY-MM-DD) or month (YYYY-MM) inside the period. Default today.',
+        },
       },
     },
   },
@@ -178,7 +206,10 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
     input_schema: {
       type: 'object',
       properties: {
-        types: { type: 'array', items: { type: 'string', enum: ['debit', 'credit', 'goal', 'loan'] } },
+        types: {
+          type: 'array',
+          items: { type: 'string', enum: ['debit', 'credit', 'goal', 'loan'] },
+        },
         include_archived: { type: 'boolean' },
       },
     },
@@ -190,7 +221,11 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
     input_schema: {
       type: 'object',
       properties: {
-        type: { type: 'string', enum: ['expense', 'income', 'all'], description: 'Default expense.' },
+        type: {
+          type: 'string',
+          enum: ['expense', 'income', 'all'],
+          description: 'Default expense.',
+        },
         categories: FILTERS.categories,
         include_inactive: { type: 'boolean' },
       },
@@ -242,9 +277,9 @@ function withoutInputs(tool: AssistantToolDefinition, keys: string[]): Assistant
 }
 
 /** The tools as toolset 2 apps know them: no albums. */
-const TOOLS_V2: AssistantToolDefinition[] = ASSISTANT_TOOLS.filter((tool) => tool.name !== 'get_albums').map(
-  (tool) => withoutInputs(tool, Object.keys(ALBUM_FILTER)),
-);
+const TOOLS_V2: AssistantToolDefinition[] = ASSISTANT_TOOLS.filter(
+  (tool) => tool.name !== 'get_albums',
+).map((tool) => withoutInputs(tool, Object.keys(ALBUM_FILTER)));
 
 /** The tools as toolset 1 apps know them: summarize without split_by either. */
 const TOOLS_V1: AssistantToolDefinition[] = TOOLS_V2.map((tool) => {
