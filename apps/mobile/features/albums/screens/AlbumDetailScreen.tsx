@@ -84,8 +84,10 @@ import { deleteAlbumCover, getAlbumCoverUri, saveAlbumCover } from '~/services/u
 import type { CategoryType, TransactionWithRelations } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { formatAmount, formatHours } from '~/utils/formatters';
+import { currencySymbolForCode } from '~/utils/currency';
+import { formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
 import { countsAsExpenseRow } from '~/utils/spending';
+import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
@@ -101,6 +103,7 @@ import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
 import { albumSharingMessage } from '../lib/albumMessages';
 import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
+import { othersBillRows } from '../lib/othersBills';
 import {
   listGroupActivity,
   listGroupExpenses,
@@ -515,6 +518,60 @@ export function AlbumDetailScreen({
     () => (group.share ? albumCategoryPickerList(groupCategories) : undefined),
     [group.share, groupCategories],
   );
+  // The Transactions tab lists every bill of a shared album, also the ones
+  // the user is not on (read-only, "Not involved"), so the whole trip shows.
+  // Only the list takes them: the Breakdown, the selection and the totals
+  // stay the user's own entries.
+  const othersBills = useMemo(
+    () =>
+      group.share && group.self
+        ? othersBillRows(
+            sharedBills,
+            new Set(albumTransactions.map((t) => t.id)),
+            group.self.id,
+            group.share.ledgerId,
+            groupCategories,
+          )
+        : [],
+    [albumTransactions, group.self, group.share, groupCategories, sharedBills],
+  );
+  const listedTransactions = useMemo(
+    () =>
+      othersBills.length > 0
+        ? sortTransactions([...albumTransactions, ...othersBills], 'date_desc')
+        : albumTransactions,
+    [albumTransactions, othersBills],
+  );
+  const othersBillById = useMemo(
+    () => new Map(othersBills.map((row) => [row.id, row])),
+    [othersBills],
+  );
+  // Tapping one says who paid it and how it was split: it has no entry of
+  // the user's to open.
+  const showOthersBill = useCallback(
+    (billId: string) => {
+      const bill = sharedBills.find((item) => item.id === billId);
+      if (!bill || !group.share) return;
+      const names = new Map(
+        albumGroupsRepository
+          .listAllMembers(group.share.ledgerId)
+          .map((member) => [member.id, member.name.trim()]),
+      );
+      const symbol = currencySymbolForCode(bill.currency);
+      const shares = bill.shares
+        .filter((share) => share.amount > 0)
+        .map(
+          (share) =>
+            `${names.get(share.memberId) || I18n.t('transactions.settleUp.someone')} · ${formatCurrency(share.amount, symbol)}`,
+        );
+      const paid = billSides?.(bill.id)?.paid;
+      Alert.alert(
+        bill.note?.trim() || othersBillById.get(bill.id)?.categoryName || '',
+        [paid, shares.join('\n')].filter(Boolean).join('\n\n'),
+      );
+    },
+    [billSides, group.share, othersBillById, sharedBills],
+  );
   const categoryById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
@@ -715,37 +772,48 @@ export function AlbumDetailScreen({
       prev.includes(id) ? prev.filter((existing) => existing !== id) : [...prev, id],
     );
   }, []);
-  const toggleDaySelection = useCallback((dayTransactionIds: string[]) => {
-    if (dayTransactionIds.length === 0) return;
-    void triggerHaptic('selection');
-    setSelectedTransactionIds((prev) => {
-      const prevSet = new Set(prev);
-      const allSelected = dayTransactionIds.every((id) => prevSet.has(id));
-      if (allSelected) {
-        const dayIdSet = new Set(dayTransactionIds);
-        return prev.filter((id) => !dayIdSet.has(id));
-      }
-      const next = [...prev];
-      for (const id of dayTransactionIds) {
-        if (!prevSet.has(id)) next.push(id);
-      }
-      return next;
-    });
-  }, []);
+  const toggleDaySelection = useCallback(
+    (dayIds: string[]) => {
+      // A bill the user is not on is not theirs to change.
+      const dayTransactionIds = dayIds.filter((id) => !othersBillById.has(id));
+      if (dayTransactionIds.length === 0) return;
+      void triggerHaptic('selection');
+      setSelectedTransactionIds((prev) => {
+        const prevSet = new Set(prev);
+        const allSelected = dayTransactionIds.every((id) => prevSet.has(id));
+        if (allSelected) {
+          const dayIdSet = new Set(dayTransactionIds);
+          return prev.filter((id) => !dayIdSet.has(id));
+        }
+        const next = [...prev];
+        for (const id of dayTransactionIds) {
+          if (!prevSet.has(id)) next.push(id);
+        }
+        return next;
+      });
+    },
+    [othersBillById],
+  );
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
+      const othersBill = othersBillById.get(transaction.id);
+      if (othersBill) {
+        if (!isSelectionMode) showOthersBill(othersBill.id);
+        return;
+      }
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
       }
       onOpenTransaction(transaction);
     },
-    [isSelectionMode, onOpenTransaction, toggleSelection],
+    [isSelectionMode, onOpenTransaction, othersBillById, showOthersBill, toggleSelection],
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
-      // Nothing in an album no longer shared is taken out or changed together.
-      if (isFrozen) return;
+      // Nothing in an album no longer shared is taken out or changed together,
+      // and a bill the user is not on is not theirs to change.
+      if (isFrozen || othersBillById.has(transaction.id)) return;
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
@@ -753,7 +821,7 @@ export function AlbumDetailScreen({
       void triggerHaptic('selection');
       setSelectedTransactionIds([transaction.id]);
     },
-    [isFrozen, isSelectionMode, toggleSelection],
+    [isFrozen, isSelectionMode, othersBillById, toggleSelection],
   );
   const selectionCategoryTypes = useMemo<CategoryType[]>(() => {
     let hasIncome = false;
@@ -1064,7 +1132,7 @@ export function AlbumDetailScreen({
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
       <ActivityTransactionList
-        transactions={albumTransactions}
+        transactions={listedTransactions}
         displaySettings={settings}
         getDisplayValueForTransaction={getDisplayValueForTransaction}
         getTrueHourlyRateForDate={getTrueHourlyRateForDate}

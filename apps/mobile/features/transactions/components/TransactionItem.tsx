@@ -356,10 +356,12 @@ const TransactionItemBody = memo(
     // A shared album's bill in that album's Transactions tab: who paid the
     // whole bill goes under the title, and the right side says what it is to
     // the user. Its pill then only names an account the money moved from,
-    // never the friend who paid.
+    // never the friend who paid; a bill the user is not on has no account.
     const billSide = useAlbumBillSide(transaction.id);
     const accountSubtitleLabel =
-      !isTransfer && appSettings.showTransactionAccount && !(billSide && friendPayer)
+      !isTransfer &&
+      appSettings.showTransactionAccount &&
+      !(billSide && (friendPayer || billSide.kind === 'none'))
         ? (transaction.accountName ??
           (friendPayer
             ? I18n.t('transactions.settleUp.person_paid', {
@@ -410,17 +412,13 @@ const TransactionItemBody = memo(
           : transaction.note
             ? categoryInline
             : null;
-    const subtitleWithoutPlace = person
+    // Where it happened is not on the row: the entry and the map say it.
+    const subtitlePrimary = person
       ? joinSubtitleParts(subtitleBase, shortName(person.name))
       : billSide
         ? // The icon already says the category.
           joinSubtitleParts(showDateInSubtitle ? dateLabel : null, billSide.paid)
         : subtitleBase;
-    // Where it happened, last on the line.
-    const subtitlePrimary =
-      !isTransfer && transaction.placeName
-        ? joinSubtitleParts(subtitleWithoutPlace, transaction.placeName)
-        : subtitleWithoutPlace;
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
@@ -1156,7 +1154,6 @@ export const TransactionItem = memo(
     prev.transaction.amount === next.transaction.amount &&
     prev.transaction.currency === next.transaction.currency &&
     prev.transaction.note === next.transaction.note &&
-    prev.transaction.placeName === next.transaction.placeName &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&
     prev.transaction.instalmentCount === next.transaction.instalmentCount &&
