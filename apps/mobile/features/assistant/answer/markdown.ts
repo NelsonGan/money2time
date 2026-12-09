@@ -16,7 +16,7 @@ export type MdInline =
   | { kind: 'link'; href: string; children: MdInline[] }
   | { kind: 'break' };
 
-export type MdAlign = 'left' | 'center' | 'right' | null;
+type MdAlign = 'left' | 'center' | 'right' | null;
 
 export type MdBlock =
   | { kind: 'paragraph'; inline: MdInline[] }
@@ -27,7 +27,7 @@ export type MdBlock =
   | { kind: 'code'; text: string }
   | { kind: 'rule' };
 
-export interface MdListItem {
+interface MdListItem {
   /** A task list item's box: true ticked, false empty, null none. */
   checked: boolean | null;
   blocks: MdBlock[];

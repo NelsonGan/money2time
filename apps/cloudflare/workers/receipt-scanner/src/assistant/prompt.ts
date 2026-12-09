@@ -130,4 +130,3 @@ export function assistantPromptVersion(toolset: number): number {
 
 /** The newest prompt, for the evaluation harness. */
 export const ASSISTANT_SYSTEM_PROMPT = assistantSystemPrompt(ASSISTANT_TOOLSET);
-export const ASSISTANT_PROMPT_VERSION = assistantPromptVersion(ASSISTANT_TOOLSET);

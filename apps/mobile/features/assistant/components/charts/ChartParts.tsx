@@ -15,8 +15,8 @@ export function seriesColor(series: SeriesInfo, index: number, muted: string): s
 }
 
 export const TOOLTIP_ROW = 18;
-export const TOOLTIP_PAD = 8;
-export const TOOLTIP_WIDTH = 210;
+const TOOLTIP_PAD = 8;
+const TOOLTIP_WIDTH = 210;
 
 export interface TooltipRow {
   key: string;
@@ -99,7 +99,7 @@ export function ChartTooltip({
   );
 }
 
-export interface LegendItem {
+interface LegendItem {
   key: string;
   label: string;
   color: string;

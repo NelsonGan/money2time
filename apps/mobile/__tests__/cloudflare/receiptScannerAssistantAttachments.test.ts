@@ -97,6 +97,25 @@ describe('POST /assistant with files', () => {
     expect(many.status).toBe(413);
   });
 
+  it("refuses a PDF over the app's 5 MB, and cuts a long file name rather than refusing it", async () => {
+    const big = await send([
+      { type: 'document', media_type: 'application/pdf', data: PDF + 'A'.repeat(7_000_000) },
+      { type: 'text', text: '?' },
+    ]);
+    expect(big.status).toBe(413);
+    const named = await send([
+      {
+        type: 'document',
+        media_type: 'application/pdf',
+        data: PDF,
+        name: `${'n'.repeat(300)}.pdf`,
+      },
+      { type: 'text', text: '?' },
+    ]);
+    // Past the checks: only the signature is missing.
+    expect(named.status).toBe(401);
+  });
+
   it('holds everything but the files to the usual size', async () => {
     const big = await send([
       { type: 'image', media_type: 'image/jpeg', data: IMAGE + 'A'.repeat(1_000_000) },

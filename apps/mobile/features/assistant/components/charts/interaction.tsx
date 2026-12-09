@@ -7,7 +7,7 @@ import { triggerHaptic } from '~/services/haptics';
  * Lets a chart stop the chat from scrolling while a finger scrubs across it,
  * and give the scroll back when it lets go. The Assistant screen provides it.
  */
-export interface ChartScrollLock {
+interface ChartScrollLock {
   lock: () => void;
   unlock: () => void;
 }

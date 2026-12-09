@@ -91,13 +91,25 @@ export function Composer({
   useEffect(() => {
     leftovers.current = { attachments, locked };
   }, [attachments, locked]);
+  // A timer or keyboard listener still waiting to open the menu or a picker.
+  const pending = useRef<(() => void) | null>(null);
+  const mounted = useRef(true);
   useEffect(
     () => () => {
+      mounted.current = false;
+      pending.current?.();
       leftovers.current.attachments.forEach(discardAttachment);
       if (leftovers.current.locked) discardCacheFile(leftovers.current.locked.uri);
     },
     [],
   );
+  const later = (run: () => void, ms: number) => {
+    const timer = setTimeout(() => {
+      pending.current = null;
+      run();
+    }, ms);
+    pending.current = () => clearTimeout(timer);
+  };
   const expanded = focused || draft.length > 0 || attachments.length > 0;
   const canSend = (draft.trim().length > 0 || attachments.length > 0) && !busy && !picking;
   const send = () => {
@@ -126,6 +138,12 @@ export function Composer({
     setPicking(true);
     try {
       const result = await pickAttachments(source, room);
+      if (!mounted.current) {
+        // The box went away while the picker was up: nothing keeps these.
+        if (result.status === 'picked') result.attachments.forEach(discardAttachment);
+        if (result.status === 'locked') discardCacheFile(result.uri);
+        return;
+      }
       if (result.status === 'denied') {
         Alert.alert(
           I18n.t(
@@ -165,10 +183,12 @@ export function Composer({
         setMenuAnchor({ x, y, width, height }),
       );
     if (Keyboard.isVisible()) {
+      pending.current?.();
       const hidden = Keyboard.addListener('keyboardDidHide', () => {
         hidden.remove();
-        setTimeout(open, BOX_SETTLE_MS);
+        later(open, BOX_SETTLE_MS);
       });
+      pending.current = () => hidden.remove();
       Keyboard.dismiss();
     } else {
       open();
@@ -178,7 +198,7 @@ export function Composer({
     setMenuAnchor(null);
     // The menu's window goes first: iOS cannot show a picker while it leaves.
     setPicking(true);
-    setTimeout(() => void pick(source), MENU_CLOSE_MS);
+    later(() => void pick(source), MENU_CLOSE_MS);
   };
   const attachButton = (
     <Pressable

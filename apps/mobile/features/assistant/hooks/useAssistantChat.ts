@@ -43,7 +43,7 @@ import { assistantLanguage, useAssistantData } from './useAssistantData';
  */
 export type AssistantTurn = ThreadTurn;
 
-export interface AskOptions {
+interface AskOptions {
   /** How the question was asked, for analytics. */
   via: 'typed' | 'suggestion' | 'context';
   /** The page it was asked from, quoted above the question. */
@@ -68,7 +68,7 @@ interface SavedChat {
   createdAt: number;
 }
 
-export interface ChatOptions {
+interface ChatOptions {
   /** Start a new chat, not the one kept from a moment ago (a question from a page). */
   fresh?: boolean;
 }
@@ -263,17 +263,18 @@ export function useAssistantChat(
       const controller = new AbortController();
       abortRef.current = controller;
       const started = Date.now();
-      const chat = conversation();
-      const context = contextSentRef.current
-        ? undefined
-        : buildContextBlock(getData(), {
-            language: assistantLanguage(),
-            userName,
-            screen,
-          });
       try {
+        const chat = conversation();
+        const context = contextSentRef.current
+          ? undefined
+          : buildContextBlock(getData(), {
+              language: assistantLanguage(),
+              userName,
+              screen,
+            });
         // Kept with the chat first, so they outlive the picker's temporary copies.
         const attachments = await keepAttachments(chat.id, files);
+        if (controller.signal.aborted) throw new StepError('failed', 'cancelled');
         if (attachments.length) update(id, { attachments });
         const result = await chat.ask(
           questionWithQuote(text || FILES_ONLY_QUESTION, options.quote),
@@ -285,6 +286,8 @@ export function useAssistantChat(
             onProgress: (event) => update(id, { working: event.names }),
           },
         );
+        // Dropped by New chat or another chat meanwhile: the chat open now is not this one.
+        if (abortRef.current !== controller) return;
         contextSentRef.current = true;
         if (result.credits) setCredits(result.credits);
         const answer = parseAnswer(result.text);
@@ -404,10 +407,6 @@ export function useAssistantChat(
     retry,
     reset,
     openThread,
-    /** The open chat's id in Chats, once it has a question. */
-    threadId,
-    /** The account and ledger the chats belong to. */
-    threadKey: key,
     datasets,
     signedIn: !!accountId,
     getData,

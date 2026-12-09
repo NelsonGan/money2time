@@ -1,18 +1,40 @@
+import type { InstalmentProgress } from '~/features/instalments/lib/instalmentPlan';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
-import type { Category, TransactionWithRelations } from '~/types';
+import type { Category, RecurringTransactionRule, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso, financialMonthRange } from '~/utils/financialMonth';
-import { dayKeyFromDateLocal, dayKeyFromIsoLocal } from '~/utils/formatters';
+import { dayKeyFromDateLocal, dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { asSpendingRow, countsAsExpenseRow } from '~/utils/spending';
 
 import type { AssistantData, ToolError } from './types';
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
-const MONTH_KEY = /^\d{4}-\d{2}$/;
+const MONTH_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** Rounds money to cents, the precision every figure the app shows has. */
-export function money(value: number): number {
-  return Math.round(value * 100) / 100;
+/** A real calendar day as YYYY-MM-DD (not 2026-02-31 or 2026-13-01). */
+export function isDayKey(text: string): boolean {
+  return DAY_KEY.test(text) && addDays(text, 0) === text;
 }
+
+/** A month as YYYY-MM, 01 to 12. */
+export function isMonthKey(text: string): boolean {
+  return MONTH_KEY.test(text);
+}
+
+/**
+ * The recurring rules the assistant reads: the app's own list (which leaves
+ * instalment plans out, they have their own page) with every plan's rule, so
+ * get_recurring sees plans as the Instalments page does.
+ */
+export function assistantRecurringRules(
+  rules: readonly RecurringTransactionRule[],
+  plans: readonly Pick<InstalmentProgress, 'rule'>[],
+): RecurringTransactionRule[] {
+  const ids = new Set(rules.map((rule) => rule.id));
+  return [...rules, ...plans.map((plan) => plan.rule).filter((rule) => !ids.has(rule.id))];
+}
+
+/** Rounds money to cents, the precision every figure the app shows has (never -0 or NaN). */
+export const money = normalizeMoneyAmount;
 
 /** Hours rounded to a tenth, enough for "about 12.5 h of work". */
 export function hours(value: number): number {
@@ -109,10 +131,10 @@ export function readRange(
     if (value === undefined || value === null || value === '') return current[edge];
     if (typeof value !== 'string') return { error: `${edge} must be a date string` };
     const text = value.trim();
-    if (DAY_KEY.test(text)) return text;
-    if (MONTH_KEY.test(text)) return monthRange(data, text)[edge];
+    if (isDayKey(text)) return text;
+    if (isMonthKey(text)) return monthRange(data, text)[edge];
     if (/^\d{4}$/.test(text)) return edge === 'from' ? `${text}-01-01` : `${text}-12-31`;
-    return { error: `${edge} "${text}" is not YYYY-MM-DD, YYYY-MM or YYYY` };
+    return { error: `${edge} "${text}" is not a real date as YYYY-MM-DD, YYYY-MM or YYYY` };
   };
   const from = side(input.from, 'from');
   if (typeof from !== 'string') return from;
@@ -120,6 +142,21 @@ export function readRange(
   if (typeof to !== 'string') return to;
   if (from > to) return { error: `from (${from}) is after to (${to})` };
   return { from, to };
+}
+
+/**
+ * The names a list filter was given: a name or a list of them. Anything but
+ * text is an error, not a filter quietly dropped (which would widen the result
+ * to everything). Empty strings are skipped. Null when nothing was asked.
+ */
+function readNames(names: unknown, what: string): string[] | ToolError | null {
+  if (names === undefined || names === null) return null;
+  const raw = Array.isArray(names) ? names : [names];
+  if (raw.some((name) => typeof name !== 'string')) {
+    return { error: `${what} must be a list of names (strings)` };
+  }
+  const list = (raw as string[]).filter((name) => name.trim().length > 0);
+  return list.length ? list : null;
 }
 
 /** True for a live row: deleted ones never count. */
@@ -228,11 +265,8 @@ export function resolveCategories(
   data: AssistantData,
   names: unknown,
 ): { ids: Set<string>; labels: string[] } | ToolError | null {
-  if (names === undefined || names === null) return null;
-  const list = (Array.isArray(names) ? names : [names]).filter(
-    (name): name is string => typeof name === 'string' && name.trim().length > 0,
-  );
-  if (list.length === 0) return null;
+  const list = readNames(names, 'categories');
+  if (list === null || !Array.isArray(list)) return list;
   const categories = liveCategories(data);
   const ids = new Set<string>();
   const labels: string[] = [];
@@ -295,11 +329,8 @@ export function resolveAccounts(
   data: AssistantData,
   names: unknown,
 ): { ids: Set<string>; labels: string[] } | ToolError | null {
-  if (names === undefined || names === null) return null;
-  const list = (Array.isArray(names) ? names : [names]).filter(
-    (name): name is string => typeof name === 'string' && name.trim().length > 0,
-  );
-  if (list.length === 0) return null;
+  const list = readNames(names, 'accounts');
+  if (list === null || !Array.isArray(list)) return list;
   const accounts = data.accounts.filter((a) => !a.deletedAt);
   const ids = new Set<string>();
   const labels: string[] = [];
@@ -349,11 +380,8 @@ export function resolveAlbums(
   data: AssistantData,
   names: unknown,
 ): { ids: Set<string>; transactionIds: Set<string>; labels: string[] } | ToolError | null {
-  if (names === undefined || names === null) return null;
-  const list = (Array.isArray(names) ? names : [names]).filter(
-    (name): name is string => typeof name === 'string' && name.trim().length > 0,
-  );
-  if (list.length === 0) return null;
+  const list = readNames(names, 'albums');
+  if (list === null || !Array.isArray(list)) return list;
   const albums = data.albums ?? [];
   // A capped list, like the context's: get_albums gives the rest.
   const more = albums.length - MAX_HINT_ALBUMS;
@@ -399,7 +427,7 @@ export function resolveAlbums(
 }
 
 /** The words a row is searched by: its title, details, place, category and group. */
-export function searchText(tx: TransactionWithRelations, group?: string | null): string {
+function searchText(tx: TransactionWithRelations, group?: string | null): string {
   return normalize(
     [tx.note, tx.details, tx.placeName, tx.categoryName, tx.categoryParentName, group]
       .filter(Boolean)

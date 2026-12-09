@@ -11,6 +11,7 @@ jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
 }));
 
 const worker = require('../../../cloudflare/workers/receipt-scanner/src/index').default;
+const { getEntitlement } = require('../../../cloudflare/workers/receipt-scanner/src/revenuecat');
 
 const SCHEMA = join(__dirname, '../../../cloudflare/d1/receipt-scanner/schema.sql');
 const SECRET = 'assistant-test-secret';
@@ -53,6 +54,7 @@ beforeEach(() => {
   };
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
+  (getEntitlement as jest.Mock).mockClear();
 });
 
 afterEach(() => {
@@ -100,6 +102,20 @@ it('asks a signed-out app to sign in, before any credit is taken', async () => {
   expect(expired.status).toBe(401);
   expect(await expired.json()).toEqual({ error: 'sign_in' });
   expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_questions').get()).toEqual({ n: 0 });
+  // A signed-out request never reaches RevenueCat.
+  expect(getEntitlement).not.toHaveBeenCalled();
+});
+
+it('rate-limits the credits route like the steps', async () => {
+  env.ASSISTANT_LIMITER = { limit: async () => ({ success: false }) };
+  const response = await worker.fetch(
+    post('/assistant/credits', 'm2t_phone1', 'token-a'),
+    env,
+    ctx,
+  );
+  expect(response.status).toBe(429);
+  expect(await response.json()).toEqual({ error: 'rate_limited' });
+  expect(getEntitlement).not.toHaveBeenCalled();
 });
 
 it("reads the account's credits, the same from every phone signed in to it", async () => {
@@ -125,4 +141,64 @@ it('still checks the app signature first', async () => {
   expect(
     (env.CLOUD_SYNC_PRO as { accountForSession: jest.Mock }).accountForSession,
   ).not.toHaveBeenCalled();
+});
+
+describe('what a failed step costs', () => {
+  const answer = (content: string | null) =>
+    new Response(
+      JSON.stringify({
+        choices: [{ finish_reason: 'stop', message: { content } }],
+        usage: { prompt_tokens: 900, completion_tokens: 40 },
+      }),
+      { status: 200 },
+    );
+  const timeout = () =>
+    Object.assign(new Error('The operation timed out.'), { name: 'TimeoutError' });
+  const used = () =>
+    (db.prepare('SELECT COALESCE(SUM(count), 0) AS n FROM assistant_usage').get() as { n: number })
+      .n;
+  const ask = () => worker.fetch(post('/assistant', 'm2t_phone1', 'token-a', question), env, ctx);
+
+  it('costs nothing when no model answered (HTTP errors, no capacity)', async () => {
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 503 }));
+    expect((await ask()).status).toBe(502);
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 429 }));
+    const capacity = await ask();
+    expect(capacity.status).toBe(429);
+    expect((await capacity.json()).error).toBe('capacity');
+    expect(used()).toBe(0);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_questions').get()).toEqual({ n: 0 });
+  });
+
+  it('keeps the credit when a model ran out of time, and the retry under the id is free', async () => {
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(timeout());
+    const failed = await ask();
+    expect(failed.status).toBe(502);
+    expect((await failed.json()).credits).toMatchObject({ used: 1 });
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(answer('You spent **RM10**.'));
+    const retry = await ask();
+    expect(retry.status).toBe(200);
+    expect(used()).toBe(1);
+  });
+
+  it('keeps the credit when the models answered with nothing usable', async () => {
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async () => answer(null));
+    expect((await ask()).status).toBe(502);
+    expect(used()).toBe(1);
+  });
+
+  it('sends steps to the dev bridge only on this machine', async () => {
+    const fetch = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () =>
+        Response.json({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' }),
+      );
+    env.ASSISTANT_DEV_BRIDGE = 'https://bridge.example.com';
+    await ask();
+    expect(String(fetch.mock.calls[0][0])).toMatch(/^https:\/\/openrouter\.ai\//);
+    fetch.mockClear();
+    env.ASSISTANT_DEV_BRIDGE = 'http://127.0.0.1:8790/';
+    expect((await ask()).status).toBe(200);
+    expect(String(fetch.mock.calls[0][0])).toBe('http://127.0.0.1:8790/step');
+  });
 });

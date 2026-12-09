@@ -46,14 +46,14 @@ export interface ToolCallRecord {
   ms: number;
 }
 
-export interface QuestionResult {
+interface QuestionResult {
   text: string;
   toolCalls: ToolCallRecord[];
   steps: number;
   credits?: CreditsState;
 }
 
-export type ProgressEvent = { kind: 'tools'; names: string[] };
+type ProgressEvent = { kind: 'tools'; names: string[] };
 
 /** A conversation as kept on the phone (Chats), to pick up again later. */
 export interface ConversationState {

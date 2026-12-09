@@ -4393,7 +4393,7 @@ export function InsightsScreen({
           // Start-screen questions about a subject are about spending, not income.
           subject: income || !top ? undefined : top.label,
           detail: top
-            ? `${top.label}${top.album ? ' (album)' : ''} · ${formatAmount(top.amount, settings)} · ${share}%`
+            ? `${top.label} · ${formatAmount(top.amount, settings)} · ${share}%`
             : undefined,
         },
         // A trip's share of one month is no habit: an album on top asks what it went on.

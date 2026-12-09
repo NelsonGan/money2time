@@ -35,7 +35,7 @@ function balanceOf(data: AssistantData, account: Account): number {
   return found?.balance ?? account.startingBalance;
 }
 
-export interface CreditFacts {
+interface CreditFacts {
   /** Day of the month statements are issued, or null when not set. */
   statement_day: number | null;
   /** The statement period running now (from the last statement to the day before the next). */
@@ -89,10 +89,11 @@ export function creditFacts(data: AssistantData, account: Account): CreditFacts 
     lastStatement = day(start);
   }
   let moved = 0;
-  if (statementDay != null) {
-    const since = getCurrentStatementCycleStart(statementDay, now).toISOString();
+  if (cycleFrom != null) {
+    // By local day: a date saved as a bare day key ("2026-12-05") is not an
+    // instant to compare with the statement's ISO start.
     for (const tx of transactions) {
-      if (tx.type === 'transfer' && tx.fromAccountId === account.id && tx.date >= since) {
+      if (tx.type === 'transfer' && tx.fromAccountId === account.id && txDay(tx) >= cycleFrom) {
         moved += tx.amount;
       }
     }
@@ -129,7 +130,7 @@ export function creditFacts(data: AssistantData, account: Account): CreditFacts 
   };
 }
 
-export interface LoanFacts {
+interface LoanFacts {
   monthly_payment: number | null;
   payment_day: number | null;
   next_due: string | null;
@@ -184,7 +185,7 @@ export function loanFacts(data: AssistantData, account: Account): LoanFacts {
   };
 }
 
-export interface GoalFacts {
+interface GoalFacts {
   target: number;
   saved: number;
   left: number;
@@ -275,12 +276,19 @@ export function planEnd(plan: InstalmentProgress): string | null {
  * reporting currency. The context line and get_shared_balances both read it.
  */
 export function sharedBalances(data: AssistantData) {
-  const inGroups = new Set<string>();
-  for (const album of data.albums ?? []) {
-    if (album.kind === 'group') album.transactionIds.forEach((id) => inGroups.add(id));
+  // The entries the Balances page leaves to their groups: the app's own set
+  // when given (only groups shared now), else every group's.
+  let inGroups = data.settledInGroups;
+  if (!inGroups) {
+    const ids = new Set<string>();
+    for (const album of data.albums ?? []) {
+      if (album.kind === 'group') album.transactionIds.forEach((id) => ids.add(id));
+    }
+    inGroups = ids;
   }
+  const leftOut = inGroups;
   return aggregateSettleUpByPerson(
-    data.transactions.filter((tx) => !tx.deletedAt && !inGroups.has(tx.id)),
+    data.transactions.filter((tx) => !tx.deletedAt && !leftOut.has(tx.id)),
     { reportingCurrency: data.currency, rateToReporting: (code) => data.toReporting(1, code) },
   );
 }

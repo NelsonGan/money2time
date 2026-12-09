@@ -7,12 +7,14 @@
 // - assistant_credit_grants: extra credits that last until they are used or
 //   expire, spent only once the month's allowance is gone. Bought credits will
 //   be grants (source 'purchase', reference = the store transaction, unique so
-//   a purchase is never granted twice); support can grant them by hand today.
+//   a purchase is never granted twice); support grants them by hand today, with
+//   SQL (README).
 //
 // A question takes its credit on its first step, once (assistant_questions
-// remembers it, which also caps its steps). A step that fails gives back what
-// it took, and the app retries a failed question under the same id, so a
-// question that never gets an answer costs nothing. Tables: apps/cloudflare/d1/receipt-scanner/schema.sql.
+// remembers it, which also caps its steps). A step no model answered gives
+// back what it took (route.ts decides; one a model may have billed keeps it),
+// and the app retries a failed question under the same id, which is never
+// charged twice. Tables: apps/cloudflare/d1/receipt-scanner/schema.sql.
 
 import type { Env } from '../index';
 import { type Interval, toInterval, windowEnd, windowStart } from '../interval';
@@ -101,10 +103,10 @@ export async function readCredits(
   };
 }
 
-/** What a step may do: run (and whether it just took this question's credit), or why not. */
 /** Where a question's credit came from: the period's allowance, or a grant. */
 type Charge = { to: 'allowance' } | { to: 'grant'; grantId: string };
 
+/** What a step may do: run (and whether it just took this question's credit), or why not. */
 export type StepClaim =
   | {
       ok: true;
@@ -121,9 +123,9 @@ export type StepClaim =
  * step of a new question takes its credit, from the allowance while it lasts
  * and then from the grant that expires first; later steps only count. Every
  * write is one atomic statement guarded by its limit, so requests sent at once
- * can never spend more than the user has. When the step then fails,
- * `releaseStep` gives back what it took, so a question that never answered
- * costs nothing and a retry of the same question id is free.
+ * can never spend more than the user has. When no model then answers,
+ * `releaseStep` gives back what it took, and a retry of the same question id
+ * is never charged again.
  */
 export async function claimStep(
   env: Env,
@@ -278,42 +280,6 @@ export async function releaseStep(
   return claim.charged.to === 'allowance'
     ? { ...credits, used: Math.max(0, credits.used - 1), remaining: credits.remaining + 1 }
     : { ...credits, extra: credits.extra + 1, remaining: credits.remaining + 1 };
-}
-
-/**
- * Adds extra credits (a purchase, or support's gift). `reference` makes it
- * idempotent: granting the same reference twice adds them once.
- */
-export async function grantCredits(
-  env: Env,
-  grant: {
-    accountId: string;
-    credits: number;
-    source: 'purchase' | 'gift' | 'promo';
-    reference: string;
-    expiresAt?: number | null;
-    note?: string | null;
-  },
-  now: Date,
-): Promise<boolean> {
-  const result = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
-    `INSERT INTO assistant_credit_grants
-       (id, account_id, credits, remaining, source, reference, expires_at, note, created_at)
-     VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
-     ON CONFLICT(reference) DO NOTHING`,
-  )
-    .bind(
-      crypto.randomUUID(),
-      grant.accountId,
-      grant.credits,
-      grant.source,
-      grant.reference,
-      grant.expiresAt ?? null,
-      grant.note ?? null,
-      now.getTime(),
-    )
-    .run();
-  return Boolean(result.meta.changes);
 }
 
 /** Statements for the daily prune. Grants are kept (they are the purchase record). */

@@ -30,7 +30,7 @@ name = "NOTIFICATION_LIMITER"
 namespace_id = "2406"
 simple = { limit = 30, period = 60 }
 
-# Steps of the money assistant (POST /assistant); a question takes 2-3.
+# Steps of the money assistant (POST /assistant) and its credit checks (POST /assistant/credits); a question takes 2-3.
 [[ratelimits]]
 name = "ASSISTANT_LIMITER"
 namespace_id = "2407"

@@ -15,7 +15,7 @@ import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
 import type { Dataset } from '../../engine/types';
-import { formatLabel, formatMoney, formatMoneyShort } from '../format';
+import { formatLabel, formatMoney, formatMoneyShort, toolLabel } from '../format';
 import {
   ChartTooltip,
   LegendChips,
@@ -41,7 +41,7 @@ interface Series {
 }
 
 /** The series a dataset holds, by what the rows are. */
-export function columnSeries(
+function columnSeries(
   dataset: Dataset,
   colors: { primary: string; success: string; coral: string; textMuted: string },
 ): { series: Series[]; mode: 'single' | 'grouped' | 'stacked' } {
@@ -70,7 +70,7 @@ export function columnSeries(
       mode: 'stacked',
       series: dataset.series.map((info, index) => ({
         key: info.key,
-        label: info.key,
+        label: toolLabel(info.key),
         color: seriesColor(info, index, colors.textMuted),
         // Raw amounts: a group refunded more than it cost in a period stays
         // negative for the tooltip; only the stacks leave it out.

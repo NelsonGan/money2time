@@ -43,7 +43,7 @@ export interface ThreadSummary {
   questions: number;
 }
 
-export interface SavedThread extends ThreadSummary {
+interface SavedThread extends ThreadSummary {
   turns: ThreadTurn[];
   conversation: ConversationState;
 }

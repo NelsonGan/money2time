@@ -17,7 +17,7 @@ function some(names: readonly string[], max = 4): string {
   return names.length > max ? `${shown}; and ${names.length - max} more` : shown;
 }
 
-export interface GoalLine {
+interface GoalLine {
   name: string;
   /** "RM24,500 of RM30,000" */
   progress: string;
@@ -46,7 +46,7 @@ export function goalsPage(goals: readonly GoalLine[], totalSaved?: string): Assi
   };
 }
 
-export interface InstalmentLine {
+interface InstalmentLine {
   name: string;
   /** "RM2,999.52 left, 6 of 12 payments to go, ends 2027-06-05" */
   status: string;

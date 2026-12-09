@@ -62,7 +62,7 @@ import {
 } from '../lib/suggestions';
 import { useCatalogQuestions } from '../lib/suggestionStore';
 
-export interface AssistantScreenProps {
+interface AssistantScreenProps {
   context: AssistantEntryContext | null;
   /** A question to ask straight away (a suggestion tapped on another page). */
   initialQuestion?: string;
@@ -330,6 +330,8 @@ function errorMessage(error: AssistantTurn['error'], credits: CreditsState | nul
       return I18n.t('assistant.error.busy');
     case 'too_long':
       return I18n.t('assistant.error.too_long');
+    case 'gave_up':
+      return I18n.t('assistant.error.empty');
     default:
       return I18n.t('assistant.error.failed');
   }
@@ -440,7 +442,7 @@ const TurnView = React.memo(function Turn({
           ) : turn.error === 'too_long' && last ? (
             // Asking again cannot help: the chat itself is too long.
             <TextLink label={I18n.t('assistant.new_chat')} icon={SquarePen} onPress={onNewChat} />
-          ) : turn.error !== 'no_credits' && last ? (
+          ) : turn.error !== 'no_credits' && turn.error !== 'gave_up' && last ? (
             <TextLink
               label={I18n.t('assistant.retry')}
               icon={RotateCcw}

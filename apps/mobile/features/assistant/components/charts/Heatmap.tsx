@@ -55,6 +55,8 @@ export function Heatmap({ dataset, symbol }: { dataset: Dataset; symbol: string 
                 <Pressable
                   key={i}
                   disabled={!cell || future}
+                  // The blank days before the first and after the last are not read out.
+                  accessible={!!cell}
                   accessibilityRole="button"
                   accessibilityLabel={
                     cell

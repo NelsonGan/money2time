@@ -21,7 +21,7 @@ import { unlockPdf } from './pdfUnlock';
 
 export type AttachmentSource = 'camera' | 'library' | 'file';
 
-export type PickAttachmentsResult =
+type PickAttachmentsResult =
   | { status: 'picked'; attachments: ChatAttachment[] }
   | { status: 'cancelled' }
   | { status: 'denied' }
@@ -97,7 +97,7 @@ async function pickPhotos(
   if (!assets.length) return { status: 'cancelled' };
   const attachments: ChatAttachment[] = [];
   for (const asset of assets) {
-    const name = asset.fileName?.trim() || 'Photo';
+    const name = asset.fileName?.trim() || fileNameOf(asset.uri);
     try {
       attachments.push(await shrinkPhoto(asset.uri, name, asset));
     } catch {
@@ -107,6 +107,16 @@ async function pickPhotos(
     }
   }
   return { status: 'picked', attachments };
+}
+
+/** A file's own name when the picker gives none (a camera photo): the last part of its path. */
+function fileNameOf(uri: string): string {
+  const last = uri.split(/[?#]/)[0].split('/').filter(Boolean).pop() ?? '';
+  try {
+    return decodeURIComponent(last) || last;
+  } catch {
+    return last;
+  }
 }
 
 async function pickFile(): Promise<PickAttachmentsResult> {
@@ -119,7 +129,7 @@ async function pickFile(): Promise<PickAttachmentsResult> {
   );
   const asset = result.canceled ? null : result.assets?.[0];
   if (!asset) return { status: 'cancelled' };
-  const name = asset.name?.trim() || 'File';
+  const name = asset.name?.trim() || fileNameOf(asset.uri);
   const pdf = asset.mimeType === 'application/pdf' || /\.pdf$/i.test(name);
   // The picker's copy goes unless it is the attachment itself or the locked
   // PDF still to be opened (the screen discards that one).

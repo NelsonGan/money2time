@@ -41,8 +41,9 @@ export interface AssistantEnv {
   ASSISTANT_REASONING?: string;
   ASSISTANT_LIMITER?: RateLimit;
   /**
-   * Local development only (.dev.vars): send steps to dev/assistant-bridge.mjs,
-   * which answers with Claude Haiku through `claude -p` on a Claude subscription.
+   * Local development only (`wrangler dev --var`): send steps to
+   * dev/assistant-bridge.mjs, which answers with Claude Haiku through `claude -p`
+   * on a Claude subscription. Honoured only for a loopback address (devBridge).
    */
   ASSISTANT_DEV_BRIDGE?: string;
 }
@@ -58,9 +59,11 @@ const MODEL_TIMEOUT_MS = 60000;
 // Thinking counts towards this and is not held to a budget at low effort: a
 // usual question thinks ~600-900 tokens and answers in ~400, but checking a
 // statement against the app's entries thought 2,800 to 4,200, and at 3,000 the
-// answer was cut off mid-sentence (2026-12-09). Set high so only time ends an
-// answer; only what is used is billed, and every model in the chain allows it.
-const MAX_TOKENS = 50000;
+// answer was cut off mid-sentence (2026-12-09). 16K is what Haiku writes in
+// MODEL_TIMEOUT_MS, so only time ends a real answer. No higher: OpenRouter bills
+// a call that is not streamed in full even after the Worker stops waiting, so
+// the cap is what one timed-out call can cost.
+const MAX_TOKENS = 16000;
 const MAX_MESSAGES = 120;
 // The app trims the conversation to well under this (a tool result is <12K
 // characters). It keeps a request far below 100K tokens, where the price
@@ -72,6 +75,9 @@ const MAX_BLOCK_CHARS = 20_000;
 // and at most six files in the whole conversation.
 const MAX_ATTACHMENT_CHARS = 14_200_000;
 const MAX_ATTACHMENTS = 6;
+// One PDF: the app's 5 MB (lib/attachmentRules.ts MAX_PDF_BYTES) as base64.
+const MAX_PDF_CHARS = Math.ceil((5 * 1024 * 1024) / 3) * 4;
+const MAX_FILE_NAME = 200;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 const BASE64_START = /^[A-Za-z0-9+/]{16}/;
 const QUESTION_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -113,9 +119,12 @@ function readBody(raw: unknown): StepBody | string {
         const mediaOk =
           type === 'image' ? IMAGE_TYPES.has(String(block.media_type)) : block.media_type === 'application/pdf';
         if (!mediaOk || typeof block.data !== 'string' || !BASE64_START.test(block.data)) return 'invalid_messages';
-        if (block.name !== undefined && (typeof block.name !== 'string' || block.name.length > 200)) {
-          return 'invalid_messages';
+        if (block.name !== undefined && typeof block.name !== 'string') return 'invalid_messages';
+        // A long name is cut, not refused: chats kept by older apps may hold one.
+        if (typeof block.name === 'string' && block.name.length > MAX_FILE_NAME) {
+          block.name = block.name.slice(0, MAX_FILE_NAME);
         }
+        if (type === 'document' && block.data.length > MAX_PDF_CHARS) return 'too_long';
         attachmentChars += block.data.length;
         attachments++;
         if (attachmentChars > MAX_ATTACHMENT_CHARS || attachments > MAX_ATTACHMENTS) return 'too_long';
@@ -186,8 +195,10 @@ export async function handleAssistantCredits(request: Request, env: Env): Promis
   if (typeof appUserId !== 'string' || !appUserId) return json({ error: 'missing_app_user_id' }, 400);
   if (!(await verifyAppUser(request, appUserId, env))) return json({ error: 'unauthorized' }, 401);
   try {
-    const [accountId, { isPro }] = await Promise.all([signedInAccount(request, env), getEntitlement(appUserId, env)]);
+    // The session first: a signed-out request never reaches RevenueCat.
+    const accountId = await signedInAccount(request, env);
     if (!accountId) return json({ error: 'sign_in' }, 401);
+    const { isPro } = await getEntitlement(appUserId, env);
     const { credits } = await readCredits(env, accountId, isPro, new Date());
     return json({ credits }, 200);
   } catch (error) {
@@ -225,11 +236,10 @@ export async function handleAssistantStep(
   }
 
   try {
-    const [accountId, { isPro }] = await Promise.all([
-      signedInAccount(request, env),
-      getEntitlement(body.appUserId, env),
-    ]);
+    // The session first: a signed-out request never reaches RevenueCat.
+    const accountId = await signedInAccount(request, env);
     if (!accountId) return json({ error: 'sign_in' }, 401);
+    const { isPro } = await getEntitlement(body.appUserId, env);
     return await step(request, env, ctx, body, accountId, isPro, reqId, startedAt);
   } catch (error) {
     // D1, RevenueCat or the accounts Worker failing: a JSON answer the app understands.
@@ -257,6 +267,8 @@ async function step(
       log('assistant_no_credits', { reqId, appUserId: body.appUserId, accountId, isPro, limit: claim.credits.limit });
       return json({ error: 'no_credits', credits: claim.credits }, 402);
     }
+    // The question id has used its whole step budget: asking again under it
+    // cannot work, so the app says so rather than offering a retry.
     return json({ error: 'too_many_steps', credits: claim.credits }, 409);
   }
   // The app's own count, so a retry gets its tool steps again; the Worker's
@@ -293,16 +305,22 @@ async function step(
     ));
   } catch (error) {
     ctx.waitUntil(trace.flush(env));
-    // The step never answered: it costs nothing.
-    const credits = await releaseStep(env, accountId, body.questionId, claim, now).catch(() => claim.credits);
-    const message = error instanceof Error ? error.message : String(error);
-    const capacity = error instanceof ModelError && error.status === 429;
+    const failure = error instanceof StepFailed ? error : new StepFailed(error, false);
+    // No model answered (an HTTP error, a dropped connection, no capacity): the
+    // step costs nothing. One a model may have billed (it answered, if only with
+    // nothing usable, or ran out of time) keeps its credit and its step, so a
+    // retry under the same id is free but cannot loop on our bill.
+    const credits = failure.billed
+      ? claim.credits
+      : await releaseStep(env, accountId, body.questionId, claim, now).catch(() => claim.credits);
+    const capacity = failure.last instanceof ModelError && failure.last.status === 429;
     logError('assistant_failed', {
       reqId,
       appUserId: body.appUserId,
       step: stepNumber,
       capacity,
-      error: message.slice(0, 300),
+      billed: failure.billed,
+      error: failure.message.slice(0, 300),
     });
     return json({ error: capacity ? 'capacity' : 'failed', credits }, capacity ? 429 : 502);
   }
@@ -333,6 +351,35 @@ class ModelError extends Error {
     readonly status: number,
   ) {
     super(message);
+  }
+}
+
+/** A step no model answered; `billed` when a model call may still have cost us (see step). */
+class StepFailed extends Error {
+  constructor(
+    readonly last: unknown,
+    readonly billed: boolean,
+  ) {
+    super(last instanceof Error ? last.message : String(last));
+  }
+}
+
+/** A call the Worker stopped waiting for: the model may have run (and billed) to the end. */
+function timedOut(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
+}
+
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/** The dev bridge's URL, only when it is on this machine, so production never sends steps elsewhere. */
+function devBridge(env: Env): string | null {
+  const raw = env.ASSISTANT_DEV_BRIDGE?.trim();
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return LOOPBACK_HOSTS.has(url.hostname) ? raw.replace(/\/$/, '') : null;
+  } catch {
+    return null;
   }
 }
 
@@ -369,8 +416,9 @@ async function runStep(
 ): Promise<{ result: StepResult; model: string }> {
   // The last step answers: a tool call a model makes anyway is dropped.
   const allowed = new Set(finalStep ? [] : tools.map((tool) => tool.name));
-  if (env.ASSISTANT_DEV_BRIDGE) {
-    const res = await fetch(`${env.ASSISTANT_DEV_BRIDGE.replace(/\/$/, '')}/step`, {
+  const bridge = devBridge(env);
+  if (bridge) {
+    const res = await fetch(`${bridge}/step`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -382,7 +430,8 @@ async function runStep(
       }),
     });
     const out = (await res.json()) as { content?: StepResult['content']; stop_reason?: string; error?: string };
-    if (!res.ok) throw new ModelError(`bridge ${res.status}: ${out.error ?? ''}`, res.status);
+    // The bridge runs on a Claude subscription: nothing is billed.
+    if (!res.ok) throw new StepFailed(new ModelError(`bridge ${res.status}: ${out.error ?? ''}`, res.status), false);
     return {
       result: { content: out.content ?? [], stopReason: out.stop_reason === 'tool_use' ? 'tool_use' : 'end_turn' },
       model: 'dev-bridge',
@@ -390,6 +439,9 @@ async function runStep(
   }
   const reasoning = (['off', 'low', 'medium'] as const).find((r) => r === env.ASSISTANT_REASONING) ?? 'low';
   let lastError: unknown = new Error('no model');
+  // Whether any call may have cost us: a model answered (if only with nothing
+  // usable) or ran past the time the Worker waits. An HTTP error is not billed.
+  let billed = false;
   const files = hasAttachments(body.messages);
   for (const choice of modelChain(env, country, files.images || files.documents)) {
     const calledAt = Date.now();
@@ -425,11 +477,14 @@ async function runStep(
         // Error bodies can quote the input, which is the user's data: status only.
         throw new ModelError(`openrouter ${res.status}`, res.status);
       }
-      // A parse error quotes the body, which can hold the user's data: a fixed message.
-      const completion = await res.json().catch(() => {
+      // A parse error quotes the body, which can hold the user's data: a fixed
+      // message. A body that never arrived whole may still have been billed.
+      const completion = (await res.json().catch(() => {
+        billed = true;
         throw new Error('openrouter invalid json');
-      });
-      const result = fromCompletion(completion as Parameters<typeof fromCompletion>[0], allowed, choice.anthropic);
+      })) as Parameters<typeof fromCompletion>[0] | null;
+      if (completion?.usage || completion?.choices?.length) billed = true;
+      const result = fromCompletion(completion ?? {}, allowed, choice.anthropic);
       usage = result.usage;
       if (choice.anthropic && usage?.is_byok === false) {
         markAnthropicBilledToCredits();
@@ -440,6 +495,7 @@ async function runStep(
     } catch (error) {
       failure = error instanceof Error ? error.message : String(error);
       lastError = error;
+      if (timedOut(error)) billed = true;
       log('assistant_model_failed', { reqId, model: choice.model, error: failure.slice(0, 200) });
     } finally {
       trace.recordGeneration({
@@ -458,5 +514,5 @@ async function runStep(
       });
     }
   }
-  throw lastError;
+  throw new StepFailed(lastError, billed);
 }

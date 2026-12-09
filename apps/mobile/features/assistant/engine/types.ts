@@ -39,6 +39,12 @@ export interface AssistantData {
   albumOf?: (transactionId: string) => { id: string; name: string; icon?: string | null } | null;
   /** Every album and group on this ledger, archived ones too (get_albums, the albums filter). */
   albums?: readonly AssistantAlbum[];
+  /**
+   * Entries whose split bills a shared group settles, which the Balances page
+   * leaves out (the app's `getAlbumOwnedTransactionIds`). Without it, every
+   * group's entries.
+   */
+  settledInGroups?: ReadonlySet<string>;
 }
 
 /** An album (the user's own) or a group (shared), as the assistant reads it. */

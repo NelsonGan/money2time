@@ -9,7 +9,6 @@ import { DatabaseSync } from 'node:sqlite';
 // require, not import: the app's typecheck does not know Workers types.
 const {
   claimStep,
-  grantCredits,
   readCredits,
   releaseStep,
 } = require('../../../cloudflare/workers/receipt-scanner/src/assistant/credits');
@@ -59,6 +58,23 @@ async function ask(questionId: string, isPro = false, now = NOW) {
 
 async function used() {
   return (await readCredits(env, ACCOUNT, false, NOW)).credits.used;
+}
+
+/** Extra credits, as support grants them with SQL (README: Credits). */
+function grant(reference: string, credits: number, source: string, expiresAt: number | null) {
+  db.prepare(
+    `INSERT INTO assistant_credit_grants (id, account_id, credits, remaining, source, reference, expires_at, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+  ).run(
+    `grant-${reference}`,
+    ACCOUNT,
+    credits,
+    credits,
+    source,
+    reference,
+    expiresAt,
+    NOW.getTime(),
+  );
 }
 
 function override(plan: 'free' | 'pro' | 'any', limit: number, expiresAt: number | null = null) {
@@ -176,16 +192,8 @@ describe('assistant credits', () => {
   it('spends extra credits only after the allowance, soonest to expire first', async () => {
     const later = NOW.getTime() + 30 * 86_400_000;
     const sooner = NOW.getTime() + 86_400_000;
-    await grantCredits(
-      env,
-      { accountId: ACCOUNT, credits: 2, source: 'purchase', reference: 'txn-1', expiresAt: later },
-      NOW,
-    );
-    await grantCredits(
-      env,
-      { accountId: ACCOUNT, credits: 1, source: 'gift', reference: 'gift-1', expiresAt: sooner },
-      NOW,
-    );
+    grant('txn-1', 2, 'purchase', later);
+    grant('gift-1', 1, 'gift', sooner);
     expect((await readCredits(env, ACCOUNT, false, NOW)).credits).toMatchObject({
       remaining: 6,
       extra: 3,
@@ -212,17 +220,5 @@ describe('assistant credits', () => {
     expect(claim.charged).toMatchObject({ to: 'grant' });
     await releaseStep(env, ACCOUNT, 'q5', claim, NOW);
     expect((await readCredits(env, ACCOUNT, false, NOW)).credits.extra).toBe(2);
-  });
-
-  it('grants a purchase once, however often it is reported', async () => {
-    const grant = {
-      accountId: ACCOUNT,
-      credits: 20,
-      source: 'purchase' as const,
-      reference: 'txn-9',
-    };
-    expect(await grantCredits(env, grant, NOW)).toBe(true);
-    expect(await grantCredits(env, grant, NOW)).toBe(false);
-    expect((await readCredits(env, ACCOUNT, false, NOW)).credits.extra).toBe(20);
   });
 });

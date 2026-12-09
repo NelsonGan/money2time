@@ -12,7 +12,7 @@ import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 
 import type { Dataset } from '../../engine/types';
-import { formatMoney, formatMoneyShort, formatPercent } from '../format';
+import { formatMoney, formatMoneyShort, formatPercent, toolLabel } from '../format';
 import { rowHasIcon, RowIcon } from './RowIcon';
 
 const RADIUS = 64;
@@ -28,7 +28,7 @@ function point(angle: number, radius: number): string {
 }
 
 /** A ring segment between two angles (radians, 0 = 3 o'clock). */
-export function ringPath(start: number, end: number): string {
+function ringPath(start: number, end: number): string {
   // A full ring is drawn as two halves: an arc cannot start and end at one point.
   if (end - start >= Math.PI * 2 - 1e-6) {
     const mid = start + Math.PI;
@@ -42,6 +42,26 @@ export function ringPath(start: number, end: number): string {
     `A${INNER},${INNER} 0 ${large} 0 ${point(start, INNER)}`,
     'Z',
   ].join(' ');
+}
+
+/**
+ * At most `limit` slices: the rest fold into one "Other (n)", so the ring
+ * still adds up to the shares the legend shows.
+ */
+function withinLimit(rows: Dataset['rows'], limit: number): Dataset['rows'] {
+  if (rows.length <= limit) return rows;
+  const rest = rows.slice(limit - 1);
+  const shares = rest.map((row) => row.share);
+  return [
+    ...rows.slice(0, limit - 1),
+    {
+      label: `Other (${rest.length})`,
+      value: rest.reduce((sum, row) => sum + Number(row.value), 0),
+      ...(shares.every((share) => typeof share === 'number')
+        ? { share: shares.reduce<number>((sum, share) => sum + Number(share), 0) }
+        : {}),
+    },
+  ];
 }
 
 /**
@@ -60,7 +80,10 @@ export function DonutChart({
 }) {
   const colors = useThemeColors();
   const [picked, setPicked] = useState<number | null>(null);
-  const rows = dataset.rows.filter((row) => Number(row.value) > 0).slice(0, limit ?? 8);
+  const rows = withinLimit(
+    dataset.rows.filter((row) => Number(row.value) > 0),
+    Math.max(2, limit ?? 8),
+  );
   const sum = rows.reduce((s, r) => s + Number(r.value), 0);
   const total = typeof dataset.meta.total === 'number' ? dataset.meta.total : sum;
   const pick = (index: number) => {
@@ -109,7 +132,7 @@ export function DonutChart({
                 numberOfLines={1}
                 style={{ color: colors.textSoft, maxWidth: INNER * 1.6, fontSize: 11 }}
               >
-                {String(chosen.label)}
+                {toolLabel(String(chosen.label))}
               </Text>
               <Text
                 variant="bodyStrong"
@@ -169,7 +192,7 @@ export function DonutChart({
                 className="min-w-0 flex-1"
                 style={{ color: colors.text }}
               >
-                {String(row.label)}
+                {toolLabel(String(row.label))}
               </Text>
               <Text
                 variant="caption"

@@ -1,7 +1,7 @@
 import type { Dataset } from '../engine/types';
 
 /** Chart types the model can ask for (the system prompt lists them). */
-export const CHART_TYPES = [
+const CHART_TYPES = [
   'stats',
   'bar',
   'donut',
@@ -15,9 +15,9 @@ export const CHART_TYPES = [
   'recurring',
   'table',
 ] as const;
-export type ChartType = (typeof CHART_TYPES)[number];
+type ChartType = (typeof CHART_TYPES)[number];
 
-export type StatUnit = 'money' | 'hours' | 'count' | 'percent';
+type StatUnit = 'money' | 'hours' | 'count' | 'percent';
 
 export interface StatItem {
   label: string;
@@ -37,7 +37,7 @@ export interface ChartSpec {
   items?: StatItem[];
 }
 
-export type AnswerPart =
+type AnswerPart =
   | { kind: 'text'; text: string }
   | { kind: 'chart'; spec: ChartSpec }
   | { kind: 'chart_error'; raw: string };

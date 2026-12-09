@@ -6,15 +6,18 @@ import {
 } from '~/features/insights/assetHistory';
 import { buildInstalmentPlans } from '~/features/instalments/lib/instalmentPlan';
 import { loanInterestModelOf } from '~/features/loans/lib/loanMath';
-import type { BudgetPeriod, TransactionWithRelations } from '~/types';
+import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
+import type { AccountType, BudgetPeriod, TransactionWithRelations } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
 import {
-  addDaysToDayKey,
   projectRecurringOccurrences,
   recurringAmountPerMonth,
+  recurringRunFeeSpend,
+  recurringRunRuleId,
   recurringRunSpend,
 } from '~/utils/recurringRules';
+import { asSpendingRow } from '~/utils/spending';
 
 import {
   creditFacts,
@@ -35,6 +38,8 @@ import {
   hasWage,
   hours,
   hoursOf,
+  isDayKey,
+  isMonthKey,
   matchesSearch,
   money,
   monthKeyOf,
@@ -42,6 +47,7 @@ import {
   payeeKey,
   ratio,
   readRange,
+  reportingValue,
   resolveAccounts,
   resolveAlbums,
   resolveCategories,
@@ -181,12 +187,42 @@ interface Filters {
   receipt: boolean | undefined;
 }
 
-function readCurrencies(value: unknown): Set<string> | null {
-  const list = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
-  const codes = list.filter(
-    (c): c is string => typeof c === 'string' && /^[a-z]{3}$/i.test(c.trim()),
+/** ISO currency codes; a code that is not one is an error, not a filter quietly dropped. */
+function readCurrencies(value: unknown): Set<string> | ToolError | null {
+  if (value === undefined || value === null) return null;
+  const list = (Array.isArray(value) ? value : [value]).filter(
+    (c) => !(typeof c === 'string' && c.trim() === ''),
   );
-  return codes.length ? new Set(codes.map((c) => c.trim().toUpperCase())) : null;
+  if (list.length === 0) return null;
+  const bad = list.filter((c) => typeof c !== 'string' || !/^[a-z]{3}$/i.test(c.trim()));
+  if (bad.length) {
+    return { error: `currencies must be ISO codes such as JPY, not ${JSON.stringify(bad)}` };
+  }
+  return new Set((list as string[]).map((c) => c.trim().toUpperCase()));
+}
+
+/** An optional number; text that is not one is an error. */
+function readAmount(value: unknown, key: string): number | undefined | ToolError {
+  if (value === undefined || value === null || value === '') return undefined;
+  const n = num(value);
+  return n === undefined ? { error: `${key} must be a number` } : n;
+}
+
+/** An optional choice among `allowed`; anything else is an error. */
+function readChoice<T extends string>(
+  value: unknown,
+  key: string,
+  allowed: readonly T[],
+): T | undefined | ToolError {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'string' && (allowed as readonly string[]).includes(value.trim())) {
+    return value.trim() as T;
+  }
+  return { error: `${key} must be one of ${allowed.join(', ')}` };
+}
+
+function isError(value: unknown): value is ToolError {
+  return !!value && typeof value === 'object' && 'error' in value;
 }
 
 function readFilters(data: AssistantData, input: Input): Filters | ToolError {
@@ -198,8 +234,19 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
   if (accounts && isToolError(accounts as ToolOutput)) return accounts as ToolError;
   const albums = resolveAlbums(data, input.albums);
   if (albums && isToolError(albums as ToolOutput)) return albums as ToolError;
-  const sentiment = str(input.sentiment);
-  const reimbursement = str(input.reimbursement);
+  const currencies = readCurrencies(input.currencies);
+  if (isError(currencies)) return currencies;
+  const min = readAmount(input.min_amount, 'min_amount');
+  if (isError(min)) return min;
+  const max = readAmount(input.max_amount, 'max_amount');
+  if (isError(max)) return max;
+  const sentiment = readChoice(input.sentiment, 'sentiment', ['happy', 'neutral', 'sad']);
+  if (isError(sentiment)) return sentiment;
+  const reimbursement = readChoice(input.reimbursement, 'reimbursement', ['pending', 'paid']);
+  if (isError(reimbursement)) return reimbursement;
+  if (input.receipt !== undefined && input.receipt !== null && typeof input.receipt !== 'boolean') {
+    return { error: 'receipt must be true or false' };
+  }
   return {
     categories: (categories as { ids: Set<string> } | null)?.ids ?? null,
     excluded: (excluded as { ids: Set<string> } | null)?.ids ?? null,
@@ -207,12 +254,11 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
     search: str(input.search),
     groupOf: (tx) => data.albumOf?.(tx.id)?.name ?? null,
     albums: (albums as { transactionIds: Set<string> } | null)?.transactionIds ?? null,
-    currencies: readCurrencies(input.currencies),
-    min: num(input.min_amount),
-    max: num(input.max_amount),
-    sentiment: sentiment && ['happy', 'neutral', 'sad'].includes(sentiment) ? sentiment : undefined,
-    reimbursement:
-      reimbursement === 'pending' || reimbursement === 'paid' ? reimbursement : undefined,
+    currencies,
+    min,
+    max,
+    sentiment,
+    reimbursement,
     receipt: typeof input.receipt === 'boolean' ? input.receipt : undefined,
   };
 }
@@ -289,6 +335,38 @@ function collect(
     if (passes(item, filters)) items.push(item);
   }
   return items;
+}
+
+/**
+ * A range running past today counts only up to today: entries dated later
+ * (a planned bill, an instalment) have not been spent yet. The rest of the
+ * range is given apart, so its planned part can be named on its own.
+ */
+function splitAtToday(
+  data: AssistantData,
+  range: DayRange,
+): { done: DayRange; later: DayRange | null } {
+  if (range.from <= data.today && range.to > data.today) {
+    return {
+      done: { from: range.from, to: data.today },
+      later: { from: addDays(data.today, 1), to: range.to },
+    };
+  }
+  return { done: range, later: null };
+}
+
+/** The planned part of a running range, for meta: what it comes to and how many entries. */
+function afterTodayMeta(items: readonly FlowItem[], cashflow = false): Record<string, Cell> {
+  if (items.length === 0) return {};
+  const sum = (flow?: Flow) =>
+    money(items.filter((x) => !flow || x.flow === flow).reduce((s, x) => s + x.value, 0));
+  return cashflow
+    ? {
+        after_today_income: sum('income'),
+        after_today_expense: sum('expense'),
+        after_today_count: items.length,
+      }
+    : { after_today: sum(), after_today_count: items.length };
 }
 
 const WEEKDAYS = WEEKDAY_NAMES.map((name) => name.slice(0, 3));
@@ -476,6 +554,15 @@ function bucketize(
   return [...buckets.values()];
 }
 
+/**
+ * Groups a breakdown keeps by name before the rest become "Other": one less
+ * than the limit, so the rows stay within it, but never none (a limit of 1
+ * still names the biggest group).
+ */
+function keptBeforeOther(limit: number): number {
+  return Math.max(1, limit - 1);
+}
+
 function readFlow(value: unknown): 'expense' | 'income' | 'cashflow' | ToolError {
   if (value === undefined || value === null || value === '') return 'expense';
   if (value === 'expense' || value === 'income' || value === 'cashflow') return value;
@@ -498,7 +585,11 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (typeof group !== 'string') return group;
   const tooLong = seriesTooLong(group, range);
   if (tooLong) return tooLong;
-  const items = collect(data, range, type === 'cashflow' ? 'both' : type, filters as Filters);
+  const wanted = type === 'cashflow' ? 'both' : type;
+  // Up to today only; what is dated later in the range is planned (meta after_today).
+  const { done, later } = splitAtToday(data, range);
+  const items = collect(data, done, wanted, filters as Filters);
+  const planned = later ? collect(data, later, wanted, filters as Filters) : [];
   const buckets = bucketize(groupingData(data, input), items, group, range);
   const isTime = TIME_GROUPS.has(group) || group === 'weekday';
   const wage = hasWage(data);
@@ -510,6 +601,7 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
     const current = currentBucketKey(data, group);
     if (current) meta._current = current;
   }
+  Object.assign(meta, afterTodayMeta(planned, type === 'cashflow'));
 
   if (type === 'cashflow') {
     let shown = buckets;
@@ -517,9 +609,10 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
       buckets.sort((a, b) => b.income + b.expense - (a.income + a.expense));
       const limit = clampInt(input.limit, 12, 1, MAX_LIST);
       if (buckets.length > limit) {
-        const rest = buckets.slice(limit - 1);
+        const keep = keptBeforeOther(limit);
+        const rest = buckets.slice(keep);
         shown = [
-          ...buckets.slice(0, limit - 1),
+          ...buckets.slice(0, keep),
           {
             key: 'other',
             label: `Other (${rest.length})`,
@@ -572,11 +665,12 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   } else {
     buckets.sort((a, b) => b.value - a.value);
   }
-  const limit = clampInt(input.limit, isTime ? MAX_DAY_ROWS : 12, 1, MAX_DAY_ROWS);
+  const limit = clampInt(input.limit, 12, 1, MAX_LIST);
   let shown = buckets;
   if (!isTime && buckets.length > limit) {
-    shown = buckets.slice(0, limit - 1);
-    const rest = buckets.slice(limit - 1);
+    const keep = keptBeforeOther(limit);
+    shown = buckets.slice(0, keep);
+    const rest = buckets.slice(keep);
     shown.push({
       key: 'other',
       label: `Other (${rest.length})`,
@@ -623,22 +717,32 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
     if (where) meta.search_categories = where;
   }
   if (isTime && buckets.length > 0) {
+    // Buckets the range only partly covers (a payday month cut by a calendar
+    // year, the week a range starts mid-way) are not ranked or averaged.
+    const whole = buckets.filter((b) => !isPartialBucket(data, group, b.key, range));
+    const ranked = whole.length > 0 ? whole : buckets;
+    if (ranked.length < buckets.length) {
+      meta.partial = buckets
+        .filter((b) => !whole.includes(b))
+        .map((b) => b.label)
+        .join(', ');
+    }
     // The average leaves out a bucket still running, which would drag it down,
     // and those before anything was recorded (zeros that are not spending).
     const started = bucketKeyOf(data, group, firstDay(data));
-    const complete = buckets.filter(
+    const complete = ranked.filter(
       (b) => !isOngoingBucket(data, group, b.key) && (!started || b.key >= started),
     );
-    const base = complete.length > 0 ? complete : buckets;
+    const base = complete.length > 0 ? complete : ranked;
     meta.average = money(base.reduce((s, b) => s + b.value, 0) / base.length);
-    if (started && buckets[0].key < started && complete.length > 0) {
+    if (started && ranked[0].key < started && complete.length > 0) {
       meta.average_from = complete[0].label;
     }
-    const peak = buckets.reduce((best, b) => (b.value > best.value ? b : best), buckets[0]);
+    const peak = ranked.reduce((best, b) => (b.value > best.value ? b : best), ranked[0]);
     meta.peak = peak.label;
     // The top few read off, so "which days / months were biggest" is not ranked by eye.
-    if (buckets.length > 3) {
-      meta.highest = [...buckets]
+    if (ranked.length > 3) {
+      meta.highest = [...ranked]
         .filter((b) => b.value > 0)
         .sort((x, y) => y.value - x.value)
         .slice(0, 3)
@@ -774,6 +878,25 @@ function filtersAskAllTime(input: Input): boolean {
   );
 }
 
+/**
+ * Whether the range covers only part of a time bucket: it starts after the
+ * bucket does, or ends before it does (an end at today or later is a bucket
+ * still running, which the average handles on its own).
+ */
+function isPartialBucket(
+  data: AssistantData,
+  group: GroupBy,
+  key: string,
+  range: DayRange,
+): boolean {
+  let span: DayRange;
+  if (group === 'week') span = { from: key, to: addDays(key, 6) };
+  else if (group === 'month') span = monthRange(data, key);
+  else if (group === 'year') span = { from: `${key}-01-01`, to: `${key}-12-31` };
+  else return false;
+  return span.from < range.from || (span.to > range.to && range.to < data.today);
+}
+
 function isOngoingBucket(data: AssistantData, group: GroupBy, key: string): boolean {
   if (group === 'month') return key === currentMonthKey(data);
   if (group === 'week') return key === weekStartOf(data.today, data.weekStartsOn);
@@ -793,11 +916,18 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   const thisMonth = monthRange(data, currentMonthKey(data));
   const lastMonth = monthRange(data, shiftMonthKey(currentMonthKey(data), -1));
   // A bare string ("2026-11") is that one period.
-  const asRange = (value: unknown): Input =>
-    typeof value === 'string' ? { from: value, to: value } : ((value ?? {}) as Input);
-  const period = readRange(data, asRange(input.period), thisMonth);
+  const asRange = (value: unknown): Input | null => {
+    if (value === undefined || value === null) return {};
+    if (typeof value === 'string') return { from: value, to: value };
+    return typeof value === 'object' && !Array.isArray(value) ? (value as Input) : null;
+  };
+  const periodInput = asRange(input.period);
+  if (!periodInput) return { error: 'period must be {from, to} or one date string' };
+  const baselineInput = asRange(input.baseline);
+  if (!baselineInput) return { error: 'baseline must be {from, to} or one date string' };
+  const period = readRange(data, periodInput, thisMonth);
   if ('error' in period) return { error: `period: ${period.error}` };
-  const baseline = readRange(data, asRange(input.baseline), lastMonth);
+  const baseline = readRange(data, baselineInput, lastMonth);
   if ('error' in baseline) return { error: `baseline: ${baseline.error}` };
   const group = readGroup(input.group_by, 'category');
   if (typeof group !== 'string') return group;
@@ -830,8 +960,20 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     running && sameLength && cutDay < baseline.to ? { from: baseline.from, to: cutDay } : baseline;
 
   const keyed = groupingData(data, input);
-  const a = bucketize(keyed, collect(data, period, type, filters as Filters), group, period);
-  const b = bucketize(keyed, collect(data, cut, type, filters as Filters), group, cut);
+  // Each side up to today: entries dated later have not been spent yet.
+  const periodSplit = splitAtToday(data, period);
+  const a = bucketize(
+    keyed,
+    collect(data, periodSplit.done, type, filters as Filters),
+    group,
+    period,
+  );
+  const b = bucketize(
+    keyed,
+    collect(data, splitAtToday(data, cut).done, type, filters as Filters),
+    group,
+    cut,
+  );
   const byKey = new Map<
     string,
     {
@@ -905,9 +1047,12 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     meta.period_in_progress = true;
     meta.days_elapsed = elapsed + 1;
   }
+  if (periodSplit.later) {
+    Object.assign(meta, afterTodayMeta(collect(data, periodSplit.later, type, filters as Filters)));
+  }
   if (cut !== baseline) {
     // The whole baseline, for "last month came to …".
-    const whole = collect(data, baseline, type, filters as Filters);
+    const whole = collect(data, splitAtToday(data, baseline).done, type, filters as Filters);
     meta.baseline_full_to = baseline.to;
     meta.baseline_full_total = money(whole.reduce((s, x) => s + x.value, 0));
   }
@@ -960,10 +1105,21 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
       : undefined,
   );
   if ('error' in range) return range;
-  const sort = str(input.sort) ?? 'date_desc';
+  const sortChoice = readChoice(input.sort, 'sort', [
+    'date_desc',
+    'date_asc',
+    'amount_desc',
+    'amount_asc',
+  ]);
+  if (isError(sortChoice)) return sortChoice;
+  const sort = sortChoice ?? 'date_desc';
   const limit = clampInt(input.limit, 10, 1, MAX_LIST);
 
   const items: FlowItem[] = [];
+  // A range running past today lists up to today; entries dated later are
+  // planned, counted apart (meta after_today) rather than listed as spent.
+  const { later } = splitAtToday(data, range);
+  const planned: FlowItem[] = [];
   // What each listed entry is, for type all: spending, income or a transfer.
   const kindOf = new Map<FlowItem, 'expense' | 'income' | 'transfer'>();
   const flowData = withClaims(data, filters);
@@ -973,14 +1129,21 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     if (day < range.from || day > range.to) continue;
     const flow = flowOf(flowData, tx);
     let item: FlowItem | null = null;
-    if (flow && (type === 'all' || type === flow.flow)) {
+    if (type === 'transfer') {
+      // Every transfer, also a loan repayment counted as spending: it is
+      // still a transfer between two of the user's accounts (both ends match
+      // an accounts filter).
+      if (tx.type === 'transfer') {
+        item = { tx, row: tx, flow: 'expense', value: reportingValue(data, tx), day };
+      }
+    } else if (flow && (type === 'all' || type === flow.flow)) {
       item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
-    } else if (!flow && tx.type === 'transfer' && (type === 'transfer' || type === 'all')) {
-      item = { tx, row: tx, flow: 'expense', value: data.toReporting(tx.amount, tx.currency), day };
+    } else if (!flow && tx.type === 'transfer' && type === 'all') {
+      item = { tx, row: tx, flow: 'expense', value: reportingValue(data, tx), day };
     }
     if (item && passes(item, filters)) {
-      items.push(item);
-      kindOf.set(item, flow ? flow.flow : 'transfer');
+      (later && day > data.today ? planned : items).push(item);
+      kindOf.set(item, flow && type !== 'transfer' ? flow.flow : 'transfer');
     }
   }
   const byDate = (x: FlowItem, y: FlowItem) =>
@@ -998,6 +1161,7 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     }
   });
   const wage = hasWage(data);
+  const rulesById = new Map(data.recurringRules.map((rule) => [rule.id, rule]));
   const rows: Row[] = items.slice(0, limit).map((item) => {
     const { tx, row, value, day } = item;
     const account = data.accounts.find((a) => a.id === (row.accountId ?? tx.fromAccountId));
@@ -1025,7 +1189,14 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     // One payment of a plan, and what the whole plan costs: the purchase.
     if (tx.instalmentNumber && tx.instalmentCount) {
       out.instalment = `${tx.instalmentNumber}/${tx.instalmentCount}`;
-      out.plan_total = money(value * tx.instalmentCount);
+      // The plan's own price when it has one: payments rounded to cents
+      // (499.92 × 12) do not add up to it exactly.
+      const plan = rulesById.get(tx.instalmentRuleId ?? recurringRunRuleId(tx.id) ?? '');
+      out.plan_total = money(
+        plan?.instalmentTotal != null && plan.instalmentTotal > 0
+          ? data.toReporting(plan.instalmentTotal, plan.currency)
+          : value * tx.instalmentCount,
+      );
     }
     if (tx.reimbursable) out.reimbursement = tx.reimbursedAt ? 'paid' : 'pending';
     if (wage) out.hours = hours(hoursOf(data, tx, value));
@@ -1049,12 +1220,18 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
   };
   if (type === 'all') {
     // Spending, income and transfers never add up to one meaningful total.
-    const totalOf = (kind: 'expense' | 'income' | 'transfer') =>
-      money(items.filter((x) => kindOf.get(x) === kind).reduce((s, x) => s + x.value, 0));
+    const totalOf = (kind: 'expense' | 'income' | 'transfer', list = items) =>
+      money(list.filter((x) => kindOf.get(x) === kind).reduce((s, x) => s + x.value, 0));
     meta.spending_total = totalOf('expense');
     meta.income_total = totalOf('income');
     meta.transfer_total = totalOf('transfer');
+    if (planned.length) {
+      meta.after_today_spending = totalOf('expense', planned);
+      meta.after_today_income = totalOf('income', planned);
+      meta.after_today_count = planned.length;
+    }
   } else {
+    Object.assign(meta, afterTodayMeta(planned));
     meta.matched_total = money(items.reduce((s, x) => s + x.value, 0));
     if (filters.search) {
       const where = searchCategories(items);
@@ -1082,8 +1259,15 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
   if (!['week', 'month', 'year'].includes(period)) {
     return { error: 'period must be week, month or year' };
   }
+  if (input.date !== undefined && input.date !== null && typeof input.date !== 'string') {
+    return { error: 'date must be YYYY-MM-DD or YYYY-MM' };
+  }
   const date = str(input.date) ?? data.today;
-  const day = /^\d{4}-\d{2}$/.test(date) ? monthRange(data, date).from : date;
+  let day: string;
+  if (isDayKey(date)) day = date;
+  else if (isMonthKey(date)) day = monthRange(data, date).from;
+  else if (/^\d{4}$/.test(date) && period === 'year') day = `${date}-01-01`;
+  else return { error: `date "${date}" is not a real date as YYYY-MM-DD or YYYY-MM` };
   const live = data.periodBudgets.filter((b) => !b.deletedAt);
   const budget = budgetCoveringDay(live, period, day, data.monthCycle);
   if (!budget) {
@@ -1100,7 +1284,12 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
   }
   const summary = buildBudgetSummary({
     budget,
-    transactions: data.transactions.filter((tx) => !tx.deletedAt) as TransactionWithRelations[],
+    // What the Budget page passes: spending rows (a counted loan repayment as
+    // an expense on its funding account), without reimbursed ones when the
+    // setting leaves them out. Entries dated later in the period count, as there.
+    transactions: data.transactions
+      .filter((tx) => !tx.deletedAt && countsTowardSpending(tx, data.reimbursementsCountAsExpense))
+      .map(asSpendingRow),
     categories: data.categories.filter((c) => !c.deletedAt),
     monthCycle: data.monthCycle,
     albumIdOf: data.albumOf ? (id) => data.albumOf?.(id)?.id ?? null : undefined,
@@ -1224,10 +1413,22 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
 
 // ── get_accounts ─────────────────────────────────────────────────────────────
 
+const ACCOUNT_TYPES: readonly unknown[] = [
+  'debit',
+  'credit',
+  'goal',
+  'loan',
+] satisfies AccountType[];
+
 function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput {
-  const types = Array.isArray(input.types)
-    ? new Set(input.types.filter((t): t is string => typeof t === 'string'))
-    : null;
+  let types: Set<string> | null = null;
+  if (input.types !== undefined && input.types !== null) {
+    const list = (Array.isArray(input.types) ? input.types : [input.types]).filter((t) => t !== '');
+    if (list.some((t) => typeof t !== 'string' || !ACCOUNT_TYPES.includes(t))) {
+      return { error: `types must be a list of ${ACCOUNT_TYPES.join(', ')}` };
+    }
+    if (list.length) types = new Set(list as string[]);
+  }
   const includeArchived = input.include_archived === true;
   const balanceById = new Map(data.accountBalances.map((b) => [b.accountId, b]));
   let assets = 0;
@@ -1338,8 +1539,21 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
     const isIncome = rule.type === 'income';
     if (type === 'expense' && (isIncome || spend === 0)) continue;
     if (type === 'income' && !isIncome) continue;
-    const amount = isIncome ? data.toReporting(rule.amount, rule.currency) : spend;
+    // What one run moves: a loan repayment's whole instalment (and its fee),
+    // even when only the fee counts as spending. The totals stay spending.
+    const amount =
+      rule.type === 'transfer'
+        ? data.toReporting(rule.amount, rule.currency) +
+          recurringRunFeeSpend(rule, data.toReporting)
+        : isIncome
+          ? data.toReporting(rule.amount, rule.currency)
+          : spend;
     const perMonth = recurringAmountPerMonth(
+      isIncome ? amount : spend,
+      rule.recurrencePattern,
+      rule.recurrenceInterval,
+    );
+    const rowPerMonth = recurringAmountPerMonth(
       amount,
       rule.recurrencePattern,
       rule.recurrenceInterval,
@@ -1367,8 +1581,12 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       amount: money(amount),
       every: rule.recurrenceInterval > 1 ? `${rule.recurrenceInterval} ${unit}s` : unit,
       next: rule.nextRunDate ? txDay({ date: rule.nextRunDate }) : null,
-      per_month: money(perMonth),
-      per_year: money(perMonth * 12),
+      per_month: money(rowPerMonth),
+      per_year: money(rowPerMonth * 12),
+      // A repayment not counted as spending: what of it is in the bills' totals.
+      ...(!isIncome && Math.abs(amount - spend) > 0.005
+        ? { spending_per_month: money(perMonth) }
+        : {}),
       category: category?.name ?? null,
       kind: rule.instalmentCount
         ? 'instalment'
@@ -1442,7 +1660,7 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
  */
 function dueSoon(data: AssistantData, input: Input, ref: string, listed: Row[]): ToolOutput {
   const days = clampInt(input.within_days, 14, 1, 92);
-  const to = addDaysToDayKey(data.today, days - 1);
+  const to = addDays(data.today, days - 1);
   const byId = new Map(listed.map((row) => [row._id as string, row]));
   const rules = data.recurringRules.filter((rule) => !rule.deletedAt && byId.has(rule.id));
   let due = 0;
@@ -1562,7 +1780,9 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
     .sort((a, b) => Number(b.change) - Number(a.change));
   const rise = byChange[0];
   const fall = byChange.at(-1);
-  const lastYearEnd = totalAt(`${Number(last.slice(0, 4)) - 1}-12`);
+  // Last year by the calendar (today's year), not by the month cycle's label:
+  // early January on a payday cycle still sits in last December's cycle.
+  const lastYearEnd = totalAt(`${Number(data.today.slice(0, 4)) - 1}-12`);
   // The Accounts page's figure, which also counts entries dated later and a
   // flat-rate loan's interest still to pay: given, not left to the model's sum.
   const page = only ? null : getAccounts(data, {}, ref);

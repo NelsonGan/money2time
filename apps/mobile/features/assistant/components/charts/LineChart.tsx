@@ -11,7 +11,7 @@ import { I18n } from '~/lib/i18n';
 import { withColorAlpha } from '~/utils/color';
 
 import type { Dataset } from '../../engine/types';
-import { formatLabel, formatMoney, formatMoneyShort } from '../format';
+import { formatLabel, formatMoney, formatMoneyShort, toolLabel } from '../format';
 import { LegendChips, seriesColor, toggleHidden } from './ChartParts';
 import { seriesLabel } from './ColumnChart';
 import { useChartScrollLock } from './interaction';
@@ -61,7 +61,7 @@ export function LineChart({
     if (dataset.series?.length) {
       return dataset.series.map((info, index) => ({
         key: info.key,
-        label: info.key,
+        label: toolLabel(info.key),
         color: seriesColor(info, index, colors.textMuted),
         values: rows.map((row) => Number(row[info.key]) || 0),
       }));

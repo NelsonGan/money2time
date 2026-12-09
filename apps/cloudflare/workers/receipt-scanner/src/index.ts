@@ -204,6 +204,8 @@ export default {
       return handleAssistantStep(request, env, ctx);
     }
     if (request.method === 'POST' && url.pathname === '/assistant/credits') {
+      // The same budget as the steps: it reads the session and the entitlement.
+      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
       return handleAssistantCredits(request, env);
     }
     if (request.method !== 'POST' || url.pathname !== '/scan') {
