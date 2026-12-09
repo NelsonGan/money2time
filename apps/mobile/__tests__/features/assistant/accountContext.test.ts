@@ -365,8 +365,9 @@ describe('figures the model would otherwise work out', () => {
 
   it('gives an instalment payment the price of its whole plan', () => {
     const payment = run('list_transactions', { search: 'iPhone', limit: 1 }).rows[0];
-    const [, count] = String(payment.instalment).split('/');
-    expect(Number(payment.plan_total)).toBeCloseTo(Number(payment.amount) * Number(count), 2);
+    expect(payment.instalment).toBe('4/12');
+    // The plan's own price, not 12 × 499.92 rounded payments (5999.04).
+    expect(payment.plan_total).toBe(5999);
   });
 
   it("follows one account's balance", () => {
@@ -382,6 +383,61 @@ describe('figures the model would otherwise work out', () => {
     const owed = run('get_shared_balances');
     const sum = owed.rows.reduce((total, row) => total + Number(row.net), 0);
     expect(Number(owed.meta.net)).toBeCloseTo(sum, 2);
+  });
+
+  it("leaves out the bills the app's groups settle, as the Balances page does", () => {
+    const owed = run('get_shared_balances');
+    const billIds = data.transactions
+      .filter((tx) => !tx.deletedAt && tx.splits?.some((split) => !split.isSelf))
+      .map((tx) => tx.id);
+    expect(billIds.length).toBeGreaterThan(0);
+    // Every split bill settled in a group: nothing is left on the page.
+    const none = runAssistantTool(
+      { ...data, settledInGroups: new Set(billIds) },
+      'get_shared_balances',
+      {},
+      'r1',
+    ) as Dataset;
+    expect(none.rows).toHaveLength(0);
+    // No group settles anything (the group's sharing ended): all of them count.
+    const all = runAssistantTool(
+      { ...data, settledInGroups: new Set() },
+      'get_shared_balances',
+      {},
+      'r1',
+    ) as Dataset;
+    expect(Number(all.meta.owed_to_you)).toBeGreaterThanOrEqual(Number(owed.meta.owed_to_you));
+  });
+
+  it('counts transfers from the statement day on, also those saved as a bare day', () => {
+    const card = data.accounts.find((account) => account.type === 'credit')!;
+    const before = rowOf(run('get_accounts', { types: ['credit'] }), card.name);
+    const cycleFrom = String(before.cycle_from);
+    const topUp = {
+      ...data.transactions.find((tx) => tx.type === 'transfer')!,
+      id: 'topup-on-statement-day',
+      date: cycleFrom,
+      amount: 50,
+      fromAccountId: card.id,
+      toAccountId: data.accounts.find((account) => account.type === 'debit')!.id,
+      accountId: null,
+      countsAsExpense: false,
+      deletedAt: null,
+    };
+    const balances = data.accountBalances.map((balance) =>
+      balance.accountId === card.id ? { ...balance, balance: balance.balance + 50 } : balance,
+    );
+    const output = runAssistantTool(
+      { ...data, transactions: [...data.transactions, topUp], accountBalances: balances },
+      'get_accounts',
+      { types: 'credit' },
+      'r1',
+    ) as Dataset;
+    const after = rowOf(output, card.name);
+    expect(Number(after.unbilled_transfers ?? 0)).toBeCloseTo(
+      Number(before.unbilled_transfers ?? 0) + 50,
+      2,
+    );
   });
 });
 

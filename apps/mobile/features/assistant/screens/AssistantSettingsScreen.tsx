@@ -28,7 +28,7 @@ function SwitchCard({
   rows,
   prefs,
 }: {
-  rows: { key: AssistantSwitch; label: string; info: string }[];
+  rows: { key: AssistantSwitch; label: string; info: string; disabled?: boolean }[];
   prefs: AssistantPrefs;
 }) {
   const colors = useThemeColors();
@@ -50,7 +50,9 @@ function SwitchCard({
           <FormSwitchRow
             label={row.label}
             info={row.info}
-            value={prefs[row.key]}
+            // A switch that does nothing now shows off, as the app treats it.
+            value={prefs[row.key] && !row.disabled}
+            disabled={row.disabled}
             onValueChange={(value) => {
               setAssistantPref(row.key, value);
               void trackEvent(AnalyticsEvents.ASSISTANT_SETTING_CHANGED, {
@@ -101,7 +103,13 @@ export function AssistantSettingsScreen({ onBack }: { onBack: () => void }) {
               prefs={prefs}
               rows={[
                 { key: 'floatingButton', label: t('floating'), info: t('floating_info') },
-                { key: 'pageQuestionsNewChat', label: t('new_chat'), info: t('new_chat_info') },
+                {
+                  key: 'pageQuestionsNewChat',
+                  label: t('new_chat'),
+                  info: t('new_chat_info'),
+                  // Without kept chats the chat before would be lost: page questions carry on in it.
+                  disabled: !prefs.keepHistory,
+                },
               ]}
             />
           </SettingsSection>

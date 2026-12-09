@@ -30,10 +30,19 @@ name = "NOTIFICATION_LIMITER"
 namespace_id = "2406"
 simple = { limit = 30, period = 60 }
 
-# Steps of the money assistant (POST /assistant); a question takes 2-3.
+# The money assistant's requests (POST /assistant, /assistant/credits, /assistant/cancel)
+# per IP address; a question takes 2-3 steps. High enough for a busy shared
+# address (a family or an office behind one NAT).
 [[ratelimits]]
 name = "ASSISTANT_LIMITER"
 namespace_id = "2407"
+simple = { limit = 120, period = 60 }
+
+# The same requests per Cloud Sync account, checked once the session says whose
+# they are, so one account cannot spread its requests over many addresses.
+[[ratelimits]]
+name = "ASSISTANT_ACCOUNT_LIMITER"
+namespace_id = "2410"
 simple = { limit = 40, period = 60 }
 
 # D1 database for the entitlement cache + rate-limit counters

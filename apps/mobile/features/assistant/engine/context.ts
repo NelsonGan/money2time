@@ -25,7 +25,7 @@ export interface AssistantScreenContext {
   description?: string;
 }
 
-export interface ContextOptions {
+interface ContextOptions {
   /** The language answers are written in (English name, e.g. "Malay"). */
   language: string;
   /** Name the user goes by, when known. */

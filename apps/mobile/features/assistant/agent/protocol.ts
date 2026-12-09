@@ -27,7 +27,7 @@ export type AssistantBlock = TextBlock | ToolUseBlock | ReasoningBlock;
  * stays on the phone, and the transport reads it into an image or document
  * block for each request (the Worker keeps nothing).
  */
-export type AttachmentBlock = { type: 'attachment'; attachment: ChatAttachment };
+type AttachmentBlock = { type: 'attachment'; attachment: ChatAttachment };
 /** An attachment as the Worker gets it. */
 export type ImageBlock = { type: 'image'; media_type: 'image/jpeg'; data: string };
 export type DocumentBlock = {
@@ -90,6 +90,8 @@ export type StepErrorCode =
   | 'rate_limited'
   | 'unavailable'
   | 'too_long'
+  /** The question ran out of steps: asking it again cannot help. */
+  | 'gave_up'
   | 'failed';
 
 export class StepError extends Error {

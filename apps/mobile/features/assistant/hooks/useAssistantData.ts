@@ -8,6 +8,7 @@ import { I18n } from '~/lib/i18n';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
+import { assistantRecurringRules } from '../engine/data';
 import type { AssistantData } from '../engine/types';
 
 /** The language answers are written in, named in English for the model. */
@@ -84,7 +85,9 @@ export function useAssistantData(): {
       accountBalances: balances,
       categories: a.categories,
       periodBudgets: a.periodBudgets,
-      recurringRules: a.recurringRules,
+      // The app's list leaves instalment plans out (they have their own
+      // page); get_recurring reads them too.
+      recurringRules: assistantRecurringRules(a.recurringRules, a.instalmentPlans),
       toReporting: a.convertToReporting,
       hourlyRateForDate: a.getTrueHourlyRateForDate,
       albumOf: (id) => {
@@ -107,6 +110,8 @@ export function useAssistantData(): {
           placeName: album.placeName,
           transactionIds: (entryIds.get(album.id) ?? []).filter((id) => loaded?.has(id)),
         })),
+      // The bills the Balances page leaves to their (shared) groups.
+      settledInGroups: a.getAlbumOwnedTransactionIds(),
     };
   }, []);
 

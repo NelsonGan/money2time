@@ -7,12 +7,12 @@
  * chats, so deleting the chat deletes them; they are never synced or backed up.
  */
 
-export type AttachmentKind = 'image' | 'pdf';
+type AttachmentKind = 'image' | 'pdf';
 
 export interface ChatAttachment {
   id: string;
   kind: AttachmentKind;
-  /** The file's name as picked ("statement-nov.pdf"), or "Photo". */
+  /** The file's name as picked ("statement-nov.pdf"), or the last part of its path. */
   name: string;
   mime: 'image/jpeg' | 'application/pdf';
   /** The temporary copy, until asked. */
@@ -75,7 +75,7 @@ const SPACE = new Set([0x20, 0x0a, 0x0d, 0x09, 0x0c, 0x00]);
 const LETTER = /[A-Za-z0-9]/;
 
 /** Whether the bytes are a PDF: its header sits in the first 1 KB. */
-export function isPdf(bytes: Uint8Array): boolean {
+function isPdf(bytes: Uint8Array): boolean {
   const at = indexOf(bytes.subarray(0, 1024), PDF_HEADER);
   return at !== -1;
 }

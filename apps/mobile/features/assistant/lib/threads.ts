@@ -43,7 +43,7 @@ export interface ThreadSummary {
   questions: number;
 }
 
-export interface SavedThread extends ThreadSummary {
+interface SavedThread extends ThreadSummary {
   turns: ThreadTurn[];
   conversation: ConversationState;
 }
@@ -214,10 +214,22 @@ export function deleteThread(id: string) {
   writeIndex(readIndex().filter((item) => item.id !== id));
 }
 
+/**
+ * The latest "delete all", counted: a chat open now that is not saved yet (its
+ * first question still running) was meant too, though no saved chat names it.
+ */
+let lastClear: { count: number; key?: string } = { count: 0 };
+
+export function lastThreadsClear(): { count: number; key?: string } {
+  return lastClear;
+}
+
 /** Deletes every kept chat: all of them, or one account's ledger's (`key`). */
 export function deleteAllThreads(key?: string) {
   forgetAssistantChat();
   setCurrentAssistantThreadId(null);
+  // Before the list changes, so its listeners see it.
+  lastClear = { count: lastClear.count + 1, key };
   if (key === undefined) {
     deleteAllChatAttachments();
     try {

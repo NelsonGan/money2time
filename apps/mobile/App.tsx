@@ -580,6 +580,13 @@ interface MainShellScreenProps {
   onEnterSettingsTab?: () => void;
 }
 
+/** Settings pages that tell the Assistant button what they show, by their screen name. */
+const SETTINGS_ASSISTANT_PAGES: Record<string, string> = {
+  TaxRelief: 'taxRelief',
+  Receipts: 'receipts',
+  Reimbursements: 'reimbursements',
+};
+
 function MainShellScreen({
   navigation,
   onVisibleScreenChange,
@@ -1342,8 +1349,11 @@ function MainShellScreen({
   // the side rail (iPad, open iPhone Duo) it is an item in the rail instead.
   // Both open the same sheet about the page on screen.
   const sideRail = navPlacement === 'side';
-  // Recurring pushed in Settings asks about Recurring, not Settings.
-  const assistantTab = recurringOnScreen ? 'recurring' : activeTab;
+  // A page pushed in Settings (Recurring, Tax Relief…) asks about itself, not Settings.
+  const assistantTab = recurringOnScreen
+    ? 'recurring'
+    : ((activeTab === 'settings' ? SETTINGS_ASSISTANT_PAGES[settingsCurrentScreen] : undefined) ??
+      activeTab);
   // The page keeps room at its end for the floating button, unless a + in the
   // other corner already keeps room for that row.
   const assistantFabNeedsRoom =
@@ -2999,6 +3009,11 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
 }
 
 function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
+  // The Assistant under Chats keeps how it was opened (a Settings page slides sideways).
+  const asPage = () => {
+    const below = navigation.getState().routes.find((route) => route.name === 'Assistant');
+    return (below?.params as { asPage?: boolean } | undefined)?.asPage;
+  };
   return (
     <AssistantChatsScreen
       onBack={() => navigation.goBack()}
@@ -3008,6 +3023,7 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
           context: { source: 'chats' },
           threadId,
           askedAt: Date.now(),
+          asPage: asPage(),
         })
       }
       onNewChat={() =>
@@ -3015,6 +3031,7 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
           context: { source: 'chats' },
           newChat: true,
           askedAt: Date.now(),
+          asPage: asPage(),
         })
       }
       onOpenSettings={() => navigation.navigate('AssistantSettings')}

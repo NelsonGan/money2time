@@ -35,8 +35,8 @@ export interface EntitlementResult {
 /** The cloud-sync Worker's AccountPro entrypoint (a service binding, RPC). */
 export interface AccountProService {
   installHasPro(appUserId: string): Promise<boolean>;
-  /** The Cloud Sync account a session token belongs to, or null. */
-  accountForSession(token: string): Promise<string | null>;
+  /** The Cloud Sync account a session token belongs to and whether it has Pro, or null. */
+  sessionAccount(token: string): Promise<{ accountId: string; isPro: boolean } | null>;
 }
 
 // Whether the App User ID has Pro, its own or its account's, cached in D1 (1h

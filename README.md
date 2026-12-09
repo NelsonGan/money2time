@@ -128,7 +128,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `APP_ICON_CHANGED`                 | `App Icon Changed`                 | `m2t_app_icon_changed`                 | Yes     | An alternate app icon is successfully selected; each change.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `icon`                                                                                                                                                                                                                                    | [features/settings/screens/AppIconScreen.tsx](apps/mobile/features/settings/screens/AppIconScreen.tsx)                                 |
 | `TAX_COUNTRY_REQUESTED`            | `Tax Country Requested`            | `m2t_tax_country_requested`            | Yes     | Tax Relief setup: Request on Discord is tapped for a country Tax Relief does not support yet (or Other country); each tap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `country` (ISO code, or `other`)                                                                                                                                                                                                          | [features/taxRelief/screens/TaxProfileSetupScreen.tsx](apps/mobile/features/taxRelief/screens/TaxProfileSetupScreen.tsx)               |
 | `ASSISTANT_QUESTION_ANSWERED`      | `Assistant Question Answered`      | `m2t_assistant_question_answered`      | Yes     | The assistant answers a question; each answer. Feature adoption trigger for `assistant`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `source` (page it was opened from), `via` (`typed`, `suggestion`, `context`), `turn`, `steps`, `tool_calls`, `tool_errors`, `tools`, `charts`, `chart_types`, `empty`, `ms`, `credits_left`, `attachments` (photos and PDFs sent with it) | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
-| `ASSISTANT_QUESTION_FAILED`        | `Assistant Question Failed`        | `m2t_assistant_question_failed`        | Yes     | A question gets no answer: out of credits, rate limited, too long, the Worker unavailable or failed; each failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `source`, `via`, `code` (`sign_in`, `no_credits`, `rate_limited`, `too_long`, `unavailable`, `failed`), `ms`, `attachments`                                                                                                               | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
+| `ASSISTANT_QUESTION_FAILED`        | `Assistant Question Failed`        | `m2t_assistant_question_failed`        | Yes     | A question gets no answer: out of credits, rate limited (`rate_limited` also when the models have no capacity), too long, out of steps, the Worker unavailable or failed; each failure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `source`, `via`, `code` (`sign_in`, `no_credits`, `rate_limited`, `too_long`, `gave_up`, `unavailable`, `failed`), `ms`, `attachments`                                                                                                    | [features/assistant/hooks/useAssistantChat.ts](apps/mobile/features/assistant/hooks/useAssistantChat.ts)                               |
 
 #### PostHog and GA4: data, backup and satisfaction
 
@@ -871,15 +871,21 @@ carries placeholders).
 
 - **Model:** `ASSISTANT_MODEL` (default `MODEL`, Claude Haiku through
   OpenRouter, Anthropic BYOK), then `ASSISTANT_BACKUP_MODEL`; Claude is skipped
-  in `CLAUDE_BLOCKED_COUNTRIES` as for scans. `ASSISTANT_REASONING` (`low`) sets
+  in `CLAUDE_BLOCKED_COUNTRIES` as for scans. Last comes `WORKERS_AI_MODEL`
+  (Qwen 3.8 27B) on Cloudflare's Workers AI (`src/assistant/workersAi.ts`), so
+  a user in mainland China, whom OpenRouter refuses, and anyone during an
+  OpenRouter outage still gets answers: it calls tools in the same OpenAI-style
+  shape and reads photos, but not PDFs, which it is told it could not read.
+  Thinking is off there, as for scans. `ASSISTANT_REASONING` (`low`) sets
   the reasoning effort; Claude's reasoning comes back to the app and stays in
   the conversation (a backup model's is never sent to Claude). At most
   `ASSISTANT_MAX_STEPS` (6) steps a question; the last may not call tools (a
-  tool call a model makes anyway is dropped). The app sends its step number,
-  so a retry starts its steps again; the Worker allows twice the cap per
-  question id.
-  A request is capped at 150,000 characters (20,000 a block), well below the
-  100K-token price step.
+  tool call a model makes anyway is dropped). The Worker counts a question's
+  steps itself, retries included (a retry carries on from the step that
+  failed), then answers `409 { "error": "too_many_steps" }`, which a retry
+  under that id cannot fix. A request is capped at 150,000 characters (20,000 a
+  block), well below the 100K-token price step, and a model step at 16,000
+  output tokens: what Haiku writes in the 60 s a model call gets.
 - **Photos and PDFs:** the + in the question box attaches up to 3 files a
   question (camera, library, or a file): photos are scaled to a 1568 px long
   edge as JPEGs, and PDFs go as they are up to 5 MB and 20 pages
@@ -890,8 +896,10 @@ carries placeholders).
   kept in its chat's folder (`assistant-chats/files/<chat>`, deleted with the
   chat, never synced or backed up) and read into `image` / `document` blocks
   for each request. The Worker takes up to 6 files and 14.2M base64 characters
-  on top of the 150,000; the app keeps a request within that by dropping the
-  whole history once earlier files and the new ones pass 10 MB. With files in
+  on top of the 150,000, refuses a PDF over the app's 5 MB (`413 too_long`) and
+  cuts a file name to 200 characters; the app keeps a request within that by
+  dropping the whole history once earlier files and the new ones pass 10 MB.
+  With files in
   the chat the backup is `ASSISTANT_VISION_BACKUP_MODEL` (default
   `BACKUP_MODEL`, which reads images), and a non-Claude model gets a PDF's text
   through OpenRouter's `file-parser` plugin. The dev bridge passes files to
@@ -962,23 +970,42 @@ carries placeholders).
   (`assistant.chart.columns`); a `label` column is named after the grouping.
 - **Signed in only:** the app sends its Cloud Sync session token
   (`Authorization: Bearer`; signing in is enough, sync can stay off) beside the
-  usual App User ID signature. The Worker asks cloud-sync which account it
-  belongs to (`AccountPro.accountForSession`, over the `CLOUD_SYNC_PRO`
-  binding) and answers `401 { "error": "sign_in" }` without one. Credits
-  belong to that account, so they follow it across phones and reinstalls; Pro
-  still comes from the install or the account, as for scans. Deploy cloud-sync
-  with or before this Worker.
+  usual App User ID signature. The Worker asks cloud-sync, in one call, which
+  account it belongs to and whether that account has Pro
+  (`AccountPro.sessionAccount`, over the `CLOUD_SYNC_PRO` binding), and
+  answers `401 { "error": "sign_in" }` without one. Credits belong to that
+  account, so they follow it across phones and reinstalls, and so does Pro: the
+  Pro allowance needs a Pro purchase linked to the account (`pro_links`), so a
+  Pro phone signed in to another account does not give it Pro. Deploy
+  cloud-sync with or before this Worker: until it has `sessionAccount`, every
+  Assistant request answers 503 before any credit is taken.
 - **Credits:** one question is one credit however many steps it takes. Its
-  first step takes the credit before the model is called, with one atomic
-  write guarded by the limit, so requests sent at once cannot overspend; a
-  step that fails gives back what it took (its credit only while no other
-  request has stepped on the same id), and the app retries a failed
-  question under the same `questionId`, so a question that never gets an
-  answer costs nothing. Free and Pro
-  get `ASSISTANT_FREE_CREDITS` (10) and `ASSISTANT_PRO_CREDITS` (300) a month,
-  starting again on the 1st (UTC). `402 { "error": "no_credits" }` when none are
-  left; `POST /assistant/credits` returns the balance. `ASSISTANT_LIMITER`
-  allows 40 steps per IP a minute.
+  first step takes the credit before the model is called. Each charge, refund
+  and cancel is one D1 batch, which runs as one transaction: requests sent at
+  once cannot overspend, and a request cut off half way never leaves a credit
+  taken without its question (`assistant_question_charges`) or the other way
+  round. A step that fails because no model answered (an HTTP error from
+  OpenRouter, a dropped connection, no capacity, no model left to try) gives
+  back what it took: its step, and its credit when it was the question's first
+  step and no other request has stepped on the same id since. A step a model
+  may have billed keeps both: one that answered with nothing usable, or one the
+  Worker stopped waiting for (OpenRouter bills a call that is not streamed in
+  full even then). The app retries a failed question under the same
+  `questionId`, carrying on from the step that failed, which is never charged
+  twice; a question takes at most `ASSISTANT_MAX_STEPS` (6) steps in all,
+  retries included, and the last may not call tools. When the user drops a
+  question before its answer (starts a new chat, opens another one, deletes them all),
+  the app sends `POST /assistant/cancel { questionId }` and its credit goes
+  back; a step still running for it, or one the cancel overtook, then returns
+  `409 { "error": "cancelled" }` instead of being charged or answered (the
+  question stays marked cancelled), and an answered question keeps its credit. Free and
+  Pro get `ASSISTANT_FREE_CREDITS` (10) and `ASSISTANT_PRO_CREDITS` (300) a
+  month, starting again on the 1st (UTC). `402 { "error": "no_credits" }` when
+  none are left; `POST /assistant/credits` returns the balance. Two rate limits
+  cover the three routes together: `ASSISTANT_LIMITER`, 120 requests a minute
+  per IP address (room for a family or an office behind one address), and
+  `ASSISTANT_ACCOUNT_LIMITER`, 40 a minute per account, so one account cannot
+  spread its requests over many addresses.
 
 ```bash
 D1="pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command"
@@ -1001,7 +1028,8 @@ $D1 "SELECT * FROM assistant_usage WHERE account_id = '<account id>' ORDER BY wi
 **Local testing on the Claude subscription.** `dev/assistant-bridge.mjs` runs
 each step through `claude -p --model claude-haiku-5-5` (no API tokens): start
 it (`node dev/assistant-bridge.mjs`, port 8790), then `wrangler dev --var
-ASSISTANT_DEV_BRIDGE:http://127.0.0.1:8790` and point the app's
+ASSISTANT_DEV_BRIDGE:http://127.0.0.1:8790` (honoured only for a loopback
+address, so it can never send production's steps elsewhere) and point the app's
 `EXPO_PUBLIC_MONEY2TIME_WORKERS_RECEIPT_SCANNER` at it. `pnpm assistant:eval`
 in `apps/mobile` runs the question bank (`scripts/assistant-eval/cases.ts`)
 and every page's suggested questions, asked as the app asks them
@@ -1017,8 +1045,10 @@ rows. Keep that module, its data and its runs out of the repo.
 
 **Preview versions share this database.** A version uploaded with
 `wrangler versions upload` keeps the bindings from `wrangler.toml`, so it
-reads/writes the production D1. That's acceptable: the rows are throwaway
-rate-limit counters and a 60s cache. A PR that changes the schema is only
+reads/writes the production D1: the rate-limit counters and the 60s
+entitlement cache, but also the Assistant's credits (usage, overrides and
+grants), so a question asked of a preview version spends the account's real
+credits. A PR that changes the schema is only
 applied on merge to `main` (the deploy job), so test destructive schema changes
 locally first.
 
@@ -1225,8 +1255,10 @@ is the old behaviour) rather than dropping sessions on the floor.
 whether an install gets Pro through its account, as `POST /v1/account/status`
 would, without linking it or marking it as seen (`installHasAccountPro` in
 `src/revenuecat.ts`, found through the `account_phones_app_user_id_idx`
-index). It has no route: only a service binding on this Cloudflare account
-reaches it (the receipt scanner's `CLOUD_SYNC_PRO`).
+index). `AccountPro.sessionAccount(token)` answers whose a session token is and
+whether that account has Pro (`isAccountPro`), for the Assistant's credits.
+They have no route: only a service binding on this Cloudflare account
+reaches them (the receipt scanner's `CLOUD_SYNC_PRO`).
 
 #### Turnstile
 

@@ -19,15 +19,31 @@ export interface WorkersAiBinding {
 /** Workers AI bills neurons: $0.011 per 1,000 (developers.cloudflare.com/workers-ai/platform/pricing). */
 const USD_PER_NEURON = 0.011 / 1000;
 
+/** Usage as Workers AI reports it: tokens, and the neurons it bills. */
+export interface WorkersAiUsage {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  neurons?: number;
+  prompt_tokens_details?: { cached_tokens?: number };
+}
+
 interface WorkersAiCompletion {
   choices?: { message?: { content?: unknown } }[];
   response?: unknown;
-  usage?: {
-    prompt_tokens?: number;
-    completion_tokens?: number;
-    total_tokens?: number;
-    neurons?: number;
-    prompt_tokens_details?: { cached_tokens?: number };
+  usage?: WorkersAiUsage;
+}
+
+/** Workers AI's usage in OpenRouter's shape, so the PostHog generation reads it the same way. */
+export function workersAiUsage(usage: WorkersAiUsage | undefined): OpenRouterUsage | undefined {
+  if (!usage) return undefined;
+  return {
+    prompt_tokens: usage.prompt_tokens,
+    completion_tokens: usage.completion_tokens,
+    total_tokens: usage.total_tokens,
+    cost:
+      typeof usage.neurons === 'number' && Number.isFinite(usage.neurons) ? usage.neurons * USD_PER_NEURON : undefined,
+    prompt_tokens_details: usage.prompt_tokens_details,
   };
 }
 
@@ -68,22 +84,7 @@ export async function runWorkersAi(
       timeout,
     ])) as WorkersAiCompletion | null;
     const text = result?.choices?.[0]?.message?.content ?? result?.response;
-    const usage = result?.usage;
-    return {
-      content: typeof text === 'string' ? text : '',
-      usage: usage
-        ? {
-            prompt_tokens: usage.prompt_tokens,
-            completion_tokens: usage.completion_tokens,
-            total_tokens: usage.total_tokens,
-            cost:
-              typeof usage.neurons === 'number' && Number.isFinite(usage.neurons)
-                ? usage.neurons * USD_PER_NEURON
-                : undefined,
-            prompt_tokens_details: usage.prompt_tokens_details,
-          }
-        : undefined,
-    };
+    return { content: typeof text === 'string' ? text : '', usage: workersAiUsage(result?.usage) };
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }

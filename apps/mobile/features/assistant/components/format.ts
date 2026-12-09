@@ -40,7 +40,7 @@ function dateOf(dayKey: string): Date {
 }
 
 /** "Nov 2026", or "Nov" when `short`. */
-export function formatMonthKey(monthKey: string, short = false): string {
+function formatMonthKey(monthKey: string, short = false): string {
   const date = dateOf(`${monthKey}-01`);
   return new Intl.DateTimeFormat(
     locale(),
@@ -109,7 +109,7 @@ export function formatWeekdayIndex(index: number, style: 'short' | 'narrow' = 's
 }
 
 /** A tool's English weekday name ("Mon" or "Monday"), in the app's language. */
-export function formatWeekday(label: string, style: 'short' | 'narrow' = 'short'): string {
+function formatWeekday(label: string, style: 'short' | 'narrow' = 'short'): string {
   const index = WEEKDAY_NAMES.findIndex((name) => name === label || name.slice(0, 3) === label);
   return index < 0 ? label : formatWeekdayIndex(index, style);
 }
@@ -127,8 +127,18 @@ export function formatLabel(value: Cell, format: ColumnFormat, short = false): s
     case 'weekday':
       return formatWeekday(text);
     default:
-      return text;
+      return toolLabel(text);
   }
+}
+
+/**
+ * The tools write a few labels in English for the model ("Other (3)",
+ * "Uncategorized"): the chart shows them in the app's language.
+ */
+export function toolLabel(text: string): string {
+  if (text === 'Uncategorized') return I18n.t('common.uncategorized');
+  const other = /^Other \((\d+)\)$/.exec(text);
+  return other ? `${I18n.t('common.other')} (${other[1]})` : text;
 }
 
 /** Any cell, formatted for a table. */

@@ -12,7 +12,7 @@ import type { AccountType, TransactionWithRelations } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 
 import type { Dataset } from '../../engine/types';
-import { formatCell, formatDayKey, formatMoney, formatPercent } from '../format';
+import { formatCell, formatDayKey, formatMoney, formatPercent, toolLabel } from '../format';
 import { ProgressBar } from './ProgressBar';
 import { RowIcon } from './RowIcon';
 
@@ -119,7 +119,7 @@ export function BudgetBars({
                   className="min-w-0 flex-1"
                   style={{ color: colors.text }}
                 >
-                  {String(row.label)}
+                  {toolLabel(String(row.label))}
                 </Text>
                 <Text variant="caption" tone="muted">
                   {`${formatMoney(Number(row.spent) || 0, symbol)} / ${formatMoney(Number(row.budget) || 0, symbol)}`}

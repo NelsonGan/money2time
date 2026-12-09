@@ -27,7 +27,7 @@ function loadPdfLib(): PdfLib {
 }
 
 /** pdf-lib says "Password incorrect", or "NEEDS PASSWORD" for an empty one. */
-export function isPasswordError(error: unknown): boolean {
+function isPasswordError(error: unknown): boolean {
   return error instanceof Error && /password/i.test(error.message);
 }
 

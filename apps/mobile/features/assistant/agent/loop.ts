@@ -9,6 +9,7 @@ import {
   ASSISTANT_TOOLSET_VERSION,
   type ConversationMessage,
   type CreditsState,
+  type StepResponse,
   type StepTransport,
   type ToolResultBlock,
   type UserBlock,
@@ -46,14 +47,24 @@ export interface ToolCallRecord {
   ms: number;
 }
 
-export interface QuestionResult {
+interface QuestionResult {
   text: string;
   toolCalls: ToolCallRecord[];
   steps: number;
   credits?: CreditsState;
 }
 
-export type ProgressEvent = { kind: 'tools'; names: string[] };
+type ProgressEvent = { kind: 'tools'; names: string[] };
+
+interface PendingQuestion {
+  questionId: string;
+  /** Where the question starts in the conversation. */
+  start: number;
+  /** The conversation up to the step that failed, ready to send again. */
+  messages: ConversationMessage[];
+  toolCalls: ToolCallRecord[];
+  step: number;
+}
 
 /** A conversation as kept on the phone (Chats), to pick up again later. */
 export interface ConversationState {
@@ -80,6 +91,12 @@ export class AssistantConversation {
   /** The context block for the next question, when a cut kept no question. */
   private carried: string | undefined;
   private refCount = 0;
+  /**
+   * A question whose step failed, as far as it got: asked again under its id,
+   * it carries on from there, so the steps it already took are not asked (or
+   * paid for) twice.
+   */
+  private pending: PendingQuestion | null = null;
 
   constructor(
     private readonly transport: StepTransport,
@@ -129,7 +146,8 @@ export class AssistantConversation {
       onProgress?: (event: ProgressEvent) => void;
       /**
        * The question's id. Asking a failed question again under its id is
-       * free: the Worker charges an id once.
+       * free (the Worker charges an id once) and carries on from the step
+       * that failed.
        */
       questionId?: string;
       /** Photos and PDFs the question is about, kept with the chat (keepAttachments). */
@@ -137,32 +155,46 @@ export class AssistantConversation {
     } = {},
   ): Promise<QuestionResult> {
     const questionId = options.questionId ?? randomId();
-    this.cutHistory(options.attachments ?? []);
-    const context = options.context ?? this.carried;
-    // [context, ...files, question]: the files before the words, as Anthropic advises.
-    const content: UserBlock[] = [];
-    if (context) content.push({ type: 'text', text: context });
-    for (const attachment of options.attachments ?? []) {
-      content.push({ type: 'attachment', attachment });
+    const resumed = this.pending?.questionId === questionId ? this.pending : null;
+    this.pending = null;
+    let start: number;
+    let messages: ConversationMessage[];
+    if (resumed) {
+      ({ start, messages } = resumed);
+    } else {
+      this.cutHistory(options.attachments ?? []);
+      const context = options.context ?? this.carried;
+      // [context, ...files, question]: the files before the words, as Anthropic advises.
+      const content: UserBlock[] = [];
+      if (context) content.push({ type: 'text', text: context });
+      for (const attachment of options.attachments ?? []) {
+        content.push({ type: 'attachment', attachment });
+      }
+      content.push({ type: 'text', text: question });
+      start = this.messages.length;
+      messages = [...this.messages, { role: 'user', content }];
     }
-    content.push({ type: 'text', text: question });
-    const start = this.messages.length;
-    const messages: ConversationMessage[] = [...this.messages, { role: 'user', content }];
-    const toolCalls: ToolCallRecord[] = [];
+    const toolCalls: ToolCallRecord[] = resumed?.toolCalls ?? [];
     let credits: CreditsState | undefined;
 
-    for (let step = 1; step <= MAX_STEPS; step++) {
-      const response = await this.transport(
-        {
-          conversationId: this.id,
-          questionId,
-          step,
-          messages,
-          toolset: ASSISTANT_TOOLSET_VERSION,
-          capabilities: ASSISTANT_CAPABILITIES,
-        },
-        options.signal,
-      );
+    for (let step = resumed?.step ?? 1; step <= MAX_STEPS; step++) {
+      let response: StepResponse;
+      try {
+        response = await this.transport(
+          {
+            conversationId: this.id,
+            questionId,
+            step,
+            messages,
+            toolset: ASSISTANT_TOOLSET_VERSION,
+            capabilities: ASSISTANT_CAPABILITIES,
+          },
+          options.signal,
+        );
+      } catch (error) {
+        this.pending = { questionId, start, messages, toolCalls, step };
+        throw error;
+      }
       credits = response.credits ?? credits;
       messages.push({ role: 'assistant', content: response.content });
       const uses = response.content.filter((block) => block.type === 'tool_use');

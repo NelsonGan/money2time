@@ -321,10 +321,12 @@ interface FormSwitchRowProps {
   info?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  /** Shown but not changeable (another setting makes it do nothing). */
+  disabled?: boolean;
 }
 
 /** A form's label + switch row, with a selection haptic on toggle. */
-export function FormSwitchRow({ label, info, value, onValueChange }: FormSwitchRowProps) {
+export function FormSwitchRow({ label, info, value, onValueChange, disabled }: FormSwitchRowProps) {
   const themeColors = useThemeColors();
   return (
     <View className="flex-row items-center justify-between gap-3">
@@ -335,6 +337,7 @@ export function FormSwitchRow({ label, info, value, onValueChange }: FormSwitchR
       <Switch
         accessibilityLabel={label}
         value={value}
+        disabled={disabled}
         onValueChange={(next) => {
           void triggerHaptic('selection');
           onValueChange(next);

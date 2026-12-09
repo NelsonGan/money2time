@@ -22,6 +22,7 @@ import {
   takeAssistantChat,
 } from '../lib/savedChat';
 import {
+  lastThreadsClear,
   listAllThreadIds,
   listThreads,
   loadThread,
@@ -30,6 +31,7 @@ import {
   type ThreadTurn,
 } from '../lib/threads';
 import {
+  cancelQuestion,
   fetchAssistantCredits,
   isAssistantAvailable,
   workerTransport,
@@ -43,7 +45,7 @@ import { assistantLanguage, useAssistantData } from './useAssistantData';
  */
 export type AssistantTurn = ThreadTurn;
 
-export interface AskOptions {
+interface AskOptions {
   /** How the question was asked, for analytics. */
   via: 'typed' | 'suggestion' | 'context';
   /** The page it was asked from, quoted above the question. */
@@ -68,7 +70,7 @@ interface SavedChat {
   createdAt: number;
 }
 
-export interface ChatOptions {
+interface ChatOptions {
   /** Start a new chat, not the one kept from a moment ago (a question from a page). */
   fresh?: boolean;
 }
@@ -114,6 +116,9 @@ export function useAssistantChat(
   const [credits, setCredits] = useState<CreditsState | null>(null);
   const conversationRef = useRef<AssistantConversation | null>(restored?.conversation ?? null);
   const abortRef = useRef<AbortController | null>(null);
+  /** The question running now (its turn id), to cancel when it is dropped. */
+  const runningRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
   const contextSentRef = useRef(restored?.page === page ? restored.contextSent : false);
   const createdAtRef = useRef(restored?.createdAt ?? Date.now());
   const turnsRef = useRef(turns);
@@ -122,7 +127,7 @@ export function useAssistantChat(
   const [unsaved, setUnsaved] = useState(false);
 
   // Keep the conversation when the screen closes; a question still running is
-  // dropped (its step is aborted below and costs nothing if it never answered).
+  // dropped (dropRunning: its request stops and its credit comes back).
   useEffect(
     () => () => {
       const kept = turnsRef.current.filter((turn) => turn.status !== 'running');
@@ -150,15 +155,23 @@ export function useAssistantChat(
   const savedRef = useRef(
     !!restored && listThreads(key).some((thread) => thread.id === restored.conversation.id),
   );
+  const clearsSeenRef = useRef(lastThreadsClear().count);
   useEffect(
     () =>
       subscribeThreads(() => {
         const id = conversationRef.current?.id;
-        if (!savedRef.current || !id) return;
-        if (listThreads(key).some((thread) => thread.id === id)) return;
+        // "Delete all" also takes a chat not saved yet (its first question running).
+        const clear = lastThreadsClear();
+        const cleared =
+          clear.count !== clearsSeenRef.current && (clear.key === undefined || clear.key === key);
+        clearsSeenRef.current = clear.count;
+        if (!id) return;
+        if (!cleared) {
+          if (!savedRef.current) return;
+          if (listThreads(key).some((thread) => thread.id === id)) return;
+        }
         savedRef.current = false;
-        abortRef.current?.abort();
-        busyRef.current = false;
+        dropRef.current();
         conversationRef.current = null;
         contextSentRef.current = false;
         setTurns([]);
@@ -218,7 +231,36 @@ export function useAssistantChat(
     };
   }, [accountId, appUserId, sessionToken]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  /**
+   * Drops the question running now (New chat, another chat, leaving the
+   * screen): its request stops, and the Worker gives its credit back, as it
+   * was never answered.
+   */
+  const dropRunning = useCallback(() => {
+    const controller = abortRef.current;
+    abortRef.current = null;
+    // A question asked next must not wait for the dropped one to settle.
+    busyRef.current = false;
+    const id = runningRef.current;
+    runningRef.current = null;
+    if (!controller) return;
+    controller.abort();
+    if (id && appUserId) {
+      void cancelQuestion(appUserId, sessionToken, id).then((next) => {
+        if (next && mountedRef.current) setCredits(next);
+      });
+    }
+  }, [appUserId, sessionToken]);
+  const dropRef = useRef(dropRunning);
+  dropRef.current = dropRunning;
+
+  useEffect(
+    () => () => {
+      mountedRef.current = false;
+      dropRef.current();
+    },
+    [],
+  );
 
   // Another user or ledger (the screen stays mounted under pushed pages): its
   // chat is not this one. The old chat was kept under its own key above.
@@ -226,8 +268,7 @@ export function useAssistantChat(
   useEffect(() => {
     if (keyRef.current === key) return;
     keyRef.current = key;
-    abortRef.current?.abort();
-    busyRef.current = false;
+    dropRef.current();
     conversationRef.current = null;
     contextSentRef.current = false;
     createdAtRef.current = Date.now();
@@ -262,18 +303,20 @@ export function useAssistantChat(
       );
       const controller = new AbortController();
       abortRef.current = controller;
+      runningRef.current = id;
       const started = Date.now();
-      const chat = conversation();
-      const context = contextSentRef.current
-        ? undefined
-        : buildContextBlock(getData(), {
-            language: assistantLanguage(),
-            userName,
-            screen,
-          });
       try {
+        const chat = conversation();
+        const context = contextSentRef.current
+          ? undefined
+          : buildContextBlock(getData(), {
+              language: assistantLanguage(),
+              userName,
+              screen,
+            });
         // Kept with the chat first, so they outlive the picker's temporary copies.
         const attachments = await keepAttachments(chat.id, files);
+        if (controller.signal.aborted) throw new StepError('failed', 'cancelled');
         if (attachments.length) update(id, { attachments });
         const result = await chat.ask(
           questionWithQuote(text || FILES_ONLY_QUESTION, options.quote),
@@ -285,6 +328,8 @@ export function useAssistantChat(
             onProgress: (event) => update(id, { working: event.names }),
           },
         );
+        // Dropped by New chat or another chat meanwhile: the chat open now is not this one.
+        if (abortRef.current !== controller || controller.signal.aborted) return;
         contextSentRef.current = true;
         if (result.credits) setCredits(result.credits);
         const answer = parseAnswer(result.text);
@@ -324,6 +369,7 @@ export function useAssistantChat(
         // A question dropped by New chat settles after the next one started: leave that one be.
         if (abortRef.current === controller) {
           abortRef.current = null;
+          runningRef.current = null;
           busyRef.current = false;
           if (!controller.signal.aborted) setUnsaved(true);
         }
@@ -349,16 +395,14 @@ export function useAssistantChat(
 
   /** Starts over: a new conversation, the context sent again. */
   const reset = useCallback(() => {
-    abortRef.current?.abort();
-    // The aborted question settles later; a question asked now must not wait for it.
-    busyRef.current = false;
+    dropRunning();
     forgetAssistantChat();
     conversationRef.current = null;
     contextSentRef.current = false;
     createdAtRef.current = Date.now();
     savedRef.current = false;
     setTurns([]);
-  }, []);
+  }, [dropRunning]);
 
   /**
    * Opens a chat kept in Chats, to read it or carry on with it. Returns how
@@ -373,8 +417,7 @@ export function useAssistantChat(
       }
       const thread = loadThread(id);
       if (!thread || thread.key !== key) return null;
-      abortRef.current?.abort();
-      busyRef.current = false;
+      dropRunning();
       conversationRef.current = new AssistantConversation(
         workerTransport(appUserId, sessionToken),
         getData,
@@ -388,7 +431,7 @@ export function useAssistantChat(
       setTurns(kept);
       return kept.length;
     },
-    [appUserId, getData, key, sessionToken],
+    [appUserId, dropRunning, getData, key, sessionToken],
   );
 
   // The conversation's own map, passed as is so finished answers do not redraw
@@ -404,10 +447,6 @@ export function useAssistantChat(
     retry,
     reset,
     openThread,
-    /** The open chat's id in Chats, once it has a question. */
-    threadId,
-    /** The account and ledger the chats belong to. */
-    threadKey: key,
     datasets,
     signedIn: !!accountId,
     getData,

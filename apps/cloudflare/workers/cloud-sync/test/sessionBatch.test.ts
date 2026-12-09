@@ -365,17 +365,21 @@ test('an expired session is rejected with 401 and sliding renewal runs in waitUn
   assert.equal(expired.status, 401);
 });
 
-test('AccountPro.accountForSession: the account behind a live session token, as the app sends it', async (t) => {
-  const { env, flushBg } = await fixture(t);
+test('AccountPro.sessionAccount: the account behind a live session token, and whether it has Pro', async (t) => {
+  const { env, db, flushBg } = await fixture(t);
   const ctx = { waitUntil() {} } as unknown as ExecutionContext;
   const accounts = new AccountPro(ctx, env);
   const token = 'raw-token-0123456789abcdef012345';
   const sig = createHmac('sha256', SECRET).update(token).digest('base64');
-  assert.equal(await accounts.accountForSession(token), 'u1');
-  assert.equal(await accounts.accountForSession(`${token}.${sig}`), 'u1');
-  assert.equal(await accounts.accountForSession(`${token}.forged`), null);
-  assert.equal(await accounts.accountForSession('no-such-session-token-0123456789'), null);
-  assert.equal(await accounts.accountForSession(''), null);
-  assert.equal(await accounts.accountForSession('x'.repeat(5000)), null);
+  // u1's purchase is linked to it (pro_links), checked just now.
+  assert.deepEqual(await accounts.sessionAccount(token), { accountId: 'u1', isPro: true });
+  assert.deepEqual(await accounts.sessionAccount(`${token}.${sig}`), { accountId: 'u1', isPro: true });
+  assert.equal(await accounts.sessionAccount(`${token}.forged`), null);
+  assert.equal(await accounts.sessionAccount('no-such-session-token-0123456789'), null);
+  assert.equal(await accounts.sessionAccount(''), null);
+  assert.equal(await accounts.sessionAccount('x'.repeat(5000)), null);
+  // Pro is the account's, not the phone's: without a Pro purchase linked to it, none.
+  db.prepare('UPDATE pro_links SET is_pro = 0 WHERE user_id = ?').run('u1');
+  assert.deepEqual(await accounts.sessionAccount(token), { accountId: 'u1', isPro: false });
   await flushBg();
 });
