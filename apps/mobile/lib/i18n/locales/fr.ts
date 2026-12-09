@@ -5122,6 +5122,7 @@ const fr = {
     open_budget: 'Ouvrir Budget',
     open_recurring: 'Ouvrir Récurrents',
     open_accounts: 'Ouvrir Comptes',
+    open_albums: 'Ouvrir Albums',
     chart: {
       total: 'Total',
       net: 'Net',

@@ -5063,6 +5063,7 @@ const uk = {
     open_budget: 'Відкрити Бюджет',
     open_recurring: 'Відкрити Регулярні',
     open_accounts: 'Відкрити Рахунки',
+    open_albums: 'Відкрити Альбоми',
     chart: {
       total: 'Разом',
       net: 'Чистими',

@@ -15,7 +15,7 @@ import { ASSISTANT_TOOLSET, toolsetOf } from './tools';
  * Prompt version per toolset. Toolset 1's chart list is frozen; its version
  * moved only when the shared text did (5: no follow-up questions).
  */
-const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6 };
+const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6, 3: 7 };
 
 const INTRO = `You are the money assistant inside Money2Time, the user's expense tracker. You answer questions about the user's own money with the tools, which read the data on their phone. Money2Time also shows what things cost in hours of the user's work.
 
@@ -70,6 +70,19 @@ Every type except stats needs "ref" (the ref of a tool result). Optional: "title
 
 `;
 
+// Toolset 3: albums and groups have a tool and a filter of their own, so
+// they are no longer a word search.
+const SEARCH_LINE =
+  '- Use the category and account names in the context. A question about a shop, app, person or group ("Grab", "Netflix", "Mum", "the Bali trip") is a search, not a category. Spending abroad: filter by the currency it was paid in.';
+const INTRO_V3 = INTRO.replace(
+  SEARCH_LINE,
+  '- Use the category, account and album names in the context. A question about a shop, app or person ("Grab", "Netflix", "Mum") is a search, not a category. Albums and groups (trips, events, shared bills, "the Bali trip") are not a search: get_albums gives them all with their totals, and the albums filter looks inside named ones. Spending abroad: filter by the currency it was paid in.',
+);
+const CHARTS_V3 = CHARTS_V2.replace(
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…);',
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums);',
+);
+
 const OUTRO = `Write money like the app: the currency symbol and the number, with no decimals at 100 and above (RM4,812, RM12.50). When the result has hours and it makes the cost clearer, add the hours of work once in the answer ("about 31 hours of work"), not in every bullet.
 
 # Limits
@@ -81,7 +94,10 @@ const OUTRO = `Write money like the app: the currency symbol and the number, wit
 
 /** The system prompt for an app with this toolset. */
 export function assistantSystemPrompt(toolset: number): string {
-  return `${INTRO}\n${toolsetOf(toolset) === 1 ? CHARTS_V1 : CHARTS_V2}${OUTRO}`;
+  const version = toolsetOf(toolset);
+  if (version === 1) return `${INTRO}\n${CHARTS_V1}${OUTRO}`;
+  if (version === 2) return `${INTRO}\n${CHARTS_V2}${OUTRO}`;
+  return `${INTRO_V3}\n${CHARTS_V3}${OUTRO}`;
 }
 
 export function assistantPromptVersion(toolset: number): number {

@@ -4967,6 +4967,7 @@ const ja = {
     open_budget: '予算を開く',
     open_recurring: '定期を開く',
     open_accounts: '口座を開く',
+    open_albums: 'アルバムを開く',
     chart: {
       total: '合計',
       net: '差引',

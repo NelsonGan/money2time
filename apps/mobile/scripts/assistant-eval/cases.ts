@@ -99,6 +99,19 @@ export const EVAL_CASES: EvalCase[] = [
   { id: 'japan-trip', profile: MY, turns: ['How much did my Japan trip cost?'] },
   { id: 'bali-group', profile: MY, turns: ['How much did I spend in Bali?'] },
   {
+    id: 'albums-most',
+    profile: MY,
+    turns: ['Which albums cost me the most?'],
+    screen: { source: 'albums', description: 'The Albums page' },
+    expect: { tools: ['get_albums'], charts: ['bar', 'donut'] },
+  },
+  {
+    id: 'album-inside',
+    profile: MY,
+    turns: ['What did I spend on in Penang?'],
+    expect: { tools: ['summarize', 'list_transactions'] },
+  },
+  {
     id: 'dentist',
     profile: MY,
     turns: ['When did I last go to the dentist?'],

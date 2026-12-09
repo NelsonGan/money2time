@@ -92,7 +92,6 @@ async function runCase(testCase: EvalCase): Promise<CaseResult> {
     language: testCase.language ?? 'English',
     userName: demo.userName,
     screen: testCase.screen,
-    groupNames: demo.groups.map((group) => group.name),
   });
   const turns: CaseResult['turns'] = [];
   for (const [index, question] of testCase.turns.entries()) {

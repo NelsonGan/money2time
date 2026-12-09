@@ -27,6 +27,7 @@ import {
   ratio,
   readRange,
   resolveAccounts,
+  resolveAlbums,
   resolveCategories,
   rootCategoryOf,
   shiftMonthKey,
@@ -125,6 +126,8 @@ interface Filters {
   search: string | undefined;
   /** Group (album) name of an entry, which a search also matches. */
   groupOf: (tx: TransactionWithRelations) => string | null;
+  /** Ids of the entries in the albums and groups asked for. */
+  albums: Set<string> | null;
   /** Original currencies (ISO codes) the entry was paid in. */
   currencies: Set<string> | null;
   min: number | undefined;
@@ -147,6 +150,8 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
   if (excluded && isToolError(excluded as ToolOutput)) return excluded as ToolError;
   const accounts = resolveAccounts(data, input.accounts);
   if (accounts && isToolError(accounts as ToolOutput)) return accounts as ToolError;
+  const albums = resolveAlbums(data, input.albums);
+  if (albums && isToolError(albums as ToolOutput)) return albums as ToolError;
   const sentiment = str(input.sentiment);
   return {
     categories: (categories as { ids: Set<string> } | null)?.ids ?? null,
@@ -154,6 +159,7 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
     accounts: (accounts as { ids: Set<string> } | null)?.ids ?? null,
     search: str(input.search),
     groupOf: (tx) => data.albumOf?.(tx.id)?.name ?? null,
+    albums: (albums as { transactionIds: Set<string> } | null)?.transactionIds ?? null,
     currencies: readCurrencies(input.currencies),
     min: num(input.min_amount),
     max: num(input.max_amount),
@@ -168,6 +174,7 @@ function passes(item: FlowItem, filters: Filters): boolean {
   }
   if (filters.excluded && row.categoryId && filters.excluded.has(row.categoryId)) return false;
   if (filters.accounts && !(row.accountId && filters.accounts.has(row.accountId))) return false;
+  if (filters.albums && !filters.albums.has(item.tx.id)) return false;
   if (filters.search && !matchesSearch(item.tx, filters.search, filters.groupOf(item.tx)))
     return false;
   if (filters.currencies && !filters.currencies.has((item.tx.currency ?? '').toUpperCase()))
@@ -176,6 +183,21 @@ function passes(item: FlowItem, filters: Filters): boolean {
   if (filters.max !== undefined && item.value > filters.max) return false;
   if (filters.sentiment && item.tx.sentiment !== filters.sentiment) return false;
   return true;
+}
+
+/**
+ * The data a grouping reads. Looking inside named albums ("Danang by
+ * category") counts their entries in their own categories, or the whole
+ * result would be one line per album.
+ */
+function groupingData(data: AssistantData, input: Input): AssistantData {
+  return namesAlbums(input) ? { ...data, albumOf: undefined } : data;
+}
+
+/** Whether the input names an album, the way resolveAlbums reads it (an empty list is none). */
+function namesAlbums(input: Input): boolean {
+  const names = Array.isArray(input.albums) ? input.albums : [input.albums];
+  return names.some((name) => typeof name === 'string' && name.trim().length > 0);
 }
 
 function collect(
@@ -400,7 +422,7 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   const tooLong = seriesTooLong(group, range);
   if (tooLong) return tooLong;
   const items = collect(data, range, type === 'cashflow' ? 'both' : type, filters as Filters);
-  const buckets = bucketize(data, items, group, range);
+  const buckets = bucketize(groupingData(data, input), items, group, range);
   const isTime = TIME_GROUPS.has(group) || group === 'weekday';
   const wage = hasWage(data);
   const meta: Record<string, Cell> = { type, from: range.from, to: range.to, group_by: group };
@@ -589,7 +611,9 @@ function splitSeries(
   // group's (album's) entries in their own category, or a trip would take a
   // line of its own that the question never asked about.
   const keyData =
-    by === 'category' && input.categories !== undefined ? { ...data, albumOf: undefined } : data;
+    by === 'category' && input.categories !== undefined
+      ? { ...data, albumOf: undefined }
+      : groupingData(data, input);
   const totals = new Map<string, GroupKey & { total: number }>();
   const cells: { time: string; id: string; value: number }[] = [];
   for (const item of items) {
@@ -641,7 +665,7 @@ function filtersAskAllTime(input: Input): boolean {
   return (
     input.from === undefined &&
     input.to === undefined &&
-    (!!str(input.search) || input.currencies !== undefined)
+    (!!str(input.search) || input.currencies !== undefined || namesAlbums(input))
   );
 }
 
@@ -675,8 +699,9 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (TIME_GROUPS.has(group))
     return { error: 'compare groups by a category-like field; use summarize for a time series' };
 
-  const a = bucketize(data, collect(data, period, type, filters as Filters), group, period);
-  const b = bucketize(data, collect(data, baseline, type, filters as Filters), group, baseline);
+  const keyed = groupingData(data, input);
+  const a = bucketize(keyed, collect(data, period, type, filters as Filters), group, period);
+  const b = bucketize(keyed, collect(data, baseline, type, filters as Filters), group, baseline);
   const byKey = new Map<
     string,
     {
@@ -791,7 +816,12 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
   const range = readRange(
     data,
     input,
-    allTime && (str(input.search) || filters.categories || filters.accounts || filters.currencies)
+    allTime &&
+      (str(input.search) ||
+        filters.categories ||
+        filters.accounts ||
+        filters.albums ||
+        filters.currencies)
       ? { from: firstDay(data), to: data.today }
       : undefined,
   );
@@ -1221,6 +1251,107 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
   };
 }
 
+// ── get_albums ───────────────────────────────────────────────────────────────
+
+/**
+ * Every album and group with what was spent in it (the way its card on the
+ * Albums page adds it up), its entries, dates and place, the biggest first.
+ * With from/to only the entries in that range count; an album with none
+ * there is left out.
+ */
+function getAlbums(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const kind = str(input.kind) ?? 'all';
+  if (!['albums', 'groups', 'all'].includes(kind)) {
+    return { error: 'kind must be albums, groups or all' };
+  }
+  const dated = input.from !== undefined || input.to !== undefined;
+  const range = readRange(data, input, { from: firstDay(data), to: data.today });
+  if ('error' in range) return range;
+  const includeArchived = input.include_archived !== false;
+  const byId = new Map(data.transactions.map((tx) => [tx.id, tx]));
+  const wage = hasWage(data);
+  const rows: (Row & { value: number })[] = [];
+  let total = 0;
+  let totalHours = 0;
+  let entries = 0;
+  for (const album of data.albums ?? []) {
+    if (kind === 'albums' && album.kind !== 'album') continue;
+    if (kind === 'groups' && album.kind !== 'group') continue;
+    if (album.archived && !includeArchived) continue;
+    let spent = 0;
+    let spentHours = 0;
+    let count = 0;
+    let first: string | null = null;
+    let last: string | null = null;
+    for (const id of album.transactionIds) {
+      const tx = byId.get(id);
+      if (!tx || tx.deletedAt) continue;
+      const day = txDay(tx);
+      if (dated && (day < range.from || day > range.to)) continue;
+      count += 1;
+      if (first === null || day < first) first = day;
+      if (last === null || day > last) last = day;
+      const flow = flowOf(data, tx);
+      if (flow?.flow !== 'expense') continue;
+      spent += flow.value;
+      spentHours += hoursOf(data, flow.row, flow.value);
+    }
+    if (dated && count === 0) continue;
+    total += spent;
+    totalHours += spentHours;
+    entries += count;
+    const row: Row & { value: number } = {
+      _key: `album:${album.id}`,
+      _album: true,
+      label: album.name,
+      type: album.kind,
+      value: money(spent),
+      count,
+      start: album.startDate ?? first,
+      end: album.endDate ?? last,
+      place: album.placeName,
+      status: album.archived ? 'archived' : album.autoAdd ? 'auto-add' : 'current',
+    };
+    if (wage) row.hours = hours(spentHours);
+    if (album.icon) row._icon = album.icon;
+    rows.push(row);
+  }
+  rows.sort((a, b) => b.value - a.value);
+  for (const row of rows) row.share = ratio(row.value, total);
+  const limit = clampInt(input.limit, MAX_LIST, 1, MAX_LIST);
+  const columns: Column[] = [
+    { key: 'label', format: 'text' },
+    { key: 'value', format: 'money' },
+    { key: 'count', format: 'count' },
+    { key: 'share', format: 'percent' },
+  ];
+  if (wage) columns.push({ key: 'hours', format: 'hours' });
+  columns.push(
+    { key: 'type', format: 'text' },
+    { key: 'start', format: 'date' },
+    { key: 'end', format: 'date' },
+    { key: 'place', format: 'text' },
+    { key: 'status', format: 'text' },
+  );
+  const meta: Record<string, Cell> = {
+    albums: rows.filter((row) => row.type === 'album').length,
+    groups: rows.filter((row) => row.type === 'group').length,
+    total: money(total),
+    count: entries,
+  };
+  if (dated) Object.assign(meta, { from: range.from, to: range.to });
+  if (wage) meta.hours = hours(totalHours);
+  if (rows.length > limit) meta.more = rows.length - limit;
+  return {
+    ref,
+    kind: 'breakdown',
+    columns,
+    rows: rows.slice(0, limit),
+    meta,
+    open: { screen: 'albums', tab: kind === 'groups' ? 'groups' : 'albums' },
+  };
+}
+
 // ── dispatch ─────────────────────────────────────────────────────────────────
 
 const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => ToolOutput> = {
@@ -1231,6 +1362,7 @@ const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => 
   get_accounts: getAccounts,
   get_recurring: getRecurring,
   net_worth_history: netWorthHistory,
+  get_albums: getAlbums,
 };
 
 export const ASSISTANT_TOOL_NAMES = Object.keys(TOOLS);

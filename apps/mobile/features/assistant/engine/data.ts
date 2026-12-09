@@ -337,6 +337,67 @@ export function resolveAccounts(
   return { ids, labels };
 }
 
+/** Album names an unknown-album error lists. */
+const MAX_HINT_ALBUMS = 30;
+
+/**
+ * Entry ids of the albums and groups the model named, matched like accounts
+ * (exact, then a unique partial name). Unknown names come back as an error
+ * listing the real ones.
+ */
+export function resolveAlbums(
+  data: AssistantData,
+  names: unknown,
+): { ids: Set<string>; transactionIds: Set<string>; labels: string[] } | ToolError | null {
+  if (names === undefined || names === null) return null;
+  const list = (Array.isArray(names) ? names : [names]).filter(
+    (name): name is string => typeof name === 'string' && name.trim().length > 0,
+  );
+  if (list.length === 0) return null;
+  const albums = data.albums ?? [];
+  // A capped list, like the context's: get_albums gives the rest.
+  const more = albums.length - MAX_HINT_ALBUMS;
+  const hint = albums.length
+    ? `Albums and groups: ${albums
+        .slice(0, MAX_HINT_ALBUMS)
+        .map((a) => a.name)
+        .join(', ')}${more > 0 ? ` and ${more} more (get_albums lists them)` : ''}`
+    : 'There are no albums or groups.';
+  const ids = new Set<string>();
+  const transactionIds = new Set<string>();
+  const labels: string[] = [];
+  const missing: string[] = [];
+  const ambiguous: string[] = [];
+  for (const name of list) {
+    const wanted = normalize(name);
+    let matches = albums.filter((a) => a.id === name || normalize(a.name) === wanted);
+    if (matches.length === 0) {
+      const partial = partialMatch(albums, (a) => a.name, wanted);
+      if (partial.match) matches = [partial.match];
+      else if (partial.ambiguous.length) {
+        ambiguous.push(`"${name}" (${partial.ambiguous.join(', ')})`);
+        continue;
+      }
+    }
+    if (matches.length === 0) missing.push(name);
+    for (const match of matches) {
+      ids.add(match.id);
+      labels.push(match.name);
+      for (const id of match.transactionIds) transactionIds.add(id);
+    }
+  }
+  if (ambiguous.length > 0) {
+    return {
+      error: `More than one album matches ${ambiguous.join('; ')}: give the full name`,
+      hint,
+    };
+  }
+  if (missing.length > 0) {
+    return { error: `No album or group named ${missing.map((m) => `"${m}"`).join(', ')}`, hint };
+  }
+  return { ids, transactionIds, labels };
+}
+
 /** The words a row is searched by: its title, details, place, category and group. */
 export function searchText(tx: TransactionWithRelations, group?: string | null): string {
   return normalize(

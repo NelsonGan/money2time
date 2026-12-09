@@ -5064,6 +5064,7 @@ const tr = {
     open_budget: 'Bütçeyi aç',
     open_recurring: 'Tekrarlayanları aç',
     open_accounts: 'Hesapları aç',
+    open_albums: 'Albümleri aç',
     chart: {
       total: 'Toplam',
       net: 'Net',

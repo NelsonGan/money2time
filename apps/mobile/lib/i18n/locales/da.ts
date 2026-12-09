@@ -5063,6 +5063,7 @@ const da = {
     open_budget: 'Åbn Budget',
     open_recurring: 'Åbn Faste',
     open_accounts: 'Åbn Konti',
+    open_albums: 'Åbn Album',
     chart: {
       total: 'I alt',
       net: 'Netto',

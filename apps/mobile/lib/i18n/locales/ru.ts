@@ -5064,6 +5064,7 @@ const ru = {
     open_budget: 'Открыть Бюджет',
     open_recurring: 'Открыть Регулярные',
     open_accounts: 'Открыть Счета',
+    open_albums: 'Открыть Альбомы',
     chart: {
       total: 'Итого',
       net: 'Чистыми',

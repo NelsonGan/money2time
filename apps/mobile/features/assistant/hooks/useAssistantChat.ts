@@ -11,7 +11,7 @@ import { type CreditsState, StepError } from '../agent/protocol';
 import { parseAnswer } from '../answer/parse';
 import { type AssistantScreenContext, buildContextBlock } from '../engine/context';
 import type { Dataset } from '../engine/types';
-import { keepAttachments, pruneChatAttachments } from '../lib/attachmentFiles';
+import { discardAttachment, keepAttachments, pruneChatAttachments } from '../lib/attachmentFiles';
 import type { ChatAttachment } from '../lib/attachmentRules';
 import { getAssistantPrefs } from '../lib/prefs';
 import { type AssistantQuote, questionWithQuote } from '../lib/quote';
@@ -88,7 +88,7 @@ export function useAssistantChat(
 ) {
   const { settings } = useApp();
   const appUserId = settings.appUserId;
-  const { getData, userName, groupNames } = useAssistantData();
+  const { getData, userName } = useAssistantData();
   // Only a signed-in account may ask; its credits are the account's.
   const sync = useCloudSync();
   const signedIn = useSignedIn();
@@ -242,7 +242,11 @@ export function useAssistantChat(
     async (question: string, options: AskOptions, retryOf?: string) => {
       const text = question.trim();
       const files = options.attachments ?? [];
-      if ((!text && !files.length) || busyRef.current || !accountId) return;
+      if ((!text && !files.length) || busyRef.current || !accountId) {
+        // Not asked: a new question's files go with it (a retry keeps its turn's).
+        if (!retryOf) files.forEach(discardAttachment);
+        return;
+      }
       busyRef.current = true;
       const id = retryOf ?? newId();
       const asked: AssistantTurn = {
@@ -266,7 +270,6 @@ export function useAssistantChat(
             language: assistantLanguage(),
             userName,
             screen,
-            groupNames,
           });
       try {
         // Kept with the chat first, so they outlive the picker's temporary copies.
@@ -326,7 +329,7 @@ export function useAssistantChat(
         }
       }
     },
-    [accountId, conversation, getData, groupNames, screen, userName],
+    [accountId, conversation, getData, screen, userName],
   );
 
   /** Asks a failed question again under its id, so it costs no second credit. */

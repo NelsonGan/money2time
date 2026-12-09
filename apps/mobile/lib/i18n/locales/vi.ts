@@ -5031,6 +5031,7 @@ const vi = {
     open_budget: 'Mở Ngân sách',
     open_recurring: 'Mở Định kỳ',
     open_accounts: 'Mở Tài khoản',
+    open_albums: 'Mở Album',
     chart: {
       total: 'Tổng',
       net: 'Ròng',

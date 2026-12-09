@@ -4751,6 +4751,7 @@ const zh = {
     open_budget: '打开预算',
     open_recurring: '打开定期',
     open_accounts: '打开账户',
+    open_albums: '打开相册',
     chart: {
       total: '合计',
       net: '净额',

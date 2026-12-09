@@ -5126,6 +5126,7 @@ const de = {
     open_budget: 'Budget öffnen',
     open_recurring: 'Wiederkehrend öffnen',
     open_accounts: 'Konten öffnen',
+    open_albums: 'Alben öffnen',
     chart: {
       total: 'Gesamt',
       net: 'Netto',

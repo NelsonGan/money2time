@@ -4931,6 +4931,7 @@ const ko = {
     open_budget: '예산 열기',
     open_recurring: '반복 열기',
     open_accounts: '계좌 열기',
+    open_albums: '앨범 열기',
     chart: {
       total: '합계',
       net: '순액',

@@ -32,7 +32,14 @@ export interface DemoDataset {
   recurringRules: RecurringTransactionRule[];
   periodBudgets: PeriodBudget[];
   /** Groups (albums) and the entries in each. */
-  groups: { id: string; name: string; transactionIds: string[] }[];
+  groups: {
+    id: string;
+    name: string;
+    transactionIds: string[];
+    /** A group is shared; an album (the default) is the user's own. */
+    kind?: 'album' | 'group';
+    archived?: boolean;
+  }[];
   /** Rates to the reporting currency: 1 unit of the key = value reporting. */
   rates: Record<string, number>;
 }
@@ -906,6 +913,42 @@ function malaysia(today: string): DemoDataset {
       ['Subscriptions', 280],
     ]);
   }
+  // An archived album from a weekend in Penang, added last so the entries
+  // above keep their random amounts.
+  const penang = parseDay(today);
+  const penangDay = (offset: number) =>
+    dayKey(new Date(Date.UTC(penang.getUTCFullYear(), penang.getUTCMonth() - 5, 14 + offset)));
+  b.groups.push({
+    id: 'album_penang',
+    name: 'Penang Food Hunt',
+    archived: true,
+    transactionIds: [
+      b.add({
+        type: 'expense',
+        amount: 186,
+        date: penangDay(0),
+        account: card,
+        category: 'Travel',
+        note: 'Hotel Jen Penang',
+      }).id,
+      b.add({
+        type: 'expense',
+        amount: 48.6,
+        date: penangDay(0),
+        account: card,
+        category: 'Food/Eating Out',
+        note: 'Gurney Drive hawkers',
+      }).id,
+      b.add({
+        type: 'expense',
+        amount: 72,
+        date: penangDay(1),
+        account: card,
+        category: 'Food/Eating Out',
+        note: 'Line Clear nasi kandar',
+      }).id,
+    ],
+  });
   return {
     profile: 'malaysia',
     currency: 'MYR',

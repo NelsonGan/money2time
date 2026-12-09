@@ -4,6 +4,7 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 
+import type { ChatAttachment } from '~/features/assistant/lib/attachmentRules';
 import type { AssistantEntryContext } from '~/features/assistant/lib/suggestions';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import type { BudgetPeriod, CategoryType, TransactionSentiment, TransactionType } from '~/types';
@@ -31,6 +32,8 @@ export type RootStackParamList = {
     | {
         context?: AssistantEntryContext;
         question?: string;
+        /** Photos and PDFs sent with `question` from the page sheet's box. */
+        attachments?: ChatAttachment[];
         /** Tells a new tap from the last one when an open chat is asked again. */
         askedAt?: number;
         /** A chat from Chats to open (with `askedAt`). */

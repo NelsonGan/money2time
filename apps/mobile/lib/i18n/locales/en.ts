@@ -5031,6 +5031,7 @@ const en = {
     open_budget: 'Open Budget',
     open_recurring: 'Open Recurring',
     open_accounts: 'Open Accounts',
+    open_albums: 'Open Albums',
     chart: {
       total: 'Total',
       net: 'Net',

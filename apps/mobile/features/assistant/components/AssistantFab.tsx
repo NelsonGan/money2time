@@ -1,8 +1,8 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ArrowUp, ChevronRight, History } from 'lucide-react-native';
+import { ChevronRight, History } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -26,12 +26,13 @@ import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
-import { FONT } from '~/utils/fonts';
 
+import type { ChatAttachment } from '../lib/attachmentRules';
 import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE, useAssistantFabEnabled } from '../lib/fabInset';
 import { type AssistantPage, useAssistantPageFor } from '../lib/pages';
 import { getAssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
+import { Composer, MAX_QUESTION } from './Composer';
 import { QuestionList } from './QuestionList';
 
 /** How much of the button stays on screen when it is tucked away: a tab to pull it back. */
@@ -422,20 +423,17 @@ export function AssistantPageSheet({
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const [draft, setDraft] = useState('');
-
-  const ask = (question?: string) => {
+  const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
     onClose();
-    setDraft('');
     navigation.navigate('Assistant', {
       context: { ...page.context, questions: page.questions },
-      question: question?.trim() || undefined,
+      question: question?.trim().slice(0, MAX_QUESTION) || undefined,
+      attachments: attachments?.length ? attachments : undefined,
       // Each tap asks once, also in a chat that is already open.
       askedAt: Date.now(),
     });
   };
-  const canSend = draft.trim().length > 0;
   const questions = page.questions
     .filter(Boolean)
     .slice(0, 3)
@@ -494,51 +492,14 @@ export function AssistantPageSheet({
             <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
           </View>
         ) : null}
-        <View
-          className="flex-row items-end gap-2 rounded-[26px] border bg-card py-2 pl-4 pr-2"
-          style={{
-            borderColor: withColorAlpha(colors.border, 0.45),
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.08,
-            shadowRadius: 14,
-            elevation: 4,
+        <Composer
+          placeholder={I18n.t('assistant.page_placeholder')}
+          onSend={(question, attachments) => {
+            if (!question.trim() && !attachments.length) return false;
+            ask(question, attachments);
+            return true;
           }}
-        >
-          <TextInput
-            {...REPLAY_PRIVATE}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={I18n.t('assistant.page_placeholder')}
-            placeholderTextColor={colors.textMuted}
-            multiline
-            maxLength={500}
-            submitBehavior="submit"
-            returnKeyType="send"
-            onSubmitEditing={() => canSend && ask(draft)}
-            style={{
-              flex: 1,
-              maxHeight: 96,
-              paddingVertical: 8,
-              fontFamily: FONT.regular,
-              fontSize: 16,
-              color: colors.text,
-            }}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('assistant.send')}
-            disabled={!canSend}
-            onPress={() => ask(draft)}
-            hitSlop={8}
-            className="h-9 w-9 items-center justify-center rounded-full"
-            style={{
-              backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
-            }}
-          >
-            <ArrowUp size={18} color={colors.background} />
-          </Pressable>
-        </View>
+        />
       </View>
     </BottomSheetModal>
   );
