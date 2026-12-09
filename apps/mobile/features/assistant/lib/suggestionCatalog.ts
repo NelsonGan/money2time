@@ -14,7 +14,7 @@ export type SuggestionFacts = Readonly<
   Record<string, string | number | boolean | null | undefined>
 >;
 
-export interface SuggestionSlot {
+interface SuggestionSlot {
   /** The question's id, a key of `questions`. */
   q: string;
   icon?: string;

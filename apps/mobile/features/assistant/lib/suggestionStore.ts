@@ -111,7 +111,7 @@ export function heldCatalog(locale: string): SuggestionCatalog | null {
  * Checks for newer ones on mount and whenever `refreshKey` changes (a sheet
  * opening), at most every 15 minutes.
  */
-export function useSuggestionCatalog(refreshKey?: unknown): SuggestionCatalog | null {
+function useSuggestionCatalog(refreshKey?: unknown): SuggestionCatalog | null {
   const locale = I18n.locale || 'en';
   useEffect(() => {
     refreshSuggestions(locale);

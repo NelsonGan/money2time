@@ -2,9 +2,9 @@ name: Cloudflare
 
 # Self-contained CI for the Cloudflare resources under apps/cloudflare/ (each Worker
 # and its D1 database schema). Only runs when those files change, so it never
-# fires on app-only commits. Both jobs run over the same matrix, so adding a
-# Worker is one entry: its directory name under apps/cloudflare/workers/ plus the D1
-# database its schema belongs to (none for a Worker without one).
+# fires on app-only commits. Adding a Worker is its directory name under
+# apps/cloudflare/workers/ in both matrices, plus, in the deploy one, its D1
+# database and schema folder (none for a Worker without one).
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('Cloudflare · PR #{0}', github.event.number)
    || github.ref == 'refs/heads/main' && 'Cloudflare · Production deploy'
@@ -47,19 +47,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - worker: receipt-scanner
-            database: money2time-d1-receipt-scanner
-          - worker: live-earnings
-            database: money2time-d1-live-earnings
-          - worker: web-dashboard
-          - worker: cloud-sync
-            database: money2time-cloud-sync-auth
-          - worker: places
-            database: money2time-d1-places
-          - worker: ad-conversions
-          - worker: assistant-suggestions
-            database: money2time-d1-assistant-suggestions
+        worker:
+          - receipt-scanner
+          - live-earnings
+          - web-dashboard
+          - cloud-sync
+          - places
+          - ad-conversions
+          - assistant-suggestions
     steps:
       # Only apps/cloudflare, .github (for node-deps), patches (for the root
       # pnpm lockfile), and the root files: nothing a Worker builds or tests
