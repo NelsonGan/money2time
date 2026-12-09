@@ -147,6 +147,16 @@ describe('where each account stands', () => {
       `${pending.meta.matched} reimbursements pending (RM${Math.round(Number(pending.meta.matched_total))})`,
     );
     expect(block).toContain(`friends owe the user RM${owed.meta.owed_to_you}`);
+    // An account in another currency gives its own figures in that currency.
+    const inUsd = {
+      ...data,
+      accounts: data.accounts.map((account) =>
+        account.name === 'Myvi Car Loan' ? { ...account, currency: 'USD' } : account,
+      ),
+    };
+    expect(buildContextBlock(inUsd, { language: 'English' })).toContain(
+      'Myvi Car Loan (loan, USD, 620 USD a month on the 5th',
+    );
 
     const singapore = demoAssistantData('singapore', TODAY).data;
     const cycle = buildContextBlock(singapore, { language: 'English' });
@@ -165,6 +175,12 @@ describe('figures the model would otherwise work out', () => {
       baseline: { from: '2026-11-01', to: '2026-11-30' },
     });
     expect(asDays.meta.baseline_to).toBe('2026-11-07');
+    // This year so far against the whole of last year: up to the same day too.
+    const yearSoFar = run('compare', {
+      period: { from: '2026-01-01', to: TODAY },
+      baseline: '2025',
+    });
+    expect(yearSoFar.meta.baseline_to).toBe('2025-12-07');
     expect(compare.meta.baseline_full_to).toBe('2026-11-30');
     expect(Number(compare.meta.baseline_full_total)).toBeGreaterThan(
       Number(compare.meta.baseline_total),
@@ -274,6 +290,39 @@ describe('figures the model would otherwise work out', () => {
     ) as Dataset;
     expect(after.meta.end).toBe(before.meta.end);
     expect(after.meta.after_today).toBe(-100);
+    // The Accounts page's own figure, so the model never adds the two up.
+    expect(before.meta.accounts_page).toBe(run('get_accounts').meta.net_worth);
+  });
+
+  it('finds claims waiting to be paid back even when they do not count as spending', () => {
+    const counted = run('list_transactions', { reimbursement: 'pending' });
+    expect(Number(counted.meta.matched)).toBeGreaterThan(0);
+    const apart = runAssistantTool(
+      { ...data, reimbursementsCountAsExpense: false },
+      'list_transactions',
+      { reimbursement: 'pending' },
+      'r1',
+    ) as Dataset;
+    expect(apart.meta.matched).toBe(counted.meta.matched);
+  });
+
+  it("adds up a foreign trip in its own currency, whatever today's rate", () => {
+    const foreign = data.transactions.find(
+      (tx) => tx.type === 'expense' && !tx.deletedAt && tx.currency !== data.currency,
+    )!;
+    const input = { currencies: [foreign.currency], from: '2020-01-01', to: TODAY };
+    const atToday = run('list_transactions', input);
+    expect(atToday.meta.original_total).toMatch(new RegExp(` ${foreign.currency}$`));
+    const rateMoved = runAssistantTool(
+      {
+        ...data,
+        toReporting: (value: number, code: string) => data.toReporting(value, code) * 1.1,
+      },
+      'list_transactions',
+      input,
+      'r1',
+    ) as Dataset;
+    expect(rateMoved.meta.original_total).toBe(atToday.meta.original_total);
   });
 
   it('reads the peak of net worth and the change since last year ended', () => {

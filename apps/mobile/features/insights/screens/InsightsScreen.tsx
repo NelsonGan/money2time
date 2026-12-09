@@ -4429,7 +4429,15 @@ export function InsightsScreen({
         ...(happy > 0 ? [t('sentiment_happy')] : []),
       ];
       return {
-        context: { ...context, detail: `${happy} happy · ${sad} sad · ${neutral} neutral` },
+        // Shown on the button too, so in the page's own words.
+        context: {
+          ...context,
+          detail: [
+            `${String(I18n.t('review.mood_happy'))} ${happy}`,
+            `${String(I18n.t('review.mood_regret'))} ${sad}`,
+            `${String(I18n.t('review.mood_neutral'))} ${neutral}`,
+          ].join(' · '),
+        },
         questions: questions.length
           ? questions
           : [t('review_standout', { period }), t('biggest_period', { period })],

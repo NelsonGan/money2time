@@ -1,5 +1,7 @@
 import { computeGoalProgress, monthlyEquivalentRate } from '~/features/goals/lib/goalMath';
+import type { InstalmentProgress } from '~/features/instalments/lib/instalmentPlan';
 import { computeLoanProgress, loanInterestModelOf } from '~/features/loans/lib/loanMath';
+import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import type { Account } from '~/types';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 import {
@@ -176,7 +178,7 @@ export function loanFacts(data: AssistantData, account: Account): LoanFacts {
       totalRepayable != null && loanInterestModelOf(account) !== 'reducing'
         ? money(totalRepayable)
         : null,
-    started: account.loanStartDate ? account.loanStartDate.slice(0, 10) : null,
+    started: account.loanStartDate ? txDay({ date: account.loanStartDate }) : null,
     payoff_date: progress.projectedPayoffDate,
     paid_off: progress.isPaidOff,
   };
@@ -245,4 +247,40 @@ export function factFields(facts: object | null): Record<string, Cell> {
   return Object.fromEntries(
     Object.entries(facts).filter(([, value]) => value !== null && value !== undefined),
   ) as Record<string, Cell>;
+}
+
+/**
+ * An instalment plan's payments still to go, as get_recurring and the
+ * Instalments page's line for the Assistant both count them: a skipped
+ * payment is not one of them, and is counted apart.
+ */
+export function instalmentCounts(plan: InstalmentProgress): {
+  payments_left: number;
+  skipped?: number;
+} {
+  const left = plan.entries.filter((entry) => entry.status === 'upcoming').length;
+  const skipped = plan.entries.filter((entry) => entry.status === 'skipped').length;
+  return { payments_left: left, ...(skipped ? { skipped } : {}) };
+}
+
+/** The day of a plan's last payment, in the user's time zone. */
+export function planEnd(plan: InstalmentProgress): string | null {
+  const last = plan.entries.at(-1);
+  return last ? txDay({ date: last.dateIso }) : null;
+}
+
+/**
+ * The Balances (Settle Up) page: bills split with people outside shared
+ * groups (a group keeps its own balances), netted per person, in the
+ * reporting currency. The context line and get_shared_balances both read it.
+ */
+export function sharedBalances(data: AssistantData) {
+  const inGroups = new Set<string>();
+  for (const album of data.albums ?? []) {
+    if (album.kind === 'group') album.transactionIds.forEach((id) => inGroups.add(id));
+  }
+  return aggregateSettleUpByPerson(
+    data.transactions.filter((tx) => !tx.deletedAt && !inGroups.has(tx.id)),
+    { reportingCurrency: data.currency, rateToReporting: (code) => data.toReporting(1, code) },
+  );
 }

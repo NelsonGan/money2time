@@ -334,7 +334,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   v4(
     'net_worth_history',
     describe('net_worth_history') +
-      " Also the peak and low months, the biggest monthly rise and fall, and change_this_year since the end of last year (last_year_end). It counts up to today, and loans as Insights' asset history does, so the latest month can differ from get_accounts' net worth (the Accounts page): after_today is what entries dated after today will still change, which the Accounts page already counts (its net worth is end + after_today). Give a net worth and its change from the same tool. With accounts, the balance history of just those (what is owed is below zero); not_in_net_worth names the ones the net worth leaves out, which never drive it.",
+      " Also the peak and low months, the biggest monthly rise and fall, and change_this_year since the end of last year (last_year_end). It counts up to today, and loans as Insights' asset history does, so the latest month can differ from the Accounts page: accounts_page is its net worth now, which also counts entries dated after today (after_today is what they will still change) and a flat-rate loan's interest still to pay. Give a net worth and its change from the same tool. With accounts, the balance history of just those (what is owed is below zero); not_in_net_worth names the ones the net worth leaves out, which never drive it.",
     {
       accounts: {
         type: 'array',

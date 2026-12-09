@@ -1,7 +1,7 @@
 import type { Account } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 
-import { creditFacts } from './accountFacts';
+import { creditFacts, sharedBalances } from './accountFacts';
 import {
   addDays,
   categoryNameList,
@@ -53,13 +53,17 @@ function ordinal(day: number): string {
   return `${day}${['th', 'st', 'nd', 'rd'][day % 10] ?? 'th'}`;
 }
 
-/** Money as the context writes it: the symbol and no cents from 100 up. */
-function amount(data: AssistantData, value: number): string {
+/**
+ * Money as the context writes it: the symbol and no cents from 100 up. An
+ * account's own figure in another currency carries that currency's code.
+ */
+function amount(data: AssistantData, value: number, currency = data.currency): string {
   const digits = Math.abs(value) >= 100 ? 0 : 2;
-  return `${data.currencySymbol}${value.toLocaleString('en-US', {
+  const figure = value.toLocaleString('en-US', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  })}`;
+  });
+  return currency === data.currency ? `${data.currencySymbol}${figure}` : `${figure} ${currency}`;
 }
 
 /**
@@ -109,14 +113,14 @@ function accountLabel(data: AssistantData, account: Account): string {
     const parts = [`loan${currency}`];
     if (account.loanMonthlyPayment) {
       parts.push(
-        `${amount(data, account.loanMonthlyPayment)} a month${account.loanPaymentDay ? ` on the ${ordinal(account.loanPaymentDay)}` : ''}`,
+        `${amount(data, account.loanMonthlyPayment, account.currency)} a month${account.loanPaymentDay ? ` on the ${ordinal(account.loanPaymentDay)}` : ''}`,
       );
     }
     return `${account.name} (${parts.join(', ')})`;
   }
   if (account.type === 'goal') {
     const target = account.goalTargetAmount
-      ? `, target ${amount(data, account.goalTargetAmount)}${account.goalTargetDate ? ` by ${account.goalTargetDate}` : ''}`
+      ? `, target ${amount(data, account.goalTargetAmount, account.currency)}${account.goalTargetDate ? ` by ${account.goalTargetDate}` : ''}`
       : '';
     return `${account.name} (savings goal${currency}${target})`;
   }
@@ -163,16 +167,8 @@ function paybackLine(data: AssistantData): string | null {
     count += 1;
     total += tx.reportingAmount ?? data.toReporting(tx.amount, tx.currency);
   }
-  let owed = 0;
-  let owe = 0;
-  for (const tx of data.transactions) {
-    if (tx.deletedAt || !tx.splitsSummary) continue;
-    const unpaid = tx.splitsSummary.unpaidAmount;
-    if (!unpaid) continue;
-    const value = data.toReporting(unpaid, tx.currency);
-    if (tx.splitsSummary.youOwe) owe += value;
-    else owed += value;
-  }
+  // As the Balances page nets them, so the line and get_shared_balances agree.
+  const { owedToYouReporting: owed, youOweReporting: owe } = sharedBalances(data);
   const parts: string[] = [];
   if (count) {
     parts.push(`${count} reimbursement${count === 1 ? '' : 's'} pending (${amount(data, total)})`);

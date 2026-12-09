@@ -6,7 +6,6 @@ import {
 } from '~/features/insights/assetHistory';
 import { buildInstalmentPlans } from '~/features/instalments/lib/instalmentPlan';
 import { loanInterestModelOf } from '~/features/loans/lib/loanMath';
-import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import type { BudgetPeriod, TransactionWithRelations } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
@@ -17,7 +16,15 @@ import {
   recurringRunSpend,
 } from '~/utils/recurringRules';
 
-import { creditFacts, factFields, goalFacts, loanFacts } from './accountFacts';
+import {
+  creditFacts,
+  factFields,
+  goalFacts,
+  instalmentCounts,
+  loanFacts,
+  planEnd,
+  sharedBalances,
+} from './accountFacts';
 import {
   addDays,
   currentMonthKey,
@@ -259,6 +266,11 @@ function namesAlbums(input: Input): boolean {
   return names.some((name) => typeof name === 'string' && name.trim().length > 0);
 }
 
+/** Asked for claims, they count even when the setting leaves them out of spending. */
+function withClaims(data: AssistantData, filters: Filters): AssistantData {
+  return filters.reimbursement ? { ...data, reimbursementsCountAsExpense: true } : data;
+}
+
 function collect(
   data: AssistantData,
   range: DayRange,
@@ -266,10 +278,11 @@ function collect(
   filters: Filters,
 ): FlowItem[] {
   const items: FlowItem[] = [];
+  const flowData = withClaims(data, filters);
   for (const tx of data.transactions) {
     const day = txDay(tx);
     if (day < range.from || day > range.to) continue;
-    const flow = flowOf(data, tx);
+    const flow = flowOf(flowData, tx);
     if (!flow) continue;
     if (wanted !== 'both' && flow.flow !== wanted) continue;
     const item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
@@ -796,9 +809,21 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   // to the same day, in its total and in every group.
   const running = period.to >= data.today && period.from <= data.today;
   const lengthOf = (range: DayRange) => daysBetween(range.from, range.to) + 1;
-  // "1–9 Dec" asked as days is still this month so far, not a 9-day period.
-  const monthSoFar = period.from === thisMonth.from && period.to === data.today;
-  const sameLength = Math.abs(lengthOf(monthSoFar ? thisMonth : period) - lengthOf(baseline)) <= 3;
+  // "1–9 Dec" asked as days is still this month so far, not a 9-day period;
+  // the same for this year and this week so far.
+  const year = data.today.slice(0, 4);
+  const week = weekStartOf(data.today, data.weekStartsOn);
+  const unit: DayRange =
+    period.to !== data.today
+      ? period
+      : period.from === thisMonth.from
+        ? thisMonth
+        : period.from === `${year}-01-01`
+          ? { from: period.from, to: `${year}-12-31` }
+          : period.from === week
+            ? { from: week, to: addDays(week, 6) }
+            : period;
+  const sameLength = Math.abs(lengthOf(unit) - lengthOf(baseline)) <= 3;
   const elapsed = running ? daysBetween(period.from, data.today) : 0;
   const cutDay = addDays(baseline.from, elapsed);
   const cut: DayRange =
@@ -941,11 +966,12 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
   const items: FlowItem[] = [];
   // What each listed entry is, for type all: spending, income or a transfer.
   const kindOf = new Map<FlowItem, 'expense' | 'income' | 'transfer'>();
+  const flowData = withClaims(data, filters);
   for (const tx of data.transactions) {
     if (tx.deletedAt) continue;
     const day = txDay(tx);
     if (day < range.from || day > range.to) continue;
-    const flow = flowOf(data, tx);
+    const flow = flowOf(flowData, tx);
     let item: FlowItem | null = null;
     if (flow && (type === 'all' || type === flow.flow)) {
       item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
@@ -1042,11 +1068,7 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     const currencies = new Set(items.map((x) => x.tx.currency));
     const [only] = currencies;
     if (items.length && currencies.size === 1 && only !== data.currency) {
-      // The user's share of each entry (a split counts only their part), in its own currency.
-      const native = items.reduce((s, x) => {
-        const whole = Math.abs(data.toReporting(x.tx.amount, x.tx.currency));
-        return whole > 0 ? s + Math.abs(x.tx.amount) * (x.value / whole) : s;
-      }, 0);
+      const native = items.reduce((s, x) => s + Math.abs(x.row.amount), 0);
       meta.original_total = `${money(native)} ${only}`;
     }
   }
@@ -1226,7 +1248,8 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
     const native =
       loan && loanInterestModelOf(account) === 'flat' && !loan.paid_off ? loan.left_to_pay : ledger;
     const converted = balance?.convertedBalance ?? data.toReporting(ledger, account.currency);
-    const reporting = native === ledger ? converted : (converted / (ledger || 1)) * native;
+    const rate = ledger ? converted / ledger : data.toReporting(1, account.currency);
+    const reporting = native === ledger ? converted : rate * native;
     // Net worth always counts every account, whatever the filter shows.
     if (account.includeInTotals && !archived) {
       const contribution = getNetAssetContribution(account.type, reporting);
@@ -1361,9 +1384,9 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       Object.assign(rows[rows.length - 1], {
         payments: plan.rule.instalmentCount,
         paid: plan.paidCount,
-        payments_left: plan.entries.filter((entry) => entry.status === 'upcoming').length,
+        ...instalmentCounts(plan),
         left_to_pay: money(left),
-        ends: plan.entries.at(-1)?.dateIso.slice(0, 10) ?? null,
+        ends: planEnd(plan),
       });
     }
   }
@@ -1540,6 +1563,10 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
   const rise = byChange[0];
   const fall = byChange.at(-1);
   const lastYearEnd = totalAt(`${Number(last.slice(0, 4)) - 1}-12`);
+  // The Accounts page's figure, which also counts entries dated later and a
+  // flat-rate loan's interest still to pay: given, not left to the model's sum.
+  const page = only ? null : getAccounts(data, {}, ref);
+  const pageNetWorth = page && !isToolError(page) ? page.meta?.net_worth : undefined;
   return {
     ref,
     kind: 'series',
@@ -1567,6 +1594,7 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
       last_year_end: money(lastYearEnd),
       change_this_year: money(end - lastYearEnd),
       ...(Math.abs(afterToday) >= 0.5 ? { after_today: money(afterToday) } : {}),
+      ...(pageNetWorth !== undefined ? { accounts_page: pageNetWorth } : {}),
       ...(only ? { accounts: only.labels.join(', ') } : {}),
       ...(outside.length ? { not_in_net_worth: outside.join(', ') } : {}),
     },
@@ -1685,14 +1713,7 @@ function getAlbums(data: AssistantData, input: Input, ref: string): ToolOutput {
  * currency. Positive net: they owe the user; negative: the user owes them.
  */
 function getSharedBalances(data: AssistantData, input: Input, ref: string): ToolOutput {
-  const inGroups = new Set<string>();
-  for (const album of data.albums ?? []) {
-    if (album.kind === 'group') album.transactionIds.forEach((id) => inGroups.add(id));
-  }
-  const summary = aggregateSettleUpByPerson(
-    data.transactions.filter((tx) => !tx.deletedAt && !inGroups.has(tx.id)),
-    { reportingCurrency: data.currency, rateToReporting: (code) => data.toReporting(1, code) },
-  );
+  const summary = sharedBalances(data);
   const includeSettled = input.include_settled === true;
   const rows: Row[] = summary.people
     .filter((person) => includeSettled || person.unpaidBillCount > 0)
@@ -1704,7 +1725,7 @@ function getSharedBalances(data: AssistantData, input: Input, ref: string): Tool
       you_owe: money(person.owedReporting),
       net: money(person.netReporting),
       unpaid_bills: person.unpaidBillCount,
-      since: person.oldestDate.slice(0, 10),
+      since: txDay({ date: person.oldestDate }),
     }));
   return {
     ref,

@@ -13,6 +13,7 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { instalmentCounts, planEnd } from '~/features/assistant/engine/accountFacts';
 import { instalmentsPage } from '~/features/assistant/lib/pageQuestions';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
@@ -85,10 +86,14 @@ export function InstalmentPlansScreen({
         currencyCode: currency,
       });
     return instalmentsPage(
-      active.map((plan) => ({
-        name: plan.rule.name || plan.rule.note || 'Plan',
-        status: `${native(plan.leftAmount, plan.rule.currency)} left, ${plan.rule.instalmentCount - plan.paidCount} of ${plan.rule.instalmentCount} payments to go${plan.entries.at(-1) ? `, ends ${plan.entries.at(-1)?.dateIso.slice(0, 10)}` : ''}`,
-      })),
+      active.map((plan) => {
+        const { payments_left: left, skipped } = instalmentCounts(plan);
+        const end = planEnd(plan);
+        return {
+          name: plan.rule.name || plan.rule.note || 'Plan',
+          status: `${native(plan.leftAmount, plan.rule.currency)} left, ${left} of ${plan.rule.instalmentCount} payments to go${skipped ? `, ${skipped} skipped` : ''}${end ? `, ends ${end}` : ''}`,
+        };
+      }),
       active.length ? formatAmount(dueThisMonth, settings, { showSign: false }) : undefined,
       active.length ? formatAmount(leftToPay, settings, { showSign: false }) : undefined,
     );

@@ -47,7 +47,7 @@ function sentimentTotals(data: AssistantData, month: string) {
 
 export function sentimentDetail(data: AssistantData, month: string): string {
   const { happy, neutral, sad } = sentimentTotals(data, month);
-  return `${happy} happy · ${sad} sad · ${neutral} neutral`;
+  return `Felt good ${happy} · Wish you hadn't ${sad} · Neither way ${neutral}`;
 }
 
 /** Regrets and favourites only once entries are marked so (InsightsScreen). */
