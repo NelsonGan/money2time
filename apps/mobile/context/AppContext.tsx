@@ -73,6 +73,7 @@ import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib
 import {
   listGroupCategories,
   listGroupExpenses,
+  myGroupsCurrencies,
   notifyAlbumGroups,
   syncAlbumCover,
 } from '~/features/albums/services/albumGroupStore';
@@ -4604,23 +4605,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * Pro limit applies. A rate not cached yet is fetched, as on a manual add.
    */
   const adoptGroupCurrencies = useCallback(
-    (groupIds: readonly string[]) => {
+    (groupIds?: readonly string[]) => {
       const base = reportingCurrencyRef.current;
       const current = parseFxCurrencies(settingsRepository.get().fxCurrenciesJson);
-      const added: string[] = [];
-      for (const groupId of groupIds) {
-        const members = albumGroupsRepository.listAllMembers(groupId);
-        if (!selfMember(members, sharedAlbumFor(groupId)?.userId)) continue;
-        const memberIds = new Set(members.map((member) => member.id));
-        added.push(
-          ...groupCurrenciesToAdd(
-            albumGroupsRepository.listExpenses(groupId, memberIds),
-            albumGroupsRepository.listSettlements(groupId, memberIds),
-            base,
-            [...current, ...added],
-          ),
-        );
-      }
+      const added = groupCurrenciesToAdd(myGroupsCurrencies(groupIds), base, current);
       if (!added.length) return;
       settingsRepository.updateSettings({
         fxCurrenciesJson: JSON.stringify([...current, ...added]),
@@ -4647,7 +4635,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /** After the group's rows and the entries changed: the screens look again. */
   const afterGroupWrite = useCallback(() => {
     try {
-      adoptGroupCurrencies(listAlbumShares().map((share) => share.ledgerId));
+      adoptGroupCurrencies();
     } catch (error) {
       reportError(error, { scope: 'group_currencies' });
     }

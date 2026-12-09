@@ -3,7 +3,7 @@
 // React here: Cloud Sync calls it between syncs.
 
 import { deleteGroupRowsLocally } from '~/features/cloudSync/services/ledgerChannels';
-import { sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
+import { listAlbumShares, sharedLedgerFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
@@ -14,7 +14,8 @@ import type { AlbumActivity, AlbumExpense, AlbumMember, AlbumSettlement } from '
 import { nowIso } from '~/utils/id';
 
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '../lib/albumCategories';
-import { cleanPersonName } from '../lib/albumPeople';
+import { cleanPersonName, selfMember } from '../lib/albumPeople';
+import { groupCurrenciesInUse } from '../lib/groupCurrencies';
 import { type AlbumCategoryDef, GROUP_COVER_PATH } from '../lib/groupPlan';
 
 const cache = new Map<string, AlbumMember[]>();
@@ -328,4 +329,25 @@ export function releaseAlbumGroup(groupId: string): void {
   if (isAlbumDeleted(groupId)) albumsRepository.clearAlbumCategories(groupId);
   deleteGroupRowsLocally(groupId);
   notifyAlbumGroups();
+}
+
+/**
+ * The currencies the groups the user is in use (`groupCurrenciesInUse`), all
+ * groups or the given ones, oldest use first within each group.
+ */
+export function myGroupsCurrencies(groupIds?: readonly string[]): string[] {
+  const used = new Set<string>();
+  for (const share of listAlbumShares()) {
+    if (groupIds && !groupIds.includes(share.ledgerId)) continue;
+    const members = albumGroupsRepository.listAllMembers(share.ledgerId);
+    if (!selfMember(members, share.userId)) continue;
+    const memberIds = new Set(members.map((member) => member.id));
+    for (const code of groupCurrenciesInUse(
+      albumGroupsRepository.listExpenses(share.ledgerId, memberIds),
+      albumGroupsRepository.listSettlements(share.ledgerId, memberIds),
+    )) {
+      used.add(code);
+    }
+  }
+  return [...used];
 }

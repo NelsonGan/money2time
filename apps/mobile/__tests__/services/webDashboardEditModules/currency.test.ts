@@ -95,6 +95,16 @@ describe('module:currency plan', () => {
     expect(plan([op('add', { code: 'EUR' })], ['JPY'], { isPro: true }).ok).toBe(true);
   });
 
+  it("does not count the currencies the user's groups use against the free plan", () => {
+    const groups = (groupCurrencies: string[]) => ({
+      extras: { 'module:currency': { reporting: 'MYR', fxCurrencies: ['JPY'], groupCurrencies } },
+    });
+    expect(plan([op('add', { code: 'EUR' })], ['JPY'], groups(['JPY'])).ok).toBe(true);
+    expect(plan([op('add', { code: 'EUR' })], ['JPY'], groups(['THB']))).toMatchObject({
+      error: 'pro_required',
+    });
+  });
+
   it('removes only an added currency no account uses', () => {
     expect(plan([op('remove', { code: 'EUR' })], ['EUR']).ok).toBe(true);
     expect(plan([op('remove', { code: 'USD' })], ['USD'])).toMatchObject({ error: 'invalid' });

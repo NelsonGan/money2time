@@ -1,3 +1,4 @@
+import { myGroupsCurrencies } from '~/features/albums/services/albumGroupStore';
 import type { CurrencyExtra } from '~/services/webDashboardEditModules/currency';
 
 import type { ApplyModule } from './types';
@@ -7,6 +8,7 @@ export const currencyApply: ApplyModule = {
   select: (app): CurrencyExtra => ({
     reporting: app.settings.currencyCode,
     fxCurrencies: app.fxCurrencies,
+    groupCurrencies: myGroupsCurrencies(),
   }),
   apply: (app, step) => {
     const { payload } = step;
