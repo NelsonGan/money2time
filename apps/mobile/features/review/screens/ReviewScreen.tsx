@@ -86,6 +86,11 @@ interface ReviewPagerViewProps {
   filters: ReviewFilters;
   onFiltersChange: (filters: ReviewFilters) => void;
   onOpenTransaction?: (transaction: TransactionWithRelations) => void;
+  /**
+   * The period on show, as its header reads ("30 Nov – 6 Dec", "November
+   * 2026"): the host's own period is the running one, which Review never shows.
+   */
+  onPeriodLabelChange?: (label: string) => void;
 }
 
 export interface ReviewPagerViewHandle {
@@ -114,7 +119,7 @@ function resolveSelectedIndex(periods: ReviewPeriod[], rememberedKey: string | u
 
 export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerViewProps>(
   function ReviewPagerViewImpl(
-    { zoom, onZoomChange, filters, onFiltersChange, onOpenTransaction },
+    { zoom, onZoomChange, filters, onFiltersChange, onOpenTransaction, onPeriodLabelChange },
     ref,
   ) {
     const { settings, categories, periodBudgets, rateTable, getTrueHourlyRateForDate } = useApp();
@@ -186,6 +191,10 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
     );
 
     const period = periods[selectedIndex];
+    const periodLabel = period ? periodTitle(period, settings.locale) : '';
+    useEffect(() => {
+      onPeriodLabelChange?.(periodLabel);
+    }, [onPeriodLabelChange, periodLabel]);
 
     const selectPeriod = useCallback(
       (next: ReviewPeriod) => {

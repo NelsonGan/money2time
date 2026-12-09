@@ -71,8 +71,11 @@ async function refresh(locale: string) {
   await restore(locale);
   const now = Date.now();
   const current = held?.locale === locale ? held : null;
-  if (current && now - current.checkedAt < REFRESH_MS) return;
-  if (attempt.locale === locale && now - attempt.at < RETRY_MS) return;
+  // A time ahead of now (the clock was set back since) counts as long ago,
+  // rather than holding off every check until the clock catches up.
+  const recent = (at: number, within: number) => at <= now && now - at < within;
+  if (current && recent(current.checkedAt, REFRESH_MS)) return;
+  if (attempt.locale === locale && recent(attempt.at, RETRY_MS)) return;
   attempt = { locale, at: now };
   const result = await fetchSuggestionCatalog(locale, current?.catalog.version);
   if (!result || locale !== wanted) return;

@@ -45,28 +45,36 @@ function subscribe(listener: () => void) {
  * memoised value: a new object each render would tell it again every time.
  */
 export function useAssistantPage(tab: string, page: AssistantPage | null) {
-  useEffect(() => {
-    if (!page) return;
-    pages.set(tab, [...(pages.get(tab) ?? []), page]);
+  useEffect(() => (page ? showAssistantPage(tab, page) : undefined), [page, tab]);
+}
+
+/** Tells the button what `tab` shows until the returned function is called. */
+export function showAssistantPage(tab: string, page: AssistantPage): () => void {
+  pages.set(tab, [...(pages.get(tab) ?? []), page]);
+  emit();
+  return () => {
+    const rest = (pages.get(tab) ?? []).filter((item) => item !== page);
+    if (rest.length) pages.set(tab, rest);
+    else pages.delete(tab);
     emit();
-    return () => {
-      const rest = (pages.get(tab) ?? []).filter((item) => item !== page);
-      if (rest.length) pages.set(tab, rest);
-      else pages.delete(tab);
-      emit();
-    };
-  }, [page, tab]);
+  };
 }
 
-function latestPage(tab: string): AssistantPage | null {
-  return pages.get(tab)?.at(-1) ?? null;
+/**
+ * What `tab` says it shows, or null. An account's page opens inside the
+ * Accounts tab, which then says nothing itself: Accounts answers with that
+ * account (the side rail's sheet asks by tab).
+ */
+export function assistantPageFor(tab: string): AssistantPage | null {
+  const own = pages.get(tab)?.at(-1) ?? null;
+  return own ?? (tab === 'accounts' ? (pages.get('account')?.at(-1) ?? null) : null);
 }
 
-/** What `tab` says it shows, or null. */
+/** What `tab` says it shows, or null (see assistantPageFor). */
 export function useAssistantPageFor(tab: string): AssistantPage | null {
   return useSyncExternalStore(
     subscribe,
-    () => latestPage(tab),
-    () => latestPage(tab),
+    () => assistantPageFor(tab),
+    () => assistantPageFor(tab),
   );
 }

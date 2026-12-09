@@ -38,22 +38,32 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+// Ids and fact names come from D1, where rows can be added by hand: only an
+// object's own keys count, so "constructor" or "__proto__" never reads as
+// something Object.prototype has.
+function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
+
 /** The catalog from the Worker or the phone's copy, or null when it is not one. */
 export function parseCatalog(raw: unknown): SuggestionCatalog | null {
   if (!isRecord(raw) || typeof raw.version !== 'string' || typeof raw.locale !== 'string') {
     return null;
   }
   if (!isRecord(raw.questions) || !isRecord(raw.pages)) return null;
-  const questions: Record<string, string> = {};
+  // No prototype: a "__proto__" id is a key like any other.
+  const questions: Record<string, string> = Object.create(null);
   for (const [id, text] of Object.entries(raw.questions)) {
     if (typeof text === 'string' && text.trim() && text.length <= MAX_TEXT) questions[id] = text;
   }
-  const pages: Record<string, SuggestionSlot[]> = {};
+  const pages: Record<string, SuggestionSlot[]> = Object.create(null);
   for (const [page, list] of Object.entries(raw.pages)) {
     if (!Array.isArray(list)) continue;
     const slots: SuggestionSlot[] = [];
     for (const item of list) {
-      if (!isRecord(item) || typeof item.q !== 'string' || !(item.q in questions)) continue;
+      if (!isRecord(item) || typeof item.q !== 'string' || own(questions, item.q) === undefined) {
+        continue;
+      }
       if (item.when !== undefined && !isRecord(item.when)) continue;
       slots.push({
         q: item.q,
@@ -86,7 +96,7 @@ export function conditionHolds(when: unknown, facts: SuggestionFacts): boolean {
         Array.isArray(expected) && expected.some((condition) => conditionHolds(condition, facts))
       );
     }
-    const actual = facts[key];
+    const actual = own(facts, key);
     if (typeof expected === 'boolean') return truthy(actual) === expected;
     if (typeof expected === 'string' || typeof expected === 'number') return actual === expected;
     if (Array.isArray(expected)) return expected.some((value) => value === actual);
@@ -98,7 +108,7 @@ export function conditionHolds(when: unknown, facts: SuggestionFacts): boolean {
 export function fillQuestion(text: string, facts: SuggestionFacts): string | null {
   let missing = false;
   const filled = text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
-    const value = facts[name];
+    const value = own(facts, name);
     if (typeof value === 'string' ? !value.trim() : typeof value !== 'number') {
       missing = true;
       return '';
@@ -115,7 +125,9 @@ export function pageChain(page: string): string[] {
 }
 
 function iconOf(name: string | undefined): ClayIconName {
-  return name && name in CLAY_ICON_SOURCES ? (name as ClayIconName) : 'ui/ask';
+  return name && Object.prototype.hasOwnProperty.call(CLAY_ICON_SOURCES, name)
+    ? (name as ClayIconName)
+    : 'ui/ask';
 }
 
 /**
@@ -129,12 +141,12 @@ export function catalogQuestions(
 ): Suggestion[] {
   if (!catalog) return [];
   for (const id of pageChain(page)) {
-    const slots = catalog.pages[id];
+    const slots = own(catalog.pages, id);
     if (!slots?.length) continue;
     const out: Suggestion[] = [];
     for (const slot of slots) {
       if (!conditionHolds(slot.when, facts)) continue;
-      const text = catalog.questions[slot.q];
+      const text = own(catalog.questions, slot.q);
       const question = text ? fillQuestion(text, facts) : null;
       if (question && !out.some((item) => item.question === question)) {
         out.push({ icon: iconOf(slot.icon), question });

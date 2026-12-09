@@ -81,8 +81,10 @@ export async function readSuggestionCatalog(db: D1Database, locales: string[]): 
     if (!current || rowRank < current.rank) best.set(row.question_id, { rank: rowRank, text: row.text });
   }
 
-  const questions: Record<string, string> = {};
-  const pages: Record<string, SuggestionSlot[]> = {};
+  // No prototype: a page or question id added by hand ("__proto__") is a key
+  // like any other, not Object.prototype.
+  const questions: Record<string, string> = Object.create(null);
+  const pages: Record<string, SuggestionSlot[]> = Object.create(null);
   for (const row of slots.results) {
     const text = best.get(row.question_id)?.text;
     if (!text) continue;

@@ -135,6 +135,18 @@ it('serves rows added by hand, and hides one whose condition does not read', asy
   expect(catalog?.pages.settings.map((slot) => slot.q)).toEqual(['month_review', 'save_more']);
 });
 
+it('serves a hand-added "__proto__" page instead of failing every language', async () => {
+  db.exec(`
+    INSERT INTO assistant_suggestion_slots (page, question_id, position) VALUES ('__proto__', 'month_total', 0);
+  `);
+  const response = await get('?locale=en');
+  expect(response.status).toBe(200);
+  const catalog = parseCatalog(JSON.parse(await response.text()));
+  expect(catalogQuestions(catalog, '__proto__')[0]?.question).toBe(
+    'How much have I spent this month?',
+  );
+});
+
 it('reads as empty, not as an error, before the seed is written', async () => {
   db.exec('DELETE FROM assistant_suggestion_slots; DELETE FROM assistant_suggestion_texts;');
   const response = await get('');

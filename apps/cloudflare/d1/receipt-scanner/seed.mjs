@@ -12,7 +12,7 @@
 // without English text, a placeholder one language lacks, an unknown condition).
 
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,7 +75,7 @@ export function readSeed(root = ROOT) {
       if (!slot || typeof slot.q !== 'string') fail(`${where}: needs "q", a question id`);
       if (seen.has(slot.q)) fail(`${where}: "${slot.q}" is on this page twice (use "any" in one "when")`);
       seen.add(slot.q);
-      if (!(slot.q in english)) fail(`${where}: "${slot.q}" has no text in texts/en.json`);
+      if (!Object.hasOwn(english, slot.q)) fail(`${where}: "${slot.q}" has no text in texts/en.json`);
       if (slot.icon !== undefined && (typeof slot.icon !== 'string' || !/^[a-z0-9/-]+$/.test(slot.icon))) {
         fail(`${where}: bad icon`);
       }
@@ -98,7 +98,7 @@ export function readSeed(root = ROOT) {
     for (const [question, text] of Object.entries(table)) {
       const where = `texts/${locale}.json "${question}"`;
       if (!QUESTION_ID.test(question)) fail(`${where}: question ids are lower_snake_case`);
-      if (!(question in english)) fail(`${where}: not in texts/en.json`);
+      if (!Object.hasOwn(english, question)) fail(`${where}: not in texts/en.json`);
       if (!used.has(question)) fail(`${where}: no page asks it (remove it, or add it to pages.json)`);
       if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT) fail(`${where}: empty or too long`);
       if (placeholders(text) !== placeholders(english[question])) {
@@ -150,6 +150,18 @@ export function seedSql(seed) {
   ].join('\n');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// Run as a script, not imported. Both paths through realpath: Node names this
+// module by its real path but leaves argv[1] as typed, so through a symlink
+// (macOS's /tmp) a plain comparison would print nothing.
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   process.stdout.write(seedSql(readSeed()));
 }

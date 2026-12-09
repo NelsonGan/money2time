@@ -76,6 +76,18 @@ it("shows the stored copy at once and keeps it when the Worker can't be reached"
   expect(fetchSuggestionCatalog).toHaveBeenCalledTimes(1);
 });
 
+it('checks a stored copy dated ahead of the clock (the clock was set back)', async () => {
+  storage.set(
+    'money2time.assistant.suggestions',
+    JSON.stringify({ locale: 'en', checkedAt: now + 24 * 60 * 60 * 1000, catalog: catalog('v1') }),
+  );
+  fetchSuggestionCatalog.mockResolvedValueOnce('current');
+  store.refreshSuggestions('en');
+  await settle();
+  expect(fetchSuggestionCatalog).toHaveBeenCalledWith('en', 'v1');
+  expect(store.heldCatalog('en')?.version).toBe('v1');
+});
+
 it('drops a slower answer for the language the app has left', async () => {
   let answerEnglish: (value: unknown) => void = () => {};
   fetchSuggestionCatalog

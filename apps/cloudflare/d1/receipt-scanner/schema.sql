@@ -180,7 +180,7 @@ CREATE INDEX IF NOT EXISTS idx_assistant_credit_grants_user
 -- See workers/receipt-scanner/src/assistant/suggestions.ts.
 
 -- A question's text in one language ({{period}}-style blanks the app fills).
--- A language without a row gets English.
+-- A language without a row gets its base language's ('zh-Hant' → 'zh'), else English.
 CREATE TABLE IF NOT EXISTS assistant_suggestion_texts (
   question_id TEXT NOT NULL,
   locale      TEXT NOT NULL,

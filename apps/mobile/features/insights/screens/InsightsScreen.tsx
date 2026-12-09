@@ -2736,6 +2736,8 @@ export function InsightsScreen({
   const [reviewZoom, setReviewZoom] = useState<ReviewZoom>('week');
   const [reviewFilters, setReviewFilters] = useState<ReviewFilters>(EMPTY_REVIEW_FILTERS);
   const reviewPagerRef = useRef<ReviewPagerViewHandle>(null);
+  // The completed week, month or year the review page shows, for the Assistant.
+  const [reviewPeriodLabel, setReviewPeriodLabel] = useState('');
   const [insightMenuAnchorRect, setInsightMenuAnchorRect] = useState<PeriodPickerAnchorRect | null>(
     null,
   );
@@ -4350,6 +4352,21 @@ export function InsightsScreen({
         facts: { period: label || page, month: monthPagerWhen },
       };
     }
+    if (type === 'review') {
+      // Review pages through completed periods on its own rail; the header's
+      // period is the running one, which it never shows.
+      const label = reviewPeriodLabel;
+      return {
+        id,
+        context: {
+          source: 'insights',
+          description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
+          label: page,
+          period: label || undefined,
+        },
+        facts: { period: label || undefined },
+      };
+    }
     const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
     const period = String(periodLabel(displayPeriodPreset, pageData.range, activeLocale));
     const context = {
@@ -4358,7 +4375,7 @@ export function InsightsScreen({
       label: page,
       period,
     };
-    if (type !== 'review' && 'categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
+    if ('categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
       const rows = pageData.categoryRows.filter(
         (row) => Number.isFinite(row.amount) && row.amount > 0,
       );
@@ -4443,6 +4460,7 @@ export function InsightsScreen({
     getCachedPageData,
     monthPagerLabel,
     monthPagerWhen,
+    reviewPeriodLabel,
     settings,
   ]);
   useAssistantPage('insights', assistantPage);
@@ -7221,6 +7239,7 @@ export function InsightsScreen({
                     filters={reviewFilters}
                     onFiltersChange={setReviewFilters}
                     onOpenTransaction={onOpenTransaction}
+                    onPeriodLabelChange={setReviewPeriodLabel}
                   />
                 </TransactionsKeptBy>
               ) : isBudgetView ? (

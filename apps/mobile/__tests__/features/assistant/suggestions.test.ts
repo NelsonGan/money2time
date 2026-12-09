@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { CLAY_ICON_SOURCES } from '~/constants/clayIcons.generated';
 import { demoAssistantData } from '~/features/assistant/dev/demoAssistantData';
 import { albumsPage } from '~/features/assistant/lib/pageFacts';
+import { assistantPageFor, showAssistantPage } from '~/features/assistant/lib/pages';
 import {
   catalogQuestions,
   conditionHolds,
@@ -13,6 +14,7 @@ import {
   type SuggestionCatalog,
 } from '~/features/assistant/lib/suggestionCatalog';
 import {
+  accountPage,
   contextSuggestions,
   startFacts,
   tabPage,
@@ -150,6 +152,21 @@ describe('catalogQuestions', () => {
     ]);
   });
 
+  it("answers for Accounts with an open account's page (the side rail asks by tab)", () => {
+    const card = accountPage({ name: 'Visa', type: 'credit' }, 'December 2026');
+    const hideCard = showAssistantPage('account', card);
+    expect(assistantPageFor('accounts')).toBe(card);
+    expect(texts(card.id, card.facts)[0]).toBe("What's my Visa bill, and when is it due?");
+    // The Accounts list's own page, once it says something, comes first.
+    const list = tabPage('accounts')!;
+    const hideList = showAssistantPage('accounts', list);
+    expect(assistantPageFor('accounts')).toBe(list);
+    hideList();
+    hideCard();
+    expect(assistantPageFor('accounts')).toBeNull();
+    expect(assistantPageFor('account')).toBeNull();
+  });
+
   it('never lists one question twice', () => {
     const doubled: SuggestionCatalog = {
       ...catalog,
@@ -180,6 +197,19 @@ describe('parseCatalog', () => {
     expect(parsed?.pages).toEqual({ calendar: [{ q: 'a', icon: 'insights/money-bags' }] });
     expect(parseCatalog({ version: 'v1', questions: {}, pages: {} })).toBeNull();
     expect(parseCatalog(null)).toBeNull();
+  });
+
+  it('reads ids that Object.prototype has as plain keys', () => {
+    const parsed = parseCatalog(
+      JSON.parse(
+        '{"version":"v1","locale":"en","questions":{"__proto__":"Q?"},' +
+          '"pages":{"calendar":[{"q":"__proto__","icon":"constructor"},{"q":"constructor"}]}}',
+      ),
+    );
+    expect(catalogQuestions(parsed, 'calendar')).toEqual([{ icon: 'ui/ask', question: 'Q?' }]);
+    expect(catalogQuestions(parsed, 'toString')).toEqual([]);
+    expect(conditionHolds({ constructor: true }, {})).toBe(false);
+    expect(fillQuestion('{{constructor}}?', {})).toBeNull();
   });
 
   it("draws an icon the app lacks as the Assistant's own", () => {
