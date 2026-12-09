@@ -49,9 +49,18 @@ export interface AssistantEnv {
 
 const DEFAULT_BACKUP_MODEL = 'deepseek/deepseek-v4.1-flash-1017';
 const DEFAULT_VISION_BACKUP_MODEL = 'qwen/qwen3.7-flash';
-const STEP_TIMEOUT_MS = 40000;
-// Thinking at low effort takes up to ~1K of this; the answer needs ~400.
-const MAX_TOKENS = 3000;
+// The app gives a step 90 s. The whole step (every model tried) ends within
+// STEP_DEADLINE_MS of the request; a model call gets at most MODEL_TIMEOUT_MS
+// of it, so a backup still has 25 s or more after the first model times out.
+// Haiku writes ~270 tokens a second, so a call ends on time near 16K tokens.
+const STEP_DEADLINE_MS = 85000;
+const MODEL_TIMEOUT_MS = 60000;
+// Thinking counts towards this and is not held to a budget at low effort: a
+// usual question thinks ~600-900 tokens and answers in ~400, but checking a
+// statement against the app's entries thought 2,800 to 4,200, and at 3,000 the
+// answer was cut off mid-sentence (2026-12-09). Set high so only time ends an
+// answer; only what is used is billed, and every model in the chain allows it.
+const MAX_TOKENS = 50000;
 const MAX_MESSAGES = 120;
 // The app trims the conversation to well under this (a tool result is <12K
 // characters). It keeps a request far below 100K tokens, where the price
@@ -271,7 +280,17 @@ async function step(
   let result: StepResult;
   let model: string;
   try {
-    ({ result, model } = await runStep(env, reqId, body, tools, finalStep, requestCountry(request), trace, stepNumber));
+    ({ result, model } = await runStep(
+      env,
+      reqId,
+      body,
+      tools,
+      finalStep,
+      requestCountry(request),
+      trace,
+      stepNumber,
+      startedAt + STEP_DEADLINE_MS,
+    ));
   } catch (error) {
     ctx.waitUntil(trace.flush(env));
     // The step never answered: it costs nothing.
@@ -300,6 +319,7 @@ async function step(
     cachedTokens: result.usage?.prompt_tokens_details?.cached_tokens,
     cacheWriteTokens: result.usage?.prompt_tokens_details?.cache_write_tokens,
     outputTokens: result.usage?.completion_tokens,
+    reasoningTokens: result.usage?.completion_tokens_details?.reasoning_tokens,
     remaining: claim.credits.remaining,
     ms: Date.now() - startedAt,
   });
@@ -345,6 +365,7 @@ async function runStep(
   country: string | null,
   trace: AiTrace,
   step: number,
+  deadline: number,
 ): Promise<{ result: StepResult; model: string }> {
   // The last step answers: a tool call a model makes anyway is dropped.
   const allowed = new Set(finalStep ? [] : tools.map((tool) => tool.name));
@@ -372,6 +393,8 @@ async function runStep(
   const files = hasAttachments(body.messages);
   for (const choice of modelChain(env, country, files.images || files.documents)) {
     const calledAt = Date.now();
+    // Too late for another model to answer before the app gives up.
+    if (deadline - calledAt < 5000) break;
     let httpStatus: number | undefined;
     let usage: StepResult['usage'];
     let failure: string | undefined;
@@ -394,7 +417,7 @@ async function runStep(
           'HTTP-Referer': 'https://money2time.com',
           'X-Title': 'Money2Time',
         },
-        signal: AbortSignal.timeout(STEP_TIMEOUT_MS),
+        signal: AbortSignal.timeout(Math.min(MODEL_TIMEOUT_MS, deadline - calledAt)),
         body: JSON.stringify(request),
       });
       httpStatus = res.status;
