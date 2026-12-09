@@ -151,6 +151,12 @@ interface ActivityTransactionListProps {
   reorderActive?: boolean;
   /** Toggle selection of every transaction under a day header (select-all). */
   onToggleDaySelection?: (transactionIds: string[]) => void;
+  /**
+   * Rows the user can pick. The others are listed read-only and step aside
+   * while selecting, as payback rows do, so selection, a day's select-all and
+   * reordering never reach them. Every row when unset.
+   */
+  isSelectable?: (transaction: TransactionWithRelations) => boolean;
   emptyTitle: string;
   emptyMessage: string;
   listHeaderComponent?: React.ReactNode;
@@ -333,6 +339,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   selectionMode = false,
   reorderActive = true,
   onToggleDaySelection,
+  isSelectable,
   emptyTitle,
   emptyMessage,
   listHeaderComponent,
@@ -433,13 +440,14 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   // cannot be selected, dragged or bulk-edited: they step aside while the list
   // is selecting, as folded paybacks unfold then.
   // (Reordering only happens while selecting.)
-  const listedTransactions = useMemo(
-    () =>
-      selectionMode && transactions.some(isPaybackRow)
-        ? transactions.filter((transaction) => !isPaybackRow(transaction))
-        : transactions,
-    [selectionMode, transactions],
-  );
+  const listedTransactions = useMemo(() => {
+    if (!selectionMode) return transactions;
+    const steps = (transaction: TransactionWithRelations) =>
+      isPaybackRow(transaction) || (isSelectable ? !isSelectable(transaction) : false);
+    return transactions.some(steps)
+      ? transactions.filter((transaction) => !steps(transaction))
+      : transactions;
+  }, [isSelectable, selectionMode, transactions]);
   // Reordering needs date order and day groups. A list that already has both
   // (the calendar's) keeps the same rows when selection starts, so the long
   // press re-renders its cells without rebuilding them.
