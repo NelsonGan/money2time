@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Tx } from "@/lib/backup/model";
+import { albumCategory } from "@/lib/album/categories";
 import { withPaybackRows } from "@/lib/backup/paybacks";
 
 import { accountOptions, categoryOptions, Dropdown, type MenuOption } from "../dropdown";
@@ -11,7 +12,7 @@ import { SentimentIcon } from "../edit/kit";
 import { TxEditor } from "../edit/tx-editor";
 import { BulkToolbar, EditUnavailable } from "../editing";
 import { offersEdits, useDashboard, useFormat, usePeriodTxs } from "../state";
-import { AccountLogo, Card, CategoryGlyph, ClayImg, Empty, NoAccountMark, Pill } from "../ui";
+import { AccountLogo, Card, CategoryGlyph, ClayImg, Empty, NoAccountMark, Pill, useSliceName } from "../ui";
 
 type TypeFilter = "all" | "expense" | "income" | "transfer";
 
@@ -249,6 +250,8 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
   const t = useTranslations("dashboard.transactions");
   const te = useTranslations("dashboard.edit");
   const tc = useTranslations("dashboard.common");
+  const tb = useTranslations("album.bill");
+  const sliceName = useSliceName();
   const { model } = useDashboard();
   const f = useFormat();
   const pages = Math.max(1, Math.ceil(txs.length / pageSize));
@@ -281,11 +284,14 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
           const tone = tx.type === "income" ? "text-success" : isTransfer && !tx.spending ? "text-foreground-soft" : "text-foreground";
           // A payback into the bill's own account stays in that one account.
           const paybackRow = tx.payback === "row";
-          const rowSelection = paybackRow ? undefined : selection;
+          // A shared album's bill the user is not on: read-only, with no money of theirs.
+          const othersBill = tx.othersBill;
+          const rowSelection = paybackRow || othersBill ? undefined : selection;
           // Made by a recurring rule: the app's soft lavender, unless the row is ticked or a payback.
           const recurringTint = model.highlightRecurring && tx.recurring;
+          const albumCategoryLabel = othersBill && tx.albumCategory ? sliceName({ name: "", albumCategory: tx.albumCategory, albumCategoryName: tx.albumCategoryName }) : null;
           const title =
-            tx.note || category?.name || (paybackRow ? te("split.paidTitle") : isTransfer ? t("types.transfer") : tc("uncategorized"));
+            tx.note || category?.name || albumCategoryLabel || (paybackRow ? te("split.paidTitle") : isTransfer ? t("types.transfer") : tc("uncategorized"));
           return (
             <li key={tx.id}>
               {header ? (
@@ -307,6 +313,8 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                 ) : null}
                 {isTransfer ? (
                   <ClayImg name="money-time/transfer" size={32} />
+                ) : othersBill ? (
+                  <CategoryGlyph icon={tx.albumCategoryIcon ?? (tx.albumCategory ? albumCategory(tx.albumCategory).icon : null)} name={title} size={32} />
                 ) : (
                   <CategoryGlyph icon={category?.icon} name={category?.name ?? title} color={category?.color} size={32} />
                 )}
@@ -320,8 +328,9 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                     {/* A shared album's bill: someone else can add, change or remove it (the app's people mark). */}
                     {tx.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
                     {category ? <span className="truncate">{parent ? `${parent.name} · ${category.name}` : category.name}</span> : null}
+                    {othersBill ? <span className="truncate">{tb("paidTotal", { name: othersBill.paidBy || te("split.someone"), amount: f.foreign(othersBill.total, othersBill.currency) })}</span> : null}
                     {/* No account yet (a shared album's bill someone else said the user paid): the app's dashed box and "No account". */}
-                    {!account && !isTransfer && !paybackRow ? (
+                    {!account && !isTransfer && !paybackRow && !othersBill ? (
                       <span className="inline-flex items-center gap-1 truncate">
                         <NoAccountMark size={12} />
                         {te("split.noAccount")}
@@ -336,18 +345,22 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                     ) : null}
                     {tx.hasTime ? <span>{f.time(tx.date)}</span> : null}
                     {tx.sentiment !== "neutral" ? <Pill tone={tx.sentiment === "happy" ? "good" : "bad"}>{t(`feelings.${tx.sentiment}`)}</Pill> : null}
-                    {tx.currency !== model.currency ? <Pill>{f.foreign(tx.originalAmount, tx.currency)}</Pill> : null}
+                    {tx.currency !== model.currency && !othersBill ? <Pill>{f.foreign(tx.originalAmount, tx.currency)}</Pill> : null}
                   </p>
                 </div>
-                <div className="shrink-0 text-right">
-                  <p className={`tabular text-[14px] font-extrabold ${tone}`}>
-                    {sign}
-                    {f.value({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}
-                  </p>
-                  {tx.spending || tx.earning ? (
-                    <p className="tabular text-[12px] text-foreground-muted">{f.other({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}</p>
-                  ) : null}
-                </div>
+                {othersBill ? (
+                  <p className="shrink-0 text-[12px] font-semibold text-foreground-muted">{tb("notInvolvedTag")}</p>
+                ) : (
+                  <div className="shrink-0 text-right">
+                    <p className={`tabular text-[14px] font-extrabold ${tone}`}>
+                      {sign}
+                      {f.value({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}
+                    </p>
+                    {tx.spending || tx.earning ? (
+                      <p className="tabular text-[12px] text-foreground-muted">{f.other({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}</p>
+                    ) : null}
+                  </div>
+                )}
                 {selection && !rowSelection ? <span aria-hidden className="h-8 w-8 shrink-0" /> : null}
                 {rowSelection ? (
                   <button

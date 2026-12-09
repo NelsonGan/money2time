@@ -135,8 +135,14 @@ export type Tx = {
   albumCategoryIcon?: string;
   /** Made by an ordinary recurring rule (`isRecurringRun`), tinted in the lists while `Model.highlightRecurring`. */
   recurring?: boolean;
-  /** Where it happened (`placeOf`), shown in the lists; absent when untagged or from an older app. */
+  /** Where it happened (`placeOf`), shown in the entry's editor; absent when untagged or from an older app. */
   place?: TxPlace;
+  /**
+   * A shared album's bill the user is not on (`othersBillTxs`), listed
+   * read-only in its album: who paid the whole bill ("" when unnamed) and its
+   * total. Its amount is 0 and it counts toward nothing.
+   */
+  othersBill?: { paidBy: string; total: number; currency: string };
 };
 
 export type Category = {

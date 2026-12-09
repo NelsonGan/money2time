@@ -772,33 +772,42 @@ export function AlbumDetailScreen({
       prev.includes(id) ? prev.filter((existing) => existing !== id) : [...prev, id],
     );
   }, []);
-  const toggleDaySelection = useCallback(
-    (dayIds: string[]) => {
-      // A bill the user is not on is not theirs to change.
-      const dayTransactionIds = dayIds.filter((id) => !othersBillById.has(id));
-      if (dayTransactionIds.length === 0) return;
-      void triggerHaptic('selection');
-      setSelectedTransactionIds((prev) => {
-        const prevSet = new Set(prev);
-        const allSelected = dayTransactionIds.every((id) => prevSet.has(id));
-        if (allSelected) {
-          const dayIdSet = new Set(dayTransactionIds);
-          return prev.filter((id) => !dayIdSet.has(id));
-        }
-        const next = [...prev];
-        for (const id of dayTransactionIds) {
-          if (!prevSet.has(id)) next.push(id);
-        }
-        return next;
-      });
-    },
+  const toggleDaySelection = useCallback((dayTransactionIds: string[]) => {
+    if (dayTransactionIds.length === 0) return;
+    void triggerHaptic('selection');
+    setSelectedTransactionIds((prev) => {
+      const prevSet = new Set(prev);
+      const allSelected = dayTransactionIds.every((id) => prevSet.has(id));
+      if (allSelected) {
+        const dayIdSet = new Set(dayTransactionIds);
+        return prev.filter((id) => !dayIdSet.has(id));
+      }
+      const next = [...prev];
+      for (const id of dayTransactionIds) {
+        if (!prevSet.has(id)) next.push(id);
+      }
+      return next;
+    });
+  }, []);
+  // Bills the user is not on are read-only: they step aside while selecting.
+  const isSelectableRow = useCallback(
+    (transaction: TransactionWithRelations) => !othersBillById.has(transaction.id),
     [othersBillById],
   );
+  // A selected entry can go while selecting (a sync takes the user off the
+  // bill, and its id comes back as a read-only row): it leaves the selection,
+  // so a bulk edit or removal never reaches a bill that is not the user's.
+  useEffect(() => {
+    setSelectedTransactionIds((prev) => {
+      const kept = prev.filter((id) => transactionById.has(id));
+      return kept.length === prev.length ? prev : kept;
+    });
+  }, [transactionById]);
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
       const othersBill = othersBillById.get(transaction.id);
       if (othersBill) {
-        if (!isSelectionMode) showOthersBill(othersBill.id);
+        showOthersBill(othersBill.id);
         return;
       }
       if (isSelectionMode) {
@@ -1140,6 +1149,7 @@ export function AlbumDetailScreen({
         onTransactionPress={handleTransactionPress}
         onTransactionLongPress={handleTransactionLongPress}
         onToggleDaySelection={toggleDaySelection}
+        isSelectable={isSelectableRow}
         selectedTransactionIds={selectedTransactionIds}
         selectionMode={isSelectionMode}
         emptyTitle={I18n.t('albums.no_transactions_title')}

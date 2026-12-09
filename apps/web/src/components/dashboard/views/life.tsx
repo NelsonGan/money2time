@@ -8,7 +8,9 @@ import { useMemo, useState } from "react";
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Tx } from "@/lib/backup/model";
 import { memberShare, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
+import { othersBillTxs } from "@/lib/backup/others-bills";
 import { balancesByAlbum, sharedAlbumIds, type PayerSplit } from "@/lib/backup/split-payer";
 
 import type { ItemRow } from "@/lib/backup/types";
@@ -219,6 +221,12 @@ export function TripsView() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = trips.find((x) => x.trip.id === selectedId) ?? null;
   const selectedTxs = useMemo(() => (selected ? [...selected.txs].sort((a, b) => b.date.getTime() - a.date.getTime()) : []), [selected]);
+  // A shared album lists every bill, also the ones the user is not on (read-only), as in the app.
+  const listedTxs = useMemo(() => {
+    const group = selected ? albumGroupOf(model.raw, selected.trip.id) : null;
+    const others = group ? othersBillTxs(group, new Set(selectedTxs.map((tx) => tx.id))) : [];
+    return others.length ? [...selectedTxs, ...others].sort((a, b) => b.date.getTime() - a.date.getTime()) : selectedTxs;
+  }, [model.raw, selected, selectedTxs]);
   // With a split bill in the trip, its breakdown can show one person's share,
   // as the app's album Breakdown does.
   const splitsByTx = useMemo(() => {
@@ -367,7 +375,7 @@ export function TripsView() {
             </div>
           </Card>
           <Card title={t("transactionsTitle")}>
-            <TxList txs={selectedTxs} pageSize={20} />
+            <TxList txs={listedTxs} pageSize={20} />
           </Card>
           <div className="xl:col-span-2">
             <AlbumActivity key={selected.trip.id} albumId={selected.trip.id} />
