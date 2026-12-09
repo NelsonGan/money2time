@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 
+import type { SuggestionFacts } from './suggestionCatalog';
 import type { AssistantEntryContext } from './suggestions';
 
 /**
@@ -9,9 +10,19 @@ import type { AssistantEntryContext } from './suggestions';
  * that says nothing gets its tab's general questions.
  */
 export interface AssistantPage {
+  /**
+   * The page's id in the suggested questions (served from D1, see
+   * lib/suggestionCatalog.ts): a main page ("calendar") or an inner one
+   * ("insights/savings_rate", "account/credit"), which offers its parent's
+   * questions while none of its own apply.
+   */
+  id: string;
   context: AssistantEntryContext;
-  /** Up to three questions about what the page shows; the first leads. */
-  questions: string[];
+  /**
+   * What the page shows, for its questions' conditions ("hasGoals") and blanks
+   * ("{{period}}"). They choose questions on the phone and are never sent.
+   */
+  facts?: SuggestionFacts;
 }
 
 // Per tab, every mounted page that tells it, latest last: the same page can be

@@ -1144,23 +1144,16 @@ export function CalendarScreen({
   const assistantPage = useMemo<AssistantPage | null>(() => {
     if (!isAssistantAvailable()) return null;
     const period = monthKeyLabel(visibleMonthKey, activeLocale);
-    const t = (key: string, params?: Record<string, string>) =>
-      String(I18n.t(`assistant.${key}`, params));
     return {
+      id: 'calendar',
       context: {
         source: 'calendar',
         description: `The Calendar page: entries day by day for ${period}.`,
         label: String(I18n.t('nav.tab_calendar')),
         period,
       },
-      questions:
-        visibleMonthKey === currentMonthKey
-          ? [t('suggest.month_total'), t('suggest.biggest'), t('suggest.compare')]
-          : [
-              t('context.what_changed', { period }),
-              t('context.busiest_days', { period }),
-              t('context.biggest_period', { period }),
-            ],
+      // This month asks about this month; another month asks about that one.
+      facts: { period, otherMonth: visibleMonthKey !== currentMonthKey },
     };
   }, [activeLocale, currentMonthKey, visibleMonthKey]);
   useAssistantPage('calendar', assistantPage);

@@ -5,12 +5,11 @@ import type { AssistantPage } from './pages';
 /**
  * What the pages without a period of their own tell the Assistant button:
  * a line for the model with the figures the page shows (so "this", "these"
- * and "my claims" mean what is on screen) and questions its data answers.
- * Each page passes its figures already formatted the way it shows them.
+ * and "my claims" mean what is on screen), and the facts their suggested
+ * questions depend on (no goal questions without goals). The questions
+ * themselves come from the catalog (lib/suggestionCatalog.ts). Each page
+ * passes its figures already formatted the way it shows them.
  */
-
-const t = (key: string, params?: Record<string, string | number>) =>
-  String(I18n.t(`assistant.context.${key}`, params));
 
 /** "A, B and 3 more": the first few names a page lists. */
 function some(names: readonly string[], max = 4): string {
@@ -35,16 +34,15 @@ export function goalsPage(goals: readonly GoalLine[], totalSaved?: string): Assi
   );
   const withDate = goals.filter((goal) => goal.targetDate && goal.pace !== 'achieved');
   return {
+    id: 'goals',
     context: {
       source: 'goals',
       description: `The Goals page: savings goals${lines.length ? `: ${some(lines, 6)}` : ' (none yet)'}.`,
       label: String(I18n.t('nav.tab_goals')),
       detail: goals.length ? totalSaved : undefined,
     },
-    // With none yet, what a first goal could take each month.
-    questions: goals.length
-      ? [t('goals'), ...(withDate.length ? [t('goals_monthly')] : []), t('goals_faster')]
-      : [t('goals_capacity'), t('save_more')],
+    // With none yet, the questions are about what a first goal could take each month.
+    facts: { hasGoals: goals.length > 0, hasDatedGoals: withDate.length > 0 },
   };
 }
 
@@ -62,21 +60,21 @@ export function instalmentsPage(
 ): AssistantPage {
   const lines = plans.map((plan) => `${plan.name} (${plan.status})`);
   return {
+    id: 'instalments',
     context: {
       source: 'instalments',
       description: `The Instalments page: instalment plans${lines.length ? `: ${some(lines)}` : ' (none yet)'}${dueThisMonth ? `. Due this month ${dueThisMonth}` : ''}${leftToPay ? `, left to pay ${leftToPay}` : ''}.`,
       label: String(I18n.t('nav.tab_instalments')),
       detail: leftToPay ? `${I18n.t('assistant.context.left_to_pay')} ${leftToPay}` : undefined,
     },
-    questions: plans.length
-      ? [t('instalments_left'), t('instalments_end')]
-      : [t('recurring_total')],
+    facts: { hasPlans: plans.length > 0 },
   };
 }
 
 /** The Reimbursements page: claims waiting to be paid back, and paid ones. */
 export function reimbursementsPage(pending: number, pendingTotal?: string): AssistantPage {
   return {
+    id: 'reimbursements',
     context: {
       source: 'reimbursements',
       description: `The Reimbursements page: expenses marked to be paid back (by work, insurance…); ${pending} pending${pendingTotal ? `, ${pendingTotal} in total` : ''}.`,
@@ -86,19 +84,20 @@ export function reimbursementsPage(pending: number, pendingTotal?: string): Assi
           ? `${I18n.t('assistant.context.pending')} ${pendingTotal} · ${pending}`
           : undefined,
     },
-    questions: pending ? [t('reimb_pending'), t('reimb_oldest')] : [t('reimb_paid')],
+    facts: { pending },
   };
 }
 
 /** The Receipts page: entries with a receipt photo or PDF. */
 export function receiptsPage(count: number): AssistantPage {
   return {
+    id: 'receipts',
     context: {
       source: 'receipts',
       description: `The Receipts page: ${count} entries with a receipt photo or PDF attached.`,
       label: String(I18n.t('nav.tab_receipts')),
     },
-    questions: [t('receipts_missing'), t('receipts_total')],
+    facts: { receipts: count },
   };
 }
 
@@ -110,13 +109,14 @@ export function settleUpPage(
 ): AssistantPage {
   const lines = people.map((person) => `${person.name} ${person.net}`);
   return {
+    id: 'settleUp',
     context: {
       source: 'settleUp',
       description: `The Balances page: bills split with friends${owedToYou ? `; owed to the user ${owedToYou}` : ''}${youOwe ? `; the user owes ${youOwe}` : ''}${lines.length ? ` (${some(lines)})` : ''}.`,
       label: String(I18n.t('nav.tab_settle_up')),
       detail: [owedToYou, youOwe].filter(Boolean).join(' · ') || undefined,
     },
-    questions: people.length ? [t('who_owes'), t('owed_longest')] : [t('split_most')],
+    facts: { hasPeople: people.length > 0 },
   };
 }
 
@@ -154,6 +154,7 @@ export function taxReliefPage(input: {
     .sort((a, b) => (b.limit ?? 0) - b.claimed - ((a.limit ?? 0) - a.claimed))
     .map((line) => `${line.title} ${input.money((line.limit ?? 0) - line.claimed)} left`);
   return {
+    id: 'taxRelief',
     context: {
       source: 'taxRelief',
       description: `The Tax Relief page for ${input.profile} (${input.country}): reliefs claimed ${input.totalRelief}${input.estimate ? `; ${input.estimate}` : ''}. Claimed: ${some(claimed, 10) || 'nothing yet'}. Room left: ${some(room, 8) || 'none'}. These figures come from the page; no tool reads tax relief.`,
@@ -161,7 +162,7 @@ export function taxReliefPage(input: {
       period: input.profile,
       detail: `${input.profile} · ${input.totalRelief}`,
     },
-    questions: [t('tax_room'), t('tax_claimed')],
+    facts: { hasProfile: true, country: input.country },
   };
 }
 
@@ -174,17 +175,15 @@ export function albumsPage(
   const first = albums[0]?.name;
   const isGroups = tab === 'groups';
   return {
+    // The Groups tab is an inner page: its own questions, else the Albums tab's.
+    id: isGroups ? 'albums/groups' : 'albums',
     context: {
       source: 'albums',
       description: `The Albums page, ${isGroups ? 'Groups tab: groups shared with others' : "Albums tab: the user's own albums (trips, events)"}${lines.length ? `: ${some(lines, 6)}` : ' (none yet)'}.`,
       label: String(I18n.t(isGroups ? 'assistant.context.groups_label' : 'nav.tab_albums')),
       subject: first,
     },
-    questions: albums.length
-      ? [
-          t(isGroups ? 'groups_most' : 'albums_most'),
-          ...(first ? [t('album_top', { album: first })] : []),
-        ]
-      : [],
+    // `album` fills "What did I spend most on in {{album}}?".
+    facts: { hasAlbums: albums.length > 0, album: first },
   };
 }

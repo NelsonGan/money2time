@@ -24,7 +24,7 @@ import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
 import { ASSISTANT_FAB_ROW_GAP } from '~/features/assistant/lib/fabInset';
-import { albumsPage } from '~/features/assistant/lib/pageQuestions';
+import { albumsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';

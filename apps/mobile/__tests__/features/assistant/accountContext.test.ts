@@ -8,8 +8,12 @@ import {
   reimbursementsPage,
   settleUpPage,
   taxReliefPage,
-} from '~/features/assistant/lib/pageQuestions';
+} from '~/features/assistant/lib/pageFacts';
+import type { AssistantPage } from '~/features/assistant/lib/pages';
+import { catalogQuestions } from '~/features/assistant/lib/suggestionCatalog';
 import { accountPage } from '~/features/assistant/lib/suggestions';
+
+import { seedCatalog } from '../../../scripts/assistant-eval/seedCatalog';
 
 // require, not import: the app's typecheck does not know Workers types.
 const worker = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/tools');
@@ -382,22 +386,41 @@ describe('figures the model would otherwise work out', () => {
 });
 
 describe('page questions', () => {
+  // The questions the Worker serves for these pages, in English.
+  const catalog = seedCatalog('en');
+  const questionsOf = (page: AssistantPage) =>
+    catalogQuestions(catalog, page.id, page.facts).map((item) => item.question);
+
   it('asks what moved through an account nothing is paid from, not what it spent', () => {
     const account = { name: 'IBKR', type: 'debit' };
-    expect(accountPage(account, 'December 2026').questions).toHaveLength(3);
-    const investing = accountPage(account, 'December 2026', undefined, false).questions;
-    expect(investing).toEqual([
-      'assistant.context.account_balance',
-      'assistant.context.account_moves',
+    expect(questionsOf(accountPage(account, 'December 2026'))).toEqual([
+      'What did I spend from IBKR in December 2026?',
+      'How has my IBKR balance changed?',
+      'What were my biggest IBKR payments?',
+    ]);
+    expect(questionsOf(accountPage(account, 'December 2026', undefined, false))).toEqual([
+      'How has my IBKR balance changed?',
+      'What went in and out of IBKR in December 2026?',
+    ]);
+  });
+
+  it("asks about a card's bill and a loan's payoff, on their own inner pages", () => {
+    const card = accountPage({ name: 'CIMB Visa', type: 'credit' }, 'Nov 18 – Dec 17');
+    expect(card.id).toBe('account/credit');
+    expect(questionsOf(card)[0]).toBe("What's my CIMB Visa bill, and when is it due?");
+    const loan = accountPage({ name: 'Myvi', type: 'loan' }, 'December 2026');
+    expect(questionsOf(loan)).toEqual([
+      'When will Myvi be paid off?',
+      'How much is left to pay on Myvi?',
     ]);
   });
 
   it('asks about the goals there are, or what a first one could take', () => {
     // None yet: what a first goal could take, and no saved total to quote.
     const none = goalsPage([], 'RM0.00');
-    expect(none.questions).toEqual([
-      'assistant.context.goals_capacity',
-      'assistant.context.save_more',
+    expect(questionsOf(none)).toEqual([
+      'How much could I put toward a goal each month?',
+      'Where could I save more each month?',
     ]);
     expect(none.context.detail).toBeUndefined();
     const page = goalsPage(
@@ -405,7 +428,7 @@ describe('page questions', () => {
       'RM2,000',
     );
     expect(page.context.description).toContain('Car: RM2,000 of RM5,000 by 2027-06-01 (behind)');
-    expect(page.questions).toHaveLength(3);
+    expect(questionsOf(page)).toHaveLength(3);
   });
 
   it("puts the Tax Relief page's figures in its line, the most room first", () => {
@@ -428,9 +451,9 @@ describe('page questions', () => {
 
   it('offers what a page can answer when it is empty', () => {
     const none = reimbursementsPage(0, 'RM0.00');
-    expect(none.questions).toHaveLength(1);
+    expect(questionsOf(none)).toEqual(['How much have I been paid back this year?']);
     expect(none.context.detail).toBeUndefined();
-    expect(settleUpPage([]).questions).toHaveLength(1);
-    expect(instalmentsPage([]).questions).toEqual(['assistant.context.recurring_total']);
+    expect(questionsOf(settleUpPage([]))).toEqual(['Who do I split bills with most?']);
+    expect(questionsOf(instalmentsPage([]))).toEqual(['What do my recurring payments total?']);
   });
 });

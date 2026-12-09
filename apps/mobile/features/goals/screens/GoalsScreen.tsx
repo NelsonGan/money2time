@@ -14,7 +14,7 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
-import { goalsPage } from '~/features/assistant/lib/pageQuestions';
+import { goalsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { GoalCard } from '~/features/goals/components/GoalCard';

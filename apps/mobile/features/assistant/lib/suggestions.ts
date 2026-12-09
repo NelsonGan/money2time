@@ -3,6 +3,7 @@ import { I18n } from '~/lib/i18n';
 
 import type { AssistantData } from '../engine/types';
 import type { AssistantPage } from './pages';
+import type { SuggestionFacts } from './suggestionCatalog';
 
 export interface Suggestion {
   icon: ClayIconName;
@@ -31,42 +32,19 @@ export interface AssistantEntryContext {
 }
 
 /**
- * Starter questions for the empty screen, picked for what this person's data
- * can answer: no budget question without a budget, no hours question without
- * a wage. The first is always about this month. Questions already `shown` for
- * the page are left out before the list is cut, so others take their place.
+ * What the start list's questions depend on, from this person's data: no
+ * budget question without a budget, no hours question without a wage. The
+ * list itself is the "start" page of the suggested questions.
  */
-export function startSuggestions(
-  data: AssistantData,
-  shown: readonly Suggestion[] = [],
-): Suggestion[] {
-  const out: Suggestion[] = [
-    { icon: 'insights/money-bags', question: I18n.t('assistant.suggest.month_total') },
-  ];
-  const hasLastMonth = data.transactions.length > 20;
-  if (hasLastMonth)
-    out.push({
-      icon: 'insights/pie-chart',
-      question: I18n.t('assistant.suggest.where_last_month'),
-    });
-  if (data.periodBudgets.some((budget) => !budget.deletedAt)) {
-    out.push({ icon: 'settings/budget', question: I18n.t('assistant.suggest.budget') });
-  }
-  if (
-    data.recurringRules.some((rule) => !rule.deletedAt && rule.isActive && rule.type === 'expense')
-  ) {
-    out.push({ icon: 'settings/recurring', question: I18n.t('assistant.suggest.subscriptions') });
-  }
-  if (data.hourlyRateForDate(data.today) > 0) {
-    out.push({
-      icon: 'money-time/alarm-clock-coin',
-      question: I18n.t('assistant.suggest.hours_food'),
-    });
-  }
-  if (hasLastMonth)
-    out.push({ icon: 'insights/revenue-growth', question: I18n.t('assistant.suggest.compare') });
-  out.push({ icon: 'money-time/receipt', question: I18n.t('assistant.suggest.biggest') });
-  return withoutRepeats(out, shown).slice(0, 5);
+export function startFacts(data: AssistantData): SuggestionFacts {
+  return {
+    hasLastMonth: data.transactions.length > 20,
+    hasBudget: data.periodBudgets.some((budget) => !budget.deletedAt),
+    hasRecurringExpense: data.recurringRules.some(
+      (rule) => !rule.deletedAt && rule.isActive && rule.type === 'expense',
+    ),
+    hasWage: data.hourlyRateForDate(data.today) > 0,
+  };
 }
 
 /**
@@ -83,53 +61,12 @@ export function withoutRepeats(
   return suggestions.filter((item) => !seen.has(key(item.question)));
 }
 
-/** Questions about the page the assistant was opened from. */
+/** The questions of the page the assistant was opened from, as it sent them. */
 export function contextSuggestions(context: AssistantEntryContext | null): Suggestion[] {
-  if (!context) return [];
-  if (context.questions?.length) {
-    return context.questions
-      .filter(Boolean)
-      .slice(0, 3)
-      .map((question) => ({ icon: 'ui/ask', question }));
-  }
-  const { subject, period } = context;
-  const t = (key: string, params?: Record<string, string>) =>
-    I18n.t(`assistant.context.${key}`, params);
-  switch (context.source) {
-    case 'insights':
-      return subject
-        ? [
-            {
-              icon: 'insights/growth-analysis',
-              question: t('why_category', { category: subject }),
-            },
-            { icon: 'money-time/receipt', question: t('biggest_category', { category: subject }) },
-          ]
-        : [
-            {
-              icon: 'insights/growth-analysis',
-              question: t('what_changed', { period: period ?? '' }),
-            },
-            { icon: 'money-time/receipt', question: t('biggest_period', { period: period ?? '' }) },
-          ];
-    case 'budget':
-      return [
-        { icon: 'settings/budget', question: t('budget_per_day') },
-        { icon: 'insights/growth-analysis', question: t('budget_over') },
-      ];
-    case 'accounts':
-      return [
-        { icon: 'insights/home-savings', question: t('net_worth_change') },
-        { icon: 'status/goal-target', question: t('goals') },
-      ];
-    case 'recurring':
-      return [
-        { icon: 'settings/recurring', question: t('recurring_total') },
-        { icon: 'money-time/alarm-clock-coin', question: t('recurring_hours') },
-      ];
-    default:
-      return [];
-  }
+  return (context?.questions ?? [])
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((question) => ({ icon: 'ui/ask', question }));
 }
 
 const TAB_LABEL_KEYS: Record<string, string> = {
@@ -165,37 +102,20 @@ const TAB_DESCRIPTIONS: Record<string, string> = {
 
 /**
  * What a main page offers when it says nothing about itself: its name, a line
- * for the model and two or three questions its kind of data answers.
+ * for the model, and its tab's questions in the catalog. Each page registers
+ * itself with what it shows (pageFacts.ts); this is for the moment before it
+ * has, and for pages that never do (Settings, Tax Relief without a profile).
  */
 export function tabPage(tab: string): AssistantPage | null {
   const labelKey = TAB_LABEL_KEYS[tab];
   if (!labelKey) return null;
-  const s = (key: string) => String(I18n.t(`assistant.${key}`));
-  // Each page registers its own questions from what it shows (pageQuestions.ts);
-  // these are for the moment before it has, about the same things.
-  const questions: Record<string, string[]> = {
-    calendar: [s('suggest.month_total'), s('suggest.biggest'), s('suggest.compare')],
-    accounts: [s('context.net_worth_change'), s('context.cards_due'), s('context.goals')],
-    insights: [s('suggest.where_last_month'), s('context.spending_trend'), s('suggest.compare')],
-    albums: [s('context.albums_most')],
-    goals: [s('context.goals'), s('context.goals_monthly')],
-    recurring: [s('context.recurring_next'), s('context.recurring_total')],
-    instalments: [s('context.instalments_left'), s('context.instalments_end')],
-    reimbursements: [s('context.reimb_pending'), s('context.reimb_oldest')],
-    receipts: [s('context.receipts_missing'), s('context.receipts_total')],
-    settleUp: [s('context.who_owes'), s('context.owed_longest')],
-    // Before a tax profile there are no reliefs to read, only the spending
-    // they usually cover; a profile's page brings its own questions.
-    taxRelief: [s('context.tax_spending')],
-    settings: [s('context.month_review'), s('context.save_more'), s('suggest.compare')],
-  };
   return {
+    id: tab,
     context: {
       source: tab,
       description: TAB_DESCRIPTIONS[tab],
       label: String(I18n.t(labelKey)),
     },
-    questions: questions[tab] ?? [],
   };
 }
 
@@ -211,8 +131,6 @@ export function accountPage(
   /** Whether anything was ever paid from it: an investment or pension account only moves money. */
   spends = true,
 ): AssistantPage {
-  const t = (key: string) =>
-    String(I18n.t(`assistant.context.${key}`, { account: account.name, period }));
   const kind =
     account.type === 'credit'
       ? 'credit card'
@@ -221,17 +139,9 @@ export function accountPage(
         : account.type === 'goal'
           ? 'savings goal'
           : 'account';
-  const questions =
-    account.type === 'credit'
-      ? [t('card_bill'), t('card_cycle'), t('card_biggest')]
-      : account.type === 'loan'
-        ? [t('loan_payoff'), t('loan_left')]
-        : account.type === 'goal'
-          ? [t('goal_on_track'), t('account_balance')]
-          : spends
-            ? [t('account_spent'), t('account_balance'), t('account_biggest')]
-            : [t('account_balance'), t('account_moves')];
   return {
+    // Cards, loans and goals have questions of their own; other kinds share the account's.
+    id: `account/${account.type}`,
     context: {
       source: 'account',
       description: `The page of one ${kind}, "${account.name}": its balance and its entries for ${period}. Questions here are about this account unless they say otherwise.`,
@@ -240,6 +150,6 @@ export function accountPage(
       period,
       detail: balance,
     },
-    questions,
+    facts: { account: account.name, period, spends },
   };
 }

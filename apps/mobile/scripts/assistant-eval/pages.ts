@@ -1,7 +1,8 @@
 // Every page's suggested questions, asked the way the app asks them: the
 // page's line for the model (context "Opened from") and the question with the
 // page quoted above it. Built from the demo data with the same page builders
-// the screens use, so a weak suggestion shows up as a weak answer here.
+// the screens use, and the questions the Worker serves (read from their source,
+// assistant-suggestions/), so a weak suggestion shows up as a weak answer here.
 
 import { demoAssistantData } from '../../features/assistant/dev/demoAssistantData';
 import type { DemoProfile } from '../../features/assistant/dev/demoData';
@@ -15,18 +16,17 @@ import {
   reimbursementsPage,
   settleUpPage,
   taxReliefPage,
-} from '../../features/assistant/lib/pageQuestions';
+} from '../../features/assistant/lib/pageFacts';
 import type { AssistantPage } from '../../features/assistant/lib/pages';
 import { questionWithQuote } from '../../features/assistant/lib/quote';
+import { catalogQuestions } from '../../features/assistant/lib/suggestionCatalog';
 import { accountPage, tabPage } from '../../features/assistant/lib/suggestions';
 import type { EvalCase } from './cases';
-import { I18n } from './i18n';
+import { seedCatalog } from './seedCatalog';
 
 const rm = (value: number) =>
   `RM${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const t = (key: string, params?: Record<string, string | number>) =>
-  I18n.t(`assistant.context.${key}`, params);
-const s = (key: string) => I18n.t(`assistant.suggest.${key}`);
+const catalog = seedCatalog('en');
 
 function meta(data: AssistantData, tool: string, input: Record<string, unknown>) {
   const out = runAssistantTool(data, tool, input, 'r0');
@@ -50,23 +50,19 @@ export function sentimentDetail(data: AssistantData, month: string): string {
   return `Felt good ${happy} · Wish you hadn't ${sad} · Neither way ${neutral}`;
 }
 
-/** Regrets and favourites only once entries are marked so (InsightsScreen). */
-export function sentimentQuestions(data: AssistantData, period: string): string[] {
+/** The Feelings page's facts, as InsightsScreen gives them. */
+export function sentimentFacts(data: AssistantData, period: string) {
   const month = period === 'November 2026' ? '2026-11' : period;
   const { happy, sad } = sentimentTotals(data, month);
-  const questions = [
-    ...(sad > 0 ? [t('sentiment_regrets', { period })] : []),
-    ...(happy > 0 ? [t('sentiment_happy')] : []),
-  ];
-  return questions.length
-    ? questions
-    : [t('review_standout', { period }), t('biggest_period', { period })];
+  return { period, regrets: sad, happy };
 }
 
 function casesOf(id: string, page: AssistantPage, profile: DemoProfile = 'malaysia'): EvalCase[] {
   const { context } = page;
   const title = [context.label, context.period].filter(Boolean).join(' · ');
-  return page.questions.map((question, index) => ({
+  // The sheet shows three.
+  const questions = catalogQuestions(catalog, page.id, page.facts).slice(0, 3);
+  return questions.map(({ question }, index) => ({
     id: `page-${id}-${index + 1}`,
     profile,
     screen: { source: context.source, description: context.description },
@@ -76,12 +72,14 @@ function casesOf(id: string, page: AssistantPage, profile: DemoProfile = 'malays
 
 /** An Insights page as InsightsScreen describes it. */
 function insights(
+  type: string,
   label: string,
   period: string,
-  questions: string[],
+  facts: Record<string, string | number | undefined> = {},
   detail?: string,
 ): AssistantPage {
   return {
+    id: `insights/${type}`,
     context: {
       source: 'insights',
       description: `Insights page "${label}" for ${period}.`,
@@ -89,7 +87,7 @@ function insights(
       period,
       detail,
     },
-    questions,
+    facts: { period, ...facts },
   };
 }
 
@@ -115,95 +113,79 @@ export function pageCases(today: string): EvalCase[] {
     [
       'calendar',
       {
+        id: 'calendar',
         context: {
           source: 'calendar',
           description: `The Calendar page: entries day by day for ${dec}.`,
           label: 'Calendar',
           period: dec,
         },
-        questions: [s('month_total'), s('biggest'), s('compare')],
+        facts: { period: dec, otherMonth: false },
       },
     ],
     [
       'calendar-past',
       {
+        id: 'calendar',
         context: {
           source: 'calendar',
           description: `The Calendar page: entries day by day for ${nov}.`,
           label: 'Calendar',
           period: nov,
         },
-        questions: [
-          t('what_changed', { period: nov }),
-          t('busiest_days', { period: nov }),
-          t('biggest_period', { period: nov }),
-        ],
+        facts: { period: nov, otherMonth: true },
       },
     ],
     [
       'breakdown',
       insights(
+        'expense_breakdown',
         'Breakdown',
         nov,
-        [
-          top.album
-            ? t('album_top', { album: String(top.label) })
-            : t('top_share', { category: String(top.label), share }),
-          t('what_changed', { period: nov }),
-          t('biggest_period', { period: nov }),
-        ],
+        top.album ? { album: String(top.label) } : { category: String(top.label), share },
         `${top.label}${top.album ? ' (album)' : ''} · ${rm(Number(top.value))} · ${share}%`,
       ),
     ],
-    [
-      'income',
-      insights('Breakdown', nov, [t('income_sources', { period: nov }), t('income_trend')]),
-    ],
-    [
-      'savings',
-      insights('Savings rate', '2026', [t('savings_rate_why', { period: '2026' }), t('save_more')]),
-    ],
-    ['review', insights('Review', nov, [t('review_standout', { period: nov })])],
-    [
-      'trend',
-      insights('Trends', '2026', [t('spending_trend'), t('what_changed', { period: '2026' })]),
-    ],
-    [
-      'category-trend',
-      insights(
-        'Trends',
-        '2026',
-        [t('category_trend', { category: 'Food' }), t('biggest_category', { category: 'Food' })],
-        'Food',
-      ),
-    ],
+    ['income', insights('income_breakdown', 'Breakdown', nov)],
+    ['savings', insights('savings_rate', 'Savings rate', '2026')],
+    ['review', insights('review', 'Review', nov)],
+    ['trend', insights('expense_trend', 'Trends', '2026')],
+    ['category-trend', insights('category_trend', 'Trends', '2026', { category: 'Food' }, 'Food')],
     [
       'sentiment',
-      insights('Feelings', nov, sentimentQuestions(data, nov), sentimentDetail(data, '2026-11')),
+      insights(
+        'expense_sentiment',
+        'Feelings',
+        nov,
+        sentimentFacts(data, nov),
+        sentimentDetail(data, '2026-11'),
+      ),
     ],
-    ['net-worth', insights('Trends', '2026', [t('net_worth_change'), t('net_worth_drivers')])],
+    ['net-worth', insights('asset_history', 'Trends', '2026')],
     [
       'budget',
       {
+        id: 'insights/budget',
         context: {
           source: 'budget',
           description: `Insights page "Budget" for ${dec}.`,
           label: 'Budget',
           period: dec,
         },
-        questions: [t('budget_per_day'), t('budget_over')],
+        facts: { period: dec, month: 'current' },
       },
     ],
     [
       'accounts',
       {
+        id: 'accounts',
         context: {
           source: 'accounts',
           description: 'The Accounts page: balances, net worth and savings goals.',
           label: 'Accounts',
           detail: `Net assets ${rm(Number(accounts.meta.net_worth))}`,
         },
-        questions: [t('net_worth_change'), t('cards_due'), ...(goals.length ? [t('goals')] : [])],
+        facts: { hasAccounts: true, hasCards: true, hasDebt: true, hasGoals: goals.length > 0 },
       },
     ],
     [
@@ -253,6 +235,7 @@ export function pageCases(today: string): EvalCase[] {
     [
       'recurring',
       {
+        id: 'recurring',
         context: {
           source: 'recurring',
           description: 'The Recurring page: subscriptions, bills and other repeating entries.',
@@ -262,7 +245,7 @@ export function pageCases(today: string): EvalCase[] {
             .map((r) => r.name)
             .join(', '),
         },
-        questions: [t('recurring_next'), t('recurring_hours'), t('recurring_total')],
+        facts: { hasRecurring: recurring.rows.length > 0 },
       },
     ],
     [

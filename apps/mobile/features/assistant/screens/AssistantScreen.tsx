@@ -56,9 +56,11 @@ import { useAssistantPrefs } from '../lib/prefs';
 import {
   type AssistantEntryContext,
   contextSuggestions,
-  startSuggestions,
+  startFacts,
   type Suggestion,
+  withoutRepeats,
 } from '../lib/suggestions';
+import { useCatalogQuestions } from '../lib/suggestionStore';
 
 export interface AssistantScreenProps {
   context: AssistantEntryContext | null;
@@ -517,10 +519,13 @@ export function AssistantScreen({
   );
 
   const pageSuggestions = useMemo(() => contextSuggestions(context), [context]);
-  // General questions the page does not already offer.
+  // The general questions this person's data can answer (the catalog's
+  // "start" page), less those the page already offers, five at most.
+  const facts = useMemo(() => startFacts(getData()), [getData]);
+  const startQuestions = useCatalogQuestions('start', facts);
   const suggestions = useMemo(
-    () => startSuggestions(getData(), pageSuggestions),
-    [getData, pageSuggestions],
+    () => withoutRepeats(startQuestions, pageSuggestions).slice(0, 5),
+    [pageSuggestions, startQuestions],
   );
 
   useEffect(() => {

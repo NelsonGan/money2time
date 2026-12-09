@@ -13,7 +13,7 @@ import {
 } from '~/components/ui';
 import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { reimbursementsPage } from '~/features/assistant/lib/pageQuestions';
+import { reimbursementsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import {
   bucketReimbursements,

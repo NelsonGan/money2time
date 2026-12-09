@@ -13,7 +13,7 @@ import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinim
 import { CategoryEmoji, SettingsHeader, SettingsPageLayout, Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
-import { settleUpPage } from '~/features/assistant/lib/pageQuestions';
+import { settleUpPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { ActivitySearchRow } from '~/features/transactions/components/ActivitySearchRow';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';

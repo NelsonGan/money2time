@@ -12,7 +12,7 @@ import {
 } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AlbumDateRangeFields } from '~/features/albums/components/AlbumDateRangeFields';
-import { receiptsPage } from '~/features/assistant/lib/pageQuestions';
+import { receiptsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { ActivitySearchRow } from '~/features/transactions/components/ActivitySearchRow';
 import { ReceiptViewerModal } from '~/features/transactions/components/editor';

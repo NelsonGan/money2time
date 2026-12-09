@@ -148,12 +148,14 @@ jobs:
             --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty' || true)
           if [ -z "$base" ] || ! git fetch --quiet --depth=1 origin "$base"; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
+            base=""
           elif git diff --quiet "$base" HEAD -- "${paths[@]}" ':!*.md'; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "No changes to $WORKER since ${base:0:7}, the last successful deploy; skipping it."
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - name: Set up dependencies
         if: steps.changes.outputs.deploy == 'true'
@@ -173,6 +175,30 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler d1 execute ${{ matrix.database }} --remote --file=../../d1/${{ matrix.schema }}/schema.sql
+
+      # Rows the Worker serves that live in the repository (a seed.mjs beside
+      # the schema prints their SQL; receipt-scanner's are the Assistant's
+      # suggested questions). Written only when that folder changed since the
+      # last successful deploy, so a hand edit in D1 lasts until the next change.
+      - name: Apply D1 seed data
+        if: matrix.database && steps.changes.outputs.deploy == 'true'
+        working-directory: apps/cloudflare/workers/${{ matrix.worker }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BASE: ${{ steps.changes.outputs.base }}
+          DATABASE: ${{ matrix.database }}
+          SCHEMA: ${{ matrix.schema }}
+        run: |
+          seed="../../d1/$SCHEMA/seed.mjs"
+          if [ ! -f "$seed" ]; then echo "No seed data for $SCHEMA."; exit 0; fi
+          if [ -n "$BASE" ] && git diff --quiet "$BASE" HEAD -- ":(top)apps/cloudflare/d1/$SCHEMA" \
+            ":(top,exclude)apps/cloudflare/d1/$SCHEMA/schema.sql" ':(top,exclude)*.md'; then
+            echo "Seed data for $SCHEMA unchanged since ${BASE:0:7}; leaving D1 as it is."
+            exit 0
+          fi
+          node "$seed" > "$RUNNER_TEMP/seed.sql"
+          pnpm exec wrangler d1 execute "$DATABASE" --remote --file="$RUNNER_TEMP/seed.sql"
 
       - name: Deploy Worker to production
         if: steps.changes.outputs.deploy == 'true'

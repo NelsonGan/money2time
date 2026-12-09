@@ -4099,11 +4099,11 @@ export function AccountsScreen({
   const assistantPage = useMemo<AssistantPage | null>(() => {
     // An account's own page tells the button about that account (below).
     if (managementOnly || activeAccountId || !isAssistantAvailable()) return null;
-    const t = (key: string) => String(I18n.t(`assistant.context.${key}`));
     // With no accounts yet there is nothing here to ask about: the sheet keeps
     // only its box, rather than the tabs' general questions.
     const hasAccounts = stackAccounts.length > 0;
     return {
+      id: 'accounts',
       context: {
         source: 'accounts',
         description: 'The Accounts page: balances, net worth and savings goals.',
@@ -4111,13 +4111,7 @@ export function AccountsScreen({
         // Not quoted while the person keeps the figure hidden.
         detail: hasAccounts ? netAssetsDetail : undefined,
       },
-      questions: hasAccounts
-        ? [
-            t('net_worth_change'),
-            ...(hasCards ? [t('cards_due')] : hasDebt ? [t('owe')] : []),
-            ...(hasGoals ? [t('goals')] : []),
-          ]
-        : [],
+      facts: { hasAccounts, hasCards, hasDebt, hasGoals: hasAccounts && hasGoals },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [

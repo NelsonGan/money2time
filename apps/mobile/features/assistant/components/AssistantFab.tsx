@@ -32,6 +32,7 @@ import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE, useAssistantFabEnabled } fro
 import { type AssistantPage, useAssistantPageFor } from '../lib/pages';
 import { getAssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
+import { usePageQuestions } from '../lib/suggestionStore';
 import { Composer, MAX_QUESTION } from './Composer';
 import { QuestionList } from './QuestionList';
 
@@ -398,7 +399,7 @@ function SectionLabel({ children }: { children: string }) {
 function usePageFor(tab: string): AssistantPage {
   const registered = useAssistantPageFor(tab);
   return useMemo(
-    () => registered ?? tabPage(tab) ?? { context: { source: tab }, questions: [] },
+    () => registered ?? tabPage(tab) ?? { id: tab, context: { source: tab } },
     [registered, tab],
   );
 }
@@ -420,6 +421,13 @@ export function AssistantPageSheet({
   onClose: () => void;
 }) {
   const page = usePageFor(tab);
+  // Checked for newer questions each time the sheet opens (at most every 15 minutes).
+  // Page questions all wear the Assistant's icon, as they do on its screen.
+  const catalogQuestions = usePageQuestions(page, visible);
+  const questions = useMemo(
+    () => catalogQuestions.slice(0, 3).map((item) => ({ ...item, icon: 'ui/ask' as const })),
+    [catalogQuestions],
+  );
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -427,17 +435,13 @@ export function AssistantPageSheet({
     void triggerHaptic('selection');
     onClose();
     navigation.navigate('Assistant', {
-      context: { ...page.context, questions: page.questions },
+      context: { ...page.context, questions: questions.map((item) => item.question) },
       question: question?.trim().slice(0, MAX_QUESTION) || undefined,
       attachments: attachments?.length ? attachments : undefined,
       // Each tap asks once, also in a chat that is already open.
       askedAt: Date.now(),
     });
   };
-  const questions = page.questions
-    .filter(Boolean)
-    .slice(0, 3)
-    .map((question) => ({ icon: 'ui/ask' as const, question }));
   const hasQuote = Boolean(page.context.label || page.context.period);
 
   return (

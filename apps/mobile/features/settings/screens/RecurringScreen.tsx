@@ -525,6 +525,7 @@ export function RecurringScreen({
     () =>
       isAssistantAvailable()
         ? {
+            id: 'recurring',
             context: {
               source: 'recurring',
               description: 'The Recurring page: subscriptions, bills and other repeating entries.',
@@ -532,14 +533,7 @@ export function RecurringScreen({
               detail: recurringDetail || undefined,
             },
             // No rules yet: nothing to ask about, so the sheet keeps only its box.
-            questions:
-              rows.length > 0
-                ? [
-                    String(I18n.t('assistant.context.recurring_next')),
-                    String(I18n.t('assistant.context.recurring_hours')),
-                    String(I18n.t('assistant.context.recurring_total')),
-                  ]
-                : [],
+            facts: { hasRecurring: rows.length > 0 },
           }
         : null,
     [recurringDetail, rows.length],
