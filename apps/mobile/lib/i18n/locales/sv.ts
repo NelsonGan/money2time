@@ -5059,6 +5059,7 @@ const sv = {
     open_budget: 'Öppna Budget',
     open_recurring: 'Öppna Återkommande',
     open_accounts: 'Öppna Konton',
+    open_albums: 'Öppna Album',
     chart: {
       total: 'Totalt',
       net: 'Netto',

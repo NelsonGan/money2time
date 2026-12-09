@@ -235,6 +235,7 @@ import {
 import { SHARED_NATIVE_STACK_OPTIONS } from '~/navigation/stackOptions';
 import { createNativeStackSwipeHapticListeners } from '~/navigation/swipeBackHaptics';
 import { subscribeRunAddAction } from '~/services/addActionNavigation';
+import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { AnalyticsEvents, setCurrentScreen, trackEvent } from '~/services/analytics';
 import { canApplyNativeColorScheme } from '~/services/appIcon';
 import {
@@ -2949,6 +2950,7 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
     <AssistantScreen
       context={route.params?.context ?? null}
       initialQuestion={route.params?.question}
+      initialAttachments={route.params?.attachments}
       askedAt={route.params?.askedAt}
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
@@ -2972,6 +2974,10 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
           case 'accounts':
             backToMain();
             requestOpenTab('accounts');
+            return;
+          case 'albums':
+            backToMain();
+            requestOpenAlbumsTab(target.tab);
             return;
           case 'transaction':
             navigation.navigate('EditTransaction', { transactionId: target.id });

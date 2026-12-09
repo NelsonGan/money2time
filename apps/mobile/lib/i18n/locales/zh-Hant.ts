@@ -4752,6 +4752,7 @@ const zhHant = {
     open_budget: '開啟預算',
     open_recurring: '開啟定期',
     open_accounts: '開啟帳戶',
+    open_albums: '打開相簿',
     chart: {
       total: '總計',
       net: '淨額',

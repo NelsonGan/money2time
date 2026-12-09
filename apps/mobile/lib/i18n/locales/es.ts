@@ -5091,6 +5091,7 @@ const es = {
     open_budget: 'Abrir Presupuesto',
     open_recurring: 'Abrir Recurrentes',
     open_accounts: 'Abrir Cuentas',
+    open_albums: 'Abrir Álbumes',
     chart: {
       total: 'Total',
       net: 'Neto',

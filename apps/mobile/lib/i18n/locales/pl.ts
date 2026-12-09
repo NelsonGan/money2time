@@ -5069,6 +5069,7 @@ const pl = {
     open_budget: 'Otwórz Budżet',
     open_recurring: 'Otwórz Cykliczne',
     open_accounts: 'Otwórz Konta',
+    open_albums: 'Otwórz Albumy',
     chart: {
       total: 'Razem',
       net: 'Netto',

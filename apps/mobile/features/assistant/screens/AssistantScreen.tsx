@@ -1,32 +1,21 @@
 import * as Clipboard from 'expo-clipboard';
 import {
-  ArrowUp,
   Check,
   ChevronRight,
   Copy,
   History,
   type LucideIcon,
-  Plus,
   RotateCcw,
   Settings,
   Sparkles,
   SquarePen,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  Keyboard,
-  Platform,
-  Pressable,
-  type ScrollViewInstance,
-  TextInput,
-  View,
-} from 'react-native';
+import { Keyboard, Platform, Pressable, type ScrollViewInstance, View } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, {
   FadeIn,
   FadeInDown,
-  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
@@ -45,18 +34,15 @@ import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { TransactionWithRelations } from '~/types';
-import { choiceAlertButtons } from '~/utils/choiceAlert';
 import { withColorAlpha } from '~/utils/color';
-import { FONT } from '~/utils/fonts';
 
 import type { CreditsState } from '../agent/protocol';
 import { AnswerView } from '../components/AnswerView';
-import { ComposerAttachments, SentAttachments } from '../components/Attachments';
+import { SentAttachments } from '../components/Attachments';
 import { ChartScrollLockContext } from '../components/charts/interaction';
 import { ProgressBar } from '../components/charts/ProgressBar';
+import { Composer, MAX_QUESTION } from '../components/Composer';
 import { formatDayKey } from '../components/format';
-import { GlassSurface } from '../components/GlassSurface';
-import { type LockedPdf, PdfPasswordSheet } from '../components/PdfPasswordSheet';
 import { QuestionList } from '../components/QuestionList';
 import type { OpenTarget } from '../engine/types';
 import {
@@ -64,16 +50,7 @@ import {
   type AssistantTurn,
   useAssistantChat,
 } from '../hooks/useAssistantChat';
-import { discardAttachment, discardCacheFile } from '../lib/attachmentFiles';
-import { type AttachmentSource, pdfAttachment, pickAttachments } from '../lib/attachmentPicker';
-import {
-  type AttachmentProblem,
-  type ChatAttachment,
-  MAX_ATTACHMENT_BYTES,
-  MAX_ATTACHMENTS,
-  MAX_PDF_MB,
-  MAX_PDF_PAGES,
-} from '../lib/attachmentRules';
+import type { ChatAttachment } from '../lib/attachmentRules';
 import { useAssistantPrefs } from '../lib/prefs';
 import {
   type AssistantEntryContext,
@@ -86,6 +63,8 @@ export interface AssistantScreenProps {
   context: AssistantEntryContext | null;
   /** A question to ask straight away (a suggestion tapped on another page). */
   initialQuestion?: string;
+  /** Photos and PDFs asked with it (the page sheet's box); the chat keeps them. */
+  initialAttachments?: ChatAttachment[];
   /** When that question was tapped: a chat already open asks each tap once. */
   askedAt?: number;
   /** A chat from Chats to open (picked at `askedAt`). */
@@ -103,11 +82,8 @@ export interface AssistantScreenProps {
   onSignIn: () => void;
 }
 
-const MAX_QUESTION = 500;
 /** Room between the question box and the keyboard, while it is up. */
 const KEYBOARD_GAP = 10;
-/** The question box's corner radius; one line high, it is a pill. */
-const COMPOSER_RADIUS = 26;
 
 /** What the assistant is doing while a step runs, by the tools it called. */
 function workingLabel(names: string[]): string {
@@ -474,258 +450,10 @@ const TurnView = React.memo(function Turn({
   );
 });
 
-/** Why a file was not attached, as the person reads it. */
-function showAttachmentProblem(problem: AttachmentProblem | 'limit' | 'total') {
-  void triggerHaptic('warning');
-  const title = I18n.t('assistant.attach_problem_title');
-  const message =
-    problem === 'too_large'
-      ? I18n.t('assistant.attach_too_large', { size: MAX_PDF_MB })
-      : problem === 'total'
-        ? I18n.t('assistant.attach_total_too_large', {
-            size: MAX_ATTACHMENT_BYTES / (1024 * 1024),
-          })
-        : problem === 'too_many_pages'
-          ? I18n.t('assistant.attach_too_many_pages', { count: MAX_PDF_PAGES })
-          : problem === 'limit'
-            ? I18n.t('assistant.attach_limit', { count: MAX_ATTACHMENTS })
-            : I18n.t('assistant.attach_unreadable');
-  Alert.alert(title, message);
-}
-
-/**
- * The question box, floating over the chat on glass. Resting, it is one pill:
- * + (attach a photo or PDF), the field and send. Typing or with files waiting,
- * it opens to the files, the text, and a row under it with +, the credits
- * left and send. It keeps its own text and files, so typing does not redraw
- * the chat above.
- */
-function Composer({
-  busy,
-  credits,
-  onSend,
-  onToggleCredits,
-}: {
-  busy: boolean;
-  credits: CreditsState | null;
-  onSend: (question: string, attachments: ChatAttachment[]) => boolean;
-  onToggleCredits: () => void;
-}) {
-  const colors = useThemeColors();
-  const [draft, setDraft] = useState('');
-  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
-  const [picking, setPicking] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [locked, setLocked] = useState<LockedPdf | null>(null);
-  // Files still in the box (or a locked PDF waiting for its password) when the
-  // box goes away: their temporary copies go with it.
-  const leftovers = useRef<{ attachments: ChatAttachment[]; locked: LockedPdf | null }>({
-    attachments: [],
-    locked: null,
-  });
-  useEffect(() => {
-    leftovers.current = { attachments, locked };
-  }, [attachments, locked]);
-  useEffect(
-    () => () => {
-      leftovers.current.attachments.forEach(discardAttachment);
-      if (leftovers.current.locked) discardCacheFile(leftovers.current.locked.uri);
-    },
-    [],
-  );
-  const expanded = focused || draft.length > 0 || attachments.length > 0;
-  const canSend = (draft.trim().length > 0 || attachments.length > 0) && !busy && !picking;
-  const send = () => {
-    if (!canSend) return;
-    if (onSend(draft, attachments)) {
-      // Sent: the chat keeps these now, so leaving must not delete them.
-      leftovers.current = { attachments: [], locked: leftovers.current.locked };
-      setDraft('');
-      setAttachments([]);
-    }
-  };
-  const room = MAX_ATTACHMENTS - attachments.length;
-  /** Adds picked files, unless they would take the question over its size. */
-  const add = (files: ChatAttachment[]) => {
-    const all = [...attachments, ...files];
-    const next = all.slice(0, MAX_ATTACHMENTS);
-    if (next.reduce((sum, file) => sum + file.size, 0) > MAX_ATTACHMENT_BYTES) {
-      files.forEach(discardAttachment);
-      showAttachmentProblem('total');
-    } else {
-      all.slice(MAX_ATTACHMENTS).forEach(discardAttachment);
-      setAttachments(next);
-    }
-  };
-  const pick = async (source: AttachmentSource) => {
-    setPicking(true);
-    try {
-      const result = await pickAttachments(source, room);
-      if (result.status === 'denied') {
-        Alert.alert(
-          I18n.t(
-            source === 'camera'
-              ? 'receiptScan.camera_permission_title'
-              : 'accounts.logo.permission_title',
-          ),
-          I18n.t(
-            source === 'camera'
-              ? 'assistant.attach_camera_denied'
-              : 'assistant.attach_photos_denied',
-          ),
-        );
-      } else if (result.status === 'problem') {
-        showAttachmentProblem(result.problem);
-      } else if (result.status === 'locked') {
-        setLocked({ name: result.name, uri: result.uri });
-      } else if (result.status === 'picked') {
-        // The box cannot change while a picker is up: `attachments` is current.
-        add(result.attachments);
-      }
-    } finally {
-      setPicking(false);
-    }
-  };
-  const attach = () => {
-    void triggerHaptic('selection');
-    if (room <= 0) {
-      showAttachmentProblem('limit');
-      return;
-    }
-    Alert.alert(
-      I18n.t('assistant.attach_title'),
-      undefined,
-      choiceAlertButtons(
-        Platform.OS,
-        [
-          {
-            text: I18n.t('transactions.editor.receipt.take_photo'),
-            onPress: () => void pick('camera'),
-          },
-          {
-            text: I18n.t('transactions.editor.receipt.choose_from_library'),
-            onPress: () => void pick('library'),
-          },
-          {
-            text: I18n.t('transactions.editor.receipt.choose_file'),
-            onPress: () => void pick('file'),
-          },
-        ],
-        { text: I18n.t('common.cancel'), style: 'cancel' },
-      ),
-      { cancelable: true },
-    );
-  };
-  const attachButton = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={I18n.t('assistant.attach')}
-      onPress={attach}
-      disabled={picking}
-      hitSlop={8}
-      className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
-      style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
-    >
-      <Plus size={19} color={colors.text} />
-    </Pressable>
-  );
-  const sendButton = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={I18n.t('assistant.send')}
-      disabled={!canSend}
-      onPress={send}
-      hitSlop={8}
-      className="h-9 w-9 items-center justify-center rounded-full"
-      style={{
-        backgroundColor: canSend ? colors.primary : withColorAlpha(colors.primary, 0.25),
-      }}
-    >
-      <ArrowUp size={18} color={colors.background} />
-    </Pressable>
-  );
-  return (
-    <>
-      <GlassSurface radius={COMPOSER_RADIUS}>
-        <Animated.View
-          layout={LinearTransition.duration(180)}
-          style={{ paddingHorizontal: 8, paddingVertical: 6 }}
-        >
-          <ComposerAttachments
-            attachments={attachments}
-            onRemove={(id) => {
-              attachments.filter((file) => file.id === id).forEach(discardAttachment);
-              setAttachments((list) => list.filter((file) => file.id !== id));
-            }}
-          />
-          {/* The field keeps its place in this row, so it keeps focus as the box opens. */}
-          <View className="flex-row items-center gap-1.5">
-            {expanded ? null : attachButton}
-            <TextInput
-              {...REPLAY_PRIVATE}
-              value={draft}
-              onChangeText={setDraft}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              placeholder={I18n.t('assistant.placeholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              maxLength={MAX_QUESTION}
-              submitBehavior="submit"
-              returnKeyType="send"
-              onSubmitEditing={send}
-              style={{
-                flex: 1,
-                maxHeight: 110,
-                minHeight: 36,
-                paddingVertical: 7,
-                paddingHorizontal: 6,
-                fontFamily: FONT.regular,
-                fontSize: 16,
-                color: colors.text,
-              }}
-            />
-            {expanded ? null : sendButton}
-          </View>
-          {expanded ? (
-            <Animated.View
-              entering={FadeIn.duration(160)}
-              className="flex-row items-center justify-between pt-1"
-            >
-              <View className="flex-row items-center gap-2">
-                {attachButton}
-                <CreditsPill credits={credits} onPress={onToggleCredits} />
-              </View>
-              {sendButton}
-            </Animated.View>
-          ) : null}
-        </Animated.View>
-      </GlassSurface>
-      <PdfPasswordSheet
-        pdf={locked}
-        onClose={() => {
-          // The picker's copy of the locked PDF: closed without opening it.
-          if (locked) discardCacheFile(locked.uri);
-          setLocked(null);
-        }}
-        onResult={(pdf, result) => {
-          // Opened (an open copy is attached) or refused: its locked copy goes.
-          discardCacheFile(pdf.uri);
-          setLocked(null);
-          if (result.status === 'unlocked') {
-            add([pdfAttachment(pdf.name, result.uri, result.size)]);
-          } else {
-            showAttachmentProblem(result.problem);
-          }
-        }}
-      />
-    </>
-  );
-}
-
 export function AssistantScreen({
   context,
   initialQuestion,
+  initialAttachments,
   askedAt,
   threadId,
   newChat: newChatRequested,
@@ -747,7 +475,9 @@ export function AssistantScreen({
   // chat instead: a new one would throw it away.
   const pageQuestionsNewChat = prefs.pageQuestionsNewChat && prefs.keepHistory;
   const [startFresh] = useState(
-    () => !!newChatRequested || (!!initialQuestion && pageQuestionsNewChat),
+    () =>
+      !!newChatRequested ||
+      ((!!initialQuestion || !!initialAttachments?.length) && pageQuestionsNewChat),
   );
   const {
     turns,
@@ -774,7 +504,8 @@ export function AssistantScreen({
   // The question box floats over the chat: the chat can scroll its last
   // message up above the box, by the box's height.
   const dockHeight = useSharedValue(0);
-  const askedKey = initialQuestion ? `${askedAt ?? 0}:${initialQuestion}` : null;
+  const asksInitial = !!initialQuestion || !!initialAttachments?.length;
+  const askedKey = asksInitial ? `${askedAt ?? 0}:${initialQuestion ?? ''}` : null;
   const askedInitial = useRef<string | null>(null);
   const contextLine = [context?.label ?? context?.subject, context?.period]
     .filter(Boolean)
@@ -799,11 +530,15 @@ export function AssistantScreen({
   // A question from a page while a chat is open here starts a new chat.
   const turnCount = turns.length;
   useEffect(() => {
-    if (signedIn && initialQuestion && askedKey && askedInitial.current !== askedKey) {
+    if (signedIn && askedKey && askedInitial.current !== askedKey) {
       const firstAsk = askedInitial.current === null;
       askedInitial.current = askedKey;
       if (!firstAsk && turnCount > 0 && pageQuestionsNewChat) reset();
-      void ask(initialQuestion, { via: 'context', quote: pageQuote });
+      void ask(initialQuestion ?? '', {
+        via: 'context',
+        quote: pageQuote,
+        attachments: initialAttachments,
+      });
     }
   }, [ask, askedKey, initialQuestion, pageQuote, pageQuestionsNewChat, reset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1007,9 +742,10 @@ export function AssistantScreen({
           {showCredits && credits ? <CreditsInfo credits={credits} onUpgrade={onUpgrade} /> : null}
           <Composer
             busy={busy}
-            credits={credits}
             onSend={(question, attachments) => submit(question, 'typed', attachments)}
-            onToggleCredits={() => setShowCredits((open) => !open)}
+            footer={
+              <CreditsPill credits={credits} onPress={() => setShowCredits((open) => !open)} />
+            }
           />
         </KeyboardStickyView>
       ) : null}

@@ -5075,6 +5075,7 @@ const id = {
     open_budget: 'Buka Anggaran',
     open_recurring: 'Buka Berulang',
     open_accounts: 'Buka Akun',
+    open_albums: 'Buka Album',
     chart: {
       total: 'Total',
       net: 'Bersih',

@@ -1,7 +1,9 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
+import { isGroupAlbum } from '~/features/albums/lib/albumTabs';
+import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { I18n } from '~/lib/i18n';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
@@ -48,13 +50,13 @@ export function assistantLanguage(): string {
 export function useAssistantData(): {
   getData: () => AssistantData;
   userName: string | null;
-  groupNames: string[];
 } {
   const app = useApp();
   const { transactions, accountBalances } = useTransactions();
   const albumLines = useAlbumLines();
-  const latest = useRef({ app, transactions, accountBalances, albumLines });
-  latest.current = { app, transactions, accountBalances, albumLines };
+  const shares = useSharedAlbums();
+  const latest = useRef({ app, transactions, accountBalances, albumLines, shares });
+  latest.current = { app, transactions, accountBalances, albumLines, shares };
 
   const getData = useCallback((): AssistantData => {
     const {
@@ -62,8 +64,10 @@ export function useAssistantData(): {
       transactions: txs,
       accountBalances: balances,
       albumLines: lines,
+      shares: albumShares,
     } = latest.current;
     const { settings } = a;
+    const sharedIds = new Set(albumShares.map((share) => share.ledgerId));
     return {
       today: dayKeyFromDateLocal(new Date()),
       currency: settings.currencyCode,
@@ -83,12 +87,24 @@ export function useAssistantData(): {
         const album = lines.albumOf(id);
         return album ? { id: album.id, name: album.name, icon: album.icon ?? null } : null;
       },
+      // Every album and group, archived ones too: the Albums page lists them
+      // all, and the category lists keep an archived album's line.
+      albums: a.albums
+        .filter((album) => !album.deletedAt)
+        .map((album) => ({
+          id: album.id,
+          name: album.name,
+          icon: album.icon ?? null,
+          kind: isGroupAlbum(album, sharedIds) ? 'group' : 'album',
+          archived: album.archivedAt !== null,
+          autoAdd: album.isActive,
+          startDate: album.startDate,
+          endDate: album.endDate,
+          placeName: album.placeName,
+          transactionIds: a.getAlbumTransactions(album.id).map((tx) => tx.id),
+        })),
     };
   }, []);
 
-  const groupNames = useMemo(
-    () => app.albums.filter((album) => album.isActive).map((album) => album.name),
-    [app.albums],
-  );
-  return { getData, userName: app.settings.profileName?.trim() || null, groupNames };
+  return { getData, userName: app.settings.profileName?.trim() || null };
 }

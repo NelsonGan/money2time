@@ -86,6 +86,18 @@ export function demoAssistantData(
     toReporting,
     hourlyRateForDate: () => demo.hourlyRate,
     albumOf: (id) => albumByTx.get(id) ?? null,
+    albums: demo.groups.map((group) => ({
+      id: group.id,
+      name: group.name,
+      icon: null,
+      kind: group.kind ?? 'album',
+      archived: group.archived ?? false,
+      autoAdd: false,
+      startDate: null,
+      endDate: null,
+      placeName: null,
+      transactionIds: group.transactionIds,
+    })),
   };
   return { data, demo };
 }

@@ -5096,6 +5096,7 @@ const nl = {
     open_budget: 'Budget openen',
     open_recurring: 'Terugkerend openen',
     open_accounts: 'Rekeningen openen',
+    open_albums: 'Albums openen',
     chart: {
       total: 'Totaal',
       net: 'Netto',

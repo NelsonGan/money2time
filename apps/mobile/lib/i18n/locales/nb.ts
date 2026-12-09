@@ -5057,6 +5057,7 @@ const nb = {
     open_budget: 'Åpne Budsjett',
     open_recurring: 'Åpne Faste',
     open_accounts: 'Åpne Kontoer',
+    open_albums: 'Åpne Album',
     chart: {
       total: 'Totalt',
       net: 'Netto',

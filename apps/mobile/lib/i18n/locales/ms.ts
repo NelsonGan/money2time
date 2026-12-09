@@ -5092,6 +5092,7 @@ const ms = {
     open_budget: 'Buka Bajet',
     open_recurring: 'Buka Berulang',
     open_accounts: 'Buka Akaun',
+    open_albums: 'Buka Album',
     chart: {
       total: 'Jumlah',
       net: 'Bersih',

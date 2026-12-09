@@ -1,5 +1,6 @@
 import {
   ChartColumn,
+  Images,
   type LucideIcon,
   PiggyBank,
   Repeat,
@@ -388,6 +389,8 @@ function openLink(target: OpenTarget | undefined): { label: string; icon: Lucide
       return { label: I18n.t('assistant.open_recurring'), icon: Repeat };
     case 'accounts':
       return { label: I18n.t('assistant.open_accounts'), icon: Wallet };
+    case 'albums':
+      return { label: I18n.t('assistant.open_albums'), icon: Images };
     default:
       return undefined;
   }

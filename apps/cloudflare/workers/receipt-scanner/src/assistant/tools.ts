@@ -48,6 +48,17 @@ const FILTERS = {
   max_amount: { type: 'number', description: 'Largest amount, in the reporting currency.' },
 };
 
+// Toolset 3: albums and groups. The albums filter looks inside named ones
+// (grouped by category, their entries count under their own categories).
+const ALBUM_FILTER = {
+  albums: {
+    type: 'array',
+    items: { type: 'string' },
+    description:
+      'Only entries in these albums or groups (names from the context), e.g. a trip by category. Without from/to it covers all history.',
+  },
+};
+
 const GROUP_BY = {
   type: 'string',
   enum: [
@@ -98,6 +109,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
         limit: { type: 'integer', description: 'Most groups in a breakdown; the rest become "Other". Default 12.' },
         ...SPLIT,
         ...FILTERS,
+        ...ALBUM_FILTER,
       },
     },
   },
@@ -125,6 +137,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
         },
         limit: { type: 'integer', description: 'Most groups. Default 10.' },
         ...FILTERS,
+        ...ALBUM_FILTER,
       },
     },
   },
@@ -142,6 +155,7 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
         limit: { type: 'integer', description: 'Entries to return, 1-50. Default 10.' },
         sentiment: { type: 'string', enum: ['happy', 'neutral', 'sad'], description: 'How the user felt about it.' },
         ...FILTERS,
+        ...ALBUM_FILTER,
       },
     },
   },
@@ -190,6 +204,21 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
       properties: { months: { type: 'integer', description: '2-60. Default 12.' } },
     },
   },
+  {
+    name: 'get_albums',
+    description:
+      'Every album (the user\'s own, e.g. a trip or event) and group (shared with others) with what was spent in it, its share, entries, first and last date, place and status (current, auto-add or archived), the biggest first. For "which trip cost most", "my albums", "how much did the wedding cost". With from/to only entries in that range count, and albums with none are left out. Default: all history, archived albums included.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: ['albums', 'groups', 'all'], description: 'Default all.' },
+        from: DATE,
+        to: DATE,
+        include_archived: { type: 'boolean', description: 'Default true.' },
+        limit: { type: 'integer', description: '1-50. Default 50.' },
+      },
+    },
+  },
 ];
 
 export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
@@ -200,19 +229,28 @@ export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
  * older app a call or a chart it cannot draw (the prompt follows the toolset
  * too, see prompt.ts). Toolset 1: the read-only tools above, without split_by.
  * Toolset 2: summarize's split_by, and the charts that draw it.
+ * Toolset 3: get_albums, and the albums filter.
  */
-export const ASSISTANT_TOOLSET = 2;
+export const ASSISTANT_TOOLSET = 3;
 
-/** The tools as toolset 1 apps know them: summarize without split_by. */
-const TOOLS_V1: AssistantToolDefinition[] = ASSISTANT_TOOLS.map((tool) => {
-  if (tool.name !== 'summarize') return tool;
+/** A tool without some of its inputs, the definition an older app was built with. */
+function withoutInputs(tool: AssistantToolDefinition, keys: string[]): AssistantToolDefinition {
   const properties = { ...(tool.input_schema.properties as Record<string, unknown>) };
-  for (const key of Object.keys(SPLIT)) delete properties[key];
-  return {
-    ...tool,
-    description: tool.description.replace(SPLIT_NOTE, ''),
-    input_schema: { ...tool.input_schema, properties },
-  };
+  if (!keys.some((key) => key in properties)) return tool;
+  for (const key of keys) delete properties[key];
+  return { ...tool, input_schema: { ...tool.input_schema, properties } };
+}
+
+/** The tools as toolset 2 apps know them: no albums. */
+const TOOLS_V2: AssistantToolDefinition[] = ASSISTANT_TOOLS.filter((tool) => tool.name !== 'get_albums').map(
+  (tool) => withoutInputs(tool, Object.keys(ALBUM_FILTER)),
+);
+
+/** The tools as toolset 1 apps know them: summarize without split_by either. */
+const TOOLS_V1: AssistantToolDefinition[] = TOOLS_V2.map((tool) => {
+  if (tool.name !== 'summarize') return tool;
+  const trimmed = withoutInputs(tool, Object.keys(SPLIT));
+  return { ...trimmed, description: tool.description.replace(SPLIT_NOTE, '') };
 });
 
 /** Clamps whatever an app sent to a toolset this Worker knows. */
@@ -223,5 +261,6 @@ export function toolsetOf(toolset: number): number {
 /** The tools to offer an app with this toolset and these capabilities ('read'; later 'propose'). */
 export function toolsFor(toolset: number, capabilities: string[]): AssistantToolDefinition[] {
   if (!capabilities.includes('read')) return [];
-  return toolsetOf(toolset) === 1 ? TOOLS_V1 : ASSISTANT_TOOLS;
+  const version = toolsetOf(toolset);
+  return version === 1 ? TOOLS_V1 : version === 2 ? TOOLS_V2 : ASSISTANT_TOOLS;
 }

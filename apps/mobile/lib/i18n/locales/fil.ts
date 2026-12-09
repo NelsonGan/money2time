@@ -5126,6 +5126,7 @@ const fil = {
     open_budget: 'Buksan ang Badyet',
     open_recurring: 'Buksan ang Paulit-ulit',
     open_accounts: 'Buksan ang Mga account',
+    open_albums: 'Buksan ang Mga album',
     chart: {
       total: 'Kabuuan',
       net: 'Net',

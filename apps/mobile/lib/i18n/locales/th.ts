@@ -4966,6 +4966,7 @@ const th = {
     open_budget: 'เปิดงบประมาณ',
     open_recurring: 'เปิดรายการประจำ',
     open_accounts: 'เปิดบัญชี',
+    open_albums: 'เปิดอัลบั้ม',
     chart: {
       total: 'รวม',
       net: 'สุทธิ',

@@ -44,6 +44,29 @@ describe('assistant tools', () => {
     expect(prompt.assistantSystemPrompt(99)).toBe(prompt.ASSISTANT_SYSTEM_PROMPT);
   });
 
+  it('offers albums only to apps that can run them, leaving older toolsets as they were', () => {
+    const prompt = require('../../../../cloudflare/workers/receipt-scanner/src/assistant/prompt');
+    const names = (toolset: number) =>
+      worker.toolsFor(toolset, ['read']).map((tool: { name: string }) => tool.name);
+    const inputs = (toolset: number) =>
+      worker
+        .toolsFor(toolset, ['read'])
+        .flatMap((tool: { input_schema: { properties: object } }) =>
+          Object.keys(tool.input_schema.properties),
+        );
+    for (const toolset of [1, 2]) {
+      expect(names(toolset)).not.toContain('get_albums');
+      expect(inputs(toolset)).not.toContain('albums');
+      expect(prompt.assistantSystemPrompt(toolset)).not.toMatch(/get_albums/);
+    }
+    expect(names(3)).toContain('get_albums');
+    expect(inputs(3)).toContain('albums');
+    expect(prompt.assistantSystemPrompt(3)).toMatch(/get_albums gives them all/);
+    expect(prompt.assistantSystemPrompt(3)).toMatch(/account…; get_albums\)/);
+    expect(prompt.assistantPromptVersion(2)).toBe(6);
+    expect(prompt.assistantPromptVersion(3)).toBe(7);
+  });
+
   it('offers only read tools to an app that can only read', () => {
     const names = worker
       .toolsFor(worker.ASSISTANT_TOOLSET, ['read'])
@@ -80,6 +103,32 @@ describe('assistant tools', () => {
     expect(trip.rows.length).toBeGreaterThan(0);
   });
 
+  it('lists every album with what was spent in it, the biggest first', () => {
+    const albums = run('get_albums');
+    expect(albums.rows.map((row) => row.label)).toEqual(['Bali Trip', 'Penang Food Hunt']);
+    expect(albums.rows[1]).toMatchObject({ value: 306.6, count: 3, status: 'archived' });
+    expect(albums.meta).toMatchObject({ albums: 2, groups: 0 });
+    // The same spend the category breakdown shows on the album's own line.
+    const all = run('summarize', { from: '2020-01-01', to: TODAY, limit: 50 });
+    const bali = all.rows.find((row) => row.label === 'Bali Trip');
+    expect(albums.rows[0].value).toBeCloseTo(Number(bali?.value), 2);
+    // A range only counts the entries in it, and leaves out albums with none.
+    const recent = run('get_albums', { from: '2026-10', to: TODAY });
+    expect(recent.rows.map((row) => row.label)).toEqual(['Bali Trip']);
+    expect(run('get_albums', { include_archived: false }).rows).toHaveLength(1);
+  });
+
+  it('looks inside a named album by category instead of one line for the album', () => {
+    const trip = run('summarize', { albums: ['penang'] });
+    expect(trip.meta.from).not.toBe(trip.meta.to);
+    expect(trip.rows.map((row) => row.label).sort()).toEqual(['Food', 'Travel']);
+    expect(trip.meta.total).toBeCloseTo(306.6, 2);
+    const entries = run('list_transactions', { albums: ['Penang Food Hunt'], limit: 50 });
+    expect(entries.rows).toHaveLength(3);
+    const unknown = runAssistantTool(data, 'summarize', { albums: ['Tokyo'] }, 'r1');
+    expect(isToolError(unknown) ? unknown.hint : '').toMatch(/Bali Trip, Penang Food Hunt/);
+  });
+
   it('answers a misspelt category with the names it knows', () => {
     const output = runAssistantTool(data, 'summarize', { categories: ['Foood'] }, 'r1');
     expect(isToolError(output) ? output.hint : '').toMatch(/Food/);
@@ -94,6 +143,7 @@ describe('assistant tools', () => {
       ['get_budgets', {}],
       ['net_worth_history', { months: 24 }],
       ['compare', {}],
+      ['get_albums', {}],
     ] as const) {
       expect(toolResultText(run(name, input)).length).toBeLessThan(12_000);
     }
@@ -144,9 +194,10 @@ describe('assistant tools', () => {
     const block = buildContextBlock(data, {
       language: 'English',
       userName: 'Aiman',
-      groupNames: ['Bali Trip'],
     });
     expect(block).toContain(TODAY);
+    // Every album, not only the one new entries go to (the 2026-12-09 bug).
+    expect(block).toContain('Albums: Bali Trip; Penang Food Hunt (archived).');
     expect(block.length).toBeLessThan(4_000);
   });
 });

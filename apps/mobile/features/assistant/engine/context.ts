@@ -10,7 +10,7 @@ import {
   WEEKDAY_NAMES,
   weekdayOf,
 } from './data';
-import type { AssistantData } from './types';
+import type { AssistantAlbum, AssistantData } from './types';
 
 /** Where the user opened the assistant from, described for the model. */
 export interface AssistantScreenContext {
@@ -26,8 +26,19 @@ export interface ContextOptions {
   /** Name the user goes by, when known. */
   userName?: string | null;
   screen?: AssistantScreenContext | null;
-  /** Group (album) names, so "the Bali trip" resolves without a tool call. */
-  groupNames?: string[];
+}
+
+/** Names listed per kind; past this the model reads the rest with get_albums. */
+const MAX_ALBUM_NAMES = 30;
+
+/** "Albums: Bali Trip; Tokyo (archived)." — every album, so "the Bali trip" resolves without a tool call. */
+function albumLine(title: string, albums: readonly AssistantAlbum[]): string | null {
+  if (albums.length === 0) return null;
+  const names = albums
+    .slice(0, MAX_ALBUM_NAMES)
+    .map((album) => (album.archived ? `${album.name} (archived)` : album.name));
+  const more = albums.length - names.length;
+  return `${title}: ${names.join('; ')}${more > 0 ? `; and ${more} more` : ''}.`;
 }
 
 /**
@@ -82,8 +93,19 @@ export function buildContextBlock(data: AssistantData, options: ContextOptions):
   const incomeNames = categoryNameList(income);
   if (expenseNames) lines.push(`Expense categories: ${expenseNames}.`);
   if (incomeNames) lines.push(`Income categories: ${incomeNames}.`);
-  if (options.groupNames?.length)
-    lines.push(`Groups (shared bills): ${options.groupNames.join('; ')}.`);
+  const albums = data.albums ?? [];
+  for (const line of [
+    albumLine(
+      'Albums',
+      albums.filter((album) => album.kind === 'album'),
+    ),
+    albumLine(
+      'Groups (shared)',
+      albums.filter((album) => album.kind === 'group'),
+    ),
+  ]) {
+    if (line) lines.push(line);
+  }
 
   const budgets = data.periodBudgets.filter((b) => !b.deletedAt);
   if (budgets.length) {

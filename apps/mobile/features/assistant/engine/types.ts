@@ -37,6 +37,25 @@ export interface AssistantData {
   hourlyRateForDate: (dateIso: string) => number;
   /** The group (album) an entry belongs to, shown as its own line the way Insights does. */
   albumOf?: (transactionId: string) => { id: string; name: string; icon?: string | null } | null;
+  /** Every album and group on this ledger, archived ones too (get_albums, the albums filter). */
+  albums?: readonly AssistantAlbum[];
+}
+
+/** An album (the user's own) or a group (shared), as the assistant reads it. */
+export interface AssistantAlbum {
+  id: string;
+  name: string;
+  icon: string | null;
+  kind: 'album' | 'group';
+  archived: boolean;
+  /** New entries go to it (Albums › Auto-add). */
+  autoAdd: boolean;
+  /** Its own date overrides (YYYY-MM-DD), else null: the entries' dates are used. */
+  startDate: string | null;
+  endDate: string | null;
+  placeName: string | null;
+  /** Its live entries. */
+  transactionIds: readonly string[];
 }
 
 /** How a column's values read: the client formats each the way the app does. */
@@ -77,6 +96,7 @@ export type OpenTarget =
   | { screen: 'budget' }
   | { screen: 'recurring' }
   | { screen: 'accounts' }
+  | { screen: 'albums'; tab: 'albums' | 'groups' }
   | { screen: 'transaction'; id: string };
 
 /**

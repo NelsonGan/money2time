@@ -5026,6 +5026,7 @@ const hi = {
     open_budget: 'बजट खोलें',
     open_recurring: 'आवर्ती खोलें',
     open_accounts: 'खाते खोलें',
+    open_albums: 'एल्बम खोलें',
     chart: {
       total: 'कुल',
       net: 'शुद्ध',

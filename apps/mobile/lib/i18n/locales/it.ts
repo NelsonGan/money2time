@@ -5087,6 +5087,7 @@ const it = {
     open_budget: 'Apri Budget',
     open_recurring: 'Apri Ricorrenti',
     open_accounts: 'Apri Conti',
+    open_albums: 'Apri Album',
     chart: {
       total: 'Totale',
       net: 'Netto',
