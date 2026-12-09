@@ -1,0 +1,99 @@
+{
+  "start": [
+    { "q": "month_total", "icon": "insights/money-bags" },
+    { "q": "where_last_month", "icon": "insights/pie-chart", "when": { "hasLastMonth": true } },
+    { "q": "budget", "icon": "settings/budget", "when": { "hasBudget": true } },
+    { "q": "subscriptions", "icon": "settings/recurring", "when": { "hasRecurringExpense": true } },
+    { "q": "hours_food", "icon": "money-time/alarm-clock-coin", "when": { "hasWage": true } },
+    { "q": "compare", "icon": "insights/revenue-growth", "when": { "hasLastMonth": true } },
+    { "q": "biggest", "icon": "money-time/receipt" }
+  ],
+  "calendar": [
+    { "q": "month_total", "when": { "otherMonth": false } },
+    { "q": "biggest", "when": { "otherMonth": false } },
+    { "q": "compare", "when": { "otherMonth": false } },
+    { "q": "what_changed", "when": { "otherMonth": true } },
+    { "q": "busiest_days", "when": { "otherMonth": true } },
+    { "q": "biggest_period", "when": { "otherMonth": true } }
+  ],
+  "accounts": [
+    { "q": "net_worth_change", "when": { "hasAccounts": true } },
+    { "q": "cards_due", "when": { "hasCards": true } },
+    { "q": "owe", "when": { "hasDebt": true, "hasCards": false } },
+    { "q": "goals", "when": { "hasGoals": true } }
+  ],
+  "account": [
+    { "q": "account_spent", "when": { "spends": true } },
+    { "q": "account_balance" },
+    { "q": "account_biggest", "when": { "spends": true } },
+    { "q": "account_moves", "when": { "spends": false } }
+  ],
+  "account/credit": [{ "q": "card_bill" }, { "q": "card_cycle" }, { "q": "card_biggest" }],
+  "account/loan": [{ "q": "loan_payoff" }, { "q": "loan_left" }],
+  "account/goal": [{ "q": "goal_on_track" }, { "q": "account_balance" }],
+  "insights": [
+    { "q": "spending_trend" },
+    { "q": "what_changed" },
+    { "q": "where_last_month", "when": { "period": false } },
+    { "q": "compare", "when": { "period": false } }
+  ],
+  "insights/budget": [
+    { "q": "what_changed", "when": { "month": ["past", "none"] } },
+    { "q": "budget_per_day", "when": { "month": "current" } },
+    { "q": "budget_over", "when": { "month": ["current", "future"] } }
+  ],
+  "insights/expense_breakdown": [
+    { "q": "album_top" },
+    { "q": "top_share" },
+    { "q": "what_changed" },
+    { "q": "biggest_period" }
+  ],
+  "insights/income_breakdown": [{ "q": "income_sources" }, { "q": "what_changed" }, { "q": "income_trend" }],
+  "insights/review": [{ "q": "review_standout" }, { "q": "what_changed" }, { "q": "biggest_period" }],
+  "insights/savings_rate": [{ "q": "savings_rate_why" }, { "q": "save_more" }],
+  "insights/category_trend": [{ "q": "category_trend" }, { "q": "biggest_category" }],
+  "insights/expense_sentiment": [
+    { "q": "sentiment_regrets", "when": { "regrets": true } },
+    { "q": "sentiment_happy", "when": { "happy": true } },
+    { "q": "review_standout", "when": { "regrets": false, "happy": false } },
+    { "q": "biggest_period", "when": { "regrets": false, "happy": false } }
+  ],
+  "insights/asset_history": [{ "q": "net_worth_change" }, { "q": "net_worth_drivers" }],
+  "insights/income_trend": [{ "q": "income_trend" }, { "q": "income_sources" }],
+  "recurring": [
+    { "q": "recurring_next", "when": { "hasRecurring": true } },
+    { "q": "recurring_hours", "when": { "hasRecurring": true } },
+    { "q": "recurring_total", "when": { "hasRecurring": true } }
+  ],
+  "goals": [
+    { "q": "goals", "when": { "hasGoals": true } },
+    { "q": "goals_monthly", "when": { "hasDatedGoals": true } },
+    { "q": "goals_faster", "when": { "hasGoals": true } },
+    { "q": "goals_capacity", "when": { "hasGoals": false } },
+    { "q": "save_more", "when": { "hasGoals": false } }
+  ],
+  "instalments": [
+    { "q": "instalments_left", "when": { "hasPlans": true } },
+    { "q": "instalments_end", "when": { "hasPlans": true } },
+    { "q": "recurring_total", "when": { "hasPlans": false } }
+  ],
+  "reimbursements": [
+    { "q": "reimb_pending", "when": { "pending": true } },
+    { "q": "reimb_oldest", "when": { "pending": true } },
+    { "q": "reimb_paid", "when": { "pending": false } }
+  ],
+  "receipts": [{ "q": "receipts_missing" }, { "q": "receipts_total" }],
+  "settleUp": [
+    { "q": "who_owes", "when": { "hasPeople": true } },
+    { "q": "owed_longest", "when": { "hasPeople": true } },
+    { "q": "split_most", "when": { "hasPeople": false } }
+  ],
+  "taxRelief": [
+    { "q": "tax_room", "when": { "hasProfile": true } },
+    { "q": "tax_claimed", "when": { "hasProfile": true } },
+    { "q": "tax_spending", "when": { "hasProfile": false } }
+  ],
+  "albums": [{ "q": "albums_most", "when": { "hasAlbums": true } }, { "q": "album_top" }],
+  "albums/groups": [{ "q": "groups_most", "when": { "hasAlbums": true } }, { "q": "album_top" }],
+  "settings": [{ "q": "month_review" }, { "q": "save_more" }, { "q": "compare" }]
+}

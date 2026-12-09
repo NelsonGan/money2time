@@ -14,7 +14,7 @@ import {
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { instalmentCounts, planEnd } from '~/features/assistant/engine/accountFacts';
-import { instalmentsPage } from '~/features/assistant/lib/pageQuestions';
+import { instalmentsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { I18n } from '~/lib/i18n';

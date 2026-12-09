@@ -10,6 +10,7 @@
 import type { CreditsEnv } from './assistant/credits';
 import { type AssistantEnv, handleAssistantCredits, handleAssistantStep } from './assistant/route';
 import { pruneCreditStatements } from './assistant/credits';
+import { handleAssistantSuggestions } from './assistant/suggestions';
 import { AiTrace, type OpenRouterUsage, type PostHogEnv, readSessionId } from './posthog';
 import type { PromptEnv, ResolvedPrompt } from './prompts';
 import {
@@ -191,6 +192,9 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/assistant/suggestions') {
+      return handleAssistantSuggestions(request, env, ctx);
+    }
     if (request.method === 'POST' && url.pathname === '/notifications') {
       if (await overLimit(env.NOTIFICATION_LIMITER, request))
         return json({ error: 'rate_limited' }, 429);

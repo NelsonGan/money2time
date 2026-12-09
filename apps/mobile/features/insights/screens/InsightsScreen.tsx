@@ -2736,6 +2736,8 @@ export function InsightsScreen({
   const [reviewZoom, setReviewZoom] = useState<ReviewZoom>('week');
   const [reviewFilters, setReviewFilters] = useState<ReviewFilters>(EMPTY_REVIEW_FILTERS);
   const reviewPagerRef = useRef<ReviewPagerViewHandle>(null);
+  // The completed week, month or year the review page shows, for the Assistant.
+  const [reviewPeriodLabel, setReviewPeriodLabel] = useState('');
   const [insightMenuAnchorRect, setInsightMenuAnchorRect] = useState<PeriodPickerAnchorRect | null>(
     null,
   );
@@ -4328,16 +4330,18 @@ export function InsightsScreen({
     : effectivePeriodPreset;
   const displayCurrentPeriodState =
     pendingActivityBreakdownTarget?.periodState ?? currentPeriodState;
-  // What the page shows, for the floating Assistant button's questions.
+  // What the page shows, for the floating Assistant button's questions. Each
+  // Insights page is an inner page of the questions ("insights/budget"); one
+  // without questions of its own offers the Insights ones.
   const assistantPage = useMemo<AssistantPage | null>(() => {
     if (!isAssistantAvailable()) return null;
     const type = displaySelectedInsightType;
+    const id = `insights/${type}`;
     const page = String(I18n.t(`insights.${insightMenuEntryOf(type)}`));
-    const t = (key: string, params?: Record<string, string | number>) =>
-      String(I18n.t(`assistant.context.${key}`, params));
     if (type === 'budget') {
       const label = monthPagerLabel;
       return {
+        id,
         context: {
           source: 'budget',
           description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
@@ -4345,12 +4349,22 @@ export function InsightsScreen({
           period: label || undefined,
         },
         // What is left to spend, or what may go over, only while the budget runs.
-        questions:
-          monthPagerWhen === 'past' || monthPagerWhen === 'none'
-            ? [t('what_changed', { period: label || page })]
-            : monthPagerWhen === 'future'
-              ? [t('budget_over')]
-              : [t('budget_per_day'), t('budget_over')],
+        facts: { period: label || page, month: monthPagerWhen },
+      };
+    }
+    if (type === 'review') {
+      // Review pages through completed periods on its own rail; the header's
+      // period is the running one, which it never shows.
+      const label = reviewPeriodLabel;
+      return {
+        id,
+        context: {
+          source: 'insights',
+          description: `Insights page "${page}"${label ? ` for ${label}` : ''}.`,
+          label: page,
+          period: label || undefined,
+        },
+        facts: { period: label || undefined },
       };
     }
     const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
@@ -4373,6 +4387,7 @@ export function InsightsScreen({
       const income = type === 'income_breakdown';
       const share = top && total > 0 ? Math.round((top.amount / total) * 100) : 0;
       return {
+        id,
         context: {
           ...context,
           // Start-screen questions about a subject are about spending, not income.
@@ -4381,16 +4396,15 @@ export function InsightsScreen({
             ? `${top.label}${top.album ? ' (album)' : ''} · ${formatAmount(top.amount, settings)} · ${share}%`
             : undefined,
         },
-        questions: [
-          income || !top
-            ? t('income_sources', { period })
-            : // A trip's share of one month is no habit: ask what it went on.
-              top.album
-              ? t('album_top', { album: top.label })
-              : t('top_share', { category: top.label, share }),
-          t('what_changed', { period }),
-          income ? t('income_trend') : t('biggest_period', { period }),
-        ],
+        // A trip's share of one month is no habit: an album on top asks what it went on.
+        facts: income
+          ? { period }
+          : {
+              period,
+              album: top?.album ? top.label : undefined,
+              category: top && !top.album ? top.label : undefined,
+              share: top ? share : undefined,
+            },
       };
     }
     // Each page's own kind of question, about the period it shows.
@@ -4402,11 +4416,9 @@ export function InsightsScreen({
           ? ` · ${Math.round((pageData.totalNet / pageData.totalIncome) * 100)}%`
           : '';
       return {
+        id,
         context: { ...context, detail: `${spent} · ${earned}${saved}` },
-        questions:
-          type === 'savings_rate'
-            ? [t('savings_rate_why', { period }), t('save_more')]
-            : [t('review_standout', { period }), t('biggest_period', { period })],
+        facts: { period },
       };
     }
     if (pageData.kind === 'category_trend') {
@@ -4415,8 +4427,9 @@ export function InsightsScreen({
       )?.label;
       if (category) {
         return {
+          id,
           context: { ...context, subject: category, detail: category },
-          questions: [t('category_trend', { category }), t('biggest_category', { category })],
+          facts: { period, category },
         };
       }
     }
@@ -4424,11 +4437,8 @@ export function InsightsScreen({
       // Regrets and favourites only once some entries are marked so: with
       // every entry neutral those questions have nothing to answer.
       const { happy, neutral, sad } = pageData.totals;
-      const questions = [
-        ...(sad > 0 ? [t('sentiment_regrets', { period })] : []),
-        ...(happy > 0 ? [t('sentiment_happy')] : []),
-      ];
       return {
+        id,
         // Shown on the button too, so in the page's own words.
         context: {
           ...context,
@@ -4438,18 +4448,10 @@ export function InsightsScreen({
             `${String(I18n.t('review.mood_neutral'))} ${neutral}`,
           ].join(' · '),
         },
-        questions: questions.length
-          ? questions
-          : [t('review_standout', { period }), t('biggest_period', { period })],
+        facts: { period, regrets: sad, happy },
       };
     }
-    if (pageData.kind === 'asset_history') {
-      return { context, questions: [t('net_worth_change'), t('net_worth_drivers')] };
-    }
-    if (pageData.kind === 'income_trend') {
-      return { context, questions: [t('income_trend'), t('income_sources', { period })] };
-    }
-    return { context, questions: [t('spending_trend'), t('what_changed', { period })] };
+    return { id, context, facts: { period } };
   }, [
     activeLocale,
     displayCurrentPeriodState,
@@ -4458,6 +4460,7 @@ export function InsightsScreen({
     getCachedPageData,
     monthPagerLabel,
     monthPagerWhen,
+    reviewPeriodLabel,
     settings,
   ]);
   useAssistantPage('insights', assistantPage);
@@ -7236,6 +7239,7 @@ export function InsightsScreen({
                     filters={reviewFilters}
                     onFiltersChange={setReviewFilters}
                     onOpenTransaction={onOpenTransaction}
+                    onPeriodLabelChange={setReviewPeriodLabel}
                   />
                 </TransactionsKeptBy>
               ) : isBudgetView ? (

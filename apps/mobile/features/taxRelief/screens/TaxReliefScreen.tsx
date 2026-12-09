@@ -29,7 +29,7 @@ import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
-import { taxReliefPage } from '~/features/assistant/lib/pageQuestions';
+import { taxReliefPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useProGate } from '~/hooks/useProGate';

@@ -2,7 +2,9 @@
  * Talks to the receipt-scanner Worker's assistant routes: POST /assistant runs
  * one model step, POST /assistant/credits reads the account's credits. Requests
  * are signed like scans and carry the Cloud Sync session token: only a
- * signed-in app may ask, and credits belong to the account.
+ * signed-in app may ask, and credits belong to the account. GET
+ * /assistant/suggestions, the pages' suggested questions, is the same for
+ * everyone and needs neither.
  */
 import { signingHeaders } from '~/services/requestSigning';
 import { getErrorMessage } from '~/utils/errorHandling';
@@ -19,10 +21,12 @@ import {
 } from '../agent/protocol';
 import { attachmentBase64 } from '../lib/attachmentFiles';
 import type { ChatAttachment } from '../lib/attachmentRules';
+import { parseCatalog, type SuggestionCatalog } from '../lib/suggestionCatalog';
 
 // The Worker gives a model call 40 s and may try a backup model.
 const STEP_TIMEOUT_MS = 90000;
 const CREDITS_TIMEOUT_MS = 15000;
+const SUGGESTIONS_TIMEOUT_MS = 15000;
 
 function apiBaseUrl(): string | null {
   const raw = process.env.EXPO_PUBLIC_MONEY2TIME_WORKERS_RECEIPT_SCANNER?.trim();
@@ -240,4 +244,35 @@ export async function fetchAssistantCredits(
     CREDITS_TIMEOUT_MS,
   )) as { credits?: unknown };
   return parseCredits(payload?.credits) ?? null;
+}
+
+/**
+ * The suggested questions in `locale`, or 'current' when the catalog of
+ * `version` the phone holds is still the latest. Null when they could not be
+ * read (offline, the Worker failing): the phone keeps what it has.
+ */
+export async function fetchSuggestionCatalog(
+  locale: string,
+  version?: string,
+): Promise<SuggestionCatalog | 'current' | null> {
+  const base = apiBaseUrl();
+  if (!base) return null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SUGGESTIONS_TIMEOUT_MS);
+  try {
+    const response = await fetch(
+      `${base}/assistant/suggestions?locale=${encodeURIComponent(locale)}`,
+      {
+        headers: version ? { 'If-None-Match': `"${version}"` } : undefined,
+        signal: controller.signal,
+      },
+    );
+    if (response.status === 304) return version ? 'current' : null;
+    if (!response.ok) return null;
+    return parseCatalog(await response.json());
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
 }

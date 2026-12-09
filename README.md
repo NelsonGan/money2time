@@ -944,12 +944,13 @@ carries placeholders).
   waiting to be paid back, and where the data starts and ends (entries dated
   after today are planned, not spent).
 - **Page questions:** each main page tells the floating button what it shows
-  (`useAssistantPage`, builders in `lib/pageQuestions.ts` and
-  `lib/suggestions.ts`): a line for the model with the page's own figures
-  (Tax Relief's claims and room left, since no tool reads them) and up to
-  three questions its data answers: none about goals, plans or feelings the
-  user has not set up, and a trip album's line asks what the trip went on. A
-  page that says nothing gets its tab's general questions.
+  (`useAssistantPage`, builders in `lib/pageFacts.ts` and
+  `lib/suggestions.ts`): its page id, a line for the model with the page's own
+  figures (Tax Relief's claims and room left, since no tool reads them), and
+  facts about what it shows. The questions come from the Worker (see
+  [Suggested questions](#suggested-questions)): up to three a page, none about
+  goals, plans or feelings the user has not set up, and a trip album's line
+  asks what the trip went on. A page that says nothing gets its tab's.
 - **Charts:** the app draws them like Insights does. Line charts are Insights'
   own trend chart. Line and column charts show a tooltip for the point under a
   tap or a sideways drag, with a haptic tick (the chat stops scrolling only
@@ -995,6 +996,51 @@ $D1 "INSERT INTO assistant_credit_grants (id, account_id, credits, remaining, so
   VALUES (lower(hex(randomblob(16))), '<account id>', 20, 20, 'gift', 'support-2026-12-07-1', NULL, 'apology', unixepoch() * 1000)"
 # where an account stands
 $D1 "SELECT * FROM assistant_usage WHERE account_id = '<account id>' ORDER BY window_start DESC LIMIT 3"
+```
+
+##### Suggested questions
+
+The questions the Assistant offers (its start list, and up to three on each
+page's sheet) are served by `GET /assistant/suggestions?locale=<app language>`
+from two D1 tables, so they change without an app release.
+`assistant_suggestion_texts` holds each question's text per language, with
+`{{period}}`-style blanks. `assistant_suggestion_slots` says where a question
+shows: its page, its place in the list, a `when` condition and an icon (shown
+on the start list only). The route needs no signature. It answers from the edge
+cache for 5 minutes and sends an `ETag`. The app keeps its copy in AsyncStorage
+and checks it when a sheet opens, at most every 15 minutes, so an edit reaches
+phones within about 20 minutes.
+Before its first copy arrives, a page offers only its question box.
+
+- **Pages** are paths. `start` is the Assistant's opening list. The main pages
+  are `calendar`, `accounts`, `insights`, `recurring`, `goals`, `instalments`,
+  `reimbursements`, `receipts`, `settleUp`, `taxRelief`, `albums` and
+  `settings`. An inner page such as `insights/savings_rate`, `account/credit`
+  or `albums/groups` offers its parent's questions while none of its own
+  apply, so a new inner page needs no rows until it wants its own.
+- **Conditions** read facts the page gives (`lib/pageFacts.ts`, the screens'
+  `useAssistantPage`). The facts never leave the phone. In a `when` object,
+  every key must hold: `true`/`false` asks whether a fact is set (a missing
+  fact is unset), a value asks for that value, a list asks for one of its
+  values, and `any` takes a list of conditions of which one must hold. A
+  question whose `{{blank}}` has no fact is skipped. The app skips a form it
+  does not know, so a question can rely on a newer app's facts.
+- **The source** is `apps/cloudflare/d1/receipt-scanner/assistant-suggestions/`:
+  `pages.json` (page → `[{ "q", "icon"?, "when"? }]`) and `texts/<locale>.json`
+  (id → text, one file per app language). `seed.mjs` beside it checks them
+  (English text for every question, the same blanks in every language, known
+  condition forms) and prints the SQL. On a production deploy, CI applies that
+  SQL whenever the folder changed: it upserts every row, then deletes the rows
+  the seed did not write. A hand edit in D1 takes effect at once, but the next
+  seed change overwrites it, so put lasting changes in the files.
+
+```bash
+# try a change on production D1 before it lands in the files
+$D1 "UPDATE assistant_suggestion_texts SET text = 'What did I spend this month?'
+  WHERE question_id = 'month_total' AND locale = 'en'"
+# write the files' version again (what CI does)
+node ../../d1/receipt-scanner/seed.mjs > /tmp/seed.sql && \
+  pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --file=/tmp/seed.sql
 ```
 
 **Local testing on the Claude subscription.** `dev/assistant-bridge.mjs` runs
