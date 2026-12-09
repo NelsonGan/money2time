@@ -4378,27 +4378,70 @@ export function InsightsScreen({
           // Start-screen questions about a subject are about spending, not income.
           subject: income || !top ? undefined : top.label,
           detail: top
-            ? `${top.label} · ${formatAmount(top.amount, settings)} · ${share}%`
+            ? `${top.label}${top.album ? ' (album)' : ''} · ${formatAmount(top.amount, settings)} · ${share}%`
             : undefined,
         },
         questions: [
           income || !top
             ? t('income_sources', { period })
-            : t('top_share', { category: top.label, share }),
+            : // A trip's share of one month is no habit: ask what it went on.
+              top.album
+              ? t('album_top', { album: top.label })
+              : t('top_share', { category: top.label, share }),
           t('what_changed', { period }),
           income ? t('income_trend') : t('biggest_period', { period }),
         ],
       };
     }
-    const trend =
-      type === 'income_trend'
-        ? t('income_trend')
-        : type === 'asset_history'
-          ? t('net_worth_change')
-          : type === 'expense_trend' || type === 'category_trend'
-            ? t('spending_trend')
-            : t('biggest_period', { period });
-    return { context, questions: [t('what_changed', { period }), trend] };
+    // Each page's own kind of question, about the period it shows.
+    if (pageData.kind === 'analytics') {
+      const spent = formatAmount(pageData.totalExpense, settings);
+      const earned = formatAmount(pageData.totalIncome, settings);
+      const saved =
+        pageData.totalIncome > 0
+          ? ` · ${Math.round((pageData.totalNet / pageData.totalIncome) * 100)}%`
+          : '';
+      return {
+        context: { ...context, detail: `${spent} · ${earned}${saved}` },
+        questions:
+          type === 'savings_rate'
+            ? [t('savings_rate_why', { period }), t('save_more')]
+            : [t('review_standout', { period }), t('biggest_period', { period })],
+      };
+    }
+    if (pageData.kind === 'category_trend') {
+      const category = pageData.selectableCategories.find(
+        (option) => option.id === pageData.selectedCategoryId,
+      )?.label;
+      if (category) {
+        return {
+          context: { ...context, subject: category, detail: category },
+          questions: [t('category_trend', { category }), t('biggest_category', { category })],
+        };
+      }
+    }
+    if (pageData.kind === 'expense_sentiment') {
+      // Regrets and favourites only once some entries are marked so: with
+      // every entry neutral those questions have nothing to answer.
+      const { happy, neutral, sad } = pageData.totals;
+      const questions = [
+        ...(sad > 0 ? [t('sentiment_regrets', { period })] : []),
+        ...(happy > 0 ? [t('sentiment_happy')] : []),
+      ];
+      return {
+        context: { ...context, detail: `${happy} happy · ${sad} sad · ${neutral} neutral` },
+        questions: questions.length
+          ? questions
+          : [t('review_standout', { period }), t('biggest_period', { period })],
+      };
+    }
+    if (pageData.kind === 'asset_history') {
+      return { context, questions: [t('net_worth_change'), t('net_worth_drivers')] };
+    }
+    if (pageData.kind === 'income_trend') {
+      return { context, questions: [t('income_trend'), t('income_sources', { period })] };
+    }
+    return { context, questions: [t('spending_trend'), t('what_changed', { period })] };
   }, [
     activeLocale,
     displayCurrentPeriodState,

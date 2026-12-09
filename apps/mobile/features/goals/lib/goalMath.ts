@@ -51,7 +51,7 @@ function addDaysAsDayKey(fromMs: number, days: number): string | null {
  * rules credit `toAmount` in the goal currency, so it wins over `amount`.
  */
 export function monthlyEquivalentRate(
-  rules: RecurringTransactionRule[],
+  rules: readonly RecurringTransactionRule[],
   goalAccountId: string,
 ): number | null {
   let total = 0;

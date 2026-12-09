@@ -13,6 +13,9 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { instalmentsPage } from '~/features/assistant/lib/pageQuestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { I18n } from '~/lib/i18n';
 import {
   financialMonthKeyForDate,
@@ -71,6 +74,26 @@ export function InstalmentPlansScreen({
   }, [active, convertToReporting, settings]);
 
   const money = (amount: number) => formatAmount(amount, settings);
+
+  // What the page shows, for the floating Assistant button's questions.
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (!isAssistantAvailable()) return null;
+    const native = (amount: number, currency: string) =>
+      formatAmount(amount, settings, {
+        showSign: false,
+        trueHourlyRate: 0,
+        currencyCode: currency,
+      });
+    return instalmentsPage(
+      active.map((plan) => ({
+        name: plan.rule.name || plan.rule.note || 'Plan',
+        status: `${native(plan.leftAmount, plan.rule.currency)} left, ${plan.rule.instalmentCount - plan.paidCount} of ${plan.rule.instalmentCount} payments to go${plan.entries.at(-1) ? `, ends ${plan.entries.at(-1)?.dateIso.slice(0, 10)}` : ''}`,
+      })),
+      active.length ? formatAmount(dueThisMonth, settings, { showSign: false }) : undefined,
+      active.length ? formatAmount(leftToPay, settings, { showSign: false }) : undefined,
+    );
+  }, [active, dueThisMonth, leftToPay, settings]);
+  useAssistantPage('instalments', assistantPage);
 
   const content = (
     <SettingsPageLayout>

@@ -4091,6 +4091,7 @@ export function AccountsScreen({
   const hasDebt = stackAccounts.some(
     (account) => account.type === 'credit' || account.type === 'loan',
   );
+  const hasCards = stackAccounts.some((account) => account.type === 'credit');
   const netAssetsDetail =
     hideAccountBalances || hideNetAssetsOnly
       ? undefined
@@ -4111,12 +4112,17 @@ export function AccountsScreen({
         detail: hasAccounts ? netAssetsDetail : undefined,
       },
       questions: hasAccounts
-        ? [t('net_worth_change'), ...(hasGoals ? [t('goals')] : []), ...(hasDebt ? [t('owe')] : [])]
+        ? [
+            t('net_worth_change'),
+            ...(hasCards ? [t('cards_due')] : hasDebt ? [t('owe')] : []),
+            ...(hasGoals ? [t('goals')] : []),
+          ]
         : [],
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [
     activeAccountId,
+    hasCards,
     hasDebt,
     hasGoals,
     managementOnly,
@@ -4138,10 +4144,14 @@ export function AccountsScreen({
       trueHourlyRate: 0,
       currencyCode: selectedAccount.currency,
     });
+    const spends = transactions.some(
+      (tx) => tx.type === 'expense' && tx.accountId === selectedAccount.id && !tx.deletedAt,
+    );
     return accountPage(
       selectedAccount,
       activePagerPeriod.label,
       `${I18n.t('accounts.current_balance')} ${balance}`,
+      spends,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [
@@ -4151,6 +4161,7 @@ export function AccountsScreen({
     selectedAccountBalance,
     settings,
     settings.locale,
+    transactions,
   ]);
   useAssistantPage('account', accountAssistantPage);
 

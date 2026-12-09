@@ -4,12 +4,15 @@
 //
 //   node ../cloudflare/workers/receipt-scanner/dev/assistant-bridge.mjs &
 //   pnpm assistant:eval                       # every case
-//   EVAL_ONLY=budget,grab pnpm assistant:eval # some cases
+//   EVAL_ONLY=budget,grab pnpm assistant:eval # some cases (an id ending in * is a prefix: page-*)
 //
 // Env: EVAL_ONLY (ids), EVAL_PROMPT_FILE (a system prompt to try instead of
 // the Worker's), EVAL_EFFORT (low|medium|high), EVAL_CONCURRENCY (default 3),
 // EVAL_OUT (folder, default .github/pr-assets/ai-assistant/eval/<time>),
-// EVAL_TODAY (default 2026-12-07), ASSISTANT_BRIDGE (default http://127.0.0.1:8790).
+// EVAL_TODAY (default 2026-12-07), ASSISTANT_BRIDGE (default http://127.0.0.1:8790),
+// EVAL_DATA (a module exporting evalData(today) => { data, userName }, and
+// optionally evalCases(today, bank), to ask the questions about other data,
+// such as a local copy of your own; keep such a module and its data out of git).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -18,9 +21,10 @@ import { AssistantConversation } from '../../features/assistant/agent/loop';
 import type { StepTransport } from '../../features/assistant/agent/protocol';
 import { demoAssistantData } from '../../features/assistant/dev/demoAssistantData';
 import { buildContextBlock } from '../../features/assistant/engine/context';
-import type { Dataset } from '../../features/assistant/engine/types';
+import type { AssistantData, Dataset } from '../../features/assistant/engine/types';
 import { EVAL_CASES, type EvalCase } from './cases';
 import { type Check, gradeTurn, type StepUsage, type TurnRecord } from './grade';
+import { pageCases } from './pages';
 import { writeReport } from './report';
 
 const WORKER_SRC = '../../../cloudflare/workers/receipt-scanner/src';
@@ -33,6 +37,10 @@ const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY ?? 3);
 const SYSTEM: string = process.env.EVAL_PROMPT_FILE
   ? readFileSync(process.env.EVAL_PROMPT_FILE, 'utf8')
   : ASSISTANT_SYSTEM_PROMPT;
+const CUSTOM: {
+  evalData: (today: string) => { data: AssistantData; userName: string | null };
+  evalCases?: (today: string, bank: EvalCase[]) => EvalCase[];
+} | null = process.env.EVAL_DATA ? require(resolve(process.env.EVAL_DATA)) : null;
 const ONLY = process.env.EVAL_ONLY?.split(',').map((id: string) => id.trim());
 const REPO = resolve(__dirname, '../../../..');
 const OUT =
@@ -85,12 +93,16 @@ function bridgeTransport(usage: StepUsage[]): StepTransport {
 }
 
 async function runCase(testCase: EvalCase): Promise<CaseResult> {
-  const { data, demo } = demoAssistantData(testCase.profile, TODAY);
+  const { data, userName } = CUSTOM
+    ? CUSTOM.evalData(TODAY)
+    : (({ data: d, demo }) => ({ data: d, userName: demo.userName }))(
+        demoAssistantData(testCase.profile, TODAY),
+      );
   const usage: StepUsage[] = [];
   const conversation = new AssistantConversation(bridgeTransport(usage), () => data);
   const context = buildContextBlock(data, {
     language: testCase.language ?? 'English',
-    userName: demo.userName,
+    userName,
     screen: testCase.screen,
   });
   const turns: CaseResult['turns'] = [];
@@ -127,6 +139,7 @@ async function runCase(testCase: EvalCase): Promise<CaseResult> {
       conversation.datasets,
       index === testCase.turns.length - 1,
       data.hourlyRateForDate(TODAY),
+      context,
     );
     turns.push({ ...record, checks });
     const failed = checks.filter((check) => !check.ok).map((check) => check.name);
@@ -140,7 +153,16 @@ async function runCase(testCase: EvalCase): Promise<CaseResult> {
 test(
   'assistant eval',
   async () => {
-    const cases = EVAL_CASES.filter((testCase) => !ONLY || ONLY.includes(testCase.id));
+    // The question bank, then every page's suggested questions.
+    const all = CUSTOM?.evalCases
+      ? CUSTOM.evalCases(TODAY, EVAL_CASES)
+      : [...EVAL_CASES, ...pageCases(TODAY)];
+    const picked = (id: string) =>
+      !ONLY ||
+      ONLY.some((want: string) =>
+        want.endsWith('*') ? id.startsWith(want.slice(0, -1)) : want === id,
+      );
+    const cases = all.filter((testCase) => picked(testCase.id));
     const results: CaseResult[] = new Array(cases.length);
     let next = 0;
     await Promise.all(

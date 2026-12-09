@@ -14,6 +14,9 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { goalsPage } from '~/features/assistant/lib/pageQuestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
+import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { GoalCard } from '~/features/goals/components/GoalCard';
 import { useGoals } from '~/features/goals/useGoals';
 import { useProGate } from '~/hooks/useProGate';
@@ -119,6 +122,27 @@ export function GoalsScreen({ hideBalances, onOpenGoal, onOpenGoalEditor }: Goal
     () => active.filter((goal) => goal.progress.pace === 'achieved').length,
     [active],
   );
+
+  // What the page shows, for the floating Assistant button's questions.
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (!isAssistantAvailable()) return null;
+    const money = (amount: number, currency: string) =>
+      formatAmount(amount, settings, {
+        showSign: false,
+        trueHourlyRate: 0,
+        currencyCode: currency,
+      });
+    return goalsPage(
+      active.map((goal) => ({
+        name: goal.account.name,
+        progress: `${money(goal.progress.saved, goal.account.currency)} of ${money(goal.progress.target, goal.account.currency)}`,
+        targetDate: goal.account.goalTargetDate ?? null,
+        pace: goal.progress.pace,
+      })),
+      hideBalances ? undefined : formatAmount(totalSaved, settings, { showSign: false }),
+    );
+  }, [active, hideBalances, settings, totalSaved]);
+  useAssistantPage('goals', assistantPage);
 
   // iPad and the open Duo: goals in two columns, under the wide tab header.
   const wideColumns = useWideTabColumns();

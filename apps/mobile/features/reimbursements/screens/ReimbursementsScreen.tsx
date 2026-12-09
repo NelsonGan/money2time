@@ -13,6 +13,8 @@ import {
 } from '~/components/ui';
 import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { reimbursementsPage } from '~/features/assistant/lib/pageQuestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import {
   bucketReimbursements,
   pendingReimbursementTotal,
@@ -76,6 +78,18 @@ export function ReimbursementsScreen({ onBack, onOpenSettings }: ReimbursementsS
     [pending, settings.currencyCode],
   );
   const [isExporting, setIsExporting] = useState(false);
+
+  const assistantPage = useMemo<AssistantPage>(
+    () =>
+      reimbursementsPage(
+        pending.length,
+        pendingTotal != null
+          ? formatCurrency(pendingTotal, currencySymbolForCode(settings.currencyCode))
+          : undefined,
+      ),
+    [pending.length, pendingTotal, settings.currencyCode],
+  );
+  useAssistantPage('reimbursements', assistantPage);
 
   const handleExport = useCallback(async () => {
     if (isExporting || pending.length === 0) return;

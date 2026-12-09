@@ -100,7 +100,8 @@ const SPLIT = {
 const SPLIT_NOTE =
   ' split_by with a time group_by gives each bucket\'s amount per group (the biggest groups, the rest as "Other").';
 
-export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
+/** Toolset 3's tools, kept byte-identical for the apps built with them. */
+const TOOLS_V3: AssistantToolDefinition[] = [
   {
     name: 'summarize',
     description:
@@ -256,6 +257,106 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   },
 ];
 
+// Toolset 4: what the Accounts, Instalments, Reimbursements, Receipts and
+// Balances pages show. Credit cards carry their statement, loans their payoff,
+// goals their pace; a running period compares like for like; album lines are
+// marked; expenses can be filtered by reimbursement or receipt; and a new tool
+// reads who owes whom.
+const PAYBACK_FILTERS = {
+  reimbursement: {
+    type: 'string',
+    enum: ['pending', 'paid'],
+    description:
+      'Only expenses marked to be reimbursed (paid back by an employer, insurer…): still waiting (pending) or paid back. Without from/to it covers all history.',
+  },
+  receipt: {
+    type: 'boolean',
+    description: 'true: only entries with a receipt photo or PDF attached; false: only those without.',
+  },
+};
+const ALBUM_ROWS =
+  ' In a category breakdown an album\'s entries (a trip, an event) are one row of their own marked album, the way Insights shows them, not inside their categories.';
+const SEARCH_SPREAD =
+  ' A word search whose matches span several categories also gives search_categories, its total per category ("grab" finds rides and GrabFood).';
+
+/** A tool with its description and inputs changed for toolset 4. */
+function v4(name: string, description: string, extraInputs: Record<string, unknown> = {}): AssistantToolDefinition {
+  const tool = TOOLS_V3.find((item) => item.name === name);
+  if (!tool) throw new Error(name);
+  const properties = { ...(tool.input_schema.properties as Record<string, unknown>), ...extraInputs };
+  return { ...tool, description, input_schema: { ...tool.input_schema, properties } };
+}
+
+const describe = (name: string) => TOOLS_V3.find((tool) => tool.name === name)?.description ?? '';
+
+export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
+  v4(
+    'summarize',
+    describe('summarize') +
+      ' A series\' average leaves out the period still running and those before the first entry (then average_from says where it starts); highest names its three biggest buckets.' +
+      ALBUM_ROWS +
+      SEARCH_SPREAD,
+    PAYBACK_FILTERS,
+  ),
+  v4(
+    'compare',
+    'Compares spending or income between two date ranges, overall and per group, sorted by the biggest change. When the period is still running and the baseline is as long (last month, last year), the baseline counts only up to the same day, in its total and every group, so the comparison is like for like; baseline_full_total is the whole baseline. Defaults: this month vs last month, grouped by category.' +
+      ALBUM_ROWS,
+  ),
+  v4(
+    'list_transactions',
+    'Individual entries (date, title, category, account, amount, hours; a transfer\'s account is where it left and to where it went; the album it is in, its instalment number as 3/12 with plan_total, the price of the whole plan, and whether it is a pending or paid reimbursement) matching filters, for "what did I buy", "biggest purchases", "last time I…", reimbursement claims and receipts. Also gives how many matched (matched) and their total, and what the rows shown add up to (shown_total); entries all paid in one foreign currency also give original_total in it; with type all, separate spending, income and transfer totals and the type of each entry. Default range: the current month, or all history when searching by words, categories, accounts or reimbursement with no dates.' +
+      SEARCH_SPREAD,
+    PAYBACK_FILTERS,
+  ),
+  v4(
+    'get_budgets',
+    describe('get_budgets').replace(
+      '("not budgeted"; in spent only when counts_unbudgeted)',
+      '(line says whether it is counted in spent and left)',
+    ) +
+      ' While it runs, each line has a pace: fast when its share used is ahead of the share of the period gone (it will go over at this rate), else ok. lines_budget and lines_spent add up the category lines alone.',
+  ),
+  v4(
+    'get_accounts',
+    "Accounts with their current balances, and net worth (assets minus what is owed). Balances of credit cards and loans are what is owed. Each account gives the user's group for it (group: Investments, Retirement…, which says what the money is for) and in_net_worth false when left out of net worth (not_in_net_worth lists them: their balances are in no total). Credit cards also give their statement: the statement period running now (cycle_from to cycle_to), what the last statement billed that is still unpaid (statement_unpaid), what was charged since (unbilled, on the next bill; unbilled_transfers is the part moved to other accounts, such as wallet top-ups, and unbilled_spending the rest) and the bill's due_date with days_to_due (with that bill unpaid, next_bill_due is when the running statement falls due). Loans: monthly payment, next_due, paid_so_far (every instalment since it started, also those from before the user tracked them in the app), left_to_pay, payments_made, payments_left, total_repayable (paid_so_far + left_to_pay, interest included) and payoff_date. Savings goals: target, saved, left, progress, target_date, pace, per_month_needed to reach it in time, auto-save per month and recent_per_month (what went in over the last 90 days, per month).",
+  ),
+  v4(
+    'get_recurring',
+    'Recurring entries: subscriptions and bills (type expense), regular income, instalment plans and loan repayments, each with amount, how often, next date, category and cost per month and year, plus the totals. Instalment plans also give payments, paid, payments_left, left_to_pay and the date they end. Every expense rule counts as a subscription or bill whatever its category, so filter by category only when one is named; per_month_by_category gives the monthly total of each category (count, hours), per_month_hours the hours of work the bills cost a month. For "what is due soon": within_days lists each charge in the next N days by date with in_days (0 today, 1 tomorrow), and due_total (card bills are in get_accounts).',
+    {
+      within_days: {
+        type: 'integer',
+        description: 'Only what falls due from today through the next N days (1-92), one row per charge, by date.',
+      },
+    },
+  ),
+  v4(
+    'net_worth_history',
+    describe('net_worth_history') +
+      " Also the peak and low months, the biggest monthly rise and fall, and change_this_year since the end of last year (last_year_end). It counts up to today, and loans as Insights' asset history does, so the latest month can differ from get_accounts' net worth (the Accounts page): after_today is what entries dated after today will still change, which the Accounts page already counts (its net worth is end + after_today). Give a net worth and its change from the same tool. With accounts, the balance history of just those (what is owed is below zero); not_in_net_worth names the ones the net worth leaves out, which never drive it.",
+    {
+      accounts: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Only these accounts, by their names in the context: how their balance changed.',
+      },
+    },
+  ),
+  v4('get_albums', describe('get_albums')),
+  {
+    name: 'get_shared_balances',
+    description:
+      'Bills split with friends (the Balances page, outside shared groups): per person what they still owe the user (owes_you), what the user owes them (you_owe), the net (positive: they owe the user) and their unpaid bills since a date; plus the totals owed to the user and owed by the user. For "who owes me", "what do I owe". Shared groups keep their own balances (get_albums).',
+    input_schema: {
+      type: 'object',
+      properties: {
+        include_settled: { type: 'boolean', description: 'Also people with nothing left to settle. Default false.' },
+      },
+    },
+  },
+];
+
 export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
 
 /**
@@ -265,8 +366,11 @@ export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
  * too, see prompt.ts). Toolset 1: the read-only tools above, without split_by.
  * Toolset 2: summarize's split_by, and the charts that draw it.
  * Toolset 3: get_albums, and the albums filter.
+ * Toolset 4: statements, payoffs and goal pace in get_accounts, instalment
+ * progress, like-for-like compare, the reimbursement and receipt filters, and
+ * get_shared_balances.
  */
-export const ASSISTANT_TOOLSET = 3;
+export const ASSISTANT_TOOLSET = 4;
 
 /** A tool without some of its inputs, the definition an older app was built with. */
 function withoutInputs(tool: AssistantToolDefinition, keys: string[]): AssistantToolDefinition {
@@ -277,7 +381,7 @@ function withoutInputs(tool: AssistantToolDefinition, keys: string[]): Assistant
 }
 
 /** The tools as toolset 2 apps know them: no albums. */
-const TOOLS_V2: AssistantToolDefinition[] = ASSISTANT_TOOLS.filter(
+const TOOLS_V2: AssistantToolDefinition[] = TOOLS_V3.filter(
   (tool) => tool.name !== 'get_albums',
 ).map((tool) => withoutInputs(tool, Object.keys(ALBUM_FILTER)));
 
@@ -297,5 +401,5 @@ export function toolsetOf(toolset: number): number {
 export function toolsFor(toolset: number, capabilities: string[]): AssistantToolDefinition[] {
   if (!capabilities.includes('read')) return [];
   const version = toolsetOf(toolset);
-  return version === 1 ? TOOLS_V1 : version === 2 ? TOOLS_V2 : ASSISTANT_TOOLS;
+  return version === 1 ? TOOLS_V1 : version === 2 ? TOOLS_V2 : version === 3 ? TOOLS_V3 : ASSISTANT_TOOLS;
 }
