@@ -165,6 +165,65 @@ export const EVAL_CASES: EvalCase[] = [
   { id: 'tips', profile: MY, turns: ['Where can I cut back to save RM500 a month?'] },
   { id: 'cancel-subs', profile: MY, turns: ['Which subscriptions should I cancel?'] },
 
+  // Cards, cycles, loans, goals and paybacks (toolset 4)
+  {
+    id: 'card-bill',
+    profile: MY,
+    turns: ['How much do I need to pay for my CIMB card, and by when?'],
+    expect: { tools: ['get_accounts'] },
+  },
+  {
+    id: 'card-cycle',
+    profile: MY,
+    turns: ['How much have I spent on my credit card this statement?'],
+    // get_accounts' unbilled is the statement's spending, per card.
+    expect: { tools: ['summarize', 'list_transactions', 'get_accounts'] },
+  },
+  { id: 'this-week', profile: MY, turns: ['How much have I spent this week?'] },
+  {
+    id: 'loan-payoff',
+    profile: MY,
+    turns: ['When will my car loan be paid off?'],
+    expect: { tools: ['get_accounts'] },
+  },
+  {
+    id: 'goals-pace',
+    profile: MY,
+    turns: ['Am I saving enough for my goals?'],
+    expect: { tools: ['get_accounts'] },
+  },
+  {
+    id: 'reimb-pending',
+    profile: MY,
+    turns: ['How much am I still waiting to be reimbursed?'],
+    expect: { tools: ['list_transactions'] },
+  },
+  {
+    id: 'who-owes',
+    profile: MY,
+    turns: ['Who owes me money?'],
+    expect: { tools: ['get_shared_balances'] },
+  },
+  {
+    id: 'no-receipt',
+    profile: MY,
+    turns: ['Which big purchases in the last 3 months have no receipt?'],
+    expect: { tools: ['list_transactions'] },
+  },
+  {
+    id: 'instalments-left',
+    profile: MY,
+    turns: ['How much is left on my instalment plans?'],
+    expect: { tools: ['get_recurring'] },
+  },
+  {
+    id: 'next-month-bills',
+    profile: MY,
+    turns: ['What bills are coming up in the next two weeks?'],
+  },
+  { id: 'sg-last-month', profile: 'singapore', turns: ['How much did I spend last month?'] },
+  { id: 'sg-cycle-dates', profile: 'singapore', turns: ['When does my month start and end?'] },
+
   // Refusals and redirects
   {
     id: 'write-request',

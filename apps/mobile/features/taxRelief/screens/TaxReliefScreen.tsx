@@ -29,6 +29,8 @@ import { useSettingsBottomNavInset } from '~/components/ui/settings';
 import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { flagEmojiForCountry } from '~/features/albums/lib/flagEmoji';
+import { taxReliefPage } from '~/features/assistant/lib/pageQuestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -44,6 +46,7 @@ import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileVi
 import { groupTitle, lineTitle, profileLabel, sectionNote } from '../lib/copy';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
 import { OVERVIEW_SECTIONS, overviewEntries, type TaxOverviewEntry } from '../lib/overview';
+import { isReliefLine } from '../lib/rules';
 import { useSelectedTaxProfile } from '../lib/selectedProfile';
 
 /** The header buttons sit 8pt apart: sideways slop stays under half that so their taps never overlap. */
@@ -72,6 +75,35 @@ export function TaxReliefScreen({ onBack }: TaxReliefScreenProps) {
   const { checkLimit } = useProGate();
   const [profile, selectProfile] = useSelectedTaxProfile(taxProfiles);
   const view = useTaxProfileView(profile?.id);
+  const isPro = useIsPro();
+  // No tool reads tax relief: the page's own figures go to the Assistant.
+  const assistantPage = useMemo<AssistantPage | null>(() => {
+    if (!view) return null;
+    const { estimate, rules } = view;
+    const money = (amount: number) => formatTaxMoney(amount, rules.currency);
+    const whole = (amount: number) => formatTaxMoney(amount, rules.currency, true);
+    const estimateLine =
+      isPro && estimate.hasIncome
+        ? estimate.balance < 0
+          ? `Estimated refund ${whole(-estimate.balance)}`
+          : `Estimated tax still to pay ${whole(estimate.balance)}`
+        : undefined;
+    return taxReliefPage({
+      profile: profileLabel(view.profile),
+      country: view.profile.country,
+      money,
+      totalRelief: whole(estimate.reliefs),
+      estimate: estimateLine,
+      lines: estimate.lines
+        .filter((result) => isReliefLine(result.line))
+        .map((result) => ({
+          title: lineTitle(result.line),
+          claimed: result.claimed,
+          limit: result.limit,
+        })),
+    });
+  }, [view, isPro]);
+  useAssistantPage('taxRelief', assistantPage);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 

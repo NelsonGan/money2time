@@ -24,6 +24,8 @@ import { AddIconButton, Text } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
 import { ASSISTANT_FAB_ROW_GAP } from '~/features/assistant/lib/fabInset';
+import { albumsPage } from '~/features/assistant/lib/pageQuestions';
+import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useProGate } from '~/hooks/useProGate';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -33,6 +35,7 @@ import { consumePendingAlbumsTab, subscribeAlbumsTabRequest } from '~/services/a
 import { triggerHaptic } from '~/services/haptics';
 import type { Album } from '~/types';
 import { cn } from '~/utils';
+import { formatAmount } from '~/utils/formatters';
 
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumMapPanel } from '../components/AlbumMapPanel';
@@ -62,7 +65,8 @@ export function AlbumsScreen({
   onOpenCreateGroup,
   onOpenAlbumDetail,
 }: AlbumsScreenProps) {
-  const { albums, activeAlbumId, setActiveAlbum, reorderAlbums } = useApp();
+  const { albums, activeAlbumId, setActiveAlbum, reorderAlbums, getAlbumStats, settings } =
+    useApp();
   // Album totals are read through the identity-stable `getAlbumStats`; the
   // transaction list is what tells the cards and pins to re-read them.
   const { transactions: statsVersion } = useTransactions();
@@ -136,6 +140,25 @@ export function AlbumsScreen({
     () => current.find((album) => album.id === activeAlbumId) ?? null,
     [activeAlbumId, current],
   );
+
+  // The tab on screen and what each of its albums cost, biggest first (the Map
+  // tab is about the albums too).
+  const assistantPage = useMemo<AssistantPage>(() => {
+    const kind = tab === 'groups' ? 'groups' : 'albums';
+    const totals = lists[kind].current
+      .map((album) => ({ album, total: getAlbumStats(album.id).totalSpent }))
+      .sort((a, b) => b.total - a.total);
+    return albumsPage(
+      kind,
+      totals.map(({ album, total }) => ({
+        name: album.name,
+        total: formatAmount(total, settings, { showSign: false }),
+      })),
+    );
+    // statsVersion: the album totals change with the entries.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, lists, getAlbumStats, settings, statsVersion]);
+  useAssistantPage('albums', assistantPage);
 
   // A drag reorders one tab's albums among the places they hold in the one
   // order both tabs share.

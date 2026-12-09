@@ -171,19 +171,23 @@ export function tabPage(tab: string): AssistantPage | null {
   const labelKey = TAB_LABEL_KEYS[tab];
   if (!labelKey) return null;
   const s = (key: string) => String(I18n.t(`assistant.${key}`));
+  // Each page registers its own questions from what it shows (pageQuestions.ts);
+  // these are for the moment before it has, about the same things.
   const questions: Record<string, string[]> = {
     calendar: [s('suggest.month_total'), s('suggest.biggest'), s('suggest.compare')],
-    accounts: [s('context.net_worth_change'), s('context.owe'), s('context.goals')],
+    accounts: [s('context.net_worth_change'), s('context.cards_due'), s('context.goals')],
     insights: [s('suggest.where_last_month'), s('context.spending_trend'), s('suggest.compare')],
-    albums: [s('context.albums_most'), s('suggest.biggest')],
-    goals: [s('context.goals'), s('context.net_worth_change')],
-    recurring: [s('context.recurring_total'), s('context.recurring_hours')],
-    instalments: [s('context.owe'), s('suggest.month_total')],
-    reimbursements: [s('suggest.biggest'), s('suggest.month_total')],
-    receipts: [s('suggest.biggest'), s('suggest.month_total')],
-    settleUp: [s('suggest.biggest'), s('suggest.month_total')],
-    taxRelief: [s('suggest.biggest'), s('suggest.month_total')],
-    settings: [s('suggest.month_total'), s('suggest.biggest'), s('suggest.compare')],
+    albums: [s('context.albums_most')],
+    goals: [s('context.goals'), s('context.goals_monthly')],
+    recurring: [s('context.recurring_next'), s('context.recurring_total')],
+    instalments: [s('context.instalments_left'), s('context.instalments_end')],
+    reimbursements: [s('context.reimb_pending'), s('context.reimb_oldest')],
+    receipts: [s('context.receipts_missing'), s('context.receipts_total')],
+    settleUp: [s('context.who_owes'), s('context.owed_longest')],
+    // Before a tax profile there are no reliefs to read, only the spending
+    // they usually cover; a profile's page brings its own questions.
+    taxRelief: [s('context.tax_spending')],
+    settings: [s('context.month_review'), s('context.save_more'), s('suggest.compare')],
   };
   return {
     context: {
@@ -204,10 +208,11 @@ export function accountPage(
   account: { name: string; type: string },
   period: string,
   balance?: string,
+  /** Whether anything was ever paid from it: an investment or pension account only moves money. */
+  spends = true,
 ): AssistantPage {
   const t = (key: string) =>
     String(I18n.t(`assistant.context.${key}`, { account: account.name, period }));
-  const owes = account.type === 'credit' || account.type === 'loan';
   const kind =
     account.type === 'credit'
       ? 'credit card'
@@ -216,6 +221,16 @@ export function accountPage(
         : account.type === 'goal'
           ? 'savings goal'
           : 'account';
+  const questions =
+    account.type === 'credit'
+      ? [t('card_bill'), t('card_cycle'), t('card_biggest')]
+      : account.type === 'loan'
+        ? [t('loan_payoff'), t('loan_left')]
+        : account.type === 'goal'
+          ? [t('goal_on_track'), t('account_balance')]
+          : spends
+            ? [t('account_spent'), t('account_balance'), t('account_biggest')]
+            : [t('account_balance'), t('account_moves')];
   return {
     context: {
       source: 'account',
@@ -225,8 +240,6 @@ export function accountPage(
       period,
       detail: balance,
     },
-    questions: owes
-      ? [t('account_owe'), t('account_spent'), t('account_biggest')]
-      : [t('account_spent'), t('account_balance'), t('account_biggest')],
+    questions,
   };
 }

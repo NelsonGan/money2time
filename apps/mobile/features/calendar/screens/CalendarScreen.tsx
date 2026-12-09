@@ -1156,7 +1156,11 @@ export function CalendarScreen({
       questions:
         visibleMonthKey === currentMonthKey
           ? [t('suggest.month_total'), t('suggest.biggest'), t('suggest.compare')]
-          : [t('context.what_changed', { period }), t('context.biggest_period', { period })],
+          : [
+              t('context.what_changed', { period }),
+              t('context.busiest_days', { period }),
+              t('context.biggest_period', { period }),
+            ],
     };
   }, [activeLocale, currentMonthKey, visibleMonthKey]);
   useAssistantPage('calendar', assistantPage);

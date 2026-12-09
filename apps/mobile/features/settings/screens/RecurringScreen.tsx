@@ -535,6 +535,7 @@ export function RecurringScreen({
             questions:
               rows.length > 0
                 ? [
+                    String(I18n.t('assistant.context.recurring_next')),
                     String(I18n.t('assistant.context.recurring_hours')),
                     String(I18n.t('assistant.context.recurring_total')),
                   ]

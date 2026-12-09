@@ -74,7 +74,9 @@ export function demoAssistantData(
     today,
     currency: demo.currency,
     currencySymbol: demo.currencySymbol,
-    monthCycle: demo.firstDayOfMonth,
+    monthCycle: demo.monthOverrides
+      ? { defaultDay: demo.firstDayOfMonth, overrides: demo.monthOverrides }
+      : demo.firstDayOfMonth,
     weekStartsOn: demo.weekStartsOn,
     reimbursementsCountAsExpense: true,
     transactions: demo.transactions,

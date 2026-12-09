@@ -914,11 +914,42 @@ carries placeholders).
 - **Toolsets:** the app sends `toolset` and `capabilities` (`["read"]` today).
   `toolsFor()` offers only the tools the app can run, and
   `assistantSystemPrompt()` lists only the charts it draws, so an older app
-  never gets a chart it would drop. Toolset 1 (prompt v4) is the first
-  release; toolset 2 (prompt v5) adds `summarize`'s `split_by` (a time series
-  split by category, account…) and the `stacked` chart. Each toolset's prompt
-  is a fixed string with its own cache entry. Write tools will need a new
+  never gets a chart it would drop. Toolset 1 (prompt v5) is the first
+  release; toolset 2 (prompt v6) adds `summarize`'s `split_by` (a time series
+  split by category, account…) and the `stacked` chart; toolset 3 (prompt v7)
+  adds albums (`get_albums`, the `albums` filter). Toolset 4 (prompt v8)
+  reads what the Accounts, Instalments, Reimbursements and Balances pages show:
+  `get_accounts` gives each card's statement period, unpaid bill, due date and
+  what moved to other accounts (top-ups, not spending), each loan's paid so
+  far, left to pay and payoff date, each goal's pace, and each account's group
+  and whether net worth counts it (both it and `net_worth_history` name the
+  accounts left out); `compare` stops a running period's baseline
+  at the same day; `get_recurring` lists what falls due in the next N days and
+  each category's monthly total in money and hours; `net_worth_history`
+  follows one account, ends today and says what entries dated later will
+  still change (the Accounts page counts them already); a search says which
+  categories its matches fall in; `list_transactions` filters by
+  reimbursement and receipt and adds up the rows it shows; and
+  `get_shared_balances` says who owes whom. Each
+  toolset's prompt is a fixed string with its own cache entry, and an older
+  toolset's tools and prompt never change. Write tools will need a new
   capability and come back as proposals the user confirms on the phone.
+- **Context:** the first message carries a short context block
+  (`engine/context.ts`): today, the ranges "this month", "last month" and
+  "this week" stand for (a pay cycle's own dates when the user moved the
+  month start, and any month moved by hand), each account with what a question
+  about it needs (a card's statement day, current statement period and due
+  date, a loan's payment, a goal's target, its group and whether net worth
+  counts it), the categories, albums, budgets, regular income, what is
+  waiting to be paid back, and where the data starts and ends (entries dated
+  after today are planned, not spent).
+- **Page questions:** each main page tells the floating button what it shows
+  (`useAssistantPage`, builders in `lib/pageQuestions.ts` and
+  `lib/suggestions.ts`): a line for the model with the page's own figures
+  (Tax Relief's claims and room left, since no tool reads them) and up to
+  three questions its data answers: none about goals, plans or feelings the
+  user has not set up, and a trip album's line asks what the trip went on. A
+  page that says nothing gets its tab's general questions.
 - **Charts:** the app draws them like Insights does. Line charts are Insights'
   own trend chart. Line and column charts show a tooltip for the point under a
   tap or a sideways drag, with a haptic tick (the chat stops scrolling only
@@ -971,8 +1002,15 @@ each step through `claude -p --model claude-haiku-5-5` (no API tokens): start
 it (`node dev/assistant-bridge.mjs`, port 8790), then `wrangler dev --var
 ASSISTANT_DEV_BRIDGE:http://127.0.0.1:8790` and point the app's
 `EXPO_PUBLIC_MONEY2TIME_WORKERS_RECEIPT_SCANNER` at it. `pnpm assistant:eval`
-in `apps/mobile` runs 55 graded questions on seeded data through the same
-bridge and writes a report.
+in `apps/mobile` runs the question bank (`scripts/assistant-eval/cases.ts`)
+and every page's suggested questions, asked as the app asks them
+(`pages.ts`), on seeded data through the same bridge and writes a report;
+`node scripts/assistant-eval/judge.mjs <run folder>` then has Sonnet, also
+through `claude -p`, grade each answer's figures against the tool results and
+say what the assistant lacked. `EVAL_DATA=<module>` asks the same questions
+about other data: a module exporting `evalData(today)` (the `AssistantData`)
+and, optionally, `evalCases(today, bank)`, such as a loader of your own synced
+rows. Keep that module, its data and its runs out of the repo.
 
 #### Storage (D1)
 

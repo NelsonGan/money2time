@@ -15,7 +15,7 @@ import { ASSISTANT_TOOLSET, toolsetOf } from './tools';
  * Prompt version per toolset. Toolset 1's chart list is frozen; its version
  * moved only when the shared text did (5: no follow-up questions).
  */
-const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6, 3: 7 };
+const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6, 3: 7, 4: 8 };
 
 const INTRO = `You are the money assistant inside Money2Time, the user's expense tracker. You answer questions about the user's own money with the tools, which read the data on their phone. Money2Time also shows what things cost in hours of the user's work.
 
@@ -83,6 +83,29 @@ const CHARTS_V3 = CHARTS_V2.replace(
   '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums);',
 );
 
+// Toolset 4: the context gives the month and week dates (a pay cycle's
+// months too) and each card's statement period; compare is like for like on
+// its own; accounts carry statements, payoffs and goal pace.
+const DATES_V3 =
+  '- Work out dates from "Today" in the context: "this month" is the current month shown there, "last month" the one before, "this year" from January 1. Tools take YYYY-MM for a whole month. "Compared to last year" compares this year so far with the same part of last year, not one month with the same month. A trend with no period named covers enough points to see it: by week the last 8 weeks, by month the last 12 months.';
+const RUNNING_V3 =
+  '- For a period still running, say "so far" and compare like for like with baseline_same_point_total.';
+const INTRO_V4 = INTRO_V3.replace(
+  DATES_V3,
+  '- Take dates from the context: "this month", "last month" and "this week" are the ranges it gives (months may follow the user\'s pay cycle), "this year" starts January 1. Tools take YYYY-MM for a whole month. "Compared to last year" compares this year so far with the same part of last year. A trend with no period named covers enough points to see it: by week the last 8 weeks, by month the last 12 months. When the question names no period, say which one your figure covers.',
+)
+  .replace(
+    RUNNING_V3,
+    '- For a period still running, say "so far". compare then stops the baseline at the same day: give both totals and their days ("RM3,718 for 1–7 Dec against RM3,212 for 1–7 Nov"); baseline_full_total is the whole baseline. A month just begun has little income yet: leave it out of rates and averages over months, or say how it skews them. "The last N months" is N months ending with this one. Take a series\' peak and low from the result, not by eye.\n- Cards, loans and goals: get_accounts gives where each stands (a card\'s bill is statement_unpaid, due on due_date; unbilled is the next bill so far, still open until cycle_to, and the bill to pay when nothing is unpaid; a loan\'s paid_so_far, left_to_pay and payoff_date; a goal\'s pace). "This statement" on a card is its statement period in the context.\n- A budget: a line marked fast is spending faster than time passes and will go over at this rate; for the whole budget, weigh used against time_used. Spending with no line (rent, say) is in spent and left when its row says counted; it is not a line running fast.\n- "Biggest purchases" and "where can I cut back" are about choices: leave out fixed bills (rent, loan, utilities) with exclude_categories, and say so. "Biggest expenses" counts everything; name the top few in a bullet. The payments of one instalment plan (3/12, 4/12) are one purchase of plan_total.\n- "Can I afford it": weigh it against cash left after the bills due before then (card bill, within_days) and what a usual month leaves over, not balances alone; savings goals and accounts grouped as investments or retirement, or left out of net worth, are not spending money.',
+  );
+const CHARTS_V4 = CHARTS_V3.replace(
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums);',
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums; get_shared_balances);',
+).replace(
+  'Use one to three charts and never show the same data twice. Do not draw a chart of a single number; use stats.',
+  'Every answer built on tool results has one to three charts, never the same data twice. For one to three key figures (a bill and what was spent since, a total and its change) use stats, not a chart of a single number.',
+);
+
 const OUTRO = `Write money like the app: the currency symbol and the number, with no decimals at 100 and above (RM4,812, RM12.50). When the result has hours and it makes the cost clearer, add the hours of work once in the answer ("about 31 hours of work"), not in every bullet.
 
 # Limits
@@ -97,7 +120,8 @@ export function assistantSystemPrompt(toolset: number): string {
   const version = toolsetOf(toolset);
   if (version === 1) return `${INTRO}\n${CHARTS_V1}${OUTRO}`;
   if (version === 2) return `${INTRO}\n${CHARTS_V2}${OUTRO}`;
-  return `${INTRO_V3}\n${CHARTS_V3}${OUTRO}`;
+  if (version === 3) return `${INTRO_V3}\n${CHARTS_V3}${OUTRO}`;
+  return `${INTRO_V4}\n${CHARTS_V4}${OUTRO}`;
 }
 
 export function assistantPromptVersion(toolset: number): number {

@@ -22,6 +22,8 @@ export interface DemoDataset {
   currencySymbol: string;
   /** First day of the financial month. */
   firstDayOfMonth: number;
+  /** Months the user started on another day (Settings › Month cycle): YYYY-MM -> day. */
+  monthOverrides?: Record<string, number>;
   weekStartsOn: 0 | 1;
   /** Hourly value in the reporting currency, 0 = no wage set. */
   hourlyRate: number;
@@ -433,6 +435,10 @@ function malaysia(today: string): DemoDataset {
     loanMonthlyPayment: 620,
     loanOriginalPrincipal: 52000,
     loanInterestModel: 'flat',
+    loanPaymentDay: 5,
+    loanInterestRate: 3.2,
+    loanTermMonths: 108,
+    loanStartDate: '2022-06-05',
   } as Partial<Account> & Pick<Account, 'name' | 'type'>);
 
   const start = monthsBack(today, 24);
@@ -821,6 +827,8 @@ function malaysia(today: string): DemoDataset {
     });
   }
 
+  // Before the card is paid off, so its bills include them.
+  paybacks(b, today, card, maybank);
   settleCard(b, card, maybank, 8, today);
   reloadWallet(b, tng, maybank, today);
 
@@ -965,6 +973,168 @@ function malaysia(today: string): DemoDataset {
     groups: b.groups,
     rates: b.rates,
   };
+}
+
+/** `days` before `today`, as a day key. */
+function daysAgo(today: string, days: number): string {
+  return dayKey(new Date(parseDay(today).getTime() - days * 86_400_000));
+}
+
+/**
+ * What the Reimbursements, Balances, Receipts and Instalments pages show:
+ * work expenses waiting to be paid back (and one paid), bills split with
+ * friends, receipts on the bigger purchases and a 0% instalment plan. Added
+ * after every random entry so those keep their amounts.
+ */
+function paybacks(b: Builder, today: string, card: Account, bank: Account) {
+  const claim = (amount: number, ago: number, category: string, note: string, paidAgo?: number) => {
+    const tx = b.add({
+      type: 'expense',
+      amount,
+      date: daysAgo(today, ago),
+      account: card,
+      category,
+      note,
+    });
+    tx.reimbursable = true;
+    tx.reimbursedAt = paidAgo === undefined ? null : `${daysAgo(today, paidAgo)}T10:00:00.000Z`;
+    tx.receiptUri = `receipts/${tx.id}.jpg`;
+    return tx;
+  };
+  claim(186.4, 9, 'Food/Eating Out', 'Client lunch – Nobu KL');
+  claim(42.3, 4, 'Transport/Grab', 'Grab to client office');
+  claim(450, 52, 'Travel', 'Fintech conference pass', 30);
+
+  const split = (tx: TransactionWithRelations, people: [string, number, boolean][]) => {
+    const own = tx.amount - people.reduce((sum, [, amount]) => sum + amount, 0);
+    const row = (
+      personName: string | null,
+      amount: number,
+      isSelf: boolean,
+      paid: boolean,
+      order: number,
+    ) => ({
+      id: b.id('split'),
+      transactionId: tx.id,
+      personName,
+      amount,
+      isSelf,
+      paybackAccountId: null,
+      paidAt: paid ? `${tx.date.slice(0, 10)}T20:00:00.000Z` : null,
+      paidTransactionId: null,
+      partOfSplitId: null,
+      isPayer: false,
+      shareAmount: null,
+      memberId: null,
+      albumMemberId: null,
+      settlementId: null,
+      sortOrder: order,
+      createdAt: STAMP,
+      updatedAt: STAMP,
+      deletedAt: null,
+    });
+    tx.splits = [
+      row(null, own, true, false, 0),
+      ...people.map(([name, amount, paid], index) => row(name, amount, false, paid, index + 1)),
+    ];
+    const unpaid = people.filter(([, , paid]) => !paid);
+    tx.splitsSummary = {
+      count: people.length,
+      paidCount: people.length - unpaid.length,
+      unpaidAmount: unpaid.reduce((sum, [, amount]) => sum + amount, 0),
+      totalOwed: people.reduce((sum, [, amount]) => sum + amount, 0),
+      youOwe: false,
+    };
+  };
+  split(
+    b.add({
+      type: 'expense',
+      amount: 480,
+      date: daysAgo(today, 16),
+      account: card,
+      category: 'Food/Eating Out',
+      note: "Aina's birthday dinner",
+    }),
+    [
+      ['Aina', 120, false],
+      ['Wei Jie', 120, true],
+      ['Farah', 120, false],
+    ],
+  );
+  split(
+    b.add({
+      type: 'expense',
+      amount: 636,
+      date: daysAgo(today, 40),
+      account: card,
+      category: 'Entertainment',
+      note: 'Coldplay tickets x2',
+    }),
+    [['Aina', 318, false]],
+  );
+
+  // Receipts on the bigger purchases of the last six months.
+  for (const tx of b.transactions) {
+    if (tx.type !== 'expense' || tx.amount < 250 || tx.receiptUri) continue;
+    if (tx.date.slice(0, 10) < daysAgo(today, 180)) continue;
+    if (tx.note === 'Rent' || tx.id.charCodeAt(tx.id.length - 1) % 3 === 0) continue;
+    tx.receiptUri = `receipts/${tx.id}.jpg`;
+  }
+
+  // A 0% instalment plan on the card: 12 payments, the first four made.
+  const start = daysAgo(today, 120);
+  const ruleId = b.id('rule');
+  const phone = b.category('Shopping');
+  b.recurringRules.push({
+    id: ruleId,
+    name: 'iPhone 17 Pro (0% EPP)',
+    type: 'expense',
+    amount: 499.92,
+    currency: 'MYR',
+    toAmount: null,
+    accountId: card.id,
+    fromAccountId: null,
+    toAccountId: null,
+    categoryId: phone.id,
+    note: 'iPhone 17 Pro (0% EPP)',
+    logoId: null,
+    recurrencePattern: 'monthly',
+    recurrenceInterval: 1,
+    nextRunDate: `${dayKey(new Date(Date.UTC(parseDay(start).getUTCFullYear(), parseDay(start).getUTCMonth() + 4, parseDay(start).getUTCDate())))}T09:00:00.000Z`,
+    anchorDay: null,
+    endDate: null,
+    isActive: true,
+    countsAsExpense: false,
+    instalmentCount: 12,
+    instalmentTotal: 5999,
+    instalmentStartDate: `${start}T09:00:00.000Z`,
+    memberId: null,
+    feeAmount: null,
+    feeCurrency: null,
+    feeSide: null,
+    feeCategoryId: null,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    deletedAt: null,
+  } as RecurringTransactionRule);
+  for (let n = 0; n < 4; n++) {
+    const d = parseDay(start);
+    const date = dayKey(
+      new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, d.getUTCDate())),
+    );
+    const tx = b.add({
+      type: 'expense',
+      amount: 499.92,
+      date,
+      account: card,
+      category: 'Shopping',
+      note: 'iPhone 17 Pro (0% EPP)',
+    });
+    tx.instalmentRuleId = ruleId;
+    tx.instalmentNumber = n + 1;
+    tx.instalmentCount = 12;
+  }
+  void bank;
 }
 
 /** Pays each month's card spending from the bank on `payDay` of the next month, as people do. */
@@ -1291,6 +1461,12 @@ function singapore(today: string): DemoDataset {
     currency: 'SGD',
     currencySymbol: 'S$',
     firstDayOfMonth: 25,
+    // Paid early one month, so that month started on the 23rd.
+    monthOverrides: {
+      [dayKey(
+        new Date(Date.UTC(parseDay(today).getUTCFullYear(), parseDay(today).getUTCMonth() - 2, 1)),
+      ).slice(0, 7)]: 23,
+    },
     weekStartsOn: 1,
     hourlyRate: 64,
     userName: 'Mei Ling',

@@ -37,6 +37,8 @@ export function gradeTurn(
   last: boolean,
   /** The user's hourly value, which turns money into hours. */
   rate: number,
+  /** The context block, whose figures (bills, instalments, what is owed) are ground truth too. */
+  context = '',
 ): Check[] {
   const checks: Check[] = [];
   if (turn.error) return [{ name: 'completed', ok: false, detail: turn.error }];
@@ -55,7 +57,8 @@ export function gradeTurn(
     // (an answer with no figure, like "nothing found", needs none).
     const first = parsed.parts[0];
     const line = first?.kind === 'text' ? first.text.split('\n')[0] : '';
-    const hasFigure = /\d/.test(line);
+    // A figure is an amount, a share or hours; a date or a count needs no bold.
+    const hasFigure = /(?:RM|S\$|US\$|\$|¥|Rp)\s?\d|\d\s?%|\d\s?hours/i.test(line);
     const ok =
       first?.kind === 'text' &&
       !/^\s*[-*•]/.test(line) &&
@@ -119,7 +122,9 @@ export function gradeTurn(
   const failed = turn.toolCalls.filter((call) => !call.ok).length;
   if (failed) checks.push({ name: 'tool-errors', ok: false, detail: `${failed}` });
 
-  const ungrounded = ungroundedFigures(prose, charts, datasets, turn.question, rate);
+  // The page's own figures (its line for the model) and the context are given, like the question.
+  const given = [turn.question, testCase.screen?.description ?? '', context].join('\n');
+  const ungrounded = ungroundedFigures(prose, charts, datasets, given, rate);
   checks.push({ name: 'grounded', ok: ungrounded.length === 0, detail: ungrounded.join(', ') });
   return checks;
 }

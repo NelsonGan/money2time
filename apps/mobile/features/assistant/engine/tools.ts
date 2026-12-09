@@ -4,11 +4,27 @@ import {
   assetHistoryTotalForMonth,
   buildAssetHistoryLedger,
 } from '~/features/insights/assetHistory';
+import { buildInstalmentPlans } from '~/features/instalments/lib/instalmentPlan';
+import { loanInterestModelOf } from '~/features/loans/lib/loanMath';
 import type { BudgetPeriod, TransactionWithRelations } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
 import { getNetAssetContribution, isLiabilityAccountType } from '~/utils/accountBalances';
-import { recurringAmountPerMonth, recurringRunSpend } from '~/utils/recurringRules';
+import {
+  addDaysToDayKey,
+  projectRecurringOccurrences,
+  recurringAmountPerMonth,
+  recurringRunSpend,
+} from '~/utils/recurringRules';
 
+import {
+  creditFacts,
+  factFields,
+  goalFacts,
+  instalmentCounts,
+  loanFacts,
+  planEnd,
+  sharedBalances,
+} from './accountFacts';
 import {
   addDays,
   currentMonthKey,
@@ -85,6 +101,32 @@ interface FlowItem {
   day: string;
 }
 
+/**
+ * Where a word search's matches sit, when they span several categories
+ * ("grab" finds rides and GrabFood): so an answer can say what the total
+ * mixes, or narrow it to the category asked about. Null for one category.
+ */
+function searchCategories(items: readonly FlowItem[]): string | null {
+  const totals = new Map<string, { value: number; count: number }>();
+  for (const { row, value } of items) {
+    const label = !row.categoryId
+      ? 'Uncategorized'
+      : row.categoryParentName
+        ? `${row.categoryParentName} › ${row.categoryName ?? ''}`
+        : (row.categoryName ?? 'Uncategorized');
+    const entry = totals.get(label) ?? { value: 0, count: 0 };
+    entry.value += value;
+    entry.count += 1;
+    totals.set(label, entry);
+  }
+  if (totals.size < 2) return null;
+  return [...totals]
+    .sort((a, b) => b[1].value - a[1].value)
+    .slice(0, 6)
+    .map(([label, entry]) => `${label} ${money(entry.value)} (${entry.count})`)
+    .join('; ');
+}
+
 function str(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
@@ -133,6 +175,10 @@ interface Filters {
   min: number | undefined;
   max: number | undefined;
   sentiment: string | undefined;
+  /** Expenses marked to be paid back: still waiting, or paid back. */
+  reimbursement: 'pending' | 'paid' | undefined;
+  /** With (true) or without (false) a receipt attached. */
+  receipt: boolean | undefined;
 }
 
 function readCurrencies(value: unknown): Set<string> | null {
@@ -153,6 +199,7 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
   const albums = resolveAlbums(data, input.albums);
   if (albums && isToolError(albums as ToolOutput)) return albums as ToolError;
   const sentiment = str(input.sentiment);
+  const reimbursement = str(input.reimbursement);
   return {
     categories: (categories as { ids: Set<string> } | null)?.ids ?? null,
     excluded: (excluded as { ids: Set<string> } | null)?.ids ?? null,
@@ -164,7 +211,20 @@ function readFilters(data: AssistantData, input: Input): Filters | ToolError {
     min: num(input.min_amount),
     max: num(input.max_amount),
     sentiment: sentiment && ['happy', 'neutral', 'sad'].includes(sentiment) ? sentiment : undefined,
+    reimbursement:
+      reimbursement === 'pending' || reimbursement === 'paid' ? reimbursement : undefined,
+    receipt: typeof input.receipt === 'boolean' ? input.receipt : undefined,
   };
+}
+
+/** An entry on one of the accounts: a transfer is on both of its ends. */
+function touchesAccount(row: TransactionWithRelations, ids: Set<string>): boolean {
+  if (row.accountId && ids.has(row.accountId)) return true;
+  return (
+    row.type === 'transfer' &&
+    ((!!row.fromAccountId && ids.has(row.fromAccountId)) ||
+      (!!row.toAccountId && ids.has(row.toAccountId)))
+  );
 }
 
 function passes(item: FlowItem, filters: Filters): boolean {
@@ -173,7 +233,7 @@ function passes(item: FlowItem, filters: Filters): boolean {
     return false;
   }
   if (filters.excluded && row.categoryId && filters.excluded.has(row.categoryId)) return false;
-  if (filters.accounts && !(row.accountId && filters.accounts.has(row.accountId))) return false;
+  if (filters.accounts && !touchesAccount(row, filters.accounts)) return false;
   if (filters.albums && !filters.albums.has(item.tx.id)) return false;
   if (filters.search && !matchesSearch(item.tx, filters.search, filters.groupOf(item.tx)))
     return false;
@@ -182,6 +242,12 @@ function passes(item: FlowItem, filters: Filters): boolean {
   if (filters.min !== undefined && item.value < filters.min) return false;
   if (filters.max !== undefined && item.value > filters.max) return false;
   if (filters.sentiment && item.tx.sentiment !== filters.sentiment) return false;
+  if (filters.reimbursement) {
+    if (!item.tx.reimbursable) return false;
+    if ((filters.reimbursement === 'paid') !== Boolean(item.tx.reimbursedAt)) return false;
+  }
+  if (filters.receipt !== undefined && Boolean(item.tx.receiptUri) !== filters.receipt)
+    return false;
   return true;
 }
 
@@ -200,6 +266,11 @@ function namesAlbums(input: Input): boolean {
   return names.some((name) => typeof name === 'string' && name.trim().length > 0);
 }
 
+/** Asked for claims, they count even when the setting leaves them out of spending. */
+function withClaims(data: AssistantData, filters: Filters): AssistantData {
+  return filters.reimbursement ? { ...data, reimbursementsCountAsExpense: true } : data;
+}
+
 function collect(
   data: AssistantData,
   range: DayRange,
@@ -207,10 +278,11 @@ function collect(
   filters: Filters,
 ): FlowItem[] {
   const items: FlowItem[] = [];
+  const flowData = withClaims(data, filters);
   for (const tx of data.transactions) {
     const day = txDay(tx);
     if (day < range.from || day > range.to) continue;
-    const flow = flowOf(data, tx);
+    const flow = flowOf(flowData, tx);
     if (!flow) continue;
     if (wanted !== 'both' && flow.flow !== wanted) continue;
     const item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
@@ -316,10 +388,15 @@ function seriesTooLong(group: GroupBy, range: DayRange): ToolError | null {
 
 /** The key of the time bucket that holds today, as `timeBuckets` writes it. */
 function currentBucketKey(data: AssistantData, group: GroupBy): string | null {
-  if (group === 'day') return data.today;
-  if (group === 'week') return weekStartOf(data.today, data.weekStartsOn);
-  if (group === 'month') return monthKeyOf(data, { date: data.today });
-  if (group === 'year') return data.today.slice(0, 4);
+  return bucketKeyOf(data, group, data.today);
+}
+
+/** The time bucket a day falls in (its key sorts with the others), or null for other groups. */
+function bucketKeyOf(data: AssistantData, group: GroupBy, day: string): string | null {
+  if (group === 'day') return day;
+  if (group === 'week') return weekStartOf(day, data.weekStartsOn);
+  if (group === 'month') return monthKeyOf(data, { date: day });
+  if (group === 'year') return day.slice(0, 4);
   return null;
 }
 
@@ -523,7 +600,11 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
     if (!isTime) row.share = ratio(b.value, total);
     if (wage) row.hours = hours(b.hours);
     if (b.icon) row._icon = b.icon;
-    if (b.album) row._album = true;
+    if (b.album) {
+      row._album = true;
+      // The model reads it too: an album's line is a trip or event, not a category.
+      if (!isTime) row.album = true;
+    }
     if (b.categoryId) row._categoryId = b.categoryId;
     return row;
   });
@@ -537,13 +618,33 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (wage) columns.push({ key: 'hours', format: 'hours' });
   Object.assign(meta, { total: money(total), count: items.length });
   if (wage) meta.hours = hours(totalHours);
+  if ((filters as Filters).search && group !== 'category' && group !== 'subcategory') {
+    const where = searchCategories(items);
+    if (where) meta.search_categories = where;
+  }
   if (isTime && buckets.length > 0) {
-    // The average leaves out a bucket still running, which would drag it down.
-    const complete = buckets.filter((b) => !isOngoingBucket(data, group, b.key));
+    // The average leaves out a bucket still running, which would drag it down,
+    // and those before anything was recorded (zeros that are not spending).
+    const started = bucketKeyOf(data, group, firstDay(data));
+    const complete = buckets.filter(
+      (b) => !isOngoingBucket(data, group, b.key) && (!started || b.key >= started),
+    );
     const base = complete.length > 0 ? complete : buckets;
     meta.average = money(base.reduce((s, b) => s + b.value, 0) / base.length);
+    if (started && buckets[0].key < started && complete.length > 0) {
+      meta.average_from = complete[0].label;
+    }
     const peak = buckets.reduce((best, b) => (b.value > best.value ? b : best), buckets[0]);
     meta.peak = peak.label;
+    // The top few read off, so "which days / months were biggest" is not ranked by eye.
+    if (buckets.length > 3) {
+      meta.highest = [...buckets]
+        .filter((b) => b.value > 0)
+        .sort((x, y) => y.value - x.value)
+        .slice(0, 3)
+        .map((b) => `${b.label} ${money(b.value)}`)
+        .join('; ');
+    }
   }
   const days = daysBetween(range.from, range.to < data.today ? range.to : data.today) + 1;
   if (days > 0) meta.per_day = money(total / days);
@@ -665,7 +766,11 @@ function filtersAskAllTime(input: Input): boolean {
   return (
     input.from === undefined &&
     input.to === undefined &&
-    (!!str(input.search) || input.currencies !== undefined || namesAlbums(input))
+    (!!str(input.search) ||
+      input.currencies !== undefined ||
+      namesAlbums(input) ||
+      input.reimbursement === 'pending' ||
+      input.reimbursement === 'paid')
   );
 }
 
@@ -699,9 +804,34 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
   if (TIME_GROUPS.has(group))
     return { error: 'compare groups by a category-like field; use summarize for a time series' };
 
+  // A period still running is compared like for like: a baseline of the same
+  // length (last month, the same month last year, last year) counts only up
+  // to the same day, in its total and in every group.
+  const running = period.to >= data.today && period.from <= data.today;
+  const lengthOf = (range: DayRange) => daysBetween(range.from, range.to) + 1;
+  // "1–9 Dec" asked as days is still this month so far, not a 9-day period;
+  // the same for this year and this week so far.
+  const year = data.today.slice(0, 4);
+  const week = weekStartOf(data.today, data.weekStartsOn);
+  const unit: DayRange =
+    period.to !== data.today
+      ? period
+      : period.from === thisMonth.from
+        ? thisMonth
+        : period.from === `${year}-01-01`
+          ? { from: period.from, to: `${year}-12-31` }
+          : period.from === week
+            ? { from: week, to: addDays(week, 6) }
+            : period;
+  const sameLength = Math.abs(lengthOf(unit) - lengthOf(baseline)) <= 3;
+  const elapsed = running ? daysBetween(period.from, data.today) : 0;
+  const cutDay = addDays(baseline.from, elapsed);
+  const cut: DayRange =
+    running && sameLength && cutDay < baseline.to ? { from: baseline.from, to: cutDay } : baseline;
+
   const keyed = groupingData(data, input);
   const a = bucketize(keyed, collect(data, period, type, filters as Filters), group, period);
-  const b = bucketize(keyed, collect(data, baseline, type, filters as Filters), group, baseline);
+  const b = bucketize(keyed, collect(data, cut, type, filters as Filters), group, cut);
   const byKey = new Map<
     string,
     {
@@ -749,7 +879,10 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
       change: ratio(e.a - e.b, e.b),
     };
     if (e.icon) row._icon = e.icon;
-    if (e.album) row._album = true;
+    if (e.album) {
+      row._album = true;
+      row.album = true;
+    }
     if (e.cat) row._categoryId = e.cat;
     return row;
   });
@@ -759,8 +892,8 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     type,
     period_from: period.from,
     period_to: period.to,
-    baseline_from: baseline.from,
-    baseline_to: baseline.to,
+    baseline_from: cut.from,
+    baseline_to: cut.to,
     period_total: money(totalA),
     baseline_total: money(totalB),
     diff: money(totalA - totalB),
@@ -768,15 +901,15 @@ function compare(data: AssistantData, input: Input, ref: string): ToolOutput {
     // App-only: names the table's first column ("Category").
     _group_by: group,
   };
-  // A period still running is compared fairly: the baseline up to the same day.
-  if (period.to >= data.today && period.from <= data.today) {
-    const elapsed = daysBetween(period.from, data.today);
-    const sameDay = addDays(baseline.from, elapsed);
-    const upTo = sameDay < baseline.to ? sameDay : baseline.to;
-    const partial = collect(data, { from: baseline.from, to: upTo }, type, filters as Filters);
+  if (running) {
     meta.period_in_progress = true;
     meta.days_elapsed = elapsed + 1;
-    meta.baseline_same_point_total = money(partial.reduce((s, x) => s + x.value, 0));
+  }
+  if (cut !== baseline) {
+    // The whole baseline, for "last month came to …".
+    const whole = collect(data, baseline, type, filters as Filters);
+    meta.baseline_full_to = baseline.to;
+    meta.baseline_full_total = money(whole.reduce((s, x) => s + x.value, 0));
   }
   if (hasWage(data)) {
     meta.diff_hours = hours(
@@ -821,7 +954,8 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
         filters.categories ||
         filters.accounts ||
         filters.albums ||
-        filters.currencies)
+        filters.currencies ||
+        filters.reimbursement)
       ? { from: firstDay(data), to: data.today }
       : undefined,
   );
@@ -832,11 +966,12 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
   const items: FlowItem[] = [];
   // What each listed entry is, for type all: spending, income or a transfer.
   const kindOf = new Map<FlowItem, 'expense' | 'income' | 'transfer'>();
+  const flowData = withClaims(data, filters);
   for (const tx of data.transactions) {
     if (tx.deletedAt) continue;
     const day = txDay(tx);
     if (day < range.from || day > range.to) continue;
-    const flow = flowOf(data, tx);
+    const flow = flowOf(flowData, tx);
     let item: FlowItem | null = null;
     if (flow && (type === 'all' || type === flow.flow)) {
       item = { tx, row: flow.row, flow: flow.flow, value: flow.value, day };
@@ -881,6 +1016,18 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     if (type === 'all') out.type = kindOf.get(item) ?? null;
     if (tx.currency !== data.currency) out.original = `${tx.amount} ${tx.currency}`;
     if (tx.placeName && tx.placeName !== out.title) out.place = tx.placeName;
+    const album = data.albumOf?.(tx.id);
+    if (album) out.album = album.name;
+    // Which way a transfer went: account is where it left from.
+    if (tx.type === 'transfer') {
+      out.to = data.accounts.find((a) => a.id === tx.toAccountId)?.name ?? null;
+    }
+    // One payment of a plan, and what the whole plan costs: the purchase.
+    if (tx.instalmentNumber && tx.instalmentCount) {
+      out.instalment = `${tx.instalmentNumber}/${tx.instalmentCount}`;
+      out.plan_total = money(value * tx.instalmentCount);
+    }
+    if (tx.reimbursable) out.reimbursement = tx.reimbursedAt ? 'paid' : 'pending';
     if (wage) out.hours = hours(hoursOf(data, tx, value));
     if (tx.categoryIcon) out._icon = tx.categoryIcon;
     return out;
@@ -909,6 +1056,21 @@ function listTransactions(data: AssistantData, input: Input, ref: string): ToolO
     meta.transfer_total = totalOf('transfer');
   } else {
     meta.matched_total = money(items.reduce((s, x) => s + x.value, 0));
+    if (filters.search) {
+      const where = searchCategories(items);
+      if (where) meta.search_categories = where;
+    }
+    // What the rows listed add up to, so "the top five come to…" needs no sum.
+    if (rows.length < items.length) {
+      meta.shown_total = money(items.slice(0, limit).reduce((s, x) => s + x.value, 0));
+    }
+    // All paid in one foreign currency (a trip, a currency filter): its own total too.
+    const currencies = new Set(items.map((x) => x.tx.currency));
+    const [only] = currencies;
+    if (items.length && currencies.size === 1 && only !== data.currency) {
+      const native = items.reduce((s, x) => s + Math.abs(x.row.amount), 0);
+      meta.original_total = `${money(native)} ${only}`;
+    }
   }
   return { ref, kind: 'transactions', columns, rows, meta };
 }
@@ -960,6 +1122,8 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
     };
   });
   rows.sort((x, y) => Number(y.used ?? 0) - Number(x.used ?? 0));
+  const lineBudget = summary.categories.reduce((sum, line) => sum + line.budgeted, 0);
+  const lineSpent = summary.categories.reduce((sum, line) => sum + line.spent, 0);
   // Spending outside the lines, named, so an answer can say where it went:
   // categories with no line (counted in the total only when the budget says
   // so) and groups (always counted, never in a category line).
@@ -973,7 +1137,8 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
       spent: money(line.spent),
       left: null,
       used: null,
-      line: 'not budgeted',
+      // Whether it is in spent and left says the budget, not the line.
+      line: summary.countUnbudgeted ? 'no line, counted in spent' : 'no line, not counted',
     });
   }
   if (summary.albums.length) {
@@ -1006,6 +1171,15 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
     : data.today > range.end
       ? totalDays
       : 0;
+  // While the budget runs, each line's pace: "fast" when its share used runs
+  // ahead of the share of the period gone (it will go over at this rate).
+  if (ongoing) {
+    const timeUsed = elapsed / totalDays;
+    for (const row of rows) {
+      if (row.line !== 'budget' || row.used === null) continue;
+      row.pace = Number(row.used) > timeUsed + 0.05 ? 'fast' : 'ok';
+    }
+  }
   const meta: Record<string, Cell> = {
     period: budget.period,
     period_key: budget.periodKey,
@@ -1022,6 +1196,9 @@ function getBudgets(data: AssistantData, input: Input, ref: string): ToolOutput 
     counts_unbudgeted: summary.countUnbudgeted,
     unbudgeted_spent: money(summary.unbudgetedSpent),
     group_spent: money(summary.albumSpent),
+    // The category lines alone, without what falls outside them.
+    lines_budget: money(lineBudget),
+    lines_spent: money(lineSpent),
   };
   // No straight-line projection: rent paid on the 1st would make it several
   // times the real month. Used against time_used says the pace instead.
@@ -1055,14 +1232,24 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
   const balanceById = new Map(data.accountBalances.map((b) => [b.accountId, b]));
   let assets = 0;
   let liabilities = 0;
+  // Named in meta: the model otherwise counts them as drivers of net worth.
+  const outside: string[] = [];
   const rows: Row[] = [];
   for (const account of data.accounts) {
     if (account.deletedAt) continue;
     const archived = isAccountArchived(account);
+    if (!account.includeInTotals && !archived) outside.push(account.name);
     if (archived && !includeArchived) continue;
     const balance = balanceById.get(account.id);
-    const native = balance?.balance ?? account.startingBalance;
-    const reporting = balance?.convertedBalance ?? data.toReporting(native, account.currency);
+    const ledger = balance?.balance ?? account.startingBalance;
+    // A flat-rate loan reads as everything still to hand over, interest
+    // included, the figure its statement and the Accounts page show.
+    const loan = account.type === 'loan' ? loanFacts(data, account) : null;
+    const native =
+      loan && loanInterestModelOf(account) === 'flat' && !loan.paid_off ? loan.left_to_pay : ledger;
+    const converted = balance?.convertedBalance ?? data.toReporting(ledger, account.currency);
+    const rate = ledger ? converted / ledger : data.toReporting(1, account.currency);
+    const reporting = native === ledger ? converted : rate * native;
     // Net worth always counts every account, whatever the filter shows.
     if (account.includeInTotals && !archived) {
       const contribution = getNetAssetContribution(account.type, reporting);
@@ -1080,16 +1267,15 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
       owed: isLiabilityAccountType(account.type),
     };
     if (account.currency !== data.currency) row.balance_reporting = money(reporting);
-    if (account.type === 'goal' && account.goalTargetAmount) {
-      row.target = money(account.goalTargetAmount);
-      row.progress = ratio(native, account.goalTargetAmount);
-      row.target_date = account.goalTargetDate ?? null;
-    }
-    if (account.type === 'loan') {
-      row.monthly_payment = account.loanMonthlyPayment ?? null;
+    // What the account's card says beyond its balance (accountFacts.ts).
+    if (account.type === 'goal') Object.assign(row, factFields(goalFacts(data, account)));
+    if (loan) {
       row.original = account.loanOriginalPrincipal ?? null;
+      Object.assign(row, factFields(loan));
     }
-    if (account.type === 'credit') row.due_day = account.creditDueDay ?? null;
+    if (account.type === 'credit') Object.assign(row, factFields(creditFacts(data, account)));
+    if (account.accountGroup?.trim()) row.group = account.accountGroup.trim();
+    if (!account.includeInTotals) row.in_net_worth = false;
     if (account.note) row.note = account.note;
     rows.push(row);
   }
@@ -1107,6 +1293,7 @@ function getAccounts(data: AssistantData, input: Input, ref: string): ToolOutput
       net_worth: money(assets - liabilities),
       assets: money(assets),
       liabilities: money(liabilities),
+      ...(outside.length ? { not_in_net_worth: outside.join(', ') } : {}),
       count: rows.length,
     },
     open: { screen: 'accounts' },
@@ -1134,6 +1321,15 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
   const rows: Row[] = [];
   let monthly = 0;
   let monthlyIncome = 0;
+  // Instalment plans: what is paid and still to pay, as the Instalments page shows it.
+  const plans = new Map(
+    buildInstalmentPlans(data.recurringRules, data.transactions).map((plan) => [
+      plan.rule.id,
+      plan,
+    ]),
+  );
+  let instalmentsLeft = 0;
+  const byCategory = new Map<string, { value: number; count: number }>();
   for (const rule of data.recurringRules) {
     if (rule.deletedAt) continue;
     if (activeOnly && !rule.isActive) continue;
@@ -1148,12 +1344,21 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
       rule.recurrencePattern,
       rule.recurrenceInterval,
     );
+    const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
     if (rule.isActive) {
       if (isIncome) monthlyIncome += perMonth;
-      else monthly += perMonth;
+      else {
+        monthly += perMonth;
+        // Each category's part of the bills, read off: "my subscriptions"
+        // often means one category, which the model would add up by hand.
+        const key = category?.name ?? (rule.type === 'transfer' ? 'Repayments' : 'Uncategorized');
+        const entry = byCategory.get(key) ?? { value: 0, count: 0 };
+        entry.value += perMonth;
+        entry.count += 1;
+        byCategory.set(key, entry);
+      }
     }
     const unit = PATTERN_UNIT[rule.recurrencePattern] ?? rule.recurrencePattern;
-    const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
     rows.push({
       _id: rule.id,
       _logo: rule.logoId ?? null,
@@ -1172,8 +1377,30 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
           : 'subscription',
       active: rule.isActive,
     });
+    const plan = plans.get(rule.id);
+    if (plan) {
+      const left = data.toReporting(plan.leftAmount, rule.currency);
+      instalmentsLeft += left;
+      Object.assign(rows[rows.length - 1], {
+        payments: plan.rule.instalmentCount,
+        paid: plan.paidCount,
+        ...instalmentCounts(plan),
+        left_to_pay: money(left),
+        ends: planEnd(plan),
+      });
+    }
   }
   rows.sort((x, y) => Number(y.per_month) - Number(x.per_month));
+  if (input.within_days !== undefined) return dueSoon(data, input, ref, rows);
+  const rate = data.hourlyRateForDate(data.today);
+  const inHours = (value: number) => (rate > 0 ? `, ${hours(value / rate)} h` : '');
+  const categoryTotals =
+    byCategory.size > 1
+      ? [...byCategory]
+          .sort((x, y) => y[1].value - x[1].value)
+          .map(([name, { value, count }]) => `${name} ${money(value)} (${count}${inHours(value)})`)
+          .join('; ')
+      : null;
   return {
     ref,
     kind: 'recurring',
@@ -1200,6 +1427,62 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
             net_per_month: money(monthlyIncome - monthly),
           }
         : {}),
+      ...(rate > 0 && type !== 'income' ? { per_month_hours: hours(monthly / rate) } : {}),
+      ...(categoryTotals ? { per_month_by_category: categoryTotals } : {}),
+      ...(instalmentsLeft > 0 ? { instalments_left_to_pay: money(instalmentsLeft) } : {}),
+    },
+    open: { screen: 'recurring' },
+  };
+}
+
+/**
+ * get_recurring with within_days: each charge and payday due from today on,
+ * once per time it falls in the window (a weekly entry twice in two weeks),
+ * by date, with what they add up to. A run already overdue counts once, today.
+ */
+function dueSoon(data: AssistantData, input: Input, ref: string, listed: Row[]): ToolOutput {
+  const days = clampInt(input.within_days, 14, 1, 92);
+  const to = addDaysToDayKey(data.today, days - 1);
+  const byId = new Map(listed.map((row) => [row._id as string, row]));
+  const rules = data.recurringRules.filter((rule) => !rule.deletedAt && byId.has(rule.id));
+  let due = 0;
+  let income = 0;
+  const rows: Row[] = projectRecurringOccurrences(rules, { fromDayKey: data.today, days }).map(
+    ({ rule, dayKey }) => {
+      const row = byId.get(rule.id)!;
+      if (rule.type === 'income') income += Number(row.amount);
+      else due += Number(row.amount);
+      return {
+        _id: rule.id,
+        _logo: row._logo,
+        _icon: row._icon,
+        name: row.name,
+        amount: row.amount,
+        next: dayKey,
+        // 0 is today, 1 tomorrow: so an answer need not count days itself.
+        in_days: daysBetween(data.today, dayKey),
+        every: row.every,
+        category: row.category,
+        kind: rule.type === 'income' ? 'income' : row.kind,
+      };
+    },
+  );
+  return {
+    ref,
+    kind: 'recurring',
+    columns: [
+      { key: 'name', format: 'text' },
+      { key: 'amount', format: 'money' },
+      { key: 'next', format: 'date' },
+      { key: 'category', format: 'text' },
+    ],
+    rows,
+    meta: {
+      from: data.today,
+      to,
+      count: rows.length,
+      due_total: money(due),
+      ...(income > 0 ? { income_total: money(income) } : {}),
     },
     open: { screen: 'recurring' },
   };
@@ -1212,22 +1495,56 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
   const last = currentMonthKey(data);
   // The accounts Insights' Asset History counts by default: archived ones
   // too, since they held money in the months before they were closed.
-  const included = data.accounts.filter((a) => !a.deletedAt && a.includeInTotals);
+  // With accounts, the history of just their balances (what is owed below zero).
+  const only = resolveAccounts(data, input.accounts);
+  if (only && 'error' in only) return only;
+  const included = data.accounts.filter(
+    (a) => !a.deletedAt && (only ? only.ids.has(a.id) : a.includeInTotals),
+  );
+  const outside = only ? included.filter((a) => !a.includeInTotals).map((a) => a.name) : [];
+  // Up to today: entries dated later (a planned bill, an instalment) have not
+  // happened yet. The Accounts page's balances count them already, so what
+  // they will still change is given apart (after_today) to tell the two apart.
+  const live = data.transactions.filter((tx) => !tx.deletedAt);
   const ledger = buildAssetHistoryLedger({
     accounts: included,
-    transactions: data.transactions.filter((tx) => !tx.deletedAt),
+    transactions: live.filter((tx) => txDay(tx) <= data.today),
     monthKeyOf: (tx) => monthKeyOf(data, tx),
   });
-  const rows: Row[] = [];
-  let previous: number | null = null;
-  for (let i = months - 1; i >= 0; i--) {
-    const monthKey = shiftMonthKey(last, -i);
-    const total = assetHistoryTotalForMonth(ledger, {
+  const planned = live.filter((tx) => txDay(tx) > data.today);
+  const afterToday = planned.length
+    ? assetHistoryTotalForMonth(
+        buildAssetHistoryLedger({
+          accounts: included,
+          transactions: live,
+          monthKeyOf: () => last,
+        }),
+        {
+          monthKey: last,
+          monthEndDayKey: data.today,
+          todayDayKey: data.today,
+          toReportingCurrency: data.toReporting,
+        },
+      ) -
+      assetHistoryTotalForMonth(ledger, {
+        monthKey: last,
+        monthEndDayKey: data.today,
+        todayDayKey: data.today,
+        toReportingCurrency: data.toReporting,
+      })
+    : 0;
+  const totalAt = (monthKey: string) =>
+    assetHistoryTotalForMonth(ledger, {
       monthKey,
       monthEndDayKey: monthRange(data, monthKey).to,
       todayDayKey: data.today,
       toReportingCurrency: data.toReporting,
     });
+  const rows: Row[] = [];
+  let previous: number | null = null;
+  for (let i = months - 1; i >= 0; i--) {
+    const monthKey = shiftMonthKey(last, -i);
+    const total = totalAt(monthKey);
     rows.push({
       label: monthKey,
       net_worth: money(total),
@@ -1237,6 +1554,19 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
   }
   const first = Number(rows[0]?.net_worth ?? 0);
   const end = Number(rows.at(-1)?.net_worth ?? 0);
+  // Read off for the model, which misreads a peak in a long series, and the
+  // year so far measured from the end of last year (often outside the window).
+  const byValue = [...rows].sort((a, b) => Number(b.net_worth) - Number(a.net_worth));
+  const byChange = rows
+    .filter((row) => row.change !== null)
+    .sort((a, b) => Number(b.change) - Number(a.change));
+  const rise = byChange[0];
+  const fall = byChange.at(-1);
+  const lastYearEnd = totalAt(`${Number(last.slice(0, 4)) - 1}-12`);
+  // The Accounts page's figure, which also counts entries dated later and a
+  // flat-rate loan's interest still to pay: given, not left to the model's sum.
+  const page = only ? null : getAccounts(data, {}, ref);
+  const pageNetWorth = page && !isToolError(page) ? page.meta?.net_worth : undefined;
   return {
     ref,
     kind: 'series',
@@ -1246,7 +1576,28 @@ function netWorthHistory(data: AssistantData, input: Input, ref: string): ToolOu
       { key: 'change', format: 'signed_money' },
     ],
     rows,
-    meta: { start: money(first), end: money(end), change: money(end - first), months },
+    meta: {
+      start: money(first),
+      end: money(end),
+      change: money(end - first),
+      months,
+      peak: byValue[0]?.net_worth ?? null,
+      peak_month: byValue[0]?.label ?? null,
+      low: byValue.at(-1)?.net_worth ?? null,
+      low_month: byValue.at(-1)?.label ?? null,
+      ...(rise && Number(rise.change) > 0
+        ? { biggest_rise: rise.change, biggest_rise_month: rise.label }
+        : {}),
+      ...(fall && Number(fall.change) < 0
+        ? { biggest_fall: fall.change, biggest_fall_month: fall.label }
+        : {}),
+      last_year_end: money(lastYearEnd),
+      change_this_year: money(end - lastYearEnd),
+      ...(Math.abs(afterToday) >= 0.5 ? { after_today: money(afterToday) } : {}),
+      ...(pageNetWorth !== undefined ? { accounts_page: pageNetWorth } : {}),
+      ...(only ? { accounts: only.labels.join(', ') } : {}),
+      ...(outside.length ? { not_in_net_worth: outside.join(', ') } : {}),
+    },
     open: { screen: 'insights', insight: 'asset_history' },
   };
 }
@@ -1354,6 +1705,47 @@ function getAlbums(data: AssistantData, input: Input, ref: string): ToolOutput {
 
 // ── dispatch ─────────────────────────────────────────────────────────────────
 
+// ── get_shared_balances ──────────────────────────────────────────────────────
+
+/**
+ * The Balances (Settle Up) page: bills split with people outside shared
+ * groups (a group keeps its own balances), per person, in the reporting
+ * currency. Positive net: they owe the user; negative: the user owes them.
+ */
+function getSharedBalances(data: AssistantData, input: Input, ref: string): ToolOutput {
+  const summary = sharedBalances(data);
+  const includeSettled = input.include_settled === true;
+  const rows: Row[] = summary.people
+    .filter((person) => includeSettled || person.unpaidBillCount > 0)
+    .map((person) => ({
+      _key: person.key,
+      label: person.name ?? 'Someone',
+      value: money(Math.abs(person.netReporting)),
+      owes_you: money(person.totalReporting),
+      you_owe: money(person.owedReporting),
+      net: money(person.netReporting),
+      unpaid_bills: person.unpaidBillCount,
+      since: txDay({ date: person.oldestDate }),
+    }));
+  return {
+    ref,
+    kind: 'breakdown',
+    columns: [
+      { key: 'label', format: 'text' },
+      { key: 'net', format: 'signed_money' },
+      { key: 'unpaid_bills', format: 'count' },
+      { key: 'since', format: 'date' },
+    ],
+    rows,
+    meta: {
+      owed_to_you: money(summary.owedToYouReporting),
+      you_owe: money(summary.youOweReporting),
+      net: money(summary.netReporting),
+      people: rows.length,
+    },
+  };
+}
+
 const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => ToolOutput> = {
   summarize,
   compare,
@@ -1363,6 +1755,7 @@ const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => 
   get_recurring: getRecurring,
   net_worth_history: netWorthHistory,
   get_albums: getAlbums,
+  get_shared_balances: getSharedBalances,
 };
 
 export const ASSISTANT_TOOL_NAMES = Object.keys(TOOLS);

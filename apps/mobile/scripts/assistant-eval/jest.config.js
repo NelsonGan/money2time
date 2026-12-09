@@ -8,4 +8,9 @@ module.exports = {
   rootDir: '../..',
   roots: ['<rootDir>/scripts/assistant-eval'],
   testMatch: ['**/*.eval.ts'],
+  // The real English copy, for the page questions the eval asks.
+  moduleNameMapper: {
+    ...base.moduleNameMapper,
+    '^~/lib/i18n$': '<rootDir>/scripts/assistant-eval/i18n.ts',
+  },
 };
