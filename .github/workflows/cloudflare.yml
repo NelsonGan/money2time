@@ -2,9 +2,9 @@ name: Cloudflare
 
 # Self-contained CI for the Cloudflare resources under apps/cloudflare/ (each Worker
 # and its D1 database schema). Only runs when those files change, so it never
-# fires on app-only commits. Both jobs run over the same matrix, so adding a
-# Worker is one entry: its directory name under apps/cloudflare/workers/ plus the D1
-# database its schema belongs to (none for a Worker without one).
+# fires on app-only commits. Adding a Worker is its directory name under
+# apps/cloudflare/workers/ in both matrices, plus, in the deploy one, its D1
+# database and schema folder (none for a Worker without one).
 run-name: >-
   ${{ github.event_name == 'pull_request' && format('Cloudflare · PR #{0}', github.event.number)
    || github.ref == 'refs/heads/main' && 'Cloudflare · Production deploy'
@@ -47,17 +47,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - worker: receipt-scanner
-            database: money2time-d1-receipt-scanner
-          - worker: live-earnings
-            database: money2time-d1-live-earnings
-          - worker: web-dashboard
-          - worker: cloud-sync
-            database: money2time-cloud-sync-auth
-          - worker: places
-            database: money2time-d1-places
-          - worker: ad-conversions
+        worker:
+          - receipt-scanner
+          - live-earnings
+          - web-dashboard
+          - cloud-sync
+          - places
+          - ad-conversions
+          - assistant-suggestions
     steps:
       # Only apps/cloudflare, .github (for node-deps), patches (for the root
       # pnpm lockfile), and the root files: nothing a Worker builds or tests
@@ -117,6 +114,9 @@ jobs:
             schema: places
           # Stateless: no D1 database, so no schema to apply.
           - worker: ad-conversions
+          - worker: assistant-suggestions
+            database: money2time-d1-assistant-suggestions
+            schema: assistant-suggestions
     steps:
       # The comparison below only reads the two commits' file lists, which a
       # sparse checkout has in full, so it still sees a change to this workflow
@@ -177,7 +177,7 @@ jobs:
         run: pnpm exec wrangler d1 execute ${{ matrix.database }} --remote --file=../../d1/${{ matrix.schema }}/schema.sql
 
       # Rows the Worker serves that live in the repository (a seed.mjs beside
-      # the schema prints their SQL; receipt-scanner's are the Assistant's
+      # the schema prints their SQL; assistant-suggestions' are the Assistant's
       # suggested questions). Written only when that folder changed since the
       # last successful deploy, so a hand edit in D1 lasts until the next change.
       - name: Apply D1 seed data

@@ -1,5 +1,5 @@
 // The suggested questions as the Worker serves them, read straight from their
-// source in the repository (apps/cloudflare/d1/receipt-scanner/assistant-suggestions/),
+// source in the repository (apps/cloudflare/d1/assistant-suggestions/),
 // for the eval and the unit tests. Node only: it reads files.
 
 import { readFileSync } from 'node:fs';
@@ -10,16 +10,13 @@ import {
   type SuggestionCatalog,
 } from '../../features/assistant/lib/suggestionCatalog';
 
-export const SUGGESTIONS_DIR = join(
-  __dirname,
-  '../../../cloudflare/d1/receipt-scanner/assistant-suggestions',
-);
+export const SUGGESTIONS_DIR = join(__dirname, '../../../cloudflare/d1/assistant-suggestions');
 
 function readJson(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(join(SUGGESTIONS_DIR, path), 'utf8')) as Record<string, unknown>;
 }
 
-/** The catalog in `locale`, English where it has no text, as GET /assistant/suggestions gives it. */
+/** The catalog in `locale`, English where it has no text, as GET /suggestions gives it. */
 export function seedCatalog(locale = 'en'): SuggestionCatalog {
   const english = readJson('texts/en.json');
   const own = locale === 'en' ? {} : readJson(`texts/${locale}.json`);

@@ -1,6 +1,7 @@
-// GET /assistant/suggestions: the pages' suggested questions from D1, written
-// there from apps/cloudflare/d1/receipt-scanner/assistant-suggestions/ by
-// seed.mjs, the way CI writes them on a deploy.
+// The assistant-suggestions Worker's GET /suggestions: the pages' suggested
+// questions from its own D1 database, written there from
+// apps/cloudflare/d1/assistant-suggestions/ by seed.mjs, the way CI writes them
+// on a deploy.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,14 +10,15 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { catalogQuestions, parseCatalog } from '~/features/assistant/lib/suggestionCatalog';
 
-const worker = require('../../../cloudflare/workers/receipt-scanner/src/index').default;
+const worker = require('../../../cloudflare/workers/assistant-suggestions/src/index').default;
 
-const D1_DIR = join(__dirname, '../../../cloudflare/d1/receipt-scanner');
+const D1_DIR = join(__dirname, '../../../cloudflare/d1/assistant-suggestions');
 const SCHEMA = join(D1_DIR, 'schema.sql');
 const SEED = join(D1_DIR, 'seed.mjs');
-const MALAY = JSON.parse(
-  readFileSync(join(D1_DIR, 'assistant-suggestions/texts/ms.json'), 'utf8'),
-) as Record<string, string>;
+const MALAY = JSON.parse(readFileSync(join(D1_DIR, 'texts/ms.json'), 'utf8')) as Record<
+  string,
+  string
+>;
 
 function d1(db: DatabaseSync) {
   const statement = (sql: string, args: (string | number | null)[]) => ({
@@ -50,7 +52,7 @@ beforeEach(() => {
   db = new DatabaseSync(':memory:');
   db.exec(readFileSync(SCHEMA, 'utf8'));
   db.exec(seedSql());
-  env = { MONEY2TIME_D1_RECEIPT_SCANNER: d1(db) };
+  env = { MONEY2TIME_D1_ASSISTANT_SUGGESTIONS: d1(db) };
   jest.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -59,9 +61,13 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-function get(query: string, headers: Record<string, string> = {}): Promise<Response> {
+function get(
+  query: string,
+  headers: Record<string, string> = {},
+  path = '/suggestions',
+): Promise<Response> {
   return worker.fetch(
-    new Request(`https://scanner.test/assistant/suggestions${query}`, { headers }),
+    new Request(`https://suggestions.test${path}${query}`, { headers }),
     env,
     ctx,
   );
@@ -155,7 +161,7 @@ it('reads as empty, not as an error, before the seed is written', async () => {
 });
 
 it('answers 503 when D1 fails', async () => {
-  env.MONEY2TIME_D1_RECEIPT_SCANNER = {
+  env.MONEY2TIME_D1_ASSISTANT_SUGGESTIONS = {
     prepare: () => {
       throw new Error('D1 down');
     },
@@ -164,11 +170,26 @@ it('answers 503 when D1 fails', async () => {
   expect(response.status).toBe(503);
 });
 
+it('limits reads of D1 per address', async () => {
+  const limit = jest.fn(async () => ({ success: true }));
+  env.SUGGESTIONS_LIMITER = { limit };
+  expect((await get('?locale=en', { 'cf-connecting-ip': '203.0.113.9' })).status).toBe(200);
+  expect(limit).toHaveBeenCalledWith({ key: '203.0.113.9' });
+  limit.mockResolvedValueOnce({ success: false });
+  expect((await get('?locale=xx-made', { 'cf-connecting-ip': '203.0.113.9' })).status).toBe(429);
+});
+
+it('serves nothing else', async () => {
+  expect((await get('?locale=en', {}, '/assistant/suggestions')).status).toBe(404);
+  expect((await get('', {}, '/')).status).toBe(404);
+});
+
 describe('seed.mjs', () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'suggestions-'));
-    cpSync(join(D1_DIR, 'assistant-suggestions'), dir, { recursive: true });
+    cpSync(join(D1_DIR, 'pages.json'), join(dir, 'pages.json'));
+    cpSync(join(D1_DIR, 'texts'), join(dir, 'texts'), { recursive: true });
   });
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 

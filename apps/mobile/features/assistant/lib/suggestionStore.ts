@@ -3,7 +3,8 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import { I18n } from '~/lib/i18n';
 
-import { fetchSuggestionCatalog, isAssistantAvailable } from '../services/assistantApi';
+import { isAssistantAvailable } from '../services/assistantApi';
+import { fetchSuggestionCatalog } from '../services/suggestionsApi';
 import type { AssistantPage } from './pages';
 import {
   catalogQuestions,
@@ -110,7 +111,7 @@ export function heldCatalog(locale: string): SuggestionCatalog | null {
  * Checks for newer ones on mount and whenever `refreshKey` changes (a sheet
  * opening), at most every 15 minutes.
  */
-export function useSuggestionCatalog(refreshKey?: unknown): SuggestionCatalog | null {
+function useSuggestionCatalog(refreshKey?: unknown): SuggestionCatalog | null {
   const locale = I18n.locale || 'en';
   useEffect(() => {
     refreshSuggestions(locale);

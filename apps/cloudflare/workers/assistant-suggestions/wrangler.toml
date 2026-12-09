@@ -1,0 +1,35 @@
+name = "money2time-workers-assistant-suggestions"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# The Assistant's suggested questions (README: Suggested questions). The
+# money2time.com zone is on this Cloudflare account, so `wrangler deploy`
+# provisions the certificate and route for this hostname.
+routes = [
+  { pattern = "workers-assistant-suggestions.money2time.com", custom_domain = true }
+]
+
+# Reached only through the custom domain; versioned preview URLs stay on for
+# `wrangler versions upload --preview-alias <name>` by hand.
+workers_dev = false
+preview_urls = true
+
+# Requests per client IP per minute that miss the edge cache and read D1. A
+# phone misses at most once per language every few minutes, so this only stops
+# one address making up languages to read every row again and again.
+[[ratelimits]]
+name = "SUGGESTIONS_LIMITER"
+namespace_id = "2409"
+simple = { limit = 60, period = 60 }
+
+# The questions and their texts (schema and source:
+# apps/cloudflare/d1/assistant-suggestions/).
+[[d1_databases]]
+binding = "MONEY2TIME_D1_ASSISTANT_SUGGESTIONS"
+database_name = "money2time-d1-assistant-suggestions"
+database_id = "31f89d72-8252-4655-ad64-3f4fe197309c"
+
+# Workers Logs, on every version wrangler creates (deploys and preview uploads).
+[observability]
+enabled = true
+head_sampling_rate = 1

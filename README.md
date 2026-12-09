@@ -947,8 +947,8 @@ carries placeholders).
   (`useAssistantPage`, builders in `lib/pageFacts.ts` and
   `lib/suggestions.ts`): its page id, a line for the model with the page's own
   figures (Tax Relief's claims and room left, since no tool reads them), and
-  facts about what it shows. The questions come from the Worker (see
-  [Suggested questions](#suggested-questions)): up to three a page, none about
+  facts about what it shows. The questions come from their own Worker (see
+  [Assistant-suggestions Worker](#assistant-suggestions-worker)): up to three a page, none about
   goals, plans or feelings the user has not set up, and a trip album's line
   asks what the trip went on. A page that says nothing gets its tab's.
 - **Charts:** the app draws them like Insights does. Line charts are Insights'
@@ -998,51 +998,6 @@ $D1 "INSERT INTO assistant_credit_grants (id, account_id, credits, remaining, so
 $D1 "SELECT * FROM assistant_usage WHERE account_id = '<account id>' ORDER BY window_start DESC LIMIT 3"
 ```
 
-##### Suggested questions
-
-The questions the Assistant offers (its start list, and up to three on each
-page's sheet) are served by `GET /assistant/suggestions?locale=<app language>`
-from two D1 tables, so they change without an app release.
-`assistant_suggestion_texts` holds each question's text per language, with
-`{{period}}`-style blanks. `assistant_suggestion_slots` says where a question
-shows: its page, its place in the list, a `when` condition and an icon (shown
-on the start list only). The route needs no signature. It answers from the edge
-cache for 5 minutes and sends an `ETag`. The app keeps its copy in AsyncStorage
-and checks it when a sheet opens, at most every 15 minutes, so an edit reaches
-phones within about 20 minutes.
-Before its first copy arrives, a page offers only its question box.
-
-- **Pages** are paths. `start` is the Assistant's opening list. The main pages
-  are `calendar`, `accounts`, `insights`, `recurring`, `goals`, `instalments`,
-  `reimbursements`, `receipts`, `settleUp`, `taxRelief`, `albums` and
-  `settings`. An inner page such as `insights/savings_rate`, `account/credit`
-  or `albums/groups` offers its parent's questions while none of its own
-  apply, so a new inner page needs no rows until it wants its own.
-- **Conditions** read facts the page gives (`lib/pageFacts.ts`, the screens'
-  `useAssistantPage`). The facts never leave the phone. In a `when` object,
-  every key must hold: `true`/`false` asks whether a fact is set (a missing
-  fact is unset), a value asks for that value, a list asks for one of its
-  values, and `any` takes a list of conditions of which one must hold. A
-  question whose `{{blank}}` has no fact is skipped. The app skips a form it
-  does not know, so a question can rely on a newer app's facts.
-- **The source** is `apps/cloudflare/d1/receipt-scanner/assistant-suggestions/`:
-  `pages.json` (page → `[{ "q", "icon"?, "when"? }]`) and `texts/<locale>.json`
-  (id → text, one file per app language). `seed.mjs` beside it checks them
-  (English text for every question, the same blanks in every language, known
-  condition forms) and prints the SQL. On a production deploy, CI applies that
-  SQL whenever the folder changed: it upserts every row, then deletes the rows
-  the seed did not write. A hand edit in D1 takes effect at once, but the next
-  seed change overwrites it, so put lasting changes in the files.
-
-```bash
-# try a change on production D1 before it lands in the files
-$D1 "UPDATE assistant_suggestion_texts SET text = 'What did I spend this month?'
-  WHERE question_id = 'month_total' AND locale = 'en'"
-# write the files' version again (what CI does)
-node ../../d1/receipt-scanner/seed.mjs > /tmp/seed.sql && \
-  pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --file=/tmp/seed.sql
-```
-
 **Local testing on the Claude subscription.** `dev/assistant-bridge.mjs` runs
 each step through `claude -p --model claude-haiku-5-5` (no API tokens): start
 it (`node dev/assistant-bridge.mjs`, port 8790), then `wrangler dev --var
@@ -1080,6 +1035,64 @@ Dashboard secrets survive every deploy, so they only need to be set once.
 (Equivalent CLI, if you prefer: `pnpm exec wrangler secret put <NAME>`. When the
 latest Worker version is an undeployed preview version, `secret put` refuses; use
 `pnpm exec wrangler versions secret put <NAME>`, which takes effect on the next deploy.)
+
+### Assistant-suggestions Worker
+
+The questions the Assistant offers (its start list, and up to three on each
+page's sheet) come from their own Worker, `money2time-workers-assistant-suggestions`
+on `workers-assistant-suggestions.money2time.com`, and its own D1 database,
+`money2time-d1-assistant-suggestions`, so they change without an app release
+and without touching the receipt scanner. `GET /suggestions?locale=<app language>`
+is its only route and needs no signature (the app's
+`features/assistant/services/suggestionsApi.ts`;
+`EXPO_PUBLIC_MONEY2TIME_WORKERS_ASSISTANT_SUGGESTIONS` points a dev build at
+`wrangler dev`, unset is production). `assistant_suggestion_texts` holds each
+question's text per language, with `{{period}}`-style blanks, falling back to
+the base language (`zh-Hant` → `zh`) and then English.
+`assistant_suggestion_slots` says where a question shows: its page, its place in
+the list, a `when` condition and an icon (shown on the start list only). The
+Worker answers from the edge cache for 5 minutes and sends an `ETag`; a miss
+that reads D1 counts against 60 a minute per address (`SUGGESTIONS_LIMITER`).
+The app keeps its copy in AsyncStorage and checks it when a sheet opens, at most
+every 15 minutes, so an edit reaches phones within about 20 minutes. Before its
+first copy arrives, a page offers only its question box.
+
+- **Pages** are paths. `start` is the Assistant's opening list. The main pages
+  are `calendar`, `accounts`, `insights`, `recurring`, `goals`, `instalments`,
+  `reimbursements`, `receipts`, `settleUp`, `taxRelief`, `albums` and
+  `settings`. An inner page such as `insights/savings_rate`, `account/credit`
+  or `albums/groups` offers its parent's questions while none of its own
+  apply, so a new inner page needs no rows until it wants its own.
+- **Conditions** read facts the page gives (`lib/pageFacts.ts`, the screens'
+  `useAssistantPage`). The facts never leave the phone. In a `when` object,
+  every key must hold: `true`/`false` asks whether a fact is set (a missing
+  fact is unset), a value asks for that value, a list asks for one of its
+  values, and `any` takes a list of conditions of which one must hold. A
+  question whose `{{blank}}` has no fact is skipped. The app skips a form it
+  does not know, so a question can rely on a newer app's facts.
+- **The source** is `apps/cloudflare/d1/assistant-suggestions/`: `pages.json`
+  (page → `[{ "q", "icon"?, "when"? }]`) and `texts/<locale>.json` (id → text,
+  one file per app language). `seed.mjs` beside them checks them (English text
+  for every question, the same blanks in every language, known condition forms)
+  and prints the SQL. On a production deploy, CI applies `schema.sql`, then
+  that SQL whenever the folder changed: it upserts every row, then deletes the
+  rows the seed did not write. A hand edit in D1 takes effect at once, but the
+  next seed change overwrites it, so put lasting changes in the files.
+- **Deploy.** CI applies the schema and seed and deploys on merge like the
+  other Workers (the `assistant-suggestions` entry in
+  `.github/workflows/cloudflare.yml`). It has no secrets. The database was
+  created 2026-12-09 in APAC (`wrangler d1 create … --location apac`).
+
+```bash
+# in apps/cloudflare/workers/assistant-suggestions
+D1="pnpm exec wrangler d1 execute money2time-d1-assistant-suggestions --remote --command"
+# try a change on production D1 before it lands in the files
+$D1 "UPDATE assistant_suggestion_texts SET text = 'What did I spend this month?'
+  WHERE question_id = 'month_total' AND locale = 'en'"
+# write the files' version again (what CI does)
+node ../../d1/assistant-suggestions/seed.mjs > /tmp/seed.sql && \
+  pnpm exec wrangler d1 execute money2time-d1-assistant-suggestions --remote --file=/tmp/seed.sql
+```
 
 ### Places Worker
 

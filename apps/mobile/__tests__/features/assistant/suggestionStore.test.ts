@@ -11,8 +11,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 const fetchSuggestionCatalog = jest.fn();
-jest.mock('~/features/assistant/services/assistantApi', () => ({
+jest.mock('~/features/assistant/services/suggestionsApi', () => ({
   fetchSuggestionCatalog: (...args: unknown[]) => fetchSuggestionCatalog(...args),
+}));
+jest.mock('~/features/assistant/services/assistantApi', () => ({
   isAssistantAvailable: () => true,
 }));
 

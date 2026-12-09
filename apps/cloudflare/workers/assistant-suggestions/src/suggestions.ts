@@ -1,7 +1,7 @@
-// GET /assistant/suggestions?locale=ms: the suggested questions every page of
-// the app offers, in one language, from D1 (assistant_suggestion_slots and
-// assistant_suggestion_texts, written from d1/receipt-scanner/assistant-suggestions/
-// by seed.mjs). Changing them needs no app release.
+// GET /suggestions?locale=ms: the suggested questions every page of the app
+// offers, in one language, from D1 (assistant_suggestion_slots and
+// assistant_suggestion_texts, written from d1/assistant-suggestions/ by
+// seed.mjs). Changing them needs no app release.
 //
 // The app picks a page's questions itself: each slot may carry a condition
 // (`when`) on facts the page knows ("hasGoals", "otherMonth") and blanks to
@@ -12,14 +12,26 @@
 // Not signed: the texts are the same for everyone, and nothing here costs a
 // model call. Answers are cached at the edge for a few minutes, so a change in
 // D1 reaches phones within that, and an app that has the current version gets
-// a 304 (ETag).
+// a 304 (ETag). Reading D1 is rate-limited per address, so made-up languages
+// (each its own cache entry) cannot read every row again and again.
 
-import { type Env, json, logError } from '../index';
+export interface Env {
+  MONEY2TIME_D1_ASSISTANT_SUGGESTIONS: D1Database;
+  /** Cache misses per client IP; optional so local runs and tests work without it. */
+  SUGGESTIONS_LIMITER?: RateLimit;
+}
+
+export function json(data: unknown, status: number): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
 
 const LOCALE = /^[a-z]{2,3}(-[A-Za-z]{2,8})?$/;
 const CACHE_SECONDS = 300;
 
-export interface SuggestionSlot {
+interface SuggestionSlot {
   /** The question's id, a key of `questions`. */
   q: string;
   /** A clay icon name for the start list; the app ignores one it lacks. */
@@ -28,7 +40,7 @@ export interface SuggestionSlot {
   when?: Record<string, unknown>;
 }
 
-export interface SuggestionCatalog {
+interface SuggestionCatalog {
   /** Changes whenever anything below does: the ETag. */
   version: string;
   locale: string;
@@ -39,7 +51,7 @@ export interface SuggestionCatalog {
 }
 
 /** The languages to read, best first: the one asked for, its base language, English. */
-export function suggestionLocales(raw: string | null): string[] {
+function suggestionLocales(raw: string | null): string[] {
   const locale = raw && LOCALE.test(raw) ? raw : 'en';
   return [...new Set([locale, locale.split('-')[0], 'en'])];
 }
@@ -62,7 +74,7 @@ interface TextRow {
   text: string;
 }
 
-export async function readSuggestionCatalog(db: D1Database, locales: string[]): Promise<SuggestionCatalog> {
+async function readSuggestionCatalog(db: D1Database, locales: string[]): Promise<SuggestionCatalog> {
   const inList = locales.map((_, index) => `?${index + 1}`).join(', ');
   const [slots, texts] = await Promise.all([
     db
@@ -110,19 +122,25 @@ export async function readSuggestionCatalog(db: D1Database, locales: string[]): 
   return { version: (await sha256(JSON.stringify(body))).slice(0, 16), ...body };
 }
 
-export async function handleAssistantSuggestions(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+export async function handleSuggestions(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const url = new URL(request.url);
   const locales = suggestionLocales(url.searchParams.get('locale'));
   // One cache entry per language, whatever else the URL carries.
-  const cacheKey = new Request(`${url.origin}/assistant/suggestions?locale=${encodeURIComponent(locales[0])}`);
+  const cacheKey = new Request(`${url.origin}/suggestions?locale=${encodeURIComponent(locales[0])}`);
   const cache = typeof caches === 'undefined' ? null : caches.default;
   let response = (await cache?.match(cacheKey).catch(() => undefined)) ?? null;
   if (!response) {
+    if (env.SUGGESTIONS_LIMITER) {
+      const key = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      if (!(await env.SUGGESTIONS_LIMITER.limit({ key })).success) return json({ error: 'rate_limited' }, 429);
+    }
     let catalog: SuggestionCatalog;
     try {
-      catalog = await readSuggestionCatalog(env.MONEY2TIME_D1_RECEIPT_SCANNER, locales);
+      catalog = await readSuggestionCatalog(env.MONEY2TIME_D1_ASSISTANT_SUGGESTIONS, locales);
     } catch (error) {
-      logError('assistant_suggestions_error', { locale: locales[0], error: String(error).slice(0, 300) });
+      console.error(
+        JSON.stringify({ event: 'assistant_suggestions_error', locale: locales[0], error: String(error).slice(0, 300) }),
+      );
       return json({ error: 'failed' }, 503);
     }
     response = new Response(JSON.stringify(catalog), {
@@ -130,7 +148,6 @@ export async function handleAssistantSuggestions(request: Request, env: Env, ctx
         'Content-Type': 'application/json',
         'Cache-Control': `public, max-age=${CACHE_SECONDS}`,
         ETag: `"${catalog.version}"`,
-        'Access-Control-Allow-Origin': '*',
       },
     });
     if (cache) ctx.waitUntil(cache.put(cacheKey, response.clone()).catch(() => undefined));
