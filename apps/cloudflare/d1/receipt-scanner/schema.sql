@@ -124,20 +124,35 @@ CREATE TABLE IF NOT EXISTS assistant_usage (
 CREATE INDEX IF NOT EXISTS idx_assistant_usage_expires ON assistant_usage (expires_at);
 
 -- Questions charged in the last two days: a question takes its credit once, on
--- its first step (given back if that step fails), and `steps` caps how many
--- model steps it may take. `grant_id` is the grant it was charged to, if any.
-CREATE TABLE IF NOT EXISTS assistant_questions (
-  account_id  TEXT    NOT NULL,
-  question_id TEXT    NOT NULL,
-  charged_to  TEXT    NOT NULL CHECK (charged_to IN ('allowance', 'grant')),
-  grant_id    TEXT,
-  steps       INTEGER NOT NULL DEFAULT 1,
-  created_at  INTEGER NOT NULL,
-  expires_at  INTEGER NOT NULL,
+-- its first step (given back if no model answered that step, or if the user
+-- drops the question before its answer), and `steps` caps how many model steps
+-- it may take. `claim` is the request that charged it, so only that request can
+-- give the credit back; `charged_to` is NULL inside that request's batch while
+-- nothing could pay, and on a cancelled question. `interval_unit`/`window_start` are the allowance
+-- period it was charged to and `grant_id` the grant, so a refund goes back where
+-- the credit came from. `answered` is set once a step returned its answer;
+-- `cancelled` once the user dropped it unanswered (its credit given back), so a
+-- step of it arriving later is refused, not charged.
+-- (Replaces assistant_questions, which had no claim: dropped once, then a no-op.)
+DROP TABLE IF EXISTS assistant_questions;
+
+CREATE TABLE IF NOT EXISTS assistant_question_charges (
+  account_id    TEXT    NOT NULL,
+  question_id   TEXT    NOT NULL,
+  claim         TEXT    NOT NULL,
+  charged_to    TEXT    CHECK (charged_to IN ('allowance', 'grant')),
+  grant_id      TEXT,
+  interval_unit TEXT    NOT NULL,
+  window_start  INTEGER NOT NULL,
+  steps         INTEGER NOT NULL DEFAULT 1,
+  answered      INTEGER NOT NULL DEFAULT 0,
+  cancelled     INTEGER NOT NULL DEFAULT 0,
+  created_at    INTEGER NOT NULL,
+  expires_at    INTEGER NOT NULL,
   PRIMARY KEY (account_id, question_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_assistant_questions_expires ON assistant_questions (expires_at);
+CREATE INDEX IF NOT EXISTS idx_assistant_question_charges_expires ON assistant_question_charges (expires_at);
 
 -- One account's own allowance per period in place of their plan's
 -- (ASSISTANT_FREE_CREDITS / ASSISTANT_PRO_CREDITS): for a plan ('free', 'pro')

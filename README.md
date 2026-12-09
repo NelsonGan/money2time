@@ -871,13 +871,18 @@ carries placeholders).
 
 - **Model:** `ASSISTANT_MODEL` (default `MODEL`, Claude Haiku through
   OpenRouter, Anthropic BYOK), then `ASSISTANT_BACKUP_MODEL`; Claude is skipped
-  in `CLAUDE_BLOCKED_COUNTRIES` as for scans. `ASSISTANT_REASONING` (`low`) sets
+  in `CLAUDE_BLOCKED_COUNTRIES` as for scans. Last comes `WORKERS_AI_MODEL`
+  (Qwen 3.8 27B) on Cloudflare's Workers AI (`src/assistant/workersAi.ts`), so
+  a user in mainland China, whom OpenRouter refuses, and anyone during an
+  OpenRouter outage still gets answers: it calls tools in the same OpenAI-style
+  shape and reads photos, but not PDFs, which it is told it could not read.
+  Thinking is off there, as for scans. `ASSISTANT_REASONING` (`low`) sets
   the reasoning effort; Claude's reasoning comes back to the app and stays in
   the conversation (a backup model's is never sent to Claude). At most
   `ASSISTANT_MAX_STEPS` (6) steps a question; the last may not call tools (a
-  tool call a model makes anyway is dropped). The app sends its step number,
-  so a retry starts its steps again; the Worker allows twice the cap per
-  question id, then answers `409 { "error": "too_many_steps" }`, which a retry
+  tool call a model makes anyway is dropped). The Worker counts a question's
+  steps itself, retries included (a retry carries on from the step that
+  failed), then answers `409 { "error": "too_many_steps" }`, which a retry
   under that id cannot fix. A request is capped at 150,000 characters (20,000 a
   block), well below the 100K-token price step, and a model step at 16,000
   output tokens: what Haiku writes in the 60 s a model call gets.
@@ -965,29 +970,42 @@ carries placeholders).
   (`assistant.chart.columns`); a `label` column is named after the grouping.
 - **Signed in only:** the app sends its Cloud Sync session token
   (`Authorization: Bearer`; signing in is enough, sync can stay off) beside the
-  usual App User ID signature. The Worker asks cloud-sync which account it
-  belongs to (`AccountPro.accountForSession`, over the `CLOUD_SYNC_PRO`
-  binding) and answers `401 { "error": "sign_in" }` without one, before it
-  looks up Pro, so a signed-out request never reaches RevenueCat. Credits
-  belong to that account, so they follow it across phones and reinstalls; Pro
-  still comes from the install or the account, as for scans. Deploy cloud-sync
-  with or before this Worker.
+  usual App User ID signature. The Worker asks cloud-sync, in one call, which
+  account it belongs to and whether that account has Pro
+  (`AccountPro.sessionAccount`, over the `CLOUD_SYNC_PRO` binding), and
+  answers `401 { "error": "sign_in" }` without one. Credits belong to that
+  account, so they follow it across phones and reinstalls, and so does Pro: the
+  Pro allowance needs a Pro purchase linked to the account (`pro_links`), so a
+  Pro phone signed in to another account does not give it Pro. Deploy
+  cloud-sync with or before this Worker: until it has `sessionAccount`, every
+  Assistant request answers 503 before any credit is taken.
 - **Credits:** one question is one credit however many steps it takes. Its
-  first step takes the credit before the model is called, with one atomic
-  write guarded by the limit, so requests sent at once cannot overspend. A
-  step that fails because no model answered (an HTTP error from OpenRouter,
-  a dropped connection, no capacity, no model left to try) gives back what it
-  took: its step, and its credit when it was the question's first step and no
-  other request has stepped on the same id since. A step a model may have
-  billed keeps both: one that answered with nothing usable, or one the Worker
-  stopped waiting for (OpenRouter bills a call that is not streamed in full
-  even then). The app retries a failed question under the same `questionId`,
-  which is never charged twice, so a question that never gets an answer costs
-  at most one credit, and none when no model ever answered. Free and Pro
-  get `ASSISTANT_FREE_CREDITS` (10) and `ASSISTANT_PRO_CREDITS` (300) a month,
-  starting again on the 1st (UTC). `402 { "error": "no_credits" }` when none are
-  left; `POST /assistant/credits` returns the balance. `ASSISTANT_LIMITER`
-  allows 40 requests per IP a minute, steps and credit checks together.
+  first step takes the credit before the model is called. Each charge, refund
+  and cancel is one D1 batch, which runs as one transaction: requests sent at
+  once cannot overspend, and a request cut off half way never leaves a credit
+  taken without its question (`assistant_question_charges`) or the other way
+  round. A step that fails because no model answered (an HTTP error from
+  OpenRouter, a dropped connection, no capacity, no model left to try) gives
+  back what it took: its step, and its credit when it was the question's first
+  step and no other request has stepped on the same id since. A step a model
+  may have billed keeps both: one that answered with nothing usable, or one the
+  Worker stopped waiting for (OpenRouter bills a call that is not streamed in
+  full even then). The app retries a failed question under the same
+  `questionId`, carrying on from the step that failed, which is never charged
+  twice; a question takes at most `ASSISTANT_MAX_STEPS` (6) steps in all,
+  retries included, and the last may not call tools. When the user drops a
+  question before its answer (starts a new chat, opens another one, deletes them all),
+  the app sends `POST /assistant/cancel { questionId }` and its credit goes
+  back; a step still running for it, or one the cancel overtook, then returns
+  `409 { "error": "cancelled" }` instead of being charged or answered (the
+  question stays marked cancelled), and an answered question keeps its credit. Free and
+  Pro get `ASSISTANT_FREE_CREDITS` (10) and `ASSISTANT_PRO_CREDITS` (300) a
+  month, starting again on the 1st (UTC). `402 { "error": "no_credits" }` when
+  none are left; `POST /assistant/credits` returns the balance. Two rate limits
+  cover the three routes together: `ASSISTANT_LIMITER`, 120 requests a minute
+  per IP address (room for a family or an office behind one address), and
+  `ASSISTANT_ACCOUNT_LIMITER`, 40 a minute per account, so one account cannot
+  spread its requests over many addresses.
 
 ```bash
 D1="pnpm exec wrangler d1 execute money2time-d1-receipt-scanner --remote --command"
@@ -1237,8 +1255,10 @@ is the old behaviour) rather than dropping sessions on the floor.
 whether an install gets Pro through its account, as `POST /v1/account/status`
 would, without linking it or marking it as seen (`installHasAccountPro` in
 `src/revenuecat.ts`, found through the `account_phones_app_user_id_idx`
-index). It has no route: only a service binding on this Cloudflare account
-reaches it (the receipt scanner's `CLOUD_SYNC_PRO`).
+index). `AccountPro.sessionAccount(token)` answers whose a session token is and
+whether that account has Pro (`isAccountPro`), for the Assistant's credits.
+They have no route: only a service binding on this Cloudflare account
+reaches them (the receipt scanner's `CLOUD_SYNC_PRO`).
 
 #### Turnstile
 

@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react-native';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ClayIcon, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -39,12 +40,32 @@ export function QuestionList({
           }
         >
           <ClayIcon name={suggestion.icon} size={28} />
-          <Text variant="body" className="min-w-0 flex-1" numberOfLines={2}>
-            {suggestion.question}
-          </Text>
+          <QuestionText question={suggestion.question} />
           <ChevronRight size={16} color={colors.textMuted} />
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+/**
+ * A question of up to two lines. On Android a question that only just fits on
+ * one line is measured as two (a hair narrower than the width it is drawn at),
+ * so its row came out two lines tall around one drawn line. Laid out at its
+ * own width once known, it is measured and drawn alike.
+ */
+function QuestionText({ question }: { question: string }) {
+  const [width, setWidth] = useState<number | null>(null);
+  return (
+    <View
+      className="min-w-0 flex-1"
+      onLayout={
+        Platform.OS === 'android' ? (event) => setWidth(event.nativeEvent.layout.width) : undefined
+      }
+    >
+      <Text variant="body" numberOfLines={2} style={width === null ? undefined : { width }}>
+        {question}
+      </Text>
     </View>
   );
 }

@@ -8,7 +8,7 @@
 // Worker's secrets — never in the app.
 
 import type { CreditsEnv } from './assistant/credits';
-import { type AssistantEnv, handleAssistantCredits, handleAssistantStep } from './assistant/route';
+import { type AssistantEnv, handleAssistantCancel, handleAssistantCredits, handleAssistantStep } from './assistant/route';
 import { pruneCreditStatements } from './assistant/credits';
 import { AiTrace, type OpenRouterUsage, type PostHogEnv, readSessionId } from './posthog';
 import type { PromptEnv, ResolvedPrompt } from './prompts';
@@ -204,9 +204,13 @@ export default {
       return handleAssistantStep(request, env, ctx);
     }
     if (request.method === 'POST' && url.pathname === '/assistant/credits') {
-      // The same budget as the steps: it reads the session and the entitlement.
+      // The same budget as the steps: it reads the session and the account's Pro.
       if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
       return handleAssistantCredits(request, env);
+    }
+    if (request.method === 'POST' && url.pathname === '/assistant/cancel') {
+      if (await overLimit(env.ASSISTANT_LIMITER, request)) return json({ error: 'rate_limited' }, 429);
+      return handleAssistantCancel(request, env);
     }
     if (request.method !== 'POST' || url.pathname !== '/scan') {
       return json({ error: 'not_found' }, 404);

@@ -717,12 +717,16 @@ function summarize(data: AssistantData, input: Input, ref: string): ToolOutput {
     if (where) meta.search_categories = where;
   }
   if (isTime && buckets.length > 0) {
-    // Buckets the range only partly covers (a payday month cut by a calendar
-    // year, the week a range starts mid-way) are not ranked or averaged.
-    const whole = buckets.filter((b) => !isPartialBucket(data, group, b.key, range));
-    const ranked = whole.length > 0 ? whole : buckets;
-    if (ranked.length < buckets.length) {
-      meta.partial = buckets
+    // Buckets after today hold nothing yet (what is planned there is
+    // after_today), and buckets the range only partly covers (a payday month
+    // cut by a calendar year, the week a range starts mid-way): neither is
+    // ranked or averaged.
+    const current = TIME_GROUPS.has(group) ? bucketKeyOf(data, group, data.today) : null;
+    const due = current ? buckets.filter((b) => b.key <= current) : buckets;
+    const whole = due.filter((b) => !isPartialBucket(data, group, b.key, range));
+    const ranked = whole.length > 0 ? whole : due.length > 0 ? due : buckets;
+    if (whole.length < due.length) {
+      meta.partial = due
         .filter((b) => !whole.includes(b))
         .map((b) => b.label)
         .join(', ');
@@ -1561,10 +1565,11 @@ function getRecurring(data: AssistantData, input: Input, ref: string): ToolOutpu
     const category = rule.categoryId ? data.categories.find((c) => c.id === rule.categoryId) : null;
     if (rule.isActive) {
       if (isIncome) monthlyIncome += perMonth;
-      else {
+      else if (perMonth > 0) {
         monthly += perMonth;
         // Each category's part of the bills, read off: "my subscriptions"
         // often means one category, which the model would add up by hand.
+        // A repayment not counted as spending adds nothing to them.
         const key = category?.name ?? (rule.type === 'transfer' ? 'Repayments' : 'Uncategorized');
         const entry = byCategory.get(key) ?? { value: 0, count: 0 };
         entry.value += perMonth;

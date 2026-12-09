@@ -10,11 +10,17 @@
 //   a purchase is never granted twice); support grants them by hand today, with
 //   SQL (README).
 //
-// A question takes its credit on its first step, once (assistant_questions
+// A question takes its credit on its first step, once (assistant_question_charges
 // remembers it, which also caps its steps). A step no model answered gives
 // back what it took (route.ts decides; one a model may have billed keeps it),
 // and the app retries a failed question under the same id, which is never
-// charged twice. Tables: apps/cloudflare/d1/receipt-scanner/schema.sql.
+// charged twice. A question the user drops before its answer gives its credit
+// back (cancelQuestion), and the question stays marked cancelled until it
+// expires, so a step of it that reaches the Worker after the cancel is refused
+// instead of charged again. Every charge, refund and cancel is one D1 batch, which
+// runs as one transaction: a request cut off half way never leaves a credit
+// taken without its question, or the other way round. Tables:
+// apps/cloudflare/d1/receipt-scanner/schema.sql.
 
 import type { Env } from '../index';
 import { type Interval, toInterval, windowEnd, windowStart } from '../interval';
@@ -39,12 +45,6 @@ export interface CreditsState {
   resetsAt: string;
 }
 
-export interface QuestionState {
-  /** Steps this question has taken so far (0 = new question). */
-  steps: number;
-  charged: boolean;
-}
-
 const DEFAULT_FREE = 10;
 const DEFAULT_PRO = 300;
 const MONTH: Interval = { count: 1, unit: 'month' };
@@ -61,17 +61,12 @@ function planAllowance(env: Env, isPro: boolean): number {
   return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : isPro ? DEFAULT_PRO : DEFAULT_FREE;
 }
 
-/** The user's credits now, and how far this question has gone. One round trip. */
-export async function readCredits(
-  env: Env,
-  accountId: string,
-  isPro: boolean,
-  now: Date,
-  questionId?: string,
-): Promise<{ credits: CreditsState; question: QuestionState }> {
+type CreditsRow = { used: number | null; override: number | null; extra: number | null };
+
+/** The statement that reads the user's credits; the last one of every batch, for the state after it. */
+function creditsStatement(env: Env, accountId: string, isPro: boolean, now: Date) {
   const period = interval(env);
-  const nowMs = now.getTime();
-  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+  return env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
     `SELECT
        (SELECT count FROM assistant_usage
          WHERE account_id = ?1 AND interval_unit = ?2 AND window_start = ?3) AS used,
@@ -81,26 +76,32 @@ export async function readCredits(
          ORDER BY plan = 'any' LIMIT 1) AS override,
        (SELECT COALESCE(SUM(remaining), 0) FROM assistant_credit_grants
          WHERE account_id = ?1 AND remaining > 0
-           AND (expires_at IS NULL OR expires_at > ?5)) AS extra,
-       (SELECT steps FROM assistant_questions
-         WHERE account_id = ?1 AND question_id = ?6) AS steps`,
-  )
-    .bind(accountId, period.unit, windowStart(period, now), isPro ? 'pro' : 'free', nowMs, questionId ?? '')
-    .first<{ used: number | null; override: number | null; extra: number | null; steps: number | null }>();
+           AND (expires_at IS NULL OR expires_at > ?5)) AS extra`,
+  ).bind(accountId, period.unit, windowStart(period, now), isPro ? 'pro' : 'free', now.getTime());
+}
+
+function toCredits(env: Env, isPro: boolean, now: Date, row: CreditsRow | null | undefined): CreditsState {
   const limit = row?.override ?? planAllowance(env, isPro);
   const used = row?.used ?? 0;
   const extra = row?.extra ?? 0;
   return {
-    credits: {
-      plan: isPro ? 'pro' : 'free',
-      limit,
-      used,
-      extra,
-      remaining: Math.max(0, limit - used) + extra,
-      resetsAt: new Date(windowEnd(period, now)).toISOString(),
-    },
-    question: { steps: row?.steps ?? 0, charged: row?.steps != null },
+    plan: isPro ? 'pro' : 'free',
+    limit,
+    used,
+    extra,
+    remaining: Math.max(0, limit - used) + extra,
+    resetsAt: new Date(windowEnd(interval(env), now)).toISOString(),
   };
+}
+
+/** The user's credits now. */
+export async function readCredits(env: Env, accountId: string, isPro: boolean, now: Date): Promise<CreditsState> {
+  return toCredits(env, isPro, now, await creditsStatement(env, accountId, isPro, now).first<CreditsRow>());
+}
+
+/** The rows a batch statement returned. */
+function rowsOf<T>(result: D1Result | undefined): T[] {
+  return (result?.results ?? []) as T[];
 }
 
 /** Where a question's credit came from: the period's allowance, or a grant. */
@@ -113,19 +114,28 @@ export type StepClaim =
       /** This step's number within its question (1 = the first). */
       step: number;
       credits: CreditsState;
+      /** This request's mark on the question, so only it can give back what it took. */
+      token: string;
       /** Set when this step took the question's credit; a failed step gives it back. */
       charged?: Charge;
     }
-  | { ok: false; reason: 'no_credits' | 'too_many_steps'; credits: CreditsState };
+  | { ok: false; reason: 'no_credits' | 'too_many_steps' | 'cancelled'; credits: CreditsState };
 
 /**
- * Claims one model step of a question, before the model is called. The first
- * step of a new question takes its credit, from the allowance while it lasts
- * and then from the grant that expires first; later steps only count. Every
- * write is one atomic statement guarded by its limit, so requests sent at once
- * can never spend more than the user has. When no model then answers,
- * `releaseStep` gives back what it took, and a retry of the same question id
- * is never charged again.
+ * Claims one model step of a question, before the model is called, in one
+ * batch (one transaction, so requests sent at once can never spend more than
+ * the user has, and none is left half done):
+ *
+ * 1. a question already charged counts the step, up to `maxSteps`;
+ * 2. a new one is inserted under this request's token, its charge decided in
+ *    the same statement: the allowance while it lasts, then the grant that
+ *    expires first, or nothing;
+ * 3. the allowance or the grant pays, only for the row with this token;
+ * 4. a row nothing could pay for is removed again;
+ * 5. the question's row and the credits after are read back.
+ *
+ * When no model then answers, `releaseStep` gives back what it took, and a
+ * retry of the same question id is never charged again.
  */
 export async function claimStep(
   env: Env,
@@ -135,151 +145,214 @@ export async function claimStep(
   maxSteps: number,
   now: Date,
 ): Promise<StepClaim> {
-  const { credits, question } = await readCredits(env, accountId, isPro, now, questionId);
-  if (question.charged) return countStep(env, accountId, questionId, maxSteps, credits);
-  if (credits.remaining <= 0) return { ok: false, reason: 'no_credits', credits };
-
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
-  const nowMs = now.getTime();
   const period = interval(env);
-  let after: CreditsState;
-  let charged: Charge;
-  const usage = await db
-    .prepare(
-      `INSERT INTO assistant_usage (account_id, interval_unit, window_start, count, expires_at)
-       SELECT ?1, ?2, ?3, 1, ?4 WHERE ?5 > 0
-       ON CONFLICT(account_id, interval_unit, window_start) DO UPDATE SET count = count + 1
-         WHERE count < ?5
-       RETURNING count`,
-    )
-    .bind(accountId, period.unit, windowStart(period, now), windowEnd(period, now), credits.limit)
-    .first<{ count: number }>();
-  if (usage) {
-    charged = { to: 'allowance' };
-    after = { ...credits, used: usage.count, remaining: Math.max(0, credits.limit - usage.count) + credits.extra };
-  } else {
-    const grant = await db
+  const nowMs = now.getTime();
+  const token = crypto.randomUUID();
+  // ?1 account, ?2 question, ?3 token.
+  const mine = 'account_id = ?1 AND question_id = ?2 AND claim = ?3';
+  const results = await db.batch([
+    db
+      .prepare(
+        `UPDATE assistant_question_charges SET steps = steps + 1
+          WHERE account_id = ?1 AND question_id = ?2 AND steps < ?3 AND cancelled = 0
+          RETURNING steps`,
+      )
+      .bind(accountId, questionId, maxSteps),
+    db
+      .prepare(
+        `WITH
+           allowance AS (
+             SELECT COALESCE(
+                      (SELECT monthly_limit FROM assistant_credit_overrides
+                        WHERE account_id = ?1 AND plan IN ('any', ?7)
+                          AND (expires_at IS NULL OR expires_at > ?8)
+                        ORDER BY plan = 'any' LIMIT 1),
+                      ?9)
+                    > COALESCE(
+                      (SELECT count FROM assistant_usage
+                        WHERE account_id = ?1 AND interval_unit = ?4 AND window_start = ?5),
+                      0) AS has_room),
+           first_grant AS (
+             SELECT id FROM assistant_credit_grants
+              WHERE account_id = ?1 AND remaining > 0
+                AND (expires_at IS NULL OR expires_at > ?8)
+              ORDER BY expires_at IS NULL, expires_at, created_at LIMIT 1)
+         INSERT INTO assistant_question_charges
+           (account_id, question_id, claim, charged_to, grant_id, interval_unit, window_start, steps, answered, created_at, expires_at)
+         SELECT ?1, ?2, ?3,
+                CASE WHEN allowance.has_room THEN 'allowance'
+                     WHEN (SELECT id FROM first_grant) IS NOT NULL THEN 'grant' END,
+                CASE WHEN allowance.has_room THEN NULL ELSE (SELECT id FROM first_grant) END,
+                ?4, ?5, 1, 0, ?8, ?6
+           FROM allowance WHERE 1
+         ON CONFLICT(account_id, question_id) DO NOTHING`,
+      )
+      .bind(
+        accountId,
+        questionId,
+        token,
+        period.unit,
+        windowStart(period, now),
+        nowMs + QUESTION_TTL_MS,
+        isPro ? 'pro' : 'free',
+        nowMs,
+        planAllowance(env, isPro),
+      ),
+    db
+      .prepare(
+        `INSERT INTO assistant_usage (account_id, interval_unit, window_start, count, expires_at)
+         SELECT ?1, interval_unit, window_start, 1, ?4 FROM assistant_question_charges
+          WHERE ${mine} AND charged_to = 'allowance'
+         ON CONFLICT(account_id, interval_unit, window_start) DO UPDATE SET count = count + 1`,
+      )
+      .bind(accountId, questionId, token, windowEnd(period, now)),
+    db
       .prepare(
         `UPDATE assistant_credit_grants SET remaining = remaining - 1
           WHERE remaining > 0
-            AND id = (SELECT id FROM assistant_credit_grants
-                       WHERE account_id = ?1 AND remaining > 0
-                         AND (expires_at IS NULL OR expires_at > ?2)
-                       ORDER BY expires_at IS NULL, expires_at, created_at LIMIT 1)
-          RETURNING id`,
+            AND id = (SELECT grant_id FROM assistant_question_charges WHERE ${mine} AND charged_to = 'grant')`,
       )
-      .bind(accountId, nowMs)
-      .first<{ id: string }>();
-    if (!grant) {
-      return { ok: false, reason: 'no_credits', credits: { ...credits, used: credits.limit, extra: 0, remaining: 0 } };
-    }
-    charged = { to: 'grant', grantId: grant.id };
-    const extra = Math.max(0, credits.extra - 1);
-    after = { ...credits, used: Math.max(credits.used, credits.limit), extra, remaining: extra };
+      .bind(accountId, questionId, token),
+    db
+      .prepare(`DELETE FROM assistant_question_charges WHERE ${mine} AND charged_to IS NULL`)
+      .bind(accountId, questionId, token),
+    db
+      .prepare(
+        `SELECT claim = ?3 AS mine, charged_to, grant_id, cancelled FROM assistant_question_charges
+          WHERE account_id = ?1 AND question_id = ?2`,
+      )
+      .bind(accountId, questionId, token),
+    creditsStatement(env, accountId, isPro, now),
+  ]);
+  const stepped = rowsOf<{ steps: number }>(results[0])[0];
+  const question = rowsOf<{
+    mine: number;
+    charged_to: 'allowance' | 'grant';
+    grant_id: string | null;
+    cancelled: number;
+  }>(results[5])[0];
+  const credits = toCredits(env, isPro, now, rowsOf<CreditsRow>(results[6])[0]);
+  if (!question) return { ok: false, reason: 'no_credits', credits };
+  if (question.cancelled) return { ok: false, reason: 'cancelled', credits };
+  if (question.mine) {
+    const charged: Charge =
+      question.charged_to === 'grant' ? { to: 'grant', grantId: question.grant_id ?? '' } : { to: 'allowance' };
+    return { ok: true, step: 1, credits, token, charged };
   }
-
-  const inserted = await db
-    .prepare(
-      `INSERT INTO assistant_questions (account_id, question_id, charged_to, grant_id, steps, created_at, expires_at)
-       VALUES (?1, ?2, ?3, ?4, 1, ?5, ?6)
-       ON CONFLICT(account_id, question_id) DO NOTHING`,
-    )
-    .bind(
-      accountId,
-      questionId,
-      charged.to,
-      charged.to === 'grant' ? charged.grantId : null,
-      nowMs,
-      nowMs + QUESTION_TTL_MS,
-    )
-    .run();
-  if (!inserted.meta.changes) {
-    // Another request charged this question first: give this credit back.
-    await refund(env, accountId, charged, now);
-    return countStep(env, accountId, questionId, maxSteps, credits);
-  }
-  return { ok: true, step: 1, credits: after, charged };
-}
-
-async function countStep(
-  env: Env,
-  accountId: string,
-  questionId: string,
-  maxSteps: number,
-  credits: CreditsState,
-): Promise<StepClaim> {
-  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
-    `UPDATE assistant_questions SET steps = steps + 1
-      WHERE account_id = ?1 AND question_id = ?2 AND steps < ?3
-      RETURNING steps`,
-  )
-    .bind(accountId, questionId, maxSteps)
-    .first<{ steps: number }>();
-  return row ? { ok: true, step: row.steps, credits } : { ok: false, reason: 'too_many_steps', credits };
-}
-
-async function refund(
-  env: Env,
-  accountId: string,
-  charged: Charge,
-  now: Date,
-) {
-  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
-  if (charged.to === 'grant') {
-    await db
-      .prepare('UPDATE assistant_credit_grants SET remaining = MIN(credits, remaining + 1) WHERE id = ?1')
-      .bind(charged.grantId)
-      .run();
-    return;
-  }
-  const period = interval(env);
-  await db
-    .prepare(
-      `UPDATE assistant_usage SET count = count - 1
-        WHERE account_id = ?1 AND interval_unit = ?2 AND window_start = ?3 AND count > 0`,
-    )
-    .bind(accountId, period.unit, windowStart(period, now))
-    .run();
+  return stepped ? { ok: true, step: stepped.steps, credits, token } : { ok: false, reason: 'too_many_steps', credits };
 }
 
 /**
- * Gives back what a failed step claimed: its credit when it was the
- * question's first step (and forgets the question), or else its step.
+ * The statements that give back a question's credit (to the allowance window
+ * or the grant it came from), for the rows `where` picks (?1 account,
+ * ?2 question, then the statement's own parameters). The caller's next
+ * statement forgets the charge.
+ */
+function refundStatements(env: Env, where: string, params: (string | number)[]) {
+  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+  return [
+    db
+      .prepare(
+        `UPDATE assistant_usage SET count = count - 1
+          WHERE count > 0 AND EXISTS (
+            SELECT 1 FROM assistant_question_charges AS q
+             WHERE ${where} AND q.charged_to = 'allowance'
+               AND q.account_id = assistant_usage.account_id
+               AND q.interval_unit = assistant_usage.interval_unit
+               AND q.window_start = assistant_usage.window_start)`,
+      )
+      .bind(...params),
+    db
+      .prepare(
+        `UPDATE assistant_credit_grants SET remaining = MIN(credits, remaining + 1)
+          WHERE id = (SELECT q.grant_id FROM assistant_question_charges AS q WHERE ${where} AND q.charged_to = 'grant')`,
+      )
+      .bind(...params),
+  ];
+}
+
+/**
+ * Gives back what a failed step claimed, in one batch: its credit when it was
+ * the question's first step and nothing has stepped on the question since (the
+ * question is forgotten), or else its step. A question cancelled meanwhile has
+ * no row left, so nothing is given back twice.
  */
 export async function releaseStep(
   env: Env,
   accountId: string,
+  isPro: boolean,
   questionId: string,
   claim: Extract<StepClaim, { ok: true }>,
   now: Date,
 ): Promise<CreditsState> {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
-  // Forget the question only while this step is its only one: when another
-  // request has stepped on the same id since, the credit stays spent.
-  const forgotten =
-    claim.charged &&
-    (await db
+  const firstStep = 'q.account_id = ?1 AND q.question_id = ?2 AND q.claim = ?3 AND q.steps = 1 AND q.cancelled = 0';
+  const params = [accountId, questionId, claim.charged ? claim.token : ''];
+  const results = await db.batch([
+    ...refundStatements(env, firstStep, params),
+    db.prepare(`DELETE FROM assistant_question_charges AS q WHERE ${firstStep}`).bind(...params),
+    db
       .prepare(
-        `DELETE FROM assistant_questions WHERE account_id = ?1 AND question_id = ?2 AND steps = 1
-         RETURNING question_id`,
+        `UPDATE assistant_question_charges SET steps = steps - 1
+          WHERE account_id = ?1 AND question_id = ?2 AND steps > 1 AND cancelled = 0`,
       )
-      .bind(accountId, questionId)
-      .first());
-  if (!claim.charged || !forgotten) {
-    await db
+      .bind(accountId, questionId),
+    creditsStatement(env, accountId, isPro, now),
+  ]);
+  return toCredits(env, isPro, now, rowsOf<CreditsRow>(results.at(-1))[0]);
+}
+
+/**
+ * The user dropped a question before its answer: its credit goes back and the
+ * question is marked cancelled, in one batch, so a step of it still on its way
+ * is refused rather than charged. The mark is written even when no step has
+ * arrived yet (the cancel overtook it). An answered question keeps its credit;
+ * cancelling twice gives back once.
+ */
+export async function cancelQuestion(
+  env: Env,
+  accountId: string,
+  isPro: boolean,
+  questionId: string,
+  now: Date,
+): Promise<CreditsState> {
+  const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
+  const period = interval(env);
+  const nowMs = now.getTime();
+  const results = await db.batch([
+    ...refundStatements(env, 'q.account_id = ?1 AND q.question_id = ?2 AND q.answered = 0 AND q.cancelled = 0', [
+      accountId,
+      questionId,
+    ]),
+    db
       .prepare(
-        `UPDATE assistant_questions SET steps = steps - 1
-          WHERE account_id = ?1 AND question_id = ?2 AND steps > 1`,
+        `INSERT INTO assistant_question_charges
+           (account_id, question_id, claim, charged_to, grant_id, interval_unit, window_start, steps, answered, cancelled, created_at, expires_at)
+         VALUES (?1, ?2, '', NULL, NULL, ?3, ?4, 0, 0, 1, ?5, ?6)
+         ON CONFLICT(account_id, question_id) DO UPDATE
+           SET cancelled = 1, charged_to = NULL, grant_id = NULL
+           WHERE answered = 0`,
       )
-      .bind(accountId, questionId)
-      .run();
-    return claim.credits;
-  }
-  await refund(env, accountId, claim.charged, now);
-  const { credits } = claim;
-  return claim.charged.to === 'allowance'
-    ? { ...credits, used: Math.max(0, credits.used - 1), remaining: credits.remaining + 1 }
-    : { ...credits, extra: credits.extra + 1, remaining: credits.remaining + 1 };
+      .bind(accountId, questionId, period.unit, windowStart(period, now), nowMs, nowMs + QUESTION_TTL_MS),
+    creditsStatement(env, accountId, isPro, now),
+  ]);
+  return toCredits(env, isPro, now, rowsOf<CreditsRow>(results.at(-1))[0]);
+}
+
+/**
+ * Marks the question answered, so cancelling it later gives nothing back.
+ * False when it was cancelled while this step ran: the answer is not given.
+ */
+export async function markAnswered(env: Env, accountId: string, questionId: string): Promise<boolean> {
+  const row = await env.MONEY2TIME_D1_RECEIPT_SCANNER.prepare(
+    `UPDATE assistant_question_charges SET answered = 1
+      WHERE account_id = ?1 AND question_id = ?2 AND cancelled = 0
+      RETURNING question_id`,
+  )
+    .bind(accountId, questionId)
+    .first();
+  return row !== null;
 }
 
 /** Statements for the daily prune. Grants are kept (they are the purchase record). */
@@ -287,7 +360,7 @@ export function pruneCreditStatements(env: Env, nowMs: number) {
   const db = env.MONEY2TIME_D1_RECEIPT_SCANNER;
   return [
     db.prepare('DELETE FROM assistant_usage WHERE expires_at <= ?1').bind(nowMs),
-    db.prepare('DELETE FROM assistant_questions WHERE expires_at <= ?1').bind(nowMs),
+    db.prepare('DELETE FROM assistant_question_charges WHERE expires_at <= ?1').bind(nowMs),
     db.prepare('DELETE FROM assistant_credit_overrides WHERE expires_at <= ?1').bind(nowMs),
   ];
 }

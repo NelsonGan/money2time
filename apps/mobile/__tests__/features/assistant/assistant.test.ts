@@ -371,6 +371,51 @@ describe('AssistantConversation', () => {
     expect(after.slice(0, before.length)).toEqual(before);
   });
 
+  it('carries a failed question on from the step that failed when asked again', async () => {
+    const requests: StepRequest[] = [];
+    let fail = true;
+    const transport = async (request: StepRequest): Promise<StepResponse> => {
+      requests.push(JSON.parse(JSON.stringify(request)));
+      if (request.step === 1) {
+        return {
+          content: [{ type: 'tool_use', id: 't1', name: 'summarize', input: {} }],
+          stopReason: 'tool_use',
+        };
+      }
+      if (fail) {
+        fail = false;
+        throw new Error('dropped');
+      }
+      return { content: [{ type: 'text', text: 'Done' }], stopReason: 'end_turn' };
+    };
+    const chat = new AssistantConversation(transport, () => data);
+    await expect(chat.ask('Q?', { questionId: 'q-1' })).rejects.toThrow('dropped');
+    const result = await chat.ask('Q?', { questionId: 'q-1' });
+    expect(result.text).toBe('Done');
+    // Step 1 (and its tool) ran once; the retry sent step 2 again, as it stood.
+    expect(requests.map((request) => request.step)).toEqual([1, 2, 2]);
+    expect(requests[2].messages).toEqual(requests[1].messages);
+    expect(result.toolCalls).toHaveLength(1);
+    expect(result.steps).toBe(2);
+  });
+
+  it('starts a new question afresh after another one failed', async () => {
+    const requests: StepRequest[] = [];
+    let fail = true;
+    const transport = async (request: StepRequest): Promise<StepResponse> => {
+      requests.push(JSON.parse(JSON.stringify(request)));
+      if (fail) {
+        fail = false;
+        throw new Error('dropped');
+      }
+      return { content: [{ type: 'text', text: 'Done' }], stopReason: 'end_turn' };
+    };
+    const chat = new AssistantConversation(transport, () => data);
+    await expect(chat.ask('First?', { questionId: 'q-1' })).rejects.toThrow('dropped');
+    await chat.ask('Second?', { questionId: 'q-2' });
+    expect(JSON.stringify(requests[1].messages)).not.toContain('First?');
+  });
+
   it('keeps the question id it is given, for a free retry', async () => {
     const { requests, chat } = scripted();
     await chat.ask('Again?', { questionId: 'question-123' });

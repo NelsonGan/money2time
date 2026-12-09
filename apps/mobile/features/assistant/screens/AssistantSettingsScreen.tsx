@@ -50,7 +50,8 @@ function SwitchCard({
           <FormSwitchRow
             label={row.label}
             info={row.info}
-            value={prefs[row.key]}
+            // A switch that does nothing now shows off, as the app treats it.
+            value={prefs[row.key] && !row.disabled}
             disabled={row.disabled}
             onValueChange={(value) => {
               setAssistantPref(row.key, value);

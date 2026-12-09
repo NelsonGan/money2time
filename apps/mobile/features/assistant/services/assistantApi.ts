@@ -204,8 +204,8 @@ async function toWireMessages(
           type: 'document',
           media_type: 'application/pdf',
           data,
-          // The Worker takes names up to 200 characters.
-          name: attachment.name.slice(0, MAX_FILE_NAME),
+          // Cut by characters, so an emoji is never split in two.
+          name: Array.from(attachment.name).slice(0, MAX_FILE_NAME).join(''),
         });
       } else {
         content.push({ type: 'image', media_type: 'image/jpeg', data });
@@ -253,4 +253,27 @@ export async function fetchAssistantCredits(
     CREDITS_TIMEOUT_MS,
   )) as { credits?: unknown };
   return parseCredits(payload?.credits) ?? null;
+}
+
+/**
+ * Tells the Worker the user dropped a question before its answer, so its
+ * credit goes back (an answered question keeps it). The credits after, or null
+ * when the Worker could not be told: it never throws.
+ */
+export async function cancelQuestion(
+  appUserId: string,
+  sessionToken: SessionToken,
+  questionId: string,
+): Promise<CreditsState | null> {
+  try {
+    const payload = (await post(
+      '/assistant/cancel',
+      { appUserId, questionId },
+      sessionToken,
+      CREDITS_TIMEOUT_MS,
+    )) as { credits?: unknown };
+    return parseCredits(payload?.credits) ?? null;
+  } catch {
+    return null;
+  }
 }

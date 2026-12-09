@@ -52,10 +52,15 @@ function withinLimit(rows: Dataset['rows'], limit: number): Dataset['rows'] {
   if (rows.length <= limit) return rows;
   const rest = rows.slice(limit - 1);
   const shares = rest.map((row) => row.share);
+  // A tool's own "Other (k)" row already stands for k groups.
+  const groups = rest.reduce((sum, row) => {
+    const folded = /^Other \((\d+)\)$/.exec(String(row.label));
+    return sum + (folded ? Number(folded[1]) : 1);
+  }, 0);
   return [
     ...rows.slice(0, limit - 1),
     {
-      label: `Other (${rest.length})`,
+      label: `Other (${groups})`,
       value: rest.reduce((sum, row) => sum + Number(row.value), 0),
       ...(shares.every((share) => typeof share === 'number')
         ? { share: shares.reduce<number>((sum, share) => sum + Number(share), 0) }

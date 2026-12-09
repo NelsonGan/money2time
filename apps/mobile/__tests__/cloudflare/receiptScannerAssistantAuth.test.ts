@@ -1,36 +1,23 @@
-// The assistant asks only for a signed-in app: POST /assistant and
-// /assistant/credits need the Cloud Sync session token, the cloud-sync Worker
-// (CLOUD_SYNC_PRO) says whose it is, and credits are that account's.
+// The assistant asks only for a signed-in app: POST /assistant,
+// /assistant/credits and /assistant/cancel need the Cloud Sync session token,
+// the cloud-sync Worker (CLOUD_SYNC_PRO) says whose it is and whether that
+// account has Pro, and credits are that account's.
 import { createHmac, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-jest.mock('../../../cloudflare/workers/receipt-scanner/src/revenuecat', () => ({
-  getEntitlement: jest.fn(async () => ({ isPro: false })),
-}));
+import { fakeD1 } from '../helpers/d1';
 
 const worker = require('../../../cloudflare/workers/receipt-scanner/src/index').default;
-const { getEntitlement } = require('../../../cloudflare/workers/receipt-scanner/src/revenuecat');
 
 const SCHEMA = join(__dirname, '../../../cloudflare/d1/receipt-scanner/schema.sql');
 const SECRET = 'assistant-test-secret';
-const SESSIONS: Record<string, string> = { 'token-a': 'acct_a', 'token-b': 'acct_b' };
-
-function d1(db: DatabaseSync) {
-  return {
-    prepare: (sql: string) => ({
-      bind: (...args: (string | number | null)[]) => {
-        const statement = () => db.prepare(sql.replace(/\?(\d+)/g, ':p$1'));
-        const params = () => Object.fromEntries(args.map((value, i) => [`p${i + 1}`, value]));
-        return {
-          first: async () => statement().get(params()) ?? null,
-          run: async () => ({ meta: { changes: Number(statement().run(params()).changes) } }),
-        };
-      },
-    }),
-  };
-}
+// token-b's account has Pro (a purchase linked to it), whichever phone asks.
+const SESSIONS: Record<string, { accountId: string; isPro: boolean }> = {
+  'token-a': { accountId: 'acct_a', isPro: false },
+  'token-b': { accountId: 'acct_b', isPro: true },
+};
 
 let db: DatabaseSync;
 let env: Record<string, unknown>;
@@ -44,17 +31,17 @@ beforeEach(() => {
   db = new DatabaseSync(':memory:');
   db.exec(readFileSync(SCHEMA, 'utf8'));
   env = {
-    MONEY2TIME_D1_RECEIPT_SCANNER: d1(db),
+    MONEY2TIME_D1_RECEIPT_SCANNER: fakeD1(db),
     MONEY2TIME_REQUEST_SIGNING_KEY: SECRET,
     ASSISTANT_FREE_CREDITS: '10',
+    ASSISTANT_PRO_CREDITS: '300',
     CLOUD_SYNC_PRO: {
       installHasPro: async () => false,
-      accountForSession: jest.fn(async (token: string) => SESSIONS[token] ?? null),
+      sessionAccount: jest.fn(async (token: string) => SESSIONS[token] ?? null),
     },
   };
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.spyOn(console, 'error').mockImplementation(() => {});
-  (getEntitlement as jest.Mock).mockClear();
 });
 
 afterEach(() => {
@@ -93,7 +80,7 @@ const question = {
 };
 
 it('asks a signed-out app to sign in, before any credit is taken', async () => {
-  for (const path of ['/assistant', '/assistant/credits']) {
+  for (const path of ['/assistant', '/assistant/credits', '/assistant/cancel']) {
     const response = await worker.fetch(post(path, 'm2t_phone1', undefined, question), env, ctx);
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: 'sign_in' });
@@ -101,21 +88,47 @@ it('asks a signed-out app to sign in, before any credit is taken', async () => {
   const expired = await worker.fetch(post('/assistant', 'm2t_phone1', 'gone', question), env, ctx);
   expect(expired.status).toBe(401);
   expect(await expired.json()).toEqual({ error: 'sign_in' });
-  expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_questions').get()).toEqual({ n: 0 });
-  // A signed-out request never reaches RevenueCat.
-  expect(getEntitlement).not.toHaveBeenCalled();
+  expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_question_charges').get()).toEqual({
+    n: 0,
+  });
 });
 
-it('rate-limits the credits route like the steps', async () => {
+it('rate-limits every route per address, before anything is read', async () => {
   env.ASSISTANT_LIMITER = { limit: async () => ({ success: false }) };
-  const response = await worker.fetch(
-    post('/assistant/credits', 'm2t_phone1', 'token-a'),
-    env,
-    ctx,
-  );
-  expect(response.status).toBe(429);
-  expect(await response.json()).toEqual({ error: 'rate_limited' });
-  expect(getEntitlement).not.toHaveBeenCalled();
+  for (const path of ['/assistant', '/assistant/credits', '/assistant/cancel']) {
+    const response = await worker.fetch(post(path, 'm2t_phone1', 'token-a', question), env, ctx);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: 'rate_limited' });
+  }
+  expect(
+    (env.CLOUD_SYNC_PRO as { sessionAccount: jest.Mock }).sessionAccount,
+  ).not.toHaveBeenCalled();
+});
+
+it('rate-limits each account, whatever address it asks from', async () => {
+  const keys: string[] = [];
+  env.ASSISTANT_ACCOUNT_LIMITER = {
+    limit: async ({ key }: { key: string }) => {
+      keys.push(key);
+      return { success: key !== 'acct_a' };
+    },
+  };
+  for (const path of ['/assistant', '/assistant/credits', '/assistant/cancel']) {
+    const response = await worker.fetch(post(path, 'm2t_phone1', 'token-a', question), env, ctx);
+    expect(response.status).toBe(429);
+  }
+  const other = await worker.fetch(post('/assistant/credits', 'm2t_phone1', 'token-b'), env, ctx);
+  expect(other.status).toBe(200);
+  expect(keys).toEqual(['acct_a', 'acct_a', 'acct_a', 'acct_b']);
+});
+
+it("gives the Pro allowance to an account with Pro, not to a Pro phone's other accounts", async () => {
+  const read = async (token: string) =>
+    (await (await worker.fetch(post('/assistant/credits', 'm2t_phone1', token), env, ctx)).json())
+      .credits;
+  // The same phone, signed in to each account in turn.
+  expect(await read('token-a')).toMatchObject({ plan: 'free', limit: 10 });
+  expect(await read('token-b')).toMatchObject({ plan: 'pro', limit: 300 });
 });
 
 it("reads the account's credits, the same from every phone signed in to it", async () => {
@@ -129,7 +142,7 @@ it("reads the account's credits, the same from every phone signed in to it", asy
     expect((await response.json()).credits).toMatchObject({ limit: 10, used: 4, remaining: 6 });
   }
   const other = await worker.fetch(post('/assistant/credits', 'm2t_phone1', 'token-b'), env, ctx);
-  expect((await other.json()).credits).toMatchObject({ used: 0, remaining: 10 });
+  expect((await other.json()).credits).toMatchObject({ used: 0, remaining: 300 });
 });
 
 it('still checks the app signature first', async () => {
@@ -139,7 +152,7 @@ it('still checks the app signature first', async () => {
   expect(response.status).toBe(401);
   expect(await response.json()).toEqual({ error: 'unauthorized' });
   expect(
-    (env.CLOUD_SYNC_PRO as { accountForSession: jest.Mock }).accountForSession,
+    (env.CLOUD_SYNC_PRO as { sessionAccount: jest.Mock }).sessionAccount,
   ).not.toHaveBeenCalled();
 });
 
@@ -167,7 +180,9 @@ describe('what a failed step costs', () => {
     expect(capacity.status).toBe(429);
     expect((await capacity.json()).error).toBe('capacity');
     expect(used()).toBe(0);
-    expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_questions').get()).toEqual({ n: 0 });
+    expect(db.prepare('SELECT COUNT(*) AS n FROM assistant_question_charges').get()).toEqual({
+      n: 0,
+    });
   });
 
   it('keeps the credit when a model ran out of time, and the retry under the id is free', async () => {
@@ -201,4 +216,119 @@ describe('what a failed step costs', () => {
     expect((await ask()).status).toBe(200);
     expect(String(fetch.mock.calls[0][0])).toBe('http://127.0.0.1:8790/step');
   });
+});
+
+describe('dropping a question', () => {
+  const used = () =>
+    (db.prepare('SELECT COALESCE(SUM(count), 0) AS n FROM assistant_usage').get() as { n: number })
+      .n;
+  const reply = (content: object[], stop: string) => Response.json({ content, stop_reason: stop });
+  const toolCall = [{ type: 'tool_use', id: 't1', name: 'summarize', input: {} }];
+  const ask = () => worker.fetch(post('/assistant', 'm2t_phone1', 'token-a', question), env, ctx);
+  const cancel = () =>
+    worker.fetch(
+      post('/assistant/cancel', 'm2t_phone1', 'token-a', { questionId: question.questionId }),
+      env,
+      ctx,
+    );
+
+  beforeEach(() => {
+    env.ASSISTANT_DEV_BRIDGE = 'http://127.0.0.1:8790';
+  });
+
+  it('gives the credit back while the question has no answer yet', async () => {
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async () => reply(toolCall, 'tool_use'));
+    expect((await ask()).status).toBe(200);
+    expect(used()).toBe(1);
+    const response = await cancel();
+    expect(response.status).toBe(200);
+    expect((await response.json()).credits).toMatchObject({ used: 0, remaining: 10 });
+    expect(used()).toBe(0);
+  });
+
+  it('keeps the credit of an answered question', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => reply([{ type: 'text', text: 'RM10' }], 'end_turn'));
+    expect((await ask()).status).toBe(200);
+    await cancel();
+    expect(used()).toBe(1);
+  });
+
+  it('gives no answer to a step that finishes after its question was dropped', async () => {
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      // The user drops the question while the model is still answering.
+      await cancel();
+      return reply([{ type: 'text', text: 'RM10' }], 'end_turn');
+    });
+    const response = await ask();
+    expect(response.status).toBe(409);
+    expect((await response.json()).error).toBe('cancelled');
+    expect(used()).toBe(0);
+  });
+
+  it('refuses a question id that is not one', async () => {
+    const response = await worker.fetch(
+      post('/assistant/cancel', 'm2t_phone1', 'token-a', { questionId: 'x' }),
+      env,
+      ctx,
+    );
+    expect(response.status).toBe(400);
+  });
+});
+
+describe('the step budget', () => {
+  it('ends a question at ASSISTANT_MAX_STEPS steps, retries included', async () => {
+    env.ASSISTANT_DEV_BRIDGE = 'http://127.0.0.1:8790';
+    env.ASSISTANT_MAX_STEPS = '3';
+    const bodies: { tools: unknown[] }[] = [];
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      bodies.push(JSON.parse(String((init as RequestInit).body)));
+      return Response.json({
+        content: [{ type: 'tool_use', id: 't1', name: 'summarize', input: {} }],
+        stop_reason: 'tool_use',
+      });
+    });
+    const ask = () => worker.fetch(post('/assistant', 'm2t_phone1', 'token-a', question), env, ctx);
+    for (let step = 1; step <= 3; step++) expect((await ask()).status).toBe(200);
+    // The last step was offered no tools, so it had to answer.
+    expect(bodies.map((body) => body.tools.length > 0)).toEqual([true, true, false]);
+    const over = await ask();
+    expect(over.status).toBe(409);
+    expect((await over.json()).error).toBe('too_many_steps');
+  });
+});
+
+it('cuts a long file name by characters, never through an emoji', async () => {
+  env.ASSISTANT_DEV_BRIDGE = 'http://127.0.0.1:8790';
+  const fetch = jest
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(async () =>
+      Response.json({ content: [{ type: 'text', text: 'Hi' }], stop_reason: 'end_turn' }),
+    );
+  const name = `${'n'.repeat(199)}🧾receipt.pdf`;
+  const response = await worker.fetch(
+    post('/assistant', 'm2t_phone1', 'token-a', {
+      ...question,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'document',
+              media_type: 'application/pdf',
+              data: 'JVBERi0xLjcKJcfsj6IKMSAwIG9iago8PA==',
+              name,
+            },
+            { type: 'text', text: 'What is this?' },
+          ],
+        },
+      ],
+    }),
+    env,
+    ctx,
+  );
+  expect(response.status).toBe(200);
+  const sent = JSON.parse(String((fetch.mock.calls[0][1] as RequestInit).body));
+  expect(sent.messages[0].content[0].name).toBe(`${'n'.repeat(199)}🧾`);
 });
