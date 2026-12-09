@@ -127,6 +127,28 @@ describe('assistant tools', () => {
     expect(entries.rows).toHaveLength(3);
     const unknown = runAssistantTool(data, 'summarize', { albums: ['Tokyo'] }, 'r1');
     expect(isToolError(unknown) ? unknown.hint : '').toMatch(/Bali Trip, Penang Food Hunt/);
+    // An empty albums list names none: the default month and album lines stay.
+    const month = run('summarize');
+    expect(run('summarize', { albums: [] })).toEqual(month);
+  });
+
+  it('names at most 30 albums when one is unknown', () => {
+    const albums = Array.from({ length: 40 }, (_, i) => ({
+      id: `a${i}`,
+      name: `Trip ${i}`,
+      icon: null,
+      kind: 'album' as const,
+      archived: false,
+      autoAdd: false,
+      startDate: null,
+      endDate: null,
+      placeName: null,
+      transactionIds: [],
+    }));
+    const output = runAssistantTool({ ...data, albums }, 'summarize', { albums: ['x'] }, 'r1');
+    const hint = isToolError(output) ? output.hint : '';
+    expect(hint).toMatch(/Trip 29 and 10 more \(get_albums lists them\)$/);
+    expect(hint).not.toMatch(/Trip 30/);
   });
 
   it('answers a misspelt category with the names it knows', () => {
