@@ -28,7 +28,12 @@ type CurrencyOp =
   | { entity: 'module:currency'; op: 'rate'; code: string; rate: number };
 
 /** What the planner reads from the app (the apply module's `select`). */
-export type CurrencyExtra = { reporting: string; fxCurrencies: string[] };
+export type CurrencyExtra = {
+  reporting: string;
+  fxCurrencies: string[];
+  /** The currencies the user's groups use (`myGroupsCurrencies`); none from an older caller. */
+  groupCurrencies?: string[];
+};
 
 const KEYS: Record<CurrencyOp['op'], string[]> = {
   add: ['code'],
@@ -76,7 +81,8 @@ function screenState(tools: PlanTools) {
   for (const code of [...fxCurrencies, ...inUse]) {
     if (code !== reporting && !shown.includes(code)) shown.push(code);
   }
-  return { reporting, fxCurrencies, inUse, shown };
+  const inGroups = new Set((tools.extra as CurrencyExtra).groupCurrencies ?? []);
+  return { reporting, fxCurrencies, inUse, inGroups, shown };
 }
 
 export const currencyModule: EditModule = {
@@ -85,7 +91,7 @@ export const currencyModule: EditModule = {
   size: (op) => (op.op === 'reorder' ? (op as unknown as { codes: string[] }).codes.length : 1),
   plan: (tools, raw, steps) => {
     const op = raw as unknown as CurrencyOp;
-    const { reporting, fxCurrencies, inUse, shown } = screenState(tools);
+    const { reporting, fxCurrencies, inUse, inGroups, shown } = screenState(tools);
     const push = (action: string, payload: Record<string, unknown>) => {
       steps.push({ kind: 'module', entity: 'module:currency', action, payload });
       return tools.ok(1);
@@ -103,10 +109,11 @@ export const currencyModule: EditModule = {
       // The picker offers what the rate feed knows, minus the main and listed ones.
       if (op.code === reporting || !isAutoRateSupported(op.code)) return tools.refuse('invalid');
       if (shown.includes(op.code)) return tools.refuse('conflict');
-      // As the screen's Add button: checkLimit('subcurrencies', added ones not in use).
+      // As the screen's Add button: checkLimit('subcurrencies', added ones not
+      // in use by an account or a group).
       const added =
-        fxCurrencies.filter((code) => code !== reporting && !inUse.has(code)).length +
-        (tools.created.subcurrencies ?? 0);
+        fxCurrencies.filter((code) => code !== reporting && !inUse.has(code) && !inGroups.has(code))
+          .length + (tools.created.subcurrencies ?? 0);
       if (!tools.lookup.isPro && added >= PRO_LIMITS.FREE_MAX_SUBCURRENCIES) {
         return tools.refuse('pro_required', 'subcurrencies');
       }

@@ -290,6 +290,7 @@ export const GA4_ONLY_EVENTS = {
   ALBUM_PAYMENT_UNDONE: 'Album Payment Undone',
   ALBUM_SIMPLIFY_DEBTS_SET: 'Album Simplify Debts Set',
   ALBUM_CATEGORY_CHANGED: 'Album Category Changed',
+  ALBUM_CURRENCIES_ADDED: 'Album Currencies Added',
   ALBUM_BILL_ACCOUNT_SET: 'Album Bill Account Set',
   ALBUM_ACTIVITY_OPENED: 'Album Activity Opened',
 

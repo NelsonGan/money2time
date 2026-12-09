@@ -44,6 +44,7 @@ import {
   selfMember,
   serializeSplitWith,
 } from '~/features/albums/lib/albumPeople';
+import { groupCurrenciesToAdd } from '~/features/albums/lib/groupCurrencies';
 import {
   type GroupDebt,
   openShares,
@@ -72,6 +73,7 @@ import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib
 import {
   listGroupCategories,
   listGroupExpenses,
+  myGroupsCurrencies,
   notifyAlbumGroups,
   syncAlbumCover,
 } from '~/features/albums/services/albumGroupStore';
@@ -4597,12 +4599,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [accountCurrencyOf],
   );
 
+  /**
+   * The currencies the user's shared albums use join their sub-currencies
+   * (`groupCurrenciesToAdd`), so everyone in a group has the same ones. No
+   * Pro limit applies. A rate not cached yet is fetched, as on a manual add.
+   */
+  const adoptGroupCurrencies = useCallback(
+    (groupIds?: readonly string[]) => {
+      const base = reportingCurrencyRef.current;
+      const current = parseFxCurrencies(settingsRepository.get().fxCurrenciesJson);
+      const added = groupCurrenciesToAdd(myGroupsCurrencies(groupIds), base, current);
+      if (!added.length) return;
+      settingsRepository.updateSettings({
+        fxCurrenciesJson: JSON.stringify([...current, ...added]),
+      });
+      setSettings(settingsRepository.get());
+      void trackEvent(AnalyticsEvents.ALBUM_CURRENCIES_ADDED, { count: added.length });
+      const needsRate =
+        isAutoRateSupported(base) &&
+        added.some(
+          (code) =>
+            isAutoRateSupported(code) && exchangeRatesRepository.getRate(base, code) == null,
+        );
+      if (!needsRate) return;
+      refreshRatesNow()
+        .then(() => {
+          setSettings(settingsRepository.get());
+          reloadRateTable(base);
+        })
+        .catch((error: unknown) => reportError(error, { scope: 'group_currencies_rates' }));
+    },
+    [reloadRateTable],
+  );
+
   /** After the group's rows and the entries changed: the screens look again. */
   const afterGroupWrite = useCallback(() => {
+    try {
+      adoptGroupCurrencies();
+    } catch (error) {
+      reportError(error, { scope: 'group_currencies' });
+    }
     notifyAlbumGroups();
     setAlbums(albumsRepository.list());
     scheduleRefreshTransactions();
-  }, [scheduleRefreshTransactions]);
+  }, [adoptGroupCurrencies, scheduleRefreshTransactions]);
 
   /**
    * Makes a change to a shared album's group on this phone, which Cloud Sync
@@ -4670,10 +4710,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (only?: string): boolean => {
       let changed = false;
       let coverChanged = false;
+      const synced: string[] = [];
       for (const share of listAlbumShares()) {
         if (only !== undefined && share.ledgerId !== only) continue;
         const env = groupEnvFor(share.ledgerId);
         if (!env) continue;
+        synced.push(share.ledgerId);
         try {
           // Joined: the user goes on the album's list as themselves (the Worker
           // writes it), once the group's people have come down. The owner, who
@@ -4707,10 +4749,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
       if (coverChanged) setAlbums(albumsRepository.list());
+      try {
+        adoptGroupCurrencies(synced);
+      } catch (error) {
+        reportError(error, { scope: 'group_currencies' });
+      }
       notifyAlbumGroups();
       return changed || coverChanged;
     },
-    [afterGroupWrite, groupEnvFor],
+    [adoptGroupCurrencies, afterGroupWrite, groupEnvFor],
   );
 
   const editAlbumPeople = useCallback<AppContextValue['editAlbumPeople']>(

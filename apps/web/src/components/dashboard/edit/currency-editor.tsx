@@ -62,6 +62,19 @@ export function addedCurrencies(model: Model): string[] {
   }
 }
 
+/**
+ * The currencies the user's shared albums use: their own side of each bill,
+ * and every live bill when the phone sent the groups. The app adds these for
+ * them, and like an account's currency they don't count against the free
+ * limit (the app's `myGroupsCurrencies`).
+ */
+export function groupCurrencies(model: Model): Set<string> {
+  const codes = new Set<string>();
+  for (const tx of model.txs) if (tx.albumGroupId) codes.add(tx.currency);
+  for (const bill of model.raw.web_album_bills ?? []) if (bill && !bill.deleted) codes.add(bill.currency);
+  return codes;
+}
+
 /** The screen's state, from the data the phone sent. */
 function currencyState(model: Model) {
   const reporting = model.currency;
@@ -80,7 +93,8 @@ function currencyState(model: Model) {
     if (known && (known.asOf ?? "") >= (day ?? "")) continue;
     rates.set(row.quote_currency, { rate: row.rate, manual: (row as { source?: string }).source === "manual", asOf: day });
   }
-  const added = fx.filter((code) => code !== reporting && !inUse.has(code)).length;
+  const inGroups = groupCurrencies(model);
+  const added = fx.filter((code) => code !== reporting && !inUse.has(code) && !inGroups.has(code)).length;
   return { reporting, fx, inUse, shown, rates, asOf, added };
 }
 

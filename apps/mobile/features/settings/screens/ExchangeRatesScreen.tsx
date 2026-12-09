@@ -16,6 +16,7 @@ import {
   useSettingsBottomNavInset,
 } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
+import { myGroupsCurrencies } from '~/features/albums/services/albumGroupStore';
 import { useSharedLedger } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useProGate } from '~/hooks/useProGate';
@@ -123,11 +124,14 @@ export function ExchangeRatesScreen({ onBack }: ExchangeRatesScreenProps) {
   );
 
   // Free tier may hold a single sub-currency; adding more requires Pro. Account
-  // currencies that are otherwise required (in use) don't count against it.
-  const addedSubcurrencyCount = useMemo(
-    () => fxCurrencies.filter((c) => c !== reporting && !currenciesInUse.has(c)).length,
-    [currenciesInUse, fxCurrencies, reporting],
-  );
+  // currencies and the currencies the user's groups use (added for them, see
+  // features/albums/lib/groupCurrencies.ts) don't count against it.
+  const addedSubcurrencyCount = useMemo(() => {
+    const groupCurrencies = new Set(myGroupsCurrencies());
+    return fxCurrencies.filter(
+      (c) => c !== reporting && !currenciesInUse.has(c) && !groupCurrencies.has(c),
+    ).length;
+  }, [currenciesInUse, fxCurrencies, reporting]);
   const handleOpenAddPicker = useCallback(() => {
     if (!checkLimit('subcurrencies', addedSubcurrencyCount)) return;
     void triggerHaptic('selection');
