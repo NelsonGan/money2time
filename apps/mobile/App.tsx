@@ -80,10 +80,10 @@ import {
 import { AssistantPageSheet } from '~/features/assistant/components/AssistantFab';
 import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
 import { AssistantFabRoomContext, useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
 import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
 import { AssistantSettingsScreen } from '~/features/assistant/screens/AssistantSettingsScreen';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
 import { AutoLogLimitPrompt } from '~/features/autoLog/components/AutoLogLimitPrompt';
 import { PaymentAlertSync } from '~/features/autoLog/components/PaymentAlertSync';
@@ -1359,10 +1359,12 @@ function MainShellScreen({
   const assistantFabNeedsRoom =
     !sideRail && activeTab !== 'albums' && !showAddFab && !ownPlusOnScreen;
   const assistantEnabled = useAssistantFabEnabled();
+  const assistantAllowed = useAssistantAllowed();
   const [railAssistantOpen, setRailAssistantOpen] = useState(false);
   // Folding the iPhone Duo takes the rail (and its sheet) away: closed, so it
-  // does not pop up again when the phone is opened.
-  if (railAssistantOpen && !sideRail) setRailAssistantOpen(false);
+  // does not pop up again when the phone is opened. So does the Assistant
+  // turning off (its flag, or the button in Assistant settings).
+  if (railAssistantOpen && (!sideRail || !assistantEnabled)) setRailAssistantOpen(false);
   const openRailAssistant = useCallback(() => {
     void triggerHaptic('selection');
     setRailAssistantOpen(true);
@@ -1536,7 +1538,7 @@ function MainShellScreen({
               onOpenWageEditor={openWageEditor}
               onOpenProPaywall={openProPaywall}
               onOpenSettleUp={openSettleUp}
-              onOpenAssistant={isAssistantAvailable() ? openAssistantFromSettings : undefined}
+              onOpenAssistant={assistantAllowed ? openAssistantFromSettings : undefined}
               onOpenFriendGroups={openFriendGroups}
               onOpenInstalments={openInstalments}
               onOpenTutorials={openTutorials}
@@ -2954,8 +2956,27 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
+/**
+ * Leaves the Assistant's pages for the main shell if the `assistant` flag
+ * turns off while one is open (flags reload in the background). Only the page
+ * on top acts, so a stack of them closes in one step.
+ */
+function useCloseAssistantWhenOff(
+  navigation: RootStackRouteProps<
+    'Assistant' | 'AssistantChats' | 'AssistantSettings'
+  >['navigation'],
+): boolean {
+  const allowed = useAssistantAllowed();
+  useEffect(() => {
+    if (!allowed && navigation.isFocused()) navigation.popTo('Main');
+  }, [allowed, navigation]);
+  return allowed;
+}
+
 function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
   const backToMain = () => navigation.popTo('Main');
+  if (!allowed) return null;
   return (
     <AssistantScreen
       context={route.params?.context ?? null}
@@ -3009,11 +3030,13 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
 }
 
 function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
   // The Assistant under Chats keeps how it was opened (a Settings page slides sideways).
   const asPage = () => {
     const below = navigation.getState().routes.find((route) => route.name === 'Assistant');
     return (below?.params as { asPage?: boolean } | undefined)?.asPage;
   };
+  if (!allowed) return null;
   return (
     <AssistantChatsScreen
       onBack={() => navigation.goBack()}
@@ -3040,6 +3063,8 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
 }
 
 function AssistantSettingsRouteScreen({ navigation }: RootStackRouteProps<'AssistantSettings'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
+  if (!allowed) return null;
   return <AssistantSettingsScreen onBack={() => navigation.goBack()} />;
 }
 

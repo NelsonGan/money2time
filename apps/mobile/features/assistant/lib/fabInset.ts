@@ -2,8 +2,8 @@ import { createContext, useContext } from 'react';
 
 import { FLOATING_ROW_HEIGHT } from '~/components/navigation/AddFab';
 
-import { isAssistantAvailable } from '../services/assistantApi';
 import { useAssistantPrefs, useAssistantPrefsLoaded } from './prefs';
+import { useAssistantAllowed } from './rollout';
 
 /** The floating Assistant button's diameter. */
 export const ASSISTANT_FAB_SIZE = FLOATING_ROW_HEIGHT;
@@ -22,13 +22,15 @@ export const AssistantFabRoomContext = createContext(true);
 
 /**
  * Whether the Assistant button (floating, or the side rail's item) is on: the
- * service is set up and the person has not turned it off. Waits for the
- * stored settings, so it does not flash on for someone who turned it off.
+ * Assistant is allowed (set up, and the `assistant` flag on) and the person
+ * has not turned the button off. Waits for the stored settings, so it does not
+ * flash on for someone who turned it off.
  */
 export function useAssistantFabEnabled(): boolean {
   const prefs = useAssistantPrefs();
   const loaded = useAssistantPrefsLoaded();
-  return loaded && prefs.floatingButton && isAssistantAvailable();
+  const allowed = useAssistantAllowed();
+  return loaded && prefs.floatingButton && allowed;
 }
 
 /**

@@ -26,6 +26,8 @@ import { getPostHog } from './posthog';
 export const FEATURE_FLAGS = {
   /** Who may make a shared album. */
   sharedAlbums: 'shared_albums',
+  /** Who sees the Assistant at all (a kill switch, kept after rollout). */
+  assistant: 'assistant',
 } as const satisfies Record<string, string>;
 
 export type FeatureFlagValue = boolean | string | undefined;
@@ -59,7 +61,10 @@ function subscribe(onChange: () => void): () => void {
   return posthog.onFeatureFlags(() => onChange());
 }
 
-const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v1';
+// Bump the version when a flag is added: phones then reload once at the next
+// launch, instead of reading the new key from flags cached before it existed
+// (which the SDK answers with `false`) for up to a day.
+const FLAGS_LOADED_AT_KEY = '@m2t/feature_flags_loaded_at/v2';
 const FLAGS_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /** The reload running now, so screens reading flags together share it. */
 let flagsRefresh: Promise<void> | null = null;
