@@ -26,13 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added tax relief tracking for Malaysia and Singapore
-- Added credit card bill reminders
-- Added the ability to change accounts for multiple transactions
-- Added claim exports and account notes
-- Fixed slowdowns after saving transactions
+    whatsNew: `- Added Assistant to answer questions about your money
+- Added friend groups for splitting bills
+- Added insights for each person on shared ledgers
+- Fixed duplicate payments from bank notifications
+- Fixed transactions moving to another day abroad
 
-The time to repair the roof is when the sun is shining.`,
+If you would know the value of money, go and try to borrow some.`,
   },
 
   zh: {
@@ -49,13 +49,13 @@ The time to repair the roof is when the sun is shining.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增马来西亚和新加坡税务减免追踪
-- 新增信用卡账单提醒
-- 新增批量更改交易账户功能
-- 新增报销导出和账户备注
-- 修复了保存交易后的卡顿
+    whatsNew: `- 新增解答财务问题的助手
+- 新增分账用的好友群组
+- 新增共享账本按成员查看洞察
+- 修复了银行通知导致的重复记账
+- 修复了在国外时交易日期变动的问题
 
-趁着天晴修屋顶。`,
+想知道钱的价值，去借一次钱就知道了。`,
   },
 
   de: {
@@ -72,13 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Übersicht über Steuervergünstigungen für Malaysia und Singapur hinzugefügt
-- Erinnerungen an Kreditkartenabrechnungen hinzugefügt
-- Kontowechsel für mehrere Transaktionen hinzugefügt
-- Export für Erstattungsanträge und Kontonotizen hinzugefügt
-- Verzögerungen nach dem Speichern von Transaktionen behoben
+    whatsNew: `- Assistent für Fragen zu deinen Finanzen hinzugefügt
+- Freundesgruppen zum Aufteilen von Rechnungen hinzugefügt
+- Einblicke pro Person in geteilten Haushaltsbüchern hinzugefügt
+- Doppelte Zahlungen durch Bankbenachrichtigungen behoben
+- Verschobene Transaktionsdaten im Ausland behoben
 
-Das Dach repariert man bei Sonnenschein.`,
+Wer den Wert des Geldes kennenlernen will, versuche, sich welches zu leihen.`,
   },
 
   fr: {
@@ -95,13 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout du suivi des allègements fiscaux en Malaisie et à Singapour
-- Ajout de rappels pour les relevés de carte de crédit
-- Ajout du changement de compte pour plusieurs transactions à la fois
-- Ajout de l’export des demandes de remboursement et des notes de compte
-- Correction des ralentissements après l’enregistrement des transactions
+    whatsNew: `- Ajout de l’assistant qui répond à vos questions sur votre argent
+- Ajout des groupes d’amis pour partager les additions
+- Ajout des analyses par personne dans les registres partagés
+- Correction des paiements en double venant des notifications bancaires
+- Correction des transactions qui changeaient de jour à l’étranger
 
-C’est quand il fait beau qu’on répare le toit.`,
+Voulez-vous connaître la valeur de l’argent ? Essayez d’en emprunter.`,
   },
 
   es: {
@@ -118,13 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió el seguimiento de beneficios fiscales en Malasia y Singapur
-- Se añadieron recordatorios de pago de tarjetas de crédito
-- Se añadió el cambio de cuenta para varias transacciones a la vez
-- Se añadieron la exportación de solicitudes de reembolso y las notas de cuenta
-- Se corrigió la lentitud después de guardar transacciones
+    whatsNew: `- Se añadió el asistente que responde preguntas sobre tu dinero
+- Se añadieron grupos de amigos para dividir cuentas
+- Se añadió el análisis por persona en libros compartidos
+- Se corrigieron los pagos duplicados por notificaciones del banco
+- Se corrigió el cambio de día de las transacciones en el extranjero
 
-El tejado se arregla cuando hace sol.`,
+Si quieres saber lo que vale el dinero, intenta pedirlo prestado.`,
   },
 
   pt: {
@@ -141,13 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionado o controle de benefícios fiscais na Malásia e em Singapura
-- Adicionados lembretes de faturas do cartão de crédito
-- Adicionada a troca de conta para várias transações de uma vez
-- Adicionadas a exportação de pedidos de reembolso e as notas nas contas
-- Corrigida a lentidão após salvar transações
+    whatsNew: `- Adicionado o assistente que responde perguntas sobre o seu dinheiro
+- Adicionados grupos de amigos para dividir contas
+- Adicionadas análises por pessoa em livros compartilhados
+- Corrigidos pagamentos duplicados vindos de notificações do banco
+- Corrigidas transações que mudavam de dia no exterior
 
-O telhado se conserta em dia de sol.`,
+Quer saber o valor do dinheiro? Tente pedir emprestado.`,
   },
 
   it: {
@@ -164,13 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunto il monitoraggio delle agevolazioni fiscali in Malesia e Singapore
-- Aggiunti i promemoria per gli estratti conto delle carte di credito
-- Aggiunto il cambio di conto per più transazioni insieme
-- Aggiunte l’esportazione delle richieste di rimborso e le note sui conti
-- Risolti i rallentamenti dopo il salvataggio delle transazioni
+    whatsNew: `- Aggiunto l’assistente che risponde alle domande sui tuoi soldi
+- Aggiunti i gruppi di amici per dividere i conti
+- Aggiunte le analisi per persona nei registri condivisi
+- Risolti i pagamenti doppi dalle notifiche della banca
+- Risolto il cambio di giorno delle transazioni all’estero
 
-Il tetto si ripara quando splende il sole.`,
+Se vuoi conoscere il valore del denaro, prova a chiederlo in prestito.`,
   },
 
   nl: {
@@ -187,13 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Overzicht van belastingvoordelen in Maleisië en Singapore toegevoegd
-- Herinneringen voor creditcardrekeningen toegevoegd
-- Rekening wijzigen voor meerdere transacties tegelijk toegevoegd
-- Export van declaraties en rekeningnotities toegevoegd
-- Vertraging na het opslaan van transacties verholpen
+    whatsNew: `- Assistent voor vragen over je geld toegevoegd
+- Vriendengroepen voor het delen van rekeningen toegevoegd
+- Inzichten per persoon in gedeelde administraties toegevoegd
+- Dubbele betalingen door bankmeldingen verholpen
+- Transacties die in het buitenland van dag wisselden verholpen
 
-Een dak repareer je als de zon schijnt.`,
+Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
   },
 
   ru: {
@@ -210,13 +210,13 @@ Een dak repareer je als de zon schijnt.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлен учёт налоговых льгот в Малайзии и Сингапуре
-- Добавлены напоминания о платежах по кредитным картам
-- Добавлена смена счёта для нескольких операций сразу
-- Добавлены экспорт заявок на возмещение и заметки к счетам
-- Исправлены задержки после сохранения операций
+    whatsNew: `- Добавлен ассистент для вопросов о ваших деньгах
+- Добавлены группы друзей для разделения счетов
+- Добавлена аналитика по каждому участнику общих книг
+- Исправлены двойные платежи из банковских уведомлений
+- Исправлен сдвиг дат операций за границей
 
-Крышу чинят в ясную погоду.`,
+Хочешь узнать цену деньгам, попробуй взять их в долг.`,
   },
 
   ja: {
@@ -233,13 +233,13 @@ Een dak repareer je als de zon schijnt.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- マレーシアとシンガポールの税控除を管理できるようにしました
-- クレジットカードの支払いリマインダーを追加しました
-- 複数の取引の口座を一括変更できるようにしました
-- 経費精算のエクスポートと口座メモを追加しました
-- 取引保存後に動作が遅くなる問題を修正しました
+    whatsNew: `- お金の質問に答えるアシスタントを追加しました
+- 割り勘用の友だちグループを追加しました
+- 共有帳簿でメンバーごとのインサイトを見られるようにしました
+- 銀行通知による支払いの二重記録を修正しました
+- 海外で取引の日付がずれる問題を修正しました
 
-屋根は晴れているうちに直すものです。`,
+お金のありがたみは、借りてみるとよくわかります。`,
   },
 
   ko: {
@@ -256,13 +256,13 @@ Een dak repareer je als de zon schijnt.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 말레이시아와 싱가포르의 세금 공제 내역 관리 기능을 추가했습니다
-- 신용카드 결제일 알림을 추가했습니다
-- 여러 거래의 계좌를 한꺼번에 변경할 수 있게 했습니다
-- 비용 정산 내보내기와 계좌 메모를 추가했습니다
-- 거래 저장 후 느려지는 문제를 수정했습니다
+    whatsNew: `- 돈에 관한 질문에 답하는 어시스턴트를 추가했습니다
+- 더치페이용 친구 그룹을 추가했습니다
+- 공유 장부에서 사람별 인사이트를 볼 수 있게 했습니다
+- 은행 알림으로 결제가 중복 기록되는 문제를 수정했습니다
+- 해외에서 거래 날짜가 바뀌는 문제를 수정했습니다
 
-지붕은 날이 맑을 때 고치는 법입니다.`,
+돈의 가치를 알고 싶다면 돈을 빌려 보면 됩니다.`,
   },
 
   hi: {
@@ -279,13 +279,13 @@ Een dak repareer je als de zon schijnt.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- मलेशिया और सिंगापुर की कर राहत पर नज़र रखने की सुविधा जोड़ी
-- क्रेडिट कार्ड बिल के रिमाइंडर जोड़े
-- कई लेनदेन के खाते एक साथ बदलने की सुविधा जोड़ी
-- खर्च की प्रतिपूर्ति के दावे एक्सपोर्ट करने और खातों में नोट लिखने की सुविधा जोड़ी
-- लेनदेन सेव करने के बाद की सुस्ती ठीक की
+    whatsNew: `- आपके पैसों से जुड़े सवालों के जवाब देने वाला सहायक जोड़ा
+- बिल बाँटने के लिए दोस्तों के ग्रुप जोड़े
+- साझा बही में हर व्यक्ति की जानकारी देखने की सुविधा जोड़ी
+- बैंक सूचनाओं से दोहराए गए भुगतान ठीक किए
+- विदेश में लेनदेन की तारीख बदलने की समस्या ठीक की
 
-छत की मरम्मत धूप में ही कर लेनी चाहिए।`,
+पैसे की क़ीमत जाननी हो तो किसी से उधार माँगकर देखिए।`,
   },
 
   id: {
@@ -302,13 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan pelacakan keringanan pajak untuk Malaysia dan Singapura
-- Menambahkan pengingat tagihan kartu kredit
-- Menambahkan opsi ganti akun untuk beberapa transaksi sekaligus
-- Menambahkan ekspor klaim dan catatan akun
-- Memperbaiki aplikasi yang melambat setelah menyimpan transaksi
+    whatsNew: `- Menambahkan Asisten untuk menjawab pertanyaan tentang uang Anda
+- Menambahkan grup teman untuk membagi tagihan
+- Menambahkan wawasan per orang di buku bersama
+- Memperbaiki pembayaran ganda dari notifikasi bank
+- Memperbaiki tanggal transaksi yang bergeser di luar negeri
 
-Sedia payung sebelum hujan.`,
+Kalau ingin tahu nilai uang, cobalah meminjamnya.`,
   },
 
   tr: {
@@ -325,13 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Malezya ve Singapur için vergi indirimlerini takip etme özelliği eklendi
-- Kredi kartı borcu hatırlatıcıları eklendi
-- Birden çok işlemin hesabını değiştirme özelliği eklendi
-- Masraf taleplerini dışa aktarma ve hesap notları eklendi
-- İşlem kaydından sonraki yavaşlama giderildi
+    whatsNew: `- Paranla ilgili soruları yanıtlayan Asistan eklendi
+- Hesap bölüşmek için arkadaş grupları eklendi
+- Ortak defterlerde kişi bazında analizler eklendi
+- Banka bildirimlerinden gelen çift ödemeler giderildi
+- Yurt dışında işlem tarihlerinin kayması giderildi
 
-Çatı güneş açmışken onarılır.`,
+Paranın değerini öğrenmek istersen borç istemeyi dene.`,
   },
 
   vi: {
@@ -348,13 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm theo dõi giảm trừ thuế tại Malaysia và Singapore
-- Thêm nhắc thanh toán hóa đơn thẻ tín dụng
-- Thêm tính năng đổi tài khoản cho nhiều giao dịch cùng lúc
-- Thêm xuất yêu cầu hoàn trả chi phí và ghi chú tài khoản
-- Sửa lỗi chậm sau khi lưu giao dịch
+    whatsNew: `- Thêm Trợ lý trả lời câu hỏi về tiền của bạn
+- Thêm nhóm bạn bè để chia hóa đơn
+- Thêm thống kê theo từng người trong sổ chung
+- Sửa lỗi ghi trùng thanh toán từ thông báo ngân hàng
+- Sửa lỗi giao dịch bị đổi ngày khi ở nước ngoài
 
-Tranh thủ trời nắng mà sửa mái nhà.`,
+Muốn biết giá trị đồng tiền, hãy thử đi vay.`,
   },
 
   th: {
@@ -371,13 +371,13 @@ Tranh thủ trời nắng mà sửa mái nhà.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มการติดตามค่าลดหย่อนภาษีในมาเลเซียและสิงคโปร์
-- เพิ่มการแจ้งเตือนชำระบัตรเครดิต
-- เพิ่มการเปลี่ยนบัญชีให้หลายรายการพร้อมกัน
-- เพิ่มการส่งออกคำขอเบิกเงินและบันทึกบัญชี
-- แก้ปัญหาแอปช้าหลังบันทึกรายการ
+    whatsNew: `- เพิ่มผู้ช่วยที่ตอบคำถามเรื่องเงินของคุณ
+- เพิ่มกลุ่มเพื่อนสำหรับหารบิล
+- เพิ่มข้อมูลเชิงลึกรายคนในสมุดบัญชีที่แชร์
+- แก้ปัญหาบันทึกรายการซ้ำจากการแจ้งเตือนธนาคาร
+- แก้ปัญหาวันที่ของรายการเลื่อนเมื่ออยู่ต่างประเทศ
 
-ซ่อมหลังคาตอนแดดออกดีกว่ารอให้ฝนตก`,
+อยากรู้ค่าของเงิน ให้ลองไปขอยืมดู`,
   },
 
   pl: {
@@ -394,13 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano śledzenie ulg podatkowych w Malezji i Singapurze
-- Dodano przypomnienia o spłacie karty kredytowej
-- Dodano zmianę konta dla wielu transakcji naraz
-- Dodano eksport wniosków o zwrot kosztów i notatki do kont
-- Usunięto spowolnienia po zapisaniu transakcji
+    whatsNew: `- Dodano asystenta odpowiadającego na pytania o Twoje pieniądze
+- Dodano grupy znajomych do dzielenia rachunków
+- Dodano analizy dla każdej osoby we wspólnych księgach
+- Usunięto podwójne płatności z powiadomień banku
+- Usunięto przesuwanie dat transakcji za granicą
 
-Dach naprawia się przy dobrej pogodzie.`,
+Chcesz poznać wartość pieniądza? Spróbuj go pożyczyć.`,
   },
 
   uk: {
@@ -417,13 +417,13 @@ Dach naprawia się przy dobrej pogodzie.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано облік податкових пільг у Малайзії та Сінгапурі
-- Додано нагадування про оплату рахунків за кредитними картками
-- Додано зміну рахунку для кількох операцій одразу
-- Додано експорт заявок на відшкодування й нотатки до рахунків
-- Усунуто затримки після збереження операцій
+    whatsNew: `- Додано асистента для запитань про ваші гроші
+- Додано групи друзів для поділу рахунків
+- Додано аналітику для кожної особи у спільних книгах
+- Усунуто подвійні платежі з банківських сповіщень
+- Усунуто зсув дат операцій за кордоном
 
-Дах лагодять за ясної погоди.`,
+Хочеш дізнатися ціну грошам, спробуй їх позичити.`,
   },
 
   sv: {
@@ -440,13 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till uppföljning av skattelättnader i Malaysia och Singapore
-- Lade till påminnelser om kreditkortsräkningar
-- Lade till kontobyte för flera transaktioner samtidigt
-- Lade till export av ersättningsanspråk och kontoanteckningar
-- Åtgärdade tröghet efter att transaktioner sparats
+    whatsNew: `- Lade till Assistent som svarar på frågor om dina pengar
+- Lade till vängrupper för att dela notor
+- Lade till insikter per person i delade kassaböcker
+- Åtgärdade dubbla betalningar från bankaviseringar
+- Åtgärdade transaktioner som bytte dag utomlands
 
-Taket lagar man medan solen skiner.`,
+Vill du veta vad pengar är värda, försök att låna några.`,
   },
 
   nb: {
@@ -463,13 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til oversikt over skattefradrag i Malaysia og Singapore
-- La til påminnelser om kredittkortregninger
-- La til kontobytte for flere transaksjoner samtidig
-- La til eksport av refusjonskrav og kontonotater
-- Fikset treghet etter lagring av transaksjoner
+    whatsNew: `- La til Assistent som svarer på spørsmål om pengene dine
+- La til vennegrupper for å dele regninger
+- La til innsikt per person i delte regnskap
+- Fikset doble betalinger fra bankvarsler
+- Fikset transaksjoner som byttet dag i utlandet
 
-Taket reparerer man mens sola skinner.`,
+Vil du vite hva penger er verdt, så prøv å låne noen.`,
   },
 
   da: {
@@ -486,13 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede overblik over skattefradrag i Malaysia og Singapore
-- Tilføjede påmindelser om kreditkortregninger
-- Tilføjede mulighed for at skifte konto for flere transaktioner på én gang
-- Tilføjede eksport af refusionskrav og kontonoter
-- Rettede langsomhed efter lagring af transaktioner
+    whatsNew: `- Tilføjede Assistent der svarer på spørgsmål om dine penge
+- Tilføjede vennegrupper til deling af regninger
+- Tilføjede indsigt pr. person i delte regnskaber
+- Rettede dobbelte betalinger fra bankbeskeder
+- Rettede transaktioner der skiftede dag i udlandet
 
-Taget reparerer man mens solen skinner.`,
+Vil du kende pengenes værdi, så prøv at låne nogle.`,
   },
 
   ms: {
@@ -509,13 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah penjejakan pelepasan cukai untuk Malaysia dan Singapura
-- Menambah peringatan bil kad kredit
-- Menambah pilihan menukar akaun untuk beberapa transaksi serentak
-- Menambah eksport tuntutan dan nota akaun
-- Membaiki kelembapan selepas menyimpan transaksi
+    whatsNew: `- Menambah Pembantu untuk menjawab soalan tentang wang anda
+- Menambah kumpulan rakan untuk berkongsi bil
+- Menambah wawasan bagi setiap orang dalam lejar dikongsi
+- Membaiki bayaran berganda daripada pemberitahuan bank
+- Membaiki tarikh transaksi yang berubah di luar negara
 
-Sediakan payung sebelum hujan.`,
+Jika mahu tahu nilai wang, cubalah meminjamnya.`,
   },
 
   fil: {
@@ -532,13 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng pagsubaybay sa tax relief sa Malaysia at Singapore
-- Nagdagdag ng mga paalala para sa bill ng credit card
-- Nagdagdag ng sabay-sabay na pagpapalit ng account ng mga transaksyon
-- Nagdagdag ng pag-export ng mga claim at mga tala sa account
-- Inayos ang pagbagal pagkatapos mag-save ng transaksyon
+    whatsNew: `- Nagdagdag ng Assistant na sumasagot sa mga tanong tungkol sa pera mo
+- Nagdagdag ng mga grupo ng kaibigan para sa hatian ng bill
+- Nagdagdag ng insights bawat tao sa mga shared ledger
+- Inayos ang dobleng bayad mula sa mga notification ng bangko
+- Inayos ang paglipat ng araw ng transaksyon sa ibang bansa
 
-Ayusin ang bubong habang maaraw pa.`,
+Kung gusto mong malaman ang halaga ng pera, subukan mong mangutang.`,
   },
 
 };
