@@ -30,6 +30,7 @@ import {
 } from '~/components/ui';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
+import { ActiveAlbumCard } from '~/features/albums/components/ActiveAlbumCard';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { monthKeyLabel } from '~/features/budget/lib/format';
@@ -223,7 +224,18 @@ export function CalendarScreen({
     deleteTransactionsBulk,
     calendarPreferencesJson,
     updateCalendarPreferencesJson,
+    activeAlbumId,
   } = useApp();
+  // The active album (new entries go into it) sits above the month's list,
+  // one tap from its page.
+  const openAlbum = useCallback(
+    (albumId: string) => rootNavigation.navigate('AlbumDetail', { albumId }),
+    [rootNavigation],
+  );
+  const activeAlbumCard = useMemo(
+    () => (activeAlbumId ? <ActiveAlbumCard onOpen={openAlbum} /> : null),
+    [activeAlbumId, openAlbum],
+  );
   const monthCycle = monthCycleOf(settings);
   const themeColors = useThemeColors();
   const { contentWidth: frameContentWidth, panes: twoPane, wideTabs } = useDeviceLayout();
@@ -1587,6 +1599,7 @@ export function CalendarScreen({
         contentPaddingHorizontal={listHorizontalPadding}
         fillLastSectionToViewport
         highlightOnCreate
+        listHeaderComponent={activeAlbumCard}
         contentPaddingBottom={
           activityCircleVisible
             ? LIST_BOTTOM_PADDING + ACTIVITY_CIRCLE_CLEARANCE
@@ -1595,6 +1608,7 @@ export function CalendarScreen({
       />
     ),
     [
+      activeAlbumCard,
       activeLocale,
       activityCircleVisible,
       activeListMonthIndex,

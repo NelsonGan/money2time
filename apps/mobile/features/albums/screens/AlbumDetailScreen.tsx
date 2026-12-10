@@ -84,6 +84,7 @@ import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
+import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
 import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
@@ -92,14 +93,24 @@ import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
-import { albumBillSides, AlbumBillSidesContext } from '../lib/albumBillSides';
+import {
+  albumBillSides,
+  AlbumBillSidesContext,
+  type AlbumBillView,
+  AlbumBillViewContext,
+  billToMain,
+  isBillPaymentEntry,
+  openByBill,
+} from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
+import { openShares } from '../lib/groupDebts';
 import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import { othersBillRows } from '../lib/othersBills';
 import {
   listGroupActivity,
   listGroupExpenses,
+  listGroupSettlements,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
 import { formatAlbumDateRange } from '../utils';
@@ -108,7 +119,7 @@ type DetailTab = 'balances' | 'breakdown' | 'transactions';
 
 /** The bar of controls under the status bar, which the floating chrome becomes. */
 const TOP_BAR_HEIGHT = 52;
-const TAB_BAR_HEIGHT = 48;
+const TAB_BAR_HEIGHT = 44;
 /** Share of the screen the cover photo takes, status bar included. */
 const COVER_HEIGHT_RATIO = 0.36;
 /** When the push's end is never reported, the other tabs mount after this long anyway. */
@@ -210,6 +221,10 @@ export function AlbumDetailScreen({
   const sharedBills = useSyncExternalStore(subscribeAlbumGroups, () =>
     listGroupExpenses(group.share ? group.share.ledgerId : null),
   );
+  // What is still owed on each bill, payments made on it set off.
+  const sharedSettlements = useSyncExternalStore(subscribeAlbumGroups, () =>
+    listGroupSettlements(group.share ? group.share.ledgerId : null),
+  );
   // Only once the user is on its list: before that every bill would read "Not
   // involved". Names come from every member row, so a bill keeps the name of
   // someone who left.
@@ -220,12 +235,15 @@ export function AlbumDetailScreen({
             sharedBills,
             albumGroupsRepository.listAllMembers(group.share.ledgerId),
             group.self.id,
+            openByBill(openShares(sharedBills, sharedSettlements), sharedBills, group.self.id),
           )
         : null,
     // The members and the language: the rows are written out in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [group.share, group.members, group.self, sharedBills, I18n.locale],
+    [group.share, group.members, group.self, sharedBills, sharedSettlements, I18n.locale],
   );
+  // What the bill rows and day totals show, from the toggle beside the tabs.
+  const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
   // The Balances tab going (the last person removed) leaves the page on a tab it still has.
   const shownTab = tabs.includes(tab) ? tab : tabs[0];
@@ -854,6 +872,40 @@ export function AlbumDetailScreen({
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
 
+  // In a shared album's "Your share" view each day adds up the user's share
+  // of its bills (what they spent that day), from the group's bill; a payment
+  // on a bill is already in its share, and an entry that is no group bill
+  // counts by its own splits.
+  const ownShareOf = useCallback(
+    (t: TransactionWithRelations) => {
+      if (isBillPaymentEntry(t.id)) return 0;
+      if (t.amount === 0) return 1;
+      const side = billSides?.(t.id);
+      if (side) return side.share === null ? 0 : side.share / t.amount;
+      return memberShare(t, { kind: 'self' }) / t.amount;
+    },
+    [billSides],
+  );
+  // The default view: each day nets what is still owed on its bills, in the
+  // main currency by each entry's rate as its row shows it.
+  const subtotalNet = useMemo(
+    () =>
+      billSides
+        ? {
+            of: (t: TransactionWithRelations) => {
+              if (isBillPaymentEntry(t.id)) return 0;
+              const open = billSides(t.id)?.open;
+              return open ? open * billToMain(t).rate : 0;
+            },
+            positiveLabel: I18n.t('albums.bill.lent_line'),
+            negativeLabel: I18n.t('albums.bill.owe_line'),
+          }
+        : undefined,
+    // The labels follow the language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [billSides, I18n.locale],
+  );
+
   if (!album) {
     return <View className="flex-1 bg-background" />;
   }
@@ -1057,35 +1109,46 @@ export function AlbumDetailScreen({
     onDelete: handleRemoveSelected,
   };
 
+  // A shared album's bills read as what is owed on them or as the user's share.
+  const billViewToggle =
+    billSides && listedTransactions.length > 0 ? (
+      <AlbumBillViewToggle value={billView} onChange={setBillView} />
+    ) : null;
+
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
-      <ActivityTransactionList
-        transactions={listedTransactions}
-        displaySettings={settings}
-        getDisplayValueForTransaction={getDisplayValueForTransaction}
-        getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-        reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
-        onTransactionPress={handleTransactionPress}
-        onTransactionLongPress={handleTransactionLongPress}
-        onToggleDaySelection={toggleDaySelection}
-        isSelectable={isSelectableRow}
-        selectedTransactionIds={selectedTransactionIds}
-        selectionMode={isSelectionMode}
-        emptyTitle={I18n.t('albums.no_transactions_title')}
-        emptyMessage={I18n.t('albums.no_transactions_message')}
-        contentPaddingTop={paddingTop}
-        contentPaddingBottom={listBottomPadding}
-        disableItemAnimations
-        compactItems
-        {...(phone
-          ? {
-              scrollOffset: transactionsY,
-              scrollToOffsetRef: transactionsScrollToRef,
-              minContentHeight,
-              scrollIndicatorInsets: transactionsIndicatorInsets,
-            }
-          : null)}
-      />
+      <AlbumBillViewContext.Provider value={billView}>
+        <ActivityTransactionList
+          transactions={listedTransactions}
+          {...(billSides && billView === 'share'
+            ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+            : { subtotalNet })}
+          displaySettings={settings}
+          getDisplayValueForTransaction={getDisplayValueForTransaction}
+          getTrueHourlyRateForDate={getTrueHourlyRateForDate}
+          reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+          onTransactionPress={handleTransactionPress}
+          onTransactionLongPress={handleTransactionLongPress}
+          onToggleDaySelection={toggleDaySelection}
+          isSelectable={isSelectableRow}
+          selectedTransactionIds={selectedTransactionIds}
+          selectionMode={isSelectionMode}
+          emptyTitle={I18n.t('albums.no_transactions_title')}
+          emptyMessage={I18n.t('albums.no_transactions_message')}
+          contentPaddingTop={paddingTop}
+          contentPaddingBottom={listBottomPadding}
+          disableItemAnimations
+          compactItems
+          {...(phone
+            ? {
+                scrollOffset: transactionsY,
+                scrollToOffsetRef: transactionsScrollToRef,
+                minContentHeight,
+                scrollIndicatorInsets: transactionsIndicatorInsets,
+              }
+            : null)}
+        />
+      </AlbumBillViewContext.Provider>
     </AlbumBillSidesContext.Provider>
   );
 
@@ -1243,9 +1306,12 @@ export function AlbumDetailScreen({
             </View>
             <View style={styles.splitPane}>
               <ContentFrameProvider width={splitPaneWidth} height={windowHeight}>
-                <Text variant="label" tone="muted" style={styles.splitHeading}>
-                  {I18n.t('albums.tab_transactions')}
-                </Text>
+                <View className="flex-row items-center justify-between pr-4">
+                  <Text variant="label" tone="muted" style={styles.splitHeading}>
+                    {I18n.t('albums.tab_transactions')}
+                  </Text>
+                  {billViewToggle}
+                </View>
                 <View style={styles.flexOne}>
                   {transactionList(4, false)}
                   {isSelectionMode ? <TransactionSelectionToolbar {...selectionProps} /> : null}
@@ -1395,7 +1461,7 @@ export function AlbumDetailScreen({
               // they shrink to fit a narrow phone instead of running off it.
               // `minimumFontScale` is iOS only: Android keeps shrinking (Swedish
               // still reads at about 60% on a 270 dp screen).
-              <View className="flex-1 flex-row gap-6 px-5">
+              <View className="flex-1 flex-row gap-5 px-5">
                 {tabs.map((value) => {
                   const active = shownTab === value;
                   return (
@@ -1412,7 +1478,10 @@ export function AlbumDetailScreen({
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
-                        className={cn(active ? 'text-primary' : 'text-muted-foreground')}
+                        className={cn(
+                          'text-[15px] leading-5',
+                          active ? 'text-primary' : 'text-muted-foreground',
+                        )}
                       >
                         {tabLabel(value)}
                       </Text>
@@ -1423,6 +1492,9 @@ export function AlbumDetailScreen({
                     </Pressable>
                   );
                 })}
+                {shownTab === 'transactions' && billViewToggle ? (
+                  <View className="ml-auto justify-center">{billViewToggle}</View>
+                ) : null}
               </View>
             )}
           </Animated.View>

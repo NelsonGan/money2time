@@ -53,7 +53,7 @@ import { cn } from '~/utils';
 import { readableColumnPadding } from '~/utils/adaptiveLayout';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatDayHeaderParts } from '~/utils/dayHeader';
-import { dayKeyFromIsoLocal, formatAmount, formatHours } from '~/utils/formatters';
+import { dayKeyFromIsoLocal, formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
 import { isRecurringRunTransaction } from '~/utils/recurringRules';
 import { countsAsExpenseRow, isCountedTransfer } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
@@ -83,6 +83,8 @@ type ActivityRow =
       weekdayLabel: string;
       incomeSubtotal: number;
       expenseSubtotal: number;
+      /** The day's net when the list sums one (`subtotalNet`), else undefined. */
+      netSubtotal?: number;
       transactions: TransactionWithRelations[];
     }
   | { kind: 'item'; id: string; transaction: TransactionWithRelations }
@@ -128,6 +130,19 @@ interface ActivityTransactionListProps {
    * (and in the wrong currency for a cross-currency repayment).
    */
   subtotalAccountId?: string | null;
+  /**
+   * The part of each row a day's subtotal counts, 0 to 1: a shared album's
+   * list counts the user's share of each bill. All of it when not given.
+   */
+  subtotalShareOf?: (transaction: TransactionWithRelations) => number;
+  /** What each day's subtotal is ("Your share"), read out with it, when it is not plain spending. */
+  subtotalLabel?: string;
+  /**
+   * Each day sums this instead of its income and spending, money in the
+   * reporting currency, and shows the net in green above zero or red below:
+   * a shared album's list adds up what is still owed on each bill.
+   */
+  subtotalNet?: SubtotalNet;
   getDisplayValueForTransaction: (transaction: TransactionWithRelations) => number;
   getTrueHourlyRateForDate: (dateIso: string) => number;
   /**
@@ -208,11 +223,23 @@ interface ActivityTransactionListProps {
   highlightOnCreate?: boolean;
 }
 
+export interface SubtotalNet {
+  of: (transaction: TransactionWithRelations) => number;
+  /** Read out before a net above zero ("You lend") and below it ("You owe"). */
+  positiveLabel: string;
+  negativeLabel: string;
+}
+
 interface DayHeaderRowProps {
   dateLabel: string;
   weekdayLabel: string;
   incomeSubtotal: number;
   expenseSubtotal: number;
+  /** What the spending subtotal is when it is not plain spending ("Your share"), read out with it. */
+  subtotalLabel?: string;
+  /** Shown instead of the income and spending subtotals when set; see `subtotalNet`. */
+  netSubtotal?: number;
+  subtotalNet?: SubtotalNet;
   isTimeMode: boolean;
   settings: TransactionDisplaySettings;
   selectionMode: boolean;
@@ -229,6 +256,9 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
   weekdayLabel,
   incomeSubtotal,
   expenseSubtotal,
+  subtotalLabel,
+  netSubtotal,
+  subtotalNet,
   isTimeMode,
   settings,
   selectionMode,
@@ -269,7 +299,28 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
         </View>
       </View>
       <View className="flex-row items-center gap-2">
-        {incomeSubtotal !== 0 ? (
+        {netSubtotal !== undefined && subtotalNet ? (
+          Math.round(netSubtotal * 100) !== 0 ? (
+            <View
+              accessible
+              accessibilityLabel={`${
+                netSubtotal > 0 ? subtotalNet.positiveLabel : subtotalNet.negativeLabel
+              } ${formatCurrency(Math.abs(netSubtotal), settings.currencySymbol)}`}
+              className={cn(
+                'px-2 py-0.5 rounded-full',
+                netSubtotal > 0 ? 'bg-success/10' : 'bg-destructive/8',
+              )}
+            >
+              <Text
+                variant="caption"
+                className={netSubtotal > 0 ? 'text-success' : 'text-destructive'}
+              >
+                {formatCurrency(Math.abs(netSubtotal), settings.currencySymbol)}
+              </Text>
+            </View>
+          ) : null
+        ) : null}
+        {netSubtotal === undefined && incomeSubtotal !== 0 ? (
           <View className="px-2 py-0.5 rounded-full bg-success/10">
             {isTimeMode ? (
               <TimeValueInline
@@ -286,8 +337,20 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
             )}
           </View>
         ) : null}
-        {expenseSubtotal !== 0 ? (
-          <View className="px-2 py-0.5 rounded-full bg-destructive/8">
+        {netSubtotal === undefined && expenseSubtotal !== 0 ? (
+          <View
+            accessible={Boolean(subtotalLabel)}
+            accessibilityLabel={
+              subtotalLabel
+                ? `${subtotalLabel} ${
+                    isTimeMode
+                      ? formatHours(Math.abs(expenseSubtotal), settings)
+                      : formatAmount(expenseSubtotal, settings, { showSign: false })
+                  }`
+                : undefined
+            }
+            className="px-2 py-0.5 rounded-full bg-destructive/8"
+          >
             {isTimeMode ? (
               <TimeValueInline
                 value={formatHours(Math.abs(expenseSubtotal), settings)}
@@ -329,6 +392,9 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   displaySettings,
   subtotalCurrencyCode,
   subtotalAccountId,
+  subtotalShareOf,
+  subtotalLabel,
+  subtotalNet,
   getDisplayValueForTransaction,
   getTrueHourlyRateForDate,
   reimbursementsCountAsExpense = true,
@@ -485,10 +551,14 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
           weekdayLabel,
           incomeSubtotal: 0,
           expenseSubtotal: 0,
+          netSubtotal: subtotalNet ? 0 : undefined,
           transactions: [],
         };
         dayRowsByKey.set(dayKey, dayRow);
         nextRows.push(dayRow);
+      }
+      if (subtotalNet) {
+        dayRow.netSubtotal = (dayRow.netSubtotal ?? 0) + subtotalNet.of(transaction);
       }
       // The row itself is pushed below exactly as it is — a counted loan
       // repayment still renders as the transfer it is. Only the day's
@@ -501,14 +571,17 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
           subtotalAccountId == null ||
           transaction.fromAccountId === subtotalAccountId);
       if (
+        !subtotalNet &&
         (transaction.type === 'income' || countsHere) &&
         countsTowardSpending(transaction, reimbursementsCountAsExpense)
       ) {
-        const value = isTimeMode
-          ? getDisplayValueForTransaction(transaction)
-          : subtotalCurrencyCode
-            ? (transaction.accountAmount ?? transaction.amount)
-            : (transaction.reportingAmount ?? transaction.amount);
+        const value =
+          (isTimeMode
+            ? getDisplayValueForTransaction(transaction)
+            : subtotalCurrencyCode
+              ? (transaction.accountAmount ?? transaction.amount)
+              : (transaction.reportingAmount ?? transaction.amount)) *
+          (subtotalShareOf ? subtotalShareOf(transaction) : 1);
         if (transaction.type === 'income') {
           dayRow.incomeSubtotal += value;
         } else {
@@ -529,6 +602,8 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
     reimbursementsCountAsExpense,
     subtotalAccountId,
     subtotalCurrencyCode,
+    subtotalShareOf,
+    subtotalNet,
   ]);
 
   // Render-synced ref so long-lived imperative handlers (scroll-to-day, the
@@ -868,6 +943,9 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                 weekdayLabel={item.weekdayLabel}
                 incomeSubtotal={item.incomeSubtotal}
                 expenseSubtotal={item.expenseSubtotal}
+                subtotalLabel={subtotalLabel}
+                netSubtotal={item.netSubtotal}
+                subtotalNet={subtotalNet}
                 isTimeMode={isTimeMode}
                 settings={subtotalSettings}
                 selectionMode={selectionMode}
@@ -987,6 +1065,8 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       selectedTransactionIdSet,
       selectionMode,
       spacerEnabled,
+      subtotalLabel,
+      subtotalNet,
       subtotalSettings,
     ],
   );
