@@ -43,7 +43,7 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { ContentFrameProvider, useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
-import { SegmentedToggle, Text } from '~/components/ui';
+import { Text } from '~/components/ui';
 import { HeroHeaderButton } from '~/components/ui/HeroHeaderButton';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
@@ -84,6 +84,7 @@ import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
+import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
 import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
@@ -118,7 +119,7 @@ type DetailTab = 'balances' | 'breakdown' | 'transactions';
 
 /** The bar of controls under the status bar, which the floating chrome becomes. */
 const TOP_BAR_HEIGHT = 52;
-const TAB_BAR_HEIGHT = 48;
+const TAB_BAR_HEIGHT = 44;
 /** Share of the screen the cover photo takes, status bar included. */
 const COVER_HEIGHT_RATIO = 0.36;
 /** When the push's end is never reported, the other tabs mount after this long anyway. */
@@ -241,7 +242,7 @@ export function AlbumDetailScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [group.share, group.members, group.self, sharedBills, sharedSettlements, I18n.locale],
   );
-  // What the bill rows and day totals show, from the toggle over the list.
+  // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
   // The Balances tab going (the last person removed) leaves the page on a tab it still has.
@@ -1108,25 +1109,17 @@ export function AlbumDetailScreen({
     onDelete: handleRemoveSelected,
   };
 
+  // A shared album's bills read as what is owed on them or as the user's share.
+  const billViewToggle =
+    billSides && listedTransactions.length > 0 ? (
+      <AlbumBillViewToggle value={billView} onChange={setBillView} />
+    ) : null;
+
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
       <AlbumBillViewContext.Provider value={billView}>
         <ActivityTransactionList
           transactions={listedTransactions}
-          listHeaderComponent={
-            billSides && listedTransactions.length > 0 ? (
-              <SegmentedToggle<AlbumBillView>
-                value={billView}
-                variant="home"
-                className="mt-2 mb-1"
-                onChange={setBillView}
-                options={[
-                  { value: 'owed', label: I18n.t('albums.bill.view_owed') },
-                  { value: 'share', label: I18n.t('albums.bill.day_share') },
-                ]}
-              />
-            ) : undefined
-          }
           subtotalShareOf={billSides && billView === 'share' ? ownShareOf : undefined}
           subtotalLabel={
             billSides && billView === 'share' ? I18n.t('albums.bill.day_share') : undefined
@@ -1315,9 +1308,12 @@ export function AlbumDetailScreen({
             </View>
             <View style={styles.splitPane}>
               <ContentFrameProvider width={splitPaneWidth} height={windowHeight}>
-                <Text variant="label" tone="muted" style={styles.splitHeading}>
-                  {I18n.t('albums.tab_transactions')}
-                </Text>
+                <View className="flex-row items-center justify-between pr-4">
+                  <Text variant="label" tone="muted" style={styles.splitHeading}>
+                    {I18n.t('albums.tab_transactions')}
+                  </Text>
+                  {billViewToggle}
+                </View>
                 <View style={styles.flexOne}>
                   {transactionList(4, false)}
                   {isSelectionMode ? <TransactionSelectionToolbar {...selectionProps} /> : null}
@@ -1467,7 +1463,7 @@ export function AlbumDetailScreen({
               // they shrink to fit a narrow phone instead of running off it.
               // `minimumFontScale` is iOS only: Android keeps shrinking (Swedish
               // still reads at about 60% on a 270 dp screen).
-              <View className="flex-1 flex-row gap-6 px-5">
+              <View className="flex-1 flex-row gap-5 px-5">
                 {tabs.map((value) => {
                   const active = shownTab === value;
                   return (
@@ -1484,7 +1480,10 @@ export function AlbumDetailScreen({
                         numberOfLines={1}
                         adjustsFontSizeToFit
                         minimumFontScale={0.8}
-                        className={cn(active ? 'text-primary' : 'text-muted-foreground')}
+                        className={cn(
+                          'text-[15px] leading-5',
+                          active ? 'text-primary' : 'text-muted-foreground',
+                        )}
                       >
                         {tabLabel(value)}
                       </Text>
@@ -1495,6 +1494,9 @@ export function AlbumDetailScreen({
                     </Pressable>
                   );
                 })}
+                {shownTab === 'transactions' && billViewToggle ? (
+                  <View className="ml-auto justify-center">{billViewToggle}</View>
+                ) : null}
               </View>
             )}
           </Animated.View>
