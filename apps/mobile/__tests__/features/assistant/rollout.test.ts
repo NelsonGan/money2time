@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { assistantAllowed } from '~/features/assistant/lib/rollout';
@@ -62,8 +62,23 @@ describe('every way into the Assistant asks the flag', () => {
   });
 
   it('leaves no way in that skips it', () => {
-    // isAssistantAvailable only says the service is set up; showing anything
-    // must go through useAssistantAllowed instead.
-    expect(source('App.tsx')).not.toContain('isAssistantAvailable');
+    // isAssistantAvailable only says the service is set up; showing anything,
+    // or building a page's questions, goes through useAssistantAllowed instead.
+    // Only the Assistant's own code (which runs once it is open) may ask it.
+    const outside = ['App.tsx', 'components', 'context', 'features', 'hooks', 'lib', 'services']
+      .flatMap((dir) =>
+        dir.endsWith('.tsx')
+          ? [dir]
+          : readdirSync(join(root, dir), { recursive: true, encoding: 'utf8' }).map(
+              (path) => `${dir}/${path}`,
+            ),
+      )
+      .filter(
+        (path) =>
+          /\.tsx?$/.test(path) &&
+          !path.startsWith('features/assistant/') &&
+          source(path).includes('isAssistantAvailable'),
+      );
+    expect(outside).toEqual([]);
   });
 });

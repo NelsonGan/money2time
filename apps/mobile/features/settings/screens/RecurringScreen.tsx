@@ -18,7 +18,7 @@ import {
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import {
   RecurringCommitmentCard,
   type RecurringCommitmentCardProps,
@@ -521,9 +521,10 @@ export function RecurringScreen({
     upcomingNames.slice(0, 3).join(', ') +
     (upcomingNames.length > 3 ? ` +${upcomingNames.length - 3}` : '');
   // What the page shows, for the floating Assistant button's questions.
+  const assistantAllowed = useAssistantAllowed();
   const assistantPage = useMemo<AssistantPage | null>(
     () =>
-      isAssistantAvailable()
+      assistantAllowed
         ? {
             id: 'recurring',
             context: {
@@ -536,7 +537,7 @@ export function RecurringScreen({
             facts: { hasRecurring: rows.length > 0 },
           }
         : null,
-    [recurringDetail, rows.length],
+    [assistantAllowed, recurringDetail, rows.length],
   );
   useAssistantPage('recurring', assistantPage);
 

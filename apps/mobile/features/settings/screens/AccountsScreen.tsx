@@ -70,8 +70,8 @@ import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
 import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { accountPage } from '~/features/assistant/lib/suggestions';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { LoanQuoteDisclosure } from '~/features/loans/components';
 import { resolveLoanContractFields } from '~/features/loans/lib/loanContractFields';
 import {
@@ -4096,9 +4096,10 @@ export function AccountsScreen({
     hideAccountBalances || hideNetAssetsOnly
       ? undefined
       : `${I18n.t('accounts.net_assets')} ${formatAmount(total, settings)}`;
+  const assistantAllowed = useAssistantAllowed();
   const assistantPage = useMemo<AssistantPage | null>(() => {
     // An account's own page tells the button about that account (below).
-    if (managementOnly || activeAccountId || !isAssistantAvailable()) return null;
+    if (managementOnly || activeAccountId || !assistantAllowed) return null;
     // With no accounts yet there is nothing here to ask about: the sheet keeps
     // only its box, rather than the tabs' general questions.
     const hasAccounts = stackAccounts.length > 0;
@@ -4115,6 +4116,7 @@ export function AccountsScreen({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [
+    assistantAllowed,
     activeAccountId,
     hasCards,
     hasDebt,
@@ -4132,7 +4134,7 @@ export function AccountsScreen({
     ? (balanceMap.get(selectedAccount.id) ?? selectedAccount.startingBalance)
     : 0;
   const accountAssistantPage = useMemo<AssistantPage | null>(() => {
-    if (managementOnly || !selectedAccount || !isAssistantAvailable()) return null;
+    if (managementOnly || !selectedAccount || !assistantAllowed) return null;
     const balance = formatAmount(normalizeMoneyAmount(selectedAccountBalance), settings, {
       showSign: false,
       trueHourlyRate: 0,
@@ -4149,6 +4151,7 @@ export function AccountsScreen({
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the locale changes the copy
   }, [
+    assistantAllowed,
     activePagerPeriod.label,
     managementOnly,
     selectedAccount,

@@ -167,9 +167,10 @@ export function initPostHog(): PostHog | null {
       ],
       addTracingHeaders: tracingHeaderHosts(),
       disableSurveys: true,
-      // One flag (shared albums) is read, on one screen; services/featureFlags
-      // reloads the flags when that screen asks and they are a day old. The
-      // SDK keeps the last flags on disk, so a launch needs no `/flags` call.
+      // Flags (shared albums, the Assistant) are read through
+      // services/featureFlags, which reloads them when a screen asks and they
+      // are a day old. The SDK keeps the last flags on disk, so a launch within
+      // a day of the last load needs no `/flags` call.
       preloadFeatureFlags: false,
       capturePushNotificationSubscriptions: false,
       capturePushNotificationOpened: false,

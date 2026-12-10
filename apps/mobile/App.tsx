@@ -261,6 +261,7 @@ import {
   markCurrentFeatureAnnouncementsSeen,
   markFeatureAnnouncementSeen,
 } from '~/services/featureAnnouncementState';
+import { refreshFeatureFlagsIfStale } from '~/services/featureFlags';
 import {
   isAnyPromptVisible,
   markPromptHidden,
@@ -1360,6 +1361,15 @@ function MainShellScreen({
     !sideRail && activeTab !== 'albums' && !showAddFab && !ownPlusOnScreen;
   const assistantEnabled = useAssistantFabEnabled();
   const assistantAllowed = useAssistantAllowed();
+  // Flags reload when a screen reads one and they are a day old. The shell
+  // reads the Assistant's and never unmounts, so it asks again whenever the
+  // app comes back: turning the Assistant off reaches an app left open for days.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshFeatureFlagsIfStale();
+    });
+    return () => subscription.remove();
+  }, []);
   const [railAssistantOpen, setRailAssistantOpen] = useState(false);
   // Folding the iPhone Duo takes the rail (and its sheet) away: closed, so it
   // does not pop up again when the phone is opened. So does the Assistant
@@ -2959,7 +2969,9 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
 /**
  * Leaves the Assistant's pages for the main shell if the `assistant` flag
  * turns off while one is open (flags reload in the background). Only the page
- * on top acts, so a stack of them closes in one step.
+ * on top acts, so a stack of them closes in one step; one under another page
+ * (a transaction, the paywall) leaves as soon as it is back on top, rather
+ * than showing blank.
  */
 function useCloseAssistantWhenOff(
   navigation: RootStackRouteProps<
@@ -2968,7 +2980,10 @@ function useCloseAssistantWhenOff(
 ): boolean {
   const allowed = useAssistantAllowed();
   useEffect(() => {
-    if (!allowed && navigation.isFocused()) navigation.popTo('Main');
+    if (allowed) return undefined;
+    const leave = () => navigation.popTo('Main');
+    if (navigation.isFocused()) leave();
+    return navigation.addListener('focus', leave);
   }, [allowed, navigation]);
   return allowed;
 }

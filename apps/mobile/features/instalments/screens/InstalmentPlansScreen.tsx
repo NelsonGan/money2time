@@ -16,7 +16,7 @@ import { useApp } from '~/context/AppContext';
 import { instalmentCounts, planEnd } from '~/features/assistant/engine/accountFacts';
 import { instalmentsPage } from '~/features/assistant/lib/pageFacts';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { I18n } from '~/lib/i18n';
 import {
   financialMonthKeyForDate,
@@ -76,9 +76,10 @@ export function InstalmentPlansScreen({
 
   const money = (amount: number) => formatAmount(amount, settings);
 
+  const assistantAllowed = useAssistantAllowed();
   // What the page shows, for the floating Assistant button's questions.
   const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!isAssistantAvailable()) return null;
+    if (!assistantAllowed) return null;
     const native = (amount: number, currency: string) =>
       formatAmount(amount, settings, {
         showSign: false,
@@ -97,7 +98,7 @@ export function InstalmentPlansScreen({
       active.length ? formatAmount(dueThisMonth, settings, { showSign: false }) : undefined,
       active.length ? formatAmount(leftToPay, settings, { showSign: false }) : undefined,
     );
-  }, [active, dueThisMonth, leftToPay, settings]);
+  }, [assistantAllowed, active, dueThisMonth, leftToPay, settings]);
   useAssistantPage('instalments', assistantPage);
 
   const content = (
