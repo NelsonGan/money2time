@@ -6,7 +6,12 @@ import type {
   TransactionType,
 } from '~/types';
 import { isAccountArchived } from '~/utils/accountArchive';
-import { dayKeyFromDateLocal, MAX_DAY_KEY_YEAR, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  dayKeyFromDateLocal,
+  dayKeyFromIsoLocal,
+  MAX_DAY_KEY_YEAR,
+  normalizeMoneyAmount,
+} from '~/utils/formatters';
 import { clampStatementDate, DAY_IN_MS, nextOccurrenceOfMonthDay } from '~/utils/statementPeriods';
 
 export interface LoanMathInput {
@@ -1369,12 +1374,15 @@ export function overdueSince(
     return null;
   }
 
-  // Local midnight -> UTC on both sides, matching how transaction dates are
-  // written (see toUtcIsoFromLocalDateInput in the transaction editor).
+  // Compared by day: a transaction's stored day never moves with the phone's
+  // time zone (see `utils/transactionDate`).
   const windowStart = new Date(lastDue.getTime() - REPAYMENT_GRACE_DAYS * DAY_IN_MS);
-  const windowStartIso = windowStart.toISOString();
+  const windowStartDay = dayKeyFromDateLocal(windowStart);
   const paid = transactions.some(
-    (tx) => tx.type === 'transfer' && tx.toAccountId === account.id && tx.date >= windowStartIso,
+    (tx) =>
+      tx.type === 'transfer' &&
+      tx.toAccountId === account.id &&
+      dayKeyFromIsoLocal(tx.date) >= windowStartDay,
   );
   return paid ? null : dayKeyFromDateLocal(lastDue);
 }

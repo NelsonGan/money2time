@@ -120,7 +120,7 @@ describe('splitInstalmentAmounts', () => {
 describe('instalmentScheduleDates', () => {
   it('walks monthly from the first payment', () => {
     const dates = instalmentScheduleDates(noon('2026-11-02'), 'monthly', 1, 3);
-    expect(dates).toEqual([noon('2026-11-02'), noon('2026-12-02'), noon('2027-01-02')]);
+    expect(dates).toEqual(['2026-11-02', '2026-12-02', '2027-01-02']);
   });
 
   it('clamps the 31st to short months and returns to it', () => {
@@ -238,7 +238,7 @@ describe('buildInstalmentProgress', () => {
     expect(progress.paidAmount).toBe(600);
     expect(progress.leftAmount).toBe(1800);
     expect(progress.next?.number).toBe(4);
-    expect(progress.next?.dateIso).toBe(noon('2027-02-02'));
+    expect(progress.next?.dateIso).toBe('2027-02-02');
     expect(progress.complete).toBe(false);
     expect(progress.paidOff).toBe(false);
     expect(progress.entries.map((entry) => entry.status).slice(0, 5)).toEqual([

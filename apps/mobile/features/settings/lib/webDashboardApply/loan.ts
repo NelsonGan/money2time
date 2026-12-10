@@ -6,6 +6,7 @@ import type {
   LoanExtra,
   LoanUpdatePayload,
 } from '~/services/webDashboardEditModules/loan';
+import { storedDateNow } from '~/utils/transactionDate';
 
 import type { AppApi, ApplyModule } from './types';
 
@@ -62,7 +63,7 @@ export const loanApply: ApplyModule = {
                   type: 'balance_adjustment',
                   amount: adjustment.amount,
                   currency: adjustment.currency,
-                  date: new Date().toISOString(),
+                  date: storedDateNow(),
                   accountId: payload.id,
                   fromAccountId: null,
                   toAccountId: null,
@@ -76,7 +77,7 @@ export const loanApply: ApplyModule = {
                   type: adjustment.type,
                   amount: adjustment.amount,
                   currency: adjustment.currency,
-                  date: new Date().toISOString(),
+                  date: storedDateNow(),
                   accountId: payload.id,
                   note,
                 },

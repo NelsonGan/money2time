@@ -42,6 +42,7 @@ import {
   OPENROUTER_URL,
   SHARED_PROMPT_CACHE,
 } from './openrouter';
+import { clampReceiptDate, scanToday } from './receiptDate';
 
 export interface Env extends PostHogEnv, PromptEnv, AssistantEnv, CreditsEnv {
   // Rate-limit counters + entitlement cache (schema in apps/cloudflare/d1/receipt-scanner/schema.sql).
@@ -162,13 +163,16 @@ interface ScanRequest {
   mode?: ScanMode | 'notification';
   // User's account names — screenshot mode only, matched against the payment source.
   accounts?: string[];
+  // The phone's own day (YYYY-MM-DD), which a receipt without a usable date
+  // posts on. Absent from older apps: UTC's day then (`scanToday`).
+  today?: string;
 }
 
 interface ScannedTransaction {
   type: 'expense' | 'income';
   amount: number;
   currency: string;
-  /** YYYY-MM-DD — the receipt's own date when within 30 days back / 2 days ahead, else today (UTC). */
+  /** YYYY-MM-DD — the receipt's own date when within 30 days back / 2 days ahead, else today (`scanToday`). */
   date: string;
   category: string;
   note: string;
@@ -1153,9 +1157,10 @@ async function runInference(
       break;
     }
     const parsed = extractParsedObject(content);
-    const transactions = parseTransactions(parsed, now);
+    const today = scanToday(body.today, now);
+    const transactions = parseTransactions(parsed, today);
     const receiptDetail = mode === 'itemized' ? normalizeReceiptDetail(parsed) : null;
-    if (receiptDetail) receiptDetail.date = clampReceiptDate(receiptDetail.date, now);
+    if (receiptDetail) receiptDetail.date = clampReceiptDate(receiptDetail.date, today);
     trace.annotateLatest({
       parsed_transactions: transactions.length,
       parsed_items: receiptDetail?.items.length ?? 0,
@@ -1201,12 +1206,12 @@ function extractParsedObject(content: string): unknown {
   }
 }
 
-function parseTransactions(parsed: unknown, now: Date): ScannedTransaction[] {
+function parseTransactions(parsed: unknown, today: string): ScannedTransaction[] {
   const list = (parsed as { transactions?: unknown })?.transactions;
   if (!Array.isArray(list)) return [];
 
   return list
-    .map((row) => normalizeRow(row, now))
+    .map((row) => normalizeRow(row, today))
     .filter((row): row is ScannedTransaction => row !== null);
 }
 
@@ -1218,36 +1223,7 @@ function extractJsonObject(content: string): string | null {
   return fenced.slice(start, end + 1);
 }
 
-// How far back a receipt's printed date is trusted; anything older posts today.
-const RECEIPT_DATE_MAX_AGE_DAYS = 30;
-// "Today" here is UTC but the user's device may be up to a day ahead (and a
-// just-printed receipt already carries that local date), so allow a small
-// forward window instead of clamping every seemingly future date.
-const RECEIPT_DATE_MAX_FUTURE_DAYS = 2;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** `date` as a YYYY-MM-DD day key (UTC). */
-function dayKeyUtc(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-// The date a scanned transaction should post on. The model is only asked to
-// read a date off the receipt (null when absent); validation happens here, not
-// in the app: keep the receipt's date when it falls between 30 days ago and 2
-// days ahead (timezone slack), otherwise (absent, unparsable, further in the
-// future, or older) use today.
-function clampReceiptDate(raw: string | null, now: Date): string {
-  const today = dayKeyUtc(now);
-  if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return today;
-  // Date.parse rejects non-calendar days (e.g. 2026-02-30) in strict ISO form.
-  if (!Number.isFinite(Date.parse(`${raw}T00:00:00Z`))) return today;
-  const oldest = dayKeyUtc(new Date(now.getTime() - RECEIPT_DATE_MAX_AGE_DAYS * DAY_MS));
-  const newest = dayKeyUtc(new Date(now.getTime() + RECEIPT_DATE_MAX_FUTURE_DAYS * DAY_MS));
-  // Day-key strings compare chronologically.
-  return raw > newest || raw < oldest ? today : raw;
-}
-
-function normalizeRow(input: unknown, now: Date): ScannedTransaction | null {
+function normalizeRow(input: unknown, today: string): ScannedTransaction | null {
   if (!input || typeof input !== 'object') return null;
   const row = input as Record<string, unknown>;
   const amount = coerceAmount(row.amount);
@@ -1256,7 +1232,7 @@ function normalizeRow(input: unknown, now: Date): ScannedTransaction | null {
   const type = row.type === 'income' ? 'income' : 'expense';
   const sentiment =
     row.sentiment === 'happy' || row.sentiment === 'sad' ? row.sentiment : 'neutral';
-  const date = clampReceiptDate(typeof row.date === 'string' ? row.date : null, now);
+  const date = clampReceiptDate(typeof row.date === 'string' ? row.date : null, today);
 
   return {
     type,

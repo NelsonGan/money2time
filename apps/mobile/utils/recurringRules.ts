@@ -6,6 +6,7 @@ import {
   timeFromDateLocal,
 } from '~/utils/formatters';
 import { countsAsExpenseRow } from '~/utils/spending';
+import { isZonedDate, timeOfStoredDate } from '~/utils/transactionDate';
 
 const AVERAGE_DAYS_PER_YEAR = 365.2425;
 const AVERAGE_DAYS_PER_MONTH = AVERAGE_DAYS_PER_YEAR / 12;
@@ -164,9 +165,9 @@ export function recurrenceFrequencyOf(
  * `recurringRulesRepository` imports `nextRunAfter` rather than keeping its own
  * copy, or the forecast would drift from what actually gets written.
  *
- * Run dates are local calendar days. A step works on the phone's calendar and
- * writes local midnight, the same instant the editor stores for a picked day,
- * so a rule set for the 1st stays on the 1st in every time zone. A monthly or
+ * Run dates are calendar days, stored as a bare `YYYY-MM-DD` (see
+ * `utils/transactionDate`), so a rule set for the 1st runs on the 1st in
+ * every time zone and its runs stay there when the phone travels. A monthly or
  * yearly rule also keeps the day of the month it was set for (`anchorDay`):
  * the 31st runs on the 30th in a 30-day month and on the 28th or 29th in
  * February, then returns to the 31st, instead of staying on the shorter day.
@@ -182,9 +183,11 @@ export interface RunDay {
 const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**
- * The local calendar day a stored run date stands for, or null when it is not
- * a date. Usually just the local date, with two exceptions, both forms only
- * older versions wrote (they stepped run dates in UTC):
+ * The calendar day a stored run date stands for, or null when it is not a
+ * date: its own day (the first ten characters). An instant only older
+ * versions stored (`…Z`) is read on the phone's calendar, with two
+ * exceptions, both forms versions older still wrote (they stepped run dates
+ * in UTC):
  * - Exactly UTC midnight that is not local midnight was a bare day key (a
  *   loan, a goal auto-save, an edited rule) stepped in UTC, so its UTC date is
  *   the day meant. Read locally it is the evening before west of UTC.
@@ -193,41 +196,67 @@ const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
  *   the next day.
  */
 export function runDayOf(dateText: string): RunDay | null {
-  const key = DAY_KEY.exec(dateText);
-  if (key) return { year: Number(key[1]), month: Number(key[2]) - 1, day: Number(key[3]) };
-  const date = new Date(dateText);
-  if (Number.isNaN(date.getTime())) return null;
-  const utcMidnight =
-    date.getUTCHours() === 0 &&
-    date.getUTCMinutes() === 0 &&
-    date.getUTCSeconds() === 0 &&
-    date.getUTCMilliseconds() === 0;
-  const localMidnight =
-    date.getHours() === 0 &&
-    date.getMinutes() === 0 &&
-    date.getSeconds() === 0 &&
-    date.getMilliseconds() === 0;
-  if (utcMidnight && !localMidnight) {
-    return { year: date.getUTCFullYear(), month: date.getUTCMonth(), day: date.getUTCDate() };
+  return runDayOfAt(dateText, null);
+}
+
+/**
+ * `runDayOf`, reading an instant at a fixed offset east of UTC (minutes)
+ * instead of in the phone's zone: migration 105 reads them in the zone they
+ * were written in. Null `eastOffset` is the phone's zone.
+ */
+function runDayOfAt(dateText: string, eastOffset: number | null): RunDay | null {
+  if (!isZonedDate(dateText)) {
+    const key = DAY_KEY.exec(dateText.slice(0, 10));
+    if (!key || Number.isNaN(timeOfStoredDate(dateText))) return null;
+    return { year: Number(key[1]), month: Number(key[2]) - 1, day: Number(key[3]) };
   }
-  const shiftedMidnight =
-    date.getHours() === 23 &&
-    date.getMinutes() === 0 &&
-    date.getSeconds() === 0 &&
-    date.getMilliseconds() === 0;
-  const local = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate() + (shiftedMidnight ? 1 : 0),
-  );
-  return { year: local.getFullYear(), month: local.getMonth(), day: local.getDate() };
+  const time = Date.parse(dateText);
+  if (Number.isNaN(time)) return null;
+  const utc = new Date(time);
+  // The local wall clock, read with the UTC getters of a shifted instant at
+  // a fixed offset, or with the local getters in the phone's zone.
+  const shifted = eastOffset === null ? null : new Date(time + eastOffset * 60_000);
+  const local = shifted
+    ? {
+        year: shifted.getUTCFullYear(),
+        month: shifted.getUTCMonth(),
+        day: shifted.getUTCDate(),
+        clock: ((shifted.getTime() % 86_400_000) + 86_400_000) % 86_400_000,
+      }
+    : {
+        year: utc.getFullYear(),
+        month: utc.getMonth(),
+        day: utc.getDate(),
+        clock:
+          utc.getHours() * 3_600_000 +
+          utc.getMinutes() * 60_000 +
+          utc.getSeconds() * 1_000 +
+          utc.getMilliseconds(),
+      };
+  const utcMidnight = ((time % 86_400_000) + 86_400_000) % 86_400_000 === 0;
+  const localMidnight = local.clock === 0;
+  if (utcMidnight && !localMidnight) {
+    return { year: utc.getUTCFullYear(), month: utc.getUTCMonth(), day: utc.getUTCDate() };
+  }
+  const shiftedMidnight = local.clock === 23 * 3_600_000;
+  const day = new Date(Date.UTC(local.year, local.month, local.day + (shiftedMidnight ? 1 : 0)));
+  return { year: day.getUTCFullYear(), month: day.getUTCMonth(), day: day.getUTCDate() };
+}
+
+function runDayKey(day: RunDay): string {
+  return `${day.year}-${String(day.month + 1).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`;
 }
 
 /** The `YYYY-MM-DD` key of the calendar day a stored run date stands for. */
 export function runDayKeyOf(dateText: string): string | null {
   const day = runDayOf(dateText);
-  if (!day) return null;
-  return `${day.year}-${String(day.month + 1).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`;
+  return day ? runDayKey(day) : null;
+}
+
+/** `runDayKeyOf`, reading an instant at a fixed offset east of UTC (minutes). */
+export function runDayKeyOfAt(dateText: string, eastOffset: number): string | null {
+  const day = runDayOfAt(dateText, eastOffset);
+  return day ? runDayKey(day) : null;
 }
 
 /** Whether two stored run dates stand for the same calendar day. */
@@ -269,13 +298,13 @@ export function effectiveAnchorDay(from: RunDay, anchorDay: number | null | unde
   return from.day;
 }
 
-/** Local midnight of a calendar day (overflowing days and months roll over). */
-function localMidnightIso(year: number, month: number, day: number): string {
-  return new Date(year, month, day).toISOString();
+/** The `YYYY-MM-DD` of a calendar day (overflowing days and months roll over). */
+function calendarDayKey(year: number, month: number, day: number): string {
+  return dayKeyFromDateLocal(new Date(year, month, day));
 }
 
 /**
- * The run date one period after `dateText`, as local midnight, or null when
+ * The run date one period after `dateText`, as a bare day, or null when
  * the pattern does not repeat (or the date is unparseable). `anchorDay` is the
  * day of the month a monthly or yearly rule was set for (see
  * `effectiveAnchorDay`); without one the step keeps `dateText`'s own day.
@@ -291,9 +320,9 @@ export function nextRunAfter(
   const safeInterval = Math.max(1, Math.trunc(interval) || 1);
   switch (pattern) {
     case 'daily':
-      return localMidnightIso(from.year, from.month, from.day + safeInterval);
+      return calendarDayKey(from.year, from.month, from.day + safeInterval);
     case 'weekly':
-      return localMidnightIso(from.year, from.month, from.day + safeInterval * 7);
+      return calendarDayKey(from.year, from.month, from.day + safeInterval * 7);
     case 'monthly':
     case 'yearly': {
       const months = pattern === 'monthly' ? safeInterval : safeInterval * 12;
@@ -301,7 +330,7 @@ export function nextRunAfter(
       const year = target.getFullYear();
       const month = target.getMonth();
       const day = Math.min(effectiveAnchorDay(from, anchorDay), daysInMonth(year, month));
-      return localMidnightIso(year, month, day);
+      return calendarDayKey(year, month, day);
     }
     default:
       return null;

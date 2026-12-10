@@ -7,6 +7,7 @@ import type {
   GoalRuleOp,
   GoalUpdatePayload,
 } from '~/services/webDashboardEditModules/goal';
+import { storedDateNow } from '~/utils/transactionDate';
 
 import type { AppApi, ApplyModule } from './types';
 
@@ -62,7 +63,7 @@ export const goalApply: ApplyModule = {
               type: payload.adjustment.type,
               amount: payload.adjustment.amount,
               currency: payload.adjustment.currency,
-              date: new Date().toISOString(),
+              date: storedDateNow(),
               accountId: payload.id,
               fromAccountId: null,
               toAccountId: null,

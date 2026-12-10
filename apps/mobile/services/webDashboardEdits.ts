@@ -41,8 +41,9 @@ import type {
   TransactionWithRelations,
 } from '~/types';
 import { flowTypeForBalanceDelta } from '~/utils/accountBalances';
-import { dateFromDayKeyLocal, dayKeyFromDateLocal } from '~/utils/formatters';
+import { dateForNewTransaction } from '~/utils/formatters';
 import { creditDueColumns, isDueDaysAfterStatement } from '~/utils/statementPeriods';
+import { storedDateNow } from '~/utils/transactionDate';
 
 import { EDIT_MODULES } from './webDashboardEditModules';
 import {
@@ -461,18 +462,19 @@ export function editTransactionIds(request: EditRequest): string[] {
 
 // -------------------------------------------------------------------- dates --
 
-/** A new entry's date: now for today, else the day's local midnight, as the app's editor stores it. */
+/**
+ * A new entry's date, as the app's editor stores it (see
+ * `utils/transactionDate`): the current time for today, else the day itself.
+ */
 export function createdAt(day: string, now: Date = new Date()): string {
-  return dayKeyFromDateLocal(now) === day ? now.toISOString() : dayStart(day);
+  return dateForNewTransaction(day, now);
 }
 
-const dayStart = (day: string) => dateFromDayKeyLocal(day).toISOString();
+/** A rule's run date: the day itself. */
+const dayStart = (day: string) => day;
 
-/** A rule's end date: the end of that local day, as the app's rule editor stores it. */
-function dayEnd(day: string): string {
-  const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d, 23, 59, 59, 999).toISOString();
-}
+/** A rule's end date: the day itself, which a rule's end includes. */
+const dayEnd = (day: string) => day;
 
 // ----------------------------------------------------------------- planning --
 
@@ -558,7 +560,7 @@ function transactionPayload(
     ? current
       ? fields.date
       : createdAt(fields.date, ctx.now)
-    : (current?.date ?? ctx.now.toISOString());
+    : (current?.date ?? storedDateNow(ctx.now));
   const common = { date, note: note || null, details: details || null };
 
   if (type === 'balance_adjustment') {

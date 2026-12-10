@@ -4,6 +4,7 @@
 import type { RecurrencePattern } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { resetLocalDays } from '~/utils/localDate';
+import { runDayKeyOf } from '~/utils/recurringRules';
 import { legacyNextRunAfter, repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
 
 /** Set by the time zone environment named at the top of this file. */
@@ -88,20 +89,20 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
     // Runs January to October; November's is next.
     const repaired = repair(midnight('2026-01-31'), 10);
     expect(repaired?.anchorDay).toBe(31);
-    expect(repaired?.nextRunDate).toBe(midnight('2026-11-30'));
+    expect(repaired?.nextRunDate).toBe('2026-11-30');
   });
 
   it('puts a rule on the 1st back on the 1st', () => {
     const repaired = repair(midnight('2026-02-01'), 10);
     expect(repaired?.anchorDay).toBe(1);
-    expect(repaired?.nextRunDate).toBe(midnight('2026-12-01'));
+    expect(repaired?.nextRunDate).toBe('2026-12-01');
   });
 
   it('keeps the next run the same occurrence when the old date had slipped into the next month', () => {
     // East of UTC, February's run of a rule on the 30th was stored as March 1.
     const repaired = repair(midnight('2026-01-30'), 1);
     expect(repaired?.anchorDay).toBe(30);
-    expect(repaired?.nextRunDate).toBe(midnight('2026-02-28'));
+    expect(repaired?.nextRunDate).toBe('2026-02-28');
   });
 
   it('leaves a rule on the 15th where it is, as local midnight', () => {
@@ -113,19 +114,19 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
   it('repairs a quarterly rule', () => {
     const repaired = repair(midnight('2026-01-31'), 3, { interval: 3 });
     expect(repaired?.anchorDay).toBe(31);
-    expect(repaired?.nextRunDate).toBe(midnight('2026-10-31'));
+    expect(repaired?.nextRunDate).toBe('2026-10-31');
   });
 
   it('brings a yearly rule on February 29 back to it', () => {
     const repaired = repair(midnight('2024-02-29'), 4, { pattern: 'yearly' });
     expect(repaired?.anchorDay).toBe(29);
-    expect(repaired?.nextRunDate).toBe(midnight('2028-02-29'));
+    expect(repaired?.nextRunDate).toBe('2028-02-29');
   });
 
   it('anchors a loan on its payment day from the bare day key of its first instalment', () => {
     const repaired = repair('2026-01-31', 5, { intendedDay: 31 });
     expect(repaired?.anchorDay).toBe(31);
-    expect(repaired?.nextRunDate).toBe(midnight('2026-06-30'));
+    expect(repaired?.nextRunDate).toBe('2026-06-30');
   });
 
   it("anchors a goal's auto-save on the day it was set up when it has not run yet", () => {
@@ -153,7 +154,7 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
       recurrencePattern: 'monthly',
       recurrenceInterval: 1,
     });
-    expect(repaired).toEqual({ anchorDay: 10, nextRunDate: midnight('2026-06-10') });
+    expect(repaired).toEqual({ anchorDay: 10, nextRunDate: '2026-06-10' });
   });
 
   it('starts from the date the user last picked when the rule ran after it', () => {
@@ -165,7 +166,7 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
       recurrencePattern: 'monthly',
       recurrenceInterval: 1,
     });
-    expect(repaired).toEqual({ anchorDay: 31, nextRunDate: midnight('2026-08-31') });
+    expect(repaired).toEqual({ anchorDay: 31, nextRunDate: '2026-08-31' });
   });
 
   it('marks a rule that has never run with its own day', () => {
@@ -176,21 +177,19 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
         recurrenceInterval: 1,
         runDates: [],
       }),
-    ).toEqual({ anchorDay: 31, nextRunDate: midnight('2026-03-31') });
+    ).toEqual({ anchorDay: 31, nextRunDate: '2026-03-31' });
   });
 
-  it('only marks a weekly or daily rule, leaving its date alone', () => {
+  it('only marks a weekly or daily rule, keeping it on its day', () => {
     const history = legacyHistory(midnight('2026-01-31'), 'weekly', 1, 3);
+    const day = runDayKeyOf(history.nextRunDate) ?? '';
     expect(
       repairRecurringSchedule({
         ...history,
         recurrencePattern: 'weekly',
         recurrenceInterval: 1,
       }),
-    ).toEqual({
-      anchorDay: Number(dayKeyFromIsoLocal(history.nextRunDate).slice(8)),
-      nextRunDate: history.nextRunDate,
-    });
+    ).toEqual({ anchorDay: Number(day.slice(8)), nextRunDate: day });
   });
 
   it('moves a weekly date an older version left on the evening before onto its own day', () => {
@@ -219,7 +218,7 @@ describe.each(ZONES)('repairing a rule saved before anchor days, in %s', (zone) 
       recurrencePattern: 'monthly',
       recurrenceInterval: 1,
     });
-    expect(repaired).toEqual({ anchorDay: 31, nextRunDate: midnight('2026-03-31') });
+    expect(repaired).toEqual({ anchorDay: 31, nextRunDate: '2026-03-31' });
   });
 
   it('leaves a rule whose next run date is not a date alone', () => {

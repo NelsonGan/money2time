@@ -21,7 +21,8 @@
 
 import { lastLoanRestOnOrBefore, loanLedgerAnchor } from '~/features/loans/lib/loanMath';
 import type { RecurrencePattern } from '~/types';
-import { isAfterRecurringEndDate, nextRunAfter } from '~/utils/recurringRules';
+import { isAfterRecurringEndDate, nextRunAfter, runDayKeyOf } from '~/utils/recurringRules';
+import { toStoredDate } from '~/utils/transactionDate';
 
 type Row = Record<string, unknown>;
 
@@ -420,11 +421,15 @@ export function copiedRuleNextRun(
   },
   nowIso: string,
 ): string | null {
-  let cursor: string | null = rule.nextRunDate;
-  for (let guard = 0; cursor && cursor <= nowIso && guard < 5000; guard += 1) {
+  // Run dates are days, compared as text with now in the same stored form
+  // (see `utils/transactionDate`); an older version's instant is read as the
+  // day it stands for.
+  const now = toStoredDate(nowIso);
+  let cursor: string | null = runDayKeyOf(rule.nextRunDate) ?? rule.nextRunDate;
+  for (let guard = 0; cursor && cursor <= now && guard < 5000; guard += 1) {
     cursor = nextRunAfter(cursor, rule.recurrencePattern, rule.recurrenceInterval, rule.anchorDay);
   }
-  if (!cursor || cursor <= nowIso || isAfterRecurringEndDate(cursor, rule.endDate)) return null;
+  if (!cursor || cursor <= now || isAfterRecurringEndDate(cursor, rule.endDate)) return null;
   return cursor;
 }
 

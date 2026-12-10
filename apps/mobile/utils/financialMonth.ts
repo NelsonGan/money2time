@@ -5,6 +5,7 @@ import {
   monthKeyFromIsoLocal,
 } from '~/utils/formatters';
 import { daysInCalendarMonth, localDayOfTime } from '~/utils/localDate';
+import { isZonedDate } from '~/utils/transactionDate';
 
 /**
  * Configurable month cycle ("first day of month") support.
@@ -254,7 +255,9 @@ export function financialMonthKeyForDate(date: Date, cycle: MonthCycleInput = 1)
 /** Financial month key (`YYYY-MM`) that an ISO date / day-key falls in. */
 export function financialMonthKeyForIso(dateIso: string, cycle: MonthCycleInput = 1): string {
   if (isCalendarCycle(cycle)) return monthKeyFromIsoLocal(dateIso);
-  const simple = parseSimpleDayKey(dateIso);
+  // A stored date's day is its first ten characters; only an instant an older
+  // version stored is read in the phone's zone (see `utils/transactionDate`).
+  const simple = isZonedDate(dateIso) ? null : parseSimpleDayKey(dateIso.slice(0, 10));
   if (simple) {
     const firstDay = firstDayForParts(cycle, simple.year, simple.month1);
     return financialMonthKeyFromParts(simple.year, simple.month1, simple.day, firstDay);

@@ -309,14 +309,12 @@ describe('ledgerPartsCopySpecs', () => {
   it('brings a rule only with every account it names, from its next date after now', () => {
     const withoutGoals = planParts(['recurring', 'accounts', 'categories']).recurring_rules;
     expect(withoutGoals).toHaveLength(1);
-    // Stepped past now, so written as local midnight; a future date is kept.
-    const december = new Date(2026, 11, 1).toISOString();
+    // Stepped past now, so written as that run's day; a future date is kept
+    // as the day it stands for.
+    const december = '2026-12-01';
     expect(withoutGoals[0].next_run_date).toBe(december);
     const withGoals = planParts(['recurring', 'accounts', 'categories', 'goals']).recurring_rules;
-    expect(withGoals.map((rule) => rule.next_run_date)).toEqual([
-      december,
-      '2026-11-09T00:00:00.000Z',
-    ]);
+    expect(withGoals.map((rule) => rule.next_run_date)).toEqual([december, '2026-11-09']);
   });
 
   it('keeps a transfer rule whose fee category stays behind, its fee unfiled', () => {
@@ -357,16 +355,18 @@ describe('copiedRuleNextRun', () => {
   };
 
   it('keeps a future run date, and moves a past one to the first after now', () => {
+    // An older version's instant is kept as the day it stands for.
     expect(copiedRuleNextRun({ ...rule, nextRunDate: '2026-12-25T00:00:00.000Z' }, NOW)).toBe(
-      '2026-12-25T00:00:00.000Z',
+      '2026-12-25',
     );
-    // Stepped runs are written as local midnight.
-    expect(copiedRuleNextRun(rule, NOW)).toBe(new Date(2026, 10, 30).toISOString());
+    expect(copiedRuleNextRun({ ...rule, nextRunDate: '2026-12-25' }, NOW)).toBe('2026-12-25');
+    // Stepped runs are written as days.
+    expect(copiedRuleNextRun(rule, NOW)).toBe('2026-11-30');
   });
 
   it("walks forward on the rule's anchor day", () => {
     // Waiting on September 30 for the 31st: the copy's next run is October 31.
-    const local = new Date(2026, 9, 31).toISOString();
+    const local = '2026-10-31';
     expect(
       copiedRuleNextRun(
         { ...rule, nextRunDate: '2026-09-30', anchorDay: 31 },

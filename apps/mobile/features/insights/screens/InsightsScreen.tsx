@@ -226,6 +226,7 @@ import {
   monthKeyFromDateLocal,
   parseMonthKey,
   startOfMonthDate,
+  timeFromDateLocal,
   toRange,
 } from '~/utils/formatters';
 import { pageIndexFromOffset } from '~/utils/pagerOffset';
@@ -3298,7 +3299,7 @@ export function InsightsScreen({
       }
       scopedEntries.push({
         transaction,
-        timestamp: Date.parse(transaction.date),
+        timestamp: timeFromDateLocal(transaction.date),
       });
     });
 

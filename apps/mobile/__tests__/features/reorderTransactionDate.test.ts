@@ -11,9 +11,14 @@ import { sortTransactions } from '~/utils/transactionSorting';
 
 const NOW = new Date(2026, 4, 20, 9).getTime();
 
+const may = (dayOfMonth: number) => `2026-05-${String(dayOfMonth).padStart(2, '0')}`;
+/** A stored local time of day: no zone, so it reads the same anywhere. */
+const at = (dayOfMonth: number, hour: number) =>
+  `${may(dayOfMonth)}T${String(hour).padStart(2, '0')}:00:00.000`;
+
 /**
- * A row as the editor saves it: local midnight of its day (most rows), or a
- * real time of day when `hour` is given. `createdAt` staggers so the default
+ * A row as the editor saves it: a bare day (most rows), or a local time of day
+ * when `hour` is given. `createdAt` staggers so the default
  * order (most recently created first) is `rank` ascending.
  */
 function transaction(
@@ -25,7 +30,7 @@ function transaction(
     dayOrder = null,
   }: { hour?: number; rank?: number; dayOrder?: number | null } = {},
 ): TransactionWithRelations {
-  const date = new Date(2026, 4, dayOfMonth, hour).toISOString();
+  const date = hour === 0 ? may(dayOfMonth) : at(dayOfMonth, hour);
   const updatedAt = new Date(NOW - 60_000 * (rank + 1)).toISOString();
   return {
     id,
@@ -128,7 +133,7 @@ describe('saving a transaction drag', () => {
 
     const updates = reorderUpdatesForDrag(dropped, 'noon', NOW);
 
-    expect(updates).toEqual([{ id: 'noon', date: new Date(2026, 4, 14, 12).toISOString() }]);
+    expect(updates).toEqual([{ id: 'noon', date: at(14, 12) }]);
     expect(order(applyUpdates(dropped, updates))).toEqual(['evening', 'noon', 'morning']);
   });
 
@@ -139,7 +144,8 @@ describe('saving a transaction drag', () => {
 
     const updates = reorderUpdatesForDrag(dropped, 'timed', NOW);
 
-    expect(updates[0]?.date).toBe(first.date);
+    // A full midnight: a bare day would keep the row's own 21:00.
+    expect(updates[0]?.date).toBe(at(13, 0));
     expect(order(applyUpdates(dropped, updates))).toEqual(['first', 'timed']);
   });
 
@@ -225,7 +231,7 @@ describe('saving a transaction drag', () => {
     const updates = reorderUpdatesForDrag(dropped, 'timed', NOW);
 
     // A bare day would be read by the update as "keep your own time" (21:00).
-    expect(updates[0]?.date).toBe(new Date(2026, 4, 13).toISOString());
+    expect(updates[0]?.date).toBe(at(13, 0));
     expect(order(applyUpdates(dropped, updates))).toEqual(['quick', 'timed']);
   });
 });
@@ -251,7 +257,7 @@ describe('showing a drop before it is saved', () => {
 
     const [shown] = applyReorderUpdates([timed], [{ id: 'timed', date: '2026-05-14' }]);
 
-    expect(shown?.date).toBe(new Date(2026, 4, 14, 21).toISOString());
+    expect(shown?.date).toBe(at(14, 21));
   });
 
   it('leaves rows the drop did not touch as they were', () => {

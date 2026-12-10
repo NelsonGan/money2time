@@ -15,6 +15,7 @@ import { sharedLedgerIds } from '~/features/cloudSync/services/ledgerChannels';
 import { listSharedLedgers } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getSQLite } from '~/lib/db/client';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
+import { rewriteLegacyDates } from '~/lib/db/legacyDates';
 import { normalizeCurrencyColumns } from '~/lib/db/normalizeCurrencies';
 import { normalizeIconColumns } from '~/lib/db/normalizeIcons';
 import { retireSimpleMode } from '~/lib/db/retireSimpleMode';
@@ -842,6 +843,10 @@ export function applyBackupData(
     } catch {
       // Legacy normalization remains best-effort, scoped to restored rows.
     }
+    // A backup from an older version stores dates as UTC instants: rewrite
+    // them as the day and time they showed where they were written, as
+    // migration 105 did for this phone's own (lib/db/legacyDates.ts).
+    rewriteLegacyDates(sqlite);
     options.beforeCommit?.();
     sqlite.execSync('COMMIT');
     resetAutomationCaptureData(currentAppUserId);
