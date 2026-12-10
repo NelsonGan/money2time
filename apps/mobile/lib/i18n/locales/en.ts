@@ -3109,6 +3109,8 @@ const en = {
     auto_add_off: 'Off',
     auto_add_search: 'Search albums and groups',
     auto_add_no_matches: 'No albums or groups match.',
+    album_search: 'Search albums',
+    album_no_matches: 'No albums match.',
     active_badge: 'Active',
     synced_badge: 'Group',
     change_cover: 'Change cover',

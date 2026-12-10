@@ -108,7 +108,7 @@ export function TransactionAlbumSheet({
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder={I18n.t('albums.auto_add_search')}
+            placeholder={I18n.t('albums.album_search')}
             placeholderTextColor={`${themeColors.mutedForeground}99`}
             autoCorrect={false}
             returnKeyType="search"
@@ -173,7 +173,7 @@ export function TransactionAlbumSheet({
             ))}
             {key && shown.length === 0 ? (
               <Text variant="body" tone="muted" className="px-2 py-4 text-center">
-                {I18n.t('albums.auto_add_no_matches')}
+                {I18n.t('albums.album_no_matches')}
               </Text>
             ) : null}
           </View>

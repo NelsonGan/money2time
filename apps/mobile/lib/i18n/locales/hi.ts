@@ -3119,6 +3119,8 @@ const hi = {
     auto_add_off: 'बंद',
     auto_add_search: 'एल्बम और ग्रुप खोजें',
     auto_add_no_matches: 'कोई एल्बम या ग्रुप मेल नहीं खाता।',
+    album_search: 'एल्बम खोजें',
+    album_no_matches: 'कोई एल्बम मेल नहीं खाता।',
     active_badge: 'सक्रिय',
     synced_badge: 'समूह',
     change_cover: 'कवर बदलें',

@@ -3138,6 +3138,8 @@ const ru = {
     auto_add_off: 'Выкл.',
     auto_add_search: 'Поиск альбомов и групп',
     auto_add_no_matches: 'Нет подходящих альбомов или групп.',
+    album_search: 'Поиск альбомов',
+    album_no_matches: 'Нет подходящих альбомов.',
     active_badge: 'Активно',
     synced_badge: 'Группа',
     change_cover: 'Изменить обложку',

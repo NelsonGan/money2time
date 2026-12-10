@@ -3136,6 +3136,8 @@ const da = {
     auto_add_off: 'Fra',
     auto_add_search: 'Søg i albummer og grupper',
     auto_add_no_matches: 'Ingen albummer eller grupper matcher.',
+    album_search: 'Søg i albummer',
+    album_no_matches: 'Ingen albummer matcher.',
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Skift forsidebillede',

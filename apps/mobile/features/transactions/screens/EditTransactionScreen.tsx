@@ -119,9 +119,6 @@ function TransactionEditor({
   // from what the group holds. A bill split by item stays the user's own: the
   // group does not hold its items.
   const albumTarget = useAlbumBillTarget(transaction.id);
-  // The album it is in, picked in the options panel and saved with it.
-  const transactionAlbum = useTransactionAlbum(transaction.id);
-  const applyAlbum = transactionAlbum.apply;
   // A shared album's expense is split only through its group: a bill of the
   // group, or an entry of the user's own there split with nobody, which
   // becomes the group's once it is split. Never a new local split with typed
@@ -151,6 +148,17 @@ function TransactionEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
     [transaction.id],
   );
+  // The album it is in, picked in the options panel and saved with it. Only
+  // an expense of the user's own goes in one, as Add Transactions picks them:
+  // not a group's bill or the entry a payment on one made.
+  const transactionAlbum = useTransactionAlbum(
+    transaction.id,
+    transaction.type === 'expense' &&
+      !transaction.albumGroupId &&
+      !transaction.albumCategory &&
+      !isGroupPayment,
+  );
+  const applyAlbum = transactionAlbum.apply;
   // A shared album's bill is filed under one of the album's categories, the
   // same for everyone. An entry of the user's own there, not split yet, keeps
   // its own category (split later, it goes to the group as the album
@@ -326,7 +334,7 @@ function TransactionEditor({
                 // Flash the row once it is payment 1, with its "1/12" pill.
                 () => requestHighlightTransaction(transaction.id),
               );
-              applyAlbum();
+              applyAlbum(input.type);
             },
           }
         : undefined,
@@ -407,13 +415,21 @@ function TransactionEditor({
           fromAccountId: null,
           toAccountId: null,
         });
+        applyAlbum('transfer');
         return;
       }
       updateTransaction(transaction.id, input);
       saveFeeFor(input, extras?.transferFee ?? null);
-      applyAlbum();
+      applyAlbum(input.type ?? transaction.type);
     },
-    [applyAlbum, isLegacyBalanceAdjustmentTransfer, saveFeeFor, transaction.id, updateTransaction],
+    [
+      applyAlbum,
+      isLegacyBalanceAdjustmentTransfer,
+      saveFeeFor,
+      transaction.id,
+      transaction.type,
+      updateTransaction,
+    ],
   );
 
   /** Saves a split bill that is the user's own (not a shared album's). */
@@ -539,7 +555,7 @@ function TransactionEditor({
             accountId: input.accountId ?? transaction.accountId,
             ...locationInputOf(input),
           });
-          applyAlbum();
+          applyAlbum(input.type);
           return true;
         }
         // A shared album's bill is only ever saved through its group: when
@@ -552,14 +568,14 @@ function TransactionEditor({
           transaction.id,
         );
         if (saved === null) return false;
-        applyAlbum();
+        applyAlbum(input.type);
         return true;
       }
       // No longer split: the bill leaves the group, for everyone, and stays
       // the user's own entry (asked in `confirmSplitSubmit`, before closing).
       if (isGroupBill && !(await detachAlbumBill(transaction.id))) return false;
       saveOwnSplits(input, splits, extras);
-      applyAlbum();
+      applyAlbum(input.type);
       return true;
     },
     [

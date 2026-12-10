@@ -3090,6 +3090,8 @@ const ko = {
     auto_add_off: '끔',
     auto_add_search: '앨범 및 그룹 검색',
     auto_add_no_matches: '일치하는 앨범이나 그룹이 없습니다.',
+    album_search: '앨범 검색',
+    album_no_matches: '일치하는 앨범이 없습니다.',
     active_badge: '활성',
     synced_badge: '그룹',
     change_cover: '커버 변경',

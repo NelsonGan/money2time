@@ -3146,6 +3146,8 @@ const pl = {
     auto_add_off: 'Wył.',
     auto_add_search: 'Szukaj albumów i grup',
     auto_add_no_matches: 'Brak pasujących albumów i grup.',
+    album_search: 'Szukaj albumów',
+    album_no_matches: 'Brak pasujących albumów.',
     active_badge: 'Aktywne',
     synced_badge: 'Grupa',
     change_cover: 'Zmień okładkę',

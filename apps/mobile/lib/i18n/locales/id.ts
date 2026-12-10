@@ -3145,6 +3145,8 @@ const id = {
     auto_add_off: 'Mati',
     auto_add_search: 'Cari album dan grup',
     auto_add_no_matches: 'Tidak ada album atau grup yang cocok.',
+    album_search: 'Cari album',
+    album_no_matches: 'Tidak ada album yang cocok.',
     active_badge: 'Aktif',
     synced_badge: 'Grup',
     change_cover: 'Ganti sampul',

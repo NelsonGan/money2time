@@ -3076,6 +3076,8 @@ const th = {
     auto_add_off: 'ปิด',
     auto_add_search: 'ค้นหาอัลบั้มและกลุ่ม',
     auto_add_no_matches: 'ไม่มีอัลบั้มหรือกลุ่มที่ตรงกัน',
+    album_search: 'ค้นหาอัลบั้ม',
+    album_no_matches: 'ไม่มีอัลบั้มที่ตรงกัน',
     active_badge: 'ใช้งานอยู่',
     synced_badge: 'กลุ่ม',
     change_cover: 'เปลี่ยนปก',

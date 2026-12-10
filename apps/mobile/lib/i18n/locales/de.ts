@@ -3178,6 +3178,8 @@ const de = {
     auto_add_off: 'Aus',
     auto_add_search: 'Alben und Gruppen durchsuchen',
     auto_add_no_matches: 'Keine Alben oder Gruppen gefunden.',
+    album_search: 'Alben durchsuchen',
+    album_no_matches: 'Keine Alben gefunden.',
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Titelbild ändern',

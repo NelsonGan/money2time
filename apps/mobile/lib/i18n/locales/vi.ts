@@ -3112,6 +3112,8 @@ const vi = {
     auto_add_off: 'Tắt',
     auto_add_search: 'Tìm album và nhóm',
     auto_add_no_matches: 'Không có album hoặc nhóm nào khớp.',
+    album_search: 'Tìm album',
+    album_no_matches: 'Không có album nào khớp.',
     active_badge: 'Đang hoạt động',
     synced_badge: 'Nhóm',
     change_cover: 'Đổi ảnh bìa',

@@ -3010,6 +3010,8 @@ const zhHant = {
     auto_add_off: '關閉',
     auto_add_search: '搜尋相簿和群組',
     auto_add_no_matches: '沒有符合的相簿或群組。',
+    album_search: '搜尋相簿',
+    album_no_matches: '沒有符合的相簿。',
     active_badge: '進行中',
     synced_badge: '群組',
     change_cover: '更換封面',

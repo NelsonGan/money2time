@@ -3151,6 +3151,8 @@ const pt = {
     auto_add_off: 'Desativado',
     auto_add_search: 'Pesquisar álbuns e grupos',
     auto_add_no_matches: 'Nenhum álbum ou grupo corresponde.',
+    album_search: 'Pesquisar álbuns',
+    album_no_matches: 'Nenhum álbum corresponde.',
     active_badge: 'Ativo',
     synced_badge: 'Grupo',
     change_cover: 'Alterar capa',

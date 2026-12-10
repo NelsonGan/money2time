@@ -3136,6 +3136,8 @@ const uk = {
     auto_add_off: 'Вимк.',
     auto_add_search: 'Пошук альбомів і груп',
     auto_add_no_matches: 'Немає відповідних альбомів чи груп.',
+    album_search: 'Пошук альбомів',
+    album_no_matches: 'Немає відповідних альбомів.',
     active_badge: 'Активний',
     synced_badge: 'Група',
     change_cover: 'Змінити обкладинку',

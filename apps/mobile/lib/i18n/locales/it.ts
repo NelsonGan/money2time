@@ -3147,6 +3147,8 @@ const it = {
     auto_add_off: 'Disattivato',
     auto_add_search: 'Cerca album e gruppi',
     auto_add_no_matches: 'Nessun album o gruppo corrisponde.',
+    album_search: 'Cerca album',
+    album_no_matches: 'Nessun album corrisponde.',
     active_badge: 'Attivo',
     synced_badge: 'Gruppo',
     change_cover: 'Cambia copertina',

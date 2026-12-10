@@ -3114,6 +3114,8 @@ const ja = {
     auto_add_off: 'オフ',
     auto_add_search: 'アルバムとグループを検索',
     auto_add_no_matches: '一致するアルバムやグループはありません。',
+    album_search: 'アルバムを検索',
+    album_no_matches: '一致するアルバムはありません。',
     active_badge: 'アクティブ',
     synced_badge: 'グループ',
     change_cover: 'カバーを変更',

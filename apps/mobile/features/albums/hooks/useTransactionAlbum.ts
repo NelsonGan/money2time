@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useApp } from '~/context/AppContext';
 import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers';
-import type { Album } from '~/types';
+import type { Album, TransactionType } from '~/types';
 
 import { isGroupAlbum } from '../lib/albumTabs';
 
@@ -11,17 +11,22 @@ import { isGroupAlbum } from '../lib/albumTabs';
  * An entry is in one album at most: picking another moves it there. One in a
  * group (or in an album no longer shared) stays there: a group takes only
  * bills made in it, and one is taken out on the group's page.
+ *
+ * `canJoin`: whether the entry may go in an album, as Add Transactions picks
+ * them: an expense of the user's own, not a group's bill or the entry a
+ * payment on one made. One that may not is offered only out of its album.
  */
-export function useTransactionAlbum(transactionId: string) {
-  const { albums, getAlbumTransactionIds, addTransactionsToAlbum, removeTransactionsFromAlbum } =
+export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
+  const { albums, getAlbumIdByTransaction, addTransactionsToAlbum, removeTransactionsFromAlbum } =
     useApp();
   const shares = useSharedAlbums();
   const sharedIds = useMemo(() => new Set(shares.map((share) => share.ledgerId)), [shares]);
 
   // The album it is in, as the editor opens: read once.
-  const [opened] = useState<Album | null>(
-    () => albums.find((album) => getAlbumTransactionIds(album.id).includes(transactionId)) ?? null,
-  );
+  const [opened] = useState<Album | null>(() => {
+    const albumId = getAlbumIdByTransaction().get(transactionId);
+    return albumId ? (albums.find((album) => album.id === albumId) ?? null) : null;
+  });
   const locked = opened && isGroupAlbum(opened, sharedIds) ? opened : null;
   const openedId = opened && !locked ? opened.id : null;
   const [selectedId, setSelectedId] = useState<string | null>(openedId);
@@ -35,24 +40,32 @@ export function useTransactionAlbum(transactionId: string) {
         ? []
         : albums.filter(
             (album) =>
-              !isGroupAlbum(album, sharedIds) && (!album.archivedAt || album.id === openedId),
+              album.id === openedId ||
+              (canJoin && !isGroupAlbum(album, sharedIds) && !album.archivedAt),
           ),
-    [albums, locked, openedId, sharedIds],
+    [albums, canJoin, locked, openedId, sharedIds],
   );
 
-  /** Moves the entry to the album picked (or out of its album), once it is saved. */
-  const apply = useCallback(() => {
-    if (locked || selectedId === openedId) return;
-    if (selectedId) addTransactionsToAlbum(selectedId, [transactionId]);
-    else if (openedId) removeTransactionsFromAlbum(openedId, [transactionId]);
-  }, [
-    addTransactionsToAlbum,
-    locked,
-    openedId,
-    removeTransactionsFromAlbum,
-    selectedId,
-    transactionId,
-  ]);
+  /**
+   * Moves the entry to the album picked (or out of its album), once it is
+   * saved as `savedType`: albums track spending, so only an expense goes in.
+   */
+  const apply = useCallback(
+    (savedType: TransactionType) => {
+      if (locked || selectedId === openedId) return;
+      if (selectedId) {
+        if (savedType === 'expense') addTransactionsToAlbum(selectedId, [transactionId]);
+      } else if (openedId) removeTransactionsFromAlbum(openedId, [transactionId]);
+    },
+    [
+      addTransactionsToAlbum,
+      locked,
+      openedId,
+      removeTransactionsFromAlbum,
+      selectedId,
+      transactionId,
+    ],
+  );
 
   const name = locked
     ? locked.name

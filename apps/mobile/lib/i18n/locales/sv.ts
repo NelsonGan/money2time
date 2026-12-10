@@ -3135,6 +3135,8 @@ const sv = {
     auto_add_off: 'Av',
     auto_add_search: 'Sök album och grupper',
     auto_add_no_matches: 'Inga album eller grupper matchar.',
+    album_search: 'Sök album',
+    album_no_matches: 'Inga album matchar.',
     active_badge: 'Aktiv',
     synced_badge: 'Grupp',
     change_cover: 'Byt omslag',

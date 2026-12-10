@@ -3167,6 +3167,8 @@ const nl = {
     auto_add_off: 'Uit',
     auto_add_search: 'Albums en groepen zoeken',
     auto_add_no_matches: 'Geen albums of groepen gevonden.',
+    album_search: 'Albums zoeken',
+    album_no_matches: 'Geen albums gevonden.',
     active_badge: 'Actief',
     synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',

@@ -3172,6 +3172,8 @@ const fil = {
     auto_add_off: 'Naka-off',
     auto_add_search: 'Maghanap ng mga album at grupo',
     auto_add_no_matches: 'Walang album o grupong tumutugma.',
+    album_search: 'Maghanap ng mga album',
+    album_no_matches: 'Walang album na tumutugma.',
     active_badge: 'Aktibo',
     synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',

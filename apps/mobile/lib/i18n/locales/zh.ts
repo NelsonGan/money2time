@@ -3009,6 +3009,8 @@ const zh = {
     auto_add_off: '关闭',
     auto_add_search: '搜索相册和群组',
     auto_add_no_matches: '没有匹配的相册或群组。',
+    album_search: '搜索相册',
+    album_no_matches: '没有匹配的相册。',
     active_badge: '进行中',
     synced_badge: '群组',
     change_cover: '更换封面',

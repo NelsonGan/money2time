@@ -3135,6 +3135,8 @@ const nb = {
     auto_add_off: 'Av',
     auto_add_search: 'Søk i album og grupper',
     auto_add_no_matches: 'Ingen album eller grupper samsvarer.',
+    album_search: 'Søk i album',
+    album_no_matches: 'Ingen album samsvarer.',
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Endre omslagsbilde',

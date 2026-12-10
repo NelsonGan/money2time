@@ -3172,6 +3172,8 @@ const fr = {
     auto_add_off: 'Désactivé',
     auto_add_search: 'Rechercher des albums et des groupes',
     auto_add_no_matches: 'Aucun album ni groupe ne correspond.',
+    album_search: 'Rechercher des albums',
+    album_no_matches: 'Aucun album ne correspond.',
     active_badge: 'Actif',
     synced_badge: 'Groupe',
     change_cover: 'Changer la couverture',

@@ -40,7 +40,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
-import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
 import { ContentFrameProvider, useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
@@ -635,7 +634,7 @@ export function AlbumDetailScreen({
   // An album is deleted from its Edit page, away from the selection's own
   // delete (which only takes entries out). One no longer shared has no Edit
   // page: it is deleted from here.
-  const { requestDelete: handleDelete, deleting } = useDeleteAlbum(albumId, onDeleted);
+  const { requestDelete: handleDelete } = useDeleteAlbum(albumId, onDeleted);
 
   const changeCover = useCallback(async () => {
     void triggerHaptic('selection');
@@ -1144,11 +1143,6 @@ export function AlbumDetailScreen({
           onDuplicated={handleDuplicated}
         />
       ) : null}
-      <ImportingOverlay
-        visible={deleting}
-        title={I18n.t('albums.groups.deleting')}
-        mascot="thinking"
-      />
     </>
   );
 

@@ -3143,6 +3143,8 @@ const tr = {
     auto_add_off: 'Kapalı',
     auto_add_search: 'Albüm ve grup ara',
     auto_add_no_matches: 'Eşleşen albüm veya grup yok.',
+    album_search: 'Albüm ara',
+    album_no_matches: 'Eşleşen albüm yok.',
     active_badge: 'Etkin',
     synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',

@@ -3152,6 +3152,8 @@ const ms = {
     auto_add_off: 'Mati',
     auto_add_search: 'Cari album dan kumpulan',
     auto_add_no_matches: 'Tiada album atau kumpulan yang sepadan.',
+    album_search: 'Cari album',
+    album_no_matches: 'Tiada album yang sepadan.',
     active_badge: 'Aktif',
     synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
