@@ -1,4 +1,4 @@
-import { and, eq, gte, isNull, lt, lte, or, type SQL } from 'drizzle-orm';
+import { and, eq, gte, isNull, lt, or, type SQL } from 'drizzle-orm';
 
 import {
   buildInstalmentProgress,
@@ -29,7 +29,7 @@ import type {
   TransactionSentiment,
 } from '~/types';
 import { buildRateTable, convert } from '~/utils/currency';
-import { dateFromDayKeyLocal, dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 // Shared with the screen's forecast so the dates it projects are the dates this
 // runner will actually write.
@@ -43,6 +43,7 @@ import {
   runDayOf,
 } from '~/utils/recurringRules';
 import { repairRecurringSchedule } from '~/utils/recurringScheduleRepair';
+import { storedDateNow, toStoredDate, toStoredDateOrNull } from '~/utils/transactionDate';
 
 import { exchangeRatesRepository } from './exchangeRatesRepository';
 import { ledgersRepository } from './ledgersRepository';
@@ -328,6 +329,15 @@ function normalizeInterval(value: number | undefined) {
   return Number.isFinite(parsed) ? Math.max(1, Math.trunc(parsed)) : 1;
 }
 
+/**
+ * A rule's run date as stored: the calendar day only (see
+ * `utils/transactionDate`). Runs are written on that day without a time, so a
+ * time on it would only move when in the day a run falls due.
+ */
+function ruleDay(date: string): string {
+  return runDayKeyOf(date) ?? toStoredDate(date);
+}
+
 /** The anchor day a rule starting on `nextRunDate` gets, unless one is given. */
 function anchorDayFor(nextRunDate: string, requested: number | null | undefined): number | null {
   if (isAnchorDay(requested)) return requested;
@@ -445,14 +455,14 @@ class RecurringRulesRepository {
         logoId: input.logoId ?? null,
         recurrencePattern: input.recurrencePattern,
         recurrenceInterval: normalizeInterval(input.recurrenceInterval),
-        nextRunDate: input.nextRunDate,
+        nextRunDate: ruleDay(input.nextRunDate),
         anchorDay: anchorDayFor(input.nextRunDate, input.anchorDay),
-        endDate: input.endDate ?? null,
+        endDate: toStoredDateOrNull(input.endDate),
         isActive: input.isActive ?? true,
         countsAsExpense: input.countsAsExpense ?? false,
         instalmentCount: input.instalmentCount ?? null,
         instalmentTotal: input.instalmentTotal ?? null,
-        instalmentStartDate: input.instalmentStartDate ?? null,
+        instalmentStartDate: input.instalmentStartDate ? ruleDay(input.instalmentStartDate) : null,
         memberId: input.memberId !== undefined ? input.memberId : selfMemberIdFor(ledgerId),
         feeAmount: input.type === 'transfer' ? (input.feeAmount ?? null) : null,
         feeCurrency: input.type === 'transfer' ? (input.feeCurrency ?? null) : null,
@@ -483,8 +493,10 @@ class RecurringRulesRepository {
    */
   createInstalmentPlan(
     input: CreateInstalmentPlanInput,
-    todayIso: string = nowIso(),
+    now: string = storedDateNow(),
   ): CreatedInstalmentPlan | null {
+    // Compared as text with stored dates, so in the same form.
+    const todayIso = toStoredDate(now);
     if (!input.accountId || !input.categoryId) return null;
     const schedule = instalmentPlanSchedule(input);
     if (!schedule) return null;
@@ -538,12 +550,12 @@ class RecurringRulesRepository {
     const { accountId, categoryId } = transaction;
     if (!accountId || !categoryId) return null;
     const total = transaction.amount;
-    // The schedule starts at local midnight of the expense's day, as a plan
-    // from the add form does, so each later payment is due from the start of
-    // its day (the row keeps its own time). Counted from the expense's time
-    // instead, a payment due later today would wait until that hour, after
-    // the sheet had said it was added on saving.
-    const startDate = dateFromDayKeyLocal(dayKeyFromIsoLocal(transaction.date)).toISOString();
+    // The schedule starts on the expense's day, as a plan from the add form
+    // does, so each later payment is due from the start of its day (the row
+    // keeps its own time). Counted from the expense's time instead, a payment
+    // due later today would wait until that hour, after the sheet had said it
+    // was added on saving.
+    const startDate = dayKeyFromIsoLocal(transaction.date);
     const schedule = instalmentPlanSchedule({ ...input, total, startDate });
     const secondDate = schedule?.dates[1];
     const firstAmount = schedule?.amounts[0];
@@ -628,7 +640,7 @@ class RecurringRulesRepository {
    * Makes the plan's next upcoming payment now, dated `todayIso`. Returns the
    * payment's id, or null when nothing is left to pay.
    */
-  payNextInstalment(ruleId: string, todayIso: string = nowIso()): string | null {
+  payNextInstalment(ruleId: string, todayIso: string = storedDateNow()): string | null {
     const rule = this.get(ruleId);
     if (!rule || !isInstalmentPlan(rule)) return null;
     const progress = buildInstalmentProgress(rule, this.instalmentPayments(rule));
@@ -651,7 +663,7 @@ class RecurringRulesRepository {
    * Pays everything still to come in one payment dated `todayIso` and ends the
    * plan. Returns the payment's id, or null when nothing is left to pay.
    */
-  payOffInstalmentPlan(ruleId: string, todayIso: string = nowIso()): string | null {
+  payOffInstalmentPlan(ruleId: string, todayIso: string = storedDateNow()): string | null {
     const rule = this.get(ruleId);
     if (!rule || !isInstalmentPlan(rule)) return null;
     const progress = buildInstalmentProgress(rule, this.instalmentPayments(rule));
@@ -745,6 +757,11 @@ class RecurringRulesRepository {
     db.update(recurringRulesTable)
       .set({
         ...updates,
+        ...(updates.nextRunDate !== undefined ? { nextRunDate: ruleDay(updates.nextRunDate) } : {}),
+        ...(updates.endDate !== undefined ? { endDate: toStoredDateOrNull(updates.endDate) } : {}),
+        ...(updates.instalmentStartDate
+          ? { instalmentStartDate: ruleDay(updates.instalmentStartDate) }
+          : {}),
         anchorDay: this.anchorDayForUpdate(id, updates),
         recurrenceInterval: updates.recurrenceInterval
           ? normalizeInterval(updates.recurrenceInterval)
@@ -905,11 +922,17 @@ class RecurringRulesRepository {
    * app's language), as the editor titles a one-off fee.
    */
   runDueTransactions(
-    todayIso: string = nowIso(),
+    asOf: string = storedDateNow(),
     maxRules: number = 10,
     { feeNote = 'Transfer fee' }: { feeNote?: string } = {},
   ): ProcessedRecurringRule[] {
+    // Compared as text with stored dates, so in the same form.
+    const todayIso = toStoredDate(asOf);
     const db = getDb();
+    // Due by its day, read in JS rather than compared as text in SQL: a rule
+    // an older version wrote (or synced in) holds an instant (`…Z`), whose
+    // text is a different day from the one it stands for. A ledger has few
+    // rules, so reading them all is cheap.
     const dueRules = db
       .select()
       .from(recurringRulesTable)
@@ -920,13 +943,14 @@ class RecurringRulesRepository {
           // it. Another ledger's rules catch up when that ledger is opened.
           inActiveLedger(recurringRulesTable),
           eq(recurringRulesTable.isActive, true),
-          lte(recurringRulesTable.nextRunDate, todayIso),
         ),
       )
-      .orderBy(recurringRulesTable.nextRunDate)
-      .limit(maxRules)
       .all()
-      .map(toRecurringRule);
+      .map(toRecurringRule)
+      .map((rule) => ({ ...rule, nextRunDate: ruleDay(rule.nextRunDate) }))
+      .filter((rule) => rule.nextRunDate <= todayIso)
+      .sort((a, b) => (a.nextRunDate < b.nextRunDate ? -1 : a.nextRunDate > b.nextRunDate ? 1 : 0))
+      .slice(0, maxRules);
 
     if (dueRules.length === 0) return [];
 

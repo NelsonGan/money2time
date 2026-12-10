@@ -175,6 +175,7 @@ import {
 import { getErrorMessage } from '~/utils/errorHandling';
 import {
   amountToHoursByRate,
+  dayKeyFromDateLocal,
   dayKeyFromIsoLocal,
   formatAmount,
   formatHours,
@@ -190,6 +191,7 @@ import {
   type RepeatingPattern,
   storedRecurrenceOf,
 } from '~/utils/recurringRules';
+import { storedDateNow } from '~/utils/transactionDate';
 
 type ActiveField =
   | 'amount'
@@ -579,24 +581,17 @@ function parseDateInput(value: string) {
   return { year, month, day };
 }
 
-function toUtcIsoFromLocalDateInput(value: string, mode: 'start' | 'end' = 'start') {
+/**
+ * The picked `YYYY-MM-DD` as a stored date: the day itself, without a time
+ * (see `utils/transactionDate`), or null when it is not a real day. An end
+ * date is the same bare day: a rule's end day is inclusive.
+ */
+function storedDateFromDateInput(value: string): string | null {
   const parsed = parseDateInput(value);
   if (!parsed) return null;
-  const hours = mode === 'end' ? 23 : 0;
-  const minutes = mode === 'end' ? 59 : 0;
-  const seconds = mode === 'end' ? 59 : 0;
-  const milliseconds = mode === 'end' ? 999 : 0;
-  const localDate = new Date(
-    parsed.year,
-    parsed.month - 1,
-    parsed.day,
-    hours,
-    minutes,
-    seconds,
-    milliseconds,
-  );
-  if (Number.isNaN(localDate.getTime())) return null;
-  return localDate.toISOString();
+  const local = new Date(parsed.year, parsed.month - 1, parsed.day);
+  if (Number.isNaN(local.getTime())) return null;
+  return dayKeyFromDateLocal(local);
 }
 
 function TypePill({
@@ -2468,12 +2463,11 @@ export function TransactionEditorScreen({
         ? computeInstalmentFee(purchaseAmount, instalmentChoice.count, instalmentChoice.fee).total
         : purchaseAmount;
 
-    // Editing sends just the picked day: the update keeps the row's own time on
-    // it (see `dateKeepingTimeOfDay`), so saving never moves it within its day.
-    const txDate =
-      mode === 'edit' && parseDateInput(date)
-        ? date
-        : (toUtcIsoFromLocalDateInput(date) ?? new Date().toISOString());
+    // Both send just the picked day. Adding, today becomes the current time
+    // and another day stays a day (see `dateForNewTransaction`); editing keeps
+    // the row's own time on it (see `dateKeepingTimeOfDay`), so saving never
+    // moves it within its day.
+    const txDate = storedDateFromDateInput(date) ?? storedDateNow();
 
     try {
       // Build the submission payload; validate per type.
@@ -2647,7 +2641,7 @@ export function TransactionEditorScreen({
         }
         const stored = storedRecurrenceOf(recurrenceFrequency, Number(recurrenceInterval));
         const endDateDraft = recurrenceEndDate.trim();
-        const endDateIsoValue = toUtcIsoFromLocalDateInput(endDateDraft, 'end');
+        const endDateIsoValue = storedDateFromDateInput(endDateDraft);
         const endDateIso = recurrenceEndMode === 'on_date' ? endDateIsoValue : null;
         if (recurrenceEndMode === 'on_date' && (!endDateDraft || !endDateIsoValue)) {
           setError(I18n.t('transactions.editor.error.valid_end_date'));
@@ -2713,7 +2707,8 @@ export function TransactionEditorScreen({
         // is not reported as set). A saved expense keeps them all, since it
         // is the first payment itself.
         const firstPaymentLater =
-          mode === 'create' && new Date(capturedPayload.date).getTime() > Date.now();
+          mode === 'create' &&
+          dayKeyFromIsoLocal(capturedPayload.date) > dayKeyFromDateLocal(new Date());
         if (
           firstPaymentLater &&
           (capturedPayload.receiptUri ||
@@ -3028,7 +3023,7 @@ export function TransactionEditorScreen({
       ? computeInstalmentFee(instalmentPurchaseAmount, instalmentChoice.count, instalmentChoice.fee)
       : null;
   const instalmentTotal = instalmentFeeSummary?.total ?? instalmentPurchaseAmount;
-  const instalmentFirstIso = toUtcIsoFromLocalDateInput(date) ?? new Date().toISOString();
+  const instalmentFirstIso = storedDateFromDateInput(date) ?? dayKeyFromDateLocal(new Date());
   const instalmentSummary =
     instalmentActive && instalmentChoice && Number.isFinite(instalmentTotal) && instalmentTotal > 0
       ? (() => {

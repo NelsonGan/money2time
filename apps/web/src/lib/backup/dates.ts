@@ -1,8 +1,9 @@
 /**
  * Date helpers ported from the app (utils/formatters.ts, utils/financialMonth.ts,
- * utils/statementPeriods.ts). Everything is local time: the app writes a bare
- * `YYYY-MM-DD` for quick entries and a full ISO stamp otherwise, and reads both
- * as the user's local day: the phone's, wherever the browser is.
+ * utils/statementPeriods.ts). Everything is local time: the app stores a
+ * transaction's date as its day, or day and clock time, with no zone (older
+ * versions stored a UTC instant), and the dashboard reads them as the phone
+ * does, wherever the browser is.
  */
 
 export type MonthCycle = { defaultDay: number; overrides: Record<string, number> };
@@ -63,12 +64,29 @@ export function onPhoneClock(instant: Date): Date {
   return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
 }
 
-/** A bare day key or an ISO stamp, as a local `Date` on the phone's clock. */
+const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?$/;
+
+/**
+ * A stored date as a local `Date` on the phone's clock. The app stores a
+ * transaction's date as the day, or the day and clock time, where it
+ * happened, with no zone (`2026-12-01`, `2026-12-01T23:30:05.120`): that wall
+ * clock is the date, wherever the phone or this browser is. An instant (`…Z`,
+ * what older versions and other stamps carry) is read on the phone's clock.
+ */
 export function parseLocalDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [y, m, d] = value.split("-").map(Number);
-    return new Date(y, m - 1, d);
+  const wall = WALL_CLOCK.exec(value);
+  if (wall) {
+    const date = new Date(
+      Number(wall[1]),
+      Number(wall[2]) - 1,
+      Number(wall[3]),
+      Number(wall[4] ?? 0),
+      Number(wall[5] ?? 0),
+      Number(wall[6] ?? 0),
+      wall[7] ? Number(wall[7].slice(0, 3).padEnd(3, "0")) : 0,
+    );
+    return Number.isNaN(date.getTime()) ? null : date;
   }
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? null : onPhoneClock(parsed);

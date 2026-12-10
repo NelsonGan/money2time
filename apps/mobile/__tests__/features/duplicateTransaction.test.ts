@@ -1,7 +1,6 @@
 import {
   buildDuplicateInput,
   canDuplicateTransaction,
-  dayKeyToTransactionDate,
   planDuplicates,
   selectDuplicableTransactions,
 } from '~/features/transactions/lib/duplicateTransaction';
@@ -79,17 +78,6 @@ describe('selectDuplicableTransactions', () => {
   });
 });
 
-describe('dayKeyToTransactionDate', () => {
-  it('writes local midnight of the picked day, the way the editor does', () => {
-    expect(dayKeyToTransactionDate('2026-04-01')).toBe(new Date(2026, 3, 1).toISOString());
-  });
-
-  it('passes a value through when it is not a plain day key', () => {
-    const iso = '2026-04-01T09:30:00.000Z';
-    expect(dayKeyToTransactionDate(iso)).toBe(iso);
-  });
-});
-
 describe('buildDuplicateInput', () => {
   it('copies the transaction onto the chosen date', () => {
     const input = buildDuplicateInput(makeTransaction(), '2026-04-01');
@@ -98,7 +86,7 @@ describe('buildDuplicateInput', () => {
       amount: 42.5,
       currency: 'EUR',
       toAmount: null,
-      date: new Date(2026, 3, 1).toISOString(),
+      date: '2026-04-01',
       accountId: 'acc-1',
       fromAccountId: null,
       toAccountId: null,

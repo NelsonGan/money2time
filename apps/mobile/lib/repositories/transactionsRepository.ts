@@ -20,6 +20,7 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 import { escapeLike, rankNoteSuggestions } from '~/utils/noteSuggestions';
 import { perfSpan } from '~/utils/perfTrace';
+import { storedDayRange, toStoredDate } from '~/utils/transactionDate';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 import {
@@ -229,10 +230,15 @@ function normalizeTransactionFilters(
 
 function normalizeTransactionInput<T extends Partial<CreateTransactionInput>>(input: T): T {
   const located = withNormalizedLocation(input);
-  if (located.amount === undefined) return located;
+  // Every date is stored as the day (and clock time) where it happened, never
+  // as an instant: see `utils/transactionDate`. A caller that still builds
+  // `toISOString()` meant the wall clock it shows here.
+  const dated =
+    located.date === undefined ? located : { ...located, date: toStoredDate(located.date) };
+  if (dated.amount === undefined) return dated;
   return {
-    ...located,
-    amount: normalizeMoneyAmount(located.amount),
+    ...dated,
+    amount: normalizeMoneyAmount(dated.amount),
   };
 }
 
@@ -425,6 +431,7 @@ function matchesIncludedCategory(transaction: TransactionWithRelations, category
 }
 
 function buildSqlPredicates(normalized: TransactionFilters) {
+  const storedRange = normalized.dateRange ? storedDayRange(normalized.dateRange) : null;
   const predicates = [
     isNull(transactionsTable.deletedAt),
     inActiveLedger(transactionsTable),
@@ -435,8 +442,9 @@ function buildSqlPredicates(normalized: TransactionFilters) {
         : normalized.type !== 'all'
           ? eq(transactionsTable.type, normalized.type)
           : undefined,
-    normalized.dateRange ? gte(transactionsTable.date, normalized.dateRange.start) : undefined,
-    normalized.dateRange ? lte(transactionsTable.date, normalized.dateRange.end) : undefined,
+    // Stored dates compare as text only against bounds in the same form.
+    storedRange ? gte(transactionsTable.date, storedRange.start) : undefined,
+    storedRange ? lte(transactionsTable.date, storedRange.end) : undefined,
     normalized.accountId
       ? or(
           eq(transactionsTable.accountId, normalized.accountId),

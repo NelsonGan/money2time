@@ -9,8 +9,15 @@
 // a database.
 
 import type { RecurringTransactionRule, Transaction } from '~/types';
-import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
+import {
+  dayKeyFromDateLocal,
+  dayKeyFromIsoLocal,
+  normalizeMoneyAmount,
+  timeFromDateLocal,
+} from '~/utils/formatters';
 import type { RepeatingPattern } from '~/utils/recurringRules';
+import { clampStatementDate } from '~/utils/statementPeriods';
+import { timeOfStoredDate } from '~/utils/transactionDate';
 
 /** How often a plan's payments fall, as offered in the instalments sheet. */
 export type InstalmentFrequency = 'monthly' | 'biweekly' | 'weekly';
@@ -203,33 +210,19 @@ export function computeInstalmentFee(
 }
 
 /**
- * `startIso` moved on by whole periods in the phone's own calendar: the same
- * time of day, `months` later with the day clamped to a short month, or
- * `days` later. Local arithmetic keeps every payment on the day the user
- * picked wherever they are; the UTC arithmetic ordinary rules use puts an
- * evening or early-morning payment on the neighbouring day at a month end.
+ * `dayKey` moved on by whole periods on the calendar: `months` later with the
+ * day clamped to a short month, or `days` later. Calendar arithmetic keeps
+ * every payment on the day the user picked wherever they are.
  */
-function shiftLocal(startIso: string, unit: 'months' | 'days', amount: number): string | null {
-  const start = new Date(startIso);
-  if (Number.isNaN(start.getTime())) return null;
-  if (unit === 'days') {
-    const next = new Date(start);
-    next.setDate(next.getDate() + amount);
-    return next.toISOString();
-  }
-  const day = start.getDate();
-  const next = new Date(
-    start.getFullYear(),
-    start.getMonth() + amount,
-    1,
-    start.getHours(),
-    start.getMinutes(),
-    start.getSeconds(),
-    start.getMilliseconds(),
+function shiftDay(dayKey: string, unit: 'months' | 'days', amount: number): string {
+  const year = Number(dayKey.slice(0, 4));
+  const month = Number(dayKey.slice(5, 7)) - 1;
+  const day = Number(dayKey.slice(8, 10));
+  return dayKeyFromDateLocal(
+    unit === 'months'
+      ? clampStatementDate(year, month + amount, day)
+      : new Date(year, month, day + amount),
   );
-  const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
-  next.setDate(Math.min(day, lastDay));
-  return next.toISOString();
 }
 
 /**
@@ -238,7 +231,7 @@ function shiftLocal(startIso: string, unit: 'months' | 'days', amount: number): 
  * is charged on the last day of a short month and on the 31st again after it,
  * the way a card instalment is billed. (An ordinary recurring rule walks from
  * its previous run and stays on the 28th.) The runner posts plans on exactly
- * these instants.
+ * these dates.
  */
 export function instalmentScheduleDates(
   startIso: string,
@@ -249,19 +242,22 @@ export function instalmentScheduleDates(
   const dates: string[] = [];
   const safeCount = Math.max(1, Math.trunc(count) || 1);
   const safeInterval = Math.max(1, Math.trunc(interval) || 1);
-  if (Number.isNaN(new Date(startIso).getTime())) return dates;
-  dates.push(startIso);
+  // Payments are days, each due from the start of its day; an instant an
+  // older version stored is read on the phone's calendar.
+  if (Number.isNaN(timeOfStoredDate(startIso))) return dates;
+  const start = dayKeyFromIsoLocal(startIso);
+  dates.push(start);
   for (let index = 1; index < safeCount; index += 1) {
     const steps = safeInterval * index;
     const next =
       pattern === 'monthly'
-        ? shiftLocal(startIso, 'months', steps)
+        ? shiftDay(start, 'months', steps)
         : pattern === 'yearly'
-          ? shiftLocal(startIso, 'months', steps * 12)
+          ? shiftDay(start, 'months', steps * 12)
           : pattern === 'weekly'
-            ? shiftLocal(startIso, 'days', steps * 7)
+            ? shiftDay(start, 'days', steps * 7)
             : pattern === 'daily'
-              ? shiftLocal(startIso, 'days', steps)
+              ? shiftDay(start, 'days', steps)
               : null;
     if (!next) break;
     dates.push(next);
@@ -274,7 +270,7 @@ export function instalmentScheduleDates(
  * plan makes as soon as it is saved (a purchase from a while back).
  */
 export function paymentsAlreadyDue(dates: readonly string[], now: Date = new Date()): number {
-  const today = dayKeyFromIsoLocal(now.toISOString());
+  const today = dayKeyFromDateLocal(now);
   return dates.slice(1).filter((date) => dayKeyFromIsoLocal(date) <= today).length;
 }
 
@@ -305,11 +301,11 @@ export function scheduleOfPlan(
  * another; nearest, not equal, finds it anyway. Earlier ones are behind.
  */
 export function nextPaymentIndex(nextRunDate: string, dates: readonly string[]): number {
-  const target = Date.parse(nextRunDate);
+  const target = timeFromDateLocal(nextRunDate);
   let best = 0;
   let bestGap = Infinity;
   dates.forEach((date, index) => {
-    const gap = Math.abs(Date.parse(date) - target);
+    const gap = Math.abs(timeFromDateLocal(date) - target);
     if (gap < bestGap) {
       best = index;
       bestGap = gap;

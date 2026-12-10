@@ -160,18 +160,18 @@ describe.each(ZONES)('run dates in %s', (zone) => {
   });
 
   it('writes local midnight', () => {
-    expect(nextRunAfter(midnight('2026-01-31'), 'monthly', 1, 31)).toBe(midnight('2026-02-28'));
+    expect(nextRunAfter(midnight('2026-01-31'), 'monthly', 1, 31)).toBe('2026-02-28');
   });
 
   it('reads a bare day key as that local day', () => {
     // Loan repayments and goal auto-saves start from one.
-    expect(nextRunAfter('2026-07-31', 'monthly', 1, 31)).toBe(midnight('2026-08-31'));
-    expect(nextRunAfter('2026-11-30', 'monthly', 1, 31)).toBe(midnight('2026-12-31'));
+    expect(nextRunAfter('2026-07-31', 'monthly', 1, 31)).toBe('2026-08-31');
+    expect(nextRunAfter('2026-11-30', 'monthly', 1, 31)).toBe('2026-12-31');
   });
 
   it('reads an exactly-UTC-midnight date, an older day key step, as its UTC day', () => {
     expect(runDayKeyOf('2026-08-30T00:00:00.000Z')).toBe('2026-08-30');
-    expect(nextRunAfter('2026-08-30T00:00:00.000Z', 'monthly', 1, 30)).toBe(midnight('2026-09-30'));
+    expect(nextRunAfter('2026-08-30T00:00:00.000Z', 'monthly', 1, 30)).toBe('2026-09-30');
   });
 
   it('reads 23:00 local, a midnight an hour off, as the next day', () => {
@@ -183,7 +183,7 @@ describe.each(ZONES)('run dates in %s', (zone) => {
   it('reads any other time as its local day', () => {
     const afternoon = new Date(2026, 10, 30, 15, 30).toISOString();
     expect(runDayKeyOf(afternoon)).toBe('2026-11-30');
-    expect(nextRunAfter(afternoon, 'monthly', 1)).toBe(midnight('2026-12-30'));
+    expect(nextRunAfter(afternoon, 'monthly', 1)).toBe('2026-12-30');
   });
 
   it('names a run after its calendar day, the same in every zone', () => {

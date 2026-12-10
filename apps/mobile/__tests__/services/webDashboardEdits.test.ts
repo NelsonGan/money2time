@@ -215,7 +215,7 @@ describe('transactions', () => {
           accountAmount: null,
           categoryId: 'coffee',
           note: 'food / coffee',
-          date: new Date(2026, 9, 18).toISOString(),
+          date: '2026-10-18',
         }),
       },
     ]);
@@ -237,7 +237,7 @@ describe('transactions', () => {
       },
     ]);
     expect(step).toMatchObject({
-      input: { currency: 'USD', accountAmount: 20, date: NOW.toISOString() },
+      input: { currency: 'USD', accountAmount: 20, date: '2026-10-20T14:30:00.000' },
     });
   });
 
@@ -738,8 +738,8 @@ describe('recurring rules', () => {
         currency: 'USD',
         recurrencePattern: 'weekly',
         recurrenceInterval: 2,
-        nextRunDate: new Date(2026, 10, 1).toISOString(),
-        endDate: new Date(2027, 0, 31, 23, 59, 59, 999).toISOString(),
+        nextRunDate: '2026-11-01',
+        endDate: '2027-01-31',
         isActive: true,
       },
     });
@@ -950,9 +950,9 @@ describe('planKind and createdAt', () => {
     expect(result.ok && planKind(result.plan)).toBe('group_create');
   });
 
-  it('is now for today and the start of the day otherwise', () => {
-    expect(createdAt('2026-10-20', NOW)).toBe(NOW.toISOString());
-    expect(createdAt('2026-10-18', NOW)).toBe(new Date(2026, 9, 18).toISOString());
+  it('is the local time now for today and the bare day otherwise', () => {
+    expect(createdAt('2026-10-20', NOW)).toBe('2026-10-20T14:30:00.000');
+    expect(createdAt('2026-10-18', NOW)).toBe('2026-10-18');
   });
 });
 

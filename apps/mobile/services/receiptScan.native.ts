@@ -17,6 +17,7 @@
 import { signingHeaders } from '~/services/requestSigning';
 import { readReceiptBase64, receiptFileForUpload } from '~/services/userAssets';
 import { getErrorMessage } from '~/utils/errorHandling';
+import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import {
   ReceiptScanError,
@@ -58,6 +59,10 @@ export async function scanReceipt(args: ScanReceiptArgs): Promise<ReceiptScanRes
     appUserId: args.appUserId,
     currency: args.currency,
     categories: args.categories,
+    // The phone's own day, which a receipt without a usable date posts on
+    // (the Worker's `scanToday`); its UTC day is yesterday after midnight
+    // east of UTC.
+    today: dayKeyFromDateLocal(new Date()),
     ...(args.mode ? { mode: args.mode } : {}),
     ...(args.accounts && args.accounts.length > 0 ? { accounts: args.accounts } : {}),
   };

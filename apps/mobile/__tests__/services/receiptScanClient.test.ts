@@ -2,6 +2,13 @@ import { scanReceipt } from '~/services/receiptScan.native';
 import { signingHeaders } from '~/services/requestSigning';
 import { readReceiptBase64, receiptFileForUpload } from '~/services/userAssets';
 
+/** The phone's own day, which the Worker uses to judge a receipt's date. */
+function localToday(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 jest.mock('~/services/userAssets', () => ({
   readReceiptBase64: jest.fn(),
   receiptFileForUpload: jest.fn(),
@@ -88,6 +95,7 @@ describe('native receipt image client compatibility', () => {
         appUserId: args.appUserId,
         currency: args.currency,
         categories: args.categories,
+        today: localToday(),
         ...(mode ? { mode } : {}),
         ...(accounts ? { accounts } : {}),
       });
@@ -239,6 +247,7 @@ describe('native receipt image client compatibility', () => {
           appUserId: args.appUserId,
           currency: args.currency,
           categories: args.categories,
+          today: localToday(),
           ...(mode ? { mode } : {}),
           ...(accounts ? { accounts } : {}),
         });

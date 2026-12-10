@@ -9,6 +9,15 @@ import {
 import { I18n } from '~/lib/i18n';
 import type { DateRange, UserSettings, WageConfig } from '~/types';
 import { localDayOfTime } from '~/utils/localDate';
+import {
+  dateOfStoredDate,
+  isDayOnlyDate,
+  isZonedDate,
+  storedDateNow,
+  timeOfStoredDate,
+  toStoredDate,
+  withStoredDay,
+} from '~/utils/transactionDate';
 
 type WorkdayFormatSettings = Pick<UserSettings, 'workdayDisplayEnabled' | 'workingHoursPerDay'>;
 type AmountFormatSettings = Pick<UserSettings, 'currencySymbol' | 'displayMode'> &
@@ -107,31 +116,6 @@ function pad2(value: number): string {
   return String(value).padStart(2, '0');
 }
 
-function isDigitCode(charCode: number): boolean {
-  return charCode >= 48 && charCode <= 57;
-}
-
-function isSimpleDayKey(dateText: string): boolean {
-  if (dateText.length !== 10) return false;
-  if (dateText.charCodeAt(4) !== 45 || dateText.charCodeAt(7) !== 45) return false;
-
-  for (let index = 0; index < dateText.length; index += 1) {
-    if (index === 4 || index === 7) continue;
-    if (!isDigitCode(dateText.charCodeAt(index))) return false;
-  }
-
-  const month = Number(dateText.slice(5, 7));
-  const day = Number(dateText.slice(8, 10));
-  return (
-    Number.isInteger(month) &&
-    Number.isInteger(day) &&
-    month >= 1 &&
-    month <= 12 &&
-    day >= 1 &&
-    day <= 31
-  );
-}
-
 /**
  * Last year a `YYYY-MM-DD` day key can hold: a later date (or one past the
  * `Date` range) does not parse back, and formatting it throws "Invalid time
@@ -150,80 +134,59 @@ export function dateFromDayKeyLocal(dayKey: string): Date {
 }
 
 /**
- * The local `YYYY-MM-DD` day of a stored date. Runs once per transaction in
- * every pass over them, so it reads the day from `localDayOfTime` rather than
- * from a `Date`'s local getters (see `utils/localDate` for why those are slow
- * on a newest-first list).
+ * The `YYYY-MM-DD` day of a stored date (see `utils/transactionDate`): its
+ * first ten characters, which no time zone moves. Only an instant an older
+ * version stored (`…Z`) is read in the phone's zone. Runs once per
+ * transaction in every pass over them, so that read goes through
+ * `localDayOfTime` rather than a `Date`'s local getters (see
+ * `utils/localDate` for why those are slow on a newest-first list).
  */
 export function dayKeyFromIsoLocal(dateIso: string): string {
-  if (isSimpleDayKey(dateIso)) return dateIso;
+  if (!isZonedDate(dateIso)) return dateIso.slice(0, 10);
   const time = Date.parse(dateIso);
   if (Number.isNaN(time)) return dateIso.slice(0, 10);
   return localDayOfTime(time).dayKey;
 }
 
 /**
- * Epoch milliseconds for a stored transaction date. A bare `YYYY-MM-DD` (what
- * quick entry saves) is local midnight, the same instant the editor stores as
- * a full ISO string, so the two formats order by time rather than by text.
+ * Epoch milliseconds of a stored date on the phone's clock: a bare
+ * `YYYY-MM-DD` is local midnight, a date with a time that local time, so the
+ * forms order by day and time rather than by text.
  */
 export function timeFromDateLocal(dateText: string): number {
-  if (isSimpleDayKey(dateText)) {
-    return new Date(
-      Number(dateText.slice(0, 4)),
-      Number(dateText.slice(5, 7)) - 1,
-      Number(dateText.slice(8, 10)),
-    ).getTime();
-  }
-  const time = Date.parse(dateText);
+  const time = timeOfStoredDate(dateText);
   return Number.isNaN(time) ? 0 : time;
-}
-
-/** `dateText`'s local time of day, moved onto `dayKey`, as epoch milliseconds. */
-export function timeOfDayOnDay(dateText: string, dayKey: string): number {
-  const original = new Date(timeFromDateLocal(dateText));
-  const moved = new Date(
-    Number(dayKey.slice(0, 4)),
-    Number(dayKey.slice(5, 7)) - 1,
-    Number(dayKey.slice(8, 10)),
-  );
-  moved.setHours(
-    original.getHours(),
-    original.getMinutes(),
-    original.getSeconds(),
-    original.getMilliseconds(),
-  );
-  return moved.getTime();
 }
 
 /**
  * The date to store for a new transaction. Pickers only choose a day, so the
- * editor and Quick Add hand over a bare `YYYY-MM-DD` or that day's local
- * midnight. For today that becomes `now`, so the entry sorts by when it was
- * added against rows that carry a real time (balance adjustments, auto-logged
- * entries). Left at midnight, it sank below every one of them. Another day, or
- * a value that already has a time of day, is stored as given.
+ * editor and Quick Add hand over a bare `YYYY-MM-DD` (or that day's local
+ * midnight). For today that becomes the current time, so the entry sorts by
+ * when it was added against rows that carry a real time (balance adjustments,
+ * auto-logged entries). Another day stays a day without a time: there is no
+ * real time to give it. A value that already has a time of day (a captured
+ * alert) keeps it.
  */
 export function dateForNewTransaction(pickedDate: string, now: Date = new Date()): string {
-  const day = dayKeyFromIsoLocal(pickedDate);
-  if (day !== dayKeyFromDateLocal(now)) return pickedDate;
-  if (timeFromDateLocal(pickedDate) !== dateFromDayKeyLocal(day).getTime()) return pickedDate;
-  return now.toISOString();
+  const stored = toStoredDate(pickedDate);
+  if (!isDayOnlyDate(stored)) return stored;
+  if (stored !== dayKeyFromDateLocal(now)) return stored;
+  return storedDateNow(now);
 }
 
 /**
  * The date to store when the user picks a day for an existing transaction.
  * Pickers only choose a day, so the row keeps its own time: the stored value
- * is untouched when the day did not change, and moves with the same time of
- * day when it did. Without this, every edit reset the time to midnight and
- * shuffled the row among the others on its day. A date-only value stays
- * date-only. Anything other than a bare `YYYY-MM-DD` is taken as given.
+ * is untouched when the day did not change, and moves with the same clock
+ * time when it did. Without this, every edit reset the time and shuffled the
+ * row among the others on its day. A day without a time stays one. Anything
+ * other than a bare `YYYY-MM-DD` is taken as given.
  */
 export function dateKeepingTimeOfDay(pickedDate: string, currentDate: string): string {
-  if (!isSimpleDayKey(pickedDate)) return pickedDate;
-  if (dayKeyFromIsoLocal(currentDate) === pickedDate) return currentDate;
-  if (isSimpleDayKey(currentDate)) return pickedDate;
-  return new Date(timeOfDayOnDay(currentDate, pickedDate)).toISOString();
+  if (!isDayOnlyDate(pickedDate)) return toStoredDate(pickedDate);
+  const current = toStoredDate(currentDate);
+  if (current.slice(0, 10) === pickedDate) return current;
+  return withStoredDay(current, pickedDate);
 }
 
 export function monthKeyFromDateLocal(date: Date): string {
@@ -231,7 +194,7 @@ export function monthKeyFromDateLocal(date: Date): string {
 }
 
 export function monthKeyFromIsoLocal(dateIso: string): string {
-  if (isSimpleDayKey(dateIso)) return dateIso.slice(0, 7);
+  if (!isZonedDate(dateIso)) return dateIso.slice(0, 7);
   const time = Date.parse(dateIso);
   if (Number.isNaN(time)) return dateIso.slice(0, 7);
   return localDayOfTime(time).monthKey;
@@ -513,8 +476,18 @@ export function formatAmount(
   return `${sign}${money(Math.abs(normalizedAmount))}`;
 }
 
+/**
+ * A date string as a `Date` for display: a stored transaction date (a bare day
+ * is local midnight, not UTC midnight; see `utils/transactionDate`), or any
+ * other text `Date` understands.
+ */
+function displayDateOf(dateString: string): Date {
+  const date = dateOfStoredDate(dateString);
+  return Number.isNaN(date.getTime()) ? new Date(dateString) : date;
+}
+
 export function formatRelativeDate(dateString: string, locale?: string): string {
-  const date = new Date(dateString);
+  const date = displayDateOf(dateString);
   const resolvedLocale = resolveLocale(locale);
   const today = new Date();
   const yesterday = new Date(today);
@@ -571,7 +544,7 @@ export function formatWeekdayMonthDay(date: Date, locale?: string): string {
 
 /** Absolute day/month/year, e.g. "9 Jun 2026". Used on shareable receipts. */
 export function formatShortDate(dateString: string, locale?: string): string {
-  return getShortDateFormatter(resolveLocale(locale)).format(new Date(dateString));
+  return getShortDateFormatter(resolveLocale(locale)).format(displayDateOf(dateString));
 }
 
 export function formatDateInput(date: Date): string {

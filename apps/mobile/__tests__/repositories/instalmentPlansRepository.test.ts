@@ -33,12 +33,6 @@ import {
 } from '~/lib/repositories/recurringRulesRepository';
 import { transactionsRepository } from '~/lib/repositories/transactionsRepository';
 
-/** Local midnight on a day: where every plan's schedule starts. */
-function midnight(dayKey: string): string {
-  const [year, month, day] = dayKey.split('-').map(Number);
-  return new Date(year ?? 0, (month ?? 1) - 1, day ?? 1).toISOString();
-}
-
 /** Local noon on a day: the same calendar day in UTC in most time zones. */
 function noon(dayKey: string): string {
   const [year, month, day] = dayKey.split('-').map(Number);
@@ -136,13 +130,13 @@ function planRow(overrides: Row = {}): Row {
     logoId: null,
     recurrencePattern: 'monthly',
     recurrenceInterval: 1,
-    nextRunDate: noon('2026-12-02'),
-    endDate: noon('2027-01-02'),
+    nextRunDate: '2026-12-02',
+    endDate: '2027-01-02',
     isActive: true,
     countsAsExpense: false,
     instalmentCount: 3,
     instalmentTotal: 1000,
-    instalmentStartDate: noon('2026-11-02'),
+    instalmentStartDate: '2026-11-02',
     createdAt: noon('2026-11-02'),
     updatedAt: noon('2026-11-02'),
     deletedAt: null,
@@ -205,7 +199,7 @@ describe('createInstalmentPlan', () => {
       expect.objectContaining({
         type: 'expense',
         amount: 333.33,
-        date: noon('2026-11-02'),
+        date: '2026-11-02',
         accountId: 'card',
         categoryId: 'home',
         receiptUri: 'receipts/a.jpg',
@@ -221,9 +215,9 @@ describe('createInstalmentPlan', () => {
     expect(state.rule).toMatchObject({
       instalmentCount: 3,
       instalmentTotal: 1000,
-      instalmentStartDate: noon('2026-11-02'),
-      nextRunDate: noon('2026-12-02'),
-      endDate: noon('2027-01-02'),
+      instalmentStartDate: '2026-11-02',
+      nextRunDate: '2026-12-02',
+      endDate: '2027-01-02',
       isActive: true,
     });
   });
@@ -250,7 +244,7 @@ describe('createInstalmentPlan', () => {
 
     expect(created).toEqual({ ruleId: 'plan', firstPaymentId: null });
     expect(transactionsRepository.createWithId).not.toHaveBeenCalled();
-    expect(state.rule).toMatchObject({ nextRunDate: noon('2026-12-15'), isActive: true });
+    expect(state.rule).toMatchObject({ nextRunDate: '2026-12-15', isActive: true });
   });
 
   it('uses the bank’s payment amount, and refuses one that leaves nothing for the last', () => {
@@ -296,7 +290,7 @@ function savedExpense(overrides: Row = {}): Row {
     currency: 'MYR',
     reportingAmount: 1000,
     accountAmount: null,
-    date: noon('2026-11-02'),
+    date: '2026-11-02',
     accountId: 'card',
     categoryId: 'home',
     note: 'Sofa',
@@ -342,9 +336,9 @@ describe('convertTransactionToInstalmentPlan', () => {
       categoryId: 'home',
       instalmentCount: 3,
       instalmentTotal: 1000,
-      instalmentStartDate: midnight('2026-11-02'),
-      nextRunDate: midnight('2026-12-02'),
-      endDate: midnight('2027-01-02'),
+      instalmentStartDate: '2026-11-02',
+      nextRunDate: '2026-12-02',
+      endDate: '2027-01-02',
       anchorDay: 2,
       isActive: true,
     });
@@ -360,9 +354,9 @@ describe('convertTransactionToInstalmentPlan', () => {
     // Due from the start of each day, as a plan from the add form is; the
     // 31st carries on to the last day of a short month.
     expect(state.rule).toMatchObject({
-      instalmentStartDate: midnight('2026-08-31'),
-      nextRunDate: midnight('2026-09-30'),
-      endDate: midnight('2026-10-31'),
+      instalmentStartDate: '2026-08-31',
+      nextRunDate: '2026-09-30',
+      endDate: '2026-10-31',
       anchorDay: 31,
     });
     // The row is not moved: the update carries no date.
@@ -380,7 +374,7 @@ describe('convertTransactionToInstalmentPlan', () => {
 
     recurringRulesRepository.convertTransactionToInstalmentPlan(CONVERT_INPUT);
 
-    expect(state.rule).toMatchObject({ instalmentStartDate: midnight('2026-11-02') });
+    expect(state.rule).toMatchObject({ instalmentStartDate: '2026-11-02' });
   });
 
   it('shrinks the frozen reporting and account values with the amount', () => {
@@ -470,7 +464,7 @@ describe('payNextInstalment', () => {
         instalmentNumber: 2,
       }),
     );
-    expect(state.rule).toMatchObject({ nextRunDate: noon('2027-01-02'), isActive: true });
+    expect(state.rule).toMatchObject({ nextRunDate: '2027-01-02', isActive: true });
   });
 
   it('takes a fresh id when the scheduled one was used before', () => {
@@ -485,7 +479,7 @@ describe('payNextInstalment', () => {
 
   it('ends the plan when the last payment is made early', () => {
     const state = useFakeDb({
-      rule: planRow({ nextRunDate: noon('2027-01-02') }),
+      rule: planRow({ nextRunDate: '2027-01-02' }),
       payments: [payment(1, noon('2026-11-02')), payment(2, noon('2026-12-02'))],
     });
     recurringRulesRepository.payNextInstalment('plan', noon('2026-12-20'));

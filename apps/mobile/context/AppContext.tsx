@@ -393,6 +393,7 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { countsAsExpenseRow } from '~/utils/spending';
+import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
   reconcileTransactionRows,
@@ -1971,8 +1972,10 @@ function applyTransactionFilters(
 ): TransactionWithRelations[] {
   const searchTerm = filters.search.trim().toLowerCase();
   const dateRange = filters.dateRange;
-  const dateRangeStart = dateRange?.start;
-  const dateRangeEnd = dateRange?.end;
+  // Stored dates compare as text only against bounds in the same form.
+  const storedRange = dateRange ? storedDayRange(dateRange) : null;
+  const dateRangeStart = storedRange?.start;
+  const dateRangeEnd = storedRange?.end;
   const minAmount = filters.minAmount;
   const maxAmount = filters.maxAmount;
   const excludedAccountIdSet = new Set(filters.excludedAccountIds);
@@ -2570,7 +2573,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // The rules still run, on the day their next run date shows.
         reportError(error, { scope: 'recurring_repair' });
       }
-      const processedRules = recurringRulesRepository.runDueTransactions(nowIso(), 10, {
+      const processedRules = recurringRulesRepository.runDueTransactions(storedDateNow(), 10, {
         feeNote: I18n.t('transactions.editor.transfer_fee.row_note'),
       });
       perfMark('recurring_run');

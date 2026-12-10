@@ -1,6 +1,11 @@
 import type { Account, MonthCycleInput, TransactionType, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso } from '~/utils/financialMonth';
-import { monthKeyFromDateLocal, monthKeyFromIsoLocal } from '~/utils/formatters';
+import {
+  dayKeyFromDateLocal,
+  monthKeyFromDateLocal,
+  monthKeyFromIsoLocal,
+} from '~/utils/formatters';
+import { dateOfStoredDate } from '~/utils/transactionDate';
 
 export const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
@@ -221,7 +226,7 @@ export function statementPeriodKeyForTransactionDate(
   transactionIsoDate: string,
   statementDay: number,
 ): string {
-  const date = new Date(transactionIsoDate);
+  const date = dateOfStoredDate(transactionIsoDate);
   if (Number.isNaN(date.getTime())) return monthKeyFromIsoLocal(transactionIsoDate);
   const cycleStart = clampStatementDate(date.getFullYear(), date.getMonth(), statementDay);
   // Cycle is [cycleStart, nextCycleStart). If date < cycleStart, it's in the previous cycle.
@@ -330,12 +335,12 @@ export function computeCreditCycleSummary(
     return { outstanding: Math.max(0, balance), payable: 0, earlierPayable: 0 };
   }
   const currentCycleStart = getCurrentStatementCycleStart(account.creditStatementDay, now);
-  const currentCycleStartIso = currentCycleStart.toISOString();
-  const previousCycleStartIso = statementPeriodFromAnchor(
-    currentCycleStart,
-    account.creditStatementDay,
-    -1,
-  ).start.toISOString();
+  // Cycle starts as stored dates (a bare day), which a transaction's stored
+  // date compares against as text (see `utils/transactionDate`).
+  const currentCycleStartIso = dayKeyFromDateLocal(currentCycleStart);
+  const previousCycleStartIso = dayKeyFromDateLocal(
+    statementPeriodFromAnchor(currentCycleStart, account.creditStatementDay, -1).start,
+  );
   let cycleDelta = 0;
   let previousCycleDelta = 0;
   txns.forEach((tx) => {

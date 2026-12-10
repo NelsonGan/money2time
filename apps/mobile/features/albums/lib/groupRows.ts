@@ -4,7 +4,7 @@
 // made it and when.
 
 import type { AlbumSettlement, AlbumShare } from '~/types';
-import { normalizeMoneyAmount } from '~/utils/formatters';
+import { dayKeyFromIsoLocal, normalizeMoneyAmount } from '~/utils/formatters';
 import { newId } from '~/utils/id';
 
 import {
@@ -44,7 +44,8 @@ export function billRow(bill: {
     table: 'album_expenses',
     row: {
       id: bill.id,
-      date: bill.date.slice(0, 10),
+      // The day, never an instant's UTC date (see `utils/transactionDate`).
+      date: dayKeyFromIsoLocal(bill.date),
       note: bill.note,
       currency: bill.currency,
       category_key: bill.category,
@@ -84,7 +85,7 @@ export function paymentRow(payment: {
       to_member: payment.to,
       amount: normalizeMoneyAmount(payment.amount),
       currency: payment.currency,
-      date: payment.date.slice(0, 10),
+      date: dayKeyFromIsoLocal(payment.date),
     },
   };
 }

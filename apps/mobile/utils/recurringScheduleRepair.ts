@@ -15,8 +15,8 @@
 // is recomputed from it with the new arithmetic, the same number of steps on.
 
 import type { RecurrencePattern } from '~/types';
-import { dayKeyFromIsoLocal } from '~/utils/formatters';
 import { isAnchorDay, nextRunAfter, runDayKeyOf, runDayOf } from '~/utils/recurringRules';
+import { timeOfStoredDate } from '~/utils/transactionDate';
 
 /** Runaway guard on one replay, as the runner's own. */
 const MAX_REPLAY_STEPS = 5_000;
@@ -82,15 +82,13 @@ export interface RepairedSchedule {
 }
 
 /**
- * `dateText` as local midnight of the day it stands for, when an older
- * version left it as a different day read locally (the UTC midnight of a
- * stepped day key, or a midnight an hour off): otherwise the screen and the
- * run it writes would show the day before. Anything else is kept as it is.
+ * `dateText` as the bare day it stands for (see `utils/transactionDate`),
+ * also when an older version left it as a different day read locally (the
+ * UTC midnight of a stepped day key, or a midnight an hour off): otherwise the
+ * screen and the run it writes would show the day before.
  */
 function onItsOwnDay(dateText: string): string {
-  const day = runDayOf(dateText);
-  if (!day || runDayKeyOf(dateText) === dayKeyFromIsoLocal(dateText)) return dateText;
-  return new Date(day.year, day.month, day.day).toISOString();
+  return runDayKeyOf(dateText) ?? dateText;
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -98,7 +96,7 @@ function daysInMonth(year: number, month: number): number {
 }
 
 function timeOf(dateText: string): number {
-  return new Date(dateText).getTime();
+  return timeOfStoredDate(dateText);
 }
 
 /** Steps from `start` with the old arithmetic until `target`; null if it never lands on it. */

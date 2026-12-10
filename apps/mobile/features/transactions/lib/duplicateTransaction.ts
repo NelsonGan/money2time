@@ -23,21 +23,6 @@ export function selectDuplicableTransactions<T extends TransactionWithRelations>
 }
 
 /**
- * Turns the picker's `YYYY-MM-DD` day key into the instant a transaction date
- * is stored as: local midnight, written as a UTC ISO string. The editor writes
- * its dates that way, so a duplicate has to as well or the copy sits on a
- * different day from an identical hand-entered row anywhere the raw column is
- * read. Falls back to the key itself if it is not a plain day.
- */
-export function dayKeyToTransactionDate(dayKey: string): string {
-  const match = dayKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return dayKey;
-  const local = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
-  if (Number.isNaN(local.getTime())) return dayKey;
-  return local.toISOString();
-}
-
-/**
  * The input for a copy of `transaction` on the day `dayKey`.
  *
  * Three groups of fields are deliberately dropped rather than copied:
@@ -56,7 +41,8 @@ export function buildDuplicateInput(
     amount: transaction.amount,
     currency: transaction.currency,
     toAmount: transaction.toAmount ?? null,
-    date: dayKeyToTransactionDate(dayKey),
+    // The picked day, with no time, as for any past day picked in the editor.
+    date: dayKey,
     accountId: transaction.accountId ?? null,
     fromAccountId: transaction.fromAccountId ?? null,
     toAccountId: transaction.toAccountId ?? null,

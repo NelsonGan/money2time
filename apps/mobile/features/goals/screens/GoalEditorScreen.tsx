@@ -36,6 +36,7 @@ import {
   formatShortDate,
   toBalanceInputValue,
 } from '~/utils/formatters';
+import { storedDateNow } from '~/utils/transactionDate';
 
 interface GoalEditorScreenProps {
   accountId?: string;
@@ -387,7 +388,7 @@ export function GoalEditorScreen({ accountId, onClose, onOpenIconPicker }: GoalE
         const flowType = delta > 0 ? ('income' as const) : ('expense' as const);
         const adjustmentBase = {
           currency,
-          date: new Date().toISOString(),
+          date: storedDateNow(),
           accountId: existing.id,
           fromAccountId: null,
           toAccountId: null,

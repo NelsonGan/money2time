@@ -178,6 +178,7 @@ import {
   nextOccurrenceOfMonthDay,
   statementPeriodFromAnchor,
 } from '~/utils/statementPeriods';
+import { storedDateNow } from '~/utils/transactionDate';
 import { mergeTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 interface AccountGroupSection {
@@ -2515,7 +2516,7 @@ export function AccountEditorScreen({
               // createTransaction still sees the account in its old currency
               // and would convert the amount into it.
               accountAmount: null,
-              date: new Date().toISOString(),
+              date: storedDateNow(),
               accountId: account.id,
               ...(entry.type === 'balance_adjustment'
                 ? { fromAccountId: null, toAccountId: null, categoryId: null }
@@ -2957,7 +2958,7 @@ export function PayCreditCardScreen({
         toAmount: crossCurrency
           ? convert(amount, fromCurrency, cardCurrency, rateTable).value
           : null,
-        date: new Date().toISOString(),
+        date: storedDateNow(),
         fromAccountId,
         toAccountId: accountId,
         categoryId: countsAsExpense ? (account?.loanPaymentCategoryId ?? null) : null,

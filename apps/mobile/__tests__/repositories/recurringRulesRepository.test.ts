@@ -111,8 +111,8 @@ describe('loan recurring end dates', () => {
 
     expect(
       jest.mocked(transactionsRepository.createWithId).mock.calls.map(([, input]) => input.date),
-    ).toEqual(['2026-07-30', midnight('2026-08-30'), midnight('2026-09-30')]);
-    expect(rule.nextRunDate).toBe(midnight('2026-10-30'));
+    ).toEqual(['2026-07-30', '2026-08-30', '2026-09-30']);
+    expect(rule.nextRunDate).toBe('2026-10-30');
     expect(rule.isActive).toBe(false);
     expect(recurringRulesRepository.runDueTransactions('2026-10-31T00:00:00.000Z')).toEqual([]);
     expect(transactionsRepository.createWithId).toHaveBeenCalledTimes(3);
@@ -123,7 +123,7 @@ describe('loan recurring end dates', () => {
     recurringRulesRepository.runDueTransactions('2026-08-31T23:59:59.999Z');
 
     expect(transactionsRepository.createWithId).toHaveBeenCalledTimes(2);
-    expect(rule.nextRunDate).toBe(midnight('2026-09-30'));
+    expect(rule.nextRunDate).toBe('2026-09-30');
     expect(rule.isActive).toBe(true);
   });
 
@@ -136,16 +136,17 @@ describe('loan recurring end dates', () => {
     expect(transactionsRepository.createWithId).toHaveBeenCalledTimes(1);
     expect(transactionsRepository.createWithId).toHaveBeenCalledWith(
       'rr:repayment:2026-09-30',
-      expect.objectContaining({ date: new Date('2026-09-30T23:59:58').toISOString(), amount: 100 }),
+      expect.objectContaining({ date: '2026-09-30', amount: 100 }),
     );
     expect(rule.isActive).toBe(false);
   });
 
   it('does not write an occurrence after an explicit timestamp cutoff', () => {
+    // The end of the day before, as an older rule editor stored an end date.
     const rule = useRule(
       makeLoanRule({
-        nextRunDate: new Date('2026-09-30T13:00:00').toISOString(),
-        endDate: new Date('2026-09-30T12:00:00').toISOString(),
+        nextRunDate: new Date('2026-09-30T00:00:00').toISOString(),
+        endDate: new Date('2026-09-29T23:59:59.999').toISOString(),
       }),
     );
     recurringRulesRepository.runDueTransactions(new Date('2026-09-30T23:59:59').toISOString());
@@ -281,7 +282,7 @@ describe('instalment plans', () => {
     recurringRulesRepository.runDueTransactions(endOfDay('2027-02-28'));
 
     expect(transactionsRepository.createWithId).toHaveBeenCalledTimes(2);
-    expect(rule.nextRunDate).toBe(noon('2027-03-31'));
+    expect(rule.nextRunDate).toBe('2027-03-31');
     expect(rule.isActive).toBe(true);
   });
 
@@ -290,7 +291,7 @@ describe('instalment plans', () => {
     recurringRulesRepository.runDueTransactions(endOfDay('2027-02-28'));
 
     expect(transactionsRepository.createWithId).not.toHaveBeenCalled();
-    expect(rule.nextRunDate).toBe(noon('2027-03-31'));
+    expect(rule.nextRunDate).toBe('2027-03-31');
     expect(rule.isActive).toBe(true);
   });
 
@@ -420,8 +421,8 @@ describe('running an anchored rule', () => {
     recurringRulesRepository.runDueTransactions(new Date(2026, 2, 31, 23, 59).toISOString());
     expect(
       jest.mocked(transactionsRepository.createWithId).mock.calls.map(([, input]) => input.date),
-    ).toEqual(['2026-02-28', midnight('2026-03-31')]);
-    expect(rule.nextRunDate).toBe(midnight('2026-04-30'));
+    ).toEqual(['2026-02-28', '2026-03-31']);
+    expect(rule.nextRunDate).toBe('2026-04-30');
     expect(rule.anchorDay).toBe(31);
   });
 
@@ -429,7 +430,7 @@ describe('running an anchored rule', () => {
     const rule = useRule(makeLoanRule({ nextRunDate: '2026-02-28', endDate: null }));
     recurringRulesRepository.runDueTransactions(new Date(2026, 2, 31, 23, 59).toISOString());
     // February 28 and March 28 ran; without an anchor it stays on the 28th.
-    expect(rule.nextRunDate).toBe(midnight('2026-04-28'));
+    expect(rule.nextRunDate).toBe('2026-04-28');
     expect(rule.anchorDay).toBeNull();
   });
 });
@@ -485,7 +486,7 @@ describe('repairLegacySchedules', () => {
       target: { type: 'loan', loanPaymentDay: 31 },
     });
     recurringRulesRepository.repairLegacySchedules();
-    expect(writes).toEqual([{ anchorDay: 31, nextRunDate: midnight('2026-04-30') }]);
+    expect(writes).toEqual([{ anchorDay: 31, nextRunDate: '2026-04-30' }]);
   });
 
   it("anchors a goal's auto-save on the day it was set up", () => {

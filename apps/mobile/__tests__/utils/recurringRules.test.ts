@@ -237,8 +237,8 @@ describe('recurringMonthlyExpenseTotal', () => {
   });
 });
 
-/** Local midnight of a day key: what the runner writes (see recurringRunDates.test.ts). */
-const localMidnight = (dayKey: string) => new Date(`${dayKey}T00:00:00`).toISOString();
+/** A run date as the runner writes it: the bare day (see recurringRunDates.test.ts). */
+const localMidnight = (dayKey: string) => dayKey;
 
 describe('nextRunAfter', () => {
   it('advances by whole days, weeks, months and years', () => {

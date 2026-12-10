@@ -77,6 +77,7 @@ import {
   monthCycleOf,
 } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
+import { timeOfStoredDate } from '~/utils/transactionDate';
 
 const DISCORD_BRAND_COLOR = '#5865F2';
 
@@ -190,7 +191,7 @@ export function SettingsScreen({
     const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
     let thisMonthCount = 0;
     for (const tx of transactions) {
-      const ms = new Date(tx.date).getTime();
+      const ms = timeOfStoredDate(tx.date);
       if (!Number.isNaN(ms) && ms < earliestMs) earliestMs = ms;
       if (financialMonthKeyForIso(tx.date, monthCycle) === currentMonthKey) thisMonthCount += 1;
     }

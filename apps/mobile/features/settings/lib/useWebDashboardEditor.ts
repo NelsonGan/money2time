@@ -15,6 +15,7 @@ import type { Account, Category } from '~/types';
 import { suggestCategoryIcon } from '~/utils/categoryIconMatcher';
 import { convert } from '~/utils/currency';
 import { nowIso } from '~/utils/id';
+import { storedDateNow } from '~/utils/transactionDate';
 
 import { APPLY_MODULES } from './webDashboardApply';
 import type { ApplyTrack } from './webDashboardApply/types';
@@ -156,7 +157,7 @@ function applyStep(app: ReturnType<typeof useApp>, step: EditStep, track: ApplyT
               type: step.adjustment.type,
               amount: step.adjustment.amount,
               currency: step.adjustment.currency,
-              date: new Date().toISOString(),
+              date: storedDateNow(),
               accountId: step.id,
               fromAccountId: null,
               toAccountId: null,

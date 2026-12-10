@@ -477,8 +477,8 @@ describe('ledgersRepository on SQLite', () => {
         `SELECT account_id, category_id, next_run_date FROM recurring_rules WHERE ledger_id = 'copy'`,
       ),
     ).toEqual([
-      // Stepped past now, so written as local midnight.
-      { account_id: 'c2', category_id: 'c1', next_run_date: new Date(2026, 10, 1).toISOString() },
+      // Stepped past now, so written as the next run's day.
+      { account_id: 'c2', category_id: 'c1', next_run_date: '2026-11-01' },
     ]);
     expect(harness.all(`SELECT name, is_active FROM albums WHERE ledger_id = 'copy'`)).toEqual([
       { name: 'Trip', is_active: 0 },
