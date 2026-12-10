@@ -80,10 +80,10 @@ import {
 import { AssistantPageSheet } from '~/features/assistant/components/AssistantFab';
 import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
 import { AssistantFabRoomContext, useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
 import { AssistantScreen } from '~/features/assistant/screens/AssistantScreen';
 import { AssistantSettingsScreen } from '~/features/assistant/screens/AssistantSettingsScreen';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
 import { checkApplePayTap, recordApplePayTap } from '~/features/autoLog/applePayTaps';
 import { AutoLogLimitPrompt } from '~/features/autoLog/components/AutoLogLimitPrompt';
 import { PaymentAlertSync } from '~/features/autoLog/components/PaymentAlertSync';
@@ -261,6 +261,7 @@ import {
   markCurrentFeatureAnnouncementsSeen,
   markFeatureAnnouncementSeen,
 } from '~/services/featureAnnouncementState';
+import { refreshFeatureFlagsIfStale } from '~/services/featureFlags';
 import {
   isAnyPromptVisible,
   markPromptHidden,
@@ -1359,10 +1360,21 @@ function MainShellScreen({
   const assistantFabNeedsRoom =
     !sideRail && activeTab !== 'albums' && !showAddFab && !ownPlusOnScreen;
   const assistantEnabled = useAssistantFabEnabled();
+  const assistantAllowed = useAssistantAllowed();
+  // Flags reload when a screen reads one and they are a day old. The shell
+  // reads the Assistant's and never unmounts, so it asks again whenever the
+  // app comes back: turning the Assistant off reaches an app left open for days.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshFeatureFlagsIfStale();
+    });
+    return () => subscription.remove();
+  }, []);
   const [railAssistantOpen, setRailAssistantOpen] = useState(false);
   // Folding the iPhone Duo takes the rail (and its sheet) away: closed, so it
-  // does not pop up again when the phone is opened.
-  if (railAssistantOpen && !sideRail) setRailAssistantOpen(false);
+  // does not pop up again when the phone is opened. So does the Assistant
+  // turning off (its flag, or the button in Assistant settings).
+  if (railAssistantOpen && (!sideRail || !assistantEnabled)) setRailAssistantOpen(false);
   const openRailAssistant = useCallback(() => {
     void triggerHaptic('selection');
     setRailAssistantOpen(true);
@@ -1536,7 +1548,7 @@ function MainShellScreen({
               onOpenWageEditor={openWageEditor}
               onOpenProPaywall={openProPaywall}
               onOpenSettleUp={openSettleUp}
-              onOpenAssistant={isAssistantAvailable() ? openAssistantFromSettings : undefined}
+              onOpenAssistant={assistantAllowed ? openAssistantFromSettings : undefined}
               onOpenFriendGroups={openFriendGroups}
               onOpenInstalments={openInstalments}
               onOpenTutorials={openTutorials}
@@ -2959,8 +2971,32 @@ function InstalmentPlanRouteScreen({ route, navigation }: RootStackRouteProps<'I
   );
 }
 
+/**
+ * Leaves the Assistant's pages for the main shell if the `assistant` flag
+ * turns off while one is open (flags reload in the background). Only the page
+ * on top acts, so a stack of them closes in one step; one under another page
+ * (a transaction, the paywall) leaves as soon as it is back on top, rather
+ * than showing blank.
+ */
+function useCloseAssistantWhenOff(
+  navigation: RootStackRouteProps<
+    'Assistant' | 'AssistantChats' | 'AssistantSettings'
+  >['navigation'],
+): boolean {
+  const allowed = useAssistantAllowed();
+  useEffect(() => {
+    if (allowed) return undefined;
+    const leave = () => navigation.popTo('Main');
+    if (navigation.isFocused()) leave();
+    return navigation.addListener('focus', leave);
+  }, [allowed, navigation]);
+  return allowed;
+}
+
 function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assistant'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
   const backToMain = () => navigation.popTo('Main');
+  if (!allowed) return null;
   return (
     <AssistantScreen
       context={route.params?.context ?? null}
@@ -3014,11 +3050,13 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
 }
 
 function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
   // The Assistant under Chats keeps how it was opened (a Settings page slides sideways).
   const asPage = () => {
     const below = navigation.getState().routes.find((route) => route.name === 'Assistant');
     return (below?.params as { asPage?: boolean } | undefined)?.asPage;
   };
+  if (!allowed) return null;
   return (
     <AssistantChatsScreen
       onBack={() => navigation.goBack()}
@@ -3045,6 +3083,8 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
 }
 
 function AssistantSettingsRouteScreen({ navigation }: RootStackRouteProps<'AssistantSettings'>) {
+  const allowed = useCloseAssistantWhenOff(navigation);
+  if (!allowed) return null;
   return <AssistantSettingsScreen onBack={() => navigation.goBack()} />;
 }
 

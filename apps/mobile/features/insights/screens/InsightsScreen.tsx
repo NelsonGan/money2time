@@ -83,7 +83,7 @@ import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
 import { albumLineId } from '~/features/albums/lib/albumLines';
 import { useAssistantFabInset } from '~/features/assistant/lib/fabInset';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { type BudgetMonthWhen, BudgetPagerView } from '~/features/budget/screens';
 import { dayKeyToUtcDate } from '~/features/calendar/lib/calendarBuild';
 import {
@@ -4331,11 +4331,12 @@ export function InsightsScreen({
     : effectivePeriodPreset;
   const displayCurrentPeriodState =
     pendingActivityBreakdownTarget?.periodState ?? currentPeriodState;
+  const assistantAllowed = useAssistantAllowed();
   // What the page shows, for the floating Assistant button's questions. Each
   // Insights page is an inner page of the questions ("insights/budget"); one
   // without questions of its own offers the Insights ones.
   const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!isAssistantAvailable()) return null;
+    if (!assistantAllowed) return null;
     const type = displaySelectedInsightType;
     const id = `insights/${type}`;
     const page = String(I18n.t(`insights.${insightMenuEntryOf(type)}`));
@@ -4454,6 +4455,7 @@ export function InsightsScreen({
     }
     return { id, context, facts: { period } };
   }, [
+    assistantAllowed,
     activeLocale,
     displayCurrentPeriodState,
     displayPeriodPreset,

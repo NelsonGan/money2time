@@ -31,7 +31,7 @@ import {
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
-import { isAssistantAvailable } from '~/features/assistant/services/assistantApi';
+import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { monthKeyLabel } from '~/features/budget/lib/format';
 import {
   buildInsightsCategoryPickerData,
@@ -1141,8 +1141,9 @@ export function CalendarScreen({
   // The month on screen, for the floating Assistant button's questions.
   const visibleMonthKey = `${visibleMonth.year}-${String(visibleMonth.monthIndex + 1).padStart(2, '0')}`;
   const currentMonthKey = financialMonthKeyForDate(new Date(), monthCycle);
+  const assistantAllowed = useAssistantAllowed();
   const assistantPage = useMemo<AssistantPage | null>(() => {
-    if (!isAssistantAvailable()) return null;
+    if (!assistantAllowed) return null;
     const period = monthKeyLabel(visibleMonthKey, activeLocale);
     return {
       id: 'calendar',
@@ -1155,7 +1156,7 @@ export function CalendarScreen({
       // This month asks about this month; another month asks about that one.
       facts: { period, otherMonth: visibleMonthKey !== currentMonthKey },
     };
-  }, [activeLocale, currentMonthKey, visibleMonthKey]);
+  }, [assistantAllowed, activeLocale, currentMonthKey, visibleMonthKey]);
   useAssistantPage('calendar', assistantPage);
   const handleMonthPicked = (year: number, monthIndex: number) => {
     setIsMonthPickerOpen(false);
