@@ -14,7 +14,7 @@
  * Text order is the order of day and time, so stored dates sort and compare
  * as text, against each other and against `storedDateNow()`.
  *
- * Versions before 1.10.x stored most dates as UTC instants
+ * Earlier versions stored most dates as UTC instants
  * (`2026-11-30T16:00:00.000Z`) and read their day in whatever zone the phone
  * was in, which moved them a day when travelling. Migration 105 rewrote those
  * in the zone they were written in; an instant that still arrives (a backup, a

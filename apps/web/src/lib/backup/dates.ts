@@ -67,8 +67,8 @@ export function onPhoneClock(instant: Date): Date {
 const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?$/;
 
 /**
- * A stored date as a local `Date` on the phone's clock. Since app version
- * 1.10.x a transaction's date is the day, or the day and clock time, where it
+ * A stored date as a local `Date` on the phone's clock. The app stores a
+ * transaction's date as the day, or the day and clock time, where it
  * happened, with no zone (`2026-12-01`, `2026-12-01T23:30:05.120`): that wall
  * clock is the date, wherever the phone or this browser is. An instant (`…Z`,
  * what older versions and other stamps carry) is read on the phone's clock.
