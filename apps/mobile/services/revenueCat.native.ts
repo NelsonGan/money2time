@@ -10,6 +10,7 @@ import Purchases, {
   type PurchasesError,
   type PurchasesIntroPrice,
   type PurchasesOffering,
+  type PurchasesOfferings,
   type PurchasesPackage,
   RECURRENCE_MODE,
   type SubscriptionOption,
@@ -96,6 +97,21 @@ let activeRevenueCatAppUserId: string | null = null;
  */
 let loadedOfferings: { appUserId: string; byIdentifier: Map<string, PurchasesOffering> } | null =
   null;
+
+/**
+ * The offering RevenueCat serves this customer (their price-test variant),
+ * read from its main API rather than taken from the SDK's `current`. The SDK
+ * gives the main API 5 s for offerings (2 s for ten minutes after a timeout)
+ * and then reads a static backup host whose answer names the project's default
+ * offering for every customer, so on a slow network a customer in a price
+ * test's other arm saw, and bought, the default prices. Remembered per customer
+ * across launches: a customer keeps their variant while a test runs.
+ */
+const SERVED_OFFERING_KEY = '@m2t/revenuecat_served_offering/v1';
+const SERVED_OFFERING_TIMEOUT_MS = 10_000;
+/** A first launch's own SDK requests can still be creating the customer. */
+const SERVED_OFFERING_IN_FLIGHT_RETRY_MS = 1_500;
+let rememberedServedOffering: { appUserId: string; identifier: string } | null = null;
 let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
@@ -772,6 +788,115 @@ async function getIosIntroEligibility(packages: PurchasesPackage[]) {
   }
 }
 
+/**
+ * `current_offering_id` from RevenueCat's main API for this customer: the
+ * identifier, `null` when RevenueCat names none, or `undefined` when the
+ * answer could not be read (offline, slow, refused).
+ */
+async function fetchServedOfferingIdentifier(
+  appUserId: string,
+): Promise<string | null | undefined> {
+  const request = async (): Promise<Response | undefined> => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), SERVED_OFFERING_TIMEOUT_MS);
+    try {
+      return await fetch(
+        `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}/offerings`,
+        {
+          headers: { Authorization: `Bearer ${getRevenueCatApiKey()!}` },
+          signal: controller.signal,
+        },
+      );
+    } catch {
+      return undefined;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+  try {
+    let response = await request();
+    // 429: the SDK's own first request for this new customer is in flight.
+    if (response?.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, SERVED_OFFERING_IN_FLIGHT_RETRY_MS));
+      response = await request();
+    }
+    if (!response || response.status !== 200) return undefined;
+    const body = (await response.json()) as { current_offering_id?: unknown };
+    return typeof body.current_offering_id === 'string' ? body.current_offering_id : null;
+  } catch {
+    return undefined;
+  }
+}
+
+async function readRememberedServedOffering(appUserId: string): Promise<string | null> {
+  if (rememberedServedOffering?.appUserId === appUserId) return rememberedServedOffering.identifier;
+  try {
+    const saved = JSON.parse((await AsyncStorage.getItem(SERVED_OFFERING_KEY)) ?? 'null') as {
+      appUserId?: unknown;
+      identifier?: unknown;
+    } | null;
+    if (saved?.appUserId === appUserId && typeof saved.identifier === 'string') {
+      rememberedServedOffering = { appUserId, identifier: saved.identifier };
+      return saved.identifier;
+    }
+  } catch {
+    // An unreadable record is the same as none.
+  }
+  return null;
+}
+
+async function rememberServedOffering(appUserId: string, identifier: string | null) {
+  if (
+    rememberedServedOffering?.appUserId === appUserId &&
+    rememberedServedOffering.identifier === identifier
+  ) {
+    return;
+  }
+  rememberedServedOffering = identifier === null ? null : { appUserId, identifier };
+  try {
+    if (identifier === null) await AsyncStorage.removeItem(SERVED_OFFERING_KEY);
+    else await AsyncStorage.setItem(SERVED_OFFERING_KEY, JSON.stringify({ appUserId, identifier }));
+  } catch {
+    // Kept in memory for this launch; the next load tries to save it again.
+  }
+}
+
+/**
+ * Starts reading the customer's served offering. `settled` is the fresh
+ * answer once it has arrived (kept for later launches), `wait` waits for it.
+ */
+function startServedOfferingLookup(appUserId: string) {
+  const lookup = {
+    settled: undefined as string | null | undefined,
+    done: false,
+    wait: Promise.resolve<string | null | undefined>(undefined),
+  };
+  lookup.wait = fetchServedOfferingIdentifier(appUserId).then(async (identifier) => {
+    lookup.settled = identifier;
+    lookup.done = true;
+    if (identifier !== undefined && appUserId === activeRevenueCatAppUserId) {
+      await rememberServedOffering(appUserId, identifier);
+    }
+    return identifier;
+  });
+  return lookup;
+}
+
+/**
+ * The offering to show and sell. An explicit build override wins; then the
+ * offering RevenueCat serves this customer (fresh, else remembered); the SDK's
+ * `current` only when neither is known or that offering cannot be sold.
+ */
+function pickOffering(
+  offerings: PurchasesOfferings,
+  overrideIdentifier: string | null,
+  servedIdentifier: string | null,
+): PurchasesOffering | null | undefined {
+  if (overrideIdentifier) return offerings.all?.[overrideIdentifier];
+  const served = servedIdentifier ? offerings.all?.[servedIdentifier] : undefined;
+  return served?.availablePackages.length ? served : offerings.current;
+}
+
 export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | null> {
   const environment = getRevenueCatEnvironment();
 
@@ -786,11 +911,20 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
     await ensureRevenueCatConfigured();
     // The customer these offerings (and their experiment variant) belong to.
     const appUserId = activeRevenueCatAppUserId;
+    const lookup =
+      appUserId && !environment.offeringIdentifier ? startServedOfferingLookup(appUserId) : null;
     const offerings = await Purchases.getOfferings();
 
-    const offering = environment.offeringIdentifier
-      ? offerings.all[environment.offeringIdentifier]
-      : offerings.current;
+    // The fresh answer when it has arrived by now; else the one remembered from
+    // an earlier load; else wait for it (bounded by its timeout).
+    let servedIdentifier: string | null = null;
+    if (lookup && appUserId) {
+      servedIdentifier =
+        lookup.done && lookup.settled !== undefined
+          ? lookup.settled
+          : ((await readRememberedServedOffering(appUserId)) ?? (await lookup.wait) ?? null);
+    }
+    const offering = pickOffering(offerings, environment.offeringIdentifier, servedIdentifier);
 
     if (!offering || offering.availablePackages.length === 0) {
       return mockOfferingFallback('no available packages');
@@ -944,8 +1078,15 @@ export function toTikTokPurchase(
   };
 }
 
+/**
+ * Buys `packageIdentifier` from `offeringIdentifier`, the offering the
+ * paywall showed, so the price paid is the price on screen. Without one (or
+ * when that offering no longer loads) it buys from the offering
+ * {@link fetchRevenueCatOfferings} would pick.
+ */
 export async function purchaseRevenueCatPackage(
   packageIdentifier: string,
+  offeringIdentifier?: string | null,
 ): Promise<RevenueCatActionResult> {
   // Dev-only mock packages have no real store product to buy.
   if (__DEV__ && packageIdentifier.startsWith('dev_')) {
@@ -968,11 +1109,17 @@ export async function purchaseRevenueCatPackage(
 
   try {
     await ensureRevenueCatConfigured();
+    const appUserId = activeRevenueCatAppUserId;
     const offerings = await Purchases.getOfferings();
 
-    const offering = environment.offeringIdentifier
-      ? offerings.all[environment.offeringIdentifier]
-      : offerings.current;
+    const shown = offeringIdentifier ? offerings.all?.[offeringIdentifier] : undefined;
+    const offering = shown?.availablePackages.some((p) => p.identifier === packageIdentifier)
+      ? shown
+      : pickOffering(
+          offerings,
+          environment.offeringIdentifier,
+          appUserId ? await readRememberedServedOffering(appUserId) : null,
+        );
 
     const pkg = offering?.availablePackages.find((p) => p.identifier === packageIdentifier);
 

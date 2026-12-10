@@ -340,7 +340,8 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
   const purchasePackage = useCallback(
     async (packageIdentifier: string): Promise<RevenueCatActionResult> => {
-      const result = await purchaseRevenueCatPackage(packageIdentifier);
+      // From the offering on screen, so the price paid is the price shown.
+      const result = await purchaseRevenueCatPackage(packageIdentifier, offering?.identifier);
 
       if (result.customerState) {
         applyCustomerState(result.customerState);
@@ -352,7 +353,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
       return result;
     },
-    [applyCustomerState, refreshStatus],
+    [applyCustomerState, offering?.identifier, refreshStatus],
   );
 
   const restorePurchases = useCallback(async (): Promise<RevenueCatActionResult> => {
