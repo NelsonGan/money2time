@@ -1120,11 +1120,9 @@ export function AlbumDetailScreen({
       <AlbumBillViewContext.Provider value={billView}>
         <ActivityTransactionList
           transactions={listedTransactions}
-          subtotalShareOf={billSides && billView === 'share' ? ownShareOf : undefined}
-          subtotalLabel={
-            billSides && billView === 'share' ? I18n.t('albums.bill.day_share') : undefined
-          }
-          subtotalNet={billView === 'owed' ? subtotalNet : undefined}
+          {...(billSides && billView === 'share'
+            ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+            : { subtotalNet })}
           displaySettings={settings}
           getDisplayValueForTransaction={getDisplayValueForTransaction}
           getTrueHourlyRateForDate={getTrueHourlyRateForDate}

@@ -557,21 +557,21 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
         dayRowsByKey.set(dayKey, dayRow);
         nextRows.push(dayRow);
       }
+      if (subtotalNet) {
+        dayRow.netSubtotal = (dayRow.netSubtotal ?? 0) + subtotalNet.of(transaction);
+      }
       // The row itself is pushed below exactly as it is — a counted loan
       // repayment still renders as the transfer it is. Only the day's
       // income/expense subtotals treat it as spending, and only on a page where
       // the money actually left the account being totalled (see
       // `subtotalAccountId`).
-      if (subtotalNet) {
-        dayRow.netSubtotal = (dayRow.netSubtotal ?? 0) + subtotalNet.of(transaction);
-      }
       const countsHere =
-        !subtotalNet &&
         countsAsExpenseRow(transaction) &&
         (!isCountedTransfer(transaction) ||
           subtotalAccountId == null ||
           transaction.fromAccountId === subtotalAccountId);
       if (
+        !subtotalNet &&
         (transaction.type === 'income' || countsHere) &&
         countsTowardSpending(transaction, reimbursementsCountAsExpense)
       ) {

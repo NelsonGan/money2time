@@ -54,9 +54,8 @@ export function useAlbumBillView(): AlbumBillView {
 
 /**
  * How a bill's amounts (in its own currency) read in the entry's main
- * currency: by the entry's frozen rate, or its amounts' ratio for an older
- * entry without one. An entry saved with no rate for its currency keeps its
- * own currency.
+ * currency: by the entry's frozen rate. An entry saved with no rate for its
+ * currency keeps its own currency.
  */
 export function billToMain(
   transaction: Pick<
@@ -70,11 +69,7 @@ export function billToMain(
     transaction.fxRate != null;
   if (!converted) return { rate: 1, currency: transaction.currency };
   return {
-    rate:
-      transaction.fxRate ??
-      (transaction.amount !== 0
-        ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
-        : 1),
+    rate: transaction.fxRate ?? 1,
     currency: transaction.reportingCurrency ?? transaction.currency,
   };
 }
