@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
 
 // Tax & service percentage stepper bounds. Negative values are
 // a discount; applyPercent supports anything > -100.
-const DEFAULT_ADJUST_PERCENT = 10;
+const DEFAULT_ADJUST_PERCENT = 0;
 const MIN_ADJUST_PERCENT = -99;
 const MAX_ADJUST_PERCENT = 100;
 
