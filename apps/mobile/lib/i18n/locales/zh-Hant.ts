@@ -3135,6 +3135,7 @@ const zhHant = {
       not_involved_tag: '未參與',
       lent_line: '你借出',
       owe_line: '你欠',
+      view_owed: '借出 / 欠款',
       settled_line: '已結清',
       people_count: '{{count}} 人分攤',
       day_share: '你的份額',

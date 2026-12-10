@@ -3273,6 +3273,7 @@ const ru = {
       not_involved_tag: 'Не участвуете',
       lent_line: 'Вы одолжили',
       owe_line: 'Вы должны',
+      view_owed: 'Одолжено / долг',
       settled_line: 'Погашено',
       people_count: 'Делится на {{count}} чел.',
       day_share: 'Ваша доля',

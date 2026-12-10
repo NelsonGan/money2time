@@ -3252,6 +3252,7 @@ const hi = {
       not_involved_tag: 'शामिल नहीं',
       lent_line: 'आपने उधार दिया',
       owe_line: 'आपको देना है',
+      view_owed: 'उधार / देना',
       settled_line: 'चुकता',
       people_count: '{{count}} लोगों में बँटा',
       day_share: 'आपका हिस्सा',

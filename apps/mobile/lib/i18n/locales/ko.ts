@@ -3223,6 +3223,7 @@ const ko = {
       not_involved_tag: '해당 없음',
       lent_line: '빌려줌',
       owe_line: '갚을 돈',
+      view_owed: '빌려줌 / 갚을 돈',
       settled_line: '정산 완료',
       people_count: '{{count}}명이 나눔',
       day_share: '내 몫',

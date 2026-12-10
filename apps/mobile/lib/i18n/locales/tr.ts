@@ -3276,6 +3276,7 @@ const tr = {
       not_involved_tag: 'Dahil değilsiniz',
       lent_line: 'Alacağınız',
       owe_line: 'Borcunuz',
+      view_owed: 'Alacak / borç',
       settled_line: 'Ödendi',
       people_count: '{{count}} kişiye bölündü',
       day_share: 'Payınız',

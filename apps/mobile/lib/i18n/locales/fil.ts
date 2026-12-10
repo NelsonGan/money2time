@@ -3309,6 +3309,7 @@ const fil = {
       not_involved_tag: 'Hindi kasali',
       lent_line: 'Ipinahiram mo',
       owe_line: 'Utang mo',
+      view_owed: 'Pahiram / utang',
       settled_line: 'Bayad na',
       people_count: 'Hinati sa {{count}} tao',
       day_share: 'Bahagi mo',

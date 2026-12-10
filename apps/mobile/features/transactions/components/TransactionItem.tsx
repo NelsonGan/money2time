@@ -17,8 +17,10 @@ import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
 import {
   type AlbumBillSide,
+  billToMain,
   openLabel,
   useAlbumBillSide,
+  useAlbumBillView,
 } from '~/features/albums/lib/albumBillSides';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
@@ -376,6 +378,7 @@ const TransactionItemBody = memo(
     // pill then only names an account the money moved from, never the friend
     // who paid; a bill the user is not on has no account.
     const billSide = useAlbumBillSide(transaction.id);
+    const billView = useAlbumBillView();
     const accountSubtitleLabel =
       !isTransfer &&
       appSettings.showTransactionAccount &&
@@ -443,8 +446,8 @@ const TransactionItemBody = memo(
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
     // A shared album's bill: what is still owed on it, green when it is owed
-    // to the user, red when they owe it, grey once it is paid back; a bill
-    // only they are on shows their share in the plain text colour.
+    // to the user, red when they owe it, grey once it is paid back. Its share
+    // (the "Your share" view, or a bill only the user is on) reads as spending.
     const billTone = billSide
       ? billSide.open === null || billSide.open === 0
         ? 'muted'
@@ -454,17 +457,15 @@ const TransactionItemBody = memo(
       : null;
     const amountToneClass = isTransfer
       ? 'text-muted-foreground'
-      : billSide
-        ? 'text-foreground'
-        : isBalanceAdjustment
-          ? transaction.amount > 0
-            ? 'text-success'
-            : transaction.amount < 0
-              ? 'text-destructive'
-              : 'text-muted-foreground'
-          : isIncome
-            ? 'text-success'
-            : 'text-destructive';
+      : isBalanceAdjustment
+        ? transaction.amount > 0
+          ? 'text-success'
+          : transaction.amount < 0
+            ? 'text-destructive'
+            : 'text-muted-foreground'
+        : isIncome
+          ? 'text-success'
+          : 'text-destructive';
     // Time-mode conversions use the frozen reporting-currency snapshot (so a
     // foreign transaction converts correctly via the reporting hourly rate);
     // money mode shows the native amount with its own currency symbol.
@@ -473,21 +474,7 @@ const TransactionItemBody = memo(
     // several currencies read in one, as the day subtotals add them.
     // An entry saved with no rate for its currency keeps its own amount as
     // the reporting one: it stays in its own currency here.
-    const converted =
-      transaction.reportingCurrency == null ||
-      transaction.reportingCurrency === transaction.currency ||
-      transaction.fxRate != null;
-    // The entry's own rate; its amounts' ratio for an older entry without one
-    // (nothing to go by when its amount is 0).
-    const toMain = !converted
-      ? 1
-      : (transaction.fxRate ??
-        (transaction.amount !== 0
-          ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
-          : 1));
-    const mainCurrency = converted
-      ? (transaction.reportingCurrency ?? transaction.currency)
-      : transaction.currency;
+    const { rate: toMain, currency: mainCurrency } = billToMain(transaction);
     const billShare = billSide?.share ?? null;
     const shownAmount = billShare !== null ? billShare * toMain : transaction.amount;
     const reportingAmount =
@@ -511,7 +498,7 @@ const TransactionItemBody = memo(
     // currency as the share: money, whatever the display mode. A bill the
     // user has no part in says so; one only they are on shows their share.
     const billOwed =
-      billSide && billSide.open !== null
+      billSide && billView === 'owed' && billSide.open !== null
         ? {
             label: openLabel(billSide),
             amount:
@@ -524,7 +511,7 @@ const TransactionItemBody = memo(
           }
         : null;
     const notInvolvedLine =
-      billSide && !billOwed && billSide.kind === 'none'
+      billSide && !billOwed && (billSide.kind === 'none' || billSide.share === null)
         ? I18n.t('albums.bill.not_involved_tag')
         : null;
     const billShowsShare = Boolean(billSide && !billOwed && !notInvolvedLine);
@@ -558,17 +545,15 @@ const TransactionItemBody = memo(
     const titleSizeClass = compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]';
     const amountToneColor = isTransfer
       ? themeColors.textMuted
-      : billSide
-        ? themeColors.text
-        : isBalanceAdjustment
-          ? transaction.amount > 0
-            ? themeColors.success
-            : transaction.amount < 0
-              ? themeColors.error
-              : themeColors.textMuted
-          : isIncome
-            ? themeColors.success
-            : themeColors.error;
+      : isBalanceAdjustment
+        ? transaction.amount > 0
+          ? themeColors.success
+          : transaction.amount < 0
+            ? themeColors.error
+            : themeColors.textMuted
+        : isIncome
+          ? themeColors.success
+          : themeColors.error;
 
     return (
       <>

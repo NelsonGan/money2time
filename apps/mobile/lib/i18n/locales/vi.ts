@@ -3244,6 +3244,7 @@ const vi = {
       not_involved_tag: 'Không tham gia',
       lent_line: 'Bạn cho mượn',
       owe_line: 'Bạn nợ',
+      view_owed: 'Cho mượn / nợ',
       settled_line: 'Đã thanh toán',
       people_count: 'Chia cho {{count}} người',
       day_share: 'Phần của bạn',

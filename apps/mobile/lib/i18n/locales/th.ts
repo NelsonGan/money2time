@@ -3207,6 +3207,7 @@ const th = {
       not_involved_tag: 'ไม่เกี่ยวข้อง',
       lent_line: 'คุณให้ยืม',
       owe_line: 'คุณค้างจ่าย',
+      view_owed: 'ให้ยืม / ค้างจ่าย',
       settled_line: 'เคลียร์แล้ว',
       people_count: 'หารกัน {{count}} คน',
       day_share: 'ส่วนของคุณ',

@@ -3307,6 +3307,7 @@ const fr = {
       not_involved_tag: 'Non concerné',
       lent_line: 'Vous avez prêté',
       owe_line: 'Vous devez',
+      view_owed: 'Prêté / dû',
       settled_line: 'Réglé',
       people_count: 'Partagé entre {{count}} personnes',
       day_share: 'Votre part',

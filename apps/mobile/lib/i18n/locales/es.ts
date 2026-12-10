@@ -3285,6 +3285,7 @@ const es = {
       not_involved_tag: 'No participas',
       lent_line: 'Prestaste',
       owe_line: 'Debes',
+      view_owed: 'Prestado / debes',
       settled_line: 'Saldado',
       people_count: 'Dividido entre {{count}} personas',
       day_share: 'Tu parte',

@@ -3267,6 +3267,7 @@ const sv = {
       not_involved_tag: 'Inte med',
       lent_line: 'Du lånade ut',
       owe_line: 'Du är skyldig',
+      view_owed: 'Utlånat / skyldig',
       settled_line: 'Avklarat',
       people_count: 'Delat mellan {{count}} personer',
       day_share: 'Din andel',

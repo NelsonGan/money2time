@@ -3280,6 +3280,7 @@ const id = {
       not_involved_tag: 'Tidak ikut',
       lent_line: 'Kamu pinjamkan',
       owe_line: 'Kamu berutang',
+      view_owed: 'Pinjamkan / utang',
       settled_line: 'Lunas',
       people_count: 'Dibagi untuk {{count}} orang',
       day_share: 'Bagianmu',

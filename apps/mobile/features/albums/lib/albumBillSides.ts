@@ -2,14 +2,15 @@
  * The album's Transactions tab on a shared album: under each bill's title who
  * paid it, and on the right what is still owed on it between the user and the
  * others (`billEffect`, less the payments made on the bill) instead of the
- * user's own entry amount. The album screen provides the lookup; every
+ * user's own entry amount, or their share of it in the "Your share" view
+ * (`AlbumBillView`). The album screen provides the lookup; every
  * other list leaves it null and rows read as before.
  */
 
 import { createContext, useContext } from 'react';
 
 import { I18n } from '~/lib/i18n';
-import type { AlbumExpense, AlbumMember } from '~/types';
+import type { AlbumExpense, AlbumMember, TransactionWithRelations } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency } from '~/utils/formatters';
 
@@ -38,6 +39,45 @@ export interface AlbumBillSide {
 export type AlbumBillSides = (transactionId: string) => AlbumBillSide | null;
 
 export const AlbumBillSidesContext = createContext<AlbumBillSides | null>(null);
+
+/**
+ * What the bill rows and day totals show: what is still owed on each bill
+ * ("You lend" / "You owe", the default) or the user's own share of it.
+ */
+export type AlbumBillView = 'owed' | 'share';
+
+export const AlbumBillViewContext = createContext<AlbumBillView>('owed');
+
+export function useAlbumBillView(): AlbumBillView {
+  return useContext(AlbumBillViewContext);
+}
+
+/**
+ * How a bill's amounts (in its own currency) read in the entry's main
+ * currency: by the entry's frozen rate, or its amounts' ratio for an older
+ * entry without one. An entry saved with no rate for its currency keeps its
+ * own currency.
+ */
+export function billToMain(
+  transaction: Pick<
+    TransactionWithRelations,
+    'amount' | 'currency' | 'reportingAmount' | 'reportingCurrency' | 'fxRate'
+  >,
+): { rate: number; currency: string } {
+  const converted =
+    transaction.reportingCurrency == null ||
+    transaction.reportingCurrency === transaction.currency ||
+    transaction.fxRate != null;
+  if (!converted) return { rate: 1, currency: transaction.currency };
+  return {
+    rate:
+      transaction.fxRate ??
+      (transaction.amount !== 0
+        ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
+        : 1),
+    currency: transaction.reportingCurrency ?? transaction.currency,
+  };
+}
 
 /** The row's side of its shared album's bill, or null outside a shared album's tab. */
 export function useAlbumBillSide(transactionId: string): AlbumBillSide | null {
@@ -83,7 +123,7 @@ export function isBillPaymentEntry(transactionId: string): boolean {
   return /^[^:]+:[tx]:[^:]+$/.test(transactionId);
 }
 
-/** The word over what is still owed on a bill: "You lent", "You owe" or "Settled". */
+/** The word over what is still owed on a bill: "You lend", "You owe" or "Settled". */
 export function openLabel(side: Pick<AlbumBillSide, 'open'>): string {
   if (side.open === null) return '';
   if (side.open > 0) return I18n.t('albums.bill.lent_line');

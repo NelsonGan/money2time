@@ -3288,6 +3288,7 @@ const ms = {
       not_involved_tag: 'Tidak terlibat',
       lent_line: 'Anda pinjamkan',
       owe_line: 'Anda berhutang',
+      view_owed: 'Pinjam / hutang',
       settled_line: 'Selesai',
       people_count: 'Dibahagi antara {{count}} orang',
       day_share: 'Bahagian anda',

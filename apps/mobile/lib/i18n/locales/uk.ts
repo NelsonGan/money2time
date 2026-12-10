@@ -3271,6 +3271,7 @@ const uk = {
       not_involved_tag: 'Не берете участі',
       lent_line: 'Ви позичили',
       owe_line: 'Ви винні',
+      view_owed: 'Позичено / борг',
       settled_line: 'Погашено',
       people_count: 'Ділиться на {{count}} осіб',
       day_share: 'Ваша частка',

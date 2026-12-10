@@ -1,5 +1,6 @@
 import {
   albumBillSides,
+  billToMain,
   isBillPaymentEntry,
   openByBill,
   openLabel,
@@ -140,5 +141,29 @@ describe('albumBillSides', () => {
     expect(isBillPaymentEntry('b4:t:e333c45c')).toBe(true);
     expect(isBillPaymentEntry('b4')).toBe(false);
     expect(isBillPaymentEntry('3f1c2a9e-0b7d-4c1e-9a4b-2d6f8e1c0a55')).toBe(false);
+  });
+
+  it("reads a bill in its entry's main currency", () => {
+    const entry = { amount: 878000, currency: 'VND', reportingCurrency: 'MYR' };
+    // The entry's own rate.
+    expect(billToMain({ ...entry, reportingAmount: 140, fxRate: 0.00016 })).toEqual({
+      rate: 0.00016,
+      currency: 'MYR',
+    });
+    // Saved with no rate for its currency: it stays in its own.
+    expect(billToMain({ ...entry, reportingAmount: 878000, fxRate: null })).toEqual({
+      rate: 1,
+      currency: 'VND',
+    });
+    // Already in the main currency.
+    expect(
+      billToMain({
+        amount: 30,
+        currency: 'MYR',
+        reportingCurrency: 'MYR',
+        reportingAmount: 30,
+        fxRate: null,
+      }),
+    ).toEqual({ rate: 1, currency: 'MYR' });
   });
 });

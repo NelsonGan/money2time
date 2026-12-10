@@ -3247,6 +3247,7 @@ const ja = {
       not_involved_tag: '対象外',
       lent_line: '貸し',
       owe_line: '借り',
+      view_owed: '貸し / 借り',
       settled_line: '精算済み',
       people_count: '{{count}}人で割り勘',
       day_share: '自分の負担分',

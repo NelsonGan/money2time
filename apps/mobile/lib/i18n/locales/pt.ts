@@ -3284,6 +3284,7 @@ const pt = {
       not_involved_tag: 'Não participa',
       lent_line: 'Você emprestou',
       owe_line: 'Você deve',
+      view_owed: 'Emprestado / deve',
       settled_line: 'Quitado',
       people_count: 'Dividido entre {{count}} pessoas',
       day_share: 'Sua parte',

@@ -3303,6 +3303,7 @@ const nl = {
       not_involved_tag: 'Niet betrokken',
       lent_line: 'Je leende uit',
       owe_line: 'Je bent schuldig',
+      view_owed: 'Uitgeleend / schuld',
       settled_line: 'Verrekend',
       people_count: 'Verdeeld over {{count}} personen',
       day_share: 'Jouw deel',

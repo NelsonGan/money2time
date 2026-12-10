@@ -3315,6 +3315,7 @@ const de = {
       not_involved_tag: 'Nicht dabei',
       lent_line: 'Du hast verliehen',
       owe_line: 'Du schuldest',
+      view_owed: 'Verliehen / Schulden',
       settled_line: 'Beglichen',
       people_count: 'Geteilt unter {{count}} Personen',
       day_share: 'Dein Anteil',

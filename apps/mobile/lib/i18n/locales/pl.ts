@@ -3280,6 +3280,7 @@ const pl = {
       not_involved_tag: 'Nie dotyczy',
       lent_line: 'Do odebrania',
       owe_line: 'Do oddania',
+      view_owed: 'Do odebrania / oddania',
       settled_line: 'Rozliczone',
       people_count: 'Podzielone na {{count}} os.',
       day_share: 'Twoja część',

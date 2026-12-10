@@ -3269,6 +3269,7 @@ const da = {
       not_involved_tag: 'Ikke med',
       lent_line: 'Du lånte ud',
       owe_line: 'Du skylder',
+      view_owed: 'Udlånt / skyld',
       settled_line: 'Afregnet',
       people_count: 'Delt mellem {{count}} personer',
       day_share: 'Din andel',

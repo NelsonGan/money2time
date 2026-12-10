@@ -3283,6 +3283,7 @@ const it = {
       not_involved_tag: 'Non coinvolto',
       lent_line: 'Hai prestato',
       owe_line: 'Devi',
+      view_owed: 'Prestato / devi',
       settled_line: 'Saldato',
       people_count: 'Diviso tra {{count}} persone',
       day_share: 'La tua quota',

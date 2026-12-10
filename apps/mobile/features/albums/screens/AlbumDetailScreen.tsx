@@ -43,7 +43,7 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { ContentFrameProvider, useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
-import { Text } from '~/components/ui';
+import { SegmentedToggle, Text } from '~/components/ui';
 import { HeroHeaderButton } from '~/components/ui/HeroHeaderButton';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
@@ -95,6 +95,9 @@ import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
 import {
   albumBillSides,
   AlbumBillSidesContext,
+  type AlbumBillView,
+  AlbumBillViewContext,
+  billToMain,
   isBillPaymentEntry,
   openByBill,
 } from '../lib/albumBillSides';
@@ -238,6 +241,8 @@ export function AlbumDetailScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [group.share, group.members, group.self, sharedBills, sharedSettlements, I18n.locale],
   );
+  // What the bill rows and day totals show, from the toggle over the list.
+  const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
   // The Balances tab going (the last person removed) leaves the page on a tab it still has.
   const shownTab = tabs.includes(tab) ? tab : tabs[0];
@@ -866,10 +871,10 @@ export function AlbumDetailScreen({
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
 
-  // In a shared album each day adds up the user's share of its bills (what
-  // they spent that day), from the group's bill; a payment on a bill is
-  // already in its share, and an entry that is no group bill counts by its
-  // own splits.
+  // In a shared album's "Your share" view each day adds up the user's share
+  // of its bills (what they spent that day), from the group's bill; a payment
+  // on a bill is already in its share, and an entry that is no group bill
+  // counts by its own splits.
   const ownShareOf = useCallback(
     (t: TransactionWithRelations) => {
       if (isBillPaymentEntry(t.id)) return 0;
@@ -879,6 +884,25 @@ export function AlbumDetailScreen({
       return memberShare(t, { kind: 'self' }) / t.amount;
     },
     [billSides],
+  );
+  // The default view: each day nets what is still owed on its bills, in the
+  // main currency by each entry's rate as its row shows it.
+  const subtotalNet = useMemo(
+    () =>
+      billSides
+        ? {
+            of: (t: TransactionWithRelations) => {
+              if (isBillPaymentEntry(t.id)) return 0;
+              const open = billSides(t.id)?.open;
+              return open ? open * billToMain(t).rate : 0;
+            },
+            positiveLabel: I18n.t('albums.bill.lent_line'),
+            negativeLabel: I18n.t('albums.bill.owe_line'),
+          }
+        : undefined,
+    // The labels follow the language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [billSides, I18n.locale],
   );
 
   if (!album) {
@@ -1086,35 +1110,54 @@ export function AlbumDetailScreen({
 
   const transactionList = (paddingTop: number, phone: boolean) => (
     <AlbumBillSidesContext.Provider value={billSides}>
-      <ActivityTransactionList
-        transactions={listedTransactions}
-        subtotalShareOf={billSides ? ownShareOf : undefined}
-        subtotalLabel={billSides ? I18n.t('albums.bill.day_share') : undefined}
-        displaySettings={settings}
-        getDisplayValueForTransaction={getDisplayValueForTransaction}
-        getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-        reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
-        onTransactionPress={handleTransactionPress}
-        onTransactionLongPress={handleTransactionLongPress}
-        onToggleDaySelection={toggleDaySelection}
-        isSelectable={isSelectableRow}
-        selectedTransactionIds={selectedTransactionIds}
-        selectionMode={isSelectionMode}
-        emptyTitle={I18n.t('albums.no_transactions_title')}
-        emptyMessage={I18n.t('albums.no_transactions_message')}
-        contentPaddingTop={paddingTop}
-        contentPaddingBottom={listBottomPadding}
-        disableItemAnimations
-        compactItems
-        {...(phone
-          ? {
-              scrollOffset: transactionsY,
-              scrollToOffsetRef: transactionsScrollToRef,
-              minContentHeight,
-              scrollIndicatorInsets: transactionsIndicatorInsets,
-            }
-          : null)}
-      />
+      <AlbumBillViewContext.Provider value={billView}>
+        <ActivityTransactionList
+          transactions={listedTransactions}
+          listHeaderComponent={
+            billSides && listedTransactions.length > 0 ? (
+              <SegmentedToggle<AlbumBillView>
+                value={billView}
+                variant="home"
+                className="mt-2 mb-1"
+                onChange={setBillView}
+                options={[
+                  { value: 'owed', label: I18n.t('albums.bill.view_owed') },
+                  { value: 'share', label: I18n.t('albums.bill.day_share') },
+                ]}
+              />
+            ) : undefined
+          }
+          subtotalShareOf={billSides && billView === 'share' ? ownShareOf : undefined}
+          subtotalLabel={
+            billSides && billView === 'share' ? I18n.t('albums.bill.day_share') : undefined
+          }
+          subtotalNet={billView === 'owed' ? subtotalNet : undefined}
+          displaySettings={settings}
+          getDisplayValueForTransaction={getDisplayValueForTransaction}
+          getTrueHourlyRateForDate={getTrueHourlyRateForDate}
+          reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+          onTransactionPress={handleTransactionPress}
+          onTransactionLongPress={handleTransactionLongPress}
+          onToggleDaySelection={toggleDaySelection}
+          isSelectable={isSelectableRow}
+          selectedTransactionIds={selectedTransactionIds}
+          selectionMode={isSelectionMode}
+          emptyTitle={I18n.t('albums.no_transactions_title')}
+          emptyMessage={I18n.t('albums.no_transactions_message')}
+          contentPaddingTop={paddingTop}
+          contentPaddingBottom={listBottomPadding}
+          disableItemAnimations
+          compactItems
+          {...(phone
+            ? {
+                scrollOffset: transactionsY,
+                scrollToOffsetRef: transactionsScrollToRef,
+                minContentHeight,
+                scrollIndicatorInsets: transactionsIndicatorInsets,
+              }
+            : null)}
+        />
+      </AlbumBillViewContext.Provider>
     </AlbumBillSidesContext.Provider>
   );
 
