@@ -3215,6 +3215,7 @@ const ko = {
         '이 청구는 그룹에 있고 결제 기록이 있어요. 삭제하면 모두에게서 사라져요. 결제 기록은 남고, 이미 낸 금액은 다시 돌려줘야 해요.',
       remove_shared: '이 청구는 그룹에 있어요. 다른 모든 사람에게서도 사라져요.',
       shared_album: '그룹',
+      in_group: '이 청구는 그룹에 속해 있어요. 빼려면 그룹 페이지에서 선택하세요.',
       paid_total: '{{name}} 님이 {{amount}} 결제',
       you_paid_total: '내가 {{amount}} 결제',
       borrowed_tag: '빌림',

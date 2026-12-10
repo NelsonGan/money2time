@@ -3259,6 +3259,7 @@ const sv = {
         'Notan finns i en grupp och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',
       remove_shared: 'Notan finns i en grupp. Den försvinner för alla andra.',
       shared_album: 'Grupp',
+      in_group: 'Notan hör till sin grupp. Markera den på gruppens sida för att ta ut den.',
       paid_total: '{{name}} betalade {{amount}}',
       you_paid_total: 'Du betalade {{amount}}',
       borrowed_tag: 'Du lånade',

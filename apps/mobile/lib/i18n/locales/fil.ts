@@ -3300,6 +3300,8 @@ const fil = {
         'Nasa isang grupo ang bill na ito at may mga bayad na. Kapag binura mo, mawawala ito para sa lahat. Mananatili ang mga bayad, at kailangang ibalik ang anumang nabayaran na.',
       remove_shared: 'Nasa isang grupo ang bill na ito. Mawawala ito para sa lahat ng iba.',
       shared_album: 'Grupo',
+      in_group:
+        'Kasama ang bill na ito sa grupo nito. Para alisin ito, piliin ito sa page ng grupo.',
       paid_total: 'Nagbayad si {{name}} ng {{amount}}',
       you_paid_total: 'Nagbayad ka ng {{amount}}',
       borrowed_tag: 'Hiniram mo',

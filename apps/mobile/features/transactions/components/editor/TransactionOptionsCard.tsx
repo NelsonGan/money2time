@@ -1,4 +1,4 @@
-import { FileText, MapPin, Tag, Undo2, Wallet } from 'lucide-react-native';
+import { FileText, Images, MapPin, Tag, Undo2, Wallet } from 'lucide-react-native';
 import React from 'react';
 
 import { CategoryEmoji, Text } from '~/components/ui';
@@ -35,6 +35,11 @@ interface TransactionOptionsCardProps {
    * offered; `placeName` is null with no place yet.
    */
   location?: { placeName: string | null; onPress: () => void };
+  /**
+   * The album (or group) it is in, by name (null: none). Absent when the row
+   * is not offered (a new entry goes to the active album).
+   */
+  album?: { name: string | null; onPress: () => void };
 }
 
 /**
@@ -58,6 +63,7 @@ export function TransactionOptionsCard({
   category,
   onPickCategory,
   location,
+  album,
 }: TransactionOptionsCardProps) {
   const themeColors = useThemeColors();
   const tile = { size: 16, color: themeColors.primary };
@@ -121,6 +127,20 @@ export function TransactionOptionsCard({
             </Text>
           }
           onPress={location.onPress}
+        />
+      ) : null}
+      {album ? (
+        <OptionRow
+          divider
+          icon={<Images {...tile} />}
+          label={I18n.t('albums.title')}
+          accessibilityValue={album.name ?? I18n.t('common.none')}
+          value={
+            <Text variant="body" tone="muted" numberOfLines={1} className="shrink">
+              {album.name ?? I18n.t('common.none')}
+            </Text>
+          }
+          onPress={album.onPress}
         />
       ) : null}
       {type === 'transfer' ? (

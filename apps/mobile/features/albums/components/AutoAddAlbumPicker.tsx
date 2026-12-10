@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Ban, Check, ChevronRight, Search, Sparkles } from 'lucide-react-native';
+import { Ban, Check, ChevronRight, Lock, Search, Sparkles } from 'lucide-react-native';
 import { memo, type ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,10 +28,10 @@ const CARD_HEIGHT = 50;
 const CARD_TILE = 34;
 
 /**
- * An album's tile in the auto-add picker: the icon the user picked for it,
+ * An album's tile in the album pickers: the icon the user picked for it,
  * else its cover photo, else its first letter, on a tinted rounded square.
  */
-const AlbumTile = memo(function AlbumTileImpl({
+export const AlbumTile = memo(function AlbumTileImpl({
   album,
   size = TILE,
 }: {
@@ -322,7 +322,8 @@ function AutoAddSection({
   );
 }
 
-function AutoAddRow({
+/** One album or group of an album picker, ticked when chosen. */
+export function AutoAddRow({
   testID,
   selected,
   divider = false,
@@ -330,6 +331,7 @@ function AutoAddRow({
   subtitle,
   tile,
   onPress,
+  locked = false,
 }: {
   testID: string;
   selected: boolean;
@@ -338,6 +340,8 @@ function AutoAddRow({
   subtitle?: string | null;
   tile: ReactNode;
   onPress: () => void;
+  /** Ticked, and not changed from here: a lock in place of the tick. */
+  locked?: boolean;
 }) {
   const themeColors = useThemeColors();
   return (
@@ -345,7 +349,7 @@ function AutoAddRow({
       testID={testID}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled: locked }}
       accessibilityLabel={title}
       className={cn(
         'flex-row items-center gap-3 px-3 py-2.5 active:opacity-70',
@@ -364,7 +368,11 @@ function AutoAddRow({
             </Text>
           ) : null}
         </View>
-        {selected ? <Check size={20} strokeWidth={2.5} color={themeColors.primary} /> : null}
+        {locked ? (
+          <Lock size={16} color={themeColors.textMuted} />
+        ) : selected ? (
+          <Check size={20} strokeWidth={2.5} color={themeColors.primary} />
+        ) : null}
       </View>
       {divider ? (
         <View

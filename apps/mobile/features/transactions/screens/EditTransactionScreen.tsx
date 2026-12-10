@@ -9,9 +9,11 @@ import {
   useTransactions,
   useTransferFeeIndex,
 } from '~/context/AppContext';
+import { TransactionAlbumSheet } from '~/features/albums/components/TransactionAlbumSheet';
 import { albumBillRows, useAlbumBillTarget } from '~/features/albums/hooks/useAlbumBillTarget';
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
 import { useGroupBillOrigin, useGroupOthers } from '~/features/albums/hooks/useGroupBillOrigin';
+import { useTransactionAlbum } from '~/features/albums/hooks/useTransactionAlbum';
 import {
   type AlbumCategoryDef,
   albumCategoryForCategory,
@@ -117,6 +119,9 @@ function TransactionEditor({
   // from what the group holds. A bill split by item stays the user's own: the
   // group does not hold its items.
   const albumTarget = useAlbumBillTarget(transaction.id);
+  // The album it is in, picked in the options panel and saved with it.
+  const transactionAlbum = useTransactionAlbum(transaction.id);
+  const applyAlbum = transactionAlbum.apply;
   // A shared album's expense is split only through its group: a bill of the
   // group, or an entry of the user's own there split with nobody, which
   // becomes the group's once it is split. Never a new local split with typed
@@ -321,10 +326,17 @@ function TransactionEditor({
                 // Flash the row once it is payment 1, with its "1/12" pill.
                 () => requestHighlightTransaction(transaction.id),
               );
+              applyAlbum();
             },
           }
         : undefined,
-    [canConvertToPlan, canStartPlan, convertTransactionToInstalmentPlan, transaction.id],
+    [
+      applyAlbum,
+      canConvertToPlan,
+      canStartPlan,
+      convertTransactionToInstalmentPlan,
+      transaction.id,
+    ],
   );
 
   // A friend's payback transfer: deleting it undoes the payment, which goes
@@ -399,8 +411,9 @@ function TransactionEditor({
       }
       updateTransaction(transaction.id, input);
       saveFeeFor(input, extras?.transferFee ?? null);
+      applyAlbum();
     },
-    [isLegacyBalanceAdjustmentTransfer, saveFeeFor, transaction.id, updateTransaction],
+    [applyAlbum, isLegacyBalanceAdjustmentTransfer, saveFeeFor, transaction.id, updateTransaction],
   );
 
   /** Saves a split bill that is the user's own (not a shared album's). */
@@ -526,6 +539,7 @@ function TransactionEditor({
             accountId: input.accountId ?? transaction.accountId,
             ...locationInputOf(input),
           });
+          applyAlbum();
           return true;
         }
         // A shared album's bill is only ever saved through its group: when
@@ -537,16 +551,20 @@ function TransactionEditor({
           albumBillRows(splits),
           transaction.id,
         );
-        return saved !== null;
+        if (saved === null) return false;
+        applyAlbum();
+        return true;
       }
       // No longer split: the bill leaves the group, for everyone, and stays
       // the user's own entry (asked in `confirmSplitSubmit`, before closing).
       if (isGroupBill && !(await detachAlbumBill(transaction.id))) return false;
       saveOwnSplits(input, splits, extras);
+      applyAlbum();
       return true;
     },
     [
       albumGroupId,
+      applyAlbum,
       detachAlbumBill,
       saveAlbumBill,
       saveAlbumBillOwnFields,
@@ -648,61 +666,65 @@ function TransactionEditor({
   );
 
   return (
-    <TransactionEditorScreen
-      mode="edit"
-      onClose={onClose}
-      onDelete={handleDelete}
-      onSubmit={handleSubmit}
-      onSubmitWithSplits={handleSubmitWithSplits}
-      confirmSplitSubmit={confirmSplitSubmit}
-      restrictTypeOptions={
-        transaction.albumGroupId && albumGroupId ? GROUP_BILL_TYPES : restrictedTypes
-      }
-      hideSplitMode={isInstalmentPayment || isGroupPayment}
-      initialSplits={initialSplits}
-      groupBill={albumGroupId !== null}
-      albumCategories={albumCategories}
-      initialTransferFee={initialTransferFee}
-      openSplitBillOnMount={openSplitBillOnMount}
-      headerNotice={headerNotice}
-      albumNote={albumNote}
-      groupMembers={groupMembers}
-      instalmentOptions={instalmentOptions}
-      subtitleOverride={
-        isBalanceAdjustment
-          ? I18n.t('transactions.editor.subtitle_edit_balance_adjustment')
-          : undefined
-      }
-      initialValues={{
-        type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
-        // A bill a friend paid is edited whole; the expense is the user's share.
-        amount: String(
-          billPayer(transaction.splits)
-            ? friendPaidBillTotal(transaction.splits ?? [], transaction.amount)
-            : transaction.amount,
-        ),
-        date: dayKeyFromIsoLocal(transaction.date),
-        accountId: transaction.accountId,
-        fromAccountId: transaction.fromAccountId,
-        toAccountId: transaction.toAccountId,
-        toAmount: transaction.toAmount,
-        currency: transaction.currency,
-        reportingCurrency: transaction.reportingCurrency,
-        reportingAmount: transaction.reportingAmount,
-        fxRate: transaction.fxRate,
-        categoryId: initialCategoryId,
-        note: transaction.note ?? '',
-        details: transaction.details ?? '',
-        receiptUri: transaction.receiptUri ?? null,
-        sentiment: transaction.sentiment ?? 'neutral',
-        reimbursable: transaction.reimbursable,
-        reimbursedAt: transaction.reimbursedAt,
-        countsAsExpense: transaction.countsAsExpense,
-        createdBy: transaction.createdBy,
-        memberId: transaction.memberId,
-        location: locationOfTransaction(transaction),
-      }}
-    />
+    <>
+      <TransactionEditorScreen
+        mode="edit"
+        onClose={onClose}
+        onDelete={handleDelete}
+        onSubmit={handleSubmit}
+        onSubmitWithSplits={handleSubmitWithSplits}
+        confirmSplitSubmit={confirmSplitSubmit}
+        restrictTypeOptions={
+          transaction.albumGroupId && albumGroupId ? GROUP_BILL_TYPES : restrictedTypes
+        }
+        hideSplitMode={isInstalmentPayment || isGroupPayment}
+        initialSplits={initialSplits}
+        groupBill={albumGroupId !== null}
+        albumCategories={albumCategories}
+        initialTransferFee={initialTransferFee}
+        openSplitBillOnMount={openSplitBillOnMount}
+        headerNotice={headerNotice}
+        albumNote={albumNote}
+        albumOption={transactionAlbum.option}
+        groupMembers={groupMembers}
+        instalmentOptions={instalmentOptions}
+        subtitleOverride={
+          isBalanceAdjustment
+            ? I18n.t('transactions.editor.subtitle_edit_balance_adjustment')
+            : undefined
+        }
+        initialValues={{
+          type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
+          // A bill a friend paid is edited whole; the expense is the user's share.
+          amount: String(
+            billPayer(transaction.splits)
+              ? friendPaidBillTotal(transaction.splits ?? [], transaction.amount)
+              : transaction.amount,
+          ),
+          date: dayKeyFromIsoLocal(transaction.date),
+          accountId: transaction.accountId,
+          fromAccountId: transaction.fromAccountId,
+          toAccountId: transaction.toAccountId,
+          toAmount: transaction.toAmount,
+          currency: transaction.currency,
+          reportingCurrency: transaction.reportingCurrency,
+          reportingAmount: transaction.reportingAmount,
+          fxRate: transaction.fxRate,
+          categoryId: initialCategoryId,
+          note: transaction.note ?? '',
+          details: transaction.details ?? '',
+          receiptUri: transaction.receiptUri ?? null,
+          sentiment: transaction.sentiment ?? 'neutral',
+          reimbursable: transaction.reimbursable,
+          reimbursedAt: transaction.reimbursedAt,
+          countsAsExpense: transaction.countsAsExpense,
+          createdBy: transaction.createdBy,
+          memberId: transaction.memberId,
+          location: locationOfTransaction(transaction),
+        }}
+      />
+      <TransactionAlbumSheet {...transactionAlbum.sheet} />
+    </>
   );
 }
 

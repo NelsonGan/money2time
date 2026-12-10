@@ -595,7 +595,14 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
     },
     [extendUnderBottomNav, reportBottomNavScroll, reportScrollOffset],
   );
-  const navScrollProps = { onScroll: handleScroll, scrollEventThrottle: 32 } as const;
+  // The throttle also paces the UI-thread offset (`scrollOffset`): iOS sends
+  // scroll events every frame only at 16 ms or less, so a header driven by it
+  // (the album page's cover and tabs) would move every other frame at 32 and
+  // judder against the rows, which move every frame.
+  const navScrollProps = {
+    onScroll: handleScroll,
+    scrollEventThrottle: scrollOffset ? 16 : 32,
+  } as const;
 
   // Promote a pending highlight to state once its row exists in the current
   // rows; the clear timer starts here, when the flash can actually be seen.

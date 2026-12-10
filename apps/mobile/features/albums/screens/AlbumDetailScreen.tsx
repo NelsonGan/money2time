@@ -23,12 +23,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import type {
-  AlertButton,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollViewInstance,
-} from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Extrapolation,
@@ -55,7 +50,6 @@ import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { useCloudSync } from '~/features/cloudSync/CloudSyncContext';
 import { CategoryBreakdownChart } from '~/features/insights/components';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
@@ -97,11 +91,11 @@ import {
 } from '../components/BreakdownMemberSheet';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
+import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
 import { albumBillSides, AlbumBillSidesContext } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
-import { albumSharingMessage } from '../lib/albumMessages';
 import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import { othersBillRows } from '../lib/othersBills';
 import {
@@ -109,7 +103,6 @@ import {
   listGroupExpenses,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
-import { letGoOfSharedAlbum } from '../services/letGoOfSharedAlbum';
 import { formatAlbumDateRange } from '../utils';
 
 type DetailTab = 'balances' | 'breakdown' | 'transactions';
@@ -169,7 +162,6 @@ export function AlbumDetailScreen({
     getCategoryById,
     getDisplayValueForTransaction,
     getTrueHourlyRateForDate,
-    deleteAlbum,
     archiveAlbum,
     updateAlbum,
     updateTransactionsBulk,
@@ -178,7 +170,6 @@ export function AlbumDetailScreen({
     addTransactionsToAlbum,
   } = useApp();
   const { transactions } = useTransactions();
-  const sync = useCloudSync();
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const me = useSelfPerson();
@@ -641,81 +632,10 @@ export function AlbumDetailScreen({
 
   const dateRange = formatAlbumDateRange(stats.startDate, stats.endDate);
 
-  // Deleting keeps the album's entries, back under their own categories.
-  // A shared album is let go first: a member leaves it, its owner ends it for
-  // everyone, and the others keep it. One the user is no longer in only goes
-  // from here.
-  const share = group.share;
-  const othersJoined = group.people.some((person) => !person.isSelf && person.joined);
-  // Leaving or ending can take a few seconds (the group's latest comes down
-  // first): the page says so and takes no second delete meanwhile.
-  const [deleting, setDeleting] = useState(false);
-  const deletingRef = useRef(false);
-  const deleteShared = useCallback(async () => {
-    if (!share || deletingRef.current) return;
-    deletingRef.current = true;
-    setDeleting(true);
-    try {
-      if (!(await letGoOfSharedAlbum(sync, { id: albumId, name: album?.name ?? '' }, share.role))) {
-        return;
-      }
-      // Let go, whatever a list read in flight saved again since.
-      if (deleteAlbum(albumId, { leftShare: true })) onDeleted();
-    } catch (error) {
-      Alert.alert(albumSharingMessage(error));
-    } finally {
-      deletingRef.current = false;
-      setDeleting(false);
-    }
-  }, [album?.name, albumId, deleteAlbum, onDeleted, share, sync]);
-
-  const handleDelete = useCallback(() => {
-    void triggerHaptic('warning');
-    const body = share
-      ? share.role === 'member'
-        ? I18n.t('albums.delete_body_member')
-        : othersJoined
-          ? I18n.t('albums.delete_body_owner')
-          : I18n.t('albums.groups.delete_body')
-      : album?.shareEndedAt
-        ? I18n.t('albums.delete_body_ended')
-        : I18n.t('albums.delete_body');
-    const buttons: AlertButton[] = [{ text: I18n.t('common.cancel'), style: 'cancel' }];
-    // Archived already (as an album the user is no longer in always is).
-    if (!album?.archivedAt) {
-      buttons.push({
-        text: I18n.t('albums.archive.action'),
-        onPress: () => archiveAlbum(albumId, true),
-      });
-    }
-    buttons.push({
-      text: I18n.t('common.delete'),
-      style: 'destructive',
-      onPress: () => {
-        if (share) {
-          void deleteShared();
-          return;
-        }
-        if (deleteAlbum(albumId)) onDeleted();
-      },
-    });
-    const isGroup = share !== null || !!album?.shareEndedAt;
-    Alert.alert(
-      I18n.t(isGroup ? 'albums.groups.delete_title' : 'albums.delete_title'),
-      body,
-      buttons,
-    );
-  }, [
-    album?.archivedAt,
-    album?.shareEndedAt,
-    albumId,
-    archiveAlbum,
-    deleteAlbum,
-    deleteShared,
-    onDeleted,
-    othersJoined,
-    share,
-  ]);
+  // An album is deleted from its Edit page, away from the selection's own
+  // delete (which only takes entries out). One no longer shared has no Edit
+  // page: it is deleted from here.
+  const { requestDelete: handleDelete, deleting } = useDeleteAlbum(albumId, onDeleted);
 
   const changeCover = useCallback(async () => {
     void triggerHaptic('selection');
@@ -1283,13 +1203,14 @@ export function AlbumDetailScreen({
                       <Plus size={19} color={themeColors.textMuted} />,
                     )
                   : null}
-                {/* The last header button: every album is deleted from here,
-                    with Archive offered beside Delete. */}
-                {splitIconButton(
-                  handleDelete,
-                  I18n.t('common.delete'),
-                  <Trash2 size={18} color={themeColors.error} />,
-                )}
+                {/* Deleted from its Edit page; one no longer shared has none. */}
+                {isFrozen
+                  ? splitIconButton(
+                      handleDelete,
+                      I18n.t('common.delete'),
+                      <Trash2 size={18} color={themeColors.error} />,
+                    )
+                  : null}
               </View>
             </View>
           </View>
@@ -1578,15 +1499,18 @@ export function AlbumDetailScreen({
                 )}
               />
             ) : null}
-            <HeroHeaderButton
-              onPress={handleDelete}
-              accessibilityLabel={I18n.t('common.delete')}
-              floatingStyle={floatingChromeStyle}
-              solidStyle={solidHeaderStyle}
-              renderIcon={(overPhoto) => (
-                <Trash2 size={18} color={overPhoto ? '#ffffff' : themeColors.error} />
-              )}
-            />
+            {/* Deleted from its Edit page; one no longer shared has none. */}
+            {isFrozen ? (
+              <HeroHeaderButton
+                onPress={handleDelete}
+                accessibilityLabel={I18n.t('common.delete')}
+                floatingStyle={floatingChromeStyle}
+                solidStyle={solidHeaderStyle}
+                renderIcon={(overPhoto) => (
+                  <Trash2 size={18} color={overPhoto ? '#ffffff' : themeColors.error} />
+                )}
+              />
+            ) : null}
           </View>
         </View>
 
@@ -1643,8 +1567,8 @@ const SolidHeaderBar = memo(function SolidHeaderBarImpl({
       className="absolute inset-x-0 top-0 border-b border-border/40 bg-background"
       style={[style, { height, paddingTop }]}
     >
-      {/* Beside Back: four controls on the right leave no room to centre it. */}
-      <View className="flex-1 justify-center pl-16 pr-[204px]">
+      {/* Beside Back: three controls on the right leave no room to centre it. */}
+      <View className="flex-1 justify-center pl-16 pr-[156px]">
         <Text variant="bodyStrong" numberOfLines={1}>
           {title}
         </Text>

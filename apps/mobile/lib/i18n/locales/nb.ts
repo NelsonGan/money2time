@@ -3260,6 +3260,7 @@ const nb = {
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.',
       remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
       shared_album: 'Gruppe',
+      in_group: 'Regningen hører til gruppen. Velg den på gruppens side for å ta den ut.',
       paid_total: '{{name}} betalte {{amount}}',
       you_paid_total: 'Du betalte {{amount}}',
       borrowed_tag: 'Du lånte',

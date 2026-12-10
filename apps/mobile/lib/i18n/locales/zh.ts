@@ -3127,6 +3127,7 @@ const zh = {
         '此账单在群组中且已有付款。删除后所有人那里都会移除。付款记录会保留，已付的金额需要退还。',
       remove_shared: '此账单在群组中。其他所有人那里都会移除。',
       shared_album: '群组',
+      in_group: '此账单属于它的群组。若要移出，请在群组页面中选择它。',
       paid_total: '{{name}} 付了 {{amount}}',
       you_paid_total: '你付了 {{amount}}',
       borrowed_tag: '你借入',

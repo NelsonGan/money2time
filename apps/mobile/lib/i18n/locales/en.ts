@@ -3244,6 +3244,7 @@ const en = {
         'This bill is in a group and has payments. Deleting it removes it for everyone. The payments stay, and anything already paid is owed back.',
       remove_shared: 'This bill is in a group. It will be removed for everyone else.',
       shared_album: 'Group',
+      in_group: "This bill belongs to its group. To take it out, select it on the group's page.",
       paid_total: '{{name}} paid {{amount}}',
       you_paid_total: 'You paid {{amount}}',
       borrowed_tag: 'You borrowed',

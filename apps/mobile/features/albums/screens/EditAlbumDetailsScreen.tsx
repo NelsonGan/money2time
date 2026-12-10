@@ -1,8 +1,9 @@
-import { ChevronRight, Lock, Pencil } from 'lucide-react-native';
+import { ChevronRight, Lock, Pencil, Trash2 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ImportingOverlay } from '~/components/feedback/ImportingOverlay';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { CategoryEmoji, FatButton, Input, SettingsHeader, Text } from '~/components/ui';
 import { CategoryIconField } from '~/components/ui/CategoryIconField';
@@ -17,6 +18,7 @@ import type { AlbumLocation } from '~/types';
 import { AlbumDateRangeFields } from '../components/AlbumDateRangeFields';
 import { AlbumLocationField } from '../components/AlbumLocationField';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
+import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { albumCategoryIconOf } from '../lib/albumCategories';
 import { albumIconAfterLocationChange } from '../lib/flagEmoji';
 
@@ -27,6 +29,8 @@ interface EditAlbumDetailsScreenProps {
   onOpenIconPicker: (session: CategoryIconPickerSession) => void;
   /** A shared album's categories, the same for everyone in it. */
   onOpenCategories: (albumId: string) => void;
+  /** The album is gone: back past its page too. */
+  onDeleted: () => void;
 }
 
 export function EditAlbumDetailsScreen({
@@ -35,6 +39,7 @@ export function EditAlbumDetailsScreen({
   onEditTransactions,
   onOpenIconPicker,
   onOpenCategories,
+  onDeleted,
 }: EditAlbumDetailsScreenProps) {
   const { albums, updateAlbum, setAlbumLocation } = useApp();
   const { isPro, requirePro } = useProGate();
@@ -43,6 +48,9 @@ export function EditAlbumDetailsScreen({
   const groupCategories = useAlbumCategories(shared ? albumId : null);
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
+  // Deleted here, not from the album's page, where it sat beside the
+  // selection's delete (which only takes entries out) and went too easily.
+  const { requestDelete, deleting } = useDeleteAlbum(albumId, onDeleted);
 
   const album = albums.find((a) => a.id === albumId);
   const [name, setName] = useState(album?.name ?? '');
@@ -107,6 +115,18 @@ export function EditAlbumDetailsScreen({
           className="px-5 pt-5 pb-3"
           title={I18n.t('albums.edit_details_title')}
           onBack={onClose}
+          rightAccessory={
+            <Pressable
+              onPress={requestDelete}
+              hitSlop={8}
+              testID="album-delete"
+              className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.delete')}
+            >
+              <Trash2 size={18} color={themeColors.coral} />
+            </Pressable>
+          }
         />
 
         <ScrollView
@@ -213,6 +233,11 @@ export function EditAlbumDetailsScreen({
           />
         </View>
       </TabletContentContainer>
+      <ImportingOverlay
+        visible={deleting}
+        title={I18n.t('albums.groups.deleting')}
+        mascot="thinking"
+      />
     </View>
   );
 }

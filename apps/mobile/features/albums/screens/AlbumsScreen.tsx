@@ -31,7 +31,13 @@ import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
-import { consumePendingAlbumsTab, subscribeAlbumsTabRequest } from '~/services/albumsNavigation';
+import {
+  consumePendingAlbumsTab,
+  loadRememberedAlbumsTab,
+  rememberAlbumsTab,
+  rememberedAlbumsTab,
+  subscribeAlbumsTabRequest,
+} from '~/services/albumsNavigation';
 import { triggerHaptic } from '~/services/haptics';
 import type { Album } from '~/types';
 import { cn } from '~/utils';
@@ -87,8 +93,24 @@ export function AlbumsScreen({
     [groupsShown],
   );
 
-  // A request from elsewhere (What's New's Open Groups) picks the first tab.
-  const [tabChoice, setTab] = useState<AlbumsTab>(() => consumePendingAlbumsTab() ?? 'albums');
+  // A request from elsewhere (What's New's Open Groups) picks the first tab,
+  // else the list the page was last left on.
+  const [tabChoice, setTabChoice] = useState<AlbumsTab>(
+    () => consumePendingAlbumsTab() ?? rememberedAlbumsTab() ?? 'albums',
+  );
+  // Whether a tab was picked here (tapped, swiped to, or asked for).
+  const tabPickedRef = useRef(false);
+  const setTab = useCallback((value: AlbumsTab) => {
+    tabPickedRef.current = true;
+    setTabChoice(value);
+  }, []);
+  // Albums or Groups, kept for the next time the page opens (not Map). The
+  // opening default is no choice while the remembered list is still being read.
+  useEffect(() => {
+    if (tabChoice === 'map') return;
+    if (!tabPickedRef.current && tabChoice === 'albums' && rememberedAlbumsTab() === null) return;
+    rememberAlbumsTab(tabChoice);
+  }, [tabChoice]);
   // A tab that went away (the ledger changed) falls back to Albums.
   const tab = tabs.includes(tabChoice) ? tabChoice : 'albums';
   const tabIndex = tabs.indexOf(tab);
@@ -188,7 +210,7 @@ export function AlbumsScreen({
       scrollingToRef.current = index;
       pagerRef.current?.scrollTo({ x: index * pageWidth, animated: true });
     },
-    [pageWidth, resetMinimize, tab, tabs],
+    [pageWidth, resetMinimize, setTab, tab, tabs],
   );
 
   // Asked to show a list while mounted (What's New's Open Groups, the Settings
@@ -207,6 +229,18 @@ export function AlbumsScreen({
     setJump({ index });
   };
   useEffect(() => subscribeAlbumsTabRequest((value) => showTabRef.current(value)), []);
+  // Opened before the remembered list was read (it is read as the app
+  // starts, so rarely): it moves there once read, unless a tab was picked.
+  useEffect(() => {
+    if (rememberedAlbumsTab() !== null || tabPickedRef.current) return;
+    let cancelled = false;
+    void loadRememberedAlbumsTab().then((value) => {
+      if (!cancelled && value === 'groups' && !tabPickedRef.current) showTabRef.current(value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   useEffect(() => {
     if (!jump) return;
     // Like a tapped tab: scroll-end events wait until it lands.
@@ -229,7 +263,7 @@ export function AlbumsScreen({
       resetMinimize();
       setTab(value);
     },
-    [pageWidth, resetMinimize, tab, tabs],
+    [pageWidth, resetMinimize, setTab, tab, tabs],
   );
 
   // Keep the pager on the active tab when the page width or the tabs change

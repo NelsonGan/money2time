@@ -2774,6 +2774,11 @@ function EditAlbumDetailsRouteScreen({
       }}
       onEditTransactions={(albumId) => navigation.navigate('EditAlbumTransactions', { albumId })}
       onOpenCategories={(albumId) => navigation.navigate('AlbumCategories', { albumId })}
+      onDeleted={() => {
+        // Back past the album's page too: it has nothing left to show.
+        const { routes } = navigation.getState();
+        navigation.pop(routes[routes.length - 2]?.name === 'AlbumDetail' ? 2 : 1);
+      }}
     />
   );
 }
