@@ -1,6 +1,11 @@
 import type { CustomerInfo } from 'react-native-purchases';
 
 jest.mock('expo-constants', () => ({ executionEnvironment: 'standalone' }));
+jest.mock('expo-application', () => ({
+  nativeApplicationVersion: '1.9.9',
+  nativeBuildVersion: '199',
+  applicationId: 'com.money2time.app',
+}));
 const mockStorage = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -1566,6 +1571,7 @@ describe('the offering RevenueCat serves this customer', () => {
     const { sdk, service } = setup('ios');
     sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
     sdk.getOfferings.mockResolvedValue(backupOfferings);
+    jest.requireMock('react-native').Platform.Version = '26.1';
     const lookups = serveOffering('pro_v2');
 
     const offering = await service.fetchRevenueCatOfferings();
@@ -1576,7 +1582,83 @@ describe('the offering RevenueCat serves this customer', () => {
       'https://api.revenuecat.com/v1/subscribers/m2t_second_device/offerings',
     ]);
     const [, request] = mockAttributeUpload.mock.calls.find(([url]) => url === lookups[0])!;
-    expect(request.headers).toEqual({ Authorization: 'Bearer appl_unit_test' });
+    // The headers the SDK sends, so targeting by platform or app version agrees.
+    expect(request.headers).toEqual({
+      Authorization: 'Bearer appl_unit_test',
+      'X-Platform': 'iOS',
+      'X-Platform-Flavor': 'react-native',
+      'X-Platform-Version': '26.1',
+      'X-Client-Version': '1.9.9',
+      'X-Client-Build-Version': '199',
+      'X-Client-Bundle-ID': 'com.money2time.app',
+    });
+  });
+
+  it('does not hold the paywall for a slow answer, and uses it on the next load', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    let answer!: () => void;
+    mockAttributeUpload.mockImplementation((url: string) =>
+      url.endsWith('/offerings')
+        ? new Promise((resolve) => {
+            answer = () =>
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => ({ current_offering_id: 'pro_v2' }),
+              });
+          })
+        : Promise.resolve({ ok: true, status: 200 }),
+    );
+    jest.useFakeTimers();
+    try {
+      const load = service.fetchRevenueCatOfferings();
+      await jest.advanceTimersByTimeAsync(2_000);
+      expect((await load)?.identifier).toBe('pro');
+      answer();
+      await jest.advanceTimersByTimeAsync(0);
+    } finally {
+      jest.useRealTimers();
+    }
+
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+  });
+
+  it('forgets a remembered variant no answer has confirmed for 14 days', async () => {
+    let { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    const now = Date.now();
+    const clock = jest.spyOn(Date, 'now');
+    try {
+      ({ sdk, service } = setup('ios'));
+      sdk.getOfferings.mockResolvedValue(backupOfferings);
+      serveOffering('fail');
+      clock.mockReturnValue(now + 13 * 24 * 60 * 60 * 1000);
+      expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+      clock.mockReturnValue(now + 15 * 24 * 60 * 60 * 1000);
+      expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('forgets the variant when RevenueCat names no offering', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    serveOffering(null);
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
   });
 
   it('remembers the variant for a later launch that cannot reach RevenueCat', async () => {
@@ -1627,8 +1709,6 @@ describe('the offering RevenueCat serves this customer', () => {
     ({ sdk, service } = setup('ios'));
     sdk.getOfferings.mockResolvedValue(backupOfferings);
     serveOffering('pro');
-    // The remembered variant shows until the fresh answer lands, then the next load follows it.
-    await service.fetchRevenueCatOfferings();
     expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
   });
 

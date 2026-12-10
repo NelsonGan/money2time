@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import Purchases, {
@@ -111,7 +112,27 @@ const SERVED_OFFERING_KEY = '@m2t/revenuecat_served_offering/v1';
 const SERVED_OFFERING_TIMEOUT_MS = 10_000;
 /** A first launch's own SDK requests can still be creating the customer. */
 const SERVED_OFFERING_IN_FLIGHT_RETRY_MS = 1_500;
-let rememberedServedOffering: { appUserId: string; identifier: string } | null = null;
+/**
+ * How long the paywall waits for the answer once the SDK has answered. A
+ * slower answer keeps going and is remembered for the next load.
+ */
+const SERVED_OFFERING_GRACE_MS = 2_000;
+/**
+ * A remembered answer no fresh one has confirmed for this long is dropped, so
+ * a customer whose lookups keep failing goes back to the SDK's choice.
+ */
+const SERVED_OFFERING_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+/** The last answer for one customer; `identifier: null` means RevenueCat named none. */
+let rememberedServedOffering: {
+  appUserId: string;
+  identifier: string | null;
+  savedAt: number;
+} | null = null;
+/** One lookup at a time per customer, so an older answer never lands after a newer one. */
+let servedOfferingLookup: {
+  appUserId: string;
+  promise: Promise<string | null | undefined>;
+} | null = null;
 let analyticsIdentityPromise: Promise<void> | null = null;
 let postHogAttributeUserId: string | null = null;
 let firebaseAttributeSignature: string | null = null;
@@ -791,21 +812,33 @@ async function getIosIntroEligibility(packages: PurchasesPackage[]) {
 /**
  * `current_offering_id` from RevenueCat's main API for this customer: the
  * identifier, `null` when RevenueCat names none, or `undefined` when the
- * answer could not be read (offline, slow, refused).
+ * answer could not be read (offline, slow, refused). Sends the identifying
+ * headers the SDK sends, so targeting by platform or app version answers the
+ * same way (country comes from the IP address, as for the SDK).
  */
 async function fetchServedOfferingIdentifier(
   appUserId: string,
 ): Promise<string | null | undefined> {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${getRevenueCatApiKey()!}`,
+    'X-Platform': Platform.OS === 'ios' ? 'iOS' : 'android',
+    'X-Platform-Flavor': 'react-native',
+    'X-Platform-Version': String(Platform.Version ?? ''),
+  };
+  if (Application.nativeApplicationVersion) {
+    headers['X-Client-Version'] = Application.nativeApplicationVersion;
+  }
+  if (Application.nativeBuildVersion) {
+    headers['X-Client-Build-Version'] = Application.nativeBuildVersion;
+  }
+  if (Application.applicationId) headers['X-Client-Bundle-ID'] = Application.applicationId;
   const request = async (): Promise<Response | undefined> => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), SERVED_OFFERING_TIMEOUT_MS);
     try {
       return await fetch(
         `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}/offerings`,
-        {
-          headers: { Authorization: `Bearer ${getRevenueCatApiKey()!}` },
-          signal: controller.signal,
-        },
+        { headers, signal: controller.signal },
       );
     } catch {
       return undefined;
@@ -828,16 +861,32 @@ async function fetchServedOfferingIdentifier(
   }
 }
 
+const isFreshlyConfirmed = (savedAt: number) => Date.now() - savedAt < SERVED_OFFERING_MAX_AGE_MS;
+
+/** The remembered answer for this customer, unless it is too old to trust. */
 async function readRememberedServedOffering(appUserId: string): Promise<string | null> {
-  if (rememberedServedOffering?.appUserId === appUserId) return rememberedServedOffering.identifier;
+  if (rememberedServedOffering?.appUserId === appUserId) {
+    return isFreshlyConfirmed(rememberedServedOffering.savedAt)
+      ? rememberedServedOffering.identifier
+      : null;
+  }
   try {
     const saved = JSON.parse((await AsyncStorage.getItem(SERVED_OFFERING_KEY)) ?? 'null') as {
       appUserId?: unknown;
       identifier?: unknown;
+      savedAt?: unknown;
     } | null;
-    if (saved?.appUserId === appUserId && typeof saved.identifier === 'string') {
-      rememberedServedOffering = { appUserId, identifier: saved.identifier };
-      return saved.identifier;
+    if (
+      saved?.appUserId === appUserId &&
+      typeof saved.identifier === 'string' &&
+      typeof saved.savedAt === 'number'
+    ) {
+      rememberedServedOffering = {
+        appUserId,
+        identifier: saved.identifier,
+        savedAt: saved.savedAt,
+      };
+      return isFreshlyConfirmed(saved.savedAt) ? saved.identifier : null;
     }
   } catch {
     // An unreadable record is the same as none.
@@ -846,40 +895,52 @@ async function readRememberedServedOffering(appUserId: string): Promise<string |
 }
 
 async function rememberServedOffering(appUserId: string, identifier: string | null) {
-  if (
-    rememberedServedOffering?.appUserId === appUserId &&
-    rememberedServedOffering.identifier === identifier
-  ) {
-    return;
-  }
-  rememberedServedOffering = identifier === null ? null : { appUserId, identifier };
+  // Kept in memory first (a `null` too), so a failed write below cannot bring
+  // back an older saved answer during this launch.
+  rememberedServedOffering = { appUserId, identifier, savedAt: Date.now() };
   try {
     if (identifier === null) await AsyncStorage.removeItem(SERVED_OFFERING_KEY);
-    else await AsyncStorage.setItem(SERVED_OFFERING_KEY, JSON.stringify({ appUserId, identifier }));
+    else {
+      await AsyncStorage.setItem(
+        SERVED_OFFERING_KEY,
+        JSON.stringify({ appUserId, identifier, savedAt: rememberedServedOffering.savedAt }),
+      );
+    }
   } catch {
-    // Kept in memory for this launch; the next load tries to save it again.
+    // Kept in memory for this launch; the next answer tries to save it again.
   }
 }
 
-/**
- * Starts reading the customer's served offering. `settled` is the fresh
- * answer once it has arrived (kept for later launches), `wait` waits for it.
- */
-function startServedOfferingLookup(appUserId: string) {
-  const lookup = {
-    settled: undefined as string | null | undefined,
-    done: false,
-    wait: Promise.resolve<string | null | undefined>(undefined),
-  };
-  lookup.wait = fetchServedOfferingIdentifier(appUserId).then(async (identifier) => {
-    lookup.settled = identifier;
-    lookup.done = true;
-    if (identifier !== undefined && appUserId === activeRevenueCatAppUserId) {
-      await rememberServedOffering(appUserId, identifier);
-    }
-    return identifier;
-  });
-  return lookup;
+/** The customer's served offering, read once at a time and remembered. */
+function lookUpServedOffering(appUserId: string): Promise<string | null | undefined> {
+  if (servedOfferingLookup?.appUserId === appUserId) return servedOfferingLookup.promise;
+  const promise = fetchServedOfferingIdentifier(appUserId)
+    .then(async (identifier) => {
+      if (identifier !== undefined && appUserId === activeRevenueCatAppUserId) {
+        await rememberServedOffering(appUserId, identifier);
+      }
+      return identifier;
+    })
+    .finally(() => {
+      if (servedOfferingLookup?.promise === promise) servedOfferingLookup = null;
+    });
+  servedOfferingLookup = { appUserId, promise };
+  return promise;
+}
+
+/** `promise`'s value if it settles within `ms`, else `undefined`. */
+async function withinGrace<T>(promise: Promise<T>, ms: number): Promise<T | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
@@ -912,17 +973,16 @@ export async function fetchRevenueCatOfferings(): Promise<RevenueCatOffering | n
     // The customer these offerings (and their experiment variant) belong to.
     const appUserId = activeRevenueCatAppUserId;
     const lookup =
-      appUserId && !environment.offeringIdentifier ? startServedOfferingLookup(appUserId) : null;
+      appUserId && !environment.offeringIdentifier ? lookUpServedOffering(appUserId) : null;
     const offerings = await Purchases.getOfferings();
 
-    // The fresh answer when it has arrived by now; else the one remembered from
-    // an earlier load; else wait for it (bounded by its timeout).
+    // The fresh answer if it is in by now or soon after; else the one
+    // remembered from an earlier load; else the SDK's own choice.
     let servedIdentifier: string | null = null;
     if (lookup && appUserId) {
+      const fresh = await withinGrace(lookup, SERVED_OFFERING_GRACE_MS);
       servedIdentifier =
-        lookup.done && lookup.settled !== undefined
-          ? lookup.settled
-          : ((await readRememberedServedOffering(appUserId)) ?? (await lookup.wait) ?? null);
+        fresh !== undefined ? fresh : await readRememberedServedOffering(appUserId);
     }
     const offering = pickOffering(offerings, environment.offeringIdentifier, servedIdentifier);
 
