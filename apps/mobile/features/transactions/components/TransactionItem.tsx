@@ -422,8 +422,8 @@ const TransactionItemBody = memo(
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
-    // A shared album's bill: the user's share in the main figure's usual
-    // colour, and under it what is still owed on the bill, green when it is
+    // A shared album's bill: the user's share in the plain text colour (it
+    // is a part of a bill, not a whole expense), and under it what is still owed on the bill, green when it is
     // owed to them, red when they owe it, grey once it is paid back.
     const billTone = billSide
       ? billSide.open === null || billSide.open === 0
@@ -450,7 +450,7 @@ const TransactionItemBody = memo(
     // money mode shows the native amount with its own currency symbol.
     // A shared album's bill shows the user's share of it (`billSide`) in the
     // main currency, by the entry's frozen rate, so the shares of a trip in
-    // several currencies read in one, as the summary above them adds them.
+    // several currencies read in one, as the day subtotals add them.
     const toMain =
       transaction.amount !== 0
         ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
@@ -477,7 +477,7 @@ const TransactionItemBody = memo(
     });
     // What is still owed on a shared bill: money, whatever the display mode.
     const billLine = billSide
-      ? billSide.kind === 'none'
+      ? billSide.kind === 'none' && billSide.open === null
         ? I18n.t('albums.bill.not_involved_tag')
         : openLine(billSide, (amount) =>
             formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency)),
@@ -840,7 +840,7 @@ function TransactionItemView({
   // it keeps the plain card; a bill the user is not on steps back.
   const billSide = useAlbumBillSide(transaction.id);
   const hasUnpaidSplits = unpaidSplitsCount > 0 && !billSide;
-  const notInvolved = billSide?.kind === 'none';
+  const notInvolved = billSide?.kind === 'none' && billSide.open === null;
   // Made by a recurring rule: a soft lavender card, unless the row carries a
   // stronger state (friends owe, a payback). Off while selecting, where it
   // could pass for a selected row on a lavender-like theme colour.

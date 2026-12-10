@@ -71,10 +71,19 @@ export function openByBill(
   return new Map([...net].map(([id, amount]) => [id, amount / 100]));
 }
 
+/**
+ * Whether an entry is one a payment on a group bill made (the part of a share
+ * sent to its payer, or money received; see `linkedIdFor` in albumGroupSync):
+ * money moving, not anyone's share of a bill.
+ */
+export function isBillPaymentEntry(transactionId: string): boolean {
+  return /^[^:]+:[tx]:[^:]+$/.test(transactionId);
+}
+
 /** The words under a row's share: what is still owed on the bill. */
 export function openLine(side: AlbumBillSide, amountText: (amount: number) => string): string {
   if (side.open === null) return '';
-  if (side.open > 0) return I18n.t('albums.bill.owed_line', { amount: amountText(side.open) });
+  if (side.open > 0) return I18n.t('albums.bill.lent_line', { amount: amountText(side.open) });
   if (side.open < 0) return I18n.t('albums.bill.owe_line', { amount: amountText(-side.open) });
   return I18n.t('albums.bill.settled_line');
 }
@@ -98,6 +107,9 @@ export function albumBillSides(
       const effect = billEffect(bill, selfId);
       const own = ownSide(bill, selfId);
       const split = effect.kind === 'lent' || effect.kind === 'borrowed';
+      // A bill the user is no longer in (or paid alone) can still have money
+      // on it: a payment made before its shares were edited is owed back.
+      const owed = open.get(bill.id) ?? 0;
       side = {
         paid:
           bill.paidBy === selfId
@@ -108,7 +120,7 @@ export function albumBillSides(
               }),
         kind: effect.kind,
         share: own.kind === 'none' ? null : own.selfShare,
-        open: split ? (open.get(bill.id) ?? 0) : null,
+        open: split || owed !== 0 ? owed : null,
         people: new Set(bill.shares.filter((s) => s.amount > 0).map((s) => s.memberId)).size,
       };
     }

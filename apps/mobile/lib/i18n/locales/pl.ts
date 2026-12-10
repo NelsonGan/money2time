@@ -3278,12 +3278,10 @@ const pl = {
       paid_total: 'Zapłacił(a) {{name}}: {{amount}}',
       you_paid_total: 'Zapłacono przez Ciebie: {{amount}}',
       not_involved_tag: 'Nie dotyczy',
-      owed_line: 'Do odebrania {{amount}}',
+      lent_line: 'Do odebrania {{amount}}',
       owe_line: 'Do oddania {{amount}}',
       settled_line: 'Rozliczone',
-      all_settled: 'Wszystko rozliczone',
       people_count: 'Podzielone na {{count}} os.',
-      spent: 'Wydatki: {{amount}}',
       day_share: 'Twoja część',
       edit_paid_title: 'Ten rachunek ma płatności',
       edit_paid_message:

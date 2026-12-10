@@ -30,7 +30,7 @@ import {
 } from '~/components/ui';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
-import { ActiveAlbumCard } from '~/features/albums/components/GroupSummary';
+import { ActiveAlbumCard } from '~/features/albums/components/ActiveAlbumCard';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { monthKeyLabel } from '~/features/budget/lib/format';

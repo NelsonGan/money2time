@@ -88,12 +88,16 @@ import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
 } from '../components/BreakdownMemberSheet';
-import { GroupSummaryHeader } from '../components/GroupSummary';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
-import { albumBillSides, AlbumBillSidesContext, openByBill } from '../lib/albumBillSides';
+import {
+  albumBillSides,
+  AlbumBillSidesContext,
+  isBillPaymentEntry,
+  openByBill,
+} from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
 import { openShares } from '../lib/groupDebts';
@@ -862,21 +866,18 @@ export function AlbumDetailScreen({
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
 
-  // A shared album opens on what the user spent in it and is owed or owes;
-  // each day then adds up the user's share of its bills.
-  const openBalances = useCallback(() => selectTab('balances'), [selectTab]);
-  const summaryHeader = useMemo(
-    () =>
-      billSides ? <GroupSummaryHeader albumId={albumId} onOpenBalances={openBalances} /> : null,
-    [albumId, billSides, openBalances],
-  );
+  // In a shared album each day adds up the user's share of its bills: the
+  // share its row shows, from the group's bill; a payment on a bill is
+  // already in its share, and an entry that is no group bill counts by its
+  // own splits.
   const ownShareOf = useCallback(
-    (t: TransactionWithRelations) =>
-      billSides?.(t.id)?.kind === 'none'
-        ? 0
-        : t.amount > 0
-          ? memberShare(t, { kind: 'self' }) / t.amount
-          : 1,
+    (t: TransactionWithRelations) => {
+      if (isBillPaymentEntry(t.id)) return 0;
+      if (t.amount === 0) return 1;
+      const side = billSides?.(t.id);
+      if (side) return side.share === null ? 0 : side.share / t.amount;
+      return memberShare(t, { kind: 'self' }) / t.amount;
+    },
     [billSides],
   );
 
@@ -1087,7 +1088,6 @@ export function AlbumDetailScreen({
     <AlbumBillSidesContext.Provider value={billSides}>
       <ActivityTransactionList
         transactions={listedTransactions}
-        listHeaderComponent={summaryHeader}
         subtotalShareOf={billSides ? ownShareOf : undefined}
         subtotalLabel={billSides ? I18n.t('albums.bill.day_share') : undefined}
         displaySettings={settings}

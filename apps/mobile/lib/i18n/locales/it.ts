@@ -3281,12 +3281,10 @@ const it = {
       paid_total: '{{name}} ha pagato {{amount}}',
       you_paid_total: 'Hai pagato {{amount}}',
       not_involved_tag: 'Non coinvolto',
-      owed_line: 'Ti devono {{amount}}',
+      lent_line: 'Prestato {{amount}}',
       owe_line: 'Devi {{amount}}',
       settled_line: 'Saldato',
-      all_settled: 'Tutto saldato',
       people_count: 'Diviso tra {{count}} persone',
-      spent: 'Hai speso {{amount}}',
       day_share: 'La tua quota',
       edit_paid_title: 'Questo conto ha dei pagamenti',
       edit_paid_message:

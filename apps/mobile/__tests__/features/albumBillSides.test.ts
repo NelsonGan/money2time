@@ -1,6 +1,10 @@
-import { albumBillSides, openByBill, openLine } from '~/features/albums/lib/albumBillSides';
+import {
+  albumBillSides,
+  isBillPaymentEntry,
+  openByBill,
+  openLine,
+} from '~/features/albums/lib/albumBillSides';
 import { openShares } from '~/features/albums/lib/groupDebts';
-import { groupNet } from '~/features/albums/lib/groupNet';
 import type { AlbumExpense, AlbumMember, AlbumSettlement } from '~/types';
 
 const T = '2026-12-09T00:00:00.000Z';
@@ -89,6 +93,19 @@ describe('albumBillSides', () => {
     expect(sideOf('drinks')?.open).toBe(60);
   });
 
+  it('still shows money owed on a bill the user was taken off after paying', () => {
+    // The user paid Chun Fei 30 for lunch, then was taken off the bill.
+    const edited = bills.map((b) =>
+      b.id === 'lunch' ? bill('lunch', 90, 'cf', { cf: 45, mh: 45 }) : b,
+    );
+    const open = openByBill(openShares(edited, [payment('lunch', 'me', 'cf', 30)]), edited, 'me');
+    expect(albumBillSides(edited, members, 'me', open)('lunch')).toMatchObject({
+      kind: 'none',
+      share: null,
+      open: 30,
+    });
+  });
+
   it('leaves a payment in another currency to the Balances', () => {
     const open = openByBill(
       openShares(bills, [payment('lunch', 'me', 'cf', 100000, 'VND')]),
@@ -102,51 +119,16 @@ describe('albumBillSides', () => {
     const sideOf = albumBillSides(bills, members, 'me', new Map([['drinks', 120]]));
     const text = (amount: number) => `RM${amount}`;
     // The test I18n gives back the key.
-    expect(openLine(sideOf('drinks')!, text)).toBe('albums.bill.owed_line');
+    expect(openLine(sideOf('drinks')!, text)).toBe('albums.bill.lent_line');
     expect(openLine({ ...sideOf('drinks')!, open: -5 }, text)).toBe('albums.bill.owe_line');
     expect(openLine({ ...sideOf('drinks')!, open: 0 }, text)).toBe('albums.bill.settled_line');
     expect(openLine(sideOf('mine')!, text)).toBe('');
   });
-});
 
-describe('groupNet', () => {
-  const rates = { base: 'MYR', rates: { MYR: 1, VND: 6000 }, asOfDate: null };
-
-  it('keeps a net in one currency as it is', () => {
-    expect(groupNet([{ currency: 'VND', amount: -60000 }], 'MYR', rates)).toEqual({
-      amount: -60000,
-      currency: 'VND',
-      approx: false,
-    });
-  });
-
-  it('adds several currencies in the main one, marked approximate', () => {
-    expect(
-      groupNet(
-        [
-          { currency: 'MYR', amount: 137.7 },
-          { currency: 'VND', amount: -60000 },
-        ],
-        'MYR',
-        rates,
-      ),
-    ).toEqual({ amount: 127.7, currency: 'MYR', approx: true });
-  });
-
-  it('never adds a currency it has no rate for', () => {
-    expect(
-      groupNet(
-        [
-          { currency: 'MYR', amount: 10 },
-          { currency: 'XYZ', amount: 999 },
-        ],
-        'MYR',
-        rates,
-      ).amount,
-    ).toBe(10);
-  });
-
-  it('is even with nothing owed', () => {
-    expect(groupNet([], 'MYR', rates)).toEqual({ amount: 0, currency: 'MYR', approx: false });
+  it('tells a payment entry from a bill', () => {
+    expect(isBillPaymentEntry('b4:x:e333c45c')).toBe(true);
+    expect(isBillPaymentEntry('b4:t:e333c45c')).toBe(true);
+    expect(isBillPaymentEntry('b4')).toBe(false);
+    expect(isBillPaymentEntry('3f1c2a9e-0b7d-4c1e-9a4b-2d6f8e1c0a55')).toBe(false);
   });
 });
