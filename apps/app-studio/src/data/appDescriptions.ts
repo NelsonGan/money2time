@@ -26,9 +26,7 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added Assistant to answer questions about your money
-- Added friend groups for splitting bills
-- Added insights for each person on shared ledgers
+    whatsNew: `- Added friend groups for splitting bills
 - Fixed duplicate payments from bank notifications
 - Fixed transactions moving to another day abroad
 
@@ -49,9 +47,7 @@ If you would know the value of money, go and try to borrow some.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增解答财务问题的助手
-- 新增分账用的好友群组
-- 新增共享账本按成员查看洞察
+    whatsNew: `- 新增分账用的好友群组
 - 修复了银行通知导致的重复记账
 - 修复了在国外时交易日期变动的问题
 
@@ -72,9 +68,7 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Assistent für Fragen zu deinen Finanzen hinzugefügt
-- Freundesgruppen zum Aufteilen von Rechnungen hinzugefügt
-- Einblicke pro Person in geteilten Haushaltsbüchern hinzugefügt
+    whatsNew: `- Freundesgruppen zum Aufteilen von Rechnungen hinzugefügt
 - Doppelte Zahlungen durch Bankbenachrichtigungen behoben
 - Verschobene Transaktionsdaten im Ausland behoben
 
@@ -95,9 +89,7 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout de l’assistant qui répond à vos questions sur votre argent
-- Ajout des groupes d’amis pour partager les additions
-- Ajout des analyses par personne dans les registres partagés
+    whatsNew: `- Ajout des groupes d’amis pour partager les additions
 - Correction des paiements en double venant des notifications bancaires
 - Correction des transactions qui changeaient de jour à l’étranger
 
@@ -118,9 +110,7 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió el asistente que responde preguntas sobre tu dinero
-- Se añadieron grupos de amigos para dividir cuentas
-- Se añadió el análisis por persona en libros compartidos
+    whatsNew: `- Se añadieron grupos de amigos para dividir cuentas
 - Se corrigieron los pagos duplicados por notificaciones del banco
 - Se corrigió el cambio de día de las transacciones en el extranjero
 
@@ -141,9 +131,7 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionado o assistente que responde perguntas sobre o seu dinheiro
-- Adicionados grupos de amigos para dividir contas
-- Adicionadas análises por pessoa em livros compartilhados
+    whatsNew: `- Adicionados grupos de amigos para dividir contas
 - Corrigidos pagamentos duplicados vindos de notificações do banco
 - Corrigidas transações que mudavam de dia no exterior
 
@@ -164,9 +152,7 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunto l’assistente che risponde alle domande sui tuoi soldi
-- Aggiunti i gruppi di amici per dividere i conti
-- Aggiunte le analisi per persona nei registri condivisi
+    whatsNew: `- Aggiunti i gruppi di amici per dividere i conti
 - Risolti i pagamenti doppi dalle notifiche della banca
 - Risolto il cambio di giorno delle transazioni all’estero
 
@@ -187,9 +173,7 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Assistent voor vragen over je geld toegevoegd
-- Vriendengroepen voor het delen van rekeningen toegevoegd
-- Inzichten per persoon in gedeelde administraties toegevoegd
+    whatsNew: `- Vriendengroepen voor het delen van rekeningen toegevoegd
 - Dubbele betalingen door bankmeldingen verholpen
 - Transacties die in het buitenland van dag wisselden verholpen
 
@@ -210,9 +194,7 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлен ассистент для вопросов о ваших деньгах
-- Добавлены группы друзей для разделения счетов
-- Добавлена аналитика по каждому участнику общих книг
+    whatsNew: `- Добавлены группы друзей для разделения счетов
 - Исправлены двойные платежи из банковских уведомлений
 - Исправлен сдвиг дат операций за границей
 
@@ -233,9 +215,7 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- お金の質問に答えるアシスタントを追加しました
-- 割り勘用の友だちグループを追加しました
-- 共有帳簿でメンバーごとのインサイトを見られるようにしました
+    whatsNew: `- 割り勘用の友だちグループを追加しました
 - 銀行通知による支払いの二重記録を修正しました
 - 海外で取引の日付がずれる問題を修正しました
 
@@ -256,9 +236,7 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 돈에 관한 질문에 답하는 어시스턴트를 추가했습니다
-- 더치페이용 친구 그룹을 추가했습니다
-- 공유 장부에서 사람별 인사이트를 볼 수 있게 했습니다
+    whatsNew: `- 더치페이용 친구 그룹을 추가했습니다
 - 은행 알림으로 결제가 중복 기록되는 문제를 수정했습니다
 - 해외에서 거래 날짜가 바뀌는 문제를 수정했습니다
 
@@ -279,9 +257,7 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- आपके पैसों से जुड़े सवालों के जवाब देने वाला सहायक जोड़ा
-- बिल बाँटने के लिए दोस्तों के ग्रुप जोड़े
-- साझा बही में हर व्यक्ति की जानकारी देखने की सुविधा जोड़ी
+    whatsNew: `- बिल बाँटने के लिए दोस्तों के ग्रुप जोड़े
 - बैंक सूचनाओं से दोहराए गए भुगतान ठीक किए
 - विदेश में लेनदेन की तारीख बदलने की समस्या ठीक की
 
@@ -302,9 +278,7 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan Asisten untuk menjawab pertanyaan tentang uang Anda
-- Menambahkan grup teman untuk membagi tagihan
-- Menambahkan wawasan per orang di buku bersama
+    whatsNew: `- Menambahkan grup teman untuk membagi tagihan
 - Memperbaiki pembayaran ganda dari notifikasi bank
 - Memperbaiki tanggal transaksi yang bergeser di luar negeri
 
@@ -325,9 +299,7 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Paranla ilgili soruları yanıtlayan Asistan eklendi
-- Hesap bölüşmek için arkadaş grupları eklendi
-- Ortak defterlerde kişi bazında analizler eklendi
+    whatsNew: `- Hesap bölüşmek için arkadaş grupları eklendi
 - Banka bildirimlerinden gelen çift ödemeler giderildi
 - Yurt dışında işlem tarihlerinin kayması giderildi
 
@@ -348,9 +320,7 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm Trợ lý trả lời câu hỏi về tiền của bạn
-- Thêm nhóm bạn bè để chia hóa đơn
-- Thêm thống kê theo từng người trong sổ chung
+    whatsNew: `- Thêm nhóm bạn bè để chia hóa đơn
 - Sửa lỗi ghi trùng thanh toán từ thông báo ngân hàng
 - Sửa lỗi giao dịch bị đổi ngày khi ở nước ngoài
 
@@ -371,9 +341,7 @@ Muốn biết giá trị đồng tiền, hãy thử đi vay.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มผู้ช่วยที่ตอบคำถามเรื่องเงินของคุณ
-- เพิ่มกลุ่มเพื่อนสำหรับหารบิล
-- เพิ่มข้อมูลเชิงลึกรายคนในสมุดบัญชีที่แชร์
+    whatsNew: `- เพิ่มกลุ่มเพื่อนสำหรับหารบิล
 - แก้ปัญหาบันทึกรายการซ้ำจากการแจ้งเตือนธนาคาร
 - แก้ปัญหาวันที่ของรายการเลื่อนเมื่ออยู่ต่างประเทศ
 
@@ -394,9 +362,7 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano asystenta odpowiadającego na pytania o Twoje pieniądze
-- Dodano grupy znajomych do dzielenia rachunków
-- Dodano analizy dla każdej osoby we wspólnych księgach
+    whatsNew: `- Dodano grupy znajomych do dzielenia rachunków
 - Usunięto podwójne płatności z powiadomień banku
 - Usunięto przesuwanie dat transakcji za granicą
 
@@ -417,9 +383,7 @@ Chcesz poznać wartość pieniądza? Spróbuj go pożyczyć.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано асистента для запитань про ваші гроші
-- Додано групи друзів для поділу рахунків
-- Додано аналітику для кожної особи у спільних книгах
+    whatsNew: `- Додано групи друзів для поділу рахунків
 - Усунуто подвійні платежі з банківських сповіщень
 - Усунуто зсув дат операцій за кордоном
 
@@ -440,9 +404,7 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till Assistent som svarar på frågor om dina pengar
-- Lade till vängrupper för att dela notor
-- Lade till insikter per person i delade kassaböcker
+    whatsNew: `- Lade till vängrupper för att dela notor
 - Åtgärdade dubbla betalningar från bankaviseringar
 - Åtgärdade transaktioner som bytte dag utomlands
 
@@ -463,9 +425,7 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til Assistent som svarer på spørsmål om pengene dine
-- La til vennegrupper for å dele regninger
-- La til innsikt per person i delte regnskap
+    whatsNew: `- La til vennegrupper for å dele regninger
 - Fikset doble betalinger fra bankvarsler
 - Fikset transaksjoner som byttet dag i utlandet
 
@@ -486,9 +446,7 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede Assistent der svarer på spørgsmål om dine penge
-- Tilføjede vennegrupper til deling af regninger
-- Tilføjede indsigt pr. person i delte regnskaber
+    whatsNew: `- Tilføjede vennegrupper til deling af regninger
 - Rettede dobbelte betalinger fra bankbeskeder
 - Rettede transaktioner der skiftede dag i udlandet
 
@@ -509,9 +467,7 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah Pembantu untuk menjawab soalan tentang wang anda
-- Menambah kumpulan rakan untuk berkongsi bil
-- Menambah wawasan bagi setiap orang dalam lejar dikongsi
+    whatsNew: `- Menambah kumpulan rakan untuk berkongsi bil
 - Membaiki bayaran berganda daripada pemberitahuan bank
 - Membaiki tarikh transaksi yang berubah di luar negara
 
@@ -532,9 +488,7 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng Assistant na sumasagot sa mga tanong tungkol sa pera mo
-- Nagdagdag ng mga grupo ng kaibigan para sa hatian ng bill
-- Nagdagdag ng insights bawat tao sa mga shared ledger
+    whatsNew: `- Nagdagdag ng mga grupo ng kaibigan para sa hatian ng bill
 - Inayos ang dobleng bayad mula sa mga notification ng bangko
 - Inayos ang paglipat ng araw ng transaksyon sa ibang bansa
 
