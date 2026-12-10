@@ -1,6 +1,11 @@
 import type { CustomerInfo } from 'react-native-purchases';
 
 jest.mock('expo-constants', () => ({ executionEnvironment: 'standalone' }));
+jest.mock('expo-application', () => ({
+  nativeApplicationVersion: '1.9.9',
+  nativeBuildVersion: '199',
+  applicationId: 'com.money2time.app',
+}));
 const mockStorage = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -8,6 +13,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     getItem: jest.fn(async (key: string) => mockStorage.get(key) ?? null),
     setItem: jest.fn(async (key: string, value: string) => {
       mockStorage.set(key, value);
+    }),
+    removeItem: jest.fn(async (key: string) => {
+      mockStorage.delete(key);
     }),
   },
 }));
@@ -1513,5 +1521,245 @@ describe('RevenueCat paywall impressions', () => {
     sdk.trackCustomPaywallImpression.mockRejectedValueOnce(new TypeError('not a function'));
 
     await expect(track(service)).resolves.toBe(false);
+  });
+});
+
+describe('the offering RevenueCat serves this customer', () => {
+  // The SDK's `current` comes from a static backup host when RevenueCat's main
+  // API is slow; that host names the default offering for every customer.
+  function storeOffering(identifier: string, annualProduct: string, price: number) {
+    return {
+      identifier,
+      availablePackages: [
+        {
+          identifier: '$rc_annual',
+          packageType: 'ANNUAL',
+          product: {
+            identifier: annualProduct,
+            priceString: `RM${price}`,
+            pricePerMonthString: 'RM8.33',
+            price,
+            currencyCode: 'MYR',
+            subscriptionPeriod: 'P1Y',
+            introPrice: null,
+            defaultOption: null,
+          },
+        },
+      ],
+    };
+  }
+  const v1 = storeOffering('pro', 'm2t_pro_annual', 74.9);
+  const v2 = storeOffering('pro_v2', 'm2t_pro_annual_v2', 99.9);
+  /** The backup host's answer: `current` is the default offering. */
+  const backupOfferings = { current: v1, all: { pro: v1, pro_v2: v2 } };
+
+  /** Routes the served-offering lookup; attribute uploads still succeed. */
+  function serveOffering(...answers: (string | null | 'fail' | 429)[]) {
+    const lookups: string[] = [];
+    mockAttributeUpload.mockImplementation(async (url: string) => {
+      if (!url.endsWith('/offerings')) return { ok: true, status: 200 };
+      lookups.push(url);
+      const answer = answers.length > 1 ? answers.shift()! : answers[0];
+      if (answer === 'fail') throw new Error('timed out');
+      if (answer === 429) return { ok: false, status: 429, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({ current_offering_id: answer }) };
+    });
+    return lookups;
+  }
+
+  it("shows the customer's variant when the SDK only knows the default", async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    jest.requireMock('react-native').Platform.Version = '26.1';
+    const lookups = serveOffering('pro_v2');
+
+    const offering = await service.fetchRevenueCatOfferings();
+
+    expect(offering?.identifier).toBe('pro_v2');
+    expect(offering?.packages[0]?.price).toBe(99.9);
+    expect(lookups).toEqual([
+      'https://api.revenuecat.com/v1/subscribers/m2t_second_device/offerings',
+    ]);
+    const [, request] = mockAttributeUpload.mock.calls.find(([url]) => url === lookups[0])!;
+    // The headers the SDK sends, so targeting by platform or app version agrees.
+    expect(request.headers).toEqual({
+      Authorization: 'Bearer appl_unit_test',
+      'X-Platform': 'iOS',
+      'X-Platform-Flavor': 'react-native',
+      'X-Platform-Version': '26.1',
+      'X-Client-Version': '1.9.9',
+      'X-Client-Build-Version': '199',
+      'X-Client-Bundle-ID': 'com.money2time.app',
+    });
+  });
+
+  it('does not hold the paywall for a slow answer, and uses it on the next load', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    let answer!: () => void;
+    mockAttributeUpload.mockImplementation((url: string) =>
+      url.endsWith('/offerings')
+        ? new Promise((resolve) => {
+            answer = () =>
+              resolve({
+                ok: true,
+                status: 200,
+                json: async () => ({ current_offering_id: 'pro_v2' }),
+              });
+          })
+        : Promise.resolve({ ok: true, status: 200 }),
+    );
+    jest.useFakeTimers();
+    try {
+      const load = service.fetchRevenueCatOfferings();
+      await jest.advanceTimersByTimeAsync(2_000);
+      expect((await load)?.identifier).toBe('pro');
+      answer();
+      await jest.advanceTimersByTimeAsync(0);
+    } finally {
+      jest.useRealTimers();
+    }
+
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+  });
+
+  it('forgets a remembered variant no answer has confirmed for 14 days', async () => {
+    let { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    const now = Date.now();
+    const clock = jest.spyOn(Date, 'now');
+    try {
+      ({ sdk, service } = setup('ios'));
+      sdk.getOfferings.mockResolvedValue(backupOfferings);
+      serveOffering('fail');
+      clock.mockReturnValue(now + 13 * 24 * 60 * 60 * 1000);
+      expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+      clock.mockReturnValue(now + 15 * 24 * 60 * 60 * 1000);
+      expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it('forgets the variant when RevenueCat names no offering', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    serveOffering(null);
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+  });
+
+  it('remembers the variant for a later launch that cannot reach RevenueCat', async () => {
+    let { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+
+    ({ sdk, service } = setup('ios'));
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+  });
+
+  it('never uses a variant remembered for another customer', async () => {
+    let { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    ({ sdk, service } = setup('ios'));
+    service.setRevenueCatAppUserId('m2t_new_customer');
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+  });
+
+  it("keeps the SDK's offering when the variant is unknown or cannot be sold", async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('fail');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+
+    serveOffering('pro_v3');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+  });
+
+  it('follows RevenueCat when the test ends and the customer is moved back', async () => {
+    let { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue({ ...backupOfferings, current: v2 });
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+
+    ({ sdk, service } = setup('ios'));
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro');
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+  });
+
+  it("asks again once while the SDK's first request is still creating the customer", async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    const lookups = serveOffering(429, 'pro_v2');
+
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro_v2');
+    expect(lookups).toHaveLength(2);
+  });
+
+  it('leaves a build that names its offering alone', async () => {
+    process.env.EXPO_PUBLIC_REVENUECAT_OFFERING_ID = 'pro';
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    const lookups = serveOffering('pro_v2');
+
+    expect((await service.fetchRevenueCatOfferings())?.identifier).toBe('pro');
+    expect(lookups).toEqual([]);
+  });
+
+  it('buys from the offering on screen, not the default', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('fail');
+    sdk.purchasePackage.mockResolvedValue({
+      customerInfo: customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+      transaction: { transactionIdentifier: '2000000999' },
+    });
+
+    expect((await service.purchaseRevenueCatPackage('$rc_annual', 'pro_v2')).status).toBe(
+      'success',
+    );
+    expect(sdk.purchasePackage).toHaveBeenCalledWith(v2.availablePackages[0]);
+  });
+
+  it('buys from the remembered variant when the paywall named no offering', async () => {
+    const { sdk, service } = setup('ios');
+    sdk.checkTrialOrIntroductoryPriceEligibility.mockResolvedValue({});
+    sdk.getOfferings.mockResolvedValue(backupOfferings);
+    serveOffering('pro_v2');
+    await service.fetchRevenueCatOfferings();
+    sdk.purchasePackage.mockResolvedValue({
+      customerInfo: customerInfo({ expirationDate: '2099-01-01T00:00:00Z', periodType: 'TRIAL' }),
+      transaction: { transactionIdentifier: '2000000999' },
+    });
+
+    await service.purchaseRevenueCatPackage('$rc_annual');
+    expect(sdk.purchasePackage).toHaveBeenCalledWith(v2.availablePackages[0]);
   });
 });

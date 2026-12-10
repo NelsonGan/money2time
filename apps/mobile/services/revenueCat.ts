@@ -36,6 +36,7 @@ export async function trackRevenueCatPaywallImpression(
 
 export async function purchaseRevenueCatPackage(
   _packageIdentifier: string,
+  _offeringIdentifier?: string | null,
 ): Promise<RevenueCatActionResult> {
   return {
     customerState: null,

@@ -159,6 +159,9 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
     setRevenueCatAppUserId(appUserId);
     applyCustomerState(null);
     setStatusUserId(appUserId);
+    // The offering on screen belongs to the previous customer (their price
+    // test arm); a purchase must never be made from it.
+    setOffering(null);
     // `Purchases.configure` does synchronous StoreKit setup on the main thread
     // (Sentry MONEY2TIME-8), so it waits for the launch splash to lift: run
     // any earlier and it holds up the frames that put the first screen up.
@@ -340,7 +343,8 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
   const purchasePackage = useCallback(
     async (packageIdentifier: string): Promise<RevenueCatActionResult> => {
-      const result = await purchaseRevenueCatPackage(packageIdentifier);
+      // From the offering on screen, so the price paid is the price shown.
+      const result = await purchaseRevenueCatPackage(packageIdentifier, offering?.identifier);
 
       if (result.customerState) {
         applyCustomerState(result.customerState);
@@ -352,7 +356,7 @@ export function ProProvider({ children }: { children: React.ReactNode }) {
 
       return result;
     },
-    [applyCustomerState, refreshStatus],
+    [applyCustomerState, offering?.identifier, refreshStatus],
   );
 
   const restorePurchases = useCallback(async (): Promise<RevenueCatActionResult> => {
