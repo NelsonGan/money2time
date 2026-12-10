@@ -23,7 +23,7 @@ import { AlbumLineIcon } from './AlbumLineIcon';
 
 /** The people the card shows before "+N". */
 const AVATARS = 3;
-const HEIGHT = 92;
+const HEIGHT = 76;
 
 /**
  * The active album, pinned above Home's list so it is one tap away: a short
@@ -104,20 +104,17 @@ function ActiveAlbumBanner({ album, onOpen }: { album: Album; onOpen: (albumId: 
           </View>
         )}
         <View className="min-w-0 flex-1">
-          <View className="flex-row items-center gap-1.5 self-start rounded-full bg-black/35 px-2 py-0.5">
-            <AlbumActiveDot bare />
-            <Text variant="caption" className="font-semibold text-white">
-              {I18n.t('albums.active_badge')}
-            </Text>
-          </View>
           <Text variant="headingSm" numberOfLines={1} className="text-white">
             {album.name}
           </Text>
-          {dateRange ? (
-            <Text variant="caption" numberOfLines={1} className="text-white/80">
-              {dateRange}
+          {/* A green dot quietly says it is active (the label reads it out);
+              the word shows only while the album has no dates yet. */}
+          <View className="mt-0.5 flex-row items-center gap-1.5">
+            <AlbumActiveDot bare />
+            <Text variant="caption" numberOfLines={1} className="shrink text-white/80">
+              {dateRange ?? I18n.t('albums.active_badge')}
             </Text>
-          ) : null}
+          </View>
         </View>
         {people.length > 0 ? (
           <View pointerEvents="none" className="shrink-0 flex-row items-center">

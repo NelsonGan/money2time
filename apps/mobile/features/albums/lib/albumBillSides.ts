@@ -1,9 +1,9 @@
 /**
- * The album's Transactions tab on a shared album: each bill's row says who paid
- * the whole bill under its title, and on the right the user's share of it with
- * what is still owed on it (`billEffect`, less the payments made on the bill)
- * instead of the user's own entry amount. The album screen provides the
- * lookup; every other list leaves it null and rows read as before.
+ * The album's Transactions tab on a shared album: under each bill's title who
+ * paid it, and on the right what is still owed on it between the user and the
+ * others (`billEffect`, less the payments made on the bill) instead of the
+ * user's own entry amount. The album screen provides the lookup; every
+ * other list leaves it null and rows read as before.
  */
 
 import { createContext, useContext } from 'react';
@@ -17,8 +17,10 @@ import { cents, ownSide } from './albumGroup';
 import { type BillEffect, billEffect } from './billEffect';
 
 export interface AlbumBillSide {
-  /** Who paid the whole bill: "Daniel paid RM132.40", "You paid RM180.00". */
+  /** Who paid the whole bill, beside their avatar: "Daniel paid RM132.40". */
   paid: string;
+  /** Who paid it, for their avatar; `self` when the user did. */
+  payer: { name: string; self: boolean };
   /** What the bill is to the user. */
   kind: BillEffect['kind'];
   /** The user's share of the bill, in its currency; null on a bill they are not on. */
@@ -62,7 +64,8 @@ export function openByBill(
   const net = new Map<string, number>();
   for (const debt of debts) {
     // A payment in another currency than the bill's is owed back apart, in
-    // the album's Balances; the row speaks in the bill's currency.
+    // the album's Balances; `open` is in the bill's currency (the row shows
+    // it in the entry's main currency, by the entry's own rate, as the share).
     if (currencyOf.get(debt.expenseId) !== debt.currency) continue;
     const sign = debt.to === selfId ? 1 : debt.from === selfId ? -1 : 0;
     if (!sign) continue;
@@ -80,11 +83,11 @@ export function isBillPaymentEntry(transactionId: string): boolean {
   return /^[^:]+:[tx]:[^:]+$/.test(transactionId);
 }
 
-/** The words under a row's share: what is still owed on the bill. */
-export function openLine(side: AlbumBillSide, amountText: (amount: number) => string): string {
+/** The word over what is still owed on a bill: "You lent", "You owe" or "Settled". */
+export function openLabel(side: Pick<AlbumBillSide, 'open'>): string {
   if (side.open === null) return '';
-  if (side.open > 0) return I18n.t('albums.bill.lent_line', { amount: amountText(side.open) });
-  if (side.open < 0) return I18n.t('albums.bill.owe_line', { amount: amountText(-side.open) });
+  if (side.open > 0) return I18n.t('albums.bill.lent_line');
+  if (side.open < 0) return I18n.t('albums.bill.owe_line');
   return I18n.t('albums.bill.settled_line');
 }
 
@@ -110,14 +113,14 @@ export function albumBillSides(
       // A bill the user is no longer in (or paid alone) can still have money
       // on it: a payment made before its shares were edited is owed back.
       const owed = open.get(bill.id) ?? 0;
+      const self = bill.paidBy === selfId;
+      const payerName =
+        names.get(bill.paidBy)?.trim() || String(I18n.t('transactions.settleUp.someone'));
       side = {
-        paid:
-          bill.paidBy === selfId
-            ? I18n.t('albums.bill.you_paid_total', { amount: total })
-            : I18n.t('albums.bill.paid_total', {
-                name: names.get(bill.paidBy)?.trim() || I18n.t('transactions.settleUp.someone'),
-                amount: total,
-              }),
+        paid: self
+          ? I18n.t('albums.bill.you_paid_total', { amount: total })
+          : I18n.t('albums.bill.paid_total', { name: payerName, amount: total }),
+        payer: { name: payerName, self },
         kind: effect.kind,
         share: own.kind === 'none' ? null : own.selfShare,
         open: split || owed !== 0 ? owed : null,

@@ -15,7 +15,11 @@ import { AccountLogo, CategoryEmoji, Text, TimeValueInline } from '~/components/
 import { motionDurations } from '~/constants/motion';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
-import { openLine, useAlbumBillSide } from '~/features/albums/lib/albumBillSides';
+import {
+  type AlbumBillSide,
+  openLabel,
+  useAlbumBillSide,
+} from '~/features/albums/lib/albumBillSides';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { PersonAvatar as InitialAvatar } from '~/features/transactions/components/PersonAvatar';
@@ -29,6 +33,7 @@ import { isPaybackRow } from '~/features/transactions/lib/paybackGroups';
 import { recurringTintColors } from '~/features/transactions/lib/recurringTint';
 import { billPayer } from '~/features/transactions/lib/splitPayer';
 import { usePressScale } from '~/hooks/usePressScale';
+import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -47,6 +52,19 @@ type TransactionDisplaySettings = Pick<
   UserSettings,
   'currencySymbol' | 'displayMode' | 'workdayDisplayEnabled' | 'workingHoursPerDay'
 >;
+
+/** Who paid a shared album's bill, as a small avatar before "X paid …". */
+function BillPayerAvatar({ payer, size }: { payer: AlbumBillSide['payer']; size: number }) {
+  const me = useSelfPerson();
+  return (
+    <InitialAvatar
+      name={payer.self ? me.name : payer.name}
+      partyKey={payer.self ? null : debtPartyKey(payer.name)}
+      size={size}
+      imageUri={payer.self ? me.avatarUri : null}
+    />
+  );
+}
 
 const BILL_TONE_CLASS = {
   success: 'text-success',
@@ -353,10 +371,10 @@ const TransactionItemBody = memo(
       transaction.splitsSummary?.youOwe && !transaction.accountId
         ? billPayer(transaction.splits)
         : null;
-    // A shared album's bill in that album's Transactions tab: who paid the
-    // whole bill goes under the title, and the right side says what it is to
-    // the user. Its pill then only names an account the money moved from,
-    // never the friend who paid; a bill the user is not on has no account.
+    // A shared album's bill in that album's Transactions tab: under the title
+    // who paid the whole bill, and on the right what is still owed on it. Its
+    // pill then only names an account the money moved from, never the friend
+    // who paid; a bill the user is not on has no account.
     const billSide = useAlbumBillSide(transaction.id);
     const accountSubtitleLabel =
       !isTransfer &&
@@ -416,15 +434,17 @@ const TransactionItemBody = memo(
     const subtitlePrimary = person
       ? joinSubtitleParts(subtitleBase, shortName(person.name))
       : billSide
-        ? // The icon already says the category.
-          joinSubtitleParts(showDateInSubtitle ? dateLabel : null, billSide.paid)
+        ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
+          showDateInSubtitle
+          ? dateLabel
+          : null
         : subtitleBase;
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
-    // A shared album's bill: the user's share in the plain text colour (it
-    // is a part of a bill, not a whole expense), and under it what is still owed on the bill, green when it is
-    // owed to them, red when they owe it, grey once it is paid back.
+    // A shared album's bill: what is still owed on it, green when it is owed
+    // to the user, red when they owe it, grey once it is paid back; a bill
+    // only they are on shows their share in the plain text colour.
     const billTone = billSide
       ? billSide.open === null || billSide.open === 0
         ? 'muted'
@@ -451,11 +471,23 @@ const TransactionItemBody = memo(
     // A shared album's bill shows the user's share of it (`billSide`) in the
     // main currency, by the entry's frozen rate, so the shares of a trip in
     // several currencies read in one, as the day subtotals add them.
-    const toMain =
-      transaction.amount !== 0
-        ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
-        : 1;
-    const mainCurrency = transaction.reportingCurrency ?? transaction.currency;
+    // An entry saved with no rate for its currency keeps its own amount as
+    // the reporting one: it stays in its own currency here.
+    const converted =
+      transaction.reportingCurrency == null ||
+      transaction.reportingCurrency === transaction.currency ||
+      transaction.fxRate != null;
+    // The entry's own rate; its amounts' ratio for an older entry without one
+    // (nothing to go by when its amount is 0).
+    const toMain = !converted
+      ? 1
+      : (transaction.fxRate ??
+        (transaction.amount !== 0
+          ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
+          : 1));
+    const mainCurrency = converted
+      ? (transaction.reportingCurrency ?? transaction.currency)
+      : transaction.currency;
     const billShare = billSide?.share ?? null;
     const shownAmount = billShare !== null ? billShare * toMain : transaction.amount;
     const reportingAmount =
@@ -475,17 +507,30 @@ const TransactionItemBody = memo(
       trueHourlyRate: isTransfer || isBalanceAdjustment ? 0 : rate,
       currencyCode: billSide ? mainCurrency : transaction.currency,
     });
-    // What is still owed on a shared bill: money, whatever the display mode.
-    const billLine = billSide
-      ? billSide.kind === 'none' && billSide.open === null
+    // A shared bill's right side says what is still owed on it, in the same
+    // currency as the share: money, whatever the display mode. A bill the
+    // user has no part in says so; one only they are on shows their share.
+    const billOwed =
+      billSide && billSide.open !== null
+        ? {
+            label: openLabel(billSide),
+            amount:
+              billSide.open === 0
+                ? null
+                : formatCurrency(
+                    Math.abs(billSide.open) * toMain,
+                    currencySymbolForCode(mainCurrency),
+                  ),
+          }
+        : null;
+    const notInvolvedLine =
+      billSide && !billOwed && billSide.kind === 'none'
         ? I18n.t('albums.bill.not_involved_tag')
-        : openLine(billSide, (amount) =>
-            formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency)),
-          ) || null
-      : null;
+        : null;
+    const billShowsShare = Boolean(billSide && !billOwed && !notInvolvedLine);
     // Money mode: show the main-currency equivalent (snapshot rate) beneath a
     // foreign amount; otherwise fall back to the time equivalent. A shared
-    // bill shows what is owed on it there instead.
+    // bill shows only one figure.
     const secondaryValue =
       isTransfer || isBalanceAdjustment || billSide
         ? null
@@ -500,7 +545,7 @@ const TransactionItemBody = memo(
               : null;
     const showsPrimaryTime = isTimeMode && rate > 0 && !isTransfer && !isBalanceAdjustment;
     const showsSecondaryTime = !isTimeMode && !isForeign && secondaryValue !== null;
-    // A shared bill's column also says what is owed on it, so it is wider.
+    // What is owed on a shared bill can be a long amount: its column may widen.
     const valueColumnClassName = isTransfer
       ? undefined
       : billSide
@@ -644,7 +689,23 @@ const TransactionItemBody = memo(
               </Text>
             )}
           </View>
-          {subtitlePrimary ? (
+          {billSide ? (
+            <View
+              accessible
+              accessibilityLabel={joinSubtitleParts(subtitlePrimary, billSide.paid)}
+              className={cn('min-w-0 flex-row items-center gap-1', compact ? '' : 'mt-0.5')}
+            >
+              {subtitlePrimary ? (
+                <Text variant="caption" tone="muted" numberOfLines={1}>
+                  {`${subtitlePrimary} ·`}
+                </Text>
+              ) : null}
+              <BillPayerAvatar payer={billSide.payer} size={compact ? 14 : 16} />
+              <Text variant="caption" tone="muted" numberOfLines={1} className="shrink">
+                {billSide.paid}
+              </Text>
+            </View>
+          ) : subtitlePrimary ? (
             <Text
               variant="caption"
               tone="muted"
@@ -714,7 +775,7 @@ const TransactionItemBody = memo(
 
         <View className={cn('shrink-0 self-center items-end', valueColumnClassName)}>
           <View className="flex-row items-center justify-end gap-1">
-            {billSide?.share === null ? null : showsPrimaryTime ? (
+            {billSide && !billShowsShare ? null : showsPrimaryTime ? (
               <TimeValueInline
                 value={primaryValue}
                 variant="mono"
@@ -738,18 +799,47 @@ const TransactionItemBody = memo(
               </Text>
             )}
           </View>
-          {billLine ? (
+          {billOwed ? (
+            // What is still owed on the bill: a quiet word over the amount in
+            // its colour, or "Settled" once it is paid back.
+            <View accessible className="items-end">
+              <Text
+                variant="caption"
+                tone="muted"
+                className={cn(
+                  compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
+                  'text-right',
+                )}
+                numberOfLines={2}
+              >
+                {billOwed.label}
+              </Text>
+              {billOwed.amount ? (
+                <Text
+                  variant="mono"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  className={cn(
+                    compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]',
+                    BILL_TONE_CLASS[billTone ?? 'muted'],
+                  )}
+                >
+                  {billOwed.amount}
+                </Text>
+              ) : null}
+            </View>
+          ) : notInvolvedLine ? (
             <Text
               variant="caption"
+              tone="muted"
               className={cn(
-                'font-semibold',
                 compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
                 'text-right',
-                BILL_TONE_CLASS[billTone ?? 'muted'],
               )}
               numberOfLines={2}
             >
-              {billLine}
+              {notInvolvedLine}
             </Text>
           ) : null}
           {secondaryValue ? (

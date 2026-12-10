@@ -2,7 +2,7 @@ import {
   albumBillSides,
   isBillPaymentEntry,
   openByBill,
-  openLine,
+  openLabel,
 } from '~/features/albums/lib/albumBillSides';
 import { openShares } from '~/features/albums/lib/groupDebts';
 import type { AlbumExpense, AlbumMember, AlbumSettlement } from '~/types';
@@ -85,6 +85,18 @@ describe('albumBillSides', () => {
     expect(sideOf('elsewhere')).toBeNull();
   });
 
+  it('says who paid each bill', () => {
+    const sideOf = albumBillSides(
+      [...bills, bill('taxi', 30, 'gone', { me: 15, gone: 15 })],
+      members,
+      'me',
+    );
+    expect(sideOf('drinks')?.payer).toEqual({ name: 'Me', self: true });
+    expect(sideOf('lunch')?.payer).toEqual({ name: 'Chun Fei', self: false });
+    // A payer no longer among the members: the test I18n gives back the key.
+    expect(sideOf('taxi')?.payer).toEqual({ name: 'transactions.settleUp.someone', self: false });
+  });
+
   it('counts payments made on a bill, down to settled', () => {
     const settlements = [payment('lunch', 'me', 'cf', 30), payment('drinks', 'mh', 'me', 60)];
     const open = openByBill(openShares(bills, settlements), bills, 'me');
@@ -116,13 +128,11 @@ describe('albumBillSides', () => {
   });
 
   it('says what is owed in words', () => {
-    const sideOf = albumBillSides(bills, members, 'me', new Map([['drinks', 120]]));
-    const text = (amount: number) => `RM${amount}`;
     // The test I18n gives back the key.
-    expect(openLine(sideOf('drinks')!, text)).toBe('albums.bill.lent_line');
-    expect(openLine({ ...sideOf('drinks')!, open: -5 }, text)).toBe('albums.bill.owe_line');
-    expect(openLine({ ...sideOf('drinks')!, open: 0 }, text)).toBe('albums.bill.settled_line');
-    expect(openLine(sideOf('mine')!, text)).toBe('');
+    expect(openLabel({ open: 120 })).toBe('albums.bill.lent_line');
+    expect(openLabel({ open: -5 })).toBe('albums.bill.owe_line');
+    expect(openLabel({ open: 0 })).toBe('albums.bill.settled_line');
+    expect(openLabel({ open: null })).toBe('');
   });
 
   it('tells a payment entry from a bill', () => {

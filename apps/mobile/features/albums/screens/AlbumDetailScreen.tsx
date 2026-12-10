@@ -866,8 +866,8 @@ export function AlbumDetailScreen({
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
 
-  // In a shared album each day adds up the user's share of its bills: the
-  // share its row shows, from the group's bill; a payment on a bill is
+  // In a shared album each day adds up the user's share of its bills (what
+  // they spent that day), from the group's bill; a payment on a bill is
   // already in its share, and an entry that is no group bill counts by its
   // own splits.
   const ownShareOf = useCallback(

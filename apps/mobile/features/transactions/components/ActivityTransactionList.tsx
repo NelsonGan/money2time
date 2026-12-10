@@ -2,6 +2,7 @@ import { NavigationContext } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { FlashListRef } from '@shopify/flash-list';
 import { FlashList } from '@shopify/flash-list';
+import { UserRound } from 'lucide-react-native';
 import React, { memo, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   LayoutChangeEvent,
@@ -133,7 +134,7 @@ interface ActivityTransactionListProps {
    * list counts the user's share of each bill. All of it when not given.
    */
   subtotalShareOf?: (transaction: TransactionWithRelations) => number;
-  /** A word before each day's subtotal ("Your share"), when it is not plain spending. */
+  /** What each day's subtotal is ("Your share"), when it is not plain spending; see DayHeaderRow. */
   subtotalLabel?: string;
   getDisplayValueForTransaction: (transaction: TransactionWithRelations) => number;
   getTrueHourlyRateForDate: (dateIso: string) => number;
@@ -220,7 +221,11 @@ interface DayHeaderRowProps {
   weekdayLabel: string;
   incomeSubtotal: number;
   expenseSubtotal: number;
-  /** A word before the subtotals, when they are not plain spending. */
+  /**
+   * What the spending subtotal is when it is not plain spending ("Your
+   * share"): it then shows quietly, a person and the amount in grey, with
+   * this read out.
+   */
   subtotalLabel?: string;
   isTimeMode: boolean;
   settings: TransactionDisplaySettings;
@@ -279,11 +284,6 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
         </View>
       </View>
       <View className="flex-row items-center gap-2">
-        {subtotalLabel && (incomeSubtotal !== 0 || expenseSubtotal !== 0) ? (
-          <Text variant="caption" tone="muted">
-            {subtotalLabel}
-          </Text>
-        ) : null}
         {incomeSubtotal !== 0 ? (
           <View className="px-2 py-0.5 rounded-full bg-success/10">
             {isTimeMode ? (
@@ -301,7 +301,32 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
             )}
           </View>
         ) : null}
-        {expenseSubtotal !== 0 ? (
+        {expenseSubtotal !== 0 && subtotalLabel ? (
+          <View
+            accessible
+            accessibilityLabel={`${subtotalLabel} ${
+              isTimeMode
+                ? formatHours(Math.abs(expenseSubtotal), settings)
+                : formatAmount(expenseSubtotal, settings, { showSign: false })
+            }`}
+            className="flex-row items-center gap-1 px-1 py-0.5"
+          >
+            <UserRound size={12} color={themeColors.textMuted} />
+            {isTimeMode ? (
+              <TimeValueInline
+                value={formatHours(Math.abs(expenseSubtotal), settings)}
+                variant="caption"
+                tone="muted"
+                iconColor={themeColors.textMuted}
+                iconSize={10}
+              />
+            ) : (
+              <Text variant="caption" tone="muted">
+                {formatAmount(expenseSubtotal, settings, { showSign: false })}
+              </Text>
+            )}
+          </View>
+        ) : expenseSubtotal !== 0 ? (
           <View className="px-2 py-0.5 rounded-full bg-destructive/8">
             {isTimeMode ? (
               <TimeValueInline
