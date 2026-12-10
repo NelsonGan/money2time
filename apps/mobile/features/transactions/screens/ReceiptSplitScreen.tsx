@@ -65,7 +65,7 @@ type Step = 1 | 2 | 3;
 
 const MIN_PEOPLE = 2;
 const MAX_PEOPLE = 12;
-const DEFAULT_TAX_PERCENT = 10;
+const DEFAULT_TAX_PERCENT = 0;
 const MIN_TAX_PERCENT = -99;
 const MAX_TAX_PERCENT = 100;
 // Breathing room left between the keyboard and the focused input when the list
