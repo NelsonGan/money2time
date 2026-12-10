@@ -15,7 +15,7 @@ import { AccountLogo, CategoryEmoji, Text, TimeValueInline } from '~/components/
 import { motionDurations } from '~/constants/motion';
 import { useApp } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
-import { useAlbumBillSide } from '~/features/albums/lib/albumBillSides';
+import { openLine, useAlbumBillSide } from '~/features/albums/lib/albumBillSides';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { PersonAvatar as InitialAvatar } from '~/features/transactions/components/PersonAvatar';
@@ -422,19 +422,20 @@ const TransactionItemBody = memo(
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
-    // A shared album's bill: green for what the user lent, grey when they are
-    // not on it, else red.
+    // A shared album's bill: the user's share in the main figure's usual
+    // colour, and under it what is still owed on the bill, green when it is
+    // owed to them, red when they owe it, grey once it is paid back.
     const billTone = billSide
-      ? billSide.kind === 'lent'
-        ? 'success'
-        : billSide.kind === 'none'
-          ? 'muted'
+      ? billSide.open === null || billSide.open === 0
+        ? 'muted'
+        : billSide.open > 0
+          ? 'success'
           : 'error'
       : null;
     const amountToneClass = isTransfer
       ? 'text-muted-foreground'
-      : billTone
-        ? BILL_TONE_CLASS[billTone]
+      : billSide
+        ? 'text-foreground'
         : isBalanceAdjustment
           ? transaction.amount > 0
             ? 'text-success'
@@ -447,32 +448,46 @@ const TransactionItemBody = memo(
     // Time-mode conversions use the frozen reporting-currency snapshot (so a
     // foreign transaction converts correctly via the reporting hourly rate);
     // money mode shows the native amount with its own currency symbol.
-    // A shared album's bill shows the user's part of it (`billSide`), with its
-    // frozen main-currency figure scaled to match.
-    const shownAmount = billSide?.amount ?? transaction.amount;
+    // A shared album's bill shows the user's share of it (`billSide`) in the
+    // main currency, by the entry's frozen rate, so the shares of a trip in
+    // several currencies read in one, as the summary above them adds them.
+    const toMain =
+      transaction.amount !== 0
+        ? (transaction.reportingAmount ?? transaction.amount) / transaction.amount
+        : 1;
+    const mainCurrency = transaction.reportingCurrency ?? transaction.currency;
+    const billShare = billSide?.share ?? null;
+    const shownAmount = billShare !== null ? billShare * toMain : transaction.amount;
     const reportingAmount =
-      billSide?.amount != null && transaction.amount !== 0
-        ? ((transaction.reportingAmount ?? transaction.amount) * billSide.amount) /
-          transaction.amount
-        : (transaction.reportingAmount ?? transaction.amount);
+      billShare !== null ? billShare * toMain : (transaction.reportingAmount ?? transaction.amount);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
     // A transaction is "foreign" when it was recorded in a subcurrency — its
     // frozen snapshot currency differs from the amount's own currency.
     const isForeign =
       !isTransfer &&
       !isBalanceAdjustment &&
+      !billSide &&
       transaction.reportingCurrency != null &&
       transaction.reportingCurrency !== transaction.currency;
     const primaryValue = formatAmount(isTimeMode ? reportingAmount : shownAmount, settings, {
       showSign: isBalanceAdjustment,
       neutralSign: isTransfer,
       trueHourlyRate: isTransfer || isBalanceAdjustment ? 0 : rate,
-      currencyCode: transaction.currency,
+      currencyCode: billSide ? mainCurrency : transaction.currency,
     });
+    // What is still owed on a shared bill: money, whatever the display mode.
+    const billLine = billSide
+      ? billSide.kind === 'none'
+        ? I18n.t('albums.bill.not_involved_tag')
+        : openLine(billSide, (amount) =>
+            formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency)),
+          ) || null
+      : null;
     // Money mode: show the main-currency equivalent (snapshot rate) beneath a
-    // foreign amount; otherwise fall back to the time equivalent.
+    // foreign amount; otherwise fall back to the time equivalent. A shared
+    // bill shows what is owed on it there instead.
     const secondaryValue =
-      isTransfer || isBalanceAdjustment || billSide?.amount === null
+      isTransfer || isBalanceAdjustment || billSide
         ? null
         : isTimeMode
           ? rate > 0
@@ -485,12 +500,21 @@ const TransactionItemBody = memo(
               : null;
     const showsPrimaryTime = isTimeMode && rate > 0 && !isTransfer && !isBalanceAdjustment;
     const showsSecondaryTime = !isTimeMode && !isForeign && secondaryValue !== null;
-    const valueColumnClassName = isTransfer ? undefined : compact ? 'w-[96px]' : 'w-[116px]';
+    // A shared bill's column also says what is owed on it, so it is wider.
+    const valueColumnClassName = isTransfer
+      ? undefined
+      : billSide
+        ? compact
+          ? 'min-w-[96px] max-w-[136px]'
+          : 'min-w-[116px] max-w-[152px]'
+        : compact
+          ? 'w-[96px]'
+          : 'w-[116px]';
     const titleSizeClass = compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]';
     const amountToneColor = isTransfer
       ? themeColors.textMuted
-      : billTone
-        ? themeColors[billTone === 'muted' ? 'textMuted' : billTone]
+      : billSide
+        ? themeColors.text
         : isBalanceAdjustment
           ? transaction.amount > 0
             ? themeColors.success
@@ -581,7 +605,24 @@ const TransactionItemBody = memo(
                   </Text>
                 </View>
                 {fromSharedAlbum ? (
-                  <UsersRound size={compact ? 11 : 12} color={themeColors.textMuted} />
+                  <View className="flex-row items-center gap-0.5">
+                    <UsersRound size={compact ? 11 : 12} color={themeColors.textMuted} />
+                    {/* In the group's own list: how many the bill is split between. */}
+                    {billSide && billSide.people > 1 ? (
+                      <Text
+                        variant="caption"
+                        tone="muted"
+                        className={
+                          compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]'
+                        }
+                        accessibilityLabel={I18n.t('albums.bill.people_count', {
+                          count: billSide.people,
+                        })}
+                      >
+                        {billSide.people}
+                      </Text>
+                    ) : null}
+                  </View>
                 ) : null}
                 {/* A reimbursable expense can be missing from the spending
                     totals above it, so the row says why rather than looking
@@ -672,21 +713,8 @@ const TransactionItemBody = memo(
         </View>
 
         <View className={cn('shrink-0 self-center items-end', valueColumnClassName)}>
-          {billSide?.tag ? (
-            <Text
-              variant="caption"
-              className={cn(
-                'font-semibold',
-                compact ? 'text-[10px] leading-[12px]' : 'text-[11px] leading-[14px]',
-                amountToneClass,
-              )}
-              numberOfLines={1}
-            >
-              {billSide.tag}
-            </Text>
-          ) : null}
           <View className="flex-row items-center justify-end gap-1">
-            {billSide?.amount === null ? null : showsPrimaryTime ? (
+            {billSide?.share === null ? null : showsPrimaryTime ? (
               <TimeValueInline
                 value={primaryValue}
                 variant="mono"
@@ -710,6 +738,20 @@ const TransactionItemBody = memo(
               </Text>
             )}
           </View>
+          {billLine ? (
+            <Text
+              variant="caption"
+              className={cn(
+                'font-semibold',
+                compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
+                'text-right',
+                BILL_TONE_CLASS[billTone ?? 'muted'],
+              )}
+              numberOfLines={2}
+            >
+              {billLine}
+            </Text>
+          ) : null}
           {secondaryValue ? (
             showsSecondaryTime ? (
               <TimeValueInline
@@ -794,7 +836,11 @@ function TransactionItemView({
   const unpaidSplitsCount = splitsSummary
     ? Math.max(0, splitsSummary.count - splitsSummary.paidCount)
     : 0;
-  const hasUnpaidSplits = unpaidSplitsCount > 0;
+  // In a group's own list the row already says what is owed on the bill, so
+  // it keeps the plain card; a bill the user is not on steps back.
+  const billSide = useAlbumBillSide(transaction.id);
+  const hasUnpaidSplits = unpaidSplitsCount > 0 && !billSide;
+  const notInvolved = billSide?.kind === 'none';
   // Made by a recurring rule: a soft lavender card, unless the row carries a
   // stronger state (friends owe, a payback). Off while selecting, where it
   // could pass for a selected row on a lavender-like theme colour.
@@ -857,6 +903,7 @@ function TransactionItemView({
               ? 'bg-success/5 border-success/20'
               : 'bg-card border-border/30',
           selectionMode && selected ? 'border-primary/50 bg-primary/15' : null,
+          notInvolved ? 'opacity-60' : null,
           compact
             ? cn('gap-2 py-2 pl-2.5 rounded-[18px]', reorderHandle ? 'pr-7' : 'pr-2.5')
             : // Non-compact normally leaves pl-0 because the accent strip (ml-1)

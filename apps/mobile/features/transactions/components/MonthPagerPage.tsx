@@ -50,6 +50,8 @@ interface MonthPagerPageProps {
   highlightOnCreate?: boolean;
   /** Room below the last row, above the tab bar's own inset. */
   contentPaddingBottom?: number;
+  /** Shown above the month's first day (Home's active album card). */
+  listHeaderComponent?: React.ReactNode;
 }
 
 const EMPTY_TRANSACTIONS: TransactionWithRelations[] = [];
@@ -82,6 +84,7 @@ export const MonthPagerPage = memo(function MonthPagerPageImpl({
   fillLastSectionToViewport = false,
   highlightOnCreate = false,
   contentPaddingBottom = LIST_BOTTOM_PADDING,
+  listHeaderComponent,
 }: MonthPagerPageProps) {
   const monthDate = useMemo(
     () => addFinancialMonths(monthPagerAnchorDate, item - centerIndex, monthCycle),
@@ -110,6 +113,7 @@ export const MonthPagerPage = memo(function MonthPagerPageImpl({
         emptyMessage={I18n.t('transactions.empty_month_message')}
         contentPaddingBottom={contentPaddingBottom}
         contentPaddingHorizontal={contentPaddingHorizontal}
+        listHeaderComponent={listHeaderComponent}
         extendUnderBottomNav
         fillLastSectionToViewport={fillLastSectionToViewport}
         highlightOnCreate={highlightOnCreate}

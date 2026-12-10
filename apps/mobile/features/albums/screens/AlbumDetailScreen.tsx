@@ -88,18 +88,21 @@ import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
 } from '../components/BreakdownMemberSheet';
+import { GroupSummaryHeader } from '../components/GroupSummary';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
-import { albumBillSides, AlbumBillSidesContext } from '../lib/albumBillSides';
+import { albumBillSides, AlbumBillSidesContext, openByBill } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
+import { openShares } from '../lib/groupDebts';
 import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import { othersBillRows } from '../lib/othersBills';
 import {
   listGroupActivity,
   listGroupExpenses,
+  listGroupSettlements,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
 import { formatAlbumDateRange } from '../utils';
@@ -210,6 +213,10 @@ export function AlbumDetailScreen({
   const sharedBills = useSyncExternalStore(subscribeAlbumGroups, () =>
     listGroupExpenses(group.share ? group.share.ledgerId : null),
   );
+  // What is still owed on each bill, payments made on it set off.
+  const sharedSettlements = useSyncExternalStore(subscribeAlbumGroups, () =>
+    listGroupSettlements(group.share ? group.share.ledgerId : null),
+  );
   // Only once the user is on its list: before that every bill would read "Not
   // involved". Names come from every member row, so a bill keeps the name of
   // someone who left.
@@ -220,11 +227,12 @@ export function AlbumDetailScreen({
             sharedBills,
             albumGroupsRepository.listAllMembers(group.share.ledgerId),
             group.self.id,
+            openByBill(openShares(sharedBills, sharedSettlements), sharedBills, group.self.id),
           )
         : null,
     // The members and the language: the rows are written out in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [group.share, group.members, group.self, sharedBills, I18n.locale],
+    [group.share, group.members, group.self, sharedBills, sharedSettlements, I18n.locale],
   );
   const [tab, setTab] = useState<DetailTab>('transactions');
   // The Balances tab going (the last person removed) leaves the page on a tab it still has.
@@ -854,6 +862,24 @@ export function AlbumDetailScreen({
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
 
+  // A shared album opens on what the user spent in it and is owed or owes;
+  // each day then adds up the user's share of its bills.
+  const openBalances = useCallback(() => selectTab('balances'), [selectTab]);
+  const summaryHeader = useMemo(
+    () =>
+      billSides ? <GroupSummaryHeader albumId={albumId} onOpenBalances={openBalances} /> : null,
+    [albumId, billSides, openBalances],
+  );
+  const ownShareOf = useCallback(
+    (t: TransactionWithRelations) =>
+      billSides?.(t.id)?.kind === 'none'
+        ? 0
+        : t.amount > 0
+          ? memberShare(t, { kind: 'self' }) / t.amount
+          : 1,
+    [billSides],
+  );
+
   if (!album) {
     return <View className="flex-1 bg-background" />;
   }
@@ -1061,6 +1087,9 @@ export function AlbumDetailScreen({
     <AlbumBillSidesContext.Provider value={billSides}>
       <ActivityTransactionList
         transactions={listedTransactions}
+        listHeaderComponent={summaryHeader}
+        subtotalShareOf={billSides ? ownShareOf : undefined}
+        subtotalLabel={billSides ? I18n.t('albums.bill.day_share') : undefined}
         displaySettings={settings}
         getDisplayValueForTransaction={getDisplayValueForTransaction}
         getTrueHourlyRateForDate={getTrueHourlyRateForDate}

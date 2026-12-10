@@ -128,6 +128,13 @@ interface ActivityTransactionListProps {
    * (and in the wrong currency for a cross-currency repayment).
    */
   subtotalAccountId?: string | null;
+  /**
+   * The part of each row a day's subtotal counts, 0 to 1: a shared album's
+   * list counts the user's share of each bill. All of it when not given.
+   */
+  subtotalShareOf?: (transaction: TransactionWithRelations) => number;
+  /** A word before each day's subtotal ("Your share"), when it is not plain spending. */
+  subtotalLabel?: string;
   getDisplayValueForTransaction: (transaction: TransactionWithRelations) => number;
   getTrueHourlyRateForDate: (dateIso: string) => number;
   /**
@@ -213,6 +220,8 @@ interface DayHeaderRowProps {
   weekdayLabel: string;
   incomeSubtotal: number;
   expenseSubtotal: number;
+  /** A word before the subtotals, when they are not plain spending. */
+  subtotalLabel?: string;
   isTimeMode: boolean;
   settings: TransactionDisplaySettings;
   selectionMode: boolean;
@@ -229,6 +238,7 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
   weekdayLabel,
   incomeSubtotal,
   expenseSubtotal,
+  subtotalLabel,
   isTimeMode,
   settings,
   selectionMode,
@@ -269,6 +279,11 @@ export const DayHeaderRow = memo(function DayHeaderRowImpl({
         </View>
       </View>
       <View className="flex-row items-center gap-2">
+        {subtotalLabel && (incomeSubtotal !== 0 || expenseSubtotal !== 0) ? (
+          <Text variant="caption" tone="muted">
+            {subtotalLabel}
+          </Text>
+        ) : null}
         {incomeSubtotal !== 0 ? (
           <View className="px-2 py-0.5 rounded-full bg-success/10">
             {isTimeMode ? (
@@ -329,6 +344,8 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   displaySettings,
   subtotalCurrencyCode,
   subtotalAccountId,
+  subtotalShareOf,
+  subtotalLabel,
   getDisplayValueForTransaction,
   getTrueHourlyRateForDate,
   reimbursementsCountAsExpense = true,
@@ -504,11 +521,13 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
         (transaction.type === 'income' || countsHere) &&
         countsTowardSpending(transaction, reimbursementsCountAsExpense)
       ) {
-        const value = isTimeMode
-          ? getDisplayValueForTransaction(transaction)
-          : subtotalCurrencyCode
-            ? (transaction.accountAmount ?? transaction.amount)
-            : (transaction.reportingAmount ?? transaction.amount);
+        const value =
+          (isTimeMode
+            ? getDisplayValueForTransaction(transaction)
+            : subtotalCurrencyCode
+              ? (transaction.accountAmount ?? transaction.amount)
+              : (transaction.reportingAmount ?? transaction.amount)) *
+          (subtotalShareOf ? subtotalShareOf(transaction) : 1);
         if (transaction.type === 'income') {
           dayRow.incomeSubtotal += value;
         } else {
@@ -529,6 +548,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
     reimbursementsCountAsExpense,
     subtotalAccountId,
     subtotalCurrencyCode,
+    subtotalShareOf,
   ]);
 
   // Render-synced ref so long-lived imperative handlers (scroll-to-day, the
@@ -868,6 +888,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                 weekdayLabel={item.weekdayLabel}
                 incomeSubtotal={item.incomeSubtotal}
                 expenseSubtotal={item.expenseSubtotal}
+                subtotalLabel={subtotalLabel}
                 isTimeMode={isTimeMode}
                 settings={subtotalSettings}
                 selectionMode={selectionMode}
@@ -987,6 +1008,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       selectedTransactionIdSet,
       selectionMode,
       spacerEnabled,
+      subtotalLabel,
       subtotalSettings,
     ],
   );

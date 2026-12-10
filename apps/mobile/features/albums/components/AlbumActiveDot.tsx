@@ -14,9 +14,10 @@ const ACTIVE_GREEN = '#22c55e';
 
 /**
  * Small blinking green dot marking the active album (the one new transactions
- * auto-add to) on the album cards in the index list.
+ * auto-add to): on a dark plate over the album cards' covers, or `bare` beside
+ * its name on Home.
  */
-export function AlbumActiveDot() {
+export function AlbumActiveDot({ bare = false }: { bare?: boolean } = {}) {
   const blink = useSharedValue(1);
 
   useEffect(() => {
@@ -34,8 +35,12 @@ export function AlbumActiveDot() {
       accessible
       accessibilityRole="image"
       accessibilityLabel={I18n.t('albums.active_badge')}
-      className="h-5 w-5 items-center justify-center rounded-full"
-      style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}
+      className={
+        bare
+          ? 'h-3 w-3 items-center justify-center'
+          : 'h-5 w-5 items-center justify-center rounded-full'
+      }
+      style={bare ? undefined : { backgroundColor: 'rgba(0,0,0,0.4)' }}
     >
       <Animated.View
         style={[
@@ -45,7 +50,7 @@ export function AlbumActiveDot() {
             height: 9,
             borderRadius: 4.5,
             backgroundColor: ACTIVE_GREEN,
-            borderWidth: 1,
+            borderWidth: bare ? 0 : 1,
             borderColor: 'rgba(255,255,255,0.85)',
           },
         ]}
