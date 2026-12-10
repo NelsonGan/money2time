@@ -53,20 +53,31 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
   /**
    * Moves the entry to the album picked (or out of its album), once it is
    * saved as `savedType`: albums track spending, so only an expense goes in.
+   * Saved as anything else, it still leaves the album it was in.
    */
   const apply = useCallback(
     (savedType: TransactionType) => {
       if (locked || selectedId === openedId) return;
-      if (selectedId) {
-        if (savedType === 'expense') addTransactionsToAlbum(selectedId, [transactionId]);
-      } else if (openedId) removeTransactionsFromAlbum(openedId, [transactionId]);
+      if (selectedId && savedType === 'expense') {
+        // Only into an album still there and still the user's own: one
+        // deleted or shared (from another phone) while the editor was open
+        // takes nothing, and the entry stays where it was.
+        const target = albums.find((album) => album.id === selectedId);
+        if (target && !isGroupAlbum(target, sharedIds)) {
+          addTransactionsToAlbum(selectedId, [transactionId]);
+        }
+        return;
+      }
+      if (openedId) removeTransactionsFromAlbum(openedId, [transactionId]);
     },
     [
       addTransactionsToAlbum,
+      albums,
       locked,
       openedId,
       removeTransactionsFromAlbum,
       selectedId,
+      sharedIds,
       transactionId,
     ],
   );

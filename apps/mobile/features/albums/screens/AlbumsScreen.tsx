@@ -95,11 +95,13 @@ export function AlbumsScreen({
 
   // A request from elsewhere (What's New's Open Groups) picks the first tab,
   // else the list the page was last left on.
+  const [pendingTab] = useState(consumePendingAlbumsTab);
   const [tabChoice, setTabChoice] = useState<AlbumsTab>(
-    () => consumePendingAlbumsTab() ?? rememberedAlbumsTab() ?? 'albums',
+    () => pendingTab ?? rememberedAlbumsTab() ?? 'albums',
   );
-  // Whether a tab was picked here (tapped, swiped to, or asked for).
-  const tabPickedRef = useRef(false);
+  // Whether a tab was picked here (tapped, swiped to, or asked for, also
+  // before the page mounted).
+  const tabPickedRef = useRef(pendingTab !== null);
   const setTab = useCallback((value: AlbumsTab) => {
     tabPickedRef.current = true;
     setTabChoice(value);

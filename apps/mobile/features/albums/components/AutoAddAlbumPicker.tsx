@@ -31,7 +31,7 @@ const CARD_TILE = 34;
  * An album's tile in the album pickers: the icon the user picked for it,
  * else its cover photo, else its first letter, on a tinted rounded square.
  */
-export const AlbumTile = memo(function AlbumTileImpl({
+const AlbumTile = memo(function AlbumTileImpl({
   album,
   size = TILE,
 }: {
@@ -368,7 +368,7 @@ function AlbumPickerSection({
 }
 
 /** One album or group of an album picker, ticked when chosen. */
-export function AutoAddRow({
+function AutoAddRow({
   testID,
   selected,
   divider = false,
@@ -394,7 +394,9 @@ export function AutoAddRow({
       testID={testID}
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected, disabled: locked }}
+      // Not `disabled` when locked: a tap explains why, which a screen
+      // reader must still be able to activate.
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={title}
       className={cn(
         'flex-row items-center gap-3 px-3 py-2.5 active:opacity-70',
