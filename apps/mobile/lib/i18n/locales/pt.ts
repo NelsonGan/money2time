@@ -3276,6 +3276,9 @@ const pt = {
         'Esta conta está em um grupo e tem pagamentos. Excluí-la a remove para todos. Os pagamentos ficam, e o que já foi pago precisa ser devolvido.',
       remove_shared: 'Esta conta está em um grupo. Ela será removida para todos os outros.',
       shared_album: 'Grupo',
+      in_group: 'Esta conta pertence ao grupo. Para tirá-la, selecione-a na página do grupo.',
+      group_only:
+        'Um grupo só aceita contas adicionadas nele. Para partilhar uma conta lá, adicione-a a partir da página do grupo.',
       paid_total: '{{name}} pagou {{amount}}',
       you_paid_total: 'Você pagou {{amount}}',
       borrowed_tag: 'Pegou emprestado',

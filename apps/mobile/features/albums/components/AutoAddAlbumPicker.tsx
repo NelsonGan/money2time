@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Ban, Check, ChevronRight, Search, Sparkles } from 'lucide-react-native';
+import { Ban, Check, ChevronRight, Lock, Search, Sparkles } from 'lucide-react-native';
 import { memo, type ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,7 @@ const CARD_HEIGHT = 50;
 const CARD_TILE = 34;
 
 /**
- * An album's tile in the auto-add picker: the icon the user picked for it,
+ * An album's tile in the album pickers: the icon the user picked for it,
  * else its cover photo, else its first letter, on a tinted rounded square.
  */
 const AlbumTile = memo(function AlbumTileImpl({
@@ -141,23 +141,51 @@ interface AutoAddAlbumSheetProps {
   /** The album new transactions go to, or null when auto-add is off. */
   value: string | null;
   /** Each kind's albums that can be picked (not archived), in the user's order. */
-  albums: Record<AlbumKind, Album[]>;
+  albums: Record<AlbumKind, readonly Album[]>;
   onChange: (albumId: string | null) => void;
   onClose: () => void;
 }
 
+/** Where new transactions are auto-added: Off, or one of the albums and groups. */
+export function AutoAddAlbumSheet(props: AutoAddAlbumSheetProps) {
+  return (
+    <AlbumPickerSheet
+      {...props}
+      testID="albums-auto-add"
+      title={I18n.t('albums.active_label')}
+      noneLabel={I18n.t('albums.auto_add_off')}
+    />
+  );
+}
+
+interface AlbumPickerSheetProps extends AutoAddAlbumSheetProps {
+  /** Prefix of the rows' test IDs: `<testID>-off`, `<testID>-<album id>`. */
+  testID: string;
+  title: string;
+  /** The first row, which picks no album. Left out when null. */
+  noneLabel: string | null;
+  /** Shown with a lock and not picked here: a tap calls `onLockedPress`. */
+  isLocked?: (album: Album) => boolean;
+  onLockedPress?: (album: Album) => void;
+}
+
 /**
- * Where new transactions are auto-added: Off, then the user's albums and
- * their groups in sections, each with its icon, searchable once there are
- * a few of them.
+ * Picks one album: a "none" row, then the user's albums and their groups in
+ * sections, each with its icon, searchable once there are a few of them.
+ * Auto-add and the transaction editor's options both pick with it.
  */
-export function AutoAddAlbumSheet({
+export function AlbumPickerSheet({
   visible,
   value,
   albums,
   onChange,
   onClose,
-}: AutoAddAlbumSheetProps) {
+  testID,
+  title,
+  noneLabel,
+  isLocked,
+  onLockedPress,
+}: AlbumPickerSheetProps) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -173,6 +201,14 @@ export function AutoAddAlbumSheet({
     // Picking the one already chosen only closes the sheet.
     if (albumId !== value) onChange(albumId);
     close();
+  };
+  const pickAlbum = (album: Album) => {
+    if (!isLocked?.(album)) {
+      pick(album.id);
+      return;
+    }
+    void triggerHaptic('selection');
+    onLockedPress?.(album);
   };
 
   const key = query.trim().toLowerCase();
@@ -202,7 +238,7 @@ export function AutoAddAlbumSheet({
       </View>
       <View className="flex-row items-center gap-3 px-5 pb-3 pt-4">
         <Text variant="subheading" className="flex-1">
-          {I18n.t('albums.active_label')}
+          {title}
         </Text>
         <Pressable
           onPress={close}
@@ -220,7 +256,7 @@ export function AutoAddAlbumSheet({
         <View className="mx-4 mb-3 h-11 flex-row items-center gap-2 rounded-2xl border border-border/30 bg-secondary/40 px-3">
           <Search size={16} color={themeColors.textMuted} />
           <TextInput
-            testID="albums-auto-add-search"
+            testID={`${testID}-search`}
             value={query}
             onChangeText={setQuery}
             placeholder={I18n.t('albums.auto_add_search')}
@@ -239,12 +275,12 @@ export function AutoAddAlbumSheet({
         className={searchable ? 'flex-1' : 'shrink'}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 16 }}
       >
-        {key ? null : (
+        {key || noneLabel === null ? null : (
           <View className="overflow-hidden rounded-2xl border border-border/40 bg-card">
             <AutoAddRow
-              testID="albums-auto-add-off"
+              testID={`${testID}-off`}
               selected={value === null}
-              title={I18n.t('albums.auto_add_off')}
+              title={noneLabel}
               tile={
                 <View
                   className="items-center justify-center rounded-xl bg-secondary/60"
@@ -258,12 +294,14 @@ export function AutoAddAlbumSheet({
           </View>
         )}
         {sections.map((section) => (
-          <AutoAddSection
+          <AlbumPickerSection
             key={section.kind}
+            testID={testID}
             kind={section.kind}
             items={section.items}
             value={value}
-            onPick={pick}
+            isLocked={isLocked}
+            onPick={pickAlbum}
           />
         ))}
         {key && sections.length === 0 ? (
@@ -276,20 +314,26 @@ export function AutoAddAlbumSheet({
   );
 }
 
-function AutoAddSection({
+function AlbumPickerSection({
+  testID,
   kind,
   items,
   value,
+  isLocked,
   onPick,
 }: {
+  testID: string;
   kind: AlbumKind;
-  items: Album[];
+  items: readonly Album[];
   value: string | null;
-  onPick: (albumId: string) => void;
+  isLocked?: (album: Album) => boolean;
+  onPick: (album: Album) => void;
 }) {
   const { getAlbumStats } = useApp();
   const shares = useSharedAlbums();
   const subtitle = (album: Album): string | null => {
+    if (album.shareEndedAt) return I18n.t('albums.ended.label');
+    if (album.archivedAt) return I18n.t('albums.archive.label');
     if (kind === 'groups') {
       const count = shares.find((share) => share.ledgerId === album.id)?.memberCount;
       if (!count) return null;
@@ -308,13 +352,14 @@ function AutoAddSection({
         {items.map((album, index) => (
           <AutoAddRow
             key={album.id}
-            testID={`albums-auto-add-${album.id}`}
+            testID={`${testID}-${album.id}`}
             selected={album.id === value}
+            locked={isLocked?.(album) ?? false}
             divider={index > 0}
             title={album.name}
             subtitle={subtitle(album)}
             tile={<AlbumTile album={album} />}
-            onPress={() => onPick(album.id)}
+            onPress={() => onPick(album)}
           />
         ))}
       </View>
@@ -322,6 +367,7 @@ function AutoAddSection({
   );
 }
 
+/** One album or group of an album picker, ticked when chosen. */
 function AutoAddRow({
   testID,
   selected,
@@ -330,6 +376,7 @@ function AutoAddRow({
   subtitle,
   tile,
   onPress,
+  locked = false,
 }: {
   testID: string;
   selected: boolean;
@@ -338,6 +385,8 @@ function AutoAddRow({
   subtitle?: string | null;
   tile: ReactNode;
   onPress: () => void;
+  /** Ticked, and not changed from here: a lock in place of the tick. */
+  locked?: boolean;
 }) {
   const themeColors = useThemeColors();
   return (
@@ -345,6 +394,8 @@ function AutoAddRow({
       testID={testID}
       onPress={onPress}
       accessibilityRole="radio"
+      // Not `disabled` when locked: a tap explains why, which a screen
+      // reader must still be able to activate.
       accessibilityState={{ checked: selected }}
       accessibilityLabel={title}
       className={cn(
@@ -364,7 +415,11 @@ function AutoAddRow({
             </Text>
           ) : null}
         </View>
-        {selected ? <Check size={20} strokeWidth={2.5} color={themeColors.primary} /> : null}
+        {locked ? (
+          <Lock size={16} color={themeColors.textMuted} />
+        ) : selected ? (
+          <Check size={20} strokeWidth={2.5} color={themeColors.primary} />
+        ) : null}
       </View>
       {divider ? (
         <View

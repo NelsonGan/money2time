@@ -3298,6 +3298,10 @@ const fr = {
         'Cette note est dans un groupe et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',
       remove_shared: 'Cette note est dans un groupe. Elle sera retirée pour tous les autres.',
       shared_album: 'Groupe',
+      in_group:
+        'Cette note appartient à son groupe. Pour la retirer, sélectionnez-la sur la page du groupe.',
+      group_only:
+        'Un groupe ne reçoit que les factures ajoutées dans ce groupe. Pour y partager une facture, ajoutez-la depuis la page du groupe.',
       paid_total: '{{name}} a payé {{amount}}',
       you_paid_total: 'Vous avez payé {{amount}}',
       borrowed_tag: 'Vous avez emprunté',

@@ -3261,6 +3261,9 @@ const da = {
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',
       remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
       shared_album: 'Gruppe',
+      in_group: 'Regningen hører til gruppen. Vælg den på gruppens side for at tage den ud.',
+      group_only:
+        'En gruppe tager kun regninger, der er tilføjet i den. Tilføj en regning fra gruppens side for at dele den der.',
       paid_total: '{{name}} betalte {{amount}}',
       you_paid_total: 'Du betalte {{amount}}',
       borrowed_tag: 'Du lånte',

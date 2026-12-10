@@ -3276,6 +3276,10 @@ const es = {
         'Esta cuenta está en un grupo y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',
       remove_shared: 'Esta cuenta está en un grupo. Se quitará para todos los demás.',
       shared_album: 'Grupo',
+      in_group:
+        'Esta cuenta pertenece a su grupo. Para sacarla, selecciónala en la página del grupo.',
+      group_only:
+        'Un grupo solo admite facturas añadidas en él. Para compartir una factura allí, añádela desde la página del grupo.',
       paid_total: '{{name}} pagó {{amount}}',
       you_paid_total: 'Pagaste {{amount}}',
       borrowed_tag: 'Te prestaron',

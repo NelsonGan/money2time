@@ -3236,6 +3236,9 @@ const vi = {
         'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',
       remove_shared: 'Hóa đơn này nằm trong một nhóm. Nó sẽ bị gỡ khỏi mọi người khác.',
       shared_album: 'Nhóm',
+      in_group: 'Hóa đơn này thuộc về nhóm của nó. Để gỡ ra, hãy chọn nó trên trang của nhóm.',
+      group_only:
+        'Nhóm chỉ nhận các hóa đơn được thêm trong nhóm. Để chia hóa đơn ở đó, hãy thêm từ trang của nhóm.',
       paid_total: '{{name}} đã trả {{amount}}',
       you_paid_total: 'Bạn đã trả {{amount}}',
       borrowed_tag: 'Bạn mượn',

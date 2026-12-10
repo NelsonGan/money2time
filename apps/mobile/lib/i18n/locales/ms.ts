@@ -3279,6 +3279,10 @@ const ms = {
         'Bil ini berada dalam kumpulan dan ada bayaran. Memadamnya akan membuangnya untuk semua orang. Bayaran kekal, dan apa-apa yang sudah dibayar perlu dipulangkan.',
       remove_shared: 'Bil ini berada dalam kumpulan. Ia akan dibuang untuk semua orang lain.',
       shared_album: 'Kumpulan',
+      in_group:
+        'Bil ini milik kumpulannya. Untuk mengeluarkannya, pilih bil itu di halaman kumpulan.',
+      group_only:
+        'Kumpulan hanya menerima bil yang ditambah di dalamnya. Untuk berkongsi bil di sana, tambahkannya dari halaman kumpulan.',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Anda membayar {{amount}}',
       borrowed_tag: 'Anda meminjam',

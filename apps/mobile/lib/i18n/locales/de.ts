@@ -3306,6 +3306,10 @@ const de = {
         'Diese Rechnung ist in einer Gruppe und hat Zahlungen. Wenn du sie löschst, wird sie für alle entfernt. Die Zahlungen bleiben, und bereits Gezahltes muss zurückgezahlt werden.',
       remove_shared: 'Diese Rechnung ist in einer Gruppe. Sie wird für alle anderen entfernt.',
       shared_album: 'Gruppe',
+      in_group:
+        'Diese Rechnung gehört zu ihrer Gruppe. Um sie herauszunehmen, wähle sie auf der Seite der Gruppe aus.',
+      group_only:
+        'Eine Gruppe nimmt nur Rechnungen auf, die in ihr hinzugefügt werden. Füge eine Rechnung auf der Seite der Gruppe hinzu, um sie dort zu teilen.',
       paid_total: '{{name}} hat {{amount}} bezahlt',
       you_paid_total: 'Du hast {{amount}} bezahlt',
       borrowed_tag: 'Du hast geliehen',

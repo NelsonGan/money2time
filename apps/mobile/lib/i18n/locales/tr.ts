@@ -3268,6 +3268,9 @@ const tr = {
         'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
       remove_shared: 'Bu hesap bir grupta. Diğer herkes için kaldırılır.',
       shared_album: 'Grup',
+      in_group: 'Bu hesap kendi grubuna ait. Çıkarmak için grubun sayfasında seçin.',
+      group_only:
+        'Bir grup yalnızca içinde eklenen faturaları alır. Orada bir faturayı paylaşmak için onu grubun sayfasından ekle.',
       paid_total: 'Ödeyen {{name}}: {{amount}}',
       you_paid_total: 'Ödeyen siz: {{amount}}',
       borrowed_tag: 'Borç aldınız',

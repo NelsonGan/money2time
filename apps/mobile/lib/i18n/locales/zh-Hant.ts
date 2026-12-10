@@ -3128,6 +3128,8 @@ const zhHant = {
         '此帳單在群組中且已有付款。刪除後會為所有人移除。付款紀錄會保留，已付的金額需要退還。',
       remove_shared: '此帳單在群組中。會為其他所有人移除。',
       shared_album: '群組',
+      in_group: '此帳單屬於它的群組。若要移出，請在群組頁面中選取它。',
+      group_only: '群組只收在群組內新增的帳單。要在群組分攤帳單，請從群組頁面新增。',
       paid_total: '{{name}} 付了 {{amount}}',
       you_paid_total: '你付了 {{amount}}',
       borrowed_tag: '你借入',
