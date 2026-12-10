@@ -3167,8 +3167,6 @@ const nl = {
     auto_add_off: 'Uit',
     auto_add_search: 'Albums en groepen zoeken',
     auto_add_no_matches: 'Geen albums of groepen gevonden.',
-    album_search: 'Albums zoeken',
-    album_no_matches: 'Geen albums gevonden.',
     active_badge: 'Actief',
     synced_badge: 'Groep',
     change_cover: 'Omslag wijzigen',
@@ -3298,6 +3296,8 @@ const nl = {
       shared_album: 'Groep',
       in_group:
         'Deze rekening hoort bij de groep. Selecteer hem op de pagina van de groep om hem eruit te halen.',
+      group_only:
+        'Een groep bevat alleen rekeningen die erin zijn toegevoegd. Voeg een rekening toe vanaf de pagina van de groep om hem daar te delen.',
       paid_total: '{{name}} betaalde {{amount}}',
       you_paid_total: 'Je betaalde {{amount}}',
       borrowed_tag: 'Je leende',

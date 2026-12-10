@@ -3143,8 +3143,6 @@ const tr = {
     auto_add_off: 'Kapalı',
     auto_add_search: 'Albüm ve grup ara',
     auto_add_no_matches: 'Eşleşen albüm veya grup yok.',
-    album_search: 'Albüm ara',
-    album_no_matches: 'Eşleşen albüm yok.',
     active_badge: 'Etkin',
     synced_badge: 'Grup',
     change_cover: 'Kapağı değiştir',
@@ -3271,6 +3269,8 @@ const tr = {
       remove_shared: 'Bu hesap bir grupta. Diğer herkes için kaldırılır.',
       shared_album: 'Grup',
       in_group: 'Bu hesap kendi grubuna ait. Çıkarmak için grubun sayfasında seçin.',
+      group_only:
+        'Bir grup yalnızca içinde eklenen faturaları alır. Orada bir faturayı paylaşmak için onu grubun sayfasından ekle.',
       paid_total: 'Ödeyen {{name}}: {{amount}}',
       you_paid_total: 'Ödeyen siz: {{amount}}',
       borrowed_tag: 'Borç aldınız',

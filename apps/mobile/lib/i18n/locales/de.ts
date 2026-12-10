@@ -3178,8 +3178,6 @@ const de = {
     auto_add_off: 'Aus',
     auto_add_search: 'Alben und Gruppen durchsuchen',
     auto_add_no_matches: 'Keine Alben oder Gruppen gefunden.',
-    album_search: 'Alben durchsuchen',
-    album_no_matches: 'Keine Alben gefunden.',
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Titelbild ändern',
@@ -3310,6 +3308,8 @@ const de = {
       shared_album: 'Gruppe',
       in_group:
         'Diese Rechnung gehört zu ihrer Gruppe. Um sie herauszunehmen, wähle sie auf der Seite der Gruppe aus.',
+      group_only:
+        'Eine Gruppe nimmt nur Rechnungen auf, die in ihr hinzugefügt werden. Füge eine Rechnung auf der Seite der Gruppe hinzu, um sie dort zu teilen.',
       paid_total: '{{name}} hat {{amount}} bezahlt',
       you_paid_total: 'Du hast {{amount}} bezahlt',
       borrowed_tag: 'Du hast geliehen',

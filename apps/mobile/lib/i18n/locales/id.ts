@@ -3145,8 +3145,6 @@ const id = {
     auto_add_off: 'Mati',
     auto_add_search: 'Cari album dan grup',
     auto_add_no_matches: 'Tidak ada album atau grup yang cocok.',
-    album_search: 'Cari album',
-    album_no_matches: 'Tidak ada album yang cocok.',
     active_badge: 'Aktif',
     synced_badge: 'Grup',
     change_cover: 'Ganti sampul',
@@ -3275,6 +3273,8 @@ const id = {
       remove_shared: 'Tagihan ini ada di grup. Tagihan akan dihapus untuk semua orang lain.',
       shared_album: 'Grup',
       in_group: 'Tagihan ini milik grupnya. Untuk mengeluarkannya, pilih di halaman grup.',
+      group_only:
+        'Grup hanya menerima tagihan yang ditambahkan di dalamnya. Untuk berbagi tagihan di sana, tambahkan dari halaman grup.',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Kamu membayar {{amount}}',
       borrowed_tag: 'Kamu meminjam',

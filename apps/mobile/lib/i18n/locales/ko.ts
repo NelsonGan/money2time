@@ -3090,8 +3090,6 @@ const ko = {
     auto_add_off: '끔',
     auto_add_search: '앨범 및 그룹 검색',
     auto_add_no_matches: '일치하는 앨범이나 그룹이 없습니다.',
-    album_search: '앨범 검색',
-    album_no_matches: '일치하는 앨범이 없습니다.',
     active_badge: '활성',
     synced_badge: '그룹',
     change_cover: '커버 변경',
@@ -3218,6 +3216,8 @@ const ko = {
       remove_shared: '이 청구는 그룹에 있어요. 다른 모든 사람에게서도 사라져요.',
       shared_album: '그룹',
       in_group: '이 청구는 그룹에 속해 있어요. 빼려면 그룹 페이지에서 선택하세요.',
+      group_only:
+        '그룹에는 그룹에서 추가한 청구서만 들어갑니다. 그룹에서 청구서를 나누려면 그룹 페이지에서 추가하세요.',
       paid_total: '{{name}} 님이 {{amount}} 결제',
       you_paid_total: '내가 {{amount}} 결제',
       borrowed_tag: '빌림',

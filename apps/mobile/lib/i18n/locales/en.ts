@@ -3109,8 +3109,6 @@ const en = {
     auto_add_off: 'Off',
     auto_add_search: 'Search albums and groups',
     auto_add_no_matches: 'No albums or groups match.',
-    album_search: 'Search albums',
-    album_no_matches: 'No albums match.',
     active_badge: 'Active',
     synced_badge: 'Group',
     change_cover: 'Change cover',
@@ -3247,6 +3245,8 @@ const en = {
       remove_shared: 'This bill is in a group. It will be removed for everyone else.',
       shared_album: 'Group',
       in_group: "This bill belongs to its group. To take it out, select it on the group's page.",
+      group_only:
+        "A group only takes bills added in it. To share a bill there, add it from the group's page.",
       paid_total: '{{name}} paid {{amount}}',
       you_paid_total: 'You paid {{amount}}',
       borrowed_tag: 'You borrowed',

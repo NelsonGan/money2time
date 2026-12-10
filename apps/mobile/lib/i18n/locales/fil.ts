@@ -3172,8 +3172,6 @@ const fil = {
     auto_add_off: 'Naka-off',
     auto_add_search: 'Maghanap ng mga album at grupo',
     auto_add_no_matches: 'Walang album o grupong tumutugma.',
-    album_search: 'Maghanap ng mga album',
-    album_no_matches: 'Walang album na tumutugma.',
     active_badge: 'Aktibo',
     synced_badge: 'Grupo',
     change_cover: 'Palitan ang cover',
@@ -3304,6 +3302,8 @@ const fil = {
       shared_album: 'Grupo',
       in_group:
         'Kasama ang bill na ito sa grupo nito. Para alisin ito, piliin ito sa page ng grupo.',
+      group_only:
+        'Mga bill lang na idinagdag dito ang tinatanggap ng grupo. Para mag-share ng bill doon, idagdag ito mula sa page ng grupo.',
       paid_total: 'Nagbayad si {{name}} ng {{amount}}',
       you_paid_total: 'Nagbayad ka ng {{amount}}',
       borrowed_tag: 'Hiniram mo',

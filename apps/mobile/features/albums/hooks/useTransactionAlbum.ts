@@ -4,7 +4,7 @@ import { useApp } from '~/context/AppContext';
 import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import type { Album, TransactionType } from '~/types';
 
-import { isGroupAlbum } from '../lib/albumTabs';
+import { type AlbumKind, albumsByKind, isGroupAlbum } from '../lib/albumTabs';
 
 /**
  * The album an entry is in, for its editor's options, saved with the entry.
@@ -32,19 +32,23 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
   const [selectedId, setSelectedId] = useState<string | null>(openedId);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // The user's own albums it can go in: not archived (one takes entries once
-  // it is back), unless it is in one already.
-  const offered = useMemo<Album[]>(
-    () =>
-      locked
-        ? []
-        : albums.filter(
-            (album) =>
-              album.id === openedId ||
-              (canJoin && !isGroupAlbum(album, sharedIds) && !album.archivedAt),
-          ),
-    [albums, canJoin, locked, openedId, sharedIds],
-  );
+  // What the sheet shows, as auto-add's does. In a group: that group alone.
+  // Else the user's own albums it can go in: not archived (one takes entries
+  // once it is back), unless it is in one already; and their groups, locked:
+  // a group takes only bills made in it.
+  const offered = useMemo<Record<AlbumKind, readonly Album[]>>(() => {
+    if (locked) return { albums: [], groups: [locked] };
+    const lists = albumsByKind(albums, sharedIds);
+    return {
+      albums: albums.filter(
+        (album) =>
+          album.id === openedId ||
+          (canJoin && !isGroupAlbum(album, sharedIds) && !album.archivedAt),
+      ),
+      groups: canJoin ? lists.groups.current : [],
+    };
+  }, [albums, canJoin, locked, openedId, sharedIds]);
+  const isLocked = useCallback((album: Album) => isGroupAlbum(album, sharedIds), [sharedIds]);
 
   /**
    * Moves the entry to the album picked (or out of its album), once it is
@@ -69,12 +73,13 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
 
   const name = locked
     ? locked.name
-    : (offered.find((album) => album.id === selectedId)?.name ?? null);
+    : (offered.albums.find((album) => album.id === selectedId)?.name ?? null);
 
   // No album to pick and in none: no row.
   const option = useMemo(
-    () => (locked || offered.length > 0 ? { name, onPress: () => setSheetOpen(true) } : undefined),
-    [locked, name, offered.length],
+    () =>
+      locked || offered.albums.length > 0 ? { name, onPress: () => setSheetOpen(true) } : undefined,
+    [locked, name, offered.albums.length],
   );
 
   const select = useCallback((albumId: string | null) => {
@@ -90,6 +95,7 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
       selectedId,
       albums: offered,
       locked,
+      isLocked,
       onSelect: select,
       onClose: () => setSheetOpen(false),
     },

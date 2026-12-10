@@ -3152,8 +3152,6 @@ const ms = {
     auto_add_off: 'Mati',
     auto_add_search: 'Cari album dan kumpulan',
     auto_add_no_matches: 'Tiada album atau kumpulan yang sepadan.',
-    album_search: 'Cari album',
-    album_no_matches: 'Tiada album yang sepadan.',
     active_badge: 'Aktif',
     synced_badge: 'Kumpulan',
     change_cover: 'Tukar kulit',
@@ -3283,6 +3281,8 @@ const ms = {
       shared_album: 'Kumpulan',
       in_group:
         'Bil ini milik kumpulannya. Untuk mengeluarkannya, pilih bil itu di halaman kumpulan.',
+      group_only:
+        'Kumpulan hanya menerima bil yang ditambah di dalamnya. Untuk berkongsi bil di sana, tambahkannya dari halaman kumpulan.',
       paid_total: '{{name}} membayar {{amount}}',
       you_paid_total: 'Anda membayar {{amount}}',
       borrowed_tag: 'Anda meminjam',

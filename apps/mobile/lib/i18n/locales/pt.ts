@@ -3151,8 +3151,6 @@ const pt = {
     auto_add_off: 'Desativado',
     auto_add_search: 'Pesquisar álbuns e grupos',
     auto_add_no_matches: 'Nenhum álbum ou grupo corresponde.',
-    album_search: 'Pesquisar álbuns',
-    album_no_matches: 'Nenhum álbum corresponde.',
     active_badge: 'Ativo',
     synced_badge: 'Grupo',
     change_cover: 'Alterar capa',
@@ -3279,6 +3277,8 @@ const pt = {
       remove_shared: 'Esta conta está em um grupo. Ela será removida para todos os outros.',
       shared_album: 'Grupo',
       in_group: 'Esta conta pertence ao grupo. Para tirá-la, selecione-a na página do grupo.',
+      group_only:
+        'Um grupo só aceita contas adicionadas nele. Para partilhar uma conta lá, adicione-a a partir da página do grupo.',
       paid_total: '{{name}} pagou {{amount}}',
       you_paid_total: 'Você pagou {{amount}}',
       borrowed_tag: 'Pegou emprestado',

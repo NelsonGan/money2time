@@ -3147,8 +3147,6 @@ const it = {
     auto_add_off: 'Disattivato',
     auto_add_search: 'Cerca album e gruppi',
     auto_add_no_matches: 'Nessun album o gruppo corrisponde.',
-    album_search: 'Cerca album',
-    album_no_matches: 'Nessun album corrisponde.',
     active_badge: 'Attivo',
     synced_badge: 'Gruppo',
     change_cover: 'Cambia copertina',
@@ -3278,6 +3276,8 @@ const it = {
       shared_album: 'Gruppo',
       in_group:
         'Questo conto appartiene al suo gruppo. Per toglierlo, selezionalo nella pagina del gruppo.',
+      group_only:
+        'Un gruppo accetta solo le spese aggiunte al suo interno. Per condividere una spesa lì, aggiungila dalla pagina del gruppo.',
       paid_total: '{{name}} ha pagato {{amount}}',
       you_paid_total: 'Hai pagato {{amount}}',
       borrowed_tag: 'Hai preso in prestito',

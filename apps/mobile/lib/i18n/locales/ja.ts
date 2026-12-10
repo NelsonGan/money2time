@@ -3114,8 +3114,6 @@ const ja = {
     auto_add_off: 'オフ',
     auto_add_search: 'アルバムとグループを検索',
     auto_add_no_matches: '一致するアルバムやグループはありません。',
-    album_search: 'アルバムを検索',
-    album_no_matches: '一致するアルバムはありません。',
     active_badge: 'アクティブ',
     synced_badge: 'グループ',
     change_cover: 'カバーを変更',
@@ -3242,6 +3240,8 @@ const ja = {
       remove_shared: 'この会計はグループにあります。ほかの全員の分も消えます。',
       shared_album: 'グループ',
       in_group: 'この会計はグループのものです。外すには、グループのページで選択してください。',
+      group_only:
+        'グループには、そのグループで追加した請求だけが入ります。グループで請求を共有するには、グループのページから追加してください。',
       paid_total: '{{name}}さんが{{amount}}を支払い',
       you_paid_total: '自分が{{amount}}を支払い',
       borrowed_tag: '借りた',

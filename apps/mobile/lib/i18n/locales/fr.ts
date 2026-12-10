@@ -3172,8 +3172,6 @@ const fr = {
     auto_add_off: 'Désactivé',
     auto_add_search: 'Rechercher des albums et des groupes',
     auto_add_no_matches: 'Aucun album ni groupe ne correspond.',
-    album_search: 'Rechercher des albums',
-    album_no_matches: 'Aucun album ne correspond.',
     active_badge: 'Actif',
     synced_badge: 'Groupe',
     change_cover: 'Changer la couverture',
@@ -3302,6 +3300,8 @@ const fr = {
       shared_album: 'Groupe',
       in_group:
         'Cette note appartient à son groupe. Pour la retirer, sélectionnez-la sur la page du groupe.',
+      group_only:
+        'Un groupe ne reçoit que les factures ajoutées dans ce groupe. Pour y partager une facture, ajoutez-la depuis la page du groupe.',
       paid_total: '{{name}} a payé {{amount}}',
       you_paid_total: 'Vous avez payé {{amount}}',
       borrowed_tag: 'Vous avez emprunté',

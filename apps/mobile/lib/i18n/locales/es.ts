@@ -3151,8 +3151,6 @@ const es = {
     auto_add_off: 'Desactivado',
     auto_add_search: 'Buscar álbumes y grupos',
     auto_add_no_matches: 'Ningún álbum ni grupo coincide.',
-    album_search: 'Buscar álbumes',
-    album_no_matches: 'Ningún álbum coincide.',
     active_badge: 'Activo',
     synced_badge: 'Grupo',
     change_cover: 'Cambiar portada',
@@ -3280,6 +3278,8 @@ const es = {
       shared_album: 'Grupo',
       in_group:
         'Esta cuenta pertenece a su grupo. Para sacarla, selecciónala en la página del grupo.',
+      group_only:
+        'Un grupo solo admite facturas añadidas en él. Para compartir una factura allí, añádela desde la página del grupo.',
       paid_total: '{{name}} pagó {{amount}}',
       you_paid_total: 'Pagaste {{amount}}',
       borrowed_tag: 'Te prestaron',

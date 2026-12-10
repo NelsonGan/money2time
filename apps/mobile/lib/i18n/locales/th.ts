@@ -3076,8 +3076,6 @@ const th = {
     auto_add_off: 'ปิด',
     auto_add_search: 'ค้นหาอัลบั้มและกลุ่ม',
     auto_add_no_matches: 'ไม่มีอัลบั้มหรือกลุ่มที่ตรงกัน',
-    album_search: 'ค้นหาอัลบั้ม',
-    album_no_matches: 'ไม่มีอัลบั้มที่ตรงกัน',
     active_badge: 'ใช้งานอยู่',
     synced_badge: 'กลุ่ม',
     change_cover: 'เปลี่ยนปก',
@@ -3202,6 +3200,8 @@ const th = {
       remove_shared: 'บิลนี้อยู่ในกลุ่ม บิลจะถูกนำออกสำหรับคนอื่นทุกคน',
       shared_album: 'กลุ่ม',
       in_group: 'บิลนี้เป็นของกลุ่ม หากต้องการนำออก ให้เลือกบิลในหน้าของกลุ่ม',
+      group_only:
+        'กลุ่มรับเฉพาะบิลที่เพิ่มในกลุ่มเท่านั้น หากต้องการแชร์บิลในกลุ่ม ให้เพิ่มจากหน้าของกลุ่ม',
       paid_total: '{{name}} จ่าย {{amount}}',
       you_paid_total: 'คุณจ่าย {{amount}}',
       borrowed_tag: 'คุณยืม',

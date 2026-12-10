@@ -3146,8 +3146,6 @@ const pl = {
     auto_add_off: 'Wył.',
     auto_add_search: 'Szukaj albumów i grup',
     auto_add_no_matches: 'Brak pasujących albumów i grup.',
-    album_search: 'Szukaj albumów',
-    album_no_matches: 'Brak pasujących albumów.',
     active_badge: 'Aktywne',
     synced_badge: 'Grupa',
     change_cover: 'Zmień okładkę',
@@ -3275,6 +3273,8 @@ const pl = {
       remove_shared: 'Ten rachunek jest w grupie. Zostanie usunięty u wszystkich pozostałych.',
       shared_album: 'Grupa',
       in_group: 'Ten rachunek należy do swojej grupy. Aby go wyjąć, zaznacz go na stronie grupy.',
+      group_only:
+        'Grupa przyjmuje tylko rachunki dodane w niej. Aby udostępnić tam rachunek, dodaj go na stronie grupy.',
       paid_total: 'Zapłacił(a) {{name}}: {{amount}}',
       you_paid_total: 'Zapłacono przez Ciebie: {{amount}}',
       borrowed_tag: 'Do oddania',

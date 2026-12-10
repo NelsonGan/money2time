@@ -3136,8 +3136,6 @@ const da = {
     auto_add_off: 'Fra',
     auto_add_search: 'Søg i albummer og grupper',
     auto_add_no_matches: 'Ingen albummer eller grupper matcher.',
-    album_search: 'Søg i albummer',
-    album_no_matches: 'Ingen albummer matcher.',
     active_badge: 'Aktiv',
     synced_badge: 'Gruppe',
     change_cover: 'Skift forsidebillede',
@@ -3264,6 +3262,8 @@ const da = {
       remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
       shared_album: 'Gruppe',
       in_group: 'Regningen hører til gruppen. Vælg den på gruppens side for at tage den ud.',
+      group_only:
+        'En gruppe tager kun regninger, der er tilføjet i den. Tilføj en regning fra gruppens side for at dele den der.',
       paid_total: '{{name}} betalte {{amount}}',
       you_paid_total: 'Du betalte {{amount}}',
       borrowed_tag: 'Du lånte',

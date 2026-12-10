@@ -3119,8 +3119,6 @@ const hi = {
     auto_add_off: 'बंद',
     auto_add_search: 'एल्बम और ग्रुप खोजें',
     auto_add_no_matches: 'कोई एल्बम या ग्रुप मेल नहीं खाता।',
-    album_search: 'एल्बम खोजें',
-    album_no_matches: 'कोई एल्बम मेल नहीं खाता।',
     active_badge: 'सक्रिय',
     synced_badge: 'समूह',
     change_cover: 'कवर बदलें',
@@ -3247,6 +3245,8 @@ const hi = {
       remove_shared: 'यह बिल एक समूह में है। यह बाकी सभी के लिए हट जाएगा।',
       shared_album: 'समूह',
       in_group: 'यह बिल अपने समूह का है। इसे हटाने के लिए, समूह के पेज पर इसे चुनें।',
+      group_only:
+        'ग्रुप में सिर्फ़ वही बिल होते हैं जो उसमें जोड़े गए हों। वहाँ बिल शेयर करने के लिए उसे ग्रुप के पेज से जोड़ें।',
       paid_total: '{{name}} ने {{amount}} दिए',
       you_paid_total: 'आपने {{amount}} दिए',
       borrowed_tag: 'आपने उधार लिया',

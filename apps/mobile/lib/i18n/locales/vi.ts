@@ -3112,8 +3112,6 @@ const vi = {
     auto_add_off: 'Tắt',
     auto_add_search: 'Tìm album và nhóm',
     auto_add_no_matches: 'Không có album hoặc nhóm nào khớp.',
-    album_search: 'Tìm album',
-    album_no_matches: 'Không có album nào khớp.',
     active_badge: 'Đang hoạt động',
     synced_badge: 'Nhóm',
     change_cover: 'Đổi ảnh bìa',
@@ -3239,6 +3237,8 @@ const vi = {
       remove_shared: 'Hóa đơn này nằm trong một nhóm. Nó sẽ bị gỡ khỏi mọi người khác.',
       shared_album: 'Nhóm',
       in_group: 'Hóa đơn này thuộc về nhóm của nó. Để gỡ ra, hãy chọn nó trên trang của nhóm.',
+      group_only:
+        'Nhóm chỉ nhận các hóa đơn được thêm trong nhóm. Để chia hóa đơn ở đó, hãy thêm từ trang của nhóm.',
       paid_total: '{{name}} đã trả {{amount}}',
       you_paid_total: 'Bạn đã trả {{amount}}',
       borrowed_tag: 'Bạn mượn',
