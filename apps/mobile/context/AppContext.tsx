@@ -393,7 +393,7 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
 import { countsAsExpenseRow } from '~/utils/spending';
-import { storedDateNow, toStoredDate } from '~/utils/transactionDate';
+import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
   reconcileTransactionRows,
@@ -1973,8 +1973,9 @@ function applyTransactionFilters(
   const searchTerm = filters.search.trim().toLowerCase();
   const dateRange = filters.dateRange;
   // Stored dates compare as text only against bounds in the same form.
-  const dateRangeStart = dateRange ? toStoredDate(dateRange.start) : undefined;
-  const dateRangeEnd = dateRange ? toStoredDate(dateRange.end) : undefined;
+  const storedRange = dateRange ? storedDayRange(dateRange) : null;
+  const dateRangeStart = storedRange?.start;
+  const dateRangeEnd = storedRange?.end;
   const minAmount = filters.minAmount;
   const maxAmount = filters.maxAmount;
   const excludedAccountIdSet = new Set(filters.excludedAccountIds);

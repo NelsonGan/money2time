@@ -194,14 +194,6 @@ export function timeOfStoredDate(text: string): number {
 }
 
 /**
- * Whether `text` carries a clock time (anything but a bare day). An older
- * instant always does.
- */
-export function storedDateHasTime(text: string): boolean {
-  return !isDayOnlyDate(text);
-}
-
-/**
  * `stored` moved onto `dayKey`, keeping its clock time (a bare day stays a
  * bare day). `stored` must be in the stored form.
  */
@@ -211,10 +203,17 @@ export function withStoredDay(stored: string, dayKey: string): string {
 }
 
 /**
- * The first moment of `dayKey` and the last, as bounds that every stored date
- * on that day sorts between as text: `'2026-12-01' <= '2026-12-01T23:30:00.000'
- * <= '2026-12-01T23:59:59.999'`.
+ * A date range (`toRange`: whole days, as instants) as bounds stored dates
+ * compare against as text: from its first day, which a bare day of it sorts
+ * at, to the end of its last. Taken by day, since a day can start after
+ * midnight where daylight saving begins at midnight.
  */
-export function storedDayBounds(dayKey: string): { start: string; end: string } {
-  return { start: dayKey, end: `${dayKey}T23:59:59.999` };
+export function storedDayRange(range: { start: string; end: string }): {
+  start: string;
+  end: string;
+} {
+  return {
+    start: toStoredDate(range.start).slice(0, 10),
+    end: `${toStoredDate(range.end).slice(0, 10)}T23:59:59.999`,
+  };
 }

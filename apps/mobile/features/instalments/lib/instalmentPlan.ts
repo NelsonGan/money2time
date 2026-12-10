@@ -16,12 +16,8 @@ import {
   timeFromDateLocal,
 } from '~/utils/formatters';
 import type { RepeatingPattern } from '~/utils/recurringRules';
-import {
-  dateOfStoredDate,
-  timeOfStoredDate,
-  toStoredDate,
-  withStoredDay,
-} from '~/utils/transactionDate';
+import { clampStatementDate } from '~/utils/statementPeriods';
+import { timeOfStoredDate } from '~/utils/transactionDate';
 
 /** How often a plan's payments fall, as offered in the instalments sheet. */
 export type InstalmentFrequency = 'monthly' | 'biweekly' | 'weekly';
@@ -214,25 +210,19 @@ export function computeInstalmentFee(
 }
 
 /**
- * `start` (a stored date, see `utils/transactionDate`) moved on by whole
- * periods on the calendar: `months` later with the day clamped to a short
- * month, or `days` later, keeping its clock time if it has one. Calendar
- * arithmetic keeps every payment on the day the user picked wherever they
- * are.
+ * `dayKey` moved on by whole periods on the calendar: `months` later with the
+ * day clamped to a short month, or `days` later. Calendar arithmetic keeps
+ * every payment on the day the user picked wherever they are.
  */
-function shiftLocal(start: string, unit: 'months' | 'days', amount: number): string | null {
-  const startDate = dateOfStoredDate(start);
-  if (Number.isNaN(startDate.getTime())) return null;
-  const day = startDate.getDate();
-  const next =
-    unit === 'days'
-      ? new Date(startDate.getFullYear(), startDate.getMonth(), day + amount)
-      : new Date(startDate.getFullYear(), startDate.getMonth() + amount, 1);
-  if (unit === 'months') {
-    const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
-    next.setDate(Math.min(day, lastDay));
-  }
-  return withStoredDay(start, dayKeyFromDateLocal(next));
+function shiftDay(dayKey: string, unit: 'months' | 'days', amount: number): string {
+  const year = Number(dayKey.slice(0, 4));
+  const month = Number(dayKey.slice(5, 7)) - 1;
+  const day = Number(dayKey.slice(8, 10));
+  return dayKeyFromDateLocal(
+    unit === 'months'
+      ? clampStatementDate(year, month + amount, day)
+      : new Date(year, month, day + amount),
+  );
 }
 
 /**
@@ -254,21 +244,20 @@ export function instalmentScheduleDates(
   const safeInterval = Math.max(1, Math.trunc(interval) || 1);
   // Payments are days, each due from the start of its day; an instant an
   // older version stored is read on the phone's calendar.
-  const startText = toStoredDate(startIso);
-  if (Number.isNaN(timeOfStoredDate(startText))) return dates;
-  const start = startText.slice(0, 10);
+  if (Number.isNaN(timeOfStoredDate(startIso))) return dates;
+  const start = dayKeyFromIsoLocal(startIso);
   dates.push(start);
   for (let index = 1; index < safeCount; index += 1) {
     const steps = safeInterval * index;
     const next =
       pattern === 'monthly'
-        ? shiftLocal(start, 'months', steps)
+        ? shiftDay(start, 'months', steps)
         : pattern === 'yearly'
-          ? shiftLocal(start, 'months', steps * 12)
+          ? shiftDay(start, 'months', steps * 12)
           : pattern === 'weekly'
-            ? shiftLocal(start, 'days', steps * 7)
+            ? shiftDay(start, 'days', steps * 7)
             : pattern === 'daily'
-              ? shiftLocal(start, 'days', steps)
+              ? shiftDay(start, 'days', steps)
               : null;
     if (!next) break;
     dates.push(next);

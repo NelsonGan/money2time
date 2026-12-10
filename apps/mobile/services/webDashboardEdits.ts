@@ -470,12 +470,6 @@ export function createdAt(day: string, now: Date = new Date()): string {
   return dateForNewTransaction(day, now);
 }
 
-/** A rule's run date: the day itself. */
-const dayStart = (day: string) => day;
-
-/** A rule's end date: the day itself, which a rule's end includes. */
-const dayEnd = (day: string) => day;
-
 // ----------------------------------------------------------------- planning --
 
 type Ctx = EditLookup & {
@@ -1052,14 +1046,11 @@ function rulePayload(
   const name = (pick('name', current?.name) ?? '').trim();
   const amount = pick('amount', current?.amount);
   if (!name || amount === undefined) return refuse('invalid');
-  const nextRunDate = fields.nextRunDate ? dayStart(fields.nextRunDate) : current?.nextRunDate;
+  // A rule's run and end dates are days, as the app's rule editor stores them;
+  // a rule's end includes its day.
+  const nextRunDate = fields.nextRunDate || current?.nextRunDate;
   if (!nextRunDate) return refuse('invalid');
-  const endDate =
-    'endDate' in fields
-      ? fields.endDate
-        ? dayEnd(fields.endDate)
-        : null
-      : (current?.endDate ?? null);
+  const endDate = 'endDate' in fields ? fields.endDate || null : (current?.endDate ?? null);
   // Checked only when the dates change: a rule that ran past its end keeps a
   // next run after it, and the app still lets it be renamed or resumed.
   const datesChange = 'nextRunDate' in fields || 'endDate' in fields;

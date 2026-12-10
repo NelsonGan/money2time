@@ -20,7 +20,7 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 import { escapeLike, rankNoteSuggestions } from '~/utils/noteSuggestions';
 import { perfSpan } from '~/utils/perfTrace';
-import { toStoredDate } from '~/utils/transactionDate';
+import { storedDayRange, toStoredDate } from '~/utils/transactionDate';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 import {
@@ -431,6 +431,7 @@ function matchesIncludedCategory(transaction: TransactionWithRelations, category
 }
 
 function buildSqlPredicates(normalized: TransactionFilters) {
+  const storedRange = normalized.dateRange ? storedDayRange(normalized.dateRange) : null;
   const predicates = [
     isNull(transactionsTable.deletedAt),
     inActiveLedger(transactionsTable),
@@ -442,12 +443,8 @@ function buildSqlPredicates(normalized: TransactionFilters) {
           ? eq(transactionsTable.type, normalized.type)
           : undefined,
     // Stored dates compare as text only against bounds in the same form.
-    normalized.dateRange
-      ? gte(transactionsTable.date, toStoredDate(normalized.dateRange.start))
-      : undefined,
-    normalized.dateRange
-      ? lte(transactionsTable.date, toStoredDate(normalized.dateRange.end))
-      : undefined,
+    storedRange ? gte(transactionsTable.date, storedRange.start) : undefined,
+    storedRange ? lte(transactionsTable.date, storedRange.end) : undefined,
     normalized.accountId
       ? or(
           eq(transactionsTable.accountId, normalized.accountId),

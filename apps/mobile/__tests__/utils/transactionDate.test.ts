@@ -5,6 +5,7 @@ import {
   dateForNewTransaction,
   dateKeepingTimeOfDay,
   dayKeyFromIsoLocal,
+  toRange,
 } from '~/utils/formatters';
 import { resetLocalDays } from '~/utils/localDate';
 import {
@@ -14,7 +15,6 @@ import {
   localDateTimeText,
   storedDateAtOffset,
   storedDateNow,
-  storedDayBounds,
   toStoredDate,
   withStoredDay,
 } from '~/utils/transactionDate';
@@ -33,6 +33,8 @@ function inZone<T>(zone: string, task: () => T): T {
     resetLocalDays();
   }
 }
+
+const ZONES = ['Asia/Kuala_Lumpur', 'Asia/Ho_Chi_Minh', 'America/Los_Angeles', 'Asia/Kathmandu'];
 
 describe('the stored form', () => {
   it('tells a bare day, a local time and an older instant apart', () => {
@@ -73,11 +75,21 @@ describe('the stored form', () => {
       '2026-12-01T23:59:00.000',
       '2026-12-02',
     ]);
-    const { start, end } = storedDayBounds('2026-12-01');
-    dates.slice(1, 4).forEach((date) => {
-      expect(date >= start && date <= end).toBe(true);
+  });
+
+  it.each(ZONES)('filters a day by the range bounds the app builds, in %s', (zone) => {
+    inZone(zone, () => {
+      // A date-range filter: local midnight to 23:59:59.999, as instants.
+      const range = toRange(new Date(2026, 11, 1), new Date(2026, 11, 1));
+      const start = toStoredDate(range.start);
+      const end = toStoredDate(range.end);
+      expect([start, end]).toEqual(['2026-12-01', '2026-12-01T23:59:59.999']);
+      const inside = (date: string) => date >= start && date <= end;
+      expect(
+        ['2026-12-01', '2026-12-01T00:00:01.000', '2026-12-01T23:59:00.000'].every(inside),
+      ).toBe(true);
+      expect(['2026-11-30', '2026-11-30T23:59:59.999', '2026-12-02'].some(inside)).toBe(false);
     });
-    expect('2026-12-02' > end).toBe(true);
   });
 
   it('writes a wall clock at a fixed offset, and a midnight as the day', () => {

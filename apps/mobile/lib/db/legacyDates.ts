@@ -10,11 +10,13 @@
 // Home is the zone the dates were written in, which is not always the one the
 // phone is in when this runs: an update installed on a trip would freeze every
 // entry a day early. The dates say where home is. A day picked in the editor
-// and every recurring run were stored as local midnight, so the offset each of
-// those implies is the zone it was written in. When the phone's own zone
-// explains them (the usual case, and the only one that follows daylight
-// saving), it is used; when one fixed offset explains more of them, the phone
-// is away and that offset is home.
+// was stored as local midnight, so the offset it implies is the zone it was
+// written in. Only entries the user made count: recurring runs and rule dates
+// were also stepped in UTC by versions older still, and their UTC midnights
+// would vote for UTC. When the phone's own zone explains the picked days (the
+// usual case, and the only one that follows daylight saving), it is used;
+// when one fixed offset explains more of them, the phone is away and that
+// offset is home.
 //
 // Run by migration 105 and after a restore (a backup from an older version
 // brings its instants back). `updated_at` is left alone, as migration 076 does:
@@ -23,7 +25,7 @@
 // rows are left as they are: nothing shows them, and rewriting them would only
 // send them through Cloud Sync again.
 
-import { runDayKeyOfAt } from '~/utils/recurringRules';
+import { recurringRunRuleId, runDayKeyOfAt } from '~/utils/recurringRules';
 import { deviceEastOffsetMinutes, isZonedDate, storedDateAtOffset } from '~/utils/transactionDate';
 
 /** The part of expo-sqlite's database this needs (the app's, or a test's). */
@@ -141,7 +143,10 @@ export function rewriteLegacyDates(
 
   const timeOf = (row: DatedRow) => Date.parse(row.value);
   const offsetAt = homeOffsetFor(
-    [...transactions, ...nextRuns, ...planStarts].map(timeOf).filter(Number.isFinite),
+    transactions
+      .filter((row) => recurringRunRuleId(row.id) === null)
+      .map(timeOf)
+      .filter(Number.isFinite),
     deviceOffsetAt,
   );
   if (offsetAt !== deviceOffsetAt) result.fixedHomeOffset = offsetAt(0);

@@ -115,7 +115,7 @@ export function reorderUpdatesForDrag(
   // time gets its start written out in full instead, which is stored as that
   // bare day.
   if (DATE_ONLY.test(date) && !DATE_ONLY.test(moved.transaction.date)) {
-    date = localDateTimeText(new Date(timeFromDateLocal(date)));
+    date = `${date}T00:00:00.000`;
   }
   const time = timeFromDateLocal(date);
   const sameInstant = timeFromDateLocal(moved.transaction.date) === time;

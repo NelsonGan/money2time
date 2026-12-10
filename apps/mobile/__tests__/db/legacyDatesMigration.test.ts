@@ -169,6 +169,54 @@ describe('migration 105', () => {
     expect(dateOf(app, 'lunch')?.date).toBe('2026-07-15T12:20:31.004');
     app.close();
   });
+
+  it('finds home from the user’s own entries, not runs stepped in UTC', () => {
+    const app = openAppDatabase();
+    changeTimeZone('Asia/Ho_Chi_Minh');
+    // Two days picked in Kuala Lumpur, outnumbered by runs an older version
+    // stepped at UTC midnight.
+    addTransaction(app, 'allowance', '2026-11-30T16:00:00.000Z');
+    addTransaction(app, 'parking', '2026-12-02T16:00:00.000Z');
+    ['01', '02', '03', '04', '05'].forEach((day) =>
+      addTransaction(app, `rr:rent:2026-12-${day}`, `2026-12-${day}T00:00:00.000Z`),
+    );
+
+    expect(rewriteLegacyDates(app.db).fixedHomeOffset).toBe(480);
+    expect(dateOf(app, 'allowance')?.date).toBe('2026-12-01');
+    expect(dateOf(app, 'parking')?.date).toBe('2026-12-03');
+    // A run keeps the day it showed at home.
+    expect(dateOf(app, 'rr:rent:2026-12-01')?.date).toBe('2026-12-01T08:00:00.000');
+    app.close();
+  });
+
+  it('finds a western home when the update runs in Asia', () => {
+    const app = openAppDatabase();
+    changeTimeZone('Asia/Tokyo');
+    // Days picked in Los Angeles (UTC−8 in winter), and lunch at 12:30 there.
+    addTransaction(app, 'rent', '2026-12-01T08:00:00.000Z');
+    addTransaction(app, 'gas', '2026-12-04T08:00:00.000Z');
+    addTransaction(app, 'lunch', '2026-12-04T20:30:12.345Z');
+
+    expect(rewriteLegacyDates(app.db).fixedHomeOffset).toBe(-480);
+    expect(dateOf(app, 'rent')?.date).toBe('2026-12-01');
+    expect(dateOf(app, 'gas')?.date).toBe('2026-12-04');
+    expect(dateOf(app, 'lunch')?.date).toBe('2026-12-04T12:30:12.345');
+    app.close();
+  });
+
+  it('reads offsets written out, and leaves values that are not dates', () => {
+    const app = openAppDatabase();
+    changeTimeZone('Asia/Kuala_Lumpur');
+    addTransaction(app, 'colon', '2026-12-01T00:00:00.000+08:00');
+    addTransaction(app, 'no-colon', '2026-12-01T09:30:00+0800');
+    addTransaction(app, 'junk', 'garbageZ');
+
+    expect(rewriteLegacyDates(app.db).transactions).toBe(2);
+    expect(dateOf(app, 'colon')?.date).toBe('2026-12-01');
+    expect(dateOf(app, 'no-colon')?.date).toBe('2026-12-01T09:30:00.000');
+    expect(dateOf(app, 'junk')?.date).toBe('garbageZ');
+    app.close();
+  });
 });
 
 describe('homeOffsetFor', () => {
