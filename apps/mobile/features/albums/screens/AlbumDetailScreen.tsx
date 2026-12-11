@@ -89,7 +89,7 @@ import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
 } from '../components/BreakdownMemberSheet';
-import { type RecordedPayment, RecordPaymentSheet } from '../components/RecordPaymentSheet';
+import { RecordPaymentSheet } from '../components/RecordPaymentSheet';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
@@ -106,14 +106,15 @@ import {
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
 import { openShares, pairwiseDebts } from '../lib/groupDebts';
-import { undonePaymentRows } from '../lib/groupRows';
-import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
+  type GroupRecording,
+  groupRecordings,
   isGroupPaymentRow,
-  offBillRecordings,
-} from '../lib/offBillPayments';
+} from '../lib/groupRecordings';
+import { undonePaymentRows } from '../lib/groupRows';
+import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import { othersBillRows } from '../lib/othersBills';
 import {
   listGroupActivity,
@@ -187,7 +188,7 @@ export function AlbumDetailScreen({
     editGroupBills,
     addTransactionsToAlbum,
     settleGroupDebt,
-    undoGroupRecording,
+    deleteGroupRecording,
   } = useApp();
   const { transactions } = useTransactions();
   const themeColors = useThemeColors();
@@ -553,9 +554,9 @@ export function AlbumDetailScreen({
         : [],
     [albumTransactions, group.self, group.share, groupCategories, sharedBills],
   );
-  // Record a payment's recordings with money on no bill have no entry of
+  // Payments recorded between members (Record a payment) have no entry of
   // anyone's: each is a row of its own, opened to change or delete it.
-  const recordings = useMemo(() => offBillRecordings(sharedSettlements), [sharedSettlements]);
+  const recordings = useMemo(() => groupRecordings(sharedSettlements), [sharedSettlements]);
   const paymentRows = useMemo(() => {
     if (!group.share || !group.self || recordings.length === 0) return [];
     const selfId = group.self.id;
@@ -584,24 +585,18 @@ export function AlbumDetailScreen({
     [albumTransactions, othersBills, paymentRows],
   );
   // The recording open in Record a payment's sheet, to change or delete.
-  const [editingPayment, setEditingPayment] = useState<{
-    settlementId: string;
-    payment: RecordedPayment;
-  } | null>(null);
+  const [editingPayment, setEditingPayment] = useState<GroupRecording | null>(null);
   const [paymentSheetUsed, setPaymentSheetUsed] = useState(false);
   const openPayment = useCallback(
     (rowId: string) => {
       const settlementId = groupPaymentSettlementId(rowId);
       const item = recordings.find((recording) => recording.settlementId === settlementId);
-      if (!item || !group.self) return;
+      if (!item) return;
       void triggerHaptic('selection');
       setPaymentSheetUsed(true);
-      setEditingPayment({
-        settlementId: item.settlementId,
-        payment: { from: item.from, to: item.to, amount: item.amount, currency: item.currency },
-      });
+      setEditingPayment(item);
     },
-    [group.self, recordings],
+    [recordings],
   );
   // Each pair's own debts as they would be without the recording open, which
   // the sheet's line says the changed one pays.
@@ -623,7 +618,7 @@ export function AlbumDetailScreen({
     const codes = new Set(
       sharedBills.filter((bill) => !bill.deletedAt).map((bill) => bill.currency),
     );
-    if (editingPayment) codes.add(editingPayment.payment.currency);
+    if (editingPayment) codes.add(editingPayment.currency);
     return [...codes].sort();
   }, [editingPayment, sharedBills]);
   const othersBillById = useMemo(
@@ -1320,25 +1315,25 @@ export function AlbumDetailScreen({
           selfId={group.self.id}
           debts={editingDebts}
           currencies={paymentCurrencies}
-          editing={editingPayment?.payment ?? null}
+          editing={editingPayment}
           onClose={() => setEditingPayment(null)}
           onConfirm={(payment, accountId) => {
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
             if (!open || !groupId) return;
-            const date = recordings.find((item) => item.settlementId === open.settlementId)?.date;
+            // Saved over the old one, on its day.
             void settleGroupDebt(groupId, payment, accountId, {
               record: true,
               replacing: open.settlementId,
-              date,
+              date: open.date,
             });
           }}
           onDelete={() => {
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
-            if (open && groupId) void undoGroupRecording(groupId, open.settlementId);
+            if (open && groupId) void deleteGroupRecording(groupId, open.settlementId);
           }}
         />
       ) : null}

@@ -6,9 +6,12 @@ import {
 
 import { paidFrom } from './groupDebts';
 
-/** A Record a payment that put some of its money on no bill: what its row in the Transactions tab shows. */
-export interface OffBillRecording {
-  /** One of its rows: undoing it undoes the whole recording (`undonePaymentRows`). */
+/** Record a payment's batches start so (`rec-<id>.<n>`), to be listed whatever they paid. */
+export const RECORDING_BATCH_PREFIX = 'rec-';
+
+/** One payment between two members, as its row in the group's Transactions tab shows it. */
+export interface GroupRecording {
+  /** One of its rows: deleting it deletes the whole act (`undonePaymentRows`). */
   settlementId: string;
   from: string;
   to: string;
@@ -20,36 +23,50 @@ export interface OffBillRecording {
 }
 
 /**
- * The live recordings with a part on no bill, newest first, one per act
- * (`<batch>.<n>` ids). Those are the only payments that have no entry to
- * change them from, so the group's Transactions tab lists them. The rows the app writes by itself
- * to close an even group (`even-…`) are left out: nobody recorded them.
+ * The live payments that have no entry of anyone's to change them from,
+ * newest first, one per act (`<batch>.<n>` ids): every Record a payment, and
+ * any other act with money on no bill (paying such money back). The group's
+ * Transactions tab lists them. A Settle up only on bills is left out (its
+ * entries say it), and so are the rows the app writes by itself to close an
+ * even group (`even-…`): nobody recorded them.
  */
-export function offBillRecordings(settlements: readonly AlbumSettlement[]): OffBillRecording[] {
-  const live = settlements.filter((item) => !item.deletedAt);
+export function groupRecordings(settlements: readonly AlbumSettlement[]): GroupRecording[] {
   const batchOf = (id: string) => (id.includes('.') ? id.slice(0, id.indexOf('.')) : id);
   const byBatch = new Map<string, AlbumSettlement[]>();
-  for (const item of live) {
+  for (const item of settlements) {
+    if (item.deletedAt) continue;
     const batch = batchOf(item.id);
     const list = byBatch.get(batch);
     if (list) list.push(item);
     else byBatch.set(batch, [item]);
   }
-  const recordings: OffBillRecording[] = [];
+  const recordings: GroupRecording[] = [];
   for (const [batch, rows] of byBatch) {
-    const offBill = rows.find((item) => item.expenseId === null);
-    if (!offBill || batch.startsWith('even-')) continue;
-    const inCurrency = rows
-      .filter((item) => item.currency === offBill.currency)
+    if (batch.startsWith('even-')) continue;
+    const recorded = batch.startsWith(RECORDING_BATCH_PREFIX);
+    if (!recorded && !rows.some((item) => item.expenseId === null)) continue;
+    // An act is one payment in one currency, from whoever gave the most to
+    // whoever got the most, however many bills it went along.
+    const first = rows[0];
+    const moves = rows
+      .filter((item) => item.currency === first.currency)
       .map((item) => ({ from: item.fromMember, to: item.toMember, amount: item.amount }));
+    const net = new Map<string, number>();
+    for (const move of moves) {
+      net.set(move.from, (net.get(move.from) ?? 0) - move.amount);
+      net.set(move.to, (net.get(move.to) ?? 0) + move.amount);
+    }
+    const ranked = [...net].sort((a, b) => a[1] - b[1]);
+    const from = ranked[0][0];
+    const to = ranked[ranked.length - 1][0];
     recordings.push({
-      settlementId: offBill.id,
-      from: offBill.fromMember,
-      to: offBill.toMember,
-      currency: offBill.currency,
-      amount: paidFrom(inCurrency, offBill.fromMember),
-      date: offBill.date,
-      createdAt: offBill.createdAt,
+      settlementId: first.id,
+      from,
+      to,
+      currency: first.currency,
+      amount: paidFrom(moves, from),
+      date: first.date,
+      createdAt: first.createdAt,
     });
   }
   return recordings.sort((a, b) =>
@@ -82,7 +99,7 @@ export function groupPaymentSettlementId(rowId: string): string | null {
  * transfer that counts as nobody's spending, so day totals leave it out.
  */
 export function groupPaymentRows(
-  recordings: readonly OffBillRecording[],
+  recordings: readonly GroupRecording[],
   nameOf: (memberId: string) => string,
   groupId: string,
   title: string,

@@ -1,9 +1,9 @@
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
+  groupRecordings,
   isGroupPaymentRow,
-  offBillRecordings,
-} from '~/features/albums/lib/offBillPayments';
+} from '~/features/albums/lib/groupRecordings';
 import type { AlbumSettlement } from '~/types';
 
 function row(
@@ -30,34 +30,40 @@ function row(
   };
 }
 
-describe('recordings with money on no bill', () => {
+describe('payments recorded between members', () => {
   it('lists each act once with all it paid, newest first, and leaves out the rest', () => {
     const later = '2026-12-11T09:00:00.000Z';
-    const list = offBillRecordings([
+    const list = groupRecordings([
       // Mei owed Ali 20 net (60 one way, 40 back on two bills) and gave 50.
-      row('a.0', 'dinner', 'mei', 'ali', 60),
-      row('a.1', 'scooter', 'ali', 'mei', 40),
-      row('a.2', null, 'mei', 'ali', 30),
-      // Only on bills: its entry undoes it.
+      row('rec-a.0', 'dinner', 'mei', 'ali', 60),
+      row('rec-a.1', 'scooter', 'ali', 'mei', 40),
+      row('rec-a.2', null, 'mei', 'ali', 30),
+      // Record a payment that only paid bills: listed all the same.
+      row('rec-e.0', 'villa', 'sam', 'me', 120),
+      // A Settle up only on bills: its entries say it.
       row('b.0', 'villa', 'sam', 'me', 120),
-      // Undone.
-      { ...row('c.0', null, 'me', 'sam', 5), deletedAt: later },
+      // Paying back money owed on no bill, from a Balances row.
+      row('f.0', null, 'ali', 'mei', 30),
+      // Deleted.
+      { ...row('rec-c.0', null, 'me', 'sam', 5), deletedAt: later },
       // Closing an even group, by the app.
       row('even-1f.0', null, 'ali', 'mei', 10),
-      row('d.0', null, 'me', 'sam', 50, later),
+      row('rec-d.0', null, 'me', 'sam', 50, later),
     ]);
     expect(list.map((item) => [item.settlementId, item.from, item.to, item.amount])).toEqual([
-      ['d.0', 'me', 'sam', 50],
-      ['a.2', 'mei', 'ali', 50],
+      ['rec-d.0', 'me', 'sam', 50],
+      ['rec-e.0', 'sam', 'me', 120],
+      ['rec-a.0', 'mei', 'ali', 50],
+      ['f.0', 'ali', 'mei', 30],
     ]);
   });
 });
 
 describe('recordings as rows of the Transactions tab', () => {
   it('is a payment between the two members, counted as nobody’s spending, found again by its id', () => {
-    const [recording] = offBillRecordings([
-      row('a.0', 'dinner', 'mei', 'ali', 20),
-      row('a.1', null, 'mei', 'ali', 30),
+    const [recording] = groupRecordings([
+      row('rec-a.0', 'dinner', 'mei', 'ali', 20),
+      row('rec-a.1', null, 'mei', 'ali', 30),
     ]);
     const names: Record<string, string> = { mei: 'Mei', ali: 'Ali' };
     const [item] = groupPaymentRows([recording], (id) => names[id], 'bali', 'Payment');
@@ -75,7 +81,7 @@ describe('recordings as rows of the Transactions tab', () => {
     });
     expect(isGroupPaymentRow(item)).toBe(true);
     expect(isGroupPaymentRow({ id: 'dinner' })).toBe(false);
-    expect(groupPaymentSettlementId(item.id)).toBe('a.1');
+    expect(groupPaymentSettlementId(item.id)).toBe('rec-a.0');
     expect(groupPaymentSettlementId('dinner')).toBeNull();
   });
 });

@@ -22,7 +22,7 @@ import {
   useAlbumBillSide,
   useAlbumBillView,
 } from '~/features/albums/lib/albumBillSides';
-import { isGroupPaymentRow } from '~/features/albums/lib/offBillPayments';
+import { isGroupPaymentRow } from '~/features/albums/lib/groupRecordings';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { PersonAvatar as InitialAvatar } from '~/features/transactions/components/PersonAvatar';
