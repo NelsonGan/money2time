@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { InfoTooltipButton, Text, ThemeModal } from '~/components/ui';
@@ -151,8 +151,16 @@ function AlbumRateModal({ code, main, current, fallback, onClose, onSave }: Albu
   // Shown as Settings › Exchange rates shows a rate.
   const shown = current ?? fallback;
   const initial = shown === null ? '' : formatFxRate(shown);
+  // Filled in once per opening: a rate refresh while the box is open must
+  // not wipe what the user is typing. `seeded` is what it was filled with.
+  const seeded = useRef<{ code: string; text: string } | null>(null);
   useEffect(() => {
-    if (code) setDraft(initial);
+    if (!code) {
+      seeded.current = null;
+    } else if (seeded.current?.code !== code) {
+      seeded.current = { code, text: initial };
+      setDraft(initial);
+    }
   }, [code, initial]);
   const parsed = parseEditableFxValue(draft);
 
@@ -208,7 +216,7 @@ function AlbumRateModal({ code, main, current, fallback, onClose, onSave }: Albu
           ) : null}
 
           <View className="mt-5 flex-row items-center justify-end gap-2.5">
-            {current !== null ? (
+            {current !== null && fallback !== null ? (
               <Pressable
                 testID="album-rate-use-default"
                 onPress={() => code && onSave(code, null)}
@@ -235,7 +243,7 @@ function AlbumRateModal({ code, main, current, fallback, onClose, onSave }: Albu
               onPress={() => {
                 if (!code || parsed === null) return;
                 // The app's rate left as it was is no rate of the album's.
-                if (current === null && draft.trim() === initial) {
+                if (current === null && draft.trim() === seeded.current?.text) {
                   onClose();
                   return;
                 }

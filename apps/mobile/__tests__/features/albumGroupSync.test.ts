@@ -360,6 +360,34 @@ describe('a bill the user paid', () => {
     expect(projectGroup(GROUP, moved)).toBe(false);
   });
 
+  it('moves an account in the main currency at the album’s rate too, like a new entry', () => {
+    const rated = {
+      ...env,
+      rateTable: { base: 'MYR', rates: { MYR: 1, VND: 6280 }, asOfDate: null },
+    };
+    groupRows.upsertExpense({
+      id: 'ticket',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Ticket',
+      amount: 600000,
+      currency: 'VND',
+      category: 'fun',
+      paidBy: 'me',
+      shares: ['me', 'aisha', 'ben'].map((memberId) => ({ memberId, amount: 200000 })),
+      createdBy: 'u-me',
+    });
+    const entry = () =>
+      app.all(
+        'SELECT amount, reporting_amount, account_amount FROM transactions WHERE id = ?',
+        'ticket',
+      )[0];
+    projectGroup(GROUP, rated);
+    expect(entry()).toEqual({ amount: 600000, reporting_amount: 95.54, account_amount: 95.54 });
+    projectGroup(GROUP, { ...rated, fixedRateFor: () => 1 / 6000 });
+    expect(entry()).toEqual({ amount: 600000, reporting_amount: 100, account_amount: 100 });
+  });
+
   it('is the whole bill, with what each member owes', () => {
     addBill('dinner', 'me');
     projectGroup(GROUP, env);

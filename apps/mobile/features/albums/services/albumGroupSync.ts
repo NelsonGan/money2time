@@ -316,7 +316,12 @@ function expenseAmounts(
         reportingCurrency: existing.reporting_currency,
         reportingAmount: normalizeMoneyAmount(scaled.amount * fixed),
         fxRate: fixed,
-        accountAmount: scaled.accountAmount,
+        // An account in the main currency moves what the entry reports, as a
+        // new entry's does (its rate table holds the album's rate).
+        accountAmount:
+          accountCurrency === env.reportingCurrency && scaled.accountAmount !== null
+            ? normalizeMoneyAmount(scaled.amount * fixed)
+            : scaled.accountAmount,
       };
     }
     return {

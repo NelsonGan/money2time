@@ -22,7 +22,7 @@ import {
   type MonthCycle,
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
-import { albumOfEntries, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
+import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
@@ -277,6 +277,11 @@ export type Trip = {
   ended: boolean;
   /** Offline people this album is split with (not shared); empty when none or from older apps. */
   splitWith: { id: string; name: string }[];
+  /**
+   * The user's own exchange rates for a shared album's bills (1 base = rate),
+   * or null. Its entries' main-currency amounts were converted at them already.
+   */
+  fxRates: { base: string; rates: Record<string, number> } | null;
   txIds: string[];
   /** Its fixed chart colour as a line in the category lists. */
   color: string;
@@ -925,6 +930,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
         archived: !!row.archived_at,
         ended: !!row.share_ended_at,
         splitWith: parseSplitWithJson(row.split_with_json),
+        fxRates: parseAlbumRates(row.fx_rates_json),
         txIds: ids,
         color: OTHER_COLOR,
       };

@@ -496,7 +496,9 @@ const TransactionItemBody = memo(
       showSign: isBalanceAdjustment,
       neutralSign: isTransfer,
       trueHourlyRate: isTransfer || isBalanceAdjustment ? 0 : rate,
-      currencyCode: transaction.currency,
+      // Time mode falls back to money for its reporting figure: a shared
+      // bill's is in the main currency.
+      currencyCode: isTimeMode && billSide ? mainCurrency : transaction.currency,
     });
     // A shared bill's right side says what is still owed on it, in the same
     // currency as the share: money, whatever the display mode. A bill the

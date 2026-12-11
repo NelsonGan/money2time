@@ -4588,13 +4588,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const userId = sharedAlbumFor(groupId)?.userId;
       if (!userId) return null;
       const groupCategories = albumGroupsRepository.listCategories(groupId);
-      // The album's own rates convert its bills, over the app's.
-      const albumRates = albumsRepository.getById(groupId)?.fxRates ?? null;
-      const ownRates = albumRatesInto(albumRates, reportingCurrencyRef.current);
+      // The album's own rates convert its bills, over the app's; rates set
+      // in another main currency say nothing any more, as the album's
+      // Exchange rates card shows.
+      const base = reportingCurrencyRef.current;
+      const ownRates = albumRatesInto(albumsRepository.getById(groupId)?.fxRates, base);
       return {
         userId,
         meLabel: I18n.t('transactions.editor.split.me_label'),
-        rateTable: rateTableWithAlbumRates(rateTableRef.current, albumRates),
+        rateTable: rateTableWithAlbumRates(rateTableRef.current, { base, rates: ownRates }),
         reportingCurrency: reportingCurrencyRef.current,
         fixedRateFor: (currency) => (ownRates[currency] ? 1 / ownRates[currency] : null),
         currencyOf: (accountId) => accountCurrencyOf(accountId) ?? null,
@@ -4855,13 +4857,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const album = albumsRepository.getById(albumId);
       if (!album) return;
       const base = reportingCurrencyRef.current;
+      // Back on the app's rate: the entries the album's rate converted take
+      // today's rate again, once. Without one the album's rate stays, or
+      // they would keep it while the album said it had none.
+      const appRate = rate === null ? resolveRate(currency, base, rateTableRef.current) : null;
+      if (rate === null && appRate === null) return;
       const next = withAlbumRate(album.fxRates, base, currency, rate);
       albumsRepository.update(albumId, { fxRatesJson: serializeAlbumRates(next) });
       const env = groupEnvFor(albumId);
       if (env) {
-        // Back on the app's rate: the entries the album's rate converted
-        // take today's rate again, once.
-        const appRate = rate === null ? resolveRate(currency, base, rateTableRef.current) : null;
         try {
           projectGroup(albumId, {
             ...env,
