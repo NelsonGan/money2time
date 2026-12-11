@@ -3222,6 +3222,15 @@ const vi = {
       row: 'Đơn giản hóa nợ nhóm',
       info: 'Gộp các khoản nợ trong nhóm để phải trả ít lần hơn. Tổng số mỗi người trả hoặc nhận vẫn như cũ.',
     },
+    rates: {
+      title: 'Tỷ giá',
+      info: 'Các mục của bạn cho hóa đơn của nhóm này được quy đổi sang {{currency}} theo các tỷ giá này. Đặt tỷ giá của riêng bạn, như tỷ giá bạn đã đổi tiền; chỉ bạn thấy. Số tiền mỗi người nợ vẫn theo đơn vị tiền của từng hóa đơn.',
+      default_tag: 'Mặc định',
+      custom: 'Tùy chỉnh',
+      default_rate: 'Tỷ giá mặc định: {{rate}}',
+      use_default: 'Dùng mặc định',
+      no_rate: 'Không có tỷ giá',
+    },
     join: {
       title: 'Nhóm',
       own: 'Đây là một trong các nhóm của bạn.',

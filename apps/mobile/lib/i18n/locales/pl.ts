@@ -3258,6 +3258,15 @@ const pl = {
       row: 'Uprość długi grupy',
       info: 'Łączy długi w grupie, żeby było mniej płatności. Nikt nie płaci ani nie dostaje łącznie więcej.',
     },
+    rates: {
+      title: 'Kursy walut',
+      info: 'Twoje wpisy za rachunki tej grupy są przeliczane na {{currency}} po tych kursach. Ustaw własny, np. kurs, po jakim wymieniłeś pieniądze; widzisz go tylko ty. To, kto ile jest winien, zostaje w walucie każdego rachunku.',
+      default_tag: 'Domyślny',
+      custom: 'Własny',
+      default_rate: 'Kurs domyślny: {{rate}}',
+      use_default: 'Użyj domyślnego',
+      no_rate: 'Brak kursu',
+    },
     join: {
       title: 'Grupa',
       own: 'To jedna z Twoich grup.',

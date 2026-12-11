@@ -50,8 +50,16 @@ export interface GroupEnv {
   userId: string;
   /** The name the user's own row carries ("Me"). */
   meLabel: string;
+  /** The app's rates, with the album's own over them (`rateTableWithAlbumRates`). */
   rateTable: RateTable;
   reportingCurrency: string;
+  /**
+   * The rate (1 currency = rate of the reporting currency) every entry of the
+   * group's bills in `currency` is converted at, even one that froze another:
+   * the album's own rate, or the app's while one is being put back. Null
+   * keeps the rate each entry froze when it was written.
+   */
+  fixedRateFor?: (currency: string) => number | null;
   currencyOf: (accountId: string) => string | null;
   /** The account a new entry lands on, or null without one. */
   defaultAccountId: string | null;
@@ -257,6 +265,11 @@ function ensureInAlbum(albumId: string, transactionId: string): boolean {
   return true;
 }
 
+/** Two rates that are the same but for float noise. */
+function sameRate(a: number | null, b: number): boolean {
+  return a !== null && Math.abs(a - b) <= Math.abs(b) * 1e-9;
+}
+
 /** The frozen currency figures of an expense of `amount`, keeping the rates `existing` froze. */
 function expenseAmounts(
   env: GroupEnv,
@@ -292,6 +305,25 @@ function expenseAmounts(
             : null,
       }),
     );
+    // A rate the album fixes for its currency replaces the one the entry froze.
+    const fixed =
+      existing.reporting_currency === env.reportingCurrency && currency !== env.reportingCurrency
+        ? (env.fixedRateFor?.(currency) ?? null)
+        : null;
+    if (fixed !== null && !sameRate(existing.fx_rate, fixed)) {
+      return {
+        amount: scaled.amount,
+        reportingCurrency: existing.reporting_currency,
+        reportingAmount: normalizeMoneyAmount(scaled.amount * fixed),
+        fxRate: fixed,
+        // An account in the main currency moves what the entry reports, as a
+        // new entry's does (its rate table holds the album's rate).
+        accountAmount:
+          accountCurrency === env.reportingCurrency && scaled.accountAmount !== null
+            ? normalizeMoneyAmount(scaled.amount * fixed)
+            : scaled.accountAmount,
+      };
+    }
     return {
       amount: scaled.amount,
       reportingCurrency: existing.reporting_currency,
@@ -330,6 +362,7 @@ function writeExpense(
     !sameMoney(existing.amount, input.amount) ||
     existing.currency !== input.currency ||
     !sameMoney(existing.reporting_amount, input.reportingAmount) ||
+    (existing.fx_rate ?? null) !== (input.fxRate ?? null) ||
     !sameMoney(existing.account_amount, input.accountAmount) ||
     existing.date !== input.date ||
     (existing.account_id ?? null) !== (input.accountId ?? null) ||

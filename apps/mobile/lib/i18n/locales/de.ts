@@ -3291,6 +3291,15 @@ const de = {
       row: 'Gruppenschulden vereinfachen',
       info: 'Fasst Schulden in der Gruppe zusammen, damit weniger Zahlungen nötig sind. Insgesamt zahlt oder bekommt niemand mehr.',
     },
+    rates: {
+      title: 'Wechselkurse',
+      info: 'Deine Einträge für die Rechnungen dieser Gruppe werden zu diesen Kursen in {{currency}} umgerechnet. Lege deinen eigenen fest, etwa den Kurs, zu dem du getauscht hast; nur du siehst ihn. Was jemand schuldet, bleibt in der Währung der jeweiligen Rechnung.',
+      default_tag: 'Standard',
+      custom: 'Eigener',
+      default_rate: 'Standardkurs: {{rate}}',
+      use_default: 'Standard verwenden',
+      no_rate: 'Kein Kurs',
+    },
     join: {
       title: 'Gruppe',
       own: 'Das ist eine deiner eigenen Gruppen.',

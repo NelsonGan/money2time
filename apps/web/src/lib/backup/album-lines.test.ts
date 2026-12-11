@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { albumIdOfLine, albumLineId, albumOfEntries, lineOf, parseFriendGroups, parseSplitWithJson } from "./album-lines.ts";
+import { albumIdOfLine, albumLineId, albumOfEntries, lineOf, parseAlbumRates, parseFriendGroups, parseSplitWithJson } from "./album-lines.ts";
 import { budgetSummary } from "./budget-summary.ts";
 import type { BudgetMonth, Category, Trip, Tx } from "./model";
 
@@ -76,4 +76,11 @@ test("the app's saved Friend groups are read as the app keeps them, and a bad ro
   assert.deepEqual(parseFriendGroups(raw), [{ id: "g1", name: "Bali Crew", members: ["Aisha", "Kai"] }]);
   assert.deepEqual(parseFriendGroups(null), []);
   assert.deepEqual(parseFriendGroups("{bad"), []);
+});
+
+test("a shared album's own exchange rates are read as the app writes them, none from older apps", () => {
+  assert.deepEqual(parseAlbumRates('{"base":"MYR","rates":{"VND":6000}}'), { base: "MYR", rates: { VND: 6000 } });
+  assert.deepEqual(parseAlbumRates('{"base":"MYR","rates":{"VND":-1,"usd":4,"MYR":2,"THB":7.6}}'), { base: "MYR", rates: { THB: 7.6 } });
+  assert.equal(parseAlbumRates(undefined), null);
+  assert.equal(parseAlbumRates("not json"), null);
 });

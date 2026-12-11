@@ -470,13 +470,17 @@ const TransactionItemBody = memo(
     // foreign transaction converts correctly via the reporting hourly rate);
     // money mode shows the native amount with its own currency symbol.
     // A shared album's bill shows the user's share of it (`billSide`) in the
-    // main currency, by the entry's frozen rate, so the shares of a trip in
-    // several currencies read in one, as the day subtotals add them.
-    // An entry saved with no rate for its currency keeps its own amount as
-    // the reporting one: it stays in its own currency here.
+    // bill's own currency, as its "paid" line and the album's Balances do,
+    // with what it comes to in the main currency beneath (by the entry's
+    // frozen rate, the album's own when it has one), as the day subtotals
+    // add it. An entry saved with no rate for its currency has nothing beneath.
     const { rate: toMain, currency: mainCurrency } = billToMain(transaction);
     const billShare = billSide?.share ?? null;
-    const shownAmount = billShare !== null ? billShare * toMain : transaction.amount;
+    const billInMain = (amount: number) =>
+      billSide && mainCurrency !== transaction.currency
+        ? formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency))
+        : null;
+    const shownAmount = billShare !== null ? billShare : transaction.amount;
     const reportingAmount =
       billShare !== null ? billShare * toMain : (transaction.reportingAmount ?? transaction.amount);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
@@ -492,7 +496,9 @@ const TransactionItemBody = memo(
       showSign: isBalanceAdjustment,
       neutralSign: isTransfer,
       trueHourlyRate: isTransfer || isBalanceAdjustment ? 0 : rate,
-      currencyCode: billSide ? mainCurrency : transaction.currency,
+      // Time mode falls back to money for its reporting figure: a shared
+      // bill's is in the main currency.
+      currencyCode: isTimeMode && billSide ? mainCurrency : transaction.currency,
     });
     // A shared bill's right side says what is still owed on it, in the same
     // currency as the share: money, whatever the display mode. A bill the
@@ -505,9 +511,10 @@ const TransactionItemBody = memo(
               billSide.open === 0
                 ? null
                 : formatCurrency(
-                    Math.abs(billSide.open) * toMain,
-                    currencySymbolForCode(mainCurrency),
+                    Math.abs(billSide.open),
+                    currencySymbolForCode(transaction.currency),
                   ),
+            inMain: billSide.open === 0 ? null : billInMain(Math.abs(billSide.open)),
           }
         : null;
     const notInvolvedLine =
@@ -517,21 +524,30 @@ const TransactionItemBody = memo(
     const billShowsShare = Boolean(billSide && !billOwed && !notInvolvedLine);
     // Money mode: show the main-currency equivalent (snapshot rate) beneath a
     // foreign amount; otherwise fall back to the time equivalent. A shared
-    // bill shows only one figure.
+    // bill in another currency shows what its figure comes to in the main one.
     const secondaryValue =
-      isTransfer || isBalanceAdjustment || billSide
+      isTransfer || isBalanceAdjustment
         ? null
-        : isTimeMode
-          ? rate > 0
-            ? formatCurrency(shownAmount, nativeSymbol)
-            : null
-          : isForeign
-            ? formatCurrency(reportingAmount, currencySymbolForCode(transaction.reportingCurrency!))
-            : rate > 0
-              ? formatHours(amountToHoursByRate(reportingAmount, rate), settings)
-              : null;
+        : billSide
+          ? billOwed
+            ? billOwed.inMain
+            : billShowsShare && !isTimeMode && billShare !== null
+              ? billInMain(billShare)
+              : null
+          : isTimeMode
+            ? rate > 0
+              ? formatCurrency(shownAmount, nativeSymbol)
+              : null
+            : isForeign
+              ? formatCurrency(
+                  reportingAmount,
+                  currencySymbolForCode(transaction.reportingCurrency!),
+                )
+              : rate > 0
+                ? formatHours(amountToHoursByRate(reportingAmount, rate), settings)
+                : null;
     const showsPrimaryTime = isTimeMode && rate > 0 && !isTransfer && !isBalanceAdjustment;
-    const showsSecondaryTime = !isTimeMode && !isForeign && secondaryValue !== null;
+    const showsSecondaryTime = !isTimeMode && !isForeign && !billSide && secondaryValue !== null;
     // What is owed on a shared bill can be a long amount: its column may widen.
     const valueColumnClassName = isTransfer
       ? undefined

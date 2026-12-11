@@ -727,10 +727,23 @@ export interface Album {
   shareEndedAt: string | null;
   /** Offline people this album is split with (not shared); empty when none. */
   splitWith?: AlbumPerson[];
+  /**
+   * A shared album's own exchange rates, over the app's: 1 `base` = `rates[c]`
+   * of each currency (features/albums/lib/albumRates.ts). Null when none.
+   */
+  fxRates?: AlbumRates | null;
   sortOrder?: number;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+}
+
+/** Exchange rates an album keeps over the app's (`Album.fxRates`). */
+export interface AlbumRates {
+  /** The main currency they convert into. */
+  base: string;
+  /** 1 base = rate of each currency. */
+  rates: Record<string, number>;
 }
 
 /** A friend added to an offline (non-shared) album for bill splitting. */

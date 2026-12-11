@@ -420,6 +420,9 @@ export const albumsTable = sqliteTable('albums', {
   // album the user is no longer in, kept as it was (read-only).
   archivedAt: text('archived_at'),
   shareEndedAt: text('share_ended_at'),
+  // Migration 106: a shared album's own exchange rates, over the app's
+  // (features/albums/lib/albumRates.ts).
+  fxRatesJson: text('fx_rates_json'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),

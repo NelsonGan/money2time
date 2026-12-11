@@ -3284,6 +3284,15 @@ const fr = {
       row: 'Simplifier les dettes du groupe',
       info: 'Regroupe les dettes du groupe pour qu’il y ait moins de paiements à faire. Personne ne paie ni ne reçoit plus au total.',
     },
+    rates: {
+      title: 'Taux de change',
+      info: "Vos entrées pour les dépenses de ce groupe sont converties en {{currency}} à ces taux. Fixez le vôtre, comme le taux auquel vous avez changé de l'argent ; vous seul le voyez. Ce que chacun doit reste dans la devise de chaque dépense.",
+      default_tag: 'Par défaut',
+      custom: 'Personnalisé',
+      default_rate: 'Taux par défaut : {{rate}}',
+      use_default: 'Utiliser le taux par défaut',
+      no_rate: 'Aucun taux',
+    },
     join: {
       title: 'Groupe',
       own: "C'est l'un de vos propres groupes.",

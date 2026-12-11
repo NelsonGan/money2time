@@ -246,6 +246,8 @@ export type AlbumRow = Row & {
   share_ended_at?: string | null;
   /** Offline people this album is split with (JSON array of `{ id, name }`); absent from older apps. */
   split_with_json?: string | null;
+  /** A shared album's own exchange rates (`{ base, rates }`, the app's migration 106); absent from older apps. */
+  fx_rates_json?: string | null;
 };
 
 export type AlbumTransactionRow = Row & {

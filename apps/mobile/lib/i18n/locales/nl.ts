@@ -3279,6 +3279,15 @@ const nl = {
       row: 'Groepsschulden vereenvoudigen',
       info: 'Voegt schulden in de groep samen, zodat er minder betalingen nodig zijn. Niemand betaalt of krijgt in totaal meer.',
     },
+    rates: {
+      title: 'Wisselkoersen',
+      info: 'Je items voor de rekeningen van deze groep worden tegen deze koersen omgerekend naar {{currency}}. Stel je eigen koers in, zoals de koers waartegen je geld wisselde; alleen jij ziet die. Wat iemand schuldig is, blijft in de valuta van elke rekening.',
+      default_tag: 'Standaard',
+      custom: 'Eigen',
+      default_rate: 'Standaardkoers: {{rate}}',
+      use_default: 'Standaard gebruiken',
+      no_rate: 'Geen koers',
+    },
     join: {
       title: 'Groep',
       own: 'Dit is een van je eigen groepen.',

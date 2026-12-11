@@ -33,6 +33,32 @@ export function lineOf(tx: { spending: boolean; albumId?: string; parentId: stri
 }
 
 /** The roster of an offline album. Older backups can omit it. */
+/**
+ * A shared album's own exchange rates (the app's migration 106,
+ * `albums.fx_rates_json`): 1 `base` = `rates[code]` of each currency. The
+ * user's entries for the album's bills were converted at them, so their
+ * stored main-currency amounts already reflect them. Null when none, from an
+ * older app, or not what the app writes.
+ */
+export function parseAlbumRates(raw: string | null | undefined): { base: string; rates: Record<string, number> } | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    const { base, rates } = parsed as { base?: unknown; rates?: unknown };
+    if (typeof base !== "string" || !/^[A-Z]{3}$/.test(base) || !rates || typeof rates !== "object") return null;
+    const kept: Record<string, number> = {};
+    for (const [code, rate] of Object.entries(rates as Record<string, unknown>)) {
+      if (/^[A-Z]{3}$/.test(code) && code !== base && typeof rate === "number" && Number.isFinite(rate) && rate > 0 && rate < 1e12) {
+        kept[code] = rate;
+      }
+    }
+    return Object.keys(kept).length ? { base, rates: kept } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function parseSplitWithJson(raw: string | null | undefined): { id: string; name: string }[] {
   if (!raw) return [];
   try {

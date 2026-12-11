@@ -1,6 +1,7 @@
 import { DEFAULT_APP_ICON_ID, isAppIconId } from '~/constants/appIcons';
 import { albumCategoryIcon, albumCategoryLabel } from '~/features/albums/lib/albumCategoryName';
 import { parseSplitWithJson } from '~/features/albums/lib/albumPeople';
+import { parseAlbumRates } from '~/features/albums/lib/albumRates';
 import {
   ALBUM_CATEGORY_ICON,
   albumCategoryOf,
@@ -318,6 +319,7 @@ export function toAlbum(row: AlbumRow): Album {
     archivedAt: row.archivedAt ?? null,
     shareEndedAt: row.shareEndedAt ?? null,
     splitWith: parseSplitWithJson(row.splitWithJson),
+    fxRates: parseAlbumRates(row.fxRatesJson),
     sortOrder: row.sortOrder ?? 0,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

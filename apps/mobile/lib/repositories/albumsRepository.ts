@@ -21,6 +21,7 @@ interface CreateAlbumInput {
   placeAdmin?: string | null;
   countryCode?: string | null;
   splitWithJson?: string | null;
+  fxRatesJson?: string | null;
   sortOrder?: number;
   deletedAt?: string | null;
 }
@@ -78,6 +79,7 @@ class AlbumsRepository {
         placeAdmin: input.placeAdmin ?? null,
         countryCode: input.countryCode ?? null,
         splitWithJson: input.splitWithJson ?? null,
+        fxRatesJson: input.fxRatesJson ?? null,
         sortOrder: nextSortOrder,
         createdAt: now,
         updatedAt: now,

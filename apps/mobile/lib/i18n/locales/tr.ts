@@ -3254,6 +3254,15 @@ const tr = {
       row: 'Grup borçlarını sadeleştir',
       info: 'Gruptaki borçları birleştirir, böylece daha az ödeme yapılır. Kimse toplamda daha fazla ödemez veya almaz.',
     },
+    rates: {
+      title: 'Döviz kurları',
+      info: 'Bu grubun faturalarına ait kayıtların bu kurlarla {{currency}} cinsine çevrilir. Para bozdurduğun kur gibi kendi kurunu belirle; yalnızca sen görürsün. Kimin ne kadar borçlu olduğu her faturanın kendi para biriminde kalır.',
+      default_tag: 'Varsayılan',
+      custom: 'Özel',
+      default_rate: 'Varsayılan kur: {{rate}}',
+      use_default: 'Varsayılanı kullan',
+      no_rate: 'Kur yok',
+    },
     join: {
       title: 'Grup',
       own: 'Bu, kendi gruplarınızdan biri.',

@@ -3260,6 +3260,15 @@ const it = {
       row: 'Semplifica i debiti del gruppo',
       info: 'Unisce i debiti del gruppo così ci sono meno pagamenti da fare. Nessuno paga o riceve di più in totale.',
     },
+    rates: {
+      title: 'Tassi di cambio',
+      info: 'Le tue voci per le spese di questo gruppo vengono convertite in {{currency}} a questi tassi. Imposta il tuo, come il tasso a cui hai cambiato i soldi; lo vedi solo tu. Quanto ciascuno deve resta nella valuta di ogni spesa.',
+      default_tag: 'Predefinito',
+      custom: 'Personalizzato',
+      default_rate: 'Tasso predefinito: {{rate}}',
+      use_default: 'Usa predefinito',
+      no_rate: 'Nessun tasso',
+    },
     join: {
       title: 'Gruppo',
       own: 'Questo è uno dei tuoi gruppi.',
