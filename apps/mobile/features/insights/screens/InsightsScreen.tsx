@@ -4337,19 +4337,21 @@ export function InsightsScreen({
         facts: { period: label || undefined },
       };
     }
+    // A free user's locked Pro trend shows only its upgrade card, and its page
+    // data is an empty shell: no range and zero figures. Name the period from
+    // the page's own state, as the header does, and share no figures.
+    const locked = !isPro && proTrendTypeSet.has(type);
     const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
-    // A locked Pro trend's page data is an empty shell with no range, so name
-    // the period from the page's own state, as the header does.
-    const range = pageData.range.start
-      ? pageData.range
-      : getPeriodRange(
+    const range = locked
+      ? getPeriodRange(
           displayPeriodPreset,
           displayCurrentPeriodState.anchorDate,
           displayCurrentPeriodState.customStart,
           displayCurrentPeriodState.customEnd,
           weekStartsOn,
           monthCycle,
-        );
+        )
+      : pageData.range;
     const period = String(periodLabel(displayPeriodPreset, range, activeLocale));
     const context = {
       source: 'insights',
@@ -4357,6 +4359,7 @@ export function InsightsScreen({
       label: page,
       period,
     };
+    if (locked) return { id, context, facts: { period } };
     if ('categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
       const rows = pageData.categoryRows.filter(
         (row) => Number.isFinite(row.amount) && row.amount > 0,
@@ -4441,9 +4444,11 @@ export function InsightsScreen({
     displayPeriodPreset,
     displaySelectedInsightType,
     getCachedPageData,
+    isPro,
     monthCycle,
     monthPagerLabel,
     monthPagerWhen,
+    proTrendTypeSet,
     reviewPeriodLabel,
     settings,
     weekStartsOn,

@@ -13,7 +13,12 @@ function cachedFormatter(
 ) {
   let formatter = cache.get(locale);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, options);
+    try {
+      formatter = new Intl.DateTimeFormat(locale, options);
+    } catch {
+      // A malformed locale tag (from an old backup, say) throws: use the default.
+      formatter = new Intl.DateTimeFormat(undefined, options);
+    }
     cache.set(locale, formatter);
   }
   return formatter;
@@ -21,8 +26,9 @@ function cachedFormatter(
 
 /**
  * The period an Insights page shows, as its header names it ("December 2026",
- * "Dec 7 - Dec 13"). An empty or invalid range (a locked Pro trend's page data
- * has none) gives '', since formatting an invalid Date throws.
+ * "Dec 7 - Dec 13"). It never throws: an empty or invalid range (a locked Pro
+ * trend's page data has none) gives '', and a malformed locale falls back to
+ * the default one.
  */
 export function periodLabel(
   preset: InsightsPeriodPreset,

@@ -26,14 +26,32 @@ describe('insights period label', () => {
     },
   );
 
-  it("names the Assistant's period from the real range on a locked trend page", () => {
-    const source = readFileSync(
-      path.join(REPO_ROOT, 'features/insights/screens/InsightsScreen.tsx'),
-      'utf8',
-    );
-    const memo = source.slice(source.indexOf('const assistantPage = useMemo'));
-    const body = memo.slice(0, memo.indexOf('useAssistantPage('));
-    // The locked shell's range is empty, so the label must not come straight from it.
+  it('falls back to the default locale for a malformed locale tag', () => {
+    expect(periodLabel('year', range, 'not a locale!')).toBe('2026');
+  });
+});
+
+describe("the Assistant's Insights page summary", () => {
+  const source = readFileSync(
+    path.join(REPO_ROOT, 'features/insights/screens/InsightsScreen.tsx'),
+    'utf8',
+  );
+  const start = source.indexOf('const assistantPage = useMemo');
+  const end = source.indexOf("useAssistantPage('insights', assistantPage)");
+  const body = source.slice(start, end);
+
+  it('is found in the screen', () => {
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+  });
+
+  it('names a locked trend page from the page state and shares no placeholder figures', () => {
+    // The locked shell's range is empty and its figures are zeros, not the user's data.
     expect(body).not.toMatch(/periodLabel\(\s*displayPeriodPreset,\s*pageData\.range/);
+    expect(body).toMatch(/const locked = !isPro && proTrendTypeSet\.has\(type\)/);
+    expect(body).toMatch(/if \(locked\) return \{ id, context, facts: \{ period \} \};/);
+    expect(body.indexOf('if (locked) return')).toBeLessThan(
+      body.indexOf("'categoryRows' in pageData"),
+    );
   });
 });
