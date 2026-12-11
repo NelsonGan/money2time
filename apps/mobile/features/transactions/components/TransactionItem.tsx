@@ -569,6 +569,7 @@ const TransactionItemBody = memo(
           ? 'w-[96px]'
           : 'w-[116px]';
     const titleSizeClass = compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]';
+    const timeSizeClass = compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]';
     const amountToneColor = isTransfer
       ? themeColors.textMuted
       : isBalanceAdjustment
@@ -689,19 +690,30 @@ const TransactionItemBody = memo(
                     color={transaction.reimbursedAt ? themeColors.success : themeColors.primary}
                   />
                 ) : null}
-                {/* Never shrinks: a long title gives way to it instead. */}
+                {/* Never shrinks: a long title gives way to it instead. Sized
+                    from a hidden copy with the visible time drawn over it,
+                    like the title: a box that hugs its own text can come out
+                    a sliver too narrow here and cut "4:10 AM" to "4:10 …". */}
                 {timeLabel ? (
-                  <Text
-                    variant="caption"
-                    tone="muted"
-                    className={cn(
-                      'shrink-0',
-                      compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
-                    )}
-                    numberOfLines={1}
-                  >
-                    {timeLabel}
-                  </Text>
+                  <View className="shrink-0" collapsable={false} accessibilityLabel={timeLabel}>
+                    <Text
+                      variant="caption"
+                      className={cn('opacity-0', timeSizeClass)}
+                      numberOfLines={1}
+                      importantForAccessibility="no"
+                    >
+                      {timeLabel}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      tone="muted"
+                      className={timeSizeClass}
+                      style={styles.titleOverlay}
+                      numberOfLines={1}
+                    >
+                      {timeLabel}
+                    </Text>
+                  </View>
                 ) : null}
               </>
             ) : (
