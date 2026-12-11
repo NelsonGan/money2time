@@ -1061,6 +1061,9 @@ const en = {
       },
       amount: 'Amount',
       date: 'Date',
+      time: 'Time',
+      no_time: 'No time',
+      add_time: 'Add time',
       account: 'Account',
       category: 'Category',
       from: 'From',
@@ -1588,6 +1591,9 @@ const en = {
     show_transaction_account: 'Show account on transactions',
     show_transaction_account_help:
       'Shows the account each transaction was paid from or into. Transfers always show the accounts they moved between.',
+    show_transaction_time: 'Show time on transactions',
+    show_transaction_time_help:
+      'Shows the time each transaction happened. Entries saved with only a day show no time.',
     first_day_of_week: 'First day of week',
     first_day_sunday: 'Sunday',
     first_day_monday: 'Monday',

@@ -11,6 +11,7 @@ import { memberShare, type TripMember, tripPeople } from "@/lib/backup/member-sh
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
 import { othersBillTxs } from "@/lib/backup/others-bills";
+import { compareNewestFirst } from "@/lib/backup/order";
 import { balancesByAlbum, sharedAlbumIds, type PayerSplit } from "@/lib/backup/split-payer";
 
 import type { ItemRow } from "@/lib/backup/types";
@@ -220,12 +221,13 @@ export function TripsView() {
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = trips.find((x) => x.trip.id === selectedId) ?? null;
-  const selectedTxs = useMemo(() => (selected ? [...selected.txs].sort((a, b) => b.date.getTime() - a.date.getTime()) : []), [selected]);
+  // In the app's order, a drag's place included (`compareNewestFirst`).
+  const selectedTxs = useMemo(() => (selected ? [...selected.txs].sort(compareNewestFirst) : []), [selected]);
   // A shared album lists every bill, also the ones the user is not on (read-only), as in the app.
   const listedTxs = useMemo(() => {
     const group = selected ? albumGroupOf(model.raw, selected.trip.id) : null;
     const others = group ? othersBillTxs(group, new Set(selectedTxs.map((tx) => tx.id))) : [];
-    return others.length ? [...selectedTxs, ...others].sort((a, b) => b.date.getTime() - a.date.getTime()) : selectedTxs;
+    return others.length ? [...selectedTxs, ...others].sort(compareNewestFirst) : selectedTxs;
   }, [model.raw, selected, selectedTxs]);
   // With a split bill in the trip, its breakdown can show one person's share,
   // as the app's album Breakdown does.

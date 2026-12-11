@@ -335,6 +335,8 @@ export interface UserSettings {
   reimbursementsCountAsExpense: boolean;
   /** Whether transaction rows show their account (name and logo). */
   showTransactionAccount: boolean;
+  /** Whether transaction rows show the time they happened, when they have one. Off by default. */
+  showTransactionTime: boolean;
   /** Whether account pickers show each account's balance under its name. */
   showAccountPickerBalances: boolean;
   /** Whether the assets page's Accounts and Goals sub-tabs mask balances (their eye). */
@@ -1179,9 +1181,11 @@ export interface Transaction {
    */
   feeOfId: string | null;
   /**
-   * Order among rows that share a date, written when the user drags a row.
-   * Null means the default: most recently created first. Compared on the same
-   * millisecond scale as `createdAt`, so rows added later still land on top.
+   * Where a dragged row sits on its day; a drag never changes `date`. Below
+   * `TIE_KEY_MIN` a slot (a time of day the row is shown at), from it up a tie
+   * key (an epoch time ordering it among rows at its own time, newest first).
+   * Null means the default: by time, then most recently created first. See
+   * `utils/transactionSorting.ts`.
    */
   dayOrder: number | null;
   /**

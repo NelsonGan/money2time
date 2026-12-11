@@ -14,6 +14,7 @@ import {
   isDayOnlyDate,
   isZonedDate,
   storedDateNow,
+  timeOfDayOfStoredDate,
   timeOfStoredDate,
   toStoredDate,
   withStoredDay,
@@ -338,6 +339,17 @@ export function formatTimeOfDay(hour: number, minute: number): string {
   const display = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
   const min = minute < 10 ? `0${minute}` : String(minute);
   return `${display}:${min} ${period}`;
+}
+
+/**
+ * The clock time a transaction happened at ("2:30 PM", "14:30" by locale), or
+ * null for one stored as a day without a time.
+ */
+export function formatTransactionTime(dateText: string): string | null {
+  const timeOfDay = timeOfDayOfStoredDate(dateText);
+  if (timeOfDay === 0) return null;
+  const totalMinutes = Math.floor(timeOfDay / 60_000);
+  return formatTimeOfDay(Math.floor(totalMinutes / 60), totalMinutes % 60);
 }
 
 const MIN_PER_HOUR = 60;

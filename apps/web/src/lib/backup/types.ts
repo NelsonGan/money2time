@@ -77,6 +77,8 @@ export type TransactionRow = Row & {
   amount: number;
   currency?: string | null;
   date: string;
+  /** Where a drag in the app put the row on its day (`order.ts`); null when never dragged. */
+  day_order?: number | null;
   account_id?: string | null;
   from_account_id?: string | null;
   to_account_id?: string | null;

@@ -13,6 +13,8 @@ export interface AddTransactionInitialValues {
   type?: TransactionType;
   amount?: string;
   date?: string;
+  /** The clock time it happened, in minutes after midnight (a captured alert's). */
+  time?: number | null;
   accountId?: string | null;
   fromAccountId?: string | null;
   toAccountId?: string | null;

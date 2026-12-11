@@ -1098,6 +1098,9 @@ const nl = {
       },
       amount: 'Bedrag',
       date: 'Datum',
+      time: 'Tijd',
+      no_time: 'Geen tijd',
+      add_time: 'Tijd toevoegen',
       account: 'Rekening',
       category: 'Categorie',
       from: 'Van',
@@ -1629,6 +1632,9 @@ const nl = {
     show_transaction_account: 'Rekening tonen bij transacties',
     show_transaction_account_help:
       'Toont de rekening waarvan of waarnaar elke transactie ging. Overboekingen tonen altijd de betrokken rekeningen.',
+    show_transaction_time: 'Tijd tonen bij transacties',
+    show_transaction_time_help:
+      'Toont hoe laat elke transactie plaatsvond. Items die alleen met een dag zijn opgeslagen, tonen geen tijd.',
     icon_style_help:
       'Klei gebruikt de zachte 3D-illustraties in tabbladen, instellingen en knoppen. Vlak schakelt terug naar de eenvoudige lijnpictogrammen.',
     first_day_of_week: 'Eerste dag van de week',

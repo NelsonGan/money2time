@@ -1093,6 +1093,9 @@ const tr = {
       },
       amount: 'Tutar',
       date: 'Tarih',
+      time: 'Saat',
+      no_time: 'Saat yok',
+      add_time: 'Saat ekle',
       account: 'Hesap',
       category: 'Kategori',
       from: 'Kaynak',
@@ -1623,6 +1626,9 @@ const tr = {
     show_transaction_account: 'İşlemlerde hesabı göster',
     show_transaction_account_help:
       'Her işlemin hangi hesaptan ya da hesaba yapıldığını gösterir. Transferler her zaman aradaki hesapları gösterir.',
+    show_transaction_time: 'İşlemlerde saati göster',
+    show_transaction_time_help:
+      'Her işlemin gerçekleştiği saati gösterir. Yalnızca günle kaydedilen kayıtlarda saat görünmez.',
     icon_style_help:
       'Kil, sekmelerde, ayarlarda ve düğmelerde yumuşak 3B çizimleri kullanır. Düz, bunları basit çizgi simgelerine geri döndürür.',
     first_day_of_week: 'Haftanın ilk günü',

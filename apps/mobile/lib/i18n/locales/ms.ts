@@ -1095,6 +1095,9 @@ const ms = {
       },
       amount: 'Jumlah',
       date: 'Tarikh',
+      time: 'Masa',
+      no_time: 'Tiada masa',
+      add_time: 'Tambah masa',
       account: 'Akaun',
       category: 'Kategori',
       from: 'Dari',
@@ -1621,6 +1624,9 @@ const ms = {
     show_transaction_account: 'Tunjukkan akaun pada transaksi',
     show_transaction_account_help:
       'Menunjukkan akaun asal atau tujuan setiap transaksi. Pindahan sentiasa menunjukkan akaun yang terlibat.',
+    show_transaction_time: 'Tunjukkan masa pada transaksi',
+    show_transaction_time_help:
+      'Menunjukkan masa setiap transaksi berlaku. Catatan yang disimpan dengan hari sahaja tidak menunjukkan masa.',
     icon_style_help:
       'Tanah liat menggunakan ilustrasi 3D lembut di seluruh tab, tetapan dan butang. Rata menukarkannya kembali kepada ikon garisan ringkas.',
     first_day_of_week: 'Hari pertama minggu',

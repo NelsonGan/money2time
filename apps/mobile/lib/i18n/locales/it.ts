@@ -1097,6 +1097,9 @@ const it = {
       },
       amount: 'Importo',
       date: 'Data',
+      time: 'Ora',
+      no_time: 'Nessun orario',
+      add_time: 'Aggiungi orario',
       account: 'Conto',
       category: 'Categoria',
       from: 'Da',
@@ -1617,6 +1620,9 @@ const it = {
     show_transaction_account: 'Mostra il conto nelle transazioni',
     show_transaction_account_help:
       'Mostra il conto da cui o su cui è avvenuta ogni transazione. I trasferimenti mostrano sempre i conti coinvolti.',
+    show_transaction_time: 'Mostra l’ora nelle transazioni',
+    show_transaction_time_help:
+      'Mostra l’ora in cui è avvenuta ogni transazione. Le voci salvate solo con un giorno non mostrano l’ora.',
     icon_style_help:
       'Argilla usa le illustrazioni 3D morbide in schede, impostazioni e pulsanti. Piatto torna alle semplici icone lineari.',
     first_day_of_week: 'Primo giorno della settimana',

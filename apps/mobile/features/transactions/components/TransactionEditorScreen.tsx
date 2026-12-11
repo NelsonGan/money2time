@@ -179,6 +179,7 @@ import {
   dayKeyFromIsoLocal,
   formatAmount,
   formatHours,
+  formatTimeOfDay,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
 import { newId } from '~/utils/id';
@@ -191,7 +192,7 @@ import {
   type RepeatingPattern,
   storedRecurrenceOf,
 } from '~/utils/recurringRules';
-import { storedDateNow } from '~/utils/transactionDate';
+import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
 type ActiveField =
   | 'amount'
@@ -400,6 +401,8 @@ interface TransactionEditorInitialValues {
   type: TransactionType;
   amount: string;
   date: string;
+  /** The saved clock time in minutes after midnight, or null for a day without one. */
+  time?: number | null;
   accountId: string | null;
   fromAccountId: string | null;
   toAccountId: string | null;
@@ -877,6 +880,19 @@ export function TransactionEditorScreen({
   const [type, setType] = useState<TransactionType>(initialType);
   const [amount, setAmount] = useState(initialValues?.amount ?? '');
   const [date, setDate] = useState(initialValues?.date ?? toDateInput(new Date()));
+  // A clock time picked on the date sheet's wheels (minutes after midnight),
+  // offered while times show on the rows (Display settings). Null leaves the
+  // date as it was: an edit keeps its own time, a new entry today gets the
+  // time it is saved at, and a new entry on another day has none.
+  const [pickedTime, setPickedTime] = useState<number | null>(null);
+  // The time the entry is saved at when none is picked.
+  const nowForTime = new Date();
+  const unpickedTime =
+    mode === 'edit'
+      ? (initialValues?.time ?? null)
+      : date === toDateInput(nowForTime)
+        ? nowForTime.getHours() * 60 + nowForTime.getMinutes()
+        : null;
   const [accountId, setAccountId] = useState<string | null>(initialSingleAccountId);
   // Currency the amount is entered in. Defaults to the account currency but can
   // be switched on the numpad (e.g. spending EUR from an MYR account).
@@ -1955,6 +1971,21 @@ export function TransactionEditorScreen({
     !!instalmentOptions && type === 'expense' && !recurringOptions && !onSubmitConfirmed;
   const instalmentActive = instalmentsOffered && instalmentChoice !== null;
   const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
+  // Where the entry keeps a clock time, offered while rows show one. Not a
+  // recurring rule's start, an instalment plan's payments or a group's bill
+  // split with friends: those are stored as days (a group's for everyone in
+  // it, in any time zone).
+  const timeOffered =
+    settings.showTransactionTime &&
+    !recurringOptions &&
+    !instalmentActive &&
+    !(groupBill && hasFriendSplits);
+  const shownTime = timeOffered ? (pickedTime ?? unpickedTime) : null;
+  const shownTimeLabel =
+    shownTime === null ? undefined : formatTimeOfDay(Math.floor(shownTime / 60), shownTime % 60);
+  const dateRowLabel = shownTimeLabel
+    ? `${formatDateDisplay(date, activeLocale)}, ${shownTimeLabel}`
+    : formatDateDisplay(date, activeLocale);
   // A friend paid this bill (the Split Bill page's Paid by). The amount here is
   // still the whole bill; the expense saved is the user's own share, on no
   // account until they pay that friend back (lib/splitPayer.ts).
@@ -2471,7 +2502,13 @@ export function TransactionEditorScreen({
     // and another day stays a day (see `dateForNewTransaction`); editing keeps
     // the row's own time on it (see `dateKeepingTimeOfDay`), so saving never
     // moves it within its day.
-    const txDate = storedDateFromDateInput(date) ?? storedDateNow();
+    const pickedDay = storedDateFromDateInput(date);
+    const txDate =
+      // The time it already had, opened and left as it was, is no pick: the
+      // date keeps its own seconds (and a dragged row its place).
+      pickedDay && timeOffered && pickedTime !== null && pickedTime !== unpickedTime
+        ? storedDateAtMinutes(pickedDay, pickedTime)
+        : (pickedDay ?? storedDateNow());
 
     try {
       // Build the submission payload; validate per type.
@@ -3995,7 +4032,7 @@ export function TransactionEditorScreen({
                     <View onLayout={pageRegisterLayout('date')}>
                       <SummaryRow
                         label={I18n.t('transactions.editor.date')}
-                        value={formatDateDisplay(date, activeLocale)}
+                        value={dateRowLabel}
                         isActive={pageActiveField === 'date'}
                         onPress={() => activateField('date')}
                         rightElement={null}
@@ -4009,7 +4046,7 @@ export function TransactionEditorScreen({
                               {I18n.t('transactions.editor.date')}
                             </Text>
                           </View>
-                          <Text variant="body">{formatDateDisplay(date, activeLocale)}</Text>
+                          <Text variant="body">{dateRowLabel}</Text>
                         </View>
                       </SummaryRow>
                     </View>
@@ -5631,6 +5668,7 @@ export function TransactionEditorScreen({
                       onConfirm={handleAmountConfirm}
                       onDatePress={() => activateField('date')}
                       dateLabel={formatDateDisplay(date, activeLocale)}
+                      timeLabel={shownTimeLabel}
                     />
                   )}
                 </View>
@@ -5882,6 +5920,9 @@ export function TransactionEditorScreen({
       <DatePickerModal
         visible={activeField === 'date'}
         value={date}
+        time={shownTime}
+        onTimeChange={timeOffered ? setPickedTime : undefined}
+        canClearTime={unpickedTime === null}
         onSelect={(selected) => {
           handleDateSelect(selected);
           reopenInstalmentSheet();

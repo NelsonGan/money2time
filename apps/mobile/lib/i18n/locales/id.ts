@@ -1093,6 +1093,9 @@ const id = {
       },
       amount: 'Jumlah',
       date: 'Tanggal',
+      time: 'Waktu',
+      no_time: 'Tanpa waktu',
+      add_time: 'Tambah waktu',
       account: 'Akun',
       category: 'Kategori',
       from: 'Dari',
@@ -1619,6 +1622,9 @@ const id = {
     show_transaction_account: 'Tampilkan akun di transaksi',
     show_transaction_account_help:
       'Menampilkan akun asal atau tujuan setiap transaksi. Transfer selalu menampilkan akun yang terlibat.',
+    show_transaction_time: 'Tampilkan waktu di transaksi',
+    show_transaction_time_help:
+      'Menampilkan jam terjadinya setiap transaksi. Entri yang disimpan hanya dengan tanggal tidak menampilkan waktu.',
     icon_style_help:
       'Clay menggunakan ilustrasi 3D lembut di seluruh tab, pengaturan, dan tombol. Flat mengembalikannya ke ikon garis sederhana.',
     first_day_of_week: 'Hari pertama minggu',

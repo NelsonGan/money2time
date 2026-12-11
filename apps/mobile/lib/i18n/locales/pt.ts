@@ -1096,6 +1096,9 @@ const pt = {
       },
       amount: 'Valor',
       date: 'Data',
+      time: 'Hora',
+      no_time: 'Sem hora',
+      add_time: 'Adicionar hora',
       account: 'Conta',
       category: 'Categoria',
       from: 'De',
@@ -1622,6 +1625,9 @@ const pt = {
     show_transaction_account: 'Mostrar conta nas transações',
     show_transaction_account_help:
       'Mostra a conta de origem ou destino de cada transação. Transferências sempre mostram as contas envolvidas.',
+    show_transaction_time: 'Mostrar hora nas transações',
+    show_transaction_time_help:
+      'Mostra a hora em que cada transação aconteceu. Registros salvos só com o dia não mostram hora.',
     icon_style_help:
       'Argila usa as ilustrações 3D suaves em abas, configurações e botões. Plano volta aos ícones de linha simples.',
     first_day_of_week: 'Primeiro dia da semana',

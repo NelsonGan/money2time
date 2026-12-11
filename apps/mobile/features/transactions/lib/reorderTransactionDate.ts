@@ -1,12 +1,11 @@
 import type { TransactionWithRelations } from '~/types';
+import { dateKeepingTimeOfDay, dayKeyFromIsoLocal } from '~/utils/formatters';
+import { timeOfDayOfStoredDate, toStoredDate, withStoredDay } from '~/utils/transactionDate';
 import {
-  dateKeepingTimeOfDay,
-  dayKeyFromDateLocal,
-  dayKeyFromIsoLocal,
-  timeFromDateLocal,
-} from '~/utils/formatters';
-import { localDateTimeText, toStoredDate, withStoredDay } from '~/utils/transactionDate';
-import { transactionOrderKey } from '~/utils/transactionSorting';
+  compareTransactionsByDateDesc,
+  transactionDayPosition,
+  transactionOrderKey,
+} from '~/utils/transactionSorting';
 
 export type ReorderRow =
   | { kind: 'day'; id: string; dayKey: string }
@@ -14,41 +13,40 @@ export type ReorderRow =
 
 export interface ReorderUpdate {
   id: string;
+  /** A new day only: the clock time stays (a bare day means "keep your time"). */
   date?: string;
-  dayOrder?: number;
+  /** `null` clears a drag, so the row goes back to its own time's place. */
+  dayOrder?: number | null;
 }
 
 type TransactionRow = Extract<ReorderRow, { kind: 'transaction' }>;
 
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
-
-function localDayBounds(dayKey: string): [number, number] | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const start = new Date(year, month - 1, day);
-  if (dayKeyFromDateLocal(start) !== dayKey) return null;
-  return [start.getTime(), new Date(year, month - 1, day + 1).getTime() - 1];
-}
+/**
+ * How far a slot sits beyond its only neighbour at the top or bottom of a
+ * day, and the least room a spread leaves each row.
+ */
+const EDGE_STEP_MS = 1;
 
 /**
- * Save a drag without inventing a time of day.
+ * Save a drag without changing a row's time.
  *
- * Rows sort by day, then time, then order key (`dayOrder`, or `createdAt` for a
- * row nobody has dragged). Many rows are date-only (a bare day sorts as its
- * start),
- * so what a drag really sets is the key. An earlier version gave the dropped
- * row a time halfway to the end of the day instead, which put it above every
- * record added to that day afterwards.
+ * A drop says two things: the day the row is on, and where it sits among that
+ * day's rows. The day is the only part of the date that changes, and the
+ * clock time goes with it. The place is `dayOrder` (see the sorting rules in
+ * `utils/transactionSorting.ts`), picked from the first that works:
  *
- * So the dropped row keeps its own time of day when that already falls between
- * its new neighbours. Otherwise it takes the nearest neighbour's time, and a
- * key between the keys of the neighbours it now ties with. The top of a day
- * gets `now`, which is still below anything added later. Only the moved row is
- * written, unless its neighbours' keys are too close to split, in which case
- * the rows sharing its time are renumbered in their visible order.
+ * 1. What the row already has, when that already puts it between its new
+ *    neighbours (nothing to write but a new day).
+ * 2. Nothing (`dayOrder` cleared), when its own time puts it there.
+ * 3. A tie key, when its own time is the position of the neighbour it lands
+ *    beside: the case of rows with no time, where it keeps them ordered as
+ *    the app always has, so a record added later still lands on top.
+ * 4. A slot between the neighbours' positions: halfway, or a millisecond
+ *    beyond the only neighbour at the top or bottom of the day.
+ * 5. When the neighbours share a position, or their slots are too close to
+ *    split, the row and the rows tied below it get slots spread evenly under
+ *    the row above, widening to the rows around them only when there is not
+ *    a millisecond each. Only those rows are written.
  */
 export function reorderUpdatesForDrag(
   reorderedRows: readonly ReorderRow[],
@@ -70,9 +68,7 @@ export function reorderUpdatesForDrag(
   const header = reorderedRows[headerIndex];
   const targetDay =
     header?.kind === 'day' ? header.dayKey : dayKeyFromIsoLocal(moved.transaction.date);
-  const bounds = localDayBounds(targetDay);
-  if (!bounds) return [];
-  const [dayStart, dayEnd] = bounds;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDay)) return [];
 
   const sectionStart = headerIndex < 0 || movedIndex < headerIndex ? 0 : headerIndex + 1;
   let sectionEnd = reorderedRows.length;
@@ -88,73 +84,93 @@ export function reorderUpdatesForDrag(
   }
   const section = reorderedRows
     .slice(sectionStart, sectionEnd)
-    .filter((row): row is TransactionRow => row.kind === 'transaction');
-  const position = section.findIndex((row) => row.id === movedId);
+    .filter((row): row is TransactionRow => row.kind === 'transaction')
+    .map((row) => row.transaction);
+  const position = section.findIndex((transaction) => transaction.id === movedId);
   if (position < 0) return [];
-  const before = section[position - 1]?.transaction;
-  const after = section[position + 1]?.transaction;
+  const before = section[position - 1];
+  const after = section[position + 1];
 
-  // Time: its own, clamped between the neighbours'. Taking a neighbour's time
-  // reuses its stored value as is, so the two tie and the key decides.
-  const ownTime = timeFromDateLocal(withStoredDay(toStoredDate(moved.transaction.date), targetDay));
-  const beforeTime = before ? timeFromDateLocal(before.date) : dayEnd;
-  const afterTime = after ? timeFromDateLocal(after.date) : dayStart;
-  let date: string;
-  if (ownTime > beforeTime && before) {
-    date = before.date;
-  } else if (ownTime < afterTime && after) {
-    date = after.date;
-  } else if (ownTime === dayStart && DATE_ONLY.test(moved.transaction.date)) {
-    // A date-only row stays date-only on its new day.
-    date = targetDay;
-  } else {
-    date = localDateTimeText(new Date(Math.min(Math.max(ownTime, dayStart), dayEnd)));
-  }
-  // A bare day reaching an update means "keep this row's own time" (see
-  // `dateKeepingTimeOfDay`), so a timed row borrowing a date-only neighbour's
-  // time gets its start written out in full instead, which is stored as that
-  // bare day.
-  if (DATE_ONLY.test(date) && !DATE_ONLY.test(moved.transaction.date)) {
-    date = `${date}T00:00:00.000`;
-  }
-  const time = timeFromDateLocal(date);
-  const sameInstant = timeFromDateLocal(moved.transaction.date) === time;
-  const dateUpdate = sameInstant ? {} : { date };
+  // The day may change; the clock time never does.
+  const stored = toStoredDate(moved.transaction.date);
+  const dayChanged = dayKeyFromIsoLocal(moved.transaction.date) !== targetDay;
+  const dateUpdate: Pick<ReorderUpdate, 'date'> = dayChanged
+    ? { date: withStoredDay(stored, targetDay) }
+    : {};
+  const onDay = dayChanged
+    ? { ...moved.transaction, date: withStoredDay(stored, targetDay) }
+    : moved.transaction;
 
-  // Key: only matters against neighbours that now share its time.
-  const tiesBefore = before != null && beforeTime === time;
-  const tiesAfter = after != null && afterTime === time;
-  if (!tiesBefore && !tiesAfter) {
-    return 'date' in dateUpdate ? [{ id: movedId, ...dateUpdate }] : [];
-  }
-  const upper = tiesBefore && before ? transactionOrderKey(before) : Infinity;
-  const lower = tiesAfter && after ? transactionOrderKey(after) : -Infinity;
-  const current = moved.transaction.dayOrder;
-  if (current != null && current > lower && current < upper) {
-    return 'date' in dateUpdate ? [{ id: movedId, ...dateUpdate }] : [];
+  const fits = (candidate: TransactionWithRelations) =>
+    (!before || compareTransactionsByDateDesc(before, candidate) < 0) &&
+    (!after || compareTransactionsByDateDesc(candidate, after) < 0);
+  const withOrder = (dayOrder: number | null): ReorderUpdate[] => {
+    const current = moved.transaction.dayOrder ?? null;
+    if (dayOrder === current) return 'date' in dateUpdate ? [{ id: movedId, ...dateUpdate }] : [];
+    return [{ id: movedId, ...dateUpdate, dayOrder }];
+  };
+
+  // 1–2. Where it already is, or where its own time puts it.
+  if (fits(onDay)) return withOrder(onDay.dayOrder ?? null);
+  if (onDay.dayOrder != null && fits({ ...onDay, dayOrder: null })) return withOrder(null);
+
+  // 3. A tie key at its own time.
+  const ownPosition = timeOfDayOfStoredDate(onDay.date);
+  const beforePosition = before ? transactionDayPosition(before) : Infinity;
+  const afterPosition = after ? transactionDayPosition(after) : -Infinity;
+  if (beforePosition >= ownPosition && afterPosition <= ownPosition) {
+    const upper = beforePosition === ownPosition && before ? transactionOrderKey(before) : Infinity;
+    const lower = afterPosition === ownPosition && after ? transactionOrderKey(after) : -Infinity;
+    let key: number | null = null;
+    if (upper === Infinity) key = Math.max(lower + 1, now);
+    else if (lower === -Infinity) key = upper - 1;
+    else key = (lower + upper) / 2;
+    const candidate = { ...onDay, dayOrder: key };
+    if (Number.isFinite(key) && fits(candidate)) return withOrder(key);
   }
 
-  let dayOrder: number | null;
-  if (upper === Infinity) {
-    dayOrder = Math.max(lower + 1, now);
-  } else if (lower === -Infinity) {
-    dayOrder = upper - 1;
-  } else {
-    const middle = (lower + upper) / 2;
-    dayOrder = middle > lower && middle < upper ? middle : null;
+  // 4. A slot between the neighbours.
+  if (beforePosition > afterPosition) {
+    const slot =
+      beforePosition === Infinity
+        ? afterPosition + EDGE_STEP_MS
+        : afterPosition === -Infinity
+          ? beforePosition - EDGE_STEP_MS
+          : (beforePosition + afterPosition) / 2;
+    const candidate = { ...onDay, dayOrder: slot };
+    if (fits(candidate)) return withOrder(slot);
   }
-  if (dayOrder != null) return [{ id: movedId, ...dateUpdate, dayOrder }];
 
-  // The neighbours' keys are too close to split: renumber the rows that share
-  // this time, in their visible order, one millisecond apart below `now`.
-  const tied = section.filter(
-    (row) => row.id === movedId || timeFromDateLocal(row.transaction.date) === time,
-  );
-  return tied.flatMap((row, index) => {
-    const nextOrder = now - index;
-    if (row.id === movedId) return [{ id: row.id, ...dateUpdate, dayOrder: nextOrder }];
-    return row.transaction.dayOrder === nextOrder ? [] : [{ id: row.id, dayOrder: nextOrder }];
-  });
+  // 5. Spread the row and the rows tied below it under the row above, a
+  // millisecond or more apart. Where even that does not fit (slots split
+  // over and over until no number is left between them), take in a row
+  // above and below at a time until it does.
+  const rows = section.map((row, index) => (index === position ? onDay : row));
+  let top = position;
+  let bottom = position;
+  while (rows[bottom + 1] && transactionDayPosition(rows[bottom + 1]!) === afterPosition) {
+    bottom += 1;
+  }
+  for (;;) {
+    const above = rows[top - 1];
+    const below = rows[bottom + 1];
+    const room = (bottom - top + 2) * EDGE_STEP_MS;
+    let ceiling = above ? transactionDayPosition(above) : null;
+    let floor = below ? transactionDayPosition(below) : null;
+    if (ceiling == null) ceiling = (floor ?? 0) + room;
+    if (floor == null) floor = ceiling - room;
+    if (ceiling - floor >= room || (!above && !below)) {
+      const spread = rows.slice(top, bottom + 1);
+      const step = (ceiling - floor) / (spread.length + 1);
+      return spread.flatMap((row, index): ReorderUpdate[] => {
+        const slot = ceiling - step * (index + 1);
+        if (row.id === movedId) return withOrder(slot);
+        return row.dayOrder === slot ? [] : [{ id: row.id, dayOrder: slot }];
+      });
+    }
+    if (above) top -= 1;
+    if (below) bottom += 1;
+  }
 }
 
 /**

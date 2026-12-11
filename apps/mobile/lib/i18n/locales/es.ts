@@ -1097,6 +1097,9 @@ const es = {
       },
       amount: 'Importe',
       date: 'Fecha',
+      time: 'Hora',
+      no_time: 'Sin hora',
+      add_time: 'Añadir hora',
       account: 'Cuenta',
       category: 'Categoría',
       from: 'Desde',
@@ -1622,6 +1625,9 @@ const es = {
     show_transaction_account: 'Mostrar cuenta en transacciones',
     show_transaction_account_help:
       'Muestra la cuenta desde o hacia la que se hizo cada transacción. Las transferencias siempre muestran las cuentas entre las que se movió el dinero.',
+    show_transaction_time: 'Mostrar hora en transacciones',
+    show_transaction_time_help:
+      'Muestra la hora en que ocurrió cada transacción. Las entradas guardadas solo con un día no muestran hora.',
     icon_style_help:
       'Arcilla usa las ilustraciones 3D suaves en pestañas, ajustes y botones. Plano vuelve a los iconos de línea simples.',
     first_day_of_week: 'Primer día de la semana',

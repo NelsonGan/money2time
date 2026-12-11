@@ -1096,6 +1096,9 @@ const fil = {
       },
       amount: 'Halaga',
       date: 'Petsa',
+      time: 'Oras',
+      no_time: 'Walang oras',
+      add_time: 'Magdagdag ng oras',
       account: 'Account',
       category: 'Kategorya',
       from: 'Mula',
@@ -1634,6 +1637,9 @@ const fil = {
     show_transaction_account: 'Ipakita ang account sa mga transaksyon',
     show_transaction_account_help:
       'Ipinapakita ang account kung saan galing o pumasok ang bawat transaksyon. Laging ipinapakita ng mga transfer ang mga account na pinaglipatan.',
+    show_transaction_time: 'Ipakita ang oras sa mga transaksyon',
+    show_transaction_time_help:
+      'Ipinapakita ang oras kung kailan nangyari ang bawat transaksyon. Walang oras na ipinapakita sa mga entry na araw lang ang naka-save.',
     icon_style_help:
       'Ginagamit ng Clay ang malalambot na 3D na ilustrasyon sa mga tab, setting, at button. Ibinabalik ng Flat ang mga simpleng line icon.',
     first_day_of_week: 'Unang araw ng linggo',

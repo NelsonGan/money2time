@@ -10,6 +10,7 @@ import {
   recordNotificationScan,
 } from '~/services/notificationScanHistory';
 import type { PaymentAlertPrefs, QuickEntryPrefs } from '~/types';
+import { toStoredDate, withStoredDay } from '~/utils/transactionDate';
 
 import { account, category } from '../features/autoLog/helpers';
 
@@ -351,13 +352,31 @@ it('preserves full editor fields while committing the same capture link', async 
       type: 'income',
       amount: 1.25,
       categoryId: 'income',
-      date: '2026-10-07T00:00:00.000Z',
+      date: toStoredDate('2026-10-07T00:00:00.000Z'),
       note: 'Corrected payer',
       sentiment: 'happy',
       receiptUri: 'receipts/qa.jpg',
     }),
     expect.objectContaining({ source: 'notification_review' }),
   );
+});
+it("keeps the alert's own time on the day the editor sends, unless a time was picked", async () => {
+  const captured = toStoredDate(rows[0].capturedAt);
+  const save = async (date: string) => {
+    create.mockClear();
+    await resolveNotificationReviews(['one'], 'expense', setup(), {
+      one: {
+        amount: { amount: 0.2, currency: 'MYR' },
+        accountId: 'a1',
+        editedInput: { type: 'expense', amount: 0.2, currency: 'MYR', categoryId: 'c1', date },
+      },
+    });
+    return (create.mock.calls[0]?.[0] as { date: string }).date;
+  };
+  const capturedDay = captured.slice(0, 10);
+  expect(await save(capturedDay)).toBe(captured);
+  expect(await save('2026-10-01')).toBe(withStoredDay(captured, '2026-10-01'));
+  expect(await save(`${capturedDay}T07:15:00.000`)).toBe(`${capturedDay}T07:15:00.000`);
 });
 it('rejects an edited type or deleted category instead of saving a different transaction', async () => {
   const editedInput = {

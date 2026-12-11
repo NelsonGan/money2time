@@ -1092,6 +1092,9 @@ const da = {
       },
       amount: 'Beløb',
       date: 'Dato',
+      time: 'Tidspunkt',
+      no_time: 'Intet tidspunkt',
+      add_time: 'Tilføj tidspunkt',
       account: 'Konto',
       category: 'Kategori',
       from: 'Fra',
@@ -1617,6 +1620,9 @@ const da = {
     show_transaction_account: 'Vis konto på transaktioner',
     show_transaction_account_help:
       'Viser kontoen, hver transaktion blev betalt fra eller ind på. Overførsler viser altid de konti, de flyttede mellem.',
+    show_transaction_time: 'Vis tidspunkt på transaktioner',
+    show_transaction_time_help:
+      'Viser tidspunktet, hver transaktion skete. Poster gemt kun med en dag viser intet tidspunkt.',
     icon_style_help:
       'Ler bruger de bløde 3D-illustrationer på tværs af faner, indstillinger og knapper. Flad skifter tilbage til de enkle stregikoner.',
     first_day_of_week: 'Ugens første dag',

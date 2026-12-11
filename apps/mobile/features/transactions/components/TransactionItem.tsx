@@ -48,6 +48,7 @@ import {
   formatCurrency,
   formatHours,
   formatRelativeDate,
+  formatTransactionTime,
 } from '~/utils/formatters';
 
 type TransactionDisplaySettings = Pick<
@@ -357,6 +358,11 @@ const TransactionItemBody = memo(
     } = describeTransaction(transaction);
     const isTimeMode = settings.displayMode === 'time';
 
+    // The clock time it happened, when it has one and the user asked to see
+    // it (Display settings): quiet, right after the title.
+    const timeLabel = appSettings.showTransactionTime
+      ? formatTransactionTime(transaction.date)
+      : null;
     const dateLabel = showDateInSubtitle ? formatRelativeDate(transaction.date) : null;
     // A payback row stays in one account, so it names that one account, and
     // says it was paid back rather than moved.
@@ -393,7 +399,7 @@ const TransactionItemBody = memo(
     // A bill from a shared album: someone else can add, change or remove it,
     // so the row says where it came from.
     const fromSharedAlbum = !!transaction.albumGroupId;
-    const titleMarks = transaction.reimbursable || fromSharedAlbum;
+    const titleMarks = transaction.reimbursable || fromSharedAlbum || Boolean(timeLabel);
     const account = transaction.accountId ? getAccountById(transaction.accountId) : undefined;
     const fromAccount = transaction.fromAccountId
       ? getAccountById(transaction.fromAccountId)
@@ -678,6 +684,20 @@ const TransactionItemBody = memo(
                     size={compact ? 11 : 12}
                     color={transaction.reimbursedAt ? themeColors.success : themeColors.primary}
                   />
+                ) : null}
+                {/* Never shrinks: a long title gives way to it instead. */}
+                {timeLabel ? (
+                  <Text
+                    variant="caption"
+                    tone="muted"
+                    className={cn(
+                      'shrink-0',
+                      compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
+                    )}
+                    numberOfLines={1}
+                  >
+                    {timeLabel}
+                  </Text>
                 ) : null}
               </>
             ) : (

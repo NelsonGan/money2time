@@ -13,8 +13,12 @@ import {
   isDayOnlyDate,
   isZonedDate,
   localDateTimeText,
+  minutesOfStoredDate,
+  storedDateAtMinutes,
   storedDateAtOffset,
+  storedDateHasTime,
   storedDateNow,
+  timeOfDayOfStoredDate,
   toStoredDate,
   withStoredDay,
 } from '~/utils/transactionDate';
@@ -153,5 +157,56 @@ describe('travelling', () => {
       expect(dateKeepingTimeOfDay('2026-12-03', lateNight)).toBe('2026-12-03T23:30:00.000');
       expect(dateKeepingTimeOfDay('2026-12-01', lateNight)).toBe(lateNight);
     });
+  });
+});
+
+describe('time of day', () => {
+  it('reads a stored clock time as milliseconds since its day began', () => {
+    expect(timeOfDayOfStoredDate('2026-12-01T13:30:05.250')).toBe(
+      13 * 3_600_000 + 30 * 60_000 + 5_000 + 250,
+    );
+    expect(timeOfDayOfStoredDate('2026-12-01 07:05')).toBe(7 * 3_600_000 + 5 * 60_000);
+  });
+
+  it('reads a bare day, midnight and text that is not a date as 0', () => {
+    expect(timeOfDayOfStoredDate('2026-12-01')).toBe(0);
+    expect(timeOfDayOfStoredDate('2026-12-01T00:00:00.000')).toBe(0);
+    expect(timeOfDayOfStoredDate('not a date')).toBe(0);
+    expect(storedDateHasTime('2026-12-01')).toBe(false);
+    expect(storedDateHasTime('2026-12-01T00:00:00.000')).toBe(false);
+    expect(storedDateHasTime('2026-12-01T00:00:00.001')).toBe(true);
+  });
+
+  it('reads an older instant on the phone’s clock, as its day is read', () => {
+    inZone('Asia/Kuala_Lumpur', () => {
+      expect(timeOfDayOfStoredDate('2026-11-30T16:30:00.000Z')).toBe(30 * 60_000);
+      expect(dayKeyFromIsoLocal('2026-11-30T16:30:00.000Z')).toBe('2026-12-01');
+    });
+  });
+
+  it('is the same wall clock on a day daylight saving starts', () => {
+    inZone('America/New_York', () => {
+      expect(timeOfDayOfStoredDate('2026-03-08T04:15:00.000')).toBe(4 * 3_600_000 + 15 * 60_000);
+    });
+  });
+});
+
+describe('picked clock times', () => {
+  it('writes a picked time on its day, and reads it back in minutes', () => {
+    expect(storedDateAtMinutes('2026-12-11', 18 * 60 + 30)).toBe('2026-12-11T18:30:00.000');
+    expect(minutesOfStoredDate('2026-12-11T18:30:00.000')).toBe(18 * 60 + 30);
+    expect(storedDateAtMinutes('2026-12-11', 23 * 60 + 59)).toBe('2026-12-11T23:59:00.000');
+  });
+
+  it('keeps a picked 12:00 AM a time rather than a bare day', () => {
+    const stored = storedDateAtMinutes('2026-12-11', 0);
+    expect(storedDateHasTime(stored)).toBe(true);
+    expect(minutesOfStoredDate(stored)).toBe(0);
+  });
+
+  it('has no minutes for a bare day or an exact midnight', () => {
+    expect(minutesOfStoredDate('2026-12-11')).toBeNull();
+    expect(minutesOfStoredDate('2026-12-11T00:00:00.000')).toBeNull();
+    expect(minutesOfStoredDate('2026-12-11T08:12:45.500')).toBe(8 * 60 + 12);
   });
 });

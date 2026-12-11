@@ -60,6 +60,8 @@ import { requestHighlightTransaction } from '~/services/transactionsNavigation';
 import type { TransactionType, TransactionWithRelations } from '~/types';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { dateKeepingTimeOfDay, dayKeyFromIsoLocal, formatAmount } from '~/utils/formatters';
+import { minutesOfStoredDate } from '~/utils/transactionDate';
+import { editDropsDayOrder } from '~/utils/transactionSorting';
 
 interface EditTransactionScreenProps {
   transaction: TransactionWithRelations;
@@ -227,20 +229,22 @@ function TransactionEditor({
   const saveFeeFor = useCallback(
     (input: Partial<CreateTransactionInput>, fee: TransferFeeDraft | null) => {
       if ((input.type ?? transaction.type) !== 'transfer') return;
+      const date =
+        typeof input.date === 'string'
+          ? dateKeepingTimeOfDay(input.date, transaction.date)
+          : transaction.date;
       saveTransferFee(
         {
           id: transaction.id,
-          date:
-            typeof input.date === 'string'
-              ? dateKeepingTimeOfDay(input.date, transaction.date)
-              : transaction.date,
+          date,
           fromAccountId:
             input.fromAccountId !== undefined ? input.fromAccountId : transaction.fromAccountId,
           toAccountId:
             input.toAccountId !== undefined ? input.toAccountId : transaction.toAccountId,
           memberId: input.memberId !== undefined ? input.memberId : transaction.memberId,
           createdAt: transaction.createdAt,
-          dayOrder: transaction.dayOrder,
+          // As the transfer's own save does (`updateTransactionsBulk`).
+          dayOrder: editDropsDayOrder(transaction, date) ? null : transaction.dayOrder,
         },
         fee,
       );
@@ -719,6 +723,7 @@ function TransactionEditor({
               : transaction.amount,
           ),
           date: dayKeyFromIsoLocal(transaction.date),
+          time: minutesOfStoredDate(transaction.date),
           accountId: transaction.accountId,
           fromAccountId: transaction.fromAccountId,
           toAccountId: transaction.toAccountId,

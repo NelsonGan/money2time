@@ -55,6 +55,7 @@ import {
   formatTimeOfDay,
 } from '~/utils/formatters';
 import { minorUnitDigits } from '~/utils/moneyText';
+import { minutesOfStoredDate } from '~/utils/transactionDate';
 
 import { NotificationAiCard } from '../components/NotificationAiCard';
 import { isPayableAccount } from '../lib/binding';
@@ -494,6 +495,7 @@ export function NotificationHistoryScreen({ onBack }: { onBack: () => void }) {
                         app.quickEntryPrefs,
                       ),
                       date: dayKeyFromIsoLocal(entry.capturedAt),
+                      time: minutesOfStoredDate(entry.capturedAt),
                       note: notificationNote(entry) ?? '',
                     },
                   });

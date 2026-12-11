@@ -1096,6 +1096,9 @@ const fr = {
       },
       amount: 'Montant',
       date: 'Date',
+      time: 'Heure',
+      no_time: 'Sans heure',
+      add_time: 'Ajouter une heure',
       account: 'Compte',
       category: 'Catégorie',
       from: 'De',
@@ -1628,6 +1631,9 @@ const fr = {
     show_transaction_account: 'Afficher le compte sur les transactions',
     show_transaction_account_help:
       'Affiche le compte débité ou crédité pour chaque transaction. Les virements affichent toujours les comptes concernés.',
+    show_transaction_time: 'Afficher l’heure sur les transactions',
+    show_transaction_time_help:
+      'Affiche l’heure de chaque transaction. Les entrées enregistrées avec seulement un jour n’affichent pas d’heure.',
     icon_style_help:
       'Argile utilise les illustrations 3D douces dans les onglets, les réglages et les boutons. Plat revient aux icônes de ligne simples.',
     first_day_of_week: 'Premier jour de la semaine',

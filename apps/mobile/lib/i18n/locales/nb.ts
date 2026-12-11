@@ -1093,6 +1093,9 @@ const nb = {
       },
       amount: 'Beløp',
       date: 'Dato',
+      time: 'Klokkeslett',
+      no_time: 'Uten klokkeslett',
+      add_time: 'Legg til klokkeslett',
       account: 'Konto',
       category: 'Kategori',
       from: 'Fra',
@@ -1614,6 +1617,9 @@ const nb = {
     show_transaction_account: 'Vis konto på transaksjoner',
     show_transaction_account_help:
       'Viser kontoen hver transaksjon ble betalt fra eller inn på. Overføringer viser alltid kontoene de gikk mellom.',
+    show_transaction_time: 'Vis klokkeslett på transaksjoner',
+    show_transaction_time_help:
+      'Viser klokkeslettet hver transaksjon skjedde. Oppføringer lagret bare med en dag viser ikke klokkeslett.',
     icon_style_help:
       'Leire bruker de myke 3D-illustrasjonene i faner, innstillinger og knapper. Flat bytter tilbake til de enkle strekikonene.',
     first_day_of_week: 'Ukens første dag',
