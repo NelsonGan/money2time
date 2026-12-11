@@ -3246,6 +3246,12 @@ const sv = {
       record_others_title: 'Registrera den här betalningen?',
       record_others_body: '{{from}} betalade {{to}} {{amount}}.',
       record_others_confirm: 'Registrera',
+      record_payment: 'Registrera en betalning',
+      record_paid_by: 'Betalt av {{name}}',
+      record_paid_to: 'Betalt till {{name}}',
+      record_left: '{{left}} kvar efter detta',
+      record_settles: 'Avräknat efter detta',
+      record_then: 'Därefter: {{after}}',
     },
     simplify: {
       row: 'Förenkla gruppens skulder',

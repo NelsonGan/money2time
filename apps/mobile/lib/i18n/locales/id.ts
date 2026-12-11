@@ -3259,6 +3259,12 @@ const id = {
       record_others_title: 'Catat pembayaran ini?',
       record_others_body: '{{from}} membayar {{to}} {{amount}}.',
       record_others_confirm: 'Catat',
+      record_payment: 'Catat pembayaran',
+      record_paid_by: 'Dibayar oleh {{name}}',
+      record_paid_to: 'Dibayar ke {{name}}',
+      record_left: 'Sisa {{left}} setelah ini',
+      record_settles: 'Lunas setelah ini',
+      record_then: 'Setelah ini: {{after}}',
     },
     simplify: {
       row: 'Sederhanakan utang grup',

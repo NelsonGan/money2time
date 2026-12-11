@@ -3114,6 +3114,12 @@ const zhHant = {
       record_others_title: '記錄這筆付款？',
       record_others_body: '{{from}} 付給 {{to}} {{amount}}。',
       record_others_confirm: '記錄',
+      record_payment: '記錄付款',
+      record_paid_by: '付款人：{{name}}',
+      record_paid_to: '收款人：{{name}}',
+      record_left: '之後還剩 {{left}}',
+      record_settles: '之後結清',
+      record_then: '之後：{{after}}',
     },
     simplify: {
       row: '簡化群組欠款',

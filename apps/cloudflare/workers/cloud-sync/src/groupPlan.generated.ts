@@ -769,10 +769,12 @@ export function planWrite(
       const to = row.to_member;
       const currency = row.currency;
       const date = groupDay(row.date);
+      // On a bill, or on none (null): Record a payment past what was owed,
+      // or paying back what is owed on such payments.
+      const onNoBill = expenseId == null;
       const bill = isText(expenseId) ? now('album_expenses', expenseId) : undefined;
       if (
-        !isText(expenseId) ||
-        !bill ||
+        (!onNoBill && (!isText(expenseId) || !bill)) ||
         !isText(from) ||
         !isText(to) ||
         from === to ||
@@ -789,7 +791,7 @@ export function planWrite(
       const data: Row = {
         id,
         ledger_id: ctx.groupId,
-        expense_id: expenseId,
+        expense_id: onNoBill ? null : expenseId,
         from_member: from,
         to_member: to,
         amount: money(row.amount),

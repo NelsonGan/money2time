@@ -3202,6 +3202,12 @@ const ko = {
       record_others_title: '이 정산을 기록할까요?',
       record_others_body: '{{from}} 님이 {{to}} 님에게 {{amount}} 지급했어요.',
       record_others_confirm: '기록',
+      record_payment: '송금 기록',
+      record_paid_by: '보낸 사람: {{name}}',
+      record_paid_to: '받은 사람: {{name}}',
+      record_left: '이후 {{left}} 남음',
+      record_settles: '이후 정산 완료',
+      record_then: '이후: {{after}}',
     },
     simplify: {
       row: '그룹 정산 간단히',

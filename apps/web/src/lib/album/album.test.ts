@@ -49,7 +49,7 @@ const bill = (id: string, paidBy: string, shares: Record<string, number>, extra:
   rev: null,
   ...extra,
 });
-const pay = (id: string, expenseId: string, from: string, to: string, amount: number): Payment => ({
+const pay = (id: string, expenseId: string | null, from: string, to: string, amount: number): Payment => ({
   id,
   expenseId,
   fromMember: from,
@@ -359,4 +359,19 @@ test("the debt plan is the app's, line for line, and so is the row limit", async
   const limit = (source: string) => source.match(/MAX_WRITE_ROWS = (\d+)/)?.[1];
   const [appPlan, webWrites] = await Promise.all([read("../../../../mobile/features/albums/lib/groupPlan.ts"), read("./writes.ts")]);
   assert.equal(limit(webWrites), limit(appPlan));
+});
+
+test("a payment recorded on no bill in the app is owed back, and the website pays it back on no bill", () => {
+  // b owed a 20 on dinner and handed over 50 (Record a payment): a owes b 30.
+  const bills = [bill("dinner", "a", { a: 20, b: 20 })];
+  const payments = [pay("p.0", "dinner", "b", "a", 20), pay("p.1", null, "b", "a", 30)];
+  const debts = pairwiseDebts(openShares(bills, payments));
+  assert.deepEqual(debts, [{ from: "a", to: "b", currency: "MYR", amount: 30 }]);
+  const rows = settleRows({ bills, payments, simplify: false }, debts[0], "2026-11-15");
+  assert.deepEqual(
+    rows.map(({ row }) => [row.expense_id, row.from_member, row.to_member, row.amount]),
+    [[null, "a", "b", 30]],
+  );
+  const back = rows.map(({ row }, n) => pay(`r.${n}`, (row.expense_id as string | null) ?? null, String(row.from_member), String(row.to_member), Number(row.amount)));
+  assert.deepEqual(openShares(bills, [...payments, ...back]), []);
 });

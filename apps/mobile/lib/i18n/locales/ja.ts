@@ -3226,6 +3226,12 @@ const ja = {
       record_others_title: 'この支払いを記録しますか？',
       record_others_body: '{{from}}さんが{{to}}さんに{{amount}}を支払いました。',
       record_others_confirm: '記録',
+      record_payment: '支払いを記録',
+      record_paid_by: '支払った人：{{name}}',
+      record_paid_to: '受け取った人：{{name}}',
+      record_left: 'この後の残り {{left}}',
+      record_settles: 'これで精算済み',
+      record_then: 'この後：{{after}}',
     },
     simplify: {
       row: 'グループの貸し借りをまとめる',

@@ -3247,6 +3247,12 @@ const nb = {
       record_others_title: 'Registrere denne betalingen?',
       record_others_body: '{{from}} betalte {{to}} {{amount}}.',
       record_others_confirm: 'Registrer',
+      record_payment: 'Registrer en betaling',
+      record_paid_by: 'Betalt av {{name}}',
+      record_paid_to: 'Betalt til {{name}}',
+      record_left: '{{left}} igjen etter dette',
+      record_settles: 'Gjort opp etter dette',
+      record_then: 'Etterpå: {{after}}',
     },
     simplify: {
       row: 'Forenkle gruppens gjeld',

@@ -66,10 +66,10 @@ export function deletedBillRow(id: string): GroupRowWrite {
   return { table: 'album_expenses', row: { id, deleted_at: 'deleted' } };
 }
 
-/** A payment from one member to another on a bill. */
+/** A payment from one member to another on a bill, or on none (null: Record a payment). */
 export function paymentRow(payment: {
   id: string;
-  expenseId: string;
+  expenseId: string | null;
   from: string;
   to: string;
   amount: number;

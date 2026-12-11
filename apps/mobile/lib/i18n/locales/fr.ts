@@ -3285,6 +3285,12 @@ const fr = {
       record_others_title: 'Enregistrer ce paiement ?',
       record_others_body: '{{from}} a payé {{amount}} à {{to}}.',
       record_others_confirm: 'Enregistrer',
+      record_payment: 'Enregistrer un paiement',
+      record_paid_by: 'Payé par {{name}}',
+      record_paid_to: 'Payé à {{name}}',
+      record_left: 'Il restera {{left}}',
+      record_settles: 'Soldé après ce paiement',
+      record_then: 'Ensuite : {{after}}',
     },
     simplify: {
       row: 'Simplifier les dettes du groupe',

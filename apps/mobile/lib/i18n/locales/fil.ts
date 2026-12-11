@@ -3285,6 +3285,12 @@ const fil = {
       record_others_title: 'Itala ang bayad na ito?',
       record_others_body: 'Binayaran ni {{from}} si {{to}} ng {{amount}}.',
       record_others_confirm: 'Itala',
+      record_payment: 'Magtala ng bayad',
+      record_paid_by: 'Binayaran ni {{name}}',
+      record_paid_to: 'Ibinayad kay {{name}}',
+      record_left: '{{left}} na lang ang natitira pagkatapos nito',
+      record_settles: 'Bayad na pagkatapos nito',
+      record_then: 'Pagkatapos nito: {{after}}',
     },
     simplify: {
       row: 'Pasimplehin ang utang ng grupo',

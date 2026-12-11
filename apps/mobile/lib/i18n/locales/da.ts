@@ -3248,6 +3248,12 @@ const da = {
       record_others_title: 'Registrer denne betaling?',
       record_others_body: '{{from}} betalte {{to}} {{amount}}.',
       record_others_confirm: 'Registrer',
+      record_payment: 'Registrer en betaling',
+      record_paid_by: 'Betalt af {{name}}',
+      record_paid_to: 'Betalt til {{name}}',
+      record_left: '{{left}} tilbage efter dette',
+      record_settles: 'Afregnet efter dette',
+      record_then: 'Derefter: {{after}}',
     },
     simplify: {
       row: 'Forenkl gruppens gæld',

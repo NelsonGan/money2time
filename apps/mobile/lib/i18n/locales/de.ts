@@ -3292,6 +3292,12 @@ const de = {
       record_others_title: 'Diese Zahlung erfassen?',
       record_others_body: '{{from}} hat {{to}} {{amount}} gezahlt.',
       record_others_confirm: 'Erfassen',
+      record_payment: 'Zahlung erfassen',
+      record_paid_by: 'Bezahlt von {{name}}',
+      record_paid_to: 'Bezahlt an {{name}}',
+      record_left: 'Danach noch {{left}} offen',
+      record_settles: 'Danach ausgeglichen',
+      record_then: 'Danach: {{after}}',
     },
     simplify: {
       row: 'Gruppenschulden vereinfachen',

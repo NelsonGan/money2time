@@ -3231,6 +3231,12 @@ const en = {
       record_others_title: 'Record this payment?',
       record_others_body: '{{from}} paid {{to}} {{amount}}.',
       record_others_confirm: 'Record',
+      record_payment: 'Record a payment',
+      record_paid_by: 'Paid by {{name}}',
+      record_paid_to: 'Paid to {{name}}',
+      record_left: '{{left}} left after this',
+      record_settles: 'Settled after this',
+      record_then: 'After this: {{after}}',
     },
     simplify: {
       row: 'Simplify group debts',

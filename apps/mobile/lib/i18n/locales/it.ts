@@ -3261,6 +3261,12 @@ const it = {
       record_others_title: 'Registrare questo pagamento?',
       record_others_body: '{{from}} ha pagato {{amount}} a {{to}}.',
       record_others_confirm: 'Registra',
+      record_payment: 'Registra un pagamento',
+      record_paid_by: 'Pagato da {{name}}',
+      record_paid_to: 'Pagato a {{name}}',
+      record_left: 'Restano {{left}} dopo questo',
+      record_settles: 'Saldato dopo questo',
+      record_then: 'Dopo: {{after}}',
     },
     simplify: {
       row: 'Semplifica i debiti del gruppo',

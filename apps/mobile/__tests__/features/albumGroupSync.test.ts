@@ -134,7 +134,7 @@ function addBill(
 // Recorded by Aisha unless `by` says otherwise.
 function pay(
   id: string,
-  expenseId: string,
+  expenseId: string | null,
   from: string,
   to: string,
   amount: number,

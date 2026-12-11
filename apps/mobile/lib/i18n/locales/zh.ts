@@ -3113,6 +3113,12 @@ const zh = {
       record_others_title: '记录这笔付款？',
       record_others_body: '{{from}} 付给 {{to}} {{amount}}。',
       record_others_confirm: '记录',
+      record_payment: '记录付款',
+      record_paid_by: '付款人：{{name}}',
+      record_paid_to: '收款人：{{name}}',
+      record_left: '之后还剩 {{left}}',
+      record_settles: '之后结清',
+      record_then: '之后：{{after}}',
     },
     simplify: {
       row: '简化群组欠款',

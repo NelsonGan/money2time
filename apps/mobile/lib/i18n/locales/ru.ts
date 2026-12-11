@@ -3250,6 +3250,12 @@ const ru = {
       record_others_title: 'Записать этот платёж?',
       record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Записать',
+      record_payment: 'Записать платёж',
+      record_paid_by: 'Заплатил(а) {{name}}',
+      record_paid_to: 'Получатель: {{name}}',
+      record_left: 'После этого останется {{left}}',
+      record_settles: 'После этого всё погашено',
+      record_then: 'После этого: {{after}}',
     },
     simplify: {
       row: 'Упростить долги группы',

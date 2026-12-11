@@ -3280,6 +3280,12 @@ const nl = {
       record_others_title: 'Deze betaling vastleggen?',
       record_others_body: '{{from}} betaalde {{to}} {{amount}}.',
       record_others_confirm: 'Vastleggen',
+      record_payment: 'Betaling vastleggen',
+      record_paid_by: 'Betaald door {{name}}',
+      record_paid_to: 'Betaald aan {{name}}',
+      record_left: 'Daarna nog {{left}} open',
+      record_settles: 'Daarna verrekend',
+      record_then: 'Daarna: {{after}}',
     },
     simplify: {
       row: 'Groepsschulden vereenvoudigen',

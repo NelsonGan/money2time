@@ -3,7 +3,8 @@
  *
  * The group's debts live on its bills: each member's share of a bill is owed
  * to the member who paid it, less the payments made on it, and a payment past
- * what was owed is owed back (`openShares`).
+ * what was owed is owed back (`openShares`). A payment recorded on no bill
+ * (Record a payment, past what the payer owed the other) is owed back too.
  * Everything here is derived from those, per currency, in cents:
  *
  * - `pairwiseDebts`: each pair's net. What the album shows as it is.
@@ -33,9 +34,10 @@ type Payment = Pick<
 > &
   Partial<Pick<AlbumSettlement, 'currency'>>;
 
-/** What one member still owes another on one bill. */
+/** What one member still owes another on one bill, or on the payments made on no bill. */
 interface OpenShare {
-  expenseId: string;
+  /** The bill; null for payments recorded on no bill (`openShares`). */
+  expenseId: string | null;
   /** The member who owes. */
   from: string;
   /** The member owed: the bill's payer, or someone who paid past their share. */
@@ -52,9 +54,12 @@ export interface GroupDebt {
   amount: number;
 }
 
-/** A payment on one bill, from the member who owes a share of it to the one who paid it. */
+/**
+ * A payment on one bill, from the member who owes a share of it to the one
+ * who paid it; on no bill (null) for money owed back on payments made on none.
+ */
 interface BillPayment {
-  expenseId: string;
+  expenseId: string | null;
   from: string;
   to: string;
   amount: number;
@@ -66,7 +71,8 @@ interface BillPayment {
  * money one member gave another for that bill, so it is set off against what
  * they owed each other on it: past a share (an edit lowered it, the payer
  * changed, or the bill was deleted, which leaves its payments standing), the
- * difference is owed back the other way.
+ * difference is owed back the other way. Then what is owed back on the
+ * payments made on no bill (`expenseId` null).
  */
 export function openShares(
   expenses: readonly Bill[],
@@ -111,6 +117,22 @@ export function openShares(
       for (const debt of debtsOf(graphs.get(currency)!, currency)) {
         open.push({ expenseId: bill.id, ...debt });
       }
+    }
+  }
+  // Payments on no bill (Record a payment): money one member gave another,
+  // owed back the other way, each currency's set off against each other as
+  // one bill's payments are. After the bills, so a debt is paid on its bills
+  // first.
+  const direct = new Map<string, Graph>();
+  for (const payment of settlements) {
+    if (payment.deletedAt || payment.expenseId || !payment.currency) continue;
+    const graph = direct.get(payment.currency) ?? new Map();
+    direct.set(payment.currency, graph);
+    addNet(graph, payment.toMember, payment.fromMember, Math.max(0, cents(payment.amount)));
+  }
+  for (const currency of [...direct.keys()].sort()) {
+    for (const debt of debtsOf(direct.get(currency)!, currency)) {
+      open.push({ expenseId: null, ...debt });
     }
   }
   return open;

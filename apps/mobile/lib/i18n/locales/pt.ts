@@ -3263,6 +3263,12 @@ const pt = {
       record_others_title: 'Registrar este pagamento?',
       record_others_body: '{{from}} pagou {{amount}} a {{to}}.',
       record_others_confirm: 'Registrar',
+      record_payment: 'Registrar um pagamento',
+      record_paid_by: 'Pago por {{name}}',
+      record_paid_to: 'Pago a {{name}}',
+      record_left: 'Faltam {{left}} depois disso',
+      record_settles: 'Quitado depois disso',
+      record_then: 'Depois disso: {{after}}',
     },
     simplify: {
       row: 'Simplificar dívidas do grupo',

@@ -3259,6 +3259,12 @@ const pl = {
       record_others_title: 'Zapisać tę płatność?',
       record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Zapisz',
+      record_payment: 'Zapisz płatność',
+      record_paid_by: 'Zapłacił(a) {{name}}',
+      record_paid_to: 'Zapłacono {{name}}',
+      record_left: 'Po tym zostanie {{left}}',
+      record_settles: 'Po tym rozliczone',
+      record_then: 'Potem: {{after}}',
     },
     simplify: {
       row: 'Uprość długi grupy',

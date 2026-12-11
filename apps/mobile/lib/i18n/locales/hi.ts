@@ -3231,6 +3231,12 @@ const hi = {
       record_others_title: 'यह भुगतान दर्ज करें?',
       record_others_body: '{{from}} ने {{to}} को {{amount}} दिए।',
       record_others_confirm: 'दर्ज करें',
+      record_payment: 'भुगतान दर्ज करें',
+      record_paid_by: '{{name}} ने चुकाया',
+      record_paid_to: '{{name}} को चुकाया',
+      record_left: 'इसके बाद {{left}} बाकी',
+      record_settles: 'इसके बाद हिसाब बराबर',
+      record_then: 'इसके बाद: {{after}}',
     },
     simplify: {
       row: 'समूह के उधार सरल करें',

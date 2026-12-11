@@ -742,7 +742,12 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * of them. The payment is written onto the bills between the two (see
    * `settleDebt`), so every phone's entries follow.
    */
-  settleGroupDebt: (groupId: string, debt: GroupDebt, accountId: string | null) => Promise<void>;
+  settleGroupDebt: (
+    groupId: string,
+    debt: GroupDebt,
+    accountId: string | null,
+    opts?: { record?: boolean },
+  ) => Promise<void>;
   /**
    * Saves a split bill of a shared album: the group's bill is written on
    * this phone (Cloud Sync sends it), and the user's own entry follows from it. `rows` are the
@@ -4921,8 +4926,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * tapped again as it closes) records nothing and says nothing.
    */
   const settlingDebtsRef = useRef(new Set<string>());
-  const settleGroupDebt = useCallback(
-    async (groupId: string, debt: GroupDebt, accountId: string | null) => {
+  const settleGroupDebt = useCallback<AppContextValue['settleGroupDebt']>(
+    async (groupId, debt, accountId, opts = {}) => {
+      // `record`: Record a payment, any amount between any two members. What
+      // the payer owes the other is paid on its bills as a debt is; the rest
+      // is a payment on no bill, owed back the other way (`openShares`).
+      const record = opts.record === true;
       const env = groupEnvFor(groupId);
       if (!env) return;
       const self = groupSelf(groupId, env);
@@ -4954,23 +4963,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             (item) =>
               item.from === debt.from && item.to === debt.to && item.currency === debt.currency,
           );
-          if (!current) {
+          if (!current && !record) {
             // Someone's payment or change landed since the sheet opened. As
             // the message (a title is cut to two lines on Android).
             if (part === 0) Alert.alert('', I18n.t('albums.write.debt_changed'));
             break;
           }
           // Simplify off, only the two people's own debt moves.
-          const payments = settleDebt(
-            open,
-            { ...debt, amount: Math.min(left / 100, current.amount) },
-            { simplified, maxRows: MAX_WRITE_ROWS },
-          );
-          if (payments.length === 0) break;
-          const ids = batchPaymentIds(payments.length);
+          const want = Math.min(left, Math.round((current?.amount ?? 0) * 100));
+          const payments =
+            want > 0
+              ? settleDebt(
+                  open,
+                  { ...debt, amount: want / 100 },
+                  { simplified, maxRows: MAX_WRITE_ROWS - 1 },
+                )
+              : [];
+          const onBills = Math.round(paidFrom(payments, debt.from) * 100);
+          // What is past the debt, once all of the debt is in this act, goes
+          // with it as one payment on no bill, so the act reads as one line.
+          const beyond = record && (onBills >= want || payments.length === 0) ? left - onBills : 0;
+          const rows = [
+            ...payments,
+            ...(beyond > 0
+              ? [{ expenseId: null, from: debt.from, to: debt.to, amount: beyond / 100 }]
+              : []),
+          ];
+          if (rows.length === 0) break;
+          const ids = batchPaymentIds(rows.length);
           const sent = await sendGroupWrite(
             groupId,
-            payments.map((payment, index) =>
+            rows.map((payment, index) =>
               paymentRow({
                 id: ids[index],
                 expenseId: payment.expenseId,
@@ -4984,12 +5007,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           );
           if (!sent) break;
           recorded = true;
-          payments.forEach((payment, index) => {
+          rows.forEach((payment, index) => {
             if (payment.from === self.id || payment.to === self.id) {
               paidThrough.set(ids[index], accountId);
             }
           });
-          left -= Math.round(paidFrom(payments, debt.from) * 100);
+          left -= onBills + beyond;
         }
       } catch (error) {
         reportError(error, { scope: 'album_group_payment' });
@@ -5002,7 +5025,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_RECORDED, {
           direction:
             debt.from === self.id ? 'paid' : debt.to === self.id ? 'received' : 'between_others',
-          via: 'group_debt',
+          via: record ? 'record_payment' : 'group_debt',
         });
         await settleEvenGroup(groupId, env);
       } catch (error) {

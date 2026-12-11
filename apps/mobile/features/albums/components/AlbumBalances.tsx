@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight } from 'lucide-react-native';
+import { ArrowLeftRight, ArrowRight, Check, ChevronRight } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -24,9 +24,10 @@ import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
-import { useGroupDebts } from '../hooks/useGroupDebts';
+import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
 import type { GroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
+import { RecordPaymentSheet } from './RecordPaymentSheet';
 
 interface AlbumBalancesProps {
   albumId: string;
@@ -90,6 +91,8 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const shared = useGroupDebts(groupId, selfId);
   /** The simplified debt being settled, while its sheet is open. */
   const [settling, setSettling] = useState<GroupDebt | null>(null);
+  /** Record a payment's sheet is open. */
+  const [recording, setRecording] = useState(false);
 
   const view = useMemo(() => {
     const openPerson = (personKey: string, currency: string, byCurrency: boolean) =>
@@ -235,11 +238,14 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           currency: debt.currency,
           // Anyone in the album records a payment. The user's own: a
           // simplified debt is settled as it stands, a pair's own on the
-          // person's page, beside its bills.
+          // person's page, beside its bills, unless some of it is owed on
+          // payments made on no bill, which no page lists.
           // Between two others: recorded as it stands, through no account.
           onPress: !mine
             ? () => confirmOthersPaid(debt, fromName, toName)
-            : shared.simplified || !hasPage
+            : shared.simplified ||
+                !hasPage ||
+                shared.offBill.has(offBillPairKey(debt.currency, debt.from, debt.to))
               ? () => setSettling(debt)
               : () => openPerson(personKey, debt.currency, byCurrency),
         };
@@ -446,6 +452,25 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     );
   }
 
+  // Record a payment: any member paid any other any amount, on no debt first.
+  const recordButton =
+    groupId && selfId && group.members.length > 1 ? (
+      <Pressable
+        onPress={() => {
+          void triggerHaptic('selection');
+          setRecording(true);
+        }}
+        accessibilityRole="button"
+        testID="album-record-payment"
+        className="flex-row items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 active:opacity-70"
+      >
+        <ArrowLeftRight size={16} color={colors.primary} />
+        <Text variant="bodyStrong" className="text-primary">
+          {I18n.t('albums.balances.record_payment')}
+        </Text>
+      </Pressable>
+    ) : null;
+
   // What the user is owed or owes in one currency, said by its sign.
   const netLabel = (amount: number) =>
     I18n.t(amount > 0 ? 'transactions.settleUp.hero_owed' : 'transactions.settleUp.you_owe_tag');
@@ -497,6 +522,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           <Text variant="bodyStrong" className="px-4 pb-1 pt-3.5">
             {I18n.t('albums.balances.who_owes_whom')}
           </Text>
+          {recordButton ? <View className="px-4 pb-1.5 pt-2">{recordButton}</View> : null}
           {byCurrency
             ? currencies.map((currency) => {
                 const inCurrency = rows.filter((row) => row.currency === currency);
@@ -511,6 +537,8 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
             : rows.map(debtRow)}
         </View>
       ) : null}
+
+      {rows.length === 0 && recordButton ? recordButton : null}
 
       {settledRows.length > 0 ? (
         <View className="overflow-hidden rounded-2xl border border-border/15 bg-secondary/20">
@@ -556,6 +584,21 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
             );
           })}
         </View>
+      ) : null}
+
+      {groupId && selfId ? (
+        <RecordPaymentSheet
+          visible={recording}
+          members={group.members}
+          selfId={selfId}
+          debts={shared?.debts ?? []}
+          currencies={currencies.length ? currencies : [summary.reportingCurrency]}
+          onClose={() => setRecording(false)}
+          onConfirm={(payment, accountId) => {
+            setRecording(false);
+            void settleGroupDebt(groupId, payment, accountId, { record: true });
+          }}
+        />
       ) : null}
 
       <SettleUpConfirmSheet

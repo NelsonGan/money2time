@@ -3186,6 +3186,12 @@ const th = {
       record_others_title: 'บันทึกการจ่ายเงินนี้ไหม',
       record_others_body: '{{from}} จ่าย {{to}} {{amount}}',
       record_others_confirm: 'บันทึก',
+      record_payment: 'บันทึกการจ่ายเงิน',
+      record_paid_by: 'จ่ายโดย {{name}}',
+      record_paid_to: 'จ่ายให้ {{name}}',
+      record_left: 'เหลือ {{left}} หลังจากนี้',
+      record_settles: 'เคลียร์ครบหลังจากนี้',
+      record_then: 'หลังจากนี้: {{after}}',
     },
     simplify: {
       row: 'รวมหนี้ในกลุ่มให้ง่ายขึ้น',

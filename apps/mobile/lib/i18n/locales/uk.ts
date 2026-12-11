@@ -3249,6 +3249,12 @@ const uk = {
       record_others_title: 'Записати цей платіж?',
       record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Записати',
+      record_payment: 'Записати платіж',
+      record_paid_by: 'Заплатив(ла) {{name}}',
+      record_paid_to: 'Отримувач: {{name}}',
+      record_left: 'Після цього залишиться {{left}}',
+      record_settles: 'Після цього все погашено',
+      record_then: 'Після цього: {{after}}',
     },
     simplify: {
       row: 'Спростити борги групи',

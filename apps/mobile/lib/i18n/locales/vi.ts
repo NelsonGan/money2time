@@ -3223,6 +3223,12 @@ const vi = {
       record_others_title: 'Ghi lại khoản thanh toán này?',
       record_others_body: '{{from}} đã trả {{to}} {{amount}}.',
       record_others_confirm: 'Ghi lại',
+      record_payment: 'Ghi lại khoản trả',
+      record_paid_by: '{{name}} đã trả',
+      record_paid_to: 'Trả cho {{name}}',
+      record_left: 'Còn {{left}} sau khoản này',
+      record_settles: 'Đã xong sau khoản này',
+      record_then: 'Sau khoản này: {{after}}',
     },
     simplify: {
       row: 'Đơn giản hóa nợ nhóm',
