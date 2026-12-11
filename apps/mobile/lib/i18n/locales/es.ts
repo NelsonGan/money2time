@@ -3269,6 +3269,9 @@ const es = {
       record_left: 'Quedan {{left}} después de esto',
       record_settles: 'Saldado después de esto',
       record_then: 'Después: {{after}}',
+      record_list_title: 'Pagos fuera de las cuentas',
+      record_undo: 'Deshacer',
+      record_undo_title: '¿Deshacer este pago?',
     },
     simplify: {
       row: 'Simplificar deudas del grupo',

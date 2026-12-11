@@ -3237,6 +3237,9 @@ const hi = {
       record_left: 'इसके बाद {{left}} बाकी',
       record_settles: 'इसके बाद हिसाब बराबर',
       record_then: 'इसके बाद: {{after}}',
+      record_list_title: 'बिलों से बाहर के भुगतान',
+      record_undo: 'पूर्ववत करें',
+      record_undo_title: 'यह भुगतान पूर्ववत करें?',
     },
     simplify: {
       row: 'समूह के उधार सरल करें',

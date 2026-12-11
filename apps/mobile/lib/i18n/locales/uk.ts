@@ -3255,6 +3255,9 @@ const uk = {
       record_left: 'Після цього залишиться {{left}}',
       record_settles: 'Після цього все погашено',
       record_then: 'Після цього: {{after}}',
+      record_list_title: 'Платежі поза рахунками',
+      record_undo: 'Скасувати',
+      record_undo_title: 'Скасувати цей платіж?',
     },
     simplify: {
       row: 'Спростити борги групи',

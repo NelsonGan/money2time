@@ -3286,6 +3286,9 @@ const nl = {
       record_left: 'Daarna nog {{left}} open',
       record_settles: 'Daarna verrekend',
       record_then: 'Daarna: {{after}}',
+      record_list_title: 'Betalingen buiten rekeningen',
+      record_undo: 'Ongedaan maken',
+      record_undo_title: 'Deze betaling ongedaan maken?',
     },
     simplify: {
       row: 'Groepsschulden vereenvoudigen',

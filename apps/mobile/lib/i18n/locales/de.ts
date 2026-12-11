@@ -3298,6 +3298,9 @@ const de = {
       record_left: 'Danach noch {{left}} offen',
       record_settles: 'Danach ausgeglichen',
       record_then: 'Danach: {{after}}',
+      record_list_title: 'Zahlungen ohne Rechnung',
+      record_undo: 'Rückgängig',
+      record_undo_title: 'Diese Zahlung rückgängig machen?',
     },
     simplify: {
       row: 'Gruppenschulden vereinfachen',

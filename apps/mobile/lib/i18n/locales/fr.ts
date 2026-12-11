@@ -3291,6 +3291,9 @@ const fr = {
       record_left: 'Il restera {{left}}',
       record_settles: 'Soldé après ce paiement',
       record_then: 'Ensuite : {{after}}',
+      record_list_title: 'Paiements hors factures',
+      record_undo: 'Annuler',
+      record_undo_title: 'Annuler ce paiement ?',
     },
     simplify: {
       row: 'Simplifier les dettes du groupe',

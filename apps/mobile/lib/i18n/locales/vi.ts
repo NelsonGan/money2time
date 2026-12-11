@@ -3229,6 +3229,9 @@ const vi = {
       record_left: 'Còn {{left}} sau khoản này',
       record_settles: 'Đã xong sau khoản này',
       record_then: 'Sau khoản này: {{after}}',
+      record_list_title: 'Khoản trả ngoài hóa đơn',
+      record_undo: 'Hoàn tác',
+      record_undo_title: 'Hoàn tác khoản trả này?',
     },
     simplify: {
       row: 'Đơn giản hóa nợ nhóm',

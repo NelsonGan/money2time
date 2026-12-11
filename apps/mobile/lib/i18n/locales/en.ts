@@ -3237,6 +3237,9 @@ const en = {
       record_left: '{{left}} left after this',
       record_settles: 'Settled after this',
       record_then: 'After this: {{after}}',
+      record_list_title: 'Payments outside bills',
+      record_undo: 'Undo',
+      record_undo_title: 'Undo this payment?',
     },
     simplify: {
       row: 'Simplify group debts',

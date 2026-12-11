@@ -3208,6 +3208,9 @@ const ko = {
       record_left: '이후 {{left}} 남음',
       record_settles: '이후 정산 완료',
       record_then: '이후: {{after}}',
+      record_list_title: '청구서 외 송금',
+      record_undo: '취소',
+      record_undo_title: '이 송금을 취소할까요?',
     },
     simplify: {
       row: '그룹 정산 간단히',

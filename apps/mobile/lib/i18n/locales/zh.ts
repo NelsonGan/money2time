@@ -3119,6 +3119,9 @@ const zh = {
       record_left: '之后还剩 {{left}}',
       record_settles: '之后结清',
       record_then: '之后：{{after}}',
+      record_list_title: '账单以外的付款',
+      record_undo: '撤销',
+      record_undo_title: '要撤销这笔付款吗？',
     },
     simplify: {
       row: '简化群组欠款',

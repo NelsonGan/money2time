@@ -3269,6 +3269,9 @@ const pt = {
       record_left: 'Faltam {{left}} depois disso',
       record_settles: 'Quitado depois disso',
       record_then: 'Depois disso: {{after}}',
+      record_list_title: 'Pagamentos fora das contas',
+      record_undo: 'Desfazer',
+      record_undo_title: 'Desfazer este pagamento?',
     },
     simplify: {
       row: 'Simplificar dívidas do grupo',

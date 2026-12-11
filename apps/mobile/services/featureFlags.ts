@@ -28,6 +28,11 @@ export const FEATURE_FLAGS = {
   sharedAlbums: 'shared_albums',
   /** Who sees the Assistant at all (a kill switch, kept after rollout). */
   assistant: 'assistant',
+  /**
+   * Who sees Record a payment on a group's Balances. Older apps ignore a
+   * payment on no bill, so it stays off until most phones read them.
+   */
+  albumRecordPayment: 'album_record_payment',
 } as const satisfies Record<string, string>;
 
 export type FeatureFlagValue = boolean | string | undefined;

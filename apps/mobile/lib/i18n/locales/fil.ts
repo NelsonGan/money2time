@@ -3291,6 +3291,9 @@ const fil = {
       record_left: '{{left}} na lang ang natitira pagkatapos nito',
       record_settles: 'Bayad na pagkatapos nito',
       record_then: 'Pagkatapos nito: {{after}}',
+      record_list_title: 'Mga bayad na wala sa bill',
+      record_undo: 'I-undo',
+      record_undo_title: 'I-undo ang bayad na ito?',
     },
     simplify: {
       row: 'Pasimplehin ang utang ng grupo',

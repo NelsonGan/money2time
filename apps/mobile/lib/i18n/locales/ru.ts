@@ -3256,6 +3256,9 @@ const ru = {
       record_left: 'После этого останется {{left}}',
       record_settles: 'После этого всё погашено',
       record_then: 'После этого: {{after}}',
+      record_list_title: 'Платежи вне счетов',
+      record_undo: 'Отменить',
+      record_undo_title: 'Отменить этот платёж?',
     },
     simplify: {
       row: 'Упростить долги группы',

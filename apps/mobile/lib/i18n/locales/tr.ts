@@ -3261,6 +3261,9 @@ const tr = {
       record_left: 'Bundan sonra {{left}} kalır',
       record_settles: 'Bundan sonra hesap kapanır',
       record_then: 'Bundan sonra: {{after}}',
+      record_list_title: 'Fatura dışı ödemeler',
+      record_undo: 'Geri al',
+      record_undo_title: 'Bu ödeme geri alınsın mı?',
     },
     simplify: {
       row: 'Grup borçlarını sadeleştir',

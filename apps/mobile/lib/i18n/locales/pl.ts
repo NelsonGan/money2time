@@ -3265,6 +3265,9 @@ const pl = {
       record_left: 'Po tym zostanie {{left}}',
       record_settles: 'Po tym rozliczone',
       record_then: 'Potem: {{after}}',
+      record_list_title: 'Płatności poza rachunkami',
+      record_undo: 'Cofnij',
+      record_undo_title: 'Cofnąć tę płatność?',
     },
     simplify: {
       row: 'Uprość długi grupy',

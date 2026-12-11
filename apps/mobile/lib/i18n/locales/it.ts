@@ -3267,6 +3267,9 @@ const it = {
       record_left: 'Restano {{left}} dopo questo',
       record_settles: 'Saldato dopo questo',
       record_then: 'Dopo: {{after}}',
+      record_list_title: 'Pagamenti fuori dai conti',
+      record_undo: 'Annulla',
+      record_undo_title: 'Annullare questo pagamento?',
     },
     simplify: {
       row: 'Semplifica i debiti del gruppo',

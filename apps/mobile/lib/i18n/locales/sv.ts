@@ -3252,6 +3252,9 @@ const sv = {
       record_left: '{{left}} kvar efter detta',
       record_settles: 'Avräknat efter detta',
       record_then: 'Därefter: {{after}}',
+      record_list_title: 'Betalningar utanför notor',
+      record_undo: 'Ångra',
+      record_undo_title: 'Ångra den här betalningen?',
     },
     simplify: {
       row: 'Förenkla gruppens skulder',

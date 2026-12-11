@@ -3265,6 +3265,9 @@ const id = {
       record_left: 'Sisa {{left}} setelah ini',
       record_settles: 'Lunas setelah ini',
       record_then: 'Setelah ini: {{after}}',
+      record_list_title: 'Pembayaran di luar tagihan',
+      record_undo: 'Urungkan',
+      record_undo_title: 'Urungkan pembayaran ini?',
     },
     simplify: {
       row: 'Sederhanakan utang grup',

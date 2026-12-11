@@ -771,7 +771,8 @@ export function planWrite(
       const date = groupDay(row.date);
       // On a bill, or on none (null): Record a payment past what was owed,
       // or paying back what is owed on such payments.
-      const onNoBill = expenseId == null;
+      // Only an explicit null: a row that leaves the field out is refused.
+      const onNoBill = 'expense_id' in row && expenseId === null;
       const bill = isText(expenseId) ? now('album_expenses', expenseId) : undefined;
       if (
         (!onNoBill && (!isText(expenseId) || !bill)) ||
@@ -930,7 +931,15 @@ export function planWrite(
   // reads as that one payment: "Ben paid Ann RM150", not the four moves it
   // took between three people.
   const paymentLines = (rows: Row[], kind: ActivityKind) => {
-    type Line = { from: string; to: string; currency: string; amount: number; bills: string[] };
+    // `offBill`: some of it was paid on no bill, so the line is no one bill's.
+    type Line = {
+      from: string;
+      to: string;
+      currency: string;
+      amount: number;
+      bills: string[];
+      offBill: boolean;
+    };
     const byCurrency = new Map<string, Row[]>();
     for (const row of rows) {
       const currency = row.currency as string;
@@ -948,11 +957,12 @@ export function planWrite(
         net.set(from, (net.get(from) ?? 0) - amount);
         net.set(to, (net.get(to) ?? 0) + amount);
         const key = `${from}\u0000${to}`;
-        const line = pairs.get(key) ?? { from, to, currency, amount: 0, bills: [] };
+        const line = pairs.get(key) ?? { from, to, currency, amount: 0, bills: [], offBill: false };
         line.amount += amount;
         if (isText(row.expense_id) && !line.bills.includes(row.expense_id)) {
           line.bills.push(row.expense_id);
         }
+        if (row.expense_id == null) line.offBill = true;
         pairs.set(key, line);
       }
       const payers = [...net].filter(([, amount]) => amount < 0);
@@ -966,13 +976,14 @@ export function planWrite(
                 currency,
                 amount: payees[0][1],
                 bills: [...new Set([...pairs.values()].flatMap((line) => line.bills))],
+                offBill: [...pairs.values()].some((line) => line.offBill),
               },
             ]
           : [...pairs.values()];
       for (const line of lines) {
         activities.push({
           kind,
-          expenseId: line.bills.length === 1 ? line.bills[0] : null,
+          expenseId: line.bills.length === 1 && !line.offBill ? line.bills[0] : null,
           data: {
             from: line.from,
             to: line.to,

@@ -3120,6 +3120,9 @@ const zhHant = {
       record_left: '之後還剩 {{left}}',
       record_settles: '之後結清',
       record_then: '之後：{{after}}',
+      record_list_title: '帳單以外的付款',
+      record_undo: '復原',
+      record_undo_title: '要復原這筆付款嗎？',
     },
     simplify: {
       row: '簡化群組欠款',

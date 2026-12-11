@@ -3232,6 +3232,9 @@ const ja = {
       record_left: 'この後の残り {{left}}',
       record_settles: 'これで精算済み',
       record_then: 'この後：{{after}}',
+      record_list_title: '請求外の支払い',
+      record_undo: '取り消す',
+      record_undo_title: 'この支払いを取り消しますか？',
     },
     simplify: {
       row: 'グループの貸し借りをまとめる',

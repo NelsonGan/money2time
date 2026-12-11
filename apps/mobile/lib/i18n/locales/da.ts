@@ -3254,6 +3254,9 @@ const da = {
       record_left: '{{left}} tilbage efter dette',
       record_settles: 'Afregnet efter dette',
       record_then: 'Derefter: {{after}}',
+      record_list_title: 'Betalinger uden for regninger',
+      record_undo: 'Fortryd',
+      record_undo_title: 'Fortryd denne betaling?',
     },
     simplify: {
       row: 'Forenkl gruppens gæld',

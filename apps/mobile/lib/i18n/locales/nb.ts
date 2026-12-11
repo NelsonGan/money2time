@@ -3253,6 +3253,9 @@ const nb = {
       record_left: '{{left}} igjen etter dette',
       record_settles: 'Gjort opp etter dette',
       record_then: 'Etterpå: {{after}}',
+      record_list_title: 'Betalinger utenom regninger',
+      record_undo: 'Angre',
+      record_undo_title: 'Angre denne betalingen?',
     },
     simplify: {
       row: 'Forenkle gruppens gjeld',

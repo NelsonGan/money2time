@@ -749,6 +749,11 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     opts?: { record?: boolean },
   ) => Promise<void>;
   /**
+   * Undoes a recorded payment that put money on no bill (Balances lists
+   * them), with every other payment of the same act. Anyone in the album may.
+   */
+  undoGroupRecording: (groupId: string, settlementId: string) => Promise<void>;
+  /**
    * Saves a split bill of a shared album: the group's bill is written on
    * this phone (Cloud Sync sends it), and the user's own entry follows from it. `rows` are the
    * split editor's, for the whole bill. Null when it did not go (the user is
@@ -4947,7 +4952,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       let recorded = false;
       try {
         const memberIds = albumGroupsRepository.memberIds(groupId);
-        const simplified = albumGroupsRepository.simplifiesDebts(groupId);
+        // Record a payment pays the two people's own debt on their own bills
+        // whether or not the group simplifies, so the bills between them
+        // (and the user's entries for them) are paid, as its sheet says.
+        const simplified = !record && albumGroupsRepository.simplifiesDebts(groupId);
         const today = dayKeyFromDateLocal(new Date());
         // A debt across more bills than one change takes (`MAX_WRITE_ROWS`)
         // is paid in parts, each its own act, until all of it is paid.
@@ -5038,6 +5046,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [afterGroupWrite, groupEnvFor, groupSelf, sendGroupWrite, settleEvenGroup],
+  );
+
+  const undoGroupRecording = useCallback<AppContextValue['undoGroupRecording']>(
+    async (groupId, settlementId) => {
+      const env = groupEnvFor(groupId);
+      if (!env) return;
+      try {
+        const rows = undonePaymentRows(
+          settlementId,
+          albumGroupsRepository.listSettlements(groupId),
+        );
+        if (rows.length && !(await sendGroupWrite(groupId, rows))) return;
+        projectGroup(groupId, env);
+        if (rows.length) void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_UNDONE);
+      } catch (error) {
+        reportError(error, { scope: 'album_group_payment' });
+      } finally {
+        afterGroupWrite();
+      }
+    },
+    [afterGroupWrite, groupEnvFor, sendGroupWrite],
   );
 
   const saveAlbumBill = useCallback(
@@ -9049,6 +9078,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setAlbumExchangeRate,
             changeAlbumCategories,
             settleGroupDebt,
+            undoGroupRecording,
             saveAlbumBill,
             detachAlbumBill,
             saveAlbumBillOwnFields,
@@ -9219,6 +9249,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAlbumExchangeRate,
       changeAlbumCategories,
       settleGroupDebt,
+      undoGroupRecording,
       saveAlbumBill,
       detachAlbumBill,
       saveAlbumBillOwnFields,

@@ -3192,6 +3192,9 @@ const th = {
       record_left: 'เหลือ {{left}} หลังจากนี้',
       record_settles: 'เคลียร์ครบหลังจากนี้',
       record_then: 'หลังจากนี้: {{after}}',
+      record_list_title: 'การจ่ายเงินนอกบิล',
+      record_undo: 'เลิกทำ',
+      record_undo_title: 'เลิกทำการจ่ายเงินนี้?',
     },
     simplify: {
       row: 'รวมหนี้ในกลุ่มให้ง่ายขึ้น',

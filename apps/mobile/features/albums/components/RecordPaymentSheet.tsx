@@ -34,7 +34,7 @@ interface RecordPaymentSheetProps {
   /** The group's live members, the user among them. */
   members: readonly AlbumMember[];
   selfId: string;
-  /** The group's debts as Balances lists them: what a payment pays first. */
+  /** Each pair's own net (never simplified): what a payment pays first. */
   debts: readonly GroupDebt[];
   /** The group's currencies (never empty), the one a payment starts in first. */
   currencies: readonly string[];

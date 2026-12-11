@@ -3271,6 +3271,9 @@ const ms = {
       record_left: 'Baki {{left}} selepas ini',
       record_settles: 'Selesai selepas ini',
       record_then: 'Selepas ini: {{after}}',
+      record_list_title: 'Bayaran di luar bil',
+      record_undo: 'Buat asal',
+      record_undo_title: 'Buat asal bayaran ini?',
     },
     simplify: {
       row: 'Ringkaskan hutang kumpulan',
