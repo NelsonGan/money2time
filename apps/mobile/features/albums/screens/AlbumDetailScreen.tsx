@@ -77,13 +77,13 @@ import { deleteAlbumCover, getAlbumCoverUri, saveAlbumCover } from '~/services/u
 import type { CategoryType, TransactionWithRelations } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { currencySymbolForCode } from '~/utils/currency';
-import { formatAmount, formatCurrency, formatHours } from '~/utils/formatters';
+import { formatAmount, formatHours } from '~/utils/formatters';
 import { countsAsExpenseRow } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
+import { type AlbumBillPreview, AlbumBillPreviewSheet } from '../components/AlbumBillPreviewSheet';
 import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
 import {
   type BreakdownMemberChoice,
@@ -554,8 +554,11 @@ export function AlbumDetailScreen({
     () => new Map(othersBills.map((row) => [row.id, row])),
     [othersBills],
   );
-  // Tapping one says who paid it and how it was split: it has no entry of
-  // the user's to open.
+  // Tapping one opens a read-only preview of who paid it and how it was
+  // split: it has no entry of the user's to open.
+  // The last bill opened stays, so the sheet slides closed with it.
+  const [billPreview, setBillPreview] = useState<AlbumBillPreview | null>(null);
+  const [showBillPreview, setShowBillPreview] = useState(false);
   const showOthersBill = useCallback(
     (billId: string) => {
       const bill = sharedBills.find((item) => item.id === billId);
@@ -565,21 +568,19 @@ export function AlbumDetailScreen({
           .listAllMembers(group.share.ledgerId)
           .map((member) => [member.id, member.name.trim()]),
       );
-      const symbol = currencySymbolForCode(bill.currency);
-      const shares = bill.shares
-        .filter((share) => share.amount > 0)
-        .map(
-          (share) =>
-            `${names.get(share.memberId) || I18n.t('transactions.settleUp.someone')} · ${formatCurrency(share.amount, symbol)}`,
-        );
-      const paid = billSides?.(bill.id)?.paid;
-      Alert.alert(
-        bill.note?.trim() || othersBillById.get(bill.id)?.categoryName || '',
-        [paid, shares.join('\n')].filter(Boolean).join('\n\n'),
-      );
+      const row = othersBillById.get(bill.id);
+      setBillPreview({
+        bill,
+        title: bill.note?.trim() || row?.categoryName || '',
+        categoryIcon: row?.categoryIcon ?? null,
+        names,
+        selfId: group.self?.id ?? null,
+      });
+      setShowBillPreview(true);
     },
-    [billSides, group.share, othersBillById, sharedBills],
+    [group.self, group.share, othersBillById, sharedBills],
   );
+  const closeBillPreview = useCallback(() => setShowBillPreview(false), []);
   const categoryById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
@@ -1174,6 +1175,13 @@ export function AlbumDetailScreen({
   // the page: nobody needs them on the way in.
   const sheets = (
     <>
+      {billPreview ? (
+        <AlbumBillPreviewSheet
+          visible={showBillPreview}
+          preview={billPreview}
+          onClose={closeBillPreview}
+        />
+      ) : null}
       {memberChoices.length > 0 ? (
         <MemoBreakdownMemberSheet
           visible={showMemberSheet}
