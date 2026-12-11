@@ -5,6 +5,7 @@ import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers
 import type { Album, TransactionType } from '~/types';
 
 import { type AlbumKind, albumsByKind, isGroupAlbum } from '../lib/albumTabs';
+import { transactionAlbumMove } from '../lib/transactionAlbumMove';
 
 /**
  * The album an entry is in, for its editor's options, saved with the entry.
@@ -53,26 +54,34 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
   /**
    * Moves the entry to the album picked (or out of its album), once it is
    * saved as `savedType`: albums track spending, so only an expense goes in.
-   * Saved as anything else, it still leaves the album it was in.
+   * An expense saved as anything else leaves the album it was in, picked or
+   * not (`transactionAlbumMove`).
    */
   const apply = useCallback(
     (savedType: TransactionType) => {
-      if (locked || selectedId === openedId) return;
-      if (selectedId && savedType === 'expense') {
+      const move = transactionAlbumMove({
+        locked: locked !== null,
+        canJoin,
+        openedId,
+        selectedId,
+        savedType,
+      });
+      if (move.add) {
         // Only into an album still there and still the user's own: one
         // deleted or shared (from another phone) while the editor was open
         // takes nothing, and the entry stays where it was.
-        const target = albums.find((album) => album.id === selectedId);
+        const target = albums.find((album) => album.id === move.add);
         if (target && !isGroupAlbum(target, sharedIds)) {
-          addTransactionsToAlbum(selectedId, [transactionId]);
+          addTransactionsToAlbum(move.add, [transactionId]);
         }
         return;
       }
-      if (openedId) removeTransactionsFromAlbum(openedId, [transactionId]);
+      if (move.remove) removeTransactionsFromAlbum(move.remove, [transactionId]);
     },
     [
       addTransactionsToAlbum,
       albums,
+      canJoin,
       locked,
       openedId,
       removeTransactionsFromAlbum,
