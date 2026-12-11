@@ -44,6 +44,12 @@ import {
   selfMember,
   serializeSplitWith,
 } from '~/features/albums/lib/albumPeople';
+import {
+  albumRatesInto,
+  rateTableWithAlbumRates,
+  serializeAlbumRates,
+  withAlbumRate,
+} from '~/features/albums/lib/albumRates';
 import { groupCurrenciesToAdd } from '~/features/albums/lib/groupCurrencies';
 import {
   type GroupDebt,
@@ -702,6 +708,12 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   ) => Promise<PeopleEditError | null>;
   /** Turns "Simplify group debts" on or off for everyone in a shared album. */
   setAlbumSimplifyDebts: (groupId: string, simplify: boolean) => Promise<void>;
+  /**
+   * Sets the user's own rate for a currency in a shared album (1 main
+   * currency = `rate`), or puts the app's back with null; the user's entries
+   * for the album's bills in it are converted again.
+   */
+  setAlbumExchangeRate: (albumId: string, currency: string, rate: number | null) => void;
   /**
    * Changes a shared album's categories for everyone in it: a category's
    * new name or icon, one added or removed, or the list's order
@@ -4576,11 +4588,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const userId = sharedAlbumFor(groupId)?.userId;
       if (!userId) return null;
       const groupCategories = albumGroupsRepository.listCategories(groupId);
+      // The album's own rates convert its bills, over the app's.
+      const albumRates = albumsRepository.getById(groupId)?.fxRates ?? null;
+      const ownRates = albumRatesInto(albumRates, reportingCurrencyRef.current);
       return {
         userId,
         meLabel: I18n.t('transactions.editor.split.me_label'),
-        rateTable: rateTableRef.current,
+        rateTable: rateTableWithAlbumRates(rateTableRef.current, albumRates),
         reportingCurrency: reportingCurrencyRef.current,
+        fixedRateFor: (currency) => (ownRates[currency] ? 1 / ownRates[currency] : null),
         currencyOf: (accountId) => accountCurrencyOf(accountId) ?? null,
         defaultAccountId: pickDefaultAccountId(accountsRef.current),
         defaultPaybackAccountId: pickPaybackAccountId(
@@ -4832,6 +4848,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       afterGroupWrite();
     },
     [afterGroupWrite, groupEnvFor, sendGroupWrite, settleEvenGroup],
+  );
+
+  const setAlbumExchangeRate = useCallback<AppContextValue['setAlbumExchangeRate']>(
+    (albumId, currency, rate) => {
+      const album = albumsRepository.getById(albumId);
+      if (!album) return;
+      const base = reportingCurrencyRef.current;
+      const next = withAlbumRate(album.fxRates, base, currency, rate);
+      albumsRepository.update(albumId, { fxRatesJson: serializeAlbumRates(next) });
+      const env = groupEnvFor(albumId);
+      if (env) {
+        // Back on the app's rate: the entries the album's rate converted
+        // take today's rate again, once.
+        const appRate = rate === null ? resolveRate(currency, base, rateTableRef.current) : null;
+        try {
+          projectGroup(albumId, {
+            ...env,
+            fixedRateFor: (code) =>
+              code === currency && appRate !== null ? appRate : (env.fixedRateFor?.(code) ?? null),
+          });
+        } catch (error) {
+          reportError(error, { scope: 'album_exchange_rate' });
+        }
+      }
+      void trackEvent(AnalyticsEvents.ALBUM_EXCHANGE_RATE_SET, {
+        currency,
+        custom: rate !== null,
+      });
+      afterGroupWrite();
+    },
+    [afterGroupWrite, groupEnvFor],
   );
 
   const changeAlbumCategories = useCallback<AppContextValue['changeAlbumCategories']>(
@@ -8962,6 +9009,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             editAlbumPeople,
             renameAlbumMember,
             setAlbumSimplifyDebts,
+            setAlbumExchangeRate,
             changeAlbumCategories,
             settleGroupDebt,
             saveAlbumBill,
@@ -9131,6 +9179,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       editAlbumPeople,
       renameAlbumMember,
       setAlbumSimplifyDebts,
+      setAlbumExchangeRate,
       changeAlbumCategories,
       settleGroupDebt,
       saveAlbumBill,

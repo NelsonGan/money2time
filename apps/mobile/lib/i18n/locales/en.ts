@@ -3230,6 +3230,15 @@ const en = {
       row: 'Simplify group debts',
       info: 'Combines debts in the group so there are fewer payments to make. Nobody pays or gets back more in total.',
     },
+    rates: {
+      title: 'Exchange rates',
+      info: "Your entries for this group's bills are converted to {{currency}} at these rates. Set your own, such as the rate you changed money at; only you see it. What anyone owes stays in each bill's own currency.",
+      default_tag: 'Default',
+      custom: 'Custom',
+      default_rate: 'Default rate: {{rate}}',
+      use_default: 'Use default',
+      no_rate: 'No rate',
+    },
     join: {
       title: 'Group',
       own: 'This is one of your own groups.',

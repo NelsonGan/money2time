@@ -3246,6 +3246,15 @@ const nb = {
       row: 'Forenkle gruppens gjeld',
       info: 'Slår sammen gjelden i gruppen, så det blir færre betalinger. Ingen betaler eller får tilbake mer totalt.',
     },
+    rates: {
+      title: 'Valutakurser',
+      info: 'Oppføringene dine for gruppens regninger regnes om til {{currency}} med disse kursene. Angi din egen, for eksempel kursen du vekslet til; bare du ser den. Det noen skylder, blir stående i hver regnings egen valuta.',
+      default_tag: 'Standard',
+      custom: 'Egen',
+      default_rate: 'Standardkurs: {{rate}}',
+      use_default: 'Bruk standard',
+      no_rate: 'Ingen kurs',
+    },
     join: {
       title: 'Gruppe',
       own: 'Dette er en av dine egne grupper.',

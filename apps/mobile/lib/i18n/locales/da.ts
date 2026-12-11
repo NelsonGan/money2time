@@ -3247,6 +3247,15 @@ const da = {
       row: 'Forenkl gruppens gæld',
       info: 'Samler gælden i gruppen, så der skal laves færre betalinger. Ingen betaler mere eller får mere tilbage i alt.',
     },
+    rates: {
+      title: 'Valutakurser',
+      info: 'Dine poster for gruppens regninger omregnes til {{currency}} med disse kurser. Angiv din egen, fx den kurs du vekslede til; kun du ser den. Det, nogen skylder, forbliver i hver regnings egen valuta.',
+      default_tag: 'Standard',
+      custom: 'Egen',
+      default_rate: 'Standardkurs: {{rate}}',
+      use_default: 'Brug standard',
+      no_rate: 'Ingen kurs',
+    },
     join: {
       title: 'Gruppe',
       own: 'Dette er en af dine egne grupper.',

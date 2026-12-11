@@ -3262,6 +3262,15 @@ const pt = {
       row: 'Simplificar dívidas do grupo',
       info: 'Junta as dívidas do grupo para que haja menos pagamentos a fazer. Ninguém paga nem recebe mais no total.',
     },
+    rates: {
+      title: 'Taxas de câmbio',
+      info: 'Seus lançamentos das contas deste grupo são convertidos para {{currency}} com estas taxas. Defina a sua, como a taxa em que você trocou dinheiro; só você a vê. O que cada um deve continua na moeda de cada conta.',
+      default_tag: 'Padrão',
+      custom: 'Própria',
+      default_rate: 'Taxa padrão: {{rate}}',
+      use_default: 'Usar padrão',
+      no_rate: 'Sem taxa',
+    },
     join: {
       title: 'Grupo',
       own: 'Este é um dos seus próprios grupos.',

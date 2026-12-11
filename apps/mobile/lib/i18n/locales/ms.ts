@@ -3264,6 +3264,15 @@ const ms = {
       row: 'Ringkaskan hutang kumpulan',
       info: 'Menggabungkan hutang dalam kumpulan supaya bayaran lebih sedikit. Jumlah yang dibayar atau diterima setiap orang tidak berubah.',
     },
+    rates: {
+      title: 'Kadar pertukaran',
+      info: 'Entri anda untuk bil kumpulan ini ditukar kepada {{currency}} pada kadar ini. Tetapkan kadar anda sendiri, seperti kadar semasa anda menukar wang; hanya anda yang melihatnya. Hutang sesiapa kekal dalam mata wang setiap bil.',
+      default_tag: 'Lalai',
+      custom: 'Tersuai',
+      default_rate: 'Kadar lalai: {{rate}}',
+      use_default: 'Guna lalai',
+      no_rate: 'Tiada kadar',
+    },
     join: {
       title: 'Kumpulan',
       own: 'Ini salah satu kumpulan anda sendiri.',

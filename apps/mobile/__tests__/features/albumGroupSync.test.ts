@@ -324,6 +324,42 @@ describe('a bill the user paid', () => {
     expect(toAmount()).toBe(3);
   });
 
+  it('converts its entries at the album’s own rate, and at the app’s again once it is put back', () => {
+    const rated = {
+      ...env,
+      rateTable: { base: 'MYR', rates: { MYR: 1, VND: 6280 }, asOfDate: null },
+    };
+    groupRows.upsertExpense({
+      id: 'pho',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Pho',
+      amount: 300000,
+      currency: 'VND',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: ['me', 'aisha', 'ben'].map((memberId) => ({ memberId, amount: 100000 })),
+      createdBy: 'u-aisha',
+    });
+    const entry = () =>
+      app.all('SELECT amount, reporting_amount, fx_rate FROM transactions WHERE id = ?', 'pho')[0];
+    projectGroup(GROUP, rated);
+    expect(entry()).toEqual({ amount: 100000, reporting_amount: 15.92, fx_rate: 1 / 6280 });
+
+    // The album's rate (1 MYR = 6,000 VND) replaces the rate the entry froze.
+    const own = { ...rated, fixedRateFor: (code: string) => (code === 'VND' ? 1 / 6000 : null) };
+    expect(projectGroup(GROUP, own)).toBe(true);
+    expect(entry()).toEqual({ amount: 100000, reporting_amount: 16.67, fx_rate: 1 / 6000 });
+    expect(projectGroup(GROUP, own)).toBe(false);
+
+    // Back on the app's rate, once; then frozen at it as before.
+    const back = { ...rated, fixedRateFor: () => 1 / 6280 };
+    projectGroup(GROUP, back);
+    expect(entry()).toEqual({ amount: 100000, reporting_amount: 15.92, fx_rate: 1 / 6280 });
+    const moved = { ...rated, rateTable: { ...rated.rateTable, rates: { MYR: 1, VND: 6500 } } };
+    expect(projectGroup(GROUP, moved)).toBe(false);
+  });
+
   it('is the whole bill, with what each member owes', () => {
     addBill('dinner', 'me');
     projectGroup(GROUP, env);

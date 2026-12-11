@@ -17,6 +17,7 @@ import type { AlbumLocation } from '~/types';
 
 import { AlbumDateRangeFields } from '../components/AlbumDateRangeFields';
 import { AlbumLocationField } from '../components/AlbumLocationField';
+import { AlbumRatesCard } from '../components/AlbumRatesCard';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { albumCategoryIconOf } from '../lib/albumCategories';
@@ -217,6 +218,7 @@ export function EditAlbumDetailsScreen({
                   <Lock size={16} color={themeColors.primary} />
                 )}
               </Pressable>
+              <AlbumRatesCard albumId={albumId} />
             </>
           ) : null}
         </ScrollView>

@@ -3245,6 +3245,15 @@ const sv = {
       row: 'Förenkla gruppens skulder',
       info: 'Slår ihop skulderna i gruppen så att det blir färre betalningar. Ingen betalar eller får mer totalt.',
     },
+    rates: {
+      title: 'Växelkurser',
+      info: 'Dina poster för gruppens notor räknas om till {{currency}} med dessa kurser. Ange din egen, till exempel kursen du växlade till; bara du ser den. Det någon är skyldig stannar i varje notas egen valuta.',
+      default_tag: 'Standard',
+      custom: 'Egen',
+      default_rate: 'Standardkurs: {{rate}}',
+      use_default: 'Använd standard',
+      no_rate: 'Ingen kurs',
+    },
     join: {
       title: 'Grupp',
       own: 'Det här är en av dina egna grupper.',

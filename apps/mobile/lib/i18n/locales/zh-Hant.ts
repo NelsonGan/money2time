@@ -3114,6 +3114,15 @@ const zhHant = {
       row: '簡化群組欠款',
       info: '合併群組內的欠款，減少需要付款的次數。每個人應付或應收的總額不變。',
     },
+    rates: {
+      title: '匯率',
+      info: '你在這個群組帳單的記錄會按這些匯率換算成 {{currency}}。可設定自己的匯率，例如你換錢時的匯率；只有你看得到。誰欠多少仍以每筆帳單的貨幣計算。',
+      default_tag: '預設',
+      custom: '自訂',
+      default_rate: '預設匯率：{{rate}}',
+      use_default: '使用預設',
+      no_rate: '沒有匯率',
+    },
     join: {
       title: '群組',
       own: '這是你自己的群組。',

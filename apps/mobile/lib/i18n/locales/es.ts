@@ -3262,6 +3262,15 @@ const es = {
       row: 'Simplificar deudas del grupo',
       info: 'Combina las deudas del grupo para que haya menos pagos que hacer. Nadie paga ni recibe más en total.',
     },
+    rates: {
+      title: 'Tipos de cambio',
+      info: 'Tus entradas de las cuentas de este grupo se convierten a {{currency}} con estos tipos. Pon el tuyo, como el tipo al que cambiaste dinero; solo lo ves tú. Lo que cada uno debe sigue en la moneda de cada cuenta.',
+      default_tag: 'Predeterminado',
+      custom: 'Propio',
+      default_rate: 'Tipo predeterminado: {{rate}}',
+      use_default: 'Usar predeterminado',
+      no_rate: 'Sin tipo',
+    },
     join: {
       title: 'Grupo',
       own: 'Este es uno de tus propios grupos.',

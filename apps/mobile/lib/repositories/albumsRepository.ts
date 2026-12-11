@@ -21,6 +21,7 @@ interface CreateAlbumInput {
   placeAdmin?: string | null;
   countryCode?: string | null;
   splitWithJson?: string | null;
+  fxRatesJson?: string | null;
   sortOrder?: number;
   deletedAt?: string | null;
 }

@@ -3258,6 +3258,15 @@ const id = {
       row: 'Sederhanakan utang grup',
       info: 'Menggabungkan utang di grup agar pembayarannya lebih sedikit. Total yang dibayar atau diterima tiap orang tetap sama.',
     },
+    rates: {
+      title: 'Kurs',
+      info: 'Entri kamu untuk tagihan grup ini dikonversi ke {{currency}} dengan kurs ini. Atur kursmu sendiri, misalnya kurs saat kamu menukar uang; hanya kamu yang melihatnya. Utang siapa pun tetap dalam mata uang tiap tagihan.',
+      default_tag: 'Default',
+      custom: 'Kustom',
+      default_rate: 'Kurs default: {{rate}}',
+      use_default: 'Pakai default',
+      no_rate: 'Tidak ada kurs',
+    },
     join: {
       title: 'Grup',
       own: 'Ini salah satu grupmu sendiri.',
