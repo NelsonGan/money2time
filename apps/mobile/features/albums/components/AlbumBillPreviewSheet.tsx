@@ -12,7 +12,14 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { AlbumExpense } from '~/types';
 import { currencySymbolForCode } from '~/utils/currency';
-import { dateFromDayKeyLocal, formatCurrency, formatWeekdayMonthDay } from '~/utils/formatters';
+import {
+  dateFromDayKeyLocal,
+  dayKeyFromIsoLocal,
+  formatCurrency,
+  formatWeekdayMonthDay,
+} from '~/utils/formatters';
+
+import { sharePercents } from '../lib/sharePercents';
 
 export interface AlbumBillPreview {
   bill: AlbumExpense;
@@ -82,7 +89,11 @@ function BillPreviewBody({ preview, onClose }: { preview: AlbumBillPreview; onCl
   });
   const payer = personOf(bill.paidBy);
   const shares = bill.shares.filter((share) => share.amount > 0);
-  const day = dateFromDayKeyLocal(bill.date.slice(0, 10));
+  // The bars and percentages are of the shares, which make up the bill.
+  const sharesTotal = shares.reduce((sum, share) => sum + share.amount, 0);
+  const percents = sharePercents(shares.map((share) => share.amount));
+  // The day the bill's row is listed under, read the way the list reads it.
+  const day = dateFromDayKeyLocal(dayKeyFromIsoLocal(bill.date));
   return (
     <ScrollView bounces={false} contentContainerClassName="px-5 pt-5" testID="album-bill-preview">
       <View className="items-center">
@@ -138,7 +149,7 @@ function BillPreviewBody({ preview, onClose }: { preview: AlbumBillPreview; onCl
           <View className="rounded-2xl border border-border/40 bg-card">
             {shares.map((share, index) => {
               const person = personOf(share.memberId);
-              const ratio = bill.amount > 0 ? Math.min(1, share.amount / bill.amount) : 0;
+              const ratio = sharesTotal > 0 ? share.amount / sharesTotal : 0;
               const tint = person.self
                 ? themeColors.primary
                 : avatarColor(debtPartyKey(person.name));
@@ -166,7 +177,7 @@ function BillPreviewBody({ preview, onClose }: { preview: AlbumBillPreview; onCl
                   <View className="items-end">
                     <Text variant="bodyStrong">{formatCurrency(share.amount, symbol)}</Text>
                     <Text variant="caption" tone="muted">
-                      {Math.round(ratio * 100)}%
+                      {percents[index]}%
                     </Text>
                   </View>
                 </View>

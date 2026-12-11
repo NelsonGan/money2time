@@ -555,31 +555,41 @@ export function AlbumDetailScreen({
     [othersBills],
   );
   // Tapping one opens a read-only preview of who paid it and how it was
-  // split: it has no entry of the user's to open.
-  // The last bill opened stays, so the sheet slides closed with it.
-  const [billPreview, setBillPreview] = useState<AlbumBillPreview | null>(null);
+  // split: it has no entry of the user's to open. The preview reads the bill
+  // as it is now, so a sync that changes it shows at once.
+  const [billPreviewId, setBillPreviewId] = useState<string | null>(null);
   const [showBillPreview, setShowBillPreview] = useState(false);
-  const showOthersBill = useCallback(
-    (billId: string) => {
-      const bill = sharedBills.find((item) => item.id === billId);
-      if (!bill || !group.share) return;
-      const names = new Map(
-        albumGroupsRepository
-          .listAllMembers(group.share.ledgerId)
-          .map((member) => [member.id, member.name.trim()]),
-      );
-      const row = othersBillById.get(bill.id);
-      setBillPreview({
-        bill,
-        title: bill.note?.trim() || row?.categoryName || '',
-        categoryIcon: row?.categoryIcon ?? null,
-        names,
-        selfId: group.self?.id ?? null,
-      });
-      setShowBillPreview(true);
-    },
-    [group.self, group.share, othersBillById, sharedBills],
-  );
+  const liveBillPreview = useMemo<AlbumBillPreview | null>(() => {
+    if (!billPreviewId || !group.share) return null;
+    const bill = sharedBills.find((item) => item.id === billPreviewId);
+    const row = othersBillById.get(billPreviewId);
+    // Gone, or the user is on it now (it has an entry of theirs).
+    if (!bill || !row) return null;
+    const names = new Map(
+      albumGroupsRepository
+        .listAllMembers(group.share.ledgerId)
+        .map((member) => [member.id, member.name.trim()]),
+    );
+    return {
+      bill,
+      title: bill.note?.trim() || row.categoryName || '',
+      categoryIcon: row.categoryIcon ?? null,
+      names,
+      selfId: group.self?.id ?? null,
+    };
+  }, [billPreviewId, group.self, group.share, othersBillById, sharedBills]);
+  // The last preview stays drawn while the sheet slides closed.
+  const lastBillPreview = useRef<AlbumBillPreview | null>(null);
+  if (liveBillPreview) lastBillPreview.current = liveBillPreview;
+  const billPreview = liveBillPreview ?? lastBillPreview.current;
+  // A bill deleted, or one the user was added to, closes its preview.
+  useEffect(() => {
+    if (showBillPreview && !liveBillPreview) setShowBillPreview(false);
+  }, [liveBillPreview, showBillPreview]);
+  const showOthersBill = useCallback((billId: string) => {
+    setBillPreviewId(billId);
+    setShowBillPreview(true);
+  }, []);
   const closeBillPreview = useCallback(() => setShowBillPreview(false), []);
   const categoryById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
