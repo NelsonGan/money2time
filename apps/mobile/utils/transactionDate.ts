@@ -224,6 +224,23 @@ export function storedDateHasTime(text: string): boolean {
   return timeOfDayOfStoredDate(text) !== 0;
 }
 
+/** The clock time of a stored date in whole minutes after midnight, or null when it has none. */
+export function minutesOfStoredDate(text: string): number | null {
+  const timeOfDay = timeOfDayOfStoredDate(text);
+  return timeOfDay === 0 ? null : Math.floor(timeOfDay / MINUTE_MS);
+}
+
+/**
+ * `dayKey` at a clock time the user picked, `minutes` after midnight. Exact
+ * midnight is how a bare day used to be stored (see `storedDateHasTime`), so
+ * a picked 12:00 AM is written a millisecond past it and stays a time.
+ */
+export function storedDateAtMinutes(dayKey: string, minutes: number): string {
+  const clamped = Math.min(Math.max(Math.round(minutes), 0), 24 * 60 - 1);
+  const hours = Math.floor(clamped / 60);
+  return `${dayKey}T${pad2(hours)}:${pad2(clamped % 60)}:00.${clamped === 0 ? '001' : '000'}`;
+}
+
 /**
  * `stored` moved onto `dayKey`, keeping its clock time (a bare day stays a
  * bare day). `stored` must be in the stored form.

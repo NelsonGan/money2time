@@ -359,15 +359,11 @@ const TransactionItemBody = memo(
     const isTimeMode = settings.displayMode === 'time';
 
     // The clock time it happened, when it has one and the user asked to see
-    // it (Display settings); after the day where the row names its day.
+    // it (Display settings): quiet, right after the title.
     const timeLabel = appSettings.showTransactionTime
       ? formatTransactionTime(transaction.date)
       : null;
-    const dateLabel = showDateInSubtitle
-      ? timeLabel
-        ? `${formatRelativeDate(transaction.date)} · ${timeLabel}`
-        : formatRelativeDate(transaction.date)
-      : null;
+    const dateLabel = showDateInSubtitle ? formatRelativeDate(transaction.date) : null;
     // A payback row stays in one account, so it names that one account, and
     // says it was paid back rather than moved.
     const paybackRow = isTransfer && isPaybackRow(transaction);
@@ -403,7 +399,7 @@ const TransactionItemBody = memo(
     // A bill from a shared album: someone else can add, change or remove it,
     // so the row says where it came from.
     const fromSharedAlbum = !!transaction.albumGroupId;
-    const titleMarks = transaction.reimbursable || fromSharedAlbum;
+    const titleMarks = transaction.reimbursable || fromSharedAlbum || Boolean(timeLabel);
     const account = transaction.accountId ? getAccountById(transaction.accountId) : undefined;
     const fromAccount = transaction.fromAccountId
       ? getAccountById(transaction.fromAccountId)
@@ -444,7 +440,7 @@ const TransactionItemBody = memo(
             ? categoryInline
             : null;
     // Where it happened is not on the row: the entry and the map say it.
-    const subtitleWithoutTime = person
+    const subtitlePrimary = person
       ? joinSubtitleParts(subtitleBase, shortName(person.name))
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
@@ -452,10 +448,6 @@ const TransactionItemBody = memo(
           ? dateLabel
           : null
         : subtitleBase;
-    // A row under its day's header leads with the time alone.
-    const subtitlePrimary = showDateInSubtitle
-      ? subtitleWithoutTime
-      : joinSubtitleParts(timeLabel, subtitleWithoutTime) || null;
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
@@ -692,6 +684,20 @@ const TransactionItemBody = memo(
                     size={compact ? 11 : 12}
                     color={transaction.reimbursedAt ? themeColors.success : themeColors.primary}
                   />
+                ) : null}
+                {/* Never shrinks: a long title gives way to it instead. */}
+                {timeLabel ? (
+                  <Text
+                    variant="caption"
+                    tone="muted"
+                    className={cn(
+                      'shrink-0',
+                      compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]',
+                    )}
+                    numberOfLines={1}
+                  >
+                    {timeLabel}
+                  </Text>
                 ) : null}
               </>
             ) : (

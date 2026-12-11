@@ -57,6 +57,21 @@ export function isTieKey(dayOrder: number | null | undefined): dayOrder is numbe
   return dayOrder != null && dayOrder >= TIE_KEY_MIN;
 }
 
+/**
+ * Whether an edit that saves a row as `nextDate` drops its `dayOrder`: a new
+ * clock time (the editor's time wheels) puts the row at that time, so where a
+ * drag had left it no longer applies. The same time, on any day, keeps it.
+ */
+export function editDropsDayOrder(
+  current: { date: string; dayOrder: number | null },
+  nextDate: string,
+): boolean {
+  return (
+    current.dayOrder != null &&
+    timeOfDayOfStoredDate(nextDate) !== timeOfDayOfStoredDate(current.date)
+  );
+}
+
 /** Where a row sits on its day: its slot, or else its own time of day. */
 export function transactionDayPosition(
   transaction: SortableTransaction,

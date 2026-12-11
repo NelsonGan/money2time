@@ -4,6 +4,7 @@ import {
   compareText,
   compareTransactionsByDateAsc,
   compareTransactionsByDateDesc,
+  editDropsDayOrder,
   insertTransactionsByDateDesc,
   isDaySlot,
   isTieKey,
@@ -416,5 +417,27 @@ describe('mergeTransactionsByDateDesc', () => {
   it('gives the same array back when there is nothing to merge', () => {
     const existing = [makeTx({ id: 'a' })];
     expect(mergeTransactionsByDateDesc(existing, [])).toBe(existing);
+  });
+});
+
+describe('editDropsDayOrder', () => {
+  it('drops a drag position when the edit gives the row another time', () => {
+    const dragged = { date: '2026-12-11', dayOrder: 56_250_000 };
+    expect(editDropsDayOrder(dragged, '2026-12-11T19:26:00.000')).toBe(true);
+    const keyed = { date: '2026-12-11T18:30:00.000', dayOrder: TIE_KEY_MIN + 5 };
+    expect(editDropsDayOrder(keyed, '2026-12-11T09:00:00.000')).toBe(true);
+  });
+
+  it('keeps it when the time stays, on the same day or another', () => {
+    const dragged = { date: '2026-12-11T08:12:00.000', dayOrder: 66_600_001 };
+    expect(editDropsDayOrder(dragged, '2026-12-11T08:12:00.000')).toBe(false);
+    expect(editDropsDayOrder(dragged, '2026-12-09T08:12:00.000')).toBe(false);
+    expect(editDropsDayOrder({ date: '2026-12-11', dayOrder: -1 }, '2026-12-10')).toBe(false);
+  });
+
+  it('has nothing to drop on a row that was never dragged', () => {
+    expect(
+      editDropsDayOrder({ date: '2026-12-11', dayOrder: null }, '2026-12-11T10:00:00.000'),
+    ).toBe(false);
   });
 });

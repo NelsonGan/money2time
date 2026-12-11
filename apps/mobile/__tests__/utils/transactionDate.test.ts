@@ -13,6 +13,8 @@ import {
   isDayOnlyDate,
   isZonedDate,
   localDateTimeText,
+  minutesOfStoredDate,
+  storedDateAtMinutes,
   storedDateAtOffset,
   storedDateHasTime,
   storedDateNow,
@@ -186,5 +188,25 @@ describe('time of day', () => {
     inZone('America/New_York', () => {
       expect(timeOfDayOfStoredDate('2026-03-08T04:15:00.000')).toBe(4 * 3_600_000 + 15 * 60_000);
     });
+  });
+});
+
+describe('picked clock times', () => {
+  it('writes a picked time on its day, and reads it back in minutes', () => {
+    expect(storedDateAtMinutes('2026-12-11', 18 * 60 + 30)).toBe('2026-12-11T18:30:00.000');
+    expect(minutesOfStoredDate('2026-12-11T18:30:00.000')).toBe(18 * 60 + 30);
+    expect(storedDateAtMinutes('2026-12-11', 23 * 60 + 59)).toBe('2026-12-11T23:59:00.000');
+  });
+
+  it('keeps a picked 12:00 AM a time rather than a bare day', () => {
+    const stored = storedDateAtMinutes('2026-12-11', 0);
+    expect(storedDateHasTime(stored)).toBe(true);
+    expect(minutesOfStoredDate(stored)).toBe(0);
+  });
+
+  it('has no minutes for a bare day or an exact midnight', () => {
+    expect(minutesOfStoredDate('2026-12-11')).toBeNull();
+    expect(minutesOfStoredDate('2026-12-11T00:00:00.000')).toBeNull();
+    expect(minutesOfStoredDate('2026-12-11T08:12:45.500')).toBe(8 * 60 + 12);
   });
 });

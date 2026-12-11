@@ -38,6 +38,8 @@ interface NumpadPanelProps {
   onDatePress?: () => void;
   /** Compact only: label shown on the date button (e.g. "Jul 7"). */
   dateLabel?: string;
+  /** The entry's clock time, under the date on its key in place of the calendar icon. */
+  timeLabel?: string;
   /**
    * Whether the pad can be tapped now (default true). The sticky drawer keeps
    * it mounted while collapsed; session replay pauses only while it shows.
@@ -54,6 +56,7 @@ export function NumpadPanel({
   compact = false,
   onDatePress,
   dateLabel,
+  timeLabel,
   onScreen = true,
 }: NumpadPanelProps) {
   // Tap positions on these keys would spell out the amount.
@@ -155,10 +158,15 @@ export function NumpadPanel({
                   android_ripple={{ color: 'rgba(34, 138, 111, 0.2)', borderless: false }}
                   className="flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] border border-border/45 bg-secondary active:opacity-70"
                 >
-                  <Calendar size={15} color={themeColors.textMuted} />
+                  {timeLabel ? null : <Calendar size={15} color={themeColors.textMuted} />}
                   {dateLabel ? (
                     <Text variant="caption" tone="muted" className="text-[11px]">
                       {dateLabel}
+                    </Text>
+                  ) : null}
+                  {timeLabel ? (
+                    <Text variant="caption" tone="muted" className="text-[11px]" numberOfLines={1}>
+                      {timeLabel}
                     </Text>
                   ) : null}
                 </Pressable>

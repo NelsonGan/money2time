@@ -406,7 +406,11 @@ import {
   reuseUnchangedTransactions,
   transactionSearchText,
 } from '~/utils/transactions';
-import { insertTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
+import {
+  editDropsDayOrder,
+  insertTransactionsByDateDesc,
+  sortTransactions,
+} from '~/utils/transactionSorting';
 
 /** A row of the split editor, as `saveAlbumBill` takes it: a person and their share of the whole bill. */
 export interface AlbumBillRowInput {
@@ -4336,6 +4340,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (typeof normalizedInput.date === 'string' && currentTransaction) {
           const date = dateKeepingTimeOfDay(normalizedInput.date, currentTransaction.date);
           if (date !== normalizedInput.date) normalizedInput = { ...normalizedInput, date };
+          // A new clock time puts the row at that time, not where a drag left it.
+          if (!('dayOrder' in normalizedInput) && editDropsDayOrder(currentTransaction, date)) {
+            normalizedInput = { ...normalizedInput, dayOrder: null };
+          }
         }
         if ('note' in normalizedInput && normalizedInput.note === null) {
           const categoryId =
