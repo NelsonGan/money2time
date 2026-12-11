@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, {
@@ -69,7 +69,26 @@ export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageP
     );
   }, []);
 
+  // The pan limits move when the photo's size arrives or the viewer is
+  // resized (a fold, a rotation): pull a zoomed photo back inside them, so no
+  // gap opens at an edge.
+  useEffect(() => {
+    const next = clampReceiptTranslate(
+      { x: translateX.value, y: translateY.value },
+      { width: viewerWidth, height: viewerHeight },
+      { width: contentWidth, height: contentHeight },
+      zoom.value,
+    );
+    translateX.value = next.x;
+    translateY.value = next.y;
+  }, [viewerWidth, viewerHeight, contentWidth, contentHeight, translateX, translateY, zoom]);
+
+  // Off until the photo is measured: limits worked out against the whole
+  // viewer would let a zoomed photo sit off-centre once its size is known.
+  const gesturesEnabled = imageSize != null;
+
   const pinch = Gesture.Pinch()
+    .enabled(gesturesEnabled)
     .onStart((event) => {
       pinching.value = true;
       startZoom.value = zoom.value;
@@ -113,6 +132,7 @@ export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageP
   // One finger only: a two-finger drag is the pinch's, which moves the photo
   // with the fingers itself.
   const pan = Gesture.Pan()
+    .enabled(gesturesEnabled)
     .maxPointers(1)
     .onStart(() => {
       panStartX.value = translateX.value;
@@ -134,8 +154,10 @@ export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageP
       translateX.value = next.x;
       translateY.value = next.y;
     })
-    .onEnd((event) => {
-      if (pinching.value) return;
+    .onEnd((event, success) => {
+      // Not when a second finger cancelled the drag (Android), or a pinch owns
+      // the photo: the fingers' speed there is the pinch's, not a flick.
+      if (!success || pinching.value) return;
       // A flick keeps the photo gliding, stopping at its edges.
       const limit = receiptPanLimit(
         { width: viewerWidth, height: viewerHeight },
@@ -147,6 +169,7 @@ export function ZoomableReceiptImage({ fileUri, onError }: ZoomableReceiptImageP
     });
 
   const doubleTap = Gesture.Tap()
+    .enabled(gesturesEnabled)
     .numberOfTaps(2)
     .onEnd((event, success) => {
       if (!success) return;
