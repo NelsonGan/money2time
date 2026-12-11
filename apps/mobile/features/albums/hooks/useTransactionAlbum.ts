@@ -16,8 +16,15 @@ import { transactionAlbumMove } from '../lib/transactionAlbumMove';
  * `canJoin`: whether the entry may go in an album, as Add Transactions picks
  * them: an expense of the user's own, not a group's bill or the entry a
  * payment on one made. One that may not is offered only out of its album.
+ * `openedType`: the entry's type as the editor opened it. An expense saved
+ * as anything else leaves its album, so the row is only for an expense
+ * (`expenseOnly`) while the editor shows another type.
  */
-export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
+export function useTransactionAlbum(
+  transactionId: string,
+  canJoin: boolean,
+  openedType: TransactionType,
+) {
   const { albums, getAlbumIdByTransaction, addTransactionsToAlbum, removeTransactionsFromAlbum } =
     useApp();
   const shares = useSharedAlbums();
@@ -61,7 +68,7 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
     (savedType: TransactionType) => {
       const move = transactionAlbumMove({
         locked: locked !== null,
-        canJoin,
+        openedType,
         openedId,
         selectedId,
         savedType,
@@ -76,14 +83,20 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
         }
         return;
       }
-      if (move.remove) removeTransactionsFromAlbum(move.remove, [transactionId]);
+      if (move.remove) {
+        // Not out of an album shared (from another phone) while the editor
+        // was open: a group's entries are taken out on its page.
+        const source = albums.find((album) => album.id === move.remove);
+        if (source && isGroupAlbum(source, sharedIds)) return;
+        removeTransactionsFromAlbum(move.remove, [transactionId]);
+      }
     },
     [
       addTransactionsToAlbum,
       albums,
-      canJoin,
       locked,
       openedId,
+      openedType,
       removeTransactionsFromAlbum,
       selectedId,
       sharedIds,
@@ -98,8 +111,14 @@ export function useTransactionAlbum(transactionId: string, canJoin: boolean) {
   // No album to pick and in none: no row.
   const option = useMemo(
     () =>
-      locked || offered.albums.length > 0 ? { name, onPress: () => setSheetOpen(true) } : undefined,
-    [locked, name, offered.albums.length],
+      locked || offered.albums.length > 0
+        ? {
+            name,
+            onPress: () => setSheetOpen(true),
+            expenseOnly: !locked && openedType === 'expense',
+          }
+        : undefined,
+    [locked, name, offered.albums.length, openedType],
   );
 
   const select = useCallback((albumId: string | null) => {

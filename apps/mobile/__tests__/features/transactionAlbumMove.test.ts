@@ -1,6 +1,6 @@
 import { transactionAlbumMove } from '~/features/albums/lib/transactionAlbumMove';
 
-const base = { locked: false, canJoin: true, openedId: null, selectedId: null } as const;
+const base = { locked: false, openedType: 'expense', openedId: null, selectedId: null } as const;
 
 describe('transactionAlbumMove', () => {
   it('does nothing for an entry in no album that stays in none', () => {
@@ -45,7 +45,7 @@ describe('transactionAlbumMove', () => {
   });
 
   it('leaves an entry that may not join (an income already there) where it is unless taken out', () => {
-    const income = { ...base, canJoin: false, openedId: 'a' } as const;
+    const income = { ...base, openedType: 'income', openedId: 'a' } as const;
     expect(transactionAlbumMove({ ...income, selectedId: 'a', savedType: 'income' })).toEqual({});
     expect(transactionAlbumMove({ ...income, selectedId: null, savedType: 'income' })).toEqual({
       remove: 'a',

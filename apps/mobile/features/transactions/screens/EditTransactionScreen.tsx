@@ -157,6 +157,7 @@ function TransactionEditor({
       !transaction.albumGroupId &&
       !transaction.albumCategory &&
       !isGroupPayment,
+    transaction.type,
   );
   const applyAlbum = transactionAlbum.apply;
   // A shared album's bill is filed under one of the album's categories, the
