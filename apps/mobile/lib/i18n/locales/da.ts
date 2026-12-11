@@ -3248,6 +3248,14 @@ const da = {
       record_others_title: 'Registrer denne betaling?',
       record_others_body: '{{from}} betalte {{to}} {{amount}}.',
       record_others_confirm: 'Registrer',
+      record_payment: 'Registrer en betaling',
+      record_paid_by: 'Betalt af {{name}}',
+      record_paid_to: 'Betalt til {{name}}',
+      record_left: '{{left}} tilbage efter dette',
+      record_settles: 'Afregnet efter dette',
+      record_then: 'Derefter: {{after}}',
+      record_edit_title: 'Rediger betaling',
+      record_delete_title: 'Slet denne betaling?',
     },
     simplify: {
       row: 'Forenkl gruppens gæld',
@@ -3271,6 +3279,7 @@ const da = {
       full: 'Denne gruppe er fuld. Bed ejeren om at gøre plads.',
     },
     bill: {
+      payment_title: 'Betaling',
       delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',

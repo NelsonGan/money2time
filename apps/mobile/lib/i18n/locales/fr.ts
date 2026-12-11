@@ -3285,6 +3285,14 @@ const fr = {
       record_others_title: 'Enregistrer ce paiement ?',
       record_others_body: '{{from}} a payé {{amount}} à {{to}}.',
       record_others_confirm: 'Enregistrer',
+      record_payment: 'Enregistrer un paiement',
+      record_paid_by: 'Payé par {{name}}',
+      record_paid_to: 'Payé à {{name}}',
+      record_left: 'Il restera {{left}}',
+      record_settles: 'Soldé après ce paiement',
+      record_then: 'Ensuite : {{after}}',
+      record_edit_title: 'Modifier le paiement',
+      record_delete_title: 'Supprimer ce paiement ?',
     },
     simplify: {
       row: 'Simplifier les dettes du groupe',
@@ -3308,6 +3316,7 @@ const fr = {
       full: 'Ce groupe est complet. Demandez à son propriétaire de faire de la place.',
     },
     bill: {
+      payment_title: 'Paiement',
       delete_shared: 'Cette note est dans un groupe. La supprimer la retire pour tout le monde.',
       delete_shared_paid:
         'Cette note est dans un groupe et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',

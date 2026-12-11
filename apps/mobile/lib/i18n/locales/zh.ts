@@ -3113,6 +3113,14 @@ const zh = {
       record_others_title: '记录这笔付款？',
       record_others_body: '{{from}} 付给 {{to}} {{amount}}。',
       record_others_confirm: '记录',
+      record_payment: '记录付款',
+      record_paid_by: '付款人：{{name}}',
+      record_paid_to: '收款人：{{name}}',
+      record_left: '之后还剩 {{left}}',
+      record_settles: '之后结清',
+      record_then: '之后：{{after}}',
+      record_edit_title: '编辑付款',
+      record_delete_title: '要删除这笔付款吗？',
     },
     simplify: {
       row: '简化群组欠款',
@@ -3136,6 +3144,7 @@ const zh = {
       full: '此群组已满。请群组所有者腾出位置。',
     },
     bill: {
+      payment_title: '付款',
       delete_shared: '此账单在群组中。删除后所有人那里都会移除。',
       delete_shared_paid:
         '此账单在群组中且已有付款。删除后所有人那里都会移除。付款记录会保留，已付的金额需要退还。',

@@ -3285,6 +3285,14 @@ const fil = {
       record_others_title: 'Itala ang bayad na ito?',
       record_others_body: 'Binayaran ni {{from}} si {{to}} ng {{amount}}.',
       record_others_confirm: 'Itala',
+      record_payment: 'Magtala ng bayad',
+      record_paid_by: 'Binayaran ni {{name}}',
+      record_paid_to: 'Ibinayad kay {{name}}',
+      record_left: '{{left}} na lang ang natitira pagkatapos nito',
+      record_settles: 'Bayad na pagkatapos nito',
+      record_then: 'Pagkatapos nito: {{after}}',
+      record_edit_title: 'I-edit ang bayad',
+      record_delete_title: 'Burahin ang bayad na ito?',
     },
     simplify: {
       row: 'Pasimplehin ang utang ng grupo',
@@ -3309,6 +3317,7 @@ const fil = {
       full: 'Puno na ang grupong ito. Hilingin sa may-ari na magbigay ng puwang.',
     },
     bill: {
+      payment_title: 'Bayad',
       delete_shared:
         'Nasa isang grupo ang bill na ito. Kapag binura mo, mawawala ito para sa lahat.',
       delete_shared_paid:

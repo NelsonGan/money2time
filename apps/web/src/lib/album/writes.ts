@@ -88,7 +88,7 @@ function batchPaymentIds(count: number): string[] {
 }
 
 /** Payments on bills, as rows, recorded as one act on `date`. */
-function paymentRows(payments: readonly { expenseId: string; from: string; to: string; amount: number }[], currency: string, date: string): GroupRowWrite[] {
+function paymentRows(payments: readonly { expenseId: string | null; from: string; to: string; amount: number }[], currency: string, date: string): GroupRowWrite[] {
   const ids = batchPaymentIds(payments.length);
   return payments.map((payment, index) => ({
     table: "album_settlements",

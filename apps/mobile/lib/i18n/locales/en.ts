@@ -3231,6 +3231,14 @@ const en = {
       record_others_title: 'Record this payment?',
       record_others_body: '{{from}} paid {{to}} {{amount}}.',
       record_others_confirm: 'Record',
+      record_payment: 'Record a payment',
+      record_paid_by: 'Paid by {{name}}',
+      record_paid_to: 'Paid to {{name}}',
+      record_left: '{{left}} left after this',
+      record_settles: 'Settled after this',
+      record_then: 'After this: {{after}}',
+      record_edit_title: 'Edit payment',
+      record_delete_title: 'Delete this payment?',
     },
     simplify: {
       row: 'Simplify group debts',
@@ -3254,6 +3262,7 @@ const en = {
       full: 'This group is full. Ask its owner to make room.',
     },
     bill: {
+      payment_title: 'Payment',
       delete_shared: 'This bill is in a group. Deleting it removes it for everyone.',
       delete_shared_paid:
         'This bill is in a group and has payments. Deleting it removes it for everyone. The payments stay, and anything already paid is owed back.',

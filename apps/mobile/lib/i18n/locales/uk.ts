@@ -3249,6 +3249,14 @@ const uk = {
       record_others_title: 'Записати цей платіж?',
       record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Записати',
+      record_payment: 'Записати платіж',
+      record_paid_by: 'Заплатив(ла) {{name}}',
+      record_paid_to: 'Отримувач: {{name}}',
+      record_left: 'Після цього залишиться {{left}}',
+      record_settles: 'Після цього все погашено',
+      record_then: 'Після цього: {{after}}',
+      record_edit_title: 'Змінити платіж',
+      record_delete_title: 'Видалити цей платіж?',
     },
     simplify: {
       row: 'Спростити борги групи',
@@ -3272,6 +3280,7 @@ const uk = {
       full: 'Ця група заповнена. Попросіть власника звільнити місце.',
     },
     bill: {
+      payment_title: 'Платіж',
       delete_shared: 'Цей рахунок у групі. Видалення прибере його в усіх.',
       delete_shared_paid:
         'Цей рахунок у групі, і на ньому є платежі. Видалення прибере його в усіх. Платежі залишаться, а все вже сплачене треба буде повернути.',

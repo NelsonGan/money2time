@@ -5,7 +5,8 @@
  * debts and record the same payments. Pure: no fetch, no clock.
  *
  * - `openShares`: each share owed to its bill's payer, less the payments made
- *   on it; a payment past what was owed is owed back.
+ *   on it; a payment past what was owed is owed back, and so is a payment
+ *   recorded on no bill.
  * - `pairwiseDebts`: each pair's net. `simplifyDebts`: the same nets with
  *   fewer payments (Simplify group debts), nobody in the middle; paying one
  *   leaves the others as they were.
@@ -69,7 +70,8 @@ type DebtPayment = Pick<Payment, "id" | "expenseId" | "fromMember" | "toMember" 
 
 /** What one member still owes another on one bill. */
 export interface OpenShare {
-  expenseId: string;
+  /** The bill; null for payments recorded on no bill (`openShares`). */
+  expenseId: string | null;
   /** The member who owes. */
   from: string;
   /** The member owed: the bill's payer, or someone who paid past their share. */
@@ -88,7 +90,7 @@ export interface GroupDebt {
 
 /** A payment on one bill, from the member who owes a share of it to the one who paid it. */
 interface BillPayment {
-  expenseId: string;
+  expenseId: string | null;
   from: string;
   to: string;
   amount: number;
@@ -134,6 +136,20 @@ export function openShares(expenses: readonly DebtBill[], settlements: readonly 
       for (const debt of debtsOf(graphs.get(currency)!, currency)) {
         open.push({ expenseId: bill.id, ...debt });
       }
+    }
+  }
+  // Payments on no bill (Record a payment in the app): money one member gave
+  // another, owed back the other way, after the bills.
+  const direct = new Map<string, Graph>();
+  for (const payment of settlements) {
+    if (payment.deleted || payment.expenseId || !payment.currency) continue;
+    const graph = direct.get(payment.currency) ?? new Map();
+    direct.set(payment.currency, graph);
+    addNet(graph, payment.toMember, payment.fromMember, Math.max(0, cents(payment.amount)));
+  }
+  for (const currency of [...direct.keys()].sort()) {
+    for (const debt of debtsOf(direct.get(currency)!, currency)) {
+      open.push({ expenseId: null, ...debt });
     }
   }
   return open;

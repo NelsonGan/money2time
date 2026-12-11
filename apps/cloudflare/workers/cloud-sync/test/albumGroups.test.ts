@@ -314,6 +314,48 @@ test('a deleted bill keeps its payments, and Restore brings it back, all logged'
   );
 });
 
+test('a payment on no bill (Record a payment) is taken, and one on a bill that is not there is not', async () => {
+  const { group, rows } = await trip();
+  await write(group, 'owner', {
+    rows: [bill('u-bali-owner', { 'u-bali-tess': 30 })],
+  });
+  const pay = (id: string, expenseId: string | null, amount: number) => ({
+    table: 'album_settlements',
+    row: {
+      id,
+      expense_id: expenseId,
+      from_member: 'u-bali-tess',
+      to_member: 'u-bali-owner',
+      amount,
+      currency: 'MYR',
+      date: '2026-11-14',
+    },
+  });
+  // Tess owed 30 on dinner and handed over 50: 30 on the bill, 20 on none.
+  await write(group, 'tess', { rows: [pay('t.0', 'dinner', 30), pay('t.1', null, 20)] });
+  assert.deepEqual(
+    rows('album_settlements').map((row) => [row.id, row.expense_id, row.amount]),
+    [
+      ['t.0', 'dinner', 30],
+      ['t.1', null, 20],
+    ],
+  );
+  // One line for the act, with the one bill it touched, yet not that bill's:
+  // part of it was paid on no bill.
+  const logged = rows('album_activity').filter((a) => a.kind === 'payment_recorded');
+  assert.deepEqual(
+    logged.map((a) => [a.expense_id, JSON.parse(a.data_json).amount, JSON.parse(a.data_json).bills]),
+    [[null, 50, ['dinner']]],
+  );
+  await assert.rejects(write(group, 'tess', { rows: [pay('t.2', 'nope', 5)] }), /bad_row/);
+  // A row that leaves the bill out is refused, not taken as on no bill.
+  const { expense_id: _left, ...noField } = pay('t.3', null, 5).row;
+  await assert.rejects(
+    write(group, 'tess', { rows: [{ table: 'album_settlements', row: noField }] }),
+    /bad_row/,
+  );
+});
+
 test('payments of one act are one line per pair, and are only ever undone', async () => {
   const { group, rows } = await trip();
   await write(group, 'owner', {

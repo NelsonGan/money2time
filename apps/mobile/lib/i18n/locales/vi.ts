@@ -3223,6 +3223,14 @@ const vi = {
       record_others_title: 'Ghi lại khoản thanh toán này?',
       record_others_body: '{{from}} đã trả {{to}} {{amount}}.',
       record_others_confirm: 'Ghi lại',
+      record_payment: 'Ghi lại khoản trả',
+      record_paid_by: '{{name}} đã trả',
+      record_paid_to: 'Trả cho {{name}}',
+      record_left: 'Còn {{left}} sau khoản này',
+      record_settles: 'Đã xong sau khoản này',
+      record_then: 'Sau khoản này: {{after}}',
+      record_edit_title: 'Sửa khoản trả',
+      record_delete_title: 'Xoá khoản trả này?',
     },
     simplify: {
       row: 'Đơn giản hóa nợ nhóm',
@@ -3246,6 +3254,7 @@ const vi = {
       full: 'Nhóm này đã đầy. Hãy nhờ chủ nhóm nhường chỗ.',
     },
     bill: {
+      payment_title: 'Khoản trả',
       delete_shared: 'Hóa đơn này nằm trong một nhóm. Xóa nó sẽ gỡ khỏi mọi người.',
       delete_shared_paid:
         'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',

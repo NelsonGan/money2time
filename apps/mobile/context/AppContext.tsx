@@ -64,6 +64,7 @@ import {
   isDefaultAlbumCategoryKey,
   MAX_WRITE_ROWS,
 } from '~/features/albums/lib/groupPlan';
+import { RECORDING_BATCH_PREFIX } from '~/features/albums/lib/groupRecordings';
 import {
   batchPaymentIds,
   billRow,
@@ -740,9 +741,22 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * Records a debt the album's Balances shows between two members as paid
    * (anyone in the album may), through `accountId` here when the user is one
    * of them. The payment is written onto the bills between the two (see
-   * `settleDebt`), so every phone's entries follow.
+   * `settleDebt`), so every phone's entries follow. `record`: Record a
+   * payment, any amount; `replacing` (one of a recording's settlement ids)
+   * saves it over that recording in the same change, on `date`.
    */
-  settleGroupDebt: (groupId: string, debt: GroupDebt, accountId: string | null) => Promise<void>;
+  settleGroupDebt: (
+    groupId: string,
+    debt: GroupDebt,
+    accountId: string | null,
+    opts?: { record?: boolean; replacing?: string; date?: string },
+  ) => Promise<void>;
+  /**
+   * Deletes a recorded payment (its row in the Transactions tab,
+   * `groupRecordings`), with every other payment of the same act. Anyone in
+   * the album may.
+   */
+  deleteGroupRecording: (groupId: string, settlementId: string) => Promise<void>;
   /**
    * Saves a split bill of a shared album: the group's bill is written on
    * this phone (Cloud Sync sends it), and the user's own entry follows from it. `rows` are the
@@ -4921,8 +4935,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * tapped again as it closes) records nothing and says nothing.
    */
   const settlingDebtsRef = useRef(new Set<string>());
-  const settleGroupDebt = useCallback(
-    async (groupId: string, debt: GroupDebt, accountId: string | null) => {
+  const settleGroupDebt = useCallback<AppContextValue['settleGroupDebt']>(
+    async (groupId, debt, accountId, opts = {}) => {
+      // `record`: Record a payment, any amount between any two members. What
+      // the payer owes the other is paid on its bills as a debt is; the rest
+      // is a payment on no bill, owed back the other way (`openShares`).
+      const record = opts.record === true;
       const env = groupEnvFor(groupId);
       if (!env) return;
       const self = groupSelf(groupId, env);
@@ -4938,15 +4956,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       let recorded = false;
       try {
         const memberIds = albumGroupsRepository.memberIds(groupId);
-        const simplified = albumGroupsRepository.simplifiesDebts(groupId);
+        // A recording being changed goes in the first act, so the group never
+        // holds both or neither; the new one is worked out without it.
+        let undo = opts.replacing
+          ? undonePaymentRows(opts.replacing, albumGroupsRepository.listSettlements(groupId))
+          : [];
+        const undoing = new Set(undo.map((write) => String(write.row.id)));
+        // Record a payment pays the two people's own debt on their own bills
+        // whether or not the group simplifies, so the bills between them
+        // (and the user's entries for them) are paid, as its sheet says.
+        const simplified = !record && albumGroupsRepository.simplifiesDebts(groupId);
         const today = dayKeyFromDateLocal(new Date());
         // A debt across more bills than one change takes (`MAX_WRITE_ROWS`)
         // is paid in parts, each its own act, until all of it is paid.
         let left = Math.round(debt.amount * 100);
+        if (opts.replacing && undo.length === 0) {
+          // The payment being changed was deleted meanwhile: nothing replaces it.
+          Alert.alert('', I18n.t('albums.write.debt_changed'));
+          left = 0;
+        }
         for (let part = 0; left > 0 && part < 20; part += 1) {
           const open = openShares(
             albumGroupsRepository.listExpenses(groupId, memberIds),
-            albumGroupsRepository.listSettlements(groupId, memberIds),
+            albumGroupsRepository
+              .listSettlements(groupId, memberIds)
+              .filter((item) => !undoing.has(item.id)),
           );
           // The debt as the group holds it now: a second tap, or a payment
           // that landed meanwhile, never pays it twice.
@@ -4954,23 +4988,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             (item) =>
               item.from === debt.from && item.to === debt.to && item.currency === debt.currency,
           );
-          if (!current) {
+          if (!current && !record) {
             // Someone's payment or change landed since the sheet opened. As
             // the message (a title is cut to two lines on Android).
             if (part === 0) Alert.alert('', I18n.t('albums.write.debt_changed'));
             break;
           }
           // Simplify off, only the two people's own debt moves.
-          const payments = settleDebt(
-            open,
-            { ...debt, amount: Math.min(left / 100, current.amount) },
-            { simplified, maxRows: MAX_WRITE_ROWS },
-          );
-          if (payments.length === 0) break;
-          const ids = batchPaymentIds(payments.length);
-          const sent = await sendGroupWrite(
-            groupId,
-            payments.map((payment, index) =>
+          const want = Math.min(left, Math.round((current?.amount ?? 0) * 100));
+          const payments =
+            want > 0
+              ? settleDebt(
+                  open,
+                  { ...debt, amount: want / 100 },
+                  { simplified, maxRows: MAX_WRITE_ROWS - 1 - undo.length },
+                )
+              : [];
+          const onBills = Math.round(paidFrom(payments, debt.from) * 100);
+          // What is past the debt, once all of the debt is in this act, goes
+          // with it as one payment on no bill, so the act reads as one line.
+          const beyond = record && (onBills >= want || payments.length === 0) ? left - onBills : 0;
+          const rows = [
+            ...payments,
+            ...(beyond > 0
+              ? [{ expenseId: null, from: debt.from, to: debt.to, amount: beyond / 100 }]
+              : []),
+          ];
+          if (rows.length === 0) break;
+          const ids = batchPaymentIds(rows.length, record ? RECORDING_BATCH_PREFIX : '');
+          const sent = await sendGroupWrite(groupId, [
+            ...undo,
+            ...rows.map((payment, index) =>
               paymentRow({
                 id: ids[index],
                 expenseId: payment.expenseId,
@@ -4978,18 +5026,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 to: payment.to,
                 amount: payment.amount,
                 currency: debt.currency,
-                date: today,
+                date: opts.date ?? today,
               }),
             ),
-          );
+          ]);
           if (!sent) break;
           recorded = true;
-          payments.forEach((payment, index) => {
+          undo = [];
+          undoing.clear();
+          rows.forEach((payment, index) => {
             if (payment.from === self.id || payment.to === self.id) {
               paidThrough.set(ids[index], accountId);
             }
           });
-          left -= Math.round(paidFrom(payments, debt.from) * 100);
+          left -= onBills + beyond;
         }
       } catch (error) {
         reportError(error, { scope: 'album_group_payment' });
@@ -5002,7 +5052,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_RECORDED, {
           direction:
             debt.from === self.id ? 'paid' : debt.to === self.id ? 'received' : 'between_others',
-          via: 'group_debt',
+          via: record ? 'record_payment' : 'group_debt',
+          ...(record ? { edited: !!opts.replacing } : null),
         });
         await settleEvenGroup(groupId, env);
       } catch (error) {
@@ -5015,6 +5066,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [afterGroupWrite, groupEnvFor, groupSelf, sendGroupWrite, settleEvenGroup],
+  );
+
+  const deleteGroupRecording = useCallback<AppContextValue['deleteGroupRecording']>(
+    async (groupId, settlementId) => {
+      const env = groupEnvFor(groupId);
+      if (!env) return;
+      try {
+        const rows = undonePaymentRows(
+          settlementId,
+          albumGroupsRepository.listSettlements(groupId),
+        );
+        if (rows.length && !(await sendGroupWrite(groupId, rows))) return;
+        projectGroup(groupId, env);
+        if (rows.length) void trackEvent(AnalyticsEvents.ALBUM_PAYMENT_UNDONE);
+      } catch (error) {
+        reportError(error, { scope: 'album_group_payment' });
+      } finally {
+        afterGroupWrite();
+      }
+    },
+    [afterGroupWrite, groupEnvFor, sendGroupWrite],
   );
 
   const saveAlbumBill = useCallback(
@@ -9026,6 +9098,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setAlbumExchangeRate,
             changeAlbumCategories,
             settleGroupDebt,
+            deleteGroupRecording,
             saveAlbumBill,
             detachAlbumBill,
             saveAlbumBillOwnFields,
@@ -9196,6 +9269,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAlbumExchangeRate,
       changeAlbumCategories,
       settleGroupDebt,
+      deleteGroupRecording,
       saveAlbumBill,
       detachAlbumBill,
       saveAlbumBillOwnFields,

@@ -22,6 +22,7 @@ import {
   useAlbumBillSide,
   useAlbumBillView,
 } from '~/features/albums/lib/albumBillSides';
+import { isGroupPaymentRow } from '~/features/albums/lib/groupRecordings';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { PersonAvatar as InitialAvatar } from '~/features/transactions/components/PersonAvatar';
@@ -367,6 +368,9 @@ const TransactionItemBody = memo(
     // A payback row stays in one account, so it names that one account, and
     // says it was paid back rather than moved.
     const paybackRow = isTransfer && isPaybackRow(transaction);
+    // A payment between two members of a shared album (Record a payment): its
+    // pills name the two people, its title says what it is.
+    const groupPayment = isTransfer && isGroupPaymentRow(transaction);
     const transferSubtitleLabel = I18n.t(
       paybackRow ? 'transactions.settleUp.section_paid' : 'transactions.filters.moved',
     );
@@ -423,7 +427,7 @@ const TransactionItemBody = memo(
     const person = ledgerPeople ? ledgerPeople.personFor(transaction.memberId) : null;
 
     const subtitleBase = isTransfer
-      ? transaction.note
+      ? transaction.note && !groupPayment
         ? showDateInSubtitle
           ? joinSubtitleParts(dateLabel, transferSubtitleLabel)
           : transferSubtitleLabel
@@ -754,6 +758,7 @@ const TransactionItemBody = memo(
                 label={fromAccountLabel}
                 compact={compact}
                 className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
+                person={groupPayment ? { name: fromAccountLabel } : null}
               />
               <View className="shrink-0">
                 <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
@@ -763,6 +768,7 @@ const TransactionItemBody = memo(
                 label={toAccountLabel}
                 compact={compact}
                 className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
+                person={groupPayment ? { name: toAccountLabel } : null}
               />
             </View>
           ) : accountSubtitleLabel && instalmentLabel ? (

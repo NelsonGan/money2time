@@ -3186,6 +3186,14 @@ const th = {
       record_others_title: 'บันทึกการจ่ายเงินนี้ไหม',
       record_others_body: '{{from}} จ่าย {{to}} {{amount}}',
       record_others_confirm: 'บันทึก',
+      record_payment: 'บันทึกการจ่ายเงิน',
+      record_paid_by: 'จ่ายโดย {{name}}',
+      record_paid_to: 'จ่ายให้ {{name}}',
+      record_left: 'เหลือ {{left}} หลังจากนี้',
+      record_settles: 'เคลียร์ครบหลังจากนี้',
+      record_then: 'หลังจากนี้: {{after}}',
+      record_edit_title: 'แก้ไขการจ่ายเงิน',
+      record_delete_title: 'ลบการจ่ายเงินนี้ไหม?',
     },
     simplify: {
       row: 'รวมหนี้ในกลุ่มให้ง่ายขึ้น',
@@ -3209,6 +3217,7 @@ const th = {
       full: 'กลุ่มนี้เต็มแล้ว ขอให้เจ้าของเพิ่มที่ว่าง',
     },
     bill: {
+      payment_title: 'การจ่ายเงิน',
       delete_shared: 'บิลนี้อยู่ในกลุ่ม การลบจะนำออกสำหรับทุกคน',
       delete_shared_paid:
         'บิลนี้อยู่ในกลุ่มและมีการชำระแล้ว การลบจะนำออกสำหรับทุกคน การชำระยังคงอยู่ และยอดที่จ่ายไปแล้วต้องคืนกลับ',

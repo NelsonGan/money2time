@@ -3259,6 +3259,14 @@ const pl = {
       record_others_title: 'Zapisać tę płatność?',
       record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Zapisz',
+      record_payment: 'Zapisz płatność',
+      record_paid_by: 'Zapłacił(a) {{name}}',
+      record_paid_to: 'Zapłacono {{name}}',
+      record_left: 'Po tym zostanie {{left}}',
+      record_settles: 'Po tym rozliczone',
+      record_then: 'Potem: {{after}}',
+      record_edit_title: 'Edytuj płatność',
+      record_delete_title: 'Usunąć tę płatność?',
     },
     simplify: {
       row: 'Uprość długi grupy',
@@ -3282,6 +3290,7 @@ const pl = {
       full: 'Ta grupa jest pełna. Poproś właściciela o zrobienie miejsca.',
     },
     bill: {
+      payment_title: 'Płatność',
       delete_shared: 'Ten rachunek jest w grupie. Usunięcie usunie go u wszystkich.',
       delete_shared_paid:
         'Ten rachunek jest w grupie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',

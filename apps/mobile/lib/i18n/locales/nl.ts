@@ -3280,6 +3280,14 @@ const nl = {
       record_others_title: 'Deze betaling vastleggen?',
       record_others_body: '{{from}} betaalde {{to}} {{amount}}.',
       record_others_confirm: 'Vastleggen',
+      record_payment: 'Betaling vastleggen',
+      record_paid_by: 'Betaald door {{name}}',
+      record_paid_to: 'Betaald aan {{name}}',
+      record_left: 'Daarna nog {{left}} open',
+      record_settles: 'Daarna verrekend',
+      record_then: 'Daarna: {{after}}',
+      record_edit_title: 'Betaling bewerken',
+      record_delete_title: 'Deze betaling verwijderen?',
     },
     simplify: {
       row: 'Groepsschulden vereenvoudigen',
@@ -3303,6 +3311,7 @@ const nl = {
       full: 'Deze groep is vol. Vraag de eigenaar om ruimte te maken.',
     },
     bill: {
+      payment_title: 'Betaling',
       delete_shared:
         'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:

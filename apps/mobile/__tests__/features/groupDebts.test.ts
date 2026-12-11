@@ -37,7 +37,7 @@ function bill(
   };
 }
 
-function payment(id: string, expenseId: string, from: string, to: string, amount: number) {
+function payment(id: string, expenseId: string | null, from: string, to: string, amount: number) {
   return {
     id,
     groupId: 'bali',
@@ -60,7 +60,7 @@ const text = (debts: GroupDebt[]) =>
 /** The group after `payments` are recorded on its bills. */
 function after(
   expenses: AlbumExpense[],
-  payments: { expenseId: string; from: string; to: string; amount: number }[],
+  payments: { expenseId: string | null; from: string; to: string; amount: number }[],
 ) {
   return openShares(
     expenses,
@@ -107,6 +107,68 @@ describe('a bill whose currency changed after a payment', () => {
     expect(openShares([dinner], [paid, back])).toEqual([
       { expenseId: 'dinner', from: 'ben', to: 'nelson', currency: 'USD', amount: 10 },
     ]);
+  });
+});
+
+describe('a payment on no bill (Record a payment)', () => {
+  it('is owed back by whoever got it, set off against the pair’s bills', () => {
+    // Aisha owes Nelson 20 on dinner; she hands him 50 in cash.
+    const expenses = [bill('dinner', 'nelson', { nelson: 20, aisha: 20 })];
+    const open = after(expenses, [{ expenseId: null, from: 'aisha', to: 'nelson', amount: 50 }]);
+    expect(open).toEqual([
+      { expenseId: 'dinner', from: 'aisha', to: 'nelson', currency: 'MYR', amount: 20 },
+      { expenseId: null, from: 'nelson', to: 'aisha', currency: 'MYR', amount: 50 },
+    ]);
+    expect(text(pairwiseDebts(open))).toEqual(['nelson>aisha MYR 30']);
+    expect(text(simplifyDebts(open))).toEqual(['nelson>aisha MYR 30']);
+  });
+
+  it('nets payments on no bill both ways, each currency apart, and leaves deleted ones out', () => {
+    const open = openShares(
+      [],
+      [
+        payment('p0', null, 'ben', 'nelson', 40),
+        payment('p1', null, 'nelson', 'ben', 15),
+        { ...payment('p2', null, 'nelson', 'ben', 99), deletedAt: at },
+        { ...payment('p3', null, 'ben', 'nelson', 1000), currency: 'JPY' },
+      ],
+    );
+    expect(text(pairwiseDebts(open))).toEqual(['nelson>ben JPY 1000', 'nelson>ben MYR 25']);
+  });
+
+  it('is paid back on no bill, both when simplified and not', () => {
+    const expenses = [bill('dinner', 'nelson', { nelson: 20, aisha: 20 })];
+    const paid = [{ expenseId: null, from: 'aisha', to: 'nelson', amount: 50 }];
+    for (const simplified of [false, true]) {
+      const open = after(expenses, paid);
+      const [debt] = simplified ? simplifyDebts(open) : pairwiseDebts(open);
+      expect(debt).toEqual({ from: 'nelson', to: 'aisha', currency: 'MYR', amount: 30 });
+      const back = settleDebt(open, debt, { simplified });
+      expect(back.some((item) => item.expenseId === null)).toBe(true);
+      expect(paidFrom(back, 'nelson')).toBe(30);
+      expect(after(expenses, [...paid, ...back])).toEqual([]);
+    }
+  });
+
+  it('keeps nobody in the middle when simplified', () => {
+    // Nelson owes Aisha 30 on no bill; Aisha owes Ben 10 on a bill.
+    const expenses = [bill('taxi', 'ben', { ben: 10, aisha: 10 })];
+    const open = after(expenses, [{ expenseId: null, from: 'aisha', to: 'nelson', amount: 30 }]);
+    expect(text(simplifyDebts(open))).toEqual(['nelson>aisha MYR 20', 'nelson>ben MYR 10']);
+    for (const debt of simplifyDebts(open)) {
+      expect(paidFrom(settleDebt(open, debt), 'nelson')).toBe(debt.amount);
+    }
+  });
+
+  it('closes with the rest of an even group', () => {
+    // Nelson gave Ben 30 and Ben's bill had Nelson's share of 30: even.
+    const expenses = [bill('taxi', 'ben', { ben: 30, nelson: 30 })];
+    const open = after(expenses, [{ expenseId: null, from: 'nelson', to: 'ben', amount: 30 }]);
+    expect(simplifyDebts(open)).toEqual([]);
+    const closing = evenPayments(open);
+    expect(
+      after(expenses, [{ expenseId: null, from: 'nelson', to: 'ben', amount: 30 }, ...closing]),
+    ).toEqual([]);
   });
 });
 
@@ -209,7 +271,7 @@ describe('settling a debt', () => {
       bill('snacks', 'chen', { aisha: 8, nelson: 8 }),
       bill('museum', 'chen', { ben: 30, chen: 30 }),
     ];
-    const recorded: { expenseId: string; from: string; to: string; amount: number }[] = [];
+    const recorded: { expenseId: string | null; from: string; to: string; amount: number }[] = [];
     for (let round = 0; round < 10; round += 1) {
       const open = after(expenses, recorded);
       const [debt] = simplifyDebts(open);
@@ -239,7 +301,7 @@ describe('settling a debt', () => {
       bill('two', 'b', { a: 33.33, b: 33.34, c: 33.33 }),
       bill('three', 'c', { a: 0.01, c: 0.02 }),
     ];
-    const recorded: { expenseId: string; from: string; to: string; amount: number }[] = [];
+    const recorded: { expenseId: string | null; from: string; to: string; amount: number }[] = [];
     for (let round = 0; round < 10; round += 1) {
       const open = after(expenses, recorded);
       const [debt] = simplifyDebts(open);
@@ -409,7 +471,7 @@ function randomGroups(count: number, seed: number) {
 }
 
 const recordedRows = (
-  payments: { expenseId: string; from: string; to: string; amount: number }[],
+  payments: { expenseId: string | null; from: string; to: string; amount: number }[],
   currency: string,
   offset: number,
 ) =>

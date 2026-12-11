@@ -3226,6 +3226,14 @@ const ja = {
       record_others_title: 'この支払いを記録しますか？',
       record_others_body: '{{from}}さんが{{to}}さんに{{amount}}を支払いました。',
       record_others_confirm: '記録',
+      record_payment: '支払いを記録',
+      record_paid_by: '支払った人：{{name}}',
+      record_paid_to: '受け取った人：{{name}}',
+      record_left: 'この後の残り {{left}}',
+      record_settles: 'これで精算済み',
+      record_then: 'この後：{{after}}',
+      record_edit_title: '支払いを編集',
+      record_delete_title: 'この支払いを削除しますか？',
     },
     simplify: {
       row: 'グループの貸し借りをまとめる',
@@ -3249,6 +3257,7 @@ const ja = {
       full: 'このグループは満員です。オーナーに空きを作ってもらってください。',
     },
     bill: {
+      payment_title: '支払い',
       delete_shared: 'この会計はグループにあります。削除すると全員の分が消えます。',
       delete_shared_paid:
         'この会計はグループにあり、支払いもあります。削除すると全員の分が消えます。支払いは残り、すでに支払われた分は返金が必要になります。',

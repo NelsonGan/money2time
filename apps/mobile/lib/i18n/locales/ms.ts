@@ -3265,6 +3265,14 @@ const ms = {
       record_others_title: 'Rekod bayaran ini?',
       record_others_body: '{{from}} membayar {{to}} {{amount}}.',
       record_others_confirm: 'Rekod',
+      record_payment: 'Rekod bayaran',
+      record_paid_by: 'Dibayar oleh {{name}}',
+      record_paid_to: 'Dibayar kepada {{name}}',
+      record_left: 'Baki {{left}} selepas ini',
+      record_settles: 'Selesai selepas ini',
+      record_then: 'Selepas ini: {{after}}',
+      record_edit_title: 'Edit bayaran',
+      record_delete_title: 'Padam bayaran ini?',
     },
     simplify: {
       row: 'Ringkaskan hutang kumpulan',
@@ -3288,6 +3296,7 @@ const ms = {
       full: 'Kumpulan ini sudah penuh. Minta pemiliknya memberi ruang.',
     },
     bill: {
+      payment_title: 'Bayaran',
       delete_shared:
         'Bil ini berada dalam kumpulan. Memadamnya akan membuangnya untuk semua orang.',
       delete_shared_paid:

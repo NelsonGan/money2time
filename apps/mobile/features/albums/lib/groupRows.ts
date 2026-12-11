@@ -66,10 +66,10 @@ export function deletedBillRow(id: string): GroupRowWrite {
   return { table: 'album_expenses', row: { id, deleted_at: 'deleted' } };
 }
 
-/** A payment from one member to another on a bill. */
+/** A payment from one member to another on a bill, or on none (null: Record a payment). */
 export function paymentRow(payment: {
   id: string;
-  expenseId: string;
+  expenseId: string | null;
   from: string;
   to: string;
   amount: number;
@@ -92,10 +92,11 @@ export function paymentRow(payment: {
 
 /**
  * Ids for payments recorded as one act (a debt paid along a chain of bills):
- * `<batch>.<n>`, so undoing one undoes them all.
+ * `<batch>.<n>`, so undoing one undoes them all. `prefix` marks what made the
+ * act (`RECORDING_BATCH_PREFIX`).
  */
-export function batchPaymentIds(count: number): string[] {
-  const batch = newId();
+export function batchPaymentIds(count: number, prefix = ''): string[] {
+  const batch = `${prefix}${newId()}`;
   return Array.from({ length: count }, (_, index) => `${batch}.${index}`);
 }
 

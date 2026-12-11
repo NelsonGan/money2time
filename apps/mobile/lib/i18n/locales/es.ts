@@ -3263,6 +3263,14 @@ const es = {
       record_others_title: '¿Registrar este pago?',
       record_others_body: '{{from}} pagó {{amount}} a {{to}}.',
       record_others_confirm: 'Registrar',
+      record_payment: 'Registrar un pago',
+      record_paid_by: 'Pagado por {{name}}',
+      record_paid_to: 'Pagado a {{name}}',
+      record_left: 'Quedan {{left}} después de esto',
+      record_settles: 'Saldado después de esto',
+      record_then: 'Después: {{after}}',
+      record_edit_title: 'Editar pago',
+      record_delete_title: '¿Eliminar este pago?',
     },
     simplify: {
       row: 'Simplificar deudas del grupo',
@@ -3286,6 +3294,7 @@ const es = {
       full: 'Este grupo está lleno. Pide a su propietario que haga sitio.',
     },
     bill: {
+      payment_title: 'Pago',
       delete_shared: 'Esta cuenta está en un grupo. Si la eliminas, se quita para todos.',
       delete_shared_paid:
         'Esta cuenta está en un grupo y tiene pagos. Si la eliminas, se quita para todos. Los pagos se mantienen y lo que ya se pagó habrá que devolverlo.',

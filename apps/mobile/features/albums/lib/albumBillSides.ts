@@ -80,9 +80,9 @@ export function useAlbumBillSide(transactionId: string): AlbumBillSide | null {
   return sideOf ? sideOf(transactionId) : null;
 }
 
-/** A debt left on one bill, as the group's `openShares` lists them. */
+/** A debt left on one bill (null: on payments made on no bill), as the group's `openShares` lists them. */
 export interface BillDebt {
-  expenseId: string;
+  expenseId: string | null;
   from: string;
   to: string;
   currency: string;
@@ -98,6 +98,8 @@ export function openByBill(
   const currencyOf = new Map(bills.map((bill) => [bill.id, bill.currency]));
   const net = new Map<string, number>();
   for (const debt of debts) {
+    // What is owed back on payments made on no bill is no bill's.
+    if (debt.expenseId === null) continue;
     // A payment in another currency than the bill's is owed back apart, in
     // the album's Balances; `open` is in the bill's currency (the row shows
     // it in the entry's main currency, by the entry's own rate, as the share).

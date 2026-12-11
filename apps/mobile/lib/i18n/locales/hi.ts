@@ -3231,6 +3231,14 @@ const hi = {
       record_others_title: 'यह भुगतान दर्ज करें?',
       record_others_body: '{{from}} ने {{to}} को {{amount}} दिए।',
       record_others_confirm: 'दर्ज करें',
+      record_payment: 'भुगतान दर्ज करें',
+      record_paid_by: '{{name}} ने चुकाया',
+      record_paid_to: '{{name}} को चुकाया',
+      record_left: 'इसके बाद {{left}} बाकी',
+      record_settles: 'इसके बाद हिसाब बराबर',
+      record_then: 'इसके बाद: {{after}}',
+      record_edit_title: 'भुगतान बदलें',
+      record_delete_title: 'यह भुगतान हटाएँ?',
     },
     simplify: {
       row: 'समूह के उधार सरल करें',
@@ -3254,6 +3262,7 @@ const hi = {
       full: 'यह समूह भर गया है। इसके मालिक से जगह बनाने को कहें।',
     },
     bill: {
+      payment_title: 'भुगतान',
       delete_shared: 'यह बिल एक समूह में है। इसे हटाने पर यह सभी के लिए हट जाएगा।',
       delete_shared_paid:
         'यह बिल एक समूह में है और इस पर भुगतान दर्ज हैं। इसे हटाने पर यह सभी के लिए हट जाएगा। भुगतान बने रहेंगे, और जो पहले ही चुकाया जा चुका है, वह वापस देना होगा।',
