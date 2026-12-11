@@ -142,6 +142,7 @@ import {
   type InsightsFilterModes,
   parseInsightsFilterModes,
 } from '~/features/insights/insightsFilterModes';
+import { periodLabel } from '~/features/insights/lib/periodLabel';
 import { getPeriodPagerCommitSteps } from '~/features/insights/lib/periodPager';
 import {
   compareCategoryTotals,
@@ -439,9 +440,6 @@ const INSIGHTS_FILTER_MODAL_CONTENT_STYLE = {
 const EMPTY_ASSET_HISTORY_LEDGER: AssetHistoryLedger = { accounts: [] };
 const YEAR_MONTH_LABELS_CACHE = new Map<string, string[]>();
 const MONTH_LABEL_BY_KEY_CACHE = new Map<string, string>();
-const PERIOD_MONTH_YEAR_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
-const PERIOD_YEAR_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
-const PERIOD_MONTH_DAY_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
 const MONTH_SHORT_YEAR_LABEL_CACHE = new Map<string, string>();
 const PERIOD_PICKER_SIDE_MARGIN = 12;
 const PERIOD_PICKER_CARD_WIDTH = 408;
@@ -1244,36 +1242,6 @@ function getPeriodRange(
   const start = new Date(anchorDate.getFullYear(), 0, 1);
   const end = new Date(anchorDate.getFullYear(), 11, 31);
   return toRange(start, end);
-}
-
-function periodLabel(preset: PeriodPreset, range: { start: string; end: string }, locale: string) {
-  const start = new Date(range.start);
-  const end = new Date(range.end);
-  if (preset === 'lifetime') {
-    return I18n.t('insights.period.all_time');
-  }
-  if (preset === 'month') {
-    let formatter = PERIOD_MONTH_YEAR_FORMATTER_CACHE.get(locale);
-    if (!formatter) {
-      formatter = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
-      PERIOD_MONTH_YEAR_FORMATTER_CACHE.set(locale, formatter);
-    }
-    return formatter.format(start);
-  }
-  if (preset === 'year') {
-    let formatter = PERIOD_YEAR_FORMATTER_CACHE.get(locale);
-    if (!formatter) {
-      formatter = new Intl.DateTimeFormat(locale, { year: 'numeric' });
-      PERIOD_YEAR_FORMATTER_CACHE.set(locale, formatter);
-    }
-    return formatter.format(start);
-  }
-  let formatter = PERIOD_MONTH_DAY_FORMATTER_CACHE.get(locale);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' });
-    PERIOD_MONTH_DAY_FORMATTER_CACHE.set(locale, formatter);
-  }
-  return `${formatter.format(start)} - ${formatter.format(end)}`;
 }
 
 function rangeLengthDays(range: { start: string; end: string }) {
@@ -4369,14 +4337,29 @@ export function InsightsScreen({
         facts: { period: label || undefined },
       };
     }
+    // A free user's locked Pro trend shows only its upgrade card, and its page
+    // data is an empty shell: no range and zero figures. Name the period from
+    // the page's own state, as the header does, and share no figures.
+    const locked = !isPro && proTrendTypeSet.has(type);
     const pageData = getCachedPageData(displayCurrentPeriodState, type, displayPeriodPreset);
-    const period = String(periodLabel(displayPeriodPreset, pageData.range, activeLocale));
+    const range = locked
+      ? getPeriodRange(
+          displayPeriodPreset,
+          displayCurrentPeriodState.anchorDate,
+          displayCurrentPeriodState.customStart,
+          displayCurrentPeriodState.customEnd,
+          weekStartsOn,
+          monthCycle,
+        )
+      : pageData.range;
+    const period = String(periodLabel(displayPeriodPreset, range, activeLocale));
     const context = {
       source: 'insights',
       description: `Insights page "${page}" for ${period}.`,
       label: page,
       period,
     };
+    if (locked) return { id, context, facts: { period } };
     if ('categoryRows' in pageData && Array.isArray(pageData.categoryRows)) {
       const rows = pageData.categoryRows.filter(
         (row) => Number.isFinite(row.amount) && row.amount > 0,
@@ -4461,10 +4444,14 @@ export function InsightsScreen({
     displayPeriodPreset,
     displaySelectedInsightType,
     getCachedPageData,
+    isPro,
+    monthCycle,
     monthPagerLabel,
     monthPagerWhen,
+    proTrendTypeSet,
     reviewPeriodLabel,
     settings,
+    weekStartsOn,
   ]);
   useAssistantPage('insights', assistantPage);
   const displayCommittedPageIndex = pendingActivityBreakdownTarget
