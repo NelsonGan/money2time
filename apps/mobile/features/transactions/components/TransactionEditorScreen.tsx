@@ -531,8 +531,12 @@ interface TransactionEditorScreenProps {
    * album it is from, which opens the album.
    */
   albumNote?: { albumName: string; onOpenAlbum: () => void };
-  /** An entry being edited: the album it is in, a row of the options panel. */
-  albumOption?: { name: string | null; onPress: () => void };
+  /**
+   * An entry being edited: the album it is in, a row of the options panel.
+   * `expenseOnly`: an expense's row, hidden while it is switched to another
+   * type (saved as one, it leaves its album).
+   */
+  albumOption?: { name: string | null; onPress: () => void; expenseOnly?: boolean };
   /**
    * A shared album's bill: the people it can be split with. Split Bill adds
    * only these; any of them, or the user, can be the one who paid.
@@ -5610,7 +5614,9 @@ export function TransactionEditorScreen({
                                 }
                               : undefined
                           }
-                          album={albumOption}
+                          album={
+                            albumOption?.expenseOnly && type !== 'expense' ? undefined : albumOption
+                          }
                         />
                       )}
                     </ScrollView>
