@@ -88,6 +88,10 @@ const styles = StyleSheet.create({
   // Runs a few points past its slot (into the gap before the badge) so the
   // title always has more room than its measured width.
   titleOverlay: { position: 'absolute', top: 0, left: 0, right: -4 },
+  // The same for the time after the title. It is the row's last item, so its
+  // extra points run into the title column's right padding (\`pr-1\`, 4 points):
+  // keep this no wider than that padding.
+  timeOverlay: { position: 'absolute', top: 0, left: 0, right: -4 },
   // Same trick for the account badge's label, run into the badge's own
   // right padding rather than past its edge.
   accountLabelOverlay: { position: 'absolute', top: 0, left: 0, right: -3 },
@@ -569,7 +573,8 @@ const TransactionItemBody = memo(
           ? 'w-[96px]'
           : 'w-[116px]';
     const titleSizeClass = compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]';
-    const timeSizeClass = compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]';
+    // The small grey captions in the title row (people count, time).
+    const captionSizeClass = compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]';
     const amountToneColor = isTransfer
       ? themeColors.textMuted
       : isBalanceAdjustment
@@ -669,9 +674,7 @@ const TransactionItemBody = memo(
                       <Text
                         variant="caption"
                         tone="muted"
-                        className={
-                          compact ? 'text-[11px] leading-[14px]' : 'text-[12px] leading-[16px]'
-                        }
+                        className={captionSizeClass}
                         accessibilityLabel={I18n.t('albums.bill.people_count', {
                           count: billSide.people,
                         })}
@@ -698,7 +701,7 @@ const TransactionItemBody = memo(
                   <View className="shrink-0" collapsable={false} accessibilityLabel={timeLabel}>
                     <Text
                       variant="caption"
-                      className={cn('opacity-0', timeSizeClass)}
+                      className={cn('opacity-0', captionSizeClass)}
                       numberOfLines={1}
                       importantForAccessibility="no"
                     >
@@ -707,8 +710,8 @@ const TransactionItemBody = memo(
                     <Text
                       variant="caption"
                       tone="muted"
-                      className={timeSizeClass}
-                      style={styles.titleOverlay}
+                      className={captionSizeClass}
+                      style={styles.timeOverlay}
                       numberOfLines={1}
                     >
                       {timeLabel}
