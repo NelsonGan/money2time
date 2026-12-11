@@ -1,5 +1,5 @@
-import { ArrowRight, Check, ChevronRight, Plus, Undo2 } from 'lucide-react-native';
-import React, { useMemo, useState, useSyncExternalStore } from 'react';
+import { ArrowRight, Check, ChevronRight, Plus } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
@@ -27,9 +27,7 @@ import type { AlbumGroup } from '../hooks/useAlbumGroup';
 import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
 import { useRecordPaymentAllowed } from '../hooks/useRecordPaymentAllowed';
 import type { GroupDebt } from '../lib/groupDebts';
-import { offBillRecordings } from '../lib/offBillPayments';
 import { selfNet } from '../lib/selfNet';
-import { listGroupSettlements, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
 
 interface AlbumBalancesProps {
@@ -83,7 +81,7 @@ const rankOf = (row: Pick<DebtRow, 'mine'>) => ['owed', 'owe', null].indexOf(row
  * is in its bills' own currency, each currency apart.
  */
 export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesProps) {
-  const { settleGroupDebt, undoGroupRecording } = useApp();
+  const { settleGroupDebt } = useApp();
   const canRecord = useRecordPaymentAllowed();
   const colors = useThemeColors();
   const me = useSelfPerson();
@@ -97,11 +95,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const [settling, setSettling] = useState<GroupDebt | null>(null);
   /** Record a payment's sheet is open. */
   const [recording, setRecording] = useState(false);
-  const settlements = useSyncExternalStore(subscribeAlbumGroups, () =>
-    listGroupSettlements(groupId),
-  );
-  // Recordings with money on no bill: no entry undoes them, so they are listed here.
-  const recordings = useMemo(() => offBillRecordings(settlements), [settlements]);
 
   const view = useMemo(() => {
     const openPerson = (personKey: string, currency: string, byCurrency: boolean) =>
@@ -483,24 +476,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       </Pressable>
     ) : null;
 
-  const nameOfMember = (memberId: string) =>
-    memberId === selfId
-      ? null
-      : (group.members.find((member) => member.id === memberId)?.name ?? null);
-  const confirmUndo = (line: string, settlementId: string) => {
-    void triggerHaptic('selection');
-    Alert.alert(I18n.t('albums.balances.record_undo_title'), line, [
-      { text: I18n.t('common.cancel'), style: 'cancel' },
-      {
-        text: I18n.t('albums.balances.record_undo'),
-        style: 'destructive',
-        onPress: () => {
-          if (groupId) void undoGroupRecording(groupId, settlementId);
-        },
-      },
-    ]);
-  };
-
   // What the user is owed or owes in one currency, said by its sign.
   const netLabel = (amount: number) =>
     I18n.t(amount > 0 ? 'transactions.settleUp.hero_owed' : 'transactions.settleUp.you_owe_tag');
@@ -591,51 +566,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
                 );
               })
             : settledRows.map(settledRow)}
-        </View>
-      ) : null}
-
-      {recordings.length > 0 ? (
-        <View className="overflow-hidden rounded-2xl border border-border/15 bg-secondary/20">
-          <Text variant="label" tone="muted" className="px-4 pb-1 pt-3">
-            {I18n.t('albums.balances.record_list_title')}
-          </Text>
-          {recordings.map((item) => {
-            const fromName = nameOfMember(item.from);
-            const toName = nameOfMember(item.to);
-            const line = I18n.t('albums.activity.paid', {
-              from: item.from === selfId ? I18n.t('albums.activity.you') : shown(fromName),
-              to: item.to === selfId ? I18n.t('albums.activity.you_lower') : shown(toName),
-              money: formatIn(item.amount, item.currency),
-            });
-            return (
-              <View
-                key={item.settlementId}
-                className="flex-row items-center gap-2.5 px-4 py-2.5"
-                testID={`album-recording-${item.settlementId}`}
-              >
-                <View className="flex-row items-center gap-1">
-                  {avatar(fromName, item.from === selfId)}
-                  <ArrowRight size={12} color={colors.textMuted} />
-                  {avatar(toName, item.to === selfId)}
-                </View>
-                <Text variant="caption" numberOfLines={2} className="flex-1">
-                  {line}
-                </Text>
-                <Pressable
-                  onPress={() => confirmUndo(line, item.settlementId)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${I18n.t('albums.balances.record_undo')}, ${line}`}
-                  hitSlop={8}
-                  className="flex-row items-center gap-1 active:opacity-70"
-                >
-                  <Undo2 size={14} color={colors.textMuted} />
-                  <Text variant="caption" tone="muted">
-                    {I18n.t('albums.balances.record_undo')}
-                  </Text>
-                </Pressable>
-              </View>
-            );
-          })}
         </View>
       ) : null}
 

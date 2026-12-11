@@ -3261,9 +3261,8 @@ const tr = {
       record_left: 'Bundan sonra {{left}} kalır',
       record_settles: 'Bundan sonra hesap kapanır',
       record_then: 'Bundan sonra: {{after}}',
-      record_list_title: 'Fatura dışı ödemeler',
-      record_undo: 'Geri al',
-      record_undo_title: 'Bu ödeme geri alınsın mı?',
+      record_edit_title: 'Ödemeyi düzenle',
+      record_delete_title: 'Bu ödeme silinsin mi?',
     },
     simplify: {
       row: 'Grup borçlarını sadeleştir',
@@ -3287,6 +3286,7 @@ const tr = {
       full: 'Bu grup dolu. Sahibinden yer açmasını iste.',
     },
     bill: {
+      payment_title: 'Ödeme',
       delete_shared: 'Bu hesap bir grupta. Silerseniz herkes için kaldırılır.',
       delete_shared_paid:
         'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',

@@ -3237,9 +3237,8 @@ const en = {
       record_left: '{{left}} left after this',
       record_settles: 'Settled after this',
       record_then: 'After this: {{after}}',
-      record_list_title: 'Payments outside bills',
-      record_undo: 'Undo',
-      record_undo_title: 'Undo this payment?',
+      record_edit_title: 'Edit payment',
+      record_delete_title: 'Delete this payment?',
     },
     simplify: {
       row: 'Simplify group debts',
@@ -3263,6 +3262,7 @@ const en = {
       full: 'This group is full. Ask its owner to make room.',
     },
     bill: {
+      payment_title: 'Payment',
       delete_shared: 'This bill is in a group. Deleting it removes it for everyone.',
       delete_shared_paid:
         'This bill is in a group and has payments. Deleting it removes it for everyone. The payments stay, and anything already paid is owed back.',

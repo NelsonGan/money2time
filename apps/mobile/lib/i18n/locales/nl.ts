@@ -3286,9 +3286,8 @@ const nl = {
       record_left: 'Daarna nog {{left}} open',
       record_settles: 'Daarna verrekend',
       record_then: 'Daarna: {{after}}',
-      record_list_title: 'Betalingen buiten rekeningen',
-      record_undo: 'Ongedaan maken',
-      record_undo_title: 'Deze betaling ongedaan maken?',
+      record_edit_title: 'Betaling bewerken',
+      record_delete_title: 'Deze betaling verwijderen?',
     },
     simplify: {
       row: 'Groepsschulden vereenvoudigen',
@@ -3312,6 +3311,7 @@ const nl = {
       full: 'Deze groep is vol. Vraag de eigenaar om ruimte te maken.',
     },
     bill: {
+      payment_title: 'Betaling',
       delete_shared:
         'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:

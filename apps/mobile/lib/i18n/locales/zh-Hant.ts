@@ -3120,9 +3120,8 @@ const zhHant = {
       record_left: '之後還剩 {{left}}',
       record_settles: '之後結清',
       record_then: '之後：{{after}}',
-      record_list_title: '帳單以外的付款',
-      record_undo: '復原',
-      record_undo_title: '要復原這筆付款嗎？',
+      record_edit_title: '編輯付款',
+      record_delete_title: '要刪除這筆付款嗎？',
     },
     simplify: {
       row: '簡化群組欠款',
@@ -3146,6 +3145,7 @@ const zhHant = {
       full: '此群組已滿。請群組擁有者騰出位置。',
     },
     bill: {
+      payment_title: '付款',
       delete_shared: '此帳單在群組中。刪除後會為所有人移除。',
       delete_shared_paid:
         '此帳單在群組中且已有付款。刪除後會為所有人移除。付款紀錄會保留，已付的金額需要退還。',

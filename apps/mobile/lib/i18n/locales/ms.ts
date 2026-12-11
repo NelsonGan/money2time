@@ -3271,9 +3271,8 @@ const ms = {
       record_left: 'Baki {{left}} selepas ini',
       record_settles: 'Selesai selepas ini',
       record_then: 'Selepas ini: {{after}}',
-      record_list_title: 'Bayaran di luar bil',
-      record_undo: 'Buat asal',
-      record_undo_title: 'Buat asal bayaran ini?',
+      record_edit_title: 'Edit bayaran',
+      record_delete_title: 'Padam bayaran ini?',
     },
     simplify: {
       row: 'Ringkaskan hutang kumpulan',
@@ -3297,6 +3296,7 @@ const ms = {
       full: 'Kumpulan ini sudah penuh. Minta pemiliknya memberi ruang.',
     },
     bill: {
+      payment_title: 'Bayaran',
       delete_shared:
         'Bil ini berada dalam kumpulan. Memadamnya akan membuangnya untuk semua orang.',
       delete_shared_paid:

@@ -3269,9 +3269,8 @@ const pt = {
       record_left: 'Faltam {{left}} depois disso',
       record_settles: 'Quitado depois disso',
       record_then: 'Depois disso: {{after}}',
-      record_list_title: 'Pagamentos fora das contas',
-      record_undo: 'Desfazer',
-      record_undo_title: 'Desfazer este pagamento?',
+      record_edit_title: 'Editar pagamento',
+      record_delete_title: 'Excluir este pagamento?',
     },
     simplify: {
       row: 'Simplificar dívidas do grupo',
@@ -3295,6 +3294,7 @@ const pt = {
       full: 'Este grupo está cheio. Peça ao dono para abrir espaço.',
     },
     bill: {
+      payment_title: 'Pagamento',
       delete_shared: 'Esta conta está em um grupo. Excluí-la a remove para todos.',
       delete_shared_paid:
         'Esta conta está em um grupo e tem pagamentos. Excluí-la a remove para todos. Os pagamentos ficam, e o que já foi pago precisa ser devolvido.',

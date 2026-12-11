@@ -1,4 +1,9 @@
-import { offBillRecordings } from '~/features/albums/lib/offBillPayments';
+import {
+  groupPaymentRows,
+  groupPaymentSettlementId,
+  isGroupPaymentRow,
+  offBillRecordings,
+} from '~/features/albums/lib/offBillPayments';
 import type { AlbumSettlement } from '~/types';
 
 function row(
@@ -45,5 +50,32 @@ describe('recordings with money on no bill', () => {
       ['d.0', 'me', 'sam', 50],
       ['a.2', 'mei', 'ali', 50],
     ]);
+  });
+});
+
+describe('recordings as rows of the Transactions tab', () => {
+  it('is a payment between the two members, counted as nobody’s spending, found again by its id', () => {
+    const [recording] = offBillRecordings([
+      row('a.0', 'dinner', 'mei', 'ali', 20),
+      row('a.1', null, 'mei', 'ali', 30),
+    ]);
+    const names: Record<string, string> = { mei: 'Mei', ali: 'Ali' };
+    const [item] = groupPaymentRows([recording], (id) => names[id], 'bali', 'Payment');
+    expect(item).toMatchObject({
+      type: 'transfer',
+      amount: 50,
+      currency: 'MYR',
+      date: '2026-12-11',
+      note: 'Payment',
+      fromAccountName: 'Mei',
+      toAccountName: 'Ali',
+      countsAsExpense: false,
+      accountId: null,
+      albumGroupId: 'bali',
+    });
+    expect(isGroupPaymentRow(item)).toBe(true);
+    expect(isGroupPaymentRow({ id: 'dinner' })).toBe(false);
+    expect(groupPaymentSettlementId(item.id)).toBe('a.1');
+    expect(groupPaymentSettlementId('dinner')).toBeNull();
   });
 });

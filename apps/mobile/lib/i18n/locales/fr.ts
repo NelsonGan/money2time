@@ -3291,9 +3291,8 @@ const fr = {
       record_left: 'Il restera {{left}}',
       record_settles: 'Soldé après ce paiement',
       record_then: 'Ensuite : {{after}}',
-      record_list_title: 'Paiements hors factures',
-      record_undo: 'Annuler',
-      record_undo_title: 'Annuler ce paiement ?',
+      record_edit_title: 'Modifier le paiement',
+      record_delete_title: 'Supprimer ce paiement ?',
     },
     simplify: {
       row: 'Simplifier les dettes du groupe',
@@ -3317,6 +3316,7 @@ const fr = {
       full: 'Ce groupe est complet. Demandez à son propriétaire de faire de la place.',
     },
     bill: {
+      payment_title: 'Paiement',
       delete_shared: 'Cette note est dans un groupe. La supprimer la retire pour tout le monde.',
       delete_shared_paid:
         'Cette note est dans un groupe et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',

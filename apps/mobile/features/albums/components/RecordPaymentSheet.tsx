@@ -1,11 +1,14 @@
-import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react-native';
+import { ArrowRight, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { AccountLogo, AccountPickerSheet, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { useApp } from '~/context/AppContext';
-import { evaluateExpression } from '~/features/transactions/components/editor/calculatorEngine';
+import {
+  evaluateExpression,
+  sanitizeInitialAmount,
+} from '~/features/transactions/components/editor/calculatorEngine';
 import { MiniNumpad } from '~/features/transactions/components/editor/MiniNumpad';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
@@ -41,6 +44,12 @@ interface RecordPaymentSheetProps {
   onClose: () => void;
   /** The account the user's money moved through (null when not theirs, or none). */
   onConfirm: (payment: RecordedPayment, accountId: string | null) => void;
+  /**
+   * A payment already recorded, being changed: the sheet opens on it, saves
+   * over it, and can delete it (`onDelete`). `debts` then leave it out.
+   */
+  editing?: RecordedPayment | null;
+  onDelete?: () => void;
 }
 
 type Side = 'from' | 'to';
@@ -60,6 +69,8 @@ export function RecordPaymentSheet({
   currencies,
   onClose,
   onConfirm,
+  editing = null,
+  onDelete,
 }: RecordPaymentSheetProps) {
   const themeColors = useThemeColors();
   const me = useSelfPerson();
@@ -74,6 +85,7 @@ export function RecordPaymentSheet({
   const [pickerOpen, setPickerOpen] = useState(false);
   // The pad is remounted for each opening, so it starts empty.
   const [padKey, setPadKey] = useState(0);
+  const [initialExpression, setInitialExpression] = useState('');
 
   // Seeded as the sheet opens: the user pays whoever they owe the most; else
   // whoever owes the user the most pays them; else the user pays the first
@@ -85,11 +97,15 @@ export function RecordPaymentSheet({
     const owing = largest(debts.filter((debt) => debt.from === selfId));
     const owedBy = owing ? null : largest(debts.filter((debt) => debt.to === selfId));
     const first = members.find((member) => member.id !== selfId)?.id ?? null;
-    setFrom(owedBy ? owedBy.from : selfId);
-    setTo(owedBy ? selfId : (owing?.to ?? first));
-    setSide(owedBy ? 'from' : 'to');
-    setCurrency((owing ?? owedBy)?.currency ?? currencies[0] ?? '');
-    setExpression('');
+    // As the pad holds it ("50.00"), so the amount shown is the one edited;
+    // the first digit typed replaces it.
+    const start = editing ? sanitizeInitialAmount(String(editing.amount)) : '';
+    setFrom(editing ? editing.from : owedBy ? owedBy.from : selfId);
+    setTo(editing ? editing.to : owedBy ? selfId : (owing?.to ?? first));
+    setSide(editing || !owedBy ? 'to' : 'from');
+    setCurrency(editing?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
+    setExpression(start);
+    setInitialExpression(start);
     setAccountId(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId));
     setPickerOpen(false);
     setPadKey((key) => key + 1);
@@ -186,6 +202,15 @@ export function RecordPaymentSheet({
     onConfirm({ from, to, amount, currency }, mine && accounts.length ? accountId : null);
   };
 
+  const confirmDelete = () => {
+    if (!onDelete) return;
+    void triggerHaptic('selection');
+    Alert.alert(I18n.t('albums.balances.record_delete_title'), '', [
+      { text: I18n.t('common.cancel'), style: 'cancel' },
+      { text: I18n.t('common.delete'), style: 'destructive', onPress: onDelete },
+    ]);
+  };
+
   const account = accountId ? getAccountById(accountId) : null;
   // The account the user's money moved through: only what pays a debt goes
   // on it (a payment past one is the group's alone).
@@ -256,9 +281,23 @@ export function RecordPaymentSheet({
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
-      <Text variant="heading" className="pt-4 text-center">
-        {I18n.t('albums.balances.record_payment')}
-      </Text>
+      <View className="flex-row items-center justify-center px-4 pt-4">
+        <Text variant="heading" className="text-center">
+          {I18n.t(editing ? 'albums.balances.record_edit_title' : 'albums.balances.record_payment')}
+        </Text>
+        {editing && onDelete ? (
+          <Pressable
+            onPress={confirmDelete}
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('common.delete')}
+            hitSlop={10}
+            testID="record-payment-delete"
+            className="absolute right-4 top-4 h-8 w-8 items-center justify-center rounded-full bg-destructive/10 active:opacity-70"
+          >
+            <Trash2 size={16} color={themeColors.error} />
+          </Pressable>
+        ) : null}
+      </View>
 
       <View className="flex-row items-center justify-center gap-2 pt-4">
         {sideButton('from')}
@@ -382,10 +421,10 @@ export function RecordPaymentSheet({
       <View className="pt-3">
         <MiniNumpad
           key={padKey}
-          initialExpression=""
+          initialExpression={initialExpression}
           onValueChange={setExpression}
           onConfirm={confirm}
-          confirmLabel={I18n.t('albums.balances.record_others_confirm')}
+          confirmLabel={I18n.t(editing ? 'common.save' : 'albums.balances.record_others_confirm')}
         />
       </View>
     </BottomSheetModal>

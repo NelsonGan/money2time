@@ -3252,9 +3252,8 @@ const sv = {
       record_left: '{{left}} kvar efter detta',
       record_settles: 'Avräknat efter detta',
       record_then: 'Därefter: {{after}}',
-      record_list_title: 'Betalningar utanför notor',
-      record_undo: 'Ångra',
-      record_undo_title: 'Ångra den här betalningen?',
+      record_edit_title: 'Redigera betalning',
+      record_delete_title: 'Radera den här betalningen?',
     },
     simplify: {
       row: 'Förenkla gruppens skulder',
@@ -3278,6 +3277,7 @@ const sv = {
       full: 'Gruppen är full. Be ägaren att göra plats.',
     },
     bill: {
+      payment_title: 'Betalning',
       delete_shared: 'Notan finns i en grupp. Om du raderar den försvinner den för alla.',
       delete_shared_paid:
         'Notan finns i en grupp och har betalningar. Om du raderar den försvinner den för alla. Betalningarna finns kvar, och det som redan har betalats ska betalas tillbaka.',

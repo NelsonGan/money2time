@@ -3253,9 +3253,8 @@ const nb = {
       record_left: '{{left}} igjen etter dette',
       record_settles: 'Gjort opp etter dette',
       record_then: 'Etterpå: {{after}}',
-      record_list_title: 'Betalinger utenom regninger',
-      record_undo: 'Angre',
-      record_undo_title: 'Angre denne betalingen?',
+      record_edit_title: 'Rediger betaling',
+      record_delete_title: 'Slette denne betalingen?',
     },
     simplify: {
       row: 'Forenkle gruppens gjeld',
@@ -3279,6 +3278,7 @@ const nb = {
       full: 'Denne gruppen er full. Be eieren om å gjøre plass.',
     },
     bill: {
+      payment_title: 'Betaling',
       delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingene blir stående, og det som allerede er betalt, skal betales tilbake.',

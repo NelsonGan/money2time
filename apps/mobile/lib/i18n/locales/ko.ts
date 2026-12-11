@@ -3208,9 +3208,8 @@ const ko = {
       record_left: '이후 {{left}} 남음',
       record_settles: '이후 정산 완료',
       record_then: '이후: {{after}}',
-      record_list_title: '청구서 외 송금',
-      record_undo: '취소',
-      record_undo_title: '이 송금을 취소할까요?',
+      record_edit_title: '송금 수정',
+      record_delete_title: '이 송금을 삭제할까요?',
     },
     simplify: {
       row: '그룹 정산 간단히',
@@ -3234,6 +3233,7 @@ const ko = {
       full: '이 그룹은 가득 찼습니다. 소유자에게 자리를 만들어 달라고 요청하세요.',
     },
     bill: {
+      payment_title: '송금',
       delete_shared: '이 청구는 그룹에 있어요. 삭제하면 모두에게서 사라져요.',
       delete_shared_paid:
         '이 청구는 그룹에 있고 결제 기록이 있어요. 삭제하면 모두에게서 사라져요. 결제 기록은 남고, 이미 낸 금액은 다시 돌려줘야 해요.',

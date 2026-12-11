@@ -3265,9 +3265,8 @@ const pl = {
       record_left: 'Po tym zostanie {{left}}',
       record_settles: 'Po tym rozliczone',
       record_then: 'Potem: {{after}}',
-      record_list_title: 'Płatności poza rachunkami',
-      record_undo: 'Cofnij',
-      record_undo_title: 'Cofnąć tę płatność?',
+      record_edit_title: 'Edytuj płatność',
+      record_delete_title: 'Usunąć tę płatność?',
     },
     simplify: {
       row: 'Uprość długi grupy',
@@ -3291,6 +3290,7 @@ const pl = {
       full: 'Ta grupa jest pełna. Poproś właściciela o zrobienie miejsca.',
     },
     bill: {
+      payment_title: 'Płatność',
       delete_shared: 'Ten rachunek jest w grupie. Usunięcie usunie go u wszystkich.',
       delete_shared_paid:
         'Ten rachunek jest w grupie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',

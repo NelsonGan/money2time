@@ -740,17 +740,20 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * Records a debt the album's Balances shows between two members as paid
    * (anyone in the album may), through `accountId` here when the user is one
    * of them. The payment is written onto the bills between the two (see
-   * `settleDebt`), so every phone's entries follow.
+   * `settleDebt`), so every phone's entries follow. `record`: Record a
+   * payment, any amount; `replacing` (one of a recording's settlement ids)
+   * saves it over that recording in the same change, on `date`.
    */
   settleGroupDebt: (
     groupId: string,
     debt: GroupDebt,
     accountId: string | null,
-    opts?: { record?: boolean },
+    opts?: { record?: boolean; replacing?: string; date?: string },
   ) => Promise<void>;
   /**
-   * Undoes a recorded payment that put money on no bill (Balances lists
-   * them), with every other payment of the same act. Anyone in the album may.
+   * Deletes a recorded payment that put money on no bill (its row in the
+   * Transactions tab), with every other payment of the same act. Anyone in
+   * the album may.
    */
   undoGroupRecording: (groupId: string, settlementId: string) => Promise<void>;
   /**
@@ -4952,6 +4955,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       let recorded = false;
       try {
         const memberIds = albumGroupsRepository.memberIds(groupId);
+        // A recording being changed goes in the first act, so the group never
+        // holds both or neither; the new one is worked out without it.
+        let undo =
+          record && opts.replacing
+            ? undonePaymentRows(opts.replacing, albumGroupsRepository.listSettlements(groupId))
+            : [];
+        const undoing = new Set(undo.map((write) => String(write.row.id)));
         // Record a payment pays the two people's own debt on their own bills
         // whether or not the group simplifies, so the bills between them
         // (and the user's entries for them) are paid, as its sheet says.
@@ -4963,7 +4973,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         for (let part = 0; left > 0 && part < 20; part += 1) {
           const open = openShares(
             albumGroupsRepository.listExpenses(groupId, memberIds),
-            albumGroupsRepository.listSettlements(groupId, memberIds),
+            albumGroupsRepository
+              .listSettlements(groupId, memberIds)
+              .filter((item) => !undoing.has(item.id)),
           );
           // The debt as the group holds it now: a second tap, or a payment
           // that landed meanwhile, never pays it twice.
@@ -4984,7 +4996,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ? settleDebt(
                   open,
                   { ...debt, amount: want / 100 },
-                  { simplified, maxRows: MAX_WRITE_ROWS - 1 },
+                  { simplified, maxRows: MAX_WRITE_ROWS - 1 - undo.length },
                 )
               : [];
           const onBills = Math.round(paidFrom(payments, debt.from) * 100);
@@ -4999,9 +5011,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ];
           if (rows.length === 0) break;
           const ids = batchPaymentIds(rows.length);
-          const sent = await sendGroupWrite(
-            groupId,
-            rows.map((payment, index) =>
+          const sent = await sendGroupWrite(groupId, [
+            ...undo,
+            ...rows.map((payment, index) =>
               paymentRow({
                 id: ids[index],
                 expenseId: payment.expenseId,
@@ -5009,12 +5021,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 to: payment.to,
                 amount: payment.amount,
                 currency: debt.currency,
-                date: today,
+                date: opts.date ?? today,
               }),
             ),
-          );
+          ]);
           if (!sent) break;
           recorded = true;
+          undo = [];
+          undoing.clear();
           rows.forEach((payment, index) => {
             if (payment.from === self.id || payment.to === self.id) {
               paidThrough.set(ids[index], accountId);
@@ -5034,6 +5048,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           direction:
             debt.from === self.id ? 'paid' : debt.to === self.id ? 'received' : 'between_others',
           via: record ? 'record_payment' : 'group_debt',
+          ...(record ? { edited: !!opts.replacing } : null),
         });
         await settleEvenGroup(groupId, env);
       } catch (error) {

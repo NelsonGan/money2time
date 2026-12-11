@@ -89,6 +89,7 @@ import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
 } from '../components/BreakdownMemberSheet';
+import { type RecordedPayment, RecordPaymentSheet } from '../components/RecordPaymentSheet';
 import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
@@ -104,8 +105,15 @@ import {
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
-import { openShares } from '../lib/groupDebts';
+import { openShares, pairwiseDebts } from '../lib/groupDebts';
+import { undonePaymentRows } from '../lib/groupRows';
 import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
+import {
+  groupPaymentRows,
+  groupPaymentSettlementId,
+  isGroupPaymentRow,
+  offBillRecordings,
+} from '../lib/offBillPayments';
 import { othersBillRows } from '../lib/othersBills';
 import {
   listGroupActivity,
@@ -178,6 +186,8 @@ export function AlbumDetailScreen({
     setGroupEntriesAccount,
     editGroupBills,
     addTransactionsToAlbum,
+    settleGroupDebt,
+    undoGroupRecording,
   } = useApp();
   const { transactions } = useTransactions();
   const themeColors = useThemeColors();
@@ -543,13 +553,79 @@ export function AlbumDetailScreen({
         : [],
     [albumTransactions, group.self, group.share, groupCategories, sharedBills],
   );
+  // Record a payment's recordings with money on no bill have no entry of
+  // anyone's: each is a row of its own, opened to change or delete it.
+  const recordings = useMemo(() => offBillRecordings(sharedSettlements), [sharedSettlements]);
+  const paymentRows = useMemo(() => {
+    if (!group.share || !group.self || recordings.length === 0) return [];
+    const selfId = group.self.id;
+    const names = new Map(
+      albumGroupsRepository
+        .listAllMembers(group.share.ledgerId)
+        .map((member) => [member.id, member.name.trim()]),
+    );
+    return groupPaymentRows(
+      recordings,
+      (memberId) =>
+        memberId === selfId
+          ? I18n.t('albums.activity.you')
+          : names.get(memberId) || I18n.t('transactions.settleUp.someone'),
+      group.share.ledgerId,
+      I18n.t('albums.bill.payment_title'),
+    );
+    // The members and the language: the rows are written out in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [group.share, group.self, group.members, recordings, I18n.locale]);
   const listedTransactions = useMemo(
     () =>
-      othersBills.length > 0
-        ? sortTransactions([...albumTransactions, ...othersBills], 'date_desc')
+      othersBills.length > 0 || paymentRows.length > 0
+        ? sortTransactions([...albumTransactions, ...othersBills, ...paymentRows], 'date_desc')
         : albumTransactions,
-    [albumTransactions, othersBills],
+    [albumTransactions, othersBills, paymentRows],
   );
+  // The recording open in Record a payment's sheet, to change or delete.
+  const [editingPayment, setEditingPayment] = useState<{
+    settlementId: string;
+    payment: RecordedPayment;
+  } | null>(null);
+  const [paymentSheetUsed, setPaymentSheetUsed] = useState(false);
+  const openPayment = useCallback(
+    (rowId: string) => {
+      const settlementId = groupPaymentSettlementId(rowId);
+      const item = recordings.find((recording) => recording.settlementId === settlementId);
+      if (!item || !group.self) return;
+      void triggerHaptic('selection');
+      setPaymentSheetUsed(true);
+      setEditingPayment({
+        settlementId: item.settlementId,
+        payment: { from: item.from, to: item.to, amount: item.amount, currency: item.currency },
+      });
+    },
+    [group.self, recordings],
+  );
+  // Each pair's own debts as they would be without the recording open, which
+  // the sheet's line says the changed one pays.
+  const editingDebts = useMemo(() => {
+    if (!editingPayment) return [];
+    const undone = new Set(
+      undonePaymentRows(editingPayment.settlementId, sharedSettlements).map((write) =>
+        String(write.row.id),
+      ),
+    );
+    return pairwiseDebts(
+      openShares(
+        sharedBills,
+        sharedSettlements.filter((item) => !undone.has(item.id)),
+      ),
+    );
+  }, [editingPayment, sharedBills, sharedSettlements]);
+  const paymentCurrencies = useMemo(() => {
+    const codes = new Set(
+      sharedBills.filter((bill) => !bill.deletedAt).map((bill) => bill.currency),
+    );
+    if (editingPayment) codes.add(editingPayment.payment.currency);
+    return [...codes].sort();
+  }, [editingPayment, sharedBills]);
   const othersBillById = useMemo(
     () => new Map(othersBills.map((row) => [row.id, row])),
     [othersBills],
@@ -739,7 +815,8 @@ export function AlbumDetailScreen({
   }, []);
   // Bills the user is not on are read-only: they step aside while selecting.
   const isSelectableRow = useCallback(
-    (transaction: TransactionWithRelations) => !othersBillById.has(transaction.id),
+    (transaction: TransactionWithRelations) =>
+      !othersBillById.has(transaction.id) && !isGroupPaymentRow(transaction),
     [othersBillById],
   );
   // A selected entry can go while selecting (a sync takes the user off the
@@ -758,19 +835,31 @@ export function AlbumDetailScreen({
         showOthersBill(othersBill.id);
         return;
       }
+      if (isGroupPaymentRow(transaction)) {
+        if (!isSelectionMode && !isFrozen) openPayment(transaction.id);
+        return;
+      }
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
       }
       onOpenTransaction(transaction);
     },
-    [isSelectionMode, onOpenTransaction, othersBillById, showOthersBill, toggleSelection],
+    [
+      isFrozen,
+      isSelectionMode,
+      onOpenTransaction,
+      openPayment,
+      othersBillById,
+      showOthersBill,
+      toggleSelection,
+    ],
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
       // Nothing in an album no longer shared is taken out or changed together,
       // and a bill the user is not on is not theirs to change.
-      if (isFrozen || othersBillById.has(transaction.id)) return;
+      if (isFrozen || othersBillById.has(transaction.id) || isGroupPaymentRow(transaction)) return;
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
@@ -1222,6 +1311,35 @@ export function AlbumDetailScreen({
           transactions={duplicableSelectedTransactions}
           onClose={() => setShowDuplicatePicker(false)}
           onDuplicated={handleDuplicated}
+        />
+      ) : null}
+      {paymentSheetUsed && group.share && group.self ? (
+        <RecordPaymentSheet
+          visible={editingPayment !== null}
+          members={group.members}
+          selfId={group.self.id}
+          debts={editingDebts}
+          currencies={paymentCurrencies}
+          editing={editingPayment?.payment ?? null}
+          onClose={() => setEditingPayment(null)}
+          onConfirm={(payment, accountId) => {
+            const open = editingPayment;
+            const groupId = group.share?.ledgerId;
+            setEditingPayment(null);
+            if (!open || !groupId) return;
+            const date = recordings.find((item) => item.settlementId === open.settlementId)?.date;
+            void settleGroupDebt(groupId, payment, accountId, {
+              record: true,
+              replacing: open.settlementId,
+              date,
+            });
+          }}
+          onDelete={() => {
+            const open = editingPayment;
+            const groupId = group.share?.ledgerId;
+            setEditingPayment(null);
+            if (open && groupId) void undoGroupRecording(groupId, open.settlementId);
+          }}
         />
       ) : null}
     </>

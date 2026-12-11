@@ -3229,9 +3229,8 @@ const vi = {
       record_left: 'Còn {{left}} sau khoản này',
       record_settles: 'Đã xong sau khoản này',
       record_then: 'Sau khoản này: {{after}}',
-      record_list_title: 'Khoản trả ngoài hóa đơn',
-      record_undo: 'Hoàn tác',
-      record_undo_title: 'Hoàn tác khoản trả này?',
+      record_edit_title: 'Sửa khoản trả',
+      record_delete_title: 'Xoá khoản trả này?',
     },
     simplify: {
       row: 'Đơn giản hóa nợ nhóm',
@@ -3255,6 +3254,7 @@ const vi = {
       full: 'Nhóm này đã đầy. Hãy nhờ chủ nhóm nhường chỗ.',
     },
     bill: {
+      payment_title: 'Khoản trả',
       delete_shared: 'Hóa đơn này nằm trong một nhóm. Xóa nó sẽ gỡ khỏi mọi người.',
       delete_shared_paid:
         'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',

@@ -3265,9 +3265,8 @@ const id = {
       record_left: 'Sisa {{left}} setelah ini',
       record_settles: 'Lunas setelah ini',
       record_then: 'Setelah ini: {{after}}',
-      record_list_title: 'Pembayaran di luar tagihan',
-      record_undo: 'Urungkan',
-      record_undo_title: 'Urungkan pembayaran ini?',
+      record_edit_title: 'Ubah pembayaran',
+      record_delete_title: 'Hapus pembayaran ini?',
     },
     simplify: {
       row: 'Sederhanakan utang grup',
@@ -3291,6 +3290,7 @@ const id = {
       full: 'Grup ini sudah penuh. Minta pemiliknya untuk memberi ruang.',
     },
     bill: {
+      payment_title: 'Pembayaran',
       delete_shared: 'Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang.',
       delete_shared_paid:
         'Tagihan ini ada di grup dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',

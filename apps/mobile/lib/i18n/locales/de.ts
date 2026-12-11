@@ -3298,9 +3298,8 @@ const de = {
       record_left: 'Danach noch {{left}} offen',
       record_settles: 'Danach ausgeglichen',
       record_then: 'Danach: {{after}}',
-      record_list_title: 'Zahlungen ohne Rechnung',
-      record_undo: 'Rückgängig',
-      record_undo_title: 'Diese Zahlung rückgängig machen?',
+      record_edit_title: 'Zahlung bearbeiten',
+      record_delete_title: 'Diese Zahlung löschen?',
     },
     simplify: {
       row: 'Gruppenschulden vereinfachen',
@@ -3324,6 +3323,7 @@ const de = {
       full: 'Diese Gruppe ist voll. Bitte den Eigentümer, Platz zu schaffen.',
     },
     bill: {
+      payment_title: 'Zahlung',
       delete_shared:
         'Diese Rechnung ist in einer Gruppe. Wenn du sie löschst, wird sie für alle entfernt.',
       delete_shared_paid:

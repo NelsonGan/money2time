@@ -3232,9 +3232,8 @@ const ja = {
       record_left: 'この後の残り {{left}}',
       record_settles: 'これで精算済み',
       record_then: 'この後：{{after}}',
-      record_list_title: '請求外の支払い',
-      record_undo: '取り消す',
-      record_undo_title: 'この支払いを取り消しますか？',
+      record_edit_title: '支払いを編集',
+      record_delete_title: 'この支払いを削除しますか？',
     },
     simplify: {
       row: 'グループの貸し借りをまとめる',
@@ -3258,6 +3257,7 @@ const ja = {
       full: 'このグループは満員です。オーナーに空きを作ってもらってください。',
     },
     bill: {
+      payment_title: '支払い',
       delete_shared: 'この会計はグループにあります。削除すると全員の分が消えます。',
       delete_shared_paid:
         'この会計はグループにあり、支払いもあります。削除すると全員の分が消えます。支払いは残り、すでに支払われた分は返金が必要になります。',
