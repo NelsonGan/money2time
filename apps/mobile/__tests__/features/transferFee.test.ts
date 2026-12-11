@@ -280,7 +280,13 @@ describe('fee ordering', () => {
 
   it('keeps a dragged transfer and its fee together', () => {
     expect(transferFeeDayOrder(null)).toBeNull();
-    expect(transferFeeDayOrder(1_000)).toBe(999);
+    // A tie key (an epoch time): a millisecond below the transfer's.
+    const key = Date.parse('2026-05-13T10:00:00.000Z');
+    expect(transferFeeDayOrder(key)).toBe(key - 1);
+    // A slot (a time of day): just under it, never a whole millisecond.
+    const slot = 14 * 3_600_000;
+    expect(transferFeeDayOrder(slot)).toBeLessThan(slot);
+    expect(transferFeeDayOrder(slot)).toBeGreaterThan(slot - 1);
   });
 });
 

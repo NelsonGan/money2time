@@ -101,5 +101,6 @@
   "103_split_presets.ts": "2ef43b9f6a572e567865a7f68a719cb26eed1a09f976ad8013065a339333e041",
   "104_tax_claim_receipt.ts": "ae5e939db0e0786e37e784adcf4e6095f7465236314f46f3d33814c829fcc171",
   "105_local_transaction_dates.ts": "4a755d939ee453428043209948e595ac6ce7070812191fcba46e1b8133fdd439",
-  "106_album_exchange_rates.ts": "f9e8f56005a189660f09c4478e68fb49ecb8e239c7c8715f512d097f11d0744c"
+  "106_album_exchange_rates.ts": "f9e8f56005a189660f09c4478e68fb49ecb8e239c7c8715f512d097f11d0744c",
+  "107_show_transaction_time.ts": "61e7e44eb31d62cd371acb8e4aadb8eb196ba6e63928d9abc09c6ae1e21aa397"
 }

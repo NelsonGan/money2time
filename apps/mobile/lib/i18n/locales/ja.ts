@@ -1604,6 +1604,9 @@ const ja = {
     show_transaction_account: '取引に口座を表示',
     show_transaction_account_help:
       '各取引の支払元または入金先の口座を表示します。振替には常に移動元と移動先の口座が表示されます。',
+    show_transaction_time: '取引に時刻を表示',
+    show_transaction_time_help:
+      '各取引の時刻を表示します。日付だけで保存した記録には時刻は表示されません。',
     icon_style_help:
       'クレイはタブ、設定、ボタン全体でやわらかな3Dイラストを使います。フラットにするとシンプルな線のアイコンに戻ります。',
     first_day_of_week: '週の始まり',

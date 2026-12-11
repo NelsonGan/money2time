@@ -46,6 +46,7 @@ const baseSettings: UserSettings = {
   defaultPaybackAccountId: null,
   reimbursementsCountAsExpense: true,
   showTransactionAccount: true,
+  showTransactionTime: false,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   hideNetAssets: false,

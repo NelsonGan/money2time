@@ -1544,6 +1544,8 @@ const zhHant = {
     home_summary_right: '首頁右側卡片',
     show_transaction_account: '在交易中顯示帳戶',
     show_transaction_account_help: '顯示每筆交易的付款或入帳帳戶。轉帳一律顯示轉出和轉入的帳戶。',
+    show_transaction_time: '在交易中顯示時間',
+    show_transaction_time_help: '顯示每筆交易發生的時間。只儲存日期的記錄不會顯示時間。',
     first_day_of_week: '每週首日',
     first_day_sunday: '星期日',
     first_day_monday: '星期一',

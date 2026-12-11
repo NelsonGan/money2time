@@ -319,6 +319,11 @@ export const settingsTable = sqliteTable('settings', {
   showTransactionAccount: integer('show_transaction_account', { mode: 'boolean' })
     .notNull()
     .default(true),
+  // Migration 106: whether transaction rows show the time they happened (rows
+  // that have one). Off by default.
+  showTransactionTime: integer('show_transaction_time', { mode: 'boolean' })
+    .notNull()
+    .default(false),
   // Whether account pickers show each account's balance. On by default.
   showAccountPickerBalances: integer('show_account_picker_balances', { mode: 'boolean' })
     .notNull()

@@ -5,8 +5,11 @@ import {
   compareTransactionsByDateAsc,
   compareTransactionsByDateDesc,
   insertTransactionsByDateDesc,
+  isDaySlot,
+  isTieKey,
   mergeTransactionsByDateDesc,
   sortTransactions,
+  TIE_KEY_MIN,
 } from '~/utils/transactionSorting';
 
 function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRelations {
@@ -213,6 +216,71 @@ describe('sortTransactions', () => {
         'timed',
         'dragged',
       ]);
+    });
+
+    it('places a row with a slot at that slot, keeping its own time', () => {
+      const evening = makeTx({ id: 'evening', date: '2026-05-13T20:00:00.000' });
+      const morning = makeTx({ id: 'morning', date: '2026-05-13T08:00:00.000' });
+      // 23:00, shown at 14:00: between the two, yet its date says 23:00.
+      const late = makeTx({
+        id: 'late',
+        date: '2026-05-13T23:00:00.000',
+        dayOrder: 14 * 3_600_000,
+      });
+      expect(sortTransactions([late, evening, morning], 'date_desc').map((t) => t.id)).toEqual([
+        'evening',
+        'late',
+        'morning',
+      ]);
+      expect(sortTransactions([late, evening, morning], 'date_asc').map((t) => t.id)).toEqual([
+        'morning',
+        'late',
+        'evening',
+      ]);
+      expect(late.date).toBe('2026-05-13T23:00:00.000');
+    });
+
+    it('puts a row with a negative slot below the rows with no time', () => {
+      const plain = makeTx({ id: 'plain', date: '2026-05-13' });
+      const timed = makeTx({ id: 'timed', date: '2026-05-13T21:00:00.000', dayOrder: -1 });
+      expect(sortTransactions([timed, plain], 'date_desc').map((t) => t.id)).toEqual([
+        'plain',
+        'timed',
+      ]);
+    });
+
+    it('keeps a slot to its own day', () => {
+      const yesterday = makeTx({ id: 'yesterday', date: '2026-05-12T09:00:00.000', dayOrder: 1e8 });
+      const today = makeTx({ id: 'today', date: '2026-05-13' });
+      expect(sortTransactions([yesterday, today], 'date_desc').map((t) => t.id)).toEqual([
+        'today',
+        'yesterday',
+      ]);
+    });
+
+    it('reads a dayOrder from TIE_KEY_MIN up as a tie key and below it as a slot', () => {
+      expect(isTieKey(TIE_KEY_MIN)).toBe(true);
+      expect(isDaySlot(TIE_KEY_MIN)).toBe(false);
+      expect(isDaySlot(TIE_KEY_MIN - 1)).toBe(true);
+      expect(isDaySlot(-5)).toBe(true);
+      expect(isDaySlot(null)).toBe(false);
+      expect(isTieKey(null)).toBe(false);
+      expect(isDaySlot(Number.NaN)).toBe(false);
+      expect(isTieKey(Number.NaN)).toBe(false);
+    });
+
+    it('orders by the slot, then the tie key, then creation, then id', () => {
+      const base = { date: '2026-05-13T10:00:00.000', createdAt: '2026-05-13T10:00:00.000Z' };
+      const slotted = makeTx({ ...base, id: 'slotted', dayOrder: 10 * 3_600_000 });
+      const keyed = makeTx({ ...base, id: 'keyed', dayOrder: Date.parse('2026-05-12T00:00:00Z') });
+      const plainB = makeTx({ ...base, id: 'b' });
+      const plainA = makeTx({ ...base, id: 'a' });
+      // The slot equals their time, so all four share a position; the key
+      // (older than their creation) puts `keyed` last, and the rest tie down
+      // to their ids.
+      expect(
+        sortTransactions([keyed, plainA, slotted, plainB], 'date_desc').map((t) => t.id),
+      ).toEqual(['slotted', 'b', 'a', 'keyed']);
     });
 
     it('orders a date-only row by time, as local midnight, in every timezone', () => {

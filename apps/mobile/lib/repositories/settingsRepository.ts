@@ -176,6 +176,7 @@ class SettingsRepository {
         | 'defaultPaybackAccountId'
         | 'reimbursementsCountAsExpense'
         | 'showTransactionAccount'
+        | 'showTransactionTime'
         | 'showAccountPickerBalances'
         | 'hideAccountBalances'
         | 'hideNetAssets'
@@ -477,6 +478,7 @@ class SettingsRepository {
         defaultPaybackAccountId: null,
         reimbursementsCountAsExpense: true,
         showTransactionAccount: true,
+        showTransactionTime: false,
         showAccountPickerBalances: true,
         hideAccountBalances: false,
         hideNetAssets: false,

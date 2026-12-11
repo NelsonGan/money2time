@@ -48,6 +48,7 @@ import {
   formatCurrency,
   formatHours,
   formatRelativeDate,
+  formatTransactionTime,
 } from '~/utils/formatters';
 
 type TransactionDisplaySettings = Pick<
@@ -357,7 +358,16 @@ const TransactionItemBody = memo(
     } = describeTransaction(transaction);
     const isTimeMode = settings.displayMode === 'time';
 
-    const dateLabel = showDateInSubtitle ? formatRelativeDate(transaction.date) : null;
+    // The clock time it happened, when it has one and the user asked to see
+    // it (Display settings); after the day where the row names its day.
+    const timeLabel = appSettings.showTransactionTime
+      ? formatTransactionTime(transaction.date)
+      : null;
+    const dateLabel = showDateInSubtitle
+      ? timeLabel
+        ? `${formatRelativeDate(transaction.date)} · ${timeLabel}`
+        : formatRelativeDate(transaction.date)
+      : null;
     // A payback row stays in one account, so it names that one account, and
     // says it was paid back rather than moved.
     const paybackRow = isTransfer && isPaybackRow(transaction);
@@ -434,7 +444,7 @@ const TransactionItemBody = memo(
             ? categoryInline
             : null;
     // Where it happened is not on the row: the entry and the map say it.
-    const subtitlePrimary = person
+    const subtitleWithoutTime = person
       ? joinSubtitleParts(subtitleBase, shortName(person.name))
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
@@ -442,6 +452,10 @@ const TransactionItemBody = memo(
           ? dateLabel
           : null
         : subtitleBase;
+    // A row under its day's header leads with the time alone.
+    const subtitlePrimary = showDateInSubtitle
+      ? subtitleWithoutTime
+      : joinSubtitleParts(timeLabel, subtitleWithoutTime) || null;
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);

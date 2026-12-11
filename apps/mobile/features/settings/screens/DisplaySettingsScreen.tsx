@@ -205,6 +205,13 @@ export function DisplaySettingsScreen({
     updateSettings({ showTransactionAccount: next });
   };
 
+  const handleShowTransactionTimeChange = (value: string) => {
+    const next = value === 'show';
+    if (next === settings.showTransactionTime) return;
+    void triggerHaptic('selection');
+    updateSettings({ showTransactionTime: next });
+  };
+
   const weekStartsOnOptions = useMemo(
     () => [
       { value: '1', label: I18n.t('settings.first_day_monday') },
@@ -418,6 +425,13 @@ export function DisplaySettingsScreen({
                 options={visibilityOptions}
                 onChange={handleShowTransactionAccountChange}
                 infoTooltip={I18n.t('settings.show_transaction_account_help')}
+              />
+              <SelectField
+                label={I18n.t('settings.show_transaction_time')}
+                value={settings.showTransactionTime ? 'show' : 'hide'}
+                options={visibilityOptions}
+                onChange={handleShowTransactionTimeChange}
+                infoTooltip={I18n.t('settings.show_transaction_time_help')}
               />
             </CardContent>
           </Card>

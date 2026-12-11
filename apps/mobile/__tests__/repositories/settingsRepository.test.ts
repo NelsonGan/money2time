@@ -46,6 +46,7 @@ const VALID_ROW = {
   defaultPaybackAccountId: null,
   reimbursementsCountAsExpense: true,
   showTransactionAccount: true,
+  showTransactionTime: false,
   showAccountPickerBalances: true,
   hideAccountBalances: false,
   highlightRecurringTransactions: false,

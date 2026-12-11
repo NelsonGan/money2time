@@ -18,6 +18,7 @@
 import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import type { Account, Category, Transaction } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { isDaySlot } from '~/utils/transactionSorting';
 
 /** Which of the transfer's two accounts paid the fee. */
 export type TransferFeeSide = 'from' | 'to';
@@ -221,17 +222,26 @@ export function planTransferFeeWrite(input: {
 }
 
 /**
- * The fee's place among the day's rows: right under its transfer. Rows of a
- * day sort newest first by their order key (`dayOrder`, else `createdAt`), so
- * the fee takes the transfer's key less a millisecond.
+ * The fee's place among the day's rows: right under its transfer. It shares
+ * the transfer's date, and rows at the same time sort newest first by their
+ * key (a tie key `dayOrder`, else `createdAt`), so the fee takes the
+ * transfer's key less a millisecond. See `utils/transactionSorting.ts`.
  */
 export function transferFeeCreatedAt(transferCreatedAt: string): string {
   const time = Date.parse(transferCreatedAt);
   return Number.isFinite(time) ? new Date(time - 1).toISOString() : transferCreatedAt;
 }
 
+const FEE_SLOT_STEP = 1 / 1024;
+
+/**
+ * A dragged transfer's fee: a tie key a millisecond below the transfer's, or a
+ * slot a sliver below its slot (slots are times of day, so a whole millisecond
+ * could pass a row placed just under the transfer).
+ */
 export function transferFeeDayOrder(transferDayOrder: number | null): number | null {
-  return transferDayOrder == null ? null : transferDayOrder - 1;
+  if (transferDayOrder == null) return null;
+  return isDaySlot(transferDayOrder) ? transferDayOrder - FEE_SLOT_STEP : transferDayOrder - 1;
 }
 
 /** A transfer's fee as the lists and the editor read it. */

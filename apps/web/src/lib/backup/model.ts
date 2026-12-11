@@ -25,6 +25,7 @@ import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
+import { compareNewestFirst } from "./order.ts";
 import { paidWithoutTransfer, paybackNote } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
@@ -85,6 +86,9 @@ export type Tx = {
   hasTime: boolean;
   /** The row's `updated_at`: an edit names it, so the phone can tell the row has not changed since. */
   updatedAt: string | null;
+  /** The row's `created_at` and `day_order`, which order it among its day's rows as the app does (`order.ts`). */
+  createdAt?: string | null;
+  dayOrder?: number | null;
   /** The row as stored, for the editor: the longer note, flags and a transfer's received amount. */
   details: string;
   reimbursable: boolean;
@@ -616,6 +620,8 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       hour: hasTime ? date.getHours() : null,
       hasTime,
       updatedAt: row.updated_at ?? null,
+      createdAt: row.created_at ?? null,
+      dayOrder: typeof row.day_order === "number" ? row.day_order : null,
       amountLocked: !!row.reimbursement_of_id,
       details: String(row.details ?? "").trim(),
       reimbursable: row.reimbursable === 1,
@@ -632,7 +638,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       ...(people.length ? { person: personKeyOf(row.member_id, people) } : null),
     });
   }
-  txs.sort((a, b) => b.date.getTime() - a.date.getTime());
+  txs.sort(compareNewestFirst);
   const txById = new Map(txs.map((tx) => [tx.id, tx]));
 
   // Colour top-level categories by lifetime size, per type, so the biggest

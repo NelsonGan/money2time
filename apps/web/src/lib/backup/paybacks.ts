@@ -4,8 +4,11 @@
  * share points at (`paid_transaction_id`); one into the bill's own account, or
  * on a bill with no account, writes nothing but the paid share, and the
  * transaction lists show it as a row of its own (`Model.paybackRows`), as the
- * app's `buildPaybackRows` does. No imports, so the tests can load it.
+ * app's `buildPaybackRows` does. It imports only `order.ts`, which imports
+ * nothing, so the tests can load it.
  */
+
+import { compareNewestFirst, type Orderable } from "./order.ts";
 
 /** A paid share that wrote no transfer, so the lists show it as a payback row. */
 export function paidWithoutTransfer<T extends {
@@ -35,7 +38,7 @@ export function paybackNote(personName: string | null | undefined, billNote: str
  * (stored rows first on the same moment); the same list back when there are
  * none.
  */
-export function withPaybackRows<T extends { date: Date }>(txs: T[], paybackRows: T[]): T[] {
+export function withPaybackRows<T extends Orderable>(txs: T[], paybackRows: T[]): T[] {
   if (paybackRows.length === 0) return txs;
-  return [...txs, ...paybackRows].sort((a, b) => b.date.getTime() - a.date.getTime());
+  return [...txs, ...paybackRows].sort(compareNewestFirst);
 }

@@ -1600,6 +1600,9 @@ const vi = {
     show_transaction_account: 'Hiển thị tài khoản trên giao dịch',
     show_transaction_account_help:
       'Hiển thị tài khoản chi hoặc nhận của mỗi giao dịch. Chuyển khoản luôn hiển thị các tài khoản liên quan.',
+    show_transaction_time: 'Hiển thị giờ trên giao dịch',
+    show_transaction_time_help:
+      'Hiển thị giờ diễn ra mỗi giao dịch. Mục chỉ lưu theo ngày sẽ không hiển thị giờ.',
     icon_style_help:
       'Đất sét dùng các hình minh họa 3D mềm mại trên tab, cài đặt và nút bấm. Phẳng chuyển về các biểu tượng nét đơn giản.',
     first_day_of_week: 'Ngày đầu tuần',

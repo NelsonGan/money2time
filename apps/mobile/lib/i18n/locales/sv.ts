@@ -1615,6 +1615,9 @@ const sv = {
     show_transaction_account: 'Visa konto på transaktioner',
     show_transaction_account_help:
       'Visar kontot varje transaktion betalades från eller in på. Överföringar visar alltid kontona de gick mellan.',
+    show_transaction_time: 'Visa tid på transaktioner',
+    show_transaction_time_help:
+      'Visar vilken tid varje transaktion skedde. Poster sparade med bara en dag visar ingen tid.',
     icon_style_help:
       'Lera använder de mjuka 3D-illustrationerna i flikar, inställningar och knappar. Platt växlar tillbaka till de enkla linjeikonerna.',
     first_day_of_week: 'Veckans första dag',

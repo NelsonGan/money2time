@@ -1366,6 +1366,7 @@ export function toSettings(row: SettingsRow): UserSettings {
     defaultPaybackAccountId: row.defaultPaybackAccountId ?? null,
     reimbursementsCountAsExpense: row.reimbursementsCountAsExpense ?? true,
     showTransactionAccount: row.showTransactionAccount ?? true,
+    showTransactionTime: row.showTransactionTime ?? false,
     showAccountPickerBalances: row.showAccountPickerBalances ?? true,
     hideAccountBalances: row.hideAccountBalances ?? false,
     hideNetAssets: row.hideNetAssets ?? false,
