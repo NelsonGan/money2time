@@ -2504,7 +2504,9 @@ export function TransactionEditorScreen({
     // moves it within its day.
     const pickedDay = storedDateFromDateInput(date);
     const txDate =
-      pickedDay && timeOffered && pickedTime !== null
+      // The time it already had, opened and left as it was, is no pick: the
+      // date keeps its own seconds (and a dragged row its place).
+      pickedDay && timeOffered && pickedTime !== null && pickedTime !== unpickedTime
         ? storedDateAtMinutes(pickedDay, pickedTime)
         : (pickedDay ?? storedDateNow());
 

@@ -5,6 +5,7 @@ import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react"
 
 import { shiftMonthKey } from "@/lib/backup/dates";
 import type { Model, Trip, Tx } from "@/lib/backup/model";
+import { compareNewestFirst } from "@/lib/backup/order";
 import type { AlbumRow } from "@/lib/backup/types";
 import { MAX_EDIT_ROWS } from "@/lib/cloud/edits";
 
@@ -282,7 +283,7 @@ function AlbumTransactionsPicker({
     const newest = initial.map((id) => model.txById.get(id)).filter((tx): tx is Tx => !!tx).sort((a, b) => b.date.getTime() - a.date.getTime())[0];
     return newest?.month ?? model.currentMonth;
   });
-  const rows = useMemo(() => expenses.filter((tx) => tx.month === month).sort((a, b) => b.date.getTime() - a.date.getTime()), [expenses, month]);
+  const rows = useMemo(() => expenses.filter((tx) => tx.month === month).sort(compareNewestFirst), [expenses, month]);
   const toggle = (id: string) =>
     setPicked((current) =>
       current.includes(id) ? (locked?.has(id) ? current : current.filter((x) => x !== id)) : canTick(id) ? [...current, id] : current,
