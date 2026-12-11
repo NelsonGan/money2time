@@ -21,7 +21,11 @@ function hourLabels(locale: string): string[] {
 interface TimeOfDayWheelsProps {
   /** Minutes after midnight. */
   value: number;
-  onChange: (minutes: number) => void;
+  /**
+   * Called with how to change the latest value: both wheels can settle
+   * before a render, and each only changes its own half.
+   */
+  onChange: (update: (minutes: number) => number) => void;
 }
 
 /** An hour wheel and a minute wheel for a clock time. */
@@ -38,14 +42,14 @@ export function TimeOfDayWheels({ value, onChange }: TimeOfDayWheelsProps) {
         <WheelPicker
           items={hours}
           selectedIndex={hour}
-          onChange={(index) => onChange(index * 60 + minute)}
+          onChange={(index) => onChange((current) => index * 60 + (current % 60))}
         />
       </View>
       <View className="flex-1">
         <WheelPicker
           items={minutes}
           selectedIndex={minute}
-          onChange={(index) => onChange(hour * 60 + index)}
+          onChange={(index) => onChange((current) => Math.floor(current / 60) * 60 + index)}
         />
       </View>
     </View>

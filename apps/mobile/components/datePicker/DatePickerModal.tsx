@@ -134,7 +134,10 @@ export function DatePickerModal({
         {visible && editingTime ? (
           <View className="flex-1 px-5 pb-2">
             <View className="flex-1 justify-center">
-              <TimeOfDayWheels value={draftTime} onChange={setDraftTime} />
+              <TimeOfDayWheels
+                value={draftTime}
+                onChange={(update) => setDraftTime((current) => update(current ?? 0))}
+              />
             </View>
             <View className="flex-row gap-3">
               {canClearTime ? (

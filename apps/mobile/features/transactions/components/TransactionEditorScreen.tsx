@@ -885,8 +885,7 @@ export function TransactionEditorScreen({
   // date as it was: an edit keeps its own time, a new entry today gets the
   // time it is saved at, and a new entry on another day has none.
   const [pickedTime, setPickedTime] = useState<number | null>(null);
-  // A recurring rule's date is the day it starts on: it has no time.
-  const timeOffered = settings.showTransactionTime && !recurringOptions;
+  // The time the entry is saved at when none is picked.
   const nowForTime = new Date();
   const unpickedTime =
     mode === 'edit'
@@ -894,12 +893,6 @@ export function TransactionEditorScreen({
       : date === toDateInput(nowForTime)
         ? nowForTime.getHours() * 60 + nowForTime.getMinutes()
         : null;
-  const shownTime = timeOffered ? (pickedTime ?? unpickedTime) : null;
-  const shownTimeLabel =
-    shownTime === null ? undefined : formatTimeOfDay(Math.floor(shownTime / 60), shownTime % 60);
-  const dateRowLabel = shownTimeLabel
-    ? `${formatDateDisplay(date, activeLocale)}, ${shownTimeLabel}`
-    : formatDateDisplay(date, activeLocale);
   const [accountId, setAccountId] = useState<string | null>(initialSingleAccountId);
   // Currency the amount is entered in. Defaults to the account currency but can
   // be switched on the numpad (e.g. spending EUR from an MYR account).
@@ -1978,6 +1971,21 @@ export function TransactionEditorScreen({
     !!instalmentOptions && type === 'expense' && !recurringOptions && !onSubmitConfirmed;
   const instalmentActive = instalmentsOffered && instalmentChoice !== null;
   const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
+  // Where the entry keeps a clock time, offered while rows show one. Not a
+  // recurring rule's start, an instalment plan's payments or a group's bill
+  // split with friends: those are stored as days (a group's for everyone in
+  // it, in any time zone).
+  const timeOffered =
+    settings.showTransactionTime &&
+    !recurringOptions &&
+    !instalmentActive &&
+    !(groupBill && hasFriendSplits);
+  const shownTime = timeOffered ? (pickedTime ?? unpickedTime) : null;
+  const shownTimeLabel =
+    shownTime === null ? undefined : formatTimeOfDay(Math.floor(shownTime / 60), shownTime % 60);
+  const dateRowLabel = shownTimeLabel
+    ? `${formatDateDisplay(date, activeLocale)}, ${shownTimeLabel}`
+    : formatDateDisplay(date, activeLocale);
   // A friend paid this bill (the Split Bill page's Paid by). The amount here is
   // still the whole bill; the expense saved is the user's own share, on no
   // account until they pay that friend back (lib/splitPayer.ts).
@@ -2496,7 +2504,7 @@ export function TransactionEditorScreen({
     // moves it within its day.
     const pickedDay = storedDateFromDateInput(date);
     const txDate =
-      pickedDay && timeOffered && pickedTime !== null && !instalmentActive
+      pickedDay && timeOffered && pickedTime !== null
         ? storedDateAtMinutes(pickedDay, pickedTime)
         : (pickedDay ?? storedDateNow());
 

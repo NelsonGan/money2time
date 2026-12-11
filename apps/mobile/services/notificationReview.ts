@@ -21,6 +21,7 @@ import type {
   PaymentAlertPrefs,
   QuickEntryPrefs,
 } from '~/types';
+import { dateKeepingTimeOfDay } from '~/utils/formatters';
 import type { NotificationAmount } from '~/utils/notificationAmounts';
 import { isValidNotificationAmount } from '~/utils/notificationAmounts';
 
@@ -195,7 +196,11 @@ export function resolveNotificationReviews(
           type: action,
           amount: amount.amount,
           currency: amount.currency,
-          date: edited?.date ?? entry.capturedAt,
+          // The editor sends the day (and a time only when one was picked):
+          // the alert's own time stays on it, as it does with no edit.
+          date: edited?.date
+            ? dateKeepingTimeOfDay(edited.date, entry.capturedAt)
+            : entry.capturedAt,
           accountId: account.id,
           categoryId,
           note: edited ? edited.note : notificationNote(entry),
