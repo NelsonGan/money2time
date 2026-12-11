@@ -1,11 +1,9 @@
-import { Image } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import { Crop, Download, ImageOff, Share2, Trash2, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, View } from 'react-native';
 
 import { Text } from '~/components/ui';
-import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { ThemeModal } from '~/components/ui/theme-modal';
 import { useStableSafeAreaInsets } from '~/hooks/useStableSafeAreaInsets';
 import { I18n } from '~/lib/i18n';
@@ -16,6 +14,7 @@ import { isPdfReceipt } from '~/services/userAssets';
 
 import { ReceiptCropEditor } from './ReceiptCropEditor';
 import { ReceiptPdfView } from './ReceiptPdfView';
+import { ZoomableReceiptImage } from './ZoomableReceiptImage';
 
 interface ReceiptViewerModalProps {
   visible: boolean;
@@ -30,18 +29,12 @@ interface ReceiptViewerModalProps {
   onRemove: () => void;
 }
 
-const styles = StyleSheet.create({
-  viewerImage: {
-    flex: 1,
-    width: '100%',
-  },
-});
-
 /**
  * Full-screen receipt preview. A transparent modal with an opaque black backdrop
  * (an opaque `transparent={false}` modal over the editor's own transparentModal
  * corrupts its safe area on dismiss). Opened from the editor's action-row receipt
- * button once an image is attached.
+ * button once an image is attached. A photo can be pinched or double-tapped to
+ * zoom; an iOS PDF zooms in its own web view.
  */
 export function ReceiptViewerModal({
   visible,
@@ -195,11 +188,10 @@ export function ReceiptViewerModal({
                 // Keyed, so a replaced PDF loads afresh after one that failed.
                 <ReceiptPdfView key={effectiveFileUri} fileUri={effectiveFileUri} />
               ) : effectiveFileUri ? (
-                <Image
-                  {...REPLAY_PRIVATE}
-                  source={{ uri: effectiveFileUri }}
-                  style={styles.viewerImage}
-                  contentFit="contain"
+                // Keyed, so a replaced or cropped receipt opens at 1x.
+                <ZoomableReceiptImage
+                  key={effectiveFileUri}
+                  fileUri={effectiveFileUri}
                   onError={() => setBrokenUri(effectiveFileUri)}
                 />
               ) : (
