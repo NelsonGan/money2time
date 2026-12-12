@@ -2782,6 +2782,22 @@ const it = {
       label: 'Scadenza carta',
       description: 'Un promemoria il giorno prima della scadenza di una carta di credito.',
     },
+    group_activity: {
+      label: 'Gruppi',
+      description: 'Quando qualcuno aggiunge una spesa o un pagamento che ti riguarda.',
+      channel_name: 'Gruppi',
+      push: {
+        bill_added: '{{actor}} ha aggiunto «{{title}}» · la tua parte {{money}}',
+        bill_added_untitled: '{{actor}} ha aggiunto una spesa · la tua parte {{money}}',
+        bill_you_paid: '{{actor}} dice che hai pagato {{money}} per «{{title}}»',
+        bill_you_paid_untitled: '{{actor}} dice che hai pagato una spesa di {{money}}',
+        paid_you: '{{actor}} ti ha pagato {{money}}',
+        says_paid_you: '{{actor}} dice che {{from}} ti ha pagato {{money}}',
+        got_your_payment: '{{actor}} ha ricevuto il tuo pagamento di {{money}}',
+        says_you_paid: '{{actor}} dice che hai pagato {{money}} a {{to}}',
+        more: '+{{count}} altri',
+      },
+    },
     weekly_review: {
       title: 'Riepilogo settimanale',
       label: 'Revisione settimanale',

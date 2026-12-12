@@ -18,6 +18,7 @@ import {
   billDueReminderId,
   type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
+  EAS_PROJECT_ID,
   isTransientNotificationServiceError,
   LEGACY_WEEKLY_SUMMARY_ID,
   LIVE_EARNINGS_START_IDS,
@@ -25,6 +26,8 @@ import {
   liveEarningsStartUrl,
   MONTHLY_REVIEW_ID,
   monthlyReminderDay,
+  onPushTokenChange,
+  PUSH_TOPICS,
   reviewNotificationUrl,
   TRIAL_REMINDER_ID,
   WEEKLY_REVIEW_ID,
@@ -84,7 +87,46 @@ export function initNotificationHandler(): void {
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
     });
+    void ensurePushChannels().catch(() => undefined);
   }
+}
+
+// Push notifications (sent by the notifications Worker through Expo)
+
+/**
+ * Makes the Android channel each kind of push comes in on (PUSH_TOPICS; a
+ * no-op elsewhere), named in the app's language.
+ */
+export async function ensurePushChannels(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Promise.all(
+    PUSH_TOPICS.map((topic) =>
+      Notifications.setNotificationChannelAsync(topic.id, {
+        name: I18n.t(topic.channelNameKey),
+        importance:
+          topic.importance === 'high'
+            ? // eslint-disable-next-line import/namespace -- see initNotificationHandler
+              Notifications.AndroidImportance.HIGH
+            : // eslint-disable-next-line import/namespace -- see initNotificationHandler
+              Notifications.AndroidImportance.DEFAULT,
+      }),
+    ),
+  );
+}
+
+/** This install's Expo push token, or null when the build cannot get one. */
+export async function getExpoPushToken(): Promise<string | null> {
+  const { data } = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID });
+  return typeof data === 'string' && data ? data : null;
+}
+
+/** Calls `onChange` when the OS gives the app a different push token. */
+export function subscribePushTokenChanges(onChange: () => void): () => void {
+  const changed = onPushTokenChange(onChange);
+  const subscription = Notifications.addPushTokenListener(({ data }) =>
+    changed(typeof data === 'string' ? data : JSON.stringify(data)),
+  );
+  return () => subscription.remove();
 }
 
 // Notification taps

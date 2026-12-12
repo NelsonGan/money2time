@@ -24,9 +24,9 @@ and the runbooks for Workers, App Studio and the test harnesses.
 
 | Coverage                                               | Definitions | Meaning                                                                                                 |
 | ------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------- |
-| All custom events                                      | 190         | Every event in the custom-event tables goes to GA4.                                                     |
+| All custom events                                      | 191         | Every event in the custom-event tables goes to GA4.                                                     |
 | PostHog + GA4 custom events                            | 74          | Install, activation, daily engagement, adoption milestones, the Pro funnel and low-volume moments.      |
-| GA4-only custom events                                 | 116         | Frequent per-use telemetry and data maintenance; PostHog sees these uses only through `Feature Used`.   |
+| GA4-only custom events                                 | 117         | Frequent per-use telemetry and data maintenance; PostHog sees these uses only through `Feature Used`.   |
 | Feature first-use definitions                          | 23          | One adoption event per qualifying feature on eligible installs.                                         |
 | Transaction milestone thresholds                       | 6           | One event at each documented logged-transaction count.                                                  |
 | Maximum adoption/milestone events per eligible install | 29          | Feature first uses plus transaction milestones, with working persistent storage; not a total event cap. |
@@ -270,6 +270,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `ALBUM_PAYMENT_RECORDED`        | `Album Payment Recorded`        | `m2t_album_payment_recorded`        | No      | A payment is recorded on a shared album's bill (Mark paid, a part payment, paying a member back, or each bill of a Settle up), or a debt is settled from the album's Balances, the user's own or between two others, or Record a payment on the Balances tab saves any amount between any two members (also when one is changed from its row in the Transactions tab); each payment recorded.                                                             | `direction` (`paid`, `received`, `between_others`), `via` (`bill`, `group_debt` or `record_payment`), `edited` (Record a payment only: true when it changed an earlier one)                                                                                                                                                                      | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_SIMPLIFY_DEBTS_SET`      | `Album Simplify Debts Set`      | `m2t_album_simplify_debts_set`      | No      | Simplify group debts is turned on or off on a shared album's People page, or off with a group made on New Group (it starts on); each change.                                                                                                                                                                                                                                                                                                              | `on`                                                                                                                                                                                                                                                                                                                                             | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_EXCHANGE_RATE_SET`       | `Album Exchange Rate Set`       | `m2t_album_exchange_rate_set`       | No      | A rate is set for one of a shared album's currencies, or put back on the app's, in Edit album › Exchange rates; each change.                                                                                                                                                                                                                                                                                                                              | `currency`, `custom`                                                                                                                                                                                                                                                                                                                             | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
+| `GROUP_NOTIFICATION_OPENED`     | `Group Notification Opened`     | `m2t_group_notification_opened`     | No      | A group's push notification (someone else added a bill or payment with the user) is tapped and opens the app; each tap.                                                                                                                                                                                                                                                                                                                                   | `known` (the group is on this phone: its page opens; otherwise the Groups tab)                                                                                                                                                                                                                                                                   | [services/deepLinks.ts](apps/mobile/services/deepLinks.ts)                                                                                                                                                                                                 |
 | `ALBUM_CATEGORY_CHANGED`        | `Album Category Changed`        | `m2t_album_category_changed`        | No      | A Pro user changes a shared album's categories for everyone in it (Album categories page or its editor); each change: one category added, renamed or given another icon, removed, or the list reordered.                                                                                                                                                                                                                                                  | `action` (`added`, `edited`, `removed`, `reordered`), `is_default` (the one category changed is one of the defaults, Experiences included)                                                                                                                                                                                                       | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_CURRENCIES_ADDED`        | `Album Currencies Added`        | `m2t_album_currencies_added`        | No      | Currencies a shared album's bills or payments use are added to the user's sub-currencies on their phone (after a sync or a change in the album), with no Pro limit; once per batch added.                                                                                                                                                                                                                                                                 | `count`                                                                                                                                                                                                                                                                                                                                          | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
 | `ALBUM_PAYMENT_UNDONE`          | `Album Payment Undone`          | `m2t_album_payment_undone`          | No      | Someone in a shared album undoes a payment on one of its bills (including its whole simplified batch), or deletes a Record a payment from its row in the Transactions tab; each undo made.                                                                                                                                                                                                                                                                | None                                                                                                                                                                                                                                                                                                                                             | [context/AppContext.tsx](apps/mobile/context/AppContext.tsx)                                                                                                                                                                                               |
@@ -1317,6 +1318,102 @@ Made for this feature on 2026-10-28, all new (nothing existing is shared):
 Teardown order: delete the Worker first (nothing can make new databases), then
 the Turso databases listed in D1 (`SELECT db_name FROM sync_databases` and
 `SELECT db_name FROM shared_ledgers`), then D1 and R2.
+
+### Notifications Worker
+
+Sends the app's push notifications: news for someone who is not looking at the
+app. `apps/cloudflare/workers/notifications`
+(`money2time-workers-notifications`). It has no public route: other Workers on
+the account reach its RPC entrypoint, `Notifications`, through a service
+binding (today the cloud-sync Worker's `NOTIFICATIONS`), typed with the
+Worker's `src/contract.ts` so a caller that falls out of step fails its
+typecheck. It keeps one row per phone, an Expo push token for the Cloud Sync
+account the phone is signed in to, with the app's language and the kinds of
+notification the phone takes (`topics`). A sender names an account, a topic
+and what to say as the app's own string keys and values (`{key:
+'notifications.group_activity.push.paid_you', values: {actor, money}}`), never
+the words, so every phone gets the notification in its own language. The strings and
+currency symbols are a copy of the app's (`src/messages.generated.ts`, written
+by `pnpm run sync:push-messages` in `apps/mobile`; a Jest test fails while
+they differ). It sends through Expo's push service, which holds the APNs key
+and the FCM credentials, keeps Expo's tickets, and a cron every 15 minutes
+reads their receipts and drops tokens that no longer reach a phone (a token
+the app replaced goes this way). A phone the app has not confirmed for 60
+days is dropped too. A request Expo refuses for mixing Expo projects (a token
+from another app) is sent again a project at a time, so one odd token never
+stops the others' notifications.
+
+A new kind of notification:
+
+1. A topic in `src/topics.ts` (also the Android channel's id).
+2. An entry in the app's `PUSH_TOPICS` (`services/notifications.shared.ts`):
+   its Settings › Notifications setting and its channel's name. The phone
+   registers the topics whose setting is on; a Jest test checks each is a
+   topic the Worker sends.
+3. Its words in the app's locales and their keys in `PUSH_KEYS`
+   (`scripts/sync-push-messages.mjs`), then `pnpm run sync:push-messages`.
+4. A `send` from the Worker that knows the news, with `data.url` the deep
+   link a tap opens (the app opens any `money2time://` link it is given).
+   The sender keeps its own record of what it sent, if a retry could send
+   it twice (cloud-sync's `album_push_events`).
+
+#### Group notifications
+
+When someone adds a bill to a group (a shared album) or records a payment,
+the others on it get a push under the group's name, one line each with only
+the reader's own figure (`notifications.group_activity.push`): "Ann added
+Dinner · your share RM30.00", "Ann says you paid RM90.00 for Hotel", "Ben
+paid you RM45.00", "Ben got your RM45.00 payment", and "Ann says Ben paid you
+RM45.00" when someone else recorded it; past four entries, "+3 more". Tapping it opens the group
+(`money2time://group/<albumId>`, switching to the main ledger first). The
+writer is never told, nor anyone outside the share, and the app's close-even
+payments send nothing.
+
+The group's rows reach its Turso database from the phones, so the Worker
+learns of a change from the phone that made it: after its push, the phone's
+notify (`POST /v1/sync/notify`) names its own new log entries (`events`, ids
+of `album_activity` rows by its account, `albumPushEvents.ts`). The website's
+writes are announced by the Worker itself. cloud-sync (`src/albumPush.ts`)
+reads those entries, the members and the bills from the group's database in
+one round trip and believes nothing else the phone says: an entry counts only
+when its writer is the account asking, it is a new bill (still there) or a
+payment, and it is less than two days old; it reaches only accounts in the
+share (owner and members in D1). Each entry is claimed in D1
+(`album_push_events`) before the send, so a retry or the writer's other phone
+never sends it twice. Entries not in the database yet come back as `retry`,
+and the phone names them after its next push; so do all it named when the
+group's database or the claim could not be read, since nothing was claimed.
+
+The phone registers (`PUT /v1/push/device`, `pushRegistration.ts`) while it is
+signed in, has allowed notifications and keeps Settings › Notifications ›
+Groups on (on by default; the card shows once the phone has a group), with
+the topics whose setting is on (`PUSH_TOPICS`): again
+when any of that or the language changes, and at least weekly. Making or
+joining a group asks for the notification permission when it was never asked.
+Turning Groups off (every kind, once there are more) or taking the permission away deletes the phone's row;
+signing out (`DELETE /v1/account/install`) and deleting the account drop its
+rows too. Android shows these in their own channel, `groups` (high
+importance): Expo drops a push naming a channel the phone has not made.
+
+Testing: `pnpm test` in both Workers and `__tests__/features/cloudSync/pushRegistration.test.ts`,
+`__tests__/features/albums/albumPushEvents.test.ts`. For a device run, start
+both Workers with `wrangler dev` (the notifications one first, so cloud-sync's
+binding connects), point the app at the local cloud-sync Worker, and have a
+second account add a bill to a group: the push goes through Expo to the leased
+simulator or emulator. Settings › Notifications › Groups has a dev-only
+"Send test notification" that shows the notification locally.
+
+#### Resources
+
+| Resource             | Name / id                                                                                                              | Remove with                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Worker               | `money2time-workers-notifications` (no route, `workers_dev` off), cron `*/15 * * * *`                                  | `pnpm exec wrangler delete` in `workers/notifications`, after cloud-sync's binding is gone |
+| D1 database          | `money2time-d1-notifications`, `de2f06b7-5aaa-4ff3-9904-54880faed2d3` (schema `apps/cloudflare/d1/notifications`)      | `pnpm exec wrangler d1 delete money2time-d1-notifications`                                 |
+| Rate limit namespace | `2411` (`RECIPIENT_LIMITER`, 20 notifications per account and topic a minute)                                          | goes with the Worker                                                                       |
+| D1 table             | `album_push_events` in `money2time-cloud-sync-auth` (claims, pruned by cloud-sync's daily cron after a week)           | goes with that database                                                                    |
+| APNs key             | the Expo project's push key (`eas credentials`, iOS)                                                                   | `eas credentials`                                                                          |
+| FCM V1 key           | a service account key of Firebase project `money2time-expo`, uploaded to the Expo project (`eas credentials`, Android) | delete it in `eas credentials` and the Google Cloud console                                |
+| Secret (optional)    | `EXPO_ACCESS_TOKEN`, needed only if "Enhanced security for push notifications" is turned on at expo.dev                | `pnpm exec wrangler secret delete EXPO_ACCESS_TOKEN`                                       |
 
 ### Ad-conversions Worker
 

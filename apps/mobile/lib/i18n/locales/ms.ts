@@ -2789,6 +2789,22 @@ const ms = {
       label: 'Bil kad perlu dibayar',
       description: 'Peringatan sehari sebelum bil kad kredit perlu dibayar.',
     },
+    group_activity: {
+      label: 'Kumpulan',
+      description: 'Apabila seseorang menambah bil atau bayaran yang melibatkan anda.',
+      channel_name: 'Kumpulan',
+      push: {
+        bill_added: '{{actor}} menambah {{title}} · bahagian anda {{money}}',
+        bill_added_untitled: '{{actor}} menambah bil · bahagian anda {{money}}',
+        bill_you_paid: 'Menurut {{actor}}, anda membayar {{money}} untuk {{title}}',
+        bill_you_paid_untitled: 'Menurut {{actor}}, anda membayar bil {{money}}',
+        paid_you: '{{actor}} membayar anda {{money}}',
+        says_paid_you: 'Menurut {{actor}}, {{from}} membayar anda {{money}}',
+        got_your_payment: '{{actor}} menerima bayaran {{money}} daripada anda',
+        says_you_paid: 'Menurut {{actor}}, anda membayar {{to}} {{money}}',
+        more: '+{{count}} lagi',
+      },
+    },
     weekly_review: {
       title: 'Semakan Mingguan',
       label: 'Semakan mingguan',

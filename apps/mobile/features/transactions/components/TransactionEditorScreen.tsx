@@ -825,6 +825,16 @@ export function TransactionEditorScreen({
     };
   }, []);
   usePreventRemove(confirmedSaving, () => undefined);
+  // A waited-for save that ends the form closes it here, once the render that
+  // lifts the guard above has committed. Closed from the next frame instead,
+  // a slow phone could still be holding the guard, which dropped the close:
+  // the bill was saved, the form stayed open, and a second Add saved it twice.
+  const [closeAfterSave, setCloseAfterSave] = useState(false);
+  useEffect(() => {
+    if (!closeAfterSave || confirmedSaving) return;
+    setCloseAfterSave(false);
+    onClose();
+  }, [closeAfterSave, confirmedSaving, onClose]);
   const showBulkToggle = !onSubmitConfirmed && mode === 'create' && !recurringOptions;
   // Sticky-numpad mode: the amount pad lives in an always-present, pull-down
   // drawer instead of the shared bottom tool zone. Only the normal editor uses
@@ -2883,10 +2893,8 @@ export function TransactionEditorScreen({
           await onSubmitConfirmed(submitPayload);
           reportLocationSet();
           settlePagerNow();
-          // Let the remove guard update before dispatching the close action.
-          requestAnimationFrame(() => {
-            if (editorMountedRef.current) onClose();
-          });
+          // Closed once the remove guard is down (`closeAfterSave`).
+          if (editorMountedRef.current) setCloseAfterSave(true);
         } finally {
           confirmedSubmitRef.current = false;
           if (editorMountedRef.current) setConfirmedSaving(false);
@@ -2923,9 +2931,7 @@ export function TransactionEditorScreen({
           reportLocationSet();
           if (!bulk) {
             settlePagerNow();
-            requestAnimationFrame(() => {
-              if (editorMountedRef.current) onClose();
-            });
+            if (editorMountedRef.current) setCloseAfterSave(true);
             return;
           }
           // Saved: the bulk reset below clears the form, with nothing left to submit.

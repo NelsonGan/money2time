@@ -2784,6 +2784,22 @@ const pl = {
       label: 'Termin spłaty karty',
       description: 'Przypomnienie dzień przed terminem spłaty karty kredytowej.',
     },
+    group_activity: {
+      label: 'Grupy',
+      description: 'Gdy ktoś doda rachunek lub płatność z Twoim udziałem.',
+      channel_name: 'Grupy',
+      push: {
+        bill_added: '{{actor}}: dodano „{{title}}” · Twoja część {{money}}',
+        bill_added_untitled: '{{actor}}: dodano rachunek · Twoja część {{money}}',
+        bill_you_paid: '{{actor}}: Twoja płatność {{money}} za „{{title}}”',
+        bill_you_paid_untitled: '{{actor}}: Twoja płatność {{money}} za rachunek',
+        paid_you: '{{actor}} → Ty: zapłacono {{money}}',
+        says_paid_you: '{{actor}}: {{from}} → Ty, zapłacono {{money}}',
+        got_your_payment: '{{actor}}: odebrano Twoją płatność {{money}}',
+        says_you_paid: '{{actor}}: Ty → {{to}}, zapłacono {{money}}',
+        more: '+{{count}} więcej',
+      },
+    },
     weekly_review: {
       title: 'Tygodniowy przegląd',
       label: 'Tygodniowy przegląd',

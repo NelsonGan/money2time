@@ -2787,6 +2787,22 @@ const pt = {
       label: 'Vencimento do cartão',
       description: 'Um lembrete na véspera do vencimento da fatura do cartão de crédito.',
     },
+    group_activity: {
+      label: 'Grupos',
+      description: 'Quando alguém adiciona uma conta ou um pagamento que envolve você.',
+      channel_name: 'Grupos',
+      push: {
+        bill_added: '{{actor}} adicionou {{title}} · sua parte {{money}}',
+        bill_added_untitled: '{{actor}} adicionou uma conta · sua parte {{money}}',
+        bill_you_paid: '{{actor}} diz que você pagou {{money}} por {{title}}',
+        bill_you_paid_untitled: '{{actor}} diz que você pagou uma conta de {{money}}',
+        paid_you: '{{actor}} pagou {{money}} a você',
+        says_paid_you: '{{actor}} diz que {{from}} pagou {{money}} a você',
+        got_your_payment: '{{actor}} recebeu seu pagamento de {{money}}',
+        says_you_paid: '{{actor}} diz que você pagou {{money}} a {{to}}',
+        more: 'e mais {{count}}',
+      },
+    },
     weekly_review: {
       title: 'Revisão semanal',
       label: 'Revisão semanal',

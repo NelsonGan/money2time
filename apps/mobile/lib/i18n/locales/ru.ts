@@ -2778,6 +2778,22 @@ const ru = {
       label: 'Срок оплаты карты',
       description: 'Напоминание за день до срока оплаты кредитной карты.',
     },
+    group_activity: {
+      label: 'Группы',
+      description: 'Когда кто-то добавляет счёт или платёж с вашим участием.',
+      channel_name: 'Группы',
+      push: {
+        bill_added: '{{actor}}: новый счёт «{{title}}» · ваша доля {{money}}',
+        bill_added_untitled: '{{actor}}: новый счёт · ваша доля {{money}}',
+        bill_you_paid: '{{actor}}: вы оплатили {{money}} за «{{title}}»',
+        bill_you_paid_untitled: '{{actor}}: вы оплатили счёт на {{money}}',
+        paid_you: '{{actor}}: оплачено вам {{money}}',
+        says_paid_you: '{{actor}}: {{from}} → вам, оплачено {{money}}',
+        got_your_payment: '{{actor}}: ваш платёж {{money}} получен',
+        says_you_paid: '{{actor}}: вы → {{to}}, оплачено {{money}}',
+        more: 'и ещё {{count}}',
+      },
+    },
     weekly_review: {
       title: 'Еженедельный обзор',
       label: 'Еженедельный обзор',

@@ -2721,6 +2721,22 @@ const th = {
       label: 'ครบกำหนดชำระบัตร',
       description: 'แจ้งเตือนหนึ่งวันก่อนครบกำหนดชำระบัตรเครดิต',
     },
+    group_activity: {
+      label: 'กลุ่ม',
+      description: 'เมื่อมีคนเพิ่มบิลหรือการชำระเงินที่เกี่ยวกับคุณ',
+      channel_name: 'กลุ่ม',
+      push: {
+        bill_added: '{{actor}} เพิ่ม {{title}} · ส่วนของคุณ {{money}}',
+        bill_added_untitled: '{{actor}} เพิ่มบิล · ส่วนของคุณ {{money}}',
+        bill_you_paid: '{{actor}} บันทึกว่าคุณจ่าย {{money}} ค่า {{title}}',
+        bill_you_paid_untitled: '{{actor}} บันทึกว่าคุณจ่ายบิล {{money}}',
+        paid_you: '{{actor}} จ่ายให้คุณ {{money}}',
+        says_paid_you: '{{actor}} บันทึกว่า {{from}} จ่ายให้คุณ {{money}}',
+        got_your_payment: '{{actor}} ได้รับเงิน {{money}} จากคุณแล้ว',
+        says_you_paid: '{{actor}} บันทึกว่าคุณจ่ายให้ {{to}} {{money}}',
+        more: 'อีก {{count}} รายการ',
+      },
+    },
     weekly_review: {
       title: 'ทบทวนรายสัปดาห์',
       label: 'ทบทวนรายสัปดาห์',

@@ -310,6 +310,21 @@ test('hot /v1 endpoints complete in a single D1 round trip including bearer auth
   await f.flushBg();
   assert.equal(f.notices.length, 2);
 
+  // A group's entries named again after a sync that sent nothing (a notify
+  // that failed before): nobody's phone is nudged.
+  const namedAgain = await f.call('/v1/sync/notify', {
+    method: 'POST',
+    body: JSON.stringify({
+      channel: 'album-1',
+      device: 'device-12345678',
+      events: ['act-00000001'],
+      unchanged: true,
+    }),
+  });
+  assert.equal(namedAgain.status, 200);
+  await f.flushBg();
+  assert.equal(f.notices.length, 2);
+
   // 5. GET /v1/ledgers/album-1/album?since=<stamp> (unchanged poll): 1 D1 trip
   const stampRow = f.db
     .prepare('SELECT changed_at FROM ledger_changes WHERE ledger_id = ?')

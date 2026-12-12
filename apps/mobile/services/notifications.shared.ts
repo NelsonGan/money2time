@@ -16,6 +16,9 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   billDue: {
     enabled: true,
   },
+  groupActivity: {
+    enabled: true,
+  },
   weeklyReview: {
     enabled: true,
     hour: 10,
@@ -39,6 +42,62 @@ export const MONTHLY_REVIEW_ID = 'm2t-monthly-review';
 export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
+
+/**
+ * A kind of push notification the notifications Worker sends (its
+ * src/topics.ts). The phone registers the topics whose setting is on
+ * (pushRegistration.ts); on Android each comes in on a channel with the
+ * topic's id, which the app makes before it registers, since Expo drops a
+ * push naming a channel the phone has not made. A new kind is a topic in the
+ * Worker and an entry here (README: Notifications Worker).
+ */
+export interface PushTopic {
+  /** The Worker's topic, also the Android channel's id. */
+  id: string;
+  /** The Android channel's name, as an i18n key. */
+  channelNameKey: string;
+  /** `high`: shows at once (heads-up on Android). */
+  importance: 'high' | 'default';
+  /** Whether the user takes it (Settings › Notifications). */
+  isOn: (prefs: NotificationPreferences) => boolean;
+}
+
+export const PUSH_TOPICS: readonly PushTopic[] = [
+  {
+    // Someone else added a bill or payment with the user in a group.
+    id: 'groups',
+    channelNameKey: 'notifications.group_activity.channel_name',
+    importance: 'high',
+    isOn: (prefs) => prefs.groupActivity.enabled,
+  },
+];
+
+/** The topics this phone takes, in PUSH_TOPICS' order. */
+export function enabledPushTopics(prefs: NotificationPreferences): string[] {
+  return PUSH_TOPICS.filter((topic) => topic.isOn(prefs)).map((topic) => topic.id);
+}
+
+/**
+ * Turns the OS's push token reports into changes. The token is reported
+ * again on every fetch (expo-notifications sends it from each
+ * `getDevicePushTokenAsync`, so from each `getExpoPushTokenAsync` too):
+ * fetching in answer to a repeat would never stop. The first token seen is no
+ * change either, since the app fetches one whenever it opens.
+ */
+export function onPushTokenChange(onChange: () => void): (token: string) => void {
+  let last: string | null = null;
+  return (token) => {
+    if (token === last) return;
+    const first = last === null;
+    last = token;
+    if (!first) onChange();
+  };
+}
+/**
+ * The Expo project (app.json's `extra.eas.projectId`) an Expo push token is
+ * made for: the notifications Worker sends through it.
+ */
+export const EAS_PROJECT_ID = '27dec73c-197f-4b74-87ae-542e75fc549e';
 /** Opens Tax Relief (its reminders). */
 export const TAX_RELIEF_URL = 'money2time://tax-relief';
 /**
@@ -157,6 +216,7 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
   const dailyCheckin = isRecord(raw.dailyCheckin) ? raw.dailyCheckin : {};
   const recurringAlert = isRecord(raw.recurringAlert) ? raw.recurringAlert : {};
   const billDue = isRecord(raw.billDue) ? raw.billDue : {};
+  const groupActivity = isRecord(raw.groupActivity) ? raw.groupActivity : {};
   const legacyWeekly = isRecord(raw.weeklySummary) ? raw.weeklySummary : null;
   const weeklyReview = isRecord(raw.weeklyReview) ? raw.weeklyReview : (legacyWeekly ?? {});
   const monthlyReview = isRecord(raw.monthlyReview) ? raw.monthlyReview : {};
@@ -174,6 +234,10 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
     // reads as the default (on).
     billDue: {
       enabled: asBoolean(billDue.enabled, defaults.billDue.enabled),
+    },
+    // Absent before groups' push notifications shipped: on, like the default.
+    groupActivity: {
+      enabled: asBoolean(groupActivity.enabled, defaults.groupActivity.enabled),
     },
     weeklyReview: {
       // A legacy blob has no `weeklyReview.enabled`; fall through to the default.

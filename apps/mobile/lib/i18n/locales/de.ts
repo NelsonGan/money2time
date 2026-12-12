@@ -2808,6 +2808,22 @@ const de = {
       label: 'Kartenrechnung fällig',
       description: 'Eine Erinnerung am Tag bevor eine Kreditkartenrechnung fällig ist.',
     },
+    group_activity: {
+      label: 'Gruppen',
+      description: 'Wenn jemand eine Rechnung oder Zahlung hinzufügt, an der du beteiligt bist.',
+      channel_name: 'Gruppen',
+      push: {
+        bill_added: '{{actor}} hat „{{title}}“ hinzugefügt · dein Anteil {{money}}',
+        bill_added_untitled: '{{actor}} hat eine Rechnung hinzugefügt · dein Anteil {{money}}',
+        bill_you_paid: '{{actor}} sagt, du hast {{money}} für „{{title}}“ bezahlt',
+        bill_you_paid_untitled: '{{actor}} sagt, du hast eine Rechnung über {{money}} bezahlt',
+        paid_you: '{{actor}} hat dir {{money}} gezahlt',
+        says_paid_you: '{{actor}} sagt, {{from}} hat dir {{money}} gezahlt',
+        got_your_payment: '{{actor}} hat deine Zahlung über {{money}} erhalten',
+        says_you_paid: '{{actor}} sagt, du hast {{to}} {{money}} gezahlt',
+        more: '+{{count}} weitere',
+      },
+    },
     weekly_review: {
       title: 'Wochenrückblick',
       label: 'Wochenrückblick',

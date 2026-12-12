@@ -2777,6 +2777,22 @@ const da = {
       label: 'Kortregning forfalder',
       description: 'En påmindelse dagen før en kreditkortregning forfalder.',
     },
+    group_activity: {
+      label: 'Grupper',
+      description: 'Når nogen tilføjer en regning eller betaling, du er med i.',
+      channel_name: 'Grupper',
+      push: {
+        bill_added: '{{actor}} tilføjede {{title}} · din andel {{money}}',
+        bill_added_untitled: '{{actor}} tilføjede en regning · din andel {{money}}',
+        bill_you_paid: '{{actor}} siger, du betalte {{money}} for {{title}}',
+        bill_you_paid_untitled: '{{actor}} siger, du betalte en regning på {{money}}',
+        paid_you: '{{actor}} betalte dig {{money}}',
+        says_paid_you: '{{actor}} siger, {{from}} betalte dig {{money}}',
+        got_your_payment: '{{actor}} modtog din betaling på {{money}}',
+        says_you_paid: '{{actor}} siger, du betalte {{to}} {{money}}',
+        more: '+{{count}} mere',
+      },
+    },
     weekly_review: {
       title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',

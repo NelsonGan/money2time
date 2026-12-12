@@ -96,8 +96,12 @@ export interface SharedSyncSession {
    * in without Pro and never linked). Never true while linking.
    */
   personalInactive: () => boolean;
-  /** A ledger's changes reached the cloud: tell the other people's phones. */
-  announce?: (shareId: string) => void;
+  /**
+   * A ledger's changes reached the cloud: tell the other people's phones.
+   * `unchanged`: a sync that sent nothing, which names only a group's
+   * entries the Worker did not take before (albumPushEvents.ts).
+   */
+  announce?: (shareId: string, unchanged?: boolean) => void;
 }
 
 /** What a stop or leave does when the Worker cannot be told now. */
@@ -628,7 +632,7 @@ class SharedLedgerSync {
         const result = await this.syncLedger(engine, ledger.shareId);
         outcome.appliedRows += result.appliedRows;
         outcome.error ??= result.applyError;
-        if (result.pushed) session.announce?.(ledger.shareId);
+        session.announce?.(ledger.shareId, !result.pushed);
       } catch (error) {
         // A token may have been revoked (a member was removed): ask again.
         this.forgetCredentials(ledger.shareId);

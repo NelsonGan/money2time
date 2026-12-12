@@ -2800,6 +2800,22 @@ const fr = {
       label: 'Échéance de carte',
       description: "Un rappel la veille de l'échéance d'une carte de crédit.",
     },
+    group_activity: {
+      label: 'Groupes',
+      description: "Quand quelqu'un ajoute une dépense ou un paiement qui vous concerne.",
+      channel_name: 'Groupes',
+      push: {
+        bill_added: '{{actor}} a ajouté « {{title}} » · votre part {{money}}',
+        bill_added_untitled: '{{actor}} a ajouté une dépense · votre part {{money}}',
+        bill_you_paid: '{{actor}} indique que vous avez payé {{money}} pour « {{title}} »',
+        bill_you_paid_untitled: '{{actor}} indique que vous avez payé une dépense de {{money}}',
+        paid_you: '{{actor}} vous a payé {{money}}',
+        says_paid_you: '{{actor}} indique que {{from}} vous a payé {{money}}',
+        got_your_payment: '{{actor}} a reçu votre paiement de {{money}}',
+        says_you_paid: '{{actor}} indique que vous avez payé {{money}} à {{to}}',
+        more: '+{{count}} de plus',
+      },
+    },
     weekly_review: {
       title: 'Bilan hebdomadaire',
       label: 'Bilan hebdomadaire',

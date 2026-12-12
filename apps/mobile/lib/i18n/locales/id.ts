@@ -2785,6 +2785,22 @@ const id = {
       label: 'Tagihan kartu jatuh tempo',
       description: 'Pengingat sehari sebelum tagihan kartu kredit jatuh tempo.',
     },
+    group_activity: {
+      label: 'Grup',
+      description: 'Saat seseorang menambahkan tagihan atau pembayaran yang melibatkan Anda.',
+      channel_name: 'Grup',
+      push: {
+        bill_added: '{{actor}} menambahkan {{title}} · bagian Anda {{money}}',
+        bill_added_untitled: '{{actor}} menambahkan tagihan · bagian Anda {{money}}',
+        bill_you_paid: 'Menurut {{actor}}, Anda membayar {{money}} untuk {{title}}',
+        bill_you_paid_untitled: 'Menurut {{actor}}, Anda membayar tagihan {{money}}',
+        paid_you: '{{actor}} membayar Anda {{money}}',
+        says_paid_you: 'Menurut {{actor}}, {{from}} membayar Anda {{money}}',
+        got_your_payment: '{{actor}} menerima pembayaran {{money}} dari Anda',
+        says_you_paid: 'Menurut {{actor}}, Anda membayar {{to}} {{money}}',
+        more: '+{{count}} lainnya',
+      },
+    },
     weekly_review: {
       title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',

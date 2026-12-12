@@ -42,6 +42,14 @@ class_name = "SyncHub"
 tag = "v1"
 new_sqlite_classes = ["SyncHub"]
 
+# Push notifications (src/push.ts): the private notifications Worker's RPC
+# entrypoint keeps the phones' push tokens and sends through Expo. It must be
+# deployed before this Worker (the deploy workflow orders them).
+[[services]]
+binding = "NOTIFICATIONS"
+service = "money2time-workers-notifications"
+entrypoint = "Notifications"
+
 # Sign-in codes. The sender domain must be onboarded to Email Service.
 [[send_email]]
 name = "EMAIL"
@@ -66,7 +74,8 @@ name = "OTP_LIMITER"
 namespace_id = "2403"
 simple = { limit = 3, period = 60 }
 
-# Daily: clear expired sign-in codes, invite links and old rate-limit rows.
+# Daily: clear expired sign-in codes, invite links, old rate-limit rows and
+# old album push claims.
 [triggers]
 crons = ["17 3 * * *"]
 

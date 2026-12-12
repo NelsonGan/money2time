@@ -1,8 +1,17 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import en from '~/lib/i18n/locales/en';
 import {
   DEFAULT_NOTIFICATION_PREFS,
+  EAS_PROJECT_ID,
+  enabledPushTopics,
   normalizeNotificationPrefs,
+  PUSH_TOPICS,
   reviewNotificationUrl,
 } from '~/services/notifications.shared';
+
+import appJson from '../../app.json';
 
 describe('DEFAULT_NOTIFICATION_PREFS', () => {
   it('has both review reminders on by default', () => {
@@ -22,6 +31,59 @@ describe('card bill reminders', () => {
   it('keep a stored choice', () => {
     expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
     expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
+  });
+});
+
+describe("groups' push notifications", () => {
+  it("ask for the app's own Expo project's push token", () => {
+    expect(EAS_PROJECT_ID).toBe(appJson.expo.extra.eas.projectId);
+  });
+
+  it('are on by default, including for prefs stored before they existed', () => {
+    expect(DEFAULT_NOTIFICATION_PREFS.groupActivity.enabled).toBe(true);
+    expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).groupActivity).toEqual({
+      enabled: true,
+    });
+  });
+
+  it('keep a stored choice', () => {
+    expect(
+      normalizeNotificationPrefs({ groupActivity: { enabled: false } }).groupActivity.enabled,
+    ).toBe(false);
+    expect(
+      normalizeNotificationPrefs({ groupActivity: { enabled: 1 } }).groupActivity.enabled,
+    ).toBe(true);
+  });
+});
+
+describe('push topics', () => {
+  /** The topics the notifications Worker sends (its src/topics.ts). */
+  const workerTopics = () => {
+    const source = readFileSync(
+      path.join(__dirname, '../../../cloudflare/workers/notifications/src/topics.ts'),
+      'utf8',
+    );
+    const list = /export const TOPICS = \[([\s\S]*?)\] as const/.exec(source)?.[1] ?? '';
+    return [...list.matchAll(/^\s*'([a-z][a-z0-9_-]*)',/gm)].map((match) => match[1]);
+  };
+
+  it('are each a topic the Worker sends, with a channel named in the app', () => {
+    expect(workerTopics()).toContain('groups');
+    for (const topic of PUSH_TOPICS) {
+      expect(workerTopics()).toContain(topic.id);
+      let name: unknown = en;
+      for (const part of topic.channelNameKey.split('.')) {
+        name = (name as Record<string, unknown> | undefined)?.[part];
+      }
+      expect(typeof name).toBe('string');
+    }
+  });
+
+  it('are registered while their setting is on', () => {
+    expect(enabledPushTopics(DEFAULT_NOTIFICATION_PREFS)).toEqual(['groups']);
+    expect(
+      enabledPushTopics({ ...DEFAULT_NOTIFICATION_PREFS, groupActivity: { enabled: false } }),
+    ).toEqual([]);
   });
 });
 

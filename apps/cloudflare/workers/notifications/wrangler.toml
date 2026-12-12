@@ -1,0 +1,36 @@
+name = "money2time-workers-notifications"
+main = "src/index.ts"
+compatibility_date = "2026-10-15"
+
+# No public route: other Workers reach it through a service binding to its
+# Notifications RPC entrypoint (src/index.ts). The cloud-sync Worker, where
+# accounts live, registers the phones and asks for the sends.
+workers_dev = false
+preview_urls = false
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# The phones that get push notifications, and Expo's tickets awaiting a receipt.
+# Schema: apps/cloudflare/d1/notifications/schema.sql
+[[d1_databases]]
+binding = "NOTIFICATIONS_DB"
+database_name = "money2time-d1-notifications"
+database_id = "de2f06b7-5aaa-4ff3-9904-54880faed2d3"
+
+# Notifications per account and topic per minute, whatever asks: a loop or a
+# group member writing bills as fast as they can never buries anyone's phone.
+[[ratelimits]]
+name = "RECIPIENT_LIMITER"
+namespace_id = "2411"
+simple = { limit = 20, period = 60 }
+
+# Every 15 minutes: read Expo's receipts for the pushes sent 15 minutes ago or
+# more, drop the tokens Expo says are gone, and phones not seen for 60 days.
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Secrets (wrangler secret put):
+#   EXPO_ACCESS_TOKEN  optional; needed only once "Enhanced security for push
+#                      notifications" is turned on for the project at expo.dev

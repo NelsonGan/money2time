@@ -8,8 +8,9 @@ import {
   FlaskConical,
   RefreshCw,
   TrendingUp,
+  Users,
 } from 'lucide-react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -25,6 +26,10 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import {
+  listAlbumShares,
+  subscribeSharedLedgers,
+} from '~/features/cloudSync/services/sharedLedgerStore';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { NotificationDetailType } from '~/navigation/settingsStack';
@@ -114,6 +119,20 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
     },
     [ensurePermissions, updateNotificationPrefs],
   );
+
+  const toggleGroupActivity = useCallback(
+    async (value: boolean) => {
+      void triggerHaptic('selection');
+      if (value) {
+        const granted = await ensurePermissions();
+        if (!granted) return;
+      }
+      updateNotificationPrefs({ groupActivity: { enabled: value } });
+    },
+    [ensurePermissions, updateNotificationPrefs],
+  );
+  // Only someone in a group gets its notifications.
+  const groups = useSyncExternalStore(subscribeSharedLedgers, listAlbumShares);
 
   const toggleReview = useCallback(
     async (key: 'weeklyReview' | 'monthlyReview', value: boolean) => {
@@ -254,6 +273,31 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
               }}
               themeColors={themeColors}
             />
+
+            {/* Groups: a bill or payment with the user, pushed by the Worker */}
+            {groups.length > 0 ? (
+              <NotificationCard
+                icon={<Users size={18} color={themeColors.primary} />}
+                title={I18n.t('notifications.group_activity.label')}
+                description={I18n.t('notifications.group_activity.description')}
+                enabled={notificationPrefs.groupActivity.enabled}
+                onToggle={(val) => void toggleGroupActivity(val)}
+                onTest={() => {
+                  const group = groups[0];
+                  fireTestNotificationSafe(
+                    group.name ?? I18n.t('notifications.group_activity.label'),
+                    I18n.t('notifications.group_activity.push.bill_added', {
+                      actor: 'Ben',
+                      title: 'Dinner',
+                      money: '$15.00',
+                    }),
+                    `money2time://group/${group.ledgerId}`,
+                  );
+                  void triggerHaptic('success');
+                }}
+                themeColors={themeColors}
+              />
+            ) : null}
 
             {/* Weekly review */}
             <NotificationCard

@@ -1,3 +1,5 @@
+import type { NotificationsRpc } from './push';
+
 export interface Env {
   /** Better Auth tables plus this Worker's own (apps/cloudflare/d1/cloud-sync/schema.sql). */
   AUTH_DB: D1Database;
@@ -13,6 +15,11 @@ export interface Env {
   NOTIFY_LIMITER?: RateLimit;
   /** Sign-in codes per recipient address. */
   OTP_LIMITER?: RateLimit;
+  /**
+   * The notifications Worker's RPC entrypoint (src/push.ts): phones' push
+   * tokens and the sends. Unset (a local run without it): no push at all.
+   */
+  NOTIFICATIONS?: NotificationsRpc;
 
   /** Public origin of this Worker, e.g. https://workers-cloud-sync.money2time.com. */
   BETTER_AUTH_URL: string;

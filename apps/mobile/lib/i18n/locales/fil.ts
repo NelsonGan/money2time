@@ -2804,6 +2804,22 @@ const fil = {
       label: 'Bayarin sa card',
       description: 'Paalala isang araw bago ang takdang bayad ng credit card.',
     },
+    group_activity: {
+      label: 'Mga Grupo',
+      description: 'Kapag may nagdagdag ng bill o bayad na kasama ka.',
+      channel_name: 'Mga Grupo',
+      push: {
+        bill_added: 'Nagdagdag si {{actor}} ng {{title}} · parte mo {{money}}',
+        bill_added_untitled: 'Nagdagdag si {{actor}} ng bill · parte mo {{money}}',
+        bill_you_paid: 'Ayon kay {{actor}}, ikaw ang nagbayad ng {{money}} para sa {{title}}',
+        bill_you_paid_untitled: 'Ayon kay {{actor}}, ikaw ang nagbayad ng bill na {{money}}',
+        paid_you: 'Binayaran ka ni {{actor}} ng {{money}}',
+        says_paid_you: 'Ayon kay {{actor}}, binayaran ka ni {{from}} ng {{money}}',
+        got_your_payment: 'Natanggap ni {{actor}} ang bayad mong {{money}}',
+        says_you_paid: 'Ayon kay {{actor}}, binayaran mo si {{to}} ng {{money}}',
+        more: '+{{count}} pa',
+      },
+    },
     weekly_review: {
       title: 'Lingguhang Review',
       label: 'Lingguhang review',

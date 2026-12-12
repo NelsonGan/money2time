@@ -1,8 +1,13 @@
+import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
 import { LIVE_EARNINGS_MIN_HOURS } from '~/features/widgets/lib/liveEarnings';
+import { getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { requestRunAddAction } from '~/services/addActionNavigation';
+import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
+import { trackEvent } from '~/services/analytics';
 import { handleMoney2TimeDeepLink } from '~/services/deepLinks';
 import { requestFocusInsight } from '~/services/insightsNavigation';
+import { requestOpenLedger } from '~/services/ledgerNavigation';
 import { consumePendingLiveEarningsStart } from '~/services/liveEarningsNavigation';
 import { requestReviewZoom } from '~/services/reviewNavigation';
 import { requestOpenSettingsScreen } from '~/services/settingsNavigation';
@@ -21,9 +26,26 @@ jest.mock('~/utils/interactions', () => ({
 }));
 
 jest.mock('~/services/analytics', () => ({
-  AnalyticsEvents: { WIDGET_OPENED: 'widget_opened', BACK_TAP_TRIGGERED: 'back_tap_triggered' },
+  AnalyticsEvents: {
+    WIDGET_OPENED: 'widget_opened',
+    BACK_TAP_TRIGGERED: 'back_tap_triggered',
+    GROUP_NOTIFICATION_OPENED: 'group_notification_opened',
+  },
   trackEvent: jest.fn(),
 }));
+
+jest.mock('~/features/cloudSync/services/sharedLedgerStore', () => ({
+  sharedAlbumFor: jest.fn(() => null),
+}));
+
+jest.mock('~/lib/db/ledgerScope', () => ({
+  DEFAULT_LEDGER_ID: 'default',
+  getActiveLedgerId: jest.fn(() => 'default'),
+}));
+
+jest.mock('~/services/albumsNavigation', () => ({ requestOpenAlbumsTab: jest.fn() }));
+
+jest.mock('~/services/ledgerNavigation', () => ({ requestOpenLedger: jest.fn() }));
 
 jest.mock('~/services/addActionNavigation', () => ({
   requestRunAddAction: jest.fn(),
@@ -264,6 +286,43 @@ describe('handleMoney2TimeDeepLink', () => {
   it('returns false for unknown actions', () => {
     const ref = makeNavigationRef();
     expect(handleMoney2TimeDeepLink('money2time://open', ref)).toBe(false);
+  });
+
+  describe('a group notification (money2time://group/<id>)', () => {
+    const resetTo = (ref: unknown) => resetMock(ref).mock.calls[0]?.[0]?.routes;
+
+    it("opens the group's page", () => {
+      (sharedAlbumFor as jest.Mock).mockReturnValueOnce({ ledgerId: 'album-1', kind: 'album' });
+      const ref = makeNavigationRef(true);
+      expect(handleMoney2TimeDeepLink('money2time://group/album-1', ref)).toBe(true);
+      expect(resetTo(ref)).toEqual([
+        { name: 'Main', key: 'main-1', params: undefined },
+        { name: 'AlbumDetail', params: { albumId: 'album-1' } },
+      ]);
+      expect(requestOpenLedger).not.toHaveBeenCalled();
+      expect(trackEvent).toHaveBeenCalledWith('group_notification_opened', { known: true });
+    });
+
+    it('opens the main ledger first when another one is open', () => {
+      (sharedAlbumFor as jest.Mock).mockReturnValueOnce({ ledgerId: 'album-1', kind: 'album' });
+      (getActiveLedgerId as jest.Mock).mockReturnValueOnce('work');
+      handleMoney2TimeDeepLink('money2time://group/album-1', makeNavigationRef());
+      expect(requestOpenLedger).toHaveBeenCalledWith('default');
+    });
+
+    it("opens the Groups tab for a group this phone doesn't have", () => {
+      const ref = makeNavigationRef();
+      expect(handleMoney2TimeDeepLink('money2time://group/gone-1', ref)).toBe(true);
+      expect(resetTo(ref)).toEqual([{ name: 'Main', key: 'main-1', params: undefined }]);
+      expect(requestOpenAlbumsTab).toHaveBeenCalledWith('groups');
+      expect(trackEvent).toHaveBeenCalledWith('group_notification_opened', { known: false });
+    });
+
+    it('refuses a missing or malformed id', () => {
+      expect(handleMoney2TimeDeepLink('money2time://group', makeNavigationRef())).toBe(false);
+      expect(handleMoney2TimeDeepLink('money2time://group/a%20b', makeNavigationRef())).toBe(false);
+      expect(requestOpenAlbumsTab).not.toHaveBeenCalled();
+    });
   });
 
   describe('live-earnings', () => {
