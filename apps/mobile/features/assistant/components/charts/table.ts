@@ -37,6 +37,7 @@ const COLUMN_NAMES: Record<string, string> = {
   paid: 'paid',
   paid_by: 'paid_by',
   user_share: 'your_share',
+  member_share: 'share',
   share_of_bills: 'share',
   net: 'net',
   bills: 'bills',

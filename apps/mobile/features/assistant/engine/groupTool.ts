@@ -344,6 +344,8 @@ export function getGroup(data: AssistantData, input: Input, ref: string): ToolOu
       { key: 'value', format: 'money' },
       { key: 'paid_by', format: 'text' },
       { key: 'user_share', format: 'money' },
+      // Another member's part of each bill, when the bills are theirs.
+      ...(member && member !== self?.id ? [{ key: 'member_share', format: 'money' } as const] : []),
     ];
     return {
       ref,
