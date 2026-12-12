@@ -2,6 +2,8 @@ import { Platform } from 'react-native';
 
 import type { NavPlacement } from '~/utils/adaptiveLayout';
 
+/** Shared touch target and row height for Add and Assistant, in either icon style. */
+export const FAB_SIZE = 50;
 export const FLOATING_NAV_HEIGHT = 62;
 const FLOATING_NAV_CLEARANCE = 10;
 

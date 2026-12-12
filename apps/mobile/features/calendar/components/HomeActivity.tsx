@@ -16,11 +16,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
-import {
-  ADD_FAB_RIGHT_MARGIN,
-  ADD_FAB_SIZE,
-  getAboveFabRowInset,
-} from '~/components/navigation/AddFab';
+import { ADD_FAB_RIGHT_MARGIN, getAboveFabRowInset } from '~/components/navigation/AddFab';
+import { FAB_SIZE } from '~/components/navigation/floatingNav';
 import { Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
@@ -38,7 +35,7 @@ import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
 // The same size as the + under it, so the two read as a pair.
-const BUBBLE_SIZE = ADD_FAB_SIZE;
+const BUBBLE_SIZE = FAB_SIZE;
 /**
  * Extra room a list needs at its end while the circle shows, so the circle
  * covers no more of the last rows than the + under it already does.
@@ -224,7 +221,7 @@ function ActivityBubble({
             flexDirection: 'row',
             justifyContent: 'flex-end',
             // Centred over the + below it.
-            paddingRight: ADD_FAB_RIGHT_MARGIN + (ADD_FAB_SIZE - BUBBLE_SIZE) / 2,
+            paddingRight: ADD_FAB_RIGHT_MARGIN,
           },
           isTablet && {
             maxWidth: TABLET_CONTENT_MAX_WIDTH,

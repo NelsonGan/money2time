@@ -42,7 +42,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { ContentFrameProvider, useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
+import { AddFabButton } from '~/components/navigation/AddFab';
+import { FAB_SIZE } from '~/components/navigation/floatingNav';
 import { Text } from '~/components/ui';
 import { HeroHeaderButton } from '~/components/ui/HeroHeaderButton';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -50,7 +51,6 @@ import { chartCategoryColor } from '~/constants/chartColors';
 import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
-import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
 import { assistantGroupOf } from '~/features/assistant/lib/groupData';
 import { groupPageFacts } from '~/features/assistant/lib/groupPage';
 import { albumPage } from '~/features/assistant/lib/pageFacts';
@@ -322,7 +322,7 @@ export function AlbumDetailScreen({
   // collapsed and every tab can be brought to the same place.
   const minContentHeight = pageHeight + collapseDistance;
   const fabBottom = insets.bottom + FAB_BOTTOM_GAP;
-  const listBottomPadding = fabBottom + ADD_FAB_SIZE + 24;
+  const listBottomPadding = fabBottom + FAB_SIZE + 24;
 
   // Each tab's scroll offset, read on the UI thread; the open tab's moves the header.
   const transactionsY = useSharedValue(0);
@@ -1316,13 +1316,7 @@ export function AlbumDetailScreen({
   const fab = (
     <>
       {isSelectionMode ? null : (
-        <View
-          pointerEvents="box-none"
-          style={[
-            styles.assistantFab,
-            { bottom: fabBottom + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2 },
-          ]}
-        >
+        <View pointerEvents="box-none" style={[styles.assistantFab, { bottom: fabBottom }]}>
           <AssistantFab tab="album" standalone edgeInset={isSplit ? undefined : spacing.lg} />
         </View>
       )}
@@ -1858,7 +1852,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    height: ASSISTANT_FAB_SIZE,
+    height: FAB_SIZE,
   },
   splitRow: {
     flex: 1,

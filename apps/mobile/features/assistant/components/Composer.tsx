@@ -1,6 +1,14 @@
 import { ArrowUp, Plus } from 'lucide-react-native';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, TextInput, View, type ViewInstance } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Keyboard,
+  Pressable,
+  TextInput,
+  type TextInputInstance,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -61,11 +69,13 @@ function showAttachmentProblem(problem: AttachmentProblem | 'limit' | 'total') {
  * the chat above.
  */
 export function Composer({
+  inputRef,
   busy = false,
   placeholder,
   footer,
   onSend,
 }: {
+  inputRef?: Ref<TextInputInstance>;
   busy?: boolean;
   /** Default "Ask about your money". */
   placeholder?: string;
@@ -249,6 +259,7 @@ export function Composer({
             {expanded ? null : attachButton}
             <TextInput
               {...REPLAY_PRIVATE}
+              ref={inputRef}
               value={draft}
               onChangeText={setDraft}
               onFocus={() => setFocused(true)}

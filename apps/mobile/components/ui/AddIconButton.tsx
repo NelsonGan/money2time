@@ -12,7 +12,7 @@ import { type HapticKind, triggerHaptic } from '~/services/haptics';
 interface AddIconButtonProps {
   onPress: () => void;
   accessibilityLabel: string;
-  /** Glyph size in px. 34 suits a screen header; the + FAB uses 60. */
+  /** Glyph size in px. 34 suits a screen header. */
   size?: number;
   haptic?: HapticKind;
 }

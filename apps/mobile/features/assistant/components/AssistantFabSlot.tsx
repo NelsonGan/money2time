@@ -5,10 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ADD_FAB_RIGHT_MARGIN } from '~/components/navigation/AddFab';
 import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
-import { getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
+import { FAB_SIZE, getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 
-import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE } from '../lib/fabInset';
+import { ASSISTANT_FAB_ROW_GAP } from '../lib/fabInset';
 import { AssistantFab } from './AssistantFab';
 
 interface AssistantFabSlotProps {
@@ -60,7 +60,7 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
             flexDirection: 'row',
             alignItems: 'center',
             gap: ASSISTANT_FAB_ROW_GAP,
-            height: ASSISTANT_FAB_SIZE,
+            height: FAB_SIZE,
             paddingLeft: ADD_FAB_RIGHT_MARGIN,
           },
           isTablet && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },

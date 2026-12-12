@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlusIcon } from '~/components/icons/NavIcons';
 import {
+  FAB_SIZE,
   getFloatingNavReservedInset,
   getSideRailFootGap,
   SIDE_RAIL_FAB_SLOT,
@@ -27,19 +28,6 @@ interface AddFabButtonProps {
   accessibilityLabel?: string;
 }
 
-export const ADD_FAB_SIZE = 60;
-/** The flat + sits inside a primary disc, which reads smaller than bare clay. */
-const FLAT_FAB_SIZE = 56;
-/**
- * The floating row every main page has just above the tab bar's clearance:
- * the Assistant button's height. The + sits on its centre line, so the two
- * buttons line up across the screen and the Assistant button is at the same
- * height on every page, with or without a + beside it.
- */
-export const FLOATING_ROW_HEIGHT = 50;
-/** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */
-export const ADD_FAB_BOTTOM_GAP = (FLOATING_ROW_HEIGHT - ADD_FAB_SIZE) / 2;
-const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
 export const ADD_FAB_RIGHT_MARGIN = spacing.lg;
 const FAB_RIGHT_MARGIN = ADD_FAB_RIGHT_MARGIN;
 
@@ -104,38 +92,21 @@ export function AddFabButton({
         }}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        // The clay + is the whole button: no primary disc behind it, since
-        // the glyph already reads as a raised, three-dimensional object and
-        // a solid circle underneath flattens it back into a plain icon. The
-        // flat + is the opposite — a bare line glyph needs the disc and its
-        // shadow to read as a button at all, so it gets both back.
-        style={
-          isFlat
-            ? {
-                width: FLAT_FAB_SIZE,
-                height: FLAT_FAB_SIZE,
-                borderRadius: FLAT_FAB_SIZE / 2,
-                backgroundColor: themeColors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                elevation: 6,
-              }
-            : {
-                width: ADD_FAB_SIZE,
-                height: ADD_FAB_SIZE,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
-        }
+        className="items-center justify-center"
+        style={[
+          { width: FAB_SIZE, height: FAB_SIZE },
+          // The clay artwork already includes its own disc and shadow.
+          isFlat && {
+            borderRadius: FAB_SIZE / 2,
+            backgroundColor: themeColors.primary,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.18,
+            shadowRadius: 8,
+            elevation: 6,
+          },
+        ]}
       >
-        {/* No shadow style on the clay branch: iOS draws a view shadow from
-                the layer's square bounds, not from the image's alpha, so a
-                transparent PNG gets a grey rectangle behind it. The clay art
-                already carries its own highlight and drop shadow. */}
         {isFlat ? (
           showVoiceHint ? (
             <>
@@ -163,7 +134,7 @@ export function AddFabButton({
           )
         ) : (
           <>
-            <ClayIcon name="nav/add-active" size={ADD_FAB_SIZE} />
+            <ClayIcon name="nav/add-active" size={FAB_SIZE} />
             {showVoiceHint ? (
               <View
                 style={{
@@ -205,7 +176,7 @@ interface AddFabProps extends AddFabButtonProps {
  * it covers neither. With the side rail it still clears the Today pill's row.
  */
 export function getAboveFabRowInset(safeBottom: number, placement: NavPlacement = 'bottom') {
-  return getFloatingNavReservedInset(safeBottom, placement) + FAB_BOTTOM_GAP + ADD_FAB_SIZE + 10;
+  return getFloatingNavReservedInset(safeBottom, placement) + FAB_SIZE + 10;
 }
 
 /** Gap between a top-aligned rail's pill and the + slot under it. */
@@ -234,7 +205,7 @@ export function AddFab({ railPillEnd, ...props }: AddFabProps) {
     : {
         left: 0,
         right: 0,
-        bottom: getFloatingNavReservedInset(safeBottom) + FAB_BOTTOM_GAP,
+        bottom: getFloatingNavReservedInset(safeBottom),
       };
 
   return (
