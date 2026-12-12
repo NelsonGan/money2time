@@ -1,12 +1,13 @@
 // This phone's push notifications (README: Notifications Worker). While the
-// user is signed in, has allowed notifications and keeps Groups on in
-// Settings › Notifications, the phone's Expo push token goes to the cloud-sync
-// Worker for the account, with the app's language: a group's new bill or
-// payment with the user then reaches the phone, written in that language.
-// Sent again when anything in it changes, and at least weekly so the Worker
-// knows the phone is still there. Turned off (or the permission taken away),
-// the phone asks the Worker to forget it. Signing out forgets it too: the
-// Worker drops the install's phones with its sign-out.
+// user is signed in, has allowed notifications and keeps at least one kind on
+// in Settings › Notifications (PUSH_TOPICS: today Groups), the phone's Expo
+// push token goes to the cloud-sync Worker for the account, with the app's
+// language and the kinds it takes: a group's new bill or payment with the
+// user then reaches the phone, written in that language. Sent again when
+// anything in it changes, and at least weekly so the Worker knows the phone
+// is still there. All kinds turned off (or the permission taken away), the
+// phone asks the Worker to forget it. Signing out forgets it too: the Worker
+// drops the install's phones with its sign-out.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Application from 'expo-application';
@@ -14,7 +15,7 @@ import { Platform } from 'react-native';
 
 import { I18n } from '~/lib/i18n';
 import {
-  ensureGroupsChannel,
+  ensurePushChannels,
   getExpoPushToken,
   getPermissionStatus,
 } from '~/services/notifications';
@@ -42,8 +43,8 @@ export interface PushRegistrationInput {
   sessionToken: string;
   userId: string;
   appUserId: string | null;
-  /** Settings › Notifications › Groups. */
-  groups: boolean;
+  /** The kinds of push the user keeps on (`enabledPushTopics`). */
+  topics: readonly string[];
 }
 
 export type PushRegistrationResult = 'registered' | 'unchanged' | 'off' | 'unavailable';
@@ -67,7 +68,7 @@ const defaultDeps: PushRegistrationDeps = {
   platform: Platform.OS,
   permission: getPermissionStatus,
   pushToken: getExpoPushToken,
-  prepareChannels: ensureGroupsChannel,
+  prepareChannels: ensurePushChannels,
   register: registerPushDevice,
   unregister: unregisterPushDevice,
   load: () => AsyncStorage.getItem(MEMO_KEY),
@@ -99,7 +100,7 @@ async function register(
 ): Promise<PushRegistrationResult> {
   if (deps.platform !== 'ios' && deps.platform !== 'android') return 'unavailable';
   const memo = parseMemo(await deps.load());
-  const wanted = input.groups && (await deps.permission()) === 'granted';
+  const wanted = input.topics.length > 0 && (await deps.permission()) === 'granted';
   if (!wanted) {
     if (memo?.userId === input.userId) {
       await deps.unregister(input.sessionToken, memo.pushToken);
@@ -115,7 +116,7 @@ async function register(
     token: pushToken,
     platform: deps.platform,
     locale: deps.locale(),
-    topics: ['groups'],
+    topics: [...input.topics],
     appUserId: input.appUserId,
     appVersion: deps.appVersion(),
   };

@@ -45,19 +45,13 @@ import {
   type WriteBase,
   writeGroup,
 } from './albumGroups';
-import {
-  albumPushRequests,
-  claimAlbumEvents,
-  planAlbumPushes,
-  readAlbumEvents,
-} from './albumPush';
+import { announceAlbumNews } from './albumPush';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
 import { isValidDeviceId, markLedgerChanged, notifyUsers } from './live';
 import { deleteAllMedia, ledgerSpace } from './media';
 import { isAccountPro, PRO_CACHE_MS } from './revenuecat';
 import { brokenInvitePageHtml, invitePageHtml } from './pages';
-import { quietly } from './push';
 import { open, seal } from './secretBox';
 import {
   applyCloudSchema,
@@ -1103,10 +1097,8 @@ export function writeBaseOf(rows: unknown[], moneyBase: unknown): WriteBase {
  * Pushes the entries one account wrote in an album's log (`ids`, from its
  * phone's notify or the website's write) to the people they concern
  * (src/albumPush.ts). `ledger` is the share as `access` read it, or null to
- * read it here. Returns the entries not in the album's database yet, for the
- * phone to name again after its next push; on a failure to read the album,
- * all of them. A failed send is not retried (its entries are claimed): a
- * notice is worth missing more than worth sending twice.
+ * read it here. Returns the entries for the phone to name again after its
+ * next push (`announceAlbumNews`).
  */
 export async function announceAlbumEvents(
   env: Env,
@@ -1117,38 +1109,22 @@ export async function announceAlbumEvents(
   background: (work: Promise<unknown>) => Promise<void> = (work) => work.then(() => undefined),
   channel?: string,
 ): Promise<string[]> {
-  const service = env.NOTIFICATIONS;
-  if (!ids.length || !service) return [];
+  const notifications = env.NOTIFICATIONS;
+  if (!ids.length || !notifications) return [];
   const share = ledger ?? (channel ? ((await access(env, channel, actorId))?.ledger ?? null) : null);
   if (!share || kindOf(share) !== 'album') return [];
-  let plan;
-  try {
-    const db = hranaDb(share.db_url, await writerToken(env, share));
-    plan = planAlbumPushes(ids, await readAlbumEvents(db, ids), {
-      actorId,
-      audience,
+  return announceAlbumNews(
+    { id: share.id, ledgerId: share.ledger_id, name: share.name },
+    ids,
+    { actorId, audience },
+    {
+      openGroup: async () => hranaDb(share.db_url, await writerToken(env, share)),
+      claims: env.AUTH_DB,
+      notifications,
+      background,
       now: Date.now(),
-    });
-  } catch (error) {
-    console.error('[cloud-sync] album push read', error instanceof Error ? error.message : '');
-    return ids;
-  }
-  const news = [...new Set(plan.notices.map((notice) => notice.eventId))];
-  if (!news.length) return plan.retry;
-  let claimed: Set<string>;
-  try {
-    claimed = await claimAlbumEvents(env.AUTH_DB, share.id, news);
-  } catch (error) {
-    // Unclaimed, nothing is sent: never twice, whatever failed.
-    console.error('[cloud-sync] album push claim', error instanceof Error ? error.message : '');
-    return plan.retry;
-  }
-  const requests = albumPushRequests(
-    plan.notices.filter((notice) => claimed.has(notice.eventId)),
-    { id: share.ledger_id, name: share.name },
+    },
   );
-  if (requests.length) await background(quietly(service.send(requests), 'send'));
-  return plan.retry;
 }
 
 /**

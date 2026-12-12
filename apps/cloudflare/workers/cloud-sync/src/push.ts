@@ -8,45 +8,19 @@
 //   PUT    /v1/push/device {token, platform, locale, topics, appUserId, appVersion}
 //   DELETE /v1/push/device {token}
 
+import type {
+  NotificationsRpc,
+  PushLine,
+  PushRequest,
+  PushValue,
+} from '../../notifications/src/contract';
 import type { Env } from './env';
 import { json, readJson } from './http';
 import { isValidAppUserId } from './revenuecat';
 
-/** A value a line is filled with (the notifications Worker's `PushValue`). */
-export type PushValue = string | number | { money: number; currency: string } | { text: string };
-
-/** One line of a notification: one of the app's strings (its key in the app), filled in. */
-export interface PushLine {
-  key: string;
-  values?: Record<string, PushValue>;
-}
-
-/** One notification for one account (the notifications Worker's `PushRequest`). */
-export interface PushRequest {
-  userId: string;
-  topic: 'groups';
-  title: string;
-  lines: PushLine[];
-  data?: Record<string, string>;
-  threadId?: string;
-}
-
-/** The notifications Worker's RPC entrypoint, `Notifications`. */
-export interface NotificationsService {
-  registerDevice(input: {
-    userId: string;
-    token: string;
-    platform: string;
-    locale: string;
-    topics: string[];
-    installId: string | null;
-    appVersion: string | null;
-  }): Promise<boolean>;
-  unregisterDevice(userId: string, token: string): Promise<void>;
-  unregisterInstall(userId: string, installId: string): Promise<void>;
-  forgetUser(userId: string): Promise<void>;
-  send(requests: PushRequest[]): Promise<{ accepted: number; sent: number }>;
-}
+// The notifications Worker's own types (its src/contract.ts), so this
+// Worker's calls fail its typecheck when that Worker changes them.
+export type { NotificationsRpc, PushLine, PushRequest, PushValue };
 
 const MAX_TOKEN_CHARS = 256;
 

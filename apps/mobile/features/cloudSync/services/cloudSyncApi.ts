@@ -260,13 +260,12 @@ export async function liveUrl(deviceId: string): Promise<string> {
   return `${base}/v1/live?device=${encodeURIComponent(deviceId)}`;
 }
 
-/** Tells the user's other phones (or a shared ledger's people) that `channel` changed. */
 /**
- * Tells the channel's other phones that it changed. `events`: a shared
- * album's log entries this phone wrote and has just pushed, so the Worker
- * sends their push notifications (README: Notifications Worker). Returns the
- * entries the Worker did not find in the album yet, to name again after the
- * next push.
+ * Tells the user's other phones (or a shared ledger's people) that `channel`
+ * changed. `events`: a shared album's log entries this phone wrote and has
+ * pushed, so the Worker sends their push notifications (README: Notifications
+ * Worker); with `unchanged`, only those, after a sync that sent nothing.
+ * Returns the entries the Worker did not take yet, to name again.
  */
 export async function notifyChanged(
   token: string,
@@ -274,10 +273,16 @@ export async function notifyChanged(
   deviceId: string,
   /** `pro`: this phone's own Pro began, so the user's paused phones ask again. */
   reason?: 'pro',
-  events?: readonly string[],
+  news?: { events?: readonly string[]; unchanged?: boolean },
 ): Promise<{ retry: string[] }> {
+  const events = news?.events?.length ? news.events : null;
   const body = await request<{ retry?: unknown } | null>('/v1/sync/notify', {
-    body: { channel, device: deviceId, reason, ...(events?.length ? { events } : {}) },
+    body: {
+      channel,
+      device: deviceId,
+      reason,
+      ...(events ? { events, ...(news?.unchanged ? { unchanged: true } : {}) } : {}),
+    },
     token,
   });
   const retry = Array.isArray(body?.retry)
@@ -293,7 +298,7 @@ export interface PushDeviceRegistration {
   platform: 'ios' | 'android';
   /** The app's language: notifications are written in it. */
   locale: string;
-  /** What the phone takes notifications about (`groups`). */
+  /** The kinds of notification the phone takes (PUSH_TOPICS' ids). */
   topics: string[];
   /** The App User ID, so signing out stops them. */
   appUserId: string | null;

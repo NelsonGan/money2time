@@ -3,10 +3,7 @@
 
 import type { Env } from './env';
 import { pushLocale } from './messages';
-
-/** What a phone can take notifications about. */
-export const TOPICS = ['groups'] as const;
-export type Topic = (typeof TOPICS)[number];
+import { isTopicName, type Topic } from './topics';
 
 /** An Expo push token (`ExponentPushToken[…]`). */
 const EXPO_TOKEN = /^(?:ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]{8,200}\]$/;
@@ -17,6 +14,8 @@ const INSTALL_ID = /^[A-Za-z0-9_$.:-]{8,100}$/;
 const APP_VERSION = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 /** More phones than one person keeps signed in: the oldest goes past it. */
 export const MAX_DEVICES_PER_USER = 10;
+/** The most topics a phone's row keeps. */
+const MAX_TOPICS = 10;
 /** A phone the app has not confirmed for this long is gone. */
 export const DEVICE_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 
@@ -28,17 +27,14 @@ export function isUserId(value: unknown): value is string {
   return typeof value === 'string' && USER_ID.test(value);
 }
 
-export function isTopic(value: unknown): value is Topic {
-  return typeof value === 'string' && (TOPICS as readonly string[]).includes(value);
-}
-
 export interface DeviceRegistration {
   userId: string;
   token: string;
   platform: 'ios' | 'android';
   /** The app's language. */
   locale: string;
-  topics: Topic[];
+  /** The topics it takes (src/topics.ts), or ones a newer app knows. */
+  topics: string[];
   /** The app's App User ID, so signing out drops the phone. */
   installId?: string | null;
   appVersion?: string | null;
@@ -50,7 +46,9 @@ export function parseRegistration(input: unknown): DeviceRegistration | null {
   if (!value || typeof value !== 'object') return null;
   if (!isUserId(value.userId) || !isExpoToken(value.token)) return null;
   if (value.platform !== 'ios' && value.platform !== 'android') return null;
-  const topics = Array.isArray(value.topics) ? [...new Set(value.topics.filter(isTopic))] : [];
+  const topics = Array.isArray(value.topics)
+    ? [...new Set(value.topics.filter(isTopicName))].slice(0, MAX_TOPICS)
+    : [];
   return {
     userId: value.userId,
     token: value.token,
@@ -71,6 +69,9 @@ export function parseRegistration(input: unknown): DeviceRegistration | null {
 /**
  * Keeps a phone's row: a token signed in to another account moves to it.
  * Past `MAX_DEVICES_PER_USER` the phones the account confirmed longest ago go.
+ * An install's older token is left for Expo to call gone (src/receipts.ts):
+ * two phones restored from one backup share an App User ID, so the install
+ * cannot say which token is old, and nobody else's install may drop a row.
  */
 export async function registerDevice(
   env: Env,
@@ -99,13 +100,6 @@ export async function registerDevice(
         device.appVersion ?? null,
         now,
       ),
-    // The same install with an older token (the OS gave it a new one).
-    db
-      .prepare(
-        `DELETE FROM push_devices
-         WHERE install_id = ?1 AND ?1 IS NOT NULL AND token != ?2`,
-      )
-      .bind(device.installId ?? null, device.token),
     db
       .prepare(
         `DELETE FROM push_devices WHERE user_id = ?1 AND token NOT IN (

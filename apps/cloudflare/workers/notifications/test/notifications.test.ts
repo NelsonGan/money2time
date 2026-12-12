@@ -165,7 +165,7 @@ test('a registration is checked', () => {
       token: token('a'),
       platform: 'android',
       locale: 'zh-TW',
-      topics: ['groups', 'groups', 'spam'],
+      topics: ['groups', 'groups', 'later-topic', 'Not A Topic', 7],
       installId: 'has spaces',
       appVersion: 'v1',
     }),
@@ -174,14 +174,15 @@ test('a registration is checked', () => {
       token: token('a'),
       platform: 'android',
       locale: 'zh-Hant',
-      topics: ['groups'],
+      // A topic this Worker does not send yet is kept, for a newer app.
+      topics: ['groups', 'later-topic'],
       installId: null,
       appVersion: null,
     },
   );
 });
 
-test('phones: a token follows its account, an install keeps one, an account keeps ten', async () => {
+test('phones: a token follows its account, an account keeps ten', async () => {
   const { env, count, db } = setup();
   await registerDevice(env, device(BEN, 'phone1'), NOW);
   await registerDevice(env, device(BEN, 'phone1', { locale: 'ms' }), NOW + 1);
@@ -193,12 +194,16 @@ test('phones: a token follows its account, an install keeps one, an account keep
   assert.deepEqual(await devicesFor(env, [BEN], 'groups'), []);
   assert.equal((await devicesFor(env, [CAT], 'groups')).length, 1);
 
-  // The OS gave the install a new token: the old one goes.
+  // Another phone with the same App User ID (restored from one backup), or
+  // someone naming Cat's: neither drops Cat's phone. A token that no longer
+  // reaches a phone goes when Expo says so.
   await registerDevice(env, device(CAT, 'phone1b', { installId: 'm2t_phone1_install' }), NOW + 3);
+  await registerDevice(env, device(BEN, 'phone1c', { installId: 'm2t_phone1_install' }), NOW + 4);
   assert.deepEqual(
-    (await devicesFor(env, [CAT], 'groups')).map((row) => row.token),
-    [token('phone1b')],
+    (await devicesFor(env, [CAT], 'groups')).map((row) => row.token).sort(),
+    [token('phone1'), token('phone1b')].sort(),
   );
+  await unregisterDevice(env, CAT, token('phone1b'));
 
   for (let i = 0; i < MAX_DEVICES_PER_USER + 2; i += 1) {
     await registerDevice(env, device(BEN, `many${i}`), NOW + 10 + i);
@@ -307,6 +312,63 @@ test('Expo down: one retry, then the send gives up without throwing', async () =
   assert.deepEqual(await sendPushes(env, [request], NOW), { accepted: 1, sent: 0 });
   assert.equal(calls.length, 2);
   assert.equal(count('SELECT COUNT(*) AS n FROM push_tickets'), 0);
+  assert.equal(count('SELECT COUNT(*) AS n FROM push_devices'), 1);
+});
+
+test("a token from another Expo project does not stop the others' pushes", async () => {
+  const { env, count } = setup();
+  await registerDevice(env, device(BEN, 'phone1'), NOW);
+  await registerDevice(env, device(BEN, 'foreign'), NOW);
+  await registerDevice(env, device(CAT, 'phone3'), NOW);
+  const calls = fakeExpo((_, body) => {
+    const messages = body as { to: string }[];
+    const tokens = messages.map((message) => message.to);
+    if (tokens.includes(token('foreign')) && tokens.length > 1) {
+      return Response.json(
+        {
+          errors: [
+            {
+              code: 'PUSH_TOO_MANY_EXPERIENCE_IDS',
+              message: 'All push notification messages in the same request must be for the same project',
+              details: {
+                '@nelsongan/money2time': tokens.filter((to) => to !== token('foreign')),
+                '@someone/other-app': [token('foreign')],
+              },
+            },
+          ],
+        },
+        { status: 400 },
+      );
+    }
+    return Response.json({
+      data: messages.map((message, index) => ({ status: 'ok', id: `${message.to}-${index}` })),
+    });
+  });
+  const request = { userId: BEN, topic: 'groups', title: 'Bali trip', lines: [billLine] };
+  const result = await sendPushes(env, [request, { ...request, userId: CAT }], NOW);
+  // Refused whole, then each project's part on its own.
+  assert.equal(calls.length, 3);
+  assert.deepEqual(
+    calls.slice(1).map((call) => (call.body as { to: string }[]).map((message) => message.to)),
+    [[token('phone1'), token('phone3')], [token('foreign')]],
+  );
+  assert.deepEqual(result, { accepted: 2, sent: 3 });
+  assert.equal(count('SELECT COUNT(*) AS n FROM push_tickets'), 3);
+});
+
+test('receipts: Expo down, the tickets wait and old rows still go', async () => {
+  const { env, db, count } = setup();
+  await registerDevice(env, device(BEN, 'phone1'), NOW);
+  await registerDevice(env, device(CAT, 'stale'), NOW - DEVICE_TTL_MS - 1);
+  const insert = db.prepare('INSERT INTO push_tickets (id, token, created_at) VALUES (?, ?, ?)');
+  insert.run('t-wait', token('phone1'), NOW - 20 * 60_000);
+  insert.run('t-old', token('phone1'), NOW - 25 * 60 * 60_000);
+  fakeExpo(() => new Response('busy', { status: 503 }));
+  assert.deepEqual(await checkReceipts(env, NOW), { gone: 0 });
+  assert.deepEqual(
+    (db.prepare('SELECT id FROM push_tickets').all() as { id: string }[]).map((row) => row.id),
+    ['t-wait'],
+  );
   assert.equal(count('SELECT COUNT(*) AS n FROM push_devices'), 1);
 });
 

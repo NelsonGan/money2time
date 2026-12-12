@@ -9,8 +9,9 @@
 //   PUT    /v1/media/<path>     store one image
 //   GET    /v1/media/<path>     read one image
 //   GET    /v1/live?device=…    WebSocket: told when a channel changed (src/live.ts)
-//   POST   /v1/sync/notify {channel, device, events?} → tell the user's (or ledger's) other phones;
-//                               `events`: a shared album's new log entries, pushed to whom they concern
+//   POST   /v1/sync/notify {channel, device, events?, unchanged?} → tell the user's (or ledger's) other phones;
+//                               `events`: a shared album's new log entries, pushed to whom they concern;
+//                               `unchanged`: only those entries again, nothing for the phones to fetch
 //   PUT    /v1/push/device {token, platform, locale, topics, appUserId} → this phone's push token (src/push.ts)
 //   DELETE /v1/push/device {token} → no more push notifications to this phone
 //   POST   /v1/apple/authorization {code} → keep an Apple refresh token to revoke later
@@ -312,6 +313,7 @@ async function routeAuthenticated(
       device: unknown;
       reason: unknown;
       events: unknown;
+      unchanged: unknown;
     }>(request);
     const channel = body?.channel;
     const sharedChannel = isValidChannel(channel) && channel !== 'personal' ? channel : null;
@@ -347,10 +349,15 @@ async function routeAuthenticated(
       audience = await audienceIfAllowed(env, channel, auth.user.id);
     }
     if (!audience) return json({ error: 'not_found' }, 404);
-    await runBackground(notifyUsers(env, audience, channel, device, reason));
     // A shared album's phone names the log entries it just pushed: its new
     // bills and payments go to the people they concern (src/albumPush.ts).
+    // `unchanged`: it names ones the Worker did not take before (a failed
+    // notify or claim) after a sync that sent nothing, so the others' phones
+    // have nothing new to fetch.
     const events = sharedChannel ? eventIdsOf(body?.events) : [];
+    if (!(events.length && body?.unchanged === true)) {
+      await runBackground(notifyUsers(env, audience, channel, device, reason));
+    }
     if (!events.length) return json({ ok: true });
     const retry = await announceAlbumEvents(
       env,

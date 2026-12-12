@@ -47,6 +47,7 @@ import type {
 } from '~/services/dataManagementService';
 import { reportError } from '~/services/errorReporting';
 import {
+  enabledPushTopics,
   getPermissionStatus,
   requestPermissions,
   subscribePushTokenChanges,
@@ -406,17 +407,30 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
    * phone's own Pro began, so the user's paused phones ask again. Single-phone
    * accounts skip personal `data` nudges because no other phone is signed in
    * (shared ledgers and shared albums always notify for members and the web).
+   * `unchanged`: a shared sync that sent nothing; a group's entries the Worker
+   * did not take before (a failed notify) are named again, at most a minute
+   * apart, and nobody's phone is nudged.
    */
-  const announce = useCallback((channel: string, reason?: 'pro') => {
+  const announce = useCallback((channel: string, reason?: 'pro' | 'unchanged') => {
     const token = sessionRef.current?.token;
     if (!token) return;
     if (channel === PERSONAL_CHANNEL && reason !== 'pro' && !hasOtherPhonesRef.current) return;
     void (async () => {
       // A group's change names this phone's new bills and payments, which
       // the Worker pushes to the people on them (albumPushEvents.ts).
+      const unchanged = reason === 'unchanged';
       const news =
-        channel === PERSONAL_CHANNEL ? null : await albumNewsFor(channel).catch(() => null);
-      const { retry } = await notifyChanged(token, channel, LIVE_DEVICE_ID, reason, news?.ids);
+        channel === PERSONAL_CHANNEL
+          ? null
+          : await albumNewsFor(channel, Date.now(), unchanged).catch(() => null);
+      if (unchanged && !news) return;
+      const { retry } = await notifyChanged(
+        token,
+        channel,
+        LIVE_DEVICE_ID,
+        reason === 'pro' ? 'pro' : undefined,
+        { events: news?.ids, unchanged },
+      );
       await news?.done(retry);
     })().catch(() => undefined);
   }, []);
@@ -511,7 +525,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
               liveDeviceId: LIVE_DEVICE_ID,
               personalInactive: () =>
                 statusRef.current === 'notPro' && sessionRef.current?.linked !== true,
-              announce: (shareId) => announceRef.current(shareId),
+              announce: (shareId, unchanged) =>
+                announceRef.current(shareId, unchanged ? 'unchanged' : undefined),
             }
           : null,
       );
@@ -1349,14 +1364,14 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.remove();
   }, []);
 
-  // Push notifications from the user's groups (pushRegistration.ts): this
-  // phone's token goes to the Worker while signed in, with notifications
-  // allowed and Groups on in Settings › Notifications. Checked again on
-  // every return to the app (the permission may have changed in the
+  // Push notifications (pushRegistration.ts): this phone's token goes to the
+  // Worker while signed in, with notifications allowed and at least one kind
+  // on in Settings › Notifications (PUSH_TOPICS: today Groups). Checked again
+  // on every return to the app (the permission may have changed in the
   // system's settings) and when the OS hands out a new token.
-  const groupPushes = notificationPrefs.groupActivity.enabled;
-  const groupPushesRef = useRef(groupPushes);
-  groupPushesRef.current = groupPushes;
+  const pushTopics = enabledPushTopics(notificationPrefs).join(',');
+  const pushTopicsRef = useRef(pushTopics);
+  pushTopicsRef.current = pushTopics;
   const syncPush = useCallback(() => {
     const session = sessionRef.current;
     if (!session || closingRef.current) return;
@@ -1364,7 +1379,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       sessionToken: session.token,
       userId: session.user.id,
       appUserId: appUserIdRef.current,
-      groups: groupPushesRef.current,
+      topics: pushTopicsRef.current ? pushTopicsRef.current.split(',') : [],
     }).catch((error: unknown) => {
       // Offline, or a build that cannot get a token: tried again later.
       console.warn('[cloudSync] push registration', error);
@@ -1375,6 +1390,9 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
    * system asks once whether the app may notify, since the people in it are
    * what the notifications are about.
    */
+  const groupPushes = notificationPrefs.groupActivity.enabled;
+  const groupPushesRef = useRef(groupPushes);
+  groupPushesRef.current = groupPushes;
   const offerGroupPushes = useCallback(() => {
     if (!groupPushesRef.current) return;
     void (async () => {
@@ -1386,7 +1404,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const appLocale = settings?.locale ?? null;
   useEffect(() => {
     if (signedInUserId) syncPush();
-  }, [signedInUserId, groupPushes, appUserId, appLocale, syncPush]);
+  }, [signedInUserId, pushTopics, appUserId, appLocale, syncPush]);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (next) => {
       if (next === 'active') syncPush();

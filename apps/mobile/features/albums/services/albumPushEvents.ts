@@ -5,7 +5,9 @@
 // log entries (`album_activity` rows of its account) in its notify, and the
 // Worker checks each in the group's database before telling the people it is
 // about. An entry is named until the Worker has seen it (it sends each at
-// most once, whoever names it), and only while it is news (two days).
+// most once, whoever names it), and only while it is news (two days): after
+// the group's next change goes up, or after any sync of it, at most a minute
+// apart (`again`), when a notify failed.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -24,6 +26,8 @@ const SEEN_TTL_MS = 72 * 60 * 60 * 1000;
  * long before are still news (the change that brought the first notify).
  */
 const FIRST_RUN_MARGIN_MS = 30 * 60 * 1000;
+/** Entries named again after a sync that sent nothing go at most this often per group. */
+export const RETRY_GAP_MS = 60 * 1000;
 
 interface PushEventsState {
   userId: string;
@@ -55,6 +59,8 @@ function parseState(raw: string | null, userId: string): PushEventsState | null 
 }
 
 let stateCache: PushEventsState | null = null;
+/** When each share last named entries again (`again`). */
+const namedAgainAt = new Map<string, number>();
 
 async function loadState(userId: string, now: number): Promise<PushEventsState> {
   if (stateCache?.userId === userId) return stateCache;
@@ -99,9 +105,14 @@ export interface AlbumNews {
 /**
  * What a share's notify names after its change went up: the user's own
  * bills and payments the Worker has not seen, when the share is a group.
- * Null for a ledger, or with nothing to name.
+ * Null for a ledger, or with nothing to name. `again`: after a sync that sent
+ * nothing, so only entries a failed notify left, at most RETRY_GAP_MS apart.
  */
-export async function albumNewsFor(shareId: string, now = Date.now()): Promise<AlbumNews | null> {
+export async function albumNewsFor(
+  shareId: string,
+  now = Date.now(),
+  again = false,
+): Promise<AlbumNews | null> {
   const share = listAlbumShares().find((entry) => entry.shareId === shareId);
   if (!share?.userId) return null;
   const userId = share.userId;
@@ -112,6 +123,10 @@ export async function albumNewsFor(shareId: string, now = Date.now()): Promise<A
     .filter((id) => !(id in state.seen))
     .slice(-MAX_NAMED);
   if (!ids.length) return null;
+  if (again) {
+    if (now - (namedAgainAt.get(shareId) ?? -Infinity) < RETRY_GAP_MS) return null;
+    namedAgainAt.set(shareId, now);
+  }
   return {
     ids,
     done: async (retry) => {
@@ -131,4 +146,5 @@ export async function albumNewsFor(shareId: string, now = Date.now()): Promise<A
 /** Tests: forget the cached record. */
 export function resetAlbumPushEventsForTests(): void {
   stateCache = null;
+  namedAgainAt.clear();
 }

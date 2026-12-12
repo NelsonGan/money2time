@@ -13,7 +13,9 @@
 //   forgetUser(userId)                the account was deleted
 //   send([{userId, topic, title, lines, data, threadId}])
 //
-// A phone is an Expo push token (src/devices.ts); a notification is written
+// Callers type the binding with src/contract.ts. A kind of notification is a
+// topic (src/topics.ts) a phone takes or not; a phone is an Expo push token
+// (src/devices.ts); a notification is written
 // in each phone's language from the app's own strings (src/messages.ts) and
 // sent through Expo's push service (src/expo.ts), which holds the APNs key
 // and FCM credentials. A cron every 15 minutes reads Expo's receipts and
@@ -21,6 +23,7 @@
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
 
+import type { DeviceRegistrationInput, NotificationsRpc } from './contract';
 import {
   forgetUser,
   isExpoToken,
@@ -32,11 +35,12 @@ import {
 } from './devices';
 import type { Env } from './env';
 import { checkReceipts } from './receipts';
-import { type SendResult, sendPushes } from './send';
+import { type PushRequest, type SendResult, sendPushes } from './send';
 
-export class Notifications extends WorkerEntrypoint<Env> {
+// Every argument is checked as it comes: a caller's types are a promise, not a proof.
+export class Notifications extends WorkerEntrypoint<Env> implements NotificationsRpc {
   /** Keeps a phone's push token for an account; false when the registration is not one. */
-  async registerDevice(input: unknown): Promise<boolean> {
+  async registerDevice(input: DeviceRegistrationInput): Promise<boolean> {
     const device = parseRegistration(input);
     if (!device) return false;
     await registerDevice(this.env, device);
@@ -58,7 +62,7 @@ export class Notifications extends WorkerEntrypoint<Env> {
   }
 
   /** Sends each request to its account's phones that take its topic. */
-  async send(requests: unknown[]): Promise<SendResult> {
+  async send(requests: readonly PushRequest[]): Promise<SendResult> {
     if (!Array.isArray(requests) || !requests.length) return { accepted: 0, sent: 0 };
     return sendPushes(this.env, requests);
   }

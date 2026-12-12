@@ -14,7 +14,7 @@ jest.mock('~/features/cloudSync/services/cloudSyncApi', () => ({
   unregisterPushDevice: jest.fn(),
 }));
 jest.mock('~/services/notifications', () => ({
-  ensureGroupsChannel: jest.fn(),
+  ensurePushChannels: jest.fn(),
   getExpoPushToken: jest.fn(),
   getPermissionStatus: jest.fn(),
 }));
@@ -61,7 +61,12 @@ function phone(overrides: Partial<PushRegistrationDeps> = {}) {
   };
 }
 
-const input = { sessionToken: 'session', userId: 'user-ann', appUserId: 'm2t_ann', groups: true };
+const input = {
+  sessionToken: 'session',
+  userId: 'user-ann',
+  appUserId: 'm2t_ann',
+  topics: ['groups'],
+};
 
 it('registers the token with the language and Groups, once until something changes', async () => {
   const p = phone();
@@ -97,7 +102,7 @@ it('takes it back when Groups is turned off or the permission goes', async () =>
   let permission: 'granted' | 'denied' = 'granted';
   const p = phone({ permission: async () => permission });
   await syncPushRegistration(input, p.deps);
-  await expect(syncPushRegistration({ ...input, groups: false }, p.deps)).resolves.toBe('off');
+  await expect(syncPushRegistration({ ...input, topics: [] }, p.deps)).resolves.toBe('off');
   expect(p.unregistered).toEqual([TOKEN]);
   expect(p.stored()).toBeNull();
 
@@ -113,7 +118,7 @@ it('takes it back when Groups is turned off or the permission goes', async () =>
 it("never asks the Worker to drop another account's phone", async () => {
   const p = phone();
   await syncPushRegistration(input, p.deps);
-  await syncPushRegistration({ ...input, userId: 'user-ben', groups: false }, p.deps);
+  await syncPushRegistration({ ...input, userId: 'user-ben', topics: [] }, p.deps);
   expect(p.unregistered).toEqual([]);
   expect(p.stored()).toBeNull();
 });

@@ -1,7 +1,13 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import en from '~/lib/i18n/locales/en';
 import {
   DEFAULT_NOTIFICATION_PREFS,
   EAS_PROJECT_ID,
+  enabledPushTopics,
   normalizeNotificationPrefs,
+  PUSH_TOPICS,
   reviewNotificationUrl,
 } from '~/services/notifications.shared';
 
@@ -47,6 +53,37 @@ describe("groups' push notifications", () => {
     expect(
       normalizeNotificationPrefs({ groupActivity: { enabled: 1 } }).groupActivity.enabled,
     ).toBe(true);
+  });
+});
+
+describe('push topics', () => {
+  /** The topics the notifications Worker sends (its src/topics.ts). */
+  const workerTopics = () => {
+    const source = readFileSync(
+      path.join(__dirname, '../../../cloudflare/workers/notifications/src/topics.ts'),
+      'utf8',
+    );
+    const list = /export const TOPICS = \[([\s\S]*?)\] as const/.exec(source)?.[1] ?? '';
+    return [...list.matchAll(/^\s*'([a-z][a-z0-9_-]*)',/gm)].map((match) => match[1]);
+  };
+
+  it('are each a topic the Worker sends, with a channel named in the app', () => {
+    expect(workerTopics()).toContain('groups');
+    for (const topic of PUSH_TOPICS) {
+      expect(workerTopics()).toContain(topic.id);
+      let name: unknown = en;
+      for (const part of topic.channelNameKey.split('.')) {
+        name = (name as Record<string, unknown> | undefined)?.[part];
+      }
+      expect(typeof name).toBe('string');
+    }
+  });
+
+  it('are registered while their setting is on', () => {
+    expect(enabledPushTopics(DEFAULT_NOTIFICATION_PREFS)).toEqual(['groups']);
+    expect(
+      enabledPushTopics({ ...DEFAULT_NOTIFICATION_PREFS, groupActivity: { enabled: false } }),
+    ).toEqual([]);
   });
 });
 

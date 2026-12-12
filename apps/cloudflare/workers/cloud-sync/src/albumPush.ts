@@ -9,11 +9,14 @@
 // The Worker reads those entries and the bills they are about from the
 // group's database, and believes nothing else the phone says. An entry tells
 // only:
-// - when its writer is the account asking (`actor_user_id`), so nobody makes
-//   a notice look like someone else's;
+// - when its writer is the account asking (`actor_user_id`, and the member
+//   it names is that account's), so nobody sends a notice as someone else.
+//   Names are the group's own, from its member rows, as its Activity card
+//   shows them;
 // - accounts in the share (its owner and members, from D1), whatever the
 //   group's member rows claim;
-// - while it is news: its bill still there, and no older than two days.
+// - while it is news: the entry and its bill still there, and no older than
+//   two days.
 // Each entry is sent at most once (`album_push_events` in D1, claimed before
 // the send), whichever phone or retry names it. A notice reads like the
 // album's Activity card, in the app's own words (the notifications Worker
@@ -21,7 +24,7 @@
 
 import type { GroupDb } from './albumGroups';
 import { isText, MAX_MEMBER_ROWS, type Member, membersOf, type Row } from './groupPlan.generated';
-import type { PushLine, PushRequest, PushValue } from './push';
+import type { NotificationsRpc, PushLine, PushRequest, PushValue } from './push';
 
 /** An activity id as phones (a UUID) and the Worker (hex) make them. */
 const EVENT_ID = /^[A-Za-z0-9_-]{8,64}$/;
@@ -188,6 +191,8 @@ export function planAlbumPushes(
       continue;
     }
     if (!isText(event.kind) || !NEWS_KINDS.has(event.kind)) continue;
+    // Taken back (an undone payment) before the phone named it.
+    if (event.deleted_at != null) continue;
     if (event.actor_user_id !== ctx.actorId) continue;
     const at = isText(event.created_at) ? Date.parse(event.created_at) : NaN;
     if (!Number.isFinite(at) || ctx.now - at > EVENT_MAX_AGE_MS || at - ctx.now > EVENT_MAX_AHEAD_MS) {
@@ -343,3 +348,61 @@ export async function claimAlbumEvents(
 
 /** Claims older than this are dropped by the daily cron: their entries are past EVENT_MAX_AGE_MS. */
 export const CLAIM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** What announcing needs from the Worker, replaced in tests. */
+export interface AnnounceDeps {
+  /** The group's database, opened when the entries are read. */
+  openGroup: () => Promise<GroupDb>;
+  /** The Worker's D1, where the claims are (`album_push_events`). */
+  claims: D1Database;
+  /** The notifications Worker (src/push.ts). */
+  notifications: Pick<NotificationsRpc, 'send'>;
+  /** Runs the send past the response (`ctx.waitUntil`), or waits for it. */
+  background: (work: Promise<unknown>) => Promise<void>;
+  now: number;
+}
+
+/**
+ * Pushes the entries one account named (`ids`) to the people they concern.
+ * Returns the entries for the phone to name again after its next push: those
+ * not in the album's database yet, and all it named when the album or the
+ * claims could not be read (nothing was claimed, so nothing goes twice). A
+ * failed send is not retried (its entries are claimed): a notice is worth
+ * missing more than worth sending twice.
+ */
+export async function announceAlbumNews(
+  share: { id: string; ledgerId: string; name: string },
+  ids: string[],
+  ctx: { actorId: string; audience: readonly string[] },
+  deps: AnnounceDeps,
+): Promise<string[]> {
+  let plan: AlbumPushPlan;
+  try {
+    const read = await readAlbumEvents(await deps.openGroup(), ids);
+    plan = planAlbumPushes(ids, read, { ...ctx, now: deps.now });
+  } catch (error) {
+    console.error('[cloud-sync] album push read', error instanceof Error ? error.message : '');
+    return ids;
+  }
+  const news = [...new Set(plan.notices.map((notice) => notice.eventId))];
+  if (!news.length) return plan.retry;
+  let claimed: Set<string>;
+  try {
+    claimed = await claimAlbumEvents(deps.claims, share.id, news, deps.now);
+  } catch (error) {
+    // Unclaimed, nothing goes now; named again, each goes once.
+    console.error('[cloud-sync] album push claim', error instanceof Error ? error.message : '');
+    const again = new Set([...plan.retry, ...news]);
+    return ids.filter((id) => again.has(id));
+  }
+  const requests = albumPushRequests(
+    plan.notices.filter((notice) => claimed.has(notice.eventId)),
+    { id: share.ledgerId, name: share.name },
+  );
+  if (!requests.length) return plan.retry;
+  const sending = deps.notifications.send(requests).catch((error: unknown) => {
+    console.error('[cloud-sync] push send', error instanceof Error ? error.message : 'unknown');
+  });
+  await deps.background(sending);
+  return plan.retry;
+}

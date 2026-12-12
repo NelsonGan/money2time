@@ -42,13 +42,40 @@ export const MONTHLY_REVIEW_ID = 'm2t-monthly-review';
 export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
+
 /**
- * The Android channel a group's push notifications come in on (a bill or
- * payment with the user, sent by the notifications Worker). Expo drops a push
- * that names a channel the phone has not made, so the app makes it before it
- * asks for them.
+ * A kind of push notification the notifications Worker sends (its
+ * src/topics.ts). The phone registers the topics whose setting is on
+ * (pushRegistration.ts); on Android each comes in on a channel with the
+ * topic's id, which the app makes before it registers, since Expo drops a
+ * push naming a channel the phone has not made. A new kind is a topic in the
+ * Worker and an entry here (README: Notifications Worker).
  */
-export const GROUPS_CHANNEL_ID = 'groups';
+export interface PushTopic {
+  /** The Worker's topic, also the Android channel's id. */
+  id: string;
+  /** The Android channel's name, as an i18n key. */
+  channelNameKey: string;
+  /** `high`: shows at once (heads-up on Android). */
+  importance: 'high' | 'default';
+  /** Whether the user takes it (Settings › Notifications). */
+  isOn: (prefs: NotificationPreferences) => boolean;
+}
+
+export const PUSH_TOPICS: readonly PushTopic[] = [
+  {
+    // Someone else added a bill or payment with the user in a group.
+    id: 'groups',
+    channelNameKey: 'notifications.group_activity.channel_name',
+    importance: 'high',
+    isOn: (prefs) => prefs.groupActivity.enabled,
+  },
+];
+
+/** The topics this phone takes, in PUSH_TOPICS' order. */
+export function enabledPushTopics(prefs: NotificationPreferences): string[] {
+  return PUSH_TOPICS.filter((topic) => topic.isOn(prefs)).map((topic) => topic.id);
+}
 /**
  * The Expo project (app.json's `extra.eas.projectId`) an Expo push token is
  * made for: the notifications Worker sends through it.

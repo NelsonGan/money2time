@@ -33,7 +33,7 @@ export async function getPermissionStatus(): Promise<'granted' | 'denied' | 'und
 
 export function initNotificationHandler(): void {}
 
-export async function ensureGroupsChannel(): Promise<void> {}
+export async function ensurePushChannels(): Promise<void> {}
 
 export async function getExpoPushToken(): Promise<string | null> {
   return null;

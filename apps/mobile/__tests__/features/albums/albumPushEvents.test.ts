@@ -6,6 +6,7 @@ import {
   albumNewsFor,
   MAX_NAMED,
   resetAlbumPushEventsForTests,
+  RETRY_GAP_MS,
 } from '~/features/albums/services/albumPushEvents';
 import { listAlbumShares } from '~/features/cloudSync/services/sharedLedgerStore';
 import { getSQLite } from '~/lib/db/client';
@@ -135,4 +136,18 @@ it('starts again for another account on the phone', async () => {
   ]);
   insert('b-1', { actor_user_id: 'user-ben' });
   expect((await albumNewsFor('share-1', NOW))?.ids).toEqual(['b-1']);
+});
+
+it('names what a failed notify left after a sync that sent nothing, at most once a minute', async () => {
+  insert('a-1');
+  // The notify after the push failed: nothing was seen.
+  expect((await albumNewsFor('share-1', NOW))?.ids).toEqual(['a-1']);
+  const again = await albumNewsFor('share-1', NOW + 1000, true);
+  expect(again?.ids).toEqual(['a-1']);
+  // The next sync a few seconds on does not ask again.
+  expect(await albumNewsFor('share-1', NOW + 5000, true)).toBeNull();
+  const later = await albumNewsFor('share-1', NOW + 1000 + RETRY_GAP_MS, true);
+  expect(later?.ids).toEqual(['a-1']);
+  await later!.done([]);
+  expect(await albumNewsFor('share-1', NOW + 1000 + 3 * RETRY_GAP_MS, true)).toBeNull();
 });

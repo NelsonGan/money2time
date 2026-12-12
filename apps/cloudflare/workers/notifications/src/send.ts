@@ -2,10 +2,11 @@
 // phone of the account that takes the topic gets it, written in its own
 // language.
 
-import { devicesFor, dropTokens, isTopic, isUserId, type Topic } from './devices';
+import { devicesFor, dropTokens, isUserId } from './devices';
 import type { Env } from './env';
 import { type ExpoMessage, isGoneToken, sendToExpo } from './expo';
 import { isPushKey, type PushLine, type PushValue, renderBody, renderLine } from './messages';
+import { isTopic, type Topic } from './topics';
 
 /** One notification for one account. */
 export interface PushRequest {
@@ -15,7 +16,7 @@ export interface PushRequest {
   title: string | PushLine;
   /** The body, a line each. */
   lines: PushLine[];
-  /** Handed to the app with a tap (`url`: the deep link it opens). */
+  /** Handed to the app with a tap (`url`: the deep link it opens, whatever the topic). */
   data?: Record<string, string>;
   /** Notifications with the same thread are shown together (a group's). */
   threadId?: string;
@@ -108,6 +109,7 @@ export function expoMessages(
         body,
         data: request.data ?? {},
         sound: 'default',
+        // The app makes an Android channel per topic, with the topic's id.
         channelId: request.topic,
         ...(request.threadId ? { threadId: request.threadId } : {}),
         priority: 'high',
@@ -132,13 +134,14 @@ export async function sendPushes(
     .slice(0, MAX_REQUESTS)
     .map(parseRequest)
     .filter((request): request is PushRequest => request !== null);
-  const requests: PushRequest[] = [];
-  for (const request of parsed) {
-    const limited =
-      env.RECIPIENT_LIMITER &&
-      !(await env.RECIPIENT_LIMITER.limit({ key: `${request.userId}:${request.topic}` })).success;
-    if (!limited) requests.push(request);
-  }
+  const limiter = env.RECIPIENT_LIMITER;
+  const allowed = await Promise.all(
+    parsed.map(
+      async (request) =>
+        !limiter || (await limiter.limit({ key: `${request.userId}:${request.topic}` })).success,
+    ),
+  );
+  const requests = parsed.filter((_, index) => allowed[index]);
   if (!requests.length) return { accepted: 0, sent: 0 };
   const topics = [...new Set(requests.map((request) => request.topic))];
   const devices = (

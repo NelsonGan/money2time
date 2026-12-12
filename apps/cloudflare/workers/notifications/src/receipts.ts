@@ -21,11 +21,17 @@ export async function checkReceipts(env: Env, now = Date.now()): Promise<{ gone:
     .bind(now - RECEIPT_DELAY_MS)
     .all<{ id: string; token: string }>();
   let gone = 0;
-  if (results.length) {
-    const receipts = await receiptsFromExpo(
-      env,
-      results.map((ticket) => ticket.id),
-    );
+  // Expo down: the tickets wait for the next run, and the tidying below still runs.
+  const receipts = results.length
+    ? await receiptsFromExpo(
+        env,
+        results.map((ticket) => ticket.id),
+      ).catch((error: unknown) => {
+        console.error('[notifications] receipts failed', error instanceof Error ? error.message : '');
+        return null;
+      })
+    : null;
+  if (receipts) {
     const goneTokens: string[] = [];
     const answered: string[] = [];
     for (const ticket of results) {

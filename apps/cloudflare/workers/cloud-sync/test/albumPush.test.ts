@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import {
   albumPushRequests,
+  announceAlbumNews,
   type AlbumEventsRead,
   claimAlbumEvents,
   EVENT_MAX_AGE_MS,
@@ -143,6 +144,7 @@ test('nobody is told what is not theirs to hear', () => {
     ['borrowed member', read([entry('act-0001', { actor_member_id: 'm-ben' })])],
     // Not news: an edit, a deleted bill, an old or future-dated entry.
     ['edit', read([entry('act-0001', { kind: 'bill_edited' })])],
+    ['taken back', read([entry('act-0001', { deleted_at: AT })])],
     ['deleted bill', read([entry('act-0001')], [bill('bill-1', { deleted_at: AT })])],
     ['no bill', read([entry('act-0001')], [])],
     [
@@ -357,4 +359,57 @@ test('each entry is claimed once, whichever request names it first', async () =>
     4,
   );
   assert.deepEqual([...(await claimAlbumEvents(database, 'share-1', [], NOW))], []);
+});
+
+test('announcing: sent once whoever names it, and named again when nothing could be claimed', async () => {
+  const { group, put } = groupDatabase();
+  for (const member of MEMBERS) put('album_members', member);
+  put('album_expenses', bill('bill-1'));
+  put('album_activity', entry('act-0001'));
+  const sent: unknown[][] = [];
+  const deps = (claims: D1Database) => ({
+    openGroup: async () => group,
+    claims,
+    notifications: {
+      async send(requests: readonly unknown[]) {
+        sent.push([...requests]);
+        return { accepted: requests.length, sent: requests.length };
+      },
+    },
+    background: async (work: Promise<unknown>) => {
+      await work;
+    },
+    now: NOW,
+  });
+  const share = { id: 'share-1', ledgerId: 'album-1', name: 'Bali trip' };
+  const ids = ['act-0001', 'act-0404'];
+
+  // D1 refused the claim: nothing is sent, and the phone names both again.
+  const broken = {
+    prepare() {
+      throw new Error('D1_ERROR: busy');
+    },
+  } as unknown as D1Database;
+  assert.deepEqual(await announceAlbumNews(share, ids, ctx, deps(broken)), ids);
+  assert.equal(sent.length, 0);
+
+  const { d1: claims } = d1();
+  assert.deepEqual(await announceAlbumNews(share, ids, ctx, deps(claims)), ['act-0404']);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(
+    (sent[0] as { userId: string; title: string; data: Record<string, string> }[]).map(
+      (request) => [request.userId, request.title, request.data.url],
+    ),
+    [
+      [BEN, 'Bali trip', 'money2time://group/album-1'],
+      [CAT, 'Bali trip', 'money2time://group/album-1'],
+    ],
+  );
+  // The writer's other phone, or a retry, names it again: nothing more goes.
+  assert.deepEqual(await announceAlbumNews(share, ids, ctx, deps(claims)), ['act-0404']);
+  assert.equal(sent.length, 1);
+
+  // The album could not be read: everything named comes back.
+  const unreadable = { ...deps(claims), openGroup: async () => Promise.reject(new Error('down')) };
+  assert.deepEqual(await announceAlbumNews(share, ids, ctx, unreadable), ids);
 });

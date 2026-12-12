@@ -1325,20 +1325,37 @@ Sends the app's push notifications: news for someone who is not looking at the
 app. `apps/cloudflare/workers/notifications`
 (`money2time-workers-notifications`). It has no public route: other Workers on
 the account reach its RPC entrypoint, `Notifications`, through a service
-binding (today the cloud-sync Worker's `NOTIFICATIONS`). It keeps one row per
-phone, an Expo push token for the Cloud Sync account the phone is signed in
-to, with the app's language and the kinds of notification the phone takes
-(`topics`). A sender names an account, a topic and what to say as the app's
-own string keys and values (`{key: 'albums.activity.added', values: {actor,
-title, money}}`), never the words, so every phone gets the notification in its
-own language. The strings and currency symbols are a copy of the app's
-(`src/messages.generated.ts`, written by `pnpm run sync:push-messages` in
-`apps/mobile`; a Jest test fails while they differ). It sends through Expo's
-push service, which holds the APNs key and the FCM credentials, keeps Expo's
-tickets, and a cron every 15 minutes reads their receipts and drops tokens
-that no longer reach a phone. A phone the app has not confirmed for 60 days is
-dropped too. A new kind of notification is a topic in `src/devices.ts`, its
-strings in the sync script's `PUSH_KEYS`, and a call to `send`.
+binding (today the cloud-sync Worker's `NOTIFICATIONS`), typed with the
+Worker's `src/contract.ts` so a caller that falls out of step fails its
+typecheck. It keeps one row per phone, an Expo push token for the Cloud Sync
+account the phone is signed in to, with the app's language and the kinds of
+notification the phone takes (`topics`). A sender names an account, a topic
+and what to say as the app's own string keys and values (`{key:
+'albums.activity.added', values: {actor, title, money}}`), never the words, so
+every phone gets the notification in its own language. The strings and
+currency symbols are a copy of the app's (`src/messages.generated.ts`, written
+by `pnpm run sync:push-messages` in `apps/mobile`; a Jest test fails while
+they differ). It sends through Expo's push service, which holds the APNs key
+and the FCM credentials, keeps Expo's tickets, and a cron every 15 minutes
+reads their receipts and drops tokens that no longer reach a phone (a token
+the app replaced goes this way). A phone the app has not confirmed for 60
+days is dropped too. A request Expo refuses for mixing Expo projects (a token
+from another app) is sent again a project at a time, so one odd token never
+stops the others' notifications.
+
+A new kind of notification:
+
+1. A topic in `src/topics.ts` (also the Android channel's id).
+2. An entry in the app's `PUSH_TOPICS` (`services/notifications.shared.ts`):
+   its Settings › Notifications setting and its channel's name. The phone
+   registers the topics whose setting is on; a Jest test checks each is a
+   topic the Worker sends.
+3. Its words in the app's locales and their keys in `PUSH_KEYS`
+   (`scripts/sync-push-messages.mjs`), then `pnpm run sync:push-messages`.
+4. A `send` from the Worker that knows the news, with `data.url` the deep
+   link a tap opens (the app opens any `money2time://` link it is given).
+   The sender keeps its own record of what it sent, if a retry could send
+   it twice (cloud-sync's `album_push_events`).
 
 #### Group notifications
 
@@ -1363,14 +1380,16 @@ payment, and it is less than two days old; it reaches only accounts in the
 share (owner and members in D1). Each entry is claimed in D1
 (`album_push_events`) before the send, so a retry or the writer's other phone
 never sends it twice. Entries not in the database yet come back as `retry`,
-and the phone names them after its next push.
+and the phone names them after its next push; so do all it named when the
+group's database or the claim could not be read, since nothing was claimed.
 
 The phone registers (`PUT /v1/push/device`, `pushRegistration.ts`) while it is
 signed in, has allowed notifications and keeps Settings › Notifications ›
-Groups on (on by default; the card shows once the phone has a group): again
+Groups on (on by default; the card shows once the phone has a group), with
+the topics whose setting is on (`PUSH_TOPICS`): again
 when any of that or the language changes, and at least weekly. Making or
 joining a group asks for the notification permission when it was never asked.
-Turning Groups off or taking the permission away deletes the phone's row;
+Turning Groups off (every kind, once there are more) or taking the permission away deletes the phone's row;
 signing out (`DELETE /v1/account/install`) and deleting the account drop its
 rows too. Android shows these in their own channel, `groups` (high
 importance): Expo drops a push naming a channel the phone has not made.

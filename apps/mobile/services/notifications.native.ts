@@ -19,7 +19,6 @@ import {
   type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
   EAS_PROJECT_ID,
-  GROUPS_CHANNEL_ID,
   isTransientNotificationServiceError,
   LEGACY_WEEKLY_SUMMARY_ID,
   LIVE_EARNINGS_START_IDS,
@@ -27,6 +26,7 @@ import {
   liveEarningsStartUrl,
   MONTHLY_REVIEW_ID,
   monthlyReminderDay,
+  PUSH_TOPICS,
   reviewNotificationUrl,
   TRIAL_REMINDER_ID,
   WEEKLY_REVIEW_ID,
@@ -86,23 +86,31 @@ export function initNotificationHandler(): void {
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
     });
-    void ensureGroupsChannel().catch(() => undefined);
+    void ensurePushChannels().catch(() => undefined);
   }
 }
 
 // Push notifications (sent by the notifications Worker through Expo)
 
 /**
- * Makes the Android channel a group's pushes come in on (a no-op elsewhere).
- * High importance: someone put the user on a bill, so it shows at once.
+ * Makes the Android channel each kind of push comes in on (PUSH_TOPICS; a
+ * no-op elsewhere), named in the app's language.
  */
-export async function ensureGroupsChannel(): Promise<void> {
+export async function ensurePushChannels(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await Notifications.setNotificationChannelAsync(GROUPS_CHANNEL_ID, {
-    name: I18n.t('notifications.group_activity.channel_name'),
-    // eslint-disable-next-line import/namespace -- see initNotificationHandler
-    importance: Notifications.AndroidImportance.HIGH,
-  });
+  await Promise.all(
+    PUSH_TOPICS.map((topic) =>
+      Notifications.setNotificationChannelAsync(topic.id, {
+        name: I18n.t(topic.channelNameKey),
+        importance:
+          topic.importance === 'high'
+            ? // eslint-disable-next-line import/namespace -- see initNotificationHandler
+              Notifications.AndroidImportance.HIGH
+            : // eslint-disable-next-line import/namespace -- see initNotificationHandler
+              Notifications.AndroidImportance.DEFAULT,
+      }),
+    ),
+  );
 }
 
 /** This install's Expo push token, or null when the build cannot get one. */
