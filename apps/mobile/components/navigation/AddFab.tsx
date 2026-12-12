@@ -142,7 +142,7 @@ export function AddFabButton({
         {/* No shadow style on the clay branch: iOS draws a view shadow from
                 the layer's square bounds, not from the image's alpha, so a
                 transparent PNG gets a grey rectangle behind it. The clay art
-                already carries its own highlight and drop shadow. */}
+                already carries its own highlight and faint drop shadow. */}
         {isFlat ? (
           showVoiceHint ? (
             <>
