@@ -22,6 +22,7 @@ import { CLOUD_SCHEMA_SQL } from '../src/turso.ts';
 
 const NOW = Date.parse('2026-12-12T10:00:00.000Z');
 const AT = new Date(NOW - 60_000).toISOString();
+const NOW_ISO = new Date(NOW).toISOString();
 
 // Ann (the writer), Ben and Cat have accounts; Dan is a name only.
 const MEMBERS = [
@@ -69,10 +70,12 @@ function read(
   entries: Record<string, unknown>[],
   bills: Record<string, unknown>[] = [bill('bill-1')],
   members = MEMBERS,
+  payments: Record<string, unknown>[] = [],
 ): AlbumEventsRead {
   return {
     events: new Map(entries.map((row) => [String(row.id), row])),
     bills: new Map(bills.map((row) => [String(row.id), row])),
+    payments,
     members: members.map((member) => ({
       id: member.id,
       name: member.name,
@@ -244,6 +247,74 @@ test('a payment tells its payer and payee, naming who recorded it; a close-even 
   assert.deepEqual(planAlbumPushes(['act-0002'], read([even], []), ctx).notices, []);
 });
 
+/** A payment row as a write keeps it: same writer and `created_at` as its entry. */
+function settlement(id: string, from: string, to: string, fields: Record<string, unknown> = {}) {
+  return {
+    id,
+    expense_id: null,
+    from_member: from,
+    to_member: to,
+    amount: 45,
+    currency: 'MYR',
+    created_by: ANN,
+    created_at: AT,
+    deleted_at: null,
+    ...fields,
+  };
+}
+
+const paymentEntry = (from: string, to: string, fields: Record<string, unknown> = {}) =>
+  entry('act-0002', {
+    kind: 'payment_recorded',
+    expense_id: null,
+    data_json: JSON.stringify({ from, to, currency: 'MYR', amount: 45, bills: [] }),
+    ...fields,
+  });
+
+test('a payment undone before the phone named it tells nobody', () => {
+  const told = (payments: Record<string, unknown>[]) =>
+    planAlbumPushes(['act-0002'], read([paymentEntry('m-ann', 'm-ben')], [], MEMBERS, payments), ctx)
+      .notices.map((notice) => notice.userId);
+  // Undo marks the payment's rows deleted; its entry stays as it was.
+  assert.deepEqual(told([settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT })]), []);
+  assert.deepEqual(
+    told([
+      settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT }),
+      settlement('pay-2', 'm-ann', 'm-ben', { expense_id: 'bill-1', deleted_at: AT }),
+    ]),
+    [],
+  );
+  // Still there (or one of its rows is): told as before.
+  assert.deepEqual(told([settlement('pay-1', 'm-ann', 'm-ben')]), [BEN]);
+  assert.deepEqual(
+    told([
+      settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT }),
+      settlement('pay-2', 'm-ann', 'm-ben'),
+    ]),
+    [BEN],
+  );
+  // No rows found: the entry is believed, as before.
+  assert.deepEqual(told([]), [BEN]);
+  // Another write's or another account's undone rows say nothing about this one.
+  assert.deepEqual(
+    told([settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT, created_at: new Date(NOW).toISOString() })]),
+    [BEN],
+  );
+  assert.deepEqual(told([settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT, created_by: BEN })]), [BEN]);
+  // One write, two payments: only the undone one is quiet.
+  const two = [
+    settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT }),
+    settlement('pay-2', 'm-ann', 'm-cat'),
+  ];
+  assert.deepEqual(told(two), []);
+  assert.deepEqual(
+    planAlbumPushes(['act-0002'], read([paymentEntry('m-ann', 'm-cat')], [], MEMBERS, two), ctx).notices.map(
+      (notice) => notice.userId,
+    ),
+    [CAT],
+  );
+});
+
 test('an entry not in the database yet is named for a retry', () => {
   const plan = planAlbumPushes(['act-0001', 'act-0009'], read([entry('act-0001')]), ctx);
   assert.deepEqual(plan.retry, ['act-0009']);
@@ -338,6 +409,23 @@ test('the read finds the entries, the members and only their bills, in one round
     plan.notices.map((notice) => notice.userId),
     [BEN, CAT],
   );
+});
+
+test('the read finds the payment rows written with a payment entry, so an undone one tells nobody', async () => {
+  const { group, put, trips } = groupDatabase();
+  for (const member of MEMBERS) put('album_members', member);
+  put('album_activity', paymentEntry('m-ann', 'm-ben'));
+  put('album_activity', entry('act-0003', { kind: 'payment_undone', expense_id: null, created_at: NOW_ISO }));
+  put('album_settlements', settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: NOW_ISO }));
+  put('album_settlements', settlement('pay-other', 'm-ben', 'm-cat', { created_at: NOW_ISO }));
+
+  const found = await readAlbumEvents(group, ['act-0002']);
+  assert.equal(trips(), 1);
+  assert.deepEqual(
+    found.payments.map((row) => row.id),
+    ['pay-1'],
+  );
+  assert.deepEqual(planAlbumPushes(['act-0002'], found, ctx).notices, []);
 });
 
 /** D1's prepare/bind/all over node:sqlite. */

@@ -54,9 +54,16 @@ export function formatMoney(amount: number, currency: string): string {
   return `${CURRENCY_SYMBOLS[currency] ?? currency}${grouped}.${cents}`;
 }
 
+/** The first `length` UTF-16 units, one fewer rather than half an emoji (a surrogate pair). */
+export function cutText(text: string, length: number): string {
+  if (text.length <= length) return text;
+  const last = text.charCodeAt(length - 1);
+  return text.slice(0, last >= 0xd800 && last <= 0xdbff ? length - 1 : length);
+}
+
 function clip(text: string, max: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutText(clean, max - 1)}…` : clean;
 }
 
 function valueText(value: PushValue | undefined): string {

@@ -15,8 +15,9 @@
 //   shows them;
 // - accounts in the share (its owner and members, from D1), whatever the
 //   group's member rows claim;
-// - while it is news: the entry and its bill still there, and no older than
-//   two days.
+// - while it is news: the entry and its bill still there, a payment not
+//   undone (undo marks the payment's rows deleted and logs `payment_undone`;
+//   the `payment_recorded` entry itself stays), and no older than two days.
 // Each entry is sent at most once (`album_push_events` in D1, claimed before
 // the send), whichever phone or retry names it. A notice is one line in the
 // app's own words (`notifications.group_activity.push`, written in each
@@ -25,7 +26,14 @@
 // and who says so when it is about them and someone else recorded it.
 
 import type { GroupDb } from './albumGroups';
-import { isText, MAX_MEMBER_ROWS, type Member, membersOf, type Row } from './groupPlan.generated';
+import {
+  authorStamp,
+  isText,
+  MAX_MEMBER_ROWS,
+  type Member,
+  membersOf,
+  type Row,
+} from './groupPlan.generated';
 import type { NotificationsRpc, PushLine, PushRequest, PushValue } from './push';
 
 /** An activity id as phones (a UUID) and the Worker (hex) make them. */
@@ -55,6 +63,11 @@ export interface AlbumEventsRead {
   members: Member[];
   /** The bills the entries are about, by id. */
   bills: Map<string, Row>;
+  /**
+   * The payment rows written with the named payment entries: a payment's rows
+   * and its entry share one write's `created_at`.
+   */
+  payments: Row[];
 }
 
 function parseData(raw: unknown): Row | null {
@@ -66,10 +79,10 @@ function parseData(raw: unknown): Row | null {
   }
 }
 
-/** The entries, the members and the entries' bills, in one round trip. */
+/** The entries, the members, the entries' bills and payments, in one round trip. */
 export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<AlbumEventsRead> {
   const marks = ids.map(() => '?').join(', ');
-  const [events, members, bills] = await db.queryAll([
+  const [events, members, bills, payments] = await db.queryAll([
     {
       sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_activity' AND row_id IN (${marks})`,
       args: ids,
@@ -82,6 +95,14 @@ export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<Album
       sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_expenses' AND row_id IN (
               SELECT json_extract(data, '$.expense_id') FROM sync_rows
               WHERE table_name = 'album_activity' AND row_id IN (${marks}))`,
+      args: ids,
+    },
+    {
+      sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_settlements'
+              AND json_extract(data, '$.created_at') IN (
+              SELECT json_extract(data, '$.created_at') FROM sync_rows
+              WHERE table_name = 'album_activity' AND row_id IN (${marks})
+                AND json_extract(data, '$.kind') = 'payment_recorded')`,
       args: ids,
     },
   ]);
@@ -101,6 +122,7 @@ export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<Album
     events: byId(events),
     members: membersOf({ members: memberRows, rows: new Map() }),
     bills: byId(bills),
+    payments: [...byId(payments).values()],
   };
 }
 
@@ -153,6 +175,23 @@ function sharesOf(value: unknown): Share[] {
 
 const isMoney = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1e12;
+
+/**
+ * Whether a payment entry's payment has been undone. Its rows are the ones
+ * written with it (same writer and `created_at`); of those, the rows between
+ * the entry's two people, or all of them when the entry joins several pairs
+ * into one (simplified debts). Undone when there are such rows and none is
+ * still there. With no rows found, the entry is believed as before.
+ */
+function paymentUndone(event: Row, data: Row, payments: readonly Row[], actorId: string): boolean {
+  const writers = new Set([authorStamp({ userId: actorId }), authorStamp({ userId: actorId, via: 'web' })]);
+  const act = payments.filter(
+    (row) => row.created_at === event.created_at && writers.has(String(row.created_by)),
+  );
+  const pair = act.filter((row) => row.from_member === data.from && row.to_member === data.to);
+  const rows = pair.length ? pair : act;
+  return rows.length > 0 && rows.every((row) => row.deleted_at != null);
+}
 
 /**
  * Who each entry tells, and what. Pure: the Worker passes what it read from
@@ -250,6 +289,7 @@ export function planAlbumPushes(
     const from = byId.get(data.from);
     const to = byId.get(data.to);
     if (!from?.name || !to?.name || from.id === to.id) continue;
+    if (paymentUndone(event, data, read.payments, ctx.actorId)) continue;
     const money: PushValue = { money: data.amount, currency: data.currency };
     const payee = toldAs(to.id);
     if (payee) {
