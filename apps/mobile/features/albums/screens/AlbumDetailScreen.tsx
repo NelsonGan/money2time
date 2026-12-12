@@ -43,7 +43,7 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { ContentFrameProvider, useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { AddFabButton } from '~/components/navigation/AddFab';
-import { FAB_SIZE } from '~/components/navigation/floatingNav';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import { Text } from '~/components/ui';
 import { HeroHeaderButton } from '~/components/ui/HeroHeaderButton';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -322,7 +322,7 @@ export function AlbumDetailScreen({
   // collapsed and every tab can be brought to the same place.
   const minContentHeight = pageHeight + collapseDistance;
   const fabBottom = insets.bottom + FAB_BOTTOM_GAP;
-  const listBottomPadding = fabBottom + FAB_SIZE + 24;
+  const listBottomPadding = fabBottom + FAB_HEIGHT + 24;
 
   // Each tab's scroll offset, read on the UI thread; the open tab's moves the header.
   const transactionsY = useSharedValue(0);
@@ -1852,7 +1852,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    height: FAB_SIZE,
+    height: FAB_HEIGHT,
   },
   splitRow: {
     flex: 1,

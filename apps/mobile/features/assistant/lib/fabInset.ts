@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 
-import { FAB_SIZE } from '~/components/navigation/floatingNav';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 
 import { useAssistantPrefs, useAssistantPrefsLoaded } from './prefs';
 import { useAssistantAllowed } from './rollout';
@@ -40,5 +40,5 @@ export function useAssistantFabEnabled(): boolean {
 export function useAssistantFabInset(): number {
   const enabled = useAssistantFabEnabled();
   const needsRoom = useContext(AssistantFabRoomContext);
-  return needsRoom && enabled ? FAB_SIZE + CONTENT_GAP : 0;
+  return needsRoom && enabled ? FAB_HEIGHT + CONTENT_GAP : 0;
 }

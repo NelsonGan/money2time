@@ -5047,6 +5047,7 @@ const en = {
     greeting: 'What would you like to know?',
     greeting_name: 'Hi {{name}}, what would you like to know?',
     from_this_page: 'From this page',
+    ask: 'Ask',
     try_asking: 'Try asking',
     sign_in_title: 'Sign in to use the Assistant',
     sign_in: "Your questions use your account's credits, on any phone. Cloud Sync can stay off.",

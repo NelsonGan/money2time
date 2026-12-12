@@ -25,17 +25,18 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { FAB_SIZE } from '~/components/navigation/floatingNav';
+import { useFabWidth } from '~/components/navigation/AddFab';
+import { FAB_HEIGHT, FAB_PILL } from '~/components/navigation/floatingNav';
 import { ClayIcon, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
-import { useIsFlatIcons } from '~/context/ThemeContext';
+import { useResolvedTheme } from '~/context/ThemeContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
-import { withColorAlpha } from '~/utils/color';
+import { darkenColor, withColorAlpha } from '~/utils/color';
 
 import type { ChatAttachment } from '../lib/attachmentRules';
 import { ASSISTANT_FAB_ROW_GAP, useAssistantFabEnabled } from '../lib/fabInset';
@@ -82,7 +83,7 @@ interface AssistantFabProps {
 }
 
 /**
- * The Assistant's way in from a main page: a small round button in the
+ * The Assistant's way in from a main page: a labeled pill in the
  * bottom-left corner. Tapping it opens a sheet with questions about what the
  * page shows and a box to ask something else about it; either opens the
  * Assistant with the page as its context. It can be dragged like a
@@ -95,7 +96,7 @@ interface AssistantFabProps {
  */
 export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: AssistantFabProps) {
   const colors = useThemeColors();
-  const isFlat = useIsFlatIcons();
+  const ink = useResolvedTheme() === 'dark' ? colors.primary : darkenColor(colors.primary, 0.2);
   const insets = useSafeAreaInsets();
   const prefs = useAssistantPrefs();
   const { navPlacement } = useDeviceLayout();
@@ -110,7 +111,8 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
   // beside it widens. A drag can overshoot either end a little (rubber band).
-  const tuckDistance = FAB_SIZE - TUCKED_SLIVER + (edgeInset ?? 0);
+  const fabWidth = useFabWidth();
+  const tuckDistance = fabWidth - TUCKED_SLIVER + (edgeInset ?? 0);
   const offset = useSharedValue(tucked ? tuckDistance : 0);
   // Where the button is heading, so the saved choice does not restart a throw.
   const target = useSharedValue(tucked ? tuckDistance : 0);
@@ -267,14 +269,14 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // its room (and the gap after it) to the row once the button is lifted out
   // of it. An overshoot moves only the button, so the row does not wobble.
   const slotStyle = useAnimatedStyle(() => {
-    const out = FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
-    const lifted = interpolate(lift.value, [0, FAB_SIZE], [0, 1], Extrapolation.CLAMP);
+    const out = fabWidth - Math.min(tuckDistance, Math.max(0, offset.value));
+    const lifted = interpolate(lift.value, [0, FAB_HEIGHT], [0, 1], Extrapolation.CLAMP);
     return { width: out * (1 - lifted), marginRight: -ASSISTANT_FAB_ROW_GAP * lifted };
   });
   const buttonStyle = useAnimatedStyle(() => {
-    const out = FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
+    const out = fabWidth - Math.min(tuckDistance, Math.max(0, offset.value));
     const overshoot = offset.value - Math.min(tuckDistance, Math.max(0, offset.value));
-    const lifted = interpolate(lift.value, [0, FAB_SIZE], [0, 1], Extrapolation.CLAMP);
+    const lifted = interpolate(lift.value, [0, FAB_HEIGHT], [0, 1], Extrapolation.CLAMP);
     return {
       transform: [
         // Held where it was as the slot under it narrows.
@@ -284,9 +286,9 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
       ],
     };
   });
-  // Going away, the icon shrinks and fades; a chevron in the sliver left on
+  // Going away, the label shrinks and fades; a chevron in the sliver left on
   // screen says it can be pulled back.
-  const iconStyle = useAnimatedStyle(() => {
+  const labelStyle = useAnimatedStyle(() => {
     const progress = interpolate(offset.value, [0, tuckDistance], [0, 1], Extrapolation.CLAMP);
     return {
       opacity: interpolate(progress, [0.25, 0.85], [1, 0], Extrapolation.CLAMP),
@@ -314,7 +316,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
         onLayout={measureMaxLift}
         entering={ZoomIn.duration(180)}
         exiting={ZoomOut.duration(140)}
-        style={[{ height: FAB_SIZE, overflow: 'visible' }, slotStyle]}
+        style={[{ height: FAB_HEIGHT, overflow: 'visible' }, slotStyle]}
       >
         <GestureDetector gesture={gesture}>
           <Animated.View
@@ -327,49 +329,29 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
             }}
-            className="items-center justify-center"
+            className="absolute right-0 top-0 items-center justify-center"
             style={[
-              {
-                position: 'absolute',
-                right: 0,
-                top: 0,
-                width: FAB_SIZE,
-                height: FAB_SIZE,
-              },
+              FAB_PILL,
+              { width: fabWidth, backgroundColor: colors.primarySoft },
               buttonStyle,
             ]}
           >
             <Animated.View
-              className="items-center justify-center"
-              style={[
-                isFlat && {
-                  ...styles.disc,
-                  backgroundColor: colors.card,
-                  borderWidth: 1,
-                  borderColor: withColorAlpha(colors.primary, 0.45),
-                },
-                iconStyle,
-              ]}
+              className="w-full flex-row items-center justify-center gap-1.5 px-2"
+              style={labelStyle}
             >
-              <ClayIcon name="nav/assistant" size={FAB_SIZE} flatSize={30} />
-              {isFlat ? (
-                <Sparkle
-                  style={{ position: 'absolute' }}
-                  size={16}
-                  color={colors.primary}
-                  fill={colors.primary}
-                />
-              ) : null}
+              <Sparkle size={18} color={ink} fill={ink} />
+              <Text
+                variant="bodyStrong"
+                style={{ color: ink }}
+                className="shrink"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {I18n.t('assistant.ask')}
+              </Text>
             </Animated.View>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                StyleSheet.absoluteFill,
-                styles.disc,
-                { backgroundColor: colors.card, alignItems: 'flex-end', justifyContent: 'center' },
-                chevronStyle,
-              ]}
-            >
+            <Animated.View pointerEvents="none" className="absolute right-0" style={chevronStyle}>
               <ChevronRight size={TUCKED_SLIVER} strokeWidth={2.6} color={colors.text} />
             </Animated.View>
           </Animated.View>
@@ -379,19 +361,6 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  disc: {
-    width: FAB_SIZE,
-    height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-});
 
 /** The page the questions are about, as a reply quote: "Breakdown · December 2026". */
 function PageQuote({ context }: { context: AssistantEntryContext }) {

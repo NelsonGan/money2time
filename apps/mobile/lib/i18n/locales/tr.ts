@@ -5079,6 +5079,7 @@ const tr = {
     greeting: 'Ne öğrenmek istersiniz?',
     greeting_name: 'Merhaba {{name}}, ne öğrenmek istersiniz?',
     from_this_page: 'Bu sayfadan',
+    ask: 'Sor',
     try_asking: 'Şunu sormayı deneyin',
     sign_in_title: 'Asistanı kullanmak için giriş yap',
     sign_in:

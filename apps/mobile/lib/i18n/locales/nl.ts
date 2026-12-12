@@ -5112,6 +5112,7 @@ const nl = {
     greeting: 'Wat wil je weten?',
     greeting_name: 'Hoi {{name}}, wat wil je weten?',
     from_this_page: 'Van deze pagina',
+    ask: 'Vraag',
     try_asking: 'Probeer te vragen',
     sign_in_title: 'Log in om de Assistent te gebruiken',
     sign_in:

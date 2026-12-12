@@ -4982,6 +4982,7 @@ const ja = {
     greeting: '何を知りたいですか?',
     greeting_name: '{{name}}さん、何を知りたいですか?',
     from_this_page: 'このページから',
+    ask: '質問',
     try_asking: 'こんな質問はどうですか',
     sign_in_title: 'サインインしてアシスタントを使う',
     sign_in:

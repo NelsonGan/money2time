@@ -5108,6 +5108,7 @@ const ms = {
     greeting: 'Apa yang anda ingin tahu?',
     greeting_name: 'Hai {{name}}, apa yang anda ingin tahu?',
     from_this_page: 'Daripada halaman ini',
+    ask: 'Tanya',
     try_asking: 'Cuba tanya',
     sign_in_title: 'Log masuk untuk guna Pembantu',
     sign_in:

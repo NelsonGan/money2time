@@ -4766,6 +4766,7 @@ const zhHant = {
     greeting: '你想了解什麼？',
     greeting_name: '你好，{{name}}，你想了解什麼？',
     from_this_page: '來自此頁面',
+    ask: '提問',
     try_asking: '試著問問',
     sign_in_title: '登入以使用助理',
     sign_in: '提問會使用你帳戶的額度，任何手機都通用。雲端同步可以保持關閉。',

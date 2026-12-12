@@ -7,7 +7,7 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { AddFabButton } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
-import { FAB_SIZE } from '~/components/navigation/floatingNav';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import {
   HeaderIconButton,
   SETTINGS_HORIZONTAL_PADDING,
@@ -137,7 +137,7 @@ export function RecurringScreen({
   // Over the bar it sits on the floating row's centre line, beside the Assistant button.
   const fabBottom = navInset > 0 ? navInset : safeBottom + FAB_BOTTOM_GAP;
   // The last card can scroll clear of the +.
-  const listBottomPadding = fabBottom + FAB_SIZE + SETTINGS_LIST_BOTTOM_PADDING;
+  const listBottomPadding = fabBottom + FAB_HEIGHT + SETTINGS_LIST_BOTTOM_PADDING;
   const {
     settings,
     accounts,

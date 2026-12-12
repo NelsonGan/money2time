@@ -1,22 +1,25 @@
 import { Mic } from 'lucide-react-native';
 import React, { useCallback, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlusIcon } from '~/components/icons/NavIcons';
 import {
-  FAB_SIZE,
+  FAB_HEIGHT,
+  FAB_PILL,
+  getFabWidth,
   getFloatingNavReservedInset,
   getSideRailFootGap,
   SIDE_RAIL_FAB_SLOT,
 } from '~/components/navigation/floatingNav';
-import { ClayIcon } from '~/components/ui/ClayIcon';
+import { Text } from '~/components/ui/text';
 import { spacing } from '~/constants/designSystem';
-import { useIsFlatIcons } from '~/context/ThemeContext';
+import { useResolvedTheme } from '~/context/ThemeContext';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { usePressScale } from '~/hooks/usePressScale';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { NavPlacement } from '~/utils/adaptiveLayout';
 
@@ -25,21 +28,30 @@ interface AddFabButtonProps {
   onLongPress?: () => void;
   onLongPressEnd?: () => void;
   showVoiceHint?: boolean;
+  compact?: boolean;
   accessibilityLabel?: string;
 }
 
 export const ADD_FAB_RIGHT_MARGIN = spacing.lg;
 const FAB_RIGHT_MARGIN = ADD_FAB_RIGHT_MARGIN;
 
+/** Keep both targets equal, including when just one translation is long. */
+export function useFabWidth() {
+  const { width } = useWindowDimensions();
+  return getFabWidth(width, I18n.t('assistant.ask'), I18n.t('add_action.tab_add'));
+}
+
 export function AddFabButton({
   onPress,
   onLongPress,
   onLongPressEnd,
   showVoiceHint = false,
+  compact = false,
   accessibilityLabel,
 }: AddFabButtonProps) {
   const themeColors = useThemeColors();
-  const isFlat = useIsFlatIcons();
+  const fabWidth = useFabWidth();
+  const foreground = useResolvedTheme() === 'dark' ? themeColors.background : '#FFFFFF';
   const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.92 });
   const longPressActiveRef = useRef(false);
   // Guards against a rapid double-fire of the press — on a cold start the JS
@@ -92,70 +104,28 @@ export function AddFabButton({
         }}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        className="items-center justify-center"
+        className="flex-row items-center justify-center gap-1.5 px-2"
         style={[
-          { width: FAB_SIZE, height: FAB_SIZE },
-          // The clay artwork already includes its own disc and shadow.
-          isFlat && {
-            borderRadius: FAB_SIZE / 2,
-            backgroundColor: themeColors.primary,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.18,
-            shadowRadius: 8,
-            elevation: 6,
-          },
+          FAB_PILL,
+          { backgroundColor: themeColors.primary, width: compact ? FAB_HEIGHT : fabWidth },
         ]}
       >
-        {isFlat ? (
-          showVoiceHint ? (
-            <>
-              <Mic size={26} color="#FFFFFF" strokeWidth={2.4} />
-              <View
-                style={{
-                  position: 'absolute',
-                  right: 4,
-                  bottom: 4,
-                  width: 20,
-                  height: 20,
-                  borderRadius: 10,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#FFFFFF',
-                  borderWidth: 2,
-                  borderColor: themeColors.primary,
-                }}
-              >
-                <PlusIcon size={11} color={themeColors.primary} strokeWidth={3.6} />
-              </View>
-            </>
-          ) : (
-            <PlusIcon size={26} color="#FFFFFF" strokeWidth={2.8} />
-          )
+        {showVoiceHint ? (
+          <Mic size={20} color={foreground} strokeWidth={2.4} />
         ) : (
-          <>
-            <ClayIcon name="nav/add-active" size={FAB_SIZE} />
-            {showVoiceHint ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  bottom: 0,
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: themeColors.card,
-                  borderWidth: 2,
-                  borderColor: themeColors.primary,
-                }}
-              >
-                <Mic size={12} color={themeColors.primary} strokeWidth={2.6} />
-              </View>
-            ) : null}
-          </>
+          <PlusIcon size={compact ? 26 : 20} color={foreground} strokeWidth={2.8} />
         )}
+        {!compact ? (
+          <Text
+            variant="bodyStrong"
+            className="shrink"
+            style={{ color: foreground }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {I18n.t('add_action.tab_add')}
+          </Text>
+        ) : null}
       </Pressable>
     </Animated.View>
   );
@@ -176,7 +146,7 @@ interface AddFabProps extends AddFabButtonProps {
  * it covers neither. With the side rail it still clears the Today pill's row.
  */
 export function getAboveFabRowInset(safeBottom: number, placement: NavPlacement = 'bottom') {
-  return getFloatingNavReservedInset(safeBottom, placement) + FAB_SIZE + 10;
+  return getFloatingNavReservedInset(safeBottom, placement) + FAB_HEIGHT + 10;
 }
 
 /** Gap between a top-aligned rail's pill and the + slot under it. */
@@ -226,7 +196,7 @@ export function AddFab({ railPillEnd, ...props }: AddFabProps) {
             },
         ]}
       >
-        <AddFabButton {...props} />
+        <AddFabButton {...props} compact={isRail} />
       </View>
     </View>
   );

@@ -5074,6 +5074,7 @@ const sv = {
     greeting: 'Vad vill du veta?',
     greeting_name: 'Hej {{name}}, vad vill du veta?',
     from_this_page: 'Från den här sidan',
+    ask: 'Fråga',
     try_asking: 'Prova att fråga',
     sign_in_title: 'Logga in för att använda Assistenten',
     sign_in:

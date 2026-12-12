@@ -5142,6 +5142,7 @@ const de = {
     greeting: 'Was möchtest du wissen?',
     greeting_name: 'Hallo {{name}}, was möchtest du wissen?',
     from_this_page: 'Von dieser Seite',
+    ask: 'Fragen',
     try_asking: 'Probier mal',
     sign_in_title: 'Melde dich an, um den Assistenten zu nutzen',
     sign_in:

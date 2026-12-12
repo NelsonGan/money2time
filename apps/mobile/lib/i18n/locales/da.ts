@@ -5078,6 +5078,7 @@ const da = {
     greeting: 'Hvad vil du gerne vide?',
     greeting_name: 'Hej {{name}}, hvad vil du gerne vide?',
     from_this_page: 'Fra denne side',
+    ask: 'Spørg',
     try_asking: 'Prøv at spørge',
     sign_in_title: 'Log ind for at bruge Assistent',
     sign_in:

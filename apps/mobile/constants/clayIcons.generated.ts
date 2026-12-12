@@ -41,7 +41,6 @@ export const CLAY_ICON_SOURCES = {
   'money-time/wallet-in': require('../assets/clay-icons/money-time/wallet-in.png'),
   'money-time/wallet-out': require('../assets/clay-icons/money-time/wallet-out.png'),
   'nav/add-active': require('../assets/clay-icons/nav/add-active.png'),
-  'nav/assistant': require('../assets/clay-icons/nav/assistant.png'),
   'nav/grid': require('../assets/clay-icons/nav/grid.png'),
   'nav/home-active': require('../assets/clay-icons/nav/home-active.png'),
   'nav/home': require('../assets/clay-icons/nav/home.png'),

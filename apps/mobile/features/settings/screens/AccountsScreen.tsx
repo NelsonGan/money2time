@@ -38,7 +38,7 @@ import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
-import { FAB_SIZE } from '~/components/navigation/floatingNav';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
   AccountLogo,
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     zIndex: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    height: FAB_SIZE,
+    height: FAB_HEIGHT,
   },
   floatingButtonStack: {
     alignItems: 'center',
@@ -4429,7 +4429,7 @@ export function AccountsScreen({
     SETTINGS_FORM_BOTTOM_PADDING +
     safeAreaInsets.bottom +
     spacing.sm +
-    FAB_SIZE +
+    FAB_HEIGHT +
     (showsPayAction ? FLOATING_ACTION_SIZE + FLOATING_ACTION_GAP : 0);
   const selectedAccountIdForPager = selectedAccount?.id ?? '';
   const renderPagerPage = useCallback(

@@ -5096,6 +5096,7 @@ const pt = {
     greeting: 'O que você gostaria de saber?',
     greeting_name: 'Olá, {{name}}! O que você gostaria de saber?',
     from_this_page: 'Desta página',
+    ask: 'Perguntar',
     try_asking: 'Experimente perguntar',
     sign_in_title: 'Entre para usar o Assistente',
     sign_in:
