@@ -26,6 +26,7 @@ import {
   liveEarningsStartUrl,
   MONTHLY_REVIEW_ID,
   monthlyReminderDay,
+  onPushTokenChange,
   PUSH_TOPICS,
   reviewNotificationUrl,
   TRIAL_REMINDER_ID,
@@ -119,9 +120,12 @@ export async function getExpoPushToken(): Promise<string | null> {
   return typeof data === 'string' && data ? data : null;
 }
 
-/** Calls `onChange` when the OS gives the app a new push token. */
+/** Calls `onChange` when the OS gives the app a different push token. */
 export function subscribePushTokenChanges(onChange: () => void): () => void {
-  const subscription = Notifications.addPushTokenListener(() => onChange());
+  const changed = onPushTokenChange(onChange);
+  const subscription = Notifications.addPushTokenListener(({ data }) =>
+    changed(typeof data === 'string' ? data : JSON.stringify(data)),
+  );
   return () => subscription.remove();
 }
 

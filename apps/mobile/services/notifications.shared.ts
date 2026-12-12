@@ -76,6 +76,23 @@ export const PUSH_TOPICS: readonly PushTopic[] = [
 export function enabledPushTopics(prefs: NotificationPreferences): string[] {
   return PUSH_TOPICS.filter((topic) => topic.isOn(prefs)).map((topic) => topic.id);
 }
+
+/**
+ * Turns the OS's push token reports into changes. The token is reported
+ * again on every fetch (expo-notifications sends it from each
+ * `getDevicePushTokenAsync`, so from each `getExpoPushTokenAsync` too):
+ * fetching in answer to a repeat would never stop. The first token seen is no
+ * change either, since the app fetches one whenever it opens.
+ */
+export function onPushTokenChange(onChange: () => void): (token: string) => void {
+  let last: string | null = null;
+  return (token) => {
+    if (token === last) return;
+    const first = last === null;
+    last = token;
+    if (!first) onChange();
+  };
+}
 /**
  * The Expo project (app.json's `extra.eas.projectId`) an Expo push token is
  * made for: the notifications Worker sends through it.
