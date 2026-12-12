@@ -58,8 +58,8 @@ const CLAY_PILL = {
 const CLAY_PX = ASSISTANT_FAB_SIZE / 150;
 /** Each cap: the pill's round end (half its height) and a sliver of its straight side. */
 const CLAY_CAP_WIDTH = 80 * CLAY_PX;
-/** The slices are 159 px tall: 2 px of margin above the body and its baked shadow below. */
-const CLAY_ART_HEIGHT = 159 * CLAY_PX;
+/** The slices are 161 px tall: 2 px of margin above the body and its soft baked shadow below. */
+const CLAY_ART_HEIGHT = 161 * CLAY_PX;
 /** Where the art sits so its clay body exactly fills the button. */
 const CLAY_ART_FRAME = {
   top: -2 * CLAY_PX,

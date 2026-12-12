@@ -28,7 +28,7 @@ interface AddFabButtonProps {
 }
 
 /**
- * The clay +'s frame. Its low, pressed-clay disc fills 184 of the art's 192 px,
+ * The clay +'s frame. Its softly domed disc fills 185 of the art's 192 px,
  * centred, so on screen it is the floating row's height: the same as the
  * Assistant's Ask pill.
  */
