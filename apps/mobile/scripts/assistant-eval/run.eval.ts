@@ -20,6 +20,7 @@ import { join, resolve } from 'node:path';
 import { AssistantConversation } from '../../features/assistant/agent/loop';
 import type { StepTransport } from '../../features/assistant/agent/protocol';
 import { demoAssistantData } from '../../features/assistant/dev/demoAssistantData';
+import { withDemoGroup } from '../../features/assistant/dev/demoGroup';
 import { buildContextBlock } from '../../features/assistant/engine/context';
 import type { AssistantData, Dataset } from '../../features/assistant/engine/types';
 import { EVAL_CASES, type EvalCase } from './cases';
@@ -95,9 +96,10 @@ function bridgeTransport(usage: StepUsage[]): StepTransport {
 async function runCase(testCase: EvalCase): Promise<CaseResult> {
   const { data, userName } = CUSTOM
     ? CUSTOM.evalData(TODAY)
-    : (({ data: d, demo }) => ({ data: d, userName: demo.userName }))(
-        demoAssistantData(testCase.profile, TODAY),
-      );
+    : (({ data: d, demo }) => ({
+        data: testCase.group ? withDemoGroup(d) : d,
+        userName: demo.userName,
+      }))(demoAssistantData(testCase.profile, TODAY));
   const usage: StepUsage[] = [];
   const conversation = new AssistantConversation(bridgeTransport(usage), () => data);
   const context = buildContextBlock(data, {

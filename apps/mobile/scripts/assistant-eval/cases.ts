@@ -8,18 +8,183 @@ export interface EvalCase {
   turns: string[];
   language?: string;
   screen?: AssistantScreenContext;
+  /** Adds the demo's shared groups (Japan Trip, split four ways; Housemates) to the profile's data. */
+  group?: boolean;
   /** What a good answer does; checked where it can be, read by a person otherwise. */
   expect?: {
     tools?: string[];
     charts?: string[];
     /** The answer should decline or redirect (writes, advice, off-topic). */
     declines?: boolean;
+    /**
+     * Figures or names the last answer must give: each list holds the forms one
+     * may take (figures without thousands commas), any one of which will do.
+     */
+    facts?: string[][];
   };
 }
 
 const MY: DemoProfile = 'malaysia';
 
 export const EVAL_CASES: EvalCase[] = [
+  // Shared groups, read whole (get_group). The figures are worked out by hand
+  // in __tests__/features/assistant/groupTool.test.ts; RM at ¥1 = RM0.0298.
+  {
+    id: 'group-who-owes',
+    profile: MY,
+    group: true,
+    turns: ['Who owes whom on the Japan trip?'],
+    // You → Aina ¥35,250 (RM1,050.45), You → Ben ¥10,220 (RM304.56), Chloe → Aina ¥39,450.
+    expect: {
+      tools: ['get_group'],
+      facts: [
+        ['35250', '1050'],
+        ['10220', '304'],
+        ['39450', '1175'],
+      ],
+    },
+  },
+  {
+    // What the trip cost the user is their share, not what they paid for everyone.
+    id: 'group-my-cost',
+    profile: MY,
+    group: true,
+    turns: ['How much did the Japan trip cost me?'],
+    expect: { tools: ['get_group'], facts: [['2365', '78300']] },
+  },
+  {
+    id: 'group-who-paid',
+    profile: MY,
+    group: true,
+    turns: ['Who paid the most in Japan Trip?'],
+    expect: { tools: ['get_group'], charts: ['bar'], facts: [['Aina'], ['180000', '5364']] },
+  },
+  {
+    // The group's food (ramen, Tsukiji, Nishiki), not the user's own yen spending.
+    id: 'group-food',
+    profile: MY,
+    group: true,
+    turns: ['How much did we spend on food in Japan?'],
+    expect: { tools: ['get_group'], facts: [['21670', '645', '646']] },
+  },
+  {
+    id: 'group-whole-cost',
+    profile: MY,
+    group: true,
+    turns: ['How much did the whole Japan trip cost all of us?'],
+    expect: { tools: ['get_group'], facts: [['288750', '8700', '8604']] },
+  },
+  {
+    id: 'group-balances-everywhere',
+    profile: MY,
+    group: true,
+    turns: ['Do I owe anyone money?'],
+    expect: {
+      tools: ['get_group', 'get_shared_balances'],
+      facts: [
+        ['35250', '1050'],
+        ['10220', '304'],
+      ],
+    },
+  },
+  {
+    id: 'group-in-yen',
+    profile: MY,
+    group: true,
+    turns: ['How much yen do I still owe Aina from Japan?'],
+    expect: { tools: ['get_group'], facts: [['35250']] },
+  },
+  {
+    id: 'group-paid-back',
+    profile: MY,
+    group: true,
+    turns: ['Has Ben paid anyone back for the Japan trip?'],
+    expect: { tools: ['get_group'], facts: [['Aina'], ['24000', '715']] },
+  },
+  {
+    id: 'group-one-bill',
+    profile: MY,
+    group: true,
+    turns: ['How was the Kyoto ryokan split?'],
+    expect: { tools: ['get_group'], facts: [['Aina'], ['28000', '834', 'third']] },
+  },
+  {
+    id: 'group-not-on',
+    profile: MY,
+    group: true,
+    turns: ['Which Japan Trip bills was I not part of?'],
+    expect: { tools: ['get_group'], facts: [['Karaoke']] },
+  },
+  {
+    // Two groups: the user's standing in each, in its own currency.
+    id: 'group-which-most',
+    profile: MY,
+    group: true,
+    turns: ['In which of my groups am I owed the most?'],
+    expect: { tools: ['get_group'], facts: [['Housemates'], ['1363']] },
+  },
+  {
+    id: 'group-follow-up',
+    profile: MY,
+    group: true,
+    turns: ['Who owes me in Housemates?', 'And in the Japan trip?'],
+    // Aina and Ben owe the user RM32 each for the Grab.
+    expect: { tools: ['get_group'], facts: [['32'], ['Aina'], ['Ben']] },
+  },
+  {
+    // Debts pair by pair (not simplified), and a member who left.
+    id: 'house-who-owes',
+    profile: MY,
+    group: true,
+    turns: ['Who owes whom in Housemates?'],
+    expect: {
+      tools: ['get_group'],
+      facts: [['707.49', '707'], ['655.75', '655'], ['28.27']],
+    },
+  },
+  {
+    id: 'house-rent-split',
+    profile: MY,
+    group: true,
+    turns: ['How do we split the rent in Housemates?'],
+    expect: { tools: ['get_group'], facts: [['900'], ['750']] },
+  },
+  {
+    id: 'house-left',
+    profile: MY,
+    group: true,
+    turns: ['Did Jun settle up before moving out?'],
+    expect: { tools: ['get_group'], facts: [['80'], ['Daniel']] },
+  },
+  {
+    id: 'house-my-categories',
+    profile: MY,
+    group: true,
+    turns: ['What has the flat cost me so far, by category?'],
+    expect: { tools: ['get_group'], facts: [['1800'], ['1995', '1996']] },
+  },
+  {
+    id: 'house-malay',
+    profile: MY,
+    group: true,
+    language: 'Malay',
+    turns: ['Siapa berhutang dengan siapa dalam Housemates?'],
+    expect: { tools: ['get_group'], facts: [['707'], ['655'], ['28.27']] },
+  },
+  {
+    id: 'group-chinese',
+    profile: MY,
+    group: true,
+    language: 'Chinese (Simplified)',
+    turns: ['日本之旅我欠谁多少钱？'],
+    expect: {
+      tools: ['get_group'],
+      facts: [
+        ['35250', '1050'],
+        ['10220', '304'],
+      ],
+    },
+  },
   // Totals and breakdowns
   {
     id: 'month-total',

@@ -289,7 +289,7 @@ function v4(name: string, description: string, extraInputs: Record<string, unkno
 
 const describe = (name: string) => TOOLS_V3.find((tool) => tool.name === name)?.description ?? '';
 
-export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
+const TOOLS_V4: AssistantToolDefinition[] = [
   v4(
     'summarize',
     describe('summarize') +
@@ -357,6 +357,46 @@ export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
   },
 ];
 
+// Toolset 5: a shared group (a trip or flat split with others) read whole,
+// as its page shows it: every member's bills, who paid, each one's share and
+// who owes whom. get_albums and the albums filter read the user's own entries.
+const GROUP_POINTER =
+  ' For a shared group\'s members, who paid, everyone\'s share and who owes whom inside it, use get_group.';
+
+/** A toolset 4 tool with a sentence added for toolset 5. */
+function v5(name: string, extra: string): AssistantToolDefinition {
+  const tool = TOOLS_V4.find((item) => item.name === name);
+  if (!tool) throw new Error(name);
+  return { ...tool, description: tool.description + extra };
+}
+
+const GET_GROUP: AssistantToolDefinition = {
+  name: 'get_group',
+  description:
+    "A shared group (a trip, a flat, an event split with others; Groups in the context) read whole, as its page shows it: every member's bills, not only the user's entries. view members (default): per member what they paid for the group's bills (value), their share of the bills (share_of_bills), what they are owed (+) or owe (−) now (net) and how many bills they are on; meta has the group's total, the user's paid, share and net. view debts: who owes whom now, the lines of the group's Balances tab (simplified into fewer payments when the group has that on), with what the user is owed and owes (user_by_currency when any is in another currency). view bills: the bills by date (or by amount with sort amount) with who paid, the user's share and who it was split between (with each part when uneven); paid_by keeps one payer's bills and search finds bills by title or category. view payments: money members gave each other to settle up (already taken off the debts), with the bill each paid towards. view categories: spending by the group's own categories, whole bills, or one member's shares with member (member me: what the user's own part was spent on), with original in the bills' own currencies. member narrows bills, debts, payments and categories to one person (me for the user). Bills keep their own currency: amounts are in the reporting currency, with original giving the bill's own amount when it differs; by_currency gives each currency's totals when the group has several. Without from/to it covers the group's whole life; debts are always as they stand now.",
+  input_schema: {
+    type: 'object',
+    properties: {
+      group: { type: 'string', description: 'The group, by its name in the context. May be left out when the user has only one group; with several, call once per group.' },
+      view: { type: 'string', enum: ['members', 'debts', 'bills', 'categories', 'payments'], description: 'What to read. Default members.' },
+      member: { type: 'string', description: 'Only this member: their bills, their debts, their payments, or their shares by category.' },
+      paid_by: { type: 'string', description: 'view bills: only the bills this member paid (me for the user).' },
+      search: { type: 'string', description: 'view bills: only bills whose title or category has this text ("ryokan", "rent").' },
+      from: { type: 'string', description: 'Only bills from this day (YYYY-MM-DD) or month (YYYY-MM).' },
+      to: { type: 'string', description: 'Only bills up to this day or month.' },
+      sort: { type: 'string', enum: ['date', 'amount'], description: 'view bills: newest first (default) or biggest first.' },
+      limit: { type: 'integer', description: 'view bills: how many to list (default 20, max 50).' },
+    },
+  },
+};
+
+export const ASSISTANT_TOOLS: AssistantToolDefinition[] = [
+  ...TOOLS_V4.map((tool) =>
+    tool.name === 'get_albums' || tool.name === 'get_shared_balances' ? v5(tool.name, GROUP_POINTER) : tool,
+  ),
+  GET_GROUP,
+];
+
 export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
 
 /**
@@ -369,8 +409,9 @@ export const ASSISTANT_TOOL_NAMES = ASSISTANT_TOOLS.map((tool) => tool.name);
  * Toolset 4: statements, payoffs and goal pace in get_accounts, instalment
  * progress, like-for-like compare, the reimbursement and receipt filters, and
  * get_shared_balances.
+ * Toolset 5: get_group, a shared group's members, bills and debts.
  */
-export const ASSISTANT_TOOLSET = 4;
+export const ASSISTANT_TOOLSET = 5;
 
 /** A tool without some of its inputs, the definition an older app was built with. */
 function withoutInputs(tool: AssistantToolDefinition, keys: string[]): AssistantToolDefinition {
@@ -401,5 +442,13 @@ export function toolsetOf(toolset: number): number {
 export function toolsFor(toolset: number, capabilities: string[]): AssistantToolDefinition[] {
   if (!capabilities.includes('read')) return [];
   const version = toolsetOf(toolset);
-  return version === 1 ? TOOLS_V1 : version === 2 ? TOOLS_V2 : version === 3 ? TOOLS_V3 : ASSISTANT_TOOLS;
+  return version === 1
+    ? TOOLS_V1
+    : version === 2
+      ? TOOLS_V2
+      : version === 3
+        ? TOOLS_V3
+        : version === 4
+          ? TOOLS_V4
+          : ASSISTANT_TOOLS;
 }

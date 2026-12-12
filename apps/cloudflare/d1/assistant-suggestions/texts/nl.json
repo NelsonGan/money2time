@@ -59,5 +59,16 @@
   "split_most": "Met wie splits ik het vaakst rekeningen?",
   "tax_room": "Welke aftrekposten kan ik nog meer claimen?",
   "tax_claimed": "Hoeveel aftrek heb ik tot nu toe geclaimd?",
-  "tax_spending": "Wat heb ik dit jaar uitgegeven aan gezondheid, onderwijs en sport?"
+  "tax_spending": "Wat heb ik dit jaar uitgegeven aan gezondheid, onderwijs en sport?",
+  "group_who_owes": "Wie is wie wat schuldig in {{album}}?",
+  "group_settle": "Wie moet ik betalen in {{album}}?",
+  "group_my_share": "Wat is tot nu toe mijn deel van {{album}}?",
+  "group_who_paid": "Wie heeft het meest betaald in {{album}}?",
+  "group_top_category": "Waaraan gaven we het meest uit in {{album}}?",
+  "group_biggest": "Wat waren de grootste rekeningen in {{album}}?",
+  "album_total": "Wat heeft {{album}} me in totaal gekost?",
+  "album_biggest": "Wat waren mijn grootste uitgaven in {{album}}?",
+  "album_per_day": "Hoeveel gaf ik per dag uit in {{album}}?",
+  "album_hours": "Hoeveel werkuren heeft {{album}} gekost?",
+  "groups_balance": "Hoe sta ik ervoor in mijn groepen?"
 }

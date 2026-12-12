@@ -59,5 +59,16 @@
   "split_most": "Who do I split bills with most?",
   "tax_room": "Which reliefs can I still claim more of?",
   "tax_claimed": "How much relief have I claimed so far?",
-  "tax_spending": "What did I spend this year on health, education and sport?"
+  "tax_spending": "What did I spend this year on health, education and sport?",
+  "group_who_owes": "Who owes whom in {{album}}?",
+  "group_settle": "Who do I need to pay in {{album}}?",
+  "group_my_share": "What's my share of {{album}} so far?",
+  "group_who_paid": "Who has paid the most in {{album}}?",
+  "group_top_category": "What did we spend most on in {{album}}?",
+  "group_biggest": "What were the biggest bills in {{album}}?",
+  "album_total": "What did {{album}} cost me in total?",
+  "album_biggest": "What were my biggest expenses in {{album}}?",
+  "album_per_day": "How much did I spend per day in {{album}}?",
+  "album_hours": "How many hours of work did {{album}} cost?",
+  "groups_balance": "Where do I stand across my groups?"
 }

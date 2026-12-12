@@ -59,5 +59,16 @@
   "split_most": "Con chi divido più spesso i conti?",
   "tax_room": "Per quali detrazioni posso ancora richiedere di più?",
   "tax_claimed": "Quante detrazioni ho già richiesto finora?",
-  "tax_spending": "Quanto ho speso quest’anno in salute, istruzione e sport?"
+  "tax_spending": "Quanto ho speso quest’anno in salute, istruzione e sport?",
+  "group_who_owes": "Chi deve quanto a chi in {{album}}?",
+  "group_settle": "Chi devo pagare in {{album}}?",
+  "group_my_share": "Qual è la mia quota di {{album}} finora?",
+  "group_who_paid": "Chi ha pagato di più in {{album}}?",
+  "group_top_category": "Su cosa abbiamo speso di più in {{album}}?",
+  "group_biggest": "Quali sono stati i conti più alti in {{album}}?",
+  "album_total": "Quanto mi è costato {{album}} in totale?",
+  "album_biggest": "Quali sono state le mie spese più grandi in {{album}}?",
+  "album_per_day": "Quanto ho speso al giorno in {{album}}?",
+  "album_hours": "Quante ore di lavoro è costato {{album}}?",
+  "groups_balance": "Come sono messo nei miei gruppi?"
 }

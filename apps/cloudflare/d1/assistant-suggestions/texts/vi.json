@@ -59,5 +59,16 @@
   "split_most": "Tôi chia hóa đơn với ai nhiều nhất?",
   "tax_room": "Tôi còn có thể khai thêm khoản giảm trừ nào?",
   "tax_claimed": "Đến giờ tôi đã khai giảm trừ bao nhiêu?",
-  "tax_spending": "Năm nay tôi đã chi bao nhiêu cho sức khỏe, giáo dục và thể thao?"
+  "tax_spending": "Năm nay tôi đã chi bao nhiêu cho sức khỏe, giáo dục và thể thao?",
+  "group_who_owes": "Ai nợ ai trong {{album}}?",
+  "group_settle": "Tôi cần trả tiền cho ai trong {{album}}?",
+  "group_my_share": "Phần của tôi trong {{album}} đến giờ là bao nhiêu?",
+  "group_who_paid": "Ai đã trả nhiều nhất trong {{album}}?",
+  "group_top_category": "Chúng tôi chi nhiều nhất cho việc gì trong {{album}}?",
+  "group_biggest": "Những hóa đơn lớn nhất trong {{album}} là gì?",
+  "album_total": "{{album}} tốn của tôi tổng cộng bao nhiêu?",
+  "album_biggest": "Các khoản chi lớn nhất của tôi trong {{album}} là gì?",
+  "album_per_day": "Tôi chi bao nhiêu mỗi ngày trong {{album}}?",
+  "album_hours": "{{album}} tốn bao nhiêu giờ làm việc?",
+  "groups_balance": "Tình hình của tôi trong các nhóm thế nào?"
 }

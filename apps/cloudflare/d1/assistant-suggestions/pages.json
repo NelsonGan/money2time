@@ -94,6 +94,25 @@
     { "q": "tax_spending", "when": { "hasProfile": false } }
   ],
   "albums": [{ "q": "albums_most", "when": { "hasAlbums": true } }, { "q": "album_top" }],
-  "albums/groups": [{ "q": "groups_most", "when": { "hasAlbums": true } }, { "q": "album_top" }],
+  "albums/groups": [
+    { "q": "groups_balance", "when": { "groupTools": true, "hasAlbums": true } },
+    { "q": "groups_most", "when": { "hasAlbums": true } },
+    { "q": "album_top" }
+  ],
+  "album": [
+    { "q": "album_total", "when": { "hasEntries": true } },
+    { "q": "album_top", "when": { "hasEntries": true } },
+    { "q": "album_per_day", "when": { "hasEntries": true, "multiDay": true } },
+    { "q": "album_hours", "when": { "hasEntries": true, "hasWage": true } },
+    { "q": "album_biggest", "when": { "hasEntries": true } }
+  ],
+  "album/group": [
+    { "q": "group_who_owes", "when": { "hasDebts": true } },
+    { "q": "group_settle", "when": { "youOwe": true } },
+    { "q": "group_my_share", "when": { "hasBills": true } },
+    { "q": "group_who_paid", "when": { "hasBills": true, "hasOthers": true } },
+    { "q": "group_top_category", "when": { "hasBills": true } },
+    { "q": "group_biggest", "when": { "hasBills": true } }
+  ],
   "settings": [{ "q": "month_review" }, { "q": "save_more" }, { "q": "compare" }]
 }

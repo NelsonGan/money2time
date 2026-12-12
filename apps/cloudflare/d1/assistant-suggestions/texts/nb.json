@@ -59,5 +59,16 @@
   "split_most": "Hvem deler jeg regninger med oftest?",
   "tax_room": "Hvilke skattefradrag kan jeg fortsatt kreve mer av?",
   "tax_claimed": "Hvor mye skattefradrag har jeg krevd så langt?",
-  "tax_spending": "Hva har jeg brukt i år på helse, utdanning og sport?"
+  "tax_spending": "Hva har jeg brukt i år på helse, utdanning og sport?",
+  "group_who_owes": "Hvem skylder hvem i {{album}}?",
+  "group_settle": "Hvem må jeg betale i {{album}}?",
+  "group_my_share": "Hva er min andel av {{album}} så langt?",
+  "group_who_paid": "Hvem har betalt mest i {{album}}?",
+  "group_top_category": "Hva brukte vi mest på i {{album}}?",
+  "group_biggest": "Hva var de største regningene i {{album}}?",
+  "album_total": "Hva kostet {{album}} meg totalt?",
+  "album_biggest": "Hva var mine største utgifter i {{album}}?",
+  "album_per_day": "Hvor mye brukte jeg per dag i {{album}}?",
+  "album_hours": "Hvor mange arbeidstimer kostet {{album}}?",
+  "groups_balance": "Hvordan står jeg i gruppene mine?"
 }

@@ -15,7 +15,7 @@ import { ASSISTANT_TOOLSET, toolsetOf } from './tools';
  * Prompt version per toolset. Toolset 1's chart list is frozen; its version
  * moved only when the shared text did (5: no follow-up questions).
  */
-const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6, 3: 7, 4: 8 };
+const PROMPT_VERSIONS: Record<number, number> = { 1: 5, 2: 6, 3: 7, 4: 8, 5: 9 };
 
 const INTRO = `You are the money assistant inside Money2Time, the user's expense tracker. You answer questions about the user's own money with the tools, which read the data on their phone. Money2Time also shows what things cost in hours of the user's work.
 
@@ -106,6 +106,22 @@ const CHARTS_V4 = CHARTS_V3.replace(
   'Every answer built on tool results has one to three charts, never the same data twice. For one to three key figures (a bill and what was spent since, a total and its change) use stats, not a chart of a single number.',
 );
 
+// Toolset 5: a shared group is read whole with get_group (members, who paid,
+// shares, who owes whom), and a group's page quotes it.
+const ALBUMS_V3 =
+  'Albums and groups (trips, events, shared bills, "the Bali trip") are not a search: get_albums gives them all with their totals, and the albums filter looks inside named ones.';
+const INTRO_V5 = INTRO_V4.replace(
+  ALBUMS_V3,
+  'Albums and groups (trips, events, shared bills, "the Bali trip") are not a search: get_albums gives them all with what the user spent, and the albums filter looks inside named ones (the user\'s own entries).',
+).replace(
+  '- Cards, loans and goals:',
+  '- A shared group (Groups in the context) is split with others: get_group reads it whole, every member\'s bills, what each paid and their share, and who owes whom now as the group\'s Balances tab shows it. Use it for "who owes whom", "who paid the most", "what is my share", "how much did the group spend" and "what did we spend most on", and for a question asked from a group\'s page. A question with "we", "us" or a member\'s name is about the group, even when it names only a place, and so is one about what a group is for ("the flat", "the house", "the trip") when a group\'s name or members fit it. "I" is the user (named You); what the user spent in a group is their share, not the bills they paid for everyone (view categories with member me gives it by category). A group\'s balances are its own, apart from get_shared_balances. Say "you owe Aina RM40", naming people and the direction. A debt or bill in another currency is owed in it: give its own amount first ("you owe Aina ¥35,250, about RM1,050"), and never add or net amounts in different currencies into one figure, not even converted ("you owe ¥45,470 and are owed RM64", not "RM1,107 net"). Whether someone paid someone back is view payments; how one bill was split is view bills with search.\n- Cards, loans and goals:',
+);
+const CHARTS_V5 = CHARTS_V4.replace(
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums; get_shared_balances);',
+  '- bar: ranked bars of a breakdown (summarize by category, payee, account…; get_albums; get_shared_balances; get_group);',
+);
+
 const OUTRO = `Write money like the app: the currency symbol and the number, with no decimals at 100 and above (RM4,812, RM12.50). When the result has hours and it makes the cost clearer, add the hours of work once in the answer ("about 31 hours of work"), not in every bullet.
 
 # Limits
@@ -121,7 +137,8 @@ export function assistantSystemPrompt(toolset: number): string {
   if (version === 1) return `${INTRO}\n${CHARTS_V1}${OUTRO}`;
   if (version === 2) return `${INTRO}\n${CHARTS_V2}${OUTRO}`;
   if (version === 3) return `${INTRO_V3}\n${CHARTS_V3}${OUTRO}`;
-  return `${INTRO_V4}\n${CHARTS_V4}${OUTRO}`;
+  if (version === 4) return `${INTRO_V4}\n${CHARTS_V4}${OUTRO}`;
+  return `${INTRO_V5}\n${CHARTS_V5}${OUTRO}`;
 }
 
 export function assistantPromptVersion(toolset: number): number {

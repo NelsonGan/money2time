@@ -6,6 +6,7 @@ import {
   Repeat,
   Square,
   SquareCheck,
+  Users,
   Wallet,
 } from 'lucide-react-native';
 import { type ReactNode, useMemo } from 'react';
@@ -391,6 +392,8 @@ function openLink(target: OpenTarget | undefined): { label: string; icon: Lucide
       return { label: I18n.t('assistant.open_accounts'), icon: Wallet };
     case 'albums':
       return { label: I18n.t('assistant.open_albums'), icon: Images };
+    case 'album':
+      return { label: I18n.t('assistant.open_group'), icon: Users };
     default:
       return undefined;
   }

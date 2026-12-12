@@ -59,5 +59,16 @@
   "split_most": "Z kim najczęściej dzielę rachunki?",
   "tax_room": "Z jakich ulg mogę jeszcze skorzystać bardziej?",
   "tax_claimed": "Ile ulg wykorzystałem do tej pory?",
-  "tax_spending": "Ile w tym roku wydano na zdrowie, edukację i sport?"
+  "tax_spending": "Ile w tym roku wydano na zdrowie, edukację i sport?",
+  "group_who_owes": "Kto jest komu winien w {{album}}?",
+  "group_settle": "Komu mam zapłacić w {{album}}?",
+  "group_my_share": "Jaki jest dotąd mój udział w {{album}}?",
+  "group_who_paid": "Kto zapłacił najwięcej w {{album}}?",
+  "group_top_category": "Na co wydaliśmy najwięcej w {{album}}?",
+  "group_biggest": "Jakie były największe rachunki w {{album}}?",
+  "album_total": "Ile łącznie kosztował mnie {{album}}?",
+  "album_biggest": "Jakie były moje największe wydatki w {{album}}?",
+  "album_per_day": "Ile wydawałem dziennie w {{album}}?",
+  "album_hours": "Ile godzin pracy kosztował {{album}}?",
+  "groups_balance": "Jak wyglądają moje rozliczenia w grupach?"
 }

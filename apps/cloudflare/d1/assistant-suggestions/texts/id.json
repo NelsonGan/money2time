@@ -59,5 +59,16 @@
   "split_most": "Dengan siapa saya paling sering patungan tagihan?",
   "tax_room": "Keringanan pajak apa yang masih bisa saya klaim lebih banyak?",
   "tax_claimed": "Berapa keringanan pajak yang sudah saya klaim sejauh ini?",
-  "tax_spending": "Berapa pengeluaran saya tahun ini untuk kesehatan, pendidikan, dan olahraga?"
+  "tax_spending": "Berapa pengeluaran saya tahun ini untuk kesehatan, pendidikan, dan olahraga?",
+  "group_who_owes": "Siapa berutang kepada siapa di {{album}}?",
+  "group_settle": "Siapa yang harus saya bayar di {{album}}?",
+  "group_my_share": "Berapa bagian saya di {{album}} sejauh ini?",
+  "group_who_paid": "Siapa yang paling banyak membayar di {{album}}?",
+  "group_top_category": "Untuk apa kami paling banyak berbelanja di {{album}}?",
+  "group_biggest": "Apa tagihan terbesar di {{album}}?",
+  "album_total": "Berapa total biaya {{album}} untuk saya?",
+  "album_biggest": "Apa pengeluaran terbesar saya di {{album}}?",
+  "album_per_day": "Berapa pengeluaran saya per hari di {{album}}?",
+  "album_hours": "Berapa jam kerja yang dihabiskan {{album}}?",
+  "groups_balance": "Bagaimana posisi saya di grup-grup saya?"
 }

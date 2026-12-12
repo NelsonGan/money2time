@@ -59,5 +59,16 @@
   "split_most": "我最常和誰分攤帳單？",
   "tax_room": "哪些減免我還可以多申請一些？",
   "tax_claimed": "到目前為止我已申請多少減免？",
-  "tax_spending": "我今年在醫療、教育和運動上花了多少？"
+  "tax_spending": "我今年在醫療、教育和運動上花了多少？",
+  "group_who_owes": "{{album}}裡誰欠誰錢？",
+  "group_settle": "在{{album}}裡我需要付錢給誰？",
+  "group_my_share": "目前{{album}}裡我分攤了多少？",
+  "group_who_paid": "{{album}}裡誰付得最多？",
+  "group_top_category": "{{album}}裡我們花最多的是什麼？",
+  "group_biggest": "{{album}}裡最大的幾筆帳是什麼？",
+  "album_total": "{{album}}總共花了我多少？",
+  "album_biggest": "我在{{album}}裡最大的幾筆開銷是什麼？",
+  "album_per_day": "我在{{album}}裡每天花多少？",
+  "album_hours": "{{album}}相當於多少小時的工作？",
+  "groups_balance": "我在各個群組裡的帳怎麼樣？"
 }

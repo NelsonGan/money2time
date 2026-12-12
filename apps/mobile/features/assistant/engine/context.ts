@@ -15,7 +15,7 @@ import {
   weekdayOf,
   weekStartOf,
 } from './data';
-import type { AssistantAlbum, AssistantData } from './types';
+import type { AssistantAlbum, AssistantData, AssistantGroup } from './types';
 
 /** Where the user opened the assistant from, described for the model. */
 export interface AssistantScreenContext {
@@ -37,13 +37,73 @@ interface ContextOptions {
 const MAX_ALBUM_NAMES = 30;
 
 /** "Albums: Bali Trip; Tokyo (archived)." — every album, so "the Bali trip" resolves without a tool call. */
-function albumLine(title: string, albums: readonly AssistantAlbum[]): string | null {
+function albumLine(
+  title: string,
+  albums: readonly AssistantAlbum[],
+  /** What follows a name in brackets ("with Aina, Ben"), besides archived. */
+  detailOf: (album: AssistantAlbum) => string | null = () => null,
+): string | null {
   if (albums.length === 0) return null;
-  const names = albums
-    .slice(0, MAX_ALBUM_NAMES)
-    .map((album) => (album.archived ? `${album.name} (archived)` : album.name));
+  const names = albums.slice(0, MAX_ALBUM_NAMES).map((album) => {
+    const details = [detailOf(album), album.archived ? 'archived' : null].filter(Boolean);
+    return details.length ? `${album.name} (${details.join(', ')})` : album.name;
+  });
   const more = albums.length - names.length;
   return `${title}: ${names.join('; ')}${more > 0 ? `; and ${more} more` : ''}.`;
+}
+
+/**
+ * A shared group's line: who else is in it and where the user stands there
+ * ("with Aina, Ben; the user owes 45,470 JPY and is owed RM64.00").
+ */
+function groupDetailOf(data: AssistantData, groupId: string): string {
+  const group = data.groups?.find((item) => item.id === groupId);
+  // An album whose sharing ended keeps its line, but not the group's own rows.
+  if (!group) return 'sharing ended';
+  const others = group.members.filter((member) => !member.self && !member.left).map((m) => m.name);
+  const shown = others.slice(0, 5).join(', ');
+  const people = others.length
+    ? `with ${shown}${others.length > 5 ? ` and ${others.length - 5} more` : ''}`
+    : null;
+  const { owe, owed, self } = groupStanding([group]);
+  // Without the user among its members, the debts say nothing of where they stand.
+  if (!self) return people ?? '';
+  const sides = [
+    owe.size ? `owes ${perCurrency(data, owe)}` : null,
+    owed.size ? `is owed ${perCurrency(data, owed)}` : null,
+  ].filter(Boolean);
+  const standing = `the user ${sides.length ? sides.join(' and ') : 'is settled up'}`;
+  return [people, standing].filter(Boolean).join('; ');
+}
+
+/** "45,470 JPY + RM64.00": amounts each in its own currency, never added up. */
+function perCurrency(data: AssistantData, totals: ReadonlyMap<string, number>): string {
+  return [...totals].map(([currency, value]) => amount(data, value, currency)).join(' + ');
+}
+
+/**
+ * What the user owes and is owed in shared groups, as their Balances tabs show
+ * it (each group apart from the Balances page): per currency, since a debt is
+ * owed in its own. `self` says whether the user is a member of any of them.
+ */
+function groupStanding(groups: readonly AssistantGroup[]): {
+  owe: Map<string, number>;
+  owed: Map<string, number>;
+  self: boolean;
+} {
+  const owe = new Map<string, number>();
+  const owed = new Map<string, number>();
+  let found = false;
+  for (const group of groups) {
+    const self = group.members.find((member) => member.self);
+    if (!self) continue;
+    found = true;
+    for (const debt of group.debts) {
+      const side = debt.from === self.id ? owe : debt.to === self.id ? owed : null;
+      side?.set(debt.currency, (side.get(debt.currency) ?? 0) + debt.amount);
+    }
+  }
+  return { owe, owed, self: found };
 }
 
 /** "18th": the day of the month as people say it, for statement and payment days. */
@@ -175,6 +235,15 @@ function paybackLine(data: AssistantData): string | null {
   }
   if (owed > 0.005) parts.push(`friends owe the user ${amount(data, owed)} for split bills`);
   if (owe > 0.005) parts.push(`the user owes friends ${amount(data, owe)}`);
+  // Shared groups keep their own balances (get_group), apart from the above.
+  const groups = groupStanding(data.groups ?? []);
+  if (groups.owed.size || groups.owe.size) {
+    const sides = [
+      groups.owed.size ? `the user is owed ${perCurrency(data, groups.owed)}` : null,
+      groups.owe.size ? `the user owes ${perCurrency(data, groups.owe)}` : null,
+    ].filter(Boolean);
+    parts.push(`in shared groups ${sides.join(' and ')}`);
+  }
   return parts.length ? `Waiting: ${parts.join('; ')}.` : null;
 }
 
@@ -248,6 +317,7 @@ export function buildContextBlock(data: AssistantData, options: ContextOptions):
     albumLine(
       'Groups (shared)',
       albums.filter((album) => album.kind === 'group'),
+      (album) => groupDetailOf(data, album.id),
     ),
   ]) {
     if (line) lines.push(line);
