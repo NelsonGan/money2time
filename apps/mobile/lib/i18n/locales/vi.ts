@@ -5103,6 +5103,7 @@ const vi = {
         paid: 'Đã trả',
         paid_by: 'Người trả',
         your_share: 'Phần của bạn',
+        member_share: 'Phần của {{name}}',
         net: 'Ròng',
         bills: 'Hóa đơn',
       },

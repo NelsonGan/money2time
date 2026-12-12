@@ -5131,6 +5131,7 @@ const sv = {
         paid: 'Betalade',
         paid_by: 'Betalt av',
         your_share: 'Din andel',
+        member_share: 'Andel: {{name}}',
         net: 'Netto',
         bills: 'Notor',
       },

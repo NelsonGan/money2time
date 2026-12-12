@@ -5160,6 +5160,7 @@ const it = {
         paid: 'Ha pagato',
         paid_by: 'Pagato da',
         your_share: 'La tua quota',
+        member_share: 'Quota di {{name}}',
         net: 'Netto',
         bills: 'Spese',
       },

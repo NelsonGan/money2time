@@ -5141,6 +5141,7 @@ const pl = {
         paid: 'Zapłacił(a)',
         paid_by: 'Zapłacone przez',
         your_share: 'Twój udział',
+        member_share: 'Udział: {{name}}',
         net: 'Netto',
         bills: 'Rachunki',
       },

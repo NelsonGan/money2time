@@ -5098,6 +5098,7 @@ const hi = {
         paid: 'भुगतान किया',
         paid_by: 'भुगतान किसने किया',
         your_share: 'आपका हिस्सा',
+        member_share: '{{name}} का हिस्सा',
         net: 'शुद्ध',
         bills: 'बिल',
       },

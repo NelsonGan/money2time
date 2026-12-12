@@ -37,6 +37,7 @@ const COLUMN_NAMES: Record<string, string> = {
   paid: 'paid',
   paid_by: 'paid_by',
   user_share: 'your_share',
+  member_share: 'share',
   share_of_bills: 'share',
   net: 'net',
   bills: 'bills',
@@ -55,6 +56,10 @@ export function columnTitle(key: string, meta: Record<string, Cell>): string {
   if ((key === 'period' || key === 'baseline') && typeof meta.period_from === 'string') {
     const labels = comparisonLabels(meta);
     if (labels[key]) return labels[key];
+  }
+  // Another member's part of each bill is named after them ("Alex's share").
+  if (key === 'member_share' && typeof meta.member === 'string' && meta.member) {
+    return I18n.t('assistant.chart.columns.member_share', { name: meta.member });
   }
   const groupBy = meta.group_by ?? meta._group_by;
   const group = typeof groupBy === 'string' ? groupBy : '';

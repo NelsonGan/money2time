@@ -175,7 +175,11 @@ describe('get_group', () => {
       2100 * JPY,
       2,
     );
-    expect(japan({ view: 'bills', member: 'me' }).meta.member).toBe('You');
+    // Their part is a money column, so a table formats it like the amounts.
+    expect(chloe.columns).toContainEqual({ key: 'member_share', format: 'money' });
+    const mine = japan({ view: 'bills', member: 'me' });
+    expect(mine.meta.member).toBe('You');
+    expect(mine.columns.map((column) => column.key)).not.toContain('member_share');
   });
 
   it('finds bills by who paid them or by their title, with each part of an uneven split', () => {

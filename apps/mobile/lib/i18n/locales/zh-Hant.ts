@@ -4822,6 +4822,7 @@ const zhHant = {
         paid: '已付',
         paid_by: '付款人',
         your_share: '你的份額',
+        member_share: '{{name}}的份額',
         net: '淨額',
         bills: '帳單',
       },

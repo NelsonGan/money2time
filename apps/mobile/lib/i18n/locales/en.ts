@@ -5103,6 +5103,7 @@ const en = {
         paid: 'Paid',
         paid_by: 'Paid by',
         your_share: 'Your share',
+        member_share: "{{name}}'s share",
         net: 'Net',
         bills: 'Bills',
       },

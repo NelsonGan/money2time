@@ -5137,6 +5137,7 @@ const ru = {
         paid: 'Платил(а)',
         paid_by: 'Кто платил',
         your_share: 'Ваша доля',
+        member_share: 'Доля: {{name}}',
         net: 'Чистыми',
         bills: 'Счета',
       },

@@ -5135,6 +5135,7 @@ const da = {
         paid: 'Betalte',
         paid_by: 'Betalt af',
         your_share: 'Din andel',
+        member_share: 'Andel: {{name}}',
         net: 'Netto',
         bills: 'Regninger',
       },

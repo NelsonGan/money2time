@@ -5136,6 +5136,7 @@ const tr = {
         paid: 'Ödedi',
         paid_by: 'Ödeyen',
         your_share: 'Sizin payınız',
+        member_share: 'Pay: {{name}}',
         net: 'Net',
         bills: 'Faturalar',
       },
