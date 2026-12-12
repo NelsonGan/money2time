@@ -14,7 +14,7 @@
  * Worker can ship in any order.
  */
 
-import { signingHeaders } from '~/services/requestSigning';
+import { sendSigned, signingHeaders } from '~/services/requestSigning';
 import { readReceiptBase64, receiptFileForUpload } from '~/services/userAssets';
 import { getErrorMessage } from '~/utils/errorHandling';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
@@ -124,12 +124,14 @@ async function sendScan(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(`${base}/scan`, {
-      method: 'POST',
-      headers: { 'Content-Type': contentType, ...signingHeaders(appUserId) },
-      signal: controller.signal,
-      body,
-    });
+    const response = await sendSigned(() =>
+      fetch(`${base}/scan`, {
+        method: 'POST',
+        headers: { 'Content-Type': contentType, ...signingHeaders(appUserId) },
+        signal: controller.signal,
+        body,
+      }),
+    );
     if (!response.ok) {
       let payload: ErrorPayload | null = null;
       try {
@@ -165,15 +167,17 @@ async function postScan(body: Record<string, unknown>): Promise<unknown> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(`${base}/scan`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...signingHeaders(String(body.appUserId ?? '')),
-      },
-      signal: controller.signal,
-      body: JSON.stringify(body),
-    });
+    const response = await sendSigned(() =>
+      fetch(`${base}/scan`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...signingHeaders(String(body.appUserId ?? '')),
+        },
+        signal: controller.signal,
+        body: JSON.stringify(body),
+      }),
+    );
 
     if (!response.ok) {
       throw await toScanError(response);

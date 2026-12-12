@@ -5,7 +5,7 @@
  * account.
  */
 
-import { signingHeaders } from '~/services/requestSigning';
+import { sendSigned, signingHeaders } from '~/services/requestSigning';
 import { getErrorMessage } from '~/utils/errorHandling';
 
 import type { Coordinate, NearbyCategory, PlaceResult } from '../lib/placeTypes';
@@ -70,15 +70,17 @@ async function post(path: string, body: Record<string, unknown>): Promise<PlaceR
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...signingHeaders(String(body.appUserId ?? '')),
-      },
-      signal: controller.signal,
-      body: JSON.stringify(body),
-    });
+    const response = await sendSigned(() =>
+      fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...signingHeaders(String(body.appUserId ?? '')),
+        },
+        signal: controller.signal,
+        body: JSON.stringify(body),
+      }),
+    );
     let payload: { places?: unknown; error?: string } = {};
     try {
       payload = (await response.json()) as typeof payload;

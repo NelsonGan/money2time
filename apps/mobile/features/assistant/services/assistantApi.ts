@@ -5,7 +5,7 @@
  * signed-in app may ask, and credits belong to the account. The pages'
  * suggested questions come from their own Worker (suggestionsApi.ts).
  */
-import { signingHeaders } from '~/services/requestSigning';
+import { sendSigned, signingHeaders } from '~/services/requestSigning';
 import { getErrorMessage } from '~/utils/errorHandling';
 
 import {
@@ -85,16 +85,18 @@ async function post(
   const abort = () => controller.abort();
   signal?.addEventListener('abort', abort);
   try {
-    const response = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        ...signingHeaders(body.appUserId),
-      },
-      signal: controller.signal,
-      body: JSON.stringify(body),
-    });
+    const response = await sendSigned(() =>
+      fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          ...signingHeaders(body.appUserId),
+        },
+        signal: controller.signal,
+        body: JSON.stringify(body),
+      }),
+    );
     let payload: unknown = null;
     try {
       payload = await response.json();

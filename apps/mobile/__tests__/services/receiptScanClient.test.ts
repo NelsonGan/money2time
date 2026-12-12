@@ -24,6 +24,7 @@ const oldWorkerReply = () =>
 const isMultipart = (options?: RequestInit) =>
   String((options?.headers as Record<string, string>)?.['Content-Type']).startsWith('multipart/');
 jest.mock('~/services/requestSigning', () => ({
+  ...jest.requireActual('~/services/requestSigning'),
   signingHeaders: jest.fn(() => ({ 'X-Signature': 'signed', 'X-Timestamp': '123' })),
 }));
 
