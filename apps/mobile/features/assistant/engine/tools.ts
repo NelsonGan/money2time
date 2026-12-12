@@ -59,6 +59,7 @@ import {
   weekdayOf,
   weekStartOf,
 } from './data';
+import { getGroup } from './groupTool';
 import type {
   AssistantData,
   Cell,
@@ -1981,6 +1982,7 @@ const TOOLS: Record<string, (data: AssistantData, input: Input, ref: string) => 
   net_worth_history: netWorthHistory,
   get_albums: getAlbums,
   get_shared_balances: getSharedBalances,
+  get_group: getGroup,
 };
 
 export const ASSISTANT_TOOL_NAMES = Object.keys(TOOLS);

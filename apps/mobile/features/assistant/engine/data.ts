@@ -210,7 +210,7 @@ export function hasWage(data: AssistantData): boolean {
  * that does ("car" → "Car Loan", not "Healthcare"), else any name holding it.
  * Several equally good matches mean none: the model is asked to pick.
  */
-function partialMatch<T>(
+export function partialMatch<T>(
   items: readonly T[],
   nameOf: (item: T) => string,
   wanted: string,
@@ -234,7 +234,7 @@ function partialMatch<T>(
   return { ambiguous: [] };
 }
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')

@@ -10,6 +10,7 @@ import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { assistantRecurringRules } from '../engine/data';
 import type { AssistantData } from '../engine/types';
+import { assistantGroupOf } from '../lib/groupData';
 
 /** The language answers are written in, named in English for the model. */
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -112,6 +113,11 @@ export function useAssistantData(): {
         })),
       // The bills the Balances page leaves to their (shared) groups.
       settledInGroups: a.getAlbumOwnedTransactionIds(),
+      // Each shared group's own bills, members and debts (get_group).
+      groups: albumShares.flatMap((share) => {
+        const album = a.albums.find((item) => item.id === share.ledgerId && !item.deletedAt);
+        return album ? [assistantGroupOf(share, album.name)] : [];
+      }),
     };
   }, []);
 

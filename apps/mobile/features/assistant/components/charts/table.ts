@@ -33,6 +33,13 @@ const COLUMN_NAMES: Record<string, string> = {
   date: 'date',
   change: 'change',
   diff: 'change',
+  // A shared group (get_group).
+  paid: 'paid',
+  paid_by: 'paid_by',
+  user_share: 'your_share',
+  share_of_bills: 'share',
+  net: 'net',
+  bills: 'bills',
 };
 /** A key's usual name; split columns are named after the user's own groups ("constructor"). */
 const ownName = (key: string): string | undefined =>
@@ -51,8 +58,12 @@ export function columnTitle(key: string, meta: Record<string, Cell>): string {
   }
   const groupBy = meta.group_by ?? meta._group_by;
   const group = typeof groupBy === 'string' ? groupBy : '';
-  const name =
-    key === 'label'
+  // A dataset can say what its value column is ("paid" in a group's members).
+  const valueName =
+    key === 'value' && typeof meta._value_name === 'string' ? meta._value_name : null;
+  const name = valueName
+    ? ownName(valueName)
+    : key === 'label'
       ? TIME_GROUPS.has(group)
         ? 'period'
         : (ownName(group) ?? 'name')

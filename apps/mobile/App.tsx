@@ -3030,6 +3030,9 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
             backToMain();
             requestOpenAlbumsTab(target.tab);
             return;
+          case 'album':
+            navigation.navigate('AlbumDetail', { albumId: target.id });
+            return;
           case 'transaction':
             navigation.navigate('EditTransaction', { transactionId: target.id });
             return;

@@ -59,5 +59,16 @@
   "split_most": "Sino ang pinakamadalas kong ka-split ng bill?",
   "tax_room": "Aling mga tax relief ang puwede ko pang dagdagan ang claim?",
   "tax_claimed": "Magkano na ang na-claim kong relief sa ngayon?",
-  "tax_spending": "Magkano ang nagastos ko ngayong taon sa kalusugan, edukasyon at sports?"
+  "tax_spending": "Magkano ang nagastos ko ngayong taon sa kalusugan, edukasyon at sports?",
+  "group_who_owes": "Sino ang may utang kanino sa {{album}}?",
+  "group_settle": "Sino ang kailangan kong bayaran sa {{album}}?",
+  "group_my_share": "Magkano ang bahagi ko sa {{album}} sa ngayon?",
+  "group_who_paid": "Sino ang pinakamaraming nagbayad sa {{album}}?",
+  "group_top_category": "Saan kami pinakamaraming gumastos sa {{album}}?",
+  "group_biggest": "Ano ang pinakamalalaking bill sa {{album}}?",
+  "album_total": "Magkano ang kabuuang gastos ko sa {{album}}?",
+  "album_biggest": "Ano ang pinakamalalaki kong gastos sa {{album}}?",
+  "album_per_day": "Magkano ang nagastos ko bawat araw sa {{album}}?",
+  "album_hours": "Ilang oras ng trabaho ang nagastos sa {{album}}?",
+  "groups_balance": "Kumusta ang balanse ko sa mga grupo ko?"
 }

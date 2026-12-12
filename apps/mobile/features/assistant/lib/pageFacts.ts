@@ -183,7 +183,95 @@ export function albumsPage(
       label: String(I18n.t(isGroups ? 'assistant.context.groups_label' : 'nav.tab_albums')),
       subject: first,
     },
-    // `album` fills "What did I spend most on in {{album}}?".
-    facts: { hasAlbums: albums.length > 0, album: first },
+    // `album` fills "What did I spend most on in {{album}}?"; `groupTools`
+    // says this app can read a group whole (get_group), for questions about
+    // where the user stands in their groups.
+    facts: { hasAlbums: albums.length > 0, album: first, groupTools: isGroups },
+  };
+}
+
+/** A shared group's figures, as its page shows them, already formatted. */
+export interface GroupPageFacts {
+  /** The other members' names. */
+  others: readonly string[];
+  bills: number;
+  /** What the group spent: "¥82,400" (each currency apart: "¥82,400 + RM450"). */
+  total?: string;
+  /** The user's share of the bills, formatted the same way. */
+  yourShare?: string;
+  /** Who owes whom now, as Balances lists it: "Aina owes you ¥3,000". */
+  debts: readonly string[];
+  /** The user owes someone / is owed by someone in the group. */
+  youOwe: boolean;
+  owedToYou: boolean;
+  /** The line the page quotes: "You owe ¥1,200 · Your share ¥27,000". */
+  detail?: string;
+}
+
+/**
+ * An album's own page, or a shared group's: what it is, what it cost the
+ * user and, for a group, everyone's bills and who owes whom. A group asks the
+ * group's questions ("Who owes whom in Japan Trip?"), else its album's.
+ */
+export function albumPage(input: {
+  name: string;
+  /** "12–18 Dec 2026", when it has dates. */
+  dates?: string;
+  /** What the user spent in it, formatted. */
+  spent?: string;
+  /** The user's own entries in it. */
+  entries: number;
+  /** Its entries span more than a day (a trip's spending per day). */
+  multiDay: boolean;
+  hasWage: boolean;
+  group?: GroupPageFacts | null;
+}): AssistantPage {
+  const { group } = input;
+  const when = input.dates ? `; ${input.dates}` : '';
+  let description: string;
+  if (group) {
+    const members = group.others.length
+      ? `with ${group.others.slice(0, 8).join(', ')}${group.others.length > 8 ? ` and ${group.others.length - 8} more` : ''}`
+      : 'no one else has joined yet';
+    const spent = group.bills
+      ? `${group.bills} bill${group.bills === 1 ? '' : 's'}${group.total ? `, the group spent ${group.total}` : ''}${group.yourShare ? `, the user's share ${group.yourShare}` : ''}`
+      : 'no bills yet';
+    const debts = group.debts.length
+      ? `Who owes whom: ${some(group.debts, 8)}`
+      : group.bills
+        ? 'Everyone is settled up'
+        : '';
+    description = `The page of the shared group "${input.name}" (${members}${when}), with every member's bills, a Breakdown and a Balances tab: ${spent}.${debts ? ` ${debts}.` : ''}`;
+  } else {
+    const spent = input.entries
+      ? `${input.entries} entr${input.entries === 1 ? 'y' : 'ies'}${input.spent ? `, ${input.spent} spent` : ''}`
+      : 'no entries yet';
+    description = `The page of the album "${input.name}" (the user's own, not shared${when}): ${spent}.`;
+  }
+  return {
+    id: group ? 'album/group' : 'album',
+    context: {
+      source: 'album',
+      description,
+      label: input.name,
+      period: input.dates,
+      detail: group ? group.detail : input.entries ? input.spent : undefined,
+      subject: input.name,
+    },
+    facts: {
+      album: input.name,
+      hasEntries: input.entries > 0,
+      multiDay: input.multiDay,
+      hasWage: input.hasWage,
+      ...(group
+        ? {
+            hasBills: group.bills > 0,
+            hasOthers: group.others.length > 0,
+            hasDebts: group.debts.length > 0,
+            youOwe: group.youOwe,
+            owedToYou: group.owedToYou,
+          }
+        : {}),
+    },
   };
 }

@@ -59,5 +59,16 @@
   "split_most": "割り勘が一番多い相手は誰？",
   "tax_room": "まだ多く申請できる控除はどれ？",
   "tax_claimed": "これまでに申請した控除はいくら？",
-  "tax_spending": "今年、健康・教育・スポーツにいくら使った？"
+  "tax_spending": "今年、健康・教育・スポーツにいくら使った？",
+  "group_who_owes": "{{album}}で誰が誰にいくら借りている？",
+  "group_settle": "{{album}}で誰に払えばいい？",
+  "group_my_share": "{{album}}の私の負担額はいくら？",
+  "group_who_paid": "{{album}}で一番多く払ったのは誰？",
+  "group_top_category": "{{album}}で私たちが一番使ったものは？",
+  "group_biggest": "{{album}}で一番大きな支払いは？",
+  "album_total": "{{album}}に全部でいくらかかった？",
+  "album_biggest": "{{album}}での私の大きな出費は？",
+  "album_per_day": "{{album}}で1日いくら使った？",
+  "album_hours": "{{album}}は何時間分の労働だった？",
+  "groups_balance": "グループごとの私の収支は？"
 }

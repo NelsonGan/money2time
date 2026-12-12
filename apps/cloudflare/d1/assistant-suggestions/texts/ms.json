@@ -59,5 +59,16 @@
   "split_most": "Dengan siapa saya paling kerap berkongsi bil?",
   "tax_room": "Pelepasan cukai mana yang masih boleh saya tuntut lebih?",
   "tax_claimed": "Berapa banyak pelepasan cukai yang sudah saya tuntut setakat ini?",
-  "tax_spending": "Berapa yang saya belanjakan tahun ini untuk kesihatan, pendidikan dan sukan?"
+  "tax_spending": "Berapa yang saya belanjakan tahun ini untuk kesihatan, pendidikan dan sukan?",
+  "group_who_owes": "Siapa berhutang dengan siapa dalam {{album}}?",
+  "group_settle": "Siapa yang perlu saya bayar dalam {{album}}?",
+  "group_my_share": "Berapa bahagian saya dalam {{album}} setakat ini?",
+  "group_who_paid": "Siapa yang paling banyak membayar dalam {{album}}?",
+  "group_top_category": "Apa yang paling banyak kami belanjakan dalam {{album}}?",
+  "group_biggest": "Apakah bil terbesar dalam {{album}}?",
+  "album_total": "Berapa jumlah kos {{album}} untuk saya?",
+  "album_biggest": "Apakah perbelanjaan terbesar saya dalam {{album}}?",
+  "album_per_day": "Berapa saya belanja sehari dalam {{album}}?",
+  "album_hours": "Berapa jam kerja kos {{album}}?",
+  "groups_balance": "Bagaimana kedudukan saya dalam kumpulan saya?"
 }

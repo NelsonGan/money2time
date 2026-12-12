@@ -137,6 +137,7 @@ describe('catalogQuestions', () => {
     const groups = albumsPage('groups', [{ name: 'Flat 4B', total: 'RM900' }]);
     expect(groups.id).toBe('albums/groups');
     expect(texts(groups.id, groups.facts)).toEqual([
+      'Where do I stand across my groups?',
       'Which groups cost me the most?',
       'What did I spend most on in Flat 4B?',
     ]);

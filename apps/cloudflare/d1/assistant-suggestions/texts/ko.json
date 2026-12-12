@@ -59,5 +59,16 @@
   "split_most": "가장 자주 더치페이하는 사람은 누구인가요?",
   "tax_room": "아직 더 공제받을 수 있는 항목은 뭔가요?",
   "tax_claimed": "지금까지 공제받은 금액은 얼마인가요?",
-  "tax_spending": "올해 건강, 교육, 운동에 얼마를 썼나요?"
+  "tax_spending": "올해 건강, 교육, 운동에 얼마를 썼나요?",
+  "group_who_owes": "{{album}}에서 누가 누구에게 빚졌나요?",
+  "group_settle": "{{album}}에서 누구에게 갚아야 하나요?",
+  "group_my_share": "지금까지 {{album}}에서 내 몫은 얼마인가요?",
+  "group_who_paid": "{{album}}에서 누가 가장 많이 냈나요?",
+  "group_top_category": "{{album}}에서 우리는 어디에 가장 많이 썼나요?",
+  "group_biggest": "{{album}}에서 가장 큰 지출은 무엇이었나요?",
+  "album_total": "{{album}}에 총 얼마를 썼나요?",
+  "album_biggest": "{{album}}에서 내 가장 큰 지출은 무엇이었나요?",
+  "album_per_day": "{{album}}에서 하루에 얼마를 썼나요?",
+  "album_hours": "{{album}}에 몇 시간의 노동이 들었나요?",
+  "groups_balance": "내 그룹들의 정산 상황은 어떤가요?"
 }

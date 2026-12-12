@@ -45,6 +45,65 @@ export interface AssistantData {
    * group's entries.
    */
   settledInGroups?: ReadonlySet<string>;
+  /**
+   * Each shared group's own records (get_group): every member's bills, not
+   * only the user's entries, and who owes whom as its Balances tab shows it.
+   */
+  groups?: readonly AssistantGroup[];
+}
+
+/** A member of a shared group. */
+export interface AssistantGroupMember {
+  id: string;
+  /** As the group shows it; the user's own reads as "You" in their language. */
+  name: string;
+  /** The user. */
+  self: boolean;
+  /** Left the group: their bills stay. */
+  left: boolean;
+}
+
+/** A bill of a shared group, in its own currency. */
+export interface AssistantGroupBill {
+  id: string;
+  /** YYYY-MM-DD. */
+  date: string;
+  title: string | null;
+  /** The group's own category, by its name. */
+  category: string;
+  amount: number;
+  currency: string;
+  /** The member who paid it. */
+  paidBy: string;
+  /** Each member's part of it. */
+  shares: readonly { memberId: string; amount: number }[];
+}
+
+/**
+ * A shared group (an album shared with others), as its page shows it: the
+ * whole group's bills, payments and debts, each in its own currency.
+ */
+export interface AssistantGroup {
+  /** The album's id. */
+  id: string;
+  name: string;
+  members: readonly AssistantGroupMember[];
+  /** Its bills that still stand. */
+  bills: readonly AssistantGroupBill[];
+  /** Payments between members that still stand (Settle up, Record a payment). */
+  payments: readonly {
+    date: string;
+    from: string;
+    to: string;
+    amount: number;
+    currency: string;
+    /** The bill it paid towards, by its title (or category); null for a payment on no bill. */
+    bill: string | null;
+  }[];
+  /** Who owes whom now: the Balances tab's lines (simplified when the group has that on). */
+  debts: readonly { from: string; to: string; amount: number; currency: string }[];
+  /** "Simplify group debts" is on: fewer payments than each pair's own debts. */
+  simplified: boolean;
 }
 
 /** An album (the user's own) or a group (shared), as the assistant reads it. */
@@ -103,6 +162,8 @@ export type OpenTarget =
   | { screen: 'recurring' }
   | { screen: 'accounts' }
   | { screen: 'albums'; tab: 'albums' | 'groups' }
+  /** A group's (album's) own page. */
+  | { screen: 'album'; id: string }
   | { screen: 'transaction'; id: string };
 
 /**

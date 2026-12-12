@@ -59,5 +59,16 @@
   "split_most": "Faturaları en çok kimle bölüşüyorum?",
   "tax_room": "Hangi vergi indirimlerinden hâlâ daha fazla yararlanabilirim?",
   "tax_claimed": "Şimdiye kadar ne kadar vergi indirimi talep ettim?",
-  "tax_spending": "Bu yıl sağlık, eğitim ve spora ne kadar harcadım?"
+  "tax_spending": "Bu yıl sağlık, eğitim ve spora ne kadar harcadım?",
+  "group_who_owes": "{{album}} içinde kim kime borçlu?",
+  "group_settle": "{{album}} içinde kime ödeme yapmalıyım?",
+  "group_my_share": "Şu ana kadar {{album}} içindeki payım ne kadar?",
+  "group_who_paid": "{{album}} içinde en çok kim ödedi?",
+  "group_top_category": "{{album}} içinde en çok neye harcadık?",
+  "group_biggest": "{{album}} içindeki en büyük faturalar hangileriydi?",
+  "album_total": "{{album}} bana toplam kaça mal oldu?",
+  "album_biggest": "{{album}} içindeki en büyük harcamalarım neydi?",
+  "album_per_day": "{{album}} içinde günde ne kadar harcadım?",
+  "album_hours": "{{album}} kaç saatlik çalışmaya mal oldu?",
+  "groups_balance": "Gruplarımda durumum ne?"
 }

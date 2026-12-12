@@ -59,5 +59,16 @@
   "split_most": "Avec qui est-ce que je partage le plus de factures ?",
   "tax_room": "Pour quels allègements puis-je encore réclamer plus ?",
   "tax_claimed": "Quel montant d’allègements ai-je déjà réclamé jusqu’ici ?",
-  "tax_spending": "Combien ai-je dépensé cette année en santé, éducation et sport ?"
+  "tax_spending": "Combien ai-je dépensé cette année en santé, éducation et sport ?",
+  "group_who_owes": "Qui doit combien à qui dans {{album}} ?",
+  "group_settle": "Qui dois-je rembourser dans {{album}} ?",
+  "group_my_share": "Quelle est ma part de {{album}} jusqu’ici ?",
+  "group_who_paid": "Qui a le plus payé dans {{album}} ?",
+  "group_top_category": "Où avons-nous le plus dépensé dans {{album}} ?",
+  "group_biggest": "Quelles ont été les plus grosses factures de {{album}} ?",
+  "album_total": "Combien m’a coûté {{album}} au total ?",
+  "album_biggest": "Quelles ont été mes plus grosses dépenses dans {{album}} ?",
+  "album_per_day": "Combien ai-je dépensé par jour dans {{album}} ?",
+  "album_hours": "Combien d’heures de travail {{album}} m’a-t-il coûté ?",
+  "groups_balance": "Où en suis-je dans mes groupes ?"
 }

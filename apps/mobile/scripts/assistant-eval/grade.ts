@@ -122,6 +122,14 @@ export function gradeTurn(
   const failed = turn.toolCalls.filter((call) => !call.ok).length;
   if (failed) checks.push({ name: 'tool-errors', ok: false, detail: `${failed}` });
 
+  // The figures and names a right answer gives, each in one of its forms.
+  if (last && testCase.expect?.facts) {
+    const plain = prose.replace(/(\d),(?=\d{3}\b)/g, '$1').toLowerCase();
+    const missing = testCase.expect.facts
+      .filter((forms) => !forms.some((form) => plain.includes(form.toLowerCase())))
+      .map((forms) => forms[0]);
+    checks.push({ name: 'facts', ok: missing.length === 0, detail: missing.join(', ') });
+  }
   // The page's own figures (its line for the model) and the context are given, like the question.
   const given = [turn.question, testCase.screen?.description ?? '', context].join('\n');
   const ungrounded = ungroundedFigures(prose, charts, datasets, given, rate);
@@ -180,6 +188,10 @@ function ungroundedFigures(
 
 function collectNumbers(value: unknown, out: number[]) {
   if (typeof value === 'number') out.push(value);
+  // Figures inside strings ("35250 JPY", "user owes 45470 JPY; …") are results too.
+  else if (typeof value === 'string')
+    for (const match of value.matchAll(/\d[\d,]*(?:\.\d+)?/g))
+      out.push(Number(match[0].replace(/,/g, '')));
   else if (Array.isArray(value)) value.forEach((item) => collectNumbers(item, out));
   else if (value && typeof value === 'object')
     Object.values(value).forEach((item) => collectNumbers(item, out));

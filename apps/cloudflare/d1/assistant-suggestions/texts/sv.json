@@ -59,5 +59,16 @@
   "split_most": "Vem delar jag räkningar med oftast?",
   "tax_room": "Vilka skatteavdrag kan jag fortfarande utnyttja mer av?",
   "tax_claimed": "Hur mycket skatteavdrag har jag yrkat hittills?",
-  "tax_spending": "Vad har jag spenderat i år på hälsa, utbildning och sport?"
+  "tax_spending": "Vad har jag spenderat i år på hälsa, utbildning och sport?",
+  "group_who_owes": "Vem är skyldig vem i {{album}}?",
+  "group_settle": "Vem behöver jag betala i {{album}}?",
+  "group_my_share": "Vad är min andel av {{album}} hittills?",
+  "group_who_paid": "Vem har betalat mest i {{album}}?",
+  "group_top_category": "Vad spenderade vi mest på i {{album}}?",
+  "group_biggest": "Vilka var de största notorna i {{album}}?",
+  "album_total": "Vad kostade {{album}} mig totalt?",
+  "album_biggest": "Vilka var mina största utgifter i {{album}}?",
+  "album_per_day": "Hur mycket spenderade jag per dag i {{album}}?",
+  "album_hours": "Hur många arbetstimmar kostade {{album}}?",
+  "groups_balance": "Hur ligger jag till i mina grupper?"
 }

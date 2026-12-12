@@ -6,9 +6,12 @@
 
 import { demoAssistantData } from '../../features/assistant/dev/demoAssistantData';
 import type { DemoProfile } from '../../features/assistant/dev/demoData';
+import { withDemoGroup } from '../../features/assistant/dev/demoGroup';
 import { runAssistantTool } from '../../features/assistant/engine/tools';
 import type { AssistantData } from '../../features/assistant/engine/types';
+import { groupPageFacts } from '../../features/assistant/lib/groupPage';
 import {
+  albumPage,
   albumsPage,
   goalsPage,
   instalmentsPage,
@@ -57,7 +60,12 @@ export function sentimentFacts(data: AssistantData, period: string) {
   return { period, regrets: sad, happy };
 }
 
-function casesOf(id: string, page: AssistantPage, profile: DemoProfile = 'malaysia'): EvalCase[] {
+function casesOf(
+  id: string,
+  page: AssistantPage,
+  profile: DemoProfile = 'malaysia',
+  group = false,
+): EvalCase[] {
   const { context } = page;
   const title = [context.label, context.period].filter(Boolean).join(' · ');
   // The sheet shows three.
@@ -65,6 +73,7 @@ function casesOf(id: string, page: AssistantPage, profile: DemoProfile = 'malays
   return questions.map(({ question }, index) => ({
     id: `page-${id}-${index + 1}`,
     profile,
+    ...(group ? { group } : {}),
     screen: { source: context.source, description: context.description },
     turns: [questionWithQuote(question, { title, detail: context.detail })],
   }));
@@ -315,8 +324,45 @@ export function pageCases(today: string): EvalCase[] {
     ['goals-none', goalsPage([])],
     ['instalments-none', instalmentsPage([])],
   ];
+  // A shared group's page and an album's, as AlbumDetailScreen describes them.
+  const withGroup = withDemoGroup(data);
+  const japan = withGroup.groups![0];
+  const groupPages: [string, AssistantPage][] = [
+    [
+      'group',
+      albumPage({
+        name: japan.name,
+        dates: '10–16 Nov 2026',
+        entries: japan.bills.length,
+        multiDay: true,
+        hasWage: true,
+        group: groupPageFacts(japan),
+      }),
+    ],
+    [
+      'groups',
+      albumsPage('groups', [
+        {
+          name: japan.name,
+          total: rm(Number(meta(withGroup, 'get_albums', { kind: 'groups' }).rows[0].value)),
+        },
+      ]),
+    ],
+  ];
+  const bali = albums.rows.find((album) => album.label === 'Bali Trip')!;
   return [
     ...pages.flatMap(([id, page]) => casesOf(id, page)),
     ...empty.flatMap(([id, page]) => casesOf(id, page, 'student')),
+    ...groupPages.flatMap(([id, page]) => casesOf(id, page, 'malaysia', true)),
+    ...casesOf(
+      'album',
+      albumPage({
+        name: 'Bali Trip',
+        spent: rm(Number(bali.value)),
+        entries: Number(bali.count),
+        multiDay: true,
+        hasWage: true,
+      }),
+    ),
   ];
 }
