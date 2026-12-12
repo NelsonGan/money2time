@@ -4827,6 +4827,7 @@ const zh = {
       },
     },
     open: '打开助手',
+    button: '提问',
     chats: '对话',
     page_placeholder: '询问此页面',
     chats_empty: '还没有对话',

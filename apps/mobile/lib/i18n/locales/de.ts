@@ -5205,6 +5205,7 @@ const de = {
       },
     },
     open: 'Assistent öffnen',
+    button: 'Fragen',
     chats: 'Chats',
     page_placeholder: 'Frag etwas zu dieser Seite',
     chats_empty: 'Noch keine Chats',

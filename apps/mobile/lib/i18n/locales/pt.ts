@@ -5159,6 +5159,7 @@ const pt = {
       },
     },
     open: 'Abrir o Assistente',
+    button: 'Perguntar',
     chats: 'Conversas',
     page_placeholder: 'Pergunte sobre esta página',
     chats_empty: 'Ainda não há conversas',

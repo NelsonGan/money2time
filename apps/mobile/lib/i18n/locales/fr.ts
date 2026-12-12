@@ -5201,6 +5201,7 @@ const fr = {
       },
     },
     open: 'Ouvrir l’Assistant',
+    button: 'Demander',
     chats: 'Discussions',
     page_placeholder: 'Poser une question sur cette page',
     chats_empty: 'Aucune discussion pour l’instant',

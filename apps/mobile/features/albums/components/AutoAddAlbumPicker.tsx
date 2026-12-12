@@ -4,6 +4,7 @@ import { memo, type ReactNode, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FLOATING_ROW_HEIGHT } from '~/components/navigation/AddFab';
 import { CategoryEmoji, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { SINGLE_LINE_TEXT_INPUT_STYLE } from '~/components/ui/textInputStyles';
@@ -24,7 +25,7 @@ import { formatAlbumMonthYear } from '../utils';
 const SEARCH_FROM = 6;
 const TILE = 40;
 /** The floating Auto-add pill: as tall as the Assistant button beside it. */
-const CARD_HEIGHT = 50;
+const CARD_HEIGHT = FLOATING_ROW_HEIGHT;
 const CARD_TILE = 34;
 
 /**

@@ -5137,6 +5137,7 @@ const sv = {
       },
     },
     open: 'Öppna Assistenten',
+    button: 'Fråga',
     chats: 'Chattar',
     page_placeholder: 'Fråga om den här sidan',
     chats_empty: 'Inga chattar än',

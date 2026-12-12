@@ -5153,6 +5153,7 @@ const id = {
       },
     },
     open: 'Buka Asisten',
+    button: 'Tanya',
     chats: 'Obrolan',
     page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada obrolan',

@@ -5205,6 +5205,7 @@ const fil = {
       },
     },
     open: 'Buksan ang Assistant',
+    button: 'Magtanong',
     chats: 'Mga chat',
     page_placeholder: 'Magtanong tungkol sa page na ito',
     chats_empty: 'Wala pang chat',

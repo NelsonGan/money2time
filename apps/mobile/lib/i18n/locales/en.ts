@@ -5109,6 +5109,8 @@ const en = {
       },
     },
     open: 'Open the Assistant',
+    /** The floating Assistant button's label: one short verb. */
+    button: 'Ask',
     chats: 'Chats',
     page_placeholder: 'Ask about this page',
     chats_empty: 'No chats yet',

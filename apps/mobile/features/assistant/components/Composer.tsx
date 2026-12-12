@@ -1,6 +1,14 @@
 import { ArrowUp, Plus } from 'lucide-react-native';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, TextInput, View, type ViewInstance } from 'react-native';
+import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Keyboard,
+  Pressable,
+  TextInput,
+  type TextInputInstance,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
@@ -64,11 +72,17 @@ export function Composer({
   busy = false,
   placeholder,
   footer,
+  autoFocus = false,
+  inputRef,
   onSend,
 }: {
   busy?: boolean;
   /** Default "Ask about your money". */
   placeholder?: string;
+  /** Focus the field, and bring up the keyboard, as the box appears. */
+  autoFocus?: boolean;
+  /** The field, for a caller that focuses it again later. */
+  inputRef?: Ref<TextInputInstance>;
   /** Beside the + while the box is open (the chat's credits). */
   footer?: ReactNode;
   /** True when the question went: the box then empties. */
@@ -249,10 +263,12 @@ export function Composer({
             {expanded ? null : attachButton}
             <TextInput
               {...REPLAY_PRIVATE}
+              ref={inputRef}
               value={draft}
               onChangeText={setDraft}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
+              autoFocus={autoFocus}
               placeholder={placeholder ?? I18n.t('assistant.placeholder')}
               placeholderTextColor={colors.textMuted}
               multiline

@@ -5104,6 +5104,7 @@ const hi = {
       },
     },
     open: 'असिस्टेंट खोलें',
+    button: 'पूछें',
     chats: 'चैट',
     page_placeholder: 'इस पेज के बारे में पूछें',
     chats_empty: 'अभी कोई चैट नहीं',

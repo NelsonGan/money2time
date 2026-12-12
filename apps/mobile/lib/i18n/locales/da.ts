@@ -5141,6 +5141,7 @@ const da = {
       },
     },
     open: 'Åbn Assistenten',
+    button: 'Spørg',
     chats: 'Chats',
     page_placeholder: 'Spørg om denne side',
     chats_empty: 'Ingen chats endnu',

@@ -5147,6 +5147,7 @@ const pl = {
       },
     },
     open: 'Otwórz Asystenta',
+    button: 'Zapytaj',
     chats: 'Czaty',
     page_placeholder: 'Zapytaj o tę stronę',
     chats_empty: 'Brak czatów',

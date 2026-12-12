@@ -1,8 +1,19 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronRight, History } from 'lucide-react-native';
+import { History } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
+import {
+  Image,
+  type LayoutChangeEvent,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type TextInputInstance,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -20,6 +31,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { ClayIcon, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -37,7 +49,30 @@ import { Composer, MAX_QUESTION } from './Composer';
 import { QuestionList } from './QuestionList';
 
 /** How much of the button stays on screen when it is tucked away: a tab to pull it back. */
-const TUCKED_SLIVER = 20;
+const TUCKED_SLIVER = 30;
+/** The Ask pill's width before it is first laid out (English, clay). */
+const ESTIMATED_WIDTH = 92;
+/** The clay pill's art, in three slices so it stretches to any label's width. */
+const CLAY_PILL = {
+  left: require('~/assets/assistant/ask-pill-left.png'),
+  middle: require('~/assets/assistant/ask-pill-middle.png'),
+  right: require('~/assets/assistant/ask-pill-right.png'),
+};
+/** The slices' pill body is 150 px tall: px to points at the button's height. */
+const CLAY_PX = ASSISTANT_FAB_SIZE / 150;
+/** Each cap: the pill's round end (half its height) and a sliver of its straight side. */
+const CLAY_CAP_WIDTH = 80 * CLAY_PX;
+/** The slices are 159 px tall: 2 px of margin above the body and its baked shadow below. */
+const CLAY_ART_HEIGHT = 159 * CLAY_PX;
+/** Where the art sits so its clay body exactly fills the button. */
+const CLAY_ART_FRAME = {
+  top: -2 * CLAY_PX,
+  left: -2 * CLAY_PX,
+  right: -2 * CLAY_PX,
+  height: CLAY_ART_HEIGHT,
+};
+/** The label on cream clay, in both themes: the clay is not tinted, so neither is its text. */
+const CLAY_LABEL_COLOR = '#4A3424';
 /** Past either end a drag moves the button this fraction of the finger's travel. */
 const RUBBER_BAND = 0.22;
 /** Settles like a thrown sheet: quick, with a small overshoot, carrying the swipe's speed. */
@@ -72,13 +107,15 @@ interface AssistantFabProps {
 }
 
 /**
- * The Assistant's way in from a main page: a small round button in the
- * bottom-left corner. Tapping it opens a sheet with questions about what the
- * page shows and a box to ask something else about it; either opens the
- * Assistant with the page as its context. It can be dragged like a
- * picture-in-picture video: up or down to any height between the tab bar and
- * the page's header, where it stays, and toward the left edge to tuck it away,
- * where it springs off screen leaving a sliver with a chevron. Swiping the
+ * The Assistant's way in from a main page: an "Ask" pill in the bottom-left
+ * corner, as tall as the + across from it (soft clay, or a flat card with the
+ * flat icon style). Tapping it opens a sheet with questions about what the
+ * page shows and a box to ask something else about it, already focused with
+ * the keyboard up; either opens the Assistant with the page as its context.
+ * It can be dragged like a picture-in-picture video: up or down to any height
+ * between the tab bar and the page's header, where it stays, and toward the
+ * left edge to tuck it away, where it springs off screen leaving a tab with
+ * the sparkle. Swiping the
  * sliver back or tapping it brings the button out. Both are remembered across
  * pages and launches. Hidden when the person turned it off in Assistant
  * settings, and with the side rail, which has the Assistant as an item.
@@ -89,6 +126,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   const prefs = useAssistantPrefs();
   const { navPlacement } = useDeviceLayout();
   const visible = useAssistantFabEnabled() && (standalone || navPlacement !== 'side');
+  const isFlat = useIsFlatIcons();
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -99,10 +137,26 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
   // beside it widens. A drag can overshoot either end a little (rubber band).
-  const tuckDistance = ASSISTANT_FAB_SIZE - TUCKED_SLIVER + (edgeInset ?? 0);
+  // The pill is as wide as its label, so it is measured once laid out.
+  const [width, setWidth] = useState(ESTIMATED_WIDTH);
+  const tuckDistance = width - TUCKED_SLIVER + (edgeInset ?? 0);
   const offset = useSharedValue(tucked ? tuckDistance : 0);
   // Where the button is heading, so the saved choice does not restart a throw.
   const target = useSharedValue(tucked ? tuckDistance : 0);
+  const onButtonLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const next = Math.round(event.nativeEvent.layout.width);
+      if (next === width) return;
+      // Tucked, it moves to its new tuck at once: a new width is not a swipe.
+      if (target.value > 0) {
+        const nextTuck = next - TUCKED_SLIVER + (edgeInset ?? 0);
+        target.value = nextTuck;
+        offset.value = nextTuck;
+      }
+      setWidth(next);
+    },
+    [edgeInset, offset, target, width],
+  );
   const dragStart = useSharedValue(0);
   // How far the button has been dragged up from its place in the row, and the
   // most it can go (measured once the row is laid out).
@@ -256,12 +310,12 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // its room (and the gap after it) to the row once the button is lifted out
   // of it. An overshoot moves only the button, so the row does not wobble.
   const slotStyle = useAnimatedStyle(() => {
-    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
+    const out = width - Math.min(tuckDistance, Math.max(0, offset.value));
     const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
     return { width: out * (1 - lifted), marginRight: -ASSISTANT_FAB_ROW_GAP * lifted };
   });
   const buttonStyle = useAnimatedStyle(() => {
-    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
+    const out = width - Math.min(tuckDistance, Math.max(0, offset.value));
     const overshoot = offset.value - Math.min(tuckDistance, Math.max(0, offset.value));
     const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
     return {
@@ -273,20 +327,17 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
       ],
     };
   });
-  // Going away, the icon shrinks and fades; a chevron in the sliver left on
-  // screen says it can be pulled back.
-  const iconStyle = useAnimatedStyle(() => {
+  // Going away, the label fades and slides off with the pill; the sparkle
+  // settles into the round end left on screen, a tab to pull it back by.
+  const labelStyle = useAnimatedStyle(() => {
     const progress = interpolate(offset.value, [0, tuckDistance], [0, 1], Extrapolation.CLAMP);
-    return {
-      opacity: interpolate(progress, [0, 0.6], [1, 0], Extrapolation.CLAMP),
-      transform: [{ scale: 1 - progress * 0.35 }],
-    };
+    return { opacity: interpolate(progress, [0, 0.5], [1, 0], Extrapolation.CLAMP) };
   });
-  const chevronStyle = useAnimatedStyle(() => {
+  const tabStyle = useAnimatedStyle(() => {
     const progress = interpolate(offset.value, [0, tuckDistance], [0, 1], Extrapolation.CLAMP);
     return {
-      opacity: interpolate(progress, [0.55, 1], [0, 1], Extrapolation.CLAMP),
-      transform: [{ translateX: interpolate(progress, [0.55, 1], [-6, 0], Extrapolation.CLAMP) }],
+      opacity: interpolate(progress, [0.6, 1], [0, 1], Extrapolation.CLAMP),
+      transform: [{ scale: interpolate(progress, [0.6, 1], [0.6, 1], Extrapolation.CLAMP) }],
     };
   });
 
@@ -316,42 +367,63 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
             }}
-            className="items-center justify-center rounded-full border border-border/40 bg-card"
+            onLayout={onButtonLayout}
             style={[
               {
                 position: 'absolute',
                 right: 0,
                 top: 0,
-                width: ASSISTANT_FAB_SIZE,
                 height: ASSISTANT_FAB_SIZE,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.14,
-                shadowRadius: 8,
-                elevation: 5,
+                borderRadius: ASSISTANT_FAB_SIZE / 2,
               },
+              // Clay carries its own depth and baked shadow (a view shadow on
+              // iOS would trace the art's square bounds); flat needs a card.
+              isFlat
+                ? {
+                    backgroundColor: colors.card,
+                    borderWidth: StyleSheet.hairlineWidth,
+                    borderColor: withColorAlpha(colors.border, 0.9),
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 3 },
+                    shadowOpacity: 0.12,
+                    shadowRadius: 8,
+                    elevation: 4,
+                  }
+                : null,
               buttonStyle,
             ]}
           >
-            <Animated.View style={iconStyle}>
-              <ClayIcon name="ui/ask" size={32} flatSize={22} />
+            {isFlat ? null : <ClayPill />}
+            <Animated.View
+              className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
+              style={labelStyle}
+            >
+              <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
+              <Text
+                variant="bodyStrong"
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}
+                style={{ color: isFlat ? colors.text : CLAY_LABEL_COLOR }}
+              >
+                {I18n.t('assistant.button')}
+              </Text>
             </Animated.View>
             <Animated.View
               pointerEvents="none"
               style={[
                 {
                   position: 'absolute',
-                  right: 0,
+                  right: 2,
                   width: TUCKED_SLIVER,
                   top: 0,
                   bottom: 0,
                   alignItems: 'center',
                   justifyContent: 'center',
                 },
-                chevronStyle,
+                tabStyle,
               ]}
             >
-              <ChevronRight size={18} strokeWidth={2.6} color={colors.textMuted} />
+              <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
             </Animated.View>
           </Animated.View>
         </GestureDetector>
@@ -360,6 +432,27 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
     </>
   );
 }
+
+/**
+ * The Ask pill's soft-clay body: two round ends and a middle stretched between
+ * them. The middle reaches a point under each end's straight inner edge, so
+ * the ends' fractional widths leave no hairline seam between the slices.
+ */
+function ClayPill() {
+  return (
+    <View pointerEvents="none" style={[styles.clayPill, CLAY_ART_FRAME]}>
+      <Image source={CLAY_PILL.left} style={styles.clayCap} />
+      <Image source={CLAY_PILL.middle} resizeMode="stretch" style={styles.clayMiddle} />
+      <Image source={CLAY_PILL.right} style={styles.clayCap} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  clayPill: { position: 'absolute', flexDirection: 'row' },
+  clayCap: { width: CLAY_CAP_WIDTH, height: CLAY_ART_HEIGHT },
+  clayMiddle: { flex: 1, height: CLAY_ART_HEIGHT, marginHorizontal: -1 },
+});
 
 /** The page the questions are about, as a reply quote: "Breakdown · December 2026". */
 function PageQuote({ context }: { context: AssistantEntryContext }) {
@@ -385,6 +478,14 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
     </View>
   );
 }
+
+/** When the sheet focuses its box (if it is not focused yet): once it has slid in. */
+const REFOCUS_MS = 350;
+/** iOS can focus the box as it mounts in the sheet's Modal; Android waits for REFOCUS_MS. */
+const FOCUS_ON_MOUNT = Platform.OS === 'ios';
+
+/** The dim left between the status bar and the sheet at its tallest: a place to tap it closed. */
+const SHEET_TOP_GAP = 44;
 
 /** A small caps heading over a part of the sheet. */
 function SectionLabel({ children }: { children: string }) {
@@ -430,7 +531,19 @@ export function AssistantPageSheet({
   );
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // On iOS the box focuses as it mounts, so the keyboard rises with the sheet.
+  // Android leaves the keyboard down for a field that focuses as its Modal
+  // opens (and a later focus() of a focused field does nothing), so there it
+  // is focused once the sheet is up. The same call focuses it on iOS when the
+  // sheet is opened again while still sliding away, as its box stays mounted.
+  const inputRef = useRef<TextInputInstance | null>(null);
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), REFOCUS_MS);
+    return () => clearTimeout(timer);
+  }, [visible]);
   const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
     onClose();
@@ -443,12 +556,17 @@ export function AssistantPageSheet({
     });
   };
   const hasQuote = Boolean(page.context.label || page.context.period);
+  const hasSuggestions = hasQuote || questions.length > 0;
 
   return (
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
       avoidKeyboard
+      // The keyboard is up from the start, so the sheet can grow tall: it stops
+      // short of the status bar, leaving a strip of dim to tap it closed, and
+      // the page and questions scroll on a short screen or with large text.
+      maxHeight={windowHeight - insets.top - SHEET_TOP_GAP}
       style={{ paddingBottom: insets.bottom + 16 }}
     >
       <View className="items-center pt-2.5">
@@ -483,20 +601,33 @@ export function AssistantPageSheet({
           backgroundColor: withColorAlpha(colors.border, 0.9),
         }}
       />
-      <View className="gap-5 px-5 pt-4">
-        {hasQuote ? (
-          <View className="gap-2">
-            <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
-            <PageQuote context={page.context} />
-          </View>
-        ) : null}
-        {questions.length ? (
-          <View className="gap-2">
-            <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
-            <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
-          </View>
-        ) : null}
+      {hasSuggestions ? (
+        <ScrollView
+          style={{ flexShrink: 1 }}
+          contentContainerClassName="gap-5 px-5 pt-4"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          alwaysBounceVertical={false}
+        >
+          {hasQuote ? (
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
+              <PageQuote context={page.context} />
+            </View>
+          ) : null}
+          {questions.length ? (
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
+              <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
+            </View>
+          ) : null}
+        </ScrollView>
+      ) : null}
+      <View className={hasSuggestions ? 'px-5 pt-5' : 'px-5 pt-4'}>
+        {/* Ready to type: opening the sheet brings the keyboard up with it. */}
         <Composer
+          autoFocus={FOCUS_ON_MOUNT}
+          inputRef={inputRef}
           placeholder={I18n.t('assistant.page_placeholder')}
           onSend={(question, attachments) => {
             if (!question.trim() && !attachments.length) return false;
