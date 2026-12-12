@@ -31,7 +31,7 @@ export function useEdgeSwipeBack(onBack?: () => void) {
 
     return Gesture.Pan()
       .hitSlop({ left: 0, width: EDGE_START_ZONE })
-      .activeOffsetX([EDGE_ACTIVATION_X, Infinity])
+      .activeOffsetX(EDGE_ACTIVATION_X)
       .failOffsetY([-EDGE_MAX_VERTICAL_DRIFT, EDGE_MAX_VERTICAL_DRIFT])
       .onEnd((e, success) => {
         'worklet';

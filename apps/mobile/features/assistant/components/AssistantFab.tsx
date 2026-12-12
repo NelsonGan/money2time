@@ -1,19 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { History } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Image,
-  type LayoutChangeEvent,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  type TextInputInstance,
-  useWindowDimensions,
-  View,
-  type ViewInstance,
-} from 'react-native';
+import { Image, type LayoutChangeEvent, StyleSheet, View, type ViewInstance } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -29,8 +17,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ClayIcon, Text } from '~/components/ui';
-import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
-import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -39,14 +25,8 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 
-import type { ChatAttachment } from '../lib/attachmentRules';
 import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE, useAssistantFabEnabled } from '../lib/fabInset';
-import { type AssistantPage, useAssistantPageFor } from '../lib/pages';
 import { getAssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
-import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
-import { usePageQuestions } from '../lib/suggestionStore';
-import { Composer, MAX_QUESTION } from './Composer';
-import { QuestionList } from './QuestionList';
 
 /** How much of the button stays on screen when it is tucked away: a tab to pull it back. */
 const TUCKED_SLIVER = 30;
@@ -111,14 +91,13 @@ interface AssistantFabProps {
  * corner, as tall as the + across from it (soft clay, or a flat card with the
  * flat icon style). Tapping it opens a sheet with questions about what the
  * page shows and a box to ask something else about it, already focused with
- * the keyboard up; either opens the Assistant with the page as its context.
+ * the keyboard up. Asking expands the sheet into chat with the page as context.
  * It can be dragged like a picture-in-picture video: up or down to any height
  * between the tab bar and the page's header, where it stays, and toward the
  * left edge to tuck it away, where it springs off screen leaving a tab with
- * the sparkle. Swiping the
- * sliver back or tapping it brings the button out. Both are remembered across
- * pages and launches. Hidden when the person turned it off in Assistant
- * settings, and with the side rail, which has the Assistant as an item.
+ * the sparkle. Swiping the sliver back or tapping it brings the button out.
+ * The position is remembered across pages and launches. The pill stays
+ * hidden when turned off in settings or when the side rail shows Ask.
  */
 export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: AssistantFabProps) {
   const colors = useThemeColors();
@@ -129,10 +108,11 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   const isFlat = useIsFlatIcons();
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
-  const [sheetOpen, setSheetOpen] = useState(false);
-  // Hidden (turned off, or the iPhone Duo opened to the side rail): the sheet
-  // closes with it, so it does not pop up again when the button comes back.
-  if (sheetOpen && !visible) setSheetOpen(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const openSheet = useCallback(() => {
+    void triggerHaptic('selection');
+    navigation.navigate('Assistant', { sheetTab: tab });
+  }, [navigation, tab]);
 
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
@@ -216,8 +196,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
         setTucked(false);
         return;
       }
-      void triggerHaptic('selection');
-      setSheetOpen(true);
+      openSheet();
     };
     // A little extra room to grab the thin sliver when it is tucked.
     const hitSlop = { right: 12, top: 6, bottom: 6 };
@@ -300,6 +279,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
     maxLift,
     offset,
     onHoldChange,
+    openSheet,
     pressed,
     target,
     tuckDistance,
@@ -342,94 +322,86 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   });
 
   if (!visible) return null;
-  const openFromAccessibility = () => {
-    void triggerHaptic('selection');
-    setSheetOpen(true);
-  };
-
   return (
-    <>
-      <Animated.View
-        ref={slotRef}
-        onLayout={measureMaxLift}
-        entering={ZoomIn.duration(180)}
-        exiting={ZoomOut.duration(140)}
-        style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}
-      >
-        <GestureDetector gesture={gesture}>
+    <Animated.View
+      ref={slotRef}
+      onLayout={measureMaxLift}
+      entering={ZoomIn.duration(180)}
+      exiting={ZoomOut.duration(140)}
+      style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}
+    >
+      <GestureDetector gesture={gesture}>
+        <Animated.View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={I18n.t('assistant.open')}
+          // VoiceOver and TalkBack open it directly, tucked or not (the
+          // sliver's centre can be off screen, out of reach of a simulated tap).
+          accessibilityActions={[{ name: 'activate' }]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'activate') openSheet();
+          }}
+          onLayout={onButtonLayout}
+          style={[
+            {
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              height: ASSISTANT_FAB_SIZE,
+              borderRadius: ASSISTANT_FAB_SIZE / 2,
+            },
+            // Clay carries its own depth and baked shadow (a view shadow on
+            // iOS would trace the art's square bounds); flat needs a card.
+            isFlat
+              ? {
+                  backgroundColor: colors.card,
+                  borderWidth: StyleSheet.hairlineWidth,
+                  borderColor: withColorAlpha(colors.border, 0.9),
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.12,
+                  shadowRadius: 8,
+                  elevation: 4,
+                }
+              : null,
+            buttonStyle,
+          ]}
+        >
+          {isFlat ? null : <ClayPill />}
           <Animated.View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('assistant.open')}
-            // VoiceOver and TalkBack open it directly, tucked or not (the
-            // sliver's centre can be off screen, out of reach of a simulated tap).
-            accessibilityActions={[{ name: 'activate' }]}
-            onAccessibilityAction={(event) => {
-              if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
-            }}
-            onLayout={onButtonLayout}
+            className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
+            style={labelStyle}
+          >
+            <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
+            <Text
+              variant="bodyStrong"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+              style={{ color: isFlat ? colors.text : CLAY_LABEL_COLOR }}
+            >
+              {I18n.t('assistant.button')}
+            </Text>
+          </Animated.View>
+          <Animated.View
+            pointerEvents="none"
             style={[
               {
                 position: 'absolute',
-                right: 0,
+                right: 2,
+                width: TUCKED_SLIVER,
                 top: 0,
-                height: ASSISTANT_FAB_SIZE,
-                borderRadius: ASSISTANT_FAB_SIZE / 2,
+                bottom: 0,
+                alignItems: 'center',
+                justifyContent: 'center',
               },
-              // Clay carries its own depth and baked shadow (a view shadow on
-              // iOS would trace the art's square bounds); flat needs a card.
-              isFlat
-                ? {
-                    backgroundColor: colors.card,
-                    borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: withColorAlpha(colors.border, 0.9),
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 3 },
-                    shadowOpacity: 0.12,
-                    shadowRadius: 8,
-                    elevation: 4,
-                  }
-                : null,
-              buttonStyle,
+              tabStyle,
             ]}
           >
-            {isFlat ? null : <ClayPill />}
-            <Animated.View
-              className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
-              style={labelStyle}
-            >
-              <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
-              <Text
-                variant="bodyStrong"
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.3}
-                style={{ color: isFlat ? colors.text : CLAY_LABEL_COLOR }}
-              >
-                {I18n.t('assistant.button')}
-              </Text>
-            </Animated.View>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: 'absolute',
-                  right: 2,
-                  width: TUCKED_SLIVER,
-                  top: 0,
-                  bottom: 0,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                tabStyle,
-              ]}
-            >
-              <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
-            </Animated.View>
+            <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
           </Animated.View>
-        </GestureDetector>
-      </Animated.View>
-      <AssistantPageSheet tab={tab} visible={sheetOpen} onClose={() => setSheetOpen(false)} />
-    </>
+        </Animated.View>
+      </GestureDetector>
+    </Animated.View>
   );
 }
 
@@ -453,189 +425,3 @@ const styles = StyleSheet.create({
   clayCap: { width: CLAY_CAP_WIDTH, height: CLAY_ART_HEIGHT },
   clayMiddle: { flex: 1, height: CLAY_ART_HEIGHT, marginHorizontal: -1 },
 });
-
-/** The page the questions are about, as a reply quote: "Breakdown · December 2026". */
-function PageQuote({ context }: { context: AssistantEntryContext }) {
-  const colors = useThemeColors();
-  const title = [context.label, context.period].filter(Boolean).join(' · ');
-  if (!title) return null;
-  return (
-    <View className="flex-row gap-3 rounded-2xl border border-border/45 bg-card py-3 pl-3 pr-4">
-      <View
-        className="w-[3px] self-stretch rounded-full"
-        style={{ backgroundColor: colors.primary }}
-      />
-      <View className="min-w-0 shrink gap-0.5">
-        <Text variant="bodyStrong" numberOfLines={1}>
-          {title}
-        </Text>
-        {context.detail ? (
-          <Text variant="body" tone="muted" numberOfLines={1} {...REPLAY_PRIVATE}>
-            {context.detail}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-/** When the sheet focuses its box (if it is not focused yet): once it has slid in. */
-const REFOCUS_MS = 350;
-/** iOS can focus the box as it mounts in the sheet's Modal; Android waits for REFOCUS_MS. */
-const FOCUS_ON_MOUNT = Platform.OS === 'ios';
-
-/** The dim left between the status bar and the sheet at its tallest: a place to tap it closed. */
-const SHEET_TOP_GAP = 44;
-
-/** A small caps heading over a part of the sheet. */
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <Text variant="label" tone="muted" className="px-1">
-      {children}
-    </Text>
-  );
-}
-
-/** What `tab` says it shows, else its tab's general questions, else just its name. */
-function usePageFor(tab: string): AssistantPage {
-  const registered = useAssistantPageFor(tab);
-  return useMemo(
-    () => registered ?? tabPage(tab) ?? { id: tab, context: { source: tab } },
-    [registered, tab],
-  );
-}
-
-/**
- * The Assistant button's half-height sheet, from the floating button or the
- * side rail's item: the page it was opened on, up to three questions about it
- * and a box to ask something else. Asking opens the Assistant with the page as
- * its context; Chats opens the kept chats.
- */
-export function AssistantPageSheet({
-  tab,
-  visible,
-  onClose,
-}: {
-  /** The main page on screen. */
-  tab: string;
-  visible: boolean;
-  onClose: () => void;
-}) {
-  const page = usePageFor(tab);
-  // Checked for newer questions each time the sheet opens (at most every 15 minutes).
-  // Page questions all wear the Assistant's icon, as they do on its screen.
-  const catalogQuestions = usePageQuestions(page, visible);
-  const questions = useMemo(
-    () => catalogQuestions.slice(0, 3).map((item) => ({ ...item, icon: 'ui/ask' as const })),
-    [catalogQuestions],
-  );
-  const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
-  const { height: windowHeight } = useWindowDimensions();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // On iOS the box focuses as it mounts, so the keyboard rises with the sheet.
-  // Android leaves the keyboard down for a field that focuses as its Modal
-  // opens (and a later focus() of a focused field does nothing), so there it
-  // is focused once the sheet is up. The same call focuses it on iOS when the
-  // sheet is opened again while still sliding away, as its box stays mounted.
-  const inputRef = useRef<TextInputInstance | null>(null);
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), REFOCUS_MS);
-    return () => clearTimeout(timer);
-  }, [visible]);
-  const ask = (question?: string, attachments?: ChatAttachment[]) => {
-    void triggerHaptic('selection');
-    onClose();
-    navigation.navigate('Assistant', {
-      context: { ...page.context, questions: questions.map((item) => item.question) },
-      question: question?.trim().slice(0, MAX_QUESTION) || undefined,
-      attachments: attachments?.length ? attachments : undefined,
-      // Each tap asks once, also in a chat that is already open.
-      askedAt: Date.now(),
-    });
-  };
-  const hasQuote = Boolean(page.context.label || page.context.period);
-  const hasSuggestions = hasQuote || questions.length > 0;
-
-  return (
-    <BottomSheetModal
-      visible={visible}
-      onClose={onClose}
-      avoidKeyboard
-      // The keyboard is up from the start, so the sheet can grow tall: it stops
-      // short of the status bar, leaving a strip of dim to tap it closed, and
-      // the page and questions scroll on a short screen or with large text.
-      maxHeight={windowHeight - insets.top - SHEET_TOP_GAP}
-      style={{ paddingBottom: insets.bottom + 16 }}
-    >
-      <View className="items-center pt-2.5">
-        <View className="h-1 w-10 rounded-full bg-border/60" />
-      </View>
-      <View className="flex-row items-center gap-2.5 px-5 pb-3.5 pt-3">
-        <ClayIcon name="settings/assistant" size={26} flatSize={20} />
-        <Text variant="subheading" className="flex-1" accessibilityRole="header">
-          {I18n.t('assistant.title')}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            void triggerHaptic('selection');
-            onClose();
-            navigation.navigate('AssistantChats');
-          }}
-          hitSlop={8}
-          className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5 active:opacity-60"
-          style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
-        >
-          <History size={15} color={colors.text} />
-          <Text variant="caption" style={{ color: colors.text }}>
-            {I18n.t('assistant.chats')}
-          </Text>
-        </Pressable>
-      </View>
-      <View
-        className="mx-5"
-        style={{
-          height: StyleSheet.hairlineWidth,
-          backgroundColor: withColorAlpha(colors.border, 0.9),
-        }}
-      />
-      {hasSuggestions ? (
-        <ScrollView
-          style={{ flexShrink: 1 }}
-          contentContainerClassName="gap-5 px-5 pt-4"
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          alwaysBounceVertical={false}
-        >
-          {hasQuote ? (
-            <View className="gap-2">
-              <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
-              <PageQuote context={page.context} />
-            </View>
-          ) : null}
-          {questions.length ? (
-            <View className="gap-2">
-              <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
-              <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
-            </View>
-          ) : null}
-        </ScrollView>
-      ) : null}
-      <View className={hasSuggestions ? 'px-5 pt-5' : 'px-5 pt-4'}>
-        {/* Ready to type: opening the sheet brings the keyboard up with it. */}
-        <Composer
-          autoFocus={FOCUS_ON_MOUNT}
-          inputRef={inputRef}
-          placeholder={I18n.t('assistant.page_placeholder')}
-          onSend={(question, attachments) => {
-            if (!question.trim() && !attachments.length) return false;
-            ask(question, attachments);
-            return true;
-          }}
-        />
-      </View>
-    </BottomSheetModal>
-  );
-}
