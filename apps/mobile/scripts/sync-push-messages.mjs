@@ -7,8 +7,8 @@
  *   constants/appDefaults.ts (ALL_CURRENCIES' symbols)
  *     -> ../cloudflare/workers/notifications/src/messages.generated.ts
  *
- * A shared album's push reads like its Activity card ("Tess added Dinner ·
- * RM120.00", "Your share RM30.00"), so it takes the card's own strings.
+ * A group's push is one line per bill or payment ("Ann added Dinner · your
+ * share RM30.00"), from `notifications.group_activity.push`.
  * The app's files are the source; never edit the Worker's copy. The Worker's
  * CI checks out apps/cloudflare alone, hence a copy rather than an import.
  * `__tests__/scripts/syncPushMessages.test.ts` (which runs this with
@@ -30,14 +30,15 @@ export const TARGET = path.join(
 
 /** The app's strings a push is written with, by their key in the app. */
 export const PUSH_KEYS = [
-  'albums.activity.added',
-  'albums.activity.said_you_paid',
-  'albums.activity.your_share',
-  'albums.activity.paid',
-  'albums.activity.untitled',
-  'albums.activity.you',
-  'albums.activity.you_lower',
-  'review.other_entries',
+  'notifications.group_activity.push.bill_added',
+  'notifications.group_activity.push.bill_added_untitled',
+  'notifications.group_activity.push.bill_you_paid',
+  'notifications.group_activity.push.bill_you_paid_untitled',
+  'notifications.group_activity.push.paid_you',
+  'notifications.group_activity.push.says_paid_you',
+  'notifications.group_activity.push.got_your_payment',
+  'notifications.group_activity.push.says_you_paid',
+  'notifications.group_activity.push.more',
 ];
 
 function lookup(table, key) {

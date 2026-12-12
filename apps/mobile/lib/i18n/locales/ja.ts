@@ -2758,6 +2758,17 @@ const ja = {
       label: 'グループ',
       description: 'あなたが含まれる請求や支払いを誰かが追加したときにお知らせします。',
       channel_name: 'グループ',
+      push: {
+        bill_added: '{{actor}}が{{title}}を追加 · あなたの分 {{money}}',
+        bill_added_untitled: '{{actor}}が会計を追加 · あなたの分 {{money}}',
+        bill_you_paid: '{{title}}の{{money}}をあなたが支払ったと{{actor}}が記録',
+        bill_you_paid_untitled: '{{money}}の会計をあなたが支払ったと{{actor}}が記録',
+        paid_you: '{{actor}}があなたに{{money}}を支払い',
+        says_paid_you: '{{from}}があなたに{{money}}を支払ったと{{actor}}が記録',
+        got_your_payment: '{{actor}}があなたの{{money}}の支払いを受け取り',
+        says_you_paid: 'あなたが{{to}}に{{money}}を支払ったと{{actor}}が記録',
+        more: '他 {{count}} 件',
+      },
     },
     weekly_review: {
       title: '週次レビュー',

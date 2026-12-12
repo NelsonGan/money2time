@@ -76,12 +76,12 @@ afterEach(() => {
 });
 
 const billLine = {
-  key: 'albums.activity.added' as const,
+  key: 'notifications.group_activity.push.bill_added' as const,
   values: { actor: 'Ann', title: 'Dinner', money: { money: 1234.5, currency: 'MYR' } },
 };
-const shareLine = {
-  key: 'albums.activity.your_share' as const,
-  values: { money: { money: 30, currency: 'MYR' } },
+const paidLine = {
+  key: 'notifications.group_activity.push.paid_you' as const,
+  values: { actor: 'Ben', money: { money: 45, currency: 'SGD' } },
 };
 
 test('every language has every string, with the same placeholders as English', () => {
@@ -112,27 +112,18 @@ test('lines read as the app writes them: money, names, its own words', () => {
   assert.equal(formatMoney(1234.5, 'MYR'), 'RM1,234.50');
   assert.equal(formatMoney(5, 'XYZ'), 'XYZ5.00');
   assert.equal(
-    renderBody([billLine, shareLine], 'en'),
-    'Ann added Dinner · RM1,234.50\nYour share RM30.00',
+    renderBody([billLine, paidLine], 'en'),
+    `Ann added Dinner · your share RM1,234.50\nBen paid you ${formatMoney(45, 'SGD')}`,
   );
+  // A value it was not given is left out rather than shown raw.
   assert.equal(
-    renderLine(
-      {
-        key: 'albums.activity.paid',
-        values: { from: { text: 'albums.activity.you' }, to: 'Cat', money: { money: 45, currency: 'SGD' } },
-      },
-      'en',
-    ),
-    `You paid Cat ${formatMoney(45, 'SGD')}`,
-  );
-  assert.equal(
-    renderLine({ key: 'albums.activity.added', values: { actor: 'Ann', title: { text: 'albums.activity.untitled' } } }, 'en'),
-    'Ann added a bill ·',
+    renderLine({ key: 'notifications.group_activity.push.paid_you', values: { actor: 'Ann' } }, 'en'),
+    'Ann paid you',
   );
   // A name is filled in as it is, never read as a placeholder, and is kept short.
   assert.equal(
-    renderLine({ key: 'albums.activity.added', values: { actor: '{{title}}', title: 'x'.repeat(200) } }, 'en'),
-    `{{title}} added ${'x'.repeat(79)}… ·`,
+    renderLine({ ...billLine, values: { ...billLine.values, actor: '{{title}}', title: 'x'.repeat(200) } }, 'en'),
+    `{{title}} added ${'x'.repeat(79)}… · your share RM1,234.50`,
   );
   assert.match(renderLine(billLine, 'ms'), /Ann/);
   assert.notEqual(renderLine(billLine, 'ms'), renderLine(billLine, 'en'));
@@ -241,7 +232,7 @@ test('each phone gets the push in its language, in the group thread and channel'
         userId: BEN,
         topic: 'groups',
         title: '  Bali   trip ',
-        lines: [billLine, shareLine],
+        lines: [billLine, paidLine],
         data: { url: 'money2time://group/album-1' },
         threadId: 'group-album-1',
       },
@@ -257,7 +248,7 @@ test('each phone gets the push in its language, in the group thread and channel'
   assert.deepEqual(messages[0], {
     to: token('en'),
     title: 'Bali trip',
-    body: 'Ann added Dinner · RM1,234.50\nYour share RM30.00',
+    body: `Ann added Dinner · your share RM1,234.50\nBen paid you ${formatMoney(45, 'SGD')}`,
     data: { url: 'money2time://group/album-1' },
     sound: 'default',
     channelId: 'groups',

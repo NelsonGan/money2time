@@ -1331,8 +1331,8 @@ typecheck. It keeps one row per phone, an Expo push token for the Cloud Sync
 account the phone is signed in to, with the app's language and the kinds of
 notification the phone takes (`topics`). A sender names an account, a topic
 and what to say as the app's own string keys and values (`{key:
-'albums.activity.added', values: {actor, title, money}}`), never the words, so
-every phone gets the notification in its own language. The strings and
+'notifications.group_activity.push.paid_you', values: {actor, money}}`), never
+the words, so every phone gets the notification in its own language. The strings and
 currency symbols are a copy of the app's (`src/messages.generated.ts`, written
 by `pnpm run sync:push-messages` in `apps/mobile`; a Jest test fails while
 they differ). It sends through Expo's push service, which holds the APNs key
@@ -1360,10 +1360,11 @@ A new kind of notification:
 #### Group notifications
 
 When someone adds a bill to a group (a shared album) or records a payment,
-the others on it get a push: "Ann added Dinner · RM90.00" and "Your share
-RM30.00" under the group's name, as the group's Activity card writes it
-(`said_you_paid` for a bill someone else says they paid, `paid` for a
-payment, "3 more" past four entries). Tapping it opens the group
+the others on it get a push under the group's name, one line each with only
+the reader's own figure (`notifications.group_activity.push`): "Ann added
+Dinner · your share RM30.00", "Ann says you paid RM90.00 for Hotel", "Ben
+paid you RM45.00", "Ben got your RM45.00 payment", and "Ann says Ben paid you
+RM45.00" when someone else recorded it; past four entries, "+3 more". Tapping it opens the group
 (`money2time://group/<albumId>`, switching to the main ledger first). The
 writer is never told, nor anyone outside the share, and the app's close-even
 payments send nothing.

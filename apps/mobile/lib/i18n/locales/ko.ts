@@ -2738,6 +2738,17 @@ const ko = {
       label: '그룹',
       description: '누군가 나와 관련된 청구서나 결제를 추가하면 알려 드려요.',
       channel_name: '그룹',
+      push: {
+        bill_added: '{{actor}}: {{title}} 추가 · 내 몫 {{money}}',
+        bill_added_untitled: '{{actor}}: 청구 추가 · 내 몫 {{money}}',
+        bill_you_paid: '{{actor}}: {{title}} {{money}}, 내가 결제한 것으로 기록',
+        bill_you_paid_untitled: '{{actor}}: 청구 {{money}}, 내가 결제한 것으로 기록',
+        paid_you: '{{actor}} → 나 {{money}} 정산',
+        says_paid_you: '{{actor}}: {{from}} → 나 {{money}} 정산 기록',
+        got_your_payment: '{{actor}}: 내 {{money}} 정산 받음',
+        says_you_paid: '{{actor}}: 나 → {{to}} {{money}} 정산 기록',
+        more: '외 {{count}}건',
+      },
     },
     weekly_review: {
       title: '주간 리뷰',

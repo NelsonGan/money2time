@@ -286,14 +286,11 @@ export function NotificationsScreen({ onBack, onOpenDetail }: NotificationsScree
                   const group = groups[0];
                   fireTestNotificationSafe(
                     group.name ?? I18n.t('notifications.group_activity.label'),
-                    [
-                      I18n.t('albums.activity.added', {
-                        actor: 'Ben',
-                        title: 'Dinner',
-                        money: '$45.00',
-                      }),
-                      I18n.t('albums.activity.your_share', { money: '$15.00' }),
-                    ].join('\n'),
+                    I18n.t('notifications.group_activity.push.bill_added', {
+                      actor: 'Ben',
+                      title: 'Dinner',
+                      money: '$15.00',
+                    }),
                     `money2time://group/${group.ledgerId}`,
                   );
                   void triggerHaptic('success');

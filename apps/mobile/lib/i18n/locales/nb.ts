@@ -2775,6 +2775,17 @@ const nb = {
       label: 'Grupper',
       description: 'Når noen legger til en regning eller betaling du er med på.',
       channel_name: 'Grupper',
+      push: {
+        bill_added: '{{actor}} la til {{title}} · din andel {{money}}',
+        bill_added_untitled: '{{actor}} la til en regning · din andel {{money}}',
+        bill_you_paid: '{{actor}} sier at du betalte {{money}} for {{title}}',
+        bill_you_paid_untitled: '{{actor}} sier at du betalte en regning på {{money}}',
+        paid_you: '{{actor}} betalte deg {{money}}',
+        says_paid_you: '{{actor}} sier at {{from}} betalte deg {{money}}',
+        got_your_payment: '{{actor}} mottok betalingen din på {{money}}',
+        says_you_paid: '{{actor}} sier at du betalte {{to}} {{money}}',
+        more: '+{{count}} til',
+      },
     },
     weekly_review: {
       title: 'Ukentlig gjennomgang',

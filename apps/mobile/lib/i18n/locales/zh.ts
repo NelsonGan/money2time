@@ -2640,6 +2640,17 @@ const zh = {
       label: '群组',
       description: '有人添加与你有关的账单或付款时通知你。',
       channel_name: '群组',
+      push: {
+        bill_added: '{{actor}} 添加了 {{title}} · 你的份额 {{money}}',
+        bill_added_untitled: '{{actor}} 添加了一笔账单 · 你的份额 {{money}}',
+        bill_you_paid: '{{actor}} 记录你为 {{title}} 支付了 {{money}}',
+        bill_you_paid_untitled: '{{actor}} 记录你支付了一笔 {{money}} 的账单',
+        paid_you: '{{actor}} 付给你 {{money}}',
+        says_paid_you: '{{actor}} 记录 {{from}} 付给你 {{money}}',
+        got_your_payment: '{{actor}} 已收到你付的 {{money}}',
+        says_you_paid: '{{actor}} 记录你付给 {{to}} {{money}}',
+        more: '还有 {{count}} 项',
+      },
     },
     weekly_review: {
       title: '每周回顾',

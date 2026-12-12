@@ -2758,6 +2758,17 @@ const vi = {
       label: 'Nhóm',
       description: 'Khi ai đó thêm hóa đơn hoặc khoản thanh toán có bạn.',
       channel_name: 'Nhóm',
+      push: {
+        bill_added: '{{actor}} đã thêm {{title}} · phần của bạn {{money}}',
+        bill_added_untitled: '{{actor}} đã thêm một hóa đơn · phần của bạn {{money}}',
+        bill_you_paid: '{{actor}} ghi rằng bạn đã trả {{money}} cho {{title}}',
+        bill_you_paid_untitled: '{{actor}} ghi rằng bạn đã trả hóa đơn {{money}}',
+        paid_you: '{{actor}} đã trả bạn {{money}}',
+        says_paid_you: '{{actor}} ghi rằng {{from}} đã trả bạn {{money}}',
+        got_your_payment: '{{actor}} đã nhận khoản {{money}} bạn trả',
+        says_you_paid: '{{actor}} ghi rằng bạn đã trả {{to}} {{money}}',
+        more: '+{{count}} mục khác',
+      },
     },
     weekly_review: {
       title: 'Tổng kết tuần',

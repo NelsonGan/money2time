@@ -2806,6 +2806,17 @@ const nl = {
       label: 'Groepen',
       description: 'Wanneer iemand een rekening of betaling toevoegt waar je bij betrokken bent.',
       channel_name: 'Groepen',
+      push: {
+        bill_added: '{{actor}} voegde {{title}} toe · jouw deel {{money}}',
+        bill_added_untitled: '{{actor}} voegde een rekening toe · jouw deel {{money}}',
+        bill_you_paid: 'Volgens {{actor}} betaalde je {{money}} voor {{title}}',
+        bill_you_paid_untitled: 'Volgens {{actor}} betaalde je een rekening van {{money}}',
+        paid_you: '{{actor}} betaalde je {{money}}',
+        says_paid_you: 'Volgens {{actor}} betaalde {{from}} je {{money}}',
+        got_your_payment: '{{actor}} heeft je betaling van {{money}} ontvangen',
+        says_you_paid: 'Volgens {{actor}} betaalde je {{to}} {{money}}',
+        more: '+{{count}} meer',
+      },
     },
     weekly_review: {
       title: 'Wekelijkse terugblik',

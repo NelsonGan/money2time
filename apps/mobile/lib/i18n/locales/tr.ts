@@ -2786,6 +2786,17 @@ const tr = {
       label: 'Gruplar',
       description: 'Biri sizinle ilgili bir hesap ya da ödeme eklediğinde.',
       channel_name: 'Gruplar',
+      push: {
+        bill_added: '{{actor}}: {{title}} eklendi · payınız {{money}}',
+        bill_added_untitled: '{{actor}}: hesap eklendi · payınız {{money}}',
+        bill_you_paid: '{{actor}}: {{title}} için {{money}} ödediniz',
+        bill_you_paid_untitled: '{{actor}}: {{money}} tutarında bir hesap ödediniz',
+        paid_you: '{{actor}} size {{money}} ödedi',
+        says_paid_you: '{{actor}}: {{from}} size {{money}} ödedi',
+        got_your_payment: '{{actor}}: {{money}} ödemeniz alındı',
+        says_you_paid: '{{actor}}: siz → {{to}}, {{money}} ödendi',
+        more: '+{{count}} daha',
+      },
     },
     weekly_review: {
       title: 'Haftalık İnceleme',

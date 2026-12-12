@@ -95,45 +95,54 @@ test('entry ids: well formed, each once, at most MAX_EVENTS', () => {
   assert.equal(eventIdsOf(many).length, MAX_EVENTS);
 });
 
-test('a new bill tells everyone on it but its writer, with their share', () => {
+test('a new bill tells everyone on it but its writer, with their own share', () => {
   const plan = planAlbumPushes(['act-0001'], read([entry('act-0001')]), ctx);
   assert.deepEqual(plan.retry, []);
   assert.deepEqual(
     plan.notices.map((notice) => notice.userId),
     [BEN, CAT],
   );
-  assert.deepEqual(plan.notices[0].lines, [
-    {
-      key: 'albums.activity.added',
-      values: { actor: 'Ann', title: 'Dinner', money: { money: 90, currency: 'MYR' } },
-    },
-    { key: 'albums.activity.your_share', values: { money: { money: 30, currency: 'MYR' } } },
-  ]);
+  assert.deepEqual(plan.notices[0].line, {
+    key: 'notifications.group_activity.push.bill_added',
+    values: { actor: 'Ann', title: 'Dinner', money: { money: 30, currency: 'MYR' } },
+  });
+  const untitled = planAlbumPushes(
+    ['act-0001'],
+    read([entry('act-0001')], [bill('bill-1', { note: '  ' })]),
+    ctx,
+  );
+  assert.deepEqual(untitled.notices[0].line, {
+    key: 'notifications.group_activity.push.bill_added_untitled',
+    values: { actor: 'Ann', money: { money: 30, currency: 'MYR' } },
+  });
 });
 
-test('someone else saying you paid tells you so, with your share if you have one', () => {
-  const paidByBen = bill('bill-1', {
-    note: '',
-    paid_by: 'm-ben',
-    shares_json: JSON.stringify([{ memberId: 'm-ann', amount: 90 }]),
-  });
-  const plan = planAlbumPushes(['act-0001'], read([entry('act-0001')], [paidByBen]), ctx);
+test('someone else saying you paid a bill tells you what you paid', () => {
+  const paidByBen = (note: string) =>
+    bill('bill-1', {
+      note,
+      paid_by: 'm-ben',
+      shares_json: JSON.stringify([
+        { memberId: 'm-ann', amount: 60 },
+        { memberId: 'm-ben', amount: 30 },
+      ]),
+    });
+  const plan = planAlbumPushes(['act-0001'], read([entry('act-0001')], [paidByBen('')]), ctx);
   assert.deepEqual(plan.notices, [
     {
       eventId: 'act-0001',
       userId: BEN,
-      lines: [
-        {
-          key: 'albums.activity.said_you_paid',
-          values: {
-            actor: 'Ann',
-            title: { text: 'albums.activity.untitled' },
-            money: { money: 90, currency: 'MYR' },
-          },
-        },
-      ],
+      line: {
+        key: 'notifications.group_activity.push.bill_you_paid_untitled',
+        values: { actor: 'Ann', money: { money: 90, currency: 'MYR' } },
+      },
     },
   ]);
+  const titled = planAlbumPushes(['act-0001'], read([entry('act-0001')], [paidByBen('Hotel')]), ctx);
+  assert.deepEqual(titled.notices[0].line, {
+    key: 'notifications.group_activity.push.bill_you_paid',
+    values: { actor: 'Ann', title: 'Hotel', money: { money: 90, currency: 'MYR' } },
+  });
 });
 
 test('nobody is told what is not theirs to hear', () => {
@@ -187,46 +196,49 @@ test('a member who left, or two rows for one account, are told once at most', ()
   );
 });
 
-test('a payment tells its payer and payee, in their own words; a close-even does not', () => {
-  const payment = (fields: Record<string, unknown> = {}) =>
+test('a payment tells its payer and payee, naming who recorded it; a close-even does not', () => {
+  const payment = (from: string, to: string, fields: Record<string, unknown> = {}) =>
     entry('act-0002', {
       kind: 'payment_recorded',
       expense_id: null,
-      data_json: JSON.stringify({ from: 'm-ben', to: 'm-cat', currency: 'MYR', amount: 45, bills: [] }),
+      data_json: JSON.stringify({ from, to, currency: 'MYR', amount: 45, bills: [] }),
       ...fields,
     });
-  const plan = planAlbumPushes(['act-0002'], read([payment()], []), ctx);
-  assert.deepEqual(plan.notices, [
-    {
-      eventId: 'act-0002',
-      userId: BEN,
-      lines: [
-        {
-          key: 'albums.activity.paid',
-          values: {
-            from: { text: 'albums.activity.you' },
-            to: 'Cat',
-            money: { money: 45, currency: 'MYR' },
-          },
-        },
-      ],
-    },
-    {
-      eventId: 'act-0002',
-      userId: CAT,
-      lines: [
-        {
-          key: 'albums.activity.paid',
-          values: {
-            from: 'Ben',
-            to: { text: 'albums.activity.you_lower' },
-            money: { money: 45, currency: 'MYR' },
-          },
-        },
-      ],
-    },
+  const money = { money: 45, currency: 'MYR' };
+  const lines = (from: string, to: string) =>
+    planAlbumPushes(['act-0002'], read([payment(from, to)], []), ctx).notices.map((notice) => [
+      notice.userId,
+      notice.line,
+    ]);
+  // Ann paid Ben: Ben hears it from her.
+  assert.deepEqual(lines('m-ann', 'm-ben'), [
+    [BEN, { key: 'notifications.group_activity.push.paid_you', values: { actor: 'Ann', money } }],
   ]);
-  const even = payment({
+  // Ann got Ben's payment: Ben hears she recorded it.
+  assert.deepEqual(lines('m-ben', 'm-ann'), [
+    [BEN, { key: 'notifications.group_activity.push.got_your_payment', values: { actor: 'Ann', money } }],
+  ]);
+  // Ann recorded Ben paying Cat: both hear it was Ann who said so.
+  assert.deepEqual(lines('m-ben', 'm-cat'), [
+    [
+      CAT,
+      {
+        key: 'notifications.group_activity.push.says_paid_you',
+        values: { actor: 'Ann', from: 'Ben', money },
+      },
+    ],
+    [
+      BEN,
+      {
+        key: 'notifications.group_activity.push.says_you_paid',
+        values: { actor: 'Ann', to: 'Cat', money },
+      },
+    ],
+  ]);
+  // A payment with someone the album does not list, or no one else, says nothing.
+  assert.deepEqual(lines('m-zed', 'm-ben'), []);
+  assert.deepEqual(lines('m-ben', 'm-ben'), []);
+  const even = payment('m-ben', 'm-cat', {
     data_json: JSON.stringify({ from: 'm-ben', to: 'm-cat', currency: 'MYR', amount: 45, even: true }),
   });
   assert.deepEqual(planAlbumPushes(['act-0002'], read([even], []), ctx).notices, []);
@@ -238,7 +250,7 @@ test('an entry not in the database yet is named for a retry', () => {
   assert.equal(plan.notices.length, 2);
 });
 
-test('one notification per account: one entry in full, several as lines, then "N more"', () => {
+test('one notification per account: a line per entry, then "+N more"', () => {
   const ids = ['act-0001', 'act-0002', 'act-0003', 'act-0004', 'act-0005', 'act-0006'];
   const bills = ids.map((id, i) => bill(`bill-${i}`, { note: `Bill ${i}` }));
   const entries = ids.map((id, i) => entry(id, { expense_id: `bill-${i}` }));
@@ -254,11 +266,10 @@ test('one notification per account: one entry in full, several as lines, then "N
     userId: BEN,
     topic: 'groups',
     title: 'Bali trip',
-    lines: plan.notices[0].lines,
+    lines: [plan.notices[0].line],
     data: { url: 'money2time://group/album-1', groupId: 'album-1' },
     threadId: 'group-album-1',
   });
-  assert.equal(one[0].lines.length, 2);
 
   const two = albumPushRequests(
     plan.notices.filter((notice) => notice.eventId <= 'act-0002' && notice.userId === BEN),
@@ -275,7 +286,10 @@ test('one notification per account: one entry in full, several as lines, then "N
     [BEN, CAT],
   );
   assert.equal(all[0].lines.length, 4);
-  assert.deepEqual(all[0].lines[3], { key: 'review.other_entries', values: { count: 3 } });
+  assert.deepEqual(all[0].lines[3], {
+    key: 'notifications.group_activity.push.more',
+    values: { count: 3 },
+  });
 });
 
 function groupDatabase() {

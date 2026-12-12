@@ -2790,6 +2790,17 @@ const es = {
       label: 'Grupos',
       description: 'Cuando alguien añade un gasto o un pago que te incluye.',
       channel_name: 'Grupos',
+      push: {
+        bill_added: '{{actor}} añadió «{{title}}» · tu parte {{money}}',
+        bill_added_untitled: '{{actor}} añadió un gasto · tu parte {{money}}',
+        bill_you_paid: '{{actor}} dice que pagaste {{money}} por «{{title}}»',
+        bill_you_paid_untitled: '{{actor}} dice que pagaste un gasto de {{money}}',
+        paid_you: '{{actor}} te pagó {{money}}',
+        says_paid_you: '{{actor}} dice que {{from}} te pagó {{money}}',
+        got_your_payment: '{{actor}} recibió tu pago de {{money}}',
+        says_you_paid: '{{actor}} dice que le pagaste {{money}} a {{to}}',
+        more: '+{{count}} más',
+      },
     },
     weekly_review: {
       title: 'Revisión semanal',

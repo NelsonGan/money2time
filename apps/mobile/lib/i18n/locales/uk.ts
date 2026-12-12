@@ -2779,6 +2779,17 @@ const uk = {
       label: 'Групи',
       description: 'Коли хтось додає рахунок або платіж за вашою участю.',
       channel_name: 'Групи',
+      push: {
+        bill_added: '{{actor}}: новий рахунок «{{title}}» · ваша частка {{money}}',
+        bill_added_untitled: '{{actor}}: новий рахунок · ваша частка {{money}}',
+        bill_you_paid: '{{actor}}: ви сплатили {{money}} за «{{title}}»',
+        bill_you_paid_untitled: '{{actor}}: ви сплатили рахунок на {{money}}',
+        paid_you: '{{actor}}: сплачено вам {{money}}',
+        says_paid_you: '{{actor}}: {{from}} → вам, сплачено {{money}}',
+        got_your_payment: '{{actor}}: ваш платіж {{money}} отримано',
+        says_you_paid: '{{actor}}: ви → {{to}}, сплачено {{money}}',
+        more: 'і ще {{count}}',
+      },
     },
     weekly_review: {
       title: 'Тижневий огляд',

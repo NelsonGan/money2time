@@ -41,10 +41,7 @@ function isValue(value: unknown): value is PushValue {
   if (typeof value === 'string' || typeof value === 'number') return true;
   if (!value || typeof value !== 'object') return false;
   const object = value as Record<string, unknown>;
-  if ('money' in object) {
-    return typeof object.money === 'number' && typeof object.currency === 'string';
-  }
-  return 'text' in object && isPushKey(object.text);
+  return typeof object.money === 'number' && typeof object.currency === 'string';
 }
 
 function parseLine(value: unknown): PushLine | null {

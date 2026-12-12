@@ -2743,6 +2743,17 @@ const en = {
       label: 'Groups',
       description: 'When someone adds a bill or payment that includes you.',
       channel_name: 'Groups',
+      push: {
+        bill_added: '{{actor}} added {{title}} · your share {{money}}',
+        bill_added_untitled: '{{actor}} added a bill · your share {{money}}',
+        bill_you_paid: '{{actor}} says you paid {{money}} for {{title}}',
+        bill_you_paid_untitled: '{{actor}} says you paid {{money}} for a bill',
+        paid_you: '{{actor}} paid you {{money}}',
+        says_paid_you: '{{actor}} says {{from}} paid you {{money}}',
+        got_your_payment: '{{actor}} got your {{money}} payment',
+        says_you_paid: '{{actor}} says you paid {{to}} {{money}}',
+        more: '+{{count}} more',
+      },
     },
     weekly_review: {
       title: 'Weekly Review',

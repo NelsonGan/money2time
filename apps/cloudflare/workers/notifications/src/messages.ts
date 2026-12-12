@@ -16,9 +16,7 @@ export type PushValue =
   /** A count. */
   | number
   /** Money, shown as the app shows it ("RM30.00"). */
-  | { money: number; currency: string }
-  /** Another of the app's strings ("you", "a bill"). */
-  | { text: PushKey };
+  | { money: number; currency: string };
 
 /** One line of a notification: one of the app's strings, filled in. */
 export interface PushLine {
@@ -61,14 +59,13 @@ function clip(text: string, max: number): string {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
-function valueText(value: PushValue | undefined, texts: Record<PushKey, string>): string {
+function valueText(value: PushValue | undefined): string {
   if (typeof value === 'string') return clip(value, MAX_VALUE);
   if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
   if (value && typeof value === 'object') {
-    if ('money' in value && typeof value.money === 'number' && typeof value.currency === 'string') {
+    if (typeof value.money === 'number' && typeof value.currency === 'string') {
       return formatMoney(value.money, value.currency.slice(0, 10));
     }
-    if ('text' in value && isPushKey(value.text)) return texts[value.text];
   }
   return '';
 }
@@ -81,7 +78,7 @@ export function renderLine(line: PushLine, locale: string): string {
   const texts = PUSH_TEXTS[locale] ?? PUSH_TEXTS.en;
   const template = texts[line.key] ?? PUSH_TEXTS.en[line.key] ?? '';
   const filled = template.replace(/(?:\{\{|%\{)([\w.]+)\}\}?/g, (_, name: string) =>
-    valueText(line.values?.[name], texts),
+    valueText(line.values?.[name]),
   );
   return clip(filled, MAX_LINE);
 }

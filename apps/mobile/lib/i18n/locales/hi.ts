@@ -2763,6 +2763,17 @@ const hi = {
       label: 'समूह',
       description: 'जब कोई ऐसा बिल या भुगतान जोड़ता है जिसमें आप शामिल हैं।',
       channel_name: 'समूह',
+      push: {
+        bill_added: '{{actor}} ने {{title}} जोड़ा · आपका हिस्सा {{money}}',
+        bill_added_untitled: '{{actor}} ने एक बिल जोड़ा · आपका हिस्सा {{money}}',
+        bill_you_paid: '{{actor}} के अनुसार आपने {{title}} के लिए {{money}} दिए',
+        bill_you_paid_untitled: '{{actor}} के अनुसार आपने {{money}} का बिल चुकाया',
+        paid_you: '{{actor}} ने आपको {{money}} दिए',
+        says_paid_you: '{{actor}} के अनुसार {{from}} ने आपको {{money}} दिए',
+        got_your_payment: '{{actor}} को आपका {{money}} का भुगतान मिल गया',
+        says_you_paid: '{{actor}} के अनुसार आपने {{to}} को {{money}} दिए',
+        more: '+{{count}} और',
+      },
     },
     weekly_review: {
       title: 'साप्ताहिक समीक्षा',

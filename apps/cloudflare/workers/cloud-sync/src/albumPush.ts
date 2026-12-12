@@ -18,9 +18,11 @@
 // - while it is news: the entry and its bill still there, and no older than
 //   two days.
 // Each entry is sent at most once (`album_push_events` in D1, claimed before
-// the send), whichever phone or retry names it. A notice reads like the
-// album's Activity card, in the app's own words (the notifications Worker
-// writes it in each phone's language).
+// the send), whichever phone or retry names it. A notice is one line in the
+// app's own words (`notifications.group_activity.push`, written in each
+// phone's language by the notifications Worker): what the entry means for the
+// reader, with only their figure ("Ann added Dinner · your share RM30.00"),
+// and who says so when it is about them and someone else recorded it.
 
 import type { GroupDb } from './albumGroups';
 import { isText, MAX_MEMBER_ROWS, type Member, membersOf, type Row } from './groupPlan.generated';
@@ -34,7 +36,7 @@ export const MAX_EVENTS = 50;
 export const EVENT_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 /** A phone's clock may run this far ahead. */
 const EVENT_MAX_AHEAD_MS = 24 * 60 * 60 * 1000;
-/** Entries one notice lists; past it, a "3 more" line. */
+/** Entries one notice lists; past it, a "+3 more" line. */
 const MAX_LINES = 4;
 /** The kinds of entry that are news for someone else. */
 const NEWS_KINDS = new Set(['bill_added', 'payment_recorded']);
@@ -106,7 +108,7 @@ export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<Album
 export interface EventNotice {
   eventId: string;
   userId: string;
-  lines: PushLine[];
+  line: PushLine;
 }
 
 export interface AlbumPushPlan {
@@ -123,10 +125,6 @@ export interface AlbumPushContext {
   audience: readonly string[];
   now: number;
 }
-
-const you = (capital: boolean): PushValue => ({
-  text: capital ? 'albums.activity.you' : 'albums.activity.you_lower',
-});
 
 interface Share {
   memberId: string;
@@ -204,8 +202,6 @@ export function planAlbumPushes(
       read.members.find((member) => member.userId === ctx.actorId && !member.deletedAt);
     if (!actorMember || actorMember.userId !== ctx.actorId) continue;
     const actor = actorMember.name;
-    const nameOf = (memberId: string, reader: Member, capital: boolean): PushValue =>
-      memberId === reader.id ? you(capital) : (byId.get(memberId)?.name ?? '');
 
     if (event.kind === 'bill_added') {
       const bill = isText(event.expense_id) ? read.bills.get(event.expense_id) : undefined;
@@ -213,44 +209,36 @@ export function planAlbumPushes(
         continue;
       }
       const currency = bill.currency;
-      const title: PushValue = (isText(bill.note) && bill.note.trim()) || {
-        text: 'albums.activity.untitled',
-      };
-      const money: PushValue = { money: bill.amount, currency };
+      const title = isText(bill.note) ? bill.note.trim() : '';
       const shares = sharesOf(bill.shares_json);
       const people = new Set([...shares.map((share) => share.memberId), String(bill.paid_by)]);
       for (const memberId of people) {
         const member = toldAs(memberId);
         if (!member) continue;
-        const share = shares
-          .filter((entry) => entry.memberId === member.id)
-          .reduce((sum, entry) => sum + entry.amount, 0);
-        const yourShare: PushLine[] =
-          share > 0
-            ? [{ key: 'albums.activity.your_share', values: { money: { money: share, currency } } }]
-            : [];
-        // Someone else saying the user paid: the account is theirs to give.
+        let line: PushLine;
         if (bill.paid_by === member.id) {
-          notify({
-            eventId: id,
-            userId: member.userId!,
-            lines: [
-              { key: 'albums.activity.said_you_paid', values: { actor, title, money } },
-              ...yourShare,
-            ],
-          });
-        } else if (share > 0) {
-          notify({
-            eventId: id,
-            userId: member.userId!,
-            lines: [{ key: 'albums.activity.added', values: { actor, title, money } }, ...yourShare],
-          });
+          // Someone else saying the user paid: what they paid is the news.
+          const money: PushValue = { money: bill.amount, currency };
+          line = title
+            ? { key: 'notifications.group_activity.push.bill_you_paid', values: { actor, title, money } }
+            : { key: 'notifications.group_activity.push.bill_you_paid_untitled', values: { actor, money } };
+        } else {
+          const share = shares
+            .filter((entry) => entry.memberId === member.id)
+            .reduce((sum, entry) => sum + entry.amount, 0);
+          if (share <= 0) continue;
+          const money: PushValue = { money: share, currency };
+          line = title
+            ? { key: 'notifications.group_activity.push.bill_added', values: { actor, title, money } }
+            : { key: 'notifications.group_activity.push.bill_added_untitled', values: { actor, money } };
         }
+        notify({ eventId: id, userId: member.userId!, line });
       }
       continue;
     }
 
-    // payment_recorded: one line per payer and payee ("Ben paid you RM45.00").
+    // payment_recorded: told to the payer and the payee, naming who recorded
+    // it when that is neither the reader nor the one who paid or got it.
     let data: Row | null = null;
     try {
       data = isText(event.data_json) ? (JSON.parse(event.data_json) as Row) : null;
@@ -259,21 +247,30 @@ export function planAlbumPushes(
     }
     if (!data || data.even === true || !isText(data.from) || !isText(data.to)) continue;
     if (!isText(data.currency) || !isMoney(data.amount)) continue;
-    const from = data.from;
-    const to = data.to;
+    const from = byId.get(data.from);
+    const to = byId.get(data.to);
+    if (!from?.name || !to?.name || from.id === to.id) continue;
     const money: PushValue = { money: data.amount, currency: data.currency };
-    for (const memberId of new Set([from, to])) {
-      const member = toldAs(memberId);
-      if (!member) continue;
+    const payee = toldAs(to.id);
+    if (payee) {
       notify({
         eventId: id,
-        userId: member.userId!,
-        lines: [
-          {
-            key: 'albums.activity.paid',
-            values: { from: nameOf(from, member, true), to: nameOf(to, member, false), money },
-          },
-        ],
+        userId: payee.userId!,
+        line:
+          from.userId === ctx.actorId
+            ? { key: 'notifications.group_activity.push.paid_you', values: { actor, money } }
+            : { key: 'notifications.group_activity.push.says_paid_you', values: { actor, from: from.name, money } },
+      });
+    }
+    const payer = toldAs(from.id);
+    if (payer) {
+      notify({
+        eventId: id,
+        userId: payer.userId!,
+        line:
+          to.userId === ctx.actorId
+            ? { key: 'notifications.group_activity.push.got_your_payment', values: { actor, money } }
+            : { key: 'notifications.group_activity.push.says_you_paid', values: { actor, to: to.name, money } },
       });
     }
   }
@@ -281,9 +278,8 @@ export function planAlbumPushes(
 }
 
 /**
- * One notification per account for the entries one request named, in their
- * order: one entry in full ("…, Your share RM30.00"), several as a line
- * each, past MAX_LINES with "3 more".
+ * One notification per account for the entries one request named, a line
+ * each in their order; past MAX_LINES, the rest as "+3 more".
  */
 export function albumPushRequests(
   notices: readonly EventNotice[],
@@ -297,19 +293,14 @@ export function albumPushRequests(
   }
   const requests: PushRequest[] = [];
   for (const [userId, list] of byUser) {
-    let lines: PushLine[];
-    if (list.length === 1) {
-      lines = list[0].lines;
-    } else {
-      const firsts = list.map((notice) => notice.lines[0]);
-      lines =
-        firsts.length > MAX_LINES
-          ? [
-              ...firsts.slice(0, MAX_LINES - 1),
-              { key: 'review.other_entries', values: { count: firsts.length - (MAX_LINES - 1) } },
-            ]
-          : firsts;
-    }
+    const all = list.map((notice) => notice.line);
+    const lines: PushLine[] =
+      all.length > MAX_LINES
+        ? [
+            ...all.slice(0, MAX_LINES - 1),
+            { key: 'notifications.group_activity.push.more', values: { count: all.length - (MAX_LINES - 1) } },
+          ]
+        : all;
     requests.push({
       userId,
       topic: 'groups',
