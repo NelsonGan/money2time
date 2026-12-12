@@ -178,3 +178,15 @@ CREATE TABLE IF NOT EXISTS ledger_media_usage (
   ledger_id TEXT NOT NULL PRIMARY KEY REFERENCES shared_ledgers ("id") ON DELETE CASCADE,
   objects INTEGER NOT NULL DEFAULT 0
 );
+
+-- A shared album's log entries already pushed to the people they concern
+-- (src/albumPush.ts): claimed before the send, so a retry or the writer's
+-- other phone naming the same entry sends nothing twice. The daily cron
+-- drops claims a week old, long after their entries stop being news.
+CREATE TABLE IF NOT EXISTS album_push_events (
+  ledger_id TEXT NOT NULL REFERENCES shared_ledgers ("id") ON DELETE CASCADE,
+  activity_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (ledger_id, activity_id)
+);
+CREATE INDEX IF NOT EXISTS album_push_events_created_idx ON album_push_events (created_at);

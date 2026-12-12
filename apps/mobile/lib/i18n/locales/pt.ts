@@ -2787,6 +2787,11 @@ const pt = {
       label: 'Vencimento do cartão',
       description: 'Um lembrete na véspera do vencimento da fatura do cartão de crédito.',
     },
+    group_activity: {
+      label: 'Grupos',
+      description: 'Quando alguém adiciona uma conta ou um pagamento que envolve você.',
+      channel_name: 'Grupos',
+    },
     weekly_review: {
       title: 'Revisão semanal',
       label: 'Revisão semanal',

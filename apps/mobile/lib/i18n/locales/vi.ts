@@ -2754,6 +2754,11 @@ const vi = {
       label: 'Hạn thanh toán thẻ',
       description: 'Nhắc bạn một ngày trước hạn thanh toán thẻ tín dụng.',
     },
+    group_activity: {
+      label: 'Nhóm',
+      description: 'Khi ai đó thêm hóa đơn hoặc khoản thanh toán có bạn.',
+      channel_name: 'Nhóm',
+    },
     weekly_review: {
       title: 'Tổng kết tuần',
       label: 'Ôn lại tuần',

@@ -26,6 +26,7 @@ import { usePro } from '~/context/ProContext';
 import { settingsRow } from '~/features/albums/lib/groupRows';
 import { albumCoverPath } from '~/features/albums/services/albumGroupStore';
 import { writeGroup } from '~/features/albums/services/albumGroupWrites';
+import { albumNewsFor } from '~/features/albums/services/albumPushEvents';
 import { ownAlbumName, writeOwnLedgerProfiles } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import { I18n } from '~/lib/i18n';
@@ -45,6 +46,11 @@ import type {
   ImportResult,
 } from '~/services/dataManagementService';
 import { reportError } from '~/services/errorReporting';
+import {
+  getPermissionStatus,
+  requestPermissions,
+  subscribePushTokenChanges,
+} from '~/services/notifications';
 import { runUserAssetGc } from '~/services/userAssetGc';
 
 import { useSyncScheduler } from './hooks/useSyncScheduler';
@@ -87,6 +93,7 @@ import {
   reportSignInError,
 } from './services/nativeSignIn';
 import { finishPendingSignOut, unlinkAndEndSession } from './services/pendingSignOut';
+import { forgetPushRegistration, syncPushRegistration } from './services/pushRegistration';
 import {
   listLedgerShares,
   type SharedLedger,
@@ -258,7 +265,7 @@ function errorKind(error: unknown): CloudSyncErrorKind {
 export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   // The engine runs whenever the build can sync, as the UI shows (useCloudSyncEnabled).
   const enabled = isCloudSyncAvailable();
-  const { settings, refreshAll, switchLedger, syncAlbumGroups } = useApp();
+  const { settings, refreshAll, switchLedger, syncAlbumGroups, notificationPrefs } = useApp();
   const { isPro, isStorePro, isStatusKnown } = usePro();
   const appUserId = settings?.appUserId ?? null;
 
@@ -404,7 +411,14 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     const token = sessionRef.current?.token;
     if (!token) return;
     if (channel === PERSONAL_CHANNEL && reason !== 'pro' && !hasOtherPhonesRef.current) return;
-    void notifyChanged(token, channel, LIVE_DEVICE_ID, reason).catch(() => undefined);
+    void (async () => {
+      // A group's change names this phone's new bills and payments, which
+      // the Worker pushes to the people on them (albumPushEvents.ts).
+      const news =
+        channel === PERSONAL_CHANNEL ? null : await albumNewsFor(channel).catch(() => null);
+      const { retry } = await notifyChanged(token, channel, LIVE_DEVICE_ID, reason, news?.ids);
+      await news?.done(retry);
+    })().catch(() => undefined);
   }, []);
   const announceRef = useRef(announce);
   announceRef.current = announce;
@@ -588,6 +602,8 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         await setLastLinkedUser(null);
       }
       await clearSession();
+      // The Worker dropped this install's push token with the sign-out.
+      await forgetPushRegistration().catch(() => undefined);
       setUser(null);
       setLinked(false);
       setPhoneLimited(false);
@@ -1333,6 +1349,55 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.remove();
   }, []);
 
+  // Push notifications from the user's groups (pushRegistration.ts): this
+  // phone's token goes to the Worker while signed in, with notifications
+  // allowed and Groups on in Settings › Notifications. Checked again on
+  // every return to the app (the permission may have changed in the
+  // system's settings) and when the OS hands out a new token.
+  const groupPushes = notificationPrefs.groupActivity.enabled;
+  const groupPushesRef = useRef(groupPushes);
+  groupPushesRef.current = groupPushes;
+  const syncPush = useCallback(() => {
+    const session = sessionRef.current;
+    if (!session || closingRef.current) return;
+    void syncPushRegistration({
+      sessionToken: session.token,
+      userId: session.user.id,
+      appUserId: appUserIdRef.current,
+      groups: groupPushesRef.current,
+    }).catch((error: unknown) => {
+      // Offline, or a build that cannot get a token: tried again later.
+      console.warn('[cloudSync] push registration', error);
+    });
+  }, []);
+  /**
+   * The user made or joined a group: with Groups on (the default), the
+   * system asks once whether the app may notify, since the people in it are
+   * what the notifications are about.
+   */
+  const offerGroupPushes = useCallback(() => {
+    if (!groupPushesRef.current) return;
+    void (async () => {
+      if ((await getPermissionStatus()) !== 'undetermined') return;
+      await requestPermissions();
+      syncPush();
+    })().catch(() => undefined);
+  }, [syncPush]);
+  const appLocale = settings?.locale ?? null;
+  useEffect(() => {
+    if (signedInUserId) syncPush();
+  }, [signedInUserId, groupPushes, appUserId, appLocale, syncPush]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') syncPush();
+    });
+    const unsubscribeToken = subscribePushTokenChanges(syncPush);
+    return () => {
+      subscription.remove();
+      unsubscribeToken();
+    };
+  }, [syncPush]);
+
   // A purchase or restore on this phone (or its Pro ending) changes what the
   // account is worth to every phone: ask again at once. A restore here may
   // also have moved the purchase away from another phone, which then stays
@@ -1506,9 +1571,10 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       }
       void trackEvent(AnalyticsEvents.ALBUM_SHARED);
       reloadAfterApply();
+      offerGroupPushes();
       return shared;
     },
-    [reloadAfterApply],
+    [offerGroupPushes, reloadAfterApply],
   );
 
   const stopSharingLedger = useCallback(
@@ -1540,6 +1606,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       if (sharedLedgerFor(ledgerId)?.kind === 'album') {
         void trackEvent(AnalyticsEvents.ALBUM_JOINED, { is_pro: isPro });
         reloadAfterApply();
+        offerGroupPushes();
       } else {
         void trackEvent(AnalyticsEvents.SHARED_LEDGER_JOINED, {
           is_pro: isPro,
@@ -1548,7 +1615,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
       }
       return ledgerId;
     },
-    [isPro, reloadAfterApply],
+    [isPro, offerGroupPushes, reloadAfterApply],
   );
 
   const refreshSharedLedgers = useCallback(async () => {

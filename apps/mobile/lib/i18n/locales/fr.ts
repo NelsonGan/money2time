@@ -2800,6 +2800,11 @@ const fr = {
       label: 'Échéance de carte',
       description: "Un rappel la veille de l'échéance d'une carte de crédit.",
     },
+    group_activity: {
+      label: 'Groupes',
+      description: "Quand quelqu'un ajoute une dépense ou un paiement qui vous concerne.",
+      channel_name: 'Groupes',
+    },
     weekly_review: {
       title: 'Bilan hebdomadaire',
       label: 'Bilan hebdomadaire',

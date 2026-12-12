@@ -2771,6 +2771,11 @@ const nb = {
       label: 'Kortregning forfaller',
       description: 'En påminnelse dagen før en kredittkortregning forfaller.',
     },
+    group_activity: {
+      label: 'Grupper',
+      description: 'Når noen legger til en regning eller betaling du er med på.',
+      channel_name: 'Grupper',
+    },
     weekly_review: {
       title: 'Ukentlig gjennomgang',
       label: 'Ukentlig gjennomgang',

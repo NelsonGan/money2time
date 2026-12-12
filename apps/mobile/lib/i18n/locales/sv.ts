@@ -2774,6 +2774,11 @@ const sv = {
       label: 'Kortfaktura förfaller',
       description: 'En påminnelse dagen innan en kreditkortsfaktura förfaller.',
     },
+    group_activity: {
+      label: 'Grupper',
+      description: 'När någon lägger till en nota eller betalning som du är med i.',
+      channel_name: 'Grupper',
+    },
     weekly_review: {
       title: 'Veckogenomgång',
       label: 'Veckogenomgång',

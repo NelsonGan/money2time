@@ -304,6 +304,7 @@ import {
 import { reportError } from '~/services/errorReporting';
 import { refreshRatesNow, runRateRefreshIfDue } from '~/services/exchangeRates';
 import { setHapticsEnabled } from '~/services/haptics';
+import { subscribeLedgerRequests } from '~/services/ledgerNavigation';
 import {
   importMoneyManagerBackupFromUri,
   type MMImportSummary,
@@ -8010,6 +8011,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           dailyCheckin: { ...previous.dailyCheckin, ...updates.dailyCheckin },
           recurringAlert: { ...previous.recurringAlert, ...updates.recurringAlert },
           billDue: { ...previous.billDue, ...updates.billDue },
+          groupActivity: { ...previous.groupActivity, ...updates.groupActivity },
           weeklyReview: { ...previous.weeklyReview, ...updates.weeklyReview },
           monthlyReview: { ...previous.monthlyReview, ...updates.monthlyReview },
           // Normalized on write as well as on read, so a caller cannot store a
@@ -8705,6 +8707,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [refreshAll],
   );
+
+  // A deep link that needs another ledger open (a group's notification: groups
+  // live in the main ledger).
+  useEffect(() => subscribeLedgerRequests(switchLedger), [switchLedger]);
 
   const createLedger = useCallback(
     (input: CreateLedgerInput) => {

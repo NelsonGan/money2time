@@ -2808,6 +2808,11 @@ const de = {
       label: 'Kartenrechnung fällig',
       description: 'Eine Erinnerung am Tag bevor eine Kreditkartenrechnung fällig ist.',
     },
+    group_activity: {
+      label: 'Gruppen',
+      description: 'Wenn jemand eine Rechnung oder Zahlung hinzufügt, an der du beteiligt bist.',
+      channel_name: 'Gruppen',
+    },
     weekly_review: {
       title: 'Wochenrückblick',
       label: 'Wochenrückblick',

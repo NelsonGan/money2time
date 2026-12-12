@@ -2786,6 +2786,11 @@ const es = {
       label: 'Vencimiento de tarjeta',
       description: 'Un recordatorio el día antes de que venza el pago de una tarjeta de crédito.',
     },
+    group_activity: {
+      label: 'Grupos',
+      description: 'Cuando alguien añade un gasto o un pago que te incluye.',
+      channel_name: 'Grupos',
+    },
     weekly_review: {
       title: 'Revisión semanal',
       label: 'Revisión semanal',

@@ -29,7 +29,9 @@
 // one must say the app knows them. Its phones write its database through
 // Cloud Sync, as a ledger's do, by the app's rules for an album; the Worker
 // writes it by the same rules (src/albumGroups.ts) only for someone joining
-// or leaving and for the website (POST /v1/ledgers/<id>/album).
+// or leaving and for the website (POST /v1/ledgers/<id>/album). A phone's
+// new bills and payments are pushed to the people they concern
+// (src/albumPush.ts), as are the website's.
 
 import {
   groupWriteErrorResponse,
@@ -43,12 +45,19 @@ import {
   type WriteBase,
   writeGroup,
 } from './albumGroups';
+import {
+  albumPushRequests,
+  claimAlbumEvents,
+  planAlbumPushes,
+  readAlbumEvents,
+} from './albumPush';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
 import { isValidDeviceId, markLedgerChanged, notifyUsers } from './live';
 import { deleteAllMedia, ledgerSpace } from './media';
 import { isAccountPro, PRO_CACHE_MS } from './revenuecat';
 import { brokenInvitePageHtml, invitePageHtml } from './pages';
+import { quietly } from './push';
 import { open, seal } from './secretBox';
 import {
   applyCloudSchema,
@@ -96,7 +105,7 @@ export interface SessionUser {
   name: string;
 }
 
-interface SharedLedgerRow {
+export interface SharedLedgerRow {
   id: string;
   ledger_id: string;
   owner_user_id: string;
@@ -1047,7 +1056,14 @@ async function albumWrite(
     }
     if (rows.length) {
       const device = isValidDeviceId(body.device) ? body.device : null;
-      await notifyUsers(env, await ledgerAudience(env, ledger), ledger.id, device);
+      const audience = await ledgerAudience(env, ledger);
+      await notifyUsers(env, audience, ledger.id, device);
+      // A bill or payment written here is news for the others in it, as a
+      // phone's is once it has pushed.
+      const logged = rows.filter((row) => row.table === 'album_activity').map((row) => row.id);
+      if (body.action === 'write' && logged.length) {
+        await announceAlbumEvents(env, ledger, user.id, audience, logged);
+      }
     }
     return json({ ok: true });
   } catch (error) {
@@ -1081,6 +1097,58 @@ export function writeBaseOf(rows: unknown[], moneyBase: unknown): WriteBase {
   }
   if (typeof moneyBase === 'string' && MONEY_REV.test(moneyBase)) base.moneyBase = moneyBase;
   return base;
+}
+
+/**
+ * Pushes the entries one account wrote in an album's log (`ids`, from its
+ * phone's notify or the website's write) to the people they concern
+ * (src/albumPush.ts). `ledger` is the share as `access` read it, or null to
+ * read it here. Returns the entries not in the album's database yet, for the
+ * phone to name again after its next push; on a failure to read the album,
+ * all of them. A failed send is not retried (its entries are claimed): a
+ * notice is worth missing more than worth sending twice.
+ */
+export async function announceAlbumEvents(
+  env: Env,
+  ledger: SharedLedgerRow | null,
+  actorId: string,
+  audience: readonly string[],
+  ids: string[],
+  background: (work: Promise<unknown>) => Promise<void> = (work) => work.then(() => undefined),
+  channel?: string,
+): Promise<string[]> {
+  const service = env.NOTIFICATIONS;
+  if (!ids.length || !service) return [];
+  const share = ledger ?? (channel ? ((await access(env, channel, actorId))?.ledger ?? null) : null);
+  if (!share || kindOf(share) !== 'album') return [];
+  let plan;
+  try {
+    const db = hranaDb(share.db_url, await writerToken(env, share));
+    plan = planAlbumPushes(ids, await readAlbumEvents(db, ids), {
+      actorId,
+      audience,
+      now: Date.now(),
+    });
+  } catch (error) {
+    console.error('[cloud-sync] album push read', error instanceof Error ? error.message : '');
+    return ids;
+  }
+  const news = [...new Set(plan.notices.map((notice) => notice.eventId))];
+  if (!news.length) return plan.retry;
+  let claimed: Set<string>;
+  try {
+    claimed = await claimAlbumEvents(env.AUTH_DB, share.id, news);
+  } catch (error) {
+    // Unclaimed, nothing is sent: never twice, whatever failed.
+    console.error('[cloud-sync] album push claim', error instanceof Error ? error.message : '');
+    return plan.retry;
+  }
+  const requests = albumPushRequests(
+    plan.notices.filter((notice) => claimed.has(notice.eventId)),
+    { id: share.ledger_id, name: share.name },
+  );
+  if (requests.length) await background(quietly(service.send(requests), 'send'));
+  return plan.retry;
 }
 
 /**

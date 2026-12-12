@@ -9,7 +9,10 @@
 //   PUT    /v1/media/<path>     store one image
 //   GET    /v1/media/<path>     read one image
 //   GET    /v1/live?device=…    WebSocket: told when a channel changed (src/live.ts)
-//   POST   /v1/sync/notify {channel, device} → tell the user's (or ledger's) other phones
+//   POST   /v1/sync/notify {channel, device, events?} → tell the user's (or ledger's) other phones;
+//                               `events`: a shared album's new log entries, pushed to whom they concern
+//   PUT    /v1/push/device {token, platform, locale, topics, appUserId} → this phone's push token (src/push.ts)
+//   DELETE /v1/push/device {token} → no more push notifications to this phone
 //   POST   /v1/apple/authorization {code} → keep an Apple refresh token to revoke later
 //   DELETE /v1/account          delete the cloud copy, images and sign-in for good (revokes Apple tokens)
 //
@@ -39,9 +42,11 @@ import { isAppleRevocationConfigured, revokeAppleTokens, storeAppleRefreshToken 
 import { getAuth } from './auth';
 import { csv, type Env } from './env';
 import { json, readJson } from './http';
+import { CLAIM_TTL_MS, eventIdsOf } from './albumPush';
 import {
   type AccessQueryRow,
   accessStatement,
+  announceAlbumEvents,
   audienceIfAllowed,
   audienceStatements,
   deleteLedgerAccess,
@@ -56,6 +61,7 @@ import {
   previewInvite,
   routeLedgers,
   type SessionUser,
+  type SharedLedgerRow,
 } from './ledgers';
 import {
   decodeMediaPath,
@@ -68,6 +74,7 @@ import {
   userSpace,
 } from './media';
 import { connectLive, isValidChannel, isValidDeviceId, notifyUsers } from './live';
+import { pushDeviceRoute, quietly } from './push';
 import {
   checkInPhoneDetailed,
   checkInStatements,
@@ -174,6 +181,9 @@ export default {
         Date.now() - RATE_LIMIT_ROW_TTL_MS,
       ),
       expiredInvitesStatement(env),
+      env.AUTH_DB.prepare('DELETE FROM album_push_events WHERE created_at < ?1').bind(
+        Date.now() - CLAIM_TTL_MS,
+      ),
     ]);
   },
 } satisfies ExportedHandler<Env>;
@@ -297,7 +307,12 @@ async function routeAuthenticated(
   }
 
   if (pathname === '/v1/sync/notify' && method === 'POST') {
-    const body = await readJson<{ channel: unknown; device: unknown; reason: unknown }>(request);
+    const body = await readJson<{
+      channel: unknown;
+      device: unknown;
+      reason: unknown;
+      events: unknown;
+    }>(request);
     const channel = body?.channel;
     const sharedChannel = isValidChannel(channel) && channel !== 'personal' ? channel : null;
     const auth = await authenticateBatch(request, env, ctx, (token) =>
@@ -313,6 +328,7 @@ async function routeAuthenticated(
     // (paused ones) act on. Anything else is a data change.
     const reason = channel === 'personal' && body?.reason === 'pro' ? 'pro' : 'data';
     let audience: string[] | null;
+    let share: SharedLedgerRow | null = null;
     if (channel === 'personal') {
       audience = [auth.user.id];
     } else if (auth.extra && sharedChannel) {
@@ -325,13 +341,27 @@ async function routeAuthenticated(
           (row) => row.user_id,
         );
         audience = [found.ledger.owner_user_id, ...members];
+        share = found.ledger;
       }
     } else {
       audience = await audienceIfAllowed(env, channel, auth.user.id);
     }
     if (!audience) return json({ error: 'not_found' }, 404);
     await runBackground(notifyUsers(env, audience, channel, device, reason));
-    return json({ ok: true });
+    // A shared album's phone names the log entries it just pushed: its new
+    // bills and payments go to the people they concern (src/albumPush.ts).
+    const events = sharedChannel ? eventIdsOf(body?.events) : [];
+    if (!events.length) return json({ ok: true });
+    const retry = await announceAlbumEvents(
+      env,
+      share,
+      auth.user.id,
+      audience,
+      events,
+      runBackground,
+      sharedChannel ?? undefined,
+    );
+    return json({ ok: true, retry });
   }
 
   // Hot GET / PUT / POST routes that batch their primary read with session auth.
@@ -437,8 +467,21 @@ async function route(request: Request, url: URL, env: Env, user: SessionUser): P
     // User ID is free for another account. So Pro reaches only the phones
     // that stay signed in.
     const body = await readJson<{ appUserId: unknown }>(request);
-    if (isValidAppUserId(body?.appUserId)) await unlinkAppUserId(env, user.id, body.appUserId);
+    if (isValidAppUserId(body?.appUserId)) {
+      await Promise.all([
+        unlinkAppUserId(env, user.id, body.appUserId),
+        // Nor does it get the account's push notifications any more.
+        quietly(env.NOTIFICATIONS?.unregisterInstall(user.id, body.appUserId), 'sign-out'),
+      ]);
+    }
     return json({ ok: true });
+  }
+
+  if (pathname === '/v1/push/device' && (method === 'PUT' || method === 'DELETE')) {
+    if (env.NOTIFY_LIMITER && !(await env.NOTIFY_LIMITER.limit({ key: user.id })).success) {
+      return json({ error: 'rate_limited' }, 429);
+    }
+    return pushDeviceRoute(request, env, user.id);
   }
 
   if (pathname === '/v1/live' && method === 'GET') {
@@ -453,6 +496,7 @@ async function route(request: Request, url: URL, env: Env, user: SessionUser): P
       deleteSyncDatabase(env, user.id),
       deleteAllMedia(env, userSpace(user.id)),
       deleteLedgerAccess(env, user.id),
+      quietly(env.NOTIFICATIONS?.forgetUser(user.id), 'account deletion'),
     ]);
     // Every other table of the user cascades from "user" (schema.sql). The
     // email code, if one is pending, is keyed by address.

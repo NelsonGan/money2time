@@ -2777,6 +2777,11 @@ const da = {
       label: 'Kortregning forfalder',
       description: 'En påmindelse dagen før en kreditkortregning forfalder.',
     },
+    group_activity: {
+      label: 'Grupper',
+      description: 'Når nogen tilføjer en regning eller betaling, du er med i.',
+      channel_name: 'Grupper',
+    },
     weekly_review: {
       title: 'Ugentlig gennemgang',
       label: 'Ugentlig gennemgang',

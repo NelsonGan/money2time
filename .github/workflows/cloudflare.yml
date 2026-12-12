@@ -55,6 +55,7 @@ jobs:
           - places
           - ad-conversions
           - assistant-suggestions
+          - notifications
     steps:
       # Only apps/cloudflare, .github (for node-deps), patches (for the root
       # pnpm lockfile), and the root files: nothing a Worker builds or tests
@@ -117,6 +118,10 @@ jobs:
           - worker: assistant-suggestions
             database: money2time-d1-assistant-suggestions
             schema: assistant-suggestions
+          # Private (service bindings only): cloud-sync's NOTIFICATIONS.
+          - worker: notifications
+            database: money2time-d1-notifications
+            schema: notifications
     steps:
       # The comparison below only reads the two commits' file lists, which a
       # sparse checkout has in full, so it still sees a change to this workflow
@@ -199,6 +204,27 @@ jobs:
           fi
           node "$seed" > "$RUNNER_TEMP/seed.sql"
           pnpm exec wrangler d1 execute "$DATABASE" --remote --file="$RUNNER_TEMP/seed.sql"
+
+      # A Worker cannot deploy with a service binding to a Worker that does
+      # not exist yet (cloud-sync's NOTIFICATIONS the first time both ship in
+      # one push, side by side in this matrix): it waits for it, up to five
+      # minutes. Once the bound Worker exists, this returns at once.
+      - name: Wait for the Workers it binds to
+        if: steps.changes.outputs.deploy == 'true'
+        working-directory: apps/cloudflare/workers/${{ matrix.worker }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for service in $(sed -n 's/^service *= *"\(.*\)"$/\1/p' wrangler.toml); do
+            for attempt in $(seq 1 30); do
+              if pnpm exec wrangler deployments list --name "$service" > /dev/null 2>&1; then
+                break
+              fi
+              echo "Waiting for $service to be deployed ($attempt/30)…"
+              sleep 10
+            done
+          done
 
       - name: Deploy Worker to production
         if: steps.changes.outputs.deploy == 'true'

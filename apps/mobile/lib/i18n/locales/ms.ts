@@ -2789,6 +2789,11 @@ const ms = {
       label: 'Bil kad perlu dibayar',
       description: 'Peringatan sehari sebelum bil kad kredit perlu dibayar.',
     },
+    group_activity: {
+      label: 'Kumpulan',
+      description: 'Apabila seseorang menambah bil atau bayaran yang melibatkan anda.',
+      channel_name: 'Kumpulan',
+    },
     weekly_review: {
       title: 'Semakan Mingguan',
       label: 'Semakan mingguan',

@@ -2802,6 +2802,11 @@ const nl = {
       label: 'Kaartafschrijving',
       description: 'Een herinnering de dag voordat een creditcardrekening betaald moet zijn.',
     },
+    group_activity: {
+      label: 'Groepen',
+      description: 'Wanneer iemand een rekening of betaling toevoegt waar je bij betrokken bent.',
+      channel_name: 'Groepen',
+    },
     weekly_review: {
       title: 'Wekelijkse terugblik',
       label: 'Wekelijkse terugblik',

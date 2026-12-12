@@ -2782,6 +2782,11 @@ const it = {
       label: 'Scadenza carta',
       description: 'Un promemoria il giorno prima della scadenza di una carta di credito.',
     },
+    group_activity: {
+      label: 'Gruppi',
+      description: 'Quando qualcuno aggiunge una spesa o un pagamento che ti riguarda.',
+      channel_name: 'Gruppi',
+    },
     weekly_review: {
       title: 'Riepilogo settimanale',
       label: 'Revisione settimanale',

@@ -1,8 +1,11 @@
 import {
   DEFAULT_NOTIFICATION_PREFS,
+  EAS_PROJECT_ID,
   normalizeNotificationPrefs,
   reviewNotificationUrl,
 } from '~/services/notifications.shared';
+
+import appJson from '../../app.json';
 
 describe('DEFAULT_NOTIFICATION_PREFS', () => {
   it('has both review reminders on by default', () => {
@@ -22,6 +25,28 @@ describe('card bill reminders', () => {
   it('keep a stored choice', () => {
     expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).billDue.enabled).toBe(false);
     expect(normalizeNotificationPrefs({ billDue: { enabled: 'no' } }).billDue.enabled).toBe(true);
+  });
+});
+
+describe("groups' push notifications", () => {
+  it("ask for the app's own Expo project's push token", () => {
+    expect(EAS_PROJECT_ID).toBe(appJson.expo.extra.eas.projectId);
+  });
+
+  it('are on by default, including for prefs stored before they existed', () => {
+    expect(DEFAULT_NOTIFICATION_PREFS.groupActivity.enabled).toBe(true);
+    expect(normalizeNotificationPrefs({ billDue: { enabled: false } }).groupActivity).toEqual({
+      enabled: true,
+    });
+  });
+
+  it('keep a stored choice', () => {
+    expect(
+      normalizeNotificationPrefs({ groupActivity: { enabled: false } }).groupActivity.enabled,
+    ).toBe(false);
+    expect(
+      normalizeNotificationPrefs({ groupActivity: { enabled: 1 } }).groupActivity.enabled,
+    ).toBe(true);
   });
 });
 

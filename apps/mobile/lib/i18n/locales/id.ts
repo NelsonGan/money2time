@@ -2785,6 +2785,11 @@ const id = {
       label: 'Tagihan kartu jatuh tempo',
       description: 'Pengingat sehari sebelum tagihan kartu kredit jatuh tempo.',
     },
+    group_activity: {
+      label: 'Grup',
+      description: 'Saat seseorang menambahkan tagihan atau pembayaran yang melibatkan Anda.',
+      channel_name: 'Grup',
+    },
     weekly_review: {
       title: 'Tinjauan Mingguan',
       label: 'Tinjauan mingguan',

@@ -2784,6 +2784,11 @@ const pl = {
       label: 'Termin spłaty karty',
       description: 'Przypomnienie dzień przed terminem spłaty karty kredytowej.',
     },
+    group_activity: {
+      label: 'Grupy',
+      description: 'Gdy ktoś doda rachunek lub płatność z Twoim udziałem.',
+      channel_name: 'Grupy',
+    },
     weekly_review: {
       title: 'Tygodniowy przegląd',
       label: 'Tygodniowy przegląd',

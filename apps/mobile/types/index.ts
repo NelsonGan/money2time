@@ -139,6 +139,14 @@ export interface NotificationPreferences {
     enabled: boolean;
   };
   /**
+   * Push notifications from the user's groups (shared albums): someone else
+   * added a bill they are on, or recorded a payment they made or got. Sent
+   * by the notifications Worker to the phones signed in to the account.
+   */
+  groupActivity: {
+    enabled: boolean;
+  };
+  /**
    * Recap of the week that just closed. Fires on the first day of the week
    * (`settings.weekStartsOn`), so the period it reports on is always complete;
    * only the time of day is configurable here.

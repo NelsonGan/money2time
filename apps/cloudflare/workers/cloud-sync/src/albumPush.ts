@@ -1,0 +1,345 @@
+// Push notifications for a shared album's group (README: Notifications
+// Worker > Group notifications): someone added a bill that you are on (you owe a share, or
+// they said you paid it), or recorded a payment you made or got.
+//
+// The group's rows reach its database from the phones (Cloud Sync), so the
+// Worker learns of a change only from the phone that made it: after its push
+// it names the log entries it wrote (`POST /v1/sync/notify` with `events`,
+// the ids of its `album_activity` rows; a website change names its own).
+// The Worker reads those entries and the bills they are about from the
+// group's database, and believes nothing else the phone says. An entry tells
+// only:
+// - when its writer is the account asking (`actor_user_id`), so nobody makes
+//   a notice look like someone else's;
+// - accounts in the share (its owner and members, from D1), whatever the
+//   group's member rows claim;
+// - while it is news: its bill still there, and no older than two days.
+// Each entry is sent at most once (`album_push_events` in D1, claimed before
+// the send), whichever phone or retry names it. A notice reads like the
+// album's Activity card, in the app's own words (the notifications Worker
+// writes it in each phone's language).
+
+import type { GroupDb } from './albumGroups';
+import { isText, MAX_MEMBER_ROWS, type Member, membersOf, type Row } from './groupPlan.generated';
+import type { PushLine, PushRequest, PushValue } from './push';
+
+/** An activity id as phones (a UUID) and the Worker (hex) make them. */
+const EVENT_ID = /^[A-Za-z0-9_-]{8,64}$/;
+/** The most entries one request names. */
+export const MAX_EVENTS = 50;
+/** An entry older than this by its own clock is old news, never sent. */
+export const EVENT_MAX_AGE_MS = 48 * 60 * 60 * 1000;
+/** A phone's clock may run this far ahead. */
+const EVENT_MAX_AHEAD_MS = 24 * 60 * 60 * 1000;
+/** Entries one notice lists; past it, a "3 more" line. */
+const MAX_LINES = 4;
+/** The kinds of entry that are news for someone else. */
+const NEWS_KINDS = new Set(['bill_added', 'payment_recorded']);
+
+/** The entry ids a request names: well formed, each once, at most MAX_EVENTS. */
+export function eventIdsOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const ids = value.filter((id): id is string => typeof id === 'string' && EVENT_ID.test(id));
+  return [...new Set(ids)].slice(0, MAX_EVENTS);
+}
+
+export interface AlbumEventsRead {
+  /** The entries found, by id. */
+  events: Map<string, Row>;
+  /** The group's member rows. */
+  members: Member[];
+  /** The bills the entries are about, by id. */
+  bills: Map<string, Row>;
+}
+
+function parseData(raw: unknown): Row | null {
+  try {
+    const data = JSON.parse(String(raw)) as unknown;
+    return data && typeof data === 'object' && !Array.isArray(data) ? (data as Row) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The entries, the members and the entries' bills, in one round trip. */
+export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<AlbumEventsRead> {
+  const marks = ids.map(() => '?').join(', ');
+  const [events, members, bills] = await db.queryAll([
+    {
+      sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_activity' AND row_id IN (${marks})`,
+      args: ids,
+    },
+    {
+      sql: `SELECT table_name, row_id, data FROM sync_rows WHERE table_name = 'album_members' LIMIT ${MAX_MEMBER_ROWS}`,
+      args: [],
+    },
+    {
+      sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_expenses' AND row_id IN (
+              SELECT json_extract(data, '$.expense_id') FROM sync_rows
+              WHERE table_name = 'album_activity' AND row_id IN (${marks}))`,
+      args: ids,
+    },
+  ]);
+  const byId = (rows: Row[]) => {
+    const map = new Map<string, Row>();
+    for (const raw of rows) {
+      const data = parseData(raw.data);
+      if (data) map.set(String(raw.row_id), data);
+    }
+    return map;
+  };
+  const memberRows = members
+    .map((raw) => ({ raw, data: parseData(raw.data) }))
+    .filter((row): row is { raw: Row; data: Row } => row.data !== null)
+    .map(({ raw, data }) => ({ table: 'album_members', id: String(raw.row_id), data }));
+  return {
+    events: byId(events),
+    members: membersOf({ members: memberRows, rows: new Map() }),
+    bills: byId(bills),
+  };
+}
+
+/** What one entry tells one account. */
+export interface EventNotice {
+  eventId: string;
+  userId: string;
+  lines: PushLine[];
+}
+
+export interface AlbumPushPlan {
+  /** Per entry and account told, what it says. */
+  notices: EventNotice[];
+  /** Entries not in the group's database yet: the phone names them again after its next push. */
+  retry: string[];
+}
+
+export interface AlbumPushContext {
+  /** The account that wrote the entries (the one asking). */
+  actorId: string;
+  /** Accounts in the share (owner and members, from D1): nobody else is told. */
+  audience: readonly string[];
+  now: number;
+}
+
+const you = (capital: boolean): PushValue => ({
+  text: capital ? 'albums.activity.you' : 'albums.activity.you_lower',
+});
+
+interface Share {
+  memberId: string;
+  amount: number;
+}
+
+function sharesOf(value: unknown): Share[] {
+  let parsed: unknown = value;
+  if (isText(value)) {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(parsed)) return [];
+  const shares: Share[] = [];
+  for (const item of parsed.slice(0, 64)) {
+    const entry = item as { memberId?: unknown; amount?: unknown } | null;
+    if (isText(entry?.memberId) && typeof entry?.amount === 'number' && entry.amount > 0) {
+      shares.push({ memberId: entry.memberId, amount: entry.amount });
+    }
+  }
+  return shares;
+}
+
+const isMoney = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 1e12;
+
+/**
+ * Who each entry tells, and what. Pure: the Worker passes what it read from
+ * the group's database and D1.
+ */
+export function planAlbumPushes(
+  ids: readonly string[],
+  read: AlbumEventsRead,
+  ctx: AlbumPushContext,
+): AlbumPushPlan {
+  const audience = new Set(ctx.audience);
+  const byId = new Map(read.members.map((member) => [member.id, member]));
+  /** A member who is still in the album as an account other than the writer's, in the share. */
+  const toldAs = (memberId: unknown): Member | null => {
+    const member = isText(memberId) ? byId.get(memberId) : undefined;
+    if (!member || member.deletedAt || !member.userId) return null;
+    if (member.userId === ctx.actorId || !audience.has(member.userId)) return null;
+    return member;
+  };
+  const notices: EventNotice[] = [];
+  const told = new Set<string>();
+  /** Keeps one notice per entry and account, should the album list someone twice. */
+  const notify = (notice: EventNotice) => {
+    const key = `${notice.eventId}\u0000${notice.userId}`;
+    if (told.has(key)) return;
+    told.add(key);
+    notices.push(notice);
+  };
+  const retry: string[] = [];
+  for (const id of ids) {
+    const event = read.events.get(id);
+    if (!event) {
+      retry.push(id);
+      continue;
+    }
+    if (!isText(event.kind) || !NEWS_KINDS.has(event.kind)) continue;
+    if (event.actor_user_id !== ctx.actorId) continue;
+    const at = isText(event.created_at) ? Date.parse(event.created_at) : NaN;
+    if (!Number.isFinite(at) || ctx.now - at > EVENT_MAX_AGE_MS || at - ctx.now > EVENT_MAX_AHEAD_MS) {
+      continue;
+    }
+    // The writer as the album names them: their member, else the account's.
+    const actorMember =
+      (isText(event.actor_member_id) ? byId.get(event.actor_member_id) : undefined) ??
+      read.members.find((member) => member.userId === ctx.actorId && !member.deletedAt);
+    if (!actorMember || actorMember.userId !== ctx.actorId) continue;
+    const actor = actorMember.name;
+    const nameOf = (memberId: string, reader: Member, capital: boolean): PushValue =>
+      memberId === reader.id ? you(capital) : (byId.get(memberId)?.name ?? '');
+
+    if (event.kind === 'bill_added') {
+      const bill = isText(event.expense_id) ? read.bills.get(event.expense_id) : undefined;
+      if (!bill || bill.deleted_at != null || !isText(bill.currency) || !isMoney(bill.amount)) {
+        continue;
+      }
+      const currency = bill.currency;
+      const title: PushValue = (isText(bill.note) && bill.note.trim()) || {
+        text: 'albums.activity.untitled',
+      };
+      const money: PushValue = { money: bill.amount, currency };
+      const shares = sharesOf(bill.shares_json);
+      const people = new Set([...shares.map((share) => share.memberId), String(bill.paid_by)]);
+      for (const memberId of people) {
+        const member = toldAs(memberId);
+        if (!member) continue;
+        const share = shares
+          .filter((entry) => entry.memberId === member.id)
+          .reduce((sum, entry) => sum + entry.amount, 0);
+        const yourShare: PushLine[] =
+          share > 0
+            ? [{ key: 'albums.activity.your_share', values: { money: { money: share, currency } } }]
+            : [];
+        // Someone else saying the user paid: the account is theirs to give.
+        if (bill.paid_by === member.id) {
+          notify({
+            eventId: id,
+            userId: member.userId!,
+            lines: [
+              { key: 'albums.activity.said_you_paid', values: { actor, title, money } },
+              ...yourShare,
+            ],
+          });
+        } else if (share > 0) {
+          notify({
+            eventId: id,
+            userId: member.userId!,
+            lines: [{ key: 'albums.activity.added', values: { actor, title, money } }, ...yourShare],
+          });
+        }
+      }
+      continue;
+    }
+
+    // payment_recorded: one line per payer and payee ("Ben paid you RM45.00").
+    let data: Row | null = null;
+    try {
+      data = isText(event.data_json) ? (JSON.parse(event.data_json) as Row) : null;
+    } catch {
+      data = null;
+    }
+    if (!data || data.even === true || !isText(data.from) || !isText(data.to)) continue;
+    if (!isText(data.currency) || !isMoney(data.amount)) continue;
+    const from = data.from;
+    const to = data.to;
+    const money: PushValue = { money: data.amount, currency: data.currency };
+    for (const memberId of new Set([from, to])) {
+      const member = toldAs(memberId);
+      if (!member) continue;
+      notify({
+        eventId: id,
+        userId: member.userId!,
+        lines: [
+          {
+            key: 'albums.activity.paid',
+            values: { from: nameOf(from, member, true), to: nameOf(to, member, false), money },
+          },
+        ],
+      });
+    }
+  }
+  return { notices, retry };
+}
+
+/**
+ * One notification per account for the entries one request named, in their
+ * order: one entry in full ("…, Your share RM30.00"), several as a line
+ * each, past MAX_LINES with "3 more".
+ */
+export function albumPushRequests(
+  notices: readonly EventNotice[],
+  group: { id: string; name: string },
+): PushRequest[] {
+  const byUser = new Map<string, EventNotice[]>();
+  for (const notice of notices) {
+    const list = byUser.get(notice.userId);
+    if (list) list.push(notice);
+    else byUser.set(notice.userId, [notice]);
+  }
+  const requests: PushRequest[] = [];
+  for (const [userId, list] of byUser) {
+    let lines: PushLine[];
+    if (list.length === 1) {
+      lines = list[0].lines;
+    } else {
+      const firsts = list.map((notice) => notice.lines[0]);
+      lines =
+        firsts.length > MAX_LINES
+          ? [
+              ...firsts.slice(0, MAX_LINES - 1),
+              { key: 'review.other_entries', values: { count: firsts.length - (MAX_LINES - 1) } },
+            ]
+          : firsts;
+    }
+    requests.push({
+      userId,
+      topic: 'groups',
+      title: group.name,
+      lines,
+      data: { url: `money2time://group/${group.id}`, groupId: group.id },
+      threadId: `group-${group.id}`,
+    });
+  }
+  return requests;
+}
+
+/**
+ * Claims the entries for this send (`album_push_events`): returns those no
+ * one claimed before, so a retry, or the writer's other phone naming the same
+ * entries, sends nothing twice.
+ */
+export async function claimAlbumEvents(
+  db: D1Database,
+  ledgerId: string,
+  ids: string[],
+  now = Date.now(),
+): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const { results } = await db
+    .prepare(
+      `INSERT INTO album_push_events (ledger_id, activity_id, created_at)
+       SELECT ?1, value, ?2 FROM json_each(?3) WHERE true
+       ON CONFLICT (ledger_id, activity_id) DO NOTHING
+       RETURNING activity_id`,
+    )
+    .bind(ledgerId, now, JSON.stringify(ids))
+    .all<{ activity_id: string }>();
+  return new Set(results.map((row) => row.activity_id));
+}
+
+/** Claims older than this are dropped by the daily cron: their entries are past EVENT_MAX_AGE_MS. */
+export const CLAIM_TTL_MS = 7 * 24 * 60 * 60 * 1000;

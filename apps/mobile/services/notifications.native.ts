@@ -18,6 +18,8 @@ import {
   billDueReminderId,
   type BillDueReminderRequest,
   DAILY_CHECKIN_ID,
+  EAS_PROJECT_ID,
+  GROUPS_CHANNEL_ID,
   isTransientNotificationServiceError,
   LEGACY_WEEKLY_SUMMARY_ID,
   LIVE_EARNINGS_START_IDS,
@@ -84,7 +86,35 @@ export function initNotificationHandler(): void {
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
     });
+    void ensureGroupsChannel().catch(() => undefined);
   }
+}
+
+// Push notifications (sent by the notifications Worker through Expo)
+
+/**
+ * Makes the Android channel a group's pushes come in on (a no-op elsewhere).
+ * High importance: someone put the user on a bill, so it shows at once.
+ */
+export async function ensureGroupsChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(GROUPS_CHANNEL_ID, {
+    name: I18n.t('notifications.group_activity.channel_name'),
+    // eslint-disable-next-line import/namespace -- see initNotificationHandler
+    importance: Notifications.AndroidImportance.HIGH,
+  });
+}
+
+/** This install's Expo push token, or null when the build cannot get one. */
+export async function getExpoPushToken(): Promise<string | null> {
+  const { data } = await Notifications.getExpoPushTokenAsync({ projectId: EAS_PROJECT_ID });
+  return typeof data === 'string' && data ? data : null;
+}
+
+/** Calls `onChange` when the OS gives the app a new push token. */
+export function subscribePushTokenChanges(onChange: () => void): () => void {
+  const subscription = Notifications.addPushTokenListener(() => onChange());
+  return () => subscription.remove();
 }
 
 // Notification taps

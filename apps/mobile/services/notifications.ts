@@ -33,6 +33,16 @@ export async function getPermissionStatus(): Promise<'granted' | 'denied' | 'und
 
 export function initNotificationHandler(): void {}
 
+export async function ensureGroupsChannel(): Promise<void> {}
+
+export async function getExpoPushToken(): Promise<string | null> {
+  return null;
+}
+
+export function subscribePushTokenChanges(_onChange: () => void): () => void {
+  return () => {};
+}
+
 export function subscribeNotificationResponses(_onDeepLink: (url: string) => void): () => void {
   return () => {};
 }

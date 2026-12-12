@@ -2636,6 +2636,11 @@ const zh = {
       label: '信用卡还款日',
       description: '信用卡还款日前一天提醒你。',
     },
+    group_activity: {
+      label: '群组',
+      description: '有人添加与你有关的账单或付款时通知你。',
+      channel_name: '群组',
+    },
     weekly_review: {
       title: '每周回顾',
       label: '周回顾',

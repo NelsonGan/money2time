@@ -16,6 +16,9 @@ export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   billDue: {
     enabled: true,
   },
+  groupActivity: {
+    enabled: true,
+  },
   weeklyReview: {
     enabled: true,
     hour: 10,
@@ -39,6 +42,18 @@ export const MONTHLY_REVIEW_ID = 'm2t-monthly-review';
 export const TRIAL_REMINDER_ID = 'm2t-pro-trial-reminder';
 /** Where tapping the trial reminder goes: Pro management, to keep or cancel. */
 export const PRO_MANAGEMENT_URL = 'money2time://pro-management';
+/**
+ * The Android channel a group's push notifications come in on (a bill or
+ * payment with the user, sent by the notifications Worker). Expo drops a push
+ * that names a channel the phone has not made, so the app makes it before it
+ * asks for them.
+ */
+export const GROUPS_CHANNEL_ID = 'groups';
+/**
+ * The Expo project (app.json's `extra.eas.projectId`) an Expo push token is
+ * made for: the notifications Worker sends through it.
+ */
+export const EAS_PROJECT_ID = '27dec73c-197f-4b74-87ae-542e75fc549e';
 /** Opens Tax Relief (its reminders). */
 export const TAX_RELIEF_URL = 'money2time://tax-relief';
 /**
@@ -157,6 +172,7 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
   const dailyCheckin = isRecord(raw.dailyCheckin) ? raw.dailyCheckin : {};
   const recurringAlert = isRecord(raw.recurringAlert) ? raw.recurringAlert : {};
   const billDue = isRecord(raw.billDue) ? raw.billDue : {};
+  const groupActivity = isRecord(raw.groupActivity) ? raw.groupActivity : {};
   const legacyWeekly = isRecord(raw.weeklySummary) ? raw.weeklySummary : null;
   const weeklyReview = isRecord(raw.weeklyReview) ? raw.weeklyReview : (legacyWeekly ?? {});
   const monthlyReview = isRecord(raw.monthlyReview) ? raw.monthlyReview : {};
@@ -174,6 +190,10 @@ export function normalizeNotificationPrefs(raw: unknown): NotificationPreference
     // reads as the default (on).
     billDue: {
       enabled: asBoolean(billDue.enabled, defaults.billDue.enabled),
+    },
+    // Absent before groups' push notifications shipped: on, like the default.
+    groupActivity: {
+      enabled: asBoolean(groupActivity.enabled, defaults.groupActivity.enabled),
     },
     weeklyReview: {
       // A legacy blob has no `weeklyReview.enabled`; fall through to the default.

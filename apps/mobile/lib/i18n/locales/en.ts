@@ -2739,6 +2739,11 @@ const en = {
       label: 'Card bill due',
       description: 'A reminder the day before a credit card bill is due.',
     },
+    group_activity: {
+      label: 'Groups',
+      description: 'When someone adds a bill or payment that includes you.',
+      channel_name: 'Groups',
+    },
     weekly_review: {
       title: 'Weekly Review',
       label: 'Weekly review',

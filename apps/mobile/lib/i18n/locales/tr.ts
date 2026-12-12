@@ -2782,6 +2782,11 @@ const tr = {
       label: 'Kart ödeme günü',
       description: 'Kredi kartı ödemesinden bir gün önce hatırlatma.',
     },
+    group_activity: {
+      label: 'Gruplar',
+      description: 'Biri sizinle ilgili bir hesap ya da ödeme eklediğinde.',
+      channel_name: 'Gruplar',
+    },
     weekly_review: {
       title: 'Haftalık İnceleme',
       label: 'Haftalık inceleme',

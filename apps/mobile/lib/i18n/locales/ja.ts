@@ -2754,6 +2754,11 @@ const ja = {
       label: 'カードの支払期日',
       description: 'クレジットカードの支払期日の前日にお知らせします。',
     },
+    group_activity: {
+      label: 'グループ',
+      description: 'あなたが含まれる請求や支払いを誰かが追加したときにお知らせします。',
+      channel_name: 'グループ',
+    },
     weekly_review: {
       title: '週次レビュー',
       label: '週次レビュー',

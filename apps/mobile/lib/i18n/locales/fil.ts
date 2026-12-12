@@ -2804,6 +2804,11 @@ const fil = {
       label: 'Bayarin sa card',
       description: 'Paalala isang araw bago ang takdang bayad ng credit card.',
     },
+    group_activity: {
+      label: 'Mga Grupo',
+      description: 'Kapag may nagdagdag ng bill o bayad na kasama ka.',
+      channel_name: 'Mga Grupo',
+    },
     weekly_review: {
       title: 'Lingguhang Review',
       label: 'Lingguhang review',

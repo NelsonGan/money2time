@@ -1,15 +1,19 @@
 import type { NavigationContainerRefWithCurrent } from '@react-navigation/native';
 import { Keyboard, Linking } from 'react-native';
 
+import { sharedAlbumFor } from '~/features/cloudSync/services/sharedLedgerStore';
 import { whenAppUnlocked } from '~/features/settings/lib/appLockState';
 import { selectTaxProfile } from '~/features/taxRelief/lib/selectedProfile';
 import { getTutorial } from '~/features/tutorials/content/tutorials';
 import { clampSessionHours } from '~/features/widgets/lib/liveEarnings';
+import { DEFAULT_LEDGER_ID, getActiveLedgerId } from '~/lib/db/ledgerScope';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { requestRunAddAction } from '~/services/addActionNavigation';
+import { requestOpenAlbumsTab } from '~/services/albumsNavigation';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { noteDeepLinkNavigation } from '~/services/appLevelPromptGate';
 import { requestFocusInsight, requestOpenBudget } from '~/services/insightsNavigation';
+import { requestOpenLedger } from '~/services/ledgerNavigation';
 import {
   clearPendingLiveEarningsStart,
   requestStartLiveEarnings,
@@ -180,6 +184,24 @@ export function handleMoney2TimeDeepLink(url: string, navigationRef: RootNavigat
       name: 'JoinLedger',
       params: kind ? { code, kind } : { code },
     });
+    return true;
+  }
+
+  // `money2time://group/<albumId>` — a group's push notification (someone
+  // added a bill or payment with the user): opens the group. Groups live in
+  // the main ledger, so another open ledger gives way to it first. A group
+  // this phone does not have (left, or not synced yet) opens the Groups tab.
+  if (parsed.action === 'group') {
+    const albumId = parsed.rest[0] ?? parsed.params.id;
+    if (!albumId || !/^[A-Za-z0-9_-]{1,64}$/.test(albumId)) return false;
+    const known = sharedAlbumFor(albumId) !== null;
+    if (getActiveLedgerId() !== DEFAULT_LEDGER_ID) requestOpenLedger(DEFAULT_LEDGER_ID);
+    if (known) {
+      runDeepLinkNavigation(navigationRef, { name: 'AlbumDetail', params: { albumId } });
+    } else {
+      runDeepLinkNavigation(navigationRef, null, () => requestOpenAlbumsTab('groups'));
+    }
+    void trackEvent(AnalyticsEvents.GROUP_NOTIFICATION_OPENED, { known });
     return true;
   }
 

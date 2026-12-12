@@ -2734,6 +2734,11 @@ const ko = {
       label: '카드 대금 납부일',
       description: '신용카드 대금 납부일 하루 전에 알려 드려요.',
     },
+    group_activity: {
+      label: '그룹',
+      description: '누군가 나와 관련된 청구서나 결제를 추가하면 알려 드려요.',
+      channel_name: '그룹',
+    },
     weekly_review: {
       title: '주간 리뷰',
       label: '주간 리뷰',

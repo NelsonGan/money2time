@@ -2637,6 +2637,11 @@ const zhHant = {
       label: '信用卡繳款日',
       description: '信用卡繳款日前一天提醒你。',
     },
+    group_activity: {
+      label: '群組',
+      description: '有人新增與你有關的帳單或付款時通知你。',
+      channel_name: '群組',
+    },
     weekly_review: {
       title: '每週回顧',
       label: '每週回顧',
