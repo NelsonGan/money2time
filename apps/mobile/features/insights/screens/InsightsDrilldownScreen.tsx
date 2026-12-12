@@ -20,7 +20,19 @@ import { chartCategoryColor } from '~/constants/chartColors';
 import { LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
+import { AlbumBillPreviewSheet } from '~/features/albums/components/AlbumBillPreviewSheet';
+import { AlbumBillViewToggle } from '~/features/albums/components/AlbumBillViewToggle';
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
+import { useAlbumGroup } from '~/features/albums/hooks/useAlbumGroup';
+import {
+  useAlbumBillPreview,
+  useSharedAlbumBills,
+} from '~/features/albums/hooks/useSharedAlbumBills';
+import {
+  AlbumBillSidesContext,
+  type AlbumBillView,
+  AlbumBillViewContext,
+} from '~/features/albums/lib/albumBillSides';
 import { albumCategoryRows } from '~/features/albums/lib/albumBreakdown';
 import {
   BREAKDOWN_PIE_LABEL_HEIGHT,
@@ -55,13 +67,14 @@ import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
 import { formatAmount, formatHours } from '~/utils/formatters';
-import { compareText } from '~/utils/transactionSorting';
+import { compareText, sortTransactions as sortByDate } from '~/utils/transactionSorting';
 
 type DrilldownSortOption = 'default' | 'largest_value';
 type DrilldownTransactionFilter = 'income' | 'expense';
 
 const DRILLDOWN_DIRECT_PARENT_ROW_ID = '__direct-parent__';
 const EMPTY_DRILLDOWN_TRANSACTIONS: TransactionWithRelations[] = [];
+const NO_ENTRY_IDS: ReadonlySet<string> = new Set();
 
 const BREAKDOWN_TINT_EXPENSE = '#D24B36';
 const BREAKDOWN_TINT_INCOME = '#1D9B63';
@@ -289,16 +302,53 @@ export function InsightsDrilldownScreen({
   const isSelectionMode = selectedTransactionIds.length > 0;
   const selectedTransactionCount = selectedTransactionIds.length;
 
+  // In album mode, restrict to transactions still in the album so removals
+  // disappear immediately (membership edits trigger a full reload of `albums`).
+  // `albums` is included so membership edits (which trigger a full reload)
+  // recompute this immediately.
+  const albumMemberIds = useMemo(
+    () => (payload.albumId ? new Set(getAlbumTransactionIds(payload.albumId)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    [payload.albumId, getAlbumTransactionIds, albums],
+  );
+  // A shared album, or one the user is no longer in, by its own categories.
+  const album = payload.albumId ? albums.find((item) => item.id === payload.albumId) : undefined;
+  const albumShare = useSharedAlbum(payload.albumId);
+  const groupCategories = useAlbumCategories(albumShare ? (payload.albumId ?? null) : null);
+  const byAlbumCategory = !!albumShare || !!album?.shareEndedAt;
+  // A shared album's category lists its bills as the album's Transactions
+  // tab does: what is owed on each or the user's share, by the same toggle,
+  // and the bills the user is not on, read-only, as its Breakdown counts them.
+  const albumGroup = useAlbumGroup(album);
+  const groupBills = useSharedAlbumBills(
+    album,
+    albumGroup,
+    albumMemberIds ?? NO_ENTRY_IDS,
+    groupCategories,
+  );
+  const { billSides, othersBillById, othersBillsCounted, ownShareOf, subtotalNet } = groupBills;
+  const { billPreview, showBillPreview, showOthersBill, closeBillPreview } = useAlbumBillPreview(
+    albumGroup,
+    groupBills,
+  );
+  const [billView, setBillView] = useState<AlbumBillView>('owed');
+  // A bill the user is not on sorts by its whole amount, as the Breakdown counts it.
+  const countedById = useMemo(
+    () => new Map(othersBillsCounted.map((row) => [row.id, row])),
+    [othersBillsCounted],
+  );
+
   const sortTransactions = useCallback(
     (items: TransactionWithRelations[]) => {
       if (drilldownSortOption !== 'largest_value' || items.length < 2) return items;
       const valueById = new Map<string, number>();
       items.forEach((item) => {
+        const counted = countedById.get(item.id) ?? item;
         valueById.set(
           item.id,
           settings.displayMode === 'time'
-            ? getDisplayValueForTransaction(item)
-            : (item.reportingAmount ?? item.amount),
+            ? getDisplayValueForTransaction(counted)
+            : (counted.reportingAmount ?? counted.amount),
         );
       });
       const sorted = [...items];
@@ -313,16 +363,7 @@ export function InsightsDrilldownScreen({
       });
       return sorted;
     },
-    [drilldownSortOption, getDisplayValueForTransaction, settings.displayMode],
-  );
-  // In album mode, restrict to transactions still in the album so removals
-  // disappear immediately (membership edits trigger a full reload of `albums`).
-  // `albums` is included so membership edits (which trigger a full reload)
-  // recompute this immediately.
-  const albumMemberIds = useMemo(
-    () => (payload.albumId ? new Set(getAlbumTransactionIds(payload.albumId)) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    [payload.albumId, getAlbumTransactionIds, albums],
+    [countedById, drilldownSortOption, getDisplayValueForTransaction, settings.displayMode],
   );
   const { resolvedTransactions, payloadTransactionById } = useMemo(() => {
     const requestedTransactionIds = new Set(payload.transactionIds);
@@ -343,30 +384,30 @@ export function InsightsDrilldownScreen({
       nextTransactionById.set(transaction.id, transaction);
     });
 
-    const resolved: TransactionWithRelations[] = [];
+    let resolved: TransactionWithRelations[] = [];
+    let othersListed = false;
     payload.transactionIds.forEach((id) => {
-      const transaction = nextTransactionById.get(id);
+      const transaction = nextTransactionById.get(id) ?? othersBillById.get(id);
       if (transaction) {
         resolved.push(transaction);
+        if (othersBillById.has(id)) othersListed = true;
       }
     });
+    // The bills the user is not on come after their own entries: by date.
+    if (othersListed) resolved = sortByDate(resolved, 'date_desc');
     return {
       resolvedTransactions: sortTransactions(resolved),
       payloadTransactionById: nextTransactionById,
     };
   }, [
     albumMemberIds,
+    othersBillById,
     payload.transactionIds,
     rootCategoryId,
     rootChildCategoryIdSet,
     sortTransactions,
     transactions,
   ]);
-  // A shared album, or one the user is no longer in, by its own categories.
-  const albumShare = useSharedAlbum(payload.albumId);
-  const groupCategories = useAlbumCategories(albumShare ? (payload.albumId ?? null) : null);
-  const byAlbumCategory =
-    !!albumShare || !!albums.find((album) => album.id === payload.albumId)?.shareEndedAt;
   const albumRows = useMemo<DrilldownSubcategoryRow[] | null>(() => {
     if (!payload.albumCategories) return null;
     const rows = albumCategoryRows(resolvedTransactions, {
@@ -729,15 +770,25 @@ export function InsightsDrilldownScreen({
       return next;
     });
   }, []);
+  // A bill the user is not on has no entry of theirs: it opens read-only and
+  // is never selected.
+  const isSelectableRow = useCallback(
+    (transaction: TransactionWithRelations) => !othersBillById.has(transaction.id),
+    [othersBillById],
+  );
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
+      if (othersBillById.has(transaction.id)) {
+        showOthersBill(transaction.id);
+        return;
+      }
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
       }
       onOpenTransaction(transaction);
     },
-    [isSelectionMode, onOpenTransaction, toggleSelection],
+    [isSelectionMode, onOpenTransaction, othersBillById, showOthersBill, toggleSelection],
   );
   const handleTransactionSplitBadgePress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -755,13 +806,14 @@ export function InsightsDrilldownScreen({
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
+      if (othersBillById.has(transaction.id)) return;
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
       }
       setSelectedTransactionIds([transaction.id]);
     },
-    [isSelectionMode, toggleSelection],
+    [isSelectionMode, othersBillById, toggleSelection],
   );
 
   const selectionCategoryTypes = useMemo<CategoryType[]>(() => {
@@ -1017,9 +1069,10 @@ export function InsightsDrilldownScreen({
       ) : null}
 
       {shouldShowSortControls ? (
-        <View className="px-5 pb-2">
+        <View className="flex-row items-center gap-2 px-5 pb-2">
           <ScrollView
             horizontal
+            className="flex-1"
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.sortControlsContent}
           >
@@ -1037,6 +1090,9 @@ export function InsightsDrilldownScreen({
               onPress={() => handleSortOptionChange('largest_value')}
             />
           </ScrollView>
+          {billSides && displayedTransactions.length > 0 ? (
+            <AlbumBillViewToggle value={billView} onChange={setBillView} />
+          ) : null}
         </View>
       ) : null}
 
@@ -1298,26 +1354,41 @@ export function InsightsDrilldownScreen({
       ) : null}
 
       {shouldShowTransactions ? (
-        <ActivityTransactionList
-          transactions={displayedTransactions}
-          displaySettings={transactionDisplaySettings}
-          getDisplayValueForTransaction={getDisplayValueForTransaction}
-          getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-          reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
-          onTransactionPress={handleTransactionPress}
-          onTransactionLongPress={handleTransactionLongPress}
-          onTransactionSplitBadgePress={handleTransactionSplitBadgePress}
-          selectedTransactionIds={selectedTransactionIds}
-          selectionMode={isSelectionMode}
-          onToggleDaySelection={toggleDaySelection}
-          emptyTitle={I18n.t('insights.empty_category.title')}
-          emptyMessage={I18n.t('insights.empty_category.message')}
-          contentPaddingBottom={30}
-          disableItemAnimations
-          disableScrollBounce
-          compactItems
-          groupByDate={shouldGroupByDate}
-          scrollToTopRef={drilldownScrollToTopRef}
+        <AlbumBillSidesContext.Provider value={billSides}>
+          <AlbumBillViewContext.Provider value={billView}>
+            <ActivityTransactionList
+              transactions={displayedTransactions}
+              {...(billSides && billView === 'share'
+                ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+                : { subtotalNet })}
+              isSelectable={isSelectableRow}
+              displaySettings={transactionDisplaySettings}
+              getDisplayValueForTransaction={getDisplayValueForTransaction}
+              getTrueHourlyRateForDate={getTrueHourlyRateForDate}
+              reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+              onTransactionPress={handleTransactionPress}
+              onTransactionLongPress={handleTransactionLongPress}
+              onTransactionSplitBadgePress={handleTransactionSplitBadgePress}
+              selectedTransactionIds={selectedTransactionIds}
+              selectionMode={isSelectionMode}
+              onToggleDaySelection={toggleDaySelection}
+              emptyTitle={I18n.t('insights.empty_category.title')}
+              emptyMessage={I18n.t('insights.empty_category.message')}
+              contentPaddingBottom={30}
+              disableItemAnimations
+              disableScrollBounce
+              compactItems
+              groupByDate={shouldGroupByDate}
+              scrollToTopRef={drilldownScrollToTopRef}
+            />
+          </AlbumBillViewContext.Provider>
+        </AlbumBillSidesContext.Provider>
+      ) : null}
+      {billPreview ? (
+        <AlbumBillPreviewSheet
+          visible={showBillPreview}
+          preview={billPreview}
+          onClose={closeBillPreview}
         />
       ) : null}
       <BulkEditTransactionsSheet

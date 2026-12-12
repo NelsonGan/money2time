@@ -1,5 +1,5 @@
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
-import { othersBillRows } from '~/features/albums/lib/othersBills';
+import { othersBillRows, withBillAmounts } from '~/features/albums/lib/othersBills';
 import type { AlbumExpense } from '~/types';
 
 const bill = (
@@ -65,5 +65,23 @@ describe('othersBillRows', () => {
 
   it('is nothing before the user is on the list', () => {
     expect(othersBillRows(bills, new Set(), null, 'g', DEFAULT_ALBUM_CATEGORY_LIST)).toEqual([]);
+  });
+});
+
+describe('withBillAmounts', () => {
+  it('gives each row its bill’s whole amount in the main currency, at the given rates', () => {
+    const bills = [
+      bill('theirs', 'dan', { dan: 30000, aisha: 30000 }, { currency: 'VND' }),
+      bill('local', 'dan', { dan: 20, aisha: 20 }),
+    ];
+    const rows = othersBillRows(bills, new Set(), 'me', 'g', DEFAULT_ALBUM_CATEGORY_LIST);
+    const table = { base: 'MYR', rates: { VND: 6000 }, asOfDate: null };
+    const [vnd, myr] = withBillAmounts(rows, bills, 'MYR', table);
+    expect(vnd.amount).toBe(60000);
+    expect(vnd.reportingAmount).toBe(10);
+    expect(vnd.fxRate).toBeCloseTo(1 / 6000);
+    expect(myr.reportingAmount).toBe(40);
+    // The list's own rows stay at 0.
+    expect(rows[0].amount).toBe(0);
   });
 });
