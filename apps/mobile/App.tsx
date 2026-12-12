@@ -77,8 +77,8 @@ import {
   EditAlbumDetailsScreen,
   EditAlbumTransactionsScreen,
 } from '~/features/albums/screens';
-import { AssistantPageSheet } from '~/features/assistant/components/AssistantFab';
 import { AssistantFabSlot } from '~/features/assistant/components/AssistantFabSlot';
+import { AssistantPageSheet } from '~/features/assistant/components/AssistantPageSheet';
 import { AssistantFabRoomContext, useAssistantFabEnabled } from '~/features/assistant/lib/fabInset';
 import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { AssistantChatsScreen } from '~/features/assistant/screens/AssistantChatsScreen';
@@ -2993,7 +2993,12 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
       onBack={onBack}
-      onOpenChats={() => navigation.navigate('AssistantChats')}
+      onOpenChats={() =>
+        navigation.navigate('AssistantChats', {
+          asPage: route.params?.asPage,
+          sheetTab: route.params?.sheetTab,
+        })
+      }
       onOpenSettings={() => navigation.navigate('AssistantSettings')}
       onOpenTarget={(target) => {
         switch (target.screen) {
@@ -3047,35 +3052,23 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
   );
 }
 
-function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
+function AssistantChatsRouteScreen({ route, navigation }: RootStackRouteProps<'AssistantChats'>) {
   const allowed = useCloseAssistantWhenOff(navigation);
-  // Keep the presentation of the Assistant under Chats when replacing its question.
-  const presentation = () => {
-    const below = navigation.getState().routes.find((route) => route.name === 'Assistant');
-    const params = below?.params as RootStackParamList['Assistant'];
-    return { asPage: params?.asPage, sheetTab: params?.sheetTab };
-  };
   if (!allowed) return null;
+  // Keep how the Assistant was presented, but never replay the previous
+  // question or attachments when switching conversations.
+  const openChat = (selection: { threadId: string } | { newChat: true }) =>
+    navigation.popTo('Assistant', {
+      ...route.params,
+      ...selection,
+      context: { source: 'chats' },
+      askedAt: Date.now(),
+    });
   return (
     <AssistantChatsScreen
-      onBack={() => navigation.goBack()}
-      // `source: 'chats'` for Assistant Opened; there is no page to quote.
-      onOpenThread={(threadId) =>
-        navigation.popTo('Assistant', {
-          context: { source: 'chats' },
-          threadId,
-          askedAt: Date.now(),
-          ...presentation(),
-        })
-      }
-      onNewChat={() =>
-        navigation.popTo('Assistant', {
-          context: { source: 'chats' },
-          newChat: true,
-          askedAt: Date.now(),
-          ...presentation(),
-        })
-      }
+      onBack={navigation.goBack}
+      onOpenThread={(threadId) => openChat({ threadId })}
+      onNewChat={() => openChat({ newChat: true })}
       onOpenSettings={() => navigation.navigate('AssistantSettings')}
     />
   );

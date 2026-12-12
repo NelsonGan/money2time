@@ -27,13 +27,20 @@ export interface AddTransactionInitialValues {
   receiptUri?: string | null;
 }
 
+// Only presentation travels through Chats. A picked conversation replaces
+// the previous question, attachments and page context.
+type AssistantPresentation = {
+  /** From Ask, show this tab's sheet until a question is sent. */
+  sheetTab?: string;
+  /** The Settings row opens the Assistant like a settings page. */
+  asPage?: boolean;
+};
+
 export type RootStackParamList = {
   Main: undefined;
   /** Ask about your money; `context` is the page it was opened from. */
   Assistant:
-    | {
-        /** From Ask, show this tab's sheet until a question or chat is selected. */
-        sheetTab?: string;
+    | (AssistantPresentation & {
         context?: AssistantEntryContext;
         question?: string;
         /** Photos and PDFs sent with `question` from the page sheet's box. */
@@ -44,12 +51,10 @@ export type RootStackParamList = {
         threadId?: string;
         /** Start a new chat (with `askedAt`). */
         newChat?: boolean;
-        /** Opened from a list row (Settings): slides in from the side, not up from the bottom. */
-        asPage?: boolean;
-      }
+      })
     | undefined;
   /** The Assistant's kept chats. */
-  AssistantChats: undefined;
+  AssistantChats: AssistantPresentation | undefined;
   AssistantSettings: undefined;
   AddTransaction:
     | {

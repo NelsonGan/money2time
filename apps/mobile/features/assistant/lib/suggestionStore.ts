@@ -5,7 +5,6 @@ import { I18n } from '~/lib/i18n';
 
 import { isAssistantAvailable } from '../services/assistantApi';
 import { fetchSuggestionCatalog } from '../services/suggestionsApi';
-import type { AssistantPage } from './pages';
 import {
   catalogQuestions,
   parseCatalog,
@@ -106,35 +105,17 @@ export function heldCatalog(locale: string): SuggestionCatalog | null {
   return held?.locale === locale ? held.catalog : null;
 }
 
-/**
- * The suggested questions in the app's language, or null before they arrive.
- * Checks for newer ones on mount and whenever `refreshKey` changes (a sheet
- * opening), at most every 15 minutes.
- */
-function useSuggestionCatalog(refreshKey?: unknown): SuggestionCatalog | null {
+// Both the prompt and the chat mount when opened. Check for a newer
+// catalog then, at most once every 15 minutes per language.
+export function useCatalogQuestions(page: string, facts?: SuggestionFacts): Suggestion[] {
   const locale = I18n.locale || 'en';
   useEffect(() => {
     refreshSuggestions(locale);
-  }, [locale, refreshKey]);
-  useSyncExternalStore(
+  }, [locale]);
+  const catalog = useSyncExternalStore(
     subscribe,
-    () => held,
-    () => held,
+    () => heldCatalog(locale),
+    () => heldCatalog(locale),
   );
-  return heldCatalog(locale);
-}
-
-/** The questions a page offers now, the first leading. */
-export function usePageQuestions(
-  page: Pick<AssistantPage, 'id' | 'facts'>,
-  refreshKey?: unknown,
-): Suggestion[] {
-  const catalog = useSuggestionCatalog(refreshKey);
-  return useMemo(() => catalogQuestions(catalog, page.id, page.facts), [catalog, page]);
-}
-
-/** The questions `page` offers for `facts` (the Assistant's start list). */
-export function useCatalogQuestions(page: string, facts: SuggestionFacts): Suggestion[] {
-  const catalog = useSuggestionCatalog();
   return useMemo(() => catalogQuestions(catalog, page, facts), [catalog, facts, page]);
 }
