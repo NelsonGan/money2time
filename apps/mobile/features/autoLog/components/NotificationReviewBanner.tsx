@@ -38,7 +38,7 @@ export interface NotificationReviewState {
 }
 
 /**
- * Payment alerts waiting for review, for Home's activity circle and its sheet.
+ * Payment alerts waiting for review, for Home's notification bell and its sheet.
  * Reads the review history on launch, on every return to the foreground and on
  * every live capture. With AI auto-review on it reports the batch in progress,
  * then one line on what AI did, so the results are in front of the user right

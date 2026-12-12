@@ -1763,13 +1763,16 @@ export function CalendarScreen({
                       />
                     </Pressable>
                     <FilterIconButton onPress={handleOpenFilters} count={activeFilterCount} />
-                    {/* Background activity (receipt and screenshot scans,
-                        payment alerts to review): a bell with a red count,
-                        which opens the Activity sheet. */}
-                    <HomeActivity />
                   </View>
                 </>
               )}
+              {/* Background activity (receipt and screenshot scans, payment
+                  alerts to review): a bell with a red count, which opens the
+                  Activity sheet. Hidden, not unmounted, while selecting, so
+                  leaving selection does not reset its count and ring it again. */}
+              <View style={isSelectionMode ? { display: 'none' } : undefined}>
+                <HomeActivity />
+              </View>
             </View>
 
             {/* Search row */}
