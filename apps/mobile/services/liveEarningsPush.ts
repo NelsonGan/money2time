@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { LiveEarningsSession } from '~/features/widgets/lib/liveEarnings';
-import { signingHeaders } from '~/services/requestSigning';
+import { sendSigned, signingHeaders } from '~/services/requestSigning';
 
 /**
  * Registers a running live-earnings session with the push Worker, so the card's
@@ -141,12 +141,14 @@ async function post(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(`${url}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...signingHeaders(appUserId) },
-      body: JSON.stringify({ appUserId, ...body }),
-      signal: controller.signal,
-    });
+    const response = await sendSigned(() =>
+      fetch(`${url}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...signingHeaders(appUserId) },
+        body: JSON.stringify({ appUserId, ...body }),
+        signal: controller.signal,
+      }),
+    );
     // Being best-effort is right in production and awful while developing: a
     // rejected registration is invisible from the app, and the only symptom is
     // a card that never ticks. (That is not hypothetical - the first cut of the

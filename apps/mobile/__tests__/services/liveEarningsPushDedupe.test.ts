@@ -11,7 +11,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     }),
   },
 }));
-jest.mock('~/services/requestSigning', () => ({ signingHeaders: () => ({}) }));
+jest.mock('~/services/requestSigning', () => ({
+  ...jest.requireActual('~/services/requestSigning'),
+  signingHeaders: () => ({}),
+}));
 
 // Live Earnings sends what changed, not the same body on every app switch.
 

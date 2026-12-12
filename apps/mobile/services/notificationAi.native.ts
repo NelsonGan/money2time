@@ -4,7 +4,7 @@
  * entitlement, meters the allowance and calls the model. Only called once the
  * user has turned AI auto-review on.
  */
-import { signingHeaders } from '~/services/requestSigning';
+import { sendSigned, signingHeaders } from '~/services/requestSigning';
 import { getErrorMessage } from '~/utils/errorHandling';
 
 import {
@@ -37,12 +37,14 @@ async function post(path: string, body: { appUserId: string }, timeoutMs: number
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${base}${path}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...signingHeaders(body.appUserId) },
-      signal: controller.signal,
-      body: JSON.stringify(body),
-    });
+    const response = await sendSigned(() =>
+      fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...signingHeaders(body.appUserId) },
+        signal: controller.signal,
+        body: JSON.stringify(body),
+      }),
+    );
     let payload: unknown = null;
     try {
       payload = await response.json();

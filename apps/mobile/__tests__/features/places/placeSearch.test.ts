@@ -7,6 +7,7 @@ import {
 } from '~/features/places/services/placeSearch';
 
 jest.mock('~/services/requestSigning', () => ({
+  ...jest.requireActual('~/services/requestSigning'),
   signingHeaders: () => ({ 'X-Timestamp': '1', 'X-Signature': 'sig' }),
 }));
 

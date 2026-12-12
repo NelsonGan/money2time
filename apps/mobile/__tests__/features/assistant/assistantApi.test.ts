@@ -1,4 +1,7 @@
-jest.mock('~/services/requestSigning', () => ({ signingHeaders: () => ({}) }));
+jest.mock('~/services/requestSigning', () => ({
+  ...jest.requireActual('~/services/requestSigning'),
+  signingHeaders: () => ({}),
+}));
 jest.mock('~/features/assistant/lib/attachmentFiles', () => ({
   attachmentBase64: jest.fn(async () => 'JVBERi0xLjQKJcfsj6IKNSAwIG9iago='),
 }));
