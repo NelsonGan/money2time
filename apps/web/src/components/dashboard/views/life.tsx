@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Tx } from "@/lib/backup/model";
-import { memberTransactions, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { breakdownKey, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
 import { othersBillTxs } from "@/lib/backup/others-bills";
@@ -241,11 +241,12 @@ export function TripsView() {
   // With a split bill in the trip, its breakdown can show one person's share,
   // as the app's album Breakdown does.
   const people = useMemo(() => (selected ? tripPeople(splitsByTx, selected.trip.txIds) : []), [selected, splitsByTx]);
-  const [memberKey, setMemberKey] = useState<string | null>(null);
+  const [choice, setChoice] = useState<string>();
+  const memberKey = breakdownKey(choice, selected?.own ? "self" : null);
   // Each entry at the member's share of it, by its own rate; null for everyone.
   const memberTxs = useMemo(() => {
-    const member: TripMember | null =
-      memberKey === "self" ? { kind: "self" } : memberKey && people.some((p) => p.key === memberKey) ? { kind: "person", key: memberKey } : null;
+    const person = people.find((p) => p.key === memberKey);
+    const member: TripMember | null = memberKey === "self" ? { kind: "self" } : person ? { kind: "person", key: personKey(person.name) } : null;
     if (!selected || !member || people.length === 0) return null;
     if (member.kind === "self" && selected.own) return selected.own;
     return memberTransactions(selected.txs, splitsByTx, member);
@@ -277,7 +278,7 @@ export function TripsView() {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {trips.map(({ trip, spend, days, txs, own }) => {
+        {trips.map(({ trip, spend, days, txs }) => {
           const cover = asset(trip.coverUri);
           const active = selected?.trip.id === trip.id;
           return (
@@ -286,7 +287,7 @@ export function TripsView() {
               type="button"
               onClick={() => {
                 setSelectedId(active ? null : trip.id);
-                setMemberKey(own ? "self" : null);
+                setChoice(undefined);
               }}
               className={`card-surface card-lift overflow-hidden rounded-[22px] text-left ${active ? "ring-2 ring-primary" : ""}`}
             >
@@ -336,13 +337,13 @@ export function TripsView() {
           <Card title={selected.trip.name} subtitle={t("breakdown")}>
             {people.length > 0 ? (
               <div className="mb-3 flex flex-wrap gap-2">
-                {[{ key: null, name: t("everyone") }, { key: "self", name: t("me") }, ...people].map((chip) => {
-                  const active = chip.key === null ? memberTxs === null : chip.key === memberKey;
+                {[{ key: "", name: t("everyone") }, { key: "self", name: t("me") }, ...people].map((chip) => {
+                  const active = chip.key === "" ? memberTxs === null : chip.key === memberKey;
                   return (
                     <button
-                      key={chip.key ?? "everyone"}
+                      key={chip.key}
                       type="button"
-                      onClick={() => setMemberKey(chip.key)}
+                      onClick={() => setChoice(chip.key)}
                       aria-pressed={active}
                       className={`rounded-full border px-3 py-1 text-[12.5px] font-semibold transition-colors ${active ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground-soft hover:bg-background-subtle"}`}
                     >

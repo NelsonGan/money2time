@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
+import { breakdownKey, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
 
 const selfPaid = [
   { id: "me", transaction_id: "dinner", amount: 30, is_self: 1 },
@@ -39,8 +39,8 @@ test("a trip's people are the names on its split bills", () => {
     ["hotel", friendPaid],
   ]);
   assert.deepEqual(tripPeople(splits, ["dinner", "hotel", "taxi"]), [
-    { key: "aisha", name: "Aisha" },
-    { key: "ben", name: "Ben" },
+    { key: "person:aisha", name: "Aisha" },
+    { key: "person:ben", name: "Ben" },
   ]);
   assert.deepEqual(tripPeople(splits, ["taxi"]), []);
 });
@@ -59,4 +59,19 @@ test("a shared trip scales money and hours once, without changing Everyone's ent
   const splits = new Map([["dinner", selfPaid], ["hotel", friendPaid]]);
   assert.deepEqual(memberTransactions(txs, splits, { kind: "self" }), [{ ...txs[0], amount: 60, hours: 3 }, txs[1]]);
   assert.equal(txs[0].amount, 180);
+});
+
+test("a late membership selects the viewer until they explicitly choose Everyone or another person", () => {
+  assert.equal(breakdownKey(undefined, null), "");
+  assert.equal(breakdownKey(undefined, "me-id"), "me-id");
+  assert.equal(breakdownKey("", "me-id"), "");
+  assert.equal(breakdownKey("friend-id", "me-id"), "friend-id");
+});
+
+test("a friend named Self has a different filter from the viewer", () => {
+  const rows = [{ ...selfPaid[1], person_name: "Self" }];
+  const [friend] = tripPeople(new Map([["dinner", rows]]), ["dinner"]);
+  assert.notEqual(friend.key, breakdownKey(undefined, "self"));
+  assert.equal(memberShare(rows, 30, { kind: "person", key: personKey(friend.name) }), 30);
+  assert.equal(memberShare(rows, 30, { kind: "self" }), 0);
 });
