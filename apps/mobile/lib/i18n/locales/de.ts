@@ -5201,6 +5201,7 @@ const de = {
         paid: 'Bezahlt',
         paid_by: 'Bezahlt von',
         your_share: 'Dein Anteil',
+        member_share: 'Anteil von {{name}}',
         net: 'Netto',
         bills: 'Rechnungen',
       },

@@ -5167,6 +5167,7 @@ const ms = {
         paid: 'Membayar',
         paid_by: 'Dibayar oleh',
         your_share: 'Bahagian anda',
+        member_share: 'Bahagian {{name}}',
         net: 'Bersih',
         bills: 'Bil',
       },

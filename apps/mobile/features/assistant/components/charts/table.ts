@@ -57,6 +57,10 @@ export function columnTitle(key: string, meta: Record<string, Cell>): string {
     const labels = comparisonLabels(meta);
     if (labels[key]) return labels[key];
   }
+  // Another member's part of each bill is named after them ("Alex's share").
+  if (key === 'member_share' && typeof meta.member === 'string' && meta.member) {
+    return I18n.t('assistant.chart.columns.member_share', { name: meta.member });
+  }
   const groupBy = meta.group_by ?? meta._group_by;
   const group = typeof groupBy === 'string' ? groupBy : '';
   // A dataset can say what its value column is ("paid" in a group's members).

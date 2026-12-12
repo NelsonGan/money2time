@@ -5201,6 +5201,7 @@ const fil = {
         paid: 'Nagbayad',
         paid_by: 'Binayaran ni',
         your_share: 'Ang parte mo',
+        member_share: 'Parte ni {{name}}',
         net: 'Net',
         bills: 'Mga bill',
       },

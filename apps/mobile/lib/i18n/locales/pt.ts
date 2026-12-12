@@ -5155,6 +5155,7 @@ const pt = {
         paid: 'Pagou',
         paid_by: 'Pago por',
         your_share: 'Sua parte',
+        member_share: 'Parte de {{name}}',
         net: 'Líquido',
         bills: 'Contas',
       },

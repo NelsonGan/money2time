@@ -5171,6 +5171,7 @@ const nl = {
         paid: 'Betaalde',
         paid_by: 'Betaald door',
         your_share: 'Jouw deel',
+        member_share: 'Deel van {{name}}',
         net: 'Netto',
         bills: 'Rekeningen',
       },

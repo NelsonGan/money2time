@@ -5040,6 +5040,7 @@ const th = {
         paid: 'จ่าย',
         paid_by: 'จ่ายโดย',
         your_share: 'ส่วนของคุณ',
+        member_share: 'ส่วนของ {{name}}',
         net: 'สุทธิ',
         bills: 'บิล',
       },

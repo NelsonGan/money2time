@@ -5138,6 +5138,7 @@ const uk = {
         paid: 'Платив(ла)',
         paid_by: 'Хто платив',
         your_share: 'Ваша частка',
+        member_share: 'Частка: {{name}}',
         net: 'Чистими',
         bills: 'Рахунки',
       },

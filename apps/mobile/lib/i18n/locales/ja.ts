@@ -5041,6 +5041,7 @@ const ja = {
         paid: '支払い',
         paid_by: '支払った人',
         your_share: 'あなたの負担',
+        member_share: '{{name}}の負担',
         net: '差引',
         bills: '支払い数',
       },

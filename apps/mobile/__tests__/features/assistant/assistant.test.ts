@@ -513,6 +513,9 @@ describe('table columns', () => {
     expect(columnTitle('label', { _group_by: 'payee' })).toBe('assistant.chart.columns.payee');
     expect(columnTitle('value', { group_by: 'category' })).toBe('assistant.chart.columns.amount');
     expect(columnTitle('count', {})).toBe('assistant.chart.columns.entries');
+    expect(columnTitle('member_share', { member: 'Chloe' })).toBe(
+      'assistant.chart.columns.member_share',
+    );
     expect(columnTitle('net_worth', {})).toBe('Net worth');
     // Split columns are named after the user's groups, which can match built-ins.
     expect(columnTitle('constructor', {})).toBe('Constructor');

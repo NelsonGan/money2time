@@ -5197,6 +5197,7 @@ const fr = {
         paid: 'A payé',
         paid_by: 'Payé par',
         your_share: 'Votre part',
+        member_share: 'Part de {{name}}',
         net: 'Net',
         bills: 'Dépenses',
       },

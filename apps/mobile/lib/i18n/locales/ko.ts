@@ -5005,6 +5005,7 @@ const ko = {
         paid: '결제함',
         paid_by: '결제한 사람',
         your_share: '내 몫',
+        member_share: '{{name}}의 몫',
         net: '순액',
         bills: '지출 수',
       },

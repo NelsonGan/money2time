@@ -5149,6 +5149,7 @@ const id = {
         paid: 'Membayar',
         paid_by: 'Dibayar oleh',
         your_share: 'Bagianmu',
+        member_share: 'Bagian {{name}}',
         net: 'Bersih',
         bills: 'Tagihan',
       },
