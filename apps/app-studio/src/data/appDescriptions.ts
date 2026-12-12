@@ -26,13 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added Assistant to answer questions about your money
-- Added friend groups for splitting bills
-- Added insights for each person on shared ledgers
-- Fixed duplicate payments from bank notifications
-- Fixed transactions moving to another day abroad
+    whatsNew: `- Added the option to show times on transactions
+- Added custom exchange rates for each group
+- Added what you lend or owe on each group bill
+- Added zoom to receipt photos
+- Fixed a crash on some Insights pages
 
-If you would know the value of money, go and try to borrow some.`,
+Time and tide wait for no man.`,
   },
 
   zh: {
@@ -49,13 +49,13 @@ If you would know the value of money, go and try to borrow some.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增解答财务问题的助手
-- 新增分账用的好友群组
-- 新增共享账本按成员查看洞察
-- 修复了银行通知导致的重复记账
-- 修复了在国外时交易日期变动的问题
+    whatsNew: `- 新增在交易上显示时间的选项
+- 新增每个群组的自定义汇率
+- 新增群组账单显示你借出或欠下的金额
+- 新增收据照片缩放
+- 修复了部分洞察页面闪退的问题
 
-想知道钱的价值，去借一次钱就知道了。`,
+岁月不待人。`,
   },
 
   de: {
@@ -72,13 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Assistent für Fragen zu deinen Finanzen hinzugefügt
-- Freundesgruppen zum Aufteilen von Rechnungen hinzugefügt
-- Einblicke pro Person in geteilten Haushaltsbüchern hinzugefügt
-- Doppelte Zahlungen durch Bankbenachrichtigungen behoben
-- Verschobene Transaktionsdaten im Ausland behoben
+    whatsNew: `- Option zum Anzeigen der Uhrzeit bei Transaktionen hinzugefügt
+- Eigene Wechselkurse für jede Gruppe hinzugefügt
+- Verliehene oder geschuldete Beträge bei jeder Gruppenrechnung hinzugefügt
+- Zoom für Belegfotos hinzugefügt
+- Absturz auf einigen Einblicke-Seiten behoben
 
-Wer den Wert des Geldes kennenlernen will, versuche, sich welches zu leihen.`,
+Die Zeit wartet auf niemanden.`,
   },
 
   fr: {
@@ -95,13 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout de l’assistant qui répond à vos questions sur votre argent
-- Ajout des groupes d’amis pour partager les additions
-- Ajout des analyses par personne dans les registres partagés
-- Correction des paiements en double venant des notifications bancaires
-- Correction des transactions qui changeaient de jour à l’étranger
+    whatsNew: `- Ajout de l’option pour afficher l’heure des transactions
+- Ajout des taux de change personnalisés pour chaque groupe
+- Ajout de ce que vous prêtez ou devez sur chaque addition de groupe
+- Ajout du zoom sur les photos de reçus
+- Correction d’un plantage sur certaines pages d’analyses
 
-Voulez-vous connaître la valeur de l’argent ? Essayez d’en emprunter.`,
+Le temps n’attend personne.`,
   },
 
   es: {
@@ -118,13 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadió el asistente que responde preguntas sobre tu dinero
-- Se añadieron grupos de amigos para dividir cuentas
-- Se añadió el análisis por persona en libros compartidos
-- Se corrigieron los pagos duplicados por notificaciones del banco
-- Se corrigió el cambio de día de las transacciones en el extranjero
+    whatsNew: `- Se añadió la opción de mostrar la hora en las transacciones
+- Se añadieron tipos de cambio propios para cada grupo
+- Se añadió lo que prestas o debes en cada cuenta del grupo
+- Se añadió zoom a las fotos de recibos
+- Se corrigió un cierre inesperado en algunas páginas de análisis
 
-Si quieres saber lo que vale el dinero, intenta pedirlo prestado.`,
+El tiempo no espera a nadie.`,
   },
 
   pt: {
@@ -141,13 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionado o assistente que responde perguntas sobre o seu dinheiro
-- Adicionados grupos de amigos para dividir contas
-- Adicionadas análises por pessoa em livros compartilhados
-- Corrigidos pagamentos duplicados vindos de notificações do banco
-- Corrigidas transações que mudavam de dia no exterior
+    whatsNew: `- Adicionada a opção de mostrar a hora nas transações
+- Adicionadas taxas de câmbio próprias para cada grupo
+- Adicionado quanto você empresta ou deve em cada conta do grupo
+- Adicionado zoom nas fotos de recibos
+- Corrigido um travamento em algumas páginas de análises
 
-Quer saber o valor do dinheiro? Tente pedir emprestado.`,
+O tempo não espera por ninguém.`,
   },
 
   it: {
@@ -164,13 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunto l’assistente che risponde alle domande sui tuoi soldi
-- Aggiunti i gruppi di amici per dividere i conti
-- Aggiunte le analisi per persona nei registri condivisi
-- Risolti i pagamenti doppi dalle notifiche della banca
-- Risolto il cambio di giorno delle transazioni all’estero
+    whatsNew: `- Aggiunta l’opzione per mostrare l’ora delle transazioni
+- Aggiunti tassi di cambio personalizzati per ogni gruppo
+- Aggiunto quanto presti o devi su ogni conto del gruppo
+- Aggiunto lo zoom sulle foto delle ricevute
+- Risolto un arresto anomalo in alcune pagine di analisi
 
-Se vuoi conoscere il valore del denaro, prova a chiederlo in prestito.`,
+Il tempo non aspetta nessuno.`,
   },
 
   nl: {
@@ -187,13 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Assistent voor vragen over je geld toegevoegd
-- Vriendengroepen voor het delen van rekeningen toegevoegd
-- Inzichten per persoon in gedeelde administraties toegevoegd
-- Dubbele betalingen door bankmeldingen verholpen
-- Transacties die in het buitenland van dag wisselden verholpen
+    whatsNew: `- Optie om de tijd bij transacties te tonen toegevoegd
+- Eigen wisselkoersen per groep toegevoegd
+- Wat je uitleent of schuldig bent per groepsrekening toegevoegd
+- Zoomen op bonfoto’s toegevoegd
+- Crash op sommige inzichtpagina’s verholpen
 
-Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
+De tijd wacht op niemand.`,
   },
 
   ru: {
@@ -210,13 +210,13 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлен ассистент для вопросов о ваших деньгах
-- Добавлены группы друзей для разделения счетов
-- Добавлена аналитика по каждому участнику общих книг
-- Исправлены двойные платежи из банковских уведомлений
-- Исправлен сдвиг дат операций за границей
+    whatsNew: `- Добавлена возможность показывать время операций
+- Добавлены свои курсы валют для каждой группы
+- Добавлены долги и займы по каждому счёту группы
+- Добавлено масштабирование фото чеков
+- Исправлен сбой на некоторых страницах аналитики
 
-Хочешь узнать цену деньгам, попробуй взять их в долг.`,
+Время никого не ждёт.`,
   },
 
   ja: {
@@ -233,13 +233,13 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- お金の質問に答えるアシスタントを追加しました
-- 割り勘用の友だちグループを追加しました
-- 共有帳簿でメンバーごとのインサイトを見られるようにしました
-- 銀行通知による支払いの二重記録を修正しました
-- 海外で取引の日付がずれる問題を修正しました
+    whatsNew: `- 取引に時刻を表示するオプションを追加しました
+- グループごとに為替レートを設定できるようにしました
+- グループの各支払いに貸し借りの金額を表示するようにしました
+- レシート写真を拡大できるようにしました
+- 一部のインサイト画面でアプリが落ちる問題を修正しました
 
-お金のありがたみは、借りてみるとよくわかります。`,
+歳月人を待たず。`,
   },
 
   ko: {
@@ -256,13 +256,13 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 돈에 관한 질문에 답하는 어시스턴트를 추가했습니다
-- 더치페이용 친구 그룹을 추가했습니다
-- 공유 장부에서 사람별 인사이트를 볼 수 있게 했습니다
-- 은행 알림으로 결제가 중복 기록되는 문제를 수정했습니다
-- 해외에서 거래 날짜가 바뀌는 문제를 수정했습니다
+    whatsNew: `- 거래에 시간을 표시하는 옵션을 추가했습니다
+- 그룹별로 환율을 설정할 수 있게 했습니다
+- 그룹 청구서마다 빌려준 금액이나 갚을 금액을 표시하게 했습니다
+- 영수증 사진을 확대할 수 있게 했습니다
+- 일부 인사이트 화면에서 앱이 종료되는 문제를 수정했습니다
 
-돈의 가치를 알고 싶다면 돈을 빌려 보면 됩니다.`,
+세월은 사람을 기다려 주지 않습니다.`,
   },
 
   hi: {
@@ -279,13 +279,13 @@ Wie de waarde van geld wil kennen, moet eens proberen het te lenen.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- आपके पैसों से जुड़े सवालों के जवाब देने वाला सहायक जोड़ा
-- बिल बाँटने के लिए दोस्तों के ग्रुप जोड़े
-- साझा बही में हर व्यक्ति की जानकारी देखने की सुविधा जोड़ी
-- बैंक सूचनाओं से दोहराए गए भुगतान ठीक किए
-- विदेश में लेनदेन की तारीख बदलने की समस्या ठीक की
+    whatsNew: `- लेनदेन पर समय दिखाने का विकल्प जोड़ा
+- हर ग्रुप के लिए अपनी विनिमय दरें जोड़ीं
+- हर ग्रुप बिल पर आपका लेना-देना दिखाने की सुविधा जोड़ी
+- रसीद की फ़ोटो पर ज़ूम जोड़ा
+- कुछ इनसाइट्स पेजों पर ऐप बंद होने की समस्या ठीक की
 
-पैसे की क़ीमत जाननी हो तो किसी से उधार माँगकर देखिए।`,
+समय किसी का इंतज़ार नहीं करता।`,
   },
 
   id: {
@@ -302,13 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan Asisten untuk menjawab pertanyaan tentang uang Anda
-- Menambahkan grup teman untuk membagi tagihan
-- Menambahkan wawasan per orang di buku bersama
-- Memperbaiki pembayaran ganda dari notifikasi bank
-- Memperbaiki tanggal transaksi yang bergeser di luar negeri
+    whatsNew: `- Menambahkan opsi untuk menampilkan waktu pada transaksi
+- Menambahkan kurs sendiri untuk setiap grup
+- Menambahkan jumlah yang Anda pinjamkan atau utang di setiap tagihan grup
+- Menambahkan zoom pada foto struk
+- Memperbaiki aplikasi tertutup di beberapa halaman Wawasan
 
-Kalau ingin tahu nilai uang, cobalah meminjamnya.`,
+Waktu tidak menunggu siapa pun.`,
   },
 
   tr: {
@@ -325,13 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Paranla ilgili soruları yanıtlayan Asistan eklendi
-- Hesap bölüşmek için arkadaş grupları eklendi
-- Ortak defterlerde kişi bazında analizler eklendi
-- Banka bildirimlerinden gelen çift ödemeler giderildi
-- Yurt dışında işlem tarihlerinin kayması giderildi
+    whatsNew: `- İşlemlerde saati gösterme seçeneği eklendi
+- Her grup için özel döviz kurları eklendi
+- Her grup hesabında alacak ve borç bilgisi eklendi
+- Fiş fotoğraflarına yakınlaştırma eklendi
+- Bazı analiz sayfalarındaki çökme giderildi
 
-Paranın değerini öğrenmek istersen borç istemeyi dene.`,
+Zaman kimseyi beklemez.`,
   },
 
   vi: {
@@ -348,13 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm Trợ lý trả lời câu hỏi về tiền của bạn
-- Thêm nhóm bạn bè để chia hóa đơn
-- Thêm thống kê theo từng người trong sổ chung
-- Sửa lỗi ghi trùng thanh toán từ thông báo ngân hàng
-- Sửa lỗi giao dịch bị đổi ngày khi ở nước ngoài
+    whatsNew: `- Thêm tùy chọn hiển thị giờ trên giao dịch
+- Thêm tỷ giá riêng cho từng nhóm
+- Thêm số tiền bạn cho mượn hoặc còn nợ trên mỗi hóa đơn nhóm
+- Thêm phóng to ảnh hóa đơn
+- Sửa lỗi ứng dụng bị thoát ở một số trang thống kê
 
-Muốn biết giá trị đồng tiền, hãy thử đi vay.`,
+Thời gian không chờ đợi ai.`,
   },
 
   th: {
@@ -371,13 +371,13 @@ Muốn biết giá trị đồng tiền, hãy thử đi vay.`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มผู้ช่วยที่ตอบคำถามเรื่องเงินของคุณ
-- เพิ่มกลุ่มเพื่อนสำหรับหารบิล
-- เพิ่มข้อมูลเชิงลึกรายคนในสมุดบัญชีที่แชร์
-- แก้ปัญหาบันทึกรายการซ้ำจากการแจ้งเตือนธนาคาร
-- แก้ปัญหาวันที่ของรายการเลื่อนเมื่ออยู่ต่างประเทศ
+    whatsNew: `- เพิ่มตัวเลือกแสดงเวลาบนรายการ
+- เพิ่มอัตราแลกเปลี่ยนของแต่ละกลุ่ม
+- เพิ่มยอดที่คุณให้ยืมหรือติดค้างในแต่ละบิลของกลุ่ม
+- เพิ่มการซูมรูปใบเสร็จ
+- แก้ปัญหาแอปปิดตัวในบางหน้าข้อมูลเชิงลึก
 
-อยากรู้ค่าของเงิน ให้ลองไปขอยืมดู`,
+เวลาและวารีไม่คอยท่าใคร`,
   },
 
   pl: {
@@ -394,13 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano asystenta odpowiadającego na pytania o Twoje pieniądze
-- Dodano grupy znajomych do dzielenia rachunków
-- Dodano analizy dla każdej osoby we wspólnych księgach
-- Usunięto podwójne płatności z powiadomień banku
-- Usunięto przesuwanie dat transakcji za granicą
+    whatsNew: `- Dodano opcję pokazywania godziny przy transakcjach
+- Dodano własne kursy walut dla każdej grupy
+- Dodano kwoty pożyczone i należne przy każdym rachunku grupy
+- Dodano powiększanie zdjęć paragonów
+- Usunięto awarię na niektórych stronach analiz
 
-Chcesz poznać wartość pieniądza? Spróbuj go pożyczyć.`,
+Czas nie czeka na nikogo.`,
   },
 
   uk: {
@@ -417,13 +417,13 @@ Chcesz poznać wartość pieniądza? Spróbuj go pożyczyć.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано асистента для запитань про ваші гроші
-- Додано групи друзів для поділу рахунків
-- Додано аналітику для кожної особи у спільних книгах
-- Усунуто подвійні платежі з банківських сповіщень
-- Усунуто зсув дат операцій за кордоном
+    whatsNew: `- Додано можливість показувати час операцій
+- Додано власні курси валют для кожної групи
+- Додано борги та позики за кожним рахунком групи
+- Додано масштабування фото чеків
+- Усунуто збій на деяких сторінках аналітики
 
-Хочеш дізнатися ціну грошам, спробуй їх позичити.`,
+Час нікого не чекає.`,
   },
 
   sv: {
@@ -440,13 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till Assistent som svarar på frågor om dina pengar
-- Lade till vängrupper för att dela notor
-- Lade till insikter per person i delade kassaböcker
-- Åtgärdade dubbla betalningar från bankaviseringar
-- Åtgärdade transaktioner som bytte dag utomlands
+    whatsNew: `- Lade till val för att visa tid på transaktioner
+- Lade till egna växelkurser för varje grupp
+- Lade till vad du lånar ut eller är skyldig på varje gruppnota
+- Lade till zoom för kvittobilder
+- Åtgärdade en krasch på vissa insiktssidor
 
-Vill du veta vad pengar är värda, försök att låna några.`,
+Tiden väntar inte på någon.`,
   },
 
   nb: {
@@ -463,13 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til Assistent som svarer på spørsmål om pengene dine
-- La til vennegrupper for å dele regninger
-- La til innsikt per person i delte regnskap
-- Fikset doble betalinger fra bankvarsler
-- Fikset transaksjoner som byttet dag i utlandet
+    whatsNew: `- La til valg for å vise tid på transaksjoner
+- La til egne valutakurser for hver gruppe
+- La til hva du låner ut eller skylder på hver grupperegning
+- La til zoom på kvitteringsbilder
+- Fikset et krasj på noen innsiktssider
 
-Vil du vite hva penger er verdt, så prøv å låne noen.`,
+Tiden venter ikke på noen.`,
   },
 
   da: {
@@ -486,13 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede Assistent der svarer på spørgsmål om dine penge
-- Tilføjede vennegrupper til deling af regninger
-- Tilføjede indsigt pr. person i delte regnskaber
-- Rettede dobbelte betalinger fra bankbeskeder
-- Rettede transaktioner der skiftede dag i udlandet
+    whatsNew: `- Tilføjede mulighed for at vise tidspunkt på transaktioner
+- Tilføjede egne valutakurser for hver gruppe
+- Tilføjede hvad du låner ud eller skylder på hver grupperegning
+- Tilføjede zoom på kvitteringsbilleder
+- Rettede et nedbrud på nogle indsigtssider
 
-Vil du kende pengenes værdi, så prøv at låne nogle.`,
+Tiden venter ikke på nogen.`,
   },
 
   ms: {
@@ -509,13 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah Pembantu untuk menjawab soalan tentang wang anda
-- Menambah kumpulan rakan untuk berkongsi bil
-- Menambah wawasan bagi setiap orang dalam lejar dikongsi
-- Membaiki bayaran berganda daripada pemberitahuan bank
-- Membaiki tarikh transaksi yang berubah di luar negara
+    whatsNew: `- Menambah pilihan untuk memaparkan masa pada transaksi
+- Menambah kadar pertukaran sendiri bagi setiap kumpulan
+- Menambah jumlah yang anda pinjamkan atau hutang pada setiap bil kumpulan
+- Menambah zum pada foto resit
+- Membaiki ranap pada beberapa halaman wawasan
 
-Jika mahu tahu nilai wang, cubalah meminjamnya.`,
+Masa tidak menunggu sesiapa.`,
   },
 
   fil: {
@@ -532,13 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng Assistant na sumasagot sa mga tanong tungkol sa pera mo
-- Nagdagdag ng mga grupo ng kaibigan para sa hatian ng bill
-- Nagdagdag ng insights bawat tao sa mga shared ledger
-- Inayos ang dobleng bayad mula sa mga notification ng bangko
-- Inayos ang paglipat ng araw ng transaksyon sa ibang bansa
+    whatsNew: `- Nagdagdag ng opsyong ipakita ang oras sa mga transaksyon
+- Nagdagdag ng sariling exchange rate para sa bawat grupo
+- Nagdagdag ng pinahiram o utang mo sa bawat bill ng grupo
+- Nagdagdag ng zoom sa mga larawan ng resibo
+- Inayos ang pag-crash sa ilang pahina ng insights
 
-Kung gusto mong malaman ang halaga ng pera, subukan mong mangutang.`,
+Hindi naghihintay ang oras kaninuman.`,
   },
 
 };
