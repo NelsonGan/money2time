@@ -1228,6 +1228,14 @@ authentication, and nothing here should be designed as though it were. The
 receipt scanner's per-IP rate limits exist for the same reason (see its quota
 notes).
 
+The signature covers `<timestamp>.<appUserId>`, and every Worker that checks it
+rejects a timestamp more than 5 minutes from its own clock. A phone whose clock
+is wrong would fail every signed call (scans, AI review, places, the Assistant,
+live earnings), so the app reads the server's time from a 401's `Date` header:
+when it differs from the phone's by more than a minute, it signs with the
+server's time from then on and sends the request once more
+([requestSigning.ts](apps/mobile/services/requestSigning.ts)).
+
 What that leaves, and why it is acceptable:
 
 - **Registering someone else's card.** Needs a valid ActivityKit push token for
