@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Tx } from "@/lib/backup/model";
-import { memberShare, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { breakdownKey, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
 import { othersBillTxs } from "@/lib/backup/others-bills";
@@ -209,16 +209,25 @@ export function TripsView() {
   const sliceName = useSliceName();
   const workday = workdayLength(model);
 
-  const trips = useMemo(
-    () =>
-      model.trips.map((trip) => {
-        const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
-        const spend = sumAmt(txs.filter((tx) => tx.spending));
-        const days = trip.start && trip.end ? Math.max(1, daysBetween(trip.start, trip.end) + 1) : 1;
-        return { trip, txs, spend, days };
-      }),
-    [model],
-  );
+  const splitsByTx = useMemo(() => {
+    const map = new Map<string, PayerSplit[]>();
+    for (const split of model.splits) {
+      const list = map.get(split.transaction_id);
+      if (list) list.push(split);
+      else map.set(split.transaction_id, [split]);
+    }
+    return map;
+  }, [model.splits]);
+  const trips = useMemo(() => {
+    const shared = new Set([...sharedAlbumIds(model.txs), ...groupAlbumIds(model.raw)]);
+    return model.trips.map((trip) => {
+      const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
+      const own = shared.has(trip.id) ? memberTransactions(txs, splitsByTx, { kind: "self" }) : null;
+      const spend = sumAmt((own ?? txs).filter((tx) => tx.spending));
+      const days = trip.start && trip.end ? Math.max(1, daysBetween(trip.start, trip.end) + 1) : 1;
+      return { trip, txs, own, spend, days };
+    });
+  }, [model, splitsByTx]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = trips.find((x) => x.trip.id === selectedId) ?? null;
   // In the app's order, a drag's place included (`compareNewestFirst`).
@@ -231,32 +240,19 @@ export function TripsView() {
   }, [model.raw, selected, selectedTxs]);
   // With a split bill in the trip, its breakdown can show one person's share,
   // as the app's album Breakdown does.
-  const splitsByTx = useMemo(() => {
-    const map = new Map<string, PayerSplit[]>();
-    for (const split of model.splits) {
-      const list = map.get(split.transaction_id);
-      if (list) list.push(split);
-      else map.set(split.transaction_id, [split]);
-    }
-    return map;
-  }, [model.splits]);
   const people = useMemo(() => (selected ? tripPeople(splitsByTx, selected.trip.txIds) : []), [selected, splitsByTx]);
-  const [memberKey, setMemberKey] = useState<string | null>(null);
+  const [choice, setChoice] = useState<string>();
+  const memberKey = breakdownKey(choice, selected?.own ? "self" : null);
   // Each entry at the member's share of it, by its own rate; null for everyone.
   const memberTxs = useMemo(() => {
-    const member: TripMember | null =
-      memberKey === "self" ? { kind: "self" } : memberKey && people.some((p) => p.key === memberKey) ? { kind: "person", key: memberKey } : null;
+    const person = people.find((p) => p.key === memberKey);
+    const member: TripMember | null = memberKey === "self" ? { kind: "self" } : person ? { kind: "person", key: personKey(person.name) } : null;
     if (!selected || !member || people.length === 0) return null;
-    return selected.txs.flatMap((tx) => {
-      const original = Math.abs(tx.originalAmount);
-      const share = memberShare(splitsByTx.get(tx.id), original, member);
-      if (share <= 0 || original <= 0) return [];
-      const ratio = share / original;
-      return [{ ...tx, amount: tx.amount * ratio, hours: tx.hours * ratio }];
-    });
+    if (member.kind === "self" && selected.own) return selected.own;
+    return memberTransactions(selected.txs, splitsByTx, member);
   }, [selected, memberKey, people, splitsByTx]);
   const breakdownTxs = memberTxs ?? selected?.txs ?? [];
-  const breakdownSpend = memberTxs ? sumAmt(memberTxs.filter((tx) => tx.spending)) : (selected?.spend ?? ZERO);
+  const breakdownSpend = sumAmt(breakdownTxs.filter((tx) => tx.spending));
   const total = trips.reduce((s, x) => addAmt(s, x.spend), ZERO);
 
   if (trips.length === 0) {
@@ -291,7 +287,7 @@ export function TripsView() {
               type="button"
               onClick={() => {
                 setSelectedId(active ? null : trip.id);
-                setMemberKey(null);
+                setChoice(undefined);
               }}
               className={`card-surface card-lift overflow-hidden rounded-[22px] text-left ${active ? "ring-2 ring-primary" : ""}`}
             >
@@ -341,13 +337,13 @@ export function TripsView() {
           <Card title={selected.trip.name} subtitle={t("breakdown")}>
             {people.length > 0 ? (
               <div className="mb-3 flex flex-wrap gap-2">
-                {[{ key: null, name: t("everyone") }, { key: "self", name: t("me") }, ...people].map((chip) => {
-                  const active = chip.key === null ? memberTxs === null : chip.key === memberKey;
+                {[{ key: "", name: t("everyone") }, { key: "self", name: t("me") }, ...people].map((chip) => {
+                  const active = chip.key === "" ? memberTxs === null : chip.key === memberKey;
                   return (
                     <button
-                      key={chip.key ?? "everyone"}
+                      key={chip.key}
                       type="button"
-                      onClick={() => setMemberKey(chip.key)}
+                      onClick={() => setChoice(chip.key)}
                       aria-pressed={active}
                       className={`rounded-full border px-3 py-1 text-[12.5px] font-semibold transition-colors ${active ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground-soft hover:bg-background-subtle"}`}
                     >

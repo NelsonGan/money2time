@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { Donut } from "@/components/dashboard/charts/donut";
+import { breakdownKey } from "@/lib/backup/member-share";
 import { cents } from "@/lib/backup/album-group";
 import { albumCategoryIconOf, albumCategoryIn } from "@/lib/album/categories";
 import type { Group } from "@/lib/album/group";
@@ -23,7 +24,8 @@ export function BreakdownTab({ group }: { group: Group }) {
   const locale = useLocale();
   const money = useMoney();
   const label = useCategoryLabel(group.categories);
-  const [person, setPerson] = useState<string>(EVERYONE);
+  const [choice, setPerson] = useState<string>();
+  const person = breakdownKey(choice, group.selfId);
   const percent = (ratio: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(ratio);
 
   const sections = useMemo(() => {

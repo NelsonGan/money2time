@@ -1,5 +1,9 @@
 import type { AlbumGroupPerson } from '~/features/albums/lib/albumPeople';
-import { breakdownMemberOptions, memberShare } from '~/features/albums/lib/memberShare';
+import {
+  albumEntryValue,
+  breakdownMemberOptions,
+  memberShare,
+} from '~/features/albums/lib/memberShare';
 import type { TransactionSplit } from '~/types';
 
 function makeSplit(overrides: Partial<TransactionSplit>): TransactionSplit {
@@ -29,6 +33,25 @@ function makeSplit(overrides: Partial<TransactionSplit>): TransactionSplit {
 const aisha = { kind: 'person', id: 'p-aisha', name: 'Aisha' } as const;
 const ben = { kind: 'person', id: 'p-ben', name: 'Ben' } as const;
 const self = { kind: 'self' } as const;
+
+describe('albumEntryValue', () => {
+  it('uses the same share in reporting currency and work hours, keeping Everyone intact', () => {
+    const entry = {
+      amount: 90,
+      splits: [makeSplit({ isSelf: true, amount: 30 }), makeSplit({ amount: 60 })],
+    };
+    expect(albumEntryValue(entry, 180, self)).toBe(60);
+    expect(albumEntryValue(entry, 9, self)).toBe(3);
+    expect(albumEntryValue(entry, 180, null)).toBe(180);
+  });
+
+  it('omits a bill paid entirely for others and counts an unsplit expense in full', () => {
+    expect(
+      albumEntryValue({ amount: 90, splits: [makeSplit({ amount: 90 })] }, 90, self),
+    ).toBeNull();
+    expect(albumEntryValue({ amount: 45 }, 90, self)).toBe(90);
+  });
+});
 
 describe('memberShare', () => {
   it('counts an entry that is not split as the user’s own, and nobody else’s', () => {

@@ -77,6 +77,7 @@ import {
   undonePaymentRows,
 } from '~/features/albums/lib/groupRows';
 import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib/groupRules';
+import { albumEntryValue } from '~/features/albums/lib/memberShare';
 import {
   listGroupCategories,
   listGroupExpenses,
@@ -1167,11 +1168,13 @@ const EMPTY_ALBUM_STATS: AlbumStats = {
 function computeAlbumStats(
   {
     albums,
+    shares,
     transactions,
     valueForDisplay,
     reimbursementsCountAsExpense,
   }: {
     albums: Album[];
+    shares: ReturnType<typeof listAlbumShares>;
     transactions: TransactionWithRelations[];
     valueForDisplay: (amount: number, dateIso: string) => number;
     reimbursementsCountAsExpense: boolean;
@@ -1182,7 +1185,9 @@ function computeAlbumStats(
   if (albums.length === 0) return map;
   const transactionById = new Map(transactions.map((tx) => [tx.id, tx]));
 
+  const sharedIds = new Set(shares.map((share) => share.ledgerId));
   albums.forEach((album) => {
+    const member = sharedIds.has(album.id) ? ({ kind: 'self' } as const) : null;
     let totalSpent = 0;
     let transactionCount = 0;
     let startDate: string | null = null;
@@ -1197,7 +1202,8 @@ function computeAlbumStats(
       // first/last dates describe the album itself, so a reimbursable
       // expense must not shorten the trip or make the card under-count.
       if (countsAsExpenseRow(row) && countsTowardSpending(row, reimbursementsCountAsExpense)) {
-        totalSpent += valueForDisplay(row.reportingAmount ?? row.amount, row.date);
+        const value = valueForDisplay(row.reportingAmount ?? row.amount, row.date);
+        totalSpent += albumEntryValue(row, value, member) ?? 0;
       }
       if (startDate === null || row.date < startDate) startDate = row.date;
       if (endDate === null || row.date > endDate) endDate = row.date;
@@ -8330,17 +8336,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const albumStatsInputsRef = useRef(albumStatsInputs);
   albumStatsInputsRef.current = albumStatsInputs;
   const albumStatsCacheRef = useRef<{
-    inputs: typeof albumStatsInputs;
+    inputs: typeof albumStatsInputs & { shares: ReturnType<typeof listAlbumShares> };
     byId: Map<string, AlbumStats>;
   } | null>(null);
 
   const getAlbumStats = useCallback(
     (albumId: string): AlbumStats => {
-      const inputs = albumStatsInputsRef.current;
+      const inputs = { ...albumStatsInputsRef.current, shares: listAlbumShares() };
       let cache = albumStatsCacheRef.current;
       if (
         !cache ||
         cache.inputs.albums !== inputs.albums ||
+        cache.inputs.shares !== inputs.shares ||
         cache.inputs.transactions !== inputs.transactions ||
         cache.inputs.valueForDisplay !== inputs.valueForDisplay ||
         cache.inputs.reimbursementsCountAsExpense !== inputs.reimbursementsCountAsExpense

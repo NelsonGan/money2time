@@ -121,7 +121,7 @@ import {
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
 import { undonePaymentRows } from '../lib/groupRows';
-import { breakdownMemberOptions, memberShare } from '../lib/memberShare';
+import { albumEntryValue, breakdownMemberOptions, memberShare } from '../lib/memberShare';
 import { othersBillRows } from '../lib/othersBills';
 import {
   groupSimplifiesDebts,
@@ -277,7 +277,8 @@ export function AlbumDetailScreen({
   useEffect(() => {
     if (showBulkUpdate) setBulkSheetUsed(true);
   }, [showBulkUpdate]);
-  const [breakdownMemberKey, setBreakdownMemberKey] = useState(EVERYONE);
+  const [selectedMemberKey, setBreakdownMemberKey] = useState<string | null>(null);
+  const breakdownMemberKey = selectedMemberKey ?? (group.share ? 'self' : EVERYONE);
   const [showMemberSheet, setShowMemberSheet] = useState(false);
   const pagerRef = useRef<ScrollViewInstance | null>(null);
   // Page size drives the pager layout and the tap→scroll math. Seeded with
@@ -677,13 +678,7 @@ export function AlbumDetailScreen({
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => {
-          const amount = displayValue(t);
-          if (!breakdownMember) return amount;
-          // The share is in the bill's currency: scaled by the entry's own rate.
-          const share = memberShare(t, breakdownMember);
-          return share > 0 && t.amount > 0 ? (amount * share) / t.amount : null;
-        },
+        valueOf: (t) => albumEntryValue(t, displayValue(t), breakdownMember),
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,

@@ -13,6 +13,12 @@ import { billPayer, type PayerSplit } from "./split-payer.ts";
 /** Who a breakdown is for: the user, or a person by their case-folded name. */
 export type TripMember = { kind: "self" } | { kind: "person"; key: string };
 
+/** An empty key explicitly selects Everyone. Until a choice is made, follow
+ * the viewer's membership, which can arrive after the album first loads. */
+export function breakdownKey(choice: string | undefined, selfId: string | null): string {
+  return choice ?? selfId ?? "";
+}
+
 /** A person's key: the trimmed, case-folded name with single spaces (the app's `personNameKey`). */
 export function personKey(name: string | null | undefined): string {
   return (name ?? "").replace(/\s+/g, " ").trim().toLocaleLowerCase();
@@ -65,5 +71,21 @@ export function tripPeople(splitsByTx: ReadonlyMap<string, readonly PayerSplit[]
       if (key && !people.has(key)) people.set(key, name);
     }
   }
-  return [...people].map(([key, name]) => ({ key, name }));
+  // A person named "Self" must stay distinct from the viewer's "self" key.
+  return [...people].map(([key, name]) => ({ key: `person:${key}`, name }));
+}
+
+/** Scale both display modes by the same share, keeping each entry's original rate. */
+export function memberTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number }>(
+  txs: readonly T[],
+  splitsByTx: ReadonlyMap<string, readonly PayerSplit[]>,
+  member: TripMember,
+): T[] {
+  return txs.flatMap((tx) => {
+    const original = Math.abs(tx.originalAmount);
+    const share = memberShare(splitsByTx.get(tx.id), original, member);
+    if (share <= 0 || original <= 0) return [];
+    const ratio = share / original;
+    return [{ ...tx, amount: tx.amount * ratio, hours: tx.hours * ratio }];
+  });
 }
