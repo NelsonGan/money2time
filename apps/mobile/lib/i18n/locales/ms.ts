@@ -172,12 +172,10 @@ const ms = {
     no_currency_match: 'Tiada mata wang sepadan',
     edit_rate_title: 'Edit kadar',
     remove_currency: 'Buang',
-    reset_title: 'Tukar mata wang utama?',
-    reset_message:
-      'Bertukar ke {{code}} akan memadam secara kekal semua akaun, transaksi dan tetapan anda. Ini tidak boleh dibatalkan.',
-    reset_prompt: 'Taip {{word}} untuk mengesahkan',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Padam & tukar',
+    change_title: 'Tukar mata wang utama?',
+    change_warning: 'Jumlah terdahulu mungkin berubah walaupun anda bertukar semula.',
+    change_message:
+      'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
     tax_relief: {

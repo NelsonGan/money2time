@@ -172,12 +172,10 @@ const vi = {
     no_currency_match: 'Không có tiền tệ phù hợp',
     edit_rate_title: 'Sửa tỷ giá',
     remove_currency: 'Xóa',
-    reset_title: 'Đổi tiền tệ chính?',
-    reset_message:
-      'Chuyển sang {{code}} sẽ xóa vĩnh viễn tất cả tài khoản, giao dịch và cài đặt của bạn. Không thể hoàn tác.',
-    reset_prompt: 'Nhập {{word}} để xác nhận',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Xóa và chuyển',
+    change_title: 'Đổi tiền tệ chính?',
+    change_warning: 'Tổng trước đây có thể thay đổi ngay cả khi bạn chuyển lại.',
+    change_message:
+      'Tỷ giá này có thể khác với tỷ giá ban đầu. Tài khoản, giao dịch và ngân sách giữ nguyên số tiền và loại tiền.',
   },
   news: {
     tax_relief: {

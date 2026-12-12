@@ -7,7 +7,7 @@
  *   module:currency  add { code }   remove { code }   reorder { codes }   rate { code, rate }
  *
  * `rate` is how many of `code` one main-currency unit buys, as the screen's
- * rate editor asks it. Changing the main currency (which wipes all data) and
+ * rate editor asks it. Changing the main currency and
  * fetching rates online stay in the app.
  */
 

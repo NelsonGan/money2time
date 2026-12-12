@@ -1979,7 +1979,7 @@
         "open": "Flera valutor",
         "title": "Flera valutor",
         "mainCurrency": "Huvudvaluta",
-        "mainInApp": "Använd appen för att ändra din huvudvaluta. Dina data börjar då om från noll.",
+        "mainInApp": "Använd appen för att ändra din huvudvaluta.",
         "asOf": "Uppdaterad {date}",
         "neverUpdated": "Inte uppdaterad än",
         "subcurrencies": "Undervalutor",

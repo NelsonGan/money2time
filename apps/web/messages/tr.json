@@ -1979,7 +1979,7 @@
         "open": "Çoklu para birimi",
         "title": "Çoklu para birimi",
         "mainCurrency": "Ana para birimi",
-        "mainInApp": "Ana para biriminizi değiştirmek için uygulamayı kullanın. Verileriniz sıfırdan başlar.",
+        "mainInApp": "Ana para biriminizi değiştirmek için uygulamayı kullanın.",
         "asOf": "{date} tarihinde güncellendi",
         "neverUpdated": "Henüz güncellenmedi",
         "subcurrencies": "Alt para birimleri",

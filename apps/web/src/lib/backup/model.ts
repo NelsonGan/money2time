@@ -23,6 +23,7 @@ import {
 } from "./dates";
 import { ALBUM_CATEGORY_ICON, isAlbumCategoryKey, type AlbumCategoryKey } from "../album/categories.ts";
 import { albumOfEntries, parseAlbumRates, parseFriendGroups, parseSplitWithJson, type FriendGroup } from "./album-lines";
+import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
@@ -453,28 +454,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       : null;
 
   // ---------------------------------------------------------------- rates --
-  // `1 base = rate quote`. Rows stored the other way round are inverted.
-  const rates = new Map<string, number>();
-  const rateDates = new Map<string, string>();
-  for (const row of t.exchange_rates ?? []) {
-    if (!(row.rate > 0)) continue;
-    let quote: string | null = null;
-    let rate = 0;
-    if (row.base_currency === currency) {
-      quote = row.quote_currency;
-      rate = row.rate;
-    } else if (row.quote_currency === currency) {
-      quote = row.base_currency;
-      rate = 1 / row.rate;
-    }
-    if (!quote) continue;
-    const asOf = row.as_of_date ?? "";
-    // The app keeps the last row it reads for a pair; ties on date go the same way.
-    if (!rates.has(quote) || asOf >= (rateDates.get(quote) ?? "")) {
-      rates.set(quote, rate);
-      rateDates.set(quote, asOf);
-    }
-  }
+  const rates = reportingRates(currency, t.exchange_rates);
   // A backup from before multi-currency has no rates table, and old rows can
   // carry a symbol ("RM") where a code goes: the app reads both as the main
   // currency, so this does too.

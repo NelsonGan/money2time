@@ -1979,7 +1979,7 @@
         "open": "Multi-currency",
         "title": "Multi-currency",
         "mainCurrency": "Pangunahing pera",
-        "mainInApp": "Para palitan ang pangunahing pera mo, gamitin ang app. Magsisimula ito ng bagong data.",
+        "mainInApp": "Para palitan ang pangunahing pera mo, gamitin ang app.",
         "asOf": "Na-update {date}",
         "neverUpdated": "Hindi pa na-update",
         "subcurrencies": "Mga sub-currency",

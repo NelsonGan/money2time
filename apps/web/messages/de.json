@@ -1979,7 +1979,7 @@
         "open": "Mehrere Währungen",
         "title": "Mehrere Währungen",
         "mainCurrency": "Hauptwährung",
-        "mainInApp": "Um deine Hauptwährung zu ändern, nutze die App. Deine Daten beginnen dann von vorn.",
+        "mainInApp": "Um deine Hauptwährung zu ändern, nutze die App.",
         "asOf": "Aktualisiert {date}",
         "neverUpdated": "Noch nicht aktualisiert",
         "subcurrencies": "Unterwährungen",

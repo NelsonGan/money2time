@@ -174,12 +174,10 @@ const it = {
     no_currency_match: 'Nessuna valuta corrispondente',
     edit_rate_title: 'Modifica tasso',
     remove_currency: 'Rimuovi',
-    reset_title: 'Cambiare la valuta principale?',
-    reset_message:
-      "Passare a {{code}} eliminerà definitivamente tutti i tuoi conti, transazioni e impostazioni. L'operazione non può essere annullata.",
-    reset_prompt: 'Digita {{word}} per confermare',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Elimina e cambia',
+    change_title: 'Cambiare la valuta principale?',
+    change_warning: 'I totali passati possono cambiare anche se torni alla valuta precedente.',
+    change_message:
+      'Questo tasso può differire da quelli originali. Conti, movimenti e budget manterranno importi e valute originali.',
   },
   news: {
     tax_relief: {

@@ -2837,12 +2837,10 @@ const en = {
     no_currency_match: 'No matching currency',
     edit_rate_title: 'Edit rate',
     remove_currency: 'Remove',
-    reset_title: 'Change main currency?',
-    reset_message:
-      'Switching to {{code}} will permanently delete all your accounts, transactions, and settings. This cannot be undone.',
-    reset_prompt: 'Type {{word}} to confirm',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Delete & switch',
+    change_title: 'Change main currency?',
+    change_warning: 'Past totals may change, even if you switch back.',
+    change_message:
+      'This rate may differ from the original rates. Accounts, entries and budgets keep their original amounts and currencies.',
   },
   web_dashboard: {
     title: 'Web Dashboard',

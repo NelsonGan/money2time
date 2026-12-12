@@ -174,12 +174,10 @@ const nl = {
     no_currency_match: 'Geen overeenkomende valuta',
     edit_rate_title: 'Koers bewerken',
     remove_currency: 'Verwijderen',
-    reset_title: 'Hoofdvaluta wijzigen?',
-    reset_message:
-      'Overschakelen naar {{code}} verwijdert permanent al je rekeningen, transacties en instellingen. Dit kan niet ongedaan worden gemaakt.',
-    reset_prompt: 'Typ {{word}} om te bevestigen',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Verwijderen en wisselen',
+    change_title: 'Hoofdvaluta wijzigen?',
+    change_warning: 'Eerdere totalen kunnen veranderen, ook als je terugschakelt.',
+    change_message:
+      'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
     tax_relief: {

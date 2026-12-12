@@ -231,15 +231,12 @@ import { normalizeIconColumns } from '~/lib/db/normalizeIcons';
 import {
   accountGroupsTable,
   accountsTable,
-  albumsTable,
   autoLogCapturesTable,
   budgetTemplatesTable,
   categoriesTable,
-  itemsTable,
   monthlyBudgetsTable,
   monthlyWageSettingsTable,
   recurringRulesTable,
-  taxProfilesTable,
   transactionsTable,
 } from '~/lib/db/schema';
 import { I18n, setAppLocale } from '~/lib/i18n';
@@ -302,6 +299,10 @@ import {
   runAutoBackupIfDue,
   unregisterBackgroundTask,
 } from '~/services/autoBackup';
+import {
+  changeMainCurrency as applyCurrencyChange,
+  type CurrencyChange,
+} from '~/services/changeMainCurrency';
 import { reportError } from '~/services/errorReporting';
 import { refreshRatesNow, runRateRefreshIfDue } from '~/services/exchangeRates';
 import { setHapticsEnabled } from '~/services/haptics';
@@ -370,7 +371,6 @@ import { resolveCategoryIcon } from '~/utils/categoryIcons';
 import {
   buildRateTable,
   convert,
-  currencySymbolForCode,
   emptyRateTable,
   isAutoRateSupported,
   resolveRate,
@@ -563,8 +563,8 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
   refreshExchangeRates: () => Promise<RateRefreshResult>;
   /** Set/override a manual rate (1 reporting = `rate` quoteCurrency). */
   setManualExchangeRate: (quoteCurrency: string, rate: number) => void;
-  /** Wipe all data and restart in `code` (destructive main-currency change). */
-  resetAndChangeMainCurrency: (code: string) => void;
+  changeMainCurrency: (change: CurrencyChange) => void;
+
   /** Currency codes the user has added on the Multi currency page. */
   fxCurrencies: string[];
   /** Add a sub-currency; auto-populates its latest rate from the cache/feed. */
@@ -1935,23 +1935,6 @@ function purgeDataForImport() {
   db.delete(autoLogCapturesTable).where(inActiveLedger(autoLogCapturesTable)).run();
   // Unused legacy merchant memory, cleared like every other import.
   sqlite.execSync('DELETE FROM merchant_categories');
-}
-
-/** Everything in the open ledger, for starting it over in a new currency. */
-function purgeOpenLedgerData() {
-  purgeDataForImport();
-  const db = getDb();
-  getSQLite().runSync(
-    'DELETE FROM album_transactions WHERE album_id IN (SELECT id FROM albums WHERE ledger_id = ?)',
-    [getActiveLedgerId()],
-  );
-  db.delete(albumsTable).where(inActiveLedger(albumsTable)).run();
-  db.delete(itemsTable).where(inActiveLedger(itemsTable)).run();
-  getSQLite().runSync(
-    'DELETE FROM tax_claims WHERE profile_id IN (SELECT id FROM tax_profiles WHERE ledger_id = ?)',
-    [getActiveLedgerId()],
-  );
-  db.delete(taxProfilesTable).where(inActiveLedger(taxProfilesTable)).run();
 }
 
 /** Clears the open ledger's transactions only. */
@@ -7684,48 +7667,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [settings?.fxCurrenciesJson],
   );
 
-  // Changing the main currency wipes all data and starts fresh in the new
-  // currency (historical entries can't be re-based reliably). Gated behind a
-  // typed confirmation in the UI.
-  const resetAndChangeMainCurrency = useCallback(
-    (code: string) => {
-      const historyUserId = settings?.appUserId;
-      // With other ledgers this starts over the open ledger only: the others
-      // keep their data, the app keeps its settings, and the rate table keeps
-      // the rates the other ledgers' currencies use.
-      const otherLedgersKept = ledgersRepository.list().length > 1;
+  const changeMainCurrency = useCallback(
+    (change: CurrencyChange) => {
       runMutation(() => {
-        if (otherLedgersKept) {
-          purgeOpenLedgerData();
-          settingsRepository.clearOpenLedgerPrefs();
-          settingsRepository.updateSettings({
-            currencyCode: code,
-            currencySymbol: currencySymbolForCode(code),
-          });
-        } else {
-          purgeAllData();
-          settingsRepository.updateSettings({
-            currencyCode: code,
-            currencySymbol: currencySymbolForCode(code),
-            onboardingCompleted: true,
-          });
-          exchangeRatesRepository.clearAll();
-        }
-        // Re-seed the default categories and accounts in the new currency so the
-        // user lands in a usable (not empty) app rather than re-onboarding.
-        seedMinimalCategoriesIfMissing();
-        seedDefaultAccountsIfMissing(code);
+        if (sharedLedgerFor(change.ledgerId))
+          throw new Error(I18n.t('shared_ledgers.status_shared'));
+        applyCurrencyChange(change);
+        reportingCurrencyRef.current = change.to;
+        rateTableRef.current = buildRateTable(
+          change.to,
+          exchangeRatesRepository.listByBase(change.to),
+        );
       });
-      reportingCurrencyRef.current = code;
-      resetAutomationCaptureData(historyUserId);
-      void runRateRefreshIfDue({ force: true }).then((result) => {
-        if (result.ok) reloadRateTable(code);
-      });
-      // A currency change wipes every row just like a reset does; unlike one it
-      // re-seeds and skips onboarding, which is what the scope tells apart.
-      void trackEvent(AnalyticsEvents.DATA_RESET, { scope: 'currency_change' });
     },
-    [reloadRateTable, runMutation, settings?.appUserId],
+    [runMutation],
   );
 
   // Refresh FX rates once on load (and when the reporting currency changes),
@@ -9054,7 +9009,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             listExchangeRates,
             refreshExchangeRates,
             setManualExchangeRate,
-            resetAndChangeMainCurrency,
+            changeMainCurrency,
             fxCurrencies,
             addFxCurrency,
             removeFxCurrency,
@@ -9226,7 +9181,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       listExchangeRates,
       refreshExchangeRates,
       setManualExchangeRate,
-      resetAndChangeMainCurrency,
+      changeMainCurrency,
       fxCurrencies,
       addFxCurrency,
       removeFxCurrency,

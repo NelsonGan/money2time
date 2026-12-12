@@ -171,12 +171,10 @@ const id = {
     no_currency_match: 'Tidak ada mata uang yang cocok',
     edit_rate_title: 'Edit kurs',
     remove_currency: 'Hapus',
-    reset_title: 'Ubah mata uang utama?',
-    reset_message:
-      'Beralih ke {{code}} akan menghapus permanen semua akun, transaksi, dan pengaturan Anda. Ini tidak dapat dibatalkan.',
-    reset_prompt: 'Ketik {{word}} untuk mengonfirmasi',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Hapus & ganti',
+    change_title: 'Ubah mata uang utama?',
+    change_warning: 'Total sebelumnya bisa berubah meski Anda beralih kembali.',
+    change_message:
+      'Kurs ini mungkin berbeda dari kurs awal. Jumlah dan mata uang asli rekening, transaksi, dan anggaran tetap sama.',
   },
   news: {
     tax_relief: {

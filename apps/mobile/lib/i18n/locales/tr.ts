@@ -173,12 +173,10 @@ const tr = {
     no_currency_match: 'Eşleşen para birimi yok',
     edit_rate_title: 'Kuru düzenle',
     remove_currency: 'Kaldır',
-    reset_title: 'Ana para birimi değiştirilsin mi?',
-    reset_message:
-      '{{code}} birimine geçmek tüm hesaplarınızı, işlemlerinizi ve ayarlarınızı kalıcı olarak siler. Bu geri alınamaz.',
-    reset_prompt: 'Onaylamak için {{word}} yazın',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Sil ve değiştir',
+    change_title: 'Ana para birimi değiştirilsin mi?',
+    change_warning: 'Eski para birimine dönseniz bile geçmiş toplamlar değişebilir.',
+    change_message:
+      'Bu kur önceki kurlardan farklı olabilir. Hesaplar, kayıtlar ve bütçeler ilk tutarlarını ve para birimlerini koruyacak.',
   },
   news: {
     tax_relief: {

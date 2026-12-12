@@ -173,12 +173,10 @@ const nb = {
     no_currency_match: 'Ingen samsvarende valuta',
     edit_rate_title: 'Rediger kurs',
     remove_currency: 'Fjern',
-    reset_title: 'Endre hovedvaluta?',
-    reset_message:
-      'Bytte til {{code}} sletter permanent alle kontoer, transaksjoner og innstillinger. Dette kan ikke angres.',
-    reset_prompt: 'Skriv {{word}} for å bekrefte',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Slett og bytt',
+    change_title: 'Endre hovedvaluta?',
+    change_warning: 'Tidligere summer kan endre seg selv om du bytter tilbake.',
+    change_message:
+      'Denne kursen kan avvike fra de opprinnelige kursene. Kontoer, poster og budsjetter beholder beløp og valuta.',
   },
   news: {
     tax_relief: {

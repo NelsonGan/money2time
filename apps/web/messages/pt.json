@@ -1979,7 +1979,7 @@
         "open": "Multimoeda",
         "title": "Multimoeda",
         "mainCurrency": "Moeda principal",
-        "mainInApp": "Para mudar sua moeda principal, use o app. Seus dados começam do zero.",
+        "mainInApp": "Para mudar sua moeda principal, use o app.",
         "asOf": "Atualizado {date}",
         "neverUpdated": "Ainda não atualizado",
         "subcurrencies": "Submoedas",

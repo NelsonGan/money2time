@@ -173,12 +173,10 @@ const da = {
     no_currency_match: 'Ingen matchende valuta',
     edit_rate_title: 'Rediger kurs',
     remove_currency: 'Fjern',
-    reset_title: 'Skift hovedvaluta?',
-    reset_message:
-      'Skift til {{code}} sletter permanent alle dine konti, transaktioner og indstillinger. Dette kan ikke fortrydes.',
-    reset_prompt: 'Skriv {{word}} for at bekræfte',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Slet og skift',
+    change_title: 'Skift hovedvaluta?',
+    change_warning: 'Tidligere totaler kan ændre sig, selv hvis du skifter tilbage.',
+    change_message:
+      'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
     tax_relief: {

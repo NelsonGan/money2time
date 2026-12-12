@@ -1979,7 +1979,7 @@
         "open": "Đa tiền tệ",
         "title": "Đa tiền tệ",
         "mainCurrency": "Tiền tệ chính",
-        "mainInApp": "Để đổi tiền tệ chính, hãy dùng ứng dụng. Dữ liệu của bạn sẽ bắt đầu lại từ đầu.",
+        "mainInApp": "Để đổi tiền tệ chính, hãy dùng ứng dụng.",
         "asOf": "Cập nhật {date}",
         "neverUpdated": "Chưa cập nhật",
         "subcurrencies": "Tiền tệ phụ",

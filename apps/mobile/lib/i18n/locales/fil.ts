@@ -173,12 +173,10 @@ const fil = {
     no_currency_match: 'Walang tugmang currency',
     edit_rate_title: 'I-edit ang rate',
     remove_currency: 'Alisin',
-    reset_title: 'Palitan ang pangunahing currency?',
-    reset_message:
-      'Ang paglipat sa {{code}} ay permanenteng magbubura ng lahat ng iyong account, transaksyon, at setting. Hindi ito maibabalik.',
-    reset_prompt: 'I-type ang {{word}} para kumpirmahin',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Burahin at palitan',
+    change_title: 'Palitan ang pangunahing currency?',
+    change_warning: 'Maaaring magbago ang mga dating kabuuan kahit bumalik ka sa dating pera.',
+    change_message:
+      'Maaaring iba ang rate na ito sa mga dating rate. Mananatili ang halaga at pera ng mga account, tala at badyet.',
   },
   news: {
     tax_relief: {

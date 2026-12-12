@@ -174,12 +174,10 @@ const es = {
     no_currency_match: 'Ninguna moneda coincide',
     edit_rate_title: 'Editar tasa',
     remove_currency: 'Quitar',
-    reset_title: '¿Cambiar la moneda principal?',
-    reset_message:
-      'Cambiar a {{code}} eliminará permanentemente todas tus cuentas, transacciones y ajustes. Esto no se puede deshacer.',
-    reset_prompt: 'Escribe {{word}} para confirmar',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Eliminar y cambiar',
+    change_title: '¿Cambiar la moneda principal?',
+    change_warning: 'Los totales anteriores pueden cambiar aunque vuelvas a la moneda original.',
+    change_message:
+      'Este tipo de cambio puede ser distinto al original. Las cuentas, los movimientos y los presupuestos conservarán sus importes y monedas.',
   },
   news: {
     tax_relief: {

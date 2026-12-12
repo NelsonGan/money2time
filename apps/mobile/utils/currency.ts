@@ -8,7 +8,7 @@ const EMPTY_RATE_TABLE: RateTable = { base: 'USD', rates: { USD: 1 }, asOfDate: 
 /**
  * Build an in-memory {@link RateTable} relative to `base` from cached rows.
  * Rows already keyed to `base` are used directly (`1 base = rate quote`); rows
- * keyed the other way (`quote === base`) are inverted. Rows for other bases are
+ * keyed the other way (`quote === base`) fill missing pairs by inversion. Rows for other bases are
  * ignored.
  */
 export function buildRateTable(base: string, rows: ExchangeRate[]): RateTable {
@@ -16,12 +16,13 @@ export function buildRateTable(base: string, rows: ExchangeRate[]): RateTable {
   let asOfDate: string | null = null;
 
   for (const row of rows) {
+    if (!Number.isFinite(row.rate) || row.rate <= 0) continue;
     if (row.asOfDate && (!asOfDate || row.asOfDate > asOfDate)) {
       asOfDate = row.asOfDate;
     }
     if (row.baseCurrency === base) {
       rates[row.quoteCurrency] = row.rate;
-    } else if (row.quoteCurrency === base && row.rate !== 0) {
+    } else if (row.quoteCurrency === base && rates[row.baseCurrency] === undefined) {
       // Row stores `1 row.base = rate base`, so `1 base = 1/rate row.base`.
       rates[row.baseCurrency] = 1 / row.rate;
     }

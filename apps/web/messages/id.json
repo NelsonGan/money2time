@@ -1979,7 +1979,7 @@
         "open": "Multi-mata uang",
         "title": "Multi-mata uang",
         "mainCurrency": "Mata uang utama",
-        "mainInApp": "Untuk mengubah mata uang utama, gunakan aplikasi. Data kamu akan dimulai dari awal.",
+        "mainInApp": "Untuk mengubah mata uang utama, gunakan aplikasi.",
         "asOf": "Diperbarui {date}",
         "neverUpdated": "Belum diperbarui",
         "subcurrencies": "Sub-mata uang",

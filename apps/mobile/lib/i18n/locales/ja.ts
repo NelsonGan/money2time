@@ -173,12 +173,10 @@ const ja = {
     no_currency_match: '一致する通貨がありません',
     edit_rate_title: 'レートを編集',
     remove_currency: '削除',
-    reset_title: 'メイン通貨を変更しますか？',
-    reset_message:
-      '{{code}} に切り替えると、すべての口座・取引・設定が完全に削除されます。元に戻すことはできません。',
-    reset_prompt: '確認のため {{word}} と入力してください',
-    reset_confirm_word: 'DELETE',
-    reset_action: '削除して切り替え',
+    change_title: 'メイン通貨を変更しますか？',
+    change_warning: '元の通貨に戻しても、過去の合計が変わる場合があります。',
+    change_message:
+      'このレートは当時のレートと異なることがあります。口座、取引、予算の元の金額と通貨は変わりません。',
   },
   news: {
     tax_relief: {

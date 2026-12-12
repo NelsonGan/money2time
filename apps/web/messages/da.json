@@ -1979,7 +1979,7 @@
         "open": "Flere valutaer",
         "title": "Flere valutaer",
         "mainCurrency": "Hovedvaluta",
-        "mainInApp": "Brug appen til at ændre din hovedvaluta. Den starter dine data forfra.",
+        "mainInApp": "Brug appen til at ændre din hovedvaluta.",
         "asOf": "Opdateret {date}",
         "neverUpdated": "Ikke opdateret endnu",
         "subcurrencies": "Undervalutaer",

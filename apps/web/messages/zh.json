@@ -1979,7 +1979,7 @@
         "open": "多币种",
         "title": "多币种",
         "mainCurrency": "主货币",
-        "mainInApp": "如需更改主货币，请使用应用。你的数据会重新开始。",
+        "mainInApp": "如需更改主货币，请使用应用。",
         "asOf": "更新于 {date}",
         "neverUpdated": "尚未更新",
         "subcurrencies": "子货币",
