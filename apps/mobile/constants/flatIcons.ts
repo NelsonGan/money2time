@@ -155,7 +155,6 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   // so the tint-and-fill active state comes back with them; these entries
   // cover the other places nav art is reused.
   'nav/add-active': { icon: Plus, tone: 'white', strokeWidth: 2.8 },
-  'nav/add-fab': { icon: Plus, tone: 'white', strokeWidth: 2.8 },
   'nav/grid': { icon: LayoutGrid, tone: 'muted' },
   'nav/home-active': { icon: Home, tone: 'primary', filled: true },
   'nav/home': { icon: Home, tone: 'muted' },

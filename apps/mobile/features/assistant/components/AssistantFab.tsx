@@ -6,7 +6,9 @@ import {
   Image,
   type LayoutChangeEvent,
   Pressable,
+  ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
   type ViewInstance,
 } from 'react-native';
@@ -47,7 +49,7 @@ import { QuestionList } from './QuestionList';
 /** How much of the button stays on screen when it is tucked away: a tab to pull it back. */
 const TUCKED_SLIVER = 30;
 /** The Ask pill's width before it is first laid out (English, clay). */
-const ESTIMATED_WIDTH = 84;
+const ESTIMATED_WIDTH = 92;
 /** The clay pill's art, in three slices so it stretches to any label's width. */
 const CLAY_PILL = {
   left: require('~/assets/assistant/ask-pill-left.png'),
@@ -58,8 +60,8 @@ const CLAY_PILL = {
 const CLAY_PX = ASSISTANT_FAB_SIZE / 150;
 /** Each cap: the pill's round end (half its height) and a sliver of its straight side. */
 const CLAY_CAP_WIDTH = 80 * CLAY_PX;
-/** The slices are 161 px tall: 2 px of margin above the body and its faint baked shadow below. */
-const CLAY_ART_HEIGHT = 161 * CLAY_PX;
+/** The slices are 159 px tall: 2 px of margin above the body and its baked shadow below. */
+const CLAY_ART_HEIGHT = 159 * CLAY_PX;
 /** Where the art sits so its clay body exactly fills the button. */
 const CLAY_ART_FRAME = {
   top: -2 * CLAY_PX,
@@ -106,11 +108,12 @@ interface AssistantFabProps {
  * The Assistant's way in from a main page: an "Ask" pill in the bottom-left
  * corner, as tall as the + across from it (soft clay, or a flat card with the
  * flat icon style). Tapping it opens a sheet with questions about what the
- * page shows and a box to ask something else about it; either opens the
- * Assistant with the page as its context. It can be dragged like a
- * picture-in-picture video: up or down to any height between the tab bar and
- * the page's header, where it stays, and toward the left edge to tuck it away,
- * where it springs off screen leaving a tab with the sparkle. Swiping the
+ * page shows and a box to ask something else about it, already focused with
+ * the keyboard up; either opens the Assistant with the page as its context.
+ * It can be dragged like a picture-in-picture video: up or down to any height
+ * between the tab bar and the page's header, where it stays, and toward the
+ * left edge to tuck it away, where it springs off screen leaving a tab with
+ * the sparkle. Swiping the
  * sliver back or tapping it brings the button out. Both are remembered across
  * pages and launches. Hidden when the person turned it off in Assistant
  * settings, and with the side rail, which has the Assistant as an item.
@@ -390,10 +393,10 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
           >
             {isFlat ? null : <ClayPill />}
             <Animated.View
-              className="h-full flex-row items-center gap-1.5 pl-3 pr-4"
+              className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
               style={labelStyle}
             >
-              <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
+              <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
               <Text
                 variant="bodyStrong"
                 numberOfLines={1}
@@ -474,6 +477,9 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
   );
 }
 
+/** The dim left between the status bar and the sheet at its tallest: a place to tap it closed. */
+const SHEET_TOP_GAP = 44;
+
 /** A small caps heading over a part of the sheet. */
 function SectionLabel({ children }: { children: string }) {
   return (
@@ -518,6 +524,7 @@ export function AssistantPageSheet({
   );
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
@@ -531,12 +538,17 @@ export function AssistantPageSheet({
     });
   };
   const hasQuote = Boolean(page.context.label || page.context.period);
+  const hasSuggestions = hasQuote || questions.length > 0;
 
   return (
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
       avoidKeyboard
+      // The keyboard is up from the start, so the sheet can grow tall: it stops
+      // short of the status bar, leaving a strip of dim to tap it closed, and
+      // the page and questions scroll on a short screen or with large text.
+      maxHeight={windowHeight - insets.top - SHEET_TOP_GAP}
       style={{ paddingBottom: insets.bottom + 16 }}
     >
       <View className="items-center pt-2.5">
@@ -571,20 +583,32 @@ export function AssistantPageSheet({
           backgroundColor: withColorAlpha(colors.border, 0.9),
         }}
       />
-      <View className="gap-5 px-5 pt-4">
-        {hasQuote ? (
-          <View className="gap-2">
-            <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
-            <PageQuote context={page.context} />
-          </View>
-        ) : null}
-        {questions.length ? (
-          <View className="gap-2">
-            <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
-            <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
-          </View>
-        ) : null}
+      {hasSuggestions ? (
+        <ScrollView
+          style={{ flexShrink: 1 }}
+          contentContainerClassName="gap-5 px-5 pt-4"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          alwaysBounceVertical={false}
+        >
+          {hasQuote ? (
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
+              <PageQuote context={page.context} />
+            </View>
+          ) : null}
+          {questions.length ? (
+            <View className="gap-2">
+              <SectionLabel>{I18n.t('assistant.try_asking')}</SectionLabel>
+              <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
+            </View>
+          ) : null}
+        </ScrollView>
+      ) : null}
+      <View className={hasSuggestions ? 'px-5 pt-5' : 'px-5 pt-4'}>
+        {/* Ready to type: opening the sheet brings the keyboard up with it. */}
         <Composer
+          autoFocus
           placeholder={I18n.t('assistant.page_placeholder')}
           onSend={(question, attachments) => {
             if (!question.trim() && !attachments.length) return false;

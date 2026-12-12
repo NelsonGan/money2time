@@ -64,11 +64,14 @@ export function Composer({
   busy = false,
   placeholder,
   footer,
+  autoFocus = false,
   onSend,
 }: {
   busy?: boolean;
   /** Default "Ask about your money". */
   placeholder?: string;
+  /** Focus the field, and bring up the keyboard, as the box appears. */
+  autoFocus?: boolean;
   /** Beside the + while the box is open (the chat's credits). */
   footer?: ReactNode;
   /** True when the question went: the box then empties. */
@@ -253,6 +256,7 @@ export function Composer({
               onChangeText={setDraft}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
+              autoFocus={autoFocus}
               placeholder={placeholder ?? I18n.t('assistant.placeholder')}
               placeholderTextColor={colors.textMuted}
               multiline

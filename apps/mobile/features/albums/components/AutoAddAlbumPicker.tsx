@@ -26,7 +26,7 @@ const SEARCH_FROM = 6;
 const TILE = 40;
 /** The floating Auto-add pill: as tall as the Assistant button beside it. */
 const CARD_HEIGHT = FLOATING_ROW_HEIGHT;
-const CARD_TILE = 30;
+const CARD_TILE = 34;
 
 /**
  * An album's tile in the album pickers: the icon the user picked for it,
@@ -95,7 +95,7 @@ export function AutoAddAlbumCard({ album, onPress }: AutoAddAlbumCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${I18n.t('albums.auto_add_title')}, ${value}`}
       className={cn(
-        'flex-row items-center gap-2.5 rounded-full border py-0.5 pl-2 pr-3.5 shadow-soft active:opacity-80',
+        'flex-row items-center gap-2.5 rounded-full border py-1 pl-2 pr-3.5 shadow-soft active:opacity-80',
         on ? 'border-primary/25 bg-card' : 'border-border/40 bg-card',
       )}
       style={{ minHeight: CARD_HEIGHT }}

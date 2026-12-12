@@ -28,20 +28,21 @@ interface AddFabButtonProps {
 }
 
 /**
- * The clay +'s frame. Its softly domed disc fills 185 of the art's 192 px,
- * centred, so on screen it is the floating row's height: the same as the
- * Assistant's Ask pill.
+ * The clay +'s frame. Its disc is 109 of the art's 128 px tall, so on screen
+ * it is the floating row's height: the same as the Assistant's Ask pill.
  */
-export const ADD_FAB_SIZE = 46;
+export const ADD_FAB_SIZE = 56;
 /** The flat +'s primary disc: the floating row's height, like the clay disc. */
-const FLAT_FAB_SIZE = 44;
+const FLAT_FAB_SIZE = 48;
+/** The clay disc's centre sits 60 px down its 128 px art: moved down onto the frame's. */
+const CLAY_DISC_NUDGE = ADD_FAB_SIZE * (0.5 - 60 / 128);
 /**
  * The floating row every main page has just above the tab bar's clearance:
  * the Assistant button's height. The + sits on its centre line, so the two
  * buttons line up across the screen and the Assistant button is at the same
  * height on every page, with or without a + beside it.
  */
-export const FLOATING_ROW_HEIGHT = 44;
+export const FLOATING_ROW_HEIGHT = 48;
 /** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */
 export const ADD_FAB_BOTTOM_GAP = (FLOATING_ROW_HEIGHT - ADD_FAB_SIZE) / 2;
 const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
@@ -142,7 +143,7 @@ export function AddFabButton({
         {/* No shadow style on the clay branch: iOS draws a view shadow from
                 the layer's square bounds, not from the image's alpha, so a
                 transparent PNG gets a grey rectangle behind it. The clay art
-                already carries its own highlight and faint drop shadow. */}
+                already carries its own highlight and drop shadow. */}
         {isFlat ? (
           showVoiceHint ? (
             <>
@@ -170,7 +171,11 @@ export function AddFabButton({
           )
         ) : (
           <>
-            <ClayIcon name="nav/add-fab" size={ADD_FAB_SIZE} />
+            <ClayIcon
+              name="nav/add-active"
+              size={ADD_FAB_SIZE}
+              style={{ transform: [{ translateY: CLAY_DISC_NUDGE }] }}
+            />
             {showVoiceHint ? (
               <View
                 style={{
