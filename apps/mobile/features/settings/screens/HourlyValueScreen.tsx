@@ -3,10 +3,9 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ColumnCornerView } from '~/components/layout/ColumnGutter';
-import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE } from '~/components/navigation/AddFab';
+import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
 import {
-  AddIconButton,
   SelectField,
   SETTINGS_HORIZONTAL_PADDING,
   SETTINGS_LIST_BOTTOM_PADDING,
@@ -285,9 +284,8 @@ export function HourlyValueScreen({
           },
         ]}
       >
-        <AddIconButton
-          size={ADD_FAB_SIZE}
-          haptic="medium"
+        {/* The same + as every other page's floating one. */}
+        <AddFabButton
           accessibilityLabel={I18n.t('settings.hourly_add_title')}
           onPress={handleAddWageMonth}
         />

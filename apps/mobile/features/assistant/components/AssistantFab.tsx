@@ -5,9 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
   type LayoutChangeEvent,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  type TextInputInstance,
   useWindowDimensions,
   View,
   type ViewInstance,
@@ -477,6 +479,11 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
   );
 }
 
+/** When the sheet focuses its box (if it is not focused yet): once it has slid in. */
+const REFOCUS_MS = 350;
+/** iOS can focus the box as it mounts in the sheet's Modal; Android waits for REFOCUS_MS. */
+const FOCUS_ON_MOUNT = Platform.OS === 'ios';
+
 /** The dim left between the status bar and the sheet at its tallest: a place to tap it closed. */
 const SHEET_TOP_GAP = 44;
 
@@ -526,6 +533,17 @@ export function AssistantPageSheet({
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // On iOS the box focuses as it mounts, so the keyboard rises with the sheet.
+  // Android leaves the keyboard down for a field that focuses as its Modal
+  // opens (and a later focus() of a focused field does nothing), so there it
+  // is focused once the sheet is up. The same call focuses it on iOS when the
+  // sheet is opened again while still sliding away, as its box stays mounted.
+  const inputRef = useRef<TextInputInstance | null>(null);
+  useEffect(() => {
+    if (!visible) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), REFOCUS_MS);
+    return () => clearTimeout(timer);
+  }, [visible]);
   const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
     onClose();
@@ -608,7 +626,8 @@ export function AssistantPageSheet({
       <View className={hasSuggestions ? 'px-5 pt-5' : 'px-5 pt-4'}>
         {/* Ready to type: opening the sheet brings the keyboard up with it. */}
         <Composer
-          autoFocus
+          autoFocus={FOCUS_ON_MOUNT}
+          inputRef={inputRef}
           placeholder={I18n.t('assistant.page_placeholder')}
           onSend={(question, attachments) => {
             if (!question.trim() && !attachments.length) return false;

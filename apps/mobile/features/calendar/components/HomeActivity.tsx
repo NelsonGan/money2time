@@ -19,6 +19,7 @@ import Svg, { Circle } from 'react-native-svg';
 import {
   ADD_FAB_RIGHT_MARGIN,
   ADD_FAB_SIZE,
+  FLOATING_ROW_HEIGHT,
   getAboveFabRowInset,
 } from '~/components/navigation/AddFab';
 import { Text } from '~/components/ui';
@@ -37,8 +38,8 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
-// The same size as the + under it, so the two read as a pair.
-const BUBBLE_SIZE = ADD_FAB_SIZE;
+// The same size as the + disc under it (the floating row's height), so the two read as a pair.
+const BUBBLE_SIZE = FLOATING_ROW_HEIGHT;
 /**
  * Extra room a list needs at its end while the circle shows, so the circle
  * covers no more of the last rows than the + under it already does.
