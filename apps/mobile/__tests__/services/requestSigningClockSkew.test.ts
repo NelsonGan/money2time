@@ -31,8 +31,17 @@ const realNow = Date.now.bind(Date);
 let onServer = false;
 let phoneOffsetMs = PHONE_AHEAD_MS;
 
+// Requests are answered one at a time so the shared clock switch above holds
+// for each check; the phone still signs them all before any answer.
+let workerQueue: Promise<unknown> = Promise.resolve();
+function worker(url: string, init: RequestInit): Promise<Response> {
+  const answer = workerQueue.then(() => answerRequest(url, init));
+  workerQueue = answer.catch(() => {});
+  return answer;
+}
+
 /** The receipt-scanner Worker's signature check, answering like the Worker. */
-async function worker(url: string, init: RequestInit): Promise<Response> {
+async function answerRequest(url: string, init: RequestInit): Promise<Response> {
   onServer = true;
   try {
     const request = new Request(url, init as RequestInit);
@@ -110,6 +119,26 @@ describe('signed requests from a phone with a wrong clock', () => {
 
   it('does not resend a 401 when the clocks agree', async () => {
     phoneOffsetMs = 0;
+    process.env.EXPO_PUBLIC_REQUEST_SIGNING_KEY = 'a-key-the-worker-does-not-have';
+    await expect(fetchNotificationAiQuota('skewed-user')).rejects.toMatchObject({
+      code: 'rejected',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('resends requests that were in flight while another learned the server clock', async () => {
+    await expect(
+      Promise.all([
+        fetchNotificationAiQuota('skewed-user'),
+        fetchNotificationAiQuota('skewed-user'),
+        fetchNotificationAiQuota('skewed-user'),
+      ]),
+    ).resolves.toEqual([quota, quota, quota]);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+  });
+
+  it("does not resend a 401 from a phone inside the Workers' window", async () => {
+    phoneOffsetMs = 2 * 60 * 1000;
     process.env.EXPO_PUBLIC_REQUEST_SIGNING_KEY = 'a-key-the-worker-does-not-have';
     await expect(fetchNotificationAiQuota('skewed-user')).rejects.toMatchObject({
       code: 'rejected',

@@ -2,11 +2,13 @@ import { sha256 } from 'js-sha256';
 
 // The Workers reject a timestamp more than 5 minutes from their own clock, so
 // a phone whose clock is wrong fails every signed request. A 401 carries the
-// server's time in its Date header: when that differs from the phone's by more
-// than this, the phone's clock is the likely reason, so later signatures use
-// the server's time instead. (The header has 1 s resolution plus the round
-// trip, far inside the Workers' window.)
-const CLOCK_RESYNC_THRESHOLD_MS = 60 * 1000;
+// server's time in its Date header: when that is more than this from the time
+// the app signs with, the clock was the reason, so later signatures use the
+// server's time instead. Just under the Workers' window: a 401 from a phone
+// closer than that failed for another reason and is not resent. (The header
+// has 1 s resolution plus the round trip.) Phones only: a browser cannot read
+// a cross-origin Date header the Workers do not expose.
+const CLOCK_RESYNC_THRESHOLD_MS = 4 * 60 * 1000;
 
 /** Server time minus the phone's, learned from a rejected request. */
 let serverClockOffsetMs = 0;
@@ -29,7 +31,7 @@ export function signingHeaders(appUserId: string): Record<string, string> {
 /**
  * Whether a response was a signature rejection caused by the phone's clock;
  * if so, later signatures follow the server's clock. A 401 for any other
- * reason (the clocks agree) changes nothing.
+ * reason (the time the app signs with is within the threshold) changes nothing.
  */
 function adoptServerClock(response: Response): boolean {
   if (response.status !== 401) return false;
@@ -43,12 +45,17 @@ function adoptServerClock(response: Response): boolean {
 
 /**
  * Sends a signed request, and sends it once more with a fresh signature when
- * the Worker rejected it because the phone's clock is off. `send` must build
- * its headers with `signingHeaders` each time it runs.
+ * the Worker rejected it because the phone's clock is off: either this 401
+ * shows it, or a request running alongside learned the server's time while
+ * this one was signed with the old one. `send` must build its headers with
+ * `signingHeaders` each time it runs.
  */
 export async function sendSigned(send: () => Promise<Response>): Promise<Response> {
+  const signedWithOffsetMs = serverClockOffsetMs;
   const response = await send();
-  return adoptServerClock(response) ? send() : response;
+  if (response.status !== 401) return response;
+  const learned = adoptServerClock(response);
+  return learned || serverClockOffsetMs !== signedWithOffsetMs ? send() : response;
 }
 
 /** Test hook: forget the learned server clock. */
