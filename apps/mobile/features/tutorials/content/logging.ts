@@ -163,7 +163,7 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
       {
         image: 'scan-a-receipt-3',
         title: 'Let it save itself',
-        body: 'Keep using the app while it reads. A circle above the plus shows a ring while it works and a count when it is done. Tap it, then View, to open the saved expense and fix anything it got wrong.',
+        body: 'Keep using the app while it reads. The bell at the top right of your Calendar shows a ring while it works and a red count when it is done. Tap it, then View, to open the saved expense and fix anything it got wrong.',
       },
       {
         image: 'scan-a-receipt-4',
@@ -253,8 +253,8 @@ export const LOGGING_TUTORIALS: Tutorial[] = [
     steps: [
       {
         image: 'review-notifications-1',
-        title: 'Tap the circle above +',
-        body: 'Once notification logging is set up in Automation, new bank and wallet notifications are counted on the circle above the + on your Calendar. Tap it, then Review.',
+        title: 'Tap the bell',
+        body: 'Once notification logging is set up in Automation, new bank and wallet notifications are counted in red on the bell at the top right of your Calendar. Tap it, then Review.',
       },
       {
         image: 'review-notifications-2',

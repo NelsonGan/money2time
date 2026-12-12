@@ -75,7 +75,7 @@ export const START_TUTORIALS: Tutorial[] = [
       {
         image: 'see-prices-in-hours-5',
         title: 'Flip the whole app to time',
-        body: 'Tap the clock in the header. Every amount on screen becomes hours and minutes.',
+        body: 'Tap the clock at the top of Settings. Every amount in the app becomes hours and minutes.',
       },
       {
         image: 'see-prices-in-hours-6',
