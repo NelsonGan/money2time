@@ -47,7 +47,7 @@ import { QuestionList } from './QuestionList';
 /** How much of the button stays on screen when it is tucked away: a tab to pull it back. */
 const TUCKED_SLIVER = 30;
 /** The Ask pill's width before it is first laid out (English, clay). */
-const ESTIMATED_WIDTH = 92;
+const ESTIMATED_WIDTH = 84;
 /** The clay pill's art, in three slices so it stretches to any label's width. */
 const CLAY_PILL = {
   left: require('~/assets/assistant/ask-pill-left.png'),
@@ -390,10 +390,10 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
           >
             {isFlat ? null : <ClayPill />}
             <Animated.View
-              className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
+              className="h-full flex-row items-center gap-1.5 pl-3 pr-4"
               style={labelStyle}
             >
-              <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
+              <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
               <Text
                 variant="bodyStrong"
                 numberOfLines={1}
