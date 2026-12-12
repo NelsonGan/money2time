@@ -1,9 +1,11 @@
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { History } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BackHandler,
   Image,
+  Keyboard,
   type LayoutChangeEvent,
   Platform,
   Pressable,
@@ -15,10 +17,16 @@ import {
   type ViewInstance,
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
+  Easing,
   Extrapolation,
+  FadeIn,
   interpolate,
+  ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withSpring,
   withTiming,
@@ -28,11 +36,12 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { SideStripSafeArea } from '~/components/layout/AdaptiveFrames';
 import { ClayIcon, Text } from '~/components/ui';
-import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useSheetColumnStyle } from '~/hooks/useSheetColumnStyle';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
@@ -129,10 +138,11 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   const isFlat = useIsFlatIcons();
   const canTuck = edgeInset !== undefined;
   const tucked = canTuck && prefs.fabTucked;
-  const [sheetOpen, setSheetOpen] = useState(false);
-  // Hidden (turned off, or the iPhone Duo opened to the side rail): the sheet
-  // closes with it, so it does not pop up again when the button comes back.
-  if (sheetOpen && !visible) setSheetOpen(false);
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const openSheet = useCallback(() => {
+    void triggerHaptic('selection');
+    navigation.navigate('Assistant', { sheetTab: tab });
+  }, [navigation, tab]);
 
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
@@ -216,8 +226,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
         setTucked(false);
         return;
       }
-      void triggerHaptic('selection');
-      setSheetOpen(true);
+      openSheet();
     };
     // A little extra room to grab the thin sliver when it is tucked.
     const hitSlop = { right: 12, top: 6, bottom: 6 };
@@ -300,6 +309,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
     maxLift,
     offset,
     onHoldChange,
+    openSheet,
     pressed,
     target,
     tuckDistance,
@@ -342,94 +352,86 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   });
 
   if (!visible) return null;
-  const openFromAccessibility = () => {
-    void triggerHaptic('selection');
-    setSheetOpen(true);
-  };
-
   return (
-    <>
-      <Animated.View
-        ref={slotRef}
-        onLayout={measureMaxLift}
-        entering={ZoomIn.duration(180)}
-        exiting={ZoomOut.duration(140)}
-        style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}
-      >
-        <GestureDetector gesture={gesture}>
+    <Animated.View
+      ref={slotRef}
+      onLayout={measureMaxLift}
+      entering={ZoomIn.duration(180)}
+      exiting={ZoomOut.duration(140)}
+      style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}
+    >
+      <GestureDetector gesture={gesture}>
+        <Animated.View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={I18n.t('assistant.open')}
+          // VoiceOver and TalkBack open it directly, tucked or not (the
+          // sliver's centre can be off screen, out of reach of a simulated tap).
+          accessibilityActions={[{ name: 'activate' }]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'activate') openSheet();
+          }}
+          onLayout={onButtonLayout}
+          style={[
+            {
+              position: 'absolute',
+              right: 0,
+              top: 0,
+              height: ASSISTANT_FAB_SIZE,
+              borderRadius: ASSISTANT_FAB_SIZE / 2,
+            },
+            // Clay carries its own depth and baked shadow (a view shadow on
+            // iOS would trace the art's square bounds); flat needs a card.
+            isFlat
+              ? {
+                  backgroundColor: colors.card,
+                  borderWidth: StyleSheet.hairlineWidth,
+                  borderColor: withColorAlpha(colors.border, 0.9),
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.12,
+                  shadowRadius: 8,
+                  elevation: 4,
+                }
+              : null,
+            buttonStyle,
+          ]}
+        >
+          {isFlat ? null : <ClayPill />}
           <Animated.View
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('assistant.open')}
-            // VoiceOver and TalkBack open it directly, tucked or not (the
-            // sliver's centre can be off screen, out of reach of a simulated tap).
-            accessibilityActions={[{ name: 'activate' }]}
-            onAccessibilityAction={(event) => {
-              if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
-            }}
-            onLayout={onButtonLayout}
+            className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
+            style={labelStyle}
+          >
+            <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
+            <Text
+              variant="bodyStrong"
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.3}
+              style={{ color: isFlat ? colors.text : CLAY_LABEL_COLOR }}
+            >
+              {I18n.t('assistant.button')}
+            </Text>
+          </Animated.View>
+          <Animated.View
+            pointerEvents="none"
             style={[
               {
                 position: 'absolute',
-                right: 0,
+                right: 2,
+                width: TUCKED_SLIVER,
                 top: 0,
-                height: ASSISTANT_FAB_SIZE,
-                borderRadius: ASSISTANT_FAB_SIZE / 2,
+                bottom: 0,
+                alignItems: 'center',
+                justifyContent: 'center',
               },
-              // Clay carries its own depth and baked shadow (a view shadow on
-              // iOS would trace the art's square bounds); flat needs a card.
-              isFlat
-                ? {
-                    backgroundColor: colors.card,
-                    borderWidth: StyleSheet.hairlineWidth,
-                    borderColor: withColorAlpha(colors.border, 0.9),
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 3 },
-                    shadowOpacity: 0.12,
-                    shadowRadius: 8,
-                    elevation: 4,
-                  }
-                : null,
-              buttonStyle,
+              tabStyle,
             ]}
           >
-            {isFlat ? null : <ClayPill />}
-            <Animated.View
-              className="h-full flex-row items-center gap-1.5 pl-3.5 pr-[18px]"
-              style={labelStyle}
-            >
-              <ClayIcon name="ui/sparkle" size={24} flatSize={19} />
-              <Text
-                variant="bodyStrong"
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.3}
-                style={{ color: isFlat ? colors.text : CLAY_LABEL_COLOR }}
-              >
-                {I18n.t('assistant.button')}
-              </Text>
-            </Animated.View>
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: 'absolute',
-                  right: 2,
-                  width: TUCKED_SLIVER,
-                  top: 0,
-                  bottom: 0,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                tabStyle,
-              ]}
-            >
-              <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
-            </Animated.View>
+            <ClayIcon name="ui/sparkle" size={22} flatSize={18} />
           </Animated.View>
-        </GestureDetector>
-      </Animated.View>
-      <AssistantPageSheet tab={tab} visible={sheetOpen} onClose={() => setSheetOpen(false)} />
-    </>
+        </Animated.View>
+      </GestureDetector>
+    </Animated.View>
   );
 }
 
@@ -481,7 +483,7 @@ function PageQuote({ context }: { context: AssistantEntryContext }) {
 
 /** When the sheet focuses its box (if it is not focused yet): once it has slid in. */
 const REFOCUS_MS = 350;
-/** iOS can focus the box as it mounts in the sheet's Modal; Android waits for REFOCUS_MS. */
+/** iOS can focus the box on mount. Android waits until the sheet is up. */
 const FOCUS_ON_MOUNT = Platform.OS === 'ios';
 
 /** The dim left between the status bar and the sheet at its tallest: a place to tap it closed. */
@@ -505,49 +507,164 @@ function usePageFor(tab: string): AssistantPage {
   );
 }
 
+const SHEET_EASING = Easing.bezier(0.32, 0.72, 0, 1);
+const SHEET_RADIUS = 28;
+
 /**
- * The Assistant button's half-height sheet, from the floating button or the
- * side rail's item: the page it was opened on, up to three questions about it
- * and a box to ask something else. Asking opens the Assistant with the page as
- * its context; Chats opens the kept chats.
+ * The transparent route is the sheet. Keep its bottom edge anchored as the
+ * keyboard leaves, and grow from the last measured prompt to the full window.
  */
 export function AssistantPageSheet({
   tab,
-  visible,
-  onClose,
+  expanded,
+  renderChat,
 }: {
-  /** The main page on screen. */
   tab: string;
-  visible: boolean;
-  onClose: () => void;
+  expanded: boolean;
+  renderChat: (close: () => void) => ReactNode;
 }) {
+  const { goBack } = useNavigation();
+  const insets = useSafeAreaInsets();
+  const { height, width } = useWindowDimensions();
+  const column = useSheetColumnStyle();
+  const keyboard = useReanimatedKeyboardAnimation();
+  const reducedMotion = useReducedMotion();
+  const progress = useSharedValue(0);
+  const expansion = useSharedValue(0);
+  const promptSize = useSharedValue({ height, width });
+
+  useEffect(() => {
+    progress.set(
+      withTiming(1, { duration: 320, easing: SHEET_EASING, reduceMotion: ReduceMotion.Never }),
+    );
+  }, [progress]);
+  useEffect(() => {
+    if (expanded) expansion.set(withTiming(1, { duration: 340, easing: Easing.out(Easing.cubic) }));
+  }, [expanded, expansion]);
+
+  const close = useCallback(() => {
+    Keyboard.dismiss();
+    progress.set(
+      withTiming(
+        0,
+        { duration: 240, easing: SHEET_EASING, reduceMotion: ReduceMotion.Never },
+        (finished) => {
+          if (finished) scheduleOnRN(goBack);
+        },
+      ),
+    );
+  }, [goBack, progress]);
+  useFocusEffect(
+    useCallback(() => {
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        close();
+        return true;
+      });
+      return () => back.remove();
+    }, [close]),
+  );
+
+  const dim = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const panel = useAnimatedStyle(() => {
+    const radius = SHEET_RADIUS * (1 - expansion.get());
+    const distance = expanded ? height : promptSize.get().height;
+    return {
+      borderTopLeftRadius: radius,
+      borderTopRightRadius: radius,
+      opacity: reducedMotion ? progress.get() : 1,
+      transform: [{ translateY: reducedMotion ? 0 : (1 - progress.get()) * distance }],
+    };
+  });
+  const keyboardPad = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(
+      insets.bottom + 16,
+      -keyboard.height.value + 16 * keyboard.progress.value,
+    ),
+  }));
+
+  return (
+    <View className="flex-1 justify-end">
+      <Animated.View style={[StyleSheet.absoluteFill, dim]}>
+        <Pressable accessible={false} className="flex-1 bg-black/40" onPress={close} />
+      </Animated.View>
+      <Animated.View
+        className="overflow-hidden bg-background"
+        onLayout={
+          expanded
+            ? undefined
+            : ({ nativeEvent: { layout } }) => {
+                promptSize.set({ height: layout.height, width: layout.width });
+              }
+        }
+        style={[
+          expanded
+            ? { alignSelf: 'center' }
+            : [column, { maxHeight: height - insets.top - SHEET_TOP_GAP }],
+          panel,
+        ]}
+      >
+        {expanded ? (
+          <ExpandingChat promptSize={promptSize} expansion={expansion}>
+            {renderChat(close)}
+          </ExpandingChat>
+        ) : (
+          <Animated.View className="shrink" style={keyboardPad}>
+            <AssistantPrompt tab={tab} />
+          </Animated.View>
+        )}
+      </Animated.View>
+    </View>
+  );
+}
+
+// Mount at the sheet's measured size. Applying the size after the chat has
+// filled the window would flash a full page for one frame on Android.
+function ExpandingChat({
+  promptSize,
+  expansion,
+  children,
+}: {
+  promptSize: SharedValue<{ width: number; height: number }>;
+  expansion: SharedValue<number>;
+  children: ReactNode;
+}) {
+  const { width, height } = useWindowDimensions();
+  const size = useAnimatedStyle(() => {
+    const start = promptSize.get();
+    const remaining = 1 - expansion.get();
+    return {
+      width: width - (width - start.width) * remaining,
+      height: height - (height - start.height) * remaining,
+    };
+  });
+  return (
+    <Animated.View style={size} entering={FadeIn.duration(220)}>
+      <SideStripSafeArea>{children}</SideStripSafeArea>
+    </Animated.View>
+  );
+}
+
+function AssistantPrompt({ tab }: { tab: string }) {
   const page = usePageFor(tab);
   // Checked for newer questions each time the sheet opens (at most every 15 minutes).
   // Page questions all wear the Assistant's icon, as they do on its screen.
-  const catalogQuestions = usePageQuestions(page, visible);
+  const catalogQuestions = usePageQuestions(page);
   const questions = useMemo(
     () => catalogQuestions.slice(0, 3).map((item) => ({ ...item, icon: 'ui/ask' as const })),
     [catalogQuestions],
   );
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
-  const { height: windowHeight } = useWindowDimensions();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // On iOS the box focuses as it mounts, so the keyboard rises with the sheet.
-  // Android leaves the keyboard down for a field that focuses as its Modal
-  // opens (and a later focus() of a focused field does nothing), so there it
-  // is focused once the sheet is up. The same call focuses it on iOS when the
-  // sheet is opened again while still sliding away, as its box stays mounted.
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Assistant'>>();
+  // Focus again if presenting the sheet interrupted the initial focus.
   const inputRef = useRef<TextInputInstance | null>(null);
   useEffect(() => {
-    if (!visible) return;
     const timer = setTimeout(() => inputRef.current?.focus(), REFOCUS_MS);
     return () => clearTimeout(timer);
-  }, [visible]);
+  }, []);
   const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
-    onClose();
-    navigation.navigate('Assistant', {
+    Keyboard.dismiss();
+    navigation.setParams({
       context: { ...page.context, questions: questions.map((item) => item.question) },
       question: question?.trim().slice(0, MAX_QUESTION) || undefined,
       attachments: attachments?.length ? attachments : undefined,
@@ -559,16 +676,7 @@ export function AssistantPageSheet({
   const hasSuggestions = hasQuote || questions.length > 0;
 
   return (
-    <BottomSheetModal
-      visible={visible}
-      onClose={onClose}
-      avoidKeyboard
-      // The keyboard is up from the start, so the sheet can grow tall: it stops
-      // short of the status bar, leaving a strip of dim to tap it closed, and
-      // the page and questions scroll on a short screen or with large text.
-      maxHeight={windowHeight - insets.top - SHEET_TOP_GAP}
-      style={{ paddingBottom: insets.bottom + 16 }}
-    >
+    <>
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
@@ -581,8 +689,8 @@ export function AssistantPageSheet({
           accessibilityRole="button"
           onPress={() => {
             void triggerHaptic('selection');
-            onClose();
-            navigation.navigate('AssistantChats');
+            Keyboard.dismiss();
+            navigation.replace('AssistantChats');
           }}
           hitSlop={8}
           className="flex-row items-center gap-1.5 rounded-full px-3 py-1.5 active:opacity-60"
@@ -636,6 +744,6 @@ export function AssistantPageSheet({
           }}
         />
       </View>
-    </BottomSheetModal>
+    </>
   );
 }

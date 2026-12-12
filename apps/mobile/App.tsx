@@ -1370,15 +1370,10 @@ function MainShellScreen({
     });
     return () => subscription.remove();
   }, []);
-  const [railAssistantOpen, setRailAssistantOpen] = useState(false);
-  // Folding the iPhone Duo takes the rail (and its sheet) away: closed, so it
-  // does not pop up again when the phone is opened. So does the Assistant
-  // turning off (its flag, or the button in Assistant settings).
-  if (railAssistantOpen && (!sideRail || !assistantEnabled)) setRailAssistantOpen(false);
   const openRailAssistant = useCallback(() => {
     void triggerHaptic('selection');
-    setRailAssistantOpen(true);
-  }, []);
+    navigation.navigate('Assistant', { sheetTab: assistantTab });
+  }, [assistantTab, navigation]);
 
   const shouldHideBottomNav =
     (activeTab === 'calendar' && isCalendarSelectionMode) ||
@@ -1694,14 +1689,6 @@ function MainShellScreen({
           selectedAccountId={defaultEntryAccountId}
           onSelectAccount={handleSelectDefaultAccount}
         />
-
-        {sideRail ? (
-          <AssistantPageSheet
-            tab={assistantTab}
-            visible={railAssistantOpen}
-            onClose={() => setRailAssistantOpen(false)}
-          />
-        ) : null}
 
         {voiceEnabled ? (
           <VoiceQuickAddOverlay
@@ -2997,7 +2984,7 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
   const allowed = useCloseAssistantWhenOff(navigation);
   const backToMain = () => navigation.popTo('Main');
   if (!allowed) return null;
-  return (
+  const chat = (onBack: () => void) => (
     <AssistantScreen
       context={route.params?.context ?? null}
       initialQuestion={route.params?.question}
@@ -3005,7 +2992,7 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       askedAt={route.params?.askedAt}
       threadId={route.params?.threadId}
       newChat={route.params?.newChat}
-      onBack={() => navigation.goBack()}
+      onBack={onBack}
       onOpenChats={() => navigation.navigate('AssistantChats')}
       onOpenSettings={() => navigation.navigate('AssistantSettings')}
       onOpenTarget={(target) => {
@@ -3050,14 +3037,23 @@ function AssistantRouteScreen({ route, navigation }: RootStackRouteProps<'Assist
       }}
     />
   );
+  if (!route.params?.sheetTab) return chat(navigation.goBack);
+  return (
+    <AssistantPageSheet
+      tab={route.params.sheetTab}
+      expanded={route.params.askedAt != null}
+      renderChat={chat}
+    />
+  );
 }
 
 function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'AssistantChats'>) {
   const allowed = useCloseAssistantWhenOff(navigation);
-  // The Assistant under Chats keeps how it was opened (a Settings page slides sideways).
-  const asPage = () => {
+  // Keep the presentation of the Assistant under Chats when replacing its question.
+  const presentation = () => {
     const below = navigation.getState().routes.find((route) => route.name === 'Assistant');
-    return (below?.params as { asPage?: boolean } | undefined)?.asPage;
+    const params = below?.params as RootStackParamList['Assistant'];
+    return { asPage: params?.asPage, sheetTab: params?.sheetTab };
   };
   if (!allowed) return null;
   return (
@@ -3069,7 +3065,7 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
           context: { source: 'chats' },
           threadId,
           askedAt: Date.now(),
-          asPage: asPage(),
+          ...presentation(),
         })
       }
       onNewChat={() =>
@@ -3077,7 +3073,7 @@ function AssistantChatsRouteScreen({ navigation }: RootStackRouteProps<'Assistan
           context: { source: 'chats' },
           newChat: true,
           askedAt: Date.now(),
-          asPage: asPage(),
+          ...presentation(),
         })
       }
       onOpenSettings={() => navigation.navigate('AssistantSettings')}
@@ -3516,7 +3512,9 @@ function AppContent() {
   // never presented during the brief window before the lock gate reports in.
   const [biometricLocked, setBiometricLocked] = useState(settings.biometricLockEnabled);
   const [mainShellCurrentScreen, setMainShellCurrentScreen] = useState('calendar');
-  const [rootActiveScreen, setRootActiveScreen] = useState<keyof RootStackParamList>('Main');
+  const [rootActiveScreen, setRootActiveScreen] = useState<
+    keyof RootStackParamList | 'AssistantPrompt'
+  >('Main');
   const navigationLocaleKey = settings.locale ?? I18n.locale ?? 'en';
   const rootScreenListeners = useMemo(() => createNativeStackSwipeHapticListeners(), []);
   const checkedFeatureAnnouncementUserRef = useRef<string | null>(null);
@@ -3529,10 +3527,17 @@ function AppContent() {
   const navigationReady = readyNavigationKey === navigationLocaleKey;
   const syncRootActiveScreen = useCallback(() => {
     const rootState = navigationRef.getRootState();
-    const nextScreen = (rootState?.routes[rootState.index]?.name ??
-      'Main') as keyof RootStackParamList;
-
-    setRootActiveScreen((previous) => (previous === nextScreen ? previous : nextScreen));
+    const current = rootState?.routes[rootState.index];
+    // The prompt blocks other overlays but still belongs to the page under it.
+    const params =
+      current?.name === 'Assistant'
+        ? (current.params as RootStackParamList['Assistant'])
+        : undefined;
+    setRootActiveScreen(
+      params?.sheetTab && params.askedAt == null
+        ? 'AssistantPrompt'
+        : ((current?.name ?? 'Main') as keyof RootStackParamList),
+    );
   }, [navigationRef]);
   const handleNavigationReady = useCallback(() => {
     setReadyNavigationKey(navigationLocaleKey);
@@ -3565,7 +3570,7 @@ function AppContent() {
   useEffect(() => {
     if (isLoading) return;
 
-    void setCurrentScreen(visibleScreen);
+    if (visibleScreen !== 'AssistantPrompt') void setCurrentScreen(visibleScreen);
   }, [isLoading, visibleScreen]);
 
   useEffect(() => {
@@ -3852,11 +3857,17 @@ function AppContent() {
             <RootStack.Screen
               name="Assistant"
               component={AssistantRouteScreen}
-              // It pulls up over the page it was opened from; from a Settings
-              // row it opens like any other settings page.
-              options={({ route }) => ({
-                animation: route.params?.asPage ? 'default' : 'slide_from_bottom',
-              })}
+              // Ask owns the whole transition, from the sheet through full-screen chat.
+              options={({ route }) =>
+                route.params?.sheetTab
+                  ? {
+                      presentation: 'transparentModal',
+                      animation: 'none',
+                      gestureEnabled: false,
+                      contentStyle: { backgroundColor: 'transparent' },
+                    }
+                  : { animation: route.params?.asPage ? 'default' : 'slide_from_bottom' }
+              }
             />
             <RootStack.Screen name="AssistantChats" component={AssistantChatsRouteScreen} />
             <RootStack.Screen name="AssistantSettings" component={AssistantSettingsRouteScreen} />

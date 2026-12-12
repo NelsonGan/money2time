@@ -32,6 +32,8 @@ export type RootStackParamList = {
   /** Ask about your money; `context` is the page it was opened from. */
   Assistant:
     | {
+        /** From Ask, show this tab's sheet until a question or chat is selected. */
+        sheetTab?: string;
         context?: AssistantEntryContext;
         question?: string;
         /** Photos and PDFs sent with `question` from the page sheet's box. */
