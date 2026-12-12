@@ -173,12 +173,10 @@ const pl = {
     no_currency_match: 'Brak pasującej waluty',
     edit_rate_title: 'Edytuj kurs',
     remove_currency: 'Usuń',
-    reset_title: 'Zmienić walutę główną?',
-    reset_message:
-      'Przejście na {{code}} trwale usunie wszystkie konta, transakcje i ustawienia. Tej operacji nie można cofnąć.',
-    reset_prompt: 'Wpisz {{word}}, aby potwierdzić',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Usuń i zmień',
+    change_title: 'Zmienić walutę główną?',
+    change_warning: 'Wcześniejsze sumy mogą się zmienić nawet po powrocie do poprzedniej waluty.',
+    change_message:
+      'Ten kurs może różnić się od pierwotnych kursów. Konta, wpisy i budżety zachowają pierwotne kwoty i waluty.',
   },
   news: {
     tax_relief: {

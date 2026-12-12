@@ -1979,7 +1979,7 @@
         "open": "Wiele walut",
         "title": "Wiele walut",
         "mainCurrency": "Waluta główna",
-        "mainInApp": "Aby zmienić walutę główną, użyj aplikacji. Zaczniesz wtedy od nowa, bez danych.",
+        "mainInApp": "Aby zmienić walutę główną, użyj aplikacji.",
         "asOf": "Zaktualizowano {date}",
         "neverUpdated": "Jeszcze nie zaktualizowano",
         "subcurrencies": "Waluty podrzędne",

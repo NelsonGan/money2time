@@ -1979,7 +1979,7 @@
         "open": "Meerdere valuta's",
         "title": "Meerdere valuta's",
         "mainCurrency": "Hoofdvaluta",
-        "mainInApp": "Gebruik de app om je hoofdvaluta te wijzigen. Je begint dan met schone gegevens.",
+        "mainInApp": "Gebruik de app om je hoofdvaluta te wijzigen.",
         "asOf": "Bijgewerkt {date}",
         "neverUpdated": "Nog niet bijgewerkt",
         "subcurrencies": "Subvaluta's",

@@ -16,6 +16,7 @@ import {
   resolveRate,
   storedWageConfig,
   wageInCurrency,
+  wageRate,
 } from '~/utils/currency';
 import { amountToHoursByRate } from '~/utils/formatters';
 
@@ -42,6 +43,17 @@ describe('buildRateTable', () => {
     expect(table.rates.EUR).toBe(0.9);
     expect(table.rates.JPY).toBe(158);
     expect(table.asOfDate).toBe('2026-06-20');
+  });
+
+  it('uses the open ledger’s quote for wage exports regardless of the old base’s row order', () => {
+    const direct = rate({ baseCurrency: 'MYR', quoteCurrency: 'USD', rate: 0.25 });
+    const reverse = rate({ baseCurrency: 'USD', quoteCurrency: 'MYR', rate: 5 });
+    for (const rows of [
+      [direct, reverse],
+      [reverse, direct],
+    ]) {
+      expect(wageRate('USD', 'MYR', buildRateTable('MYR', rows))).toBe(4);
+    }
   });
 
   it('inverts rows stored against a different base', () => {

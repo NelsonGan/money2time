@@ -126,8 +126,8 @@ interface LedgerEditorScreenProps {
 
 /**
  * Create a ledger (icon, name, currency, and what it starts with) or rename
- * and re-icon one. A ledger's currency is set once, here: changing it later is
- * the Multi currency page's "start over in a new currency".
+ * and re-icon one. Change an existing ledger’s reporting currency on
+ * the Multi currency page.
  */
 export function LedgerEditorScreen({
   ledgerId,

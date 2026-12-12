@@ -174,12 +174,10 @@ const fr = {
     no_currency_match: 'Aucune devise correspondante',
     edit_rate_title: 'Modifier le taux',
     remove_currency: 'Retirer',
-    reset_title: 'Changer la devise principale ?',
-    reset_message:
-      'Passer à {{code}} supprimera définitivement tous vos comptes, transactions et réglages. Cette action est irréversible.',
-    reset_prompt: 'Tapez {{word}} pour confirmer',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Supprimer et changer',
+    change_title: 'Changer la devise principale ?',
+    change_warning: 'Les totaux passés peuvent changer, même si vous revenez à la devise initiale.',
+    change_message:
+      'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
     tax_relief: {

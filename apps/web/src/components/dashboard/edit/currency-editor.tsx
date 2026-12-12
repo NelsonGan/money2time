@@ -17,8 +17,7 @@ import { SortableList } from "./sortable";
  * the main one, their order and their rates. Saved through the phone as
  * `module:currency` ops, checked like the app's screen
  * (services/webDashboardEditModules/currency.ts). Changing the main currency
- * wipes everything and fetching rates needs the phone online, so both stay in
- * the app.
+ * and fetching rates both stay in the app.
  */
 
 /** The ops the phone's currency module reads. */

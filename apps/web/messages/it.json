@@ -1979,7 +1979,7 @@
         "open": "Multivaluta",
         "title": "Multivaluta",
         "mainCurrency": "Valuta principale",
-        "mainInApp": "Per cambiare la valuta principale, usa l'app. I tuoi dati ripartono da zero.",
+        "mainInApp": "Per cambiare la valuta principale, usa l'app.",
         "asOf": "Aggiornato {date}",
         "neverUpdated": "Non ancora aggiornato",
         "subcurrencies": "Sotto-valute",

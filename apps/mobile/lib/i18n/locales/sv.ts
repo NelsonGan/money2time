@@ -174,12 +174,10 @@ const sv = {
     no_currency_match: 'Ingen matchande valuta',
     edit_rate_title: 'Redigera kurs',
     remove_currency: 'Ta bort',
-    reset_title: 'Byta huvudvaluta?',
-    reset_message:
-      'Att byta till {{code}} raderar permanent alla dina konton, transaktioner och inställningar. Detta kan inte ångras.',
-    reset_prompt: 'Skriv {{word}} för att bekräfta',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Radera och byt',
+    change_title: 'Byta huvudvaluta?',
+    change_warning: 'Tidigare summor kan ändras även om du byter tillbaka.',
+    change_message:
+      'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
     tax_relief: {

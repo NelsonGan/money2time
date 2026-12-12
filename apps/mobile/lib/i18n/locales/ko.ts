@@ -171,12 +171,10 @@ const ko = {
     no_currency_match: '일치하는 통화 없음',
     edit_rate_title: '환율 편집',
     remove_currency: '삭제',
-    reset_title: '주 통화를 변경할까요?',
-    reset_message:
-      '{{code}}(으)로 전환하면 모든 계좌, 거래, 설정이 영구적으로 삭제됩니다. 되돌릴 수 없습니다.',
-    reset_prompt: '확인하려면 {{word}} 입력',
-    reset_confirm_word: 'DELETE',
-    reset_action: '삭제 후 전환',
+    change_title: '주 통화를 변경할까요?',
+    change_warning: '원래 통화로 돌아가도 과거 합계가 달라질 수 있습니다.',
+    change_message:
+      '이 환율은 당시 환율과 다를 수 있습니다. 계좌, 거래 및 예산의 원래 금액과 통화는 유지됩니다.',
   },
   news: {
     tax_relief: {

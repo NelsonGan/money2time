@@ -1979,7 +1979,7 @@
         "open": "Multidevise",
         "title": "Multidevise",
         "mainCurrency": "Devise principale",
-        "mainInApp": "Pour changer votre devise principale, utilisez l'app. Vos données repartent de zéro.",
+        "mainInApp": "Pour changer votre devise principale, utilisez l'app.",
         "asOf": "Mis à jour le {date}",
         "neverUpdated": "Pas encore mis à jour",
         "subcurrencies": "Sous-devises",

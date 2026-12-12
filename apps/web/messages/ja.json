@@ -1979,7 +1979,7 @@
         "open": "多通貨",
         "title": "多通貨",
         "mainCurrency": "メイン通貨",
-        "mainInApp": "メイン通貨を変更するには、アプリを使ってください。データは新しく始まります。",
+        "mainInApp": "メイン通貨を変更するには、アプリを使ってください。",
         "asOf": "{date} に更新",
         "neverUpdated": "まだ更新されていません",
         "subcurrencies": "サブ通貨",

@@ -1979,7 +1979,7 @@
         "open": "Multi currency",
         "title": "Multi currency",
         "mainCurrency": "Main currency",
-        "mainInApp": "To change your main currency, use the app. It starts your data fresh.",
+        "mainInApp": "To change your main currency, use the app.",
         "asOf": "Updated {date}",
         "neverUpdated": "Not updated yet",
         "subcurrencies": "Subcurrencies",

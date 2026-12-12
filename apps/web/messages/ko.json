@@ -1979,7 +1979,7 @@
         "open": "다중 통화",
         "title": "다중 통화",
         "mainCurrency": "주 통화",
-        "mainInApp": "주 통화를 바꾸려면 앱을 사용하세요. 데이터가 새로 시작돼요.",
+        "mainInApp": "주 통화를 바꾸려면 앱을 사용하세요.",
         "asOf": "{date} 업데이트됨",
         "neverUpdated": "아직 업데이트되지 않음",
         "subcurrencies": "보조 통화",

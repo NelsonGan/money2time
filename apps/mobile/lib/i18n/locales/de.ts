@@ -175,12 +175,10 @@ const de = {
     no_currency_match: 'Keine passende Währung',
     edit_rate_title: 'Kurs bearbeiten',
     remove_currency: 'Entfernen',
-    reset_title: 'Hauptwährung ändern?',
-    reset_message:
-      'Der Wechsel zu {{code}} löscht dauerhaft alle deine Konten, Transaktionen und Einstellungen. Das kann nicht rückgängig gemacht werden.',
-    reset_prompt: 'Gib {{word}} ein, um zu bestätigen',
-    reset_confirm_word: 'DELETE',
-    reset_action: 'Löschen & wechseln',
+    change_title: 'Hauptwährung ändern?',
+    change_warning: 'Frühere Summen können sich ändern, auch wenn du zurückwechselst.',
+    change_message:
+      'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
     tax_relief: {
