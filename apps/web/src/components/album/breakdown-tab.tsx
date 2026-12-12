@@ -23,7 +23,7 @@ export function BreakdownTab({ group }: { group: Group }) {
   const locale = useLocale();
   const money = useMoney();
   const label = useCategoryLabel(group.categories);
-  const [person, setPerson] = useState<string>(EVERYONE);
+  const [person, setPerson] = useState<string>(group.selfId ?? EVERYONE);
   const percent = (ratio: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(ratio);
 
   const sections = useMemo(() => {

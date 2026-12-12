@@ -67,3 +67,18 @@ export function tripPeople(splitsByTx: ReadonlyMap<string, readonly PayerSplit[]
   }
   return [...people].map(([key, name]) => ({ key, name }));
 }
+
+/** Scale both display modes by the same share, keeping each entry's original rate. */
+export function memberTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number }>(
+  txs: readonly T[],
+  splitsByTx: ReadonlyMap<string, readonly PayerSplit[]>,
+  member: TripMember,
+): T[] {
+  return txs.flatMap((tx) => {
+    const original = Math.abs(tx.originalAmount);
+    const share = memberShare(splitsByTx.get(tx.id), original, member);
+    if (share <= 0 || original <= 0) return [];
+    const ratio = share / original;
+    return [{ ...tx, amount: tx.amount * ratio, hours: tx.hours * ratio }];
+  });
+}

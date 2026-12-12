@@ -77,6 +77,20 @@ export function memberShare(entry: ShareEntry, member: BreakdownMember): number 
 }
 
 /**
+ * Keep the entry's exchange or hourly rate when showing a share. Everyone
+ * gets the full display value. A missing share contributes no category row.
+ */
+export function albumEntryValue(
+  entry: ShareEntry,
+  displayValue: number,
+  member: BreakdownMember | null,
+): number | null {
+  if (!member) return displayValue;
+  const share = memberShare(entry, member);
+  return share > 0 && entry.amount > 0 ? (displayValue * share) / entry.amount : null;
+}
+
+/**
  * The people a Breakdown can be shown for: the user, the album's people, then
  * any other name its split bills carry. Empty while no bill is split, since
  * there is nobody's share to tell apart.

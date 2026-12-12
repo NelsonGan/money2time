@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { memberShare, personKey, tripPeople } from "./member-share.ts";
+import { memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
 
 const selfPaid = [
   { id: "me", transaction_id: "dinner", amount: 30, is_self: 1 },
@@ -49,4 +49,14 @@ test("the user's share of a bill a friend paid falls back to the expense when th
   const rows = [{ id: "a", transaction_id: "t", person_name: "Aisha", amount: 0, is_payer: 1, share_amount: 25 }];
   assert.equal(memberShare(rows, 25, { kind: "self" }), 25);
   assert.equal(memberShare([{ id: "b", transaction_id: "t", person_name: "Ben", amount: 50 }], 50, { kind: "self" }), 0);
+});
+
+test("a shared trip scales money and hours once, without changing Everyone's entries", () => {
+  const txs = [
+    { id: "dinner", originalAmount: 90, amount: 180, hours: 9 },
+    { id: "hotel", originalAmount: 20, amount: 40, hours: 2 },
+  ];
+  const splits = new Map([["dinner", selfPaid], ["hotel", friendPaid]]);
+  assert.deepEqual(memberTransactions(txs, splits, { kind: "self" }), [{ ...txs[0], amount: 60, hours: 3 }, txs[1]]);
+  assert.equal(txs[0].amount, 180);
 });
