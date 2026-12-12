@@ -3,10 +3,10 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ColumnCornerView } from '~/components/layout/ColumnGutter';
-import { ADD_FAB_BOTTOM_GAP, ADD_FAB_SIZE } from '~/components/navigation/AddFab';
+import { AddFabButton } from '~/components/navigation/AddFab';
 import { useBottomNavContentInset } from '~/components/navigation/BottomNavMinimize';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import {
-  AddIconButton,
   SelectField,
   SETTINGS_HORIZONTAL_PADDING,
   SETTINGS_LIST_BOTTOM_PADDING,
@@ -41,10 +41,10 @@ type DisplayPeriod = 'hourly' | 'weekly' | 'monthly' | 'yearly';
 const WEEKS_PER_MONTH = 4.33;
 const WEEKS_PER_YEAR = 52;
 // Over the bar the + sits where Home's does, so the Assistant button lines up with it.
-const HOURLY_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ADD_FAB_BOTTOM_GAP;
+const HOURLY_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + FAB_HEIGHT;
 /** The +'s gap above the screen's bottom on the root-stack page (no bar there). */
 const ROOT_FAB_BOTTOM_GAP = 12;
-const ROOT_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + ADD_FAB_SIZE + ROOT_FAB_BOTTOM_GAP;
+const ROOT_LIST_BOTTOM_PADDING = SETTINGS_LIST_BOTTOM_PADDING + FAB_HEIGHT + ROOT_FAB_BOTTOM_GAP;
 
 /**
  * Weekly take-home is the same number whether derived from the true or base rate,
@@ -278,16 +278,11 @@ export function HourlyValueScreen({
         style={[
           styles.floatingAddButtonContainer,
           {
-            bottom:
-              bottomNavContentInset > 0
-                ? bottomNavContentInset + ADD_FAB_BOTTOM_GAP
-                : ROOT_FAB_BOTTOM_GAP,
+            bottom: bottomNavContentInset > 0 ? bottomNavContentInset : ROOT_FAB_BOTTOM_GAP,
           },
         ]}
       >
-        <AddIconButton
-          size={ADD_FAB_SIZE}
-          haptic="medium"
+        <AddFabButton
           accessibilityLabel={I18n.t('settings.hourly_add_title')}
           onPress={handleAddWageMonth}
         />

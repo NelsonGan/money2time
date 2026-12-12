@@ -4781,6 +4781,7 @@ const zh = {
     greeting: '你想了解什么？',
     greeting_name: '你好，{{name}}，你想了解什么？',
     from_this_page: '来自此页面',
+    ask: '提问',
     try_asking: '试着问问',
     sign_in_title: '登录以使用助手',
     sign_in: '提问会使用你账户的额度，任何手机都通用。云同步可以保持关闭。',

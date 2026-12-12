@@ -18,9 +18,10 @@ import Svg, { Circle } from 'react-native-svg';
 
 import {
   ADD_FAB_RIGHT_MARGIN,
-  ADD_FAB_SIZE,
   getAboveFabRowInset,
+  useFabWidth,
 } from '~/components/navigation/AddFab';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import { Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
@@ -37,8 +38,8 @@ import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
-// The same size as the + under it, so the two read as a pair.
-const BUBBLE_SIZE = ADD_FAB_SIZE;
+// Match the height of the Add pill below it.
+const BUBBLE_SIZE = FAB_HEIGHT;
 /**
  * Extra room a list needs at its end while the circle shows, so the circle
  * covers no more of the last rows than the + under it already does.
@@ -163,6 +164,7 @@ function ActivityBubble({
 }) {
   const colors = useThemeColors();
   const { bottom: safeBottom } = useSafeAreaInsets();
+  const fabWidth = useFabWidth();
   const { isTablet, navPlacement } = useDeviceLayout();
 
   // The ring: an arc that spins while something runs, then closes into a full
@@ -224,7 +226,8 @@ function ActivityBubble({
             flexDirection: 'row',
             justifyContent: 'flex-end',
             // Centred over the + below it.
-            paddingRight: ADD_FAB_RIGHT_MARGIN + (ADD_FAB_SIZE - BUBBLE_SIZE) / 2,
+            paddingRight:
+              ADD_FAB_RIGHT_MARGIN + (navPlacement === 'side' ? 0 : (fabWidth - BUBBLE_SIZE) / 2),
           },
           isTablet && {
             maxWidth: TABLET_CONTENT_MAX_WIDTH,

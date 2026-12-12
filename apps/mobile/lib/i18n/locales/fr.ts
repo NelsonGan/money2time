@@ -5154,6 +5154,7 @@ const fr = {
     greeting: 'Que voulez-vous savoir ?',
     greeting_name: 'Bonjour {{name}}, que voulez-vous savoir ?',
     from_this_page: 'Depuis cette page',
+    ask: 'Demander',
     try_asking: 'Essayez de demander',
     sign_in_title: 'Connectez-vous pour utiliser l’Assistant',
     sign_in:

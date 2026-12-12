@@ -2,6 +2,24 @@ import { Platform } from 'react-native';
 
 import type { NavPlacement } from '~/utils/adaptiveLayout';
 
+/** Ask and Add share one row. The side rail only has room for the plus. */
+export const FAB_HEIGHT = 48;
+export const FAB_PILL = {
+  height: FAB_HEIGHT,
+  borderRadius: FAB_HEIGHT / 2,
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.09,
+  shadowRadius: 4,
+  elevation: 2,
+} as const;
+
+/** Leave room for Today (64), the two 20-point margins and two 12-point gaps. */
+export function getFabWidth(screenWidth: number, ask: string, add: string) {
+  const preferred = Math.max(ask.length, add.length) > 6 ? 120 : 96;
+  return Math.min(preferred, Math.floor((screenWidth - 128) / 2));
+}
+
 export const FLOATING_NAV_HEIGHT = 62;
 const FLOATING_NAV_CLEARANCE = 10;
 

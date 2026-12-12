@@ -3,12 +3,12 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ADD_FAB_RIGHT_MARGIN } from '~/components/navigation/AddFab';
+import { ADD_FAB_RIGHT_MARGIN, useFabWidth } from '~/components/navigation/AddFab';
 import { useFollowFloatingNavStyle } from '~/components/navigation/BottomNav';
-import { getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
+import { FAB_HEIGHT, getFloatingNavReservedInset } from '~/components/navigation/floatingNav';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 
-import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE } from '../lib/fabInset';
+import { ASSISTANT_FAB_ROW_GAP } from '../lib/fabInset';
 import { AssistantFab } from './AssistantFab';
 
 interface AssistantFabSlotProps {
@@ -37,6 +37,7 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
   const { bottom: safeBottom } = useSafeAreaInsets();
   const { isTablet, navPlacement, navEdge, navRailInset } = useDeviceLayout();
   // The + stays put as the bar minimizes; so does the row beside it.
+  const fabWidth = useFabWidth();
   const followNav = useFollowFloatingNavStyle(!besidePlus);
   return (
     <Animated.View
@@ -60,8 +61,9 @@ export function AssistantFabSlot({ tab, besidePlus, children }: AssistantFabSlot
             flexDirection: 'row',
             alignItems: 'center',
             gap: ASSISTANT_FAB_ROW_GAP,
-            height: ASSISTANT_FAB_SIZE,
+            height: FAB_HEIGHT,
             paddingLeft: ADD_FAB_RIGHT_MARGIN,
+            paddingRight: besidePlus ? ADD_FAB_RIGHT_MARGIN + fabWidth + ASSISTANT_FAB_ROW_GAP : 0,
           },
           isTablet && { maxWidth: TABLET_CONTENT_MAX_WIDTH, alignSelf: 'center', width: '100%' },
         ]}

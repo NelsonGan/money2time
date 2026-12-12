@@ -36,8 +36,9 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { ColumnCornerView, useColumnGutter } from '~/components/layout/ColumnGutter';
 import { useContentFrame } from '~/components/layout/ContentFrame';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { ADD_FAB_SIZE, AddFabButton } from '~/components/navigation/AddFab';
+import { AddFabButton } from '~/components/navigation/AddFab';
 import { EdgeSwipeBackContainer } from '~/components/navigation/EdgeSwipeBackContainer';
+import { FAB_HEIGHT } from '~/components/navigation/floatingNav';
 import { MonthControlsHeader } from '~/components/navigation/MonthControlsHeader';
 import {
   AccountLogo,
@@ -68,7 +69,6 @@ import { ACCOUNT_TYPE_OPTIONS, DEFAULT_CURRENCY } from '~/constants/appDefaults'
 import { spacing } from '~/constants/designSystem';
 import { useApp, usePaybackRows, useTransactions } from '~/context/AppContext';
 import { AssistantFab } from '~/features/assistant/components/AssistantFab';
-import { ASSISTANT_FAB_SIZE } from '~/features/assistant/lib/fabInset';
 import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/pages';
 import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { accountPage } from '~/features/assistant/lib/suggestions';
@@ -592,7 +592,7 @@ const styles = StyleSheet.create({
     zIndex: 25,
     flexDirection: 'row',
     alignItems: 'center',
-    height: ASSISTANT_FAB_SIZE,
+    height: FAB_HEIGHT,
   },
   floatingButtonStack: {
     alignItems: 'center',
@@ -4429,7 +4429,7 @@ export function AccountsScreen({
     SETTINGS_FORM_BOTTOM_PADDING +
     safeAreaInsets.bottom +
     spacing.sm +
-    ADD_FAB_SIZE +
+    FAB_HEIGHT +
     (showsPayAction ? FLOATING_ACTION_SIZE + FLOATING_ACTION_GAP : 0);
   const selectedAccountIdForPager = selectedAccount?.id ?? '';
   const renderPagerPage = useCallback(
@@ -4763,9 +4763,7 @@ export function AccountsScreen({
             </ColumnCornerView>
           ) : null}
           {!isSelectionMode ? (
-            <AccountAssistantButton
-              bottom={safeAreaInsets.bottom + spacing.sm + (ADD_FAB_SIZE - ASSISTANT_FAB_SIZE) / 2}
-            />
+            <AccountAssistantButton bottom={safeAreaInsets.bottom + spacing.sm} />
           ) : null}
         </View>
         <DuplicateTransactionsDatePicker

@@ -5123,6 +5123,7 @@ const es = {
     greeting: '¿Qué te gustaría saber?',
     greeting_name: 'Hola, {{name}}. ¿Qué te gustaría saber?',
     from_this_page: 'De esta página',
+    ask: 'Preguntar',
     try_asking: 'Prueba a preguntar',
     sign_in_title: 'Inicia sesión para usar el Asistente',
     sign_in:

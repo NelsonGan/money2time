@@ -5057,6 +5057,7 @@ const hi = {
     greeting: 'आप क्या जानना चाहेंगे?',
     greeting_name: 'नमस्ते {{name}}, आप क्या जानना चाहेंगे?',
     from_this_page: 'इस पेज से',
+    ask: 'पूछें',
     try_asking: 'यह पूछकर देखें',
     sign_in_title: 'सहायक इस्तेमाल करने के लिए साइन इन करें',
     sign_in:

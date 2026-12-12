@@ -5100,6 +5100,7 @@ const pl = {
     greeting: 'Co chcesz wiedzieć?',
     greeting_name: 'Cześć, {{name}}! Co chcesz wiedzieć?',
     from_this_page: 'Z tej strony',
+    ask: 'Zapytaj',
     try_asking: 'Spróbuj zapytać',
     sign_in_title: 'Zaloguj się, aby korzystać z Asystenta',
     sign_in:

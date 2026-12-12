@@ -1,21 +1,25 @@
 import { Mic } from 'lucide-react-native';
 import React, { useCallback, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PlusIcon } from '~/components/icons/NavIcons';
 import {
+  FAB_HEIGHT,
+  FAB_PILL,
+  getFabWidth,
   getFloatingNavReservedInset,
   getSideRailFootGap,
   SIDE_RAIL_FAB_SLOT,
 } from '~/components/navigation/floatingNav';
-import { ClayIcon } from '~/components/ui/ClayIcon';
+import { Text } from '~/components/ui/text';
 import { spacing } from '~/constants/designSystem';
-import { useIsFlatIcons } from '~/context/ThemeContext';
+import { useResolvedTheme } from '~/context/ThemeContext';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { usePressScale } from '~/hooks/usePressScale';
 import { useThemeColors } from '~/hooks/useThemeColors';
+import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import type { NavPlacement } from '~/utils/adaptiveLayout';
 
@@ -24,34 +28,30 @@ interface AddFabButtonProps {
   onLongPress?: () => void;
   onLongPressEnd?: () => void;
   showVoiceHint?: boolean;
+  compact?: boolean;
   accessibilityLabel?: string;
 }
 
-export const ADD_FAB_SIZE = 60;
-/** The flat + sits inside a primary disc, which reads smaller than bare clay. */
-const FLAT_FAB_SIZE = 56;
-/**
- * The floating row every main page has just above the tab bar's clearance:
- * the Assistant button's height. The + sits on its centre line, so the two
- * buttons line up across the screen and the Assistant button is at the same
- * height on every page, with or without a + beside it.
- */
-export const FLOATING_ROW_HEIGHT = 50;
-/** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */
-export const ADD_FAB_BOTTOM_GAP = (FLOATING_ROW_HEIGHT - ADD_FAB_SIZE) / 2;
-const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
 export const ADD_FAB_RIGHT_MARGIN = spacing.lg;
 const FAB_RIGHT_MARGIN = ADD_FAB_RIGHT_MARGIN;
+
+/** Keep both targets equal, including when just one translation is long. */
+export function useFabWidth() {
+  const { width } = useWindowDimensions();
+  return getFabWidth(width, I18n.t('assistant.ask'), I18n.t('add_action.tab_add'));
+}
 
 export function AddFabButton({
   onPress,
   onLongPress,
   onLongPressEnd,
   showVoiceHint = false,
+  compact = false,
   accessibilityLabel,
 }: AddFabButtonProps) {
   const themeColors = useThemeColors();
-  const isFlat = useIsFlatIcons();
+  const fabWidth = useFabWidth();
+  const foreground = useResolvedTheme() === 'dark' ? themeColors.background : '#FFFFFF';
   const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.92 });
   const longPressActiveRef = useRef(false);
   // Guards against a rapid double-fire of the press — on a cold start the JS
@@ -104,87 +104,28 @@ export function AddFabButton({
         }}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        // The clay + is the whole button: no primary disc behind it, since
-        // the glyph already reads as a raised, three-dimensional object and
-        // a solid circle underneath flattens it back into a plain icon. The
-        // flat + is the opposite — a bare line glyph needs the disc and its
-        // shadow to read as a button at all, so it gets both back.
-        style={
-          isFlat
-            ? {
-                width: FLAT_FAB_SIZE,
-                height: FLAT_FAB_SIZE,
-                borderRadius: FLAT_FAB_SIZE / 2,
-                backgroundColor: themeColors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.18,
-                shadowRadius: 8,
-                elevation: 6,
-              }
-            : {
-                width: ADD_FAB_SIZE,
-                height: ADD_FAB_SIZE,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
-        }
+        className="flex-row items-center justify-center gap-1.5 px-2"
+        style={[
+          FAB_PILL,
+          { backgroundColor: themeColors.primary, width: compact ? FAB_HEIGHT : fabWidth },
+        ]}
       >
-        {/* No shadow style on the clay branch: iOS draws a view shadow from
-                the layer's square bounds, not from the image's alpha, so a
-                transparent PNG gets a grey rectangle behind it. The clay art
-                already carries its own highlight and drop shadow. */}
-        {isFlat ? (
-          showVoiceHint ? (
-            <>
-              <Mic size={26} color="#FFFFFF" strokeWidth={2.4} />
-              <View
-                style={{
-                  position: 'absolute',
-                  right: 4,
-                  bottom: 4,
-                  width: 20,
-                  height: 20,
-                  borderRadius: 10,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: '#FFFFFF',
-                  borderWidth: 2,
-                  borderColor: themeColors.primary,
-                }}
-              >
-                <PlusIcon size={11} color={themeColors.primary} strokeWidth={3.6} />
-              </View>
-            </>
-          ) : (
-            <PlusIcon size={26} color="#FFFFFF" strokeWidth={2.8} />
-          )
+        {showVoiceHint ? (
+          <Mic size={20} color={foreground} strokeWidth={2.4} />
         ) : (
-          <>
-            <ClayIcon name="nav/add-active" size={ADD_FAB_SIZE} />
-            {showVoiceHint ? (
-              <View
-                style={{
-                  position: 'absolute',
-                  right: 0,
-                  bottom: 0,
-                  width: 24,
-                  height: 24,
-                  borderRadius: 12,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  backgroundColor: themeColors.card,
-                  borderWidth: 2,
-                  borderColor: themeColors.primary,
-                }}
-              >
-                <Mic size={12} color={themeColors.primary} strokeWidth={2.6} />
-              </View>
-            ) : null}
-          </>
+          <PlusIcon size={compact ? 26 : 20} color={foreground} strokeWidth={2.8} />
         )}
+        {!compact ? (
+          <Text
+            variant="bodyStrong"
+            className="shrink"
+            style={{ color: foreground }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {I18n.t('add_action.tab_add')}
+          </Text>
+        ) : null}
       </Pressable>
     </Animated.View>
   );
@@ -205,7 +146,7 @@ interface AddFabProps extends AddFabButtonProps {
  * it covers neither. With the side rail it still clears the Today pill's row.
  */
 export function getAboveFabRowInset(safeBottom: number, placement: NavPlacement = 'bottom') {
-  return getFloatingNavReservedInset(safeBottom, placement) + FAB_BOTTOM_GAP + ADD_FAB_SIZE + 10;
+  return getFloatingNavReservedInset(safeBottom, placement) + FAB_HEIGHT + 10;
 }
 
 /** Gap between a top-aligned rail's pill and the + slot under it. */
@@ -234,7 +175,7 @@ export function AddFab({ railPillEnd, ...props }: AddFabProps) {
     : {
         left: 0,
         right: 0,
-        bottom: getFloatingNavReservedInset(safeBottom) + FAB_BOTTOM_GAP,
+        bottom: getFloatingNavReservedInset(safeBottom),
       };
 
   return (
@@ -255,7 +196,7 @@ export function AddFab({ railPillEnd, ...props }: AddFabProps) {
             },
         ]}
       >
-        <AddFabButton {...props} />
+        <AddFabButton {...props} compact={isRail} />
       </View>
     </View>
   );

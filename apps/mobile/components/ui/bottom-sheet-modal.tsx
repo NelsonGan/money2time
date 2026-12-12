@@ -38,6 +38,8 @@ const ignore = () => {};
 
 interface BottomSheetModalProps {
   visible: boolean;
+  /** Called once the sheet has finished opening, for example to focus an input. */
+  onOpened?: () => void;
   /** A tap on the dimmed screen, and the Android back button. */
   onClose: () => void;
   children: React.ReactNode;
@@ -70,6 +72,7 @@ interface BottomSheetModalProps {
  */
 export function BottomSheetModal({
   visible,
+  onOpened,
   onClose,
   children,
   className,
@@ -109,9 +112,17 @@ export function BottomSheetModal({
     shownOverlay.current = overlay;
   });
 
+  const finishOpen = useCallback(() => {
+    if (visibleRef.current) onOpened?.();
+  }, [onOpened]);
+
   const slideIn = useCallback(() => {
-    progress.set(withTiming(1, { duration: OPEN_MS, easing: EASE_SHEET, reduceMotion: FADE }));
-  }, [progress]);
+    progress.set(
+      withTiming(1, { duration: OPEN_MS, easing: EASE_SHEET, reduceMotion: FADE }, (finished) => {
+        if (finished && onOpened) scheduleOnRN(finishOpen);
+      }),
+    );
+  }, [finishOpen, onOpened, progress]);
 
   const finishClose = useCallback(() => {
     // Opened again while it was sliding away: stay up.

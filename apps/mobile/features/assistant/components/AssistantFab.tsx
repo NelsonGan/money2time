@@ -1,8 +1,16 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronRight, History } from 'lucide-react-native';
+import { ChevronRight, History, Sparkle, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type ViewInstance } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  type TextInputInstance,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -17,18 +25,21 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useFabWidth } from '~/components/navigation/AddFab';
+import { FAB_HEIGHT, FAB_PILL } from '~/components/navigation/floatingNav';
 import { ClayIcon, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
+import { useResolvedTheme } from '~/context/ThemeContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
 import { triggerHaptic } from '~/services/haptics';
-import { withColorAlpha } from '~/utils/color';
+import { darkenColor, withColorAlpha } from '~/utils/color';
 
 import type { ChatAttachment } from '../lib/attachmentRules';
-import { ASSISTANT_FAB_ROW_GAP, ASSISTANT_FAB_SIZE, useAssistantFabEnabled } from '../lib/fabInset';
+import { ASSISTANT_FAB_ROW_GAP, useAssistantFabEnabled } from '../lib/fabInset';
 import { type AssistantPage, useAssistantPageFor } from '../lib/pages';
 import { getAssistantPrefs, setAssistantPref, useAssistantPrefs } from '../lib/prefs';
 import { type AssistantEntryContext, tabPage } from '../lib/suggestions';
@@ -72,7 +83,7 @@ interface AssistantFabProps {
 }
 
 /**
- * The Assistant's way in from a main page: a small round button in the
+ * The Assistant's way in from a main page: a labeled pill in the
  * bottom-left corner. Tapping it opens a sheet with questions about what the
  * page shows and a box to ask something else about it; either opens the
  * Assistant with the page as its context. It can be dragged like a
@@ -85,6 +96,7 @@ interface AssistantFabProps {
  */
 export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: AssistantFabProps) {
   const colors = useThemeColors();
+  const ink = useResolvedTheme() === 'dark' ? colors.primary : darkenColor(colors.primary, 0.2);
   const insets = useSafeAreaInsets();
   const prefs = useAssistantPrefs();
   const { navPlacement } = useDeviceLayout();
@@ -99,7 +111,8 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // How far the button has moved toward the left edge: 0 out, `tuckDistance`
   // with only a sliver left on screen. The slot shrinks by as much, so a row
   // beside it widens. A drag can overshoot either end a little (rubber band).
-  const tuckDistance = ASSISTANT_FAB_SIZE - TUCKED_SLIVER + (edgeInset ?? 0);
+  const fabWidth = useFabWidth();
+  const tuckDistance = fabWidth - TUCKED_SLIVER + (edgeInset ?? 0);
   const offset = useSharedValue(tucked ? tuckDistance : 0);
   // Where the button is heading, so the saved choice does not restart a throw.
   const target = useSharedValue(tucked ? tuckDistance : 0);
@@ -256,14 +269,14 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
   // its room (and the gap after it) to the row once the button is lifted out
   // of it. An overshoot moves only the button, so the row does not wobble.
   const slotStyle = useAnimatedStyle(() => {
-    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
-    const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
+    const out = fabWidth - Math.min(tuckDistance, Math.max(0, offset.value));
+    const lifted = interpolate(lift.value, [0, FAB_HEIGHT], [0, 1], Extrapolation.CLAMP);
     return { width: out * (1 - lifted), marginRight: -ASSISTANT_FAB_ROW_GAP * lifted };
   });
   const buttonStyle = useAnimatedStyle(() => {
-    const out = ASSISTANT_FAB_SIZE - Math.min(tuckDistance, Math.max(0, offset.value));
+    const out = fabWidth - Math.min(tuckDistance, Math.max(0, offset.value));
     const overshoot = offset.value - Math.min(tuckDistance, Math.max(0, offset.value));
-    const lifted = interpolate(lift.value, [0, ASSISTANT_FAB_SIZE], [0, 1], Extrapolation.CLAMP);
+    const lifted = interpolate(lift.value, [0, FAB_HEIGHT], [0, 1], Extrapolation.CLAMP);
     return {
       transform: [
         // Held where it was as the slot under it narrows.
@@ -273,19 +286,19 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
       ],
     };
   });
-  // Going away, the icon shrinks and fades; a chevron in the sliver left on
+  // Going away, the label shrinks and fades; a chevron in the sliver left on
   // screen says it can be pulled back.
-  const iconStyle = useAnimatedStyle(() => {
+  const labelStyle = useAnimatedStyle(() => {
     const progress = interpolate(offset.value, [0, tuckDistance], [0, 1], Extrapolation.CLAMP);
     return {
-      opacity: interpolate(progress, [0, 0.6], [1, 0], Extrapolation.CLAMP),
+      opacity: interpolate(progress, [0.25, 0.85], [1, 0], Extrapolation.CLAMP),
       transform: [{ scale: 1 - progress * 0.35 }],
     };
   });
   const chevronStyle = useAnimatedStyle(() => {
     const progress = interpolate(offset.value, [0, tuckDistance], [0, 1], Extrapolation.CLAMP);
     return {
-      opacity: interpolate(progress, [0.55, 1], [0, 1], Extrapolation.CLAMP),
+      opacity: interpolate(progress, [0.35, 0.9], [0, 1], Extrapolation.CLAMP),
       transform: [{ translateX: interpolate(progress, [0.55, 1], [-6, 0], Extrapolation.CLAMP) }],
     };
   });
@@ -303,7 +316,7 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
         onLayout={measureMaxLift}
         entering={ZoomIn.duration(180)}
         exiting={ZoomOut.duration(140)}
-        style={[{ height: ASSISTANT_FAB_SIZE, overflow: 'visible' }, slotStyle]}
+        style={[{ height: FAB_HEIGHT, overflow: 'visible' }, slotStyle]}
       >
         <GestureDetector gesture={gesture}>
           <Animated.View
@@ -316,42 +329,30 @@ export function AssistantFab({ tab, edgeInset, onHoldChange, standalone }: Assis
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'activate') openFromAccessibility();
             }}
-            className="items-center justify-center rounded-full border border-border/40 bg-card"
+            className="absolute right-0 top-0 items-center justify-center"
             style={[
-              {
-                position: 'absolute',
-                right: 0,
-                top: 0,
-                width: ASSISTANT_FAB_SIZE,
-                height: ASSISTANT_FAB_SIZE,
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 3 },
-                shadowOpacity: 0.14,
-                shadowRadius: 8,
-                elevation: 5,
-              },
+              FAB_PILL,
+              { width: fabWidth, backgroundColor: colors.primarySoft },
               buttonStyle,
             ]}
           >
-            <Animated.View style={iconStyle}>
-              <ClayIcon name="ui/ask" size={32} flatSize={22} />
-            </Animated.View>
             <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: 'absolute',
-                  right: 0,
-                  width: TUCKED_SLIVER,
-                  top: 0,
-                  bottom: 0,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                chevronStyle,
-              ]}
+              className="w-full flex-row items-center justify-center gap-1.5 px-2"
+              style={labelStyle}
             >
-              <ChevronRight size={18} strokeWidth={2.6} color={colors.textMuted} />
+              <Sparkle size={18} color={ink} fill={ink} />
+              <Text
+                variant="bodyStrong"
+                style={{ color: ink }}
+                className="shrink"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {I18n.t('assistant.ask')}
+              </Text>
+            </Animated.View>
+            <Animated.View pointerEvents="none" className="absolute right-0" style={chevronStyle}>
+              <ChevronRight size={TUCKED_SLIVER} strokeWidth={2.6} color={colors.text} />
             </Animated.View>
           </Animated.View>
         </GestureDetector>
@@ -405,7 +406,7 @@ function usePageFor(tab: string): AssistantPage {
 }
 
 /**
- * The Assistant button's half-height sheet, from the floating button or the
+ * The Assistant button's question sheet, from the floating button or the
  * side rail's item: the page it was opened on, up to three questions about it
  * and a box to ask something else. Asking opens the Assistant with the page as
  * its context; Chats opens the kept chats.
@@ -430,6 +431,10 @@ export function AssistantPageSheet({
   );
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const inputRef = useRef<TextInputInstance>(null);
+  // On Android even Modal.onShow can precede the window receiving keyboard focus.
+  const focusQuestion = useCallback(() => inputRef.current?.focus(), []);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const ask = (question?: string, attachments?: ChatAttachment[]) => {
     void triggerHaptic('selection');
@@ -447,8 +452,10 @@ export function AssistantPageSheet({
   return (
     <BottomSheetModal
       visible={visible}
+      onOpened={focusQuestion}
       onClose={onClose}
       avoidKeyboard
+      maxHeight={height - insets.top - 8}
       style={{ paddingBottom: insets.bottom + 16 }}
     >
       <View className="items-center pt-2.5">
@@ -475,6 +482,16 @@ export function AssistantPageSheet({
             {I18n.t('assistant.chats')}
           </Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={I18n.t('common.close')}
+          onPress={onClose}
+          hitSlop={6}
+          className="h-8 w-8 items-center justify-center rounded-full active:opacity-60"
+          style={{ backgroundColor: withColorAlpha(colors.text, 0.06) }}
+        >
+          <X size={18} color={colors.text} />
+        </Pressable>
       </View>
       <View
         className="mx-5"
@@ -483,7 +500,12 @@ export function AssistantPageSheet({
           backgroundColor: withColorAlpha(colors.border, 0.9),
         }}
       />
-      <View className="gap-5 px-5 pt-4">
+      {/* Keep the composer in reach when the keyboard or larger type leaves less room. */}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerClassName="gap-5 px-5 pt-4"
+      >
         {hasQuote ? (
           <View className="gap-2">
             <SectionLabel>{I18n.t('assistant.from_this_page')}</SectionLabel>
@@ -496,7 +518,10 @@ export function AssistantPageSheet({
             <QuestionList suggestions={questions} onPress={(question) => ask(question)} />
           </View>
         ) : null}
+      </ScrollView>
+      <View className="px-5 pt-4">
         <Composer
+          inputRef={inputRef}
           placeholder={I18n.t('assistant.page_placeholder')}
           onSend={(question, attachments) => {
             if (!question.trim() && !attachments.length) return false;

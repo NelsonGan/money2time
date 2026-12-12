@@ -12,7 +12,7 @@ import { type HapticKind, triggerHaptic } from '~/services/haptics';
 interface AddIconButtonProps {
   onPress: () => void;
   accessibilityLabel: string;
-  /** Glyph size in px. 34 suits a screen header; the + FAB uses 60. */
+  /** Glyph size in px. 34 suits a screen header. */
   size?: number;
   haptic?: HapticKind;
 }
@@ -23,12 +23,8 @@ interface AddIconButtonProps {
  * No disc behind it, for the reason spelled out in components/ui/ClayIcon.tsx:
  * the artwork already reads as a raised, three-dimensional button, and a solid
  * primary circle underneath both flattens it and clashes with its own colour.
- * Shared so every header add — items, goals, categories, recurring, budget
- * templates, accounts — is the same object as the + FAB rather than a similar
- * one drawn seven times.
- *
- * In flat mode it becomes what it replaced: a filled primary disc with a white
- * + line glyph, matching the flat + FAB for the same reason.
+ * Shared by header actions for items, goals, categories and accounts.
+ * In flat mode it becomes a filled primary disc with a white + line glyph.
  */
 export function AddIconButton({
   onPress,

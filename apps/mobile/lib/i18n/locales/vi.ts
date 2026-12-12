@@ -5062,6 +5062,7 @@ const vi = {
     greeting: 'Bạn muốn biết điều gì?',
     greeting_name: 'Chào {{name}}, bạn muốn biết điều gì?',
     from_this_page: 'Từ trang này',
+    ask: 'Hỏi',
     try_asking: 'Thử hỏi',
     sign_in_title: 'Đăng nhập để dùng Trợ lý',
     sign_in:

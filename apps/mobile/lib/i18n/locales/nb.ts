@@ -5088,6 +5088,7 @@ const nb = {
     greeting: 'Hva vil du vite?',
     greeting_name: 'Hei {{name}}, hva vil du vite?',
     from_this_page: 'Fra denne siden',
+    ask: 'Spør',
     try_asking: 'Prøv å spørre',
     sign_in_title: 'Logg inn for å bruke Assistent',
     sign_in:

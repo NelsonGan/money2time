@@ -5106,6 +5106,7 @@ const id = {
     greeting: 'Apa yang ingin kamu ketahui?',
     greeting_name: 'Hai {{name}}, apa yang ingin kamu ketahui?',
     from_this_page: 'Dari halaman ini',
+    ask: 'Tanya',
     try_asking: 'Coba tanyakan',
     sign_in_title: 'Masuk untuk memakai Asisten',
     sign_in:

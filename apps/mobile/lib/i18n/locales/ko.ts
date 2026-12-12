@@ -4962,6 +4962,7 @@ const ko = {
     greeting: '무엇이 궁금하세요?',
     greeting_name: '{{name}}님, 무엇이 궁금하세요?',
     from_this_page: '이 페이지에서',
+    ask: '질문',
     try_asking: '이렇게 물어보세요',
     sign_in_title: '로그인하고 어시스턴트 사용하기',
     sign_in:

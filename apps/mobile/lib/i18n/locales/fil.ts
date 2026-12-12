@@ -5158,6 +5158,7 @@ const fil = {
     greeting: 'Ano ang gusto mong malaman?',
     greeting_name: 'Hi {{name}}, ano ang gusto mong malaman?',
     from_this_page: 'Mula sa page na ito',
+    ask: 'Magtanong',
     try_asking: 'Subukang itanong',
     sign_in_title: 'Mag-sign in para gamitin ang Assistant',
     sign_in:
