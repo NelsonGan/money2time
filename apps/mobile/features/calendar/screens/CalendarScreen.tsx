@@ -46,7 +46,6 @@ import {
   BulkEditTransactionsSheet,
   type BulkTransactionChanges,
   canBulkChangeAccount,
-  DisplayModeToggle,
   DuplicateTransactionsDatePicker,
   MonthPagerPage,
 } from '~/features/transactions/components';
@@ -103,7 +102,7 @@ import {
   CENTER_YEAR_INDEX,
   TOTAL_YEAR_SLOTS,
 } from '../components/CalendarYearView';
-import { ACTIVITY_CIRCLE_CLEARANCE, HomeActivity } from '../components/HomeActivity';
+import { HomeActivity } from '../components/HomeActivity';
 import {
   amountKeyMatches,
   parseAmountQuery,
@@ -1571,8 +1570,6 @@ export function CalendarScreen({
     ],
   );
 
-  // The activity circle floats over the list's end while it shows.
-  const [activityCircleVisible, setActivityCircleVisible] = useState(false);
   const renderListMonthPage = useCallback(
     ({ item }: { item: number }) => (
       <MonthPagerPage
@@ -1600,17 +1597,12 @@ export function CalendarScreen({
         fillLastSectionToViewport
         highlightOnCreate
         listHeaderComponent={activeAlbumCard}
-        contentPaddingBottom={
-          activityCircleVisible
-            ? LIST_BOTTOM_PADDING + ACTIVITY_CIRCLE_CLEARANCE
-            : LIST_BOTTOM_PADDING
-        }
+        contentPaddingBottom={LIST_BOTTOM_PADDING}
       />
     ),
     [
       activeAlbumCard,
       activeLocale,
-      activityCircleVisible,
       activeListMonthIndex,
       getDisplayValueForTransaction,
       getPageScrollToDayRef,
@@ -1771,10 +1763,16 @@ export function CalendarScreen({
                       />
                     </Pressable>
                     <FilterIconButton onPress={handleOpenFilters} count={activeFilterCount} />
-                    <DisplayModeToggle />
                   </View>
                 </>
               )}
+              {/* Background activity (receipt and screenshot scans, payment
+                  alerts to review): a bell with a red count, which opens the
+                  Activity sheet. Hidden, not unmounted, while selecting, so
+                  leaving selection does not reset its count and ring it again. */}
+              <View style={isSelectionMode ? { display: 'none' } : undefined}>
+                <HomeActivity />
+              </View>
             </View>
 
             {/* Search row */}
@@ -2142,14 +2140,6 @@ export function CalendarScreen({
         transactions={duplicableSelectedTransactions}
         onClose={() => setShowDuplicatePicker(false)}
         onDuplicated={handleDuplicated}
-      />
-
-      {/* Background activity (receipt and screenshot scans, payment alerts to
-          review) as one circle above the +, which opens the Activity sheet.
-          Only in the day list, outside search and selection. */}
-      <HomeActivity
-        shown={viewMode === 'day' && !isSearchOpen && !isSelectionMode}
-        onVisibleChange={setActivityCircleVisible}
       />
     </View>
   );

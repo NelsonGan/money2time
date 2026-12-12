@@ -41,6 +41,7 @@ const sv = {
     view: 'Visa',
     review: 'Granska',
     activity: 'Aktivitet',
+    activity_empty: 'Du är helt i fas',
     reorder: 'Sortera om',
     continue: 'Fortsätt',
     setup: 'Konfigurera',

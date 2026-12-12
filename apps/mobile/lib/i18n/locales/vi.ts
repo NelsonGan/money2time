@@ -39,6 +39,7 @@ const vi = {
     view: 'Xem',
     review: 'Xem lại',
     activity: 'Hoạt động',
+    activity_empty: 'Bạn đã xem hết',
     reorder: 'Sắp xếp',
     continue: 'Tiếp tục',
     setup: 'Thiết lập',

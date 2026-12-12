@@ -38,6 +38,7 @@ const zhHant = {
     view: '查看',
     review: '審核',
     activity: '動態',
+    activity_empty: '目前沒有新通知',
     reorder: '排序',
     continue: '繼續',
     setup: '設定',

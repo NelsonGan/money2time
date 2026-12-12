@@ -38,6 +38,7 @@ const id = {
     view: 'Lihat',
     review: 'Tinjau',
     activity: 'Aktivitas',
+    activity_empty: 'Semua sudah beres',
     reorder: 'Urutkan',
     continue: 'Lanjutkan',
     setup: 'Atur',

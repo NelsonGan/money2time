@@ -41,6 +41,7 @@ const fr = {
     view: 'Voir',
     review: 'Vérifier',
     activity: 'Activité',
+    activity_empty: 'Vous êtes à jour',
     reorder: 'Réorganiser',
     continue: 'Continuer',
     setup: 'Configurer',

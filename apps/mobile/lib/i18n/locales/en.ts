@@ -40,6 +40,7 @@ const en = {
     view: 'View',
     review: 'Review',
     activity: 'Activity',
+    activity_empty: "You're all caught up",
     reorder: 'Reorder',
     continue: 'Continue',
     setup: 'Set up',

@@ -42,6 +42,7 @@ const de = {
     view: 'Ansehen',
     review: 'Prüfen',
     activity: 'Aktivität',
+    activity_empty: 'Du bist auf dem neuesten Stand',
     reorder: 'Sortieren',
     continue: 'Weiter',
     setup: 'Einrichten',
