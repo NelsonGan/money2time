@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { albumGroupOf } from "./album-group.ts";
-import { othersBillTxs } from "./others-bills.ts";
+import { countedOthersBillTxs, othersBillTxs } from "./others-bills.ts";
 
 const tables = {
   web_album_members: [
@@ -37,4 +37,17 @@ test("othersBillTxs never repeats an entry the user has, and is empty before the
   const group = albumGroupOf(tables, "bali")!;
   assert.deepEqual(othersBillTxs(group, new Set(["spa", "scooter"])), []);
   assert.deepEqual(othersBillTxs({ ...group, selfId: null }, new Set()), []);
+});
+
+test("countedOthersBillTxs gives each bill its whole amount in the main currency, and leaves out one with no rate", () => {
+  const group = albumGroupOf(tables, "bali")!;
+  const rows = countedOthersBillTxs(group, new Set(["mine"]), (amount, currency) => (currency === "MYR" ? amount : null), (amount) => amount / 30);
+  assert.deepEqual(
+    rows.map((tx) => [tx.id, tx.amount, tx.hours, tx.spending]),
+    [
+      ["spa", 240, 8, true],
+      ["scooter", 90, 3, true],
+    ],
+  );
+  assert.deepEqual(countedOthersBillTxs(group, new Set(["mine"]), () => null, () => 0), []);
 });

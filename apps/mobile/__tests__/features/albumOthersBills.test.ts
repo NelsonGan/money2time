@@ -84,4 +84,11 @@ describe('withBillAmounts', () => {
     // The list's own rows stay at 0.
     expect(rows[0].amount).toBe(0);
   });
+
+  it('leaves out a bill in a currency with no rate rather than counting it unconverted', () => {
+    const bills = [bill('theirs', 'dan', { dan: 300000, aisha: 300000 }, { currency: 'VND' })];
+    const rows = othersBillRows(bills, new Set(), 'me', 'g', DEFAULT_ALBUM_CATEGORY_LIST);
+    const table = { base: 'MYR', rates: {}, asOfDate: null };
+    expect(withBillAmounts(rows, bills, 'MYR', table)).toEqual([]);
+  });
 });

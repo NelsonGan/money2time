@@ -102,7 +102,9 @@ export function useSharedAlbumBills(
               ]),
           )
         : null,
-    [bills, groupId, names, selfId],
+    // The language: a nameless member reads "Someone" in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bills, groupId, names, selfId, I18n.locale],
   );
   // The bills the user is not on, at their whole amount in the main currency
   // by the album's own rates (else the app's), for the Breakdown.

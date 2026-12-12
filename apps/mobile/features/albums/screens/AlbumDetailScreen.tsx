@@ -470,14 +470,16 @@ export function AlbumDetailScreen({
 
   // The entries the Breakdown counts: expenses, as spending (those with no
   // category on a row of their own), as the album's line in Insights. A
-  // shared album counts every bill by the group's shares, the ones the user
-  // is not on too, so it reads the same on every phone; what a payment on a
-  // bill moved is already in its shares.
+  // shared album instead counts every bill by the group's shares, the ones
+  // the user is not on too, so it reads the same on every phone (Insights
+  // keeps the user's own entries); what a payment on a bill moved is already
+  // in its shares. A group bill counts whatever the user's own reimbursement
+  // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
     const own = albumTransactions.filter(
       (t) =>
         countsAsExpenseRow(t) &&
-        countsTowardSpending(t, settings.reimbursementsCountAsExpense) &&
+        (billShares?.has(t.id) || countsTowardSpending(t, settings.reimbursementsCountAsExpense)) &&
         !(billShares && isBillPaymentEntry(t.id)),
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;

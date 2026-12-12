@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { breakdownKey, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
+import { breakdownKey, groupBillShare, groupBreakdownTransactions, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
 
 const selfPaid = [
   { id: "me", transaction_id: "dinner", amount: 30, is_self: 1 },
@@ -74,4 +74,30 @@ test("a friend named Self has a different filter from the viewer", () => {
   assert.notEqual(friend.key, breakdownKey(undefined, "self"));
   assert.equal(memberShare(rows, 30, { kind: "person", key: personKey(friend.name) }), 30);
   assert.equal(memberShare(rows, 30, { kind: "self" }), 0);
+});
+
+// Dan paid RM90 split three ways (the user's entry holds their RM30); Aisha
+// and Dan split RM60 the user is not on.
+const groupBills = new Map([
+  ["dinner", { amount: 90, shares: [{ memberId: "me", amount: 30 }, { memberId: "dan", amount: 30 }, { memberId: "aisha", amount: 30 }], deleted: false }],
+  ["spa", { amount: 60, shares: [{ memberId: "dan", amount: 20 }, { memberId: "aisha", amount: 40 }], deleted: false }],
+]);
+const entry = (id: string, amount: number, extra = {}) => ({ id, originalAmount: amount, amount: amount * 2, hours: amount / 10, spending: true, ...extra });
+const groupEntries = [entry("dinner", 30, { spending: false }), entry("dinner:x:s1", 10), entry("snack", 5)];
+const groupOthers = [entry("spa", 60)];
+const totals = (memberId: string | null) =>
+  Object.fromEntries(groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), memberId, "me").map((tx) => [tx.id, tx.amount]));
+
+test("groupBillShare is the whole bill for Everyone, else the member's share", () => {
+  assert.equal(groupBillShare(groupBills.get("dinner")!, null), 90);
+  assert.equal(groupBillShare(groupBills.get("spa")!, "aisha"), 40);
+  assert.equal(groupBillShare(groupBills.get("spa")!, "me"), 0);
+});
+
+test("a shared trip's breakdown counts every bill by the group's shares, at each entry's rate", () => {
+  // The dinner counts in full whatever the user's own reimbursement setting
+  // says; a payment's entry is already in the shares; the snack is the user's own.
+  assert.deepEqual(totals(null), { dinner: 180, snack: 10, spa: 120 });
+  assert.deepEqual(totals("me"), { dinner: 60, snack: 10 });
+  assert.deepEqual(totals("aisha"), { dinner: 60, spa: 80 });
 });
