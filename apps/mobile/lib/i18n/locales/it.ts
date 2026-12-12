@@ -5150,6 +5150,7 @@ const it = {
       },
     },
     open: 'Apri l’Assistente',
+    button: 'Chiedi',
     chats: 'Chat',
     page_placeholder: 'Chiedi di questa pagina',
     chats_empty: 'Ancora nessuna chat',

@@ -5119,6 +5119,7 @@ const nb = {
       },
     },
     open: 'Åpne Assistenten',
+    button: 'Spør',
     chats: 'Chatter',
     page_placeholder: 'Spør om denne siden',
     chats_empty: 'Ingen chatter ennå',

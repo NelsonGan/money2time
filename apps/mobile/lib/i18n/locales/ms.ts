@@ -5155,6 +5155,7 @@ const ms = {
       },
     },
     open: 'Buka Pembantu',
+    button: 'Tanya',
     chats: 'Sembang',
     page_placeholder: 'Tanya tentang halaman ini',
     chats_empty: 'Belum ada sembang',

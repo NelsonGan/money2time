@@ -5028,6 +5028,7 @@ const th = {
       },
     },
     open: 'เปิดผู้ช่วย',
+    button: 'ถาม',
     chats: 'แชท',
     page_placeholder: 'ถามเกี่ยวกับหน้านี้',
     chats_empty: 'ยังไม่มีแชท',

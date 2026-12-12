@@ -5159,6 +5159,7 @@ const nl = {
       },
     },
     open: 'Assistent openen',
+    button: 'Vraag',
     chats: 'Chats',
     page_placeholder: 'Vraag iets over deze pagina',
     chats_empty: 'Nog geen chats',

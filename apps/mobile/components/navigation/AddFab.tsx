@@ -27,16 +27,22 @@ interface AddFabButtonProps {
   accessibilityLabel?: string;
 }
 
-export const ADD_FAB_SIZE = 60;
-/** The flat + sits inside a primary disc, which reads smaller than bare clay. */
-const FLAT_FAB_SIZE = 56;
+/**
+ * The clay +'s frame. Its disc is 109 of the art's 128 px tall, so on screen
+ * it is the floating row's height: the same as the Assistant's Ask pill.
+ */
+export const ADD_FAB_SIZE = 56;
+/** The flat +'s primary disc: the floating row's height, like the clay disc. */
+const FLAT_FAB_SIZE = 48;
+/** The clay disc's centre sits 60 px down its 128 px art: moved down onto the frame's. */
+const CLAY_DISC_NUDGE = ADD_FAB_SIZE * (0.5 - 60 / 128);
 /**
  * The floating row every main page has just above the tab bar's clearance:
  * the Assistant button's height. The + sits on its centre line, so the two
  * buttons line up across the screen and the Assistant button is at the same
  * height on every page, with or without a + beside it.
  */
-export const FLOATING_ROW_HEIGHT = 50;
+export const FLOATING_ROW_HEIGHT = 48;
 /** The + row's gap above the tab bar's clearance (negative: centred on the floating row). */
 export const ADD_FAB_BOTTOM_GAP = (FLOATING_ROW_HEIGHT - ADD_FAB_SIZE) / 2;
 const FAB_BOTTOM_GAP = ADD_FAB_BOTTOM_GAP;
@@ -114,6 +120,8 @@ export function AddFabButton({
             ? {
                 width: FLAT_FAB_SIZE,
                 height: FLAT_FAB_SIZE,
+                // Centred in the clay frame the row's maths uses.
+                margin: (ADD_FAB_SIZE - FLAT_FAB_SIZE) / 2,
                 borderRadius: FLAT_FAB_SIZE / 2,
                 backgroundColor: themeColors.primary,
                 alignItems: 'center',
@@ -163,7 +171,11 @@ export function AddFabButton({
           )
         ) : (
           <>
-            <ClayIcon name="nav/add-active" size={ADD_FAB_SIZE} />
+            <ClayIcon
+              name="nav/add-active"
+              size={ADD_FAB_SIZE}
+              style={{ transform: [{ translateY: CLAY_DISC_NUDGE }] }}
+            />
             {showVoiceHint ? (
               <View
                 style={{

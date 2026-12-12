@@ -5154,6 +5154,7 @@ const es = {
       },
     },
     open: 'Abrir el Asistente',
+    button: 'Preguntar',
     chats: 'Chats',
     page_placeholder: 'Pregunta sobre esta página',
     chats_empty: 'Aún no hay chats',

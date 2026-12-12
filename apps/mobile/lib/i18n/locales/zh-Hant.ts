@@ -4812,6 +4812,7 @@ const zhHant = {
       },
     },
     open: '打開助理',
+    button: '提問',
     chats: '對話',
     page_placeholder: '詢問此頁面',
     chats_empty: '還沒有對話',

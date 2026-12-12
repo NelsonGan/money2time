@@ -63,6 +63,7 @@ import {
   SlidersHorizontal,
   Smartphone,
   Smile,
+  Sparkles,
   SplitSquareHorizontal,
   SquarePlus,
   Target,
@@ -223,6 +224,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'ui/search': { icon: Search, tone: 'primary' },
   'ui/settings': { icon: Settings, tone: 'muted' },
   'ui/share': { icon: Share2, tone: 'primary' },
+  'ui/sparkle': { icon: Sparkles, tone: 'primary' },
 };
 
 /**

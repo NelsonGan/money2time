@@ -4993,6 +4993,7 @@ const ko = {
       },
     },
     open: '어시스턴트 열기',
+    button: '질문',
     chats: '채팅',
     page_placeholder: '이 페이지에 대해 묻기',
     chats_empty: '아직 채팅이 없어요',

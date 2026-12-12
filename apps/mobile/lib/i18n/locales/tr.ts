@@ -5126,6 +5126,7 @@ const tr = {
       },
     },
     open: 'Asistanı aç',
+    button: 'Sor',
     chats: 'Sohbetler',
     page_placeholder: 'Bu sayfa hakkında sor',
     chats_empty: 'Henüz sohbet yok',

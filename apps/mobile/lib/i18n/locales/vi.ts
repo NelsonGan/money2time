@@ -5093,6 +5093,7 @@ const vi = {
       },
     },
     open: 'Mở Trợ lý',
+    button: 'Hỏi',
     chats: 'Cuộc trò chuyện',
     page_placeholder: 'Hỏi về trang này',
     chats_empty: 'Chưa có cuộc trò chuyện',

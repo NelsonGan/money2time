@@ -5029,6 +5029,7 @@ const ja = {
       },
     },
     open: 'アシスタントを開く',
+    button: '質問',
     chats: 'チャット',
     page_placeholder: 'このページについて質問',
     chats_empty: 'チャットはまだありません',
