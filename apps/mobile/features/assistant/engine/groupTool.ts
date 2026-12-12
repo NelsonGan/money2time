@@ -482,7 +482,13 @@ export function getGroup(data: AssistantData, input: Input, ref: string): ToolOu
             ...(userByCurrency ? {} : { user_net: money(owedToYou - youOwe) }),
           }
         : {}),
-      ...(userByCurrency && !range
+      // Any member's net shown, not only the user's, adds debts in other currencies.
+      ...(!range &&
+      group.debts.some(
+        (debt) =>
+          debt.currency !== data.currency &&
+          (!member || debt.from === member || debt.to === member),
+      )
         ? { net: `converted at today's rates; who owes whom in each currency: view debts` }
         : {}),
       simplified: group.simplified,

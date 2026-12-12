@@ -1385,10 +1385,12 @@ learns of a change from the phone that made it: after its push, the phone's
 notify (`POST /v1/sync/notify`) names its own new log entries (`events`, ids
 of `album_activity` rows by its account, `albumPushEvents.ts`). The website's
 writes are announced by the Worker itself. cloud-sync (`src/albumPush.ts`)
-reads those entries, the members and the bills from the group's database in
-one round trip and believes nothing else the phone says: an entry counts only
-when its writer is the account asking, it is a new bill (still there) or a
-payment, and it is less than two days old; it reaches only accounts in the
+reads those entries, the members, the bills and the payment rows written with
+them from the group's database in one round trip and believes nothing else the
+phone says: an entry counts only when its writer is the account asking, it is a
+new bill (still there) or a payment (not undone: undo deletes the payment's
+rows and leaves its `payment_recorded` entry), and it is less than two days
+old; it reaches only accounts in the
 share (owner and members in D1). Each entry is claimed in D1
 (`album_push_events`) before the send, so a retry or the writer's other phone
 never sends it twice. Entries not in the database yet come back as `retry`,

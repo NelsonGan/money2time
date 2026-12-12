@@ -54,9 +54,25 @@ export function formatMoney(amount: number, currency: string): string {
   return `${CURRENCY_SYMBOLS[currency] ?? currency}${grouped}.${cents}`;
 }
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/**
+ * At most `length` UTF-16 units, ending on a whole character: never half an
+ * emoji, a flag, a skin tone or a joined family.
+ */
+export function cutText(text: string, length: number): string {
+  if (text.length <= length) return text;
+  let end = 0;
+  for (const { index, segment } of graphemes.segment(text)) {
+    if (index + segment.length > length) break;
+    end = index + segment.length;
+  }
+  return text.slice(0, end);
+}
+
 function clip(text: string, max: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  return clean.length > max ? `${cutText(clean, max - 1)}…` : clean;
 }
 
 function valueText(value: PushValue | undefined): string {

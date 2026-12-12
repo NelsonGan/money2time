@@ -140,6 +140,87 @@ describe('get_group', () => {
     expect(members.open).toEqual({ screen: 'album', id: 'group_japan' });
   });
 
+  it("says a member's net mixes currencies even when the user's own debts are all in one", () => {
+    const base = demoAssistantData('malaysia', TODAY).data;
+    const member = (id: string, name: string, self = false) => ({ id, name, self, left: false });
+    const trip = {
+      id: 'g1',
+      name: 'Trip',
+      simplified: false,
+      payments: [],
+      members: [member('me', 'You', true), member('a', 'Aina'), member('b', 'Ben')],
+      bills: [
+        {
+          id: 'x1',
+          date: '2026-11-01',
+          title: 'Hotel',
+          category: 'Stay',
+          amount: 30000,
+          currency: 'JPY',
+          paidBy: 'a',
+          shares: [
+            { memberId: 'a', amount: 15000 },
+            { memberId: 'b', amount: 15000 },
+          ],
+        },
+        {
+          id: 'x2',
+          date: '2026-11-02',
+          title: 'Dinner',
+          category: 'Food',
+          amount: 90,
+          currency: 'MYR',
+          paidBy: 'me',
+          shares: [
+            { memberId: 'me', amount: 30 },
+            { memberId: 'a', amount: 30 },
+            { memberId: 'b', amount: 30 },
+          ],
+        },
+      ],
+      debts: [
+        { from: 'b', to: 'a', amount: 15000, currency: 'JPY' },
+        { from: 'a', to: 'me', amount: 30, currency: 'MYR' },
+        { from: 'b', to: 'me', amount: 30, currency: 'MYR' },
+      ],
+    };
+    const output = runAssistantTool({ ...base, groups: [trip] }, 'get_group', {}, 'r1');
+    if (isToolError(output)) throw new Error(output.error);
+    // Ben's yen debt and Aina's ringgit one make no one figure for either.
+    expect(output.meta.net).toMatch(/view debts/);
+    // The user's own standing is all in ringgit, so it stays one figure.
+    expect(output.meta.user_net).toBe(60);
+    // One member's row: only their own debts decide it.
+    const aina = runAssistantTool(
+      { ...base, groups: [trip] },
+      'get_group',
+      { member: 'Aina' },
+      'r1',
+    );
+    if (isToolError(aina)) throw new Error(aina.error);
+    expect(aina.meta.net).toMatch(/view debts/);
+    const dinerOnly = {
+      ...trip,
+      debts: [
+        { from: 'b', to: 'a', amount: 15000, currency: 'JPY' },
+        { from: 'a', to: 'me', amount: 30, currency: 'MYR' },
+      ],
+    };
+    const you = runAssistantTool(
+      { ...base, groups: [dinerOnly] },
+      'get_group',
+      { member: 'me' },
+      'r1',
+    );
+    if (isToolError(you)) throw new Error(you.error);
+    expect(you.meta.net).toBeUndefined();
+    // A group whose debts are all in ringgit needs no such note.
+    const local = { ...trip, debts: trip.debts.filter((debt) => debt.currency === 'MYR') };
+    const plain = runAssistantTool({ ...base, groups: [local] }, 'get_group', {}, 'r1');
+    if (isToolError(plain)) throw new Error(plain.error);
+    expect(plain.meta.net).toBeUndefined();
+  });
+
   it('keeps a member who left on the bills they were on, marked', () => {
     const members = house();
     expect(members.meta.members).toBe(3);

@@ -5,7 +5,14 @@
 import { devicesFor, dropTokens, isUserId } from './devices';
 import type { Env } from './env';
 import { type ExpoMessage, isGoneToken, sendToExpo } from './expo';
-import { isPushKey, type PushLine, type PushValue, renderBody, renderLine } from './messages';
+import {
+  cutText,
+  isPushKey,
+  type PushLine,
+  type PushValue,
+  renderBody,
+  renderLine,
+} from './messages';
 import { isTopic, type Topic } from './topics';
 
 /** One notification for one account. */
@@ -62,7 +69,7 @@ export function parseRequest(input: unknown): PushRequest | null {
   if (!value || typeof value !== 'object') return null;
   if (!isUserId(value.userId) || !isTopic(value.topic)) return null;
   const title =
-    typeof value.title === 'string' ? value.title.slice(0, MAX_TITLE) : parseLine(value.title);
+    typeof value.title === 'string' ? cutText(value.title, MAX_TITLE) : parseLine(value.title);
   if (title === null || !Array.isArray(value.lines)) return null;
   const lines = value.lines
     .slice(0, MAX_LINES)
