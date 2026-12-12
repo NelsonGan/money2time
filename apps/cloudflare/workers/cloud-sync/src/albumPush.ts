@@ -65,7 +65,7 @@ export interface AlbumEventsRead {
   bills: Map<string, Row>;
   /**
    * The payment rows written with the named payment entries: a payment's rows
-   * and its entry share one write's `created_at`.
+   * and its entry share one write's `created_at` (and currency).
    */
   payments: Row[];
 }
@@ -98,11 +98,13 @@ export async function readAlbumEvents(db: GroupDb, ids: string[]): Promise<Album
       args: ids,
     },
     {
-      sql: `SELECT row_id, data FROM sync_rows WHERE table_name = 'album_settlements'
-              AND json_extract(data, '$.created_at') IN (
-              SELECT json_extract(data, '$.created_at') FROM sync_rows
-              WHERE table_name = 'album_activity' AND row_id IN (${marks})
-                AND json_extract(data, '$.kind') = 'payment_recorded')`,
+      // CROSS JOIN keeps the named entries the outer loop: a notify naming no
+      // payment never reads the group's payment rows.
+      sql: `SELECT DISTINCT p.row_id, p.data FROM sync_rows AS e CROSS JOIN sync_rows AS p
+              WHERE e.table_name = 'album_activity' AND e.row_id IN (${marks})
+                AND json_extract(e.data, '$.kind') = 'payment_recorded'
+                AND p.table_name = 'album_settlements'
+                AND json_extract(p.data, '$.created_at') = json_extract(e.data, '$.created_at')`,
       args: ids,
     },
   ]);
@@ -178,15 +180,19 @@ const isMoney = (value: unknown): value is number =>
 
 /**
  * Whether a payment entry's payment has been undone. Its rows are the ones
- * written with it (same writer and `created_at`); of those, the rows between
+ * written with it (same writer, `created_at` and currency); of those, the rows between
  * the entry's two people, or all of them when the entry joins several pairs
  * into one (simplified debts). Undone when there are such rows and none is
  * still there. With no rows found, the entry is believed as before.
  */
 function paymentUndone(event: Row, data: Row, payments: readonly Row[], actorId: string): boolean {
   const writers = new Set([authorStamp({ userId: actorId }), authorStamp({ userId: actorId, via: 'web' })]);
+  // One write logs one entry per currency: only that currency's rows are this entry's.
   const act = payments.filter(
-    (row) => row.created_at === event.created_at && writers.has(String(row.created_by)),
+    (row) =>
+      row.created_at === event.created_at &&
+      writers.has(String(row.created_by)) &&
+      row.currency === data.currency,
   );
   const pair = act.filter((row) => row.from_member === data.from && row.to_member === data.to);
   const rows = pair.length ? pair : act;

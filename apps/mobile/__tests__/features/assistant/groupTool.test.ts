@@ -190,6 +190,30 @@ describe('get_group', () => {
     expect(output.meta.net).toMatch(/view debts/);
     // The user's own standing is all in ringgit, so it stays one figure.
     expect(output.meta.user_net).toBe(60);
+    // One member's row: only their own debts decide it.
+    const aina = runAssistantTool(
+      { ...base, groups: [trip] },
+      'get_group',
+      { member: 'Aina' },
+      'r1',
+    );
+    if (isToolError(aina)) throw new Error(aina.error);
+    expect(aina.meta.net).toMatch(/view debts/);
+    const dinerOnly = {
+      ...trip,
+      debts: [
+        { from: 'b', to: 'a', amount: 15000, currency: 'JPY' },
+        { from: 'a', to: 'me', amount: 30, currency: 'MYR' },
+      ],
+    };
+    const you = runAssistantTool(
+      { ...base, groups: [dinerOnly] },
+      'get_group',
+      { member: 'me' },
+      'r1',
+    );
+    if (isToolError(you)) throw new Error(you.error);
+    expect(you.meta.net).toBeUndefined();
     // A group whose debts are all in ringgit needs no such note.
     const local = { ...trip, debts: trip.debts.filter((debt) => debt.currency === 'MYR') };
     const plain = runAssistantTool({ ...base, groups: [local] }, 'get_group', {}, 'r1');

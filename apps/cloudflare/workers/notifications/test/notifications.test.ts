@@ -152,6 +152,11 @@ test('a request is checked: unknown strings, accounts and topics are dropped', (
   assert.equal(parsed.title, 'T'.repeat(100));
   const emojiTitle = parseRequest({ userId: BEN, topic: 'groups', title: `${'T'.repeat(99)}🌴`, lines: [billLine] })!;
   assert.equal(emojiTitle.title, 'T'.repeat(99));
+  // A flag (two characters) or a joined family is kept whole or left out.
+  const flag = parseRequest({ userId: BEN, topic: 'groups', title: `${'T'.repeat(98)}🇯🇵`, lines: [billLine] })!;
+  assert.equal(flag.title, 'T'.repeat(98));
+  const family = parseRequest({ userId: BEN, topic: 'groups', title: `${'T'.repeat(95)}👨‍👩‍👧`, lines: [billLine] })!;
+  assert.equal(family.title, 'T'.repeat(95));
   assert.deepEqual(Object.keys(parsed.lines[0].values!), ['actor', 'title', 'money']);
   assert.deepEqual(parsed.data, { url: 'money2time://group/a' });
 });

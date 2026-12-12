@@ -54,11 +54,20 @@ export function formatMoney(amount: number, currency: string): string {
   return `${CURRENCY_SYMBOLS[currency] ?? currency}${grouped}.${cents}`;
 }
 
-/** The first `length` UTF-16 units, one fewer rather than half an emoji (a surrogate pair). */
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+/**
+ * At most `length` UTF-16 units, ending on a whole character: never half an
+ * emoji, a flag, a skin tone or a joined family.
+ */
 export function cutText(text: string, length: number): string {
   if (text.length <= length) return text;
-  const last = text.charCodeAt(length - 1);
-  return text.slice(0, last >= 0xd800 && last <= 0xdbff ? length - 1 : length);
+  let end = 0;
+  for (const { index, segment } of graphemes.segment(text)) {
+    if (index + segment.length > length) break;
+    end = index + segment.length;
+  }
+  return text.slice(0, end);
 }
 
 function clip(text: string, max: number): string {

@@ -301,6 +301,16 @@ test('a payment undone before the phone named it tells nobody', () => {
     [BEN],
   );
   assert.deepEqual(told([settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT, created_by: BEN })]), [BEN]);
+  // One write, two currencies between the same two people: each entry is judged by its own rows.
+  const currencies = [
+    settlement('pay-1', 'm-ann', 'm-ben', { currency: 'JPY', amount: 1000, deleted_at: AT }),
+    settlement('pay-2', 'm-ann', 'm-ben'),
+  ];
+  assert.deepEqual(told(currencies), [BEN]);
+  const yen = paymentEntry('m-ann', 'm-ben', {
+    data_json: JSON.stringify({ from: 'm-ann', to: 'm-ben', currency: 'JPY', amount: 1000, bills: [] }),
+  });
+  assert.deepEqual(planAlbumPushes(['act-0002'], read([yen], [], MEMBERS, currencies), ctx).notices, []);
   // One write, two payments: only the undone one is quiet.
   const two = [
     settlement('pay-1', 'm-ann', 'm-ben', { deleted_at: AT }),
@@ -426,6 +436,9 @@ test('the read finds the payment rows written with a payment entry, so an undone
     ['pay-1'],
   );
   assert.deepEqual(planAlbumPushes(['act-0002'], found, ctx).notices, []);
+  // Naming only a bill entry reads no payment rows.
+  put('album_activity', entry('act-0001'));
+  assert.deepEqual((await readAlbumEvents(group, ['act-0001'])).payments, []);
 });
 
 /** D1's prepare/bind/all over node:sqlite. */
