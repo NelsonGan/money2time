@@ -10,7 +10,7 @@
  */
 
 import { friendShare, isFriendPaidBill } from '~/features/transactions/lib/splitPayer';
-import type { TransactionSplit } from '~/types';
+import type { AlbumExpense, TransactionSplit } from '~/types';
 
 import { type AlbumGroupPerson, personNameKey } from './albumPeople';
 
@@ -77,14 +77,47 @@ export function memberShare(entry: ShareEntry, member: BreakdownMember): number 
 }
 
 /**
+ * A shared album's bill as its Breakdown reads it: every member's share as
+ * the group keeps it, so the Breakdown is the same on every phone, whoever
+ * looks and whether or not they are on the bill.
+ */
+export function groupBillShareEntry(
+  bill: Pick<AlbumExpense, 'amount' | 'shares'>,
+  selfId: string | null,
+  nameOf: (memberId: string) => string,
+): ShareEntry {
+  return {
+    amount: bill.amount,
+    splits: bill.shares.map((share) => ({
+      isSelf: share.memberId === selfId,
+      amount: share.amount,
+      shareAmount: null,
+      personName: nameOf(share.memberId),
+      albumMemberId: share.memberId,
+      partOfSplitId: null,
+      isPayer: false,
+    })),
+  };
+}
+
+/**
  * Keep the entry's exchange or hourly rate when showing a share. Everyone
  * gets the full display value. A missing share contributes no category row.
+ * With the group's `bill` (`groupBillShareEntry`, in the entry's currency),
+ * the shares are the bill's, at the entry's rate: the user's entry for a bill
+ * a friend paid holds only their own share, but the bill counts in full.
  */
 export function albumEntryValue(
   entry: ShareEntry,
   displayValue: number,
   member: BreakdownMember | null,
+  bill?: ShareEntry | null,
 ): number | null {
+  if (bill) {
+    if (!(entry.amount > 0)) return null;
+    const whole = member ? memberShare(bill, member) : bill.amount;
+    return whole > 0 ? (displayValue * whole) / entry.amount : null;
+  }
   if (!member) return displayValue;
   const share = memberShare(entry, member);
   return share > 0 && entry.amount > 0 ? (displayValue * share) / entry.amount : null;

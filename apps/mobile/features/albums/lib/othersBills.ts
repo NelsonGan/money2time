@@ -8,7 +8,13 @@
  * goes under its title as on every other bill.
  */
 
-import { type AlbumExpense, NO_TRANSACTION_LOCATION, type TransactionWithRelations } from '~/types';
+import {
+  type AlbumExpense,
+  NO_TRANSACTION_LOCATION,
+  type RateTable,
+  type TransactionWithRelations,
+} from '~/types';
+import { convert } from '~/utils/currency';
 
 import { type AlbumCategoryDef, albumCategoryIn, albumCategoryLook } from './albumCategories';
 import { albumCategoryIcon, albumCategoryLabel } from './albumCategoryName';
@@ -81,4 +87,35 @@ export function othersBillRows(
     });
   }
   return rows;
+}
+
+/**
+ * The rows with their bill's whole amount, converted into the main currency
+ * at the album's rates, for the Breakdown: it counts every bill, the ones the
+ * user is not on too, so it reads the same on every phone. The list keeps
+ * the rows at 0. A bill in a currency with no rate yet is left out rather
+ * than counted unconverted.
+ */
+export function withBillAmounts(
+  rows: readonly TransactionWithRelations[],
+  bills: readonly AlbumExpense[],
+  reportingCurrency: string,
+  table: RateTable,
+): TransactionWithRelations[] {
+  const byId = new Map(bills.map((bill) => [bill.id, bill]));
+  return rows.flatMap((row) => {
+    const bill = byId.get(row.id);
+    if (!bill) return [];
+    const reporting = convert(bill.amount, bill.currency, reportingCurrency, table);
+    if (reporting.rateUsed === null) return [];
+    return [
+      {
+        ...row,
+        amount: bill.amount,
+        reportingCurrency,
+        reportingAmount: reporting.value,
+        fxRate: reporting.rateUsed,
+      },
+    ];
+  });
 }

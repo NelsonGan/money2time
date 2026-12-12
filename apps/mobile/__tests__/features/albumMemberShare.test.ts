@@ -2,6 +2,7 @@ import type { AlbumGroupPerson } from '~/features/albums/lib/albumPeople';
 import {
   albumEntryValue,
   breakdownMemberOptions,
+  groupBillShareEntry,
   memberShare,
 } from '~/features/albums/lib/memberShare';
 import type { TransactionSplit } from '~/types';
@@ -50,6 +51,56 @@ describe('albumEntryValue', () => {
       albumEntryValue({ amount: 90, splits: [makeSplit({ amount: 90 })] }, 90, self),
     ).toBeNull();
     expect(albumEntryValue({ amount: 45 }, 90, self)).toBe(90);
+  });
+});
+
+describe('albumEntryValue with the group’s bill', () => {
+  // Dan paid RM90, split three ways; the user's own entry holds only their RM30.
+  const bill = groupBillShareEntry(
+    {
+      amount: 90,
+      shares: [
+        { memberId: 'm-me', amount: 30 },
+        { memberId: 'm-dan', amount: 30 },
+        { memberId: 'm-aisha', amount: 30 },
+      ],
+    },
+    'm-me',
+    (id) => ({ 'm-me': 'Me', 'm-dan': 'Dan', 'm-aisha': 'Aisha' })[id] ?? '',
+  );
+  const entry = { amount: 30 };
+
+  it('counts the whole bill for Everyone, at the entry’s rate', () => {
+    expect(albumEntryValue(entry, 300, null, bill)).toBe(900);
+  });
+
+  it('counts each member by their share of the bill, whoever looks', () => {
+    expect(albumEntryValue(entry, 300, self, bill)).toBe(300);
+    expect(albumEntryValue(entry, 300, { kind: 'person', id: 'm-dan', name: 'Dan' }, bill)).toBe(
+      300,
+    );
+    // A member who left is found by name.
+    expect(albumEntryValue(entry, 300, { kind: 'person', id: null, name: 'aisha' }, bill)).toBe(
+      300,
+    );
+  });
+
+  it('counts a bill the user is not on for the people on it, not for the user', () => {
+    const theirs = groupBillShareEntry(
+      {
+        amount: 60,
+        shares: [
+          { memberId: 'm-dan', amount: 20 },
+          { memberId: 'm-aisha', amount: 40 },
+        ],
+      },
+      'm-me',
+      (id) => id,
+    );
+    const row = { amount: 60 };
+    expect(albumEntryValue(row, 60, null, theirs)).toBe(60);
+    expect(albumEntryValue(row, 60, self, theirs)).toBeNull();
+    expect(albumEntryValue(row, 60, { kind: 'person', id: 'm-aisha', name: 'A' }, theirs)).toBe(40);
   });
 });
 

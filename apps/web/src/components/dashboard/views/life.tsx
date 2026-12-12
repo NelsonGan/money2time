@@ -7,10 +7,10 @@ import { useMemo, useState } from "react";
 
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Tx } from "@/lib/backup/model";
-import { breakdownKey, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { breakdownKey, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
-import { othersBillTxs } from "@/lib/backup/others-bills";
+import { countedOthersBillTxs, othersBillTxs } from "@/lib/backup/others-bills";
 import { compareNewestFirst } from "@/lib/backup/order";
 import { balancesByAlbum, sharedAlbumIds, type PayerSplit } from "@/lib/backup/split-payer";
 
@@ -232,26 +232,56 @@ export function TripsView() {
   const selected = trips.find((x) => x.trip.id === selectedId) ?? null;
   // In the app's order, a drag's place included (`compareNewestFirst`).
   const selectedTxs = useMemo(() => (selected ? [...selected.txs].sort(compareNewestFirst) : []), [selected]);
+  // A shared album's group, once the user is on its list (an older app sends none).
+  const group = useMemo(() => {
+    const found = selected ? albumGroupOf(model.raw, selected.trip.id) : null;
+    return found?.selfId ? found : null;
+  }, [model.raw, selected]);
   // A shared album lists every bill, also the ones the user is not on (read-only), as in the app.
   const listedTxs = useMemo(() => {
-    const group = selected ? albumGroupOf(model.raw, selected.trip.id) : null;
     const others = group ? othersBillTxs(group, new Set(selectedTxs.map((tx) => tx.id))) : [];
     return others.length ? [...selectedTxs, ...others].sort(compareNewestFirst) : selectedTxs;
-  }, [model.raw, selected, selectedTxs]);
+  }, [group, selectedTxs]);
   // With a split bill in the trip, its breakdown can show one person's share,
-  // as the app's album Breakdown does.
-  const people = useMemo(() => (selected ? tripPeople(splitsByTx, selected.trip.txIds) : []), [selected, splitsByTx]);
+  // as the app's album Breakdown does: a shared album's members, else the
+  // names on its split bills.
+  const people = useMemo(() => {
+    if (!selected) return [];
+    if (!group) return tripPeople(splitsByTx, selected.trip.txIds);
+    const onBills = new Set([...group.bills.values()].filter((bill) => !bill.deleted).flatMap((bill) => bill.shares.map((share) => share.memberId)));
+    return group.members.filter((member) => !member.isSelf && (member.current || onBills.has(member.id))).map((member) => ({ key: `member:${member.id}`, name: member.name }));
+  }, [group, selected, splitsByTx]);
   const [choice, setChoice] = useState<string>();
   const memberKey = breakdownKey(choice, selected?.own ? "self" : null);
+  // A shared album counts every bill by the group's shares, the ones the
+  // user is not on too, so it reads the same on every phone, as the app's.
+  const groupMemberId = group ? (memberKey === "self" ? group.selfId : (people.find((p) => p.key === memberKey)?.key.slice("member:".length) ?? null)) : null;
+  const groupTxs = useMemo(() => {
+    if (!selected || !group?.selfId) return null;
+    const trip = selected.trip;
+    // The album's own rates (1 main = rate), else the app's.
+    const toMain = (amount: number, currency: string) => {
+      const rate = trip.fxRates?.base === model.currency ? trip.fxRates.rates[currency] : undefined;
+      return rate && rate > 0 ? amount / rate : model.toBase(amount, currency);
+    };
+    const hoursFor = (amount: number, month: string) => {
+      const rate = model.rateForMonth(month);
+      return rate > 0 ? amount / rate : 0;
+    };
+    const others = countedOthersBillTxs(group, new Set(selected.txs.map((tx) => tx.id)), toMain, hoursFor);
+    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId);
+  }, [group, groupMemberId, model, selected, splitsByTx]);
   // Each entry at the member's share of it, by its own rate; null for everyone.
   const memberTxs = useMemo(() => {
+    if (group) return null;
     const person = people.find((p) => p.key === memberKey);
     const member: TripMember | null = memberKey === "self" ? { kind: "self" } : person ? { kind: "person", key: personKey(person.name) } : null;
     if (!selected || !member || people.length === 0) return null;
     if (member.kind === "self" && selected.own) return selected.own;
     return memberTransactions(selected.txs, splitsByTx, member);
-  }, [selected, memberKey, people, splitsByTx]);
-  const breakdownTxs = memberTxs ?? selected?.txs ?? [];
+  }, [group, selected, memberKey, people, splitsByTx]);
+  const showsEveryone = group ? groupMemberId === null : memberTxs === null;
+  const breakdownTxs = groupTxs ?? memberTxs ?? selected?.txs ?? [];
   const breakdownSpend = sumAmt(breakdownTxs.filter((tx) => tx.spending));
   const total = trips.reduce((s, x) => addAmt(s, x.spend), ZERO);
 
@@ -338,7 +368,7 @@ export function TripsView() {
             {people.length > 0 ? (
               <div className="mb-3 flex flex-wrap gap-2">
                 {[{ key: "", name: t("everyone") }, { key: "self", name: t("me") }, ...people].map((chip) => {
-                  const active = chip.key === "" ? memberTxs === null : chip.key === memberKey;
+                  const active = chip.key === "" ? showsEveryone : chip.key === memberKey;
                   return (
                     <button
                       key={chip.key}

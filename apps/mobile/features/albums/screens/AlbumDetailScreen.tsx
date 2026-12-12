@@ -90,7 +90,7 @@ import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
-import { type AlbumBillPreview, AlbumBillPreviewSheet } from '../components/AlbumBillPreviewSheet';
+import { AlbumBillPreviewSheet } from '../components/AlbumBillPreviewSheet';
 import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
 import {
   type BreakdownMemberChoice,
@@ -101,14 +101,12 @@ import { useAlbumCategories } from '../hooks/useAlbumCategories';
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { useDeleteAlbum } from '../hooks/useDeleteAlbum';
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
+import { useAlbumBillPreview, useSharedAlbumBills } from '../hooks/useSharedAlbumBills';
 import {
-  albumBillSides,
   AlbumBillSidesContext,
   type AlbumBillView,
   AlbumBillViewContext,
-  billToMain,
   isBillPaymentEntry,
-  openByBill,
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
@@ -121,13 +119,10 @@ import {
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
 import { undonePaymentRows } from '../lib/groupRows';
-import { albumEntryValue, breakdownMemberOptions, memberShare } from '../lib/memberShare';
-import { othersBillRows } from '../lib/othersBills';
+import { albumEntryValue, breakdownMemberOptions } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
-  listGroupExpenses,
-  listGroupSettlements,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
 import { formatAlbumDateRange } from '../utils';
@@ -235,32 +230,26 @@ export function AlbumDetailScreen({
   );
   // A shared album's activity log sits under its Balances.
   const showActivity = group.share !== null;
-  // A shared album's bills, for its Transactions tab's rows: who paid each
-  // and what it is to the user.
-  const sharedBills = useSyncExternalStore(subscribeAlbumGroups, () =>
-    listGroupExpenses(group.share ? group.share.ledgerId : null),
+  // A shared album's entries are filed under its own categories.
+  const groupCategories = useAlbumCategories(group.share ? albumId : null);
+  const albumEntryIds = useMemo(
+    () => new Set(albumTransactions.map((t) => t.id)),
+    [albumTransactions],
   );
-  // What is still owed on each bill, payments made on it set off.
-  const sharedSettlements = useSyncExternalStore(subscribeAlbumGroups, () =>
-    listGroupSettlements(group.share ? group.share.ledgerId : null),
-  );
-  // Only once the user is on its list: before that every bill would read "Not
-  // involved". Names come from every member row, so a bill keeps the name of
-  // someone who left.
-  const billSides = useMemo(
-    () =>
-      group.share && group.self
-        ? albumBillSides(
-            sharedBills,
-            albumGroupsRepository.listAllMembers(group.share.ledgerId),
-            group.self.id,
-            openByBill(openShares(sharedBills, sharedSettlements), sharedBills, group.self.id),
-          )
-        : null,
-    // The members and the language: the rows are written out in it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [group.share, group.members, group.self, sharedBills, sharedSettlements, I18n.locale],
-  );
+  // A shared album's bills, for its Transactions tab's rows (who paid each
+  // and what it is to the user) and its Breakdown.
+  const albumBills = useSharedAlbumBills(album, group, albumEntryIds, groupCategories);
+  const {
+    bills: sharedBills,
+    settlements: sharedSettlements,
+    billSides,
+    othersBills,
+    othersBillById,
+    billShares,
+    othersBillsCounted,
+    ownShareOf,
+    subtotalNet,
+  } = albumBills;
   // What the bill rows and day totals show, from the toggle beside the tabs.
   const [billView, setBillView] = useState<AlbumBillView>('owed');
   const [tab, setTab] = useState<DetailTab>('transactions');
@@ -480,20 +469,32 @@ export function AlbumDetailScreen({
   );
 
   // The entries the Breakdown counts: expenses, as spending (those with no
-  // category on a row of their own), as the album's line in Insights.
-  const breakdownCandidates = useMemo(
-    () =>
-      albumTransactions.filter(
-        (t) =>
-          countsAsExpenseRow(t) && countsTowardSpending(t, settings.reimbursementsCountAsExpense),
-      ),
-    [albumTransactions, settings.reimbursementsCountAsExpense],
-  );
+  // category on a row of their own), as the album's line in Insights. A
+  // shared album instead counts every bill by the group's shares, the ones
+  // the user is not on too, so it reads the same on every phone (Insights
+  // keeps the user's own entries); what a payment on a bill moved is already
+  // in its shares. A group bill counts whatever the user's own reimbursement
+  // setting says of their entry: the other phones count it too.
+  const breakdownCandidates = useMemo(() => {
+    const own = albumTransactions.filter(
+      (t) =>
+        countsAsExpenseRow(t) &&
+        (billShares?.has(t.id) || countsTowardSpending(t, settings.reimbursementsCountAsExpense)) &&
+        !(billShares && isBillPaymentEntry(t.id)),
+    );
+    return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
+  }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
   // With a split bill in the album, the Breakdown can show one person's share.
   const memberOptions = useMemo(
     () =>
-      group.available ? breakdownMemberOptions(group.people, breakdownCandidates, me.name) : [],
-    [breakdownCandidates, group.available, group.people, me.name],
+      group.available
+        ? breakdownMemberOptions(
+            group.people,
+            billShares ? [...billShares.values()] : breakdownCandidates,
+            me.name,
+          )
+        : [],
+    [billShares, breakdownCandidates, group.available, group.people, me.name],
   );
   const breakdownMember =
     memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null;
@@ -540,29 +541,13 @@ export function AlbumDetailScreen({
   // counts by their share of it.
   // A shared album, or one the user is no longer in, by its own categories.
   const byAlbumCategory = group.share !== null || !!album?.shareEndedAt;
-  // A shared album's entries are filed under its own categories.
-  const groupCategories = useAlbumCategories(group.share ? albumId : null);
   const albumCategoryOptions = useMemo(
     () => (group.share ? albumCategoryPickerList(groupCategories) : undefined),
     [group.share, groupCategories],
   );
   // The Transactions tab lists every bill of a shared album, also the ones
   // the user is not on (read-only, "Not involved"), so the whole trip shows.
-  // Only the list takes them: the Breakdown, the selection and the totals
-  // stay the user's own entries.
-  const othersBills = useMemo(
-    () =>
-      group.share && group.self
-        ? othersBillRows(
-            sharedBills,
-            new Set(albumTransactions.map((t) => t.id)),
-            group.self.id,
-            group.share.ledgerId,
-            groupCategories,
-          )
-        : [],
-    [albumTransactions, group.self, group.share, groupCategories, sharedBills],
-  );
+  // The selection and the day totals stay the user's own entries.
   // Payments recorded between members (Record a payment) have no entry of
   // anyone's: each is a row of its own, opened to change or delete it.
   const recordings = useMemo(() => groupRecordings(sharedSettlements), [sharedSettlements]);
@@ -630,47 +615,12 @@ export function AlbumDetailScreen({
     if (editingPayment) codes.add(editingPayment.currency);
     return [...codes].sort();
   }, [editingPayment, sharedBills]);
-  const othersBillById = useMemo(
-    () => new Map(othersBills.map((row) => [row.id, row])),
-    [othersBills],
-  );
   // Tapping one opens a read-only preview of who paid it and how it was
-  // split: it has no entry of the user's to open. The preview reads the bill
-  // as it is now, so a sync that changes it shows at once.
-  const [billPreviewId, setBillPreviewId] = useState<string | null>(null);
-  const [showBillPreview, setShowBillPreview] = useState(false);
-  const liveBillPreview = useMemo<AlbumBillPreview | null>(() => {
-    if (!billPreviewId || !group.share) return null;
-    const bill = sharedBills.find((item) => item.id === billPreviewId);
-    const row = othersBillById.get(billPreviewId);
-    // Gone, or the user is on it now (it has an entry of theirs).
-    if (!bill || !row) return null;
-    const names = new Map(
-      albumGroupsRepository
-        .listAllMembers(group.share.ledgerId)
-        .map((member) => [member.id, member.name.trim()]),
-    );
-    return {
-      bill,
-      title: bill.note?.trim() || row.categoryName || '',
-      categoryIcon: row.categoryIcon ?? null,
-      names,
-      selfId: group.self?.id ?? null,
-    };
-  }, [billPreviewId, group.self, group.share, othersBillById, sharedBills]);
-  // The last preview stays drawn while the sheet slides closed.
-  const lastBillPreview = useRef<AlbumBillPreview | null>(null);
-  if (liveBillPreview) lastBillPreview.current = liveBillPreview;
-  const billPreview = liveBillPreview ?? lastBillPreview.current;
-  // A bill deleted, or one the user was added to, closes its preview.
-  useEffect(() => {
-    if (showBillPreview && !liveBillPreview) setShowBillPreview(false);
-  }, [liveBillPreview, showBillPreview]);
-  const showOthersBill = useCallback((billId: string) => {
-    setBillPreviewId(billId);
-    setShowBillPreview(true);
-  }, []);
-  const closeBillPreview = useCallback(() => setShowBillPreview(false), []);
+  // split: it has no entry of the user's to open.
+  const { billPreview, showBillPreview, showOthersBill, closeBillPreview } = useAlbumBillPreview(
+    group,
+    albumBills,
+  );
   const categoryById = useMemo(
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
@@ -678,7 +628,7 @@ export function AlbumDetailScreen({
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => albumEntryValue(t, displayValue(t), breakdownMember),
+        valueOf: (t) => albumEntryValue(t, displayValue(t), breakdownMember, billShares?.get(t.id)),
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,
@@ -686,6 +636,7 @@ export function AlbumDetailScreen({
         albumCategories: group.share ? groupCategories : undefined,
       }),
     [
+      billShares,
       breakdownCandidates,
       breakdownMember,
       categories,
@@ -1007,40 +958,6 @@ export function AlbumDetailScreen({
   useEffect(() => {
     pagerRef.current?.scrollTo({ x: activeIndexRef.current * pageWidth, animated: false });
   }, [pageWidth, tabs.length]);
-
-  // In a shared album's "Your share" view each day adds up the user's share
-  // of its bills (what they spent that day), from the group's bill; a payment
-  // on a bill is already in its share, and an entry that is no group bill
-  // counts by its own splits.
-  const ownShareOf = useCallback(
-    (t: TransactionWithRelations) => {
-      if (isBillPaymentEntry(t.id)) return 0;
-      if (t.amount === 0) return 1;
-      const side = billSides?.(t.id);
-      if (side) return side.share === null ? 0 : side.share / t.amount;
-      return memberShare(t, { kind: 'self' }) / t.amount;
-    },
-    [billSides],
-  );
-  // The default view: each day nets what is still owed on its bills, in the
-  // main currency by each entry's rate as its row shows it.
-  const subtotalNet = useMemo(
-    () =>
-      billSides
-        ? {
-            of: (t: TransactionWithRelations) => {
-              if (isBillPaymentEntry(t.id)) return 0;
-              const open = billSides(t.id)?.open;
-              return open ? open * billToMain(t).rate : 0;
-            },
-            positiveLabel: I18n.t('albums.bill.lent_line'),
-            negativeLabel: I18n.t('albums.bill.owe_line'),
-          }
-        : undefined,
-    // The labels follow the language.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [billSides, I18n.locale],
-  );
 
   if (!album) {
     return <View className="flex-1 bg-background" />;

@@ -64,3 +64,24 @@ export function othersBillTxs(group: AlbumGroup, entryIds: ReadonlySet<string>):
   }
   return rows.sort((a, b) => b.date.getTime() - a.date.getTime());
 }
+
+/**
+ * The same rows at their bill's whole amount, in the main currency and work
+ * hours, for a breakdown that counts every bill (`groupBreakdownTransactions`),
+ * as the app's Breakdown does. `toMain` converts by the album's own rates,
+ * else the app's; a bill in a currency with no rate is left out rather than
+ * counted unconverted.
+ */
+export function countedOthersBillTxs(
+  group: AlbumGroup,
+  entryIds: ReadonlySet<string>,
+  toMain: (amount: number, currency: string) => number | null,
+  hoursFor: (amount: number, month: string) => number,
+): Tx[] {
+  return othersBillTxs(group, entryIds).flatMap((tx) => {
+    const bill = group.bills.get(tx.id);
+    const amount = bill ? toMain(bill.amount, bill.currency) : null;
+    if (!bill || amount === null) return [];
+    return [{ ...tx, amount, hours: hoursFor(amount, tx.month), originalAmount: bill.amount, spending: true }];
+  });
+}
