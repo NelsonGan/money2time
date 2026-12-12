@@ -40,6 +40,7 @@ const fil = {
     view: 'Tingnan',
     review: 'Suriin',
     activity: 'Aktibidad',
+    activity_empty: 'Wala ka nang hinihintay',
     reorder: 'Ayusin',
     continue: 'Ituloy',
     setup: 'I-set up',

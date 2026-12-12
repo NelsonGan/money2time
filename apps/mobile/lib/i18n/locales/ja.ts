@@ -40,6 +40,7 @@ const ja = {
     view: '表示',
     review: '確認',
     activity: 'アクティビティ',
+    activity_empty: '新しいお知らせはありません',
     reorder: '並び替え',
     continue: '続ける',
     setup: '設定',

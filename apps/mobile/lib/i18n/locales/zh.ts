@@ -38,6 +38,7 @@ const zh = {
     view: '查看',
     review: '审核',
     activity: '动态',
+    activity_empty: '暂时没有新通知',
     reorder: '排序',
     continue: '继续',
     setup: '设置',

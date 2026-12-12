@@ -40,6 +40,7 @@ const da = {
     view: 'Vis',
     review: 'Gennemgå',
     activity: 'Aktivitet',
+    activity_empty: 'Du er helt opdateret',
     reorder: 'Omarranger',
     continue: 'Fortsæt',
     setup: 'Opsæt',

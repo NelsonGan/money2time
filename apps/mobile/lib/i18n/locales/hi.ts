@@ -39,6 +39,7 @@ const hi = {
     view: 'देखें',
     review: 'समीक्षा करें',
     activity: 'गतिविधि',
+    activity_empty: 'सब कुछ देख लिया',
     reorder: 'क्रम बदलें',
     continue: 'जारी रखें',
     setup: 'सेट अप करें',

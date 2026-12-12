@@ -40,6 +40,7 @@ const ru = {
     view: 'Открыть',
     review: 'Проверить',
     activity: 'Активность',
+    activity_empty: 'Всё просмотрено',
     reorder: 'Сортировка',
     continue: 'Продолжить',
     setup: 'Настроить',

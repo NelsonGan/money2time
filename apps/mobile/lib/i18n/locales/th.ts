@@ -38,6 +38,7 @@ const th = {
     view: 'ดู',
     review: 'ตรวจสอบ',
     activity: 'กิจกรรม',
+    activity_empty: 'ดูครบทุกอย่างแล้ว',
     reorder: 'จัดเรียง',
     continue: 'ต่อไป',
     setup: 'ตั้งค่า',

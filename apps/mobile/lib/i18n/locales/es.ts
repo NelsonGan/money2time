@@ -41,6 +41,7 @@ const es = {
     view: 'Ver',
     review: 'Revisar',
     activity: 'Actividad',
+    activity_empty: 'Estás al día',
     reorder: 'Reordenar',
     continue: 'Continuar',
     setup: 'Configurar',

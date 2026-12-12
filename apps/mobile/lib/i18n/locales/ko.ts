@@ -39,6 +39,7 @@ const ko = {
     view: '보기',
     review: '검토',
     activity: '활동',
+    activity_empty: '모두 확인했어요',
     reorder: '순서 변경',
     continue: '계속',
     setup: '설정',

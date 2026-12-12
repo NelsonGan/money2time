@@ -41,6 +41,7 @@ const it = {
     view: 'Vedi',
     review: 'Rivedi',
     activity: 'Attività',
+    activity_empty: 'Sei in pari',
     reorder: 'Riordina',
     continue: 'Continua',
     setup: 'Configura',

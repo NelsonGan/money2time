@@ -39,6 +39,7 @@ const ms = {
     view: 'Lihat',
     review: 'Semak',
     activity: 'Aktiviti',
+    activity_empty: 'Semua sudah dikemas kini',
     reorder: 'Susun Semula',
     continue: 'Teruskan',
     setup: 'Sediakan',

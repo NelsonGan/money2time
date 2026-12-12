@@ -40,6 +40,7 @@ const nb = {
     view: 'Vis',
     review: 'Gjennomgå',
     activity: 'Aktivitet',
+    activity_empty: 'Du er helt oppdatert',
     reorder: 'Sorter',
     continue: 'Fortsett',
     setup: 'Konfigurer',

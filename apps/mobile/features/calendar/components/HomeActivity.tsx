@@ -5,26 +5,20 @@ import Animated, {
   cancelAnimation,
   Easing,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
   withSpring,
   withTiming,
   ZoomIn,
-  ZoomOut,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
-import {
-  ADD_FAB_RIGHT_MARGIN,
-  ADD_FAB_SIZE,
-  FLOATING_ROW_HEIGHT,
-  getAboveFabRowInset,
-} from '~/components/navigation/AddFab';
 import { Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
-import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
+import { ClayIcon } from '~/components/ui/ClayIcon';
 import { springPresets } from '~/constants/motion';
 import { type ScanJob, useReceiptScans } from '~/context/ReceiptScanContext';
 import {
@@ -33,44 +27,33 @@ import {
 } from '~/features/autoLog/components/NotificationReviewBanner';
 import { ScanStatusBanner } from '~/features/transactions/components/ScanStatusBanner';
 import { groupScanJobs } from '~/features/transactions/lib/receiptScanBatch';
-import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 
-// The same size as the + disc under it (the floating row's height), so the two read as a pair.
-const BUBBLE_SIZE = FLOATING_ROW_HEIGHT;
-/**
- * Extra room a list needs at its end while the circle shows, so the circle
- * covers no more of the last rows than the + under it already does.
- */
-export const ACTIVITY_CIRCLE_CLEARANCE = BUBBLE_SIZE + 10;
-const RING_STROKE = 3;
-const RING_RADIUS = (BUBBLE_SIZE - RING_STROKE) / 2;
+// The same size as the other round buttons in Home's header (search, filter).
+const BELL_SIZE = 40;
+const RING_STROKE = 2.5;
+// The ring sits just outside the button's edge.
+const RING_SIZE = BELL_SIZE + 6;
+const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 /** A finished scan, the user has something to look at (or act on). */
 const isSettled = (job: ScanJob) => job.status !== 'scanning';
 
 /**
- * Home's activity circle: one small floating button above the + that stands
- * for everything happening in the background, receipt and screenshot scans
- * and payment alerts waiting for review. While something runs, a ring spins
- * around it; when it finishes the circle pops and a badge counts what is
- * ready. Tapping it opens the Activity sheet with each scan's progress or
- * result and the review reminder. Closing the sheet clears the results that
- * were seen there (logged scans and failures); scans still running, split
- * scans waiting to be opened and notifications to review stay. Renders
- * nothing when there is no activity.
+ * Home's notification bell, at the end of the header's round buttons. It
+ * stands for everything happening in the background: receipt and screenshot
+ * scans and payment alerts waiting for review. While something runs, a ring
+ * spins around it; a red badge counts what is ready, and the bell rings each
+ * time that count goes up. Tapping it opens the Activity sheet with each
+ * scan's progress or result and the review reminder (or "all caught up" when
+ * there is nothing). Closing the sheet clears the results that were seen
+ * there (logged scans and failures); scans still running, split scans waiting
+ * to be opened and notifications to review stay.
  */
-export function HomeActivity({
-  shown,
-  onVisibleChange,
-}: {
-  shown: boolean;
-  /** Whether the circle is on screen, so the list can make room for it. */
-  onVisibleChange?: (visible: boolean) => void;
-}) {
+export function HomeActivity() {
   const { jobs, dismissJob } = useReceiptScans();
   const review = useNotificationReviewState();
   const [open, setOpen] = useState(false);
@@ -78,20 +61,28 @@ export function HomeActivity({
   const entries = groupScanJobs(jobs);
   const scanning = jobs.some((job) => job.status === 'scanning');
   const running = scanning || review.reviewing > 0;
-  const settledRows =
-    entries.filter((entry) =>
-      entry.kind === 'batch' ? entry.jobs.every(isSettled) : isSettled(entry.job),
-    ).length + (review.visible && review.reviewing === 0 ? 1 : 0);
+  const settledScans = entries.filter((entry) =>
+    entry.kind === 'batch' ? entry.jobs.every(isSettled) : isSettled(entry.job),
+  ).length;
+  // Each payment alert waiting counts; AI's results with nothing left for the
+  // user count as one, like their row in the sheet.
+  const reviewCount =
+    review.reviewing > 0
+      ? 0
+      : review.pendingCount > 0
+        ? review.pendingCount
+        : review.visible
+          ? 1
+          : 0;
+  const count = settledScans + reviewCount;
   const hasActivity = jobs.length > 0 || review.visible;
 
-  const circleVisible = shown && hasActivity;
+  // The last row was opened or cleared while the sheet was up: close it too.
+  // An empty sheet the user opened themselves stays until they close it.
+  const hadActivity = useRef(hasActivity);
   useEffect(() => {
-    onVisibleChange?.(circleVisible);
-  }, [circleVisible, onVisibleChange]);
-
-  // Nothing left (the last row was opened or cleared): close the sheet too.
-  useEffect(() => {
-    if (open && !hasActivity) setOpen(false);
+    if (open && hadActivity.current && !hasActivity) setOpen(false);
+    hadActivity.current = hasActivity;
   }, [hasActivity, open]);
 
   // Another screen opened over Home while the sheet was up (a scan hitting the
@@ -123,81 +114,85 @@ export function HomeActivity({
   // page's "Sorted for you" card, which marks them seen when the user leaves.
   const closeForRow = () => setOpen(false);
 
-  const icon: ClayIconName = scanning
-    ? 'money-time/receipt'
-    : review.reviewing > 0
-      ? 'settings/notifications'
-      : jobs.some((job) => job.status === 'created')
-        ? 'status/success'
-        : jobs.length > 0
-          ? 'money-time/receipt'
-          : 'settings/notifications';
-
   return (
     <>
-      {circleVisible ? (
-        <ActivityBubble
-          icon={icon}
-          running={running}
-          count={settledRows}
-          onPress={() => {
-            void triggerHaptic('selection');
-            setOpen(true);
-          }}
-        />
-      ) : null}
-      <ActivitySheet visible={open} onClose={close} onLeaveForRow={closeForRow} review={review} />
+      <ActivityBell
+        running={running}
+        count={count}
+        onPress={() => {
+          void triggerHaptic('selection');
+          setOpen(true);
+        }}
+      />
+      <ActivitySheet
+        visible={open}
+        empty={!hasActivity}
+        onClose={close}
+        onLeaveForRow={closeForRow}
+        review={review}
+      />
     </>
   );
 }
 
-function ActivityBubble({
-  icon,
+function ActivityBell({
   running,
   count,
   onPress,
 }: {
-  icon: ClayIconName;
   running: boolean;
   count: number;
   onPress: () => void;
 }) {
   const colors = useThemeColors();
-  const { bottom: safeBottom } = useSafeAreaInsets();
-  const { isTablet, navPlacement } = useDeviceLayout();
+  const reduceMotion = useReducedMotion();
 
   // The ring: an arc that spins while something runs, then closes into a full
-  // circle and fades once it is done, while the bubble pops.
+  // circle and fades once it is done.
   const spin = useSharedValue(0);
   const ringOpacity = useSharedValue(running ? 1 : 0);
-  const pop = useSharedValue(1);
   const wasRunning = useRef(running);
   useEffect(() => {
     if (running) {
       ringOpacity.value = withTiming(1, { duration: 160 });
       spin.value = 0;
-      spin.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.linear }), -1);
+      if (!reduceMotion) {
+        spin.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.linear }), -1);
+      }
     } else {
       cancelAnimation(spin);
-      if (wasRunning.current) {
-        ringOpacity.value = withSequence(
-          withTiming(1, { duration: 280 }),
-          withTiming(0, { duration: 420 }),
-        );
-        pop.value = withSequence(
-          withTiming(1.14, { duration: 140 }),
-          withSpring(1, springPresets.wobble),
-        );
-      }
+      ringOpacity.value = wasRunning.current
+        ? withSequence(withTiming(1, { duration: 280 }), withTiming(0, { duration: 420 }))
+        : 0;
     }
     wasRunning.current = running;
-  }, [pop, ringOpacity, running, spin]);
+  }, [reduceMotion, ringOpacity, running, spin]);
+
+  // The bell rings (swings from its top) whenever there is more to see,
+  // including the first time something shows up after launch.
+  const swing = useSharedValue(0);
+  const lastCount = useRef(0);
+  useEffect(() => {
+    if (count > lastCount.current && !reduceMotion) {
+      swing.value = withSequence(
+        withTiming(-18, { duration: 90 }),
+        withTiming(16, { duration: 120 }),
+        withTiming(-12, { duration: 110 }),
+        withTiming(8, { duration: 100 }),
+        withTiming(-4, { duration: 90 }),
+        withSpring(0, springPresets.wobble),
+      );
+    }
+    lastCount.current = count;
+  }, [count, reduceMotion, swing]);
 
   const spinStyle = useAnimatedStyle(() => ({
     opacity: ringOpacity.value,
     transform: [{ rotate: `${spin.value * 360}deg` }],
   }));
-  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const swingStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${swing.value}deg` }],
+  }));
   // Svg props are not animated here: the arc length steps through React state
   // only twice (running and done), the rotation does the motion.
   const [arcShare, setArcShare] = useState(running ? 0.28 : 1);
@@ -208,111 +203,76 @@ function ActivityBubble({
   const label = count > 0 ? `${I18n.t('common.activity')}, ${count}` : I18n.t('common.activity');
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: getAboveFabRowInset(safeBottom, navPlacement),
-        zIndex: 20,
-      }}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy: running }}
+      testID="home-activity-bell"
+      onPress={onPress}
+      className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card active:scale-95"
     >
-      <View
-        pointerEvents="box-none"
+      <Animated.View style={[{ transformOrigin: 'top' }, swingStyle]}>
+        <ClayIcon
+          name="settings/notifications"
+          size={26}
+          flatSize={16}
+          flatColor={colors.textMuted}
+        />
+      </Animated.View>
+      <Animated.View
+        pointerEvents="none"
         style={[
           {
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
-            // Centred over the + below it.
-            paddingRight: ADD_FAB_RIGHT_MARGIN + (ADD_FAB_SIZE - BUBBLE_SIZE) / 2,
+            position: 'absolute',
+            left: (BELL_SIZE - RING_SIZE) / 2 - 1,
+            top: (BELL_SIZE - RING_SIZE) / 2 - 1,
+            width: RING_SIZE,
+            height: RING_SIZE,
           },
-          isTablet && {
-            maxWidth: TABLET_CONTENT_MAX_WIDTH,
-            alignSelf: 'center',
-            width: '100%',
-          },
+          spinStyle,
         ]}
       >
-        <Animated.View entering={ZoomIn.springify().damping(14)} exiting={ZoomOut.duration(180)}>
-          <Animated.View style={popStyle}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityState={{ busy: running }}
-              testID="home-activity-circle"
-              onPress={onPress}
-              style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}
-            >
-              <View
-                style={{
-                  width: BUBBLE_SIZE,
-                  height: BUBBLE_SIZE,
-                  borderRadius: BUBBLE_SIZE / 2,
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowOpacity: 0.16,
-                  shadowRadius: 10,
-                  elevation: 6,
-                }}
-                className="items-center justify-center border border-border bg-card"
-              >
-                <ClayIcon name={icon} size={34} flatSize={24} />
-                <Animated.View
-                  pointerEvents="none"
-                  style={[
-                    {
-                      position: 'absolute',
-                      left: 0,
-                      top: 0,
-                      width: BUBBLE_SIZE,
-                      height: BUBBLE_SIZE,
-                    },
-                    spinStyle,
-                  ]}
-                >
-                  <Svg width={BUBBLE_SIZE} height={BUBBLE_SIZE}>
-                    <Circle
-                      cx={BUBBLE_SIZE / 2}
-                      cy={BUBBLE_SIZE / 2}
-                      r={RING_RADIUS}
-                      stroke={colors.primary}
-                      strokeWidth={RING_STROKE}
-                      strokeLinecap="round"
-                      fill="none"
-                      strokeDasharray={`${RING_LENGTH * arcShare} ${RING_LENGTH}`}
-                    />
-                  </Svg>
-                </Animated.View>
-              </View>
-            </Pressable>
-          </Animated.View>
-          {count > 0 ? (
-            <Animated.View
-              key={count}
-              entering={ZoomIn.springify().damping(12)}
-              pointerEvents="none"
-              style={{ position: 'absolute', top: -3, right: -3 }}
-              className="h-5 min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-primary px-1"
-            >
-              <Text variant="caption" className="text-[11px] font-bold text-primary-foreground">
-                {count > 9 ? '9+' : count}
-              </Text>
-            </Animated.View>
-          ) : null}
+        <Svg width={RING_SIZE} height={RING_SIZE}>
+          <Circle
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_RADIUS}
+            stroke={colors.primary}
+            strokeWidth={RING_STROKE}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${RING_LENGTH * arcShare} ${RING_LENGTH}`}
+          />
+        </Svg>
+      </Animated.View>
+      {count > 0 ? (
+        <Animated.View
+          key={count}
+          entering={
+            reduceMotion ? undefined : ZoomIn.duration(220).easing(Easing.out(Easing.back(2)))
+          }
+          pointerEvents="none"
+          className="absolute -right-1.5 -top-1.5 h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-background bg-destructive px-1"
+        >
+          <Text variant="label" className="text-[10px] text-white">
+            {count > 99 ? '99+' : count}
+          </Text>
         </Animated.View>
-      </View>
-    </View>
+      ) : null}
+    </Pressable>
   );
 }
 
 function ActivitySheet({
   visible,
+  empty,
   onClose,
   onLeaveForRow,
   review,
 }: {
   visible: boolean;
+  /** Nothing running or waiting: says so instead of showing rows. */
+  empty: boolean;
   onClose: () => void;
   /** Closes the sheet as a row opens another screen, clearing nothing. */
   onLeaveForRow: () => void;
@@ -334,10 +294,19 @@ function ActivitySheet({
           {I18n.t('common.activity')}
         </Text>
       </View>
-      <View className="gap-2 px-4">
-        <ScanStatusBanner onNavigate={onLeaveForRow} />
-        <NotificationReviewCard review={review} onOpen={onLeaveForRow} />
-      </View>
+      {empty ? (
+        <View className="items-center gap-2 px-5 pb-4 pt-2">
+          <ClayIcon name="status/success" size={44} flatSize={28} />
+          <Text variant="body" className="text-center text-muted-foreground">
+            {I18n.t('common.activity_empty')}
+          </Text>
+        </View>
+      ) : (
+        <View className="gap-2 px-4">
+          <ScanStatusBanner onNavigate={onLeaveForRow} />
+          <NotificationReviewCard review={review} onOpen={onLeaveForRow} />
+        </View>
+      )}
     </BottomSheetModal>
   );
 }

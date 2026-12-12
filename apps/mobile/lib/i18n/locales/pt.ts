@@ -40,6 +40,7 @@ const pt = {
     view: 'Ver',
     review: 'Revisar',
     activity: 'Atividade',
+    activity_empty: 'Você está em dia',
     reorder: 'Reordenar',
     continue: 'Continuar',
     setup: 'Configurar',

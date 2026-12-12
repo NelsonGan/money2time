@@ -40,6 +40,7 @@ const uk = {
     view: 'Переглянути',
     review: 'Перевірити',
     activity: 'Активність',
+    activity_empty: 'Усе переглянуто',
     reorder: 'Змінити порядок',
     continue: 'Продовжити',
     setup: 'Налаштувати',

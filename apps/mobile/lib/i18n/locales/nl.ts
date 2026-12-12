@@ -41,6 +41,7 @@ const nl = {
     view: 'Bekijken',
     review: 'Beoordelen',
     activity: 'Activiteit',
+    activity_empty: 'Je bent helemaal bij',
     reorder: 'Sorteren',
     continue: 'Doorgaan',
     setup: 'Instellen',

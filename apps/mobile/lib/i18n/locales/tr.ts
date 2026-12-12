@@ -40,6 +40,7 @@ const tr = {
     view: 'Gör',
     review: 'İncele',
     activity: 'Etkinlik',
+    activity_empty: 'Her şeyi gördün',
     reorder: 'Yeniden Sırala',
     continue: 'Devam',
     setup: 'Kur',

@@ -40,6 +40,7 @@ const pl = {
     view: 'Zobacz',
     review: 'Przejrzyj',
     activity: 'Aktywność',
+    activity_empty: 'Wszystko na bieżąco',
     reorder: 'Zmień kolejność',
     continue: 'Kontynuuj',
     setup: 'Skonfiguruj',
