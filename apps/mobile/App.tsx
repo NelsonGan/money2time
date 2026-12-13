@@ -66,6 +66,7 @@ import {
 } from '~/context/ReceiptScanContext';
 import { SplitBillSessionProvider } from '~/context/SplitBillSession';
 import { ThemeProvider, useResolvedTheme } from '~/context/ThemeContext';
+import { useRemoveFromAlbum } from '~/features/albums/hooks/useRemoveFromAlbum';
 import {
   AddAlbumTransactionsScreen,
   AlbumCategoriesScreen,
@@ -3290,8 +3291,8 @@ function InsightsDrilldownRouteScreen({
   route,
   navigation,
 }: RootStackRouteProps<'InsightsDrilldown'>) {
-  const { removeTransactionsFromAlbum } = useApp();
   const albumId = route.params.albumId;
+  const removeFromAlbum = useRemoveFromAlbum(albumId ?? '', { confirm: true });
   return (
     <InsightsDrilldownScreen
       payload={route.params}
@@ -3312,7 +3313,7 @@ function InsightsDrilldownRouteScreen({
             })
       }
       onOpenSubcategoryDrilldown={(payload) => navigation.push('InsightsDrilldown', payload)}
-      onRemoveFromAlbum={albumId ? (ids) => removeTransactionsFromAlbum(albumId, ids) : undefined}
+      onRemoveFromAlbum={albumId ? removeFromAlbum : undefined}
     />
   );
 }

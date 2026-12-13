@@ -1,4 +1,5 @@
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
+import { albumRemovalPrompt, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 import {
   openShares,
   pairwiseDebts,
@@ -6,6 +7,7 @@ import {
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
 import { categoryRowId } from '~/features/albums/lib/groupPlan';
+import { deletedBillRow, undonePaymentRows } from '~/features/albums/lib/groupRows';
 import {
   albumLedgerId,
   ensureLocalAlbum,
@@ -19,6 +21,7 @@ import {
   type GroupEnv,
   projectGroup,
 } from '~/features/albums/services/albumGroupSync';
+import { writeGroup } from '~/features/albums/services/albumGroupWrites';
 import {
   removeSharedLedger,
   saveSharedLedger,
@@ -49,6 +52,10 @@ jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }));
 jest.mock('drizzle-orm', () => ({
   ...jest.requireActual('../../node_modules/drizzle-orm/index.cjs'),
   ...jest.requireActual('../../node_modules/drizzle-orm/sqlite-core/index.cjs'),
+}));
+// The group's writer names its error type; nothing here goes to the network.
+jest.mock('~/features/cloudSync/services/cloudSyncApi', () => ({
+  CloudSyncApiError: class extends Error {},
 }));
 const mockCoverFileHere = jest.fn((_path: string | null | undefined) => true);
 jest.mock('~/services/userAssets', () => ({
@@ -1380,5 +1387,206 @@ describe('an album’s own categories', () => {
     expect(app.all('SELECT category_key FROM album_expenses WHERE id = ?', 'dinner')).toEqual([
       { category_key: 'food' },
     ]);
+  });
+});
+
+// The album page's selection bin and Edit transactions both take entries out
+// of an album. A group's bill taken out that way is deleted for everyone, and
+// the user's entry goes with it: kept as the user's own, it held the others'
+// unpaid shares, which the group no longer showed anywhere (QA 2026-12-13,
+// a RM52 bill split four ways still owed in the user's own Settle up).
+describe('taking a group’s bill out of its album', () => {
+  /** What the album page does: the plan, then the group's write, then the projection. */
+  function takeOut(ids: string[], shared = true) {
+    const entries = transactionsRepository.list();
+    const removal = planAlbumRemoval(GROUP, ids, entries, shared);
+    const writes = [...removal.groupBills.map(deletedBillRow)];
+    if (removal.groupPayments.length) {
+      const settlements = albumGroupsRepository.listSettlements(GROUP);
+      const paymentByTxId = new Map<string, string>();
+      for (const entry of entries) {
+        if (entry.albumGroupId !== GROUP) continue;
+        for (const split of entry.splits ?? []) {
+          if (split.paidTransactionId && split.settlementId) {
+            paymentByTxId.set(split.paidTransactionId, split.settlementId);
+          }
+        }
+      }
+      for (const paymentTxId of removal.groupPayments) {
+        const settlementId = paymentByTxId.get(paymentTxId);
+        if (settlementId) writes.push(...undonePaymentRows(settlementId, settlements));
+      }
+    }
+    if (writes.length) {
+      writeGroup(GROUP, writes);
+      projectGroup(GROUP, env);
+    }
+    if (removal.own.length) albumsRepository.removeTransactions(GROUP, removal.own);
+    return removal;
+  }
+  const liveSplits = (id: string) =>
+    app.all(
+      'SELECT id FROM transaction_splits WHERE transaction_id = ? AND deleted_at IS NULL',
+      id,
+    );
+  const groupDebts = () =>
+    pairwiseDebts(
+      openShares(
+        albumGroupsRepository.listExpenses(GROUP),
+        albumGroupsRepository.listSettlements(GROUP),
+      ),
+    );
+
+  it('a bill the user paid, its shares unpaid, goes from their books as from the group', () => {
+    addBill('test', 'me', 52);
+    projectGroup(GROUP, env);
+    expect(balances()).toEqual({ Aisha: 17.33, Ben: 17.33 });
+
+    expect(takeOut(['test'])).toEqual({ groupBills: ['test'], groupPayments: [], own: [] });
+    expect(tx('test')).toMatchObject({ album_group_id: GROUP });
+    expect(tx('test').deleted_at).not.toBeNull();
+    expect(liveSplits('test')).toEqual([]);
+    expect(liveTransactions()).toEqual([]);
+    // Nobody owes anything, in the user's Settle up or in the group.
+    expect(balances()).toEqual({});
+    expect(groupDebts()).toEqual([]);
+    expect(
+      app.all(
+        "SELECT kind FROM album_activity WHERE kind = 'bill_deleted' AND ledger_id = ?",
+        GROUP,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('a bill someone else paid goes too, with what the user owed on it', () => {
+    addBill('taxi', 'aisha', 30);
+    projectGroup(GROUP, env);
+    expect(balances()).toEqual({ Aisha: -10 });
+    takeOut(['taxi']);
+    expect(liveTransactions()).toEqual([]);
+    expect(balances()).toEqual({});
+    expect(groupDebts()).toEqual([]);
+  });
+
+  it('a bill with payments goes with the entries they made; the payments stay in the group', () => {
+    addBill('dinner', 'me');
+    pay('s1', 'dinner', 'aisha', 'me', 10, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(liveTransactions()).toEqual([
+      { id: 'dinner', type: 'expense', amount: 80 },
+      { id: 'dinner:t:s1', type: 'transfer', amount: 10 },
+    ]);
+    const removal = planAlbumRemoval(GROUP, ['dinner'], transactionsRepository.list(), true);
+    expect(albumRemovalPrompt(removal, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
+      'delete_shared_paid',
+    );
+    takeOut(['dinner']);
+    expect(liveTransactions()).toEqual([]);
+    expect(albumGroupsRepository.listSettlements(GROUP).filter((s) => !s.deletedAt)).toHaveLength(
+      1,
+    );
+  });
+
+  it('restored in the group, the bill comes back to the user as it was', () => {
+    addBill('dinner', 'me');
+    projectGroup(GROUP, env, { expenseId: 'dinner', hints: { entry: { accountId: 'bank' } } });
+    takeOut(['dinner']);
+    expect(liveTransactions()).toEqual([]);
+    // Restored (the group's website or another phone writes the bill again).
+    addBill('dinner', 'me', 90, 'u-aisha');
+    projectGroup(GROUP, env);
+    expect(tx('dinner')).toMatchObject({ amount: 90, account_id: 'bank', deleted_at: null });
+    expect(balances()).toEqual({ Aisha: 30, Ben: 30 });
+  });
+
+  it('the user’s own entries in the album only leave it, beside a bill that goes', () => {
+    addBill('dinner', 'me');
+    projectGroup(GROUP, env);
+    const own = transactionsRepository.create({
+      type: 'expense',
+      amount: 12,
+      currency: 'MYR',
+      date: '2026-11-12',
+      accountId: 'cash',
+      categoryId: 'food',
+      note: 'Snacks',
+    });
+    albumsRepository.addTransactions(GROUP, [own]);
+
+    expect(takeOut(['dinner', own])).toEqual({
+      groupBills: ['dinner'],
+      groupPayments: [],
+      own: [own],
+    });
+    expect(liveTransactions()).toEqual([{ id: own, type: 'expense', amount: 12 }]);
+    expect(albumsRepository.getAllTransactionIdsByAlbum().get(GROUP) ?? []).not.toContain(own);
+  });
+
+  it('a part-payment entry taken out alone undoes that payment instead of leaving and coming back', () => {
+    addBill('dinner', 'aisha', 90);
+    pay('s1', 'dinner', 'me', 'aisha', 10, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(liveTransactions()).toEqual([
+      { id: 'dinner', type: 'expense', amount: 20 },
+      { id: 'dinner:x:s1', type: 'expense', amount: 10 },
+    ]);
+    expect(balances()).toEqual({ Aisha: -20 });
+
+    const before = planAlbumRemoval(GROUP, ['dinner:x:s1'], transactionsRepository.list(), true);
+    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
+      'delete_payment',
+    );
+    expect(takeOut(['dinner:x:s1'])).toEqual({
+      groupBills: [],
+      groupPayments: ['dinner:x:s1'],
+      own: [],
+    });
+    expect(liveTransactions()).toEqual([{ id: 'dinner', type: 'expense', amount: 30 }]);
+    expect(balances()).toEqual({ Aisha: -30 });
+    expect(albumGroupsRepository.listSettlements(GROUP).filter((s) => !s.deletedAt)).toHaveLength(
+      0,
+    );
+    // Re-projecting keeps it gone (no drift / reappearance).
+    projectGroup(GROUP, env);
+    expect(liveTransactions()).toEqual([{ id: 'dinner', type: 'expense', amount: 30 }]);
+  });
+
+  it('taking out a bill together with its part-payment deletes the bill and keeps the payment in the group', () => {
+    addBill('dinner', 'aisha', 90);
+    pay('s1', 'dinner', 'me', 'aisha', 10, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+
+    const before = planAlbumRemoval(
+      GROUP,
+      ['dinner', 'dinner:x:s1'],
+      transactionsRepository.list(),
+      true,
+    );
+    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
+      'delete_shared_paid',
+    );
+    expect(takeOut(['dinner', 'dinner:x:s1'])).toEqual({
+      groupBills: ['dinner'],
+      groupPayments: [],
+      own: [],
+    });
+    expect(liveTransactions()).toEqual([]);
+    // Settlement s1 stays in the group (matching delete_shared_paid: what was paid is owed back).
+    expect(albumGroupsRepository.listSettlements(GROUP).filter((s) => !s.deletedAt)).toHaveLength(
+      1,
+    );
+    expect(groupDebts()).toEqual([{ from: 'aisha', to: 'me', amount: 10, currency: 'MYR' }]);
+  });
+
+  it('once sharing has ended, a bill it left behind is the user’s own and only leaves the album', () => {
+    addBill('dinner', 'me');
+    projectGroup(GROUP, env);
+    expect(takeOut(['dinner'], false)).toEqual({
+      groupBills: [],
+      groupPayments: [],
+      own: ['dinner'],
+    });
+    expect(tx('dinner').deleted_at).toBeNull();
+    expect(albumGroupsRepository.listExpenses(GROUP)[0].deletedAt).toBeFalsy();
   });
 });

@@ -50,6 +50,7 @@ import {
   serializeAlbumRates,
   withAlbumRate,
 } from '~/features/albums/lib/albumRates';
+import { planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 import { groupCurrenciesToAdd } from '~/features/albums/lib/groupCurrencies';
 import {
   type GroupDebt,
@@ -3564,7 +3565,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // A shared album's group follows what is taken out of the album (set
   // further down, once the group's functions exist).
   const albumGroupHooksRef = useRef<{
-    detach: (transactionId: string) => Promise<boolean>;
+    deleteBills: (transactionIds: readonly string[]) => Promise<boolean>;
   } | null>(null);
 
   const createTaxProfile = useCallback<AppContextValue['createTaxProfile']>(
@@ -3624,23 +3625,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const removeTransactionsFromAlbum = useCallback((albumId: string, transactionIds: string[]) => {
-    // A group's bill taken out of its album leaves the group, for everyone,
-    // and stays the user's own entry (asked first by the screens): it leaves
-    // the album only once the group has let it go.
-    const own: string[] = [];
-    for (const id of transactionIds) {
-      const tx = transactionsRef.current.find((item) => item.id === id);
-      const detach = albumGroupHooksRef.current?.detach;
-      if (tx?.albumGroupId !== albumId || !detach) {
-        own.push(id);
-        continue;
-      }
-      void detach(id).then((sent) => {
-        if (!sent) return;
-        albumsRepository.removeTransactions(albumId, [id]);
-        setAlbums(albumsRepository.list());
-      });
-    }
+    // A group's bill (or a payment entry it made) goes through the group, for
+    // everyone, its entry with it (asked first by the screens); anything else
+    // only leaves the album.
+    const deleteBills = albumGroupHooksRef.current?.deleteBills;
+    const { groupBills, groupPayments, own } = planAlbumRemoval(
+      albumId,
+      transactionIds,
+      transactionsRef.current,
+      !!deleteBills && !!sharedAlbumFor(albumId),
+    );
+    const groupEntries = [...groupBills, ...groupPayments];
+    if (groupEntries.length) void deleteBills!(groupEntries);
     if (!own.length) return;
     albumsRepository.removeTransactions(albumId, own);
     setAlbums(albumsRepository.list());
@@ -5598,12 +5594,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [afterGroupWrite, groupEnvFor, sendGroupWrite, settleEvenGroup],
   );
 
-  albumGroupHooksRef.current = { detach: detachAlbumBill };
-
   const deleteGroupBills = useCallback(
     (transactionIds: readonly string[]) => deleteGroupEntries(transactionIds).done,
     [deleteGroupEntries],
   );
+  albumGroupHooksRef.current = { deleteBills: deleteGroupBills };
 
   const deleteTransactionsBulk = useCallback(
     // `track: false` for a row removed as part of another edit (a transfer's
