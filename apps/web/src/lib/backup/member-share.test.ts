@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { breakdownKey, groupBillShare, groupBreakdownTransactions, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
+import { breakdownKey, groupBillConverter, groupBillShare, groupBreakdownTransactions, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
 
 const selfPaid = [
   { id: "me", transaction_id: "dinner", amount: 30, is_self: 1 },
@@ -118,4 +118,12 @@ test("the payer's share converts once on both phones, even from different saved 
 test("an unpriced foreign bill cannot contribute its native amount to a main-currency total", () => {
   const rows = groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), null, "me", () => null, () => 0);
   assert.deepEqual(rows.map((row) => row.id), ["snack"]);
+});
+
+test("a group uses the album quote for half-sen rounding and never assumes an unpriced bill is local", () => {
+  const convert = groupBillConverter("MYR", { base: "MYR", rates: { VND: 6000 } });
+  assert.equal(convert(10170, "VND"), 1.7);
+  assert.equal(convert(13.42, "MYR"), 13.42);
+  assert.equal(convert(100, "JPY"), null);
+  assert.equal(groupBillConverter("MYR", null)(10170, "VND"), null);
 });

@@ -129,6 +129,16 @@ describe('shared Breakdown chart and category rows', () => {
     expect(breakdownBillRow(entry, group('viewer'), payer, 'MYR', rates)?.amount).toBe(33333.34);
   });
 
+  it('rounds an exact half sen up without multiplying by a rounded reciprocal', () => {
+    const table = { ...rates, rates: { MYR: 1, VND: 6000 } };
+    const group = groupBillShareEntry(
+      { amount: 10170, shares: [{ memberId: 'payer', amount: 10170 }] },
+      'viewer',
+      (id) => id,
+    );
+    expect(breakdownBillRow(entry, group, payer, 'MYR', table)?.reportingAmount).toBe(1.7);
+  });
+
   it('uses the frozen rate only when the table lacks one and omits an unpriced bill', () => {
     const missing = { ...rates, rates: { MYR: 1 } };
     expect(breakdownBillRow(entry, shares('viewer'), payer, 'MYR', missing)?.fxRate).toBe(

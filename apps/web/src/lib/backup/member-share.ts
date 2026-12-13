@@ -4,10 +4,11 @@
  * they stand. A person is their share of each bill: the user's own entries in
  * full and their Me row of a split bill, or for anyone else their row of each
  * split bill, matched by name. Shares are in the bill's own currency, so the
- * page scales each entry by `share / originalAmount`. No imports but the
- * split-payer rules, so the tests can load it.
+ * page scales offline entries by share and converts group shares directly.
  */
 
+import { reportingRates } from "./reporting-rates.ts";
+import type { ExchangeRateRow } from "./types";
 import { billPayer, type PayerSplit } from "./split-payer.ts";
 
 /** Who a breakdown is for: the user, or a person by their case-folded name. */
@@ -88,6 +89,23 @@ export function memberTransactions<T extends { id: string; originalAmount: numbe
     const ratio = share / original;
     return [{ ...tx, amount: tx.amount * ratio, hours: tx.hours * ratio }];
   });
+}
+
+/** Use the same quote and rounding as mobile, even for exact half cents.
+ * A group bill always has a currency code. Missing quotes must not cause
+ * the legacy single-currency fallback to treat foreign amounts as local. */
+export function groupBillConverter(
+  base: string,
+  album: { base: string; rates: Record<string, number> } | null,
+  rows?: ExchangeRateRow[],
+) {
+  const rates = reportingRates(base, rows);
+  return (amount: number, currency: string): number | null => {
+    if (currency === base) return amount;
+    const quote = (album?.base === base ? album.rates[currency] : undefined) ?? rates.get(currency);
+    if (!quote || !Number.isFinite(quote) || quote <= 0) return null;
+    return Math.round(Math.round(amount * 100) / quote) / 100;
+  };
 }
 
 /** A shared album's bill, as the group keeps it. */

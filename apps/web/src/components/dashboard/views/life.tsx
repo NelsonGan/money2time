@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Tx } from "@/lib/backup/model";
-import { breakdownKey, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { breakdownKey, groupBillConverter, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
 import { countedOthersBillTxs, othersBillTxs } from "@/lib/backup/others-bills";
@@ -260,10 +260,7 @@ export function TripsView() {
     if (!selected || !group?.selfId) return null;
     const trip = selected.trip;
     // The album's own rates (1 main = rate), else the app's.
-    const toMain = (amount: number, currency: string) => {
-      const rate = trip.fxRates?.base === model.currency ? trip.fxRates.rates[currency] : undefined;
-      return rate && rate > 0 ? amount / rate : model.toBase(amount, currency);
-    };
+    const toMain = groupBillConverter(model.currency, trip.fxRates, model.raw.exchange_rates);
     const hoursFor = (amount: number, month: string) => {
       const rate = model.rateForMonth(month);
       return rate > 0 ? amount / rate : 0;

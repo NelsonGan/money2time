@@ -130,16 +130,20 @@ export function breakdownBillRow<
       )
     : bill.amount;
   if (!(amount > 0)) return null;
-  const rate = resolveRate(entry.currency, base, table);
+  // Divide minor units by the quote before rounding. Multiplying by the
+  // reciprocal can move an exact half-cent just below the rounding boundary.
+  const quote = resolveRate(base, entry.currency, table);
   // An older entry may still have a frozen rate after a currency was removed.
-  const fxRate = rate ?? (entry.reportingCurrency === base ? entry.fxRate : null);
-  if (!fxRate) return null;
+  const fxRate = quote ? 1 / quote : entry.reportingCurrency === base ? entry.fxRate : null;
+  if (!fxRate || !Number.isFinite(fxRate) || fxRate <= 0) return null;
   return {
     ...entry,
     amount,
     reportingCurrency: base,
     fxRate,
-    reportingAmount: normalizeMoneyAmount(amount * fxRate),
+    reportingAmount: quote
+      ? Math.round(Math.round(amount * 100) / quote) / 100
+      : normalizeMoneyAmount(amount * fxRate),
   };
 }
 
