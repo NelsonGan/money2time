@@ -5,6 +5,7 @@ import {
   breakdownMemberOptions,
   groupBillShareEntry,
   memberShare,
+  personalBreakdownRow,
 } from '~/features/albums/lib/memberShare';
 import type { TransactionSplit } from '~/types';
 
@@ -53,6 +54,18 @@ describe('albumEntryValue', () => {
     ).toBeNull();
     expect(albumEntryValue({ amount: 45 }, 90, self)).toBe(90);
   });
+});
+
+it('keeps offline category rows at the chart’s selected share and frozen conversion', () => {
+  const entry = {
+    amount: 90,
+    reportingAmount: 180,
+    splits: [makeSplit({ isSelf: true, amount: 30 }), makeSplit({ amount: 60 })],
+  };
+  expect(personalBreakdownRow(entry, aisha)).toMatchObject({ amount: 60, reportingAmount: 120 });
+  expect(personalBreakdownRow(entry, self)).toMatchObject({ amount: 30, reportingAmount: 60 });
+  expect(personalBreakdownRow(entry, ben)).toBeNull();
+  expect(personalBreakdownRow(entry, null)).toBe(entry);
 });
 
 describe('shared Breakdown chart and category rows', () => {

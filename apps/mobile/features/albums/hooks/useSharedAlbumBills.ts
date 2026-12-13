@@ -16,6 +16,7 @@ import {
   type BreakdownMember,
   groupBillShareEntry,
   memberShare,
+  personalBreakdownRow,
 } from '../lib/memberShare';
 import { othersBillRows, withBillAmounts } from '../lib/othersBills';
 import {
@@ -130,7 +131,9 @@ export function useSharedAlbumBills(
   const breakdownRow = useCallback(
     (entry: TransactionWithRelations, member: BreakdownMember | null) => {
       const bill = billShares?.get(entry.id);
-      return bill ? breakdownBillRow(entry, bill, member, base, table) : entry;
+      return bill
+        ? breakdownBillRow(entry, bill, member, base, table)
+        : personalBreakdownRow(entry, member);
     },
     [base, billShares, table],
   );

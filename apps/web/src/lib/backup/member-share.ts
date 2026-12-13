@@ -96,7 +96,8 @@ type GroupShareBill = { amount: number; shares: readonly { memberId: string; amo
 /** The whole bill (`memberId` null: Everyone) or one member's share of it, in its own currency. */
 export function groupBillShare(bill: GroupShareBill, memberId: string | null): number {
   if (memberId === null) return bill.amount;
-  return bill.shares.reduce((sum, share) => (share.memberId === memberId ? sum + share.amount : sum), 0);
+  const total = bill.shares.reduce((sum, share) => (share.memberId === memberId ? sum + share.amount : sum), 0);
+  return Math.round(total * 100) / 100;
 }
 
 /** An entry a payment on a group bill made (`<bill>:t|x:<settlement>`): money moving, already in the bill's shares. */
@@ -106,7 +107,7 @@ export function isBillPaymentEntry(id: string): boolean {
 
 /**
  * Convert each selected share directly by the trip or app rate, just as
- * mobile does. Fall back to the saved entry when an old backup lacks a rate.
+ * mobile does. Omit a foreign bill if neither a current nor a saved rate exists.
  */
 export function groupBreakdownTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number; spending: boolean }>(
   entries: readonly T[],
@@ -124,7 +125,7 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
     const share = groupBillShare(bill, memberId);
     if (!(share > 0)) return [];
     const converted = toMain(share, tx);
-    if (converted === null) return scaled(tx, share, Math.abs(tx.originalAmount));
+    if (converted === null) return [];
     const amount = Math.round(converted * 100) / 100;
     return [{ ...tx, originalAmount: share, amount, hours: hoursFor(amount, tx), spending: true }];
   };

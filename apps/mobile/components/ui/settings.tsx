@@ -117,6 +117,7 @@ export function HeaderIconButton({
 
 interface SettingsHeaderProps {
   title: string;
+  subtitle?: string;
   /** Optional description revealed in a popover when the info button beside the title is pressed. */
   infoTooltip?: string;
   onBack?: () => void;
@@ -130,6 +131,7 @@ interface SettingsHeaderProps {
 
 export function SettingsHeader({
   title,
+  subtitle,
   infoTooltip,
   onBack,
   onClose,
@@ -167,13 +169,20 @@ export function SettingsHeader({
           )}
           style={{ flexShrink: 1 }}
         >
-          <Text
-            variant="subheading"
-            numberOfLines={1}
-            className="min-w-0 shrink tracking-tight text-center"
-          >
-            {title}
-          </Text>
+          <View className="min-w-0 shrink">
+            <Text
+              variant="subheading"
+              numberOfLines={1}
+              className="min-w-0 shrink tracking-tight text-center"
+            >
+              {title}
+            </Text>
+            {subtitle ? (
+              <Text variant="caption" tone="primary" numberOfLines={1} className="text-center">
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
           {infoTooltip ? <InfoTooltipButton title={title} infoTooltip={infoTooltip} /> : null}
         </View>
 

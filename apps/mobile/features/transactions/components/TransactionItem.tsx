@@ -1338,6 +1338,10 @@ export const TransactionItem = memo(
     // currency, a rate arriving).
     prev.transaction.amount === next.transaction.amount &&
     prev.transaction.currency === next.transaction.currency &&
+    // A Breakdown rate refresh changes the conversion without editing the bill.
+    prev.transaction.reportingCurrency === next.transaction.reportingCurrency &&
+    prev.transaction.reportingAmount === next.transaction.reportingAmount &&
+    prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&

@@ -119,7 +119,7 @@ import {
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
 import { undonePaymentRows } from '../lib/groupRows';
-import { albumEntryValue, breakdownMemberOptions } from '../lib/memberShare';
+import { breakdownMemberOptions } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
@@ -631,7 +631,6 @@ export function AlbumDetailScreen({
     () =>
       albumCategoryRows(breakdownCandidates, {
         valueOf: (t) => {
-          if (!billShares?.has(t.id)) return albumEntryValue(t, displayValue(t), breakdownMember);
           const row = breakdownRow(t, breakdownMember);
           return row ? breakdownValue(row) : null;
         },
@@ -642,14 +641,12 @@ export function AlbumDetailScreen({
         albumCategories: group.share ? groupCategories : undefined,
       }),
     [
-      billShares,
       breakdownCandidates,
       breakdownMember,
       breakdownRow,
       breakdownValue,
       categories,
       categoryById,
-      displayValue,
       byAlbumCategory,
       group.share,
       groupCategories,
@@ -672,11 +669,19 @@ export function AlbumDetailScreen({
         categoryRootLabel: rootCategory?.name ?? row.label,
         categoryRootEmoji: rootCategory?.icon ?? row.emoji,
         categoryRootColor: chartCategoryColor(index),
-        albumBreakdownMember: group.share ? breakdownMember : undefined,
+        albumBreakdownMember: group.share || memberOptions.length ? breakdownMember : undefined,
         albumId,
       });
     },
-    [albumId, breakdownMember, breakdownRows, getCategoryById, group.share, onOpenBreakdown],
+    [
+      albumId,
+      breakdownMember,
+      breakdownRows,
+      getCategoryById,
+      group.share,
+      memberOptions.length,
+      onOpenBreakdown,
+    ],
   );
 
   const openPersonHere = useCallback(

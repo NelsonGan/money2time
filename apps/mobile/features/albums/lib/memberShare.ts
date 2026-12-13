@@ -143,6 +143,23 @@ export function breakdownBillRow<
   };
 }
 
+/** Project an offline split without losing the entry's frozen conversion. */
+export function personalBreakdownRow<T extends ShareEntry & { reportingAmount: number | null }>(
+  entry: T,
+  member: BreakdownMember | null,
+): T | null {
+  if (!member) return entry;
+  const amount = memberShare(entry, member);
+  if (!(amount > 0 && entry.amount > 0)) return null;
+  if (amount === entry.amount) return entry;
+  return {
+    ...entry,
+    amount,
+    reportingAmount:
+      entry.reportingAmount === null ? null : (entry.reportingAmount * amount) / entry.amount,
+  };
+}
+
 /** Non-group entries keep their own exchange or hourly rate. */
 export function albumEntryValue(
   entry: ShareEntry,

@@ -189,7 +189,7 @@ export interface InsightsDrilldownPayload {
    * subcategory drilldowns carry the same album context.
    */
   albumId?: string;
-  /** Shared Breakdown only. null means Everyone, undefined is an ordinary drilldown. */
+  /** Album Breakdown only. null means Everyone, undefined is an ordinary drilldown. */
   albumBreakdownMember?: BreakdownMember | null;
   /**
    * An album's line in a category list: the album's entries open on its own
@@ -343,7 +343,9 @@ export function InsightsDrilldownScreen({
     member === null
       ? I18n.t('albums.breakdown_everyone')
       : member?.kind === 'person'
-        ? member.name
+        ? I18n.t('assistant.chart.columns.member_share', {
+            name: (member.id && groupBills.names.get(member.id)) || member.name,
+          })
         : I18n.t('albums.bill.day_share');
   // A bill the user is not on sorts by its whole amount, as the Breakdown counts it.
   const countedById = useMemo(
@@ -1088,7 +1090,18 @@ export function InsightsDrilldownScreen({
   return (
     <SettingsPageLayout>
       <View style={styles.headerContainer}>
-        <SettingsHeader className="px-0 pt-5 pb-3" onBack={handleHeaderBack} title={headerTitle} />
+        <SettingsHeader
+          className="px-0 pt-5 pb-3"
+          onBack={handleHeaderBack}
+          title={headerTitle}
+          subtitle={
+            member === undefined
+              ? undefined
+              : showingBreakdown
+                ? shareLabel
+                : I18n.t('albums.bill.view_owed')
+          }
+        />
       </View>
 
       {isSelectionMode ? (
@@ -1409,7 +1422,7 @@ export function InsightsDrilldownScreen({
               getDisplayValueForTransaction={getDisplayValueForTransaction}
               getTrueHourlyRateForDate={getTrueHourlyRateForDate}
               reimbursementsCountAsExpense={
-                showingBreakdown || settings.reimbursementsCountAsExpense
+                (showingBreakdown && !!billSides) || settings.reimbursementsCountAsExpense
               }
               onTransactionPress={handleTransactionPress}
               onTransactionLongPress={handleTransactionLongPress}
