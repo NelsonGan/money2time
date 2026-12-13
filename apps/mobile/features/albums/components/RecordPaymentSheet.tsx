@@ -25,9 +25,12 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import {
   type GroupDebt,
+  matchesGroupDebt,
   type OpenShare,
   pairwiseDebts,
   recordPaymentRows,
+  settleDebt,
+  simplifyDebts,
 } from '../lib/groupDebts';
 
 /** A payment as the sheet records it: `from` gave `to` `amount` in `currency`. */
@@ -45,6 +48,8 @@ interface RecordPaymentSheetProps {
   selfId: string;
   /** Open shares with the payment being edited left out. */
   open: readonly OpenShare[];
+  /** Whether the group simplifies debts (matching payments settle along that route). */
+  simplified?: boolean;
   previous?: readonly AlbumSettlement[];
   /** The group's currencies (never empty), the one a payment starts in first. */
   currencies: readonly string[];
@@ -52,8 +57,13 @@ interface RecordPaymentSheetProps {
   /** The account the user's money moved through (null when not theirs, or none). */
   onConfirm: (payment: RecordedPayment, accountId: string | null) => void;
   /**
+   * Prefilled values when opened from a balance row: seeds people, currency
+   * and amount, while still letting the user change any of them.
+   */
+  prefill?: RecordedPayment | null;
+  /**
    * A payment already recorded, being changed: the sheet opens on it, saves
-   * over it, and can delete it (`onDelete`). `debts` then leave it out.
+   * over it, and can delete it (`onDelete`). `open` then leaves it out.
    */
   editing?: RecordedPayment | null;
   onDelete?: () => void;
@@ -66,14 +76,19 @@ export function RecordPaymentSheet({
   members,
   selfId,
   open,
+  simplified = false,
   previous,
   currencies,
   onClose,
   onConfirm,
+  prefill = null,
   editing = null,
   onDelete,
 }: RecordPaymentSheetProps) {
-  const debts = useMemo(() => pairwiseDebts(open), [open]);
+  const debts = useMemo(
+    () => (simplified ? simplifyDebts(open) : pairwiseDebts(open)),
+    [open, simplified],
+  );
   const themeColors = useThemeColors();
   const me = useSelfPerson();
   const { accounts, accountGroups, getAccountById, settings } = useApp();
@@ -101,11 +116,12 @@ export function RecordPaymentSheet({
     const first = members.find((member) => member.id !== selfId)?.id ?? null;
     // As the pad holds it ("50.00"), so the amount shown is the one edited;
     // the first digit typed replaces it.
-    const start = editing ? sanitizeInitialAmount(String(editing.amount)) : '';
-    setFrom(editing ? editing.from : owedBy ? owedBy.from : selfId);
-    setTo(editing ? editing.to : owedBy ? selfId : (owing?.to ?? first));
+    const seed = editing ?? prefill;
+    const start = seed ? sanitizeInitialAmount(String(normalizeMoneyAmount(seed.amount))) : '';
+    setFrom(seed ? seed.from : owedBy ? owedBy.from : selfId);
+    setTo(seed ? seed.to : owedBy ? selfId : (owing?.to ?? first));
 
-    setCurrency(editing?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
+    setCurrency(seed?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
     setExpression(start);
     setInitialExpression(start);
     setAccountId(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId));
@@ -157,8 +173,12 @@ export function RecordPaymentSheet({
   const mine = from === selfId ? 'pay' : to === selfId ? 'receive' : null;
 
   // Before the first digit, check whether even one cent would use a bill.
+  const probe = { from, to: to ?? '', currency, amount: amount > 0 ? amount : 0.01 };
+  const settlesSimplified = !editing && simplified && !!to && matchesGroupDebt(debts, probe);
   const planned = to
-    ? recordPaymentRows(open, { from, to, currency, amount: amount > 0 ? amount : 0.01 }, previous)
+    ? settlesSimplified
+      ? settleDebt(open, probe, { simplified: true })
+      : recordPaymentRows(open, probe, previous)
     : [];
   const canRecord = !!to && to !== from && amount > 0;
   const confirm = () => {
@@ -183,7 +203,9 @@ export function RecordPaymentSheet({
   // The account the user's money moved through: only what pays a debt goes
   // on it (a payment past one is the group's alone).
   const showAccount =
-    mine !== null && accounts.length > 0 && planned.some((row) => row.expenseId !== null);
+    mine !== null &&
+    accounts.length > 0 &&
+    planned.some((row) => row.expenseId !== null && (row.from === selfId || row.to === selfId));
 
   const sideButton = (which: Side) => {
     const memberId = which === 'from' ? from : to;
@@ -238,25 +260,27 @@ export function RecordPaymentSheet({
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
-      <View className="flex-row items-center justify-center px-4 pt-4">
-        <Text variant="heading" className="text-center">
-          {I18n.t(editing ? 'albums.balances.record_edit_title' : 'albums.balances.record_payment')}
-        </Text>
-        {editing && onDelete ? (
-          <Pressable
-            onPress={confirmDelete}
-            accessibilityRole="button"
-            accessibilityLabel={I18n.t('common.delete')}
-            hitSlop={10}
-            testID="record-payment-delete"
-            className="absolute right-4 top-4 h-8 w-8 items-center justify-center rounded-full bg-destructive/10 active:opacity-70"
-          >
-            <Trash2 size={16} color={themeColors.error} />
-          </Pressable>
-        ) : null}
-      </View>
+      {editing ? (
+        <View className="flex-row items-center justify-center px-4 pt-4">
+          <Text variant="heading" className="text-center">
+            {I18n.t('albums.balances.record_edit_title')}
+          </Text>
+          {onDelete ? (
+            <Pressable
+              onPress={confirmDelete}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.delete')}
+              hitSlop={10}
+              testID="record-payment-delete"
+              className="absolute right-4 top-4 h-8 w-8 items-center justify-center rounded-full bg-destructive/10 active:opacity-70"
+            >
+              <Trash2 size={16} color={themeColors.error} />
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
-      <View className="flex-row items-start gap-1 px-3 pt-5">
+      <View className={cn('flex-row items-start gap-1 px-3', editing ? 'pt-5' : 'pt-6')}>
         {sideButton('from')}
         <View className="h-14 justify-center">
           <ArrowRight size={22} color={themeColors.textMuted} />

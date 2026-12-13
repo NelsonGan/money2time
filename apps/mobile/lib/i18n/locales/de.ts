@@ -3310,8 +3310,6 @@ const de = {
       owes: '{{from}} schuldet {{to}}',
       group_spending: 'Ausgaben der Gruppe',
       your_share: 'Dein Anteil',
-      record_others_title: 'Diese Zahlung erfassen?',
-      record_others_body: '{{from}} hat {{to}} {{amount}} gezahlt.',
       record_others_confirm: 'Erfassen',
       record_payment: 'Zahlung erfassen',
       record_paid_by: 'Bezahlt von {{name}}',

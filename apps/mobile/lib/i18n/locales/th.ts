@@ -3204,8 +3204,6 @@ const th = {
       owes: '{{from}} ค้าง {{to}}',
       group_spending: 'ค่าใช้จ่ายของกลุ่ม',
       your_share: 'ส่วนของคุณ',
-      record_others_title: 'บันทึกการจ่ายเงินนี้ไหม',
-      record_others_body: '{{from}} จ่าย {{to}} {{amount}}',
       record_others_confirm: 'บันทึก',
       record_payment: 'บันทึกการจ่ายเงิน',
       record_paid_by: 'จ่ายโดย {{name}}',

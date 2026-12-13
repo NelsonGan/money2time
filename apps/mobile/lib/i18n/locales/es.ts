@@ -3281,8 +3281,6 @@ const es = {
       owes: '{{from}} debe a {{to}}',
       group_spending: 'Gasto del grupo',
       your_share: 'Tu parte',
-      record_others_title: '¿Registrar este pago?',
-      record_others_body: '{{from}} pagó {{amount}} a {{to}}.',
       record_others_confirm: 'Registrar',
       record_payment: 'Registrar un pago',
       record_paid_by: 'Pagado por {{name}}',

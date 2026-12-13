@@ -3264,8 +3264,6 @@ const sv = {
       owes: '{{from}} är skyldig {{to}}',
       group_spending: 'Gruppens utgifter',
       your_share: 'Din andel',
-      record_others_title: 'Registrera den här betalningen?',
-      record_others_body: '{{from}} betalade {{to}} {{amount}}.',
       record_others_confirm: 'Registrera',
       record_payment: 'Registrera en betalning',
       record_paid_by: 'Betalt av {{name}}',

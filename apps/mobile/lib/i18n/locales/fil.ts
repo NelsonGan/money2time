@@ -3303,8 +3303,6 @@ const fil = {
       owes: 'May utang si {{from}} kay {{to}}',
       group_spending: 'Gastos ng grupo',
       your_share: 'Ang parte mo',
-      record_others_title: 'Itala ang bayad na ito?',
-      record_others_body: 'Binayaran ni {{from}} si {{to}} ng {{amount}}.',
       record_others_confirm: 'Itala',
       record_payment: 'Magtala ng bayad',
       record_paid_by: 'Binayaran ni {{name}}',

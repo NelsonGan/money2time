@@ -1,6 +1,7 @@
 import {
   evenPayments,
   type GroupDebt,
+  matchesGroupDebt,
   openShares,
   paidFrom,
   pairwiseDebts,
@@ -901,6 +902,37 @@ describe('cases a review found', () => {
     const before = simplifyDebts(openShares(expenses, []));
     expect(text(simplifyDebts(openShares(expenses, settlements)))).toEqual(
       text(before.filter((item) => item.from !== debt.from || item.to !== debt.to)),
+    );
+  });
+});
+
+describe('matchesGroupDebt', () => {
+  const debts: GroupDebt[] = [
+    { from: 'vanessa', to: 'me', currency: 'VND', amount: 1317373.33 },
+    { from: 'me', to: 'ming', currency: 'MYR', amount: 42.5 },
+  ];
+
+  it('matches exact and partial payments on a live debt', () => {
+    expect(
+      matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'VND', amount: 1317373.33 }),
+    ).toBe(true);
+    expect(
+      matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'VND', amount: 500000 }),
+    ).toBe(true);
+  });
+
+  it('rejects overpayments, wrong direction, wrong currency, or zero', () => {
+    expect(
+      matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'VND', amount: 1317373.34 }),
+    ).toBe(false);
+    expect(
+      matchesGroupDebt(debts, { from: 'me', to: 'vanessa', currency: 'VND', amount: 100 }),
+    ).toBe(false);
+    expect(
+      matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'MYR', amount: 100 }),
+    ).toBe(false);
+    expect(matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'VND', amount: 0 })).toBe(
+      false,
     );
   });
 });

@@ -3303,8 +3303,6 @@ const fr = {
       owes: '{{from}} doit à {{to}}',
       group_spending: 'Dépenses du groupe',
       your_share: 'Votre part',
-      record_others_title: 'Enregistrer ce paiement ?',
-      record_others_body: '{{from}} a payé {{amount}} à {{to}}.',
       record_others_confirm: 'Enregistrer',
       record_payment: 'Enregistrer un paiement',
       record_paid_by: 'Payé par {{name}}',

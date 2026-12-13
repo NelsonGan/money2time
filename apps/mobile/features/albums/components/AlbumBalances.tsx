@@ -1,16 +1,12 @@
 import { ArrowRight, Check, ChevronRight, Plus } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { EmptyState } from '~/components/feedback/EmptyState';
 import { LoadingDots } from '~/components/feedback/LoadingDots';
 import { Text } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
-import {
-  type SettleUpConfirmContent,
-  SettleUpConfirmSheet,
-} from '~/features/transactions/components/SettleUpConfirmSheet';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { currencyOrder } from '~/features/transactions/lib/settleUp';
 import { useSettleUpSummary } from '~/features/transactions/lib/useSettleUpSummary';
@@ -25,7 +21,7 @@ import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
 import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
-import type { GroupDebt } from '../lib/groupDebts';
+import { type GroupDebt, matchesGroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
 
@@ -89,10 +85,8 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const groupId = group.share?.ledgerId ?? null;
   const selfId = group.self?.id ?? null;
   const shared = useGroupDebts(groupId, selfId);
-  /** The simplified debt being settled, while its sheet is open. */
-  const [settling, setSettling] = useState<GroupDebt | null>(null);
-  /** Record a payment's sheet is open. */
-  const [recording, setRecording] = useState(false);
+  /** Payment sheet state: null when closed; `prefill` is set when opened from a balance row. */
+  const [paymentSheet, setPaymentSheet] = useState<{ prefill: GroupDebt | null } | null>(null);
 
   const view = useMemo(() => {
     const openPerson = (personKey: string, currency: string, byCurrency: boolean) =>
@@ -187,30 +181,6 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     const names = new Map(group.members.map((member) => [member.id, member.name]));
     const nameOf = (memberId: string) => names.get(memberId) ?? null;
 
-    // Two other people's debt: recorded as it stands, through no account of
-    // the user's, after a yes.
-    const confirmOthersPaid = (debt: GroupDebt, fromName: string | null, toName: string | null) => {
-      void triggerHaptic('selection');
-      const someone = I18n.t('transactions.settleUp.someone');
-      Alert.alert(
-        I18n.t('albums.balances.record_others_title'),
-        I18n.t('albums.balances.record_others_body', {
-          from: fromName ?? someone,
-          to: toName ?? someone,
-          amount: formatIn(debt.amount, debt.currency),
-        }),
-        [
-          { text: I18n.t('common.cancel'), style: 'cancel' },
-          {
-            text: I18n.t('albums.balances.record_others_confirm'),
-            onPress: () => {
-              if (groupId) void settleGroupDebt(groupId, debt, null);
-            },
-          },
-        ],
-      );
-    };
-
     // Who has a page here, in which currency: the album's bills with them.
     const pages = new Set(
       summary.people.flatMap((person) =>
@@ -236,17 +206,16 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           amount: debt.amount,
           amountText: formatIn(debt.amount, debt.currency),
           currency: debt.currency,
-          // Anyone in the album records a payment. The user's own: a
-          // simplified debt is settled as it stands, a pair's own on the
-          // person's page, beside its bills, unless some of it is owed on
-          // payments made on no bill, which no page lists.
-          // Between two others: recorded as it stands, through no account.
-          onPress: !mine
-            ? () => confirmOthersPaid(debt, fromName, toName)
-            : shared.simplified ||
-                !hasPage ||
-                shared.offBill.has(offBillPairKey(debt.currency, debt.from, debt.to))
-              ? () => setSettling(debt)
+          // Anyone in the album records a payment. A simplified debt, a debt
+          // between two others, or one involving off-bill payments opens the
+          // payment sheet prefilled; a pair's own bill debt opens the person's
+          // page beside its bills.
+          onPress:
+            !mine ||
+            shared.simplified ||
+            !hasPage ||
+            shared.offBill.has(offBillPairKey(debt.currency, debt.from, debt.to))
+              ? () => setPaymentSheet({ prefill: debt })
               : () => openPerson(personKey, debt.currency, byCurrency),
         };
       })
@@ -291,28 +260,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       // Before the album's first split bill there is no balance to state.
       empty: rows.length === 0 && summary.people.length === 0 && shared.spending.size === 0,
     };
-  }, [group.members, group.share, groupId, onOpenPerson, selfId, settleGroupDebt, shared, summary]);
-
-  const settleContent = useMemo<SettleUpConfirmContent | null>(() => {
-    if (!settling) return null;
-    const receive = settling.to === selfId;
-    const name =
-      group.members.find((member) => member.id === (receive ? settling.from : settling.to))?.name ??
-      null;
-    const shown = name ?? I18n.t('transactions.settleUp.someone');
-    return {
-      personKey: debtPartyKey(name),
-      personName: name,
-      flow: receive ? 'receive' : 'pay',
-      caption: I18n.t(
-        receive ? 'transactions.settleUp.person_pays_you' : 'transactions.settleUp.you_pay_person',
-        { name: shown },
-      ),
-      amountText: formatCurrency(settling.amount, currencySymbolForCode(settling.currency)),
-      partial: { full: settling.amount, prefix: currencySymbolForCode(settling.currency) },
-      confirmLabel: I18n.t('transactions.settleUp.settle_up'),
-    };
-  }, [group.members, selfId, settling]);
+  }, [group.members, group.share, onOpenPerson, selfId, shared, summary]);
 
   // Joined, and not on the album's list yet: they are being added as
   // themselves (`syncAlbumGroups`).
@@ -459,7 +407,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       <Pressable
         onPress={() => {
           void triggerHaptic('selection');
-          setRecording(true);
+          setPaymentSheet({ prefill: null });
         }}
         accessibilityRole="button"
         accessibilityLabel={I18n.t('albums.balances.record_payment')}
@@ -595,33 +543,30 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
 
       {groupId && selfId ? (
         <RecordPaymentSheet
-          visible={recording}
+          visible={paymentSheet !== null}
           members={group.members}
           selfId={selfId}
           open={shared?.open ?? []}
+          simplified={shared?.simplified ?? false}
           currencies={currencies.length ? currencies : [summary.reportingCurrency]}
-          onClose={() => setRecording(false)}
+          prefill={paymentSheet?.prefill ?? null}
+          onClose={() => setPaymentSheet(null)}
           onConfirm={(payment, accountId) => {
-            setRecording(false);
-            void settleGroupDebt(groupId, payment, accountId, { record: true });
+            const prefilled = Boolean(paymentSheet?.prefill);
+            setPaymentSheet(null);
+            const settle =
+              !!shared &&
+              (shared.simplified || prefilled) &&
+              matchesGroupDebt(shared.debts, payment);
+            void settleGroupDebt(
+              groupId,
+              payment,
+              accountId,
+              settle ? undefined : { record: true },
+            );
           }}
         />
       ) : null}
-
-      <SettleUpConfirmSheet
-        content={settleContent}
-        onClose={() => setSettling(null)}
-        onConfirm={(accountId, amount) => {
-          if (groupId && settling) {
-            void settleGroupDebt(
-              groupId,
-              { ...settling, amount: amount ?? settling.amount },
-              accountId,
-            );
-          }
-          setSettling(null);
-        }}
-      />
     </View>
   );
 }

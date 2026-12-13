@@ -3283,8 +3283,6 @@ const ms = {
       owes: '{{from}} berhutang kepada {{to}}',
       group_spending: 'Perbelanjaan kumpulan',
       your_share: 'Bahagian anda',
-      record_others_title: 'Rekod bayaran ini?',
-      record_others_body: '{{from}} membayar {{to}} {{amount}}.',
       record_others_confirm: 'Rekod',
       record_payment: 'Rekod bayaran',
       record_paid_by: 'Dibayar oleh {{name}}',

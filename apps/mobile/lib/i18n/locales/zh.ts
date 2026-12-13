@@ -3131,8 +3131,6 @@ const zh = {
       owes: '{{from}} 欠 {{to}}',
       group_spending: '群组支出',
       your_share: '你的份额',
-      record_others_title: '记录这笔付款？',
-      record_others_body: '{{from}} 付给 {{to}} {{amount}}。',
       record_others_confirm: '记录',
       record_payment: '记录付款',
       record_paid_by: '付款人：{{name}}',
