@@ -110,7 +110,7 @@ import {
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
-import { openShares, pairwiseDebts } from '../lib/groupDebts';
+import { openShares } from '../lib/groupDebts';
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
@@ -597,14 +597,15 @@ export function AlbumDetailScreen({
   // Each pair's own debts as they would be without the payment open, which
   // the sheet's line says the changed one pays.
   const editingDebts = useMemo(() => {
-    if (!editingPayment) return [];
+    if (!editingPayment) return { open: [], previous: [] };
     const undone = new Set(editingPayment.settlementIds);
-    return pairwiseDebts(
-      openShares(
+    return {
+      previous: sharedSettlements.filter((item) => undone.has(item.id)),
+      open: openShares(
         sharedBills,
         sharedSettlements.filter((item) => !undone.has(item.id)),
       ),
-    );
+    };
   }, [editingPayment, sharedBills, sharedSettlements]);
   const paymentCurrencies = useMemo(() => {
     const codes = new Set(
@@ -1300,7 +1301,8 @@ export function AlbumDetailScreen({
           visible={editingPayment !== null}
           members={group.members}
           selfId={group.self.id}
-          debts={editingDebts}
+          open={editingDebts.open}
+          previous={editingDebts.previous}
           currencies={paymentCurrencies}
           editing={editingPayment}
           onClose={() => setEditingPayment(null)}

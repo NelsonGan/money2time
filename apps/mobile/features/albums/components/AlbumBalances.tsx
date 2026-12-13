@@ -598,7 +598,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           visible={recording}
           members={group.members}
           selfId={selfId}
-          debts={shared?.pairwise ?? []}
+          open={shared?.open ?? []}
           currencies={currencies.length ? currencies : [summary.reportingCurrency]}
           onClose={() => setRecording(false)}
           onConfirm={(payment, accountId) => {

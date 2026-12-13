@@ -56,6 +56,7 @@ import {
   openShares,
   paidFrom,
   pairwiseDebts,
+  recordPaymentRows,
   settleDebt,
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
@@ -4949,9 +4950,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const memberIds = albumGroupsRepository.memberIds(groupId);
         // A recording being changed goes in the first act, so the group never
         // holds both or neither; the new one is worked out without it.
-        let undo = opts.replacing
-          ? undonePaymentsRows(opts.replacing, albumGroupsRepository.listSettlements(groupId))
+        const replacing = new Set(opts.replacing);
+        const previous = opts.replacing
+          ? albumGroupsRepository
+              .listSettlements(groupId)
+              .filter((item) => replacing.has(item.id) && !item.deletedAt)
           : [];
+        let undo = undonePaymentsRows([...replacing], previous);
         const undoing = new Set(undo.map((write) => String(write.row.id)));
         // Record a payment pays the two people's own debt on their own bills
         // whether or not the group simplifies, so the bills between them
@@ -4961,7 +4966,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // A debt across more bills than one change takes (`MAX_WRITE_ROWS`)
         // is paid in parts, each its own act, until all of it is paid.
         let left = Math.round(debt.amount * 100);
-        if (opts.replacing && undo.length === 0) {
+        if (opts.replacing && (!undo.length || undo.length !== replacing.size)) {
           // The payment being changed was deleted meanwhile: nothing replaces it.
           Alert.alert('', I18n.t('albums.write.debt_changed'));
           left = 0;
@@ -4973,38 +4978,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               .listSettlements(groupId, memberIds)
               .filter((item) => !undoing.has(item.id)),
           );
-          // The debt as the group holds it now: a second tap, or a payment
-          // that landed meanwhile, never pays it twice.
-          const current = (simplified ? simplifyDebts(open) : pairwiseDebts(open)).find(
-            (item) =>
-              item.from === debt.from && item.to === debt.to && item.currency === debt.currency,
-          );
-          if (!current && !record) {
-            // Someone's payment or change landed since the sheet opened. As
-            // the message (a title is cut to two lines on Android).
+          // A normal Settle up is capped by the live net. Record is cash
+          // already exchanged, so it can exceed that net.
+          const current = record
+            ? debt
+            : (simplified ? simplifyDebts(open) : pairwiseDebts(open)).find(
+                (item) =>
+                  item.from === debt.from && item.to === debt.to && item.currency === debt.currency,
+              );
+          if (!current) {
             if (part === 0) Alert.alert('', I18n.t('albums.write.debt_changed'));
             break;
           }
-          // Simplify off, only the two people's own debt moves.
-          const want = Math.min(left, Math.round((current?.amount ?? 0) * 100));
-          const payments =
-            want > 0
-              ? settleDebt(
-                  open,
-                  { ...debt, amount: want / 100 },
-                  { simplified, maxRows: MAX_WRITE_ROWS - 1 - undo.length },
-                )
-              : [];
-          const onBills = Math.round(paidFrom(payments, debt.from) * 100);
-          // What is past the debt, once all of the debt is in this act, goes
-          // with it as one payment on no bill, so the act reads as one line.
-          const beyond = record && (onBills >= want || payments.length === 0) ? left - onBills : 0;
-          const rows = [
-            ...payments,
-            ...(beyond > 0
-              ? [{ expenseId: null, from: debt.from, to: debt.to, amount: beyond / 100 }]
-              : []),
-          ];
+          const remaining = { ...debt, amount: Math.min(left / 100, current.amount) };
+          const maxRows = MAX_WRITE_ROWS - undo.length;
+          // Keep an edit atomic, including all legs of a simplified payment.
+          // The write validator rejects oversized edits without undoing anything.
+          const rows = record
+            ? recordPaymentRows(open, remaining, previous, opts.replacing ? Infinity : maxRows)
+            : settleDebt(open, remaining, { simplified, maxRows });
           if (rows.length === 0) break;
           const ids = batchPaymentIds(rows.length, record ? RECORDING_BATCH_PREFIX : '');
           const sent = await sendGroupWrite(groupId, [
@@ -5030,7 +5022,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               paidThrough.set(ids[index], accountId);
             }
           });
-          left -= onBills + beyond;
+          left -= Math.round(paidFrom(rows, debt.from) * 100);
         }
       } catch (error) {
         reportError(error, { scope: 'album_group_payment' });

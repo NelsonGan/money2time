@@ -35,7 +35,7 @@ type Payment = Pick<
   Partial<Pick<AlbumSettlement, 'currency'>>;
 
 /** What one member still owes another on one bill, or on the payments made on no bill. */
-interface OpenShare {
+export interface OpenShare {
   /** The bill; null for payments recorded on no bill (`openShares`). */
   expenseId: string | null;
   /** The member who owes. */
@@ -526,6 +526,86 @@ export function settleDebt(
   return closed.length <= maxRows
     ? closed
     : asMuchAsFits(most, (amount) => paidFor(amount, false), maxRows);
+}
+
+/**
+ * Record actual cash, even when the receiver owes more in the other direction.
+ * The pair's net is useful for the preview but is not a limit on what the
+ * payer can pay on a bill. Prefer the bills being edited, then oldest first.
+ * Only money without a matching share needs the newer, bill-less format.
+ */
+export function recordPaymentRows(
+  open: readonly OpenShare[],
+  debt: GroupDebt,
+  previous: readonly Payment[] = [],
+  maxRows = Infinity,
+): BillPayment[] {
+  let left = cents(debt.amount);
+  if (left <= 0 || debt.from === debt.to) return [];
+  const bills = open.filter(
+    (share) => share.expenseId !== null && share.currency === debt.currency,
+  );
+  // Keep Settle up's offset for an ordinary payment within the net.
+  // Otherwise two equal, opposite shares could stay open after settling.
+  const pair = bills.filter(
+    (share) =>
+      (share.from === debt.from && share.to === debt.to) ||
+      (share.from === debt.to && share.to === debt.from),
+  );
+  const net = cents(paidFrom(pair, debt.from));
+  const prior = previous
+    .filter((item) => !item.deletedAt && item.currency === debt.currency)
+    .map((item) => ({
+      expenseId: item.expenseId,
+      from: item.fromMember,
+      to: item.toMember,
+      amount: item.amount,
+    }));
+  const sameEndpoints = paidFrom(prior, debt.from) > 0 && paidFrom(prior, debt.to) < 0;
+  const route = sameEndpoints
+    ? (() => {
+        const key = (item: BillPayment) => JSON.stringify([item.expenseId, item.from, item.to]);
+        const keys = new Set(prior.map(key));
+        return bills.filter((share) => keys.has(key(share)));
+      })()
+    : [];
+  // A simplified payment can go through another member. Keep that path
+  // only for the original endpoints, on legs still open on the same bills.
+  const routedFlow =
+    route.length &&
+    route.some(
+      (share) =>
+        (share.from !== debt.from && share.from !== debt.to) ||
+        (share.to !== debt.from && share.to !== debt.to),
+    )
+      ? flowAlong(owedOnBills(route), debt.from, debt.to, left)
+      : null;
+  const routed = (routedFlow?.amount ?? 0) > 0;
+  if (!routed && (net === left || (!previous.length && net > left))) {
+    return settleDebt(pair, debt, { simplified: false, maxRows });
+  }
+  const rows: BillPayment[] = [];
+  const used = new Set<OpenShare>();
+  if (sameEndpoints && route.length) {
+    const { flow, amount } = routedFlow ?? flowAlong(owedOnBills(route), debt.from, debt.to, left);
+    const onRoute = onBillsOf(route, flow);
+    if (onRoute.length <= maxRows) {
+      rows.push(...onRoute);
+      left -= amount;
+      // If money remains every direct share on this route was exhausted.
+      for (const share of route) used.add(share);
+    }
+  }
+  for (const share of pair) {
+    if (!left || rows.length >= maxRows) break;
+    if (used.has(share) || share.from !== debt.from || share.to !== debt.to) continue;
+    const amount = Math.min(left, cents(share.amount));
+    rows.push({ expenseId: share.expenseId, from: debt.from, to: debt.to, amount: amount / 100 });
+    left -= amount;
+  }
+  if (left > 0 && rows.length < maxRows)
+    rows.push({ expenseId: null, from: debt.from, to: debt.to, amount: left / 100 });
+  return rows;
 }
 
 /** What `member` paid out, less what they got, over `payments`: what an act of theirs paid. */

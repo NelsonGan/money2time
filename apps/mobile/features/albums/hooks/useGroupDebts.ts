@@ -12,8 +12,8 @@ import {
 interface GroupDebts {
   /** Who owes whom in the group now, simplified when the group has that on. */
   debts: GroupDebt[];
-  /** Each pair's own net, simplified or not: what Record a payment pays first. */
-  pairwise: GroupDebt[];
+  /** Open shares before netting, for Record a payment. */
+  open: ReturnType<typeof openShares>;
   /** Whether "Simplify group debts" is on. */
   simplified: boolean;
   /** What the group spent, and `selfId`'s part in it, per currency. */
@@ -45,7 +45,7 @@ export function useGroupDebts(groupId: string | null, selfId: string | null): Gr
     const pairwise = pairwiseDebts(open);
     return {
       debts: simplified ? simplifyDebts(open) : pairwise,
-      pairwise,
+      open,
       simplified,
       spending: groupTotals(expenses, selfId),
       offBill: new Set(
