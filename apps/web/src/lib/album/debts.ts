@@ -545,6 +545,28 @@ export function settleDebt(
     : asMuchAsFits(most, (amount) => paidFor(amount, false), maxRows);
 }
 
+/** `open` less the payments in `paid`, in `currency`, share by share. */
+function lessPaid(
+  open: readonly OpenShare[],
+  paid: readonly BillPayment[],
+  currency: string,
+): OpenShare[] {
+  const key = (item: { expenseId: string | null; from: string; to: string }) =>
+    JSON.stringify([item.expenseId, item.from, item.to]);
+  const left = new Map<string, number>();
+  for (const payment of paid) {
+    left.set(key(payment), (left.get(key(payment)) ?? 0) + cents(payment.amount));
+  }
+  return open.flatMap((share) => {
+    if (share.currency !== currency) return [share];
+    const taken = Math.min(left.get(key(share)) ?? 0, cents(share.amount));
+    if (taken <= 0) return [share];
+    left.set(key(share), (left.get(key(share)) ?? 0) - taken);
+    const rest = cents(share.amount) - taken;
+    return rest > 0 ? [{ ...share, amount: rest / 100 }] : [];
+  });
+}
+
 /**
  * Record actual cash, even when the receiver owes more in the other direction.
  * The pair's net is useful for the preview but is not a limit on what the
@@ -564,9 +586,28 @@ export function recordPaymentRows(
     deleted?: boolean;
   }[] = [],
   maxRows = Infinity,
+  simplified = false,
 ): BillPayment[] {
   let left = cents(debt.amount);
   if (left <= 0 || debt.from === debt.to) return [];
+  // A group that simplifies its debts lists the two's simplified debt, which
+  // can run along other members' bills: a new payment pays as much of it as
+  // it covers there first, as Settle up would, and only the rest is recorded
+  // as below. Without this, a payment past that debt would pay no bill.
+  if (simplified && !previous.length) {
+    const along = settleDebt(open, debt, { simplified: true, maxRows });
+    const paid = cents(paidFrom(along, debt.from));
+    if (along.length && paid < left) {
+      const rest = recordPaymentRows(
+        lessPaid(open, along, debt.currency),
+        { ...debt, amount: (left - paid) / 100 },
+        [],
+        maxRows - along.length,
+      );
+      return [...along, ...rest];
+    }
+    if (along.length) return along;
+  }
   const bills = open.filter(
     (share) => share.expenseId !== null && share.currency === debt.currency,
   );

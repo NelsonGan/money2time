@@ -151,6 +151,21 @@ export type PaybackDayEntry<T> =
     };
 
 /**
+ * Where each page of a list sorted by day starts: about `pageSize` rows a
+ * page, but never splitting a day, so the day's paybacks fold together
+ * (`foldPaybackDay`) and a lump sum keeps its card. A day longer than a page
+ * is one page.
+ */
+export function dayPageStarts(rows: readonly { dayKey: string }[], pageSize: number): number[] {
+  const starts = [0];
+  for (let index = Math.max(1, pageSize); index < rows.length; index += Math.max(1, pageSize)) {
+    while (index < rows.length && rows[index].dayKey === rows[index - 1].dayKey) index += 1;
+    if (index < rows.length) starts.push(index);
+  }
+  return starts;
+}
+
+/**
  * One day's rows with paybacks folded the same way the mobile app does:
  * 1. A person's lump-sum payback covering 2+ distinct bills on the day (by
  *    settlement batch first, then by scope + person) folds into one settlement.

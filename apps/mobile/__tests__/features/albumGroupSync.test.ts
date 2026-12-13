@@ -1,5 +1,5 @@
 import { DEFAULT_ALBUM_CATEGORY_LIST } from '~/features/albums/lib/albumCategories';
-import { albumRemovalPrompt, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
+import { albumRemovalPrompts, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 import {
   openShares,
   pairwiseDebts,
@@ -1837,9 +1837,9 @@ describe('taking a group’s bill out of its album', () => {
       { id: 'dinner:t:s1', type: 'transfer', amount: 10 },
     ]);
     const removal = planAlbumRemoval(GROUP, ['dinner'], transactionsRepository.list(), true);
-    expect(albumRemovalPrompt(removal, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_shared_paid',
-    );
+    expect(
+      albumRemovalPrompts(removal, albumGroupsRepository.listSettlements(GROUP), true),
+    ).toEqual(['delete_shared_paid']);
     takeOut(['dinner']);
     expect(liveTransactions()).toEqual([]);
     expect(albumGroupsRepository.listSettlements(GROUP).filter((s) => !s.deletedAt)).toHaveLength(
@@ -1893,8 +1893,8 @@ describe('taking a group’s bill out of its album', () => {
     expect(balances()).toEqual({ Aisha: -20 });
 
     const before = planAlbumRemoval(GROUP, ['dinner:x:s1'], transactionsRepository.list(), true);
-    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_payment',
+    expect(albumRemovalPrompts(before, albumGroupsRepository.listSettlements(GROUP), true)).toEqual(
+      ['delete_payment'],
     );
     expect(takeOut(['dinner:x:s1'])).toEqual({
       groupBills: [],
@@ -1922,8 +1922,8 @@ describe('taking a group’s bill out of its album', () => {
       transactionsRepository.list(),
       true,
     );
-    expect(albumRemovalPrompt(before, albumGroupsRepository.listSettlements(GROUP), true)).toBe(
-      'delete_shared_paid',
+    expect(albumRemovalPrompts(before, albumGroupsRepository.listSettlements(GROUP), true)).toEqual(
+      ['delete_shared_paid'],
     );
     expect(takeOut(['dinner', 'dinner:x:s1'])).toEqual({
       groupBills: ['dinner'],

@@ -1,4 +1,4 @@
-import { albumRemovalPrompt, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
+import { albumRemovalPrompts, planAlbumRemoval } from '~/features/albums/lib/albumRemoval';
 
 const ALBUM = 'trip-1';
 
@@ -112,31 +112,42 @@ describe('planAlbumRemoval', () => {
   });
 });
 
-describe('albumRemovalPrompt', () => {
+describe('albumRemovalPrompts', () => {
   it('asks delete_shared for unpaid group bills and delete_shared_paid when any has live payments', () => {
     const removal = { groupBills: ['b1', 'b2'], groupPayments: [], own: [] };
-    expect(albumRemovalPrompt(removal, [], false)).toBe('delete_shared');
-    expect(albumRemovalPrompt(removal, [{ expenseId: 'b2', deletedAt: '2026-12-12' }], false)).toBe(
-      'delete_shared',
-    );
-    expect(albumRemovalPrompt(removal, [{ expenseId: 'b2', deletedAt: null }], false)).toBe(
+    expect(albumRemovalPrompts(removal, [], false)).toEqual(['delete_shared']);
+    expect(
+      albumRemovalPrompts(removal, [{ expenseId: 'b2', deletedAt: '2026-12-12' }], false),
+    ).toEqual(['delete_shared']);
+    expect(albumRemovalPrompts(removal, [{ expenseId: 'b2', deletedAt: null }], false)).toEqual([
       'delete_shared_paid',
-    );
-    expect(albumRemovalPrompt(removal, [{ expenseId: null, deletedAt: null }], true)).toBe(
+    ]);
+    expect(albumRemovalPrompts(removal, [{ expenseId: null, deletedAt: null }], true)).toEqual([
       'delete_shared',
-    );
+    ]);
   });
 
   it('asks delete_payment when only group payment entries are selected', () => {
     const removal = { groupBills: [], groupPayments: ['b1:p:s1'], own: [] };
-    expect(albumRemovalPrompt(removal, [], false)).toBe('delete_payment');
-    expect(albumRemovalPrompt(removal, [], true)).toBe('delete_payment');
+    expect(albumRemovalPrompts(removal, [], false)).toEqual(['delete_payment']);
+    expect(albumRemovalPrompts(removal, [], true)).toEqual(['delete_payment']);
   });
 
-  it('asks remove for own entries only when confirmOwn is true, and null when empty', () => {
+  it('asks about the payment entries of other bills after the bills, since each undoes a payment', () => {
+    const removal = { groupBills: ['b1'], groupPayments: ['b2:x:s1'], own: ['own-1'] };
+    expect(albumRemovalPrompts(removal, [], true)).toEqual(['delete_shared', 'delete_payment']);
+    expect(albumRemovalPrompts(removal, [{ expenseId: 'b1', deletedAt: null }], false)).toEqual([
+      'delete_shared_paid',
+      'delete_payment',
+    ]);
+  });
+
+  it('asks remove for own entries only when confirmOwn is true, and nothing when empty', () => {
     const ownOnly = { groupBills: [], groupPayments: [], own: ['own-1'] };
-    expect(albumRemovalPrompt(ownOnly, [], true)).toBe('remove');
-    expect(albumRemovalPrompt(ownOnly, [], false)).toBeNull();
-    expect(albumRemovalPrompt({ groupBills: [], groupPayments: [], own: [] }, [], true)).toBeNull();
+    expect(albumRemovalPrompts(ownOnly, [], true)).toEqual(['remove']);
+    expect(albumRemovalPrompts(ownOnly, [], false)).toEqual([]);
+    expect(albumRemovalPrompts({ groupBills: [], groupPayments: [], own: [] }, [], true)).toEqual(
+      [],
+    );
   });
 });

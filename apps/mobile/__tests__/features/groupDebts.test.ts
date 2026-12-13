@@ -293,6 +293,62 @@ describe('recording and editing cash payments', () => {
     ]);
   });
 
+  it('pays a simplified debt along its bills before recording what goes past it', () => {
+    // a owes b on the hotel, b owes c on the car: simplified, a owes c 100.
+    const expenses = [bill('hotel', 'b', { a: 100 }), bill('car', 'c', { b: 100 })];
+    const open = openShares(expenses, []);
+    expect(text(simplifyDebts(open))).toEqual(['a>c MYR 100']);
+    const exact = settleDebt(open, { from: 'a', to: 'c', currency: 'MYR', amount: 100 });
+    for (const [amount, extra] of [
+      [101, 1],
+      [100.01, 0.01],
+    ]) {
+      const rows = recordPaymentRows(
+        open,
+        { from: 'a', to: 'c', currency: 'MYR', amount },
+        [],
+        Infinity,
+        true,
+      );
+      expect(rows).toEqual([...exact, { expenseId: null, from: 'a', to: 'c', amount: extra }]);
+      expect(paidFrom(rows, 'a')).toBe(amount);
+      // Both bills are paid; only the extra is owed back, by c.
+      const left = after(expenses, rows);
+      expect(left.filter((share) => share.expenseId !== null)).toEqual([]);
+      expect(text(simplifyDebts(left))).toEqual([`c>a MYR ${extra}`]);
+    }
+    // Within the debt, and in a group that does not simplify, as before.
+    const within = { from: 'a', to: 'c', currency: 'MYR', amount: 40 };
+    expect(recordPaymentRows(open, within, [], Infinity, true)).toEqual(settleDebt(open, within));
+    expect(recordPaymentRows(open, { ...within, amount: 101 })).toEqual([
+      { expenseId: null, from: 'a', to: 'c', amount: 101 },
+    ]);
+  });
+
+  it('pays the rest of a simplified overpayment on the two’s own bills, then on none', () => {
+    // a owes c 100 through b, and a also owes c 20 on a bill of c's own: all
+    // of it is the simplified debt; past it, the money goes on no bill.
+    const expenses = [
+      bill('hotel', 'b', { a: 100 }),
+      bill('car', 'c', { b: 100 }),
+      bill('taxi', 'c', { a: 20 }),
+    ];
+    const open = openShares(expenses, []);
+    expect(text(simplifyDebts(open))).toEqual(['a>c MYR 120']);
+    const rows = recordPaymentRows(
+      open,
+      { from: 'a', to: 'c', currency: 'MYR', amount: 125 },
+      [],
+      Infinity,
+      true,
+    );
+    expect(paidFrom(rows, 'a')).toBe(125);
+    expect(after(expenses, rows).filter((share) => share.expenseId !== null)).toEqual([]);
+    expect(rows.filter((row) => row.expenseId === null)).toEqual([
+      { expenseId: null, from: 'a', to: 'c', amount: 5 },
+    ]);
+  });
+
   it('conserves cents across equal, opposite and partial debts with or without prior payments', () => {
     for (const forward of [0, 1, 29, 30, 31, 100])
       for (const reverse of [0, 1, 29, 30, 31, 100]) {
