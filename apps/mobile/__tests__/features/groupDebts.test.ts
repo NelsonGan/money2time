@@ -325,6 +325,50 @@ describe('recording and editing cash payments', () => {
     ]);
   });
 
+  it('pays the simplified debt when a payment on no bill is changed to more', () => {
+    const expenses = [bill('hotel', 'b', { a: 100 }), bill('car', 'c', { b: 100 })];
+    const open = openShares(expenses, []);
+    const old = [payment('old', null, 'a', 'c', 40)];
+    const exact = settleDebt(open, { from: 'a', to: 'c', currency: 'MYR', amount: 100 });
+    expect(
+      recordPaymentRows(
+        open,
+        { from: 'a', to: 'c', currency: 'MYR', amount: 101 },
+        old,
+        Infinity,
+        true,
+      ),
+    ).toEqual([...exact, { expenseId: null, from: 'a', to: 'c', amount: 1 }]);
+  });
+
+  it('stops at the row limit inside a simplified debt, leaving the rest of it for the next act', () => {
+    // Four legs; three rows hold only the RM50 that two legs carry.
+    const expenses = [
+      bill('hotel', 'b', { a: 50 }),
+      bill('hostel', 'b', { a: 50 }),
+      bill('car', 'c', { b: 50 }),
+      bill('van', 'c', { b: 50 }),
+    ];
+    const open = openShares(expenses, []);
+    const toCy = { from: 'a', to: 'c', currency: 'MYR', amount: 101 };
+    const first = recordPaymentRows(open, toCy, [], 3, true);
+    expect(first.length).toBeLessThanOrEqual(3);
+    expect(first.every((row) => row.expenseId !== null)).toBe(true);
+    const rest = recordPaymentRows(
+      after(expenses, first),
+      { ...toCy, amount: toCy.amount - paidFrom(first, 'a') },
+      [],
+      Infinity,
+      true,
+    );
+    const all = [...first, ...rest];
+    expect(paidFrom(all, 'a')).toBe(101);
+    expect(after(expenses, all).filter((share) => share.expenseId !== null)).toEqual([]);
+    expect(all.filter((row) => row.expenseId === null)).toEqual([
+      { expenseId: null, from: 'a', to: 'c', amount: 1 },
+    ]);
+  });
+
   it('pays the rest of a simplified overpayment on the two’s own bills, then on none', () => {
     // a owes c 100 through b, and a also owes c 20 on a bill of c's own: all
     // of it is the simplified debt; past it, the money goes on no bill.

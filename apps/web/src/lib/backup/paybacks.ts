@@ -152,14 +152,18 @@ export type PaybackDayEntry<T> =
 
 /**
  * Where each page of a list sorted by day starts: about `pageSize` rows a
- * page, but never splitting a day, so the day's paybacks fold together
- * (`foldPaybackDay`) and a lump sum keeps its card. A day longer than a page
- * is one page.
+ * page, but a page runs on to its last day's end, so the day's paybacks fold
+ * together (`foldPaybackDay`) and a lump sum keeps its card. A day too long
+ * for that (past twice a page) is split as before.
  */
 export function dayPageStarts(rows: readonly { dayKey: string }[], pageSize: number): number[] {
+  const size = Math.max(1, pageSize);
   const starts = [0];
-  for (let index = Math.max(1, pageSize); index < rows.length; index += Math.max(1, pageSize)) {
-    while (index < rows.length && rows[index].dayKey === rows[index - 1].dayKey) index += 1;
+  for (let index = size; index < rows.length; index += size) {
+    let end = index;
+    while (end < rows.length && rows[end].dayKey === rows[end - 1].dayKey && end - starts[starts.length - 1] < 2 * size) end += 1;
+    if (end < rows.length && rows[end].dayKey === rows[end - 1].dayKey) end = index;
+    index = end;
     if (index < rows.length) starts.push(index);
   }
   return starts;

@@ -169,13 +169,16 @@ test("foldPaybackDay folds group lump sums per person/batch and falls back to pe
   );
 });
 
-test("dayPageStarts never splits a day across pages, so its lump sums fold together", () => {
+test("dayPageStarts runs a page on to its day's end, so its lump sums fold together", () => {
   const rows = (days: string) => [...days].map((dayKey) => ({ dayKey }));
   // A page of 3 that would end inside day b runs to b's end.
   assert.deepEqual(dayPageStarts(rows("aabbbcc"), 3), [0, 5]);
   assert.deepEqual(dayPageStarts(rows("abcdefg"), 3), [0, 3, 6]);
-  // A day longer than a page is one page.
-  assert.deepEqual(dayPageStarts(rows("aaaaaaab"), 3), [0, 7]);
+  // A day too long to finish within twice a page is split as before.
+  assert.deepEqual(dayPageStarts(rows("aaaaab"), 3), [0, 5]);
+  assert.deepEqual(dayPageStarts(rows("aaaaaaab"), 3), [0, 3, 7]);
+  // 1,500 rows of one day: pages of 20, the last running on to the end (40).
+  assert.equal(dayPageStarts(rows("a".repeat(1500)), 20).length, 74);
   assert.deepEqual(dayPageStarts(rows(""), 30), [0]);
   assert.deepEqual(dayPageStarts(rows("ab"), 0), [0, 1]);
   // Every row is on exactly one page.
@@ -185,7 +188,8 @@ test("dayPageStarts never splits a day across pages, so its lump sums fold toget
     for (let page = 0; page < starts.length; page += 1) {
       const end = starts[page + 1] ?? list.length;
       assert.ok(end > starts[page]);
-      if (page > 0) assert.notEqual(list[starts[page]].dayKey, list[starts[page] - 1].dayKey);
+      // From a page of 4 on, every day here ends within twice a page.
+      if (page > 0 && size >= 4) assert.notEqual(list[starts[page]].dayKey, list[starts[page] - 1].dayKey);
     }
   }
 });

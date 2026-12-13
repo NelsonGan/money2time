@@ -254,7 +254,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
   const sliceName = useSliceName();
   const { model } = useDashboard();
   const f = useFormat();
-  // Pages end at a day's end, so a lump sum is never split across two.
+  // Pages run on to a day's end, so a lump sum is not split across two.
   const pageStarts = useMemo(() => dayPageStarts(txs, pageSize), [txs, pageSize]);
   const pages = pageStarts.length;
   // A new list (another filter, another category) starts from its first page.
