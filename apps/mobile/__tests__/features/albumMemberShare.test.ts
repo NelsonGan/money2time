@@ -1,9 +1,11 @@
 import type { AlbumGroupPerson } from '~/features/albums/lib/albumPeople';
 import {
   albumEntryValue,
+  breakdownBillRow,
   breakdownMemberOptions,
   groupBillShareEntry,
   memberShare,
+  personalBreakdownRow,
 } from '~/features/albums/lib/memberShare';
 import type { TransactionSplit } from '~/types';
 
@@ -54,53 +56,97 @@ describe('albumEntryValue', () => {
   });
 });
 
-describe('albumEntryValue with the group’s bill', () => {
-  // Dan paid RM90, split three ways; the user's own entry holds only their RM30.
-  const bill = groupBillShareEntry(
-    {
-      amount: 90,
+it('keeps offline category rows at the chart’s selected share and frozen conversion', () => {
+  const entry = {
+    amount: 90,
+    reportingAmount: 180,
+    splits: [makeSplit({ isSelf: true, amount: 30 }), makeSplit({ amount: 60 })],
+  };
+  expect(personalBreakdownRow(entry, aisha)).toMatchObject({ amount: 60, reportingAmount: 120 });
+  expect(personalBreakdownRow(entry, self)).toMatchObject({ amount: 30, reportingAmount: 60 });
+  expect(personalBreakdownRow(entry, ben)).toBeNull();
+  expect(personalBreakdownRow(entry, null)).toBe(entry);
+});
+
+describe('shared Breakdown chart and category rows', () => {
+  const bill = {
+    amount: 100000,
+    shares: [
+      { memberId: 'viewer', amount: 33333.33 },
+      { memberId: 'payer', amount: 33333.34 },
+      { memberId: 'third', amount: 33333.33 },
+    ],
+  };
+  const rates = { base: 'MYR', rates: { MYR: 1, VND: 6270 }, asOfDate: null };
+  const payer = { kind: 'person', id: 'payer', name: 'Dan' } as const;
+  const entry = {
+    currency: 'VND',
+    reportingCurrency: 'MYR',
+    amount: 33333.33,
+    reportingAmount: 5.31,
+    fxRate: 1 / 6280,
+  };
+  const shares = (viewer: string) =>
+    groupBillShareEntry(bill, viewer, (id) => (id === 'payer' ? 'Dan' : id));
+
+  it('shows the payer’s extra cent on all phones, regardless of the saved conversion', () => {
+    const paid = { ...entry, amount: 100000, reportingAmount: 16, fxRate: 1 / 6250 };
+    const outsider = { ...entry, amount: 0, reportingAmount: 0, fxRate: null };
+    const expected = { amount: 33333.34, reportingAmount: 5.32 };
+    expect(breakdownBillRow(entry, shares('viewer'), payer, 'MYR', rates)).toMatchObject(expected);
+    expect(breakdownBillRow(paid, shares('payer'), self, 'MYR', rates)).toMatchObject(expected);
+    expect(breakdownBillRow(outsider, shares('other'), payer, 'MYR', rates)).toMatchObject(
+      expected,
+    );
+    expect(breakdownBillRow(outsider, shares('other'), self, 'MYR', rates)).toBeNull();
+    expect(entry.amount).toBe(33333.33);
+    expect(entry.reportingAmount).toBe(5.31);
+  });
+
+  it('keeps self, Everyone and name-only selections distinct', () => {
+    const group = shares('viewer');
+    expect(breakdownBillRow(entry, group, self, 'MYR', rates)?.amount).toBe(33333.33);
+    expect(breakdownBillRow(entry, group, null, 'MYR', rates)).toMatchObject({
+      amount: 100000,
+      reportingAmount: 15.95,
+    });
+    expect(breakdownBillRow(entry, group, { ...payer, id: null }, 'MYR', rates)?.amount).toBe(
+      33333.34,
+    );
+  });
+
+  it('adds all parts of the selected share on either phone', () => {
+    const parts = {
+      amount: 100000,
       shares: [
-        { memberId: 'm-me', amount: 30 },
-        { memberId: 'm-dan', amount: 30 },
-        { memberId: 'm-aisha', amount: 30 },
+        { memberId: 'payer', amount: 30000 },
+        { memberId: 'payer', amount: 3333.34 },
+        { memberId: 'viewer', amount: 66666.66 },
       ],
-    },
-    'm-me',
-    (id) => ({ 'm-me': 'Me', 'm-dan': 'Dan', 'm-aisha': 'Aisha' })[id] ?? '',
-  );
-  const entry = { amount: 30 };
-
-  it('counts the whole bill for Everyone, at the entry’s rate', () => {
-    expect(albumEntryValue(entry, 300, null, bill)).toBe(900);
+    };
+    const group = (id: string) => groupBillShareEntry(parts, id, (name) => name);
+    expect(breakdownBillRow(entry, group('payer'), self, 'MYR', rates)?.amount).toBe(33333.34);
+    expect(breakdownBillRow(entry, group('viewer'), payer, 'MYR', rates)?.amount).toBe(33333.34);
   });
 
-  it('counts each member by their share of the bill, whoever looks', () => {
-    expect(albumEntryValue(entry, 300, self, bill)).toBe(300);
-    expect(albumEntryValue(entry, 300, { kind: 'person', id: 'm-dan', name: 'Dan' }, bill)).toBe(
-      300,
-    );
-    // A member who left is found by name.
-    expect(albumEntryValue(entry, 300, { kind: 'person', id: null, name: 'aisha' }, bill)).toBe(
-      300,
-    );
-  });
-
-  it('counts a bill the user is not on for the people on it, not for the user', () => {
-    const theirs = groupBillShareEntry(
-      {
-        amount: 60,
-        shares: [
-          { memberId: 'm-dan', amount: 20 },
-          { memberId: 'm-aisha', amount: 40 },
-        ],
-      },
-      'm-me',
+  it('rounds an exact half sen up without multiplying by a rounded reciprocal', () => {
+    const table = { ...rates, rates: { MYR: 1, VND: 6000 } };
+    const group = groupBillShareEntry(
+      { amount: 10170, shares: [{ memberId: 'payer', amount: 10170 }] },
+      'viewer',
       (id) => id,
     );
-    const row = { amount: 60 };
-    expect(albumEntryValue(row, 60, null, theirs)).toBe(60);
-    expect(albumEntryValue(row, 60, self, theirs)).toBeNull();
-    expect(albumEntryValue(row, 60, { kind: 'person', id: 'm-aisha', name: 'A' }, theirs)).toBe(40);
+    expect(breakdownBillRow(entry, group, payer, 'MYR', table)?.reportingAmount).toBe(1.7);
+  });
+
+  it('uses the frozen rate only when the table lacks one and omits an unpriced bill', () => {
+    const missing = { ...rates, rates: { MYR: 1 } };
+    expect(breakdownBillRow(entry, shares('viewer'), payer, 'MYR', missing)?.fxRate).toBe(
+      entry.fxRate,
+    );
+    expect(
+      breakdownBillRow({ ...entry, fxRate: null }, shares('viewer'), payer, 'MYR', missing),
+    ).toBeNull();
   });
 });
 

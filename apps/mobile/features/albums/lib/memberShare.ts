@@ -5,12 +5,14 @@
  * "Everyone" is the album's entries as they stand. A person is their share of
  * each bill: the user's own entries in full and the Me row of a split bill,
  * or for anyone else their row of each split bill. Shares are in the bill's
- * currency; the screen turns them into the entry's displayed value by the
- * entry's own rate (`displayValue × share / amount`).
+ * currency. Group bills use the album or app rate for every viewer. Other
+ * entries keep their own rate.
  */
 
 import { friendShare, isFriendPaidBill } from '~/features/transactions/lib/splitPayer';
-import type { AlbumExpense, TransactionSplit } from '~/types';
+import type { AlbumExpense, RateTable, TransactionSplit, TransactionWithRelations } from '~/types';
+import { resolveRate } from '~/utils/currency';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import { type AlbumGroupPerson, personNameKey } from './albumPeople';
 
@@ -101,23 +103,73 @@ export function groupBillShareEntry(
 }
 
 /**
- * Keep the entry's exchange or hourly rate when showing a share. Everyone
- * gets the full display value. A missing share contributes no category row.
- * With the group's `bill` (`groupBillShareEntry`, in the entry's currency),
- * the shares are the bill's, at the entry's rate: the user's entry for a bill
- * a friend paid holds only their own share, but the bill counts in full.
+ * A display-only row for the chart and its category list. Convert the actual
+ * share once. The viewer's saved amount can be the whole bill, a different
+ * person's rounded share, or zero on a bill they aren't on.
  */
+export function breakdownBillRow<
+  T extends Pick<
+    TransactionWithRelations,
+    'amount' | 'currency' | 'reportingCurrency' | 'reportingAmount' | 'fxRate'
+  >,
+>(
+  entry: T,
+  bill: ShareEntry,
+  member: BreakdownMember | null,
+  base: string,
+  table: RateTable,
+): T | null {
+  // A group can have several parts for one person. Sum them for self
+  // exactly as for another member, even when the viewer paid the bill.
+  const amount = member
+    ? normalizeMoneyAmount(
+        (bill.splits ?? []).reduce((sum, split) => {
+          const selected = member.kind === 'self' ? split.isSelf : isPerson(split, member);
+          return selected ? sum + split.amount : sum;
+        }, 0),
+      )
+    : bill.amount;
+  if (!(amount > 0)) return null;
+  // Divide minor units by the quote before rounding. Multiplying by the
+  // reciprocal can move an exact half-cent just below the rounding boundary.
+  const quote = resolveRate(base, entry.currency, table);
+  // An older entry may still have a frozen rate after a currency was removed.
+  const fxRate = quote ? 1 / quote : entry.reportingCurrency === base ? entry.fxRate : null;
+  if (!fxRate || !Number.isFinite(fxRate) || fxRate <= 0) return null;
+  return {
+    ...entry,
+    amount,
+    reportingCurrency: base,
+    fxRate,
+    reportingAmount: quote
+      ? Math.round(Math.round(amount * 100) / quote) / 100
+      : normalizeMoneyAmount(amount * fxRate),
+  };
+}
+
+/** Project an offline split without losing the entry's frozen conversion. */
+export function personalBreakdownRow<T extends ShareEntry & { reportingAmount: number | null }>(
+  entry: T,
+  member: BreakdownMember | null,
+): T | null {
+  if (!member) return entry;
+  const amount = memberShare(entry, member);
+  if (!(amount > 0 && entry.amount > 0)) return null;
+  if (amount === entry.amount) return entry;
+  return {
+    ...entry,
+    amount,
+    reportingAmount:
+      entry.reportingAmount === null ? null : (entry.reportingAmount * amount) / entry.amount,
+  };
+}
+
+/** Non-group entries keep their own exchange or hourly rate. */
 export function albumEntryValue(
   entry: ShareEntry,
   displayValue: number,
   member: BreakdownMember | null,
-  bill?: ShareEntry | null,
 ): number | null {
-  if (bill) {
-    if (!(entry.amount > 0)) return null;
-    const whole = member ? memberShare(bill, member) : bill.amount;
-    return whole > 0 ? (displayValue * whole) / entry.amount : null;
-  }
   if (!member) return displayValue;
   const share = memberShare(entry, member);
   return share > 0 && entry.amount > 0 ? (displayValue * share) / entry.amount : null;

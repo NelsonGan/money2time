@@ -119,7 +119,7 @@ import {
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
 import { undonePaymentRows } from '../lib/groupRows';
-import { albumEntryValue, breakdownMemberOptions } from '../lib/memberShare';
+import { breakdownMemberOptions } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
@@ -247,6 +247,8 @@ export function AlbumDetailScreen({
     othersBillById,
     billShares,
     othersBillsCounted,
+    breakdownRow,
+    breakdownValue,
     ownShareOf,
     subtotalNet,
   } = albumBills;
@@ -628,7 +630,10 @@ export function AlbumDetailScreen({
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => albumEntryValue(t, displayValue(t), breakdownMember, billShares?.get(t.id)),
+        valueOf: (t) => {
+          const row = breakdownRow(t, breakdownMember);
+          return row ? breakdownValue(row) : null;
+        },
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,
@@ -636,12 +641,12 @@ export function AlbumDetailScreen({
         albumCategories: group.share ? groupCategories : undefined,
       }),
     [
-      billShares,
       breakdownCandidates,
       breakdownMember,
+      breakdownRow,
+      breakdownValue,
       categories,
       categoryById,
-      displayValue,
       byAlbumCategory,
       group.share,
       groupCategories,
@@ -664,10 +669,19 @@ export function AlbumDetailScreen({
         categoryRootLabel: rootCategory?.name ?? row.label,
         categoryRootEmoji: rootCategory?.icon ?? row.emoji,
         categoryRootColor: chartCategoryColor(index),
+        albumBreakdownMember: group.share || memberOptions.length ? breakdownMember : undefined,
         albumId,
       });
     },
-    [albumId, breakdownRows, getCategoryById, onOpenBreakdown],
+    [
+      albumId,
+      breakdownMember,
+      breakdownRows,
+      getCategoryById,
+      group.share,
+      memberOptions.length,
+      onOpenBreakdown,
+    ],
   );
 
   const openPersonHere = useCallback(

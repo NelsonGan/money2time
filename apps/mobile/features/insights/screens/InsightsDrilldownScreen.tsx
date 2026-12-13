@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Users } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';
@@ -34,6 +35,7 @@ import {
   AlbumBillViewContext,
 } from '~/features/albums/lib/albumBillSides';
 import { albumCategoryRows } from '~/features/albums/lib/albumBreakdown';
+import type { BreakdownMember } from '~/features/albums/lib/memberShare';
 import {
   BREAKDOWN_PIE_LABEL_HEIGHT,
   BREAKDOWN_PIE_LABEL_LINE_LENGTH,
@@ -55,8 +57,11 @@ import {
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
+import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
+import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
@@ -188,6 +193,8 @@ export interface InsightsDrilldownPayload {
    * subcategory drilldowns carry the same album context.
    */
   albumId?: string;
+  /** Album Breakdown only. null means Everyone, undefined is an ordinary drilldown. */
+  albumBreakdownMember?: BreakdownMember | null;
   /**
    * An album's line in a category list: the album's entries open on its own
    * breakdown by category (a shared album's categories, else the user's).
@@ -230,7 +237,7 @@ export function InsightsDrilldownScreen({
     updateTransactionsBulk,
     deleteTransactionsBulk,
     getAlbumTransactionIds,
-    getDisplayValueForTransaction,
+    getDisplayValueForTransaction: entryDisplayValue,
     getTrueHourlyRateForDate,
   } = useApp();
   const { transactions } = useTransactions();
@@ -331,7 +338,27 @@ export function InsightsDrilldownScreen({
     albumGroup,
     groupBills,
   );
-  const [billView, setBillView] = useState<AlbumBillView>('owed');
+  const member = payload.albumBreakdownMember;
+  const [billView, setBillView] = useState<AlbumBillView>(member === undefined ? 'owed' : 'share');
+  const { breakdownRow, breakdownValue } = groupBills;
+  const showingBreakdown = member !== undefined && billView === 'share';
+  const getDisplayValueForTransaction = showingBreakdown ? breakdownValue : entryDisplayValue;
+  const me = useSelfPerson();
+  const memberName =
+    member === null
+      ? I18n.t('albums.breakdown_everyone')
+      : member?.kind === 'person'
+        ? (member.id && groupBills.names.get(member.id)) || member.name
+        : me.name;
+  const shareLabel =
+    member === null
+      ? memberName
+      : member?.kind === 'person'
+        ? I18n.t('assistant.chart.columns.member_share', { name: memberName })
+        : I18n.t('albums.bill.day_share');
+  // The debt view always belongs to the viewer, even after picking someone else.
+  const headerName = showingBreakdown ? memberName : me.name;
+  const showSelf = !showingBreakdown || member?.kind === 'self';
   // A bill the user is not on sorts by its whole amount, as the Breakdown counts it.
   const countedById = useMemo(
     () => new Map(othersBillsCounted.map((row) => [row.id, row])),
@@ -343,7 +370,7 @@ export function InsightsDrilldownScreen({
       if (drilldownSortOption !== 'largest_value' || items.length < 2) return items;
       const valueById = new Map<string, number>();
       items.forEach((item) => {
-        const counted = countedById.get(item.id) ?? item;
+        const counted = showingBreakdown ? item : (countedById.get(item.id) ?? item);
         valueById.set(
           item.id,
           settings.displayMode === 'time'
@@ -363,7 +390,13 @@ export function InsightsDrilldownScreen({
       });
       return sorted;
     },
-    [countedById, drilldownSortOption, getDisplayValueForTransaction, settings.displayMode],
+    [
+      countedById,
+      showingBreakdown,
+      drilldownSortOption,
+      getDisplayValueForTransaction,
+      settings.displayMode,
+    ],
   );
   const { resolvedTransactions, payloadTransactionById } = useMemo(() => {
     const requestedTransactionIds = new Set(payload.transactionIds);
@@ -389,7 +422,8 @@ export function InsightsDrilldownScreen({
     payload.transactionIds.forEach((id) => {
       const transaction = nextTransactionById.get(id) ?? othersBillById.get(id);
       if (transaction) {
-        resolved.push(transaction);
+        const row = showingBreakdown ? breakdownRow(transaction, member) : transaction;
+        if (row) resolved.push(row);
         if (othersBillById.has(id)) othersListed = true;
       }
     });
@@ -401,6 +435,9 @@ export function InsightsDrilldownScreen({
     };
   }, [
     albumMemberIds,
+    breakdownRow,
+    showingBreakdown,
+    member,
     othersBillById,
     payload.transactionIds,
     rootCategoryId,
@@ -786,9 +823,16 @@ export function InsightsDrilldownScreen({
         toggleSelection(transaction.id);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(payloadTransactionById.get(transaction.id) ?? transaction);
     },
-    [isSelectionMode, onOpenTransaction, othersBillById, showOthersBill, toggleSelection],
+    [
+      isSelectionMode,
+      payloadTransactionById,
+      onOpenTransaction,
+      othersBillById,
+      showOthersBill,
+      toggleSelection,
+    ],
   );
   const handleTransactionSplitBadgePress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -797,12 +841,18 @@ export function InsightsDrilldownScreen({
         return;
       }
       if (onOpenTransactionSplitBadge) {
-        onOpenTransactionSplitBadge(transaction);
+        onOpenTransactionSplitBadge(payloadTransactionById.get(transaction.id) ?? transaction);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(payloadTransactionById.get(transaction.id) ?? transaction);
     },
-    [isSelectionMode, onOpenTransaction, onOpenTransactionSplitBadge, toggleSelection],
+    [
+      isSelectionMode,
+      payloadTransactionById,
+      onOpenTransaction,
+      onOpenTransactionSplitBadge,
+      toggleSelection,
+    ],
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -834,8 +884,12 @@ export function InsightsDrilldownScreen({
     [payloadTransactionById, selectedTransactionIds],
   );
   const duplicableSelectedTransactions = useMemo(
-    () => selectDuplicableTransactions(displayedTransactions, selectedTransactionIds),
-    [displayedTransactions, selectedTransactionIds],
+    () =>
+      selectDuplicableTransactions(
+        displayedTransactions.map((t) => payloadTransactionById.get(t.id) ?? t),
+        selectedTransactionIds,
+      ),
+    [displayedTransactions, payloadTransactionById, selectedTransactionIds],
   );
   const handleOpenDuplicatePicker = useCallback(() => {
     if (duplicableSelectedTransactions.length === 0) return;
@@ -1048,7 +1102,35 @@ export function InsightsDrilldownScreen({
   return (
     <SettingsPageLayout>
       <View style={styles.headerContainer}>
-        <SettingsHeader className="px-0 pt-5 pb-3" onBack={handleHeaderBack} title={headerTitle} />
+        <SettingsHeader
+          className="px-0 pt-5 pb-3"
+          onBack={handleHeaderBack}
+          title={headerTitle}
+          subtitle={
+            member !== undefined ? (
+              <View
+                {...REPLAY_PRIVATE}
+                accessible
+                accessibilityLabel={showingBreakdown ? shareLabel : I18n.t('albums.bill.view_owed')}
+                className="min-w-0 flex-row items-center justify-center gap-1.5"
+              >
+                {showingBreakdown && member === null ? (
+                  <Users size={16} color={themeColors.textMuted} />
+                ) : (
+                  <PersonAvatar
+                    name={headerName}
+                    size={18}
+                    partyKey={showSelf ? null : debtPartyKey(headerName)}
+                    imageUri={showSelf ? me.avatarUri : null}
+                  />
+                )}
+                <Text variant="caption" numberOfLines={1} className="shrink">
+                  {headerName}
+                </Text>
+              </View>
+            ) : undefined
+          }
+        />
       </View>
 
       {isSelectionMode ? (
@@ -1091,7 +1173,7 @@ export function InsightsDrilldownScreen({
             />
           </ScrollView>
           {billSides && displayedTransactions.length > 0 ? (
-            <AlbumBillViewToggle value={billView} onChange={setBillView} />
+            <AlbumBillViewToggle value={billView} onChange={setBillView} shareLabel={shareLabel} />
           ) : null}
         </View>
       ) : null}
@@ -1355,17 +1437,22 @@ export function InsightsDrilldownScreen({
 
       {shouldShowTransactions ? (
         <AlbumBillSidesContext.Provider value={billSides}>
-          <AlbumBillViewContext.Provider value={billView}>
+          <AlbumBillViewContext.Provider value={showingBreakdown ? 'breakdown' : billView}>
             <ActivityTransactionList
               transactions={displayedTransactions}
               {...(billSides && billView === 'share'
-                ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+                ? {
+                    subtotalShareOf: showingBreakdown ? undefined : ownShareOf,
+                    subtotalLabel: shareLabel,
+                  }
                 : { subtotalNet })}
               isSelectable={isSelectableRow}
               displaySettings={transactionDisplaySettings}
               getDisplayValueForTransaction={getDisplayValueForTransaction}
               getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-              reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+              reimbursementsCountAsExpense={
+                (showingBreakdown && !!billSides) || settings.reimbursementsCountAsExpense
+              }
               onTransactionPress={handleTransactionPress}
               onTransactionLongPress={handleTransactionLongPress}
               onTransactionSplitBadgePress={handleTransactionSplitBadgePress}

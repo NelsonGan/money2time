@@ -4,10 +4,11 @@
  * they stand. A person is their share of each bill: the user's own entries in
  * full and their Me row of a split bill, or for anyone else their row of each
  * split bill, matched by name. Shares are in the bill's own currency, so the
- * page scales each entry by `share / originalAmount`. No imports but the
- * split-payer rules, so the tests can load it.
+ * page scales offline entries by share and converts group shares directly.
  */
 
+import { reportingRates } from "./reporting-rates.ts";
+import type { ExchangeRateRow } from "./types";
 import { billPayer, type PayerSplit } from "./split-payer.ts";
 
 /** Who a breakdown is for: the user, or a person by their case-folded name. */
@@ -90,13 +91,31 @@ export function memberTransactions<T extends { id: string; originalAmount: numbe
   });
 }
 
+/** Use the same quote and rounding as mobile, even for exact half cents.
+ * A group bill always has a currency code. Missing quotes must not cause
+ * the legacy single-currency fallback to treat foreign amounts as local. */
+export function groupBillConverter(
+  base: string,
+  album: { base: string; rates: Record<string, number> } | null,
+  rows?: ExchangeRateRow[],
+) {
+  const rates = reportingRates(base, rows);
+  return (amount: number, currency: string): number | null => {
+    if (currency === base) return amount;
+    const quote = (album?.base === base ? album.rates[currency] : undefined) ?? rates.get(currency);
+    if (!quote || !Number.isFinite(quote) || quote <= 0) return null;
+    return Math.round(Math.round(amount * 100) / quote) / 100;
+  };
+}
+
 /** A shared album's bill, as the group keeps it. */
 type GroupShareBill = { amount: number; shares: readonly { memberId: string; amount: number }[]; deleted: boolean };
 
 /** The whole bill (`memberId` null: Everyone) or one member's share of it, in its own currency. */
 export function groupBillShare(bill: GroupShareBill, memberId: string | null): number {
   if (memberId === null) return bill.amount;
-  return bill.shares.reduce((sum, share) => (share.memberId === memberId ? sum + share.amount : sum), 0);
+  const total = bill.shares.reduce((sum, share) => (share.memberId === memberId ? sum + share.amount : sum), 0);
+  return Math.round(total * 100) / 100;
 }
 
 /** An entry a payment on a group bill made (`<bill>:t|x:<settlement>`): money moving, already in the bill's shares. */
@@ -105,13 +124,8 @@ export function isBillPaymentEntry(id: string): boolean {
 }
 
 /**
- * A shared album's breakdown, as the app's (features/albums/lib/memberShare.ts,
- * `albumEntryValue` with the group's bill): every bill by the group's shares,
- * so it reads the same on every phone. An entry of the user's for a bill is
- * scaled by the entry's own rate to the whole bill or the member's share, and
- * counts whatever the user's own reimbursement setting says of it; `others`
- * (the bills the user is not on, at their whole amount) by the member's share.
- * An entry that is no bill counts as before, for Everyone and the user only.
+ * Convert each selected share directly by the trip or app rate, just as
+ * mobile does. Omit a foreign bill if neither a current nor a saved rate exists.
  */
 export function groupBreakdownTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number; spending: boolean }>(
   entries: readonly T[],
@@ -120,14 +134,24 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
   splitsByTx: ReadonlyMap<string, readonly PayerSplit[]>,
   memberId: string | null,
   selfId: string,
+  toMain: (amount: number, tx: T) => number | null,
+  hoursFor: (amount: number, tx: T) => number,
 ): T[] {
   const scaled = (tx: T, share: number, whole: number): T[] =>
     share > 0 && whole > 0 ? [{ ...tx, amount: (tx.amount * share) / whole, hours: (tx.hours * share) / whole, spending: true }] : [];
+  const billRows = (tx: T, bill: GroupShareBill): T[] => {
+    const share = groupBillShare(bill, memberId);
+    if (!(share > 0)) return [];
+    const converted = toMain(share, tx);
+    if (converted === null) return [];
+    const amount = Math.round(converted * 100) / 100;
+    return [{ ...tx, originalAmount: share, amount, hours: hoursFor(amount, tx), spending: true }];
+  };
   return [
     ...entries.flatMap((tx) => {
       const original = Math.abs(tx.originalAmount);
       const bill = bills.get(tx.id);
-      if (bill && !bill.deleted) return scaled(tx, groupBillShare(bill, memberId), original);
+      if (bill && !bill.deleted) return billRows(tx, bill);
       if (bill || isBillPaymentEntry(tx.id) || !tx.spending) return [];
       if (memberId === null) return [tx];
       if (memberId !== selfId) return [];
@@ -135,7 +159,7 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
     }),
     ...others.flatMap((tx) => {
       const bill = bills.get(tx.id);
-      return bill ? scaled(tx, groupBillShare(bill, memberId), bill.amount) : [];
+      return bill && !bill.deleted ? billRows(tx, bill) : [];
     }),
   ];
 }

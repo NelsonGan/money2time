@@ -4,13 +4,20 @@ import { useApp } from '~/context/AppContext';
 import { I18n } from '~/lib/i18n';
 import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
 import type { Album, TransactionWithRelations } from '~/types';
+import { amountToHoursByRate } from '~/utils/formatters';
 
 import type { AlbumBillPreview } from '../components/AlbumBillPreviewSheet';
 import { albumBillSides, billToMain, isBillPaymentEntry, openByBill } from '../lib/albumBillSides';
 import type { AlbumCategoryDef } from '../lib/albumCategories';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { openShares } from '../lib/groupDebts';
-import { groupBillShareEntry, memberShare } from '../lib/memberShare';
+import {
+  breakdownBillRow,
+  type BreakdownMember,
+  groupBillShareEntry,
+  memberShare,
+  personalBreakdownRow,
+} from '../lib/memberShare';
 import { othersBillRows, withBillAmounts } from '../lib/othersBills';
 import {
   listGroupExpenses,
@@ -33,7 +40,7 @@ export function useSharedAlbumBills(
   entryIds: ReadonlySet<string>,
   groupCategories: readonly AlbumCategoryDef[],
 ) {
-  const { rateTable, settings } = useApp();
+  const { rateTable, settings, getTrueHourlyRateForDate } = useApp();
   const groupId = group.share ? group.share.ledgerId : null;
   const bills = useSyncExternalStore(subscribeAlbumGroups, () => listGroupExpenses(groupId));
   // What is still owed on each bill, payments made on it set off.
@@ -108,15 +115,38 @@ export function useSharedAlbumBills(
   );
   // The bills the user is not on, at their whole amount in the main currency
   // by the album's own rates (else the app's), for the Breakdown.
-  const othersBillsCounted = useMemo(() => {
-    if (othersBills.length === 0) return othersBills;
-    const base = settings.currencyCode;
-    const table = rateTableWithAlbumRates(rateTable, {
-      base,
-      rates: albumRatesInto(album?.fxRates, base),
-    });
-    return withBillAmounts(othersBills, bills, base, table);
-  }, [album?.fxRates, bills, othersBills, rateTable, settings.currencyCode]);
+  const base = settings.currencyCode;
+  const table = useMemo(
+    () =>
+      rateTableWithAlbumRates(rateTable, {
+        base,
+        rates: albumRatesInto(album?.fxRates, base),
+      }),
+    [album?.fxRates, base, rateTable],
+  );
+  const othersBillsCounted = useMemo(
+    () => (othersBills.length ? withBillAmounts(othersBills, bills, base, table) : othersBills),
+    [base, bills, othersBills, table],
+  );
+  const breakdownRow = useCallback(
+    (entry: TransactionWithRelations, member: BreakdownMember | null) => {
+      const bill = billShares?.get(entry.id);
+      return bill
+        ? breakdownBillRow(entry, bill, member, base, table)
+        : personalBreakdownRow(entry, member);
+    },
+    [base, billShares, table],
+  );
+  // The app's usual time lookup caches the viewer's amount by transaction id.
+  const breakdownValue = useCallback(
+    (row: TransactionWithRelations) => {
+      const money = row.reportingAmount ?? row.amount;
+      return settings.displayMode === 'time'
+        ? amountToHoursByRate(money, getTrueHourlyRateForDate(row.date))
+        : money;
+    },
+    [getTrueHourlyRateForDate, settings.displayMode],
+  );
 
   // In the "Your share" view each day adds up the user's share of its bills
   // (what they spent that day), from the group's bill; a payment on a bill is
@@ -161,6 +191,8 @@ export function useSharedAlbumBills(
     othersBillById,
     billShares,
     othersBillsCounted,
+    breakdownRow,
+    breakdownValue,
     ownShareOf,
     subtotalNet,
   };

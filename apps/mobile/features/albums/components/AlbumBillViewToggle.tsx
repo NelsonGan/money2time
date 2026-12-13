@@ -20,8 +20,10 @@ const OPTIONS = [
 export function AlbumBillViewToggle({
   value,
   onChange,
+  shareLabel,
 }: {
   value: AlbumBillView;
+  shareLabel?: string;
   onChange: (value: AlbumBillView) => void;
 }) {
   const themeColors = useThemeColors();
@@ -33,7 +35,7 @@ export function AlbumBillViewToggle({
           <Pressable
             key={option}
             accessibilityRole="button"
-            accessibilityLabel={I18n.t(label)}
+            accessibilityLabel={option === 'share' && shareLabel ? shareLabel : I18n.t(label)}
             accessibilityState={{ selected: active }}
             hitSlop={4}
             testID={`album-bill-view-${option}`}

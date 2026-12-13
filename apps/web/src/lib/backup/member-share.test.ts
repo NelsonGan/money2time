@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { breakdownKey, groupBillShare, groupBreakdownTransactions, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
+import { breakdownKey, groupBillConverter, groupBillShare, groupBreakdownTransactions, memberTransactions, memberShare, personKey, tripPeople } from "./member-share.ts";
 
 const selfPaid = [
   { id: "me", transaction_id: "dinner", amount: 30, is_self: 1 },
@@ -86,7 +86,7 @@ const entry = (id: string, amount: number, extra = {}) => ({ id, originalAmount:
 const groupEntries = [entry("dinner", 30, { spending: false }), entry("dinner:x:s1", 10), entry("snack", 5)];
 const groupOthers = [entry("spa", 60)];
 const totals = (memberId: string | null) =>
-  Object.fromEntries(groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), memberId, "me").map((tx) => [tx.id, tx.amount]));
+  Object.fromEntries(groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), memberId, "me", (share) => share * 2, (amount) => amount / 20).map((tx) => [tx.id, tx.amount]));
 
 test("groupBillShare is the whole bill for Everyone, else the member's share", () => {
   assert.equal(groupBillShare(groupBills.get("dinner")!, null), 90);
@@ -94,10 +94,36 @@ test("groupBillShare is the whole bill for Everyone, else the member's share", (
   assert.equal(groupBillShare(groupBills.get("spa")!, "me"), 0);
 });
 
-test("a shared trip's breakdown counts every bill by the group's shares, at each entry's rate", () => {
+test("a shared trip's breakdown counts every bill by the group's shares, at the supplied rate", () => {
   // The dinner counts in full whatever the user's own reimbursement setting
   // says; a payment's entry is already in the shares; the snack is the user's own.
   assert.deepEqual(totals(null), { dinner: 180, snack: 10, spa: 120 });
   assert.deepEqual(totals("me"), { dinner: 60, snack: 10 });
   assert.deepEqual(totals("aisha"), { dinner: 60, spa: 80 });
+});
+
+test("the payer's share converts once on both phones, even from different saved amounts", () => {
+  const bills = new Map([["food", { amount: 100000, shares: [
+    { memberId: "payer", amount: 33333.34 }, { memberId: "me", amount: 33333.33 }, { memberId: "third", amount: 33333.33 },
+  ], deleted: false }]]);
+  for (const [viewer, original, saved] of [["me", 33333.33, 5.31], ["payer", 100000, 16]] as const) {
+    const [row] = groupBreakdownTransactions([entry("food", original, { amount: saved })], [], bills, new Map(), "payer", viewer,
+      (share) => share / 6270, (amount) => amount / 20);
+    assert.equal(row.originalAmount, 33333.34);
+    assert.equal(row.amount, 5.32);
+    assert.equal(row.hours, 5.32 / 20);
+  }
+});
+
+test("an unpriced foreign bill cannot contribute its native amount to a main-currency total", () => {
+  const rows = groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), null, "me", () => null, () => 0);
+  assert.deepEqual(rows.map((row) => row.id), ["snack"]);
+});
+
+test("a group uses the album quote for half-sen rounding and never assumes an unpriced bill is local", () => {
+  const convert = groupBillConverter("MYR", { base: "MYR", rates: { VND: 6000 } });
+  assert.equal(convert(10170, "VND"), 1.7);
+  assert.equal(convert(13.42, "MYR"), 13.42);
+  assert.equal(convert(100, "JPY"), null);
+  assert.equal(groupBillConverter("MYR", null)(10170, "VND"), null);
 });
