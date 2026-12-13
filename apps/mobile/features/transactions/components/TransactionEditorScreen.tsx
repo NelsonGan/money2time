@@ -25,7 +25,6 @@ import {
   Timer,
   Trash2,
   Type,
-  UserRound,
   UsersRound,
   Wallet,
 } from 'lucide-react-native';
@@ -396,6 +395,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 14,
     elevation: 8,
+  },
+  justForMeSwitch: {
+    transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }],
   },
 });
 
@@ -5570,28 +5572,26 @@ export function TransactionEditorScreen({
                   {offerJustForMe ? (
                     <Pressable
                       onPress={() => handleJustForMeChange(!justForMe)}
+                      hitSlop={{ top: 4, bottom: 4 }}
                       accessibilityRole="switch"
                       accessibilityState={{ checked: justForMe }}
                       accessibilityLabel={I18n.t('transactions.editor.split.just_for_me')}
                       accessibilityHint={I18n.t('transactions.editor.split.just_for_me_hint', {
                         album: defaultSplitAlbumName,
                       })}
-                      className="min-h-[44px] flex-row items-center gap-2 py-1 pl-3 pr-2 active:opacity-70"
+                      className="flex-row items-center justify-between py-1 pl-3 pr-1.5 active:opacity-70"
                     >
-                      <UserRound size={14} color={themeColors.textMuted} />
-                      <View className="min-w-0 flex-1">
-                        <Text variant="caption" className="font-medium" numberOfLines={1}>
-                          {I18n.t('transactions.editor.split.just_for_me')}
-                        </Text>
-                        <Text variant="caption" tone="muted" numberOfLines={1}>
-                          {I18n.t('transactions.editor.split.just_for_me_hint', {
-                            album: defaultSplitAlbumName,
-                          })}
-                        </Text>
-                      </View>
+                      <Text
+                        variant="caption"
+                        className="min-w-0 flex-1 font-medium"
+                        numberOfLines={1}
+                      >
+                        {I18n.t('transactions.editor.split.just_for_me')}
+                      </Text>
                       <Switch
                         value={justForMe}
                         onValueChange={handleJustForMeChange}
+                        style={styles.justForMeSwitch}
                         trackColor={{
                           false: `${themeColors.mutedForeground}40`,
                           true: themeColors.primary,
