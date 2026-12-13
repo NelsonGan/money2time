@@ -2253,6 +2253,8 @@
         "someone": "Alguien",
         "untitledBill": "Cuenta dividida",
         "paidTitle": "Devuelto",
+        "paybackBills": "{count} facturas",
+        "paybackGroup": "{count} devoluciones",
         "personPaid": "{name} pagó",
         "sharedAlbum": "Grupo",
         "undoTitle": "¿Marcar esta parte como no pagada?",

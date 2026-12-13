@@ -2253,6 +2253,8 @@
         "someone": "Qualcuno",
         "untitledBill": "Conto diviso",
         "paidTitle": "Rimborsato",
+        "paybackBills": "{count} spese",
+        "paybackGroup": "{count} rimborsi",
         "personPaid": "{name} ha pagato",
         "sharedAlbum": "Gruppo",
         "undoTitle": "Segnare questa quota come non pagata?",

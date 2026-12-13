@@ -2253,6 +2253,8 @@
         "someone": "Someone",
         "untitledBill": "Split bill",
         "paidTitle": "Paid back",
+        "paybackBills": "{count} bills",
+        "paybackGroup": "{count} paybacks",
         "personPaid": "{name} paid",
         "sharedAlbum": "Group",
         "undoTitle": "Mark this share unpaid?",

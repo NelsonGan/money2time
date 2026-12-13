@@ -928,6 +928,8 @@ const da = {
       paid_on: 'Betalt {{date}}',
       paid_in_payments: '{{count}} betalinger · sidst {{date}}',
       payback_group: '{{count}} tilbagebetalinger',
+      payback_bills: '{{count}} regninger',
+      open_group: 'Åbn {{name}}',
       remove_rest_message:
         'Det sletter de {{owed}}, de stadig skylder. Det, de allerede har betalt tilbage, bliver stående.',
       share_of_total: 'af {{total}}',

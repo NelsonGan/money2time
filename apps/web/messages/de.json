@@ -2253,6 +2253,8 @@
         "someone": "Jemand",
         "untitledBill": "Geteilte Rechnung",
         "paidTitle": "Zurückgezahlt",
+        "paybackBills": "{count} Rechnungen",
+        "paybackGroup": "{count} Rückzahlungen",
         "personPaid": "{name} hat bezahlt",
         "sharedAlbum": "Gruppe",
         "undoTitle": "Diesen Anteil als unbezahlt markieren?",

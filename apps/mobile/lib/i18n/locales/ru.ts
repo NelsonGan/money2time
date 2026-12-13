@@ -929,6 +929,8 @@ const ru = {
       paid_on: 'Оплачено {{date}}',
       paid_in_payments: 'Платежей: {{count}} · последний {{date}}',
       payback_group: 'Возвратов: {{count}}',
+      payback_bills: 'Счетов: {{count}}',
+      open_group: 'Открыть {{name}}',
       remove_rest_message:
         'Оставшийся долг {{owed}} будет снят. Уже возвращённое останется в записях.',
       share_of_total: 'из {{total}}',

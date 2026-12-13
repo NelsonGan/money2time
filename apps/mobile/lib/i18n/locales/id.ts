@@ -929,6 +929,8 @@ const id = {
       paid_on: 'Dibayar {{date}}',
       paid_in_payments: '{{count}} pembayaran · terakhir {{date}}',
       payback_group: '{{count}} pembayaran kembali',
+      payback_bills: '{{count}} tagihan',
+      open_group: 'Buka {{name}}',
       remove_rest_message:
         'Ini menghapus {{owed}} yang masih terutang. Yang sudah dibayar tetap tercatat.',
       share_of_total: 'dari {{total}}',

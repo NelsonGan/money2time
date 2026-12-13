@@ -931,6 +931,8 @@ const fil = {
       paid_on: 'Binayaran {{date}}',
       paid_in_payments: '{{count}} bayad · huli {{date}}',
       payback_group: '{{count}} bayad pabalik',
+      payback_bills: '{{count}} bill',
+      open_group: 'Buksan ang {{name}}',
       remove_rest_message:
         'Buburahin nito ang {{owed}} na utang pa. Mananatiling nakatala ang naibalik na.',
       share_of_total: 'sa {{total}}',

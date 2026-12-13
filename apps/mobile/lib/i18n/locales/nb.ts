@@ -929,6 +929,8 @@ const nb = {
       paid_on: 'Betalt {{date}}',
       paid_in_payments: '{{count}} betalinger · sist {{date}}',
       payback_group: '{{count}} tilbakebetalinger',
+      payback_bills: '{{count}} regninger',
+      open_group: 'Åpne {{name}}',
       remove_rest_message:
         'Dette sletter de {{owed}} som fortsatt skyldes. Det som allerede er betalt tilbake, blir stående.',
       share_of_total: 'av {{total}}',

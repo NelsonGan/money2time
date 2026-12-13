@@ -931,6 +931,8 @@ const fr = {
       paid_on: 'Payé le {{date}}',
       paid_in_payments: '{{count}} paiements · dernier le {{date}}',
       payback_group: '{{count}} remboursements',
+      payback_bills: '{{count}} factures',
+      open_group: 'Ouvrir {{name}}',
       remove_rest_message:
         'Cela efface les {{owed}} encore dus. Ce qui a déjà été remboursé reste enregistré.',
       share_of_total: 'sur {{total}}',

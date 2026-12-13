@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { paidWithoutTransfer, paybackNote, withPaybackRows } from "./paybacks.ts";
+import {
+  foldPaybackDay,
+  paidWithoutTransfer,
+  type PaybackMeta,
+  paybackNote,
+  paybackPersonKey,
+  settlementBatchOf,
+  withPaybackRows,
+} from "./paybacks.ts";
 
 test("a paid share with no transfer is a payback row; anything else is not", () => {
   const paid = { amount: 30, paid_at: "2026-11-08T10:00:00.000Z" };
@@ -27,5 +35,94 @@ test("payback rows merge in by date, newest first, after stored rows of the same
   assert.deepEqual(
     merged.map((row) => row.id),
     ["p2", "b", "p1", "a"],
+  );
+});
+
+test("settlementBatchOf and paybackPersonKey parse group settlement metadata", () => {
+  assert.equal(settlementBatchOf("batch-1.0"), "batch-1");
+  assert.equal(settlementBatchOf("rec-9.2"), "rec-9");
+  assert.equal(settlementBatchOf("single"), null);
+  assert.equal(settlementBatchOf(null), null);
+  assert.equal(paybackPersonKey({ album_member_id: "m1", person_name: "Aisha" }), "album-member:m1");
+  assert.equal(paybackPersonKey({ member_id: "u1", person_name: "Aisha" }), "member:u1");
+  assert.equal(paybackPersonKey({ person_name: " Aisha " }), "aisha");
+  assert.equal(paybackPersonKey({ person_name: "   " }), null);
+});
+
+test("foldPaybackDay folds group lump sums per person/batch and falls back to per-bill folding", () => {
+  const meta = (overrides: Partial<PaybackMeta>): PaybackMeta => ({
+    billId: "b",
+    billTitle: "Bill",
+    personName: "Aisha",
+    personKey: "aisha",
+    albumGroupId: null,
+    albumName: null,
+    settlementBatch: null,
+    ...overrides,
+  });
+  const day = [
+    { id: "coffee" },
+    {
+      id: "c1",
+      paybackMeta: meta({
+        billId: "food",
+        personName: "chun fei bi",
+        personKey: "album-member:c",
+        albumGroupId: "vn",
+        albumName: "Vietnam Trip",
+        settlementBatch: "batch-c",
+      }),
+    },
+    {
+      id: "c2",
+      paybackMeta: meta({
+        billId: "wing",
+        personName: "chun fei bi",
+        personKey: "album-member:c",
+        albumGroupId: "vn",
+        albumName: "Vietnam Trip",
+        settlementBatch: "batch-c",
+      }),
+    },
+    {
+      id: "m1",
+      paybackMeta: meta({
+        billId: "wing",
+        personName: "Ming Hui",
+        personKey: "album-member:m",
+        albumGroupId: "vn",
+        albumName: "Vietnam Trip",
+        settlementBatch: "batch-m",
+      }),
+    },
+    {
+      id: "m2",
+      paybackMeta: meta({
+        billId: "taran",
+        personName: "Ming Hui",
+        personKey: "album-member:m",
+        albumGroupId: "vn",
+        albumName: "Vietnam Trip",
+        settlementBatch: "batch-m",
+      }),
+    },
+    { id: "s1", paybackMeta: meta({ billId: "flight", billTitle: "Flight", personName: "Aisha", personKey: "aisha" }) },
+    { id: "s2", paybackMeta: meta({ billId: "flight", billTitle: "Flight", personName: "Ben", personKey: "ben" }) },
+  ];
+  const folded = foldPaybackDay(day);
+  assert.deepEqual(
+    folded.map((entry) =>
+      entry.kind === "row"
+        ? ["row", entry.tx.id]
+        : entry.kind === "settlement"
+          ? ["settlement", entry.personName, entry.billCount, entry.txs.map((t) => t.id)]
+          : ["paybacks", entry.billId, entry.txs.map((t) => t.id)],
+    ),
+    [
+      ["row", "coffee"],
+      ["settlement", "chun fei bi", 2, ["c1", "c2"]],
+      ["settlement", "Ming Hui", 2, ["m1", "m2"]],
+      ["paybacks", "flight", ["s1", "s2"]],
+    ],
   );
 });

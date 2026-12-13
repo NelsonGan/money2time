@@ -2253,6 +2253,8 @@
         "someone": "이름 없음",
         "untitledBill": "더치페이",
         "paidTitle": "돌려받음",
+        "paybackBills": "정산 {count}건",
+        "paybackGroup": "받은 돈 {count}건",
         "personPaid": "{name} 님이 결제",
         "sharedAlbum": "그룹",
         "undoTitle": "이 몫을 미정산으로 되돌릴까요?",

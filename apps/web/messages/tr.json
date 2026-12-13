@@ -2253,6 +2253,8 @@
         "someone": "Birisi",
         "untitledBill": "Bölünen hesap",
         "paidTitle": "Geri ödendi",
+        "paybackBills": "{count} hesap",
+        "paybackGroup": "{count} geri ödeme",
         "personPaid": "{name} ödedi",
         "sharedAlbum": "Grup",
         "undoTitle": "Bu pay ödenmedi olarak işaretlensin mi?",

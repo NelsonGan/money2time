@@ -931,6 +931,8 @@ const uk = {
       paid_on: 'Сплачено {{date}}',
       paid_in_payments: 'Платежів: {{count}} · останній {{date}}',
       payback_group: 'Повернень: {{count}}',
+      payback_bills: 'Рахунків: {{count}}',
+      open_group: 'Відкрити {{name}}',
       remove_rest_message: 'Залишок боргу {{owed}} буде знято. Уже повернене залишиться в записах.',
       share_of_total: 'з {{total}}',
       share_paid: 'Повернуто {{paid}}',

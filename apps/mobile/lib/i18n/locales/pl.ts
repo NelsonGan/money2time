@@ -931,6 +931,8 @@ const pl = {
       paid_on: 'Zapłacono {{date}}',
       paid_in_payments: 'Płatności: {{count}} · ostatnia {{date}}',
       payback_group: 'Zwroty: {{count}}',
+      payback_bills: 'Rachunki: {{count}}',
+      open_group: 'Otwórz {{name}}',
       remove_rest_message:
         'To usunie pozostałe {{owed}} do oddania. To, co już oddano, zostaje zapisane.',
       share_of_total: 'z {{total}}',

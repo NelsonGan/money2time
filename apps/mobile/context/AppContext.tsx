@@ -9345,11 +9345,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // only changes when the paybacks do, so lists do not redraw on every write.
   const paybackIndexRef = useRef<ReadonlyMap<string, PaybackLink>>(EMPTY_PAYBACK_INDEX);
   const paybackIndex = useMemo(() => {
-    const next = perfSpan('payback_index', () => indexPaybacks(transactions));
+    const albumNames = new Map(albums.map((album) => [album.id, album.name]));
+    const next = perfSpan('payback_index', () =>
+      indexPaybacks(transactions, (albumGroupId) => albumNames.get(albumGroupId) ?? null),
+    );
     if (samePaybackIndex(paybackIndexRef.current, next)) return paybackIndexRef.current;
     paybackIndexRef.current = next;
     return next;
-  }, [transactions]);
+  }, [albums, transactions]);
   // Each transfer's fee, for the editor and the lists; the same object back
   // while the fees do not change.
   const transferFeeIndexRef = useRef<TransferFeeIndex>(EMPTY_TRANSFER_FEE_INDEX);

@@ -4,10 +4,13 @@
  * (`paidTransactionId`). A payback into the bill's own account (or on a bill
  * with no account) writes nothing but the paid split, so the list shows a
  * payback row built from that split (`buildPaybackRows`). The list tints both,
- * and folds two or more paybacks for the same bill on the same day into one
- * row that opens to show them. Pure, so the list and the tests share it.
+ * and folds them per day: a person's lump-sum payback across two or more bills
+ * (such as settling a shared album / group debt or settling up with a friend)
+ * folds into one settlement card per person/batch; remaining single-bill
+ * paybacks fold per bill as before. Pure, so the list and the tests share it.
  */
 
+import { debtPartyKey, UNNAMED_PERSON_KEY } from '~/features/transactions/lib/debtParty';
 import { buildPaybackTransferNote } from '~/features/transactions/lib/settleUp';
 import { isPayBackPart } from '~/features/transactions/lib/splitPayer';
 import {
@@ -23,12 +26,23 @@ import {
 import { normalizeMoneyAmount } from '~/utils/formatters';
 import { compareTransactionsByDateDesc } from '~/utils/transactionSorting';
 
-/** The bill a payback transfer paid back, and who paid it. */
+/** The bill a payback transfer paid back, who paid it, and its group/settlement context. */
 export interface PaybackLink {
   billId: string;
   /** The bill's note, else its category name. */
   billTitle: string | null;
   personName: string | null;
+  /** Canonical person key for folding lump sums across bills; null when unnamed. */
+  personKey: string | null;
+  /** Shared album group id when the bill belongs to a shared album, else null. */
+  albumGroupId: string | null;
+  /** Shared album display name when known, else null. */
+  albumName: string | null;
+  /**
+   * Settlement batch prefix (`<batch>.<n>` -> `<batch>`) when written by a
+   * multi-bill group settlement act, else null.
+   */
+  settlementBatch: string | null;
 }
 
 const PAYBACK_ROW_ID_PREFIX = 'payback-row:';
@@ -60,13 +74,33 @@ function billTitleOf(bill: Pick<TransactionWithRelations, 'note' | 'categoryName
   return bill.note?.trim() || bill.categoryName || null;
 }
 
+function settlementBatchOf(settlementId: string | null | undefined): string | null {
+  if (!settlementId) return null;
+  const dot = settlementId.indexOf('.');
+  return dot > 0 ? settlementId.slice(0, dot) : null;
+}
+
+function paybackPersonKey(
+  split: Pick<TransactionSplit, 'personName' | 'memberId' | 'albumMemberId'>,
+): string | null {
+  if (split.albumMemberId) return `album-member:${split.albumMemberId}`;
+  const key = debtPartyKey(split.personName, split.memberId);
+  return key === UNNAMED_PERSON_KEY ? null : key;
+}
+
+/** Lookup for a shared album's display name by its group id. */
+export type AlbumNameLookup = (albumGroupId: string) => string | null | undefined;
+
 /** Every live payback by its row's id: transfers, and payback rows. */
 export function indexPaybacks(
   transactions: readonly TransactionWithRelations[],
+  albumNameOf?: AlbumNameLookup,
 ): Map<string, PaybackLink> {
   const index = new Map<string, PaybackLink>();
   for (const tx of transactions) {
     if (!tx.splits?.length) continue;
+    const albumGroupId = tx.albumGroupId ?? null;
+    const albumName = albumGroupId ? albumNameOf?.(albumGroupId)?.trim() || null : null;
     for (const split of tx.splits) {
       // A part the user paid a friend back is an expense of its own, not a
       // payback to the user: it reads as the plain expense it is.
@@ -83,6 +117,10 @@ export function indexPaybacks(
         billId: tx.id,
         billTitle: billTitleOf(tx),
         personName: split.personName?.trim() || null,
+        personKey: paybackPersonKey(split),
+        albumGroupId,
+        albumName,
+        settlementBatch: settlementBatchOf(split.settlementId),
       });
     }
   }
@@ -247,7 +285,11 @@ export function samePaybackIndex(
       !other ||
       other.billId !== link.billId ||
       other.billTitle !== link.billTitle ||
-      other.personName !== link.personName
+      other.personName !== link.personName ||
+      other.personKey !== link.personKey ||
+      other.albumGroupId !== link.albumGroupId ||
+      other.albumName !== link.albumName ||
+      other.settlementBatch !== link.settlementBatch
     ) {
       return false;
     }
@@ -266,26 +308,127 @@ export type PaybackDayEntry<T> =
       transactions: T[];
       /** Their names, first appearance first, without repeats. */
       personNames: string[];
+    }
+  | {
+      kind: 'settlement';
+      /** Stable within a day: the batch or scope+person key. */
+      groupKey: string;
+      personName: string | null;
+      personKey: string;
+      albumGroupId: string | null;
+      albumName: string | null;
+      /** Distinct bills covered by this lump-sum payback. */
+      billCount: number;
+      /** The day's paybacks in this lump sum, in the day's order. */
+      transactions: T[];
     };
 
 /**
- * One day's rows with each bill's paybacks folded: a bill with two or more
- * paybacks that day becomes one entry where its first payback was; a lone
- * payback stays a row. Everything else keeps its place.
+ * One day's rows with paybacks folded:
+ * 1. A person's lump-sum payback across two or more bills that day (either one
+ *    group settlement batch, or multiple bills from the same person in the same
+ *    group / outside groups) becomes one `settlement` entry where its first row
+ *    was.
+ * 2. Remaining paybacks for the same bill (two or more that day) become one
+ *    `paybacks` entry where its first payback was.
+ * 3. A lone payback and everything else keep their place as rows.
  */
 export function foldPaybackRows<T extends { id: string }>(
   transactions: readonly T[],
   index: ReadonlyMap<string, PaybackLink>,
 ): PaybackDayEntry<T>[] {
+  // Pass 1A: batched multi-bill settlements (e.g. shared album Settle up / Record a payment).
+  const batchBills = new Map<string, Set<string>>();
+  const batchTxs = new Map<string, string[]>();
+  for (const tx of transactions) {
+    const link = index.get(tx.id);
+    if (!link?.settlementBatch || !link.personKey) continue;
+    const key = `batch:${link.settlementBatch}\u0000${link.personKey}`;
+    let bills = batchBills.get(key);
+    if (!bills) {
+      bills = new Set();
+      batchBills.set(key, bills);
+    }
+    bills.add(link.billId);
+    let ids = batchTxs.get(key);
+    if (!ids) {
+      ids = [];
+      batchTxs.set(key, ids);
+    }
+    ids.push(tx.id);
+  }
+  const settlementKeyByTxId = new Map<string, string>();
+  const settlementBillCount = new Map<string, number>();
+  for (const [key, bills] of batchBills) {
+    if (bills.size < 2) continue;
+    settlementBillCount.set(key, bills.size);
+    for (const id of batchTxs.get(key)!) settlementKeyByTxId.set(id, key);
+  }
+
+  // Pass 1B: same person paying back two or more distinct bills in the same
+  // scope (same shared album, or outside shared albums) on the same day.
+  const personBills = new Map<string, Set<string>>();
+  const personTxs = new Map<string, string[]>();
+  for (const tx of transactions) {
+    if (settlementKeyByTxId.has(tx.id)) continue;
+    const link = index.get(tx.id);
+    if (!link?.personKey) continue;
+    const key = `person:${link.albumGroupId ?? ''}\u0000${link.personKey}`;
+    let bills = personBills.get(key);
+    if (!bills) {
+      bills = new Set();
+      personBills.set(key, bills);
+    }
+    bills.add(link.billId);
+    let ids = personTxs.get(key);
+    if (!ids) {
+      ids = [];
+      personTxs.set(key, ids);
+    }
+    ids.push(tx.id);
+  }
+  for (const [key, bills] of personBills) {
+    if (bills.size < 2) continue;
+    settlementBillCount.set(key, bills.size);
+    for (const id of personTxs.get(key)!) settlementKeyByTxId.set(id, key);
+  }
+
+  // Pass 2: remaining single-bill paybacks (two or more for one bill).
   const countByBill = new Map<string, number>();
   for (const tx of transactions) {
+    if (settlementKeyByTxId.has(tx.id)) continue;
     const link = index.get(tx.id);
     if (link) countByBill.set(link.billId, (countByBill.get(link.billId) ?? 0) + 1);
   }
+
+  const settlements = new Map<string, Extract<PaybackDayEntry<T>, { kind: 'settlement' }>>();
   const groups = new Map<string, Extract<PaybackDayEntry<T>, { kind: 'paybacks' }>>();
   const entries: PaybackDayEntry<T>[] = [];
   for (const tx of transactions) {
     const link = index.get(tx.id);
+    const settlementKey = settlementKeyByTxId.get(tx.id);
+    if (link && settlementKey) {
+      let settlement = settlements.get(settlementKey);
+      if (!settlement) {
+        settlement = {
+          kind: 'settlement',
+          groupKey: settlementKey,
+          personName: link.personName,
+          personKey: link.personKey!,
+          albumGroupId: link.albumGroupId,
+          albumName: link.albumName,
+          billCount: settlementBillCount.get(settlementKey) ?? 1,
+          transactions: [],
+        };
+        settlements.set(settlementKey, settlement);
+        entries.push(settlement);
+      } else {
+        if (!settlement.personName && link.personName) settlement.personName = link.personName;
+        if (!settlement.albumName && link.albumName) settlement.albumName = link.albumName;
+      }
+      settlement.transactions.push(tx);
+      continue;
+    }
     if (!link || (countByBill.get(link.billId) ?? 0) < 2) {
       entries.push({ kind: 'row', transaction: tx });
       continue;

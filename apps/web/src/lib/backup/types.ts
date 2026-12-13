@@ -166,6 +166,10 @@ export type TransactionSplitRow = Row & {
    * Null or absent today; balances group by it when it is set (`partyKey`).
    */
   member_id?: string | null;
+  /** The member of a shared album's group this share is with (migration 090); absent in older backups. */
+  album_member_id?: string | null;
+  /** The shared album settlement that paid this share (migration 090); absent in older backups. */
+  settlement_id?: string | null;
 };
 
 export type ExchangeRateRow = Row & {

@@ -2253,6 +2253,8 @@
         "someone": "Ktoś",
         "untitledBill": "Podzielony rachunek",
         "paidTitle": "Zwrócono",
+        "paybackBills": "Rachunki: {count}",
+        "paybackGroup": "Zwroty: {count}",
         "personPaid": "{name} zapłacił(a)",
         "sharedAlbum": "Grupa",
         "undoTitle": "Oznaczyć ten udział jako niezapłacony?",

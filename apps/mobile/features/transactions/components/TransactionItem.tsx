@@ -976,6 +976,10 @@ function TransactionItemView({
   // it keeps the plain card; a bill the user is not on steps back.
   const billSide = useAlbumBillSide(transaction.id);
   const hasUnpaidSplits = unpaidSplitsCount > 0 && !billSide;
+  // Shared-album bills are netted across the group and settled as lump sums
+  // rather than per-bill counts, so omit the red count badge while keeping the
+  // soft amber tint to signal unsettled shares.
+  const showUnpaidBadge = hasUnpaidSplits && !transaction.albumGroupId;
   const billView = useAlbumBillView();
   const notInvolved =
     billView !== 'breakdown' && billSide?.kind === 'none' && billSide.open === null;
@@ -1009,7 +1013,7 @@ function TransactionItemView({
 
   return (
     <View className={cn('relative', compact ? 'mb-1' : 'mb-1.5')}>
-      {hasUnpaidSplits ? (
+      {showUnpaidBadge ? (
         <Pressable
           onPress={onPressSplitBadge}
           disabled={!onPressSplitBadge}
@@ -1333,6 +1337,7 @@ export const TransactionItem = memo(
     // with it; these are here for the same reason as the split fields above,
     // where a refresh can hand back an object with the old timestamp.
     prev.transaction.reimbursable === next.transaction.reimbursable &&
+    prev.transaction.albumGroupId === next.transaction.albumGroupId &&
     // A payback row (`buildPaybackRows`) is rebuilt from its split and bill, so
     // what it shows can change while neither timestamp moves (the account's
     // currency, a rate arriving).

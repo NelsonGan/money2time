@@ -27,7 +27,7 @@ import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
-import { paidWithoutTransfer, paybackNote } from "./paybacks";
+import { paidWithoutTransfer, type PaybackMeta, paybackNote, paybackPersonKey, settlementBatchOf } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
@@ -113,6 +113,8 @@ export type Tx = {
    * or edited.
    */
   payback?: "transfer" | "row";
+  /** Bill/person/group context for folding paybacks in transaction lists. */
+  paybackMeta?: PaybackMeta;
   /**
    * A split bill a friend paid: the friend's name ("" when never named). The
    * expense is then the user's own share, owed to that friend.
@@ -1020,14 +1022,29 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   // A friend's paybacks. One into another account wrote a transfer, which is
   // tinted as a payback; one into the bill's own account wrote nothing but the
   // paid share, so it gets a row of its own, as in the app.
+  const albumNameById = new Map(live(t.albums).map((row) => [row.id, row.name?.trim() || null]));
   const paybackRows: Tx[] = [];
   for (const split of splits) {
     const bill = txById.get(split.transaction_id)!;
     // A part the user paid a friend back is an expense of its own, not a payback to them.
     if (isPayBackPart(split)) continue;
+    const billTitle = bill.note.trim() || (bill.categoryId ? (categories.get(bill.categoryId)?.name ?? null) : null);
+    const albumGroupId = bill.albumGroupId ?? null;
+    const paybackMeta: PaybackMeta = {
+      billId: bill.id,
+      billTitle,
+      personName: split.person_name?.trim() || null,
+      personKey: paybackPersonKey(split),
+      albumGroupId,
+      albumName: albumGroupId ? (albumNameById.get(albumGroupId) ?? null) : null,
+      settlementBatch: settlementBatchOf(split.settlement_id),
+    };
     if (!split.is_self && split.paid_at && split.paid_transaction_id) {
       const transfer = txById.get(split.paid_transaction_id);
-      if (transfer) transfer.payback = "transfer";
+      if (transfer) {
+        transfer.payback = "transfer";
+        transfer.paybackMeta = paybackMeta;
+      }
       continue;
     }
     if (!paidWithoutTransfer(split)) continue;
@@ -1066,6 +1083,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       countsAsExpense: false,
       toAmount: null,
       payback: "row",
+      paybackMeta,
       // The bill's person, so a page for one person shows only their bills' paybacks.
       ...(bill.person ? { person: bill.person } : null),
     });
