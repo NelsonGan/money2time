@@ -101,6 +101,8 @@ describe('usesAlbumCategoryPicker', () => {
         hasAlbumCategories: true,
         groupBill: true,
         hasFriendSplits: true,
+        mode: 'create',
+        hasInitialSplits: false,
       }),
     ).toBe(true);
   });
@@ -111,8 +113,34 @@ describe('usesAlbumCategoryPicker', () => {
         hasAlbumCategories: true,
         groupBill: true,
         hasFriendSplits: false,
+        mode: 'create',
+        hasInitialSplits: false,
       }),
     ).toBe(false);
+  });
+
+  it('switches to personal categories when detaching a live shared album bill by removing all friends', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('keeps album categories when editing a live shared album part-payment entry with no splits', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: false,
+      }),
+    ).toBe(true);
   });
 
   it('keeps album categories for an entry of an album no longer shared', () => {
@@ -121,6 +149,8 @@ describe('usesAlbumCategoryPicker', () => {
         hasAlbumCategories: true,
         groupBill: false,
         hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: false,
       }),
     ).toBe(true);
   });
@@ -131,6 +161,8 @@ describe('usesAlbumCategoryPicker', () => {
         hasAlbumCategories: false,
         groupBill: true,
         hasFriendSplits: true,
+        mode: 'create',
+        hasInitialSplits: false,
       }),
     ).toBe(false);
   });

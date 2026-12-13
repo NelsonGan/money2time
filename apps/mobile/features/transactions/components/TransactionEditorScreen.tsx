@@ -1302,10 +1302,12 @@ export function TransactionEditorScreen({
         hasAlbumCategories: albumCategories !== null,
         groupBill,
         hasFriendSplits,
+        mode,
+        hasInitialSplits,
       }) && albumCategories
         ? albumCategoryPickerList(albumCategories)
         : null,
-    [albumCategories, groupBill, hasFriendSplits],
+    [albumCategories, groupBill, hasFriendSplits, hasInitialSplits, mode],
   );
   const categoryPickedRef = useRef(mode !== 'create');
   const albumCategoriesRef = useRef(albumCategories);
