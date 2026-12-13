@@ -1543,6 +1543,8 @@ const zh = {
     icon_style: '图标风格',
     icon_style_clay: '黏土',
     icon_style_flat: '扁平',
+    icon_style_clay_description: '柔和的 3D 插画',
+    icon_style_flat_description: '简洁的线条图标',
     icon_style_help: '黏土在标签栏、设置和按钮中使用柔和的立体插画。扁平会切换回简洁的线条图标。',
     home_summary_left: '首页左侧卡片',
     home_summary_right: '首页右侧卡片',

@@ -1614,6 +1614,8 @@ const ru = {
     icon_style: 'Стиль значков',
     icon_style_clay: 'Глина',
     icon_style_flat: 'Плоский',
+    icon_style_clay_description: 'Мягкие 3D-иллюстрации',
+    icon_style_flat_description: 'Простые линейные значки',
     home_summary_left: 'Левая карточка на главной',
     home_summary_right: 'Правая карточка на главной',
     show_transaction_account: 'Показывать счёт в операциях',

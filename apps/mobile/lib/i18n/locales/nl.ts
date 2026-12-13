@@ -1626,6 +1626,8 @@ const nl = {
     icon_style: 'Pictogramstijl',
     icon_style_clay: 'Klei',
     icon_style_flat: 'Vlak',
+    icon_style_clay_description: 'Zachte 3D-illustraties',
+    icon_style_flat_description: 'Eenvoudige lijniconen',
     home_summary_left: 'Linkerkaart op startscherm',
     home_summary_right: 'Rechterkaart op startscherm',
     show_transaction_account: 'Rekening tonen bij transacties',

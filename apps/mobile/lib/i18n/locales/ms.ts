@@ -1618,6 +1618,8 @@ const ms = {
     icon_style: 'Gaya ikon',
     icon_style_clay: 'Tanah liat',
     icon_style_flat: 'Rata',
+    icon_style_clay_description: 'Ilustrasi 3D yang lembut',
+    icon_style_flat_description: 'Ikon garisan ringkas',
     home_summary_left: 'Kad kiri skrin utama',
     home_summary_right: 'Kad kanan skrin utama',
     show_transaction_account: 'Tunjukkan akaun pada transaksi',

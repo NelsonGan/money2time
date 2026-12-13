@@ -1597,6 +1597,8 @@ const vi = {
     icon_style: 'Kiểu biểu tượng',
     icon_style_clay: 'Đất sét',
     icon_style_flat: 'Phẳng',
+    icon_style_clay_description: 'Hình minh họa 3D mềm mại',
+    icon_style_flat_description: 'Biểu tượng nét đơn giản',
     home_summary_left: 'Thẻ bên trái màn hình chính',
     home_summary_right: 'Thẻ bên phải màn hình chính',
     show_transaction_account: 'Hiển thị tài khoản trên giao dịch',

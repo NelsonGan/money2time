@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
+  BanknoteArrowDown,
   BarChart3,
   Bell,
   BellOff,
@@ -12,8 +13,10 @@ import {
   CalendarRange,
   Camera,
   CircleCheck,
+  CirclePlay,
   CircleX,
   Clock3,
+  CloudSync,
   CloudUpload,
   Coins,
   CreditCard,
@@ -42,6 +45,7 @@ import {
   MessageCircle,
   MessageCircleQuestionMark,
   Mic,
+  MonitorSmartphone,
   MousePointerClick,
   Newspaper,
   Nfc,
@@ -53,7 +57,6 @@ import {
   PiggyBank,
   Plus,
   ReceiptText,
-  RefreshCcw,
   Repeat2,
   Scale,
   ScanLine,
@@ -118,9 +121,9 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'entry/settings-sliders': { icon: SlidersHorizontal, tone: 'primary' },
   'entry/split-notes': { icon: SplitSquareHorizontal, tone: 'primary' },
 
-  // insights/ — the insight-type art. The selector itself keeps its clay
-  // illustrations either way (it reads them through `constants/utilityIcons`),
-  // so these only cover the few places a ClayIcon draws one directly.
+  // insights/ — the insight-type art. The Insights screen passes its own glyph
+  // per insight type (`INSIGHT_TYPE_FLAT_ICON`), since several types share one
+  // illustration; these are the defaults for anywhere else.
   'insights/calendar-clock': { icon: CalendarClock, tone: 'primary' },
   'insights/growth-analysis': { icon: TrendingUp, tone: 'primary' },
   'insights/home-savings': { icon: PiggyBank, tone: 'primary' },
@@ -155,7 +158,9 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   // so the tint-and-fill active state comes back with them; these entries
   // cover the other places nav art is reused.
   'nav/add-active': { icon: Plus, tone: 'white', strokeWidth: 2.8 },
-  'nav/grid': { icon: LayoutGrid, tone: 'muted' },
+  // Not a tab glyph any more: Settings (Widgets) and the tutorial list draw it
+  // as a tile, so it takes the tile colour rather than a resting tab's grey.
+  'nav/grid': { icon: LayoutGrid, tone: 'primary' },
   'nav/home-active': { icon: Home, tone: 'primary', filled: true },
   'nav/home': { icon: Home, tone: 'muted' },
   'nav/insights-active': { icon: PieChart, tone: 'primary', filled: true },
@@ -181,7 +186,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/budget': { icon: PiggyBank, tone: 'primary' },
   'settings/categories': { icon: FolderTree, tone: 'primary' },
   'settings/contact': { icon: MessageCircle, tone: 'primary' },
-  'settings/cloud-sync': { icon: RefreshCcw, tone: 'primary' },
+  'settings/cloud-sync': { icon: CloudSync, tone: 'primary' },
   'settings/data-management': { icon: DatabaseBackup, tone: 'primary' },
   'settings/display': { icon: Palette, tone: 'primary' },
   'settings/exchange-rates': { icon: Coins, tone: 'primary' },
@@ -198,7 +203,8 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'settings/receipts': { icon: ReceiptText, tone: 'primary' },
   'settings/tax-relief': { icon: Percent, tone: 'primary' },
   'settings/recurring': { icon: Repeat2, tone: 'primary' },
-  'settings/replay': { icon: RefreshCcw, tone: 'primary' },
+  // Not RefreshCcw: that read as the same tile as Cloud Sync beside it.
+  'settings/replay': { icon: CirclePlay, tone: 'primary' },
   'settings/settle-up': { icon: HandCoins, tone: 'primary' },
   'settings/share-earn': { icon: Gift, tone: 'primary' },
   'settings/statement-import': { icon: FileText, tone: 'primary' },
@@ -219,7 +225,7 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
   'ui/eye-off': { icon: EyeOff, tone: 'muted' },
   'ui/eye': { icon: Eye, tone: 'muted' },
   'ui/filter-sliders': { icon: SlidersHorizontal, tone: 'primary' },
-  'ui/map': { icon: MapPinned, tone: 'muted' },
+  'ui/map': { icon: MapPinned, tone: 'primary' },
   'ui/phone': { icon: Smartphone, tone: 'primary' },
   'ui/search': { icon: Search, tone: 'primary' },
   'ui/settings': { icon: Settings, tone: 'muted' },
@@ -234,3 +240,15 @@ export const FLAT_ICON_FOR_CLAY: Record<ClayIconName, FlatIconSpec> = {
  * everything else lands here.
  */
 export const DEFAULT_FLAT_SIZE_RATIO = 0.72;
+
+/**
+ * Flat glyphs for Settings tiles (and their tutorials) that reuse clay art drawn
+ * for something else: the "money in" wallet stands for Claim back, and an
+ * Insights chart for the Web Dashboard. The shared map entry is right where the
+ * art was made for, so these sites pass the override instead.
+ */
+export const FLAT_CLAIM_BACK: Partial<FlatIconSpec> = {
+  icon: BanknoteArrowDown,
+  tone: 'primary',
+};
+export const FLAT_WEB_DASHBOARD: Partial<FlatIconSpec> = { icon: MonitorSmartphone };

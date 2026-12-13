@@ -1619,6 +1619,8 @@ const pt = {
     icon_style: 'Estilo dos ícones',
     icon_style_clay: 'Argila',
     icon_style_flat: 'Plano',
+    icon_style_clay_description: 'Ilustrações 3D suaves',
+    icon_style_flat_description: 'Ícones de linha simples',
     home_summary_left: 'Cartão esquerdo da tela inicial',
     home_summary_right: 'Cartão direito da tela inicial',
     show_transaction_account: 'Mostrar conta nas transações',

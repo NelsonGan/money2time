@@ -30,6 +30,11 @@ interface SelectOption {
   description?: string;
   icon?: React.ReactNode | string;
   badge?: string;
+  /**
+   * A sample of what the option looks like, drawn in an inset panel above the
+   * label (grid layout only). The label's `description` shows under it.
+   */
+  preview?: React.ReactNode;
 }
 
 interface SelectOptionGroup {
@@ -328,6 +333,21 @@ export function SelectField({
               </Text>
             </View>
           </>
+        ) : option.preview ? (
+          <View className="flex-1 gap-2.5">
+            <View className="items-center rounded-xl bg-background/80 py-3">{option.preview}</View>
+            <View className="flex-row items-center justify-between gap-2">
+              <Text variant="bodyStrong" numberOfLines={1} className="flex-1">
+                {option.label}
+              </Text>
+              {isSelected ? <Check size={16} color={themeColors.primary} /> : null}
+            </View>
+            {option.description ? (
+              <Text variant="caption" tone="muted" numberOfLines={2} className="-mt-2">
+                {option.description}
+              </Text>
+            ) : null}
+          </View>
         ) : (
           <>
             <View className="flex-1 flex-row items-center gap-2 pr-2">

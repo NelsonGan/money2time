@@ -1631,6 +1631,8 @@ const fil = {
     icon_style: 'Estilo ng icon',
     icon_style_clay: 'Clay',
     icon_style_flat: 'Flat',
+    icon_style_clay_description: 'Malalambot na 3D na larawan',
+    icon_style_flat_description: 'Simpleng line icon',
     home_summary_left: 'Kaliwang card sa home',
     home_summary_right: 'Kanang card sa home',
     show_transaction_account: 'Ipakita ang account sa mga transaksyon',

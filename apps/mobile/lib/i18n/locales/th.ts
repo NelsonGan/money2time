@@ -1586,6 +1586,8 @@ const th = {
     icon_style: 'สไตล์ไอคอน',
     icon_style_clay: 'เคลย์',
     icon_style_flat: 'แบน',
+    icon_style_clay_description: 'ภาพประกอบ 3D นุ่มนวล',
+    icon_style_flat_description: 'ไอคอนเส้นเรียบง่าย',
     home_summary_left: 'การ์ดหน้าหลักด้านซ้าย',
     home_summary_right: 'การ์ดหน้าหลักด้านขวา',
     show_transaction_account: 'แสดงบัญชีในรายการ',

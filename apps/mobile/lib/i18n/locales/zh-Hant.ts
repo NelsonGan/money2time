@@ -1543,6 +1543,8 @@ const zhHant = {
     icon_style: '圖示風格',
     icon_style_clay: '黏土',
     icon_style_flat: '扁平',
+    icon_style_clay_description: '柔和的 3D 插畫',
+    icon_style_flat_description: '簡潔的線條圖示',
     icon_style_help: '黏土在分頁列、設定和按鈕中使用柔和的立體插畫。扁平會切換回簡潔的線條圖示。',
     home_summary_left: '首頁左側卡片',
     home_summary_right: '首頁右側卡片',

@@ -1612,6 +1612,8 @@ const sv = {
     icon_style: 'Ikonstil',
     icon_style_clay: 'Lera',
     icon_style_flat: 'Platt',
+    icon_style_clay_description: 'Mjuka 3D-illustrationer',
+    icon_style_flat_description: 'Enkla linjeikoner',
     home_summary_left: 'Vänster kort på startskärmen',
     home_summary_right: 'Höger kort på startskärmen',
     show_transaction_account: 'Visa konto på transaktioner',

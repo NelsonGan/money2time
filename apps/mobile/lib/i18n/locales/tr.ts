@@ -1620,6 +1620,8 @@ const tr = {
     icon_style: 'Simge stili',
     icon_style_clay: 'Kil',
     icon_style_flat: 'Düz',
+    icon_style_clay_description: 'Yumuşak 3D çizimler',
+    icon_style_flat_description: 'Sade çizgi simgeler',
     home_summary_left: 'Sol ana ekran kartı',
     home_summary_right: 'Sağ ana ekran kartı',
     show_transaction_account: 'İşlemlerde hesabı göster',

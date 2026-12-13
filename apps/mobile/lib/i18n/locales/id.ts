@@ -1616,6 +1616,8 @@ const id = {
     icon_style: 'Gaya ikon',
     icon_style_clay: 'Clay',
     icon_style_flat: 'Flat',
+    icon_style_clay_description: 'Ilustrasi 3D yang lembut',
+    icon_style_flat_description: 'Ikon garis sederhana',
     home_summary_left: 'Kartu kiri layar utama',
     home_summary_right: 'Kartu kanan layar utama',
     show_transaction_account: 'Tampilkan akun di transaksi',

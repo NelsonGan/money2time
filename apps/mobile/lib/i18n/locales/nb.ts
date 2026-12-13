@@ -1611,6 +1611,8 @@ const nb = {
     icon_style: 'Ikonstil',
     icon_style_clay: 'Leire',
     icon_style_flat: 'Flat',
+    icon_style_clay_description: 'Myke 3D-illustrasjoner',
+    icon_style_flat_description: 'Enkle strekikoner',
     home_summary_left: 'Venstre kort på startskjermen',
     home_summary_right: 'Høyre kort på startskjermen',
     show_transaction_account: 'Vis konto på transaksjoner',

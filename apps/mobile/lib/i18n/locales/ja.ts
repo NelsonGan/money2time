@@ -1601,6 +1601,8 @@ const ja = {
     icon_style: 'アイコンのスタイル',
     icon_style_clay: 'クレイ',
     icon_style_flat: 'フラット',
+    icon_style_clay_description: 'やわらかな3Dイラスト',
+    icon_style_flat_description: 'シンプルな線のアイコン',
     home_summary_left: 'ホームの左のカード',
     home_summary_right: 'ホームの右のカード',
     show_transaction_account: '取引に口座を表示',

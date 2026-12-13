@@ -1631,6 +1631,8 @@ const de = {
     icon_style: 'Symbolstil',
     icon_style_clay: 'Ton',
     icon_style_flat: 'Flach',
+    icon_style_clay_description: 'Weiche 3D-Illustrationen',
+    icon_style_flat_description: 'Schlichte Liniensymbole',
     home_summary_left: 'Linke Karte auf der Startseite',
     home_summary_right: 'Rechte Karte auf der Startseite',
     show_transaction_account: 'Konto bei Buchungen anzeigen',
