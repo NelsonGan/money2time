@@ -188,7 +188,6 @@ export function AlbumDetailScreen({
     updateTransactionsBulk,
     setGroupEntriesAccount,
     editGroupBills,
-    addTransactionsToAlbum,
     settleGroupDebt,
     deleteGroupRecording,
   } = useApp();
@@ -780,15 +779,9 @@ export function AlbumDetailScreen({
       addsExisting ? selectDuplicableTransactions(albumTransactions, selectedTransactionIds) : [],
     [addsExisting, albumTransactions, selectedTransactionIds],
   );
-  // `createTransaction` files a new row into the *active* album, which is not
-  // necessarily the one being viewed, so the copies are added here explicitly.
-  const handleDuplicated = useCallback(
-    (ids: string[]) => {
-      addTransactionsToAlbum(albumId, ids);
-      setSelectedTransactionIds([]);
-    },
-    [addTransactionsToAlbum, albumId],
-  );
+  const handleDuplicated = useCallback(() => {
+    setSelectedTransactionIds([]);
+  }, []);
   const toggleSelection = useCallback((id: string) => {
     setSelectedTransactionIds((prev) =>
       prev.includes(id) ? prev.filter((existing) => existing !== id) : [...prev, id],
@@ -1292,6 +1285,7 @@ export function AlbumDetailScreen({
         <DuplicateTransactionsDatePicker
           visible={showDuplicatePicker}
           transactions={duplicableSelectedTransactions}
+          albumId={albumId}
           onClose={() => setShowDuplicatePicker(false)}
           onDuplicated={handleDuplicated}
         />

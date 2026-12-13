@@ -80,3 +80,26 @@ export function confirmsSplitBeforeAdd({
     rows.some((row) => !row.isSelf)
   );
 }
+
+/**
+ * Whether the transaction editor shows the shared album's fixed category list
+ * instead of the user's own categories.
+ *
+ * - For a live shared album (`groupBill: true`), only a bill split with other
+ *   members (`hasFriendSplits: true`) uses the album's categories; an own
+ *   entry (a solo shared album, "Just for me", or everyone removed) uses the
+ *   user's own categories.
+ * - For a frozen / share-ended album (`groupBill: false` with `hasAlbumCategories`),
+ *   the entry keeps its album categories.
+ */
+export function usesAlbumCategoryPicker({
+  hasAlbumCategories,
+  groupBill,
+  hasFriendSplits,
+}: {
+  hasAlbumCategories: boolean;
+  groupBill: boolean;
+  hasFriendSplits: boolean;
+}): boolean {
+  return hasAlbumCategories && (!groupBill || hasFriendSplits);
+}
