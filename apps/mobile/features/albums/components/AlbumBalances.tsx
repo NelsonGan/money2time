@@ -21,7 +21,7 @@ import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
 import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
-import { type GroupDebt, matchesGroupDebt } from '../lib/groupDebts';
+import { type GroupDebt, settlesGroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
 
@@ -556,8 +556,10 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
             setPaymentSheet(null);
             const settle =
               !!shared &&
-              (shared.simplified || prefilled) &&
-              matchesGroupDebt(shared.debts, payment);
+              settlesGroupDebt(shared.debts, payment, {
+                simplified: shared.simplified,
+                prefilled,
+              });
             void settleGroupDebt(
               groupId,
               payment,

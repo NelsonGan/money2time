@@ -25,11 +25,11 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import {
   type GroupDebt,
-  matchesGroupDebt,
   type OpenShare,
   pairwiseDebts,
   recordPaymentRows,
   settleDebt,
+  settlesGroupDebt,
   simplifyDebts,
 } from '../lib/groupDebts';
 
@@ -100,7 +100,7 @@ export function RecordPaymentSheet({
   const [expression, setExpression] = useState('');
   const [accountId, setAccountId] = useState<string | null>(null);
 
-  // The pad is remounted for each opening, so it starts empty.
+  // The pad is remounted for each opening so its pristine seed resets.
   const [padKey, setPadKey] = useState(0);
   const [initialExpression, setInitialExpression] = useState('');
 
@@ -174,10 +174,11 @@ export function RecordPaymentSheet({
 
   // Before the first digit, check whether even one cent would use a bill.
   const probe = { from, to: to ?? '', currency, amount: amount > 0 ? amount : 0.01 };
-  const settlesSimplified = !editing && simplified && !!to && matchesGroupDebt(debts, probe);
+  const settlesDebt =
+    !editing && !!to && settlesGroupDebt(debts, probe, { simplified, prefilled: Boolean(prefill) });
   const planned = to
-    ? settlesSimplified
-      ? settleDebt(open, probe, { simplified: true })
+    ? settlesDebt
+      ? settleDebt(open, probe, { simplified })
       : recordPaymentRows(open, probe, previous)
     : [];
   const canRecord = !!to && to !== from && amount > 0;

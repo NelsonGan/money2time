@@ -7,6 +7,7 @@ import {
   pairwiseDebts,
   recordPaymentRows,
   settleDebt,
+  settlesGroupDebt,
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
 import type { AlbumExpense, AlbumSettlement } from '~/types';
@@ -934,5 +935,15 @@ describe('matchesGroupDebt', () => {
     expect(matchesGroupDebt(debts, { from: 'vanessa', to: 'me', currency: 'VND', amount: 0 })).toBe(
       false,
     );
+  });
+
+  it('settlesGroupDebt requires simplified or prefilled in addition to matching a live debt', () => {
+    const match = { from: 'vanessa', to: 'me', currency: 'VND', amount: 500000 };
+    expect(settlesGroupDebt(debts, match, { simplified: false, prefilled: false })).toBe(false);
+    expect(settlesGroupDebt(debts, match, { simplified: false, prefilled: true })).toBe(true);
+    expect(settlesGroupDebt(debts, match, { simplified: true, prefilled: false })).toBe(true);
+    expect(
+      settlesGroupDebt(debts, { ...match, amount: 2000000 }, { simplified: true, prefilled: true }),
+    ).toBe(false);
   });
 });

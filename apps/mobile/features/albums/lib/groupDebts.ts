@@ -70,6 +70,15 @@ export function matchesGroupDebt(
   );
 }
 
+/** Whether `payment` settles a live group debt instead of recording standalone cash. */
+export function settlesGroupDebt(
+  debts: readonly GroupDebt[],
+  payment: Pick<GroupDebt, 'from' | 'to' | 'currency' | 'amount'>,
+  { simplified, prefilled }: { simplified: boolean; prefilled: boolean },
+): boolean {
+  return (simplified || prefilled) && matchesGroupDebt(debts, payment);
+}
+
 /**
  * A payment on one bill, from the member who owes a share of it to the one
  * who paid it; on no bill (null) for money owed back on payments made on none.
