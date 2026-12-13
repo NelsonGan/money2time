@@ -44,6 +44,9 @@ CREATE TABLE IF NOT EXISTS "account" (
   "updatedAt" DATE NOT NULL
 );
 CREATE INDEX IF NOT EXISTS "account_userId_idx" ON "account" ("userId");
+-- Every Apple or Google sign-in looks the account up by provider and its id
+-- there. Not unique: an existing duplicate would stop this file applying.
+CREATE INDEX IF NOT EXISTS "account_providerId_accountId_idx" ON "account" ("providerId", "accountId");
 
 CREATE TABLE IF NOT EXISTS "verification" (
   "id" TEXT NOT NULL PRIMARY KEY,

@@ -110,7 +110,9 @@ function schemaDb(t: TestContext) {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('../../../d1/cloud-sync/schema.sql', import.meta.url), 'utf8'));
   t.after(() => db.close());
+  const queries: string[] = [];
   const prepare = (sql: string) => {
+    queries.push(sql);
     const statement = db.prepare(sql);
     let values: (string | number | null)[] = [];
     const read = async () => ({ results: statement.all(...values), meta: { changes: 0 } });
@@ -124,6 +126,8 @@ function schemaDb(t: TestContext) {
     };
   };
   return {
+    sqlite: db,
+    queries,
     prepare,
     batch: (statements: { all: () => Promise<unknown> }[]) =>
       Promise.all(statements.map((statement) => statement.all())),
@@ -136,4 +140,33 @@ test('schema.sql has every table and column Better Auth uses (checked here, not 
   assert.equal(context.checkSchema, undefined);
   assert.ok(context.explicitSchemaCheck, 'Better Auth no longer offers its schema check');
   await context.explicitSchemaCheck();
+});
+
+test('the sign-in lookup of an Apple or Google account uses an index, not a scan of every account', async (t) => {
+  const db = schemaDb(t);
+  const { internalAdapter } = await getAuth(authEnv(db)).$context;
+  const key = { providerId: 'apple', accountId: 'synthetic-apple-sub' };
+  const accountQueriesOf = async (lookup: () => Promise<unknown>) => {
+    const from = db.queries.length;
+    await lookup();
+    return db.queries.slice(from).filter((sql) => /from "account"/i.test(sql));
+  };
+  const lookups = [
+    ...(await accountQueriesOf(() => internalAdapter.findAccountByKey(key))),
+    ...(await accountQueriesOf(() => internalAdapter.findAccountOwnerByKey(key))),
+  ];
+  // Each lookup reads the account table: otherwise Better Auth changed how it looks accounts up.
+  assert.equal(lookups.length, 2, lookups.join('\n'));
+  for (const sql of lookups) {
+    const plan = db.sqlite.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as { detail: string }[];
+    const details = plan.map((step) => step.detail);
+    // A SCAN reads every account, even through an index; a SEARCH on both columns reads one.
+    assert.ok(
+      !details.some((detail) => /^SCAN "?account"?\b/.test(detail)) &&
+        details.some((detail) =>
+          /^SEARCH "?account"? USING INDEX \S+ \(providerId=\? AND accountId=\?\)/.test(detail),
+        ),
+      `${sql}\n${details.join('\n')}`,
+    );
+  }
 });
