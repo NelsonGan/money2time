@@ -2472,7 +2472,7 @@
     "signOut": "Logg ut",
     "tabs": {
       "transactions": "Transaksjoner",
-      "breakdown": "Fordeling",
+      "insights": "Innsikt",
       "balances": "Saldoer"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Noen andre endrer gruppen. Prøv igjen om et øyeblikk.",
       "stale": "Noen endret gruppen mens du var her. Se gjennom den nå, og prøv igjen.",
       "saveFailed": "Kunne ikke lagre endringen i gruppen. Prøv igjen."
+    },
+    "insights": {
+      "total": "Brukt totalt",
+      "perDay": "Per dag",
+      "overDays": "{count, plural, one {over # dag} other {over # dager}}",
+      "perPerson": "Per person",
+      "people": "{count, plural, other {# personer}}",
+      "byMember": "Forbruk per medlem",
+      "paidVsShare": "Betalt mot andel",
+      "paidAmount": "Betalt {value}",
+      "shareAmount": "Andel {value}",
+      "paidMore": "betalt mer",
+      "paidLess": "betalt mindre",
+      "even": "likt",
+      "perDayTitle": "Forbruk per dag",
+      "average": "Daglig snitt {value}",
+      "biggest": "Største regninger",
+      "paidBy": "Betalt av {name}",
+      "paidByYou": "Betalt av deg",
+      "noneForPerson": "Ingenting for dem ennå"
     }
   }
 }

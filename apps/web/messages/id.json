@@ -2472,7 +2472,7 @@
     "signOut": "Keluar",
     "tabs": {
       "transactions": "Transaksi",
-      "breakdown": "Rincian",
+      "insights": "Wawasan",
       "balances": "Saldo"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Orang lain sedang mengubah grup ini. Coba lagi sebentar lagi.",
       "stale": "Seseorang mengubah grup ini saat kamu membukanya. Lihat dulu sekarang, lalu coba lagi.",
       "saveFailed": "Perubahan pada grup ini gagal disimpan. Coba lagi."
+    },
+    "insights": {
+      "total": "Total pengeluaran",
+      "perDay": "Per hari",
+      "overDays": "{count, plural, other {selama # hari}}",
+      "perPerson": "Per orang",
+      "people": "{count, plural, other {# orang}}",
+      "byMember": "Pengeluaran per anggota",
+      "paidVsShare": "Dibayar vs bagian",
+      "paidAmount": "Membayar {value}",
+      "shareAmount": "Bagian {value}",
+      "paidMore": "bayar lebih",
+      "paidLess": "bayar kurang",
+      "even": "impas",
+      "perDayTitle": "Pengeluaran per hari",
+      "average": "Rata-rata harian {value}",
+      "biggest": "Tagihan terbesar",
+      "paidBy": "Dibayar {name}",
+      "paidByYou": "Dibayar kamu",
+      "noneForPerson": "Belum ada untuknya"
     }
   }
 }

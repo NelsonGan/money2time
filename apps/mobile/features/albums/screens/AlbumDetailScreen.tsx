@@ -84,7 +84,7 @@ import { deleteAlbumCover, getAlbumCoverUri, saveAlbumCover } from '~/services/u
 import type { CategoryType, TransactionWithRelations } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { formatAmount, formatHours } from '~/utils/formatters';
+import { dayKeyFromIsoLocal, formatAmount, formatHours } from '~/utils/formatters';
 import { countsAsExpenseRow } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
 
@@ -92,6 +92,16 @@ import { AlbumActivity } from '../components/AlbumActivity';
 import { AlbumBalances } from '../components/AlbumBalances';
 import { AlbumBillPreviewSheet } from '../components/AlbumBillPreviewSheet';
 import { AlbumBillViewToggle } from '../components/AlbumBillViewToggle';
+import {
+  AlbumStatTiles,
+  type BiggestBillRow,
+  BiggestBillsCard,
+  DailySpendCard,
+  type InsightPerson,
+  type InsightTile,
+  MemberSpendCard,
+  PaidShareCard,
+} from '../components/AlbumInsightCards';
 import {
   type BreakdownMemberChoice,
   BreakdownMemberSheet,
@@ -110,6 +120,13 @@ import {
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
+import {
+  biggestEntries,
+  dailySpending,
+  daySpan,
+  memberSpending,
+  paidVersusShare,
+} from '../lib/albumInsights';
 import { openShares } from '../lib/groupDebts';
 import {
   groupPaymentRows,
@@ -118,15 +135,15 @@ import {
   groupRecordings,
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
-import { breakdownMemberOptions } from '../lib/memberShare';
+import { type BreakdownMember, breakdownMemberOptions } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
-import { formatAlbumDateRange } from '../utils';
+import { formatAlbumDateRange, formatAlbumDay } from '../utils';
 
-type DetailTab = 'balances' | 'breakdown' | 'transactions';
+type DetailTab = 'balances' | 'insights' | 'transactions';
 
 /** The bar of controls under the status bar, which the floating chrome becomes. */
 const TOP_BAR_HEIGHT = 52;
@@ -222,8 +239,7 @@ export function AlbumDetailScreen({
   const showBalances =
     group.available && (group.share !== null || group.others.length > 0 || hasSplitTransactions);
   const tabs = useMemo<DetailTab[]>(
-    () =>
-      showBalances ? ['transactions', 'breakdown', 'balances'] : ['transactions', 'breakdown'],
+    () => (showBalances ? ['transactions', 'insights', 'balances'] : ['transactions', 'insights']),
     [showBalances],
   );
   // A shared album's activity log sits under its Balances.
@@ -316,15 +332,15 @@ export function AlbumDetailScreen({
 
   // Each tab's scroll offset, read on the UI thread; the open tab's moves the header.
   const transactionsY = useSharedValue(0);
-  const breakdownY = useSharedValue(0);
+  const insightsY = useSharedValue(0);
   const balancesY = useSharedValue(0);
   const offsets = useMemo<Record<DetailTab, SharedValue<number>>>(
     () => ({
       transactions: transactionsY,
-      breakdown: breakdownY,
+      insights: insightsY,
       balances: balancesY,
     }),
-    [balancesY, breakdownY, transactionsY],
+    [balancesY, insightsY, transactionsY],
   );
   // Opening a shared album's Balances, with its activity log, once per visit.
   const activityOpenedRef = useRef(false);
@@ -343,8 +359,8 @@ export function AlbumDetailScreen({
     const value = activeTab.value;
     return value === 'transactions'
       ? transactionsY.value
-      : value === 'breakdown'
-        ? breakdownY.value
+      : value === 'insights'
+        ? insightsY.value
         : balancesY.value;
   });
   const headerStyle = useAnimatedStyle(() => ({
@@ -387,10 +403,10 @@ export function AlbumDetailScreen({
 
   // Mounted once the page has slid in (Balances only with people), so
   // their offsets come from their own scroll handlers.
-  const breakdownScrollRef = useAnimatedRef<Animated.ScrollView>();
+  const insightsScrollRef = useAnimatedRef<Animated.ScrollView>();
   const balancesScrollRef = useAnimatedRef<Animated.ScrollView>();
-  const onBreakdownScroll = useAnimatedScrollHandler((event) => {
-    breakdownY.value = event.contentOffset.y;
+  const onInsightsScroll = useAnimatedScrollHandler((event) => {
+    insightsY.value = event.contentOffset.y;
   });
   const onBalancesScroll = useAnimatedScrollHandler((event) => {
     balancesY.value = event.contentOffset.y;
@@ -400,12 +416,12 @@ export function AlbumDetailScreen({
   const scrollTabTo = useCallback(
     (value: DetailTab, offset: number) => {
       if (value === 'transactions') transactionsScrollToRef.current?.(offset);
-      else if (value === 'breakdown')
-        breakdownScrollRef.current?.scrollTo({ y: offset, animated: false });
+      else if (value === 'insights')
+        insightsScrollRef.current?.scrollTo({ y: offset, animated: false });
       else balancesScrollRef.current?.scrollTo({ y: offset, animated: false });
       offsets[value].value = offset;
     },
-    [balancesScrollRef, breakdownScrollRef, offsets],
+    [balancesScrollRef, insightsScrollRef, offsets],
   );
   // Before another tab shows, bring it to where the header is: with the
   // header part way, to the same offset; collapsed, at least collapsed, so a
@@ -534,6 +550,12 @@ export function AlbumDetailScreen({
     setShowMemberSheet(false);
   }, []);
   const closeMemberSheet = useCallback(() => setShowMemberSheet(false), []);
+  // A person's bar in Insights shows the charts below it for them; theirs
+  // again goes back to everyone.
+  const toggleInsightMember = useCallback(
+    (key: string) => setBreakdownMemberKey(key === breakdownMemberKey ? EVERYONE : key),
+    [breakdownMemberKey],
+  );
 
   // Expense-only breakdown, mirroring the insights breakdown: a shared
   // album by its own categories, the same for everyone in it; an album of
@@ -623,13 +645,18 @@ export function AlbumDetailScreen({
     () => new Map(categories.map((category) => [category.id, category])),
     [categories],
   );
+  // An entry's value on the page for one person (null: the whole of it).
+  const entryValueFor = useCallback(
+    (t: TransactionWithRelations, member: BreakdownMember | null) => {
+      const row = breakdownRow(t, member);
+      return row ? breakdownValue(row) : null;
+    },
+    [breakdownRow, breakdownValue],
+  );
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => {
-          const row = breakdownRow(t, breakdownMember);
-          return row ? breakdownValue(row) : null;
-        },
+        valueOf: (t) => entryValueFor(t, breakdownMember),
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,
@@ -639,8 +666,7 @@ export function AlbumDetailScreen({
     [
       breakdownCandidates,
       breakdownMember,
-      breakdownRow,
-      breakdownValue,
+      entryValueFor,
       categories,
       categoryById,
       byAlbumCategory,
@@ -678,6 +704,107 @@ export function AlbumDetailScreen({
       memberOptions.length,
       onOpenBreakdown,
     ],
+  );
+
+  // The Insights tab's group figures, for everyone whatever the person
+  // chosen below them: the totals, each person's spending and, in a shared
+  // album, what each paid against their share.
+  const groupInsights = useMemo(() => {
+    const everyone = (t: TransactionWithRelations) => entryValueFor(t, null);
+    let total = 0;
+    for (const t of breakdownCandidates) total += everyone(t) ?? 0;
+    const members =
+      memberOptions.length > 0
+        ? memberSpending(breakdownCandidates, memberOptions, entryValueFor)
+        : [];
+    const selfId = group.self?.id ?? null;
+    const paid =
+      group.share && selfId && memberOptions.length > 0
+        ? paidVersusShare(
+            breakdownCandidates,
+            sharedBills,
+            memberOptions,
+            (memberId) =>
+              memberId === selfId
+                ? 'self'
+                : (memberOptions.find(
+                    (option) => option.member.kind === 'person' && option.member.id === memberId,
+                  )?.key ?? null),
+            entryValueFor,
+          )
+        : [];
+    return { total, days: daySpan(breakdownCandidates), members, paid };
+  }, [breakdownCandidates, entryValueFor, group.self, group.share, memberOptions, sharedBills]);
+  const insightPeople = useMemo(
+    () =>
+      new Map<string, InsightPerson>(
+        memberOptions.map((option) => [
+          option.key,
+          { key: option.key, name: option.name, isSelf: option.member.kind === 'self' },
+        ]),
+      ),
+    [memberOptions],
+  );
+  // The figures for the person chosen (everyone's by default outside a
+  // shared album): spending by day and the biggest bills.
+  const memberInsights = useMemo(() => {
+    const valueOf = (t: TransactionWithRelations) => entryValueFor(t, breakdownMember);
+    const days = dailySpending(breakdownCandidates, valueOf);
+    const daysTotal = days.reduce((sum, day) => sum + day.value, 0);
+    const look = new Map<string, { label: string; emoji: string }>();
+    for (const row of breakdownRows) {
+      for (const t of row.transactions) look.set(t.id, { label: row.label, emoji: row.emoji });
+    }
+    const selfId = group.self?.id ?? null;
+    const billById = new Map(sharedBills.map((bill) => [bill.id, bill]));
+    const biggest: BiggestBillRow[] = biggestEntries(breakdownCandidates, valueOf, 3).map(
+      ({ entry, value }) => {
+        const category = look.get(entry.id);
+        const bill = billById.get(entry.id);
+        const payer = bill
+          ? bill.paidBy === selfId
+            ? I18n.t('albums.insights.paid_by_you')
+            : I18n.t('albums.insights.paid_by', {
+                name: albumBills.names.get(bill.paidBy) || I18n.t('transactions.settleUp.someone'),
+              })
+          : null;
+        return {
+          id: entry.id,
+          title: entry.note?.trim() || category?.label || entry.categoryName || '',
+          icon: category?.emoji ?? entry.categoryIcon ?? null,
+          detail: payer ?? formatAlbumDay(dayKeyFromIsoLocal(entry.date)),
+          value,
+        };
+      },
+    );
+    return { days, average: days.length > 0 ? daysTotal / days.length : 0, biggest };
+    // The language: the rows are written out in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    albumBills.names,
+    breakdownCandidates,
+    breakdownMember,
+    breakdownRows,
+    entryValueFor,
+    group.self,
+    sharedBills,
+    I18n.locale,
+  ]);
+  const insightEntryById = useMemo(
+    () => new Map(breakdownCandidates.map((t) => [t.id, t])),
+    [breakdownCandidates],
+  );
+  const openInsightEntry = useCallback(
+    (id: string) => {
+      void triggerHaptic('selection');
+      if (othersBillById.has(id)) {
+        showOthersBill(id);
+        return;
+      }
+      const entry = insightEntryById.get(id);
+      if (entry) onOpenTransaction(entry);
+    },
+    [insightEntryById, onOpenTransaction, othersBillById, showOthersBill],
   );
 
   const openPersonHere = useCallback(
@@ -1121,27 +1248,107 @@ export function AlbumDetailScreen({
     </Pressable>
   ) : null;
 
-  const breakdownBody = (
-    <>
-      {memberFilter}
-      {breakdownRows.length === 0 ? (
+  // The headline figures: everyone's total, a day's and a person's.
+  const statTiles: InsightTile[] = [
+    { label: I18n.t('albums.insights.total'), value: formatValue(groupInsights.total) },
+  ];
+  if (groupInsights.days > 0) {
+    statTiles.push({
+      label: I18n.t('albums.insights.per_day'),
+      value: formatValue(groupInsights.total / groupInsights.days),
+      caption: I18n.t(
+        groupInsights.days === 1
+          ? 'albums.insights.over_days_one'
+          : 'albums.insights.over_days_other',
+        { count: groupInsights.days },
+      ),
+    });
+  }
+  if (groupInsights.members.length > 1) {
+    statTiles.push({
+      label: I18n.t('albums.insights.per_person'),
+      value: formatValue(groupInsights.total / groupInsights.members.length),
+      caption: I18n.t('albums.insights.people_other', { count: groupInsights.members.length }),
+    });
+  }
+  // The cards below the person's line follow it: their name beside each title.
+  const memberMeta = memberFilter && shownChoice ? shownChoice.name : undefined;
+
+  // The group's figures first, then the line choosing whose spending the
+  // category ring, the days and the biggest bills show.
+  const insightsBody =
+    breakdownRows.length === 0 && groupInsights.total === 0 ? (
+      <>
+        {memberFilter}
         <EmptyState
           title={I18n.t('albums.no_transactions_title')}
           message={I18n.t('albums.no_transactions_message')}
           mascotMood="curious"
           animateIn={false}
         />
-      ) : (
-        <View style={{ paddingTop: memberFilter ? 12 : 20 }}>
-          <MemoBreakdownChart
-            rows={breakdownRows}
-            formatValue={formatValue}
-            onSelectRow={handleOpenBreakdownRow}
-          />
+      </>
+    ) : (
+      <>
+        <View className="mx-5 mt-4 gap-3">
+          <AlbumStatTiles tiles={statTiles} />
+          {groupInsights.members.length > 1 ? (
+            <MemberSpendCard
+              rows={groupInsights.members}
+              people={insightPeople}
+              selfAvatarUri={me.avatarUri}
+              formatValue={formatValue}
+              selectedKey={breakdownMemberKey === EVERYONE ? null : breakdownMemberKey}
+              onSelect={toggleInsightMember}
+            />
+          ) : null}
+          {groupInsights.paid.length > 1 ? (
+            <PaidShareCard
+              rows={groupInsights.paid}
+              people={insightPeople}
+              selfAvatarUri={me.avatarUri}
+              formatValue={formatValue}
+            />
+          ) : null}
         </View>
-      )}
-    </>
-  );
+        {memberFilter}
+        {breakdownRows.length === 0 ? (
+          <EmptyState
+            title={I18n.t('albums.insights.none_for_person')}
+            message={I18n.t('albums.insights.none_for_person_message')}
+            mascotMood="curious"
+            animateIn={false}
+          />
+        ) : (
+          <>
+            <View style={{ paddingTop: memberFilter ? 12 : 20 }}>
+              <MemoBreakdownChart
+                rows={breakdownRows}
+                formatValue={formatValue}
+                onSelectRow={handleOpenBreakdownRow}
+              />
+            </View>
+            <View className="mx-5 mt-4 gap-3">
+              {memberInsights.days.length > 1 ? (
+                <DailySpendCard
+                  days={memberInsights.days}
+                  average={memberInsights.average}
+                  formatValue={formatValue}
+                  meta={memberMeta}
+                />
+              ) : null}
+              {memberInsights.biggest.length > 0 ? (
+                <BiggestBillsCard
+                  rows={memberInsights.biggest}
+                  formatValue={formatValue}
+                  onOpen={openInsightEntry}
+                  meta={memberMeta}
+                />
+              ) : null}
+            </View>
+          </>
+        )}
+      </>
+    );
 
   // A shared album's activity log follows its balances: who changed what.
   const balancesBody = (
@@ -1212,8 +1419,8 @@ export function AlbumDetailScreen({
   const tabLabel = (value: DetailTab) =>
     value === 'balances'
       ? I18n.t('albums.balances.tab')
-      : value === 'breakdown'
-        ? I18n.t('albums.tab_breakdown')
+      : value === 'insights'
+        ? I18n.t('albums.tab_insights')
         : I18n.t('albums.tab_transactions');
 
   // An archived album takes no new entries until it is brought back.
@@ -1403,10 +1610,10 @@ export function AlbumDetailScreen({
                     {coverPills ? <View style={styles.splitPeople}>{coverPills}</View> : null}
                   </View>
                   <Text variant="label" tone="muted" style={styles.splitHeading}>
-                    {I18n.t('albums.tab_breakdown')}
+                    {I18n.t('albums.tab_insights')}
                   </Text>
                   {/* Like the phone's other tabs, after the page has slid in. */}
-                  {contentReady ? breakdownBody : null}
+                  {contentReady ? insightsBody : null}
                   {showBalances && contentReady ? (
                     <>
                       <Text variant="label" tone="muted" style={styles.splitHeading}>
@@ -1457,14 +1664,14 @@ export function AlbumDetailScreen({
       body = null;
     } else if (value === 'transactions') {
       body = transactionList(headerHeight + 4, true);
-    } else if (value === 'breakdown') {
+    } else if (value === 'insights') {
       body = (
         <Animated.ScrollView
-          ref={breakdownScrollRef}
-          onScroll={onBreakdownScroll}
+          ref={insightsScrollRef}
+          onScroll={onInsightsScroll}
           {...scrollPageProps}
         >
-          {breakdownBody}
+          {insightsBody}
         </Animated.ScrollView>
       );
     } else {

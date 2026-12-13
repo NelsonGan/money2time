@@ -2472,7 +2472,7 @@
     "signOut": "Abmelden",
     "tabs": {
       "transactions": "Transaktionen",
-      "breakdown": "Aufschlüsselung",
+      "insights": "Einblicke",
       "balances": "Salden"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Jemand anderes ändert gerade diese Gruppe. Versuche es gleich noch einmal.",
       "stale": "Jemand hat diese Gruppe inzwischen geändert. Sieh sie dir jetzt an und versuche es noch einmal.",
       "saveFailed": "Die Änderung an dieser Gruppe konnte nicht gespeichert werden. Versuche es erneut."
+    },
+    "insights": {
+      "total": "Ausgaben gesamt",
+      "perDay": "Pro Tag",
+      "overDays": "{count, plural, one {über # Tag} other {über # Tage}}",
+      "perPerson": "Pro Person",
+      "people": "{count, plural, other {# Personen}}",
+      "byMember": "Ausgaben nach Person",
+      "paidVsShare": "Bezahlt vs. Anteil",
+      "paidAmount": "Bezahlt {value}",
+      "shareAmount": "Anteil {value}",
+      "paidMore": "mehr bezahlt",
+      "paidLess": "weniger bezahlt",
+      "even": "ausgeglichen",
+      "perDayTitle": "Ausgaben pro Tag",
+      "average": "Tagesdurchschnitt {value}",
+      "biggest": "Größte Rechnungen",
+      "paidBy": "Bezahlt von {name}",
+      "paidByYou": "Von dir bezahlt",
+      "noneForPerson": "Noch nichts für diese Person"
     }
   }
 }

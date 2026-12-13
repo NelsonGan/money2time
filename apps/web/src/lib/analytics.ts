@@ -135,7 +135,7 @@ type DashboardView =
  * titles, invite codes or album ids.
  */
 export type AlbumEditAction = "bill_add" | "bill_edit" | "bill_delete" | "payment_record" | "payment_undo" | "rename" | "simplify";
-type AlbumTab = "transactions" | "breakdown" | "balances";
+type AlbumTab = "transactions" | "insights" | "balances";
 
 type AnalyticsPlan = {
   [EVENTS.albumEdited]: { action: AlbumEditAction; result: "saved" | "offline" | "not_member" | "failed" };

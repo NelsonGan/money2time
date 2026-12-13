@@ -2472,7 +2472,7 @@
     "signOut": "Afmelden",
     "tabs": {
       "transactions": "Transacties",
-      "breakdown": "Verdeling",
+      "insights": "Inzichten",
       "balances": "Saldo's"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Iemand anders wijzigt deze groep. Probeer het zo opnieuw.",
       "stale": "Iemand heeft deze groep intussen gewijzigd. Bekijk hem nu en probeer het opnieuw.",
       "saveFailed": "De wijziging in deze groep kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "insights": {
+      "total": "Totaal uitgegeven",
+      "perDay": "Per dag",
+      "overDays": "{count, plural, one {over # dag} other {over # dagen}}",
+      "perPerson": "Per persoon",
+      "people": "{count, plural, other {# personen}}",
+      "byMember": "Uitgaven per lid",
+      "paidVsShare": "Betaald vs. aandeel",
+      "paidAmount": "Betaald {value}",
+      "shareAmount": "Aandeel {value}",
+      "paidMore": "meer betaald",
+      "paidLess": "minder betaald",
+      "even": "gelijk",
+      "perDayTitle": "Uitgaven per dag",
+      "average": "Daggemiddelde {value}",
+      "biggest": "Grootste uitgaven",
+      "paidBy": "Betaald door {name}",
+      "paidByYou": "Betaald door jou",
+      "noneForPerson": "Nog niets voor deze persoon"
     }
   }
 }

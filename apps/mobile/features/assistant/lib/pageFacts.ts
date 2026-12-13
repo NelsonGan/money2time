@@ -241,7 +241,7 @@ export function albumPage(input: {
       : group.bills
         ? 'Everyone is settled up'
         : '';
-    description = `The page of the shared group "${input.name}" (${members}${when}), with every member's bills, a Breakdown and a Balances tab: ${spent}.${debts ? ` ${debts}.` : ''}`;
+    description = `The page of the shared group "${input.name}" (${members}${when}), with every member's bills, an Insights tab (totals, spending by member, paid against share, spending by day and category, the biggest bills) and a Balances tab: ${spent}.${debts ? ` ${debts}.` : ''}`;
   } else {
     const spent = input.entries
       ? `${input.entries} entr${input.entries === 1 ? 'y' : 'ies'}${input.spent ? `, ${input.spent} spent` : ''}`

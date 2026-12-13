@@ -2472,7 +2472,7 @@
     "signOut": "Đăng xuất",
     "tabs": {
       "transactions": "Giao dịch",
-      "breakdown": "Phân tích",
+      "insights": "Thống kê",
       "balances": "Số dư"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Có người khác đang thay đổi nhóm này. Hãy thử lại sau giây lát.",
       "stale": "Có người đã thay đổi nhóm này khi bạn đang mở. Hãy xem lại ngay và thử lại.",
       "saveFailed": "Không thể lưu thay đổi cho nhóm này. Hãy thử lại."
+    },
+    "insights": {
+      "total": "Tổng chi",
+      "perDay": "Mỗi ngày",
+      "overDays": "{count, plural, other {trong # ngày}}",
+      "perPerson": "Mỗi người",
+      "people": "{count, plural, other {# người}}",
+      "byMember": "Chi tiêu theo thành viên",
+      "paidVsShare": "Đã trả so với phần chia",
+      "paidAmount": "Đã trả {value}",
+      "shareAmount": "Phần {value}",
+      "paidMore": "trả nhiều hơn",
+      "paidLess": "trả ít hơn",
+      "even": "hòa",
+      "perDayTitle": "Chi tiêu theo ngày",
+      "average": "Trung bình mỗi ngày {value}",
+      "biggest": "Khoản chi lớn nhất",
+      "paidBy": "{name} đã trả",
+      "paidByYou": "Bạn đã trả",
+      "noneForPerson": "Chưa có gì của người này"
     }
   }
 }

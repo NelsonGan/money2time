@@ -12,7 +12,7 @@ import { useSite, type Tab } from "./site";
 import { AlbumApiError, api } from "./api";
 import { BalancesTab, type SettleTarget } from "./balances-tab";
 import { BillEditor } from "./bill-editor";
-import { BreakdownTab } from "./breakdown-tab";
+import { InsightsTab } from "./insights-tab";
 import { AppBanner, GetTheApp } from "./get-app";
 import { defaultMemberName, Page } from "./join-screen";
 import { PeopleSheet } from "./people-sheet";
@@ -257,9 +257,9 @@ function AlbumView({ shareId, tab }: { shareId: string; tab: Tab }) {
             <div className="mt-5">
               <TransactionsTab group={group} onOpen={(bill) => setSheet({ kind: "bill", bill })} onAdd={() => setSheet({ kind: "bill", bill: null })} />
             </div>
-          ) : tab === "breakdown" ? (
+          ) : tab === "insights" ? (
             <div className="mt-4">
-              <BreakdownTab group={group} />
+              <InsightsTab group={group} />
             </div>
           ) : (
             <div className="mt-2">
@@ -373,7 +373,7 @@ function Cover({ group, shareId, onBack, onPeople }: { group: Group; shareId: st
 
 function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
   const t = useTranslations("album");
-  const tabs: Tab[] = ["transactions", "breakdown", "balances"];
+  const tabs: Tab[] = ["transactions", "insights", "balances"];
   return (
     <nav className="sticky top-0 z-20 rounded-t-[28px] border-b border-border bg-background/95 backdrop-blur-md min-[900px]:mx-auto min-[900px]:w-[680px] min-[900px]:rounded-none">
       <div role="tablist" aria-label={t("album.sections")} className="mx-auto flex max-w-[680px] gap-6 px-5 pt-1">

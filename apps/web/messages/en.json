@@ -2472,7 +2472,7 @@
     "signOut": "Sign out",
     "tabs": {
       "transactions": "Transactions",
-      "breakdown": "Breakdown",
+      "insights": "Insights",
       "balances": "Balances"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "Someone else is changing this group. Try again in a moment.",
       "stale": "Someone changed this group while you were on it. Have a look at it now and try again.",
       "saveFailed": "Couldn't save the change to this group. Try again."
+    },
+    "insights": {
+      "total": "Total spent",
+      "perDay": "Per day",
+      "overDays": "{count, plural, one {over # day} other {over # days}}",
+      "perPerson": "Per person",
+      "people": "{count, plural, other {# people}}",
+      "byMember": "Spending by member",
+      "paidVsShare": "Paid vs share",
+      "paidAmount": "Paid {value}",
+      "shareAmount": "Share {value}",
+      "paidMore": "paid more",
+      "paidLess": "paid less",
+      "even": "even",
+      "perDayTitle": "Spending per day",
+      "average": "Daily average {value}",
+      "biggest": "Biggest bills",
+      "paidBy": "Paid by {name}",
+      "paidByYou": "Paid by you",
+      "noneForPerson": "Nothing for them yet"
     }
   }
 }

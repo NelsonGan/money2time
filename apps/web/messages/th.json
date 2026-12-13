@@ -2472,7 +2472,7 @@
     "signOut": "ออกจากระบบ",
     "tabs": {
       "transactions": "รายการ",
-      "breakdown": "สัดส่วน",
+      "insights": "ข้อมูลเชิงลึก",
       "balances": "ยอดคงค้าง"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "มีคนอื่นกำลังแก้ไขกลุ่มนี้ ลองอีกครั้งในอีกสักครู่",
       "stale": "มีคนแก้ไขกลุ่มนี้ระหว่างที่คุณเปิดอยู่ ลองดูข้อมูลล่าสุดแล้วลองอีกครั้ง",
       "saveFailed": "บันทึกการเปลี่ยนแปลงในกลุ่มนี้ไม่สำเร็จ ลองอีกครั้ง"
+    },
+    "insights": {
+      "total": "ใช้ไปทั้งหมด",
+      "perDay": "ต่อวัน",
+      "overDays": "{count, plural, other {ใน # วัน}}",
+      "perPerson": "ต่อคน",
+      "people": "{count, plural, other {# คน}}",
+      "byMember": "ค่าใช้จ่ายของแต่ละคน",
+      "paidVsShare": "จ่ายไปเทียบกับส่วนที่ต้องจ่าย",
+      "paidAmount": "จ่าย {value}",
+      "shareAmount": "ส่วน {value}",
+      "paidMore": "จ่ายเกิน",
+      "paidLess": "จ่ายขาด",
+      "even": "เท่ากัน",
+      "perDayTitle": "ค่าใช้จ่ายรายวัน",
+      "average": "เฉลี่ยต่อวัน {value}",
+      "biggest": "บิลที่ใหญ่ที่สุด",
+      "paidBy": "{name} จ่าย",
+      "paidByYou": "คุณจ่าย",
+      "noneForPerson": "ยังไม่มีของคนนี้"
     }
   }
 }

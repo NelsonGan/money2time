@@ -2472,7 +2472,7 @@
     "signOut": "サインアウト",
     "tabs": {
       "transactions": "取引",
-      "breakdown": "内訳",
+      "insights": "インサイト",
       "balances": "残高"
     },
     "categories": {
@@ -2682,6 +2682,26 @@
       "busy": "他の人がこのグループを変更中です。少し待ってからもう一度お試しください。",
       "stale": "開いている間に誰かがこのグループを変更しました。いまの内容を確認して、もう一度お試しください。",
       "saveFailed": "このグループへの変更を保存できませんでした。もう一度お試しください。"
+    },
+    "insights": {
+      "total": "合計支出",
+      "perDay": "1日あたり",
+      "overDays": "{count, plural, other {#日間}}",
+      "perPerson": "1人あたり",
+      "people": "{count, plural, other {#人}}",
+      "byMember": "メンバー別の支出",
+      "paidVsShare": "支払額と負担額",
+      "paidAmount": "支払い {value}",
+      "shareAmount": "負担 {value}",
+      "paidMore": "多く支払い",
+      "paidLess": "少なく支払い",
+      "even": "精算済み",
+      "perDayTitle": "日別の支出",
+      "average": "1日平均 {value}",
+      "biggest": "高額な支出",
+      "paidBy": "{name}が支払い",
+      "paidByYou": "あなたが支払い",
+      "noneForPerson": "この人の支出はまだありません"
     }
   }
 }
