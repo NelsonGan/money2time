@@ -40,10 +40,17 @@ describe('toChatMessages', () => {
     expect(
       model.chatRequest({ ...options, model: 'qwen/qwen3.7-flash', anthropic: false }).plugins,
     ).toEqual([{ id: 'file-parser', pdf: { engine: 'pdf-text' } }]);
-    expect(
-      model.chatRequest({ ...options, model: 'anthropic/claude-haiku-5.5', anthropic: true })
-        .plugins,
-    ).toBeUndefined();
+    const claude = model.chatRequest({
+      ...options,
+      model: 'anthropic/claude-haiku-5.5',
+      anthropic: true,
+    });
+    expect(claude.plugins).toBeUndefined();
+    expect(claude.provider).toEqual({
+      order: ['anthropic'],
+      allow_fallbacks: true,
+      data_collection: 'deny',
+    });
   });
 });
 

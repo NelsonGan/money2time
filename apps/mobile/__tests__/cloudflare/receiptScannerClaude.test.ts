@@ -111,7 +111,7 @@ describe('receipt scanner with Claude as MODEL', () => {
     jest.restoreAllMocks();
   });
 
-  it('sends Claude to Anthropic alone, with no temperature, tagged as the app', async () => {
+  it('prefers Anthropic and allows other Claude providers, with no temperature, tagged as the app', async () => {
     answers.push(completion(ANSWER, BYOK_USAGE));
     const response = await worker.fetch(request(), env, ctx);
     expect(response.status).toBe(200);
@@ -119,7 +119,7 @@ describe('receipt scanner with Claude as MODEL', () => {
     const [first, ...rest] = sent();
     expect(rest).toHaveLength(0);
     expect(first.model).toBe(CLAUDE);
-    expect(first.provider).toEqual({ only: ['anthropic'], allow_fallbacks: false });
+    expect(first.provider).toEqual({ order: ['anthropic'], allow_fallbacks: true });
     expect(first).not.toHaveProperty('temperature');
     // The text every user shares goes in the 1-hour prompt cache; this user's
     // settings follow it uncached, then the receipt.
@@ -323,19 +323,19 @@ describe('receipt scanner with Claude as MODEL', () => {
     }
   });
 
-  // A fresh copy of the Worker: tripping the breaker lasts for the rest of the
-  // isolate, so it must not leak into the other tests.
-  it('keeps an answer billed to credits, then stops asking Claude', async () => {
-    let isolated: typeof worker;
-    jest.isolateModules(() => {
-      isolated = require(WORKER).default;
-    });
-    answers.push(completion(ANSWER, { ...BYOK_USAGE, is_byok: false }));
-    const billed = await isolated!.fetch(request(), env, ctx);
+  it('keeps a credit-funded answer and tries Claude again on the next request', async () => {
+    answers.push(completion(ANSWER, { ...BYOK_USAGE, cost: 0.001, is_byok: false }));
+    const billed = await worker.fetch(request(), env, ctx);
     expect((await billed.json()).transactions).toHaveLength(1);
 
-    answers.push(completion(ANSWER));
-    await isolated!.fetch(request(), env, ctx);
-    expect(sent().map((s) => s.model)).toEqual([CLAUDE, 'backup']);
+    await Promise.all(waits);
+    expect(generations()[0].properties).toMatchObject({
+      byok: false,
+      $ai_total_cost_usd: 0.001,
+      is_backup_model: false,
+    });
+    answers.push(completion(ANSWER, BYOK_USAGE));
+    await worker.fetch(request(), env, ctx);
+    expect(sent().map((s) => s.model)).toEqual([CLAUDE, CLAUDE]);
   });
 });

@@ -216,7 +216,11 @@ describe('POST /notifications', () => {
     expect(response.status).toBe(502);
     expect(sent()).toHaveLength(2);
     expect(sent()[1].model).toBe('backup');
-    // The backup runs only on providers that keep no prompts.
+    expect(sent()[0].provider).toEqual({
+      order: ['anthropic'],
+      allow_fallbacks: true,
+      data_collection: 'deny',
+    });
     expect(sent()[1].provider).toEqual({ data_collection: 'deny' });
     await Promise.all(waits);
     expect(consumeQuota).not.toHaveBeenCalled();

@@ -4,26 +4,9 @@
 
 export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-// An Anthropic model runs on our own Anthropic key (BYOK) and never on
-// OpenRouter credits, whichever slot it is in. OpenRouter also serves Claude
-// from Bedrock, Vertex, Azure and Claude Platform on AWS, on its own accounts
-// and so on credits, so the request names Anthropic alone and allows no other
-// provider. The Anthropic key in OpenRouter (Settings, Integrations) must also
-// be set never to use shared capacity, or a rate-limited key runs on
-// OpenRouter's own Anthropic account instead of failing; no request field can
-// say that. `byokBroken` checks both.
-export const ANTHROPIC_ONLY = { only: ['anthropic'], allow_fallbacks: false };
-// Set when an Anthropic answer says our key did not pay for it, so OpenRouter
-// charged credits. The rest of this isolate's scans skip Anthropic models
-// rather than risk another; a new isolate tries them again. The routing above
-// rules this out, so it only fires if that routing stops holding.
-let byokBroken = false;
-/** Whether an Anthropic call in this isolate was billed to credits (see `byokBroken`). */
-export const anthropicBilledToCredits = () => byokBroken;
-/** An Anthropic answer said our key did not pay for it: skip Anthropic for the rest of this isolate. */
-export function markAnthropicBilledToCredits(): void {
-  byokBroken = true;
-}
+// OpenRouter tries our prioritized Anthropic key first, then other eligible
+// Haiku endpoints on credits within the same request and timeout.
+export const ANTHROPIC_FIRST = { order: ['anthropic'], allow_fallbacks: true };
 
 // Claude's prompt text, ahead of the receipt, goes in Anthropic's prompt cache:
 // a hit is a tenth of the input price, a write 1.25x it for 5 minutes or 2x for
@@ -40,7 +23,7 @@ export function markAnthropicBilledToCredits(): void {
 export const SHARED_PROMPT_CACHE = { type: 'ephemeral', ttl: '1h' };
 
 // OpenRouter's `~anthropic/…-latest` aliases are Claude too, so they get the
-// same lock.
+// same routing.
 export function isAnthropicModel(model: string): boolean {
   return /^~?anthropic\//i.test(model);
 }

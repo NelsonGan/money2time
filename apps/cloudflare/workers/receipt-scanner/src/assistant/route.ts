@@ -16,7 +16,7 @@
 // Pro allowance comes from a purchase linked to the account, not the phone.
 
 import { claudeBlockedIn, type Env, json, log, logError, requestCountry, verifyAppUser } from '../index';
-import { anthropicBilledToCredits, isAnthropicModel, markAnthropicBilledToCredits, OPENROUTER_URL } from '../openrouter';
+import { isAnthropicModel, OPENROUTER_URL } from '../openrouter';
 import { AiTrace, readSessionId } from '../posthog';
 import { cancelQuestion, claimStep, markAnswered, readCredits, releaseStep } from './credits';
 import { chatRequest, type ConversationMessage, fromCompletion, hasAttachments, type StepResult } from './model';
@@ -452,8 +452,8 @@ function modelChain(env: Env, country: string | null, files = false): Choice[] {
   const backup = files
     ? env.ASSISTANT_VISION_BACKUP_MODEL?.trim() || env.BACKUP_MODEL?.trim() || DEFAULT_VISION_BACKUP_MODEL
     : env.ASSISTANT_BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
-  // As for scans: no Claude where it is refused, or once one was billed to credits.
-  const skipClaude = claudeBlockedIn(env, country) || anthropicBilledToCredits();
+  // As for scans: no Claude where it is refused.
+  const skipClaude = claudeBlockedIn(env, country);
   const chain: Choice[] = [primary, backup]
     .filter((model, i, all) => all.indexOf(model) === i)
     .map((model, i) => ({ model, anthropic: isAnthropicModel(model), isBackup: i > 0, provider: 'openrouter' as const }))
@@ -572,10 +572,6 @@ async function runStep(
       if (completion?.usage || completion?.choices?.length) billed = true;
       const result = fromCompletion(completion ?? {}, allowed, choice.anthropic);
       usage = result.usage;
-      if (choice.anthropic && usage?.is_byok === false) {
-        markAnthropicBilledToCredits();
-        logError('byok_billed_to_credits', { reqId, model: choice.model });
-      }
       if (!result.content.length) throw new Error('empty answer');
       return { result, model: choice.model };
     } catch (error) {

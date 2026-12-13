@@ -503,7 +503,7 @@ and the runbooks for Workers, App Studio and the test harnesses.
 | `$ai_span_name`                                                                                           | `receipt_scan_quick`, `receipt_scan_itemized`, `receipt_scan_screenshot`, or `notification_review` for an AI notification review batch (`scan_mode` `notification`, with `notification_count`), or `assistant_step` for one step of an assistant question (its input and output withheld).                                  |
 | `$ai_input_tokens`, `$ai_output_tokens`, `$ai_cache_read_input_tokens`, `$ai_cache_creation_input_tokens` | From OpenRouter's `usage`. On Claude, the cache pair is the prompt text read from or written to Anthropic's prompt cache; other models can report implicit cache reads of their own.                                                                                                                                        |
 | `$ai_total_cost_usd`, `$ai_cost_passthrough`                                                              | What the call cost, passed through rather than re-priced: OpenRouter's charge (`usage.cost`), plus, when our own Anthropic key paid, what Anthropic bills directly (`usage.cost_details.upstream_inference_cost`), since under BYOK `cost` is only OpenRouter's fee. On Workers AI, the call's neurons at $0.011 per 1,000. |
-| `byok`                                                                                                    | `usage.is_byok`: `true` when our Anthropic key paid. An `anthropic/` generation with `false` means OpenRouter credits were spent on it, which the Worker's routing forbids (see [Config](#config)).                                                                                                                         |
+| `byok`                                                                                                    | `usage.is_byok`: `true` when our Anthropic key paid. An `anthropic/` generation with `false` means OpenRouter credits were spent on it (see [Config](#config)).                                                                                                                                                             |
 | `$ai_latency`, `$ai_http_status`, `$ai_is_error`, `$ai_error`                                             | Seconds, status, and a 200-character error message on failure.                                                                                                                                                                                                                                                              |
 | `$ai_temperature`, `$ai_max_tokens`                                                                       | The attempt's settings (temperature rises on the empty-result retry). Claude is sent no temperature, so its generations carry none.                                                                                                                                                                                         |
 | `scan_mode`, `is_pro`, `is_backup_model`, `attempt`, `parsed_transactions`, `parsed_items`                | Request context and the parsed outcome of that attempt. `is_backup_model` is true for `BACKUP_MODEL` and `SECOND_BACKUP_MODEL`, even when Claude was skipped (an image it cannot read, or a user in `CLAUDE_BLOCKED_COUNTRIES`) and nothing ran first.                                                                      |
@@ -790,18 +790,13 @@ in the `$ai_generation` errors now mean a country is missing from that list;
 `scan_request` in Workers Logs records each request's `country` and
 `claudeBlocked`. The Worker runs at Cloudflare's default placement.
 
-**`MODEL` is Claude Haiku 5.5 on our own Anthropic key, and `BACKUP_MODEL` is
-`qwen/qwen3.7-flash` on OpenRouter credits.** Claude must never run on credits,
-and three things hold that line:
-
-- The Anthropic key in OpenRouter (Settings → Integrations) must be set never to
-  use shared capacity. Without that, a key that is rate limited or failing runs
-  the call on OpenRouter's own Anthropic account instead of answering with an
-  error. No request field can say this; it lives only in that setting.
-- Every Claude answer's `usage.is_byok` is checked. A `false` logs
-  `byok_billed_to_credits` and drops Anthropic models from the rest of that
-  isolate's scans, and PostHog records it as `byok: false` on the generation.
-  An answer with no `is_byok` at all logs `byok_unverified`.
+**Claude Haiku 5.5 prefers Anthropic BYOK.** OpenRouter tries Anthropic
+first, then can serve the same model on credits through another eligible
+provider within the same timeout. Keep the Anthropic key prioritized in
+OpenRouter. Each request starts with that preference, even after a paid
+fallback. If Claude fails, scans try `BACKUP_MODEL` (`qwen/qwen3.7-flash`).
+PostHog records the billing source when available. A scan with no
+`usage.is_byok` logs `byok_unverified`.
 
 Each receipt prompt ends with a `## This user's settings` section holding the
 user's currency, categories and accounts (`USER_SETTINGS_HEADING`), and nothing
@@ -874,7 +869,7 @@ the user asks or the tools return is stored or logged (the PostHog generation
 carries placeholders).
 
 - **Model:** `ASSISTANT_MODEL` (default `MODEL`, Claude Haiku through
-  OpenRouter, Anthropic BYOK), then `ASSISTANT_BACKUP_MODEL`; Claude is skipped
+  OpenRouter, Anthropic BYOK first with credit fallback), then `ASSISTANT_BACKUP_MODEL`; Claude is skipped
   in `CLAUDE_BLOCKED_COUNTRIES` as for scans. Last comes `WORKERS_AI_MODEL`
   (Qwen 3.8 27B) on Cloudflare's Workers AI (`src/assistant/workersAi.ts`), so
   a user in mainland China, whom OpenRouter refuses, and anyone during an

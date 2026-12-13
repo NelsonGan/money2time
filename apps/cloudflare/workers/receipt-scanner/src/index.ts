@@ -2,7 +2,7 @@
 // request, verifies the RevenueCat entitlement and per-user scan quota, runs
 // OpenRouter inference (primary MODEL, falling back to BACKUP_MODEL, then
 // SECOND_BACKUP_MODEL; Claude is skipped where it is refused; a Claude
-// model runs only on our own Anthropic key), then WORKERS_AI_MODEL on
+// model prefers our Anthropic key before OpenRouter credits), then WORKERS_AI_MODEL on
 // Cloudflare when every OpenRouter model failed, and
 // returns the parsed transactions. The OpenRouter key lives only in this
 // Worker's secrets — never in the app.
@@ -35,10 +35,8 @@ import {
   type ScannedReceiptDetail,
 } from './scanModes';
 import {
-  ANTHROPIC_ONLY,
-  anthropicBilledToCredits,
+  ANTHROPIC_FIRST,
   isAnthropicModel,
-  markAnthropicBilledToCredits,
   OPENROUTER_URL,
   SHARED_PROMPT_CACHE,
 } from './openrouter';
@@ -57,8 +55,7 @@ export interface Env extends PostHogEnv, PromptEnv, AssistantEnv, CreditsEnv {
   // When unset, signature checking is skipped so preview builds still work.
   MONEY2TIME_REQUEST_SIGNING_KEY?: string;
   ENTITLEMENT_ID: string;
-  // An `anthropic/` model in MODEL or BACKUP_MODEL runs on our own Anthropic
-  // key through OpenRouter BYOK, never on OpenRouter credits (ANTHROPIC_ONLY).
+  // Claude prefers our Anthropic key and can use OpenRouter credits.
   MODEL: string;
   // Backup model tried when the primary MODEL errors or times out. Unset falls
   // back to DEFAULT_BACKUP_MODEL; set equal to MODEL to disable failover.
@@ -745,8 +742,8 @@ function sniffImageMime(base64: string): string | null {
 
 interface ModelChoice {
   model: string;
-  /** An Anthropic model: runs on our own key, locked to that provider (ANTHROPIC_ONLY). */
-  byok: boolean;
+  /** Claude request settings apply regardless of who pays for the call. */
+  anthropic: boolean;
   /** BACKUP_MODEL's slot (or the default standing in), whether or not a model ran before it. */
   isBackup: boolean;
   /** Where the call goes: OpenRouter, or Cloudflare's Workers AI (WORKERS_AI_MODEL). */
@@ -767,30 +764,29 @@ export function claudeBlockedIn(env: Env, country: string | null): boolean {
 // SECOND_BACKUP_MODEL (each skipped when unset or already in the chain), all
 // through OpenRouter, then WORKERS_AI_MODEL on Cloudflare when it and the `AI`
 // binding are set and the image is one it reads.
-// Anthropic models drop out once one has been billed to credits (`byokBroken`),
-// for a user in a country where Claude is refused (CLAUDE_BLOCKED_COUNTRIES),
+// Skip Claude for users in CLAUDE_BLOCKED_COUNTRIES
 // and for an image whose bytes are not a type Claude reads (`imageType` null):
 // HEIC, labelled as it is or as a JPEG, is refused every time with a 400.
 function resolveModels(env: Env, imageType: string | null, country: string | null): ModelChoice[] {
   const primary = env.MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const backup = env.BACKUP_MODEL?.trim() || DEFAULT_BACKUP_MODEL;
   const second = env.SECOND_BACKUP_MODEL?.trim();
-  const skipClaude = anthropicBilledToCredits() || !imageType || claudeBlockedIn(env, country);
+  const skipClaude = !imageType || claudeBlockedIn(env, country);
   const chain = [primary, backup, second]
     .filter((model, i, all): model is string => !!model && all.indexOf(model) === i)
     .map(
       (model, i): ModelChoice => ({
         model,
-        byok: isAnthropicModel(model),
+        anthropic: isAnthropicModel(model),
         isBackup: i > 0,
         provider: 'openrouter',
       }),
     )
-    .filter((choice) => !(choice.byok && skipClaude));
+    .filter((choice) => !(choice.anthropic && skipClaude));
   if (!chain.length) {
     chain.push({
       model: DEFAULT_BACKUP_MODEL,
-      byok: false,
+      anthropic: false,
       isBackup: true,
       provider: 'openrouter',
     });
@@ -799,7 +795,7 @@ function resolveModels(env: Env, imageType: string | null, country: string | nul
   // for image"), so like Claude it only gets a JPEG, PNG or WebP.
   const workersAiModel = env.WORKERS_AI_MODEL?.trim();
   if (env.AI && workersAiModel && imageType) {
-    chain.push({ model: workersAiModel, byok: false, isBackup: true, provider: 'workers-ai' });
+    chain.push({ model: workersAiModel, anthropic: false, isBackup: true, provider: 'workers-ai' });
   }
   return chain;
 }
@@ -864,7 +860,7 @@ async function completeScan(
 ): Promise<string> {
   const { model } = choice;
   // Claude takes no temperature: the empty-result retry resamples it anyway.
-  const temperature = choice.byok ? undefined : opts.temperature;
+  const temperature = choice.anthropic ? undefined : opts.temperature;
 
   // Never outlive the shared budget: a late attempt gets whatever is left of it.
   const remaining = opts.deadline - Date.now();
@@ -872,7 +868,7 @@ async function completeScan(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), Math.min(INFERENCE_TIMEOUT_MS, remaining));
-  const promptCache = choice.byok ? (opts.prompt.personal ? 'shared' : 'per_user') : undefined;
+  const promptCache = choice.anthropic ? (opts.prompt.personal ? 'shared' : 'per_user') : undefined;
   if (promptCache === 'per_user') {
     const { name, version } = opts.promptRef;
     const key = `${name}@${version ?? 'bundled'}`;
@@ -885,7 +881,7 @@ async function completeScan(
   let httpStatus: number | undefined;
   let usage: OpenRouterUsage | undefined;
   let failure: string | undefined;
-  const messageContent = [...promptBlocks(opts.prompt, choice.byok), ...tail];
+  const messageContent = [...promptBlocks(opts.prompt, choice.anthropic), ...tail];
   try {
     if (choice.provider === 'workers-ai' && env.AI) {
       const result = await runWorkersAi(
@@ -924,12 +920,10 @@ async function completeScan(
         // No response_format/structured outputs: not every provider accepts it.
         // The prompt pins JSON-only output and the parsers tolerate fences/prose.
         model,
-        ...(choice.byok
-          ? { provider: ANTHROPIC_ONLY }
-          : {
-              temperature,
-              ...(opts.denyDataCollection ? { provider: { data_collection: 'deny' } } : {}),
-            }),
+        temperature,
+        provider: opts.denyDataCollection
+          ? { ...(choice.anthropic ? ANTHROPIC_FIRST : {}), data_collection: 'deny' }
+          : choice.anthropic ? ANTHROPIC_FIRST : undefined,
         max_tokens: opts.maxTokens,
         // Receipt parsing is a mechanical OCR/extraction task, so disable
         // reasoning: on reasoning-capable models the chain-of-thought would
@@ -968,10 +962,7 @@ async function completeScan(
       usage?: OpenRouterUsage;
     };
     usage = completion?.usage;
-    if (choice.byok && usage?.is_byok === false) {
-      markAnthropicBilledToCredits();
-      logError('byok_billed_to_credits', { reqId, model });
-    } else if (choice.byok && typeof usage?.is_byok !== 'boolean') {
+    if (choice.anthropic && typeof usage?.is_byok !== 'boolean') {
       // Nothing to check against: who paid for this call is unknown.
       logError('byok_unverified', { reqId, model });
     }
@@ -979,7 +970,7 @@ async function completeScan(
     // An answer with no JSON in it parses as no transactions, which is the
     // empty result rather than a failure, and would stop at Claude. From Claude
     // it is a failure, so the backup model gets the receipt.
-    if (choice.byok && extractParsedObject(content) === null) {
+    if (choice.anthropic && extractParsedObject(content) === null) {
       throw new Error('answer held no JSON object');
     }
     return content;
@@ -1082,7 +1073,7 @@ async function completeTailWithFailover(
         reqId,
         model,
         isBackup: choice.isBackup,
-        byok: choice.byok,
+        anthropic: choice.anthropic,
         willRetry,
         error: failure instanceof Error ? failure.message : String(failure),
       });

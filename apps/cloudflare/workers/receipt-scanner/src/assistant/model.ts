@@ -9,7 +9,7 @@
 // breakpoint at the end of the conversation, so each later step of a question
 // (and the next question) reads the conversation so far from the cache.
 
-import { ANTHROPIC_ONLY, SHARED_PROMPT_CACHE } from '../openrouter';
+import { ANTHROPIC_FIRST, SHARED_PROMPT_CACHE } from '../openrouter';
 import type { OpenRouterUsage } from '../posthog';
 import type { AssistantToolDefinition } from './tools';
 
@@ -86,10 +86,9 @@ export function chatRequest(options: {
   const pdfText = !options.anthropic && hasAttachments(options.messages).documents;
   return {
     model: options.model,
-    ...(options.anthropic
-      ? { provider: ANTHROPIC_ONLY, cache_control: { type: 'ephemeral' } }
-      : // The questions and the data are personal: only providers that keep neither.
-        { provider: { data_collection: 'deny' }, temperature: 0.2 }),
+    // Keep the privacy constraint on every provider, including credit fallback.
+    provider: { ...(options.anthropic ? ANTHROPIC_FIRST : {}), data_collection: 'deny' },
+    ...(options.anthropic ? { cache_control: { type: 'ephemeral' } } : { temperature: 0.2 }),
     max_tokens: options.maxTokens,
     reasoning: options.reasoning === 'off' ? { enabled: false } : { effort: options.reasoning },
     usage: { include: true },
