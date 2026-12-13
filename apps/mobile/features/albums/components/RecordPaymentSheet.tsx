@@ -1,8 +1,8 @@
 import { ArrowRight, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
-import { AccountLogo, AccountPickerSheet, Text } from '~/components/ui';
+import { AccountLogo, AccountPickerSheet, CurrencyPickerSheet, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { useApp } from '~/context/AppContext';
 import {
@@ -10,6 +10,7 @@ import {
   sanitizeInitialAmount,
 } from '~/features/transactions/components/editor/calculatorEngine';
 import { MiniNumpad } from '~/features/transactions/components/editor/MiniNumpad';
+import { PaidByPickerSheet } from '~/features/transactions/components/editor/PaidByPickerSheet';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { pickPaybackAccountId } from '~/features/transactions/lib/entryDefaults';
@@ -20,7 +21,7 @@ import { triggerHaptic } from '~/services/haptics';
 import type { AlbumMember, AlbumSettlement } from '~/types';
 import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
-import { formatCurrency, normalizeMoneyAmount } from '~/utils/formatters';
+import { normalizeMoneyAmount } from '~/utils/formatters';
 
 import {
   type GroupDebt,
@@ -60,13 +61,6 @@ interface RecordPaymentSheetProps {
 
 type Side = 'from' | 'to';
 
-/**
- * Record a payment: any member gave any other any amount (cash handed over,
- * a bank transfer), with no debt to pick first. Two avatars say who paid
- * whom; tapping one picks it from the member chips below. What the payer owes
- * the other is paid by it as Settle up would; anything past that is owed back
- * the other way, which the line under the amount says before it is recorded.
- */
 export function RecordPaymentSheet({
   visible,
   members,
@@ -86,11 +80,11 @@ export function RecordPaymentSheet({
 
   const [from, setFrom] = useState(selfId);
   const [to, setTo] = useState<string | null>(null);
-  const [side, setSide] = useState<Side>('to');
+  const [picker, setPicker] = useState<Side | 'currency' | 'account' | null>(null);
   const [currency, setCurrency] = useState(currencies[0] ?? '');
   const [expression, setExpression] = useState('');
   const [accountId, setAccountId] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
+
   // The pad is remounted for each opening, so it starts empty.
   const [padKey, setPadKey] = useState(0);
   const [initialExpression, setInitialExpression] = useState('');
@@ -110,12 +104,12 @@ export function RecordPaymentSheet({
     const start = editing ? sanitizeInitialAmount(String(editing.amount)) : '';
     setFrom(editing ? editing.from : owedBy ? owedBy.from : selfId);
     setTo(editing ? editing.to : owedBy ? selfId : (owing?.to ?? first));
-    setSide(editing || !owedBy ? 'to' : 'from');
+
     setCurrency(editing?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
     setExpression(start);
     setInitialExpression(start);
     setAccountId(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId));
-    setPickerOpen(false);
+    setPicker(null);
     setPadKey((key) => key + 1);
   };
   useEffect(() => {
@@ -142,70 +136,30 @@ export function RecordPaymentSheet({
 
   // Picking someone for one side who is on the other swaps the two.
   const pick = (memberId: string) => {
-    void triggerHaptic('selection');
-    const other = side === 'from' ? to : from;
-    if (side === 'from') {
+    setPicker(null);
+    if (picker === 'from') {
       setFrom(memberId);
-      if (other === memberId) setTo(from);
+      if (to === memberId) setTo(from);
     } else {
       setTo(memberId);
-      if (other === memberId) setFrom(to ?? selfId);
+      if (from === memberId) setFrom(to ?? selfId);
     }
   };
 
   const typed = expression ? evaluateExpression(expression) : 0;
   const amount = Number.isFinite(typed) ? normalizeMoneyAmount(typed) : 0;
   const symbol = currencySymbolForCode(currency);
-  const format = (value: number) => formatCurrency(value, symbol);
+  const canChangeCurrency = currencies.length > 1;
+  // Some group currencies share a symbol, e.g. JPY and CNY.
+  const sharedSymbol = currencies.some(
+    (code) => code !== currency && currencySymbolForCode(code) === symbol,
+  );
   const mine = from === selfId ? 'pay' : to === selfId ? 'receive' : null;
 
-  // What the payer owes the other now, which the payment pays first, and
-  // what the other owes the payer, which it adds to.
-  const owedOf = (a: string | null, b: string | null) =>
-    debts.find((debt) => debt.from === a && debt.to === b && debt.currency === currency)?.amount ??
-    0;
-  const owed = owedOf(from, to);
-  const net = normalizeMoneyAmount(owed - owedOf(to, from));
   // Before the first digit, check whether even one cent would use a bill.
   const planned = to
     ? recordPaymentRows(open, { from, to, currency, amount: amount > 0 ? amount : 0.01 }, previous)
     : [];
-  const after = normalizeMoneyAmount(net - amount);
-
-  /** "Sam owes you", "You owe Sam", "Sam owes Ali": `a` owing `b`. */
-  const owesLine = (a: string | null, b: string | null) =>
-    a === selfId
-      ? I18n.t('transactions.settleUp.section_you_owe', { name: nameOf(b) })
-      : b === selfId
-        ? I18n.t('albums.balances.owes_you', { name: nameOf(a) })
-        : I18n.t('albums.balances.owes', { from: nameOf(a), to: nameOf(b) });
-  // Where the two stand now, then after the payment: "Sam owes you RM300 ·
-  // RM180 left after this", or "After this: you owe Sam RM20".
-  const effect = (() => {
-    // A routed payment reduces several debts, so a single pair's
-    // before/after line would claim the wrong balance.
-    if (!to || planned.some((row) => row.from !== from && row.from !== to)) return null;
-    const now =
-      net > 0.005
-        ? `${owesLine(from, to)} ${format(net)}`
-        : net < -0.005
-          ? `${owesLine(to, from)} ${format(-net)}`
-          : null;
-    if (!(amount > 0)) return now;
-    const then =
-      net > 0.005 && after > 0.005
-        ? I18n.t('albums.balances.record_left', { left: format(after) })
-        : Math.abs(after) <= 0.005
-          ? I18n.t('albums.balances.record_settles')
-          : I18n.t('albums.balances.record_then', {
-              after:
-                after > 0
-                  ? `${owesLine(from, to)} ${format(after)}`
-                  : `${owesLine(to, from)} ${format(-after)}`,
-            });
-    return now ? `${now} · ${then}` : then;
-  })();
-
   const canRecord = !!to && to !== from && amount > 0;
   const confirm = () => {
     if (!canRecord || !to) {
@@ -233,46 +187,34 @@ export function RecordPaymentSheet({
 
   const sideButton = (which: Side) => {
     const memberId = which === 'from' ? from : to;
-    const active = side === which;
+
     const label = nameOf(memberId);
     return (
       <Pressable
         onPress={() => {
           void triggerHaptic('selection');
-          setSide(which);
+          setPicker(which);
         }}
         accessibilityRole="button"
-        accessibilityState={{ selected: active }}
         accessibilityLabel={I18n.t(
           which === 'from' ? 'albums.balances.record_paid_by' : 'albums.balances.record_paid_to',
           { name: label },
         )}
         testID={`record-payment-${which}`}
-        className="w-28 items-center active:opacity-70"
+        className="flex-1 items-center active:opacity-70"
       >
-        <View
-          className={cn(
-            'rounded-full border-2 p-0.5',
-            active ? 'border-primary' : 'border-transparent',
-          )}
-        >
-          {avatar(memberId, 56)}
-        </View>
-        <View className="mt-1.5 flex-row items-center gap-0.5">
-          <Text
-            variant="bodyStrong"
-            numberOfLines={1}
-            className={cn('max-w-[88px]', active ? 'text-primary' : '')}
-          >
+        {avatar(memberId, 56)}
+        <View className="mt-2 flex-row items-center gap-1">
+          <Text variant="bodyStrong" numberOfLines={2} className="shrink text-center">
             {label}
           </Text>
-          <ChevronDown size={14} color={active ? themeColors.primary : themeColors.textMuted} />
+          <ChevronDown size={14} color={themeColors.textMuted} />
         </View>
       </Pressable>
     );
   };
 
-  const chosen = side === 'from' ? from : to;
+  const chosen = picker === 'from' ? from : to;
 
   return (
     <BottomSheetModal
@@ -281,14 +223,14 @@ export function RecordPaymentSheet({
       overlay={
         <AccountPickerSheet
           overlay
-          visible={pickerOpen}
-          onClose={() => setPickerOpen(false)}
+          visible={picker === 'account'}
+          onClose={() => setPicker(null)}
           accounts={accounts}
           accountGroups={accountGroups}
           selectedAccountId={accountId}
           onSelect={(picked) => {
             setAccountId(picked);
-            setPickerOpen(false);
+            setPicker(null);
           }}
         />
       }
@@ -314,71 +256,34 @@ export function RecordPaymentSheet({
         ) : null}
       </View>
 
-      <View className="flex-row items-center justify-center gap-2 pt-4">
+      <View className="flex-row items-start gap-1 px-3 pt-5">
         {sideButton('from')}
-        <ArrowRight size={22} color={themeColors.textMuted} />
+        <View className="h-14 justify-center">
+          <ArrowRight size={22} color={themeColors.textMuted} />
+        </View>
         {sideButton('to')}
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-2 px-4 pt-3.5"
-        // Centred while the chips fit; scrolled once they do not.
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-        className="grow-0"
-      >
-        {members.map((member) => {
-          const selected = member.id === chosen;
-          return (
-            <Pressable
-              key={member.id}
-              onPress={() => pick(member.id)}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              testID={`record-payment-member-${member.id}`}
-              className={cn(
-                'rounded-full border px-4 py-1.5 active:opacity-70',
-                selected ? 'border-primary bg-primary/10' : 'border-border/30 bg-secondary/40',
-              )}
-            >
-              <Text
-                variant="caption"
-                numberOfLines={1}
-                className={cn('font-semibold', selected ? 'text-primary' : '')}
-              >
-                {nameOf(member.id)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
-      {currencies.length > 1 ? (
-        <View className="flex-row justify-center gap-1.5 pt-3">
-          {currencies.map((code) => (
-            <Pressable
-              key={code}
-              onPress={() => {
-                void triggerHaptic('selection');
-                setCurrency(code);
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ selected: code === currency }}
-              className={cn(
-                'rounded-full px-3 py-1 active:opacity-70',
-                code === currency ? 'bg-secondary' : '',
-              )}
-            >
-              <Text variant="caption" tone={code === currency ? undefined : 'muted'}>
-                {code}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-
-      <View className="items-center px-6 pt-3">
+      <View className="flex-row items-center justify-center gap-2 px-6 pt-4">
+        {canChangeCurrency ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('exchange_rates.choose_currency')}
+            accessibilityValue={{ text: currency }}
+            testID="record-payment-currency"
+            onPress={() => {
+              void triggerHaptic('selection');
+              setPicker('currency');
+            }}
+            hitSlop={6}
+            className="min-h-11 max-w-[40%] flex-row items-center gap-0.5 active:opacity-70"
+          >
+            <Text variant="heading" className="shrink" numberOfLines={1} adjustsFontSizeToFit>
+              {sharedSymbol ? currency : symbol}
+            </Text>
+            <ChevronDown size={16} color={themeColors.textMuted} />
+          </Pressable>
+        ) : null}
         <Text
           variant="display"
           numberOfLines={1}
@@ -386,19 +291,11 @@ export function RecordPaymentSheet({
           accessibilityLabel={I18n.t('transactions.settleUp.payment_amount')}
           testID="record-payment-amount"
           className={cn(
-            'text-center',
+            'shrink text-center',
             mine === 'pay' ? 'text-destructive' : mine === 'receive' ? 'text-success' : '',
           )}
         >
-          {`${symbol}${expression || '0'}`}
-        </Text>
-        <Text
-          variant="caption"
-          tone="muted"
-          numberOfLines={2}
-          className="mt-1 min-h-[16px] text-center"
-        >
-          {effect ?? ''}
+          {`${canChangeCurrency ? '' : symbol}${expression || '0'}`}
         </Text>
       </View>
 
@@ -406,7 +303,7 @@ export function RecordPaymentSheet({
         <Pressable
           onPress={() => {
             void triggerHaptic('selection');
-            setPickerOpen(true);
+            setPicker('account');
           }}
           accessibilityRole="button"
           className="mx-4 mt-4 flex-row items-center gap-2 rounded-2xl border border-border/25 bg-card/60 px-4 py-3 active:opacity-70"
@@ -442,6 +339,26 @@ export function RecordPaymentSheet({
           confirmLabel={I18n.t(editing ? 'common.save' : 'albums.balances.record_others_confirm')}
         />
       </View>
+      <PaidByPickerSheet
+        visible={picker === 'from' || picker === 'to'}
+        title={picker === 'to' ? I18n.t('transactions.settleUp.payment_paid_to') : undefined}
+        options={members.map(({ id, name }) => ({
+          key: id,
+          rowIndex: null,
+          name: id === selfId ? (nameOf(id) ?? name) : name,
+          partyKey: id === selfId ? null : debtPartyKey(name),
+          selected: id === chosen,
+        }))}
+        onSelect={({ key }) => pick(key)}
+        onClose={() => setPicker(null)}
+      />
+      <CurrencyPickerSheet
+        visible={picker === 'currency'}
+        selectedCode={currency}
+        restrictToCodes={currencies}
+        onSelect={setCurrency}
+        onClose={() => setPicker(null)}
+      />
     </BottomSheetModal>
   );
 }

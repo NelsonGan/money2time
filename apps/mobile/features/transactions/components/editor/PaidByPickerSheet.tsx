@@ -26,6 +26,7 @@ export interface PaidByOption {
 }
 
 interface PaidByPickerSheetProps {
+  title?: string;
   visible: boolean;
   options: PaidByOption[];
   onClose: () => void;
@@ -37,7 +38,13 @@ interface PaidByPickerSheetProps {
  * Who paid the bill: the user, or one of the people on it. A short list with a
  * tick on the current payer; picking one closes the sheet.
  */
-export function PaidByPickerSheet({ visible, options, onClose, onSelect }: PaidByPickerSheetProps) {
+export function PaidByPickerSheet({
+  title,
+  visible,
+  options,
+  onClose,
+  onSelect,
+}: PaidByPickerSheetProps) {
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
   const selfAvatarUri = useSelfPerson().avatarUri;
@@ -53,7 +60,7 @@ export function PaidByPickerSheet({ visible, options, onClose, onSelect }: PaidB
         <View className="h-1 w-10 rounded-full bg-border/60" />
       </View>
       <Text variant="subheading" className="px-6 pb-2 pt-4 text-center">
-        {I18n.t('transactions.editor.split.paid_by_label')}
+        {title ?? I18n.t('transactions.editor.split.paid_by_label')}
       </Text>
       <ScrollView keyboardShouldPersistTaps="handled">
         {options.map((option, index) => (
