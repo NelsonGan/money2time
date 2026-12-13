@@ -24,6 +24,7 @@ import {
   categoryRowId,
 } from '~/features/albums/lib/groupPlan';
 import { categoryRow } from '~/features/albums/lib/groupRows';
+import { breakdownBillRow, groupBillShareEntry } from '~/features/albums/lib/memberShare';
 import { buildBudgetSummary } from '~/features/budget/lib/budgetMath';
 import { NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import { buildReviewSummary } from '~/features/review/lib/reviewMath';
@@ -498,6 +499,47 @@ describe('an album’s breakdown', () => {
     });
     expect(everyone.find((row) => row.id === albumCategoryId('groceries'))?.amount).toBe(30);
   });
+});
+
+it('totals the same Food rows for the payer and a friend viewing that payer', () => {
+  const table = { base: 'MYR', rates: { VND: 6270 }, asOfDate: null };
+  for (const viewer of ['payer', 'friend']) {
+    const own = viewer === 'payer';
+    const member = own
+      ? ({ kind: 'self' } as const)
+      : ({ kind: 'person', id: 'payer', name: 'Dan' } as const);
+    const entries = [
+      tx('donut', own ? 100000 : 33333.33, null, {
+        currency: 'VND',
+        reportingAmount: own ? 16 : 5.31,
+        albumCategory: 'food',
+      }),
+      tx('coffee', own ? 40.25 : 13.41, null, { albumCategory: 'food' }),
+    ];
+    const rows = entries.map((entry) => {
+      const amounts = entry.id === 'donut' ? [33333.34, 33333.33, 33333.33] : [13.42, 13.41, 13.42];
+      const bill = groupBillShareEntry(
+        {
+          amount: entry.id === 'donut' ? 100000 : 40.25,
+          shares: ['payer', 'friend', 'third'].map((memberId, index) => ({
+            memberId,
+            amount: amounts[index],
+          })),
+        },
+        viewer,
+        (id) => id,
+      );
+      return breakdownBillRow(entry, bill, member, 'MYR', table)!;
+    });
+    const [food] = albumCategoryRows(rows, {
+      valueOf: (row) => row.reportingAmount,
+      categories: CATEGORIES,
+      categoryById: BY_ID,
+      byAlbumCategory: true,
+    });
+    expect(food.transactions.map((row) => row.amount)).toEqual([33333.34, 13.42]);
+    expect(food.amount).toBeCloseTo(18.74, 8);
+  }
 });
 
 describe('album spending in a budget', () => {

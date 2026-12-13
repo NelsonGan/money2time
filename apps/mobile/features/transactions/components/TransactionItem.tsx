@@ -489,14 +489,18 @@ const TransactionItemBody = memo(
     // frozen rate, the album's own when it has one), as the day subtotals
     // add it. An entry saved with no rate for its currency has nothing beneath.
     const { rate: toMain, currency: mainCurrency } = billToMain(transaction);
-    const billShare = billSide?.share ?? null;
+    // Breakdown already supplied the selected member's share (or Everyone's total).
+    const billShare =
+      billSide && billView === 'breakdown' ? transaction.amount : (billSide?.share ?? null);
     const billInMain = (amount: number) =>
       billSide && mainCurrency !== transaction.currency
         ? formatCurrency(amount * toMain, currencySymbolForCode(mainCurrency))
         : null;
     const shownAmount = billShare !== null ? billShare : transaction.amount;
     const reportingAmount =
-      billShare !== null ? billShare * toMain : (transaction.reportingAmount ?? transaction.amount);
+      billShare !== null && billView !== 'breakdown'
+        ? billShare * toMain
+        : (transaction.reportingAmount ?? transaction.amount);
     const nativeSymbol = currencySymbolForCode(transaction.currency);
     // A transaction is "foreign" when it was recorded in a subcurrency — its
     // frozen snapshot currency differs from the amount's own currency.
@@ -532,9 +536,7 @@ const TransactionItemBody = memo(
           }
         : null;
     const notInvolvedLine =
-      billSide && !billOwed && (billSide.kind === 'none' || billSide.share === null)
-        ? I18n.t('albums.bill.not_involved_tag')
-        : null;
+      billSide && !billOwed && billShare === null ? I18n.t('albums.bill.not_involved_tag') : null;
     const billShowsShare = Boolean(billSide && !billOwed && !notInvolvedLine);
     // Money mode: show the main-currency equivalent (snapshot rate) beneath a
     // foreign amount; otherwise fall back to the time equivalent. A shared
@@ -546,7 +548,9 @@ const TransactionItemBody = memo(
           ? billOwed
             ? billOwed.inMain
             : billShowsShare && !isTimeMode && billShare !== null
-              ? billInMain(billShare)
+              ? billView === 'breakdown' && mainCurrency !== transaction.currency
+                ? formatCurrency(reportingAmount, currencySymbolForCode(mainCurrency))
+                : billInMain(billShare)
               : null
           : isTimeMode
             ? rate > 0
@@ -972,7 +976,9 @@ function TransactionItemView({
   // it keeps the plain card; a bill the user is not on steps back.
   const billSide = useAlbumBillSide(transaction.id);
   const hasUnpaidSplits = unpaidSplitsCount > 0 && !billSide;
-  const notInvolved = billSide?.kind === 'none' && billSide.open === null;
+  const billView = useAlbumBillView();
+  const notInvolved =
+    billView !== 'breakdown' && billSide?.kind === 'none' && billSide.open === null;
   // Made by a recurring rule: a soft lavender card, unless the row carries a
   // stronger state (friends owe, a payback). Off while selecting, where it
   // could pass for a selected row on a lavender-like theme colour.

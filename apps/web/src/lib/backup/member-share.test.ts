@@ -86,7 +86,7 @@ const entry = (id: string, amount: number, extra = {}) => ({ id, originalAmount:
 const groupEntries = [entry("dinner", 30, { spending: false }), entry("dinner:x:s1", 10), entry("snack", 5)];
 const groupOthers = [entry("spa", 60)];
 const totals = (memberId: string | null) =>
-  Object.fromEntries(groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), memberId, "me").map((tx) => [tx.id, tx.amount]));
+  Object.fromEntries(groupBreakdownTransactions(groupEntries, groupOthers, groupBills, new Map(), memberId, "me", () => null, () => 0).map((tx) => [tx.id, tx.amount]));
 
 test("groupBillShare is the whole bill for Everyone, else the member's share", () => {
   assert.equal(groupBillShare(groupBills.get("dinner")!, null), 90);
@@ -94,10 +94,23 @@ test("groupBillShare is the whole bill for Everyone, else the member's share", (
   assert.equal(groupBillShare(groupBills.get("spa")!, "me"), 0);
 });
 
-test("a shared trip's breakdown counts every bill by the group's shares, at each entry's rate", () => {
+test("a shared trip's breakdown counts every bill by the group's shares, at each entry's rate when the backup has no current rate", () => {
   // The dinner counts in full whatever the user's own reimbursement setting
   // says; a payment's entry is already in the shares; the snack is the user's own.
   assert.deepEqual(totals(null), { dinner: 180, snack: 10, spa: 120 });
   assert.deepEqual(totals("me"), { dinner: 60, snack: 10 });
   assert.deepEqual(totals("aisha"), { dinner: 60, spa: 80 });
+});
+
+test("the payer's share converts once on both phones, even from different saved amounts", () => {
+  const bills = new Map([["food", { amount: 100000, shares: [
+    { memberId: "payer", amount: 33333.34 }, { memberId: "me", amount: 33333.33 }, { memberId: "third", amount: 33333.33 },
+  ], deleted: false }]]);
+  for (const [viewer, original, saved] of [["me", 33333.33, 5.31], ["payer", 100000, 16]] as const) {
+    const [row] = groupBreakdownTransactions([entry("food", original, { amount: saved })], [], bills, new Map(), "payer", viewer,
+      (share) => share / 6270, (amount) => amount / 20);
+    assert.equal(row.originalAmount, 33333.34);
+    assert.equal(row.amount, 5.32);
+    assert.equal(row.hours, 5.32 / 20);
+  }
 });

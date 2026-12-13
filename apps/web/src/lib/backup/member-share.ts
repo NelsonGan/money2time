@@ -105,13 +105,8 @@ export function isBillPaymentEntry(id: string): boolean {
 }
 
 /**
- * A shared album's breakdown, as the app's (features/albums/lib/memberShare.ts,
- * `albumEntryValue` with the group's bill): every bill by the group's shares,
- * so it reads the same on every phone. An entry of the user's for a bill is
- * scaled by the entry's own rate to the whole bill or the member's share, and
- * counts whatever the user's own reimbursement setting says of it; `others`
- * (the bills the user is not on, at their whole amount) by the member's share.
- * An entry that is no bill counts as before, for Everyone and the user only.
+ * Convert each selected share directly by the trip or app rate, just as
+ * mobile does. Fall back to the saved entry when an old backup lacks a rate.
  */
 export function groupBreakdownTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number; spending: boolean }>(
   entries: readonly T[],
@@ -120,14 +115,24 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
   splitsByTx: ReadonlyMap<string, readonly PayerSplit[]>,
   memberId: string | null,
   selfId: string,
+  toMain: (amount: number, tx: T) => number | null,
+  hoursFor: (amount: number, tx: T) => number,
 ): T[] {
   const scaled = (tx: T, share: number, whole: number): T[] =>
     share > 0 && whole > 0 ? [{ ...tx, amount: (tx.amount * share) / whole, hours: (tx.hours * share) / whole, spending: true }] : [];
+  const billRows = (tx: T, bill: GroupShareBill): T[] => {
+    const share = groupBillShare(bill, memberId);
+    if (!(share > 0)) return [];
+    const converted = toMain(share, tx);
+    if (converted === null) return scaled(tx, share, Math.abs(tx.originalAmount));
+    const amount = Math.round(converted * 100) / 100;
+    return [{ ...tx, originalAmount: share, amount, hours: hoursFor(amount, tx), spending: true }];
+  };
   return [
     ...entries.flatMap((tx) => {
       const original = Math.abs(tx.originalAmount);
       const bill = bills.get(tx.id);
-      if (bill && !bill.deleted) return scaled(tx, groupBillShare(bill, memberId), original);
+      if (bill && !bill.deleted) return billRows(tx, bill);
       if (bill || isBillPaymentEntry(tx.id) || !tx.spending) return [];
       if (memberId === null) return [tx];
       if (memberId !== selfId) return [];
@@ -135,7 +140,7 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
     }),
     ...others.flatMap((tx) => {
       const bill = bills.get(tx.id);
-      return bill ? scaled(tx, groupBillShare(bill, memberId), bill.amount) : [];
+      return bill && !bill.deleted ? billRows(tx, bill) : [];
     }),
   ];
 }

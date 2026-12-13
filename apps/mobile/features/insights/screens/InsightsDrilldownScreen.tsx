@@ -34,6 +34,7 @@ import {
   AlbumBillViewContext,
 } from '~/features/albums/lib/albumBillSides';
 import { albumCategoryRows } from '~/features/albums/lib/albumBreakdown';
+import type { BreakdownMember } from '~/features/albums/lib/memberShare';
 import {
   BREAKDOWN_PIE_LABEL_HEIGHT,
   BREAKDOWN_PIE_LABEL_LINE_LENGTH,
@@ -188,6 +189,8 @@ export interface InsightsDrilldownPayload {
    * subcategory drilldowns carry the same album context.
    */
   albumId?: string;
+  /** Shared Breakdown only. null means Everyone, undefined is an ordinary drilldown. */
+  albumBreakdownMember?: BreakdownMember | null;
   /**
    * An album's line in a category list: the album's entries open on its own
    * breakdown by category (a shared album's categories, else the user's).
@@ -230,7 +233,7 @@ export function InsightsDrilldownScreen({
     updateTransactionsBulk,
     deleteTransactionsBulk,
     getAlbumTransactionIds,
-    getDisplayValueForTransaction,
+    getDisplayValueForTransaction: entryDisplayValue,
     getTrueHourlyRateForDate,
   } = useApp();
   const { transactions } = useTransactions();
@@ -331,7 +334,17 @@ export function InsightsDrilldownScreen({
     albumGroup,
     groupBills,
   );
-  const [billView, setBillView] = useState<AlbumBillView>('owed');
+  const member = payload.albumBreakdownMember;
+  const [billView, setBillView] = useState<AlbumBillView>(member === undefined ? 'owed' : 'share');
+  const { breakdownRow, breakdownValue } = groupBills;
+  const showingBreakdown = member !== undefined && billView === 'share';
+  const getDisplayValueForTransaction = showingBreakdown ? breakdownValue : entryDisplayValue;
+  const shareLabel =
+    member === null
+      ? I18n.t('albums.breakdown_everyone')
+      : member?.kind === 'person'
+        ? member.name
+        : I18n.t('albums.bill.day_share');
   // A bill the user is not on sorts by its whole amount, as the Breakdown counts it.
   const countedById = useMemo(
     () => new Map(othersBillsCounted.map((row) => [row.id, row])),
@@ -343,7 +356,7 @@ export function InsightsDrilldownScreen({
       if (drilldownSortOption !== 'largest_value' || items.length < 2) return items;
       const valueById = new Map<string, number>();
       items.forEach((item) => {
-        const counted = countedById.get(item.id) ?? item;
+        const counted = showingBreakdown ? item : (countedById.get(item.id) ?? item);
         valueById.set(
           item.id,
           settings.displayMode === 'time'
@@ -363,7 +376,13 @@ export function InsightsDrilldownScreen({
       });
       return sorted;
     },
-    [countedById, drilldownSortOption, getDisplayValueForTransaction, settings.displayMode],
+    [
+      countedById,
+      showingBreakdown,
+      drilldownSortOption,
+      getDisplayValueForTransaction,
+      settings.displayMode,
+    ],
   );
   const { resolvedTransactions, payloadTransactionById } = useMemo(() => {
     const requestedTransactionIds = new Set(payload.transactionIds);
@@ -389,7 +408,8 @@ export function InsightsDrilldownScreen({
     payload.transactionIds.forEach((id) => {
       const transaction = nextTransactionById.get(id) ?? othersBillById.get(id);
       if (transaction) {
-        resolved.push(transaction);
+        const row = showingBreakdown ? breakdownRow(transaction, member) : transaction;
+        if (row) resolved.push(row);
         if (othersBillById.has(id)) othersListed = true;
       }
     });
@@ -401,6 +421,9 @@ export function InsightsDrilldownScreen({
     };
   }, [
     albumMemberIds,
+    breakdownRow,
+    showingBreakdown,
+    member,
     othersBillById,
     payload.transactionIds,
     rootCategoryId,
@@ -786,9 +809,16 @@ export function InsightsDrilldownScreen({
         toggleSelection(transaction.id);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(payloadTransactionById.get(transaction.id) ?? transaction);
     },
-    [isSelectionMode, onOpenTransaction, othersBillById, showOthersBill, toggleSelection],
+    [
+      isSelectionMode,
+      payloadTransactionById,
+      onOpenTransaction,
+      othersBillById,
+      showOthersBill,
+      toggleSelection,
+    ],
   );
   const handleTransactionSplitBadgePress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -797,12 +827,18 @@ export function InsightsDrilldownScreen({
         return;
       }
       if (onOpenTransactionSplitBadge) {
-        onOpenTransactionSplitBadge(transaction);
+        onOpenTransactionSplitBadge(payloadTransactionById.get(transaction.id) ?? transaction);
         return;
       }
-      onOpenTransaction(transaction);
+      onOpenTransaction(payloadTransactionById.get(transaction.id) ?? transaction);
     },
-    [isSelectionMode, onOpenTransaction, onOpenTransactionSplitBadge, toggleSelection],
+    [
+      isSelectionMode,
+      payloadTransactionById,
+      onOpenTransaction,
+      onOpenTransactionSplitBadge,
+      toggleSelection,
+    ],
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -834,8 +870,12 @@ export function InsightsDrilldownScreen({
     [payloadTransactionById, selectedTransactionIds],
   );
   const duplicableSelectedTransactions = useMemo(
-    () => selectDuplicableTransactions(displayedTransactions, selectedTransactionIds),
-    [displayedTransactions, selectedTransactionIds],
+    () =>
+      selectDuplicableTransactions(
+        displayedTransactions.map((t) => payloadTransactionById.get(t.id) ?? t),
+        selectedTransactionIds,
+      ),
+    [displayedTransactions, payloadTransactionById, selectedTransactionIds],
   );
   const handleOpenDuplicatePicker = useCallback(() => {
     if (duplicableSelectedTransactions.length === 0) return;
@@ -1091,7 +1131,7 @@ export function InsightsDrilldownScreen({
             />
           </ScrollView>
           {billSides && displayedTransactions.length > 0 ? (
-            <AlbumBillViewToggle value={billView} onChange={setBillView} />
+            <AlbumBillViewToggle value={billView} onChange={setBillView} shareLabel={shareLabel} />
           ) : null}
         </View>
       ) : null}
@@ -1355,17 +1395,22 @@ export function InsightsDrilldownScreen({
 
       {shouldShowTransactions ? (
         <AlbumBillSidesContext.Provider value={billSides}>
-          <AlbumBillViewContext.Provider value={billView}>
+          <AlbumBillViewContext.Provider value={showingBreakdown ? 'breakdown' : billView}>
             <ActivityTransactionList
               transactions={displayedTransactions}
               {...(billSides && billView === 'share'
-                ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+                ? {
+                    subtotalShareOf: showingBreakdown ? undefined : ownShareOf,
+                    subtotalLabel: shareLabel,
+                  }
                 : { subtotalNet })}
               isSelectable={isSelectableRow}
               displaySettings={transactionDisplaySettings}
               getDisplayValueForTransaction={getDisplayValueForTransaction}
               getTrueHourlyRateForDate={getTrueHourlyRateForDate}
-              reimbursementsCountAsExpense={settings.reimbursementsCountAsExpense}
+              reimbursementsCountAsExpense={
+                showingBreakdown || settings.reimbursementsCountAsExpense
+              }
               onTransactionPress={handleTransactionPress}
               onTransactionLongPress={handleTransactionLongPress}
               onTransactionSplitBadgePress={handleTransactionSplitBadgePress}

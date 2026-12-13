@@ -46,9 +46,9 @@ export const AlbumBillSidesContext = createContext<AlbumBillSides | null>(null);
  */
 export type AlbumBillView = 'owed' | 'share';
 
-export const AlbumBillViewContext = createContext<AlbumBillView>('owed');
+export const AlbumBillViewContext = createContext<AlbumBillView | 'breakdown'>('owed');
 
-export function useAlbumBillView(): AlbumBillView {
+export function useAlbumBillView(): AlbumBillView | 'breakdown' {
   return useContext(AlbumBillViewContext);
 }
 

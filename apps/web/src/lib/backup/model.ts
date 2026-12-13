@@ -70,6 +70,8 @@ export type Tx = {
   hours: number;
   /** Original amount and currency as entered. */
   originalAmount: number;
+  /** Saved conversion into the current main currency, when available. */
+  reportingRate?: number;
   currency: string;
   accountId: string | null;
   fromAccountId: string | null;
@@ -587,6 +589,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       amount,
       hours: hoursFor(amount, month),
       originalAmount: row.amount,
+      ...(row.reporting_currency === currency && row.fx_rate ? { reportingRate: row.fx_rate } : {}),
       currency: row.currency || currency,
       accountId: countsTransfer ? (row.from_account_id ?? null) : (row.account_id ?? null),
       fromAccountId: row.from_account_id ?? null,

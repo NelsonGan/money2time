@@ -247,6 +247,8 @@ export function AlbumDetailScreen({
     othersBillById,
     billShares,
     othersBillsCounted,
+    breakdownRow,
+    breakdownValue,
     ownShareOf,
     subtotalNet,
   } = albumBills;
@@ -628,7 +630,11 @@ export function AlbumDetailScreen({
   const breakdownRows = useMemo(
     () =>
       albumCategoryRows(breakdownCandidates, {
-        valueOf: (t) => albumEntryValue(t, displayValue(t), breakdownMember, billShares?.get(t.id)),
+        valueOf: (t) => {
+          if (!billShares?.has(t.id)) return albumEntryValue(t, displayValue(t), breakdownMember);
+          const row = breakdownRow(t, breakdownMember);
+          return row ? breakdownValue(row) : null;
+        },
         categories,
         categoryById,
         categoryMap: quickEntryPrefs.categoryMap,
@@ -639,6 +645,8 @@ export function AlbumDetailScreen({
       billShares,
       breakdownCandidates,
       breakdownMember,
+      breakdownRow,
+      breakdownValue,
       categories,
       categoryById,
       displayValue,
@@ -664,10 +672,11 @@ export function AlbumDetailScreen({
         categoryRootLabel: rootCategory?.name ?? row.label,
         categoryRootEmoji: rootCategory?.icon ?? row.emoji,
         categoryRootColor: chartCategoryColor(index),
+        albumBreakdownMember: group.share ? breakdownMember : undefined,
         albumId,
       });
     },
-    [albumId, breakdownRows, getCategoryById, onOpenBreakdown],
+    [albumId, breakdownMember, breakdownRows, getCategoryById, group.share, onOpenBreakdown],
   );
 
   const openPersonHere = useCallback(

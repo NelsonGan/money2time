@@ -269,7 +269,10 @@ export function TripsView() {
       return rate > 0 ? amount / rate : 0;
     };
     const others = countedOthersBillTxs(group, new Set(selected.txs.map((tx) => tx.id)), toMain, hoursFor);
-    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId);
+    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId,
+      (share, tx) => toMain(share, tx.currency) ?? (tx.reportingRate ? share * tx.reportingRate : null),
+      (amount, tx) => hoursFor(amount, tx.month),
+    );
   }, [group, groupMemberId, model, selected, splitsByTx]);
   // Each entry at the member's share of it, by its own rate; null for everyone.
   const memberTxs = useMemo(() => {
