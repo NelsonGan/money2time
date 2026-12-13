@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Users } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { PieChart } from 'react-native-gifted-charts';
@@ -56,8 +57,11 @@ import {
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
+import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
+import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
+import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { RootStackParamList } from '~/navigation/rootStack';
@@ -339,14 +343,22 @@ export function InsightsDrilldownScreen({
   const { breakdownRow, breakdownValue } = groupBills;
   const showingBreakdown = member !== undefined && billView === 'share';
   const getDisplayValueForTransaction = showingBreakdown ? breakdownValue : entryDisplayValue;
-  const shareLabel =
+  const me = useSelfPerson();
+  const memberName =
     member === null
       ? I18n.t('albums.breakdown_everyone')
       : member?.kind === 'person'
-        ? I18n.t('assistant.chart.columns.member_share', {
-            name: (member.id && groupBills.names.get(member.id)) || member.name,
-          })
+        ? (member.id && groupBills.names.get(member.id)) || member.name
+        : me.name;
+  const shareLabel =
+    member === null
+      ? memberName
+      : member?.kind === 'person'
+        ? I18n.t('assistant.chart.columns.member_share', { name: memberName })
         : I18n.t('albums.bill.day_share');
+  // The debt view always belongs to the viewer, even after picking someone else.
+  const headerName = showingBreakdown ? memberName : me.name;
+  const showSelf = !showingBreakdown || member?.kind === 'self';
   // A bill the user is not on sorts by its whole amount, as the Breakdown counts it.
   const countedById = useMemo(
     () => new Map(othersBillsCounted.map((row) => [row.id, row])),
@@ -1095,11 +1107,28 @@ export function InsightsDrilldownScreen({
           onBack={handleHeaderBack}
           title={headerTitle}
           subtitle={
-            member === undefined
-              ? undefined
-              : showingBreakdown
-                ? shareLabel
-                : I18n.t('albums.bill.view_owed')
+            member !== undefined ? (
+              <View
+                {...REPLAY_PRIVATE}
+                accessible
+                accessibilityLabel={showingBreakdown ? shareLabel : I18n.t('albums.bill.view_owed')}
+                className="min-w-0 flex-row items-center justify-center gap-1.5"
+              >
+                {showingBreakdown && member === null ? (
+                  <Users size={16} color={themeColors.textMuted} />
+                ) : (
+                  <PersonAvatar
+                    name={headerName}
+                    size={18}
+                    partyKey={showSelf ? null : debtPartyKey(headerName)}
+                    imageUri={showSelf ? me.avatarUri : null}
+                  />
+                )}
+                <Text variant="caption" numberOfLines={1} className="shrink">
+                  {headerName}
+                </Text>
+              </View>
+            ) : undefined
           }
         />
       </View>

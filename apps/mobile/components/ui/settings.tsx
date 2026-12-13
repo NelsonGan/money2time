@@ -117,7 +117,7 @@ export function HeaderIconButton({
 
 interface SettingsHeaderProps {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactElement;
   /** Optional description revealed in a popover when the info button beside the title is pressed. */
   infoTooltip?: string;
   onBack?: () => void;
@@ -177,11 +177,7 @@ export function SettingsHeader({
             >
               {title}
             </Text>
-            {subtitle ? (
-              <Text variant="caption" tone="primary" numberOfLines={1} className="text-center">
-                {subtitle}
-              </Text>
-            ) : null}
+            {subtitle}
           </View>
           {infoTooltip ? <InfoTooltipButton title={title} infoTooltip={infoTooltip} /> : null}
         </View>
