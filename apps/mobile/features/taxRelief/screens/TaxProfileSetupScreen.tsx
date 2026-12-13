@@ -1,7 +1,6 @@
 import { CircleCheck, MessageCircle, Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -13,10 +12,10 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
-import { FatButton, InfoTooltipButton, Text } from '~/components/ui';
-import { CLAY_ICON_SOURCES } from '~/constants/clayIcons.generated';
+import { ClayIcon, FatButton, InfoTooltipButton, Text } from '~/components/ui';
 import { DISCORD_URL } from '~/constants/community';
 import { useApp } from '~/context/AppContext';
+import { useIsFlatIcons } from '~/context/ThemeContext';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -49,6 +48,7 @@ interface TaxProfileSetupScreenProps {
 export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScreenProps) {
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
+  const isFlatIcons = useIsFlatIcons();
   const { taxProfiles, createTaxProfile, updateTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const existing = profileId ? taxProfiles.find((profile) => profile.id === profileId) : null;
@@ -455,11 +455,14 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
           ) : null}
           {stepKey === 'country' ? (
             <View className="mb-2 items-center">
-              <Image
-                source={CLAY_ICON_SOURCES['settings/tax-relief']}
-                style={{ width: 96, height: 96 }}
-                accessibilityIgnoresInvertColors
-              />
+              {/* Flat line art needs the tinted disc that clay does without. */}
+              {isFlatIcons ? (
+                <View className="h-20 w-20 items-center justify-center rounded-full border border-primary/15 bg-primary/10">
+                  <ClayIcon name="settings/tax-relief" size={40} flatSize={36} />
+                </View>
+              ) : (
+                <ClayIcon name="settings/tax-relief" size={96} />
+              )}
             </View>
           ) : null}
           <Text variant="display">{title}</Text>

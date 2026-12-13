@@ -7099,7 +7099,12 @@ export function InsightsScreen({
                           accessibilityLabel={I18n.t('budget.templates_title')}
                           className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
                         >
-                          <ClayIcon name="ui/filter-sliders" size={24} flatSize={18} />
+                          <ClayIcon
+                            name="ui/filter-sliders"
+                            size={24}
+                            flatSize={16}
+                            flatColor={themeColors.textMuted}
+                          />
                         </Pressable>
                       ) : displayHasInsightsFilters ? (
                         <FilterIconButton

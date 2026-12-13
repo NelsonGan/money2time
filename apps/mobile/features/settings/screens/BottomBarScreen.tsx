@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable from 'react-native-sortables';
 
-import { getNavTabMeta, NAV_TAB_META } from '~/components/navigation/NavChrome';
+import { getNavTabMeta, NAV_TAB_META, NavTabGlyph } from '~/components/navigation/NavChrome';
 import {
   addNavTab,
   availableNavTabs,
@@ -25,7 +25,6 @@ import {
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
-import { ClayIcon } from '~/components/ui/ClayIcon';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
@@ -134,7 +133,12 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
                     <GripVertical size={16} color={themeColors.textMuted} />
                   </View>
                 </Sortable.Handle>
-                <ClayIcon name={meta.icon} size={ICON_SIZE} flatSize={20} />
+                <NavTabGlyph
+                  meta={meta}
+                  size={ICON_SIZE}
+                  flatSize={22}
+                  flatColor={themeColors.primary}
+                />
                 <View style={styles.labelRow}>
                   <Text variant="body" numberOfLines={1} className="shrink">
                     {label}
@@ -210,7 +214,12 @@ export function BottomBarScreen({ onBack }: BottomBarScreenProps) {
                         },
                       ]}
                     >
-                      <ClayIcon name={meta.icon} size={ICON_SIZE} flatSize={20} />
+                      <NavTabGlyph
+                        meta={meta}
+                        size={ICON_SIZE}
+                        flatSize={22}
+                        flatColor={themeColors.primary}
+                      />
                       <Text variant="body" numberOfLines={1} style={styles.label}>
                         {label}
                       </Text>
