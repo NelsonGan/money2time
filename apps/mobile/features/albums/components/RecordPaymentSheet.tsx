@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronDown, ChevronRight, Trash2 } from 'lucide-react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { AccountLogo, AccountPickerSheet, Text } from '~/components/ui';
@@ -17,12 +17,17 @@ import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
-import type { AlbumMember } from '~/types';
+import type { AlbumMember, AlbumSettlement } from '~/types';
 import { cn } from '~/utils';
 import { currencySymbolForCode } from '~/utils/currency';
 import { formatCurrency, normalizeMoneyAmount } from '~/utils/formatters';
 
-import type { GroupDebt } from '../lib/groupDebts';
+import {
+  type GroupDebt,
+  type OpenShare,
+  pairwiseDebts,
+  recordPaymentRows,
+} from '../lib/groupDebts';
 
 /** A payment as the sheet records it: `from` gave `to` `amount` in `currency`. */
 export interface RecordedPayment {
@@ -37,8 +42,9 @@ interface RecordPaymentSheetProps {
   /** The group's live members, the user among them. */
   members: readonly AlbumMember[];
   selfId: string;
-  /** Each pair's own net (never simplified): what a payment pays first. */
-  debts: readonly GroupDebt[];
+  /** Open shares with the payment being edited left out. */
+  open: readonly OpenShare[];
+  previous?: readonly AlbumSettlement[];
   /** The group's currencies (never empty), the one a payment starts in first. */
   currencies: readonly string[];
   onClose: () => void;
@@ -65,13 +71,15 @@ export function RecordPaymentSheet({
   visible,
   members,
   selfId,
-  debts,
+  open,
+  previous,
   currencies,
   onClose,
   onConfirm,
   editing = null,
   onDelete,
 }: RecordPaymentSheetProps) {
+  const debts = useMemo(() => pairwiseDebts(open), [open]);
   const themeColors = useThemeColors();
   const me = useSelfPerson();
   const { accounts, accountGroups, getAccountById, settings } = useApp();
@@ -158,6 +166,10 @@ export function RecordPaymentSheet({
     0;
   const owed = owedOf(from, to);
   const net = normalizeMoneyAmount(owed - owedOf(to, from));
+  // Before the first digit, check whether even one cent would use a bill.
+  const planned = to
+    ? recordPaymentRows(open, { from, to, currency, amount: amount > 0 ? amount : 0.01 }, previous)
+    : [];
   const after = normalizeMoneyAmount(net - amount);
 
   /** "Sam owes you", "You owe Sam", "Sam owes Ali": `a` owing `b`. */
@@ -170,7 +182,9 @@ export function RecordPaymentSheet({
   // Where the two stand now, then after the payment: "Sam owes you RM300 ·
   // RM180 left after this", or "After this: you owe Sam RM20".
   const effect = (() => {
-    if (!to) return null;
+    // A routed payment reduces several debts, so a single pair's
+    // before/after line would claim the wrong balance.
+    if (!to || planned.some((row) => row.from !== from && row.from !== to)) return null;
     const now =
       net > 0.005
         ? `${owesLine(from, to)} ${format(net)}`
@@ -199,7 +213,7 @@ export function RecordPaymentSheet({
       return;
     }
     void triggerHaptic('success');
-    onConfirm({ from, to, amount, currency }, mine && accounts.length ? accountId : null);
+    onConfirm({ from, to, amount, currency }, showAccount ? accountId : null);
   };
 
   const confirmDelete = () => {
@@ -214,7 +228,8 @@ export function RecordPaymentSheet({
   const account = accountId ? getAccountById(accountId) : null;
   // The account the user's money moved through: only what pays a debt goes
   // on it (a payment past one is the group's alone).
-  const showAccount = mine !== null && accounts.length > 0 && owed > 0;
+  const showAccount =
+    mine !== null && accounts.length > 0 && planned.some((row) => row.expenseId !== null);
 
   const sideButton = (which: Side) => {
     const memberId = which === 'from' ? from : to;

@@ -25,7 +25,6 @@ import { formatCurrency } from '~/utils/formatters';
 
 import type { AlbumGroup } from '../hooks/useAlbumGroup';
 import { offBillPairKey, useGroupDebts } from '../hooks/useGroupDebts';
-import { useRecordPaymentAllowed } from '../hooks/useRecordPaymentAllowed';
 import type { GroupDebt } from '../lib/groupDebts';
 import { selfNet } from '../lib/selfNet';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
@@ -82,7 +81,6 @@ const rankOf = (row: Pick<DebtRow, 'mine'>) => ['owed', 'owe', null].indexOf(row
  */
 export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesProps) {
   const { settleGroupDebt } = useApp();
-  const canRecord = useRecordPaymentAllowed();
   const colors = useThemeColors();
   const me = useSelfPerson();
   // The roll-up of the album's own bills: who has a page here, and who is
@@ -457,7 +455,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   // Record a payment: any member paid any other any amount, on no debt first.
   // A small chip beside "Who owes whom", so the debts stay the page's subject.
   const recordButton =
-    canRecord && groupId && selfId && group.members.length > 1 ? (
+    groupId && selfId && group.members.length > 1 ? (
       <Pressable
         onPress={() => {
           void triggerHaptic('selection');
@@ -600,7 +598,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
           visible={recording}
           members={group.members}
           selfId={selfId}
-          debts={shared?.pairwise ?? []}
+          open={shared?.open ?? []}
           currencies={currencies.length ? currencies : [summary.reportingCurrency]}
           onClose={() => setRecording(false)}
           onConfirm={(payment, accountId) => {

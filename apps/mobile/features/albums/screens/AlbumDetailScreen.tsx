@@ -110,7 +110,7 @@ import {
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
-import { openShares, pairwiseDebts } from '../lib/groupDebts';
+import { openShares } from '../lib/groupDebts';
 import {
   groupPaymentRows,
   groupPaymentSettlementId,
@@ -118,7 +118,6 @@ import {
   groupRecordings,
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
-import { undonePaymentRows } from '../lib/groupRows';
 import { breakdownMemberOptions } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
@@ -550,8 +549,9 @@ export function AlbumDetailScreen({
   // The Transactions tab lists every bill of a shared album, also the ones
   // the user is not on (read-only, "Not involved"), so the whole trip shows.
   // The selection and the day totals stay the user's own entries.
-  // Payments recorded between members (Record a payment) have no entry of
-  // anyone's: each is a row of its own, opened to change or delete it.
+  // Every payment between members (Record a payment, Settle up, a bill
+  // marked paid, by anyone) is a row of its own, opened to change or delete
+  // it: most have no entry of the user's to do that from.
   const recordings = useMemo(() => groupRecordings(sharedSettlements), [sharedSettlements]);
   const paymentRows = useMemo(() => {
     if (!group.share || !group.self || recordings.length === 0) return [];
@@ -580,7 +580,7 @@ export function AlbumDetailScreen({
         : albumTransactions,
     [albumTransactions, othersBills, paymentRows],
   );
-  // The recording open in Record a payment's sheet, to change or delete.
+  // The payment open in Record a payment's sheet, to change or delete.
   const [editingPayment, setEditingPayment] = useState<GroupRecording | null>(null);
   const [paymentSheetUsed, setPaymentSheetUsed] = useState(false);
   const openPayment = useCallback(
@@ -594,21 +594,18 @@ export function AlbumDetailScreen({
     },
     [recordings],
   );
-  // Each pair's own debts as they would be without the recording open, which
+  // Each pair's own debts as they would be without the payment open, which
   // the sheet's line says the changed one pays.
   const editingDebts = useMemo(() => {
-    if (!editingPayment) return [];
-    const undone = new Set(
-      undonePaymentRows(editingPayment.settlementId, sharedSettlements).map((write) =>
-        String(write.row.id),
-      ),
-    );
-    return pairwiseDebts(
-      openShares(
+    if (!editingPayment) return { open: [], previous: [] };
+    const undone = new Set(editingPayment.settlementIds);
+    return {
+      previous: sharedSettlements.filter((item) => undone.has(item.id)),
+      open: openShares(
         sharedBills,
         sharedSettlements.filter((item) => !undone.has(item.id)),
       ),
-    );
+    };
   }, [editingPayment, sharedBills, sharedSettlements]);
   const paymentCurrencies = useMemo(() => {
     const codes = new Set(
@@ -1304,7 +1301,8 @@ export function AlbumDetailScreen({
           visible={editingPayment !== null}
           members={group.members}
           selfId={group.self.id}
-          debts={editingDebts}
+          open={editingDebts.open}
+          previous={editingDebts.previous}
           currencies={paymentCurrencies}
           editing={editingPayment}
           onClose={() => setEditingPayment(null)}
@@ -1316,7 +1314,7 @@ export function AlbumDetailScreen({
             // Saved over the old one, on its day.
             void settleGroupDebt(groupId, payment, accountId, {
               record: true,
-              replacing: open.settlementId,
+              replacing: open.settlementIds,
               date: open.date,
             });
           }}
@@ -1324,7 +1322,7 @@ export function AlbumDetailScreen({
             const open = editingPayment;
             const groupId = group.share?.ledgerId;
             setEditingPayment(null);
-            if (open && groupId) void deleteGroupRecording(groupId, open.settlementId);
+            if (open && groupId) void deleteGroupRecording(groupId, open.settlementIds);
           }}
         />
       ) : null}

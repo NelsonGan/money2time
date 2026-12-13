@@ -119,6 +119,21 @@ export function undonePaymentRows(
     .map((item) => ({ table: 'album_settlements', row: { id: item.id, deleted_at: 'undone' } }));
 }
 
+/**
+ * The rows that undo the payments of one row of the Transactions tab
+ * (`groupRecordings`): those of `settlementIds` still live. A payment
+ * deleted meanwhile on another phone is not deleted again.
+ */
+export function undonePaymentsRows(
+  settlementIds: readonly string[],
+  settlements: readonly AlbumSettlement[],
+): GroupRowWrite[] {
+  const ids = new Set(settlementIds);
+  return settlements
+    .filter((item) => !item.deletedAt && ids.has(item.id))
+    .map((item) => ({ table: 'album_settlements', row: { id: item.id, deleted_at: 'undone' } }));
+}
+
 /** The user's own name in the album. */
 export function renameRow(memberId: string, name: string): GroupRowWrite {
   return { table: 'album_members', row: { id: memberId, name } };

@@ -8,6 +8,7 @@ import {
   evenPayments,
   openShares,
   paidFrom,
+  recordPaymentRows,
   settleDebt,
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
@@ -18,6 +19,7 @@ import {
   memberRowId,
   planJoin,
 } from '~/features/albums/lib/groupPlan';
+import { groupRecordings } from '~/features/albums/lib/groupRecordings';
 import {
   batchPaymentIds,
   billRow,
@@ -25,6 +27,7 @@ import {
   deletedBillRow,
   paymentRow,
   renameRow,
+  undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
 import { followProfileName, writeGroup } from '~/features/albums/services/albumGroupWrites';
 import { saveSharedLedger } from '~/features/cloudSync/services/sharedLedgerStore';
@@ -498,10 +501,70 @@ it("brings one person's change to the album's categories to the other phone, log
   ]);
 });
 
+it('syncs a legacy payment, a bill-backed edit against the net and a complete undo', async () => {
+  on(phones.a);
+  const date = '2026-11-15';
+  writeGroup(GROUP, [
+    dinner({ a: 255, b: 255 }),
+    billRow({
+      id: 'hotel',
+      date,
+      note: 'Hotel',
+      currency: 'MYR',
+      category: 'food',
+      paidBy: B,
+      shares: [
+        { memberId: A, amount: 100 },
+        { memberId: B, amount: 100 },
+      ],
+    }),
+  ]);
+  writeGroup(
+    GROUP,
+    [15, 6.11].map((amount, i) =>
+      paymentRow({
+        id: 'old' + i,
+        expenseId: 'hotel',
+        from: A,
+        to: B,
+        amount,
+        currency: 'MYR',
+        date,
+      }),
+    ),
+  );
+  await sync(phones.a);
+  await sync(phones.b);
+  const previous = paymentsOn(phones.b);
+  const [old] = groupRecordings(previous);
+  expect(old).toMatchObject({ from: A, to: B, amount: 21.11 });
+  expect(simplifyDebts(groupOn(phones.b))[0].amount).toBe(176.11);
+  const open = groupOn(phones.b, []);
+  const edited = recordPaymentRows(open, { ...old, amount: 30 }, previous);
+  writeGroup(GROUP, [
+    ...undonePaymentsRows(old.settlementIds, previous),
+    ...edited.map((item, i) =>
+      paymentRow({ ...item, id: 'rec-edited.' + i, date, currency: 'MYR' }),
+    ),
+  ]);
+  await sync(phones.b);
+  await sync(phones.a);
+  const saved = paymentsOn(phones.a);
+  expect(saved.filter((item) => !item.deletedAt)).toMatchObject([
+    { expenseId: 'hotel', amount: 30, date },
+  ]);
+  expect(simplifyDebts(groupOn(phones.a))[0].amount).toBe(185);
+  writeGroup(GROUP, undonePaymentsRows(groupRecordings(saved)[0].settlementIds, saved));
+  await sync(phones.a);
+  await sync(phones.b);
+  expect(groupRecordings(paymentsOn(phones.b))).toEqual([]);
+  expect(simplifyDebts(groupOn(phones.b))[0].amount).toBe(155);
+});
+
 // A big album: a debt across more bills than one change takes, and a big even
 // group, each written in parts that sync whole.
 /** The group as a phone holds it, read straight from its tables. */
-function groupOn(phone: Phone) {
+function groupOn(phone: Phone, payments = paymentsOn(phone)) {
   const bills = rows(phone, 'album_expenses').map((r) => ({
     id: String(r.id),
     date: String(r.date),
@@ -511,9 +574,16 @@ function groupOn(phone: Phone) {
     shares: JSON.parse(String(r.shares_json)),
     deletedAt: (r.deleted_at as string | null) ?? null,
   }));
-  const payments = rows(phone, 'album_settlements').map((r) => ({
+  return openShares(bills, payments);
+}
+
+function paymentsOn(phone: Phone) {
+  return rows(phone, 'album_settlements').map((r) => ({
     id: String(r.id),
-    expenseId: String(r.expense_id),
+    groupId: GROUP,
+    updatedAt: String(r.updated_at),
+    createdBy: r.created_by as string | null,
+    expenseId: r.expense_id as string | null,
     fromMember: String(r.from_member),
     toMember: String(r.to_member),
     amount: Number(r.amount),
@@ -522,7 +592,6 @@ function groupOn(phone: Phone) {
     createdAt: String(r.created_at),
     deletedAt: (r.deleted_at as string | null) ?? null,
   }));
-  return openShares(bills, payments);
 }
 
 function addBills(count: number, owes: (n: number) => { paidBy: string; other: string }) {

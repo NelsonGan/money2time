@@ -4,6 +4,7 @@ import {
   openShares,
   paidFrom,
   pairwiseDebts,
+  recordPaymentRows,
   settleDebt,
   simplifyDebts,
 } from '~/features/albums/lib/groupDebts';
@@ -61,12 +62,14 @@ const text = (debts: GroupDebt[]) =>
 function after(
   expenses: AlbumExpense[],
   payments: { expenseId: string | null; from: string; to: string; amount: number }[],
+  currency = 'MYR',
 ) {
   return openShares(
     expenses,
-    payments.map((item, index) =>
-      payment(`p${index}`, item.expenseId, item.from, item.to, item.amount),
-    ),
+    payments.map((item, index) => ({
+      ...payment(`p${index}`, item.expenseId, item.from, item.to, item.amount),
+      currency,
+    })),
   );
 }
 
@@ -169,6 +172,194 @@ describe('a payment on no bill (Record a payment)', () => {
     expect(
       after(expenses, [{ expenseId: null, from: 'nelson', to: 'ben', amount: 30 }, ...closing]),
     ).toEqual([]);
+  });
+});
+
+describe('recording and editing cash payments', () => {
+  const cash = { from: 'a', to: 'b', currency: 'MYR', amount: 30 };
+  const hotel = bill('hotel', 'b', { a: 100 });
+  const flight = bill('flight', 'a', { b: 255 });
+  const prior = [payment('old1', 'hotel', 'a', 'b', 15), payment('old2', 'hotel', 'a', 'b', 6.11)];
+
+  it('keeps the old payment on the hotel despite a larger debt in reverse', () => {
+    const expenses = [hotel, flight];
+    const open = openShares(expenses, []);
+    expect(text(pairwiseDebts(openShares(expenses, prior)))).toEqual(['b>a MYR 176.11']);
+    for (const previous of [[], prior]) {
+      const rows = recordPaymentRows(open, cash, previous);
+      expect(rows).toEqual([{ expenseId: 'hotel', from: 'a', to: 'b', amount: 30 }]);
+      expect(text(pairwiseDebts(after(expenses, rows)))).toEqual(['b>a MYR 185']);
+      expect(text(pairwiseDebts(open))).toEqual(['b>a MYR 155']);
+    }
+  });
+
+  it('closes opposite bills when paying the net, and splits a large write without dropping cash', () => {
+    const expenses = [hotel, bill('flight', 'a', { b: 70 })];
+    const open = openShares(expenses, []);
+    for (const previous of [[], prior]) {
+      const rows = recordPaymentRows(open, cash, previous);
+      expect(paidFrom(rows, 'a')).toBe(30);
+      expect(after(expenses, rows)).toEqual([]);
+    }
+    const many = [bill('one', 'b', { a: 10 }), bill('two', 'b', { a: 15 })];
+    const first = recordPaymentRows(openShares(many, []), cash, [], 1);
+    expect(first).toHaveLength(1);
+    const rest = recordPaymentRows(after(many, first), {
+      ...cash,
+      amount: cash.amount - paidFrom(first, 'a'),
+    });
+    expect(rest.map((item) => item.amount)).toEqual([15, 5]);
+    expect(paidFrom([...first, ...rest], 'a')).toBe(30);
+  });
+
+  it('uses the original bill first, then other matching shares, then only the excess on no bill', () => {
+    const open = openShares(
+      [
+        bill('earlier', 'b', { a: 0.01 }),
+        hotel,
+        flight,
+        bill('foreign', 'b', { a: 100 }, { currency: 'JPY' }),
+        bill('gone', 'b', { a: 100 }, { deletedAt: at }),
+      ],
+      [],
+    );
+    const rows = recordPaymentRows(open, { ...cash, amount: 100.02 }, prior);
+    expect(rows.map((item) => [item.expenseId, item.amount])).toEqual([
+      ['hotel', 100],
+      ['earlier', 0.01],
+      [null, 0.01],
+    ]);
+    expect(paidFrom(rows, 'a')).toBe(100.02);
+    expect(recordPaymentRows(open, { ...cash, from: 'b', to: 'a' }, prior)[0].expenseId).toBe(
+      'flight',
+    );
+    expect(recordPaymentRows(open, { ...cash, currency: 'JPY' }, prior)[0].expenseId).toBe(
+      'foreign',
+    );
+  });
+
+  it('preserves a simplified route, without paying an intermediary when one leg is missing', () => {
+    const expenses = [
+      bill('one', 'c', { a: 25 }),
+      bill('two', 'b', { c: 25 }),
+      bill('direct', 'b', { a: 2 }),
+    ];
+    const legs = [payment('x.0', 'one', 'a', 'c', 20), payment('x.1', 'two', 'c', 'b', 20)];
+    const rows = recordPaymentRows(openShares(expenses, []), cash, legs);
+    expect(rows.map((item) => [item.expenseId, item.amount])).toEqual([
+      ['one', 25],
+      ['two', 25],
+      ['direct', 2],
+      [null, 3],
+    ]);
+    expect(paidFrom(rows, 'c')).toBe(0);
+    expect(paidFrom(rows, 'a')).toBe(30);
+    expect(text(simplifyDebts(after(expenses, rows)))).toEqual(['b>a MYR 3']);
+    const broken = recordPaymentRows(openShares(expenses.slice(1), []), cash, legs);
+    expect(broken.map((item) => item.expenseId)).toEqual(['direct', null]);
+    expect(recordPaymentRows(openShares(expenses, []), cash).map((item) => item.expenseId)).toEqual(
+      ['direct', null],
+    );
+    // Changing currency or flipping direction ignores an unrelated routed history
+    // and still closes opposite bills when paying the net.
+    const usd = [
+      bill('usd1', 'b', { a: 100 }, { currency: 'USD' }),
+      bill('usd2', 'a', { b: 70 }, { currency: 'USD' }),
+    ];
+    const inUsd = recordPaymentRows(openShares(usd, []), { ...cash, currency: 'USD' }, legs);
+    expect(paidFrom(inUsd, 'a')).toBe(30);
+    expect(after(usd, inUsd, 'USD')).toEqual([]);
+    const opposite = [hotel, bill('back', 'a', { b: 70 })];
+    const brokenAtNet = recordPaymentRows(openShares(opposite, []), cash, legs);
+    expect(after(opposite, brokenAtNet)).toEqual([]);
+    // Editing an off-bill payment after a bill exists moves it onto the bill.
+    const offBill = [payment('rec-1.0', null, 'a', 'b', 20)];
+    expect(recordPaymentRows(openShares([hotel], []), cash, offBill)).toEqual([
+      { expenseId: 'hotel', from: 'a', to: 'b', amount: 30 },
+    ]);
+  });
+
+  it('does not invent a bill, count a deleted payment, or record zero or self payments', () => {
+    expect(recordPaymentRows([], cash)).toEqual([
+      { expenseId: null, from: 'a', to: 'b', amount: 30 },
+    ]);
+    expect(recordPaymentRows([], { ...cash, amount: 0 })).toEqual([]);
+    expect(recordPaymentRows([], { ...cash, to: 'a' })).toEqual([]);
+    const open = openShares([hotel], [{ ...prior[0], deletedAt: at }, prior[1]]);
+    expect(recordPaymentRows(open, { ...cash, amount: 100 }).map((row) => row.amount)).toEqual([
+      93.89, 6.11,
+    ]);
+  });
+
+  it('conserves cents across equal, opposite and partial debts with or without prior payments', () => {
+    for (const forward of [0, 1, 29, 30, 31, 100])
+      for (const reverse of [0, 1, 29, 30, 31, 100]) {
+        const expenses = [
+          bill('hotel', 'b', { a: forward / 100 }),
+          bill('flight', 'a', { b: reverse / 100 }),
+        ];
+        for (const previous of [[], prior]) {
+          const rows = recordPaymentRows(
+            openShares(expenses, []),
+            { ...cash, amount: 0.3 },
+            previous,
+          );
+          expect(paidFrom(rows, 'a')).toBe(0.3);
+          expect(
+            paidFrom(
+              rows.filter((row) => row.expenseId),
+              'a',
+            ),
+          ).toBe(Math.min(30, forward) / 100);
+          const net = forward - reverse - 30;
+          expect(text(pairwiseDebts(after(expenses, rows)))).toEqual(
+            net ? [`${net > 0 ? 'a>b' : 'b>a'} MYR ${Math.abs(net) / 100}`] : [],
+          );
+        }
+      }
+  });
+
+  it('agrees with pre-#899 apps (which ignore null expenseId) on every bill-backed payment', () => {
+    const pre899Debts = (
+      expenses: AlbumExpense[],
+      rows: { expenseId: string | null; from: string; to: string; amount: number }[],
+      currency = 'MYR',
+    ) =>
+      text(
+        simplifyDebts(
+          after(
+            expenses,
+            rows.filter((row) => row.expenseId !== null),
+            currency,
+          ),
+        ),
+      );
+
+    // 1. Reverse-net edit of a legacy two-row payment stays on the hotel bill.
+    const reverseExpenses = [hotel, flight];
+    const reverseRows = recordPaymentRows(openShares(reverseExpenses, []), cash, prior);
+    expect(reverseRows.every((row) => row.expenseId !== null)).toBe(true);
+    expect(pre899Debts(reverseExpenses, reverseRows)).toEqual(
+      text(simplifyDebts(after(reverseExpenses, reverseRows))),
+    );
+
+    // 2. Routed simplified edit stays bill-backed and keeps intermediary balanced.
+    const chainExpenses = [bill('one', 'c', { a: 30 }), bill('two', 'b', { c: 30 })];
+    const chainLegs = [payment('x.0', 'one', 'a', 'c', 20), payment('x.1', 'two', 'c', 'b', 20)];
+    const chainRows = recordPaymentRows(openShares(chainExpenses, []), cash, chainLegs);
+    expect(chainRows.every((row) => row.expenseId !== null)).toBe(true);
+    expect(pre899Debts(chainExpenses, chainRows)).toEqual(
+      text(simplifyDebts(after(chainExpenses, chainRows))),
+    );
+
+    // 3. Paying on a deleted bill's old payment moves onto live matching shares when available.
+    const deletedHotel = bill('hotel', 'b', { a: 100 }, { deletedAt: at });
+    const liveDinner = bill('dinner', 'b', { a: 50 });
+    const movedRows = recordPaymentRows(openShares([deletedHotel, liveDinner], []), cash, prior);
+    expect(movedRows).toEqual([{ expenseId: 'dinner', from: 'a', to: 'b', amount: 30 }]);
+    expect(pre899Debts([deletedHotel, liveDinner], movedRows)).toEqual(
+      text(simplifyDebts(after([deletedHotel, liveDinner], movedRows))),
+    );
   });
 });
 
