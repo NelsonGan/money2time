@@ -75,6 +75,7 @@ import {
   renameRow,
   settingsRow,
   undonePaymentRows,
+  undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
 import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib/groupRules';
 import { albumEntryValue } from '~/features/albums/lib/memberShare';
@@ -744,21 +745,21 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    * (anyone in the album may), through `accountId` here when the user is one
    * of them. The payment is written onto the bills between the two (see
    * `settleDebt`), so every phone's entries follow. `record`: Record a
-   * payment, any amount; `replacing` (one of a recording's settlement ids)
-   * saves it over that recording in the same change, on `date`.
+   * payment, any amount; `replacing` (a payment's settlement ids,
+   * `groupRecordings`) saves it over that payment in the same change, on
+   * `date`.
    */
   settleGroupDebt: (
     groupId: string,
     debt: GroupDebt,
     accountId: string | null,
-    opts?: { record?: boolean; replacing?: string; date?: string },
+    opts?: { record?: boolean; replacing?: readonly string[]; date?: string },
   ) => Promise<void>;
   /**
-   * Deletes a recorded payment (its row in the Transactions tab,
-   * `groupRecordings`), with every other payment of the same act. Anyone in
-   * the album may.
+   * Deletes a payment between members (its row in the Transactions tab,
+   * `groupRecordings`): all of `settlementIds`. Anyone in the album may.
    */
-  deleteGroupRecording: (groupId: string, settlementId: string) => Promise<void>;
+  deleteGroupRecording: (groupId: string, settlementIds: readonly string[]) => Promise<void>;
   /**
    * Saves a split bill of a shared album: the group's bill is written on
    * this phone (Cloud Sync sends it), and the user's own entry follows from it. `rows` are the
@@ -4949,7 +4950,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // A recording being changed goes in the first act, so the group never
         // holds both or neither; the new one is worked out without it.
         let undo = opts.replacing
-          ? undonePaymentRows(opts.replacing, albumGroupsRepository.listSettlements(groupId))
+          ? undonePaymentsRows(opts.replacing, albumGroupsRepository.listSettlements(groupId))
           : [];
         const undoing = new Set(undo.map((write) => String(write.row.id)));
         // Record a payment pays the two people's own debt on their own bills
@@ -5059,12 +5060,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const deleteGroupRecording = useCallback<AppContextValue['deleteGroupRecording']>(
-    async (groupId, settlementId) => {
+    async (groupId, settlementIds) => {
       const env = groupEnvFor(groupId);
       if (!env) return;
       try {
-        const rows = undonePaymentRows(
-          settlementId,
+        const rows = undonePaymentsRows(
+          settlementIds,
           albumGroupsRepository.listSettlements(groupId),
         );
         if (rows.length && !(await sendGroupWrite(groupId, rows))) return;

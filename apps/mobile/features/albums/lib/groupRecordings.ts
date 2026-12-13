@@ -6,13 +6,15 @@ import {
 
 import { paidFrom } from './groupDebts';
 
-/** Record a payment's batches start so (`rec-<id>.<n>`), to be listed whatever they paid. */
+/** Record a payment's batches start so (`rec-<id>.<n>`): what made the act. */
 export const RECORDING_BATCH_PREFIX = 'rec-';
 
 /** One payment between two members, as its row in the group's Transactions tab shows it. */
 export interface GroupRecording {
-  /** One of its rows: deleting it deletes the whole act (`undonePaymentRows`). */
+  /** Its first row, which names the Transactions tab's row. */
   settlementId: string;
+  /** All its rows: changing or deleting the payment changes or deletes them all. */
+  settlementIds: string[];
   from: string;
   to: string;
   currency: string;
@@ -23,51 +25,76 @@ export interface GroupRecording {
 }
 
 /**
- * The live payments that have no entry of anyone's to change them from,
- * newest first, one per act (`<batch>.<n>` ids): every Record a payment, and
- * any other act with money on no bill (paying such money back). The group's
- * Transactions tab lists them. A Settle up only on bills is left out (its
- * entries say it), and so are the rows the app writes by itself to close an
- * even group (`even-…`): nobody recorded them.
+ * The act a payment row belongs to. Payments written together as one debt
+ * share a batch (`<batch>.<n>`: Settle up from Balances, Record a payment);
+ * one without a dot (a bill marked paid, each bill of a Settle up with a
+ * person, and every payment of older apps) belongs to the change that wrote
+ * it, which stamped all its rows with one maker and one time.
+ */
+function actOf(item: AlbumSettlement): string {
+  const dot = item.id.indexOf('.');
+  return dot >= 0
+    ? `batch:${item.id.slice(0, dot)}`
+    : `write:${item.createdBy ?? ''}|${item.createdAt}`;
+}
+
+/**
+ * Every live payment between members, newest first, as the group's Activity
+ * reads them: one per act and currency, from whoever gave to whoever got
+ * ("Ben paid Ann RM150", however many bills it ran along), or one per pair
+ * when an act comes down to more than one payer or receiver. Each is listed
+ * in the group's Transactions tab, to be changed or deleted there, whoever
+ * recorded it and however (Record a payment, Settle up, a bill marked paid,
+ * an older app). Only the rows the app writes by itself to close an even
+ * group (`even-…`) are left out: nobody recorded them.
  */
 export function groupRecordings(settlements: readonly AlbumSettlement[]): GroupRecording[] {
-  const batchOf = (id: string) => (id.includes('.') ? id.slice(0, id.indexOf('.')) : id);
-  const byBatch = new Map<string, AlbumSettlement[]>();
+  const byAct = new Map<string, AlbumSettlement[]>();
   for (const item of settlements) {
-    if (item.deletedAt) continue;
-    const batch = batchOf(item.id);
-    const list = byBatch.get(batch);
+    if (item.deletedAt || item.id.startsWith('even-')) continue;
+    const key = `${actOf(item)}\u0000${item.currency}`;
+    const list = byAct.get(key);
     if (list) list.push(item);
-    else byBatch.set(batch, [item]);
+    else byAct.set(key, [item]);
   }
   const recordings: GroupRecording[] = [];
-  for (const [batch, rows] of byBatch) {
-    if (batch.startsWith('even-')) continue;
-    const recorded = batch.startsWith(RECORDING_BATCH_PREFIX);
-    if (!recorded && !rows.some((item) => item.expenseId === null)) continue;
-    // An act is one payment in one currency, from whoever gave the most to
-    // whoever got the most, however many bills it went along.
+  const add = (rows: readonly AlbumSettlement[], from: string, to: string) => {
     const first = rows[0];
-    const moves = rows
-      .filter((item) => item.currency === first.currency)
-      .map((item) => ({ from: item.fromMember, to: item.toMember, amount: item.amount }));
-    const net = new Map<string, number>();
-    for (const move of moves) {
-      net.set(move.from, (net.get(move.from) ?? 0) - move.amount);
-      net.set(move.to, (net.get(move.to) ?? 0) + move.amount);
-    }
-    const ranked = [...net].sort((a, b) => a[1] - b[1]);
-    const from = ranked[0][0];
-    const to = ranked[ranked.length - 1][0];
     recordings.push({
       settlementId: first.id,
+      settlementIds: rows.map((item) => item.id),
       from,
       to,
       currency: first.currency,
-      amount: paidFrom(moves, from),
+      amount: paidFrom(
+        rows.map((item) => ({ from: item.fromMember, to: item.toMember, amount: item.amount })),
+        from,
+      ),
       date: first.date,
       createdAt: first.createdAt,
     });
+  };
+  for (const rows of byAct.values()) {
+    const net = new Map<string, number>();
+    for (const item of rows) {
+      const cents = Math.round(item.amount * 100);
+      net.set(item.fromMember, (net.get(item.fromMember) ?? 0) - cents);
+      net.set(item.toMember, (net.get(item.toMember) ?? 0) + cents);
+    }
+    const payers = [...net].filter(([, amount]) => amount < 0);
+    const payees = [...net].filter(([, amount]) => amount > 0);
+    if (payers.length === 1 && payees.length === 1) {
+      add(rows, payers[0][0], payees[0][0]);
+      continue;
+    }
+    const pairs = new Map<string, AlbumSettlement[]>();
+    for (const item of rows) {
+      const key = `${item.fromMember}\u0000${item.toMember}`;
+      const list = pairs.get(key);
+      if (list) list.push(item);
+      else pairs.set(key, [item]);
+    }
+    for (const pair of pairs.values()) add(pair, pair[0].fromMember, pair[0].toMember);
   }
   return recordings.sort((a, b) =>
     a.createdAt !== b.createdAt
