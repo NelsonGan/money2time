@@ -1201,6 +1201,8 @@ const ms = {
         paid_floor: 'Anda sudah bayar balik {{amount}}',
         your_share_label: 'Bahagian anda',
         paid_by_you: 'Dibayar oleh anda',
+        just_for_me: 'Untuk saya sahaja',
+        just_for_me_hint: 'Tidak dibahagi dengan {{album}}',
         section_subtitle_unpaid: '{{count}} masih berhutang dengan anda',
         section_subtitle_unpaid_plural: '{{count}} masih berhutang dengan anda',
         subtotal_label: 'Subjumlah',

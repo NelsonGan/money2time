@@ -1201,6 +1201,8 @@ const uk = {
         paid_floor: 'Ви вже повернули {{amount}}',
         your_share_label: 'Ваша частка',
         paid_by_you: 'Платили ви',
+        just_for_me: 'Лише для мене',
+        just_for_me_hint: 'Не ділиться з {{album}}',
         section_subtitle_unpaid: '{{count}} ще винен вам',
         section_subtitle_unpaid_plural: '{{count}} ще винні вам',
         subtotal_label: 'Проміжний підсумок',

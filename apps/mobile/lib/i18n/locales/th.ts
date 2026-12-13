@@ -1193,6 +1193,8 @@ const th = {
         paid_floor: 'คุณคืนไปแล้ว {{amount}}',
         your_share_label: 'ส่วนของคุณ',
         paid_by_you: 'คุณเป็นคนจ่าย',
+        just_for_me: 'สำหรับฉันคนเดียว',
+        just_for_me_hint: 'ไม่หารกับ {{album}}',
         section_subtitle_unpaid: '{{count}} คนยังค้างชำระ',
         section_subtitle_unpaid_plural: '{{count}} คนยังค้างชำระ',
         subtotal_label: 'ยอดรวมย่อย',

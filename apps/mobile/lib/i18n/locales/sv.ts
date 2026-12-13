@@ -1199,6 +1199,8 @@ const sv = {
         paid_floor: 'Du har redan betalat tillbaka {{amount}}',
         your_share_label: 'Din andel',
         paid_by_you: 'Betalt av dig',
+        just_for_me: 'Bara för mig',
+        just_for_me_hint: 'Delas inte med {{album}}',
         section_subtitle_unpaid: '{{count}} är fortfarande skyldig dig',
         section_subtitle_unpaid_plural: '{{count}} är fortfarande skyldiga dig',
         subtotal_label: 'Delsumma',

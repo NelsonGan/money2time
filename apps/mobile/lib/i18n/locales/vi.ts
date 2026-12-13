@@ -1196,6 +1196,8 @@ const vi = {
         paid_floor: 'Bạn đã trả lại {{amount}}',
         your_share_label: 'Phần của bạn',
         paid_by_you: 'Bạn đã trả',
+        just_for_me: 'Chỉ của tôi',
+        just_for_me_hint: 'Không chia với {{album}}',
         section_subtitle_unpaid: '{{count}} người chưa trả',
         section_subtitle_unpaid_plural: '{{count}} người chưa trả',
         subtotal_label: 'Tạm tính',

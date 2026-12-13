@@ -1203,6 +1203,8 @@ const fil = {
         paid_floor: 'Nabayaran mo na ang {{amount}}',
         your_share_label: 'Hati mo',
         paid_by_you: 'Binayaran mo',
+        just_for_me: 'Para sa akin lang',
+        just_for_me_hint: 'Hindi hinati sa {{album}}',
         section_subtitle_unpaid: '{{count}} ay may utang pa sa iyo',
         section_subtitle_unpaid_plural: '{{count}} ay may utang pa sa iyo',
         subtotal_label: 'Subtotal',

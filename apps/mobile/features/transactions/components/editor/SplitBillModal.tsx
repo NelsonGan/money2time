@@ -12,6 +12,7 @@ import {
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Keyboard,
   type KeyboardEvent,
@@ -153,6 +154,8 @@ interface SplitBillModalProps {
    * the page is confirming a new bill's split before it is saved.
    */
   doneLabel?: string;
+  /** Done has been tapped and the bill is being added: the button waits. */
+  doneBusy?: boolean;
   /**
    * A shared album's bill: the people it can be split with (everyone who
    * joined but the user). Rows are added from this list, never typed, their
@@ -489,6 +492,7 @@ export function SplitBillModal({
   onCancel,
   onDone,
   doneLabel,
+  doneBusy = false,
   groupMembers,
   total,
   defaultAccountId,
@@ -1382,22 +1386,31 @@ export function SplitBillModal({
           <View className="flex-1 flex-row items-center justify-end">
             <Pressable
               onPress={handleDone}
-              disabled={!canDone}
+              disabled={!canDone || doneBusy}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !canDone || doneBusy, busy: doneBusy }}
               className={cn(
                 'px-3.5 h-9 rounded-full items-center justify-center',
                 canDone ? 'bg-primary' : 'bg-secondary',
               )}
               style={{ opacity: canDone ? 1 : 0.5 }}
             >
+              {/* The label stays to hold the button's width; the spinner sits on it. */}
               <Text
                 variant="caption"
                 className={cn(
                   'font-medium',
                   canDone ? 'text-primary-foreground' : 'text-muted-foreground',
                 )}
+                style={doneBusy ? { opacity: 0 } : undefined}
               >
                 {doneLabel ?? I18n.t('common.done')}
               </Text>
+              {doneBusy ? (
+                <View className="absolute inset-0 items-center justify-center">
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                </View>
+              ) : null}
             </Pressable>
           </View>
         </View>

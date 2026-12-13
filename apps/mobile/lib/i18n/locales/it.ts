@@ -1203,6 +1203,8 @@ const it = {
         paid_floor: 'Hai già restituito {{amount}}',
         your_share_label: 'La tua quota',
         paid_by_you: 'Pagato da te',
+        just_for_me: 'Solo per me',
+        just_for_me_hint: 'Non diviso con {{album}}',
         section_subtitle_unpaid: '{{count}} ti deve ancora',
         section_subtitle_unpaid_plural: '{{count}} ti devono ancora',
         subtotal_label: 'Subtotale',

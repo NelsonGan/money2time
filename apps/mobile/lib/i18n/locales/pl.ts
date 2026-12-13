@@ -1203,6 +1203,8 @@ const pl = {
         paid_floor: 'Oddano już {{amount}}',
         your_share_label: 'Twoja część',
         paid_by_you: 'Zapłacone przez Ciebie',
+        just_for_me: 'Tylko dla mnie',
+        just_for_me_hint: 'Bez podziału z {{album}}',
         section_subtitle_unpaid: 'Nadal winni: {{count}}',
         section_subtitle_unpaid_plural: 'Nadal winni: {{count}}',
         subtotal_label: 'Suma częściowa',

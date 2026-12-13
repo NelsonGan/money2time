@@ -239,6 +239,8 @@ export function AddTransactionScreen({
       // own. The plans page's add button still starts one.
       instalmentOptions={albumGroupId && !startInstalmentPlan ? undefined : instalmentOptions}
       defaultSplitWith={splitWith}
+      // "Just for me" takes the album's split off this one expense.
+      defaultSplitAlbumName={splitWith.length > 0 ? targetAlbum?.name : undefined}
       // Split with the album's people: Add shows the split before it saves.
       confirmSplitBeforeAdd={splitWith.length > 0}
       groupBill={groupBill}

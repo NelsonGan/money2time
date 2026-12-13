@@ -1205,6 +1205,8 @@ const nl = {
         paid_floor: 'Je hebt al {{amount}} terugbetaald',
         your_share_label: 'Jouw deel',
         paid_by_you: 'Betaald door jou',
+        just_for_me: 'Alleen voor mij',
+        just_for_me_hint: 'Niet gedeeld met {{album}}',
         section_subtitle_unpaid: '{{count}} is je nog schuldig',
         section_subtitle_unpaid_plural: '{{count}} zijn je nog schuldig',
         subtotal_label: 'Subtotaal',

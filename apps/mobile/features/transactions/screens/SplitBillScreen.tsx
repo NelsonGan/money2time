@@ -16,7 +16,14 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 export function SplitBillScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'SplitBill'>>();
-  const session = useSplitBillSession();
+  const liveSession = useSplitBillSession();
+  // A Done that also adds the bill (`onDone` returns a promise) keeps this
+  // page up while the editor saves, and the editor may close underneath it,
+  // tearing its session down: the page shows the last one until it closes.
+  const [adding, setAdding] = useState(false);
+  const lastSessionRef = useRef(liveSession);
+  if (liveSession) lastSessionRef.current = liveSession;
+  const session = liveSession ?? (adding ? lastSessionRef.current : null);
   const doneRef = useRef(false);
   // Once a session has arrived, a later null is just the editor tearing down as
   // we pop — don't treat it as an orphaned mount and pop again.
@@ -68,9 +75,15 @@ export function SplitBillScreen() {
   }, [session, navigation]);
 
   const handleDone = useCallback(() => {
+    if (doneRef.current) return;
     doneRef.current = true;
-    session?.onDone();
-    navigation.goBack();
+    const saving = session?.onDone();
+    if (!saving) {
+      navigation.goBack();
+      return;
+    }
+    setAdding(true);
+    void saving.finally(() => navigation.goBack());
   }, [navigation, session]);
 
   const handleCancel = useCallback(() => {
@@ -101,6 +114,7 @@ export function SplitBillScreen() {
       newlyPaidIds={session.newlyPaidIds}
       onDone={handleDone}
       doneLabel={session.doneLabel}
+      doneBusy={adding}
       groupMembers={session.groupMembers}
       onCancel={handleCancel}
       onManagePresets={() => navigation.navigate('FriendGroups')}

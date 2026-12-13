@@ -1199,6 +1199,8 @@ const nb = {
         paid_floor: 'Du har allerede betalt tilbake {{amount}}',
         your_share_label: 'Din andel',
         paid_by_you: 'Betalt av deg',
+        just_for_me: 'Bare for meg',
+        just_for_me_hint: 'Deles ikke med {{album}}',
         section_subtitle_unpaid: '{{count}} skylder deg fortsatt',
         section_subtitle_unpaid_plural: '{{count}} skylder deg fortsatt',
         subtotal_label: 'Delsum',

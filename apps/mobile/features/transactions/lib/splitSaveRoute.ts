@@ -1,4 +1,4 @@
-// Pure save-routing decision for the transaction editor's split rows.
+// Pure save-routing decisions for the transaction editor's split rows.
 // No React Native imports — covered by __tests__/features/splitSaveRoute.test.ts.
 
 import type { SplitRowLike } from './splitMath';
@@ -35,4 +35,48 @@ export function resolveSplitSaveRoute({
   // update never touches them, so the bill would come back on the next open.
   // A recurring rule never carries splits, so it always saves plainly.
   return hadPersistedSplits && !isRecurring ? 'clear' : 'plain';
+}
+
+export interface SplitConfirmInput {
+  /** The editor was asked to show a new bill's split before Add saves it. */
+  confirmSplitBeforeAdd: boolean;
+  mode: 'create' | 'edit';
+  /** This Add is the one the Split Bill page's own Add let through. */
+  confirmed: boolean;
+  /**
+   * The split has been seen: the user opened the page themselves (and left
+   * it with Done or Back), or closed a confirmation with Done.
+   */
+  seen: boolean;
+  canOpenSplitBill: boolean;
+  splitMode: boolean;
+  type: string;
+  rows: SplitRowLike[];
+}
+
+/**
+ * Whether Add opens the Split Bill page first, for a last look at a new
+ * bill split with an album's people. Not once the split has been seen, nor
+ * when no one else is on it ("Just for me", or everyone removed).
+ */
+export function confirmsSplitBeforeAdd({
+  confirmSplitBeforeAdd,
+  mode,
+  confirmed,
+  seen,
+  canOpenSplitBill,
+  splitMode,
+  type,
+  rows,
+}: SplitConfirmInput): boolean {
+  return (
+    confirmSplitBeforeAdd &&
+    mode === 'create' &&
+    !confirmed &&
+    !seen &&
+    canOpenSplitBill &&
+    splitMode &&
+    type === 'expense' &&
+    rows.some((row) => !row.isSelf)
+  );
 }

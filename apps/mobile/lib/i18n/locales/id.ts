@@ -1199,6 +1199,8 @@ const id = {
         paid_floor: 'Kamu sudah membayar {{amount}}',
         your_share_label: 'Bagianmu',
         paid_by_you: 'Dibayar olehmu',
+        just_for_me: 'Hanya untuk saya',
+        just_for_me_hint: 'Tidak dibagi dengan {{album}}',
         section_subtitle_unpaid: '{{count}} masih berutang padamu',
         section_subtitle_unpaid_plural: '{{count}} masih berutang padamu',
         subtotal_label: 'Subtotal',

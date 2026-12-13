@@ -1191,6 +1191,8 @@ const ko = {
         paid_floor: '이미 {{amount}} 갚았어요',
         your_share_label: '내 부담액',
         paid_by_you: '내가 결제',
+        just_for_me: '나만',
+        just_for_me_hint: '{{album}}와(과) 나누지 않음',
         section_subtitle_unpaid: '{{count}}명이 아직 정산 안 함',
         section_subtitle_unpaid_plural: '{{count}}명이 아직 정산 안 함',
         subtotal_label: '소계',

@@ -1163,6 +1163,8 @@ const zh = {
         paid_floor: '你已还 {{amount}}',
         your_share_label: '你的份额',
         paid_by_you: '你付款',
+        just_for_me: '仅我自己',
+        just_for_me_hint: '不与 {{album}} 分摊',
         section_subtitle_unpaid: '还有 {{count}} 人未还',
         section_subtitle_unpaid_plural: '还有 {{count}} 人未还',
         subtotal_label: '小计',

@@ -1199,6 +1199,8 @@ const tr = {
         paid_floor: 'Zaten {{amount}} geri ödediniz',
         your_share_label: 'Sizin payınız',
         paid_by_you: 'Ödeyen: siz',
+        just_for_me: 'Sadece benim için',
+        just_for_me_hint: '{{album}} ile bölünmez',
         section_subtitle_unpaid: '{{count}} kişi hâlâ borçlu',
         section_subtitle_unpaid_plural: '{{count}} kişi hâlâ borçlu',
         subtotal_label: 'Ara toplam',

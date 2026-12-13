@@ -134,7 +134,10 @@ import {
 } from '~/features/transactions/lib/entryDefaults';
 import { resolveNoteChange } from '~/features/transactions/lib/noteSuggestionPick';
 import { draftPayer } from '~/features/transactions/lib/splitPayer';
-import { resolveSplitSaveRoute } from '~/features/transactions/lib/splitSaveRoute';
+import {
+  confirmsSplitBeforeAdd,
+  resolveSplitSaveRoute,
+} from '~/features/transactions/lib/splitSaveRoute';
 import {
   canChargeTransferFee,
   defaultTransferFeeCategoryId,
@@ -396,6 +399,9 @@ const styles = StyleSheet.create({
     shadowRadius: 14,
     elevation: 8,
   },
+  justForMeSwitch: {
+    transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }],
+  },
 });
 
 /** How long a sheet takes to fade out before the next modal can open over it. */
@@ -477,6 +483,12 @@ interface TransactionEditorScreenProps {
    * split: removing every person makes it an ordinary expense.
    */
   defaultSplitWith?: readonly { id: string; name: string }[];
+  /**
+   * The album `defaultSplitWith` comes from. With it, a new expense that
+   * starts split offers "Just for me": on, the expense is the user's own,
+   * not split at all, and Add saves it without showing the split.
+   */
+  defaultSplitAlbumName?: string;
   /**
    * The expense is in a shared album, so a split of it is the group's: a bill
    * of the group already, or an entry of the user's own there that becomes
@@ -771,6 +783,7 @@ export function TransactionEditorScreen({
   initialValues,
   initialSplits,
   defaultSplitWith,
+  defaultSplitAlbumName,
   groupBill = false,
   albumCategories = null,
   titleOverride,
@@ -812,9 +825,10 @@ export function TransactionEditorScreen({
   // of the bill being added (with the bulk choice of that Add), and once its
   // Done commits, the Add that follows has been confirmed.
   const splitConfirmRef = useRef<{ bulk?: boolean } | null>(null);
-  // The amount the Split Bill page was last closed with Done at: the split was
-  // seen there, so Add does not ask again unless the amount has changed.
-  const splitReviewedAmountRef = useRef<string | null>(null);
+  // The split of this entry has been seen: the user opened the Split Bill
+  // page themselves (left with Done or Back), or closed a confirmation with
+  // Done. Add then saves at once, without showing it again.
+  const splitSeenRef = useRef(false);
   const splitConfirmedRef = useRef(false);
   const [submitAfterSplitConfirm, setSubmitAfterSplitConfirm] = useState<{
     bulk?: boolean;
@@ -833,11 +847,30 @@ export function TransactionEditorScreen({
   // a slow phone could still be holding the guard, which dropped the close:
   // the bill was saved, the form stayed open, and a second Add saved it twice.
   const [closeAfterSave, setCloseAfterSave] = useState(false);
+  const closeAfterSaveRef = useRef(false);
+  const requestCloseAfterSave = useCallback(() => {
+    closeAfterSaveRef.current = true;
+    setCloseAfterSave(true);
+  }, []);
+  // A confirmation's Done keeps the Split Bill page up while the Add it led
+  // to is saved, and this closes it once that has settled. When the save
+  // ends the form, the form closes first, underneath the page, so the way
+  // out goes straight from the split to the list without the form showing
+  // again in between.
+  const splitPageCloseRef = useRef<(() => void) | null>(null);
+  const closeSplitPage = useCallback(() => {
+    const close = splitPageCloseRef.current;
+    splitPageCloseRef.current = null;
+    close?.();
+  }, []);
+  useEffect(() => closeSplitPage, [closeSplitPage]);
   useEffect(() => {
     if (!closeAfterSave || confirmedSaving) return;
+    closeAfterSaveRef.current = false;
     setCloseAfterSave(false);
     onClose();
-  }, [closeAfterSave, confirmedSaving, onClose]);
+    closeSplitPage();
+  }, [closeAfterSave, closeSplitPage, confirmedSaving, onClose]);
   const showBulkToggle = !onSubmitConfirmed && mode === 'create' && !recurringOptions;
   // Sticky-numpad mode: the amount pad lives in an always-present, pull-down
   // drawer instead of the shared bottom tool zone. Only the normal editor uses
@@ -2027,6 +2060,33 @@ export function TransactionEditorScreen({
       : null;
   const canOpenSplitBill =
     !hideSplitMode && type === 'expense' && !recurringOptions && !instalmentActive;
+  // "Just for me": a new expense that started split with an album's people
+  // is the user's own instead. It reads on whenever no one else is on the
+  // split (removing everyone on the Split Bill page says the same), and off
+  // brings back the rows it took off.
+  const offerJustForMe =
+    defaultSplitAlbumName !== undefined && defaultSplitRows !== null && canOpenSplitBill;
+  const justForMe = !hasFriendSplits;
+  const justForMeRowsRef = useRef<{ splits: SplitDraft[]; splitEvenly: boolean } | null>(null);
+  const handleJustForMeChange = useCallback(
+    (on: boolean) => {
+      void triggerHaptic('selection');
+      if (on) {
+        if (!hasFriendSplits) return;
+        justForMeRowsRef.current = { splits, splitEvenly };
+        setSplitMode(false);
+        setSplits([]);
+        return;
+      }
+      if (hasFriendSplits || !defaultSplitRows) return;
+      const kept = justForMeRowsRef.current;
+      justForMeRowsRef.current = null;
+      setSplits(kept?.splits ?? defaultSplitRows.map((row) => ({ ...row, id: newId() })));
+      setSplitEvenly(kept?.splitEvenly ?? true);
+      setSplitMode(true);
+    },
+    [defaultSplitRows, hasFriendSplits, splitEvenly, splits],
+  );
 
   // Snapshot taken when the modal opens so the user can discard everything
   // (edits + Mark Paid + new rows + split-evenly toggle) by tapping back.
@@ -2064,12 +2124,28 @@ export function TransactionEditorScreen({
       // amount is derived on Done. Decided per open and held for the visit.
       const itemized = !(Number(amount) > 0);
       const hadSplits = splits.length > 0;
-      const nextSplits = hadSplits ? splits : buildInitialSplitRows();
+      // With no one on the split, an album's entry ("Just for me", or
+      // everyone removed) starts again from the rows "Just for me" took off,
+      // else the album's people.
+      const albumRows = hadSplits
+        ? null
+        : (justForMeRowsRef.current ??
+          (defaultSplitRows
+            ? {
+                splits: defaultSplitRows.map((row) => ({ ...row, id: newId() })),
+                splitEvenly: true,
+              }
+            : null));
+      const nextSplits = hadSplits ? splits : (albumRows?.splits ?? buildInitialSplitRows());
       // Fresh itemized rows must NOT start in split-evenly — there is no total
       // to divide, and the toggle is hidden on the itemized page.
       // Rows that were following the amount (an album's default split) are
       // free-form too once there is no amount to divide.
-      const nextEvenly = itemized ? false : hadSplits ? splitEvenly : true;
+      const nextEvenly = itemized
+        ? false
+        : hadSplits
+          ? splitEvenly
+          : (albumRows?.splitEvenly ?? true);
       splitBillSnapshotRef.current = { splits, amount, splitEvenly, splitMode };
       if (!splitMode) setSplitMode(true);
       if (!hadSplits) setSplits(nextSplits);
@@ -2083,13 +2159,23 @@ export function TransactionEditorScreen({
       // editor's own toast would be hidden behind it). Consumed and cleared here.
       const splitToast = pendingSplitToastRef.current;
       pendingSplitToastRef.current = null;
-      navigation.navigate('SplitBill', splitToast ? { toast: splitToast } : undefined);
+      const params = splitToast ? { toast: splitToast } : undefined;
+      if (splitPageCloseRef.current) {
+        // A confirmation's page is still up, about to close: open the split
+        // again once it has.
+        closeSplitPage();
+        setTimeout(() => navigation.navigate('SplitBill', params), 0);
+      } else {
+        navigation.navigate('SplitBill', params);
+      }
     },
     [
       amount,
       buildInitialSplitRows,
       canOpenSplitBill,
       checkLimit,
+      closeSplitPage,
+      defaultSplitRows,
       getUnpaidSplitBillCount,
       groupBill,
       startsAsUnsettledSplitBill,
@@ -2100,11 +2186,10 @@ export function TransactionEditorScreen({
     ],
   );
 
-  const handleDoneSplitBill = useCallback(() => {
+  const handleDoneSplitBill = useCallback((): Promise<void> | undefined => {
     setSplitRouteOpen(false);
     splitBillSnapshotRef.current = null;
-    // The amount the bill now has: the split was seen at it.
-    let committedAmount = amount;
+    splitSeenRef.current = true;
     if (splitItemized) {
       // Itemized visit: the rows are the source of truth — derive the parent
       // amount from the unpaid rows (matches the save validation and the
@@ -2114,25 +2199,31 @@ export function TransactionEditorScreen({
         Math.round(
           splits.reduce((acc, s) => (s.paid ? acc : acc + (Number(s.amount) || 0)), 0) * 100,
         ) / 100;
-      committedAmount = sum > 0 ? sum.toFixed(2) : '';
-      replaceAmountFromSplit(committedAmount);
+      replaceAmountFromSplit(sum > 0 ? sum.toFixed(2) : '');
       setSplitEvenly(false);
       setSplitItemized(false);
     }
-    splitReviewedAmountRef.current = committedAmount;
     // If user committed an empty configuration, fold split mode back off.
     if (splits.filter((s) => !s.isSelf).length === 0) {
       setSplitMode(false);
       setSplits([]);
     }
-    // Confirming an Add: save once these rows are back in the editor.
+    // Confirming an Add: save once these rows are back in the editor, with
+    // the page kept up until that has settled.
     const confirming = splitConfirmRef.current;
     splitConfirmRef.current = null;
-    if (confirming) setSubmitAfterSplitConfirm(confirming);
-  }, [amount, replaceAmountFromSplit, splitItemized, splits]);
+    if (!confirming) return undefined;
+    setSubmitAfterSplitConfirm(confirming);
+    return new Promise<void>((resolve) => {
+      closeSplitPage();
+      splitPageCloseRef.current = resolve;
+    });
+  }, [closeSplitPage, replaceAmountFromSplit, splitItemized, splits]);
 
   const handleCancelSplitBill = useCallback(() => {
-    // Back from a confirmation keeps the bill open, unsaved.
+    // Back from a confirmation keeps the bill open, unsaved, and asks again
+    // on the next Add; back from a visit of the user's own has shown it.
+    if (!splitConfirmRef.current) splitSeenRef.current = true;
     splitConfirmRef.current = null;
     setSplitRouteOpen(false);
     setSplitItemized(false);
@@ -2784,18 +2875,21 @@ export function TransactionEditorScreen({
 
       // A new bill split with an album's people: show the split for a last
       // look (or a change) before it is saved; its Done adds the bill. Not
-      // when the page was already closed with Done at this amount, and before
+      // when the split has been seen already (`splitSeenRef`), and before
       // anything reacts to the save (`onSubmitReady`), since Back keeps the
       // bill unsaved.
       if (
-        confirmSplitBeforeAdd &&
-        mode === 'create' &&
-        !splitConfirmed &&
-        splitReviewedAmountRef.current !== amount &&
-        canOpenSplitBill &&
-        splitMode &&
-        submitPayload?.type === 'expense' &&
-        splits.some((s) => !s.isSelf)
+        submitPayload &&
+        confirmsSplitBeforeAdd({
+          confirmSplitBeforeAdd,
+          mode,
+          confirmed: splitConfirmed,
+          seen: splitSeenRef.current,
+          canOpenSplitBill,
+          splitMode,
+          type: submitPayload.type,
+          rows: splits,
+        })
       ) {
         splitConfirmRef.current = { bulk: bulkOverride };
         handleOpenSplitBill();
@@ -2898,7 +2992,7 @@ export function TransactionEditorScreen({
           reportLocationSet();
           settlePagerNow();
           // Closed once the remove guard is down (`closeAfterSave`).
-          if (editorMountedRef.current) setCloseAfterSave(true);
+          if (editorMountedRef.current) requestCloseAfterSave();
         } finally {
           confirmedSubmitRef.current = false;
           if (editorMountedRef.current) setConfirmedSaving(false);
@@ -2935,7 +3029,7 @@ export function TransactionEditorScreen({
           reportLocationSet();
           if (!bulk) {
             settlePagerNow();
-            if (editorMountedRef.current) setCloseAfterSave(true);
+            if (editorMountedRef.current) requestCloseAfterSave();
             return;
           }
           // Saved: the bulk reset below clears the form, with nothing left to submit.
@@ -2977,11 +3071,16 @@ export function TransactionEditorScreen({
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
+        // The next entry starts split with the album's people again, as the
+        // first did (a shared album's bill counts toward no free limit),
+        // unless "Just for me" is on: it stays on for the next entry.
+        justForMeRowsRef.current = null;
         const albumSplitRows =
           type === 'expense' &&
-          !groupBill &&
           defaultSplitRows &&
-          (isPro ||
+          !(offerJustForMe && justForMe) &&
+          (groupBill ||
+            isPro ||
             getUnpaidSplitBillCount() + (addsUnsettledBill ? 1 : 0) <
               PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS)
             ? defaultSplitRows.map((row) => ({ ...row, id: newId() }))
@@ -2993,7 +3092,7 @@ export function TransactionEditorScreen({
         }
         if (albumSplitRows) setSplitEvenly(true);
         // The next entry's split has not been seen yet.
-        splitReviewedAmountRef.current = null;
+        splitSeenRef.current = false;
         // The reimbursement tick belongs to the entry that was just saved, not
         // to the next one, and the panel has to give the keypad back. The
         // transfer's spending tick stays: someone logging several repayments in
@@ -3044,10 +3143,18 @@ export function TransactionEditorScreen({
   handleSubmitRef.current = handleSubmit;
   useEffect(() => {
     if (!submitAfterSplitConfirm || splitRouteOpen) return;
+    const { bulk } = submitAfterSplitConfirm;
     setSubmitAfterSplitConfirm(null);
-    splitConfirmedRef.current = true;
-    void handleSubmitRef.current(submitAfterSplitConfirm.bulk);
-  }, [splitRouteOpen, submitAfterSplitConfirm]);
+    // A frame first, so the page's Add shows it is busy before the save
+    // holds the thread.
+    requestAnimationFrame(() => {
+      splitConfirmedRef.current = true;
+      void handleSubmitRef.current(bulk).finally(() => {
+        // A save that ends the form closes the page after it (`closeAfterSave`).
+        if (!closeAfterSaveRef.current) closeSplitPage();
+      });
+    });
+  }, [closeSplitPage, splitRouteOpen, submitAfterSplitConfirm]);
 
   const title =
     titleOverride ??
@@ -5439,40 +5546,85 @@ export function TransactionEditorScreen({
                 ) : null}
               </Pressable>
 
-              {sharePanel ? (
-                // Opens the split, as the account chip it stands in for did.
-                <Pressable
-                  onPress={() => handleOpenSplitBill()}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${I18n.t('transactions.editor.split.your_share_label')} ${formatAmount(
-                    sharePanel.share,
-                    settings,
-                    { currencyCode: entryCurrency },
-                  )}, ${sharePanel.payerLabel}`}
-                  className="mx-3 mb-3 flex-row items-center rounded-xl bg-secondary/60 px-3 py-2 active:opacity-70"
-                >
-                  <View className="shrink flex-row items-center gap-1.5">
-                    <UsersRound size={14} color={themeColors.textMuted} />
-                    <Text variant="caption" tone="muted" numberOfLines={1}>
-                      {I18n.t('transactions.editor.split.your_share_label')}
-                    </Text>
-                    <Text variant="bodyStrong" numberOfLines={1} className="shrink">
-                      {formatAmount(sharePanel.share, settings, { currencyCode: entryCurrency })}
-                    </Text>
-                  </View>
-                  <View className="mx-2.5 h-5 w-[1px] bg-border/40" />
-                  <View className="flex-1 flex-row items-center gap-1.5">
-                    <PersonAvatar
-                      name={sharePanel.avatarName}
-                      partyKey={sharePanel.avatarKey}
-                      size={20}
-                      imageUri={sharePanel.avatarUri}
-                    />
-                    <Text variant="caption" numberOfLines={1} className="shrink">
-                      {sharePanel.payerLabel}
-                    </Text>
-                  </View>
-                </Pressable>
+              {sharePanel || offerJustForMe ? (
+                // The split in one card under the amount: who paid and the
+                // user's share, and "Just for me", which takes the split off.
+                <View className="mx-3 mb-3 overflow-hidden rounded-xl bg-secondary/60">
+                  {sharePanel ? (
+                    // Opens the split, as the account chip it stands in for did.
+                    <Pressable
+                      onPress={() => handleOpenSplitBill()}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${I18n.t('transactions.editor.split.your_share_label')} ${formatAmount(
+                        sharePanel.share,
+                        settings,
+                        { currencyCode: entryCurrency },
+                      )}, ${sharePanel.payerLabel}`}
+                      className="flex-row items-center px-3 py-2 active:opacity-70"
+                    >
+                      <View className="shrink flex-row items-center gap-1.5">
+                        <UsersRound size={14} color={themeColors.textMuted} />
+                        <Text variant="caption" tone="muted" numberOfLines={1}>
+                          {I18n.t('transactions.editor.split.your_share_label')}
+                        </Text>
+                        <Text variant="bodyStrong" numberOfLines={1} className="shrink">
+                          {formatAmount(sharePanel.share, settings, {
+                            currencyCode: entryCurrency,
+                          })}
+                        </Text>
+                      </View>
+                      <View className="mx-2.5 h-5 w-[1px] bg-border/40" />
+                      <View className="flex-1 flex-row items-center gap-1.5">
+                        <PersonAvatar
+                          name={sharePanel.avatarName}
+                          partyKey={sharePanel.avatarKey}
+                          size={20}
+                          imageUri={sharePanel.avatarUri}
+                        />
+                        <Text variant="caption" numberOfLines={1} className="shrink">
+                          {sharePanel.payerLabel}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  ) : null}
+                  {sharePanel && offerJustForMe ? (
+                    <View className="mx-3 h-[1px] bg-border/40" />
+                  ) : null}
+                  {offerJustForMe ? (
+                    <Pressable
+                      onPress={() => handleJustForMeChange(!justForMe)}
+                      hitSlop={{ top: 4, bottom: 4 }}
+                      accessibilityRole="switch"
+                      accessibilityState={{ checked: justForMe }}
+                      accessibilityLabel={I18n.t('transactions.editor.split.just_for_me')}
+                      accessibilityHint={I18n.t('transactions.editor.split.just_for_me_hint', {
+                        album: defaultSplitAlbumName,
+                      })}
+                      className="flex-row items-center justify-between py-1 pl-3 pr-1.5 active:opacity-70"
+                    >
+                      <Text
+                        variant="caption"
+                        className="min-w-0 flex-1 font-medium"
+                        numberOfLines={1}
+                      >
+                        {I18n.t('transactions.editor.split.just_for_me')}
+                      </Text>
+                      <Switch
+                        value={justForMe}
+                        onValueChange={handleJustForMeChange}
+                        style={styles.justForMeSwitch}
+                        trackColor={{
+                          false: `${themeColors.mutedForeground}40`,
+                          true: themeColors.primary,
+                        }}
+                        ios_backgroundColor={`${themeColors.mutedForeground}40`}
+                        thumbColor="#FFFFFF"
+                        importantForAccessibility="no"
+                        accessibilityElementsHidden
+                      />
+                    </Pressable>
+                  ) : null}
+                </View>
               ) : null}
 
               <View className="h-[1px] bg-border/20" />

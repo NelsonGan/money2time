@@ -1198,6 +1198,8 @@ const da = {
         paid_floor: 'Du har allerede betalt {{amount}} tilbage',
         your_share_label: 'Din andel',
         paid_by_you: 'Betalt af dig',
+        just_for_me: 'Kun til mig',
+        just_for_me_hint: 'Deles ikke med {{album}}',
         section_subtitle_unpaid: '{{count}} skylder dig stadig',
         section_subtitle_unpaid_plural: '{{count}} skylder dig stadig',
         subtotal_label: 'Subtotal',
