@@ -149,6 +149,11 @@ export function RecordPaymentSheet({
   const typed = expression ? evaluateExpression(expression) : 0;
   const amount = Number.isFinite(typed) ? normalizeMoneyAmount(typed) : 0;
   const symbol = currencySymbolForCode(currency);
+  const canChangeCurrency = currencies.length > 1;
+  // Some group currencies share a symbol, e.g. JPY and CNY.
+  const sharedSymbol = currencies.some(
+    (code) => code !== currency && currencySymbolForCode(code) === symbol,
+  );
   const mine = from === selfId ? 'pay' : to === selfId ? 'receive' : null;
 
   // Before the first digit, check whether even one cent would use a bill.
@@ -259,27 +264,26 @@ export function RecordPaymentSheet({
         {sideButton('to')}
       </View>
 
-      {currencies.length > 1 ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={I18n.t('exchange_rates.choose_currency')}
-          accessibilityValue={{ text: currency }}
-          testID="record-payment-currency"
-          onPress={() => {
-            void triggerHaptic('selection');
-            setPicker('currency');
-          }}
-          hitSlop={6}
-          className="mt-4 flex-row items-center gap-1 self-center rounded-full bg-secondary px-3 py-1.5 active:opacity-70"
-        >
-          <Text variant="caption" className="font-semibold">
-            {currency}
-          </Text>
-          <ChevronDown size={14} color={themeColors.textMuted} />
-        </Pressable>
-      ) : null}
-
-      <View className="items-center px-6 pt-3">
+      <View className="flex-row items-center justify-center gap-2 px-6 pt-4">
+        {canChangeCurrency ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={I18n.t('exchange_rates.choose_currency')}
+            accessibilityValue={{ text: currency }}
+            testID="record-payment-currency"
+            onPress={() => {
+              void triggerHaptic('selection');
+              setPicker('currency');
+            }}
+            hitSlop={6}
+            className="min-h-11 max-w-[40%] flex-row items-center gap-0.5 active:opacity-70"
+          >
+            <Text variant="heading" className="shrink" numberOfLines={1} adjustsFontSizeToFit>
+              {sharedSymbol ? currency : symbol}
+            </Text>
+            <ChevronDown size={16} color={themeColors.textMuted} />
+          </Pressable>
+        ) : null}
         <Text
           variant="display"
           numberOfLines={1}
@@ -287,11 +291,11 @@ export function RecordPaymentSheet({
           accessibilityLabel={I18n.t('transactions.settleUp.payment_amount')}
           testID="record-payment-amount"
           className={cn(
-            'text-center',
+            'shrink text-center',
             mine === 'pay' ? 'text-destructive' : mine === 'receive' ? 'text-success' : '',
           )}
         >
-          {`${symbol}${expression || '0'}`}
+          {`${canChangeCurrency ? '' : symbol}${expression || '0'}`}
         </Text>
       </View>
 
