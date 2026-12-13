@@ -318,6 +318,49 @@ describe('recording and editing cash payments', () => {
         }
       }
   });
+
+  it('agrees with pre-#899 apps (which ignore null expenseId) on every bill-backed payment', () => {
+    const pre899Debts = (
+      expenses: AlbumExpense[],
+      rows: { expenseId: string | null; from: string; to: string; amount: number }[],
+      currency = 'MYR',
+    ) =>
+      text(
+        simplifyDebts(
+          after(
+            expenses,
+            rows.filter((row) => row.expenseId !== null),
+            currency,
+          ),
+        ),
+      );
+
+    // 1. Reverse-net edit of a legacy two-row payment stays on the hotel bill.
+    const reverseExpenses = [hotel, flight];
+    const reverseRows = recordPaymentRows(openShares(reverseExpenses, []), cash, prior);
+    expect(reverseRows.every((row) => row.expenseId !== null)).toBe(true);
+    expect(pre899Debts(reverseExpenses, reverseRows)).toEqual(
+      text(simplifyDebts(after(reverseExpenses, reverseRows))),
+    );
+
+    // 2. Routed simplified edit stays bill-backed and keeps intermediary balanced.
+    const chainExpenses = [bill('one', 'c', { a: 30 }), bill('two', 'b', { c: 30 })];
+    const chainLegs = [payment('x.0', 'one', 'a', 'c', 20), payment('x.1', 'two', 'c', 'b', 20)];
+    const chainRows = recordPaymentRows(openShares(chainExpenses, []), cash, chainLegs);
+    expect(chainRows.every((row) => row.expenseId !== null)).toBe(true);
+    expect(pre899Debts(chainExpenses, chainRows)).toEqual(
+      text(simplifyDebts(after(chainExpenses, chainRows))),
+    );
+
+    // 3. Paying on a deleted bill's old payment moves onto live matching shares when available.
+    const deletedHotel = bill('hotel', 'b', { a: 100 }, { deletedAt: at });
+    const liveDinner = bill('dinner', 'b', { a: 50 });
+    const movedRows = recordPaymentRows(openShares([deletedHotel, liveDinner], []), cash, prior);
+    expect(movedRows).toEqual([{ expenseId: 'dinner', from: 'a', to: 'b', amount: 30 }]);
+    expect(pre899Debts([deletedHotel, liveDinner], movedRows)).toEqual(
+      text(simplifyDebts(after([deletedHotel, liveDinner], movedRows))),
+    );
+  });
 });
 
 describe('simplify group debts', () => {

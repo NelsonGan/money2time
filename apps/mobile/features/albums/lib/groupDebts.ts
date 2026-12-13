@@ -537,7 +537,15 @@ export function settleDebt(
 export function recordPaymentRows(
   open: readonly OpenShare[],
   debt: GroupDebt,
-  previous: readonly Payment[] = [],
+  previous: readonly {
+    expenseId: string | null;
+    fromMember: string;
+    toMember: string;
+    amount: number;
+    currency?: string;
+    deletedAt?: string | null;
+    deleted?: boolean;
+  }[] = [],
   maxRows = Infinity,
 ): BillPayment[] {
   let left = cents(debt.amount);
@@ -554,7 +562,7 @@ export function recordPaymentRows(
   );
   const net = cents(paidFrom(pair, debt.from));
   const prior = previous
-    .filter((item) => !item.deletedAt && item.currency === debt.currency)
+    .filter((item) => !item.deletedAt && !item.deleted && item.currency === debt.currency)
     .map((item) => ({
       expenseId: item.expenseId,
       from: item.fromMember,
