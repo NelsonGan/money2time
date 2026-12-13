@@ -453,6 +453,7 @@ export function CalendarScreen({
     setActiveIndex: setActiveMonthIndex,
     handleMomentumEnd: handleHorizontalMomentumEnd,
     handleScrollEndDrag: handleHorizontalScrollEndDrag,
+    handleScroll: handleHorizontalScroll,
     handleScrollToIndexFailed: handleHorizontalScrollToIndexFailed,
     getItemLayout: getHorizontalItemLayout,
     keyExtractor: monthPagerKeyExtractor,
@@ -469,6 +470,7 @@ export function CalendarScreen({
     setActiveIndex: setActiveListMonthIndex,
     handleMomentumEnd: handleListMonthMomentumEndRaw,
     handleScrollEndDrag: handleListMonthScrollEndDrag,
+    handleScroll: handleListMonthScroll,
     handleScrollToIndexFailed: handleListMonthScrollToIndexFailed,
     getItemLayout: getListItemLayout,
     keyExtractor: listMonthPagerKeyExtractor,
@@ -1903,6 +1905,7 @@ export function CalendarScreen({
             onScrollBeginDrag={handlePagerScrollBeginDrag}
             onScrollEndDrag={handleListMonthScrollEndDrag}
             onMomentumScrollEnd={handleListMonthMomentumEnd}
+            onScroll={handleListMonthScroll}
             onScrollToIndexFailed={handleListMonthScrollToIndexFailed}
             style={styles.flexOne}
           />
@@ -1935,6 +1938,7 @@ export function CalendarScreen({
             onScrollBeginDrag={handlePagerScrollBeginDrag}
             onScrollEndDrag={handleHorizontalScrollEndDrag}
             onMomentumScrollEnd={handleMonthMomentumEnd}
+            onScroll={handleHorizontalScroll}
             onScrollToIndexFailed={handleHorizontalScrollToIndexFailed}
             initialNumToRender={1}
             maxToRenderPerBatch={1}
