@@ -2253,6 +2253,8 @@
         "someone": "名前なし",
         "untitledBill": "割り勘",
         "paidTitle": "返金済み",
+        "paybackBills": "{count} 件の割り勘",
+        "paybackGroup": "返済 {count} 件",
         "personPaid": "{name}が支払い",
         "sharedAlbum": "グループ",
         "undoTitle": "この分を未払いに戻しますか？",

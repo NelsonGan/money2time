@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
-import { withPaybackRows } from "@/lib/backup/paybacks";
+import { foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
 
 import { accountOptions, categoryOptions, Dropdown, type MenuOption } from "../dropdown";
 import { SentimentIcon } from "../edit/kit";
@@ -261,123 +261,264 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
   const setPage = (update: (current: number) => number) => setPaging({ list: txs, page: update(page) });
 
   const slice = useMemo(() => txs.slice(page * pageSize, page * pageSize + pageSize), [txs, page, pageSize]);
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
+  const toggleGroup = (key: string) =>
+    setOpenGroups((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   useEffect(() => onPage?.(slice), [onPage, slice]);
+
+  // Partition the visible page by day and fold lump-sum / per-bill paybacks
+  // within each day, matching the mobile app's activity list.
+  const days = useMemo(() => {
+    const result: { dayKey: string; entries: ReturnType<typeof foldPaybackDay<Tx>> }[] = [];
+    for (let i = 0; i < slice.length; ) {
+      const dayKey = slice[i].dayKey;
+      const start = i;
+      while (i < slice.length && slice[i].dayKey === dayKey) i += 1;
+      result.push({ dayKey, entries: foldPaybackDay(slice.slice(start, i)) });
+    }
+    return result;
+  }, [slice]);
+
   if (txs.length === 0) return <Empty title={t("empty")} mascot="searching" />;
 
-  // A day heading above the first row of each day.
-  const headers = slice.map((tx, i) => (i === 0 || slice[i - 1].dayKey !== tx.dayKey ? tx.dayKey : null));
+  const renderTxRow = (tx: Tx, options?: { nested?: boolean; titleOverride?: string | null }) => {
+    const category = tx.categoryId ? model.categories.get(tx.categoryId) : null;
+    const parent = category?.parentId ? model.categories.get(category.parentId) : null;
+    const account = tx.accountId ? model.accountById.get(tx.accountId) : tx.fromAccountId ? model.accountById.get(tx.fromAccountId) : null;
+    const to = tx.toAccountId ? model.accountById.get(tx.toAccountId) : null;
+    const isTransfer = tx.type === "transfer" || tx.type === "balance_adjustment";
+    // Money out shows −, money in +; a negative expense (a refund) or a
+    // downward adjustment flips that, and the figure itself is unsigned.
+    const out = tx.type === "expense" || (tx.type === "transfer" && tx.spending);
+    const positive = tx.amount >= 0;
+    const sign = out ? (positive ? "−" : "+") : tx.type === "income" || tx.type === "balance_adjustment" ? (positive ? "+" : "−") : "";
+    const tone = tx.type === "income" ? "text-success" : isTransfer && !tx.spending ? "text-foreground-soft" : "text-foreground";
+    // A payback into the bill's own account stays in that one account.
+    const paybackRow = tx.payback === "row";
+    // A shared album's bill the user is not on: read-only, with no money of theirs.
+    const othersBill = tx.othersBill;
+    const rowSelection = paybackRow || othersBill ? undefined : selection;
+    // Made by a recurring rule: the app's soft lavender, unless the row is ticked or a payback.
+    const recurringTint = model.highlightRecurring && tx.recurring;
+    const albumCategoryLabel = othersBill && tx.albumCategory ? sliceName({ name: "", albumCategory: tx.albumCategory, albumCategoryName: tx.albumCategoryName }) : null;
+    const title =
+      options?.titleOverride ||
+      tx.note ||
+      category?.name ||
+      albumCategoryLabel ||
+      (paybackRow ? te("split.paidTitle") : isTransfer ? t("types.transfer") : tc("uncategorized"));
+    return (
+      <div
+        className={`flex items-center gap-3 px-3 py-2.5 ${options?.nested ? "pl-8" : ""} ${
+          selection?.picked.has(tx.id)
+            ? "bg-primary-soft/50"
+            : tx.payback
+              ? options?.nested
+                ? "bg-success-soft/25"
+                : "bg-success-soft/40"
+              : recurringTint
+                ? "bg-lavender/15"
+                : ""
+        }`}
+      >
+        {selection && !rowSelection ? <span aria-hidden className="h-4 w-4 shrink-0" /> : null}
+        {rowSelection ? (
+          <input
+            type="checkbox"
+            checked={rowSelection.picked.has(tx.id)}
+            onChange={() => undefined}
+            onClick={(event) => rowSelection.toggle(tx.id, event.shiftKey)}
+            aria-label={`${te("select")}: ${title}`}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]"
+          />
+        ) : null}
+        {options?.nested ? null : isTransfer ? (
+          <ClayImg name="money-time/transfer" size={32} />
+        ) : othersBill ? (
+          <CategoryGlyph icon={tx.albumCategoryIcon ?? (tx.albumCategory ? albumCategory(tx.albumCategory).icon : null)} name={title} size={32} />
+        ) : (
+          <CategoryGlyph icon={category?.icon} name={category?.name ?? title} color={category?.color} size={32} />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-bold text-foreground">{title}</p>
+          <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-foreground-soft">
+            {/* Said once: an untitled payback row is already titled "Paid back". */}
+            {paybackRow && tx.note ? <Pill tone="good">{te("split.paidTitle")}</Pill> : null}
+            {/* A split bill a friend paid: the row is the user's own share, owed to them until it has an account. */}
+            {tx.paidBy !== undefined ? <Pill tone={account ? "neutral" : "warn"}>{te("split.personPaid", { name: tx.paidBy || te("split.someone") })}</Pill> : null}
+            {/* A shared album's bill: someone else can add, change or remove it (the app's people mark). */}
+            {tx.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
+            {category ? <span className="truncate">{parent ? `${parent.name} · ${category.name}` : category.name}</span> : null}
+            {othersBill ? <span className="truncate">{tb("paidTotal", { name: othersBill.paidBy || te("split.someone"), amount: f.foreign(othersBill.total, othersBill.currency) })}</span> : null}
+            {/* No account yet (a shared album's bill someone else said the user paid): the app's dashed box and "No account". */}
+            {!account && !isTransfer && !paybackRow && !othersBill ? (
+              <span className="inline-flex items-center gap-1 truncate">
+                <NoAccountMark size={12} />
+                {te("split.noAccount")}
+              </span>
+            ) : null}
+            {account ? (
+              <span className="inline-flex items-center gap-1 truncate">
+                <AccountLogo logoId={account.logoId} name={account.name} size={14} />
+                {account.name}
+                {to && !paybackRow ? ` → ${to.name}` : ""}
+              </span>
+            ) : null}
+            {tx.hasTime && !options?.nested ? <span>{f.time(tx.date)}</span> : null}
+            {tx.sentiment !== "neutral" ? <Pill tone={tx.sentiment === "happy" ? "good" : "bad"}>{t(`feelings.${tx.sentiment}`)}</Pill> : null}
+            {tx.currency !== model.currency && !othersBill ? <Pill>{f.foreign(tx.originalAmount, tx.currency)}</Pill> : null}
+          </p>
+        </div>
+        {othersBill ? (
+          <p className="shrink-0 text-[12px] font-semibold text-foreground-muted">{tb("notInvolvedTag")}</p>
+        ) : (
+          <div className="shrink-0 text-right">
+            <p className={`tabular text-[14px] font-extrabold ${tone}`}>
+              {sign}
+              {f.value({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}
+            </p>
+            {tx.spending || tx.earning ? (
+              <p className="tabular text-[12px] text-foreground-muted">{f.other({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}</p>
+            ) : null}
+          </div>
+        )}
+        {selection && !rowSelection ? <span aria-hidden className="h-8 w-8 shrink-0" /> : null}
+        {rowSelection ? (
+          <button
+            type="button"
+            onClick={() => rowSelection.open(tx)}
+            disabled={!rowSelection.enabled}
+            aria-label={`${te("editTitle")}: ${title}`}
+            title={te("editTitle")}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-foreground-soft hover:bg-background-subtle disabled:opacity-40"
+          >
+            <ClayImg name="ui/pencil" size={18} />
+          </button>
+        ) : null}
+      </div>
+    );
+  };
+
+  const sumGroupTotals = (groupTxs: readonly Tx[]) => {
+    const byCurrency = new Map<string, number>();
+    let baseTotal = 0;
+    for (const tx of groupTxs) {
+      byCurrency.set(tx.currency, (byCurrency.get(tx.currency) ?? 0) + tx.originalAmount);
+      baseTotal += tx.amount;
+    }
+    const native = [...byCurrency].map(([code, amount]) => f.foreign(amount, code)).join(" + ");
+    const onlyBaseCurrency = byCurrency.size === 1 && byCurrency.has(model.currency);
+    return { native, baseTotal, onlyBaseCurrency };
+  };
+
+  const flowLabelFor = (groupTxs: readonly Tx[]) => {
+    const moved = groupTxs.filter((tx) => tx.payback !== "row");
+    const sources = moved.length > 0 ? moved : groupTxs;
+    const fromIds = new Set(sources.map((tx) => tx.fromAccountId ?? ""));
+    const firstFrom = sources[0]?.fromAccountId ? model.accountById.get(sources[0].fromAccountId) : null;
+    const fromName = firstFrom?.name ?? te("split.noAccount");
+    const fromText = fromIds.size > 1 ? `${fromName} +${fromIds.size - 1}` : fromName;
+    if (moved.length === 0) return { fromAccount: firstFrom, text: fromText };
+    const toIds = new Set(moved.map((tx) => tx.toAccountId ?? ""));
+    const firstTo = moved[0]?.toAccountId ? model.accountById.get(moved[0].toAccountId) : null;
+    const toName = firstTo?.name ?? te("split.noAccount");
+    const toText = toIds.size > 1 ? `${toName} +${toIds.size - 1}` : toName;
+    return { fromAccount: firstFrom, text: `${fromText} → ${toText}` };
+  };
+
   return (
     <div>
       <ul className="divide-y divide-border/60">
-        {slice.map((tx, index) => {
-          const category = tx.categoryId ? model.categories.get(tx.categoryId) : null;
-          const parent = category?.parentId ? model.categories.get(category.parentId) : null;
-          const account = tx.accountId ? model.accountById.get(tx.accountId) : tx.fromAccountId ? model.accountById.get(tx.fromAccountId) : null;
-          const to = tx.toAccountId ? model.accountById.get(tx.toAccountId) : null;
-          const header = headers[index];
-          const isTransfer = tx.type === "transfer" || tx.type === "balance_adjustment";
-          // Money out shows −, money in +; a negative expense (a refund) or a
-          // downward adjustment flips that, and the figure itself is unsigned.
-          const out = tx.type === "expense" || (tx.type === "transfer" && tx.spending);
-          const positive = tx.amount >= 0;
-          const sign = out ? (positive ? "−" : "+") : tx.type === "income" || tx.type === "balance_adjustment" ? (positive ? "+" : "−") : "";
-          const tone = tx.type === "income" ? "text-success" : isTransfer && !tx.spending ? "text-foreground-soft" : "text-foreground";
-          // A payback into the bill's own account stays in that one account.
-          const paybackRow = tx.payback === "row";
-          // A shared album's bill the user is not on: read-only, with no money of theirs.
-          const othersBill = tx.othersBill;
-          const rowSelection = paybackRow || othersBill ? undefined : selection;
-          // Made by a recurring rule: the app's soft lavender, unless the row is ticked or a payback.
-          const recurringTint = model.highlightRecurring && tx.recurring;
-          const albumCategoryLabel = othersBill && tx.albumCategory ? sliceName({ name: "", albumCategory: tx.albumCategory, albumCategoryName: tx.albumCategoryName }) : null;
-          const title =
-            tx.note || category?.name || albumCategoryLabel || (paybackRow ? te("split.paidTitle") : isTransfer ? t("types.transfer") : tc("uncategorized"));
-          return (
-            <li key={tx.id}>
-              {header ? (
-                <p className="bg-background-subtle/70 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-foreground-muted">{f.day(header, "long")}</p>
-              ) : null}
-              <div
-                className={`flex items-center gap-3 px-3 py-2.5 ${selection?.picked.has(tx.id) ? "bg-primary-soft/50" : tx.payback ? "bg-success-soft/40" : recurringTint ? "bg-lavender/15" : ""}`}
-              >
-                {selection && !rowSelection ? <span aria-hidden className="h-4 w-4 shrink-0" /> : null}
-                {rowSelection ? (
-                  <input
-                    type="checkbox"
-                    checked={rowSelection.picked.has(tx.id)}
-                    onChange={() => undefined}
-                    onClick={(event) => rowSelection.toggle(tx.id, event.shiftKey)}
-                    aria-label={`${te("select")}: ${title}`}
-                    className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]"
-                  />
+        {days.map(({ dayKey, entries }) =>
+          entries.map((entry, entryIndex) => {
+            const header = entryIndex === 0 ? dayKey : null;
+            if (entry.kind === "row") {
+              return (
+                <li key={entry.tx.id}>
+                  {header ? (
+                    <p className="bg-background-subtle/70 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-foreground-muted">{f.day(header, "long")}</p>
+                  ) : null}
+                  {renderTxRow(entry.tx)}
+                </li>
+              );
+            }
+            const groupId = entry.kind === "settlement" ? `settlement:${dayKey}:${entry.groupKey}` : `paybacks:${dayKey}:${entry.billId}`;
+            const hasPicked = Boolean(selection && entry.txs.some((tx) => selection.picked.has(tx.id)));
+            const expanded = openGroups.has(groupId) || hasPicked;
+            const title =
+              entry.kind === "settlement"
+                ? entry.personName || te("split.someone")
+                : entry.billTitle || te("split.untitledBill");
+            const subtitle =
+              entry.kind === "settlement"
+                ? entry.albumName
+                  ? `${entry.albumName} · ${te("split.paybackBills", { count: entry.billCount })}`
+                  : `${te("split.paidTitle")} · ${te("split.paybackBills", { count: entry.billCount })}`
+                : [te("split.paybackGroup", { count: entry.txs.length }), entry.personNames.join(", ")].filter(Boolean).join(" · ");
+            const { native, baseTotal, onlyBaseCurrency } = sumGroupTotals(entry.txs);
+            const flow = flowLabelFor(entry.txs);
+            const badgeCount = entry.kind === "settlement" ? entry.billCount : entry.txs.length;
+            const initial = (title.trim()[0] ?? "?").toLocaleUpperCase();
+            return (
+              <li key={groupId}>
+                {header ? (
+                  <p className="bg-background-subtle/70 px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.06em] text-foreground-muted">{f.day(header, "long")}</p>
                 ) : null}
-                {isTransfer ? (
-                  <ClayImg name="money-time/transfer" size={32} />
-                ) : othersBill ? (
-                  <CategoryGlyph icon={tx.albumCategoryIcon ?? (tx.albumCategory ? albumCategory(tx.albumCategory).icon : null)} name={title} size={32} />
-                ) : (
-                  <CategoryGlyph icon={category?.icon} name={category?.name ?? title} color={category?.color} size={32} />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-bold text-foreground">{title}</p>
-                  <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-foreground-soft">
-                    {/* Said once: an untitled payback row is already titled "Paid back". */}
-                    {paybackRow && tx.note ? <Pill tone="good">{te("split.paidTitle")}</Pill> : null}
-                    {/* A split bill a friend paid: the row is the user's own share, owed to them until it has an account. */}
-                    {tx.paidBy !== undefined ? <Pill tone={account ? "neutral" : "warn"}>{te("split.personPaid", { name: tx.paidBy || te("split.someone") })}</Pill> : null}
-                    {/* A shared album's bill: someone else can add, change or remove it (the app's people mark). */}
-                    {tx.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
-                    {category ? <span className="truncate">{parent ? `${parent.name} · ${category.name}` : category.name}</span> : null}
-                    {othersBill ? <span className="truncate">{tb("paidTotal", { name: othersBill.paidBy || te("split.someone"), amount: f.foreign(othersBill.total, othersBill.currency) })}</span> : null}
-                    {/* No account yet (a shared album's bill someone else said the user paid): the app's dashed box and "No account". */}
-                    {!account && !isTransfer && !paybackRow && !othersBill ? (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <NoAccountMark size={12} />
-                        {te("split.noAccount")}
-                      </span>
-                    ) : null}
-                    {account ? (
-                      <span className="inline-flex items-center gap-1 truncate">
-                        <AccountLogo logoId={account.logoId} name={account.name} size={14} />
-                        {account.name}
-                        {to && !paybackRow ? ` → ${to.name}` : ""}
-                      </span>
-                    ) : null}
-                    {tx.hasTime ? <span>{f.time(tx.date)}</span> : null}
-                    {tx.sentiment !== "neutral" ? <Pill tone={tx.sentiment === "happy" ? "good" : "bad"}>{t(`feelings.${tx.sentiment}`)}</Pill> : null}
-                    {tx.currency !== model.currency && !othersBill ? <Pill>{f.foreign(tx.originalAmount, tx.currency)}</Pill> : null}
-                  </p>
-                </div>
-                {othersBill ? (
-                  <p className="shrink-0 text-[12px] font-semibold text-foreground-muted">{tb("notInvolvedTag")}</p>
-                ) : (
-                  <div className="shrink-0 text-right">
-                    <p className={`tabular text-[14px] font-extrabold ${tone}`}>
-                      {sign}
-                      {f.value({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(groupId)}
+                  aria-expanded={expanded}
+                  className="flex w-full items-center gap-3 bg-success-soft/40 px-3 py-2.5 text-left transition-colors hover:bg-success-soft/60"
+                >
+                  {selection ? <span aria-hidden className="h-4 w-4 shrink-0" /> : null}
+                  <span className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-[13px] font-extrabold text-success">
+                    {entry.kind === "settlement" ? initial : <ClayImg name="money-time/transfer" size={24} />}
+                    <span className="absolute -bottom-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold leading-none text-white">
+                      {badgeCount}
+                    </span>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1.5 truncate text-[14px] font-bold text-foreground">
+                      <span className="truncate">{title}</span>
+                      {entry.kind === "settlement" && entry.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
                     </p>
-                    {tx.spending || tx.earning ? (
-                      <p className="tabular text-[12px] text-foreground-muted">{f.other({ money: Math.abs(tx.amount), hours: Math.abs(tx.hours) })}</p>
-                    ) : null}
+                    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-foreground-soft">
+                      <span className="truncate">{subtitle}</span>
+                      <span className="inline-flex items-center gap-1 truncate">
+                        {flow.fromAccount ? <AccountLogo logoId={flow.fromAccount.logoId} name={flow.fromAccount.name} size={14} /> : null}
+                        {flow.text}
+                      </span>
+                    </p>
                   </div>
-                )}
-                {selection && !rowSelection ? <span aria-hidden className="h-8 w-8 shrink-0" /> : null}
-                {rowSelection ? (
-                  <button
-                    type="button"
-                    onClick={() => rowSelection.open(tx)}
-                    disabled={!rowSelection.enabled}
-                    aria-label={`${te("editTitle")}: ${title}`}
-                    title={te("editTitle")}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-foreground-soft hover:bg-background-subtle disabled:opacity-40"
-                  >
-                    <ClayImg name="ui/pencil" size={18} />
-                  </button>
+                  <div className="shrink-0 text-right">
+                    <p className="tabular text-[14px] font-extrabold text-foreground">{onlyBaseCurrency ? f.value({ money: Math.abs(baseTotal), hours: 0 }) : native}</p>
+                    {!onlyBaseCurrency ? <p className="tabular text-[12px] text-foreground-muted">→ {f.value({ money: Math.abs(baseTotal), hours: 0 })}</p> : null}
+                  </div>
+                  <span aria-hidden className="shrink-0 text-[12px] font-bold text-foreground-muted">
+                    {expanded ? "▴" : "▾"}
+                  </span>
+                </button>
+                {expanded ? (
+                  <div className="divide-y divide-success/10 border-l-2 border-success/30 bg-success-soft/20">
+                    {entry.txs.map((tx) => (
+                      <div key={tx.id}>
+                        {renderTxRow(tx, {
+                          nested: true,
+                          titleOverride: entry.kind === "settlement" ? (tx.paybackMeta?.billTitle ?? null) : null,
+                        })}
+                      </div>
+                    ))}
+                  </div>
                 ) : null}
-              </div>
-            </li>
-          );
-        })}
+              </li>
+            );
+          }),
+        )}
       </ul>
       {pages > 1 ? (
         <div className="mt-4 flex items-center justify-between gap-3 text-[13px] font-semibold text-foreground-soft">

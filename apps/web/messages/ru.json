@@ -2253,6 +2253,8 @@
         "someone": "Кто-то",
         "untitledBill": "Общий счёт",
         "paidTitle": "Возвращено",
+        "paybackBills": "Счетов: {count}",
+        "paybackGroup": "Возвратов: {count}",
         "personPaid": "Платил(а): {name}",
         "sharedAlbum": "Группа",
         "undoTitle": "Отметить эту долю как неоплаченную?",

@@ -929,6 +929,8 @@ const tr = {
       paid_on: '{{date}} tarihinde ödendi',
       paid_in_payments: '{{count}} ödeme · son {{date}}',
       payback_group: '{{count}} geri ödeme',
+      payback_bills: '{{count}} hesap',
+      open_group: '{{name}} grubunu aç',
       remove_rest_message: 'Kalan {{owed}} borç silinir. Geri ödenmiş kısım kayıtlı kalır.',
       share_of_total: '/ {{total}}',
       share_paid: '{{paid}} geri ödendi',

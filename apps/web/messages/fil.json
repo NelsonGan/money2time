@@ -2253,6 +2253,8 @@
         "someone": "Isang tao",
         "untitledBill": "Hinating bill",
         "paidTitle": "Nabayaran na",
+        "paybackBills": "{count} bill",
+        "paybackGroup": "{count} bayad pabalik",
         "personPaid": "Nagbayad si {name}",
         "sharedAlbum": "Grupo",
         "undoTitle": "Markahang hindi pa bayad ang bahaging ito?",

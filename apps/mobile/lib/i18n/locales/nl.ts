@@ -932,6 +932,8 @@ const nl = {
       paid_on: 'Betaald op {{date}}',
       paid_in_payments: '{{count}} betalingen · laatst {{date}}',
       payback_group: '{{count}} terugbetalingen',
+      payback_bills: '{{count}} rekeningen',
+      open_group: '{{name}} openen',
       remove_rest_message:
         'Hiermee vervalt de {{owed}} die nog open staat. Wat al is terugbetaald, blijft vastgelegd.',
       share_of_total: 'van {{total}}',

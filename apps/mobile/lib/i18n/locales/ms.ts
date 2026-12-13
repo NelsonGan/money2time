@@ -931,6 +931,8 @@ const ms = {
       paid_on: 'Dibayar {{date}}',
       paid_in_payments: '{{count}} bayaran · terakhir {{date}}',
       payback_group: '{{count}} bayaran balik',
+      payback_bills: '{{count}} bil',
+      open_group: 'Buka {{name}}',
       remove_rest_message:
         'Ini mengosongkan {{owed}} yang masih terhutang. Yang sudah dibayar balik kekal direkodkan.',
       share_of_total: 'daripada {{total}}',

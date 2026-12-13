@@ -2253,6 +2253,8 @@
         "someone": "Quelqu'un",
         "untitledBill": "Facture partagée",
         "paidTitle": "Remboursé",
+        "paybackBills": "{count} factures",
+        "paybackGroup": "{count} remboursements",
         "personPaid": "{name} a payé",
         "sharedAlbum": "Groupe",
         "undoTitle": "Marquer cette part comme impayée ?",

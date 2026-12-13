@@ -929,6 +929,8 @@ const sv = {
       paid_on: 'Betalt {{date}}',
       paid_in_payments: '{{count}} betalningar · senast {{date}}',
       payback_group: '{{count}} återbetalningar',
+      payback_bills: '{{count}} räkningar',
+      open_group: 'Öppna {{name}}',
       remove_rest_message:
         'Det tar bort de {{owed}} som de fortfarande är skyldiga. Det som redan betalats tillbaka finns kvar.',
       share_of_total: 'av {{total}}',

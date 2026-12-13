@@ -898,6 +898,8 @@ const zhHant = {
       paid_on: '{{date}} 已還',
       paid_in_payments: '{{count}} 次 · 最近 {{date}}',
       payback_group: '{{count}} 筆還款',
+      payback_bills: '{{count}} 筆帳單',
+      open_group: '開啟 {{name}}',
       remove_rest_message: '這會清除尚欠的 {{owed}}，已還的部分仍會保留紀錄。',
       share_of_total: '共 {{total}}',
       share_paid: '已還 {{paid}}',

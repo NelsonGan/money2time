@@ -2253,6 +2253,8 @@
         "someone": "某人",
         "untitledBill": "分摊账单",
         "paidTitle": "已还款",
+        "paybackBills": "{count} 笔账单",
+        "paybackGroup": "{count} 笔还款",
         "personPaid": "{name} 付款",
         "sharedAlbum": "群组",
         "undoTitle": "将这份标记为未还吗？",

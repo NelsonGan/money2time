@@ -39,32 +39,82 @@ const PAID = '2026-11-07T10:00:00.000Z';
 const RATES: RateTable = { base: 'MYR', rates: { MYR: 1, EUR: 0.2 }, asOfDate: '2026-11-01' };
 
 describe('indexPaybacks', () => {
-  it('maps each payback to its bill and who paid, by transfer or payback row', () => {
-    const index = indexPaybacks([
-      {
-        id: 'bill',
-        note: ' Flight to Tokyo ',
-        categoryName: 'Transport',
-        splits: [
-          split({ id: 'a', paidAt: PAID, paidTransactionId: 'tr-a' }),
-          split({ id: 'b', personName: 'Ben', paidAt: PAID, paidTransactionId: 'tr-b' }),
-          // Same-account payback: no transfer, so its payback row.
-          split({ id: 'c', personName: 'Chloe', paidAt: PAID }),
-          // Unpaid.
-          split({ id: 'd', personName: 'Daniel' }),
-        ],
-      } as unknown as TransactionWithRelations,
-      {
-        id: 'lunch',
-        note: null,
-        categoryName: 'Food',
-        splits: [],
-      } as unknown as TransactionWithRelations,
-    ]);
+  it('maps each payback to its bill, person, group and settlement batch', () => {
+    const index = indexPaybacks(
+      [
+        {
+          id: 'bill',
+          note: ' Flight to Tokyo ',
+          categoryName: 'Transport',
+          albumGroupId: 'trip-1',
+          splits: [
+            split({
+              id: 'a',
+              paidAt: PAID,
+              paidTransactionId: 'tr-a',
+              albumMemberId: 'm-aisha',
+              settlementId: 'batch-1.0',
+            }),
+            split({
+              id: 'b',
+              personName: 'Ben',
+              paidAt: PAID,
+              paidTransactionId: 'tr-b',
+              settlementId: 'rec-2.1',
+            }),
+            // Same-account payback: no transfer, so its payback row.
+            split({ id: 'c', personName: 'Chloe', paidAt: PAID }),
+            // Unpaid.
+            split({ id: 'd', personName: 'Daniel' }),
+          ],
+        } as unknown as TransactionWithRelations,
+        {
+          id: 'lunch',
+          note: null,
+          categoryName: 'Food',
+          albumGroupId: null,
+          splits: [],
+        } as unknown as TransactionWithRelations,
+      ],
+      (groupId) => (groupId === 'trip-1' ? 'Vietnam Trip' : null),
+    );
     expect([...index]).toEqual([
-      ['tr-a', { billId: 'bill', billTitle: 'Flight to Tokyo', personName: 'Aisha' }],
-      ['tr-b', { billId: 'bill', billTitle: 'Flight to Tokyo', personName: 'Ben' }],
-      [paybackRowId('c'), { billId: 'bill', billTitle: 'Flight to Tokyo', personName: 'Chloe' }],
+      [
+        'tr-a',
+        {
+          billId: 'bill',
+          billTitle: 'Flight to Tokyo',
+          personName: 'Aisha',
+          personKey: 'album-member:m-aisha',
+          albumGroupId: 'trip-1',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'batch-1',
+        },
+      ],
+      [
+        'tr-b',
+        {
+          billId: 'bill',
+          billTitle: 'Flight to Tokyo',
+          personName: 'Ben',
+          personKey: 'ben',
+          albumGroupId: 'trip-1',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'rec-2',
+        },
+      ],
+      [
+        paybackRowId('c'),
+        {
+          billId: 'bill',
+          billTitle: 'Flight to Tokyo',
+          personName: 'Chloe',
+          personKey: 'chloe',
+          albumGroupId: 'trip-1',
+          albumName: 'Vietnam Trip',
+          settlementBatch: null,
+        },
+      ],
     ]);
   });
 
@@ -81,38 +131,233 @@ describe('indexPaybacks', () => {
   });
 });
 
+function linkOf(overrides: Partial<PaybackLink> = {}): PaybackLink {
+  return {
+    billId: 'b',
+    billTitle: 'T',
+    personName: 'Aisha',
+    personKey: 'aisha',
+    albumGroupId: null,
+    albumName: null,
+    settlementBatch: null,
+    ...overrides,
+  };
+}
+
 describe('samePaybackIndex', () => {
-  it('compares by content', () => {
-    const link: PaybackLink = { billId: 'b', billTitle: 'T', personName: 'A' };
+  it('compares by content including group and batch metadata', () => {
+    const link = linkOf();
     expect(samePaybackIndex(new Map([['x', link]]), new Map([['x', { ...link }]]))).toBe(true);
     expect(
       samePaybackIndex(new Map([['x', link]]), new Map([['x', { ...link, personName: 'B' }]])),
+    ).toBe(false);
+    expect(
+      samePaybackIndex(
+        new Map([['x', link]]),
+        new Map([['x', { ...link, albumName: 'Vietnam Trip' }]]),
+      ),
+    ).toBe(false);
+    expect(
+      samePaybackIndex(
+        new Map([['x', link]]),
+        new Map([['x', { ...link, settlementBatch: 'b1' }]]),
+      ),
     ).toBe(false);
     expect(samePaybackIndex(new Map([['x', link]]), new Map())).toBe(false);
   });
 });
 
 describe('foldPaybackRows', () => {
-  const index = new Map<string, PaybackLink>([
-    ['p1', { billId: 'flight', billTitle: 'Flight', personName: 'Aisha' }],
-    ['p2', { billId: 'flight', billTitle: 'Flight', personName: 'Ben' }],
-    ['p3', { billId: 'flight', billTitle: 'Flight', personName: 'Aisha' }],
-    ['q1', { billId: 'dinner', billTitle: 'Dinner', personName: 'Chloe' }],
-  ]);
   const rows = (...ids: string[]) => ids.map((id) => ({ id }));
 
-  it("folds a bill's paybacks into one entry where the first one was", () => {
+  it("folds a single bill's paybacks into one paybacks entry where the first one was", () => {
+    const index = new Map<string, PaybackLink>([
+      [
+        'p1',
+        linkOf({ billId: 'flight', billTitle: 'Flight', personName: 'Aisha', personKey: 'aisha' }),
+      ],
+      [
+        'p2',
+        linkOf({ billId: 'flight', billTitle: 'Flight', personName: 'Ben', personKey: 'ben' }),
+      ],
+      [
+        'p3',
+        linkOf({ billId: 'flight', billTitle: 'Flight', personName: 'Aisha', personKey: 'aisha' }),
+      ],
+      [
+        'q1',
+        linkOf({ billId: 'dinner', billTitle: 'Dinner', personName: 'Chloe', personKey: 'chloe' }),
+      ],
+    ]);
     const entries = foldPaybackRows(rows('coffee', 'p1', 'q1', 'p2', 'lunch', 'p3'), index);
     expect(
       entries.map((entry) =>
         entry.kind === 'row'
           ? entry.transaction.id
-          : [entry.billId, entry.transactions.map((tx) => tx.id), entry.personNames],
+          : entry.kind === 'paybacks'
+            ? [entry.billId, entry.transactions.map((tx) => tx.id), entry.personNames]
+            : ['settlement', entry.personName],
       ),
     ).toEqual(['coffee', ['flight', ['p1', 'p2', 'p3'], ['Aisha', 'Ben']], 'q1', 'lunch']);
   });
 
+  it('folds group lump-sum settlements per person/batch instead of splitting by bill', () => {
+    const index = new Map<string, PaybackLink>([
+      [
+        'c1',
+        linkOf({
+          billId: 'food',
+          billTitle: 'Food',
+          personName: 'chun fei bi',
+          personKey: 'album-member:c',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'batch-c',
+        }),
+      ],
+      [
+        'c2',
+        linkOf({
+          billId: 'wing',
+          billTitle: 'Chicken Wing',
+          personName: 'chun fei bi',
+          personKey: 'album-member:c',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'batch-c',
+        }),
+      ],
+      [
+        'm1',
+        linkOf({
+          billId: 'wing',
+          billTitle: 'Chicken Wing',
+          personName: 'Ming Hui',
+          personKey: 'album-member:m',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'batch-m',
+        }),
+      ],
+      [
+        'm2',
+        linkOf({
+          billId: 'taran',
+          billTitle: 'Taran',
+          personName: 'Ming Hui',
+          personKey: 'album-member:m',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'batch-m',
+        }),
+      ],
+    ]);
+    const entries = foldPaybackRows(rows('coffee', 'c1', 'c2', 'm1', 'm2'), index);
+    expect(entries).toEqual([
+      { kind: 'row', transaction: { id: 'coffee' } },
+      {
+        kind: 'settlement',
+        groupKey: 'batch:batch-c\u0000album-member:c',
+        personName: 'chun fei bi',
+        personKey: 'album-member:c',
+        albumGroupId: 'vn',
+        albumName: 'Vietnam Trip',
+        billCount: 2,
+        transactions: [{ id: 'c1' }, { id: 'c2' }],
+      },
+      {
+        kind: 'settlement',
+        groupKey: 'batch:batch-m\u0000album-member:m',
+        personName: 'Ming Hui',
+        personKey: 'album-member:m',
+        albumGroupId: 'vn',
+        albumName: 'Vietnam Trip',
+        billCount: 2,
+        transactions: [{ id: 'm1' }, { id: 'm2' }],
+      },
+    ]);
+  });
+
+  it('keeps distinct multi-bill settlement batches from the same person separate', () => {
+    const index = new Map<string, PaybackLink>([
+      [
+        'v1',
+        linkOf({
+          billId: 'b1',
+          personName: 'Aisha',
+          personKey: 'album-member:a',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'vnd',
+        }),
+      ],
+      [
+        'v2',
+        linkOf({
+          billId: 'b2',
+          personName: 'Aisha',
+          personKey: 'album-member:a',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'vnd',
+        }),
+      ],
+      [
+        'r1',
+        linkOf({
+          billId: 'b3',
+          personName: 'Aisha',
+          personKey: 'album-member:a',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'myr',
+        }),
+      ],
+      [
+        'r2',
+        linkOf({
+          billId: 'b4',
+          personName: 'Aisha',
+          personKey: 'album-member:a',
+          albumGroupId: 'vn',
+          albumName: 'Vietnam Trip',
+          settlementBatch: 'myr',
+        }),
+      ],
+    ]);
+    const entries = foldPaybackRows(rows('v1', 'v2', 'r1', 'r2'), index);
+    expect(
+      entries.map((entry) =>
+        entry.kind === 'settlement' ? entry.transactions.map((t) => t.id) : null,
+      ),
+    ).toEqual([
+      ['v1', 'v2'],
+      ['r1', 'r2'],
+    ]);
+  });
+
+  it('folds unbatched multi-bill paybacks from the same person into one settlement', () => {
+    const index = new Map<string, PaybackLink>([
+      ['a1', linkOf({ billId: 'lunch', personName: 'Aisha', personKey: 'aisha' })],
+      ['a2', linkOf({ billId: 'grab', personName: 'Aisha', personKey: 'aisha' })],
+      ['u1', linkOf({ billId: 'b1', personName: null, personKey: null })],
+      ['u2', linkOf({ billId: 'b2', personName: null, personKey: null })],
+    ]);
+    const entries = foldPaybackRows(rows('a1', 'u1', 'a2', 'u2'), index);
+    expect(entries.map((entry) => entry.kind)).toEqual(['settlement', 'row', 'row']);
+    if (entries[0]?.kind === 'settlement') {
+      expect(entries[0].billCount).toBe(2);
+      expect(entries[0].transactions.map((t) => t.id)).toEqual(['a1', 'a2']);
+    }
+  });
+
   it('leaves a lone payback and other rows as they are', () => {
+    const index = new Map<string, PaybackLink>([
+      [
+        'q1',
+        linkOf({ billId: 'dinner', billTitle: 'Dinner', personName: 'Chloe', personKey: 'chloe' }),
+      ],
+    ]);
     expect(foldPaybackRows(rows('q1', 'coffee'), index).map((entry) => entry.kind)).toEqual([
       'row',
       'row',

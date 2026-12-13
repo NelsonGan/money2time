@@ -936,6 +936,8 @@ const de = {
       paid_on: 'Bezahlt am {{date}}',
       paid_in_payments: '{{count}} Zahlungen · zuletzt {{date}}',
       payback_group: '{{count}} Rückzahlungen',
+      payback_bills: '{{count}} Rechnungen',
+      open_group: '{{name}} öffnen',
       remove_rest_message:
         'Damit entfallen die noch offenen {{owed}}. Was bereits zurückgezahlt wurde, bleibt erfasst.',
       share_of_total: 'von {{total}}',

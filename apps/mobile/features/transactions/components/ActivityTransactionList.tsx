@@ -24,6 +24,7 @@ import { LIST_BOTTOM_PADDING } from '~/constants/designSystem';
 import { useApp, usePaybackIndex, useTransferFeeIndex } from '~/context/AppContext';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import { PaybackGroupRow } from '~/features/transactions/components/PaybackGroupRow';
+import { PaybackSettlementRow } from '~/features/transactions/components/PaybackSettlementRow';
 import { TransactionItem } from '~/features/transactions/components/TransactionItem';
 import {
   GHOST_SHADOW_OPACITY,
@@ -998,6 +999,34 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
                   String(disableItemAnimations ? entryIndex : entry.transaction.id),
                 );
               }
+              if (entry.kind === 'settlement') {
+                return (
+                  <PaybackSettlementRow
+                    key={`settlement:${item.dayKey}:${entry.groupKey}`}
+                    personName={entry.personName}
+                    personKey={entry.personKey}
+                    albumGroupId={entry.albumGroupId}
+                    albumName={entry.albumName}
+                    billCount={entry.billCount}
+                    transactions={entry.transactions}
+                    paybackIndex={paybackIndex}
+                    forceOpen={
+                      highlightedId != null &&
+                      entry.transactions.some((tx) => tx.id === highlightedId)
+                    }
+                    onPressTransaction={handleTransactionPress}
+                    onLongPressTransaction={onTransactionLongPress}
+                    onLongPress={selectablePaybackGroupLongPress(entry.transactions)}
+                    onOpenAlbum={
+                      entry.albumGroupId && navigation
+                        ? () => navigation.navigate('AlbumDetail', { albumId: entry.albumGroupId! })
+                        : undefined
+                    }
+                    compact={compactItems}
+                    settings={displaySettings}
+                  />
+                );
+              }
               return (
                 <PaybackGroupRow
                   key={`paybacks:${item.dayKey}:${entry.billId}`}
@@ -1053,6 +1082,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
       highlightedId,
       isTimeMode,
       measureDayCell,
+      navigation,
       onTransactionLongPress,
       handleTransactionPress,
       isRecurringRow,

@@ -908,6 +908,8 @@ const en = {
       paid_on: 'Paid {{date}}',
       paid_in_payments: '{{count}} payments · last {{date}}',
       payback_group: '{{count}} paybacks',
+      payback_bills: '{{count}} bills',
+      open_group: 'Open {{name}}',
       remove_rest_message:
         'This clears the {{owed}} they still owe. What they already paid back stays recorded.',
       share_of_total: 'of {{total}}',

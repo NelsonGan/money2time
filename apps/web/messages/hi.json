@@ -2253,6 +2253,8 @@
         "someone": "कोई",
         "untitledBill": "बांटा गया बिल",
         "paidTitle": "वापस मिल गया",
+        "paybackBills": "{count} बिल",
+        "paybackGroup": "{count} वापसी भुगतान",
         "personPaid": "{name} ने भुगतान किया",
         "sharedAlbum": "समूह",
         "undoTitle": "इस हिस्से को बिना चुकाया मार्क करें?",
