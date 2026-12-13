@@ -32,8 +32,13 @@ export interface SplitBillSession {
   onMarkPaid?: (splitId: string) => void;
   onMarkUnpaid?: (splitId: string) => void;
   newlyPaidIds: Set<string>;
-  /** Commit staged edits (editor keeps them). */
-  onDone: () => void;
+  /**
+   * Commit staged edits (editor keeps them). A promise: Done also adds the
+   * bill. The page stays up while the editor saves (and closes itself
+   * underneath, when the save ends the form), and closes once it settles, so
+   * the form is never seen again on the way out.
+   */
+  onDone: () => void | Promise<void>;
   /** The Done button's word when committing also saves the bill ("Add"). */
   doneLabel?: string;
   /**

@@ -1195,6 +1195,8 @@ const hi = {
         paid_floor: 'आप पहले ही {{amount}} चुका चुके हैं',
         your_share_label: 'आपका हिस्सा',
         paid_by_you: 'आपने भुगतान किया',
+        just_for_me: 'सिर्फ़ मेरे लिए',
+        just_for_me_hint: '{{album}} के साथ नहीं बाँटा गया',
         section_subtitle_unpaid: '{{count}} पर अभी भी आपका बकाया है',
         section_subtitle_unpaid_plural: '{{count}} पर अभी भी आपका बकाया है',
         subtotal_label: 'उप-योग',

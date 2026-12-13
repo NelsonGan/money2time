@@ -1177,6 +1177,8 @@ const en = {
         paid_floor: 'You already paid back {{amount}}',
         your_share_label: 'Your share',
         paid_by_you: 'Paid by you',
+        just_for_me: 'Just for me',
+        just_for_me_hint: 'Not split with {{album}}',
         section_subtitle_unpaid: '{{count}} still owes you',
         section_subtitle_unpaid_plural: '{{count}} still owe you',
         subtotal_label: 'Subtotal',

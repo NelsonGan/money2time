@@ -1194,6 +1194,8 @@ const ja = {
         paid_floor: 'すでに{{amount}}を返済済みです',
         your_share_label: '自分の負担',
         paid_by_you: '自分が支払い',
+        just_for_me: '自分だけ',
+        just_for_me_hint: '{{album}} と割り勘しない',
         section_subtitle_unpaid: '{{count}} 人がまだ支払っていません',
         section_subtitle_unpaid_plural: '{{count}} 人がまだ支払っていません',
         subtotal_label: '小計',

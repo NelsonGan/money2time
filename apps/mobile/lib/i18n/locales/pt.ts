@@ -1202,6 +1202,8 @@ const pt = {
         paid_floor: 'Você já devolveu {{amount}}',
         your_share_label: 'Sua parte',
         paid_by_you: 'Pago por você',
+        just_for_me: 'Só para mim',
+        just_for_me_hint: 'Sem dividir com {{album}}',
         section_subtitle_unpaid: '{{count}} ainda te deve',
         section_subtitle_unpaid_plural: '{{count}} ainda te devem',
         subtotal_label: 'Subtotal',

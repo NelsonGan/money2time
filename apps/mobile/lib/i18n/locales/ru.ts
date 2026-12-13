@@ -1199,6 +1199,8 @@ const ru = {
         paid_floor: 'Вы уже вернули {{amount}}',
         your_share_label: 'Ваша доля',
         paid_by_you: 'Платили вы',
+        just_for_me: 'Только для меня',
+        just_for_me_hint: 'Не делится с {{album}}',
         section_subtitle_unpaid: '{{count}} ещё должен вам',
         section_subtitle_unpaid_plural: '{{count}} ещё должны вам',
         subtotal_label: 'Промежуточный итог',

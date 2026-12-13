@@ -1211,6 +1211,8 @@ const de = {
         paid_floor: 'Du hast bereits {{amount}} zurückgezahlt',
         your_share_label: 'Dein Anteil',
         paid_by_you: 'Von dir bezahlt',
+        just_for_me: 'Nur für mich',
+        just_for_me_hint: 'Nicht mit {{album}} geteilt',
         section_subtitle_unpaid: '{{count}} schuldet dir noch',
         section_subtitle_unpaid_plural: '{{count}} schulden dir noch',
         subtotal_label: 'Zwischensumme',

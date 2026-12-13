@@ -1202,6 +1202,8 @@ const fr = {
         paid_floor: 'Vous avez déjà remboursé {{amount}}',
         your_share_label: 'Votre part',
         paid_by_you: 'Payé par vous',
+        just_for_me: 'Juste pour moi',
+        just_for_me_hint: 'Non partagé avec {{album}}',
         section_subtitle_unpaid: '{{count}} vous doit encore',
         section_subtitle_unpaid_plural: '{{count}} vous doivent encore',
         subtotal_label: 'Sous-total',

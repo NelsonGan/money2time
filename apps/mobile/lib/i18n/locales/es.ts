@@ -1203,6 +1203,8 @@ const es = {
         paid_floor: 'Ya devolviste {{amount}}',
         your_share_label: 'Tu parte',
         paid_by_you: 'Pagado por ti',
+        just_for_me: 'Solo para mí',
+        just_for_me_hint: 'Sin dividir con {{album}}',
         section_subtitle_unpaid: '{{count}} aún te debe',
         section_subtitle_unpaid_plural: '{{count}} aún te deben',
         subtotal_label: 'Subtotal',

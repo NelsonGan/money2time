@@ -1,5 +1,8 @@
 import type { SplitRowLike } from '~/features/transactions/lib/splitMath';
-import { resolveSplitSaveRoute } from '~/features/transactions/lib/splitSaveRoute';
+import {
+  confirmsSplitBeforeAdd,
+  resolveSplitSaveRoute,
+} from '~/features/transactions/lib/splitSaveRoute';
 
 const me: SplitRowLike = { amount: '49.87', isSelf: true };
 const friend: SplitRowLike = { amount: '39.44', isSelf: false };
@@ -49,5 +52,43 @@ describe('resolveSplitSaveRoute', () => {
     expect(resolveSplitSaveRoute({ ...base, isRecurring: true, hadPersistedSplits: true })).toBe(
       'plain',
     );
+  });
+});
+
+describe('confirmsSplitBeforeAdd', () => {
+  const confirm = {
+    confirmSplitBeforeAdd: true,
+    mode: 'create' as const,
+    confirmed: false,
+    seen: false,
+    canOpenSplitBill: true,
+    splitMode: true,
+    type: 'expense',
+    rows: [me, friend],
+  };
+
+  it("shows a new bill split with an album's people before Add saves it", () => {
+    expect(confirmsSplitBeforeAdd(confirm)).toBe(true);
+  });
+
+  it('saves at once once the split has been seen', () => {
+    // Opened from the Split chip (Done or Back), or a confirmation's Done.
+    expect(confirmsSplitBeforeAdd({ ...confirm, seen: true })).toBe(false);
+    // The Add the Split Bill page's own Add let through.
+    expect(confirmsSplitBeforeAdd({ ...confirm, confirmed: true })).toBe(false);
+  });
+
+  it('saves "Just for me" without the split', () => {
+    // The toggle takes the split off: split mode off, no rows.
+    expect(confirmsSplitBeforeAdd({ ...confirm, splitMode: false, rows: [] })).toBe(false);
+    // Everyone removed on the Split Bill page reads the same.
+    expect(confirmsSplitBeforeAdd({ ...confirm, rows: [me] })).toBe(false);
+  });
+
+  it('only confirms a new expense the editor was asked to', () => {
+    expect(confirmsSplitBeforeAdd({ ...confirm, confirmSplitBeforeAdd: false })).toBe(false);
+    expect(confirmsSplitBeforeAdd({ ...confirm, mode: 'edit' })).toBe(false);
+    expect(confirmsSplitBeforeAdd({ ...confirm, type: 'income' })).toBe(false);
+    expect(confirmsSplitBeforeAdd({ ...confirm, canOpenSplitBill: false })).toBe(false);
   });
 });
