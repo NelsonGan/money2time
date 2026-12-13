@@ -28,7 +28,7 @@ interface CurrencyPickerSheetProps {
   /** Codes to hide (e.g. already-added currencies, the reporting currency). */
   excludeCodes?: string[];
   /** When set, show only these codes (e.g. the account-currency picker). */
-  restrictToCodes?: string[];
+  restrictToCodes?: readonly string[];
   /** Footer action rendered below the list (e.g. "Add subcurrency"). */
   footer?: React.ReactNode;
   title?: string;
