@@ -19,8 +19,10 @@ import {
   Pencil,
   Power,
   Receipt,
+  ReceiptText,
   Repeat,
   Settings2,
+  SplitSquareHorizontal,
   Tag,
   Timer,
   Trash2,
@@ -84,6 +86,7 @@ import { PRO_LIMITS } from '~/constants/proLimits';
 import { getSubscriptionLogoMeta, suggestSubscriptionLogo } from '~/constants/subscriptionLogos';
 import { useApp, useTransferFeeIndex } from '~/context/AppContext';
 import { useSetSplitBillSession } from '~/context/SplitBillSession';
+import { useIsFlatIcons } from '~/context/ThemeContext';
 import {
   type AlbumCategoryDef,
   albumCategoryForCategory,
@@ -857,6 +860,7 @@ export function TransactionEditorScreen({
     [accounts, settings.currencyCode],
   );
   const themeColors = useThemeColors();
+  const isFlatIcons = useIsFlatIcons();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const setSplitSession = useSetSplitBillSession();
   const { height: windowHeight } = useWindowDimensions();
@@ -5201,7 +5205,20 @@ export function TransactionEditorScreen({
                   )}
                   style={{ opacity: canOpenSplitBill ? 1 : 0.4 }}
                 >
-                  <CategoryEmoji icon="coins-checkmark" size={16} />
+                  {/* Category art reads as clay; flat mode gets the line glyph
+                      the other chips in this row use. */}
+                  {isFlatIcons ? (
+                    <SplitSquareHorizontal
+                      size={15}
+                      color={
+                        splitMode && splits.some((s) => !s.isSelf)
+                          ? themeColors.primary
+                          : themeColors.textMuted
+                      }
+                    />
+                  ) : (
+                    <CategoryEmoji icon="coins-checkmark" size={16} />
+                  )}
                   <Text variant="caption" numberOfLines={1}>
                     {I18n.t('transactions.editor.split.button_short')}
                   </Text>
@@ -5244,7 +5261,11 @@ export function TransactionEditorScreen({
                 >
                   {receiptUri ? (
                     <>
-                      <CategoryEmoji icon="invoice" size={15} />
+                      {isFlatIcons ? (
+                        <ReceiptText size={15} color={themeColors.primary} />
+                      ) : (
+                        <CategoryEmoji icon="invoice" size={15} />
+                      )}
                       <Text variant="caption" className="font-medium text-primary">
                         {I18n.t('transactions.editor.receipt.label')}
                       </Text>

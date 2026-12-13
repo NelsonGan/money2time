@@ -1619,6 +1619,8 @@ const es = {
     icon_style: 'Estilo de iconos',
     icon_style_clay: 'Arcilla',
     icon_style_flat: 'Plano',
+    icon_style_clay_description: 'Ilustraciones 3D suaves',
+    icon_style_flat_description: 'Iconos de línea sencillos',
     home_summary_left: 'Tarjeta de inicio izquierda',
     home_summary_right: 'Tarjeta de inicio derecha',
     show_transaction_account: 'Mostrar cuenta en transacciones',

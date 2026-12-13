@@ -1614,6 +1614,8 @@ const da = {
     icon_style: 'Ikonstil',
     icon_style_clay: 'Ler',
     icon_style_flat: 'Flad',
+    icon_style_clay_description: 'Bløde 3D-illustrationer',
+    icon_style_flat_description: 'Enkle stregikoner',
     home_summary_left: 'Venstre kort på startskærmen',
     home_summary_right: 'Højre kort på startskærmen',
     show_transaction_account: 'Vis konto på transaktioner',

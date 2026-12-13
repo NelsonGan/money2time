@@ -12,6 +12,7 @@ import {
 import { getBlurNavView, getLiquidGlassNavView } from '~/components/navigation/liquidGlass';
 import { navTabIcon, type TabName } from '~/components/navigation/navTabs';
 import { ClayIcon, type ClayIconName } from '~/components/ui/ClayIcon';
+import { FLAT_CLAIM_BACK, type FlatIconSpec } from '~/constants/flatIcons';
 import { useIsFlatIcons, useResolvedTheme } from '~/context/ThemeContext';
 import { usePressScale } from '~/hooks/usePressScale';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -69,6 +70,11 @@ interface NavTabMeta {
    * the flat Lucide glyph ClayIcon maps their art to.
    */
   flatIcon?: NavIconComponent;
+  /**
+   * Flat-only override for a tab without its own SVG, where the clay art's
+   * shared flat glyph means something else (the "money in" wallet).
+   */
+  flatGlyph?: Partial<FlatIconSpec>;
   labelKey: string;
 }
 
@@ -130,6 +136,7 @@ export const NAV_TAB_META: Record<TabName, NavTabMeta> = {
   reimbursements: {
     icon: 'money-time/wallet-in',
     activeIcon: 'money-time/wallet-in',
+    flatGlyph: FLAT_CLAIM_BACK,
     labelKey: 'nav.tab_reimbursements',
   },
   receipts: {
@@ -176,10 +183,9 @@ export const NavItem = memo(function NavItemImpl({
   axis: NavAxis;
   onPressTab: (tab: TabName) => void;
 }) {
-  const { icon, activeIcon, flatIcon: FlatIcon, labelKey } = getNavTabMeta(tab, tabs);
+  const meta = getNavTabMeta(tab, tabs);
   const { animatedStyle, handlePressIn, handlePressOut } = usePressScale({ depth: 0.85 });
   const handlePress = useCallback(() => onPressTab(tab), [onPressTab, tab]);
-  const isFlat = useIsFlatIcons();
   const themeColors = useThemeColors();
   const isRow = axis === 'horizontal';
 
@@ -194,7 +200,7 @@ export const NavItem = memo(function NavItemImpl({
           // here or a screen reader announces an unnamed button.
           accessibilityRole="tab"
           accessibilityState={{ selected: isActive }}
-          accessibilityLabel={I18n.t(labelKey)}
+          accessibilityLabel={I18n.t(meta.labelKey)}
           className={
             isRow
               ? 'items-center justify-center rounded-2xl mx-0.5'
@@ -202,27 +208,71 @@ export const NavItem = memo(function NavItemImpl({
           }
           style={{ height: NAV_ITEM_EXTENT }}
         >
-          {isFlat && FlatIcon ? (
-            <FlatIcon
-              size={ICON_SIZE}
-              color={isActive ? themeColors.primary : themeColors.textMuted}
-              strokeWidth={isActive ? 2.2 : 1.6}
-              filled={isActive}
-            />
-          ) : (
-            <ClayIcon
-              name={isActive ? activeIcon : icon}
-              size={isActive ? ICON_SIZE_ACTIVE : ICON_SIZE}
-              opacity={isActive ? undefined : ICON_OPACITY_RESTING}
-              flatSize={ICON_SIZE - 2}
-              flatColor={isActive ? themeColors.primary : themeColors.textMuted}
-            />
-          )}
+          <NavTabGlyph
+            meta={meta}
+            active={isActive}
+            size={isActive ? ICON_SIZE_ACTIVE : ICON_SIZE}
+            flatSize={ICON_SIZE}
+            flatColor={isActive ? themeColors.primary : themeColors.textMuted}
+            opacity={isActive ? undefined : ICON_OPACITY_RESTING}
+          />
         </Pressable>
       </Animated.View>
     </View>
   );
 });
+
+/**
+ * A tab's glyph exactly as the bar draws it, for the bar itself and for every
+ * place that lists tabs (Bottom bar settings, the Display preview), so a list
+ * never shows a different icon from the bar.
+ *
+ * Flat tabs with their own SVG pair (home, wallet, insights, albums, settings)
+ * draw it, tinted and filled when active; the rest fall back to ClayIcon's
+ * flat glyph. Clay tabs swap to their `-active` file instead of tinting.
+ */
+export function NavTabGlyph({
+  meta,
+  active = false,
+  size,
+  flatSize = size,
+  flatColor,
+  opacity,
+}: {
+  meta: NavTabMeta;
+  active?: boolean;
+  /** The clay art's square; a flat glyph is centred in the same box. */
+  size: number;
+  flatSize?: number;
+  flatColor: string;
+  /** Clay only: dims a resting tab, which flat does with colour instead. */
+  opacity?: number;
+}) {
+  const isFlat = useIsFlatIcons();
+  const FlatIcon = meta.flatIcon;
+  if (isFlat && FlatIcon) {
+    return (
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <FlatIcon
+          size={flatSize}
+          color={flatColor}
+          strokeWidth={active ? 2.2 : 1.6}
+          filled={active}
+        />
+      </View>
+    );
+  }
+  return (
+    <ClayIcon
+      name={active ? meta.activeIcon : meta.icon}
+      size={size}
+      opacity={opacity}
+      flat={meta.flatGlyph}
+      flatSize={flatSize - 2}
+      flatColor={flatColor}
+    />
+  );
+}
 
 /**
  * An item in the pill that does something instead of switching pages (the

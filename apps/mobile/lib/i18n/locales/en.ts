@@ -1585,6 +1585,8 @@ const en = {
     icon_style: 'Icon style',
     icon_style_clay: 'Clay',
     icon_style_flat: 'Flat',
+    icon_style_clay_description: 'Soft 3D illustrations',
+    icon_style_flat_description: 'Simple line icons',
     icon_style_help:
       'Clay uses the soft 3D illustrations across tabs, settings, and buttons. Flat switches them back to the simple line icons.',
     home_summary_left: 'Left home card',

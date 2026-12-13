@@ -1601,6 +1601,8 @@ const hi = {
     icon_style: 'आइकन शैली',
     icon_style_clay: 'क्ले',
     icon_style_flat: 'फ्लैट',
+    icon_style_clay_description: 'मुलायम 3D चित्र',
+    icon_style_flat_description: 'सरल लाइन आइकन',
     home_summary_left: 'बायां होम कार्ड',
     home_summary_right: 'दायां होम कार्ड',
     show_transaction_account: 'लेन-देन पर खाता दिखाएँ',

@@ -45,6 +45,7 @@ import {
 import { ClayIcon } from '~/components/ui/ClayIcon';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { DISCORD_URL } from '~/constants/community';
+import { FLAT_CLAIM_BACK, FLAT_WEB_DASHBOARD } from '~/constants/flatIcons';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { useIsFlatIcons } from '~/context/ThemeContext';
@@ -695,7 +696,14 @@ export function SettingsScreen({
                   badge={<SettleUpTileBadge />}
                 />
                 <SettingsGridTile
-                  icon={<ClayIcon name="money-time/wallet-in" size={34} flatSize={20} />}
+                  icon={
+                    <ClayIcon
+                      name="money-time/wallet-in"
+                      size={34}
+                      flatSize={20}
+                      flat={FLAT_CLAIM_BACK}
+                    />
+                  }
                   label={I18n.t('reimbursements.tile_label')}
                   onPress={onOpenReimbursements}
                   badge={<ReimbursementTileBadge />}
@@ -734,7 +742,14 @@ export function SettingsScreen({
                   onPress={onOpenDataManagement}
                 />
                 <SettingsGridTile
-                  icon={<ClayIcon name="insights/growth-analysis" size={34} flatSize={20} />}
+                  icon={
+                    <ClayIcon
+                      name="insights/growth-analysis"
+                      size={34}
+                      flatSize={20}
+                      flat={FLAT_WEB_DASHBOARD}
+                    />
+                  }
                   label={I18n.t('settings.web_dashboard')}
                   onPress={onOpenWebDashboard}
                 />

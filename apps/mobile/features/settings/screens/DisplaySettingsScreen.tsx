@@ -3,7 +3,7 @@ import { Check, ChevronRight, Copy } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { getNavTabMeta, NAV_TAB_META } from '~/components/navigation/NavChrome';
+import { getNavTabMeta, NAV_TAB_META, NavTabGlyph } from '~/components/navigation/NavChrome';
 import { parseNavTabs } from '~/components/navigation/navTabs';
 import {
   Card,
@@ -17,7 +17,6 @@ import {
   Text,
   useSettingsBottomNavInset,
 } from '~/components/ui';
-import { ClayIcon } from '~/components/ui/ClayIcon';
 import { appIconById } from '~/constants/appIcons';
 import { getThemeColorSwatch, spacing, THEME_COLOR_OPTIONS } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
@@ -27,6 +26,7 @@ import {
   type HomeSummaryMetric,
   updateHomeSummaryPreference,
 } from '~/features/calendar/lib/calendarPreferences';
+import { IconStylePreview } from '~/features/settings/components/IconStylePreview';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { getLocaleLabel, I18n, orderedLocales, setAppLocale, SUPPORTED_LOCALES } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
@@ -154,9 +154,24 @@ export function DisplaySettingsScreen({
   const iconStyleOptions = useMemo(
     () =>
       [
-        { value: 'clay' as const, label: I18n.t('settings.icon_style_clay') },
-        { value: 'flat' as const, label: I18n.t('settings.icon_style_flat') },
-      ] satisfies { value: IconStyle; label: string }[],
+        {
+          value: 'clay' as const,
+          label: I18n.t('settings.icon_style_clay'),
+          description: I18n.t('settings.icon_style_clay_description'),
+          preview: <IconStylePreview iconStyle="clay" />,
+        },
+        {
+          value: 'flat' as const,
+          label: I18n.t('settings.icon_style_flat'),
+          description: I18n.t('settings.icon_style_flat_description'),
+          preview: <IconStylePreview iconStyle="flat" />,
+        },
+      ] satisfies {
+        value: IconStyle;
+        label: string;
+        description: string;
+        preview: React.ReactNode;
+      }[],
     [],
   );
 
@@ -372,11 +387,11 @@ export function DisplaySettingsScreen({
                 >
                   <View className="flex-1 flex-row items-center gap-2.5">
                     {navTabs.map((tab) => (
-                      <ClayIcon
+                      <NavTabGlyph
                         key={tab}
-                        name={getNavTabMeta(tab, navTabs).icon}
+                        meta={getNavTabMeta(tab, navTabs)}
                         size={26}
-                        flatSize={18}
+                        flatSize={20}
                         flatColor={themeColors.textMuted}
                       />
                     ))}

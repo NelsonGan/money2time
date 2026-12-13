@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 
 import { ClayIcon, type ClayIconName, Text } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
+import { FLAT_CLAIM_BACK, FLAT_WEB_DASHBOARD, type FlatIconSpec } from '~/constants/flatIcons';
 import { usePressScale } from '~/hooks/usePressScale';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -63,6 +64,15 @@ const TUTORIAL_ICON: Record<string, ClayIconName> = {
   'web-dashboard': 'insights/growth-analysis',
 };
 
+/**
+ * Flat glyphs for rows whose clay art was drawn for something else, matching
+ * the Settings tile each one leads into.
+ */
+const TUTORIAL_FLAT_ICON: Record<string, Partial<FlatIconSpec>> = {
+  reimbursements: FLAT_CLAIM_BACK,
+  'web-dashboard': FLAT_WEB_DASHBOARD,
+};
+
 /** Used when a new tutorial lands before its icon does. */
 const FALLBACK_ICON: ClayIconName = 'ui/checklist';
 
@@ -93,7 +103,12 @@ export function TutorialRow({ tutorial, onPress }: TutorialRowProps) {
           { backgroundColor: themeColors.card, borderColor: themeColors.border },
         ]}
       >
-        <ClayIcon name={TUTORIAL_ICON[tutorial.id] ?? FALLBACK_ICON} size={34} flatSize={20} />
+        <ClayIcon
+          name={TUTORIAL_ICON[tutorial.id] ?? FALLBACK_ICON}
+          size={34}
+          flatSize={20}
+          flat={TUTORIAL_FLAT_ICON[tutorial.id]}
+        />
         <View style={styles.body}>
           <View style={styles.titleRow}>
             <Text variant="body" className="flex-shrink text-foreground font-semibold">

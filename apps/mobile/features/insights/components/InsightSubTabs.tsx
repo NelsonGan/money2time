@@ -1,7 +1,8 @@
+import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Image, type ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Text } from '~/components/ui';
+import { ClayIcon, type ClayIconName, Text } from '~/components/ui';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { withColorAlpha } from '~/utils/color';
 import { FONT } from '~/utils/fonts';
@@ -10,7 +11,9 @@ export type InsightSubTabOption = {
   value: string;
   label: string;
   /** A clay icon drawn above the label; with icons the tabs become an icon row. */
-  icon?: ImageSourcePropType;
+  icon?: ClayIconName;
+  /** The line glyph drawn instead when the user picks flat icons. */
+  flatIcon?: LucideIcon;
 };
 
 /**
@@ -63,7 +66,13 @@ export const InsightSubTabs = React.memo(function InsightSubTabsImpl({
                   },
                 ]}
               >
-                <Image source={option.icon} resizeMode="contain" style={styles.icon} />
+                <ClayIcon
+                  name={option.icon}
+                  size={30}
+                  flatSize={20}
+                  flat={option.flatIcon ? { icon: option.flatIcon } : undefined}
+                  flatColor={isSelected ? themeColors.primary : themeColors.textMuted}
+                />
               </View>
             ) : null}
             <Text
@@ -112,10 +121,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  icon: {
-    width: 30,
-    height: 30,
   },
   underline: {
     marginTop: 4,

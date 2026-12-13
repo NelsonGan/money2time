@@ -1,15 +1,21 @@
 import {
+  CalendarCheck,
   CalendarDays,
+  ChartPie,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  FolderTree,
+  Gauge,
   Landmark,
+  type LucideIcon,
   PiggyBank,
   Smile,
   Star,
   TrendingDown,
   TrendingUp,
+  Wallet,
   X,
 } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,7 +24,6 @@ import {
   Animated as RNAnimated,
   Easing as RNEasing,
   FlatList,
-  Image,
   type ImageSourcePropType,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -57,6 +62,7 @@ import {
   CategoryEmoji,
   CategoryPickerSheet,
   ClayIcon,
+  type ClayIconName,
   SelectionFilterField,
   Text,
   ThemeModal,
@@ -74,7 +80,6 @@ import { chartCategoryColor } from '~/constants/chartColors';
 import { type ColorPalette, LIST_BOTTOM_PADDING, spacing } from '~/constants/designSystem';
 import { LONG_RANGE_PAGER_CENTER_INDEX, LONG_RANGE_PAGER_TOTAL_SLOTS } from '~/constants/pager';
 import { PRO_TREND_TYPES, type ProTrendType } from '~/constants/proLimits';
-import { UTILITY_ICON_SOURCES } from '~/constants/utilityIcons';
 import { TransactionsKeptBy, useApp, useTransactions } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { useResolvedTheme } from '~/context/ThemeContext';
@@ -278,109 +283,48 @@ type AnalyticsInsightType = Extract<InsightType, 'savings_rate'>;
 type BreakdownTransactionType = 'expense' | 'income';
 type DrilldownScopeMatcher = (transaction: TransactionWithRelations) => boolean;
 
+/**
+ * Per insight type: the flat line glyph it shows in the type menu, the header
+ * button and the Trends tabs when the user picks flat icons, and the accent its
+ * totals are drawn in. Several types share one clay illustration (both
+ * breakdowns are wallets), so the flat glyph is named here per type rather
+ * than taken from the shared clay-to-flat map.
+ */
 const INSIGHT_TYPE_VISUALS = {
-  // Review renders the `calendar-clock` image icon (see INSIGHT_TYPE_ICON_NAME),
-  // so this Lucide fallback is never drawn; it exists only to satisfy the map.
-  review: {
-    Icon: PiggyBank,
-    tint: '#B1525F',
-    background: '#FCE7EA',
-    border: '#F0C3CB',
-  },
-  expense_breakdown: {
-    Icon: TrendingDown,
-    tint: '#D24B36',
-    background: '#FCE5E1',
-    border: '#F4BAAF',
-  },
-  income_breakdown: {
-    Icon: TrendingUp,
-    tint: '#1D9B63',
-    background: '#E3F7EB',
-    border: '#B5E5CA',
-  },
-  savings_rate: {
-    Icon: PiggyBank,
-    tint: '#1B8D74',
-    background: '#DFF6F1',
-    border: '#A4E0D3',
-  },
-  // Budget renders the `time-money` image icon (see INSIGHT_TYPE_ICON_NAME), so
-  // this Lucide fallback is never drawn; it exists only to satisfy the map.
-  budget: {
-    Icon: PiggyBank,
-    tint: '#1B8D74',
-    background: '#DFF6F1',
-    border: '#A4E0D3',
-  },
-  expense_trend: {
-    Icon: TrendingDown,
-    tint: '#D65E43',
-    background: '#FCE7E2',
-    border: '#F3B8AB',
-  },
-  income_trend: {
-    Icon: TrendingUp,
-    tint: '#249A67',
-    background: '#E4F7EC',
-    border: '#B7E4CA',
-  },
-  category_trend: {
-    Icon: TrendingDown,
-    tint: '#2F7BC4',
-    background: '#E4EFFB',
-    border: '#B4D2F0',
-  },
-  expense_sentiment: {
-    Icon: Smile,
-    tint: '#C76A2E',
-    background: '#FFF3E8',
-    border: '#F4CFA7',
-  },
-  asset_history: {
-    Icon: Landmark,
-    tint: '#6B5ECA',
-    background: '#E9E7FF',
-    border: '#C9C2FA',
-  },
-} as const satisfies Record<
-  InsightType,
-  {
-    Icon: typeof TrendingUp;
-    tint: string;
-    background: string;
-    border: string;
-  }
->;
+  review: { flatIcon: CalendarCheck, tint: '#B1525F' },
+  expense_breakdown: { flatIcon: ChartPie, tint: '#D24B36' },
+  income_breakdown: { flatIcon: Wallet, tint: '#1D9B63' },
+  savings_rate: { flatIcon: PiggyBank, tint: '#1B8D74' },
+  budget: { flatIcon: Gauge, tint: '#1B8D74' },
+  expense_trend: { flatIcon: TrendingDown, tint: '#D65E43' },
+  income_trend: { flatIcon: TrendingUp, tint: '#249A67' },
+  category_trend: { flatIcon: FolderTree, tint: '#2F7BC4' },
+  expense_sentiment: { flatIcon: Smile, tint: '#C76A2E' },
+  asset_history: { flatIcon: Landmark, tint: '#6B5ECA' },
+} as const satisfies Record<InsightType, { flatIcon: LucideIcon; tint: string }>;
 
-const INSIGHT_TYPE_ICON_NAME: Record<InsightType, string> = {
-  review: 'calendar-clock',
-  expense_breakdown: 'wallet-cash',
-  income_breakdown: 'wallet-cash-blue',
-  savings_rate: 'piggy-bank-coins',
-  budget: 'time-money',
-  expense_trend: 'market-analysis',
-  income_trend: 'growth-analysis',
-  category_trend: 'pie-chart',
-  expense_sentiment: 'mood-faces',
-  asset_history: 'home-savings',
+/** The clay illustration for each insight type. */
+const INSIGHT_TYPE_ICON_NAME: Record<InsightType, ClayIconName> = {
+  review: 'insights/calendar-clock',
+  expense_breakdown: 'insights/wallet-cash',
+  income_breakdown: 'insights/wallet-cash-blue',
+  savings_rate: 'insights/piggy-bank-coins',
+  budget: 'insights/time-money',
+  expense_trend: 'insights/market-analysis',
+  income_trend: 'insights/growth-analysis',
+  category_trend: 'insights/pie-chart',
+  expense_sentiment: 'insights/mood-faces',
+  asset_history: 'insights/home-savings',
 };
 
 function renderInsightTypeIcon(insightType: InsightType) {
-  const iconSource = UTILITY_ICON_SOURCES[INSIGHT_TYPE_ICON_NAME[insightType]];
-  if (iconSource) {
-    return <Image source={iconSource} resizeMode="contain" style={styles.insightTypeIconImage} />;
-  }
-
-  const visual = INSIGHT_TYPE_VISUALS[insightType];
-  const Icon = visual.Icon;
   return (
-    <View
-      className="h-8 w-8 items-center justify-center rounded-lg border"
-      style={{ backgroundColor: visual.background, borderColor: visual.border }}
-    >
-      <Icon size={16} color={visual.tint} />
-    </View>
+    <ClayIcon
+      name={INSIGHT_TYPE_ICON_NAME[insightType]}
+      size={32}
+      flatSize={19}
+      flat={{ icon: INSIGHT_TYPE_VISUALS[insightType].flatIcon, tone: 'primary' }}
+    />
   );
 }
 
@@ -515,10 +459,6 @@ const styles = StyleSheet.create({
   },
   periodPickerGridItem: {
     width: '31.6%',
-  },
-  insightTypeIconImage: {
-    width: 32,
-    height: 32,
   },
 });
 
@@ -4239,10 +4179,9 @@ export function InsightsScreen({
             label: String(I18n.t(`insights.tabs.${member}`)),
             // Trends picks what to chart from an icon row; Breakdown's two
             // tabs stay plain text.
-            icon:
-              displayInsightGroup === 'trends'
-                ? UTILITY_ICON_SOURCES[INSIGHT_TYPE_ICON_NAME[member]]
-                : undefined,
+            icon: displayInsightGroup === 'trends' ? INSIGHT_TYPE_ICON_NAME[member] : undefined,
+            flatIcon:
+              displayInsightGroup === 'trends' ? INSIGHT_TYPE_VISUALS[member].flatIcon : undefined,
           }))
         : [],
     // Rebuilt on a language change, since the labels are read through I18n.
@@ -7160,7 +7099,12 @@ export function InsightsScreen({
                           accessibilityLabel={I18n.t('budget.templates_title')}
                           className="h-10 w-10 items-center justify-center rounded-full border border-border/30 bg-card"
                         >
-                          <ClayIcon name="ui/filter-sliders" size={24} flatSize={18} />
+                          <ClayIcon
+                            name="ui/filter-sliders"
+                            size={24}
+                            flatSize={16}
+                            flatColor={themeColors.textMuted}
+                          />
                         </Pressable>
                       ) : displayHasInsightsFilters ? (
                         <FilterIconButton

@@ -1614,6 +1614,8 @@ const it = {
     icon_style: 'Stile icone',
     icon_style_clay: 'Argilla',
     icon_style_flat: 'Piatto',
+    icon_style_clay_description: 'Illustrazioni 3D morbide',
+    icon_style_flat_description: 'Icone a linea semplici',
     home_summary_left: 'Scheda sinistra della schermata iniziale',
     home_summary_right: 'Scheda destra della schermata iniziale',
     show_transaction_account: 'Mostra il conto nelle transazioni',

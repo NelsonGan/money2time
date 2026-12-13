@@ -1586,6 +1586,8 @@ const ko = {
     icon_style: '아이콘 스타일',
     icon_style_clay: '클레이',
     icon_style_flat: '플랫',
+    icon_style_clay_description: '부드러운 3D 일러스트',
+    icon_style_flat_description: '심플한 선 아이콘',
     home_summary_left: '홈 왼쪽 카드',
     home_summary_right: '홈 오른쪽 카드',
     show_transaction_account: '거래에 계좌 표시',

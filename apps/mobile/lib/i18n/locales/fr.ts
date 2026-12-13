@@ -1625,6 +1625,8 @@ const fr = {
     icon_style: 'Style des icônes',
     icon_style_clay: 'Argile',
     icon_style_flat: 'Plat',
+    icon_style_clay_description: 'Illustrations 3D douces',
+    icon_style_flat_description: 'Icônes au trait simples',
     home_summary_left: 'Carte d’accueil de gauche',
     home_summary_right: 'Carte d’accueil de droite',
     show_transaction_account: 'Afficher le compte sur les transactions',

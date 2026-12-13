@@ -1613,6 +1613,8 @@ const uk = {
     icon_style: 'Стиль піктограм',
     icon_style_clay: 'Глина',
     icon_style_flat: 'Плаский',
+    icon_style_clay_description: 'М’які 3D-ілюстрації',
+    icon_style_flat_description: 'Прості лінійні значки',
     home_summary_left: 'Ліва картка на головній',
     home_summary_right: 'Права картка на головній',
     show_transaction_account: 'Показувати рахунок в операціях',

@@ -1617,6 +1617,8 @@ const pl = {
     icon_style: 'Styl ikon',
     icon_style_clay: 'Glina',
     icon_style_flat: 'Płaskie',
+    icon_style_clay_description: 'Miękkie ilustracje 3D',
+    icon_style_flat_description: 'Proste ikony liniowe',
     home_summary_left: 'Lewa karta na ekranie głównym',
     home_summary_right: 'Prawa karta na ekranie głównym',
     show_transaction_account: 'Pokazuj konto przy transakcjach',
