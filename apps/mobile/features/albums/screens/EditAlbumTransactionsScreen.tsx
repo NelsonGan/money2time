@@ -5,12 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { FatButton, SettingsHeader } from '~/components/ui';
 import { useApp, useTransactions } from '~/context/AppContext';
+import { useSharedAlbum } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { ActivityTransactionList } from '~/features/transactions/components/ActivityTransactionList';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import type { TransactionWithRelations } from '~/types';
 
 import { useRemoveFromAlbum } from '../hooks/useRemoveFromAlbum';
+import { planAlbumRemoval } from '../lib/albumRemoval';
 
 interface EditAlbumTransactionsScreenProps {
   albumId: string;
@@ -31,6 +33,7 @@ export function EditAlbumTransactionsScreen({
   } = useApp();
   const { transactions } = useTransactions();
   const removeFromAlbum = useRemoveFromAlbum(albumId);
+  const shared = useSharedAlbum(albumId) !== null;
   const themeColors = useThemeColors();
   const insets = useSafeAreaInsets();
 
@@ -60,6 +63,17 @@ export function EditAlbumTransactionsScreen({
       return [...set];
     });
   }, []);
+
+  const deletesFromGroup = useMemo(() => {
+    if (!shared || selectedIds.length === 0) return false;
+    const { groupBills, groupPayments } = planAlbumRemoval(
+      albumId,
+      selectedIds,
+      albumTransactions,
+      true,
+    );
+    return groupBills.length > 0 || groupPayments.length > 0;
+  }, [albumId, albumTransactions, selectedIds, shared]);
 
   const handleRemove = useCallback(() => {
     if (selectedIds.length === 0) return;
@@ -100,7 +114,7 @@ export function EditAlbumTransactionsScreen({
             style={{ paddingBottom: Math.max(insets.bottom, 12) }}
           >
             <FatButton
-              label={`${I18n.t('albums.remove_from_album')} (${selectedIds.length})`}
+              label={`${I18n.t(deletesFromGroup ? 'common.delete' : 'albums.remove_from_album')} (${selectedIds.length})`}
               onPress={handleRemove}
               color={themeColors.error}
               haptic="warning"

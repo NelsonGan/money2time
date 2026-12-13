@@ -209,10 +209,10 @@ interface InsightsDrilldownScreenProps {
   onOpenTransactionSplitBadge?: (transaction: TransactionWithRelations) => void;
   onOpenSubcategoryDrilldown?: (payload: InsightsDrilldownPayload) => void;
   /**
-   * Album-context override: when provided, the selection delete button removes
-   * the transactions from the album rather than deleting them outright.
+   * Album-context override: when provided, confirms and takes the selection out
+   * of the album (deleting a shared album's bills for everyone).
    */
-  onRemoveFromAlbum?: (transactionIds: string[]) => void;
+  onRemoveFromAlbum?: (transactionIds: string[], after: () => void) => void;
 }
 
 export function InsightsDrilldownScreen({
@@ -807,11 +807,12 @@ export function InsightsDrilldownScreen({
       return next;
     });
   }, []);
-  // A bill the user is not on has no entry of theirs: it opens read-only and
-  // is never selected.
+  // A bill the user is not on has no entry of theirs, and an album no longer
+  // shared is read-only: neither is selected.
   const isSelectableRow = useCallback(
-    (transaction: TransactionWithRelations) => !othersBillById.has(transaction.id),
-    [othersBillById],
+    (transaction: TransactionWithRelations) =>
+      !album?.shareEndedAt && !othersBillById.has(transaction.id),
+    [album?.shareEndedAt, othersBillById],
   );
   const handleTransactionPress = useCallback(
     (transaction: TransactionWithRelations) => {
@@ -856,14 +857,14 @@ export function InsightsDrilldownScreen({
   );
   const handleTransactionLongPress = useCallback(
     (transaction: TransactionWithRelations) => {
-      if (othersBillById.has(transaction.id)) return;
+      if (album?.shareEndedAt || othersBillById.has(transaction.id)) return;
       if (isSelectionMode) {
         toggleSelection(transaction.id);
         return;
       }
       setSelectedTransactionIds([transaction.id]);
     },
-    [isSelectionMode, othersBillById, toggleSelection],
+    [album?.shareEndedAt, isSelectionMode, othersBillById, toggleSelection],
   );
 
   const selectionCategoryTypes = useMemo<CategoryType[]>(() => {
@@ -924,21 +925,10 @@ export function InsightsDrilldownScreen({
     if (selectedTransactionIds.length === 0) return;
     const idsToDelete = [...selectedTransactionIds];
     if (onRemoveFromAlbum) {
-      Alert.alert(
-        I18n.t('albums.remove_from_album'),
-        I18n.t('albums.remove_selected_body', { count: idsToDelete.length }),
-        [
-          { text: I18n.t('common.cancel'), style: 'cancel' },
-          {
-            text: I18n.t('common.remove'),
-            onPress: () => {
-              onRemoveFromAlbum(idsToDelete);
-              setShowBulkUpdate(false);
-              setSelectedTransactionIds([]);
-            },
-          },
-        ],
-      );
+      onRemoveFromAlbum(idsToDelete, () => {
+        setShowBulkUpdate(false);
+        setSelectedTransactionIds([]);
+      });
       return;
     }
     Alert.alert(
