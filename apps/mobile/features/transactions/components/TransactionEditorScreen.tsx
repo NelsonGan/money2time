@@ -94,6 +94,7 @@ import {
   albumCategoryId,
   albumCategoryKeyOfId,
   albumCategoryPickerList,
+  personalCategoryFor,
 } from '~/features/albums/lib/albumCategories';
 import {
   describeInstalmentChoice,
@@ -137,6 +138,7 @@ import { draftPayer } from '~/features/transactions/lib/splitPayer';
 import {
   confirmsSplitBeforeAdd,
   resolveSplitSaveRoute,
+  usesAlbumCategoryPicker,
 } from '~/features/transactions/lib/splitSaveRoute';
 import {
   canChargeTransferFee,
@@ -974,33 +976,6 @@ export function TransactionEditorScreen({
   const [transferFxModalVisible, setTransferFxModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(initialCategorySelectionId);
   const [note, setNote] = useState(initialValues?.note ?? '');
-  // A shared album's expense is filed under the album's categories, the same
-  // for everyone, not the user's own: those are worked out from it when it
-  // is saved. A new bill's title picks one by Quick Entry's keywords
-  // ("Lunch" → Food) until the user picks one themselves.
-  const groupCategories = useMemo(
-    () => (albumCategories ? albumCategoryPickerList(albumCategories) : null),
-    [albumCategories],
-  );
-  const categoryPickedRef = useRef(mode !== 'create');
-  const albumCategoriesRef = useRef(albumCategories);
-  albumCategoriesRef.current = albumCategories;
-  const autoAlbumCategoryRef = useRef(false);
-  autoAlbumCategoryRef.current = !!groupCategories && type === 'expense';
-  useEffect(() => {
-    if (!groupCategories || type !== 'expense' || !categoryId) return;
-    if (albumCategoryKeyOfId(categoryId)) return;
-    setCategoryId(
-      albumCategoryId(
-        albumCategoryForCategory(
-          categoryId,
-          categories,
-          quickEntryPrefs.categoryMap,
-          albumCategories ?? undefined,
-        ),
-      ),
-    );
-  }, [albumCategories, categories, categoryId, groupCategories, quickEntryPrefs.categoryMap, type]);
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
   const [details, setDetails] = useState(initialValues?.details ?? '');
@@ -1313,6 +1288,59 @@ export function TransactionEditorScreen({
   // open: the sheet comes back to it once a date is picked.
   const [instalmentDraft, setInstalmentDraft] = useState<InstalmentDraft | null>(null);
   const [splits, setSplits] = useState<SplitDraft[]>(initialSplits ?? defaultSplitRows ?? []);
+  const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
+  // A shared album's group bill is filed under the album's categories, the same
+  // for everyone, not the user's own: those are worked out from it when it
+  // is saved. An entry of the user's own (no one else on the split — a solo
+  // shared album, "Just for me", or everyone removed) keeps its own categories;
+  // an entry of an album no longer shared (`!groupBill`) keeps its album ones.
+  // A new bill's title picks one by Quick Entry's keywords ("Lunch" → Food)
+  // until the user picks one themselves.
+  const groupCategories = useMemo(
+    () =>
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: albumCategories !== null,
+        groupBill,
+        hasFriendSplits,
+        mode,
+        hasInitialSplits,
+      }) && albumCategories
+        ? albumCategoryPickerList(albumCategories)
+        : null,
+    [albumCategories, groupBill, hasFriendSplits, hasInitialSplits, mode],
+  );
+  const categoryPickedRef = useRef(mode !== 'create');
+  const albumCategoriesRef = useRef(albumCategories);
+  albumCategoriesRef.current = albumCategories;
+  const autoAlbumCategoryRef = useRef(false);
+  autoAlbumCategoryRef.current = !!groupCategories && type === 'expense';
+  useEffect(() => {
+    if (type !== 'expense' || !categoryId) return;
+    const key = albumCategoryKeyOfId(categoryId);
+    if (groupCategories) {
+      if (key) return;
+      setCategoryId(
+        albumCategoryId(
+          albumCategoryForCategory(
+            categoryId,
+            categories,
+            quickEntryPrefs.categoryMap,
+            albumCategories ?? undefined,
+          ),
+        ),
+      );
+      return;
+    }
+    if (!key) return;
+    setCategoryId(
+      personalCategoryFor(
+        key,
+        categories,
+        quickEntryPrefs.categoryMap,
+        albumCategories ?? undefined,
+      ),
+    );
+  }, [albumCategories, categories, categoryId, groupCategories, quickEntryPrefs.categoryMap, type]);
   // A saved split reopens evenly when its shares are an even split of its
   // total, so a corrected total stays even (in a shared album anyone fixes
   // it) instead of the user's own share taking the whole difference.
@@ -2017,7 +2045,6 @@ export function TransactionEditorScreen({
   const instalmentsOffered =
     !!instalmentOptions && type === 'expense' && !recurringOptions && !onSubmitConfirmed;
   const instalmentActive = instalmentsOffered && instalmentChoice !== null;
-  const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
   // Where the entry keeps a clock time, offered while rows show one. Not a
   // recurring rule's start, an instalment plan's payments or a group's bill
   // split with friends: those are stored as days (a group's for everyone in

@@ -13,6 +13,8 @@ interface DuplicateTransactionsDatePickerProps {
   visible: boolean;
   /** The rows to copy, already filtered to the duplicable ones. */
   transactions: TransactionWithRelations[];
+  /** Album the copies should be filed into instead of the active album. */
+  albumId?: string;
   onClose: () => void;
   /** Ids of the copies, in the order the sources were listed. */
   onDuplicated?: (ids: string[]) => void;
@@ -26,6 +28,7 @@ interface DuplicateTransactionsDatePickerProps {
 export function DuplicateTransactionsDatePicker({
   visible,
   transactions,
+  albumId,
   onClose,
   onDuplicated,
 }: DuplicateTransactionsDatePickerProps) {
@@ -56,14 +59,19 @@ export function DuplicateTransactionsDatePicker({
       const ids = planDuplicates(transactions, transferFees).map(({ transaction, transferFee }) =>
         createTransaction(
           buildDuplicateInput(transaction, dayKey),
-          transferFee ? { transferFee } : undefined,
+          transferFee || albumId
+            ? {
+                ...(transferFee ? { transferFee } : null),
+                ...(albumId ? { albumId } : null),
+              }
+            : undefined,
         ),
       );
       void triggerHaptic('success');
       onClose();
       onDuplicated?.(ids);
     },
-    [createTransaction, onClose, onDuplicated, transactions, transferFees],
+    [albumId, createTransaction, onClose, onDuplicated, transactions, transferFees],
   );
 
   return (

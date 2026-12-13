@@ -481,6 +481,11 @@ export interface CreateTransactionMeta {
   /** A transfer's fee, written as its own expense row beside it (`transferFee.ts`). */
   transferFee?: TransferFeeDraft | null;
   /**
+   * The album to file the new entry into instead of the active album (e.g. when
+   * adding or duplicating from a specific album's page).
+   */
+  albumId?: string;
+  /**
    * An automation's entry (an Apple Pay tap, a payment alert, a screenshot):
    * when it saw the payment. A save that names no place is then tagged with
    * the phone's, if that was moments ago (`features/places/lib/automationTag.ts`).
@@ -920,7 +925,7 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     input: CreateTransactionInput,
     splits: SplitDraftInput[],
     receiptSplit?: ReceiptSplitDraftInput,
-    meta?: { source?: 'web_dashboard' },
+    meta?: { source?: 'web_dashboard'; albumId?: string },
   ) => string;
   /**
    * `markingPaidIds`: rows the same save marks paid right after, which must not
@@ -2256,10 +2261,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   /** `editGroupBills`, for the writes defined before it. */
   const editGroupBillsRef = useRef<AppContextValue['editGroupBills'] | null>(null);
   /**
-   * An entry whose category is one of a shared album's (the editor offers
-   * those for a shared album's bill, and for an entry of an album no longer
-   * shared) keeps that album category, and is filed under the user's own
-   * matching one too.
+   * Maps an album category ID (`album:...`) to the user's own matching category.
+   * Only an entry that already carries `albumCategory` (one from a shared album
+   * the user is no longer in) keeps `albumCategory` on its own write; a personal
+   * entry never stamps `albumCategory` (which marks shared-album group/frozen
+   * rows and keeps them out of normal album operations).
    */
   const withOwnCategory = useCallback(
     <
@@ -2280,13 +2286,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!key) return input;
       // The category the entry already has keeps the name and icon its album
       // gave it; another one is a default, as it is.
-      const kept = !!existing && existing.albumCategory === key;
+      const keepsAlbumCategory = !!existing?.albumCategory;
+      const kept = keepsAlbumCategory && existing.albumCategory === key;
       const album = existing ? keptAlbumCategoryList(existing) : DEFAULT_ALBUM_CATEGORY_LIST;
       return {
         ...input,
-        albumCategory: key,
-        albumCategoryName: kept ? existing.albumCategoryName : null,
-        albumCategoryIcon: kept ? existing.albumCategoryIcon : null,
+        ...(keepsAlbumCategory
+          ? {
+              albumCategory: key,
+              albumCategoryName: kept ? existing.albumCategoryName : null,
+              albumCategoryIcon: kept ? existing.albumCategoryIcon : null,
+            }
+          : null),
         categoryId: personalCategoryFor(
           key,
           categoriesRef.current,
@@ -3834,7 +3845,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * the transfer's own, and is dropped if the transfer never landed.
    */
   const insertTransferFeeRow = useCallback(
-    (input: CreateTransactionInput, createdAt: string, dayOrder: number | null) => {
+    (
+      input: CreateTransactionInput,
+      createdAt: string,
+      dayOrder: number | null,
+      albumId?: string | null,
+    ) => {
       const transferId = input.feeOfId;
       if (!transferId) return;
       const amount = normalizeMoneyAmount(input.amount);
@@ -3917,14 +3933,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
           transactionsRepository.createWithId(id, normalizedInput, now, createdAt);
           if (dayOrder != null) transactionsRepository.update(id, { dayOrder });
-          // A fee follows its transfer into the active album, as a trip's
-          // costs should.
-          const activeAlbumId = albumsRepository.getActiveId();
+          // A fee follows its transfer into the album the transfer joined, as
+          // a trip's costs should.
+          const targetAlbumId = albumId ?? albumsRepository.getActiveId();
           if (
-            activeAlbumId &&
-            albumsRepository.getTransactionIds(activeAlbumId).includes(transferId)
+            targetAlbumId &&
+            albumsRepository.getTransactionIds(targetAlbumId).includes(transferId)
           ) {
-            albumsRepository.addTransactions(activeAlbumId, [id]);
+            albumsRepository.addTransactions(targetAlbumId, [id]);
             setAlbums(albumsRepository.list());
           }
           const persisted = transactionsRepository.getById(id);
@@ -4087,12 +4103,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             assertInOpenLedger(normalizedInput);
             transactionsRepository.createWithId(id, normalizedInput, now);
           }
-          // Auto-file into the active album, if one is set.
-          const activeAlbumId = albumsRepository.getActiveId();
-          if (activeAlbumId) {
-            albumsRepository.addTransactions(activeAlbumId, [id]);
+          // File into the requested album (when added/duplicated from one),
+          // else auto-file into the active album, if one is set.
+          const targetAlbumId = meta?.albumId ?? albumsRepository.getActiveId();
+          if (targetAlbumId) {
+            albumsRepository.addTransactions(targetAlbumId, [id]);
             // Reload albums so the album stats re-read the member lists, which
-            // now include the auto-added transaction.
+            // now include the added transaction.
             setAlbums(albumsRepository.list());
           }
           // Voice entries fire a dedicated event so voice adoption can be
@@ -4169,7 +4186,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         refreshAccountBalances();
       });
       if (feeWrite?.kind === 'create') {
-        insertTransferFeeRow(feeWrite.input, transferFeeCreatedAt(now), null);
+        insertTransferFeeRow(feeWrite.input, transferFeeCreatedAt(now), null, meta?.albumId);
         void trackEvent(AnalyticsEvents.TRANSFER_FEE_ADDED, {
           side: meta?.transferFee?.side ?? 'from',
           cross_currency: transferIsCrossCurrency(normalizedInput),
@@ -4231,7 +4248,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // edit) is shown as the album category it reads as.
           const existing = transactionById.get(update.id);
           const albumCategory = existing?.albumCategory;
-          if (albumCategory && categoryId && !albumCategoryKeyOfId(categoryId)) {
+          if (
+            albumCategory &&
+            update.input.albumCategory !== null &&
+            categoryId &&
+            !albumCategoryKeyOfId(categoryId)
+          ) {
             // Read against the category the entry keeps too: the user's
             // category matching an added or renamed one stays under it.
             const key = albumCategoryForCategory(
@@ -5352,10 +5374,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const groupId = tx?.albumGroupId;
       if (!groupId) return true;
       // Unmarked first, so no pass over the group between the delete and
-      // this takes the entry with the bill.
-      transactionsRepository.update(transactionId, { albumGroupId: null });
+      // this takes the entry with the bill. Clearing its album category too
+      // returns it to a plain entry of the user's own (able to pick its own
+      // category and move between albums).
+      transactionsRepository.update(transactionId, {
+        albumGroupId: null,
+        albumCategory: null,
+        albumCategoryName: null,
+        albumCategoryIcon: null,
+      });
       const sent = await sendGroupWrite(groupId, [deletedBillRow(transactionId)]);
-      if (!sent) transactionsRepository.update(transactionId, { albumGroupId: groupId });
+      if (!sent) {
+        transactionsRepository.update(transactionId, {
+          albumGroupId: groupId,
+          albumCategory: tx.albumCategory,
+          albumCategoryName: tx.albumCategoryName,
+          albumCategoryIcon: tx.albumCategoryIcon,
+        });
+      }
       afterGroupWrite();
       return sent;
     },
@@ -6221,7 +6257,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestedInput: CreateTransactionInput,
       splits: SplitDraftInput[],
       receiptSplit?: ReceiptSplitDraftInput,
-      meta?: { source?: 'web_dashboard' },
+      meta?: { source?: 'web_dashboard'; albumId?: string },
     ): string => {
       const input = withOwnCategory(requestedInput);
       const claimFirstEntry = prepareFirstEntry(input.type);
@@ -6372,15 +6408,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       runDeferredWrite(() => {
         try {
           transactionsRepository.createWithId(txId, normalizedInput);
-          // Auto-file the primary transaction into the active album, if any,
-          // but never a bill split with typed names into a shared album: that
-          // album's bills are split only with its members, through its group.
-          const activeAlbumId = albumsRepository.getActiveId();
+          // File the primary transaction into the requested album (or active
+          // album, if any), but never a bill split with typed names into a
+          // shared album: that album's bills are split only with its members,
+          // through its group.
+          const targetAlbumId = meta?.albumId ?? albumsRepository.getActiveId();
           if (
-            activeAlbumId &&
-            !(sharedAlbumFor(activeAlbumId) && splits.some((split) => !split.isSelf))
+            targetAlbumId &&
+            !(sharedAlbumFor(targetAlbumId) && splits.some((split) => !split.isSelf))
           ) {
-            albumsRepository.addTransactions(activeAlbumId, [txId]);
+            albumsRepository.addTransactions(targetAlbumId, [txId]);
             setAlbums(albumsRepository.list());
           }
           transfersToCreate.forEach((t, index) => {

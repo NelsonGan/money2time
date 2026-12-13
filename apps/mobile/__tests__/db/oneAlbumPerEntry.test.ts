@@ -1,5 +1,6 @@
 import { getDb, getSQLite } from '~/lib/db/client';
 import migration094 from '~/lib/db/migrations/094_album_lines';
+import migration108 from '~/lib/db/migrations/108_clear_orphan_album_categories';
 import { albumsRepository } from '~/lib/repositories/albumsRepository';
 
 import { openAppDatabase } from '../helpers/appDatabase';
@@ -128,6 +129,58 @@ describe('putting entries in an album', () => {
     albumsRepository.addTransactions('tokyo', ['t1']);
     expect(liveLinks()).toEqual([
       expect.objectContaining({ albumId: 'tokyo', transactionId: 't1' }),
+    ]);
+  });
+
+  it('allows an orphaned entry with stale album_category into an album, while still protecting linked group payment entries', () => {
+    // t1: orphaned personal entry with stale album_category (not in any album).
+    app.connection.exec(`UPDATE transactions SET album_category = 'food' WHERE id = 't1'`);
+    // t2: projected part-payment entry (album_group_id NULL, album_category set, linked to shared).
+    app.connection.exec(`UPDATE transactions SET album_category = 'food' WHERE id = 't2'`);
+    link('l2', 'shared', 't2');
+
+    albumsRepository.addTransactions('shared', ['t1']);
+    albumsRepository.addTransactions('bali', ['t2']);
+
+    expect(liveLinks()).toEqual([
+      expect.objectContaining({ albumId: 'shared', transactionId: 't1' }),
+      { id: 'l2', albumId: 'shared', transactionId: 't2' },
+    ]);
+  });
+});
+
+describe('migration 108', () => {
+  it('clears stale album_category on orphaned entries without touching live group bills, group payments, or frozen album bills', () => {
+    // t1: orphaned personal entry (no album_group_id, no live album link) -> cleared.
+    app.connection.exec(
+      `UPDATE transactions SET album_category = 'food', album_category_name = 'Food', album_category_icon = '🍽️' WHERE id = 't1'`,
+    );
+    // t2: part-payment entry linked to shared album -> kept.
+    app.connection.exec(
+      `UPDATE transactions SET album_category = 'food', album_category_name = 'Food', album_category_icon = '🍽️' WHERE id = 't2'`,
+    );
+    link('l2', 'shared', 't2');
+    // t3: live group bill (album_group_id = 'shared') -> kept.
+    app.connection.exec(`UPDATE transactions SET album_category = 'transport' WHERE id = 't3'`);
+    link('l3', 'shared', 't3');
+    // t4: frozen album bill (share_ended_at set, album_group_id NULL, live link) -> kept.
+    app.connection.exec(`UPDATE albums SET share_ended_at = '${NOW}' WHERE id = 'bali'`);
+    app.connection.exec(`UPDATE transactions SET album_category = 'bills' WHERE id = 't4'`);
+    link('l4', 'bali', 't4');
+
+    migration108.up(app.db);
+
+    const cats = app.connection
+      .prepare(
+        `SELECT id, album_category AS albumCategory, album_category_name AS albumCategoryName, album_category_icon AS albumCategoryIcon
+         FROM transactions ORDER BY id`,
+      )
+      .all();
+    expect(cats).toEqual([
+      { id: 't1', albumCategory: null, albumCategoryName: null, albumCategoryIcon: null },
+      { id: 't2', albumCategory: 'food', albumCategoryName: 'Food', albumCategoryIcon: '🍽️' },
+      { id: 't3', albumCategory: 'transport', albumCategoryName: null, albumCategoryIcon: null },
+      { id: 't4', albumCategory: 'bills', albumCategoryName: null, albumCategoryIcon: null },
     ]);
   });
 });

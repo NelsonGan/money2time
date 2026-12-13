@@ -579,7 +579,18 @@ function TransactionEditor({
       // No longer split: the bill leaves the group, for everyone, and stays
       // the user's own entry (asked in `confirmSplitSubmit`, before closing).
       if (isGroupBill && !(await detachAlbumBill(transaction.id))) return false;
-      saveOwnSplits(input, splits, extras);
+      saveOwnSplits(
+        isGroupBill
+          ? {
+              ...input,
+              albumCategory: null,
+              albumCategoryName: null,
+              albumCategoryIcon: null,
+            }
+          : input,
+        splits,
+        extras,
+      );
       applyAlbum(input.type);
       return true;
     },

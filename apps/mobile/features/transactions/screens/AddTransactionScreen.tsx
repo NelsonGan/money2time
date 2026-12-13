@@ -55,7 +55,6 @@ export function AddTransactionScreen({
     createInstalmentPlan,
     albums,
     activeAlbumId,
-    addTransactionsToAlbum,
     saveAlbumBill,
   } = useApp();
   // The people of the album the entry goes into (the one it was opened from,
@@ -67,14 +66,6 @@ export function AddTransactionScreen({
   const targetAlbum = albums.find((album) => album.id === targetAlbumId) ?? null;
   const albumGroup = useAlbumGroup(targetAlbum);
   const albumGroupId = useAlbumBillTarget(undefined, albumId);
-  // An entry of the user's own goes into the active album by itself; one
-  // opened from another album is put there.
-  const addToAlbum = useCallback(
-    (id: string) => {
-      if (albumId && albumId !== activeAlbumId) addTransactionsToAlbum(albumId, [id]);
-    },
-    [activeAlbumId, addTransactionsToAlbum, albumId],
-  );
   // In a shared album every split is the group's, made from its members:
   // never typed names, even before this phone has said who it is (the save
   // then says it could not be made).
@@ -142,17 +133,22 @@ export function AddTransactionScreen({
   );
 
   // Create the transaction and briefly flash its row so the user can spot the
-  // one they just added once the list lands on its day.
+  // one they just added once the list lands on its day. When opened from a
+  // specific album, pass `albumId` into the deferred write so it files directly
+  // into that album instead of racing the active-album auto-add.
   const handleCreate = useCallback(
     (input: CreateTransactionInput, extras?: TransactionEditorSubmitExtras) => {
-      const id = createTransaction(
-        input,
-        extras?.transferFee ? { transferFee: extras.transferFee } : undefined,
-      );
-      addToAlbum(id);
+      const meta =
+        extras?.transferFee || albumId
+          ? {
+              ...(extras?.transferFee ? { transferFee: extras.transferFee } : null),
+              ...(albumId ? { albumId } : null),
+            }
+          : undefined;
+      const id = createTransaction(input, meta);
       requestHighlightTransaction(id);
     },
-    [addToAlbum, createTransaction],
+    [albumId, createTransaction],
   );
 
   const handleSubmitWithSplits = useCallback(
@@ -166,15 +162,16 @@ export function AddTransactionScreen({
         if (saved?.mine) requestHighlightTransaction(saved.id);
         return saved !== null;
       }
+      const splitMeta = albumId ? { albumId } : undefined;
       // A friend paid: the expense is the user's own share, on no account
       // until they pay that friend back, and nobody owes the user anything.
       if (draftPayer(splits)) {
         const share = Number(splits.find((s) => s.isSelf)?.amount) || 0;
-        addToAlbum(
-          createTransactionWithSplits(
-            friendPaidExpense(input, share, false),
-            splitsHelpers.toSplitDraftInputs(splits, null),
-          ),
+        createTransactionWithSplits(
+          friendPaidExpense(input, share, false),
+          splitsHelpers.toSplitDraftInputs(splits, null),
+          undefined,
+          splitMeta,
         );
         return true;
       }
@@ -203,11 +200,11 @@ export function AddTransactionScreen({
       // every split unpaid. The markSplitPaid calls below flip the paid ones.
       const unpaidDrafts = splits.map((s) => ({ ...s, paid: undefined }));
 
-      addToAlbum(
-        createTransactionWithSplits(
-          { ...input, amount: originalTotal },
-          splitsHelpers.toSplitDraftInputs(unpaidDrafts, input.accountId),
-        ),
+      createTransactionWithSplits(
+        { ...input, amount: originalTotal },
+        splitsHelpers.toSplitDraftInputs(unpaidDrafts, input.accountId),
+        undefined,
+        splitMeta,
       );
 
       pendingMarkPaid.forEach(({ id, paybackAccountId }) => {
@@ -215,7 +212,7 @@ export function AddTransactionScreen({
       });
       return true;
     },
-    [addToAlbum, albumGroupId, createTransactionWithSplits, markSplitPaid, saveAlbumBill],
+    [albumGroupId, albumId, createTransactionWithSplits, markSplitPaid, saveAlbumBill],
   );
 
   if (blocked) {

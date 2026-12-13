@@ -2,6 +2,7 @@ import type { SplitRowLike } from '~/features/transactions/lib/splitMath';
 import {
   confirmsSplitBeforeAdd,
   resolveSplitSaveRoute,
+  usesAlbumCategoryPicker,
 } from '~/features/transactions/lib/splitSaveRoute';
 
 const me: SplitRowLike = { amount: '49.87', isSelf: true };
@@ -90,5 +91,79 @@ describe('confirmsSplitBeforeAdd', () => {
     expect(confirmsSplitBeforeAdd({ ...confirm, mode: 'edit' })).toBe(false);
     expect(confirmsSplitBeforeAdd({ ...confirm, type: 'income' })).toBe(false);
     expect(confirmsSplitBeforeAdd({ ...confirm, canOpenSplitBill: false })).toBe(false);
+  });
+});
+
+describe('usesAlbumCategoryPicker', () => {
+  it('uses album categories for a live shared album bill split with others', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: true,
+        mode: 'create',
+        hasInitialSplits: false,
+      }),
+    ).toBe(true);
+  });
+
+  it('uses personal categories for an unsplit own entry in a live shared album (solo group or Just for me)', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'create',
+        hasInitialSplits: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('switches to personal categories when detaching a live shared album bill by removing all friends', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: true,
+      }),
+    ).toBe(false);
+  });
+
+  it('keeps album categories when editing a live shared album part-payment entry with no splits', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: false,
+      }),
+    ).toBe(true);
+  });
+
+  it('keeps album categories for an entry of an album no longer shared', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: false,
+        hasFriendSplits: false,
+        mode: 'edit',
+        hasInitialSplits: false,
+      }),
+    ).toBe(true);
+  });
+
+  it('uses personal categories when no album categories were provided', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: false,
+        groupBill: true,
+        hasFriendSplits: true,
+        mode: 'create',
+        hasInitialSplits: false,
+      }),
+    ).toBe(false);
   });
 });

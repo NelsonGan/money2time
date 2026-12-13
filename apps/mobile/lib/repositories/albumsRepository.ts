@@ -308,13 +308,18 @@ class AlbumsRepository {
           `SELECT t.id FROM transactions t
            WHERE t.id IN (${marks})
              AND ((t.album_group_id IS NOT NULL AND t.album_group_id <> ?)
-               OR (t.album_category IS NOT NULL AND t.album_group_id IS NULL)
+               OR (t.album_category IS NOT NULL AND t.album_group_id IS NULL
+                 AND EXISTS (
+                   SELECT 1 FROM album_transactions l
+                   WHERE l.transaction_id = t.id AND l.deleted_at IS NULL
+                     AND l.album_id <> ?
+                 ))
                OR EXISTS (
                  SELECT 1 FROM album_transactions l JOIN albums a ON a.id = l.album_id
                  WHERE l.transaction_id = t.id AND l.deleted_at IS NULL
                    AND a.share_ended_at IS NOT NULL
                ))`,
-          [...wanted, albumId],
+          [...wanted, albumId, albumId],
         )
         .map((row) => row.id),
     );
