@@ -411,20 +411,44 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
       byCurrency.set(tx.currency, (byCurrency.get(tx.currency) ?? 0) + tx.originalAmount);
       baseTotal += tx.amount;
     }
-    const native = [...byCurrency].map(([code, amount]) => f.foreign(amount, code)).join(" + ");
+    const primary = [...byCurrency].map(([code, amount]) => f.moneyIn(Math.abs(amount), code)).join(" + ");
     const onlyBaseCurrency = byCurrency.size === 1 && byCurrency.has(model.currency);
-    return { native, baseTotal, onlyBaseCurrency };
+    let destination: string | null = null;
+    if (byCurrency.size === 1) {
+      const [fromCurrency] = byCurrency.keys();
+      let toCurrency: string | null = null;
+      let toTotal = 0;
+      let allCrossCurrency = true;
+      for (const tx of groupTxs) {
+        const toAcct = tx.toAccountId ? model.accountById.get(tx.toAccountId) : null;
+        if (tx.payback === "row" || tx.toAmount == null || !toAcct?.currency || toAcct.currency === fromCurrency) {
+          allCrossCurrency = false;
+          break;
+        }
+        if (toCurrency === null) toCurrency = toAcct.currency;
+        else if (toCurrency !== toAcct.currency) {
+          allCrossCurrency = false;
+          break;
+        }
+        toTotal += tx.toAmount;
+      }
+      if (allCrossCurrency && toCurrency) {
+        destination = `→ ${f.moneyIn(Math.abs(toTotal), toCurrency)}`;
+      }
+    }
+    const secondary = destination ?? (!onlyBaseCurrency ? f.money(Math.abs(baseTotal)) : null);
+    return { primary, secondary };
   };
 
   const flowLabelFor = (groupTxs: readonly Tx[]) => {
     const moved = groupTxs.filter((tx) => tx.payback !== "row");
-    const sources = moved.length > 0 ? moved : groupTxs;
-    const fromIds = new Set(sources.map((tx) => tx.fromAccountId ?? ""));
-    const firstFrom = sources[0]?.fromAccountId ? model.accountById.get(sources[0].fromAccountId) : null;
+    const firstSource = moved[0] ?? groupTxs[0];
+    const fromIds = new Set(groupTxs.map((tx) => tx.fromAccountId ?? ""));
+    const firstFrom = firstSource?.fromAccountId ? model.accountById.get(firstSource.fromAccountId) : null;
     const fromName = firstFrom?.name ?? te("split.noAccount");
     const fromText = fromIds.size > 1 ? `${fromName} +${fromIds.size - 1}` : fromName;
     if (moved.length === 0) return { fromAccount: firstFrom, text: fromText };
-    const toIds = new Set(moved.map((tx) => tx.toAccountId ?? ""));
+    const toIds = new Set(groupTxs.map((tx) => tx.toAccountId ?? ""));
     const firstTo = moved[0]?.toAccountId ? model.accountById.get(moved[0].toAccountId) : null;
     const toName = firstTo?.name ?? te("split.noAccount");
     const toText = toIds.size > 1 ? `${toName} +${toIds.size - 1}` : toName;
@@ -460,7 +484,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                   ? `${entry.albumName} · ${te("split.paybackBills", { count: entry.billCount })}`
                   : `${te("split.paidTitle")} · ${te("split.paybackBills", { count: entry.billCount })}`
                 : [te("split.paybackGroup", { count: entry.txs.length }), entry.personNames.join(", ")].filter(Boolean).join(" · ");
-            const { native, baseTotal, onlyBaseCurrency } = sumGroupTotals(entry.txs);
+            const { primary, secondary } = sumGroupTotals(entry.txs);
             const flow = flowLabelFor(entry.txs);
             const badgeCount = entry.kind === "settlement" ? entry.billCount : entry.txs.length;
             const initial = (title.trim()[0] ?? "?").toLocaleUpperCase();
@@ -496,8 +520,8 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="tabular text-[14px] font-extrabold text-foreground">{onlyBaseCurrency ? f.value({ money: Math.abs(baseTotal), hours: 0 }) : native}</p>
-                    {!onlyBaseCurrency ? <p className="tabular text-[12px] text-foreground-muted">→ {f.value({ money: Math.abs(baseTotal), hours: 0 })}</p> : null}
+                    <p className="tabular text-[14px] font-extrabold text-foreground">{primary}</p>
+                    {secondary ? <p className="tabular text-[12px] text-foreground-muted">{secondary}</p> : null}
                   </div>
                   <span aria-hidden className="shrink-0 text-[12px] font-bold text-foreground-muted">
                     {expanded ? "▴" : "▾"}

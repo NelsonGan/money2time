@@ -109,11 +109,11 @@ export function PaybackSettlementRow({
 
   const Chevron = expanded ? ChevronUp : ChevronDown;
 
-  // Source and destination account summary across the bills in this lump sum.
+  // Source and destination account summary across all bills in this lump sum,
+  // including any same-account payback rows mixed with cross-account transfers.
   const moved = transactions.filter((tx) => !isPaybackRow(tx));
-  const sourceRows = moved.length > 0 ? moved : transactions;
-  const firstSource = sourceRows[0];
-  const fromIds = new Set(sourceRows.map((tx) => tx.fromAccountId ?? ''));
+  const firstSource = moved[0] ?? transactions[0];
+  const fromIds = new Set(transactions.map((tx) => tx.fromAccountId ?? ''));
   const fromAccount = firstSource?.fromAccountId
     ? getAccountById(firstSource.fromAccountId)
     : undefined;
@@ -122,22 +122,26 @@ export function PaybackSettlementRow({
   const fromLabel = fromIds.size > 1 ? `${fromName} +${fromIds.size - 1}` : fromName;
 
   const firstMoved = moved[0];
-  const toIds = new Set(moved.map((tx) => tx.toAccountId ?? ''));
+  const toIds = new Set(transactions.map((tx) => tx.toAccountId ?? ''));
   const toAccount = firstMoved?.toAccountId ? getAccountById(firstMoved.toAccountId) : undefined;
   const toName: string =
     firstMoved?.toAccountName || toAccount?.name || I18n.t('common.no_account');
   const toLabel = toIds.size > 1 ? `${toName} +${toIds.size - 1}` : toName;
   const badgeClassName = compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink';
 
-  const totalText = [...totals]
-    .map(([currency, total]) =>
-      formatAmount(normalizeMoneyAmount(total), settings, {
-        neutralSign: true,
-        trueHourlyRate: 0,
-        currencyCode: currency,
-      }),
-    )
-    .join(' + ');
+  const totalLines = [...totals].map(([currency, total]) =>
+    formatAmount(normalizeMoneyAmount(total), settings, {
+      neutralSign: true,
+      trueHourlyRate: 0,
+      currencyCode: currency,
+    }),
+  );
+  const destinationText = destinationTotal
+    ? `→ ${formatCurrency(destinationTotal.amount, currencySymbolForCode(destinationTotal.currency))}`
+    : null;
+  const headerA11yLabel = [displayName, subtitle, totalLines.join(' + '), destinationText]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <View
@@ -162,7 +166,7 @@ export function PaybackSettlementRow({
         delayLongPress={LONG_PRESS_DELAY_MS}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${displayName}, ${subtitle}, ${totalText}`}
+        accessibilityLabel={headerA11yLabel}
         className={cn(
           'flex-row items-center active:opacity-80',
           compact ? 'gap-2 py-2 pl-2.5 pr-2.5' : 'gap-3 py-3 pl-0 pr-3.5',
@@ -239,23 +243,29 @@ export function PaybackSettlementRow({
           )}
         </View>
         <View className="shrink-0 items-end">
-          <Text
-            variant="mono"
-            className={cn(
-              'text-foreground',
-              compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]',
-            )}
-          >
-            {totalText}
-          </Text>
-          {destinationTotal ? (
+          {totalLines.map((line, lineIndex) => (
+            <Text
+              key={`${lineIndex}:${line}`}
+              variant="mono"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              className={cn(
+                'text-foreground',
+                compact ? 'text-[13px] leading-[16px]' : 'text-[15px] leading-[20px]',
+              )}
+            >
+              {line}
+            </Text>
+          ))}
+          {destinationText ? (
             <Text
               variant="label"
               tone="muted"
               numberOfLines={1}
               className={compact ? '' : 'mt-0.5'}
             >
-              {`→ ${formatCurrency(destinationTotal.amount, currencySymbolForCode(destinationTotal.currency))}`}
+              {destinationText}
             </Text>
           ) : null}
         </View>
