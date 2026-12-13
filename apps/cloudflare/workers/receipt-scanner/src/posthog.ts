@@ -48,7 +48,7 @@ export interface GenerationRecord {
   endedAt: number;
   httpStatus?: number;
   usage?: OpenRouterUsage;
-  /** Absent for the BYOK model (Claude), which is sent none. */
+  /** Absent for Claude, which is sent none. */
   temperature?: number;
   maxTokens: number;
   isBackupModel: boolean;
