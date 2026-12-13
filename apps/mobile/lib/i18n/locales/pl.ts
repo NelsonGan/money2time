@@ -3277,8 +3277,6 @@ const pl = {
       owes: '{{from}} → {{to}}',
       group_spending: 'Wydatki grupy',
       your_share: 'Twój udział',
-      record_others_title: 'Zapisać tę płatność?',
-      record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Zapisz',
       record_payment: 'Zapisz płatność',
       record_paid_by: 'Zapłacił(a) {{name}}',

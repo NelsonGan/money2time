@@ -3241,8 +3241,6 @@ const vi = {
       owes: '{{from}} nợ {{to}}',
       group_spending: 'Chi tiêu của nhóm',
       your_share: 'Phần của bạn',
-      record_others_title: 'Ghi lại khoản thanh toán này?',
-      record_others_body: '{{from}} đã trả {{to}} {{amount}}.',
       record_others_confirm: 'Ghi lại',
       record_payment: 'Ghi lại khoản trả',
       record_paid_by: '{{name}} đã trả',

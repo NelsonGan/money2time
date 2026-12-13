@@ -3268,8 +3268,6 @@ const ru = {
       owes: '{{from}} → {{to}}',
       group_spending: 'Расходы группы',
       your_share: 'Ваша доля',
-      record_others_title: 'Записать этот платёж?',
-      record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Записать',
       record_payment: 'Записать платёж',
       record_paid_by: 'Заплатил(а) {{name}}',

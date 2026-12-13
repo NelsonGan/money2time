@@ -3266,8 +3266,6 @@ const da = {
       owes: '{{from}} skylder {{to}}',
       group_spending: 'Gruppens forbrug',
       your_share: 'Din andel',
-      record_others_title: 'Registrer denne betaling?',
-      record_others_body: '{{from}} betalte {{to}} {{amount}}.',
       record_others_confirm: 'Registrer',
       record_payment: 'Registrer en betaling',
       record_paid_by: 'Betalt af {{name}}',

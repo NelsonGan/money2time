@@ -3249,8 +3249,6 @@ const en = {
       owes: '{{from}} owes {{to}}',
       group_spending: 'Group spending',
       your_share: 'Your share',
-      record_others_title: 'Record this payment?',
-      record_others_body: '{{from}} paid {{to}} {{amount}}.',
       record_others_confirm: 'Record',
       record_payment: 'Record a payment',
       record_paid_by: 'Paid by {{name}}',

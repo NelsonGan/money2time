@@ -3273,8 +3273,6 @@ const tr = {
       owes: '{{from}}, {{to}} kişisine borçlu',
       group_spending: 'Grup harcaması',
       your_share: 'Sizin payınız',
-      record_others_title: 'Bu ödeme kaydedilsin mi?',
-      record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Kaydet',
       record_payment: 'Ödeme kaydet',
       record_paid_by: 'Ödeyen: {{name}}',

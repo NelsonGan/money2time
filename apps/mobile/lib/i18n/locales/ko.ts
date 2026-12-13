@@ -3220,8 +3220,6 @@ const ko = {
       owes: '{{from}} 님 → {{to}} 님',
       group_spending: '그룹 지출',
       your_share: '내 몫',
-      record_others_title: '이 정산을 기록할까요?',
-      record_others_body: '{{from}} 님이 {{to}} 님에게 {{amount}} 지급했어요.',
       record_others_confirm: '기록',
       record_payment: '송금 기록',
       record_paid_by: '보낸 사람: {{name}}',

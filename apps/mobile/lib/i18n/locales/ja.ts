@@ -3244,8 +3244,6 @@ const ja = {
       owes: '{{from}}さん → {{to}}さん',
       group_spending: 'グループの支出',
       your_share: 'あなたの負担',
-      record_others_title: 'この支払いを記録しますか？',
-      record_others_body: '{{from}}さんが{{to}}さんに{{amount}}を支払いました。',
       record_others_confirm: '記録',
       record_payment: '支払いを記録',
       record_paid_by: '支払った人：{{name}}',

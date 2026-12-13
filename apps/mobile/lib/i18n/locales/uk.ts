@@ -3268,8 +3268,6 @@ const uk = {
       owes: '{{from}} → {{to}}',
       group_spending: 'Витрати групи',
       your_share: 'Ваша частка',
-      record_others_title: 'Записати цей платіж?',
-      record_others_body: '{{from}} → {{to}}: {{amount}}.',
       record_others_confirm: 'Записати',
       record_payment: 'Записати платіж',
       record_paid_by: 'Заплатив(ла) {{name}}',

@@ -54,6 +54,31 @@ export interface GroupDebt {
   amount: number;
 }
 
+/** Whether `payment` pays all or part of an existing debt in `debts`. */
+export function matchesGroupDebt(
+  debts: readonly GroupDebt[],
+  payment: Pick<GroupDebt, 'from' | 'to' | 'currency' | 'amount'>,
+): boolean {
+  const want = cents(payment.amount);
+  if (!(want > 0)) return false;
+  return debts.some(
+    (debt) =>
+      debt.from === payment.from &&
+      debt.to === payment.to &&
+      debt.currency === payment.currency &&
+      want <= cents(debt.amount),
+  );
+}
+
+/** Whether `payment` settles a live group debt instead of recording standalone cash. */
+export function settlesGroupDebt(
+  debts: readonly GroupDebt[],
+  payment: Pick<GroupDebt, 'from' | 'to' | 'currency' | 'amount'>,
+  { simplified, prefilled }: { simplified: boolean; prefilled: boolean },
+): boolean {
+  return (simplified || prefilled) && matchesGroupDebt(debts, payment);
+}
+
 /**
  * A payment on one bill, from the member who owes a share of it to the one
  * who paid it; on no bill (null) for money owed back on payments made on none.

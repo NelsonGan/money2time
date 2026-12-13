@@ -3249,8 +3249,6 @@ const hi = {
       owes: '{{from}} पर {{to}} का बकाया है',
       group_spending: 'समूह का खर्च',
       your_share: 'आपका हिस्सा',
-      record_others_title: 'यह भुगतान दर्ज करें?',
-      record_others_body: '{{from}} ने {{to}} को {{amount}} दिए।',
       record_others_confirm: 'दर्ज करें',
       record_payment: 'भुगतान दर्ज करें',
       record_paid_by: '{{name}} ने चुकाया',

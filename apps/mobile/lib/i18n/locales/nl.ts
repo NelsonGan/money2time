@@ -3298,8 +3298,6 @@ const nl = {
       owes: '{{from}} is {{to}} schuldig',
       group_spending: 'Uitgaven van de groep',
       your_share: 'Jouw deel',
-      record_others_title: 'Deze betaling vastleggen?',
-      record_others_body: '{{from}} betaalde {{to}} {{amount}}.',
       record_others_confirm: 'Vastleggen',
       record_payment: 'Betaling vastleggen',
       record_paid_by: 'Betaald door {{name}}',
