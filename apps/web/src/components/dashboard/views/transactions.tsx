@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
-import { foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
+import { dayPageStarts, foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
 
 import { accountOptions, categoryOptions, Dropdown, type MenuOption } from "../dropdown";
 import { SentimentIcon } from "../edit/kit";
@@ -254,13 +254,15 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
   const sliceName = useSliceName();
   const { model } = useDashboard();
   const f = useFormat();
-  const pages = Math.max(1, Math.ceil(txs.length / pageSize));
+  // Pages run on to a day's end, so a lump sum is not split across two.
+  const pageStarts = useMemo(() => dayPageStarts(txs, pageSize), [txs, pageSize]);
+  const pages = pageStarts.length;
   // A new list (another filter, another category) starts from its first page.
   const [paging, setPaging] = useState<{ list: Tx[]; page: number }>({ list: txs, page: 0 });
   const page = paging.list === txs ? Math.min(paging.page, pages - 1) : 0;
   const setPage = (update: (current: number) => number) => setPaging({ list: txs, page: update(page) });
 
-  const slice = useMemo(() => txs.slice(page * pageSize, page * pageSize + pageSize), [txs, page, pageSize]);
+  const slice = useMemo(() => txs.slice(pageStarts[page], pageStarts[page + 1] ?? txs.length), [txs, page, pageStarts]);
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
   const toggleGroup = (key: string) =>
     setOpenGroups((current) => {

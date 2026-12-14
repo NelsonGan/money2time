@@ -1520,6 +1520,7 @@ export function AlbumDetailScreen({
           selfId={group.self.id}
           open={editingDebts.open}
           previous={editingDebts.previous}
+          simplified={groupSimplified}
           currencies={paymentCurrencies}
           editing={editingPayment}
           onClose={() => setEditingPayment(null)}

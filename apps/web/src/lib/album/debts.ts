@@ -545,6 +545,28 @@ export function settleDebt(
     : asMuchAsFits(most, (amount) => paidFor(amount, false), maxRows);
 }
 
+/** `open` less the payments in `paid`, in `currency`, share by share. */
+function lessPaid(
+  open: readonly OpenShare[],
+  paid: readonly BillPayment[],
+  currency: string,
+): OpenShare[] {
+  const key = (item: { expenseId: string | null; from: string; to: string }) =>
+    JSON.stringify([item.expenseId, item.from, item.to]);
+  const left = new Map<string, number>();
+  for (const payment of paid) {
+    left.set(key(payment), (left.get(key(payment)) ?? 0) + cents(payment.amount));
+  }
+  return open.flatMap((share) => {
+    if (share.currency !== currency) return [share];
+    const taken = Math.min(left.get(key(share)) ?? 0, cents(share.amount));
+    if (taken <= 0) return [share];
+    left.set(key(share), (left.get(key(share)) ?? 0) - taken);
+    const rest = cents(share.amount) - taken;
+    return rest > 0 ? [{ ...share, amount: rest / 100 }] : [];
+  });
+}
+
 /**
  * Record actual cash, even when the receiver owes more in the other direction.
  * The pair's net is useful for the preview but is not a limit on what the
@@ -564,6 +586,7 @@ export function recordPaymentRows(
     deleted?: boolean;
   }[] = [],
   maxRows = Infinity,
+  simplified = false,
 ): BillPayment[] {
   let left = cents(debt.amount);
   if (left <= 0 || debt.from === debt.to) return [];
@@ -594,6 +617,45 @@ export function recordPaymentRows(
         return bills.filter((share) => keys.has(key(share)));
       })()
     : [];
+  // A group that simplifies its debts lists the two's simplified debt, which
+  // can run along other members' bills. A new payment, or a changed one with
+  // no leg left open on a bill, that the two's own bills don't cover pays
+  // those bills first, then as much of the simplified debt as is left along
+  // its route, as Settle up would, and only the rest is recorded as below.
+  // Without this, a payment past the two's own bills would pay no other
+  // bill. A payment their own bills cover takes the path below, as without
+  // Simplify. Cut short by `maxRows`, the part paid is all of this act: the
+  // rest of the debt goes first in the next one.
+  if (simplified && !route.length && net < left) {
+    const own =
+      net > 0
+        ? settleDebt(pair, { ...debt, amount: net / 100 }, { simplified: false, maxRows })
+        : [];
+    const room = maxRows - own.length;
+    if (room <= 0) return own;
+    const afterOwn = lessPaid(open, own, debt.currency);
+    const remaining = left - cents(paidFrom(own, debt.from));
+    const rest = { ...debt, amount: remaining / 100 };
+    const whole = settleDebt(afterOwn, rest, { simplified: true });
+    const along =
+      whole.length <= room
+        ? whole
+        : settleDebt(afterOwn, rest, { simplified: true, maxRows: room });
+    if (along !== whole) return [...own, ...along];
+    const paid = cents(paidFrom(along, debt.from));
+    if (along.length || own.length) {
+      const after =
+        paid < remaining
+          ? recordPaymentRows(
+              lessPaid(afterOwn, along, debt.currency),
+              { ...debt, amount: (remaining - paid) / 100 },
+              [],
+              room - along.length,
+            )
+          : [];
+      return [...own, ...along, ...after];
+    }
+  }
   // A simplified payment can go through another member. Keep that path
   // only for the original endpoints, on legs still open on the same bills.
   const routedFlow =

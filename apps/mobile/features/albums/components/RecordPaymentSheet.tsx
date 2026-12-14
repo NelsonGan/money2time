@@ -179,7 +179,7 @@ export function RecordPaymentSheet({
   const planned = to
     ? settlesDebt
       ? settleDebt(open, probe, { simplified })
-      : recordPaymentRows(open, probe, previous)
+      : recordPaymentRows(open, probe, previous, Infinity, simplified)
     : [];
   const canRecord = !!to && to !== from && amount > 0;
   const confirm = () => {

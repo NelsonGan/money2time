@@ -5005,8 +5005,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const undoing = new Set(undo.map((write) => String(write.row.id)));
         // Record a payment pays the two people's own debt on their own bills
         // whether or not the group simplifies, so the bills between them
-        // (and the user's entries for them) are paid, as its sheet says.
-        const simplified = !record && albumGroupsRepository.simplifiesDebts(groupId);
+        // (and the user's entries for them) are paid, as its sheet says; in
+        // a group that simplifies, after the simplified debt between them,
+        // along its bills (`recordPaymentRows`).
+        const simplifies = albumGroupsRepository.simplifiesDebts(groupId);
+        const simplified = !record && simplifies;
         const today = dayKeyFromDateLocal(new Date());
         // A debt across more bills than one change takes (`MAX_WRITE_ROWS`)
         // is paid in parts, each its own act, until all of it is paid.
@@ -5040,7 +5043,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Keep an edit atomic, including all legs of a simplified payment.
           // The write validator rejects oversized edits without undoing anything.
           const rows = record
-            ? recordPaymentRows(open, remaining, previous, opts.replacing ? Infinity : maxRows)
+            ? recordPaymentRows(
+                open,
+                remaining,
+                previous,
+                opts.replacing ? Infinity : maxRows,
+                simplifies,
+              )
             : settleDebt(open, remaining, { simplified, maxRows });
           if (rows.length === 0) break;
           const ids = batchPaymentIds(rows.length, record ? RECORDING_BATCH_PREFIX : '');
