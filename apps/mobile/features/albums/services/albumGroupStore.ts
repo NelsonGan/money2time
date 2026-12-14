@@ -47,8 +47,20 @@ function unchanged<T>(key: string, rows: T[]): T[] {
   return rows;
 }
 
+let version = 0;
+
+/**
+ * A number that goes up each time the groups' rows may have changed: what a
+ * reader of something worked out from them (a shared album's card total)
+ * keys on.
+ */
+export function albumGroupsVersion(): number {
+  return version;
+}
+
 /** A group's rows may have changed (a sync, an edit, a share or its end): readers look again. */
 export function notifyAlbumGroups(): void {
+  version += 1;
   cache.clear();
   expenseCache.clear();
   allBillsCache.clear();

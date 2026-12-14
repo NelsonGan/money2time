@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
-import type { Tx } from "@/lib/backup/model";
+import type { Model, Trip, Tx } from "@/lib/backup/model";
 import { breakdownKey, groupBillConverter, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
@@ -193,6 +193,23 @@ export function TimeView() {
   );
 }
 
+
+/**
+ * A group bill's share in the main currency by the album's own rates (1 main
+ * = rate), else the app's, else the entry's saved one; and in hours by its
+ * month's rate.
+ */
+function groupConversion(model: Model, trip: Trip) {
+  const toMain = groupBillConverter(model.currency, trip.fxRates, model.raw.exchange_rates);
+  return {
+    toMain,
+    toMainOf: (share: number, tx: Tx) => toMain(share, tx.currency) ?? (tx.reportingRate ? share * tx.reportingRate : null),
+    hoursFor: (amount: number, month: string) => {
+      const rate = model.rateForMonth(month);
+      return rate > 0 ? amount / rate : 0;
+    },
+  };
+}
 export function TripsView() {
   const t = useTranslations("dashboard.trips");
   const tc = useTranslations("dashboard.common");
@@ -219,10 +236,20 @@ export function TripsView() {
     return map;
   }, [model.splits]);
   const trips = useMemo(() => {
-    const shared = new Set([...sharedAlbumIds(model.txs), ...groupAlbumIds(model.raw)]);
+    const grouped = groupAlbumIds(model.raw);
+    const shared = new Set([...sharedAlbumIds(model.txs), ...grouped]);
     return model.trips.map((trip) => {
       const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
-      const own = shared.has(trip.id) ? memberTransactions(txs, splitsByTx, { kind: "self" }) : null;
+      // The user's share, as the trip's breakdown shows it for them: a shared
+      // album's bills by the group's shares at the album's rates.
+      const group = grouped.has(trip.id) ? albumGroupOf(model.raw, trip.id) : null;
+      const convert = group?.selfId ? groupConversion(model, trip) : null;
+      const own =
+        group?.selfId && convert
+          ? groupBreakdownTransactions(txs, [], group.bills, splitsByTx, group.selfId, group.selfId, convert.toMainOf, (amount, tx) => convert.hoursFor(amount, tx.month))
+          : shared.has(trip.id)
+            ? memberTransactions(txs, splitsByTx, { kind: "self" })
+            : null;
       const spend = sumAmt((own ?? txs).filter((tx) => tx.spending));
       const days = trip.start && trip.end ? Math.max(1, daysBetween(trip.start, trip.end) + 1) : 1;
       return { trip, txs, own, spend, days };
@@ -258,17 +285,10 @@ export function TripsView() {
   const groupMemberId = group ? (memberKey === "self" ? group.selfId : (people.find((p) => p.key === memberKey)?.key.slice("member:".length) ?? null)) : null;
   const groupTxs = useMemo(() => {
     if (!selected || !group?.selfId) return null;
-    const trip = selected.trip;
-    // The album's own rates (1 main = rate), else the app's.
-    const toMain = groupBillConverter(model.currency, trip.fxRates, model.raw.exchange_rates);
-    const hoursFor = (amount: number, month: string) => {
-      const rate = model.rateForMonth(month);
-      return rate > 0 ? amount / rate : 0;
-    };
+    const { toMain, toMainOf, hoursFor } = groupConversion(model, selected.trip);
     const others = countedOthersBillTxs(group, new Set(selected.txs.map((tx) => tx.id)), toMain, hoursFor);
-    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId,
-      (share, tx) => toMain(share, tx.currency) ?? (tx.reportingRate ? share * tx.reportingRate : null),
-      (amount, tx) => hoursFor(amount, tx.month),
+    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId, toMainOf, (amount, tx) =>
+      hoursFor(amount, tx.month),
     );
   }, [group, groupMemberId, model, selected, splitsByTx]);
   // Each entry at the member's share of it, by its own rate; null for everyone.
