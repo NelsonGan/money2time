@@ -107,7 +107,7 @@ describe('usesAlbumCategoryPicker', () => {
     ).toBe(true);
   });
 
-  it('uses personal categories for an unsplit own entry in a live shared album (solo group or Just for me)', () => {
+  it('keeps album categories for a new unsplit entry in a live shared album (solo group or Just for me)', () => {
     expect(
       usesAlbumCategoryPicker({
         hasAlbumCategories: true,
@@ -116,7 +116,19 @@ describe('usesAlbumCategoryPicker', () => {
         mode: 'create',
         hasInitialSplits: false,
       }),
-    ).toBe(false);
+    ).toBe(true);
+  });
+
+  it('keeps album categories when everyone is removed from a new shared album bill', () => {
+    expect(
+      usesAlbumCategoryPicker({
+        hasAlbumCategories: true,
+        groupBill: true,
+        hasFriendSplits: false,
+        mode: 'create',
+        hasInitialSplits: true,
+      }),
+    ).toBe(true);
   });
 
   it('switches to personal categories when detaching a live shared album bill by removing all friends', () => {
