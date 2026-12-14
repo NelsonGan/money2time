@@ -1305,6 +1305,8 @@
       "allAccounts": "Alle konti",
       "feeling": "Følelse",
       "allFeelings": "Alle følelser",
+      "tag": "Tag",
+      "allTags": "Alle tags",
       "feelings": {
         "happy": "Føltes godt",
         "neutral": "Hverken eller",

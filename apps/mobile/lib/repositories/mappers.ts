@@ -86,6 +86,7 @@ import { NO_TRANSACTION_LOCATION } from '~/types';
 import { clampFirstDayOfMonth } from '~/utils/financialMonth';
 import { assetRefsInColumnValue } from '~/utils/receiptList';
 import { isAnchorDay } from '~/utils/recurringRules';
+import { NO_TAGS, parseTagsColumn } from '~/utils/tags';
 
 function asAccountType(value: string): Account['type'] {
   switch (value) {
@@ -763,6 +764,7 @@ export function toTransaction(row: TransactionRow): Transaction {
       row.placeId,
       row.placeCategory,
     ),
+    tags: parseTagsColumn(row.tags),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     deletedAt: row.deletedAt,
@@ -834,7 +836,7 @@ export const TRANSACTION_RAW_COLUMNS_SQL = `
   t.instalment_rule_id, t.instalment_number, t.created_by, t.member_id, t.fee_of_id,
   t.album_group_id, t.album_category, t.album_category_name, t.album_category_icon,
   t.latitude, t.longitude, t.place_name, t.place_address, t.place_id, t.place_category,
-  t.extra_receipt_uris`;
+  t.extra_receipt_uris, t.tags`;
 
 type RawValue = string | number | null;
 
@@ -899,16 +901,17 @@ export function toTransactionWithRelationsFromRaw(
       values[45],
       values[46],
     ),
-    accountName: (values[48] as string | null) ?? null,
-    fromAccountName: (values[49] as string | null) ?? null,
-    toAccountName: (values[50] as string | null) ?? null,
+    tags: parseTagsColumn(values[48]),
+    accountName: (values[49] as string | null) ?? null,
+    fromAccountName: (values[50] as string | null) ?? null,
+    toAccountName: (values[51] as string | null) ?? null,
     ...withAlbumCategory(values[38], values[39], values[40], {
-      categoryName: (values[51] as string | null) ?? null,
-      categoryParentId: (values[53] as string | null) ?? null,
-      categoryParentName: (values[54] as string | null) ?? null,
-      categoryIcon: (values[52] as string | null) ?? null,
+      categoryName: (values[52] as string | null) ?? null,
+      categoryParentId: (values[54] as string | null) ?? null,
+      categoryParentName: (values[55] as string | null) ?? null,
+      categoryIcon: (values[53] as string | null) ?? null,
     }),
-    instalmentCount: (values[55] as number | null) ?? null,
+    instalmentCount: (values[56] as number | null) ?? null,
   };
 }
 
@@ -998,6 +1001,8 @@ const TRANSACTION_SPARSE_DEFAULTS: Readonly<Record<string, RawValue>> = {
   place_category: null,
   // Most entries keep one receipt at most.
   extra_receipt_uris: null,
+  // Only the entries the user tagged.
+  tags: null,
 };
 
 const SPARSE_COLUMNS = TRANSACTION_RAW_COLUMNS.filter(
@@ -1196,6 +1201,7 @@ export function createTransactionAssembler(
       albumCategoryName: null,
       albumCategoryIcon: null,
       ...NO_TRANSACTION_LOCATION,
+      tags: NO_TAGS,
       accountName: nameOf(common[8]),
       fromAccountName: nameOf(common[9]),
       toAccountName: nameOf(common[10]),

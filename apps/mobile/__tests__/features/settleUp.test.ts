@@ -60,6 +60,7 @@ function makeTx(overrides: Partial<TransactionWithRelations>): TransactionWithRe
     placeAddress: null,
     placeId: null,
     placeCategory: null,
+    tags: [],
     reportingCurrency: 'USD',
     reportingAmount: 100,
     fxRate: 1,

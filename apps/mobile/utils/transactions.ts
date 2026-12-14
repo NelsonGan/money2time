@@ -1,5 +1,6 @@
 import type { MonthCycleInput, TransactionSplit, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso } from '~/utils/financialMonth';
+import { formatTagList } from '~/utils/tags';
 import { insertTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
 
 export interface MonthSummary {
@@ -228,8 +229,11 @@ export function reconcileTransactionRows(
 export function transactionSearchText(transaction: {
   note: string | null;
   details: string | null;
+  tags?: readonly string[];
 }): string {
-  const { note, details } = transaction;
-  if (!details) return (note ?? '').toLowerCase();
-  return `${note ?? ''}\n${details}`.toLowerCase();
+  const { note, details, tags } = transaction;
+  // Tags read as "#trip", so "#tri" finds them and so does "trip".
+  const tagText = tags && tags.length > 0 ? `\n${formatTagList(tags)}` : '';
+  if (!details) return `${note ?? ''}${tagText}`.toLowerCase();
+  return `${note ?? ''}\n${details}${tagText}`.toLowerCase();
 }

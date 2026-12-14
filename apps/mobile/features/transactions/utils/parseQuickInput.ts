@@ -1,8 +1,11 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
+import { extractHashtags } from '~/utils/tags';
 
 export interface ParsedQuickInput {
   amount: number | null;
   note: string;
+  /** The "#tags" typed anywhere in the text (utils/tags.ts). */
+  tags: string[];
 }
 
 const NUMBER_TOKEN_PATTERN = /(?:^|\s)([+\-]?\d{1,12}(?:[.,]\d{1,4})?)(?=\s|$)/g;
@@ -15,7 +18,17 @@ function toNumber(token: string): number | null {
   return Math.abs(value);
 }
 
+/**
+ * Reads "Ramen 38 #japan2026" as amount 38, note "Ramen" and the tag
+ * "japan2026". Tags come out first, so the digits in "#japan2026" are never
+ * read as the amount.
+ */
 export function parseQuickInput(raw: string): ParsedQuickInput {
+  const { text, tags } = extractHashtags(raw);
+  return { ...parseAmountAndNote(text), tags };
+}
+
+function parseAmountAndNote(raw: string): Omit<ParsedQuickInput, 'tags'> {
   const trimmed = raw.trim();
   if (!trimmed) return { amount: null, note: '' };
 

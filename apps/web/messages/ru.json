@@ -1305,6 +1305,8 @@
       "allAccounts": "Все счета",
       "feeling": "Ощущение",
       "allFeelings": "Любое ощущение",
+      "tag": "Тег",
+      "allTags": "Все теги",
       "feelings": {
         "happy": "Было приятно",
         "neutral": "Ни то ни сё",

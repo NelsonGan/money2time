@@ -20,6 +20,7 @@ import { normalizeMoneyAmount } from '~/utils/formatters';
 import { newId, nowIso } from '~/utils/id';
 import { escapeLike, rankNoteSuggestions } from '~/utils/noteSuggestions';
 import { perfSpan } from '~/utils/perfTrace';
+import { serializeTags } from '~/utils/tags';
 import { storedDayRange, toStoredDate } from '~/utils/transactionDate';
 import { sortTransactions } from '~/utils/transactionSorting';
 
@@ -136,6 +137,23 @@ export interface CreateTransactionInput {
   placeAddress?: string | null;
   placeId?: string | null;
   placeCategory?: string | null;
+  /**
+   * Hashtags without the "#" (utils/tags.ts). Left out, an edit keeps the
+   * entry's tags; an empty list clears them.
+   */
+  tags?: readonly string[] | null;
+}
+
+/**
+ * The row values of an input's tags: the `tags` column (JSON, NULL for none)
+ * in place of the list, and nothing when the input leaves them alone.
+ */
+function withTagsColumn<T extends Partial<CreateTransactionInput>>(
+  input: T,
+): Omit<T, 'tags'> & { tags?: string | null } {
+  if (!('tags' in input)) return input as Omit<T, 'tags'>;
+  const { tags, ...rest } = input;
+  return { ...rest, tags: serializeTags(tags) };
 }
 
 const LOCATION_KEYS = [
@@ -779,6 +797,7 @@ class TransactionsRepository {
         placeAddress: normalizedInput.placeAddress ?? null,
         placeId: normalizedInput.placeId ?? null,
         placeCategory: normalizedInput.placeCategory ?? null,
+        tags: serializeTags(normalizedInput.tags),
         recurrencePattern: 'none',
         recurrenceInterval: 1,
         recurrenceEndDate: null,
@@ -795,7 +814,7 @@ class TransactionsRepository {
     const normalizedUpdates = normalizeTransactionInput(withoutCreator(updates));
     db.update(transactionsTable)
       .set({
-        ...normalizedUpdates,
+        ...withTagsColumn(normalizedUpdates),
         updatedAt: nowIso(),
       })
       .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))
@@ -824,7 +843,7 @@ class TransactionsRepository {
         const input = normalizeTransactionInput(withoutCreator(update.input));
         db.update(transactionsTable)
           .set({
-            ...input,
+            ...withTagsColumn(input),
             updatedAt: now,
           })
           .where(and(eq(transactionsTable.id, id), isNull(transactionsTable.deletedAt)))

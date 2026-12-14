@@ -1305,6 +1305,8 @@
       "allAccounts": "ทุกบัญชี",
       "feeling": "ความรู้สึก",
       "allFeelings": "ทุกความรู้สึก",
+      "tag": "แท็ก",
+      "allTags": "แท็กทั้งหมด",
       "feelings": {
         "happy": "รู้สึกดี",
         "neutral": "เฉย ๆ",

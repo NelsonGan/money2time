@@ -29,6 +29,7 @@ import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
 import { paidWithoutTransfer, setOffSettlements, type PaybackMeta, paybackNote, paybackPersonKey, settlementBatchOf } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
+import { tagsOf } from "./tags";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
 import { peopleOf, personKeyOf, type Person } from "./people";
@@ -146,6 +147,8 @@ export type Tx = {
   recurring?: boolean;
   /** Where it happened (`placeOf`), shown in the entry's editor; absent when untagged or from an older app. */
   place?: TxPlace;
+  /** Hashtags without the "#" (`tagsOf`); absent when untagged or from an older app. */
+  tags?: string[];
   /**
    * A shared album's bill the user is not on (`othersBillTxs`), listed
    * read-only in its album: who paid the whole bill ("" when unnamed) and its
@@ -582,6 +585,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       !(date.getHours() === 0 && date.getMinutes() === 0 && date.getSeconds() === 0 && date.getMilliseconds() === 0);
     // Only an expense or income has a place, as on the phone.
     const place = type === "expense" || type === "income" ? placeOf(row) : null;
+    const tags = tagsOf(row);
     txs.push({
       id: row.id,
       type,
@@ -620,6 +624,7 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
       ...(isAlbumCategoryKey(row.album_category) && typeof row.album_category_name === "string" && row.album_category_name.trim() ? { albumCategoryName: row.album_category_name.slice(0, 64) } : null),
       ...(isAlbumCategoryKey(row.album_category) && typeof row.album_category_icon === "string" && ALBUM_CATEGORY_ICON.test(row.album_category_icon) ? { albumCategoryIcon: row.album_category_icon } : null),
       ...(place ? { place } : null),
+      ...(tags.length > 0 ? { tags } : null),
       ...(people.length ? { person: personKeyOf(row.member_id, people) } : null),
     });
   }

@@ -29,6 +29,7 @@ import {
   type TransactionWithRelations,
 } from '~/types';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { NO_TAGS } from '~/utils/tags';
 import { compareTransactionsByDateDesc } from '~/utils/transactionSorting';
 
 /** The bill a payback transfer paid back, who paid it, and its group/settlement context. */
@@ -226,6 +227,7 @@ export function buildPaybackRows(
         albumCategoryName: null,
         albumCategoryIcon: null,
         ...NO_TRANSACTION_LOCATION,
+        tags: NO_TAGS,
         type: 'transfer',
         ...paybackRowAmount(bill, split.amount, currencyOf, rateTable),
         reportingCurrency: null,

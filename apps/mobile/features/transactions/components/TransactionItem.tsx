@@ -52,6 +52,7 @@ import {
   formatRelativeDate,
   formatTransactionTime,
 } from '~/utils/formatters';
+import { formatTagList } from '~/utils/tags';
 
 type TransactionDisplaySettings = Pick<
   UserSettings,
@@ -804,6 +805,19 @@ const TransactionItemBody = memo(
               {subtitlePrimary}
             </Text>
           ) : null}
+          {transaction.tags.length > 0 ? (
+            <Text
+              variant="caption"
+              tone="primary"
+              className={cn(captionSizeClass, compact ? '' : 'mt-0.5')}
+              numberOfLines={1}
+              accessibilityLabel={I18n.t('tags.row_label', {
+                tags: transaction.tags.join(', '),
+              })}
+            >
+              {formatTagList(transaction.tags)}
+            </Text>
+          ) : null}
           {paybackRow ? (
             <TransactionAccountBadge
               account={fromAccount}
@@ -1421,6 +1435,7 @@ export const TransactionItem = memo(
     // where a refresh can hand back an object with the old timestamp.
     prev.transaction.reimbursable === next.transaction.reimbursable &&
     prev.transaction.albumGroupId === next.transaction.albumGroupId &&
+    prev.transaction.tags === next.transaction.tags &&
     // A payback row (`buildPaybackRows`) is rebuilt from its split and bill, so
     // what it shows can change while neither timestamp moves (the account's
     // currency, a rate arriving).

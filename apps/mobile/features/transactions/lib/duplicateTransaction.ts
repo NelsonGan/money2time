@@ -56,6 +56,8 @@ export function buildDuplicateInput(
     // Shared ledgers: the copy is still that person's entry; whoever made the
     // copy is stamped as having added it.
     memberId: transaction.memberId ?? null,
+    // A copy is the same kind of spending (utils/tags.ts).
+    ...(transaction.tags.length > 0 ? { tags: transaction.tags } : {}),
     // The same purchase again is usually at the same place; the
     // repository drops a half location.
     ...(typeof transaction.latitude === 'number' && typeof transaction.longitude === 'number'

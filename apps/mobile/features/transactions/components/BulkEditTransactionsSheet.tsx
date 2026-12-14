@@ -15,12 +15,17 @@ import {
 } from '~/components/ui';
 import { spacing } from '~/constants/designSystem';
 import { useApp } from '~/context/AppContext';
+import { TagEditor } from '~/features/tags/components/TagEditor';
+import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import type { Category, CategoryType } from '~/types';
 import { cn } from '~/utils';
 import { resolveCategoryIcon } from '~/utils/categoryIcons';
+import { withColorAlpha } from '~/utils/color';
 import { formatDateInput } from '~/utils/formatters';
+import { editTags, hasTag, NO_TAGS } from '~/utils/tags';
 
 import type { BulkTransactionChanges } from '../lib/bulkEdit';
 
@@ -29,6 +34,7 @@ export {
   type BulkEditTarget,
   type BulkTransactionChanges,
   canBulkChangeAccount,
+  tagsOfSelection,
 } from '../lib/bulkEdit';
 
 const SCROLL_CONTENT_STYLE = {
@@ -94,6 +100,8 @@ interface BulkEditTransactionsSheetProps {
   offerAccount?: boolean;
   /** The expense categories to offer instead of the user's (a shared album's own). */
   expenseCategories?: Category[];
+  /** The tags on the selected entries, offered under "Remove tags" (`tagsOfSelection`). */
+  selectionTags?: readonly string[];
   onClose: () => void;
   onApply: (changes: BulkTransactionChanges) => void;
 }
@@ -109,9 +117,11 @@ export function BulkEditTransactionsSheet({
   categoryTypes,
   offerAccount = false,
   expenseCategories,
+  selectionTags = NO_TAGS,
   onClose,
   onApply,
 }: BulkEditTransactionsSheetProps) {
+  const themeColors = useThemeColors();
   const { categories, accounts, accountGroups, getAccountById } = useApp();
   const [accountId, setAccountId] = useState<string | null>(null);
   const [accountPickerOpen, setAccountPickerOpen] = useState(false);
@@ -124,6 +134,8 @@ export function BulkEditTransactionsSheet({
   const [incomeCategoryId, setIncomeCategoryId] = useState<string | null>(null);
   const [expenseCategoryId, setExpenseCategoryId] = useState<string | null>(null);
   const [activeCategoryPicker, setActiveCategoryPicker] = useState<CategoryType | null>(null);
+  const [addTags, setAddTags] = useState<string[]>([]);
+  const [removeTags, setRemoveTags] = useState<string[]>([]);
 
   const categoryData = useMemo(
     () => ({
@@ -146,6 +158,8 @@ export function BulkEditTransactionsSheet({
     setActiveCategoryPicker(null);
     setAccountId(null);
     setAccountPickerOpen(false);
+    setAddTags([]);
+    setRemoveTags([]);
   }, [visible]);
 
   const hasBulkChanges =
@@ -153,6 +167,8 @@ export function BulkEditTransactionsSheet({
     bulkNoteTouched ||
     incomeCategoryId !== null ||
     expenseCategoryId !== null ||
+    addTags.length > 0 ||
+    removeTags.length > 0 ||
     (offerAccount && accountId !== null);
   const account = accountId ? getAccountById(accountId) : undefined;
 
@@ -171,6 +187,14 @@ export function BulkEditTransactionsSheet({
     if (expenseCategoryId && categoryTypes.includes('expense')) {
       changes.expenseCategoryId = expenseCategoryId;
     }
+    if (addTags.length > 0) {
+      changes.addTags = addTags;
+      void trackEvent(AnalyticsEvents.TRANSACTION_TAGGED, {
+        source: 'bulk',
+        count: selectedCount,
+      });
+    }
+    if (removeTags.length > 0) changes.removeTags = removeTags;
     if (Object.keys(changes).length === 0) return;
     onApply(changes);
   };
@@ -331,6 +355,62 @@ export function BulkEditTransactionsSheet({
 
           {categoryTypes.includes('income') ? renderCategoryField('income') : null}
           {categoryTypes.includes('expense') ? renderCategoryField('expense') : null}
+
+          <View className="gap-2.5">
+            <Text variant="caption" tone="muted">
+              {I18n.t('tags.bulk_add')}
+            </Text>
+            <TagEditor value={addTags} onChange={setAddTags} suggestionLimit={10} />
+          </View>
+
+          {selectionTags.length > 0 ? (
+            <View className="gap-2.5">
+              <Text variant="caption" tone="muted">
+                {I18n.t('tags.bulk_remove')}
+              </Text>
+              <View className="flex-row flex-wrap gap-2">
+                {selectionTags.map((tag) => {
+                  const removing = hasTag(removeTags, tag);
+                  return (
+                    <Pressable
+                      key={tag}
+                      onPress={() => {
+                        void triggerHaptic('selection');
+                        setRemoveTags((current) =>
+                          removing ? editTags(current, [], [tag]) : editTags(current, [tag]),
+                        );
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: removing }}
+                      accessibilityLabel={I18n.t('tags.remove_tag', { tag })}
+                      className="h-8 flex-row items-center rounded-full border px-3 active:opacity-70"
+                      style={{
+                        borderColor: removing
+                          ? themeColors.error
+                          : withColorAlpha(themeColors.primary, 0.28),
+                        backgroundColor: removing
+                          ? withColorAlpha(themeColors.error, 0.1)
+                          : withColorAlpha(themeColors.primary, 0.08),
+                      }}
+                    >
+                      <Text
+                        variant="caption"
+                        style={{
+                          color: removing ? themeColors.error : themeColors.primary,
+                          textDecorationLine: removing ? 'line-through' : 'none',
+                        }}
+                      >
+                        {`#${tag}`}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text variant="caption" tone="muted">
+                {I18n.t('tags.bulk_remove_hint')}
+              </Text>
+            </View>
+          ) : null}
         </ScrollView>
         <DatePickerModal
           visible={bulkDateModalVisible}

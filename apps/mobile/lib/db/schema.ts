@@ -199,6 +199,9 @@ export const transactionsTable = sqliteTable('transactions', {
   placeAddress: text('place_address'),
   placeId: text('place_id'),
   placeCategory: text('place_category'),
+  // Migration 111: hashtags, a JSON array of names without the "#" (NULL: none).
+  // See utils/tags.ts.
+  tags: text('tags'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
   deletedAt: text('deleted_at'),

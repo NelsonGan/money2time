@@ -1305,6 +1305,8 @@
       "allAccounts": "모든 계좌",
       "feeling": "기분",
       "allFeelings": "모든 기분",
+      "tag": "태그",
+      "allTags": "모든 태그",
       "feelings": {
         "happy": "만족스러웠어요",
         "neutral": "그저 그랬어요",

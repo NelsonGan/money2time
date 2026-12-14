@@ -1305,6 +1305,8 @@
       "allAccounts": "Усі рахунки",
       "feeling": "Відчуття",
       "allFeelings": "Будь-яке відчуття",
+      "tag": "Тег",
+      "allTags": "Усі теги",
       "feelings": {
         "happy": "Було приємно",
         "neutral": "Ані так, ані так",

@@ -170,6 +170,7 @@ import {
 import { WebDashboardScreen } from '~/features/settings/screens/WebDashboardScreen';
 import { useOpenLedgerSharedAndActive } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { JoinLedgerScreen } from '~/features/sharedLedgers/screens/JoinLedgerScreen';
+import { TagDetailScreen, TagsScreen } from '~/features/tags';
 import { TaxChecklistScreen } from '~/features/taxRelief/screens/TaxChecklistScreen';
 import { TaxGroupScreen } from '~/features/taxRelief/screens/TaxGroupScreen';
 import { TaxIncomeScreen } from '~/features/taxRelief/screens/TaxIncomeScreen';
@@ -1150,6 +1151,7 @@ function MainShellScreen({
     navigation.navigate('Tutorials');
   }, [navigation]);
   const openSpendingMap = useCallback(() => navigation.navigate('SpendingMap'), [navigation]);
+  const openTags = useCallback(() => navigation.navigate('Tags'), [navigation]);
   const openItemEditorFromAssets = useCallback(() => openItemEditor(), [openItemEditor]);
   const openAddTransactionForAccount = useCallback(
     (accountId: string) =>
@@ -1489,6 +1491,7 @@ function MainShellScreen({
             onOpenInstalments={openInstalments}
             onOpenTutorials={openTutorials}
             onOpenSpendingMap={openSpendingMap}
+            onOpenTags={openTags}
             onOpenEditTransaction={openTransactionEditor}
             onOpenAddTransaction={openAddTransactionDetailed}
             onScreenChange={handleSettingsScreenChange}
@@ -2518,6 +2521,44 @@ function SpendingMapRouteScreen({ navigation }: RootStackRouteProps<'SpendingMap
         requestOpenTab('settings');
         requestOpenSettingsScreen('AccountSettings');
       }}
+    />
+  );
+}
+
+function TagsRouteScreen({ navigation }: RootStackRouteProps<'Tags'>) {
+  return (
+    <TagsScreen
+      onBack={() => navigation.goBack()}
+      onOpenTag={(tag, period) =>
+        navigation.navigate('TagDetail', {
+          tag,
+          period: { kind: period.kind, anchor: period.anchor.toISOString() },
+        })
+      }
+    />
+  );
+}
+
+function TagDetailRouteScreen({ route, navigation }: RootStackRouteProps<'TagDetail'>) {
+  const { tag, period } = route.params;
+  const initialPeriod = useMemo(
+    () => (period ? { kind: period.kind, anchor: new Date(period.anchor) } : undefined),
+    // Only the period it opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const onBack = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+  }, [navigation]);
+  return (
+    <TagDetailScreen
+      tag={tag}
+      initialPeriod={initialPeriod}
+      onBack={onBack}
+      onRenamed={(name) => navigation.setParams({ tag: name })}
+      onOpenTransaction={(transaction) =>
+        navigation.navigate('EditTransaction', { transactionId: transaction.id })
+      }
     />
   );
 }
@@ -3706,6 +3747,8 @@ function AppContent() {
             <RootStack.Screen name="Tutorials" component={TutorialsRouteScreen} />
             <RootStack.Screen name="TutorialDetail" component={TutorialDetailRouteScreen} />
             <RootStack.Screen name="SpendingMap" component={SpendingMapRouteScreen} />
+            <RootStack.Screen name="Tags" component={TagsRouteScreen} />
+            <RootStack.Screen name="TagDetail" component={TagDetailRouteScreen} />
             <RootStack.Screen
               name="NotificationHistory"
               component={NotificationHistoryRouteScreen}

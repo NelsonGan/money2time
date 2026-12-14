@@ -133,6 +133,11 @@ export type TransactionRow = Row & {
   place_address?: string | null;
   place_id?: string | null;
   place_category?: string | null;
+  /**
+   * Hashtags (the app's migration 111): a JSON array of names
+   * without the "#"; null when untagged, absent from an older app (`tags.ts`).
+   */
+  tags?: string | null;
   /** The receipt photo's path under user-assets/; null or absent when it has none. */
   receipt_uri?: string | null;
   /**

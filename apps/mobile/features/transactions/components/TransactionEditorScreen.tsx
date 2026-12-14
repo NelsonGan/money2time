@@ -115,6 +115,8 @@ import { useCurrentPlace } from '~/features/places/hooks/useCurrentPlace';
 import { toTransactionLocation } from '~/features/places/lib/placeLocation';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
+import { AddTagChip, TagChip, TagPickerSheet } from '~/features/tags';
+import { useTagUsage } from '~/features/tags/hooks/useTagUsage';
 import {
   NumpadPanel,
   ReceiptViewerModal,
@@ -212,6 +214,13 @@ import {
   type RepeatingPattern,
   storedRecurrenceOf,
 } from '~/utils/recurringRules';
+import {
+  editTags,
+  extractHashtags,
+  hasTag,
+  snapTagCasing,
+  takeFinishedHashtags,
+} from '~/utils/tags';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
 type ActiveField =
@@ -368,6 +377,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  tagRowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingRight: 16,
+  },
   accountChip: {
     maxWidth: 150,
   },
@@ -474,6 +489,8 @@ interface TransactionEditorInitialValues {
   memberId: string | null;
   /** Where it happened, or null. */
   location?: TransactionLocation | null;
+  /** Hashtags without the "#" (utils/tags.ts). */
+  tags?: readonly string[];
 }
 
 /** What a save carries beside the transaction itself. */
@@ -1007,6 +1024,13 @@ export function TransactionEditorScreen({
   const [transferFxModalVisible, setTransferFxModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(initialCategorySelectionId);
   const [note, setNote] = useState(initialValues?.note ?? '');
+  // Hashtags. A "#tag" typed into the note moves here once it is finished
+  // (a space after it), and at save; the sheet edits them directly.
+  const [tags, setTags] = useState<string[]>(() => [...(initialValues?.tags ?? [])]);
+  const [tagSheetVisible, setTagSheetVisible] = useState(false);
+  const { spellings: tagSpellings } = useTagUsage();
+  const tagSpellingsRef = useRef(tagSpellings);
+  tagSpellingsRef.current = tagSpellings;
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
   const [details, setDetails] = useState(initialValues?.details ?? '');
@@ -2711,7 +2735,10 @@ export function TransactionEditorScreen({
       ? Number(amount)
       : normalizeMoneyAmount(Number(amount));
     const amountDraft = amount.trim();
-    const normalizedNote = note.trim();
+    // A "#tag" still in the note (the last one typed) joins the tags.
+    const noteTags = extractHashtags(note);
+    const savedTags = editTags(tags, snapTagCasing(noteTags.tags, tagSpellings));
+    const normalizedNote = noteTags.text.trim();
     const fallbackDefaultNote =
       autoNoteFromCategoryRef.current?.trim() || categoryPreview?.name?.trim() || '';
     const resolvedNote = normalizedNote.length > 0 ? normalizedNote : fallbackDefaultNote || null;
@@ -2890,6 +2917,12 @@ export function TransactionEditorScreen({
           reimbursable: type === 'expense' ? reimbursable : false,
           ...locationPayload(),
         };
+        preparedSubmitPayload = submitPayload;
+      }
+
+      // A recurring rule has no tags; every entry saved from here does.
+      if (submitPayload && !recurringOptions) {
+        submitPayload = { ...submitPayload, tags: savedTags };
         preparedSubmitPayload = submitPayload;
       }
 
@@ -3094,12 +3127,22 @@ export function TransactionEditorScreen({
         }
       }
 
+      // Tags this save puts on that the entry did not have (utils/tags.ts).
+      const addedTagCount = recurringOptions
+        ? 0
+        : savedTags.filter((tag) => !hasTag(initialValues?.tags ?? [], tag)).length;
       const finishSave = () => {
         for (const path of receiptsToDeleteOnSave(receipts, persistedReceiptsRef.current)) {
           deleteReceiptImage(path);
         }
         if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
         void triggerHaptic('success');
+        if (addedTagCount > 0) {
+          void trackEvent(AnalyticsEvents.TRANSACTION_TAGGED, {
+            source: 'editor',
+            count: addedTagCount,
+          });
+        }
         if (locationEventRef.current) {
           void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, {
             source: locationEventRef.current,
@@ -3485,6 +3528,8 @@ export function TransactionEditorScreen({
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
   const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
+  // Tags (utils/tags.ts) go on every entry, but not on a recurring rule.
+  const showTagButton = useStickyNumpad && !recurringOptions;
   // A transfer's fee. A recurring rule sets it from the Fee row under To instead.
   const showTransferFeeButton = useStickyNumpad && isTransferType;
   // Currency now lives on the amount card, not the action row.
@@ -3494,6 +3539,7 @@ export function TransactionEditorScreen({
       showSplitButton ||
       showSentimentButton ||
       showReceiptButton ||
+      showTagButton ||
       showTransferFeeButton ||
       showOptionsButton);
   // Compact 4-row pad with flat, short keys; save row owns the bottom inset.
@@ -3692,6 +3738,21 @@ export function TransactionEditorScreen({
   }, [activateField, useStickyNumpad]);
 
   // Toolbar sentiment: neutral -> happy -> sad -> neutral.
+  const openTagSheet = useCallback(() => {
+    void triggerHaptic('selection');
+    // Whatever "#tag" is half-typed in the note goes in first, so the sheet
+    // shows it.
+    const pending = extractHashtags(note);
+    if (pending.tags.length > 0) {
+      setNote(pending.text);
+      setTags((previous) =>
+        editTags(previous, snapTagCasing(pending.tags, tagSpellingsRef.current)),
+      );
+    }
+    Keyboard.dismiss();
+    setTagSheetVisible(true);
+  }, [note]);
+
   const cycleSentiment = useCallback(() => {
     void triggerHaptic('selection');
     setSentiment((current) =>
@@ -3772,7 +3833,8 @@ export function TransactionEditorScreen({
     [categoryPreviewById],
   );
 
-  const handleNoteChange = useCallback((nextNote: string) => {
+  const handleNoteChange = useCallback((typedNote: string) => {
+    let nextNote = typedNote;
     // A composing keyboard (Pinyin, Japanese, Korean) still has the half-typed
     // text marked in the field when a suggestion is picked, and the blur in
     // handleSelectNoteSuggestion commits it — firing onChangeText with that text
@@ -3783,6 +3845,14 @@ export function TransactionEditorScreen({
     if (resolution.kind === 'keepPick') {
       setNote(resolution.note);
       return;
+    }
+    const tagged = takeFinishedHashtags(nextNote);
+    if (tagged.tags.length > 0) {
+      void triggerHaptic('selection');
+      setTags((previous) =>
+        editTags(previous, snapTagCasing(tagged.tags, tagSpellingsRef.current)),
+      );
+      nextNote = tagged.text;
     }
     setNote(nextNote);
     if (autoAlbumCategoryRef.current && !categoryPickedRef.current) {
@@ -5385,6 +5455,21 @@ export function TransactionEditorScreen({
                   <ChevronDown size={12} color={themeColors.textMuted} />
                 </Pressable>
               ) : null}
+              {/* Tags: a chip until the entry has one, then the row in the
+                  card under the note shows them. */}
+              {showTagButton && tags.length === 0 ? (
+                <Pressable
+                  onPress={openTagSheet}
+                  accessibilityRole="button"
+                  accessibilityLabel={I18n.t('tags.add')}
+                  className="h-9 flex-row items-center gap-1 rounded-full border border-border/30 bg-secondary/60 px-3 active:opacity-70"
+                >
+                  <Hash size={15} color={themeColors.textMuted} strokeWidth={2.2} />
+                  <Text variant="caption" numberOfLines={1}>
+                    {I18n.t('tags.add_short')}
+                  </Text>
+                </Pressable>
+              ) : null}
               {instalmentsOffered ? (
                 <Pressable
                   onPress={openInstalmentSheet}
@@ -5817,6 +5902,33 @@ export function TransactionEditorScreen({
                     ]}
                   />
                 </View>
+                {showTagButton && tags.length > 0 ? (
+                  <>
+                    <View className="h-[1px] bg-border/20" />
+                    <View className="flex-row items-center gap-2.5 py-2.5 pl-4">
+                      <Hash size={16} color={themeColors.textMuted} />
+                      <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                        contentContainerStyle={styles.tagRowContent}
+                      >
+                        {tags.map((tag) => (
+                          <TagChip
+                            key={tag}
+                            name={tag}
+                            size="sm"
+                            onRemove={() => {
+                              void triggerHaptic('selection');
+                              setTags((previous) => editTags(previous, [], [tag]));
+                            }}
+                          />
+                        ))}
+                        <AddTagChip size="sm" onPress={openTagSheet} />
+                      </ScrollView>
+                    </View>
+                  </>
+                ) : null}
                 {albumNote ? (
                   <>
                     <View className="h-[1px] bg-border/20" />
@@ -6180,6 +6292,14 @@ export function TransactionEditorScreen({
         selectedCategoryId={categoryId}
         onSelect={handleCategorySelect}
       />
+      {showTagButton ? (
+        <TagPickerSheet
+          visible={tagSheetVisible}
+          value={tags}
+          onClose={() => setTagSheetVisible(false)}
+          onChange={setTags}
+        />
+      ) : null}
       {isTransferType ? (
         <TransferFeeSheet
           visible={transferFeeSheetVisible}

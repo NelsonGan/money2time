@@ -1044,6 +1044,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       placeAddress: '151, Jalan Ampang, 50450 Kuala Lumpur',
       placeId: 'I88BAA55D81E8BF1',
       placeCategory: 'Cafe',
+      tags: '["japan2026","Work"]',
       feeOfId: 't7',
       ...STAMPS,
     };
@@ -1053,6 +1054,7 @@ describe('toTransactionWithRelationsFromRaw', () => {
       latitude: 3.1589569,
       placeName: 'Starbucks',
       placeCategory: 'Cafe',
+      tags: ['japan2026', 'Work'],
     });
   });
 
@@ -1103,11 +1105,18 @@ describe('toTransactionWithRelationsFromRaw', () => {
       placeAddress: null,
       placeId: null,
       placeCategory: null,
+      // Unreadable tags read as none.
+      tags: 'not json',
       feeOfId: null,
       ...STAMPS,
     };
     const nullRelations = relationValues.map(() => null);
-    expect(toTransaction(row)).toMatchObject({ latitude: null, longitude: null, placeName: null });
+    expect(toTransaction(row)).toMatchObject({
+      latitude: null,
+      longitude: null,
+      placeName: null,
+      tags: [],
+    });
     expect(toTransactionWithRelationsFromRaw([...rawFor(row), ...nullRelations])).toEqual({
       ...toTransaction(row),
       accountName: null,
@@ -1273,6 +1282,7 @@ describe('createTransactionAssembler', () => {
       place_id: null,
       place_category: null,
       extra_receipt_uris: '["receipts/2.pdf"]',
+      tags: '["trip"]',
     };
     expect(Object.keys(sparse)).toEqual(sparseColumns);
     const sparseById = new Map([['t1', ['t1', ...sparseColumns.map((column) => sparse[column])]]]);
@@ -1291,12 +1301,14 @@ describe('createTransactionAssembler', () => {
     });
     expect(built.sentiment).toBe('happy');
     expect(built).toMatchObject({ latitude: 3.15, longitude: 101.71, placeName: 'Suria KLCC' });
+    expect(built.tags).toEqual(['trip']);
     // The row after a sparse one starts clean.
     const plain = assemble(commonRow({ ...common, id: 't3' }));
     expect(plain.sentiment).toBe('neutral');
     expect(plain.receiptUri).toBeNull();
     expect(plain.instalmentCount).toBeNull();
     expect(plain.latitude).toBeNull();
+    expect(plain.tags).toEqual([]);
   });
 });
 

@@ -1253,6 +1253,8 @@ export interface Transaction {
   placeId: string | null;
   /** Apple's PoiCategory ("Cafe") for the place's icon; null if none. */
   placeCategory: string | null;
+  /** Hashtags without the "#", in the order added (utils/tags.ts); empty when none. */
+  tags: readonly string[];
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

@@ -1305,6 +1305,8 @@
       "allAccounts": "すべての口座",
       "feeling": "気持ち",
       "allFeelings": "すべての気持ち",
+      "tag": "タグ",
+      "allTags": "すべてのタグ",
       "feelings": {
         "happy": "満足できた",
         "neutral": "どちらでもない",

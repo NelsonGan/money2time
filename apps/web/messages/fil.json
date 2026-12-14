@@ -1305,6 +1305,8 @@
       "allAccounts": "Lahat ng account",
       "feeling": "Pakiramdam",
       "allFeelings": "Anumang pakiramdam",
+      "tag": "Tag",
+      "allTags": "Lahat ng tag",
       "feelings": {
         "happy": "Maganda ang pakiramdam",
         "neutral": "Wala lang",

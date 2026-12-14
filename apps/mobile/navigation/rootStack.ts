@@ -23,6 +23,8 @@ export interface AddTransactionInitialValues {
   currency?: string;
   /** Stored receipt relative path to attach on save (e.g. `receipts/9f3c.jpg`). */
   receiptUri?: string | null;
+  /** Hashtags typed in Quick Add before it was expanded. */
+  tags?: string[];
 }
 
 export type RootStackParamList = {
@@ -164,6 +166,10 @@ export type RootStackParamList = {
   TutorialDetail: { id: string };
   /** Tagged transactions on a map. */
   SpendingMap: undefined;
+  /** Spending by hashtag (utils/tags.ts). */
+  Tags: undefined;
+  /** One tag's entries; `period` is the Tags page's (`kind`, and `anchor` as ISO). */
+  TagDetail: { tag: string; period?: { kind: 'month' | 'year' | 'all'; anchor: string } };
   // Android notification capture setup.
   PaymentAlertsSetup: { step?: 'apps' } | undefined;
   NotificationHistory: undefined;

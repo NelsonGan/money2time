@@ -1305,6 +1305,8 @@
       "allAccounts": "Alle Konten",
       "feeling": "Gefühl",
       "allFeelings": "Jedes Gefühl",
+      "tag": "Tag",
+      "allTags": "Alle Tags",
       "feelings": {
         "happy": "Fühlte sich gut an",
         "neutral": "Weder noch",

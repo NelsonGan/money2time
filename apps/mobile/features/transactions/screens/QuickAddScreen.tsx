@@ -91,6 +91,7 @@ export function QuickAddScreen({
         toAccountId: values.toAccountId,
         categoryId: values.categoryId,
         note: values.note,
+        ...(values.tags.length > 0 ? { tags: values.tags } : {}),
       };
       const accountForRoute =
         values.accountId ?? values.fromAccountId ?? initialAccountId ?? undefined;

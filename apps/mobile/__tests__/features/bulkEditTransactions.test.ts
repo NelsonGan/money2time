@@ -3,6 +3,7 @@ import {
   buildBulkUpdateInputs,
   type BulkEditTarget,
   canBulkChangeAccount,
+  tagsOfSelection,
 } from '~/features/transactions/lib/bulkEdit';
 
 const target = (overrides: Partial<BulkEditTarget> = {}): BulkEditTarget => ({
@@ -10,6 +11,7 @@ const target = (overrides: Partial<BulkEditTarget> = {}): BulkEditTarget => ({
   feeOfId: null,
   albumGroupId: null,
   reimbursementOfId: null,
+  tags: [],
   ...overrides,
 });
 
@@ -114,5 +116,37 @@ describe('buildBulkUpdateInputs', () => {
       { id: 'lunch', input: { categoryId: 'food' } },
       { id: 'salary', input: { categoryId: 'pay' } },
     ]);
+  });
+});
+
+describe('bulk tags', () => {
+  const entries = new Map<string, BulkEditTarget>([
+    ['a', target({ tags: ['trip'] })],
+    ['b', target({ tags: ['work', 'Trip2'] })],
+    ['c', target()],
+  ]);
+  const get = (id: string) => entries.get(id);
+
+  it('adds a tag to entries without it and leaves the ones that have it', () => {
+    const updates = buildBulkUpdateInputs(['a', 'b', 'c'], { addTags: ['TRIP'] }, get);
+    expect(updates).toEqual([
+      { id: 'b', input: { tags: ['work', 'Trip2', 'TRIP'] } },
+      { id: 'c', input: { tags: ['TRIP'] } },
+    ]);
+  });
+
+  it('removes a tag in any case and writes only the entries that change', () => {
+    const updates = buildBulkUpdateInputs(['a', 'b', 'c'], { removeTags: ['TRIP'] }, get);
+    expect(updates).toEqual([{ id: 'a', input: { tags: [] } }]);
+  });
+
+  it('lists the tags on a selection once each', () => {
+    expect(
+      tagsOfSelection([
+        { tags: ['trip'], date: '2026-01-01' },
+        { tags: ['Trip', 'work'], date: '2026-02-01' },
+        undefined,
+      ]),
+    ).toEqual(['Trip', 'work']);
   });
 });

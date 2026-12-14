@@ -115,6 +115,7 @@ import {
 } from '~/features/transactions/constants/monthPager';
 import { MONTH_PAGER_LIST_CONFIG } from '~/features/transactions/constants/monthPagerList';
 import { countAccountsTowardFreeLimit } from '~/features/transactions/lib/accountEntryGate';
+import { tagsOfSelection } from '~/features/transactions/lib/bulkEdit';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { AddTransactionScreen, EditTransactionScreen } from '~/features/transactions/screens';
 import { useDeviceLayout } from '~/hooks/useDeviceLayout';
@@ -4830,6 +4831,9 @@ export function AccountsScreen({
         <BulkEditTransactionsSheet
           visible={showBulkUpdate}
           selectedCount={selectedTransactionCount}
+          selectionTags={tagsOfSelection(
+            selectedTransactionIds.map((id) => selectedTransactionById.get(id)),
+          )}
           categoryTypes={NO_BULK_CATEGORY_TYPES}
           offerAccount={selectionCanChangeAccount}
           onClose={handleCloseBulkUpdate}

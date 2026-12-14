@@ -61,6 +61,7 @@ import {
 import { ActivityTransactionList } from '~/features/transactions/components/ActivityTransactionList';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
+import { tagsOfSelection } from '~/features/transactions/lib/bulkEdit';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
 import { currencyOrder } from '~/features/transactions/lib/settleUp';
@@ -1493,6 +1494,9 @@ export function AlbumDetailScreen({
         <BulkEditTransactionsSheet
           visible={showBulkUpdate}
           selectedCount={selectedTransactionCount}
+          selectionTags={tagsOfSelection(
+            selectedTransactionIds.map((id) => transactionById.get(id)),
+          )}
           categoryTypes={selectionCategoryTypes}
           // The account is offered for a shared album's own bills only.
           offerAccount={

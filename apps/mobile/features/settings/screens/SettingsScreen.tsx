@@ -92,6 +92,7 @@ interface SettingsScreenProps {
   onOpenAlbums: () => void;
   onOpenGroups: () => void;
   onOpenSpendingMap: () => void;
+  onOpenTags: () => void;
   onOpenExchangeRates: () => void;
   onOpenCategories: () => void;
   onOpenRecurring: () => void;
@@ -133,6 +134,7 @@ export function SettingsScreen({
   onOpenAlbums,
   onOpenGroups,
   onOpenSpendingMap,
+  onOpenTags,
   onOpenExchangeRates,
   onOpenCategories,
   onOpenRecurring,
@@ -638,6 +640,11 @@ export function SettingsScreen({
                   icon={<ClayIcon name="ui/map" size={34} flatSize={20} />}
                   label={I18n.t('locations.map_title')}
                   onPress={onOpenSpendingMap}
+                />
+                <SettingsGridTile
+                  icon={<ClayIcon name="ui/tag" size={34} flatSize={20} />}
+                  label={I18n.t('tags.title')}
+                  onPress={onOpenTags}
                 />
                 <SettingsGridTile
                   icon={<ClayIcon name="settings/receipts" size={34} flatSize={20} />}

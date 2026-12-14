@@ -100,6 +100,7 @@ export const CLAY_ICON_SOURCES = {
   'ui/search': require('../assets/clay-icons/ui/search.png'),
   'ui/settings': require('../assets/clay-icons/ui/settings.png'),
   'ui/share': require('../assets/clay-icons/ui/share.png'),
+  'ui/tag': require('../assets/clay-icons/ui/tag.png'),
 } satisfies Record<string, ImageSourcePropType>;
 
 export type ClayIconName = keyof typeof CLAY_ICON_SOURCES;

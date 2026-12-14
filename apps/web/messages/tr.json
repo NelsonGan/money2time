@@ -1305,6 +1305,8 @@
       "allAccounts": "Tüm hesaplar",
       "feeling": "Duygu",
       "allFeelings": "Herhangi bir duygu",
+      "tag": "Etiket",
+      "allTags": "Tüm etiketler",
       "feelings": {
         "happy": "İyi hissettirdi",
         "neutral": "Ne iyi ne kötü",

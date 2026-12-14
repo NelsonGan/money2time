@@ -1305,6 +1305,8 @@
       "allAccounts": "Semua rekening",
       "feeling": "Perasaan",
       "allFeelings": "Semua perasaan",
+      "tag": "Tag",
+      "allTags": "Semua tag",
       "feelings": {
         "happy": "Terasa menyenangkan",
         "neutral": "Biasa saja",

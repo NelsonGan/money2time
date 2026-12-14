@@ -86,7 +86,13 @@ export interface ProjectHints {
   /** A bill the editor is saving: the fields that are the user's own. */
   entry?: Pick<
     CreateTransactionInput,
-    'accountId' | 'details' | 'receiptUri' | 'extraReceiptUris' | 'sentiment' | 'reimbursable'
+    | 'accountId'
+    | 'details'
+    | 'receiptUri'
+    | 'extraReceiptUris'
+    | 'sentiment'
+    | 'reimbursable'
+    | 'tags'
   > &
     Partial<TransactionLocationInput>;
   /**
@@ -623,6 +629,8 @@ function projectExpense(
           sentiment: hints.entry?.sentiment ?? 'neutral',
           reimbursable: hints.entry?.reimbursable ?? false,
           ...locationInputOf(hints.entry ?? {}),
+          // Tags are the user's own, never sent to the group.
+          ...(hints.entry?.tags ? { tags: hints.entry.tags } : null),
         }),
     albumGroupId: groupId,
   });
