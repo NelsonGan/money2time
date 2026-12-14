@@ -851,7 +851,11 @@ export function projectGroup(
           paid,
         );
     const read = cachedReads({
-      entryOf: (billId) => (loaded ? (loaded.entries.get(billId) ?? null) : readTx(billId)),
+      // An entry with a bill's id that is not the group's is never one of its bills.
+      entryOf: (billId) => {
+        const entry = loaded ? (loaded.entries.get(billId) ?? null) : readTx(billId);
+        return entry && isGroupsEntry(entry, groupId, loaded) ? entry : null;
+      },
       splitsOf: (billId) =>
         loaded
           ? (loaded.splits.get(billId) ?? [])
@@ -860,12 +864,17 @@ export function projectGroup(
     // Every bill's payments, even with one bill to bring in step: an act's
     // payments on the other bills say where its money meets.
     const legs = ownLegs(all, paid, self.id);
-    const setOff = setOffAccounts(legs, env, hints, { ...read, projecting: options.expenseId });
     // One bill brings the others of its acts with it: they go through the
     // same account, which a change to this bill (or its payment) can move.
     const projected = options.expenseId
       ? actBills(options.expenseId, legs, read.splitsOf(options.expenseId))
       : null;
+    const setOff = setOffAccounts(
+      projected ? new Map([...legs].filter(([, leg]) => projected.has(leg.expense.id))) : legs,
+      env,
+      hints,
+      { ...read, projecting: options.expenseId },
+    );
     for (const expense of all) {
       if (projected && !projected.has(expense.id)) continue;
       const payments = paid.get(expense.id) ?? [];
@@ -969,8 +978,11 @@ function actBills(
  *   stays on each bill's own account.
  *
  * Money that came in on a bill on another account moves to that one by a
- * transfer between the user's own accounts. Kept once written, as any
- * payment's account is: moving the bill later leaves it there.
+ * transfer between the user's own accounts. Once every payment of an act
+ * went through one account it stays there, as any payment's account does:
+ * moving a bill later leaves it. An act an older app spread over several
+ * accounts (what came in to "paid to", what went out nowhere) is brought
+ * back to one on the first sync, which takes back the paybacks it showed.
  *
  * `received` maps a payment in to its account (null: the bill's own), and
  * `sent` a payment out to its account (null: none yet).
@@ -1041,20 +1053,22 @@ function setOffAccounts(
     return top?.[0] || null;
   };
   // The account every payment of a nothing-net act already went through:
-  // what went out all from one, and what came in all to it (or, with none,
-  // each to its bill's own). An older app sent what came in to the "paid to"
-  // account and what went out nowhere, which is not one.
-  const keptOf = (act: SetOffAct): { account: string | null } | null => {
+  // what went out all from one, and what came in all to it. An older app
+  // sent what came in to the "paid to" account (or left it on the bill's)
+  // and what went out nowhere, which is not one.
+  const keptOf = (act: SetOffAct): string | null => {
     const outs = act.out.map((payment) => priorOf(payment.settlementId));
     if (!outs.every(Boolean) || new Set(outs.map((split) => split!.paybackAccountId)).size !== 1) {
       return null;
     }
+    // What went out on no account is what an older app left (someone else
+    // recorded it), never a place the act's money met.
     const account = outs[0]!.paybackAccountId;
-    const ins = act.in.every((payment) => {
-      const prior = priorOf(payment.settlementId);
-      return !!prior && prior.paybackAccountId === (account ?? billAccount(payment.settlementId));
-    });
-    return ins ? { account } : null;
+    if (!account) return null;
+    const ins = act.in.every(
+      (payment) => priorOf(payment.settlementId)?.paybackAccountId === account,
+    );
+    return ins ? account : null;
   };
 
   for (const act of acts) {
@@ -1063,8 +1077,7 @@ function setOffAccounts(
     );
     let account: string | null;
     if (hinted) account = hints.accounts!.get(hinted.settlementId) ?? null;
-    else if (act.net === 0)
-      account = (keptOf(act) ?? { account: most(act.in, billAccount) }).account;
+    else if (act.net === 0) account = keptOf(act) ?? most(act.in, billAccount);
     else if (act.net > 0) account = most(act.in, ownAccount);
     else account = most(act.out, ownAccount);
     for (const payment of act.in) received.set(payment.settlementId, account);

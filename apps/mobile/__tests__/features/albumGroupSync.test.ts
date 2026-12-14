@@ -1125,6 +1125,65 @@ describe('an act that both pays the user and has them pay', () => {
     expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
   });
 
+  it('mends what an older app left with no "paid to" account: what went out on none', () => {
+    const noPaidTo = { ...env, defaultPaybackAccountId: null };
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, noPaidTo);
+    // As an older app left it: the 30 in on the dinner's account, the 30
+    // out on none, so the account reads 30 better off than it is.
+    app.connection.exec(
+      `UPDATE transaction_splits SET payback_account_id = NULL WHERE settlement_id = 'act.1';
+       UPDATE transactions SET account_id = NULL WHERE id = 'boat';`,
+    );
+    expect(projectGroup(GROUP, noPaidTo)).toBe(true);
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(projectGroup(GROUP, noPaidTo)).toBe(false);
+  });
+
+  it('a debt paid in parts, as one too big for a write is, sets off part by part', () => {
+    // Aisha owes the user 15 on each of two dinners, the user owes Ben 30:
+    // Aisha pays Ben through the user, two rows at a time.
+    add('dinner1', 'me', { me: 15, aisha: 15 });
+    add('dinner2', 'me', { me: 15, aisha: 15 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    projectGroup(GROUP, env);
+    for (let part = 0; part < 5; part += 1) {
+      const open = openShares(
+        albumGroupsRepository.listExpenses(GROUP),
+        albumGroupsRepository.listSettlements(GROUP),
+      );
+      const debt = simplifyDebts(open).find((item) => item.from === 'aisha' && item.to === 'ben');
+      if (!debt) break;
+      const rows = settleDebt(open, debt, { maxRows: 2 });
+      if (!rows.length) break;
+      rows.forEach((row, index) =>
+        pay(`part${part}.${index}`, row.expenseId, row.from, row.to, row.amount, at),
+      );
+    }
+    expect(
+      simplifyDebts(
+        openShares(
+          albumGroupsRepository.listExpenses(GROUP),
+          albumGroupsRepository.listSettlements(GROUP),
+        ),
+      ),
+    ).toEqual([]);
+    // Each part went through the user and back out: none of it is a payback.
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(paybacks().size).toBe(0);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    // The first part paid half the user's share: its own expense, out of the same account.
+    expect(
+      app.all(
+        "SELECT amount, account_id FROM transactions WHERE id LIKE 'boat:x:%' AND deleted_at IS NULL",
+      ),
+    ).toEqual([{ amount: 15, account_id: 'cash' }]);
+  });
+
   it('a payment on its own, not one of an act, is never set off', () => {
     add('dinner', 'me', { me: 30, aisha: 30 });
     add('boat', 'ben', { ben: 30, me: 30 });
