@@ -27,7 +27,7 @@ import { reportingRates } from "./reporting-rates";
 import { storedBudgetCurrency, storedBudgetRate } from "./budget-currency";
 import { monthlyBudgetRows } from "./budget-period";
 import { compareNewestFirst } from "./order.ts";
-import { paidWithoutTransfer, passedAlongSettlements, type PaybackMeta, paybackNote, paybackPersonKey, settlementBatchOf } from "./paybacks";
+import { paidWithoutTransfer, setOffSettlements, type PaybackMeta, paybackNote, paybackPersonKey, settlementBatchOf } from "./paybacks";
 import { placeOf, type TxPlace } from "./place";
 import { taxBook, type TaxBookEntry } from "../tax/model";
 import { isPayBackPart, owedToPayers, partyKey } from "./split-payer";
@@ -1025,12 +1025,12 @@ export function buildModel(backup: BackupFile, opts: { timeZone?: string | null 
   const albumNameById = new Map(live(t.albums).map((row) => [row.id, row.name?.trim() || null]));
   const paybackRows: Tx[] = [];
   // Money that only passed along the user's bills in a shared album: nobody paid them.
-  const passedAlong = passedAlongSettlements(splits, (id) => txById.get(id));
+  const setOff = setOffSettlements(splits, (id) => txById.get(id));
   for (const split of splits) {
     const bill = txById.get(split.transaction_id)!;
     // A part the user paid a friend back is an expense of its own, not a payback to them.
     if (isPayBackPart(split)) continue;
-    if (split.settlement_id && passedAlong.has(split.settlement_id)) continue;
+    if (split.settlement_id && setOff.has(split.settlement_id)) continue;
     const billTitle = bill.note.trim() || (bill.categoryId ? (categories.get(bill.categoryId)?.name ?? null) : null);
     const albumGroupId = bill.albumGroupId ?? null;
     const paybackMeta: PaybackMeta = {

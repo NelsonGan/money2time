@@ -64,22 +64,23 @@ type GroupPaymentSplit = {
 };
 
 /**
- * The shared album payments of the user's that only passed money along, as
- * the app's `passedAlongSettlements` reads them: acts where, in a currency,
- * what was paid to the user on the bills they paid comes to exactly what they
- * paid on the bills others paid. A debt between two other members paid along
- * the user's bills (Simplify group debts), or circles closed in an even
- * group: the shares are settled, but nobody paid the user, so none of it is a
- * payback. `billOf` gives a split's bill: its currency, and whether it is a
- * shared album's.
+ * The shared album payments to the user that only set off what they paid in
+ * the same act, as the app's `setOffSettlements` reads them: acts where, in a
+ * currency, the user was both paid (on the bills they paid) and paid (on the
+ * bills others paid), and paid at least as much as they got. A debt between
+ * two other members paid along the user's bills (Simplify group debts), a
+ * debt paid both ways between two members, or circles closed in an even
+ * group: the shares are settled, but that money never reached the user, so
+ * none of it is a payback. `billOf` gives a split's bill: its currency, and
+ * whether it is a shared album's.
  */
-export function passedAlongSettlements(
+export function setOffSettlements(
   splits: readonly GroupPaymentSplit[],
   billOf: (transactionId: string) => { currency: string; albumGroupId?: string | null } | undefined,
 ): Set<string> {
   const selfAmount = new Map<string, number>();
   for (const split of splits) if (split.is_self) selfAmount.set(split.transaction_id, split.amount);
-  const acts = new Map<string, { net: number; moved: number; ids: string[] }>();
+  const acts = new Map<string, { net: number; ins: string[]; outs: number }>();
   for (const split of splits) {
     if (split.is_self || !split.settlement_id || !split.paid_at) continue;
     const bill = billOf(split.transaction_id);
@@ -94,15 +95,15 @@ export function passedAlongSettlements(
         : split.amount;
     const cents = Math.max(0, Math.round(amount * 100));
     const key = `${batch}|${bill.currency}`;
-    const act = acts.get(key) ?? { net: 0, moved: 0, ids: [] };
+    const act = acts.get(key) ?? { net: 0, ins: [], outs: 0 };
     act.net += out ? -cents : cents;
-    act.moved += cents;
-    act.ids.push(split.settlement_id);
+    if (out) act.outs += 1;
+    else act.ins.push(split.settlement_id);
     acts.set(key, act);
   }
   const ids = new Set<string>();
   for (const act of acts.values()) {
-    if (act.net === 0 && act.moved > 0) for (const id of act.ids) ids.add(id);
+    if (act.outs > 0 && act.ins.length > 0 && act.net <= 0) for (const id of act.ins) ids.add(id);
   }
   return ids;
 }

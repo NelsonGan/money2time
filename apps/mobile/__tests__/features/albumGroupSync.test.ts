@@ -910,6 +910,166 @@ describe('simplify group debts', () => {
   });
 });
 
+describe('an act that both pays the user and has them pay', () => {
+  const add = (id: string, paidBy: string, owes: Record<string, number>) =>
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: id,
+      amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
+      currency: 'MYR',
+      category: 'other',
+      paidBy,
+      shares: Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount })),
+      createdBy: 'u-me',
+    });
+  const at = '2026-11-13T08:00:00.000Z';
+  const paybacks = () => indexPaybacks(transactionsRepository.list());
+  const splitOf = (billId: string, settlementId: string) =>
+    transactionSplitsRepository
+      .listByTransactionId(billId)
+      .find((split) => split.settlementId === settlementId);
+
+  it('money that reached the user lands in "paid to", and what they paid leaves it too', () => {
+    // Aisha owes 30 on the dinner, the user owes her 20 on the boat: she
+    // settles up both ways, 10 net to the user.
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'aisha', { aisha: 20, me: 20 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'aisha', 20, at);
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:act.0')).toMatchObject({
+      type: 'transfer',
+      amount: 30,
+      from_account_id: 'cash',
+      to_account_id: 'bank',
+    });
+    // The boat is paid out of the bank, where the 30 landed: bank +10 net.
+    expect(tx('boat')).toMatchObject({ amount: 20, account_id: 'bank' });
+    expect(paybacks().size).toBe(1);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('money that only set off what the user paid is no payback, and lands where theirs leaves', () => {
+    // The user owes Aisha 30 on the boat, she owes them 20 on the dinner:
+    // she records it both ways, 10 net from the user, on an account they
+    // have not picked yet.
+    add('dinner', 'me', { me: 20, aisha: 20 });
+    add('boat', 'aisha', { aisha: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 20, at);
+    pay('act.1', 'boat', 'me', 'aisha', 30, at);
+    projectGroup(GROUP, env);
+    // No transfer into "paid to": the 20 stays on the dinner's own account.
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(splitOf('dinner', 'act.0')?.paybackAccountId).toBe('cash');
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    expect(paybacks().size).toBe(0);
+    expect(buildPaybackRows(transactionsRepository.list(), () => 'MYR', env.rateTable)).toEqual([]);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('recorded on this phone, everything goes through the account picked, and stays there', () => {
+    add('dinner', 'me', { me: 20, aisha: 20 });
+    add('boat', 'aisha', { aisha: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 20, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'aisha', 30, at, 'u-me');
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, env, { hints: { accounts: picked } });
+    // The 20 moves to the bank and the 30 leaves it: bank -10, as paid.
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 20, to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    // A later sync, without the pick, leaves it as it is.
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('a debt between others recorded on this phone keeps the account picked for it', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at, 'u-me');
+    pay('act.1', 'boat', 'me', 'ben', 30, at, 'u-me');
+    const picked = new Map([
+      ['act.0', 'bank'],
+      ['act.1', 'bank'],
+    ]);
+    projectGroup(GROUP, env, { hints: { accounts: picked } });
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 30, to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('brings one bill in step from the act’s other bills', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    projectGroup(GROUP, env);
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    // The boat alone, as a sync of one bill does: it still pays from the dinner's account.
+    projectGroup(GROUP, env, { expenseId: 'boat' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    projectGroup(GROUP, env, { expenseId: 'dinner' });
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('counts what a payment paid on its share, as the entries show it', () => {
+    // 50 on a 30 share: the 20 past it pays nothing on the dinner (it is
+    // owed back), so the user got 30 and paid 30.
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 50, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    expect(paybacks().size).toBe(0);
+  });
+
+  it('a part of the user’s share paid in the act is set off too', () => {
+    add('dinner', 'me', { me: 30, aisha: 10 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 10, at);
+    pay('act.1', 'boat', 'me', 'ben', 10, at);
+    projectGroup(GROUP, env);
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    // The part is an expense of its own, out of the dinner's account.
+    expect(tx('boat:x:act.1')).toMatchObject({ type: 'expense', amount: 10, account_id: 'cash' });
+    expect(tx('boat')).toMatchObject({ amount: 20, account_id: null });
+    expect(paybacks().size).toBe(0);
+  });
+
+  it('undone, the act goes from both bills', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    groupRows.softDeleteSettlement(GROUP, 'act.0');
+    projectGroup(GROUP, env);
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 60 },
+    ]);
+    expect(tx('boat')).toMatchObject({ account_id: null });
+    expect(balances()).toEqual({ Aisha: 30, Ben: -30 });
+  });
+
+  it('a payment on its own, not one of an act, is never set off', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('solo-in', 'dinner', 'aisha', 'me', 30, at);
+    pay('solo-out', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:solo-in')).toMatchObject({ to_account_id: 'bank' });
+    expect(tx('boat')).toMatchObject({ account_id: null });
+  });
+});
+
 describe('payments recorded as one act', () => {
   const add = (id: string, paidBy: string, owes: Record<string, number>) =>
     groupRows.upsertExpense({
@@ -963,6 +1123,11 @@ describe('payments recorded as one act', () => {
     expect(closeEven()).toBe(true);
     projectGroup(GROUP, env);
     expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
+    // Nobody paid anybody: nothing lands in "paid to", and the boat is paid
+    // out of the dinner's account, which comes out even.
+    expect(app.all("SELECT id FROM transactions WHERE type = 'transfer'")).toEqual([]);
+    expect(tx('boat')).toMatchObject({ amount: 10, account_id: 'cash' });
+    expect(indexPaybacks(transactionsRepository.list()).size).toBe(0);
     expect(live()).toHaveLength(3);
     // Nothing left to close; and a group with a real debt is left alone.
     expect(closeEven()).toBe(false);
