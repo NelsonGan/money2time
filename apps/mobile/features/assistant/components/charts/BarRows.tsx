@@ -75,7 +75,11 @@ export function BarRows({
     }
     const parts: string[] = [];
     if (typeof row.count === 'number') {
-      parts.push(I18n.t('assistant.chart.entries', { count: row.count }));
+      parts.push(
+        I18n.t(row.count === 1 ? 'assistant.chart.entries_one' : 'assistant.chart.entries_other', {
+          count: row.count,
+        }),
+      );
     }
     if (typeof row.hours === 'number' && row.hours > 0) {
       parts.push(formatHoursCompact(row.hours, hourSettings));
