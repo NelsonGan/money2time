@@ -38,7 +38,13 @@ import {
   type AlbumCategoryKey,
   albumCategoryLook,
 } from '../lib/albumCategories';
-import { localBill, type LocalPayment, settlementsByBill } from '../lib/albumGroup';
+import {
+  localBill,
+  type LocalPayment,
+  passedAlong,
+  settlementBatchOf,
+  settlementsByBill,
+} from '../lib/albumGroup';
 import { selfMember } from '../lib/albumPeople';
 import { evenPayments, openShares, simplifyDebts } from '../lib/groupDebts';
 import { MAX_WRITE_ROWS } from '../lib/groupPlan';
@@ -467,6 +473,7 @@ function projectExpense(
   env: GroupEnv,
   hints: ProjectHints,
   loaded: Preloaded | null,
+  passing: PassingThrough,
 ): boolean {
   const groupId = expense.groupId;
   const self = selfMember(members, env.userId);
@@ -512,6 +519,10 @@ function projectExpense(
   const payments = new Map(bill.payments.map((payment) => [payment.settlementId, payment]));
   // What the user just chose here wins, then what this phone chose before.
   const paymentAccount = (payment: LocalPayment, fallback: string | null): string | null => {
+    // Money only passed along: never an account the user or a default chose.
+    if (passing.sentFrom.has(payment.settlementId)) {
+      return passing.sentFrom.get(payment.settlementId) ?? null;
+    }
     if (hints.accounts?.has(payment.settlementId)) {
       return hints.accounts.get(payment.settlementId) ?? null;
     }
@@ -612,7 +623,9 @@ function projectExpense(
     let paybackAccountId: string | null = null;
     let paidTransactionId: string | null = null;
     if (payment?.kind === 'received') {
-      paybackAccountId = paymentAccount(payment, expectedAccount(payment.memberId));
+      paybackAccountId = passing.received.has(payment.settlementId)
+        ? tx.account_id
+        : paymentAccount(payment, expectedAccount(payment.memberId));
       if (tx.account_id && paybackAccountId && paybackAccountId !== tx.account_id) {
         paidTransactionId =
           prior.get(payment.settlementId)?.linkedId ??
@@ -801,9 +814,11 @@ export function projectGroup(
 ): boolean {
   if (!sharedAlbumFor(groupId) || !albumIsOpen(groupId)) return false;
   const members = albumGroupsRepository.listAllMembers(groupId);
-  if (!selfMember(members, env.userId)) return false;
+  const self = selfMember(members, env.userId);
+  if (!self) return false;
   const memberIds = new Set(members.map((member) => member.id));
-  const paid = settlementsByBill(albumGroupsRepository.listSettlements(groupId, memberIds));
+  const settlements = albumGroupsRepository.listSettlements(groupId, memberIds);
+  const paid = settlementsByBill(settlements);
   const expenses = albumGroupsRepository
     .listExpenses(groupId, memberIds, env.categories)
     .filter((expense) => !options.expenseId || expense.id === options.expenseId);
@@ -817,13 +832,74 @@ export function projectGroup(
           expenses.map((expense) => expense.id),
           paid,
         );
+    const passing = passingThrough(settlements, self.id, (billId) =>
+      loaded?.entries.has(billId) ? loaded.entries.get(billId)! : readTx(billId),
+    );
     for (const expense of expenses) {
       const payments = paid.get(expense.id) ?? [];
       changed =
-        projectExpense(expense, payments, members, env, options.hints ?? {}, loaded) || changed;
+        projectExpense(expense, payments, members, env, options.hints ?? {}, loaded, passing) ||
+        changed;
     }
   });
   return changed;
+}
+
+/**
+ * The user's payments in acts they only passed money along in (`passedAlong`):
+ * a debt between two other members paid along the user's bills, or circles
+ * closed in an even group. Their shares are settled all the same, but no
+ * money moved for the user, so nothing may land in or leave an account of
+ * theirs on its own:
+ *
+ * - `received`: what they were paid stays on the bill's own account, where
+ *   the bill's expense drops by it, never a payback into another account.
+ * - `sentFrom`: what they paid comes out of that same account (the one most
+ *   of the act's money came in on), so the account comes out even.
+ */
+interface PassingThrough {
+  received: Set<string>;
+  sentFrom: Map<string, string | null>;
+}
+
+function passingThrough(
+  settlements: readonly AlbumSettlement[],
+  selfId: string,
+  entryOf: (billId: string) => TxRow | null,
+): PassingThrough {
+  const own = settlements.filter(
+    (item) => !item.deletedAt && (item.fromMember === selfId || item.toMember === selfId),
+  );
+  const ids = passedAlong(
+    own.map((item) => ({
+      settlementId: item.id,
+      currency: item.currency,
+      amount: item.amount,
+      direction: item.toMember === selfId ? 'in' : 'out',
+    })),
+  );
+  const received = new Set<string>();
+  const sentFrom = new Map<string, string | null>();
+  if (!ids.size) return { received, sentFrom };
+  // Each act's money in, by the account of the bill it came in on.
+  const actOf = (item: AlbumSettlement) => `${settlementBatchOf(item.id)}|${item.currency}`;
+  const inByAct = new Map<string, Map<string, number>>();
+  for (const item of own) {
+    if (!ids.has(item.id) || item.toMember !== selfId) continue;
+    received.add(item.id);
+    const account = (item.expenseId ? entryOf(item.expenseId)?.account_id : null) ?? '';
+    const accounts = inByAct.get(actOf(item)) ?? new Map<string, number>();
+    accounts.set(account, (accounts.get(account) ?? 0) + Math.round(item.amount * 100));
+    inByAct.set(actOf(item), accounts);
+  }
+  for (const item of own) {
+    if (!ids.has(item.id) || item.fromMember !== selfId) continue;
+    const accounts = [...(inByAct.get(actOf(item)) ?? [])].sort(([a, x], [b, y]) =>
+      x !== y ? y - x : a < b ? -1 : a > b ? 1 : 0,
+    );
+    sentFrom.set(item.id, accounts[0]?.[0] || null);
+  }
+  return { received, sentFrom };
 }
 
 /** A short id-safe hash (FNV-1a, two seeds) of a group's state. */

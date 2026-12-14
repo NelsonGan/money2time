@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   foldPaybackDay,
   paidWithoutTransfer,
+  passedAlongSettlements,
   type PaybackMeta,
   paybackNote,
   paybackPersonKey,
@@ -36,6 +37,34 @@ test("payback rows merge in by date, newest first, after stored rows of the same
     merged.map((row) => row.id),
     ["p2", "b", "p1", "a"],
   );
+});
+
+test("an act that only passed money along the user's album bills is no payback, as in the app", () => {
+  const at = "2026-12-13T06:36:03.929Z";
+  const bills = new Map([
+    ["dinner", { currency: "VND", albumGroupId: "trip" }],
+    ["boat", { currency: "VND", albumGroupId: "trip" }],
+    ["taxi", { currency: "VND", albumGroupId: "trip" }],
+  ]);
+  const billOf = (id: string) => bills.get(id);
+  // The user paid the dinner; Aisha's share was paid in the act. Ben paid the
+  // boat; the user's share of it was paid in the same act: 30 in, 30 out.
+  const splits = [
+    { transaction_id: "dinner", is_self: 1, amount: 30 },
+    { transaction_id: "dinner", amount: 30, paid_at: at, settlement_id: "act.0" },
+    { transaction_id: "boat", is_self: 1, amount: 30 },
+    { transaction_id: "boat", is_payer: 1, amount: 0, share_amount: 30, paid_at: at, settlement_id: "act.1" },
+  ];
+  assert.deepEqual([...passedAlongSettlements(splits, billOf)].sort(), ["act.0", "act.1"]);
+  // A payment that reached the user, in an act of its own, is a payback.
+  const paid = [
+    ...splits,
+    { transaction_id: "taxi", is_self: 1, amount: 10 },
+    { transaction_id: "taxi", amount: 10, paid_at: at, settlement_id: "pay.0" },
+  ];
+  assert.deepEqual([...passedAlongSettlements(paid, billOf)].sort(), ["act.0", "act.1"]);
+  // Off a shared album, a batch is never passed along.
+  assert.equal(passedAlongSettlements(splits, () => ({ currency: "VND" })).size, 0);
 });
 
 test("settlementBatchOf and paybackPersonKey parse group settlement metadata", () => {

@@ -26,6 +26,7 @@ import {
   removeSharedLedger,
   saveSharedLedger,
 } from '~/features/cloudSync/services/sharedLedgerStore';
+import { buildPaybackRows, indexPaybacks } from '~/features/transactions/lib/paybackGroups';
 import { aggregateSettleUpByPerson } from '~/features/transactions/lib/settleUp';
 import { owedToPayer } from '~/features/transactions/lib/splitPayer';
 import { getDb, getSQLite } from '~/lib/db/client';
@@ -798,23 +799,22 @@ describe('simplify group debts', () => {
     expect(albumGroupsRepository.simplifiesDebts(GROUP)).toBe(false);
   });
 
+  const add = (id: string, paidBy: string, owes: Record<string, number>) =>
+    groupRows.upsertExpense({
+      id,
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: id,
+      amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
+      currency: 'MYR',
+      category: 'other',
+      paidBy,
+      shares: Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount })),
+      createdBy: 'u-me',
+    });
+
   it('a debt paid past the user closes both their bills and leaves them even', () => {
     // Aisha owes the user 30; the user owes Ben 30: Aisha pays Ben.
-    const shares = (owes: Record<string, number>) =>
-      Object.entries(owes).map(([memberId, amount]) => ({ memberId, amount }));
-    const add = (id: string, paidBy: string, owes: Record<string, number>) =>
-      groupRows.upsertExpense({
-        id,
-        groupId: GROUP,
-        date: '2026-11-12',
-        note: id,
-        amount: Object.values(owes).reduce((sum, value) => sum + value, 0),
-        currency: 'MYR',
-        category: 'other',
-        paidBy,
-        shares: shares(owes),
-        createdBy: 'u-me',
-      });
     add('dinner', 'me', { me: 30, aisha: 30 });
     add('boat', 'ben', { ben: 30, me: 30 });
     projectGroup(GROUP, env);
@@ -826,17 +826,87 @@ describe('simplify group debts', () => {
     );
     const simple = simplifyDebts(open);
     expect(simple).toEqual([{ from: 'aisha', to: 'ben', currency: 'MYR', amount: 30 }]);
-    // Recorded on Aisha's phone: the user's phone only sees the settlements.
+    // Recorded on Aisha's phone as one act: the user's phone only sees the settlements.
     settleDebt(open, simple[0]).forEach((item, index) =>
-      pay(`s${index}`, item.expenseId, item.from, item.to, item.amount, '2026-11-13T08:00:00.000Z'),
+      pay(
+        `act.${index}`,
+        item.expenseId,
+        item.from,
+        item.to,
+        item.amount,
+        '2026-11-13T08:00:00.000Z',
+      ),
     );
     projectGroup(GROUP, env);
     expect(balances()).toEqual({ Aisha: 0, Ben: 0 });
-    // Paid back for the dinner, and paid for the boat: 30 in, 30 out. Aisha
-    // said the user paid Ben, so it waits on no account until the user picks one.
-    expect(tx('dinner')).toMatchObject({ amount: 30 });
-    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    // The dinner's share is settled and so is the boat's, but the money only
+    // went through the user: 30 in, 30 out, all on the dinner's account. No
+    // payback lands in the "paid to" account, and the account comes out even.
+    expect(tx('dinner')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 30 },
+    ]);
+    // Nobody paid the user, so the list shows no payback.
+    const list = transactionsRepository.list();
+    expect(buildPaybackRows(list, () => 'MYR', env.rateTable)).toEqual([]);
+    expect(indexPaybacks(list).size).toBe(0);
     expect(projectGroup(GROUP, env)).toBe(false);
+  });
+
+  it('takes back a payback an older app put in the "paid to" account for money only passed along', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    // Ming Hui paying chun fei bi along the user's bills, as in Danang: Aisha
+    // pays Ben through the user.
+    pay('act.0', 'dinner', 'aisha', 'me', 30, '2026-11-13T08:00:00.000Z');
+    pay('act.1', 'boat', 'me', 'ben', 30, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    // What an older app left: the dinner's payment landed in the bank, by a transfer.
+    transactionsRepository.createWithId('dinner:t:act.0', {
+      type: 'transfer',
+      amount: 30,
+      currency: 'MYR',
+      date: '2026-11-13',
+      accountId: null,
+      fromAccountId: 'cash',
+      toAccountId: 'bank',
+      categoryId: null,
+      note: 'Aisha: dinner',
+    });
+    app.connection.exec(
+      `UPDATE transaction_splits SET payback_account_id = 'bank', paid_transaction_id = 'dinner:t:act.0'
+        WHERE settlement_id = 'act.0'`,
+    );
+    expect(projectGroup(GROUP, env)).toBe(true);
+    expect(tx('dinner:t:act.0')).toMatchObject({ deleted_at: expect.any(String) });
+    expect(
+      transactionSplitsRepository
+        .listByTransactionId('dinner')
+        .filter((split) => split.settlementId === 'act.0')
+        .map((split) => [split.paybackAccountId, split.paidTransactionId]),
+    ).toEqual([['cash', null]]);
+    expect(liveTransactions()).toEqual([
+      { id: 'boat', type: 'expense', amount: 30 },
+      { id: 'dinner', type: 'expense', amount: 30 },
+    ]);
+  });
+
+  it('still lands a real payment in the "paid to" account when the act pays the user', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    // Aisha pays the user 30, and only that: money reached them.
+    pay('act.0', 'dinner', 'aisha', 'me', 30, '2026-11-13T08:00:00.000Z');
+    projectGroup(GROUP, env);
+    expect(tx('dinner:t:act.0')).toMatchObject({
+      type: 'transfer',
+      amount: 30,
+      from_account_id: 'cash',
+      to_account_id: 'bank',
+    });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: null });
+    expect(indexPaybacks(transactionsRepository.list()).size).toBe(1);
   });
 });
 

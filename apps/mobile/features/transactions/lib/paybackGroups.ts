@@ -10,6 +10,7 @@
  * paybacks fold per bill as before. Pure, so the list and the tests share it.
  */
 
+import { type OwnPayment, passedAlong, settlementBatchOf } from '~/features/albums/lib/albumGroup';
 import { debtPartyKey, UNNAMED_PERSON_KEY } from '~/features/transactions/lib/debtParty';
 import { buildPaybackTransferNote } from '~/features/transactions/lib/settleUp';
 import { isPayBackPart } from '~/features/transactions/lib/splitPayer';
@@ -74,10 +75,35 @@ function billTitleOf(bill: Pick<TransactionWithRelations, 'note' | 'categoryName
   return bill.note?.trim() || bill.categoryName || null;
 }
 
-function settlementBatchOf(settlementId: string | null | undefined): string | null {
-  if (!settlementId) return null;
-  const dot = settlementId.indexOf('.');
-  return dot > 0 ? settlementId.slice(0, dot) : null;
+/**
+ * The shared album payments of the user's that only passed money along
+ * (`passedAlong`): a debt between two other members paid along the user's
+ * bills, or circles closed in an even group. Their shares read as settled,
+ * but nobody paid the user, so none of it is a payback. Read from the
+ * entries alone: what was paid to the user on the bills they paid, and what
+ * they paid on the bills others paid, act by act.
+ */
+export function passedAlongSettlements(
+  transactions: readonly TransactionWithRelations[],
+): Set<string> {
+  const payments: OwnPayment[] = [];
+  for (const tx of transactions) {
+    if (!tx.albumGroupId || !tx.splits?.length) continue;
+    const selfAmount = tx.splits.find((split) => split.isSelf)?.amount ?? 0;
+    for (const split of tx.splits) {
+      if (split.isSelf || !split.settlementId || !split.paidAt) continue;
+      const out = split.isPayer || isPayBackPart(split);
+      payments.push({
+        settlementId: split.settlementId,
+        currency: tx.currency,
+        // The last payment of the user's share is the Me row's amount; a part
+        // before it is its own row's share.
+        amount: split.isPayer ? selfAmount : out ? (split.shareAmount ?? 0) : split.amount,
+        direction: out ? 'out' : 'in',
+      });
+    }
+  }
+  return passedAlong(payments);
 }
 
 function paybackPersonKey(
@@ -97,6 +123,7 @@ export function indexPaybacks(
   albumNameOf?: AlbumNameLookup,
 ): Map<string, PaybackLink> {
   const index = new Map<string, PaybackLink>();
+  const passed = passedAlongSettlements(transactions);
   for (const tx of transactions) {
     if (!tx.splits?.length) continue;
     const albumGroupId = tx.albumGroupId ?? null;
@@ -105,6 +132,8 @@ export function indexPaybacks(
       // A part the user paid a friend back is an expense of its own, not a
       // payback to the user: it reads as the plain expense it is.
       if (isPayBackPart(split)) continue;
+      // Money only passed along the user's bills: nobody paid them.
+      if (split.settlementId && passed.has(split.settlementId)) continue;
       const rowId = !split.paidAt
         ? null
         : split.paidTransactionId
@@ -178,10 +207,12 @@ export function buildPaybackRows(
   rateTable: RateTable,
 ): TransactionWithRelations[] {
   const rows: TransactionWithRelations[] = [];
+  const passed = passedAlongSettlements(transactions);
   for (const bill of transactions) {
     if (!bill.splits?.length) continue;
     for (const split of bill.splits) {
       if (!paidWithoutTransfer(split)) continue;
+      if (split.settlementId && passed.has(split.settlementId)) continue;
       const paidAt = split.paidAt!;
       rows.push({
         id: paybackRowId(split.id),

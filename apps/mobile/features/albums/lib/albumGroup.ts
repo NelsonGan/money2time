@@ -172,6 +172,54 @@ function countedPayments(
 }
 
 /**
+ * The act a group payment was recorded in: payments recorded together have
+ * ids `<batch>.<n>` (`batchPaymentIds`), and share `<batch>`. Null for a
+ * payment recorded on its own.
+ */
+export function settlementBatchOf(settlementId: string | null | undefined): string | null {
+  if (!settlementId) return null;
+  const dot = settlementId.indexOf('.');
+  return dot > 0 ? settlementId.slice(0, dot) : null;
+}
+
+/** One of a member's own payments in the group: paid to them (`in`) or by them (`out`). */
+export interface OwnPayment {
+  settlementId: string;
+  currency: string;
+  amount: number;
+  direction: 'in' | 'out';
+}
+
+/**
+ * The member's payments in acts they only passed money along in: acts where,
+ * in a currency, what they were paid comes to exactly what they paid. A debt
+ * paid with "Simplify group debts" on goes along the group's bills, through
+ * the members in between (`settleDebt`), and closing an even group pays
+ * circles nobody owes on (`evenPayments`). The members in between get and
+ * pay the same: their shares are settled, but no money reached them or left
+ * them, so none of it is a payback into an account or a payment out of one.
+ */
+export function passedAlong(payments: readonly OwnPayment[]): Set<string> {
+  const acts = new Map<string, { net: number; moved: number; ids: string[] }>();
+  for (const payment of payments) {
+    const batch = settlementBatchOf(payment.settlementId);
+    if (!batch) continue;
+    const key = `${batch}|${payment.currency}`;
+    const act = acts.get(key) ?? { net: 0, moved: 0, ids: [] };
+    const amount = Math.max(0, cents(payment.amount));
+    act.net += payment.direction === 'in' ? amount : -amount;
+    act.moved += amount;
+    act.ids.push(payment.settlementId);
+    acts.set(key, act);
+  }
+  const ids = new Set<string>();
+  for (const act of acts.values()) {
+    if (act.net === 0 && act.moved > 0) for (const id of act.ids) ids.add(id);
+  }
+  return ids;
+}
+
+/**
  * A group's live settlements by the bill they are for. Whoever goes through
  * every bill of a group asks each one for its own payments, instead of
  * searching all of them once per bill and member.

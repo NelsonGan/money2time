@@ -51,6 +51,62 @@ export function settlementBatchOf(settlementId: string | null | undefined): stri
   return dot > 0 ? settlementId.slice(0, dot) : null;
 }
 
+/** A split row as far as a shared album's payments go. */
+type GroupPaymentSplit = {
+  transaction_id: string;
+  is_self?: number | boolean | null;
+  is_payer?: number | boolean | null;
+  part_of_split_id?: string | null;
+  share_amount?: number | null;
+  paid_at?: string | null;
+  settlement_id?: string | null;
+  amount: number;
+};
+
+/**
+ * The shared album payments of the user's that only passed money along, as
+ * the app's `passedAlongSettlements` reads them: acts where, in a currency,
+ * what was paid to the user on the bills they paid comes to exactly what they
+ * paid on the bills others paid. A debt between two other members paid along
+ * the user's bills (Simplify group debts), or circles closed in an even
+ * group: the shares are settled, but nobody paid the user, so none of it is a
+ * payback. `billOf` gives a split's bill: its currency, and whether it is a
+ * shared album's.
+ */
+export function passedAlongSettlements(
+  splits: readonly GroupPaymentSplit[],
+  billOf: (transactionId: string) => { currency: string; albumGroupId?: string | null } | undefined,
+): Set<string> {
+  const selfAmount = new Map<string, number>();
+  for (const split of splits) if (split.is_self) selfAmount.set(split.transaction_id, split.amount);
+  const acts = new Map<string, { net: number; moved: number; ids: string[] }>();
+  for (const split of splits) {
+    if (split.is_self || !split.settlement_id || !split.paid_at) continue;
+    const bill = billOf(split.transaction_id);
+    const batch = settlementBatchOf(split.settlement_id);
+    if (!bill?.albumGroupId || !batch) continue;
+    const payBackPart = !!split.part_of_split_id && split.share_amount != null;
+    const out = !!split.is_payer || payBackPart;
+    const amount = split.is_payer
+      ? (selfAmount.get(split.transaction_id) ?? 0)
+      : out
+        ? (split.share_amount ?? 0)
+        : split.amount;
+    const cents = Math.max(0, Math.round(amount * 100));
+    const key = `${batch}|${bill.currency}`;
+    const act = acts.get(key) ?? { net: 0, moved: 0, ids: [] };
+    act.net += out ? -cents : cents;
+    act.moved += cents;
+    act.ids.push(split.settlement_id);
+    acts.set(key, act);
+  }
+  const ids = new Set<string>();
+  for (const act of acts.values()) {
+    if (act.net === 0 && act.moved > 0) for (const id of act.ids) ids.add(id);
+  }
+  return ids;
+}
+
 /** Canonical person key for folding lump-sum paybacks across bills; null when unnamed. */
 export function paybackPersonKey(split: {
   person_name?: string | null;
