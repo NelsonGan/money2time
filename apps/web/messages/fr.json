@@ -2472,7 +2472,7 @@
     "signOut": "Se déconnecter",
     "tabs": {
       "transactions": "Transactions",
-      "breakdown": "Répartition",
+      "insights": "Analyses",
       "balances": "Soldes"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "Quelqu'un d'autre modifie ce groupe. Réessayez dans un instant.",
       "stale": "Quelqu'un a modifié ce groupe entre-temps. Jetez-y un œil maintenant et réessayez.",
       "saveFailed": "Impossible d'enregistrer la modification de ce groupe. Réessayez."
+    },
+    "insights": {
+      "byMember": "Dépenses quotidiennes par membre",
+      "paidVsShare": "Payé vs part",
+      "paidAmount": "Payé {value}",
+      "shareAmount": "Part {value}",
+      "paidMore": "a payé plus",
+      "paidLess": "a payé moins",
+      "even": "à l’équilibre",
+      "perDayTitle": "Dépenses par jour",
+      "average": "Moyenne par jour {value}",
+      "biggest": "Plus grosses dépenses",
+      "paidBy": "Payé par {name}",
+      "paidByYou": "Payé par vous",
+      "noneForPerson": "Rien pour cette personne"
     }
   }
 }

@@ -2472,7 +2472,7 @@
     "signOut": "Mag-sign out",
     "tabs": {
       "transactions": "Mga transaksyon",
-      "breakdown": "Breakdown",
+      "insights": "Insights",
       "balances": "Mga balanse"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "May ibang nagbabago ng grupong ito. Subukan ulit maya-maya.",
       "stale": "May nagbago ng grupong ito habang nandito ka. Tingnan ito ngayon at subukan ulit.",
       "saveFailed": "Hindi na-save ang pagbabago sa grupong ito. Subukan ulit."
+    },
+    "insights": {
+      "byMember": "Araw-araw na gastos ng bawat miyembro",
+      "paidVsShare": "Binayaran vs. hati",
+      "paidAmount": "Nagbayad ng {value}",
+      "shareAmount": "Hati {value}",
+      "paidMore": "nagbayad nang mas malaki",
+      "paidLess": "nagbayad nang mas maliit",
+      "even": "pantay",
+      "perDayTitle": "Gastos bawat araw",
+      "average": "Karaniwan bawat araw {value}",
+      "biggest": "Pinakamalalaking bill",
+      "paidBy": "Binayaran ni {name}",
+      "paidByYou": "Binayaran mo",
+      "noneForPerson": "Wala pa para sa kanila"
     }
   }
 }

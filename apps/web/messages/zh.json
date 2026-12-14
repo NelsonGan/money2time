@@ -2472,7 +2472,7 @@
     "signOut": "退出登录",
     "tabs": {
       "transactions": "交易",
-      "breakdown": "分类",
+      "insights": "洞察",
       "balances": "结余"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "其他人正在修改此群组。请稍后重试。",
       "stale": "你打开期间有人改动了这个群组。请先看看现在的内容，再试一次。",
       "saveFailed": "无法保存对此群组的修改。请重试。"
+    },
+    "insights": {
+      "byMember": "成员每日支出",
+      "paidVsShare": "已付与应付",
+      "paidAmount": "已付 {value}",
+      "shareAmount": "应付 {value}",
+      "paidMore": "多付",
+      "paidLess": "少付",
+      "even": "持平",
+      "perDayTitle": "每日支出",
+      "average": "每日平均 {value}",
+      "biggest": "最大笔账单",
+      "paidBy": "{name} 付款",
+      "paidByYou": "你付款",
+      "noneForPerson": "还没有此人的支出"
     }
   }
 }

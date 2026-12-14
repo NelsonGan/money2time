@@ -11,7 +11,7 @@ import type { SessionUser } from "./api";
  */
 
 export type Route = { name: "home" } | { name: "join"; code: string } | { name: "album"; shareId: string; tab: Tab };
-export type Tab = "transactions" | "breakdown" | "balances";
+export type Tab = "transactions" | "insights" | "balances";
 
 export function routeOf(pathname: string, search: string): Route {
   const join = /^\/join\/([A-Za-z0-9_-]{1,64})\/?$/.exec(pathname);
@@ -19,7 +19,7 @@ export function routeOf(pathname: string, search: string): Route {
   const album = /^\/a\/([A-Za-z0-9-]{8,64})\/?$/.exec(pathname);
   if (album) {
     const tab = new URLSearchParams(search).get("tab");
-    return { name: "album", shareId: album[1], tab: tab === "breakdown" || tab === "balances" ? tab : "transactions" };
+    return { name: "album", shareId: album[1], tab: tab === "insights" || tab === "balances" ? tab : tab === "breakdown" ? "insights" : "transactions" };
   }
   return { name: "home" };
 }

@@ -2472,7 +2472,7 @@
     "signOut": "Logga ut",
     "tabs": {
       "transactions": "Transaktioner",
-      "breakdown": "Fördelning",
+      "insights": "Insikter",
       "balances": "Saldon"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "Någon annan ändrar gruppen just nu. Försök igen om en stund.",
       "stale": "Någon ändrade gruppen medan du var här. Titta igenom den nu och försök igen.",
       "saveFailed": "Det gick inte att spara ändringen i gruppen. Försök igen."
+    },
+    "insights": {
+      "byMember": "Dagliga utgifter per medlem",
+      "paidVsShare": "Betalat mot andel",
+      "paidAmount": "Betalat {value}",
+      "shareAmount": "Andel {value}",
+      "paidMore": "betalat mer",
+      "paidLess": "betalat mindre",
+      "even": "jämnt",
+      "perDayTitle": "Utgifter per dag",
+      "average": "Dagligt snitt {value}",
+      "biggest": "Största räkningarna",
+      "paidBy": "Betalat av {name}",
+      "paidByYou": "Betalat av dig",
+      "noneForPerson": "Inget för dem ännu"
     }
   }
 }

@@ -2472,7 +2472,7 @@
     "signOut": "Sair",
     "tabs": {
       "transactions": "Transações",
-      "breakdown": "Detalhamento",
+      "insights": "Análises",
       "balances": "Saldos"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "Outra pessoa está alterando este grupo. Tente de novo daqui a pouco.",
       "stale": "Alguém alterou este grupo enquanto você estava nele. Dê uma olhada agora e tente de novo.",
       "saveFailed": "Não foi possível salvar a alteração neste grupo. Tente de novo."
+    },
+    "insights": {
+      "byMember": "Gastos diários por membro",
+      "paidVsShare": "Pago vs. parte",
+      "paidAmount": "Pagou {value}",
+      "shareAmount": "Parte {value}",
+      "paidMore": "pagou mais",
+      "paidLess": "pagou menos",
+      "even": "em dia",
+      "perDayTitle": "Gastos por dia",
+      "average": "Média diária {value}",
+      "biggest": "Maiores contas",
+      "paidBy": "Pago por {name}",
+      "paidByYou": "Pago por você",
+      "noneForPerson": "Nada dessa pessoa ainda"
     }
   }
 }

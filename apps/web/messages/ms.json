@@ -2472,7 +2472,7 @@
     "signOut": "Log keluar",
     "tabs": {
       "transactions": "Transaksi",
-      "breakdown": "Pecahan",
+      "insights": "Wawasan",
       "balances": "Baki"
     },
     "categories": {
@@ -2682,6 +2682,21 @@
       "busy": "Orang lain sedang mengubah kumpulan ini. Cuba lagi sebentar nanti.",
       "stale": "Seseorang mengubah kumpulan ini semasa anda membukanya. Lihat dahulu sekarang dan cuba lagi.",
       "saveFailed": "Tidak dapat menyimpan perubahan pada kumpulan ini. Cuba lagi."
+    },
+    "insights": {
+      "byMember": "Perbelanjaan harian setiap ahli",
+      "paidVsShare": "Dibayar lwn bahagian",
+      "paidAmount": "Bayar {value}",
+      "shareAmount": "Bahagian {value}",
+      "paidMore": "bayar lebih",
+      "paidLess": "bayar kurang",
+      "even": "seimbang",
+      "perDayTitle": "Perbelanjaan sehari",
+      "average": "Purata harian {value}",
+      "biggest": "Bil terbesar",
+      "paidBy": "Dibayar oleh {name}",
+      "paidByYou": "Dibayar oleh anda",
+      "noneForPerson": "Belum ada untuknya"
     }
   }
 }
