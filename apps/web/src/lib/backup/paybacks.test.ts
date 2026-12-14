@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   foldPaybackDay,
   paidWithoutTransfer,
+  setOffSettlements,
   type PaybackMeta,
   paybackNote,
   paybackPersonKey,
@@ -36,6 +37,46 @@ test("payback rows merge in by date, newest first, after stored rows of the same
     merged.map((row) => row.id),
     ["p2", "b", "p1", "a"],
   );
+});
+
+test("money that only set off what the user paid in the same act is no payback, as in the app", () => {
+  const at = "2026-12-13T06:36:03.929Z";
+  const bills = new Map([
+    ["dinner", { currency: "VND", albumGroupId: "trip" }],
+    ["boat", { currency: "VND", albumGroupId: "trip" }],
+    ["taxi", { currency: "VND", albumGroupId: "trip" }],
+  ]);
+  const billOf = (id: string) => bills.get(id);
+  // The user paid the dinner; Aisha's share was paid in the act. Ben paid the
+  // boat; the user's share of it was paid in the same act.
+  const act = (got: number, gave: number) => [
+    { transaction_id: "dinner", is_self: 1, amount: 30 },
+    { transaction_id: "dinner", amount: got, paid_at: at, settlement_id: "act.0" },
+    { transaction_id: "boat", is_self: 1, amount: gave },
+    { transaction_id: "boat", is_payer: 1, amount: 0, share_amount: 30, paid_at: at, settlement_id: "act.1" },
+  ];
+  // 30 in, 30 out: passed along.
+  assert.deepEqual([...setOffSettlements(act(30, 30), billOf)], ["act.0"]);
+  // 20 in, 30 out: the user paid 10, and the 20 only set off the rest.
+  assert.deepEqual([...setOffSettlements(act(20, 30), billOf)], ["act.0"]);
+  // 30 in, 20 out: 10 reached the user, so what came in is a payback.
+  assert.equal(setOffSettlements(act(30, 20), billOf).size, 0);
+  // A payment that reached the user, in an act of its own, is a payback.
+  const paid = [
+    ...act(30, 30),
+    { transaction_id: "taxi", is_self: 1, amount: 10 },
+    { transaction_id: "taxi", amount: 10, paid_at: at, settlement_id: "pay.0" },
+  ];
+  assert.deepEqual([...setOffSettlements(paid, billOf)], ["act.0"]);
+  // A paid part of the user's own share counts as money out.
+  const part = [
+    { transaction_id: "dinner", is_self: 1, amount: 30 },
+    { transaction_id: "dinner", amount: 30, paid_at: at, settlement_id: "act.0" },
+    { transaction_id: "boat", part_of_split_id: "boat:ben", amount: 0, share_amount: 30, paid_at: at, settlement_id: "act.1" },
+  ];
+  assert.deepEqual([...setOffSettlements(part, billOf)], ["act.0"]);
+  // Off a shared album, a batch is never set off.
+  assert.equal(setOffSettlements(act(30, 30), () => ({ currency: "VND" })).size, 0);
 });
 
 test("settlementBatchOf and paybackPersonKey parse group settlement metadata", () => {
