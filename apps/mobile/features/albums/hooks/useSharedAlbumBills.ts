@@ -12,11 +12,10 @@ import type { AlbumCategoryDef } from '../lib/albumCategories';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { openShares } from '../lib/groupDebts';
 import {
-  breakdownBillRow,
+  albumBreakdownRow,
   type BreakdownMember,
   groupBillShareEntry,
   memberShare,
-  personalBreakdownRow,
 } from '../lib/memberShare';
 import { othersBillRows, withBillAmounts } from '../lib/othersBills';
 import {
@@ -129,12 +128,8 @@ export function useSharedAlbumBills(
     [base, bills, othersBills, table],
   );
   const breakdownRow = useCallback(
-    (entry: TransactionWithRelations, member: BreakdownMember | null) => {
-      const bill = billShares?.get(entry.id);
-      return bill
-        ? breakdownBillRow(entry, bill, member, base, table)
-        : personalBreakdownRow(entry, member);
-    },
+    (entry: TransactionWithRelations, member: BreakdownMember | null) =>
+      albumBreakdownRow(entry, billShares?.get(entry.id), member, base, table),
     [base, billShares, table],
   );
   // The app's usual time lookup caches the viewer's amount by transaction id.

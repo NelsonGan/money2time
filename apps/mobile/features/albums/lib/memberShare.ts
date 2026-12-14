@@ -6,14 +6,21 @@
  * each bill: the user's own entries in full and the Me row of a split bill,
  * or for anyone else their row of each split bill. Shares are in the bill's
  * currency. Group bills use the album or app rate for every viewer. Other
- * entries keep their own rate.
+ * entries keep their own rate. A shared album's card counts the user's share
+ * by the same rules, so it shows what the Breakdown shows for them.
  */
 
+import {
+  countsTowardSpending,
+  type ReimbursementFields,
+} from '~/features/reimbursements/lib/reimbursementMath';
 import { friendShare, isFriendPaidBill } from '~/features/transactions/lib/splitPayer';
 import type { AlbumExpense, RateTable, TransactionSplit, TransactionWithRelations } from '~/types';
 import { resolveRate } from '~/utils/currency';
 import { normalizeMoneyAmount } from '~/utils/formatters';
+import { type CountedSpendingRow, countsAsExpenseRow } from '~/utils/spending';
 
+import { isBillPaymentEntry } from './albumBillSides';
 import { type AlbumGroupPerson, personNameKey } from './albumPeople';
 
 /** Who a Breakdown is for: the user, or someone the album's bills are split with. */
@@ -164,15 +171,46 @@ export function personalBreakdownRow<T extends ShareEntry & { reportingAmount: n
   };
 }
 
-/** Non-group entries keep their own exchange or hourly rate. */
-export function albumEntryValue(
-  entry: ShareEntry,
-  displayValue: number,
+/**
+ * An entry's row in an album's Breakdown: a shared album's bill (`bill`, its
+ * shares as the group keeps them) at the album's or the app's rate, any other
+ * entry by its own splits and frozen rate. Null when none of it is `member`'s.
+ */
+export function albumBreakdownRow<
+  T extends ShareEntry &
+    Pick<
+      TransactionWithRelations,
+      'amount' | 'currency' | 'reportingCurrency' | 'reportingAmount' | 'fxRate'
+    >,
+>(
+  entry: T,
+  bill: ShareEntry | undefined,
   member: BreakdownMember | null,
-): number | null {
-  if (!member) return displayValue;
-  const share = memberShare(entry, member);
-  return share > 0 && entry.amount > 0 ? (displayValue * share) / entry.amount : null;
+  base: string,
+  table: RateTable,
+): T | null {
+  return bill
+    ? breakdownBillRow(entry, bill, member, base, table)
+    : personalBreakdownRow(entry, member);
+}
+
+/**
+ * Whether an entry counts in an album's Breakdown, and so in the total its
+ * card shows. `group`: the shared album the user is on, with whether the
+ * entry is one of its bills; null for any other album. A group bill counts
+ * whether or not it is reimbursable, as the other members' phones count it;
+ * the entry a payment on a bill made never does, its money being in the
+ * bill's shares already.
+ */
+export function countsInAlbumBreakdown(
+  entry: CountedSpendingRow & ReimbursementFields & { id: string },
+  group: { isBill: boolean } | null,
+  reimbursementsCountAsExpense: boolean,
+): boolean {
+  if (!countsAsExpenseRow(entry)) return false;
+  if (group?.isBill) return true;
+  if (group && isBillPaymentEntry(entry.id)) return false;
+  return countsTowardSpending(entry, reimbursementsCountAsExpense);
 }
 
 /**

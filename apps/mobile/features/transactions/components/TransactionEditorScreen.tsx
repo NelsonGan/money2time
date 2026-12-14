@@ -1291,8 +1291,10 @@ export function TransactionEditorScreen({
   const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
   // A shared album's group bill is filed under the album's categories, the same
   // for everyone, not the user's own: those are worked out from it when it
-  // is saved. An entry of the user's own (no one else on the split — a solo
-  // shared album, "Just for me", or everyone removed) keeps its own categories;
+  // is saved. A new entry there picks from them too when no one else is on the
+  // split (a solo shared album, "Just for me", or everyone removed), and is
+  // saved under the user's own matching category. Editing a group bill down
+  // to no one else detaches it, so it goes back to the user's own categories;
   // an entry of an album no longer shared (`!groupBill`) keeps its album ones.
   // A new bill's title picks one by Quick Entry's keywords ("Lunch" → Food)
   // until the user picks one themselves.

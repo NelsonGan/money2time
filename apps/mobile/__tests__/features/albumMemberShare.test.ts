@@ -1,8 +1,9 @@
 import type { AlbumGroupPerson } from '~/features/albums/lib/albumPeople';
 import {
-  albumEntryValue,
+  albumBreakdownRow,
   breakdownBillRow,
   breakdownMemberOptions,
+  countsInAlbumBreakdown,
   groupBillShareEntry,
   memberShare,
   personalBreakdownRow,
@@ -37,22 +38,80 @@ const aisha = { kind: 'person', id: 'p-aisha', name: 'Aisha' } as const;
 const ben = { kind: 'person', id: 'p-ben', name: 'Ben' } as const;
 const self = { kind: 'self' } as const;
 
-describe('albumEntryValue', () => {
-  it('uses the same share in reporting currency and work hours, keeping Everyone intact', () => {
+describe('albumBreakdownRow', () => {
+  const rates = { base: 'MYR', rates: { MYR: 1, VND: 6000 }, asOfDate: null };
+
+  it('reads a group bill by the group’s share at the album’s rate, not the saved one', () => {
+    // Saved at last week's rate; the group's share at the album's 6,000.
     const entry = {
-      amount: 90,
-      splits: [makeSplit({ isSelf: true, amount: 30 }), makeSplit({ amount: 60 })],
+      currency: 'VND',
+      reportingCurrency: 'MYR',
+      amount: 60000,
+      reportingAmount: 9.68,
+      fxRate: 1 / 6200,
     };
-    expect(albumEntryValue(entry, 180, self)).toBe(60);
-    expect(albumEntryValue(entry, 9, self)).toBe(3);
-    expect(albumEntryValue(entry, 180, null)).toBe(180);
+    const bill = groupBillShareEntry(
+      {
+        amount: 120000,
+        shares: [
+          { memberId: 'me', amount: 60000 },
+          { memberId: 'dan', amount: 60000 },
+        ],
+      },
+      'me',
+      (id) => id,
+    );
+    expect(albumBreakdownRow(entry, bill, self, 'MYR', rates)).toMatchObject({
+      amount: 60000,
+      reportingAmount: 10,
+    });
   });
 
-  it('omits a bill paid entirely for others and counts an unsplit expense in full', () => {
+  it('keeps any other entry’s own rate, at the share of it that is the user’s', () => {
+    const entry = {
+      currency: 'MYR',
+      reportingCurrency: 'MYR',
+      amount: 90,
+      reportingAmount: 180,
+      fxRate: 2,
+      splits: [makeSplit({ isSelf: true, amount: 30 }), makeSplit({ amount: 60 })],
+    };
+    expect(albumBreakdownRow(entry, undefined, self, 'MYR', rates)?.reportingAmount).toBe(60);
+    expect(albumBreakdownRow(entry, undefined, null, 'MYR', rates)).toBe(entry);
     expect(
-      albumEntryValue({ amount: 90, splits: [makeSplit({ amount: 90 })] }, 90, self),
+      albumBreakdownRow(
+        { ...entry, splits: [makeSplit({ amount: 90 })] },
+        undefined,
+        self,
+        'MYR',
+        rates,
+      ),
     ).toBeNull();
-    expect(albumEntryValue({ amount: 45 }, 90, self)).toBe(90);
+  });
+});
+
+describe('countsInAlbumBreakdown', () => {
+  const expense = { id: 't1', type: 'expense', reimbursable: false, reimbursementOfId: null };
+  const reimbursable = { ...expense, reimbursable: true };
+  const payment = { ...expense, id: 'group1:t:settlement1' };
+
+  it('counts a shared album’s bill even when reimbursable and reimbursements do not count', () => {
+    expect(countsInAlbumBreakdown(reimbursable, { isBill: true }, false)).toBe(true);
+    expect(countsInAlbumBreakdown(reimbursable, { isBill: false }, false)).toBe(false);
+    expect(countsInAlbumBreakdown(reimbursable, null, false)).toBe(false);
+    expect(countsInAlbumBreakdown(reimbursable, null, true)).toBe(true);
+  });
+
+  it('leaves out the entry a payment on a bill made, only in a shared album', () => {
+    expect(countsInAlbumBreakdown(payment, { isBill: false }, true)).toBe(false);
+    expect(countsInAlbumBreakdown(payment, null, true)).toBe(true);
+  });
+
+  it('counts only spending', () => {
+    expect(countsInAlbumBreakdown({ ...expense, type: 'income' }, null, true)).toBe(false);
+    expect(countsInAlbumBreakdown({ ...expense, type: 'transfer' }, { isBill: true }, true)).toBe(
+      false,
+    );
   });
 });
 
