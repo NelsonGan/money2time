@@ -5,6 +5,7 @@ import { albumBillRows, useAlbumBillTarget } from '~/features/albums/hooks/useAl
 import { useAlbumCategories } from '~/features/albums/hooks/useAlbumCategories';
 import { useAlbumGroup } from '~/features/albums/hooks/useAlbumGroup';
 import { useGroupOthers } from '~/features/albums/hooks/useGroupBillOrigin';
+import { ownCategoryIdFor } from '~/features/albums/lib/albumCategories';
 import { splitWithPeople } from '~/features/albums/lib/albumPeople';
 import {
   DEFAULT_INSTALMENT_CHOICE,
@@ -56,6 +57,8 @@ export function AddTransactionScreen({
     albums,
     activeAlbumId,
     saveAlbumBill,
+    categories,
+    quickEntryPrefs,
   } = useApp();
   // The people of the album the entry goes into (the one it was opened from,
   // else the active one): a new expense starts split with them. In a shared
@@ -73,6 +76,25 @@ export function AddTransactionScreen({
   // A shared album's bill is split only between people who joined it.
   const groupMembers = useGroupOthers(albumGroupId);
   const groupCategories = useAlbumCategories(albumGroupId);
+  // A new entry in a shared album picks from the album's categories even with
+  // no one else on the split; saved as the user's own, it goes under their
+  // matching category, read against this album's list (one it added or
+  // renamed by its own name).
+  const withOwnCategory = useCallback(
+    (input: CreateTransactionInput): CreateTransactionInput =>
+      groupBill
+        ? {
+            ...input,
+            categoryId: ownCategoryIdFor(
+              input.categoryId,
+              categories,
+              quickEntryPrefs.categoryMap,
+              groupCategories,
+            ),
+          }
+        : input,
+    [categories, groupBill, groupCategories, quickEntryPrefs.categoryMap],
+  );
   // Shared groups and offline split albums start a new expense split with
   // their people. The instalment plans page's add button: a plan's payments
   // are the user's own, so the form does not start split with the album's people.
@@ -145,23 +167,24 @@ export function AddTransactionScreen({
               ...(albumId ? { albumId } : null),
             }
           : undefined;
-      const id = createTransaction(input, meta);
+      const id = createTransaction(withOwnCategory(input), meta);
       requestHighlightTransaction(id);
     },
-    [albumId, createTransaction],
+    [albumId, createTransaction, withOwnCategory],
   );
 
   const handleSubmitWithSplits = useCallback(
-    async (input: CreateTransactionInput, splits: SplitDraft[]): Promise<boolean> => {
+    async (requestedInput: CreateTransactionInput, splits: SplitDraft[]): Promise<boolean> => {
       // A shared album's bill is the group's: this phone's entry follows from
       // it. Never kept as a bill of the user's own in its place, which nobody
       // else would get: when it did not go, the user was told why and the
       // editor stays open.
       if (albumGroupId && splits.some((row) => !row.isSelf)) {
-        const saved = await saveAlbumBill(albumGroupId, input, albumBillRows(splits));
+        const saved = await saveAlbumBill(albumGroupId, requestedInput, albumBillRows(splits));
         if (saved?.mine) requestHighlightTransaction(saved.id);
         return saved !== null;
       }
+      const input = withOwnCategory(requestedInput);
       const splitMeta = albumId ? { albumId } : undefined;
       // A friend paid: the expense is the user's own share, on no account
       // until they pay that friend back, and nobody owes the user anything.
@@ -212,7 +235,14 @@ export function AddTransactionScreen({
       });
       return true;
     },
-    [albumGroupId, albumId, createTransactionWithSplits, markSplitPaid, saveAlbumBill],
+    [
+      albumGroupId,
+      albumId,
+      createTransactionWithSplits,
+      markSplitPaid,
+      saveAlbumBill,
+      withOwnCategory,
+    ],
   );
 
   if (blocked) {
@@ -241,7 +271,8 @@ export function AddTransactionScreen({
       // Split with the album's people: Add shows the split before it saves.
       confirmSplitBeforeAdd={splitWith.length > 0}
       groupBill={groupBill}
-      albumCategories={groupBill ? groupCategories : null}
+      // A plan started from the plans page is the user's own: their categories.
+      albumCategories={groupBill && !startInstalmentPlan ? groupCategories : null}
       groupMembers={groupBill ? groupMembers : undefined}
     />
   );

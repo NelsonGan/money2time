@@ -227,6 +227,22 @@ export function personalCategoryFor(
 }
 
 /**
+ * The category an entry of the user's own is saved under: a picked album
+ * category (a new unsplit entry in a shared album) as the user's matching
+ * one, read against that album's own list; any other id as it is.
+ */
+export function ownCategoryIdFor(
+  categoryId: string | null | undefined,
+  categories: readonly Category[],
+  categoryMap: CategoryMap = NO_CATEGORY_MAP,
+  album: readonly AlbumCategoryDef[] = DEFAULT_ALBUM_CATEGORY_LIST,
+): string | null {
+  const key = albumCategoryKeyOfId(categoryId);
+  if (!key) return categoryId ?? null;
+  return personalCategoryFor(key, categories, categoryMap, album);
+}
+
+/**
  * The album category one of the user's own categories reads as: the one it
  * stands for, else (a subcategory) its parent's, else Other. For an entry of
  * the user's own in a shared album, which the group gave no category.
