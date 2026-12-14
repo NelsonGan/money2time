@@ -60,15 +60,16 @@ export function paidVersusShare(
   keyOfMember: (memberId: string) => string | null,
   valueOf: EntryValueOf,
   /**
-   * The name of a payer who is no option: someone who left and had no share
-   * of any bill. They still get a row for what they paid, so the rows sum to
+   * The name of a payer who is no option: someone who left with no share of
+   * any bill, or one a current member's name hides. They still get a row,
+   * with what they paid and their share by member id, so the rows sum to
    * zero. Null leaves them out.
    */
   nameOfMember: (memberId: string) => string | null = () => null,
 ): PaidShareRow[] {
   const entryById = new Map(entries.map((entry) => [entry.id, entry]));
   const paid = new Map<string, number>();
-  const payers = new Map<string, string>();
+  const payers = new Map<string, Extract<BreakdownMember, { kind: 'person' }>>();
   const counted: TransactionWithRelations[] = [];
   for (const bill of bills) {
     if (bill.deletedAt) continue;
@@ -80,7 +81,7 @@ export function paidVersusShare(
       const name = nameOfMember(bill.paidBy);
       if (!name) continue;
       key = `payer:${bill.paidBy}`;
-      payers.set(key, name);
+      payers.set(key, { kind: 'person', id: bill.paidBy, name });
     }
     paid.set(key, (paid.get(key) ?? 0) + (valueOf(entry, null) ?? 0));
   }
@@ -97,9 +98,11 @@ export function paidVersusShare(
       diff: paidValue - share,
     };
   });
-  for (const [key, name] of payers) {
+  for (const [key, member] of payers) {
+    let share = 0;
+    for (const entry of counted) share += valueOf(entry, member) ?? 0;
     const paidValue = paid.get(key) ?? 0;
-    rows.push({ key, name, paid: paidValue, share: 0, diff: paidValue });
+    rows.push({ key, name: member.name, paid: paidValue, share, diff: paidValue - share });
   }
   return rows.filter((row) => row.paid > 0 || row.share > 0).sort((a, b) => b.diff - a.diff);
 }

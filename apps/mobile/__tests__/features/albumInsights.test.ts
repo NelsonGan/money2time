@@ -95,6 +95,30 @@ describe('paidVersusShare', () => {
     ).toEqual(['m-aisha', 'self', 'm-ben']);
   });
 
+  it('gives such a payer their own share, by member id', () => {
+    // A Ben who left (m-ben-old) paid the train and had a 20 share of it, but
+    // no option holds it: the current Ben has the name.
+    const trainShares = { self: 30, 'm-aisha': 30, 'm-ben-old': 20 };
+    const value = (t: TransactionWithRelations, member: BreakdownMember | null) =>
+      t.id === 'train' && member
+        ? ((trainShares as Record<string, number>)[keyOf(member)] ?? null)
+        : valueOf(t, member);
+    const withOldBen = bills.map((bill) =>
+      bill.id === 'train' ? { ...bill, paidBy: 'm-ben-old' } : bill,
+    );
+    const keyOrNull = (memberId: string) =>
+      memberId === 'm-ben-old' ? null : keyOfMember(memberId);
+    const rows = paidVersusShare(entries, withOldBen, options, keyOrNull, value, () => 'Ben');
+    expect(rows.find((row) => row.key === 'payer:m-ben-old')).toEqual({
+      key: 'payer:m-ben-old',
+      name: 'Ben',
+      paid: 80,
+      share: 20,
+      diff: 60,
+    });
+    expect(rows.reduce((sum, row) => sum + row.diff, 0)).toBe(0);
+  });
+
   it('is empty without a group bill on the page', () => {
     expect(paidVersusShare([], bills, options, keyOfMember, valueOf)).toEqual([]);
   });
