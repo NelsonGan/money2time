@@ -26,3 +26,6 @@ export const getBiometricLabel = async (): Promise<string> => 'Biometrics';
 /** Prompts the OS biometric/credential sheet. Resolves true only on success. */
 export const authenticateWithBiometrics = async (_promptMessage?: string): Promise<boolean> =>
   false;
+
+/** Drops a pending prompt request that never reached the screen (Android only). */
+export const cancelBiometricPrompt = async (): Promise<void> => {};

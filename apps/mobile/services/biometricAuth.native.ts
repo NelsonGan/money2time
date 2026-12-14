@@ -56,3 +56,19 @@ export const authenticateWithBiometrics = async (promptMessage?: string): Promis
     return false;
   }
 };
+
+/**
+ * Drops a prompt request that never reached the screen. On Android, a request
+ * made while the app is going to the background is silently ignored by
+ * androidx BiometricPrompt: its promise never settles and expo-local-authentication
+ * refuses every later request until this clears it. iOS has no such state (and
+ * no native cancel), so this is a no-op there.
+ */
+export const cancelBiometricPrompt = async (): Promise<void> => {
+  if (Platform.OS !== 'android') return;
+  try {
+    await LocalAuthentication.cancelAuthenticate();
+  } catch {
+    // Nothing pending, or the module is unavailable.
+  }
+};
