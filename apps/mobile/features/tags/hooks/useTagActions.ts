@@ -23,7 +23,7 @@ export function useTagActions() {
     (from: string, rawTo: string): string | null => {
       const to = normalizeTagName(rawTo);
       if (!to) return null;
-      if (to === from) return to;
+      // Renaming to the same name still brings older spellings ("JAPAN") in line.
       const updates = transactionsWithTag(transactions, from).flatMap((tx) => {
         const fromKey = tagKey(from);
         const renamed = tx.tags.map((tag) => (tagKey(tag) === fromKey ? to : tag));

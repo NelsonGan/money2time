@@ -139,58 +139,130 @@ export interface ExtractedHashtags {
   tags: string[];
 }
 
+const TAG_CHAR = /[\p{L}\p{N}\p{M}_-]/u;
+
+/**
+ * A "#token" body as a tag and the punctuation typed after it ("alice,"
+ * gives "alice" and ","), so the punctuation stays in the text. Null when
+ * the body makes no tag: only digits ("#2"), or punctuation inside it
+ * ("#v1.2"), which stays text whole.
+ */
+function splitTagBody(body: string): { name: string; rest: string } | null {
+  const match = /^([\p{L}\p{N}\p{M}_-]+)(.*)$/su.exec(body.normalize('NFC'));
+  if (!match || TAG_CHAR.test(match[2] ?? '')) return null;
+  const name = normalizeTagName(match[1]);
+  return name ? { name, rest: match[2] ?? '' } : null;
+}
+
+/** Joins the text before a taken "#tag" with what followed it. */
+function joinAround(head: string, rest: string, tail: string): string {
+  // Punctuation that followed the tag closes up to the word before it.
+  if (rest)
+    return `${head.replace(/\s+$/u, '')}${rest}${tail ? ` ${tail.replace(/^\s+/u, '')}` : ' '}`;
+  return head && tail && /\s$/u.test(head) ? head + tail.replace(/^\s+/u, '') : head + tail;
+}
+
 /**
  * Takes the "#tags" out of typed text ("Ramen 38 #japan2026" gives "Ramen 38"
- * and ["japan2026"]). A "#" that makes no tag ("#2", a lone "#") stays in the
- * text.
+ * and ["japan2026"]). A "#" that makes no tag ("#2", a lone "#", "#v1.2")
+ * stays in the text, so does punctuation after a tag ("#trip," keeps the
+ * comma), and so does every tag past the {@link MAX_TAGS_PER_ENTRY}th.
  */
 export function extractHashtags(raw: string): ExtractedHashtags {
   if (!HAS_HASH.test(raw)) return { text: raw, tags: [] };
   const found: string[] = [];
+  const keys = new Set<string>();
   const text = raw.replace(HASHTAG_TOKEN, (match, lead: string, body: string) => {
-    const name = normalizeTagName(body);
-    if (!name) return match;
-    found.push(name);
-    return lead;
+    const split = splitTagBody(body);
+    if (!split) return match;
+    const key = tagKey(split.name);
+    if (!keys.has(key)) {
+      if (keys.size >= MAX_TAGS_PER_ENTRY) return match;
+      keys.add(key);
+      found.push(split.name);
+    }
+    return /^\p{P}/u.test(split.rest) ? split.rest : lead + split.rest;
   });
-  return { text: text.replace(/\s+/g, ' ').trim(), tags: normalizeTags(found) };
+  return { text: text.replace(/\s+/g, ' ').trim(), tags: found };
+}
+
+/** The "#tag" the user is typing in a field: where its "#" is, and what follows it. */
+export interface TypedHashtag {
+  start: number;
+  body: string;
+}
+
+export interface HashtagTyping {
+  /** The tag the edit finished, taken out of the text; null when none. */
+  taken: ExtractedHashtags | null;
+  /** The "#tag" still being typed after the edit, for the next one. */
+  typing: TypedHashtag | null;
+}
+
+function typedHashtagAt(text: string, start: number): TypedHashtag | null {
+  if (!HAS_HASH.test(text[start] ?? '') || (start > 0 && !/\s/u.test(text[start - 1] ?? ''))) {
+    return null;
+  }
+  return { start, body: /^[^\s#＃]*/u.exec(text.slice(start + 1))?.[0] ?? '' };
 }
 
 /**
- * The "#tag" just finished in a field, when the edit from `previous` to
- * `next` is one space typed right after it ("Lunch #trip" then a space), at
- * the end of the text or in the middle. The tag comes out of the text, so a
- * field can turn it into a chip. Anything else (a paste, a deletion, a space
- * typed elsewhere) gives null, so text the user did not just type as a tag
- * is never touched.
+ * Follows a field's edits one keystroke at a time, so only a "#tag" the user
+ * types becomes a tag: typing into a "#token" marks it as being typed, and
+ * the space typed right after it finishes it (at the end of the text or in
+ * the middle), taking it out of the text. A "#" already in the text, a paste
+ * or a space typed anywhere else takes nothing.
  */
-export function takeTypedHashtag(previous: string, next: string): ExtractedHashtags | null {
-  if (next.length !== previous.length + 1 || !HAS_HASH.test(next)) return null;
+export function trackHashtagTyping(
+  previous: string,
+  next: string,
+  typing: TypedHashtag | null,
+): HashtagTyping {
+  const none: HashtagTyping = { taken: null, typing: null };
+  if (!HAS_HASH.test(next)) return none;
   let at = 0;
-  while (at < previous.length && previous[at] === next[at]) at += 1;
-  if (next.slice(at + 1) !== previous.slice(at)) return null;
-  // In a run of spaces, the one typed is taken to be the first.
-  while (at > 0 && next[at - 1] === next[at]) at -= 1;
-  if (!/\s/u.test(next[at])) return null;
-  const match = HASHTAG_AT_END.exec(next.slice(0, at));
-  const name = match ? normalizeTagName(match[2]) : null;
-  if (!match || !name) return null;
-  const head = next.slice(0, match.index + match[1].length);
-  const tail = next.slice(at + 1);
-  const text = head && tail && /\s$/u.test(head) ? head + tail.replace(/^\s+/u, '') : head + tail;
-  return { text, tags: [name] };
+  if (next.length === previous.length + 1) {
+    while (at < previous.length && previous[at] === next[at]) at += 1;
+    if (next.slice(at + 1) !== previous.slice(at)) return none;
+    if (!/\s/u.test(next[at] ?? '')) {
+      // A character typed: a "#tag" is being typed when it lands in one.
+      const match = HASHTAG_AT_END.exec(next.slice(0, at + 1));
+      if (!match) return none;
+      return { taken: null, typing: typedHashtagAt(next, match.index + match[1].length) };
+    }
+    // A space typed: in a run of them, the one typed is taken to be the first.
+    while (at > 0 && next[at - 1] === next[at]) at -= 1;
+    const match = HASHTAG_AT_END.exec(next.slice(0, at));
+    if (!match || !typing || match.index + match[1].length !== typing.start) return none;
+    const split = splitTagBody(match[2]);
+    if (!split) return none;
+    const head = next.slice(0, typing.start);
+    return {
+      taken: { text: joinAround(head, split.rest, next.slice(at + 1)), tags: [split.name] },
+      typing: null,
+    };
+  }
+  if (typing && next.length === previous.length - 1) {
+    // A character deleted inside the tag being typed keeps it going.
+    while (at < next.length && previous[at] === next[at]) at += 1;
+    if (next.slice(at) !== previous.slice(at + 1)) return none;
+    if (at <= typing.start || at > typing.start + typing.body.length) return none;
+    return { taken: null, typing: typedHashtagAt(next, typing.start) };
+  }
+  return none;
 }
 
 /**
- * The "#tag" still being typed at the end of the text, taken out ("Lunch
- * #trip" gives "Lunch" and ["trip"]); the text as it is when it does not end
- * in one.
+ * The "#tag" still being typed at the end of the text (`typing`, from
+ * {@link trackHashtagTyping}), taken out ("Lunch #trip" gives "Lunch" and
+ * ["trip"]); the text as it is otherwise.
  */
-export function takeTrailingHashtag(raw: string): ExtractedHashtags {
-  const match = HASHTAG_AT_END.exec(raw);
-  const name = match ? normalizeTagName(match[2]) : null;
-  if (!match || !name) return { text: raw, tags: [] };
-  return { text: raw.slice(0, match.index).trimEnd(), tags: [name] };
+export function takeTrailingHashtag(raw: string, typing: TypedHashtag | null): ExtractedHashtags {
+  const match = typing ? HASHTAG_AT_END.exec(raw) : null;
+  if (!match || match.index + match[1].length !== typing?.start) return { text: raw, tags: [] };
+  const split = splitTagBody(match[2]);
+  if (!split) return { text: raw, tags: [] };
+  return { text: (raw.slice(0, match.index).trimEnd() + split.rest).trimEnd(), tags: [split.name] };
 }
 
 export interface HashtagQuery {
@@ -269,6 +341,30 @@ export function collectTagUsage(
 /** Tag spellings in use by key, for {@link snapTagCasing}. */
 export function knownTagSpellings(usage: readonly TagUsage[]): Map<string, string> {
   return new Map(usage.map((tag) => [tagKey(tag.name), tag.name]));
+}
+
+export interface TagUsageIndex {
+  /** Every tag in use, most recently used first. */
+  usage: TagUsage[];
+  /** Spellings by key, for {@link snapTagCasing}. */
+  spellings: Map<string, string>;
+}
+
+const usageIndexCache = new WeakMap<object, TagUsageIndex>();
+
+/**
+ * The tags in use on a transaction list, worked out once per list: every
+ * screen asking about the same list shares one pass over it.
+ */
+export function tagUsageIndexOf(
+  transactions: readonly { tags: readonly string[]; date: string }[],
+): TagUsageIndex {
+  const cached = usageIndexCache.get(transactions);
+  if (cached) return cached;
+  const usage = collectTagUsage(transactions);
+  const index = { usage, spellings: knownTagSpellings(usage) };
+  usageIndexCache.set(transactions, index);
+  return index;
 }
 
 /**

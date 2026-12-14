@@ -3,6 +3,7 @@
  * earned on the entries carrying it, their count and their hours of work.
  */
 import type { TransactionWithRelations } from '~/types';
+import { asSpendingRow, countsAsExpenseRow } from '~/utils/spending';
 import { tagKey } from '~/utils/tags';
 
 export interface TagTotals {
@@ -27,9 +28,12 @@ export interface TagValueReaders {
   counts: (transaction: TransactionWithRelations) => boolean;
 }
 
-/** Whether a row adds to a tag's money: income and spending, not transfers. */
+/**
+ * Whether a row adds to a tag's money: income and spending, not transfers
+ * (except a loan repayment the user counts as spending, as Insights does).
+ */
 export function isTagMoneyRow(transaction: TransactionWithRelations): boolean {
-  return transaction.type === 'expense' || transaction.type === 'income';
+  return transaction.type === 'income' || countsAsExpenseRow(transaction);
 }
 
 /**
@@ -42,8 +46,10 @@ export function totalsByTag(
   readers: TagValueReaders,
 ): TagTotals[] {
   const byKey = new Map<string, TagTotals>();
-  for (const transaction of transactions) {
-    if (transaction.tags.length === 0) continue;
+  for (const row of transactions) {
+    if (row.tags.length === 0) continue;
+    // A counted loan repayment reads as the expense it is counted as.
+    const transaction = asSpendingRow(row);
     const counted = isTagMoneyRow(transaction) && readers.counts(transaction);
     const value = counted ? Math.abs(readers.valueOf(transaction)) : 0;
     const hours = counted && transaction.type === 'expense' ? readers.hoursOf(transaction) : 0;
@@ -111,7 +117,8 @@ export function tagCategoryShares(
 ): TagCategoryShare[] {
   const byId = new Map<string | null, TagCategoryShare>();
   let total = 0;
-  for (const transaction of transactions) {
+  for (const row of transactions) {
+    const transaction = asSpendingRow(row);
     if (transaction.type !== 'expense' || !readers.counts(transaction)) continue;
     const value = Math.abs(readers.valueOf(transaction));
     if (value === 0) continue;

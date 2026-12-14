@@ -14,12 +14,14 @@ const NOT_TAG_CHARS = /[^\p{L}\p{N}\p{M}_-]+/gu;
 
 function tagName(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const name = raw
+  const cleaned = raw
     .normalize("NFC")
-    .replace(/^[#\s]+/, "")
+    .replace(/^[#＃\s]+/u, "")
     .replace(NOT_TAG_CHARS, "")
-    .replace(/^[-_]+|[-_]+$/g, "")
-    .slice(0, MAX_TAG_LENGTH);
+    .replace(/^[-_]+|[-_]+$/g, "");
+  // Cut by characters, as the app does, so no rare CJK character is halved.
+  const chars = Array.from(cleaned);
+  const name = chars.length > MAX_TAG_LENGTH ? chars.slice(0, MAX_TAG_LENGTH).join("") : cleaned;
   return name && !/^[\d_-]+$/.test(name) ? name : null;
 }
 

@@ -116,7 +116,6 @@ import { toTransactionLocation } from '~/features/places/lib/placeLocation';
 import { selfMemberIdFor } from '~/features/sharedLedgers/lib/entryStamp';
 import { useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { AddTagChip, TagChip, TagPickerSheet } from '~/features/tags';
-import { useTagUsage } from '~/features/tags/hooks/useTagUsage';
 import {
   NumpadPanel,
   ReceiptViewerModal,
@@ -220,7 +219,8 @@ import {
   MAX_TAGS_PER_ENTRY,
   snapTagCasing,
   takeTrailingHashtag,
-  takeTypedHashtag,
+  trackHashtagTyping,
+  type TypedHashtag,
 } from '~/utils/tags';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
@@ -865,6 +865,7 @@ export function TransactionEditorScreen({
     quickEntryPrefs,
     getReceiptCount,
     getUnpaidSplitBillCount,
+    getTagSpellings,
   } = useApp();
   const { checkLimit, requirePro, isPro } = useProGate();
 
@@ -1032,15 +1033,18 @@ export function TransactionEditorScreen({
   const tagsEnabled = useStickyNumpad;
   const [tags, setTags] = useState<string[]>(() => [...(initialValues?.tags ?? [])]);
   const [tagSheetVisible, setTagSheetVisible] = useState(false);
-  const { spellings: tagSpellings } = useTagUsage();
-  const tagSpellingsRef = useRef(tagSpellings);
-  tagSpellingsRef.current = tagSpellings;
   const tagsRef = useRef(tags);
   tagsRef.current = tags;
   const tagsEnabledRef = useRef(tagsEnabled);
   tagsEnabledRef.current = tagsEnabled;
+  const getTagSpellingsRef = useRef(getTagSpellings);
+  getTagSpellingsRef.current = getTagSpellings;
   const noteRef = useRef(note);
   noteRef.current = note;
+  // The "#tag" being typed in the note (trackHashtagTyping), and the last
+  // one taken out of it, in case the field hands back its text from before.
+  const noteTypingRef = useRef<TypedHashtag | null>(null);
+  const noteTakenRef = useRef<{ from: string; to: string } | null>(null);
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
   const [details, setDetails] = useState(initialValues?.details ?? '');
@@ -2745,13 +2749,13 @@ export function TransactionEditorScreen({
       ? Number(amount)
       : normalizeMoneyAmount(Number(amount));
     const amountDraft = amount.trim();
-    // A "#tag" still being typed at the end of the note joins the tags, when
-    // the user typed it (the note changed) and there is room for it.
+    // A "#tag" the user is still typing at the end of the note joins the
+    // tags, when there is room for it.
     const noteTags =
-      tagsEnabled && note !== (initialValues?.note ?? '') && tags.length < MAX_TAGS_PER_ENTRY
-        ? takeTrailingHashtag(note)
+      tagsEnabled && tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note, noteTypingRef.current)
         : { text: note, tags: [] };
-    const savedTags = editTags(tags, snapTagCasing(noteTags.tags, tagSpellings));
+    const savedTags = editTags(tags, snapTagCasing(noteTags.tags, getTagSpellings()));
     const normalizedNote = noteTags.text.trim();
     const fallbackDefaultNote =
       autoNoteFromCategoryRef.current?.trim() || categoryPreview?.name?.trim() || '';
@@ -3259,6 +3263,7 @@ export function TransactionEditorScreen({
         setAmount('');
         setAmountExpression('');
         setNote('');
+        noteTypingRef.current = null;
         setDetails('');
         setTags(savedTags);
         setNoteSuggestions([]);
@@ -3759,18 +3764,17 @@ export function TransactionEditorScreen({
     // A "#tag" half-typed at the end of the note goes in first, so the sheet
     // shows it.
     const pending =
-      note !== (initialValues?.note ?? '') && tags.length < MAX_TAGS_PER_ENTRY
-        ? takeTrailingHashtag(note)
+      tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note, noteTypingRef.current)
         : { text: note, tags: [] };
     if (pending.tags.length > 0) {
+      noteTypingRef.current = null;
       setNote(pending.text);
-      setTags((previous) =>
-        editTags(previous, snapTagCasing(pending.tags, tagSpellingsRef.current)),
-      );
+      setTags((previous) => editTags(previous, snapTagCasing(pending.tags, getTagSpellings())));
     }
     Keyboard.dismiss();
     setTagSheetVisible(true);
-  }, [initialValues?.note, note, tags.length]);
+  }, [getTagSpellings, note, tags.length]);
 
   const cycleSentiment = useCallback(() => {
     void triggerHaptic('selection');
@@ -3862,20 +3866,30 @@ export function TransactionEditorScreen({
     const resolution = resolveNoteChange(nextNote, pickedNoteRef.current);
     pickedNoteRef.current = null;
     if (resolution.kind === 'keepPick') {
+      noteTypingRef.current = null;
       setNote(resolution.note);
       return;
     }
-    // A space typed right after a "#tag" turns it into a chip.
-    const tagged =
-      tagsEnabledRef.current && tagsRef.current.length < MAX_TAGS_PER_ENTRY
-        ? takeTypedHashtag(noteRef.current, nextNote)
-        : null;
-    if (tagged) {
+    // A keystroke right after a tag was taken out can arrive with the text
+    // from before it (still holding "#tag"): it goes on from the text without.
+    const taken = noteTakenRef.current;
+    noteTakenRef.current = null;
+    if (taken && nextNote !== taken.to && nextNote.startsWith(taken.from)) {
+      nextNote = taken.to + nextNote.slice(taken.from.length);
+    }
+    // A space typed right after a "#tag" the user typed turns it into a chip.
+    const typed = tagsEnabledRef.current
+      ? trackHashtagTyping(noteRef.current, nextNote, noteTypingRef.current)
+      : null;
+    noteTypingRef.current = typed?.typing ?? null;
+    if (typed?.taken && tagsRef.current.length < MAX_TAGS_PER_ENTRY) {
+      const { tags: takenTags, text } = typed.taken;
       void triggerHaptic('selection');
       setTags((previous) =>
-        editTags(previous, snapTagCasing(tagged.tags, tagSpellingsRef.current)),
+        editTags(previous, snapTagCasing(takenTags, getTagSpellingsRef.current())),
       );
-      nextNote = tagged.text;
+      noteTakenRef.current = { from: nextNote, to: text };
+      nextNote = text;
     }
     noteRef.current = nextNote;
     setNote(nextNote);
@@ -3903,6 +3917,7 @@ export function TransactionEditorScreen({
     (suggestion: string) => {
       if (noteSuggestionsTimerRef.current) clearTimeout(noteSuggestionsTimerRef.current);
       pickedNoteRef.current = suggestion;
+      noteTypingRef.current = null;
       setNote(suggestion);
       setNoteSuggestions([]);
       noteInputRef.current?.blur();

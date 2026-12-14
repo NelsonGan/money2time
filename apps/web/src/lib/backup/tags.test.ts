@@ -16,3 +16,8 @@ test("a row from an older app, or with nothing readable, has no tags", () => {
 test("tags are cleaned as the app cleans them", () => {
   assert.deepEqual(tagsOf({ tags: '["#Trip","trip","2026"," café ","a b",5]' }), ["Trip", "café", "ab"]);
 });
+
+test("a full-width ＃ and long names are read as the app reads them", () => {
+  assert.deepEqual(tagsOf({ tags: '["＃旅行"]' }), ["旅行"]);
+  assert.deepEqual(tagsOf({ tags: JSON.stringify(["a".repeat(31) + "𠀀𠀀"]) }), ["a".repeat(31) + "𠀀"]);
+});

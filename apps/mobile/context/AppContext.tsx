@@ -405,7 +405,7 @@ import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { allReceipts, receiptListColumnValue } from '~/utils/receiptList';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
-import { NO_TAGS, normalizeTags, sameTags } from '~/utils/tags';
+import { NO_TAGS, normalizeTags, sameTags, tagUsageIndexOf } from '~/utils/tags';
 import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
@@ -849,6 +849,12 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
    */
   getAlbumIdByTransaction: () => ReadonlyMap<string, string>;
   getAlbumTransactions: (albumId: string) => TransactionWithRelations[];
+  /**
+   * Tag spellings in use, by key (utils/tags.ts), read when needed: a screen
+   * that only snaps a typed tag's casing does not re-render with every
+   * transaction change.
+   */
+  getTagSpellings: () => ReadonlyMap<string, string>;
   getAlbumStats: (albumId: string) => AlbumStats;
 
   /** Tax Relief: the open ledger's tax profiles and their claims. */
@@ -3743,6 +3749,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     return membership.transactionIdsByAlbum;
   }, []);
+
+  const getTagSpellings = useCallback(
+    (): ReadonlyMap<string, string> => tagUsageIndexOf(transactionsRef.current).spellings,
+    [],
+  );
 
   const getAlbumIdByTransaction = useCallback((): ReadonlyMap<string, string> => {
     const entryIds = getAlbumEntryIds();
@@ -9211,6 +9222,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             getAlbumOwnedTransactionIds,
             getAlbumEntryIds,
             getAlbumIdByTransaction,
+            getTagSpellings,
             getAlbumTransactions,
             getAlbumStats,
             taxProfiles,
@@ -9382,6 +9394,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       getAlbumOwnedTransactionIds,
       getAlbumEntryIds,
       getAlbumIdByTransaction,
+      getTagSpellings,
       getAlbumTransactions,
       getAlbumStats,
       taxProfiles,

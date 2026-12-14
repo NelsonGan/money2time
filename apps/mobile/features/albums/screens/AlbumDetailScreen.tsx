@@ -1072,9 +1072,14 @@ export function AlbumDetailScreen({
         note: rest.note,
         category: albumCategoryKeyOfId(rest.expenseCategoryId) ?? undefined,
       });
+      // A group bill's tags are the user's own, so they still change here;
+      // the rest of its edit went to the group above.
       const updates = buildBulkUpdateInputs(selectedTransactionIds, rest, (id) =>
         transactionById.get(id),
-      ).filter(({ id }) => !groupBills.has(id));
+      ).flatMap((update) => {
+        if (!groupBills.has(update.id)) return [update];
+        return update.input.tags ? [{ id: update.id, input: { tags: update.input.tags } }] : [];
+      });
       if (updates.length > 0) updateTransactionsBulk(updates);
       void triggerHaptic('success');
       setShowBulkUpdate(false);

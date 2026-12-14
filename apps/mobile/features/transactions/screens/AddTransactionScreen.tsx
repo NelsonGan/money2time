@@ -125,6 +125,7 @@ export function AddTransactionScreen({
             sentiment: transaction.sentiment,
             reimbursable: transaction.reimbursable ?? false,
             ...locationInputOf(transaction),
+            tags: transaction.tags ?? null,
           },
         });
         if (created?.firstPaymentId) requestHighlightTransaction(created.firstPaymentId);

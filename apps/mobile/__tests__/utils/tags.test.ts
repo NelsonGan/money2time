@@ -17,7 +17,8 @@ import {
   stripLeadingHashes,
   suggestTags,
   takeTrailingHashtag,
-  takeTypedHashtag,
+  trackHashtagTyping,
+  type TypedHashtag,
 } from '~/utils/tags';
 
 describe('normalizeTagName', () => {
@@ -84,44 +85,86 @@ describe('typed hashtags', () => {
     expect(extractHashtags('Table #2 at C#bar')).toEqual({ text: 'Table #2 at C#bar', tags: [] });
   });
 
-  it('takes a tag out as the space after it is typed, at the end or mid-text', () => {
-    expect(takeTypedHashtag('Ramen #trip', 'Ramen #trip ')).toEqual({
-      text: 'Ramen ',
-      tags: ['trip'],
+  it('leaves punctuation after a tag, a # with punctuation inside, and tags past ten', () => {
+    expect(extractHashtags('Dinner with #alice, then #v1.2 #trip.')).toEqual({
+      text: 'Dinner with, then #v1.2.',
+      tags: ['alice', 'trip'],
     });
-    expect(takeTypedHashtag('#trip', '#trip ')).toEqual({ text: '', tags: ['trip'] });
-    // Typed before "with Bob": the space after "#work" finishes it.
-    expect(takeTypedHashtag('Lunch #workwith Bob', 'Lunch #work with Bob')).toEqual({
+    const eleven = 'abcdefghijk'
+      .split('')
+      .map((letter) => `#${letter}`)
+      .join(' ');
+    expect(extractHashtags(`Ramen 38 ${eleven}`)).toEqual({
+      text: 'Ramen 38 #k',
+      tags: 'abcdefghij'.split(''),
+    });
+  });
+
+  /** Types `keys` one at a time after `start`, as a keyboard would. */
+  function typeInto(start: string, keys: string, at = start.length) {
+    let text = start;
+    let typing: TypedHashtag | null = null;
+    const tags: string[] = [];
+    let cursor = at;
+    for (const key of keys) {
+      const next = text.slice(0, cursor) + key + text.slice(cursor);
+      const result = trackHashtagTyping(text, next, typing);
+      typing = result.typing;
+      if (result.taken) {
+        tags.push(...result.taken.tags);
+        cursor = result.taken.text.length - (next.length - cursor - 1);
+        text = result.taken.text;
+      } else {
+        text = next;
+        cursor += 1;
+      }
+    }
+    return { text, tags, typing };
+  }
+
+  it('takes a typed tag out as the space after it is typed, at the end or mid-text', () => {
+    expect(typeInto('Ramen ', '#trip ')).toEqual({ text: 'Ramen ', tags: ['trip'], typing: null });
+    expect(typeInto('', '#trip ').tags).toEqual(['trip']);
+    // Typed in front of "with Bob".
+    expect(typeInto('Lunch with Bob', '#work ', 6)).toMatchObject({
       text: 'Lunch with Bob',
       tags: ['work'],
     });
-    // A space typed beside another one still counts.
-    expect(takeTypedHashtag('Lunch #work with', 'Lunch #work  with')).toEqual({
-      text: 'Lunch with',
-      tags: ['work'],
+    // A comma after the tag stays.
+    expect(typeInto('Dinner with ', '#alice, then')).toMatchObject({
+      text: 'Dinner with, then',
+      tags: ['alice'],
     });
+    // A typo fixed with backspace is still the tag being typed.
+    let state = typeInto('Lunch ', '#trpi');
+    const fixed = trackHashtagTyping(state.text, 'Lunch #trp', state.typing);
+    expect(fixed.typing).toEqual({ start: 6, body: 'trp' });
+    state = { ...state, text: 'Lunch #trp', typing: fixed.typing };
+    const finished = trackHashtagTyping('Lunch #trp', 'Lunch #trp ', state.typing);
+    expect(finished.taken).toEqual({ text: 'Lunch ', tags: ['trp'] });
   });
 
-  it('leaves text the user did not just finish as a tag', () => {
-    // A letter typed, not a space.
-    expect(takeTypedHashtag('Lunch #w', 'Lunch #wo')).toBeNull();
-    // A space typed somewhere else in a note that already has a "#".
-    expect(takeTypedHashtag('Room #4B dinner', 'Room #4B dinner ')).toBeNull();
-    expect(takeTypedHashtag('POS #A1234STORE', 'POS #A1234 STORE')).toEqual({
-      text: 'POS STORE',
-      tags: ['A1234'],
+  it('never takes a # that was already in the text', () => {
+    // A space typed after an old "#4B", at the end or after it.
+    expect(trackHashtagTyping('Room #4B', 'Room #4B ', null)).toEqual({
+      taken: null,
+      typing: null,
     });
+    expect(typeInto('Hotel Room #4B', ' dinner').tags).toEqual([]);
     // A paste, a deletion, a "#" that makes no tag.
-    expect(takeTypedHashtag('Lunch', 'Lunch #trip ')).toBeNull();
-    expect(takeTypedHashtag('Lunch #trip ', 'Lunch #trip')).toBeNull();
-    expect(takeTypedHashtag('Table #2', 'Table #2 ')).toBeNull();
+    expect(trackHashtagTyping('Lunch', 'Lunch #trip ', null).taken).toBeNull();
+    expect(typeInto('Table ', '#2 ').tags).toEqual([]);
   });
 
   it('takes the tag still being typed at the end', () => {
-    expect(takeTrailingHashtag('Lunch #trip')).toEqual({ text: 'Lunch', tags: ['trip'] });
-    expect(takeTrailingHashtag('Lunch #trip ')).toEqual({ text: 'Lunch #trip ', tags: [] });
-    expect(takeTrailingHashtag('Room #4B dinner')).toEqual({ text: 'Room #4B dinner', tags: [] });
-    expect(takeTrailingHashtag('Table #2')).toEqual({ text: 'Table #2', tags: [] });
+    const { text, typing } = typeInto('Lunch ', '#trip');
+    expect(takeTrailingHashtag(text, typing)).toEqual({ text: 'Lunch', tags: ['trip'] });
+    // Not when it was already there.
+    expect(takeTrailingHashtag('Room #4B', null)).toEqual({ text: 'Room #4B', tags: [] });
+    expect(takeTrailingHashtag('Table #2', { start: 6, body: '2' })).toEqual({
+      text: 'Table #2',
+      tags: [],
+    });
   });
 
   it('reads the full-width ＃ Chinese, Japanese and Korean keyboards type', () => {
@@ -232,6 +275,14 @@ describe('tag totals', () => {
       ['food', 30, 0, 3, 1],
     ]);
     expect(totals[0]).toMatchObject({ firstDate: '2026-03-01', lastDate: '2026-03-05' });
+  });
+
+  it('counts a loan repayment the user counts as spending, as Insights does', () => {
+    const totals = totalsByTag(
+      [tx({ amount: 20 }), tx({ type: 'transfer', amount: 100, countsAsExpense: true })],
+      readers,
+    );
+    expect(totals.map((t) => [t.name, t.spent, t.count])).toEqual([['trip', 120, 2]]);
   });
 
   it('splits a tag by top-level category with the uncategorized last', () => {
