@@ -744,6 +744,8 @@ export function AlbumDetailScreen({
               return memberOptions.some((option) => option.key === byName) ? byName : null;
             },
             entryValueFor,
+            // Someone who left with no share of any bill is no option at all.
+            (memberId) => albumBills.names.get(memberId) || null,
           )
         : [];
     const daily =
