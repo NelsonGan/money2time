@@ -738,12 +738,24 @@ export function AlbumDetailScreen({
                 (option) => option.member.kind === 'person' && option.member.id === memberId,
               );
               if (byId) return byId.key;
-              // Someone who left is an option by name only, from their splits.
-              const name = albumBills.names.get(memberId);
-              const byName = name ? `name:${personNameKey(name)}` : null;
-              return memberOptions.some((option) => option.key === byName) ? byName : null;
+              // Someone who left is an option by name only, from their splits:
+              // the name on a split of theirs (they may have been renamed
+              // since), else their name now.
+              const splitName = breakdownCandidates
+                .flatMap((t) => t.splits ?? [])
+                .find(
+                  (row) => row.albumMemberId === memberId && row.personName?.trim(),
+                )?.personName;
+              for (const name of [splitName, albumBills.names.get(memberId)]) {
+                const byName = name ? `name:${personNameKey(name)}` : null;
+                if (memberOptions.some((option) => option.key === byName)) return byName;
+              }
+              return null;
             },
             entryValueFor,
+            // Someone who left and is no option (no share of any bill, or a
+            // current member has their name) gets a row of their own.
+            (memberId) => albumBills.names.get(memberId) || I18n.t('transactions.settleUp.someone'),
           )
         : [];
     const daily =

@@ -59,35 +59,52 @@ export function paidVersusShare(
   /** The option key of the member who paid (`self` for the user). */
   keyOfMember: (memberId: string) => string | null,
   valueOf: EntryValueOf,
+  /**
+   * The name of a payer who is no option: someone who left with no share of
+   * any bill, or one a current member's name hides. They still get a row,
+   * with what they paid and their share by member id, so the rows sum to
+   * zero. Null leaves them out.
+   */
+  nameOfMember: (memberId: string) => string | null = () => null,
 ): PaidShareRow[] {
   const entryById = new Map(entries.map((entry) => [entry.id, entry]));
   const paid = new Map<string, number>();
+  const payers = new Map<string, Extract<BreakdownMember, { kind: 'person' }>>();
   const counted: TransactionWithRelations[] = [];
   for (const bill of bills) {
     if (bill.deletedAt) continue;
     const entry = entryById.get(bill.id);
     if (!entry) continue;
     counted.push(entry);
-    const key = keyOfMember(bill.paidBy);
-    if (!key) continue;
+    let key = keyOfMember(bill.paidBy);
+    if (!key) {
+      const name = nameOfMember(bill.paidBy);
+      if (!name) continue;
+      key = `payer:${bill.paidBy}`;
+      payers.set(key, { kind: 'person', id: bill.paidBy, name });
+    }
     paid.set(key, (paid.get(key) ?? 0) + (valueOf(entry, null) ?? 0));
   }
   if (counted.length === 0) return [];
-  return options
-    .map((option) => {
-      let share = 0;
-      for (const entry of counted) share += valueOf(entry, option.member) ?? 0;
-      const paidValue = paid.get(option.key) ?? 0;
-      return {
-        key: option.key,
-        name: option.name,
-        paid: paidValue,
-        share,
-        diff: paidValue - share,
-      };
-    })
-    .filter((row) => row.paid > 0 || row.share > 0)
-    .sort((a, b) => b.diff - a.diff);
+  const rows = options.map((option) => {
+    let share = 0;
+    for (const entry of counted) share += valueOf(entry, option.member) ?? 0;
+    const paidValue = paid.get(option.key) ?? 0;
+    return {
+      key: option.key,
+      name: option.name,
+      paid: paidValue,
+      share,
+      diff: paidValue - share,
+    };
+  });
+  for (const [key, member] of payers) {
+    let share = 0;
+    for (const entry of counted) share += valueOf(entry, member) ?? 0;
+    const paidValue = paid.get(key) ?? 0;
+    rows.push({ key, name: member.name, paid: paidValue, share, diff: paidValue - share });
+  }
+  return rows.filter((row) => row.paid > 0 || row.share > 0).sort((a, b) => b.diff - a.diff);
 }
 
 export interface DaySpend {

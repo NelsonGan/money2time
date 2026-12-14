@@ -73,6 +73,52 @@ describe('paidVersusShare', () => {
     expect(rows.reduce((sum, row) => sum + row.diff, 0)).toBe(0);
   });
 
+  it('credits a payer who left with no share of anything, by name', () => {
+    // Sam paid the dinner, then left; no bill has a share of Sam's, so Sam
+    // is no option of the tab.
+    const withSam = bills.map((bill) =>
+      bill.id === 'dinner' ? { ...bill, paidBy: 'm-sam' } : bill,
+    );
+    const keyOrNull = (memberId: string) => (memberId === 'm-sam' ? null : keyOfMember(memberId));
+    const names = (memberId: string) => (memberId === 'm-sam' ? 'Sam' : null);
+    const rows = paidVersusShare(entries, withSam, options, keyOrNull, valueOf, names);
+    expect(rows).toEqual([
+      { key: 'm-aisha', name: 'Aisha', paid: 300, share: 170, diff: 130 },
+      { key: 'payer:m-sam', name: 'Sam', paid: 90, share: 0, diff: 90 },
+      { key: 'self', name: 'Me', paid: 80, share: 170, diff: -90 },
+      { key: 'm-ben', name: 'Ben', paid: 0, share: 130, diff: -130 },
+    ]);
+    expect(rows.reduce((sum, row) => sum + row.diff, 0)).toBe(0);
+    // Without a name the payer stays out, as before.
+    expect(
+      paidVersusShare(entries, withSam, options, keyOrNull, valueOf).map((row) => row.key),
+    ).toEqual(['m-aisha', 'self', 'm-ben']);
+  });
+
+  it('gives such a payer their own share, by member id', () => {
+    // A Ben who left (m-ben-old) paid the train and had a 20 share of it, but
+    // no option holds it: the current Ben has the name.
+    const trainShares = { self: 30, 'm-aisha': 30, 'm-ben-old': 20 };
+    const value = (t: TransactionWithRelations, member: BreakdownMember | null) =>
+      t.id === 'train' && member
+        ? ((trainShares as Record<string, number>)[keyOf(member)] ?? null)
+        : valueOf(t, member);
+    const withOldBen = bills.map((bill) =>
+      bill.id === 'train' ? { ...bill, paidBy: 'm-ben-old' } : bill,
+    );
+    const keyOrNull = (memberId: string) =>
+      memberId === 'm-ben-old' ? null : keyOfMember(memberId);
+    const rows = paidVersusShare(entries, withOldBen, options, keyOrNull, value, () => 'Ben');
+    expect(rows.find((row) => row.key === 'payer:m-ben-old')).toEqual({
+      key: 'payer:m-ben-old',
+      name: 'Ben',
+      paid: 80,
+      share: 20,
+      diff: 60,
+    });
+    expect(rows.reduce((sum, row) => sum + row.diff, 0)).toBe(0);
+  });
+
   it('is empty without a group bill on the page', () => {
     expect(paidVersusShare([], bills, options, keyOfMember, valueOf)).toEqual([]);
   });
