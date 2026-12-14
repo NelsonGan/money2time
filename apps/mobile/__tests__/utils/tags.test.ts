@@ -14,8 +14,10 @@ import {
   parseTagsColumn,
   serializeTags,
   snapTagCasing,
+  stripLeadingHashes,
   suggestTags,
-  takeFinishedHashtags,
+  takeTrailingHashtag,
+  takeTypedHashtag,
 } from '~/utils/tags';
 
 describe('normalizeTagName', () => {
@@ -82,14 +84,59 @@ describe('typed hashtags', () => {
     expect(extractHashtags('Table #2 at C#bar')).toEqual({ text: 'Table #2 at C#bar', tags: [] });
   });
 
-  it('takes only finished tags while one is still being typed', () => {
-    expect(takeFinishedHashtags('Ramen #trip ')).toEqual({ text: 'Ramen ', tags: ['trip'] });
-    expect(takeFinishedHashtags('Ramen #trip #wor')).toEqual({
-      text: 'Ramen #wor',
+  it('takes a tag out as the space after it is typed, at the end or mid-text', () => {
+    expect(takeTypedHashtag('Ramen #trip', 'Ramen #trip ')).toEqual({
+      text: 'Ramen ',
       tags: ['trip'],
     });
-    expect(takeFinishedHashtags('Ramen #tri')).toEqual({ text: 'Ramen #tri', tags: [] });
-    expect(takeFinishedHashtags('#trip ')).toEqual({ text: '', tags: ['trip'] });
+    expect(takeTypedHashtag('#trip', '#trip ')).toEqual({ text: '', tags: ['trip'] });
+    // Typed before "with Bob": the space after "#work" finishes it.
+    expect(takeTypedHashtag('Lunch #workwith Bob', 'Lunch #work with Bob')).toEqual({
+      text: 'Lunch with Bob',
+      tags: ['work'],
+    });
+    // A space typed beside another one still counts.
+    expect(takeTypedHashtag('Lunch #work with', 'Lunch #work  with')).toEqual({
+      text: 'Lunch with',
+      tags: ['work'],
+    });
+  });
+
+  it('leaves text the user did not just finish as a tag', () => {
+    // A letter typed, not a space.
+    expect(takeTypedHashtag('Lunch #w', 'Lunch #wo')).toBeNull();
+    // A space typed somewhere else in a note that already has a "#".
+    expect(takeTypedHashtag('Room #4B dinner', 'Room #4B dinner ')).toBeNull();
+    expect(takeTypedHashtag('POS #A1234STORE', 'POS #A1234 STORE')).toEqual({
+      text: 'POS STORE',
+      tags: ['A1234'],
+    });
+    // A paste, a deletion, a "#" that makes no tag.
+    expect(takeTypedHashtag('Lunch', 'Lunch #trip ')).toBeNull();
+    expect(takeTypedHashtag('Lunch #trip ', 'Lunch #trip')).toBeNull();
+    expect(takeTypedHashtag('Table #2', 'Table #2 ')).toBeNull();
+  });
+
+  it('takes the tag still being typed at the end', () => {
+    expect(takeTrailingHashtag('Lunch #trip')).toEqual({ text: 'Lunch', tags: ['trip'] });
+    expect(takeTrailingHashtag('Lunch #trip ')).toEqual({ text: 'Lunch #trip ', tags: [] });
+    expect(takeTrailingHashtag('Room #4B dinner')).toEqual({ text: 'Room #4B dinner', tags: [] });
+    expect(takeTrailingHashtag('Table #2')).toEqual({ text: 'Table #2', tags: [] });
+  });
+
+  it('reads the full-width ＃ Chinese, Japanese and Korean keyboards type', () => {
+    expect(extractHashtags('ラーメン 800 ＃日本')).toEqual({
+      text: 'ラーメン 800',
+      tags: ['日本'],
+    });
+    expect(activeHashtagQuery('ラーメン ＃日')).toEqual({ query: '日', start: 5, end: 7 });
+    expect(stripLeadingHashes('＃#trip')).toBe('trip');
+    expect(normalizeTagName('＃旅行')).toBe('旅行');
+  });
+
+  it('cuts a long tag without halving a character', () => {
+    const name = normalizeTagName('a'.repeat(31) + '𠀀𠀀');
+    expect(name).toBe('a'.repeat(31) + '𠀀');
   });
 
   it('finds the tag at the cursor and completes it', () => {

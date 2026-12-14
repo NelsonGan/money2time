@@ -216,10 +216,11 @@ import {
 } from '~/utils/recurringRules';
 import {
   editTags,
-  extractHashtags,
   hasTag,
+  MAX_TAGS_PER_ENTRY,
   snapTagCasing,
-  takeFinishedHashtags,
+  takeTrailingHashtag,
+  takeTypedHashtag,
 } from '~/utils/tags';
 import { storedDateAtMinutes, storedDateNow } from '~/utils/transactionDate';
 
@@ -1024,13 +1025,22 @@ export function TransactionEditorScreen({
   const [transferFxModalVisible, setTransferFxModalVisible] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(initialCategorySelectionId);
   const [note, setNote] = useState(initialValues?.note ?? '');
-  // Hashtags. A "#tag" typed into the note moves here once it is finished
-  // (a space after it), and at save; the sheet edits them directly.
+  // Hashtags, on every entry but not on a recurring rule. A "#tag" typed
+  // into the note moves here as the space after it is typed (or at save, the
+  // last one); the sheet edits them directly. Text already in the note (an
+  // imported "Room #4B") is never turned into a tag.
+  const tagsEnabled = useStickyNumpad;
   const [tags, setTags] = useState<string[]>(() => [...(initialValues?.tags ?? [])]);
   const [tagSheetVisible, setTagSheetVisible] = useState(false);
   const { spellings: tagSpellings } = useTagUsage();
   const tagSpellingsRef = useRef(tagSpellings);
   tagSpellingsRef.current = tagSpellings;
+  const tagsRef = useRef(tags);
+  tagsRef.current = tags;
+  const tagsEnabledRef = useRef(tagsEnabled);
+  tagsEnabledRef.current = tagsEnabled;
+  const noteRef = useRef(note);
+  noteRef.current = note;
   // The longer note, kept apart from the one-line note so that one can stay the
   // row's title. Its box in the options panel expands in place for typing.
   const [details, setDetails] = useState(initialValues?.details ?? '');
@@ -2735,8 +2745,12 @@ export function TransactionEditorScreen({
       ? Number(amount)
       : normalizeMoneyAmount(Number(amount));
     const amountDraft = amount.trim();
-    // A "#tag" still in the note (the last one typed) joins the tags.
-    const noteTags = extractHashtags(note);
+    // A "#tag" still being typed at the end of the note joins the tags, when
+    // the user typed it (the note changed) and there is room for it.
+    const noteTags =
+      tagsEnabled && note !== (initialValues?.note ?? '') && tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note)
+        : { text: note, tags: [] };
     const savedTags = editTags(tags, snapTagCasing(noteTags.tags, tagSpellings));
     const normalizedNote = noteTags.text.trim();
     const fallbackDefaultNote =
@@ -2921,7 +2935,7 @@ export function TransactionEditorScreen({
       }
 
       // A recurring rule has no tags; every entry saved from here does.
-      if (submitPayload && !recurringOptions) {
+      if (submitPayload && tagsEnabled) {
         submitPayload = { ...submitPayload, tags: savedTags };
         preparedSubmitPayload = submitPayload;
       }
@@ -3127,10 +3141,13 @@ export function TransactionEditorScreen({
         }
       }
 
-      // Tags this save puts on that the entry did not have (utils/tags.ts).
-      const addedTagCount = recurringOptions
+      // Tags this save puts on: all of a new entry's (Quick entry's too, when
+      // it opened the editor), and an edited entry's new ones (utils/tags.ts).
+      const addedTagCount = !tagsEnabled
         ? 0
-        : savedTags.filter((tag) => !hasTag(initialValues?.tags ?? [], tag)).length;
+        : mode === 'edit'
+          ? savedTags.filter((tag) => !hasTag(initialValues?.tags ?? [], tag)).length
+          : savedTags.length;
       const finishSave = () => {
         for (const path of receiptsToDeleteOnSave(receipts, persistedReceiptsRef.current)) {
           deleteReceiptImage(path);
@@ -3228,8 +3245,8 @@ export function TransactionEditorScreen({
       // the create off on a short timer (see BULK_CREATE_SUBMIT_DELAY_MS). The
       // create is itself optimistic (the transaction lands in state
       // synchronously and the SQLite write is deferred), so nothing here waits
-      // on the DB. Type / account / category / date / sentiment are kept for
-      // the next entry.
+      // on the DB. Type / account / category / date / sentiment / tags are
+      // kept for the next entry (a trip's entries share its tag).
       if (bulk) {
         // The captured payload already owns the receipt — detach it from the
         // editor without deleting the file, and reset the commit flag so the
@@ -3243,6 +3260,7 @@ export function TransactionEditorScreen({
         setAmountExpression('');
         setNote('');
         setDetails('');
+        setTags(savedTags);
         setNoteSuggestions([]);
         setError(null);
         setFieldErrors({});
@@ -3528,8 +3546,7 @@ export function TransactionEditorScreen({
   // Receipt attach rides at the right end of the action row (money-in/out).
   const showReceiptButton = useStickyNumpad && (type === 'expense' || type === 'income');
   const receiptTrayVisible = receiptTrayOpen && showReceiptButton && receipts.length > 0;
-  // Tags (utils/tags.ts) go on every entry, but not on a recurring rule.
-  const showTagButton = useStickyNumpad && !recurringOptions;
+  const showTagButton = tagsEnabled;
   // A transfer's fee. A recurring rule sets it from the Fee row under To instead.
   const showTransferFeeButton = useStickyNumpad && isTransferType;
   // Currency now lives on the amount card, not the action row.
@@ -3539,7 +3556,6 @@ export function TransactionEditorScreen({
       showSplitButton ||
       showSentimentButton ||
       showReceiptButton ||
-      showTagButton ||
       showTransferFeeButton ||
       showOptionsButton);
   // Compact 4-row pad with flat, short keys; save row owns the bottom inset.
@@ -3740,9 +3756,12 @@ export function TransactionEditorScreen({
   // Toolbar sentiment: neutral -> happy -> sad -> neutral.
   const openTagSheet = useCallback(() => {
     void triggerHaptic('selection');
-    // Whatever "#tag" is half-typed in the note goes in first, so the sheet
+    // A "#tag" half-typed at the end of the note goes in first, so the sheet
     // shows it.
-    const pending = extractHashtags(note);
+    const pending =
+      note !== (initialValues?.note ?? '') && tags.length < MAX_TAGS_PER_ENTRY
+        ? takeTrailingHashtag(note)
+        : { text: note, tags: [] };
     if (pending.tags.length > 0) {
       setNote(pending.text);
       setTags((previous) =>
@@ -3751,7 +3770,7 @@ export function TransactionEditorScreen({
     }
     Keyboard.dismiss();
     setTagSheetVisible(true);
-  }, [note]);
+  }, [initialValues?.note, note, tags.length]);
 
   const cycleSentiment = useCallback(() => {
     void triggerHaptic('selection');
@@ -3846,14 +3865,19 @@ export function TransactionEditorScreen({
       setNote(resolution.note);
       return;
     }
-    const tagged = takeFinishedHashtags(nextNote);
-    if (tagged.tags.length > 0) {
+    // A space typed right after a "#tag" turns it into a chip.
+    const tagged =
+      tagsEnabledRef.current && tagsRef.current.length < MAX_TAGS_PER_ENTRY
+        ? takeTypedHashtag(noteRef.current, nextNote)
+        : null;
+    if (tagged) {
       void triggerHaptic('selection');
       setTags((previous) =>
         editTags(previous, snapTagCasing(tagged.tags, tagSpellingsRef.current)),
       );
       nextNote = tagged.text;
     }
+    noteRef.current = nextNote;
     setNote(nextNote);
     if (autoAlbumCategoryRef.current && !categoryPickedRef.current) {
       const key = albumCategoryForText(nextNote, albumCategoriesRef.current ?? undefined);
@@ -5455,21 +5479,6 @@ export function TransactionEditorScreen({
                   <ChevronDown size={12} color={themeColors.textMuted} />
                 </Pressable>
               ) : null}
-              {/* Tags: a chip until the entry has one, then the row in the
-                  card under the note shows them. */}
-              {showTagButton && tags.length === 0 ? (
-                <Pressable
-                  onPress={openTagSheet}
-                  accessibilityRole="button"
-                  accessibilityLabel={I18n.t('tags.add')}
-                  className="h-9 flex-row items-center gap-1 rounded-full border border-border/30 bg-secondary/60 px-3 active:opacity-70"
-                >
-                  <Hash size={15} color={themeColors.textMuted} strokeWidth={2.2} />
-                  <Text variant="caption" numberOfLines={1}>
-                    {I18n.t('tags.add_short')}
-                  </Text>
-                </Pressable>
-              ) : null}
               {instalmentsOffered ? (
                 <Pressable
                   onPress={openInstalmentSheet}
@@ -5901,6 +5910,22 @@ export function TransactionEditorScreen({
                       { color: themeColors.text },
                     ]}
                   />
+                  {/* Tags start here, at the end of the note; once the entry
+                      has some, they get their own row below. */}
+                  {showTagButton && tags.length === 0 ? (
+                    <Pressable
+                      onPress={openTagSheet}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={I18n.t('tags.add')}
+                      className="-my-1 h-8 flex-row items-center gap-1 rounded-full bg-secondary/70 pl-2 pr-2.5 active:opacity-70"
+                    >
+                      <Hash size={14} color={themeColors.textMuted} strokeWidth={2.4} />
+                      <Text variant="caption" tone="muted" numberOfLines={1}>
+                        {I18n.t('tags.add_short')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
                 {showTagButton && tags.length > 0 ? (
                   <>

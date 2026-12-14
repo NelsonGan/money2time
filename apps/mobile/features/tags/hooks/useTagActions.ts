@@ -30,8 +30,10 @@ export function useTagActions() {
         const tags = editTags([], renamed);
         return sameTags(tags, tx.tags) ? [] : [{ id: tx.id, input: { tags } }];
       });
-      if (updates.length > 0) updateTransactionsBulk(updates);
-      void trackEvent(AnalyticsEvents.TAG_RENAMED, { count: updates.length });
+      if (updates.length > 0) {
+        updateTransactionsBulk(updates);
+        void trackEvent(AnalyticsEvents.TAG_RENAMED, { count: updates.length });
+      }
       return to;
     },
     [transactions, updateTransactionsBulk],
@@ -44,7 +46,8 @@ export function useTagActions() {
         id: tx.id,
         input: { tags: editTags(tx.tags, [], [name]) },
       }));
-      if (updates.length > 0) updateTransactionsBulk(updates);
+      if (updates.length === 0) return;
+      updateTransactionsBulk(updates);
       void trackEvent(AnalyticsEvents.TAG_DELETED, { count: updates.length });
     },
     [transactions, updateTransactionsBulk],

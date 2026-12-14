@@ -135,7 +135,10 @@ export function BulkEditTransactionsSheet({
   const [expenseCategoryId, setExpenseCategoryId] = useState<string | null>(null);
   const [activeCategoryPicker, setActiveCategoryPicker] = useState<CategoryType | null>(null);
   const [addTags, setAddTags] = useState<string[]>([]);
+  // A tag typed without a space or return after it, added on Apply too.
+  const [pendingTag, setPendingTag] = useState<string | null>(null);
   const [removeTags, setRemoveTags] = useState<string[]>([]);
+  const tagsToAdd = pendingTag ? editTags(addTags, [pendingTag]) : addTags;
 
   const categoryData = useMemo(
     () => ({
@@ -167,7 +170,7 @@ export function BulkEditTransactionsSheet({
     bulkNoteTouched ||
     incomeCategoryId !== null ||
     expenseCategoryId !== null ||
-    addTags.length > 0 ||
+    tagsToAdd.length > 0 ||
     removeTags.length > 0 ||
     (offerAccount && accountId !== null);
   const account = accountId ? getAccountById(accountId) : undefined;
@@ -187,8 +190,8 @@ export function BulkEditTransactionsSheet({
     if (expenseCategoryId && categoryTypes.includes('expense')) {
       changes.expenseCategoryId = expenseCategoryId;
     }
-    if (addTags.length > 0) {
-      changes.addTags = addTags;
+    if (tagsToAdd.length > 0) {
+      changes.addTags = tagsToAdd;
       void trackEvent(AnalyticsEvents.TRANSACTION_TAGGED, {
         source: 'bulk',
         count: selectedCount,
@@ -360,7 +363,12 @@ export function BulkEditTransactionsSheet({
             <Text variant="caption" tone="muted">
               {I18n.t('tags.bulk_add')}
             </Text>
-            <TagEditor value={addTags} onChange={setAddTags} suggestionLimit={10} />
+            <TagEditor
+              value={addTags}
+              onChange={setAddTags}
+              onPendingChange={setPendingTag}
+              suggestionLimit={10}
+            />
           </View>
 
           {selectionTags.length > 0 ? (

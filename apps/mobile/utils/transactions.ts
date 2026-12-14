@@ -1,6 +1,6 @@
 import type { MonthCycleInput, TransactionSplit, TransactionWithRelations } from '~/types';
 import { financialMonthKeyForIso } from '~/utils/financialMonth';
-import { formatTagList } from '~/utils/tags';
+import { formatTagList, sameTags } from '~/utils/tags';
 import { insertTransactionsByDateDesc, sortTransactions } from '~/utils/transactionSorting';
 
 export interface MonthSummary {
@@ -93,12 +93,13 @@ function sameSplits(a: TransactionSplit[] | undefined, b: TransactionSplit[] | u
   return a.every((split, index) => sameShallow(split, b[index] as TransactionSplit));
 }
 
-/** Field-for-field equality; a re-read row carries new split arrays, so those compare by content. */
+/** Field-for-field equality; a re-read row carries new split and tag arrays, so those compare by content. */
 function sameTransactionFields(a: TransactionWithRelations, b: TransactionWithRelations): boolean {
   const aKeys = Object.keys(a) as (keyof TransactionWithRelations)[];
   if (aKeys.length !== Object.keys(b).length) return false;
   return aKeys.every((key) => {
     if (key === 'splits') return sameSplits(a.splits, b.splits);
+    if (key === 'tags') return a.tags === b.tags || sameTags(a.tags, b.tags);
     if (key === 'splitsSummary') {
       return a.splitsSummary && b.splitsSummary
         ? sameShallow(a.splitsSummary, b.splitsSummary)

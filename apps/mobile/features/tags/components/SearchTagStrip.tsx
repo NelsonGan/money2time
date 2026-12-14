@@ -38,7 +38,6 @@ export function SearchTagStrip({ query, onOpenTag }: SearchTagStripProps) {
           <TagChip
             key={tagKey(tag.name)}
             name={tag.name}
-            detail={String(tag.count)}
             onPress={() => {
               void triggerHaptic('selection');
               onOpenTag(tag.name);

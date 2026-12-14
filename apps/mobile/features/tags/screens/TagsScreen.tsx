@@ -7,28 +7,25 @@ import { EmptyState } from '~/components/feedback/EmptyState';
 import { SettingsHeader, SettingsPageLayout, Text, TimeValueInline } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { useTransactions } from '~/context/AppContext';
-import { inPeriod, type MapPeriod, periodLabel } from '~/features/places/lib/mapPeriod';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
-import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
-import { tagKey } from '~/utils/tags';
+import { stripLeadingHashes, tagKey } from '~/utils/tags';
 
-import { TagPeriodBar } from '../components/TagPeriodBar';
 import { useTagValues } from '../hooks/useTagValues';
 import { type TagTotals, totalsByTag } from '../lib/tagStats';
 
 interface TagsScreenProps {
   onBack: () => void;
-  onOpenTag: (name: string, period: MapPeriod) => void;
+  onOpenTag: (name: string) => void;
 }
 
 /**
- * Every tag in use, with what its entries cost in the period: the biggest
+ * Every tag in use, with what its entries cost: the biggest
  * spending first, a bar for its share of the biggest, its entries and the
  * hours of work it took. Tapping one opens its page.
  */
@@ -36,21 +33,18 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const { transactions } = useTransactions();
-  const { settings, isTime, readers, formatValue, formatWork } = useTagValues();
-  const monthCycle = useMemo(() => monthCycleOf(settings), [settings]);
-  const [period, setPeriod] = useState<MapPeriod>({ kind: 'all', anchor: new Date() });
+  const { isTime, readers, formatValue, formatWork } = useTagValues();
   const [query, setQuery] = useState('');
 
-  const anyTags = useMemo(() => transactions.some((tx) => tx.tags.length > 0), [transactions]);
   const totals = useMemo(
     () =>
       totalsByTag(
-        transactions.filter((tx) => tx.tags.length > 0 && inPeriod(tx.date, period, monthCycle)),
+        transactions.filter((tx) => tx.tags.length > 0),
         readers,
       ),
-    [monthCycle, period, readers, transactions],
+    [readers, transactions],
   );
-  // Once a visit, with the tags the first period shows.
+  // Once a visit, with how many tags there are.
   const opened = useRef(false);
   useEffect(() => {
     if (opened.current) return;
@@ -58,7 +52,7 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
     void trackEvent(AnalyticsEvents.TAGS_OPENED, { count: totals.length });
   }, [totals.length]);
 
-  const needle = tagKey(query.trim().replace(/^#+/, ''));
+  const needle = tagKey(stripLeadingHashes(query.trim()));
   const shown = useMemo(
     () => (needle ? totals.filter((tag) => tagKey(tag.name).includes(needle)) : totals),
     [needle, totals],
@@ -76,7 +70,7 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
       <Pressable
         onPress={() => {
           void triggerHaptic('selection');
-          onOpenTag(item.name, period);
+          onOpenTag(item.name);
         }}
         accessibilityRole="button"
         accessibilityLabel={`#${item.name}, ${formatValue(value)}, ${I18n.t(
@@ -148,9 +142,9 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
     );
   };
 
-  const header = (
-    <View className="gap-3 pb-3">
-      {totals.length > 6 || query ? (
+  const header =
+    totals.length > 6 || query ? (
+      <View className="pb-3">
         <View
           className="flex-row items-center gap-2 rounded-2xl border bg-card px-3.5"
           style={{ borderColor: withColorAlpha(colors.border, 0.6) }}
@@ -184,15 +178,13 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
             </Pressable>
           ) : null}
         </View>
-      ) : null}
-      <TagPeriodBar period={period} onChange={setPeriod} monthCycle={monthCycle} />
-    </View>
-  );
+      </View>
+    ) : undefined;
 
   return (
     <SettingsPageLayout>
       <SettingsHeader title={I18n.t('tags.title')} onBack={onBack} />
-      {!anyTags ? (
+      {totals.length === 0 ? (
         <EmptyState
           title={I18n.t('tags.empty_title')}
           message={I18n.t('tags.empty_message')}
@@ -210,18 +202,7 @@ export function TagsScreen({ onBack, onOpenTag }: TagsScreenProps) {
           ListEmptyComponent={
             <EmptyState
               compact
-              title={
-                query
-                  ? I18n.t('tags.no_match', { query: query.trim() })
-                  : I18n.t('tags.empty_period', {
-                      period: periodLabel(
-                        period,
-                        I18n.locale,
-                        I18n.t('tags.period_all'),
-                        monthCycle,
-                      ),
-                    })
-              }
+              title={I18n.t('tags.no_match', { query: query.trim() })}
               mascotMood="thinking"
             />
           }

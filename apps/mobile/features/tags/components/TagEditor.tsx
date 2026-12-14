@@ -1,5 +1,5 @@
 import { Hash } from 'lucide-react-native';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TextInputInstance } from 'react-native';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -33,6 +33,11 @@ interface TagEditorProps {
   suggestionLimit?: number;
   /** Called when the keyboard's return key is pressed on an empty field. */
   onDone?: () => void;
+  /**
+   * The tag typed but not yet added (no space or return after it), or null,
+   * so a Done or Apply can add it too.
+   */
+  onPendingChange?: (pending: string | null) => void;
 }
 
 /**
@@ -48,6 +53,7 @@ export function TagEditor({
   placeholder,
   suggestionLimit = 12,
   onDone,
+  onPendingChange,
 }: TagEditorProps) {
   const colors = useThemeColors();
   const { usage, spellings } = useTagUsage();
@@ -56,13 +62,15 @@ export function TagEditor({
   const full = value.length >= MAX_TAGS_PER_ENTRY;
 
   const add = useCallback(
-    (raw: string) => {
-      const name = normalizeTagName(raw);
-      if (!name || full) return false;
-      const [spelled] = snapTagCasing([name], spellings);
-      if (!spelled || hasTag(value, spelled)) return false;
+    (...raw: string[]) => {
+      if (full) return false;
+      const names = snapTagCasing(
+        raw.map(normalizeTagName).filter((name): name is string => name !== null),
+        spellings,
+      ).filter((name) => !hasTag(value, name));
+      if (names.length === 0) return false;
       void triggerHaptic('selection');
-      onChange(editTags(value, [spelled]));
+      onChange(editTags(value, names));
       return true;
     },
     [full, onChange, spellings, value],
@@ -77,18 +85,23 @@ export function TagEditor({
   );
 
   const handleChangeText = (text: string) => {
-    // A space, comma or second "#" ends the tag being typed.
-    const match = /^(.*?)[\s,#]+$/su.exec(text);
-    if (match && match[1] && match[1].replace(/^#+/, '').length > 0) {
-      add(match[1]);
-      setDraft('');
-      return;
-    }
-    setDraft(text.replace(/^#+/, '').slice(0, MAX_TAG_LENGTH + 1));
+    // A space, comma or "#" ends a tag, so typing "trip " adds it and pasting
+    // "trip, work" adds "trip" and leaves "work" to finish.
+    const parts = text.split(/[\s,，、#＃]+/u);
+    const typing = parts.pop() ?? '';
+    if (parts.length > 0) add(...parts);
+    setDraft(typing.slice(0, MAX_TAG_LENGTH + 1));
   };
 
   const query = draft.trim();
   const normalizedQuery = normalizeTagName(query);
+  const pending =
+    normalizedQuery && !full && !hasTag(value, normalizedQuery)
+      ? (snapTagCasing([normalizedQuery], spellings)[0] ?? null)
+      : null;
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [onPendingChange, pending]);
   const suggestions = useMemo(
     () => suggestTags(usage, query, value, suggestionLimit),
     [query, suggestionLimit, usage, value],
@@ -179,7 +192,6 @@ export function TagEditor({
               <TagChip
                 key={tagKey(tag.name)}
                 name={tag.name}
-                detail={String(tag.count)}
                 onPress={() => {
                   if (add(tag.name)) setDraft('');
                 }}

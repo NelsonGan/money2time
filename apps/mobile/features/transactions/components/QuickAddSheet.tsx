@@ -354,11 +354,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 17,
   },
-  tagPillCount: {
-    fontFamily: FONT.medium,
-    fontSize: 12,
-    lineHeight: 16,
-  },
 });
 
 const HEADER_EXPENSE_COLOR = '#E25A6A';
@@ -589,6 +584,11 @@ export function QuickAddSheet({
   const savedTags = useMemo(
     () => snapTagCasing(parsedLive.tags, tagSpellings),
     [parsedLive.tags, tagSpellings],
+  );
+  // The tags typed so far, but not the one still being typed.
+  const finishedTags = useMemo(
+    () => (typedTag ? savedTags.filter((tag) => tagKey(tag) !== tagKey(typedTag)) : savedTags),
+    [savedTags, typedTag],
   );
 
   // Clear manual category override once the user types over the description
@@ -1193,12 +1193,6 @@ export function QuickAddSheet({
                         >
                           {`#${tag.name}`}
                         </Text>
-                        <Text
-                          style={[styles.tagPillCount, { color: themeColors.textMuted }]}
-                          numberOfLines={1}
-                        >
-                          {tag.count}
-                        </Text>
                       </Pressable>
                     );
                   })}
@@ -1280,6 +1274,26 @@ export function QuickAddSheet({
                         {activeCategoryLabel}
                       </Text>
                     </Pressable>
+                  </>
+                ) : null}
+                {/* The tags this entry gets, once one is finished (the one
+                    being typed shows in the strip above). */}
+                {finishedTags.length > 0 ? (
+                  <>
+                    <Text style={styles.summarySep}>·</Text>
+                    <Text
+                      style={[
+                        styles.summaryText,
+                        styles.summaryTextFlexible,
+                        { color: themeColors.primary },
+                      ]}
+                      numberOfLines={1}
+                      accessibilityLabel={I18n.t('tags.row_label', {
+                        tags: finishedTags.join(', '),
+                      })}
+                    >
+                      {formatTagList(finishedTags)}
+                    </Text>
                   </>
                 ) : null}
               </View>

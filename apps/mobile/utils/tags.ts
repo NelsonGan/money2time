@@ -17,9 +17,19 @@ export const NO_TAGS: readonly string[] = Object.freeze([]) as readonly string[]
 
 const NOT_TAG_CHARS = /[^\p{L}\p{N}\p{M}_-]+/gu;
 const ONLY_DIGITS = /^[\d_-]+$/;
+// "#" or the full-width "＃" Chinese, Japanese and Korean keyboards type.
+const HAS_HASH = /[#＃]/u;
+const LEADING_HASHES = /^[#＃]+/u;
 // A "#" at the start or after whitespace, then the run of non-space,
 // non-"#" characters after it.
-const HASHTAG_TOKEN = /(^|\s)#([^\s#]+)/gu;
+const HASHTAG_TOKEN = /(^|\s)[#＃]([^\s#＃]+)/gu;
+// The same, ending where the text ends.
+const HASHTAG_AT_END = /(^|\s)[#＃]([^\s#＃]*)$/u;
+
+/** Text without the "#"s it starts with ("#trip" gives "trip"). */
+export function stripLeadingHashes(text: string): string {
+  return text.replace(LEADING_HASHES, '');
+}
 
 /** Tags as a row shows them: "#japan2026 #work". */
 export function formatTagList(tags: readonly string[]): string {
@@ -40,12 +50,14 @@ export function normalizeTagName(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const cleaned = raw
     .normalize('NFC')
-    .replace(/^[#\s]+/, '')
+    .replace(/^[#＃\s]+/u, '')
     .replace(NOT_TAG_CHARS, '')
-    .replace(/^[-_]+|[-_]+$/g, '')
-    .slice(0, MAX_TAG_LENGTH);
-  if (!cleaned || ONLY_DIGITS.test(cleaned)) return null;
-  return cleaned;
+    .replace(/^[-_]+|[-_]+$/g, '');
+  // Cut by characters, not UTF-16 units, so no emoji or rare CJK is halved.
+  const chars = Array.from(cleaned);
+  const name = chars.length > MAX_TAG_LENGTH ? chars.slice(0, MAX_TAG_LENGTH).join('') : cleaned;
+  if (!name || ONLY_DIGITS.test(name)) return null;
+  return name;
 }
 
 /**
@@ -133,7 +145,7 @@ export interface ExtractedHashtags {
  * text.
  */
 export function extractHashtags(raw: string): ExtractedHashtags {
-  if (!raw.includes('#')) return { text: raw, tags: [] };
+  if (!HAS_HASH.test(raw)) return { text: raw, tags: [] };
   const found: string[] = [];
   const text = raw.replace(HASHTAG_TOKEN, (match, lead: string, body: string) => {
     const name = normalizeTagName(body);
@@ -145,21 +157,40 @@ export function extractHashtags(raw: string): ExtractedHashtags {
 }
 
 /**
- * Takes out only the "#tags" already finished (followed by a space), leaving
- * the one still being typed at the end, so a field can turn each tag into a
- * chip as soon as the space after it is typed.
+ * The "#tag" just finished in a field, when the edit from `previous` to
+ * `next` is one space typed right after it ("Lunch #trip" then a space), at
+ * the end of the text or in the middle. The tag comes out of the text, so a
+ * field can turn it into a chip. Anything else (a paste, a deletion, a space
+ * typed elsewhere) gives null, so text the user did not just type as a tag
+ * is never touched.
  */
-export function takeFinishedHashtags(raw: string): ExtractedHashtags {
-  if (!raw.includes('#')) return { text: raw, tags: [] };
-  const typing = activeHashtagQuery(raw);
-  const head = typing ? raw.slice(0, typing.start) : raw;
-  const tail = typing ? raw.slice(typing.start) : '';
-  const taken = extractHashtags(head);
-  if (taken.tags.length === 0) return { text: raw, tags: [] };
-  // What is left keeps a space after it, ready for the next word.
-  const rest = taken.text;
-  const text = tail ? (rest ? `${rest} ${tail}` : tail) : rest ? `${rest} ` : '';
-  return { text, tags: taken.tags };
+export function takeTypedHashtag(previous: string, next: string): ExtractedHashtags | null {
+  if (next.length !== previous.length + 1 || !HAS_HASH.test(next)) return null;
+  let at = 0;
+  while (at < previous.length && previous[at] === next[at]) at += 1;
+  if (next.slice(at + 1) !== previous.slice(at)) return null;
+  // In a run of spaces, the one typed is taken to be the first.
+  while (at > 0 && next[at - 1] === next[at]) at -= 1;
+  if (!/\s/u.test(next[at])) return null;
+  const match = HASHTAG_AT_END.exec(next.slice(0, at));
+  const name = match ? normalizeTagName(match[2]) : null;
+  if (!match || !name) return null;
+  const head = next.slice(0, match.index + match[1].length);
+  const tail = next.slice(at + 1);
+  const text = head && tail && /\s$/u.test(head) ? head + tail.replace(/^\s+/u, '') : head + tail;
+  return { text, tags: [name] };
+}
+
+/**
+ * The "#tag" still being typed at the end of the text, taken out ("Lunch
+ * #trip" gives "Lunch" and ["trip"]); the text as it is when it does not end
+ * in one.
+ */
+export function takeTrailingHashtag(raw: string): ExtractedHashtags {
+  const match = HASHTAG_AT_END.exec(raw);
+  const name = match ? normalizeTagName(match[2]) : null;
+  if (!match || !name) return { text: raw, tags: [] };
+  return { text: raw.slice(0, match.index).trimEnd(), tags: [name] };
 }
 
 export interface HashtagQuery {
@@ -180,11 +211,11 @@ export function activeHashtagQuery(
   cursor: number = text.length,
 ): HashtagQuery | null {
   const before = text.slice(0, cursor);
-  const match = /(^|\s)#([^\s#]*)$/u.exec(before);
+  const match = HASHTAG_AT_END.exec(before);
   if (!match) return null;
   const start = match.index + match[1].length;
   // The cursor in the middle of a word ("#jap|an") completes the whole word.
-  const rest = /^[^\s#]*/u.exec(text.slice(cursor))?.[0] ?? '';
+  const rest = /^[^\s#＃]*/u.exec(text.slice(cursor))?.[0] ?? '';
   return { query: match[2] + rest, start, end: cursor + rest.length };
 }
 
@@ -252,7 +283,7 @@ export function suggestTags(
   limit = 8,
 ): TagUsage[] {
   const excluded = new Set(exclude.map(tagKey));
-  const needle = tagKey(query.replace(/^#+/, '').trim());
+  const needle = tagKey(stripLeadingHashes(query.trim()));
   const starts: TagUsage[] = [];
   const contains: TagUsage[] = [];
   for (const tag of usage) {

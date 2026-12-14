@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { I18n } from '~/lib/i18n';
-import { sameTags } from '~/utils/tags';
+import { editTags, sameTags } from '~/utils/tags';
 
 import { TagEditor } from './TagEditor';
 
@@ -25,6 +25,8 @@ interface TagPickerSheetProps {
 export function TagPickerSheet({ visible, value, onClose, onChange }: TagPickerSheetProps) {
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<string[]>(() => [...value]);
+  // A tag typed without a space or return after it, added on close too.
+  const [pending, setPending] = useState<string | null>(null);
 
   // Each open starts from the entry's tags.
   useEffect(() => {
@@ -33,7 +35,8 @@ export function TagPickerSheet({ visible, value, onClose, onChange }: TagPickerS
   }, [visible]);
 
   const finish = () => {
-    if (!sameTags(draft, value)) onChange(draft);
+    const tags = pending ? editTags(draft, [pending]) : draft;
+    if (!sameTags(tags, value)) onChange(tags);
     onClose();
   };
 
@@ -66,7 +69,13 @@ export function TagPickerSheet({ visible, value, onClose, onChange }: TagPickerS
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}
       >
-        <TagEditor value={draft} onChange={setDraft} autoFocus onDone={finish} />
+        <TagEditor
+          value={draft}
+          onChange={setDraft}
+          autoFocus
+          onDone={finish}
+          onPendingChange={setPending}
+        />
       </ScrollView>
     </BottomSheetModal>
   );

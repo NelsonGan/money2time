@@ -1,7 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
 import { useApp } from '~/context/AppContext';
-import type { MapPeriod } from '~/features/places/lib/mapPeriod';
 import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import type { TransactionWithRelations } from '~/types';
 import { formatAmount, formatHours, formatHoursCompact } from '~/utils/formatters';
@@ -49,5 +48,3 @@ export function useTagValues() {
   );
   return { settings, isTime, readers, formatValue, formatWork };
 }
-
-export type TagPeriodKind = MapPeriod['kind'];

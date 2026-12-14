@@ -8,7 +8,6 @@ import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { chartCategoryColor } from '~/constants/chartColors';
 import { useApp, useTransactions } from '~/context/AppContext';
-import { inPeriod, type MapPeriod } from '~/features/places/lib/mapPeriod';
 import { ActivityTransactionList } from '~/features/transactions/components/ActivityTransactionList';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
@@ -16,11 +15,9 @@ import { triggerHaptic } from '~/services/haptics';
 import type { TransactionWithRelations } from '~/types';
 import { choiceAlertButtons } from '~/utils/choiceAlert';
 import { withColorAlpha } from '~/utils/color';
-import { monthCycleOf } from '~/utils/financialMonth';
 import { FONT } from '~/utils/fonts';
-import { normalizeTagName, tagKey } from '~/utils/tags';
+import { NO_TAGS, normalizeTagName, stripLeadingHashes, tagKey } from '~/utils/tags';
 
-import { TagPeriodBar } from '../components/TagPeriodBar';
 import { useTagActions } from '../hooks/useTagActions';
 import { useTagUsage } from '../hooks/useTagUsage';
 import { useTagValues } from '../hooks/useTagValues';
@@ -28,7 +25,6 @@ import { tagCategoryShares, totalsByTag, transactionsWithTag } from '../lib/tagS
 
 interface TagDetailScreenProps {
   tag: string;
-  initialPeriod?: MapPeriod;
   onBack: () => void;
   /** After a rename, the page follows the tag to its new name. */
   onRenamed: (name: string) => void;
@@ -56,7 +52,6 @@ function formatDay(dateIso: string, withYear: boolean): string {
  */
 export function TagDetailScreen({
   tag,
-  initialPeriod,
   onBack,
   onRenamed,
   onOpenTransaction,
@@ -68,17 +63,14 @@ export function TagDetailScreen({
   const { settings, isTime, readers, formatValue, formatWork } = useTagValues();
   const { spellings } = useTagUsage();
   const { renameTag, deleteTag } = useTagActions();
-  const monthCycle = useMemo(() => monthCycleOf(settings), [settings]);
-  const [period, setPeriod] = useState<MapPeriod>(
-    initialPeriod ?? { kind: 'all', anchor: new Date() },
-  );
   const [renaming, setRenaming] = useState(false);
   const [draftName, setDraftName] = useState(tag);
 
-  const tagged = useMemo(() => transactionsWithTag(transactions, tag), [tag, transactions]);
-  const shown = useMemo(
-    () => tagged.filter((tx) => inPeriod(tx.date, period, monthCycle)),
-    [monthCycle, period, tagged],
+  const shown = useMemo(() => transactionsWithTag(transactions, tag), [tag, transactions]);
+  // Every row here carries the tag, so the rows leave their tags out.
+  const rows = useMemo(
+    () => shown.map((tx) => (tx.tags.length > 0 ? { ...tx, tags: NO_TAGS } : tx)),
+    [shown],
   );
   const name = spellings.get(tagKey(tag)) ?? tag;
   const totals = useMemo(
@@ -106,8 +98,8 @@ export function TagDetailScreen({
 
   // A tag taken off its last entry (deleted, or renamed elsewhere) is gone.
   useEffect(() => {
-    if (tagged.length === 0 && !renaming) onBack();
-  }, [onBack, renaming, tagged.length]);
+    if (shown.length === 0 && !renaming) onBack();
+  }, [onBack, renaming, shown.length]);
 
   const openMenu = () => {
     Alert.alert(
@@ -127,7 +119,7 @@ export function TagDetailScreen({
             text: I18n.t('tags.delete'),
             style: 'destructive',
             onPress: () => {
-              const count = tagged.length;
+              const count = shown.length;
               Alert.alert(
                 I18n.t('tags.delete_title', { tag: name }),
                 I18n.t(count === 1 ? 'tags.delete_message_one' : 'tags.delete_message_other', {
@@ -184,8 +176,7 @@ export function TagDetailScreen({
   });
 
   const summary = (
-    <View className="gap-3 pb-4">
-      <TagPeriodBar period={period} onChange={setPeriod} monthCycle={monthCycle} />
+    <View className="pb-4">
       <View
         {...REPLAY_PRIVATE}
         className="gap-3 rounded-3xl border bg-card p-4"
@@ -279,7 +270,7 @@ export function TagDetailScreen({
       />
       <View className="flex-1">
         <ActivityTransactionList
-          transactions={shown}
+          transactions={rows}
           displaySettings={settings}
           getDisplayValueForTransaction={getDisplayValueForTransaction}
           getTrueHourlyRateForDate={getTrueHourlyRateForDate}
@@ -293,7 +284,7 @@ export function TagDetailScreen({
           locale={I18n.locale}
           // The same rows as the Calendar, without the accent strip.
           compactItems
-          listKey={`tag-${tagKey(tag)}-${period.kind}-${period.anchor.getTime()}`}
+          listKey={`tag-${tagKey(tag)}`}
         />
       </View>
 
@@ -317,7 +308,7 @@ export function TagDetailScreen({
             </Text>
             <TextInput
               value={draftName}
-              onChangeText={(text) => setDraftName(text.replace(/^#+/, ''))}
+              onChangeText={(text) => setDraftName(stripLeadingHashes(text))}
               autoFocus
               autoCapitalize="none"
               autoCorrect={false}

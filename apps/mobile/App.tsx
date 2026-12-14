@@ -2529,31 +2529,19 @@ function TagsRouteScreen({ navigation }: RootStackRouteProps<'Tags'>) {
   return (
     <TagsScreen
       onBack={() => navigation.goBack()}
-      onOpenTag={(tag, period) =>
-        navigation.navigate('TagDetail', {
-          tag,
-          period: { kind: period.kind, anchor: period.anchor.toISOString() },
-        })
-      }
+      onOpenTag={(tag) => navigation.navigate('TagDetail', { tag })}
     />
   );
 }
 
 function TagDetailRouteScreen({ route, navigation }: RootStackRouteProps<'TagDetail'>) {
-  const { tag, period } = route.params;
-  const initialPeriod = useMemo(
-    () => (period ? { kind: period.kind, anchor: new Date(period.anchor) } : undefined),
-    // Only the period it opened with.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  const { tag } = route.params;
   const onBack = useCallback(() => {
     if (navigation.canGoBack()) navigation.goBack();
   }, [navigation]);
   return (
     <TagDetailScreen
       tag={tag}
-      initialPeriod={initialPeriod}
       onBack={onBack}
       onRenamed={(name) => navigation.setParams({ tag: name })}
       onOpenTransaction={(transaction) =>

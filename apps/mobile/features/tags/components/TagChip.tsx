@@ -17,20 +17,11 @@ interface TagChipProps {
   onPress?: () => void;
   /** Filled in the accent (a picked suggestion), else tinted. */
   selected?: boolean;
-  /** Trailing detail in a lighter weight ("18"). */
-  detail?: string;
   size?: TagChipSize;
 }
 
 /** A "#tag" pill in the accent colour, removable or pressable. */
-export function TagChip({
-  name,
-  onRemove,
-  onPress,
-  selected = false,
-  detail,
-  size = 'md',
-}: TagChipProps) {
+export function TagChip({ name, onRemove, onPress, selected = false, size = 'md' }: TagChipProps) {
   const colors = useThemeColors();
   const height = size === 'sm' ? 26 : 32;
   const textColor = selected ? '#FFFFFF' : colors.primary;
@@ -44,16 +35,6 @@ export function TagChip({
       >
         {`#${name}`}
       </Text>
-      {detail ? (
-        <Text
-          variant="caption"
-          numberOfLines={1}
-          className="text-[12px] leading-[16px] font-medium"
-          style={{ color: selected ? withColorAlpha('#FFFFFF', 0.8) : colors.textMuted }}
-        >
-          {detail}
-        </Text>
-      ) : null}
       {onRemove ? (
         <Pressable
           onPress={onRemove}

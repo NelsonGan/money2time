@@ -168,8 +168,8 @@ export type RootStackParamList = {
   SpendingMap: undefined;
   /** Spending by hashtag (utils/tags.ts). */
   Tags: undefined;
-  /** One tag's entries; `period` is the Tags page's (`kind`, and `anchor` as ISO). */
-  TagDetail: { tag: string; period?: { kind: 'month' | 'year' | 'all'; anchor: string } };
+  /** One tag's page: its total and its entries. */
+  TagDetail: { tag: string };
   // Android notification capture setup.
   PaymentAlertsSetup: { step?: 'apps' } | undefined;
   NotificationHistory: undefined;
