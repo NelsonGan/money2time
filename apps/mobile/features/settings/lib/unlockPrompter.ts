@@ -18,8 +18,12 @@ export const RETRY_SETTLE_MS = 300;
 export interface UnlockPrompterDeps {
   /** Shows the OS prompt; resolves true on success. May never settle. */
   authenticate: () => Promise<boolean>;
-  /** Drops the pending native request so a new one can start. */
-  cancel: () => Promise<void>;
+  /**
+   * Drops the pending native request; resolves true when it did, so a new
+   * one can start. False (e.g. iOS, which has no native cancel) keeps the
+   * pending request rather than run two at once.
+   */
+  cancel: () => Promise<boolean>;
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
 }
@@ -59,8 +63,10 @@ export function createUnlockPrompter({
         if (!fromButton || now() - startedAt < STALE_PROMPT_MS) return false;
         replacing = true;
         try {
-          await cancel();
+          if (!(await cancel())) return false;
           await wait(RETRY_SETTLE_MS);
+        } catch {
+          return false;
         } finally {
           replacing = false;
         }

@@ -27,5 +27,8 @@ export const getBiometricLabel = async (): Promise<string> => 'Biometrics';
 export const authenticateWithBiometrics = async (_promptMessage?: string): Promise<boolean> =>
   false;
 
-/** Drops a pending prompt request that never reached the screen (Android only). */
-export const cancelBiometricPrompt = async (): Promise<void> => {};
+/**
+ * Drops a pending prompt request that never reached the screen (Android only).
+ * Resolves true when it was dropped, so a new one can start.
+ */
+export const cancelBiometricPrompt = async (): Promise<boolean> => false;

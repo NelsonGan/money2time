@@ -19,7 +19,7 @@ function deferredAuth() {
 function setup() {
   let clock = 1_000;
   const auth = deferredAuth();
-  const cancel = jest.fn(async () => {});
+  const cancel = jest.fn(async () => true);
   const wait = jest.fn(async () => {});
   const prompter = createUnlockPrompter({
     authenticate: auth.authenticate,
@@ -102,12 +102,37 @@ describe('createUnlockPrompter', () => {
     expect(prompter.isAuthenticating).toBe(false);
   });
 
+  it('keeps the pending request when it cannot be cancelled', async () => {
+    const { prompter, auth, cancel, advance } = setup();
+    cancel.mockResolvedValueOnce(false);
+    void prompter.run();
+    advance(STALE_PROMPT_MS);
+    await expect(prompter.run(true)).resolves.toBe(false);
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    expect(prompter.isAuthenticating).toBe(true);
+  });
+
+  it('keeps the pending request when cancelling throws', async () => {
+    const { prompter, auth, cancel, advance } = setup();
+    cancel.mockRejectedValueOnce(new Error('module gone'));
+    void prompter.run();
+    advance(STALE_PROMPT_MS);
+    await expect(prompter.run(true)).resolves.toBe(false);
+    expect(auth.authenticate).toHaveBeenCalledTimes(1);
+    // A later tap can still try again.
+    const retry = prompter.run(true);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(auth.authenticate).toHaveBeenCalledTimes(2);
+    auth.answer(1, true);
+    await expect(retry).resolves.toBe(true);
+  });
+
   it('treats a prompt that throws as a failed unlock', async () => {
     const prompter = createUnlockPrompter({
       authenticate: async () => {
         throw new Error('no activity');
       },
-      cancel: async () => {},
+      cancel: async () => true,
     });
     await expect(prompter.run()).resolves.toBe(false);
     expect(prompter.isAuthenticating).toBe(false);

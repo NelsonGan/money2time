@@ -157,7 +157,9 @@ export function BiometricLockGate({
     const timer = setTimeout(() => {
       // Android ignores a prompt requested while the app is in the background
       // (e.g. the screen went off within the delay), so wait for the return.
-      if (AppState.currentState !== 'active') {
+      // Only `background`: a cold start can still read `unknown`/`inactive`
+      // here with no later change event to run the pending prompt.
+      if (AppState.currentState === 'background') {
         promptPendingRef.current = true;
         return;
       }
