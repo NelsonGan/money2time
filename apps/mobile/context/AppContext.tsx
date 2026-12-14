@@ -80,10 +80,15 @@ import {
   undonePaymentsRows,
 } from '~/features/albums/lib/groupRows';
 import { billHasPayments, billPeople, canEditGroup } from '~/features/albums/lib/groupRules';
-import { albumEntryValue } from '~/features/albums/lib/memberShare';
+import {
+  albumBreakdownRow,
+  countsInAlbumBreakdown,
+  groupBillShareEntry,
+} from '~/features/albums/lib/memberShare';
 import {
   listGroupCategories,
   listGroupExpenses,
+  listGroupMembers,
   myGroupsCurrencies,
   notifyAlbumGroups,
   syncAlbumCover,
@@ -135,11 +140,7 @@ import { computeItemStats } from '~/features/items/utils';
 import { type StarterAccountSeed } from '~/features/onboarding/lib/starterAccounts';
 import { requestAutomationTag } from '~/features/places/lib/automationTag';
 import { asksForLocationsOffer, requestLocationsOffer } from '~/features/places/lib/locationsOffer';
-import {
-  buildRefundNote,
-  countsTowardSpending,
-  NO_REIMBURSEMENT,
-} from '~/features/reimbursements/lib/reimbursementMath';
+import { buildRefundNote, NO_REIMBURSEMENT } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   cancelLedgerBillDueReminders,
   forgetScheduledBillDueReminders,
@@ -404,7 +405,6 @@ import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/intera
 import { syncLocalDaysWithTimeZone } from '~/utils/localDate';
 import { perfMark, perfSpan } from '~/utils/perfTrace';
 import { recurrenceFrequencyOf } from '~/utils/recurringRules';
-import { countsAsExpenseRow } from '~/utils/spending';
 import { storedDateNow, storedDayRange } from '~/utils/transactionDate';
 import {
   reconcileTransactionRow,
@@ -1180,12 +1180,16 @@ function computeAlbumStats(
     transactions,
     valueForDisplay,
     reimbursementsCountAsExpense,
+    rateTable,
+    base,
   }: {
     albums: Album[];
     shares: ReturnType<typeof listAlbumShares>;
     transactions: TransactionWithRelations[];
     valueForDisplay: (amount: number, dateIso: string) => number;
     reimbursementsCountAsExpense: boolean;
+    rateTable: RateTable;
+    base: string;
   },
   transactionIdsByAlbum: ReadonlyMap<string, readonly string[]>,
 ): Map<string, AlbumStats> {
@@ -1193,9 +1197,26 @@ function computeAlbumStats(
   if (albums.length === 0) return map;
   const transactionById = new Map(transactions.map((tx) => [tx.id, tx]));
 
-  const sharedIds = new Set(shares.map((share) => share.ledgerId));
+  const shareById = new Map(shares.map((share) => [share.ledgerId, share]));
   albums.forEach((album) => {
-    const member = sharedIds.has(album.id) ? ({ kind: 'self' } as const) : null;
+    // A shared album's card is the user's share, counted as its Breakdown
+    // counts it for them: each group bill by the group's shares at the
+    // album's (else the app's) rate, so the two show the same total.
+    const share = shareById.get(album.id);
+    const selfId = share
+      ? (selfMember(listGroupMembers(share.ledgerId), share.userId)?.id ?? null)
+      : null;
+    const bills =
+      share && selfId
+        ? new Map(
+            listGroupExpenses(share.ledgerId)
+              .filter((bill) => !bill.deletedAt)
+              .map((bill) => [bill.id, groupBillShareEntry(bill, selfId, () => '')]),
+          )
+        : null;
+    const table = share
+      ? rateTableWithAlbumRates(rateTable, { base, rates: albumRatesInto(album.fxRates, base) })
+      : rateTable;
     let totalSpent = 0;
     let transactionCount = 0;
     let startDate: string | null = null;
@@ -1209,9 +1230,17 @@ function computeAlbumStats(
       // Only the spend is filtered. The transaction count and the trip's
       // first/last dates describe the album itself, so a reimbursable
       // expense must not shorten the trip or make the card under-count.
-      if (countsAsExpenseRow(row) && countsTowardSpending(row, reimbursementsCountAsExpense)) {
-        const value = valueForDisplay(row.reportingAmount ?? row.amount, row.date);
-        totalSpent += albumEntryValue(row, value, member) ?? 0;
+      if (
+        countsInAlbumBreakdown(
+          row,
+          bills ? { isBill: bills.has(row.id) } : null,
+          reimbursementsCountAsExpense,
+        )
+      ) {
+        const own = share
+          ? albumBreakdownRow(row, bills?.get(row.id), { kind: 'self' }, base, table)
+          : row;
+        if (own) totalSpent += valueForDisplay(own.reportingAmount ?? own.amount, own.date);
       }
       if (startDate === null || row.date < startDate) startDate = row.date;
       if (endDate === null || row.date > endDate) endDate = row.date;
@@ -8312,25 +8341,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     transactions,
     valueForDisplay,
     reimbursementsCountAsExpense,
+    rateTable,
+    base: settings?.currencyCode ?? DEFAULT_CURRENCY,
   };
   const albumStatsInputsRef = useRef(albumStatsInputs);
   albumStatsInputsRef.current = albumStatsInputs;
   const albumStatsCacheRef = useRef<{
-    inputs: typeof albumStatsInputs & { shares: ReturnType<typeof listAlbumShares> };
+    inputs: typeof albumStatsInputs & {
+      shares: ReturnType<typeof listAlbumShares>;
+      groupRows: readonly unknown[];
+    };
     byId: Map<string, AlbumStats>;
   } | null>(null);
 
   const getAlbumStats = useCallback(
     (albumId: string): AlbumStats => {
-      const inputs = { ...albumStatsInputsRef.current, shares: listAlbumShares() };
+      const shares = listAlbumShares();
+      // Each shared album's bills and members, the same arrays until they
+      // change: a shared album's card counts the user's share of its bills.
+      const groupRows = shares.flatMap((share) => [
+        listGroupExpenses(share.ledgerId),
+        listGroupMembers(share.ledgerId),
+      ]);
+      const inputs = { ...albumStatsInputsRef.current, shares, groupRows };
       let cache = albumStatsCacheRef.current;
       if (
         !cache ||
         cache.inputs.albums !== inputs.albums ||
         cache.inputs.shares !== inputs.shares ||
+        cache.inputs.groupRows.length !== groupRows.length ||
+        cache.inputs.groupRows.some((rows, index) => rows !== groupRows[index]) ||
         cache.inputs.transactions !== inputs.transactions ||
         cache.inputs.valueForDisplay !== inputs.valueForDisplay ||
-        cache.inputs.reimbursementsCountAsExpense !== inputs.reimbursementsCountAsExpense
+        cache.inputs.reimbursementsCountAsExpense !== inputs.reimbursementsCountAsExpense ||
+        cache.inputs.rateTable !== inputs.rateTable ||
+        cache.inputs.base !== inputs.base
       ) {
         cache = { inputs, byId: computeAlbumStats(inputs, getAlbumEntryIds()) };
         albumStatsCacheRef.current = cache;

@@ -58,7 +58,6 @@ import { type AssistantPage, useAssistantPage } from '~/features/assistant/lib/p
 import { useAssistantAllowed } from '~/features/assistant/lib/rollout';
 import { CategoryBreakdownChart } from '~/features/insights/components';
 import type { InsightsDrilldownPayload } from '~/features/insights/screens';
-import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursementMath';
 import {
   buildBulkUpdateInputs,
   BulkEditTransactionsSheet,
@@ -85,7 +84,6 @@ import type { CategoryType, TransactionWithRelations } from '~/types';
 import { cn } from '~/utils';
 import { withColorAlpha } from '~/utils/color';
 import { formatAmount, formatHours } from '~/utils/formatters';
-import { countsAsExpenseRow } from '~/utils/spending';
 import { sortTransactions } from '~/utils/transactionSorting';
 
 import { AlbumActivity } from '../components/AlbumActivity';
@@ -106,7 +104,6 @@ import {
   AlbumBillSidesContext,
   type AlbumBillView,
   AlbumBillViewContext,
-  isBillPaymentEntry,
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
@@ -118,7 +115,7 @@ import {
   groupRecordings,
   isGroupPaymentRow,
 } from '../lib/groupRecordings';
-import { breakdownMemberOptions } from '../lib/memberShare';
+import { breakdownMemberOptions, countsInAlbumBreakdown } from '../lib/memberShare';
 import {
   groupSimplifiesDebts,
   listGroupActivity,
@@ -476,11 +473,12 @@ export function AlbumDetailScreen({
   // in its shares. A group bill counts whatever the user's own reimbursement
   // setting says of their entry: the other phones count it too.
   const breakdownCandidates = useMemo(() => {
-    const own = albumTransactions.filter(
-      (t) =>
-        countsAsExpenseRow(t) &&
-        (billShares?.has(t.id) || countsTowardSpending(t, settings.reimbursementsCountAsExpense)) &&
-        !(billShares && isBillPaymentEntry(t.id)),
+    const own = albumTransactions.filter((t) =>
+      countsInAlbumBreakdown(
+        t,
+        billShares ? { isBill: billShares.has(t.id) } : null,
+        settings.reimbursementsCountAsExpense,
+      ),
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
   }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
