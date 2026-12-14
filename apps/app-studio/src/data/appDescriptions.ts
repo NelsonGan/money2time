@@ -26,13 +26,13 @@ Hopefully you'll always have control of your money and your life.
 Terms of Use: https://money2time.com/terms
 Privacy Policy: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Added notifications for new group bills and payments
-- Added the option to show times on transactions
-- Added the ability to change your main currency without losing data
-- Added custom exchange rates for each group
-- Fixed a crash on some Insights pages
+    whatsNew: `- Added an Insights tab with spending charts to albums
+- Added the option to not split a group bill
+- Added group payments to the Transactions tab
+- Fixed some entries missing from their album
+- Fixed receipt scans on phones with the wrong clock
 
-Neither a borrower nor a lender be.`,
+What gets measured gets managed.`,
   },
 
   zh: {
@@ -49,13 +49,13 @@ Neither a borrower nor a lender be.`,
 使用条款：https://money2time.com/terms
 隐私政策：https://money2time.com/privacy
 联系我们：https://www.money2time.com/contact`,
-    whatsNew: `- 新增群组新账单和付款通知
-- 新增在交易上显示时间的选项
-- 新增更改主货币且不丢失数据的功能
-- 新增每个群组的自定义汇率
-- 修复了部分洞察页面闪退的问题
+    whatsNew: `- 新增相册洞察标签页，提供支出图表
+- 新增群组账单不分摊的选项
+- 新增在交易中显示群组付款
+- 修复了部分记录未显示在所属相册的问题
+- 修复了手机时间不准时无法扫描收据的问题
 
-既不向人借钱，也不借钱给人。`,
+能衡量，才能管理。`,
   },
 
   de: {
@@ -72,13 +72,13 @@ Ich hoffe, du hast immer die Kontrolle über dein Geld und dein Leben.
 Nutzungsbedingungen: https://money2time.com/terms
 Datenschutzrichtlinie: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Benachrichtigungen für neue Gruppenrechnungen und Zahlungen hinzugefügt
-- Option zum Anzeigen der Uhrzeit bei Transaktionen hinzugefügt
-- Wechsel der Hauptwährung ohne Datenverlust hinzugefügt
-- Eigene Wechselkurse für jede Gruppe hinzugefügt
-- Absturz auf einigen Einblicke-Seiten behoben
+    whatsNew: `- Tab Einblicke mit Ausgabendiagrammen für Alben hinzugefügt
+- Option hinzugefügt, eine Gruppenrechnung nicht aufzuteilen
+- Gruppenzahlungen in den Transaktionen hinzugefügt
+- Fehlende Einträge in einigen Alben behoben
+- Belegscans bei falsch gestellter Handyuhr behoben
 
-Kein Borger sei und auch Verleiher nicht.`,
+Was man messen kann, kann man auch steuern.`,
   },
 
   fr: {
@@ -95,13 +95,13 @@ J'espère que vous aurez toujours le contrôle de votre argent et de votre vie.
 Conditions d'utilisation : https://money2time.com/terms
 Politique de confidentialité : https://money2time.com/privacy
 Contact : https://www.money2time.com/contact`,
-    whatsNew: `- Ajout des notifications pour les nouvelles additions et paiements de groupe
-- Ajout de l’option pour afficher l’heure des transactions
-- Ajout du changement de devise principale sans perte de données
-- Ajout des taux de change personnalisés pour chaque groupe
-- Correction d’un plantage sur certaines pages d’analyses
+    whatsNew: `- Ajout d’un onglet Analyses avec des graphiques de dépenses dans les albums
+- Ajout de l’option pour ne pas partager une addition de groupe
+- Ajout des paiements de groupe dans les transactions
+- Correction d’entrées absentes de leur album
+- Correction des scans de reçus quand l’horloge du téléphone est fausse
 
-Ne sois ni emprunteur ni prêteur.`,
+On ne gère bien que ce que l’on mesure.`,
   },
 
   es: {
@@ -118,13 +118,13 @@ Ojalá siempre tengas el control de tu dinero y de tu vida.
 Condiciones de uso: https://money2time.com/terms
 Política de privacidad: https://money2time.com/privacy
 Contacto: https://www.money2time.com/contact`,
-    whatsNew: `- Se añadieron notificaciones de nuevas cuentas y pagos del grupo
-- Se añadió la opción de mostrar la hora en las transacciones
-- Se añadió la opción de cambiar la moneda principal sin perder datos
-- Se añadieron tipos de cambio propios para cada grupo
-- Se corrigió un cierre inesperado en algunas páginas de análisis
+    whatsNew: `- Se añadió la pestaña Análisis con gráficos de gastos en los álbumes
+- Se añadió la opción de no dividir una cuenta del grupo
+- Se añadieron los pagos del grupo a las transacciones
+- Se corrigieron registros que faltaban en su álbum
+- Se corrigió el escaneo de recibos con la hora del teléfono mal configurada
 
-Ni prestes ni pidas prestado.`,
+Lo que no se mide no se puede mejorar.`,
   },
 
   pt: {
@@ -141,13 +141,13 @@ Que você sempre tenha controle do seu dinheiro e da sua vida.
 Termos de Uso: https://money2time.com/terms
 Política de Privacidade: https://money2time.com/privacy
 Contato: https://www.money2time.com/contact`,
-    whatsNew: `- Adicionadas notificações de novas contas e pagamentos do grupo
-- Adicionada a opção de mostrar a hora nas transações
-- Adicionada a opção de mudar a moeda principal sem perder dados
-- Adicionadas taxas de câmbio próprias para cada grupo
-- Corrigido um travamento em algumas páginas de análises
+    whatsNew: `- Adicionada a aba Análises com gráficos de gastos nos álbuns
+- Adicionada a opção de não dividir uma conta do grupo
+- Adicionados os pagamentos do grupo às transações
+- Corrigidos registros que faltavam no seu álbum
+- Corrigida a leitura de recibos com o relógio do celular errado
 
-Não peça emprestado nem empreste.`,
+O que não se mede não se gerencia.`,
   },
 
   it: {
@@ -164,13 +164,13 @@ Spero che tu possa sempre avere il controllo del tuo denaro e della tua vita.
 Termini di utilizzo: https://money2time.com/terms
 Informativa sulla privacy: https://money2time.com/privacy
 Contatto: https://www.money2time.com/contact`,
-    whatsNew: `- Aggiunte le notifiche per nuovi conti e pagamenti del gruppo
-- Aggiunta l’opzione per mostrare l’ora delle transazioni
-- Aggiunta la possibilità di cambiare la valuta principale senza perdere dati
-- Aggiunti tassi di cambio personalizzati per ogni gruppo
-- Risolto un arresto anomalo in alcune pagine di analisi
+    whatsNew: `- Aggiunta la scheda Analisi con grafici delle spese negli album
+- Aggiunta l’opzione per non dividere un conto del gruppo
+- Aggiunti i pagamenti del gruppo alle transazioni
+- Risolte alcune voci mancanti dal loro album
+- Risolta la scansione delle ricevute con l’orologio del telefono sbagliato
 
-Non prendere né dare in prestito.`,
+Ciò che non si misura non si può gestire.`,
   },
 
   nl: {
@@ -187,13 +187,13 @@ Hopelijk heb je altijd de controle over je geld en je leven.
 Gebruiksvoorwaarden: https://money2time.com/terms
 Privacybeleid: https://money2time.com/privacy
 Contact: https://www.money2time.com/contact`,
-    whatsNew: `- Meldingen voor nieuwe groepsrekeningen en betalingen toegevoegd
-- Optie om de tijd bij transacties te tonen toegevoegd
-- Hoofdvaluta wijzigen zonder gegevensverlies toegevoegd
-- Eigen wisselkoersen per groep toegevoegd
-- Crash op sommige inzichtpagina’s verholpen
+    whatsNew: `- Tabblad Inzichten met uitgavengrafieken in albums toegevoegd
+- Optie om een groepsrekening niet te splitsen toegevoegd
+- Groepsbetalingen bij transacties toegevoegd
+- Ontbrekende items in sommige albums verholpen
+- Bonnen scannen met een verkeerde telefoonklok verholpen
 
-Leen niet en leen niet uit.`,
+Meten is weten.`,
   },
 
   ru: {
@@ -210,13 +210,13 @@ Leen niet en leen niet uit.`,
 Условия использования: https://money2time.com/terms
 Политика конфиденциальности: https://money2time.com/privacy
 Контакты: https://www.money2time.com/contact`,
-    whatsNew: `- Добавлены уведомления о новых счетах и платежах в группе
-- Добавлена возможность показывать время операций
-- Добавлена смена основной валюты без потери данных
-- Добавлены свои курсы валют для каждой группы
-- Исправлен сбой на некоторых страницах аналитики
+    whatsNew: `- Добавлена вкладка «Аналитика» с графиками расходов в альбомах
+- Добавлена возможность не делить счёт в группе
+- Добавлены платежи группы в операции
+- Исправлено отсутствие некоторых записей в их альбоме
+- Исправлено сканирование чеков при неверном времени на телефоне
 
-В долг не бери и взаймы не давай.`,
+Что измеряют, тем и управляют.`,
   },
 
   ja: {
@@ -233,13 +233,13 @@ Leen niet en leen niet uit.`,
 利用規約: https://money2time.com/terms
 プライバシーポリシー: https://money2time.com/privacy
 お問い合わせ: https://www.money2time.com/contact`,
-    whatsNew: `- グループに新しい支払いや精算が追加されると通知するようにしました
-- 取引に時刻を表示するオプションを追加しました
-- データを消さずにメイン通貨を変更できるようにしました
-- グループごとに為替レートを設定できるようにしました
-- 一部のインサイト画面でアプリが落ちる問題を修正しました
+    whatsNew: `- アルバムに支出グラフ付きのインサイトタブを追加しました
+- グループの支払いを割り勘にしないオプションを追加しました
+- グループの精算を取引に表示するようにしました
+- 一部の記録がアルバムに表示されない問題を修正しました
+- 端末の時計がずれているとレシートを読み取れない問題を修正しました
 
-金は借りても貸してもならぬ。`,
+測れないものは管理できない。`,
   },
 
   ko: {
@@ -256,13 +256,13 @@ Leen niet en leen niet uit.`,
 이용 약관: https://money2time.com/terms
 개인정보 처리방침: https://money2time.com/privacy
 문의: https://www.money2time.com/contact`,
-    whatsNew: `- 그룹에 새 청구서나 결제가 추가되면 알림을 보내도록 했습니다
-- 거래에 시간을 표시하는 옵션을 추가했습니다
-- 데이터를 잃지 않고 주 통화를 변경할 수 있게 했습니다
-- 그룹별로 환율을 설정할 수 있게 했습니다
-- 일부 인사이트 화면에서 앱이 종료되는 문제를 수정했습니다
+    whatsNew: `- 앨범에 지출 차트가 있는 인사이트 탭을 추가했습니다
+- 그룹 청구서를 나누지 않는 옵션을 추가했습니다
+- 그룹 결제를 거래 내역에 표시하도록 했습니다
+- 일부 항목이 앨범에 표시되지 않는 문제를 수정했습니다
+- 휴대폰 시계가 틀리면 영수증 스캔이 안 되는 문제를 수정했습니다
 
-돈은 빌리지도 빌려주지도 마라.`,
+측정할 수 없으면 관리할 수 없다.`,
   },
 
   hi: {
@@ -279,13 +279,13 @@ Leen niet en leen niet uit.`,
 उपयोग की शर्तें: https://money2time.com/terms
 गोपनीयता नीति: https://money2time.com/privacy
 संपर्क: https://www.money2time.com/contact`,
-    whatsNew: `- नए ग्रुप बिल और भुगतान की सूचनाएँ जोड़ीं
-- लेनदेन पर समय दिखाने का विकल्प जोड़ा
-- डेटा खोए बिना मुख्य मुद्रा बदलने की सुविधा जोड़ी
-- हर ग्रुप के लिए अपनी विनिमय दरें जोड़ीं
-- कुछ इनसाइट्स पेजों पर ऐप बंद होने की समस्या ठीक की
+    whatsNew: `- एल्बम में खर्च चार्ट वाला जानकारी टैब जोड़ा
+- ग्रुप बिल को न बाँटने का विकल्प जोड़ा
+- ग्रुप भुगतान लेनदेन में जोड़े
+- कुछ एंट्री के अपने एल्बम में न दिखने की समस्या ठीक की
+- फ़ोन की घड़ी गलत होने पर रसीद स्कैन की समस्या ठीक की
 
-न उधार लो, न उधार दो।`,
+जो मापा जाता है, वही सँभाला जाता है।`,
   },
 
   id: {
@@ -302,13 +302,13 @@ Semoga Anda selalu punya kendali atas uang dan hidup Anda.
 Syarat Penggunaan: https://money2time.com/terms
 Kebijakan Privasi: https://money2time.com/privacy
 Kontak: https://www.money2time.com/contact`,
-    whatsNew: `- Menambahkan notifikasi untuk tagihan dan pembayaran grup baru
-- Menambahkan opsi untuk menampilkan waktu pada transaksi
-- Menambahkan opsi mengganti mata uang utama tanpa kehilangan data
-- Menambahkan kurs sendiri untuk setiap grup
-- Memperbaiki aplikasi tertutup di beberapa halaman Wawasan
+    whatsNew: `- Menambahkan tab Wawasan dengan grafik pengeluaran di album
+- Menambahkan opsi untuk tidak membagi tagihan grup
+- Menambahkan pembayaran grup ke transaksi
+- Memperbaiki catatan yang hilang dari albumnya
+- Memperbaiki pemindaian struk saat jam ponsel salah
 
-Jangan berutang dan jangan memberi utang.`,
+Yang diukur, itulah yang terkelola.`,
   },
 
   tr: {
@@ -325,13 +325,13 @@ Umarım paranızın ve hayatınızın kontrolü her zaman sizde olur.
 Kullanım Koşulları: https://money2time.com/terms
 Gizlilik Politikası: https://money2time.com/privacy
 İletişim: https://www.money2time.com/contact`,
-    whatsNew: `- Yeni grup hesapları ve ödemeleri için bildirimler eklendi
-- İşlemlerde saati gösterme seçeneği eklendi
-- Veri kaybetmeden ana para birimini değiştirme özelliği eklendi
-- Her grup için özel döviz kurları eklendi
-- Bazı analiz sayfalarındaki çökme giderildi
+    whatsNew: `- Albümlere harcama grafikleri içeren Analizler sekmesi eklendi
+- Grup hesabını bölmeme seçeneği eklendi
+- Grup ödemeleri işlemlere eklendi
+- Bazı kayıtların albümlerinde görünmemesi giderildi
+- Telefon saati yanlışken fiş taramanın çalışmaması giderildi
 
-Ne borç al ne borç ver.`,
+Ölçülemeyen şey yönetilemez.`,
   },
 
   vi: {
@@ -348,13 +348,13 @@ Hy vọng bạn luôn làm chủ được tiền bạc và cuộc sống của m
 Điều khoản sử dụng: https://money2time.com/terms
 Chính sách bảo mật: https://money2time.com/privacy
 Liên hệ: https://www.money2time.com/contact`,
-    whatsNew: `- Thêm thông báo khi có hóa đơn và khoản thanh toán mới trong nhóm
-- Thêm tùy chọn hiển thị giờ trên giao dịch
-- Thêm tùy chọn đổi tiền tệ chính mà không mất dữ liệu
-- Thêm tỷ giá riêng cho từng nhóm
-- Sửa lỗi ứng dụng bị thoát ở một số trang thống kê
+    whatsNew: `- Thêm tab Thống kê với biểu đồ chi tiêu trong album
+- Thêm tùy chọn không chia hóa đơn nhóm
+- Thêm khoản thanh toán nhóm vào giao dịch
+- Sửa lỗi một số mục không hiện trong album
+- Sửa lỗi quét hóa đơn khi đồng hồ điện thoại bị sai
 
-Đừng vay mượn cũng đừng cho vay.`,
+Đo lường được thì mới quản lý được.`,
   },
 
   th: {
@@ -371,13 +371,13 @@ Liên hệ: https://www.money2time.com/contact`,
 เงื่อนไขการใช้งาน: https://money2time.com/terms
 นโยบายความเป็นส่วนตัว: https://money2time.com/privacy
 ติดต่อ: https://www.money2time.com/contact`,
-    whatsNew: `- เพิ่มการแจ้งเตือนเมื่อมีบิลและการชำระเงินใหม่ในกลุ่ม
-- เพิ่มตัวเลือกแสดงเวลาบนรายการ
-- เพิ่มการเปลี่ยนสกุลเงินหลักโดยไม่สูญเสียข้อมูล
-- เพิ่มอัตราแลกเปลี่ยนของแต่ละกลุ่ม
-- แก้ปัญหาแอปปิดตัวในบางหน้าข้อมูลเชิงลึก
+    whatsNew: `- เพิ่มแท็บข้อมูลเชิงลึกพร้อมกราฟค่าใช้จ่ายในอัลบั้ม
+- เพิ่มตัวเลือกไม่หารบิลกลุ่ม
+- เพิ่มการชำระเงินของกลุ่มในรายการ
+- แก้ปัญหาบางรายการไม่แสดงในอัลบั้ม
+- แก้ปัญหาสแกนใบเสร็จไม่ได้เมื่อเวลาในโทรศัพท์ไม่ตรง
 
-อย่ากู้หนี้ยืมสินและอย่าให้ใครยืม`,
+สิ่งใดวัดได้ สิ่งนั้นจัดการได้`,
   },
 
   pl: {
@@ -394,13 +394,13 @@ Mam nadzieję, że zawsze będziesz mieć kontrolę nad swoimi pieniędzmi i swo
 Warunki korzystania: https://money2time.com/terms
 Polityka prywatności: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Dodano powiadomienia o nowych rachunkach i płatnościach w grupie
-- Dodano opcję pokazywania godziny przy transakcjach
-- Dodano zmianę waluty głównej bez utraty danych
-- Dodano własne kursy walut dla każdej grupy
-- Usunięto awarię na niektórych stronach analiz
+    whatsNew: `- Dodano kartę Analizy z wykresami wydatków w albumach
+- Dodano opcję niedzielenia rachunku w grupie
+- Dodano płatności grupy do transakcji
+- Naprawiono brakujące wpisy w niektórych albumach
+- Naprawiono skanowanie paragonów przy złej godzinie w telefonie
 
-Nie pożyczaj od innych ani innym.`,
+Czego nie można zmierzyć, tym nie można zarządzać.`,
   },
 
   uk: {
@@ -417,13 +417,13 @@ Nie pożyczaj od innych ani innym.`,
 Умови використання: https://money2time.com/terms
 Політика конфіденційності: https://money2time.com/privacy
 Контакт: https://www.money2time.com/contact`,
-    whatsNew: `- Додано сповіщення про нові рахунки та платежі в групі
-- Додано можливість показувати час операцій
-- Додано зміну основної валюти без втрати даних
-- Додано власні курси валют для кожної групи
-- Усунуто збій на деяких сторінках аналітики
+    whatsNew: `- Додано вкладку «Аналітика» з графіками витрат в альбомах
+- Додано можливість не ділити рахунок у групі
+- Додано платежі групи до операцій
+- Виправлено відсутність деяких записів у їхньому альбомі
+- Виправлено сканування чеків за неправильного часу на телефоні
 
-У борг не бери і в позику не давай.`,
+Що вимірюють, тим і керують.`,
   },
 
   sv: {
@@ -440,13 +440,13 @@ Förhoppningsvis har du alltid kontroll över dina pengar och ditt liv.
 Användarvillkor: https://money2time.com/terms
 Integritetspolicy: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Lade till aviseringar för nya gruppnotor och betalningar
-- Lade till val för att visa tid på transaktioner
-- Lade till byte av huvudvaluta utan att förlora data
-- Lade till egna växelkurser för varje grupp
-- Åtgärdade en krasch på vissa insiktssidor
+    whatsNew: `- Lade till fliken Insikter med utgiftsdiagram i album
+- Lade till val för att inte dela en gruppnota
+- Lade till gruppbetalningar i transaktioner
+- Åtgärdade poster som saknades i sitt album
+- Åtgärdade kvittoskanning när telefonens klocka går fel
 
-Var varken låntagare eller långivare.`,
+Det som mäts blir gjort.`,
   },
 
   nb: {
@@ -463,13 +463,13 @@ Forhåpentligvis vil du alltid ha kontroll over pengene dine og livet ditt.
 Vilkår for bruk: https://money2time.com/terms
 Personvernerklæring: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- La til varsler for nye grupperegninger og betalinger
-- La til valg for å vise tid på transaksjoner
-- La til bytte av hovedvaluta uten å miste data
-- La til egne valutakurser for hver gruppe
-- Fikset et krasj på noen innsiktssider
+    whatsNew: `- La til fanen Innsikt med utgiftsdiagrammer i album
+- La til valg for å ikke dele en grupperegning
+- La til gruppebetalinger i transaksjoner
+- Fikset oppføringer som manglet i albumet sitt
+- Fikset kvitteringsskanning når telefonens klokke går feil
 
-Vær verken låntaker eller långiver.`,
+Det som måles blir gjort.`,
   },
 
   da: {
@@ -486,13 +486,13 @@ Forhåbentlig har du altid kontrol over dine penge og dit liv.
 Brugsbetingelser: https://money2time.com/terms
 Privatlivspolitik: https://money2time.com/privacy
 Kontakt: https://www.money2time.com/contact`,
-    whatsNew: `- Tilføjede notifikationer om nye grupperegninger og betalinger
-- Tilføjede mulighed for at vise tidspunkt på transaktioner
-- Tilføjede skift af hovedvaluta uden at miste data
-- Tilføjede egne valutakurser for hver gruppe
-- Rettede et nedbrud på nogle indsigtssider
+    whatsNew: `- Tilføjede fanen Indsigt med udgiftsdiagrammer i albums
+- Tilføjede mulighed for ikke at dele en grupperegning
+- Tilføjede gruppebetalinger i transaktioner
+- Rettede poster der manglede i deres album
+- Rettede kvitteringsscanning når telefonens ur går forkert
 
-Vær hverken låner eller långiver.`,
+Det, der måles, bliver gjort.`,
   },
 
   ms: {
@@ -509,13 +509,13 @@ Semoga anda sentiasa memiliki kawalan ke atas wang dan kehidupan anda.
 Terma Penggunaan: https://money2time.com/terms
 Dasar Privasi: https://money2time.com/privacy
 Hubungi Kami: https://www.money2time.com/contact`,
-    whatsNew: `- Menambah pemberitahuan untuk bil dan bayaran kumpulan baharu
-- Menambah pilihan untuk memaparkan masa pada transaksi
-- Menambah pilihan untuk menukar mata wang utama tanpa kehilangan data
-- Menambah kadar pertukaran sendiri bagi setiap kumpulan
-- Membaiki ranap pada beberapa halaman wawasan
+    whatsNew: `- Menambah tab Wawasan dengan carta perbelanjaan dalam album
+- Menambah pilihan untuk tidak membahagikan bil kumpulan
+- Menambah bayaran kumpulan ke dalam transaksi
+- Membaiki entri yang hilang daripada albumnya
+- Membaiki imbasan resit apabila jam telefon salah
 
-Jangan berhutang dan jangan memberi hutang.`,
+Apa yang diukur, itulah yang diurus.`,
   },
 
   fil: {
@@ -532,13 +532,13 @@ Sana lagi kang may kontrol sa iyong pera at sa iyong buhay.
 Mga Tuntunin ng Paggamit: https://money2time.com/terms
 Patakaran sa Privacy: https://money2time.com/privacy
 Makipag-ugnayan: https://www.money2time.com/contact`,
-    whatsNew: `- Nagdagdag ng mga notification para sa bagong bill at bayad sa grupo
-- Nagdagdag ng opsyong ipakita ang oras sa mga transaksyon
-- Nagdagdag ng opsyong palitan ang pangunahing currency nang hindi nawawala ang data
-- Nagdagdag ng sariling exchange rate para sa bawat grupo
-- Inayos ang pag-crash sa ilang pahina ng insights
+    whatsNew: `- Nagdagdag ng Insights tab na may mga chart ng gastos sa mga album
+- Nagdagdag ng opsyong huwag hatiin ang bill ng grupo
+- Nagdagdag ng mga bayad ng grupo sa mga transaksyon
+- Inayos ang ilang entry na nawawala sa kanilang album
+- Inayos ang pag-scan ng resibo kapag mali ang orasan ng telepono
 
-Huwag mangutang at huwag magpautang.`,
+Ang nasusukat ay napamamahalaan.`,
   },
 
 };
