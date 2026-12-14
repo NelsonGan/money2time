@@ -1020,8 +1020,8 @@ const da = {
     quick_add: {
       expand: 'Åbn detaljeret editor',
       time_sentence: '{{amount}} ≈ {{hours}} arbejde',
-      placeholder_expense: 'Prøv "Uber 30", "Kaffe 25", "Pizza 80".',
-      placeholder_income: 'Prøv "Løn 20000", "Bonus 5000", "Refusion 200".',
+      placeholder_expense: 'Prøv "Uber 30 #arbejde", "Kaffe 25", "Pizza 80".',
+      placeholder_income: 'Prøv "Løn 20000 #arbejde", "Bonus 5000", "Refusion 200".',
     },
     editor: {
       details: {

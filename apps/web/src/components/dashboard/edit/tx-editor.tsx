@@ -621,7 +621,7 @@ function TxForm({ tx, onClose }: { tx: Tx | null; onClose: () => void }) {
                   value={draft.details}
                   maxLength={2000}
                   rows={3}
-                  placeholder={t("detailsPlaceholder")}
+                  placeholder={`${t("detailsPlaceholder")} · #tag`}
                   onChange={(event) => set({ details: event.target.value })}
                   className="w-full resize-y rounded-2xl border border-border bg-background-subtle/60 px-4 py-3 text-[14px] text-foreground outline-none focus:border-primary"
                 />

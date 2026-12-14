@@ -1,4 +1,10 @@
 import { MAJOR_CURRENCIES } from '~/constants/appDefaults';
+import { splitHashtags } from '~/utils/hashtags';
+
+export function parseTaggedQuickInput(raw: string) {
+  const { text, tags } = splitHashtags(raw);
+  return { ...parseQuickInput(text), tags };
+}
 
 export interface ParsedQuickInput {
   amount: number | null;
@@ -91,6 +97,11 @@ export function stripCurrencyTokens(note: string): string {
  * the user's amount position. Returns `newNote` if no amount is present.
  */
 export function replaceNoteInQuickInput(originalText: string, newNote: string): string {
+  const { text, tags } = splitHashtags(originalText);
+  return [replaceNote(text, newNote), ...tags].filter(Boolean).join(' ');
+}
+
+function replaceNote(originalText: string, newNote: string): string {
   const trimmed = originalText.trim();
   if (!trimmed) return newNote;
 

@@ -62,7 +62,7 @@ import { perfInteraction } from '~/utils/perfTrace';
 import { findFallbackCategory, pickDefaultAccountId } from '../lib/entryDefaults';
 import { matchCategoryByKeywords } from '../utils/categoryKeywords';
 import { categorizeFromHistory } from '../utils/historyCategorizer';
-import { parseQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
+import { parseTaggedQuickInput, replaceNoteInQuickInput } from '../utils/parseQuickInput';
 
 interface QuickAddSheetProps {
   settings: UserSettings;
@@ -99,6 +99,7 @@ export interface ExpandToDetailedValues {
   toAccountId: string | null;
   categoryId: string | null;
   note: string;
+  details: string;
 }
 
 type SheetType = Extract<TransactionType, 'expense' | 'income'>;
@@ -519,8 +520,8 @@ export function QuickAddSheet({
     transform: [{ translateY: keyboard.height.value }],
   }));
 
-  const parsedLive = useMemo(() => parseQuickInput(text), [text]);
-  const parsedSettled = useMemo(() => parseQuickInput(settledText), [settledText]);
+  const parsedLive = useMemo(() => parseTaggedQuickInput(text), [text]);
+  const parsedSettled = useMemo(() => parseTaggedQuickInput(settledText), [settledText]);
 
   // Clear manual category override once the user types over the description
   // anchored when they last picked a category.
@@ -690,6 +691,7 @@ export function QuickAddSheet({
       currency: entryCurrency,
       date,
       note: noteTrimmed.length > 0 ? noteTrimmed : fallbackNote,
+      details: parsedLive.tags.join(' ') || null,
       sentiment: 'neutral',
       accountId: effectiveAccountId,
       categoryId: activeCategoryId,
@@ -710,6 +712,7 @@ export function QuickAddSheet({
     onSubmit,
     parsedLive.amount,
     parsedLive.note,
+    parsedLive.tags,
     entryCurrency,
     submitDisabled,
     transactions.length,
@@ -771,7 +774,7 @@ export function QuickAddSheet({
 
   const handleCategorySelect = useCallback(
     (id: string) => {
-      manualNoteAnchorRef.current = parseQuickInput(text).note.trim();
+      manualNoteAnchorRef.current = parseTaggedQuickInput(text).note.trim();
       setManualCategoryByType((prev) => ({ ...prev, [type]: id }));
       closePicker();
     },
@@ -813,6 +816,7 @@ export function QuickAddSheet({
       // the inferred/default one, so the full editor opens like the + FAB.
       categoryId: manualCategoryId ?? null,
       note: parsedLive.note.trim(),
+      details: parsedLive.tags.join(' '),
     };
     onExpandToDetailed(values);
   }, [
@@ -822,6 +826,7 @@ export function QuickAddSheet({
     onExpandToDetailed,
     parsedLive.amount,
     parsedLive.note,
+    parsedLive.tags,
     type,
   ]);
 

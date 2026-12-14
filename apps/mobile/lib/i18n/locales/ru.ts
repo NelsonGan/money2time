@@ -1021,8 +1021,8 @@ const ru = {
     quick_add: {
       expand: 'Открыть подробный редактор',
       time_sentence: '{{amount}} ≈ {{hours}} работы',
-      placeholder_expense: 'Попробуйте «Uber 30», «Кофе 5», «Пицца 25».',
-      placeholder_income: 'Попробуйте «Зарплата 3000», «Бонус 500», «Возврат 50».',
+      placeholder_expense: 'Попробуйте «Uber 30 #работа», «Кофе 5», «Пицца 25».',
+      placeholder_income: 'Попробуйте «Зарплата 3000 #работа», «Бонус 500», «Возврат 50».',
     },
     editor: {
       details: {

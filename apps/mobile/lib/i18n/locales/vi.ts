@@ -1018,8 +1018,8 @@ const vi = {
     quick_add: {
       expand: 'Mở trình soạn thảo chi tiết',
       time_sentence: '{{amount}} ≈ {{hours}} làm việc',
-      placeholder_expense: 'Thử "Grab 30", "Cà phê 50", "Pizza 150".',
-      placeholder_income: 'Thử "Lương 5000", "Thưởng 500", "Hoàn tiền 50".',
+      placeholder_expense: 'Thử "Grab 30 #việc", "Cà phê 50", "Pizza 150".',
+      placeholder_income: 'Thử "Lương 5000 #việc", "Thưởng 500", "Hoàn tiền 50".',
     },
     editor: {
       details: {

@@ -1014,8 +1014,8 @@ const ko = {
     quick_add: {
       expand: '상세 편집기 열기',
       time_sentence: '{{amount}} ≈ {{hours}} 근무',
-      placeholder_expense: '"우버 30", "커피 5", "도미노 25" 형식으로 입력해 보세요.',
-      placeholder_income: '"월급 3000", "보너스 500", "환불 50" 형식으로 입력해 보세요.',
+      placeholder_expense: '"우버 30 #업무", "커피 5", "도미노 25" 형식으로 입력해 보세요.',
+      placeholder_income: '"월급 3000 #업무", "보너스 500", "환불 50" 형식으로 입력해 보세요.',
     },
     editor: {
       details: {

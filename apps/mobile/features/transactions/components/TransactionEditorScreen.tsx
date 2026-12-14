@@ -190,6 +190,7 @@ import {
   formatTimeOfDay,
   normalizeMoneyAmount,
 } from '~/utils/formatters';
+import { splitHashtags } from '~/utils/hashtags';
 import { newId } from '~/utils/id';
 import { runAfterInteractions, runAfterInteractionsCapped } from '~/utils/interactions';
 import { perfInteraction } from '~/utils/perfTrace';
@@ -984,6 +985,7 @@ export function TransactionEditorScreen({
   // lift just far enough to sit it on the keyboard.
   const [detailsBoxBottom, setDetailsBoxBottom] = useState(0);
   const detailsInputRef = useRef<TextInputInstance>(null);
+  const tagLabel = useMemo(() => splitHashtags(details).tags.join(' '), [details]);
   const hasDetails = details.trim().length > 0;
   const [sentiment, setSentiment] = useState<TransactionSentiment>(
     initialValues?.sentiment ?? 'neutral',
@@ -5688,6 +5690,24 @@ export function TransactionEditorScreen({
                     ]}
                   />
                 </View>
+                {showOptionsButton && tagLabel ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${I18n.t('transactions.editor.details.title')}: ${tagLabel}`}
+                    onPress={() => {
+                      setNumpadExpanded(true);
+                      setReceiptCameraOpen(false);
+                      setOptionsOpen(true);
+                      setDetailsEditing(true);
+                    }}
+                    className="flex-row items-center gap-2.5 px-4 pb-3"
+                  >
+                    <Tag size={14} color={themeColors.primary} />
+                    <Text variant="caption" className="flex-1 text-primary" numberOfLines={1}>
+                      {tagLabel}
+                    </Text>
+                  </Pressable>
+                ) : null}
                 {albumNote ? (
                   <>
                     <View className="h-[1px] bg-border/20" />
@@ -5809,7 +5829,7 @@ export function TransactionEditorScreen({
                               textAlignVertical="top"
                               onBlur={() => setDetailsEditing(false)}
                               accessibilityLabel={I18n.t('transactions.editor.details.title')}
-                              placeholder={I18n.t('transactions.editor.details.empty')}
+                              placeholder={`${I18n.t('transactions.editor.details.empty')} · #tag`}
                               placeholderTextColor={`${themeColors.mutedForeground}99`}
                               selectionColor={themeColors.primary}
                               style={[

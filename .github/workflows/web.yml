@@ -28,6 +28,7 @@ on:
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
+      - 'apps/mobile/utils/hashtags.ts'
   pull_request:
     paths:
       - 'apps/web/**'
@@ -44,6 +45,7 @@ on:
       - 'apps/mobile/features/taxRelief/countries/**'
       - 'apps/mobile/features/taxRelief/lib/**'
       - 'apps/mobile/features/taxRelief/types.ts'
+      - 'apps/mobile/utils/hashtags.ts'
       - 'apps/mobile/lib/i18n/locales/**'
   workflow_dispatch:
 
@@ -88,6 +90,7 @@ jobs:
             /.github/
             /patches/
             /apps/web/
+            /apps/mobile/utils/hashtags.ts
             /apps/mobile/features/albums/lib/
             /apps/mobile/features/taxRelief/
             /apps/mobile/lib/i18n/locales/

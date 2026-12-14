@@ -20,6 +20,7 @@ export interface AddTransactionInitialValues {
   toAccountId?: string | null;
   categoryId?: string | null;
   note?: string;
+  details?: string;
   sentiment?: TransactionSentiment;
   /** Entry currency (e.g. from a scanned receipt). */
   currency?: string;

@@ -1021,8 +1021,8 @@ const sv = {
     quick_add: {
       expand: 'Öppna detaljredigerare',
       time_sentence: '{{amount}} ≈ {{hours}} arbetstid',
-      placeholder_expense: 'Prova "Uber 30", "Kaffe 5", "Pizza 25".',
-      placeholder_income: 'Prova "Lön 3000", "Bonus 500", "Återbetalning 50".',
+      placeholder_expense: 'Prova "Uber 30 #jobb", "Kaffe 5", "Pizza 25".',
+      placeholder_income: 'Prova "Lön 3000 #jobb", "Bonus 500", "Återbetalning 50".',
     },
     editor: {
       details: {

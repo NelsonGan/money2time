@@ -1024,8 +1024,8 @@ const nl = {
     quick_add: {
       expand: 'Uitgebreide editor openen',
       time_sentence: '{{amount}} ≈ {{hours}} werktijd',
-      placeholder_expense: 'Probeer "Uber 30", "Koffie 5", "Dominos 25".',
-      placeholder_income: 'Probeer "Salaris 3000", "Bonus 500", "Terugbetaling 50".',
+      placeholder_expense: 'Probeer "Uber 30 #werk", "Koffie 5", "Dominos 25".',
+      placeholder_income: 'Probeer "Salaris 3000 #werk", "Bonus 500", "Terugbetaling 50".',
     },
     editor: {
       details: {

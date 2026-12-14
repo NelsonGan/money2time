@@ -1023,8 +1023,8 @@ const ms = {
     quick_add: {
       expand: 'Buka editor terperinci',
       time_sentence: '{{amount}} ≈ {{hours}} kerja',
-      placeholder_expense: 'Cuba "Grab 30", "Kopi 5", "Mamak 25".',
-      placeholder_income: 'Cuba "Gaji 3000", "Bonus 500", "Bayaran balik 50".',
+      placeholder_expense: 'Cuba "Grab 30 #kerja", "Kopi 5", "Mamak 25".',
+      placeholder_income: 'Cuba "Gaji 3000 #kerja", "Bonus 500", "Bayaran balik 50".',
     },
     editor: {
       details: {

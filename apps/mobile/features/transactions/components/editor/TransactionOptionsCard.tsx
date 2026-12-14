@@ -77,7 +77,7 @@ export function TransactionOptionsCard({
         accessibilityValue={trimmedDetails || undefined}
         value={
           <Text variant="body" tone="muted" numberOfLines={1} className="shrink">
-            {trimmedDetails || I18n.t('transactions.editor.details.empty')}
+            {trimmedDetails || `${I18n.t('transactions.editor.details.empty')} · #tag`}
           </Text>
         }
         onPress={onEditDetails}

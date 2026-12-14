@@ -1,5 +1,7 @@
 import {
   parseQuickInput,
+  parseTaggedQuickInput,
+  replaceNoteInQuickInput,
   stripCurrencyTokens,
 } from '~/features/transactions/utils/parseQuickInput';
 
@@ -31,5 +33,21 @@ describe('voice note = parseQuickInput + stripCurrencyTokens', () => {
     const parsed = parseQuickInput(raw);
     expect(parsed.amount).toBe(expectedAmount);
     expect(stripCurrencyTokens(parsed.note)).toBe(expectedNote);
+  });
+});
+
+describe('hashtags in Quick Entry', () => {
+  it('keeps tags separate from the title and amount', () => {
+    expect(parseTaggedQuickInput('#Trip2026 Coffee 6 #工作 #trip2026')).toEqual({
+      amount: 6,
+      note: 'Coffee',
+      tags: ['#Trip2026', '#工作'],
+    });
+    expect(parseTaggedQuickInput('Coffee #2026').amount).toBeNull();
+  });
+
+  it('keeps fragments literal and carries tags through a suggestion', () => {
+    expect(parseTaggedQuickInput('C# book 5 #work').note).toBe('C# book');
+    expect(replaceNoteInQuickInput('6 Cof #travel #work', 'Coffee')).toBe('6 Coffee #travel #work');
   });
 });

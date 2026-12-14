@@ -1020,8 +1020,8 @@ const tr = {
     quick_add: {
       expand: 'Ayrıntılı düzenleyiciyi aç',
       time_sentence: '{{amount}} ≈ {{hours}} çalışma',
-      placeholder_expense: '"Uber 30", "Kahve 5", "Yemek 25" gibi yazın.',
-      placeholder_income: '"Maaş 3000", "Prim 500", "İade 50" gibi yazın.',
+      placeholder_expense: '"Uber 30 #iş", "Kahve 5", "Yemek 25" gibi yazın.',
+      placeholder_income: '"Maaş 3000 #iş", "Prim 500", "İade 50" gibi yazın.',
     },
     editor: {
       details: {

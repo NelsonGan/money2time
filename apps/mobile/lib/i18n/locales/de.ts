@@ -1029,8 +1029,8 @@ const de = {
     quick_add: {
       expand: 'Detailformular öffnen',
       time_sentence: '{{amount}} ≈ {{hours}} Arbeitszeit',
-      placeholder_expense: 'Versuche „Uber 30“, „Kaffee 5“, „Dominos 25“.',
-      placeholder_income: 'Versuche „Gehalt 3000“, „Bonus 500“, „Rückerstattung 50“.',
+      placeholder_expense: 'Versuche „Uber 30 #Arbeit“, „Kaffee 5“, „Dominos 25“.',
+      placeholder_income: 'Versuche „Gehalt 3000 #Arbeit“, „Bonus 500“, „Rückerstattung 50“.',
     },
     editor: {
       details: {

@@ -1018,8 +1018,8 @@ const ja = {
     quick_add: {
       expand: '詳細エディターを開く',
       time_sentence: '{{amount}} ≈ {{hours}} の労働',
-      placeholder_expense: '例：「Uber 30」「コーヒー 5」「ピザ 25」',
-      placeholder_income: '例：「給与 3000」「ボーナス 500」「返金 50」',
+      placeholder_expense: '例：「Uber 30 #仕事」「コーヒー 5」「ピザ 25」',
+      placeholder_income: '例：「給与 3000 #仕事」「ボーナス 500」「返金 50」',
     },
     editor: {
       details: {

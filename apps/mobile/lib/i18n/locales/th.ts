@@ -1015,8 +1015,8 @@ const th = {
     quick_add: {
       expand: 'เปิดตัวแก้ไขแบบละเอียด',
       time_sentence: '{{amount}} ≈ ทำงาน {{hours}}',
-      placeholder_expense: 'ลอง "Grab 150", "กาแฟ 60", "ข้าวกลางวัน 80"',
-      placeholder_income: 'ลอง "เงินเดือน 30000", "โบนัส 5000", "คืนเงิน 500"',
+      placeholder_expense: 'ลอง "Grab 150 #งาน", "กาแฟ 60", "ข้าวกลางวัน 80"',
+      placeholder_income: 'ลอง "เงินเดือน 30000 #งาน", "โบนัส 5000", "คืนเงิน 500"',
     },
     editor: {
       details: {

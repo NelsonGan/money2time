@@ -1000,8 +1000,8 @@ const en = {
     quick_add: {
       expand: 'Open detailed editor',
       time_sentence: '{{amount}} ≈ {{hours}} of work',
-      placeholder_expense: 'Try "Uber 30", "Coffee 5", "Dominos 25".',
-      placeholder_income: 'Try "Salary 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Try "Uber 30 #work", "Coffee 5", "Dominos 25".',
+      placeholder_income: 'Try "Salary 3000 #work", "Bonus 500", "Refund 50".',
     },
     editor: {
       details: {

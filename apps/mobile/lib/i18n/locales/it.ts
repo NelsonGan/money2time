@@ -1024,8 +1024,8 @@ const it = {
     quick_add: {
       expand: 'Apri editor dettagliato',
       time_sentence: '{{amount}} ≈ {{hours}} di lavoro',
-      placeholder_expense: 'Prova "Uber 30", "Caffè 5", "Pizza 25".',
-      placeholder_income: 'Prova "Stipendio 3000", "Bonus 500", "Rimborso 50".',
+      placeholder_expense: 'Prova "Uber 30 #lavoro", "Caffè 5", "Pizza 25".',
+      placeholder_income: 'Prova "Stipendio 3000 #lavoro", "Bonus 500", "Rimborso 50".',
     },
     editor: {
       details: {

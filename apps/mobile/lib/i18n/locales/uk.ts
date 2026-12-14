@@ -1022,8 +1022,8 @@ const uk = {
     quick_add: {
       expand: 'Відкрити детальний редактор',
       time_sentence: '{{amount}} ≈ {{hours}} роботи',
-      placeholder_expense: 'Наприклад: «Uber 300», «Кава 50», «Піца 250».',
-      placeholder_income: 'Наприклад: «Зарплата 30000», «Бонус 5000», «Повернення 500».',
+      placeholder_expense: 'Наприклад: «Uber 300 #робота», «Кава 50», «Піца 250».',
+      placeholder_income: 'Наприклад: «Зарплата 30000 #робота», «Бонус 5000», «Повернення 500».',
     },
     editor: {
       details: {

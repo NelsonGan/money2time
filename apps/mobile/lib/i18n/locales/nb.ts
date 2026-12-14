@@ -1021,8 +1021,8 @@ const nb = {
     quick_add: {
       expand: 'Åpne detaljert redigering',
       time_sentence: '{{amount}} ≈ {{hours}} arbeid',
-      placeholder_expense: 'Prøv "Uber 30", "Kaffe 5", "Pizza 25".',
-      placeholder_income: 'Prøv "Lønn 3000", "Bonus 500", "Refusjon 50".',
+      placeholder_expense: 'Prøv "Uber 30 #jobb", "Kaffe 5", "Pizza 25".',
+      placeholder_income: 'Prøv "Lønn 3000 #jobb", "Bonus 500", "Refusjon 50".',
     },
     editor: {
       details: {

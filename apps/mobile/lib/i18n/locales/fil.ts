@@ -1023,8 +1023,8 @@ const fil = {
     quick_add: {
       expand: 'Buksan ang detalyadong editor',
       time_sentence: '{{amount}} ≈ {{hours}} ng trabaho',
-      placeholder_expense: 'Subukan ang "Grab 30", "Kape 5", "Jollibee 25".',
-      placeholder_income: 'Subukan ang "Sahod 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Subukan ang "Grab 30 #trabaho", "Kape 5", "Jollibee 25".',
+      placeholder_income: 'Subukan ang "Sahod 3000 #trabaho", "Bonus 500", "Refund 50".',
     },
     editor: {
       details: {

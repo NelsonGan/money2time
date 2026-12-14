@@ -1019,8 +1019,8 @@ const hi = {
     quick_add: {
       expand: 'विस्तृत संपादक खोलें',
       time_sentence: '{{amount}} ≈ {{hours}} काम का समय',
-      placeholder_expense: 'जैसे "Uber 300", "Coffee 50", "Pizza 250"।',
-      placeholder_income: 'जैसे "Salary 30000", "Bonus 5000", "Refund 500"।',
+      placeholder_expense: 'जैसे "Uber 300 #काम", "Coffee 50", "Pizza 250"।',
+      placeholder_income: 'जैसे "Salary 30000 #काम", "Bonus 5000", "Refund 500"।',
     },
     editor: {
       details: {

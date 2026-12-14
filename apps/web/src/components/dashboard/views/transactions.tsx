@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
+import { splitHashtags } from "../../../../../mobile/utils/hashtags";
 import type { Tx } from "@/lib/backup/model";
 import { albumCategory } from "@/lib/album/categories";
 import { foldPaybackDay, withPaybackRows } from "@/lib/backup/paybacks";
@@ -54,7 +55,7 @@ export function TransactionsView() {
       if (sentiment && tx.sentiment !== sentiment) return false;
       if (needle) {
         const cat = tx.categoryId ? model.categories.get(tx.categoryId)?.name : "";
-        const hay = `${tx.note} ${cat ?? ""} ${tx.originalAmount}`.toLocaleLowerCase();
+        const hay = `${tx.note} ${tx.details} ${cat ?? ""} ${tx.originalAmount}`.toLocaleLowerCase();
         if (!hay.includes(needle)) return false;
       }
       return true;
@@ -306,6 +307,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
     // Made by a recurring rule: the app's soft lavender, unless the row is ticked or a payback.
     const recurringTint = model.highlightRecurring && tx.recurring;
     const albumCategoryLabel = othersBill && tx.albumCategory ? sliceName({ name: "", albumCategory: tx.albumCategory, albumCategoryName: tx.albumCategoryName }) : null;
+    const tags = splitHashtags(tx.details).tags.join(" ");
     const title =
       options?.titleOverride ||
       tx.note ||
@@ -354,6 +356,7 @@ export function TxList({ txs, pageSize = 30, selection, onPage }: { txs: Tx[]; p
             {/* A shared album's bill: someone else can add, change or remove it (the app's people mark). */}
             {tx.albumGroupId ? <Pill>{te("split.sharedAlbum")}</Pill> : null}
             {category ? <span className="truncate">{parent ? `${parent.name} · ${category.name}` : category.name}</span> : null}
+            {tags ? <span className="truncate text-primary-dark">{tags}</span> : null}
             {othersBill ? <span className="truncate">{tb("paidTotal", { name: othersBill.paidBy || te("split.someone"), amount: f.foreign(othersBill.total, othersBill.currency) })}</span> : null}
             {/* No account yet (a shared album's bill someone else said the user paid): the app's dashed box and "No account". */}
             {!account && !isTransfer && !paybackRow && !othersBill ? (

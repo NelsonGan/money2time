@@ -51,6 +51,7 @@ import {
   formatRelativeDate,
   formatTransactionTime,
 } from '~/utils/formatters';
+import { splitHashtags } from '~/utils/hashtags';
 
 type TransactionDisplaySettings = Pick<
   UserSettings,
@@ -448,7 +449,7 @@ const TransactionItemBody = memo(
             ? categoryInline
             : null;
     // Where it happened is not on the row: the entry and the map say it.
-    const subtitlePrimary = person
+    const subtitle = person
       ? joinSubtitleParts(subtitleBase, shortName(person.name))
       : billSide
         ? // The icon already says the category; the payer follows (`BillPayerAvatar`).
@@ -456,6 +457,8 @@ const TransactionItemBody = memo(
           ? dateLabel
           : null
         : subtitleBase;
+    const tags = splitHashtags(transaction.details).tags.join(' ');
+    const subtitlePrimary = joinSubtitleParts(subtitle, tags);
     const rate =
       !isTransfer && !isBalanceAdjustment ? getTrueHourlyRateForDate(transaction.date) : 0;
     const hasCategoryRef = Boolean(transaction.categoryIcon || transaction.categoryName);
@@ -1348,6 +1351,7 @@ export const TransactionItem = memo(
     prev.transaction.reportingAmount === next.transaction.reportingAmount &&
     prev.transaction.fxRate === next.transaction.fxRate &&
     prev.transaction.note === next.transaction.note &&
+    prev.transaction.details === next.transaction.details &&
     // A plan's payment count arrives by join, like the relation names below.
     prev.transaction.instalmentNumber === next.transaction.instalmentNumber &&
     prev.transaction.instalmentCount === next.transaction.instalmentCount &&

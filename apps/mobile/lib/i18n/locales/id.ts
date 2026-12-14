@@ -1021,8 +1021,8 @@ const id = {
     quick_add: {
       expand: 'Buka editor lengkap',
       time_sentence: '{{amount}} ≈ {{hours}} kerja',
-      placeholder_expense: 'Coba "Grab 30", "Kopi 15", "Makan siang 25".',
-      placeholder_income: 'Coba "Gaji 3000", "Bonus 500", "Refund 50".',
+      placeholder_expense: 'Coba "Grab 30 #kerja", "Kopi 15", "Makan siang 25".',
+      placeholder_income: 'Coba "Gaji 3000 #kerja", "Bonus 500", "Refund 50".',
     },
     editor: {
       details: {

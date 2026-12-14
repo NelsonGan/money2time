@@ -988,8 +988,8 @@ const zh = {
     quick_add: {
       expand: '打开详细编辑器',
       time_sentence: '{{amount}} ≈ {{hours}} 工时',
-      placeholder_expense: '试试“星巴克 30”“咖啡 18”“麦当劳 25”。',
-      placeholder_income: '试试“工资 5000”“奖金 1000”“退款 30”。',
+      placeholder_expense: '试试“星巴克 30 #工作”“咖啡 18”“麦当劳 25”。',
+      placeholder_income: '试试“工资 5000 #工作”“奖金 1000”“退款 30”。',
     },
     editor: {
       details: {
