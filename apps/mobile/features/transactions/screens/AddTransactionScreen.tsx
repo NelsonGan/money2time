@@ -240,7 +240,7 @@ export function AddTransactionScreen({
       defaultSplitAlbumName={splitWith.length > 0 ? targetAlbum?.name : undefined}
       // Split with the album's people: Add shows the split before it saves.
       confirmSplitBeforeAdd={splitWith.length > 0}
-      groupBill={groupBill}
+      albumGroupId={albumGroupId}
       // A plan started from the plans page is the user's own: their categories.
       albumCategories={groupBill && !startInstalmentPlan ? groupCategories : null}
       groupMembers={groupBill ? groupMembers : undefined}

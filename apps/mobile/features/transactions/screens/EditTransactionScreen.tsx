@@ -674,7 +674,7 @@ function TransactionEditor({
         }
         hideSplitMode={isInstalmentPayment || isGroupPayment}
         initialSplits={initialSplits}
-        groupBill={albumGroupId !== null}
+        albumGroupId={albumGroupId}
         albumCategories={albumCategories}
         initialTransferFee={initialTransferFee}
         openSplitBillOnMount={openSplitBillOnMount}
@@ -689,6 +689,7 @@ function TransactionEditor({
             : undefined
         }
         initialValues={{
+          albumGroupId: transaction.albumGroupId,
           type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
           // A bill a friend paid is edited whole; the expense is the user's share.
           amount: String(

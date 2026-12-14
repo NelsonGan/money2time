@@ -96,6 +96,7 @@ import {
   albumCategoryPickerList,
   personalCategoryFor,
 } from '~/features/albums/lib/albumCategories';
+import { albumRatesInto } from '~/features/albums/lib/albumRates';
 import {
   describeInstalmentChoice,
   type InstalmentChoice,
@@ -421,6 +422,7 @@ function selfSplitRow(
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
 interface TransactionEditorInitialValues {
+  albumGroupId?: string | null;
   type: TransactionType;
   amount: string;
   date: string;
@@ -512,7 +514,7 @@ interface TransactionEditorScreenProps {
    * clears for the next) only once it went. False keeps every edit in it
    * (the user was told why).
    */
-  groupBill?: boolean;
+  albumGroupId?: string | null;
   /**
    * A shared album's bill: its expense categories are the album's own, the
    * same for everyone.
@@ -797,7 +799,7 @@ export function TransactionEditorScreen({
   initialSplits,
   defaultSplitWith,
   defaultSplitAlbumName,
-  groupBill = false,
+  albumGroupId = null,
   albumCategories = null,
   titleOverride,
   subtitleOverride,
@@ -816,9 +818,11 @@ export function TransactionEditorScreen({
   groupMembers,
   initialTransferFee = null,
 }: TransactionEditorScreenProps) {
+  const groupBill = albumGroupId !== null;
   const {
     accounts,
     accountGroups,
+    albums,
     categories,
     settings,
     currentMonthWage,
@@ -2038,7 +2042,10 @@ export function TransactionEditorScreen({
     groupBill &&
     type === 'expense' &&
     !hideSplitMode &&
-    (hasFriendSplits || albumCategories !== null) &&
+    (hasFriendSplits ||
+      (mode === 'create'
+        ? albumCategories !== null
+        : initialValues?.albumGroupId === albumGroupId)) &&
     !instalmentActive;
   // Group bills use a calendar day shared across time zones.
   const timeOffered =
@@ -2501,18 +2508,38 @@ export function TransactionEditorScreen({
 
   // The main-currency snapshot for this entry. A transaction-specific override
   // wins over the cached rate without mutating the user's global FX settings.
+  const albumFxRates = isAlbumBill
+    ? albums.find((album) => album.id === albumGroupId)?.fxRates
+    : null;
+  const fixedAlbumRate = albumRatesInto(albumFxRates, settings.currencyCode)[
+    effectiveEntryCurrency
+  ];
+  // A group projection keeps its saved rate while currency and account match.
+  // An explicit album rate takes precedence on both new and existing bills.
+  const savedBillRate =
+    mode === 'edit' &&
+    initialValues?.currency === effectiveEntryCurrency &&
+    initialValues.accountId === accountId
+      ? initialCustomFxRate
+      : null;
+  const reportingRate = isAlbumBill
+    ? fixedAlbumRate
+      ? 1 / fixedAlbumRate
+      : savedBillRate
+    : customFxRate;
   const reportingConversion = useMemo(() => {
     const num = Number(amount);
     if (!num || !Number.isFinite(num)) return null;
     const automatic = convert(num, effectiveEntryCurrency, settings.currencyCode, rateTable);
-    if (customFxRate === null) return automatic;
+    if (reportingRate === null) return automatic;
     return {
-      value: reportingAmountFromRate(num, customFxRate) ?? automatic.value,
-      rateUsed: customFxRate,
+      value: reportingAmountFromRate(num, reportingRate) ?? automatic.value,
+      rateUsed: reportingRate,
     };
-  }, [amount, customFxRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
+  }, [amount, reportingRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
 
   const showReportingFxEditor =
+    !isAlbumBill &&
     !recurringOptions &&
     !isBalanceAdjustmentType &&
     !isTransferType &&
@@ -2986,27 +3013,27 @@ export function TransactionEditorScreen({
         }
       }
 
-      if (preparedSubmitPayload) {
-        onSubmitReady?.(preparedSubmitPayload);
-      }
-
-      void triggerHaptic('success');
-      // Sent once, and only where the save has gone through: an awaited save
-      // that fails, or a split confirmation the user backs out of, sends none.
-      let locationEvent = locationEventRef.current;
-      locationEventRef.current = null;
-      const reportLocationSet = () => {
-        if (!locationEvent) return;
-        void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, { source: locationEvent });
-        locationEvent = null;
+      const finishSave = () => {
+        if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
+          deleteReceiptImage(persistedReceiptRef.current);
+        }
+        if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
+        void triggerHaptic('success');
+        if (locationEventRef.current) {
+          void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, {
+            source: locationEventRef.current,
+          });
+          locationEventRef.current = null;
+        }
+        if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
+          void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
+        }
       };
       perfInteraction(
         mode === 'edit' ? 'editor_update' : bulk ? 'editor_bulk_save' : 'editor_save',
       );
-      if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
-        void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
-      }
-      // Mark the current receipt as committed so the unmount cleanup keeps it.
+      // Committed before any wait, so the unmount cleanup keeps the receipt of
+      // a save still landing; a refused one takes it back.
       receiptCommittedRef.current = true;
 
       if (onSubmitConfirmed && submitPayload) {
@@ -3014,7 +3041,7 @@ export function TransactionEditorScreen({
         setConfirmedSaving(true);
         try {
           await onSubmitConfirmed(submitPayload);
-          reportLocationSet();
+          finishSave();
           settlePagerNow();
           // Closed once the remove guard is down (`closeAfterSave`).
           if (editorMountedRef.current) requestCloseAfterSave();
@@ -3047,12 +3074,11 @@ export function TransactionEditorScreen({
             if (editorMountedRef.current) setConfirmedSaving(false);
           }
           if (saved === false) {
-            // Not saved: the receipt still belongs to this unsaved entry.
             receiptCommittedRef.current = false;
             return;
           }
-          reportLocationSet();
           if (!bulk) {
+            finishSave();
             settlePagerNow();
             if (editorMountedRef.current) requestCloseAfterSave();
             return;
@@ -3070,9 +3096,7 @@ export function TransactionEditorScreen({
       } else {
         deferredSubmit = recurringSubmit;
       }
-      // The rest are optimistic saves that land with no wait (a group bill
-      // reported above already).
-      reportLocationSet();
+      finishSave();
 
       // Bulk create mode: keep the editor open and make the reset feel instant.
       // Reset the per-transaction fields (amount / note / receipt / splits) on
@@ -3142,12 +3166,6 @@ export function TransactionEditorScreen({
       // MONEY2TIME-1Y on Android).
       settlePagerNow();
       onClose();
-
-      // The submission is committed — delete the previously-persisted receipt
-      // file if the user replaced or removed it this session (edit mode).
-      if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
-        deleteReceiptImage(persistedReceiptRef.current);
-      }
 
       if (deferredSubmit) {
         // Prefer landing the create behind the dismiss animation, but cap the
@@ -5554,16 +5572,23 @@ export function TransactionEditorScreen({
                     ) : null}
                     {reportingEquivLabel ? (
                       <Pressable
+                        disabled={!showReportingFxEditor}
                         onPress={openReportingFxEditor}
                         hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('transactions.editor.fx_edit')}
+                        accessibilityRole={showReportingFxEditor ? 'button' : 'text'}
+                        accessibilityLabel={
+                          showReportingFxEditor
+                            ? I18n.t('transactions.editor.fx_edit')
+                            : reportingEquivLabel
+                        }
                         className="flex-row items-center gap-1 active:opacity-70"
                       >
                         <Text variant="caption" tone="muted" numberOfLines={1}>
                           {reportingEquivLabel}
                         </Text>
-                        <Pencil size={11} color={themeColors.primary} />
+                        {showReportingFxEditor ? (
+                          <Pencil size={11} color={themeColors.primary} />
+                        ) : null}
                       </Pressable>
                     ) : null}
                   </View>
