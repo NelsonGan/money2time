@@ -2684,12 +2684,7 @@
       "saveFailed": "Impossible d'enregistrer la modification de ce groupe. Réessayez."
     },
     "insights": {
-      "total": "Total dépensé",
-      "perDay": "Par jour",
-      "overDays": "{count, plural, one {sur # jour} other {sur # jours}}",
-      "perPerson": "Par personne",
-      "people": "{count, plural, other {# personnes}}",
-      "byMember": "Dépenses par membre",
+      "byMember": "Dépenses quotidiennes par membre",
       "paidVsShare": "Payé vs part",
       "paidAmount": "Payé {value}",
       "shareAmount": "Part {value}",

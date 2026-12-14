@@ -2684,12 +2684,7 @@
       "saveFailed": "Không thể lưu thay đổi cho nhóm này. Hãy thử lại."
     },
     "insights": {
-      "total": "Tổng chi",
-      "perDay": "Mỗi ngày",
-      "overDays": "{count, plural, other {trong # ngày}}",
-      "perPerson": "Mỗi người",
-      "people": "{count, plural, other {# người}}",
-      "byMember": "Chi tiêu theo thành viên",
+      "byMember": "Chi tiêu hằng ngày theo thành viên",
       "paidVsShare": "Đã trả so với phần chia",
       "paidAmount": "Đã trả {value}",
       "shareAmount": "Phần {value}",

@@ -1,8 +1,8 @@
 import {
   biggestEntries,
   dailySpending,
-  daySpan,
   MAX_CHART_DAYS,
+  memberDailySpending,
   memberSpending,
   paidVersusShare,
 } from '~/features/albums/lib/albumInsights';
@@ -37,15 +37,13 @@ const valueOf = (t: TransactionWithRelations, member: BreakdownMember | null) =>
   member ? (shares[t.id][keyOf(member)] ?? null) : t.amount;
 
 describe('memberSpending', () => {
-  it('adds each person’s shares, biggest first, with their part of the total', () => {
+  it('adds each person’s shares, biggest first', () => {
     const rows = memberSpending(entries, options, valueOf);
     expect(rows.map((row) => [row.key, row.value])).toEqual([
       ['self', 170],
       ['m-aisha', 170],
       ['m-ben', 130],
     ]);
-    expect(rows.reduce((sum, row) => sum + row.share, 0)).toBeCloseTo(1);
-    expect(rows[2].share).toBeCloseTo(130 / 470);
   });
 
   it('leaves out someone with no share of anything', () => {
@@ -120,11 +118,26 @@ describe('dailySpending', () => {
   });
 });
 
-describe('daySpan', () => {
-  it('counts both ends', () => {
-    expect(daySpan(entries)).toBe(3);
-    expect(daySpan([entries[0]])).toBe(1);
-    expect(daySpan([])).toBe(0);
+describe('memberDailySpending', () => {
+  it('gives each person a line over the same days, zero where they spent nothing', () => {
+    const rows = memberSpending(entries, options, valueOf);
+    const { days, series } = memberDailySpending(entries, rows, valueOf);
+    expect(days).toEqual(['2026-11-03', '2026-11-04', '2026-11-05']);
+    expect(series.map((row) => [row.key, row.values])).toEqual([
+      ['self', [100, 0, 70]],
+      ['m-aisha', [100, 0, 70]],
+      ['m-ben', [100, 0, 30]],
+    ]);
+  });
+
+  it('keeps the latest days of a long album for everyone', () => {
+    const long = [entry('a', '2026-01-01', 10), entry('b', '2026-03-01', 20)];
+    const values = (t: TransactionWithRelations, member: BreakdownMember | null) =>
+      member ? t.amount / 2 : t.amount;
+    const { days, series } = memberDailySpending(long, options.slice(0, 2), values);
+    expect(days).toHaveLength(MAX_CHART_DAYS);
+    expect(days[days.length - 1]).toBe('2026-03-01');
+    expect(series[0].values[series[0].values.length - 1]).toBe(10);
   });
 });
 

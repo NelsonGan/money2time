@@ -2684,12 +2684,7 @@
       "saveFailed": "このグループへの変更を保存できませんでした。もう一度お試しください。"
     },
     "insights": {
-      "total": "合計支出",
-      "perDay": "1日あたり",
-      "overDays": "{count, plural, other {#日間}}",
-      "perPerson": "1人あたり",
-      "people": "{count, plural, other {#人}}",
-      "byMember": "メンバー別の支出",
+      "byMember": "メンバー別の日別支出",
       "paidVsShare": "支払額と負担額",
       "paidAmount": "支払い {value}",
       "shareAmount": "負担 {value}",

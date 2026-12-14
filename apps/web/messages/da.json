@@ -2684,12 +2684,7 @@
       "saveFailed": "Ændringen i gruppen kunne ikke gemmes. Prøv igen."
     },
     "insights": {
-      "total": "Brugt i alt",
-      "perDay": "Pr. dag",
-      "overDays": "{count, plural, one {over # dag} other {over # dage}}",
-      "perPerson": "Pr. person",
-      "people": "{count, plural, other {# personer}}",
-      "byMember": "Forbrug pr. medlem",
+      "byMember": "Dagligt forbrug pr. medlem",
       "paidVsShare": "Betalt mod andel",
       "paidAmount": "Betalt {value}",
       "shareAmount": "Andel {value}",

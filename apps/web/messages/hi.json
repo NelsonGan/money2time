@@ -2684,12 +2684,7 @@
       "saveFailed": "इस समूह में बदलाव सेव नहीं हो सका। फिर से कोशिश करें।"
     },
     "insights": {
-      "total": "कुल खर्च",
-      "perDay": "प्रति दिन",
-      "overDays": "{count, plural, one {# दिन में} other {# दिनों में}}",
-      "perPerson": "प्रति व्यक्ति",
-      "people": "{count, plural, other {# लोग}}",
-      "byMember": "सदस्य के हिसाब से खर्च",
+      "byMember": "सदस्य के हिसाब से रोज़ का खर्च",
       "paidVsShare": "चुकाया बनाम हिस्सा",
       "paidAmount": "चुकाया {value}",
       "shareAmount": "हिस्सा {value}",

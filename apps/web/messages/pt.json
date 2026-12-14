@@ -2684,12 +2684,7 @@
       "saveFailed": "Não foi possível salvar a alteração neste grupo. Tente de novo."
     },
     "insights": {
-      "total": "Total gasto",
-      "perDay": "Por dia",
-      "overDays": "{count, plural, one {em # dia} other {em # dias}}",
-      "perPerson": "Por pessoa",
-      "people": "{count, plural, other {# pessoas}}",
-      "byMember": "Gastos por membro",
+      "byMember": "Gastos diários por membro",
       "paidVsShare": "Pago vs. parte",
       "paidAmount": "Pagou {value}",
       "shareAmount": "Parte {value}",

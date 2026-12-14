@@ -2684,12 +2684,7 @@
       "saveFailed": "De wijziging in deze groep kon niet worden opgeslagen. Probeer het opnieuw."
     },
     "insights": {
-      "total": "Totaal uitgegeven",
-      "perDay": "Per dag",
-      "overDays": "{count, plural, one {over # dag} other {over # dagen}}",
-      "perPerson": "Per persoon",
-      "people": "{count, plural, other {# personen}}",
-      "byMember": "Uitgaven per lid",
+      "byMember": "Dagelijkse uitgaven per lid",
       "paidVsShare": "Betaald vs. aandeel",
       "paidAmount": "Betaald {value}",
       "shareAmount": "Aandeel {value}",

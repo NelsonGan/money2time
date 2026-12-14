@@ -2684,12 +2684,7 @@
       "saveFailed": "Bu gruptaki değişiklik kaydedilemedi. Tekrar deneyin."
     },
     "insights": {
-      "total": "Toplam harcama",
-      "perDay": "Günlük",
-      "overDays": "{count, plural, other {# günde}}",
-      "perPerson": "Kişi başı",
-      "people": "{count, plural, other {# kişi}}",
-      "byMember": "Üyelere göre harcama",
+      "byMember": "Üyelere göre günlük harcama",
       "paidVsShare": "Ödenen ve pay",
       "paidAmount": "Ödedi {value}",
       "shareAmount": "Pay {value}",

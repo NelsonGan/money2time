@@ -2684,12 +2684,7 @@
       "saveFailed": "Couldn't save the change to this group. Try again."
     },
     "insights": {
-      "total": "Total spent",
-      "perDay": "Per day",
-      "overDays": "{count, plural, one {over # day} other {over # days}}",
-      "perPerson": "Per person",
-      "people": "{count, plural, other {# people}}",
-      "byMember": "Spending by member",
+      "byMember": "Daily spending by member",
       "paidVsShare": "Paid vs share",
       "paidAmount": "Paid {value}",
       "shareAmount": "Share {value}",

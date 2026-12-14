@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Bill } from "./group.ts";
-import { MAX_CHART_DAYS, biggestBills, currencyInsights, dailySpending } from "./insights.ts";
+import { MAX_CHART_DAYS, biggestBills, currencyInsights, dailySpending, memberDailySpending } from "./insights.ts";
 
 const bill = (id: string, date: string, paidBy: string, shares: Record<string, number>, extra: Partial<Bill> = {}): Bill =>
   ({
@@ -32,8 +32,6 @@ const bills = [
 
 test("the group's figures in one currency", () => {
   const insights = currencyInsights(bills, "USD");
-  assert.equal(insights.total, 47000);
-  assert.equal(insights.days, 3);
   assert.deepEqual(
     insights.members.map((row) => [row.memberId, row.cents]),
     [
@@ -80,5 +78,18 @@ test("the biggest bills by their value to the person shown", () => {
   assert.deepEqual(
     biggestBills(bills, "USD", "", 1).map((row) => row.bill.id),
     ["hotel"],
+  );
+});
+
+test("each person's spending by day, on the same days for everyone", () => {
+  const { days, series } = memberDailySpending(bills, "USD", ["me", "aisha", "ben"]);
+  assert.deepEqual(days, ["2026-11-03", "2026-11-04", "2026-11-05"]);
+  assert.deepEqual(
+    series.map((row) => [row.memberId, row.cents]),
+    [
+      ["me", [10000, 0, 7000]],
+      ["aisha", [10000, 0, 7000]],
+      ["ben", [10000, 0, 3000]],
+    ],
   );
 });

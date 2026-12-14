@@ -2684,12 +2684,7 @@
       "saveFailed": "Det gick inte att spara ändringen i gruppen. Försök igen."
     },
     "insights": {
-      "total": "Totalt spenderat",
-      "perDay": "Per dag",
-      "overDays": "{count, plural, one {under # dag} other {under # dagar}}",
-      "perPerson": "Per person",
-      "people": "{count, plural, other {# personer}}",
-      "byMember": "Utgifter per medlem",
+      "byMember": "Dagliga utgifter per medlem",
       "paidVsShare": "Betalat mot andel",
       "paidAmount": "Betalat {value}",
       "shareAmount": "Andel {value}",

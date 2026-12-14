@@ -2684,12 +2684,7 @@
       "saveFailed": "이 그룹의 변경 사항을 저장하지 못했어요. 다시 시도하세요."
     },
     "insights": {
-      "total": "총 지출",
-      "perDay": "하루 평균",
-      "overDays": "{count, plural, other {#일 동안}}",
-      "perPerson": "1인당",
-      "people": "{count, plural, other {#명}}",
-      "byMember": "멤버별 지출",
+      "byMember": "멤버별 일별 지출",
       "paidVsShare": "낸 금액 vs 부담액",
       "paidAmount": "낸 금액 {value}",
       "shareAmount": "부담액 {value}",

@@ -2684,12 +2684,7 @@
       "saveFailed": "Hindi na-save ang pagbabago sa grupong ito. Subukan ulit."
     },
     "insights": {
-      "total": "Kabuuang gastos",
-      "perDay": "Bawat araw",
-      "overDays": "{count, plural, other {sa loob ng # araw}}",
-      "perPerson": "Bawat tao",
-      "people": "{count, plural, other {# tao}}",
-      "byMember": "Gastos ng bawat miyembro",
+      "byMember": "Araw-araw na gastos ng bawat miyembro",
       "paidVsShare": "Binayaran vs. hati",
       "paidAmount": "Nagbayad ng {value}",
       "shareAmount": "Hati {value}",

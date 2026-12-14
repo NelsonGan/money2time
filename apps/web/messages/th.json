@@ -2684,12 +2684,7 @@
       "saveFailed": "บันทึกการเปลี่ยนแปลงในกลุ่มนี้ไม่สำเร็จ ลองอีกครั้ง"
     },
     "insights": {
-      "total": "ใช้ไปทั้งหมด",
-      "perDay": "ต่อวัน",
-      "overDays": "{count, plural, other {ใน # วัน}}",
-      "perPerson": "ต่อคน",
-      "people": "{count, plural, other {# คน}}",
-      "byMember": "ค่าใช้จ่ายของแต่ละคน",
+      "byMember": "ค่าใช้จ่ายรายวันของแต่ละคน",
       "paidVsShare": "จ่ายไปเทียบกับส่วนที่ต้องจ่าย",
       "paidAmount": "จ่าย {value}",
       "shareAmount": "ส่วน {value}",

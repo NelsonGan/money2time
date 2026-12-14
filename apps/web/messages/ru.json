@@ -2684,12 +2684,7 @@
       "saveFailed": "Не удалось сохранить изменение в группе. Попробуйте ещё раз."
     },
     "insights": {
-      "total": "Всего потрачено",
-      "perDay": "В день",
-      "overDays": "{count, plural, other {за # дн.}}",
-      "perPerson": "На человека",
-      "people": "{count, plural, other {Человек: #}}",
-      "byMember": "Расходы по участникам",
+      "byMember": "Расходы участников по дням",
       "paidVsShare": "Оплачено и доля",
       "paidAmount": "Оплачено {value}",
       "shareAmount": "Доля {value}",

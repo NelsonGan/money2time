@@ -4,22 +4,26 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { Donut } from "@/components/dashboard/charts/donut";
+import { LineChart } from "@/components/dashboard/charts/line-chart";
+import { EXPENSE_COLOR } from "@/components/dashboard/charts/scale";
 import { breakdownKey } from "@/lib/backup/member-share";
 import { albumCategoryIconOf, albumCategoryIn } from "@/lib/album/categories";
 import type { Group } from "@/lib/album/group";
-import { billCents, biggestBills, currencyInsights, dailySpending, type CurrencyInsights, type DaySpend } from "@/lib/album/insights";
+import { billCents, biggestBills, currencyInsights, dailySpending, memberDailySpending, type CurrencyInsights, type DaySpend } from "@/lib/album/insights";
 
 import { Avatar, CategoryIcon, Mascot, currencyOrder, personColor, useCategoryLabel, useMoney } from "./ui";
 
 const SLICE_COLORS = ["#B1525F", "#F37D57", "#F6B750", "#1E9468", "#4E7BD1", "#8E6FD8", "#2E9AA8", "#C8579A", "#94A39F"];
 const EVERYONE = "";
+/** The user's own line: the app's rose, as "Me" is drawn everywhere. */
+const SELF_COLOR = EXPENSE_COLOR;
 const CARD = "rounded-[24px] border border-border bg-card px-5 py-5 shadow-[var(--shadow-soft)]";
 
 /**
- * What the album's money did, as the app's Insights tab: the group's totals,
- * each person's spending and what each paid against their share; then, for
- * Everyone (each bill's whole amount) or one person (each bill by their share
- * of it), where it went by category, by day and the biggest bills. Each
+ * What the album's money did, as the app's Insights tab: for Everyone (each
+ * bill's whole amount) or one person (each bill by their share of it), where
+ * it went by category, by day and the biggest bills; and for the group, each
+ * person's spending by day and what each paid against their share. Each
  * currency on its own; nothing is converted.
  */
 export function InsightsTab({ group }: { group: Group }) {
@@ -79,13 +83,15 @@ export function InsightsTab({ group }: { group: Group }) {
     );
   }
 
+  const onPick = (memberId: string) => setPerson(memberId === person ? EVERYONE : memberId);
+  const format = (currency: string) => (value: number) => money(value / 100, currency);
+
+  // The line choosing whose spending shows, then per currency: the category
+  // ring, that person's days, everyone's days by person, who paid against
+  // their share, and the biggest bills.
   return (
     <div className="flex flex-col gap-4">
-      {overview.map((insights) => (
-        <Overview key={insights.currency} insights={insights} heading={several ? insights.currency : null} nameOf={nameOf} colorOf={colorOf} onPick={(id) => setPerson(id === person ? EVERYONE : id)} />
-      ))}
-
-      <label className="mt-2 flex items-center gap-2 self-start rounded-full border border-border bg-card py-1.5 pl-4 pr-2 text-[14.5px] shadow-[var(--shadow-soft)]">
+      <label className="flex items-center gap-2 self-start rounded-full border border-border bg-card py-1.5 pl-4 pr-2 text-[14.5px] shadow-[var(--shadow-soft)]">
         <span className="text-foreground-soft">{t("breakdown.showing")}</span>
         <select value={person} onChange={(event) => setPerson(event.target.value)} className="max-w-[180px] cursor-pointer appearance-none bg-transparent pr-1 font-bold text-foreground outline-none">
           <option value={EVERYONE}>{t("breakdown.everyone")}</option>
@@ -105,168 +111,212 @@ export function InsightsTab({ group }: { group: Group }) {
           <Mascot pose="sleeping" size={120} />
           <h2 className="mt-2 text-[19px] font-extrabold">{t("insights.noneForPerson")}</h2>
         </section>
-      ) : (
-        sections.map(({ currency, list, total, days, biggest }) => (
+      ) : null}
+
+      {overview.map((insights) => {
+        const { currency } = insights;
+        const section = sections.find((entry) => entry.currency === currency);
+        return (
           <div key={currency} className="flex flex-col gap-4">
-            {/* With room (a computer's column), the ring beside its list. */}
-            <section className={`@container ${CARD}`}>
-              <div className="flex flex-col @xl:flex-row @xl:items-center @xl:gap-8">
-                <div className="flex shrink-0 justify-center">
-                  <Donut
-                    size={210}
-                    thickness={28}
-                    percent={percent}
-                    format={(value) => money(value / 100, currency)}
-                    slices={list.map((entry, index) => ({ key: entry.key, label: entry.name, value: entry.cents, color: SLICE_COLORS[index % SLICE_COLORS.length] }))}
-                    center={
-                      <span className="flex flex-col items-center">
-                        <span className="text-[12.5px] font-semibold text-foreground-soft">{t("breakdown.total")}</span>
-                        <span className="text-[19px] font-extrabold tracking-[-0.02em] tabular">{money(total / 100, currency)}</span>
-                      </span>
-                    }
-                  />
+            {several ? <h2 className="mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-foreground-soft">{currency}</h2> : null}
+            {section ? (
+              /* With room (a computer's column), the ring beside its list. */
+              <section className={`@container ${CARD}`}>
+                <div className="flex flex-col @xl:flex-row @xl:items-center @xl:gap-8">
+                  <div className="flex shrink-0 justify-center">
+                    <Donut
+                      size={210}
+                      thickness={28}
+                      percent={percent}
+                      format={format(currency)}
+                      slices={section.list.map((entry, index) => ({ key: entry.key, label: entry.name, value: entry.cents, color: SLICE_COLORS[index % SLICE_COLORS.length] }))}
+                      center={
+                        <span className="flex flex-col items-center">
+                          <span className="text-[12.5px] font-semibold text-foreground-soft">{t("breakdown.total")}</span>
+                          <span className="text-[19px] font-extrabold tracking-[-0.02em] tabular">{money(section.total / 100, currency)}</span>
+                        </span>
+                      }
+                    />
+                  </div>
+                  <ul className="mt-4 @xl:mt-0 @xl:min-w-0 @xl:flex-1">
+                    {section.list.map((entry, index) => (
+                      <li key={entry.key} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SLICE_COLORS[index % SLICE_COLORS.length] }} />
+                        <CategoryIcon icon={entry.icon} name={entry.name} size={30} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[15px] font-semibold">{entry.name}</span>
+                          <span className="text-[12.5px] text-foreground-muted">{t("breakdown.bills", { count: entry.count })}</span>
+                        </span>
+                        <span className="text-right">
+                          <span className="block text-[15px] font-extrabold tabular">{money(entry.cents / 100, currency)}</span>
+                          <span className="text-[12.5px] font-semibold text-foreground-muted">{percent(section.total ? entry.cents / section.total : 0)}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="mt-4 @xl:mt-0 @xl:min-w-0 @xl:flex-1">
-                  {list.map((entry, index) => (
-                    <li key={entry.key} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SLICE_COLORS[index % SLICE_COLORS.length] }} />
-                      <CategoryIcon icon={entry.icon} name={entry.name} size={30} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold">{entry.name}</span>
-                        <span className="text-[12.5px] text-foreground-muted">{t("breakdown.bills", { count: entry.count })}</span>
-                      </span>
-                      <span className="text-right">
-                        <span className="block text-[15px] font-extrabold tabular">{money(entry.cents / 100, currency)}</span>
-                        <span className="text-[12.5px] font-semibold text-foreground-muted">{percent(total ? entry.cents / total : 0)}</span>
-                      </span>
-                    </li>
-                  ))}
+              </section>
+            ) : null}
+            {section && section.days.length > 1 ? <DaysCard days={section.days} format={format(currency)} /> : null}
+            {insights.members.length > 1 ? (
+              <MemberDaysCard group={group} insights={insights} person={person} nameOf={nameOf} colorOf={colorOf} onPick={onPick} format={format(currency)} />
+            ) : null}
+            {insights.paid.length > 1 ? <PaidShareCard paid={insights.paid} nameOf={nameOf} colorOf={colorOf} format={format(currency)} /> : null}
+            {section && section.biggest.length ? (
+              <section className={CARD}>
+                <h3 className="text-[16px] font-extrabold">{t("insights.biggest")}</h3>
+                <ul className="mt-2">
+                  {section.biggest.map(({ bill, cents: value }) => {
+                    const name = label(bill.category);
+                    return (
+                      <li key={bill.id} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
+                        <CategoryIcon icon={albumCategoryIconOf(albumCategoryIn(group.categories, bill.category))} name={name} size={30} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[15px] font-semibold">{bill.note?.trim() || name}</span>
+                          <span className="text-[12.5px] text-foreground-muted">{bill.paidBy === group.selfId ? t("insights.paidByYou") : t("insights.paidBy", { name: nameOf(bill.paidBy) })}</span>
+                        </span>
+                        <span className="text-[15px] font-extrabold tabular">{money(value / 100, currency)}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </div>
-            </section>
-            {days.length > 1 ? <DaysCard days={days} format={(value) => money(value / 100, currency)} /> : null}
-            <section className={CARD}>
-              <h3 className="text-[16px] font-extrabold">{t("insights.biggest")}</h3>
-              <ul className="mt-2">
-                {biggest.map(({ bill, cents: value }) => {
-                  const name = label(bill.category);
-                  return (
-                    <li key={bill.id} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
-                      <CategoryIcon icon={albumCategoryIconOf(albumCategoryIn(group.categories, bill.category))} name={name} size={30} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold">{bill.note?.trim() || name}</span>
-                        <span className="text-[12.5px] text-foreground-muted">{bill.paidBy === group.selfId ? t("insights.paidByYou") : t("insights.paidBy", { name: nameOf(bill.paidBy) })}</span>
-                      </span>
-                      <span className="text-[15px] font-extrabold tabular">{money(value / 100, currency)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+              </section>
+            ) : null}
           </div>
-        ))
-      )}
+        );
+      })}
     </div>
   );
 }
 
-/** The group's figures in one currency: the totals, each person's spending, and what each paid against their share. */
-function Overview({
+/**
+ * Each person's spending on each day, a line in their own colour; hovering
+ * shows everyone's on that day. The legend holds each person's total, and
+ * picking one shows the tab for them, their line over the faded others.
+ */
+function MemberDaysCard({
+  group,
   insights,
-  heading,
+  person,
   nameOf,
   colorOf,
   onPick,
+  format,
 }: {
+  group: Group;
   insights: CurrencyInsights;
-  heading: string | null;
+  person: string;
   nameOf: (memberId: string) => string;
   colorOf: (memberId: string) => string | null;
   onPick: (memberId: string) => void;
+  format: (value: number) => string;
 }) {
   const t = useTranslations("album");
-  const money = useMoney();
-  const { currency, total, days, members, paid } = insights;
-  const format = (value: number) => money(value / 100, currency);
-  const tiles = [{ label: t("insights.total"), value: format(total), caption: null as string | null }];
-  if (days > 0) tiles.push({ label: t("insights.perDay"), value: format(Math.round(total / days)), caption: t("insights.overDays", { count: days }) });
-  if (members.length > 1) tiles.push({ label: t("insights.perPerson"), value: format(Math.round(total / members.length)), caption: t("insights.people", { count: members.length }) });
-  const max = Math.max(...members.map((row) => row.cents), 1);
+  const locale = useLocale();
+  const { currency, members } = insights;
+  const { days, series } = useMemo(
+    () => memberDailySpending(group.bills, currency, members.map((row) => row.memberId)),
+    [currency, group.bills, members],
+  );
+  if (days.length < 2) return null;
+  const dayLabel = (day: string) => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(`${day}T12:00:00`));
+  const compact = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 });
+  const lineColor = (memberId: string) => colorOf(memberId) ?? SELF_COLOR;
+  return (
+    <section className={CARD}>
+      <h3 className="text-[16px] font-extrabold">{t("insights.byMember")}</h3>
+      <div className="mt-3">
+        <LineChart
+          labels={days.map(dayLabel)}
+          series={series.map((row) => ({
+            key: row.memberId,
+            label: nameOf(row.memberId),
+            color: lineColor(row.memberId),
+            values: row.cents,
+            opacity: person && person !== row.memberId ? 0.35 : 1,
+          }))}
+          height={220}
+          format={format}
+          formatAxis={(value) => compact.format(value / 100)}
+        />
+      </div>
+      <ul className="mt-3 grid grid-cols-2 gap-2">
+        {members.map((row) => {
+          const color = lineColor(row.memberId);
+          const picked = person === row.memberId;
+          const faded = !!person && !picked;
+          return (
+            <li key={row.memberId} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => onPick(row.memberId)}
+                aria-pressed={picked}
+                className="flex w-full min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-left text-[13px]"
+                style={{
+                  border: picked ? `1.5px solid ${color}` : "1px solid var(--border)",
+                  background: `color-mix(in srgb, ${color} ${faded ? 4 : 10}%, transparent)`,
+                  opacity: faded ? 0.6 : 1,
+                }}
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
+                <span className="min-w-0 flex-1 truncate font-semibold">{nameOf(row.memberId)}</span>
+                <span className="shrink-0 font-semibold text-foreground-muted tabular">{format(row.cents)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** What each person paid for the group's bills against their share: a bar out from the centre, right for more, left for less. */
+function PaidShareCard({
+  paid,
+  nameOf,
+  colorOf,
+  format,
+}: {
+  paid: CurrencyInsights["paid"];
+  nameOf: (memberId: string) => string;
+  colorOf: (memberId: string) => string | null;
+  format: (value: number) => string;
+}) {
+  const t = useTranslations("album");
   const maxDiff = Math.max(...paid.map((row) => Math.abs(row.diff)), 1);
   return (
-    <div className="flex flex-col gap-4">
-      {heading ? <h2 className="text-[13px] font-bold uppercase tracking-[0.12em] text-foreground-soft">{heading}</h2> : null}
-      <div className="grid grid-cols-3 gap-2.5">
-        {tiles.map((tile, index) => (
-          <div key={tile.label} className="min-w-0 rounded-[18px] border border-border px-3 py-3" style={{ background: index === 0 ? "color-mix(in srgb, var(--primary) 10%, transparent)" : "color-mix(in srgb, var(--primary) 4%, transparent)" }}>
-            <div className="truncate text-[12.5px] font-semibold text-foreground-soft">{tile.label}</div>
-            <div className={`truncate text-[clamp(15px,4.2vw,19px)] font-extrabold tracking-[-0.02em] tabular ${index === 0 ? "text-primary" : ""}`}>{tile.value}</div>
-            {tile.caption ? <div className="truncate text-[12.5px] font-semibold text-foreground-muted">{tile.caption}</div> : null}
-          </div>
-        ))}
-      </div>
-      {members.length > 1 ? (
-        <section className={CARD}>
-          <h3 className="text-[16px] font-extrabold">{t("insights.byMember")}</h3>
-          <ul className="mt-3 flex flex-col gap-3.5">
-            {members.map((row) => {
-              const color = colorOf(row.memberId);
-              return (
-                <li key={row.memberId}>
-                  <button type="button" onClick={() => onPick(row.memberId)} className="flex w-full items-center gap-3 text-left">
-                    <Avatar name={nameOf(row.memberId)} color={color} size={30} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{nameOf(row.memberId)}</span>
-                        <span className="text-[15px] font-extrabold tabular">{format(row.cents)}</span>
-                        <span className="w-12 text-right text-[12.5px] font-semibold text-foreground-muted tabular">{(row.share * 100).toFixed(1)}%</span>
-                      </span>
-                      <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground-muted)_18%,transparent)]">
-                        <span className="block h-2 rounded-full" style={{ width: `${(row.cents / max) * 100}%`, background: color ?? "var(--primary)" }} />
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-      {paid.length > 1 ? (
-        <section className={CARD}>
-          <h3 className="text-[16px] font-extrabold">{t("insights.paidVsShare")}</h3>
-          <ul className="mt-1">
-            {paid.map((row) => {
-              const even = row.diff === 0;
-              const tone = even ? "var(--foreground-muted)" : row.diff > 0 ? "var(--success)" : "var(--error)";
-              const width = even ? 0 : Math.max(4, (Math.abs(row.diff) / maxDiff) * 50);
-              return (
-                <li key={row.memberId} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
-                  <Avatar name={nameOf(row.memberId)} color={colorOf(row.memberId)} size={30} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-bold">{nameOf(row.memberId)}</span>
-                    <span className="block whitespace-nowrap text-[12.5px] text-foreground-muted tabular">{t("insights.paidAmount", { value: format(row.paid) })}</span>
-                    <span className="block whitespace-nowrap text-[12.5px] text-foreground-muted tabular">{t("insights.shareAmount", { value: format(row.share) })}</span>
-                  </span>
-                  <span className="relative h-7 w-14 shrink-0 sm:w-24" aria-hidden="true">
-                    <span className="absolute inset-y-0 left-1/2 w-px bg-[color-mix(in_srgb,var(--foreground-muted)_45%,transparent)]" />
-                    {even ? null : (
-                      <span className="absolute top-2 h-3 rounded-full" style={{ width: `${width}%`, left: row.diff > 0 ? "50%" : `${50 - width}%`, background: tone, opacity: 0.8 }} />
-                    )}
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block text-[15px] font-extrabold tabular" style={{ color: tone }}>
-                      {even ? format(0) : `${row.diff > 0 ? "+" : "−"}${format(Math.abs(row.diff))}`}
-                    </span>
-                    <span className="text-[12.5px] text-foreground-muted">{t(even ? "insights.even" : row.diff > 0 ? "insights.paidMore" : "insights.paidLess")}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-    </div>
+    <section className={CARD}>
+      <h3 className="text-[16px] font-extrabold">{t("insights.paidVsShare")}</h3>
+      <ul className="mt-1">
+        {paid.map((row) => {
+          const even = row.diff === 0;
+          const tone = even ? "var(--foreground-muted)" : row.diff > 0 ? "var(--success)" : "var(--error)";
+          const width = even ? 0 : Math.max(4, (Math.abs(row.diff) / maxDiff) * 50);
+          return (
+            <li key={row.memberId} className="flex items-center gap-3 border-b border-border py-2.5 last:border-b-0">
+              <Avatar name={nameOf(row.memberId)} color={colorOf(row.memberId)} size={30} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold">{nameOf(row.memberId)}</span>
+                <span className="block whitespace-nowrap text-[12.5px] text-foreground-muted tabular">{t("insights.paidAmount", { value: format(row.paid) })}</span>
+                <span className="block whitespace-nowrap text-[12.5px] text-foreground-muted tabular">{t("insights.shareAmount", { value: format(row.share) })}</span>
+              </span>
+              <span className="relative h-7 w-14 shrink-0 sm:w-24" aria-hidden="true">
+                <span className="absolute inset-y-0 left-1/2 w-px bg-[color-mix(in_srgb,var(--foreground-muted)_45%,transparent)]" />
+                {even ? null : (
+                  <span className="absolute top-2 h-3 rounded-full" style={{ width: `${width}%`, left: row.diff > 0 ? "50%" : `${50 - width}%`, background: tone, opacity: 0.8 }} />
+                )}
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-[15px] font-extrabold tabular" style={{ color: tone }}>
+                  {even ? format(0) : `${row.diff > 0 ? "+" : "−"}${format(Math.abs(row.diff))}`}
+                </span>
+                <span className="text-[12.5px] text-foreground-muted">{t(even ? "insights.even" : row.diff > 0 ? "insights.paidMore" : "insights.paidLess")}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

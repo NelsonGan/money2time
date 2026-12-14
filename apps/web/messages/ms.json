@@ -2684,12 +2684,7 @@
       "saveFailed": "Tidak dapat menyimpan perubahan pada kumpulan ini. Cuba lagi."
     },
     "insights": {
-      "total": "Jumlah perbelanjaan",
-      "perDay": "Sehari",
-      "overDays": "{count, plural, other {dalam # hari}}",
-      "perPerson": "Seorang",
-      "people": "{count, plural, other {# orang}}",
-      "byMember": "Perbelanjaan setiap ahli",
+      "byMember": "Perbelanjaan harian setiap ahli",
       "paidVsShare": "Dibayar lwn bahagian",
       "paidAmount": "Bayar {value}",
       "shareAmount": "Bahagian {value}",

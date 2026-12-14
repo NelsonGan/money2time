@@ -22,11 +22,9 @@ export interface MemberSpendRow {
   name: string;
   member: BreakdownMember;
   value: number;
-  /** Of everyone's spending, 0-1. */
-  share: number;
 }
 
-/** Each person's share of the album's spending, biggest first; nobody at zero. */
+/** Each person's spending in the album, biggest first; nobody at zero. */
 export function memberSpending(
   entries: readonly TransactionWithRelations[],
   options: readonly BreakdownMemberOption[],
@@ -37,11 +35,7 @@ export function memberSpending(
     for (const entry of entries) value += valueOf(entry, option.member) ?? 0;
     return { key: option.key, name: option.name, member: option.member, value };
   });
-  const total = rows.reduce((sum, row) => sum + row.value, 0);
-  return rows
-    .filter((row) => row.value > 0)
-    .map((row) => ({ ...row, share: total > 0 ? row.value / total : 0 }))
-    .sort((a, b) => b.value - a.value);
+  return rows.filter((row) => row.value > 0).sort((a, b) => b.value - a.value);
 }
 
 export interface PaidShareRow {
@@ -115,21 +109,6 @@ function dateOfDayKey(day: string): Date {
   return new Date(year, month - 1, date);
 }
 
-/** How many calendar days the entries span, first to last, both counted; 0 with none. */
-export function daySpan(entries: readonly TransactionWithRelations[]): number {
-  let first: string | null = null;
-  let last: string | null = null;
-  for (const entry of entries) {
-    const day = dayKeyFromIsoLocal(entry.date);
-    if (first === null || day < first) first = day;
-    if (last === null || day > last) last = day;
-  }
-  if (first === null || last === null) return 0;
-  return (
-    Math.round((dateOfDayKey(last).getTime() - dateOfDayKey(first).getTime()) / 86_400_000) + 1
-  );
-}
-
 /** The longest run of days the daily chart draws; a longer album shows its last ones. */
 export const MAX_CHART_DAYS = 31;
 
@@ -142,6 +121,14 @@ export function dailySpending(
   entries: readonly TransactionWithRelations[],
   valueOf: (entry: TransactionWithRelations) => number | null,
 ): DaySpend[] {
+  const byDay = spendByDay(entries, valueOf);
+  return chartDays(byDay.keys()).map((day) => ({ day, value: byDay.get(day) ?? 0 }));
+}
+
+function spendByDay(
+  entries: readonly TransactionWithRelations[],
+  valueOf: (entry: TransactionWithRelations) => number | null,
+): Map<string, number> {
   const byDay = new Map<string, number>();
   for (const entry of entries) {
     const value = valueOf(entry);
@@ -149,20 +136,52 @@ export function dailySpending(
     const day = dayKeyFromIsoLocal(entry.date);
     byDay.set(day, (byDay.get(day) ?? 0) + value);
   }
-  if (byDay.size === 0) return [];
-  const days = [...byDay.keys()].sort();
-  const last = dateOfDayKey(days[days.length - 1]);
-  let cursor = dateOfDayKey(days[0]);
+  return byDay;
+}
+
+/** Every day from the first of `days` to the last, at most `MAX_CHART_DAYS`, the latest. */
+function chartDays(days: Iterable<string>): string[] {
+  const sorted = [...days].sort();
+  if (sorted.length === 0) return [];
+  const last = dateOfDayKey(sorted[sorted.length - 1]);
+  let cursor = dateOfDayKey(sorted[0]);
   const earliest = new Date(last);
   earliest.setDate(earliest.getDate() - (MAX_CHART_DAYS - 1));
   if (cursor < earliest) cursor = earliest;
-  const out: DaySpend[] = [];
+  const out: string[] = [];
   while (cursor <= last) {
-    const day = dayKeyOf(cursor);
-    out.push({ day, value: byDay.get(day) ?? 0 });
+    out.push(dayKeyOf(cursor));
     cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
   }
   return out;
+}
+
+export interface MemberDaySeries {
+  key: string;
+  name: string;
+  /** One per day of `days`, zero on the days they spent nothing. */
+  values: number[];
+}
+
+/**
+ * Each person's spending on each day, on the days the whole album spans (as
+ * `dailySpending` reads everyone's), one line per person in `members`' order.
+ */
+export function memberDailySpending(
+  entries: readonly TransactionWithRelations[],
+  members: readonly Pick<MemberSpendRow, 'key' | 'name' | 'member'>[],
+  valueOf: EntryValueOf,
+): { days: string[]; series: MemberDaySeries[] } {
+  const byMember = members.map((row) => spendByDay(entries, (entry) => valueOf(entry, row.member)));
+  const days = chartDays(new Set(byMember.flatMap((byDay) => [...byDay.keys()])));
+  const series = members.map((row, index) => {
+    return {
+      key: row.key,
+      name: row.name,
+      values: days.map((day) => byMember[index].get(day) ?? 0),
+    };
+  });
+  return { days, series };
 }
 
 export interface TopEntry {

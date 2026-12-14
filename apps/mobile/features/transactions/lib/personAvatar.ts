@@ -1,6 +1,6 @@
 /** The coloured initial a person gets across Balances: one colour per name. */
 
-const AVATAR_COLORS = [
+export const AVATAR_COLORS = [
   '#C2604A',
   '#4A78C2',
   '#8A5AC2',

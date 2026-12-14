@@ -1,32 +1,28 @@
-import { memo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { memo, useCallback, useMemo, useState } from 'react';
+import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { REPLAY_PRIVATE } from '~/components/ui/replayPrivacy';
 import { InsightCard } from '~/features/insights/components/InsightCard';
+import {
+  TrendLineChart,
+  type TrendLineChartBucket,
+  type TrendLineChartSeries,
+} from '~/features/insights/components/TrendLineChart';
 import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
-import { avatarColor } from '~/features/transactions/lib/personAvatar';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
 import { triggerHaptic } from '~/services/haptics';
 import { withColorAlpha } from '~/utils/color';
 
-import type { DaySpend, MemberSpendRow, PaidShareRow } from '../lib/albumInsights';
+import type { DaySpend, MemberDaySeries, PaidShareRow } from '../lib/albumInsights';
+import { distinctPersonColors, type InsightPerson } from '../lib/insightPeople';
 import { formatAlbumDay } from '../utils';
 
+export type { InsightPerson } from '../lib/insightPeople';
+
 type Format = (value: number) => string;
-
-/** Who a row is: the user (their photo, the theme's colour) or someone else (their colour). */
-export interface InsightPerson {
-  key: string;
-  name: string;
-  isSelf: boolean;
-}
-
-function personColor(person: InsightPerson, primary: string): string {
-  return person.isSelf ? primary : avatarColor(debtPartyKey(person.name));
-}
 
 function Avatar({
   person,
@@ -45,137 +41,165 @@ function Avatar({
   );
 }
 
-function percentText(ratio: number): string {
-  return `${(ratio * 100).toFixed(1)}%`;
-}
-
 // ---------------------------------------------------------------------------
 
-export interface InsightTile {
-  label: string;
-  value: string;
-  caption?: string;
-}
-
-/** The tab's headline figures, side by side: the first one in the theme's colour. */
-function AlbumStatTilesView({ tiles }: { tiles: InsightTile[] }) {
-  const colors = useThemeColors();
-  return (
-    <View className="flex-row gap-2.5" testID="album-insights-tiles">
-      {tiles.map((tile, index) => (
-        <View
-          key={tile.label}
-          className="flex-1 rounded-2xl border border-border/25 px-3 py-3"
-          style={{
-            backgroundColor:
-              index === 0
-                ? withColorAlpha(colors.primary, 0.1)
-                : withColorAlpha(colors.primary, 0.04),
-          }}
-        >
-          <Text variant="caption" tone="muted" numberOfLines={1}>
-            {tile.label}
-          </Text>
-          <Text
-            {...REPLAY_PRIVATE}
-            variant="subheading"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.6}
-            className="mt-0.5"
-            style={{ color: index === 0 ? colors.primary : colors.text }}
-          >
-            {tile.value}
-          </Text>
-          {tile.caption ? (
-            <Text variant="caption" tone="muted" numberOfLines={1} className="mt-0.5">
-              {tile.caption}
-            </Text>
-          ) : null}
-        </View>
-      ))}
-    </View>
-  );
-}
-export const AlbumStatTiles = memo(AlbumStatTilesView);
-
-// ---------------------------------------------------------------------------
+/** The plot under the tooltip; the tooltip takes a row per person on top of it. */
+const LINE_PLOT_HEIGHT = 140;
+const LINE_TOOLTIP_ROW = 17;
 
 /**
- * Each person's spending in the album, biggest first, as bars in their own
- * colour. Tapping one shows the tab's other charts for that person.
+ * Each person's spending on each day as a line in their own colour, the
+ * tooltip over the picked day (the biggest at first) listing everyone's. The
+ * legend under it holds each person's total; tapping one shows the tab's
+ * other charts for them, their line drawn over the faded others.
  */
-function MemberSpendCardView({
-  rows,
+function MemberDailyCardView({
+  days,
+  series,
+  totals,
   people,
-  selfAvatarUri,
   formatValue,
+  formatAxisValue,
   selectedKey,
   onSelect,
+  onScrubChange,
 }: {
-  rows: MemberSpendRow[];
+  days: readonly string[];
+  series: readonly MemberDaySeries[];
+  /** Each person's spending in the album, all of it (the chart may show only its last days). */
+  totals: ReadonlyMap<string, number>;
   people: ReadonlyMap<string, InsightPerson>;
-  selfAvatarUri: string | null;
   formatValue: Format;
+  formatAxisValue: Format;
   selectedKey: string | null;
   onSelect: (key: string) => void;
+  /** A finger scrubbing across the chart: the pages should not scroll under it. */
+  onScrubChange: (scrubbing: boolean) => void;
 }) {
   const colors = useThemeColors();
-  const max = Math.max(...rows.map((row) => row.value), 0) || 1;
+  const [width, setWidth] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const lineColors = useMemo(
+    () =>
+      distinctPersonColors(
+        series.map((row) => people.get(row.key) ?? { key: row.key, name: row.name, isSelf: false }),
+        colors.primary,
+      ),
+    [colors.primary, people, series],
+  );
+  const colorOf = useCallback(
+    (key: string) => lineColors.get(key) ?? colors.primary,
+    [colors.primary, lineColors],
+  );
+  const buckets = useMemo<TrendLineChartBucket[]>(
+    () => days.map((day) => ({ key: day, label: formatAlbumDay(day), title: formatAlbumDay(day) })),
+    [days],
+  );
+  const peakDay = useMemo(() => {
+    let best = days[0] ?? null;
+    let bestValue = -1;
+    days.forEach((day, index) => {
+      const value = series.reduce((sum, row) => sum + row.values[index], 0);
+      if (value > bestValue) {
+        best = day;
+        bestValue = value;
+      }
+    });
+    return best;
+  }, [days, series]);
+  const lines = useMemo<TrendLineChartSeries[]>(
+    () =>
+      series.map((row) => {
+        const color = colorOf(row.key);
+        return {
+          key: row.key,
+          label: row.name,
+          color: selectedKey && selectedKey !== row.key ? withColorAlpha(color, 0.35) : color,
+          values: row.values,
+        };
+      }),
+    [colorOf, selectedKey, series],
+  );
+  const shownDay = picked && days.includes(picked) ? picked : peakDay;
+  const height = LINE_PLOT_HEIGHT + LINE_TOOLTIP_ROW * (series.length + 1) + 56;
+  const title = I18n.t('albums.insights.by_member');
   return (
-    <InsightCard title={I18n.t('albums.insights.by_member')}>
-      <View className="gap-3.5" testID="album-insights-members">
-        {rows.map((row) => {
-          const person = people.get(row.key) ?? { key: row.key, name: row.name, isSelf: false };
-          const color = personColor(person, colors.primary);
-          const selected = selectedKey === row.key;
-          return (
-            <Pressable
-              key={row.key}
-              onPress={() => {
-                void triggerHaptic('selection');
-                onSelect(row.key);
-              }}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              accessibilityLabel={`${row.name}, ${formatValue(row.value)}, ${percentText(row.share)}`}
-              className="flex-row items-center gap-3 active:opacity-70"
-            >
-              <Avatar person={person} selfAvatarUri={selfAvatarUri} />
-              <View className="flex-1">
-                <View className="flex-row items-baseline gap-2">
-                  <Text
-                    variant={selected ? 'bodyStrong' : 'body'}
-                    numberOfLines={1}
-                    className="flex-1"
-                  >
-                    {row.name}
-                  </Text>
-                  <Text {...REPLAY_PRIVATE} variant="bodyStrong" numberOfLines={1}>
-                    {formatValue(row.value)}
-                  </Text>
-                  <Text variant="caption" tone="muted" style={styles.percent}>
-                    {percentText(row.share)}
-                  </Text>
-                </View>
-                <View
-                  className="mt-1.5 h-2 overflow-hidden rounded-full"
-                  style={{ backgroundColor: withColorAlpha(colors.textMuted, 0.12) }}
+    <InsightCard title={title}>
+      <View testID="album-insights-members">
+        <View
+          style={{ height }}
+          onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}
+          {...REPLAY_PRIVATE}
+        >
+          {width > 0 && buckets.length > 0 ? (
+            <TrendLineChart
+              buckets={buckets}
+              series={lines}
+              width={width}
+              height={height}
+              selectedKey={shownDay}
+              onSelectKey={setPicked}
+              onScrubStart={() => onScrubChange(true)}
+              onGestureEnd={() => onScrubChange(false)}
+              formatValue={formatValue}
+              formatAxisValue={formatAxisValue}
+              zeroBased
+              gridColor={withColorAlpha(colors.border, 0.9)}
+              labelColor={colors.textMuted}
+              surfaceColor={colors.card}
+              tooltipBackground={colors.card}
+              tooltipTextColor={colors.text}
+              accessibilityLabel={title}
+            />
+          ) : null}
+        </View>
+        <View className="mt-3 flex-row flex-wrap gap-2">
+          {series.map((row) => {
+            const color = colorOf(row.key);
+            const selected = selectedKey === row.key;
+            const total = totals.get(row.key) ?? 0;
+            return (
+              <Pressable
+                key={row.key}
+                onPress={() => {
+                  void triggerHaptic('selection');
+                  onSelect(row.key);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                accessibilityLabel={`${row.name}, ${formatValue(total)}`}
+                hitSlop={4}
+                className="flex-row items-center gap-2 rounded-full px-3 py-1.5 active:opacity-60"
+                style={{
+                  flexBasis: '45%',
+                  flexGrow: 1,
+                  borderWidth: selected ? 1.5 : StyleSheet.hairlineWidth,
+                  borderColor: selected ? color : colors.border,
+                  backgroundColor: withColorAlpha(color, selectedKey && !selected ? 0.04 : 0.1),
+                  opacity: selectedKey && !selected ? 0.6 : 1,
+                }}
+              >
+                <View style={[styles.legendDot, { backgroundColor: color }]} />
+                <Text
+                  variant="caption"
+                  numberOfLines={1}
+                  className="flex-1"
+                  style={{ color: colors.text }}
                 >
-                  <View
-                    className="h-2 rounded-full"
-                    style={{ width: `${(row.value / max) * 100}%`, backgroundColor: color }}
-                  />
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
+                  {row.name}
+                </Text>
+                <Text {...REPLAY_PRIVATE} variant="caption" tone="muted" numberOfLines={1}>
+                  {formatValue(total)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </InsightCard>
   );
 }
-export const MemberSpendCard = memo(MemberSpendCardView);
+export const MemberDailyCard = memo(MemberDailyCardView);
 
 // ---------------------------------------------------------------------------
 
@@ -447,7 +471,7 @@ function BiggestBillsCardView({
 export const BiggestBillsCard = memo(BiggestBillsCardView);
 
 const styles = StyleSheet.create({
-  percent: { minWidth: 44, textAlign: 'right' },
+  legendDot: { width: 8, height: 8, borderRadius: 4 },
   divergingAxis: { position: 'absolute', top: 0, bottom: 0, width: 1 },
   divergingBar: { position: 'absolute', top: 8, height: 12, borderRadius: 6 },
   diffColumn: { minWidth: 84 },

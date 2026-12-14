@@ -2684,12 +2684,7 @@
       "saveFailed": "Die Änderung an dieser Gruppe konnte nicht gespeichert werden. Versuche es erneut."
     },
     "insights": {
-      "total": "Ausgaben gesamt",
-      "perDay": "Pro Tag",
-      "overDays": "{count, plural, one {über # Tag} other {über # Tage}}",
-      "perPerson": "Pro Person",
-      "people": "{count, plural, other {# Personen}}",
-      "byMember": "Ausgaben nach Person",
+      "byMember": "Tägliche Ausgaben nach Person",
       "paidVsShare": "Bezahlt vs. Anteil",
       "paidAmount": "Bezahlt {value}",
       "shareAmount": "Anteil {value}",

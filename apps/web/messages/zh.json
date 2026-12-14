@@ -2684,12 +2684,7 @@
       "saveFailed": "无法保存对此群组的修改。请重试。"
     },
     "insights": {
-      "total": "总支出",
-      "perDay": "每日",
-      "overDays": "{count, plural, other {共 # 天}}",
-      "perPerson": "每人",
-      "people": "{count, plural, other {# 人}}",
-      "byMember": "成员支出",
+      "byMember": "成员每日支出",
       "paidVsShare": "已付与应付",
       "paidAmount": "已付 {value}",
       "shareAmount": "应付 {value}",

@@ -2684,12 +2684,7 @@
       "saveFailed": "Nie udało się zapisać zmiany w grupie. Spróbuj ponownie."
     },
     "insights": {
-      "total": "Wydano łącznie",
-      "perDay": "Dziennie",
-      "overDays": "{count, plural, one {w # dzień} other {w # dni}}",
-      "perPerson": "Na osobę",
-      "people": "{count, plural, other {Osoby: #}}",
-      "byMember": "Wydatki według osób",
+      "byMember": "Wydatki dzienne według osób",
       "paidVsShare": "Zapłacono a udział",
       "paidAmount": "Zapłacono {value}",
       "shareAmount": "Udział {value}",

@@ -13,15 +13,12 @@ const cents = (value: number) => Math.round(value * 100);
 /** The longest run of days the daily chart draws; a longer album shows its last ones. */
 export const MAX_CHART_DAYS = 31;
 
-export type MemberSpend = { memberId: string; cents: number; share: number };
+export type MemberSpend = { memberId: string; cents: number };
 export type PaidShare = { memberId: string; paid: number; share: number; diff: number };
 export type DaySpend = { day: string; cents: number };
 
 export type CurrencyInsights = {
   currency: string;
-  total: number;
-  /** Calendar days from the first bill to the last, both counted. */
-  days: number;
   members: MemberSpend[];
   paid: PaidShare[];
 };
@@ -44,25 +41,18 @@ function dayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The group's figures in one currency: the total, each person's spending and what each paid against their share. */
+/** The group's figures in one currency: each person's spending and what each paid against their share. */
 export function currencyInsights(bills: readonly Bill[], currency: string): CurrencyInsights {
   const shown = live(bills, currency);
-  let total = 0;
   const spent = new Map<string, number>();
   const paid = new Map<string, number>();
-  let first: string | null = null;
-  let last: string | null = null;
   for (const bill of shown) {
-    total += cents(bill.amount);
     paid.set(bill.paidBy, (paid.get(bill.paidBy) ?? 0) + cents(bill.amount));
     for (const share of bill.shares) spent.set(share.memberId, (spent.get(share.memberId) ?? 0) + cents(share.amount));
-    if (first === null || bill.date < first) first = bill.date;
-    if (last === null || bill.date > last) last = bill.date;
   }
-  const spentTotal = [...spent.values()].reduce((sum, value) => sum + value, 0);
   const members = [...spent.entries()]
     .filter(([, value]) => value > 0)
-    .map(([memberId, value]) => ({ memberId, cents: value, share: spentTotal ? value / spentTotal : 0 }))
+    .map(([memberId, value]) => ({ memberId, cents: value }))
     .sort((a, b) => b.cents - a.cents);
   const ids = new Set([...spent.keys(), ...paid.keys()]);
   const paidRows = [...ids]
@@ -73,30 +63,50 @@ export function currencyInsights(bills: readonly Bill[], currency: string): Curr
     })
     .filter((row) => row.paid > 0 || row.share > 0)
     .sort((a, b) => b.diff - a.diff);
-  const days = first && last ? Math.round((dayDate(last).getTime() - dayDate(first).getTime()) / 86_400_000) + 1 : 0;
-  return { currency, total, days, members, paid: paidRows };
+  return { currency, members, paid: paidRows };
 }
 
-/** Spending on each day for one person (`""`: everyone), first day to last, at most `MAX_CHART_DAYS`, the latest. */
-export function dailySpending(bills: readonly Bill[], currency: string, person: string): DaySpend[] {
+/** Each day's spending for one person (`""`: everyone), only the days with any. */
+function spendByDay(bills: readonly Bill[], currency: string, person: string): Map<string, number> {
   const byDay = new Map<string, number>();
   for (const bill of live(bills, currency)) {
     const value = billCents(bill, person);
     if (value > 0) byDay.set(bill.date, (byDay.get(bill.date) ?? 0) + value);
   }
-  if (!byDay.size) return [];
-  const days = [...byDay.keys()].sort();
-  const end = dayDate(days[days.length - 1]);
-  let cursor = dayDate(days[0]);
+  return byDay;
+}
+
+/** Every day from the first of `days` to the last, at most `MAX_CHART_DAYS`, the latest. */
+function chartDays(days: Iterable<string>): string[] {
+  const sorted = [...days].sort();
+  if (!sorted.length) return [];
+  const end = dayDate(sorted[sorted.length - 1]);
+  let cursor = dayDate(sorted[0]);
   const earliest = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (MAX_CHART_DAYS - 1));
   if (cursor < earliest) cursor = earliest;
-  const out: DaySpend[] = [];
+  const out: string[] = [];
   while (cursor <= end) {
-    const day = dayKey(cursor);
-    out.push({ day, cents: byDay.get(day) ?? 0 });
+    out.push(dayKey(cursor));
     cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1);
   }
   return out;
+}
+
+/** Spending on each day for one person (`""`: everyone), first day to last, at most `MAX_CHART_DAYS`, the latest. */
+export function dailySpending(bills: readonly Bill[], currency: string, person: string): DaySpend[] {
+  const byDay = spendByDay(bills, currency, person);
+  return chartDays(byDay.keys()).map((day) => ({ day, cents: byDay.get(day) ?? 0 }));
+}
+
+/** Each person's spending on each day, over the days anyone spent: one line per person, in `memberIds`' order. */
+export function memberDailySpending(
+  bills: readonly Bill[],
+  currency: string,
+  memberIds: readonly string[],
+): { days: string[]; series: { memberId: string; cents: number[] }[] } {
+  const byMember = memberIds.map((memberId) => spendByDay(bills, currency, memberId));
+  const days = chartDays(new Set(byMember.flatMap((byDay) => [...byDay.keys()])));
+  return { days, series: memberIds.map((memberId, index) => ({ memberId, cents: days.map((day) => byMember[index].get(day) ?? 0) })) };
 }
 
 /** The biggest bills for one person (`""`: everyone), by their value to them. */
