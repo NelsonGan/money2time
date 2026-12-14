@@ -626,28 +626,43 @@ export function recordPaymentRows(
       })()
     : [];
   // A group that simplifies its debts lists the two's simplified debt, which
-  // can run along other members' bills: a new payment, or a changed one
-  // with no leg left open on a bill, pays as much of it as it covers there
-  // first, as Settle up would, and only the rest is recorded as below.
-  // Without this, a payment past that debt would pay no bill. Cut short by
-  // `maxRows`, the part paid is all of this act: the rest of the debt goes
-  // first in the next one.
-  if (simplified && !route.length) {
-    const whole = settleDebt(open, debt, { simplified: true });
+  // can run along other members' bills. A new payment, or a changed one with
+  // no leg left open on a bill, that the two's own bills don't cover pays
+  // those bills first, then as much of the simplified debt as is left along
+  // its route, as Settle up would, and only the rest is recorded as below.
+  // Without this, a payment past the two's own bills would pay no other
+  // bill. A payment their own bills cover takes the path below, as without
+  // Simplify. Cut short by `maxRows`, the part paid is all of this act: the
+  // rest of the debt goes first in the next one.
+  if (simplified && !route.length && net < left) {
+    const own =
+      net > 0
+        ? settleDebt(pair, { ...debt, amount: net / 100 }, { simplified: false, maxRows })
+        : [];
+    const room = maxRows - own.length;
+    if (room <= 0) return own;
+    const afterOwn = lessPaid(open, own, debt.currency);
+    const remaining = left - cents(paidFrom(own, debt.from));
+    const rest = { ...debt, amount: remaining / 100 };
+    const whole = settleDebt(afterOwn, rest, { simplified: true });
     const along =
-      whole.length <= maxRows ? whole : settleDebt(open, debt, { simplified: true, maxRows });
-    if (along !== whole) return along;
+      whole.length <= room
+        ? whole
+        : settleDebt(afterOwn, rest, { simplified: true, maxRows: room });
+    if (along !== whole) return [...own, ...along];
     const paid = cents(paidFrom(along, debt.from));
-    if (along.length && paid < left) {
-      const rest = recordPaymentRows(
-        lessPaid(open, along, debt.currency),
-        { ...debt, amount: (left - paid) / 100 },
-        [],
-        maxRows - along.length,
-      );
-      return [...along, ...rest];
+    if (along.length || own.length) {
+      const after =
+        paid < remaining
+          ? recordPaymentRows(
+              lessPaid(afterOwn, along, debt.currency),
+              { ...debt, amount: (remaining - paid) / 100 },
+              [],
+              room - along.length,
+            )
+          : [];
+      return [...own, ...along, ...after];
     }
-    if (along.length) return along;
   }
   // A simplified payment can go through another member. Keep that path
   // only for the original endpoints, on legs still open on the same bills.

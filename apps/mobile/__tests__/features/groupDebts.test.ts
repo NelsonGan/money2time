@@ -393,6 +393,28 @@ describe('recording and editing cash payments', () => {
     ]);
   });
 
+  it("pays the two's own bill first in a simplified group, not another member's", () => {
+    // a owes c on the dinner and d on the boat, d owes c on the taxi, c owes
+    // b on the car: simplified, a owes b 60 and c 60. a paying c their 60
+    // pays the dinner, as without Simplify, not d's boat and taxi.
+    const expenses = [
+      bill('dinner', 'c', { a: 60 }),
+      bill('car', 'b', { c: 60 }),
+      bill('boat', 'd', { a: 60 }),
+      bill('taxi', 'c', { d: 60 }),
+    ];
+    const open = openShares(expenses, []);
+    const toC = { from: 'a', to: 'c', currency: 'MYR', amount: 60 };
+    expect(recordPaymentRows(open, toC, [], Infinity, true)).toEqual([
+      { expenseId: 'dinner', from: 'a', to: 'c', amount: 60 },
+    ]);
+    // Past it: the dinner, then the rest on no bill, still not d's bills.
+    expect(recordPaymentRows(open, { ...toC, amount: 61 }, [], Infinity, true)).toEqual([
+      { expenseId: 'dinner', from: 'a', to: 'c', amount: 60 },
+      { expenseId: null, from: 'a', to: 'c', amount: 1 },
+    ]);
+  });
+
   it('conserves cents across equal, opposite and partial debts with or without prior payments', () => {
     for (const forward of [0, 1, 29, 30, 31, 100])
       for (const reverse of [0, 1, 29, 30, 31, 100]) {
