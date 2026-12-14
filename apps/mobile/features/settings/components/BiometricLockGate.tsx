@@ -6,9 +6,14 @@ import { Button, Text, ThemeModal } from '~/components/ui';
 import { useApp } from '~/context/AppContext';
 import { usePro } from '~/context/ProContext';
 import { setAppLocked } from '~/features/settings/lib/appLockState';
+import { createUnlockPrompter } from '~/features/settings/lib/unlockPrompter';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
-import { authenticateWithBiometrics, getBiometricLabel } from '~/services/biometricAuth';
+import {
+  authenticateWithBiometrics,
+  cancelBiometricPrompt,
+  getBiometricLabel,
+} from '~/services/biometricAuth';
 
 /**
  * Full-screen biometric gate. When the Pro-only "App Lock" setting is on, the
@@ -51,7 +56,16 @@ export function BiometricLockGate({
   // avoids re-locking the instant a successful unlock returns to `active`.
   const wentToBackgroundRef = useRef(false);
   const backgroundedAtRef = useRef(0);
-  const authingRef = useRef(false);
+  // One prompt request at a time; an Unlock tap replaces a request that never
+  // reached the screen.
+  const [prompter] = useState(() =>
+    createUnlockPrompter({
+      authenticate: () => authenticateWithBiometrics(I18n.t('settings.app_lock.unlock_prompt')),
+      cancel: cancelBiometricPrompt,
+    }),
+  );
+  // An auto-prompt that came due while the app was away; it runs on return.
+  const promptPendingRef = useRef(false);
   // Read inside the AppState listener via a ref so changing the delay doesn't
   // resubscribe the listener.
   const delayMsRef = useRef(delaySeconds * 1000);
@@ -93,11 +107,15 @@ export function BiometricLockGate({
         backgroundedAtRef.current = Date.now();
         return;
       }
+      if (next === 'active' && promptPendingRef.current) {
+        promptPendingRef.current = false;
+        setPromptToken((token) => token + 1);
+      }
       if (next === 'active' && wentToBackgroundRef.current) {
         wentToBackgroundRef.current = false;
         // Skip the foreground event produced by the auth sheet itself (belt and
         // suspenders for platforms where the prompt briefly backgrounds the app).
-        if (authingRef.current) return;
+        if (prompter.isAuthenticating) return;
         if (!enabled) return;
         const awayMs = Date.now() - backgroundedAtRef.current;
         const shouldLock = delayMsRef.current <= 0 || awayMs >= delayMsRef.current;
@@ -108,23 +126,19 @@ export function BiometricLockGate({
       }
     });
     return () => sub.remove();
-  }, [enabled]);
+  }, [enabled, prompter]);
 
   // Clear any active lock the moment the feature is disabled.
   useEffect(() => {
     if (!enabled) setLocked(false);
   }, [enabled]);
 
-  const runAuth = useCallback(async () => {
-    if (authingRef.current) return;
-    authingRef.current = true;
-    try {
-      const ok = await authenticateWithBiometrics(I18n.t('settings.app_lock.unlock_prompt'));
-      if (ok) setLocked(false);
-    } finally {
-      authingRef.current = false;
-    }
-  }, []);
+  const runAuth = useCallback(
+    async (fromButton = false) => {
+      if (await prompter.run(fromButton)) setLocked(false);
+    },
+    [prompter],
+  );
 
   const visible = enabled && locked;
 
@@ -140,7 +154,17 @@ export function BiometricLockGate({
   // fingerprint sheet reliably appears.
   useEffect(() => {
     if (!visible) return;
-    const timer = setTimeout(() => void runAuth(), 300);
+    const timer = setTimeout(() => {
+      // Android ignores a prompt requested while the app is in the background
+      // (e.g. the screen went off within the delay), so wait for the return.
+      // Only `background`: a cold start can still read `unknown`/`inactive`
+      // here with no later change event to run the pending prompt.
+      if (AppState.currentState === 'background') {
+        promptPendingRef.current = true;
+        return;
+      }
+      void runAuth();
+    }, 300);
     return () => clearTimeout(timer);
   }, [visible, promptToken, runAuth]);
 
@@ -171,7 +195,7 @@ export function BiometricLockGate({
         <Text variant="friendly" tone="muted" className="mt-2 text-center">
           {I18n.t('settings.app_lock.locked_subtitle', { method: label })}
         </Text>
-        <Button className="mt-8 w-full" onPress={() => void runAuth()}>
+        <Button className="mt-8 w-full" onPress={() => void runAuth(true)}>
           <Text>{I18n.t('settings.app_lock.unlock_action')}</Text>
         </Button>
       </View>
