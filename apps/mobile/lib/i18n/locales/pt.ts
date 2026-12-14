@@ -3330,7 +3330,6 @@ const pt = {
       delete_shared: 'Esta conta está em um grupo. Excluí-la a remove para todos.',
       delete_shared_paid:
         'Esta conta está em um grupo e tem pagamentos. Excluí-la a remove para todos. Os pagamentos ficam, e o que já foi pago precisa ser devolvido.',
-      remove_shared: 'Esta conta está em um grupo. Ela será removida para todos os outros.',
       shared_album: 'Grupo',
       in_group: 'Esta conta pertence ao grupo. Para tirá-la, selecione-a na página do grupo.',
       group_only:

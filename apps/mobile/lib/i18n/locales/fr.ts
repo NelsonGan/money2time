@@ -3352,7 +3352,6 @@ const fr = {
       delete_shared: 'Cette note est dans un groupe. La supprimer la retire pour tout le monde.',
       delete_shared_paid:
         'Cette note est dans un groupe et a des paiements. La supprimer la retire pour tout le monde. Les paiements restent, et ce qui a déjà été payé devra être remboursé.',
-      remove_shared: 'Cette note est dans un groupe. Elle sera retirée pour tous les autres.',
       shared_album: 'Groupe',
       in_group:
         'Cette note appartient à son groupe. Pour la retirer, sélectionnez-la sur la page du groupe.',

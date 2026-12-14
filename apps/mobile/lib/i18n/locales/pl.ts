@@ -3326,7 +3326,6 @@ const pl = {
       delete_shared: 'Ten rachunek jest w grupie. Usunięcie usunie go u wszystkich.',
       delete_shared_paid:
         'Ten rachunek jest w grupie i ma płatności. Usunięcie usunie go u wszystkich. Płatności zostaną, a to, co już zapłacono, trzeba będzie oddać.',
-      remove_shared: 'Ten rachunek jest w grupie. Zostanie usunięty u wszystkich pozostałych.',
       shared_album: 'Grupa',
       in_group: 'Ten rachunek należy do swojej grupy. Aby go wyjąć, zaznacz go na stronie grupy.',
       group_only:

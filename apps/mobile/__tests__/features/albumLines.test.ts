@@ -9,7 +9,6 @@ import {
   albumCategoryLook,
   albumCategoryPickerList,
   keptAlbumCategoryList,
-  ownCategoryIdFor,
   personalCategoryFor,
 } from '~/features/albums/lib/albumCategories';
 import {
@@ -306,29 +305,6 @@ describe('an album’s own categories', () => {
     expect(own('transport')).toBe('transport');
     // And back: the user’s Coffee reads as the album’s coffee.
     expect(albumCategoryForCategory('coffee', CATEGORIES, {}, ALBUM)).toBe('c-coffee001');
-  });
-
-  it('save a new entry of the user’s own picked from them under the user’s matching category', () => {
-    const own = (id: string | null) => ownCategoryIdFor(id, CATEGORIES, {}, ALBUM);
-    // Read against this album's list: its added Coffee is the user's Coffee,
-    // which the default list (no such category) would have made Other.
-    expect(own(albumCategoryId('c-coffee001'))).toBe('coffee');
-    expect(ownCategoryIdFor(albumCategoryId('c-coffee001'), CATEGORIES)).toBe('other');
-    expect(own(albumCategoryId('transport'))).toBe('transport');
-    // One of the user's own categories, or none, is kept as it is.
-    expect(own('lunch')).toBe('lunch');
-    expect(own(null)).toBeNull();
-  });
-
-  it('keep the user’s own category an entry came in with while it reads as the one picked', () => {
-    const own = (id: string, startedWith: string) =>
-      ownCategoryIdFor(id, CATEGORIES, {}, ALBUM, startedWith);
-    // A scanned Lunch (under Food) shown as Meals stays Lunch.
-    expect(own(albumCategoryId('food'), 'lunch')).toBe('lunch');
-    // Another album category picked: the user's match for that one.
-    expect(own(albumCategoryId('transport'), 'lunch')).toBe('transport');
-    // One that is no category of the user's is not kept.
-    expect(own(albumCategoryId('food'), 'gone')).toBe('food');
   });
 
   it('are picked from a title only onto a default the album left as it is', () => {

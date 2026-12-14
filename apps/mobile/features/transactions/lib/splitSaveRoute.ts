@@ -18,6 +18,7 @@ export interface SplitSaveRouteInput {
   rows: SplitRowLike[];
   /** The transaction already had split rows when the editor opened. */
   hadPersistedSplits: boolean;
+  albumBill: boolean;
 }
 
 export function resolveSplitSaveRoute({
@@ -26,8 +27,13 @@ export function resolveSplitSaveRoute({
   isRecurring,
   rows,
   hadPersistedSplits,
+  albumBill,
 }: SplitSaveRouteInput): SplitSaveRoute {
-  if (splitMode && type === 'expense' && !isRecurring && rows.some((row) => !row.isSelf)) {
+  if (
+    type === 'expense' &&
+    !isRecurring &&
+    (albumBill || (splitMode && rows.some((row) => !row.isSelf)))
+  ) {
     return 'splits';
   }
   // Removing every friend (or leaving expense) folds split mode off and empties
@@ -78,40 +84,5 @@ export function confirmsSplitBeforeAdd({
     splitMode &&
     type === 'expense' &&
     rows.some((row) => !row.isSelf)
-  );
-}
-
-/**
- * Whether the transaction editor shows the shared album's fixed category list
- * instead of the user's own categories.
- *
- * - For a live shared album (`groupBill: true`), a new entry (`mode: 'create'`)
- *   always uses the album's categories, split with other members or not (a
- *   solo shared album, "Just for me", or everyone removed): the album's
- *   entries read alike for everyone. An unsplit one is saved under the
- *   user's own matching category, with no album category marker on it.
- * - When editing (`mode: 'edit'`) inside a live shared album, an entry that
- *   started without splits (`!hasInitialSplits`, e.g. a group bill's
- *   part-payment entry carrying `albumCategory`) keeps its album categories,
- *   while a group bill whose splits were all removed switches to the user's
- *   own categories as it detaches.
- * - For a frozen / share-ended album (`groupBill: false` with `hasAlbumCategories`),
- *   the entry keeps its album categories.
- */
-export function usesAlbumCategoryPicker({
-  hasAlbumCategories,
-  groupBill,
-  hasFriendSplits,
-  mode,
-  hasInitialSplits,
-}: {
-  hasAlbumCategories: boolean;
-  groupBill: boolean;
-  hasFriendSplits: boolean;
-  mode: 'create' | 'edit';
-  hasInitialSplits: boolean;
-}): boolean {
-  return (
-    hasAlbumCategories && (!groupBill || mode === 'create' || hasFriendSplits || !hasInitialSplits)
   );
 }

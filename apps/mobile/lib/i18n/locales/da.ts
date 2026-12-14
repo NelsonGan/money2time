@@ -3315,7 +3315,6 @@ const da = {
       delete_shared: 'Regningen er i en gruppe. Sletter du den, fjernes den for alle.',
       delete_shared_paid:
         'Regningen er i en gruppe og har betalinger. Sletter du den, fjernes den for alle. Betalingerne bliver stående, og det, der allerede er betalt, skal betales tilbage.',
-      remove_shared: 'Regningen er i en gruppe. Den fjernes for alle andre.',
       shared_album: 'Gruppe',
       in_group: 'Regningen hører til gruppen. Vælg den på gruppens side for at tage den ud.',
       group_only:

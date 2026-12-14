@@ -3348,7 +3348,6 @@ const nl = {
         'Deze rekening staat in een groep. Als je hem verwijdert, verdwijnt hij voor iedereen.',
       delete_shared_paid:
         'Deze rekening staat in een groep en heeft betalingen. Als je hem verwijdert, verdwijnt hij voor iedereen. De betalingen blijven staan, en wat al betaald is, moet worden terugbetaald.',
-      remove_shared: 'Deze rekening staat in een groep. Hij verdwijnt voor alle anderen.',
       shared_album: 'Groep',
       in_group:
         'Deze rekening hoort bij de groep. Selecteer hem op de pagina van de groep om hem eruit te halen.',
