@@ -2,7 +2,6 @@ import type { SplitRowLike } from '~/features/transactions/lib/splitMath';
 import {
   confirmsSplitBeforeAdd,
   resolveSplitSaveRoute,
-  usesAlbumCategoryPicker,
 } from '~/features/transactions/lib/splitSaveRoute';
 
 const me: SplitRowLike = { amount: '49.87', isSelf: true };
@@ -15,12 +14,22 @@ const base = {
   isRecurring: false,
   rows: [me, friend],
   hadPersistedSplits: false,
+  albumBill: false,
 };
 
 describe('resolveSplitSaveRoute', () => {
   it('saves the rows when an expense has a friend in it', () => {
     expect(resolveSplitSaveRoute(base)).toBe('splits');
     expect(resolveSplitSaveRoute({ ...base, hadPersistedSplits: true })).toBe('splits');
+  });
+
+  it('uses the group writer for new and reopened self-only group expenses', () => {
+    expect(resolveSplitSaveRoute({ ...base, albumBill: true, splitMode: false, rows: [] })).toBe(
+      'splits',
+    );
+    expect(
+      resolveSplitSaveRoute({ ...base, albumBill: true, rows: [me], hadPersistedSplits: true }),
+    ).toBe('splits');
   });
 
   it('keeps a bill whose friends have all paid on the split path', () => {
@@ -91,91 +100,5 @@ describe('confirmsSplitBeforeAdd', () => {
     expect(confirmsSplitBeforeAdd({ ...confirm, mode: 'edit' })).toBe(false);
     expect(confirmsSplitBeforeAdd({ ...confirm, type: 'income' })).toBe(false);
     expect(confirmsSplitBeforeAdd({ ...confirm, canOpenSplitBill: false })).toBe(false);
-  });
-});
-
-describe('usesAlbumCategoryPicker', () => {
-  it('uses album categories for a live shared album bill split with others', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: true,
-        hasFriendSplits: true,
-        mode: 'create',
-        hasInitialSplits: false,
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps album categories for a new unsplit entry in a live shared album (solo group or Just for me)', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: true,
-        hasFriendSplits: false,
-        mode: 'create',
-        hasInitialSplits: false,
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps album categories when everyone is removed from a new shared album bill', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: true,
-        hasFriendSplits: false,
-        mode: 'create',
-        hasInitialSplits: true,
-      }),
-    ).toBe(true);
-  });
-
-  it('switches to personal categories when detaching a live shared album bill by removing all friends', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: true,
-        hasFriendSplits: false,
-        mode: 'edit',
-        hasInitialSplits: true,
-      }),
-    ).toBe(false);
-  });
-
-  it('keeps album categories when editing a live shared album part-payment entry with no splits', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: true,
-        hasFriendSplits: false,
-        mode: 'edit',
-        hasInitialSplits: false,
-      }),
-    ).toBe(true);
-  });
-
-  it('keeps album categories for an entry of an album no longer shared', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: true,
-        groupBill: false,
-        hasFriendSplits: false,
-        mode: 'edit',
-        hasInitialSplits: false,
-      }),
-    ).toBe(true);
-  });
-
-  it('uses personal categories when no album categories were provided', () => {
-    expect(
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: false,
-        groupBill: true,
-        hasFriendSplits: true,
-        mode: 'create',
-        hasInitialSplits: false,
-      }),
-    ).toBe(false);
   });
 });

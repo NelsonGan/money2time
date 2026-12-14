@@ -3290,7 +3290,6 @@ const vi = {
       delete_shared: 'Hóa đơn này nằm trong một nhóm. Xóa nó sẽ gỡ khỏi mọi người.',
       delete_shared_paid:
         'Hóa đơn này nằm trong một nhóm và đã có thanh toán. Xóa nó sẽ gỡ khỏi mọi người. Các khoản thanh toán vẫn giữ nguyên, và số tiền đã trả sẽ phải được hoàn lại.',
-      remove_shared: 'Hóa đơn này nằm trong một nhóm. Nó sẽ bị gỡ khỏi mọi người khác.',
       shared_album: 'Nhóm',
       in_group: 'Hóa đơn này thuộc về nhóm của nó. Để gỡ ra, hãy chọn nó trên trang của nhóm.',
       group_only:

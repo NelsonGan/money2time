@@ -96,6 +96,7 @@ import {
   albumCategoryPickerList,
   personalCategoryFor,
 } from '~/features/albums/lib/albumCategories';
+import { albumRatesInto } from '~/features/albums/lib/albumRates';
 import {
   describeInstalmentChoice,
   type InstalmentChoice,
@@ -138,7 +139,6 @@ import { draftPayer } from '~/features/transactions/lib/splitPayer';
 import {
   confirmsSplitBeforeAdd,
   resolveSplitSaveRoute,
-  usesAlbumCategoryPicker,
 } from '~/features/transactions/lib/splitSaveRoute';
 import {
   canChargeTransferFee,
@@ -406,9 +406,23 @@ const styles = StyleSheet.create({
   },
 });
 
+function selfSplitRow(
+  amount: number,
+  personName = I18n.t('transactions.editor.split.me_label'),
+): SplitDraft {
+  return {
+    id: newId(),
+    personName,
+    amount: amount.toFixed(2),
+    isSelf: true,
+    paybackAccountId: null,
+  };
+}
+
 /** How long a sheet takes to fade out before the next modal can open over it. */
 const MODAL_HANDOFF_MS = 320;
 interface TransactionEditorInitialValues {
+  albumGroupId?: string | null;
   type: TransactionType;
   amount: string;
   date: string;
@@ -467,7 +481,7 @@ interface TransactionEditorScreenProps {
   /**
    * Asked before a save through `onSubmitWithSplits` closes the editor, with
    * the rows about to be saved; false keeps the editor open with every edit
-   * in it (a shared album's bill losing its split asks first).
+   * in it when a change to shares with existing payments is cancelled.
    */
   confirmSplitSubmit?: (splits: SplitDraft[]) => Promise<boolean>;
   /**
@@ -482,13 +496,12 @@ interface TransactionEditorScreenProps {
   /**
    * A new expense starts split evenly with these people (an active album's
    * "Split with"), the user paying. The rows are as open to change as any
-   * split: removing every person makes it an ordinary expense.
+   * split: removing every other person assigns the payer the whole amount.
    */
   defaultSplitWith?: readonly { id: string; name: string }[];
   /**
    * The album `defaultSplitWith` comes from. With it, a new expense that
-   * starts split offers "Just for me": on, the expense is the user's own,
-   * not split at all, and Add saves it without showing the split.
+   * starts split offers "Just for me" to assign the full amount to the user.
    */
   defaultSplitAlbumName?: string;
   /**
@@ -501,7 +514,7 @@ interface TransactionEditorScreenProps {
    * clears for the next) only once it went. False keeps every edit in it
    * (the user was told why).
    */
-  groupBill?: boolean;
+  albumGroupId?: string | null;
   /**
    * A shared album's bill: its expense categories are the album's own, the
    * same for everyone.
@@ -786,7 +799,7 @@ export function TransactionEditorScreen({
   initialSplits,
   defaultSplitWith,
   defaultSplitAlbumName,
-  groupBill = false,
+  albumGroupId = null,
   albumCategories = null,
   titleOverride,
   subtitleOverride,
@@ -805,9 +818,11 @@ export function TransactionEditorScreen({
   groupMembers,
   initialTransferFee = null,
 }: TransactionEditorScreenProps) {
+  const groupBill = albumGroupId !== null;
   const {
     accounts,
     accountGroups,
+    albums,
     categories,
     settings,
     currentMonthWage,
@@ -1256,17 +1271,15 @@ export function TransactionEditorScreen({
     if (!defaultSplitWith?.length) return null;
     // A free user at the unsettled split-bill limit starts unsplit, rather than
     // reviewing a split only to meet the paywall on save.
-    if (!isPro && getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS) {
+    if (
+      !groupBill &&
+      !isPro &&
+      getUnpaidSplitBillCount() >= PRO_LIMITS.FREE_MAX_UNSETTLED_SPLIT_BILLS
+    ) {
       return null;
     }
     return [
-      {
-        id: newId(),
-        personName: I18n.t('transactions.editor.split.me_label'),
-        amount: '0.00',
-        isSelf: true,
-        paybackAccountId: null,
-      },
+      selfSplitRow(0),
       ...defaultSplitWith.map((person) => ({
         id: newId(),
         personName: person.name,
@@ -1289,27 +1302,9 @@ export function TransactionEditorScreen({
   const [instalmentDraft, setInstalmentDraft] = useState<InstalmentDraft | null>(null);
   const [splits, setSplits] = useState<SplitDraft[]>(initialSplits ?? defaultSplitRows ?? []);
   const hasFriendSplits = splitMode && splits.some((s) => !s.isSelf);
-  // A shared album's group bill is filed under the album's categories, the same
-  // for everyone, not the user's own: those are worked out from it when it
-  // is saved. A new entry there picks from them too when no one else is on the
-  // split (a solo shared album, "Just for me", or everyone removed), and is
-  // saved under the user's own matching category. Editing a group bill down
-  // to no one else detaches it, so it goes back to the user's own categories;
-  // an entry of an album no longer shared (`!groupBill`) keeps its album ones.
-  // A new bill's title picks one by Quick Entry's keywords ("Lunch" → Food)
-  // until the user picks one themselves.
   const groupCategories = useMemo(
-    () =>
-      usesAlbumCategoryPicker({
-        hasAlbumCategories: albumCategories !== null,
-        groupBill,
-        hasFriendSplits,
-        mode,
-        hasInitialSplits,
-      }) && albumCategories
-        ? albumCategoryPickerList(albumCategories)
-        : null,
-    [albumCategories, groupBill, hasFriendSplits, hasInitialSplits, mode],
+    () => (albumCategories ? albumCategoryPickerList(albumCategories) : null),
+    [albumCategories],
   );
   const categoryPickedRef = useRef(mode !== 'create');
   const albumCategoriesRef = useRef(albumCategories);
@@ -2019,13 +2014,7 @@ export function TransactionEditorScreen({
     // Pre-assign ids so Mark Paid is available even in create mode (the editor
     // gates the action on `row.id` being present).
     return [
-      {
-        id: newId(),
-        personName: I18n.t('transactions.editor.split.me_label'),
-        amount: (portions[0] ?? 0).toFixed(2),
-        isSelf: true,
-        paybackAccountId: null,
-      },
+      selfSplitRow(portions[0] ?? 0),
       {
         id: newId(),
         personName: '',
@@ -2047,15 +2036,20 @@ export function TransactionEditorScreen({
   const instalmentsOffered =
     !!instalmentOptions && type === 'expense' && !recurringOptions && !onSubmitConfirmed;
   const instalmentActive = instalmentsOffered && instalmentChoice !== null;
-  // Where the entry keeps a clock time, offered while rows show one. Not a
-  // recurring rule's start, an instalment plan's payments or a group's bill
-  // split with friends: those are stored as days (a group's for everyone in
-  // it, in any time zone).
+  // Older personal entries in a shared album become group bills only when split.
+  // A payment linked to a bill remains a payment.
+  const isAlbumBill =
+    groupBill &&
+    type === 'expense' &&
+    !hideSplitMode &&
+    (hasFriendSplits ||
+      (mode === 'create'
+        ? albumCategories !== null
+        : initialValues?.albumGroupId === albumGroupId)) &&
+    !instalmentActive;
+  // Group bills use a calendar day shared across time zones.
   const timeOffered =
-    settings.showTransactionTime &&
-    !recurringOptions &&
-    !instalmentActive &&
-    !(groupBill && hasFriendSplits);
+    settings.showTransactionTime && !recurringOptions && !instalmentActive && !isAlbumBill;
   const shownTime = timeOffered ? (pickedTime ?? unpickedTime) : null;
   const shownTimeLabel =
     shownTime === null ? undefined : formatTimeOfDay(Math.floor(shownTime / 60), shownTime % 60);
@@ -2072,9 +2066,9 @@ export function TransactionEditorScreen({
   // user's share of it) and on a shared album's bill the user paid.
   const me = useSelfPerson();
   const sharePanel =
-    friendPayer || (groupBill && hasFriendSplits && type === 'expense')
+    friendPayer || isAlbumBill
       ? {
-          share: Number(splits.find((s) => s.isSelf)?.amount) || 0,
+          share: Number(hasFriendSplits ? splits.find((s) => s.isSelf)?.amount : amount) || 0,
           payerLabel: friendPayer
             ? I18n.t('transactions.editor.split.paid_by_chip', {
                 name: friendPayer.personName.trim() || I18n.t('transactions.settleUp.someone'),
@@ -2090,7 +2084,7 @@ export function TransactionEditorScreen({
   const canOpenSplitBill =
     !hideSplitMode && type === 'expense' && !recurringOptions && !instalmentActive;
   // "Just for me": a new expense that started split with an album's people
-  // is the user's own instead. It reads on whenever no one else is on the
+  // assigns the full share to the user. It reads on whenever no one else is on the
   // split (removing everyone on the Split Bill page says the same), and off
   // brings back the rows it took off.
   const offerJustForMe =
@@ -2153,18 +2147,19 @@ export function TransactionEditorScreen({
       // amount is derived on Done. Decided per open and held for the visit.
       const itemized = !(Number(amount) > 0);
       const hadSplits = splits.length > 0;
-      // With no one on the split, an album's entry ("Just for me", or
-      // everyone removed) starts again from the rows "Just for me" took off,
-      // else the album's people.
+      // A group bill opens with its actual participants, including a sole payer.
+      // An offline album can restore the friends removed by its switch.
       const albumRows = hadSplits
         ? null
-        : (justForMeRowsRef.current ??
-          (defaultSplitRows
-            ? {
-                splits: defaultSplitRows.map((row) => ({ ...row, id: newId() })),
-                splitEvenly: true,
-              }
-            : null));
+        : isAlbumBill
+          ? { splits: [selfSplitRow(Number(amount) || 0)], splitEvenly: true }
+          : (justForMeRowsRef.current ??
+            (defaultSplitRows
+              ? {
+                  splits: defaultSplitRows.map((row) => ({ ...row, id: newId() })),
+                  splitEvenly: true,
+                }
+              : null));
       const nextSplits = hadSplits ? splits : (albumRows?.splits ?? buildInitialSplitRows());
       // Fresh itemized rows must NOT start in split-evenly — there is no total
       // to divide, and the toggle is hidden on the itemized page.
@@ -2208,6 +2203,7 @@ export function TransactionEditorScreen({
       getUnpaidSplitBillCount,
       groupBill,
       startsAsUnsettledSplitBill,
+      isAlbumBill,
       navigation,
       splitEvenly,
       splitMode,
@@ -2512,18 +2508,38 @@ export function TransactionEditorScreen({
 
   // The main-currency snapshot for this entry. A transaction-specific override
   // wins over the cached rate without mutating the user's global FX settings.
+  const albumFxRates = isAlbumBill
+    ? albums.find((album) => album.id === albumGroupId)?.fxRates
+    : null;
+  const fixedAlbumRate = albumRatesInto(albumFxRates, settings.currencyCode)[
+    effectiveEntryCurrency
+  ];
+  // A group projection keeps its saved rate while currency and account match.
+  // An explicit album rate takes precedence on both new and existing bills.
+  const savedBillRate =
+    mode === 'edit' &&
+    initialValues?.currency === effectiveEntryCurrency &&
+    initialValues.accountId === accountId
+      ? initialCustomFxRate
+      : null;
+  const reportingRate = isAlbumBill
+    ? fixedAlbumRate
+      ? 1 / fixedAlbumRate
+      : savedBillRate
+    : customFxRate;
   const reportingConversion = useMemo(() => {
     const num = Number(amount);
     if (!num || !Number.isFinite(num)) return null;
     const automatic = convert(num, effectiveEntryCurrency, settings.currencyCode, rateTable);
-    if (customFxRate === null) return automatic;
+    if (reportingRate === null) return automatic;
     return {
-      value: reportingAmountFromRate(num, customFxRate) ?? automatic.value,
-      rateUsed: customFxRate,
+      value: reportingAmountFromRate(num, reportingRate) ?? automatic.value,
+      rateUsed: reportingRate,
     };
-  }, [amount, customFxRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
+  }, [amount, reportingRate, effectiveEntryCurrency, rateTable, settings.currencyCode]);
 
   const showReportingFxEditor =
+    !isAlbumBill &&
     !recurringOptions &&
     !isBalanceAdjustmentType &&
     !isTransferType &&
@@ -2929,9 +2945,16 @@ export function TransactionEditorScreen({
         splitMode,
         type,
         isRecurring: !!recurringOptions,
+        albumBill: isAlbumBill,
         rows: splits,
         hadPersistedSplits: hasInitialSplits,
       });
+      // With no other participant the payer owns the whole bill, including
+      // when the switch cleared the draft rows or the album has one member.
+      const billSplits: SplitDraft[] =
+        isAlbumBill && !hasFriendSplits && submitPayload
+          ? [selfSplitRow(submitPayload.amount, splits.find((row) => row.isSelf)?.personName)]
+          : splits;
       const useSplitsPath = splitSaveRoute === 'splits';
       // Whether this save adds an unsettled split bill. A bulk save lands after
       // a short delay, so the next entry's free-limit check counts it here.
@@ -2941,7 +2964,7 @@ export function TransactionEditorScreen({
         // Sum only UNPAID splits (Me + outstanding friends). Paid splits are
         // settled — their amounts have already been deducted from the parent
         // expense via Mark Paid, so they should not be counted here.
-        const sumOfUnpaidSplits = splits.reduce(
+        const sumOfUnpaidSplits = billSplits.reduce(
           (acc, s) => (s.paid ? acc : acc + (Number(s.amount) || 0)),
           0,
         );
@@ -2990,27 +3013,27 @@ export function TransactionEditorScreen({
         }
       }
 
-      if (preparedSubmitPayload) {
-        onSubmitReady?.(preparedSubmitPayload);
-      }
-
-      void triggerHaptic('success');
-      // Sent once, and only where the save has gone through: an awaited save
-      // that fails, or a split confirmation the user backs out of, sends none.
-      let locationEvent = locationEventRef.current;
-      locationEventRef.current = null;
-      const reportLocationSet = () => {
-        if (!locationEvent) return;
-        void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, { source: locationEvent });
-        locationEvent = null;
+      const finishSave = () => {
+        if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
+          deleteReceiptImage(persistedReceiptRef.current);
+        }
+        if (preparedSubmitPayload) onSubmitReady?.(preparedSubmitPayload);
+        void triggerHaptic('success');
+        if (locationEventRef.current) {
+          void trackEvent(AnalyticsEvents.TRANSACTION_LOCATION_SET, {
+            source: locationEventRef.current,
+          });
+          locationEventRef.current = null;
+        }
+        if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
+          void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
+        }
       };
       perfInteraction(
         mode === 'edit' ? 'editor_update' : bulk ? 'editor_bulk_save' : 'editor_save',
       );
-      if (ledgerPeople && pickedMemberId !== undefined && pickedMemberId !== defaultMemberId) {
-        void trackEvent(AnalyticsEvents.SHARED_LEDGER_ENTRY_ASSIGNED, { mode });
-      }
-      // Mark the current receipt as committed so the unmount cleanup keeps it.
+      // Committed before any wait, so the unmount cleanup keeps the receipt of
+      // a save still landing; a refused one takes it back.
       receiptCommittedRef.current = true;
 
       if (onSubmitConfirmed && submitPayload) {
@@ -3018,7 +3041,7 @@ export function TransactionEditorScreen({
         setConfirmedSaving(true);
         try {
           await onSubmitConfirmed(submitPayload);
-          reportLocationSet();
+          finishSave();
           settlePagerNow();
           // Closed once the remove guard is down (`closeAfterSave`).
           if (editorMountedRef.current) requestCloseAfterSave();
@@ -3037,7 +3060,7 @@ export function TransactionEditorScreen({
       };
       if (splitSaveRoute !== 'plain' && submitPayload && onSubmitWithSplits) {
         const capturedPayload = submitPayload;
-        const capturedSplits = useSplitsPath ? splits : [];
+        const capturedSplits = useSplitsPath ? billSplits : [];
         if (confirmSplitSubmit && !(await confirmSplitSubmit(capturedSplits))) return;
         if (groupBill) {
           // Waited for, adding several too: a refused save keeps this draft.
@@ -3051,12 +3074,11 @@ export function TransactionEditorScreen({
             if (editorMountedRef.current) setConfirmedSaving(false);
           }
           if (saved === false) {
-            // Not saved: the receipt still belongs to this unsaved entry.
             receiptCommittedRef.current = false;
             return;
           }
-          reportLocationSet();
           if (!bulk) {
+            finishSave();
             settlePagerNow();
             if (editorMountedRef.current) requestCloseAfterSave();
             return;
@@ -3074,9 +3096,7 @@ export function TransactionEditorScreen({
       } else {
         deferredSubmit = recurringSubmit;
       }
-      // The rest are optimistic saves that land with no wait (a group bill
-      // reported above already).
-      reportLocationSet();
+      finishSave();
 
       // Bulk create mode: keep the editor open and make the reset feel instant.
       // Reset the per-transaction fields (amount / note / receipt / splits) on
@@ -3146,12 +3166,6 @@ export function TransactionEditorScreen({
       // MONEY2TIME-1Y on Android).
       settlePagerNow();
       onClose();
-
-      // The submission is committed — delete the previously-persisted receipt
-      // file if the user replaced or removed it this session (edit mode).
-      if (persistedReceiptRef.current && persistedReceiptRef.current !== receiptUri) {
-        deleteReceiptImage(persistedReceiptRef.current);
-      }
 
       if (deferredSubmit) {
         // Prefer landing the create behind the dismiss animation, but cap the
@@ -3608,7 +3622,7 @@ export function TransactionEditorScreen({
       // group's, and the account only says where the user's money moved. An
       // entry of the user's own in a shared album, split with nobody, is not
       // the group's yet and follows its account like any other.
-      if (!(groupBill && mode === 'edit' && hasFriendSplits)) {
+      if (!(isAlbumBill && mode === 'edit')) {
         setEntryCurrency(accountCurrency(nextAccountId));
         resetCustomFx();
       }
@@ -3629,8 +3643,7 @@ export function TransactionEditorScreen({
       activateField,
       categoryId,
       clearActiveField,
-      groupBill,
-      hasFriendSplits,
+      isAlbumBill,
       isBalanceAdjustmentType,
       mode,
       resetCustomFx,
@@ -5559,16 +5572,23 @@ export function TransactionEditorScreen({
                     ) : null}
                     {reportingEquivLabel ? (
                       <Pressable
+                        disabled={!showReportingFxEditor}
                         onPress={openReportingFxEditor}
                         hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={I18n.t('transactions.editor.fx_edit')}
+                        accessibilityRole={showReportingFxEditor ? 'button' : 'text'}
+                        accessibilityLabel={
+                          showReportingFxEditor
+                            ? I18n.t('transactions.editor.fx_edit')
+                            : reportingEquivLabel
+                        }
                         className="flex-row items-center gap-1 active:opacity-70"
                       >
                         <Text variant="caption" tone="muted" numberOfLines={1}>
                           {reportingEquivLabel}
                         </Text>
-                        <Pencil size={11} color={themeColors.primary} />
+                        {showReportingFxEditor ? (
+                          <Pencil size={11} color={themeColors.primary} />
+                        ) : null}
                       </Pressable>
                     ) : null}
                   </View>
@@ -5577,7 +5597,7 @@ export function TransactionEditorScreen({
 
               {sharePanel || offerJustForMe ? (
                 // The split in one card under the amount: who paid and the
-                // user's share, and "Just for me", which takes the split off.
+                // user's share, and "Just for me", which assigns the full share to the user.
                 <View className="mx-3 mb-3 overflow-hidden rounded-xl bg-secondary/60">
                   {sharePanel ? (
                     // Opens the split, as the account chip it stands in for did.

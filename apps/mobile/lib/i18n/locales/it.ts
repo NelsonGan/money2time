@@ -3328,7 +3328,6 @@ const it = {
       delete_shared: 'Questo conto è in un gruppo. Eliminandolo viene rimosso per tutti.',
       delete_shared_paid:
         'Questo conto è in un gruppo e ha dei pagamenti. Eliminandolo viene rimosso per tutti. I pagamenti restano, e quanto già pagato andrà restituito.',
-      remove_shared: 'Questo conto è in un gruppo. Verrà rimosso per tutti gli altri.',
       shared_album: 'Gruppo',
       in_group:
         'Questo conto appartiene al suo gruppo. Per toglierlo, selezionalo nella pagina del gruppo.',

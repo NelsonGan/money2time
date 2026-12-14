@@ -3322,7 +3322,6 @@ const tr = {
       delete_shared: 'Bu hesap bir grupta. Silerseniz herkes için kaldırılır.',
       delete_shared_paid:
         'Bu hesap bir grupta ve ödemeleri var. Silerseniz herkes için kaldırılır. Ödemeler kalır ve zaten ödenmiş tutar geri ödenmelidir.',
-      remove_shared: 'Bu hesap bir grupta. Diğer herkes için kaldırılır.',
       shared_album: 'Grup',
       in_group: 'Bu hesap kendi grubuna ait. Çıkarmak için grubun sayfasında seçin.',
       group_only:

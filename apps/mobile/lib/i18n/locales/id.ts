@@ -3326,7 +3326,6 @@ const id = {
       delete_shared: 'Tagihan ini ada di grup. Menghapusnya akan menghapusnya untuk semua orang.',
       delete_shared_paid:
         'Tagihan ini ada di grup dan sudah ada pembayaran. Menghapusnya akan menghapusnya untuk semua orang. Pembayarannya tetap ada, dan yang sudah dibayar harus dikembalikan.',
-      remove_shared: 'Tagihan ini ada di grup. Tagihan akan dihapus untuk semua orang lain.',
       shared_album: 'Grup',
       in_group: 'Tagihan ini milik grupnya. Untuk mengeluarkannya, pilih di halaman grup.',
       group_only:

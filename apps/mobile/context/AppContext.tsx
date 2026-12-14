@@ -780,8 +780,6 @@ interface AppContextValue extends Omit<AppState, 'transactions' | 'activeAccount
     rows: AlbumBillRowInput[],
     existingId?: string,
   ) => Promise<{ id: string; mine: boolean } | null>;
-  /** A group's bill that is no longer split: it leaves the group, for everyone, and stays the user's own entry. */
-  detachAlbumBill: (transactionId: string) => Promise<boolean>;
   /** A group's bill's own fields, saved on the user's entry alone (nothing goes to the group). */
   saveAlbumBillOwnFields: (
     transactionId: string,
@@ -5396,37 +5394,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   editGroupBillsRef.current = editGroupBills;
 
-  /** A group's bill that is no longer split: it leaves the group, for everyone, and stays the user's own entry. */
-  const detachAlbumBill = useCallback(
-    async (transactionId: string): Promise<boolean> => {
-      const tx = transactionsRef.current.find((item) => item.id === transactionId);
-      const groupId = tx?.albumGroupId;
-      if (!groupId) return true;
-      // Unmarked first, so no pass over the group between the delete and
-      // this takes the entry with the bill. Clearing its album category too
-      // returns it to a plain entry of the user's own (able to pick its own
-      // category and move between albums).
-      transactionsRepository.update(transactionId, {
-        albumGroupId: null,
-        albumCategory: null,
-        albumCategoryName: null,
-        albumCategoryIcon: null,
-      });
-      const sent = await sendGroupWrite(groupId, [deletedBillRow(transactionId)]);
-      if (!sent) {
-        transactionsRepository.update(transactionId, {
-          albumGroupId: groupId,
-          albumCategory: tx.albumCategory,
-          albumCategoryName: tx.albumCategoryName,
-          albumCategoryIcon: tx.albumCategoryIcon,
-        });
-      }
-      afterGroupWrite();
-      return sent;
-    },
-    [afterGroupWrite, sendGroupWrite],
-  );
-
   /** The group's bill a share belongs to, when its album is shared on this phone. */
   const groupBillOf = useCallback((splitId: string) => {
     const tx = transactionsRef.current.find(
@@ -9138,7 +9105,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             settleGroupDebt,
             deleteGroupRecording,
             saveAlbumBill,
-            detachAlbumBill,
             saveAlbumBillOwnFields,
             setGroupEntriesAccount,
             editGroupBills,
@@ -9309,7 +9275,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       settleGroupDebt,
       deleteGroupRecording,
       saveAlbumBill,
-      detachAlbumBill,
       saveAlbumBillOwnFields,
       setGroupEntriesAccount,
       editGroupBills,

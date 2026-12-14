@@ -111,7 +111,6 @@ function TransactionEditor({
     settings,
     getAccountById,
     saveAlbumBill,
-    detachAlbumBill,
     saveAlbumBillOwnFields,
     categories,
     quickEntryPrefs,
@@ -547,11 +546,10 @@ function TransactionEditor({
       splits: SplitDraft[],
       extras?: TransactionEditorSubmitExtras,
     ): Promise<boolean> => {
-      const isGroupBill = !!albumGroupId && !!transaction.albumGroupId;
-      if (albumGroupId && splits.some((row) => !row.isSelf)) {
+      if (albumGroupId && splits.length > 0) {
         // Only the user's own fields changed (account, longer note, receipt,
         // mood): saved here alone, with nothing sent or logged.
-        if (isGroupBill && billSignature(input, splits) === openedBillRef.current) {
+        if (transaction.albumGroupId && billSignature(input, splits) === openedBillRef.current) {
           saveAlbumBillOwnFields(transaction.id, {
             details: input.details ?? null,
             receiptUri: input.receiptUri ?? null,
@@ -576,28 +574,13 @@ function TransactionEditor({
         applyAlbum(input.type);
         return true;
       }
-      // No longer split: the bill leaves the group, for everyone, and stays
-      // the user's own entry (asked in `confirmSplitSubmit`, before closing).
-      if (isGroupBill && !(await detachAlbumBill(transaction.id))) return false;
-      saveOwnSplits(
-        isGroupBill
-          ? {
-              ...input,
-              albumCategory: null,
-              albumCategoryName: null,
-              albumCategoryIcon: null,
-            }
-          : input,
-        splits,
-        extras,
-      );
+      saveOwnSplits(input, splits, extras);
       applyAlbum(input.type);
       return true;
     },
     [
       albumGroupId,
       applyAlbum,
-      detachAlbumBill,
       saveAlbumBill,
       saveAlbumBillOwnFields,
       saveOwnSplits,
@@ -608,44 +591,24 @@ function TransactionEditor({
     ],
   );
 
-  // Taking everyone off a shared album's bill takes it from everyone else, so
-  // that is asked while the editor is still open: Cancel keeps every edit.
   const confirmSplitSubmit = useCallback(
-    (splits: SplitDraft[]) =>
-      new Promise<boolean>((resolve) => {
-        const leavesGroup =
-          !!albumGroupId && !!transaction.albumGroupId && !splits.some((row) => !row.isSelf);
-        if (!leavesGroup) {
-          // A change to a bill with payments on it: they stay, and anything
-          // paid past a share it lowers is owed back.
-          if (groupBillPaid && splitsSignature(splits) !== openedSplitsRef.current) {
-            Alert.alert(
-              I18n.t('albums.bill.edit_paid_title'),
-              I18n.t('albums.bill.edit_paid_message'),
-              [
-                { text: I18n.t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
-                { text: I18n.t('common.save'), onPress: () => resolve(true) },
-              ],
-              { cancelable: true, onDismiss: () => resolve(false) },
-            );
-            return;
-          }
-          resolve(true);
-          return;
-        }
-        // The bill stays in this album as the user's own, so the alert is the
-        // sentence alone, not "Remove from album".
+    (splits: SplitDraft[]) => {
+      if (!groupBillPaid || splitsSignature(splits) === openedSplitsRef.current) {
+        return Promise.resolve(true);
+      }
+      return new Promise<boolean>((resolve) => {
         Alert.alert(
-          I18n.t('albums.bill.remove_shared'),
-          undefined,
+          I18n.t('albums.bill.edit_paid_title'),
+          I18n.t('albums.bill.edit_paid_message'),
           [
             { text: I18n.t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
-            { text: I18n.t('common.remove'), style: 'destructive', onPress: () => resolve(true) },
+            { text: I18n.t('common.save'), onPress: () => resolve(true) },
           ],
           { cancelable: true, onDismiss: () => resolve(false) },
         );
-      }),
-    [albumGroupId, groupBillPaid, transaction.albumGroupId],
+      });
+    },
+    [groupBillPaid],
   );
 
   const initialSplits = useMemo<SplitDraft[] | undefined>(() => {
@@ -711,7 +674,7 @@ function TransactionEditor({
         }
         hideSplitMode={isInstalmentPayment || isGroupPayment}
         initialSplits={initialSplits}
-        groupBill={albumGroupId !== null}
+        albumGroupId={albumGroupId}
         albumCategories={albumCategories}
         initialTransferFee={initialTransferFee}
         openSplitBillOnMount={openSplitBillOnMount}
@@ -726,6 +689,7 @@ function TransactionEditor({
             : undefined
         }
         initialValues={{
+          albumGroupId: transaction.albumGroupId,
           type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
           // A bill a friend paid is edited whole; the expense is the user's share.
           amount: String(
@@ -787,5 +751,5 @@ function splitsSignature(rows: readonly SplitDraft[] | undefined): string {
   );
 }
 
-/** A shared album's bill stays an expense: to stop sharing it, take everyone off it. */
+/** A shared album's bill stays an expense. */
 const GROUP_BILL_TYPES: TransactionType[] = ['expense'];
