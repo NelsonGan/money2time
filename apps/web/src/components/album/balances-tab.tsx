@@ -54,8 +54,24 @@ export function BalancesTab({ group, onSettle }: { group: Group; onSettle: (targ
   }
 
   const multi = order.length > 1;
+  const activeInCurrency = (currency: string, memberId: string) =>
+    group.bills.some(
+      (bill) =>
+        !bill.deleted &&
+        bill.currency === currency &&
+        (bill.paidBy === memberId || bill.shares.some((share) => share.memberId === memberId && share.amount > 0)),
+    ) ||
+    group.payments.some(
+      (payment) => !payment.deleted && payment.currency === currency && (payment.fromMember === memberId || payment.toMember === memberId),
+    );
   const settledPeople = (currency: string) =>
-    group.members.filter((member) => member.userId && member.id !== selfId && !debts.some((debt) => debt.currency === currency && (debt.from === member.id || debt.to === member.id)));
+    group.members.filter(
+      (member) =>
+        member.userId &&
+        member.id !== selfId &&
+        activeInCurrency(currency, member.id) &&
+        !debts.some((debt) => debt.currency === currency && (debt.from === member.id || debt.to === member.id)),
+    );
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,11 +79,24 @@ export function BalancesTab({ group, onSettle }: { group: Group; onSettle: (targ
       <section className="flex flex-wrap justify-center gap-x-10 gap-y-3 py-4 text-center">
         {order.map((currency) => {
           const net = nets.get(currency) ?? 0;
+          const involvedInOpen =
+            net === 0 &&
+            debts.some((debt) => debt.currency === currency && (debt.from === selfId || debt.to === selfId));
           return (
             <div key={currency} className="min-w-0">
-              <p className="text-[15px] font-semibold text-foreground-soft">{net < 0 ? t("balances.youOwe") : net > 0 ? t("balances.youAreOwed") : t("balances.settled")}</p>
-              <p className={`mt-0.5 text-[38px] font-extrabold leading-tight tracking-[-0.03em] tabular ${net < 0 ? "text-primary" : "text-success"}`}>
-                {net === 0 ? <span className="inline-flex items-center gap-1.5">{multi ? currency : null}<Icon name="check" size={32} /></span> : money(Math.abs(net) / 100, currency)}
+              <p className="text-[15px] font-semibold text-foreground-soft">
+                {net < 0 ? t("balances.youOwe") : net > 0 ? t("balances.youAreOwed") : involvedInOpen ? t("balances.whoOwesWhom") : t("balances.settled")}
+              </p>
+              <p className={`mt-0.5 text-[38px] font-extrabold leading-tight tracking-[-0.03em] tabular ${net < 0 ? "text-primary" : involvedInOpen ? "text-foreground-soft" : "text-success"}`}>
+                {net === 0 ? (
+                  involvedInOpen ? (
+                    money(0, currency)
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5">{multi ? currency : null}<Icon name="check" size={32} /></span>
+                  )
+                ) : (
+                  money(Math.abs(net) / 100, currency)
+                )}
               </p>
             </div>
           );
@@ -153,30 +182,32 @@ export function BalancesTab({ group, onSettle }: { group: Group; onSettle: (targ
       ) : null}
 
       {/* What the group spent, what the user paid, and their share. */}
-      <section className="rounded-[24px] border border-border bg-card px-5 pb-5 pt-4 shadow-[var(--shadow-soft)]">
-        <h2 className="mb-3 text-[18px] font-extrabold tracking-[-0.01em]">{t("balances.groupSpending")}</h2>
-        {order.map((currency) => {
-          const entry = spending.get(currency);
-          if (!entry) return null;
-          return (
-            <div key={currency} className="mb-2 last:mb-0">
-              {multi ? <CurrencyChip currency={currency} /> : null}
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { label: t("balances.total"), value: entry.total },
-                  { label: t("balances.youPaid"), value: entry.selfPaid },
-                  { label: t("balances.yourShare"), value: entry.selfShare },
-                ].map((tile) => (
-                  <div key={tile.label} className="min-w-0 rounded-[16px] bg-background-subtle px-2.5 py-2.5">
-                    <p className="truncate text-[12.5px] font-semibold text-foreground-soft">{tile.label}</p>
-                    <TileFigure text={money(tile.value, currency)} />
-                  </div>
-                ))}
+      {spending.size > 0 ? (
+        <section className="rounded-[24px] border border-border bg-card px-5 pb-5 pt-4 shadow-[var(--shadow-soft)]">
+          <h2 className="mb-3 text-[18px] font-extrabold tracking-[-0.01em]">{t("balances.groupSpending")}</h2>
+          {order.map((currency) => {
+            const entry = spending.get(currency);
+            if (!entry) return null;
+            return (
+              <div key={currency} className="mb-2 last:mb-0">
+                {multi ? <CurrencyChip currency={currency} /> : null}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { label: t("balances.total"), value: entry.total },
+                    { label: t("balances.youPaid"), value: entry.selfPaid },
+                    { label: t("balances.yourShare"), value: entry.selfShare },
+                  ].map((tile) => (
+                    <div key={tile.label} className="min-w-0 rounded-[16px] bg-background-subtle px-2.5 py-2.5">
+                      <p className="truncate text-[12.5px] font-semibold text-foreground-soft">{tile.label}</p>
+                      <TileFigure text={money(tile.value, currency)} />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </section>
+            );
+          })}
+        </section>
+      ) : null}
 
       <Activity group={group} />
     </div>

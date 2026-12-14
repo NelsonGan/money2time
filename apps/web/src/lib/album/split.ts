@@ -103,8 +103,8 @@ export function splitCents({ method, totalCents, people, values, selfId }: Split
     case "amount":
       return typed.map((value) => Math.max(0, toCents(value)));
     case "percent": {
-      const given = typed.reduce((sum, value) => sum + toCents(value), 0);
-      if (given === 10000) return scaleCents(typed, totalCents, prefer);
+      const given = typed.reduce((sum, value) => sum + Math.max(0, toCents(value)), 0);
+      if (given === 10000 && !typed.some((value) => value < 0)) return scaleCents(typed, totalCents, prefer);
       return typed.map((value) => Math.max(0, Math.round((totalCents * value) / 100)));
     }
     case "shares":
@@ -122,18 +122,20 @@ export function splitCents({ method, totalCents, people, values, selfId }: Split
 export function splitShares(input: SplitInput): { shares: Share[]; problem: SplitProblem | null } {
   const { method, totalCents, people, values } = input;
   if (people.length === 0) return { shares: [], problem: { kind: "nobody" } };
+  const typed = people.map((id) => readValue(values[id]));
   const amounts = splitCents(input);
   const shares = people.flatMap((memberId, index) => (amounts[index] > 0 ? [{ memberId, amount: amounts[index] / 100 }] : []));
   let problem: SplitProblem | null = null;
   if (method === "amount") {
-    const diff = totalCents - amounts.reduce((sum, value) => sum + value, 0);
+    const diff = totalCents - typed.reduce((sum, value) => sum + toCents(value), 0);
     if (diff > 0) problem = { kind: "amount_left", cents: diff };
     if (diff < 0) problem = { kind: "amount_over", cents: -diff };
   } else if (method === "percent") {
-    const given = people.reduce((sum, id) => sum + toCents(readValue(values[id])), 0);
-    if (given !== 10000) problem = { kind: "percent", given: given / 100 };
+    const hasNegative = typed.some((value) => value < 0);
+    const given = typed.reduce((sum, value) => sum + Math.max(0, toCents(value)), 0);
+    if (hasNegative || given !== 10000) problem = { kind: "percent", given: given / 100 };
   } else if (method === "shares") {
-    if (!people.some((id) => readValue(values[id]) > 0)) problem = { kind: "no_shares" };
+    if (typed.some((value) => value < 0) || !typed.some((value) => value > 0)) problem = { kind: "no_shares" };
   } else if (method === "adjust") {
     if (amounts.some((value) => value < 0)) problem = { kind: "adjust_over" };
   }
@@ -147,10 +149,10 @@ export function splitShares(input: SplitInput): { shares: Share[]; problem: Spli
  * exactly 100), one share each, or each person's difference from an even
  * split (the app's `initialMethodValues`).
  */
-export function valuesFor(method: SplitMethod, current: SplitInput): Record<string, string> {
+export function valuesFor(method: SplitMethod, current: SplitInput, overrideAmounts?: readonly number[]): Record<string, string> {
   const { people, totalCents, selfId } = current;
   const prefer = Math.max(0, people.indexOf(selfId ?? ""));
-  const amounts = splitCents(current).map((value) => Math.max(0, value));
+  const amounts = (overrideAmounts ?? splitCents(current)).map((value) => Math.max(0, value));
   const out: Record<string, string> = {};
   if (method === "amount") {
     people.forEach((id, index) => (out[id] = trimNumber(amounts[index] / 100)));

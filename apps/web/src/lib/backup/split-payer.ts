@@ -90,7 +90,7 @@ export function owedToPayers<T extends PayerSplit>(splits: readonly T[], expense
 }
 
 /** One person's balance with the user: positive when they owe the user, negative when the user owes them. */
-export type PersonBalance = { person: string; net: number; count: number };
+export type PersonBalance = { person: string; key?: string; net: number; count: number };
 
 /**
  * Open shares netted per person, the biggest balance (either way) first, as
@@ -104,7 +104,7 @@ export function netByPerson(
   const map = new Map<string, PersonBalance>();
   const add = (person: string, amount: number, partyKeyOf?: string) => {
     const key = partyKeyOf ?? person.toLocaleLowerCase();
-    const entry = map.get(key) ?? { person, net: 0, count: 0 };
+    const entry = map.get(key) ?? { person, ...(partyKeyOf ? { key: partyKeyOf } : null), net: 0, count: 0 };
     entry.net = Math.round((entry.net + amount) * 100) / 100;
     entry.count += 1;
     map.set(key, entry);
@@ -186,6 +186,8 @@ export function balancesByAlbum(
    * null, and the album's entries say it.
    */
   groupNet?: (albumId: string) => { netByCurrency: CurrencyAmount[]; count: number } | null,
+  /** Converts a foreign currency amount into `mainCurrency` so multi-currency/foreign album nets rank and color accurately. */
+  toMain?: (amount: number, currency: string) => number | null,
 ): { people: PersonBalance[]; albums: AlbumBalance[] } {
   const albums = allAlbums.filter((album) => shared.has(album.id));
   const inAlbums = new Set(albums.flatMap((album) => album.txIds));
@@ -202,10 +204,30 @@ export function balancesByAlbum(
       const group = groupNet?.(album.id);
       if (group) {
         // Listed while the user owes or is owed anything in it, even when it
-        // comes to nothing; the bar's main-currency net is the group's too.
+        // comes to nothing; the bar's net converts every currency of the group's net.
         if (group.count === 0) return [];
-        const main = group.netByCurrency.find((entry) => entry.currency === mainCurrency);
-        return [{ id: album.id, name: album.name, net: main ? main.amount : net, netByCurrency: group.netByCurrency, people, open: group.count }];
+        let groupBaseNet = 0;
+        if (group.netByCurrency.length > 0) {
+          // Every currency converted, or none of it: a currency with no rate
+          // must neither be dropped (flipping the sign) nor added as if it
+          // were the main currency. Without a rate the main-currency entry
+          // (else the entries' own main-currency net) stands in, as before.
+          let converted: number | null = toMain ? 0 : null;
+          if (toMain) {
+            for (const entry of group.netByCurrency) {
+              const value = entry.currency === mainCurrency ? entry.amount : toMain(entry.amount, entry.currency);
+              if (value === null) {
+                converted = null;
+                break;
+              }
+              converted = (converted ?? 0) + value;
+            }
+          }
+          const main = group.netByCurrency.find((entry) => entry.currency === mainCurrency);
+          groupBaseNet = converted ?? (main ? main.amount : net);
+          groupBaseNet = Math.round(groupBaseNet * 100) / 100;
+        }
+        return [{ id: album.id, name: album.name, net: groupBaseNet, netByCurrency: group.netByCurrency, people, open: group.count }];
       }
       if (people.length === 0) return [];
       return [{ id: album.id, name: album.name, net, netByCurrency: netByCurrency(owes, owe, mainCurrency), people }];

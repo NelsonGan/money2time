@@ -8,7 +8,7 @@ import { albumCategoryIconOf, albumCategoryIn } from "@/lib/album/categories";
 import { billEffect } from "@/lib/album/debts";
 import type { Bill, Group } from "@/lib/album/group";
 
-import { Button, CategoryIcon, Icon, Mascot, useCategoryLabel, useDay, useMoney } from "./ui";
+import { Button, CategoryIcon, currencyOrder, Icon, Mascot, useCategoryLabel, useDay, useMoney } from "./ui";
 
 /**
  * A bill's row beside its title: who paid the whole bill under it, and on the
@@ -41,7 +41,9 @@ export function TransactionsTab({ group, onOpen, onAdd }: { group: Group; onOpen
   const label = useCategoryLabel(group.categories);
   const sides = useBillSides(group);
   const days = useMemo(() => {
-    const live = group.bills.filter((bill) => !bill.deleted).sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : a.createdAt < b.createdAt ? 1 : -1));
+    const live = group.bills
+      .filter((bill) => !bill.deleted)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
     const out: { date: string; bills: Bill[]; totals: Map<string, number> }[] = [];
     for (const bill of live) {
       let current = out.at(-1);
@@ -53,6 +55,11 @@ export function TransactionsTab({ group, onOpen, onAdd }: { group: Group; onOpen
       current.totals.set(bill.currency, (current.totals.get(bill.currency) ?? 0) + cents(bill.amount));
     }
     return out;
+  }, [group.bills]);
+  const currencyCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const bill of group.bills) if (!bill.deleted) counts.set(bill.currency, (counts.get(bill.currency) ?? 0) + 1);
+    return counts;
   }, [group.bills]);
 
   if (!days.length) {
@@ -82,7 +89,11 @@ export function TransactionsTab({ group, onOpen, onAdd }: { group: Group; onOpen
                 {new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(`${date}T12:00:00`))}
               </span>
             </span>
-            <span className="text-right text-[14px] font-bold text-error tabular">{[...totals].map(([currency, total]) => money(total / 100, currency)).join(" · ")}</span>
+            <span className="text-right text-[14px] font-bold text-error tabular">
+              {currencyOrder(totals.keys(), currencyCounts)
+                .map((currency) => money((totals.get(currency) ?? 0) / 100, currency))
+                .join(" · ")}
+            </span>
           </header>
           <ul className="flex flex-col gap-2">
             {bills.map((bill) => {

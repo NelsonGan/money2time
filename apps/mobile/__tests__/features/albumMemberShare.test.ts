@@ -125,6 +125,21 @@ it('keeps offline category rows at the chart’s selected share and frozen conve
   expect(personalBreakdownRow(entry, self)).toMatchObject({ amount: 30, reportingAmount: 60 });
   expect(personalBreakdownRow(entry, ben)).toBeNull();
   expect(personalBreakdownRow(entry, null)).toBe(entry);
+
+  // Paid-for-others-only bill fully paid back: entry.amount drops to 0, but Aisha's share stays.
+  const paidForOther = {
+    amount: 0,
+    reportingAmount: 0,
+    currency: 'USD',
+    reportingCurrency: 'MYR',
+    fxRate: 4.5,
+    splits: [makeSplit({ isSelf: true, amount: 0 }), makeSplit({ amount: 100 })],
+  };
+  expect(personalBreakdownRow(paidForOther, aisha)).toMatchObject({
+    amount: 100,
+    reportingAmount: 450,
+  });
+  expect(personalBreakdownRow(paidForOther, self)).toBeNull();
 });
 
 describe('shared Breakdown chart and category rows', () => {

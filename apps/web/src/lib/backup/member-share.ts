@@ -77,15 +77,27 @@ export function tripPeople(splitsByTx: ReadonlyMap<string, readonly PayerSplit[]
 }
 
 /** Scale both display modes by the same share, keeping each entry's original rate. */
-export function memberTransactions<T extends { id: string; originalAmount: number; amount: number; hours: number }>(
+export function memberTransactions<
+  T extends { id: string; originalAmount: number; amount: number; hours: number; reportingRate?: number; currency?: string },
+>(
   txs: readonly T[],
   splitsByTx: ReadonlyMap<string, readonly PayerSplit[]>,
   member: TripMember,
+  hoursFor?: (amount: number, tx: T) => number,
+  /** The main currency: a share in another one with no saved rate is left out, not counted 1:1. */
+  mainCurrency?: string,
 ): T[] {
   return txs.flatMap((tx) => {
     const original = Math.abs(tx.originalAmount);
     const share = memberShare(splitsByTx.get(tx.id), original, member);
-    if (share <= 0 || original <= 0) return [];
+    if (share <= 0) return [];
+    if (original <= 0) {
+      const saved = tx.reportingRate && tx.reportingRate > 0 ? tx.reportingRate : null;
+      const rate = saved ?? (!tx.currency || !mainCurrency || tx.currency === mainCurrency ? 1 : null);
+      if (rate === null) return [];
+      const amount = Math.round(share * rate * 100) / 100;
+      return [{ ...tx, amount, hours: hoursFor ? hoursFor(amount, tx) : 0 }];
+    }
     const ratio = share / original;
     return [{ ...tx, amount: tx.amount * ratio, hours: tx.hours * ratio }];
   });
@@ -136,9 +148,19 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
   selfId: string,
   toMain: (amount: number, tx: T) => number | null,
   hoursFor: (amount: number, tx: T) => number,
+  /** Optional display name of `memberId`, so non-group local splits can match them too. */
+  memberName?: string | null,
 ): T[] {
-  const scaled = (tx: T, share: number, whole: number): T[] =>
-    share > 0 && whole > 0 ? [{ ...tx, amount: (tx.amount * share) / whole, hours: (tx.hours * share) / whole, spending: true }] : [];
+  const scaled = (tx: T, share: number, whole: number): T[] => {
+    if (!(share > 0)) return [];
+    if (whole > 0) {
+      return [{ ...tx, amount: (tx.amount * share) / whole, hours: (tx.hours * share) / whole, spending: true }];
+    }
+    const converted = toMain(share, tx);
+    if (converted === null) return [];
+    const amount = Math.round(converted * 100) / 100;
+    return [{ ...tx, originalAmount: share, amount, hours: hoursFor(amount, tx), spending: true }];
+  };
   const billRows = (tx: T, bill: GroupShareBill): T[] => {
     const share = groupBillShare(bill, memberId);
     if (!(share > 0)) return [];
@@ -154,8 +176,11 @@ export function groupBreakdownTransactions<T extends { id: string; originalAmoun
       if (bill && !bill.deleted) return billRows(tx, bill);
       if (bill || isBillPaymentEntry(tx.id) || !tx.spending) return [];
       if (memberId === null) return [tx];
-      if (memberId !== selfId) return [];
-      return scaled(tx, memberShare(splitsByTx.get(tx.id), original, { kind: "self" }), original);
+      if (memberId === selfId) {
+        return scaled(tx, memberShare(splitsByTx.get(tx.id), original, { kind: "self" }), original);
+      }
+      if (!memberName) return [];
+      return scaled(tx, memberShare(splitsByTx.get(tx.id), original, { kind: "person", key: personKey(memberName) }), original);
     }),
     ...others.flatMap((tx) => {
       const bill = bills.get(tx.id);

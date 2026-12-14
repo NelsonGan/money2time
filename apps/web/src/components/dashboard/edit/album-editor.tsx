@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
 
+import { groupAlbumIds } from "@/lib/backup/album-group-net";
 import { shiftMonthKey } from "@/lib/backup/dates";
+import { isBillPaymentEntry } from "@/lib/backup/member-share";
 import type { Model, Trip, Tx } from "@/lib/backup/model";
 import { compareNewestFirst } from "@/lib/backup/order";
 import type { AlbumRow } from "@/lib/backup/types";
@@ -51,6 +53,10 @@ function albumRows(model: Model): AlbumRow[] {
  */
 function albumGroupBillIds(model: Model, albumId: string): Set<string> {
   return new Set(model.txs.filter((tx) => tx.albumGroupId === albumId).map((tx) => tx.id));
+}
+
+function isSharedAlbum(model: Model, albumId: string): boolean {
+  return groupAlbumIds(model.raw).has(albumId) || albumGroupBillIds(model, albumId).size > 0;
 }
 
 /** The album as stored, with its `updated_at`. */
@@ -393,8 +399,9 @@ function AlbumTransactionsForm({ trip: shown, onClose }: { trip: Trip; onClose: 
     return add.length + remove.length;
   };
   const locked = useMemo(() => albumGroupBillIds(model, shown.id), [model, shown.id]);
+  const shared = useMemo(() => isSharedAlbum(model, shown.id), [model, shown.id]);
   return (
-    <AlbumTransactionsPicker initial={base.txIds} touches={touches} locked={locked} noAdding={locked.size > 0} title={t("editTransactions")} doneLabel={t("save")} onDone={(ids) => void save(ids)} onClose={onClose} busy={busy} disabled={!ready}>
+    <AlbumTransactionsPicker initial={base.txIds} touches={touches} locked={locked} noAdding={shared} title={t("editTransactions")} doneLabel={t("save")} onDone={(ids) => void save(ids)} onClose={onClose} busy={busy} disabled={!ready}>
       <EditBlocked />
       <EditError message={error} onReload={reload} />
     </AlbumTransactionsPicker>
@@ -411,7 +418,7 @@ export function AlbumActions({ trip }: { trip: Trip }) {
   // A shared album the user is still in is deleted in the app, which leaves
   // it (or ends it for everyone) first. One with no bills yet still offers
   // it, and the phone says no.
-  const shared = useMemo(() => albumGroupBillIds(model, trip.id).size > 0, [model, trip.id]);
+  const shared = useMemo(() => isSharedAlbum(model, trip.id), [model, trip.id]);
 
   const remove = async () => {
     if (!ready || busy) return;
@@ -487,12 +494,12 @@ export function AlbumBulkMenu({ selected, onDone }: { selected: Tx[]; onDone: ()
   const t = useTranslations("dashboard.edit.album");
   const { fullModel: model } = useDashboard();
   const { run, busy, error, ready } = useEditRun();
-  const expenses = selected.filter((tx) => tx.type === "expense");
+  const expenses = selected.filter((tx) => tx.type === "expense" && !tx.albumGroupId && !isBillPaymentEntry(tx.id));
   const left = selected.length - expenses.length;
   // The albums that take entries made elsewhere: not a shared one (only its
   // own bills), an archived one or one no longer shared.
   const trips = useMemo(
-    () => model.trips.filter((trip) => !trip.archived && !trip.ended && albumGroupBillIds(model, trip.id).size === 0),
+    () => model.trips.filter((trip) => !trip.archived && !trip.ended && !isSharedAlbum(model, trip.id)),
     [model],
   );
 

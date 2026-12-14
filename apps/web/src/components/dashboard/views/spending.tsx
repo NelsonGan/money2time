@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { lineOf } from "@/lib/backup/album-lines";
 import { dayRange, daysBetween } from "@/lib/backup/dates";
+import { expenseShareAndOwed, groupSplitsByTx } from "@/lib/backup/expense-share-split";
 import type { Tx } from "@/lib/backup/model";
 
 import { breakdown, merchants, monthlyFlows, totals, weekdayIndex, weekdayLabels } from "../aggregate";
@@ -13,6 +14,7 @@ import { Donut } from "../charts/donut";
 import { EXPENSE_COLOR, OTHER_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
 import { PeopleSplit, partsByPerson } from "../people";
+import { ShareOwedLine } from "../share-owed";
 import { ZERO, addAmt, useDashboard, useFormat, useMonthLabels, usePeriodTxs, type Amt } from "../state";
 import { Card, CategoryGlyph, Delta, Empty, Kpi, RankRow, SliceGlyph, useSliceName } from "../ui";
 import { TxList } from "./transactions";
@@ -93,6 +95,11 @@ export function BreakdownView({ kind }: { kind: "spending" | "earning" }) {
   const sliceName = useSliceName();
   const sliceOf = (id: string) => parents.find((p) => p.id === id);
   const isSpending = kind === "spending";
+  const splitsByTx = useMemo(() => groupSplitsByTx(model.splits), [model.splits]);
+  const totalShareSplit = useMemo(
+    () => (isSpending ? expenseShareAndOwed(rows, splitsByTx) : null),
+    [isSpending, rows, splitsByTx],
+  );
 
   return (
     <div className="space-y-5">
@@ -102,7 +109,12 @@ export function BreakdownView({ kind }: { kind: "spending" | "earning" }) {
           tone={isSpending ? "expense" : "income"}
           label={isSpending ? t("totalSpent") : t("totalEarned")}
           value={f.value(total)}
-          sub={f.other(total)}
+          sub={
+            <>
+              <span>{f.other(total)}</span>
+              {totalShareSplit?.hasOwed ? <ShareOwedLine split={totalShareSplit} variant="bar" className="mt-3" /> : null}
+            </>
+          }
           delta={<Delta current={total.money} previous={totalBefore.money} invert={isSpending} formatPercent={f.percent} label={tc("vsPrevious")} />}
           split={<PeopleSplit parts={personParts} />}
         />
@@ -155,20 +167,24 @@ export function BreakdownView({ kind }: { kind: "spending" | "earning" }) {
                 }
               />
               <div className="max-h-[420px] w-full min-w-0 flex-1 space-y-0.5 overflow-y-auto pr-1">
-                {shown.map((slice, i) => (
-                  <RankRow
-                    key={slice.id}
-                    active={hover === slice.id}
-                    onClick={selected ? undefined : () => setParentId(slice.id)}
-                    icon={<SliceGlyph slice={slice} name={sliceName(slice)} size={28} />}
-                    name={sliceName(slice)}
-                    meta={`${f.percent(shownTotal.money ? slice.amt.money / shownTotal.money : 0)} · ${tc("transactions", { count: slice.count })}`}
-                    value={f.value(slice.amt)}
-                    other={f.other(slice.amt)}
-                    share={shownTotal.money ? slice.amt.money / shownTotal.money : 0}
-                    color={selected ? shade(selected.color, i, shown.length) : slice.color}
-                  />
-                ))}
+                {shown.map((slice, i) => {
+                  const rowSplit = isSpending && slice.txs ? expenseShareAndOwed(slice.txs, splitsByTx) : null;
+                  return (
+                    <RankRow
+                      key={slice.id}
+                      active={hover === slice.id}
+                      onClick={selected ? undefined : () => setParentId(slice.id)}
+                      icon={<SliceGlyph slice={slice} name={sliceName(slice)} size={28} />}
+                      name={sliceName(slice)}
+                      meta={`${f.percent(shownTotal.money ? slice.amt.money / shownTotal.money : 0)} · ${tc("transactions", { count: slice.count })}`}
+                      note={rowSplit?.hasOwed ? <ShareOwedLine split={rowSplit} className="mt-1" /> : undefined}
+                      value={f.value(slice.amt)}
+                      other={f.other(slice.amt)}
+                      share={shownTotal.money ? slice.amt.money / shownTotal.money : 0}
+                      color={selected ? shade(selected.color, i, shown.length) : slice.color}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}

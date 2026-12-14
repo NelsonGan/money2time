@@ -49,7 +49,7 @@ import {
 import { triggerHaptic } from '~/services/haptics';
 import type { Album } from '~/types';
 import { cn } from '~/utils';
-import { formatAmount } from '~/utils/formatters';
+import { formatAmount, formatHours } from '~/utils/formatters';
 
 import { AlbumCard } from '../components/AlbumCard';
 import { AlbumMapPanel } from '../components/AlbumMapPanel';
@@ -88,16 +88,17 @@ export function AlbumsScreen({
     getAlbumStats,
     settings,
     rateTable,
+    monthlyWages,
   } = useApp();
   // Album totals are read through the identity-stable `getAlbumStats`; the
   // transaction list, the shared albums' groups (a card counts the user's
-  // share of their bills) and the rates are what tell the cards and pins to
-  // re-read them.
+  // share of their bills), the rates and monthly wages (time mode) are what
+  // tell the cards and pins to re-read them.
   const { transactions } = useTransactions();
   const groupsVersion = useSyncExternalStore(subscribeAlbumGroups, albumGroupsVersion);
   const statsVersion = useMemo(
-    () => [transactions, groupsVersion, rateTable],
-    [groupsVersion, rateTable, transactions],
+    () => [transactions, groupsVersion, rateTable, monthlyWages],
+    [groupsVersion, monthlyWages, rateTable, transactions],
   );
   const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
@@ -192,6 +193,7 @@ export function AlbumsScreen({
   // tab is about the albums too).
   const assistantPage = useMemo<AssistantPage>(() => {
     const kind = tab === 'groups' ? 'groups' : 'albums';
+    const isTimeMode = settings.displayMode === 'time';
     const totals = lists[kind].current
       .map((album) => ({ album, total: getAlbumStats(album.id).totalSpent }))
       .sort((a, b) => b.total - a.total);
@@ -199,7 +201,9 @@ export function AlbumsScreen({
       kind,
       totals.map(({ album, total }) => ({
         name: album.name,
-        total: formatAmount(total, settings, { showSign: false }),
+        total: isTimeMode
+          ? formatHours(total, settings)
+          : formatAmount(total, settings, { showSign: false }),
       })),
     );
     // statsVersion: the album totals change with the entries.

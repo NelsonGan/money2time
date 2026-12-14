@@ -22,7 +22,7 @@ import {
   useAlbumBillSide,
   useAlbumBillView,
 } from '~/features/albums/lib/albumBillSides';
-import { isGroupPaymentRow } from '~/features/albums/lib/groupRecordings';
+import { isGroupPaymentRow, isGroupPaymentSelf } from '~/features/albums/lib/groupRecordings';
 import { PersonAvatar } from '~/features/sharedLedgers/components/PersonAvatar';
 import { shortName, useOpenLedgerPeople } from '~/features/sharedLedgers/lib/ledgerPeople';
 import { PersonAvatar as InitialAvatar } from '~/features/transactions/components/PersonAvatar';
@@ -268,8 +268,9 @@ export function TransactionAccountBadge({
    * The pill names a person (the friend who paid the bill), not an account:
    * their avatar, as Balances and the album draw them, in place of the logo.
    */
-  person?: { name: string | null } | null;
+  person?: { name: string | null; isSelf?: boolean } | null;
 }) {
+  const me = useSelfPerson();
   const labelSizeClass = compact ? 'text-[10px] leading-[12px]' : 'text-[11px] leading-[14px]';
   return (
     <View
@@ -286,9 +287,10 @@ export function TransactionAccountBadge({
           importantForAccessibility="no-hide-descendants"
         >
           <InitialAvatar
-            name={person.name}
-            partyKey={debtPartyKey(person.name)}
+            name={person.isSelf ? me.name : person.name}
+            partyKey={person.isSelf ? null : debtPartyKey(person.name)}
             size={compact ? 11 : 13}
+            imageUri={person.isSelf ? me.avatarUri : null}
           />
         </View>
       ) : account ? (
@@ -777,7 +779,14 @@ const TransactionItemBody = memo(
                 label={fromAccountLabel}
                 compact={compact}
                 className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                person={groupPayment ? { name: fromAccountLabel } : null}
+                person={
+                  groupPayment
+                    ? {
+                        name: fromAccountLabel,
+                        isSelf: isGroupPaymentSelf(transaction.fromAccountId),
+                      }
+                    : null
+                }
               />
               <View className="shrink-0">
                 <ArrowRight size={compact ? 10 : 12} color={themeColors.textMuted} />
@@ -787,7 +796,14 @@ const TransactionItemBody = memo(
                 label={toAccountLabel}
                 compact={compact}
                 className={compact ? 'min-w-[40px] shrink' : 'min-w-[44px] shrink'}
-                person={groupPayment ? { name: toAccountLabel } : null}
+                person={
+                  groupPayment
+                    ? {
+                        name: toAccountLabel,
+                        isSelf: isGroupPaymentSelf(transaction.toAccountId),
+                      }
+                    : null
+                }
               />
             </View>
           ) : accountSubtitleLabel && instalmentLabel ? (

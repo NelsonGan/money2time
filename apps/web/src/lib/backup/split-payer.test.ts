@@ -73,8 +73,8 @@ test("a real user is one person whatever name they were typed under", () => {
     [],
   );
   assert.deepEqual(balances, [
-    { person: "Aisha", net: 50, count: 2 },
-    { person: "Aisha", net: 5, count: 1 },
+    { person: "Aisha", key: "member:u1", net: 50, count: 2 },
+    { person: "Aisha", key: "aisha", net: 5, count: 1 },
   ]);
 });
 
@@ -154,4 +154,41 @@ test("a currency that nets to nothing is left out of an album's balance", () => 
   assert.deepEqual(netByCurrency([{ amount: 10, currency: "EUR" }, { amount: 5, currency: "USD" }], [{ amount: 10, currency: "EUR" }]), [
     { currency: "USD", amount: 5 },
   ]);
+});
+
+test("balancesByAlbum converts multi-currency, foreign-only and level shared album nets with toMain", () => {
+  const rates: Record<string, number> = { MYR: 1, JPY: 0.03 };
+  const toMain = (amount: number, currency: string) => (rates[currency] ? amount * rates[currency] : null);
+  const multi = balancesByAlbum(
+    [{ person: "Alice", amountBase: 50, amount: 50, currency: "MYR", txId: "b1" }],
+    [],
+    [{ id: "jp", name: "Japan", txIds: ["b1"] }],
+    new Set(["jp"]),
+    "MYR",
+    () => ({ netByCurrency: [{ currency: "MYR", amount: 10 }, { currency: "JPY", amount: -10000 }], count: 2 }),
+    toMain,
+  );
+  assert.equal(multi.albums[0].net, -290);
+
+  const foreignOnly = balancesByAlbum(
+    [],
+    [],
+    [{ id: "jp", name: "Japan", txIds: [] }],
+    new Set(["jp"]),
+    "MYR",
+    () => ({ netByCurrency: [{ currency: "JPY", amount: -10000 }], count: 1 }),
+    toMain,
+  );
+  assert.equal(foreignOnly.albums[0].net, -300);
+
+  const level = balancesByAlbum(
+    [{ person: "Alice", amountBase: 50, amount: 50, currency: "MYR", txId: "b1" }],
+    [],
+    [{ id: "jp", name: "Japan", txIds: ["b1"] }],
+    new Set(["jp"]),
+    "MYR",
+    () => ({ netByCurrency: [], count: 1 }),
+    toMain,
+  );
+  assert.equal(level.albums[0].net, 0);
 });

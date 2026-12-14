@@ -175,6 +175,30 @@ describe('the activity log, one line each', () => {
     );
   });
 
+  it('formats before-share in its own currency and flags currency-only changes', () => {
+    const currencyCtx = {
+      ...ctx,
+      money: (amount: number, currency: string) => `${currency} ${amount}`,
+    };
+    const usdDinner: AlbumBillSnapshot = { ...dinner(60), currency: 'USD' };
+    const myrDinner: AlbumBillSnapshot = { ...dinner(240), currency: 'MYR' };
+    expect(
+      describeActivity(entry({ bill: { before: usdDinner, after: myrDinner } }), currencyCtx),
+    ).toMatchObject({
+      text: 'Tess changed Dinner: USD 60 → MYR 240',
+      mine: 'Your share USD 20 → MYR 80',
+    });
+    const sameNumberDifferentCurrency: AlbumBillSnapshot = { ...dinner(60), currency: 'MYR' };
+    expect(
+      describeActivity(
+        entry({ bill: { before: usdDinner, after: sameNumberDifferentCurrency } }),
+        currencyCtx,
+      ),
+    ).toMatchObject({
+      mine: 'Your share USD 20 → MYR 20',
+    });
+  });
+
   it('groups the lines by day, newest first as they come', () => {
     const lines = [
       { ...describeActivity(entry({ id: 'a', createdAt: '2026-11-14T10:00:00.000Z' }), ctx) },

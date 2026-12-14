@@ -105,11 +105,24 @@ export function GroupBillForm({ tx, group, bill, onClose }: { tx: Tx; group: Alb
   };
 
   // The shares as the group keeps them: everyone ticked, evenly or as typed.
+  // An even bill keeps its original odd-cent assignment while the total and
+  // included members stay unchanged, so editing private fields never steals
+  // an odd cent or mutates the group's bill.
   const on = people.filter((member) => included.has(member.id));
   const typedTotal = evaluateAmount(total, f.locale);
-  const shares = evenly
-    ? distributeEvenly(typedTotal ?? 0, on.length).map((amount, index) => ({ memberId: on[index].id, amount }))
-    : on.map((member) => ({ memberId: member.id, amount: Math.max(0, evaluateAmount(amounts[member.id] ?? "", f.locale) ?? 0) }));
+  const initialIncludedIds = useMemo(() => [...initialShares].filter(([, amount]) => cents(amount) > 0).map(([id]) => id), [initialShares]);
+  const keepEven =
+    evenly &&
+    evenAtStart &&
+    typedTotal !== null &&
+    cents(typedTotal) === cents(bill.amount) &&
+    on.length === initialIncludedIds.length &&
+    initialIncludedIds.every((id) => included.has(id));
+  const shares = keepEven
+    ? on.map((member) => ({ memberId: member.id, amount: initialShares.get(member.id) ?? 0 }))
+    : evenly
+      ? distributeEvenly(typedTotal ?? 0, on.length).map((amount, index) => ({ memberId: on[index].id, amount }))
+      : on.map((member) => ({ memberId: member.id, amount: Math.max(0, evaluateAmount(amounts[member.id] ?? "", f.locale) ?? 0) }));
   const sum = shares.reduce((acc, share) => acc + cents(share.amount), 0) / 100;
   const account = accountId ? (model.accountById.get(accountId) ?? null) : null;
   const userPays = paidBy === selfId;

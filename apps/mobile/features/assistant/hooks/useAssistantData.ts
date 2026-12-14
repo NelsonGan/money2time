@@ -2,9 +2,11 @@ import { useCallback, useRef } from 'react';
 
 import { useApp, useTransactions } from '~/context/AppContext';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
+import { albumRatesInto, rateTableWithAlbumRates } from '~/features/albums/lib/albumRates';
 import { isGroupAlbum } from '~/features/albums/lib/albumTabs';
 import { useSharedAlbums } from '~/features/sharedLedgers/hooks/useSharedLedgers';
 import { I18n } from '~/lib/i18n';
+import { convert } from '~/utils/currency';
 import { monthCycleOf } from '~/utils/financialMonth';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
@@ -116,7 +118,19 @@ export function useAssistantData(): {
       // Each shared group's own bills, members and debts (get_group).
       groups: albumShares.flatMap((share) => {
         const album = a.albums.find((item) => item.id === share.ledgerId && !item.deletedAt);
-        return album ? [assistantGroupOf(share, album.name)] : [];
+        if (!album) return [];
+        const base = settings.currencyCode;
+        const table = rateTableWithAlbumRates(a.rateTable, {
+          base,
+          rates: albumRatesInto(album.fxRates, base),
+        });
+        return [
+          {
+            ...assistantGroupOf(share, album.name),
+            toReporting: (amount: number, currency: string) =>
+              convert(amount, currency, base, table).value,
+          },
+        ];
       }),
     };
   }, []);

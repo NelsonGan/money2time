@@ -1,3 +1,5 @@
+import { isBillPaymentEntry } from '~/features/albums/lib/albumBillSides';
+import { countsInAlbumBreakdown, personalBreakdownRow } from '~/features/albums/lib/memberShare';
 import { buildBudgetSummary } from '~/features/budget/lib/budgetMath';
 import { budgetCoveringDay, budgetPeriodRange } from '~/features/budget/lib/budgetPeriods';
 import {
@@ -397,12 +399,26 @@ function groupKeyOf(data: AssistantData, item: FlowItem, group: GroupBy): GroupK
           icon: album.icon ?? null,
           album: true,
         };
+      if (row.albumCategory) {
+        return {
+          key: `albumCategory:${row.albumCategory}`,
+          label: row.categoryName ?? row.albumCategory,
+          icon: row.categoryIcon,
+        };
+      }
       const root = rootCategoryOf(data, row);
       return root
         ? { key: root.id, label: root.name, icon: root.icon, categoryId: root.id }
         : { key: 'none', label: 'Uncategorized' };
     }
     case 'subcategory': {
+      if (row.albumCategory) {
+        return {
+          key: `albumCategory:${row.albumCategory}`,
+          label: row.categoryName ?? row.albumCategory,
+          icon: row.categoryIcon,
+        };
+      }
       if (!row.categoryId) return { key: 'none', label: 'Uncategorized' };
       const name = row.categoryParentName
         ? `${row.categoryParentName} › ${row.categoryName ?? ''}`
@@ -1851,16 +1867,23 @@ function getAlbums(data: AssistantData, input: Input, ref: string): ToolOutput {
   let total = 0;
   let totalHours = 0;
   let entries = 0;
+  const groupById = new Map((data.groups ?? []).map((group) => [group.id, group]));
   for (const album of data.albums ?? []) {
     if (kind === 'albums' && album.kind !== 'album') continue;
     if (kind === 'groups' && album.kind !== 'group') continue;
     if (album.archived && !includeArchived) continue;
+    const group = groupById.get(album.id) ?? null;
+    const selfId = group?.members.find((member) => member.self)?.id ?? null;
+    const groupBills = group ? new Map(group.bills.map((bill) => [bill.id, bill])) : null;
+    const toRep = group?.toReporting ?? data.toReporting;
+    const isSharedOrEnded = !!group || album.kind === 'group';
     let spent = 0;
     let spentHours = 0;
     let count = 0;
     let first: string | null = null;
     let last: string | null = null;
     for (const id of album.transactionIds) {
+      if (group && isBillPaymentEntry(id)) continue;
       const tx = byId.get(id);
       if (!tx || tx.deletedAt) continue;
       const day = txDay(tx);
@@ -1868,6 +1891,38 @@ function getAlbums(data: AssistantData, input: Input, ref: string): ToolOutput {
       count += 1;
       if (first === null || day < first) first = day;
       if (last === null || day > last) last = day;
+      if (group && groupBills) {
+        const bill = groupBills.get(tx.id);
+        if (!countsInAlbumBreakdown(tx, { isBill: !!bill }, data.reimbursementsCountAsExpense)) {
+          continue;
+        }
+        if (bill) {
+          if (!selfId) continue;
+          const share = bill.shares
+            .filter((item) => item.memberId === selfId)
+            .reduce((sum, item) => sum + item.amount, 0);
+          if (!(share > 0)) continue;
+          const value = money(toRep(share, bill.currency));
+          spent += value;
+          spentHours += hoursOf(data, tx, value);
+          continue;
+        }
+        const own = personalBreakdownRow(tx, { kind: 'self' });
+        if (!own) continue;
+        const value = own.reportingAmount ?? own.amount;
+        spent += value;
+        spentHours += hoursOf(data, own, value);
+        continue;
+      }
+      if (isSharedOrEnded) {
+        if (!countsInAlbumBreakdown(tx, null, data.reimbursementsCountAsExpense)) continue;
+        const own = personalBreakdownRow(tx, { kind: 'self' });
+        if (!own) continue;
+        const value = own.reportingAmount ?? own.amount;
+        spent += value;
+        spentHours += hoursOf(data, own, value);
+        continue;
+      }
       const flow = flowOf(data, tx);
       if (flow?.flow !== 'expense') continue;
       spent += flow.value;

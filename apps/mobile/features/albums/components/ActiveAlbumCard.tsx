@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '~/components/ui';
@@ -17,6 +17,7 @@ import type { Album } from '~/types';
 
 import { useAlbumGroup } from '../hooks/useAlbumGroup';
 import { albumInitial } from '../lib/albumLines';
+import { albumGroupsVersion, subscribeAlbumGroups } from '../services/albumGroupStore';
 import { formatAlbumDateRange } from '../utils';
 import { AlbumActiveDot } from './AlbumActiveDot';
 import { AlbumLineIcon } from './AlbumLineIcon';
@@ -38,19 +39,21 @@ export function ActiveAlbumCard({ onOpen }: { onOpen: (albumId: string) => void 
 }
 
 function ActiveAlbumBanner({ album, onOpen }: { album: Album; onOpen: (albumId: string) => void }) {
-  const { getAlbumStats } = useApp();
+  const { albums, getAlbumStats, rateTable } = useApp();
   const group = useAlbumGroup(album);
   const me = useSelfPerson();
   const coverUri = useMemo(() => getAlbumCoverUri(album.coverPhotoUri), [album.coverPhotoUri]);
   // Skip a uri that failed to load natively; see CategoryEmoji for why.
   const [brokenUri, setBrokenUri] = useState<string | null>(null);
   const effectiveCoverUri = coverUri !== brokenUri ? coverUri : null;
-  // `getAlbumStats` keeps one identity; the entries are what change its dates.
+  // `getAlbumStats` keeps one identity; entries, albums (dates/membership),
+  // shared group state and rates are what change its dates.
   const { transactions } = useTransactions();
+  const groupsVersion = useSyncExternalStore(subscribeAlbumGroups, albumGroupsVersion);
   const stats = useMemo(
     () => getAlbumStats(album.id),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- transactions: see above
-    [getAlbumStats, album.id, transactions],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    [getAlbumStats, album, albums, transactions, groupsVersion, rateTable],
   );
   const dateRange = formatAlbumDateRange(stats.startDate, stats.endDate);
   const people = group.share !== null || group.others.length > 0 ? group.people : [];

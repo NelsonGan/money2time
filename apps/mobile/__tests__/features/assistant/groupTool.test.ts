@@ -501,4 +501,94 @@ describe('the page questions', () => {
       'Which albums cost me the most?',
     );
   });
+
+  it('honors custom album FX rates and sums duplicate share rows in get_group and get_albums', () => {
+    const customGroup = {
+      ...data.groups![0],
+      bills: [
+        {
+          id: 'b_fx',
+          date: '2026-12-01',
+          title: 'Ramen',
+          category: 'Food',
+          amount: 10000,
+          currency: 'JPY',
+          paidBy: 'm_me',
+          shares: [
+            { memberId: 'm_me', amount: 3000 },
+            { memberId: 'm_me', amount: 2000 },
+            { memberId: 'm_aina', amount: 5000 },
+          ],
+        },
+      ],
+      toReporting: (amount: number, currency: string) =>
+        currency === 'JPY' ? amount * 0.03 : amount,
+    };
+    const customData = {
+      ...data,
+      reimbursementsCountAsExpense: false,
+      groups: [customGroup],
+      albums: [
+        {
+          id: customGroup.id,
+          name: customGroup.name,
+          icon: null,
+          kind: 'group' as const,
+          archived: false,
+          autoAdd: false,
+          startDate: null,
+          endDate: null,
+          placeName: null,
+          transactionIds: ['b_fx', 'b_fx:x:s1'],
+        },
+      ],
+      transactions: [
+        {
+          id: 'b_fx',
+          type: 'expense' as const,
+          amount: 10000,
+          currency: 'JPY',
+          reportingCurrency: 'MYR',
+          reportingAmount: 280,
+          fxRate: 0.028,
+          date: '2026-12-01',
+          reimbursable: true,
+          reimbursementOfId: null,
+          deletedAt: null,
+        } as never,
+        {
+          id: 'b_fx:x:s1',
+          type: 'expense' as const,
+          amount: 2000,
+          currency: 'JPY',
+          reportingCurrency: 'MYR',
+          reportingAmount: 56,
+          fxRate: 0.028,
+          date: '2026-12-01',
+          reimbursable: false,
+          reimbursementOfId: null,
+          deletedAt: null,
+        } as never,
+      ],
+    };
+    const bills = runAssistantTool(
+      customData,
+      'get_group',
+      { group: customGroup.name, view: 'bills' },
+      'r1',
+    );
+    expect('error' in bills).toBe(false);
+    if (!('error' in bills)) {
+      // Custom rate 0.03: 10,000 JPY -> 300 MYR; user's two share rows (3000 + 2000) -> 150 MYR.
+      expect(bills.rows[0].value).toBe(300);
+      expect(bills.rows[0].user_share).toBe(150);
+    }
+    const albumsRes = runAssistantTool(customData, 'get_albums', { kind: 'groups' }, 'r2');
+    expect('error' in albumsRes).toBe(false);
+    if (!('error' in albumsRes)) {
+      // Matches AlbumCard: user's share (150 MYR) at custom rate, reimbursable kept, `:x:` skipped from count.
+      expect(albumsRes.rows[0].value).toBe(150);
+      expect(albumsRes.rows[0].count).toBe(1);
+    }
+  });
 });

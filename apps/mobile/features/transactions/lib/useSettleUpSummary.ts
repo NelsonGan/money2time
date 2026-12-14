@@ -109,11 +109,17 @@ export function useAlbumBalances(): AlbumBalance[] {
 }
 
 /**
- * Just the count of people who still owe — no reporting-currency wiring, no
- * bill/sort work. For the always-mounted Settings badge, which would otherwise
- * run the full per-person roll-up on every transaction write across the app.
+ * Just the count of people with open balances outside albums plus shared
+ * albums with open group balances, matching what Balances lists.
  */
 export function useUnpaidPersonCount(): number {
+  const { settings, albums, getAlbumOwnedTransactionIds } = useApp();
   const { transactions } = useTransactions();
-  return useMemo(() => countUnpaidDebtors(transactions), [transactions]);
+  const albumNets = useSharedAlbumNets(settings.currencyCode);
+  return useMemo(() => {
+    const owned = getAlbumOwnedTransactionIds();
+    const outside = owned.size ? transactions.filter((tx) => !owned.has(tx.id)) : transactions;
+    const openAlbums = albums.filter((album) => albumNets.has(album.id)).length;
+    return countUnpaidDebtors(outside) + openAlbums;
+  }, [albumNets, albums, getAlbumOwnedTransactionIds, transactions]);
 }

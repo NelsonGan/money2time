@@ -108,10 +108,17 @@ export function groupRecordings(settlements: readonly AlbumSettlement[]): GroupR
 }
 
 const ROW_PREFIX = 'group-payment:';
+/** Marker on a `groupPaymentRows` endpoint (`fromAccountId`/`toAccountId`) when it is the current user. */
+const GROUP_PAYMENT_SELF_ID = '__group_payment_self__';
 
 /** Whether a Transactions tab row is a recording's (`groupPaymentRows`). */
 export function isGroupPaymentRow(transaction: Pick<TransactionWithRelations, 'id'>): boolean {
   return transaction.id.startsWith(ROW_PREFIX);
+}
+
+/** Whether a `groupPaymentRows` endpoint id marks the current user (so their avatar renders). */
+export function isGroupPaymentSelf(accountId: string | null | undefined): boolean {
+  return accountId === GROUP_PAYMENT_SELF_ID;
 }
 
 /** The recording a `groupPaymentRows` row stands for: one of its settlement ids. */
@@ -130,6 +137,7 @@ export function groupPaymentRows(
   nameOf: (memberId: string) => string,
   groupId: string,
   title: string,
+  selfId: string | null = null,
 ): TransactionWithRelations[] {
   return recordings.map((item) => ({
     id: `${ROW_PREFIX}${item.settlementId}`,
@@ -143,8 +151,8 @@ export function groupPaymentRows(
     accountAmount: null,
     date: item.date,
     accountId: null,
-    fromAccountId: null,
-    toAccountId: null,
+    fromAccountId: selfId && item.from === selfId ? GROUP_PAYMENT_SELF_ID : null,
+    toAccountId: selfId && item.to === selfId ? GROUP_PAYMENT_SELF_ID : null,
     categoryId: null,
     note: title,
     details: null,

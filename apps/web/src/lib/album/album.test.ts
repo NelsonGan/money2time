@@ -375,3 +375,12 @@ test("a payment recorded on no bill in the app is owed back, and the website pay
   const back = rows.map(({ row }, n) => pay(`r.${n}`, (row.expense_id as string | null) ?? null, String(row.from_member), String(row.to_member), Number(row.amount)));
   assert.deepEqual(openShares(bills, [...payments, ...back]), []);
 });
+
+test("splitShares rejects negative values in amount, percent and shares, and valuesFor keeps odd cents", async () => {
+  const { splitShares, valuesFor } = await import("./split.ts");
+  assert.ok(splitShares({ method: "percent", totalCents: 10000, people: ["a", "b"], values: { a: "-20", b: "120" }, selfId: "a" }).problem);
+  assert.ok(splitShares({ method: "amount", totalCents: 10000, people: ["a", "b"], values: { a: "-10", b: "100" }, selfId: "a" }).problem);
+  assert.ok(splitShares({ method: "shares", totalCents: 10000, people: ["a", "b"], values: { a: "-1", b: "1" }, selfId: "a" }).problem);
+  const kept = valuesFor("amount", { method: "even", totalCents: 1000, people: ["me", "alice", "bob"], values: {}, selfId: "me" }, [333, 334, 333]);
+  assert.deepEqual(kept, { me: "3.33", alice: "3.34", bob: "3.33" });
+});

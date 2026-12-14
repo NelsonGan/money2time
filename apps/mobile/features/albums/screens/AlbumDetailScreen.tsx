@@ -70,6 +70,7 @@ import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { TransactionSelectionActions } from '~/features/transactions/components/TransactionSelectionToolbar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { selectDuplicableTransactions } from '~/features/transactions/lib/duplicateTransaction';
+import { billPayer } from '~/features/transactions/lib/splitPayer';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
@@ -117,6 +118,7 @@ import {
   AlbumBillSidesContext,
   type AlbumBillView,
   AlbumBillViewContext,
+  isBillPaymentEntry,
 } from '../lib/albumBillSides';
 import { albumCategoryRows } from '../lib/albumBreakdown';
 import { albumCategoryKeyOfId, albumCategoryPickerList } from '../lib/albumCategories';
@@ -144,6 +146,7 @@ import {
 import {
   groupSimplifiesDebts,
   listGroupActivity,
+  listGroupBills,
   subscribeAlbumGroups,
 } from '../services/albumGroupStore';
 import { formatAlbumDateRange, formatAlbumDay } from '../utils';
@@ -268,7 +271,7 @@ export function AlbumDetailScreen({
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
-    ownShareOf,
+    ownShareValueOf,
     subtotalNet,
   } = albumBills;
   // What the bill rows and day totals show, from the toggle beside the tabs.
@@ -508,7 +511,15 @@ export function AlbumDetailScreen({
     );
     return othersBillsCounted.length > 0 ? [...own, ...othersBillsCounted] : own;
   }, [albumTransactions, billShares, othersBillsCounted, settings.reimbursementsCountAsExpense]);
-  // With a split bill in the album, the Insights tab can show one person's share.
+  // With a split bill in the album (or one paid by someone else for the user),
+  // the Insights tab can show one person's share and paid-vs-share.
+  const hasOtherPayer = useMemo(
+    () =>
+      group.share !== null &&
+      group.self !== null &&
+      sharedBills.some((bill) => !bill.deletedAt && bill.paidBy !== group.self!.id),
+    [group.self, group.share, sharedBills],
+  );
   const memberOptions = useMemo(
     () =>
       group.available
@@ -516,9 +527,10 @@ export function AlbumDetailScreen({
             group.people,
             billShares ? [...billShares.values()] : breakdownCandidates,
             me.name,
+            hasOtherPayer,
           )
         : [],
-    [billShares, breakdownCandidates, group.available, group.people, me.name],
+    [billShares, breakdownCandidates, group.available, group.people, hasOtherPayer, me.name],
   );
   const breakdownMember =
     memberOptions.find((option) => option.key === breakdownMemberKey)?.member ?? null;
@@ -582,14 +594,15 @@ export function AlbumDetailScreen({
   // marked paid, by anyone) is a row of its own, opened to change or delete
   // it: most have no entry of the user's to do that from.
   const recordings = useMemo(() => groupRecordings(sharedSettlements), [sharedSettlements]);
+  const allGroupMembers = useMemo(
+    () => (group.share ? albumGroupsRepository.listAllMembers(group.share.ledgerId) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- group.members changes on sync/rename
+    [group.share, group.members],
+  );
   const paymentRows = useMemo(() => {
     if (!group.share || !group.self || recordings.length === 0) return [];
     const selfId = group.self.id;
-    const names = new Map(
-      albumGroupsRepository
-        .listAllMembers(group.share.ledgerId)
-        .map((member) => [member.id, member.name.trim()]),
-    );
+    const names = new Map(allGroupMembers.map((member) => [member.id, member.name.trim()]));
     return groupPaymentRows(
       recordings,
       (memberId) =>
@@ -598,16 +611,27 @@ export function AlbumDetailScreen({
           : names.get(memberId) || I18n.t('transactions.settleUp.someone'),
       group.share.ledgerId,
       I18n.t('albums.bill.payment_title'),
+      selfId,
     );
     // The members and the language: the rows are written out in it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [group.share, group.self, group.members, recordings, I18n.locale]);
+  }, [allGroupMembers, group.share, group.self, recordings, I18n.locale]);
+  // In a shared album, partial-payment `:x:` entries are already represented
+  // by `paymentRows` (and the bill row shows the user's full share/open debt).
+  const visibleAlbumTransactions = useMemo(
+    () =>
+      group.share ? albumTransactions.filter((t) => !isBillPaymentEntry(t.id)) : albumTransactions,
+    [albumTransactions, group.share],
+  );
   const listedTransactions = useMemo(
     () =>
       othersBills.length > 0 || paymentRows.length > 0
-        ? sortTransactions([...albumTransactions, ...othersBills, ...paymentRows], 'date_desc')
-        : albumTransactions,
-    [albumTransactions, othersBills, paymentRows],
+        ? sortTransactions(
+            [...visibleAlbumTransactions, ...othersBills, ...paymentRows],
+            'date_desc',
+          )
+        : visibleAlbumTransactions,
+    [othersBills, paymentRows, visibleAlbumTransactions],
   );
   // The payment open in Record a payment's sheet, to change or delete.
   const [editingPayment, setEditingPayment] = useState<GroupRecording | null>(null);
@@ -624,18 +648,21 @@ export function AlbumDetailScreen({
     [recordings],
   );
   // Each pair's own debts as they would be without the payment open, which
-  // the sheet's line says the changed one pays.
+  // the sheet's line says the changed one pays. Deleted bills included, as
+  // `useGroupDebts` and `settleGroupDebt` read them.
   const editingDebts = useMemo(() => {
-    if (!editingPayment) return { open: [], previous: [] };
+    if (!editingPayment || !group.share) return { open: [], previous: [] };
     const undone = new Set(editingPayment.settlementIds);
     return {
       previous: sharedSettlements.filter((item) => undone.has(item.id)),
       open: openShares(
-        sharedBills,
+        listGroupBills(group.share.ledgerId),
         sharedSettlements.filter((item) => !undone.has(item.id)),
       ),
     };
-  }, [editingPayment, sharedBills, sharedSettlements]);
+    // sharedBills: re-read when the group's bills change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingPayment, group.share, sharedBills, sharedSettlements]);
   const paymentCurrencies = useMemo(() => {
     const codes = new Set(
       sharedBills.filter((bill) => !bill.deletedAt).map((bill) => bill.currency),
@@ -726,23 +753,43 @@ export function AlbumDetailScreen({
         ? memberSpending(breakdownCandidates, memberOptions, entryValueFor)
         : [];
     const selfId = group.self?.id ?? null;
+    // Include any removed member who paid a bill even if they had 0 share on
+    // any bill, so paid totals balance against shares in PaidShareCard.
+    const paidOptions = [...memberOptions];
+    const seenPaidKeys = new Set(paidOptions.map((option) => option.key));
+    const keyOfPaidMember = (memberId: string): string | null => {
+      if (memberId === selfId) return 'self';
+      const byId = paidOptions.find(
+        (option) => option.member.kind === 'person' && option.member.id === memberId,
+      );
+      if (byId) return byId.key;
+      const name = albumBills.names.get(memberId);
+      const byName = name ? `name:${personNameKey(name)}` : null;
+      if (byName && seenPaidKeys.has(byName)) return byName;
+      return null;
+    };
+    if (group.share && selfId && paidOptions.length > 0) {
+      for (const bill of sharedBills) {
+        if (bill.deletedAt || keyOfPaidMember(bill.paidBy)) continue;
+        const name =
+          albumBills.names.get(bill.paidBy) || String(I18n.t('transactions.settleUp.someone'));
+        const key = bill.paidBy;
+        if (seenPaidKeys.has(key)) continue;
+        seenPaidKeys.add(key);
+        paidOptions.push({
+          key,
+          name,
+          member: { kind: 'person', id: bill.paidBy, name },
+        });
+      }
+    }
     const paid =
-      group.share && selfId && memberOptions.length > 0
+      group.share && selfId && paidOptions.length > 0
         ? paidVersusShare(
             breakdownCandidates,
             sharedBills,
-            memberOptions,
-            (memberId) => {
-              if (memberId === selfId) return 'self';
-              const byId = memberOptions.find(
-                (option) => option.member.kind === 'person' && option.member.id === memberId,
-              );
-              if (byId) return byId.key;
-              // Someone who left is an option by name only, from their splits.
-              const name = albumBills.names.get(memberId);
-              const byName = name ? `name:${personNameKey(name)}` : null;
-              return memberOptions.some((option) => option.key === byName) ? byName : null;
-            },
+            paidOptions,
+            keyOfPaidMember,
             entryValueFor,
           )
         : [];
@@ -1037,10 +1084,17 @@ export function AlbumDetailScreen({
     let total = 0;
     selectedTransactionIds.forEach((id) => {
       const t = transactionById.get(id);
-      if (t) total += displayValue(t);
+      if (!t) return;
+      if (billSides) {
+        // An expense the share view leaves out (a 0 share, a reimbursable
+        // entry not counted) adds nothing, as in the day's subtotal.
+        total += ownShareValueOf(t) ?? (t.type === 'expense' ? 0 : displayValue(t));
+        return;
+      }
+      total += displayValue(t);
     });
     return total;
-  }, [displayValue, selectedTransactionIds, transactionById]);
+  }, [billSides, displayValue, ownShareValueOf, selectedTransactionIds, transactionById]);
   const handleApplyBulkUpdate = useCallback(
     (changes: BulkTransactionChanges) => {
       if (selectedTransactionIds.length === 0) return;
@@ -1318,6 +1372,7 @@ export function AlbumDetailScreen({
         people={insightPeople}
         selfAvatarUri={me.avatarUri}
         formatValue={formatValue}
+        isTimeMode={isTimeMode}
       />
     ) : null,
     hasPersonRows && memberInsights.biggest.length > 0 ? (
@@ -1401,7 +1456,7 @@ export function AlbumDetailScreen({
         <ActivityTransactionList
           transactions={listedTransactions}
           {...(billSides && billView === 'share'
-            ? { subtotalShareOf: ownShareOf, subtotalLabel: I18n.t('albums.bill.day_share') }
+            ? { subtotalValueOf: ownShareValueOf, subtotalLabel: I18n.t('albums.bill.day_share') }
             : { subtotalNet })}
           displaySettings={settings}
           getDisplayValueForTransaction={getDisplayValueForTransaction}
@@ -1494,10 +1549,17 @@ export function AlbumDetailScreen({
           visible={showBulkUpdate}
           selectedCount={selectedTransactionCount}
           categoryTypes={selectionCategoryTypes}
-          // The account is offered for a shared album's own bills only.
+          // The account is offered only when every selected row is a group bill
+          // whose local account can actually be changed (`setGroupEntryAccount`).
           offerAccount={
             group.share !== null &&
-            selectedTransactionIds.every((id) => !!transactionById.get(id)?.albumGroupId)
+            selectedTransactionIds.length > 0 &&
+            selectedTransactionIds.every((id) => {
+              const tx = transactionById.get(id);
+              if (!tx?.albumGroupId) return false;
+              const payer = billPayer(tx.splits);
+              return !payer || !!payer.paidAt;
+            })
           }
           expenseCategories={albumCategoryOptions}
           onClose={() => setShowBulkUpdate(false)}
@@ -1517,11 +1579,28 @@ export function AlbumDetailScreen({
         <RecordPaymentSheet
           visible={editingPayment !== null}
           members={group.members}
+          allMembers={allGroupMembers}
           selfId={group.self.id}
           open={editingDebts.open}
+          simplified={groupSimplified}
           previous={editingDebts.previous}
           currencies={paymentCurrencies}
           editing={editingPayment}
+          editingAccountId={
+            editingPayment
+              ? (() => {
+                  const idSet = new Set(editingPayment.settlementIds);
+                  for (const tx of albumTransactions) {
+                    const match = tx.splits?.find(
+                      (s) => s.settlementId && idSet.has(s.settlementId),
+                    );
+                    if (match?.paybackAccountId) return match.paybackAccountId;
+                    if (match && tx.accountId) return tx.accountId;
+                  }
+                  return null;
+                })()
+              : null
+          }
           onClose={() => setEditingPayment(null)}
           onConfirm={(payment, accountId) => {
             const open = editingPayment;

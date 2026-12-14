@@ -181,19 +181,44 @@ export function SettleUpScreen({
     (value: number, currency: string) => formatCurrency(value, currencySymbolForCode(currency)),
     [],
   );
-  // The balances outside albums, as the hero and the People tab show them.
+  // The balances outside albums and any open shared albums, as the Balances page shows them.
   const assistantPage = useMemo<AssistantPage>(() => {
     const money = (value: number) => formatCurrency(value, settings.currencySymbol);
-    return settleUpPage(
-      summary.people
+    const entries = [
+      ...summary.people
         .filter((person) => person.unpaidBillCount > 0)
-        .map((person) => ({
-          name: person.name ?? I18n.t('transactions.settleUp.someone'),
-          net:
-            person.netReporting >= 0
-              ? `owes you ${money(person.netReporting)}`
-              : `you owe ${money(-person.netReporting)}`,
-        })),
+        .map((person) => {
+          const state = personBalanceState(person);
+          const single = person.netByCurrency.length === 1 ? person.netByCurrency[0] : null;
+          const amount = single
+            ? formatNative(Math.abs(single.amount), single.currency)
+            : money(Math.abs(person.netReporting));
+          return {
+            name: person.name ?? String(I18n.t('transactions.settleUp.someone')),
+            net:
+              state === 'even'
+                ? 'even'
+                : state === 'you_owe'
+                  ? `you owe ${amount}`
+                  : `owes you ${amount}`,
+          };
+        }),
+      ...albumBalances.map(({ album, netByCurrency }) => ({
+        name: album.name,
+        net:
+          netByCurrency.length === 0
+            ? 'even'
+            : netByCurrency
+                .map(({ amount, currency }) =>
+                  amount > 0
+                    ? `owed ${formatNative(amount, currency)}`
+                    : `you owe ${formatNative(-amount, currency)}`,
+                )
+                .join(', '),
+      })),
+    ];
+    return settleUpPage(
+      entries,
       summary.owedToYouReporting > 0
         ? `${I18n.t('transactions.settleUp.owed_to_you')} ${money(summary.owedToYouReporting)}`
         : undefined,
@@ -201,7 +226,7 @@ export function SettleUpScreen({
         ? `${I18n.t('transactions.settleUp.you_owe_tag')} ${money(summary.youOweReporting)}`
         : undefined,
     );
-  }, [summary, settings.currencySymbol]);
+  }, [albumBalances, formatNative, summary, settings.currencySymbol]);
   useAssistantPage('settleUp', assistantPage);
 
   const tabs: { value: SettleUpTab; label: string }[] = [

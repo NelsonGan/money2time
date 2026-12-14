@@ -4,18 +4,19 @@ import { useApp } from '~/context/AppContext';
 import { I18n } from '~/lib/i18n';
 import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
 import type { Album, TransactionWithRelations } from '~/types';
+import { resolveRate } from '~/utils/currency';
 import { amountToHoursByRate } from '~/utils/formatters';
 
 import type { AlbumBillPreview } from '../components/AlbumBillPreviewSheet';
-import { albumBillSides, billToMain, isBillPaymentEntry, openByBill } from '../lib/albumBillSides';
+import { albumBillSides, isBillPaymentEntry, openByBill } from '../lib/albumBillSides';
 import type { AlbumCategoryDef } from '../lib/albumCategories';
 import { albumRatesInto, rateTableWithAlbumRates } from '../lib/albumRates';
 import { openShares } from '../lib/groupDebts';
 import {
   albumBreakdownRow,
   type BreakdownMember,
+  countsInAlbumBreakdown,
   groupBillShareEntry,
-  memberShare,
 } from '../lib/memberShare';
 import { othersBillRows, withBillAmounts } from '../lib/othersBills';
 import {
@@ -144,21 +145,32 @@ export function useSharedAlbumBills(
   );
 
   // In the "Your share" view each day adds up the user's share of its bills
-  // (what they spent that day), from the group's bill; a payment on a bill is
-  // already in its share, and an entry that is no group bill counts by its own
-  // splits.
-  const ownShareOf = useCallback(
-    (t: TransactionWithRelations) => {
-      if (isBillPaymentEntry(t.id)) return 0;
-      if (t.amount === 0) return 1;
-      const side = billSides?.(t.id);
-      if (side) return side.share === null ? 0 : side.share / t.amount;
-      return memberShare(t, { kind: 'self' }) / t.amount;
+  // (what they spent that day), by the same rules as Breakdown and AlbumCard:
+  // group bills count at the user's share at the album/app rate (whether or
+  // not reimbursable), payment parts (`:x:`) never do, and non-group entries
+  // keep their own splits and reimbursement setting. Computing the share
+  // directly avoids scaling a rounded residual `reportingAmount`.
+  const ownShareValueOf = useCallback(
+    (t: TransactionWithRelations): number | null => {
+      if (
+        !countsInAlbumBreakdown(
+          t,
+          billShares ? { isBill: billShares.has(t.id) } : null,
+          settings.reimbursementsCountAsExpense,
+        )
+      ) {
+        return null;
+      }
+      const row = breakdownRow(t, { kind: 'self' });
+      return row ? breakdownValue(row) : null;
     },
-    [billSides],
+    [billShares, breakdownRow, breakdownValue, settings.reimbursementsCountAsExpense],
   );
   // The default view: each day nets what is still owed on its bills, in the
-  // main currency by each entry's rate as its row shows it.
+  // app's current main currency (`base`) using the album's or app's rate
+  // (falling back to the entry's frozen rate only when it was saved in `base`).
+  // Unpriced foreign bills contribute 0 instead of mixing raw foreign units
+  // into the main currency symbol.
   const subtotalNet = useMemo(
     () =>
       billSides
@@ -166,7 +178,13 @@ export function useSharedAlbumBills(
             of: (t: TransactionWithRelations) => {
               if (isBillPaymentEntry(t.id)) return 0;
               const open = billSides(t.id)?.open;
-              return open ? open * billToMain(t).rate : 0;
+              if (!open) return 0;
+              const quote = resolveRate(base, t.currency, table);
+              if (quote) return Math.round(Math.round(open * 100) / quote) / 100;
+              if (t.reportingCurrency === base && t.fxRate != null && t.fxRate > 0) {
+                return open * t.fxRate;
+              }
+              return 0;
             },
             positiveLabel: I18n.t('albums.bill.lent_line'),
             negativeLabel: I18n.t('albums.bill.owe_line'),
@@ -174,7 +192,7 @@ export function useSharedAlbumBills(
         : undefined,
     // The labels follow the language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [billSides, I18n.locale],
+    [base, billSides, table, I18n.locale],
   );
 
   return {
@@ -188,7 +206,7 @@ export function useSharedAlbumBills(
     othersBillsCounted,
     breakdownRow,
     breakdownValue,
-    ownShareOf,
+    ownShareValueOf,
     subtotalNet,
   };
 }

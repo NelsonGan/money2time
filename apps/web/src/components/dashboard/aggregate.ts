@@ -56,6 +56,8 @@ export type Slice = {
   albumCategory?: AlbumCategoryKey;
   /** The name the album gave that category; absent or null for a default's own, read in the page's language. */
   albumCategoryName?: string | null;
+  /** The transactions that rolled into this slice (used for share/owed summaries). */
+  txs?: Tx[];
 };
 
 const UNCATEGORIZED = "__none";
@@ -99,12 +101,14 @@ export function breakdown(
         amt: ZERO,
         count: 0,
         category,
+        txs: [],
         ...(trip ? { trip } : null),
       };
       map.set(key, slice);
     }
     slice.amt = addAmt(slice.amt, { money: tx.amount, hours: tx.hours });
     slice.count += 1;
+    slice.txs!.push(tx);
   }
   return [...map.values()].sort((a, b) => b.amt.money - a.amt.money);
 }
@@ -119,7 +123,7 @@ export function breakdown(
 export function albumBreakdown(txs: Tx[], model: Model, albumId: string): Slice[] {
   const group = albumGroupOf(model.raw, albumId);
   const ended = model.trips.find((trip) => trip.id === albumId)?.ended ?? false;
-  const byAlbumCategory = ended || txs.some((tx) => tx.albumCategory) || (!!group && [...group.bills.values()].some((bill) => bill.category));
+  const byAlbumCategory = ended || !!group || txs.some((tx) => tx.albumCategory);
   // A bill's category, for an entry the phone has not stamped yet, and for
   // the entries its paid parts made.
   const categories = group?.categories ?? DEFAULT_ALBUM_CATEGORY_LIST;
@@ -140,10 +144,10 @@ export function albumBreakdown(txs: Tx[], model: Model, albumId: string): Slice[
       const root = tx.parentId ? model.categories.get(tx.parentId) : null;
       const picked = tx.albumCategory ?? categoryOf.get(tx.id) ?? albumCategoryForOwn(root, categories);
       const known = categories.find((entry) => entry.key === picked);
-      // With no list for the album (one no longer shared), or a category it
-      // has no longer: the name and icon the entry keeps, else Other. A
-      // renamed default keeps its new name too.
-      const kept = (!known || !group) && picked === tx.albumCategory && !!(tx.albumCategoryName || tx.albumCategoryIcon);
+      // With no list for the album (one no longer shared): keep the name and
+      // icon the entry carries. On a live shared album a removed custom
+      // category falls back to Other, matching group.bills and mobile.
+      const kept = !group && picked === tx.albumCategory && !!(tx.albumCategoryName || tx.albumCategoryIcon);
       const category = kept ? null : (known ?? categories.find((entry) => entry.key === "other") ?? DEFAULT_ALBUM_CATEGORY_LIST[DEFAULT_ALBUM_CATEGORY_LIST.length - 1]);
       key = category?.key ?? picked;
       const index = categories.findIndex((entry) => entry.key === key);
@@ -157,14 +161,16 @@ export function albumBreakdown(txs: Tx[], model: Model, albumId: string): Slice[
         category: null,
         albumCategory: key,
         albumCategoryName: category ? category.name : (tx.albumCategoryName ?? null),
+        txs: [],
       };
     } else {
       key = tx.parentId ?? UNCATEGORIZED;
       const category = key === UNCATEGORIZED ? null : (model.categories.get(key) ?? null);
-      slice = map.get(key) ?? { id: key, name: category?.name ?? "", icon: category?.icon ?? null, color: category?.color ?? OTHER_COLOR, amt: ZERO, count: 0, category };
+      slice = map.get(key) ?? { id: key, name: category?.name ?? "", icon: category?.icon ?? null, color: category?.color ?? OTHER_COLOR, amt: ZERO, count: 0, category, txs: [] };
     }
     slice.amt = addAmt(slice.amt, { money: tx.amount, hours: tx.hours });
     slice.count += 1;
+    slice.txs!.push(tx);
     map.set(key, slice);
   }
   return [...map.values()].sort((a, b) => b.amt.money - a.amt.money);

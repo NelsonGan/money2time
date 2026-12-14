@@ -43,14 +43,25 @@ export function useGroupDebts(groupId: string | null, selfId: string | null): Gr
     if (!groupId) return null;
     const open = openShares(expenses, settlements);
     const pairwise = pairwiseDebts(open);
+    const liveBills = new Map(
+      expenses.filter((bill) => !bill.deletedAt).map((bill) => [bill.id, bill]),
+    );
     return {
       debts: simplified ? simplifyDebts(open) : pairwise,
       open,
       simplified,
       spending: groupTotals(expenses, selfId),
+      // Pairs whose group debt cannot be settled solely from live local split
+      // rows: off-bill payments (`expenseId === null`), payments owed back on
+      // deleted bills, or overpayments owed back by a live bill's payer.
       offBill: new Set(
         open
-          .filter((share) => share.expenseId === null)
+          .filter((share) => {
+            if (share.expenseId === null) return true;
+            const live = liveBills.get(share.expenseId);
+            if (!live) return true;
+            return share.from === live.paidBy;
+          })
           .map((share) => offBillPairKey(share.currency, share.from, share.to)),
       ),
     };

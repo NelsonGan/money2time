@@ -199,7 +199,7 @@ export function SettleUpPersonScreen({
       // How the net came about, only when shares go both ways: in the bills'
       // own currency when they share one.
       detail:
-        person.totalReporting > 0 && person.owedReporting > 0
+        person.byCurrency.length > 0 && person.owedByCurrency.length > 0
           ? I18n.t('transactions.settleUp.net_breakdown', {
               name: title,
               ...sidesText(person, formatNative, formatReporting),
@@ -438,7 +438,7 @@ export function SettleUpPersonScreen({
               // only the net, onto the user's oldest open bills, and the
               // shares the other way stay open.
               const netOnly =
-                inSharedAlbum && person.totalReporting > 0 && person.owedReporting > 0;
+                inSharedAlbum && person.byCurrency.length > 0 && person.owedByCurrency.length > 0;
               if (amount === null && !netOnly) {
                 settleUpWithPerson(person.key, accountId, albumId, currency);
                 return;

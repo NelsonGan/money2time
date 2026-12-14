@@ -45,6 +45,8 @@ interface RecordPaymentSheetProps {
   visible: boolean;
   /** The group's live members, the user among them. */
   members: readonly AlbumMember[];
+  /** Every member row (removed/left included) so edited/prefilled debts keep their name. */
+  allMembers?: readonly AlbumMember[];
   selfId: string;
   /** Open shares with the payment being edited left out. */
   open: readonly OpenShare[];
@@ -66,6 +68,8 @@ interface RecordPaymentSheetProps {
    * over it, and can delete it (`onDelete`). `open` then leaves it out.
    */
   editing?: RecordedPayment | null;
+  /** The existing payment's local account when editing, preserved unless the user picks another. */
+  editingAccountId?: string | null;
   onDelete?: () => void;
 }
 
@@ -74,6 +78,7 @@ type Side = 'from' | 'to';
 export function RecordPaymentSheet({
   visible,
   members,
+  allMembers,
   selfId,
   open,
   simplified = false,
@@ -83,6 +88,7 @@ export function RecordPaymentSheet({
   onConfirm,
   prefill = null,
   editing = null,
+  editingAccountId,
   onDelete,
 }: RecordPaymentSheetProps) {
   const debts = useMemo(
@@ -124,7 +130,13 @@ export function RecordPaymentSheet({
     setCurrency(seed?.currency ?? (owing ?? owedBy)?.currency ?? currencies[0] ?? '');
     setExpression(start);
     setInitialExpression(start);
-    setAccountId(pickPaybackAccountId(accounts, settings.defaultPaybackAccountId));
+    const preservedAccountId =
+      editing && editingAccountId && accounts.some((item) => item.id === editingAccountId)
+        ? editingAccountId
+        : null;
+    setAccountId(
+      preservedAccountId ?? pickPaybackAccountId(accounts, settings.defaultPaybackAccountId),
+    );
     setPicker(null);
     setPadKey((key) => key + 1);
   };
@@ -136,6 +148,7 @@ export function RecordPaymentSheet({
     memberId === selfId
       ? I18n.t('albums.activity.you')
       : (members.find((member) => member.id === memberId)?.name ??
+        allMembers?.find((member) => member.id === memberId)?.name ??
         I18n.t('transactions.settleUp.someone'));
   const avatar = (memberId: string | null, size: number) => {
     const isSelf = memberId === selfId;

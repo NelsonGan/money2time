@@ -20,6 +20,10 @@ import {
   albumCategoryId,
   keptAlbumCategoryList,
 } from '~/features/albums/lib/albumCategories';
+import {
+  buildUserPaidGroupBillSplits,
+  userPaidGroupBillTotal,
+} from '~/features/albums/lib/groupBillEdit';
 import { billHasPayments } from '~/features/albums/lib/groupRules';
 import {
   listGroupExpenses,
@@ -674,6 +678,12 @@ function TransactionEditor({
           albumMemberId: s.albumMemberId,
         }));
     }
+    // A user-paid bill in a live shared album is also edited whole: fold any
+    // part-payment rows back into their member's share and leave rows unlocked
+    // (confirmSplitSubmit warns when the bill already has payments).
+    if (groupBillHere) {
+      return buildUserPaidGroupBillSplits(persisted);
+    }
     return persisted.map((s) => ({
       id: s.id,
       personName: s.personName ?? '',
@@ -685,7 +695,7 @@ function TransactionEditor({
       memberId: s.memberId,
       albumMemberId: s.albumMemberId,
     }));
-  }, [transaction.splits]);
+  }, [groupBillHere, transaction.splits]);
   openedSplitsRef.current ??= splitsSignature(initialSplits);
   openedBillRef.current ??= billSignature(
     {
@@ -727,11 +737,14 @@ function TransactionEditor({
         }
         initialValues={{
           type: isBalanceAdjustment ? 'balance_adjustment' : transaction.type,
-          // A bill a friend paid is edited whole; the expense is the user's share.
+          // A shared album bill (or any bill a friend paid) is edited whole:
+          // local `transaction.amount` shrinks as shares are paid back.
           amount: String(
             billPayer(transaction.splits)
               ? friendPaidBillTotal(transaction.splits ?? [], transaction.amount)
-              : transaction.amount,
+              : groupBillHere && transaction.splits?.length
+                ? userPaidGroupBillTotal(transaction.splits, transaction.amount)
+                : transaction.amount,
           ),
           date: dayKeyFromIsoLocal(transaction.date),
           time: minutesOfStoredDate(transaction.date),

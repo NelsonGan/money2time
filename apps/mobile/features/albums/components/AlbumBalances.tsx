@@ -13,6 +13,7 @@ import { useSettleUpSummary } from '~/features/transactions/lib/useSettleUpSumma
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { I18n } from '~/lib/i18n';
+import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
 import { triggerHaptic } from '~/services/haptics';
 import type { PersonDebt } from '~/types';
 import { cn } from '~/utils';
@@ -85,6 +86,11 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
   const groupId = group.share?.ledgerId ?? null;
   const selfId = group.self?.id ?? null;
   const shared = useGroupDebts(groupId, selfId);
+  const allMembers = useMemo(
+    () => (groupId ? albumGroupsRepository.listAllMembers(groupId) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- group.members changes on sync/rename
+    [groupId, group.members],
+  );
   /** Payment sheet state: null when closed; `prefill` is set when opened from a balance row. */
   const [paymentSheet, setPaymentSheet] = useState<{ prefill: GroupDebt | null } | null>(null);
 
@@ -169,7 +175,10 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       ...new Set([
         ...shared.debts.map((debt) => debt.currency),
         ...shared.spending.keys(),
-        ...summary.people.flatMap((person) => person.netByCurrency.map((entry) => entry.currency)),
+        ...summary.people.flatMap((person) => [
+          ...person.netByCurrency.map((entry) => entry.currency),
+          ...person.bills.map((bill) => bill.currency),
+        ]),
       ]),
     ].sort(currencyOrder(summary.reportingCurrency));
     const byCurrency = currencies.length > 1;
@@ -177,9 +186,22 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     // what the user owes or is owed there, payments past a share and on
     // deleted bills included (`openShares`). The Balances page lists the
     // album with the same figure.
-    const nets = selfNet(shared.debts, selfId, summary.reportingCurrency).byCurrency;
-    const names = new Map(group.members.map((member) => [member.id, member.name]));
+    const selfBalance = selfNet(shared.debts, selfId, summary.reportingCurrency);
+    const nets = selfBalance.byCurrency;
+    const names = new Map(allMembers.map((member) => [member.id, member.name]));
     const nameOf = (memberId: string) => names.get(memberId) ?? null;
+
+    // People who currently have an open debt with the user in `shared.debts`
+    // (by currency, and across all currencies) must not also show under "Settled up".
+    const activeDebtPeople = new Set<string>();
+    const activeDebtByCurrency = new Set<string>();
+    for (const debt of shared.debts) {
+      const otherId = debt.to === selfId ? debt.from : debt.from === selfId ? debt.to : null;
+      if (!otherId) continue;
+      const key = debtPartyKey(nameOf(otherId));
+      activeDebtPeople.add(key);
+      activeDebtByCurrency.add(`${debt.currency}:${key}`);
+    }
 
     // Who has a page here, in which currency: the album's bills with them.
     const pages = new Set(
@@ -234,13 +256,16 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
     // in one currency is found here for the others.
     const settledRows = summary.people.flatMap((person): SettledRow[] => {
       if (!byCurrency) {
-        return person.netByCurrency.length === 0
+        return person.netByCurrency.length === 0 && !activeDebtPeople.has(person.key)
           ? [{ key: person.key, person, even: person.unpaidBillCount > 0 }]
           : [];
       }
       const owing = new Set(person.netByCurrency.map((entry) => entry.currency));
       return [...new Set(person.bills.map((bill) => bill.currency))]
-        .filter((currency) => !owing.has(currency))
+        .filter(
+          (currency) =>
+            !owing.has(currency) && !activeDebtByCurrency.has(`${currency}:${person.key}`),
+        )
         .map((currency) => ({
           key: `${currency}:${person.key}`,
           person,
@@ -253,14 +278,14 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
       currencies,
       byCurrency,
       nets,
-      open: summary.billCount > 0 || nets.length > 0,
+      open: summary.billCount > 0 || selfBalance.involved,
       rows,
       settledRows,
       spending: shared.spending,
       // Before the album's first split bill there is no balance to state.
       empty: rows.length === 0 && summary.people.length === 0 && shared.spending.size === 0,
     };
-  }, [group.members, group.share, onOpenPerson, selfId, shared, summary]);
+  }, [allMembers, group.share, onOpenPerson, selfId, shared, summary]);
 
   // Joined, and not on the album's list yet: they are being added as
   // themselves (`syncAlbumGroups`).
@@ -545,6 +570,7 @@ export function AlbumBalances({ albumId, group, onOpenPerson }: AlbumBalancesPro
         <RecordPaymentSheet
           visible={paymentSheet !== null}
           members={group.members}
+          allMembers={allMembers}
           selfId={selfId}
           open={shared?.open ?? []}
           simplified={shared?.simplified ?? false}

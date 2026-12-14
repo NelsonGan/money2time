@@ -104,6 +104,8 @@ export interface AssistantGroup {
   debts: readonly { from: string; to: string; amount: number; currency: string }[];
   /** "Simplify group debts" is on: fewer payments than each pair's own debts. */
   simplified: boolean;
+  /** Converts an amount in `currency` into the app's reporting currency, honoring the album's custom rates. */
+  toReporting?: (amount: number, currency: string) => number;
 }
 
 /** An album (the user's own) or a group (shared), as the assistant reads it. */

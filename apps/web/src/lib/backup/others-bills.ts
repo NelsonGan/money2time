@@ -15,7 +15,11 @@ import { dayKeyOf, parseLocalDate } from "./dates.ts";
 import type { Tx } from "./model";
 
 /** One row for each live bill the user is not on and has no entry for, newest first. */
-export function othersBillTxs(group: AlbumGroup, entryIds: ReadonlySet<string>): Tx[] {
+export function othersBillTxs(
+  group: AlbumGroup,
+  entryIds: ReadonlySet<string>,
+  monthForDate?: (date: Date) => string,
+): Tx[] {
   if (!group.selfId) return [];
   const names = new Map(group.members.map((member) => [member.id, member.name.trim()]));
   const rows: Tx[] = [];
@@ -31,8 +35,7 @@ export function othersBillTxs(group: AlbumGroup, entryIds: ReadonlySet<string>):
       type: "expense",
       date,
       dayKey,
-      // Listed only: nothing totals these rows, so the calendar month will do.
-      month: dayKey.slice(0, 7),
+      month: monthForDate ? monthForDate(date) : dayKey.slice(0, 7),
       amount: 0,
       hours: 0,
       originalAmount: 0,
@@ -77,8 +80,9 @@ export function countedOthersBillTxs(
   entryIds: ReadonlySet<string>,
   toMain: (amount: number, currency: string) => number | null,
   hoursFor: (amount: number, month: string) => number,
+  monthForDate?: (date: Date) => string,
 ): Tx[] {
-  return othersBillTxs(group, entryIds).flatMap((tx) => {
+  return othersBillTxs(group, entryIds, monthForDate).flatMap((tx) => {
     const bill = group.bills.get(tx.id);
     const amount = bill ? toMain(bill.amount, bill.currency) : null;
     if (!bill || amount === null) return [];

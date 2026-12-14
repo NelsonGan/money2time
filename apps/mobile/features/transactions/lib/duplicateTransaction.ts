@@ -1,15 +1,22 @@
+import { isBillPaymentEntry } from '~/features/albums/lib/albumBillSides';
 import type { CreateTransactionInput } from '~/lib/repositories/transactionsRepository';
 import type { Transaction, TransactionWithRelations } from '~/types';
 
 import { type TransferFeeDraft, transferFeeDraftOf, type TransferFeeIndex } from './transferFee';
 
 /**
- * A balance adjustment is a reconciliation of one account at one moment, so a
- * copy of it on another date is not a transaction the user could have made.
- * Everything else duplicates cleanly.
+ * A balance adjustment is a reconciliation of one account at one moment, and a
+ * shared-album group bill or its part-payment entry belongs to its group (so a
+ * copy on another date would create an orphaned unsplit expense with a residual
+ * or share amount). Everything else duplicates cleanly.
  */
-export function canDuplicateTransaction(transaction: Pick<Transaction, 'type'>): boolean {
-  return transaction.type !== 'balance_adjustment';
+export function canDuplicateTransaction(
+  transaction: Pick<Transaction, 'type'> & Partial<Pick<Transaction, 'id' | 'albumGroupId'>>,
+): boolean {
+  if (transaction.type === 'balance_adjustment') return false;
+  if (transaction.albumGroupId) return false;
+  if (transaction.id && isBillPaymentEntry(transaction.id)) return false;
+  return true;
 }
 
 /** The selected rows that are worth duplicating, in their listed order. */

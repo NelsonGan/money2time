@@ -5,9 +5,9 @@
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
-import { DAYS_PER_MONTH, daysBetween, monthRange, shiftMonthKey } from "@/lib/backup/dates";
+import { DAYS_PER_MONTH, daysBetween, financialMonthKey, monthRange, shiftMonthKey } from "@/lib/backup/dates";
 import type { Model, Trip, Tx } from "@/lib/backup/model";
-import { breakdownKey, groupBillConverter, groupBreakdownTransactions, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
+import { breakdownKey, groupBillConverter, groupBreakdownTransactions, isBillPaymentEntry, memberTransactions, personKey, type TripMember, tripPeople } from "@/lib/backup/member-share";
 import { albumGroupOf } from "@/lib/backup/album-group";
 import { albumGroupNet, groupAlbumIds } from "@/lib/backup/album-group-net";
 import { countedOthersBillTxs, othersBillTxs } from "@/lib/backup/others-bills";
@@ -26,7 +26,7 @@ import { HEAT_RAMP } from "../charts/calendar-heatmap";
 import { LineChart } from "../charts/line-chart";
 import { EXPENSE_COLOR, NET_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
-import { offersEdits, addAmt, sumAmt, useDashboard, useFormat, useMonthLabels, usePeriodTxs, ZERO } from "../state";
+import { offersEdits, addAmt, hoursAt, sumAmt, useDashboard, useFormat, useMonthLabels, usePeriodTxs, ZERO } from "../state";
 import { AlbumGlyph, Card, CategoryGlyph, ClayImg, Empty, ItemArt, Kpi, Pill, Progress, RankRow, SliceGlyph, useSliceName } from "../ui";
 import { splitShareKey } from "../edit/split-ops";
 import { SplitShares } from "../edit/split-shares";
@@ -213,7 +213,7 @@ function groupConversion(model: Model, trip: Trip) {
 export function TripsView() {
   const t = useTranslations("dashboard.trips");
   const tc = useTranslations("dashboard.common");
-  const { model, asset, link } = useDashboard();
+  const { model, fullModel, filters, asset, link } = useDashboard();
   const canEdit = offersEdits(link.editing);
   const [creating, setCreating] = useState(false);
   const albumToolbar = canEdit ? (
@@ -239,16 +239,18 @@ export function TripsView() {
     const grouped = groupAlbumIds(model.raw);
     const shared = new Set([...sharedAlbumIds(model.txs), ...grouped]);
     return model.trips.map((trip) => {
-      const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
       // The user's share, as the trip's breakdown shows it for them: a shared
       // album's bills by the group's shares at the album's rates.
       const group = grouped.has(trip.id) ? albumGroupOf(model.raw, trip.id) : null;
+      const txs = trip.txIds
+        .map((id) => model.txById.get(id)!)
+        .filter((tx): tx is Tx => !!tx && !(group && isBillPaymentEntry(tx.id)));
       const convert = group?.selfId ? groupConversion(model, trip) : null;
       const own =
         group?.selfId && convert
           ? groupBreakdownTransactions(txs, [], group.bills, splitsByTx, group.selfId, group.selfId, convert.toMainOf, (amount, tx) => convert.hoursFor(amount, tx.month))
           : shared.has(trip.id)
-            ? memberTransactions(txs, splitsByTx, { kind: "self" })
+            ? memberTransactions(txs, splitsByTx, { kind: "self" }, (amount, tx) => hoursAt(model, amount, tx.month), model.currency)
             : null;
       const spend = sumAmt((own ?? txs).filter((tx) => tx.spending));
       const days = trip.start && trip.end ? Math.max(1, daysBetween(trip.start, trip.end) + 1) : 1;
@@ -264,11 +266,19 @@ export function TripsView() {
     const found = selected ? albumGroupOf(model.raw, selected.trip.id) : null;
     return found?.selfId ? found : null;
   }, [model.raw, selected]);
+  // Active include filters on accounts or expense categories exclude rows
+  // without an account/category, so others' bills (accountId/categoryId null)
+  // are omitted while those filters are active.
+  const othersExcludedByFilters =
+    model !== fullModel &&
+    ((filters.accountMode === "include" && filters.accounts.some((id) => fullModel.accountById.has(id))) ||
+      (filters.expenseMode === "include" && filters.expenseCategories.some((id) => fullModel.categories.has(id))));
+  const monthForDate = useMemo(() => (date: Date) => financialMonthKey(date, model.cycle), [model.cycle]);
   // A shared album lists every bill, also the ones the user is not on (read-only), as in the app.
   const listedTxs = useMemo(() => {
-    const others = group ? othersBillTxs(group, new Set(selectedTxs.map((tx) => tx.id))) : [];
+    const others = group && !othersExcludedByFilters ? othersBillTxs(group, new Set(selectedTxs.map((tx) => tx.id)), monthForDate) : [];
     return others.length ? [...selectedTxs, ...others].sort(compareNewestFirst) : selectedTxs;
-  }, [group, selectedTxs]);
+  }, [group, monthForDate, othersExcludedByFilters, selectedTxs]);
   // With a split bill in the trip, its breakdown can show one person's share,
   // as the app's album Breakdown does: a shared album's members, else the
   // names on its split bills.
@@ -282,15 +292,24 @@ export function TripsView() {
   const memberKey = breakdownKey(choice, selected?.own ? "self" : null);
   // A shared album counts every bill by the group's shares, the ones the
   // user is not on too, so it reads the same on every phone, as the app's.
-  const groupMemberId = group ? (memberKey === "self" ? group.selfId : (people.find((p) => p.key === memberKey)?.key.slice("member:".length) ?? null)) : null;
+  const selectedGroupPerson = group ? people.find((p) => p.key === memberKey) : undefined;
+  const groupMemberId = group ? (memberKey === "self" ? group.selfId : (selectedGroupPerson?.key.slice("member:".length) ?? null)) : null;
   const groupTxs = useMemo(() => {
     if (!selected || !group?.selfId) return null;
     const { toMain, toMainOf, hoursFor } = groupConversion(model, selected.trip);
-    const others = countedOthersBillTxs(group, new Set(selected.txs.map((tx) => tx.id)), toMain, hoursFor);
-    return groupBreakdownTransactions(selected.txs, others, group.bills, splitsByTx, groupMemberId, group.selfId, toMainOf, (amount, tx) =>
-      hoursFor(amount, tx.month),
+    const others = othersExcludedByFilters ? [] : countedOthersBillTxs(group, new Set(selected.txs.map((tx) => tx.id)), toMain, hoursFor, monthForDate);
+    return groupBreakdownTransactions(
+      selected.txs,
+      others,
+      group.bills,
+      splitsByTx,
+      groupMemberId,
+      group.selfId,
+      toMainOf,
+      (amount, tx) => hoursFor(amount, tx.month),
+      selectedGroupPerson?.name ?? null,
     );
-  }, [group, groupMemberId, model, selected, splitsByTx]);
+  }, [group, groupMemberId, model, monthForDate, othersExcludedByFilters, selected, selectedGroupPerson?.name, splitsByTx]);
   // Each entry at the member's share of it, by its own rate; null for everyone.
   const memberTxs = useMemo(() => {
     if (group) return null;
@@ -298,8 +317,8 @@ export function TripsView() {
     const member: TripMember | null = memberKey === "self" ? { kind: "self" } : person ? { kind: "person", key: personKey(person.name) } : null;
     if (!selected || !member || people.length === 0) return null;
     if (member.kind === "self" && selected.own) return selected.own;
-    return memberTransactions(selected.txs, splitsByTx, member);
-  }, [group, selected, memberKey, people, splitsByTx]);
+    return memberTransactions(selected.txs, splitsByTx, member, undefined, model.currency);
+  }, [group, selected, memberKey, people, splitsByTx, model.currency]);
   const showsEveryone = group ? groupMemberId === null : memberTxs === null;
   const breakdownTxs = groupTxs ?? memberTxs ?? selected?.txs ?? [];
   const breakdownSpend = sumAmt(breakdownTxs.filter((tx) => tx.spending));
@@ -529,6 +548,8 @@ export function SplitsView() {
   // for the bills they paid. As in the app, a shared album's bills are listed
   // under it, and the people are every other bill (an album of the user's own
   // is settled here like any bill).
+  const toMain = useMemo(() => groupBillConverter(model.currency, null, model.raw.exchange_rates), [model.currency, model.raw.exchange_rates]);
+  const sharedAlbumIdSet = useMemo(() => new Set([...sharedAlbumIds(model.txs), ...groupAlbumIds(model.raw)]), [model.txs, model.raw]);
   const { people, albums } = useMemo(
     () =>
       balancesByAlbum(
@@ -536,16 +557,43 @@ export function SplitsView() {
         model.splitOwed,
         model.trips,
         // Shared: its group's bills are in the data, or the phone sent its group.
-        new Set([...sharedAlbumIds(model.txs), ...groupAlbumIds(model.raw)]),
+        sharedAlbumIdSet,
         model.currency,
         (albumId) => albumGroupNet(model.raw, albumId, model.currency),
+        toMain,
       ),
-    [model.splitDebts, model.splitOwed, model.trips, model.txs, model.currency, model.raw],
+    [model.splitDebts, model.splitOwed, model.trips, sharedAlbumIdSet, model.currency, model.raw, toMain],
   );
-  // The totals are every open share, each once (a bill can be in two albums).
-  const owed = model.splitDebts.reduce((s, debt) => s + debt.amountBase, 0);
-  const youOwe = model.splitOwed.reduce((s, debt) => s + debt.amountBase, 0);
-  const owingPeople = new Set(model.splitDebts.map((debt) => debt.key)).size;
+  // Totals combine net balances per person (outside albums) with each shared
+  // album's group net, matching the lists directly below and mobile Settle Up.
+  const { owed, youOwe, owingPeople } = useMemo(() => {
+    let owedTotal = 0;
+    let youOweTotal = 0;
+    // People who owe the user, each once: by name, whether they owe outside
+    // an album or in one. An album whose net comes only from its group (no
+    // person on it) counts once.
+    const owing = new Set<string>();
+    const personId = (person: { person: string; key?: string }) => person.key ?? person.person.trim().toLowerCase();
+    for (const person of people) {
+      if (person.net > 0) {
+        owedTotal += person.net;
+        owing.add(personId(person));
+      } else if (person.net < 0) {
+        youOweTotal += -person.net;
+      }
+    }
+    for (const album of albums) {
+      if (album.net > 0) {
+        owedTotal += album.net;
+        const owingThere = album.people.filter((person) => person.net > 0);
+        if (owingThere.length === 0) owing.add(`album:${album.id}`);
+        for (const person of owingThere) owing.add(personId(person));
+      } else if (album.net < 0) {
+        youOweTotal += -album.net;
+      }
+    }
+    return { owed: owedTotal, youOwe: youOweTotal, owingPeople: owing.size };
+  }, [albums, people]);
   const largest = [...people, ...albums].reduce((max, p) => Math.max(max, Math.abs(p.net)), 0);
   // Counted by share: a friend who paid in parts has a paid row per payment
   // and maybe one still owed, and is settled once nothing is owed. A bill a
@@ -567,7 +615,7 @@ export function SplitsView() {
     return model.txs.filter((tx) => ids.has(tx.id));
   }, [model.splits, model.txs]);
 
-  if (model.splits.length === 0) {
+  if (model.splits.length === 0 && albums.length === 0) {
     return (
       <Card>
         <Empty title={t("emptyTitle")} body={t("emptyBody")} mascot="thinking" />
@@ -625,7 +673,7 @@ export function SplitsView() {
               })}
               {people.map((p) => (
                 <RankRow
-                  key={p.person}
+                  key={p.key ?? p.person}
                   icon={<ClayImg name="status/people-two" size={30} />}
                   name={p.person || t("unnamed")}
                   meta={`${p.net < 0 ? t("youOwe") : t("owesYou")} · ${t("open", { count: p.count })}`}

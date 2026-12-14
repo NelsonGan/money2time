@@ -27,6 +27,7 @@ import {
   ONBOARDING_MINIMAL_INCOME_CATEGORIES,
 } from '~/constants/appDefaults';
 import { PRO_LIMITS } from '~/constants/proLimits';
+import { isBillPaymentEntry } from '~/features/albums/lib/albumBillSides';
 import {
   albumCategoryForCategory,
   type AlbumCategoryKey,
@@ -1221,23 +1222,26 @@ function computeAlbumStats(
     let transactionCount = 0;
     let startDate: string | null = null;
     let endDate: string | null = null;
+    const sharedOrEnded = !!share || !!album.shareEndedAt;
     for (const id of transactionIdsByAlbum.get(album.id) ?? []) {
       // A deleted transaction is gone from the loaded list, which is exactly
       // the join on live rows the stats used to be read with.
       const row = transactionById.get(id);
       if (!row) continue;
+      // Partial-payment `:x:` entries are money moving on a bill already in a
+      // live shared album (whose full share comes from `bills`), not extra
+      // transactions of their own. On an ended album (`!share`) they hold the
+      // paid portion of friend-paid bills and must stay counted.
+      if (share && isBillPaymentEntry(row.id)) continue;
       transactionCount += 1;
       // Only the spend is filtered. The transaction count and the trip's
       // first/last dates describe the album itself, so a reimbursable
       // expense must not shorten the trip or make the card under-count.
-      if (
-        countsInAlbumBreakdown(
-          row,
-          bills ? { isBill: bills.has(row.id) } : null,
-          reimbursementsCountAsExpense,
-        )
-      ) {
-        const own = share
+      const groupInfo = share
+        ? { isBill: bills ? bills.has(row.id) : row.albumGroupId === album.id }
+        : null;
+      if (countsInAlbumBreakdown(row, groupInfo, reimbursementsCountAsExpense)) {
+        const own = sharedOrEnded
           ? albumBreakdownRow(row, bills?.get(row.id), { kind: 'self' }, base, table)
           : row;
         if (own) totalSpent += valueForDisplay(own.reportingAmount ?? own.amount, own.date);
@@ -2289,6 +2293,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   categoriesRef.current = categories;
   /** `editGroupBills`, for the writes defined before it. */
   const editGroupBillsRef = useRef<AppContextValue['editGroupBills'] | null>(null);
+  const setGroupEntriesAccountRef = useRef<AppContextValue['setGroupEntriesAccount'] | null>(null);
   /**
    * Maps an album category ID (`album:...`) to the user's own matching category.
    * Only an entry that already carries `albumCategory` (one from a shared album
@@ -4260,22 +4265,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // Dashboard), a drag or a new account on the fee's side moves the fee
       // with it, unless the same call moves the fee itself.
       const feeByTransferId = indexTransferFees(transactionsRef.current);
-      // A shared album's bill is filed under one of the album's categories,
-      // the group's for everyone: a new category on one (a bulk edit) goes
-      // to its group, and the entry follows from there.
-      const groupCategories = new Map<AlbumCategoryKey, string[]>();
+      // A shared album's bill keeps its day, title and category in the group
+      // for everyone: bulk edits and cross-day drags on those fields go to the
+      // group, and local entries follow from `projectGroup`.
+      const groupBillEdits: {
+        id: string;
+        changes: { date?: string; note?: string | null; category?: AlbumCategoryKey };
+      }[] = [];
+      const groupAccountEdits: { id: string; accountId: string }[] = [];
       const updates = requested.map((update): (typeof requested)[number] => {
-        const groupId = transactionById.get(update.id)?.albumGroupId;
+        const existing = transactionById.get(update.id);
+        const groupId = existing?.albumGroupId;
         const { categoryId, ...rest } = update.input;
-        if (
-          !groupId ||
-          !categoryId ||
-          !listGroupExpenses(groupId).some((bill) => bill.id === update.id)
-        ) {
+        const isLiveGroupBill =
+          !!groupId && listGroupExpenses(groupId).some((bill) => bill.id === update.id);
+        if (!isLiveGroupBill) {
           // An entry of an album no longer shared keeps showing an album
           // category: a category of the user's own picked for it (a bulk
           // edit) is shown as the album category it reads as.
-          const existing = transactionById.get(update.id);
           const albumCategory = existing?.albumCategory;
           if (
             albumCategory &&
@@ -4304,22 +4311,71 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
           return {
             ...update,
-            input: withOwnCategory(update.input, transactionById.get(update.id)),
+            input: withOwnCategory(update.input, existing),
           };
         }
-        const key =
-          albumCategoryKeyOfId(categoryId) ??
-          albumCategoryForCategory(
-            categoryId,
-            categoriesRef.current,
-            quickEntryPrefsRef.current.categoryMap,
-            listGroupCategories(groupId),
-          );
-        groupCategories.set(key, [...(groupCategories.get(key) ?? []), update.id]);
-        return { ...update, input: rest };
+        const groupChanges: { date?: string; note?: string | null; category?: AlbumCategoryKey } =
+          {};
+        const localInput: Partial<CreateTransactionInput> = { ...rest };
+        if (categoryId) {
+          groupChanges.category =
+            albumCategoryKeyOfId(categoryId) ??
+            albumCategoryForCategory(
+              categoryId,
+              categoriesRef.current,
+              quickEntryPrefsRef.current.categoryMap,
+              listGroupCategories(groupId),
+            );
+        }
+        if (typeof localInput.date === 'string' && localInput.date !== existing?.date) {
+          groupChanges.date = localInput.date;
+          delete localInput.date;
+        }
+        if ('note' in localInput && localInput.note !== existing?.note) {
+          groupChanges.note = localInput.note ?? null;
+          delete localInput.note;
+        }
+        if ('accountId' in localInput) {
+          if (typeof localInput.accountId === 'string' && localInput.accountId) {
+            groupAccountEdits.push({ id: update.id, accountId: localInput.accountId });
+          }
+          delete localInput.accountId;
+        }
+        if (
+          groupChanges.category !== undefined ||
+          groupChanges.date !== undefined ||
+          groupChanges.note !== undefined
+        ) {
+          groupBillEdits.push({ id: update.id, changes: groupChanges });
+        }
+        return { ...update, input: localInput };
       });
-      for (const [category, ids] of groupCategories) {
-        editGroupBillsRef.current?.(ids, { category });
+      if (groupAccountEdits.length > 0) {
+        const byAccount = new Map<string, string[]>();
+        for (const edit of groupAccountEdits) {
+          const list = byAccount.get(edit.accountId);
+          if (list) list.push(edit.id);
+          else byAccount.set(edit.accountId, [edit.id]);
+        }
+        for (const [accountId, ids] of byAccount) {
+          setGroupEntriesAccountRef.current?.(ids, accountId);
+        }
+      }
+      if (groupBillEdits.length > 0) {
+        // Batch bills with identical group changes into one write.
+        const grouped = new Map<
+          string,
+          { ids: string[]; changes: (typeof groupBillEdits)[number]['changes'] }
+        >();
+        for (const edit of groupBillEdits) {
+          const key = JSON.stringify(edit.changes);
+          const bucket = grouped.get(key);
+          if (bucket) bucket.ids.push(edit.id);
+          else grouped.set(key, { ids: [edit.id], changes: edit.changes });
+        }
+        for (const { ids, changes } of grouped.values()) {
+          editGroupBillsRef.current?.(ids, changes);
+        }
       }
       if (feeByTransferId.size > 0) {
         const requestedIds = new Set(requested.map((update) => update.id));
@@ -5335,6 +5391,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [afterGroupWrite, setGroupEntryAccount],
   );
+  setGroupEntriesAccountRef.current = setGroupEntriesAccount;
 
   const editGroupBills = useCallback(
     (

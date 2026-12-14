@@ -132,10 +132,11 @@ interface ActivityTransactionListProps {
    */
   subtotalAccountId?: string | null;
   /**
-   * The part of each row a day's subtotal counts, 0 to 1: a shared album's
-   * list counts the user's share of each bill. All of it when not given.
+   * Exact display value (reporting money or hours) a row adds to the day's
+   * expense subtotal, or null to exclude it. When given, overrides the default
+   * expense subtotal formula and reimbursement filter for expense rows.
    */
-  subtotalShareOf?: (transaction: TransactionWithRelations) => number;
+  subtotalValueOf?: (transaction: TransactionWithRelations) => number | null;
   /** What each day's subtotal is ("Your share"), read out with it, when it is not plain spending. */
   subtotalLabel?: string;
   /**
@@ -393,7 +394,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
   displaySettings,
   subtotalCurrencyCode,
   subtotalAccountId,
-  subtotalShareOf,
+  subtotalValueOf,
   subtotalLabel,
   subtotalNet,
   getDisplayValueForTransaction,
@@ -571,18 +572,21 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
         (!isCountedTransfer(transaction) ||
           subtotalAccountId == null ||
           transaction.fromAccountId === subtotalAccountId);
-      if (
+      if (!subtotalNet && subtotalValueOf && transaction.type !== 'income') {
+        const value = subtotalValueOf(transaction);
+        if (value !== null) {
+          dayRow.expenseSubtotal += value;
+        }
+      } else if (
         !subtotalNet &&
         (transaction.type === 'income' || countsHere) &&
         countsTowardSpending(transaction, reimbursementsCountAsExpense)
       ) {
-        const value =
-          (isTimeMode
-            ? getDisplayValueForTransaction(transaction)
-            : subtotalCurrencyCode
-              ? (transaction.accountAmount ?? transaction.amount)
-              : (transaction.reportingAmount ?? transaction.amount)) *
-          (subtotalShareOf ? subtotalShareOf(transaction) : 1);
+        const value = isTimeMode
+          ? getDisplayValueForTransaction(transaction)
+          : subtotalCurrencyCode
+            ? (transaction.accountAmount ?? transaction.amount)
+            : (transaction.reportingAmount ?? transaction.amount);
         if (transaction.type === 'income') {
           dayRow.incomeSubtotal += value;
         } else {
@@ -603,7 +607,7 @@ export const ActivityTransactionList = memo(function ActivityTransactionListImpl
     reimbursementsCountAsExpense,
     subtotalAccountId,
     subtotalCurrencyCode,
-    subtotalShareOf,
+    subtotalValueOf,
     subtotalNet,
   ]);
 

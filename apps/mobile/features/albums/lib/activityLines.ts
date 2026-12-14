@@ -158,13 +158,15 @@ export function describeActivity(entry: AlbumActivity, ctx: ActivityContext): Ac
       // How it moved the user's share.
       const was = shareOf(before, ctx.selfId);
       const now = shareOf(after, ctx.selfId);
-      if (cents(was) === cents(now)) return line(text);
+      const sameCurrency = before.currency === after.currency;
+      if (cents(was) === cents(now) && (sameCurrency || cents(was) === 0)) return line(text);
+      const beforeMoney = ctx.money(was, before.currency);
       return line(
         text,
         now > 0
-          ? t('your_share_change', { before: fmt(was), after: fmt(now) })
-          : t('your_share_gone', { money: fmt(was) }),
-        now > was ? 'out' : 'in',
+          ? t('your_share_change', { before: beforeMoney, after: fmt(now) })
+          : t('your_share_gone', { money: beforeMoney }),
+        sameCurrency ? (now > was ? 'out' : 'in') : now > 0 ? 'out' : 'in',
       );
     }
     case 'payment_recorded':

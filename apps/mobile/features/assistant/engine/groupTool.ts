@@ -107,7 +107,8 @@ export function getGroup(data: AssistantData, input: Input, ref: string): ToolOu
   const members = new Map(group.members.map((member) => [member.id, member]));
   const self = group.members.find((member) => member.self) ?? null;
   const nameOf = (id: string) => members.get(id)?.name ?? 'Someone';
-  const rep = (amount: number, currency: string) => money(data.toReporting(amount, currency));
+  const toRep = group.toReporting ?? data.toReporting;
+  const rep = (amount: number, currency: string) => money(toRep(amount, currency));
 
   /** A member by name ("me" for the user), else an error naming the members. */
   const findMember = (name: string): string | ToolError => {
@@ -147,7 +148,9 @@ export function getGroup(data: AssistantData, input: Input, ref: string): ToolOu
   const onBill = (bill: AssistantGroupBill, id: string) =>
     bill.paidBy === id || bill.shares.some((share) => share.memberId === id && share.amount > 0);
   const shareOf = (bill: AssistantGroupBill, id: string) =>
-    bill.shares.find((share) => share.memberId === id)?.amount ?? 0;
+    bill.shares
+      .filter((share) => share.memberId === id)
+      .reduce((sum, share) => sum + share.amount, 0);
 
   let total = 0;
   for (const bill of bills) total += rep(bill.amount, bill.currency);

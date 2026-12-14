@@ -155,20 +155,37 @@ export function breakdownBillRow<
 }
 
 /** Project an offline split without losing the entry's frozen conversion. */
-export function personalBreakdownRow<T extends ShareEntry & { reportingAmount: number | null }>(
-  entry: T,
-  member: BreakdownMember | null,
-): T | null {
+export function personalBreakdownRow<
+  T extends ShareEntry & {
+    reportingAmount: number | null;
+    fxRate?: number | null;
+    currency?: string;
+    reportingCurrency?: string | null;
+  },
+>(entry: T, member: BreakdownMember | null): T | null {
   if (!member) return entry;
   const amount = memberShare(entry, member);
-  if (!(amount > 0 && entry.amount > 0)) return null;
-  if (amount === entry.amount) return entry;
-  return {
-    ...entry,
-    amount,
-    reportingAmount:
-      entry.reportingAmount === null ? null : (entry.reportingAmount * amount) / entry.amount,
-  };
+  if (!(amount > 0)) return null;
+  if (entry.amount > 0) {
+    if (amount === entry.amount) return entry;
+    return {
+      ...entry,
+      amount,
+      reportingAmount:
+        entry.reportingAmount === null ? null : (entry.reportingAmount * amount) / entry.amount,
+    };
+  }
+  // A paid-for-others-only bill drops to 0 once everyone has paid back; the
+  // friend's share is still in `splits`, converted by the entry's frozen rate.
+  // Without one, a foreign share is left out: callers read `reportingAmount ??
+  // amount`, which would count the foreign figure as main currency.
+  if (entry.fxRate != null && Number.isFinite(entry.fxRate) && entry.fxRate > 0) {
+    return { ...entry, amount, reportingAmount: normalizeMoneyAmount(amount * entry.fxRate) };
+  }
+  if (entry.reportingCurrency == null || entry.reportingCurrency === entry.currency) {
+    return { ...entry, amount, reportingAmount: amount };
+  }
+  return null;
 }
 
 /**
@@ -222,9 +239,10 @@ export function breakdownMemberOptions(
   people: readonly AlbumGroupPerson[],
   entries: readonly ShareEntry[],
   selfName: string,
+  hasOtherPayer = false,
 ): BreakdownMemberOption[] {
   const split = entries.filter(isSplitWithOthers);
-  if (split.length === 0) return [];
+  if (split.length === 0 && !hasOtherPayer) return [];
   const options: BreakdownMemberOption[] = [
     { key: 'self', name: selfName, member: { kind: 'self' } },
   ];

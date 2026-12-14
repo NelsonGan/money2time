@@ -64,6 +64,11 @@ import { countsTowardSpending } from '~/features/reimbursements/lib/reimbursemen
 import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
 import { type PersonScope, usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
 import { type PersonAmount, splitByPerson } from '~/features/sharedLedgers/lib/personScope';
+import { ExpenseShareOwedLine } from '~/features/transactions/components/ExpenseShareOwedLine';
+import {
+  type ExpenseShareSplit,
+  splitExpenseShareAndOwed,
+} from '~/features/transactions/lib/expenseShareSplit';
 import {
   type MonthPagerEdges,
   type MonthPagerHandle,
@@ -223,11 +228,13 @@ function BudgetCategoryRow({
   onPressChild,
   personParts,
   personScope,
+  shareSplit,
 }: {
   line: BudgetCategoryProgress;
   /** Who spent the line's amount, in a shared ledger shown for everyone. */
   personParts?: PersonAmount[];
   personScope?: PersonScope | null;
+  shareSplit?: ExpenseShareSplit | null;
   /** Chart palette colour, by the line's place in the budget. */
   color: string;
   first: boolean;
@@ -298,6 +305,15 @@ function BudgetCategoryRow({
                 </Text>
               </View>
             </View>
+            {shareSplit?.hasOwed ? (
+              <ExpenseShareOwedLine
+                ownShare={shareSplit.ownShare}
+                owed={shareSplit.owed}
+                settings={settings}
+                compact
+                className="mt-1.5"
+              />
+            ) : null}
           </View>
         </View>
       </Pressable>
@@ -400,11 +416,13 @@ function BudgetAlbumRows({
   entries,
   albumById,
   settings,
+  shareSplitOf,
   onPressAlbum,
 }: {
   entries: AlbumBudgetSpend[];
   albumById: ReadonlyMap<string, Album>;
   settings: UserSettings;
+  shareSplitOf?: (albumId: string) => ExpenseShareSplit | null;
   onPressAlbum: (albumId: string) => void;
 }) {
   const rows = entries.filter((entry) => albumById.has(entry.albumId));
@@ -416,21 +434,33 @@ function BudgetAlbumRows({
       </Text>
       {rows.map((entry) => {
         const album = albumById.get(entry.albumId)!;
+        const shareSplit = shareSplitOf?.(entry.albumId);
         return (
           <Pressable
             key={entry.albumId}
             onPress={() => onPressAlbum(entry.albumId)}
             accessibilityRole="button"
             accessibilityLabel={`${I18n.t('albums.line_label', { name: album.name })}, ${money(entry.spent, settings)}`}
-            className="flex-row items-center gap-2.5 px-4 py-2.5 active:bg-secondary/20"
+            className="px-4 py-2.5 active:bg-secondary/20"
           >
-            <AlbumLineIcon album={album} size={18} />
-            <Text variant="body" numberOfLines={1} className="flex-1">
-              {album.name}
-            </Text>
-            <Text variant="caption" tone="muted" numberOfLines={1}>
-              {money(entry.spent, settings)}
-            </Text>
+            <View className="flex-row items-center gap-2.5">
+              <AlbumLineIcon album={album} size={18} />
+              <Text variant="body" numberOfLines={1} className="flex-1">
+                {album.name}
+              </Text>
+              <Text variant="caption" tone="muted" numberOfLines={1}>
+                {money(entry.spent, settings)}
+              </Text>
+            </View>
+            {shareSplit?.hasOwed ? (
+              <ExpenseShareOwedLine
+                ownShare={shareSplit.ownShare}
+                owed={shareSplit.owed}
+                settings={settings}
+                compact
+                className="mt-1 pl-[28px]"
+              />
+            ) : null}
           </Pressable>
         );
       })}
@@ -903,24 +933,33 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
         const focusRate = focusBudget?.currency ? budgetRate(focusBudget, rateTable) : null;
         const remainingInMain = focusRate != null ? remaining * focusRate : null;
         const unconvertedCount = focusModel?.summary.unconvertedCount ?? 0;
-        const focusRows = showPersonSplit && focusModel ? expensesInRange(focusModel.range) : null;
+        const focusExpenses = focusModel ? expensesInRange(focusModel.range) : null;
+        const focusRows = showPersonSplit ? focusExpenses : null;
+        const focusBudgetValueOf = (row: TransactionWithRelations) =>
+          focusBudget ? (budgetSpendValue(row, focusBudget.currency, focusRate) ?? 0) : 0;
+        const focusCountedExpenses = (() => {
+          if (!focusExpenses || !focusModel) return [];
+          const budgetedRoots = new Set(
+            focusModel.summary.categories.map((line) => line.categoryId),
+          );
+          return focusExpenses.filter((row) => {
+            if (albumIdOf(row.id) || focusModel.summary.countUnbudgeted) return true;
+            if (!row.categoryId) return false;
+            const rootId = categoriesById.get(row.categoryId)?.parentId ?? row.categoryId;
+            return budgetedRoots.has(rootId);
+          });
+        })();
+        const focusShareSplit = focusBudget
+          ? splitExpenseShareAndOwed(focusCountedExpenses, focusBudgetValueOf)
+          : null;
         // The card's split covers only what the budget counts (its lines, its
         // albums, the rest only when it counts unbudgeted spending), valued
         // as the budget values it, so the parts add up to its spent figure.
         const focusParts: PersonAmount[] = (() => {
           if (!personScope || !focusRows || !focusBudget || !focusModel) return [];
-          const budgetedRoots = new Set(
-            focusModel.summary.categories.map((line) => line.categoryId),
-          );
-          const spendRate = budgetRate(focusBudget, rateTable);
           return splitByPerson(
-            focusRows.filter((row) => {
-              if (albumIdOf(row.id) || focusModel.summary.countUnbudgeted) return true;
-              if (!row.categoryId) return false;
-              const rootId = categoriesById.get(row.categoryId)?.parentId ?? row.categoryId;
-              return budgetedRoots.has(rootId);
-            }),
-            (row) => budgetSpendValue(row, focusBudget.currency, spendRate) ?? 0,
+            focusCountedExpenses,
+            focusBudgetValueOf,
             personScope.personKeyOf,
             personScope.peopleOrder,
           ).parts;
@@ -1055,6 +1094,17 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                   </BudgetRings>
                 </View>
 
+                {focusShareSplit?.hasOwed ? (
+                  <ExpenseShareOwedLine
+                    ownShare={focusShareSplit.ownShare}
+                    owed={focusShareSplit.owed}
+                    settings={focusSettings}
+                    align="center"
+                    compact
+                    className="mt-2.5"
+                  />
+                ) : null}
+
                 {personScope && focusRows ? (
                   <PersonSplitStrip
                     scope={personScope}
@@ -1138,6 +1188,14 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                     personParts={
                       focusRows ? personPartsOf(lineRowsOf(focusRows, line.categoryId)) : undefined
                     }
+                    shareSplit={
+                      focusExpenses
+                        ? splitExpenseShareAndOwed(
+                            lineRowsOf(focusExpenses, line.categoryId),
+                            focusBudgetValueOf,
+                          )
+                        : null
+                    }
                     onPressChild={(childId) =>
                       openCategoryDrilldown(focusModel.range, childId, false)
                     }
@@ -1151,6 +1209,15 @@ export const BudgetPagerView = forwardRef<MonthPagerHandle, BudgetPagerViewProps
                 entries={focusModel.summary.albums}
                 albumById={albumLines.albumById}
                 settings={focusSettings}
+                shareSplitOf={
+                  focusExpenses
+                    ? (albumId) =>
+                        splitExpenseShareAndOwed(
+                          focusExpenses.filter((row) => albumIdOf(row.id) === albumId),
+                          focusBudgetValueOf,
+                        )
+                    : undefined
+                }
                 onPressAlbum={(albumId) => openAlbumDrilldown(focusModel.range, albumId)}
               />
             ) : null}

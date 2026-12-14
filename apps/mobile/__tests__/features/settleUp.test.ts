@@ -1342,3 +1342,24 @@ describe('currencyOrder', () => {
     ]);
   });
 });
+
+describe('personBalanceState with FX-drifted single currency', () => {
+  it('prefers single-currency native net over FX-drifted netReporting', () => {
+    // Alice owes you $0.50 USD, even though cross-date FX made netReporting negative.
+    expect(
+      personBalanceState({
+        unpaidBillCount: 2,
+        netReporting: -2.75,
+        netByCurrency: [{ currency: 'USD', amount: 0.5 }],
+      }),
+    ).toBe('owes_you');
+    // Exact 0 USD cancels out even when netReporting has FX drift.
+    expect(
+      personBalanceState({
+        unpaidBillCount: 2,
+        netReporting: -5,
+        netByCurrency: [],
+      }),
+    ).toBe('even');
+  });
+});

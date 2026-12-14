@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { DashboardEditAction } from "@/lib/analytics";
+import { isBillPaymentEntry } from "@/lib/backup/member-share";
 import type { Tx } from "@/lib/backup/model";
 import { MAX_EDIT_OPS, MAX_EDIT_ROWS, type EditOp, type TxFields } from "@/lib/cloud/edits";
 
@@ -95,7 +96,8 @@ type BulkMenu = "category" | "account" | "date" | "note" | "duplicate" | "album"
  * amount, which the phone refuses on a new entry and whose sign a copy must
  * not flip.
  */
-const canDuplicate = (tx: Tx) => tx.type !== "balance_adjustment" && tx.originalAmount >= 0;
+const canDuplicate = (tx: Tx) =>
+  tx.type !== "balance_adjustment" && tx.originalAmount >= 0 && !tx.albumGroupId && !isBillPaymentEntry(tx.id);
 
 /** A copy of `tx` on `day`, as the app's buildDuplicateInput: the same entry, a fresh rate. */
 function duplicateFields(tx: Tx, day: string): TxFields {
@@ -267,11 +269,13 @@ export function BulkToolbar({ selected, onClear }: { selected: Tx[]; onClear: ()
     }
   };
   const update = (list: Tx[], set: TxFields) => send([{ entity: "transaction", op: "update", rows: rows(list), set }], "transaction_bulk_update");
-  // The day, title or account of a selection with shared albums' bills: theirs through the group, the rest as usual.
-  const updateWithGroup = (set: { date?: string; note?: string; accountId?: string }) => {
-    if (!groupEditable) return update(selected, set);
-    const ops: EditOp[] = [{ entity: "module:albumbill", op: "bulk", rows: rows(groupRows), set }];
-    if (plainRows.length) ops.unshift({ entity: "transaction", op: "update", rows: rows(plainRows), set });
+  // The day, title, category or account of a selection with shared albums' bills: theirs through the group, the rest as usual.
+  const updateWithGroup = (set: { date?: string; note?: string; accountId?: string; categoryId?: string }, list: Tx[] = selected) => {
+    const gRows = list.filter((tx) => tx.albumGroupId);
+    const pRows = list.filter((tx) => !tx.albumGroupId);
+    if (!groupEditable || !gRows.length) return update(list, set);
+    const ops: EditOp[] = [{ entity: "module:albumbill", op: "bulk", rows: rows(gRows), set }];
+    if (pRows.length) ops.unshift({ entity: "transaction", op: "update", rows: rows(pRows), set });
     return send(ops, "albumbill_bulk");
   };
 
@@ -308,7 +312,7 @@ export function BulkToolbar({ selected, onClear }: { selected: Tx[]; onClear: ()
         label={t(shownFlow === "expense" ? "expenseCategory" : "incomeCategory")}
         searchable
         options={categoryChoices[shownFlow].map((option) => ({ ...option, disabled: !can }))}
-        onSelect={(id) => void update(selected.filter((tx) => tx.type === shownFlow), { categoryId: id })}
+        onSelect={(id) => void updateWithGroup({ categoryId: id }, selected.filter((tx) => tx.type === shownFlow))}
       />
       {errorLine}
     </div>

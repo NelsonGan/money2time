@@ -1589,4 +1589,135 @@ describe('taking a group’s bill out of its album', () => {
     expect(tx('dinner').deleted_at).toBeNull();
     expect(albumGroupsRepository.listExpenses(GROUP)[0].deletedAt).toBeFalsy();
   });
+
+  it('preserves frozen fxRate on account change and inherits fxRate & metadata onto :x: part-payment entries', () => {
+    const txFull = (id: string) =>
+      app.all(
+        'SELECT amount, account_id, reporting_amount, fx_rate, sentiment, reimbursable, place_name FROM transactions WHERE id = ?',
+        id,
+      )[0];
+    groupRows.upsertExpense({
+      id: 'fx-dinner',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'Tokyo dinner',
+      amount: 200,
+      currency: 'USD',
+      category: 'food',
+      paidBy: 'aisha',
+      shares: [
+        { memberId: 'me', amount: 100 },
+        { memberId: 'aisha', amount: 100 },
+      ],
+      createdBy: 'u-aisha',
+    });
+    const envRate4: GroupEnv = {
+      ...env,
+      rateTable: { ...env.rateTable, rates: { ...env.rateTable.rates, USD: 0.25 } },
+    };
+    projectGroup(GROUP, envRate4, {
+      hints: {
+        entry: {
+          sentiment: 'happy',
+          reimbursable: true,
+          latitude: 35.68,
+          longitude: 139.76,
+          placeName: 'Shibuya',
+          placeAddress: 'Tokyo',
+        },
+      },
+    });
+    expect(txFull('fx-dinner')).toMatchObject({
+      amount: 100,
+      reporting_amount: 400,
+      fx_rate: 4,
+      account_id: null,
+    });
+
+    // Live rate moves to 5.0 MYR/USD; paying a part and then the rest must keep
+    // the frozen 4.0 rate on both the `:x:` part-payment and the final bill.
+    const envRate5: GroupEnv = {
+      ...env,
+      rateTable: { ...env.rateTable, rates: { ...env.rateTable.rates, USD: 0.2 } },
+    };
+    groupRows.createSettlements(
+      GROUP,
+      [
+        {
+          expenseId: 'fx-dinner',
+          fromMember: 'me',
+          toMember: 'aisha',
+          amount: 40,
+          currency: 'USD',
+        },
+      ],
+      { date: '2026-11-13', createdBy: 'u-me' },
+    );
+    const s1 = albumGroupsRepository.listSettlements(GROUP).find((s) => !s.deletedAt)!;
+    app.connection.exec(
+      `UPDATE album_settlements SET created_at = '2026-11-13T08:00:00.000Z' WHERE id = '${s1.id}'`,
+    );
+    projectGroup(GROUP, envRate5, { hints: { accounts: new Map([[s1.id, 'cash']]) } });
+    expect(txFull(`fx-dinner:x:${s1.id}`)).toMatchObject({
+      amount: 40,
+      fx_rate: 4,
+      reporting_amount: 160,
+      sentiment: 'happy',
+      reimbursable: 1,
+      place_name: 'Shibuya',
+    });
+    expect(txFull('fx-dinner')).toMatchObject({
+      amount: 60,
+      fx_rate: 4,
+      reporting_amount: 240,
+    });
+
+    // Final payment puts the bill on an account — frozen fx_rate stays 4.
+    groupRows.createSettlements(
+      GROUP,
+      [
+        {
+          expenseId: 'fx-dinner',
+          fromMember: 'me',
+          toMember: 'aisha',
+          amount: 60,
+          currency: 'USD',
+        },
+      ],
+      { date: '2026-11-14', createdBy: 'u-me' },
+    );
+    const s2 = albumGroupsRepository
+      .listSettlements(GROUP)
+      .find((s) => !s.deletedAt && s.id !== s1.id)!;
+    app.connection.exec(
+      `UPDATE album_settlements SET created_at = '2026-11-14T08:00:00.000Z' WHERE id = '${s2.id}'`,
+    );
+    projectGroup(GROUP, envRate5, { hints: { accounts: new Map([[s2.id, 'bank']]) } });
+    expect(txFull('fx-dinner')).toMatchObject({
+      amount: 60,
+      account_id: 'bank',
+      fx_rate: 4,
+      reporting_amount: 240,
+    });
+  });
+
+  it('soft-deletes linked reimbursement income when a reimbursed group bill is removed', () => {
+    addBill('work-meal', 'me');
+    projectGroup(GROUP, env);
+    transactionsRepository.createWithId('refund-1', {
+      type: 'income',
+      amount: 30,
+      currency: 'MYR',
+      date: '2026-11-15',
+      accountId: 'bank',
+      note: 'Refund',
+    });
+    app.connection.exec(
+      `UPDATE transactions SET reimbursement_transaction_id = 'refund-1' WHERE id = 'work-meal'`,
+    );
+    groupRows.softDeleteExpense(GROUP, 'work-meal', 'u-me');
+    projectGroup(GROUP, env);
+    expect(tx('work-meal').deleted_at).toBeTruthy();
+    expect(tx('refund-1').deleted_at).toBeTruthy();
+  });
 });

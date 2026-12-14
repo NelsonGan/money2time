@@ -29,7 +29,9 @@ export function groupPageFacts(group: AssistantGroup): GroupPageFacts {
   const share = new Map<string, number>();
   for (const bill of group.bills) {
     total.set(bill.currency, (total.get(bill.currency) ?? 0) + bill.amount);
-    const mine = bill.shares.find((item) => item.memberId === self?.id)?.amount ?? 0;
+    const mine = bill.shares
+      .filter((item) => item.memberId === self?.id)
+      .reduce((sum, item) => sum + item.amount, 0);
     share.set(bill.currency, (share.get(bill.currency) ?? 0) + mine);
   }
   // What the user owes and is owed, each side and each currency apart, as the

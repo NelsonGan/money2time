@@ -390,6 +390,7 @@ export function RankRow({
   icon,
   name,
   meta,
+  note,
   value,
   other,
   share,
@@ -400,6 +401,7 @@ export function RankRow({
   icon: ReactNode;
   name: ReactNode;
   meta?: ReactNode;
+  note?: ReactNode;
   value: ReactNode;
   other?: ReactNode;
   share?: number;
@@ -419,6 +421,7 @@ export function RankRow({
           <span className="truncate">{meta}</span>
           {other ? <span className="tabular shrink-0">{other}</span> : null}
         </div>
+        {note ? <div className="mt-0.5">{note}</div> : null}
         {share !== undefined && color ? (
           <div className="mt-1.5">
             <Progress ratio={share} color={color} />

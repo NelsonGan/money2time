@@ -27,6 +27,7 @@ import { spacing } from '~/constants/designSystem';
 import { useApp, useTransactions } from '~/context/AppContext';
 import { AlbumLineIcon } from '~/features/albums/components/AlbumLineIcon';
 import { useAlbumLines } from '~/features/albums/hooks/useAlbumLines';
+import { albumLineId } from '~/features/albums/lib/albumLines';
 import { budgetTotalInMainCurrency } from '~/features/budget/lib/budgetCurrency';
 import { budgetCoveringDay } from '~/features/budget/lib/budgetPeriods';
 import { useGoals } from '~/features/goals/useGoals';
@@ -35,6 +36,11 @@ import { filterSpendingTransactions } from '~/features/reimbursements/lib/reimbu
 import { PersonSplitStrip } from '~/features/sharedLedgers/components/PersonSplitStrip';
 import { usePersonScope } from '~/features/sharedLedgers/hooks/usePersonScope';
 import { type PersonAmount, splitByPerson } from '~/features/sharedLedgers/lib/personScope';
+import { ExpenseShareOwedLine } from '~/features/transactions/components/ExpenseShareOwedLine';
+import {
+  type ExpenseShareSplit,
+  splitExpenseShareAndOwed,
+} from '~/features/transactions/lib/expenseShareSplit';
 import { useThemeColors } from '~/hooks/useThemeColors';
 import { useWideTabColumns } from '~/hooks/useWideTabColumns';
 import { I18n } from '~/lib/i18n';
@@ -274,23 +280,55 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       spendingTransactions,
     ]);
 
+    const periodExpenses = useMemo(() => {
+      if (!period) return [];
+      return spendingTransactions.filter(
+        (row) =>
+          !row.deletedAt &&
+          row.type === 'expense' &&
+          periodContains(period, dayKeyFromIsoLocal(row.date)),
+      );
+    }, [period, spendingTransactions]);
+
+    const spentShareSplit = useMemo(
+      () => splitExpenseShareAndOwed(periodExpenses, (row) => row.reportingAmount ?? row.amount),
+      [periodExpenses],
+    );
+
+    const categoryShareSplitById = useMemo(() => {
+      const parentById = new Map(categories.map((category) => [category.id, category.parentId]));
+      const grouped = new Map<string, TransactionWithRelations[]>();
+      for (const row of periodExpenses) {
+        const album = albumLines.albumOf(row.id);
+        const key = album
+          ? albumLineId(album.id)
+          : row.categoryId
+            ? (parentById.get(row.categoryId) ?? row.categoryId)
+            : UNCATEGORIZED_ID;
+        const list = grouped.get(key);
+        if (list) list.push(row);
+        else grouped.set(key, [row]);
+      }
+      const splits = new Map<string, ExpenseShareSplit>();
+      grouped.forEach((rows, key) => {
+        const split = splitExpenseShareAndOwed(rows, (row) => row.reportingAmount ?? row.amount);
+        if (split.hasOwed) splits.set(key, split);
+      });
+      return splits;
+    }, [albumLines, categories, periodExpenses]);
+
     // A shared ledger shown for everyone: each person's part of the period's
     // spending, under the Spent figure.
     const personScope = usePersonScope();
     const personParts = useMemo<PersonAmount[]>(() => {
       if (!personScope || personScope.selectedKey !== null || !period) return [];
       return splitByPerson(
-        spendingTransactions.filter(
-          (row) =>
-            !row.deletedAt &&
-            row.type === 'expense' &&
-            periodContains(period, dayKeyFromIsoLocal(row.date)),
-        ),
+        periodExpenses,
         (row) => row.reportingAmount ?? row.amount,
         personScope.personKeyOf,
         personScope.peopleOrder,
       ).parts;
-    }, [period, personScope, spendingTransactions]);
+    }, [period, periodExpenses, personScope]);
 
     const goals = useGoals().active;
     // A goal is an account, so the account filter takes goals off the page
@@ -346,7 +384,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
 
     const periodCards = (
       <>
-        <SpentCard summary={summary} personParts={personParts} />
+        <SpentCard summary={summary} personParts={personParts} shareSplit={spentShareSplit} />
         <FlowCard summary={summary} />
         <TrendCard summary={summary} />
         <PaceCard summary={summary} />
@@ -356,6 +394,7 @@ export const ReviewPagerView = forwardRef<ReviewPagerViewHandle, ReviewPagerView
       <>
         <CategoriesCard
           summary={summary}
+          shareSplitById={categoryShareSplitById}
           expandedCategoryId={expandedCategoryId}
           onToggleCategory={setExpandedCategoryId}
           onOpenTransaction={onOpenTransaction ? openTransactionById : undefined}
@@ -530,9 +569,11 @@ function PeriodRail({
 function SpentCard({
   summary,
   personParts,
+  shareSplit,
 }: {
   summary: ReviewSummary;
   personParts: PersonAmount[];
+  shareSplit?: ExpenseShareSplit | null;
 }) {
   const { settings } = useApp();
   const { delta } = summary;
@@ -546,6 +587,14 @@ function SpentCard({
         <Text variant="display">{money(summary.expense, settings)}</Text>
         {delta ? <SpendDeltaPill changeRatio={delta.changeRatio} /> : null}
       </View>
+      {shareSplit?.hasOwed ? (
+        <ExpenseShareOwedLine
+          ownShare={shareSplit.ownShare}
+          owed={shareSplit.owed}
+          settings={settings}
+          className="mt-1.5"
+        />
+      ) : null}
       {personScope ? (
         <PersonSplitStrip
           scope={personScope}
@@ -775,11 +824,13 @@ function PaceCard({ summary }: { summary: ReviewSummary }) {
 
 function CategoriesCard({
   summary,
+  shareSplitById,
   expandedCategoryId,
   onToggleCategory,
   onOpenTransaction,
 }: {
   summary: ReviewSummary;
+  shareSplitById: ReadonlyMap<string, ExpenseShareSplit>;
   expandedCategoryId: string | null;
   onToggleCategory: (id: string | null) => void;
   onOpenTransaction?: (transactionId: string) => void;
@@ -793,6 +844,7 @@ function CategoriesCard({
           <CategoryRow
             key={category.id}
             category={category}
+            shareSplit={shareSplitById.get(category.id)}
             expanded={expandedCategoryId === category.id}
             onToggle={() => {
               void triggerHaptic('selection');
@@ -808,11 +860,13 @@ function CategoriesCard({
 
 function CategoryRow({
   category,
+  shareSplit,
   expanded,
   onToggle,
   onOpenTransaction,
 }: {
   category: ReviewCategory;
+  shareSplit?: ExpenseShareSplit;
   expanded: boolean;
   onToggle: () => void;
   onOpenTransaction?: (transactionId: string) => void;
@@ -862,6 +916,15 @@ function CategoryRow({
               {`${Math.round(category.share * 100)}%`}
             </Text>
           </View>
+          {shareSplit?.hasOwed ? (
+            <ExpenseShareOwedLine
+              ownShare={shareSplit.ownShare}
+              owed={shareSplit.owed}
+              settings={settings}
+              compact
+              className="mt-1"
+            />
+          ) : null}
         </View>
         <ChevronDown
           size={14}

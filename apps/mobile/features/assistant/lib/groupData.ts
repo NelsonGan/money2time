@@ -56,7 +56,7 @@ export function assistantGroupOf(
           ? you
           : member.name.trim() || String(I18n.t('transactions.settleUp.someone')),
       self: member.id === self?.id,
-      left: !!member.deletedAt,
+      left: !member.userId || !!member.deletedAt,
     })),
     bills: allBills
       .filter((bill) => !bill.deletedAt)
@@ -70,14 +70,16 @@ export function assistantGroupOf(
         paidBy: bill.paidBy,
         shares: bill.shares.map((item) => ({ memberId: item.memberId, amount: item.amount })),
       })),
-    payments: settlements.map((payment) => ({
-      date: dayOf(payment.date),
-      from: payment.fromMember,
-      to: payment.toMember,
-      amount: payment.amount,
-      currency: payment.currency,
-      bill: payment.expenseId ? (billNames.get(payment.expenseId) ?? null) : null,
-    })),
+    payments: settlements
+      .filter((payment) => !payment.id.startsWith('even-'))
+      .map((payment) => ({
+        date: dayOf(payment.date),
+        from: payment.fromMember,
+        to: payment.toMember,
+        amount: payment.amount,
+        currency: payment.currency,
+        bill: payment.expenseId ? (billNames.get(payment.expenseId) ?? null) : null,
+      })),
     debts: (simplified ? simplifyDebts(open) : pairwiseDebts(open)).map((debt) => ({
       from: debt.from,
       to: debt.to,

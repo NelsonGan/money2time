@@ -100,6 +100,13 @@ interface TxRow {
   to_account_id: string | null;
   category_id: string | null;
   note: string | null;
+  sentiment: 'happy' | 'neutral' | 'sad' | null;
+  reimbursable: number;
+  reimbursement_transaction_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  place_name: string | null;
+  place_address: string | null;
   album_group_id: string | null;
   album_category: string | null;
   album_category_name: string | null;
@@ -108,7 +115,7 @@ interface TxRow {
 }
 
 const TX_COLUMNS =
-  'id, ledger_id, type, amount, currency, reporting_currency, reporting_amount, fx_rate, to_amount, account_amount, date, account_id, from_account_id, to_account_id, category_id, note, album_group_id, album_category, album_category_name, album_category_icon, deleted_at';
+  'id, ledger_id, type, amount, currency, reporting_currency, reporting_amount, fx_rate, to_amount, account_amount, date, account_id, from_account_id, to_account_id, category_id, note, sentiment, reimbursable, reimbursement_transaction_id, latitude, longitude, place_name, place_address, album_group_id, album_category, album_category_name, album_category_icon, deleted_at';
 
 function readTx(id: string): TxRow | null {
   return getSQLite().getFirstSync<TxRow>(`SELECT ${TX_COLUMNS} FROM transactions WHERE id = ?`, [
@@ -282,17 +289,21 @@ function expenseAmounts(
   'amount' | 'reportingCurrency' | 'reportingAmount' | 'fxRate' | 'accountAmount'
 > {
   const accountCurrency = accountId ? env.currencyOf(accountId) : null;
-  const sameShape =
+  // Preserve the entry's frozen reporting rate even when its account changes
+  // (e.g. paying back a friend-paid foreign bill or moving a bill between
+  // accounts). Only a currency or reporting-currency change reprices it unless
+  // the album fixes a rate for this currency.
+  const sameReporting =
     existing &&
     existing.currency === currency &&
-    existing.account_id === accountId &&
-    existing.reporting_currency != null;
-  if (sameShape) {
+    existing.reporting_currency === env.reportingCurrency;
+  if (sameReporting) {
+    const sameAccount = existing.account_id === accountId;
     const scaled = rescaleSplitAdjustedAmounts(
       {
         amount: existing.amount,
         reportingAmount: existing.reporting_amount,
-        accountAmount: existing.account_amount,
+        accountAmount: sameAccount ? existing.account_amount : null,
       },
       amount,
       () => ({
@@ -300,7 +311,7 @@ function expenseAmounts(
           existing.fx_rate ??
           convert(1, currency, existing.reporting_currency ?? currency, env.rateTable).rateUsed,
         accountRate:
-          accountCurrency && accountCurrency !== currency
+          sameAccount && accountCurrency && accountCurrency !== currency
             ? convert(1, currency, accountCurrency, env.rateTable).rateUsed
             : null,
       }),
@@ -310,26 +321,26 @@ function expenseAmounts(
       existing.reporting_currency === env.reportingCurrency && currency !== env.reportingCurrency
         ? (env.fixedRateFor?.(currency) ?? null)
         : null;
-    if (fixed !== null && !sameRate(existing.fx_rate, fixed)) {
-      return {
-        amount: scaled.amount,
-        reportingCurrency: existing.reporting_currency,
-        reportingAmount: normalizeMoneyAmount(scaled.amount * fixed),
-        fxRate: fixed,
-        // An account in the main currency moves what the entry reports, as a
-        // new entry's does (its rate table holds the album's rate).
-        accountAmount:
-          accountCurrency === env.reportingCurrency && scaled.accountAmount !== null
-            ? normalizeMoneyAmount(scaled.amount * fixed)
-            : scaled.accountAmount,
-      };
-    }
+    const useFixed = fixed !== null && !sameRate(existing.fx_rate, fixed);
+    const fxRate = useFixed ? fixed : existing.fx_rate;
+    const reportingAmount = useFixed
+      ? normalizeMoneyAmount(scaled.amount * fixed)
+      : scaled.reportingAmount;
+    const accountAmount = sameAccount
+      ? useFixed && accountCurrency === env.reportingCurrency && scaled.accountAmount !== null
+        ? normalizeMoneyAmount(scaled.amount * fixed)
+        : scaled.accountAmount
+      : !accountCurrency || accountCurrency === currency
+        ? null
+        : accountCurrency === env.reportingCurrency && fxRate != null && fxRate > 0
+          ? normalizeMoneyAmount(scaled.amount * fxRate)
+          : convert(scaled.amount, currency, accountCurrency, env.rateTable).value;
     return {
       amount: scaled.amount,
       reportingCurrency: existing.reporting_currency,
-      reportingAmount: scaled.reportingAmount,
-      fxRate: existing.fx_rate,
-      accountAmount: scaled.accountAmount,
+      reportingAmount,
+      fxRate,
+      accountAmount,
     };
   }
   const reporting = convert(amount, currency, env.reportingCurrency, env.rateTable);
@@ -361,6 +372,7 @@ function writeExpense(
     existing.type !== input.type ||
     !sameMoney(existing.amount, input.amount) ||
     existing.currency !== input.currency ||
+    (existing.reporting_currency ?? null) !== (input.reportingCurrency ?? null) ||
     !sameMoney(existing.reporting_amount, input.reportingAmount) ||
     (existing.fx_rate ?? null) !== (input.fxRate ?? null) ||
     !sameMoney(existing.account_amount, input.accountAmount) ||
@@ -371,7 +383,15 @@ function writeExpense(
     (existing.album_group_id ?? null) !== (input.albumGroupId ?? null) ||
     (existing.album_category ?? null) !== (input.albumCategory ?? null) ||
     (existing.album_category_name ?? null) !== (input.albumCategoryName ?? null) ||
-    (existing.album_category_icon ?? null) !== (input.albumCategoryIcon ?? null);
+    (existing.album_category_icon ?? null) !== (input.albumCategoryIcon ?? null) ||
+    (input.sentiment !== undefined && (existing.sentiment ?? 'neutral') !== input.sentiment) ||
+    (input.reimbursable !== undefined && Boolean(existing.reimbursable) !== input.reimbursable) ||
+    (input.latitude !== undefined && (existing.latitude ?? null) !== (input.latitude ?? null)) ||
+    (input.longitude !== undefined && (existing.longitude ?? null) !== (input.longitude ?? null)) ||
+    (input.placeName !== undefined &&
+      (existing.place_name ?? null) !== (input.placeName ?? null)) ||
+    (input.placeAddress !== undefined &&
+      (existing.place_address ?? null) !== (input.placeAddress ?? null));
   if (changed) transactionsRepository.update(id, input);
   return changed;
 }
@@ -452,6 +472,7 @@ function removeLocalBill(tx: TxRow, splits: readonly TransactionSplit[]): void {
   const linked = splits.flatMap((split) =>
     split.paidTransactionId ? [split.paidTransactionId] : [],
   );
+  if (tx.reimbursement_transaction_id) linked.push(tx.reimbursement_transaction_id);
   transactionSplitsRepository.softDeleteByTransactionId(tx.id);
   transactionsRepository.softDeleteMany([tx.id, ...linked]);
 }
@@ -750,13 +771,28 @@ function projectExpense(
     } else {
       // A part of the user's share, paid: its own expense on the account it
       // left, on the bill's day, so the bill and its parts add up to the share.
+      // Inherit the parent bill's frozen reporting rate (so paying in parts
+      // never shifts historical spending totals) plus its user-local metadata
+      // (reimbursable, sentiment, location).
+      const liveBefore = before && !before.deleted_at ? before : null;
       const partAmounts = expenseAmounts(
         env,
-        before && !before.deleted_at ? before : null,
+        liveBefore,
         entry.payment.amount,
         expense.currency,
         entry.accountId,
       );
+      if (
+        !liveBefore &&
+        tx.currency === expense.currency &&
+        tx.reporting_currency === env.reportingCurrency &&
+        tx.fx_rate != null &&
+        tx.fx_rate > 0
+      ) {
+        partAmounts.reportingCurrency = tx.reporting_currency;
+        partAmounts.fxRate = tx.fx_rate;
+        partAmounts.reportingAmount = normalizeMoneyAmount(entry.payment.amount * tx.fx_rate);
+      }
       changed =
         writeExpense(entry.id, before, {
           type: 'expense',
@@ -769,6 +805,12 @@ function projectExpense(
           albumCategoryName: look.name,
           albumCategoryIcon: look.icon,
           note: expense.note,
+          sentiment: tx.sentiment ?? 'neutral',
+          reimbursable: Boolean(tx.reimbursable),
+          latitude: tx.latitude,
+          longitude: tx.longitude,
+          placeName: tx.place_name,
+          placeAddress: tx.place_address,
           albumGroupId: null,
         }) || changed;
       if (!loaded?.inAlbum.has(entry.id)) changed = ensureInAlbum(groupId, entry.id) || changed;

@@ -3,6 +3,7 @@ import {
   groupPaymentSettlementId,
   groupRecordings,
   isGroupPaymentRow,
+  isGroupPaymentSelf,
 } from '~/features/albums/lib/groupRecordings';
 import { undonePaymentsRows } from '~/features/albums/lib/groupRows';
 import type { AlbumSettlement } from '~/types';
@@ -141,5 +142,8 @@ describe('recordings as rows of the Transactions tab', () => {
     expect(isGroupPaymentRow({ id: 'dinner' })).toBe(false);
     expect(groupPaymentSettlementId(item.id)).toBe('rec-a.0');
     expect(groupPaymentSettlementId('dinner')).toBeNull();
+    const [withSelf] = groupPaymentRows([recording], (id) => names[id], 'bali', 'Payment', 'mei');
+    expect(isGroupPaymentSelf(withSelf.fromAccountId)).toBe(true);
+    expect(isGroupPaymentSelf(withSelf.toAccountId)).toBe(false);
   });
 });

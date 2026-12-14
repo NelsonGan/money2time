@@ -52,7 +52,13 @@ export function BillEditor({ group, bill, actions, onClose, onSaved }: { group: 
     for (const item of group.bills) if (!item.deleted) counts.set(item.currency, (counts.get(item.currency) ?? 0) + 1);
     return currencyOrder(counts.keys(), counts);
   }, [group.bills]);
-  const latest = useMemo(() => [...group.bills].filter((item) => !item.deleted).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))[0], [group.bills]);
+  const latest = useMemo(
+    () =>
+      [...group.bills]
+        .filter((item) => !item.deleted)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))[0],
+    [group.bills],
+  );
 
   const [amountText, setAmountText] = useState(bill ? trimNumber(bill.amount) : "");
   const [currency, setCurrency] = useState(bill?.currency ?? latest?.currency ?? marketFor(locale).currency);
@@ -113,7 +119,7 @@ export function BillEditor({ group, bill, actions, onClose, onSaved }: { group: 
 
   const chooseMethod = (next: SplitMethod) => {
     if (next === method) return;
-    setValues(valuesFor(next, input));
+    setValues(valuesFor(next, input, keepEven ? amounts : undefined));
     setMethod(next);
   };
   const togglePerson = (id: string) => {
@@ -124,7 +130,7 @@ export function BillEditor({ group, bill, actions, onClose, onSaved }: { group: 
     }
   };
   const typeValue = (id: string, text: string) => {
-    const cleaned = text.replace(/[^\d.,-]/g, "").slice(0, 14);
+    const cleaned = text.replace(method === "adjust" ? /[^\d.,-]/g : /[^\d.,]/g, "").slice(0, 14);
     setValues((current) => balanceSelf({ ...input, values: { ...current, [id]: cleaned } }, id));
   };
 

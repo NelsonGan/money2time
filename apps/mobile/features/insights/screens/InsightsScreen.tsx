@@ -181,7 +181,9 @@ import {
   DuplicateTransactionsDatePicker,
   TransactionSelectionToolbar,
 } from '~/features/transactions/components';
+import { ExpenseShareOwedLine } from '~/features/transactions/components/ExpenseShareOwedLine';
 import { canDuplicateTransaction } from '~/features/transactions/lib/duplicateTransaction';
+import { splitExpenseShareAndOwed } from '~/features/transactions/lib/expenseShareSplit';
 import { TABLET_CONTENT_MAX_WIDTH, useDeviceLayout } from '~/hooks/useDeviceLayout';
 import { type MonthPagerEdges, type MonthPagerHandle } from '~/hooks/useMonthKeyPager';
 import { usePagerWidthResnap } from '~/hooks/usePagerWidthResnap';
@@ -4773,6 +4775,28 @@ export function InsightsScreen({
       </View>
     );
   };
+  // Under a cash-basis expense total or breakdown row: explains the gap
+  // whenever unpaid friend shares sit inside bills the user covered.
+  const renderExpenseShareOwed = (
+    rows: Iterable<TransactionWithRelations> | undefined,
+    options?: { align?: 'center' | 'start'; compact?: boolean; className?: string },
+  ) => {
+    const split = splitExpenseShareAndOwed(rows, personSplitValueOf, {
+      isTimeMode: settings.displayMode === 'time',
+    });
+    if (!split.hasOwed) return null;
+    return (
+      <ExpenseShareOwedLine
+        ownShare={split.ownShare}
+        owed={split.owed}
+        settings={settings}
+        isTimeMode={settings.displayMode === 'time'}
+        align={options?.align}
+        compact={options?.compact}
+        className={options?.className}
+      />
+    );
+  };
 
   // Savings rate for everyone: each person's own rate, as a rate is not a
   // sum of the people's parts. Someone with no income has no rate.
@@ -4970,6 +4994,12 @@ export function InsightsScreen({
                     marginTop: 1,
                   }}
                 />
+                {!isIncomeBreakdown
+                  ? renderExpenseShareOwed(pageData.filteredForRange, {
+                      align: 'center',
+                      className: 'mt-3 px-6',
+                    })
+                  : null}
               </View>
               {renderPersonSplit(pageData.filteredForRange, 'mt-1.5 px-2')}
 
@@ -5210,6 +5240,12 @@ export function InsightsScreen({
                       </View>
                     </View>
                   </View>
+                  {!isIncomeBreakdown
+                    ? renderExpenseShareOwed(pageData.breakdownTransactionsById.get(item.id), {
+                        compact: true,
+                        className: 'mt-1.5',
+                      })
+                    : null}
                   {renderPersonShareBar(pageData.breakdownTransactionsById.get(item.id))}
                 </Pressable>
               );
@@ -5709,6 +5745,12 @@ export function InsightsScreen({
             )}
             {/* The selected month's amount, person by person. */}
             {isComparing || isBalance ? null : renderPersonSplit(selectedTransactions, 'px-4')}
+            {!isComparing && (kind === 'expense' || kind === 'category')
+              ? renderExpenseShareOwed(selectedTransactions, {
+                  align: 'center',
+                  className: 'mt-2 px-6',
+                })
+              : null}
             <View
               style={lineChartSectionStyle}
               onTouchStart={lockChartScrub}

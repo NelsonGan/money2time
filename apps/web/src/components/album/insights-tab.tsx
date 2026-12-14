@@ -32,7 +32,11 @@ export function InsightsTab({ group }: { group: Group }) {
   const money = useMoney();
   const label = useCategoryLabel(group.categories);
   const [choice, setPerson] = useState<string>();
-  const person = breakdownKey(choice, group.selfId);
+  const people = group.members.filter((member) => member.userId || group.bills.some((bill) => !bill.deleted && bill.shares.some((share) => share.memberId === member.id)));
+  const rawPerson = breakdownKey(choice, group.selfId);
+  // If a selected left member's last bill disappears on refresh, fall back to
+  // Everyone so the select and charts stay in sync.
+  const person = rawPerson && !people.some((member) => member.id === rawPerson) ? EVERYONE : rawPerson;
   const percent = (ratio: number) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(ratio);
   const nameOf = (memberId: string) => (memberId === group.selfId ? t("people.you") : (group.members.find((member) => member.id === memberId)?.name ?? "?"));
   const colorOf = (memberId: string) => personColor(group.members, memberId, group.selfId);
@@ -71,7 +75,6 @@ export function InsightsTab({ group }: { group: Group }) {
       .filter((section) => section.list.length > 0);
   }, [currencies, group.bills, group.categories, label, person]);
 
-  const people = group.members.filter((member) => member.userId || group.bills.some((bill) => !bill.deleted && bill.shares.some((share) => share.memberId === member.id)));
   const several = currencies.length > 1;
 
   if (!overview.length) {
@@ -116,6 +119,8 @@ export function InsightsTab({ group }: { group: Group }) {
       {overview.map((insights) => {
         const { currency } = insights;
         const section = sections.find((entry) => entry.currency === currency);
+        const hasCards = Boolean(section) || insights.members.length > 1 || insights.paid.length > 1;
+        if (!hasCards) return null;
         return (
           <div key={currency} className="flex flex-col gap-4">
             {several ? <h2 className="mt-2 text-[13px] font-bold uppercase tracking-[0.12em] text-foreground-soft">{currency}</h2> : null}

@@ -436,9 +436,22 @@ export function countUnpaidSplitBills(transactions: TransactionWithRelations[]):
 export type PersonBalanceState = 'owes_you' | 'you_owe' | 'even' | 'settled';
 
 export function personBalanceState(
-  person: Pick<PersonDebt, 'netReporting' | 'unpaidBillCount'>,
+  person: Pick<PersonDebt, 'netReporting' | 'unpaidBillCount'> &
+    Partial<Pick<PersonDebt, 'netByCurrency'>>,
 ): PersonBalanceState {
   if (person.unpaidBillCount === 0) return 'settled';
+  // Prefer native currency nets when available: cross-date FX differences on
+  // two bills in the same currency must not reverse who owes whom or create a
+  // phantom balance when the native amounts cancel out exactly.
+  if (person.netByCurrency) {
+    if (person.netByCurrency.length === 0) return 'even';
+    if (person.netByCurrency.length === 1) {
+      const amount = person.netByCurrency[0].amount;
+      if (amount >= 0.005) return 'owes_you';
+      if (amount <= -0.005) return 'you_owe';
+      return 'even';
+    }
+  }
   if (person.netReporting >= 0.005) return 'owes_you';
   if (person.netReporting <= -0.005) return 'you_owe';
   return 'even';

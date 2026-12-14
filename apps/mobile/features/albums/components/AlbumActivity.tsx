@@ -6,6 +6,7 @@ import { PersonAvatar } from '~/features/transactions/components/PersonAvatar';
 import { debtPartyKey } from '~/features/transactions/lib/debtParty';
 import { useSelfPerson } from '~/hooks/useSelfPerson';
 import { I18n } from '~/lib/i18n';
+import { albumGroupsRepository } from '~/lib/repositories/albumGroupsRepository';
 import { triggerHaptic } from '~/services/haptics';
 import { currencySymbolForCode } from '~/utils/currency';
 import {
@@ -57,8 +58,14 @@ export function AlbumActivity({ group }: AlbumActivityProps) {
   const categories = useAlbumCategories(groupId);
 
   const names = useMemo(
-    () => new Map(group.members.map((member) => [member.id, member.name])),
-    [group.members],
+    () =>
+      groupId
+        ? new Map(
+            albumGroupsRepository.listAllMembers(groupId).map((member) => [member.id, member.name]),
+          )
+        : new Map<string, string>(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- group.members changes on sync/rename
+    [groupId, group.members],
   );
   const lines = useMemo(() => {
     if (!groupId) return [];

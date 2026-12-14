@@ -217,22 +217,25 @@ function PaidShareCardView({
   people,
   selfAvatarUri,
   formatValue,
+  isTimeMode = false,
 }: {
   rows: PaidShareRow[];
   people: ReadonlyMap<string, InsightPerson>;
   selfAvatarUri: string | null;
   formatValue: Format;
+  isTimeMode?: boolean;
 }) {
   const colors = useThemeColors();
   const max = Math.max(...rows.map((row) => Math.abs(row.diff)), 0) || 1;
   const half = DIVERGING_WIDTH / 2;
+  const evenThreshold = isTimeMode ? 1e-4 : 0.005;
   return (
     <InsightCard title={I18n.t('albums.insights.paid_vs_share')}>
       <View testID="album-insights-paid">
         {rows.map((row, index) => {
           const person = people.get(row.key) ?? { key: row.key, name: row.name, isSelf: false };
-          // Within a cent of their share: even.
-          const even = Math.abs(row.diff) < 0.005;
+          // Within half a cent (or negligible work-time noise in time mode): even.
+          const even = Math.abs(row.diff) < evenThreshold;
           const tint = even ? colors.textMuted : row.diff > 0 ? colors.success : colors.error;
           const length = even ? 0 : Math.max(3, (Math.abs(row.diff) / max) * half);
           const amount = `${row.diff > 0 ? '+' : row.diff < 0 ? '−' : ''}${formatValue(Math.abs(row.diff))}`;

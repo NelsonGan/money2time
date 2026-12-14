@@ -47,8 +47,11 @@ function makeTransaction(
 }
 
 describe('canDuplicateTransaction', () => {
-  it('refuses a balance adjustment', () => {
+  it('refuses a balance adjustment, a shared group bill, or a bill payment entry', () => {
     expect(canDuplicateTransaction({ type: 'balance_adjustment' })).toBe(false);
+    expect(canDuplicateTransaction({ type: 'expense', albumGroupId: 'group-1' })).toBe(false);
+    expect(canDuplicateTransaction({ type: 'expense', id: 'bill1:x:s1' })).toBe(false);
+    expect(canDuplicateTransaction({ type: 'transfer', id: 'bill1:t:s1' })).toBe(false);
   });
 
   it('accepts every other type', () => {

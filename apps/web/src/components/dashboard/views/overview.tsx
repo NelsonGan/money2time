@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { dayKeyOf, dayRange, financialMonthRange, monthRange, shiftMonthKey } from "@/lib/backup/dates";
+import { expenseShareAndOwed, groupSplitsByTx } from "@/lib/backup/expense-share-split";
 
 import { breakdown, monthlyFlows, totals, upcomingRules, workedHours } from "../aggregate";
 import { BarChart } from "../charts/bar-chart";
@@ -12,6 +13,7 @@ import { LineChart } from "../charts/line-chart";
 import { EXPENSE_COLOR, INCOME_COLOR, NET_COLOR, OTHER_COLOR } from "../charts/scale";
 import { Legend } from "../charts/tooltip";
 import { PeopleSplit, partsByPerson } from "../people";
+import { ShareOwedLine } from "../share-owed";
 import { useDashboard, useFormat, useMonthLabels, usePeriodTxs, hoursAt } from "../state";
 import { AccountLogo, Card, CategoryGlyph, ClayImg, Delta, Empty, Kpi, RankRow, SliceGlyph, SubscriptionLogo, useAccountTypeLabel, useSliceName } from "../ui";
 
@@ -25,6 +27,8 @@ export function OverviewView() {
 
   const now = useMemo(() => totals(current), [current]);
   const before = useMemo(() => totals(previous), [previous]);
+  const splitsByTx = useMemo(() => groupSplitsByTx(model.splits), [model.splits]);
+  const spendShareSplit = useMemo(() => expenseShareAndOwed(current, splitsByTx), [current, splitsByTx]);
   const spendParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.spending)), [model.people, current]);
   const incomeParts = useMemo(() => partsByPerson(model.people, current.filter((tx) => tx.earning)), [model.people, current]);
   const netWorth = model.accounts.filter((a) => a.includeInTotals).reduce((sum, a) => sum + a.netBase, 0);
@@ -65,7 +69,12 @@ export function OverviewView() {
           tone="expense"
           label={t("spent")}
           value={f.value(now.spend)}
-          sub={<OtherUnit text={f.other(now.spend)} mode={mode} />}
+          sub={
+            <>
+              <OtherUnit text={f.other(now.spend)} mode={mode} />
+              {spendShareSplit.hasOwed ? <ShareOwedLine split={spendShareSplit} variant="bar" className="mt-3" /> : null}
+            </>
+          }
           delta={<Delta current={now.spend.money} previous={before.spend.money} invert formatPercent={f.percent} label={tc("vsPrevious")} />}
           split={<PeopleSplit parts={spendParts} />}
         />
@@ -151,17 +160,21 @@ export function OverviewView() {
                 }
               />
               <div className="w-full min-w-0 flex-1 space-y-0.5">
-                {slices.map((slice) => (
-                  <RankRow
-                    key={slice.id}
-                    active={activeSlice === slice.id}
-                    icon={<SliceGlyph slice={slice} name={slice.name || "?"} size={26} />}
-                    name={sliceName(slice)}
-                    value={f.value(slice.amt)}
-                    meta={f.percent(totalSpend.money ? slice.amt.money / totalSpend.money : 0)}
-                    other={f.other(slice.amt)}
-                  />
-                ))}
+                {slices.map((slice) => {
+                  const rowSplit = slice.txs ? expenseShareAndOwed(slice.txs, splitsByTx) : null;
+                  return (
+                    <RankRow
+                      key={slice.id}
+                      active={activeSlice === slice.id}
+                      icon={<SliceGlyph slice={slice} name={slice.name || "?"} size={26} />}
+                      name={sliceName(slice)}
+                      value={f.value(slice.amt)}
+                      meta={f.percent(totalSpend.money ? slice.amt.money / totalSpend.money : 0)}
+                      note={rowSplit?.hasOwed ? <ShareOwedLine split={rowSplit} className="mt-1" /> : undefined}
+                      other={f.other(slice.amt)}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}

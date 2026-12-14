@@ -51,3 +51,16 @@ test("countedOthersBillTxs gives each bill its whole amount in the main currency
   );
   assert.deepEqual(countedOthersBillTxs(group, new Set(["mine"]), () => null, () => 0), []);
 });
+
+test("countedOthersBillTxs uses the supplied financial month resolver for work hours", () => {
+  const group = albumGroupOf(tables, "bali")!;
+  const rows = countedOthersBillTxs(
+    group,
+    new Set(["mine"]),
+    (amount) => amount,
+    (amount, month) => (month === "2027-01" ? amount / 60 : amount / 30),
+    () => "2027-01",
+  );
+  assert.equal(rows[0].month, "2027-01");
+  assert.equal(rows[0].hours, 4);
+});

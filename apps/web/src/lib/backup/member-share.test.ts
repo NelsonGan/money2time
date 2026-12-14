@@ -127,3 +127,58 @@ test("a group uses the album quote for half-sen rounding and never assumes an un
   assert.equal(convert(100, "JPY"), null);
   assert.equal(groupBillConverter("MYR", null)(10170, "VND"), null);
 });
+
+test("groupBreakdownTransactions keeps non-group local splits for another member when named", () => {
+  const localSplits = new Map([
+    [
+      "local-split",
+      [
+        { id: "s1", transaction_id: "local-split", is_self: 1, person_name: "Me", amount: 20 },
+        { id: "s2", transaction_id: "local-split", is_self: 0, person_name: "Aisha", amount: 40 },
+      ],
+    ],
+  ]);
+  const rows = groupBreakdownTransactions(
+    [entry("local-split", 60)],
+    [],
+    new Map(),
+    localSplits,
+    "aisha",
+    "me",
+    (share) => share * 2,
+    (amount) => amount / 20,
+    "Aisha",
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].amount, 80);
+});
+
+test("memberTransactions keeps a paid-for-others-only bill once its originalAmount drops to 0", () => {
+  const splits = new Map([
+    [
+      "covered",
+      [
+        { id: "s1", transaction_id: "covered", is_self: 1, person_name: "Me", amount: 0 },
+        { id: "s2", transaction_id: "covered", is_self: 0, person_name: "Aisha", amount: 50 },
+      ],
+    ],
+  ]);
+  const rows = memberTransactions(
+    [{ id: "covered", originalAmount: 0, amount: 0, hours: 0, reportingRate: 4 }],
+    splits,
+    { kind: "person", key: "aisha" },
+    (amount) => amount / 20,
+  );
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].amount, 200);
+  assert.equal(rows[0].hours, 10);
+});
+
+test("memberTransactions leaves out a foreign share it has no rate for", () => {
+  const tx = { id: "t1", originalAmount: 0, amount: 0, hours: 0, currency: "USD" };
+  const splits = new Map([["t1", [{ id: "s1", transaction_id: "t1", person_name: "Aisha", amount: 50, is_self: 0, paid_at: "2026-12-10" }]]]);
+  const aisha = { kind: "person", key: personKey("Aisha") } as const;
+  assert.deepEqual(memberTransactions([tx], splits, aisha, undefined, "MYR"), []);
+  // In the main currency it counts 1:1.
+  assert.equal(memberTransactions([{ ...tx, currency: "MYR" }], splits, aisha, undefined, "MYR")[0]?.amount, 50);
+});
