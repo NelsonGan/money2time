@@ -236,12 +236,13 @@ export function TripsView() {
     return map;
   }, [model.splits]);
   const trips = useMemo(() => {
-    const shared = new Set([...sharedAlbumIds(model.txs), ...groupAlbumIds(model.raw)]);
+    const grouped = groupAlbumIds(model.raw);
+    const shared = new Set([...sharedAlbumIds(model.txs), ...grouped]);
     return model.trips.map((trip) => {
       const txs = trip.txIds.map((id) => model.txById.get(id)!).filter((tx): tx is Tx => !!tx);
       // The user's share, as the trip's breakdown shows it for them: a shared
       // album's bills by the group's shares at the album's rates.
-      const group = albumGroupOf(model.raw, trip.id);
+      const group = grouped.has(trip.id) ? albumGroupOf(model.raw, trip.id) : null;
       const convert = group?.selfId ? groupConversion(model, trip) : null;
       const own =
         group?.selfId && convert

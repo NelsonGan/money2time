@@ -79,7 +79,8 @@ export function AddTransactionScreen({
   // A new entry in a shared album picks from the album's categories even with
   // no one else on the split; saved as the user's own, it goes under their
   // matching category, read against this album's list (one it added or
-  // renamed by its own name).
+  // renamed by its own name), or the one it came in with while that still
+  // reads as the album category picked.
   const withOwnCategory = useCallback(
     (input: CreateTransactionInput): CreateTransactionInput =>
       groupBill
@@ -90,10 +91,17 @@ export function AddTransactionScreen({
               categories,
               quickEntryPrefs.categoryMap,
               groupCategories,
+              initialValues?.categoryId,
             ),
           }
         : input,
-    [categories, groupBill, groupCategories, quickEntryPrefs.categoryMap],
+    [
+      categories,
+      groupBill,
+      groupCategories,
+      initialValues?.categoryId,
+      quickEntryPrefs.categoryMap,
+    ],
   );
   // Shared groups and offline split albums start a new expense split with
   // their people. The instalment plans page's add button: a plan's payments

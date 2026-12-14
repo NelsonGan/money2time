@@ -1,5 +1,13 @@
 import { Archive, ChevronDown, ChevronRight } from 'lucide-react-native';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -48,6 +56,7 @@ import { AlbumMapPanel } from '../components/AlbumMapPanel';
 import { AutoAddAlbumCard, AutoAddAlbumSheet } from '../components/AutoAddAlbumPicker';
 import { useAlbumLists } from '../hooks/useAlbumLists';
 import { type AlbumKind, type AlbumList, reorderWithin } from '../lib/albumTabs';
+import { albumGroupsVersion, subscribeAlbumGroups } from '../services/albumGroupStore';
 
 interface AlbumsScreenProps {
   scrollToTopToken?: number;
@@ -71,11 +80,25 @@ export function AlbumsScreen({
   onOpenCreateGroup,
   onOpenAlbumDetail,
 }: AlbumsScreenProps) {
-  const { albums, activeAlbumId, setActiveAlbum, reorderAlbums, getAlbumStats, settings } =
-    useApp();
+  const {
+    albums,
+    activeAlbumId,
+    setActiveAlbum,
+    reorderAlbums,
+    getAlbumStats,
+    settings,
+    rateTable,
+  } = useApp();
   // Album totals are read through the identity-stable `getAlbumStats`; the
-  // transaction list is what tells the cards and pins to re-read them.
-  const { transactions: statsVersion } = useTransactions();
+  // transaction list, the shared albums' groups (a card counts the user's
+  // share of their bills) and the rates are what tell the cards and pins to
+  // re-read them.
+  const { transactions } = useTransactions();
+  const groupsVersion = useSyncExternalStore(subscribeAlbumGroups, albumGroupsVersion);
+  const statsVersion = useMemo(
+    () => [transactions, groupsVersion, rateTable],
+    [groupsVersion, rateTable, transactions],
+  );
   const { checkLimit } = useProGate();
   const themeColors = useThemeColors();
   // Match the accounts/items page's top inset exactly.

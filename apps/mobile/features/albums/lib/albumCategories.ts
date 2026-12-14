@@ -230,15 +230,27 @@ export function personalCategoryFor(
  * The category an entry of the user's own is saved under: a picked album
  * category (a new unsplit entry in a shared album) as the user's matching
  * one, read against that album's own list; any other id as it is.
+ * `startedWith`: the user's own category the entry came in with (a scan, an
+ * expanded Quick Add), kept while the album category is still the one it
+ * reads as, so a subcategory or a category of the user's own stays.
  */
 export function ownCategoryIdFor(
   categoryId: string | null | undefined,
   categories: readonly Category[],
   categoryMap: CategoryMap = NO_CATEGORY_MAP,
   album: readonly AlbumCategoryDef[] = DEFAULT_ALBUM_CATEGORY_LIST,
+  startedWith?: string | null,
 ): string | null {
   const key = albumCategoryKeyOfId(categoryId);
   if (!key) return categoryId ?? null;
+  if (
+    startedWith &&
+    !albumCategoryKeyOfId(startedWith) &&
+    categories.some((category) => category.id === startedWith) &&
+    albumCategoryForCategory(startedWith, categories, categoryMap, album) === key
+  ) {
+    return startedWith;
+  }
   return personalCategoryFor(key, categories, categoryMap, album);
 }
 
