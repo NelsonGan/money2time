@@ -219,8 +219,16 @@ function MemberDaysCard({
     [currency, group.bills, members],
   );
   if (days.length < 2) return null;
+  // The person picked, when they have a line: someone with nothing spent fades no one.
+  const focus = members.some((row) => row.memberId === person) ? person : EVERYONE;
   const dayLabel = (day: string) => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(`${day}T12:00:00`));
-  const compact = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 });
+  const formatAxis = (value: number) => {
+    try {
+      return new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumFractionDigits: 1 }).format(value / 100);
+    } catch {
+      return format(value);
+    }
+  };
   const lineColor = (memberId: string) => colorOf(memberId) ?? SELF_COLOR;
   return (
     <section className={CARD}>
@@ -233,18 +241,18 @@ function MemberDaysCard({
             label: nameOf(row.memberId),
             color: lineColor(row.memberId),
             values: row.cents,
-            opacity: person && person !== row.memberId ? 0.35 : 1,
+            opacity: focus && focus !== row.memberId ? 0.35 : 1,
           }))}
           height={220}
           format={format}
-          formatAxis={(value) => compact.format(value / 100)}
+          formatAxis={formatAxis}
         />
       </div>
       <ul className="mt-3 grid grid-cols-2 gap-2">
         {members.map((row) => {
           const color = lineColor(row.memberId);
-          const picked = person === row.memberId;
-          const faded = !!person && !picked;
+          const picked = focus === row.memberId;
+          const faded = !!focus && !picked;
           return (
             <li key={row.memberId} className="min-w-0">
               <button

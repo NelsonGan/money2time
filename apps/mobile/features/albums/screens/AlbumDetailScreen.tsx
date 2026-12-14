@@ -1613,6 +1613,7 @@ export function AlbumDetailScreen({
               <ContentFrameProvider width={splitPaneWidth} height={windowHeight}>
                 <ScrollView
                   showsVerticalScrollIndicator={false}
+                  scrollEnabled={!insightScrubbing}
                   contentContainerStyle={{ paddingBottom: listBottomPadding }}
                 >
                   <View style={[styles.splitCover, { height: SPLIT_COVER_HEIGHT }]}>

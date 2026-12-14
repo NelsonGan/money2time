@@ -107,6 +107,8 @@ function MemberDailyCardView({
     });
     return best;
   }, [days, series]);
+  // The person picked, when they have a line: someone with nothing spent fades no one.
+  const focus = selectedKey && series.some((row) => row.key === selectedKey) ? selectedKey : null;
   const lines = useMemo<TrendLineChartSeries[]>(
     () =>
       series.map((row) => {
@@ -114,11 +116,11 @@ function MemberDailyCardView({
         return {
           key: row.key,
           label: row.name,
-          color: selectedKey && selectedKey !== row.key ? withColorAlpha(color, 0.35) : color,
+          color: focus && focus !== row.key ? withColorAlpha(color, 0.35) : color,
           values: row.values,
         };
       }),
-    [colorOf, selectedKey, series],
+    [colorOf, focus, series],
   );
   const shownDay = picked && days.includes(picked) ? picked : peakDay;
   const height = LINE_PLOT_HEIGHT + LINE_TOOLTIP_ROW * (series.length + 1) + 56;
@@ -156,7 +158,7 @@ function MemberDailyCardView({
         <View className="mt-3 flex-row flex-wrap gap-2">
           {series.map((row) => {
             const color = colorOf(row.key);
-            const selected = selectedKey === row.key;
+            const selected = focus === row.key;
             const total = totals.get(row.key) ?? 0;
             return (
               <Pressable
@@ -175,8 +177,8 @@ function MemberDailyCardView({
                   flexGrow: 1,
                   borderWidth: selected ? 1.5 : StyleSheet.hairlineWidth,
                   borderColor: selected ? color : colors.border,
-                  backgroundColor: withColorAlpha(color, selectedKey && !selected ? 0.04 : 0.1),
-                  opacity: selectedKey && !selected ? 0.6 : 1,
+                  backgroundColor: withColorAlpha(color, focus && !selected ? 0.04 : 0.1),
+                  opacity: focus && !selected ? 0.6 : 1,
                 }}
               >
                 <View style={[styles.legendDot, { backgroundColor: color }]} />

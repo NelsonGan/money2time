@@ -164,8 +164,8 @@ export interface MemberDaySeries {
 }
 
 /**
- * Each person's spending on each day, on the days the whole album spans (as
- * `dailySpending` reads everyone's), one line per person in `members`' order.
+ * Each person's spending on each day, all on one run of days (from anyone's
+ * first spending to anyone's last), one line per person in `members`' order.
  */
 export function memberDailySpending(
   entries: readonly TransactionWithRelations[],
