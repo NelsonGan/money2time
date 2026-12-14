@@ -230,7 +230,11 @@ export function setOffActs(payments: readonly OwnPayment[]): SetOffAct[] {
 /**
  * What the member was paid in acts where they paid at least as much
  * (`SetOffAct.net` not above zero): all of it only set off what they paid,
- * so none of it is a payback that reached them.
+ * so none of it is a payback that reached them. In an act that paid them
+ * more than they paid, what came in still reads as paybacks in full: a
+ * payment is one row, and which part of it was set off is nobody's to say.
+ * The accounts are right either way, since what went out leaves the account
+ * it landed in.
  */
 export function setOffReceipts(payments: readonly OwnPayment[]): Set<string> {
   const ids = new Set<string>();

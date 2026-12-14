@@ -1059,6 +1059,72 @@ describe('an act that both pays the user and has them pay', () => {
     expect(balances()).toEqual({ Aisha: 30, Ben: -30 });
   });
 
+  it('an account picked later for one of its payments takes the whole act, and stays', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('boat')).toMatchObject({ account_id: 'cash' });
+    // The user picks the bank for the boat's payment, as its entry's account
+    // picker does: that one bill, with the pick.
+    projectGroup(GROUP, env, {
+      expenseId: 'boat',
+      hints: { accounts: new Map([['act.1', 'bank']]) },
+    });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'bank' });
+    // The dinner's 30 follows to the bank, so the bank comes out even.
+    expect(tx('dinner:t:act.0')).toMatchObject({ amount: 30, to_account_id: 'bank' });
+    expect(paybacks().size).toBe(0);
+    // A later sync keeps the pick.
+    expect(projectGroup(GROUP, env)).toBe(false);
+    expect(tx('boat')).toMatchObject({ account_id: 'bank' });
+  });
+
+  it('a pick for what the user paid holds when the act paid them more', () => {
+    add('dinner', 'me', { me: 30, aisha: 30 });
+    add('boat', 'aisha', { aisha: 20, me: 20 });
+    pay('act.0', 'dinner', 'aisha', 'me', 30, at);
+    pay('act.1', 'boat', 'me', 'aisha', 20, at);
+    projectGroup(GROUP, env);
+    expect(tx('boat')).toMatchObject({ account_id: 'bank' });
+    projectGroup(GROUP, env, {
+      expenseId: 'boat',
+      hints: { accounts: new Map([['act.1', 'wallet']]) },
+    });
+    expect(tx('boat')).toMatchObject({ account_id: 'wallet' });
+    expect(tx('dinner:t:act.0')).toMatchObject({ to_account_id: 'wallet' });
+    expect(projectGroup(GROUP, env)).toBe(false);
+    expect(tx('boat')).toMatchObject({ account_id: 'wallet' });
+  });
+
+  it('prefers an account over none when as much came in on each', () => {
+    add('dinner', 'me', { me: 15, aisha: 15 });
+    // A bill someone else says the user paid waits on no account.
+    groupRows.upsertExpense({
+      id: 'lunch',
+      groupId: GROUP,
+      date: '2026-11-12',
+      note: 'lunch',
+      amount: 30,
+      currency: 'MYR',
+      category: 'other',
+      paidBy: 'me',
+      shares: [
+        { memberId: 'me', amount: 15 },
+        { memberId: 'aisha', amount: 15 },
+      ],
+      createdBy: 'u-aisha',
+    });
+    add('boat', 'ben', { ben: 30, me: 30 });
+    pay('act.0', 'dinner', 'aisha', 'me', 15, at);
+    pay('act.1', 'lunch', 'aisha', 'me', 15, at);
+    pay('act.2', 'boat', 'me', 'ben', 30, at);
+    projectGroup(GROUP, env);
+    expect(tx('lunch')).toMatchObject({ account_id: null });
+    expect(tx('boat')).toMatchObject({ amount: 30, account_id: 'cash' });
+  });
+
   it('a payment on its own, not one of an act, is never set off', () => {
     add('dinner', 'me', { me: 30, aisha: 30 });
     add('boat', 'ben', { ben: 30, me: 30 });
