@@ -4629,9 +4629,6 @@ const de = {
       },
     },
     more_reliefs: 'Weitere Erleichterungen ({{count}})',
-    shared_title: 'Steuererleichterung ist privat',
-    shared_message:
-      'Ein Steuerprofil enthält dein Einkommen und liegt deshalb in deinem privaten Buch. Öffne es, um Steuererleichterung zu nutzen.',
     snap_title: 'Beleg für {{name}}',
     snap_receipt: 'Beleg fotografieren',
     filed_badge: 'Eingereicht',

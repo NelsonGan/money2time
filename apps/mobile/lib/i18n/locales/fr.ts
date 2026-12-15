@@ -4622,9 +4622,6 @@ const fr = {
       },
     },
     more_reliefs: 'Plus d’allègements ({{count}})',
-    shared_title: 'Les allègements fiscaux sont personnels',
-    shared_message:
-      'Un profil fiscal contient vos revenus, il se trouve donc dans votre carnet perso. Ouvrez-le pour utiliser les allègements fiscaux.',
     snap_title: 'Reçu pour {{name}}',
     snap_receipt: 'Photographier le reçu',
     filed_badge: 'Déposée',

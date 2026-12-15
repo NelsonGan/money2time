@@ -4544,9 +4544,6 @@ const vi = {
       },
     },
     more_reliefs: 'Thêm khoản giảm trừ ({{count}})',
-    shared_title: 'Giảm trừ thuế là riêng tư',
-    shared_message:
-      'Hồ sơ thuế chứa thu nhập của bạn nên nằm trong sổ cá nhân. Hãy mở sổ đó để dùng Giảm trừ thuế.',
     snap_title: 'Biên lai cho {{name}}',
     snap_receipt: 'Chụp biên lai',
     filed_badge: 'Đã nộp',

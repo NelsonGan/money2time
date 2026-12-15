@@ -116,6 +116,34 @@ export function enqueueLedgerRows(ledgerId: string, onlyUnsyncedOn?: string): vo
   });
 }
 
+/**
+ * After an update that routes more tables by ledger (`moved`, once synced on
+ * the personal channel whatever their ledger): every shared ledger holding
+ * rows of them attaches again. Its channel takes the cloud copy and then sends
+ * the rows it lacks (these), and only then does the personal sync drop them
+ * from the user's own copy (`detachSharedLedgers`), as when a ledger is first
+ * shared.
+ */
+export function reattachLedgersHolding(moved: readonly string[]): void {
+  const db = getSQLite();
+  for (const share of listLedgerShares()) {
+    const holds = moved.some((table) => {
+      try {
+        return !!db.getFirstSync(
+          `SELECT 1 AS found FROM "${table}" WHERE ${inLedgersSql(table, [share.ledgerId])} LIMIT 1`,
+        );
+      } catch {
+        return false; // A table this database does not have yet holds nothing.
+      }
+    });
+    if (!holds) continue;
+    db.runSync('DELETE FROM sync_state WHERE key IN (?, ?)', [
+      attachedKey(share.shareId),
+      detachedKey(share.shareId),
+    ]);
+  }
+}
+
 /** Forgets what a channel knew: its revisions and its image queues. */
 export function forgetChannel(channel: string): void {
   getSQLite().runSync('DELETE FROM sync_row_meta WHERE channel = ?', [channel]);

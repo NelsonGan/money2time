@@ -4572,9 +4572,6 @@ const sv = {
       },
     },
     more_reliefs: 'Fler avdrag ({{count}})',
-    shared_title: 'Skatteavdrag är personligt',
-    shared_message:
-      'En skatteprofil innehåller din inkomst, så den finns i din personliga kassabok. Öppna den för att använda Skatteavdrag.',
     snap_title: 'Kvitto för {{name}}',
     snap_receipt: 'Fota kvitto',
     filed_badge: 'Inlämnad',

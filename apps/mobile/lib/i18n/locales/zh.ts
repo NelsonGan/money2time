@@ -4296,9 +4296,6 @@ const zh = {
       },
     },
     more_reliefs: '更多减免（{{count}}）',
-    shared_title: '税务减免属于个人',
-    shared_message:
-      '税务档案包含你的收入，所以存放在你的个人账本里。打开个人账本即可使用税务减免。',
     snap_title: '{{name}} 的收据',
     snap_receipt: '拍摄收据',
     filed_badge: '已报税',

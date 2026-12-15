@@ -45,6 +45,7 @@ import {
   isLedgerScoped,
   LEDGER_CHILD_SYNC_TABLES,
   LEDGER_ROOT_SYNC_TABLES,
+  LEDGER_TABLES_ONCE_PERSONAL,
   NO_CHANNEL,
   PERSONAL_CHANNEL,
 } from '../lib/ledgerRows';
@@ -84,6 +85,7 @@ import {
   detachedKey,
   enqueueLedgerRows,
   personalRowsSql,
+  reattachLedgersHolding,
   recordedChannel,
   sharedLedgerIds,
   unpushedKey,
@@ -114,6 +116,10 @@ const DOWNLOAD_CONCURRENCY = 4;
 /** A missing image is tried this many times, then left to its fallback. */
 const MAX_DOWNLOAD_ATTEMPTS = 10;
 const SHAPE_STATE_KEY = 'synced_shape';
+/** The tables this phone last routed by ledger (`catchUpLedgerRoutes`). */
+const LEDGER_ROUTES_STATE_KEY = 'ledger_routed_tables';
+/** The synced tables routed by ledger in this app version. */
+const LEDGER_ROUTED_TABLES: readonly SyncTable[] = SYNC_TABLES.filter(isLedgerScoped);
 /** This phone's data replaces the cloud copy on the next personal sync. */
 const REPLACE_STATE_KEY = 'replace_cloud';
 /** A replica WAL past this is checkpointed after a sync. */
@@ -475,6 +481,42 @@ function storedAssetRefs(table: string, data: string | undefined): Set<string> {
 /** Remembers what this app version syncs, after the phone holds all of it. */
 function saveSyncedShape(): void {
   setState(SHAPE_STATE_KEY, JSON.stringify(CURRENT_SYNCED_SHAPE));
+}
+
+/**
+ * After an app update that routes more tables by ledger (Tax Relief's, once
+ * always the user's own), once, before any channel syncs:
+ * - the shared ledgers this phone holds rows of them in attach again, so the
+ *   rows go to the ledger's database (and only then leave the user's own copy);
+ * - every shared ledger applies its whole copy again: an older version pulled
+ *   those tables' rows but never wrote them, so they would wait for the next
+ *   change in the ledger.
+ * Run by every channel (a phone signed in with Cloud Sync off syncs only its
+ * shared ledgers). With nothing saved the phone is taken for an update from
+ * before routes were saved: on a fresh install that finds nothing to move.
+ */
+function catchUpLedgerRoutes(): void {
+  const raw = getState(LEDGER_ROUTES_STATE_KEY);
+  if (raw === JSON.stringify(LEDGER_ROUTED_TABLES)) return;
+  let saved: readonly string[] | null = null;
+  try {
+    saved = raw ? (JSON.parse(raw) as string[]) : null;
+  } catch {
+    saved = null;
+  }
+  // Before routes were saved, every ledger table routed by ledger but the
+  // ones once kept on the personal channel.
+  const before = new Set(
+    saved ?? LEDGER_ROUTED_TABLES.filter((table) => !LEDGER_TABLES_ONCE_PERSONAL.includes(table)),
+  );
+  const moved = LEDGER_ROUTED_TABLES.filter((table) => !before.has(table));
+  getSQLite().withTransactionSync(() => {
+    if (moved.length) {
+      reattachLedgersHolding(moved);
+      for (const share of listLedgerShares()) setState(`apply_pending:${share.shareId}`, '1');
+    }
+    setState(LEDGER_ROUTES_STATE_KEY, JSON.stringify(LEDGER_ROUTED_TABLES));
+  });
 }
 
 /**
@@ -1238,6 +1280,8 @@ export class SyncEngine {
     enableCapture();
     let appliedRows = 0;
     this.applyFailure = null;
+    // Before `attaching` is read: an update may make this channel attach again.
+    catchUpLedgerRoutes();
     // A ledger just shared, joined, or signed into again: take what the cloud
     // has (keeping this phone's newer edits), then send what only this phone
     // has. It counts as attached once that is pushed.

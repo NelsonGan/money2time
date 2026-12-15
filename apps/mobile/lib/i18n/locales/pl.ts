@@ -4579,9 +4579,6 @@ const pl = {
       },
     },
     more_reliefs: 'Więcej ulg ({{count}})',
-    shared_title: 'Ulgi podatkowe są osobiste',
-    shared_message:
-      'Profil podatkowy zawiera Twoje dochody, więc jest w Twoim osobistym rejestrze. Otwórz go, aby korzystać z ulg podatkowych.',
     snap_title: 'Paragon dla: {{name}}',
     snap_receipt: 'Zrób zdjęcie paragonu',
     filed_badge: 'Złożone',

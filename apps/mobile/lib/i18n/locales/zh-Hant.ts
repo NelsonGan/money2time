@@ -4297,9 +4297,6 @@ const zhHant = {
       },
     },
     more_reliefs: '更多減免（{{count}}）',
-    shared_title: '稅務減免屬於個人',
-    shared_message:
-      '稅務檔案包含你的收入，所以存放在你的個人帳本裡。打開個人帳本即可使用稅務減免。',
     snap_title: '{{name}} 的收據',
     snap_receipt: '拍攝收據',
     filed_badge: '已報稅',

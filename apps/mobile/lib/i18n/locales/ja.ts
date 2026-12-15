@@ -4485,9 +4485,6 @@ const ja = {
       },
     },
     more_reliefs: 'その他の控除（{{count}}）',
-    shared_title: '税金の控除は個人用です',
-    shared_message:
-      '税務プロフィールには収入が含まれるため、個人の台帳にあります。税金の控除を使うには個人の台帳を開いてください。',
     snap_title: '{{name}} の領収書',
     snap_receipt: '領収書を撮影',
     filed_badge: '申告済み',
