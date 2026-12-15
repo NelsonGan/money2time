@@ -878,10 +878,12 @@ function StackCard({
                         {I18n.t('accounts.outstanding')}
                       </Text>
                       {/* Negative on an overpaid card: that is credit the
-                          card holds, not money owed, so it is not drawn red. */}
+                          card holds, not money owed, so it is not drawn red.
+                          Hidden balances keep the usual colour, so the mask
+                          does not tell an overpaid card from one that owes. */}
                       {onRenderBalanceNode(
                         creditSummary.outstanding,
-                        isNegativeForDisplay(creditSummary.outstanding)
+                        !hideBalances && isNegativeForDisplay(creditSummary.outstanding)
                           ? {
                               variant: 'caption',
                               iconColor: palette.balance,
