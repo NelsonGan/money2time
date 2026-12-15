@@ -6,13 +6,13 @@ import { salaryPrefill } from '../lib/entries';
 
 /**
  * The year's salary entries added up in the profile's currency (see
- * `salaryPrefill`), leaving out the entries the profile's claims are tagged
- * to (`claimedIds`).
+ * `salaryPrefill`), less what the profile claims of them as business or
+ * rental income (`claimedAsIncome`).
  */
 export function useSalaryPrefill(
   year: number,
   currency: string,
-  claimedIds: ReadonlySet<string>,
+  claimedAsIncome: ReadonlyMap<string, number>,
 ): { salary: number; count: number } {
   const { getAccountById } = useApp();
   const { transactions } = useTransactions();
@@ -23,8 +23,8 @@ export function useSalaryPrefill(
         year,
         currency,
         (accountId) => getAccountById(accountId)?.currency,
-        claimedIds,
+        claimedAsIncome,
       ),
-    [claimedIds, currency, getAccountById, transactions, year],
+    [claimedAsIncome, currency, getAccountById, transactions, year],
   );
 }

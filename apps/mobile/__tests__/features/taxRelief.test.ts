@@ -1163,22 +1163,26 @@ describe('salary prefill', () => {
       entry('usd', { currency: 'USD', amount: 100 }),
       entry('gift', { categoryName: 'Gift' }),
     ];
-    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Set())).toEqual({
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map())).toEqual({
       salary: 6_000.5,
       count: 2,
     });
   });
 
-  it('leaves out an entry already claimed, such as one counted as business income', () => {
+  it('takes off what an entry is claimed for as business or rental income', () => {
     // One "Salary" income entry claimed on the business income line counted
     // twice: RM3,000 business income plus the same RM3,000 as salary.
     const entries = [entry('freelance'), entry('pay', { date: '2026-06-05', amount: 5_000 })];
-    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Set(['freelance']))).toEqual({
-      salary: 5_000,
-      count: 1,
-    });
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 3_000]]))).toEqual(
+      { salary: 5_000, count: 1 },
+    );
+    // Claimed in part: the rest is still salary.
+    expect(salaryPrefill(entries, 2026, 'MYR', noAccount, new Map([['freelance', 1_000]]))).toEqual(
+      { salary: 7_000, count: 2 },
+    );
+    // Claimed for more than it is: nothing left, never negative.
     expect(
-      salaryPrefill([entry('freelance')], 2026, 'MYR', noAccount, new Set(['freelance'])),
+      salaryPrefill([entry('freelance')], 2026, 'MYR', noAccount, new Map([['freelance', 4_000]])),
     ).toEqual({ salary: 0, count: 0 });
   });
 });

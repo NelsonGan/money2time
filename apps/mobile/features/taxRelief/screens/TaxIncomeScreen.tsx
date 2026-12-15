@@ -65,7 +65,7 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const currency = rules.currency;
   const money = (amount: number) => formatTaxMoney(amount, currency);
 
-  const prefill = useSalaryPrefill(profile.year, currency, view.claimedIds);
+  const prefill = useSalaryPrefill(profile.year, currency, view.claimedAsIncome);
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
   const [draft, setDraft] = useState<Record<Field, string>>(() => {
