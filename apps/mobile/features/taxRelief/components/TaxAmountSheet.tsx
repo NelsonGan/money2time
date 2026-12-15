@@ -1,7 +1,16 @@
 import { Image } from 'expo-image';
 import { Camera, CircleCheck } from 'lucide-react-native';
-import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  TextInput,
+  type TextInputInstance,
+  View,
+} from 'react-native';
+import { useKeyboardState } from 'react-native-keyboard-controller';
 
 import { CategoryEmoji, Text } from '~/components/ui';
 import { BottomSheetModal } from '~/components/ui/bottom-sheet-modal';
@@ -67,7 +76,7 @@ export function TaxAmountSheet({
   const [expression, setExpression] = useState('');
   // Remounts the pad on each open, seeded with that open's amount.
   const [padKey, setPadKey] = useState(0);
-  // The description has the system keyboard: the pad steps aside for it.
+  // The description has focus (the pad steps aside while its keyboard shows).
   const [labelFocused, setLabelFocused] = useState(false);
   const [label, setLabel] = useState('');
   const [receiptUri, setReceiptUri] = useState<string | null>(null);
@@ -75,6 +84,13 @@ export function TaxAmountSheet({
   const pickedRef = useRef<string[]>([]);
   // Where the last pick came from, for the analytics event sent on save.
   const sourceRef = useRef<ReceiptSource>('camera');
+  const labelInputRef = useRef<TextInputInstance>(null);
+
+  // The pad steps aside only while the description has the on-screen
+  // keyboard: Android's Back hides it without a blur, and a hardware keyboard
+  // never shows it, and either way the pad (and its Save key) must stay.
+  const keyboardVisible = useKeyboardState((state) => state.isVisible);
+  const padHidden = labelFocused && keyboardVisible;
 
   useEffect(() => {
     if (!visible) return;
@@ -88,8 +104,22 @@ export function TaxAmountSheet({
 
   const parsed = Math.max(0, evaluateExpression(expression));
   const valid = parsed > 0 && (!withLabel || !!label.trim());
-  const saving = taxSaving && parsed > 0 ? taxSaving(parsed) : null;
+  // Not rerun for each letter of the description.
+  const saving = useMemo(
+    () => (taxSaving && parsed > 0 ? taxSaving(parsed) : null),
+    [taxSaving, parsed],
+  );
+  // Shown in whole units: a saving under half of one reads as none.
+  const savingText =
+    saving == null
+      ? null
+      : Math.round(saving) > 0
+        ? I18n.t('tax_relief.line.saves_live', {
+            amount: formatTaxMoney(saving, currency, true),
+          })
+        : I18n.t('tax_relief.line.saves_none');
   const symbol = currencySymbolForCode(currency);
+  const amountText = `${symbol}${expression || '0'}`;
   const keptReceipt = withReceipt ? receiptUri : (initialReceiptUri ?? null);
 
   const dropPicked = (keep: string | null) => {
@@ -105,6 +135,8 @@ export function TaxAmountSheet({
   const save = () => {
     if (!valid) {
       void triggerHaptic('warning');
+      // The pad has no disabled state: point at the missing description.
+      if (parsed > 0 && withLabel && !label.trim()) labelInputRef.current?.focus();
       return;
     }
     void triggerHaptic('success');
@@ -155,7 +187,7 @@ export function TaxAmountSheet({
       avoidKeyboard
       maxHeight="92%"
       // The pad brings its own bottom inset.
-      style={labelFocused ? { paddingBottom: 16 } : null}
+      style={padHidden ? { paddingBottom: 16 } : null}
     >
       <View className="items-center pt-2.5">
         <View className="h-1 w-10 rounded-full bg-border/60" />
@@ -173,6 +205,7 @@ export function TaxAmountSheet({
                 {I18n.t('tax_relief.line.description_label')}
               </Text>
               <TextInput
+                ref={labelInputRef}
                 value={label}
                 onChangeText={setLabel}
                 placeholder={
@@ -194,7 +227,8 @@ export function TaxAmountSheet({
             onPress={Keyboard.dismiss}
             accessible
             accessibilityLabel={I18n.t('tax_relief.line.amount_label', { currency })}
-            accessibilityValue={{ text: `${symbol}${expression || '0'}` }}
+            // The label replaces the children's text: the saving goes here too.
+            accessibilityValue={{ text: savingText ? `${amountText}, ${savingText}` : amountText }}
             testID="tax-amount-value"
             className="items-center gap-1 rounded-3xl border border-border/40 bg-card px-4 py-4"
           >
@@ -209,20 +243,16 @@ export function TaxAmountSheet({
               className="text-center"
               {...REPLAY_PRIVATE}
             >
-              {`${symbol}${expression || '0'}`}
+              {amountText}
             </Text>
             {saving != null ? (
               <View testID="tax-amount-saving" className="min-h-5 justify-center">
                 <Text
                   variant="caption"
-                  tone={saving > 0 ? 'success' : 'muted'}
+                  tone={Math.round(saving) > 0 ? 'success' : 'muted'}
                   className="font-semibold"
                 >
-                  {saving > 0
-                    ? I18n.t('tax_relief.line.saves_live', {
-                        amount: formatTaxMoney(saving, currency, true),
-                      })
-                    : I18n.t('tax_relief.line.saves_none')}
+                  {savingText}
                 </Text>
               </View>
             ) : null}
@@ -277,7 +307,7 @@ export function TaxAmountSheet({
       </ScrollView>
       {/* Kept mounted while the description has the keyboard, so what was
           typed on it stays. */}
-      <View className="pt-4" style={labelFocused ? { display: 'none' } : null}>
+      <View className="pt-4" style={padHidden ? { display: 'none' } : null}>
         <MiniNumpad
           key={padKey}
           initialExpression={initialAmount != null ? String(initialAmount) : ''}
