@@ -3454,7 +3454,7 @@ const zh = {
     new_profile: '新档案',
     profile_label: '{{name}} · {{year}}',
     profiles_title: '税务档案',
-    edit_answers: '修改答案',
+    edit_profile: '编辑档案',
     delete_profile: '删除档案',
     delete_title: '删除这个档案？',
     delete_message: '档案里的申报也会一并删除。你的交易会保留。',
@@ -3481,6 +3481,8 @@ const zh = {
     snap_now: '立即拍摄',
     receipt: '收据',
     section: {
+      income: '你的收入',
+      more: '更多减免',
       automatic: '自动',
       spending: '你的支出',
       statements: '结单与供款',
@@ -3489,6 +3491,8 @@ const zh = {
       sg_adjustments: '捐款与回扣',
     },
     section_note: {
+      income: '根据档案中的收入方式显示。轻点一行即可添加。',
+      more: '较少用到的减免。添加适用于你的项目。',
       spending: '保留收据。点选任一减免项，查看哪些可申报、哪些不可。',
       statements: '使用年度结单或薪资单。无需收据。',
       business: '保留发票和收据；私人及资本性开支不计入。',
@@ -3503,7 +3507,6 @@ const zh = {
     item_count_one: '1 项',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: '报税清单 · {{form}}表格',
-    income_row: '收入与已缴税款',
     due: '截止 {{date}}',
     line: {
       of_cap: '{{used}} / {{cap}}',
@@ -3551,6 +3554,8 @@ const zh = {
       free_left: '还剩 {{count}} / {{limit}} 次免费申报',
     },
     income: {
+      tax_paid: '已缴税款',
+      salary_found: '工资记录中有 {{amount}}',
       title: '收入与已缴税款',
       prefilled: '已根据 {{year}} 年的 {{count}} 笔薪资记录预填。请对照你的 EA表格检查。',
       sg_prefilled:
@@ -3656,7 +3661,11 @@ const zh = {
       continue: '继续',
       back: '返回',
       create: '创建档案',
-      save: '保存答案',
+      save: '保存更改',
+      save_anyway: '仍然保存',
+      hidden_claims_title: '部分申报将不计入',
+      hidden_claims_message:
+        '按新的回答，以下项目不再适用：{{lines}}。申报会保留，改回回答后会重新计入。',
       country_title: '你在哪里报税？',
       country_subtitle: '每个档案对应一年的一份报税表。',
       search_countries: '搜索国家',
@@ -4319,7 +4328,6 @@ const zh = {
         not_allowed: '非新加坡公民子女\n现金退款（未用完的余额将结转至未来年份）',
       },
     },
-    more_reliefs: '更多减免（{{count}}）',
     snap_title: '{{name}} 的收据',
     snap_receipt: '拍摄收据',
     filed_badge: '已报税',

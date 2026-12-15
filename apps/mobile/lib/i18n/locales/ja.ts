@@ -3574,7 +3574,7 @@ const ja = {
     new_profile: '新しいプロフィール',
     profile_label: '{{name}} · {{year}}',
     profiles_title: '税務プロフィール',
-    edit_answers: '回答を編集',
+    edit_profile: 'プロフィールを編集',
     delete_profile: 'プロフィールを削除',
     delete_title: 'このプロフィールを削除しますか？',
     delete_message: '申請内容も削除されます。取引は残ります。',
@@ -3601,6 +3601,8 @@ const ja = {
     snap_now: '今すぐ撮影',
     receipt: '領収書',
     section: {
+      income: 'あなたの収入',
+      more: 'その他の控除',
       automatic: '自動',
       spending: 'あなたの支出',
       statements: '明細と拠出金',
@@ -3609,6 +3611,8 @@ const ja = {
       sg_adjustments: '寄付と税額控除',
     },
     section_note: {
+      income: 'プロフィールの収入の種類に合わせて表示します。行をタップして追加。',
+      more: 'あまり使われない控除です。該当するものを追加してください。',
       spending: '領収書を保管しましょう。項目をタップすると、対象・対象外を確認できます。',
       statements: '年間明細や給与明細を使用します。領収書は不要です。',
       business: '請求書と領収書を保管してください。私的支出や資本的支出は対象外です。',
@@ -3623,7 +3627,6 @@ const ja = {
     item_count_one: '1 件',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: '申告チェックリスト · Form {{form}}',
-    income_row: '収入と納付済みの税金',
     due: '期限 {{date}}',
     line: {
       of_cap: '{{cap}} 中 {{used}}',
@@ -3671,6 +3674,8 @@ const ja = {
       free_left: '無料の申請はあと {{count}} / {{limit}} 件',
     },
     income: {
+      tax_paid: '納付済みの税金',
+      salary_found: '給与の記録に{{amount}}',
       title: '収入と納付済みの税金',
       prefilled:
         '{{year}} 年の給与 {{count}} 件から入力済みです。EA フォームと照らし合わせてください。',
@@ -3784,7 +3789,11 @@ const ja = {
       continue: '次へ',
       back: '戻る',
       create: 'プロフィールを作成',
-      save: '回答を保存',
+      save: '変更を保存',
+      save_anyway: 'このまま保存',
+      hidden_claims_title: '一部の申告が計算されません',
+      hidden_claims_message:
+        '新しい回答では次の項目が対象外になります：{{lines}}。申告は保存されたままで、回答を戻すと再び計算されます。',
       country_title: 'どこで税金を申告しますか？',
       country_subtitle: 'プロフィールは 1 年分の申告 1 件に対応します。',
       search_countries: '国を検索',
@@ -4508,7 +4517,6 @@ const ja = {
         not_allowed: 'シンガポール市民以外の子\n現金での還付（未使用残高は翌年以降に繰越）',
       },
     },
-    more_reliefs: 'その他の控除（{{count}}）',
     snap_title: '{{name}} の領収書',
     snap_receipt: '領収書を撮影',
     filed_badge: '申告済み',

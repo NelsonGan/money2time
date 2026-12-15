@@ -3622,7 +3622,7 @@ const ms = {
     new_profile: 'Profil baharu',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Profil cukai',
-    edit_answers: 'Ubah jawapan',
+    edit_profile: 'Edit profil',
     delete_profile: 'Padam profil',
     delete_title: 'Padam profil ini?',
     delete_message: 'Tuntutannya turut dibuang. Transaksi anda kekal.',
@@ -3649,6 +3649,8 @@ const ms = {
     snap_now: 'Ambil gambar',
     receipt: 'Resit',
     section: {
+      income: 'Pendapatan anda',
+      more: 'Lagi pelepasan',
       automatic: 'Automatik',
       spending: 'Perbelanjaan anda',
       statements: 'Penyata & caruman',
@@ -3657,6 +3659,9 @@ const ms = {
       sg_adjustments: 'Derma & rebat',
     },
     section_note: {
+      income:
+        'Mengikut cara anda memperoleh pendapatan, daripada profil anda. Ketik satu baris untuk menambah.',
+      more: 'Pelepasan yang kurang biasa. Tambah yang berkaitan dengan anda.',
       spending: 'Simpan resit. Ketik pelepasan untuk lihat apa yang dikira dan tidak.',
       statements: 'Guna penyata tahunan atau slip gaji anda. Tiada resit diperlukan.',
       business: 'Simpan invois dan resit; perbelanjaan peribadi dan modal tidak dikira.',
@@ -3671,7 +3676,6 @@ const ms = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Senarai semak pemfailan · Borang {{form}}',
-    income_row: 'Pendapatan & cukai dibayar',
     due: 'Tarikh akhir {{date}}',
     line: {
       of_cap: '{{used}} daripada {{cap}}',
@@ -3721,6 +3725,8 @@ const ms = {
       free_left: '{{count}} daripada {{limit}} tuntutan percuma lagi',
     },
     income: {
+      tax_paid: 'Cukai yang sudah dibayar',
+      salary_found: '{{amount}} dalam catatan gaji anda',
       title: 'Pendapatan & cukai dibayar',
       prefilled:
         'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan Borang EA anda.',
@@ -3839,7 +3845,11 @@ const ms = {
       continue: 'Teruskan',
       back: 'Kembali',
       create: 'Cipta profil',
-      save: 'Simpan jawapan',
+      save: 'Simpan perubahan',
+      save_anyway: 'Simpan juga',
+      hidden_claims_title: 'Sesetengah tuntutan tidak dikira',
+      hidden_claims_message:
+        'Dengan jawapan baharu anda, ini tidak lagi terpakai: {{lines}}. Tuntutannya disimpan dan dikira semula jika anda menukar jawapan kembali.',
       country_title: 'Di mana anda memfailkan cukai?',
       country_subtitle: 'Setiap profil ialah satu borang cukai untuk satu tahun.',
       search_countries: 'Cari negara',
@@ -4617,7 +4627,6 @@ const ms = {
           'Anak bukan Warganegara Singapura\nBayaran balik tunai (baki tidak digunakan dibawa ke tahun hadapan)',
       },
     },
-    more_reliefs: 'Lagi pelepasan ({{count}})',
     snap_title: 'Resit untuk {{name}}',
     snap_receipt: 'Ambil gambar resit',
     filed_badge: 'Difailkan',

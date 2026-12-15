@@ -3601,7 +3601,7 @@ const sv = {
     new_profile: 'Ny profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Skatteprofiler',
-    edit_answers: 'Ändra svar',
+    edit_profile: 'Redigera profil',
     delete_profile: 'Ta bort profil',
     delete_title: 'Ta bort den här profilen?',
     delete_message: 'Dess yrkanden tas också bort. Dina transaktioner finns kvar.',
@@ -3628,6 +3628,8 @@ const sv = {
     snap_now: 'Fota nu',
     receipt: 'Kvitto',
     section: {
+      income: 'Din inkomst',
+      more: 'Fler avdrag',
       automatic: 'Automatiska',
       spending: 'Dina utgifter',
       statements: 'Utdrag och inbetalningar',
@@ -3636,6 +3638,8 @@ const sv = {
       sg_adjustments: 'Gåvor och skattereduktioner',
     },
     section_note: {
+      income: 'Utifrån hur du tjänar pengar, från din profil. Tryck på en rad för att lägga till.',
+      more: 'Mindre vanliga avdrag. Lägg till dem som gäller dig.',
       spending: 'Spara kvitton. Tryck på ett avdrag för att se vad som räknas och inte.',
       statements: 'Använd dina årsbesked eller lönebesked. Inget kvitto behövs.',
       business: 'Spara fakturor och kvitton; privata utgifter och kapitalutgifter räknas inte.',
@@ -3650,7 +3654,6 @@ const sv = {
     item_count_one: '1 post',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Checklista för deklarationen · Formulär {{form}}',
-    income_row: 'Inkomst och betald skatt',
     due: 'Förfaller {{date}}',
     line: {
       of_cap: '{{used}} av {{cap}}',
@@ -3699,6 +3702,8 @@ const sv = {
       free_left: '{{count}} av {{limit}} gratis yrkanden kvar',
     },
     income: {
+      tax_paid: 'Redan betald skatt',
+      salary_found: '{{amount}} i dina löneposter',
       title: 'Inkomst och betald skatt',
       prefilled:
         'Förifyllt från {{count}} löneposter i {{year}}. Kontrollera dem mot ditt EA-formulär.',
@@ -3818,7 +3823,11 @@ const sv = {
       continue: 'Fortsätt',
       back: 'Tillbaka',
       create: 'Skapa profil',
-      save: 'Spara svar',
+      save: 'Spara ändringar',
+      save_anyway: 'Spara ändå',
+      hidden_claims_title: 'Vissa avdrag räknas inte',
+      hidden_claims_message:
+        'Med dina nya svar gäller detta inte längre: {{lines}}. Avdragen sparas och räknas igen om du ändrar tillbaka svaren.',
       country_title: 'Var deklarerar du?',
       country_subtitle: 'Varje profil är en deklaration för ett år.',
       search_countries: 'Sök länder',
@@ -4595,7 +4604,6 @@ const sv = {
           'Barn utan singaporianskt medborgarskap\nKontant utbetalning (oanvänt saldo förs vidare till framtida år)',
       },
     },
-    more_reliefs: 'Fler avdrag ({{count}})',
     snap_title: 'Kvitto för {{name}}',
     snap_receipt: 'Fota kvitto',
     filed_badge: 'Inlämnad',

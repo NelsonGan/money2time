@@ -3652,7 +3652,7 @@ const de = {
     new_profile: 'Neues Profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Steuerprofile',
-    edit_answers: 'Antworten bearbeiten',
+    edit_profile: 'Profil bearbeiten',
     delete_profile: 'Profil löschen',
     delete_title: 'Dieses Profil löschen?',
     delete_message:
@@ -3680,6 +3680,8 @@ const de = {
     snap_now: 'Jetzt fotografieren',
     receipt: 'Beleg',
     section: {
+      income: 'Dein Einkommen',
+      more: 'Weitere Entlastungen',
       automatic: 'Automatisch',
       spending: 'Deine Ausgaben',
       statements: 'Auszüge & Beiträge',
@@ -3688,6 +3690,9 @@ const de = {
       sg_adjustments: 'Spenden & Steuerrabatte',
     },
     section_note: {
+      income:
+        'Je nachdem, wie du verdienst, laut deinem Profil. Tippe auf eine Zeile, um etwas hinzuzufügen.',
+      more: 'Seltenere Entlastungen. Füge hinzu, was auf dich zutrifft.',
       spending:
         'Belege aufbewahren. Tippe auf einen Freibetrag, um zu sehen, was zählt und was nicht.',
       statements: 'Nutze deine Jahresabrechnungen oder Gehaltszettel. Kein Beleg nötig.',
@@ -3704,7 +3709,6 @@ const de = {
     item_count_one: '1 Eintrag',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Checkliste zur Abgabe · Form {{form}}',
-    income_row: 'Einkommen & gezahlte Steuer',
     due: 'Fällig {{date}}',
     line: {
       of_cap: '{{used}} von {{cap}}',
@@ -3754,6 +3758,8 @@ const de = {
       free_left: 'Noch {{count}} von {{limit}} kostenlosen Ansprüchen',
     },
     income: {
+      tax_paid: 'Bereits gezahlte Steuer',
+      salary_found: '{{amount}} in deinen Gehaltseinträgen',
       title: 'Einkommen & gezahlte Steuer',
       prefilled:
         'Aus {{count}} Gehaltseinträgen in {{year}} vorausgefüllt. Prüfe sie mit deinem EA form.',
@@ -3875,7 +3881,11 @@ const de = {
       continue: 'Weiter',
       back: 'Zurück',
       create: 'Profil anlegen',
-      save: 'Antworten speichern',
+      save: 'Änderungen speichern',
+      save_anyway: 'Trotzdem speichern',
+      hidden_claims_title: 'Manche Angaben zählen nicht mehr',
+      hidden_claims_message:
+        'Mit deinen neuen Antworten gilt Folgendes nicht mehr: {{lines}}. Die Angaben bleiben gespeichert und zählen wieder, wenn du die Antworten zurückänderst.',
       country_title: 'Wo gibst du deine Steuererklärung ab?',
       country_subtitle: 'Jedes Profil ist eine Steuererklärung für ein Jahr.',
       search_countries: 'Länder suchen',
@@ -4652,7 +4662,6 @@ const de = {
           'Kinder ohne Singapur-Staatsbürgerschaft\nBarauszahlungen (ungenutztes Guthaben wird auf Folgejahre vorgetragen)',
       },
     },
-    more_reliefs: 'Weitere Erleichterungen ({{count}})',
     snap_title: 'Beleg für {{name}}',
     snap_receipt: 'Beleg fotografieren',
     filed_badge: 'Eingereicht',

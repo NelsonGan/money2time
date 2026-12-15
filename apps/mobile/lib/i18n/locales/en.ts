@@ -3587,7 +3587,7 @@ const en = {
     new_profile: 'New profile',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Tax profiles',
-    edit_answers: 'Edit answers',
+    edit_profile: 'Edit profile',
     delete_profile: 'Delete profile',
     delete_title: 'Delete this profile?',
     delete_message: 'Its claims are removed too. Your transactions stay.',
@@ -3614,6 +3614,8 @@ const en = {
     snap_now: 'Snap now',
     receipt: 'Receipt',
     section: {
+      income: 'Your income',
+      more: 'More reliefs',
       automatic: 'Automatic',
       spending: 'Your spending',
       statements: 'Statements & contributions',
@@ -3622,6 +3624,8 @@ const en = {
       sg_adjustments: 'Donations & rebates',
     },
     section_note: {
+      income: 'Based on how you earn, from your profile. Tap a row to add.',
+      more: 'Less common reliefs. Add any that apply to you.',
       spending: 'Keep receipts. Tap a relief to see what counts and what doesn’t.',
       statements: 'Use your annual statements or payslips. No receipt needed.',
       business: 'Keep invoices and receipts; private and capital spending don’t count.',
@@ -3636,7 +3640,6 @@ const en = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Filing checklist · Form {{form}}',
-    income_row: 'Income & tax paid',
     due: 'Due {{date}}',
     line: {
       of_cap: '{{used}} of {{cap}}',
@@ -3684,6 +3687,8 @@ const en = {
       free_left: '{{count}} of {{limit}} free claims left',
     },
     income: {
+      tax_paid: 'Tax already paid',
+      salary_found: '{{amount}} in your salary entries',
       title: 'Income & tax paid',
       prefilled:
         'Prefilled from {{count}} salary entries in {{year}}. Check them against your EA form.',
@@ -3802,7 +3807,11 @@ const en = {
       continue: 'Continue',
       back: 'Back',
       create: 'Create profile',
-      save: 'Save answers',
+      save: 'Save changes',
+      save_anyway: 'Save anyway',
+      hidden_claims_title: 'Some claims won’t count',
+      hidden_claims_message:
+        'These no longer apply with your new answers: {{lines}}. Their claims are kept and count again if you change the answers back.',
       country_title: 'Where do you file your taxes?',
       country_subtitle: 'Each profile is one tax return for one year.',
       search_countries: 'Search countries',
@@ -4575,7 +4584,6 @@ const en = {
           'Non-Singapore Citizen children\nCash refunds (unused balance carries forward to future years)',
       },
     },
-    more_reliefs: 'More reliefs ({{count}})',
     snap_title: 'Receipt for {{name}}',
     snap_receipt: 'Snap receipt',
     filed_badge: 'Filed',

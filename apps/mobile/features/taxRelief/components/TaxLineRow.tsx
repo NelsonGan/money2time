@@ -23,13 +23,16 @@ export interface TaxLineRowProps {
   items: number;
   /** A claim on it is missing its receipt. */
   missingReceipt?: boolean;
+  /** A typed-in figure (salary, tax paid) is already there: no Add. */
+  entered?: boolean;
   first: boolean;
   onPress: () => void;
 }
 
 /**
- * One row of the overview (a line, or a group of lines sharing a limit): its
- * icon, name, what counts against its limit, and its claims or Add.
+ * One row of the overview (a line, a group of lines sharing a limit, or an
+ * income figure): its icon, name, what counts against its limit, and its
+ * claims or Add.
  */
 export function TaxLineRow({
   icon,
@@ -40,6 +43,7 @@ export function TaxLineRow({
   full = false,
   items,
   missingReceipt = false,
+  entered = false,
   first,
   onPress,
 }: TaxLineRowProps) {
@@ -56,6 +60,7 @@ export function TaxLineRow({
           : I18n.t('tax_relief.item_count', { count: items })}
       </Text>
     );
+  else if (entered) trailing = null;
   else
     trailing = (
       <Text variant="caption" tone="primary" className="font-semibold">

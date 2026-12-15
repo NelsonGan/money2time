@@ -3643,7 +3643,7 @@ const fr = {
     new_profile: 'Nouveau profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Profils fiscaux',
-    edit_answers: 'Modifier les réponses',
+    edit_profile: 'Modifier le profil',
     delete_profile: 'Supprimer le profil',
     delete_title: 'Supprimer ce profil ?',
     delete_message: 'Ses déductions sont aussi supprimées. Vos transactions restent.',
@@ -3670,6 +3670,8 @@ const fr = {
     snap_now: 'Photographier',
     receipt: 'Reçu',
     section: {
+      income: 'Vos revenus',
+      more: 'Autres allègements',
       automatic: 'Automatiques',
       spending: 'Vos dépenses',
       statements: 'Relevés et cotisations',
@@ -3678,6 +3680,9 @@ const fr = {
       sg_adjustments: 'Dons et abattements',
     },
     section_note: {
+      income:
+        'Selon votre façon de gagner de l’argent, d’après votre profil. Touchez une ligne pour ajouter.',
+      more: 'Allègements moins courants. Ajoutez ceux qui vous concernent.',
       spending: 'Conservez vos reçus. Touchez un allègement pour voir ce qui compte ou non.',
       statements: 'Utilisez vos relevés annuels ou fiches de paie. Aucun reçu requis.',
       business:
@@ -3693,7 +3698,6 @@ const fr = {
     item_count_one: '1 élément',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Liste de dépôt · Form {{form}}',
-    income_row: 'Revenus et impôt payé',
     due: 'Échéance {{date}}',
     line: {
       of_cap: '{{used}} sur {{cap}}',
@@ -3745,6 +3749,8 @@ const fr = {
       free_left: '{{count}} déductions gratuites restantes sur {{limit}}',
     },
     income: {
+      tax_paid: 'Impôt déjà payé',
+      salary_found: '{{amount}} dans vos entrées de salaire',
       title: 'Revenus et impôt payé',
       prefilled:
         'Prérempli à partir de {{count}} salaires en {{year}}. Vérifiez-les avec votre EA form.',
@@ -3867,7 +3873,11 @@ const fr = {
       continue: 'Continuer',
       back: 'Retour',
       create: 'Créer le profil',
-      save: 'Enregistrer les réponses',
+      save: 'Enregistrer les modifications',
+      save_anyway: 'Enregistrer quand même',
+      hidden_claims_title: 'Certaines déductions ne compteront plus',
+      hidden_claims_message:
+        'Avec vos nouvelles réponses, ceci ne s’applique plus : {{lines}}. Les déductions sont conservées et comptent à nouveau si vous rétablissez vos réponses.',
       country_title: 'Où déclarez-vous vos impôts ?',
       country_subtitle: 'Chaque profil est une déclaration pour une année.',
       search_countries: 'Rechercher un pays',
@@ -4645,7 +4655,6 @@ const fr = {
           'Enfants non citoyens de Singapour\nRemboursements en espèces (le solde inutilisé est reporté sur les années suivantes)',
       },
     },
-    more_reliefs: 'Plus d’allègements ({{count}})',
     snap_title: 'Reçu pour {{name}}',
     snap_receipt: 'Photographier le reçu',
     filed_badge: 'Déposée',

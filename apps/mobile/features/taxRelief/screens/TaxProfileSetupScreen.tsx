@@ -1,6 +1,7 @@
 import { CircleCheck, MessageCircle, Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -23,12 +24,13 @@ import { AnalyticsEvents, trackEvent } from '~/services/analytics';
 import { triggerHaptic } from '~/services/haptics';
 import { dayKeyFromDateLocal } from '~/utils/formatters';
 
-import { TaxPill } from '../components/TaxUi';
+import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { TAX_COUNTRIES, taxCountry } from '../countries';
+import { lineTitle } from '../lib/copy';
 import type { TaxSetupStepProps } from '../lib/country';
 import { countryChoices, OTHER_COUNTRY } from '../lib/countryList';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
-import { takesClaims } from '../lib/rules';
+import { linesDropped, takesClaims } from '../lib/rules';
 import { selectTaxProfile } from '../lib/selectedProfile';
 
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -43,13 +45,14 @@ interface TaxProfileSetupScreenProps {
 /**
  * Sets up a tax profile one question at a time: country, year and whose
  * return, then the country's own questions (its module's `setupSteps`), then
- * a review. Editing a profile starts at the country's questions.
+ * a review. Editing a profile shows its name and every question on one page
+ * instead, with Save.
  */
 export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScreenProps) {
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
-  const { taxProfiles, createTaxProfile, updateTaxProfile } = useApp();
+  const { taxProfiles, taxClaims, createTaxProfile, updateTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const existing = profileId ? taxProfiles.find((profile) => profile.id === profileId) : null;
   // Fixed when opened: editing never turns into a new profile mid-way.
@@ -86,8 +89,8 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     // Before a country is picked, count the first supported one's steps, so
     // the progress bar does not grow once one is.
     const countrySteps = (country ?? TAX_COUNTRIES[0])?.setupSteps.map((step) => step.key) ?? [];
-    return [...(editing ? [] : ['country', 'year']), ...countrySteps, 'review'];
-  }, [country, editing]);
+    return ['country', 'year', ...countrySteps, 'review'];
+  }, [country]);
   const [stepIndex, setStepIndex] = useState(0);
   const stepKey = steps[Math.min(stepIndex, steps.length - 1)] ?? 'country';
   const countryStep = country?.setupSteps.find((step) => step.key === stepKey);
@@ -95,14 +98,13 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const profileName = name.trim() || t('default_name');
   const yearLabel = (value: number) =>
     (country ?? TAX_COUNTRIES[0])?.yearLabel(value) ?? String(value);
-  const nameTaken =
-    !editing &&
-    taxProfiles.some(
-      (profile) =>
-        profile.country === countryCode &&
-        profile.year === activeYear &&
-        profile.name.trim().toLowerCase() === profileName.toLowerCase(),
-    );
+  const nameTaken = taxProfiles.some(
+    (profile) =>
+      profile.id !== existing?.id &&
+      profile.country === countryCode &&
+      profile.year === activeYear &&
+      profile.name.trim().toLowerCase() === profileName.toLowerCase(),
+  );
   const blocker = country?.blocker(answers) ?? null;
   const canContinue =
     stepKey === 'country'
@@ -138,8 +140,31 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const finish = useCallback(() => {
     if (!country || (editing && !existing)) return;
     if (existing) {
-      updateTaxProfile(existing.id, { answers, name: profileName });
-      onClose();
+      const save = () => {
+        updateTaxProfile(existing.id, { answers, name: profileName });
+        onClose();
+      };
+      // Lines these answers drop (unticking Business, say) take their claims
+      // out of the overview and the estimate: say so first. The claims stay,
+      // and count again if the answers change back.
+      const hidden = linesDropped(
+        country.rules(existing.year, existing.answers),
+        country.rules(existing.year, answers),
+        (key) =>
+          taxClaims.some((claim) => claim.profileId === existing.id && claim.reliefKey === key),
+      );
+      if (hidden.length > 0) {
+        Alert.alert(
+          t('hidden_claims_title'),
+          t('hidden_claims_message', { lines: hidden.map((line) => lineTitle(line)).join(', ') }),
+          [
+            { text: I18n.t('common.cancel'), style: 'cancel' },
+            { text: t('save_anyway'), onPress: save },
+          ],
+        );
+        return;
+      }
+      save();
       return;
     }
     if (!checkLimit('tax_profiles', taxProfiles.length)) return;
@@ -168,6 +193,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     existing,
     onClose,
     profileName,
+    taxClaims,
     taxProfiles.length,
     updateTaxProfile,
   ]);
@@ -350,7 +376,6 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             </View>
           ))}
         </View>
-        {editing ? renderName() : null}
         {rules.status === 'proposed' ? (
           <View className="flex-row items-center gap-1 px-1">
             <TaxPill label={I18n.t('tax_relief.proposed_badge')} tone="warning" />
@@ -398,6 +423,73 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     | React.ComponentType<TaxSetupStepProps>
     | undefined;
   const isLast = stepKey === 'review';
+
+  if (editing) {
+    const flag = choices.find((c) => c.code === country?.code);
+    return (
+      <KeyboardAvoidingView
+        className="flex-1 bg-background"
+        style={{ paddingTop: insets.top }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <TabletContentContainer style={{ flex: 1 }}>
+          <View className="flex-row items-center px-5 pb-2 pt-3">
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={I18n.t('common.close')}
+              className="h-9 w-9 items-center justify-center rounded-full bg-secondary/60 active:opacity-70"
+            >
+              <X size={18} color={themeColors.text} />
+            </Pressable>
+          </View>
+          <ScrollView
+            className="flex-1"
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 }}
+            keyboardShouldPersistTaps="handled"
+          >
+            {country ? (
+              <View className="mb-2 flex-row items-center gap-2">
+                <Text className="text-[16px]">{flag?.flag}</Text>
+                <Text variant="caption" tone="muted">
+                  {`${yearLabel(activeYear)} · ${flag?.name ?? ''}`}
+                </Text>
+              </View>
+            ) : null}
+            <Text variant="display">{I18n.t('tax_relief.edit_profile')}</Text>
+            <View className="h-5" />
+            {renderName()}
+            {country?.setupSteps.map((step) => {
+              const Step = step.Component as React.ComponentType<TaxSetupStepProps>;
+              return (
+                <View key={step.key}>
+                  <TaxSectionLabel title={I18n.t(step.titleKey)} />
+                  <Step year={activeYear} answers={answers} onChange={setAnswers} />
+                </View>
+              );
+            })}
+            {blocker ? (
+              <View className="mt-4 rounded-2xl bg-warning/15 px-4 py-3">
+                <Text variant="body">{I18n.t(blocker)}</Text>
+              </View>
+            ) : null}
+          </ScrollView>
+          <View
+            className="border-t border-border/20 bg-background px-5 pt-3"
+            style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+          >
+            <FatButton
+              label={t('save')}
+              onPress={finish}
+              disabled={!!blocker || nameTaken}
+              haptic="success"
+            />
+          </View>
+        </TabletContentContainer>
+      </KeyboardAvoidingView>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -505,7 +597,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             </View>
           ) : null}
           <FatButton
-            label={isLast ? (editing ? t('save') : t('create')) : t('continue')}
+            label={isLast ? t('create') : t('continue')}
             onPress={next}
             disabled={!canContinue}
             haptic={isLast ? 'success' : 'selection'}

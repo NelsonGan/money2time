@@ -3549,7 +3549,7 @@ const ko = {
     new_profile: '새 프로필',
     profile_label: '{{name}} · {{year}}',
     profiles_title: '세금 프로필',
-    edit_answers: '답변 수정',
+    edit_profile: '프로필 수정',
     delete_profile: '프로필 삭제',
     delete_title: '이 프로필을 삭제할까요?',
     delete_message: '청구 내역도 함께 삭제됩니다. 거래는 그대로 남습니다.',
@@ -3576,6 +3576,8 @@ const ko = {
     snap_now: '지금 촬영',
     receipt: '영수증',
     section: {
+      income: '내 소득',
+      more: '기타 공제',
       automatic: '자동',
       spending: '내 지출',
       statements: '명세서 및 납입금',
@@ -3584,6 +3586,8 @@ const ko = {
       sg_adjustments: '기부 및 세액 감면',
     },
     section_note: {
+      income: '프로필의 소득 유형에 따라 표시돼요. 행을 탭해 추가하세요.',
+      more: '흔하지 않은 공제예요. 해당하는 항목을 추가하세요.',
       spending: '영수증을 보관하세요. 항목을 탭하면 공제 가능 여부를 확인할 수 있습니다.',
       statements: '연간 명세서나 급여명세서를 사용하세요. 영수증은 필요 없습니다.',
       business: '인보이스와 영수증을 보관하세요. 개인 지출과 자본적 지출은 제외됩니다.',
@@ -3598,7 +3602,6 @@ const ko = {
     item_count_one: '1건',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: '신고 체크리스트 · Form {{form}}',
-    income_row: '소득 및 납부한 세금',
     due: '기한 {{date}}',
     line: {
       of_cap: '{{cap}} 중 {{used}}',
@@ -3646,6 +3649,8 @@ const ko = {
       free_left: '무료 청구 {{count}} / {{limit}}건 남음',
     },
     income: {
+      tax_paid: '이미 낸 세금',
+      salary_found: '급여 기록에 {{amount}}',
       title: '소득 및 납부한 세금',
       prefilled: '{{year}}년 급여 {{count}}건으로 미리 채웠습니다. EA 양식과 맞는지 확인하세요.',
       sg_prefilled:
@@ -3756,7 +3761,11 @@ const ko = {
       continue: '계속',
       back: '이전',
       create: '프로필 만들기',
-      save: '답변 저장',
+      save: '변경사항 저장',
+      save_anyway: '그래도 저장',
+      hidden_claims_title: '일부 공제가 계산되지 않아요',
+      hidden_claims_message:
+        '새 답변으로는 다음 항목에 해당하지 않아요: {{lines}}. 공제 내역은 보관되며 답변을 되돌리면 다시 계산돼요.',
       country_title: '어디에서 세금을 신고하나요?',
       country_subtitle: '프로필 하나는 한 해의 세금 신고 하나입니다.',
       search_countries: '국가 검색',
@@ -4474,7 +4483,6 @@ const ko = {
         not_allowed: '비싱가포르 시민권 자녀\n현금 환급(미사용 잔액은 다음 해로 이월)',
       },
     },
-    more_reliefs: '다른 공제 ({{count}})',
     snap_title: '{{name}} 영수증',
     snap_receipt: '영수증 촬영',
     filed_badge: '신고 완료',

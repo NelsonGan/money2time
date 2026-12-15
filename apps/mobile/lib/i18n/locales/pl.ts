@@ -3608,7 +3608,7 @@ const pl = {
     new_profile: 'Nowy profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Profile podatkowe',
-    edit_answers: 'Edytuj odpowiedzi',
+    edit_profile: 'Edytuj profil',
     delete_profile: 'Usuń profil',
     delete_title: 'Usunąć ten profil?',
     delete_message: 'Jego odliczenia też zostaną usunięte. Twoje transakcje zostają.',
@@ -3635,6 +3635,8 @@ const pl = {
     snap_now: 'Zrób zdjęcie',
     receipt: 'Paragon',
     section: {
+      income: 'Twoje dochody',
+      more: 'Więcej ulg',
       automatic: 'Automatyczne',
       spending: 'Twoje wydatki',
       statements: 'Zestawienia i składki',
@@ -3643,6 +3645,8 @@ const pl = {
       sg_adjustments: 'Darowizny i zniżki',
     },
     section_note: {
+      income: 'Zgodnie z tym, jak zarabiasz, według Twojego profilu. Stuknij wiersz, aby dodać.',
+      more: 'Rzadziej stosowane ulgi. Dodaj te, które Cię dotyczą.',
       spending: 'Zachowaj paragony. Dotknij ulgi, aby sprawdzić, co się wlicza, a co nie.',
       statements: 'Użyj rocznych zestawień lub pasków wypłat. Paragony nie są potrzebne.',
       business: 'Zachowaj faktury i paragony; wydatki prywatne i kapitałowe się nie wliczają.',
@@ -3658,7 +3662,6 @@ const pl = {
     item_count_one: '1 pozycja',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Lista do zeznania · Form {{form}}',
-    income_row: 'Dochód i zapłacony podatek',
     due: 'Termin: {{date}}',
     line: {
       of_cap: '{{used}} z {{cap}}',
@@ -3707,6 +3710,8 @@ const pl = {
       free_left: 'Zostało {{count}} z {{limit}} darmowych odliczeń',
     },
     income: {
+      tax_paid: 'Podatek już zapłacony',
+      salary_found: '{{amount}} w Twoich wpisach z pensją',
       title: 'Dochód i zapłacony podatek',
       prefilled:
         'Uzupełniono z wpisów wynagrodzenia z {{year}}: {{count}}. Sprawdź je z formularzem EA.',
@@ -3826,7 +3831,11 @@ const pl = {
       continue: 'Dalej',
       back: 'Wstecz',
       create: 'Utwórz profil',
-      save: 'Zapisz odpowiedzi',
+      save: 'Zapisz zmiany',
+      save_anyway: 'Zapisz mimo to',
+      hidden_claims_title: 'Niektóre ulgi nie zostaną policzone',
+      hidden_claims_message:
+        'Przy nowych odpowiedziach to już nie dotyczy: {{lines}}. Ulgi zostają zapisane i liczą się znowu, gdy przywrócisz odpowiedzi.',
       country_title: 'Gdzie rozliczasz podatki?',
       country_subtitle: 'Każdy profil to jedno zeznanie za jeden rok.',
       search_countries: 'Szukaj kraju',
@@ -4602,7 +4611,6 @@ const pl = {
           'Dzieci bez obywatelstwa Singapuru\nZwrot w gotówce (niewykorzystane saldo przechodzi na kolejne lata)',
       },
     },
-    more_reliefs: 'Więcej ulg ({{count}})',
     snap_title: 'Paragon dla: {{name}}',
     snap_receipt: 'Zrób zdjęcie paragonu',
     filed_badge: 'Złożone',

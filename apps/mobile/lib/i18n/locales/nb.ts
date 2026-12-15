@@ -3600,7 +3600,7 @@ const nb = {
     new_profile: 'Ny profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Skatteprofiler',
-    edit_answers: 'Rediger svar',
+    edit_profile: 'Rediger profil',
     delete_profile: 'Slett profil',
     delete_title: 'Slette denne profilen?',
     delete_message: 'Kravene fjernes også. Transaksjonene dine blir.',
@@ -3627,6 +3627,8 @@ const nb = {
     snap_now: 'Ta bilde nå',
     receipt: 'Kvittering',
     section: {
+      income: 'Inntekten din',
+      more: 'Flere fradrag',
       automatic: 'Automatisk',
       spending: 'Dine utgifter',
       statements: 'Utskrifter og innskudd',
@@ -3635,6 +3637,9 @@ const nb = {
       sg_adjustments: 'Gaver og skattereduksjoner',
     },
     section_note: {
+      income:
+        'Basert på hvordan du tjener penger, fra profilen din. Trykk på en rad for å legge til.',
+      more: 'Mindre vanlige fradrag. Legg til dem som gjelder deg.',
       spending: 'Ta vare på kvitteringer. Trykk på et fradrag for å se hva som teller og ikke.',
       statements: 'Bruk årsoppgaver eller lønnsslipper. Ingen kvittering nødvendig.',
       business: 'Ta vare på fakturaer og kvitteringer; private og kapitalutgifter teller ikke.',
@@ -3649,7 +3654,6 @@ const nb = {
     item_count_one: '1 post',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Sjekkliste for innlevering · Skjema {{form}}',
-    income_row: 'Inntekt og betalt skatt',
     due: 'Frist {{date}}',
     line: {
       of_cap: '{{used}} av {{cap}}',
@@ -3698,6 +3702,8 @@ const nb = {
       free_left: '{{count}} av {{limit}} gratis krav igjen',
     },
     income: {
+      tax_paid: 'Allerede betalt skatt',
+      salary_found: '{{amount}} i lønnsføringene dine',
       title: 'Inntekt og betalt skatt',
       prefilled:
         'Forhåndsutfylt fra {{count}} lønnsposter i {{year}}. Sjekk dem mot EA-skjemaet ditt.',
@@ -3818,7 +3824,11 @@ const nb = {
       continue: 'Fortsett',
       back: 'Tilbake',
       create: 'Lag profil',
-      save: 'Lagre svar',
+      save: 'Lagre endringer',
+      save_anyway: 'Lagre likevel',
+      hidden_claims_title: 'Noen fradrag teller ikke',
+      hidden_claims_message:
+        'Med de nye svarene gjelder ikke dette lenger: {{lines}}. Fradragene beholdes og teller igjen hvis du endrer svarene tilbake.',
       country_title: 'Hvor leverer du skattemeldingen?',
       country_subtitle: 'Hver profil er én skattemelding for ett år.',
       search_countries: 'Søk etter land',
@@ -4593,7 +4603,6 @@ const nb = {
           'Barn uten singaporsk statsborgerskap\nKontant utbetaling (ubrukt saldo overføres til kommende år)',
       },
     },
-    more_reliefs: 'Flere fradrag ({{count}})',
     snap_title: 'Kvittering for {{name}}',
     snap_receipt: 'Ta bilde av kvittering',
     filed_badge: 'Levert',

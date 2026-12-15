@@ -1,8 +1,9 @@
 import { roundMoney } from './claimMath';
-import type { TaxLineResult } from './estimate';
+import type { TaxIncomeType } from './country';
+import type { TaxIncomeFigures, TaxLineResult } from './estimate';
 import { isReliefLine, type TaxCapGroup, type TaxLineSection } from './rules';
 
-/** The overview's sections, in order. Business and rental live on Income & tax paid. */
+/** The overview's relief sections, in order. Income, business and rental rows come first, from `incomeRows`. */
 export const OVERVIEW_SECTIONS: readonly TaxLineSection[] = [
   'spending',
   'statements',
@@ -115,4 +116,60 @@ export function overviewEntries(
     main: ordered.filter((entry) => !isMore(entry)),
     more: ordered.filter(isMore),
   };
+}
+
+/** A figure typed on Income & tax paid, shown as an income row. */
+export type TaxIncomeFigureKey = 'salary' | 'spouse' | 'other' | 'paid';
+
+/** One row of the overview's income section. */
+export type TaxIncomeRow =
+  | { kind: 'figure'; key: TaxIncomeFigureKey; icon: string; amount: number }
+  | { kind: 'line'; key: string; icon: string; result: TaxLineResult };
+
+const FIGURE_ICONS: Record<TaxIncomeFigureKey, string> = {
+  salary: 'salary',
+  spouse: 'couple',
+  other: 'stocks',
+  paid: 'taxes',
+};
+
+/**
+ * The overview's income rows, following "How do you earn income?" in its
+ * order: salary (and a joint return's spouse income), then business and
+ * rental income and expenses (their lines), then other taxable income, where
+ * dividends and interest go, then the tax already paid. A figure already
+ * typed stays even when its income type is no longer picked. Pure.
+ */
+export function incomeRows(
+  incomeTypes: readonly TaxIncomeType[],
+  results: readonly TaxLineResult[],
+  income: Pick<TaxIncomeFigures, 'salary' | 'other' | 'spouse'>,
+  paid: number,
+  joint: boolean,
+): TaxIncomeRow[] {
+  const figure = (key: TaxIncomeFigureKey, amount: number): TaxIncomeRow => ({
+    kind: 'figure',
+    key,
+    icon: FIGURE_ICONS[key],
+    amount,
+  });
+  const lines = (type: 'business' | 'rental'): TaxIncomeRow[] =>
+    results
+      .filter(
+        (result) => result.line.section === 'business' && result.line.kind.startsWith(`${type}_`),
+      )
+      .map((result) => ({ kind: 'line', key: result.line.key, icon: result.line.icon, result }));
+
+  const rows: TaxIncomeRow[] = [];
+  if (incomeTypes.includes('salary') || income.salary > 0) {
+    rows.push(figure('salary', income.salary));
+  }
+  // The estimate counts a spouse's income only on a joint return.
+  if (joint) rows.push(figure('spouse', income.spouse));
+  rows.push(...lines('business'), ...lines('rental'));
+  if (incomeTypes.includes('investment') || income.other > 0) {
+    rows.push(figure('other', income.other));
+  }
+  rows.push(figure('paid', paid));
+  return rows;
 }

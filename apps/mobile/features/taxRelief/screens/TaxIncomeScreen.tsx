@@ -1,13 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChevronRight, FileText, Lock } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabletContentContainer } from '~/components/layout/TabletContentContainer';
 import { FatButton, InfoTooltipButton, SettingsHeader, Text } from '~/components/ui';
-import { useApp, useTransactions } from '~/context/AppContext';
+import { useApp } from '~/context/AppContext';
 import { useIsPro } from '~/context/ProContext';
 import { useProGate } from '~/hooks/useProGate';
 import { useThemeColors } from '~/hooks/useThemeColors';
@@ -16,9 +16,8 @@ import type { RootStackParamList } from '~/navigation/rootStack';
 import { currencySymbolForCode } from '~/utils/currency';
 
 import { TaxSectionLabel } from '../components/TaxUi';
+import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
-import { roundMoney, transactionValueIn } from '../lib/claimMath';
-import { inTaxYear, isSalaryEntry } from '../lib/entries';
 import { estimateTax, type TaxIncomeFigures } from '../lib/estimate';
 import { formatTaxMoney, parseTaxAmount } from '../lib/format';
 import type { TaxLineKind } from '../lib/rules';
@@ -60,25 +59,12 @@ function IncomeForm({ view, onClose }: { view: TaxProfileView; onClose: () => vo
   const themeColors = useThemeColors();
   const isPro = useIsPro();
   const { requirePro } = useProGate();
-  const { updateTaxProfile, getAccountById } = useApp();
-  const { transactions } = useTransactions();
+  const { updateTaxProfile } = useApp();
   const { profile, rules, country, income } = view;
   const currency = rules.currency;
   const money = (amount: number) => formatTaxMoney(amount, currency);
 
-  const prefill = useMemo(() => {
-    let salary = 0;
-    let count = 0;
-    for (const entry of transactions) {
-      if (!inTaxYear(entry, profile.year) || !isSalaryEntry(entry)) continue;
-      const accountCurrency = entry.accountId ? getAccountById(entry.accountId)?.currency : null;
-      const value = transactionValueIn(entry, currency, accountCurrency);
-      if (value == null) continue;
-      salary += value;
-      count += 1;
-    }
-    return { salary: roundMoney(salary), count };
-  }, [currency, getAccountById, profile.year, transactions]);
+  const prefill = useSalaryPrefill(profile.year, currency);
 
   const prefilled = !income.confirmed && income.salary === 0 && prefill.count > 0;
   const [draft, setDraft] = useState<Record<Field, string>>(() => {

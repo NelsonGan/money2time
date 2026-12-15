@@ -3617,7 +3617,7 @@ const it = {
     new_profile: 'Nuovo profilo',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Profili fiscali',
-    edit_answers: 'Modifica risposte',
+    edit_profile: 'Modifica profilo',
     delete_profile: 'Elimina profilo',
     delete_title: 'Eliminare questo profilo?',
     delete_message: 'Vengono rimosse anche le sue richieste. Le tue transazioni restano.',
@@ -3644,6 +3644,8 @@ const it = {
     snap_now: 'Scatta ora',
     receipt: 'Ricevuta',
     section: {
+      income: 'Il tuo reddito',
+      more: 'Altre detrazioni',
       automatic: 'Automatiche',
       spending: 'Le tue spese',
       statements: 'Estratti e contributi',
@@ -3652,6 +3654,8 @@ const it = {
       sg_adjustments: 'Donazioni e sgravi',
     },
     section_note: {
+      income: 'In base a come guadagni, dal tuo profilo. Tocca una riga per aggiungere.',
+      more: 'Detrazioni meno comuni. Aggiungi quelle che ti riguardano.',
       spending: 'Conserva le ricevute. Tocca una detrazione per vedere cosa conta e cosa no.',
       statements: 'Usa i riepiloghi annuali o le buste paga. Nessuna ricevuta richiesta.',
       business: 'Conserva fatture e ricevute; le spese private e in conto capitale non contano.',
@@ -3667,7 +3671,6 @@ const it = {
     item_count_one: '1 voce',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Checklist di presentazione · Modulo {{form}}',
-    income_row: 'Reddito e imposte pagate',
     due: 'Scadenza {{date}}',
     line: {
       of_cap: '{{used}} di {{cap}}',
@@ -3717,6 +3720,8 @@ const it = {
       free_left: '{{count}} richieste gratuite su {{limit}} rimaste',
     },
     income: {
+      tax_paid: 'Imposta già pagata',
+      salary_found: '{{amount}} nelle tue voci di stipendio',
       title: 'Reddito e imposte pagate',
       prefilled:
         'Precompilato da {{count}} voci di stipendio del {{year}}. Controllale con il tuo modulo EA.',
@@ -3836,7 +3841,11 @@ const it = {
       continue: 'Continua',
       back: 'Indietro',
       create: 'Crea profilo',
-      save: 'Salva risposte',
+      save: 'Salva modifiche',
+      save_anyway: 'Salva comunque',
+      hidden_claims_title: 'Alcune detrazioni non conteranno',
+      hidden_claims_message:
+        'Con le nuove risposte non si applica più: {{lines}}. Le detrazioni restano salvate e tornano a contare se ripristini le risposte.',
       country_title: 'Dove presenti la dichiarazione?',
       country_subtitle: 'Ogni profilo è una dichiarazione per un anno.',
       search_countries: 'Cerca paesi',
@@ -4616,7 +4625,6 @@ const it = {
           'Figli non cittadini di Singapore\nRimborsi in contanti (il saldo inutilizzato si riporta agli anni successivi)',
       },
     },
-    more_reliefs: 'Altre detrazioni ({{count}})',
     snap_title: 'Ricevuta per {{name}}',
     snap_receipt: 'Fotografa ricevuta',
     filed_badge: 'Presentata',

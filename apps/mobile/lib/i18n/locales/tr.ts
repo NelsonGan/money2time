@@ -3609,7 +3609,7 @@ const tr = {
     new_profile: 'Yeni profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Vergi profilleri',
-    edit_answers: 'Yanıtları düzenle',
+    edit_profile: 'Profili düzenle',
     delete_profile: 'Profili sil',
     delete_title: 'Bu profil silinsin mi?',
     delete_message: 'Beyanları da silinir. İşlemleriniz kalır.',
@@ -3636,6 +3636,8 @@ const tr = {
     snap_now: 'Şimdi çek',
     receipt: 'Fiş',
     section: {
+      income: 'Gelirin',
+      more: 'Diğer indirimler',
       automatic: 'Otomatik',
       spending: 'Harcamalarınız',
       statements: 'Ekstreler ve katkılar',
@@ -3644,6 +3646,8 @@ const tr = {
       sg_adjustments: 'Bağışlar ve vergi indirimleri',
     },
     section_note: {
+      income: 'Profilindeki gelir türlerine göre. Eklemek için bir satıra dokun.',
+      more: 'Daha az kullanılan indirimler. Sana uyanları ekle.',
       spending:
         'Fişlerinizi saklayın. Neyin dahil olup olmadığını görmek için bir indirime dokunun.',
       statements: 'Yıllık dökümlerinizi veya maaş bordrolarınızı kullanın. Fiş gerekmez.',
@@ -3659,7 +3663,6 @@ const tr = {
     item_count_one: '1 öğe',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Beyan listesi · Form {{form}}',
-    income_row: 'Gelir ve ödenen vergi',
     due: 'Son tarih {{date}}',
     line: {
       of_cap: '{{used}} / {{cap}}',
@@ -3707,6 +3710,8 @@ const tr = {
       free_left: '{{limit}} ücretsiz beyandan {{count}} hakkınız kaldı',
     },
     income: {
+      tax_paid: 'Ödenmiş vergi',
+      salary_found: 'Maaş kayıtlarında {{amount}}',
       title: 'Gelir ve ödenen vergi',
       prefilled:
         '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. EA formunuzla karşılaştırın.',
@@ -3825,7 +3830,11 @@ const tr = {
       continue: 'Devam',
       back: 'Geri',
       create: 'Profil oluştur',
-      save: 'Yanıtları kaydet',
+      save: 'Değişiklikleri kaydet',
+      save_anyway: 'Yine de kaydet',
+      hidden_claims_title: 'Bazı indirimler sayılmayacak',
+      hidden_claims_message:
+        'Yeni yanıtlarınla bunlar artık geçerli değil: {{lines}}. İndirimler saklanır ve yanıtları geri değiştirirsen yeniden sayılır.',
       country_title: 'Vergi beyanını nerede veriyorsunuz?',
       country_subtitle: 'Her profil, bir yıl için bir vergi beyannamesidir.',
       search_countries: 'Ülke ara',
@@ -4598,7 +4607,6 @@ const tr = {
           'Singapur vatandaşı olmayan çocuklar\nNakit iade (kullanılmayan bakiye sonraki yıllara devreder)',
       },
     },
-    more_reliefs: 'Diğer indirimler ({{count}})',
     snap_title: '{{name}} için fiş',
     snap_receipt: 'Fiş çek',
     filed_badge: 'Beyan edildi',

@@ -3601,7 +3601,7 @@ const da = {
     new_profile: 'Ny profil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Skatteprofiler',
-    edit_answers: 'Rediger svar',
+    edit_profile: 'Rediger profil',
     delete_profile: 'Slet profil',
     delete_title: 'Slet denne profil?',
     delete_message: 'Dens fradrag fjernes også. Dine transaktioner bliver.',
@@ -3628,6 +3628,8 @@ const da = {
     snap_now: 'Tag billede nu',
     receipt: 'Kvittering',
     section: {
+      income: 'Din indkomst',
+      more: 'Flere fradrag',
       automatic: 'Automatisk',
       spending: 'Dine udgifter',
       statements: 'Kontoudtog & indbetalinger',
@@ -3636,6 +3638,8 @@ const da = {
       sg_adjustments: 'Gaver & nedslag',
     },
     section_note: {
+      income: 'Ud fra hvordan du tjener penge, fra din profil. Tryk på en række for at tilføje.',
+      more: 'Mindre almindelige fradrag. Tilføj dem, der gælder for dig.',
       spending:
         'Gem kvitteringer. Tryk på et fradrag for at se, hvad der tæller, og hvad der ikke gør.',
       statements: 'Brug dine årsopgørelser eller lønsedler. Ingen kvittering nødvendig.',
@@ -3652,7 +3656,6 @@ const da = {
     item_count_one: '1 post',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Tjekliste til indberetning · Form {{form}}',
-    income_row: 'Indkomst & betalt skat',
     due: 'Frist {{date}}',
     line: {
       of_cap: '{{used}} af {{cap}}',
@@ -3703,6 +3706,8 @@ const da = {
       free_left: '{{count}} af {{limit}} gratis fradrag tilbage',
     },
     income: {
+      tax_paid: 'Allerede betalt skat',
+      salary_found: '{{amount}} i dine lønposter',
       title: 'Indkomst & betalt skat',
       prefilled: 'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din EA form.',
       sg_prefilled:
@@ -3822,7 +3827,11 @@ const da = {
       continue: 'Fortsæt',
       back: 'Tilbage',
       create: 'Opret profil',
-      save: 'Gem svar',
+      save: 'Gem ændringer',
+      save_anyway: 'Gem alligevel',
+      hidden_claims_title: 'Nogle fradrag tæller ikke',
+      hidden_claims_message:
+        'Disse gælder ikke længere med dine nye svar: {{lines}}. Fradragene gemmes og tæller igen, hvis du ændrer svarene tilbage.',
       country_title: 'Hvor indberetter du din skat?',
       country_subtitle: 'Hver profil er én selvangivelse for ét år.',
       search_countries: 'Søg efter lande',
@@ -4596,7 +4605,6 @@ const da = {
           'Børn uden singaporeansk statsborgerskab\nKontant udbetaling (ubrugt saldo overføres til kommende år)',
       },
     },
-    more_reliefs: 'Flere fradrag ({{count}})',
     snap_title: 'Kvittering til {{name}}',
     snap_receipt: 'Tag kvittering',
     filed_badge: 'Indberettet',

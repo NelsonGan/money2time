@@ -3575,7 +3575,7 @@ const vi = {
     new_profile: 'Hồ sơ mới',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Hồ sơ thuế',
-    edit_answers: 'Sửa câu trả lời',
+    edit_profile: 'Sửa hồ sơ',
     delete_profile: 'Xóa hồ sơ',
     delete_title: 'Xóa hồ sơ này?',
     delete_message: 'Các khoản đã khai cũng bị xóa. Giao dịch của bạn vẫn được giữ.',
@@ -3602,6 +3602,8 @@ const vi = {
     snap_now: 'Chụp ngay',
     receipt: 'Biên lai',
     section: {
+      income: 'Thu nhập của bạn',
+      more: 'Các khoản giảm trừ khác',
       automatic: 'Tự động',
       spending: 'Chi tiêu của bạn',
       statements: 'Sao kê & khoản đóng góp',
@@ -3610,6 +3612,8 @@ const vi = {
       sg_adjustments: 'Quyên góp & giảm thuế',
     },
     section_note: {
+      income: 'Theo cách bạn kiếm tiền trong hồ sơ. Chạm vào một dòng để thêm.',
+      more: 'Các khoản giảm trừ ít gặp hơn. Thêm khoản phù hợp với bạn.',
       spending:
         'Giữ lại hóa đơn. Nhấn vào từng mục giảm trừ để xem khoản nào được tính và không được tính.',
       statements: 'Dùng sao kê năm hoặc phiếu lương. Không cần hóa đơn.',
@@ -3627,7 +3631,6 @@ const vi = {
     item_count_one: '1 mục',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Danh sách khai thuế · Form {{form}}',
-    income_row: 'Thu nhập & thuế đã nộp',
     due: 'Hạn {{date}}',
     line: {
       of_cap: '{{used}} / {{cap}}',
@@ -3675,6 +3678,8 @@ const vi = {
       free_left: 'Còn {{count}} trên {{limit}} lượt khai miễn phí',
     },
     income: {
+      tax_paid: 'Thuế đã nộp',
+      salary_found: '{{amount}} trong các khoản lương của bạn',
       title: 'Thu nhập & thuế đã nộp',
       prefilled:
         'Điền sẵn từ {{count}} khoản lương trong {{year}}. Hãy đối chiếu với EA form của bạn.',
@@ -3791,7 +3796,11 @@ const vi = {
       continue: 'Tiếp tục',
       back: 'Quay lại',
       create: 'Tạo hồ sơ',
-      save: 'Lưu câu trả lời',
+      save: 'Lưu thay đổi',
+      save_anyway: 'Vẫn lưu',
+      hidden_claims_title: 'Một số khoản sẽ không được tính',
+      hidden_claims_message:
+        'Với câu trả lời mới, các mục này không còn áp dụng: {{lines}}. Các khoản vẫn được giữ và được tính lại nếu bạn đổi câu trả lời về như cũ.',
       country_title: 'Bạn khai thuế ở đâu?',
       country_subtitle: 'Mỗi hồ sơ là một tờ khai thuế cho một năm.',
       search_countries: 'Tìm quốc gia',
@@ -4567,7 +4576,6 @@ const vi = {
           'Con không mang quốc tịch Singapore\nHoàn tiền mặt (số dư chưa dùng hết được chuyển sang các năm sau)',
       },
     },
-    more_reliefs: 'Thêm khoản giảm trừ ({{count}})',
     snap_title: 'Biên lai cho {{name}}',
     snap_receipt: 'Chụp biên lai',
     filed_badge: 'Đã nộp',

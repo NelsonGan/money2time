@@ -3637,7 +3637,7 @@ const nl = {
     new_profile: 'Nieuw profiel',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Belastingprofielen',
-    edit_answers: 'Antwoorden aanpassen',
+    edit_profile: 'Profiel bewerken',
     delete_profile: 'Profiel verwijderen',
     delete_title: 'Dit profiel verwijderen?',
     delete_message: 'De bijbehorende claims worden ook verwijderd. Je transacties blijven staan.',
@@ -3664,6 +3664,8 @@ const nl = {
     snap_now: 'Nu scannen',
     receipt: 'Bon',
     section: {
+      income: 'Je inkomen',
+      more: 'Meer aftrekposten',
       automatic: 'Automatisch',
       spending: 'Je uitgaven',
       statements: 'Overzichten en bijdragen',
@@ -3672,6 +3674,8 @@ const nl = {
       sg_adjustments: 'Giften en kortingen',
     },
     section_note: {
+      income: 'Op basis van hoe je verdient, uit je profiel. Tik op een rij om iets toe te voegen.',
+      more: 'Minder gebruikelijke aftrekposten. Voeg toe wat voor jou geldt.',
       spending: 'Bewaar bonnen. Tik op een aftrekpost om te zien wat wel en niet telt.',
       statements: 'Gebruik je jaaropgaven of loonstroken. Geen bon nodig.',
       business: 'Bewaar facturen en bonnen; privé- en kapitaaluitgaven tellen niet mee.',
@@ -3686,7 +3690,6 @@ const nl = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Checklist aangifte · Formulier {{form}}',
-    income_row: 'Inkomen en betaalde belasting',
     due: 'Uiterlijk {{date}}',
     line: {
       of_cap: '{{used}} van {{cap}}',
@@ -3735,6 +3738,8 @@ const nl = {
       free_left: 'Nog {{count}} van {{limit}} gratis claims',
     },
     income: {
+      tax_paid: 'Al betaalde belasting',
+      salary_found: '{{amount}} in je salarisboekingen',
       title: 'Inkomen en betaalde belasting',
       prefilled:
         'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je EA-formulier.',
@@ -3855,7 +3860,11 @@ const nl = {
       continue: 'Doorgaan',
       back: 'Terug',
       create: 'Profiel maken',
-      save: 'Antwoorden opslaan',
+      save: 'Wijzigingen opslaan',
+      save_anyway: 'Toch opslaan',
+      hidden_claims_title: 'Sommige aftrekposten tellen niet mee',
+      hidden_claims_message:
+        'Met je nieuwe antwoorden geldt dit niet meer: {{lines}}. De aftrekposten blijven bewaard en tellen weer mee als je de antwoorden terugzet.',
       country_title: 'Waar doe je belastingaangifte?',
       country_subtitle: 'Elk profiel is één aangifte voor één jaar.',
       search_countries: 'Landen zoeken',
@@ -4630,7 +4639,6 @@ const nl = {
           'Niet-Singaporese kinderen\nContante teruggave (ongebruikt saldo schuift door naar volgende jaren)',
       },
     },
-    more_reliefs: 'Meer aftrekposten ({{count}})',
     snap_title: 'Bon voor {{name}}',
     snap_receipt: 'Foto van bon maken',
     filed_badge: 'Ingediend',
