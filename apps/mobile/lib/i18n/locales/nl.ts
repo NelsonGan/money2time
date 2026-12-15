@@ -3692,6 +3692,8 @@ const nl = {
       of_cap: '{{used}} van {{cap}}',
       left: '{{amount}} over',
       saves: 'goed voor ongeveer {{amount}} belasting',
+      saves_live: 'Bespaart je ongeveer {{amount}} belasting',
+      saves_none: 'Bespaart geen belasting meer',
       limit_reached: 'Limiet bereikt',
       shared_limit: 'Deelt een limiet van {{cap}} met verwante aftrekposten.',
       total: 'Totaal {{amount}}',

@@ -307,7 +307,9 @@ export function estimateTax(
 
 /**
  * What claiming `amount` more on a line would take off the tax payable, after
- * its limits, rebates and zakat: the estimate run again with it. Pure.
+ * its limits, rebates and zakat: the estimate run again with it. `replacing`
+ * is a claim already on the line that `amount` stands in for (an edit): the
+ * saving is then against the line without it. Pure.
  */
 export function taxSavingFor(
   rules: TaxYearRules,
@@ -315,10 +317,17 @@ export function taxSavingFor(
   income: TaxIncomeFigures,
   lineKey: string,
   amount: number,
+  replacing = 0,
 ): number {
   if (amount <= 0 || !estimate.hasIncome) return 0;
   const claimed = new Map(estimate.lines.map((result) => [result.line.key, result.claimed]));
-  claimed.set(lineKey, (claimed.get(lineKey) ?? 0) + amount);
+  const rest = Math.max(0, (claimed.get(lineKey) ?? 0) - replacing);
+  let before = estimate;
+  if (replacing > 0) {
+    claimed.set(lineKey, rest);
+    before = estimateTax(rules, claimed, income);
+  }
+  claimed.set(lineKey, rest + amount);
   const more = estimateTax(rules, claimed, income);
-  return roundMoney(Math.max(0, estimate.taxPayable - more.taxPayable));
+  return roundMoney(Math.max(0, before.taxPayable - more.taxPayable));
 }

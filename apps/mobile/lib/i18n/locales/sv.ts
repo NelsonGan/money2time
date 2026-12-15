@@ -3656,6 +3656,8 @@ const sv = {
       of_cap: '{{used}} av {{cap}}',
       left: '{{amount}} kvar',
       saves: 'värt ungefär {{amount}} i skatt',
+      saves_live: 'Sparar dig ungefär {{amount}} i skatt',
+      saves_none: 'Sparar ingen mer skatt',
       limit_reached: 'Gränsen är nådd',
       shared_limit: 'Delar en gräns på {{cap}} med relaterade avdrag.',
       total: 'Totalt {{amount}}',

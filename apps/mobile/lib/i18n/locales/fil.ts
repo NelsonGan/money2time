@@ -3705,6 +3705,8 @@ const fil = {
       of_cap: '{{used}} sa {{cap}}',
       left: '{{amount}} na lang',
       saves: 'nagkakahalaga ng mga {{amount}} sa buwis',
+      saves_live: 'Makakatipid ka ng mga {{amount}} sa buwis',
+      saves_none: 'Wala nang matitipid sa buwis',
       limit_reached: 'Naabot na ang limit',
       shared_limit: 'Kasamang gumagamit ng {{cap}} na limit ang mga kaugnay na relief.',
       total: 'Kabuuan {{amount}}',

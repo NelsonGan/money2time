@@ -3665,6 +3665,8 @@ const tr = {
       of_cap: '{{used}} / {{cap}}',
       left: '{{amount}} kaldı',
       saves: 'yaklaşık {{amount}} vergi değerinde',
+      saves_live: 'Yaklaşık {{amount}} vergi tasarrufu',
+      saves_none: 'Daha fazla vergi tasarrufu yok',
       limit_reached: 'Sınıra ulaşıldı',
       shared_limit: 'İlgili indirimlerle {{cap}} sınırını paylaşır.',
       total: 'Toplam {{amount}}',

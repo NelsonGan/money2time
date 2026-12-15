@@ -3675,6 +3675,8 @@ const es = {
       of_cap: '{{used}} de {{cap}}',
       left: 'quedan {{amount}}',
       saves: 'vale unos {{amount}} en impuestos',
+      saves_live: 'Te ahorra unos {{amount}} en impuestos',
+      saves_none: 'No ahorra más impuestos',
       limit_reached: 'Límite alcanzado',
       shared_limit: 'Comparte un límite de {{cap}} con desgravaciones relacionadas.',
       total: 'Total {{amount}}',

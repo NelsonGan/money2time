@@ -3676,6 +3676,8 @@ const pt = {
       of_cap: '{{used}} de {{cap}}',
       left: 'restam {{amount}}',
       saves: 'vale cerca de {{amount}} de imposto',
+      saves_live: 'Poupa cerca de {{amount}} de imposto',
+      saves_none: 'Não poupa mais imposto',
       limit_reached: 'Limite atingido',
       shared_limit: 'Divide um limite de {{cap}} com deduções relacionadas.',
       total: 'Total {{amount}}',

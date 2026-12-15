@@ -3642,6 +3642,8 @@ const en = {
       of_cap: '{{used}} of {{cap}}',
       left: '{{amount}} left',
       saves: 'worth about {{amount}} in tax',
+      saves_live: 'Saves you about {{amount}} in tax',
+      saves_none: 'No more tax saved',
       limit_reached: 'Limit reached',
       shared_limit: 'Shares a {{cap}} limit with related reliefs.',
       total: 'Total {{amount}}',

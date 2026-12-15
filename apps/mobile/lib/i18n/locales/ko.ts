@@ -3604,6 +3604,8 @@ const ko = {
       of_cap: '{{cap}} 중 {{used}}',
       left: '{{amount}} 남음',
       saves: '세금 약 {{amount}} 상당',
+      saves_live: '세금 약 {{amount}} 절약',
+      saves_none: '더 이상 절약되는 세금이 없어요',
       limit_reached: '한도에 도달했습니다',
       shared_limit: '관련 공제와 {{cap}} 한도를 함께 씁니다.',
       total: '합계 {{amount}}',

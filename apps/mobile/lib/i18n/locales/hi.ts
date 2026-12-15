@@ -3640,6 +3640,8 @@ const hi = {
       of_cap: '{{cap}} में से {{used}}',
       left: '{{amount}} बाकी',
       saves: 'टैक्स में लगभग {{amount}} के बराबर',
+      saves_live: 'टैक्स में लगभग {{amount}} की बचत',
+      saves_none: 'टैक्स में और बचत नहीं',
       limit_reached: 'सीमा पूरी हो गई',
       shared_limit: 'जुड़े रिलीफ के साथ {{cap}} की सीमा साझा करता है।',
       total: 'कुल {{amount}}',

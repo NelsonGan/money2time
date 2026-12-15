@@ -3629,6 +3629,8 @@ const ja = {
       of_cap: '{{cap}} 中 {{used}}',
       left: '残り {{amount}}',
       saves: '約 {{amount}} 分の税金に相当',
+      saves_live: '税金が約 {{amount}} 安くなります',
+      saves_none: 'これ以上税金は減りません',
       limit_reached: '上限に達しました',
       shared_limit: '関連する控除と {{cap}} の上限を共有します。',
       total: '合計 {{amount}}',

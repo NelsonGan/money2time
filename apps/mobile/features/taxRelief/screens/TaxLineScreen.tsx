@@ -84,6 +84,15 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
   const guide = lineGuide(line);
   const statementLine = line.kind === 'statement';
   const amountFirst = statementLine || (line.kind === 'rebate' && !line.needsReceipt);
+  // What the amount being typed saves, once there is income to estimate from:
+  // against the line without the claim being edited. Income lines add tax.
+  const addsIncome = line.kind === 'business_income' || line.kind === 'rental_income';
+  const editedValue = amountSheet?.mode === 'edit' ? (amountSheet.claim.value ?? 0) : 0;
+  const amountSaving =
+    isPro && view.estimate.hasIncome && !addsIncome
+      ? (amount: number) =>
+          taxSavingFor(view.rules, view.estimate, view.income, line.key, amount, editedValue)
+      : null;
   // The amount sheet is for an amount typed in (not part of an entry).
   const typedIn =
     amountSheet?.mode === 'manual' ||
@@ -320,6 +329,7 @@ export function TaxLineScreen({ profileId, lineKey, onClose }: TaxLineScreenProp
         initialAmount={amountSheet?.mode === 'edit' ? amountSheet.claim.value : null}
         initialLabel={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.label : null}
         initialReceiptUri={amountSheet?.mode === 'edit' ? amountSheet.claim.claim.receiptUri : null}
+        taxSaving={amountSaving}
         onClose={() => setAmountSheet(null)}
         onSave={(amount, label, receiptUri) => {
           const sheet = amountSheet;

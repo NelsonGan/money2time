@@ -3710,6 +3710,8 @@ const de = {
       of_cap: '{{used}} von {{cap}}',
       left: '{{amount}} übrig',
       saves: 'etwa {{amount}} Steuern wert',
+      saves_live: 'Spart dir etwa {{amount}} Steuern',
+      saves_none: 'Spart keine weiteren Steuern',
       limit_reached: 'Grenze erreicht',
       shared_limit: 'Teilt sich eine Grenze von {{cap}} mit verwandten Erleichterungen.',
       total: 'Gesamt {{amount}}',
