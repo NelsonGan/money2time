@@ -1,6 +1,7 @@
 import type { TransactionWithRelations } from '~/types';
 import { dayKeyFromIsoLocal } from '~/utils/formatters';
 
+import { type EntryAmounts, roundMoney, transactionValueIn } from './claimMath';
 import type { TaxLine } from './rules';
 
 type Entry = Pick<
@@ -77,4 +78,31 @@ export function isSalaryEntry(entry: Entry): boolean {
     .join(' ')
     .toLowerCase();
   return SALARY_WORDS.some((word) => startsWord(text, word));
+}
+
+/**
+ * The year's salary entries added up in `currency`: what Income & tax paid
+ * prefills salary with until the user saves, and what the overview's salary
+ * row points to until then. An entry tagged to one of the profile's claims is
+ * left out: an income entry claimed as business or rental income already
+ * counts there, so adding it to salary would count it twice. Pure.
+ */
+export function salaryPrefill(
+  entries: readonly (Entry & EntryAmounts & { accountId: string | null })[],
+  year: number,
+  currency: string,
+  accountCurrencyOf: (accountId: string) => string | null | undefined,
+  claimedIds: ReadonlySet<string>,
+): { salary: number; count: number } {
+  let salary = 0;
+  let count = 0;
+  for (const entry of entries) {
+    if (claimedIds.has(entry.id) || !inTaxYear(entry, year) || !isSalaryEntry(entry)) continue;
+    const accountCurrency = entry.accountId ? accountCurrencyOf(entry.accountId) : null;
+    const value = transactionValueIn(entry, currency, accountCurrency);
+    if (value == null) continue;
+    salary += value;
+    count += 1;
+  }
+  return { salary: roundMoney(salary), count };
 }
