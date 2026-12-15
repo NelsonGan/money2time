@@ -180,6 +180,21 @@ const sv = {
       'Den här kursen kan skilja sig från de ursprungliga kurserna. Konton, poster och budgetar behåller sina belopp och valutor.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grupper och mer',
+      groups: {
+        title: 'Grupper har fått en stor uppdatering',
+        body: 'Varje nota behåller sin egen valuta, med dina egna växelkurser för varje grupp, och visar vad du lånar ut eller är skyldig. Registrera en betalning mellan två valfria personer under Mellanhavanden, få en avisering när en nota eller betalning gäller dig, och se vem som spenderade vad på den nya fliken Insikter.',
+      },
+      transactionTime: {
+        title: 'Tid på transaktioner',
+        body: 'Slå på Visa tid på transaktioner under Inställningar › Visning för att se när varje post hände. Nya poster i dag får tiden du sparar dem, och datumbladet ställer in eller ändrar den. Drar du en rad för att ändra dagens ordning behåller den sin tid.',
+      },
+      receiptZoom: {
+        title: 'Zooma in på kvitton',
+        body: 'Öppna kvittot på en post och nyp, dra eller dubbeltryck för att läsa det finstilta.',
+      },
+    },
     tax_relief: {
       title: 'Skatteavdrag och mer',
       overview: {
@@ -360,7 +375,7 @@ const sv = {
         body: 'Gratisplanen innehåller nu {{count}} debet- eller kreditkonton, upp från fem. Mål och lån har fortfarande egna gränser. Dina befintliga transaktioner och andra åtgärder är fortsatt tillgängliga.',
       },
     },
-    badge: { ad: 'ANNONS' },
+    badge: { ad: 'ANNONS', new: 'Ny' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Räkna kalorier',
@@ -556,6 +571,7 @@ const sv = {
       open_reimbursements: 'Öppna Ersättningar',
       open_accounts_tab: 'Öppna Konton',
       open_friend_groups: 'Öppna vängrupper',
+      open_display_settings: 'Öppna Visning',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Öppna inställningar för Snabbinmatning',
       open_auto_log: 'Ställ in automatiseringar',
@@ -614,6 +630,12 @@ const sv = {
       album_trip_meta: '4 mar - 11 mar',
       album_celebration: 'Mammas födelsedag',
       album_celebration_meta: '8 transaktioner',
+      group_ramen: 'Ramenmiddag',
+      group_hotel: 'Hotell',
+      group_payment: '{{from}} betalade {{to}}',
+      time_coffee: 'Kaffe',
+      time_lunch: 'Lunch',
+      time_groceries: 'Matvaror',
       month_starts_on_payday: 'Din månad börjar på lönedagen',
       excel_sheets: 'Transaktioner, konton, kategorier',
       backup_working: 'Säkerhetskopior fungerar igen',

@@ -179,6 +179,21 @@ const pt = {
       'Esta taxa pode ser diferente das taxas originais. Contas, transações e orçamentos manterão os valores e moedas originais.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grupos renovados e mais',
+      groups: {
+        title: 'Os Grupos ganharam uma grande atualização',
+        body: 'Cada conta mantém sua própria moeda, com suas próprias taxas de câmbio em cada grupo, e mostra quanto você empresta ou deve. Registre um pagamento entre quaisquer duas pessoas em Saldos, receba uma notificação quando uma conta ou um pagamento incluir você e veja quem gastou o quê na nova aba Análises.',
+      },
+      transactionTime: {
+        title: 'Hora nas transações',
+        body: 'Ative Mostrar hora nas transações em Configurações › Exibição para ver quando cada lançamento aconteceu. Os novos lançamentos de hoje recebem a hora em que você os salva, e a folha de data define ou muda essa hora. Arrastar uma linha para reordenar o dia mantém a hora dela.',
+      },
+      receiptZoom: {
+        title: 'Amplie os recibos',
+        body: 'Abra o recibo de qualquer lançamento e use pinça, arraste ou toque duas vezes para ler as letras miúdas.',
+      },
+    },
     tax_relief: {
       title: 'Deduções fiscais e mais',
       overview: {
@@ -359,7 +374,7 @@ const pt = {
         body: 'O plano Grátis agora inclui {{count}} contas de débito ou crédito, antes eram cinco. Metas e empréstimos continuam com limites próprios. Suas transações existentes e outras ações seguem disponíveis.',
       },
     },
-    badge: { ad: 'ANÚNCIO' },
+    badge: { ad: 'ANÚNCIO', new: 'Novo' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Conte calorias',
@@ -555,6 +570,7 @@ const pt = {
       open_reimbursements: 'Abrir Reembolsos',
       open_accounts_tab: 'Abrir Contas',
       open_friend_groups: 'Abrir grupos de amigos',
+      open_display_settings: 'Abrir Exibição',
       open_share_earn: 'Ganhe o Pro grátis',
       open_quick_entry_settings: 'Abrir configurações de Lançamento rápido',
       open_auto_log: 'Configurar automações',
@@ -613,6 +629,12 @@ const pt = {
       album_trip_meta: '4 mar - 11 mar',
       album_celebration: 'Aniversário da mãe',
       album_celebration_meta: '8 transações',
+      group_ramen: 'Jantar de lámen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} pagou {{to}}',
+      time_coffee: 'Café',
+      time_lunch: 'Almoço',
+      time_groceries: 'Mercado',
       month_starts_on_payday: 'Seu mês começa no dia do pagamento',
       excel_sheets: 'Transações, contas, categorias',
       backup_working: 'Backups funcionando de novo',

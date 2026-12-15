@@ -52,8 +52,69 @@ describe('feature announcement state', () => {
     );
   });
 
-  it('announces Tax Relief, account notes, reimbursement export, hiding Net Assets, Friend groups and instalment fees on both platforms', () => {
+  it('announces the Groups update, times on transactions and receipt zoom on both platforms', () => {
     const latest = getLatestFeatureAnnouncement()!;
+    expect(latest).toMatchObject({
+      id: 'groups_times_receipts_2026_12',
+      i18nKey: 'groups_times_receipts',
+      announcementNumber: 30,
+      pages: [
+        { key: 'groups', accent: 'sky', visual: 'groupsUpdate', cta: 'openGroups' },
+        {
+          key: 'transactionTime',
+          accent: 'primary',
+          visual: 'transactionTime',
+          cta: 'openDisplaySettings',
+        },
+        { key: 'receiptZoom', accent: 'lavender', visual: 'receiptZoom' },
+      ],
+    });
+    // Zoom is the last page, so its button is Done rather than a link away.
+    expect(latest.pages[2]!.cta).toBeUndefined();
+    expect(latest.requiresCapability).toBeUndefined();
+    expect(announcementPagesForPlatform(latest, 'ios')).toHaveLength(3);
+    expect(announcementPagesForPlatform(latest, 'android')).toHaveLength(3);
+  });
+
+  it('names the real Balances, Insights, Settings and Display labels in every language for the Groups update', () => {
+    for (const locale of SUPPORTED_LOCALE_FILES) {
+      const strings = loadLocale(locale);
+      const news = strings.news.groups_times_receipts;
+      for (const name of [strings.albums.balances.tab, strings.albums.tab_insights]) {
+        expect([locale, news.groups.body]).toEqual([locale, expect.stringContaining(name)]);
+      }
+      // Times only show once this Display setting is on, so the page names it.
+      for (const name of [
+        strings.nav.tab_settings,
+        strings.settings.display,
+        strings.settings.show_transaction_time,
+      ]) {
+        expect([locale, news.transactionTime.body]).toEqual([
+          locale,
+          expect.stringContaining(name),
+        ]);
+      }
+      expect([locale, strings.news.cta.open_display_settings]).toEqual([
+        locale,
+        expect.stringContaining(strings.settings.display),
+      ]);
+      expect([locale, strings.news.showcase.group_payment]).toEqual([
+        locale,
+        expect.stringMatching(/\{\{from\}\}[\s\S]*\{\{to\}\}/),
+      ]);
+      expect([locale, news.title, news.groups.title, news.transactionTime.title]).toEqual([
+        locale,
+        expect.any(String),
+        expect.any(String),
+        expect.any(String),
+      ]);
+      expect([locale, strings.news.badge.new]).toEqual([locale, expect.any(String)]);
+      expect([locale, JSON.stringify(news)]).toEqual([locale, expect.not.stringMatching(/[–—]/)]);
+    }
+  });
+
+  it('announces Tax Relief, account notes, reimbursement export, hiding Net Assets, Friend groups and instalment fees on both platforms', () => {
+    const latest = getFeatureAnnouncementById('tax_relief_2026_12')!;
     expect(latest).toMatchObject({
       id: 'tax_relief_2026_12',
       i18nKey: 'tax_relief',

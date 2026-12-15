@@ -152,6 +152,21 @@ const zhHant = {
     },
   },
   news: {
+    groups_times_receipts: {
+      title: '群組大更新及更多',
+      groups: {
+        title: '群組迎來大更新',
+        body: '每筆帳單保留自己的貨幣，每個群組可設定你自己的匯率，並顯示你借出或欠下多少。在「欠款往來」中記錄任意兩人之間的付款，有包含你的帳單或付款時會收到通知，還能在新的「洞察」分頁查看誰花了什麼。',
+      },
+      transactionTime: {
+        title: '交易顯示時間',
+        body: '在「設定 › 顯示」中開啟「在交易中顯示時間」，就能看到每筆紀錄發生的時間。今天的新紀錄會帶上你儲存時的時間，也可以在日期面板中設定或更改。拖動某一列調整當天順序時，它的時間保持不變。',
+      },
+      receiptZoom: {
+        title: '放大查看收據',
+        body: '打開任一紀錄的收據，雙指縮放、拖動或點兩下，就能看清小字。',
+      },
+    },
     tax_relief: {
       title: '稅務減免與更多更新',
       overview: {
@@ -332,7 +347,7 @@ const zhHant = {
         body: '免費版現在支援 {{count}} 個簽帳或信用帳戶，原本是五個。目標和貸款仍有各自的限制。現有交易和其他操作仍可使用。',
       },
     },
-    badge: { ad: '廣告' },
+    badge: { ad: '廣告', new: '新' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: '記錄卡路里',
@@ -528,6 +543,7 @@ const zhHant = {
       open_reimbursements: '開啟報銷',
       open_accounts_tab: '開啟帳戶',
       open_friend_groups: '開啟好友群組',
+      open_display_settings: '開啟顯示設定',
       open_share_earn: '免費取得 Pro',
       open_quick_entry_settings: '開啟快速記帳設定',
       open_auto_log: '設定自動化',
@@ -586,6 +602,12 @@ const zhHant = {
       album_trip_meta: '3月4日 - 3月11日',
       album_celebration: '媽媽的生日',
       album_celebration_meta: '8 筆交易',
+      group_ramen: '拉麵晚餐',
+      group_hotel: '飯店',
+      group_payment: '{{from}} 付給 {{to}}',
+      time_coffee: '咖啡',
+      time_lunch: '午餐',
+      time_groceries: '買菜',
       month_starts_on_payday: '你的一個月從發薪日開始',
       excel_sheets: '交易、帳戶、分類',
       backup_working: '備份已恢復',

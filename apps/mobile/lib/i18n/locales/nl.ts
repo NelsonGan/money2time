@@ -180,6 +180,21 @@ const nl = {
       'Deze koers kan afwijken van de oorspronkelijke koersen. Rekeningen, transacties en budgetten behouden hun bedragen en valuta.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Groepen-update en meer',
+      groups: {
+        title: 'Groepen hebben een grote update',
+        body: 'Elke rekening houdt haar eigen valuta, met je eigen wisselkoersen per groep, en laat zien wat je uitleent of schuldig bent. Leg in Saldi een betaling tussen twee willekeurige mensen vast, krijg een melding als een rekening of betaling jou betreft, en zie op het nieuwe tabblad Inzichten wie wat heeft uitgegeven.',
+      },
+      transactionTime: {
+        title: 'Tijd bij transacties',
+        body: 'Zet Tijd tonen bij transacties aan in Instellingen › Weergave om te zien wanneer elke boeking was. Nieuwe boekingen van vandaag krijgen de tijd waarop je ze opslaat, en op het datumblad stel je die in of wijzig je die. Sleep je een rij om de dag te herschikken, dan houdt die zijn tijd.',
+      },
+      receiptZoom: {
+        title: 'Inzoomen op bonnen',
+        body: 'Open de bon van een boeking en knijp, sleep of tik twee keer om de kleine lettertjes te lezen.',
+      },
+    },
     tax_relief: {
       title: 'Belastingaftrek en meer',
       overview: {
@@ -360,7 +375,7 @@ const nl = {
         body: 'Het Gratis-abonnement bevat nu {{count}} betaal- of kredietrekeningen, in plaats van vijf. Doelen en leningen houden hun eigen limieten. Je bestaande transacties en andere acties blijven beschikbaar.',
       },
     },
-    badge: { ad: 'ADV' },
+    badge: { ad: 'ADV', new: 'Nieuw' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Houd calorieën bij',
@@ -556,6 +571,7 @@ const nl = {
       open_reimbursements: 'Vergoedingen openen',
       open_accounts_tab: 'Rekeningen openen',
       open_friend_groups: 'Vriendengroepen openen',
+      open_display_settings: 'Weergave openen',
       open_share_earn: 'Pro gratis krijgen',
       open_quick_entry_settings: 'Instellingen voor Snelle invoer openen',
       open_auto_log: 'Automatiseringen instellen',
@@ -614,6 +630,12 @@ const nl = {
       album_trip_meta: '4 mrt - 11 mrt',
       album_celebration: "Mama's verjaardag",
       album_celebration_meta: '8 transacties',
+      group_ramen: 'Ramen-diner',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} betaalde {{to}}',
+      time_coffee: 'Koffie',
+      time_lunch: 'Lunch',
+      time_groceries: 'Boodschappen',
       month_starts_on_payday: 'Je maand begint op je betaaldag',
       excel_sheets: 'Transacties, rekeningen, categorieën',
       backup_working: 'Back-ups werken weer',

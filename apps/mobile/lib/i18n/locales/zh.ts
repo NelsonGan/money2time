@@ -152,6 +152,21 @@ const zh = {
     },
   },
   news: {
+    groups_times_receipts: {
+      title: '群组大更新及更多',
+      groups: {
+        title: '群组迎来大更新',
+        body: '每笔账单保留自己的货币，每个群组可设置你自己的汇率，并显示你借出或欠下多少。在“欠款往来”中记录任意两人之间的付款，有包含你的账单或付款时会收到通知，还能在新的“洞察”标签中查看谁花了什么。',
+      },
+      transactionTime: {
+        title: '交易显示时间',
+        body: '在“设置 › 显示”中打开“在交易中显示时间”，就能看到每笔记录发生的时间。今天的新记录会带上你保存时的时间，也可以在日期面板中设置或更改。拖动某一行调整当天顺序时，它的时间保持不变。',
+      },
+      receiptZoom: {
+        title: '放大查看收据',
+        body: '打开任意记录的收据，双指缩放、拖动或轻点两下，就能看清小字。',
+      },
+    },
     tax_relief: {
       title: '税务减免与更多更新',
       overview: {
@@ -332,7 +347,7 @@ const zh = {
         body: '免费版现在支持 {{count}} 个借记或信用账户，原来是五个。目标和贷款仍有各自的限制。现有交易和其他操作仍可使用。',
       },
     },
-    badge: { ad: '广告' },
+    badge: { ad: '广告', new: '新' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: '记录卡路里',
@@ -528,6 +543,7 @@ const zh = {
       open_reimbursements: '打开报销',
       open_accounts_tab: '打开账户',
       open_friend_groups: '打开好友群组',
+      open_display_settings: '打开显示设置',
       open_share_earn: '免费获取 Pro',
       open_quick_entry_settings: '打开快速记账设置',
       open_auto_log: '设置自动化',
@@ -586,6 +602,12 @@ const zh = {
       album_trip_meta: '3月4日 - 3月11日',
       album_celebration: '妈妈的生日',
       album_celebration_meta: '8 笔交易',
+      group_ramen: '拉面晚餐',
+      group_hotel: '酒店',
+      group_payment: '{{from}} 付给 {{to}}',
+      time_coffee: '咖啡',
+      time_lunch: '午餐',
+      time_groceries: '买菜',
       month_starts_on_payday: '你的一个月从发薪日开始',
       excel_sheets: '交易、账户、分类',
       backup_working: '备份已恢复',

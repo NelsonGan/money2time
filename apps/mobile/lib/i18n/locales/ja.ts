@@ -179,6 +179,21 @@ const ja = {
       'このレートは当時のレートと異なることがあります。口座、取引、予算の元の金額と通貨は変わりません。',
   },
   news: {
+    groups_times_receipts: {
+      title: 'グループの大型アップデートほか',
+      groups: {
+        title: 'グループが大きく進化',
+        body: '請求はそれぞれの通貨のまま記録され、グループごとに自分の為替レートを設定でき、貸し・借りの金額も表示されます。「貸し借り」から任意の2人の間の支払いを記録でき、自分が含まれる請求や支払いが追加されると通知が届き、新しい「インサイト」タブで誰が何に使ったかがわかります。',
+      },
+      transactionTime: {
+        title: '取引に時刻',
+        body: '「設定 › 表示」で「取引に時刻を表示」をオンにすると、各取引の時刻がわかります。今日の新しい取引には保存した時刻が入り、日付シートで設定や変更ができます。行をドラッグしてその日の順番を変えても時刻は変わりません。',
+      },
+      receiptZoom: {
+        title: 'レシートを拡大',
+        body: '取引のレシートを開き、ピンチ、ドラッグ、ダブルタップで小さな文字まで読めます。',
+      },
+    },
     tax_relief: {
       title: '税金の控除とその他の新機能',
       overview: {
@@ -359,7 +374,7 @@ const ja = {
         body: '無料プランのデビットまたはクレジット口座の上限が5件から{{count}}件になりました。目標とローンには別の上限があります。既存の取引やその他の操作は引き続き利用できます。',
       },
     },
-    badge: { ad: '広告' },
+    badge: { ad: '広告', new: '新着' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'カロリーを記録',
@@ -555,6 +570,7 @@ const ja = {
       open_reimbursements: '立て替えを開く',
       open_accounts_tab: '口座を開く',
       open_friend_groups: '友だちグループを開く',
+      open_display_settings: '表示を開く',
       open_share_earn: 'Proを無料で手に入れる',
       open_quick_entry_settings: 'クイック入力の設定を開く',
       open_auto_log: '自動化を設定',
@@ -613,6 +629,12 @@ const ja = {
       album_trip_meta: '3月4日〜3月11日',
       album_celebration: '母の誕生日',
       album_celebration_meta: '8件の取引',
+      group_ramen: 'ラーメンの夕食',
+      group_hotel: 'ホテル',
+      group_payment: '{{from}}が{{to}}に支払い',
+      time_coffee: 'コーヒー',
+      time_lunch: 'ランチ',
+      time_groceries: '食料品',
       month_starts_on_payday: '月は給料日から始まります',
       excel_sheets: '取引、口座、カテゴリ',
       backup_working: 'バックアップが復旧',

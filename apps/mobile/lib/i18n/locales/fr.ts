@@ -180,6 +180,21 @@ const fr = {
       'Ce taux peut différer des taux d’origine. Les comptes, opérations et budgets gardent leurs montants et devises.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Groupes revus et plus',
+      groups: {
+        title: 'Les groupes font peau neuve',
+        body: 'Chaque addition garde sa propre devise, avec vos propres taux de change par groupe, et indique ce que vous prêtez ou devez. Enregistrez un paiement entre deux personnes dans Soldes, recevez une notification quand une addition ou un paiement vous concerne, et voyez qui a dépensé quoi dans le nouvel onglet Analyses.',
+      },
+      transactionTime: {
+        title: 'L’heure des transactions',
+        body: 'Activez Afficher l’heure sur les transactions dans Réglages › Affichage pour voir quand chaque opération a eu lieu. Les nouvelles opérations du jour prennent l’heure de leur enregistrement, et la fiche de date la règle ou la modifie. Glisser une ligne pour réordonner la journée garde son heure.',
+      },
+      receiptZoom: {
+        title: 'Zoomez sur les reçus',
+        body: 'Ouvrez le reçu d’une opération, puis pincez, faites glisser ou touchez deux fois pour lire les petits caractères.',
+      },
+    },
     tax_relief: {
       title: 'Allègements fiscaux et plus',
       overview: {
@@ -360,7 +375,7 @@ const fr = {
         body: "L'offre Gratuit comprend désormais {{count}} comptes de débit ou de crédit, contre cinq auparavant. Les objectifs et les prêts gardent leurs propres limites. Vos transactions existantes et les autres actions restent disponibles.",
       },
     },
-    badge: { ad: 'PUB' },
+    badge: { ad: 'PUB', new: 'Nouveau' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Suivez vos calories',
@@ -556,6 +571,7 @@ const fr = {
       open_reimbursements: 'Ouvrir Remboursements',
       open_accounts_tab: 'Ouvrir Comptes',
       open_friend_groups: "Ouvrir les groupes d'amis",
+      open_display_settings: 'Ouvrir Affichage',
       open_share_earn: 'Obtenir Pro gratuitement',
       open_quick_entry_settings: 'Ouvrir les réglages de la Saisie rapide',
       open_auto_log: 'Configurer les automatisations',
@@ -614,6 +630,12 @@ const fr = {
       album_trip_meta: '4 mars - 11 mars',
       album_celebration: 'Anniversaire de maman',
       album_celebration_meta: '8 transactions',
+      group_ramen: 'Dîner ramen',
+      group_hotel: 'Hôtel',
+      group_payment: '{{from}} a payé {{to}}',
+      time_coffee: 'Café',
+      time_lunch: 'Déjeuner',
+      time_groceries: 'Courses',
       month_starts_on_payday: 'Votre mois commence le jour de paie',
       excel_sheets: 'Transactions, comptes, catégories',
       backup_working: 'Sauvegardes de nouveau actives',

@@ -178,6 +178,21 @@ const ms = {
       'Kadar ini mungkin berbeza daripada kadar asal. Amaun dan mata wang asal akaun, transaksi dan bajet dikekalkan.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Kemas kini Kumpulan dan lagi',
+      groups: {
+        title: 'Kumpulan dapat kemas kini besar',
+        body: 'Setiap bil kekal dalam mata wangnya sendiri, dengan kadar tukaran anda sendiri bagi setiap kumpulan, dan menunjukkan berapa yang anda pinjamkan atau hutang. Rekod bayaran antara mana-mana dua orang di Hutang piutang, terima pemberitahuan apabila bil atau bayaran melibatkan anda, dan lihat siapa belanja apa di tab Wawasan yang baharu.',
+      },
+      transactionTime: {
+        title: 'Masa pada transaksi',
+        body: 'Hidupkan Tunjukkan masa pada transaksi di Tetapan › Paparan untuk melihat bila setiap entri berlaku. Entri baharu hari ini mendapat masa anda menyimpannya, dan helaian tarikh menetapkan atau menukarnya. Menyeret baris untuk menyusun semula hari itu mengekalkan masanya.',
+      },
+      receiptZoom: {
+        title: 'Zum resit',
+        body: 'Buka resit pada mana-mana entri, kemudian cubit, seret atau ketik dua kali untuk membaca tulisan kecil.',
+      },
+    },
     tax_relief: {
       title: 'Pelepasan Cukai dan lagi',
       overview: {
@@ -358,7 +373,7 @@ const ms = {
         body: 'Pelan Percuma kini merangkumi {{count}} akaun debit atau kredit, meningkat daripada lima. Matlamat dan pinjaman masih mempunyai had tersendiri. Transaksi sedia ada dan tindakan lain masih tersedia.',
       },
     },
-    badge: { ad: 'IKLAN' },
+    badge: { ad: 'IKLAN', new: 'Baharu' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Jejak kalori',
@@ -554,6 +569,7 @@ const ms = {
       open_reimbursements: 'Buka Bayaran balik',
       open_accounts_tab: 'Buka Akaun',
       open_friend_groups: 'Buka kumpulan rakan',
+      open_display_settings: 'Buka Paparan',
       open_share_earn: 'Dapatkan Pro percuma',
       open_quick_entry_settings: 'Buka tetapan Kemasukan Pantas',
       open_auto_log: 'Sediakan automasi',
@@ -612,6 +628,12 @@ const ms = {
       album_trip_meta: '4 Mac - 11 Mac',
       album_celebration: 'Hari Jadi Ibu',
       album_celebration_meta: '8 transaksi',
+      group_ramen: 'Makan malam ramen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} bayar {{to}}',
+      time_coffee: 'Kopi',
+      time_lunch: 'Makan tengah hari',
+      time_groceries: 'Barang dapur',
       month_starts_on_payday: 'Bulan anda bermula pada hari gaji',
       excel_sheets: 'Transaksi, akaun, kategori',
       backup_working: 'Sandaran berfungsi semula',

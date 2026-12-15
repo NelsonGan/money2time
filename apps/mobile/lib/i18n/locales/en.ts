@@ -156,6 +156,21 @@ const en = {
     },
   },
   news: {
+    groups_times_receipts: {
+      title: 'Groups update and more',
+      groups: {
+        title: 'Groups got a big update',
+        body: 'Each bill keeps its own currency, with your own exchange rates for each group, and says what you lend or owe. Record a payment between any two people in Balances, get a notification when a bill or payment includes you, and see who spent what on the new Insights tab.',
+      },
+      transactionTime: {
+        title: 'Times on transactions',
+        body: 'Turn on Show time on transactions in Settings › Display to see when each entry happened. New entries today get the time you save them, and the date sheet sets or changes it. Dragging a row to reorder the day keeps its time.',
+      },
+      receiptZoom: {
+        title: 'Zoom in on receipts',
+        body: 'Open the receipt on any entry, then pinch, drag or double-tap to read the small print.',
+      },
+    },
     tax_relief: {
       title: 'Tax Relief and more',
       overview: {
@@ -327,6 +342,7 @@ const en = {
     },
     badge: {
       ad: 'AD',
+      new: 'New',
     },
     pro_trial_accounts: {
       title: 'Free trials and more free accounts',
@@ -542,6 +558,7 @@ const en = {
       open_reimbursements: 'Open Reimbursements',
       open_accounts_tab: 'Open Accounts',
       open_friend_groups: 'Open friend groups',
+      open_display_settings: 'Open Display settings',
     },
     showcase: {
       account_note_joint: 'Joint household card',
@@ -592,6 +609,12 @@ const en = {
       album_trip_meta: 'Mar 4 - Mar 11',
       album_celebration: "Mom's Birthday",
       album_celebration_meta: '8 transactions',
+      group_ramen: 'Ramen dinner',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} paid {{to}}',
+      time_coffee: 'Coffee',
+      time_lunch: 'Lunch',
+      time_groceries: 'Groceries',
       month_starts_on_payday: 'Your month starts on payday',
       excel_sheets: 'Transactions, accounts, categories',
       backup_working: 'Backups working again',

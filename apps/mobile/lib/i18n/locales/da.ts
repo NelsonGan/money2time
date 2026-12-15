@@ -179,6 +179,21 @@ const da = {
       'Denne kurs kan afvige fra de oprindelige kurser. Konti, poster og budgetter beholder deres beløb og valuta.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Grupper og mere',
+      groups: {
+        title: 'Grupper har fået en stor opdatering',
+        body: 'Hver regning beholder sin egen valuta, med dine egne vekselkurser for hver gruppe, og viser, hvad du låner ud eller skylder. Registrer en betaling mellem to vilkårlige personer under Mellemværender, få en notifikation, når en regning eller betaling omfatter dig, og se, hvem der brugte hvad, på den nye fane Indsigt.',
+      },
+      transactionTime: {
+        title: 'Tidspunkt på transaktioner',
+        body: 'Slå Vis tidspunkt på transaktioner til under Indstillinger › Visning for at se, hvornår hver post skete. Nye poster i dag får tidspunktet, hvor du gemmer dem, og datoarket sætter eller ændrer det. Når du trækker en række for at ændre dagens rækkefølge, beholder den sit tidspunkt.',
+      },
+      receiptZoom: {
+        title: 'Zoom ind på kvitteringer',
+        body: 'Åbn kvitteringen på en post, og knib, træk eller dobbelttryk for at læse det med småt.',
+      },
+    },
     tax_relief: {
       title: 'Skattefradrag og mere',
       overview: {
@@ -359,7 +374,7 @@ const da = {
         body: 'Gratisplanen omfatter nu {{count}} debet- eller kreditkonti, op fra fem. Mål og lån har stadig deres egne grænser. Dine eksisterende transaktioner og andre handlinger er stadig tilgængelige.',
       },
     },
-    badge: { ad: 'ANNONCE' },
+    badge: { ad: 'ANNONCE', new: 'Ny' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Tæl kalorier',
@@ -555,6 +570,7 @@ const da = {
       open_reimbursements: 'Åbn Refusioner',
       open_accounts_tab: 'Åbn Konti',
       open_friend_groups: 'Åbn vennegrupper',
+      open_display_settings: 'Åbn Visning',
       open_share_earn: 'Få Pro gratis',
       open_quick_entry_settings: 'Åbn indstillinger for Hurtig indtastning',
       open_auto_log: 'Opsæt automatiseringer',
@@ -613,6 +629,12 @@ const da = {
       album_trip_meta: '4. mar - 11. mar',
       album_celebration: 'Mors fødselsdag',
       album_celebration_meta: '8 transaktioner',
+      group_ramen: 'Ramen-middag',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} betalte {{to}}',
+      time_coffee: 'Kaffe',
+      time_lunch: 'Frokost',
+      time_groceries: 'Dagligvarer',
       month_starts_on_payday: 'Din måned starter på lønningsdagen',
       excel_sheets: 'Transaktioner, konti, kategorier',
       backup_working: 'Backup virker igen',

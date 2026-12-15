@@ -82,7 +82,10 @@ export interface FeatureAnnouncementPage {
     | 'taxRelief'
     | 'accountNotes'
     | 'reimbursementExport'
-    | 'hideNetAssets';
+    | 'hideNetAssets'
+    | 'groupsUpdate'
+    | 'transactionTime'
+    | 'receiptZoom';
   /**
    * Optional call-to-action for this page. On the last page it replaces the
    * primary button; on earlier pages it sits above the Back/Next row so the
@@ -122,7 +125,8 @@ export interface FeatureAnnouncementPage {
     | 'openTaxRelief'
     | 'openReimbursements'
     | 'openAccountsTab'
-    | 'openFriendGroups';
+    | 'openFriendGroups'
+    | 'openDisplaySettings';
   /** Mark sponsored or promotional content clearly in the announcement panel. */
   badge?: 'ad';
   /**
@@ -309,6 +313,8 @@ export function announcementCtaLabel(cta: NonNullable<FeatureAnnouncementPage['c
       return I18n.t('news.cta.open_accounts_tab');
     case 'openFriendGroups':
       return I18n.t('news.cta.open_friend_groups');
+    case 'openDisplaySettings':
+      return I18n.t('news.cta.open_display_settings');
     case 'openShareEarn':
     default:
       return I18n.t('news.cta.open_share_earn');

@@ -181,6 +181,21 @@ const de = {
       'Dieser Kurs kann von den ursprünglichen Kursen abweichen. Konten, Buchungen und Budgets behalten ihre Beträge und Währungen.',
   },
   news: {
+    groups_times_receipts: {
+      title: 'Gruppen-Update und mehr',
+      groups: {
+        title: 'Gruppen: ein großes Update',
+        body: 'Jede Rechnung behält ihre eigene Währung, mit deinen eigenen Wechselkursen pro Gruppe, und zeigt, was du verleihst oder schuldest. Erfasse unter Salden eine Zahlung zwischen zwei beliebigen Personen, erhalte eine Mitteilung, wenn eine Rechnung oder Zahlung dich betrifft, und sieh auf dem neuen Tab Einblicke, wer was ausgegeben hat.',
+      },
+      transactionTime: {
+        title: 'Uhrzeiten bei Buchungen',
+        body: 'Schalte Uhrzeit bei Buchungen anzeigen unter Einstellungen › Anzeige ein, um zu sehen, wann jeder Eintrag war. Neue Einträge von heute bekommen die Uhrzeit, zu der du sie speicherst, und im Datumsblatt stellst du sie ein oder änderst sie. Ziehst du eine Zeile, um den Tag neu zu ordnen, behält sie ihre Uhrzeit.',
+      },
+      receiptZoom: {
+        title: 'Belege vergrößern',
+        body: 'Öffne den Beleg eines Eintrags und vergrößere ihn mit zwei Fingern, durch Ziehen oder Doppeltippen, um das Kleingedruckte zu lesen.',
+      },
+    },
     tax_relief: {
       title: 'Steuererleichterungen und mehr',
       overview: {
@@ -361,7 +376,7 @@ const de = {
         body: 'Der Gratis-Tarif umfasst jetzt {{count}} Debit- oder Kreditkonten statt bisher fünf. Ziele und Darlehen haben weiterhin eigene Grenzen. Deine bestehenden Transaktionen und andere Aktionen bleiben verfügbar.',
       },
     },
-    badge: { ad: 'WERBUNG' },
+    badge: { ad: 'WERBUNG', new: 'Neu' },
     ricecal: {
       title: 'RiceCal',
       card_subtitle: 'Kalorien zählen',
@@ -557,6 +572,7 @@ const de = {
       open_reimbursements: 'Erstattungen öffnen',
       open_accounts_tab: 'Konten öffnen',
       open_friend_groups: 'Freundesgruppen öffnen',
+      open_display_settings: 'Anzeige öffnen',
       open_share_earn: 'Pro gratis sichern',
       open_quick_entry_settings: 'Schnelleingabe-Einstellungen öffnen',
       open_auto_log: 'Automatisierungen einrichten',
@@ -615,6 +631,12 @@ const de = {
       album_trip_meta: '4. Mär - 11. Mär',
       album_celebration: 'Mamas Geburtstag',
       album_celebration_meta: '8 Transaktionen',
+      group_ramen: 'Ramen-Abendessen',
+      group_hotel: 'Hotel',
+      group_payment: '{{from}} hat {{to}} bezahlt',
+      time_coffee: 'Kaffee',
+      time_lunch: 'Mittagessen',
+      time_groceries: 'Lebensmittel',
       month_starts_on_payday: 'Dein Monat beginnt am Zahltag',
       excel_sheets: 'Transaktionen, Konten, Kategorien',
       backup_working: 'Backups laufen wieder',
