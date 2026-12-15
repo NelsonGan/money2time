@@ -3614,7 +3614,7 @@ const id = {
     new_profile: 'Profil baru',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Profil pajak',
-    edit_answers: 'Ubah jawaban',
+    edit_profile: 'Edit profil',
     delete_profile: 'Hapus profil',
     delete_title: 'Hapus profil ini?',
     delete_message: 'Klaimnya ikut terhapus. Transaksi Anda tetap ada.',
@@ -3641,6 +3641,8 @@ const id = {
     snap_now: 'Foto sekarang',
     receipt: 'Kwitansi',
     section: {
+      income: 'Penghasilanmu',
+      more: 'Keringanan lainnya',
       automatic: 'Otomatis',
       spending: 'Pengeluaran Anda',
       statements: 'Laporan & iuran',
@@ -3649,6 +3651,8 @@ const id = {
       sg_adjustments: 'Donasi & rebat',
     },
     section_note: {
+      income: 'Sesuai cara kamu berpenghasilan, dari profilmu. Ketuk baris untuk menambahkan.',
+      more: 'Keringanan yang lebih jarang. Tambahkan yang berlaku untukmu.',
       spending: 'Simpan kwitansi. Ketuk keringanan untuk melihat apa yang termasuk dan tidak.',
       statements: 'Pakai laporan tahunan atau slip gaji Anda. Tanpa kwitansi.',
       business: 'Simpan faktur dan kwitansi; pengeluaran pribadi dan modal tidak dihitung.',
@@ -3663,7 +3667,6 @@ const id = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Daftar periksa pelaporan · Form {{form}}',
-    income_row: 'Penghasilan & pajak dibayar',
     due: 'Batas {{date}}',
     line: {
       of_cap: '{{used}} dari {{cap}}',
@@ -3711,6 +3714,7 @@ const id = {
       free_left: 'Sisa {{count}} dari {{limit}} klaim gratis',
     },
     income: {
+      tax_paid: 'Pajak yang sudah dibayar',
       title: 'Penghasilan & pajak dibayar',
       prefilled: 'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan Form EA Anda.',
       sg_prefilled:
@@ -3828,7 +3832,7 @@ const id = {
       continue: 'Lanjut',
       back: 'Kembali',
       create: 'Buat profil',
-      save: 'Simpan jawaban',
+      save: 'Simpan perubahan',
       country_title: 'Di mana Anda melapor pajak?',
       country_subtitle: 'Tiap profil adalah satu laporan pajak untuk satu tahun.',
       search_countries: 'Cari negara',
@@ -4605,7 +4609,6 @@ const id = {
           'Anak bukan Warga Negara Singapura\nPengembalian tunai (saldo tersisa dibawa ke tahun berikutnya)',
       },
     },
-    more_reliefs: 'Keringanan lainnya ({{count}})',
     snap_title: 'Kwitansi untuk {{name}}',
     snap_receipt: 'Foto kwitansi',
     filed_badge: 'Dilaporkan',

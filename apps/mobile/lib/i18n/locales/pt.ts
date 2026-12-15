@@ -3620,7 +3620,7 @@ const pt = {
     new_profile: 'Novo perfil',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Perfis fiscais',
-    edit_answers: 'Editar respostas',
+    edit_profile: 'Editar perfil',
     delete_profile: 'Excluir perfil',
     delete_title: 'Excluir este perfil?',
     delete_message: 'As deduções dele também são removidas. Suas transações permanecem.',
@@ -3647,6 +3647,8 @@ const pt = {
     snap_now: 'Fotografar agora',
     receipt: 'Recibo',
     section: {
+      income: 'Sua renda',
+      more: 'Mais deduções',
       automatic: 'Automáticas',
       spending: 'Seus gastos',
       statements: 'Extratos e contribuições',
@@ -3655,6 +3657,9 @@ const pt = {
       sg_adjustments: 'Doações e abatimentos',
     },
     section_note: {
+      income:
+        'Conforme a forma como você ganha dinheiro, do seu perfil. Toque numa linha para adicionar.',
+      more: 'Deduções menos comuns. Adicione as que se aplicam a você.',
       spending: 'Guarde os recibos. Toque em uma dedução para ver o que entra e o que não entra.',
       statements: 'Use seus informes anuais ou holerites. Não precisa de recibo.',
       business: 'Guarde faturas e recibos; gastos pessoais e de capital não entram.',
@@ -3670,7 +3675,6 @@ const pt = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Lista da declaração · Formulário {{form}}',
-    income_row: 'Renda e imposto pago',
     due: 'Vence em {{date}}',
     line: {
       of_cap: '{{used}} de {{cap}}',
@@ -3718,6 +3722,7 @@ const pt = {
       free_left: '{{count}} de {{limit}} deduções grátis restantes',
     },
     income: {
+      tax_paid: 'Imposto já pago',
       title: 'Renda e imposto pago',
       prefilled:
         'Preenchido com {{count}} lançamentos de salário de {{year}}. Confira com o seu formulário EA.',
@@ -3835,7 +3840,7 @@ const pt = {
       continue: 'Continuar',
       back: 'Voltar',
       create: 'Criar perfil',
-      save: 'Salvar respostas',
+      save: 'Salvar alterações',
       country_title: 'Onde você declara impostos?',
       country_subtitle: 'Cada perfil é uma declaração de um ano.',
       search_countries: 'Buscar países',
@@ -4609,7 +4614,6 @@ const pt = {
           'Filhos não cidadãos de Singapura\nReembolsos em dinheiro (o saldo não utilizado é levado para anos futuros)',
       },
     },
-    more_reliefs: 'Mais deduções ({{count}})',
     snap_title: 'Recibo de {{name}}',
     snap_receipt: 'Fotografar recibo',
     filed_badge: 'Declarado',

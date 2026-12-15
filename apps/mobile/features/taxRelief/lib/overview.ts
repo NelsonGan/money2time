@@ -1,8 +1,9 @@
 import { roundMoney } from './claimMath';
-import type { TaxLineResult } from './estimate';
+import type { TaxIncomeType } from './country';
+import type { TaxIncomeFigures, TaxLineResult } from './estimate';
 import { isReliefLine, type TaxCapGroup, type TaxLineSection } from './rules';
 
-/** The overview's sections, in order. Business and rental live on Income & tax paid. */
+/** The overview's relief sections, in order. Income, business and rental rows come first, from `incomeRows`. */
 export const OVERVIEW_SECTIONS: readonly TaxLineSection[] = [
   'spending',
   'statements',
@@ -115,4 +116,55 @@ export function overviewEntries(
     main: ordered.filter((entry) => !isMore(entry)),
     more: ordered.filter(isMore),
   };
+}
+
+/** A figure typed on Income & tax paid, shown as an income row. */
+export type TaxIncomeFigureKey = 'salary' | 'investment' | 'other' | 'paid';
+
+/** One row of the overview's income section. */
+export type TaxIncomeRow =
+  | { kind: 'figure'; key: TaxIncomeFigureKey; icon: string; amount: number }
+  | { kind: 'line'; key: string; icon: string; result: TaxLineResult };
+
+const FIGURE_ICONS: Record<TaxIncomeFigureKey, string> = {
+  salary: 'salary',
+  investment: 'stocks',
+  other: 'stocks',
+  paid: 'taxes',
+};
+
+/**
+ * The overview's income rows, following "How do you earn income?" in its
+ * order: salary, then business and rental income and expenses (their lines),
+ * then investments, then the tax already paid. A figure already typed in
+ * stays even when its income type is no longer picked, so nothing entered
+ * goes out of sight. Pure.
+ */
+export function incomeRows(
+  incomeTypes: readonly TaxIncomeType[],
+  results: readonly TaxLineResult[],
+  income: Pick<TaxIncomeFigures, 'salary' | 'other'>,
+  paid: number,
+): TaxIncomeRow[] {
+  const figure = (key: TaxIncomeFigureKey, amount: number): TaxIncomeRow => ({
+    kind: 'figure',
+    key,
+    icon: FIGURE_ICONS[key],
+    amount,
+  });
+  const lines = (type: 'business' | 'rental'): TaxIncomeRow[] =>
+    results
+      .filter(
+        (result) => result.line.section === 'business' && result.line.kind.startsWith(`${type}_`),
+      )
+      .map((result) => ({ kind: 'line', key: result.line.key, icon: result.line.icon, result }));
+
+  const rows: TaxIncomeRow[] = [];
+  if (incomeTypes.includes('salary') || income.salary > 0)
+    rows.push(figure('salary', income.salary));
+  rows.push(...lines('business'), ...lines('rental'));
+  if (incomeTypes.includes('investment')) rows.push(figure('investment', income.other));
+  else if (income.other > 0) rows.push(figure('other', income.other));
+  rows.push(figure('paid', paid));
+  return rows;
 }

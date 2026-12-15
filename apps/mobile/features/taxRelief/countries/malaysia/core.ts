@@ -23,6 +23,7 @@ export const malaysiaCore: TaxCountryRules = {
     return table ? malaysiaRules(table, parseMalaysiaAnswers(answers)) : null;
   },
   filing: (year, answers) => malaysiaFiling(year, parseMalaysiaAnswers(answers)),
+  incomeTypes: (answers) => parseMalaysiaAnswers(answers).incomeTypes,
   yearLabel: (year) => `YA${year}`,
   copy: {
     withheld: 'tax_relief.income.pcb',

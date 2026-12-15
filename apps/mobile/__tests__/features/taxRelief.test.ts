@@ -3,6 +3,7 @@ import {
   type MalaysiaAnswers,
   parseMalaysiaAnswers,
 } from '~/features/taxRelief/countries/malaysia/answers';
+import { malaysiaCore } from '~/features/taxRelief/countries/malaysia/core';
 import { malaysiaFiling } from '~/features/taxRelief/countries/malaysia/filing';
 import { childReliefAmount, malaysiaRules } from '~/features/taxRelief/countries/malaysia/rules';
 import { YA2026 } from '~/features/taxRelief/countries/malaysia/years/ya2026';
@@ -34,7 +35,7 @@ import {
 } from '~/features/taxRelief/lib/estimate';
 import { parseTaxAmount } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
-import { overviewEntries } from '~/features/taxRelief/lib/overview';
+import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
 import { taxOnIncome } from '~/features/taxRelief/lib/rules';
 import type { TaxProfile } from '~/features/taxRelief/types';
@@ -502,6 +503,46 @@ describe('overview rows', () => {
     );
     expect(main.find((entry) => entry.key === 'tourism')?.used).toBe(85);
     expect(more.some((entry) => entry.key === 'tourism')).toBe(false);
+  });
+});
+
+describe('overview income rows', () => {
+  const rowKeys = (a: MalaysiaAnswers, figures = income({})) =>
+    incomeRows(
+      malaysiaCore.incomeTypes({ ...a }),
+      allocateLines(malaysiaRules(YA2026, a), new Map()),
+      figures,
+      0,
+    ).map((row) => row.key);
+
+  it('follows the income types picked, in the question’s order', () => {
+    expect(rowKeys(answers({ incomeTypes: ['salary'] }))).toEqual(['salary', 'paid']);
+    expect(
+      rowKeys(answers({ incomeTypes: ['investment', 'rental', 'business', 'salary'] })),
+    ).toEqual([
+      'salary',
+      'business_income',
+      'business_expense',
+      'rental_income',
+      'rental_expense',
+      'investment',
+      'paid',
+    ]);
+  });
+
+  it('keeps a typed figure in sight after its income type is unpicked', () => {
+    expect(
+      rowKeys(answers({ incomeTypes: ['business'] }), income({ salary: 50_000, other: 800 })),
+    ).toEqual(['salary', 'business_income', 'business_expense', 'other', 'paid']);
+  });
+
+  it('reads Singapore’s income types too', () => {
+    expect(
+      singaporeCore.incomeTypes({
+        ...DEFAULT_SINGAPORE_ANSWERS,
+        incomeTypes: ['business', 'salary'],
+      }),
+    ).toEqual(['salary', 'business']);
   });
 });
 

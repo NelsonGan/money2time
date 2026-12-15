@@ -3454,7 +3454,7 @@ const zhHant = {
     new_profile: '新檔案',
     profile_label: '{{name}} · {{year}}',
     profiles_title: '稅務檔案',
-    edit_answers: '修改答案',
+    edit_profile: '編輯檔案',
     delete_profile: '刪除檔案',
     delete_title: '刪除這個檔案？',
     delete_message: '檔案裡的申報也會一並刪除。你的交易會保留。',
@@ -3481,6 +3481,8 @@ const zhHant = {
     snap_now: '立即拍攝',
     receipt: '收據',
     section: {
+      income: '你的收入',
+      more: '更多減免',
       automatic: '自動',
       spending: '你的支出',
       statements: '結單與供款',
@@ -3489,6 +3491,8 @@ const zhHant = {
       sg_adjustments: '捐款與回扣',
     },
     section_note: {
+      income: '根據檔案中的收入方式顯示。輕點一行即可新增。',
+      more: '較少用到的減免。新增適用於你的項目。',
       spending: '保留收據。點選任一減免項，查看哪些可申報、哪些不可。',
       statements: '使用年度結單或薪資單。無需收據。',
       business: '保留發票和收據；私人及資本性開支不計入。',
@@ -3503,7 +3507,6 @@ const zhHant = {
     item_count_one: '1 項',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: '報稅清單 · {{form}}表格',
-    income_row: '收入與已繳稅款',
     due: '截止 {{date}}',
     line: {
       of_cap: '{{used}} / {{cap}}',
@@ -3551,6 +3554,7 @@ const zhHant = {
       free_left: '還剩 {{count}} / {{limit}} 次免費申報',
     },
     income: {
+      tax_paid: '已繳稅款',
       title: '收入與已繳稅款',
       prefilled: '已根據 {{year}} 年的 {{count}} 筆薪資記錄預填。請對照你的 EA表格檢查。',
       sg_prefilled:
@@ -3656,7 +3660,7 @@ const zhHant = {
       continue: '繼續',
       back: '返回',
       create: '創建檔案',
-      save: '保存答案',
+      save: '儲存變更',
       country_title: '你在哪裡報稅？',
       country_subtitle: '每個檔案對應一年的一份報稅表。',
       search_countries: '搜索國家',
@@ -4320,7 +4324,6 @@ const zhHant = {
         not_allowed: '非新加坡公民子女\n現金退款（未用完的餘額將結轉至未來年份）',
       },
     },
-    more_reliefs: '更多減免（{{count}}）',
     snap_title: '{{name}} 的收據',
     snap_receipt: '拍攝收據',
     filed_badge: '已報稅',

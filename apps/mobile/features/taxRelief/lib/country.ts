@@ -32,6 +32,8 @@ export interface TaxCountryRules {
   rules: (year: number, answers: Record<string, unknown>) => TaxYearRules | null;
   /** Forms, deadlines and the filing checklist. */
   filing: (year: number, answers: Record<string, unknown>) => TaxFilingInfo;
+  /** How the person earns ("How do you earn income?"), in the question's order. */
+  incomeTypes: (answers: Record<string, unknown>) => readonly TaxIncomeType[];
   /** Why a profile cannot be set up from these answers (e.g. non-resident), or null. */
   blocker: (answers: Record<string, unknown>) => string | null;
   /** How the year is named ("YA2026"). */
@@ -39,6 +41,9 @@ export interface TaxCountryRules {
   /** i18n keys for the generic screens' words this country names its own way. */
   copy: TaxCountryCopy;
 }
+
+/** The ways of earning a profile's setup asks about, each with its own rows on the overview. */
+export type TaxIncomeType = 'salary' | 'business' | 'rental' | 'investment';
 
 export interface TaxCountryCopy {
   /** Tax withheld from pay (PCB / MTD). */

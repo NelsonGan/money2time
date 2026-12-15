@@ -3649,7 +3649,7 @@ const fil = {
     new_profile: 'Bagong profile',
     profile_label: '{{name}} · {{year}}',
     profiles_title: 'Mga tax profile',
-    edit_answers: 'I-edit ang mga sagot',
+    edit_profile: 'I-edit ang profile',
     delete_profile: 'I-delete ang profile',
     delete_title: 'I-delete ang profile na ito?',
     delete_message: 'Matatanggal din ang mga claim nito. Mananatili ang mga transaksyon mo.',
@@ -3676,6 +3676,8 @@ const fil = {
     snap_now: 'Kunan na',
     receipt: 'Resibo',
     section: {
+      income: 'Ang kita mo',
+      more: 'Iba pang relief',
       automatic: 'Awtomatiko',
       spending: 'Mga gastos mo',
       statements: 'Mga statement at kontribusyon',
@@ -3684,6 +3686,9 @@ const fil = {
       sg_adjustments: 'Mga donasyon at rebate',
     },
     section_note: {
+      income:
+        'Batay sa paraan ng pagkita mo, mula sa profile mo. I-tap ang isang row para magdagdag.',
+      more: 'Mga relief na hindi gaanong karaniwan. Idagdag ang mga para sa iyo.',
       spending:
         'Itabi ang mga resibo. I-tap ang isang relief para makita kung ano ang pasok at hindi pasok.',
       statements: 'Gamitin ang annual statement o payslip mo. Hindi na kailangan ng resibo.',
@@ -3699,7 +3704,6 @@ const fil = {
     item_count_one: '1 item',
     used_of_cap: '{{used}} / {{cap}}',
     checklist_row: 'Checklist sa pag-file · Form {{form}}',
-    income_row: 'Kita at buwis na nabayaran',
     due: 'Due sa {{date}}',
     line: {
       of_cap: '{{used}} sa {{cap}}',
@@ -3751,6 +3755,7 @@ const fil = {
       free_left: '{{count}} sa {{limit}} libreng claim ang natitira',
     },
     income: {
+      tax_paid: 'Buwis na nabayaran na',
       title: 'Kita at buwis na nabayaran',
       prefilled:
         'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa EA form mo.',
@@ -3874,7 +3879,7 @@ const fil = {
       continue: 'Magpatuloy',
       back: 'Bumalik',
       create: 'Gumawa ng profile',
-      save: 'I-save ang mga sagot',
+      save: 'I-save ang mga pagbabago',
       country_title: 'Saan ka nagfa-file ng buwis?',
       country_subtitle: 'Ang bawat profile ay isang tax return para sa isang taon.',
       search_countries: 'Maghanap ng bansa',
@@ -4651,7 +4656,6 @@ const fil = {
           'Anak na hindi Singapore Citizen\nCash refund (ililipat sa mga susunod na taon ang hindi nagamit na balanse)',
       },
     },
-    more_reliefs: 'Iba pang relief ({{count}})',
     snap_title: 'Resibo para kay {{name}}',
     snap_receipt: 'Kunan ang resibo',
     filed_badge: 'Na-file',
