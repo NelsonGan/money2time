@@ -3703,6 +3703,7 @@ const sv = {
     },
     income: {
       tax_paid: 'Redan betald skatt',
+      salary_found: '{{amount}} i dina löneposter',
       title: 'Inkomst och betald skatt',
       prefilled:
         'Förifyllt från {{count}} löneposter i {{year}}. Kontrollera dem mot ditt EA-formulär.',
@@ -3823,6 +3824,10 @@ const sv = {
       back: 'Tillbaka',
       create: 'Skapa profil',
       save: 'Spara ändringar',
+      save_anyway: 'Spara ändå',
+      hidden_claims_title: 'Vissa avdrag räknas inte',
+      hidden_claims_message:
+        'Med dina nya svar gäller detta inte längre: {{lines}}. Avdragen sparas och räknas igen om du ändrar tillbaka svaren.',
       country_title: 'Var deklarerar du?',
       country_subtitle: 'Varje profil är en deklaration för ett år.',
       search_countries: 'Sök länder',

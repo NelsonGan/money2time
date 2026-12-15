@@ -119,7 +119,7 @@ export function overviewEntries(
 }
 
 /** A figure typed on Income & tax paid, shown as an income row. */
-export type TaxIncomeFigureKey = 'salary' | 'investment' | 'other' | 'paid';
+export type TaxIncomeFigureKey = 'salary' | 'spouse' | 'other' | 'paid';
 
 /** One row of the overview's income section. */
 export type TaxIncomeRow =
@@ -128,23 +128,24 @@ export type TaxIncomeRow =
 
 const FIGURE_ICONS: Record<TaxIncomeFigureKey, string> = {
   salary: 'salary',
-  investment: 'stocks',
+  spouse: 'couple',
   other: 'stocks',
   paid: 'taxes',
 };
 
 /**
  * The overview's income rows, following "How do you earn income?" in its
- * order: salary, then business and rental income and expenses (their lines),
- * then investments, then the tax already paid. A figure already typed in
- * stays even when its income type is no longer picked, so nothing entered
- * goes out of sight. Pure.
+ * order: salary (and a joint return's spouse income), then business and
+ * rental income and expenses (their lines), then other taxable income, where
+ * dividends and interest go, then the tax already paid. A figure already
+ * typed stays even when its income type is no longer picked. Pure.
  */
 export function incomeRows(
   incomeTypes: readonly TaxIncomeType[],
   results: readonly TaxLineResult[],
-  income: Pick<TaxIncomeFigures, 'salary' | 'other'>,
+  income: Pick<TaxIncomeFigures, 'salary' | 'other' | 'spouse'>,
   paid: number,
+  joint: boolean,
 ): TaxIncomeRow[] {
   const figure = (key: TaxIncomeFigureKey, amount: number): TaxIncomeRow => ({
     kind: 'figure',
@@ -160,11 +161,15 @@ export function incomeRows(
       .map((result) => ({ kind: 'line', key: result.line.key, icon: result.line.icon, result }));
 
   const rows: TaxIncomeRow[] = [];
-  if (incomeTypes.includes('salary') || income.salary > 0)
+  if (incomeTypes.includes('salary') || income.salary > 0) {
     rows.push(figure('salary', income.salary));
+  }
+  // The estimate counts a spouse's income only on a joint return.
+  if (joint) rows.push(figure('spouse', income.spouse));
   rows.push(...lines('business'), ...lines('rental'));
-  if (incomeTypes.includes('investment')) rows.push(figure('investment', income.other));
-  else if (income.other > 0) rows.push(figure('other', income.other));
+  if (incomeTypes.includes('investment') || income.other > 0) {
+    rows.push(figure('other', income.other));
+  }
   rows.push(figure('paid', paid));
   return rows;
 }

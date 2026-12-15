@@ -3750,6 +3750,7 @@ const fr = {
     },
     income: {
       tax_paid: 'Impôt déjà payé',
+      salary_found: '{{amount}} dans vos entrées de salaire',
       title: 'Revenus et impôt payé',
       prefilled:
         'Prérempli à partir de {{count}} salaires en {{year}}. Vérifiez-les avec votre EA form.',
@@ -3873,6 +3874,10 @@ const fr = {
       back: 'Retour',
       create: 'Créer le profil',
       save: 'Enregistrer les modifications',
+      save_anyway: 'Enregistrer quand même',
+      hidden_claims_title: 'Certaines déductions ne compteront plus',
+      hidden_claims_message:
+        'Avec vos nouvelles réponses, ceci ne s’applique plus : {{lines}}. Les déductions sont conservées et comptent à nouveau si vous rétablissez vos réponses.',
       country_title: 'Où déclarez-vous vos impôts ?',
       country_subtitle: 'Chaque profil est une déclaration pour une année.',
       search_countries: 'Rechercher un pays',

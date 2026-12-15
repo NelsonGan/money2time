@@ -37,7 +37,7 @@ import { parseTaxAmount } from '~/features/taxRelief/lib/format';
 import { filedTaxProfiles, taxHistoryFigure } from '~/features/taxRelief/lib/history';
 import { incomeRows, overviewEntries } from '~/features/taxRelief/lib/overview';
 import { taxReminders } from '~/features/taxRelief/lib/reminders';
-import { taxOnIncome } from '~/features/taxRelief/lib/rules';
+import { linesDropped, taxOnIncome } from '~/features/taxRelief/lib/rules';
 import type { TaxProfile } from '~/features/taxRelief/types';
 import en from '~/lib/i18n/locales/en';
 
@@ -507,13 +507,16 @@ describe('overview rows', () => {
 });
 
 describe('overview income rows', () => {
-  const rowKeys = (a: MalaysiaAnswers, figures = income({})) =>
-    incomeRows(
+  const rowKeys = (a: MalaysiaAnswers, figures = income({})) => {
+    const rules = malaysiaRules(YA2026, a);
+    return incomeRows(
       malaysiaCore.incomeTypes({ ...a }),
-      allocateLines(malaysiaRules(YA2026, a), new Map()),
+      allocateLines(rules, new Map()),
       figures,
       0,
+      rules.joint,
     ).map((row) => row.key);
+  };
 
   it('follows the income types picked, in the question’s order', () => {
     expect(rowKeys(answers({ incomeTypes: ['salary'] }))).toEqual(['salary', 'paid']);
@@ -525,7 +528,7 @@ describe('overview income rows', () => {
       'business_expense',
       'rental_income',
       'rental_expense',
-      'investment',
+      'other',
       'paid',
     ]);
   });
@@ -534,6 +537,26 @@ describe('overview income rows', () => {
     expect(
       rowKeys(answers({ incomeTypes: ['business'] }), income({ salary: 50_000, other: 800 })),
     ).toEqual(['salary', 'business_income', 'business_expense', 'other', 'paid']);
+  });
+
+  it('shows spouse income only on a joint return, where it counts', () => {
+    const married = { marital: 'married', spouseIncome: 'has_income' } as const;
+    expect(
+      rowKeys(answers({ ...married, assessment: 'joint' }), income({ spouse: 40_000 })),
+    ).toEqual(['salary', 'spouse', 'paid']);
+    expect(
+      rowKeys(answers({ ...married, assessment: 'separate' }), income({ spouse: 40_000 })),
+    ).toEqual(['salary', 'paid']);
+  });
+
+  it('names the claimed lines that new answers would drop', () => {
+    const before = malaysiaRules(YA2026, answers({ incomeTypes: ['salary', 'business'] }));
+    const after = malaysiaRules(YA2026, answers({ incomeTypes: ['salary'] }));
+    const claimed = new Set(['business_expense', 'lifestyle']);
+    expect(linesDropped(before, after, (key) => claimed.has(key)).map((line) => line.key)).toEqual([
+      'business_expense',
+    ]);
+    expect(linesDropped(before, before, (key) => claimed.has(key))).toEqual([]);
   });
 
   it('reads Singapore’s income types too', () => {

@@ -3759,6 +3759,7 @@ const de = {
     },
     income: {
       tax_paid: 'Bereits gezahlte Steuer',
+      salary_found: '{{amount}} in deinen Gehaltseinträgen',
       title: 'Einkommen & gezahlte Steuer',
       prefilled:
         'Aus {{count}} Gehaltseinträgen in {{year}} vorausgefüllt. Prüfe sie mit deinem EA form.',
@@ -3881,6 +3882,10 @@ const de = {
       back: 'Zurück',
       create: 'Profil anlegen',
       save: 'Änderungen speichern',
+      save_anyway: 'Trotzdem speichern',
+      hidden_claims_title: 'Manche Angaben zählen nicht mehr',
+      hidden_claims_message:
+        'Mit deinen neuen Antworten gilt Folgendes nicht mehr: {{lines}}. Die Angaben bleiben gespeichert und zählen wieder, wenn du die Antworten zurückänderst.',
       country_title: 'Wo gibst du deine Steuererklärung ab?',
       country_subtitle: 'Jedes Profil ist eine Steuererklärung für ein Jahr.',
       search_countries: 'Länder suchen',

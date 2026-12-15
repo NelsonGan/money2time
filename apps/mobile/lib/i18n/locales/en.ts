@@ -3688,6 +3688,7 @@ const en = {
     },
     income: {
       tax_paid: 'Tax already paid',
+      salary_found: '{{amount}} in your salary entries',
       title: 'Income & tax paid',
       prefilled:
         'Prefilled from {{count}} salary entries in {{year}}. Check them against your EA form.',
@@ -3807,6 +3808,10 @@ const en = {
       back: 'Back',
       create: 'Create profile',
       save: 'Save changes',
+      save_anyway: 'Save anyway',
+      hidden_claims_title: 'Some claims won’t count',
+      hidden_claims_message:
+        'These no longer apply with your new answers: {{lines}}. Their claims are kept and count again if you change the answers back.',
       country_title: 'Where do you file your taxes?',
       country_subtitle: 'Each profile is one tax return for one year.',
       search_countries: 'Search countries',

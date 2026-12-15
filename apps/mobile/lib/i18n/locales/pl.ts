@@ -3711,6 +3711,7 @@ const pl = {
     },
     income: {
       tax_paid: 'Podatek już zapłacony',
+      salary_found: '{{amount}} w Twoich wpisach z pensją',
       title: 'Dochód i zapłacony podatek',
       prefilled:
         'Uzupełniono z wpisów wynagrodzenia z {{year}}: {{count}}. Sprawdź je z formularzem EA.',
@@ -3831,6 +3832,10 @@ const pl = {
       back: 'Wstecz',
       create: 'Utwórz profil',
       save: 'Zapisz zmiany',
+      save_anyway: 'Zapisz mimo to',
+      hidden_claims_title: 'Niektóre ulgi nie zostaną policzone',
+      hidden_claims_message:
+        'Przy nowych odpowiedziach to już nie dotyczy: {{lines}}. Ulgi zostają zapisane i liczą się znowu, gdy przywrócisz odpowiedzi.',
       country_title: 'Gdzie rozliczasz podatki?',
       country_subtitle: 'Każdy profil to jedno zeznanie za jeden rok.',
       search_countries: 'Szukaj kraju',

@@ -3555,6 +3555,7 @@ const zhHant = {
     },
     income: {
       tax_paid: '已繳稅款',
+      salary_found: '薪資紀錄中有 {{amount}}',
       title: '收入與已繳稅款',
       prefilled: '已根據 {{year}} 年的 {{count}} 筆薪資記錄預填。請對照你的 EA表格檢查。',
       sg_prefilled:
@@ -3661,6 +3662,10 @@ const zhHant = {
       back: '返回',
       create: '創建檔案',
       save: '儲存變更',
+      save_anyway: '仍然儲存',
+      hidden_claims_title: '部分申報將不計入',
+      hidden_claims_message:
+        '依新的回答，以下項目不再適用：{{lines}}。申報會保留，改回回答後會重新計入。',
       country_title: '你在哪裡報稅？',
       country_subtitle: '每個檔案對應一年的一份報稅表。',
       search_countries: '搜索國家',

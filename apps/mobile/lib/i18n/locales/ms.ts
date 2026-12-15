@@ -3726,6 +3726,7 @@ const ms = {
     },
     income: {
       tax_paid: 'Cukai yang sudah dibayar',
+      salary_found: '{{amount}} dalam catatan gaji anda',
       title: 'Pendapatan & cukai dibayar',
       prefilled:
         'Diisi awal daripada {{count}} catatan gaji dalam {{year}}. Semak dengan Borang EA anda.',
@@ -3845,6 +3846,10 @@ const ms = {
       back: 'Kembali',
       create: 'Cipta profil',
       save: 'Simpan perubahan',
+      save_anyway: 'Simpan juga',
+      hidden_claims_title: 'Sesetengah tuntutan tidak dikira',
+      hidden_claims_message:
+        'Dengan jawapan baharu anda, ini tidak lagi terpakai: {{lines}}. Tuntutannya disimpan dan dikira semula jika anda menukar jawapan kembali.',
       country_title: 'Di mana anda memfailkan cukai?',
       country_subtitle: 'Setiap profil ialah satu borang cukai untuk satu tahun.',
       search_countries: 'Cari negara',

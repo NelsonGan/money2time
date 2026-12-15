@@ -3756,6 +3756,7 @@ const fil = {
     },
     income: {
       tax_paid: 'Buwis na nabayaran na',
+      salary_found: '{{amount}} sa mga salary entry mo',
       title: 'Kita at buwis na nabayaran',
       prefilled:
         'Na-prefill mula sa {{count}} entry ng sahod noong {{year}}. Ihambing ang mga ito sa EA form mo.',
@@ -3880,6 +3881,10 @@ const fil = {
       back: 'Bumalik',
       create: 'Gumawa ng profile',
       save: 'I-save ang mga pagbabago',
+      save_anyway: 'I-save pa rin',
+      hidden_claims_title: 'May mga claim na hindi bibilangin',
+      hidden_claims_message:
+        'Hindi na applicable sa mga bagong sagot mo: {{lines}}. Itatabi ang mga claim at bibilangin ulit kapag ibinalik mo ang mga sagot.',
       country_title: 'Saan ka nagfa-file ng buwis?',
       country_subtitle: 'Ang bawat profile ay isang tax return para sa isang taon.',
       search_countries: 'Maghanap ng bansa',

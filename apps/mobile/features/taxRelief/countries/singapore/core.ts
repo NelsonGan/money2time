@@ -23,8 +23,8 @@ export const singaporeCore: TaxCountryRules = {
     return table ? singaporeRules(table, parseSingaporeAnswers(answers)) : null;
   },
   filing: (year, answers) => singaporeFiling(year, parseSingaporeAnswers(answers)),
-  // Preceding-year basis: income earned in 2026 is assessed in YA2027.
   incomeTypes: (answers) => parseSingaporeAnswers(answers).incomeTypes,
+  // Preceding-year basis: income earned in 2026 is assessed in YA2027.
   yearLabel: (year) => `YA${year + 1}`,
   copy: {
     withheld: 'tax_relief.income.sg_paid',

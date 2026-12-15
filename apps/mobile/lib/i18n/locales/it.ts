@@ -3721,6 +3721,7 @@ const it = {
     },
     income: {
       tax_paid: 'Imposta già pagata',
+      salary_found: '{{amount}} nelle tue voci di stipendio',
       title: 'Reddito e imposte pagate',
       prefilled:
         'Precompilato da {{count}} voci di stipendio del {{year}}. Controllale con il tuo modulo EA.',
@@ -3841,6 +3842,10 @@ const it = {
       back: 'Indietro',
       create: 'Crea profilo',
       save: 'Salva modifiche',
+      save_anyway: 'Salva comunque',
+      hidden_claims_title: 'Alcune detrazioni non conteranno',
+      hidden_claims_message:
+        'Con le nuove risposte non si applica più: {{lines}}. Le detrazioni restano salvate e tornano a contare se ripristini le risposte.',
       country_title: 'Dove presenti la dichiarazione?',
       country_subtitle: 'Ogni profilo è una dichiarazione per un anno.',
       search_countries: 'Cerca paesi',

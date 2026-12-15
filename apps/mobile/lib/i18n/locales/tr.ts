@@ -3711,6 +3711,7 @@ const tr = {
     },
     income: {
       tax_paid: 'Ödenmiş vergi',
+      salary_found: 'Maaş kayıtlarında {{amount}}',
       title: 'Gelir ve ödenen vergi',
       prefilled:
         '{{year}} yılındaki {{count}} maaş kaydından dolduruldu. EA formunuzla karşılaştırın.',
@@ -3830,6 +3831,10 @@ const tr = {
       back: 'Geri',
       create: 'Profil oluştur',
       save: 'Değişiklikleri kaydet',
+      save_anyway: 'Yine de kaydet',
+      hidden_claims_title: 'Bazı indirimler sayılmayacak',
+      hidden_claims_message:
+        'Yeni yanıtlarınla bunlar artık geçerli değil: {{lines}}. İndirimler saklanır ve yanıtları geri değiştirirsen yeniden sayılır.',
       country_title: 'Vergi beyanını nerede veriyorsunuz?',
       country_subtitle: 'Her profil, bir yıl için bir vergi beyannamesidir.',
       search_countries: 'Ülke ara',

@@ -3715,6 +3715,7 @@ const id = {
     },
     income: {
       tax_paid: 'Pajak yang sudah dibayar',
+      salary_found: '{{amount}} di catatan gajimu',
       title: 'Penghasilan & pajak dibayar',
       prefilled: 'Terisi dari {{count}} catatan gaji di {{year}}. Cocokkan dengan Form EA Anda.',
       sg_prefilled:
@@ -3833,6 +3834,10 @@ const id = {
       back: 'Kembali',
       create: 'Buat profil',
       save: 'Simpan perubahan',
+      save_anyway: 'Tetap simpan',
+      hidden_claims_title: 'Beberapa klaim tidak akan dihitung',
+      hidden_claims_message:
+        'Dengan jawaban barumu, ini tidak berlaku lagi: {{lines}}. Klaimnya tetap disimpan dan dihitung lagi jika jawabannya dikembalikan.',
       country_title: 'Di mana Anda melapor pajak?',
       country_subtitle: 'Tiap profil adalah satu laporan pajak untuk satu tahun.',
       search_countries: 'Cari negara',

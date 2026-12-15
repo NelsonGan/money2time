@@ -3723,6 +3723,7 @@ const pt = {
     },
     income: {
       tax_paid: 'Imposto já pago',
+      salary_found: '{{amount}} nos seus lançamentos de salário',
       title: 'Renda e imposto pago',
       prefilled:
         'Preenchido com {{count}} lançamentos de salário de {{year}}. Confira com o seu formulário EA.',
@@ -3841,6 +3842,10 @@ const pt = {
       back: 'Voltar',
       create: 'Criar perfil',
       save: 'Salvar alterações',
+      save_anyway: 'Salvar mesmo assim',
+      hidden_claims_title: 'Algumas deduções não vão contar',
+      hidden_claims_message:
+        'Com as novas respostas, isto deixa de se aplicar: {{lines}}. As deduções ficam guardadas e voltam a contar se você mudar as respostas de volta.',
       country_title: 'Onde você declara impostos?',
       country_subtitle: 'Cada perfil é uma declaração de um ano.',
       search_countries: 'Buscar países',

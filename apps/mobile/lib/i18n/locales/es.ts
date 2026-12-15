@@ -3722,6 +3722,7 @@ const es = {
     },
     income: {
       tax_paid: 'Impuesto ya pagado',
+      salary_found: '{{amount}} en tus entradas de salario',
       title: 'Ingresos e impuesto pagado',
       prefilled:
         'Rellenado con {{count}} entradas de salario de {{year}}. Compruébalas con tu EA form.',
@@ -3843,6 +3844,10 @@ const es = {
       back: 'Atrás',
       create: 'Crear perfil',
       save: 'Guardar cambios',
+      save_anyway: 'Guardar igualmente',
+      hidden_claims_title: 'Algunas deducciones no contarán',
+      hidden_claims_message:
+        'Con tus nuevas respuestas ya no aplica: {{lines}}. Las deducciones se guardan y vuelven a contar si cambias las respuestas de nuevo.',
       country_title: '¿Dónde presentas tus impuestos?',
       country_subtitle: 'Cada perfil es una declaración de un año.',
       search_countries: 'Buscar países',

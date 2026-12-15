@@ -3707,6 +3707,7 @@ const da = {
     },
     income: {
       tax_paid: 'Allerede betalt skat',
+      salary_found: '{{amount}} i dine lønposter',
       title: 'Indkomst & betalt skat',
       prefilled: 'Udfyldt fra {{count}} lønposter i {{year}}. Tjek dem mod din EA form.',
       sg_prefilled:
@@ -3827,6 +3828,10 @@ const da = {
       back: 'Tilbage',
       create: 'Opret profil',
       save: 'Gem ændringer',
+      save_anyway: 'Gem alligevel',
+      hidden_claims_title: 'Nogle fradrag tæller ikke',
+      hidden_claims_message:
+        'Disse gælder ikke længere med dine nye svar: {{lines}}. Fradragene gemmes og tæller igen, hvis du ændrer svarene tilbage.',
       country_title: 'Hvor indberetter du din skat?',
       country_subtitle: 'Hver profil er én selvangivelse for ét år.',
       search_countries: 'Søg efter lande',

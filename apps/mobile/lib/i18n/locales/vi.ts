@@ -3679,6 +3679,7 @@ const vi = {
     },
     income: {
       tax_paid: 'Thuế đã nộp',
+      salary_found: '{{amount}} trong các khoản lương của bạn',
       title: 'Thu nhập & thuế đã nộp',
       prefilled:
         'Điền sẵn từ {{count}} khoản lương trong {{year}}. Hãy đối chiếu với EA form của bạn.',
@@ -3796,6 +3797,10 @@ const vi = {
       back: 'Quay lại',
       create: 'Tạo hồ sơ',
       save: 'Lưu thay đổi',
+      save_anyway: 'Vẫn lưu',
+      hidden_claims_title: 'Một số khoản sẽ không được tính',
+      hidden_claims_message:
+        'Với câu trả lời mới, các mục này không còn áp dụng: {{lines}}. Các khoản vẫn được giữ và được tính lại nếu bạn đổi câu trả lời về như cũ.',
       country_title: 'Bạn khai thuế ở đâu?',
       country_subtitle: 'Mỗi hồ sơ là một tờ khai thuế cho một năm.',
       search_countries: 'Tìm quốc gia',

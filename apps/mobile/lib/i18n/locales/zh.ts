@@ -3555,6 +3555,7 @@ const zh = {
     },
     income: {
       tax_paid: '已缴税款',
+      salary_found: '工资记录中有 {{amount}}',
       title: '收入与已缴税款',
       prefilled: '已根据 {{year}} 年的 {{count}} 笔薪资记录预填。请对照你的 EA表格检查。',
       sg_prefilled:
@@ -3661,6 +3662,10 @@ const zh = {
       back: '返回',
       create: '创建档案',
       save: '保存更改',
+      save_anyway: '仍然保存',
+      hidden_claims_title: '部分申报将不计入',
+      hidden_claims_message:
+        '按新的回答，以下项目不再适用：{{lines}}。申报会保留，改回回答后会重新计入。',
       country_title: '你在哪里报税？',
       country_subtitle: '每个档案对应一年的一份报税表。',
       search_countries: '搜索国家',

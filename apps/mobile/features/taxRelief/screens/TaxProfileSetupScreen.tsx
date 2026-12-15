@@ -1,6 +1,7 @@
 import { CircleCheck, MessageCircle, Search, X } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -25,10 +26,11 @@ import { dayKeyFromDateLocal } from '~/utils/formatters';
 
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
 import { TAX_COUNTRIES, taxCountry } from '../countries';
+import { lineTitle } from '../lib/copy';
 import type { TaxSetupStepProps } from '../lib/country';
 import { countryChoices, OTHER_COUNTRY } from '../lib/countryList';
 import { formatTaxDate, formatTaxMoney } from '../lib/format';
-import { takesClaims } from '../lib/rules';
+import { linesDropped, takesClaims } from '../lib/rules';
 import { selectTaxProfile } from '../lib/selectedProfile';
 
 const t = (key: string, params?: Record<string, string | number>) =>
@@ -50,7 +52,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const isFlatIcons = useIsFlatIcons();
-  const { taxProfiles, createTaxProfile, updateTaxProfile } = useApp();
+  const { taxProfiles, taxClaims, createTaxProfile, updateTaxProfile } = useApp();
   const { checkLimit } = useProGate();
   const existing = profileId ? taxProfiles.find((profile) => profile.id === profileId) : null;
   // Fixed when opened: editing never turns into a new profile mid-way.
@@ -96,14 +98,13 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const profileName = name.trim() || t('default_name');
   const yearLabel = (value: number) =>
     (country ?? TAX_COUNTRIES[0])?.yearLabel(value) ?? String(value);
-  const nameTaken =
-    !editing &&
-    taxProfiles.some(
-      (profile) =>
-        profile.country === countryCode &&
-        profile.year === activeYear &&
-        profile.name.trim().toLowerCase() === profileName.toLowerCase(),
-    );
+  const nameTaken = taxProfiles.some(
+    (profile) =>
+      profile.id !== existing?.id &&
+      profile.country === countryCode &&
+      profile.year === activeYear &&
+      profile.name.trim().toLowerCase() === profileName.toLowerCase(),
+  );
   const blocker = country?.blocker(answers) ?? null;
   const canContinue =
     stepKey === 'country'
@@ -139,8 +140,31 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
   const finish = useCallback(() => {
     if (!country || (editing && !existing)) return;
     if (existing) {
-      updateTaxProfile(existing.id, { answers, name: profileName });
-      onClose();
+      const save = () => {
+        updateTaxProfile(existing.id, { answers, name: profileName });
+        onClose();
+      };
+      // Lines these answers drop (unticking Business, say) take their claims
+      // out of the overview and the estimate: say so first. The claims stay,
+      // and count again if the answers change back.
+      const hidden = linesDropped(
+        country.rules(existing.year, existing.answers),
+        country.rules(existing.year, answers),
+        (key) =>
+          taxClaims.some((claim) => claim.profileId === existing.id && claim.reliefKey === key),
+      );
+      if (hidden.length > 0) {
+        Alert.alert(
+          t('hidden_claims_title'),
+          t('hidden_claims_message', { lines: hidden.map((line) => lineTitle(line)).join(', ') }),
+          [
+            { text: I18n.t('common.cancel'), style: 'cancel' },
+            { text: t('save_anyway'), onPress: save },
+          ],
+        );
+        return;
+      }
+      save();
       return;
     }
     if (!checkLimit('tax_profiles', taxProfiles.length)) return;
@@ -169,6 +193,7 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
     existing,
     onClose,
     profileName,
+    taxClaims,
     taxProfiles.length,
     updateTaxProfile,
   ]);
@@ -454,7 +479,12 @@ export function TaxProfileSetupScreen({ profileId, onClose }: TaxProfileSetupScr
             className="border-t border-border/20 bg-background px-5 pt-3"
             style={{ paddingBottom: Math.max(insets.bottom, 12) }}
           >
-            <FatButton label={t('save')} onPress={finish} disabled={!!blocker} haptic="success" />
+            <FatButton
+              label={t('save')}
+              onPress={finish}
+              disabled={!!blocker || nameTaken}
+              haptic="success"
+            />
           </View>
         </TabletContentContainer>
       </KeyboardAvoidingView>

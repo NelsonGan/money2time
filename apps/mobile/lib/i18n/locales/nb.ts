@@ -3703,6 +3703,7 @@ const nb = {
     },
     income: {
       tax_paid: 'Allerede betalt skatt',
+      salary_found: '{{amount}} i lønnsføringene dine',
       title: 'Inntekt og betalt skatt',
       prefilled:
         'Forhåndsutfylt fra {{count}} lønnsposter i {{year}}. Sjekk dem mot EA-skjemaet ditt.',
@@ -3824,6 +3825,10 @@ const nb = {
       back: 'Tilbake',
       create: 'Lag profil',
       save: 'Lagre endringer',
+      save_anyway: 'Lagre likevel',
+      hidden_claims_title: 'Noen fradrag teller ikke',
+      hidden_claims_message:
+        'Med de nye svarene gjelder ikke dette lenger: {{lines}}. Fradragene beholdes og teller igjen hvis du endrer svarene tilbake.',
       country_title: 'Hvor leverer du skattemeldingen?',
       country_subtitle: 'Hver profil er én skattemelding for ett år.',
       search_countries: 'Søk etter land',

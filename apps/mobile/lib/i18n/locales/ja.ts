@@ -3675,6 +3675,7 @@ const ja = {
     },
     income: {
       tax_paid: '納付済みの税金',
+      salary_found: '給与の記録に{{amount}}',
       title: '収入と納付済みの税金',
       prefilled:
         '{{year}} 年の給与 {{count}} 件から入力済みです。EA フォームと照らし合わせてください。',
@@ -3789,6 +3790,10 @@ const ja = {
       back: '戻る',
       create: 'プロフィールを作成',
       save: '変更を保存',
+      save_anyway: 'このまま保存',
+      hidden_claims_title: '一部の申告が計算されません',
+      hidden_claims_message:
+        '新しい回答では次の項目が対象外になります：{{lines}}。申告は保存されたままで、回答を戻すと再び計算されます。',
       country_title: 'どこで税金を申告しますか？',
       country_subtitle: 'プロフィールは 1 年分の申告 1 件に対応します。',
       search_countries: '国を検索',

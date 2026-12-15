@@ -3739,6 +3739,7 @@ const nl = {
     },
     income: {
       tax_paid: 'Al betaalde belasting',
+      salary_found: '{{amount}} in je salarisboekingen',
       title: 'Inkomen en betaalde belasting',
       prefilled:
         'Vooraf ingevuld met {{count}} salarisposten uit {{year}}. Controleer ze met je EA-formulier.',
@@ -3860,6 +3861,10 @@ const nl = {
       back: 'Terug',
       create: 'Profiel maken',
       save: 'Wijzigingen opslaan',
+      save_anyway: 'Toch opslaan',
+      hidden_claims_title: 'Sommige aftrekposten tellen niet mee',
+      hidden_claims_message:
+        'Met je nieuwe antwoorden geldt dit niet meer: {{lines}}. De aftrekposten blijven bewaard en tellen weer mee als je de antwoorden terugzet.',
       country_title: 'Waar doe je belastingaangifte?',
       country_subtitle: 'Elk profiel is één aangifte voor één jaar.',
       search_countries: 'Landen zoeken',

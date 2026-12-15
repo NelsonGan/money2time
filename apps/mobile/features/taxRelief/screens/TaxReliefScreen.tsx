@@ -39,6 +39,7 @@ import { triggerHaptic } from '~/services/haptics';
 import { TaxFilingHistorySheet } from '../components/TaxFilingHistorySheet';
 import { TaxLineRow } from '../components/TaxLineRow';
 import { TaxPill, TaxSectionLabel } from '../components/TaxUi';
+import { useSalaryPrefill } from '../hooks/useSalaryPrefill';
 import { useSnapReceipt } from '../hooks/useSnapReceipt';
 import { type TaxProfileView, useTaxProfileView } from '../hooks/useTaxProfileView';
 import { groupTitle, lineTitle, profileLabel, sectionNote } from '../lib/copy';
@@ -59,7 +60,7 @@ const HEADER_BUTTON_SLOP = { top: 8, bottom: 8, left: 4, right: 4 };
 /** The income section's typed-in figures, by their row. */
 const FIGURE_TITLES: Record<TaxIncomeFigureKey, string> = {
   salary: 'tax_relief.income.salary',
-  investment: 'tax_relief.setup.income_investment',
+  spouse: 'tax_relief.income.spouse_income',
   other: 'tax_relief.income.other_income',
   paid: 'tax_relief.income.tax_paid',
 };
@@ -413,7 +414,15 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
     estimate.lines,
     view.income,
     estimate.paid,
+    rules.joint,
   );
+  // Until income is saved, Income & tax paid prefills salary from the year's
+  // salary entries: the row says what it found rather than RM0.
+  const prefill = useSalaryPrefill(profile.year, rules.currency);
+  const salaryFound =
+    !view.income.confirmed && view.income.salary === 0 && prefill.count > 0
+      ? I18n.t('tax_relief.income.salary_found', { amount: money(prefill.salary) })
+      : null;
   const openIncome = () => navigation.navigate('TaxIncome', { profileId: profile.id });
 
   const sections = OVERVIEW_SECTIONS.map((section) => ({
@@ -477,7 +486,7 @@ function ProfileBody({ view }: { view: TaxProfileView }) {
               key={row.key}
               icon={row.icon}
               title={I18n.t(FIGURE_TITLES[row.key])}
-              usedLabel={money(row.amount)}
+              usedLabel={(row.key === 'salary' && salaryFound) || money(row.amount)}
               ratio={null}
               items={0}
               entered={row.amount > 0}
